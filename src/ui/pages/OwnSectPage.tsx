@@ -1,0 +1,435 @@
+import { useState } from 'react';
+import { ITEMS } from '../../data/items';
+import {
+  discipleCap,
+  discipleOutput,
+  DUTIES,
+  FOUND_COST,
+  HALLS,
+  hallUpgradeCost,
+  hallUpgradeInputs,
+  MAX_HALL_LEVEL,
+  recruitIntervalDays,
+  reputationTier,
+  SPECIALTIES,
+  type Duty,
+} from '../../data/ownSect';
+import { ROOT_GRADES } from '../../data/roots';
+import type { Alignment } from '../../data/sects';
+import {
+  foundBlocker,
+  hallLevel,
+  hallUpgradeBlocker,
+  ownSectModifiers,
+} from '../../engine/systems/ownSect';
+import { REALMS } from '../../data/realms';
+import { PageGlyph } from '../art/Art';
+import { ConfirmButton, ModifierList, PageHeader } from '../components';
+import { useGame } from '../useGame';
+import { VEINS, veinAssaultRequired } from '../../data/veins';
+import { assaultBlocker, holderName, isYours, sectMight, yourVeins } from '../../engine/systems/veins';
+
+export function OwnSectPage() {
+  const game = useGame();
+  return game.state.ownSect.founded ? <RunSect /> : <FoundSect />;
+}
+
+// ── Founding ─────────────────────────────────────────────────────────
+
+function FoundSect() {
+  const game = useGame();
+  const s = game.state;
+  const blocker = foundBlocker(s);
+  const [name, setName] = useState('');
+  const [alignment, setAlignment] = useState<Alignment>('neutral');
+  const [specialty, setSpecialty] = useState(SPECIALTIES[0].id);
+
+  return (
+    <div>
+      <PageHeader
+        icon={<PageGlyph name="sect" size={32} />}
+        title="Found a Sect"
+        subtitle="Every one of the old six began as one cultivator on an empty mountain, and most of them are not proud of how."
+      />
+
+      <div className="two-col">
+        <section className="panel col">
+          <h3>Your own mountain</h3>
+          <p className="muted">
+            A sect is not a building. It is disciples who believe you know something they do not, and a
+            spirit vein deep enough to keep them fed. Raise it and you stop answering to elders; you start
+            being one.
+          </p>
+          <div className="kv detail-2">
+            <span>Realm required</span>
+            <span className={s.player.realm >= 4 ? 'jade' : 'danger-text'}>{REALMS[4].name}</span>
+            <span>Cost</span>
+            <span className={s.spiritStones >= FOUND_COST ? 'jade' : 'danger-text'}>
+              {FOUND_COST.toLocaleString()} spirit stones
+            </span>
+          </div>
+
+          {blocker ? (
+            <span className="warning-text">{blocker}</span>
+          ) : (
+            <>
+              <label className="col stack-1">
+                <span className="muted text-sm">Sect name</span>
+                <input
+                  value={name}
+                  maxLength={28}
+                  placeholder=""
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </label>
+
+              <label className="col stack-1">
+                <span className="muted text-sm">Alignment</span>
+                <select value={alignment} onChange={(e) => setAlignment(e.target.value as Alignment)}>
+                  <option value="righteous">Righteous</option>
+                  <option value="neutral">Neutral</option>
+                  <option value="demonic">Demonic</option>
+                </select>
+              </label>
+
+              <button
+                className="primary"
+                disabled={!name.trim()}
+                onClick={() => game.foundOwnSect(name, alignment, specialty)}
+              >
+                Raise the first hall
+              </button>
+            </>
+          )}
+        </section>
+
+        <section className="panel col">
+          <h3>What the sect will be known for</h3>
+          <span className="muted text-sm">Chosen once, and it shapes everything after.</span>
+          {SPECIALTIES.map((sp) => (
+            <button
+              key={sp.id}
+              className={`card clickable${specialty === sp.id ? ' active' : ''}`}
+              onClick={() => setSpecialty(sp.id)}
+              aria-pressed={specialty === sp.id}
+            >
+              <strong>{sp.name}</strong>
+              <span className="muted text-sm">{sp.description}</span>
+              <ModifierList modifiers={sp.modifiers} />
+            </button>
+          ))}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+// ── Running it ───────────────────────────────────────────────────────
+
+type Tab = 'halls' | 'disciples' | 'veins' | 'chronicle';
+
+function RunSect() {
+  const game = useGame();
+  const s = game.state;
+  const sect = s.ownSect;
+  const tier = reputationTier(sect.reputation);
+  const [tab, setTab] = useState<Tab>('halls');
+  const pendingItems = Object.entries(sect.pending.items);
+  const hasPending = sect.pending.stones > 0 || pendingItems.length > 0;
+
+  return (
+    <div>
+      <PageHeader
+        icon={<PageGlyph name="sect" size={32} />}
+        title={sect.name}
+        subtitle={`${tier.name}. ${tier.description}`}
+      />
+
+      <div className="two-col mb-4">
+        <section className="panel col">
+          <h3>Standing</h3>
+          <div className="kv detail-2">
+            <span>Reputation</span>
+            <span>{sect.reputation.toLocaleString()}</span>
+            <span>Disciples</span>
+            <span>
+              {sect.disciples.length} / {discipleCap(hallLevel(s, 'discipleHall'))}
+            </span>
+            <span>Next recruit</span>
+            <span>
+              {sect.disciples.length >= discipleCap(hallLevel(s, 'discipleHall'))
+                ? 'Hall is full'
+                : `${Math.max(0, recruitIntervalDays(hallLevel(s, 'discipleHall'), sect.reputation) - sect.recruitDays)} days`}
+            </span>
+            <span>Raids</span>
+            <span>
+              {sect.raidsWon} held, {sect.raidsLost} lost
+            </span>
+          </div>
+          <ModifierList modifiers={ownSectModifiers(s)} />
+        </section>
+
+        <section className="panel col">
+          <h3>Tribute</h3>
+          {hasPending ? (
+            <>
+              {sect.pending.stones > 0 && (
+                <span className="gold">{sect.pending.stones.toLocaleString()} spirit stones</span>
+              )}
+              <div className="row wrap">
+                {pendingItems.map(([id, qty]) => (
+                  <span key={id} className="item-qty">
+                    {ITEMS[id]?.icon} {qty} {ITEMS[id]?.name ?? id}
+                  </span>
+                ))}
+              </div>
+              <button className="primary" onClick={() => game.collectSectIncome()}>
+                Collect
+              </button>
+            </>
+          ) : (
+            <span className="muted">
+              Nothing waiting. Raise a Treasure Vault, and set disciples to gathering, and the mountain will
+              start paying for itself.
+            </span>
+          )}
+          {sect.lastRaid && (
+            <span className={sect.lastRaid.won ? 'jade text-sm' : 'danger-text text-sm'}>
+              {sect.lastRaid.text}
+            </span>
+          )}
+        </section>
+      </div>
+
+      <div className="tabs" role="tablist" aria-label="Sect sections">
+        {(
+          [
+            ['halls', 'Halls'],
+            ['disciples', `Disciples (${sect.disciples.length})`],
+            ['veins', `Spirit Veins (${yourVeins(s).length})`],
+            ['chronicle', 'Chronicle'],
+          ] as [Tab, string][]
+        ).map(([id, label]) => (
+          <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'halls' && <Halls />}
+      {tab === 'disciples' && <Disciples />}
+      {tab === 'veins' && <Veins />}
+      {tab === 'chronicle' && <Chronicle />}
+    </div>
+  );
+}
+
+function Halls() {
+  const game = useGame();
+  const s = game.state;
+  return (
+    <div className="grid">
+      {HALLS.map((h) => {
+        const level = hallLevel(s, h.id);
+        const blocked = hallUpgradeBlocker(s, h.id);
+        const maxed = level >= MAX_HALL_LEVEL;
+        return (
+          <section key={h.id} className="card">
+            <div className="spread">
+              <strong>
+                {h.icon} {h.name}
+              </strong>
+              <span className="muted text-sm">
+                Level {level} / {MAX_HALL_LEVEL}
+              </span>
+            </div>
+            <span className="muted text-sm">{h.description}</span>
+            <span className="jade text-sm">Each level: {h.effect}</span>
+            {maxed ? (
+              <span className="muted text-sm">Built as high as it goes.</span>
+            ) : (
+              <>
+                <div className="kv">
+                  <span>Cost</span>
+                  <span>{hallUpgradeCost(h, level).toLocaleString()} stones</span>
+                </div>
+                <div className="row wrap">
+                  {hallUpgradeInputs(h, level).map((i) => (
+                    <span key={i.itemId} className="item-qty">
+                      {ITEMS[i.itemId]?.icon} {i.qty} {ITEMS[i.itemId]?.name ?? i.itemId}
+                    </span>
+                  ))}
+                </div>
+                {blocked ? (
+                  <span className="muted text-sm">{blocked}</span>
+                ) : (
+                  <button onClick={() => game.upgradeSectHall(h.id)}>
+                    {level === 0 ? 'Build' : 'Raise to level ' + (level + 1)}
+                  </button>
+                )}
+              </>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function Disciples() {
+  const game = useGame();
+  const s = game.state;
+  const list = s.ownSect.disciples;
+
+  if (!list.length) {
+    return (
+      <section className="panel col">
+        <h3>Nobody yet</h3>
+        <p className="muted">
+          Build the Disciple Hall and wait. Word travels slowly at first, and the ones who come early are
+          rarely the ones with talent. They are the ones with nowhere else to go.
+        </p>
+      </section>
+    );
+  }
+
+  return (
+    <div className="grid">
+      {list.map((d) => {
+        const grade = ROOT_GRADES[d.grade];
+        return (
+          <section key={d.uid} className="card">
+            <div className="spread">
+              <strong>{d.name}</strong>
+              <span className="muted text-sm">{REALMS[d.realm]?.name ?? '—'}</span>
+            </div>
+            <div className="kv detail-2">
+              <span>Talent</span>
+              <span>{grade.name}</span>
+              <span>Loyalty</span>
+              <span className={d.loyalty < 25 ? 'danger-text' : d.loyalty > 70 ? 'jade' : ''}>
+                {Math.round(d.loyalty)}
+              </span>
+              <span>Worth at duty</span>
+              <span>{discipleOutput(d.realm, d.grade).toFixed(1)}</span>
+            </div>
+            <label className="col stack-1">
+              <span className="muted text-sm">Duty</span>
+              <select value={d.duty} onChange={(e) => game.setDiscipleDuty(d.uid, e.target.value as Duty)}>
+                {DUTIES.map((duty) => (
+                  <option key={duty.id} value={duty.id}>
+                    {duty.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <span className="muted text-sm">{DUTIES.find((x) => x.id === d.duty)?.description}</span>
+            <button className="small danger" onClick={() => game.expelSectDisciple(d.uid)}>
+              Expel {d.name}
+            </button>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function Chronicle() {
+  const game = useGame();
+  const log = game.state.ownSect.log;
+  return (
+    <section className="panel col">
+      <h3>Chronicle</h3>
+      {log.length ? (
+        log.map((entry, i) => (
+          <span key={`${entry.at}-${i}`} className="muted text-sm">
+            {entry.text}
+          </span>
+        ))
+      ) : (
+        <span className="muted">Nothing has happened here yet.</span>
+      )}
+    </section>
+  );
+}
+
+/** Ground your sect holds, and ground it could take. */
+function Veins() {
+  const game = useGame();
+  const s = game.state;
+  const might = sectMight(s, game);
+  const [message, setMessage] = useState<string | null>(null);
+
+  return (
+    <div>
+      <section className="panel col mb-4">
+        <h3>What your sect can field</h3>
+        <div className="kv detail-2">
+          <span>Might</span>
+          <span className="jade">{Math.round(might)}</span>
+          <span>Veins held</span>
+          <span>{yourVeins(s).length} of {VEINS.length}</span>
+          <span>Taken / lost / held</span>
+          <span>{s.veins.seized} / {s.veins.lost} / {s.veins.defended}</span>
+        </div>
+        <span className="muted text-sm">
+          Might comes from the Guardian Formation, every disciple on guarding duty, and you. Every vein
+          you already hold ties down part of it, so taking a second is harder than taking the first.
+        </span>
+      </section>
+
+      {message && (
+        <section className="panel col mb-4">
+          <span>{message}</span>
+        </section>
+      )}
+
+      <div className="grid">
+        {VEINS.map((v) => {
+          const mine = isYours(s, v.id);
+          const blocked = assaultBlocker(s, game, v.id);
+          const need = veinAssaultRequired(v.grade);
+          const odds = Math.min(0.92, Math.max(0.05, might / (might + need)));
+          return (
+            <section key={v.id} className={`card${mine ? ' active' : ''}`}>
+              <div className="spread">
+                <strong>{v.icon} {v.name}</strong>
+                <span className="muted text-sm">Grade {v.grade}</span>
+              </div>
+              <span className="muted text-sm">{v.description}</span>
+              <div className="kv detail-2">
+                <span>Held by</span>
+                <span className={mine ? 'jade' : ''}>{holderName(s, v.id)}</span>
+                <span>Yields daily</span>
+                <span className="gold">{v.stonesPerDay.toLocaleString()} stones</span>
+                <span>Your cultivation</span>
+                <span className="jade">+{v.cultivationPct}%</span>
+              </div>
+              <div className="row wrap">
+                {v.materialsPerDay.map((m) => (
+                  <span key={m.itemId} className="item-qty">
+                    {ITEMS[m.itemId]?.icon} {m.qty} {ITEMS[m.itemId]?.name ?? m.itemId}
+                  </span>
+                ))}
+              </div>
+              {mine ? (
+                <span className="jade text-sm">Yours. Holding it costs might you cannot spend elsewhere.</span>
+              ) : blocked ? (
+                <span className="muted text-sm">{blocked}</span>
+              ) : (
+                <ConfirmButton
+                  className="primary"
+                  question={`Move on ${v.name}? Roughly ${Math.round(odds * 100)}% with what you can field. A failed assault costs disciples and loyalty, and taking ground by force costs karma.`}
+                  confirm="Move on it"
+                  onConfirm={() => setMessage(game.assaultVein(v.id)?.text ?? null)}
+                >
+                  Assault ({Math.round(odds * 100)}%)
+                </ConfirmButton>
+              )}
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

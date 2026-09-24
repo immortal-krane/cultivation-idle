@@ -1,0 +1,402 @@
+/** What a weapon item IS, as opposed to how good it is. */
+export type WeaponType = 'jian' | 'dao' | 'qiang' | 'gun' | 'bian' | 'shan' | 'fist';
+
+// Content type definitions. All game content is data conforming to these types.
+
+export type Element = 'metal' | 'wood' | 'water' | 'fire' | 'earth' | 'lightning' | 'ice' | 'wind';
+export type BaseElement = 'metal' | 'wood' | 'water' | 'fire' | 'earth';
+export type DamageType = 'physical' | 'qi' | 'soul';
+
+export type ModifierKey =
+  | 'cultivationPct'
+  | 'skillXpPct'
+  | 'skillSpeedPct'
+  | 'gatherYieldPct'
+  | 'preserveChancePct'
+  | 'breakthroughChance'
+  | 'maxHpFlat'
+  | 'maxHpPct'
+  | 'attackFlat'
+  | 'attackPct'
+  | 'physiqueFlat'
+  | 'qiShieldFlat'
+  | 'soulDefenseFlat'
+  | 'accuracyFlat'
+  | 'evasionFlat'
+  | 'critChancePct'
+  | 'attackSpeedPct'
+  | 'maxQiFlat'
+  | 'qiRegenFlat'
+  | 'hpRegenFlat'
+  | 'lifestealPct'
+  | 'pathXpPct'
+  | 'swordIntentGainPct'
+  | 'bloodQiGainPct'
+  | 'toxicityThreshold'
+  | 'lootChancePct'
+  | 'luckFlat'
+  | 'tribulationResistPct'
+  | 'insightPct'
+  | 'stabilityPct'
+  | 'heartDemonResist'
+  | 'turbulenceDecayPct'
+  | 'acupointChancePct'
+  | 'opportunityChancePct'
+  | 'purityCapFlat'
+  | 'farmingSpeedPct'
+  | 'craftQualityFlat'
+  | 'lifespanFlat';
+
+export type SeasonId = 'spring' | 'summer' | 'autumn' | 'winter';
+
+export interface Modifier {
+  key: ModifierKey;
+  value: number;
+}
+
+export interface RealmStats {
+  hp: number;
+  attack: number;
+  accuracy: number;
+  evasion: number;
+  defense: number;
+  maxQi: number;
+}
+
+export interface RealmDef {
+  id: string;
+  index: number;
+  name: string;
+  stageNames: string[];
+  /** Cultivation required for stage 0; later stages scale by (1 + 0.35 * s). */
+  stageBaseQi: number;
+  /** Base qi per second while meditating. */
+  baseRate: number;
+  /** Chance to break INTO this realm from the previous realm's peak (0..1). */
+  breakthroughChance: number;
+  lifespan: number;
+  skillCap: number;
+  stats: RealmStats;
+  flavor: string;
+  /** Heavens' test that must be survived to enter this realm. */
+  tribulation?: { bolts: number; power: number; heartDemon?: boolean };
+  /** Highest Dao insight level required to break into this realm. */
+  daoRequirement?: number;
+  /** True until the milestone that implements this realm ships. */
+  locked?: boolean;
+  /** True for the ranks above the mortal world. */
+  immortal?: boolean;
+}
+
+export type RootGrade = 'heavenly' | 'variant' | 'earth' | 'human' | 'mixed' | 'pseudo';
+
+export interface PhysiqueDef {
+  id: string;
+  name: string;
+  description: string;
+  modifiers: Modifier[];
+  weight: number;
+}
+
+export type ItemCategory =
+  | 'herb'
+  | 'ore'
+  | 'material'
+  | 'pill'
+  | 'food'
+  | 'weapon'
+  | 'robe'
+  | 'treasure'
+  | 'manual'
+  | 'talisman'
+  | 'food'
+  | 'tool'
+  | 'formation'
+  | 'wood'
+  | 'egg'
+  | 'puppet'
+  | 'currency';
+
+export type EquipSlot = 'weapon' | 'robe' | 'treasure';
+
+export interface PillEffect {
+  heal?: number;
+  cultivation?: number;
+  breakthroughBonus?: number;
+  /** If set, the breakthrough bonus only applies when breaking into this realm. */
+  breakthroughRealm?: number;
+  buff?: { id: string; name: string; modifiers: Modifier[]; durationSec: number };
+  /** Change to Qi Purity (before the automatic pill-impurity cost). */
+  purity?: number;
+  /** Instant stability gain on the current stage. */
+  stability?: number;
+  /** Change to qi turbulence (negative calms). */
+  turbulence?: number;
+  /** Buff ids this pill removes (injuries, heart demons). */
+  cleanse?: string[];
+  /** Added chance when breaching a Heavenly Gate (consumed during the attempt). */
+  breachBonus?: number;
+  /** Permanently raises the purity of every spirit root. */
+  rootPurity?: number;
+  /** Years of lifespan added (halved for each earlier pill of the same kind). */
+  lifespan?: number;
+  toxicity: number;
+}
+
+export interface ItemDef {
+  id: string;
+  name: string;
+  category: ItemCategory;
+  icon: string;
+  description: string;
+  sellPrice: number;
+  equip?: {
+    slot: EquipSlot;
+    realmReq: number;
+    modifiers: Modifier[];
+    attackSpeedSec?: number;
+    /** What this weapon IS, which decides whether your weapon style is at home in your hands. */
+    weaponType?: WeaponType;
+  };
+  pill?: PillEffect;
+  /** Reading a manual teaches a cultivation manual, technique or physique forging method. */
+  teaches?: { kind: 'manual' | 'technique' | 'physique'; id: string };
+  /** Consumed to push a Dao breakthrough. `dao` limits it to one Dao. */
+  daoCatalyst?: { bonus: number; dao?: string };
+  /** Grade variants point back at their Mid-Grade/Common base item. */
+  baseId?: string;
+  grade?: string;
+  food?: { heal: number; buff?: { name: string; modifiers: Modifier[]; durationSec: number } };
+  tool?: { kind: ToolKind; quality: number };
+  talisman?: TalismanEffect;
+  /** Formation disc: id into FORMATIONS. */
+  formation?: string;
+}
+
+export type ToolKind = 'furnace' | 'hammer' | 'flame';
+
+export interface TalismanEffect {
+  combat?:
+    | { kind: 'attack'; mult: number; damageType: DamageType; cooldownSec: number }
+    | { kind: 'shield'; modifiers: Modifier[]; durationSec: number; hpBelowPct: number; cooldownSec: number }
+    | { kind: 'escape' };
+  buff?: { id: string; name: string; modifiers: Modifier[]; durationSec: number };
+}
+
+export type SkillId =
+  | 'herbGathering'
+  | 'mining'
+  | 'woodcutting'
+  | 'alchemy'
+  | 'forging'
+  | 'talismans'
+  | 'formations'
+  | 'cuisine'
+  | 'farming'
+  | 'beastTaming'
+  | 'puppetry'
+  | 'divination';
+
+export interface ItemQty {
+  itemId: string;
+  qty: number;
+}
+
+export interface SkillActionDef {
+  id: string;
+  skill: SkillId;
+  name: string;
+  icon: string;
+  level: number;
+  intervalSec: number;
+  xp: number;
+  inputs: ItemQty[];
+  outputs: (ItemQty & { chance?: number })[];
+  realmReq?: number;
+  description?: string;
+  /** Extra yield chance (%) at night / by season. */
+  nightBonusPct?: number;
+  seasonBonusPct?: Partial<Record<SeasonId, number>>;
+}
+
+export interface SkillDef {
+  id: SkillId;
+  name: string;
+  icon: string;
+  kind: 'gathering' | 'artisan' | 'passive';
+  description: string;
+  verb: string;
+}
+
+export interface CultivationManualDef {
+  id: string;
+  name: string;
+  grade: TechniqueGrade;
+  element: BaseElement | null;
+  cultivationMult: number;
+  modifiers: Modifier[];
+  description: string;
+  /**
+   * A manual that circulates several elements at once. You must hold every one of them in your
+   * spirit root, you get the benefits of all of them, and it runs slower for each extra element:
+   * more to balance means more that can go wrong.
+   */
+  elements?: BaseElement[];
+}
+
+/**
+ * The path you walk. The first seven are the martial paths, and each one IS a weapon style: the
+ * weapon in your hand and the cultivation of it are the same choice, made once at creation.
+ * The last four are the paths that do not depend on what you are holding.
+ */
+export type PathId =
+  | 'jian'
+  | 'dao'
+  | 'qiang'
+  | 'gun'
+  | 'bian'
+  | 'shan'
+  | 'quan'
+  | 'soul'
+  | 'spell'
+  | 'poison'
+  | 'formation';
+
+/** The seven martial paths, in the order they are offered at creation. */
+export const MARTIAL_PATHS = ['jian', 'dao', 'qiang', 'gun', 'bian', 'shan', 'quan'] as const;
+export type MartialPathId = (typeof MARTIAL_PATHS)[number];
+export type TechniqueGrade = 'mortal' | 'yellow' | 'profound' | 'earth' | 'heaven' | 'immortal';
+
+export interface PathDef {
+  id: PathId;
+  name: string;
+  icon: string;
+  resource:
+    | 'swordIntent'
+    | 'bladeMomentum'
+    | 'spearFocus'
+    | 'rootedStance'
+    | 'coilingForce'
+    | 'windGather'
+    | 'bloodQi'
+    | 'soulEnergy'
+    | 'elementChain'
+    | 'venom'
+    | 'arrayCharge';
+  resourceName: string;
+  resourceMax: number;
+  /** Passive resource regeneration in combat. */
+  resourceRegenPerSec?: number;
+  /** Resource gained per landed basic attack (venom: stacks applied). */
+  basicGain?: number;
+  damageType: DamageType;
+  description: string;
+  /** Passive bonuses gained per path level. */
+  perLevel: Modifier[];
+  /** The English gloss, for the martial paths whose names are Chinese. */
+  english?: string;
+  /**
+   * Weapon types this path is at home with. Present only on the martial paths. Holding something
+   * else costs you most of the path and all of its techniques.
+   */
+  weapons?: WeaponType[];
+  /** One line on what fighting this way feels like. Martial paths only. */
+  character?: string;
+  /**
+   * The weapon a new cultivator of this path is handed. Without it everyone begins holding the
+   * same thing, which for six of the seven paths means starting at a fraction of themselves
+   * with their own techniques disabled.
+   */
+  starterWeapon?: string;
+}
+
+export interface TechniqueDef {
+  id: string;
+  path: PathId;
+  name: string;
+  grade: TechniqueGrade;
+  /**
+   * The cultivation rank this technique belongs to, as an index into REALMS.
+   *
+   * The ladder is eighteen ranks and a path carries two techniques at each, so realm is the coarse
+   * gate and `pathLevel` is the fine one within it. It is optional because the techniques written
+   * before M19 predate the idea; those are treated as realm 0, which is where they have always
+   * effectively been.
+   */
+  realm?: number;
+  pathLevel: number;
+  cooldownSec: number;
+  qiCost: number;
+  /** Path resource consumed (intent stacks / blood qi); 'all' consumes everything. */
+  resourceCost?: number | 'all';
+  damageMult?: number;
+  /** Repeated strikes in one activation, each rolled separately. */
+  hits?: number;
+  /**
+   * Worked out by walking the path rather than taught by a scroll. Granted automatically when
+   * the path reaches `pathLevel`, which is what makes a martial path teach its own arts.
+   */
+  innate?: boolean;
+  /** Additional damage multiplier per resource point consumed. */
+  damagePerResource?: number;
+  damageType?: DamageType;
+  cannotMiss?: boolean;
+  resourceGain?: number;
+  hpCostPct?: number;
+  healPctMaxHp?: number;
+  stunSec?: number;
+  buff?: { id: string; name: string; modifiers: Modifier[]; durationSec: number };
+  /** Spellcraft element; drives the generating chain. */
+  element?: BaseElement;
+  /** Consumes the element chain: +chainDamagePerLink per link. */
+  chainDamagePerLink?: number;
+  /** Venom stacks applied to the enemy. */
+  venomStacks?: number;
+  /** Consumes all venom: +detonatePerStack per stack. */
+  detonatePerStack?: number;
+  suppress?: { pct: number; sec: number };
+  shred?: { pct: number; sec: number };
+  /** Damage over time: attack × mult per second for sec. */
+  dot?: { mult: number; sec: number };
+  /** Array flags consumed from storage. */
+  flagCost?: ItemQty;
+  bossMult?: number;
+  description: string;
+}
+
+export interface LootEntry {
+  itemId: string;
+  min: number;
+  max: number;
+  chance: number;
+}
+
+export interface MonsterDef {
+  id: string;
+  name: string;
+  icon: string;
+  realm: number;
+  stage: number;
+  hp: number;
+  attack: number;
+  accuracy: number;
+  evasion: number;
+  defense: number;
+  attackIntervalSec: number;
+  element: BaseElement | null;
+  damageType: DamageType;
+  pathXp: number;
+  spiritStones: [number, number];
+  loot: LootEntry[];
+  description: string;
+  boss?: boolean;
+}
+
+export interface RegionDef {
+  id: string;
+  name: string;
+  realmBand: string;
+  qiDensity: number;
+  monsters: string[];
+  description: string;
+}

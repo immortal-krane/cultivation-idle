@@ -1,0 +1,373 @@
+import { PATHS } from '../../data/combat';
+import {
+  BOND_PER_GIFT_POINT,
+  BOND_PER_HOUR_DUAL,
+  BOND_PER_KILL,
+  BOND_PER_LEVEL_SQ,
+  BOND_PER_TIME,
+  BOND_PER_TRIBULATION,
+  BREAKUP_DAO_HEART,
+  COMPANION_BY_ID,
+  COMPANIONS,
+  GIFT_DISLIKE_PENALTY,
+  GIFT_MAX_POINTS,
+  HEART_LINKED_LEVEL,
+  MAX_BOND_LEVEL,
+  RIVAL_BREAKUP_RELATION,
+  RIVAL_COURT_RELATION,
+  RIVAL_VOW_RELATION,
+  SOUL_RESONANCE_LEVEL,
+  VOW_AFFINITY,
+  VOW_COST_BASE,
+  VOW_KARMA_CLASH,
+  VOW_REALM_GAP,
+  type CompanionDef,
+  MAX_GIFT_QTY,
+} from '../../data/companions';
+import { ITEMS } from '../../data/items';
+import { pronouns } from '../../data/pronouns';
+import { MANUALS } from '../../data/manuals';
+import { REALMS } from '../../data/realms';
+import { GENERATES, OVERCOMES } from '../../data/roots';
+import type { BaseElement, Modifier } from '../../data/types';
+import { addStat, type GameContext, type GameState } from '../state';
+import { gainInsight, highestDaoId } from './dao';
+import { itemCount, removeItem } from './inventory';
+import { effectiveLuck, luckyRoll } from './luck';
+import { changeRelation, cultivationAt, npcProgress, statsAtProgress, type DuelStats } from './rivals';
+import { localDateKey } from './time';
+
+// Dao companions. See docs/COMPANIONS_SPEC.md.
+
+export function companionDef(id: string | null | undefined): CompanionDef | undefined {
+  return id ? COMPANION_BY_ID[id] : undefined;
+}
+
+export function isKnown(state: GameState, id: string): boolean {
+  const def = COMPANION_BY_ID[id];
+  return !!def && (def.kind === 'rival' || state.companions.met.includes(id));
+}
+
+export function affinity(state: GameState, id: string): number {
+  return state.companions.affinity[id] ?? 0;
+}
+
+export function partnerDef(state: GameState): CompanionDef | undefined {
+  return companionDef(state.companions.partner);
+}
+
+export function bondLevel(state: GameState): number {
+  if (!state.companions.partner) return 0;
+  return Math.min(MAX_BOND_LEVEL, Math.floor(Math.sqrt(state.companions.bond / BOND_PER_LEVEL_SQ)) + 1);
+}
+
+/** Bond needed to reach a level. */
+export function bondForLevel(level: number): number {
+  return BOND_PER_LEVEL_SQ * (level - 1) * (level - 1);
+}
+
+export function companionProgress(state: GameState, id: string): number {
+  const def = COMPANION_BY_ID[id];
+  return npcProgress(state, id, def.talent, def.kind === 'rival' ? (state.rivals[id]?.setback ?? 0) : 0);
+}
+
+export function companionCultivation(state: GameState, id: string) {
+  return cultivationAt(companionProgress(state, id));
+}
+
+export function companionStats(state: GameState, id: string): DuelStats {
+  const def = COMPANION_BY_ID[id];
+  return statsAtProgress(companionProgress(state, id), def.talent, def.element, PATHS[def.path].damageType);
+}
+
+export function changeAffinity(g: GameContext, id: string, delta: number): void {
+  if (!COMPANION_BY_ID[id] || !delta) return;
+  const c = g.state.companions;
+  c.affinity[id] = Math.max(0, Math.min(100, affinity(g.state, id) + delta));
+}
+
+export function gainBond(g: GameContext, amount: number): void {
+  const s = g.state;
+  if (!s.companions.partner || amount <= 0) return;
+  const before = bondLevel(s);
+  s.companions.bond += amount;
+  const after = bondLevel(s);
+  if (after > before) {
+    g.log(`Your bond with ${partnerDef(s)!.name} deepens to level ${after}.`, 'success');
+    g.invalidate();
+  }
+}
+
+/** Whether you may court this candidate (gifts, time together, courtship events). */
+export function courtCheck(state: GameState, id: string): { ok: boolean; reason?: string } {
+  const def = COMPANION_BY_ID[id];
+  if (!def) return { ok: false, reason: 'Unknown cultivator' };
+  if (!isKnown(state, id)) return { ok: false, reason: 'You have not met' };
+  if (state.companions.exes.includes(id)) return { ok: false, reason: `${def.name} will not forgive a broken vow` };
+  if (def.kind === 'rival' && state.companions.partner !== id && (state.rivals[id]?.relation ?? 0) < RIVAL_COURT_RELATION) {
+    return { ok: false, reason: `Your rivalry must warm to Friendly (${RIVAL_COURT_RELATION}+)` };
+  }
+  return { ok: true };
+}
+
+export type GiftTaste = 'loved' | 'liked' | 'neutral' | 'disliked';
+
+export function giftTaste(def: CompanionDef, itemId: string): GiftTaste {
+  const item = ITEMS[itemId];
+  if (!item) return 'neutral';
+  const base = item.baseId ?? itemId;
+  if (def.loves.includes(base)) return 'loved';
+  if (def.dislikes.includes(item.category)) return 'disliked';
+  if (def.likes.includes(item.category)) return 'liked';
+  return 'neutral';
+}
+
+/** Affinity a gift is worth (negative for a disliked gift). */
+export function giftPoints(def: CompanionDef, itemId: string): number {
+  const taste = giftTaste(def, itemId);
+  if (taste === 'disliked') return -GIFT_DISLIKE_PENALTY;
+  const mult = taste === 'loved' ? 3 : taste === 'liked' ? 2 : 1;
+  const price = ITEMS[itemId]?.sellPrice ?? 0;
+  return Math.min(GIFT_MAX_POINTS, Math.round(mult * (3 + 2 * Math.log10(1 + price))));
+}
+
+export function giftCheck(state: GameState, id: string, now: number): { ok: boolean; reason?: string } {
+  const court = courtCheck(state, id);
+  if (!court.ok) return court;
+  if (state.companions.giftDate[id] === localDateKey(now)) return { ok: false, reason: 'Already gave a gift today' };
+  return { ok: true };
+}
+
+export function giveGift(g: GameContext, id: string, itemId: string, now: number, qty = 1): number | null {
+  const s = g.state;
+  const def = COMPANION_BY_ID[id];
+  const amount = Math.max(1, Math.min(Math.floor(qty), itemCount(s, itemId), MAX_GIFT_QTY));
+  if (!giftCheck(s, id, now).ok || itemCount(s, itemId) < amount) return null;
+  removeItem(s, itemId, amount);
+  // Giving ten of something is generous, not ten times as meaningful: the extra counts for less.
+  const points = Math.round(giftPoints(def, itemId) * (1 + Math.log2(amount)));
+  changeAffinity(g, id, points);
+  s.companions.giftDate[id] = localDateKey(now);
+  if (def.kind === 'rival') changeRelation(g, id, 1);
+  if (s.companions.partner === id && points > 0) gainBond(g, points * BOND_PER_GIFT_POINT);
+  addStat(s, 'companionGifts');
+  const taste = giftTaste(def, itemId);
+  const p = pronouns(def.gender);
+  const reaction =
+    taste === 'loved'
+      ? `${def.name}’s eyes light up, it is exactly what ${p.they} wanted.`
+      : taste === 'liked'
+        ? `${def.name} accepts it with a warm smile.`
+        : taste === 'disliked'
+          ? `${def.name} accepts it politely, but you can tell it was a poor choice.`
+          : `${def.name} thanks you.`;
+  const label = amount > 1 ? `${amount}× ${ITEMS[itemId].name}` : ITEMS[itemId].name;
+  g.log(`You give ${def.name} ${label}. ${reaction} (${points > 0 ? '+' : ''}${points} affinity)`, points > 0 ? 'success' : 'warning');
+  return points;
+}
+
+export function timeCheck(state: GameState, id: string, now: number): { ok: boolean; reason?: string } {
+  const court = courtCheck(state, id);
+  if (!court.ok) return court;
+  if (state.companions.timeDate[id] === localDateKey(now)) return { ok: false, reason: 'You already spent time together today' };
+  return { ok: true };
+}
+
+const TIME_SCENES = [
+  'You walk the mountain paths together until the sun sets.',
+  'You share a pot of spirit tea and argue happily about the Dao.',
+  'You spar lightly, and laugh more than you fight.',
+  'You sit together watching the clouds roll across the valley.',
+  'You trade stories of the road, and some secrets too.',
+];
+
+export function spendTime(g: GameContext, id: string, now: number): number | null {
+  const s = g.state;
+  const def = COMPANION_BY_ID[id];
+  if (!timeCheck(s, id, now).ok) return null;
+  const gain = 4 + Math.round(4 * luckyRoll(s.rng, effectiveLuck(s, g.mods())));
+  changeAffinity(g, id, gain);
+  s.companions.timeDate[id] = localDateKey(now);
+  gainInsight(g, highestDaoId(s), 20 * (1 + s.player.realm));
+  if (s.companions.partner === id) gainBond(g, BOND_PER_TIME);
+  addStat(s, 'companionTime');
+  g.log(`${TIME_SCENES[Math.floor(luckyRoll(s.rng, 50) * TIME_SCENES.length) % TIME_SCENES.length]} (+${gain} affinity with ${def.name})`, 'success');
+  return gain;
+}
+
+export function vowCost(state: GameState): number {
+  return VOW_COST_BASE * Math.pow(4, state.player.realm);
+}
+
+export function vowRequirements(state: GameState, id: string): { label: string; met: boolean }[] {
+  const def = COMPANION_BY_ID[id];
+  if (!def) return [{ label: 'Unknown cultivator', met: false }];
+  const cult = companionCultivation(state, id);
+  const karma = state.player.karma;
+  const reqs = [
+    // A Dao partner is of the opposite gender. Friendship, gifts and time are open to anyone.
+    {
+      label: `${def.name} would take a partner of your gender`,
+      met: !state.player.gender || def.gender !== state.player.gender,
+    },
+    { label: `Affinity ${VOW_AFFINITY}+`, met: affinity(state, id) >= VOW_AFFINITY },
+    { label: 'No current Dao companion', met: !state.companions.partner },
+    { label: 'No broken vow between you', met: !state.companions.exes.includes(id) },
+    { label: `Within ${VOW_REALM_GAP} realm of each other`, met: Math.abs(cult.realm - state.player.realm) <= VOW_REALM_GAP },
+    { label: `💠 ${vowCost(state).toLocaleString()} spirit stones for the ceremony`, met: state.spiritStones >= vowCost(state) },
+  ];
+  if (def.alignment === 'righteous') reqs.push({ label: `Karma above −${VOW_KARMA_CLASH} (${def.name} walks the righteous path)`, met: karma > -VOW_KARMA_CLASH });
+  if (def.alignment === 'demonic') reqs.push({ label: `Karma below ${VOW_KARMA_CLASH} (${def.name} walks the demonic path)`, met: karma < VOW_KARMA_CLASH });
+  if (def.kind === 'rival') reqs.push({ label: `Relationship ${RIVAL_VOW_RELATION}+`, met: (state.rivals[id]?.relation ?? 0) >= RIVAL_VOW_RELATION });
+  return reqs;
+}
+
+export function proposeVow(g: GameContext, id: string): boolean {
+  const s = g.state;
+  const def = COMPANION_BY_ID[id];
+  if (!def || !isKnown(s, id) || vowRequirements(s, id).some((r) => !r.met)) return false;
+  s.spiritStones -= vowCost(s);
+  s.companions.partner = id;
+  s.companions.bond = 0;
+  s.companions.vowAt = Date.now();
+  s.companions.dualCultivation = true;
+  if (def.kind === 'rival') s.rivals[id].relation = 100;
+  addStat(s, 'daoVows');
+  g.log(`Before heaven and earth, you and ${def.name} swear the Dao vow. From this day your paths are one.`, 'realm');
+  g.invalidate();
+  return true;
+}
+
+export function dissolveBond(g: GameContext, reason: string): void {
+  const s = g.state;
+  const def = partnerDef(s);
+  if (!def) return;
+  const c = s.companions;
+  c.exes.push(def.id);
+  c.partner = null;
+  c.bond = 0;
+  c.vowAt = null;
+  c.affinity[def.id] = 0;
+  s.player.daoHeart = Math.max(0, s.player.daoHeart - BREAKUP_DAO_HEART);
+  if (def.kind === 'rival') changeRelation(g, def.id, RIVAL_BREAKUP_RELATION - (s.rivals[def.id]?.relation ?? 0));
+  addStat(s, 'bondsBroken');
+  g.log(`${reason} Your Dao vow with ${def.name} is broken. Something in your heart cracks.`, 'danger');
+  g.invalidate();
+}
+
+export function setDualCultivation(g: GameContext, on: boolean): void {
+  g.state.companions.dualCultivation = on;
+  g.invalidate();
+}
+
+export function isDualCultivating(state: GameState): boolean {
+  return !!state.companions.partner && state.companions.dualCultivation && state.action?.type === 'meditate';
+}
+
+/** +5 when either element generates the other, −5 when either overcomes the other. */
+export function elementHarmony(state: GameState): number {
+  const partner = partnerDef(state);
+  const mine = MANUALS[state.player.manual]?.element ?? null;
+  const theirs = partner?.element ?? null;
+  if (!mine || !theirs) return 0;
+  const gen = (a: BaseElement, b: BaseElement) => GENERATES[a] === b;
+  const over = (a: BaseElement, b: BaseElement) => OVERCOMES[a] === b;
+  if (gen(mine, theirs) || gen(theirs, mine) || mine === theirs) return 5;
+  if (over(mine, theirs) || over(theirs, mine)) return -5;
+  return 0;
+}
+
+export function companionModifierSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
+  const partner = partnerDef(state);
+  if (!partner) return [];
+  const level = bondLevel(state);
+  const out: { source: string; modifiers: Modifier[] }[] = [];
+  if (isDualCultivating(state)) {
+    out.push({
+      source: `Dual Cultivation with ${partner.name}`,
+      modifiers: [
+        { key: 'cultivationPct', value: 10 + 2 * level + elementHarmony(state) },
+        { key: 'stabilityPct', value: 5 + level },
+        { key: 'turbulenceDecayPct', value: 10 },
+      ],
+    });
+  }
+  if (level >= HEART_LINKED_LEVEL) out.push({ source: `Heart-Linked with ${partner.name}`, modifiers: [{ key: 'heartDemonResist', value: 4 + level }] });
+  if (level >= SOUL_RESONANCE_LEVEL) out.push({ source: 'Soul Resonance', modifiers: [{ key: 'luckFlat', value: 5 }, { key: 'insightPct', value: 10 }] });
+  return out;
+}
+
+/** Share of each tribulation bolt your partner takes. */
+export function tribulationAbsorb(state: GameState): number {
+  return state.companions.partner ? Math.min(0.25, 0.1 + 0.015 * bondLevel(state)) : 0;
+}
+
+/** Fraction of your attack your partner deals per ally strike. */
+export function partnerAllyPower(state: GameState, playerAttack: number): number {
+  const partner = partnerDef(state);
+  if (!partner || playerAttack <= 0) return 0;
+  const ratio = Math.max(0.3, Math.min(1.2, companionStats(state, partner.id).attack / playerAttack));
+  return ratio * (0.4 + 0.02 * bondLevel(state));
+}
+
+/** Attack your partner adds to a world boss assault. */
+export function partnerAssaultAttack(state: GameState): number {
+  const partner = partnerDef(state);
+  return partner ? companionStats(state, partner.id).attack * 0.4 : 0;
+}
+
+export function tickCompanions(g: GameContext, dt: number): void {
+  if (!isDualCultivating(g.state)) return;
+  gainBond(g, (BOND_PER_HOUR_DUAL / 3600) * dt);
+  addStat(g.state, 'dualCultivationSec', dt);
+}
+
+export function onPartnerKill(g: GameContext): void {
+  if (g.state.companions.partner) gainBond(g, BOND_PER_KILL);
+}
+
+export function onPartnerTribulation(g: GameContext, survived: boolean): void {
+  const partner = partnerDef(g.state);
+  if (!partner) return;
+  if (survived) {
+    gainBond(g, BOND_PER_TRIBULATION);
+    g.log(`${partner.name} stood in the storm beside you, taking lightning meant for you.`, 'success');
+  } else {
+    g.log(`${partner.name} carries you out of the scorched crater.`, 'info');
+  }
+}
+
+/** Candidates eligible for a companion opportunity. */
+export function eligibleCompanions(
+  state: GameState,
+  cond: { stage: 'unmet' | 'courting' | 'partner'; minAffinity?: number; jealousy?: boolean; betrayal?: boolean },
+): CompanionDef[] {
+  const c = state.companions;
+  if (cond.stage === 'unmet') return COMPANIONS.filter((d) => d.kind === 'wanderer' && !c.met.includes(d.id));
+  if (cond.stage === 'partner') {
+    const partner = partnerDef(state);
+    if (!partner) return [];
+    if (cond.jealousy && !COMPANIONS.some((d) => d.id !== partner.id && affinity(state, d.id) >= 60)) return [];
+    if (cond.betrayal) {
+      const karma = state.player.karma;
+      const clash = (partner.alignment === 'demonic' && karma >= VOW_KARMA_CLASH) || (partner.alignment === 'righteous' && karma <= -VOW_KARMA_CLASH);
+      if (!clash || bondLevel(state) >= 5) return [];
+    }
+    return [partner];
+  }
+  return COMPANIONS.filter((d) => d.id !== c.partner && courtCheck(state, d.id).ok && affinity(state, d.id) >= (cond.minAffinity ?? 0));
+}
+
+export function meetCompanion(g: GameContext, id: string): void {
+  const s = g.state;
+  if (!COMPANION_BY_ID[id] || s.companions.met.includes(id)) return;
+  s.companions.met.push(id);
+  addStat(s, 'companionsMet');
+  g.log(`You have met ${COMPANION_BY_ID[id].name}, ${COMPANION_BY_ID[id].title}.`, 'success');
+}
+
+/** Realm name helper for UI. */
+export function companionRealmLabel(state: GameState, id: string): string {
+  const cult = companionCultivation(state, id);
+  return `${REALMS[cult.realm].name}, ${REALMS[cult.realm].stageNames[cult.stage]}`;
+}

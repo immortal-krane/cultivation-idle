@@ -1,0 +1,397 @@
+import { TECHNIQUE_LIST, TECHNIQUE_SLOTS } from '../data/combat';
+import { ROUTES } from '../data/cycles';
+import { FORMATION_SLOTS_MAX } from '../data/formations';
+import { ITEMS } from '../data/items';
+import { daoLevelFromInsight, insightForLevel, insightToNext } from '../data/daos';
+import { REALMS } from '../data/realms';
+import { createInitialState, SAVE_VERSION, type GameState } from './state';
+
+/** Pre-accounts save key (a single anonymous save per device). */
+export const LEGACY_STORAGE_KEY = 'ascendant-dao-save';
+
+export function storageKeyFor(userId: string, slot = 0): string {
+  return `ascendant-dao:${userId}:${slot}`;
+}
+
+/**
+ * Every slot this device has a local copy of, for the account roster when the cloud is out of
+ * reach. The cloud is the authority; these are a cache so a character is still playable offline.
+ */
+export function listLocalSlots(userId: string): number[] {
+  const out: number[] = [];
+  try {
+    const prefix = `ascendant-dao:${userId}:`;
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key?.startsWith(prefix)) continue;
+      const slot = Number(key.slice(prefix.length));
+      if (Number.isInteger(slot)) out.push(slot);
+    }
+  } catch {
+    // Storage may be unavailable; an empty roster is the right answer then.
+  }
+  return out.sort((a, b) => a - b);
+}
+
+type Raw = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Migration = (raw: Raw) => Raw;
+
+const FOUNDATION_STAGE_MAP_V1 = [0, 2, 5, 8];
+const OLD_FOUNDATION_BASE = 60000;
+
+/** migrations[n] upgrades a save from version n to n + 1. */
+const migrations: Record<number, Migration> = {
+  // 20 -> 21: the ladder grew from eight ranks to eighteen — nine in the mortal world and nine
+  // above it. Realms 0-6 are untouched, so almost nobody moves.
+  //
+  // The exception is the old realm 7, "Immortal Ascension", which was the end of the road. The end
+  // of the mortal road is now realm 8, "Great Ascension", and Immortal Ascension has become the
+  // crossing rather than a rank. Anyone standing on the old last rung is put on the new last rung:
+  // the same place in the story, one index along.
+  20: (raw) => {
+    const p = raw.player as Raw;
+    if (typeof p.realm === 'number' && p.realm >= 7) p.realm += 1;
+    return raw;
+  },
+
+  // 19 -> 20: arts that were learned but never reached the belt.
+  //
+  // Only a belted technique is ever cast. An art is granted the moment its path level is reached,
+  // but nothing ever put it on the belt, so every art a player worked out after character creation
+  // sat unused unless they happened to open the loadout and slot it by hand. The engine now belts
+  // a new art into a free slot as it is learned; this does the same for arts already earned.
+  //
+  // Empty slots only. A belt the player arranged themselves is left exactly as they arranged it.
+  19: (raw) => {
+    const p = raw.player as Raw;
+    const loadouts = p.loadouts as Record<string, (string | null)[]> | undefined;
+    if (!loadouts) return raw;
+    const learned: string[] = Array.isArray(p.learnedTechniques) ? p.learnedTechniques : [];
+    const belted: string[] = [];
+    for (const art of TECHNIQUE_LIST) {
+      if (!art.innate || !learned.includes(art.id)) continue;
+      // A path the save has never had a belt for gets one here rather than being skipped: the
+      // merge that would create it runs after every migration, which is too late for this.
+      const belt = (loadouts[art.path] ??= Array.from({ length: TECHNIQUE_SLOTS }, () => null));
+      if (!Array.isArray(belt) || belt.includes(art.id)) continue;
+      const slot = belt.indexOf(null);
+      if (slot >= 0) {
+        belt[slot] = art.id;
+        belted.push(art.name);
+      }
+    }
+    if (typeof p.activePath === 'string' && Array.isArray(loadouts[p.activePath])) {
+      p.loadout = [...loadouts[p.activePath]];
+    }
+
+    // Say so. A technique appearing on the belt between one session and the next, with nothing in
+    // the log to explain it, is indistinguishable from a bug — and the player is right to wonder.
+    if (belted.length && Array.isArray(raw.log)) {
+      raw.log.push({
+        id: Number.MAX_SAFE_INTEGER - 1,
+        time: Date.now(),
+        kind: 'realm',
+        text: `Arts you had already worked out were not on your belt, so nothing was casting them: ${belted.join(', ')}. They have been placed in the empty slots.`,
+      });
+    }
+    return raw;
+  },
+
+  // 18 → 19: the martial paths became the weapon styles. "sword" is now "jian" and "body" is now
+  // "quan", carrying their level, their belt and their techniques across unchanged — the path a
+  // player has walked for a hundred hours is the same path, under the name it should always have
+  // had. Anyone mid-life keeps everything.
+  //
+  // A weapon style chosen under M16 is deliberately NOT honoured here: moving a sword cultivator
+  // onto the spear because they had been practising it would leave them holding a path they have
+  // no techniques for. The path is the thing that was real, so the path is what survives.
+  18: (raw) => {
+    const RENAME: Record<string, string> = { sword: 'jian', body: 'quan' };
+    const p = raw.player as Raw;
+    if (typeof p.activePath === 'string' && RENAME[p.activePath]) p.activePath = RENAME[p.activePath];
+
+    for (const key of ['paths'] as const) {
+      const rec = raw[key] as Raw | undefined;
+      if (!rec) continue;
+      for (const [from, to] of Object.entries(RENAME)) {
+        if (rec[from] !== undefined) {
+          rec[to] = rec[from];
+          delete rec[from];
+        }
+      }
+    }
+    const loadouts = p.loadouts as Raw | undefined;
+    if (loadouts) {
+      for (const [from, to] of Object.entries(RENAME)) {
+        if (loadouts[from] !== undefined) {
+          loadouts[to] = loadouts[from];
+          delete loadouts[from];
+        }
+      }
+    }
+
+    // The parallel weapon-style system is gone; its arts are ordinary techniques now.
+    delete p.weaponStyle;
+    delete p.styleLoadout;
+    delete (raw as Raw).styles;
+    return raw;
+  },
+
+  // 15 → 16: Dao comprehension became a percentage of the current level, and levels are now gated
+  // on realm. Convert the old absolute insight into the same fraction of the same bar, so nobody
+  // loses ground: a Dao sitting on half its old bar is sitting on 50%.
+  15: (raw) => {
+    const daos = raw.daos as Record<string, { level?: number; insight?: number; percent?: number }> | undefined;
+    if (!daos) return raw;
+    for (const d of Object.values(daos)) {
+      if (typeof d.percent === 'number') continue;
+      const level = d.level ?? 0;
+      const bar = insightToNext(level);
+      d.percent = bar > 0 ? Math.max(0, Math.min(100, ((d.insight ?? 0) / bar) * 100)) : 0;
+      delete d.insight;
+    }
+    return raw;
+  },
+
+  1: (raw) => {
+    const p = raw.player;
+    // Foundation Establishment went from 4 stages to 9 levels.
+    if (p.realm === 2) {
+      const oldReq = OLD_FOUNDATION_BASE * (1 + 0.35 * p.stage);
+      const newStage = FOUNDATION_STAGE_MAP_V1[p.stage] ?? 0;
+      const newReq = REALMS[2].stageBaseQi * (1 + 0.35 * newStage);
+      p.cultivation = (p.cultivation / oldReq) * newReq;
+      p.stage = newStage;
+    }
+    p.luck = 50;
+    // Credit acupoints on routes the player has already outgrown.
+    const opened = new Set<string>(['qihai']);
+    for (const route of ROUTES) if (route.realmReq < p.realm) route.points.forEach((pt) => opened.add(pt));
+    raw.circulation = { ...createInitialState(0, 0).circulation, opened: [...opened] };
+    raw.time = { worldSec: raw.playSec ?? 0, onlineSec: raw.playSec ?? 0, offlineSec: 0, realmSec: {} };
+    return raw;
+  },
+  2: (raw) => {
+    // Dao insight changed from a cumulative number to level + progress within the level.
+    const daos: Raw = {};
+    for (const [id, value] of Object.entries(raw.daos ?? {})) {
+      const total = typeof value === 'number' ? value : 0;
+      const level = daoLevelFromInsight(total);
+      daos[id] = { level, insight: Math.min(total - insightForLevel(level), insightToNext(level)), epiphany: false, confusionSec: 0 };
+    }
+    raw.daos = daos;
+    return raw;
+  },
+  7: (raw) => {
+    // The Formation Core adds cave abode formation slots; arrays are not filled by mergeDefaults.
+    const slots: unknown[] = raw.formations?.slots ?? [];
+    while (slots.length < FORMATION_SLOTS_MAX) slots.push(null);
+    if (raw.formations) raw.formations.slots = slots;
+    return raw;
+  },
+  8: (raw) => {
+    // Seed the codex with everything the cultivator already holds.
+    const items: Record<string, number> = {};
+    const note = (id: unknown, qty = 1) => {
+      if (typeof id !== 'string' || !ITEMS[id]) return;
+      const base = ITEMS[id].baseId ?? id;
+      items[base] = (items[base] ?? 0) + qty;
+    };
+    for (const [id, qty] of Object.entries(raw.bank ?? {})) note(id, Number(qty) || 1);
+    for (const id of Object.values(raw.equipment ?? {})) note(id);
+    const techniques = Object.fromEntries(((raw.player?.learnedTechniques ?? []) as string[]).map((t) => [t, 1]));
+    const beasts: Record<string, number> = {};
+    for (const b of (raw.beasts?.owned ?? []) as { species: string }[]) beasts[b.species] = (beasts[b.species] ?? 0) + 1;
+    raw.codex = { items, techniques, beasts };
+    return raw;
+  },
+};
+
+// 11 → 12 adds Heaven and Earth Treasures and your own sect (docs/M9_SPEC.md). Both slices come
+// from mergeDefaults, and their day counters start at 0, which each tick reads as "start today".
+
+function isObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+/** Fill fields added since the save was written, without discarding saved data. */
+function mergeDefaults(defaults: unknown, saved: unknown): unknown {
+  // A number that came back as null, a string or a NaN takes the default instead. JSON cannot carry
+  // NaN or Infinity — JSON.stringify writes them as `null` — so a single bad arithmetic result is
+  // saved as null and then read back into a field that every later calculation assumes is a number.
+  // The guard only fires where the DEFAULT is a number, so genuinely nullable fields are untouched.
+  if (typeof defaults === 'number' && (typeof saved !== 'number' || !Number.isFinite(saved))) {
+    return defaults;
+  }
+  if (!isObject(defaults) || !isObject(saved)) return saved === undefined ? defaults : saved;
+  const out: Record<string, unknown> = { ...saved };
+  for (const [k, v] of Object.entries(defaults)) {
+    out[k] = k in saved ? mergeDefaults(v, saved[k]) : v;
+  }
+  return out;
+}
+
+export function upgradeRaw(input: unknown): GameState {
+  if (!isObject(input) || typeof input.version !== 'number') throw new Error('Not a valid save.');
+  let raw = input as Raw;
+
+  // Did this file leave the game the way it came back? A save written before checksums existed has
+  // nothing to compare against and is given the benefit of the doubt rather than accused.
+  const claimed = typeof raw[SUM_KEY] === 'string' ? (raw[SUM_KEY] as string) : null;
+  delete raw[SUM_KEY];
+  const editedOutside = claimed !== null && claimed !== checksum(JSON.stringify(raw));
+  if (raw.version > SAVE_VERSION) throw new Error('This save is from a newer version of the game.');
+  for (let v = raw.version; v < SAVE_VERSION; v++) {
+    const migrate = migrations[v];
+    if (migrate) raw = migrate(raw);
+    raw.version = v + 1;
+  }
+  const state = mergeDefaults(createInitialState(0, Date.now()), raw) as GameState;
+  padSlotArrays(state);
+  repair(state);
+  // Once true, it stays true: the point of the mark is that it survives being saved again.
+  if (editedOutside) state.edited = true;
+  return state;
+}
+
+/**
+ * Make a loaded save safe to run, whatever it claims to contain.
+ *
+ * Every save reaches the game through here: local storage, the cloud, and an export string pasted
+ * into the Import box. That last one is the only untrusted input the game has — a string a player
+ * was handed by somebody else — and until now it was believed completely. A string claiming
+ * `realm: 999` indexes REALMS out of bounds and the game dies on the next frame, which makes
+ * "paste this for free levels" a way to brick a stranger's save rather than merely to cheat.
+ *
+ * This is repair, not anti-cheat. Anyone can still edit their own numbers; it is their game and
+ * their save. What it guarantees is that whatever they edit them to, the thing still runs.
+ */
+function repair(state: GameState): void {
+  const p = state.player;
+  p.realm = clampIndex(p.realm, REALMS.length);
+  p.stage = clampIndex(p.stage, REALMS[p.realm].stageNames.length);
+  // A single NaN anywhere in the numbers spreads through every calculation that touches it and
+  // silently ruins a save with no error and nothing in the log to show for it.
+  // The tutorial's two lists are read with .includes on every render. A save that carries
+  // anything but an array there takes the whole UI down on the first frame.
+  const t = state.tutorial;
+  if (!Array.isArray(t.announced)) t.announced = [];
+  if (!Array.isArray(t.seen)) t.seen = [];
+  t.announced = t.announced.filter((k): k is string => typeof k === 'string');
+  t.seen = t.seen.filter((k): k is string => typeof k === 'string');
+  scrubNonFinite(state);
+}
+
+function clampIndex(value: unknown, length: number): number {
+  const n = Math.floor(Number(value));
+  return Number.isFinite(n) ? Math.max(0, Math.min(n, length - 1)) : 0;
+}
+
+/** Replace every NaN and Infinity with 0, everywhere in the tree. */
+function scrubNonFinite(node: unknown, seen = new Set<object>()): void {
+  if (!isObject(node) && !Array.isArray(node)) return;
+  if (seen.has(node as object)) return;
+  seen.add(node as object);
+  const entries: [string | number, unknown][] = Array.isArray(node)
+    ? node.map((v, i) => [i, v])
+    : Object.entries(node as Record<string, unknown>);
+  for (const [key, value] of entries) {
+    if (typeof value === 'number') {
+      if (!Number.isFinite(value)) (node as Record<string | number, unknown>)[key] = 0;
+    } else {
+      scrubNonFinite(value, seen);
+    }
+  }
+}
+
+/** mergeDefaults keeps saved arrays as-is, so top up fixed-size slot arrays that have grown since the save. */
+function padSlotArrays(state: GameState): void {
+  const defaults = createInitialState(0, 0);
+  const pad = <T>(arr: T[], template: T[], make: () => T) => {
+    while (arr.length < template.length) arr.push(make());
+  };
+  pad(state.formations.slots, defaults.formations.slots, () => null);
+  pad(state.beasts.incubators, defaults.beasts.incubators, () => null);
+  pad(state.beasts.companions, defaults.beasts.companions, () => null);
+  pad(state.puppets.workers, defaults.puppets.workers, () => ({ puppet: null, actionId: null, progressSec: 0 }));
+  pad(state.talismanBelt, defaults.talismanBelt, () => null);
+  pad(state.treasures.attuned, defaults.treasures.attuned, () => null);
+}
+
+export function deserialize(json: string): GameState {
+  return upgradeRaw(JSON.parse(json));
+}
+
+/**
+ * A checksum over the save, so the game can tell whether the file was edited outside it.
+ *
+ * This is NOT a security boundary and is not pretending to be one. The game runs entirely in the
+ * browser and this function ships inside it, so anyone determined enough to edit a save can just as
+ * easily recompute the number — and that is fine, because it is their save and their game, and
+ * there is no ladder for them to climb over anybody with it. What it does is make editing a
+ * deliberate act rather than something you can do by opening devtools and changing a 7 to a 9, and
+ * it gives an honest answer to "was this save modified?" when one is needed.
+ *
+ * cyrb53, chosen because it has to run synchronously on every save and every load. SubtleCrypto is
+ * async, which would put a promise in the middle of the save path for no benefit that survives the
+ * paragraph above.
+ */
+function checksum(text: string): string {
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+
+/** The field the checksum lives in. It is excluded from its own calculation, obviously. */
+const SUM_KEY = 'sum';
+
+export function serialize(state: GameState): string {
+  // `edited` is deliberately inside the checksum: clearing the flag by hand is itself an edit.
+  const body = JSON.stringify(state);
+  return `{"${SUM_KEY}":"${checksum(body)}",${body.slice(1)}`;
+}
+
+export function exportString(state: GameState): string {
+  const bytes = new TextEncoder().encode(serialize(state));
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+
+export function importString(str: string): GameState {
+  const bin = atob(str.trim());
+  const bytes = Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
+  return deserialize(new TextDecoder().decode(bytes));
+}
+
+export function saveToStorage(state: GameState, key: string): void {
+  try {
+    localStorage.setItem(key, serialize(state));
+  } catch {
+    // Storage may be unavailable (private mode, quota). The game keeps running.
+  }
+}
+
+export function loadFromStorage(key: string): GameState | null {
+  try {
+    const json = localStorage.getItem(key);
+    return json ? deserialize(json) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearStorage(key: string): void {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // ignore
+  }
+}

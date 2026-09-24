@@ -1,0 +1,61 @@
+import { VALENCE } from './palette';
+import type { Gender } from './pronouns';
+import type { Alignment } from './sects';
+import type { BaseElement, PathId, RootGrade } from './types';
+
+// Rival cultivators. See docs/M4_SPEC.md §3.
+
+export interface RivalDef {
+  id: string;
+  name: string;
+  title: string;
+  icon: string;
+  root: RootGrade;
+  talent: number;
+  sect: string;
+  alignment: Alignment;
+  path: PathId;
+  element: BaseElement | null;
+  gender: Gender;
+  personality: string;
+}
+
+export const RIVALS: RivalDef[] = [
+  { id: 'linTian', name: 'Lin Tian', title: 'the Azure Prodigy', icon: '🌤️', gender: 'male', root: 'heavenly', talent: 1.35, sect: 'azureCloud', alignment: 'righteous', path: 'jian', element: 'metal', personality: 'Proud and brilliant. Considers anyone slower than him beneath notice.' },
+  { id: 'suMeiyue', name: 'Su Meiyue', title: 'the Frost Lotus', icon: '❄️', gender: 'female', root: 'variant', talent: 1.25, sect: 'nineStar', alignment: 'righteous', path: 'soul', element: 'water', personality: 'Cold, precise, and fair. She respects strength, and remembers kindness.' },
+  { id: 'moQingyu', name: 'Mo Qingyu', title: 'the Pill Fox', icon: '🦊', gender: 'female', root: 'earth', talent: 1.1, sect: 'hundredPills', alignment: 'neutral', path: 'spell', element: 'fire', personality: 'A smiling alchemist who trades in favours. To her, everything has a price.' },
+  { id: 'xueWuhen', name: 'Xue Wuhen', title: 'the Traceless Blood', icon: '🩸', gender: 'male', root: 'variant', talent: 1.3, sect: 'bloodMoon', alignment: 'demonic', path: 'soul', element: 'fire', personality: 'Soft-spoken and utterly ruthless. He collects grudges like trophies.' },
+  { id: 'guYan', name: 'Gu Yan', title: 'the Iron Monk', icon: '🧘', gender: 'male', root: 'human', talent: 1, sect: 'heavenlyThunder', alignment: 'righteous', path: 'quan', element: 'earth', personality: 'Plain-spoken and tireless. He believes hard work outlasts talent.' },
+  { id: 'baiShou', name: 'Bai Shou', title: 'the Gu Whisperer', icon: '🐛', gender: 'male', root: 'mixed', talent: 0.9, sect: 'myriadBeast', alignment: 'neutral', path: 'poison', element: 'wood', personality: 'Quiet and patient. He never fights fair, and never forgets.' },
+
+  // The second six. The stele had seven names on it, which made a regional ranking feel like a
+  // small class of students; and with four of the first six men, a woman looking for a Dao partner
+  // among her rivals had three choices in the entire world. These even both, and between them the
+  // twelve now cover every one of the eleven paths, so whatever you picked, somebody walks it
+  // better than you do.
+  { id: 'jiangWanyin', name: 'Jiang Wanyin', title: 'the Ninefold Saber', icon: '🌗', gender: 'female', root: 'earth', talent: 1.2, sect: 'heavenlyThunder', alignment: 'righteous', path: 'dao', element: 'metal', personality: 'Direct to the point of rudeness. She would rather lose plainly than win by cleverness.' },
+  { id: 'tangShuang', name: 'Tang Shuang', title: 'the Frost Spear', icon: '🔱', gender: 'female', root: 'human', talent: 1.05, sect: 'nineStar', alignment: 'righteous', path: 'qiang', element: 'water', personality: 'Disciplined and unsmiling. She drills the same thrust ten thousand times and calls it rest.' },
+  { id: 'chengYuanzhi', name: 'Cheng Yuanzhi', title: 'the Array Architect', icon: '📐', gender: 'male', root: 'earth', talent: 1.15, sect: 'nineStar', alignment: 'neutral', path: 'formation', element: 'earth', personality: 'Treats every duel as a diagram with a mistake in it. Wins before the first move, or not at all.' },
+  { id: 'xiaoLinglong', name: 'Xiao Linglong', title: 'the Scattering Fan', icon: '🪭', gender: 'female', root: 'variant', talent: 1.28, sect: 'hundredPills', alignment: 'neutral', path: 'shan', element: 'wood', personality: 'Charming, mercenary and entirely without shame about it. She has never once fought for free.' },
+  { id: 'yanHongluan', name: 'Yan Hongluan', title: 'the Crimson Coil', icon: '🩸', gender: 'female', root: 'variant', talent: 1.32, sect: 'bloodMoon', alignment: 'demonic', path: 'bian', element: 'fire', personality: 'Delighted by everything, including losing. What frightens people is that she means it.' },
+  { id: 'shiTiezhu', name: 'Shi Tiezhu', title: 'the Standing Pillar', icon: '🪵', gender: 'male', root: 'human', talent: 0.95, sect: 'myriadBeast', alignment: 'righteous', path: 'gun', element: 'wood', personality: 'Slow to anger and slower to move. Nobody in the region has knocked him off his feet.' },
+];
+
+export const RIVAL_BY_ID: Record<string, RivalDef> = Object.fromEntries(RIVALS.map((r) => [r.id, r]));
+
+/** Rivals' equipment, roughly matching an on-level player's gear [T]. */
+export const RIVAL_GEAR_MULT = 1.15;
+/** ± realms of stable personal variance [T]. */
+export const RIVAL_VARIANCE = 0.15;
+/** Extra realms of lead per point of talent above 1.0 (negative below) [T]. */
+export const RIVAL_TALENT_LEAD = 0.5;
+
+export function relationLabel(relation: number): { name: string; color: string } {
+  // A diverging scale, not a ladder: this runs from bad through neutral to good, so it uses
+  // VALENCE rather than RANK. See src/data/palette.ts.
+  if (relation >= 70) return { name: 'Sworn Friend', color: VALENCE.good };
+  if (relation >= 30) return { name: 'Friendly', color: VALENCE.fair };
+  if (relation > -30) return { name: 'Acquaintance', color: VALENCE.neutral };
+  if (relation > -70) return { name: 'Grudge', color: VALENCE.poor };
+  return { name: 'Sworn Enemy', color: VALENCE.hostile };
+}

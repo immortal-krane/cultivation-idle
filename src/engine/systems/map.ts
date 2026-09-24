@@ -1,0 +1,123 @@
+import { REGIONS } from '../../data/combat';
+import { ambushChance, REGION_MAP_BY_ID, TRAVEL_SUPPLY_COST_PER_DAY, type RegionMapDef } from '../../data/map';
+import { REALMS } from '../../data/realms';
+import { SECT_BY_ID } from '../../data/sects';
+import { DAY_REAL_SEC } from '../../data/time';
+import { currentRegion, currentRegionId, isTravelling, regionName } from './place';
+import { chance } from '../rng';
+import type { GameContext, GameState } from '../state';
+import { addItem } from './inventory';
+import { awareness } from './sense';
+import { playerStats } from '../stats';
+
+// The region map. See docs/M15_SPEC.md §1.
+
+function dayIndex(state: GameState): number {
+  return Math.floor(state.time.worldSec / DAY_REAL_SEC);
+}
+
+// One definition of "where am I", in a leaf module that the storage ring can also reach. Re-exported
+// here so that every page which already asks the map keeps working.
+export { currentRegion, currentRegionId, isTravelling, regionName };
+
+export function travelDaysLeft(state: GameState): number {
+  if (!isTravelling(state)) return 0;
+  return Math.max(0, state.map.arrivesOnDay - dayIndex(state));
+}
+
+/** Where you can go from here in one leg. */
+export function reachable(state: GameState): RegionMapDef[] {
+  return currentRegion(state).neighbours.map((id) => REGION_MAP_BY_ID[id]).filter(Boolean);
+}
+
+export function travelBlocker(state: GameState, toId: string): string | null {
+  const to = REGION_MAP_BY_ID[toId];
+  if (!to) return 'There is no road there.';
+  if (isTravelling(state)) return 'You are already on the road.';
+  if (toId === currentRegionId(state)) return 'You are already here.';
+  if (!currentRegion(state).neighbours.includes(toId)) {
+    return `No road runs straight there from ${regionName(currentRegionId(state))}.`;
+  }
+  if (state.player.realm < to.realmReq) {
+    return `The road there would kill you. It wants ${REALMS[to.realmReq].name}.`;
+  }
+  const cost = to.travelDays * TRAVEL_SUPPLY_COST_PER_DAY;
+  if (state.spiritStones < cost) return `Supplies for the road cost ${cost.toLocaleString()} spirit stones.`;
+  if (state.action) return 'Finish what you are doing first.';
+  return null;
+}
+
+/** Set out. Travel takes real in-game days, and you cannot act while walking. */
+export function travelTo(ctx: GameContext, toId: string): boolean {
+  const s = ctx.state;
+  if (travelBlocker(s, toId)) return false;
+  const to = REGION_MAP_BY_ID[toId];
+
+  s.spiritStones -= to.travelDays * TRAVEL_SUPPLY_COST_PER_DAY;
+  s.map.travellingTo = toId;
+  s.map.arrivesOnDay = dayIndex(s) + to.travelDays;
+  s.action = null;
+  ctx.log(`🗺️ You set out for ${regionName(toId)}. ${to.travelDays} days on the road.`, 'info');
+  ctx.invalidate();
+  return true;
+}
+
+/**
+ * Arrive, and pay whatever the road asked on the way. A wide spiritual sense is what stops an
+ * ambush being a surprise, which is the second time that stat has earned its place.
+ */
+export function tickTravel(ctx: GameContext): void {
+  const s = ctx.state;
+  if (!isTravelling(s)) return;
+  if (dayIndex(s) < s.map.arrivesOnDay) return;
+
+  const toId = s.map.travellingTo!;
+  const to = REGION_MAP_BY_ID[toId];
+  s.map.travellingTo = null;
+  s.map.regionId = toId;
+  if (!s.map.visited.includes(toId)) s.map.visited.push(toId);
+  s.map.journeys++;
+
+  if (chance(s.rng, ambushChance(to.danger))) {
+    if (chance(s.rng, awareness(s))) {
+      s.map.ambushesAvoided++;
+      ctx.log(`🗺️ Something waited for you on the road to ${to.id === toId ? regionName(toId) : toId}. You felt it first.`, 'success');
+    } else {
+      const stats = playerStats(s, ctx.mods());
+      const damage = Math.round(stats.maxHp * (0.08 + to.danger * 0.04));
+      s.player.hp = Math.max(1, s.player.hp - damage);
+      s.map.ambushed++;
+      ctx.log(`⚔️ You are ambushed on the road and lose ${damage} vitality.`, 'danger');
+    }
+  }
+
+  ctx.log(`🗺️ You arrive at ${regionName(toId)}. ${to.atmosphere}`, 'realm');
+  ctx.invalidate();
+}
+
+/**
+ * Gathering here turns up what only grows here. Called when a gathering action completes, so the
+ * map changes what a skill is worth rather than being a separate minigame.
+ */
+export function regionGatherBonus(ctx: GameContext): void {
+  const s = ctx.state;
+  if (isTravelling(s)) return;
+  const region = currentRegion(s);
+  // A native yield is occasional, not every swing, so it reads as a place rather than a faucet.
+  if (!chance(s.rng, 0.12)) return;
+  const pick = region.natives[Math.floor(s.rng.seed % region.natives.length)] ?? region.natives[0];
+  if (!pick) return;
+  addItem(s, pick.itemId, pick.qty);
+}
+
+/** The sect whose ground you are standing on, for flavour and for who you meet. */
+export function regionHolder(state: GameState): string | null {
+  const held = currentRegion(state).heldBy;
+  return held ? (SECT_BY_ID[held]?.name ?? null) : null;
+}
+
+/** Only the monsters native to where you stand. The map decides what you can hunt. */
+export function huntableHere(state: GameState): string[] {
+  const region = REGIONS.find((r) => r.id === currentRegionId(state));
+  return region?.monsters ?? [];
+}

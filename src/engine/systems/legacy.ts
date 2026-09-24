@@ -1,0 +1,216 @@
+import {
+  DEATH_AGE_MULT,
+  OLD_AGE_IMPRINT_MULT,
+  PERK_BY_ID,
+  PERKS,
+  perkCost,
+  REALM_IMPRINTS,
+  VOLUNTARY_REALM_REQ,
+} from '../../data/legacy';
+import { CORE_GRADES, FOUNDATION_GRADES, REALMS, SOUL_STRENGTHS } from '../../data/realms';
+import { ETERNAL_VOW_AFFINITY, ETERNAL_VOW_LEVEL } from '../../data/companions';
+import { pronouns } from '../../data/pronouns';
+import { bondLevel } from './companions';
+import type { Modifier } from '../../data/types';
+import { createInitialState, type GameContext, type GameState, type ModifierTotals, type PastLife } from '../state';
+
+// Lifespan, death and reincarnation. See docs/M7_SPEC.md §1–2.
+
+export function perkRank(state: GameState, id: string): number {
+  return state.legacy.perks[id] ?? 0;
+}
+
+export function effectiveLifespan(state: GameState, mods: ModifierTotals): number {
+  return REALMS[state.player.realm].lifespan + state.player.lifespanBonus + mods.lifespanFlat;
+}
+
+export function deathAge(state: GameState, mods: ModifierTotals): number {
+  return effectiveLifespan(state, mods) * DEATH_AGE_MULT;
+}
+
+/** Warn at 90% of lifespan and at exhaustion; end the life at lifespan × DEATH_AGE_MULT. */
+export function checkLifespan(g: GameContext): void {
+  const s = g.state;
+  if (!s.created || s.legacy.ending) return;
+  const p = s.player;
+  const lifespan = effectiveLifespan(s, g.mods());
+  const level = p.ageYears >= lifespan ? 2 : p.ageYears >= lifespan * 0.9 ? 1 : 0;
+  // A breakthrough or longevity pill can push the threshold back; allow warnings to fire again later.
+  if (level < p.lifespanWarning) p.lifespanWarning = level;
+  if (level === 1 && p.lifespanWarning < 1) {
+    p.lifespanWarning = 1;
+    g.log(`Grey hairs appear. You have lived ${Math.floor(p.ageYears)} of your ${Math.floor(lifespan)} years, break through or seek longevity.`, 'warning');
+  }
+  if (level === 2 && p.lifespanWarning < 2) {
+    p.lifespanWarning = 2;
+    g.log('Your lifespan is exhausted. Your qi withers and cultivation slows by half. Death draws near.', 'danger');
+  }
+  if (p.ageYears >= lifespan * DEATH_AGE_MULT) endLife(g, 'oldAge');
+}
+
+export function lifeImprintBreakdown(state: GameState): { label: string; value: number }[] {
+  const p = state.player;
+  const realm = REALMS[p.realm];
+  const parts: { label: string; value: number }[] = [{ label: `Reached ${realm.name}`, value: REALM_IMPRINTS[p.realm] ?? 0 }];
+  const next = REALM_IMPRINTS[p.realm + 1];
+  if (next !== undefined) {
+    parts.push({ label: realm.stageNames[p.stage], value: ((p.stage + 1) / realm.stageNames.length) * (next - REALM_IMPRINTS[p.realm]) * 0.5 });
+  }
+  const foundation = FOUNDATION_GRADES.find((f) => f.id === p.foundationGrade);
+  if (foundation) parts.push({ label: foundation.name, value: foundation.score / 5 });
+  const core = CORE_GRADES.findIndex((c) => c.id === p.coreGrade);
+  if (core >= 0) parts.push({ label: CORE_GRADES[core].name, value: (CORE_GRADES.length - 1 - core) * 1.5 });
+  const soul = SOUL_STRENGTHS.findIndex((x) => x.id === p.soulStrength);
+  if (soul >= 0) parts.push({ label: SOUL_STRENGTHS[soul].name, value: (SOUL_STRENGTHS.length - 1 - soul) * 2 });
+  parts.push({ label: `Heavenly Gates (${state.gates.opened.length})`, value: state.gates.opened.length * 3 });
+  const daoSum = Object.values(state.daos).reduce((sum, d) => sum + d.level, 0);
+  parts.push({ label: `Dao levels (${daoSum})`, value: daoSum * 0.5 });
+  parts.push({ label: `Lightning Refinement (${p.lightningRefinement})`, value: p.lightningRefinement * 0.2 });
+  const minor = state.circulation.opened.filter((id) => id !== 'qihai').length;
+  parts.push({ label: `Minor acupoints (${minor})`, value: minor * 0.1 });
+  return parts.filter((x) => x.value > 0);
+}
+
+export function lifeImprints(state: GameState, cause: PastLife['cause']): number {
+  const total = lifeImprintBreakdown(state).reduce((sum, x) => sum + x.value, 0);
+  return Math.max(1, Math.floor(total * (cause === 'oldAge' ? OLD_AGE_IMPRINT_MULT : 1)));
+}
+
+export function voluntaryCheck(state: GameState): { ok: boolean; reason?: string } {
+  if (!state.created || state.legacy.ending) return { ok: false, reason: 'This life has already ended' };
+  if (state.player.realm < VOLUNTARY_REALM_REQ) return { ok: false, reason: `Requires ${REALMS[VOLUNTARY_REALM_REQ].name}` };
+  return { ok: true };
+}
+
+export function endLife(g: GameContext, cause: PastLife['cause']): PastLife {
+  const s = g.state;
+  if (s.legacy.ending) return s.legacy.ending;
+  const p = s.player;
+  const life: PastLife = {
+    life: s.legacy.lives + 1,
+    name: p.name,
+    realm: p.realm,
+    stage: p.stage,
+    cause,
+    imprints: lifeImprints(s, cause),
+    ageYears: p.ageYears,
+    endedAt: Date.now(),
+    breakdown: lifeImprintBreakdown(s),
+  };
+  s.legacy.ending = life;
+  s.action = null;
+  s.combat = null;
+  s.secretRealms.run = null;
+  g.log(
+    cause === 'oldAge'
+      ? `${p.name} passes away at ${Math.floor(p.ageYears)}, ${pronouns(p.gender).their} lifespan spent. The soul drifts toward the wheel of reincarnation.`
+      : `${p.name} scatters ${pronouns(p.gender).their} cultivation and walks willingly into the wheel of reincarnation.`,
+    'realm',
+  );
+  g.invalidate();
+  return life;
+}
+
+/** Build the state for the next life. Returns null if the current life has not ended. */
+export function rebirthState(old: GameState): GameState | null {
+  const ending = old.legacy.ending;
+  if (!ending) return null;
+  const fresh = createInitialState(old.rng.seed, old.lastUpdate);
+  const next: GameState = {
+    ...fresh,
+    rng: old.rng,
+    createdAt: old.createdAt,
+    lastUpdate: old.lastUpdate,
+    playSec: old.playSec,
+    time: old.time,
+    daily: old.daily,
+    stats: old.stats,
+    // A second life must not re-earn the map. See the note in src/data/unlocks.ts.
+    tutorial: old.tutorial,
+    log: old.log,
+    divination: old.divination,
+    worldBoss: old.worldBoss,
+    secretRealms: { ...fresh.secretRealms, entered: old.secretRealms.entered, bestFloor: old.secretRealms.bestFloor, clears: old.secretRealms.clears },
+    codex: {
+      ...old.codex,
+      techniques: { ...old.codex.techniques, ...Object.fromEntries(old.player.learnedTechniques.map((t) => [t, 1])) },
+    },
+    legacy: {
+      ...old.legacy,
+      lives: old.legacy.lives + 1,
+      imprints: old.legacy.imprints + ending.imprints,
+      totalImprints: old.legacy.totalImprints + ending.imprints,
+      pastLives: [...old.legacy.pastLives, ending].slice(-50),
+      ending: null,
+      highestRealm: Math.max(old.legacy.highestRealm, ending.realm),
+    },
+  };
+
+  const retention = perkRank(old, 'skillRetention') * 0.05;
+  for (const key of Object.keys(next.skills) as (keyof GameState['skills'])[]) {
+    next.skills[key].xp = (old.skills[key]?.xp ?? 0) * retention;
+  }
+  if (perkRank(old, 'rememberedManuals')) {
+    next.player.learnedManuals = [...new Set([...next.player.learnedManuals, ...old.player.learnedManuals])];
+  }
+  if (perkRank(old, 'rememberedTechniques')) next.player.learnedTechniques = [...old.player.learnedTechniques];
+  if (perkRank(old, 'soulBoundAbode')) next.abode = old.abode;
+  // Eternal Vow: a partner of bond level 10 seeks you out again in the next life.
+  const partner = old.companions.partner;
+  if (partner && bondLevel(old) >= ETERNAL_VOW_LEVEL) {
+    next.companions = { ...next.companions, met: [...old.companions.met], affinity: { [partner]: ETERNAL_VOW_AFFINITY } };
+  }
+
+  next.log = [...old.log];
+  return next;
+}
+
+export interface BirthPerks {
+  rerolls: number;
+  purityBonus: number;
+  luckBonus: number;
+  physiqueChanceBonus: number;
+  stones: number;
+}
+
+export function birthPerks(state: GameState): BirthPerks {
+  return {
+    rerolls: perkRank(state, 'rootRerolls'),
+    purityBonus: perkRank(state, 'rootPurity') * 5,
+    luckBonus: perkRank(state, 'innateLuck') * 3,
+    physiqueChanceBonus: perkRank(state, 'physiqueChance') * 0.05,
+    stones: perkRank(state, 'inheritedWealth') * 500,
+  };
+}
+
+export function perkBuyCheck(state: GameState, id: string): { ok: boolean; reason?: string; cost: number | null } {
+  const perk = PERK_BY_ID[id];
+  if (!perk) return { ok: false, reason: 'Unknown perk', cost: null };
+  const rank = perkRank(state, id);
+  if (rank >= perk.maxRank) return { ok: false, reason: 'Mastered', cost: null };
+  const cost = perkCost(perk, rank);
+  if (state.legacy.imprints < cost) return { ok: false, reason: 'Not enough Dao Imprints', cost };
+  return { ok: true, cost };
+}
+
+export function buyPerk(g: GameContext, id: string): boolean {
+  const s = g.state;
+  const check = perkBuyCheck(s, id);
+  if (!check.ok || check.cost === null) return false;
+  s.legacy.imprints -= check.cost;
+  s.legacy.perks[id] = perkRank(s, id) + 1;
+  const perk = PERK_BY_ID[id];
+  g.log(`Your soul engraves ${perk.name} (rank ${s.legacy.perks[id]}).`, 'success');
+  g.invalidate();
+  return true;
+}
+
+export function legacyModifierSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
+  const out: { source: string; modifiers: Modifier[] }[] = [];
+  for (const perk of PERKS) {
+    const rank = perkRank(state, perk.id);
+    if (!rank || !perk.perRank) continue;
+    out.push({ source: `${perk.name} ${rank}`, modifiers: perk.perRank.map((m) => ({ key: m.key, value: m.value * rank })) });
+  }
+  return out;
+}

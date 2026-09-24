@@ -1,0 +1,311 @@
+import { PATHS } from '../../data/combat';
+import { DAOS } from '../../data/daos';
+import { ITEMS } from '../../data/items';
+import {
+  OPPORTUNITIES,
+  OPPORTUNITY_BY_ID,
+  OPPORTUNITY_CHANCE_PER_MIN,
+  OPPORTUNITY_EXPIRE_MS,
+  OPPORTUNITY_INBOX_MAX,
+  type Check,
+  type Choice,
+  type OpportunitySource,
+  type Outcome,
+} from '../../data/opportunities';
+import { RIVAL_BY_ID } from '../../data/rivals';
+import { chance, randInt, weightedPick } from '../rng';
+import { addStat, type GameContext, type GameState, type OpportunityInstance } from '../state';
+import { playerStats } from '../stats';
+import { addStability, addTurbulence, purityCap, triggerDeviation } from './circulation';
+import { grantEpiphany, gainInsight, highestDaoId, highestDaoLevel } from './dao';
+import { addItem, itemCount, removeItem } from './inventory';
+import { addKarma } from './karma';
+import { effectiveLuck, luckyRoll } from './luck';
+import { changeRelation, duelOdds, duelRival, eligibleRivals } from './rivals';
+import { COMPANION_BY_ID } from '../../data/companions';
+import { fillPronouns } from '../../data/pronouns';
+import { changeAffinity, dissolveBond, eligibleCompanions, gainBond, meetCompanion } from './companions';
+import { nextFloat } from '../rng';
+import { grantTreasure, rollTreasureFor, treasureDef } from './treasures';
+
+// Opportunities (机缘). See docs/M1_5_SPEC.md §2 and docs/M4_SPEC.md §3–4.
+
+const STONE_SCALE = 4;
+const INSIGHT_SCALE = 3;
+
+export function opportunitySource(state: GameState): OpportunitySource | null {
+  switch (state.action?.type) {
+    case 'meditate':
+    case 'contemplate':
+    case 'temper':
+      return 'meditate';
+    case 'skill':
+      return 'explore';
+    case 'combat':
+    case 'dungeon':
+      return 'combat';
+    default:
+      return null;
+  }
+}
+
+export function opportunityChancePerMin(g: GameContext): number {
+  return OPPORTUNITY_CHANCE_PER_MIN * (effectiveLuck(g.state, g.mods()) / 50) * (1 + g.mods().opportunityChancePct / 100);
+}
+
+export function discoverOpportunity(g: GameContext, source: OpportunitySource, now = Date.now()): boolean {
+  const s = g.state;
+  if (s.opportunities.inbox.length >= OPPORTUNITY_INBOX_MAX) return false;
+  const present = new Set(s.opportunities.inbox.map((o) => o.id));
+  const candidates = OPPORTUNITIES.filter(
+    (o) =>
+      o.sources.includes(source) &&
+      o.minRealm <= s.player.realm &&
+      !present.has(o.id) &&
+      (!o.rival || eligibleRivals(s, o.rival).length > 0) &&
+      (!o.companion || eligibleCompanions(s, o.companion).length > 0),
+  );
+  if (!candidates.length) return false;
+  const def = weightedPick(s.rng, candidates, (o) => o.weight);
+  let rivalId: string | null = null;
+  if (def.rival) {
+    const rivals = eligibleRivals(s, def.rival);
+    rivalId = rivals[randInt(s.rng, 0, rivals.length - 1)].id;
+  }
+  let companionId: string | null = null;
+  if (def.companion) {
+    const candidates = eligibleCompanions(s, def.companion);
+    companionId = candidates[randInt(s.rng, 0, candidates.length - 1)].id;
+  }
+  const inst: OpportunityInstance = { uid: s.opportunities.nextUid++, id: def.id, foundAt: now, realm: s.player.realm, rivalId, companionId };
+  s.opportunities.inbox.push(inst);
+  addStat(s, 'opportunitiesFound');
+  g.log(`${def.icon} Opportunity: ${fillText(inst, def.title)}. It awaits your decision.`, 'loot');
+  return true;
+}
+
+export function tickOpportunities(g: GameContext, dt: number): void {
+  const source = opportunitySource(g.state);
+  if (!source || g.state.opportunities.inbox.length >= OPPORTUNITY_INBOX_MAX) return;
+  if (chance(g.state.rng, (opportunityChancePerMin(g) / 60) * dt)) discoverOpportunity(g, source);
+}
+
+export function expireOpportunities(g: GameContext, now: number): void {
+  const inbox = g.state.opportunities.inbox;
+  const kept = inbox.filter((o) => now - o.foundAt < OPPORTUNITY_EXPIRE_MS);
+  if (kept.length < inbox.length) {
+    g.state.opportunities.inbox = kept;
+    g.log(`${inbox.length - kept.length} opportunity(s) slipped away while you hesitated.`, 'warning');
+  }
+}
+
+/** Replaces {rival} and the {companion…} placeholders. */
+export function fillText(inst: OpportunityInstance, text: string): string {
+  const rival = inst.rivalId ? RIVAL_BY_ID[inst.rivalId] : undefined;
+  const companion = inst.companionId ? COMPANION_BY_ID[inst.companionId] : undefined;
+  let out = rival ? fillPronouns(text.replaceAll('{rival}', rival.name), 'r', rival.gender) : text;
+  if (companion) {
+    out = out
+      .replaceAll('{companionMeet}', companion.meetText ?? `You cross paths with ${companion.name}, ${companion.title}.`)
+      .replaceAll('{companionTitle}', companion.title)
+      .replaceAll('{companion}', companion.name);
+    out = fillPronouns(out, 'c', companion.gender);
+  }
+  return out;
+}
+
+/** Probability that a luck check passes at the given luck (see luckyRoll). */
+export function luckCheckOdds(luck: number, difficulty: number): number {
+  const draws = 1 + Math.floor(Math.abs(luck - 50) / 25);
+  return luck >= 50 ? 1 - Math.pow(difficulty, draws) : Math.pow(1 - difficulty, draws);
+}
+
+export function describeCheck(g: GameContext, check: Check, inst?: OpportunityInstance): { label: string; odds: number | null; met: boolean | null } {
+  const s = g.state;
+  switch (check.kind) {
+    case 'luck':
+      return { label: 'Luck check', odds: luckCheckOdds(effectiveLuck(s, g.mods()), check.difficulty), met: null };
+    case 'daoHeart':
+      return { label: `Dao Heart ${check.min}+`, odds: null, met: s.player.daoHeart >= check.min };
+    case 'daoLevel':
+      return { label: `Any Dao at level ${check.min}+`, odds: null, met: highestDaoLevel(s) >= check.min };
+    case 'path':
+      return { label: `Walking the ${PATHS[check.path].name} path`, odds: null, met: s.player.activePath === check.path };
+    case 'duel': {
+      const rival = inst?.rivalId ? RIVAL_BY_ID[inst.rivalId] : undefined;
+      return { label: rival ? `Duel against ${rival.name}` : 'Duel', odds: rival ? duelOdds(g, rival.id) : null, met: null };
+    }
+  }
+}
+
+function passes(g: GameContext, check: Check, inst: OpportunityInstance): boolean {
+  const s = g.state;
+  switch (check.kind) {
+    case 'luck':
+      return luckyRoll(s.rng, effectiveLuck(s, g.mods())) >= check.difficulty;
+    case 'daoHeart':
+      return s.player.daoHeart >= check.min;
+    case 'daoLevel':
+      return highestDaoLevel(s) >= check.min;
+    case 'path':
+      return s.player.activePath === check.path;
+    case 'duel':
+      return inst.rivalId ? duelRival(g, inst.rivalId).won : false;
+  }
+}
+
+export function choiceCost(choice: Choice, realm: number): { stones: number; items: { itemId: string; qty: number }[]; hpPct: number } {
+  return {
+    stones: (choice.cost?.stones ?? 0) * Math.pow(STONE_SCALE, realm),
+    items: choice.cost?.items ?? [],
+    hpPct: choice.cost?.hpPct ?? 0,
+  };
+}
+
+export function canAfford(g: GameContext, choice: Choice, realm: number): { ok: boolean; reason?: string } {
+  const s = g.state;
+  const cost = choiceCost(choice, realm);
+  if (s.spiritStones < cost.stones) return { ok: false, reason: `Needs ${cost.stones} spirit stones` };
+  for (const it of cost.items) {
+    if (itemCount(s, it.itemId) < it.qty) return { ok: false, reason: `Needs ${it.qty}× ${ITEMS[it.itemId].name}` };
+  }
+  if (cost.hpPct > 0 && s.player.hp <= playerStats(s, g.mods()).maxHp * cost.hpPct) return { ok: false, reason: 'Too wounded' };
+  return { ok: true };
+}
+
+function applyOutcome(g: GameContext, outcome: Outcome, inst: OpportunityInstance): string[] {
+  const s = g.state;
+  const realm = inst.realm;
+  const gained: string[] = [];
+  if (outcome.stones) {
+    const stones = Math.round(outcome.stones * Math.pow(STONE_SCALE, realm));
+    s.spiritStones += stones;
+    gained.push(`💠 ${stones} spirit stones`);
+  }
+  const give = (itemId: string, qty: number) => {
+    addItem(s, itemId, qty);
+    gained.push(`${ITEMS[itemId].icon} ${qty}× ${ITEMS[itemId].name}`);
+  };
+  for (const it of outcome.items ?? []) give(it.itemId, it.qty);
+  if (outcome.lootTable?.length) {
+    const pick = weightedPick(s.rng, outcome.lootTable, (e) => e.weight);
+    give(pick.itemId, pick.qty);
+  }
+  if (outcome.insight) {
+    const dao = outcome.insight.dao === 'highest' ? highestDaoId(s) : outcome.insight.dao;
+    const amount = outcome.insight.amount * Math.pow(INSIGHT_SCALE, realm);
+    gainInsight(g, dao, amount);
+    gained.push(`☯️ ${Math.round(amount)} insight (${DAOS[dao].name})`);
+  }
+  if (outcome.epiphany) {
+    const dao = outcome.epiphany === 'highest' ? highestDaoId(s) : outcome.epiphany;
+    grantEpiphany(g, dao);
+    gained.push(`✨ Epiphany (${DAOS[dao].name})`);
+  }
+  if (outcome.purity) {
+    s.circulation.purity = Math.max(0, Math.min(purityCap(g), s.circulation.purity + outcome.purity));
+    gained.push(`${outcome.purity > 0 ? '+' : ''}${outcome.purity} Qi Purity`);
+  }
+  if (outcome.stability) {
+    addStability(g, outcome.stability);
+    gained.push(`+${outcome.stability} stability`);
+  }
+  if (outcome.daoHeart) {
+    s.player.daoHeart = Math.max(0, Math.min(100, s.player.daoHeart + outcome.daoHeart));
+    gained.push(`${outcome.daoHeart > 0 ? '+' : ''}${outcome.daoHeart} Dao Heart`);
+  }
+  if (outcome.karma) {
+    addKarma(g, outcome.karma);
+    gained.push(`${outcome.karma > 0 ? '+' : ''}${outcome.karma} karma`);
+  }
+  const rival = inst.rivalId ? RIVAL_BY_ID[inst.rivalId] : undefined;
+  if (rival && outcome.rivalRelation) {
+    changeRelation(g, rival.id, outcome.rivalRelation);
+    gained.push(`${outcome.rivalRelation > 0 ? '+' : ''}${outcome.rivalRelation} relationship with ${rival.name}`);
+  }
+  if (rival && outcome.rivalSetback) {
+    s.rivals[rival.id].setback += outcome.rivalSetback;
+    gained.push(`${rival.name}’s cultivation is set back`);
+  }
+  const companion = inst.companionId ? COMPANION_BY_ID[inst.companionId] : undefined;
+  if (companion && outcome.meetCompanion) {
+    meetCompanion(g, companion.id);
+    gained.push(`🌸 Met ${companion.name}`);
+  }
+  if (companion && outcome.companionAffinity) {
+    changeAffinity(g, companion.id, outcome.companionAffinity);
+    gained.push(`${outcome.companionAffinity > 0 ? '+' : ''}${outcome.companionAffinity} affinity with ${companion.name}`);
+  }
+  if (outcome.distanceOthers) {
+    for (const id of Object.keys(s.companions.affinity)) if (id !== s.companions.partner) changeAffinity(g, id, -outcome.distanceOthers);
+    gained.push(`−${outcome.distanceOthers} affinity with everyone else`);
+  }
+  if (outcome.bond && s.companions.partner) {
+    if (outcome.bond > 0) gainBond(g, outcome.bond);
+    else s.companions.bond = Math.max(0, s.companions.bond + outcome.bond);
+    gained.push(`${outcome.bond > 0 ? '+' : ''}${outcome.bond} bond`);
+  }
+  if (outcome.dissolveBond && s.companions.partner) {
+    dissolveBond(g, 'Betrayal.');
+    gained.push('💔 Dao vow broken');
+  }
+  if (outcome.turbulence) {
+    addTurbulence(g, outcome.turbulence);
+    gained.push(`+${outcome.turbulence} turbulence`);
+  }
+  if (outcome.damagePct) {
+    const dmg = playerStats(s, g.mods()).maxHp * outcome.damagePct;
+    s.player.hp = Math.max(1, s.player.hp - dmg);
+    gained.push(`−${Math.round(dmg)} vitality`);
+  }
+  if (outcome.buff) {
+    const b = outcome.buff;
+    s.buffs = s.buffs.filter((x) => x.id !== b.id);
+    s.buffs.push({ id: b.id, name: b.name, kind: b.kind, modifiers: b.modifiers, remainingSec: b.durationSec });
+    gained.push(`${b.kind === 'injury' ? '⚠️' : '✨'} ${b.name}`);
+    g.invalidate();
+  }
+  if (outcome.treasure) {
+    const id = outcome.treasure === 'random' ? rollTreasureFor(s, () => nextFloat(s.rng)) : outcome.treasure;
+    const inst = id ? grantTreasure(g, id, s.lastUpdate) : null;
+    if (inst) gained.push(`${treasureDef(inst).icon} ${treasureDef(inst).name} (unsubdued)`);
+  }
+  if (outcome.deviation) {
+    triggerDeviation(g, 'The encounter shakes your meridians.');
+    gained.push('⚠️ Qi Deviation');
+  }
+  return gained;
+}
+
+export interface OpportunityResult {
+  title: string;
+  success: boolean;
+  text: string;
+  gained: string[];
+}
+
+export function resolveOpportunity(g: GameContext, uid: number, choiceId: string): OpportunityResult | null {
+  const s = g.state;
+  const inst = s.opportunities.inbox.find((o) => o.uid === uid);
+  const def = inst ? OPPORTUNITY_BY_ID[inst.id] : undefined;
+  const choice = def?.choices.find((c) => c.id === choiceId);
+  if (!inst || !def || !choice || !canAfford(g, choice, inst.realm).ok) return null;
+
+  const cost = choiceCost(choice, inst.realm);
+  s.spiritStones -= cost.stones;
+  for (const it of cost.items) removeItem(s, it.itemId, it.qty);
+  if (cost.hpPct) s.player.hp -= playerStats(s, g.mods()).maxHp * cost.hpPct;
+
+  const success = choice.check ? passes(g, choice.check, inst) : true;
+  const outcome = success ? choice.success : (choice.failure ?? { text: 'Nothing comes of it.' });
+  const gained = applyOutcome(g, outcome, inst);
+  s.opportunities.inbox = s.opportunities.inbox.filter((o) => o.uid !== uid);
+  addStat(s, 'opportunitiesResolved');
+  const text = fillText(inst, outcome.text);
+  g.log(`${def.icon} ${fillText(inst, def.title)}: ${text}`, success ? 'success' : 'warning');
+  return { title: fillText(inst, def.title), success, text, gained };
+}
+
+export function dismissOpportunity(g: GameContext, uid: number): void {
+  g.state.opportunities.inbox = g.state.opportunities.inbox.filter((o) => o.uid !== uid);
+}

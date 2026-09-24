@@ -1,0 +1,671 @@
+import { TECHNIQUE_LIST,
+  MASTERY_COOLDOWN_PER_TIER,
+  MASTERY_EFFECT_PER_TIER,
+  MASTERY_TIERS,
+  MONSTERS,
+  PATHS,
+  TECHNIQUES,
+} from '../../data/combat';
+import type { DaoId } from '../../data/daos';
+import { DUNGEON_BY_ID, DUNGEON_NEXT_ENEMY_SEC, type DungeonDef } from '../../data/dungeons';
+import { ITEMS } from '../../data/items';
+import { MANUALS } from '../../data/manuals';
+import { REALMS } from '../../data/realms';
+import { pathLevel } from '../modifiers';
+import { GENERATES, OVERCOMES } from '../../data/roots';
+import type { BaseElement, DamageType, LootEntry, MonsterDef, PathId, TechniqueDef } from '../../data/types';
+import { chance, randInt, randRange } from '../rng';
+import { addStat, type CombatState, type EnemyEffects, type GameContext, type GameState } from '../state';
+import { CRIT_MULT, playerStats, type CombatStats } from '../stats';
+import { levelFromXp } from '../xp';
+import { weaponMatches } from './weaponStyle';
+import { gainInsight } from './dao';
+import { addItem, itemCount, removeItem, useItem } from './inventory';
+import { effectiveLuck, luckChanceMult } from './luck';
+import { skillLevel } from './skills';
+import { combatAllies } from './allies';
+import { onCompanionKill } from './beasts';
+import { onPartnerKill } from './companions';
+import { COMPANION_STRIKE_SEC } from '../../data/beasts';
+
+export const RESPAWN_SEC = 1.5;
+export const IN_COMBAT_HP_REGEN_PCT = 0.3;
+export const BETWEEN_FIGHTS_HP_REGEN_PCT = 4;
+export const KILL_INSIGHT = 1.5;
+export const VENOM_DPS_PER_STACK = 0.05;
+export const VENOM_DEFENSE_IGNORED = 0.5;
+export const CHAIN_BONUS_PER_LINK = 0.25;
+export const DETONATE_MIN_STACKS = 5;
+export const AMBUSH_MULT = 1;
+export const MAX_SUPPRESSION_PCT = 80;
+
+const PATH_DAO: Record<PathId, DaoId> = {
+  jian: 'sword',
+  dao: 'sword',
+  qiang: 'metal',
+  gun: 'earth',
+  bian: 'water',
+  shan: 'lightning',
+  quan: 'strength',
+  soul: 'water',
+  spell: 'fire',
+  poison: 'wood',
+  formation: 'earth',
+};
+
+interface Combatant {
+  realm: number;
+  attack: number;
+  accuracy: number;
+  evasion: number;
+  defense: Record<DamageType, number>;
+  element: BaseElement | null;
+  critChance: number;
+}
+
+// ── Formulas ─────────────────────────────────────────────
+
+export function monsterCombatant(m: MonsterDef, effects?: EnemyEffects): Combatant {
+  const shred = effects && effects.shredSec > 0 ? 1 - effects.shredPct / 100 : 1;
+  const suppress = effects && effects.suppressSec > 0 ? 1 - effects.suppressPct / 100 : 1;
+  return {
+    realm: m.realm,
+    attack: m.attack * suppress,
+    accuracy: m.accuracy,
+    evasion: m.evasion,
+    defense: { physical: m.defense * shred, qi: m.defense * 0.8 * shred, soul: m.defense * 0.5 * shred },
+    element: m.element,
+    critChance: 0,
+  };
+}
+
+function playerCombatant(state: GameState, stats: CombatStats): Combatant {
+  return { ...stats, element: MANUALS[state.player.manual]?.element ?? null };
+}
+
+export function hitChance(accuracy: number, evasion: number): number {
+  if (evasion <= 0) return 1;
+  return accuracy < evasion ? (0.5 * accuracy) / evasion : 1 - (0.5 * evasion) / accuracy;
+}
+
+export function elementMultiplier(att: BaseElement | null, def: BaseElement | null): number {
+  if (!att || !def) return 1;
+  if (OVERCOMES[att] === def) return 1.3;
+  if (GENERATES[att] === def) return 0.8;
+  return 1;
+}
+
+export function realmSuppression(attackerRealm: number, defenderRealm: number): number {
+  return Math.pow(1.25, Math.max(-3, Math.min(3, attackerRealm - defenderRealm)));
+}
+
+export function damageReduction(defense: number, defenderRealm: number): number {
+  const d = Math.max(0, defense);
+  return Math.min(0.75, d / (d + 60 * (1 + 2 * defenderRealm)));
+}
+
+function roll(g: GameContext, a: Combatant, d: Combatant, mult: number, type: DamageType, cannotMiss = false) {
+  const rng = g.state.rng;
+  if (!cannotMiss && !chance(rng, hitChance(a.accuracy, d.evasion))) return { hit: false, amount: 0, crit: false };
+  const crit = chance(rng, a.critChance / 100);
+  const amount =
+    randRange(rng, 0.7, 1) *
+    a.attack *
+    mult *
+    (crit ? CRIT_MULT : 1) *
+    elementMultiplier(a.element, d.element) *
+    realmSuppression(a.realm, d.realm) *
+    (1 - damageReduction(d.defense[type], d.realm));
+  return { hit: true, amount: Math.max(1, Math.round(amount)), crit };
+}
+
+// ── Paths & mastery ──────────────────────────────────────
+
+/** Sword and Body are known from the start; other paths awaken with their first technique. */
+export function isPathAwakened(state: GameState, path: PathId): boolean {
+  if (path === 'jian' || path === 'quan') return true;
+  return state.player.learnedTechniques.some((id) => TECHNIQUES[id]?.path === path);
+}
+
+/**
+ * Put a newly worked-out art in the first empty slot on the belt, and report whether it went.
+ *
+ * Only belted techniques are ever cast. Five of the seven martial paths happen to begin with an
+ * art in slot 0, because their level-1 technique IS an art — so their arts have always fired.
+ * Jian and Quan begin with an ordinary opener and do not meet an art until path level 5, and for
+ * those two the art was learned, announced in the log, and then sat in the codex doing nothing
+ * until the player thought to open the belt. Quan felt worst, since every one of its arts out-hits
+ * the opener it was still using.
+ *
+ * A slot the player has deliberately filled is never touched; this only uses empty ones.
+ */
+function beltIfRoom(state: GameState, techniqueId: string): boolean {
+  const p = state.player;
+  const slot = p.loadout.indexOf(null);
+  if (slot < 0 || p.loadout.includes(techniqueId)) return false;
+  p.loadout[slot] = techniqueId;
+  p.loadouts[p.activePath] = [...p.loadout];
+  return true;
+}
+
+/**
+ * Whether a cultivator has climbed far enough to use a technique.
+ *
+ * Two gates, coarse then fine. The LADDER of ranks is the coarse one: a technique belonging to
+ * Golden Immortal is not something a Foundation Establishment cultivator can be taught, however
+ * long they have walked their path. Path level is the fine one, placing it within the rank.
+ *
+ * Techniques written before the ladder existed carry no realm and are treated as rank 0, which is
+ * where they have always effectively been.
+ */
+export function techniqueReached(state: GameState, t: TechniqueDef): boolean {
+  return state.player.realm >= (t.realm ?? 0) && pathLevel(state, t.path) >= t.pathLevel;
+}
+
+export function masteryTier(state: GameState, techniqueId: string): number {
+  const uses = state.techniqueMastery[techniqueId] ?? 0;
+  let tier = 0;
+  MASTERY_TIERS.forEach((t, i) => {
+    if (uses >= t.uses) tier = i;
+  });
+  return tier;
+}
+
+export const masteryEffectMult = (tier: number) => 1 + MASTERY_EFFECT_PER_TIER * tier;
+export const masteryCooldownMult = (tier: number) => 1 - MASTERY_COOLDOWN_PER_TIER * tier;
+export const masteryCostMult = (tier: number) => (tier >= MASTERY_TIERS.length - 1 ? 0.5 : 1);
+
+/** The value shown on the path's resource bar. */
+export function resourceValue(state: GameState): number {
+  const c = state.combat;
+  if (!c) return 0;
+  return PATHS[state.player.activePath].resource === 'venom' ? c.effects.venom : c.resource;
+}
+
+function newEffects(): EnemyEffects {
+  return { venom: 0, suppressPct: 0, suppressSec: 0, shredPct: 0, shredSec: 0, dots: [] };
+}
+
+export function newCombatState(monsterId: string): CombatState {
+  const m = MONSTERS[monsterId];
+  return {
+    monsterId,
+    enemyHp: m.hp,
+    enemyAttackTimer: m.attackIntervalSec,
+    enemyStunSec: 0,
+    playerAttackTimer: 0.5,
+    respawnSec: 0,
+    cooldowns: {},
+    resource: 0,
+    effects: newEffects(),
+    chain: 0,
+    lastElement: null,
+    ambushed: false,
+    nextMonsterId: null,
+    dungeonElapsed: 0,
+    allyTimer: COMPANION_STRIKE_SEC,
+  };
+}
+
+function gainResource(g: GameContext, base: number): void {
+  if (base <= 0) return;
+  const c = g.state.combat!;
+  const path = PATHS[g.state.player.activePath];
+  const mods = g.mods();
+  if (path.resource === 'venom') {
+    c.effects.venom = Math.min(path.resourceMax, c.effects.venom + base);
+    return;
+  }
+  const pct = path.resource === 'swordIntent' ? mods.swordIntentGainPct : path.resource === 'bloodQi' ? mods.bloodQiGainPct : 0;
+  c.resource = Math.min(path.resourceMax, c.resource + base * (1 + pct / 100));
+}
+
+function dealDirect(g: GameContext, amount: number): void {
+  if (amount <= 0) return;
+  g.state.combat!.enemyHp -= amount;
+  addStat(g.state, 'damageDealt', amount);
+}
+
+function applyPlayerHit(g: GameContext, amount: number, stats: CombatStats): void {
+  const s = g.state;
+  dealDirect(g, amount);
+  if (stats.lifesteal > 0) s.player.hp = Math.min(stats.maxHp, s.player.hp + (amount * stats.lifesteal) / 100);
+}
+
+// ── Techniques ───────────────────────────────────────────
+
+function techniqueReady(g: GameContext, t: TechniqueDef, stats: CombatStats): boolean {
+  const s = g.state;
+  const c = s.combat!;
+  const path = PATHS[t.path];
+  const costMult = masteryCostMult(masteryTier(s, t.id));
+  const value = resourceValue(s);
+  if ((c.cooldowns[t.id] ?? 0) > 0) return false;
+  if (s.player.qi < t.qiCost * costMult) return false;
+  if (typeof t.resourceCost === 'number' && value < t.resourceCost * costMult) return false;
+  if (t.resourceCost === 'all' && value < path.resourceMax / 2) return false;
+  if (t.flagCost && itemCount(s, t.flagCost.itemId) < t.flagCost.qty) return false;
+  if (t.hpCostPct && s.player.hp <= stats.maxHp * (t.hpCostPct / 100 + 0.25)) return false;
+  if (t.buff && !t.damageMult && s.buffs.some((b) => b.id === t.buff!.id)) return false;
+  if (t.healPctMaxHp && !t.damageMult && s.player.hp > stats.maxHp * 0.6) return false;
+  if (t.detonatePerStack && c.effects.venom < DETONATE_MIN_STACKS) return false;
+  if (t.chainDamagePerLink && c.chain < 2) return false;
+  return true;
+}
+
+function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: MonsterDef): void {
+  const s = g.state;
+  const c = s.combat!;
+  const p = s.player;
+  const path = PATHS[t.path];
+  const tier = masteryTier(s, t.id);
+  const eff = masteryEffectMult(tier);
+  const costMult = masteryCostMult(tier);
+
+  p.qi -= t.qiCost * costMult;
+  c.cooldowns[t.id] = t.cooldownSec * masteryCooldownMult(tier);
+  s.techniqueMastery[t.id] = (s.techniqueMastery[t.id] ?? 0) + 1;
+  const newTier = masteryTier(s, t.id);
+  if (newTier > tier) g.log(`${t.name} reaches ${MASTERY_TIERS[newTier].name}!`, 'success');
+
+  let consumed = 0;
+  if (t.resourceCost === 'all') {
+    consumed = c.resource;
+    c.resource = 0;
+  } else if (typeof t.resourceCost === 'number') {
+    consumed = t.resourceCost * costMult;
+    c.resource = Math.max(0, c.resource - consumed);
+  }
+  if (t.flagCost) removeItem(s, t.flagCost.itemId, t.flagCost.qty);
+  if (t.hpCostPct) p.hp -= (stats.maxHp * t.hpCostPct) / 100;
+  if (t.healPctMaxHp) p.hp = Math.min(stats.maxHp, p.hp + (stats.maxHp * t.healPctMaxHp * eff) / 100);
+  if (t.buff) {
+    s.buffs = s.buffs.filter((b) => b.id !== t.buff!.id);
+    s.buffs.push({ id: t.buff.id, name: t.buff.name, kind: 'technique', modifiers: t.buff.modifiers, remainingSec: t.buff.durationSec });
+    g.invalidate();
+  }
+
+  // Spellcraft: the generating chain.
+  let chainMult = 1;
+  if (t.element) {
+    c.chain = c.lastElement && GENERATES[c.lastElement] === t.element ? Math.min(PATHS.spell.resourceMax, c.chain + 1) : 1;
+    c.lastElement = t.element;
+    chainMult = 1 + CHAIN_BONUS_PER_LINK * (c.chain - 1);
+  }
+  let links = 0;
+  if (t.chainDamagePerLink) {
+    links = c.chain;
+    c.chain = 0;
+    c.lastElement = null;
+  }
+  if (path.resource === 'elementChain') c.resource = c.chain;
+
+  // Poison: detonation.
+  let stacks = 0;
+  if (t.detonatePerStack) {
+    stacks = c.effects.venom;
+    c.effects.venom = 0;
+  }
+
+  const bossMult = m.boss && t.bossMult ? t.bossMult : 1;
+  let landed = !t.damageMult;
+  if (t.damageMult) {
+    const mult =
+      (t.damageMult + (t.damagePerResource ?? 0) * consumed + (t.chainDamagePerLink ?? 0) * links + (t.detonatePerStack ?? 0) * stacks) *
+      eff *
+      chainMult *
+      bossMult;
+    // A technique may strike more than once. Each blow is rolled on its own, so a five-strike art
+    // can partly miss, and the technique counts as landed if any of them did.
+    const me = playerCombatant(s, stats);
+    const target = monsterCombatant(m, c.effects);
+    landed = false;
+    for (let i = 0; i < (t.hits ?? 1) && c.enemyHp > 0; i++) {
+      const r = roll(g, me, target, mult, t.damageType ?? path.damageType, t.cannotMiss);
+      if (r.hit) {
+        applyPlayerHit(g, r.amount, stats);
+        landed = true;
+      }
+    }
+  }
+  if (landed || t.cannotMiss) {
+    const e = c.effects;
+    if (t.stunSec) c.enemyStunSec = Math.max(c.enemyStunSec, t.stunSec);
+    if (t.suppress) {
+      e.suppressPct = Math.min(MAX_SUPPRESSION_PCT, Math.max(e.suppressSec > 0 ? e.suppressPct : 0, t.suppress.pct * eff));
+      e.suppressSec = Math.max(e.suppressSec, t.suppress.sec);
+    }
+    if (t.shred) {
+      e.shredPct = Math.min(75, Math.max(e.shredSec > 0 ? e.shredPct : 0, t.shred.pct * eff));
+      e.shredSec = Math.max(e.shredSec, t.shred.sec);
+    }
+    if (t.venomStacks) e.venom = Math.min(PATHS.poison.resourceMax, e.venom + Math.round(t.venomStacks * eff));
+    if (t.dot) e.dots.push({ mult: t.dot.mult * eff * bossMult, remainingSec: t.dot.sec });
+  }
+  if (t.resourceGain) gainResource(g, t.resourceGain);
+  addStat(s, `cast_${t.id}`);
+}
+
+/** Venom and arrays tick; suppression and corrosion wear off. */
+function tickEnemyEffects(g: GameContext, dt: number, stats: CombatStats, m: MonsterDef): void {
+  const c = g.state.combat!;
+  const e = c.effects;
+  e.suppressSec = Math.max(0, e.suppressSec - dt);
+  e.shredSec = Math.max(0, e.shredSec - dt);
+  const enemy = monsterCombatant(m, e);
+  let dmg = 0;
+  if (e.venom > 0) {
+    const dr = damageReduction(enemy.defense.qi, m.realm) * (1 - VENOM_DEFENSE_IGNORED);
+    dmg += stats.attack * VENOM_DPS_PER_STACK * e.venom * dt * (1 - dr);
+  }
+  if (e.dots.length) {
+    const dr = damageReduction(enemy.defense.physical, m.realm) * 0.5;
+    for (const d of e.dots) {
+      dmg += stats.attack * d.mult * Math.min(dt, d.remainingSec) * (1 - dr);
+      d.remainingSec -= dt;
+    }
+    e.dots = e.dots.filter((d) => d.remainingSec > 0);
+  }
+  dealDirect(g, dmg);
+}
+
+/** Belt talismans: attack talismans fire off cooldown; shields trigger at low vitality. */
+function useTalismans(g: GameContext, stats: CombatStats, m: MonsterDef): void {
+  const s = g.state;
+  const c = s.combat!;
+  for (const id of s.talismanBelt) {
+    const effect = id ? ITEMS[id]?.talisman?.combat : undefined;
+    if (!id || !effect || effect.kind === 'escape' || itemCount(s, id) <= 0 || c.enemyHp <= 0) continue;
+    const key = `talisman:${id}`;
+    if ((c.cooldowns[key] ?? 0) > 0) continue;
+    if (effect.kind === 'attack') {
+      removeItem(s, id, 1);
+      c.cooldowns[key] = effect.cooldownSec;
+      const r = roll(g, playerCombatant(s, stats), monsterCombatant(m, c.effects), effect.mult, effect.damageType, true);
+      applyPlayerHit(g, r.amount, stats);
+      addStat(s, 'talismansUsed');
+    } else if (effect.kind === 'shield' && s.player.hp < (stats.maxHp * effect.hpBelowPct) / 100) {
+      removeItem(s, id, 1);
+      c.cooldowns[key] = effect.cooldownSec;
+      s.buffs = s.buffs.filter((b) => b.id !== key);
+      s.buffs.push({ id: key, name: ITEMS[id].name, kind: 'technique', modifiers: effect.modifiers, remainingSec: effect.durationSec });
+      g.invalidate();
+      addStat(s, 'talismansUsed');
+    }
+  }
+}
+
+// ── Enemies, loot & dungeons ─────────────────────────────
+
+function spawn(g: GameContext, monsterId: string): void {
+  const c = g.state.combat!;
+  const keep = { cooldowns: c.cooldowns, resource: c.resource, chain: c.chain, lastElement: c.lastElement, dungeonElapsed: c.dungeonElapsed };
+  Object.assign(c, newCombatState(monsterId), keep);
+}
+
+function rollLoot(g: GameContext, loot: LootEntry[], source: string): void {
+  const s = g.state;
+  const mods = g.mods();
+  const luckMult = luckChanceMult(effectiveLuck(s, mods));
+  for (const entry of loot) {
+    const rare = entry.chance <= 0.1 ? luckMult : 1;
+    if (!chance(s.rng, Math.min(1, entry.chance * rare * (1 + mods.lootChancePct / 100)))) continue;
+    const qty = randInt(s.rng, entry.min, entry.max);
+    addItem(s, entry.itemId, qty);
+    if (entry.chance <= 0.1) g.log(`${source} yields ${qty > 1 ? `${qty}× ` : ''}${ITEMS[entry.itemId].name}!`, 'loot');
+  }
+}
+
+export function startDungeon(g: GameContext, dungeonId: string): boolean {
+  const s = g.state;
+  const d = DUNGEON_BY_ID[dungeonId];
+  if (!d) return false;
+  if (s.spiritStones < d.entryStones) {
+    g.log(`Entering the ${d.name} costs ${d.entryStones} spirit stones.`, 'warning');
+    return false;
+  }
+  if (s.player.hp < playerStats(s, g.mods()).maxHp * 0.5) {
+    g.log('Recover at least half your vitality before entering a dungeon.', 'warning');
+    return false;
+  }
+  s.spiritStones -= d.entryStones;
+  s.action = { type: 'dungeon', dungeonId, index: 0 };
+  s.combat = newCombatState(d.monsters[0]);
+  addStat(s, 'dungeonRuns');
+  g.log(`You enter the ${d.name}.`, 'info');
+  return true;
+}
+
+function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef): void {
+  const s = g.state;
+  const c = s.combat!;
+  const rec = (s.dungeonRecords[d.id] ??= { clears: 0, fastestSec: null, firstClearClaimed: false });
+  rec.clears++;
+  rec.fastestSec = rec.fastestSec === null ? c.dungeonElapsed : Math.min(rec.fastestSec, c.dungeonElapsed);
+  const stones = randInt(s.rng, d.chest.stones[0], d.chest.stones[1]);
+  s.spiritStones += stones;
+  rollLoot(g, d.chest.loot, `The ${d.name} chest`);
+  rollLoot(g, boss.loot, boss.name);
+  if (!rec.firstClearClaimed) {
+    rec.firstClearClaimed = true;
+    for (const it of d.firstClear) addItem(s, it.itemId, it.qty);
+    g.log(`First clear of the ${d.name}! Reward: ${d.firstClear.map((i) => `${i.qty}× ${ITEMS[i.itemId].name}`).join(', ')}.`, 'loot');
+  }
+  addStat(s, 'dungeonClears');
+  addStat(s, `dungeon_${d.id}`);
+  g.log(`${d.name} cleared in ${Math.round(c.dungeonElapsed)}s. The chest holds ${stones} spirit stones.`, 'success');
+
+  if (s.spiritStones >= d.entryStones && s.action?.type === 'dungeon') {
+    s.spiritStones -= d.entryStones;
+    s.action.index = 0;
+    c.nextMonsterId = d.monsters[0];
+    c.respawnSec = DUNGEON_NEXT_ENEMY_SEC * 3;
+    c.dungeonElapsed = 0;
+    c.enemyHp = 0;
+    addStat(s, 'dungeonRuns');
+  } else {
+    g.log(`You cannot afford another run of the ${d.name}.`, 'warning');
+    s.action = { type: 'meditate' };
+    s.combat = null;
+  }
+}
+
+function onKill(g: GameContext, m: MonsterDef): void {
+  const s = g.state;
+  const mods = g.mods();
+  const pathId = s.player.activePath;
+  const cap = REALMS[s.player.realm].skillCap;
+  const before = levelFromXp(s.paths[pathId].xp, cap);
+  s.paths[pathId].xp += m.pathXp * (1 + mods.pathXpPct / 100);
+  const after = levelFromXp(s.paths[pathId].xp, cap);
+  if (after > before) {
+    g.log(`${PATHS[pathId].name} reached level ${after}.`, 'success');
+    // A path teaches its own arts. Anything it has earned and not yet opened, opens now.
+    for (const t of TECHNIQUE_LIST) {
+      if (!t.innate || t.path !== pathId || t.pathLevel > after) continue;
+      if (s.player.realm < (t.realm ?? 0)) continue;
+      if (s.player.learnedTechniques.includes(t.id)) continue;
+      s.player.learnedTechniques.push(t.id);
+      g.log(`You work out ${t.name}.`, 'realm');
+      if (beltIfRoom(s, t.id)) g.log(`${t.name} takes an empty place on your belt.`, 'success');
+    }
+    g.invalidate();
+  }
+  gainInsight(g, PATH_DAO[pathId], KILL_INSIGHT * (1 + m.realm));
+  addStat(s, 'kills');
+  addStat(s, `kill_${m.id}`);
+  if (m.realm > s.player.realm) addStat(s, 'killsAboveRealm');
+  onCompanionKill(g, m);
+  onPartnerKill(g);
+
+  const c = s.combat!;
+  c.enemyHp = 0;
+  const action = s.action;
+  if (action?.type === 'dungeon') {
+    const d = DUNGEON_BY_ID[action.dungeonId];
+    if (action.index + 1 < d.monsters.length) {
+      action.index++;
+      c.nextMonsterId = d.monsters[action.index];
+      c.respawnSec = DUNGEON_NEXT_ENEMY_SEC;
+    } else {
+      completeDungeon(g, d, m);
+    }
+    return;
+  }
+
+  s.spiritStones += randInt(s.rng, m.spiritStones[0], m.spiritStones[1]);
+  rollLoot(g, m.loot, m.name);
+  c.respawnSec = RESPAWN_SEC;
+}
+
+/** An Escape Talisman on the belt saves the cultivator from a lethal blow. */
+function tryEscape(g: GameContext): boolean {
+  const s = g.state;
+  const id = s.talismanBelt.find((t) => t && ITEMS[t]?.talisman?.combat?.kind === 'escape' && itemCount(s, t) > 0);
+  if (!id) return false;
+  removeItem(s, id, 1);
+  s.combat = null;
+  s.action = { type: 'meditate' };
+  s.buffs = s.buffs.filter((b) => b.kind !== 'technique');
+  g.invalidate();
+  s.player.hp = playerStats(s, g.mods()).maxHp * 0.25;
+  addStat(s, 'escapes');
+  g.log('An Escape Talisman flares at the moment of death and hurls you to safety.', 'warning');
+  return true;
+}
+
+function onDefeat(g: GameContext, m: MonsterDef): void {
+  const s = g.state;
+  if (s.action?.type === 'dungeon') {
+    g.log(`${m.name} drives you out of the ${DUNGEON_BY_ID[s.action.dungeonId].name}. You flee into seclusion to recover.`, 'danger');
+    addStat(s, 'dungeonFailures');
+  } else {
+    g.log(`You were defeated by ${m.name} and flee into seclusion to recover.`, 'danger');
+  }
+  s.player.hp = 1;
+  // Fall back to meditation so idle time is never wasted after a defeat.
+  s.action = { type: 'meditate' };
+  s.combat = null;
+  s.buffs = s.buffs.filter((b) => b.kind !== 'technique');
+  g.invalidate();
+  addStat(s, 'defeats');
+}
+
+// ── Allies ───────────────────────────────────────────────
+
+/** Companion beasts and combat puppets strike together on a shared timer; their blows never miss. */
+function tickAllies(g: GameContext, dt: number, stats: CombatStats, m: MonsterDef): void {
+  const c = g.state.combat!;
+  const allies = combatAllies(g.state, stats.attack);
+  if (!allies.length) return;
+  c.allyTimer = (c.allyTimer ?? COMPANION_STRIKE_SEC) - dt;
+  while (c.allyTimer <= 0 && c.enemyHp > 0) {
+    c.allyTimer += COMPANION_STRIKE_SEC;
+    const dr = damageReduction(monsterCombatant(m, c.effects).defense.physical, m.realm);
+    for (const ally of allies) {
+      const dmg = stats.attack * ally.power * (1 - dr);
+      dealDirect(g, dmg);
+      addStat(g.state, 'allyDamage', dmg);
+    }
+  }
+}
+
+// ── Tick ─────────────────────────────────────────────────
+
+export function tickCombat(g: GameContext, dt: number): void {
+  const s = g.state;
+  const c = s.combat;
+  if (!c || (s.action?.type !== 'combat' && s.action?.type !== 'dungeon')) return;
+  const p = s.player;
+  const mods = g.mods();
+  const stats = playerStats(s, mods);
+  const path = PATHS[p.activePath];
+  if (s.action.type === 'dungeon') c.dungeonElapsed += dt;
+
+  // Between foes the body recovers as if resting; mid-fight only a trickle plus bonuses.
+  const regenPct = c.respawnSec > 0 ? BETWEEN_FIGHTS_HP_REGEN_PCT : IN_COMBAT_HP_REGEN_PCT;
+  p.qi = Math.min(stats.maxQi, p.qi + stats.qiRegen * dt);
+  p.hp = Math.min(stats.maxHp, p.hp + (stats.maxHp * (regenPct / 100) + stats.hpRegen) * dt);
+  for (const id of Object.keys(c.cooldowns)) c.cooldowns[id] = Math.max(0, c.cooldowns[id] - dt);
+  if (path.resourceRegenPerSec) c.resource = Math.min(path.resourceMax, c.resource + path.resourceRegenPerSec * dt);
+
+  const heal = s.autoHeal;
+  if (heal.itemId && p.hp < (stats.maxHp * heal.thresholdPct) / 100 && itemCount(s, heal.itemId) > 0) {
+    useItem(g, heal.itemId, true);
+  }
+
+  if (c.respawnSec > 0) {
+    c.respawnSec -= dt;
+    // Qi does not stop gathering because there is nothing in front of you. Without this the pool
+    // only fills while a foe is alive, which for a path that banks a resource between fights means
+    // it never fills at all: Formation's charges regenerate at a quarter a second, and trash dies
+    // faster than that, so its arrays could never be paid for.
+    if (path.resourceRegenPerSec) c.resource = Math.min(path.resourceMax, c.resource + path.resourceRegenPerSec * dt);
+    if (c.respawnSec > 0) return;
+    spawn(g, c.nextMonsterId ?? c.monsterId);
+  }
+  const m = MONSTERS[c.monsterId];
+  const me = playerCombatant(s, stats);
+
+  // Formation Combat: ambush each new foe the moment it appears.
+  if (!c.ambushed) {
+    c.ambushed = true;
+    if (p.activePath === 'formation') {
+      const dr = damageReduction(monsterCombatant(m).defense.physical, m.realm);
+      dealDirect(g, stats.attack * AMBUSH_MULT * (1 + skillLevel(s, 'formations') / 50) * (1 - dr));
+    }
+  }
+
+  c.playerAttackTimer -= dt;
+  while (c.playerAttackTimer <= 0 && c.enemyHp > 0) {
+    c.playerAttackTimer += stats.attackIntervalSec;
+    const r = roll(g, me, monsterCombatant(m, c.effects), 1, path.damageType);
+    if (r.hit) {
+      applyPlayerHit(g, r.amount, stats);
+      gainResource(g, path.basicGain ?? 0);
+    }
+  }
+  if (c.enemyHp > 0) tickAllies(g, dt, stats, m);
+
+  if (c.enemyHp > 0) {
+    for (const techId of p.loadout) {
+      const t = techId ? TECHNIQUES[techId] : undefined;
+      if (!t || t.path !== p.activePath || c.enemyHp <= 0) continue;
+      // A weapon art is a form for one specific weapon, so the wrong weapon stops it dead. The
+      // path's OWN techniques are qi and will, not swordsmanship: Bronze Skin Tempering hardens
+      // your skin whatever you happen to be holding, and blocking it too turned a penalty into a
+      // total shutdown. A Quan cultivator who picked up a sword had every technique on the belt
+      // report "Ready" and cast nothing, for as long as they cared to keep fighting. They still
+      // lose the arts, and everything the path grants is still worth MISMATCH_POTENCY.
+      if (t.innate && !weaponMatches(s)) continue;
+      if (techniqueReady(g, t, stats)) castTechnique(g, t, stats, m);
+    }
+  }
+  if (c.enemyHp > 0) useTalismans(g, stats, m);
+  if (c.enemyHp > 0) tickEnemyEffects(g, dt, stats, m);
+
+  if (c.enemyHp <= 0) {
+    onKill(g, m);
+    return;
+  }
+
+  if (c.enemyStunSec > 0) {
+    c.enemyStunSec = Math.max(0, c.enemyStunSec - dt);
+  } else {
+    c.enemyAttackTimer -= dt;
+    while (c.enemyAttackTimer <= 0) {
+      c.enemyAttackTimer += m.attackIntervalSec;
+      const defender = playerCombatant(s, playerStats(s, g.mods()));
+      const r = roll(g, monsterCombatant(m, c.effects), defender, 1, m.damageType);
+      if (r.hit) {
+        p.hp -= r.amount;
+        addStat(s, 'damageTaken', r.amount);
+        if (path.resource === 'bloodQi') gainResource(g, 8);
+      }
+      if (p.hp <= 0) {
+        if (!tryEscape(g)) onDefeat(g, m);
+        return;
+      }
+    }
+  }
+}

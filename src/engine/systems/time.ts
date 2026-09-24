@@ -1,0 +1,156 @@
+import { DAILY_FORTUNE_RANGE, DAILY_TASK_COUNT, DAILY_TASKS, dailyReward } from '../../data/daily';
+import { ITEMS } from '../../data/items';
+import { MANUALS } from '../../data/manuals';
+import {
+  almanacFor,
+  DAY_NIGHT_FAVOURED_PCT,
+  DAY_NIGHT_OPPOSED_PCT,
+  DAY_REAL_SEC,
+  DAY_START_HOUR,
+  DAYS_PER_MONTH,
+  MONTH_NAMES,
+  MONTHS_PER_YEAR,
+  NIGHT_START_HOUR,
+  SEASON_ORDER,
+  SHICHEN,
+  STARTING_AGE,
+  YANG_ELEMENTS,
+  YEAR_REAL_SEC,
+  YIN_ELEMENTS,
+} from '../../data/time';
+import type { SeasonId, SkillActionDef } from '../../data/types';
+import { randInt } from '../rng';
+import type { GameContext, GameState } from '../state';
+import { addItem } from './inventory';
+
+export interface Calendar {
+  year: number;
+  month: number;
+  monthName: string;
+  day: number;
+  hour: number;
+  minute: number;
+  season: SeasonId;
+  isDay: boolean;
+  shichen: string;
+  /** 0..1 progress through the current day. */
+  dayProgress: number;
+}
+
+export function calendarAt(worldSec: number): Calendar {
+  const totalDays = worldSec / DAY_REAL_SEC;
+  const dayIndex = Math.floor(totalDays);
+  const dayProgress = totalDays - dayIndex;
+  const minutesOfDay = Math.floor(dayProgress * 24 * 60);
+  const hour = Math.floor(minutesOfDay / 60);
+  const monthIndex = Math.floor(dayIndex / DAYS_PER_MONTH);
+  const month = (monthIndex % MONTHS_PER_YEAR) + 1;
+  return {
+    year: Math.floor(monthIndex / MONTHS_PER_YEAR) + 1,
+    month,
+    monthName: MONTH_NAMES[month - 1],
+    day: (dayIndex % DAYS_PER_MONTH) + 1,
+    hour,
+    minute: minutesOfDay % 60,
+    season: SEASON_ORDER[Math.floor((month - 1) / 3)],
+    isDay: hour >= DAY_START_HOUR && hour < NIGHT_START_HOUR,
+    shichen: SHICHEN[Math.floor(((hour + 1) % 24) / 2)],
+    dayProgress,
+  };
+}
+
+export function calendar(state: GameState): Calendar {
+  return calendarAt(state.time.worldSec);
+}
+
+export function tickTime(g: GameContext, dt: number, offline: boolean): void {
+  const s = g.state;
+  s.time.worldSec += dt;
+  if (offline) s.time.offlineSec += dt;
+  else s.time.onlineSec += dt;
+  const realmKey = String(s.player.realm);
+  s.time.realmSec[realmKey] = (s.time.realmSec[realmKey] ?? 0) + dt;
+  s.player.ageYears = STARTING_AGE + (s.time.worldSec - s.player.bornWorldSec) / YEAR_REAL_SEC;
+}
+
+/** Cultivation bonus from the yin/yang of the hour, by manual element. */
+export function dayNightCultivation(state: GameState): { pct: number; label: string } {
+  const element = MANUALS[state.player.manual]?.element;
+  const { isDay } = calendar(state);
+  if (!element) return { pct: 0, label: isDay ? 'Day' : 'Night' };
+  if (YANG_ELEMENTS.includes(element)) {
+    return isDay ? { pct: DAY_NIGHT_FAVOURED_PCT, label: 'Yang qi by day' } : { pct: DAY_NIGHT_OPPOSED_PCT, label: 'Yang manual at night' };
+  }
+  if (YIN_ELEMENTS.includes(element)) {
+    return isDay ? { pct: DAY_NIGHT_OPPOSED_PCT, label: 'Yin manual by day' } : { pct: DAY_NIGHT_FAVOURED_PCT, label: 'Yin qi at night' };
+  }
+  return { pct: 0, label: 'Earth is unmoved by the hour' };
+}
+
+const SEASON_ELEMENT: Partial<Record<SeasonId, string>> = { summer: 'fire', autumn: 'metal', winter: 'water' };
+
+export function seasonCultivation(state: GameState): { pct: number; label: string } {
+  const { season } = calendar(state);
+  const element = MANUALS[state.player.manual]?.element;
+  if (element && SEASON_ELEMENT[season] === element) return { pct: 10, label: `${season[0].toUpperCase()}${season.slice(1)} favours your manual` };
+  return { pct: 0, label: '' };
+}
+
+/** Extra chance (%) to double a gathering output from the hour and season. */
+export function gatherTimeBonusPct(state: GameState, def: SkillActionDef): number {
+  const cal = calendar(state);
+  let pct = 0;
+  if (!cal.isDay && def.nightBonusPct) pct += def.nightBonusPct;
+  pct += def.seasonBonusPct?.[cal.season] ?? 0;
+  if (def.skill === 'herbGathering' && cal.season === 'winter') pct -= 10;
+  if (def.skill === 'mining' && cal.season === 'autumn') pct += 10;
+  return pct;
+}
+
+// ── Real-world daily reset ───────────────────────────────
+
+export function localDateKey(now: number): string {
+  const d = new Date(now);
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mm}-${dd}`;
+}
+
+export function checkDailyReset(g: GameContext, now: number): boolean {
+  const s = g.state;
+  const key = localDateKey(now);
+  if (s.daily.date === key) return false;
+
+  const fortune = randInt(s.rng, -DAILY_FORTUNE_RANGE, DAILY_FORTUNE_RANGE);
+  const pool = [...DAILY_TASKS];
+  const tasks = [];
+  for (let i = 0; i < DAILY_TASK_COUNT && pool.length; i++) {
+    const task = pool.splice(randInt(s.rng, 0, pool.length - 1), 1)[0];
+    tasks.push({ id: task.id, target: task.target(s.player.realm), base: s.stats[task.stat] ?? 0, claimed: false });
+  }
+  s.daily = { date: key, fortune, tasks };
+  const almanac = almanacFor(fortune);
+  g.log(`A new day dawns. The almanac reads: ${almanac.name} (${fortune >= 0 ? '+' : ''}${fortune} luck).`, fortune >= 4 ? 'success' : fortune <= -4 ? 'warning' : 'info');
+  g.invalidate();
+  return true;
+}
+
+export function dailyTaskProgress(state: GameState, index: number): { value: number; target: number; done: boolean } {
+  const task = state.daily.tasks[index];
+  const def = DAILY_TASKS.find((t) => t.id === task.id)!;
+  const value = Math.max(0, (state.stats[def.stat] ?? 0) - task.base);
+  return { value: Math.min(value, task.target), target: task.target, done: value >= task.target };
+}
+
+export function claimDailyTask(g: GameContext, index: number): boolean {
+  const s = g.state;
+  const task = s.daily.tasks[index];
+  if (!task || task.claimed || !dailyTaskProgress(s, index).done) return false;
+  const reward = dailyReward(s.player.realm);
+  s.spiritStones += reward.spiritStones;
+  for (const it of reward.items) addItem(s, it.itemId, it.qty);
+  task.claimed = true;
+  const itemText = reward.items.map((i) => `${i.qty}× ${ITEMS[i.itemId].name}`).join(', ');
+  g.log(`Daily task complete: ${reward.spiritStones} spirit stones and ${itemText}.`, 'loot');
+  return true;
+}

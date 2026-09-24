@@ -1,0 +1,60 @@
+// Deploys dist/ to Cloudflare Pages with wrangler.
+//
+//   npm run deploy
+//
+// The alternative is dragging the dist folder into the dashboard, which works and which
+// docs/DEPLOY.md still documents. This exists because drag-and-drop is where the site once lost
+// every one of its security headers: the upload silently omitted _headers and _redirects, nothing
+// said so, and the game ran for an unknown stretch with no Content-Security-Policy and nothing
+// stopping another site from framing it. Wrangler names both files as it uploads them.
+//
+// Setup, once, by hand: `npx wrangler login`. It opens a browser and stores its own credential.
+// This script never sees, asks for or stores a token, and there is no API key in this repository.
+import { execSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+
+const PROJECT = process.env.CF_PAGES_PROJECT ?? 'ascendant-dao';
+
+// wrangler is not a dependency here — npx fetches it — so it has to be invoked through a shell,
+// and on Node 24 a .cmd shim cannot be spawned any other way. A shell means the command is a
+// STRING, so the one value that is not a constant gets checked rather than trusted. Cloudflare
+// project names are lowercase alphanumerics and hyphens; anything else is refused rather than
+// concatenated into a command line.
+if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(PROJECT)) {
+  console.error(`deploy: refusing to use CF_PAGES_PROJECT="${PROJECT}".`);
+  console.error('A Cloudflare Pages project name is lowercase letters, digits and hyphens.');
+  process.exit(1);
+}
+
+for (const required of ['dist/index.html', 'dist/_headers', 'dist/_redirects']) {
+  if (!existsSync(required)) {
+    console.error(`deploy: ${required} is missing. Run \`npm run verify\` first — it builds dist/ and`);
+    console.error('checks it. Deploying without _headers is how the live site ends up with no CSP.');
+    process.exit(1);
+  }
+}
+
+// `wrangler whoami` exits 0 whether or not anyone is logged in, so its exit code says nothing and
+// the answer has to be read out of what it printed.
+let who = '';
+try {
+  who = execSync('npx wrangler whoami', { stdio: 'pipe' }).toString();
+} catch {
+  who = '';
+}
+if (!who || /not authenticated/i.test(who)) {
+  console.error('deploy: wrangler is not logged in. Run this once, by hand:');
+  console.error('');
+  console.error('    npx wrangler login');
+  console.error('');
+  console.error('It opens a browser and stores its own credential. Or deploy by hand instead:');
+  console.error('drag the dist FOLDER (not its contents) onto the Cloudflare Pages dashboard.');
+  console.error('Either way, run `npm run headers` afterwards to prove the headers arrived.');
+  process.exit(1);
+}
+
+console.log(`deploy: uploading dist/ to Cloudflare Pages project "${PROJECT}"`);
+execSync(`npx wrangler pages deploy dist --project-name=${PROJECT}`, { stdio: 'inherit' });
+console.log('');
+console.log('deploy: uploaded. Now run `npm run headers` — a deploy that drops _headers looks');
+console.log('completely normal in a browser, and that check is the only thing that notices.');

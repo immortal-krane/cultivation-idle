@@ -1,0 +1,225 @@
+import { ITEMS } from '../../data/items';
+import { REALMS } from '../../data/realms';
+import { actionsForSkill, SKILLS, CAPPED_XP_RATE } from '../../data/skills';
+import type { SkillActionDef, SkillId } from '../../data/types';
+import { bonusChance, canPerform, comprehension, effectiveInterval, skillCap, skillLevel } from '../../engine/systems/skills';
+import { levelProgress, MAX_COMPREHENSION, xpForLevel } from '../../engine/xp';
+import { Bar, ItemQty, PageHeader } from '../components';
+import { fmt, fmtInt, pct } from '../format';
+import { useGame } from '../useGame';
+import { SkillGlyph } from '../art/Art';
+import { isQualitySkill } from '../../engine/systems/crafting';
+import { CraftingSetup, FarmPanel, FormationSlots, QualityPreview } from './ArtisanPanels';
+import { BeastPanel, DivinationPanel, PuppetPanel } from './M6Panels';
+
+export function SkillPage({ skill }: { skill: SkillId }) {
+  const game = useGame();
+  const s = game.state;
+  const def = SKILLS[skill];
+  const cap = skillCap(s);
+  const level = skillLevel(s, skill);
+  const xp = s.skills[skill].xp;
+  const capped = level >= cap;
+  const nextRealm = REALMS.find((r) => r.skillCap > cap);
+
+  return (
+    <div>
+      <PageHeader icon={<SkillGlyph id={skill} size={32} />} title={def.name} subtitle={def.description} />
+
+      <section className="panel col mb-4">
+        <div className="spread">
+          <strong>
+            Level {level} <span className="faint">/ {cap}</span>
+          </strong>
+          <span className="muted detail-2">
+            {capped ? `${fmtInt(xp)} xp (banked)` : `${fmtInt(xp)} / ${fmtInt(xpForLevel(level + 1))} xp`}
+          </span>
+        </div>
+        <Bar value={capped ? 1 : levelProgress(xp, cap)} max={1} kind="gold" />
+        {capped && nextRealm && (
+          <div className="warning-text text-sm">
+            Your realm limits your comprehension. Reach {nextRealm.name} to raise the cap to {nextRealm.skillCap}. Until
+            then this skill banks only {Math.round(CAPPED_XP_RATE * 100)}% of what it earns.
+          </div>
+        )}
+      </section>
+
+      {skill === 'farming' && <FarmPanel />}
+      {isQualitySkill(skill) && <CraftingSetup skill={skill} />}
+      {skill === 'formations' && <FormationSlots />}
+      {skill === 'beastTaming' && <BeastPanel />}
+      {skill === 'puppetry' && <PuppetPanel />}
+      {skill === 'divination' && <DivinationPanel />}
+
+      {/* A short list is not a wall, and folding it costs more room than it saves: Beast Taming
+          went from 634px to 757px behind folds before this exemption. */}
+      {actionsForSkill(skill).length <= FOLD_FROM ? (
+        <div className="grid">
+          {actionsForSkill(skill).map((a) => (
+            <ActionCard key={a.id} skill={skill} action={a} />
+          ))}
+        </div>
+      ) : (
+        bandsFor(actionsForSkill(skill), level).map((band) => (
+        <details key={band.floor} className="panel venue mb-3">
+          <summary>
+            <span className="venue-title">
+              Levels {band.floor + 1}&ndash;{band.floor + BAND_SIZE}
+              {band.here && <span className="fold-here"> you are here</span>}
+            </span>
+            <span className={`detail-2 ${band.available === 0 ? 'faint text-xs' : 'jade text-xs'}`}>
+              {band.available === 0
+                ? `${band.actions.length} still out of reach`
+                : `${band.available} of ${band.actions.length} open to you`}
+            </span>
+          </summary>
+          <div className="grid">
+            {band.actions.map((a) => (
+              <ActionCard key={a.id} skill={skill} action={a} />
+            ))}
+          </div>
+          </details>
+        ))
+      )}
+    </div>
+  );
+}
+
+/** Levels per fold. Twenty is one realm's worth of cap at the low end and a readable group at the top. */
+const BAND_SIZE = 20;
+/** Below this many recipes a page is short enough to show whole. */
+const FOLD_FROM = 6;
+
+interface Band {
+  /** Lowest level in the band, minus one — so the label reads 1–20, 21–40. */
+  floor: number;
+  actions: SkillActionDef[];
+  available: number;
+  /** The band holding your current level. Marked in the summary, not opened. */
+  here: boolean;
+}
+
+/**
+ * Recipes, grouped into level bands and folded.
+ *
+ * Artifact Forging was a 7,413-pixel wall of 116 cards in one grid, and every other profession
+ * page was the same shape at a smaller size. The Techniques page already solved this: it holds 478
+ * cards in 2,023 pixels because everything is behind a `<details>`. This is that, applied here.
+ *
+ * Every band starts closed. The one holding your current level says so in its summary rather
+ * than opening itself: a page that arrives already unfolded is a page that decided for you, and
+ * with twelve professions and a Codex and a Techniques page all doing it, "closed unless you asked"
+ * is the only rule that stays predictable. One extra click to reach a recipe; a page you can take
+ * in at a glance every time you open it.
+ */
+function bandsFor(actions: SkillActionDef[], level: number): Band[] {
+  const byFloor = new Map<number, SkillActionDef[]>();
+  for (const a of actions) {
+    const floor = Math.floor((a.level - 1) / BAND_SIZE) * BAND_SIZE;
+    byFloor.set(floor, [...(byFloor.get(floor) ?? []), a]);
+  }
+
+  const bands = [...byFloor.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([floor, list]) => ({
+      floor,
+      actions: list,
+      available: list.filter((a) => level >= a.level).length,
+      here: false,
+    }));
+
+  // The band you are standing in, or — when your level has outrun the content, or the band you are
+  // in happens to be empty — the highest one that still has something you can do.
+  const standing = bands.findIndex((b) => level > b.floor && level <= b.floor + BAND_SIZE);
+  const fallback = bands.map((b) => b.available > 0).lastIndexOf(true);
+  const mark = standing >= 0 ? standing : fallback;
+  if (bands[mark]) bands[mark].here = true;
+  return bands;
+}
+
+function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionDef }) {
+  const game = useGame();
+  const s = game.state;
+  const def = SKILLS[skill];
+  const level = skillLevel(s, skill);
+  const check = canPerform(s, a);
+  const active = s.action?.type === 'skill' && s.action.actionId === a.id;
+  const locked = level < a.level || (a.realmReq !== undefined && s.player.realm < a.realmReq);
+  const comp = comprehension(s, a);
+  const compXp = s.skills[skill].comprehension[a.id] ?? 0;
+  const interval = effectiveInterval(game, a);
+  const progress = active && s.action?.type === 'skill' ? s.action.progressSec / interval : 0;
+
+  if (locked) {
+    return (
+      <div className="card locked">
+        <div className="row">
+          <span className="icon">🔒</span>
+          <strong>{a.name}</strong>
+        </div>
+        <div className="faint">
+          Level {a.level}
+          {a.realmReq !== undefined && ` · ${REALMS[a.realmReq].name}`}
+        </div>
+      </div>
+    );
+  }
+
+  // The card IS the control: clicking it starts the action. That makes it a button, not a div
+  // with a click handler — a keyboard could not reach this, which meant a keyboard could not
+  // gather, mine, forge or cook at all. axe does not catch it: it cannot tell a click handler
+  // from a decoration.
+  return (
+    <button
+      type="button"
+      className={`card clickable ${active ? 'active' : ''}`}
+      aria-pressed={active}
+      onClick={() => (active ? game.stopAction() : game.startSkill(a.id))}
+    >
+      <div className="spread">
+        <div className="row">
+          <span className="icon">{a.icon}</span>
+          <strong>{a.name}</strong>
+        </div>
+        <span className="tag">Lv {a.level}</span>
+      </div>
+      <div className="spread faint text-xs detail-2">
+        <span>{interval.toFixed(2)}s</span>
+        <span>{fmt(a.xp)} xp</span>
+        <span className="detail-3" title={def.kind === 'gathering' ? 'Chance to double output' : 'Chance to preserve ingredients'}>
+          {def.kind === 'gathering' ? '×2' : 'Preserve'} {pct(bonusChance(game, a), 1)}
+        </span>
+      </div>
+      {a.inputs.length > 0 && (
+        <div>
+          {a.inputs.map((i) => (
+            <ItemQty key={i.itemId} itemId={i.itemId} qty={i.qty} have={s.bank[i.itemId] ?? 0} />
+          ))}
+        </div>
+      )}
+      <div>
+        {a.outputs.map((o) => (
+          <span key={o.itemId} className="item-qty" title={ITEMS[o.itemId].description}>
+            ➜ {ITEMS[o.itemId].icon} {o.qty}× {ITEMS[o.itemId].name}
+            {o.chance !== undefined && <span className="gold detail-2"> ({pct(o.chance, 0)})</span>}
+          </span>
+        ))}
+      </div>
+      {isQualitySkill(skill) && (
+        <span className="detail-3">
+          <QualityPreview def={a} />
+        </span>
+      )}
+      <Bar value={progress} max={1} />
+      <div className="spread faint text-xs detail-3">
+        <span>
+          Comprehension {comp}/{MAX_COMPREHENSION}
+        </span>
+        <span style={{ width: 90 }}>
+          <Bar value={comp >= MAX_COMPREHENSION ? 1 : levelProgress(compXp * 4, MAX_COMPREHENSION)} max={1} kind="violet" />
+        </span>
+      </div>
+      {!check.ok && <div className="danger-text text-xs">{check.reason}</div>}
+    </button>
+  );
+}

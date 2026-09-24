@@ -1,0 +1,672 @@
+.auth {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+.auth-card {
+  width: min(460px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.auth-card:has(.grid) {
+  width: min(640px, 100%);
+}
+.auth-title {
+  /* The lockup carries its own type and centring now; the heading is just the landmark. */
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  font-size: inherit;
+}
+.auth-lede {
+  text-align: center;
+  font-style: italic;
+  margin: 0;
+}
+.auth-field {
+  gap: 4px;
+  font-size: 13px;
+}
+.auth-field span {
+  color: var(--text-dim);
+}
+.auth-msg {
+  font-size: 13px;
+}
+.link-button {
+  background: none;
+  border: none;
+  color: var(--jade);
+  padding: 0;
+  align-self: center;
+  font-size: 13px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .link-button:hover:not(:disabled) {
+    background: none;
+    text-decoration: underline;
+  }
+}
+.auth-footer {
+  display: flex;
+  justify-content: center;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.auth-footer:empty {
+  display: none;
+}
+.auth-splash {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.auth-spinner {
+  font-size: 48px;
+  color: var(--jade);
+  animation: spin 3s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.account-chip {
+  position: relative;
+}
+.account-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 220px;
+  z-index: 40;
+  gap: 8px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+.auth-consent {
+  align-items: flex-start;
+  gap: var(--space-2);
+  text-align: left;
+}
+.auth-consent input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--jade);
+  flex: none;
+}
+
+/* ── The entrance ────────────────────────────────────────────────────────────
+   The title screen is the one place in the game where motion is allowed to
+   announce itself, because nothing has happened yet and there is nothing to
+   report. See DESIGN.md section 4.
+
+   Note what is NOT animated: opacity, on anything containing text. DESIGN.md
+   says never dim text with opacity, dim with colour — and a fade is a dim that
+   moves. Axe caught "PATH OF CULTIVATION" failing contrast mid-fade, which it
+   genuinely was. So the card and its parts RISE into place at full opacity, and
+   only the seal, which carries no text of its own, scales. */
+
+@keyframes rise-in {
+  from { transform: translateY(12px); }
+  to   { transform: none; }
+}
+
+@keyframes seal-in {
+  from { transform: scale(0.9); }
+  to   { transform: none; }
+}
+
+@keyframes card-in {
+  from { transform: translateY(18px); }
+  to   { transform: none; }
+}
+
+/* Each part arrives in the order you would read it. Everything is in the layout
+   and clickable from the first frame, so a player who knows where the button is
+   loses nothing by not waiting. */
+.auth-card > * {
+  animation: rise-in 460ms var(--ease-out) backwards;
+}
+.auth-card > *:nth-child(1) { animation-delay: 80ms; animation-name: seal-in; animation-duration: 700ms; }
+.auth-card > *:nth-child(2) { animation-delay: 300ms; }
+.auth-card > *:nth-child(3) { animation-delay: 400ms; }
+.auth-card > *:nth-child(4) { animation-delay: 480ms; }
+.auth-card > *:nth-child(n + 5) { animation-delay: 560ms; }
+
+.auth-card {
+  animation: card-in 420ms var(--ease-out) backwards;
+}
+
+/* ── The loading screen ──────────────────────────────────────────────────── */
+
+.splash {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  text-align: center;
+}
+
+.splash-seal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 148px;
+  height: 148px;
+}
+
+/* A ring of qi turning around the seal. One arc, so the direction of travel is
+   legible; a full ring spinning reads as a generic spinner. */
+.splash-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: var(--jade);
+  border-right-color: var(--jade-dim);
+  animation: splash-turn 1.6s linear infinite;
+}
+
+@keyframes splash-turn {
+  to { transform: rotate(1turn); }
+}
+
+.splash-seal .seal-logo {
+  animation: splash-breathe 3.2s ease-in-out infinite;
+}
+
+/* The seal breathes, slowly, the way a cultivator does. Barely visible, which
+   is the point: it says the frame is alive without asking to be looked at. */
+@keyframes splash-breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.035); }
+}
+
+.splash-text {
+  margin: 0;
+  color: var(--text-dim);
+  font-style: italic;
+  min-height: 1.4em;
+  /* No fade: this is text, and a fade is a dim that moves. It slides instead. */
+  animation: rise-in 420ms var(--ease-out);
+}
+
+/* Reduced motion: everything above becomes a plain fade, and the spinner stops
+   turning and simply sits there as a ring. Nothing moves, nothing is lost. */
+@media (prefers-reduced-motion: reduce) {
+  .auth-card,
+  .auth-card > *,
+  .splash-text,
+  .splash-seal .seal-logo {
+    animation: none;
+  }
+  .splash-ring {
+    animation: none;
+    border-color: var(--jade-dim);
+    border-top-color: var(--jade);
+  }
+}
+
+/* ── The backdrop ────────────────────────────────────────────────────────────
+   One drawing behind every screen before the game proper: title, sign-in,
+   roster, loading. They were four different empty rooms; now they are four
+   views of the same mountain. */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg);
+}
+
+.backdrop-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Each bank slides exactly one period and snaps back, which is invisible because
+   the geometry repeats on that period. The distance and the duration come from
+   the component, so the drawing and the motion can never disagree about how wide
+   a repeat is. */
+@keyframes bd-drift {
+  from { transform: translateX(0); }
+  to   { transform: translateX(var(--bd-shift, 0)); }
+}
+.backdrop-drift {
+  animation-name: bd-drift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* The haze around the sun, breathing. Worth about a third of a percent of
+   anyone's attention, which is the correct amount. */
+@keyframes bd-breathe {
+  0%, 100% { opacity: 0.75; }
+  50%      { opacity: 1; }
+}
+.backdrop-glow { animation: bd-breathe 14s ease-in-out infinite; }
+
+.backdrop-motes {
+  position: absolute;
+  inset: 0;
+}
+.backdrop-motes span {
+  position: absolute;
+  bottom: -10px;
+  border-radius: 50%;
+  background: var(--jade);
+  opacity: 0;
+  animation-name: bd-rise;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* Qi coming off the cloud sea. Each mote fades in, climbs, and is gone: none is
+   ever at full strength long enough to become a thing you watch. */
+@keyframes bd-rise {
+  0%   { transform: translateY(0); opacity: 0; }
+  12%  { opacity: 0.55; }
+  80%  { opacity: 0.25; }
+  100% { transform: translateY(-78vh); opacity: 0; }
+}
+
+/* What makes text over all this readable. Darkest through the middle, where the
+   card sits, so the contrast holds wherever the peaks happen to fall on a given
+   viewport rather than only on the one I happened to test. */
+.backdrop-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 58% 52% at 50% 48%, rgba(14, 17, 19, 0.74), rgba(14, 17, 19, 0.48) 62%, rgba(14, 17, 19, 0.64)),
+    linear-gradient(to bottom, rgba(14, 17, 19, 0.5), rgba(14, 17, 19, 0.18) 25%, rgba(14, 17, 19, 0.28) 60%, rgba(14, 17, 19, 0.86));
+}
+
+/* ── Text standing directly on the picture ──────────────────────────────────
+   Most text before the game sits on a card, which has its own floor. The title
+   lockup, its line, and the roster's heading do not: they stand on the drawing.
+
+   The scrim alone is not enough to promise them a contrast ratio. Worked out
+   against the brightest thing behind them — the sun at 0.43 relative luminance,
+   the lit tops of the near peaks at 0.26 — --text-dim needs roughly 0.55 of
+   black over it to clear 4.5:1, and the scrim dips to 0.48 at mid-radius. That
+   is a gap that would show up on somebody else's monitor and not on mine.
+
+   So the darkening that guarantees the text goes WHERE THE TEXT IS, as a soft
+   ellipse with no edge, rather than being pushed into the scrim everywhere and
+   flattening the whole picture to buy contrast for four lines of type. */
+.backdrop-plate {
+  position: relative;
+  isolation: isolate;
+}
+.backdrop-plate::before {
+  content: '';
+  position: absolute;
+  inset: -12% -22%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(14, 17, 19, 0.88) 0%, rgba(14, 17, 19, 0.74) 52%, rgba(14, 17, 19, 0) 80%);
+}
+
+/* Reduced motion, or effects turned off: the picture stays, the weather stops.
+   Nothing here carries information, so there is nothing to compensate for. */
+.backdrop-still .backdrop-drift,
+.backdrop-still .backdrop-glow,
+.backdrop-still .backdrop-motes span {
+  animation: none;
+}
+.backdrop-still .backdrop-motes {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop-drift,
+  .backdrop-glow,
+  .backdrop-motes span {
+    animation: none;
+  }
+  .backdrop-motes {
+    display: none;
+  }
+}
+
+/* Everything before the game sits above the backdrop. */
+.auth,
+.title,
+.roster {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── The title screen ───────────────────────────────────────────────────── */
+
+.title {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6) var(--space-4);
+}
+
+.title-inner {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  width: min(420px, 100%);
+  text-align: center;
+}
+
+.title-lockup {
+  margin: 0;
+  font-size: inherit;
+  display: grid;
+  justify-items: center;
+}
+
+.title-lede {
+  margin: 0;
+  color: var(--text-dim);
+  font-family: var(--font-title);
+  font-style: italic;
+  font-size: var(--text-md);
+}
+
+.title-menu {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+/* The menu is one column of equal blocks, so the eye runs straight down it. A
+   row of differently sized buttons reads as a toolbar, not a menu. */
+.title-menu button {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-md);
+  font-family: var(--font-title);
+  letter-spacing: 0.04em;
+}
+
+.title-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.about-body p {
+  margin: 0;
+}
+.about-facts {
+  margin: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.about-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-2);
+}
+.about-facts dt {
+  color: var(--text-dim);
+}
+.about-facts dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The title arrives the way the auth card does: transform only, never opacity
+   on anything holding text. See the note above. */
+.title-inner > * {
+  animation: rise-in 520ms var(--ease-out) backwards;
+}
+.title-inner > *:nth-child(1) { animation-name: seal-in; animation-duration: 900ms; animation-delay: 60ms; }
+.title-inner > *:nth-child(2) { animation-delay: 420ms; }
+.title-inner > *:nth-child(3) { animation-delay: 540ms; }
+.title-inner > *:nth-child(4) { animation-delay: 660ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .title-inner > * {
+    animation: none;
+  }
+}
+
+/* ── Choosing a cultivator ──────────────────────────────────────────────── */
+
+.roster {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-4);
+}
+
+.roster-head {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  text-align: center;
+  max-width: 54ch;
+}
+.roster-head h1 {
+  font-size: var(--text-2xl);
+}
+.roster-sub {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+}
+
+.roster-notice {
+  margin: 0;
+  max-width: 60ch;
+  text-align: center;
+}
+
+.roster-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  width: min(880px, 100%);
+}
+
+.slot {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  /* Not fully opaque: the mountain shows through, which is what ties the card
+     to the screen it is standing on. Dark enough that body text still clears
+     4.5:1 over the brightest part of the backdrop. */
+  background: rgba(26, 32, 36, 0.9);
+  text-align: left;
+  min-height: 190px;
+}
+
+.slot-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.slot-top .realm-emblem {
+  flex: none;
+}
+/* The realm line is long ("Foundation Establishment - Level 9") and was breaking
+   after the word "Level", which left a lone digit on its own line. */
+.slot-id {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.slot-name {
+  font-size: var(--text-lg);
+  overflow-wrap: anywhere;
+}
+.slot-realm {
+  display: block;
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+.slot-stage {
+  display: block;
+  color: var(--text-dim);
+  font-size: var(--text-xs);
+}
+
+/* How far up the mountain. The realm sets the colour, so a Core Formation
+   cultivator is told apart from a Qi Refining one before either name is read. */
+.slot-rail {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--panel-2);
+  overflow: hidden;
+}
+.slot-rail > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--jade);
+}
+.slot.realm-0 .slot-rail > span { background: #b08d57; }
+.slot.realm-1 .slot-rail > span { background: var(--jade); }
+.slot.realm-2 .slot-rail > span { background: var(--azure); }
+.slot.realm-3 .slot-rail > span { background: var(--gold); }
+.slot.realm-4 .slot-rail > span { background: var(--violet); }
+.slot.realm-5 .slot-rail > span { background: var(--crimson); }
+.slot.realm-6 .slot-rail > span,
+.slot.realm-7 .slot-rail > span { background: #e8e2cf; }
+
+.slot-facts {
+  margin: 0;
+  display: flex;
+  gap: var(--space-5);
+}
+.slot-facts > div {
+  display: grid;
+  gap: 2px;
+}
+.slot-facts dt {
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.slot-facts dd {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.slot-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-1);
+}
+.slot-actions .primary {
+  flex: 1;
+}
+
+/* An empty slot is an invitation, so it is drawn as an outline rather than a
+   filled card: obviously a place where something could be, and obviously not a
+   cultivator. */
+.slot-empty {
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 180px;
+  border-style: dashed;
+  border-color: var(--border-strong);
+  background: rgba(26, 32, 36, 0.45);
+  color: var(--text-dim);
+  text-align: center;
+}
+.slot-empty-mark {
+  font-size: var(--text-2xl);
+  line-height: 1;
+  color: var(--jade);
+}
+.slot-empty-label {
+  font-family: var(--font-title);
+  font-size: var(--text-md);
+  color: var(--text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .slot-empty:hover:not(:disabled) {
+    border-color: var(--jade);
+    background: rgba(26, 32, 36, 0.7);
+  }
+}
+.slot-empty:disabled {
+  border-color: var(--border);
+}
+.slot-empty:disabled .slot-empty-mark {
+  color: var(--text-faint);
+}
+
+.roster-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-3);
+  width: min(880px, 100%);
+  justify-content: space-between;
+}
+
+.roster-grid > li {
+  display: flex;
+  /* The cards arrive one after another, transform only. */
+  animation: rise-in 420ms var(--ease-out) backwards;
+}
+.roster-grid > li:nth-child(1) { animation-delay: 60ms; }
+.roster-grid > li:nth-child(2) { animation-delay: 120ms; }
+.roster-grid > li:nth-child(3) { animation-delay: 180ms; }
+.roster-grid > li:nth-child(4) { animation-delay: 240ms; }
+.roster-grid > li:nth-child(5) { animation-delay: 300ms; }
+.roster-grid > li:nth-child(n + 6) { animation-delay: 360ms; }
+.roster-grid > li > * {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roster-grid > li {
+    animation: none;
+  }
+}
+
+/* Password strength. The bar is aria-hidden decoration; the verdict beside it is the real signal,
+   because colour alone is not a message. */
+.strength {
+  margin-top: 6px;
+}
+.strength-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bg-2);
+  overflow: hidden;
+}
+.strength-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  transition: width 160ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .strength-fill { transition: none; }
+}

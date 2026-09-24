@@ -1,0 +1,25 @@
+/* Cities, towns and villages.
+
+   The `.venue` fold itself lives in layout.css, because the companions page uses the same pattern
+   for the people you have not met yet. What is left here is what only a market needs. */
+
+/* One line of stock. The name takes what it needs and the buttons stay together on the right,
+   wrapping underneath rather than squeezing on a narrow screen. */
+.stall-row {
+  gap: 10px;
+  align-items: center;
+  padding: 4px 0;
+}
+
+.stall-row + .stall-row {
+  border-top: 1px solid var(--border);
+}
+
+.stall-row .row {
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.venue input[type='search'] {
+  width: min(280px, 100%);
+}

@@ -1,0 +1,77 @@
+import { useEffect, useState } from 'react';
+import { useSettings } from '../../platform/settings';
+import { onFx, type FxEvent, type FxTone } from './bus';
+import './fx.css';
+
+interface Toast {
+  id: number;
+  icon: string;
+  title: string;
+  text?: string;
+  tone: FxTone;
+}
+
+const TOAST_MS = 3800;
+const MAX_TOASTS = 4;
+const BREAKTHROUGH_MS = 4200;
+let seq = 0;
+
+/** Screen-space effects: breakthrough ripple, toasts and flashes. */
+export function FxLayer() {
+  const settings = useSettings();
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const [breakthrough, setBreakthrough] = useState<(FxEvent & { type: 'breakthrough'; id: number }) | null>(null);
+  const [flash, setFlash] = useState<{ id: number; tone: 'white' | 'crimson' } | null>(null);
+
+  useEffect(
+    () =>
+      onFx((e) => {
+        const id = ++seq;
+        if (e.type === 'toast') {
+          setToasts((list) => [...list.slice(-(MAX_TOASTS - 1)), { id, icon: e.icon, title: e.title, text: e.text, tone: e.tone }]);
+          setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), TOAST_MS);
+        } else if (e.type === 'breakthrough') {
+          setBreakthrough({ ...e, id });
+          setTimeout(() => setBreakthrough((b) => (b?.id === id ? null : b)), BREAKTHROUGH_MS);
+        } else {
+          setFlash({ id, tone: e.tone });
+          setTimeout(() => setFlash((f) => (f?.id === id ? null : f)), 600);
+        }
+      }),
+    [],
+  );
+
+  const effects = settings.visualEffects;
+  return (
+    <div className={`fx-layer ${settings.reducedMotion ? 'reduced' : ''}`} aria-live="polite">
+      {effects && flash && <div key={flash.id} className={`fx-flash ${flash.tone}`} />}
+
+      {effects && breakthrough && (
+        <div key={breakthrough.id} className="fx-breakthrough">
+          <div className="ripple" />
+          <div className="ripple late" />
+          {!settings.reducedMotion &&
+            Array.from({ length: 18 }, (_, i) => (
+              <span key={i} className="mote" style={{ left: `${8 + ((i * 53) % 84)}%`, animationDelay: `${(i % 6) * 0.18}s` }} />
+            ))}
+          <div className="fx-title">
+            <div className="sub">{breakthrough.subtitle}</div>
+            <div className="main">{breakthrough.title}</div>
+          </div>
+        </div>
+      )}
+
+      <div className="fx-toasts">
+        {toasts.map((t) => (
+          <div key={t.id} className={`fx-toast ${t.tone}`}>
+            <span className="fx-toast-icon">{t.icon}</span>
+            <div>
+              <div className="fx-toast-title">{t.title}</div>
+              {t.text && <div className="fx-toast-text">{t.text}</div>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

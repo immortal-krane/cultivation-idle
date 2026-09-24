@@ -1,0 +1,92 @@
+import { readFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+
+// The profession pages.
+//
+// Every fold in the game now starts closed (the player asked for it), so these check the closed
+// state and the marker that replaces the open one, not just that folding happens at all.
+//
+// Every one of them was a single ungrouped grid of recipe cards. Artifact Forging was the worst at
+// 7,413px and 116 cards, and it got there because the immortal recipes tripled it without anybody
+// looking at the page afterwards. Recipes are now folded into level bands, with the band holding
+// your current level open — the same shape the Techniques page uses to hold 478 cards in 2,000px.
+
+const KEY = 'ascendant-dao:local:0';
+
+function cultivator(): string {
+  const save = JSON.parse(readFileSync('e2e/.shot-save.json', 'utf8'));
+  save.action = null;
+  return JSON.stringify(save);
+}
+
+async function openSkill(page: Page, label: string) {
+  await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [KEY, cultivator()] as const);
+  await page.goto('/');
+  const local = page.getByRole('button', { name: 'Play on this device' });
+  if (await local.isVisible().catch(() => false)) await local.click();
+  await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
+  const away = page.getByRole('dialog');
+  if (await away.isVisible().catch(() => false)) await away.getByRole('button', { name: 'Close' }).click();
+  const menu = page.getByRole('button', { name: 'Open menu' });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: label, exact: false }).first().click();
+}
+
+test.describe('the profession pages', () => {
+  test('the longest one is a page rather than a wall', async ({ page }) => {
+    await openSkill(page, 'Artifact Forging');
+    const height = await page.locator('#main').evaluate((el) => el.scrollHeight);
+    // Cards tile three-up on a desktop and stack on a phone, so the bound has to know which it is
+    // looking at. It was 7,413px on a desktop when all 116 were in one grid.
+    const width = page.viewportSize()?.width ?? 1280;
+    const ceiling = width >= 700 ? 3000 : 5000;
+    expect(height, `Artifact Forging is ${height}px tall at ${width}px wide`).toBeLessThan(ceiling);
+  });
+
+  test('arrives with every band closed, and says which one you are standing in', async ({ page }) => {
+    await openSkill(page, 'Artifact Forging');
+    const folds = page.locator('#main details');
+    expect(await folds.count()).toBeGreaterThan(2);
+    await expect(page.locator('#main details[open]'), 'a fold decided to open itself').toHaveCount(0);
+
+    // Closed is not the same as unfindable: the band holding your level is marked.
+    const here = page.locator('#main .fold-here');
+    await expect(here).toHaveCount(1);
+    const label = await page.locator('#main details').filter({ has: page.locator('.fold-here') }).locator('.venue-title').innerText();
+    const [lo, hi] = label.match(/\d+/g)!.map(Number);
+    const level = Number((await page.getByText(/^Level \d+/).first().innerText()).match(/\d+/)![0]);
+    expect(level, `level ${level} is not inside the marked band ${lo}-${hi}`).toBeGreaterThanOrEqual(lo);
+    expect(level).toBeLessThanOrEqual(hi);
+  });
+
+  test('every recipe is still reachable, just folded', async ({ page }) => {
+    await openSkill(page, 'Artifact Forging');
+    // Folded is not gone: the cards are in the document, and opening a band shows them.
+    const total = await page.locator('#main .card').count();
+    expect(total, 'recipes disappeared rather than folding').toBeGreaterThan(100);
+    await page.locator('#main details summary').first().click();
+    await expect(page.locator('#main details[open]')).toHaveCount(1);
+    await page.locator('#main details summary').nth(1).click();
+    await expect(page.locator('#main details[open]'), 'opening a second band shut the first').toHaveCount(2);
+  });
+
+  test('a short page is shown whole, because folding three cards saves nothing', async ({ page }) => {
+    await openSkill(page, 'Beast Taming');
+    await expect(page.locator('#main details')).toHaveCount(0);
+  });
+
+  test('a recipe is a button, so a keyboard can start one', async ({ page }) => {
+    await openSkill(page, 'Herb Gathering');
+    // Bands start closed now, so one has to be opened before there is anything on screen to focus:
+    // a card in a folded band is in the document but not visible, and focusing something nobody
+    // can see proves nothing.
+    await page.locator('#main details summary').first().click();
+    const first = page.locator('#main details[open] button.card').first();
+    await expect(first).toBeVisible();
+    await first.focus();
+    await expect(first).toBeFocused();
+    // And Enter on it does what a click does.
+    await first.press('Enter');
+    await expect(page.locator('#main details[open] button.card.active').first()).toBeVisible();
+  });
+});

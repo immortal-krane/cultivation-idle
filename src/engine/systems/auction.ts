@@ -1,0 +1,305 @@
+import {
+  AUCTION_INTERVAL_DAYS,
+  AUCTION_OPEN_DAYS,
+  BIDDERS,
+  bidderPurse,
+  consignmentValue,
+  CONSIGN_SLOTS,
+  LOT_POOL,
+  LOTS_PER_AUCTION,
+  minimumRaise,
+  renownForWin,
+  treasureOpeningBid,
+  type LotDef,
+} from '../../data/auction';
+import { ITEMS } from '../../data/items';
+import { DAY_REAL_SEC } from '../../data/time';
+import { TREASURE_BY_ID } from '../../data/treasures';
+import { chance, nextFloat, randInt } from '../rng';
+import type { AuctionLotState, GameContext, GameState } from '../state';
+import { addItem, itemCount, removeItem } from './inventory';
+import { tradeBlocker } from './settlement';
+import { grantTreasure } from './treasures';
+import { noteMissed } from './seclusion';
+
+// The Auction House. See docs/M10_SPEC.md.
+
+/**
+ * The hall stands in a town. It always did in the fiction; it simply had no geography before
+ * settlements existed, so it followed you into the swamp. Now it does not: the schedule still runs
+ * wherever you are, and the board still settles without you, but bidding means being there.
+ */
+export function auctionBlocker(state: GameState): string | null {
+  return tradeBlocker(state, 'auction');
+}
+
+function dayIndex(state: GameState): number {
+  return Math.floor(state.time.worldSec / DAY_REAL_SEC);
+}
+
+export function auctionOpen(state: GameState): boolean {
+  const a = state.auction;
+  if (a.openedDay < 0) return false;
+  return dayIndex(state) < a.openedDay + AUCTION_OPEN_DAYS;
+}
+
+/** In-game days until the hall opens again. Zero while it is open. */
+export function daysUntilAuction(state: GameState): number {
+  if (auctionOpen(state)) return 0;
+  return Math.max(0, state.auction.nextDay - dayIndex(state));
+}
+
+function eligibleLots(realm: number): LotDef[] {
+  return LOT_POOL.filter((l) => realm >= l.minRealm && realm <= l.maxRealm);
+}
+
+function openingBid(state: GameState, def: LotDef): number {
+  if (def.kind === 'treasure') {
+    const t = TREASURE_BY_ID[def.id];
+    return treasureOpeningBid(t?.potency ?? 20, state.player.realm);
+  }
+  const price = ITEMS[def.id]?.sellPrice ?? 10;
+  return Math.max(50, Math.round(price * def.qty * def.openMult * Math.pow(1.35, state.player.realm)));
+}
+
+function buildLot(state: GameState, def: LotDef, uid: number): AuctionLotState {
+  const rng = state.rng;
+  // Two to four bidders take an interest in any given lot.
+  const count = randInt(rng, 2, 4);
+  const pool = [...BIDDERS];
+  const rivals: AuctionLotState['rivals'] = [];
+  for (let i = 0; i < count && pool.length; i++) {
+    const b = pool.splice(randInt(rng, 0, pool.length - 1), 1)[0];
+    rivals.push({
+      id: b.id,
+      purse: bidderPurse(b, state.player.realm, nextFloat(rng)),
+      // Tenacity times a private roll: the player cannot read this, only probe it.
+      interest: b.tenacity * (0.6 + nextFloat(rng) * 0.9),
+      out: false,
+    });
+  }
+  return {
+    uid,
+    kind: def.kind,
+    defId: def.id,
+    qty: def.qty,
+    bid: openingBid(state, def),
+    leader: null,
+    rivals,
+    settled: false,
+    outcome: null,
+  };
+}
+
+/** Open a new board. Any consignment from a previous auction pays out here. */
+function openAuction(ctx: GameContext): void {
+  const s = ctx.state;
+  const a = s.auction;
+  a.number++;
+  a.openedDay = dayIndex(s);
+  a.nextDay = a.openedDay + AUCTION_INTERVAL_DAYS;
+  a.lots = [];
+
+  const pool = eligibleLots(s.player.realm);
+  const used = new Set<string>();
+  for (let i = 0; i < LOTS_PER_AUCTION && pool.length; i++) {
+    // Weighted draw, without repeating a lot on the same board.
+    const open = pool.filter((l) => !used.has(l.id));
+    if (!open.length) break;
+    const total = open.reduce((sum, l) => sum + l.weight, 0);
+    let n = nextFloat(s.rng) * total;
+    let pick = open[open.length - 1];
+    for (const l of open) {
+      n -= l.weight;
+      if (n <= 0) {
+        pick = l;
+        break;
+      }
+    }
+    used.add(pick.id);
+    a.lots.push(buildLot(s, pick, a.nextLotUid++));
+  }
+
+  // Anything consigned for an earlier auction is paid now.
+  const due = a.consignments.filter((c) => c.readyAt <= a.number);
+  if (due.length) {
+    const total = due.reduce((sum, c) => sum + c.payout, 0);
+    s.spiritStones += total;
+    a.consignments = a.consignments.filter((c) => c.readyAt > a.number);
+    ctx.log(`💰 The auction house settles your consignments: ${total.toLocaleString()} spirit stones.`, 'loot');
+  }
+
+  noteMissed(s, `Auction ${a.number} opened and closed without you.`);
+  ctx.log('🔔 The auction house has opened. It closes at the end of the day.', 'info');
+  ctx.invalidate();
+}
+
+/** Called from the tick. The hall runs on the in-game calendar, so it opens while you are away too. */
+export function tickAuction(ctx: GameContext): void {
+  const s = ctx.state;
+  const a = s.auction;
+  const today = dayIndex(s);
+
+  // A save from before the auction existed starts its clock now rather than owing a century.
+  if (a.nextDay < 0) {
+    a.nextDay = today + AUCTION_INTERVAL_DAYS;
+    return;
+  }
+  if (auctionOpen(s)) return;
+
+  // The board is stale: settle anything the player left unfinished before opening a new one.
+  if (a.lots.length && a.openedDay >= 0 && today >= a.openedDay + AUCTION_OPEN_DAYS) {
+    for (const lot of a.lots) if (!lot.settled) settleLot(ctx, lot, false);
+    a.lots = [];
+    ctx.invalidate();
+  }
+
+  if (today >= a.nextDay) openAuction(ctx);
+}
+
+/** The highest a given rival is willing to go on this lot. */
+function ceilingFor(lot: AuctionLotState, rival: AuctionLotState['rivals'][number]): number {
+  return Math.min(rival.purse, Math.round(lot.bid * rival.interest * 2.2));
+}
+
+export interface BidResult {
+  text: string;
+  won: boolean;
+  outbid: boolean;
+}
+
+/**
+ * Place a bid. Rivals answer immediately, so every raise is a real decision: you learn what they
+ * are willing to pay only by making them pay it.
+ */
+export function placeBid(ctx: GameContext, uid: number, amount: number): BidResult | null {
+  const s = ctx.state;
+  const lot = s.auction.lots.find((l) => l.uid === uid);
+  if (!lot || lot.settled) return null;
+  if (!auctionOpen(s)) return { text: 'The hall has closed.', won: false, outbid: false };
+  const away = auctionBlocker(s);
+  if (away) return { text: away, won: false, outbid: false };
+
+  const floor = lot.leader === null ? lot.bid : minimumRaise(lot.bid);
+  if (amount < floor) return { text: `The auctioneer ignores you. The bid stands at ${lot.bid.toLocaleString()}.`, won: false, outbid: false };
+  if (amount > s.spiritStones) return { text: 'You do not have that many spirit stones.', won: false, outbid: false };
+
+  lot.bid = amount;
+  lot.leader = 'you';
+
+  // Whoever still wants it most answers, if they can afford to.
+  const contenders = lot.rivals.filter((r) => !r.out);
+  let answered = false;
+  for (const r of contenders) {
+    const ceiling = ceilingFor(lot, r);
+    const counter = minimumRaise(amount);
+    if (counter <= ceiling) {
+      lot.bid = counter;
+      lot.leader = r.id;
+      answered = true;
+      break;
+    }
+    // They have reached their limit and stop chasing this lot.
+    r.out = true;
+  }
+
+  if (!answered && lot.rivals.every((r) => r.out)) {
+    settleLot(ctx, lot, true);
+    return { text: lot.outcome ?? 'Yours.', won: true, outbid: false };
+  }
+
+  ctx.invalidate();
+  return answered
+    ? { text: `${bidderName(lot.leader!)} raises to ${lot.bid.toLocaleString()}.`, won: false, outbid: true }
+    : { text: 'The room goes quiet. Nobody answers you.', won: false, outbid: false };
+}
+
+export function bidderName(id: string): string {
+  if (id === 'you') return 'You';
+  return BIDDERS.find((b) => b.id === id)?.name ?? 'Someone';
+}
+
+/** Stop chasing a lot. The standing bidder takes it. */
+export function passLot(ctx: GameContext, uid: number): string | null {
+  const s = ctx.state;
+  if (auctionBlocker(s)) return null;
+  const lot = s.auction.lots.find((l) => l.uid === uid);
+  if (!lot || lot.settled) return null;
+  settleLot(ctx, lot, false);
+  return lot.outcome;
+}
+
+function lotName(lot: AuctionLotState): string {
+  if (lot.kind === 'treasure') return TREASURE_BY_ID[lot.defId]?.name ?? lot.defId;
+  const item = ITEMS[lot.defId];
+  return `${lot.qty > 1 ? `${lot.qty}× ` : ''}${item?.name ?? lot.defId}`;
+}
+
+function settleLot(ctx: GameContext, lot: AuctionLotState, forceWin: boolean): void {
+  const s = ctx.state;
+  lot.settled = true;
+  const playerWins = forceWin || lot.leader === 'you';
+
+  if (!playerWins) {
+    lot.outcome = lot.leader
+      ? `${bidderName(lot.leader)} takes ${lotName(lot)} for ${lot.bid.toLocaleString()}.`
+      : `${lotName(lot)} goes unsold.`;
+    ctx.invalidate();
+    return;
+  }
+
+  // Paying happens at the hammer, not at every raise, so an outbid costs you nothing.
+  const price = Math.min(lot.bid, s.spiritStones);
+  s.spiritStones -= price;
+  s.auction.totalSpent += price;
+  s.auction.lotsWon++;
+  s.auction.renown += renownForWin(price, s.player.realm);
+
+  if (lot.kind === 'treasure') {
+    grantTreasure(ctx, lot.defId, s.lastUpdate);
+  } else {
+    addItem(s, lot.defId, lot.qty);
+  }
+
+  lot.outcome = `Yours, for ${price.toLocaleString()} spirit stones.`;
+  ctx.log(`🔨 You win ${lotName(lot)} for ${price.toLocaleString()} spirit stones.`, 'loot');
+  ctx.invalidate();
+}
+
+// ── Consignment ──────────────────────────────────────────────────────
+
+export function consignBlocker(state: GameState, itemId: string, qty: number): string | null {
+  const away = auctionBlocker(state);
+  if (away) return away;
+  const item = ITEMS[itemId];
+  if (!item) return 'No such thing.';
+  if (!item.sellPrice) return 'The house will not take that.';
+  if (qty <= 0) return 'How many?';
+  if (itemCount(state, itemId) < qty) return `You only have ${itemCount(state, itemId)}.`;
+  if (state.auction.consignments.length >= CONSIGN_SLOTS) return 'The house will hold no more for you.';
+  return null;
+}
+
+/** Hand goods to the house. They sell at the next auction, for more than a shop would pay. */
+export function consign(ctx: GameContext, itemId: string, qty: number): boolean {
+  const s = ctx.state;
+  if (consignBlocker(s, itemId, qty)) return false;
+  const payout = consignmentValue(ITEMS[itemId].sellPrice, qty);
+  removeItem(s, itemId, qty);
+  s.auction.consignments.push({ itemId, qty, payout, readyAt: s.auction.number + 1 });
+  ctx.log(`You consign ${qty}× ${ITEMS[itemId].name}. It sells at the next auction.`, 'info');
+  ctx.invalidate();
+  return true;
+}
+
+/** Renown draws attention. Occasionally someone follows you home. */
+export function auctionAmbushChance(state: GameState): number {
+  return Math.min(0.35, state.auction.renown / 400);
+}
+
+export function rollAuctionAmbush(ctx: GameContext): boolean {
+  const s = ctx.state;
+  if (!chance(s.rng, auctionAmbushChance(s))) return false;
+  s.auction.renown = Math.max(0, s.auction.renown - 20);
+  return true;
+}

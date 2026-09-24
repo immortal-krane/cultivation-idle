@@ -1,0 +1,85 @@
+// The ladder now runs to Dao Ancestor, whose stage requirement is about 4.3e21, so the list has to
+// reach further than quintillions or the endgame prints "4300000.0Qi".
+//
+// Quintillion is 'Qn' rather than the usual 'Qi': in this game Qi is a resource with a bar at the
+// top of the screen, and "16.0Qi of qi" is a sentence nobody should have to parse. Nothing has ever
+// been large enough to print the old suffix — the previous ceiling was 4e10 — so no display changes.
+const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qn', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+
+export function fmt(n: number, digits = 1): string {
+  if (!Number.isFinite(n)) return '∞';
+  const abs = Math.abs(n);
+  if (abs < 1000) return abs < 10 && n % 1 !== 0 ? n.toFixed(digits) : Math.floor(n).toLocaleString();
+  const tier = Math.min(SUFFIXES.length - 1, Math.floor(Math.log10(abs) / 3));
+  return `${(n / Math.pow(1000, tier)).toFixed(digits)}${SUFFIXES[tier]}`;
+}
+
+export function fmtInt(n: number): string {
+  return Math.floor(n).toLocaleString();
+}
+
+export function pct(n: number, digits = 0): string {
+  return `${(n * 100).toFixed(digits)}%`;
+}
+
+export function signedPct(n: number): string {
+  const r = Math.round(n * 10) / 10;
+  return `${r >= 0 ? '+' : ''}${r}%`;
+}
+
+export function duration(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds));
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m}m ${s % 60}s`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ${m % 60}m`;
+  return `${Math.floor(h / 24)}d ${h % 24}h`;
+}
+
+const MODIFIER_LABELS: Record<string, [string, 'pct' | 'flat']> = {
+  cultivationPct: ['Cultivation speed', 'pct'],
+  skillXpPct: ['Skill XP', 'pct'],
+  skillSpeedPct: ['Skill speed', 'pct'],
+  gatherYieldPct: ['Double gather chance', 'pct'],
+  preserveChancePct: ['Preserve materials', 'pct'],
+  breakthroughChance: ['Breakthrough chance', 'pct'],
+  maxHpFlat: ['Max vitality', 'flat'],
+  maxHpPct: ['Max vitality', 'pct'],
+  attackFlat: ['Attack', 'flat'],
+  attackPct: ['Attack', 'pct'],
+  physiqueFlat: ['Physique', 'flat'],
+  qiShieldFlat: ['Qi shield', 'flat'],
+  soulDefenseFlat: ['Soul defense', 'flat'],
+  accuracyFlat: ['Accuracy', 'flat'],
+  evasionFlat: ['Evasion', 'flat'],
+  critChancePct: ['Crit chance', 'pct'],
+  attackSpeedPct: ['Attack speed', 'pct'],
+  maxQiFlat: ['Max qi', 'flat'],
+  qiRegenFlat: ['Qi regen/s', 'flat'],
+  hpRegenFlat: ['Vitality regen/s', 'flat'],
+  lifestealPct: ['Lifesteal', 'pct'],
+  pathXpPct: ['Path XP', 'pct'],
+  swordIntentGainPct: ['Sword intent gain', 'pct'],
+  bloodQiGainPct: ['Blood qi gain', 'pct'],
+  toxicityThreshold: ['Toxicity tolerance', 'flat'],
+  lootChancePct: ['Loot chance', 'pct'],
+  luckFlat: ['Luck', 'flat'],
+  tribulationResistPct: ['Tribulation resistance', 'pct'],
+  insightPct: ['Dao insight', 'pct'],
+  stabilityPct: ['Stability gain', 'pct'],
+  heartDemonResist: ['Heart demon resistance', 'flat'],
+  turbulenceDecayPct: ['Turbulence decay', 'pct'],
+  acupointChancePct: ['Gate breach chance', 'pct'],
+  opportunityChancePct: ['Opportunity chance', 'pct'],
+  purityCapFlat: ['Purity cap', 'flat'],
+  farmingSpeedPct: ['Farm growth speed', 'pct'],
+  craftQualityFlat: ['Craft quality', 'flat'],
+  lifespanFlat: ['Years of lifespan', 'flat'],
+};
+
+export function describeModifier(key: string, value: number): string {
+  const [label, kind] = MODIFIER_LABELS[key] ?? [key, 'flat'];
+  const v = Math.round(value * 10) / 10;
+  return `${v >= 0 ? '+' : ''}${v}${kind === 'pct' ? '%' : ''} ${label}`;
+}

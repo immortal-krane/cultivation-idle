@@ -1,0 +1,309 @@
+import { useState } from 'react';
+import { playSfx } from '../../audio/engine';
+import { session } from '../../platform/session';
+import { DeviceSettingsFields } from '../DeviceSettingsFields';
+import { emitFx } from '../fx/bus';
+import { LEGAL_SECTIONS, type LegalSection } from '../../data/legal';
+import { LegalBody } from './LegalPage';
+import { OPERATOR, isPlaceholder } from '../../data/legal';
+import { ConfirmButton, Modal } from '../components';
+import { useSession } from '../auth/useSession';
+import { PageHeader } from '../components';
+import { InstallButton } from '../pwa/InstallButton';
+import { useGame } from '../useGame';
+import { PageGlyph } from '../art/Art';
+import { UNLOCKS } from '../../data/unlocks';
+import { DETAIL_OPTIONS } from '../../data/detail';
+import { updateSettings, useSettings } from '../../platform/settings';
+
+function AccountSection() {
+  const snap = useSession();
+  const sync = snap.sync;
+  return (
+    <section className="panel col">
+      <h3>Account</h3>
+      {snap.mode === 'cloud' ? (
+        <div className="kv">
+          <span>Signed in as</span>
+          <span style={{ wordBreak: 'break-all' }}>{snap.email}</span>
+          <span>Cloud save</span>
+          <span className={sync.state === 'synced' ? 'jade' : sync.state === 'error' ? 'danger-text' : ''}>{sync.state}</span>
+          <span>Last synced</span>
+          <span>{sync.lastSyncedAt ? new Date(sync.lastSyncedAt).toLocaleString() : '·'}</span>
+        </div>
+      ) : (
+        <div className="muted text-sm">
+          Playing without an account, this save lives only on this device. Set up cloud accounts (docs/ACCOUNTS_SETUP.md) to sign in and sync.
+        </div>
+      )}
+      {sync.error && <div className="danger-text text-sm">{sync.error}</div>}
+      <div className="row wrap">
+        {snap.mode === 'cloud' && <button onClick={() => void session.syncNow()}>Sync now</button>}
+        {snap.mode === 'cloud' && (
+          <button onClick={() => void session.leaveCharacter()}>Switch cultivator</button>
+        )}
+        <button className="danger" onClick={() => void session.signOut()}>
+          {snap.mode === 'cloud' ? 'Sign out' : 'Leave game'}
+        </button>
+        <InstallButton />
+      </div>
+      {snap.mode === 'cloud' && (
+        <div className="faint text-xs">
+          Your cultivators belong to this email, not to this device. Switching saves and syncs this one
+          first.
+        </div>
+      )}
+    </section>
+  );
+}
+
+function AudioSection() {
+  return (
+    <section className="panel col">
+      <h3>Audio &amp; Effects</h3>
+      <div className="faint text-xs">Saved on this device. Sound starts after your first tap or click.</div>
+      <DeviceSettingsFields />
+      <div className="row wrap">
+        <button className="small" onClick={() => playSfx('levelUp')}>Test sound</button>
+        <button className="small" onClick={() => emitFx({ type: 'breakthrough', title: 'Foundation Establishment', subtitle: 'A preview of heaven’s notice' })}>
+          Preview effect
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The guidance switch.
+ *
+ * Turning it off stops the explaining and nothing else: every page you have earned stays earned,
+ * and a page that has not opened yet still opens on its own terms. See src/data/unlocks.ts.
+ */
+function GuidanceSection() {
+  const game = useGame();
+  const s = game.state;
+  const detail = useSettings().detail;
+  const opened = s.tutorial.announced.length;
+  return (
+    <section className="panel col">
+      <h3>Guidance</h3>
+
+      {/* The same three choices the opening offers, because a player who picked Simple in their
+          first minute should be able to find the rest of the game the moment they want it. */}
+      <div className="col stack-1">
+        <span>How much do you want to see?</span>
+        <div className="faint text-xs">Changing this hides or reveals numbers. It never changes what the game does.</div>
+      </div>
+      <div className="detail-choices">
+        {DETAIL_OPTIONS.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            className={`card detail-choice ${detail === o.level ? 'active' : ''}`}
+            aria-pressed={detail === o.level}
+            onClick={() => updateSettings({ detail: o.level, detailChosen: true })}
+          >
+            <strong>{o.name}</strong>
+            <span className="muted text-sm">{o.blurb}</span>
+          </button>
+        ))}
+      </div>
+
+      <label className="setting-row">
+        <span>
+          Explain pages as they open
+          <div className="faint text-xs">
+            A short card when something new becomes available, and one paragraph the first time you stand on a page.
+          </div>
+        </span>
+        <input type="checkbox" checked={!s.tutorial.off} onChange={(e) => game.setGuidance(e.target.checked)} />
+      </label>
+      <div className="faint text-xs">
+        {opened} of {UNLOCKS.length} parts of the game have opened to you so far. Nothing here can close one again.
+      </div>
+      <div className="row wrap">
+        <button className="small" onClick={() => game.replayIntros()}>
+          Show page introductions again
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function DataSection() {
+  const snap = useSession();
+  const [policy, setPolicy] = useState<LegalSection | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const deleteCloud = async () => {
+    setBusy(true);
+    const error = await session.deleteCloudSave();
+    setBusy(false);
+    setMessage(error ? `Could not delete it: ${error}` : 'Your cloud save has been deleted.');
+  };
+
+  return (
+    <section className="panel col">
+      <h3>Your data</h3>
+      <div className="muted text-sm">
+        The game stores your email, your save and your settings, and nothing else. No analytics, no advertising, no tracking.
+      </div>
+      <div className="row wrap">
+        {LEGAL_SECTIONS.map((sec) => (
+          <button key={sec.id} className="small" onClick={() => setPolicy(sec.id)}>
+            {sec.label}
+          </button>
+        ))}
+      </div>
+      {snap.mode === 'cloud' && (
+        <ConfirmButton
+          className="danger"
+          disabled={busy}
+          question="Delete the cloud copy of your save? Your save on this device stays as it is, and will sync again the next time it changes."
+          confirm="Delete it"
+          onConfirm={() => void deleteCloud()}
+        >
+          {busy ? 'Deleting…' : 'Delete my cloud save'}
+        </ConfirmButton>
+      )}
+      <div className="faint text-xs">
+        To erase your account and email as well, write to{' '}
+        {isPlaceholder(OPERATOR.email) ? (
+          <span className="warning-text">{OPERATOR.email}</span>
+        ) : (
+          <a href={`mailto:${OPERATOR.email}?subject=Account%20deletion%20request`}>{OPERATOR.email}</a>
+        )}
+        . Export your save first if you want to keep it.
+      </div>
+      {message && <div className="jade text-sm">{message}</div>}
+      {policy && (
+        <Modal title={LEGAL_SECTIONS.find((sec) => sec.id === policy)!.label} onClose={() => setPolicy(null)}>
+          <LegalBody section={policy} />
+        </Modal>
+      )}
+    </section>
+  );
+}
+
+/**
+ * Copying can fail quietly in more ways than it succeeds: navigator.clipboard is undefined outside a
+ * secure context, and writeText rejects if permission is refused or the document is not focused.
+ * This is the button a player reaches for when they are worried about losing a save, so it must
+ * always say what happened rather than appear to do nothing.
+ */
+async function copyExport(text: string, setMessage: (m: string) => void): Promise<void> {
+  try {
+    if (!navigator.clipboard) throw new Error('no clipboard API');
+    await navigator.clipboard.writeText(text);
+    setMessage('Copied to clipboard.');
+  } catch {
+    setMessage('Your browser would not let the game copy for you. Select the text above and copy it yourself.');
+  }
+}
+
+export function SettingsPage() {
+  const game = useGame();
+  const s = game.state;
+  const [exported, setExported] = useState('');
+  const [importText, setImportText] = useState('');
+  const [message, setMessage] = useState<string | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  const doImport = () => {
+    try {
+      game.importSave(importText);
+      setMessage('Save imported.');
+      setImportText('');
+    } catch (e) {
+      setMessage(`Import failed: ${(e as Error).message}`);
+    }
+  };
+
+  return (
+    <div>
+      <PageHeader icon={<PageGlyph name="settings" size={32} />} title="Account & Saves" subtitle="The game saves on this device every 15 seconds and syncs to your account about once a minute." />
+
+      <div className="two-col">
+        <div className="col stack-4">
+          <AccountSection />
+          <AudioSection />
+          <GuidanceSection />
+          <DataSection />
+
+          {s.edited && (
+            <section className="panel col">
+              <h3>This save has been edited</h3>
+              <div className="muted text-sm">
+                Its contents did not match its checksum when it was loaded, which means it was changed outside the game
+                at some point — by hand, by a tool, or by a save string from somewhere else.
+              </div>
+              <div className="faint text-xs">
+                Nothing is disabled and nothing is being withheld. It is your game and your save, and the mark is only
+                here so the answer to “was this modified?” is an honest one. It cannot be removed.
+              </div>
+            </section>
+          )}
+
+          <section className="panel col">
+            <h3>Export save</h3>
+            <div className="row wrap">
+              <button onClick={() => { game.save(); setMessage('Saved.'); }}>Save now</button>
+              <button onClick={() => setExported(game.exportSave())}>Generate export string</button>
+              {exported && (
+                <button onClick={() => void copyExport(exported, setMessage)}>Copy</button>
+              )}
+            </div>
+            {exported && (
+              <label className="col stack-1">
+                <span className="muted text-sm">Your export string</span>
+                <textarea readOnly value={exported} rows={4} onFocus={(e) => e.target.select()} />
+              </label>
+            )}
+          </section>
+
+          <section className="panel col">
+            <h3>Import save</h3>
+            <label className="col stack-1">
+              <span className="muted text-sm">Paste an export string</span>
+              <textarea rows={4} value={importText} onChange={(e) => setImportText(e.target.value)} />
+            </label>
+            <button disabled={!importText.trim()} onClick={doImport}>
+              Import (replaces current game)
+            </button>
+          </section>
+
+          <section className="panel col">
+            <h3 className="danger-text">Hard reset</h3>
+            <div className="muted">Deletes your cultivator permanently. Export first if you may want it back.</div>
+            {!confirmReset ? (
+              <button className="danger" onClick={() => setConfirmReset(true)}>
+                Reset game…
+              </button>
+            ) : (
+              <div className="row">
+                <button className="danger" onClick={() => game.hardReset()}>
+                  Yes, erase everything
+                </button>
+                <button onClick={() => setConfirmReset(false)}>Cancel</button>
+              </div>
+            )}
+          </section>
+          {message && <div className="jade">{message}</div>}
+        </div>
+
+        <section className="panel col">
+          <h3>Full Chronicle</h3>
+          <div style={{ maxHeight: '70vh', overflowY: 'auto' }}>
+            {[...game.state.log].reverse().map((e) => (
+              <div key={e.id} className={`log-entry ${e.kind}`}>
+                <span className="faint">{new Date(e.time).toLocaleTimeString()} </span>
+                {e.text}
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

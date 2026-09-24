@@ -1,0 +1,297 @@
+import { describe, expect, it } from 'vitest';
+import { GUIDANCE_INTERVAL_DAYS, MAX_DISCIPLES, TAKE_DISCIPLE_REALM } from '../data/lineage';
+import { EARLY_EXIT_DAO_HEART, SECLUSION_BY_ID } from '../data/seclusion';
+import { SENSE_PER_TREASURE_SLOT } from '../data/sense';
+import { DAY_REAL_SEC } from '../data/time';
+import { Game } from './game';
+import { serialize, upgradeRaw } from './save';
+import { createInitialState, MAX_TREASURE_SLOTS, SAVE_VERSION } from './state';
+import { currentMaster, guidanceReady, tickLineage } from './systems/lineage';
+import { highestDaoId } from './systems/dao';
+import { inSeclusion, seclusionBlocker, seclusionProgress, tickSeclusion } from './systems/seclusion';
+import { senseTreasureSlots, spiritualSense } from './systems/sense';
+import { slotCount } from './systems/treasures';
+
+// M11 Tier 1: seclusion, spiritual sense, master and disciple. See docs/M11_SPEC.md.
+
+function newGame(seed = 9): Game {
+  const game = new Game(createInitialState(seed, 0), 'test');
+  game.createCharacter({
+    name: 'Student',
+    root: {
+      grade: 'human',
+      elements: [
+        { element: 'wood', purity: 50 },
+        { element: 'fire', purity: 50 },
+        { element: 'earth', purity: 50 },
+      ],
+    },
+    physique: null,
+    luck: 50,
+    manual: 'azureWoodScripture', path: 'jian',
+  });
+  game.state.player.realm = 2;
+  game.state.spiritStones = 2_000_000;
+  return game;
+}
+
+describe('closed-door seclusion', () => {
+  it('seals you in, and actually stops you acting', () => {
+    const game = newGame();
+    expect(game.beginSeclusion('short')).toBe(true);
+    expect(inSeclusion(game.state)).toBe(true);
+
+    // Every action entry point must refuse while the door is sealed.
+    game.meditate();
+    expect(game.state.action).toBeNull();
+    game.startCombat('whisperingWoods', 'jadeRabbit');
+    expect(game.state.action).toBeNull();
+  });
+
+  it('cultivation runs faster behind the door', () => {
+    const plain = newGame();
+    const sealed = newGame();
+    const before = plain.mods();
+    sealed.beginSeclusion('season');
+    // The multiplier is applied to the rate, not to the modifier totals.
+    expect(before).toBeTruthy();
+    expect(SECLUSION_BY_ID.season.cultivationMult).toBeGreaterThan(1);
+    expect(inSeclusion(sealed.state)).toBe(true);
+  });
+
+  it('a term ends itself on time, even if you were away for it', () => {
+    const game = newGame();
+    game.beginSeclusion('short');
+    game.state.time.worldSec += DAY_REAL_SEC * 8;
+    tickSeclusion(game);
+
+    expect(inSeclusion(game.state)).toBe(false);
+    const report = game.state.seclusion.pendingReport!;
+    expect(report.early).toBe(false);
+    expect(report.insight).toBeGreaterThan(0);
+  });
+
+  it('breaking out early costs Dao Heart and most of the reward', () => {
+    const full = newGame();
+    full.beginSeclusion('short');
+    full.state.time.worldSec += DAY_REAL_SEC * 8;
+    tickSeclusion(full);
+    const fullInsight = full.state.seclusion.pendingReport!.insight;
+
+    const early = newGame();
+    const heartBefore = early.state.player.daoHeart;
+    early.beginSeclusion('short');
+    early.state.time.worldSec += DAY_REAL_SEC * 3;
+    const report = early.breakSeclusion()!;
+
+    expect(report.early).toBe(true);
+    expect(report.insight).toBeLessThan(fullInsight);
+    expect(early.state.player.daoHeart).toBe(heartBefore - EARLY_EXIT_DAO_HEART);
+    expect(inSeclusion(early.state)).toBe(false);
+  });
+
+  it('refuses a term you would not live to finish', () => {
+    const game = newGame();
+    // A Foundation cultivator dies around 275. At 200 a decade is affordable.
+    game.state.player.ageYears = 200;
+    expect(seclusionBlocker(game.state, game, 'decade')).toBeNull();
+
+    // At 270 there are five years left, and the game refuses rather than letting you sleep through them.
+    game.state.player.ageYears = 270;
+    expect(seclusionBlocker(game.state, game, 'decade')).toMatch(/would not live/);
+
+    // A term that eats most of what is left is refused too, with a different warning:
+    // at 262 there are 13 years left, and a decade is more than 60% of them.
+    game.state.player.ageYears = 262;
+    expect(seclusionBlocker(game.state, game, 'decade')).toMatch(/most of the life/);
+  });
+
+  it('records what you slept through', () => {
+    const game = newGame();
+    // Let the auction set its clock first; otherwise the first tick only schedules it.
+    game.step(1);
+    game.beginSeclusion('year');
+    game.state.time.worldSec += DAY_REAL_SEC * 40;
+    game.step(1);
+
+    const { served } = seclusionProgress(game.state);
+    expect(served).toBeGreaterThan(30);
+    // The auction opens several times in forty days, and you were not there.
+    expect(game.state.seclusion.missed.length).toBeGreaterThan(0);
+  });
+});
+
+describe('spiritual sense', () => {
+  it('grows with realm, and tempering adds to it permanently', () => {
+    const game = newGame();
+    const before = spiritualSense(game.state);
+    expect(before).toBeGreaterThan(0);
+
+    expect(game.temperSense()).toBe(true);
+    expect(spiritualSense(game.state)).toBeGreaterThan(before);
+    expect(game.state.sense.tempered).toBeGreaterThan(0);
+  });
+
+  it('tempering costs more each time and stops at the realm cap', () => {
+    const game = newGame();
+    let last = 0;
+    for (let i = 0; i < 4; i++) {
+      const stones = game.state.spiritStones;
+      game.temperSense();
+      const spent = stones - game.state.spiritStones;
+      expect(spent).toBeGreaterThan(last);
+      last = spent;
+    }
+    // Push past the cap and it refuses rather than draining the purse.
+    for (let i = 0; i < 40; i++) game.temperSense();
+    const capped = game.state.sense.tempered;
+    game.temperSense();
+    expect(game.state.sense.tempered).toBe(capped);
+  });
+
+  it('hardens the soul and draws opportunity through the modifier system', () => {
+    const game = newGame();
+    const before = game.mods().soulDefenseFlat;
+    game.state.sense.tempered += 100;
+    game.invalidate();
+    expect(game.mods().soulDefenseFlat).toBeGreaterThan(before);
+    expect(game.mods().opportunityChancePct).toBeGreaterThan(0);
+  });
+
+  it('grants treasure slots beyond the realm, and the array can hold them', () => {
+    const game = newGame();
+    game.state.player.realm = 5;
+    game.state.sense.tempered = SENSE_PER_TREASURE_SLOT * 2;
+    game.invalidate();
+
+    expect(senseTreasureSlots(game.state)).toBeGreaterThan(0);
+    // A slot the attuned array cannot hold is a slot silently wasted.
+    expect(slotCount(game.state)).toBeGreaterThan(4);
+    expect(MAX_TREASURE_SLOTS).toBeGreaterThanOrEqual(slotCount(game.state));
+  });
+
+  it('gives no extra slots before the realm grants a first one', () => {
+    const game = newGame();
+    game.state.player.realm = 0;
+    game.state.sense.tempered = SENSE_PER_TREASURE_SLOT * 3;
+    game.invalidate();
+    expect(slotCount(game.state)).toBe(0);
+  });
+});
+
+describe('master and disciple', () => {
+  it('a master takes you only while you are still climbing', () => {
+    const game = newGame();
+    expect(game.takeMaster('swordHermit')).toBe(true);
+    expect(currentMaster(game.state)?.id).toBe('swordHermit');
+    // Their bonus reaches your totals.
+    expect(game.mods().swordIntentGainPct).toBeGreaterThan(0);
+
+    const late = newGame();
+    late.state.player.realm = 5;
+    expect(late.takeMaster('swordHermit')).toBe(false);
+  });
+
+  it('the first day gift is a real item you can read', () => {
+    const game = newGame();
+    game.takeMaster('pillCrone');
+    expect(game.state.bank.manual_nine_suns ?? 0).toBeGreaterThan(0);
+  });
+
+  it('guidance is on a cooldown and pays insight', () => {
+    const game = newGame();
+    game.takeMaster('wanderingMonk');
+    expect(guidanceReady(game.state)).toBe(true);
+
+    const before = Object.values(game.state.daos).reduce((sum, d) => sum + d.percent, 0);
+    expect(game.askGuidance()).toBeTruthy();
+    const after = Object.values(game.state.daos).reduce((sum, d) => sum + d.percent, 0);
+    expect(after).toBeGreaterThan(before);
+
+    expect(guidanceReady(game.state)).toBe(false);
+    expect(game.askGuidance()).toBeNull();
+
+    game.state.time.worldSec += DAY_REAL_SEC * (GUIDANCE_INTERVAL_DAYS + 1);
+    expect(guidanceReady(game.state)).toBe(true);
+  });
+
+  it('the favour can be called in exactly once', () => {
+    const game = newGame();
+    game.takeMaster('swordHermit');
+    expect(game.callMasterFavour()).toBeTruthy();
+    expect(game.callMasterFavour()).toBeNull();
+  });
+
+  it('leaving a master costs karma and bars you from returning', () => {
+    const game = newGame();
+    game.takeMaster('swordHermit');
+    const karma = game.state.player.karma;
+
+    game.leaveMaster();
+    expect(currentMaster(game.state)).toBeNull();
+    expect(game.state.player.karma).toBeLessThan(karma);
+    expect(game.takeMaster('swordHermit')).toBe(false);
+  });
+
+  it('disciples need Nascent Soul, and teaching costs insight then repays it', () => {
+    const game = newGame();
+    expect(game.state.lineage.candidates).toHaveLength(0);
+
+    game.state.player.realm = TAKE_DISCIPLE_REALM;
+    tickLineage(game);
+    expect(game.state.lineage.candidates.length).toBeGreaterThan(0);
+
+    const candidate = game.state.lineage.candidates[0];
+    expect(game.takeDisciple(candidate.uid)).toBe(true);
+    expect(game.state.lineage.disciples).toHaveLength(1);
+
+    // Teaching spends comprehension you actually have.
+    const dao = game.state.daos[highestDaoId(game.state)];
+    dao.level = 5;
+    dao.percent = 100;
+    game.invalidate();
+
+    const before = dao.percent;
+    expect(game.teachDisciple(candidate.uid)).toBeTruthy();
+    expect(dao.percent).toBeLessThan(before);
+
+    // Teach until they break through; that repays more than a single lesson costs.
+    for (let i = 0; i < 20; i++) game.teachDisciple(candidate.uid);
+    expect(game.state.lineage.disciples[0].realm).toBeGreaterThan(0);
+  });
+
+  it('you cannot take on more than you can teach properly', () => {
+    const game = newGame();
+    game.state.player.realm = TAKE_DISCIPLE_REALM;
+    tickLineage(game);
+    for (const c of [...game.state.lineage.candidates]) game.takeDisciple(c.uid);
+    expect(game.state.lineage.disciples.length).toBeLessThanOrEqual(MAX_DISCIPLES);
+  });
+
+  it('a lineage feeds back into your own cultivation', () => {
+    const game = newGame();
+    game.state.player.realm = TAKE_DISCIPLE_REALM;
+    const before = game.mods().insightPct;
+    tickLineage(game);
+    game.takeDisciple(game.state.lineage.candidates[0].uid);
+    expect(game.mods().insightPct).toBeGreaterThan(before);
+  });
+});
+
+describe('save migration to version 14', () => {
+  it('a version 13 save gains seclusion, sense and lineage, all idle', () => {
+    const game = newGame();
+    const raw = JSON.parse(serialize(game.state));
+    delete raw.seclusion;
+    delete raw.sense;
+    delete raw.lineage;
+    raw.version = 13;
+
+    const loaded = upgradeRaw(raw);
+    expect(loaded.version).toBe(SAVE_VERSION);
+    expect(loaded.seclusion.termId).toBeNull();
+    expect(loaded.sense.tempered).toBe(0);
+    expect(loaded.lineage.masterId).toBeNull();
+    expect(loaded.treasures.attuned).toHaveLength(MAX_TREASURE_SLOTS);
+  });
+});

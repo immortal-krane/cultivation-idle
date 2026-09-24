@@ -1,0 +1,2 @@
+# Netlify (including Netlify Drop, which ignores netlify.toml): serve the app shell for every route.
+/*  /index.html  200

@@ -1,0 +1,389 @@
+import { useState } from 'react';
+import { MONSTERS, PATHS, REGIONS, regionFloor, TECHNIQUES } from '../../data/combat';
+import { ITEMS } from '../../data/items';
+import { MANUALS } from '../../data/manuals';
+import { REALMS } from '../../data/realms';
+import { pathLevel } from '../../engine/modifiers';
+import { playerStats } from '../../engine/stats';
+import { DUNGEON_BY_ID, DUNGEONS } from '../../data/dungeons';
+import { elementMultiplier, hitChance, monsterCombatant, realmSuppression, resourceValue } from '../../engine/systems/combat';
+import { weaponMismatch, type WeaponMismatch } from '../../engine/systems/weaponStyle';
+import { levelProgress } from '../../engine/xp';
+import { Bar, ElementTag, PageHeader } from '../components';
+import { duration, fmt, fmtInt, pct } from '../format';
+import { useGame } from '../useGame';
+import { PathGlyph } from '../art/Art';
+import './cultivation.css';
+
+export function CombatPage() {
+  const game = useGame();
+  const s = game.state;
+  const [regionId, setRegionId] = useState(s.action?.type === 'combat' ? s.action.regionId : s.action?.type === 'dungeon' ? 'dungeons' : REGIONS[0].id);
+  const region = REGIONS.find((r) => r.id === regionId);
+  // Twenty-two places, and most of them would annihilate you. The lowest rank anything in a region
+  // holds is what says whether it is somewhere you could stand; a region more than one rank above
+  // you is folded away rather than hidden, so the road ahead is visible without being in the way.
+  const reachable = REGIONS.filter((r) => regionFloor(r) <= s.player.realm + 1);
+  const beyond = REGIONS.filter((r) => regionFloor(r) > s.player.realm + 1);
+  const path = PATHS[s.player.activePath];
+  const lvl = pathLevel(s, path.id);
+  const cap = REALMS[s.player.realm].skillCap;
+  const mismatch = weaponMismatch(s);
+
+  return (
+    <div>
+      <PageHeader icon={<PathGlyph id={path.id} size={32} />} title="Combat" subtitle={`${path.name}. Level ${lvl} / ${cap}`}>
+        <div style={{ width: 220 }}>
+          <Bar kind="gold" value={levelProgress(s.paths[path.id].xp, cap)} max={1} />
+        </div>
+      </PageHeader>
+
+      {/* Above the fight, not inside it. A player who opens this page to pick a region needs to know
+          their arts are switched off before they walk into something. */}
+      {mismatch && <WeaponWarning mismatch={mismatch} />}
+
+      {s.combat && (s.action?.type === 'combat' || s.action?.type === 'dungeon') && <BattlePanel />}
+
+      <div className="tabs">
+        {reachable.map((r) => (
+          <button key={r.id} className={r.id === regionId ? 'active' : ''} onClick={() => setRegionId(r.id)}>
+            {r.name}
+          </button>
+        ))}
+        <button className={regionId === 'dungeons' ? 'active' : ''} onClick={() => setRegionId('dungeons')}>
+          🏯 Dungeons
+        </button>
+      </div>
+
+      {beyond.length > 0 && (
+        <details className="section-fold mb-3">
+          <summary className="faint text-sm">Places far above you ({beyond.length})</summary>
+          <div className="tabs" style={{ marginTop: 8 }}>
+            {beyond.map((r) => (
+              <button key={r.id} className={r.id === regionId ? 'active' : ''} onClick={() => setRegionId(r.id)}>
+                {r.name} <span className="faint text-xs detail-2">{REALMS[regionFloor(r)].name}</span>
+              </button>
+            ))}
+          </div>
+        </details>
+      )}
+      {region ? (
+        <>
+          <div className="muted mb-3">
+            {region.description} <span className="faint">({region.realmBand})</span>
+          </div>
+          <div className="grid">
+            {region.monsters.map((id) => (
+              <MonsterCard key={id} regionId={region.id} monsterId={id} />
+            ))}
+          </div>
+        </>
+      ) : (
+        <DungeonList />
+      )}
+
+      <AutoHealSettings />
+      <TalismanBelt />
+    </div>
+  );
+}
+
+function MonsterCard({ regionId, monsterId }: { regionId: string; monsterId: string }) {
+  const game = useGame();
+  const s = game.state;
+  const m = MONSTERS[monsterId];
+  const stats = playerStats(s, game.mods());
+  const fighting = s.action?.type === 'combat' && s.action.monsterId === monsterId;
+  const myElement = MANUALS[s.player.manual].element;
+  const suppression = realmSuppression(s.player.realm, m.realm);
+  const kills = s.stats[`kill_${m.id}`] ?? 0;
+  const gap = m.realm - s.player.realm;
+
+  return (
+    <div className={`card ${fighting ? 'active' : ''}`}>
+      <div className="spread">
+        <div className="row">
+          <span className="icon">{m.icon}</span>
+          <strong>{m.name}</strong>
+        </div>
+        <ElementTag element={m.element} />
+      </div>
+      <div className={`${gap > 0 ? 'danger-text' : gap < 0 ? 'jade' : 'muted'} text-sm`}>
+        {REALMS[m.realm].name}, {REALMS[m.realm].stageNames[m.stage]}
+      </div>
+      <div className="kv detail-2">
+        <span>Vitality</span>
+        <span>{fmtInt(m.hp)}</span>
+        <span>Attack</span>
+        <span>
+          {m.attack} <span className="faint">({m.damageType})</span>
+        </span>
+        <span>Your hit chance</span>
+        <span>{pct(hitChance(stats.accuracy, m.evasion))}</span>
+      </div>
+      <div className="kv detail-3">
+        <span>Damage modifier</span>
+        <span className={suppression * elementMultiplier(myElement, m.element) < 1 ? 'danger-text' : ''}>
+          ×{(suppression * elementMultiplier(myElement, m.element)).toFixed(2)}
+        </span>
+        <span>Slain</span>
+        <span>{fmtInt(kills)}</span>
+      </div>
+      <div className="faint text-xs">{m.description}</div>
+      <details className="detail-2">
+        <summary className="muted text-xs" style={{ cursor: 'pointer' }}>Drops</summary>
+        <div className="col text-xs" style={{ gap: 2, marginTop: 4 }}>
+          <span className="gold">💠 {m.spiritStones[0]}–{m.spiritStones[1]} spirit stones</span>
+          {m.loot.map((l) => (
+            <span key={l.itemId}>
+              {kills > 0 || l.chance > 0.1 ? `${ITEMS[l.itemId].icon} ${ITEMS[l.itemId].name}` : '❔ ???'}{' '}
+              <span className="faint">{l.chance >= 1 ? 'always' : pct(l.chance, l.chance < 0.05 ? 1 : 0)}</span>
+            </span>
+          ))}
+        </div>
+      </details>
+      <button className={fighting ? 'danger' : 'primary'} onClick={() => (fighting ? game.stopAction() : game.startCombat(regionId, monsterId))}>
+        {fighting ? 'Retreat' : 'Fight'}
+      </button>
+    </div>
+  );
+}
+
+function BattlePanel() {
+  const game = useGame();
+  const s = game.state;
+  const c = s.combat!;
+  const m = MONSTERS[c.monsterId];
+  const stats = playerStats(s, game.mods());
+  const path = PATHS[s.player.activePath];
+  const mismatch = weaponMismatch(s);
+  const enemy = monsterCombatant(m);
+
+  return (
+    <section className="panel" style={{ marginBottom: 18, borderColor: 'var(--jade-dim)' }}>
+      <div className="two-col">
+        <div className="col">
+          <strong>{s.player.name}</strong>
+          <Bar kind="hp" tall value={s.player.hp} max={stats.maxHp} label={`${fmtInt(s.player.hp)} / ${fmtInt(stats.maxHp)}`} />
+          <Bar kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtInt(s.player.qi)}`} />
+          <Bar kind="gold" value={resourceValue(s)} max={path.resourceMax} label={`${path.resourceName} ${Math.floor(resourceValue(s))} / ${path.resourceMax}`} />
+          <Bar value={1 - Math.max(0, c.playerAttackTimer) / stats.attackIntervalSec} max={1} />
+          <div className="row wrap">
+            {s.player.loadout.map((id, i) => {
+              const t = id ? TECHNIQUES[id] : null;
+              const cd = id ? c.cooldowns[id] ?? 0 : 0;
+              // An art that cannot come out must not claim it is about to. "Ready" on a technique
+              // the engine will silently skip is the game lying to the player.
+              const blocked = !!t?.innate && !!mismatch;
+              return (
+                <div key={i} className="card" style={{ padding: 6, minWidth: 110, flex: 1 }} title={blocked ? `${t!.name} needs ${mismatch!.wants}.` : t?.description}>
+                  <span className="text-xs">{t ? t.name : <span className="faint">Empty slot</span>}</span>
+                  {t &&
+                    (blocked ? (
+                      <Bar kind="violet" value={0} max={t.cooldownSec} label="Wrong weapon" />
+                    ) : (
+                      <Bar kind="violet" value={t.cooldownSec - cd} max={t.cooldownSec} label={cd > 0 ? `${cd.toFixed(1)}s` : 'Ready'} />
+                    ))}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <div className="col">
+          <div className="spread">
+            <strong>
+              {m.icon} {m.name}
+            </strong>
+            {c.enemyStunSec > 0 && <span className="tag warning-text">Stunned</span>}
+          </div>
+          <div className="row wrap stack-1">
+            {m.boss && <span className="tag danger-text">Boss</span>}
+            {c.effects.venom > 0 && <span className="tag jade">🦂 Venom ×{Math.floor(c.effects.venom)}</span>}
+            {c.effects.suppressSec > 0 && <span className="tag violet">👁️ Suppressed {Math.round(c.effects.suppressPct)}%</span>}
+            {c.effects.shredSec > 0 && <span className="tag warning-text">🧪 Corroded {Math.round(c.effects.shredPct)}%</span>}
+            {c.effects.dots.length > 0 && <span className="tag gold">🔯 Arrays ×{c.effects.dots.length}</span>}
+            {c.chain > 1 && <span className="tag gold">🔮 Chain ×{c.chain}</span>}
+          </div>
+          {s.action?.type === 'dungeon' && (
+            <div className="muted text-sm">
+              {DUNGEON_BY_ID[s.action.dungeonId].icon} {DUNGEON_BY_ID[s.action.dungeonId].name}, enemy {s.action.index + 1} / {DUNGEON_BY_ID[s.action.dungeonId].monsters.length} · {duration(c.dungeonElapsed)}
+            </div>
+          )}
+          {c.respawnSec > 0 ? (
+            <div className="muted">Searching for the next foe… {c.respawnSec.toFixed(1)}s</div>
+          ) : (
+            <>
+              <Bar kind="hp" tall value={c.enemyHp} max={m.hp} label={`${fmtInt(c.enemyHp)} / ${fmtInt(m.hp)}`} />
+              <Bar value={1 - Math.max(0, c.enemyAttackTimer) / m.attackIntervalSec} max={1} kind="hp" />
+            </>
+          )}
+          <div className="kv detail-2" style={{ marginTop: 6 }}>
+            <span>Enemy hits you</span>
+            <span>{pct(hitChance(enemy.accuracy, stats.evasion))}</span>
+          </div>
+          <div className="kv detail-3">
+            <span>Damage dealt (total)</span>
+            <span>{fmt(s.stats.damageDealt ?? 0)}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function DungeonList() {
+  const game = useGame();
+  const s = game.state;
+  return (
+    <>
+      <div className="muted mb-3">
+        Fixed gauntlets ending in a boss. Vitality carries between fights, only the final chest pays out loot, and the run repeats while you can pay the entry.
+      </div>
+      <div className="grid">
+        {DUNGEONS.map((d) => {
+          const rec = s.dungeonRecords[d.id];
+          const running = s.action?.type === 'dungeon' && s.action.dungeonId === d.id;
+          const boss = MONSTERS[d.monsters[d.monsters.length - 1]];
+          return (
+            <div key={d.id} className={`card ${running ? 'active' : ''}`}>
+              <div className="spread">
+                <strong>
+                  {d.icon} {d.name}
+                </strong>
+                <span className="tag">{d.realmBand}</span>
+              </div>
+              <div className="faint text-sm">{d.description}</div>
+              <div className="text-sm">
+                {d.monsters.map((id, i) => (
+                  <span key={i} title={MONSTERS[id].name}>
+                    {MONSTERS[id].icon}
+                    {i < d.monsters.length - 1 ? ' → ' : ''}
+                  </span>
+                ))}
+              </div>
+              <div className="kv detail-2">
+                <span>Boss</span>
+                <span className={boss.realm > s.player.realm ? 'danger-text' : ''}>
+                  {boss.name} ({REALMS[boss.realm].name})
+                </span>
+                <span>Entry</span>
+                <span className={s.spiritStones < d.entryStones ? 'danger-text' : 'gold'}>💠 {fmt(d.entryStones)}</span>
+                <span>Chest</span>
+                <span>
+                  💠 {fmt(d.chest.stones[0])}–{fmt(d.chest.stones[1])}
+                </span>
+                <span>Clears</span>
+                <span>
+                  {rec?.clears ?? 0}
+                  {rec?.fastestSec != null && ` · best ${duration(rec.fastestSec)}`}
+                </span>
+                <span>First clear</span>
+                <span className={rec?.firstClearClaimed ? 'faint' : 'gold'}>
+                  {d.firstClear.map((i) => ITEMS[i.itemId].name).join(', ')}
+                  {rec?.firstClearClaimed && ' ✓'}
+                </span>
+              </div>
+              <details className="detail-2">
+                <summary className="muted text-xs" style={{ cursor: 'pointer' }}>Chest loot</summary>
+                <div className="col text-xs" style={{ gap: 2, marginTop: 4 }}>
+                  {d.chest.loot.map((l) => (
+                    <span key={l.itemId}>
+                      {ITEMS[l.itemId].icon} {ITEMS[l.itemId].name} <span className="faint">{l.chance >= 1 ? 'always' : pct(l.chance)}</span>
+                    </span>
+                  ))}
+                  <span className="faint">…plus the boss’s own drops.</span>
+                </div>
+              </details>
+              <button className={running ? 'danger' : 'primary'} disabled={!running && s.spiritStones < d.entryStones} onClick={() => (running ? game.stopAction() : game.startDungeon(d.id))}>
+                {running ? 'Abandon run' : 'Enter dungeon'}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+function TalismanBelt() {
+  const game = useGame();
+  const s = game.state;
+  const talismans = Object.keys(s.bank).filter((id) => ITEMS[id]?.talisman?.combat);
+  return (
+    <section className="panel col mt-3">
+      <strong>Talisman Belt</strong>
+      <div className="faint text-sm">
+        Attack talismans fire whenever off cooldown, shields trigger at low vitality, and an Escape Talisman saves you from a lethal blow.
+      </div>
+      <div className="row wrap">
+        {s.talismanBelt.map((current, i) => (
+          <select key={i} aria-label={`Talisman slot ${i + 1}`} value={current ?? ''} onChange={(e) => game.setTalismanSlot(i, e.target.value || null)} style={{ flex: 1, minWidth: 180 }}>
+            <option value="">· Empty ·</option>
+            {current && !talismans.includes(current) && <option value={current}>{ITEMS[current].name} (0)</option>}
+            {talismans.map((id) => (
+              <option key={id} value={id}>
+                {ITEMS[id].icon} {ITEMS[id].name} ({s.bank[id]})
+              </option>
+            ))}
+          </select>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function AutoHealSettings() {
+  const game = useGame();
+  const s = game.state;
+  const healing = Object.keys(s.bank).filter((id) => ITEMS[id]?.pill?.heal || ITEMS[id]?.food);
+  return (
+    <section className="panel row wrap" style={{ marginTop: 18 }}>
+      <strong>Auto-consume healing pill</strong>
+      <select aria-label="Healing item to use automatically" value={s.autoHeal.itemId ?? ''} onChange={(e) => game.setAutoHeal(e.target.value || null, s.autoHeal.thresholdPct)}>
+        <option value="">None</option>
+        {s.autoHeal.itemId && !healing.includes(s.autoHeal.itemId) && (
+          <option value={s.autoHeal.itemId}>{ITEMS[s.autoHeal.itemId]?.name} (0)</option>
+        )}
+        {healing.map((id) => (
+          <option key={id} value={id}>
+            {ITEMS[id].name} ({s.bank[id]})
+          </option>
+        ))}
+      </select>
+      <span className="muted">below</span>
+      <input aria-label="Heal below this share of vitality"
+        type="number"
+        min={5}
+        max={95}
+        value={s.autoHeal.thresholdPct}
+        onChange={(e) => game.setAutoHeal(s.autoHeal.itemId, Number(e.target.value))}
+        style={{ width: 70 }}
+      />
+      <span className="muted">% vitality</span>
+    </section>
+  );
+}
+
+
+/**
+ * The banner that should always have been here.
+ *
+ * A martial path holding a weapon it cannot use loses its arts entirely and keeps only a third of
+ * everything the path grants. That was true and completely unsignposted: the only hint anywhere in
+ * the game was a modifier source reading "(wrong weapon)" on a page most players never open.
+ */
+export function WeaponWarning({ mismatch }: { mismatch: WeaponMismatch }) {
+  return (
+    <div className="card weapon-warning" role="status">
+      <strong className="warning-text">⚔ Wrong weapon for your path</strong>
+      <div className="text-sm">
+        You are holding <strong>{mismatch.held}</strong>. {mismatch.pathName} is fought with{' '}
+        <strong>{mismatch.wants}</strong>.
+      </div>
+      <div className="muted text-xs detail-2">
+        Your weapon arts will not come out at all, and everything the path grants is worth a third of itself until you
+        change weapon. Your other techniques still work.
+      </div>
+    </div>
+  );
+}

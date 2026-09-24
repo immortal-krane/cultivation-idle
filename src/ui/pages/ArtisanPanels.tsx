@@ -1,0 +1,306 @@
+import { useState } from 'react';
+import { EQUIP_GRADES, FIRE_MODES, PILL_GRADES, QUALITY_SKILLS, QUALITY_THRESHOLDS, type FireMode } from '../../data/crafting';
+import { CROP_BY_ID, CROPS, FERTILIZER, PLOT_LEVELS } from '../../data/farming';
+import { FORMATION_SLOT_LEVELS, FORMATIONS } from '../../data/formations';
+import { ITEMS } from '../../data/items';
+import type { SkillActionDef, SkillId, ToolKind } from '../../data/types';
+import { qualityTierRange, ruinChance } from '../../engine/systems/crafting';
+import { cropUnlocked, growthRate, growthTarget, isPlotReady, plotCount } from '../../engine/systems/farming';
+import type { GameState } from '../../engine/state';
+import { roomLevel } from '../../engine/systems/abode';
+import { formationSlotCount, upkeepPerHour } from '../../engine/systems/formations';
+import { Bar, ModifierList } from '../components';
+import { duration, fmt, pct } from '../format';
+import { useGame } from '../useGame';
+import './cultivation.css';
+
+// ── Crafting setup (Alchemy / Forging) ─────────────────────
+
+function ToolRow({ kind, label }: { kind: ToolKind; label: string }) {
+  const game = useGame();
+  const s = game.state;
+  const current = s.crafting[kind];
+  const options = Object.keys(s.bank).filter((id) => ITEMS[id]?.tool?.kind === kind);
+  return (
+    <div className="spread wrap">
+      <span className="muted" style={{ minWidth: 70 }}>{label}</span>
+      <span style={{ flex: 1 }}>
+        {current ? (
+          <>
+            {ITEMS[current].icon} {ITEMS[current].name} <span className="jade">(+{ITEMS[current].tool!.quality})</span>
+          </>
+        ) : (
+          <span className="faint">{kind === 'flame' ? 'Mundane fire (+0)' : 'None (+0)'}</span>
+        )}
+      </span>
+      {options.length > 0 && (
+        <select aria-label="Equip a tool" value="" onChange={(e) => e.target.value && game.equipTool(e.target.value)}>
+          <option value="">{current ? 'Swap…' : 'Set up…'}</option>
+          {options.map((id) => (
+            <option key={id} value={id}>
+              {ITEMS[id].name} (+{ITEMS[id].tool!.quality})
+            </option>
+          ))}
+        </select>
+      )}
+      {current && (
+        <button className="small" onClick={() => game.unequipTool(kind)}>
+          Remove
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function CraftingSetup({ skill }: { skill: SkillId }) {
+  const game = useGame();
+  const s = game.state;
+  const tool = QUALITY_SKILLS[skill]!;
+  return (
+    <section className="panel col mb-4">
+      <h3>Crafting Setup</h3>
+      <ToolRow kind={tool} label={tool === 'furnace' ? 'Furnace' : 'Hammer'} />
+      <ToolRow kind="flame" label="Flame" />
+      <div className="segmented">
+        {(Object.keys(FIRE_MODES) as FireMode[]).map((mode) => (
+          <button key={mode} className={s.crafting.fireMode === mode ? 'active' : ''} onClick={() => game.setFireMode(mode)} title={FIRE_MODES[mode].description}>
+            {FIRE_MODES[mode].name} fire
+          </button>
+        ))}
+      </div>
+      <div className="faint text-sm">{FIRE_MODES[s.crafting.fireMode].description}</div>
+      <div className="faint text-xs">
+        Quality score thresholds: {QUALITY_THRESHOLDS.join(' / ')}. Furnaces and hammers are forged; flames are found in the world. Your flame serves both crafts.
+      </div>
+    </section>
+  );
+}
+
+export function QualityPreview({ def }: { def: SkillActionDef }) {
+  const game = useGame();
+  const out = def.outputs[0] && ITEMS[def.outputs[0].itemId];
+  if (!out || !(out.pill || out.equip) || def.outputs[0].itemId === 'spirit_spring_water') return null;
+  const grades = out.pill ? PILL_GRADES : EQUIP_GRADES;
+  const [lo, hi] = qualityTierRange(game, def);
+  const ruin = ruinChance(game.state, def);
+  return (
+    <div className="text-xs">
+      <span className="faint">Grade: </span>
+      <span style={{ color: grades[lo].color }}>{grades[lo].name}</span>
+      {hi !== lo && (
+        <>
+          {' – '}
+          <span style={{ color: grades[hi].color }}>{grades[hi].name}</span>
+        </>
+      )}
+      {ruin > 0 && <span className="danger-text"> · {pct(ruin)} ruin</span>}
+    </div>
+  );
+}
+
+// ── Spirit Farming ─────────────────────────────────────────
+
+function PlotCard({ index }: { index: number }) {
+  const game = useGame();
+  const s = game.state;
+  const [choice, setChoice] = useState('');
+  const unlocked = index < plotCount(s);
+  const plot = s.farming.plots[index];
+  const crop = plot?.crop ? CROP_BY_ID[plot.crop] : undefined;
+
+  if (!unlocked) {
+    return (
+      <div className="card locked">
+        <strong>🔒 Plot {index + 1}</strong>
+        <span className="faint">Farming level {PLOT_LEVELS[index]}</span>
+      </div>
+    );
+  }
+
+  if (!crop) {
+    const options = CROPS.filter((c) => cropUnlocked(s, c).ok && (s.bank[c.seed] ?? 0) > 0);
+    return (
+      <div className="card">
+        <strong>Plot {index + 1}</strong>
+        <span className="faint">Empty field</span>
+        <select aria-label={`Crop for field ${index + 1}`} value={choice} onChange={(e) => setChoice(e.target.value)}>
+          <option value="">Choose a seed…</option>
+          {options.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.icon} {c.name} ({s.bank[c.seed]})
+            </option>
+          ))}
+        </select>
+        <button className="small primary" disabled={!choice} onClick={() => game.plant(index, choice)}>
+          Plant
+        </button>
+      </div>
+    );
+  }
+
+  const target = growthTarget(crop);
+  const ready = isPlotReady(s, index);
+  const remaining = (target - plot.growthSec) / growthRate(game);
+  return (
+    <div className={`card ${ready ? 'active' : ''}`}>
+      <div className="spread">
+        <strong>
+          {crop.icon} {crop.name}
+        </strong>
+        {plot.fertilized && <span className="tag jade">Fertilized</span>}
+      </div>
+      <Bar kind="gold" value={plot.growthSec} max={target} label={ready ? 'Ready' : duration(remaining)} />
+      <div className="row wrap">
+        {ready && (
+          <button className="small primary" onClick={() => game.harvest(index)}>
+            Harvest
+          </button>
+        )}
+        {!plot.fertilized && (s.bank[FERTILIZER] ?? 0) > 0 && (
+          <button className="small" onClick={() => game.fertilize(index)}>
+            Fertilize ({s.bank[FERTILIZER]})
+          </button>
+        )}
+        <button className="small danger" onClick={() => game.clearPlot(index)} title="Dig up the crop. The seed is lost.">
+          Clear
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function FarmPanel() {
+  const game = useGame();
+  const s = game.state;
+  return (
+    <>
+      <section className="panel col mb-4">
+        <div className="spread wrap">
+          <h3>Spirit Fields</h3>
+          <label className="row" style={{ cursor: 'pointer' }}>
+            <input type="checkbox" checked={s.farming.auto} onChange={(e) => game.setFarmAuto(e.target.checked)} />
+            Auto-harvest & replant (uses seeds and Pill Dregs from storage)
+          </label>
+        </div>
+        <div className="grid">
+          {s.farming.plots.map((_, i) => (
+            <PlotCard key={i} index={i} />
+          ))}
+        </div>
+        {game.mods().farmingSpeedPct > 0 && <div className="jade text-sm">Growth speed +{game.mods().farmingSpeedPct}%</div>}
+      </section>
+
+      <section className="panel col">
+        <h3>Crops</h3>
+        <div className="grid">
+          {CROPS.map((c) => {
+            const check = cropUnlocked(s, c);
+            return (
+              <div key={c.id} className={`card stack-1 ${check.ok ? '' : 'locked'}`}>
+                <strong>
+                  {c.icon} {c.name}
+                </strong>
+                <span className="faint text-xs">
+                  Lv {c.level} · {c.growthMin} min · yields {c.yield[0]}–{c.yield[1]} · {fmt(c.xp)} xp
+                </span>
+                <span className="faint text-xs">
+                  Seeds: {s.bank[c.seed] ?? 0} {ITEMS[c.seed].name}
+                </span>
+                {c.bonus && <span className="gold text-xs">{pct(c.bonus.chance)} chance of {ITEMS[c.bonus.itemId].name}</span>}
+                {!check.ok && <span className="danger-text text-xs">{check.reason}</span>}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    </>
+  );
+}
+
+// ── Formations ─────────────────────────────────────────────
+
+/** Slots = skill slots + Formation Core levels, so name whichever single upgrade would open this slot. */
+function slotUnlockHint(s: GameState, index: number): string {
+  const core = roomLevel(s, 'formationCore');
+  const fromSkill = formationSlotCount(s) - core;
+  const extra = index + 1 - (fromSkill + core);
+  const options: string[] = [];
+  const skillLevelNeeded = FORMATION_SLOT_LEVELS[fromSkill + extra - 1];
+  if (skillLevelNeeded !== undefined) options.push(`Formations level ${skillLevelNeeded}`);
+  if (core + extra <= 3) options.push(`Formation Core level ${core + extra}`);
+  return options.length ? options.join(' or ') : 'Needs higher Formations and a Formation Core';
+}
+
+function FormationSlot({ index }: { index: number }) {
+  const game = useGame();
+  const s = game.state;
+  const [choice, setChoice] = useState('');
+  const unlocked = index < formationSlotCount(s);
+  const itemId = s.formations.slots[index];
+  const def = itemId ? FORMATIONS[ITEMS[itemId]?.formation ?? ''] : undefined;
+
+  if (!unlocked) {
+    return (
+      <div className="card locked">
+        <strong>🔒 Formation Slot {index + 1}</strong>
+        <span className="faint">{slotUnlockHint(s, index)}</span>
+      </div>
+    );
+  }
+  if (!def) {
+    const discs = Object.keys(s.bank).filter((id) => ITEMS[id]?.formation);
+    return (
+      <div className="card">
+        <strong>Formation Slot {index + 1}</strong>
+        <span className="faint">Empty</span>
+        <select aria-label={`Formation disc for slot ${index + 1}`} value={choice} onChange={(e) => setChoice(e.target.value)}>
+          <option value="">Choose a disc…</option>
+          {discs.map((id) => (
+            <option key={id} value={id}>
+              {FORMATIONS[ITEMS[id].formation!].name} ({s.bank[id]})
+            </option>
+          ))}
+        </select>
+        <button className="small primary" disabled={!choice} onClick={() => game.installFormation(index, choice)}>
+          Install
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className={`card ${s.formations.powered ? 'active' : 'locked'}`}>
+      <strong>
+        {def.icon} {def.name}
+      </strong>
+      <div className="faint text-xs">{def.description}</div>
+      <ModifierList modifiers={def.modifiers} />
+      <span className="faint text-xs">Upkeep 💠 {fmt(def.upkeepPerHour)}/hour</span>
+      <button className="small danger" onClick={() => game.removeFormation(index)}>
+        Remove disc
+      </button>
+    </div>
+  );
+}
+
+export function FormationSlots() {
+  const game = useGame();
+  const s = game.state;
+  const upkeep = upkeepPerHour(s);
+  return (
+    <section className="panel col mb-4">
+      <div className="spread wrap">
+        <h3>Cave Abode Formations</h3>
+        <span className={s.formations.powered ? 'jade' : 'danger-text'}>{s.formations.powered ? 'Active' : 'Dark, no spirit stones'}</span>
+      </div>
+      <div className="faint text-sm">
+        Upkeep 💠 {fmt(upkeep)}/hour
+        {upkeep > 0 && `, your ${fmt(s.spiritStones)} spirit stones last ${duration((s.spiritStones / upkeep) * 3600)}`}
+      </div>
+      <div className="grid">
+        {s.formations.slots.map((_, i) => (
+          <FormationSlot key={i} index={i} />
+        ))}
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,176 @@
+/* Screen-space effects. See docs/M8_SPEC.md §4. */
+.fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 70;
+}
+
+/* ── Flash ─────────────────────────────── */
+.fx-flash {
+  position: absolute;
+  inset: 0;
+  animation: fx-flash 0.55s ease-out forwards;
+}
+.fx-flash.white { background: #f4f0ff; }
+.fx-flash.crimson { background: #7a1f1f; }
+@keyframes fx-flash {
+  0% { opacity: 0.75; }
+  100% { opacity: 0; }
+}
+
+/* ── Breakthrough ──────────────────────── */
+.fx-breakthrough {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  animation: fx-fade 4.2s ease forwards;
+  background: radial-gradient(circle at center, rgba(216, 180, 74, 0.18), transparent 60%);
+}
+.fx-breakthrough .ripple {
+  position: absolute;
+  width: 40vmin;
+  height: 40vmin;
+  border-radius: 50%;
+  border: 3px solid rgba(216, 180, 74, 0.8);
+  box-shadow: 0 0 40px rgba(216, 180, 74, 0.6), inset 0 0 40px rgba(216, 180, 74, 0.4);
+  animation: fx-ripple 2.4s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+.fx-breakthrough .ripple.late {
+  animation-delay: 0.45s;
+  border-color: rgba(79, 191, 159, 0.7);
+  box-shadow: 0 0 40px rgba(79, 191, 159, 0.5);
+}
+@keyframes fx-ripple {
+  0% { transform: scale(0.2); opacity: 1; }
+  100% { transform: scale(3.4); opacity: 0; }
+}
+.fx-breakthrough .mote {
+  position: absolute;
+  bottom: -10px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 10px var(--gold);
+  animation: fx-mote 3.2s ease-out forwards;
+}
+@keyframes fx-mote {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateY(-85vh) scale(1.2); opacity: 0; }
+}
+.fx-title {
+  position: relative;
+  text-align: center;
+  animation: fx-title 4.2s ease forwards;
+}
+.fx-title .sub {
+  font-size: 13px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.fx-title .main {
+  font-family: var(--font-title);
+  font-size: clamp(26px, 6vw, 54px);
+  color: var(--gold);
+  text-shadow: 0 0 24px rgba(216, 180, 74, 0.75), 0 2px 4px #000;
+  padding: 0 16px;
+}
+@keyframes fx-title {
+  0% { transform: scale(0.85); opacity: 0; letter-spacing: 0.3em; }
+  20% { opacity: 1; letter-spacing: 0.04em; transform: scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes fx-fade {
+  0%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ── Toasts ────────────────────────────── */
+.fx-toasts {
+  position: absolute;
+  top: 72px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(320px, calc(100vw - 32px));
+}
+.fx-toast {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  animation: fx-toast-in 0.35s ease-out, fx-fade 3.8s ease forwards;
+}
+.fx-toast::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.12) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: fx-shimmer 1.2s 0.2s ease-out;
+}
+.fx-toast-icon { font-size: 22px; }
+/* The tone is carried by the icon and the title, so every tone needs a title colour. */
+.fx-toast-title { font-weight: 600; font-size: 13px; }
+.fx-toast.gold .fx-toast-title { color: var(--gold); }
+.fx-toast.jade .fx-toast-title { color: var(--jade); }
+.fx-toast.violet .fx-toast-title { color: var(--violet); }
+.fx-toast.crimson .fx-toast-title { color: var(--crimson); }
+.fx-toast-text { font-size: 12px; color: var(--text-dim); }
+@keyframes fx-toast-in {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes fx-shimmer {
+  to { transform: translateX(100%); }
+}
+@media (max-width: 760px) {
+  .fx-toasts {
+    top: auto;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    right: 50%;
+    transform: translateX(50%);
+  }
+}
+
+/* ── Tribulation lightning ─────────────── */
+.trib-bolt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  animation: fx-flash 0.5s ease-out forwards;
+}
+.trib-bolt path {
+  fill: none;
+  stroke: #f4f0ff;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 6px #b58cff) drop-shadow(0 0 14px #b58cff);
+}
+
+/* ── Reduced motion: keep information, drop movement ── */
+.fx-layer.reduced .fx-breakthrough .ripple,
+.fx-layer.reduced .fx-toast::after { display: none; }
+.fx-layer.reduced .fx-title,
+.fx-layer.reduced .fx-toast { animation: fx-fade 3.8s ease forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .fx-breakthrough .ripple,
+  .fx-breakthrough .mote,
+  .fx-toast::after { display: none; }
+  .fx-title,
+  .fx-toast { animation: fx-fade 3.8s ease forwards; }
+}

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" width="900" height="300" role="img" aria-label="Ascendant Dao">
+  <title>Ascendant Dao</title>
+  <defs>
+    <radialGradient id="wm-sky" cx="50%" cy="36%" r="66%">
+      <stop offset="0%" stop-color="#2a3a35"/>
+      <stop offset="70%" stop-color="#151c1e"/>
+      <stop offset="100%" stop-color="#0e1113"/>
+    </radialGradient>
+    <linearGradient id="wm-near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6fd6b6"/>
+      <stop offset="100%" stop-color="#37907a"/>
+    </linearGradient>
+    <linearGradient id="wm-far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3d9c83"/>
+      <stop offset="100%" stop-color="#255f50"/>
+    </linearGradient>
+    <clipPath id="wm-disc">
+      <circle cx="256" cy="256" r="192"/>
+    </clipPath>
+  </defs>
+
+  <!-- The seal, the same drawing as public/icon.svg, scaled to sit beside the name. -->
+  <g transform="translate(26 26) scale(0.484)">
+    <g clip-path="url(#wm-disc)">
+      <circle cx="256" cy="256" r="192" fill="url(#wm-sky)"/>
+  
+      <!-- The sun, set low enough that the ridges cut across it. A disc floating in clear sky read
+           as a sticker; occluded, it reads as distance. -->
+      <circle cx="330" cy="206" r="46" fill="#d8b44a"/>
+  
+      <!-- The far ridge, dimmer and cooler, so the eye reads depth before it reads shape. -->
+      <path d="M10 470 L118 214 L168 268 L232 190 L296 264 L360 202 L500 470 Z" fill="url(#wm-far)" opacity="0.95"/>
+  
+      <!-- The near mass. One dominant peak and one lesser, which is the shape the mark has always
+           had and the part worth keeping. It runs past the bottom of the frame so no gap can open
+           between the rock and the cloud. -->
+      <path d="M16 470 L176 168 L244 256 L300 186 L496 470 Z" fill="url(#wm-near)"/>
+      <path d="M176 168 L208 214 L176 202 L144 222 Z" fill="#eafaf4" opacity="0.95"/>
+      <path d="M300 186 L326 224 L300 214 L274 230 Z" fill="#eafaf4" opacity="0.9"/>
+  
+      <!-- The cloud sea, cutting ACROSS the peaks rather than sitting beneath them. That is the whole
+           trick: a mountain with cloud at its foot is a hill, and a mountain rising out of cloud is
+           the image the genre runs on. Lobes of uneven size, or they read as cobbles. -->
+      <path d="M6 392 a34,34 0 0 1 68,0 a22,22 0 0 1 44,0 a40,40 0 0 1 80,0 a26,26 0 0 1 52,0 a36,36 0 0 1 72,0 a24,24 0 0 1 48,0 a38,38 0 0 1 76,0 L506 486 L6 486 Z"
+            fill="#cfd8d4" opacity="0.30"/>
+      <path d="M2 424 a42,42 0 0 1 84,0 a28,28 0 0 1 56,0 a48,48 0 0 1 96,0 a30,30 0 0 1 60,0 a44,44 0 0 1 88,0 a26,26 0 0 1 52,0 a46,46 0 0 1 92,0 L510 492 L2 492 Z"
+            fill="#dfe0d8" opacity="0.82"/>
+    </g>
+  
+    <!-- One solid ring. Thick enough to survive being three pixels wide. -->
+    <circle cx="256" cy="256" r="192" fill="none" stroke="#d8b44a" stroke-width="20"/>
+  </g>
+  <!-- The name. A serif stack rather than a webfont, because the game ships no fonts of its own. -->
+  <text x="300" y="150" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif"
+        font-size="82" letter-spacing="3" fill="#d8b44a">Ascendant Dao</text>
+
+  <!-- A rule that stops short at both ends, with a lozenge where the two halves meet. -->
+  <g opacity="0.8">
+    <path d="M302 184 H520" stroke="#d8b44a" stroke-width="2" stroke-linecap="round"/>
+    <path d="M566 184 H784" stroke="#d8b44a" stroke-width="2" stroke-linecap="round"/>
+    <path d="M543 176 L553 184 L543 192 L533 184 Z" fill="#d8b44a"/>
+  </g>
+
+  <text x="302" y="232" font-family="system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+        font-size="24" letter-spacing="7" fill="#87938e">PATH OF CULTIVATION</text>
+</svg>

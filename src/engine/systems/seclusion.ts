@@ -1,0 +1,145 @@
+import { DAY_REAL_SEC } from '../../data/time';
+import {
+  EARLY_EXIT_DAO_HEART,
+  EARLY_EXIT_KEEP,
+  SECLUSION_BY_ID,
+  SECLUSION_REALM_REQ,
+  type SeclusionTermDef,
+} from '../../data/seclusion';
+import { gainInsight, highestDaoId } from './dao';
+import { deathAge } from './legacy';
+import type { EmergeReportState, GameContext, GameState } from '../state';
+
+// Closed-Door Seclusion. See docs/M11_SPEC.md §1.
+
+function dayIndex(state: GameState): number {
+  return Math.floor(state.time.worldSec / DAY_REAL_SEC);
+}
+
+export function inSeclusion(state: GameState): boolean {
+  return state.seclusion.termId !== null;
+}
+
+export function currentTerm(state: GameState): SeclusionTermDef | null {
+  return state.seclusion.termId ? (SECLUSION_BY_ID[state.seclusion.termId] ?? null) : null;
+}
+
+/** Days served and days owed, for the page and for the reward. */
+export function seclusionProgress(state: GameState): { served: number; total: number; left: number } {
+  const term = currentTerm(state);
+  if (!term) return { served: 0, total: 0, left: 0 };
+  const served = Math.max(0, dayIndex(state) - state.seclusion.startedDay);
+  return { served, total: term.days, left: Math.max(0, term.days - served) };
+}
+
+/** Why you cannot seal the door on this term, or null when you can. */
+export function seclusionBlocker(state: GameState, ctx: GameContext, termId: string): string | null {
+  const term = SECLUSION_BY_ID[termId];
+  if (!term) return 'No such term.';
+  if (inSeclusion(state)) return 'You are already sealed in.';
+  if (state.player.realm < SECLUSION_REALM_REQ) {
+    return 'A body that has not reached Qi Refining cannot be left alone that long.';
+  }
+  if (state.action) return 'Finish what you are doing first.';
+
+  // The game refuses to let you sleepwalk into dying in the cave.
+  const years = term.days / 365;
+  const remaining = deathAge(state, ctx.mods()) - state.player.ageYears;
+  if (years >= remaining) {
+    return `You would not live to open the door. You have about ${Math.floor(remaining)} years left.`;
+  }
+  if (years > remaining * 0.6) {
+    return `That is most of the life you have left. You have about ${Math.floor(remaining)} years.`;
+  }
+  return null;
+}
+
+export function enterSeclusion(ctx: GameContext, termId: string): boolean {
+  const s = ctx.state;
+  if (seclusionBlocker(s, ctx, termId)) return false;
+  const term = SECLUSION_BY_ID[termId];
+
+  s.seclusion = {
+    termId,
+    startedDay: dayIndex(s),
+    startedAt: s.lastUpdate,
+    missed: [],
+    lastTickDay: dayIndex(s),
+  };
+  s.action = null;
+  ctx.log(`🚪 You seal the door. ${term.name}, and nothing outside is your concern until it opens.`, 'realm');
+  ctx.invalidate();
+  return true;
+}
+
+/** Note something the player slept through, so emerging tells them what they missed. */
+export function noteMissed(state: GameState, text: string): void {
+  if (!inSeclusion(state)) return;
+  const list = state.seclusion.missed;
+  if (list.length >= 12) return;
+  if (!list.includes(text)) list.push(text);
+}
+
+export type EmergeReport = EmergeReportState;
+
+export function emerge(ctx: GameContext, force = false): EmergeReport | null {
+  const s = ctx.state;
+  const term = currentTerm(s);
+  if (!term) return null;
+  const { served, left } = seclusionProgress(s);
+  const early = left > 0;
+  if (early && !force) return null;
+
+  // A term carried to its end pays in full. Breaking it early keeps a quarter, and costs the
+  // certainty you had in yourself.
+  const share = early ? EARLY_EXIT_KEEP * (served / term.days) : 1;
+  const insight = Math.round(term.insight * share * Math.pow(2.2, s.player.realm));
+
+  if (insight > 0) gainInsight(ctx, highestDaoId(s), insight);
+  if (early) {
+    s.player.daoHeart = Math.max(0, s.player.daoHeart - EARLY_EXIT_DAO_HEART);
+  }
+
+  const missed = [...s.seclusion.missed];
+  s.seclusion = { termId: null, startedDay: -1, startedAt: 0, missed: [], lastTickDay: -1 };
+
+  const text = early
+    ? `You break the seal after ${served} of ${term.days} days. The insight you were owed is mostly gone, and so is some of your certainty.`
+    : `The door opens. ${term.days} days, and the world has moved without you.`;
+  ctx.log(early ? '🚪 You break seclusion early.' : '🚪 You emerge from seclusion.', early ? 'warning' : 'realm');
+  ctx.invalidate();
+  return { early, daysServed: served, daysOwed: left, insight, missed, text };
+}
+
+/**
+ * Runs from the main tick. Seclusion calms the qi a little each day, and ends itself the moment
+ * the term is served, so a player who was away still comes out on time.
+ */
+export function tickSeclusion(ctx: GameContext): void {
+  const s = ctx.state;
+  const term = currentTerm(s);
+  if (!term) return;
+
+  const today = dayIndex(s);
+  const days = Math.max(0, today - s.seclusion.lastTickDay);
+  if (days > 0) {
+    s.seclusion.lastTickDay = today;
+    s.circulation.turbulence = Math.max(0, s.circulation.turbulence - term.calmPerDay * days);
+  }
+
+  const { left } = seclusionProgress(s);
+  if (left <= 0) {
+    const report = emerge(ctx);
+    if (report) s.seclusion.pendingReport = report;
+  }
+}
+
+/** The cultivation multiplier seclusion is currently granting. */
+export function seclusionMultiplier(state: GameState): number {
+  return currentTerm(state)?.cultivationMult ?? 1;
+}
+
+/** How much of your life a term will cost, for the page. */
+export function termYears(term: SeclusionTermDef): number {
+  return term.days / 365;
+}

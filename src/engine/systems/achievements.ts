@@ -1,0 +1,27 @@
+import { ACHIEVEMENTS, type AchievementDef } from '../../data/achievements';
+import type { GameContext, GameState } from '../state';
+
+// Achievements. See docs/M7_SPEC.md §3.
+
+export function achievementProgress(state: GameState, def: AchievementDef): { value: number; target: number; done: boolean } {
+  const [value, target] = def.progress(state);
+  return { value: Math.max(0, Math.min(value, target)), target, done: value >= target };
+}
+
+/** Unlock every achievement whose condition is met, granting its Dao Imprints once. */
+export function checkAchievements(g: GameContext, now = Date.now()): string[] {
+  const s = g.state;
+  if (!s.created) return [];
+  const unlocked: string[] = [];
+  for (const def of ACHIEVEMENTS) {
+    if (s.legacy.achievements[def.id]) continue;
+    const [value, target] = def.progress(s);
+    if (value < target) continue;
+    s.legacy.achievements[def.id] = now;
+    s.legacy.imprints += def.imprints;
+    s.legacy.totalImprints += def.imprints;
+    unlocked.push(def.id);
+    g.log(`🏅 Achievement unlocked: ${def.name} (+${def.imprints} Dao Imprints)`, 'realm');
+  }
+  return unlocked;
+}

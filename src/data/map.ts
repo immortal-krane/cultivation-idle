@@ -1,0 +1,176 @@
+import type { ItemQty } from './types';
+
+// The region map. See docs/M15_SPEC.md §1.
+//
+// Before this, "explore" was a verb with no place attached to it. Now the eight regions are
+// somewhere you stand: what you can hunt, what grows under your feet, who holds the ground and how
+// dangerous the road there is all depend on where you actually are.
+//
+// Travel costs days. That is the whole design: a herb three regions away is not a click, it is a
+// journey you decide is worth making.
+
+export interface RegionMapDef {
+  id: string;
+  /** Regions you can reach in one leg of travel. Symmetry is asserted by the content tests. */
+  neighbours: string[];
+  terrain: string;
+  /** Rough danger on the road in, 1 to 5. */
+  danger: number;
+  /** Realm you must have reached before the road is survivable at all. */
+  realmReq: number;
+  /** In-game days to walk here from a neighbour. */
+  travelDays: number;
+  /** Which sect holds the ground, if any. Flavour, and it colours who you meet. */
+  heldBy: string | null;
+  weather: string;
+  /** Gathered only here. The reason to make the trip. */
+  natives: ItemQty[];
+  /** What the place is like to stand in. */
+  atmosphere: string;
+}
+
+export const REGION_MAP: RegionMapDef[] = [
+  {
+    id: 'azureFoothills',
+    neighbours: ['blackwindMarsh', 'emberWastes', 'soulValley'],
+    terrain: 'Terraced green slopes and cloud',
+    danger: 1,
+    realmReq: 0,
+    travelDays: 2,
+    heldBy: 'azureCloud',
+    weather: 'Mist until noon, most days',
+    natives: [
+      { itemId: 'spirit_grass', qty: 3 },
+      { itemId: 'dew_lotus', qty: 2 },
+    ],
+    atmosphere: 'Bells from the sect above mark the hours. Nobody here is trying to kill you, which will not last.',
+  },
+  {
+    id: 'blackwindMarsh',
+    neighbours: ['azureFoothills', 'venomJungle', 'fallenBattlefield'],
+    terrain: 'Standing black water and reed',
+    danger: 2,
+    realmReq: 1,
+    travelDays: 3,
+    heldBy: 'bloodMoon',
+    weather: 'Still, and the stillness is the problem',
+    natives: [
+      { itemId: 'bloodvine', qty: 3 },
+      { itemId: 'serpent_gall', qty: 2 },
+    ],
+    atmosphere: 'The water does not move and neither do the things in it, until they do.',
+  },
+  {
+    id: 'emberWastes',
+    neighbours: ['azureFoothills', 'frostpeak', 'fallenBattlefield'],
+    terrain: 'Ash plain over a live earth fire',
+    danger: 3,
+    realmReq: 2,
+    travelDays: 4,
+    heldBy: 'hundredPills',
+    weather: 'Ash falls like snow and the ground is warm',
+    natives: [
+      { itemId: 'flame_lily', qty: 3 },
+      { itemId: 'scorch_iron', qty: 2 },
+      { itemId: 'ember_ginseng', qty: 1 },
+    ],
+    atmosphere: 'Alchemists come here for the vents and stay longer than they meant to.',
+  },
+  {
+    id: 'frostpeak',
+    neighbours: ['emberWastes', 'leviathanCoast', 'soulValley'],
+    terrain: 'Ice above the last line of trees',
+    danger: 3,
+    realmReq: 2,
+    travelDays: 5,
+    heldBy: 'heavenlyThunder',
+    weather: 'Clear, cold, and thin enough to hurt',
+    natives: [
+      { itemId: 'frost_orchid', qty: 2 },
+      { itemId: 'frost_jade', qty: 1 },
+      { itemId: 'snow_lotus', qty: 1 },
+    ],
+    atmosphere: 'Sound does not carry. You hear your own qi circulating, which most cultivators find unnerving.',
+  },
+  {
+    id: 'leviathanCoast',
+    neighbours: ['frostpeak', 'venomJungle'],
+    terrain: 'Black sand under a sea that is too deep too fast',
+    danger: 4,
+    realmReq: 3,
+    travelDays: 6,
+    heldBy: null,
+    weather: 'Storms with no season to them',
+    natives: [
+      { itemId: 'spirit_spring_water', qty: 2 },
+      { itemId: 'dragon_blood_grass', qty: 1 },
+    ],
+    atmosphere: 'Nobody holds this coast. Everyone who tried is a story told inland.',
+  },
+  {
+    id: 'soulValley',
+    neighbours: ['azureFoothills', 'frostpeak', 'fallenBattlefield'],
+    terrain: 'A valley where the qi runs the wrong way',
+    danger: 4,
+    realmReq: 3,
+    travelDays: 5,
+    heldBy: 'nineStar',
+    weather: 'No weather at all, which is worse',
+    natives: [
+      { itemId: 'soul_calming_orchid', qty: 2 },
+      { itemId: 'earth_marrow_root', qty: 2 },
+    ],
+    atmosphere: 'Your spiritual sense comes back wrong here. Formation masters study it. Nobody lives in it.',
+  },
+  {
+    id: 'venomJungle',
+    neighbours: ['blackwindMarsh', 'leviathanCoast', 'fallenBattlefield'],
+    terrain: 'Canopy thick enough to be its own weather',
+    danger: 4,
+    realmReq: 3,
+    travelDays: 5,
+    heldBy: 'myriadBeast',
+    weather: 'Wet, and everything in it is faintly poisonous',
+    natives: [
+      { itemId: 'jade_ginseng', qty: 3 },
+      { itemId: 'gu_venom', qty: 1 },
+    ],
+    atmosphere: 'Everything here is either venomous or pretending to be, and the pretenders are worse.',
+  },
+  {
+    id: 'fallenBattlefield',
+    neighbours: ['blackwindMarsh', 'emberWastes', 'soulValley', 'venomJungle'],
+    terrain: 'Old ground that has not finished with what happened on it',
+    danger: 5,
+    realmReq: 4,
+    travelDays: 7,
+    heldBy: null,
+    weather: 'Whatever the dead there remember',
+    natives: [
+      { itemId: 'black_iron', qty: 2 },
+      { itemId: 'golden_essence_ore', qty: 1 },
+      { itemId: 'thunder_crystal', qty: 1 },
+    ],
+    atmosphere: 'Something enormous was decided here and the ground has not agreed to forget it.',
+  },
+];
+
+export const REGION_MAP_BY_ID: Record<string, RegionMapDef> = Object.fromEntries(
+  REGION_MAP.map((r) => [r.id, r]),
+);
+
+/** Where everyone starts. */
+export const HOME_REGION = 'azureFoothills';
+
+/** Danger on the road scales with how far you are going and how rough the destination is. */
+export function ambushChance(danger: number): number {
+  return Math.min(0.5, 0.06 * danger);
+}
+
+/** A region's qi density multiplies cultivation while you stand in it. */
+export function regionDanger(danger: number): string {
+  return ['Quiet', 'Watchful', 'Dangerous', 'Hostile', 'Lethal'][Math.max(0, Math.min(4, danger - 1))];
+}
+
+/** Travelling is not free even when nothing attacks you. */
+export const TRAVEL_SUPPLY_COST_PER_DAY = 120;

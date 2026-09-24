@@ -1,0 +1,510 @@
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { MONSTERS, PATHS } from './data/combat';
+import { DAOS } from './data/daos';
+import { DUNGEON_BY_ID } from './data/dungeons';
+import { ITEMS } from './data/items';
+import { realmStageName } from './data/realms';
+import { SKILL_ACTIONS, SKILL_ORDER, SKILLS } from './data/skills';
+import type { SkillId } from './data/types';
+import { pathLevel } from './engine/modifiers';
+import { playerStats } from './engine/stats';
+import { highestDaoLevel } from './engine/systems/dao';
+import { dailyTaskProgress } from './engine/systems/time';
+import { skillLevel } from './engine/systems/skills';
+import { Bar, Modal } from './ui/components';
+import { duration, fmt, fmtInt } from './ui/format';
+import './ui/layout.css';
+import { AbodePage } from './ui/pages/AbodePage';
+import { PathGlyph, SealLogo, SkillGlyph, PageGlyph } from './ui/art/Art';
+import { FxLayer } from './ui/fx/FxLayer';
+import { GameFeedback } from './ui/fx/GameFeedback';
+import { AchievementsPage } from './ui/pages/AchievementsPage';
+import { CodexPage } from './ui/pages/CodexPage';
+import { LegacyPage } from './ui/pages/LegacyPage';
+import { LegalPage } from './ui/pages/LegalPage';
+import { RebirthScreen } from './ui/pages/RebirthScreen';
+import { incubatorCount } from './engine/systems/beasts';
+import { BankPage } from './ui/pages/BankPage';
+import { CharacterCreation } from './ui/pages/CharacterCreation';
+import { CharacterPage } from './ui/pages/CharacterPage';
+import { CombatPage } from './ui/pages/CombatPage';
+import { CultivationPage } from './ui/pages/CultivationPage';
+import { DaoPage } from './ui/pages/DaoPage';
+import { MeridiansPage } from './ui/pages/MeridiansPage';
+import { OpportunitiesPage } from './ui/pages/OpportunitiesPage';
+import { PhysiquePage } from './ui/pages/PhysiquePage';
+import { CompanionsPage } from './ui/pages/CompanionsPage';
+import { isDualCultivating } from './engine/systems/companions';
+import { SECRET_REALMS } from './data/secretRealms';
+import { entryRequirements } from './engine/systems/secretRealm';
+import { SectPage } from './ui/pages/SectPage';
+import { currentSect, missionProgress, tournamentAvailable } from './engine/systems/sect';
+import { SettingsPage } from './ui/pages/SettingsPage';
+import { SkillPage } from './ui/pages/SkillPage';
+import { TechniquesPage } from './ui/pages/TechniquesPage';
+import { TimeWidget } from './ui/TimeWidget';
+import { TribulationModal } from './ui/TribulationModal';
+import { useGame } from './ui/useGame';
+import { OwnSectPage } from './ui/pages/OwnSectPage';
+import { TreasuresPage } from './ui/pages/TreasuresPage';
+import { auctionOpen } from './engine/systems/auction';
+import { inSeclusion, seclusionProgress } from './engine/systems/seclusion';
+import { SeclusionPage } from './ui/pages/SeclusionPage';
+import { guidanceReady } from './engine/systems/lineage';
+import { LineagePage } from './ui/pages/LineagePage';
+import { GuPage } from './ui/pages/GuPage';
+import { isTravelling, travelDaysLeft } from './engine/systems/map';
+import { WorldPage } from './ui/pages/WorldPage';
+import { here as settlementHere } from './engine/systems/settlement';
+import { battlesLeft } from './engine/systems/sectWar';
+import { MartialStagePage } from './ui/pages/MartialStagePage';
+import { isUnlocked } from './engine/systems/tutorial';
+import { OpeningSequence, PageIntro, RevealModal } from './ui/Guidance';
+
+export type Page =
+  | { id: 'cultivation' }
+  | { id: 'dao' }
+  | { id: 'meridians' }
+  | { id: 'physique' }
+  | { id: 'opportunities' }
+  | { id: 'sect' }
+  | { id: 'martial' }
+  | { id: 'companions' }
+  | { id: 'world' }
+  | { id: 'abode' }
+  | { id: 'treasures' }
+  | { id: 'seclusion' }
+  | { id: 'lineage' }
+  | { id: 'gu' }
+  | { id: 'ownSect' }
+  | { id: 'legacy' }
+  | { id: 'achievements' }
+  | { id: 'codex' }
+  | { id: 'skill'; skill: SkillId }
+  | { id: 'combat' }
+  | { id: 'techniques' }
+  | { id: 'bank' }
+  | { id: 'character' }
+  | { id: 'legal' }
+  | { id: 'settings' };
+
+/**
+ * The mark for "something here is waiting for you".
+ *
+ * A single character rather than a count: the count was never the thing the player needed from a
+ * sidebar, and thirty counts down one column is the clutter this replaced.
+ */
+const DOT = '\u25CF';
+
+/** The key a page is known by in the unlock table. See `src/data/unlocks.ts`. */
+function pageKey(p: Page): string {
+  return p.id === 'skill' ? `skill:${p.skill}` : p.id;
+}
+
+export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
+  const game = useGame();
+  const [page, setPage] = useState<Page>({ id: 'cultivation' });
+  // Phone drawer and Chronicle sheet (only visible on narrow screens).
+  const [navOpen, setNavOpen] = useState(false);
+  const [logOpen, setLogOpen] = useState(false);
+
+  // Escape closes the phone drawer and the chronicle sheet, the same way it closes a dialog.
+  useEffect(() => {
+    if (!navOpen && !logOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setNavOpen(false);
+      setLogOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [navOpen, logOpen]);
+
+  if (game.state.legacy.ending) return <RebirthScreen />;
+  if (!game.state.created) return <CharacterCreation />;
+
+  const s = game.state;
+  const stats = playerStats(s, game.mods());
+  const action = s.action;
+  /**
+   * Sidebar badges.
+   *
+   * There used to be one on almost every row: a rank, an item count, an achievement fraction, a
+   * bond level, an egg. Thirty rows each carrying a number is thirty numbers competing with the
+   * thirty words that say where you are going, and none of them were things you could act on.
+   *
+   * So there are now two kinds, and nothing else. A NUMBER, only where it is a level you are
+   * actively raising — a profession, a combat path, a Dao — because that is the one figure you
+   * come to the sidebar to compare. And a DOT, which means "something here is waiting for you"
+   * and nothing more precise, because the precise version was the page's job all along.
+   *
+   * Time is the exception that earns its text: days left on the road or behind a sealed door are
+   * a countdown, and a dot cannot say how long.
+   */
+  const claimable = s.daily.tasks.filter((t, i) => !t.claimed && dailyTaskProgress(s, i).done).length;
+  const sect = currentSect(s);
+  const nowMs = Date.now();
+  const openRealms = SECRET_REALMS.filter((r) => entryRequirements(game, r, nowMs).every((q) => q.met)).length;
+  const worldTown = settlementHere(s);
+  // An unlocked incubator standing empty while an egg waits in storage.
+  const freeIncubator = s.beasts.incubators.slice(0, incubatorCount(s)).some((inc) => inc === null);
+
+  const wants = {
+    sect: sect !== null && s.sect.missions.some((m) => missionProgress(s, m).done),
+    // A challenge standing against your name, or a bout you are owed. Leaving one unanswered
+    // costs karma, which is the only reason this is worth a mark at all.
+    martial: s.stele.pending !== null || (sect !== null && (tournamentAvailable(s, nowMs) || battlesLeft(s, nowMs) > 0)),
+    // A starving Gu is three days from dying.
+    gu: s.gu.held.some((g) => g.hungryDays > 0),
+    lineage: guidanceReady(s),
+    opportunities: s.opportunities.inbox.length > 0,
+    treasures: s.treasures.owned.some((t) => !t.subdued),
+    abode: freeIncubator && Object.keys(s.bank).some((id) => id.startsWith('egg_') && s.bank[id] > 0),
+    ownSect: s.ownSect.founded && (s.ownSect.pending.stones > 0 || Object.keys(s.ownSect.pending.items).length > 0),
+    world:
+      claimable > 0 ||
+      (auctionOpen(s) && (worldTown?.venues.includes('auction') ?? false)) ||
+      openRealms > 0 ||
+      (s.worldBoss.slainAt !== null && !s.worldBoss.claimed),
+  };
+
+  // Countdowns, which are the only badges that still carry text.
+  const worldBadge = isTravelling(s)
+    ? `${travelDaysLeft(s)}d`
+    : s.secretRealms.run
+      ? 'in'
+      : wants.world
+        ? DOT
+        : undefined;
+  const secludedDays = inSeclusion(s) ? `${seclusionProgress(s).left}d` : undefined;
+
+  const isPage = (p: Page) => JSON.stringify(p) === JSON.stringify(page);
+  /**
+   * A sidebar entry, or nothing at all when that part of the game has not opened yet.
+   *
+   * See `src/data/unlocks.ts`. Returning null rather than a disabled row is deliberate: a list of
+   * thirty greyed-out names is the same wall of information with an apology attached.
+   */
+  const nav = (p: Page, icon: ReactNode, label: string, extra?: ReactNode, active?: boolean) => {
+    if (!isUnlocked(s, pageKey(p))) return null;
+    return (
+      <button
+        key={pageKey(p)}
+        className={`nav-item ${isPage(p) ? 'active' : ''}`}
+        aria-current={isPage(p) ? 'page' : undefined}
+        onClick={() => {
+          setPage(p);
+          setNavOpen(false);
+        }}
+      >
+        <span className="icon">{icon}</span>
+        <span>{label}</span>
+        {active && <span className="pulse" />}
+        {extra === DOT ? (
+          <span className="nav-dot" aria-label="needs your attention" />
+        ) : (
+          extra !== undefined && <span className="lvl">{extra}</span>
+        )}
+      </button>
+    );
+  };
+  /** A heading, dropped entirely when nothing beneath it has opened yet. */
+  const group = (title: string, items: ReactNode[]) =>
+    items.some(Boolean) ? (
+      <Fragment key={title}>
+        <div className="nav-group">{title}</div>
+        {items}
+      </Fragment>
+    ) : null;
+
+  let currentLabel = 'Idle, a passive trickle of qi';
+  if (action?.type === 'meditate') currentLabel = '🧘 Meditating';
+  else if (action?.type === 'contemplate') currentLabel = `☯️ Contemplating ${DAOS[action.daoId].name}`;
+  else if (action?.type === 'temper') currentLabel = '🔥 Tempering body';
+  else if (action?.type === 'skill') currentLabel = `${SKILLS[SKILL_ACTIONS[action.actionId].skill].icon} ${SKILL_ACTIONS[action.actionId].name}`;
+  else if (action?.type === 'combat') currentLabel = `⚔️ Fighting ${MONSTERS[action.monsterId].name}`;
+  else if (action?.type === 'dungeon') currentLabel = `🏯 ${DUNGEON_BY_ID[action.dungeonId].name} (${action.index + 1}/${DUNGEON_BY_ID[action.dungeonId].monsters.length})`;
+
+  return (
+    <div className={`app ${navOpen ? 'nav-open' : ''} ${logOpen ? 'log-open' : ''}`}>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+
+      <nav className="sidebar" aria-label="Sections">
+        <div className="brand">
+          <SealLogo size={44} />
+          Ascendant Dao
+        </div>
+        <div className="brand-sub">Path of Cultivation</div>
+
+        {/* Grouped by what the player is actually doing, not by when the feature was built.
+            Cultivation is the daily loop; Fortune is what comes to you; the World is other people;
+            Domain is what you own. */}
+        {group('Cultivation', [
+          nav({ id: 'cultivation' }, <PageGlyph name="cultivation" />, 'Cultivation', undefined, action?.type === 'meditate'),
+          nav({ id: 'meridians' }, <PageGlyph name="meridians" />, 'Meridians'),
+          nav({ id: 'dao' }, <PageGlyph name="dao" />, 'Dao', highestDaoLevel(s), action?.type === 'contemplate'),
+          nav({ id: 'physique' }, <PageGlyph name="physique" />, 'Physique', undefined, action?.type === 'temper'),
+          nav({ id: 'gu' }, <PageGlyph name="gu" />, 'Gu Cultivation', wants.gu ? DOT : undefined),
+          nav({ id: 'seclusion' }, <PageGlyph name="seclusion" />, 'Seclusion', secludedDays, inSeclusion(s)),
+          nav({ id: 'character' }, <PageGlyph name="character" />, 'Character'),
+        ])}
+
+        {group('Combat', [
+          nav({ id: 'combat' }, <PathGlyph id={s.player.activePath} />, 'Combat', pathLevel(s, s.player.activePath), action?.type === 'combat' || action?.type === 'dungeon'),
+          nav({ id: 'techniques' }, <PageGlyph name="techniques" />, 'Techniques'),
+        ])}
+
+        {group('Fortune', [
+          nav({ id: 'opportunities' }, <PageGlyph name="opportunities" />, 'Opportunities', wants.opportunities ? DOT : undefined),
+          nav({ id: 'treasures' }, <PageGlyph name="treasure" />, 'Treasures', wants.treasures ? DOT : undefined),
+        ])}
+
+        {/* The world at large first, then the particular institutions standing in it. */}
+        {group('The World', [
+          nav({ id: 'world' }, <PageGlyph name="map" />, 'The World', worldBadge),
+          nav({ id: 'sect' }, <PageGlyph name="sect" />, sect ? 'Sect' : 'Sects', wants.sect ? DOT : undefined),
+          nav({ id: 'ownSect' }, <PageGlyph name="ownSect" />, 'My Sect', wants.ownSect ? DOT : undefined),
+          nav({ id: 'martial' }, <PageGlyph name="martial" />, 'Martial Stage', wants.martial ? DOT : undefined),
+          nav({ id: 'companions' }, <PageGlyph name="companions" />, 'Dao Companion', undefined, isDualCultivating(s)),
+          nav({ id: 'lineage' }, <PageGlyph name="lineage" />, 'Master & Disciples', wants.lineage ? DOT : undefined),
+        ])}
+
+        {group('Your Domain', [
+          nav({ id: 'abode' }, <PageGlyph name="abode" />, 'Cave Abode', wants.abode ? DOT : undefined),
+          nav({ id: 'bank' }, <PageGlyph name="storage" />, 'Storage Ring'),
+        ])}
+
+        {group('Professions', SKILL_ORDER.map((id) =>
+          nav(
+            { id: 'skill', skill: id },
+            <SkillGlyph id={id} />,
+            SKILLS[id].name,
+            skillLevel(s, id),
+            action?.type === 'skill' && SKILL_ACTIONS[action.actionId].skill === id,
+          ),
+        ))}
+
+        {group('Legacy', [
+          nav({ id: 'legacy' }, <PageGlyph name="legacy" />, 'Legacy', s.legacy.imprints > 0 ? DOT : undefined),
+          nav({ id: 'achievements' }, <PageGlyph name="achievements" />, 'Achievements'),
+          nav({ id: 'codex' }, <PageGlyph name="codex" />, 'Codex'),
+        ])}
+
+        {group('Account', [
+          nav({ id: 'settings' }, <PageGlyph name="settings" />, 'Account & Saves'),
+          nav({ id: 'legal' }, <PageGlyph name="settings" />, 'Policies'),
+        ])}
+      </nav>
+
+      <div className="nav-scrim" onClick={() => setNavOpen(false)} />
+
+      <header className="topbar">
+        <button className="menu-toggle" aria-label="Open menu" onClick={() => setNavOpen((o) => !o)}>
+          ☰
+        </button>
+        <div className="who">
+          <div className="name">{s.player.name}</div>
+          <div className="muted text-xs">
+            {realmStageName(s.player.realm, s.player.stage)}
+          </div>
+        </div>
+        {/* data-tour marks the things the opening walk points at. See src/ui/Spotlight.tsx. */}
+        <div className="vitals" data-tour="vitals">
+          <Bar ariaLabel="Vitality" kind="hp" value={s.player.hp} max={stats.maxHp} label={`${fmtInt(s.player.hp)} / ${fmtInt(stats.maxHp)}`} tall />
+          <Bar ariaLabel="Qi" kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtInt(s.player.qi)} / ${fmtInt(stats.maxQi)}`} tall />
+        </div>
+        <TimeWidget />
+        <div className="gold" title="Spirit stones">
+          💠 {fmt(s.spiritStones)}
+        </div>
+        <div className="current">
+          <span>{currentLabel}</span>
+          {action && (
+            <button className="small danger" onClick={() => game.stopAction()}>
+              Stop
+            </button>
+          )}
+          {accountSlot}
+        </div>
+      </header>
+
+      {/* tabIndex 0, not -1: this region scrolls, so a keyboard user must be able to reach it and
+          scroll it with the arrow keys. A page whose content is all locked has no other focusable
+          child, and then -1 leaves the region unreachable entirely. */}
+      <main className="main" id="main" tabIndex={0}>
+        {/* One paragraph, the first time you stand here, saying what this page is for. */}
+        <PageIntro pageKey={pageKey(page)} />
+        {page.id === 'cultivation' && <CultivationPage />}
+        {page.id === 'dao' && <DaoPage />}
+        {page.id === 'meridians' && <MeridiansPage />}
+        {page.id === 'physique' && <PhysiquePage />}
+        {page.id === 'opportunities' && <OpportunitiesPage />}
+        {page.id === 'sect' && <SectPage />}
+        {page.id === 'martial' && <MartialStagePage />}
+        {page.id === 'companions' && <CompanionsPage />}
+        {page.id === 'world' && <WorldPage />}
+        {page.id === 'abode' && <AbodePage />}
+        {page.id === 'treasures' && <TreasuresPage />}
+        {page.id === 'seclusion' && <SeclusionPage />}
+        {page.id === 'lineage' && <LineagePage />}
+        {page.id === 'gu' && <GuPage />}
+        {page.id === 'ownSect' && <OwnSectPage />}
+        {page.id === 'legacy' && <LegacyPage />}
+        {page.id === 'achievements' && <AchievementsPage />}
+        {page.id === 'codex' && <CodexPage />}
+        {page.id === 'skill' && <SkillPage skill={page.skill} />}
+        {page.id === 'combat' && <CombatPage />}
+        {page.id === 'techniques' && <TechniquesPage />}
+        {page.id === 'bank' && <BankPage />}
+        {page.id === 'character' && <CharacterPage />}
+        {page.id === 'legal' && <LegalPage />}
+        {page.id === 'settings' && <SettingsPage />}
+      </main>
+
+      <aside className="log-panel" aria-label="Chronicle" role="log" aria-live="off">
+        <div className="section-title" style={{ marginTop: 0 }}>
+          Chronicle
+          <button className="small log-close" aria-label="Close chronicle" onClick={() => setLogOpen(false)}>
+            ✕
+          </button>
+        </div>
+        {[...s.log].reverse().slice(0, 80).map((e) => (
+          <div key={e.id} className={`log-entry ${e.kind}`}>
+            {e.text}
+          </div>
+        ))}
+      </aside>
+
+      <button className="log-toggle" aria-label="Chronicle" onClick={() => setLogOpen((o) => !o)}>
+        📜
+      </button>
+
+      {!s.tutorial.opened ? (
+        <OpeningSequence />
+      ) : game.tribulationReport ? (
+        <TribulationModal />
+      ) : s.heartDemon.lastReport && !s.heartDemon.seen ? (
+        <HeartDemonModal />
+      ) : s.seclusion.pendingReport ? (
+        <SeclusionModal />
+      ) : (
+        game.offlineSummary && <OfflineModal />
+      )}
+      {/* Last in the chain: a reveal can wait behind a tribulation report, but a tribulation
+          report cannot wait behind a reveal. */}
+      {!game.tribulationReport && !game.offlineSummary && !s.seclusion.pendingReport && <RevealModal onGo={(key) => setPage(key.startsWith('skill:') ? { id: 'skill', skill: key.slice(6) as SkillId } : ({ id: key } as Page))} />}
+      <GameFeedback />
+      <FxLayer />
+    </div>
+  );
+}
+
+/** What the heart demon said, and whether you answered it. */
+function HeartDemonModal() {
+  const game = useGame();
+  const r = game.state.heartDemon.lastReport!;
+  return (
+    <Modal title={r.passed ? 'The heart demon is answered' : 'The heart demon is not answered'} onClose={() => game.dismissHeartDemon()}>
+      <div className="muted">{r.text}</div>
+      <div className="section-title">What came for you</div>
+      {r.demons.map((d) => (
+        <div key={d.id} className="col stack-1">
+          <strong className={r.passed ? '' : 'warning-text'}>{d.name}</strong>
+          <span className="muted text-sm">{d.accusation}</span>
+        </div>
+      ))}
+      <div className="kv">
+        <span>Your resolve</span>
+        <span className={r.passed ? 'jade' : 'danger-text'}>{Math.round(r.resolve)}</span>
+        <span>What it asked</span>
+        <span>{Math.round(r.difficulty)}</span>
+      </div>
+      <button className="primary" onClick={() => game.dismissHeartDemon()}>
+        {r.passed ? 'Go on' : 'Carry it'}
+      </button>
+    </Modal>
+  );
+}
+
+/** A term served to its end deserves to be told, not just noticed. */
+function SeclusionModal() {
+  const game = useGame();
+  const report = game.state.seclusion.pendingReport!;
+  return (
+    <Modal title="The door opens" onClose={() => game.dismissSeclusionReport()}>
+      <div className="muted">{report.text}</div>
+      <div className="kv">
+        <span>Days served</span>
+        <span>{report.daysServed.toLocaleString()}</span>
+        <span>Insight gained</span>
+        <span className="gold">+{report.insight.toLocaleString()}</span>
+      </div>
+      {report.missed.length > 0 && (
+        <>
+          <div className="section-title">While you were sealed in</div>
+          {report.missed.map((m, i) => (
+            <div key={`${m}-${i}`} className="muted text-sm">
+              {m}
+            </div>
+          ))}
+        </>
+      )}
+      <button className="primary" onClick={() => game.dismissSeclusionReport()}>
+        Step outside
+      </button>
+    </Modal>
+  );
+}
+
+function OfflineModal() {
+  const game = useGame();
+  const o = game.offlineSummary!;
+  const items = Object.entries(o.items).sort((a, b) => b[1] - a[1]);
+  // These spans are values in label/value pairs, not a rendered list: the key lives on the
+  // <Fragment> below. oxlint cannot see that, so the rule is silenced for this block only.
+  /* oxlint-disable react/jsx-key */
+  const rows: [string, ReactNode][] = [['Qi cultivated', <span className="jade">{fmt(o.cultivation)}</span>]];
+  if (o.cycles > 0) rows.push(['Qi cycles completed', fmtInt(o.cycles)]);
+  if (o.stagesGained > 0) rows.push(['Levels gained', <span className="gold">+{o.stagesGained}</span>]);
+  if (o.insight > 0) rows.push(['Dao insight', `+${fmt(o.insight)}`]);
+  if (o.spiritStones !== 0) rows.push(['Spirit stones', <span className="gold">+{fmt(o.spiritStones)}</span>]);
+  if (o.kills > 0) rows.push(['Enemies slain', fmtInt(o.kills)]);
+  for (const [k, v] of Object.entries(o.skillXp)) rows.push([`${SKILLS[k as SkillId].name} XP`, `+${fmt(v!)}`]);
+  for (const [k, v] of Object.entries(o.pathXp)) rows.push([`${PATHS[k as keyof typeof PATHS].name} XP`, `+${fmt(v!)}`]);
+  if (o.deviations > 0) rows.push(['Qi deviations', <span className="danger-text">{o.deviations}</span>]);
+  if (o.opportunities > 0) rows.push(['Opportunities found', <span className="gold">{o.opportunities} 🍀</span>]);
+  /* oxlint-enable react/jsx-key */
+
+  return (
+    <Modal title="While you were in seclusion…" onClose={() => game.dismissOfflineSummary()}>
+      <div className="muted">
+        You were away for {duration(o.seconds)}
+        {o.simulatedSeconds < o.seconds && ` (${duration(o.simulatedSeconds)} counted, seclusion cap)`}.
+      </div>
+      <div className="kv">
+        {rows.map(([label, value]) => (
+          <Fragment key={label}>
+            <span>{label}</span>
+            <span>{value}</span>
+          </Fragment>
+        ))}
+      </div>
+      {o.defeated && <div className="danger-text">You were defeated and retreated into meditation.</div>}
+      {items.length > 0 && (
+        <div className="row wrap">
+          {items.map(([id, qty]) => (
+            <span key={id} className={`item-qty ${qty < 0 ? 'short' : ''}`}>
+              {ITEMS[id]?.icon} {qty > 0 ? '+' : ''}
+              {fmt(qty)} {ITEMS[id]?.name}
+            </span>
+          ))}
+        </div>
+      )}
+      <button className="primary" onClick={() => game.dismissOfflineSummary()}>
+        Continue cultivating
+      </button>
+    </Modal>
+  );
+}

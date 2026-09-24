@@ -1,0 +1,362 @@
+import { RANK } from '../../data/palette';
+import { Fragment, useState } from 'react';
+import { GameIcon } from '../art/GameIcon';
+import { pathArt } from '../art/gameArt';
+import { PATHS } from '../../data/combat';
+import {
+  affinityStage,
+  BOND_PERKS,
+  COMPANIONS,
+  MAX_BOND_LEVEL,
+  TASTES_REVEALED_AT,
+  VOW_AFFINITY,
+  type CompanionDef,
+  MAX_GIFT_QTY,
+} from '../../data/companions';
+import { ITEMS } from '../../data/items';
+import { ALIGNMENT_INFO } from '../../data/sects';
+import { playerStats } from '../../engine/stats';
+import {
+  affinity,
+  bondForLevel,
+  bondLevel,
+  companionRealmLabel,
+  courtCheck,
+  elementHarmony,
+  giftCheck,
+  giftPoints,
+  giftTaste,
+  isKnown,
+  partnerAllyPower,
+  partnerDef,
+  timeCheck,
+  tribulationAbsorb,
+  vowCost,
+  vowRequirements,
+} from '../../engine/systems/companions';
+import { Bar, ConfirmButton, PageHeader } from '../components';
+import { fmt, pct } from '../format';
+import { useGame } from '../useGame';
+import { Portrait } from '../art/Portrait';
+import { GENDER_INFO } from '../../data/pronouns';
+import { PageGlyph } from '../art/Art';
+
+const TASTE_ICON = { loved: '❤️', liked: '👍', neutral: '·', disliked: '👎' } as const;
+const category = (c: string) => c.charAt(0).toUpperCase() + c.slice(1) + 's';
+
+export function CompanionsPage() {
+  const game = useGame();
+  const s = game.state;
+  const partner = partnerDef(s);
+  // Only the opposite sex is courtable, so only the opposite sex is shown. Listing people the game
+  // will never let you take the vow with is an invitation it does not intend to honour, and the
+  // affinity a player spends on them is spent for nothing.
+  const courtable = COMPANIONS.filter((c) => c.id !== partner?.id && c.gender !== s.player.gender);
+  // Whoever you are closest to comes first: the list is long enough now that the person you are
+  // actually courting should not be somewhere in the middle of it.
+  const known = courtable.filter((c) => isKnown(s, c.id)).sort((a, b) => affinity(s, b.id) - affinity(s, a.id));
+  const unmet = courtable.filter((c) => !isKnown(s, c.id));
+
+  return (
+    <div>
+      <PageHeader
+        icon={<PageGlyph name="companions" size={32} />}
+        title="Dao Companion"
+        subtitle="The road to immortality is long. Walk it beside someone and you cultivate faster, face heaven’s lightning together, and fight back to back."
+      />
+
+      {partner ? (
+        <PartnerPanel partner={partner} />
+      ) : (
+        <section className="panel col mb-4">
+          <h3>No Dao companion</h3>
+          <span className="muted text-sm">
+            Win someone’s heart with gifts, time together and the choices you make in Opportunities. At {VOW_AFFINITY} affinity you may propose the Dao vow.
+            Rivals must first warm to you; wandering cultivators must first be met.
+          </span>
+        </section>
+      )}
+
+      <div className="section-title">Kindred Spirits</div>
+      <div className="muted text-sm mb-3">
+        Cultivators of the opposite sex to your own. A Dao vow is a lifelong pairing, and the game does not offer you
+        people it will not let you walk that road with.
+      </div>
+      {known.length > 0 && (
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}>
+          {known.map((c) => (
+            <CandidateCard key={c.id} def={c} />
+          ))}
+        </div>
+      )}
+
+      {unmet.length > 0 && <NotYetMet count={unmet.length} hints={unmet.map((c) => c.meetHint ?? '')} />}
+    </div>
+  );
+}
+
+/**
+ * The people you have not run into yet.
+ *
+ * These used to be one full-height card each, all of them saying "A stranger on the road" above a
+ * single line of hint. With six wanderers in the game that was tolerable; with sixteen it filled
+ * half the page with eight identical boxes and buried the people you actually know. A hint is one
+ * line of text, so it is presented as one line of text — and read as a set, the hints are more
+ * use than they were apart, because they tell you where to go.
+ */
+function NotYetMet({ count, hints }: { count: number; hints: string[] }) {
+  return (
+    <details className="panel venue mt-3">
+      <summary>
+        <span className="venue-title">Not yet met</span>
+        <span className="faint text-xs">
+          {count} {count === 1 ? 'cultivator walks' : 'cultivators walk'} the same road and have not crossed yours
+        </span>
+      </summary>
+      <p className="muted text-sm">
+        Wandering cultivators are met by living the life that meets them: where you gather, what you fight, and which
+        Opportunities you take. You cannot seek them out directly.
+      </p>
+      <ul className="meet-hints">
+        {hints.map((hint, i) => (
+          <li key={i} className="faint text-sm">
+            {hint}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+function PartnerPanel({ partner }: { partner: CompanionDef }) {
+  const game = useGame();
+  const s = game.state;
+  const level = bondLevel(s);
+  const capped = level >= MAX_BOND_LEVEL;
+  const cur = bondForLevel(level);
+  const next = bondForLevel(level + 1);
+  const harmony = elementHarmony(s);
+  const attack = playerStats(s, game.mods()).attack;
+
+  return (
+    <section className="panel col partner-panel mb-4">
+      <div className="spread wrap">
+        <div className="row stack-3">
+          <Portrait gender={partner.gender} seed={partner.id} element={partner.element} alignment={partner.alignment} path={partner.path} size={64} title={partner.name} />
+          <h3>
+            {partner.name} <span className="faint">{GENDER_INFO[partner.gender].icon}</span> <span className="faint text-base">{partner.title}</span>
+          </h3>
+        </div>
+        <span className="tag" style={{ color: RANK[4], borderColor: RANK[4] }}>
+          💞 Dao Companion
+        </span>
+      </div>
+      <div className="two-col">
+        <div className="col">
+          <div className="kv detail-2">
+            <span>Cultivation</span>
+            <span>{companionRealmLabel(s, partner.id)}</span>
+            <span>Path</span>
+            <span>
+              <GameIcon src={pathArt(partner.path)} fallback={PATHS[partner.path].icon} /> {PATHS[partner.path].name}
+            </span>
+            <span>Sworn</span>
+            <span>{s.companions.vowAt ? new Date(s.companions.vowAt).toLocaleDateString() : '·'}</span>
+          </div>
+          <div className="spread">
+            <strong>
+              Bond level {level} / {MAX_BOND_LEVEL}
+            </strong>
+            <span className="faint text-xs">
+              {capped ? 'Eternal' : `${fmt(s.companions.bond - cur)} / ${fmt(next - cur)}`}
+            </span>
+          </div>
+          <Bar kind="violet" value={capped ? 1 : (s.companions.bond - cur) / (next - cur)} max={1} />
+          <label className="setting-row">
+            <span>
+              Dual cultivation
+              <div className="faint text-xs">Meditate together for faster, steadier cultivation.</div>
+            </span>
+            <input type="checkbox" checked={s.companions.dualCultivation} onChange={(e) => game.setDualCultivation(e.target.checked)} />
+          </label>
+          <div className="kv text-sm">
+            <span>While meditating</span>
+            <span className="jade">
+              +{10 + 2 * level + harmony}% cultivation, +{5 + level}% stability
+            </span>
+            <span>Elemental harmony</span>
+            <span className={harmony > 0 ? 'jade' : harmony < 0 ? 'danger-text' : 'muted'}>
+              {harmony > 0 ? 'Your qi flows together' : harmony < 0 ? 'Your elements clash' : 'Neutral'} ({harmony >= 0 ? '+' : ''}{harmony}%)
+            </span>
+            <span>In a tribulation</span>
+            <span>Takes {pct(tribulationAbsorb(s), 1)} of each bolt</span>
+            <span>In combat</span>
+            <span>Strikes for {pct(partnerAllyPower(s, attack), 0)} of your attack</span>
+          </div>
+        </div>
+        <div className="col">
+          <strong>Bond perks</strong>
+          {BOND_PERKS.map((p) => (
+            <div key={p.name} className={`${level >= p.level ? '' : 'faint'} text-sm`}>
+              {level >= p.level ? '✓' : `Lv ${p.level}`} <strong>{p.name}</strong>, {p.text}
+            </div>
+          ))}
+          <GiftAndTime def={partner} />
+          <ConfirmButton
+            className="small danger"
+            question={`Break your Dao vow with ${partner.name}? They will never accept another, and your Dao Heart will suffer.`}
+            confirm="Break the vow"
+            onConfirm={() => game.dissolveBond()}
+          >
+            Dissolve the vow
+          </ConfirmButton>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CandidateCard({ def }: { def: CompanionDef }) {
+  const game = useGame();
+  const s = game.state;
+  const aff = affinity(s, def.id);
+  const stage = affinityStage(aff);
+  const align = ALIGNMENT_INFO[def.alignment];
+  const court = courtCheck(s, def.id);
+  const reqs = vowRequirements(s, def.id);
+  const canVow = reqs.every((r) => r.met);
+
+  return (
+    <div className="card">
+      <div className="row" style={{ gap: 10 }}>
+        <Portrait gender={def.gender} seed={def.id} element={def.element} alignment={def.alignment} path={def.path} size={56} title={def.name} />
+        <div className="col" style={{ gap: 2, flex: 1 }}>
+          <div className="spread">
+            <strong>
+              {def.name} <span className="faint">{GENDER_INFO[def.gender].icon}</span>
+            </strong>
+            <span className="tag" style={{ color: align.color, borderColor: align.color }}>
+              {align.name}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div className="gold text-sm">
+        {def.title} · {def.kind === 'rival' ? 'Rival' : 'Wanderer'}
+      </div>
+      <div className="kv text-sm">
+        <span>Cultivation</span>
+        <span>{companionRealmLabel(s, def.id)}</span>
+        <span>Path</span>
+        <span>
+          <GameIcon src={pathArt(def.path)} fallback={PATHS[def.path].icon} /> {PATHS[def.path].name}
+        </span>
+      </div>
+      <div className="muted text-sm">{def.personality}</div>
+      <div className="spread">
+        <span style={{ color: stage.color }}>{stage.name}</span>
+        <span className="faint">{aff} / 100</span>
+      </div>
+      <div className="bar">
+        <div className="fill" style={{ width: `${aff}%`, background: stage.color }} />
+      </div>
+      <div className="text-xs">
+        {aff >= TASTES_REVEALED_AT ? (
+          <>
+            <div>
+              ❤️ Loves: {def.loves.map((id) => ITEMS[id]?.name ?? id).join(', ')}
+            </div>
+            <div>👍 Likes: {def.likes.map(category).join(', ')}</div>
+            <div>👎 Dislikes: {def.dislikes.map(category).join(', ')}</div>
+          </>
+        ) : (
+          <span className="faint">Their tastes are a mystery until you are Acquainted.</span>
+        )}
+      </div>
+      {court.ok ? <GiftAndTime def={def} /> : <span className="warning-text text-xs">{court.reason}</span>}
+      {court.ok && aff >= 60 && (
+        <div className="col text-xs" style={{ gap: 3 }}>
+          <strong>The Dao vow</strong>
+          {reqs.map((r) => (
+            <Fragment key={r.label}>
+              <span className={r.met ? 'jade' : 'danger-text'}>
+                {r.met ? '✓' : '✗'} {r.label}
+              </span>
+            </Fragment>
+          ))}
+          <ConfirmButton
+            className="primary"
+            disabled={!canVow}
+            question={`Swear the Dao vow with ${def.name} for ${vowCost(s).toLocaleString()} spirit stones? You may have only one Dao companion.`}
+            confirm="Swear the vow"
+            onConfirm={() => game.proposeVow(def.id)}
+          >
+            💞 Propose the Dao vow
+          </ConfirmButton>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function GiftAndTime({ def }: { def: CompanionDef }) {
+  const game = useGame();
+  const s = game.state;
+  const now = Date.now();
+  const [itemId, setItemId] = useState('');
+  const [qty, setQty] = useState(1);
+  const gift = giftCheck(s, def.id, now);
+  const time = timeCheck(s, def.id, now);
+  const revealed = affinity(s, def.id) >= TASTES_REVEALED_AT || s.companions.partner === def.id;
+  const options = Object.keys(s.bank)
+    .filter((id) => s.bank[id] > 0 && ITEMS[id])
+    .map((id) => ({ id, points: giftPoints(def, id), taste: giftTaste(def, id) }))
+    .sort((a, b) => (revealed ? b.points - a.points : ITEMS[a.id].name.localeCompare(ITEMS[b.id].name)));
+
+  return (
+    <div className="col" style={{ gap: 6 }}>
+      <div className="row wrap">
+        <select aria-label={`Gift for ${def.name}`} value={itemId} onChange={(e) => { setItemId(e.target.value); setQty(1); }} style={{ flex: 1, minWidth: 140 }}>
+          <option value="">{gift.ok ? 'Choose a gift…' : gift.reason}</option>
+          {options.map((o) => (
+            <option key={o.id} value={o.id}>
+              {revealed ? `${TASTE_ICON[o.taste]} ` : ''}
+              {ITEMS[o.id].name} ({s.bank[o.id]})
+            </option>
+          ))}
+        </select>
+        <input
+          type="number"
+          aria-label={`How many to give ${def.name}`}
+          min={1}
+          max={itemId ? Math.min(s.bank[itemId] ?? 1, MAX_GIFT_QTY) : 1}
+          value={qty}
+          disabled={!itemId}
+          onChange={(e) => setQty(Number(e.target.value))}
+          style={{ width: 72 }}
+        />
+        <button
+          className="small primary"
+          disabled={!gift.ok || !itemId}
+          title={gift.reason}
+          onClick={() => {
+            game.giveCompanionGift(def.id, itemId, qty);
+            setItemId('');
+            setQty(1);
+          }}
+        >
+          🎁 Give{qty > 1 ? ` ×${qty}` : ''}
+        </button>
+      </div>
+      {itemId && (
+        <span className="faint text-xs">
+          Up to {Math.min(s.bank[itemId] ?? 1, MAX_GIFT_QTY)} at once. Giving more counts for more, but
+          not in proportion: generosity is noticed, quantity is not.
+        </span>
+      )}
+      <button className="small" disabled={!time.ok} title={time.reason} onClick={() => game.spendTimeWith(def.id)}>
+        {time.ok ? '🍃 Spend time together' : `🍃 ${time.reason}`}
+      </button>
+    </div>
+  );
+}

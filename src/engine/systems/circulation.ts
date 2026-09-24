@@ -1,0 +1,267 @@
+import {
+  ACUPOINT_COST_ESCALATION,
+  ACUPOINT_COST_FRACTION,
+  ACUPOINTS,
+  ASSAULT_DIVERT,
+  acupointTier,
+  CYCLE_BASE_SEC,
+  MISGUIDE_TURBULENCE,
+  PACES,
+  RESONANCE_BONUS,
+  RESONANCE_MAX,
+  RESONANCE_PURITY,
+  RESONANCE_TURBULENCE,
+  RESONANCE_WINDOW,
+  ROUTES,
+  TURBULENCE_DECAY_PER_SEC,
+  type PaceId,
+  type RouteDef,
+} from '../../data/cycles';
+import { MANUALS } from '../../data/manuals';
+import { REALMS, realmStageName, stageRequirement } from '../../data/realms';
+import { addStat, type GameContext, type GameState } from '../state';
+import { cultivationRate } from './cultivation';
+import { daoForElement, gainInsight } from './dao';
+import { addPressure } from './gates';
+
+export const UNSETTLED_BUFF_ID = 'unsettledRealm';
+export const FORCE_ADVANCE_MIN_STABILITY = 50;
+export const PERMANENT_SEC = 1e12;
+
+export function routeDef(id: string): RouteDef {
+  return ROUTES.find((r) => r.id === id) ?? ROUTES[0];
+}
+
+export function availableRoutes(state: GameState): RouteDef[] {
+  return ROUTES.filter((r) => r.realmReq <= state.player.realm);
+}
+
+/** Minor acupoints grow harder to open the more of them you have already opened. */
+export function acupointCost(state: GameState, pointId: string): number {
+  const openedMinor = state.circulation.opened.filter((p) => p !== 'qihai').length;
+  return Math.round(ACUPOINT_COST_FRACTION * stageRequirement(acupointTier(pointId), 0) * (1 + ACUPOINT_COST_ESCALATION * openedMinor));
+}
+
+/** Index of the first unopened acupoint on the active route, or -1 if the route is clear. */
+export function firstBlockedIndex(state: GameState): number {
+  const route = routeDef(state.circulation.route);
+  return route.points.findIndex((p) => !state.circulation.opened.includes(p));
+}
+
+export function lapSeconds(state: GameState): number {
+  const route = routeDef(state.circulation.route);
+  return (CYCLE_BASE_SEC * Math.sqrt(route.points.length / 8)) / PACES[state.circulation.pace].speed;
+}
+
+/** Qi produced by one full lap at the current pace (faster pace = same qi per lap, more laps). */
+export function qiPerLap(g: GameContext): number {
+  const s = g.state;
+  const route = routeDef(s.circulation.route);
+  const steadyLap = CYCLE_BASE_SEC * Math.sqrt(route.points.length / 8);
+  return cultivationRate(s, g.mods()).total * steadyLap * route.yield * (1 + s.circulation.resonance);
+}
+
+export function stabilityPerLap(g: GameContext): number {
+  const s = g.state;
+  const c = s.circulation;
+  const route = routeDef(c.route);
+  const base = 100 / (18 + 6 * s.player.realm);
+  const settle = c.phase === 'settle' ? 0.5 : 1;
+  return base * route.stability * PACES[c.pace].stability * (0.75 + s.player.daoHeart / 200) * (1 + g.mods().stabilityPct / 100) * settle;
+}
+
+export function purityCap(g: GameContext): number {
+  return Math.max(10, 100 + g.mods().purityCapFlat - 5 * g.state.circulation.flaws);
+}
+
+export function isLastStage(state: GameState): boolean {
+  return state.player.stage === REALMS[state.player.realm].stageNames.length - 1;
+}
+
+export function addCultivatedQi(g: GameContext, qi: number): void {
+  const s = g.state;
+  const c = s.circulation;
+  if (c.phase !== 'accumulate' || qi <= 0) return;
+  const req = stageRequirement(s.player.realm, s.player.stage);
+  const added = Math.min(qi, req - s.player.cultivation);
+  s.player.cultivation += added;
+  addStat(s, 'qiCultivated', added);
+  if (s.player.cultivation >= req) {
+    s.player.cultivation = req;
+    c.phase = 'stabilize';
+    c.stability = 0;
+    g.log(
+      isLastStage(s)
+        ? `${realmStageName(s.player.realm, s.player.stage)} is full. Stabilize your base before attempting a breakthrough.`
+        : `Your qi fills ${REALMS[s.player.realm].stageNames[s.player.stage]}. Stabilize your base to advance.`,
+      'info',
+    );
+  }
+}
+
+function advanceStage(g: GameContext): void {
+  const s = g.state;
+  const c = s.circulation;
+  if (isLastStage(s)) {
+    c.stability = 100;
+    return;
+  }
+  s.player.stage++;
+  s.player.cultivation = 0;
+  c.phase = 'accumulate';
+  c.stability = 0;
+  g.log(`Your base holds firm. You advance to ${realmStageName(s.player.realm, s.player.stage)}.`, 'realm');
+  g.invalidate();
+}
+
+export function addStability(g: GameContext, amount: number): void {
+  const c = g.state.circulation;
+  if (c.phase === 'accumulate' || amount <= 0) return;
+  c.stability = Math.min(100, c.stability + amount);
+  if (c.stability < 100) return;
+  if (c.phase === 'settle') {
+    c.phase = 'accumulate';
+    c.stability = 0;
+    g.state.buffs = g.state.buffs.filter((b) => b.id !== UNSETTLED_BUFF_ID);
+    g.log(`Your new realm settles. Qi may gather once more.`, 'success');
+    g.invalidate();
+  } else {
+    advanceStage(g);
+  }
+}
+
+export function canForceAdvance(state: GameState): boolean {
+  const c = state.circulation;
+  return c.phase === 'stabilize' && !isLastStage(state) && c.stability >= FORCE_ADVANCE_MIN_STABILITY && c.stability < 100;
+}
+
+export function forceAdvance(g: GameContext): boolean {
+  const s = g.state;
+  if (!canForceAdvance(s)) return false;
+  s.circulation.flaws++;
+  s.circulation.purity = Math.min(s.circulation.purity, purityCap(g));
+  g.log(`You force your way forward on an unsteady base. (Foundation Flaws: ${s.circulation.flaws})`, 'warning');
+  advanceStage(g);
+  return true;
+}
+
+export function triggerDeviation(g: GameContext, reason: string): void {
+  const s = g.state;
+  const c = s.circulation;
+  s.buffs = s.buffs.filter((b) => b.id !== 'qiDeviation');
+  s.buffs.push({
+    id: 'qiDeviation', name: 'Qi Deviation', kind: 'injury', remainingSec: 1800,
+    modifiers: [{ key: 'cultivationPct', value: -30 }, { key: 'attackPct', value: -20 }],
+  });
+  c.turbulence = 40;
+  c.lapProgress = 0;
+  c.resonance = 0;
+  c.guided = [];
+  s.player.daoHeart = Math.max(0, s.player.daoHeart - 2);
+  s.player.deviations++;
+  addStat(s, 'deviations');
+  g.log(`${reason} Your qi runs wild. Qi Deviation!`, 'danger');
+  g.invalidate();
+}
+
+export function addTurbulence(g: GameContext, amount: number): void {
+  const c = g.state.circulation;
+  c.turbulence = Math.max(0, c.turbulence + amount);
+  if (c.turbulence >= 100) triggerDeviation(g, 'Turbulent qi tears through your meridians.');
+}
+
+function completeLap(g: GameContext): void {
+  const s = g.state;
+  const c = s.circulation;
+  const route = routeDef(c.route);
+  const pace = PACES[c.pace];
+  const blocked = firstBlockedIndex(s);
+  let lapQi = qiPerLap(g);
+  if (s.gates.assault) lapQi -= addPressure(g, lapQi * ASSAULT_DIVERT);
+
+  if (blocked >= 0) {
+    const point = route.points[blocked];
+    addCultivatedQi(g, lapQi * (blocked / route.points.length) * 0.5);
+    c.openingProgress[point] = (c.openingProgress[point] ?? 0) + lapQi * 0.5;
+    if (c.openingProgress[point] >= acupointCost(s, point)) {
+      c.opened.push(point);
+      delete c.openingProgress[point];
+      g.log(`Qi bursts through ${ACUPOINTS[point].name} (${ACUPOINTS[point].meaning}).`, 'success');
+      addStat(s, 'acupointsOpened');
+    }
+    addStability(g, stabilityPerLap(g) * 0.5);
+  } else {
+    addCultivatedQi(g, lapQi);
+    addStability(g, stabilityPerLap(g));
+  }
+
+  c.purity = Math.max(0, Math.min(purityCap(g), c.purity + pace.purity));
+  addStat(s, 'cycles');
+  const dao = daoForElement(MANUALS[s.player.manual]?.element);
+  if (dao) gainInsight(g, dao, lapSeconds(s) * 0.05);
+
+  c.resonance = 0;
+  c.guided = [];
+  addTurbulence(g, route.turbulence * pace.turbulence * (blocked >= 0 ? 1.5 : 1));
+}
+
+export function tickCirculation(g: GameContext, dt: number): void {
+  const s = g.state;
+  const c = s.circulation;
+  const decay = TURBULENCE_DECAY_PER_SEC * (0.5 + s.player.daoHeart / 100) * (1 + g.mods().turbulenceDecayPct / 100);
+  c.turbulence = Math.max(0, c.turbulence - decay * dt);
+  if (s.action?.type !== 'meditate') return;
+
+  c.lapProgress += dt / lapSeconds(s);
+  while (c.lapProgress >= 1 && s.action?.type === 'meditate') {
+    c.lapProgress -= 1;
+    completeLap(g);
+  }
+}
+
+export type GuideResult =
+  | { result: 'resonance'; point: string }
+  | { result: 'miss' }
+  | { result: 'blocked' }
+  | { result: 'none' };
+
+/** Active play: press Guide as the pulse reaches an acupoint. */
+export function guideQi(g: GameContext): GuideResult {
+  const s = g.state;
+  const c = s.circulation;
+  if (s.action?.type !== 'meditate') return { result: 'none' };
+  if (firstBlockedIndex(s) >= 0) return { result: 'blocked' };
+
+  const route = routeDef(c.route);
+  const n = route.points.length;
+  const pos = c.lapProgress * n;
+  const nearest = Math.round(pos);
+  if (nearest === 0 || c.guided.includes(nearest)) return { result: 'none' };
+  c.guided.push(nearest);
+
+  if (Math.abs(pos - nearest) <= RESONANCE_WINDOW) {
+    c.resonance = Math.min(RESONANCE_MAX, c.resonance + RESONANCE_BONUS);
+    c.turbulence = Math.max(0, c.turbulence + RESONANCE_TURBULENCE);
+    c.purity = Math.min(purityCap(g), c.purity + RESONANCE_PURITY);
+    addStat(s, 'resonances');
+    return { result: 'resonance', point: route.points[nearest % n] };
+  }
+  addTurbulence(g, MISGUIDE_TURBULENCE);
+  addStat(s, 'misguides');
+  return { result: 'miss' };
+}
+
+export function setRoute(g: GameContext, routeId: string): boolean {
+  const s = g.state;
+  const route = ROUTES.find((r) => r.id === routeId);
+  if (!route || route.realmReq > s.player.realm) return false;
+  s.circulation.route = routeId;
+  s.circulation.lapProgress = 0;
+  s.circulation.resonance = 0;
+  s.circulation.guided = [];
+  return true;
+}
+
+export function setPace(g: GameContext, pace: PaceId): void {
+  g.state.circulation.pace = pace;
+}

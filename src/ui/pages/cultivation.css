@@ -1,0 +1,294 @@
+.circulation-grid {
+  display: grid;
+  grid-template-columns: minmax(150px, 250px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.circulation-grid select {
+  width: 100%;
+  min-width: 0;
+}
+.circulation-panel {
+  container-type: inline-size;
+}
+@container (max-width: 520px) {
+  .circulation-grid { grid-template-columns: minmax(0, 1fr); }
+  .bodymap { max-width: 210px; margin: 0 auto; }
+}
+.segmented button {
+  min-width: 0;
+  padding-inline: 6px;
+}
+@media (max-width: 640px) {
+  .circulation-grid { grid-template-columns: 1fr; }
+  .bodymap { max-width: 220px; margin: 0 auto; }
+}
+
+.bodymap {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.silhouette circle,
+.silhouette rect {
+  fill: var(--panel-2);
+  stroke: var(--border);
+}
+.silhouette line,
+.silhouette polyline {
+  stroke: var(--panel-2);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.route-seg {
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.route-seg.open { stroke: var(--jade); opacity: 0.75; }
+.route-seg.closed { stroke: var(--text-faint); stroke-dasharray: 3 4; opacity: 0.6; }
+
+.acupoint circle { fill: var(--bg-2); stroke: var(--text-faint); stroke-width: 1.5; transition: fill 0.2s; }
+.acupoint.open circle { fill: var(--jade-dim); stroke: var(--jade); }
+.acupoint.blocked > circle:not(.opening-ring) { stroke: var(--crimson); animation: blocked-pulse 1.2s ease-in-out infinite; }
+.acupoint.guided circle:not(.halo):not(.opening-ring) { stroke: var(--gold); stroke-width: 2.5; }
+.acupoint .opening-ring { fill: none; stroke: var(--crimson); stroke-width: 2.5; }
+.acupoint .halo { fill: rgba(216, 180, 74, 0.25); stroke: var(--gold); stroke-width: 1; }
+
+.gate polygon {
+  fill: rgba(216, 180, 74, 0.08);
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  opacity: 0.55;
+}
+.gate.open polygon {
+  fill: var(--gold);
+  opacity: 1;
+  filter: drop-shadow(0 0 4px var(--gold));
+}
+.gate.assault polygon {
+  stroke: var(--crimson);
+  opacity: 1;
+  animation: blocked-pulse 1.2s ease-in-out infinite;
+}
+
+.qi-pulse.partner {
+  fill: #e58fb4;
+  filter: drop-shadow(0 0 4px #e58fb4);
+}
+.qi-trail {
+  fill: #7fe3c6;
+  filter: blur(0.6px);
+}
+.acupoint.open circle:not(.halo):not(.opening-ring) {
+  filter: drop-shadow(0 0 2.5px rgba(79, 191, 159, 0.7));
+}
+.qi-pulse {
+  fill: #e9fff7;
+  filter: drop-shadow(0 0 5px var(--jade)) drop-shadow(0 0 10px var(--jade));
+}
+
+@keyframes blocked-pulse {
+  50% { stroke-width: 3; }
+}
+
+.guide-button {
+  font-size: 16px;
+  padding: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  user-select: none;
+}
+.guide-feedback {
+  height: 20px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.segmented {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.segmented button {
+  flex: 1;
+  border: none;
+  border-radius: 0;
+  border-right: 1px solid var(--border);
+}
+.segmented button:last-child { border-right: none; }
+.segmented button.active { background: var(--jade-button); color: var(--text); }
+
+.phase-steps {
+  display: flex;
+  gap: 6px;
+  font-size: 12px;
+}
+.phase-steps span {
+  flex: 1;
+  text-align: center;
+  padding: 4px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  color: var(--text-faint);
+}
+.phase-steps span.active {
+  border-color: var(--violet);
+  color: var(--violet);
+  background: rgba(181, 140, 255, 0.08);
+}
+
+.meter-row {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.bar.turbulence > .fill { background: linear-gradient(90deg, var(--warning), var(--crimson)); }
+.bar.stability > .fill { background: var(--azure); }
+.bar .cap-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--crimson);
+}
+
+.req-list { list-style: none; padding: 0; margin: 0; font-size: 13px; }
+.req-list li::before { content: '✗ '; color: var(--crimson); }
+.req-list li.met::before { content: '✓ '; color: var(--jade); }
+
+/* Realms you have not reached are dimmed with colour, never opacity, so their text stays readable. */
+.realm-future { color: var(--text-dim); }
+
+/* The wrong-weapon banner. Loud on purpose: it is telling the player that a rule
+   has been quietly costing them their arts, possibly for a very long time. */
+.weapon-warning {
+  gap: var(--space-1);
+  border-color: var(--warning);
+  margin-bottom: var(--space-3);
+}
+
+/* ── The Techniques page ─────────────────────────────────────────────────────
+   The belt is the only control on this page a player operates, and it used to
+   sit below eleven path cards. Now the page opens on the path you are walking
+   and the belt that runs it; the other ten paths and the full art list fold
+   away underneath. */
+
+.path-summary {
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  border-color: var(--jade-dim);
+}
+.path-summary-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.path-summary-head h3 {
+  margin: 0;
+}
+.path-summary-text {
+  margin: 0;
+}
+
+/* A section you can put away. <details> rather than a toggle in React state:
+   it is keyboard-operable, findable by in-page search, and needs no JS. */
+.section-fold > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.section-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.section-fold > summary::before {
+  content: '▸ ';
+  color: var(--text-faint);
+  font-size: 0.8em;
+}
+.section-fold[open] > summary::before {
+  content: '▾ ';
+}
+@media (hover: hover) and (pointer: fine) {
+  .section-fold > summary:hover::before {
+    color: var(--jade);
+  }
+}
+.section-fold > summary:focus-visible {
+  outline: 2px solid var(--border-strong);
+  outline-offset: 2px;
+}
+
+.slot-card {
+  gap: var(--space-2);
+}
+.slot-move {
+  gap: var(--space-1);
+}
+.slot-move button {
+  min-width: 34px;
+}
+
+/* A slot the arithmetic says will go hungry. The border carries it rather than
+   a background tint, so the card's text keeps the contrast it was checked at. */
+.slot-starved {
+  border-color: var(--crimson);
+}
+
+.loadout-ledger {
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.loadout-ledger-over {
+  border-color: var(--warning);
+}
+
+/* One path of arts, folded. Eleven of them unfolded is a very long page to
+   scroll past to reach the one you are actually walking. */
+.art-fold {
+  margin-bottom: var(--space-3);
+}
+.art-fold > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: var(--space-1) 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.art-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.art-fold > summary::before {
+  content: '▸';
+  color: var(--text-faint);
+  font-size: 0.8em;
+}
+.art-fold[open] > summary::before {
+  content: '▾';
+}
+.art-fold > summary:focus-visible {
+  outline: 2px solid var(--border-strong);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .art-fold > summary:hover::before {
+    color: var(--jade);
+  }
+}
+
+/* The Scripture Pavilion: a place with floors, so the floor control sits above
+   the shelves rather than being one more row in a list. */
+.pavilion-head {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+.pavilion-label {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: var(--space-2);
+}

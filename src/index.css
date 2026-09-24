@@ -1,0 +1,353 @@
+:root {
+  --bg: #0e1113;
+  --bg-2: #151a1d;
+  --panel: #1a2024;
+  --panel-2: #212a2f;
+  --border: #2c373d;
+  /* Interactive boundaries and focus rings: 3:1 against every surface (WCAG 1.4.11). */
+  --border-strong: #5d6c74;
+  --text: #e4e0d4;
+  --text-dim: #9aa39f;
+  --text-faint: #87938e;
+  --jade: #4fbf9f;
+  --jade-dim: #2e7a66;
+  /* Primary button fill: text on it must clear 4.5:1, which --jade-dim does not. */
+  --jade-button: #255f50;
+  --gold: #d8b44a;
+  --crimson: #f2605c;
+  --azure: #5aa9e6;
+  --violet: #b58cff;
+  --warning: #e0a03a;
+  --hp: #c94f4f;
+  --qi: #4f8fd9;
+  --radius: 8px;
+  /* The built-in CSS easings are too soft to read as deliberate. One strong curve, used for
+     anything the player triggers by hand. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Type scale. Every size in the UI comes from here. */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 26px;
+  --text-display: 32px;
+
+  /* Spacing scale (4px base). Every gap, pad and margin comes from here. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  /* Self-hosted-free system stacks: no third-party font request, no Inter. */
+  --font-title: ui-serif, Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+  /*
+   * The display face, for the wordmark and page titles only. It leads with the Song-style CJK
+   * serifs, because those are what a xianxia interface should be set in and they carry a full,
+   * high-contrast Latin alphabet as well. Everything after the first two entries is a fallback for
+   * a machine that has none of them installed.
+   *
+   * Body text deliberately does NOT use this. A brush or high-contrast face at 14px is how an
+   * interface becomes unreadable, and the accessibility gates would rightly fail it.
+   * See docs/FONTS.md for adding a self-hosted face.
+   */
+  --font-display: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', ui-serif, Georgia, 'Palatino Linotype', 'Times New Roman', serif;
+  --font-body: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  color-scheme: dark;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+/* h1 and h2 are page and section titles, which is where the display face belongs. h3 is a panel
+   heading and sits directly above body copy, so it keeps the plainer title serif. */
+h1, h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+h3 {
+  font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.14s var(--ease-out);
+}
+/* A touch screen fires :hover on tap and then keeps it until you tap somewhere else, which
+   leaves buttons looking stuck. Hover is for real pointers only. */
+@media (hover: hover) and (pointer: fine) {
+  button:hover:not(:disabled) {
+    border-color: var(--jade-dim);
+    background: #26323a;
+  }
+}
+/* Pressing anything gives way slightly. The player circulates qi by hand, thousands of taps a
+   run, and this is the difference between a button that responds and one that merely works. */
+button:active:not(:disabled) { transform: scale(0.97); }
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+button.primary {
+  background: var(--jade-button);
+  border-color: var(--jade);
+}
+@media (hover: hover) and (pointer: fine) {
+  button.primary:hover:not(:disabled) {
+    background: var(--jade);
+    color: #08110e;
+  }
+}
+button.danger {
+  border-color: #6a2a2a;
+  color: #f0a8a6;
+}
+button.small {
+  padding: 3px 8px;
+  font-size: 12px;
+}
+
+input, select, textarea {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.muted { color: var(--text-dim); }
+.faint { color: var(--text-faint); }
+.gold { color: var(--gold); }
+.jade { color: var(--jade); }
+.danger-text { color: var(--crimson); }
+.warning-text { color: var(--warning); }
+.violet { color: var(--violet); }
+
+.bar {
+  position: relative;
+  height: 10px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.bar > .fill {
+  height: 100%;
+  background: var(--jade);
+  border-radius: 999px;
+}
+.bar.hp > .fill { background: var(--hp); }
+.bar.qi > .fill { background: var(--qi); }
+.bar.gold > .fill { background: var(--gold); }
+.bar.violet > .fill { background: var(--violet); }
+.bar.tall { height: 18px; }
+.bar .label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  text-shadow: 0 1px 2px #000;
+}
+
+.grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.row { display: flex; align-items: center; gap: 8px; }
+.col { display: flex; flex-direction: column; gap: 8px; }
+.spread { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wrap { flex-wrap: wrap; }
+
+.tag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+
+.icon { font-size: 1.4em; line-height: 1; }
+
+.update-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  max-width: calc(100vw - 32px);
+  flex-wrap: wrap;
+}
+
+/* ── Type & spacing utilities ─────────────
+   Use these instead of inline font sizes so the scale stays consistent. */
+.text-xs { font-size: var(--text-xs); }
+.text-sm { font-size: var(--text-sm); }
+.text-base { font-size: var(--text-base); }
+.text-md { font-size: var(--text-md); }
+.text-lg { font-size: var(--text-lg); }
+.text-xl { font-size: var(--text-xl); }
+.text-2xl { font-size: var(--text-2xl); }
+
+.stack-1 { gap: var(--space-1); }
+.stack-2 { gap: var(--space-2); }
+.stack-3 { gap: var(--space-3); }
+.stack-4 { gap: var(--space-4); }
+.mt-4 { margin-top: var(--space-4); }
+.mb-4 { margin-bottom: var(--space-4); }
+
+/* ── Accessibility ───────────────────────
+   A visible focus ring on every interactive control, and text for screen readers only. */
+:focus-visible {
+  outline: 2px solid var(--jade);
+  outline-offset: 2px;
+}
+button, input, select, textarea {
+  border-color: var(--border-strong);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip-link {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 100;
+  padding: var(--space-2) var(--space-3);
+  background: var(--panel-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  transform: translateY(-200%);
+  transition: transform 0.15s ease;
+}
+.skip-link:focus {
+  transform: none;
+}
+.mt-2 { margin-top: var(--space-2); }
+.mt-3 { margin-top: var(--space-3); }
+.mb-2 { margin-bottom: var(--space-2); }
+.mb-3 { margin-bottom: var(--space-3); }
+
+/* Reduced motion keeps colour and opacity feedback, which aids comprehension, and drops movement. */
+@media (prefers-reduced-motion: reduce) {
+  button:active:not(:disabled) { transform: none; }
+  button { transition: background 0.15s, border-color 0.15s; }
+}
+
+/* The title lockup. See Wordmark() in src/ui/art/Art.tsx. */
+.wordmark {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+.wordmark-rule {
+  width: min(220px, 70%);
+  height: 12px;
+}
+.wordmark-title {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 7vw, 40px);
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  text-shadow: 0 0 30px rgba(216, 180, 74, 0.25);
+}
+.wordmark-sub {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+/* Generated art. See src/ui/art/gameArt.ts and `npm run art`. */
+.game-icon {
+  display: inline-block;
+  vertical-align: -0.18em;
+  object-fit: contain;
+}
+
+/* A region's picture, as a band across the top of the panel it belongs to. The art is 3:2 but a
+   wide crop reads better as a header, so the box sets the shape and the image fills it. */
+.region-banner {
+  display: block;
+  width: 100%;
+  height: 84px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  margin-bottom: var(--space-2);
+}
+.region-banner.tall {
+  height: 150px;
+}
+
+/* ── Detail level (src/data/detail.ts) ────
+   Two classes and three states. `detail-2` is "from Standard up", `detail-3` is "Full only".
+   Applied on <html>, so it reaches character creation, the title screen and every dialog, none of
+   which live inside .app.
+
+   `display: none` rather than opacity or visibility on purpose: a hidden element must be gone from
+   the accessibility tree and out of the tab order too, or the Simple interface is only simple to
+   look at. It also has to be gone from the text a screen reader announces, which is the same
+   requirement measured from the other side.
+
+   The default, with no attribute set at all, is to show everything. A stylesheet that hides
+   content when its attribute is missing is a stylesheet that blanks the game on the one frame
+   before React sets it. */
+:root[data-detail='simple'] .detail-2,
+:root[data-detail='simple'] .detail-3,
+:root[data-detail='standard'] .detail-3 {
+  display: none !important;
+}

@@ -1,0 +1,40 @@
+.trib-sky {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  font-family: var(--font-title);
+  font-size: 26px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, #151225, #0e1113);
+  border: 1px solid #3a2f5c;
+  color: var(--violet);
+}
+.trib-sky.flash {
+  animation: lightning 0.5s ease-out;
+}
+@keyframes lightning {
+  0% { background: #f4f0ff; color: #151225; }
+  30% { background: #6c5aa8; }
+  100% { background: linear-gradient(180deg, #151225, #0e1113); }
+}
+.trib-sky.failed {
+  background: linear-gradient(180deg, #3a1414, #0e1113);
+  border-color: #6a2a2a;
+  color: var(--crimson);
+}
+.setting-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  min-height: 36px;
+}
+.setting-row input[type='range'] { width: min(180px, 40vw); accent-color: var(--jade); }
+.setting-row input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--jade); }
+.trib-result {
+  text-align: center;
+  font-family: var(--font-title);
+  font-size: 18px;
+}

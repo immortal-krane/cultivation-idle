@@ -1,0 +1,158 @@
+import { ITEMS } from '../../data/items';
+import {
+  marketPays,
+  marketStock,
+  restaurantMenu,
+  TEAS,
+  teaList,
+  TIERS,
+  type VenueKind,
+} from '../../data/settlements';
+import type { GameContext, GameState } from '../state';
+import { here, tradeBlocker, VENUE_NAMES } from './place';
+import { addItem, itemCount, MEAL_BUFF_ID, removeItem } from './inventory';
+import { playerStats } from '../stats';
+
+// Where you are standing lives in `place`, which imports nothing else in the engine, because the
+// storage ring has to ask it too and half the engine reaches the ring.
+export { here, tradeBlocker, VENUE_NAMES };
+
+// Cities, towns and villages. See src/data/settlements.ts for why they exist.
+//
+// Every transaction here goes through one door, `canTrade`, because all four venues fail for the
+// same three reasons: you are on the road, there is nobody living where you are standing, or this
+// particular place has no such building. Writing that check once means a venue cannot be added
+// later that quietly forgets one of them.
+
+function canTrade(state: GameState, venue: VenueKind): boolean {
+  return tradeBlocker(state, venue) === null;
+}
+
+// ── The market ───────────────────────────────────────────
+
+/** What this settlement has on its shelves, or nothing at all if you are not in one. */
+export function stallsHere(state: GameState) {
+  const town = here(state);
+  return town ? marketStock(town) : [];
+}
+
+export function buyFromMarket(g: GameContext, itemId: string, qty = 1): boolean {
+  const s = g.state;
+  if (!canTrade(s, 'market')) return false;
+  if (!Number.isFinite(qty) || qty < 1) return false;
+  const n = Math.floor(qty);
+
+  const entry = stallsHere(s).find((e) => e.itemId === itemId);
+  if (!entry) return false;
+
+  const cost = entry.price * n;
+  if (s.spiritStones < cost) return false;
+
+  s.spiritStones -= cost;
+  addItem(s, itemId, n);
+  g.log(`You buy ${n}× ${ITEMS[itemId].name} for ${cost.toLocaleString()} spirit stones.`, 'info');
+  g.invalidate();
+  return true;
+}
+
+/**
+ * Selling what you are carrying. A market pays an item's plain worth and charges a markup on the
+ * way back out, which is the spread that keeps its doors open — and the reason hauling loot to a
+ * city is worth doing once rather than round and round.
+ */
+export function sellToMarket(g: GameContext, itemId: string, qty = 1): boolean {
+  const s = g.state;
+  if (!canTrade(s, 'market')) return false;
+  if (!Number.isFinite(qty) || qty < 1) return false;
+  const n = Math.min(Math.floor(qty), itemCount(s, itemId));
+  if (n <= 0) return false;
+
+  const paid = marketPays(itemId) * n;
+  if (!removeItem(s, itemId, n)) return false;
+  s.spiritStones += paid;
+  g.log(`You sell ${n}× ${ITEMS[itemId].name} for ${paid.toLocaleString()} spirit stones.`, 'info');
+  g.invalidate();
+  return true;
+}
+
+// ── The restaurant ───────────────────────────────────────
+
+export function menuHere(state: GameState) {
+  const town = here(state);
+  return town ? restaurantMenu(town) : [];
+}
+
+/**
+ * Eating out. The plate is served, eaten and cleared: it never enters your storage ring, so this is
+ * a way to spend stones on an effect rather than a way to stock up cheaply on food you could cook.
+ */
+export function dine(g: GameContext, itemId: string): boolean {
+  const s = g.state;
+  if (!canTrade(s, 'restaurant')) return false;
+
+  const dish = menuHere(s).find((d) => d.itemId === itemId);
+  const food = ITEMS[itemId]?.food;
+  if (!dish || !food) return false;
+  if (s.spiritStones < dish.price) return false;
+
+  s.spiritStones -= dish.price;
+  const stats = playerStats(s, g.mods());
+  s.player.hp = Math.min(stats.maxHp, s.player.hp + food.heal);
+  if (food.buff) {
+    s.buffs = s.buffs.filter((b) => b.id !== MEAL_BUFF_ID);
+    s.buffs.push({
+      id: MEAL_BUFF_ID,
+      name: food.buff.name,
+      kind: 'pill',
+      modifiers: food.buff.modifiers,
+      remainingSec: food.buff.durationSec,
+    });
+  }
+  g.log(`You sit down to ${ITEMS[itemId].name}.`, 'info');
+  g.invalidate();
+  return true;
+}
+
+// ── The teahouse ─────────────────────────────────────────
+
+export function teasHere(state: GameState) {
+  const town = here(state);
+  return town ? teaList(town) : [];
+}
+
+/**
+ * Tea takes the meal slot, the same one food does. A cultivator who has just eaten a Dragon Blood
+ * Feast does not also get a pot of Spirit Vein Reserve working on them: the choice between fighting
+ * better and cultivating faster is the whole point of the cup.
+ */
+export function drinkTea(g: GameContext, teaId: string): boolean {
+  const s = g.state;
+  if (!canTrade(s, 'teahouse')) return false;
+
+  const tea = teasHere(s).find((t) => t.id === teaId);
+  if (!tea || s.spiritStones < tea.price) return false;
+
+  s.spiritStones -= tea.price;
+  s.buffs = s.buffs.filter((b) => b.id !== MEAL_BUFF_ID);
+  s.buffs.push({
+    id: MEAL_BUFF_ID,
+    name: tea.name,
+    kind: 'pill',
+    modifiers: tea.modifiers,
+    remainingSec: tea.durationSec,
+  });
+  g.log(`You sit a while over ${tea.name}.`, 'info');
+  g.invalidate();
+  return true;
+}
+
+// ── For the pages that need to talk about all of this ────
+
+/** The price a market here would ask, for the storage ring to show what a stack is worth. */
+export function tierOf(state: GameState) {
+  const town = here(state);
+  return town ? TIERS[town.tier] : null;
+}
+
+/** Every tea in the game, for the codex and the tests. */
+export const ALL_TEAS = TEAS;

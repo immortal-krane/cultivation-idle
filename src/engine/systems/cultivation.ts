@@ -1,0 +1,334 @@
+import { ITEMS } from '../../data/items';
+import { MANUALS } from '../../data/manuals';
+import {
+  CORE_GRADES,
+  FOUNDATION_GRADES,
+  gradeForScore,
+  REALMS,
+  SOUL_STRENGTHS,
+  stageRequirement,
+} from '../../data/realms';
+import { GENERATES, OVERCOMES, VARIANT_BASE } from '../../data/roots';
+import type { BaseElement, Element } from '../../data/types';
+import { nextFloat, randRange } from '../rng';
+import { addStat, type GameContext, type GameState, type ModifierTotals, type SpiritRoot } from '../state';
+import { playerStats, toxicityThreshold } from '../stats';
+import { currentLocation, qiDensity } from './abode';
+import { effectiveLifespan } from './legacy';
+import { rootMultiplier } from './character';
+import { addCultivatedQi, isLastStage, PERMANENT_SEC, UNSETTLED_BUFF_ID } from './circulation';
+import { highestDaoLevel } from './dao';
+import { itemCount, removeItem } from './inventory';
+import { effectiveLuck, luckBreakthroughBonus, luckyRoll } from './luck';
+import { dayNightCultivation, seasonCultivation } from './time';
+import { runTribulation, type TribulationReport } from './tribulation';
+import { seclusionMultiplier } from './seclusion';
+import { runTrial } from './heartDemon';
+
+/** Fraction of full cultivation speed gained while not meditating (no cycles, no stability). */
+export const PASSIVE_CULTIVATION = 0.1;
+export const TOXICITY_DECAY_PER_SEC = 0.02;
+export const OUT_OF_COMBAT_HP_REGEN_PCT = 2;
+export const FLAW_BREAKTHROUGH_PENALTY = 0.04;
+
+function baseOf(e: Element): BaseElement {
+  return e === 'lightning' || e === 'ice' || e === 'wind' ? VARIANT_BASE[e] : e;
+}
+
+export function elementCompatibility(state: GameState): { mult: number; label: string } {
+  return manualCompatibility(state.player.root, state.player.manual);
+}
+
+/**
+ * A multi-element manual demands every element it names, and runs slower for each one past the
+ * first. Balancing two is harder than one; balancing five is most of why nobody does it.
+ */
+export function multiElementPenalty(count: number): number {
+  return count <= 1 ? 1 : 1 / (1 + (count - 1) * 0.22);
+}
+
+export function manualRequirement(root: SpiritRoot, manualId: string): string | null {
+  const manual = MANUALS[manualId];
+  if (!manual?.elements?.length) return null;
+  const roots = new Set(root.elements.map((e) => baseOf(e.element)));
+  const missing = manual.elements.filter((e) => !roots.has(e));
+  return missing.length ? `Your spirit root lacks ${missing.join(', ')}.` : null;
+}
+
+export function manualCompatibility(root: SpiritRoot, manualId: string): { mult: number; label: string } {
+  const manual = MANUALS[manualId];
+
+  if (manual?.elements?.length) {
+    const roots = new Set(root.elements.map((e) => baseOf(e.element)));
+    const have = manual.elements.filter((e) => roots.has(e)).length;
+    const penalty = multiElementPenalty(manual.elements.length);
+    if (have < manual.elements.length) {
+      // Circulating an element you do not hold is worse than not trying.
+      return { mult: 0.45 * penalty, label: `Missing ${manual.elements.length - have} of its elements` };
+    }
+    return {
+      mult: 1.5 * penalty,
+      label: `${manual.elements.length} elements in balance (×${penalty.toFixed(2)} for the extra ones)`,
+    };
+  }
+
+  if (!manual?.element) return { mult: 1, label: 'Neutral manual' };
+  const roots = root.elements.map((e) => baseOf(e.element));
+  if (roots.includes(manual.element)) return { mult: 1.5, label: 'Matches your spirit root' };
+  if (roots.some((r) => OVERCOMES[manual.element!] === r)) return { mult: 0.7, label: 'Clashes with your spirit root' };
+  if (roots.some((r) => GENERATES[r] === manual.element)) return { mult: 1.1, label: 'Nourished by your spirit root' };
+  return { mult: 1, label: 'No affinity' };
+}
+
+export interface RateBreakdown {
+  total: number;
+  parts: { label: string; value: string }[];
+}
+
+export function cultivationRate(state: GameState, mods: ModifierTotals): RateBreakdown {
+  const p = state.player;
+  const realm = REALMS[p.realm];
+  const root = rootMultiplier(p.root);
+  const manual = MANUALS[p.manual];
+  const compat = elementCompatibility(state);
+  const hour = dayNightCultivation(state);
+  const season = seasonCultivation(state);
+  const pct = Math.max(-90, mods.cultivationPct + hour.pct + season.pct);
+  const withering = p.ageYears > effectiveLifespan(state, mods) ? 0.5 : 1;
+  const density = qiDensity(state);
+  // A sealed door is worth more than any bonus in the game, and costs you everything outside it.
+  const seclusion = seclusionMultiplier(state);
+  const total =
+    realm.baseRate * root * manual.cultivationMult * compat.mult * density * (1 + pct / 100) * withering * seclusion;
+
+  const parts = [
+    { label: `${realm.name} base`, value: `${realm.baseRate}/s` },
+    { label: 'Spirit root', value: `×${root.toFixed(2)}` },
+    { label: manual.name, value: `×${manual.cultivationMult}` },
+    { label: compat.label, value: `×${compat.mult}` },
+    { label: `Abode: ${currentLocation(state).name}`, value: `×${density}` },
+    { label: 'Bonuses & effects', value: `${mods.cultivationPct >= 0 ? '+' : ''}${Math.round(mods.cultivationPct)}%` },
+  ];
+  if (hour.pct) parts.push({ label: hour.label, value: `${hour.pct > 0 ? '+' : ''}${hour.pct}%` });
+  if (season.pct) parts.push({ label: season.label, value: `+${season.pct}%` });
+  if (withering < 1) parts.push({ label: 'Lifespan exhausted', value: '×0.5' });
+  if (seclusion > 1) parts.push({ label: 'Closed-door seclusion', value: `×${seclusion}` });
+  return { total, parts };
+}
+
+export function currentRequirement(state: GameState): number {
+  return stageRequirement(state.player.realm, state.player.stage);
+}
+
+export function isAtBottleneck(state: GameState): boolean {
+  const c = state.circulation;
+  return isLastStage(state) && c.phase === 'stabilize' && c.stability >= 100;
+}
+
+export function nextRealmAvailable(state: GameState): boolean {
+  const next = REALMS[state.player.realm + 1];
+  return !!next && !next.locked;
+}
+
+/**
+ * A shaken Dao Heart mends with time, back toward calm. Without this, repeated failures erode it permanently, turbulence
+ * decays slower than a high-realm route builds it, and deviations feed on themselves (M7 balance pass).
+ */
+export const DAO_HEART_CALM = 50;
+export const DAO_HEART_RECOVERY_PER_HOUR = 6;
+
+export function tickCultivation(g: GameContext, dt: number): void {
+  const s = g.state;
+  const p = s.player;
+  const mods = g.mods();
+  p.toxicity = Math.max(0, p.toxicity - dt * TOXICITY_DECAY_PER_SEC);
+  if (p.daoHeart < DAO_HEART_CALM) p.daoHeart = Math.min(DAO_HEART_CALM, p.daoHeart + (DAO_HEART_RECOVERY_PER_HOUR / 3600) * dt);
+
+  const stats = playerStats(s, mods);
+  if (s.action?.type !== 'combat' && s.action?.type !== 'dungeon') {
+    p.hp = Math.min(stats.maxHp, p.hp + stats.maxHp * (OUT_OF_COMBAT_HP_REGEN_PCT / 100) * dt);
+    p.qi = Math.min(stats.maxQi, p.qi + stats.qiRegen * dt);
+  }
+
+  // Meditation cultivates through cycles (circulation.ts). Anything else yields a trickle.
+  if (s.action?.type !== 'meditate') {
+    addCultivatedQi(g, cultivationRate(s, mods).total * PASSIVE_CULTIVATION * dt);
+  }
+}
+
+// ── Breakthroughs ────────────────────────────────────────
+
+export function breakthroughPills(state: GameState): string[] {
+  const target = state.player.realm + 1;
+  return Object.keys(state.bank).filter((id) => {
+    const pill = ITEMS[id]?.pill;
+    return pill?.breakthroughBonus && (pill.breakthroughRealm === undefined || pill.breakthroughRealm === target) && itemCount(state, id) > 0;
+  });
+}
+
+export interface BreakthroughPreview {
+  chance: number;
+  parts: { label: string; value: number }[];
+  requirements: { label: string; met: boolean }[];
+}
+
+export function breakthroughChance(g: GameContext, pillIds: string[]): BreakthroughPreview {
+  const s = g.state;
+  const p = s.player;
+  const mods = g.mods();
+  const target = REALMS[p.realm + 1];
+  const allowed = breakthroughPills(s);
+  const parts: { label: string; value: number }[] = [{ label: `Base (${target.name})`, value: target.breakthroughChance }];
+
+  for (const id of new Set(pillIds)) {
+    if (allowed.includes(id)) parts.push({ label: ITEMS[id].name, value: ITEMS[id].pill!.breakthroughBonus! });
+  }
+  if (mods.breakthroughChance) parts.push({ label: 'Bonuses', value: mods.breakthroughChance / 100 });
+  parts.push({ label: `Dao Heart (${Math.round(p.daoHeart)})`, value: (p.daoHeart - 50) * 0.002 });
+  const luck = effectiveLuck(s, mods);
+  parts.push({ label: `Luck (${Math.round(luck)})`, value: luckBreakthroughBonus(luck) });
+  if (s.circulation.flaws) parts.push({ label: `Foundation Flaws (${s.circulation.flaws})`, value: -s.circulation.flaws * FLAW_BREAKTHROUGH_PENALTY });
+
+  const overTox = Math.max(0, p.toxicity - toxicityThreshold(mods));
+  if (overTox > 0) parts.push({ label: 'Pill toxicity', value: -overTox * 0.005 });
+  if (s.buffs.some((b) => b.kind === 'injury')) parts.push({ label: 'Injuries', value: -0.1 });
+
+  const requirements = [{ label: 'Base fully stabilized at the peak', met: isAtBottleneck(s) }];
+  if (target.daoRequirement) {
+    requirements.push({ label: `Any Dao at insight level ${target.daoRequirement}`, met: highestDaoLevel(s) >= target.daoRequirement });
+  }
+
+  const raw = parts.reduce((sum, x) => sum + x.value, 0);
+  const cap = target.breakthroughChance >= 1 ? 1 : 0.95;
+  return { chance: Math.max(0.01, Math.min(cap, raw)), parts, requirements };
+}
+
+export function foundationGradeFor(chanceValue: number, luck: number, purity: number, flaws: number): string {
+  const q = chanceValue * 0.5 + luck * 0.25 + (purity / 100) * 0.25 - flaws * 0.05;
+  if (q < 0.3) return 'cracked';
+  if (q < 0.45) return 'flawed';
+  if (q < 0.65) return 'standard';
+  if (q < 0.85) return 'perfect';
+  return 'heavenly';
+}
+
+export function coreScore(state: GameState, chanceValue: number, luck: number): number {
+  const foundation = FOUNDATION_GRADES.find((f) => f.id === state.player.foundationGrade)?.score ?? 5;
+  const c = state.circulation;
+  return c.purity * 0.5 + foundation + luck * 15 + (chanceValue - 0.2) * 20 - c.flaws * 6;
+}
+
+export function soulScore(state: GameState, luck: number): number {
+  const coreIndex = CORE_GRADES.findIndex((g) => g.id === state.player.coreGrade);
+  const coreScoreValue = coreIndex < 0 ? 10 : (CORE_GRADES.length - 1 - coreIndex) * 4.4;
+  const c = state.circulation;
+  return coreScoreValue + state.player.daoHeart * 0.3 + c.purity * 0.2 + luck * 10 - c.flaws * 5;
+}
+
+export interface BreakthroughOutcome {
+  success: boolean;
+  chance: number;
+  tribulation: TribulationReport | null;
+}
+
+function enterRealm(g: GameContext, successChance: number): void {
+  const s = g.state;
+  const p = s.player;
+  const c = s.circulation;
+  const target = REALMS[p.realm + 1];
+  const luck = luckyRoll(s.rng, effectiveLuck(s, g.mods()));
+
+  if (target.id === 'foundation') {
+    p.foundationGrade = foundationGradeFor(successChance, luck, c.purity, c.flaws);
+    const grade = FOUNDATION_GRADES.find((x) => x.id === p.foundationGrade)!;
+    g.log(`You have established a ${grade.name}.`, grade.cultivationPct < 0 ? 'warning' : 'success');
+  } else if (target.id === 'coreFormation') {
+    const grade = gradeForScore(CORE_GRADES, coreScore(s, successChance, luck));
+    p.coreGrade = grade.id;
+    g.log(`Your foundation condenses into a ${grade.name}.`, grade.minScore >= 49 ? 'success' : 'warning');
+  } else if (target.id === 'nascentSoul') {
+    const grade = gradeForScore(SOUL_STRENGTHS, soulScore(s, luck));
+    p.soulStrength = grade.id;
+    g.log(`A ${grade.name} opens its eyes within your dantian.`, grade.minScore >= 40 ? 'success' : 'warning');
+  }
+
+  // The mind is asked whether it deserves what the body is about to take (docs/M13_SPEC.md §4).
+  runTrial(g, p.realm + 1);
+
+  p.realm++;
+  p.stage = 0;
+  p.cultivation = 0;
+  p.daoHeart = Math.min(100, p.daoHeart + 3);
+  c.phase = 'settle';
+  c.stability = 0;
+  c.flaws = 0;
+  c.purity = 50;
+  c.turbulence = 0;
+  s.buffs = s.buffs.filter((b) => b.id !== UNSETTLED_BUFF_ID);
+  s.buffs.push({
+    id: UNSETTLED_BUFF_ID, name: 'Unsettled Realm', kind: 'state', remainingSec: PERMANENT_SEC,
+    modifiers: [{ key: 'cultivationPct', value: -40 }, { key: 'attackPct', value: -15 }, { key: 'maxHpPct', value: -15 }],
+  });
+  g.log(`Heaven and earth tremble, you break through to ${target.name}! Settle your new realm through meditation.`, 'realm');
+  g.invalidate();
+  const stats = playerStats(s, g.mods());
+  p.hp = stats.maxHp;
+  p.qi = stats.maxQi;
+  addStat(s, 'breakthroughs');
+}
+
+function failBreakthrough(g: GameContext): void {
+  const s = g.state;
+  const p = s.player;
+  const c = s.circulation;
+  const lost = p.cultivation * randRange(s.rng, 0.2, 0.5);
+  p.cultivation -= lost;
+  c.phase = 'accumulate';
+  c.stability = 0;
+  s.buffs = s.buffs.filter((b) => b.id !== 'meridianInjury');
+  s.buffs.push({ id: 'meridianInjury', name: 'Meridian Injury', kind: 'injury', modifiers: [{ key: 'cultivationPct', value: -50 }], remainingSec: 600 });
+  g.log('The breakthrough fails! Your meridians tear and your base collapses, rebuild and stabilize it.', 'danger');
+
+  const deviation = 0.1 * (1 - p.daoHeart / 100) + p.toxicity / 200 + c.turbulence / 400;
+  if (nextFloat(s.rng) < deviation) {
+    s.buffs = s.buffs.filter((b) => b.id !== 'qiDeviation');
+    s.buffs.push({
+      id: 'qiDeviation', name: 'Qi Deviation', kind: 'injury', remainingSec: 1800,
+      modifiers: [{ key: 'cultivationPct', value: -30 }, { key: 'attackPct', value: -20 }],
+    });
+    p.daoHeart = Math.max(0, p.daoHeart - 3);
+    p.deviations++;
+    g.log('Your qi runs wild. Qi Deviation! Your Dao Heart wavers.', 'danger');
+  }
+  g.invalidate();
+  addStat(s, 'breakthroughFailures');
+}
+
+export function attemptBreakthrough(g: GameContext, pillIds: string[]): BreakthroughOutcome | null {
+  const s = g.state;
+  if (!nextRealmAvailable(s)) return null;
+  const preview = breakthroughChance(g, pillIds);
+  if (preview.requirements.some((r) => !r.met)) return null;
+
+  const allowed = breakthroughPills(s);
+  for (const id of new Set(pillIds)) {
+    if (allowed.includes(id) && removeItem(s, id, 1)) s.player.toxicity += ITEMS[id].pill?.toxicity ?? 0;
+  }
+  addStat(s, 'breakthroughAttempts');
+
+  if (nextFloat(s.rng) >= preview.chance) {
+    failBreakthrough(g);
+    return { success: false, chance: preview.chance, tribulation: null };
+  }
+
+  const target = REALMS[s.player.realm + 1];
+  if (target.tribulation) {
+    const report = runTribulation(g, s.player.realm + 1);
+    if (!report.success) return { success: false, chance: preview.chance, tribulation: report };
+    enterRealm(g, preview.chance);
+    return { success: true, chance: preview.chance, tribulation: report };
+  }
+
+  enterRealm(g, preview.chance);
+  return { success: true, chance: preview.chance, tribulation: null };
+}

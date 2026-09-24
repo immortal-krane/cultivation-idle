@@ -1,0 +1,229 @@
+import { getSettings, subscribeSettings } from '../platform/settings';
+
+// Web Audio graph and synthesized sound effects, no audio files. See docs/M8_SPEC.md §3.
+
+export type SfxId = 'click' | 'gong' | 'thunder' | 'levelUp' | 'chime' | 'success' | 'danger';
+
+/** Minimum gap between plays of the same sound, so catch-up and fast combat never flood. */
+const MIN_GAP_MS: Record<SfxId, number> = {
+  click: 40,
+  gong: 1500,
+  thunder: 250,
+  levelUp: 600,
+  chime: 350,
+  success: 700,
+  danger: 900,
+};
+
+class AudioEngine {
+  ctx: AudioContext | null = null;
+  master!: GainNode;
+  sfxBus!: GainNode;
+  musicBus!: GainNode;
+  reverb!: ConvolverNode;
+  private noise: AudioBuffer | null = null;
+  private lastPlayed: Partial<Record<SfxId, number>> = {};
+  private unlockListeners: (() => void)[] = [];
+
+  constructor() {
+    subscribeSettings(() => this.applyVolumes());
+  }
+
+  /** Create the context on the first user gesture (browsers block audio before one). */
+  installUnlock(): void {
+    if (typeof window === 'undefined') return;
+    const unlock = () => {
+      this.ensure();
+      void this.ctx?.resume();
+    };
+    window.addEventListener('pointerdown', unlock, { passive: true });
+    window.addEventListener('keydown', unlock);
+  }
+
+  onUnlock(fn: () => void): void {
+    if (this.ctx) fn();
+    else this.unlockListeners.push(fn);
+  }
+
+  get ready(): boolean {
+    return !!this.ctx && this.ctx.state === 'running';
+  }
+
+  private ensure(): void {
+    if (this.ctx) return;
+    const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor) return;
+    const ctx = new Ctor();
+    this.ctx = ctx;
+    this.master = ctx.createGain();
+    this.master.connect(ctx.destination);
+    this.sfxBus = ctx.createGain();
+    this.sfxBus.connect(this.master);
+    this.musicBus = ctx.createGain();
+    this.musicBus.connect(this.master);
+    this.reverb = ctx.createConvolver();
+    this.reverb.buffer = this.impulse(3.2, 2.4);
+    const wet = ctx.createGain();
+    wet.gain.value = 0.35;
+    this.reverb.connect(wet);
+    wet.connect(this.master);
+    this.applyVolumes();
+    for (const fn of this.unlockListeners.splice(0)) fn();
+  }
+
+  applyVolumes(): void {
+    if (!this.ctx) return;
+    const s = getSettings();
+    const t = this.ctx.currentTime;
+    this.master.gain.setTargetAtTime(s.muted ? 0 : s.masterVolume, t, 0.05);
+    this.sfxBus.gain.setTargetAtTime(s.sfxVolume, t, 0.05);
+    this.musicBus.gain.setTargetAtTime(s.musicVolume, t, 0.2);
+  }
+
+  /** A generated reverb tail: decaying stereo noise. */
+  private impulse(seconds: number, decay: number): AudioBuffer {
+    const ctx = this.ctx!;
+    const len = Math.floor(ctx.sampleRate * seconds);
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+    }
+    return buf;
+  }
+
+  private noiseBuffer(): AudioBuffer {
+    if (this.noise) return this.noise;
+    const ctx = this.ctx!;
+    const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    return (this.noise = buf);
+  }
+
+  /** One enveloped oscillator partial. */
+  tone(opts: {
+    freq: number;
+    type?: OscillatorType;
+    start?: number;
+    attack?: number;
+    decay: number;
+    gain: number;
+    bendFrom?: number;
+    dest?: AudioNode;
+    reverb?: number;
+  }): void {
+    const ctx = this.ctx!;
+    const t0 = ctx.currentTime + (opts.start ?? 0);
+    const osc = ctx.createOscillator();
+    osc.type = opts.type ?? 'sine';
+    if (opts.bendFrom) {
+      osc.frequency.setValueAtTime(opts.bendFrom, t0);
+      osc.frequency.exponentialRampToValueAtTime(opts.freq, t0 + 0.08);
+    } else {
+      osc.frequency.setValueAtTime(opts.freq, t0);
+    }
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, t0);
+    env.gain.exponentialRampToValueAtTime(opts.gain, t0 + (opts.attack ?? 0.005));
+    env.gain.exponentialRampToValueAtTime(0.0001, t0 + (opts.attack ?? 0.005) + opts.decay);
+    osc.connect(env);
+    env.connect(opts.dest ?? this.sfxBus);
+    if (opts.reverb) {
+      const send = ctx.createGain();
+      send.gain.value = opts.reverb;
+      env.connect(send);
+      send.connect(this.reverb);
+    }
+    osc.start(t0);
+    osc.stop(t0 + (opts.attack ?? 0.005) + opts.decay + 0.05);
+  }
+
+  /** Filtered noise burst. */
+  noiseBurst(opts: { start?: number; decay: number; gain: number; type: BiquadFilterType; freq: number; freqEnd?: number; q?: number; reverb?: number }): void {
+    const ctx = this.ctx!;
+    const t0 = ctx.currentTime + (opts.start ?? 0);
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer();
+    const filter = ctx.createBiquadFilter();
+    filter.type = opts.type;
+    filter.Q.value = opts.q ?? 0.7;
+    filter.frequency.setValueAtTime(opts.freq, t0);
+    if (opts.freqEnd) filter.frequency.exponentialRampToValueAtTime(opts.freqEnd, t0 + opts.decay);
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(opts.gain, t0);
+    env.gain.exponentialRampToValueAtTime(0.0001, t0 + opts.decay);
+    src.connect(filter);
+    filter.connect(env);
+    env.connect(this.sfxBus);
+    if (opts.reverb) {
+      const send = ctx.createGain();
+      send.gain.value = opts.reverb;
+      env.connect(send);
+      send.connect(this.reverb);
+    }
+    src.start(t0);
+    src.stop(t0 + opts.decay + 0.05);
+  }
+
+  play(id: SfxId): void {
+    if (!this.ready || getSettings().muted) return;
+    const now = performance.now();
+    if (now - (this.lastPlayed[id] ?? 0) < MIN_GAP_MS[id]) return;
+    this.lastPlayed[id] = now;
+    RECIPES[id](this);
+  }
+}
+
+// Pentatonic pitches (D major) used across the effects so they sit inside the music.
+const D5 = 587.33, E5 = 659.25, FS5 = 739.99, A5 = 880, B5 = 987.77, D6 = 1174.66;
+
+const RECIPES: Record<SfxId, (a: AudioEngine) => void> = {
+  click: (a) => a.tone({ freq: 1320, type: 'triangle', decay: 0.04, gain: 0.05 }),
+
+  // Temple gong: inharmonic partials over a low fundamental, with a breathy swell.
+  gong: (a) => {
+    const base = 98;
+    [1, 1.52, 2.03, 2.74, 3.19, 4.1].forEach((ratio, i) => {
+      a.tone({ freq: base * ratio, attack: 0.02, decay: 4.5 - i * 0.5, gain: 0.22 / (1 + i * 0.7), reverb: 0.5 });
+    });
+    a.noiseBurst({ decay: 1.4, gain: 0.05, type: 'bandpass', freq: 400, freqEnd: 120, q: 2, reverb: 0.4 });
+  },
+
+  // Crack, then a rolling rumble.
+  thunder: (a) => {
+    a.noiseBurst({ decay: 0.12, gain: 0.55, type: 'highpass', freq: 2500 });
+    a.noiseBurst({ start: 0.03, decay: 2.6, gain: 0.5, type: 'lowpass', freq: 900, freqEnd: 60, reverb: 0.6 });
+    a.tone({ freq: 45, bendFrom: 70, attack: 0.05, decay: 2, gain: 0.25 });
+  },
+
+  // Rising bell arpeggio.
+  levelUp: (a) => {
+    [D5, E5, FS5, A5, D6].forEach((f, i) => {
+      a.tone({ freq: f, type: 'triangle', start: i * 0.075, decay: 0.7, gain: 0.09, reverb: 0.3 });
+      a.tone({ freq: f * 2.76, start: i * 0.075, decay: 0.25, gain: 0.02 });
+    });
+  },
+
+  chime: (a) => {
+    a.tone({ freq: B5, decay: 1.2, gain: 0.09, reverb: 0.4 });
+    a.tone({ freq: B5 * 2.4, decay: 0.5, gain: 0.03 });
+    a.tone({ freq: D6 * 1.5, start: 0.09, decay: 1, gain: 0.06, reverb: 0.4 });
+  },
+
+  success: (a) => {
+    a.tone({ freq: D5, type: 'sine', decay: 0.5, gain: 0.07, reverb: 0.2 });
+    a.tone({ freq: A5, type: 'sine', start: 0.09, decay: 0.6, gain: 0.07, reverb: 0.2 });
+  },
+
+  danger: (a) => {
+    a.tone({ freq: 196, bendFrom: 262, type: 'sawtooth', attack: 0.01, decay: 0.7, gain: 0.05 });
+    a.tone({ freq: 98, type: 'sine', attack: 0.01, decay: 0.9, gain: 0.12 });
+  },
+};
+
+export const audio = new AudioEngine();
+
+export function playSfx(id: SfxId): void {
+  audio.play(id);
+}

@@ -1,0 +1,487 @@
+import { useState } from 'react';
+import { BEAST_BY_ID, beastXpForLevel, growthStage, MAX_COMPANIONS, MAX_INCUBATORS, SPECIES_BY_EGG } from '../../data/beasts';
+import { CONSTELLATIONS, MAX_MANSION_RANK } from '../../data/divination';
+import { ITEMS } from '../../data/items';
+import { MAX_WORKERS, PUPPET_BY_ITEM } from '../../data/puppets';
+import { SKILL_ACTIONS } from '../../data/skills';
+import { roomLevel } from '../../engine/systems/abode';
+import {
+  beastLevel,
+  beastLevelCap,
+  beastModifiers,
+  companionPower,
+  companionSlotCount,
+  feedValue,
+  incubatorCount,
+} from '../../engine/systems/beasts';
+import { attuneCheck, mansionRank, rerollCheck, rerollCost } from '../../engine/systems/divination';
+import { activeCombatPuppet, hasCombatPuppetSlot, workerActionCheck, workerSlotCount, workerSpeed } from '../../engine/systems/puppets';
+import { effectiveInterval, skillLevel } from '../../engine/systems/skills';
+import { Bar, ConfirmButton, ModifierList } from '../components';
+import { duration, fmt, fmtInt, pct } from '../format';
+import { useGame } from '../useGame';
+
+const WORKER_SLOT_LEVELS = [1, 3, 5];
+
+// ── Beast Taming ─────────────────────────────────────────
+
+export function BeastPanel() {
+  const game = useGame();
+  const s = game.state;
+  const pen = roomLevel(s, 'beastPen');
+
+  if (pen === 0) {
+    return (
+      <section className="panel col mb-4">
+        <h3>Beast Pen</h3>
+        <span className="faint">Build a Beast Pen in your Cave Abode to incubate eggs and keep companions. Eggs drop rarely from spirit beasts.</span>
+      </section>
+    );
+  }
+
+  return (
+    <>
+      <section className="panel col mb-4">
+        <div className="spread wrap">
+          <h3>Incubators</h3>
+          <span className="faint">Eggs hatch in real time, even while you are away.</span>
+        </div>
+        <div className="grid">
+          {Array.from({ length: MAX_INCUBATORS }, (_, i) => (
+            <Incubator key={i} index={i} />
+          ))}
+        </div>
+      </section>
+
+      <section className="panel col mb-4">
+        <div className="spread wrap">
+          <h3>Companions</h3>
+          <span className="faint">Companions lend their bonuses, strike beside you every 2.5 s and grow from your kills.</span>
+        </div>
+        <div className="grid">
+          {Array.from({ length: MAX_COMPANIONS }, (_, i) => (
+            <CompanionSlot key={i} index={i} />
+          ))}
+        </div>
+      </section>
+
+      <section className="panel col mb-4">
+        <div className="spread wrap">
+          <h3>Your Beasts ({s.beasts.owned.length})</h3>
+          <span className="faint">Beasts cannot grow past your Beast Taming level ({beastLevelCap(s)}).</span>
+        </div>
+        {s.beasts.owned.length === 0 ? (
+          <span className="faint">No beasts yet. Hatch an egg to raise your first companion.</span>
+        ) : (
+          <div className="grid">
+            {s.beasts.owned.map((b) => (
+              <BeastCard key={b.uid} uid={b.uid} />
+            ))}
+          </div>
+        )}
+      </section>
+    </>
+  );
+}
+
+function Incubator({ index }: { index: number }) {
+  const game = useGame();
+  const s = game.state;
+  const [choice, setChoice] = useState('');
+  const unlocked = index < incubatorCount(s);
+  const inc = s.beasts.incubators[index];
+
+  if (!unlocked) {
+    return (
+      <div className="card locked">
+        <strong>🔒 Incubator {index + 1}</strong>
+        <span className="faint">Beast Pen level {index + 1}</span>
+      </div>
+    );
+  }
+  if (inc) {
+    const species = SPECIES_BY_EGG[inc.eggItem];
+    return (
+      <div className="card active">
+        <strong>
+          🥚 {species.name}
+        </strong>
+        <Bar value={inc.progressSec} max={species.hatchSec} kind="gold" />
+        <span className="faint text-xs">
+          Hatches in {duration(Math.max(0, species.hatchSec - inc.progressSec))}
+        </span>
+        <button className="small danger" onClick={() => game.removeEgg(index)} title="The egg's warmth is lost">
+          Remove egg
+        </button>
+      </div>
+    );
+  }
+  const eggs = Object.keys(s.bank).filter((id) => SPECIES_BY_EGG[id] && s.bank[id] > 0);
+  const taming = skillLevel(s, 'beastTaming');
+  return (
+    <div className="card">
+      <strong>Incubator {index + 1}</strong>
+      <span className="faint">Empty</span>
+      <select aria-label="Egg to incubate" value={choice} onChange={(e) => setChoice(e.target.value)}>
+        <option value="">{eggs.length ? 'Choose an egg…' : 'No eggs in storage'}</option>
+        {eggs.map((id) => {
+          const sp = SPECIES_BY_EGG[id];
+          return (
+            <option key={id} value={id} disabled={taming < sp.tamingLevel}>
+              {sp.name} ({s.bank[id]}){taming < sp.tamingLevel ? `. Taming ${sp.tamingLevel}` : ''}
+            </option>
+          );
+        })}
+      </select>
+      <button className="small primary" disabled={!choice} onClick={() => { game.placeEgg(index, choice); setChoice(''); }}>
+        Incubate
+      </button>
+    </div>
+  );
+}
+
+function CompanionSlot({ index }: { index: number }) {
+  const game = useGame();
+  const s = game.state;
+  const unlocked = index < companionSlotCount(s);
+  const uid = s.beasts.companions[index];
+  const beast = uid !== null ? s.beasts.owned.find((b) => b.uid === uid) : undefined;
+
+  if (!unlocked) {
+    return (
+      <div className="card locked">
+        <strong>🔒 Companion Slot {index + 1}</strong>
+        <span className="faint">Beast Pen level {index === 1 ? 3 : 5}</span>
+      </div>
+    );
+  }
+  const others = s.beasts.owned.filter((b) => !s.beasts.companions.includes(b.uid));
+  return (
+    <div className={`card ${beast ? 'active' : ''}`}>
+      <strong>
+        {beast ? `${BEAST_BY_ID[beast.species].icon} ${BEAST_BY_ID[beast.species].name}` : `Companion Slot ${index + 1}`}
+      </strong>
+      {beast && <span className="faint">Lv {beastLevel(s, beast)} · strikes for {pct(companionPower(s, beast), 0)} of your attack</span>}
+      <select aria-label={`Beast for companion slot ${index + 1}`} value="" onChange={(e) => e.target.value && game.setCompanion(index, Number(e.target.value))}>
+        <option value="">{beast ? 'Swap for…' : others.length ? 'Choose a beast…' : 'No free beasts'}</option>
+        {others.map((b) => (
+          <option key={b.uid} value={b.uid}>
+            {BEAST_BY_ID[b.species].name} Lv {beastLevel(s, b)}
+          </option>
+        ))}
+      </select>
+      {beast && (
+        <button className="small" onClick={() => game.setCompanion(index, null)}>
+          Dismiss
+        </button>
+      )}
+    </div>
+  );
+}
+
+function BeastCard({ uid }: { uid: number }) {
+  const game = useGame();
+  const s = game.state;
+  const [food, setFood] = useState('');
+  const beast = s.beasts.owned.find((b) => b.uid === uid)!;
+  const species = BEAST_BY_ID[beast.species];
+  const level = beastLevel(s, beast);
+  const cap = beastLevelCap(s);
+  const capped = level >= cap;
+  const cur = beastXpForLevel(level);
+  const next = beastXpForLevel(level + 1);
+  const isCompanion = s.beasts.companions.includes(uid);
+  const foods = Object.keys(s.bank)
+    .filter((id) => s.bank[id] > 0 && feedValue(id) > 0)
+    .sort((a, b) => feedValue(b) - feedValue(a));
+
+  return (
+    <div className={`card ${isCompanion ? 'active' : ''}`}>
+      <div className="spread">
+        <strong>
+          {species.icon} {species.name}
+        </strong>
+        <span className="tag">{growthStage(level)}</span>
+      </div>
+      <div className="faint text-xs">{species.description}</div>
+      <div className="spread faint text-xs">
+        <span>
+          Level {level} / {cap}
+        </span>
+        <span>{capped ? 'At your taming limit' : `${fmtInt(beast.xp - cur)} / ${fmtInt(next - cur)} xp`}</span>
+      </div>
+      <Bar value={capped ? 1 : (beast.xp - cur) / (next - cur)} max={1} kind="violet" />
+      <ModifierList modifiers={beastModifiers(s, beast)} />
+      <span className="faint text-xs">
+        Combat: {pct(companionPower(s, beast), 0)} of your attack per strike
+      </span>
+      <div className="row wrap">
+        <select aria-label={`Food for ${species.name}`} value={food} onChange={(e) => setFood(e.target.value)} style={{ flex: 1 }}>
+          <option value="">Feed…</option>
+          {foods.map((id) => (
+            <option key={id} value={id}>
+              {ITEMS[id].name} (+{fmt(feedValue(id))} xp, have {s.bank[id]})
+            </option>
+          ))}
+        </select>
+        <button className="small primary" disabled={!food || capped} onClick={() => game.feedBeast(uid, food, 1)}>
+          ×1
+        </button>
+        <button className="small primary" disabled={!food || capped} onClick={() => game.feedBeast(uid, food, 10)}>
+          ×10
+        </button>
+      </div>
+      <ConfirmButton
+        className="small danger"
+        question={`Release your ${species.name}? This cannot be undone.`}
+        confirm="Release it"
+        onConfirm={() => game.releaseBeast(uid)}
+      >
+        Release
+      </ConfirmButton>
+    </div>
+  );
+}
+
+// ── Puppetry ─────────────────────────────────────────────
+
+export function PuppetPanel() {
+  const game = useGame();
+  const s = game.state;
+  const workshop = roomLevel(s, 'puppetWorkshop');
+
+  if (workshop === 0) {
+    return (
+      <section className="panel col mb-4">
+        <h3>Puppet Workshop</h3>
+        <span className="faint">Build a Puppet Workshop in your Cave Abode to put your puppets to work.</span>
+      </section>
+    );
+  }
+
+  return (
+    <section className="panel col mb-4">
+      <div className="spread wrap">
+        <h3>Puppet Workshop</h3>
+        <span className="faint">Workers gather on their own, even offline, for a quarter of the usual xp.</span>
+      </div>
+      <div className="grid">
+        {Array.from({ length: MAX_WORKERS }, (_, i) => (
+          <WorkerSlot key={i} index={i} />
+        ))}
+        <CombatPuppetSlot />
+      </div>
+    </section>
+  );
+}
+
+function WorkerSlot({ index }: { index: number }) {
+  const game = useGame();
+  const s = game.state;
+  const [choice, setChoice] = useState('');
+  const unlocked = index < workerSlotCount(s);
+  const w = s.puppets.workers[index];
+  const puppet = w.puppet ? PUPPET_BY_ITEM[w.puppet] : undefined;
+
+  if (!unlocked) {
+    return (
+      <div className="card locked">
+        <strong>🔒 Worker Slot {index + 1}</strong>
+        <span className="faint">Puppet Workshop level {WORKER_SLOT_LEVELS[index]}</span>
+      </div>
+    );
+  }
+  if (!puppet) {
+    const workers = Object.keys(s.bank).filter((id) => PUPPET_BY_ITEM[id]?.kind === 'worker' && s.bank[id] > 0);
+    return (
+      <div className="card">
+        <strong>Worker Slot {index + 1}</strong>
+        <span className="faint">Empty</span>
+        <select aria-label={`Worker puppet for slot ${index + 1}`} value={choice} onChange={(e) => setChoice(e.target.value)}>
+          <option value="">{workers.length ? 'Choose a worker puppet…' : 'No worker puppets'}</option>
+          {workers.map((id) => (
+            <option key={id} value={id}>
+              {ITEMS[id].name} ({s.bank[id]})
+            </option>
+          ))}
+        </select>
+        <button className="small primary" disabled={!choice} onClick={() => { game.installWorker(index, choice); setChoice(''); }}>
+          Install
+        </button>
+      </div>
+    );
+  }
+
+  const actions = Object.values(SKILL_ACTIONS).filter((a) => puppet.skills?.includes(a.skill) && a.inputs.length === 0);
+  const def = w.actionId ? SKILL_ACTIONS[w.actionId] : undefined;
+  const check = w.actionId ? workerActionCheck(s, index, w.actionId) : null;
+  const interval = def ? effectiveInterval(game, def) : 1;
+  return (
+    <div className={`card ${def && check?.ok ? 'active' : ''}`}>
+      <strong>
+        {puppet.icon} {puppet.name}
+      </strong>
+      <span className="faint text-xs">
+        Works at {pct(workerSpeed(s, puppet), 0)} speed
+      </span>
+      <select aria-label={`Task for worker slot ${index + 1}`} value={w.actionId ?? ''} onChange={(e) => game.setWorkerAction(index, e.target.value || null)}>
+        <option value="">Idle</option>
+        {actions.map((a) => {
+          const ok = workerActionCheck(s, index, a.id).ok;
+          return (
+            <option key={a.id} value={a.id} disabled={!ok}>
+              {a.icon} {a.name}
+              {!ok ? `. Lv ${a.level}` : ''}
+            </option>
+          );
+        })}
+      </select>
+      {def && <Bar value={w.progressSec} max={interval} />}
+      {def && <span className="faint text-xs">{(interval / workerSpeed(s, puppet)).toFixed(1)}s per {def.outputs[0] && ITEMS[def.outputs[0].itemId].name}</span>}
+      {check && !check.ok && <span className="danger-text text-xs">{check.reason}</span>}
+      <button className="small danger" onClick={() => game.removeWorker(index)}>
+        Remove puppet
+      </button>
+    </div>
+  );
+}
+
+function CombatPuppetSlot() {
+  const game = useGame();
+  const s = game.state;
+  const [choice, setChoice] = useState('');
+  const active = activeCombatPuppet(s);
+
+  if (!hasCombatPuppetSlot(s)) {
+    return (
+      <div className="card locked">
+        <strong>🔒 Combat Puppet</strong>
+        <span className="faint">Puppet Workshop level 2</span>
+      </div>
+    );
+  }
+  if (!active) {
+    const puppets = Object.keys(s.bank).filter((id) => PUPPET_BY_ITEM[id]?.kind === 'combat' && s.bank[id] > 0);
+    return (
+      <div className="card">
+        <strong>⚔️ Combat Puppet</strong>
+        <span className="faint">Empty</span>
+        <select aria-label="Combat puppet" value={choice} onChange={(e) => setChoice(e.target.value)}>
+          <option value="">{puppets.length ? 'Choose a combat puppet…' : 'No combat puppets'}</option>
+          {puppets.map((id) => (
+            <option key={id} value={id}>
+              {ITEMS[id].name} ({s.bank[id]})
+            </option>
+          ))}
+        </select>
+        <button className="small primary" disabled={!choice} onClick={() => { game.setCombatPuppet(choice); setChoice(''); }}>
+          Install
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className="card active">
+      <strong>
+        {active.icon} {active.name}
+      </strong>
+      <ModifierList modifiers={active.modifiers ?? []} />
+      <span className="faint text-xs">
+        Strikes for {pct(active.combatPower ?? 0, 0)} of your attack every 2.5 s
+      </span>
+      <button className="small danger" onClick={() => game.setCombatPuppet(null)}>
+        Remove puppet
+      </button>
+    </div>
+  );
+}
+
+// ── Divination ───────────────────────────────────────────
+
+export function DivinationPanel() {
+  const game = useGame();
+  const s = game.state;
+  const now = Date.now();
+  const reroll = rerollCheck(s, now);
+  const level = skillLevel(s, 'divination');
+  const threads = s.bank.fate_thread ?? 0;
+  const fragments = s.bank.star_fragment ?? 0;
+
+  return (
+    <>
+      <section className="panel col mb-4">
+        <div className="spread wrap">
+          <h3>Cast the Stalks</h3>
+          <span className="muted">
+            🪡 {fmtInt(threads)} Fate Threads · 🌟 {fmtInt(fragments)} Star Fragments
+          </span>
+        </div>
+        <div className="spread wrap">
+          <span>
+            Today's fortune:{' '}
+            <strong className={s.daily.fortune >= 0 ? 'jade' : 'danger-text'}>
+              {s.daily.fortune >= 0 ? '+' : ''}
+              {s.daily.fortune} luck
+            </strong>
+          </span>
+          <button className="small primary" disabled={!reroll.ok} onClick={() => game.rerollFortune()} title={reroll.reason}>
+            Reroll fortune (🪡 {rerollCost(s)})
+          </button>
+        </div>
+        <span className="faint text-sm">
+          Once per day, cast the yarrow stalks again for a fresh roll. Your luck tilts the result, but it can come out worse.
+          {!reroll.ok && reroll.reason && <>, {reroll.reason}.</>}
+        </span>
+      </section>
+
+      {CONSTELLATIONS.map((c) => (
+        <section key={c.id} className="panel col mb-4">
+          <div className="spread wrap">
+            <h3>
+              {c.icon} {c.name}
+            </h3>
+            <span className="faint">{c.direction}</span>
+          </div>
+          <div className="grid">
+            {c.mansions.map((m) => {
+              const rank = mansionRank(s, m.id);
+              const check = attuneCheck(s, m.id);
+              const locked = level < m.level;
+              return (
+                <div key={m.id} className={`card ${locked ? 'locked' : rank > 0 ? 'active' : ''}`}>
+                  <div className="spread">
+                    <strong>
+                      <span className="text-lg">{m.glyph}</span> {m.name}
+                    </strong>
+                    <span className="tag">
+                      {rank}/{MAX_MANSION_RANK}
+                    </span>
+                  </div>
+                  {locked ? (
+                    <span className="faint">Divination level {m.level}</span>
+                  ) : (
+                    <>
+                      <ModifierList modifiers={m.perRank.map((x) => ({ key: x.key, value: x.value * Math.max(1, rank) }))} />
+                      {rank === 0 && <span className="faint text-xs">(at rank 1)</span>}
+                      {check.cost && (
+                        <span className="faint text-xs">
+                          Next rank: 🪡 {fmtInt(check.cost.threads)}
+                          {check.cost.fragments > 0 && ` · 🌟 ${check.cost.fragments}`}
+                        </span>
+                      )}
+                      {rank < MAX_MANSION_RANK && (
+                        <button className="small primary" disabled={!check.ok} onClick={() => game.attuneMansion(m.id)} title={check.reason}>
+                          Attune
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </>
+  );
+}

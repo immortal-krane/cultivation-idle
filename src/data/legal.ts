@@ -1,0 +1,85 @@
+// Legal and policy content. See docs/COMPLIANCE.md.
+//
+// FILL THESE IN before you tell anyone the game is "published by" you. The policies below are written to match what
+// the app genuinely does, but only you can supply who operates it and how to reach you. Leaving a placeholder in
+// place means the policy is incomplete, and the pages say so in plain sight.
+
+export const OPERATOR = {
+  /** Your name or registered business name. */
+  name: 'Kranerr',
+  /** Trading name shown to players. */
+  service: 'Ascendant Dao',
+  /** A contact address players can actually use for privacy requests. */
+  email: 'Keifergrainger37@gmail.com',
+  /** Registered address, if you operate as a business. Leave empty if you are an individual. */
+  address: '',
+  /** Company registration number, if any. */
+  companyNumber: '',
+  /** The country whose law governs the terms, e.g. "England and Wales". */
+  jurisdiction: 'Ontario',
+  lastUpdated: '2026-09-15',
+} as const;
+
+export const isPlaceholder = (value: string) => value.startsWith('TODO');
+export const OPERATOR_INCOMPLETE = Object.values(OPERATOR).some((v) => typeof v === 'string' && isPlaceholder(v));
+
+/** Everything the game stores, in one place, so the privacy page can never drift from the code. */
+export const DATA_WE_STORE = [
+  {
+    what: 'Email address',
+    where: 'Supabase (authentication)',
+    why: 'To create your account, sign you in and send password resets.',
+    basis: 'Necessary to provide the service you asked for (contract).',
+    keptFor: 'Until you ask us to delete your account.',
+  },
+  {
+    what: 'Password',
+    where: 'Supabase (authentication)',
+    why: 'To sign you in. It is stored hashed; nobody can read it back, including us.',
+    basis: 'Necessary to provide the service (contract).',
+    keptFor: 'Until you ask us to delete your account.',
+  },
+  {
+    what: 'Your save file: character name, realm, stage, play time and the full game state',
+    where: 'Supabase (one row per account) and your own browser',
+    why: 'So your cultivator survives a refresh and follows you between devices.',
+    basis: 'Necessary to provide the service (contract).',
+    keptFor: 'Until you delete the save or your account.',
+  },
+  {
+    what: 'Sign-in session tokens',
+    where: 'Your browser, under the key ascendant-dao-auth',
+    why: 'To keep you signed in between visits.',
+    basis: 'Strictly necessary.',
+    keptFor: 'Until you sign out or the token expires.',
+  },
+  {
+    what: 'Sound, music and motion preferences',
+    where: 'Your browser only. These never leave your device.',
+    why: 'To remember how you like the game to behave.',
+    basis: 'Strictly necessary for a feature you chose.',
+    keptFor: 'Until you clear your browser storage.',
+  },
+] as const;
+
+/** Third parties that can see data, and what they do. Keep this list honest and short. */
+export const SUBPROCESSORS = [
+  { name: 'Supabase', role: 'Accounts and cloud saves', link: 'https://supabase.com/privacy' },
+  { name: 'Cloudflare', role: 'Serves the website files', link: 'https://www.cloudflare.com/privacypolicy/' },
+] as const;
+
+export const NO_TRACKING_NOTE =
+  'There are no analytics, no advertising, no tracking pixels, no social media embeds and no third-party fonts. ' +
+  'Nothing you do in the game is profiled or sold, because none of it is collected in the first place. ' +
+  'This is enforced, not just promised: the site sends a content security policy that tells your browser to refuse any script, frame or connection from anywhere except the game itself and its save server.';
+
+/** The policy sections, in the order they are shown. */
+export type LegalSection = 'privacy' | 'storage' | 'terms' | 'payments' | 'accessibility';
+
+export const LEGAL_SECTIONS: { id: LegalSection; label: string }[] = [
+  { id: 'privacy', label: 'Privacy' },
+  { id: 'storage', label: 'Cookies & storage' },
+  { id: 'terms', label: 'Terms' },
+  { id: 'payments', label: 'Payments & refunds' },
+  { id: 'accessibility', label: 'Accessibility' },
+];

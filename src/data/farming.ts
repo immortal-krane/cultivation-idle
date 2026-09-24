@@ -1,0 +1,37 @@
+// Spirit Farming crops. The seed is the herb itself. See docs/M2_SPEC.md §6.
+
+export interface CropDef {
+  id: string;
+  name: string;
+  icon: string;
+  seed: string;
+  harvest: string;
+  level: number;
+  realmReq?: number;
+  growthMin: number;
+  xp: number;
+  yield: [number, number];
+  bonus?: { itemId: string; chance: number };
+}
+
+export const CROPS: CropDef[] = [
+  { id: 'spiritRice', name: 'Spirit Rice', icon: '🍚', seed: 'spirit_rice', harvest: 'spirit_rice', level: 1, growthMin: 5, xp: 12, yield: [3, 6] },
+  { id: 'spiritGrass', name: 'Spirit Grass', icon: '🌱', seed: 'spirit_grass', harvest: 'spirit_grass', level: 1, growthMin: 5, xp: 10, yield: [4, 7] },
+  { id: 'dewLotus', name: 'Morning Dew Lotus', icon: '🪷', seed: 'dew_lotus', harvest: 'dew_lotus', level: 6, growthMin: 8, xp: 22, yield: [3, 6] },
+  { id: 'bloodvine', name: 'Crimson Bloodvine', icon: '🥀', seed: 'bloodvine', harvest: 'bloodvine', level: 12, growthMin: 12, xp: 40, yield: [3, 5] },
+  { id: 'jadeGinseng', name: 'Jade Ginseng', icon: '🫚', seed: 'jade_ginseng', harvest: 'jade_ginseng', level: 20, growthMin: 20, xp: 70, yield: [3, 5], bonus: { itemId: 'hundred_year_ginseng', chance: 0.05 } },
+  { id: 'flameLily', name: 'Flame Heart Lily', icon: '🌺', seed: 'flame_lily', harvest: 'flame_lily', level: 26, realmReq: 1, growthMin: 30, xp: 110, yield: [3, 5] },
+  { id: 'frostOrchid', name: 'Frost Soul Orchid', icon: '💠', seed: 'frost_orchid', harvest: 'frost_orchid', level: 32, realmReq: 1, growthMin: 40, xp: 150, yield: [3, 5] },
+  { id: 'earthMarrow', name: 'Earth Marrow Root', icon: '🪵', seed: 'earth_marrow_root', harvest: 'earth_marrow_root', level: 38, realmReq: 1, growthMin: 60, xp: 220, yield: [2, 4], bonus: { itemId: 'hundred_year_ginseng', chance: 0.04 } },
+  { id: 'emberGinseng', name: 'Ember Root Ginseng', icon: '🥕', seed: 'ember_ginseng', harvest: 'ember_ginseng', level: 46, realmReq: 2, growthMin: 90, xp: 340, yield: [2, 4] },
+  { id: 'snowLotus', name: 'Thousand-Year Snow Lotus', icon: '🤍', seed: 'snow_lotus', harvest: 'snow_lotus', level: 54, realmReq: 3, growthMin: 120, xp: 480, yield: [2, 3] },
+  { id: 'dragonBlood', name: 'Dragon Blood Grass', icon: '🌾', seed: 'dragon_blood_grass', harvest: 'dragon_blood_grass', level: 60, realmReq: 3, growthMin: 150, xp: 600, yield: [2, 3] },
+  { id: 'soulOrchid', name: 'Soul-Calming Orchid', icon: '🪻', seed: 'soul_calming_orchid', harvest: 'soul_calming_orchid', level: 64, realmReq: 3, growthMin: 180, xp: 720, yield: [2, 3] },
+];
+
+export const CROP_BY_ID: Record<string, CropDef> = Object.fromEntries(CROPS.map((c) => [c.id, c]));
+
+/** Farming level needed for plots 1..6. */
+export const PLOT_LEVELS = [1, 1, 10, 25, 45, 65];
+export const FERTILIZER = 'pill_dregs';
+export const FERTILIZER_YIELD_BONUS = 0.5;

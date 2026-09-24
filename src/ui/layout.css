@@ -1,0 +1,709 @@
+.app {
+  display: grid;
+  grid-template-columns: 220px 1fr 300px;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'side top top'
+    'side main log';
+  height: 100vh;
+}
+
+/* ── Sidebar ───────────────────────────── */
+.sidebar {
+  grid-area: side;
+  background: var(--bg-2);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 16px 10px;
+}
+.brand {
+  font-family: var(--font-title);
+  font-size: 20px;
+  color: var(--gold);
+  text-align: center;
+  margin-bottom: 4px;
+}
+.brand-sub {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-faint);
+  margin-bottom: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.nav-group {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-faint);
+  margin: 14px 8px 6px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 7px 10px;
+  border-radius: 6px;
+}
+.nav-item.active {
+  background: var(--panel-2);
+  border-color: var(--jade-dim);
+}
+.nav-item .lvl {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+/* "Something here wants you." A single mark, deliberately not a count: thirty counts down one
+   column was the clutter this replaced. It is the same jade as every other "this is available to
+   you" signal, and it is bordered so it reads on the active row's lighter panel too. */
+.nav-item .nav-dot {
+  margin-left: auto;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--jade);
+  box-shadow: 0 0 0 2px var(--bg-2);
+}
+/* When a page is both running and asking for you, the running pulse comes first and the dot sits
+   beside it rather than shoving it off the row. */
+.nav-item .pulse + .nav-dot { margin-left: 0; }
+
+.nav-item .pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--jade);
+  box-shadow: 0 0 6px var(--jade);
+}
+
+/* ── Top bar ───────────────────────────── */
+.topbar {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-2);
+  flex-wrap: wrap;
+}
+.topbar .who {
+  min-width: 180px;
+}
+.topbar .who .name {
+  font-weight: 600;
+}
+.topbar .vitals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  flex: 1;
+  min-width: 240px;
+  max-width: 480px;
+}
+.time-widget {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel);
+}
+.topbar .current {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ── Main & log ────────────────────────── */
+.main {
+  grid-area: main;
+  overflow-y: auto;
+  padding: 20px 24px 40px;
+}
+.log-panel {
+  grid-area: log;
+  border-left: 1px solid var(--border);
+  background: var(--bg-2);
+  overflow-y: auto;
+  padding: 14px;
+  font-size: 12.5px;
+}
+.log-entry {
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+.log-entry.success { color: var(--jade); }
+.log-entry.warning { color: var(--warning); }
+.log-entry.danger { color: var(--crimson); }
+.log-entry.loot { color: var(--gold); }
+.log-entry.realm { color: var(--violet); font-weight: 600; }
+
+/* ── Tablet & phone (docs/M8_SPEC.md §1) ── */
+.menu-toggle, .log-toggle, .nav-scrim, .log-close { display: none; }
+
+@media (max-width: 1200px) {
+  .app {
+    grid-template-columns: 200px 1fr;
+    grid-template-areas: 'side top' 'side main';
+  }
+  /* The Chronicle becomes a bottom sheet. */
+  .log-panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: min(60vh, 520px);
+    z-index: 45;
+    border-left: none;
+    border-top: 1px solid var(--border);
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+    transform: translateY(105%);
+    transition: transform 0.25s ease;
+  }
+  .app.log-open .log-panel { transform: none; }
+  .log-close { display: inline-block; float: right; }
+  .log-toggle {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 46;
+    width: 50px;
+    height: 50px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 21px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  }
+}
+
+@media (max-width: 760px) {
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'top' 'main';
+    height: 100dvh;
+  }
+  /* The sidebar becomes a slide-out drawer. */
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(280px, 82vw);
+    z-index: 48;
+    padding-top: calc(16px + env(safe-area-inset-top));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
+    transform: translateX(-105%);
+    transition: transform 0.25s ease;
+  }
+  .app.nav-open .sidebar { transform: none; }
+  .app.nav-open .nav-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 47;
+    background: rgba(0, 0, 0, 0.5);
+  }
+  .menu-toggle {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    font-size: 20px;
+  }
+  .topbar {
+    gap: 8px 10px;
+    padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+  }
+  /* The name takes the whole first row beside the menu button; everything else wraps below. */
+  .topbar .who { min-width: 0; flex: 1 1 calc(100% - 60px); }
+  .topbar .who > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Spirit stones and the clock share their own row so the name keeps its width. */
+  .topbar > .gold { order: 4; }
+  .topbar .time-widget { order: 4; margin-left: auto; }
+  .topbar .vitals { order: 5; flex-basis: 100%; max-width: none; }
+  .topbar .current { order: 6; flex-basis: 100%; margin-left: 0; justify-content: space-between; font-size: 13px; }
+  .nav-item { padding: 10px 12px; }
+  .main { padding: 14px 12px calc(90px + env(safe-area-inset-bottom)); }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .page-header h1 { font-size: 22px; }
+  button { min-height: 36px; }
+  button.small { min-height: 30px; }
+  .modal-backdrop { align-items: end; padding: 0; }
+  .modal { border-radius: 14px 14px 0 0; max-height: 92dvh; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+
+/* ── Art (docs/M8_SPEC.md §2) ───────────── */
+.brand .seal-logo { display: block; margin: 0 auto 6px; }
+.nav-item .icon { display: grid; place-items: center; width: 22px; }
+.nav-item .glyph { color: var(--jade); }
+.nav-item.active .glyph { color: var(--gold); }
+.page-icon .glyph { width: 32px; height: 32px; color: var(--jade); }
+.page-icon .realm-emblem { width: 46px; height: 46px; }
+.ornament-divider {
+  display: block;
+  width: 100%;
+  height: 14px;
+  margin: -8px 0 16px;
+  color: var(--gold);
+  opacity: 0.35;
+}
+
+/* ── Shared page bits ──────────────────── */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.page-icon {
+  font-size: 34px;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.section-title {
+  font-family: var(--font-title);
+  font-size: 15px;
+  color: var(--gold);
+  margin: 22px 0 10px;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.card.clickable { cursor: pointer; }
+/* A card that is itself the control. A button brings centred text and its own width from the user
+   agent, neither of which a card wants, and `.card` never reset them — so the stake cards on the
+   Martial Stage have been quietly centring their descriptions. Fixed here rather than per page,
+   because every profession's action card is a button now too. */
+button.card {
+  text-align: left;
+  width: 100%;
+}
+/* A whole card flinching on press is too much movement; the border already answers. */
+button.card:active:not(:disabled) { transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  .card.clickable:hover { border-color: var(--jade-dim); }
+}
+.card.active {
+  border-color: var(--jade);
+  box-shadow: 0 0 0 1px var(--jade-dim), 0 0 18px rgba(79, 191, 159, 0.12);
+}
+/* Locked cards read as inactive through surface and border, not opacity, which would drag text below AA. */
+.card.locked {
+  background: var(--bg-2);
+  border-style: dashed;
+  color: var(--text-dim);
+}
+
+.item-qty {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 12px;
+  margin-right: 10px;
+}
+.item-qty.short { color: var(--crimson); }
+
+.mod-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12.5px;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  font-size: 13px;
+}
+.kv > :nth-child(odd) { color: var(--text-dim); }
+.kv > :nth-child(even) { text-align: right; }
+
+.two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 16px;
+}
+@media (max-width: 1000px) {
+  .two-col { grid-template-columns: 1fr; }
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+/* On a phone a wrapped tab strip is a wall: the Combat region picker measured 246px tall on a
+   375px screen, thirty per cent of it, before a single monster. One scrolling row is ~40px. The
+   strip keeps its edge fade so it is visibly scrollable rather than silently cut off, and the
+   scroll snaps so a tab never comes to rest half off the screen. */
+@media (max-width: 760px) {
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    /* Room for the fade, so the last tab is never hidden under it. */
+    padding-right: 18px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
+  }
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .tabs > * {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+}
+.tabs button.active {
+  border-color: var(--jade);
+  color: var(--jade);
+}
+
+.bank-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 6px;
+  align-content: start;
+}
+.bank-slot {
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--panel);
+}
+.bank-slot.active {
+  border-color: var(--jade);
+}
+.bank-icon {
+  font-size: 26px;
+}
+.bank-qty {
+  position: absolute;
+  right: 5px;
+  bottom: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  text-shadow: 0 1px 2px #000;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: grid;
+  place-items: center;
+  z-index: 50;
+  padding: 16px;
+}
+.modal {
+  width: min(560px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ── Policies (docs/COMPLIANCE.md) ─────── */
+.legal-table {
+  display: grid;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.legal-row {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 2fr 1fr;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--panel);
+  font-size: var(--text-sm);
+}
+.legal-head {
+  background: var(--panel-2);
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .legal-row { grid-template-columns: 1fr; gap: var(--space-1); }
+  .legal-head { display: none; }
+}
+.panel h4 {
+  font-family: var(--font-title);
+  font-size: var(--text-md);
+  margin: var(--space-3) 0 0;
+}
+.panel p { margin: 0; line-height: 1.55; }
+a { color: var(--jade); }
+@media (hover: hover) and (pointer: fine) {
+  a:hover { color: var(--text); }
+}
+.legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: center;
+  font-size: var(--text-xs);
+}
+
+/* A foldable section with a title and a summary line on the right.
+   Shared: the settlement venues use it, and so does the list of companions you have not met. */
+.venue {
+  margin-bottom: var(--space-3, 12px);
+}
+
+.venue > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.venue > summary::-webkit-details-marker {
+  display: none;
+}
+
+.venue-title::before {
+  content: '▸ ';
+  color: var(--text-faint);
+  font-size: 0.8em;
+}
+
+.venue[open] .venue-title::before {
+  content: '▾ ';
+}
+
+.venue-title {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .venue > summary:hover .venue-title::before {
+    color: var(--jade);
+  }
+}
+
+.venue > summary:focus-visible {
+  outline: 2px solid var(--border-strong);
+  outline-offset: 2px;
+}
+
+.venue[open] > summary {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Hints for people you have not run into yet. One line each, because a hint IS one line. */
+.meet-hints {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+
+/* ── Guidance (src/ui/Guidance.tsx) ───────
+   The game explaining itself: a paragraph at the top of a page you have not stood on before, and
+   a card when something opens. Both are one colour — the jade the rest of the UI already uses for
+   "this is available to you" — because a fourth accent hue for teaching text is exactly the kind
+   of thing that made people say there were too many colours. */
+.intro-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--jade-dim);
+  border-radius: var(--radius);
+  max-width: 62ch;
+}
+.intro-card p {
+  margin: 0;
+  color: var(--text-dim);
+  line-height: 1.55;
+}
+.intro-first {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+.intro-first-label {
+  font-size: var(--text-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--jade);
+}
+
+.reveal-list {
+  list-style: none;
+  margin: var(--space-3) 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-height: 46vh;
+  overflow-y: auto;
+}
+.reveal-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--jade-dim);
+  line-height: 1.5;
+}
+
+.opening-dots {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+}
+.opening-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+.opening-dots span.on { background: var(--jade); }
+
+/* ── Spotlight tour (src/ui/Spotlight.tsx) ─
+   The dim is ONE element: a transparent box over the highlighted control with a shadow spread wide
+   enough to cover any screen. That gives a real hole rather than a painted-on one — the control
+   underneath stays clickable, which is the entire point — and it costs one layer instead of four
+   panels whose seams show whenever the target moves.
+
+   pointer-events: none on everything here. The tour points; it does not intercept. */
+.spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+}
+.spotlight-ring {
+  position: fixed;
+  border-radius: 10px;
+  border: 2px solid var(--jade);
+  box-shadow: 0 0 0 9999px rgba(6, 9, 11, 0.84), 0 0 20px rgba(79, 191, 159, 0.45);
+  transition: top 0.25s var(--ease-out), left 0.25s var(--ease-out), width 0.25s var(--ease-out), height 0.25s var(--ease-out);
+}
+/* A step with nothing to point at dims the whole screen instead. */
+.spotlight-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 9, 11, 0.84);
+}
+.spotlight.still .spotlight-ring { transition: none; }
+
+.spotlight-card {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  pointer-events: auto;
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.6);
+  border-color: var(--jade-dim);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+.spotlight-card.centred {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(460px, calc(100vw - 32px));
+}
+.spotlight-card h3 { font-size: var(--text-lg); }
+.spotlight-card .muted { line-height: 1.55; }
+
+.spotlight-dots {
+  display: flex;
+  gap: 6px;
+  margin-top: var(--space-1);
+}
+.spotlight-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+.spotlight-dots span.on { background: var(--jade); }
+
+/* ── The detail picker (src/data/detail.ts) ─ */
+.detail-choices {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+.detail-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  padding: var(--space-3);
+  line-height: 1.5;
+}
+.detail-choice.active {
+  border-color: var(--jade);
+  background: var(--panel-2);
+}
+.detail-choice strong { font-size: var(--text-md); }
+
+/* "You are here", in a fold's summary.
+   Every collapsible section in the game starts closed. The one you would have wanted open says so
+   instead of opening itself, so a shut page is still a page you can read at a glance. */
+.fold-here {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid var(--jade-dim);
+  color: var(--jade);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  vertical-align: 1px;
+}

@@ -1,0 +1,457 @@
+import { MONSTERS } from '../../data/combat';
+import { ITEMS } from '../../data/items';
+import { REALMS } from '../../data/realms';
+import { RIVAL_BY_ID, RIVALS } from '../../data/rivals';
+import { PHYSIQUES } from '../../data/roots';
+import {
+  ENTRY_MIN_HP_PCT,
+  EXPULSION_INJURY_SEC,
+  FLOOR_WEIGHTS,
+  GUARDIAN_SCALE,
+  HERB_FAIL_DAMAGE,
+  MONSTER_SCALE_PER_FLOOR,
+  REALM_FIGHT_MAX_SEC,
+  RIVAL_LOSS_DAMAGE,
+  SAFE_POINT_EVERY,
+  SECRET_REALM_BY_ID,
+  SPRING_HEAL,
+  STELE_MIN_FLOOR,
+  SUPPLY_USES,
+  TRAP_DAMAGE,
+  type FloorType,
+  type SecretRealmDef,
+  type WeightedItem,
+} from '../../data/secretRealms';
+import { pathLevel } from '../modifiers';
+import { chance, randInt, weightedPick } from '../rng';
+import { addStat, type FloorEvent, type GameContext, type GameState, type SecretRealmRun } from '../state';
+import { pillEfficacy, playerStats } from '../stats';
+import { purityCap } from './circulation';
+import { talentMultiplier } from './gates';
+import { addItem, healAmount, itemCount, removeItem } from './inventory';
+import { pronouns } from '../../data/pronouns';
+import { effectiveLuck, luckyRoll } from './luck';
+import { luckCheckOdds } from './opportunities';
+import { fightOdds, monsterDuelStats, simulateFight } from './quickFight';
+import { changeRelation, duelOdds, duelRival, playerDuelStats, rivalCultivation } from './rivals';
+
+// Secret realms & inheritance trials. See docs/M5_SPEC.md §1–2.
+
+// ── Schedule ─────────────────────────────────────────────
+
+export interface RealmSchedule {
+  open: boolean;
+  openingId: number;
+  opensAt: number;
+  closesAt: number;
+}
+
+export function realmSchedule(def: SecretRealmDef, now: number): RealmSchedule {
+  const period = def.periodHours * 3_600_000;
+  const openMs = def.openMinutes * 60_000;
+  const offset = def.offsetHours * 3_600_000;
+  const cycle = Math.floor((now - offset) / period);
+  const start = cycle * period + offset;
+  if (now - start < openMs) return { open: true, openingId: cycle, opensAt: start, closesAt: start + openMs };
+  return { open: false, openingId: cycle + 1, opensAt: start + period, closesAt: start + period + openMs };
+}
+
+export function entryRequirements(g: GameContext, def: SecretRealmDef, now: number): { label: string; met: boolean }[] {
+  const s = g.state;
+  const sched = realmSchedule(def, now);
+  return [
+    { label: `Realm: ${REALMS[def.minRealm].name} to ${REALMS[def.maxRealm].name}`, met: s.player.realm >= def.minRealm && s.player.realm <= def.maxRealm },
+    { label: 'The realm is open', met: sched.open },
+    { label: 'Not yet entered this opening', met: s.secretRealms.entered[def.id] !== sched.openingId },
+    { label: 'Not inside another realm', met: !s.secretRealms.run },
+    { label: 'At least 50% vitality', met: s.player.hp >= playerStats(s, g.mods()).maxHp * ENTRY_MIN_HP_PCT },
+  ];
+}
+
+export function enterSecretRealm(g: GameContext, realmId: string, now: number): boolean {
+  const s = g.state;
+  const def = SECRET_REALM_BY_ID[realmId];
+  if (!def || !entryRequirements(g, def, now).every((r) => r.met)) return false;
+  const sched = realmSchedule(def, now);
+  s.secretRealms.entered[def.id] = sched.openingId;
+  const run: SecretRealmRun = {
+    realmId,
+    openingId: sched.openingId,
+    closesAt: sched.closesAt,
+    floor: 1,
+    hp: s.player.hp,
+    supplies: SUPPLY_USES,
+    bag: {},
+    secured: {},
+    bagStones: 0,
+    securedStones: 0,
+    steleUsed: false,
+    event: { type: 'beast', resolved: false, result: null, success: null },
+  };
+  run.event = pickFloor(g, def, run);
+  s.secretRealms.run = run;
+  addStat(s, 'secretRealmRuns');
+  g.log(`${def.icon} You pass through the seal into the ${def.name}.`, 'realm');
+  return true;
+}
+
+// ── Floors ───────────────────────────────────────────────
+
+function pickFloor(g: GameContext, def: SecretRealmDef, run: SecretRealmRun): FloorEvent {
+  const s = g.state;
+  const base = { resolved: false, result: null, success: null };
+  if (run.floor >= def.floors) return { type: 'guardian', monsterId: def.guardian, ...base };
+  const rivals = RIVALS.filter((r) => {
+    const c = rivalCultivation(s, r);
+    return c.realm >= def.minRealm && c.realm <= def.maxRealm;
+  });
+  const types = (Object.keys(FLOOR_WEIGHTS) as Exclude<FloorType, 'guardian'>[]).filter((t) => {
+    if (t === 'spring') return run.floor > 1;
+    if (t === 'stele') return run.floor >= STELE_MIN_FLOOR && !run.steleUsed;
+    if (t === 'rival') return rivals.length > 0;
+    return true;
+  });
+  const type = weightedPick(s.rng, types, (t) => FLOOR_WEIGHTS[t]);
+  if (type === 'beast') return { type, monsterId: def.monsters[randInt(s.rng, 0, def.monsters.length - 1)], ...base };
+  if (type === 'rival') return { type, rivalId: rivals[randInt(s.rng, 0, rivals.length - 1)].id, ...base };
+  return { type, ...base };
+}
+
+export function currentRealm(state: GameState): SecretRealmDef | null {
+  return state.secretRealms.run ? SECRET_REALM_BY_ID[state.secretRealms.run.realmId] : null;
+}
+
+function maxHp(g: GameContext): number {
+  return playerStats(g.state, g.mods()).maxHp;
+}
+
+function treasureDifficulty(floor: number): number {
+  return Math.min(0.8, 0.35 + floor * 0.02);
+}
+
+/** Beasts grow stronger floor by floor; the guardian (already a boss) has its own fixed multiplier. */
+function monsterScale(floor: number, guardian: boolean): number {
+  return guardian ? GUARDIAN_SCALE : 1 + MONSTER_SCALE_PER_FLOOR * (floor - 1);
+}
+
+export interface FloorChoice {
+  id: string;
+  label: string;
+  odds: number | null;
+  detail?: string;
+}
+
+export function floorChoices(g: GameContext): FloorChoice[] {
+  const s = g.state;
+  const run = s.secretRealms.run;
+  const def = currentRealm(s);
+  if (!run || !def) return [];
+  const ev = run.event;
+  if (ev.resolved) {
+    return [
+      ...(run.floor < def.floors ? [{ id: 'deeper', label: `Push deeper to floor ${run.floor + 1}`, odds: null }] : []),
+      { id: 'leave', label: 'Leave with your treasures', odds: null },
+    ];
+  }
+  const luck = effectiveLuck(s, g.mods());
+  const fight = (monsterId: string, guardian: boolean) =>
+    fightOdds(playerDuelStats(g), run.hp, monsterDuelStats(MONSTERS[monsterId], monsterScale(run.floor, guardian)), REALM_FIGHT_MAX_SEC);
+  switch (ev.type) {
+    case 'beast':
+      return [
+        { id: 'fight', label: `Fight the ${MONSTERS[ev.monsterId!].name}`, odds: fight(ev.monsterId!, false) },
+        { id: 'sneak', label: 'Sneak past', odds: luckCheckOdds(luck, 0.4 + run.floor * 0.03), detail: 'Failure forces the fight' },
+      ];
+    case 'herbs':
+      return [
+        { id: 'gather', label: 'Gather the herbs', odds: luckCheckOdds(luck, 0.3), detail: 'Failure: thorns for 15% vitality' },
+        { id: 'skip', label: 'Move on', odds: null },
+      ];
+    case 'treasure':
+      return [
+        { id: 'search', label: 'Search the chamber', odds: luckCheckOdds(luck, treasureDifficulty(run.floor)), detail: 'Failure: a trap for 25% vitality' },
+        { id: 'skip', label: 'Leave it', odds: null },
+      ];
+    case 'spring':
+      return [{ id: 'rest', label: 'Rest in the spring', odds: null, detail: '+40% vitality, +3 purity' }];
+    case 'stele':
+      return [
+        { id: 'trial', label: 'Take the inheritance trial', odds: null },
+        { id: 'skip', label: 'Walk past the stele', odds: null },
+      ];
+    case 'rival':
+      return [
+        { id: 'duel', label: `Duel ${RIVAL_BY_ID[ev.rivalId!].name} for ${pronouns(RIVAL_BY_ID[ev.rivalId!].gender).their} haul`, odds: duelOdds(g, ev.rivalId!) },
+        { id: 'skip', label: `Avoid ${pronouns(RIVAL_BY_ID[ev.rivalId!].gender).them}`, odds: null },
+      ];
+    case 'guardian':
+      return [
+        { id: 'fight', label: `Challenge the guardian, ${MONSTERS[ev.monsterId!].name}`, odds: fight(ev.monsterId!, true) },
+        { id: 'leave', label: 'Leave with your treasures', odds: null },
+      ];
+  }
+}
+
+function giveBag(run: SecretRealmRun, itemId: string, qty: number): void {
+  run.bag[itemId] = (run.bag[itemId] ?? 0) + qty;
+}
+
+function rollWeighted(g: GameContext, table: WeightedItem[], bonusQty = 0): { itemId: string; qty: number } {
+  const pick = weightedPick(g.state.rng, table, (e) => e.weight);
+  return { itemId: pick.itemId, qty: randInt(g.state.rng, pick.min, pick.max) + bonusQty };
+}
+
+function passLuck(g: GameContext, difficulty: number): boolean {
+  return luckyRoll(g.state.rng, effectiveLuck(g.state, g.mods())) >= difficulty;
+}
+
+function hurt(g: GameContext, run: SecretRealmRun, pct: number): boolean {
+  run.hp -= maxHp(g) * pct;
+  return run.hp > 0;
+}
+
+type FightOutcome = 'won' | 'withdrew' | 'ejected';
+
+/** Dying ejects you; a fight you cannot finish in time means withdrawing empty-handed. */
+function resolveFight(g: GameContext, def: SecretRealmDef, run: SecretRealmRun, monsterId: string, guardian: boolean): FightOutcome {
+  const s = g.state;
+  const m = MONSTERS[monsterId];
+  const enemy = monsterDuelStats(m, monsterScale(run.floor, guardian));
+  const r = simulateFight(s.rng, playerDuelStats(g), run.hp, enemy, enemy.maxHp, REALM_FIGHT_MAX_SEC);
+  run.hp = r.playerHp;
+  if (r.died) {
+    eject(g, `The ${m.name} strikes you down.`);
+    return 'ejected';
+  }
+  if (!r.won) {
+    run.event.success = false;
+    run.event.result = `You cannot overcome the ${m.name} and withdraw, wounded but alive.`;
+    return 'withdrew';
+  }
+  if (guardian) {
+    const prize = rollWeighted(g, def.guardianLoot);
+    giveBag(run, prize.itemId, prize.qty);
+    run.bagStones += Math.round(m.spiritStones[1] * 2);
+    run.event.result = `The guardian falls! Its treasure is yours: ${prize.qty}× ${ITEMS[prize.itemId].name}.`;
+  } else {
+    const bonus = 1 + 0.05 * run.floor;
+    const found: string[] = [];
+    for (const l of m.loot) {
+      if (!chance(s.rng, Math.min(1, l.chance * bonus))) continue;
+      const qty = randInt(s.rng, l.min, l.max);
+      giveBag(run, l.itemId, qty);
+      found.push(`${qty}× ${ITEMS[l.itemId].name}`);
+    }
+    run.bagStones += Math.round(((m.spiritStones[0] + m.spiritStones[1]) / 2) * (1 + 0.1 * run.floor));
+    run.event.result = `You defeat the ${m.name}${found.length ? ` and take ${found.join(', ')}` : ''}.`;
+  }
+  return 'won';
+}
+
+function resolveTrial(g: GameContext, def: SecretRealmDef, run: SecretRealmRun): void {
+  const s = g.state;
+  run.steleUsed = true;
+  addStat(s, 'inheritanceTrials');
+  const luck = effectiveLuck(s, g.mods());
+  const kind = (['heart', 'path', 'talent'] as const)[randInt(s.rng, 0, 2)];
+  let passed = false;
+  let name = '';
+  if (kind === 'heart') {
+    name = 'Trial of the Heart';
+    passed = s.player.daoHeart + luckyRoll(s.rng, luck) * 30 >= 75;
+  } else if (kind === 'path') {
+    name = 'Trial of the Path';
+    const me = playerDuelStats(g);
+    const echo = { ...me, maxHp: me.maxHp * 1.1, attack: me.attack * 1.1 };
+    passed = pathLevel(s, s.player.activePath) >= 10 + 10 * s.player.realm && simulateFight(s.rng, me, me.maxHp, echo, echo.maxHp, REALM_FIGHT_MAX_SEC).won;
+  } else {
+    name = 'Trial of Talent';
+    passed = luckyRoll(s.rng, luck) * talentMultiplier(s) >= 0.85;
+  }
+
+  if (!passed) {
+    if (kind === 'heart') s.player.daoHeart = Math.max(0, s.player.daoHeart - 2);
+    if (kind === 'path') hurt(g, run, 0.2);
+    run.event.success = false;
+    run.event.result = `${name}: the inheritance judges you unworthy.`;
+    return;
+  }
+
+  addStat(s, 'inheritancesWon');
+  run.event.success = true;
+  if (kind === 'talent' && !s.player.physique) {
+    const physique = weightedPick(s.rng, PHYSIQUES, (p) => p.weight);
+    s.player.physique = physique.id;
+    g.invalidate();
+    run.event.result = `${name}: the inheritance reshapes your body. You awaken the ${physique.name}!`;
+    g.log(`Your body awakens: ${physique.name}!`, 'realm');
+    return;
+  }
+  const prize = rollWeighted(g, def.inheritance);
+  // An inheritance can never be lost.
+  run.secured[prize.itemId] = (run.secured[prize.itemId] ?? 0) + prize.qty;
+  run.event.result = `${name}: you are deemed worthy and receive ${ITEMS[prize.itemId].name}.`;
+  g.log(`Inheritance received: ${ITEMS[prize.itemId].name}!`, 'loot');
+}
+
+function useSupplies(g: GameContext, run: SecretRealmRun): void {
+  const s = g.state;
+  const id = s.autoHeal.itemId;
+  const max = maxHp(g);
+  while (id && run.supplies > 0 && run.hp < max * 0.5 && itemCount(s, id) > 0 && healAmount(id) > 0) {
+    const pill = ITEMS[id].pill;
+    removeItem(s, id, 1);
+    run.hp = Math.min(max, run.hp + healAmount(id) * (pill ? pillEfficacy(s.player.toxicity, g.mods()) : 1));
+    if (pill) s.player.toxicity += pill.toxicity;
+    run.supplies--;
+  }
+}
+
+function secureBag(run: SecretRealmRun): void {
+  for (const [id, qty] of Object.entries(run.bag)) run.secured[id] = (run.secured[id] ?? 0) + qty;
+  run.bag = {};
+  run.securedStones += run.bagStones;
+  run.bagStones = 0;
+}
+
+function finishRun(g: GameContext, run: SecretRealmRun, reason: string, kind: 'success' | 'warning' | 'danger'): void {
+  const s = g.state;
+  for (const [id, qty] of Object.entries(run.secured)) addItem(s, id, qty);
+  s.spiritStones += run.securedStones;
+  s.player.hp = Math.max(1, Math.min(maxHp(g), run.hp));
+  const haul = Object.entries(run.secured).map(([id, qty]) => `${qty}× ${ITEMS[id].name}`);
+  g.log(`${reason} Haul: ${run.securedStones.toLocaleString()} spirit stones${haul.length ? `, ${haul.join(', ')}` : ''}.`, kind);
+  s.secretRealms.run = null;
+}
+
+export function exitRealm(g: GameContext, reason: string): void {
+  const run = g.state.secretRealms.run;
+  if (!run) return;
+  secureBag(run);
+  finishRun(g, run, reason, 'success');
+}
+
+function eject(g: GameContext, reason: string): void {
+  const s = g.state;
+  const run = s.secretRealms.run;
+  if (!run) return;
+  const lost = Object.keys(run.bag).length + (run.bagStones > 0 ? 1 : 0);
+  run.bag = {};
+  run.bagStones = 0;
+  run.hp = Math.max(1, run.hp);
+  s.buffs = s.buffs.filter((b) => b.id !== 'expulsionWounds');
+  s.buffs.push({
+    id: 'expulsionWounds', name: 'Expulsion Wounds', kind: 'injury', remainingSec: EXPULSION_INJURY_SEC,
+    modifiers: [{ key: 'cultivationPct', value: -20 }, { key: 'attackPct', value: -10 }],
+  });
+  g.invalidate();
+  addStat(s, 'secretRealmEjections');
+  finishRun(g, run, `${reason} The realm hurls you out${lost ? ', and your unsecured bag is lost' : ''}.`, 'danger');
+}
+
+export function chooseFloor(g: GameContext, choiceId: string, now: number): void {
+  const s = g.state;
+  const run = s.secretRealms.run;
+  const def = currentRealm(s);
+  if (!run || !def) return;
+  if (now >= run.closesAt) {
+    exitRealm(g, 'The realm closes and spits you out, clutching your bag.');
+    return;
+  }
+  const ev = run.event;
+
+  if (ev.resolved) {
+    if (choiceId === 'leave') exitRealm(g, `You step out of the ${def.name}.`);
+    if (choiceId === 'deeper' && run.floor < def.floors) {
+      run.floor++;
+      run.event = pickFloor(g, def, run);
+      const best = s.secretRealms.bestFloor;
+      best[def.id] = Math.max(best[def.id] ?? 0, run.floor);
+    }
+    return;
+  }
+
+  const max = maxHp(g);
+  switch (`${ev.type}:${choiceId}`) {
+    case 'beast:fight':
+      if (resolveFight(g, def, run, ev.monsterId!, false) === 'ejected') return;
+      break;
+    case 'beast:sneak':
+      if (passLuck(g, 0.4 + run.floor * 0.03)) ev.result = 'You slip past unseen.';
+      else if (resolveFight(g, def, run, ev.monsterId!, false) === 'ejected') return;
+      else ev.result = `It notices you! ${ev.result}`;
+      break;
+    case 'herbs:gather':
+      if (passLuck(g, 0.3)) {
+        const herb = rollWeighted(g, def.herbs, Math.floor(run.floor / 3));
+        giveBag(run, herb.itemId, herb.qty);
+        ev.result = `You gather ${herb.qty}× ${ITEMS[herb.itemId].name}.`;
+      } else {
+        ev.result = 'Poisoned thorns tear at you.';
+        if (!hurt(g, run, HERB_FAIL_DAMAGE)) return eject(g, ev.result);
+      }
+      break;
+    case 'treasure:search':
+      if (passLuck(g, treasureDifficulty(run.floor))) {
+        const t = rollWeighted(g, def.treasures);
+        giveBag(run, t.itemId, t.qty);
+        ev.result = `Hidden in the dust: ${t.qty}× ${ITEMS[t.itemId].name}!`;
+      } else {
+        ev.result = 'A trap formation erupts around you.';
+        if (!hurt(g, run, TRAP_DAMAGE)) return eject(g, ev.result);
+      }
+      break;
+    case 'spring:rest':
+      run.hp = Math.min(max, run.hp + max * SPRING_HEAL);
+      s.circulation.purity = Math.min(purityCap(g), s.circulation.purity + 3);
+      ev.result = 'The spring’s qi soaks into your wounds.';
+      break;
+    case 'stele:trial':
+      resolveTrial(g, def, run);
+      if (run.hp <= 0) return eject(g, 'The trial’s backlash is too much.');
+      break;
+    case 'rival:duel': {
+      const rival = RIVAL_BY_ID[ev.rivalId!];
+      if (duelRival(g, rival.id).won) {
+        const t = rollWeighted(g, def.treasures);
+        giveBag(run, t.itemId, t.qty);
+        changeRelation(g, rival.id, -5);
+        ev.result = `You best ${rival.name} and take ${t.qty}× ${ITEMS[t.itemId].name} from ${pronouns(rival.gender).their} haul.`;
+      } else {
+        changeRelation(g, rival.id, 2);
+        ev.result = `${rival.name} bests you.`;
+        if (!hurt(g, run, RIVAL_LOSS_DAMAGE)) return eject(g, ev.result);
+      }
+      break;
+    }
+    case 'guardian:fight': {
+      const outcome = resolveFight(g, def, run, ev.monsterId!, true);
+      if (outcome === 'ejected') return;
+      if (outcome === 'won') {
+        s.secretRealms.clears[def.id] = (s.secretRealms.clears[def.id] ?? 0) + 1;
+        addStat(s, 'secretRealmClears');
+        exitRealm(g, `${ev.result} The ${def.name} is conquered.`);
+        return;
+      }
+      break;
+    }
+    case 'guardian:leave':
+      exitRealm(g, `You leave the guardian undisturbed and step out of the ${def.name}.`);
+      return;
+    default:
+      ev.result = 'You move on.';
+  }
+
+  ev.resolved = true;
+  if (ev.success === null) ev.success = true;
+  useSupplies(g, run);
+  if (run.floor % SAFE_POINT_EVERY === 0) {
+    secureBag(run);
+    ev.result = `${ev.result} This is a safe point, your bag is secured.`;
+  }
+}
+
+export function checkRealmClosing(g: GameContext, now: number): void {
+  const run = g.state.secretRealms.run;
+  if (run && now >= run.closesAt) exitRealm(g, 'The realm closes and spits you out, clutching your bag.');
+}

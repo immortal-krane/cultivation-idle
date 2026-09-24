@@ -1,0 +1,270 @@
+import { ITEMS } from '../../data/items';
+import { awakeningChance, ROOT_AWAKENINGS } from '../../data/physiques';
+import { PHYSIQUES } from '../../data/roots';
+import { REALMS } from '../../data/realms';
+import { ROOT_GRADES } from '../../data/roots';
+import { chance, nextFloat, type RngState } from '../rng';
+import { addStat, type GameContext, type GameState } from '../state';
+import { pillEfficacy, playerStats } from '../stats';
+import { PERMANENT_SEC } from './circulation';
+import { damageReduction } from './combat';
+import { onPartnerTribulation, partnerDef, tribulationAbsorb } from './companions';
+import { gainInsight } from './dao';
+import { healAmount as itemHealAmount, itemCount, removeItem } from './inventory';
+import { karmaHeartDemonBonus, karmaTribulationMult } from './karma';
+import { effectiveLuck, luckyRoll } from './luck';
+
+export const TALISMAN_ID = 'lightning_warding_talisman';
+export const TALISMAN_ABSORB = 0.4;
+export const BODY_PATH_ABSORB = 0.15;
+export const BOLT_REGEN_PCT = 3;
+export const BOLT_GROWTH = 0.22;
+export const MAX_RESIST = 0.75;
+export const REFINEMENT_HP_PCT = 0.5;
+/** Between bolts there is only time to swallow a few pills (M7 balance pass: unlimited heals trivialised tribulations). */
+export const TRIBULATION_MAX_HEALS = 3;
+
+export interface BoltResult {
+  index: number;
+  damage: number;
+  talisman: boolean;
+  healed: number;
+  hpAfter: number;
+}
+
+export interface TribulationReport {
+  realmName: string;
+  maxHp: number;
+  startHp: number;
+  bolts: BoltResult[];
+  totalBolts: number;
+  survivedLightning: boolean;
+  heartDemon: { resolve: number; demon: number; passed: boolean } | null;
+  success: boolean;
+  /** Your Dao companion, if one stood beside you. */
+  companion: { name: string; absorbPct: number } | null;
+}
+
+interface Setup {
+  maxHp: number;
+  hp: number;
+  resist: number;
+  mitigation: number;
+  rootMult: number;
+  bodyAbsorb: number;
+  talismans: number;
+  healId: string | null;
+  healAmount: number;
+  heals: number;
+  healThresholdPct: number;
+  luck: number;
+  power: number;
+  bolts: number;
+  /** Share of each bolt your Dao companion takes. */
+  companionAbsorb: number;
+}
+
+function setup(g: GameContext, targetRealm: number): Setup {
+  const s = g.state;
+  const mods = g.mods();
+  const stats = playerStats(s, mods);
+  const trib = REALMS[targetRealm].tribulation!;
+  const realm = s.player.realm;
+  const drPhys = damageReduction(stats.defense.physical, realm);
+  const drQi = damageReduction(stats.defense.qi, realm);
+  const healId = itemHealAmount(s.autoHeal.itemId) > 0 ? s.autoHeal.itemId : null;
+  const healEach = healId ? itemHealAmount(healId) * (ITEMS[healId].pill ? pillEfficacy(s.player.toxicity, mods) : 1) : 0;
+  return {
+    maxHp: stats.maxHp,
+    hp: Math.max(1, s.player.hp),
+    resist: Math.min(MAX_RESIST, mods.tribulationResistPct / 100),
+    mitigation: 0.5 * ((drPhys + drQi) / 2),
+    rootMult: ROOT_GRADES[s.player.root.grade].tribulationMult,
+    bodyAbsorb: s.player.activePath === 'quan' ? BODY_PATH_ABSORB : 0,
+    talismans: itemCount(s, TALISMAN_ID),
+    healId,
+    healAmount: healEach,
+    heals: healId ? Math.min(TRIBULATION_MAX_HEALS, itemCount(s, healId)) : 0,
+    healThresholdPct: s.autoHeal.thresholdPct,
+    luck: effectiveLuck(s, mods),
+    power: trib.power * karmaTribulationMult(s.player.karma),
+    bolts: trib.bolts,
+    companionAbsorb: tribulationAbsorb(s),
+  };
+}
+
+/** Pure lightning simulation. Returns the bolt log and how many consumables were used. */
+function simulateLightning(rng: RngState, st: Setup) {
+  let hp = st.hp;
+  let talismans = st.talismans;
+  let heals = st.heals;
+  const bolts: BoltResult[] = [];
+  for (let i = 0; i < st.bolts; i++) {
+    const variance = 0.85 + 0.3 * (1 - luckyRoll(rng, st.luck));
+    let damage = st.power * st.rootMult * (1 + BOLT_GROWTH * i) * variance * (1 - st.resist) * (1 - st.mitigation) * (1 - st.bodyAbsorb) * (1 - st.companionAbsorb);
+    const talisman = talismans > 0;
+    if (talisman) {
+      damage *= 1 - TALISMAN_ABSORB;
+      talismans--;
+    }
+    hp -= damage;
+    let healed = 0;
+    if (hp > 0 && i < st.bolts - 1) {
+      healed += (st.maxHp * BOLT_REGEN_PCT) / 100;
+      if (heals > 0 && hp + healed < (st.maxHp * st.healThresholdPct) / 100) {
+        healed += st.healAmount;
+        heals--;
+      }
+      healed = Math.min(healed, st.maxHp - hp);
+      hp += healed;
+    }
+    bolts.push({ index: i, damage: Math.round(damage), talisman, healed: Math.round(healed), hpAfter: Math.max(0, Math.round(hp)) });
+    if (hp <= 0) break;
+  }
+  return { bolts, survived: hp > 0, talismansUsed: st.talismans - talismans, healsUsed: st.heals - heals };
+}
+
+function heartDemonCheck(rng: RngState, state: GameState, luck: number, resistMod: number) {
+  const c = state.circulation;
+  const resolve = state.player.daoHeart * 0.6 + c.purity * 0.2 + luckyRoll(rng, luck) * 20 + resistMod;
+  const demon = 35 + c.flaws * 8 + state.player.deviations * 4 + karmaHeartDemonBonus(state.player.karma) + nextFloat(rng) * 25;
+  return { resolve: Math.round(resolve), demon: Math.round(demon), passed: resolve >= demon };
+}
+
+/** Monte Carlo survival estimate. Uses a private RNG so previews never change the game's rolls. */
+export function estimateTribulation(g: GameContext, targetRealm: number, runs = 400): { lightning: number; overall: number } {
+  const st = setup(g, targetRealm);
+  const rng = { seed: 0x5eed ^ (g.state.player.realm * 7919) };
+  const trib = REALMS[targetRealm].tribulation!;
+  let lightning = 0;
+  let overall = 0;
+  for (let i = 0; i < runs; i++) {
+    const sim = simulateLightning(rng, st);
+    if (!sim.survived) continue;
+    lightning++;
+    if (!trib.heartDemon || heartDemonCheck(rng, g.state, st.luck, g.mods().heartDemonResist).passed) overall++;
+  }
+  return { lightning: lightning / runs, overall: overall / runs };
+}
+
+export function runTribulation(g: GameContext, targetRealm: number): TribulationReport {
+  const s = g.state;
+  const p = s.player;
+  const target = REALMS[targetRealm];
+  const st = setup(g, targetRealm);
+  g.log(`Dark clouds gather. The Heavenly Lightning Tribulation of ${target.name} descends, ${st.bolts} bolts!`, 'realm');
+
+  const sim = simulateLightning(s.rng, st);
+  removeItem(s, TALISMAN_ID, sim.talismansUsed);
+  if (st.healId && sim.healsUsed > 0) {
+    removeItem(s, st.healId, sim.healsUsed);
+    p.toxicity += (ITEMS[st.healId].pill?.toxicity ?? 0) * sim.healsUsed;
+  }
+
+  const survivedBolts = sim.survived ? sim.bolts.length : sim.bolts.length - 1;
+  if (survivedBolts > 0) {
+    p.lightningRefinement += survivedBolts;
+    gainInsight(g, 'lightning', 40 * survivedBolts * targetRealm);
+    // Heaven's lightning is the classic moment a body changes into something else.
+    tryRootAwakening(g, survivedBolts);
+    g.invalidate();
+  }
+  addStat(s, 'boltsSurvived', survivedBolts);
+
+  const report: TribulationReport = {
+    realmName: target.name,
+    maxHp: st.maxHp,
+    startHp: Math.round(st.hp),
+    bolts: sim.bolts,
+    totalBolts: st.bolts,
+    survivedLightning: sim.survived,
+    heartDemon: null,
+    success: false,
+    companion: st.companionAbsorb > 0 ? { name: partnerDef(s)!.name, absorbPct: st.companionAbsorb } : null,
+  };
+
+  if (!sim.survived) {
+    failTribulation(g, `Bolt ${sim.bolts.length} of ${st.bolts} strikes you down.`);
+    onPartnerTribulation(g, false);
+    return report;
+  }
+  p.hp = Math.max(1, sim.bolts[sim.bolts.length - 1]?.hpAfter ?? p.hp);
+
+  if (target.tribulation?.heartDemon) {
+    g.log('The lightning fades, and your heart demon steps out of the silence.', 'warning');
+    report.heartDemon = heartDemonCheck(s.rng, s, st.luck, g.mods().heartDemonResist);
+    if (!report.heartDemon.passed) {
+      failHeartDemon(g);
+      onPartnerTribulation(g, false);
+      return report;
+    }
+    g.log('You look your heart demon in the eye, and it dissolves.', 'success');
+    p.daoHeart = Math.min(100, p.daoHeart + 5);
+  }
+
+  report.success = true;
+  addStat(s, 'tribulationsSurvived');
+  onPartnerTribulation(g, true);
+  return report;
+}
+
+function failTribulation(g: GameContext, reason: string): void {
+  const s = g.state;
+  const p = s.player;
+  p.hp = 1;
+  p.cultivation *= 0.5;
+  p.daoHeart = Math.max(0, p.daoHeart - 5);
+  s.circulation.phase = 'accumulate';
+  s.circulation.stability = 0;
+  s.buffs = s.buffs.filter((b) => b.id !== 'grievousInjury');
+  s.buffs.push({
+    id: 'grievousInjury', name: 'Grievous Injury', kind: 'injury', remainingSec: 7200,
+    modifiers: [{ key: 'cultivationPct', value: -60 }, { key: 'attackPct', value: -30 }],
+  });
+  addStat(s, 'tribulationsFailed');
+  g.log(`${reason} You survive, barely, your base shattered and your body scorched.`, 'danger');
+  g.invalidate();
+}
+
+function failHeartDemon(g: GameContext): void {
+  const s = g.state;
+  s.player.cultivation *= 0.7;
+  s.circulation.phase = 'accumulate';
+  s.circulation.stability = 0;
+  s.buffs = s.buffs.filter((b) => b.id !== 'heartDemon');
+  s.buffs.push({ id: 'heartDemon', name: 'Heart Demon', kind: 'state', remainingSec: PERMANENT_SEC, modifiers: [{ key: 'cultivationPct', value: -25 }] });
+  addStat(s, 'tribulationsFailed');
+  g.log('Your heart demon overwhelms you. It will haunt your cultivation until cleansed (Heart-Calming Pill).', 'danger');
+  g.invalidate();
+}
+
+/** What a tribulation would consume, for the preview panel. */
+export function tribulationSupplies(state: GameState): { talismans: number } {
+  return { talismans: itemCount(state, TALISMAN_ID) };
+}
+
+
+/**
+ * A rare, root-gated awakening. Surviving heaven's lightning is the one moment a body is open
+ * enough to become something it was not born as. It is deliberately unlikely: the point is that it
+ * happens to somebody once, not that it is a plan.
+ */
+export function tryRootAwakening(g: GameContext, bolts: number): string | null {
+  const s = g.state;
+  if (s.player.physique) return null; // you only get one innate body
+  const roots = new Set(s.player.root.elements.map((e) => e.element as string));
+
+  for (const a of ROOT_AWAKENINGS) {
+    if (!a.requires.every((el) => roots.has(el))) continue;
+    const per = awakeningChance(a.chance, effectiveLuck(s, g.mods()));
+    // Each bolt you stood through is another chance.
+    if (!chance(s.rng, 1 - Math.pow(1 - per, bolts))) continue;
+
+    s.player.physique = a.physiqueId;
+    const def = PHYSIQUES.find((x) => x.id === a.physiqueId);
+    g.log(`✨ ${a.omen} You have awakened the ${def?.name ?? 'an innate physique'}.`, 'realm');
+    g.invalidate();
+    return a.physiqueId;
+  }
+  return null;
+}

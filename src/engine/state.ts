@@ -1,0 +1,943 @@
+import type { FireMode } from '../data/crafting';
+import type { PaceId } from '../data/cycles';
+import type { DailyStat } from '../data/daily';
+import type { DaoId } from '../data/daos';
+import type { FloorType } from '../data/secretRealms';
+import { MAX_COMPANIONS, MAX_INCUBATORS } from '../data/beasts';
+import { FORMATION_SLOTS_MAX } from '../data/formations';
+import { MAX_WORKERS } from '../data/puppets';
+import type { Gender } from '../data/pronouns';
+import type { Duty } from '../data/ownSect';
+import { HOME_REGION } from '../data/map';
+import { RIVALS } from '../data/rivals';
+import type { Alignment } from '../data/sects';
+import { treasureSlots } from '../data/treasures';
+import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
+import type { RngState } from './rng';
+
+export const SAVE_VERSION = 21;
+
+/**
+ * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
+ * allocated once and topped up on load. A slot the array cannot hold is a slot silently wasted.
+ */
+export const MAX_TREASURE_SLOTS = treasureSlots(5) + 2;
+
+export interface CompanionsState {
+  /** Wandering candidates met through opportunities (rivals are always known). */
+  met: string[];
+  affinity: Record<string, number>;
+  /** Local date of the last gift / time together, per candidate. */
+  giftDate: Record<string, string>;
+  timeDate: Record<string, string>;
+  partner: string | null;
+  bond: number;
+  vowAt: number | null;
+  dualCultivation: boolean;
+  /** Candidates whose bond you broke; they never accept another vow. */
+  exes: string[];
+}
+
+export interface PastLife {
+  life: number;
+  name: string;
+  realm: number;
+  stage: number;
+  cause: 'oldAge' | 'voluntary';
+  imprints: number;
+  ageYears: number;
+  endedAt: number;
+  breakdown: { label: string; value: number }[];
+}
+
+export interface LegacyState {
+  /** Lives completed. */
+  lives: number;
+  /** Unspent Dao Imprints. */
+  imprints: number;
+  totalImprints: number;
+  perks: Record<string, number>;
+  /** Achievement id → epoch ms unlocked. */
+  achievements: Record<string, number>;
+  pastLives: PastLife[];
+  /** Set when the current life has ended; the rebirth screen shows until the next life begins. */
+  ending: PastLife | null;
+  /** Highest realm reached in any earlier life. */
+  highestRealm: number;
+}
+
+export interface CodexState {
+  /** Base item id → quantity ever obtained. */
+  items: Record<string, number>;
+  techniques: Record<string, number>;
+  beasts: Record<string, number>;
+}
+
+export interface AbodeState {
+  location: string;
+  rooms: Record<string, number>;
+}
+
+export interface BeastInstance {
+  uid: number;
+  species: string;
+  xp: number;
+}
+
+export interface BeastsState {
+  owned: BeastInstance[];
+  nextUid: number;
+  incubators: ({ eggItem: string; progressSec: number } | null)[];
+  /** Beast uids per companion slot. */
+  companions: (number | null)[];
+}
+
+export interface WorkerPuppetState {
+  /** Puppet item id installed in this slot. */
+  puppet: string | null;
+  actionId: string | null;
+  progressSec: number;
+}
+
+export interface PuppetsState {
+  workers: WorkerPuppetState[];
+  combat: string | null;
+}
+
+export interface DivinationState {
+  mansions: Record<string, number>;
+  /** Local date of the last fortune reroll. */
+  rerollDate: string;
+}
+
+export interface FloorEvent {
+  type: FloorType;
+  monsterId?: string;
+  rivalId?: string;
+  resolved: boolean;
+  result: string | null;
+  success: boolean | null;
+}
+
+export interface SecretRealmRun {
+  realmId: string;
+  openingId: number;
+  /** Epoch ms when this opening closes. */
+  closesAt: number;
+  floor: number;
+  hp: number;
+  supplies: number;
+  bag: Record<string, number>;
+  secured: Record<string, number>;
+  bagStones: number;
+  securedStones: number;
+  steleUsed: boolean;
+  event: FloorEvent;
+}
+
+export interface SecretRealmsState {
+  /** Opening id last entered, per realm. */
+  entered: Record<string, number>;
+  run: SecretRealmRun | null;
+  bestFloor: Record<string, number>;
+  clears: Record<string, number>;
+}
+
+export interface WorldBossState {
+  bossId: string | null;
+  hp: number;
+  maxHp: number;
+  spawnedAt: number;
+  lastWorldTick: number;
+  playerDamage: number;
+  attemptsDate: string;
+  attempts: number;
+  slainAt: number | null;
+  claimed: boolean;
+  kills: number;
+}
+
+export interface SectWarState {
+  week: number;
+  weekMerit: number;
+  date: string;
+  battles: number;
+  wins: number;
+  totalMerit: number;
+}
+
+export type MissionType = 'hunt' | 'gather' | 'deliver' | 'cultivate' | 'dungeon';
+
+export interface MissionState {
+  uid: number;
+  type: MissionType;
+  /** Monster id, item id or dungeon id (empty for cultivate). */
+  target: string;
+  qty: number;
+  /** Stats counter measured for progress (null for deliveries, which check storage). */
+  stat: string | null;
+  base: number;
+  contribution: number;
+  stones: number;
+}
+
+export interface SectState {
+  id: string | null;
+  rank: number;
+  contribution: number;
+  totalContribution: number;
+  /** Sects you have left; they will never take you back. */
+  left: string[];
+  missions: MissionState[];
+  nextMissionUid: number;
+  /** In-game month index of the last stipend. */
+  stipendMonth: number;
+  /** Local date of the last tournament. */
+  tournamentDate: string;
+  /**
+   * Highest floor of the Scripture Pavilion you may climb to, 1..PAVILION_FLOORS.
+   *
+   * Per character rather than per sect: what you were permitted to read is something you earned,
+   * and leaving for another sect does not unlearn it — but the new sect's pavilion is its own
+   * building, so the floor travels with you and the shelves do not.
+   */
+  pavilionFloor: number;
+}
+
+export interface RivalState {
+  relation: number;
+  wins: number;
+  losses: number;
+  /** Cumulative fraction by which the rival's progress has been set back. */
+  setback: number;
+}
+
+export interface EnemyEffects {
+  venom: number;
+  suppressPct: number;
+  suppressSec: number;
+  shredPct: number;
+  shredSec: number;
+  dots: { mult: number; remainingSec: number }[];
+}
+
+export interface DungeonRecord {
+  clears: number;
+  fastestSec: number | null;
+  firstClearClaimed: boolean;
+}
+
+export interface CraftingState {
+  furnace: string | null;
+  hammer: string | null;
+  flame: string | null;
+  fireMode: FireMode;
+}
+
+export interface PlotState {
+  crop: string | null;
+  growthSec: number;
+  fertilized: boolean;
+}
+
+export interface FormationState {
+  /** Installed disc item ids per cave abode slot. */
+  slots: (string | null)[];
+  /** False when upkeep could not be paid. */
+  powered: boolean;
+}
+
+export interface SpiritRoot {
+  grade: RootGrade;
+  elements: { element: Element; purity: number }[];
+}
+
+export interface Buff {
+  id: string;
+  name: string;
+  /** 'state' buffs (e.g. Unsettled Realm, Heart Demon) do not expire with time. */
+  kind: 'pill' | 'technique' | 'injury' | 'state';
+  modifiers: Modifier[];
+  remainingSec: number;
+}
+
+export type ActionState =
+  | { type: 'meditate' }
+  | { type: 'contemplate'; daoId: DaoId }
+  | { type: 'temper'; progressSec: number }
+  | { type: 'skill'; actionId: string; progressSec: number }
+  | { type: 'combat'; regionId: string; monsterId: string }
+  | { type: 'dungeon'; dungeonId: string; index: number };
+
+export interface CombatState {
+  monsterId: string;
+  enemyHp: number;
+  enemyAttackTimer: number;
+  enemyStunSec: number;
+  playerAttackTimer: number;
+  respawnSec: number;
+  cooldowns: Record<string, number>;
+  resource: number;
+  effects: EnemyEffects;
+  /** Spellcraft: current generating chain length and the last element cast. */
+  chain: number;
+  lastElement: BaseElement | null;
+  /** Formation Combat: whether this enemy has already been ambushed. */
+  ambushed: boolean;
+  /** Dungeon: the enemy that appears after the respawn delay. */
+  nextMonsterId: string | null;
+  dungeonElapsed: number;
+  /** Companion beasts and combat puppets strike on a shared timer. */
+  allyTimer: number;
+}
+
+export type LogKind = 'info' | 'success' | 'warning' | 'danger' | 'loot' | 'realm';
+
+export interface LogEntry {
+  id: number;
+  time: number;
+  text: string;
+  kind: LogKind;
+}
+
+/**
+ * settle    , just broke into a new realm; the base must settle before qi can accumulate.
+ * accumulate, qi fills the stage bar.
+ * stabilize , the bar is full; cycles raise stability until the stage can advance.
+ */
+export type CultivationPhase = 'settle' | 'accumulate' | 'stabilize';
+
+export interface CirculationState {
+  phase: CultivationPhase;
+  stability: number;
+  purity: number;
+  flaws: number;
+  turbulence: number;
+  route: string;
+  pace: PaceId;
+  opened: string[];
+  openingProgress: Record<string, number>;
+  /** Position in the current lap, 0..1. */
+  lapProgress: number;
+  /** Accumulated resonance bonus for this lap. */
+  resonance: number;
+  /** Acupoint indices already guided (or missed) this lap. */
+  guided: number[];
+}
+
+export interface GateState {
+  opened: string[];
+  assault: { target: string; pressure: number } | null;
+}
+
+export interface DaoProgress {
+  level: number;
+  /** Comprehension inside the current level, 0 to 100. At 100 a breakthrough is needed. */
+  percent: number;
+  /** An epiphany guarantees the next breakthrough. */
+  epiphany: boolean;
+  confusionSec: number;
+}
+
+export interface OpportunityInstance {
+  uid: number;
+  id: string;
+  /** Epoch ms when found (expires after 24 h). */
+  foundAt: number;
+  /** Realm when found, rewards scale with it. */
+  realm: number;
+  /** The rival involved, for rival opportunities. */
+  rivalId?: string | null;
+  /** The companion candidate involved, for companion opportunities. */
+  companionId?: string | null;
+}
+
+export interface OpportunityState {
+  inbox: OpportunityInstance[];
+  nextUid: number;
+}
+
+export interface PhysiqueState {
+  /** Forging methods comprehended. */
+  learned: string[];
+  acquired: { id: string; stage: number; progress: number } | null;
+}
+
+export interface PlayerState {
+  name: string;
+  /** Chosen at creation; null for saves from before genders existed until the player picks one. */
+  gender: Gender | null;
+  root: SpiritRoot;
+  /** Innate physique rolled at birth. */
+  physique: string | null;
+  luck: number;
+  realm: number;
+  stage: number;
+  cultivation: number;
+  ageYears: number;
+  daoHeart: number;
+  karma: number;
+  toxicity: number;
+  hp: number;
+  qi: number;
+  manual: string;
+  learnedManuals: string[];
+  foundationGrade: string | null;
+  coreGrade: string | null;
+  soulStrength: string | null;
+  /** Permanent stacks from surviving tribulation bolts. */
+  lightningRefinement: number;
+  deviations: number;
+  learnedTechniques: string[];
+  /** The belt you are fighting with right now, for the active path. */
+  loadout: (string | null)[];
+  /**
+   * One saved belt per path. Switching paths restores the belt you last used on it, so changing
+   * your mind is not a re-equipping chore.
+   */
+  loadouts: Record<PathId, (string | null)[]>;
+  activePath: PathId;
+  /** World time at which this life began (age counts from here). */
+  bornWorldSec: number;
+  /** Years added by longevity pills this life. */
+  lifespanBonus: number;
+  /** Longevity pills eaten, by base item id. */
+  longevityPills: Record<string, number>;
+  /** 0 = none, 1 = warned at 90% of lifespan, 2 = warned at exhaustion. */
+  lifespanWarning: number;
+}
+
+export interface DailyTaskState {
+  id: string;
+  target: number;
+  base: number;
+  claimed: boolean;
+}
+
+/**
+ * What the game has revealed and explained so far. See `src/engine/systems/tutorial.ts`.
+ *
+ * Every field here is additive, so `mergeDefaults` fills it in on an old save without a
+ * migration. `seeded` is what makes that safe: the first load of an existing save marks
+ * everything it has already earned as announced, so a veteran is not handed thirty-five
+ * "this has opened to you" cards at once.
+ */
+export interface TutorialState {
+  /** Page keys ever revealed. Permanent — rebirth must not take the map back. */
+  announced: string[];
+  /** Page keys whose own introduction has been read and dismissed. */
+  seen: string[];
+  /** The opening sequence has been played. */
+  opened: boolean;
+  /** Set once the save has been reconciled with the unlock table. */
+  seeded: boolean;
+  /** The player asked the game to stop explaining itself. Nothing re-locks. */
+  off: boolean;
+}
+
+export interface DailyState {
+  /** Local calendar date (YYYY-MM-DD) of the last reset. */
+  date: string;
+  fortune: number;
+  tasks: DailyTaskState[];
+}
+
+export interface TimeState {
+  /** In-game seconds elapsed since the world began. */
+  worldSec: number;
+  onlineSec: number;
+  offlineSec: number;
+  realmSec: Record<string, number>;
+}
+
+/** One treasure you have found. Unsubdued until you have wrestled it down. */
+export interface TreasureInstance {
+  uid: number;
+  /** Id in TREASURES. Changes when a treasure climbs the Ranking by devouring. */
+  defId: string;
+  subdued: boolean;
+  /** Devour progress toward the next place on the Ranking. */
+  devourPoints: number;
+  /** How many treasures this one has eaten, for flavour and achievements. */
+  devoured: number;
+  foundAt: number;
+}
+
+export interface TreasureState {
+  owned: TreasureInstance[];
+  nextUid: number;
+  /** Attuned treasure uids, one per slot. Padded to the maximum on load. */
+  attuned: (number | null)[];
+  /** Failed subdue attempts, for the codex. */
+  failures: number;
+  /** Absolute in-game day the spirit vein was last rolled for a treasure. */
+  veinDay: number;
+}
+
+export interface DiscipleState {
+  uid: number;
+  name: string;
+  gender: 'male' | 'female';
+  grade: RootGrade;
+  realm: number;
+  progress: number;
+  loyalty: number;
+  duty: Duty;
+  joinedAt: number;
+}
+
+export interface OwnSectState {
+  founded: boolean;
+  name: string;
+  alignment: Alignment;
+  specialty: string;
+  foundedAt: number;
+  halls: Record<string, number>;
+  disciples: DiscipleState[];
+  nextDiscipleUid: number;
+  reputation: number;
+  /** Stones and materials waiting to be collected. */
+  pending: { stones: number; items: Record<string, number> };
+  /** Absolute in-game day already paid out, so offline catch-up knows how many days it owes. */
+  incomeDay: number;
+  recruitDays: number;
+  raidDays: number;
+  raidsWon: number;
+  raidsLost: number;
+  /** The last raid, kept so the player sees what happened. */
+  lastRaid: { at: number; won: boolean; text: string } | null;
+  log: { at: number; text: string }[];
+}
+
+export interface AuctionLotState {
+  uid: number;
+  kind: 'item' | 'treasure';
+  defId: string;
+  qty: number;
+  /** The standing bid, and who holds it. */
+  bid: number;
+  leader: string | null;
+  /** Bidder ids still in the room for this lot, with the purse each brought. */
+  rivals: { id: string; purse: number; interest: number; out: boolean }[];
+  settled: boolean;
+  /** Set once the hammer falls, for the player to read. */
+  outcome: string | null;
+}
+
+export interface ConsignmentState {
+  itemId: string;
+  qty: number;
+  payout: number;
+  /** Auction number this was consigned for; it pays out at the next one. */
+  readyAt: number;
+}
+
+export interface AuctionState {
+  /** Auctions held since the world began, used as a stable id for the current board. */
+  number: number;
+  /** In-game day the current board opened. */
+  openedDay: number;
+  lots: AuctionLotState[];
+  nextLotUid: number;
+  consignments: ConsignmentState[];
+  /** Standing in the hall. High renown raises prices and attracts the wrong attention. */
+  renown: number;
+  lotsWon: number;
+  totalSpent: number;
+  /** Day the next auction opens, so the page can count down. */
+  nextDay: number;
+}
+
+/** What you missed, handed back when the door opens. */
+export interface EmergeReportState {
+  early: boolean;
+  daysServed: number;
+  daysOwed: number;
+  insight: number;
+  missed: string[];
+  text: string;
+}
+
+export interface PersonalDiscipleState {
+  uid: number;
+  name: string;
+  gender: 'male' | 'female';
+  grade: RootGrade;
+  realm: number;
+  progress: number;
+  taughtCount: number;
+  takenAt: number;
+}
+
+export interface LineageState {
+  masterId: string | null;
+  formerMasters: string[];
+  lastGuidanceDay: number;
+  guidanceCount: number;
+  favourUsed: boolean;
+  /** Called in but not yet spent on the thing it protects. */
+  favourArmed: boolean;
+  disciples: PersonalDiscipleState[];
+  candidates: PersonalDiscipleState[];
+  candidateDay: number;
+  nextUid: number;
+}
+
+export interface GuInstance {
+  uid: number;
+  defId: string;
+  /** Consecutive in-game days it has gone unfed. At three it dies. */
+  hungryDays: number;
+  fedTotal: number;
+  refinedAt: number;
+}
+
+export interface GuState {
+  held: GuInstance[];
+  nextUid: number;
+  lastFedDay: number;
+  refined: number;
+  starved: number;
+}
+
+export interface MapState {
+  /** Where you are standing. */
+  regionId: string;
+  /** Where you are walking to, if anywhere. */
+  travellingTo: string | null;
+  /** Absolute in-game day you arrive. */
+  arrivesOnDay: number;
+  visited: string[];
+  journeys: number;
+  ambushed: number;
+  ambushesAvoided: number;
+}
+
+export interface VeinsState {
+  /** Vein id to holder: a sect id, or 'you'. Absent means the original holder. */
+  held: Record<string, string>;
+  lastDay: number;
+  lastReclaimDay: number;
+  seized: number;
+  lost: number;
+  defended: number;
+  totalStones: number;
+}
+
+export interface HeartDemonState {
+  trials: number;
+  failures: number;
+  /** False until the player has read the last report, so a trial is never missed. */
+  seen: boolean;
+  /** The last trial, kept so the player can read what was said to them. */
+  lastReport: {
+    passed: boolean;
+    realmName: string;
+    demons: { id: string; name: string; accusation: string; weight: number }[];
+    resolve: number;
+    difficulty: number;
+    text: string;
+  } | null;
+}
+
+export interface SteleState {
+  lastChallengeDay: number;
+  /** A challenge waiting for an answer, if any. */
+  pending: { rivalId: string; stake: 'stones' | 'setback' | 'nothing'; atDay: number } | null;
+  answered: number;
+  refused: number;
+  bestRank: number;
+}
+
+export interface ResistanceState {
+  /** Resistance per pill id, 0 to the cap. */
+  byPill: Record<string, number>;
+  /** Absolute in-game day resistance last decayed, so time away still fades it. */
+  lastDecayDay: number;
+  purges: number;
+}
+
+export interface SenseState {
+  /** Points bought by tempering, which persist. */
+  tempered: number;
+  temperCount: number;
+}
+
+export interface SeclusionState {
+  /** Null when the door is open. */
+  termId: string | null;
+  startedDay: number;
+  startedAt: number;
+  /** Things that happened while you were sealed in, in the order they happened. */
+  missed: string[];
+  lastTickDay: number;
+  /** Set when a term completes on its own, so the player is told rather than just finding out. */
+  pendingReport?: EmergeReportState | null;
+}
+
+export interface GameState {
+  version: number;
+  /**
+   * Set when the save's checksum did not match its contents on load — that is, when the file was
+   * edited outside the game. See `src/engine/save.ts`. It is a note, not a punishment: nothing in
+   * the game behaves differently because of it.
+   */
+  edited?: boolean;
+  created: boolean;
+  rng: RngState;
+  createdAt: number;
+  lastUpdate: number;
+  playSec: number;
+  player: PlayerState;
+  circulation: CirculationState;
+  gates: GateState;
+  daos: Record<DaoId, DaoProgress>;
+  opportunities: OpportunityState;
+  sect: SectState;
+  rivals: Record<string, RivalState>;
+  secretRealms: SecretRealmsState;
+  worldBoss: WorldBossState;
+  sectWar: SectWarState;
+  physique: PhysiqueState;
+  crafting: CraftingState;
+  refinement: Record<EquipSlot, number>;
+  talismanBelt: (string | null)[];
+  /** Casts per technique, driving mastery tiers. */
+  techniqueMastery: Record<string, number>;
+  dungeonRecords: Record<string, DungeonRecord>;
+  formations: FormationState;
+  farming: { plots: PlotState[]; auto: boolean };
+  abode: AbodeState;
+  beasts: BeastsState;
+  puppets: PuppetsState;
+  divination: DivinationState;
+  legacy: LegacyState;
+  codex: CodexState;
+  companions: CompanionsState;
+  treasures: TreasureState;
+  ownSect: OwnSectState;
+  auction: AuctionState;
+  seclusion: SeclusionState;
+  sense: SenseState;
+  resistance: ResistanceState;
+  stele: SteleState;
+  heartDemon: HeartDemonState;
+  veins: VeinsState;
+  map: MapState;
+  gu: GuState;
+  lineage: LineageState;
+  time: TimeState;
+  daily: DailyState;
+  tutorial: TutorialState;
+  spiritStones: number;
+  bank: Record<string, number>;
+  equipment: Record<EquipSlot, string | null>;
+  skills: Record<SkillId, { xp: number; comprehension: Record<string, number> }>;
+  paths: Record<PathId, { xp: number }>;
+  buffs: Buff[];
+  action: ActionState | null;
+  combat: CombatState | null;
+  autoHeal: { itemId: string | null; thresholdPct: number };
+  log: LogEntry[];
+  stats: Record<string, number>;
+}
+
+export type ModifierTotals = Record<ModifierKey, number>;
+
+/** What systems need from the Game without importing it (avoids circular deps). */
+export interface GameContext {
+  state: GameState;
+  mods(): ModifierTotals;
+  invalidate(): void;
+  log(text: string, kind?: LogKind): void;
+}
+
+const newDao = (): DaoProgress => ({ level: 0, percent: 0, epiphany: false, confusionSec: 0 });
+
+export function createInitialState(seed: number, now: number): GameState {
+  return {
+    version: SAVE_VERSION,
+    created: false,
+    rng: { seed },
+    createdAt: now,
+    lastUpdate: now,
+    playSec: 0,
+    player: {
+      name: '',
+      gender: null,
+      root: { grade: 'human', elements: [] },
+      physique: null,
+      luck: 50,
+      realm: 0,
+      stage: 0,
+      cultivation: 0,
+      ageYears: 16,
+      daoHeart: 50,
+      karma: 0,
+      toxicity: 0,
+      hp: 60,
+      qi: 20,
+      manual: 'basicBreathing',
+      learnedManuals: ['basicBreathing'],
+      foundationGrade: null,
+      coreGrade: null,
+      soulStrength: null,
+      lightningRefinement: 0,
+      deviations: 0,
+      learnedTechniques: [],
+      loadout: [null, null, null, null],
+      loadouts: {
+        jian: [null, null, null, null],
+        dao: [null, null, null, null],
+        qiang: [null, null, null, null],
+        gun: [null, null, null, null],
+        bian: [null, null, null, null],
+        shan: [null, null, null, null],
+        quan: [null, null, null, null],
+        soul: [null, null, null, null],
+        spell: [null, null, null, null],
+        poison: [null, null, null, null],
+        formation: [null, null, null, null],
+      },
+      activePath: 'jian',
+      bornWorldSec: 0,
+      lifespanBonus: 0,
+      longevityPills: {},
+      lifespanWarning: 0,
+    },
+    circulation: {
+      phase: 'accumulate',
+      stability: 0,
+      purity: 50,
+      flaws: 0,
+      turbulence: 0,
+      route: 'microcosmic',
+      pace: 'steady',
+      opened: ['qihai'],
+      openingProgress: {},
+      lapProgress: 0,
+      resonance: 0,
+      guided: [],
+    },
+    gates: { opened: [], assault: null },
+    daos: {
+      sword: newDao(), strength: newDao(), metal: newDao(), wood: newDao(),
+      water: newDao(), fire: newDao(), earth: newDao(), lightning: newDao(),
+    },
+    opportunities: { inbox: [], nextUid: 1 },
+    sect: { id: null, rank: 0, contribution: 0, totalContribution: 0, left: [], missions: [], nextMissionUid: 1, stipendMonth: 0, tournamentDate: '', pavilionFloor: 1 },
+    rivals: Object.fromEntries(RIVALS.map((r) => [r.id, { relation: 0, wins: 0, losses: 0, setback: 0 }])),
+    secretRealms: { entered: {}, run: null, bestFloor: {}, clears: {} },
+    worldBoss: { bossId: null, hp: 0, maxHp: 0, spawnedAt: 0, lastWorldTick: 0, playerDamage: 0, attemptsDate: '', attempts: 0, slainAt: null, claimed: true, kills: 0 },
+    sectWar: { week: -1, weekMerit: 0, date: '', battles: 0, wins: 0, totalMerit: 0 },
+    physique: { learned: [], acquired: null },
+    crafting: { furnace: null, hammer: null, flame: null, fireMode: 'steady' },
+    refinement: { weapon: 0, robe: 0, treasure: 0 },
+    talismanBelt: [null, null, null],
+    techniqueMastery: {},
+    dungeonRecords: {},
+    formations: { slots: Array.from({ length: FORMATION_SLOTS_MAX }, () => null), powered: true },
+    farming: {
+      plots: Array.from({ length: 6 }, () => ({ crop: null, growthSec: 0, fertilized: false })),
+      auto: true,
+    },
+    abode: { location: 'hollow', rooms: {} },
+    beasts: { owned: [], nextUid: 1, incubators: Array.from({ length: MAX_INCUBATORS }, () => null), companions: Array.from({ length: MAX_COMPANIONS }, () => null) },
+    puppets: { workers: Array.from({ length: MAX_WORKERS }, () => ({ puppet: null, actionId: null, progressSec: 0 })), combat: null },
+    divination: { mansions: {}, rerollDate: '' },
+    treasures: {
+      owned: [],
+      nextUid: 1,
+      attuned: Array.from({ length: MAX_TREASURE_SLOTS }, () => null),
+      failures: 0,
+      veinDay: -1,
+    },
+    sense: { tempered: 0, temperCount: 0 },
+    resistance: { byPill: {}, lastDecayDay: -1, purges: 0 },
+    stele: { lastChallengeDay: -1, pending: null, answered: 0, refused: 0, bestRank: 99 },
+    heartDemon: { trials: 0, failures: 0, seen: true, lastReport: null },
+    gu: { held: [], nextUid: 1, lastFedDay: -1, refined: 0, starved: 0 },
+    map: { regionId: HOME_REGION, travellingTo: null, arrivesOnDay: -1, visited: [HOME_REGION], journeys: 0, ambushed: 0, ambushesAvoided: 0 },
+    veins: { held: {}, lastDay: -1, lastReclaimDay: -1, seized: 0, lost: 0, defended: 0, totalStones: 0 },
+    lineage: {
+      masterId: null,
+      formerMasters: [],
+      lastGuidanceDay: -1,
+      guidanceCount: 0,
+      favourUsed: false,
+      favourArmed: false,
+      disciples: [],
+      candidates: [],
+      candidateDay: -1,
+      nextUid: 1,
+    },
+    seclusion: { termId: null, startedDay: -1, startedAt: 0, missed: [], lastTickDay: -1, pendingReport: null },
+    auction: {
+      number: 0,
+      openedDay: -1,
+      lots: [],
+      nextLotUid: 1,
+      consignments: [],
+      renown: 0,
+      lotsWon: 0,
+      totalSpent: 0,
+      nextDay: -1,
+    },
+    ownSect: {
+      founded: false,
+      name: '',
+      alignment: 'neutral',
+      specialty: '',
+      foundedAt: 0,
+      halls: {},
+      disciples: [],
+      nextDiscipleUid: 1,
+      reputation: 0,
+      pending: { stones: 0, items: {} },
+      incomeDay: -1,
+      recruitDays: 0,
+      raidDays: 0,
+      raidsWon: 0,
+      raidsLost: 0,
+      lastRaid: null,
+      log: [],
+    },
+    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0 },
+    codex: { items: {}, techniques: {}, beasts: {} },
+    companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [] },
+    time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },
+    daily: { date: '', fortune: 0, tasks: [] },
+    spiritStones: 0,
+    bank: {},
+    equipment: { weapon: null, robe: null, treasure: null },
+    skills: {
+      herbGathering: { xp: 0, comprehension: {} },
+      mining: { xp: 0, comprehension: {} },
+      woodcutting: { xp: 0, comprehension: {} },
+      alchemy: { xp: 0, comprehension: {} },
+      forging: { xp: 0, comprehension: {} },
+      talismans: { xp: 0, comprehension: {} },
+      formations: { xp: 0, comprehension: {} },
+      cuisine: { xp: 0, comprehension: {} },
+      farming: { xp: 0, comprehension: {} },
+      beastTaming: { xp: 0, comprehension: {} },
+      puppetry: { xp: 0, comprehension: {} },
+      divination: { xp: 0, comprehension: {} },
+    },
+    paths: {
+      jian: { xp: 0 }, dao: { xp: 0 }, qiang: { xp: 0 }, gun: { xp: 0 }, bian: { xp: 0 }, shan: { xp: 0 }, quan: { xp: 0 },
+      soul: { xp: 0 }, spell: { xp: 0 }, poison: { xp: 0 }, formation: { xp: 0 },
+    },
+    buffs: [],
+    action: null,
+    combat: null,
+    autoHeal: { itemId: null, thresholdPct: 40 },
+    log: [],
+    stats: {},
+    tutorial: { announced: [], seen: [], opened: false, seeded: false, off: false },
+  };
+}
+
+export function addStat(state: GameState, key: DailyStat | (string & {}), amount = 1): void {
+  state.stats[key] = (state.stats[key] ?? 0) + amount;
+}

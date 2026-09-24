@@ -1,0 +1,132 @@
+import { ITEMS } from '../../data/items';
+import {
+  WORLD_BOSS_ASSAULT_SEC,
+  WORLD_BOSS_ATTEMPTS_PER_DAY,
+  WORLD_BOSS_BY_ID,
+  WORLD_BOSS_RESPAWN_HOURS,
+  WORLD_BOSS_TIERS,
+  WORLD_BOSSES,
+  WORLD_DAMAGE_PCT_PER_HOUR,
+  type WorldBossDef,
+} from '../../data/worldBosses';
+import { randInt, weightedPick } from '../rng';
+import { addStat, type GameContext, type GameState, type WorldBossState } from '../state';
+import { playerStats } from '../stats';
+import { addItem } from './inventory';
+import { partnerAssaultAttack } from './companions';
+import { monsterDuelStats, simulateFight } from './quickFight';
+import { playerDuelStats } from './rivals';
+import { localDateKey } from './time';
+
+// World bosses. See docs/M5_SPEC.md §3.
+
+export function bossForRealm(realm: number): WorldBossDef {
+  const target = Math.max(1, Math.min(4, realm));
+  return WORLD_BOSSES.find((b) => b.realm === target)!;
+}
+
+export function currentWorldBoss(state: GameState): WorldBossDef | null {
+  return state.worldBoss.bossId ? (WORLD_BOSS_BY_ID[state.worldBoss.bossId] ?? null) : null;
+}
+
+function spawn(g: GameContext, now: number): void {
+  const s = g.state;
+  const def = bossForRealm(s.player.realm);
+  Object.assign(s.worldBoss, { bossId: def.id, hp: def.hp, maxHp: def.hp, spawnedAt: now, lastWorldTick: now, playerDamage: 0, slainAt: null, claimed: false });
+  g.log(`${def.icon} A world boss appears: the ${def.name}! Cultivators everywhere rush to fight it.`, 'realm');
+}
+
+export function tickWorldBoss(g: GameContext, now: number): void {
+  const s = g.state;
+  const wb = s.worldBoss;
+  if (s.player.realm < 1) return;
+  if (!wb.bossId) return spawn(g, now);
+  if (wb.slainAt !== null) {
+    if (wb.claimed && now - wb.slainAt >= WORLD_BOSS_RESPAWN_HOURS * 3_600_000) spawn(g, now);
+    return;
+  }
+  const hours = (now - wb.lastWorldTick) / 3_600_000;
+  if (hours <= 0) return;
+  wb.hp -= wb.maxHp * (WORLD_DAMAGE_PCT_PER_HOUR / 100) * hours;
+  wb.lastWorldTick = now;
+  if (wb.hp <= 0) slay(g, now);
+}
+
+function slay(g: GameContext, now: number): void {
+  const wb = g.state.worldBoss;
+  wb.hp = 0;
+  wb.slainAt = now;
+  g.log(`The ${currentWorldBoss(g.state)?.name} has fallen! Claim your share of the spoils.`, 'loot');
+}
+
+export function attemptsLeft(state: GameState, now: number): number {
+  const wb = state.worldBoss;
+  return wb.attemptsDate === localDateKey(now) ? Math.max(0, WORLD_BOSS_ATTEMPTS_PER_DAY - wb.attempts) : WORLD_BOSS_ATTEMPTS_PER_DAY;
+}
+
+export function playerShare(wb: WorldBossState): number {
+  return wb.maxHp > 0 ? wb.playerDamage / wb.maxHp : 0;
+}
+
+export function rewardTier(share: number) {
+  return WORLD_BOSS_TIERS.find((t) => share >= t.share) ?? null;
+}
+
+export interface WorldBossAssault {
+  damage: number;
+  seconds: number;
+  died: boolean;
+  slain: boolean;
+}
+
+export function assaultWorldBoss(g: GameContext, now: number): WorldBossAssault | null {
+  const s = g.state;
+  const wb = s.worldBoss;
+  const def = currentWorldBoss(s);
+  if (!def || wb.slainAt !== null || attemptsLeft(s, now) <= 0) return null;
+  const maxHp = playerStats(s, g.mods()).maxHp;
+  if (s.player.hp < maxHp * 0.5) return null;
+
+  // Your Dao companion fights beside you, adding to your strikes.
+  const me = playerDuelStats(g);
+  const r = simulateFight(s.rng, { ...me, attack: me.attack + partnerAssaultAttack(s) }, s.player.hp, monsterDuelStats(def), wb.hp, WORLD_BOSS_ASSAULT_SEC);
+  const key = localDateKey(now);
+  wb.attempts = wb.attemptsDate === key ? wb.attempts + 1 : 1;
+  wb.attemptsDate = key;
+  wb.hp -= r.damageDealt;
+  wb.playerDamage += r.damageDealt;
+  s.player.hp = Math.max(1, r.playerHp);
+  addStat(s, 'worldBossAssaults');
+  addStat(s, 'worldBossDamage', r.damageDealt);
+  g.log(`You strike the ${def.name} for ${Math.round(r.damageDealt).toLocaleString()} damage${r.died ? ' before it smashes you aside' : ''}.`, r.died ? 'warning' : 'info');
+  if (wb.hp <= 0) slay(g, now);
+  return { damage: r.damageDealt, seconds: r.seconds, died: r.died, slain: wb.slainAt !== null };
+}
+
+export function claimWorldBoss(g: GameContext): string[] | null {
+  const s = g.state;
+  const wb = s.worldBoss;
+  const def = currentWorldBoss(s);
+  if (!def || wb.slainAt === null || wb.claimed) return null;
+  wb.claimed = true;
+  const tier = rewardTier(playerShare(wb));
+  if (!tier) {
+    g.log(`You did too little against the ${def.name} to claim a share.`, 'warning');
+    return [];
+  }
+  const gained: string[] = [];
+  const stones = Math.round(def.stones * tier.stoneMult);
+  s.spiritStones += stones;
+  gained.push(`💠 ${stones.toLocaleString()} spirit stones`);
+  const tables = tier.id === 'gold' ? [def.silver, def.gold] : tier.id === 'silver' ? [def.silver] : [];
+  for (const table of tables) {
+    const pick = weightedPick(s.rng, table, (e) => e.weight);
+    const qty = randInt(s.rng, pick.min, pick.max);
+    addItem(s, pick.itemId, qty);
+    gained.push(`${ITEMS[pick.itemId].icon} ${qty}× ${ITEMS[pick.itemId].name}`);
+  }
+  wb.kills++;
+  addStat(s, `worldBoss_${tier.id}`);
+  g.log(`${tier.name} share of the ${def.name}: ${gained.join(', ')}.`, 'loot');
+  return gained;
+}

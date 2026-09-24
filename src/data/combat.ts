@@ -1,0 +1,825 @@
+import { BEAST_SPECIES } from './beasts';
+import { highRealmMonsters, highRealmRegions } from './highRealms';
+import { ladderTechniques } from './techniqueLadder';
+import type { LootEntry, MonsterDef, PathDef, PathId, RegionDef, TechniqueDef } from './types';
+
+export const PATHS: Record<PathId, PathDef> = {
+  jian: {
+    id: 'jian',
+    starterWeapon: 'wooden_sword',
+    name: 'Jian Cultivation',
+    english: 'Straight Sword',
+    icon: '🗡️',
+    weapons: ['jian'],
+    resource: 'swordIntent',
+    resourceName: 'Sword Intent',
+    resourceMax: 10,
+    basicGain: 1,
+    damageType: 'physical',
+    character: 'Precise, light, and unforgiving of a wasted movement.',
+    description:
+      'One sword, one heart. The weapon of scholars and immortals, double-edged and balanced. Every strike builds Sword Intent, released in devastating finishers.',
+    perLevel: [
+      { key: 'accuracyFlat', value: 3 },
+      { key: 'critChancePct', value: 0.3 },
+      { key: 'attackPct', value: 1 },
+    ],
+  },
+  dao: {
+    id: 'dao',
+    starterWeapon: 'willow_leaf_saber',
+    name: 'Dao Cultivation',
+    english: 'Saber',
+    icon: '🔪',
+    weapons: ['dao'],
+    resource: 'bladeMomentum',
+    resourceName: 'Momentum',
+    resourceMax: 12,
+    basicGain: 2,
+    damageType: 'physical',
+    character: 'Heavy, single-edged, and built entirely around not stopping.',
+    description:
+      'Called the general of all weapons, because an army can be taught it in a season. Each cut sets up the next, and Momentum is lost the moment you hesitate.',
+    perLevel: [
+      { key: 'attackPct', value: 1.4 },
+      { key: 'lifestealPct', value: 0.15 },
+    ],
+  },
+  qiang: {
+    id: 'qiang',
+    starterWeapon: 'ash_shaft_spear',
+    name: 'Qiang Cultivation',
+    english: 'Spear',
+    icon: '🔱',
+    weapons: ['qiang'],
+    resource: 'spearFocus',
+    resourceName: 'Focus',
+    resourceMax: 8,
+    basicGain: 1,
+    damageType: 'physical',
+    character: 'Reach. You are hitting them before they are hitting you.',
+    description:
+      'The king of weapons. A spear is a lever that keeps the fight at the distance you chose, and every step your enemy takes to close it is a step you planned for.',
+    perLevel: [
+      // Percentage, not flat. Flat attack is worth +4900% of base at Body Tempering and +3% at
+      // Void Refinement, because it is added before the multiplier and the base grows a
+      // thousandfold across the realms. The reach lives in accuracy and evasion instead.
+      { key: 'attackPct', value: 1 },
+      { key: 'accuracyFlat', value: 3 },
+      { key: 'evasionFlat', value: 2 },
+    ],
+  },
+  gun: {
+    id: 'gun',
+    starterWeapon: 'hardwood_staff',
+    name: 'Gun Cultivation',
+    english: 'Staff',
+    icon: '🦯',
+    weapons: ['gun'],
+    resource: 'rootedStance',
+    resourceName: 'Root',
+    resourceMax: 100,
+    resourceRegenPerSec: 3,
+    basicGain: 4,
+    damageType: 'physical',
+    character: 'Both ends work. So does the middle.',
+    description:
+      'The grandfather of all weapons, and the one monks keep because it draws no blood unless you insist. Sweeping, defensive, and very difficult to get past.',
+    perLevel: [
+      { key: 'maxHpPct', value: 1.2 },
+      { key: 'qiShieldFlat', value: 3 },
+      { key: 'physiqueFlat', value: 0.8 },
+    ],
+  },
+  bian: {
+    id: 'bian',
+    starterWeapon: 'leather_nine_whip',
+    name: 'Bian Cultivation',
+    english: 'Whip',
+    icon: '⛓️',
+    weapons: ['bian'],
+    resource: 'coilingForce',
+    resourceName: 'Coil',
+    resourceMax: 15,
+    basicGain: 2,
+    damageType: 'physical',
+    character: 'Nothing about it travels in a straight line, including the part that hits you.',
+    description:
+      'A soft weapon: chain, rope dart, nine-section whip. It cannot be blocked the way a blade can, because it has no line to block, and it is as dangerous to the untrained wielder as to anyone else.',
+    perLevel: [
+      { key: 'attackSpeedPct', value: 0.5 },
+      { key: 'critChancePct', value: 0.25 },
+      { key: 'attackPct', value: 0.6 },
+    ],
+  },
+  shan: {
+    id: 'shan',
+    starterWeapon: 'paper_war_fan',
+    name: 'Shan Cultivation',
+    english: 'Fan',
+    icon: '🪭',
+    weapons: ['shan'],
+    resource: 'windGather',
+    resourceName: 'Gathered Wind',
+    resourceMax: 100,
+    resourceRegenPerSec: 4,
+    basicGain: 3,
+    damageType: 'qi',
+    character: 'The weapon you are allowed to carry into a banquet.',
+    description:
+      'An iron-ribbed fan is a sword you can bring anywhere, a shield when opened, and a way of moving air that a cultivator can make into something much worse than air.',
+    perLevel: [
+      { key: 'attackPct', value: 0.8 },
+      { key: 'evasionFlat', value: 3 },
+      { key: 'maxQiFlat', value: 10 },
+      { key: 'qiRegenFlat', value: 0.2 },
+    ],
+  },
+  quan: {
+    id: 'quan',
+    starterWeapon: 'iron_knuckles',
+    name: 'Quan Cultivation',
+    english: 'Fist',
+    icon: '👊',
+    weapons: ['fist'],
+    resource: 'bloodQi',
+    resourceName: 'Blood Qi',
+    resourceMax: 100,
+    basicGain: 5,
+    damageType: 'physical',
+    character: 'No weapon to lose, and no weapon to be disarmed of.',
+    description:
+      'Temper flesh into divine iron. Empty hands, gauntlets, or a body tempered until the distinction stops mattering: endure what others cannot, and gather Blood Qi from every blow.',
+    perLevel: [
+      { key: 'maxHpPct', value: 1.5 },
+      { key: 'physiqueFlat', value: 1.5 },
+      { key: 'attackPct', value: 0.6 },
+    ],
+  },
+
+  soul: {
+    id: 'soul',
+    name: 'Soul Cultivation',
+    icon: '👁️',
+    resource: 'soulEnergy',
+    resourceName: 'Soul Energy',
+    resourceMax: 100,
+    // Soul Needle, Mind Shatter and Soul Ward together ask for about 483 energy a minute. At the
+    // old 5 a second the path earned 375, so the pool sat near empty and Heavenly Soul Execution —
+    // which needs half a full pool before it will even consider firing — never fired at all, at
+    // any level, in any fight. 8 covers the belt and leaves the finisher something to consume.
+    resourceRegenPerSec: 8,
+    basicGain: 3,
+    damageType: 'soul',
+    description: 'Strike the soul, not the flesh. Soul damage ignores physique; suppression saps the enemy’s strength.',
+    perLevel: [
+      // Soul cultivation deals damage — all four of its techniques do — so it has to scale damage.
+      // Without this it grew only accuracy and soul defence, which meant a soul cultivator hit more
+      // reliably for the same amount forever and fell further behind every realm. It sits with
+      // Poison and Formation rather than with the blades: the path's real advantage is that soul
+      // damage walks straight past physique.
+      { key: 'attackPct', value: 0.8 },
+      { key: 'accuracyFlat', value: 2 },
+      { key: 'soulDefenseFlat', value: 1 },
+    ],
+  },
+  spell: {
+    id: 'spell',
+    name: 'Five Elements Spellcraft',
+    icon: '🔮',
+    resource: 'elementChain',
+    resourceName: 'Element Chain',
+    resourceMax: 5,
+    basicGain: 0,
+    damageType: 'qi',
+    description: 'Wood feeds Fire, Fire makes Earth, Earth bears Metal, Metal gathers Water, Water nourishes Wood. Cast in that order to chain devastating spells.',
+    perLevel: [
+      { key: 'maxQiFlat', value: 3 },
+      { key: 'attackPct', value: 1 },
+    ],
+  },
+  poison: {
+    id: 'poison',
+    name: 'Poison & Gu Arts',
+    icon: '🦂',
+    resource: 'venom',
+    resourceName: 'Venom Stacks',
+    resourceMax: 20,
+    basicGain: 1,
+    damageType: 'qi',
+    description: 'Every strike leaves venom behind. Let it fester, corrode their defenses, then detonate it all.',
+    perLevel: [
+      { key: 'attackPct', value: 0.8 },
+      { key: 'evasionFlat', value: 2 },
+    ],
+  },
+  formation: {
+    id: 'formation',
+    name: 'Formation Combat',
+    icon: '🔯',
+    resource: 'arrayCharge',
+    resourceName: 'Array Charges',
+    resourceMax: 6,
+    // The four arrays, all fired on cooldown, want about 27 charges a minute between them. At the
+    // old 0.25 the income was 15: the two cheap arrays sit in the early belt slots, drank all of
+    // it, and the level-22 and level-34 arrays could never fire at all — not "rarely", never, in a
+    // four-minute boss fight with flags to spare. There are exactly four arrays and exactly four
+    // belt slots, so the player cannot choose to leave the cheap ones off and the economy has to
+    // carry the whole set. 0.4 lets the capstone land about four times in that fight rather than
+    // zero, and leaves Formation a little ahead of Poison on a boss — which it pays for in flags,
+    // roughly eleven hundred an hour, a treadmill no other path runs.
+    resourceRegenPerSec: 0.4,
+    basicGain: 0,
+    damageType: 'physical',
+    description: 'The battlefield is your array. Ambush every foe as it appears, bind it in place, and grind bosses to dust, at the cost of array flags.',
+    perLevel: [
+      { key: 'physiqueFlat', value: 1 },
+      { key: 'attackPct', value: 0.8 },
+    ],
+  },
+};
+
+export const MASTERY_TIERS = [
+  { name: 'Initial', uses: 0 },
+  { name: 'Minor Success', uses: 40 },
+  { name: 'Major Success', uses: 150 },
+  { name: 'Perfection', uses: 500 },
+  { name: 'Great Perfection', uses: 1500 },
+];
+export const MASTERY_EFFECT_PER_TIER = 0.12;
+export const MASTERY_COOLDOWN_PER_TIER = 0.05;
+
+const techniques: TechniqueDef[] = [
+  // Sword
+  {
+    id: 'cloudPiercingThrust', path: 'jian', name: 'Cloud-Piercing Thrust', grade: 'yellow', pathLevel: 1,
+    cooldownSec: 6, qiCost: 5, damageMult: 1.5, resourceGain: 1,
+    description: 'A thrust that parts the clouds. 150% damage, +1 Sword Intent.',
+  },
+  {
+    id: 'swordQiCrescent', path: 'jian', name: 'Sword Qi Crescent', grade: 'profound', pathLevel: 10,
+    cooldownSec: 10, qiCost: 12, resourceCost: 3, damageMult: 3, damageType: 'qi',
+    description: 'Consumes 3 Sword Intent to launch a crescent of sword qi. 300% qi damage.',
+  },
+  {
+    id: 'flowingWaterSword', path: 'jian', name: 'Flowing Water Sword', grade: 'profound', pathLevel: 18,
+    cooldownSec: 20, qiCost: 10,
+    buff: { id: 'flowingWater', name: 'Flowing Water', durationSec: 8, modifiers: [{ key: 'evasionFlat', value: 80 }, { key: 'attackSpeedPct', value: 20 }] },
+    description: 'The blade moves like water. +80 evasion and +20% attack speed for 8s.',
+  },
+  {
+    id: 'tenThousandSwords', path: 'jian', name: 'Ten Thousand Swords Return to One', grade: 'earth', pathLevel: 30,
+    cooldownSec: 25, qiCost: 30, resourceCost: 'all', damageMult: 1, damagePerResource: 0.9, cannotMiss: true, damageType: 'qi',
+    description: 'Consumes all Sword Intent. 100% + 90% per stack qi damage. Cannot miss.',
+  },
+  // Body
+  {
+    id: 'ironFist', path: 'quan', name: 'Iron Fist of the Mountain', grade: 'yellow', pathLevel: 1,
+    cooldownSec: 5, qiCost: 0, damageMult: 1.5, stunSec: 0.8,
+    description: 'A punch with the weight of a mountain. 150% damage and a brief stun.',
+  },
+  {
+    id: 'bronzeSkin', path: 'quan', name: 'Bronze Skin Tempering', grade: 'yellow', pathLevel: 8,
+    cooldownSec: 25, qiCost: 0, resourceCost: 20,
+    buff: { id: 'bronzeSkin', name: 'Bronze Skin', durationSec: 15, modifiers: [{ key: 'physiqueFlat', value: 25 }, { key: 'hpRegenFlat', value: 3 }] },
+    description: 'Spend 20 Blood Qi: +25 physique and +3 HP/s for 15s.',
+  },
+  {
+    id: 'bloodQiSurge', path: 'quan', name: 'Blood Qi Surge', grade: 'profound', pathLevel: 15,
+    cooldownSec: 18, qiCost: 0, hpCostPct: 12,
+    buff: { id: 'bloodSurge', name: 'Blood Qi Surge', durationSec: 6, modifiers: [{ key: 'attackPct', value: 50 }, { key: 'lifestealPct', value: 10 }] },
+    description: 'Burn 12% of max HP: +50% attack and 10% lifesteal for 6s.',
+  },
+  {
+    id: 'vajraUnbreakable', path: 'quan', name: 'Unbreakable Vajra Body', grade: 'earth', pathLevel: 28,
+    cooldownSec: 30, qiCost: 0, resourceCost: 60, healPctMaxHp: 30,
+    buff: { id: 'vajra', name: 'Vajra Body', durationSec: 5, modifiers: [{ key: 'physiqueFlat', value: 150 }] },
+    description: 'Spend 60 Blood Qi: heal 30% max HP and gain +150 physique for 5s.',
+  },
+  // Soul
+  {
+    id: 'soulNeedle', path: 'soul', name: 'Soul Needle', grade: 'yellow', pathLevel: 1,
+    cooldownSec: 5, qiCost: 0, resourceCost: 20, damageMult: 1.6, suppress: { pct: 15, sec: 4 },
+    description: '20 Soul Energy: a needle of will, 160% soul damage and 15% suppression for 4s.',
+  },
+  {
+    id: 'mindShatter', path: 'soul', name: 'Mind Shatter', grade: 'profound', pathLevel: 12,
+    cooldownSec: 14, qiCost: 0, resourceCost: 40, damageMult: 2.4, stunSec: 1.5,
+    description: '40 Soul Energy: 240% soul damage and a 1.5s stun.',
+  },
+  {
+    id: 'soulWard', path: 'soul', name: 'Soul Ward', grade: 'profound', pathLevel: 20,
+    cooldownSec: 25, qiCost: 0, resourceCost: 30,
+    buff: { id: 'soulWard', name: 'Soul Ward', durationSec: 8, modifiers: [{ key: 'soulDefenseFlat', value: 60 }, { key: 'evasionFlat', value: 60 }] },
+    description: '30 Soul Energy: +60 soul defense and +60 evasion for 8s.',
+  },
+  {
+    id: 'soulExecution', path: 'soul', name: 'Heavenly Soul Execution', grade: 'earth', pathLevel: 32,
+    cooldownSec: 30, qiCost: 0, resourceCost: 'all', damageMult: 1, damagePerResource: 0.06, cannotMiss: true, suppress: { pct: 30, sec: 8 },
+    description: 'Consumes all Soul Energy: 100% + 6% per point soul damage, cannot miss, 30% suppression for 8s.',
+  },
+  // Five Elements Spellcraft
+  {
+    id: 'fireBolt', path: 'spell', name: 'Fire Bolt', grade: 'yellow', pathLevel: 1, element: 'fire',
+    cooldownSec: 4, qiCost: 6, damageMult: 1.5,
+    description: 'Fire. 150% qi damage.',
+  },
+  {
+    id: 'earthSpike', path: 'spell', name: 'Earth Spike', grade: 'yellow', pathLevel: 6, element: 'earth',
+    cooldownSec: 5, qiCost: 8, damageMult: 1.7, stunSec: 0.5,
+    description: 'Earth. 170% qi damage and a brief stun. Follows Fire.',
+  },
+  {
+    id: 'metalBlades', path: 'spell', name: 'Golden Blade Storm', grade: 'profound', pathLevel: 12, element: 'metal',
+    cooldownSec: 6, qiCost: 12, damageMult: 2,
+    description: 'Metal. 200% qi damage. Follows Earth.',
+  },
+  {
+    id: 'tidalWave', path: 'spell', name: 'Tidal Wave', grade: 'profound', pathLevel: 18, element: 'water',
+    cooldownSec: 8, qiCost: 18, damageMult: 2.4,
+    description: 'Water. 240% qi damage. Follows Metal.',
+  },
+  {
+    id: 'verdantStorm', path: 'spell', name: 'Verdant Storm', grade: 'profound', pathLevel: 26, element: 'wood',
+    cooldownSec: 10, qiCost: 24, damageMult: 2.8, dot: { mult: 0.4, sec: 4 },
+    description: 'Wood. 280% qi damage plus thorns for 40% attack per second for 4s. Follows Water, feeds Fire.',
+  },
+  {
+    id: 'fiveElementsCataclysm', path: 'spell', name: 'Five Elements Cataclysm', grade: 'earth', pathLevel: 36,
+    cooldownSec: 30, qiCost: 50, damageMult: 1.5, chainDamagePerLink: 1, cannotMiss: true,
+    description: 'Consumes the element chain: 150% + 100% per link qi damage. Cannot miss.',
+  },
+  // Poison & Gu
+  {
+    id: 'venomPalm', path: 'poison', name: 'Venom Palm', grade: 'yellow', pathLevel: 1,
+    cooldownSec: 5, qiCost: 5, damageMult: 1.2, venomStacks: 3,
+    description: '120% qi damage and 3 venom stacks.',
+  },
+  {
+    id: 'miasmaCloud', path: 'poison', name: 'Miasma Cloud', grade: 'profound', pathLevel: 10,
+    cooldownSec: 15, qiCost: 14, venomStacks: 6, cannotMiss: true, damageMult: 0.5,
+    description: 'An unavoidable cloud: 50% qi damage and 6 venom stacks.',
+  },
+  {
+    id: 'corrosiveGu', path: 'poison', name: 'Corrosive Gu', grade: 'profound', pathLevel: 18,
+    cooldownSec: 12, qiCost: 12, damageMult: 1, venomStacks: 2, shred: { pct: 30, sec: 8 },
+    description: 'A gu worm eats through armour: 100% damage, 2 venom and −30% enemy defense for 8s.',
+  },
+  {
+    id: 'myriadVenomBurst', path: 'poison', name: 'Myriad Venom Burst', grade: 'earth', pathLevel: 30,
+    cooldownSec: 25, qiCost: 30, damageMult: 0.5, detonatePerStack: 0.35, cannotMiss: true,
+    description: 'Detonates all venom: 50% + 35% per stack qi damage. Needs 5+ stacks.',
+  },
+  // Formation Combat
+  //
+  // The two boss multipliers were 1.5 and 2. Measured over twelve seeds against the Blackwater
+  // Crocodile King, that put Formation 11% clear of Poison — and Poison is the path whose entire
+  // identity is ramping up over a long fight. bossMult is the right lever for this because it is
+  // the only one that touches bosses ALONE: charge regeneration turned out to be non-monotonic
+  // (0.34 outscored 0.36, because income races four cooldowns and small changes flip which array
+  // wins a charge), so tuning it would have been tuning to a step function.
+  //
+  // 1.3 and 1.7 land Formation at 16463 against Poison's 16055 — a 2.5% gap, well inside the
+  // spread across seeds. Level, not beaten. It is tied for the best boss path in the game and pays
+  // for that with roughly eleven hundred array flags an hour, a resupply treadmill no other path
+  // runs and one the damage figures do not capture at all.
+  {
+    id: 'trappingArray', path: 'formation', name: 'Trapping Array', grade: 'yellow', pathLevel: 1,
+    cooldownSec: 8, qiCost: 0, resourceCost: 1, flagCost: { itemId: 'array_flag', qty: 1 }, dot: { mult: 0.5, sec: 6 }, stunSec: 1, cannotMiss: true,
+    description: '1 charge + 1 Array Flag: traps the foe (1s stun) in an array dealing 50% attack per second for 6s.',
+  },
+  {
+    id: 'swordQiArray', path: 'formation', name: 'Sword Qi Array', grade: 'profound', pathLevel: 12,
+    cooldownSec: 15, qiCost: 0, resourceCost: 2, flagCost: { itemId: 'array_flag', qty: 2 }, damageMult: 2.5, bossMult: 1.3, cannotMiss: true,
+    description: '2 charges + 2 Array Flags: 250% damage (×1.5 against bosses). Cannot miss.',
+  },
+  {
+    id: 'heavenLockingArray', path: 'formation', name: 'Heaven-Locking Array', grade: 'profound', pathLevel: 22,
+    cooldownSec: 25, qiCost: 0, resourceCost: 2, flagCost: { itemId: 'jade_array_flag', qty: 1 }, stunSec: 2, suppress: { pct: 40, sec: 6 }, cannotMiss: true,
+    description: '2 charges + 1 Jade Array Flag: 2s stun and 40% suppression for 6s.',
+  },
+  {
+    id: 'myriadKillingArray', path: 'formation', name: 'Myriad Killing Array', grade: 'earth', pathLevel: 34,
+    cooldownSec: 35, qiCost: 0, resourceCost: 4, flagCost: { itemId: 'jade_array_flag', qty: 2 }, dot: { mult: 2, sec: 8 }, bossMult: 1.7, cannotMiss: true,
+    description: '4 charges + 2 Jade Array Flags: 200% attack per second for 8s (×2 against bosses).',
+  },
+];
+
+
+// The weapon arts. Each martial path is a weapon style, so these are simply its techniques;
+// they were written for M16 and moved here when the two systems became one.
+techniques.push(
+  { id: 'art_threading_needle', path: 'jian', innate: true, name: 'Threading the Needle', grade: 'yellow', pathLevel: 5, cooldownSec: 9, qiCost: 18, damageMult: 2.2, description: 'One thrust, placed where the armour is not.' },
+  { id: 'art_plum_blossom', path: 'jian', innate: true, name: 'Plum Blossom Sword', grade: 'profound', pathLevel: 20, cooldownSec: 16, qiCost: 42, damageMult: 1.1, hits: 5, description: 'Five points, scattered like blossom and landing like hail.' },
+  { id: 'art_sword_heart', path: 'jian', innate: true, name: 'Sword Heart Unclouded', grade: 'earth', pathLevel: 40, cooldownSec: 45, qiCost: 90, buff: { id: 'sword_heart', name: 'Sword Heart Unclouded', modifiers: [ { key: 'critChancePct', value: 25 }, { key: 'accuracyFlat', value: 200 }, ], durationSec: 18 }, description: 'For eighteen breaths you do not miss, because you have stopped trying to.' },
+  { id: 'art_mountain_splitting', path: 'dao', innate: true, name: 'Mountain-Splitting Cut', grade: 'yellow', pathLevel: 1, cooldownSec: 11, qiCost: 22, damageMult: 2.6, description: 'Everything you have, brought down in one line.' },
+  { id: 'art_wind_chasing', path: 'dao', innate: true, name: 'Wind-Chasing Blade', grade: 'profound', pathLevel: 20, cooldownSec: 15, qiCost: 38, damageMult: 1.5, hits: 3, description: 'Three cuts that are really one cut you did not finish.' },
+  { id: 'art_blood_drinking', path: 'dao', innate: true, name: 'Blood-Drinking Stance', grade: 'earth', pathLevel: 40, cooldownSec: 40, qiCost: 80, buff: { id: 'blood_drinking', name: 'Blood-Drinking Stance', modifiers: [ { key: 'lifestealPct', value: 22 }, { key: 'attackPct', value: 18 }, ], durationSec: 20 }, description: 'The saber takes its share, and gives some of it back to you.' },
+  { id: 'art_coiling_dragon', path: 'qiang', innate: true, name: 'Coiling Dragon Thrust', grade: 'yellow', pathLevel: 1, cooldownSec: 10, qiCost: 20, damageMult: 2.4, description: 'The shaft turns as it goes in, and the wound turns with it.' },
+  { id: 'art_hundred_birds', path: 'qiang', innate: true, name: 'Hundred Birds Facing Phoenix', grade: 'profound', pathLevel: 20, cooldownSec: 18, qiCost: 46, damageMult: 0.9, hits: 6, description: 'Six thrusts too fast to count, which is the point of the name.' },
+  { id: 'art_halting_spear', path: 'qiang', innate: true, name: 'The Spear That Halts', grade: 'earth', pathLevel: 40, cooldownSec: 34, qiCost: 70, damageMult: 1.8, stunSec: 3, description: 'They walked onto it. Now they are not walking.' },
+  { id: 'art_sweeping_thousand', path: 'gun', innate: true, name: 'Sweeping a Thousand Armies', grade: 'yellow', pathLevel: 1, cooldownSec: 12, qiCost: 20, damageMult: 1.9, stunSec: 1.5, description: 'Low, fast, and it takes the legs.' },
+  { id: 'art_iron_gate', path: 'gun', innate: true, name: 'Iron Gate Stance', grade: 'profound', pathLevel: 20, cooldownSec: 30, qiCost: 40, buff: { id: 'iron_gate', name: 'Iron Gate Stance', modifiers: [ { key: 'qiShieldFlat', value: 120 }, { key: 'physiqueFlat', value: 60 }, ], durationSec: 22 }, description: 'Nothing gets past. That is the entire technique.' },
+  { id: 'art_monkey_king', path: 'gun', innate: true, name: 'As-You-Will Cudgel', grade: 'earth', pathLevel: 40, cooldownSec: 38, qiCost: 85, damageMult: 2.0, hits: 3, description: 'The staff is as long as you need it to be, for as long as you need that.' },
+  { id: 'art_nine_section', path: 'bian', innate: true, name: 'Nine-Section Lash', grade: 'yellow', pathLevel: 1, cooldownSec: 10, qiCost: 19, damageMult: 1.2, hits: 4, description: 'Four impacts from one throw, none of them where they were looking.' },
+  { id: 'art_binding_chain', path: 'bian', innate: true, name: 'Binding the Limbs', grade: 'profound', pathLevel: 20, cooldownSec: 22, qiCost: 44, damageMult: 1.3, stunSec: 2.5, description: 'It wraps. Then it pulls. Then they are somewhere they did not choose.' },
+  { id: 'art_serpent_storm', path: 'bian', innate: true, name: 'Serpent Storm', grade: 'earth', pathLevel: 40, cooldownSec: 36, qiCost: 88, damageMult: 1.0, hits: 9, description: 'Nine sections, nine strikes, and no straight line among them.' },
+  { id: 'art_scattering_petals', path: 'shan', innate: true, name: 'Scattering Petals', grade: 'yellow', pathLevel: 1, cooldownSec: 9, qiCost: 21, damageMult: 1.4, hits: 3, description: 'Opened once, and the air does the rest.' },
+  { id: 'art_folding_mountain', path: 'shan', innate: true, name: 'Folding the Mountain Away', grade: 'profound', pathLevel: 20, cooldownSec: 26, qiCost: 48, buff: { id: 'folding_mountain', name: 'Folding the Mountain Away', modifiers: [ { key: 'evasionFlat', value: 180 }, { key: 'qiRegenFlat', value: 8 }, ], durationSec: 16 }, description: 'You are still standing there. You are simply not where the blow is going.' },
+  { id: 'art_white_crane', path: 'shan', innate: true, name: 'White Crane Cools the Blood', grade: 'earth', pathLevel: 40, cooldownSec: 44, qiCost: 76, healPctMaxHp: 32, description: 'A fan is for breathing. Everyone forgets that until they need it.' },
+  { id: 'art_cannon_fist', path: 'quan', innate: true, name: 'Cannon Fist', grade: 'yellow', pathLevel: 5, cooldownSec: 8, qiCost: 16, damageMult: 2.3, description: 'Hip, shoulder, knuckle, in that order, all at once.' },
+  { id: 'art_iron_mountain', path: 'quan', innate: true, name: 'Iron Mountain Lean', grade: 'profound', pathLevel: 20, cooldownSec: 20, qiCost: 36, damageMult: 1.7, stunSec: 2, description: 'No fist at all. You simply arrive where they were standing.' },
+  { id: 'art_hundred_step', path: 'quan', innate: true, name: 'Hundred-Step Divine Fist', grade: 'earth', pathLevel: 40, cooldownSec: 42, qiCost: 95, damageMult: 2.2, hits: 3, description: 'The strike lands at a hundred paces. Nobody has explained how.' },
+);
+
+// Built after every push above, so the lookup contains the weapon arts too.
+// The ladder: two techniques for every path at every rank, generated from a curve in
+// techniqueLadder.ts. The hand-written ones above keep their place at the bottom of their paths —
+// they are better than anything a generator produces, because somebody thought about each one.
+//
+// Pushed BEFORE the record is built, because a record built from a list that is appended to
+// afterwards silently omits everything added later. That has already cost this project one blank
+// screen, when the weapon arts were pushed after TECHNIQUES was frozen.
+techniques.push(...ladderTechniques());
+
+export const TECHNIQUES: Record<string, TechniqueDef> = Object.fromEntries(techniques.map((t) => [t.id, t]));
+
+export const TECHNIQUE_LIST = techniques;
+export const STARTER_TECHNIQUES = ['cloudPiercingThrust', 'ironFist'];
+export const TECHNIQUE_SLOTS = 4;
+
+const monsters: MonsterDef[] = [
+  // Azure Cloud Foothills
+  {
+    id: 'spiritRabbit', name: 'Spirit Rabbit', icon: '🐇', realm: 0, stage: 1,
+    hp: 30, attack: 4, accuracy: 25, evasion: 30, defense: 0, attackIntervalSec: 2.6, element: 'wood', damageType: 'physical',
+    pathXp: 6, spiritStones: [0, 2],
+    loot: [{ itemId: 'rabbit_fur', min: 1, max: 1, chance: 0.8 }, { itemId: 'spirit_grass', min: 1, max: 3, chance: 0.4 }],
+    description: 'Quick and harmless, mostly.',
+  },
+  {
+    id: 'greyWolf', name: 'Grey Foothill Wolf', icon: '🐺', realm: 0, stage: 4,
+    hp: 75, attack: 8, accuracy: 45, evasion: 38, defense: 2, attackIntervalSec: 2.4, element: null, damageType: 'physical',
+    pathXp: 14, spiritStones: [1, 4],
+    loot: [{ itemId: 'wolf_pelt', min: 1, max: 1, chance: 0.75 }, { itemId: 'iron_sword', min: 1, max: 1, chance: 0.02 }, { itemId: 'iron_knuckles', min: 1, max: 1, chance: 0.02 }],
+    description: 'Hunts in packs along the lower trails.',
+  },
+  {
+    id: 'greenSerpent', name: 'Green Scale Serpent', icon: '🐍', realm: 0, stage: 7,
+    hp: 120, attack: 12, accuracy: 60, evasion: 55, defense: 4, attackIntervalSec: 2.2, element: 'wood', damageType: 'physical',
+    pathXp: 24, spiritStones: [2, 6],
+    loot: [{ itemId: 'serpent_gall', min: 1, max: 1, chance: 0.5 }, { itemId: 'beast_core_1', min: 1, max: 1, chance: 0.05 }, { itemId: 'manual_azure_wood', min: 1, max: 1, chance: 0.01 }, { itemId: 'beast_hide_robe', min: 1, max: 1, chance: 0.02 }],
+    description: 'Its bite numbs qi circulation.',
+  },
+  {
+    id: 'ironbackBoar', name: 'Iron-back Boar', icon: '🐗', realm: 1, stage: 0,
+    hp: 280, attack: 20, accuracy: 110, evasion: 70, defense: 12, attackIntervalSec: 2.8, element: 'earth', damageType: 'physical',
+    pathXp: 45, spiritStones: [4, 10],
+    loot: [{ itemId: 'boar_tusk', min: 1, max: 2, chance: 0.6 }, { itemId: 'beast_core_1', min: 1, max: 1, chance: 0.12 }, { itemId: 'manual_iron_mountain', min: 1, max: 1, chance: 0.01 }, { itemId: 'tech_bronze_skin', min: 1, max: 1, chance: 0.02 }],
+    description: 'A first-tier spirit beast with hide like plate armour.',
+  },
+  {
+    id: 'rogueCultivator', name: 'Rogue Cultivator', icon: '🥷', realm: 1, stage: 3,
+    hp: 380, attack: 28, accuracy: 150, evasion: 110, defense: 10, attackIntervalSec: 2.4, element: 'metal', damageType: 'qi',
+    pathXp: 70, spiritStones: [10, 25],
+    loot: [{ itemId: 'blood_essence', min: 1, max: 1, chance: 0.3 }, { itemId: 'qi_gathering_pill', min: 1, max: 3, chance: 0.4 }, { itemId: 'tech_sword_crescent', min: 1, max: 1, chance: 0.03 }, { itemId: 'manual_golden_edge', min: 1, max: 1, chance: 0.015 }, { itemId: 'jade_pendant', min: 1, max: 1, chance: 0.02 }],
+    description: 'Robs travellers on the mountain road. His storage pouch may hold something.',
+  },
+  {
+    id: 'moonshadowWolfKing', name: 'Moonshadow Wolf King', icon: '🌕', realm: 1, stage: 8,
+    hp: 1400, attack: 46, accuracy: 260, evasion: 180, defense: 22, attackIntervalSec: 2.6, element: 'water', damageType: 'physical',
+    pathXp: 260, spiritStones: [60, 120],
+    loot: [{ itemId: 'beast_core_1', min: 2, max: 3, chance: 1 }, { itemId: 'wolf_fang_charm', min: 1, max: 1, chance: 0.08 }, { itemId: 'tech_flowing_water', min: 1, max: 1, chance: 0.06 }, { itemId: 'manual_flowing_river', min: 1, max: 1, chance: 0.05 }, { itemId: 'beast_core_2', min: 1, max: 1, chance: 0.1 }],
+    description: 'Boss. Rules the foothills under the full moon.',
+  },
+  // Blackwind Marsh
+  {
+    id: 'marshToad', name: 'Venomous Marsh Toad', icon: '🐸', realm: 1, stage: 4,
+    hp: 520, attack: 30, accuracy: 170, evasion: 90, defense: 16, attackIntervalSec: 2.6, element: 'water', damageType: 'qi',
+    pathXp: 85, spiritStones: [8, 18],
+    loot: [{ itemId: 'toad_venom', min: 1, max: 2, chance: 0.6 }, { itemId: 'beast_core_1', min: 1, max: 1, chance: 0.15 }, { itemId: 'koi_scale_amulet', min: 1, max: 1, chance: 0.01 }],
+    description: 'Spits venom laced with water qi.',
+  },
+  {
+    id: 'blackwindPython', name: 'Blackwind Python', icon: '🐉', realm: 1, stage: 7,
+    hp: 900, attack: 40, accuracy: 220, evasion: 150, defense: 24, attackIntervalSec: 2.8, element: 'wood', damageType: 'physical',
+    pathXp: 130, spiritStones: [15, 30],
+    loot: [{ itemId: 'serpent_gall', min: 2, max: 3, chance: 0.7 }, { itemId: 'beast_core_1', min: 1, max: 2, chance: 0.3 }, { itemId: 'tech_blood_surge', min: 1, max: 1, chance: 0.03 }, { itemId: 'manual_blazing_sun', min: 1, max: 1, chance: 0.015 }, { itemId: 'dao_seed_wood', min: 1, max: 1, chance: 0.02 }],
+    description: 'Coils in the black reeds, waiting.',
+  },
+  {
+    id: 'corpseSpider', name: 'Corpse Silk Spider', icon: '🕷️', realm: 2, stage: 0,
+    hp: 2200, attack: 70, accuracy: 340, evasion: 260, defense: 40, attackIntervalSec: 2.4, element: 'metal', damageType: 'physical',
+    pathXp: 260, spiritStones: [30, 60],
+    loot: [{ itemId: 'spider_silk', min: 1, max: 3, chance: 0.8 }, { itemId: 'cloud_silk_robe', min: 1, max: 1, chance: 0.03 }, { itemId: 'beast_core_2', min: 1, max: 1, chance: 0.08 }],
+    description: 'Wraps its prey in silk that seals qi.',
+  },
+  {
+    id: 'bloodMoonDisciple', name: 'Blood Moon Disciple', icon: '🧛', realm: 2, stage: 1,
+    hp: 2600, attack: 85, accuracy: 380, evasion: 300, defense: 36, attackIntervalSec: 2.2, element: 'fire', damageType: 'qi',
+    pathXp: 320, spiritStones: [50, 100],
+    loot: [{ itemId: 'blood_essence', min: 1, max: 3, chance: 0.8 }, { itemId: 'burning_blood_pill', min: 1, max: 1, chance: 0.2 }, { itemId: 'azure_steel_sword', min: 1, max: 1, chance: 0.03 }, { itemId: 'tiger_bone_gauntlets', min: 1, max: 1, chance: 0.03 }],
+    description: 'A demonic sect disciple harvesting blood in the marsh.',
+  },
+  {
+    id: 'blackwaterCrocKing', name: 'Blackwater Crocodile King', icon: '🐊', realm: 2, stage: 3,
+    hp: 9000, attack: 120, accuracy: 480, evasion: 320, defense: 70, attackIntervalSec: 3, element: 'water', damageType: 'physical',
+    pathXp: 1200, spiritStones: [300, 600],
+    loot: [{ itemId: 'beast_core_2', min: 1, max: 2, chance: 1 }, { itemId: 'tech_ten_thousand', min: 1, max: 1, chance: 0.04 }, { itemId: 'tech_vajra', min: 1, max: 1, chance: 0.04 }, { itemId: 'lightning_warding_talisman', min: 1, max: 2, chance: 0.15 }],
+    description: 'Boss. Its jaws have crushed Foundation cultivators.',
+  },
+  // Scorched Ember Wastes
+  {
+    id: 'emberScorpion', name: 'Ember Scorpion', icon: '🦂', realm: 2, stage: 2,
+    hp: 3200, attack: 95, accuracy: 420, evasion: 300, defense: 55, attackIntervalSec: 2.4, element: 'fire', damageType: 'physical',
+    pathXp: 380, spiritStones: [40, 80],
+    loot: [{ itemId: 'ember_scale', min: 1, max: 2, chance: 0.7 }, { itemId: 'beast_core_2', min: 1, max: 1, chance: 0.08 }, { itemId: 'flamesteel_sword', min: 1, max: 1, chance: 0.015 }],
+    description: 'Its tail drips molten venom.',
+  },
+  {
+    id: 'flameWisp', name: 'Flame Spirit Wisp', icon: '🔥', realm: 2, stage: 4,
+    hp: 2600, attack: 120, accuracy: 500, evasion: 460, defense: 30, attackIntervalSec: 2, element: 'fire', damageType: 'qi',
+    pathXp: 420, spiritStones: [45, 90],
+    loot: [{ itemId: 'flame_lily', min: 1, max: 3, chance: 0.6 }, { itemId: 'lightning_warding_talisman', min: 1, max: 1, chance: 0.03 }, { itemId: 'ember_ginseng', min: 1, max: 1, chance: 0.2 }, { itemId: 'tech_fire_bolt', min: 1, max: 1, chance: 0.03 }],
+    description: 'A living flame, hard to strike and harder to hold.',
+  },
+  {
+    id: 'scorchGolem', name: 'Scorch Iron Golem', icon: '🗿', realm: 2, stage: 6,
+    hp: 7000, attack: 130, accuracy: 480, evasion: 200, defense: 140, attackIntervalSec: 3.2, element: 'earth', damageType: 'physical',
+    pathXp: 620, spiritStones: [70, 130],
+    loot: [{ itemId: 'scorch_iron', min: 2, max: 4, chance: 0.9 }, { itemId: 'flame_silk_robe', min: 1, max: 1, chance: 0.02 }, { itemId: 'beast_core_2', min: 1, max: 1, chance: 0.12 }],
+    description: 'An ancient guardian of a sect long turned to ash.',
+  },
+  {
+    id: 'ashenCultivator', name: 'Ashen Wanderer', icon: '🧙', realm: 2, stage: 8,
+    hp: 6500, attack: 170, accuracy: 620, evasion: 480, defense: 90, attackIntervalSec: 2.3, element: 'fire', damageType: 'qi',
+    pathXp: 800, spiritStones: [120, 240],
+    loot: [{ itemId: 'purity_refining_pill', min: 1, max: 1, chance: 0.1 }, { itemId: 'manual_nine_suns', min: 1, max: 1, chance: 0.01 }, { itemId: 'thunderwood_charm', min: 1, max: 1, chance: 0.02 }, { itemId: 'heavens_fortune_pendant', min: 1, max: 1, chance: 0.008 }, { itemId: 'base_consolidation_pill', min: 1, max: 2, chance: 0.2 }],
+    description: 'A rogue at the peak of Foundation, searching the ash for a way to form his core.',
+  },
+  {
+    id: 'salamanderKing', name: 'Blazing Salamander King', icon: '🦎', realm: 3, stage: 0,
+    hp: 30000, attack: 300, accuracy: 1100, evasion: 700, defense: 180, attackIntervalSec: 2.8, element: 'fire', damageType: 'physical',
+    pathXp: 3200, spiritStones: [800, 1500],
+    loot: [{ itemId: 'beast_core_3', min: 1, max: 1, chance: 1 }, { itemId: 'manual_nine_suns', min: 1, max: 1, chance: 0.05 }, { itemId: 'thunderwood_charm', min: 1, max: 1, chance: 0.1 }, { itemId: 'lightning_warding_talisman', min: 1, max: 3, chance: 0.4 }, { itemId: 'dao_seed_fire', min: 1, max: 1, chance: 0.05 }],
+    description: 'Boss. A third-tier beast that bathes in magma.',
+  },
+  // Frostpeak Range
+  {
+    id: 'frostWolf', name: 'Frostfang Wolf', icon: '🐺', realm: 2, stage: 7,
+    hp: 6000, attack: 150, accuracy: 600, evasion: 520, defense: 80, attackIntervalSec: 2.2, element: 'water', damageType: 'physical',
+    pathXp: 700, spiritStones: [90, 160],
+    loot: [{ itemId: 'frost_wolf_fang', min: 1, max: 2, chance: 0.7 }, { itemId: 'frostbone_gauntlets', min: 1, max: 1, chance: 0.02 }],
+    description: 'Hunts in blizzards where it cannot be seen.',
+  },
+  {
+    id: 'thunderEagle', name: 'Thunder Roc', icon: '🦅', realm: 3, stage: 0,
+    hp: 14000, attack: 260, accuracy: 1050, evasion: 900, defense: 120, attackIntervalSec: 2.2, element: 'metal', damageType: 'qi',
+    pathXp: 1500, spiritStones: [250, 450],
+    loot: [{ itemId: 'thunder_eagle_feather', min: 1, max: 2, chance: 0.7 }, { itemId: 'lightning_warding_talisman', min: 1, max: 1, chance: 0.08 }, { itemId: 'beast_core_3', min: 1, max: 1, chance: 0.1 }, { itemId: 'dao_seed_metal', min: 1, max: 1, chance: 0.03 }],
+    description: 'Rides the storm front. Its cry calls lightning.',
+  },
+  {
+    id: 'iceWraith', name: 'Ice Soul Wraith', icon: '👻', realm: 3, stage: 1,
+    hp: 12000, attack: 280, accuracy: 1000, evasion: 800, defense: 90, attackIntervalSec: 2.4, element: 'water', damageType: 'soul',
+    pathXp: 1700, spiritStones: [260, 480],
+    loot: [{ itemId: 'frost_jade', min: 1, max: 2, chance: 0.5 }, { itemId: 'manual_frozen_heart', min: 1, max: 1, chance: 0.01 }, { itemId: 'heart_calming_pill', min: 1, max: 1, chance: 0.03 }],
+    description: 'Attacks the soul directly. Physique is no defense.',
+  },
+  {
+    id: 'yetiElder', name: 'Snowpeak Ape Elder', icon: '🦍', realm: 3, stage: 2,
+    hp: 26000, attack: 330, accuracy: 1100, evasion: 500, defense: 260, attackIntervalSec: 3, element: 'earth', damageType: 'physical',
+    pathXp: 2100, spiritStones: [320, 600],
+    loot: [{ itemId: 'beast_core_3', min: 1, max: 1, chance: 0.2 }, { itemId: 'snow_lotus', min: 1, max: 1, chance: 0.15 }, { itemId: 'dragon_bone_gauntlets', min: 1, max: 1, chance: 0.01 }, { itemId: 'dao_seed_strength', min: 1, max: 1, chance: 0.03 }, { itemId: 'dao_seed_earth', min: 1, max: 1, chance: 0.02 }],
+    description: 'Guards the snow lotus fields with fists like boulders.',
+  },
+  {
+    id: 'frostWyrm', name: 'Frostpeak Wyrm', icon: '🐉', realm: 3, stage: 3,
+    hp: 90000, attack: 520, accuracy: 1500, evasion: 1000, defense: 320, attackIntervalSec: 3, element: 'water', damageType: 'qi',
+    pathXp: 9000, spiritStones: [2500, 4500],
+    loot: [{ itemId: 'beast_core_4', min: 1, max: 1, chance: 0.5 }, { itemId: 'manual_frozen_heart', min: 1, max: 1, chance: 0.06 }, { itemId: 'star_iron_sword', min: 1, max: 1, chance: 0.05 }, { itemId: 'heart_calming_pill', min: 1, max: 2, chance: 0.3 }, { itemId: 'dao_seed_water', min: 1, max: 1, chance: 0.05 }],
+    description: 'Boss. A wyrm that has slept under the glacier for an age.',
+  },
+  // Leviathan Coast
+  {
+    id: 'tideSerpent', name: 'Tide Serpent', icon: '🐍', realm: 3, stage: 2,
+    hp: 30000, attack: 360, accuracy: 1200, evasion: 850, defense: 200, attackIntervalSec: 2.6, element: 'water', damageType: 'physical',
+    pathXp: 2400, spiritStones: [350, 650],
+    loot: [{ itemId: 'leviathan_scale', min: 1, max: 1, chance: 0.4 }, { itemId: 'beast_core_3', min: 1, max: 1, chance: 0.15 }],
+    description: 'Rises with the tide to drag cultivators under.',
+  },
+  {
+    id: 'demonicElder', name: 'Blood Moon Elder', icon: '🧛', realm: 3, stage: 3,
+    hp: 45000, attack: 520, accuracy: 1400, evasion: 1100, defense: 240, attackIntervalSec: 2.4, element: 'fire', damageType: 'qi',
+    pathXp: 4000, spiritStones: [700, 1300],
+    loot: [{ itemId: 'dragon_bone_gauntlets', min: 1, max: 1, chance: 0.03 }, { itemId: 'manual_mountain_sea', min: 1, max: 1, chance: 0.02 }, { itemId: 'soul_condensation_pill', min: 1, max: 1, chance: 0.01 }, { itemId: 'heavens_fortune_pendant', min: 1, max: 1, chance: 0.01 }],
+    description: 'A demonic elder at the peak of Core Formation, seeking souls to birth his own.',
+  },
+  {
+    id: 'abyssalLeviathan', name: 'Abyssal Leviathan', icon: '🐋', realm: 4, stage: 0,
+    hp: 400000, attack: 1400, accuracy: 3200, evasion: 2300, defense: 600, attackIntervalSec: 3.2, element: 'water', damageType: 'physical',
+    pathXp: 40000, spiritStones: [12000, 20000],
+    loot: [{ itemId: 'beast_core_4', min: 2, max: 3, chance: 1 }, { itemId: 'leviathan_scale_robe', min: 1, max: 1, chance: 0.1 }, { itemId: 'manual_mountain_sea', min: 1, max: 1, chance: 0.08 }],
+    description: 'Boss. A Nascent Soul sea sovereign. Only the prepared return.',
+  },
+  // Valley of Wailing Souls
+  {
+    id: 'wailingGhost', name: 'Wailing Ghost', icon: '👻', realm: 1, stage: 5,
+    hp: 600, attack: 32, accuracy: 190, evasion: 170, defense: 8, attackIntervalSec: 2.4, element: 'water', damageType: 'soul',
+    pathXp: 95, spiritStones: [10, 22],
+    loot: [{ itemId: 'soul_essence', min: 1, max: 2, chance: 0.6 }, { itemId: 'tech_soul_needle', min: 1, max: 1, chance: 0.03 }],
+    description: 'Its cry goes straight past the ears to the soul.',
+  },
+  {
+    id: 'soulMoth', name: 'Soul-Eating Moth', icon: '🦋', realm: 1, stage: 8,
+    hp: 850, attack: 40, accuracy: 230, evasion: 260, defense: 10, attackIntervalSec: 2, element: 'wood', damageType: 'soul',
+    pathXp: 130, spiritStones: [14, 30],
+    loot: [{ itemId: 'soul_essence', min: 1, max: 2, chance: 0.6 }, { itemId: 'tech_mind_shatter', min: 1, max: 1, chance: 0.02 }],
+    description: 'Drawn to strong souls like moths to flame.',
+  },
+  {
+    id: 'hollowArmor', name: 'Hollow General’s Armor', icon: '🛡️', realm: 2, stage: 1,
+    hp: 3000, attack: 80, accuracy: 380, evasion: 150, defense: 120, attackIntervalSec: 3, element: 'metal', damageType: 'physical',
+    pathXp: 330, spiritStones: [40, 80],
+    loot: [{ itemId: 'black_iron', min: 1, max: 3, chance: 0.6 }, { itemId: 'tech_soul_ward', min: 1, max: 1, chance: 0.02 }, { itemId: 'tech_metal_blades', min: 1, max: 1, chance: 0.02 }],
+    description: 'Empty armour still marching for a war that ended an age ago. Physique cannot reach it, the soul can.',
+  },
+  {
+    id: 'ghostKing', name: 'Ghost King of the Valley', icon: '💀', realm: 2, stage: 4,
+    hp: 11000, attack: 130, accuracy: 520, evasion: 380, defense: 60, attackIntervalSec: 2.6, element: 'water', damageType: 'soul',
+    pathXp: 1500, spiritStones: [350, 650],
+    loot: [{ itemId: 'soul_essence', min: 3, max: 5, chance: 1 }, { itemId: 'tech_soul_execution', min: 1, max: 1, chance: 0.05 }, { itemId: 'heart_calming_pill', min: 1, max: 1, chance: 0.2 }],
+    description: 'Boss. Commands every ghost in the valley.',
+  },
+  // Myriad Venom Jungle
+  {
+    id: 'venomFrog', name: 'Crimson Poison Frog', icon: '🐸', realm: 2, stage: 3,
+    hp: 3400, attack: 90, accuracy: 430, evasion: 330, defense: 45, attackIntervalSec: 2.3, element: 'wood', damageType: 'qi',
+    pathXp: 400, spiritStones: [40, 85],
+    loot: [{ itemId: 'gu_venom', min: 1, max: 2, chance: 0.7 }, { itemId: 'tech_venom_palm', min: 1, max: 1, chance: 0.03 }],
+    description: 'One drop of its sweat could kill a Qi Refining cultivator.',
+  },
+  {
+    id: 'guCentipede', name: 'Gold-Thread Gu Centipede', icon: '🐛', realm: 2, stage: 5,
+    hp: 4500, attack: 110, accuracy: 500, evasion: 380, defense: 70, attackIntervalSec: 2.2, element: 'metal', damageType: 'physical',
+    pathXp: 520, spiritStones: [55, 110],
+    loot: [{ itemId: 'gu_venom', min: 1, max: 3, chance: 0.7 }, { itemId: 'tech_miasma_cloud', min: 1, max: 1, chance: 0.02 }, { itemId: 'tech_corrosive_gu', min: 1, max: 1, chance: 0.015 }],
+    description: 'Bred by the venom sect as a living weapon.',
+  },
+  {
+    id: 'jungleShaman', name: 'Venom Sect Shaman', icon: '🧙‍♀️', realm: 2, stage: 7,
+    hp: 5200, attack: 150, accuracy: 600, evasion: 450, defense: 60, attackIntervalSec: 2.4, element: 'wood', damageType: 'qi',
+    pathXp: 700, spiritStones: [100, 200],
+    loot: [{ itemId: 'gu_venom', min: 2, max: 3, chance: 0.8 }, { itemId: 'tech_tidal_wave', min: 1, max: 1, chance: 0.02 }, { itemId: 'tech_verdant_storm', min: 1, max: 1, chance: 0.02 }],
+    description: 'Casts spells between doses of poison.',
+  },
+  {
+    id: 'venomMother', name: 'Myriad Venom Mother', icon: '🕷️', realm: 3, stage: 0,
+    hp: 32000, attack: 280, accuracy: 1100, evasion: 750, defense: 170, attackIntervalSec: 2.8, element: 'wood', damageType: 'qi',
+    pathXp: 3400, spiritStones: [900, 1600],
+    loot: [{ itemId: 'beast_core_3', min: 1, max: 1, chance: 1 }, { itemId: 'tech_venom_burst', min: 1, max: 1, chance: 0.05 }, { itemId: 'dao_seed_wood', min: 1, max: 1, chance: 0.05 }],
+    description: 'Boss. Every poisonous thing in the jungle is her child.',
+  },
+  // Battlefield of Fallen Gods
+  {
+    id: 'revenantSoldier', name: 'Revenant Soldier', icon: '⚔️', realm: 3, stage: 2,
+    hp: 34000, attack: 400, accuracy: 1250, evasion: 800, defense: 260, attackIntervalSec: 2.6, element: 'metal', damageType: 'physical',
+    pathXp: 2600, spiritStones: [400, 750],
+    loot: [{ itemId: 'black_iron', min: 2, max: 4, chance: 0.7 }, { itemId: 'golden_essence_ore', min: 1, max: 1, chance: 0.3 }],
+    description: 'Killed ten thousand years ago; still fighting.',
+  },
+  {
+    id: 'godbloodWraith', name: 'God-Blood Wraith', icon: '🔥', realm: 3, stage: 3,
+    hp: 38000, attack: 460, accuracy: 1350, evasion: 1100, defense: 180, attackIntervalSec: 2.4, element: 'fire', damageType: 'soul',
+    pathXp: 3200, spiritStones: [500, 900],
+    loot: [{ itemId: 'soul_essence', min: 3, max: 5, chance: 0.8 }, { itemId: 'tech_cataclysm', min: 1, max: 1, chance: 0.02 }],
+    description: 'Born where a god’s blood soaked the earth.',
+  },
+  {
+    id: 'fallenGeneral', name: 'Fallen Divine General', icon: '🪖', realm: 4, stage: 0,
+    hp: 180000, attack: 1100, accuracy: 3000, evasion: 2000, defense: 500, attackIntervalSec: 3, element: 'metal', damageType: 'physical',
+    pathXp: 20000, spiritStones: [5000, 9000],
+    loot: [{ itemId: 'beast_core_4', min: 1, max: 1, chance: 0.5 }, { itemId: 'tech_myriad_killing', min: 1, max: 1, chance: 0.04 }, { itemId: 'star_iron_sword', min: 1, max: 1, chance: 0.1 }],
+    description: 'Boss. Once commanded a heavenly legion.',
+  },
+  {
+    id: 'godCorpse', name: 'Corpse of a Fallen God', icon: '🗿', realm: 4, stage: 2,
+    hp: 700000, attack: 1900, accuracy: 3800, evasion: 2600, defense: 750, attackIntervalSec: 3.4, element: 'metal', damageType: 'soul',
+    pathXp: 60000, spiritStones: [20000, 35000],
+    loot: [{ itemId: 'beast_core_4', min: 3, max: 3, chance: 1 }, { itemId: 'dao_seed_metal', min: 1, max: 1, chance: 0.2 }, { itemId: 'nine_nether_flame', min: 1, max: 1, chance: 0.05 }, { itemId: 'soul_condensation_pill', min: 1, max: 1, chance: 0.1 }],
+    description: 'Boss. Its will did not die with its body.',
+  },
+];
+
+// M2: beast meat for Spirit Cuisine, and flames for Alchemy/Forging.
+const MEAT_BEASTS = ['spiritRabbit', 'greyWolf', 'ironbackBoar', 'marshToad', 'blackwindPython', 'emberScorpion', 'frostWolf', 'yetiElder', 'tideSerpent', 'venomFrog', 'guCentipede'];
+const BOSSES = new Set(['moonshadowWolfKing', 'blackwaterCrocKing', 'salamanderKing', 'frostWyrm', 'abyssalLeviathan', 'ghostKing', 'venomMother', 'fallenGeneral', 'godCorpse']);
+const EXTRA_LOOT: Record<string, LootEntry[]> = {
+  spiritRabbit: [{ itemId: 'spirit_rice', min: 1, max: 2, chance: 0.25 }],
+  greenSerpent: [{ itemId: 'tech_fire_bolt', min: 1, max: 1, chance: 0.02 }],
+  ironbackBoar: [{ itemId: 'tech_earth_spike', min: 1, max: 1, chance: 0.02 }],
+  rogueCultivator: [{ itemId: 'tech_soul_needle', min: 1, max: 1, chance: 0.025 }],
+  marshToad: [{ itemId: 'tech_venom_palm', min: 1, max: 1, chance: 0.03 }],
+  iceWraith: [{ itemId: 'tech_soul_needle', min: 1, max: 1, chance: 0.03 }],
+  flameWisp: [{ itemId: 'earth_fire_seed', min: 1, max: 1, chance: 0.03 }],
+  scorchGolem: [{ itemId: 'earth_fire_seed', min: 1, max: 1, chance: 0.02 }],
+  salamanderKing: [{ itemId: 'salamander_flame', min: 1, max: 1, chance: 0.1 }],
+  frostWyrm: [{ itemId: 'cold_soul_flame', min: 1, max: 1, chance: 0.08 }],
+  abyssalLeviathan: [{ itemId: 'nine_nether_flame', min: 1, max: 1, chance: 0.05 }],
+};
+for (const b of BEAST_SPECIES) {
+  if (b.eggSource) (EXTRA_LOOT[b.eggSource.monsterId] ??= []).push({ itemId: b.eggItem, min: 1, max: 1, chance: b.eggSource.chance });
+}
+for (const m of monsters) {
+  if (MEAT_BEASTS.includes(m.id)) m.loot.push({ itemId: 'beast_meat', min: 1, max: 1 + m.realm, chance: 0.6 });
+  m.loot.push(...(EXTRA_LOOT[m.id] ?? []));
+  m.boss = BOSSES.has(m.id);
+}
+
+// The ranks above Core Formation, which had no enemies at all until M19. Pushed before the record
+// is built, for the same reason the technique ladder is.
+monsters.push(...highRealmMonsters());
+
+export const MONSTERS: Record<string, MonsterDef> = Object.fromEntries(monsters.map((m) => [m.id, m]));
+
+const baseRegions: RegionDef[] = [
+  {
+    id: 'azureFoothills',
+    name: 'Azure Cloud Foothills',
+    realmBand: 'Body Tempering – Qi Refining',
+    qiDensity: 1,
+    monsters: ['spiritRabbit', 'greyWolf', 'greenSerpent', 'ironbackBoar', 'rogueCultivator', 'moonshadowWolfKing'],
+    description: 'Misty green slopes below the Azure Cloud Sect. Every cultivator’s first hunting ground.',
+  },
+  {
+    id: 'blackwindMarsh',
+    name: 'Blackwind Marsh',
+    realmBand: 'Qi Refining – Foundation',
+    qiDensity: 1.2,
+    monsters: ['marshToad', 'blackwindPython', 'corpseSpider', 'bloodMoonDisciple', 'blackwaterCrocKing'],
+    description: 'A poisonous wetland where demonic cultivators hide from the righteous sects.',
+  },
+  {
+    id: 'emberWastes',
+    name: 'Scorched Ember Wastes',
+    realmBand: 'Foundation Establishment',
+    qiDensity: 1.4,
+    monsters: ['emberScorpion', 'flameWisp', 'scorchGolem', 'ashenCultivator', 'salamanderKing'],
+    description: 'A desert of ash over rivers of earth-fire. The heat alone kills the unprepared.',
+  },
+  {
+    id: 'frostpeak',
+    name: 'Frostpeak Range',
+    realmBand: 'Foundation – Core Formation',
+    qiDensity: 1.6,
+    monsters: ['frostWolf', 'thunderEagle', 'iceWraith', 'yetiElder', 'frostWyrm'],
+    description: 'Storm-wracked peaks where lightning never stops falling. Cultivators come here to study tribulation.',
+  },
+  {
+    id: 'leviathanCoast',
+    name: 'Leviathan Coast',
+    realmBand: 'Core Formation – Nascent Soul',
+    qiDensity: 2,
+    monsters: ['tideSerpent', 'demonicElder', 'abyssalLeviathan'],
+    description: 'Black cliffs over a sea ruled by beasts older than the sects.',
+  },
+  {
+    id: 'soulValley',
+    name: 'Valley of Wailing Souls',
+    realmBand: 'Qi Refining – Foundation',
+    qiDensity: 1.3,
+    monsters: ['wailingGhost', 'soulMoth', 'hollowArmor', 'ghostKing'],
+    description: 'A valley where a sect was massacred. Its dead never left. Physique means nothing to them, guard your soul.',
+  },
+  {
+    id: 'venomJungle',
+    name: 'Myriad Venom Jungle',
+    realmBand: 'Foundation – Core Formation',
+    qiDensity: 1.5,
+    monsters: ['venomFrog', 'guCentipede', 'jungleShaman', 'venomMother'],
+    description: 'Territory of a venom sect. Every leaf, frog and breath of air wants you dead.',
+  },
+  {
+    id: 'fallenBattlefield',
+    name: 'Battlefield of Fallen Gods',
+    realmBand: 'Core Formation – Nascent Soul',
+    qiDensity: 2.2,
+    monsters: ['revenantSoldier', 'godbloodWraith', 'fallenGeneral', 'godCorpse'],
+    description: 'Where gods died in a war before history. Their armies still stand in formation.',
+  },
+];
+
+// The high realms get their own places. Appended rather than woven in, so the eight regions that
+// already existed keep their order and a player's saved region id still means what it meant.
+export const REGIONS: RegionDef[] = [...baseRegions, ...highRealmRegions()];
+
+/**
+ * The lowest rank anything in a region holds: how far up the ladder the place starts.
+ *
+ * Derived rather than declared, so a region cannot claim to be beginner ground while holding a Dao
+ * Ancestor. `realmBand` is prose for the player; this is the number the UI sorts and folds by.
+ */
+export function regionFloor(region: RegionDef): number {
+  return region.monsters.reduce((lowest, id) => Math.min(lowest, MONSTERS[id]?.realm ?? 0), Infinity);
+}
+

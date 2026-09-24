@@ -1,0 +1,413 @@
+ASCENDANT DAO - IMAGE PROMPTS FOR CHATGPT
+=========================================
+
+How to use this file: paste STEP 0 into a brand new ChatGPT conversation. Then paste the
+prompts below it one at a time, in order, in that SAME conversation. Do not start a new
+chat partway through.
+
+That is the whole trick. ChatGPT remembers the conversation, so once step 0 has set the
+style, every later prompt only has to say what changes. Images made an hour apart will
+still look like each other. Starting a fresh chat throws that away and you get a set that
+does not match.
+
+Save each result into the folder named under the prompt. Keep the full-size original.
+
+
+-------------------------------------------------------------------------------
+BEFORE YOU START
+-------------------------------------------------------------------------------
+
+* Check ChatGPT's current terms for commercial use. You are publishing this game.
+* Whatever you use, tick itch.io's AI-disclosure setting honestly. It costs nothing.
+* Never ask for the game's title inside an image. Image models mangle lettering. The
+  title already exists as a clean file (screenshots/wordmark-1800x600.png) and gets laid
+  over the art afterwards.
+* ChatGPT makes images at 1024x1024 (square), 1024x1536 (portrait) or 1536x1024
+  (landscape). Nothing else. Ask for one of those three and the cropping is handled here.
+* One image per message. Asking for eight at once gets you eight worse images.
+
+
+===============================================================================
+STEP 0 - PASTE THIS FIRST, ON ITS OWN
+===============================================================================
+
+I am making art for a Chinese xianxia cultivation video game called Ascendant Dao. I will
+ask you for a series of images in this conversation. Every one of them must share a single
+consistent art direction, which is this:
+
+Chinese xianxia cultivation fantasy. Ink-wash painting crossed with muted digital matte
+painting. Deep near-black background, jade-green qi light, aged gold accents, bone-white
+mist. Restrained and atmospheric rather than bright or glossy. Soft edges, visible brush
+texture, a lot of negative space. Mountains, mist, terraced cliffs, distant pagodas, a
+single small robed figure for scale. Cinematic but quiet.
+
+Use this exact palette:
+  near-black background  #0e1113
+  stone and panel        #1a2024
+  jade green (qi, life)  #4fbf9f
+  deep jade              #2e7a66
+  aged gold (seals)      #d8b44a
+  bone white (mist)      #e4e0d4
+
+Never include any of the following, in any image, unless I explicitly ask:
+text, letters, calligraphy, watermarks, signatures, interface elements, frames, borders,
+anime gloss, chibi proportions, western plate armour, Japanese motifs (torii gates,
+samurai, cherry blossom - this is Chinese, not Japanese), neon, cyberpunk, lens flare,
+oversaturated colour, busy clutter, photorealistic human faces.
+
+Keep it dark and quiet. If you are unsure whether something is too bright or too busy,
+it is. Confirm you understand and then wait for my first image request.
+
+
+===============================================================================
+SESSION 1 - THE TWO THAT MATTER MOST
+===============================================================================
+
+Do these first. If you only ever make two images, make these two.
+
+
+--- 1A. THE COVER -------------------------------------------------------------
+Save as: art/cover-source.png
+
+Make a portrait image, 1024x1536.
+
+A lone robed cultivator seen from behind, small in the frame, standing on a narrow stone
+terrace at the edge of a cliff. Beyond and above: layered mountain peaks dissolving into
+mist, lit from within by a faint jade glow. A thin ring of gold light hanging in the sky
+above the peaks, like a seal. The lower third of the image much darker and simpler than
+the rest, with nothing important in it - I am going to put a title there.
+
+
+After you save it, run this in the project folder:
+
+    npm run cover -- art/cover-source.png --offset-y 40
+
+That crops it to itch.io's 630x500 and lays the title over the dark lower band. It will
+tell you how much of the height it had to cut. If it says less than 70% survived, come
+back and ask ChatGPT for the same image again with the composition tighter.
+
+
+--- 1B. THE PAGE BACKGROUND ---------------------------------------------------
+Save as: art/background.png
+
+Make a landscape image, 1536x1024.
+
+A near-black field of drifting mist with the faintest suggestion of mountain ridges. Very
+low contrast, almost abstract. A few subtle jade and gold particles, like dust hanging in
+still air. No focal point. Nothing to look at.
+
+This one sits behind page text, so it must be quiet and dark enough that white text reads
+cleanly on top of it. Make it darker than you think is right.
+
+
+===============================================================================
+SESSION 2 - THE EIGHT REGIONS
+===============================================================================
+
+These go on the map page, which is currently eight blocks of plain text. This is the
+single biggest visual improvement available to the game.
+
+All eight are landscape, 1536x1024, and they must look like one set - so do them one
+after another in the same conversation, and start each message with the words below.
+
+Save all eight into: art/regions/
+The filename must match exactly. The game looks them up by these names.
+
+
+--- 2A. azureFoothills.png ---
+Same style, next image. Landscape 1536x1024.
+Terraced green slopes disappearing up into cloud. A sect's tiled roofs on the ridge
+above. Mist burning off before noon. Peaceful and cultivated - somewhere that is safe in
+a way that is not going to last.
+
+--- 2B. blackwindMarsh.png ---
+Same style, next image. Landscape 1536x1024.
+Standing black water and dead reed under a colourless sky. Nothing moving anywhere.
+Shapes under the surface that might be logs. Utterly, wrongly still.
+
+--- 2C. emberWastes.png ---
+Same style, next image. Landscape 1536x1024.
+A grey ash plain with a live earth-fire glowing up through cracks beneath it. Ash falling
+like snow. Heat shimmer near the ground. Warm ground, cold sky.
+
+--- 2D. frostpeak.png ---
+Same style, next image. Landscape 1536x1024.
+Ice and bare rock above the last line of trees. Air thin and painfully clear. A sky that
+is somehow both too blue and too dark. No mist, nothing soft anywhere in the frame.
+
+--- 2E. leviathanCoast.png ---
+Same style, next image. Landscape 1536x1024.
+Black sand, and a sea that goes deep immediately - no shallows. Storm light with no
+season to it. Enormous pale bones half-buried at the waterline, too big to identify.
+
+--- 2F. soulValley.png ---
+Same style, next image. Landscape 1536x1024.
+A valley with no weather at all. Dead air, unnaturally even light, and qi visibly running
+the wrong way, like smoke falling downward instead of rising. Deeply wrong, but not gory
+and with nothing violent in it.
+
+--- 2G. venomJungle.png ---
+Same style, next image. Landscape 1536x1024.
+Canopy thick enough to make its own weather. Wet, close, dripping. Everything faintly
+iridescent and faintly poisonous. Green-black throughout.
+
+--- 2H. fallenBattlefield.png ---
+Same style, next image. Landscape 1536x1024.
+Old ground that has not finished with what happened on it. Broken weapons grown over with
+grass. A vast rusted shape in the far distance, far too big to have been a person. Quiet
+and sad rather than gruesome - no bodies, no blood.
+
+
+After all eight: tell me and I will compress them for the build. Eight images at full size
+would roughly double the game's download, so they get converted to WebP first. Keep the
+PNG originals in art/regions/ regardless - the compressed copies are disposable.
+
+
+===============================================================================
+SESSION 3 - THE THIRTY ICONS
+===============================================================================
+
+The game uses 213 emoji. These thirty are the ones people actually look at, and they are
+few enough to keep consistent. The rest stay as emoji and nobody will notice.
+
+Start this session with the message below, then work through the four lists.
+
+Save all of them into: art/icons/  using the id as the filename, e.g. path-sword.png
+
+
+--- 3-INTRO. PASTE THIS FIRST FOR THE ICON SESSION ---
+
+Now I need a set of thirty interface icons. Different rules from the scene art:
+
+Flat icon, centred, on a fully transparent background. Aged gold (#d8b44a) strokes, with
+one jade (#4fbf9f) accent only where the subject needs it. Drawn like a Chinese talisman
+seal: thick, even, confident strokes. No gradients, no shading, no outline box, no drop
+shadow, no background colour at all. Generous empty margin around the subject. It must
+still read clearly as a silhouette when shrunk to 20 pixels across, so no fine detail.
+
+Square, 1024x1024, transparent PNG. One icon per message. Confirm and wait.
+
+
+IF THE BACKGROUND COMES BACK WHITE OR CHECKERED: ask it once to redo with true
+transparency. If it still will not, save it anyway with the flat background and tell me -
+a single flat colour is easy to key out here, and it is not worth fighting about.
+
+
+--- 3A. THE SIX CULTIVATION PATHS ---
+
+path-sword       A single straight double-edged sword, point down
+path-body        A clenched forearm, tendons drawn as clean lines
+path-soul        An open eye with a spiral where the pupil should be
+path-spell       Five small circles in a ring, joined by arrows
+path-poison      A scorpion seen from above, stylised and symmetrical
+path-formation   An eight-trigram arrangement of broken and unbroken bars
+
+--- 3B. THE SEVEN WEAPON STYLES ---
+
+style-jian       A straight double-edged sword with a tassel at the pommel
+style-dao        A single-edged curved saber, edge down
+style-qiang      A spear head with a tassel below the blade
+style-gun        A plain staff, vertical, banded at both ends
+style-bian       A nine-section chain whip, coiled into an S
+style-shan       A folding fan, half open, ribs visible
+style-quan       A closed fist seen from the knuckles
+
+--- 3C. THE EIGHT ELEMENTS ---
+
+el-metal         A blade edge, or an ingot with one cut corner
+el-wood          A sprig of three leaves on a stem
+el-water         A single falling drop with one ripple line beneath it
+el-fire          A flame of three tongues
+el-earth         A mountain of two peaks on a level base
+el-lightning     A bolt of three clean segments
+el-ice           A six-armed crystal, symmetrical
+el-wind          Three curved strokes suggesting moving air
+
+--- 3D. THE EIGHT GU ---
+
+These are the darkest thing in the game and should look it. Keep them insect-shaped and
+slightly wrong. Say so in the message: "same icon rules, but these should look unsettling."
+
+gu-moonlight     A moth against a crescent moon
+gu-liquorworm    A worm curled inside a wine jar
+gu-ironskin      A beetle with plated, overlapping armour
+gu-hunting       A hound's paw print, four toes and a pad
+gu-cicada        A cicada, wings folded, seen from above
+gu-venom         A spider above a single hanging drop
+gu-stone         A fat grub curled into a spiral, like a stone
+gu-fate          A blank tile with one gold thread running through it
+
+
+When you have them: tell me and I will wire them in. Each icon replaces one string field
+in the data, so it is one change per set, not thirty separate edits.
+
+
+===============================================================================
+SESSION 4 - OPTIONAL, LATER
+===============================================================================
+
+Only worth doing once the above is finished.
+
+
+--- 4A. KEY ART ---
+Save as: art/header.png
+Landscape 1536x1024.
+
+Same style, next image. A wide cinematic view of a vast cliff-side sect built into a
+mountain face: stone terraces, stairs climbing into cloud, tiled roofs, lantern light. A
+storm of tribulation lightning gathering above the highest peak, lit jade-green rather
+than white. Tiny figures on the stairs for scale. Foreground in shadow, middle distance
+in mist.
+
+
+--- 4B. THE TWELVE CHARACTER PORTRAITS ---
+Save into: art/portraits/   using the filename given for each one
+
+Do not start this unless you can finish all twelve in one sitting. They have to look like
+one cast. A portrait made next week will not match, and one face that does not belong is
+more noticeable than twelve that are merely fine.
+
+Order matters: do Lin Tian first, get him right, and then every following message starts
+with "Same cast, same framing and face style, different person." That is what holds them
+together.
+
+
+--- 4B-INTRO. PASTE THIS FIRST FOR THE PORTRAIT SESSION ---
+
+Now I need twelve character portraits. They are the cast of the game, so they must look
+like they were painted by one hand, on one afternoon.
+
+Rules for all twelve:
+
+Square, 1024x1024. Bust portrait - head and upper chest only, the same camera distance
+every time. Three-quarter view. Plain dark background in the near-black from the palette,
+with a faint wash of the character's own colour behind them and nothing else. Ink-wash and
+muted paint, visible brush texture, the same restrained style as the scenes.
+
+Faces are stylised and painted, never photorealistic. Calm and composed rather than posed,
+gritted or heroic. Han-style robes, restrained embroidery, hair worn up or tied in the
+Chinese manner - no loose modern styling. Adults, all of them.
+
+It must still read at small size, so keep the silhouette clear and skip fine detail.
+
+These are invented characters in a fantasy setting, not real people. Confirm and wait, and
+I will give you them one at a time.
+
+
+--- THE SIX RIVALS ---
+
+1. linTian.png
+Lin Tian, "the Azure Prodigy". Man. A sword cultivator of a heavenly spirit root, and
+the most gifted person in the region by some distance. Proud and brilliant, and considers
+anyone slower than him beneath notice. Metal element - accent colour pale bone-white gold
+(#d9d4c3). Immaculate azure and white robes, not a thread out of place. His expression
+should be the particular boredom of someone waiting for you to catch up.
+
+2. suMeiyue.png
+Su Meiyue, "the Frost Lotus". Woman. A soul cultivator, cold and precise and fair; she
+respects strength and remembers kindness. Water element - accent colour cool blue
+(#5aa9e6). Pale blue and silver robes, hair severely pinned. Composed, unreadable, and
+not unkind.
+
+3. moQingyu.png
+Mo Qingyu, "the Pill Fox". Woman. An alchemist who trades in favours and prices
+everything, including friendship. Fire element - accent colour warm orange-red (#e8663d).
+Layered russet and amber robes, a little ornamented, sleeves that could hide things. She
+is smiling. The smile should not be reassuring.
+
+4. xueWuhen.png
+Xue Wuhen, "the Traceless Blood". Man. Soft-spoken, utterly ruthless, and he collects
+grudges the way other people collect books. Fire element - accent colour deep red
+(#e8663d), used sparingly. Dark crimson and black robes. Handsome, still, and entirely
+calm. Unsettling through stillness rather than through anything gruesome - no blood, no
+wounds, no snarling.
+
+5. guYan.png
+Gu Yan, "the Iron Monk". Man. A body cultivator of ordinary talent who has simply outworked
+everyone; plain-spoken and tireless, and believes work outlasts gift. Earth element -
+accent colour ochre (#c49a5a). Coarse brown-grey robes, shaven or close-cropped head,
+heavy shoulders, old scars on the knuckles. Weathered and patient.
+
+6. baiShou.png
+Bai Shou, "the Gu Whisperer". Man. Quiet and patient, never fights fair and never forgets.
+Wood element - accent colour green (#6fbf73). Drab green-brown robes, a little worn, with
+small sealed jars or gourds at the belt. Watchful. Keep it restrained - no insects
+crawling anywhere, just the sense that he knows where they are.
+
+
+--- THE SIX WANDERERS ---
+
+7. yunQingxuan.png
+Yun Qingxuan, "the Cloud Zither". Woman. Gentle and unhurried; she plays the zither to
+calm turbulent qi, hers and anyone else's. Water element - accent colour cool blue
+(#5aa9e6). Flowing pale blue robes, long sleeves, hair loosely pinned. Serene, slightly
+distant, as though listening to something you cannot hear.
+
+8. huaLian.png
+Hua Lian, "the Wandering Herbalist". Woman. Cheerful, curious and a little reckless - she
+tastes every herb at least once. Wood element - accent colour green (#6fbf73). Practical
+travelling robes in green and undyed cloth, sleeves tied back, a herb basket strap across
+her chest. Young, windblown, mid-grin.
+
+9. fengXiao.png
+Feng Xiao, "the Laughing Blade". Man. Loud, generous, always hungry, fights for the joy of
+it and never holds a grudge. Metal element - accent colour pale gold (#d9d4c3). Open,
+untidy robes in dull red and grey, a wine gourd at his hip, hair half escaping its tie.
+Broad-shouldered and openly delighted. The one face in the set that is properly warm.
+
+10. shenYue.png
+Shen Yue, "the Moon Oracle". Man. Speaks softly and usually already knows what you were
+about to say. Water element - accent colour cool blue (#5aa9e6), with silver. Dark blue
+robes with faint star or constellation embroidery, hair long and loose. Young, calm,
+looking slightly past the viewer rather than at them.
+
+11. lanRuoxi.png
+Lan Ruoxi, "the Beast Tamer". Woman. Blunt and fiercely loyal; trusts beasts more than
+people until you earn otherwise. Earth element - accent colour ochre (#c49a5a). Hardwearing
+robes in brown and grey with fur at the collar, hair tied back out of the way, a healed
+scar across one forearm. Direct, guarded, sizing you up.
+
+12. heiYao.png
+Hei Yao, "the Night Lotus". Woman. Beautiful, dangerous, honest about both, and loyal to
+very few but fiercely. Fire element - accent colour deep red (#e8663d) against black.
+Elegant black robes with dark red lotus embroidery, hair immaculate, one ornament. Poised
+and faintly amused. Dangerous through composure - no weapons drawn, nothing gory.
+
+
+--- IF IT REFUSES OR SOFTENS ONE ---
+
+Xue Wuhen and Hei Yao are the two most likely to get sanitised into something bland,
+because of the words around them. If that happens, drop the adjective and describe the
+picture instead: "a still, composed man in dark crimson robes, painted, three-quarter
+view". The menace is meant to come from the stillness, not from anything violent in the
+frame, so you lose nothing by cutting the word.
+
+
+--- WHEN THEY ARE DONE ---
+
+Tell me. The game currently draws this cast as generated SVG in src/ui/art/Portrait.tsx,
+keyed by the character id - which is exactly the filename each portrait above is saved as.
+Swapping painted portraits in is one change in one component, not twelve edits, and I will
+compress them for the build at the same time.
+
+
+===============================================================================
+WHERE EVERYTHING GOES
+===============================================================================
+
+art/cover-source.png          the cover, full size, before cropping
+art/background.png            itch page background
+art/header.png                wide key art
+art/regions/<id>.png          eight region images, ids exactly as listed above
+art/icons/<id>.png            thirty interface icons
+art/portraits/<id>.png        twelve character portraits, ids as listed in 4B
+
+Everything in art/ is a master: keep it at full resolution, exactly as it came back, and
+never overwrite one with a newer version you have not compared against it. Everything the
+game actually ships is generated from these by a script and can be thrown away and rebuilt.
+
+Sizes the game needs, for reference:
+  itch cover        630 x 500   (made from cover-source.png by: npm run cover)
+  itch screenshots  1440 x 900  (already made by: npm run shots)
+  itch background   1920 x 1080 or larger, very dark
+  the title/logo    already exists: screenshots/wordmark-1800x600.png

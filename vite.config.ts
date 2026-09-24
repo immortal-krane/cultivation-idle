@@ -1,0 +1,119 @@
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vitest/config'
+import { VitePWA } from 'vite-plugin-pwa'
+import pkg from './package.json' with { type: 'json' }
+
+// https://vite.dev/config/
+export default defineConfig(({ mode }) => {
+  // itch.io serves an HTML5 game from a subdirectory on html-classic.itch.zone, inside an iframe.
+  // Two things follow from that, and each of them renders a black rectangle if you get it wrong:
+  //   - every asset path must be RELATIVE, because an absolute /assets/... resolves to the root of
+  //     itch's own domain and 404s;
+  //   - the service worker has to go, because a worker scoped to "/" cannot control a page served
+  //     from a subdirectory, and there is nothing to install inside an iframe anyway.
+  const itch = mode === 'itch'
+
+  // The plugin stays loaded even for itch, because src/ui/pwa/updates.ts imports the virtual
+  // module it provides. `disable` makes it emit nothing and hand back a no-op registration, which
+  // is what we want: no service worker, no manifest, and no code change in the app.
+  const pwa = VitePWA({
+    disable: itch,
+    registerType: 'prompt',
+    includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+    manifest: {
+      name: 'Ascendant Dao',
+      short_name: 'Ascendant Dao',
+      description: 'A xianxia cultivation idle game — circulate qi, stabilize your foundation, survive the tribulations of heaven.',
+      theme_color: '#0e1113',
+      background_color: '#0e1113',
+      display: 'standalone',
+      orientation: 'any',
+      start_url: '/',
+      scope: '/',
+      categories: ['games'],
+      icons: [
+        { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+        { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+        { src: 'maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml' },
+      ],
+    },
+    workbox: {
+      globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+      navigateFallback: '/index.html',
+      runtimeCaching: [
+        {
+          // Accounts and cloud saves must always hit the network.
+          urlPattern: ({ url }) => url.hostname.endsWith('.supabase.co'),
+          handler: 'NetworkOnly',
+        },
+      ],
+    },
+  })
+
+  /**
+   * Make the itch build's entry a plain, classic <script>.
+   *
+   * Vite adds it by default. It puts both requests into CORS mode, which is harmless when the page
+   * has a real origin — and fatal when it does not. itch runs the game in a sandboxed iframe, and a
+   * sandbox without `allow-same-origin` gives the document an OPAQUE origin: every request it makes
+   * then counts as cross-origin, including ones to its own folder, so the bundle and the stylesheet
+   * both need `Access-Control-Allow-Origin` headers coming back. A static host does not send them,
+   * the browser discards both files, and what is left is an empty <div id="root"> on a transparent
+   * body — which renders as the colour of itch's page, not as the game.
+   *
+   * It looks exactly like a build that failed to upload. The measured symptom:
+   *   with allow-same-origin:    rootChildren=2, bodyBg=rgb(14,17,19)
+   *   without allow-same-origin: rootChildren=0, bodyBg=rgba(0,0,0,0), both requests ERR_FAILED
+   *
+   * Nothing here needs CORS: every asset is same-folder and relative. The attribute is pure risk.
+   */
+  const classicScript = {
+    name: 'itch-classic-script',
+    transformIndexHtml(html: string) {
+      return html
+        .replace(/\s+crossorigin(?==|\s|>)(="[^"]*")?/g, '')
+        // Vite writes type="module" from the build target, not from the output format, so the tag
+        // still says module even though rollup emitted an IIFE. Left alone it would keep the file
+        // in CORS mode and undo the whole point.
+        // `defer` is not optional. A module script is deferred by the spec; a classic one runs the
+        // instant the parser reaches it, which in <head> is before <body> exists — React then dies
+        // with "target container is not a DOM element" and the page is blank in every browser,
+        // sandbox or no sandbox. Swapping the type without this trades one blank page for another.
+        .replace(/<script\s+type="module"/g, '<script defer');
+    },
+  }
+
+  return {
+    base: itch ? './' : '/',
+    // The build's own version number, so the About panel and any bug report agree on which
+    // build is being played.
+    define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+    // Generated art must stay as separate files. Vite inlines assets under 4 KB as base64 by
+    // default, which would push the icons into the JS bundle at a third more weight and make them
+    // blocking rather than lazily fetched.
+    build: {
+      assetsInlineLimit: 1024,
+      /**
+       * The itch build ships as a CLASSIC script, not an ES module.
+       *
+       * Stripping `crossorigin` above is not enough on its own: a `type="module"` script is ALWAYS
+       * fetched in CORS mode, by specification, whatever attributes it carries. From the opaque
+       * origin a sandboxed iframe without `allow-same-origin` gives it, that means the bundle needs
+       * `Access-Control-Allow-Origin` coming back from a plain static host, which never arrives —
+       * so the browser discards it and the page stays empty. Measured, with the attribute already
+       * removed: the stylesheet loaded and `index.js :: net::ERR_FAILED`.
+       *
+       * A classic script is fetched in no-CORS mode and simply works. The app has one chunk and its
+       * only globs are eager, so there are no dynamic imports to lose by giving up modules.
+       *
+       * The web build keeps modules: it is served from its own origin, where none of this applies.
+       */
+      modulePreload: itch ? false : undefined,
+      rollupOptions: itch ? { output: { format: 'iife', inlineDynamicImports: true } } : undefined,
+    },
+    // Playwright owns e2e/ and e2e-shots/, vitest owns src/ and scripts/.
+    test: { exclude: ['e2e/**', 'e2e-shots/**', 'e2e-pages/**', 'e2e-itch/**', 'node_modules/**', 'dist/**', 'dist-itch/**', 'dist-itch-nest/**'] },
+    plugins: [react(), pwa, ...(itch ? [classicScript] : [])],
+  }
+})

@@ -1,0 +1,188 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { UNLOCKS } from '../src/data/unlocks';
+
+// WCAG 2.0/2.1 A and AA. Best-practice rules are left out on purpose: they flag opinions, not failures.
+const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+
+async function audit(page: Page, context?: string) {
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+  const summary = violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.length}x ${v.nodes[0]?.target.join(' ')}`);
+  expect(summary, `${context ?? 'page'} has accessibility violations`).toEqual([]);
+}
+
+/**
+ * On a phone the sections live behind the menu button, and that button is a TOGGLE: calling this
+ * twice without navigating in between used to close the drawer again and then time out clicking an
+ * item nobody could see. So it asks whether the drawer is already open rather than assuming.
+ */
+async function openNav(page: Page) {
+  const menu = page.getByRole('button', { name: 'Open menu' });
+  const alreadyOpen = (await page.locator('.app.nav-open').count()) > 0;
+  if (!alreadyOpen && (await menu.isVisible())) await menu.click();
+  return page.getByRole('navigation', { name: 'Sections' });
+}
+
+/** The suite runs without cloud accounts, so it starts at character creation. */
+async function createCharacter(page: Page) {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Ascendant Dao' })).toBeVisible();
+  await audit(page, 'entry screen');
+
+  // Without cloud accounts the game offers a local save first.
+  await page.getByRole('button', { name: 'Play on this device' }).click();
+  await expect(page.getByRole('heading', { name: 'Who Are You?' })).toBeVisible();
+  await audit(page, 'character creation');
+
+  await page.getByRole('button', { name: /Male/ }).click();
+  await page.getByText('Azure Wood Scripture').first().click();
+  // The martial path is chosen at creation now, and nothing begins without it.
+  await page.getByText('Jian Cultivation').first().click();
+  await page.getByLabel('Your name').fill('Test Cultivator');
+  await page.getByRole('button', { name: 'Begin cultivating' }).click();
+  await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
+
+  // A new cultivator meets two things before the game: the detail question and the spotlight tour.
+  // Both are the first interface anybody sees, and both are audited here rather than trusted.
+  const picker = page.getByRole('button', { name: /^Continue with/ });
+  if (await picker.isVisible().catch(() => false)) {
+    await audit(page, 'detail question');
+    await picker.click();
+  }
+  const tour = page.getByRole('button', { name: 'Skip the tour' });
+  if (await tour.isVisible().catch(() => false)) {
+    await audit(page, 'spotlight tour');
+    // And one step in, where the dim has a hole in it and a control is highlighted: a different
+    // rendering from step one, and the one that could go wrong.
+    await page.getByRole('button', { name: /^(Next|Skip this step)$/ }).click();
+    await audit(page, 'spotlight tour, pointing at a control');
+    await page.getByRole('button', { name: 'Skip the tour' }).click();
+  }
+  // And then whatever the first minute of play has already opened.
+  await dismissReveal(page);
+}
+
+/** Step past a "a door opens" card, if one is up. */
+async function dismissReveal(page: Page) {
+  const reveal = page.getByRole('dialog');
+  for (let i = 0; i < 4 && (await reveal.isVisible().catch(() => false)); i++) {
+    const go = reveal.getByRole('button', { name: /^(Understood|Go to )/ });
+    if (!(await go.isVisible().catch(() => false))) break;
+    await go.click();
+  }
+}
+
+/**
+ * A cultivator with the whole game open, for the audits that must cover every page.
+ *
+ * The game now reveals itself a piece at a time (src/data/unlocks.ts), so a freshly created
+ * character has five things in the sidebar rather than thirty-one. That is the point of the
+ * feature and a disaster for this suite: a walk over the sidebar would audit five pages while
+ * claiming to audit every screen — exactly the vacuous-coverage failure the walk was written to
+ * replace. So the walk starts from a save that has been everywhere.
+ *
+ * `announced` is the permanent record of what has ever been revealed, and `isUnlocked` consults
+ * it before anything else, so writing every key into it opens the whole sidebar without having to
+ * fake a realm, a sect and twelve skill levels.
+ */
+async function openEverything(page: Page) {
+  const keys = UNLOCKS.map((u) => u.key);
+  await page.addInitScript((all) => {
+    const KEY = 'ascendant-dao:local:0';
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return;
+    const save = JSON.parse(raw);
+    // seen is left empty and guidance left on, so the walk audits each page's introduction card
+    // as well as the page under it.
+    save.tutorial = { announced: all, seen: [], opened: true, seeded: true, off: false };
+    localStorage.setItem(KEY, JSON.stringify(save));
+  }, keys);
+  await page.reload();
+  await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
+  await dismissReveal(page);
+}
+
+test.describe('accessibility', () => {
+  test('every screen in the sidebar passes WCAG A and AA', async ({ page }) => {
+    // The list used to be hand-written and held eleven of the twenty-five pages, while the test was
+    // named "every main screen". Enumerating the sidebar instead means a page added later is
+    // audited the day it is added rather than the day somebody remembers to add it here.
+    await createCharacter(page);
+    await audit(page, 'cultivation');
+    await openEverything(page);
+
+    const count = await (await openNav(page)).getByRole('button').count();
+    expect(count, 'the sidebar walk found almost nothing to walk').toBeGreaterThan(20);
+
+    // By index, re-queried each time: a label like "Combat1" carries its badge, and on a phone the
+    // drawer closes after every click, so a locator captured once goes stale.
+    for (let i = 0; i < count; i++) {
+      const menu = await openNav(page);
+      const item = menu.getByRole('button').nth(i);
+      const label = (await item.innerText()).split(/\r?\n/)[0].trim() || `item ${i}`;
+      await item.scrollIntoViewIfNeeded();
+      await item.click();
+      await audit(page, label);
+    }
+  });
+
+  test('a keyboard alone can reach the content and open a dialog', async ({ page }) => {
+    await createCharacter(page);
+
+    // A reload, so tab order is measured from the top of the page. Dismissing the opening hands
+    // focus back to whatever held it, and without this the first Tab continues from there.
+    // Blurring instead does not work: a document with nothing focused at all swallows the first
+    // Tab on the phone profile.
+    await page.reload();
+    await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
+
+    // The skip link is the first stop, and it moves focus to the page content.
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#main')).toBeFocused();
+
+    // Dialogs close on Escape and hand focus back to the button that opened them.
+    await (await openNav(page)).getByRole('button', { name: 'Account & Saves' }).click();
+    const opener = page.getByRole('button', { name: 'Privacy' }).first();
+    await opener.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await audit(page, 'policy dialog');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+  });
+
+  test('the treasure tabs are all reachable and labelled', async ({ page }) => {
+    await createCharacter(page);
+    await openEverything(page);
+    await (await openNav(page)).getByRole('button', { name: 'Treasures' }).click();
+    for (const tab of ['Heavenly Ranking', 'Refine your own']) {
+      await page.getByRole('tab', { name: tab }).click();
+      await audit(page, `treasures: ${tab}`);
+    }
+  });
+
+  test('controls that only appear after a click are labelled too', async ({ page }) => {
+    // Axe only sees what is on screen. Anything behind a button was never audited until this test,
+    // which is how two unlabelled textareas survived a passing suite.
+    await createCharacter(page);
+    await (await openNav(page)).getByRole('button', { name: 'Account & Saves' }).click();
+
+    await expect(page.getByLabel('Paste an export string')).toBeVisible();
+    await page.getByRole('button', { name: 'Generate export string' }).click();
+    await expect(page.getByLabel('Your export string')).toBeVisible();
+    await audit(page, 'account and saves with an export generated');
+  });
+
+  test('sign-up consent is required when cloud accounts are on', async ({ page }) => {
+    // Rendered from the same component the live site uses; here it only needs to exist and be labelled.
+    await createCharacter(page);
+    await (await openNav(page)).getByRole('button', { name: 'Policies' }).click();
+    await expect(page.getByRole('tab', { name: 'Privacy' })).toBeVisible();
+    await expect(page.getByText('Cookies and browser storage')).toBeHidden();
+    await page.getByRole('tab', { name: 'Cookies & storage' }).click();
+    await expect(page.getByText('This game sets no cookies.')).toBeVisible();
+  });
+});

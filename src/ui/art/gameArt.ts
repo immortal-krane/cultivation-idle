@@ -1,0 +1,85 @@
+import { PATHS } from '../../data/combat';
+import { DAOS } from '../../data/daos';
+import { GU_LIST } from '../../data/gu';
+import { REGION_MAP } from '../../data/map';
+import { ELEMENT_INFO } from '../../data/roots';
+
+// The generated art, resolved to URLs by Vite.
+//
+// Everything under src/assets/art/ is written by `npm run art` from the masters in art/ and is
+// never hand-edited. Importing through Vite rather than referencing /art/... is deliberate: Vite
+// rewrites these for whatever base the build uses, and the itch build is served from a
+// subdirectory where an absolute path would quietly 404.
+
+const icons = import.meta.glob('../../assets/art/icons/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const regions = import.meta.glob('../../assets/art/regions/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+
+function byName(map: Record<string, string>, name: string): string | undefined {
+  const hit = Object.entries(map).find(([path]) => path.endsWith(`/${name}.webp`));
+  return hit?.[1];
+}
+
+/** Undefined until the art exists, so every caller falls back to its emoji on its own. */
+/**
+ * A path's icon.
+ *
+ * The art was drawn before the martial paths and the weapon styles became one thing, so the seven
+ * martial paths are named "style-jian" and the four others "path-soul". Both spellings are tried
+ * rather than renaming the masters, because the file that exists is the one the artist made and the
+ * lookup is the cheap side of the problem. `art/icons/path-sword` and `path-body` are superseded by
+ * `style-jian` and `style-quan`, which draw the weapon rather than an abstract mark.
+ */
+export const pathArt = (id: string) => byName(icons, `path-${id}`) ?? byName(icons, `style-${id}`);
+export const elementArt = (id: string) => byName(icons, `el-${id}`);
+export const regionArt = (id: string) => byName(regions, id);
+
+/**
+ * A Dao's icon.
+ *
+ * Six of the eight Daos are elements and already have art. The Dao of the Sword and the Dao of
+ * Strength do not, so they borrow the straight sword and the fist — the two drawings that already
+ * mean exactly those things. A dedicated `dao-<id>` file wins over both if one is ever made.
+ */
+const DAO_BORROWS: Record<string, string> = { sword: 'style-jian', strength: 'style-quan' };
+
+export const daoArt = (id: string) =>
+  byName(icons, `dao-${id}`) ??
+  byName(icons, `el-${id}`) ??
+  (DAO_BORROWS[id] ? byName(icons, DAO_BORROWS[id]) : undefined);
+
+/**
+ * Gu art is named for the creature rather than for the data id ("gu-cicada", not
+ * "springAutumnCicada"), because the artwork is of a cicada. The mapping is spelled out here so a
+ * renamed file fails loudly in one place instead of silently showing an emoji forever.
+ */
+const GU_ART: Record<string, string> = {
+  moonlightGu: 'gu-moonlight',
+  liquorwormGu: 'gu-liquorworm',
+  ironskinGu: 'gu-ironskin',
+  huntingGu: 'gu-hunting',
+  springAutumnCicada: 'gu-cicada',
+  myriadVenomGu: 'gu-venom',
+  stoneApertureGu: 'gu-stone',
+  fateGu: 'gu-fate',
+};
+
+export const guArt = (defId: string) => {
+  const name = GU_ART[defId];
+  return name ? byName(icons, name) : undefined;
+};
+
+/** Every Gu in the data has an entry above. Exported so a test can prove it. */
+export const guArtCoverage = () => GU_LIST.map((g) => g.id).filter((id) => !GU_ART[id]);
+
+/**
+ * Ids the art cannot resolve. Exported so a test can prove there are none: renaming a path once
+ * already broke every path icon silently, because a missing icon falls back to its emoji and looks
+ * merely plain rather than broken.
+ */
+export const artCoverage = () => ({
+  paths: Object.keys(PATHS).filter((id) => !pathArt(id)),
+  daos: Object.keys(DAOS).filter((id) => !daoArt(id)),
+  elements: Object.keys(ELEMENT_INFO).filter((id) => !elementArt(id)),
+  regions: REGION_MAP.map((r) => r.id).filter((id) => !regionArt(id)),
+  gu: guArtCoverage(),
+});

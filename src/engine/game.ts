@@ -1,0 +1,1254 @@
+import { MONSTERS, PATHS, REGIONS, TECHNIQUES, TECHNIQUE_SLOTS } from '../data/combat';
+import { techniqueReached } from './systems/combat';
+import type { PaceId } from '../data/cycles';
+import { DAOS, type DaoId } from '../data/daos';
+import { MANUALS } from '../data/manuals';
+import { SKILL_ACTIONS } from '../data/skills';
+import type { EquipSlot, PathId, SkillId } from '../data/types';
+import { computeTotals, pathLevel } from './modifiers';
+import { newSeed } from './rng';
+import { clearStorage, exportString, importString, loadFromStorage, saveToStorage } from './save';
+import { createInitialState, type GameContext, type GameState, type LogKind, type ModifierTotals } from './state';
+import { playerStats } from './stats';
+import { createCharacter, type CharacterOptions } from './systems/character';
+import { forceAdvance, guideQi, setPace, setRoute, tickCirculation, type GuideResult } from './systems/circulation';
+import { isPathAwakened, newCombatState, startDungeon, tickCombat } from './systems/combat';
+import { attemptBreakthrough, tickCultivation, type BreakthroughOutcome } from './systems/cultivation';
+import { attemptDaoBreakthrough, tickContemplation, tickDaos } from './systems/dao';
+import { attemptBreach, cancelAssault, startAssault } from './systems/gates';
+import { dismissOpportunity, expireOpportunities, resolveOpportunity, tickOpportunities, type OpportunityResult } from './systems/opportunities';
+import { attemptTrial, beginForging, canTemper, tickTempering } from './systems/physique';
+import { equipItem, readManual, sellItem, setTalismanSlot, unequipSlot, useItem } from './systems/inventory';
+import type { FireMode } from '../data/crafting';
+import type { ToolKind } from '../data/types';
+import { equipTool, setFireMode, unequipTool } from './systems/crafting';
+import { clearPlot, fertilize, harvest, plant, tickFarming } from './systems/farming';
+import { installFormation, removeFormation, tickFormations } from './systems/formations';
+import { attemptRefine } from './systems/refinement';
+import type { RoomId } from '../data/abode';
+import type { Gender } from '../data/pronouns';
+import { checkAchievements } from './systems/achievements';
+import { buyPerk, checkLifespan, endLife, rebirthState, voluntaryCheck } from './systems/legacy';
+import { beginTutorial, markAnnounced, markIntroSeen, seedTutorial } from './systems/tutorial';
+import {
+  dissolveBond as dissolveCompanionBond,
+  giveGift,
+  proposeVow as swearVow,
+  setDualCultivation,
+  spendTime,
+  tickCompanions,
+} from './systems/companions';
+import { relocate, upgradeRoom } from './systems/abode';
+import { feedBeast, placeEgg, releaseBeast, removeEgg, setCompanion, tickBeasts } from './systems/beasts';
+import { attuneMansion, rerollFortune } from './systems/divination';
+import { consign, passLot, placeBid, tickAuction, type BidResult } from './systems/auction';
+import { emerge, enterSeclusion, inSeclusion, tickSeclusion, type EmergeReport } from './systems/seclusion';
+import {
+  askGuidance,
+  callFavour,
+  dismissDisciple,
+  leaveMaster,
+  takeDisciple,
+  takeMaster,
+  teach,
+  tickLineage,
+} from './systems/lineage';
+import { purge, tickResistance } from './systems/resistance';
+import { answerChallenge, challenge, tickStele, type DuelOutcome } from './systems/stele';
+import { refineGu, releaseGu, tickGu } from './systems/gu';
+import { isTravelling, tickTravel, travelTo } from './systems/map';
+import { buyFromMarket, dine, drinkTea, sellToMarket } from './systems/settlement';
+import { assaultVein, tickVeins, type AssaultResult } from './systems/veins';
+import type { StakeKind } from '../data/stele';
+import { temperSense } from './systems/sense';
+import type { Duty } from '../data/ownSect';
+import type { Alignment } from '../data/sects';
+import type { Element as SpiritElement } from '../data/types';
+import { nextFloat } from './rng';
+import {
+  collectPending as collectSectPending,
+  expelDisciple,
+  foundSect,
+  setDuty,
+  tickOwnSect,
+  upgradeHall,
+} from './systems/ownSect';
+import { installWorker, removeWorker, setCombatPuppet, setWorkerAction, tickPuppets } from './systems/puppets';
+import {
+  attune,
+  devour,
+  refineNascent,
+  subdue,
+  tickSpiritVein,
+  type DevourResult,
+  type SubdueResult,
+} from './systems/treasures';
+import {
+  abandonMission,
+  buySectItem,
+  studyScripture,
+  upgradePavilion,
+  claimMission,
+  joinSect,
+  leaveSect,
+  promote,
+  rerollMissions,
+  runTournament,
+  tickSect,
+  type TournamentReport,
+} from './systems/sect';
+import { checkRealmClosing, chooseFloor, enterSecretRealm } from './systems/secretRealm';
+import { fightWarBattle, tickSectWar, type WarBattleResult } from './systems/sectWar';
+import { assaultWorldBoss, claimWorldBoss, tickWorldBoss, type WorldBossAssault } from './systems/worldBoss';
+import { canPerform, tickSkill } from './systems/skills';
+import { checkDailyReset, claimDailyTask, tickTime } from './systems/time';
+import type { TribulationReport } from './systems/tribulation';
+
+export const TICK_SEC = 0.05;
+export const OFFLINE_STEP_SEC = 0.25;
+export const MAX_OFFLINE_SEC = 24 * 3600;
+/** Gaps longer than this are treated as offline time and summarised. */
+export const OFFLINE_THRESHOLD_SEC = 60;
+const LOG_LIMIT = 200;
+const MANUAL_SWITCH_LOSS = 0.1;
+
+export interface OfflineSummary {
+  seconds: number;
+  simulatedSeconds: number;
+  cultivation: number;
+  cycles: number;
+  insight: number;
+  stagesGained: number;
+  items: Record<string, number>;
+  skillXp: Partial<Record<SkillId, number>>;
+  pathXp: Partial<Record<PathId, number>>;
+  spiritStones: number;
+  kills: number;
+  deviations: number;
+  opportunities: number;
+  defeated: boolean;
+}
+
+export class Game implements GameContext {
+  state: GameState;
+  readonly storageKey: string;
+  offlineSummary: OfflineSummary | null = null;
+  tribulationReport: TribulationReport | null = null;
+  lastGuide: { result: GuideResult['result']; at: number } | null = null;
+  lastOpportunity: OpportunityResult | null = null;
+  tournamentReport: TournamentReport | null = null;
+  lastWorldBossAssault: WorldBossAssault | null = null;
+  lastWarBattle: WarBattleResult | null = null;
+  /** Called after every local save (used for cloud sync). */
+  onSaved: ((state: GameState) => void) | null = null;
+  private cache: ModifierTotals | null = null;
+  private listeners = new Set<() => void>();
+  private version = 0;
+  private logSeq = 0;
+
+  constructor(state: GameState, storageKey: string) {
+    this.state = state;
+    this.storageKey = storageKey;
+    this.logSeq = state.log.reduce((max, e) => Math.max(max, e.id), 0);
+    // Before anything reads the state: an existing save is marked as having already been shown
+    // everything it has earned, so the update does not greet it with a wall of reveals.
+    seedTutorial(state);
+  }
+
+  /** Load the local save for this key (or start fresh) and catch up on time away. */
+  static load(storageKey: string, now = Date.now()): Game {
+    const saved = loadFromStorage(storageKey);
+    return Game.fromState(saved ?? createInitialState(newSeed(), now), storageKey, now);
+  }
+
+  static fromState(state: GameState, storageKey: string, now = Date.now()): Game {
+    const game = new Game(state, storageKey);
+    if (state.created) {
+      game.catchUp(now);
+      checkDailyReset(game, now);
+      expireOpportunities(game, now);
+      game.tickRealTime(now);
+    } else {
+      state.lastUpdate = now;
+    }
+    return game;
+  }
+
+  // ── GameContext ────────────────────────────────────────
+  mods(): ModifierTotals {
+    return (this.cache ??= computeTotals(this.state));
+  }
+
+  invalidate(): void {
+    this.cache = null;
+  }
+
+  log(text: string, kind: LogKind = 'info'): void {
+    this.state.log.push({ id: ++this.logSeq, time: Date.now(), text, kind });
+    if (this.state.log.length > LOG_LIMIT) this.state.log.splice(0, this.state.log.length - LOG_LIMIT);
+  }
+
+  // ── Subscription (useSyncExternalStore) ────────────────
+  subscribe = (fn: () => void): (() => void) => {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  };
+
+  getVersion = (): number => this.version;
+
+  emit(): void {
+    this.version++;
+    for (const fn of this.listeners) fn();
+  }
+
+  // ── Simulation ─────────────────────────────────────────
+  step(dt: number, offline = false): void {
+    const s = this.state;
+    let expired = false;
+    for (const b of s.buffs) {
+      if (b.kind === 'state') continue;
+      b.remainingSec -= dt;
+      if (b.remainingSec <= 0) expired = true;
+    }
+    if (expired) {
+      for (const b of s.buffs) if (b.kind !== 'state' && b.remainingSec <= 0) this.log(`${b.name} has faded.`, 'info');
+      s.buffs = s.buffs.filter((b) => b.kind === 'state' || b.remainingSec > 0);
+      this.invalidate();
+    }
+
+    tickTime(this, dt, offline);
+    checkLifespan(this);
+    // After death the world keeps turning, but the cultivator does not.
+    if (s.legacy.ending) {
+      s.playSec += dt;
+      return;
+    }
+    tickCultivation(this, dt);
+    tickCirculation(this, dt);
+    tickDaos(this, dt);
+    tickOpportunities(this, dt);
+    tickFarming(this, dt);
+    tickFormations(this, dt);
+    tickBeasts(this, dt);
+    tickPuppets(this, dt);
+    tickCompanions(this, dt);
+    tickSect(this);
+    tickOwnSect(this, s.lastUpdate);
+    tickAuction(this);
+    tickSeclusion(this);
+    tickLineage(this);
+    tickResistance(this);
+    tickStele(this);
+    tickVeins(this);
+    tickTravel(this);
+    tickGu(this);
+    tickSpiritVein(this);
+    if (s.action?.type === 'skill') tickSkill(this, dt);
+    else if (s.action?.type === 'combat' || s.action?.type === 'dungeon') tickCombat(this, dt);
+    else if (s.action?.type === 'contemplate') tickContemplation(this, dt);
+    else if (s.action?.type === 'temper') tickTempering(this, dt);
+    s.playSec += dt;
+  }
+
+  simulate(seconds: number, stepSec: number, offline = false): void {
+    let remaining = seconds;
+    while (remaining > 0) {
+      const dt = Math.min(stepSec, remaining);
+      this.step(dt, offline);
+      remaining -= dt;
+    }
+  }
+
+  /** Called by the UI loop with the wall clock. */
+  update(now: number): void {
+    if (!this.state.created) {
+      this.state.lastUpdate = now;
+      return;
+    }
+    const elapsed = (now - this.state.lastUpdate) / 1000;
+    if (elapsed <= 0) return;
+    if (elapsed > OFFLINE_THRESHOLD_SEC) {
+      this.catchUp(now);
+    } else {
+      this.simulate(elapsed, TICK_SEC);
+      this.state.lastUpdate = now;
+    }
+    checkDailyReset(this, now);
+    expireOpportunities(this, now);
+    this.tickRealTime(now);
+    checkAchievements(this, now);
+    this.emit();
+  }
+
+  /** Systems that run on the real-world clock rather than simulated time. */
+  tickRealTime(now: number): void {
+    tickWorldBoss(this, now);
+    tickSectWar(this, now);
+    checkRealmClosing(this, now);
+  }
+
+  catchUp(now: number): void {
+    const s = this.state;
+    const seconds = Math.max(0, (now - s.lastUpdate) / 1000);
+    s.lastUpdate = now;
+    if (seconds < OFFLINE_THRESHOLD_SEC) return;
+
+    const simulated = Math.min(seconds, MAX_OFFLINE_SEC);
+    const stat = (k: string) => s.stats[k] ?? 0;
+    const before = {
+      cultivation: stat('qiCultivated'),
+      cycles: stat('cycles'),
+      insight: stat('insightGained'),
+      stage: s.player.realm * 100 + s.player.stage,
+      bank: { ...s.bank },
+      skills: Object.fromEntries(Object.entries(s.skills).map(([k, v]) => [k, v.xp])),
+      paths: Object.fromEntries(Object.entries(s.paths).map(([k, v]) => [k, v.xp])),
+      stones: s.spiritStones,
+      kills: stat('kills'),
+      defeats: stat('defeats'),
+      deviations: stat('deviations'),
+      opportunities: stat('opportunitiesFound'),
+    };
+
+    this.simulate(simulated, OFFLINE_STEP_SEC, true);
+
+    const items: Record<string, number> = {};
+    for (const id of new Set([...Object.keys(before.bank), ...Object.keys(s.bank)])) {
+      const diff = (s.bank[id] ?? 0) - (before.bank[id] ?? 0);
+      if (diff !== 0) items[id] = diff;
+    }
+    const skillXp: OfflineSummary['skillXp'] = {};
+    for (const [k, v] of Object.entries(s.skills)) {
+      const diff = v.xp - before.skills[k];
+      if (diff > 0) skillXp[k as SkillId] = diff;
+    }
+    const pathXp: OfflineSummary['pathXp'] = {};
+    for (const [k, v] of Object.entries(s.paths)) {
+      const diff = v.xp - before.paths[k];
+      if (diff > 0) pathXp[k as PathId] = diff;
+    }
+    this.offlineSummary = {
+      seconds,
+      simulatedSeconds: simulated,
+      cultivation: stat('qiCultivated') - before.cultivation,
+      cycles: stat('cycles') - before.cycles,
+      insight: stat('insightGained') - before.insight,
+      stagesGained: s.player.realm * 100 + s.player.stage - before.stage,
+      items,
+      skillXp,
+      pathXp,
+      spiritStones: s.spiritStones - before.stones,
+      kills: stat('kills') - before.kills,
+      deviations: stat('deviations') - before.deviations,
+      opportunities: stat('opportunitiesFound') - before.opportunities,
+      defeated: stat('defeats') > before.defeats,
+    };
+  }
+
+  dismissOfflineSummary(): void {
+    this.offlineSummary = null;
+    this.emit();
+  }
+
+  // ── Commands ───────────────────────────────────────────
+  private commit(): void {
+    this.invalidate();
+    this.emit();
+  }
+
+  createCharacter(opts: CharacterOptions): void {
+    const now = Date.now();
+    createCharacter(this.state, opts);
+    beginTutorial(this.state);
+    this.state.lastUpdate = now;
+    this.log(`${this.state.player.name} sets foot on the path of cultivation.`, 'realm');
+    checkDailyReset(this, now);
+    this.commit();
+    this.save();
+  }
+
+  private stopCombat(): void {
+    this.state.combat = null;
+    this.state.buffs = this.state.buffs.filter((b) => b.kind !== 'technique');
+  }
+
+  /**
+   * A sealed door is only a real decision if it actually stops you. Every action entry point
+   * checks it, rather than relying on the UI to hide the buttons.
+   */
+  private sealedIn(): boolean {
+    if (isTravelling(this.state)) {
+      this.log('You are on the road. Wait until you arrive.', 'warning');
+      this.emit();
+      return true;
+    }
+    if (!inSeclusion(this.state)) return false;
+    this.log('The door is sealed. Break seclusion first if this cannot wait.', 'warning');
+    this.emit();
+    return true;
+  }
+
+  meditate(): void {
+    if (this.sealedIn()) return;
+    this.stopCombat();
+    this.state.action = { type: 'meditate' };
+    this.commit();
+  }
+
+  contemplate(daoId: DaoId): void {
+    if (!DAOS[daoId]) return;
+    this.stopCombat();
+    this.state.action = { type: 'contemplate', daoId };
+    this.log(`You sit in contemplation of the ${DAOS[daoId].name}.`, 'info');
+    this.commit();
+  }
+
+  startSkill(actionId: string): void {
+    const def = SKILL_ACTIONS[actionId];
+    if (!def) return;
+    const check = canPerform(this.state, def);
+    if (!check.ok) {
+      this.log(`Cannot start ${def.name}: ${check.reason}.`, 'warning');
+      this.emit();
+      return;
+    }
+    if (this.sealedIn()) return;
+    this.stopCombat();
+    this.state.action = { type: 'skill', actionId, progressSec: 0 };
+    this.commit();
+  }
+
+  startCombat(regionId: string, monsterId: string): void {
+    if (this.sealedIn()) return;
+    const region = REGIONS.find((r) => r.id === regionId);
+    if (!region?.monsters.includes(monsterId) || !MONSTERS[monsterId]) return;
+    if (this.state.player.hp < playerStats(this.state, this.mods()).maxHp * 0.1) {
+      this.log('You are too wounded to fight. Rest first.', 'warning');
+      this.emit();
+      return;
+    }
+    const resource = this.state.combat?.resource ?? 0;
+    this.state.action = { type: 'combat', regionId, monsterId };
+    this.state.combat = { ...newCombatState(monsterId), resource };
+    this.log(`You engage ${MONSTERS[monsterId].name}.`, 'info');
+    this.commit();
+  }
+
+  startDungeon(dungeonId: string): void {
+    const previous = { action: this.state.action, combat: this.state.combat };
+    this.stopCombat();
+    if (!startDungeon(this, dungeonId)) Object.assign(this.state, previous);
+    this.commit();
+  }
+
+  stopAction(): void {
+    this.stopCombat();
+    this.state.action = null;
+    this.commit();
+  }
+
+  // Circulation
+  guide(): GuideResult {
+    const result = guideQi(this);
+    if (result.result !== 'none') this.lastGuide = { result: result.result, at: Date.now() };
+    this.emit();
+    return result;
+  }
+
+  setRoute(routeId: string): void {
+    if (setRoute(this, routeId)) this.commit();
+  }
+
+  setPace(pace: PaceId): void {
+    setPace(this, pace);
+    this.commit();
+  }
+
+  forceAdvance(): void {
+    forceAdvance(this);
+    this.commit();
+  }
+
+  attemptBreakthrough(pillIds: string[]): BreakthroughOutcome | null {
+    const outcome = attemptBreakthrough(this, pillIds);
+    if (outcome?.tribulation) this.tribulationReport = outcome.tribulation;
+    this.commit();
+    this.save();
+    return outcome;
+  }
+
+  dismissTribulation(): void {
+    this.tribulationReport = null;
+    this.emit();
+  }
+
+  // Sects
+  joinSect(sectId: string): void {
+    joinSect(this, sectId);
+    this.commit();
+    this.save();
+  }
+
+  leaveSect(): void {
+    leaveSect(this);
+    this.commit();
+    this.save();
+  }
+
+  promoteInSect(): void {
+    promote(this);
+    this.commit();
+    this.save();
+  }
+
+  claimMission(uid: number): void {
+    claimMission(this, uid);
+    this.commit();
+    this.save();
+  }
+
+  abandonMission(uid: number): void {
+    abandonMission(this, uid);
+    this.commit();
+  }
+
+  rerollMissions(): void {
+    rerollMissions(this);
+    this.commit();
+  }
+
+  /** Open the next floor of the Scripture Pavilion. */
+  upgradePavilion(): void {
+    if (upgradePavilion(this)) this.commit();
+  }
+
+  /** Study a scripture the pavilion has on a floor you can reach. */
+  studyScripture(key: string): void {
+    if (studyScripture(this, key)) this.commit();
+  }
+
+  buySectItem(shop: 'treasury' | 'library', itemId: string): void {
+    buySectItem(this, shop, itemId);
+    this.commit();
+    this.save();
+  }
+
+  runTournament(): TournamentReport | null {
+    const report = runTournament(this, Date.now());
+    if (report) this.tournamentReport = report;
+    this.commit();
+    this.save();
+    return report;
+  }
+
+  dismissTournament(): void {
+    this.tournamentReport = null;
+    this.emit();
+  }
+
+  // Secret realms
+  enterSecretRealm(realmId: string): void {
+    enterSecretRealm(this, realmId, Date.now());
+    this.commit();
+    this.save();
+  }
+
+  chooseFloor(choiceId: string): void {
+    chooseFloor(this, choiceId, Date.now());
+    this.commit();
+    this.save();
+  }
+
+  // World boss
+  assaultWorldBoss(): WorldBossAssault | null {
+    const result = assaultWorldBoss(this, Date.now());
+    this.lastWorldBossAssault = result;
+    this.commit();
+    this.save();
+    return result;
+  }
+
+  claimWorldBoss(): void {
+    claimWorldBoss(this);
+    this.commit();
+    this.save();
+  }
+
+  // Sect war
+  fightWarBattle(): WarBattleResult | null {
+    const result = fightWarBattle(this, Date.now());
+    this.lastWarBattle = result;
+    this.commit();
+    this.save();
+    return result;
+  }
+
+  // Heavenly Gates
+  startAssault(gateId: string): void {
+    startAssault(this, gateId);
+    this.commit();
+  }
+
+  cancelAssault(): void {
+    cancelAssault(this);
+    this.commit();
+  }
+
+  attemptBreach(pillIds: string[]): { success: boolean; chance: number } | null {
+    const result = attemptBreach(this, pillIds);
+    this.commit();
+    this.save();
+    return result;
+  }
+
+  // Opportunities
+  resolveOpportunity(uid: number, choiceId: string): OpportunityResult | null {
+    const result = resolveOpportunity(this, uid, choiceId);
+    if (result) this.lastOpportunity = result;
+    this.commit();
+    this.save();
+    return result;
+  }
+
+  dismissOpportunity(uid: number): void {
+    dismissOpportunity(this, uid);
+    this.commit();
+  }
+
+  clearOpportunityResult(): void {
+    this.lastOpportunity = null;
+    this.emit();
+  }
+
+  // Dao
+  attemptDaoBreakthrough(daoId: DaoId, catalystIds: string[]): boolean | null {
+    const result = attemptDaoBreakthrough(this, daoId, catalystIds);
+    this.commit();
+    this.save();
+    return result;
+  }
+
+  // Acquired physiques
+  beginForging(physiqueId: string): void {
+    if (this.sealedIn()) return;
+    beginForging(this, physiqueId);
+    this.commit();
+  }
+
+  temper(): void {
+    if (this.sealedIn()) return;
+    const check = canTemper(this);
+    if (!check.ok) {
+      this.log(`Cannot temper: ${check.reason}.`, 'warning');
+      this.emit();
+      return;
+    }
+    this.stopCombat();
+    this.state.action = { type: 'temper', progressSec: 0 };
+    this.commit();
+  }
+
+  attemptTrial(): boolean | null {
+    const result = attemptTrial(this);
+    this.commit();
+    this.save();
+    return result;
+  }
+
+  claimDaily(index: number): void {
+    if (claimDailyTask(this, index)) {
+      this.commit();
+      this.save();
+    }
+  }
+
+  /** Use a pill, food or buff talisman. */
+  usePill(itemId: string): void {
+    useItem(this, itemId);
+    this.commit();
+  }
+
+  // Crafting
+  setFireMode(mode: FireMode): void {
+    setFireMode(this, mode);
+    this.commit();
+  }
+
+  equipTool(itemId: string): void {
+    equipTool(this, itemId);
+    this.commit();
+  }
+
+  unequipTool(kind: ToolKind): void {
+    unequipTool(this, kind);
+    this.commit();
+  }
+
+  refine(slot: EquipSlot): boolean | null {
+    const result = attemptRefine(this, slot);
+    this.commit();
+    this.save();
+    return result;
+  }
+
+  setTalismanSlot(slot: number, itemId: string | null): void {
+    setTalismanSlot(this, slot, itemId);
+    this.commit();
+  }
+
+  // Farming
+  plant(plot: number, cropId: string): void {
+    plant(this, plot, cropId);
+    this.commit();
+  }
+
+  harvest(plot: number): void {
+    harvest(this, plot);
+    this.commit();
+  }
+
+  fertilize(plot: number): void {
+    fertilize(this, plot);
+    this.commit();
+  }
+
+  clearPlot(plot: number): void {
+    clearPlot(this, plot);
+    this.commit();
+  }
+
+  setFarmAuto(auto: boolean): void {
+    this.state.farming.auto = auto;
+    this.commit();
+  }
+
+  // Formations
+  installFormation(slot: number, itemId: string): void {
+    installFormation(this, slot, itemId);
+    this.commit();
+  }
+
+  removeFormation(slot: number): void {
+    removeFormation(this, slot);
+    this.commit();
+  }
+
+  setGender(gender: Gender): void {
+    this.state.player.gender = gender;
+    this.commit();
+    this.save();
+  }
+
+  // Dao companions
+  giveCompanionGift(id: string, itemId: string, qty = 1): void {
+    if (giveGift(this, id, itemId, Date.now(), qty) !== null) this.save();
+    this.commit();
+  }
+
+  spendTimeWith(id: string): void {
+    if (spendTime(this, id, Date.now()) !== null) this.save();
+    this.commit();
+  }
+
+  proposeVow(id: string): void {
+    if (swearVow(this, id)) this.save();
+    this.commit();
+  }
+
+  dissolveBond(): void {
+    dissolveCompanionBond(this, 'You dissolve the vow of your own will.');
+    this.commit();
+    this.save();
+  }
+
+  setDualCultivation(on: boolean): void {
+    setDualCultivation(this, on);
+    this.commit();
+  }
+
+  // Reincarnation
+  buyPerk(id: string): void {
+    if (buyPerk(this, id)) this.save();
+    this.commit();
+  }
+
+  /** Voluntarily end this life (Foundation Establishment or above). */
+  endLife(): void {
+    if (!voluntaryCheck(this.state).ok) return;
+    endLife(this, 'voluntary');
+    this.commit();
+    this.save();
+  }
+
+  /** Step onto the wheel: begin character creation for the next life. */
+  reincarnate(): void {
+    const next = rebirthState(this.state);
+    if (!next) return;
+    this.state = next;
+    this.offlineSummary = null;
+    this.tribulationReport = null;
+    this.log(`Life ${next.legacy.lives + 1} begins. The wanderer waits at the crossroads once more.`, 'realm');
+    this.commit();
+    this.save();
+  }
+
+  // Cave abode
+  upgradeRoom(id: RoomId): void {
+    if (upgradeRoom(this, id)) this.save();
+    this.commit();
+  }
+
+  relocateAbode(locationId: string): void {
+    if (relocate(this, locationId)) this.save();
+    this.commit();
+  }
+
+  // Beast taming
+  // ── Gu cultivation (docs/M15_SPEC.md §2) ─────────────────────
+  refineGu(defId: string): boolean {
+    const ok = refineGu(this, defId);
+    this.commit();
+    return ok;
+  }
+
+  releaseGu(uid: number): void {
+    releaseGu(this, uid);
+    this.commit();
+  }
+
+  // ── The region map (docs/M15_SPEC.md §1) ─────────────────────
+  travelTo(regionId: string): boolean {
+    const ok = travelTo(this, regionId);
+    this.commit();
+    return ok;
+  }
+
+  // ── Spirit vein territory (docs/M13_SPEC.md §5) ──────────────
+  assaultVein(veinId: string): AssaultResult | null {
+    const r = assaultVein(this, veinId);
+    this.commit();
+    return r;
+  }
+
+  // ── The Ranking Stele (docs/M13_SPEC.md §2 and §3) ───────────
+  challengeRival(rivalId: string, stake: StakeKind): DuelOutcome | null {
+    const r = challenge(this, rivalId, stake);
+    this.commit();
+    return r;
+  }
+
+  answerSteleChallenge(accept: boolean): DuelOutcome | string | null {
+    const r = answerChallenge(this, accept);
+    this.commit();
+    return r;
+  }
+
+  // ── Pill resistance (docs/M13_SPEC.md §1) ────────────────────
+  purgeResistance(): string | null {
+    const r = purge(this);
+    this.commit();
+    return r;
+  }
+
+  // ── Master and Disciple (docs/M11_SPEC.md §3) ────────────────
+  takeMaster(masterId: string): boolean {
+    const ok = takeMaster(this, masterId);
+    this.commit();
+    return ok;
+  }
+
+  askGuidance(): string | null {
+    const r = askGuidance(this);
+    this.commit();
+    return r;
+  }
+
+  callMasterFavour(): string | null {
+    const r = callFavour(this);
+    this.commit();
+    return r;
+  }
+
+  leaveMaster(): void {
+    leaveMaster(this);
+    this.commit();
+  }
+
+  takeDisciple(uid: number): boolean {
+    const ok = takeDisciple(this, uid);
+    this.commit();
+    return ok;
+  }
+
+  teachDisciple(uid: number): string | null {
+    const r = teach(this, uid);
+    this.commit();
+    return r;
+  }
+
+  dismissDisciple(uid: number): void {
+    dismissDisciple(this, uid);
+    this.commit();
+  }
+
+  // ── Spiritual Sense (docs/M11_SPEC.md §2) ────────────────────
+  temperSense(): boolean {
+    const ok = temperSense(this);
+    this.commit();
+    return ok;
+  }
+
+  // ── Closed-Door Seclusion (docs/M11_SPEC.md §1) ──────────────
+  beginSeclusion(termId: string): boolean {
+    const ok = enterSeclusion(this, termId);
+    this.commit();
+    return ok;
+  }
+
+  breakSeclusion(): EmergeReport | null {
+    const r = emerge(this, true);
+    this.commit();
+    return r;
+  }
+
+  dismissHeartDemon(): void {
+    this.state.heartDemon.seen = true;
+    this.commit();
+  }
+
+  dismissSeclusionReport(): void {
+    this.state.seclusion.pendingReport = null;
+    this.commit();
+  }
+
+  // ── Cities and towns (src/data/settlements.ts) ───────────────
+  buyGoods(itemId: string, qty = 1): boolean {
+    const ok = buyFromMarket(this, itemId, qty);
+    this.commit();
+    return ok;
+  }
+
+  sellGoods(itemId: string, qty = 1): boolean {
+    const ok = sellToMarket(this, itemId, qty);
+    this.commit();
+    return ok;
+  }
+
+  eatOut(itemId: string): boolean {
+    const ok = dine(this, itemId);
+    this.commit();
+    return ok;
+  }
+
+  takeTea(teaId: string): boolean {
+    const ok = drinkTea(this, teaId);
+    this.commit();
+    return ok;
+  }
+
+  // ── The Auction House (docs/M10_SPEC.md) ─────────────────────
+  bidOnLot(uid: number, amount: number): BidResult | null {
+    const r = placeBid(this, uid, amount);
+    this.commit();
+    return r;
+  }
+
+  passOnLot(uid: number): string | null {
+    const r = passLot(this, uid);
+    this.commit();
+    return r;
+  }
+
+  consignItem(itemId: string, qty: number): boolean {
+    const ok = consign(this, itemId, qty);
+    this.commit();
+    return ok;
+  }
+
+  // ── Heaven and Earth Treasures (docs/M9_SPEC.md §1) ──────────
+  subdueTreasure(uid: number): SubdueResult | null {
+    const r = subdue(this, uid, () => nextFloat(this.state.rng));
+    this.commit();
+    return r;
+  }
+
+  attuneTreasure(slot: number, uid: number | null): void {
+    attune(this, slot, uid);
+    this.commit();
+  }
+
+  devourTreasure(eaterUid: number, foodUid: number): DevourResult | null {
+    const r = devour(this, eaterUid, foodUid);
+    this.commit();
+    return r;
+  }
+
+  refineNascentTreasure(element: SpiritElement): boolean {
+    const ok = refineNascent(this, element);
+    this.commit();
+    return ok;
+  }
+
+  // ── Your own sect (docs/M9_SPEC.md §2) ───────────────────────
+  foundOwnSect(name: string, alignment: Alignment, specialty: string): boolean {
+    const ok = foundSect(this, name, alignment, specialty, Date.now());
+    this.commit();
+    return ok;
+  }
+
+  upgradeSectHall(id: string): boolean {
+    const ok = upgradeHall(this, id);
+    this.commit();
+    return ok;
+  }
+
+  setDiscipleDuty(uid: number, duty: Duty): void {
+    setDuty(this, uid, duty);
+    this.commit();
+  }
+
+  expelSectDisciple(uid: number): void {
+    expelDisciple(this, uid);
+    this.commit();
+  }
+
+  collectSectIncome(): { stones: number; items: Record<string, number> } | null {
+    const r = collectSectPending(this);
+    this.commit();
+    return r;
+  }
+
+  placeEgg(slot: number, eggItem: string): void {
+    placeEgg(this, slot, eggItem);
+    this.commit();
+  }
+
+  removeEgg(slot: number): void {
+    removeEgg(this, slot);
+    this.commit();
+  }
+
+  feedBeast(uid: number, itemId: string, qty = 1): void {
+    feedBeast(this, uid, itemId, qty);
+    this.commit();
+  }
+
+  setCompanion(slot: number, uid: number | null): void {
+    setCompanion(this, slot, uid);
+    this.commit();
+  }
+
+  releaseBeast(uid: number): void {
+    releaseBeast(this, uid);
+    this.commit();
+    this.save();
+  }
+
+  // Puppetry
+  installWorker(slot: number, itemId: string): void {
+    installWorker(this, slot, itemId);
+    this.commit();
+  }
+
+  removeWorker(slot: number): void {
+    removeWorker(this, slot);
+    this.commit();
+  }
+
+  setWorkerAction(slot: number, actionId: string | null): void {
+    setWorkerAction(this, slot, actionId);
+    this.commit();
+  }
+
+  setCombatPuppet(itemId: string | null): void {
+    setCombatPuppet(this, itemId);
+    this.commit();
+  }
+
+  // Divination
+  attuneMansion(id: string): void {
+    if (attuneMansion(this, id)) this.save();
+    this.commit();
+  }
+
+  rerollFortune(): void {
+    if (rerollFortune(this, Date.now()) !== null) this.save();
+    this.commit();
+  }
+
+  equip(itemId: string): void {
+    equipItem(this, itemId);
+    this.commit();
+  }
+
+  unequip(slot: EquipSlot): void {
+    unequipSlot(this, slot);
+    this.commit();
+  }
+
+  sell(itemId: string, qty: number): void {
+    sellItem(this, itemId, qty);
+    this.commit();
+  }
+
+  readManual(itemId: string): void {
+    readManual(this, itemId);
+    this.commit();
+  }
+
+  /** Switching your main method costs a portion of current stage progress. */
+  setManual(manualId: string): void {
+    const p = this.state.player;
+    if (!p.learnedManuals.includes(manualId) || p.manual === manualId) return;
+    p.cultivation -= p.cultivation * MANUAL_SWITCH_LOSS;
+    p.manual = manualId;
+    this.log(`You reverse your qi circulation to follow the ${MANUALS[manualId].name}.`, 'info');
+    this.commit();
+  }
+
+  setActivePath(path: PathId): void {
+    const p = this.state.player;
+    if (p.activePath === path || !isPathAwakened(this.state, path)) return;
+    // Put down the belt you were using, and pick up the one you left on this path.
+    p.loadouts[p.activePath] = [...p.loadout];
+    p.activePath = path;
+    const saved = p.loadouts[path] ?? [];
+    p.loadout = p.loadout.map((_, i) => {
+      const id = saved[i] ?? null;
+      if (!id) return null;
+      const t = TECHNIQUES[id];
+      // A technique can be forgotten or out-levelled between visits; drop only those.
+      if (!t || t.path !== path || !p.learnedTechniques.includes(id)) return null;
+      return pathLevel(this.state, path) >= t.pathLevel ? id : null;
+    });
+    if (this.state.combat) this.state.combat.resource = 0;
+    this.log(`You focus on ${PATHS[path].name}.`, 'info');
+    this.commit();
+  }
+
+  /**
+   * Move a technique up or down the belt.
+   *
+   * Order is not cosmetic: techniques cast in slot order, so an earlier slot gets first call on the
+   * path's resource and can leave a later one permanently unable to afford itself. Reordering is
+   * therefore a real decision, and it deserves to be one action rather than two edits that pass
+   * through a broken intermediate state.
+   */
+  moveLoadoutSlot(from: number, to: number): void {
+    const p = this.state.player;
+    if (from === to) return;
+    if (from < 0 || from >= TECHNIQUE_SLOTS || to < 0 || to >= TECHNIQUE_SLOTS) return;
+    const belt = [...p.loadout];
+    const [moved] = belt.splice(from, 1);
+    belt.splice(to, 0, moved ?? null);
+    p.loadout = belt;
+    p.loadouts[p.activePath] = [...belt];
+    this.commit();
+  }
+
+  /** Put a technique in the first empty slot, or report that there is none. */
+  beltTechnique(techniqueId: string): boolean {
+    const p = this.state.player;
+    if (p.loadout.includes(techniqueId)) return true;
+    const slot = p.loadout.indexOf(null);
+    if (slot < 0) return false;
+    this.setLoadoutSlot(slot, techniqueId);
+    return p.loadout[slot] === techniqueId;
+  }
+
+  setLoadoutSlot(slot: number, techniqueId: string | null): void {
+    const p = this.state.player;
+    if (slot < 0 || slot >= TECHNIQUE_SLOTS) return;
+    if (techniqueId) {
+      const t = TECHNIQUES[techniqueId];
+      if (!t || !p.learnedTechniques.includes(techniqueId) || t.path !== p.activePath) return;
+      if (!techniqueReached(this.state, t)) return;
+      p.loadout = p.loadout.map((id) => (id === techniqueId ? null : id));
+    }
+    p.loadout[slot] = techniqueId;
+    p.loadouts[p.activePath] = [...p.loadout];
+    this.commit();
+  }
+
+  setAutoHeal(itemId: string | null, thresholdPct: number): void {
+    this.state.autoHeal = { itemId, thresholdPct: Math.max(5, Math.min(95, thresholdPct)) };
+    this.commit();
+  }
+
+  // ── Persistence ────────────────────────────────────────
+  save(): void {
+    if (!this.state.created) return;
+    saveToStorage(this.state, this.storageKey);
+    this.onSaved?.(this.state);
+  }
+
+  exportSave(): string {
+    return exportString(this.state);
+  }
+
+  /** Replace the running state (import string or cloud save). */
+  replaceState(state: GameState): void {
+    this.state = state;
+    seedTutorial(state);
+    this.logSeq = state.log.reduce((max, e) => Math.max(max, e.id), 0);
+    this.offlineSummary = null;
+    this.tribulationReport = null;
+    this.commit();
+    this.save();
+  }
+
+  importSave(str: string): void {
+    const state = importString(str);
+    state.lastUpdate = Date.now();
+    this.replaceState(state);
+  }
+
+  /** The player has read a batch of reveals. They never come back. */
+  acknowledgeReveals(keys: string[]): void {
+    markAnnounced(this.state, keys);
+    this.commit();
+    this.save();
+  }
+
+  /** The player has read a page's own introduction. */
+  dismissIntro(key: string): void {
+    markIntroSeen(this.state, key);
+    this.commit();
+    this.save();
+  }
+
+  /** Stop explaining. Nothing re-locks; the cards simply stop appearing. */
+  setGuidance(on: boolean): void {
+    this.state.tutorial.off = !on;
+    this.commit();
+    this.save();
+  }
+
+  /** Show every page's introduction again, for a player who turned guidance back on. */
+  replayIntros(): void {
+    this.state.tutorial.seen = [];
+    this.state.tutorial.off = false;
+    this.commit();
+    this.save();
+  }
+
+  /** The opening sequence has been played (or skipped). */
+  finishOpening(): void {
+    this.state.tutorial.opened = true;
+    this.commit();
+    this.save();
+  }
+
+  hardReset(): void {
+    clearStorage(this.storageKey);
+    this.state = createInitialState(newSeed(), Date.now());
+    this.offlineSummary = null;
+    this.tribulationReport = null;
+    this.commit();
+  }
+
+  dispose(): void {
+    this.listeners.clear();
+    this.onSaved = null;
+  }
+}

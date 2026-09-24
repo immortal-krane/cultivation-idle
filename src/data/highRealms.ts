@@ -1,0 +1,401 @@
+import { REALMS } from './realms';
+import type { BaseElement, DamageType, MonsterDef, RegionDef } from './types';
+
+/**
+ * Enemies and places for the ranks above Core Formation.
+ *
+ * Monsters stopped at realm 4. The ladder now runs to eighteen, so thirteen ranks had techniques,
+ * stat curves and tribulations and nothing whatsoever to fight — you could cultivate into the
+ * immortal world and find it empty.
+ *
+ * The first pass gave each of those ranks one place and two things in it, which fixed "empty" and
+ * left "thin": a cultivator spends thirty hours or more on a single stage up here, and two enemies
+ * is not a place, it is a wall with two posters on it. Measured against the early ranks, which have
+ * seven to thirteen, the upper world now runs a chain of fourteen regions — every rank is the top
+ * of one and the bottom of the next — so each rank has roughly eight things in it, and walking up
+ * changes what you are looking at rather than just what the numbers say.
+ *
+ * Realm 4 is in here for a different reason. It had three monsters and all three were bosses: a
+ * whole rank with nothing ordinary to fight. The Sundered Monastery is the ground floor of this
+ * chain and fixes that.
+ *
+ * Stats are DERIVED FROM THE PLAYER'S OWN CURVE rather than invented, for the same reason the
+ * realms above Void Refinement were: thirty hand-picked numbers is thirty chances to put a wall or
+ * a pushover in the middle of the ladder, and a ratio can be tested where a magic number can only
+ * be squinted at. Measured from the monsters that already exist, a rank-appropriate enemy carries
+ * roughly six times the player's vitality and hits for about their own attack; a boss carries
+ * twenty times and hits half again as hard.
+ */
+
+interface Blueprint {
+  name: string;
+  icon: string;
+  element: BaseElement | null;
+  damageType: DamageType;
+  /** Tougher or flimsier than the rank's baseline. */
+  bulk?: number;
+  /** Harder or softer hitting than the rank's baseline. */
+  bite?: number;
+  boss?: boolean;
+  description: string;
+}
+
+interface HighRegion {
+  id: string;
+  name: string;
+  /** The ranks this place belongs to. */
+  realms: [number, number];
+  qiDensity: number;
+  description: string;
+  denizens: Blueprint[];
+}
+
+/** What a monster of a rank is worth, relative to a cultivator standing at that rank. */
+const VS_PLAYER = { hp: 6, attack: 1, accuracy: 0.9, evasion: 0.85, defense: 0.9 };
+const BOSS = { hp: 3.4, attack: 1.5, accuracy: 1.15, evasion: 1.1, defense: 1.3 };
+
+/**
+ * The chain. Each place spans two ranks and overlaps its neighbours by one, so every rank from
+ * Nascent Soul to Dao Ancestor is the bottom of one region and the top of another. That overlap is
+ * what makes the density even without hand-counting it.
+ */
+const REGIONS_HIGH: HighRegion[] = [
+  {
+    id: 'sunderedMonastery',
+    name: 'The Sundered Monastery',
+    realms: [4, 5],
+    qiDensity: 2.2,
+    description: 'A mountain cloister split down the middle by something that came through it on its way somewhere else. The bells still ring on the hour.',
+    denizens: [
+      { name: 'Ash Monk', icon: '🧘', element: 'fire', damageType: 'physical', description: 'He finished his meditation. Nobody told him the hall had burned down around him.' },
+      { name: 'Bell-Broken Novice', icon: '🔔', element: 'metal', damageType: 'qi', bulk: 0.8, description: 'She rang the alarm until the bell cracked, and has not stopped since.' },
+      { name: 'Kneeling Statue', icon: '🗿', element: 'earth', damageType: 'physical', bulk: 1.3, description: 'Four hundred years in the posture of prayer, and it objects to being disturbed.' },
+      { name: 'Sutra Moth', icon: '🦋', element: 'wood', damageType: 'soul', bulk: 0.7, bite: 1.2, description: 'It ate the scriptures. What it learned from them is the problem.' },
+      { name: 'Cloister Serpent', icon: '🐍', element: 'water', damageType: 'physical', description: 'It lives in the flooded lower halls and is the only thing down there thriving.' },
+      { name: 'Incense Wraith', icon: '🕯️', element: null, damageType: 'soul', bite: 1.2, description: 'Smoke that has been prayed through too many times to disperse.' },
+      { name: 'Gate Lion of Stone', icon: '🦁', element: 'earth', damageType: 'physical', bulk: 1.4, description: 'One of a pair. Nobody has ever found the other one.' },
+      { name: 'The Last Abbot', icon: '📿', element: null, damageType: 'soul', boss: true, bulk: 1.2, description: 'He stayed behind to hold the doors. The doors are gone and he is still holding.' },
+    ],
+  },
+  {
+    id: 'severedSky',
+    name: 'The Severed Sky',
+    realms: [5, 6],
+    qiDensity: 2.6,
+    description: 'Where a war between Spirit Severing cultivators tore the sky and it never closed. Things fall out of the gap.',
+    denizens: [
+      { name: 'Skysundered Roc', icon: '🦅', element: 'wood', damageType: 'physical', bite: 1.2, bulk: 0.8, description: 'It nests in the wound and considers the sky its own.' },
+      { name: 'Severing Wraith', icon: '👤', element: 'water', damageType: 'soul', bulk: 0.7, description: 'What is left of a cultivator who severed the wrong thing.' },
+      { name: 'Rift Serpent', icon: '🐉', element: 'metal', damageType: 'physical', bulk: 1.3, description: 'It swims through the tear the way a fish swims through a net.' },
+      { name: 'Gale Remnant', icon: '🌬️', element: 'wood', damageType: 'qi', bulk: 0.7, description: 'The wind that tore the sky, still circling the hole it made.' },
+      { name: 'Skyfall Scavenger', icon: '🪶', element: 'metal', damageType: 'physical', description: 'It eats whatever drops through, and it has never once been hungry.' },
+      { name: 'Cloud-Drowned Corpse', icon: '☁️', element: 'water', damageType: 'soul', bulk: 1.1, description: 'They fell upward. It took a long time and they were awake for all of it.' },
+      { name: 'Tear-Tender', icon: '🧵', element: null, damageType: 'qi', bite: 1.3, description: 'Something is trying to sew the sky shut and does not care to be interrupted.' },
+      { name: 'Heaven-Torn Colossus', icon: '🗿', element: 'earth', damageType: 'physical', boss: true, bulk: 1.2, description: 'A piece of the old sky that learned to stand up.' },
+    ],
+  },
+  {
+    id: 'voidMargin',
+    name: 'The Void Margin',
+    realms: [6, 7],
+    qiDensity: 3.1,
+    description: 'The edge of the world, where the map stops being wrong and starts being blank. Nothing here has a name it was given.',
+    denizens: [
+      { name: 'Hollow Walker', icon: '🕳️', element: null, damageType: 'soul', bulk: 0.8, description: 'It walks as though it remembers having somewhere to be.' },
+      { name: 'Void Lamprey', icon: '🪱', element: 'water', damageType: 'qi', bite: 1.3, bulk: 0.7, description: 'It does not eat flesh. It eats the qi that was keeping the flesh going.' },
+      { name: 'Unwritten Beast', icon: '🌑', element: null, damageType: 'physical', bulk: 1.4, description: 'Nobody has recorded one. The ones who saw it had nothing left to write with.' },
+      { name: 'Edge-Crawler', icon: '🦂', element: 'earth', damageType: 'physical', bulk: 1.2, description: 'It walks the boundary the way an ant walks the rim of a table.' },
+      { name: 'Forgotten Sword Spirit', icon: '🗡️', element: 'metal', damageType: 'qi', bite: 1.4, bulk: 0.7, description: 'Its cultivator appears in no record anywhere. It is still looking for him.' },
+      { name: 'Blank Page', icon: '📄', element: null, damageType: 'soul', bite: 1.2, description: 'What the map shows for this place, standing up.' },
+      { name: 'Namewind', icon: '🌫️', element: 'wood', damageType: 'qi', bulk: 0.9, description: 'It takes what you were called. People come back and answer to nothing.' },
+      { name: 'The Margin Itself', icon: '⬛', element: null, damageType: 'soul', boss: true, bulk: 1.4, bite: 1.2, description: 'Not a creature. A place that objects to being stood in.' },
+    ],
+  },
+  {
+    id: 'nineCauldronVault',
+    name: 'The Nine Cauldron Vault',
+    realms: [7, 8],
+    qiDensity: 3.4,
+    description: 'An alchemical vault sealed at the end of an age, with nine furnaces still lit and nobody left alive to tend them.',
+    denizens: [
+      { name: 'Furnace Golem', icon: '🏺', element: 'fire', damageType: 'physical', bulk: 1.3, description: 'Built to stir. It has been stirring for an age and will not stop for you.' },
+      { name: 'Pill Revenant', icon: '💊', element: 'wood', damageType: 'qi', description: 'He ate the whole shelf. Something in it worked.' },
+      { name: 'Quicksilver Pool', icon: '🪞', element: 'water', damageType: 'qi', bulk: 0.8, bite: 1.3, description: 'It holds a reflection of you that is running a few seconds ahead.' },
+      { name: 'Cauldron Slag', icon: '🪨', element: 'earth', damageType: 'physical', bulk: 1.5, description: 'Four ages of failed batches poured into one corner, now upright.' },
+      { name: 'Vault Keeper’s Shade', icon: '🔑', element: null, damageType: 'soul', description: 'She had one job and the vault is still sealed, which she counts as success.' },
+      { name: 'Ninefold Flame', icon: '🔥', element: 'fire', damageType: 'qi', bite: 1.4, bulk: 0.7, description: 'The ninth furnace’s fire, which was never meant to leave it.' },
+      { name: 'Recipe Thief', icon: '🐀', element: 'metal', damageType: 'physical', description: 'Something small got in during the sealing and has been reading ever since.' },
+      { name: 'The Ninth Cauldron', icon: '🍲', element: 'fire', damageType: 'qi', boss: true, bulk: 1.3, description: 'The one they never opened. It has opened itself.' },
+    ],
+  },
+  {
+    id: 'ascensionGate',
+    name: 'The Ascension Gate',
+    realms: [8, 9],
+    qiDensity: 3.8,
+    description: 'The crossing out of the mortal world. Those who failed it did not all fall back down, and not all of them are dead.',
+    denizens: [
+      { name: 'Failed Ascender', icon: '💀', element: 'fire', damageType: 'physical', bite: 1.2, description: 'They got most of the way. Most of the way is the worst place to stop.' },
+      { name: 'Tribulation Remnant', icon: '⚡', element: 'fire', damageType: 'qi', bite: 1.4, bulk: 0.7, description: 'Lightning that struck something and decided to stay.' },
+      { name: 'Gate Warden', icon: '🛡️', element: 'metal', damageType: 'physical', bulk: 1.5, description: 'It has turned back more cultivators than any sect has produced.' },
+      { name: 'Half-Ascended', icon: '🪽', element: 'wood', damageType: 'physical', bulk: 0.9, description: 'One arm is light. The rest of him did not come with it.' },
+      { name: 'Gate Moth', icon: '🦋', element: null, damageType: 'qi', bulk: 0.6, bite: 1.4, description: 'Drawn to the crossing, and burning in it, for ever.' },
+      { name: 'Threshold Hound', icon: '🐺', element: 'metal', damageType: 'physical', bite: 1.2, description: 'Bred to stop people leaving. It does not distinguish that from entering.' },
+      { name: 'Weight of the Mortal World', icon: '🌍', element: 'earth', damageType: 'soul', bulk: 1.4, description: 'What holds you down when you try to go up, and it has hands.' },
+      { name: 'The Thing That Waits Above', icon: '👁️', element: null, damageType: 'soul', boss: true, bulk: 1.5, bite: 1.3, description: 'Every cultivator who reaches the gate sees it. None of them agree on what it looked like.' },
+    ],
+  },
+  {
+    id: 'mortalShore',
+    name: 'The Mortal Shore',
+    realms: [9, 10],
+    qiDensity: 4.2,
+    description: 'The first ground above the gate, where everything that ascends washes up and finds out what it has become.',
+    denizens: [
+      { name: 'Newly Immortal', icon: '🌊', element: 'water', damageType: 'physical', description: 'Three days up, and still counting his own fingers.' },
+      { name: 'Shorebound Drifter', icon: '🪸', element: 'water', damageType: 'qi', bulk: 1.1, description: 'They made the crossing and then could not think what to do next.' },
+      { name: 'Tide of Names', icon: '📛', element: null, damageType: 'soul', bite: 1.3, bulk: 0.8, description: 'Everything that arrived here and lost hold of what it was called.' },
+      { name: 'Salt Qilin', icon: '🦌', element: 'metal', damageType: 'physical', bite: 1.2, description: 'A holy beast that got here early and has grown territorial about it.' },
+      { name: 'Wreck of a Flying Palace', icon: '🏯', element: 'earth', damageType: 'physical', bulk: 1.5, description: 'Somebody brought their whole sect up with them. It did not fit.' },
+      { name: 'Customs Immortal', icon: '📋', element: null, damageType: 'qi', description: 'He is very sorry, but your paperwork is not in order.' },
+      { name: 'Undertow Spirit', icon: '🌀', element: 'water', damageType: 'soul', bulk: 0.7, bite: 1.4, description: 'Not everything that washes up stays up.' },
+      { name: 'Warden of the Shore', icon: '🔱', element: 'water', damageType: 'physical', boss: true, bulk: 1.3, description: 'She decides who walks inland, and she is in no hurry whatsoever.' },
+    ],
+  },
+  {
+    id: 'jadeCourt',
+    name: 'The Jade Court',
+    realms: [10, 11],
+    qiDensity: 4.6,
+    description: 'The lowest heaven, and a bureaucracy. Immortals here hold posts, and a post is worth killing over.',
+    denizens: [
+      { name: 'Court Enforcer', icon: '⚔️', element: 'metal', damageType: 'physical', description: 'Employed to end arguments, and paid by the argument.' },
+      { name: 'Jade Crane Immortal', icon: '🕊️', element: 'wood', damageType: 'qi', bulk: 0.8, bite: 1.2, description: 'Serene, courteous, and entirely willing.' },
+      { name: 'Censor of the Ledger', icon: '📜', element: null, damageType: 'soul', bulk: 1.2, description: 'It has your name written down, and an opinion about it.' },
+      { name: 'Court Scribe', icon: '🖌️', element: 'wood', damageType: 'qi', bulk: 0.8, description: 'Writing down what you are doing, which is worse than it sounds.' },
+      { name: 'Gilded Palanquin', icon: '🛕', element: 'metal', damageType: 'physical', bulk: 1.4, description: 'Whoever is inside has not been seen in nine ages. The bearers are still walking.' },
+      { name: 'Petitioner Who Waited', icon: '🕰️', element: null, damageType: 'soul', bite: 1.2, description: 'He has been in the queue since before there was a queue.' },
+      { name: 'Jade Guard Captain', icon: '🎖️', element: 'earth', damageType: 'physical', bite: 1.2, description: 'Promoted for loyalty, kept for competence, resentful of both.' },
+      { name: 'Marshal of the Jade Court', icon: '🏯', element: 'earth', damageType: 'physical', boss: true, bulk: 1.3, description: 'Third from the throne, and unhappy about the two above.' },
+    ],
+  },
+  {
+    id: 'cloudPrefecture',
+    name: 'The Cloud Prefecture',
+    realms: [11, 12],
+    qiDensity: 5,
+    description: 'The Court’s countryside: nine cloud-counties, taxed by immortals and farmed by things that were never mortal.',
+    denizens: [
+      { name: 'Cloud Farmer', icon: '🌾', element: 'wood', damageType: 'physical', description: 'He grows something up here. He will not say what, and the fields are not empty.' },
+      { name: 'Tax Collector’s Shade', icon: '💰', element: 'metal', damageType: 'qi', bite: 1.2, description: 'The levy fell due four ages ago, and interest has been accruing.' },
+      { name: 'Mistfield Ox', icon: '🐂', element: 'earth', damageType: 'physical', bulk: 1.4, description: 'It ploughs cloud. The furrows stay open, which is how the weather gets in.' },
+      { name: 'Prefecture Crane', icon: '🦢', element: 'water', damageType: 'qi', bulk: 0.8, bite: 1.3, description: 'It carries the post between counties and resents every single stop.' },
+      { name: 'Hollow Magistrate', icon: '⚖️', element: null, damageType: 'soul', description: 'The robes are full. The judgement is not.' },
+      { name: 'Granary Rat', icon: '🐁', element: 'metal', damageType: 'physical', bulk: 0.7, description: 'Up here the vermin are immortal too, and better fed than you are.' },
+      { name: 'Nine-County Storm', icon: '⛈️', element: 'water', damageType: 'qi', bite: 1.4, description: 'A weather that was given a title and started behaving like one.' },
+      { name: 'The Prefect', icon: '⛩️', element: 'earth', damageType: 'soul', boss: true, bulk: 1.3, description: 'Nine counties answer to her. She has never once had to raise her voice.' },
+    ],
+  },
+  {
+    id: 'goldenWastes',
+    name: 'The Golden Wastes',
+    realms: [12, 13],
+    qiDensity: 5.5,
+    description: 'Where Golden Immortals go to settle things the Court will not rule on. The ground is glass and the glass is gold.',
+    denizens: [
+      { name: 'Gilded Revenant', icon: '🥇', element: 'metal', damageType: 'physical', bulk: 1.2, description: 'It won its duel. It has not noticed that was nine ages ago.' },
+      { name: 'Sunspill Qilin', icon: '🦌', element: 'fire', damageType: 'qi', bite: 1.3, description: 'A holy beast, and holiness at this height is not gentle.' },
+      { name: 'Wandering Dao Fragment', icon: '🔆', element: null, damageType: 'soul', bulk: 0.7, bite: 1.5, description: 'Somebody’s understanding, still moving, no longer attached to anybody.' },
+      { name: 'Glass Duellist', icon: '🪞', element: 'metal', damageType: 'physical', bite: 1.2, description: 'Still in the stance it died in, still waiting for an answer.' },
+      { name: 'Molten Tally', icon: '🔢', element: 'fire', damageType: 'qi', bulk: 0.8, description: 'The wastes keep score, and the score walks.' },
+      { name: 'Sun-Sworn Lion', icon: '🦁', element: 'fire', damageType: 'physical', bulk: 1.3, description: 'It swore an oath to something that has since set.' },
+      { name: 'Gold-Blind Pilgrim', icon: '🚶', element: 'earth', damageType: 'soul', description: 'He came to see the glass and cannot now see anything else.' },
+      { name: 'The Undefeated', icon: '👑', element: 'metal', damageType: 'physical', boss: true, bulk: 1.4, bite: 1.2, description: 'A Golden Immortal who has never lost, which is a thing that can be fixed.' },
+    ],
+  },
+  {
+    id: 'ashenMeridian',
+    name: 'The Ashen Meridian',
+    realms: [13, 14],
+    qiDensity: 6,
+    description: 'A dragon vein that died, and the hundred li of scorched channel it left behind. The qi still runs. It runs wrong.',
+    denizens: [
+      { name: 'Vein-Ash Drake', icon: '🐲', element: 'fire', damageType: 'physical', bite: 1.2, description: 'Hatched in the channel after the vein went out. It has never known good qi.' },
+      { name: 'Meridian Leech', icon: '🪱', element: 'water', damageType: 'qi', bulk: 0.7, bite: 1.4, description: 'It drinks what is left in the line, and it is still thirsty.' },
+      { name: 'Cinder Cartographer', icon: '🗺️', element: null, damageType: 'soul', description: 'Mapping the dead vein, and convinced it can be restarted.' },
+      { name: 'Channel Warden', icon: '⛓️', element: 'metal', damageType: 'physical', bulk: 1.4, description: 'Posted to guard a vein. Nobody told it the vein had died.' },
+      { name: 'Backflow Spirit', icon: '🔄', element: 'water', damageType: 'qi', bite: 1.3, description: 'Qi that turned around. Everything it touches starts running the wrong way too.' },
+      { name: 'Ash-Choked Titan', icon: '🌋', element: 'earth', damageType: 'physical', bulk: 1.6, description: 'It lay down in the channel to plug it, and has been there ever since.' },
+      { name: 'Ember Sutra', icon: '📕', element: 'fire', damageType: 'soul', bulk: 0.8, description: 'Somebody’s scripture, burned into the air and still perfectly legible.' },
+      { name: 'The Vein That Died', icon: '💀', element: null, damageType: 'qi', boss: true, bulk: 1.4, bite: 1.3, description: 'Not the corpse of a dragon vein. The death of one, still happening.' },
+    ],
+  },
+  {
+    id: 'throneOfAges',
+    name: 'The Throne of Ages',
+    realms: [14, 15],
+    qiDensity: 6.6,
+    description: 'Where Immortal Kings keep their domains, and each domain is a sky of its own with its own weather and its own laws.',
+    denizens: [
+      { name: 'Domain Sentinel', icon: '🗼', element: 'earth', damageType: 'physical', bulk: 1.5, description: 'It is the border. Crossing it is the same as fighting it.' },
+      { name: 'Sky-Hound of the King', icon: '🐕', element: 'fire', damageType: 'physical', bite: 1.4, bulk: 0.8, description: 'Loosed at whatever its master last looked at.' },
+      { name: 'Ageless Concubine', icon: '🪭', element: 'water', damageType: 'soul', bite: 1.3, description: 'Older than the king, and considerably more dangerous.' },
+      { name: 'Border Herald', icon: '📯', element: 'metal', damageType: 'qi', description: 'It announces you at the frontier, to everything on the other side of it.' },
+      { name: 'Throne-Shadow', icon: '👥', element: null, damageType: 'soul', bulk: 0.8, bite: 1.4, description: 'Cast by a seat that nobody is sitting in.' },
+      { name: 'Domain Weather', icon: '🌪️', element: 'water', damageType: 'physical', bulk: 1.2, description: 'Inside a king’s sky, the storms take instructions.' },
+      { name: 'Consort’s Blade', icon: '🔪', element: 'metal', damageType: 'physical', bite: 1.3, description: 'It has outlived four consorts and is working on its fifth.' },
+      { name: 'An Immortal King', icon: '♛', element: null, damageType: 'qi', boss: true, bulk: 1.5, bite: 1.4, description: 'Not the greatest of them. Greatness is relative, and this is still a king.' },
+    ],
+  },
+  {
+    id: 'kingsHunt',
+    name: 'The King’s Hunting Ground',
+    realms: [15, 16],
+    qiDensity: 7.2,
+    description: 'A sky set aside for sport. Everything in it was put there, and everything in it knows why.',
+    denizens: [
+      { name: 'Quarry-That-Turned', icon: '🦌', element: 'wood', damageType: 'physical', bite: 1.3, description: 'It was released to be hunted. That went differently.' },
+      { name: 'Beater Spirit', icon: '🥁', element: null, damageType: 'qi', bulk: 0.7, description: 'It drives the game toward the guns, and is not fussy about which game.' },
+      { name: 'Hunting Hawk of the Emperor', icon: '🦅', element: 'metal', damageType: 'physical', bite: 1.4, bulk: 0.8, description: 'Loosed once an age, and it remembers every single one.' },
+      { name: 'Trophy Hall Revenant', icon: '🏆', element: 'earth', damageType: 'soul', bulk: 1.2, description: 'Mounted on a wall for nine ages, and it kept count the whole time.' },
+      { name: 'Snare of Nine Skies', icon: '🕸️', element: null, damageType: 'qi', bulk: 1.3, description: 'The ground is the trap. It has been the trap the whole time.' },
+      { name: 'Gamekeeper Immortal', icon: '🌿', element: 'wood', damageType: 'soul', description: 'He stocks the sky, and disapproves of poachers on principle.' },
+      { name: 'Wounded Sky-Boar', icon: '🐗', element: 'earth', damageType: 'physical', bulk: 1.5, bite: 1.2, description: 'Somebody shot it an age ago. It has spent the age getting angrier.' },
+      { name: 'The Emperor’s Favourite', icon: '🎏', element: 'fire', damageType: 'physical', boss: true, bulk: 1.4, bite: 1.3, description: 'The one beast he will not have killed, which has made it insufferable.' },
+    ],
+  },
+  {
+    id: 'origin',
+    name: 'The Origin',
+    realms: [16, 17],
+    qiDensity: 8,
+    description: 'Where the Dao is thin enough to see through. There is nothing above this and very little in it.',
+    denizens: [
+      { name: 'Echo of a Venerate', icon: '🌀', element: null, damageType: 'soul', bulk: 1.2, bite: 1.3, description: 'Not the Venerate. What the Venerate stopped needing on the way past.' },
+      { name: 'First Beast', icon: '🐲', element: 'wood', damageType: 'physical', bulk: 1.6, description: 'It was here before the word for beast.' },
+      { name: 'Keeper of the Origin', icon: '🕯️', element: 'fire', damageType: 'qi', bite: 1.4, description: 'It has been tending something for longer than the sky has existed and will not say what.' },
+      { name: 'Unfinished Thought', icon: '💭', element: null, damageType: 'soul', bulk: 0.7, bite: 1.4, description: 'The Dao started something here and was called away.' },
+      { name: 'Root of the World Tree', icon: '🌳', element: 'wood', damageType: 'physical', bulk: 1.6, description: 'The tree is not here. This is what it stood in.' },
+      { name: 'First Flame', icon: '🔥', element: 'fire', damageType: 'qi', bite: 1.3, description: 'Older than burning. It has not yet decided what it is for.' },
+      { name: 'Nameless Ancestor', icon: '🪔', element: null, damageType: 'soul', bulk: 1.2, description: 'Somebody’s forebear, from before anybody had any.' },
+      { name: 'A Dao Ancestor', icon: '☯️', element: null, damageType: 'soul', boss: true, bulk: 1.8, bite: 1.5, description: 'Not a cultivator of the Dao. A thing the Dao is partly made of, and it has noticed you.' },
+    ],
+  },
+  {
+    id: 'unspokenName',
+    name: 'The Unspoken Name',
+    realms: [17, 17],
+    qiDensity: 9,
+    description: 'The last place. It does not have a name so much as decline one, and nothing in it can be described to anybody who has not stood here.',
+    denizens: [
+      { name: 'The Word Before Words', icon: '🔇', element: null, damageType: 'soul', bite: 1.5, bulk: 0.8, description: 'It is not a sound. It is what a sound is made out of.' },
+      { name: 'Thing That Was Not Made', icon: '🌌', element: null, damageType: 'physical', bulk: 1.5, description: 'Everything else was. This one simply is.' },
+      { name: 'Silence of the Dao', icon: '⚪', element: null, damageType: 'qi', bite: 1.3, description: 'The Dao says nothing here, at considerable volume.' },
+      { name: 'Witness', icon: '👀', element: null, damageType: 'soul', bulk: 1.1, description: 'It has watched every ascension there has ever been. It has never once helped.' },
+      { name: 'Last Tribulation', icon: '🌩️', element: 'fire', damageType: 'qi', bite: 1.5, bulk: 0.7, description: 'Heaven’s final objection, kept up here in case anybody ever got this far.' },
+      { name: 'Hollow of a God', icon: '🕳️', element: 'earth', damageType: 'physical', bulk: 1.7, description: 'The shape something enormous left behind when it stopped being there.' },
+      { name: 'Ninth Heaven’s Floor', icon: '🧱', element: 'metal', damageType: 'physical', bulk: 1.6, description: 'You are standing on the underside of everything above.' },
+      { name: 'The Unspoken', icon: '❔', element: null, damageType: 'soul', boss: true, bulk: 2, bite: 1.6, description: 'It has a name. Saying it is what ends you, not the fighting.' },
+    ],
+  },
+];
+
+const slug = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .split(' ')
+    .map((w, i) => (i === 0 ? w : w[0].toUpperCase() + w.slice(1)))
+    .join('');
+
+const round3 = (n: number) => {
+  const mag = Math.pow(10, Math.max(0, Math.floor(Math.log10(n)) - 2));
+  return Math.round(n / mag) * mag;
+};
+
+/**
+ * What a monster at this rank drops, escalating with the rank rather than repeating tier four.
+ *
+ * Immortal materials start at the Earth Immortal rank and not before: the Sundered Monastery and
+ * the Severed Sky are mortal ground, and a mortal beast that drops Immortal Jade would be telling
+ * the player something about the world that is not true. The mortal ranks above Core Formation get
+ * two bands of their own, because four ranks all dropping the same beast core is a ladder whose
+ * loot stopped climbing while everything else kept going.
+ */
+function lootFor(realm: number, boss: boolean) {
+  const core =
+    realm >= 16 ? 'beast_core_8'
+    : realm >= 14 ? 'beast_core_7'
+    : realm >= 12 ? 'beast_core_6'
+    : realm >= 9 ? 'beast_core_5'
+    : 'beast_core_4';
+  const rare =
+    realm >= 14 ? 'dao_fragment'
+    : realm >= 11 ? 'void_iron'
+    : realm >= 9 ? 'immortal_jade'
+    : realm >= 7 ? 'ascendant_marrow'
+    : realm >= 5 ? 'spirit_shard'
+    : null;
+  const loot = [{ itemId: core, min: boss ? 2 : 1, max: boss ? 4 : 2, chance: boss ? 1 : 0.45 }];
+  if (rare) loot.push({ itemId: rare, min: 1, max: boss ? 3 : 1, chance: boss ? 0.6 : 0.12 });
+  return loot;
+}
+
+function monsterFor(b: Blueprint, realm: number, stage: number): MonsterDef {
+  const p = REALMS[realm].stats;
+  const boss = !!b.boss;
+  const bulk = (b.bulk ?? 1) * (boss ? BOSS.hp : 1);
+  const bite = (b.bite ?? 1) * (boss ? BOSS.attack : 1);
+  return {
+    id: slug(b.name),
+    name: b.name,
+    icon: b.icon,
+    realm,
+    stage,
+    hp: round3(p.hp * VS_PLAYER.hp * bulk),
+    attack: round3(p.attack * VS_PLAYER.attack * bite),
+    accuracy: round3(p.accuracy * VS_PLAYER.accuracy * (boss ? BOSS.accuracy : 1)),
+    evasion: round3(p.evasion * VS_PLAYER.evasion * (boss ? BOSS.evasion : 1)),
+    defense: round3(p.defense * VS_PLAYER.defense * (boss ? BOSS.defense : 1)),
+    attackIntervalSec: boss ? 3 : 2.4,
+    element: b.element,
+    damageType: b.damageType,
+    // Path experience and stones have to keep pace with the rank or the top of the ladder is a
+    // grind against numbers that stopped growing.
+    pathXp: round3(p.hp * 0.9 * (boss ? 4 : 1)),
+    spiritStones: [round3(p.maxQi * 0.6 * (boss ? 5 : 1)), round3(p.maxQi * 1.1 * (boss ? 5 : 1))] as [number, number],
+    loot: lootFor(realm, boss),
+    description: b.description,
+    ...(boss ? { boss: true } : {}),
+  };
+}
+
+export function highRealmMonsters(): MonsterDef[] {
+  const out: MonsterDef[] = [];
+  for (const region of REGIONS_HIGH) {
+    const [lo, hi] = region.realms;
+    region.denizens.forEach((b, i) => {
+      // Spread the denizens across the two ranks the place covers, bosses at the top.
+      const realm = b.boss ? hi : lo + (i % 2 === 1 ? hi - lo : 0);
+      out.push(monsterFor(b, realm, b.boss ? 6 : (i % 3) * 3));
+    });
+  }
+  return out;
+}
+
+export function highRealmRegions(): RegionDef[] {
+  return REGIONS_HIGH.map((r) => ({
+    id: r.id,
+    name: r.name,
+    realmBand: r.realms[0] === r.realms[1] ? REALMS[r.realms[0]].name : `${REALMS[r.realms[0]].name} – ${REALMS[r.realms[1]].name}`,
+    qiDensity: r.qiDensity,
+    monsters: r.denizens.map((b) => slug(b.name)),
+    description: r.description,
+  }));
+}
+
+/** The lowest rank each high region belongs to, for pages that sort or fold by how far off it is. */
+export function highRegionFloor(): Record<string, number> {
+  return Object.fromEntries(REGIONS_HIGH.map((r) => [r.id, r.realms[0]]));
+}

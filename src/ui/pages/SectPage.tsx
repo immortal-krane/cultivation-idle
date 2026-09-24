@@ -1,0 +1,379 @@
+import { useState } from 'react';
+import { MONSTERS } from '../../data/combat';
+import { DUNGEON_BY_ID } from '../../data/dungeons';
+import { ITEMS } from '../../data/items';
+import { PAVILION_FLOORS, pavilionRankRequired, pavilionUpgradeCost } from '../../data/pavilion';
+import { ALIGNMENT_INFO, alignmentOf, entranceRank, MISSION_REROLL_COST, SECT_RANKS, SECTS, type SectDef, type ShopEntry } from '../../data/sects';
+import { DAY_REAL_SEC, DAYS_PER_MONTH } from '../../data/time';
+import { battlesLeft } from '../../engine/systems/sectWar';
+import type { MissionState } from '../../engine/state';
+import { availableScriptures, currentSect, joinRequirements, knowsScripture, missionProgress, monthIndex, promotionRequirements, sectModifierSource, stipendAmount, tournamentAvailable, treasuryEntries } from '../../engine/systems/sect';
+import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
+import { duration, fmt } from '../format';
+import { useGame } from '../useGame';
+import './cultivation.css';
+import { PageGlyph } from '../art/Art';
+
+export function SectPage() {
+  const game = useGame();
+  const sect = currentSect(game.state);
+  return (
+    <div>
+      {sect ? <MemberView sect={sect} /> : <JoinView />}
+    </div>
+  );
+}
+
+function KarmaLine() {
+  const game = useGame();
+  const karma = game.state.player.karma;
+  const align = ALIGNMENT_INFO[alignmentOf(karma)];
+  return (
+    <span>
+      Karma <strong style={{ color: align.color }}>{karma > 0 ? '+' : ''}{Math.round(karma)}</strong> · <span style={{ color: align.color }}>{align.name}</span>
+    </span>
+  );
+}
+
+function JoinView() {
+  const game = useGame();
+  const s = game.state;
+  const examRank = entranceRank(s.player.root.grade);
+  return (
+    <>
+      <PageHeader icon={<PageGlyph name="sect" size={32} />} title="Sects" subtitle="No cultivator climbs alone for long. A sect offers missions, treasuries, scriptures, and a place in its hierarchy." />
+      <section className="panel spread wrap mb-4">
+        <KarmaLine />
+        <span className="muted">
+          Your spirit root would enter as {SECT_RANKS[examRank].name}
+          {examRank === 0 && ', the lowest rung, but servants can rise'}
+        </span>
+      </section>
+      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))' }}>
+        {SECTS.map((sect) => {
+          const reqs = joinRequirements(s, sect);
+          const ok = reqs.every((r) => r.met);
+          const align = ALIGNMENT_INFO[sect.alignment];
+          return (
+            <div key={sect.id} className={`card ${s.sect.left.includes(sect.id) ? 'locked' : ''}`}>
+              <div className="spread">
+                <strong>
+                  {sect.icon} {sect.name}
+                </strong>
+                <span className="tag" style={{ color: align.color, borderColor: align.color }}>
+                  {align.name}
+                </span>
+              </div>
+              <div className="gold text-sm">“{sect.motto}”</div>
+              <div className="muted text-sm">{sect.description}</div>
+              <div className="faint text-xs">Specialty: {sect.specialty}</div>
+              <div className="text-xs faint">
+                Sect bonus as {SECT_RANKS[examRank].name}:
+              </div>
+              <ModifierList modifiers={sect.modifiers.map((m) => ({ key: m.key, value: m.value * SECT_RANKS[examRank].mult }))} />
+              <ul className="req-list">
+                {reqs.map((r) => (
+                  <li key={r.label} className={r.met ? 'met' : ''}>
+                    {r.label}
+                  </li>
+                ))}
+              </ul>
+              <ConfirmButton
+                className="primary"
+                disabled={!ok}
+                question={`Join the ${sect.name}? Leaving later is a betrayal they never forgive.`}
+                confirm="Take the exam"
+                onConfirm={() => game.joinSect(sect.id)}
+              >
+                Take the entrance exam
+              </ConfirmButton>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+function missionLabel(m: MissionState): string {
+  switch (m.type) {
+    case 'hunt':
+      return `Slay ${m.qty} ${MONSTERS[m.target]?.name}`;
+    case 'gather':
+      return `Gather ${m.qty} ${ITEMS[m.target]?.name}`;
+    case 'deliver':
+      return `Deliver ${m.qty} ${ITEMS[m.target]?.name} (any grade)`;
+    case 'cultivate':
+      return `Cultivate ${fmt(m.qty)} qi`;
+    case 'dungeon':
+      return `Clear the ${DUNGEON_BY_ID[m.target]?.name}`;
+  }
+}
+
+const MISSION_ICON: Record<MissionState['type'], string> = { hunt: '⚔️', gather: '🌿', deliver: '📦', cultivate: '🧘', dungeon: '🏯' };
+
+function MemberView({ sect }: { sect: SectDef }) {
+  const game = useGame();
+  const s = game.state;
+  const [shop, setShop] = useState<'treasury' | 'library'>('treasury');
+  const rank = SECT_RANKS[s.sect.rank];
+  const promo = promotionRequirements(s);
+  const source = sectModifierSource(s);
+  const now = Date.now();
+  const monthSec = DAY_REAL_SEC * DAYS_PER_MONTH;
+  const nextStipend = (monthIndex(s) + 1) * monthSec - s.time.worldSec;
+  const entries: ShopEntry[] = shop === 'treasury' ? treasuryEntries(sect) : sect.library;
+  const boutsWaiting = (tournamentAvailable(s, now) ? 1 : 0) + battlesLeft(s, now);
+
+  return (
+    <>
+      <PageHeader icon={<PageGlyph name="sect" size={32} />} title={sect.name} subtitle={`${rank.name} · “${sect.motto}”`}>
+        <div className="col" style={{ alignItems: 'flex-end', gap: 2 }}>
+          <span className="gold text-lg">🎖️ {fmt(s.sect.contribution)} contribution</span>
+          <span className="faint text-xs">{fmt(s.sect.totalContribution)} earned in total</span>
+        </div>
+      </PageHeader>
+
+      <div className="two-col">
+        <div className="col stack-4">
+          <section className="panel col">
+            <div className="spread">
+              <h3>Mission Board</h3>
+              <button className="small" disabled={s.sect.contribution < MISSION_REROLL_COST} onClick={() => game.rerollMissions()}>
+                New board ({MISSION_REROLL_COST} 🎖️)
+              </button>
+            </div>
+            {s.sect.missions.map((m) => {
+              const prog = missionProgress(s, m);
+              return (
+                <div key={m.uid} className={`card ${prog.done ? 'active' : ''}`}>
+                  <div className="spread">
+                    <strong>
+                      {MISSION_ICON[m.type]} {missionLabel(m)}
+                    </strong>
+                  </div>
+                  <Bar value={prog.value} max={m.qty} label={`${fmt(prog.value)} / ${fmt(m.qty)}`} />
+                  <div className="spread wrap">
+                    <span className="faint text-xs">
+                      Reward: 🎖️ {m.contribution} · 💠 {fmt(m.stones)}
+                      {sect.missionKarma !== 0 && ` · ${sect.missionKarma > 0 ? '+' : ''}${sect.missionKarma} karma`}
+                    </span>
+                    <span className="row">
+                      <button className="small primary" disabled={!prog.done} onClick={() => game.claimMission(m.uid)}>
+                        Claim
+                      </button>
+                      <button className="small" onClick={() => game.abandonMission(m.uid)} title="Replace with a new mission">
+                        Abandon
+                      </button>
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+            <div className="faint text-xs">Missions never expire. Progress counts from when the mission was posted, including time away.</div>
+          </section>
+
+          <section className="panel col">
+            <h3>Fighting for the sect</h3>
+            <div className="muted text-sm">
+              The inner-sect tournament and the war front are fought on the <strong>Martial Stage</strong>, alongside the ranking stele and
+              everyone cut into it.
+            </div>
+            <div className="faint text-xs">
+              {boutsWaiting > 0 ? `${boutsWaiting} bout${boutsWaiting === 1 ? '' : 's'} waiting today.` : 'Nothing left to fight today.'}
+            </div>
+          </section>
+        </div>
+
+        <div className="col stack-4">
+          <section className="panel col">
+            <div className="spread">
+              <h3>{rank.name}</h3>
+              <KarmaLine />
+            </div>
+            {source && <ModifierList modifiers={source.modifiers} />}
+            <div className="kv detail-2">
+              <span>Monthly stipend</span>
+              <span className="gold">💠 {fmt(stipendAmount(s))}</span>
+              <span>Next stipend</span>
+              <span>{duration(nextStipend)}</span>
+            </div>
+            {promo ? (
+              <>
+                <div className="muted text-sm">Promotion to {SECT_RANKS[s.sect.rank + 1].name}:</div>
+                <ul className="req-list">
+                  {promo.map((r) => (
+                    <li key={r.label} className={r.met ? 'met' : ''}>
+                      {r.label}
+                    </li>
+                  ))}
+                </ul>
+                <button className="primary" disabled={!promo.every((r) => r.met)} onClick={() => game.promoteInSect()}>
+                  Request promotion
+                </button>
+              </>
+            ) : (
+              <span className="gold">You stand at the summit of the sect.</span>
+            )}
+          </section>
+
+          <section className="panel col">
+            <div className="tabs" style={{ marginBottom: 0 }}>
+              <button className={shop === 'treasury' ? 'active' : ''} onClick={() => setShop('treasury')}>
+                Treasury
+              </button>
+              <button className={shop === 'library' ? 'active' : ''} onClick={() => setShop('library')}>
+                Scripture Pavilion
+              </button>
+            </div>
+            {shop === 'library' ? (
+              <PavilionPanel entries={sect.library} />
+            ) : (
+              entries.map((e) => {
+                const item = ITEMS[e.itemId];
+                const locked = s.sect.rank < e.rank;
+                return (
+                  <div key={e.itemId} className={`spread wrap${locked ? ' muted' : ''}`}>
+                    <span title={item.description}>
+                      {item.icon} {item.name}
+                      {(s.bank[e.itemId] ?? 0) > 0 && <span className="faint"> (own {s.bank[e.itemId]})</span>}
+                    </span>
+                    <span className="row">
+                      {locked ? <span className="faint text-xs">{SECT_RANKS[e.rank].name}</span> : <span className="gold">🎖️ {fmt(e.cost)}</span>}
+                      <button className="small" disabled={locked || s.sect.contribution < e.cost} onClick={() => game.buySectItem(shop, e.itemId)}>
+                        Exchange
+                      </button>
+                    </span>
+                  </div>
+                );
+              })
+            )}
+          </section>
+
+          <section className="panel col">
+            <ConfirmButton
+              className="danger"
+              question={`Leave the ${sect.name}? You lose all contribution, 10 karma, and can never return.`}
+              confirm="Leave the sect"
+              onConfirm={() => game.leaveSect()}
+            >
+              Leave the sect
+            </ConfirmButton>
+          </section>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/**
+ * The Scripture Pavilion, as a place with floors rather than a list.
+ *
+ * Two kinds of stock live here and they are genuinely different things, so they are labelled as
+ * two things: the sect's own signature scrolls, which it hands to members at rank, and the nine
+ * floors of the archive, which you earn the right to climb.
+ */
+function PavilionPanel({ entries }: { entries: ShopEntry[] }) {
+  const game = useGame();
+  const s = game.state;
+  const floor = s.sect.pavilionFloor;
+  const top = floor >= PAVILION_FLOORS;
+  const cost = pavilionUpgradeCost(floor);
+  const rankNeeded = pavilionRankRequired(floor + 1);
+  const rankShort = s.sect.rank < rankNeeded;
+  const stock = availableScriptures(s);
+
+  return (
+    <>
+      <div className="spread wrap pavilion-head">
+        <div className="col" style={{ gap: 2 }}>
+          <strong>
+            {top ? 'The ninth floor' : `Floor ${floor} of ${PAVILION_FLOORS}`}
+          </strong>
+          <span className="faint text-xs">
+            {top
+              ? 'Nothing above this but the roof. Everything the sect has is open to you.'
+              : 'Each floor opened puts rarer scriptures on the shelves.'}
+          </span>
+        </div>
+        {!top && (
+          <span className="row">
+            <span className={rankShort ? 'faint text-xs' : 'gold'}>
+              {rankShort ? `${SECT_RANKS[rankNeeded].name} to unseal` : `🎖️ ${fmt(cost)}`}
+            </span>
+            <button
+              className="small primary"
+              disabled={rankShort || s.sect.contribution < cost}
+              onClick={() => game.upgradePavilion()}
+            >
+              Open floor {floor + 1}
+            </button>
+          </span>
+        )}
+      </div>
+
+      {entries.length > 0 && (
+        <>
+          <div className="faint text-xs pavilion-label">The sect&rsquo;s own teachings</div>
+          {entries.map((e) => {
+            const item = ITEMS[e.itemId];
+            const locked = s.sect.rank < e.rank;
+            return (
+              <div key={e.itemId} className={`spread wrap${locked ? ' muted' : ''}`}>
+                <span title={item.description}>
+                  {item.icon} {item.name}
+                  {(s.bank[e.itemId] ?? 0) > 0 && <span className="faint"> (own {s.bank[e.itemId]})</span>}
+                </span>
+                <span className="row">
+                  {locked ? <span className="faint text-xs">{SECT_RANKS[e.rank].name}</span> : <span className="gold">🎖️ {fmt(e.cost)}</span>}
+                  <button className="small" disabled={locked || s.sect.contribution < e.cost} onClick={() => game.buySectItem('library', e.itemId)}>
+                    Exchange
+                  </button>
+                </span>
+              </div>
+            );
+          })}
+        </>
+      )}
+
+      <div className="faint text-xs pavilion-label">On the shelves you can reach</div>
+      {/* One fold per floor, all closed, highest first — so what the climb bought you is the
+          first thing on the page even though you have to open it. */}
+      {Array.from({ length: floor }, (_, i) => floor - i).map((n) => {
+        const here = stock.filter((e) => e.floor === n);
+        const unread = here.filter((e) => !knowsScripture(s, e)).length;
+        return (
+          <details key={n} className="art-fold">
+            <summary className="muted">
+              Floor {n}
+              {n === floor && <span className="fold-here"> newest</span>}
+              <span className="faint text-xs"> · {here.length} scriptures{unread > 0 ? `, ${unread} unread` : ', all studied'}</span>
+            </summary>
+            {here.map((e) => {
+              const known = knowsScripture(s, e);
+              return (
+                <div key={e.key} className="spread wrap">
+                  <span title={e.description}>
+                    {e.kind === 'manual' ? '📘' : '📜'} {e.name}
+                  </span>
+                  <span className="row">
+                    {known ? (
+                      <span className="jade text-xs">Studied</span>
+                    ) : (
+                      <>
+                        <span className="gold">🎖️ {fmt(e.cost)}</span>
+                        <button className="small" disabled={s.sect.contribution < e.cost} onClick={() => game.studyScripture(e.key)}>
+                          Study
+                        </button>
+                      </>
+                    )}
+                  </span>
+                </div>
+              );
+            })}
+          </details>
+        );
+      })}
+    </>
+  );
+}

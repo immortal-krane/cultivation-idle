@@ -1,0 +1,496 @@
+import { Fragment, useEffect, useState } from 'react';
+import { PACES, RESONANCE_MAX, TURBULENCE_WARNING, type PaceId } from '../../data/cycles';
+import { ITEMS } from '../../data/items';
+import { MANUALS } from '../../data/manuals';
+import { CORE_GRADES, FOUNDATION_GRADES, REALMS, SOUL_STRENGTHS } from '../../data/realms';
+import { toxicityThreshold } from '../../engine/stats';
+import {
+  acupointCost,
+  availableRoutes,
+  canForceAdvance,
+  firstBlockedIndex,
+  isLastStage,
+  lapSeconds,
+  purityCap,
+  qiPerLap,
+  routeDef,
+  stabilityPerLap,
+} from '../../engine/systems/circulation';
+import {
+  breakthroughChance,
+  breakthroughPills,
+  cultivationRate,
+  currentRequirement,
+  nextRealmAvailable,
+  PASSIVE_CULTIVATION,
+} from '../../engine/systems/cultivation';
+import { isBreakthroughOnly } from '../../engine/systems/inventory';
+import { deathAge, effectiveLifespan } from '../../engine/systems/legacy';
+import { effectiveLuck } from '../../engine/systems/luck';
+import { estimateTribulation, tribulationSupplies } from '../../engine/systems/tribulation';
+import { ACUPOINTS, ASSAULT_DIVERT, MAJOR_ACUPOINTS } from '../../data/cycles';
+import { RealmEmblem } from '../art/Art';
+import { BodyMap } from '../BodyMap';
+import { Bar, ModifierList, PageHeader } from '../components';
+import { duration, fmt, pct } from '../format';
+import { useGame } from '../useGame';
+import './cultivation.css';
+
+const PHASE_INFO = {
+  settle: { name: 'Settling', text: 'Your new realm is unsettled. Circulate qi to settle it before cultivation can continue.' },
+  accumulate: { name: 'Accumulating', text: 'Qi gathers into this level with every completed cycle.' },
+  stabilize: { name: 'Stabilizing', text: 'This level is full. Keep circulating to stabilize the base, extra qi is wasted.' },
+} as const;
+
+export function CultivationPage() {
+  const game = useGame();
+  const s = game.state;
+  const p = s.player;
+  const realm = REALMS[p.realm];
+  const meditating = s.action?.type === 'meditate';
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || e.repeat) return;
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (game.state.action?.type !== 'meditate') return;
+      e.preventDefault();
+      game.guide();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [game]);
+
+  return (
+    <div>
+      <PageHeader icon={<RealmEmblem realm={p.realm} size={46} />} title={realm.name} subtitle={realm.stageNames[p.stage]}>
+        <button
+          className={meditating ? '' : 'primary'}
+          data-tour="meditate"
+          onClick={() => (meditating ? game.stopAction() : game.meditate())}
+        >
+          {meditating ? 'Stop meditating' : 'Enter meditation'}
+        </button>
+      </PageHeader>
+
+      <div className="two-col">
+        <div className="col stack-4">
+          <CirculationPanel />
+          <BasePanel />
+          {isLastStage(s) && s.circulation.phase === 'stabilize' && <BreakthroughPanel />}
+          <AscensionPanel />
+        </div>
+        <div className="col stack-4">
+          <CultivatorPanel />
+          <EffectsPanel />
+          <PillsPanel />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CirculationPanel() {
+  const game = useGame();
+  const s = game.state;
+  const c = s.circulation;
+  const meditating = s.action?.type === 'meditate';
+  const route = routeDef(c.route);
+  const blocked = firstBlockedIndex(s);
+  const blockedPoint = blocked >= 0 ? route.points[blocked] : null;
+  const feedback = game.lastGuide && Date.now() - game.lastGuide.at < 900 ? game.lastGuide.result : null;
+
+  return (
+    <section className="panel circulation-panel">
+      <div className="spread" style={{ marginBottom: 10 }}>
+        <h3>Qi Circulation</h3>
+        <span className="faint text-xs detail-2">{route.points.length} acupoints</span>
+      </div>
+      <div className="circulation-grid">
+        <BodyMap />
+        <div className="col">
+          <label className="col stack-1">
+            <span className="muted text-xs">Route</span>
+            <select aria-label="Circulation route" value={c.route} onChange={(e) => game.setRoute(e.target.value)}>
+              {availableRoutes(s).map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name} (×{r.yield} qi)
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="faint text-xs detail-2">{route.description}</div>
+
+          <span className="muted text-xs">Pace</span>
+          <div className="segmented">
+            {(Object.keys(PACES) as PaceId[]).map((id) => (
+              <button key={id} className={c.pace === id ? 'active' : ''} onClick={() => game.setPace(id)} title={PACES[id].description}>
+                {PACES[id].name}
+              </button>
+            ))}
+          </div>
+          <div className="faint text-xs detail-2">{PACES[c.pace].description}</div>
+
+          {blockedPoint ? (
+            <div className="warning-text text-sm">
+              Blocked at {ACUPOINTS[blockedPoint].name}. Qi hammers the seal ({fmt(c.openingProgress[blockedPoint] ?? 0)} / {fmt(acupointCost(s, blockedPoint))}); laps
+              yield only a trickle until it opens.
+            </div>
+          ) : (
+            <>
+              <button className="primary guide-button" disabled={!meditating} onMouseDown={(e) => { e.preventDefault(); game.guide(); }}>
+                ✦ Guide Qi <span className="faint">(Space)</span>
+              </button>
+              <div className={`guide-feedback ${feedback === 'resonance' ? 'jade' : feedback === 'miss' ? 'danger-text' : 'warning-text'}`}>
+                {feedback === 'resonance' && 'Resonance!'}
+                {feedback === 'miss' && 'Misstep, qi churns'}
+                {feedback === 'blocked' && 'The route is blocked'}
+              </div>
+              <div className="faint text-xs">
+                Press as the pulse reaches a glowing acupoint.
+                <span className="detail-2">
+                  {' '}
+                  Resonance: +{pct(c.resonance)} this lap (max {pct(RESONANCE_MAX)}).
+                </span>
+              </div>
+            </>
+          )}
+
+          <div className="kv detail-2">
+            <span>Lap time</span>
+            <span>{lapSeconds(s).toFixed(1)}s</span>
+            <span>Qi per lap</span>
+            <span>{fmt(qiPerLap(game), 1)}</span>
+            <span>Stability per lap</span>
+            <span>{stabilityPerLap(game).toFixed(1)}</span>
+            {s.gates.assault && (
+              <>
+                <span className="gold">Assaulting {MAJOR_ACUPOINTS.find((m) => m.id === s.gates.assault!.target)?.name}</span>
+                <span className="gold">{Math.round(ASSAULT_DIVERT * 100)}% of qi</span>
+              </>
+            )}
+          </div>
+          {!meditating && <div className="warning-text text-sm">Qi only circulates while meditating.</div>}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function BasePanel() {
+  const game = useGame();
+  const s = game.state;
+  const p = s.player;
+  const c = s.circulation;
+  const mods = game.mods();
+  const req = currentRequirement(s);
+  const rate = cultivationRate(s, mods);
+  const meditating = s.action?.type === 'meditate';
+  const cap = purityCap(game);
+
+  return (
+    <section className="panel col">
+      <div className="spread">
+        <h3>Cultivation Base</h3>
+        <span className="muted text-xs detail-2">
+          {fmt(rate.total * (meditating ? 1 : PASSIVE_CULTIVATION), 2)} qi/s{!meditating && ' (passive trickle)'}
+        </span>
+      </div>
+      <div className="phase-steps detail-2">
+        {(['settle', 'accumulate', 'stabilize'] as const).map((ph) => (
+          <span key={ph} className={c.phase === ph ? 'active' : ''}>
+            {PHASE_INFO[ph].name}
+          </span>
+        ))}
+      </div>
+      <div className="muted text-sm">{PHASE_INFO[c.phase].text}</div>
+
+      <div className="meter-row">
+        <span>Qi</span>
+        <Bar tall kind="violet" value={p.cultivation} max={req} label={`${fmt(p.cultivation)} / ${fmt(req)}`} />
+      </div>
+      <div className="meter-row">
+        <span>Stability</span>
+        <div className="bar tall stability">
+          <div className="fill" style={{ width: `${c.phase === 'accumulate' ? 0 : c.stability}%` }} />
+          <div className="label">{c.phase === 'accumulate' ? '·' : `${c.stability.toFixed(0)} / 100`}</div>
+        </div>
+      </div>
+      <div className="meter-row detail-2">
+        <span title="Purity shapes your foundation, core and soul quality.">Qi Purity</span>
+        <div className="bar gold">
+          <div className="fill" style={{ width: `${c.purity}%` }} />
+          {cap < 100 && <div className="cap-mark" style={{ left: `${cap}%` }} title={`Cap ${cap} (flaws)`} />}
+          <div className="label">{c.purity.toFixed(1)}</div>
+        </div>
+      </div>
+      <div className="meter-row detail-2">
+        <span className={c.turbulence >= TURBULENCE_WARNING ? 'danger-text' : ''}>Turbulence</span>
+        <div className="bar turbulence">
+          <div className="fill" style={{ width: `${c.turbulence}%` }} />
+          <div className="label">{c.turbulence.toFixed(0)}</div>
+        </div>
+      </div>
+      {c.turbulence >= TURBULENCE_WARNING && (
+        <div className="danger-text text-sm">Your qi is turbulent. Slow your pace or it will deviate at 100.</div>
+      )}
+
+      <div className="spread">
+        {/* A count of zero is a statistic and hides at Simple. A flaw you actually carry is
+            permanent damage to this realm, and it stays on screen at every level. */}
+        <span className={c.flaws ? 'warning-text' : 'faint detail-2'}>Foundation Flaws: {c.flaws}</span>
+        {canForceAdvance(s) && (
+          <button className="small danger" onClick={() => game.forceAdvance()} title="Advance now at the cost of a permanent flaw for this realm">
+            Force advance (+1 flaw)
+          </button>
+        )}
+      </div>
+
+      <details className="detail-3">
+        <summary className="muted text-sm" style={{ cursor: 'pointer' }}>Cultivation speed breakdown</summary>
+        <div className="kv" style={{ marginTop: 6 }}>
+          {rate.parts.map((part) => (
+            <Fragment key={part.label}>
+              <span>{part.label}</span>
+              <span>{part.value}</span>
+            </Fragment>
+          ))}
+        </div>
+      </details>
+    </section>
+  );
+}
+
+function BreakthroughPanel() {
+  const game = useGame();
+  const s = game.state;
+  const [selected, setSelected] = useState<string[]>([]);
+  const next = REALMS[s.player.realm + 1];
+
+  if (!nextRealmAvailable(s)) {
+    return (
+      <section className="panel col" style={{ borderColor: 'var(--gold)' }}>
+        <h3 className="gold">The Peak of {REALMS[s.player.realm].name}</h3>
+        <div className="muted">{next ? `The road to ${next.name} opens in a future milestone.` : 'You stand at the peak of the known world.'}</div>
+      </section>
+    );
+  }
+
+  const pills = breakthroughPills(s);
+  const active = selected.filter((id) => pills.includes(id));
+  const preview = breakthroughChance(game, active);
+  const ready = preview.requirements.every((r) => r.met);
+  const toggle = (id: string) => setSelected(active.includes(id) ? active.filter((x) => x !== id) : [...active, id]);
+  const trib = next.tribulation;
+  const estimate = trib ? estimateTribulation(game, next.index) : null;
+
+  return (
+    <section className="panel col" style={{ borderColor: 'var(--violet)' }}>
+      <div className="spread">
+        <h3 style={{ color: 'var(--violet)' }}>Breakthrough: {next.name}</h3>
+        <span className="gold text-xl" style={{ fontWeight: 600 }}>{pct(preview.chance)}</span>
+      </div>
+      <ul className="req-list">
+        {preview.requirements.map((r) => (
+          <li key={r.label} className={r.met ? 'met' : ''}>
+            {r.label}
+          </li>
+        ))}
+      </ul>
+      <div className="kv detail-3">
+        {preview.parts.map((part) => (
+          <Fragment key={part.label}>
+            <span>{part.label}</span>
+            <span className={part.value < 0 ? 'danger-text' : ''}>
+              {part.value >= 0 ? '+' : ''}
+              {pct(part.value, 1)}
+            </span>
+          </Fragment>
+        ))}
+      </div>
+      {pills.length > 0 && (
+        <div className="col stack-1">
+          <div className="muted">Pills to consume during the attempt:</div>
+          {pills.map((id) => (
+            <label key={id} className="row" style={{ cursor: 'pointer' }}>
+              <input type="checkbox" checked={active.includes(id)} onChange={() => toggle(id)} />
+              {ITEMS[id].icon} {ITEMS[id].name} <span className="faint">×{s.bank[id]}</span>
+            </label>
+          ))}
+        </div>
+      )}
+
+      {trib && estimate && (
+        <div className="panel col" style={{ background: 'var(--bg-2)' }}>
+          <strong className="warning-text">⚡ Heavenly Lightning Tribulation, {trib.bolts} bolts{trib.heartDemon ? ' + Heart Demon' : ''}</strong>
+          <div className="kv detail-3">
+            <span>Estimated survival (lightning)</span>
+            <span className={estimate.lightning < 0.5 ? 'danger-text' : 'jade'}>{pct(estimate.lightning)}</span>
+            {trib.heartDemon && (
+              <>
+                <span>Estimated overall</span>
+                <span className={estimate.overall < 0.5 ? 'danger-text' : 'jade'}>{pct(estimate.overall)}</span>
+              </>
+            )}
+            <span>Warding talismans</span>
+            <span>{tribulationSupplies(s).talismans}</span>
+            <span>Healing between bolts</span>
+            <span>{s.autoHeal.itemId ? `${ITEMS[s.autoHeal.itemId].name} ×${s.bank[s.autoHeal.itemId] ?? 0}` : 'None set (Combat page)'}</span>
+          </div>
+          <div className="faint text-xs">
+            Prepare with Thunder-Warding Pills, Lightning Warding Talismans, a Thunderwood Charm, the Dao of Lightning and healing pills. Your
+            current vitality is what you enter with.
+          </div>
+        </div>
+      )}
+
+      <div className="faint text-xs">
+        Failure tears your meridians, scatters 20–50% of your qi and collapses your stabilized base. A failed tribulation is far worse.
+      </div>
+      <button
+        className="primary"
+        disabled={!ready}
+        onClick={() => {
+          game.attemptBreakthrough(active);
+          setSelected([]);
+        }}
+      >
+        Attempt breakthrough
+      </button>
+    </section>
+  );
+}
+
+function AscensionPanel() {
+  const game = useGame();
+  const p = game.state.player;
+  return (
+    <section className="panel col">
+      <h3>Path of Ascension</h3>
+      {REALMS.map((r) => {
+        const status = r.index < p.realm ? 'done' : r.index === p.realm ? 'current' : 'future';
+        return (
+          <div key={r.id} className={`spread ${status === 'future' ? 'realm-future' : ''} ${r.index > p.realm + 1 ? 'detail-2' : ''}`}>
+            <span className={status === 'current' ? 'jade' : status === 'done' ? 'gold' : ''}>
+              {status === 'done' ? '✔' : status === 'current' ? '➤' : '·'} {r.name}
+              {r.tribulation && <span className="faint"> ⚡{r.tribulation.bolts}</span>}
+              {r.locked && <span className="faint">, sealed</span>}
+            </span>
+            <span className="faint text-xs detail-2">
+              {r.stageNames.length === 9 ? 'Levels 1–9' : 'Early → Peak'} · Lifespan {r.lifespan}
+            </span>
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+function CultivatorPanel() {
+  const game = useGame();
+  const s = game.state;
+  const p = s.player;
+  const mods = game.mods();
+  const grade = (list: { id: string; name: string }[], id: string | null) => list.find((g) => g.id === id)?.name;
+
+  return (
+    <>
+    <section className="panel col detail-2">
+      <h3>Cultivator</h3>
+      <div className="kv">
+        <span>Main method</span>
+        <span>{MANUALS[p.manual].name}</span>
+        <span>Age / Lifespan</span>
+        <span className={p.ageYears > effectiveLifespan(s, mods) * 0.85 ? 'danger-text' : ''} title={`This life ends at ${Math.floor(deathAge(s, mods))} years`}>
+          {Math.floor(p.ageYears)} / {Math.floor(effectiveLifespan(s, mods))}
+        </span>
+        <span>Dao Heart</span>
+        <span>{Math.round(p.daoHeart)}</span>
+        <span>Luck</span>
+        <span>{Math.round(effectiveLuck(s, mods))}</span>
+        <span>Pill toxicity</span>
+        <span className={p.toxicity > toxicityThreshold(mods) ? 'danger-text' : ''}>
+          {p.toxicity.toFixed(1)} / {toxicityThreshold(mods)}
+        </span>
+        {p.foundationGrade && (
+          <>
+            <span>Foundation</span>
+            <span className="gold">{grade([...FOUNDATION_GRADES], p.foundationGrade)}</span>
+          </>
+        )}
+        {p.coreGrade && (
+          <>
+            <span>Golden Core</span>
+            <span className="gold">{grade(CORE_GRADES, p.coreGrade)}</span>
+          </>
+        )}
+        {p.soulStrength && (
+          <>
+            <span>Nascent Soul</span>
+            <span className="gold">{grade(SOUL_STRENGTHS, p.soulStrength)}</span>
+          </>
+        )}
+        {p.lightningRefinement > 0 && (
+          <>
+            <span>Lightning Refinement</span>
+            <span>×{p.lightningRefinement}</span>
+          </>
+        )}
+      </div>
+    </section>
+    {p.ageYears > effectiveLifespan(s, mods) && (
+      <section className="panel col">
+        <div className="danger-text">
+          Your lifespan is exhausted. Cultivation is halved, and this life ends at {Math.floor(deathAge(s, mods))} years, break through, take longevity pills, or choose reincarnation.
+        </div>
+      </section>
+    )}
+    </>
+  );
+}
+
+function EffectsPanel() {
+  const game = useGame();
+  const buffs = game.state.buffs;
+  return (
+    <section className="panel col">
+      <h3>Active Effects</h3>
+      {buffs.length === 0 && <div className="faint">None</div>}
+      {buffs.map((b) => (
+        <div key={b.id} className="col" style={{ gap: 2 }}>
+          <div className="spread">
+            <span className={b.kind === 'injury' || b.kind === 'state' ? 'danger-text' : 'jade'}>{b.name}</span>
+            <span className="faint">{b.kind === 'state' ? (b.id === 'heartDemon' ? 'until cleansed' : 'until settled') : duration(b.remainingSec)}</span>
+          </div>
+          <ModifierList modifiers={b.modifiers} />
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function PillsPanel() {
+  const game = useGame();
+  const s = game.state;
+  const pills = Object.keys(s.bank).filter((id) => {
+    const pill = ITEMS[id]?.pill;
+    return pill && !isBreakthroughOnly(pill) && !(pill.heal && !pill.buff && !pill.purity);
+  });
+  return (
+    <section className="panel col">
+      <h3>Cultivation Pills</h3>
+      {pills.length === 0 && <div className="faint">Refine pills with Alchemy to support your cultivation.</div>}
+      {pills.map((id) => (
+        <div key={id} className="spread">
+          <span title={ITEMS[id].description}>
+            {ITEMS[id].icon} {ITEMS[id].name} <span className="faint">×{s.bank[id]}</span>
+          </span>
+          <button className="small" onClick={() => game.usePill(id)}>
+            Consume
+          </button>
+        </div>
+      ))}
+    </section>
+  );
+}

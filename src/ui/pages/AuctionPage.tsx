@@ -1,0 +1,282 @@
+import { useState } from 'react';
+import {
+  AUCTION_INTERVAL_DAYS,
+  CONSIGNMENT_FEE_PCT,
+  consignmentValue,
+  CONSIGN_SLOTS,
+  minimumRaise,
+} from '../../data/auction';
+import { ITEMS } from '../../data/items';
+import { TREASURE_BY_ID } from '../../data/treasures';
+import { ELEMENT_INFO } from '../../data/roots';
+import {
+  auctionAmbushChance,
+  auctionBlocker,
+  auctionOpen,
+  bidderName,
+  consignBlocker,
+  daysUntilAuction,
+} from '../../engine/systems/auction';
+import type { AuctionLotState } from '../../engine/state';
+import { ModifierList } from '../components';
+import { useGame } from '../useGame';
+
+export function AuctionHall() {
+  const game = useGame();
+  const s = game.state;
+  const open = auctionOpen(s);
+  const away = auctionBlocker(s);
+  const [message, setMessage] = useState<string | null>(null);
+
+  return (
+    <div>
+      {/* The hall is a building in a town. Saying so before the board, rather than after a bid is
+          refused, is the difference between a rule and a bug. */}
+      {away && (
+        <section className="panel col mb-4" style={{ borderColor: 'var(--gold)' }}>
+          <h3>You are not in the hall</h3>
+          <span className="muted">{away} The board below is what the criers are calling — you can read it from here, and nothing more.</span>
+        </section>
+      )}
+      <div className="two-col mb-4">
+        <section className="panel col">
+          <h3>{open ? 'The hall is open' : 'The hall is shut'}</h3>
+          {open ? (
+            <span className="muted">
+              It closes at the end of the day. Anything you have not settled by then goes to whoever is
+              standing highest.
+            </span>
+          ) : (
+            <span className="muted">
+              The auctioneer opens the doors every {AUCTION_INTERVAL_DAYS} days.{' '}
+              <strong>{daysUntilAuction(s)}</strong> {daysUntilAuction(s) === 1 ? 'day' : 'days'} to wait.
+            </span>
+          )}
+          <div className="kv detail-2">
+            <span>Spirit stones</span>
+            <span className="gold">{s.spiritStones.toLocaleString()}</span>
+            <span>Auctions held</span>
+            <span>{s.auction.number}</span>
+            <span>Lots won</span>
+            <span>{s.auction.lotsWon}</span>
+            <span>Spent here</span>
+            <span>{s.auction.totalSpent.toLocaleString()}</span>
+          </div>
+        </section>
+
+        <section className="panel col">
+          <h3>Renown</h3>
+          <span className="muted text-sm">
+            Every lot you win in front of a full room is remembered. A name worth robbing is a name worth
+            following home.
+          </span>
+          <div className="kv detail-3">
+            <span>Renown</span>
+            <span>{s.auction.renown}</span>
+            <span>Unwanted attention</span>
+            <span className={auctionAmbushChance(s) > 0.2 ? 'danger-text' : 'muted'}>
+              {Math.round(auctionAmbushChance(s) * 100)}%
+            </span>
+          </div>
+        </section>
+      </div>
+
+      {message && (
+        <section className="panel col mb-4">
+          <span>{message}</span>
+        </section>
+      )}
+
+      {open && s.auction.lots.length > 0 && (
+        <>
+          <div className="section-title">Tonight's board</div>
+          <div className="grid">
+            {s.auction.lots.map((lot) => (
+              <Lot key={lot.uid} lot={lot} onMessage={setMessage} />
+            ))}
+          </div>
+        </>
+      )}
+
+      <div className="section-title">Consignment</div>
+      <Consignment onMessage={setMessage} />
+    </div>
+  );
+}
+
+function Lot({ lot, onMessage }: { lot: AuctionLotState; onMessage: (m: string) => void }) {
+  const game = useGame();
+  const s = game.state;
+  const floor = lot.leader === null ? lot.bid : minimumRaise(lot.bid);
+  const [bid, setBid] = useState<number>(floor);
+  const leading = lot.leader === 'you';
+  const stillIn = lot.rivals.filter((r) => !r.out).length;
+
+  const treasure = lot.kind === 'treasure' ? TREASURE_BY_ID[lot.defId] : null;
+  const item = lot.kind === 'item' ? ITEMS[lot.defId] : null;
+
+  if (lot.settled) {
+    return (
+      <section className="card locked">
+        <strong>
+          {treasure ? `${treasure.icon} ${treasure.name}` : `${item?.icon} ${lot.qty > 1 ? `${lot.qty}× ` : ''}${item?.name}`}
+        </strong>
+        <span className="muted text-sm">{lot.outcome}</span>
+      </section>
+    );
+  }
+
+  return (
+    <section className={`card${leading ? ' active' : ''}`}>
+      <div className="spread">
+        <strong>
+          {treasure ? `${treasure.icon} ${treasure.name}` : `${item?.icon} ${lot.qty > 1 ? `${lot.qty}× ` : ''}${item?.name}`}
+        </strong>
+        {treasure && (
+          <span className="text-sm" style={{ color: ELEMENT_INFO[treasure.element].color }}>
+            Rank {treasure.rank}
+          </span>
+        )}
+      </div>
+      <span className="muted text-sm">{treasure ? treasure.description : item?.description}</span>
+      {treasure && <ModifierList modifiers={treasure.modifiers} />}
+
+      <div className="kv">
+        <span>Standing bid</span>
+        <span className="gold">{lot.bid.toLocaleString()}</span>
+        <span>Held by</span>
+        <span className={leading ? 'jade' : ''}>{lot.leader ? bidderName(lot.leader) : 'Nobody yet'}</span>
+        <span>Still bidding</span>
+        <span>{stillIn === 0 ? 'Nobody but you' : `${stillIn} against you`}</span>
+      </div>
+
+      <label className="col stack-1">
+        <span className="muted text-sm">Your bid (at least {floor.toLocaleString()})</span>
+        <input
+          type="number"
+          min={floor}
+          step={Math.max(1, Math.round(floor / 20))}
+          value={bid}
+          onChange={(e) => setBid(Number(e.target.value))}
+        />
+      </label>
+
+      <div className="row wrap">
+        <button
+          className="primary"
+          disabled={bid < floor || bid > s.spiritStones}
+          onClick={() => {
+            const r = game.bidOnLot(lot.uid, bid);
+            if (r) onMessage(r.text);
+            const next = game.state.auction.lots.find((l) => l.uid === lot.uid);
+            if (next && !next.settled) setBid(minimumRaise(next.bid));
+          }}
+        >
+          Bid {bid.toLocaleString()}
+        </button>
+        <button
+          onClick={() => {
+            const r = game.passOnLot(lot.uid);
+            if (r) onMessage(r);
+          }}
+        >
+          Let it go
+        </button>
+      </div>
+      {bid > s.spiritStones && <span className="danger-text text-sm">More than you have.</span>}
+    </section>
+  );
+}
+
+function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
+  const game = useGame();
+  const s = game.state;
+  const sellable = Object.keys(s.bank)
+    .filter((id) => (s.bank[id] ?? 0) > 0 && ITEMS[id]?.sellPrice)
+    .sort((a, b) => (ITEMS[b].sellPrice ?? 0) - (ITEMS[a].sellPrice ?? 0));
+  const [itemId, setItemId] = useState('');
+  const [qty, setQty] = useState(1);
+  const blocked = itemId ? consignBlocker(s, itemId, qty) : 'Choose something first.';
+
+  return (
+    <div className="two-col">
+      <section className="panel col">
+        <h3>Hand something to the house</h3>
+        <p className="muted text-sm">
+          The auctioneer sells it at the next auction and keeps {CONSIGNMENT_FEE_PCT}%. Even after the
+          cut it beats a shop, but you wait for your stones.
+        </p>
+        <label className="col stack-1">
+          <span className="muted text-sm">Item</span>
+          <select
+            value={itemId}
+            onChange={(e) => {
+              setItemId(e.target.value);
+              setQty(1);
+            }}
+          >
+            <option value="">Choose…</option>
+            {sellable.map((id) => (
+              <option key={id} value={id}>
+                {ITEMS[id].name} ({s.bank[id]} held, {ITEMS[id].sellPrice} each)
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="col stack-1">
+          <span className="muted text-sm">How many</span>
+          <input
+            type="number"
+            min={1}
+            max={itemId ? s.bank[itemId] : 1}
+            value={qty}
+            onChange={(e) => setQty(Number(e.target.value))}
+          />
+        </label>
+        {itemId && (
+          <div className="kv">
+            <span>You receive</span>
+            <span className="gold">{consignmentValue(ITEMS[itemId].sellPrice, qty).toLocaleString()}</span>
+            <span>A shop would pay</span>
+            <span className="muted">{(ITEMS[itemId].sellPrice * qty).toLocaleString()}</span>
+          </div>
+        )}
+        {blocked ? (
+          <span className="muted text-sm">{blocked}</span>
+        ) : (
+          <button
+            className="primary"
+            onClick={() => {
+              if (game.consignItem(itemId, qty)) {
+                onMessage(`${qty}× ${ITEMS[itemId].name} handed over. It sells at the next auction.`);
+                setItemId('');
+                setQty(1);
+              }
+            }}
+          >
+            Consign
+          </button>
+        )}
+      </section>
+
+      <section className="panel col">
+        <h3>
+          With the house ({s.auction.consignments.length}/{CONSIGN_SLOTS})
+        </h3>
+        {s.auction.consignments.length ? (
+          s.auction.consignments.map((c, i) => (
+            <div key={`${c.itemId}-${i}`} className="spread">
+              <span>
+                {ITEMS[c.itemId]?.icon} {c.qty}× {ITEMS[c.itemId]?.name ?? c.itemId}
+              </span>
+              <span className="gold">{c.payout.toLocaleString()}</span>
+            </div>
+          ))
+        ) : (
+          <span className="muted">Nothing with the house.</span>
+        )}
+        <span className="faint text-xs">Consignments pay out when the hall next opens.</span>
+      </section>
+    </div>
+  );
+}

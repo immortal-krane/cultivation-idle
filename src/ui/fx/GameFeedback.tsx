@@ -1,0 +1,98 @@
+import { useEffect, useRef } from 'react';
+import { playSfx, type SfxId } from '../../audio/engine';
+import { music } from '../../audio/music';
+import { realmStageName } from '../../data/realms';
+import type { LogEntry } from '../../engine/state';
+import { calendar } from '../../engine/systems/time';
+import { useGame } from '../useGame';
+import { emitFx, type FxEvent } from './bus';
+
+// Turns new Chronicle entries into sound and visual feedback. See docs/M8_SPEC.md §3–4.
+
+interface Feedback {
+  sfx: SfxId | null;
+  fx: FxEvent | null;
+  priority: number;
+}
+
+const NONE: Feedback = { sfx: null, fx: null, priority: 0 };
+
+function classify(entry: LogEntry, realmLabel: string): Feedback {
+  const t = entry.text;
+  switch (entry.kind) {
+    case 'realm':
+      if (t.includes('Achievement unlocked')) {
+        return { sfx: 'levelUp', priority: 4, fx: { type: 'toast', icon: '🏅', title: 'Achievement', text: t.replace(/^🏅 Achievement unlocked: /, ''), tone: 'gold' } };
+      }
+      if (t.includes('you break through to')) {
+        return { sfx: 'gong', priority: 5, fx: { type: 'breakthrough', title: realmLabel, subtitle: 'Heaven and earth tremble' } };
+      }
+      if (t.startsWith('You break through! The Dao')) {
+        return { sfx: 'levelUp', priority: 4, fx: { type: 'toast', icon: '☯️', title: 'Dao Breakthrough', text: t.replace('You break through! ', ''), tone: 'violet' } };
+      }
+      if (t.includes('passes away') || t.includes('wheel of reincarnation')) return { sfx: 'gong', priority: 5, fx: null };
+      if (t.startsWith('Dark clouds gather')) return NONE; // The tribulation modal handles its own thunder.
+      if (t.startsWith('Your base holds firm')) {
+        return { sfx: 'success', priority: 2, fx: { type: 'toast', icon: '⬆️', title: realmLabel, tone: 'jade' } };
+      }
+      return { sfx: 'success', priority: 2, fx: null };
+    case 'success': {
+      const level = t.match(/^(.+) reached level (\d+)\.$/);
+      if (level) return { sfx: 'levelUp', priority: 3, fx: { type: 'toast', icon: '✨', title: `${level[1]} ${level[2]}`, tone: 'gold' } };
+      return { sfx: 'success', priority: 1, fx: null };
+    }
+    case 'loot':
+      return { sfx: 'chime', priority: 2, fx: { type: 'toast', icon: '💎', title: 'Rare find', text: t, tone: 'gold' } };
+    case 'danger':
+      return { sfx: 'danger', priority: 3, fx: null };
+    default:
+      return NONE;
+  }
+}
+
+/** Bursts bigger than this (offline catch-up, a long fight) collapse to their single most important cue. */
+const BURST = 6;
+
+export function GameFeedback() {
+  const game = useGame();
+  const lastId = useRef(game.state.log.reduce((m, e) => Math.max(m, e.id), 0));
+
+  // Music follows the day, and swells while heaven's lightning falls.
+  const s = game.state;
+  const mood = game.tribulationReport ? 'tribulation' : calendar(s).isDay ? 'day' : 'night';
+  useEffect(() => music.setMood(mood), [mood]);
+  useEffect(() => {
+    music.start();
+    return () => music.stop();
+  }, []);
+
+  // A quiet click for every button press.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as HTMLElement | null)?.closest('button:not(:disabled)')) playSfx('click');
+    };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, []);
+
+  useEffect(() => {
+    const entries = s.log.filter((e) => e.id > lastId.current);
+    if (!entries.length) return;
+    lastId.current = entries[entries.length - 1].id;
+    const label = realmStageName(s.player.realm, s.player.stage);
+    const cues = entries.map((e) => classify(e, label)).filter((c) => c.priority > 0);
+    if (!cues.length) return;
+    if (entries.length > BURST) {
+      const top = cues.reduce((a, b) => (b.priority > a.priority ? b : a));
+      if (top.sfx) playSfx(top.sfx);
+      if (top.fx?.type === 'breakthrough') emitFx(top.fx);
+      return;
+    }
+    for (const c of cues) {
+      if (c.sfx) playSfx(c.sfx);
+      if (c.fx) emitFx(c.fx);
+    }
+  });
+
+  return null;
+}

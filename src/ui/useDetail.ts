@@ -1,0 +1,33 @@
+import { useEffect } from 'react';
+import { detailId, type DetailLevel } from '../data/detail';
+import { useSettings } from '../platform/settings';
+
+/**
+ * The current detail level, for the handful of places that need to choose different WORDS rather
+ * than simply show less.
+ *
+ * Most of the interface should use the `detail-2` / `detail-3` classes instead: a CSS rule costs
+ * nothing, needs no re-render, and cannot be forgotten by a component that does not subscribe.
+ * Reach for this only when Simple wants a shorter sentence rather than a subset of the same one.
+ */
+export function useDetail(): DetailLevel {
+  return useSettings().detail;
+}
+
+/** Pick the version of something written for the reader's level. */
+export function byDetail<T>(level: DetailLevel, simple: T, standard: T, full: T): T {
+  return level === 1 ? simple : level === 2 ? standard : full;
+}
+
+/**
+ * Keep `data-detail` on <html> in step with the setting.
+ *
+ * On the document element rather than on `.app`, because character creation, the title screen and
+ * every dialog live outside `.app`, and those are some of the densest screens in the game.
+ */
+export function useDetailAttribute(): void {
+  const level = useSettings().detail;
+  useEffect(() => {
+    document.documentElement.dataset.detail = detailId(level);
+  }, [level]);
+}

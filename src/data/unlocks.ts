@@ -1,0 +1,403 @@
+import { guUnlocked } from '../engine/systems/gu';
+import type { GameState } from '../engine/state';
+import { FOUND_REALM_REQ } from './ownSect';
+import { SKILLS } from './skills';
+import type { SkillId } from './types';
+
+/**
+ * What the player can see, and when.
+ *
+ * The sidebar used to open with thirty-one entries across eight groups, every one of them
+ * available from the first breath. That is the whole of the game handed over before the player has
+ * done anything at all, and it is the reason the first thing people said about this game was that
+ * there is too much of it.
+ *
+ * So the game reveals itself instead. One page at the start; the rest arrive as the cultivator
+ * earns them, each announced with a sentence saying what it is and a sentence saying what to do
+ * there first. Nothing is cut — the game is exactly as large as it was — but it arrives at the
+ * speed somebody can absorb it.
+ *
+ * Two rules keep this from becoming a cage:
+ *
+ * 1. **A reveal is permanent.** `announced` in TutorialState records every key ever opened, and
+ *    `isUnlocked` consults it before it consults the condition. Rebirth resets your realm to zero;
+ *    it must not also take back the map. See `rebirthState`, which carries tutorial state forward.
+ * 2. **A page is never revealed empty.** A profession arrives only when at least one of its
+ *    recipes is actually performable, which `unlocks.test.ts` checks against the recipe data
+ *    rather than trusting the numbers written here.
+ */
+
+export type PageKey =
+  | 'cultivation'
+  | 'character'
+  | 'settings'
+  | 'legal'
+  | 'combat'
+  | 'bank'
+  | 'meridians'
+  | 'techniques'
+  | 'world'
+  | 'dao'
+  | 'sect'
+  | 'physique'
+  | 'opportunities'
+  | 'abode'
+  | 'martial'
+  | 'achievements'
+  | 'codex'
+  | 'companions'
+  | 'lineage'
+  | 'treasures'
+  | 'seclusion'
+  | 'legacy'
+  | 'gu'
+  | 'ownSect'
+  | `skill:${SkillId}`;
+
+export interface Unlock {
+  key: PageKey;
+  /** The name the announcement uses. Kept in step with the sidebar label. */
+  name: string;
+  /**
+   * What opens it. `null` is "from the first breath".
+   *
+   * Conditions must be monotonic within a life — something that becomes true and stays true.
+   * `isUnlocked` makes them monotonic across lives as well by remembering what has opened.
+   */
+  when: ((s: GameState) => boolean) | null;
+  /** How the requirement reads to a player who has not met it. */
+  requirement: string;
+  /** One sentence: what this place is for. */
+  blurb: string;
+  /** One sentence: the first thing to do once you are there. */
+  first: string;
+  /**
+   * Pages that must already be open before this one can be.
+   *
+   * Some conditions are not reachable except through another page: the Martial Stage wants you in
+   * a sect, and the only place to join one is the Sects page. Writing that down makes the ordering
+   * a rule the code enforces rather than an ordering the table happens to have. `isUnlocked`
+   * walks it, and `unlocks.test.ts` proves there are no cycles.
+   */
+  needs?: PageKey[];
+}
+
+/** Skill pages share a shape, so they are written once rather than twelve times. */
+function profession(
+  id: SkillId,
+  when: Unlock['when'],
+  requirement: string,
+  blurb: string,
+  first: string,
+  needs?: PageKey[],
+): Unlock {
+  return { key: `skill:${id}`, name: SKILLS[id].name, when, requirement, blurb, first, needs };
+}
+
+const realm = (n: number) => (s: GameState) => s.player.realm >= n;
+const realmStage = (r: number, st: number) => (s: GameState) => s.player.realm > r || (s.player.realm === r && s.player.stage >= st);
+const stat = (key: string, n: number) => (s: GameState) => (s.stats[key] ?? 0) >= n;
+
+/**
+ * Every page, in the order it arrives.
+ *
+ * The order of this array IS the reveal order. Announcements come out in it, and the test asserts
+ * that nothing depends on something further down.
+ */
+export const UNLOCKS: Unlock[] = [
+  // ── From the first breath ────────────────────────────
+  {
+    key: 'cultivation',
+    name: 'Cultivation',
+    when: null,
+    requirement: '',
+    blurb: 'Where you sit and draw qi into yourself. Everything else in this world is downstream of it.',
+    first: 'Press Meditate and let it run. You do not have to watch.',
+  },
+  {
+    key: 'character',
+    name: 'Character',
+    when: null,
+    requirement: '',
+    blurb: 'Your own sheet: root, physique, luck, and every number the rest of the game reads from.',
+    first: 'Look at your spiritual root. It decides which elements come easily to you.',
+  },
+  {
+    key: 'settings',
+    name: 'Account & Saves',
+    when: null,
+    requirement: '',
+    blurb: 'Saving, loading, and the switches for sound and notifications.',
+    first: 'Nothing, yet. Your progress is already saved as you play.',
+  },
+  { key: 'legal', name: 'Policies', when: null, requirement: '', blurb: 'The privacy and terms pages.', first: '' },
+
+  // ── The first hour ───────────────────────────────────
+  {
+    key: 'bank',
+    name: 'Storage Ring',
+    when: (s) => Object.keys(s.bank).length > 0,
+    requirement: 'Come into possession of anything at all',
+    blurb: 'Everything you own, in one ring. Sell from here when you are standing in a market.',
+    first: 'Check what you are carrying. Items you cannot use yet are still worth stones.',
+  },
+  {
+    key: 'combat',
+    name: 'Combat',
+    when: stat('cycles', 3),
+    requirement: 'Complete three qi cycles',
+    blurb: 'Hunting grounds, and the beasts in them. Killing things is the fastest way to materials.',
+    first: 'Fight the weakest beast on the list. Your health recovers on its own between fights.',
+  },
+  profession(
+    'herbGathering',
+    stat('cycles', 3),
+    'Complete three qi cycles',
+    'Picking spirit herbs. The first profession, and the feedstock for every pill you will ever swallow.',
+    'Start on Spirit Grass and leave it running while you read something else.',
+  ),
+
+  // ── Qi Refining ──────────────────────────────────────
+  {
+    key: 'meridians',
+    name: 'Meridians',
+    when: realm(1),
+    requirement: 'Reach Qi Refining',
+    blurb: 'The channels qi moves through, and the acupoints along them. Opening one is permanent.',
+    first: 'Open your first acupoint. They get costlier, so early ones are the best value you will ever get.',
+  },
+  {
+    key: 'techniques',
+    needs: ['combat'],
+    name: 'Techniques',
+    when: realm(1),
+    requirement: 'Reach Qi Refining',
+    blurb: 'What you actually do in a fight. Four go into your loadout at a time.',
+    first: 'Put a technique in each of your four slots before your next fight.',
+  },
+  profession(
+    'mining',
+    realm(1),
+    'Reach Qi Refining',
+    'Ore and spirit stone shards, straight out of the rock.',
+    'Mine Spirit Copper. Forging will want all of it later.',
+  ),
+  {
+    key: 'world',
+    name: 'The World',
+    when: realm(1),
+    requirement: 'Reach Qi Refining',
+    blurb: 'The map, the towns on it, and everything the calendar is doing to your luck today.',
+    first: 'Travel to the nearest town and look at what its market sells.',
+  },
+  {
+    key: 'dao',
+    name: 'Dao',
+    when: realmStage(1, 3),
+    requirement: 'Reach Qi Refining, third stage',
+    blurb: 'Contemplating a principle rather than practising a skill. Slow, permanent, and it touches everything.',
+    first: 'Pick one Dao and contemplate it. Spreading yourself across several is how you end up with none.',
+  },
+  {
+    key: 'sect',
+    name: 'Sects',
+    when: realmStage(1, 5),
+    requirement: 'Reach Qi Refining, fifth stage',
+    blurb: 'The great sects, their missions, their libraries, and what they ask in return.',
+    first: 'Read the three alignments before you join. Leaving one costs you.',
+  },
+  profession(
+    'alchemy',
+    realmStage(1, 3),
+    'Reach Qi Refining, third stage',
+    'Turning herbs into pills. Breakthrough pills are the difference between a realm that takes days and one that takes weeks.',
+    'Brew the cheapest recipe repeatedly until your comprehension of it fills.',
+    ['skill:herbGathering'],
+  ),
+
+  // ── Foundation Establishment ─────────────────────────
+  {
+    key: 'opportunities',
+    name: 'Opportunities',
+    when: stat('opportunitiesFound', 1),
+    requirement: 'Have fortune find you once',
+    blurb: 'Chance encounters that arrive on their own and expire if you leave them sitting.',
+    first: 'Read the whole choice before you pick. Some of these bite.',
+  },
+  {
+    key: 'physique',
+    name: 'Physique',
+    when: realm(2),
+    requirement: 'Reach Foundation Establishment',
+    blurb: 'Tempering the body rather than the qi inside it. A separate ladder with its own trials.',
+    first: 'Temper once and see what it costs. It is meant to hurt.',
+  },
+  {
+    key: 'abode',
+    name: 'Cave Abode',
+    when: realm(2),
+    requirement: 'Reach Foundation Establishment',
+    blurb: 'Your own mountain: rooms that improve while you are elsewhere, and somewhere to put beasts.',
+    first: 'Upgrade one room. The spirit gathering array pays for itself first.',
+  },
+  {
+    key: 'martial',
+    needs: ['sect'],
+    name: 'Martial Stage',
+    // Alongside the Sects page, not after joining one. The stele and the rivals are yours whether
+    // or not you ever take a sect's robes, and the bouts tab says so when it is closed to you.
+    when: realmStage(1, 5),
+    requirement: 'Reach Qi Refining, fifth stage',
+    blurb: 'Rivals, the ranking stele, and every bout you are owed. Your standing among your peers lives here.',
+    first: 'Look at where you stand on the stele, then challenge the name directly above you.',
+  },
+  profession(
+    'woodcutting',
+    realm(2),
+    'Reach Foundation Establishment',
+    'Spirit wood, for talismans, puppets and everything with a handle.',
+    'Fell whatever your level allows and stockpile it. Two later professions eat it.',
+  ),
+  profession(
+    'forging',
+    realm(2),
+    'Reach Foundation Establishment',
+    'Weapons and armour, made rather than bought. Better than anything on a shelf.',
+    'Forge a weapon one tier above what you are holding.',
+    ['skill:mining'],
+  ),
+  {
+    key: 'achievements',
+    name: 'Achievements',
+    when: realm(2),
+    requirement: 'Reach Foundation Establishment',
+    blurb: 'A long list of things worth doing, most of which you will do by accident.',
+    first: 'Skim it once for the ones you are close to. Then forget it.',
+  },
+  {
+    key: 'codex',
+    name: 'Codex',
+    when: realm(2),
+    requirement: 'Reach Foundation Establishment',
+    blurb: 'Everything you have ever seen: items, beasts, techniques. It fills itself in.',
+    first: 'Nothing. Come here when you want to know whether a thing exists.',
+  },
+
+  // ── Other people, and the long game ──────────────────
+  {
+    key: 'companions',
+    name: 'Dao Companion',
+    when: realmStage(2, 3),
+    requirement: 'Reach Foundation Establishment, third stage',
+    blurb: 'Courting somebody, and eventually cultivating alongside them. A bond gives real numbers.',
+    first: 'Give a gift to somebody whose tastes you already know.',
+  },
+  {
+    key: 'lineage',
+    name: 'Master & Disciples',
+    when: realmStage(2, 5),
+    requirement: 'Reach Foundation Establishment, fifth stage',
+    blurb: 'Who taught you, and who you teach. Disciples cultivate on their own and bring you what they find.',
+    first: 'Take a disciple. They cost nothing but attention.',
+  },
+  {
+    key: 'treasures',
+    name: 'Treasures',
+    when: realm(2),
+    requirement: 'Reach Foundation Establishment',
+    blurb: 'Heaven and Earth treasures: rare, willful, and useless until you subdue them.',
+    first: 'Subdue whatever you are holding before you try to use it.',
+  },
+  {
+    key: 'seclusion',
+    name: 'Seclusion',
+    when: realm(2),
+    requirement: 'Reach Foundation Establishment',
+    blurb: 'Sealing the door for a set number of days and doing nothing else. The world moves on without you.',
+    first: 'Read what a term costs before you commit. You cannot come out early for free.',
+  },
+  profession(
+    'farming',
+    realm(2),
+    'Reach Foundation Establishment',
+    'Growing herbs instead of walking around looking for them.',
+    'Plant every plot. An empty plot is doing nothing for you.',
+  ),
+  profession(
+    'cuisine',
+    realm(2),
+    'Reach Foundation Establishment',
+    'Spirit food. Buffs that last, and the only thing restaurants in town want to buy.',
+    'Cook whatever buffs the thing you are currently grinding.',
+  ),
+
+  // ── Core Formation and beyond ────────────────────────
+  profession(
+    'talismans',
+    realm(3),
+    'Reach Core Formation',
+    'Paper talismans: single-use, powerful, and the answer to a fight you would otherwise lose.',
+    'Make a stack before a dungeon rather than after one.',
+    ['skill:woodcutting'],
+  ),
+  profession(
+    'beastTaming',
+    realm(3),
+    'Reach Core Formation',
+    'Eggs, incubators and spirit beasts that fight beside you.',
+    'Put an egg in every incubator you own. They hatch while you are away.',
+  ),
+  profession(
+    'formations',
+    realm(3),
+    'Reach Core Formation',
+    'Arrays you place around yourself or your abode, each one a standing modifier.',
+    'Slot a formation in your abode first. That one runs permanently.',
+  ),
+  profession(
+    'divination',
+    realm(3),
+    'Reach Core Formation',
+    'Reading fate. Tells you what the day is good for before you spend it.',
+    'Read the day before you attempt a breakthrough, not after.',
+  ),
+  profession(
+    'puppetry',
+    realm(3),
+    'Reach Core Formation',
+    'Building things that act on your behalf. Expensive, and they do not tire.',
+    'Build the cheapest puppet and see what it does with a day.',
+    ['skill:woodcutting'],
+  ),
+  {
+    key: 'legacy',
+    needs: ['cultivation'],
+    name: 'Legacy',
+    when: (s) => s.legacy.lives > 0 || s.player.realm >= 3,
+    requirement: 'Reach Core Formation',
+    blurb: 'What carries past death. Dao Imprints buy permanent advantages for every life after this one.',
+    first: 'Read the perks now so you know what this life is earning towards.',
+  },
+
+  // ── Conditional, and already gated by their own rules ─
+  {
+    key: 'gu',
+    needs: ['skill:beastTaming'],
+    name: 'Gu Cultivation',
+    when: (s) => guUnlocked(s),
+    requirement: 'Find the Gu inheritance',
+    blurb: 'Raising Gu worms. They are alive, they get hungry, and they die if you forget them.',
+    first: 'Feed everything you hold, today. A starving Gu has three days.',
+  },
+  {
+    key: 'ownSect',
+    needs: ['sect'],
+    name: 'My Sect',
+    when: (s) => s.ownSect.founded || s.player.realm >= FOUND_REALM_REQ,
+    requirement: 'Reach the realm at which a sect will follow you',
+    blurb: 'Founding your own sect: halls, disciples, and an income that arrives without you.',
+    first: 'Found it. The first hall is cheap and everything else builds on it.',
+  },
+];
+
+export const UNLOCK_BY_KEY: Record<string, Unlock> = Object.fromEntries(UNLOCKS.map((u) => [u.key, u]));

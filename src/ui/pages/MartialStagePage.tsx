@@ -1,0 +1,429 @@
+import { RANK } from '../../data/palette';
+import { useState } from 'react';
+import { PATHS } from '../../data/combat';
+import { ITEMS } from '../../data/items';
+import { GENDER_INFO } from '../../data/pronouns';
+import { REALMS, realmStageName } from '../../data/realms';
+import { relationLabel, RIVAL_BY_ID, RIVALS } from '../../data/rivals';
+import { ROOT_GRADES } from '../../data/roots';
+import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
+import { WAR_BATTLES_PER_DAY, WAR_CHEST_THRESHOLD } from '../../data/sectWar';
+import { STAKES, steleTier, wagerFor, type StakeKind } from '../../data/stele';
+import { duelOdds, rivalCultivation } from '../../engine/systems/rivals';
+import { currentSect, tournamentAvailable } from '../../engine/systems/sect';
+import { battlesLeft, enemySect, nextOpponent } from '../../engine/systems/sectWar';
+import { duelBlocker, playerRank, stele } from '../../engine/systems/stele';
+import { PageGlyph } from '../art/Art';
+import { GameIcon } from '../art/GameIcon';
+import { pathArt } from '../art/gameArt';
+import { Portrait } from '../art/Portrait';
+import { Bar, ConfirmButton, Modal, PageHeader } from '../components';
+import { fmt, pct } from '../format';
+import { useGame } from '../useGame';
+
+/**
+ * The Martial Stage: one place for every fight that is against a person rather than a beast.
+ *
+ * These used to be three screens and two panels buried in the sect hall — the stele in one corner,
+ * the rivals who are cut into it in another, and the tournament and the war front somewhere else
+ * entirely. They were always the same subject: where you stand among people who can answer back.
+ * So they are one venue now, with the ring in the middle and the slab at its edge.
+ *
+ * Rank and the challenge standing against your name sit above the tabs, because they are true
+ * wherever you are looking and a challenge left unanswered costs you karma.
+ */
+
+type Tab = 'stele' | 'rivals' | 'bouts';
+
+const TABS: [Tab, string][] = [
+  ['stele', 'The Stele'],
+  ['rivals', 'Rivals'],
+  ['bouts', 'Sect Bouts'],
+];
+
+export function MartialStagePage() {
+  const game = useGame();
+  const s = game.state;
+  const [tab, setTab] = useState<Tab>('stele');
+  const [message, setMessage] = useState<string | null>(null);
+
+  const board = stele(s);
+  const rank = playerRank(s);
+  const tier = steleTier(rank);
+  const sect = currentSect(s);
+  const now = Date.now();
+  const bouts = sect ? (tournamentAvailable(s, now) ? 1 : 0) + battlesLeft(s, now) : 0;
+
+  return (
+    <div>
+      {game.tournamentReport && <TournamentModal />}
+
+      <PageHeader
+        icon={<PageGlyph name="martial" size={32} />}
+        title="The Martial Stage"
+        subtitle="A ring of packed sand with the ranking stele cut into the slab at its edge. Everyone who wants to know where they stand ends up here eventually."
+      >
+        <div className="col" style={{ alignItems: 'flex-end', gap: 2 }}>
+          <span className="gold text-lg">
+            Rank {rank} of {board.length}
+          </span>
+          <span className="faint text-xs">{tier.name}</span>
+        </div>
+      </PageHeader>
+
+      <section className="panel col mb-4">
+        <span className="muted text-sm">{tier.description}</span>
+        <div className="kv detail-3">
+          <span>Challenges answered</span>
+          <span>{s.stele.answered}</span>
+          <span>Challenges refused</span>
+          <span className={s.stele.refused > 0 ? 'warning-text' : ''}>{s.stele.refused}</span>
+          <span>Bouts waiting today</span>
+          {sect ? (
+            <span className={bouts > 0 ? 'jade' : 'faint'}>{bouts > 0 ? `${bouts} on the sand` : 'All fought'}</span>
+          ) : (
+            <span className="faint">Sectless — the tournament and the war front need a sect</span>
+          )}
+        </div>
+      </section>
+
+      {s.stele.pending && <PendingChallenge onMessage={setMessage} />}
+
+      {message && (
+        <section className="panel col mb-4">
+          <span>{message}</span>
+        </section>
+      )}
+
+      <div className="tabs" role="tablist" aria-label="Martial Stage sections">
+        {TABS.map(([id, label]) => (
+          <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'stele' && <SteleBoard onMessage={setMessage} />}
+      {tab === 'rivals' && <RivalRoster />}
+      {tab === 'bouts' && <SectBouts />}
+    </div>
+  );
+}
+
+/** A challenge cut into the slab against your name, which you can answer or wear. */
+function PendingChallenge({ onMessage }: { onMessage: (m: string) => void }) {
+  const game = useGame();
+  const pending = game.state.stele.pending!;
+  const rival = RIVAL_BY_ID[pending.rivalId];
+  const stakeName = STAKES.find((x) => x.id === pending.stake)!;
+
+  return (
+    <section className="panel col mb-4">
+      <h3 className="warning-text">A challenge stands against your name</h3>
+      <p className="muted">
+        {rival?.icon} <strong>{rival?.name ?? 'Someone'}</strong> has cut a challenge into the stele. The stake is{' '}
+        <strong>{stakeName.name.toLowerCase()}</strong>: {stakeName.description}
+      </p>
+      <div className="row wrap">
+        <ConfirmButton
+          className="primary"
+          question={`Answer ${rival?.name}? The stake is ${stakeName.name.toLowerCase()}.`}
+          confirm="Answer it"
+          onConfirm={() => {
+            const r = game.answerSteleChallenge(true);
+            onMessage(typeof r === 'string' ? r : (r?.text ?? ''));
+          }}
+        >
+          Answer the challenge
+        </ConfirmButton>
+        <ConfirmButton
+          className="danger"
+          question="Let it stand unanswered? Your karma suffers and people will talk."
+          confirm="Let it stand"
+          onConfirm={() => {
+            const r = game.answerSteleChallenge(false);
+            onMessage(typeof r === 'string' ? r : '');
+          }}
+        >
+          Refuse
+        </ConfirmButton>
+      </div>
+    </section>
+  );
+}
+
+/** The slab itself: what you are willing to stake, and everyone you could stake it against. */
+function SteleBoard({ onMessage }: { onMessage: (m: string) => void }) {
+  const game = useGame();
+  const s = game.state;
+  const board = stele(s);
+  const [stake, setStake] = useState<StakeKind>('nothing');
+
+  return (
+    <>
+      <section className="panel col mb-4">
+        <h3>What you are willing to stake</h3>
+        <span className="muted text-sm">
+          Chosen before you challenge anyone. Demanding blood is remembered by the heavens as much as by the loser.
+        </span>
+        <div className="col stack-1">
+          {STAKES.map((st) => (
+            <button
+              key={st.id}
+              className={`card clickable${stake === st.id ? ' active' : ''}`}
+              aria-pressed={stake === st.id}
+              onClick={() => setStake(st.id)}
+            >
+              <div className="spread">
+                <strong>{st.name}</strong>
+                {st.karma !== 0 && <span className="warning-text text-sm">{st.karma} karma</span>}
+              </div>
+              <span className="muted text-sm">{st.description}</span>
+              {st.id === 'stones' && <span className="gold text-sm">Wager: {wagerFor(s.player.realm).toLocaleString()} spirit stones</span>}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <div className="section-title">The slab</div>
+      <div className="col stack-2">
+        {board.map((entry) => {
+          const rival = entry.isPlayer ? null : RIVAL_BY_ID[entry.id];
+          const blocked = entry.isPlayer ? 'This is you.' : duelBlocker(s, entry.id, stake);
+          return (
+            <section key={entry.id} className={`card${entry.isPlayer ? ' active' : ''}`}>
+              <div className="spread">
+                <strong>
+                  {entry.rank}. {rival?.icon ?? '◆'} {entry.name}
+                </strong>
+                <span className="muted text-sm">{realmStageName(entry.realm, entry.stage)}</span>
+              </div>
+              {rival && <span className="muted text-xs">{rival.title}</span>}
+              {entry.isPlayer ? (
+                <span className="jade text-sm">Your name, cut where everyone can read it.</span>
+              ) : blocked ? (
+                <span className="muted text-sm">{blocked}</span>
+              ) : (
+                <ConfirmButton
+                  className="small"
+                  question={`Challenge ${entry.name}? Stake: ${STAKES.find((x) => x.id === stake)!.name.toLowerCase()}.`}
+                  confirm="Step onto the field"
+                  onConfirm={() => {
+                    const r = game.challengeRival(entry.id, stake);
+                    if (!r) return;
+                    const moved =
+                      r.rankAfter < r.rankBefore
+                        ? ` You rise to ${r.rankAfter}.`
+                        : r.rankAfter > r.rankBefore
+                          ? ` You fall to ${r.rankAfter}.`
+                          : '';
+                    onMessage(`${r.text}${moved}`);
+                  }}
+                >
+                  Challenge
+                </ConfirmButton>
+              )}
+            </section>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+/** The six people the slab is mostly made of, and how each of them feels about you. */
+function RivalRoster() {
+  const game = useGame();
+  const s = game.state;
+  return (
+    <>
+      <div className="muted text-sm mb-3">
+        {RIVALS.length} cultivators walk the same road, one for every path there is. They grow while you rest, and they
+        remember how you treated them.
+      </div>
+      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))' }}>
+        {RIVALS.map((r) => {
+          const rec = s.rivals[r.id];
+          const cult = rivalCultivation(s, r);
+          const rel = relationLabel(rec.relation);
+          const sect = SECT_BY_ID[r.sect];
+          const align = ALIGNMENT_INFO[r.alignment];
+          const ahead = cult.realm * 10 + cult.stage > s.player.realm * 10 + s.player.stage;
+          const odds = duelOdds(game, r.id, 80);
+          return (
+            <div key={r.id} className="card">
+              <div className="spread">
+                <div className="row" style={{ gap: 10 }}>
+                  <Portrait gender={r.gender} seed={r.id} element={r.element} alignment={r.alignment} path={r.path} size={48} title={r.name} />
+                  <strong>
+                    {r.name} <span className="faint">{GENDER_INFO[r.gender].icon}</span>
+                  </strong>
+                </div>
+                <span className="tag" style={{ color: align.color, borderColor: align.color }}>
+                  {align.name}
+                </span>
+              </div>
+              <div className="gold text-sm">{r.title}</div>
+              <div className="kv detail-2">
+                <span>Cultivation</span>
+                <span className={ahead ? 'danger-text' : 'jade'}>
+                  {REALMS[cult.realm].name}, {REALMS[cult.realm].stageNames[cult.stage]}
+                </span>
+                <span>Sect</span>
+                <span>
+                  {sect.icon} {sect.name}
+                </span>
+                <span>Root & path</span>
+                <span>
+                  {ROOT_GRADES[r.root].name} · <GameIcon src={pathArt(r.path)} fallback={PATHS[r.path].icon} size={16} /> {PATHS[r.path].name}
+                </span>
+                <span>Your duels</span>
+                <span>
+                  {rec.wins}W / {rec.losses}L
+                </span>
+                <span>Duel odds now</span>
+                <span className={odds >= 0.5 ? 'jade' : 'danger-text'}>{pct(odds)}</span>
+              </div>
+              <div className="spread">
+                {s.companions.partner === r.id ? (
+                  <span className="tag" style={{ color: RANK[4], borderColor: RANK[4] }}>
+                    💞 Your Dao Companion
+                  </span>
+                ) : (
+                  <span style={{ color: rel.color }}>{rel.name}</span>
+                )}
+                <span className="faint">
+                  {rec.relation > 0 ? '+' : ''}
+                  {rec.relation}
+                </span>
+              </div>
+              <div className="bar">
+                <div className="fill" style={{ width: `${(rec.relation + 100) / 2}%`, background: rel.color }} />
+              </div>
+              <div className="muted text-sm">{r.personality}</div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="faint text-xs mt-3">
+        Rivals also appear in Opportunities — contested treasures and breakthroughs, ambushes from enemies, gifts from friends.
+      </div>
+    </>
+  );
+}
+
+/** The two fights your sect puts you in: the daily tournament, and whoever it is at war with. */
+function SectBouts() {
+  const game = useGame();
+  const s = game.state;
+  const sect = currentSect(s);
+  const now = Date.now();
+
+  if (!sect) {
+    return (
+      <section className="panel col">
+        <h3>No banner to fight under</h3>
+        <span className="muted text-sm">
+          The stele and its duels belong to the region and are open to anyone. The tournament and the war front belong to a sect. Join one
+          from the Sect page and both open here.
+        </span>
+      </section>
+    );
+  }
+
+  return (
+    <div className="col stack-4">
+      <section className="panel col">
+        <h3>Inner-Sect Tournament</h3>
+        <div className="muted text-sm">
+          Once per day, spar with the three rivals closest to your cultivation. Each victory earns contribution and spirit stones; three
+          victories make you champion.
+        </div>
+        {tournamentAvailable(s, now) ? (
+          <button className="primary" onClick={() => game.runTournament()}>
+            Enter the tournament
+          </button>
+        ) : (
+          <span className="faint">You have already fought today. The next tournament opens tomorrow.</span>
+        )}
+      </section>
+
+      <SectWarPanel />
+    </div>
+  );
+}
+
+function SectWarPanel() {
+  const game = useGame();
+  const s = game.state;
+  const now = Date.now();
+  const enemy = enemySect(s, now);
+  const opponent = nextOpponent(s, now);
+  const left = battlesLeft(s, now);
+  const last = game.lastWarBattle;
+  if (!enemy) return null;
+  const align = ALIGNMENT_INFO[enemy.alignment];
+  return (
+    <section className="panel col" style={{ borderColor: 'var(--crimson)' }}>
+      <div className="spread wrap">
+        <h3>Sect War</h3>
+        <span>
+          vs {enemy.icon} <span style={{ color: align.color }}>{enemy.name}</span>
+        </span>
+      </div>
+      <div className="muted text-sm">
+        Five battles a day against the enemy sect, the fifth against their champion. Victories earn merit, contribution and spirit stones.
+      </div>
+      <Bar kind="gold" value={s.sectWar.weekMerit} max={WAR_CHEST_THRESHOLD} label={`Week merit ${fmt(s.sectWar.weekMerit)} / ${WAR_CHEST_THRESHOLD} for the war chest`} />
+      {opponent ? (
+        <button className="primary" onClick={() => game.fightWarBattle()}>
+          Battle {WAR_BATTLES_PER_DAY - left + 1} of {WAR_BATTLES_PER_DAY}: {opponent.name}
+        </button>
+      ) : (
+        <span className="faint">Today’s battles are fought. The front resumes tomorrow.</span>
+      )}
+      {last && (
+        <div className={`${last.won ? 'jade' : 'warning-text'} text-sm`}>
+          {last.won ? 'Victory' : 'Defeat'} against the {last.opponent}: +{last.merit} merit{last.stones ? `, +${fmt(last.stones)} spirit stones` : ''}.
+        </div>
+      )}
+      <div className="faint text-xs">Total war merit: {fmt(s.sectWar.totalMerit)}</div>
+    </section>
+  );
+}
+
+function TournamentModal() {
+  const game = useGame();
+  const r = game.tournamentReport!;
+  return (
+    <Modal title="Inner-Sect Tournament" onClose={() => game.dismissTournament()}>
+      {r.rounds.map((round, i) => {
+        const rival = RIVAL_BY_ID[round.rivalId];
+        return (
+          <div key={i} className="card">
+            <div className="spread">
+              <strong>
+                Round {i + 1}: {rival.icon} {rival.name}, {rival.title}
+              </strong>
+              <span className={round.won ? 'jade' : 'danger-text'}>{round.won ? 'Victory' : 'Defeat'}</span>
+            </div>
+            <div className="faint text-xs">
+              {round.seconds.toFixed(0)}s · you ended at {pct(round.playerHpPct)} vitality, {rival.name} at {pct(round.rivalHpPct)}
+            </div>
+          </div>
+        );
+      })}
+      {/* What the fight paid. A report whose reward is hidden is not a report. */}
+      <div className="kv">
+        <span>Contribution</span>
+        <span className="gold">+{r.contribution}</span>
+        <span>Spirit stones</span>
+        <span className="gold">+{fmt(r.stones)}</span>
+      </div>
+      {r.champion && <div className="gold">🏆 Champion! The sect rewards you with {ITEMS[r.champion].name}.</div>}
+      <button className="primary" onClick={() => game.dismissTournament()}>
+        Continue
+      </button>
+    </Modal>
+  );
+}

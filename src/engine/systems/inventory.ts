@@ -1,0 +1,244 @@
+import { TECHNIQUES } from '../../data/combat';
+import { ITEMS } from '../../data/items';
+import { LONGEVITY_DIMINISH } from '../../data/legacy';
+import { MANUALS } from '../../data/manuals';
+import { ACQUIRED_BY_ID } from '../../data/physiques';
+import { REALMS } from '../../data/realms';
+import type { EquipSlot, PillEffect } from '../../data/types';
+import type { GameContext, GameState } from '../state';
+import { pillEfficacy, playerStats } from '../stats';
+import { addCultivatedQi, addStability, purityCap } from './circulation';
+import { tradeBlocker } from './place';
+import { potency, RESISTANCE_CAP, RESISTANCE_PER_DOSE } from '../../data/resistance';
+
+export function itemCount(state: GameState, itemId: string): number {
+  return state.bank[itemId] ?? 0;
+}
+
+export function addItem(state: GameState, itemId: string, qty: number): void {
+  if (qty <= 0) return;
+  state.bank[itemId] = (state.bank[itemId] ?? 0) + qty;
+  const base = ITEMS[itemId]?.baseId ?? itemId;
+  state.codex.items[base] = (state.codex.items[base] ?? 0) + qty;
+}
+
+export function removeItem(state: GameState, itemId: string, qty: number): boolean {
+  const have = state.bank[itemId] ?? 0;
+  if (have < qty) return false;
+  if (have === qty) delete state.bank[itemId];
+  else state.bank[itemId] = have - qty;
+  return true;
+}
+
+/**
+ * Why you cannot sell what you are carrying, or null when you can.
+ *
+ * Selling used to work from anywhere, including halfway across a swamp with nobody in it, because
+ * the game had no markets to sell to. It has six now. Goods change hands over a counter, so the
+ * storage ring is a bag rather than a shopfront, and hauling a load of loot back to a city is a
+ * decision rather than a keystroke.
+ */
+export function sellBlocker(state: GameState): string | null {
+  return tradeBlocker(state, 'market');
+}
+
+export function sellItem(g: GameContext, itemId: string, qty: number): void {
+  const def = ITEMS[itemId];
+  const amount = Math.min(qty, itemCount(g.state, itemId));
+  if (!def || amount <= 0) return;
+  if (sellBlocker(g.state)) return;
+  removeItem(g.state, itemId, amount);
+  const stones = def.sellPrice * amount;
+  g.state.spiritStones += stones;
+  g.log(`Sold ${amount}× ${def.name} for ${stones} spirit stones.`, 'info');
+}
+
+export function equipItem(g: GameContext, itemId: string): void {
+  const s = g.state;
+  const def = ITEMS[itemId];
+  if (!def?.equip || itemCount(s, itemId) <= 0) return;
+  if (s.player.realm < def.equip.realmReq) {
+    g.log(`${def.name} requires ${REALMS[def.equip.realmReq].name}.`, 'warning');
+    return;
+  }
+  const slot = def.equip.slot;
+  const current = s.equipment[slot];
+  removeItem(s, itemId, 1);
+  if (current) addItem(s, current, 1);
+  s.equipment[slot] = itemId;
+  g.invalidate();
+  clampVitals(g);
+}
+
+export function unequipSlot(g: GameContext, slot: EquipSlot): void {
+  const current = g.state.equipment[slot];
+  if (!current) return;
+  addItem(g.state, current, 1);
+  g.state.equipment[slot] = null;
+  g.invalidate();
+  clampVitals(g);
+}
+
+export function clampVitals(g: GameContext): void {
+  const stats = playerStats(g.state, g.mods());
+  g.state.player.hp = Math.min(g.state.player.hp, stats.maxHp);
+  g.state.player.qi = Math.min(g.state.player.qi, stats.maxQi);
+}
+
+/** Pills whose only effect is a breakthrough bonus are consumed during the attempt, not directly. */
+export function isBreakthroughOnly(pill: PillEffect): boolean {
+  return (!!pill.breakthroughBonus || !!pill.breachBonus) && !pill.heal && !pill.buff && !pill.cultivation && !pill.purity && !pill.stability && !pill.turbulence && !pill.cleanse;
+}
+
+/** Pill impurities: every pill muddies qi purity a little, in proportion to its toxicity. */
+export const PILL_IMPURITY_PER_TOXICITY = 0.15;
+
+/** Consume a pill outside of breakthroughs. Returns false if it could not be used. */
+export function consumePill(g: GameContext, itemId: string, silent = false): boolean {
+  const s = g.state;
+  const c = s.circulation;
+  const def = ITEMS[itemId];
+  const pill = def?.pill;
+  if (!pill || itemCount(s, itemId) <= 0) return false;
+  if (isBreakthroughOnly(pill)) {
+    if (!silent) g.log(`${def.name} is used when attempting a breakthrough.`, 'warning');
+    return false;
+  }
+  if (pill.stability && c.phase === 'accumulate' && !pill.heal && !pill.buff && !pill.purity) {
+    if (!silent) g.log(`${def.name} can only consolidate a base that is settling or stabilizing.`, 'warning');
+    return false;
+  }
+
+  // Global toxicity dulls everything; resistance dulls this particular pill (docs/M13_SPEC.md §1).
+  const resistance = s.resistance.byPill[itemId] ?? 0;
+  const efficacy = pillEfficacy(s.player.toxicity, g.mods()) * potency(resistance);
+  removeItem(s, itemId, 1);
+  s.player.toxicity += pill.toxicity;
+  s.resistance.byPill[itemId] = Math.min(RESISTANCE_CAP, resistance + RESISTANCE_PER_DOSE);
+  if (resistance < RESISTANCE_CAP && s.resistance.byPill[itemId] >= RESISTANCE_CAP && !silent) {
+    g.log(`Your body has stopped answering ${def.name}. Leave it alone a while, or purge.`, 'warning');
+  }
+
+  if (pill.heal) {
+    const stats = playerStats(s, g.mods());
+    s.player.hp = Math.min(stats.maxHp, s.player.hp + pill.heal * efficacy);
+  }
+  if (pill.cultivation) {
+    addCultivatedQi(g, pill.cultivation * efficacy * (1 + s.player.realm * 4));
+  }
+  if (pill.rootPurity) {
+    for (const e of s.player.root.elements) e.purity = Math.min(100, e.purity + pill.rootPurity);
+    g.log('Your spirit roots grow purer.', 'success');
+    g.invalidate();
+  }
+  if (pill.purity) c.purity += pill.purity * efficacy;
+  c.purity = Math.max(0, Math.min(purityCap(g), c.purity - pill.toxicity * PILL_IMPURITY_PER_TOXICITY));
+  if (pill.turbulence) c.turbulence = Math.max(0, c.turbulence + pill.turbulence * efficacy);
+  if (pill.stability) addStability(g, pill.stability * efficacy);
+  if (pill.cleanse) {
+    const cured = s.buffs.filter((b) => pill.cleanse!.includes(b.id));
+    if (cured.length) {
+      s.buffs = s.buffs.filter((b) => !pill.cleanse!.includes(b.id));
+      g.log(`Cured: ${cured.map((b) => b.name).join(', ')}.`, 'success');
+      g.invalidate();
+    }
+  }
+  if (pill.buff) {
+    const existing = s.buffs.find((b) => b.id === pill.buff!.id);
+    const modifiers = pill.buff.modifiers.map((m) => ({ key: m.key, value: m.value * efficacy }));
+    if (existing) {
+      existing.remainingSec = pill.buff.durationSec;
+      existing.modifiers = modifiers;
+    } else {
+      s.buffs.push({ id: pill.buff.id, name: pill.buff.name, kind: 'pill', modifiers, remainingSec: pill.buff.durationSec });
+    }
+    g.invalidate();
+  }
+
+  if (pill.lifespan) {
+    const base = def.baseId ?? itemId;
+    const used = s.player.longevityPills[base] ?? 0;
+    const years = pill.lifespan * efficacy * Math.pow(LONGEVITY_DIMINISH, used);
+    s.player.longevityPills[base] = used + 1;
+    s.player.lifespanBonus += years;
+    g.log(`Life force floods your body: +${years.toFixed(1)} years of lifespan.`, 'success');
+    g.invalidate();
+  }
+
+  if (!silent) {
+    const note = efficacy < 1 ? ` (toxicity: ${Math.round(efficacy * 100)}% efficacy)` : '';
+    g.log(`Consumed ${def.name}${note}.`, efficacy < 1 ? 'warning' : 'info');
+  }
+  return true;
+}
+
+export const MEAL_BUFF_ID = 'meal';
+
+export function healAmount(itemId: string | null): number {
+  const def = itemId ? ITEMS[itemId] : undefined;
+  return def?.pill?.heal ?? def?.food?.heal ?? 0;
+}
+
+/** Food heals without toxicity and grants one meal buff at a time. */
+export function consumeFood(g: GameContext, itemId: string, silent = false): boolean {
+  const s = g.state;
+  const def = ITEMS[itemId];
+  const food = def?.food;
+  if (!food || itemCount(s, itemId) <= 0) return false;
+  removeItem(s, itemId, 1);
+  const stats = playerStats(s, g.mods());
+  s.player.hp = Math.min(stats.maxHp, s.player.hp + food.heal);
+  if (food.buff) {
+    s.buffs = s.buffs.filter((b) => b.id !== MEAL_BUFF_ID);
+    s.buffs.push({ id: MEAL_BUFF_ID, name: food.buff.name, kind: 'pill', modifiers: food.buff.modifiers, remainingSec: food.buff.durationSec });
+    g.invalidate();
+  }
+  if (!silent) g.log(`You eat the ${def.name}.`, 'info');
+  return true;
+}
+
+export function useTalismanBuff(g: GameContext, itemId: string): boolean {
+  const s = g.state;
+  const def = ITEMS[itemId];
+  const buff = def?.talisman?.buff;
+  if (!buff || itemCount(s, itemId) <= 0) return false;
+  removeItem(s, itemId, 1);
+  s.buffs = s.buffs.filter((b) => b.id !== buff.id);
+  s.buffs.push({ id: buff.id, name: buff.name, kind: 'pill', modifiers: buff.modifiers, remainingSec: buff.durationSec });
+  g.log(`The ${def.name} burns away in a swirl of light.`, 'info');
+  g.invalidate();
+  return true;
+}
+
+/** Use any consumable item: pill, food or buff talisman. */
+export function useItem(g: GameContext, itemId: string, silent = false): boolean {
+  const def = ITEMS[itemId];
+  if (def?.pill) return consumePill(g, itemId, silent);
+  if (def?.food) return consumeFood(g, itemId, silent);
+  if (def?.talisman?.buff) return useTalismanBuff(g, itemId);
+  return false;
+}
+
+export function setTalismanSlot(g: GameContext, slot: number, itemId: string | null): void {
+  const belt = g.state.talismanBelt;
+  if (slot < 0 || slot >= belt.length) return;
+  if (itemId && !ITEMS[itemId]?.talisman?.combat) return;
+  g.state.talismanBelt = belt.map((id, i) => (i === slot ? itemId : id === itemId ? null : id));
+}
+
+export function readManual(g: GameContext, itemId: string): void {
+  const s = g.state;
+  const def = ITEMS[itemId];
+  if (!def?.teaches || itemCount(s, itemId) <= 0) return;
+  const { kind, id } = def.teaches;
+  const list = kind === 'manual' ? s.player.learnedManuals : kind === 'technique' ? s.player.learnedTechniques : s.physique.learned;
+  const name = kind === 'manual' ? MANUALS[id]?.name : kind === 'technique' ? TECHNIQUES[id]?.name : `the method of the ${ACQUIRED_BY_ID[id]?.name}`;
+  if (list.includes(id)) {
+    g.log(`You have already comprehended ${name}.`, 'warning');
+    return;
+  }
+  removeItem(s, itemId, 1);
+  list.push(id);
+  if (kind === 'technique') s.codex.techniques[id] = 1;
+  g.log(`You comprehend ${name}!`, 'success');
+}

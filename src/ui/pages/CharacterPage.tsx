@@ -1,0 +1,314 @@
+import { Fragment, useState } from 'react';
+import { MANUALS } from '../../data/manuals';
+import { CORE_GRADES, FOUNDATION_GRADES, realmStageName, SOUL_STRENGTHS } from '../../data/realms';
+import { effectiveLuck, luckLabel } from '../../engine/systems/luck';
+import { ALIGNMENT_INFO, alignmentOf } from '../../data/sects';
+import { karmaTribulationMult } from '../../engine/systems/karma';
+import { PHYSIQUES, ROOT_GRADES } from '../../data/roots';
+import type { ModifierKey } from '../../data/types';
+import { breakdown } from '../../engine/modifiers';
+import { playerStats } from '../../engine/stats';
+import { rootMultiplier } from '../../engine/systems/character';
+import { elementCompatibility } from '../../engine/systems/cultivation';
+import { Bar, ConfirmButton, ElementTag, ModifierList, PageHeader } from '../components';
+import { describeModifier, duration, fmt, fmtInt } from '../format';
+import { useGame } from '../useGame';
+import { Portrait } from '../art/Portrait';
+import { GENDER_INFO } from '../../data/pronouns';
+import { opportunityBonusPct, senseTier, soulDefenceFromSense } from '../../data/sense';
+import { potency, PURGE_CULTIVATION_LOSS_PCT, PURGE_PURITY_COST } from '../../data/resistance';
+import { purgeBlocker, purgeCost, resistedPills } from '../../engine/systems/resistance';
+import {
+  awareness,
+  senseBreakdown,
+  senseTreasureSlots,
+  spiritualSense,
+  temperBlocker,
+  temperCap,
+  temperCost,
+} from '../../engine/systems/sense';
+
+export function CharacterPage() {
+  const game = useGame();
+  const s = game.state;
+  const p = s.player;
+  const mods = game.mods();
+  const stats = playerStats(s, mods);
+  const [focus, setFocus] = useState<ModifierKey | null>(null);
+  const physique = PHYSIQUES.find((x) => x.id === p.physique);
+  const activeMods = (Object.keys(mods) as ModifierKey[]).filter((k) => mods[k] !== 0);
+
+  return (
+    <div>
+      <PageHeader
+        icon={<Portrait gender={p.gender} seed={p.name} element={MANUALS[p.manual]?.element ?? null} alignment={alignmentOf(p.karma)} path={p.activePath} size={48} />}
+        title={p.name}
+        subtitle={`${p.gender ? `${GENDER_INFO[p.gender].icon} ${GENDER_INFO[p.gender].name} · ` : ''}${realmStageName(p.realm, p.stage)}`}
+      />
+
+      <section className={`panel col mb-4 ${p.gender ? '' : 'gender-prompt'}`}>
+        <div className="spread wrap">
+          <h3>{p.gender ? 'Gender' : 'Choose your cultivator’s gender'}</h3>
+          <div className="row">
+            {(['male', 'female'] as const).map((g) => (
+              <button key={g} className={p.gender === g ? 'primary' : ''} onClick={() => game.setGender(g)}>
+                {GENDER_INFO[g].icon} {GENDER_INFO[g].name}
+              </button>
+            ))}
+          </div>
+        </div>
+        {!p.gender && <span className="muted text-sm">Your cultivator was created before genders existed. Pick one, it sets your portrait and how the world speaks of you.</span>}
+      </section>
+
+      <div className="two-col">
+        <div className="col stack-4">
+          <section className="panel col">
+            <div className="spread">
+              <h3>{ROOT_GRADES[p.root.grade].name}</h3>
+              <span className="gold">×{rootMultiplier(p.root).toFixed(2)} cultivation</span>
+            </div>
+            {p.root.elements.map((e) => (
+              <div key={e.element} className="row">
+                <div style={{ width: 110 }}>
+                  <ElementTag element={e.element} />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <Bar value={e.purity} max={100} label={`Purity ${e.purity}`} />
+                </div>
+              </div>
+            ))}
+            <div className="muted text-sm">
+              {MANUALS[p.manual].name}: {elementCompatibility(s).label} (×{elementCompatibility(s).mult})
+            </div>
+            {physique ? (
+              <div>
+                <div className="gold">✨ {physique.name}</div>
+                <div className="muted text-sm">{physique.description}</div>
+                <ModifierList modifiers={physique.modifiers} />
+              </div>
+            ) : (
+              <div className="faint">No special physique.</div>
+            )}
+            <div className="row">
+              <span className="tag gold">🍀 Fortune {p.luck}</span>
+              <span className="muted text-sm">
+                {luckLabel(p.luck)} · effective today {Math.round(effectiveLuck(s, mods))}
+              </span>
+            </div>
+            <div className="row">
+              <span className="tag" style={{ color: ALIGNMENT_INFO[alignmentOf(p.karma)].color, borderColor: ALIGNMENT_INFO[alignmentOf(p.karma)].color }}>
+                ☯ Karma {p.karma > 0 ? '+' : ''}
+                {Math.round(p.karma)}
+              </span>
+              <span className="muted text-sm">
+                {ALIGNMENT_INFO[alignmentOf(p.karma)].name} · tribulations ×{karmaTribulationMult(p.karma).toFixed(2)}
+              </span>
+            </div>
+            {p.foundationGrade && (
+              <div className="gold">🏛️ {FOUNDATION_GRADES.find((g) => g.id === p.foundationGrade)?.name}</div>
+            )}
+            {p.coreGrade && <div className="gold">🌕 {CORE_GRADES.find((g) => g.id === p.coreGrade)?.name}</div>}
+            {p.soulStrength && <div className="gold">👁️ {SOUL_STRENGTHS.find((g) => g.id === p.soulStrength)?.name}</div>}
+            {p.lightningRefinement > 0 && <div className="violet">⚡ Lightning Refinement ×{p.lightningRefinement}</div>}
+          </section>
+
+          <SensePanel />
+
+          <ResistancePanel />
+
+          <section className="panel col detail-2">
+            <h3>Combat Attributes</h3>
+            <div className="kv">
+              <span>Max vitality</span>
+              <span>{fmtInt(stats.maxHp)}</span>
+              <span>Attack</span>
+              <span>{fmt(stats.attack)}</span>
+              <span>Accuracy</span>
+              <span>{fmt(stats.accuracy)}</span>
+              <span>Evasion</span>
+              <span>{fmt(stats.evasion)}</span>
+              <span>Physique (physical def.)</span>
+              <span>{fmt(stats.defense.physical)}</span>
+              <span>Qi shield (qi def.)</span>
+              <span>{fmt(stats.defense.qi)}</span>
+              <span>Soul defense</span>
+              <span>{fmt(stats.defense.soul)}</span>
+              <span>Attack interval</span>
+              <span>{stats.attackIntervalSec.toFixed(2)}s</span>
+              <span>Crit chance</span>
+              <span>{stats.critChance.toFixed(1)}%</span>
+              <span>Max qi / regen</span>
+              <span>
+                {fmtInt(stats.maxQi)} / {stats.qiRegen.toFixed(1)}s
+              </span>
+            </div>
+          </section>
+        </div>
+
+        <div className="col stack-4">
+          <section className="panel col">
+            <h3>All Bonuses</h3>
+            <div className="faint text-xs">Click a bonus to see where it comes from.</div>
+            {activeMods.length === 0 && <div className="faint">None yet.</div>}
+            {activeMods.map((k) => (
+              <div key={k}>
+                <button className="nav-item" onClick={() => setFocus(focus === k ? null : k)}>
+                  <span className={mods[k] < 0 ? 'danger-text' : 'jade'}>{describeModifier(k, mods[k])}</span>
+                </button>
+                {focus === k && (
+                  <div className="kv detail-3" style={{ margin: '4px 10px 8px' }}>
+                    {breakdown(s, k).map((b) => (
+                      <Fragment key={b.source}>
+                        <span>{b.source}</span>
+                        <span>{describeModifier(k, b.value).split(' ')[0]}</span>
+                      </Fragment>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </section>
+
+          <section className="panel col detail-3">
+            <h3>Records</h3>
+            <div className="kv">
+              <span>Time cultivating</span>
+              <span>{duration(s.playSec)}</span>
+              <span>Qi cultivated</span>
+              <span>{fmt(s.stats.qiCultivated ?? 0)}</span>
+              <span>Breakthroughs</span>
+              <span>
+                {fmtInt(s.stats.breakthroughs ?? 0)} / {fmtInt(s.stats.breakthroughAttempts ?? 0)} attempts
+              </span>
+              <span>Qi cycles</span>
+              <span>{fmtInt(s.stats.cycles ?? 0)}</span>
+              <span>Resonances</span>
+              <span>{fmtInt(s.stats.resonances ?? 0)}</span>
+              <span>Qi deviations</span>
+              <span>{fmtInt(s.player.deviations)}</span>
+              <span>Tribulations survived</span>
+              <span>
+                {fmtInt(s.stats.tribulationsSurvived ?? 0)} / {fmtInt((s.stats.tribulationsSurvived ?? 0) + (s.stats.tribulationsFailed ?? 0))}
+              </span>
+              <span>Enemies slain</span>
+              <span>{fmtInt(s.stats.kills ?? 0)}</span>
+              <span>Defeats</span>
+              <span>{fmtInt(s.stats.defeats ?? 0)}</span>
+              <span>Damage dealt</span>
+              <span>{fmt(s.stats.damageDealt ?? 0)}</span>
+              <span>Damage taken</span>
+              <span>{fmt(s.stats.damageTaken ?? 0)}</span>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Spiritual Sense lives with the rest of your attributes, since that is what it is. */
+function SensePanel() {
+  const game = useGame();
+  const s = game.state;
+  const sense = spiritualSense(s);
+  const blocked = temperBlocker(s);
+  const cost = temperCost(s.sense.tempered);
+
+  return (
+    <section className="panel col">
+      <h3>Spiritual Sense</h3>
+      <div className="spread">
+        <strong className="violet">{fmtInt(sense)}</strong>
+        <span className="muted">{senseTier(sense).name}</span>
+      </div>
+      <span className="muted text-sm">{senseTier(sense).description}</span>
+
+      <div className="kv detail-3">
+        {senseBreakdown(s).map((b) => (
+          <Fragment key={b.label}>
+            <span>{b.label}</span>
+            <span>+{fmtInt(b.value)}</span>
+          </Fragment>
+        ))}
+      </div>
+
+      <div className="section-title">What it buys</div>
+      <div className="kv detail-2">
+        <span>Extra treasure slots</span>
+        <span>{senseTreasureSlots(s)}</span>
+        <span>Opportunities</span>
+        <span className="jade">+{opportunityBonusPct(sense)}%</span>
+        <span>Soul defence</span>
+        <span>+{fmtInt(soulDefenceFromSense(sense))}</span>
+        <span>Notice an ambush</span>
+        <span>{Math.round(awareness(s) * 100)}%</span>
+      </div>
+
+      <div className="section-title">Tempering</div>
+      <span className="muted text-sm">
+        Sitting with the sense alone widens it a little, permanently. The cost climbs each time, so it
+        adds to cultivation rather than replacing it. Tempered {s.sense.tempered} of {temperCap(s.player.realm)}.
+      </span>
+      {blocked ? (
+        <span className="muted text-sm">{blocked}</span>
+      ) : (
+        <button onClick={() => game.temperSense()}>Temper the sense ({cost.toLocaleString()} stones)</button>
+      )}
+    </section>
+  );
+}
+
+/** What your body has stopped answering, and what it costs to reset that. */
+function ResistancePanel() {
+  const game = useGame();
+  const s = game.state;
+  const resisted = resistedPills(s);
+  const blocked = purgeBlocker(s);
+  const [message, setMessage] = useState<string | null>(null);
+
+  return (
+    <section className="panel col">
+      <h3>Pill Resistance</h3>
+      <span className="muted text-sm">
+        A body that has seen the same medicine a hundred times stops answering it. Leave a pill alone
+        and the resistance fades on its own.
+      </span>
+
+      {resisted.length === 0 ? (
+        <span className="muted">Your body answers everything you own.</span>
+      ) : (
+        <div className="kv detail-3">
+          {resisted.map((r) => (
+            <Fragment key={r.itemId}>
+              <span>{r.name}</span>
+              <span className={r.resistance > 60 ? 'danger-text' : r.resistance > 30 ? 'warning-text' : ''}>
+                {Math.round(potency(r.resistance) * 100)}% effect · {r.label}
+              </span>
+            </Fragment>
+          ))}
+        </div>
+      )}
+
+      {message && <span className="muted text-sm">{message}</span>}
+
+      <div className="section-title">Marrow purge</div>
+      <span className="muted text-sm">
+        Drives the residue out and clears every resistance at once. It also strips {PURGE_CULTIVATION_LOSS_PCT}% of
+        the qi in your current stage and {PURGE_PURITY_COST} purity, so it is not a chore you do weekly.
+        Purged {s.resistance.purges} times.
+      </span>
+      {blocked ? (
+        <span className="muted text-sm">{blocked}</span>
+      ) : (
+        <ConfirmButton
+          className="danger"
+          question={`Purge? It costs ${purgeCost(s.player.realm).toLocaleString()} spirit stones, ${PURGE_CULTIVATION_LOSS_PCT}% of your current stage's qi, and ${PURGE_PURITY_COST} purity.`}
+          confirm="Purge"
+          onConfirm={() => setMessage(game.purgeResistance())}
+        >
+          Purge the residue ({purgeCost(s.player.realm).toLocaleString()} stones)
+        </ConfirmButton>
+      )}
+    </section>
+  );
+}

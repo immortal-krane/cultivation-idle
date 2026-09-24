@@ -1,0 +1,266 @@
+import type { Modifier } from './types';
+
+// Master and Disciple (师徒). See docs/M11_SPEC.md §3.
+//
+// The genre's central relationship, and the one thing a cultivator cannot buy. A master gives you
+// a shortcut you did not earn and a debt you did. Disciples give the opposite: they cost you time,
+// and they hand back understanding, because explaining a thing is how you find out you knew it.
+//
+// This is deliberately not the same as the disciples in your own sect. Those are staff. These are
+// lineage: three at most, taught by hand, and they make you better at the Dao rather than richer.
+
+export interface MasterDef {
+  id: string;
+  name: string;
+  title: string;
+  /**
+   * The band of the road this master is for.
+   *
+   * `maxRealm` is the old rule: nobody takes a student who has already come further than they can
+   * teach. `minRealm` is the other half of it, and the reason masters could not be written for the
+   * upper realms before — without it, a Body Tempering novice could bow to somebody who teaches
+   * Great Ascension and collect the modifiers on their first afternoon.
+   */
+  minRealm: number;
+  /** Highest realm you may still be at when you ask to be taken in. */
+  maxRealm: number;
+  description: string;
+  /** What serving them is worth while the bond stands. */
+  modifiers: Modifier[];
+  /** The scroll they press on you the first day. An ordinary item, so reading it works as usual. */
+  gift: string | null;
+  /** One line they say when guidance actually helps. */
+  guidance: string;
+  /** The favour you may call in exactly once. */
+  favour: { name: string; description: string };
+}
+
+export const MASTERS: MasterDef[] = [
+  {
+    id: 'swordHermit',
+    minRealm: 0,
+    name: 'The Hermit of Cold Pine Ridge',
+    title: 'a swordsman who stopped competing',
+    maxRealm: 2,
+    description:
+      'He has not drawn on a living person in sixty years and does not intend to start. He will teach you the draw anyway, because he thinks not needing it is the point.',
+    modifiers: [
+      { key: 'swordIntentGainPct', value: 25 },
+      { key: 'attackPct', value: 8 },
+      { key: 'insightPct', value: 10 },
+    ],
+    gift: 'tech_flowing_water',
+    guidance: 'He corrects your wrist by two degrees and says nothing else for an hour.',
+    favour: {
+      name: 'One cut',
+      description: 'He answers once, for one fight. Your next tribulation is met with his sword beside yours.',
+    },
+  },
+  {
+    id: 'pillCrone',
+    minRealm: 0,
+    name: 'Grandmother Ye',
+    title: 'an alchemist barred from three sects',
+    maxRealm: 2,
+    description:
+      'Her furnace has not gone out in forty years. She was expelled for what she refined and readmitted for what it cured, twice, by the same sect.',
+    modifiers: [
+      { key: 'craftQualityFlat', value: 7 },
+      { key: 'skillXpPct', value: 18 },
+      { key: 'toxicityThreshold', value: 15 },
+    ],
+    gift: 'manual_nine_suns',
+    guidance: 'She tells you which of your pills was going to fail, and why, before you light the furnace.',
+    favour: {
+      name: 'Her own furnace',
+      description: 'She refines for you once. The next pill you attempt cannot fail.',
+    },
+  },
+  {
+    id: 'wanderingMonk',
+    minRealm: 0,
+    name: 'The Monk Who Counts Stones',
+    title: 'of no temple in particular',
+    maxRealm: 3,
+    description:
+      'He walks a circuit of the region and has done for longer than anyone can account for. He says he is counting something. He will not say what.',
+    modifiers: [
+      { key: 'heartDemonResist', value: 22 },
+      { key: 'insightPct', value: 18 },
+      { key: 'tribulationResistPct', value: 10 },
+    ],
+    gift: null,
+    guidance: 'He asks you a question you cannot answer, and the not-answering loosens something.',
+    favour: {
+      name: 'He stands with you',
+      description: 'Your next heart demon trial is faced with company. It counts for a great deal.',
+    },
+  },
+
+  // Masters for the rest of the road.
+  //
+  // The first three all stop teaching at Core Formation, which meant that the genre's central
+  // relationship was an early-game feature: you took a master for three realms and then walked
+  // fifteen more alone. These six carry it the whole way, in bands, so that outgrowing a master is
+  // a thing that happens to you rather than the end of the system.
+  {
+    id: 'ashGateWidow',
+    name: 'The Widow of the Ash Gate',
+    title: 'who held a pass for nine days',
+    minRealm: 2,
+    maxRealm: 5,
+    description:
+      'She stood in the Ember Wastes gate while her sect withdrew behind her, and she is the only part of that sect still standing. She teaches the way she fought: without ornament.',
+    modifiers: [
+      { key: 'attackPct', value: 16 },
+      { key: 'critChancePct', value: 6 },
+      { key: 'maxHpPct', value: 12 },
+    ],
+    gift: 'tech_ten_thousand',
+    guidance: 'She makes you hold a stance until it stops being a stance and starts being how you are standing.',
+    favour: {
+      name: 'She holds the line',
+      description: 'She answers once. Your next defeat is turned aside: you survive a fight you should not have.',
+    },
+  },
+  {
+    id: 'nineStarArchivist',
+    name: 'Elder Ku',
+    title: 'who has never left the archive',
+    minRealm: 2,
+    maxRealm: 5,
+    description:
+      'Four decades in the Nine Star formation vaults and a deep suspicion of daylight. He does not teach you arrays so much as teach you to see that everything already is one.',
+    modifiers: [
+      { key: 'skillXpPct', value: 24 },
+      { key: 'craftQualityFlat', value: 9 },
+      { key: 'insightPct', value: 14 },
+    ],
+    gift: 'manual_flowing_river',
+    guidance: 'He redraws one line of your work and the whole diagram stops fighting itself.',
+    favour: {
+      name: 'The vault opens',
+      description: 'He signs you into the sealed shelves once. What you read there does not leave with you, but you do not need it to.',
+    },
+  },
+  {
+    id: 'reedmoorButcher',
+    name: 'The Butcher of Reedmoor',
+    title: 'who charges by the body',
+    minRealm: 2,
+    maxRealm: 5,
+    description:
+      'He is perfectly pleasant, keeps his word, and has killed more cultivators than the marsh has. He will teach anyone who can pay and does not ask what for.',
+    modifiers: [
+      { key: 'lifestealPct', value: 9 },
+      { key: 'attackPct', value: 20 },
+      { key: 'bloodQiGainPct', value: 18 },
+    ],
+    gift: 'tech_blood_surge',
+    guidance: 'He shows you where a person comes apart, cheerfully, using you as the diagram.',
+    favour: {
+      name: 'A name off his list',
+      description: 'He takes one contract on your behalf. Somebody who was going to be a problem stops being one.',
+    },
+  },
+  {
+    id: 'skySealingMonk',
+    name: 'The Sky-Sealing Monk',
+    title: 'who has met eleven tribulations',
+    minRealm: 5,
+    maxRealm: 8,
+    description:
+      'He has been struck by heaven more times than anyone alive and speaks about it the way other people discuss weather. He teaches what to do in the half-second before the bolt lands.',
+    modifiers: [
+      { key: 'tribulationResistPct', value: 22 },
+      { key: 'heartDemonResist', value: 30 },
+      { key: 'maxHpPct', value: 18 },
+    ],
+    gift: 'tech_vajra',
+    guidance: 'He describes the eleventh bolt in detail until you stop being afraid of the first.',
+    favour: {
+      name: 'He takes the bolt',
+      description: 'Once, he stands in your tribulation in your place for one strike. He has done this before.',
+    },
+  },
+  {
+    id: 'fallingStarMistress',
+    name: 'The Mistress of the Falling Star',
+    title: 'who reads what has not happened yet',
+    minRealm: 5,
+    maxRealm: 8,
+    description:
+      'She knows roughly when you will break through and declines to say. Her students all describe the same thing: the sense of being slightly ahead of themselves.',
+    modifiers: [
+      { key: 'cultivationPct', value: 20 },
+      { key: 'insightPct', value: 26 },
+      { key: 'breakthroughChance', value: 8 },
+    ],
+    gift: null,
+    guidance: 'She tells you to wait four days. On the fourth day it goes exactly as she did not say it would.',
+    favour: {
+      name: 'One certainty',
+      description: 'She names the hour. Your next breakthrough attempt cannot fail, and you will never be sure she did anything.',
+    },
+  },
+  {
+    id: 'theOneWhoReturned',
+    name: 'The One Who Came Back',
+    title: 'who ascended, and did not stay',
+    minRealm: 8,
+    maxRealm: 12,
+    description:
+      'They went up. Whatever is above, they looked at it and came down again, and they will not discuss what changed their mind. They teach only those who are nearly at the same door.',
+    modifiers: [
+      { key: 'lifespanFlat', value: 400 },
+      { key: 'cultivationPct', value: 30 },
+      { key: 'tribulationResistPct', value: 25 },
+    ],
+    gift: null,
+    guidance: 'They correct one assumption you did not know you were making, and a realm of work falls into place behind it.',
+    favour: {
+      name: 'What is up there',
+      description: 'They answer the question once, plainly. Your next ascension is attempted by somebody who knows what they are walking into.',
+    },
+  },
+];
+
+export const MASTER_BY_ID: Record<string, MasterDef> = Object.fromEntries(MASTERS.map((m) => [m.id, m]));
+
+/** In-game days between one piece of guidance and the next. */
+export const GUIDANCE_INTERVAL_DAYS = 14;
+/** Guidance is worth this much insight, scaled by realm. */
+export const GUIDANCE_INSIGHT = 45;
+/** And settles this much turbulence. */
+export const GUIDANCE_CALM = 12;
+
+/** Leaving a master is remembered. */
+export const ABANDON_MASTER_KARMA = -15;
+export const ABANDON_MASTER_DAO_HEART = -10;
+
+// ── Your own disciples ───────────────────────────────────────────────
+
+/** The realm at which anyone would let you teach. */
+export const TAKE_DISCIPLE_REALM = 4;
+export const MAX_DISCIPLES = 3;
+
+/**
+ * Teaching spends comprehension from your highest Dao: you hand over certainty you had. Their
+ * breakthrough hands back more than the lessons cost.
+ */
+export const TEACH_PERCENT_COST = 6;
+export const TEACH_PERCENT_RETURN = 18;
+export const TEACH_PROGRESS = 0.18;
+
+/** Each disciple, and how far they have come, feeds back into your own cultivation. */
+export function lineageModifiers(totalDiscipleRealms: number, count: number): Modifier[] {
+  if (count === 0) return [];
+  return [
+    { key: 'insightPct', value: Math.round(count * 4 + totalDiscipleRealms * 1.5) },
+    { key: 'cultivationPct', value: Math.round(count * 2 + totalDiscipleRealms) },
+  ];
+}
+
+export const DISCIPLE_CANDIDATE_POOL = 3;
+/** Days before the candidates who came to your door are replaced by others. */
+export const CANDIDATE_REFRESH_DAYS = 21;

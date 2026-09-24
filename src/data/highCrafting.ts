@@ -1,0 +1,259 @@
+import { REALMS } from './realms';
+import type { ItemDef, ModifierKey, SkillActionDef, WeaponType } from './types';
+
+/**
+ * Equipment and recipes for every rank above Core Formation.
+ *
+ * Void Iron and Dao Fragments dropped from a hundred and forty-eight monsters and no recipe in the
+ * game consumed either of them. Adding recipes meant first answering what they could possibly
+ * make — and that turned up the larger problem underneath.
+ *
+ * MEASURED: the best weapon in the game was a realm-3 sabre with attackFlat 228. A Core Formation
+ * cultivator has 150 attack, so it is worth +152% to them. A Void Refinement cultivator has 11,000
+ * and it is worth +2%. A Dao Ancestor has 10,700,000,000 and it is worth nothing at all that can be
+ * written as a percentage. Fourteen of the eighteen ranks had no equipment that did anything,
+ * because stats climb exponentially and a flat modifier cannot follow.
+ *
+ * So this is a tier of gear per immortal band, with its numbers DERIVED FROM THE REALM IT IS FOR,
+ * exactly as the monsters and the technique ladder are. The ratios come from the four tiers that
+ * already exist rather than from taste: a top weapon of a rank is worth about one and a half times
+ * that rank's attack, a top robe about six tenths of its vitality, and the defensive numbers a
+ * little over its defence. Hold the ratio and the item is worth the same to a Golden Immortal as
+ * the Sky-Severing Saber was to a Core Formation cultivator, whatever the digits say.
+ */
+
+/** Ratios read off the existing r0–r3 gear, continuing their gentle decline. */
+const WEAPON_ATTACK = 1.5;
+const ROBE_HP = 0.63;
+const ROBE_PHYSIQUE = 1.2;
+const ROBE_QI_SHIELD = 1.8;
+
+export interface HighTier {
+  /** Rank the gear is for, and whose curve its numbers come from. */
+  realm: number;
+  /** Forging/alchemy level the recipes ask for. */
+  level: number;
+  /** Naming for the whole tier. */
+  epithet: string;
+  /** The rare material this tier is built out of — the reason the tier exists. */
+  rare: string;
+  /** The second material it asks for, usually the beast core of the band. */
+  core: string;
+  /** How many of each a single piece costs. */
+  rareQty: number;
+  coreQty: number;
+  secs: number;
+}
+
+export const HIGH_TIERS: HighTier[] = [
+  // The mortal ranks above Core Formation. Their gear used to be a realm-3 sword: five ranks of
+  // cultivation during which nothing you held changed. These three tiers sit between the old top
+  // tier and the immortal ones, so the line from Body Tempering to Dao Ancestor has no gap in it.
+  { realm: 4, level: 44, epithet: 'Soulforged', rare: 'beast_core_4', core: 'golden_essence_ore', rareQty: 3, coreQty: 4, secs: 16 },
+  { realm: 6, level: 52, epithet: 'Voidtouched', rare: 'spirit_shard', core: 'beast_core_4', rareQty: 4, coreQty: 3, secs: 19 },
+  { realm: 8, level: 58, epithet: 'Ascendant', rare: 'ascendant_marrow', core: 'beast_core_4', rareQty: 4, coreQty: 4, secs: 22 },
+
+  // And above the gate, one tier every two ranks, each on the band whose materials it eats. The
+  // first draft put these at 9, 12, 14 and 16, which left an Earth Immortal wearing the same robe
+  // for three ranks — the very thing the mortal tiers above were added to stop.
+  { realm: 9, level: 64, epithet: 'Jade Immortal', rare: 'immortal_jade', core: 'beast_core_5', rareQty: 4, coreQty: 3, secs: 24 },
+  { realm: 11, level: 70, epithet: 'Void-Forged', rare: 'void_iron', core: 'beast_core_5', rareQty: 4, coreQty: 4, secs: 27 },
+  { realm: 13, level: 78, epithet: 'Dao-Marked', rare: 'void_iron', core: 'beast_core_6', rareQty: 5, coreQty: 3, secs: 32 },
+  { realm: 15, level: 86, epithet: 'Ageless', rare: 'dao_fragment', core: 'beast_core_7', rareQty: 4, coreQty: 3, secs: 38 },
+  { realm: 17, level: 94, epithet: 'Origin', rare: 'dao_fragment', core: 'beast_core_8', rareQty: 8, coreQty: 4, secs: 45 },
+];
+
+/** One weapon per type per tier, so no path is left holding a mortal blade. */
+const WEAPONS: { type: WeaponType; noun: string; icon: string; speed: number }[] = [
+  { type: 'jian', noun: 'Sword', icon: '🗡️', speed: 2.2 },
+  { type: 'dao', noun: 'Sabre', icon: '⚔️', speed: 2.3 },
+  { type: 'qiang', noun: 'Spear', icon: '🔱', speed: 2.5 },
+  { type: 'gun', noun: 'Staff', icon: '🥢', speed: 2.4 },
+  { type: 'bian', noun: 'Whip', icon: '🪢', speed: 2.0 },
+  { type: 'shan', noun: 'Fan', icon: '🪭', speed: 2.1 },
+  { type: 'fist', noun: 'Gauntlets', icon: '🥊', speed: 1.9 },
+];
+
+const round3 = (n: number) => {
+  if (n <= 0) return 0;
+  const mag = Math.pow(10, Math.max(0, Math.floor(Math.log10(n)) - 2));
+  return Math.round(n / mag) * mag;
+};
+
+/** Worth, for the sell price and for nothing else — none of this is ever on a market shelf. */
+const worthOf = (realm: number) => round3(20_000 * Math.pow(3.1, realm - 9));
+
+
+const mod = (key: ModifierKey, value: number) => ({ key, value });
+
+function weaponsFor(tier: HighTier): ItemDef[] {
+  const p = REALMS[tier.realm].stats;
+  return WEAPONS.map((w) => ({
+    id: `hg_${tier.realm}_${w.type}`,
+    name: `${tier.epithet} ${w.noun}`,
+    category: 'weapon' as const,
+    icon: w.icon,
+    sellPrice: worthOf(tier.realm),
+    description: `${REALMS[tier.realm].name} work. It answers to qi the way mortal steel answers to a hand.`,
+    equip: {
+      slot: 'weapon' as const,
+      weaponType: w.type,
+      realmReq: tier.realm,
+      attackSpeedSec: w.speed,
+      modifiers: [
+        mod('attackFlat', round3(p.attack * WEAPON_ATTACK)),
+        mod('accuracyFlat', round3(p.accuracy * 0.6)),
+        mod('critChancePct', 6),
+      ],
+    },
+  }));
+}
+
+function robeFor(tier: HighTier): ItemDef {
+  const p = REALMS[tier.realm].stats;
+  return {
+    id: `hg_${tier.realm}_robe`,
+    name: `${tier.epithet} Robe`,
+    category: 'robe',
+    icon: '🥻',
+    sellPrice: worthOf(tier.realm),
+    description: `Woven for a body that no longer works the way a mortal one does.`,
+    equip: {
+      slot: 'robe',
+      realmReq: tier.realm,
+      modifiers: [
+        mod('maxHpFlat', round3(p.hp * ROBE_HP)),
+        mod('physiqueFlat', round3(p.defense * ROBE_PHYSIQUE)),
+        mod('qiShieldFlat', round3(p.defense * 0.6 * ROBE_QI_SHIELD)),
+        mod('soulDefenseFlat', round3(p.defense * 0.3 * 1.5)),
+      ],
+    },
+  };
+}
+
+/**
+ * Treasures stay what they have always been: utility rather than raw numbers, and therefore
+ * percentages, which need no scaling at all and cannot fall behind the curve.
+ */
+function charmFor(tier: HighTier): ItemDef {
+  const step = HIGH_TIERS.indexOf(tier);
+  return {
+    id: `hg_${tier.realm}_charm`,
+    name: `${tier.epithet} Charm`,
+    category: 'treasure',
+    icon: '🪬',
+    sellPrice: worthOf(tier.realm),
+    description: 'It does nothing to your arms and a great deal to your progress.',
+    equip: {
+      slot: 'treasure',
+      realmReq: tier.realm,
+      modifiers: [
+        mod('cultivationPct', 10 + step * 6),
+        mod('insightPct', 8 + step * 5),
+        mod('luckFlat', 4 + step * 2),
+        mod('tribulationResistPct', 5 + step * 4),
+      ],
+    },
+  };
+}
+
+/**
+ * Pills for the ranks that had none. A breakthrough at Nascent Soul and above was attempted with a
+ * Golden Core Condensing Pill or with nothing, and "with nothing" was winning.
+ */
+function pillFor(tier: HighTier): ItemDef {
+  const step = HIGH_TIERS.indexOf(tier);
+  return {
+    id: `hg_${tier.realm}_pill`,
+    name: `${tier.epithet} Ascension Pill`,
+    category: 'pill',
+    icon: '🌟',
+    sellPrice: Math.round(worthOf(tier.realm) / 4),
+    description: 'Refined for a body that heaven has already looked at once. Swallowed at the attempt, not before.',
+    // A FRACTION added to the breakthrough roll, not a percentage: the existing pills sit between
+    // 0.08 and 0.3, and these have to live in the same arithmetic or a single pill makes every
+    // remaining breakthrough a formality. No heal and no buff, so it stays a breakthrough pill —
+    // `isBreakthroughOnly` is what keeps it out of the ordinary consume path.
+    pill: {
+      toxicity: 20 + step * 3,
+      breakthroughBonus: 0.12 + step * 0.025,
+    },
+  };
+}
+
+/** Every piece of immortal equipment and every immortal pill, for `items.ts` to take in. */
+export function highGear(): ItemDef[] {
+  return HIGH_TIERS.flatMap((t) => [...weaponsFor(t), robeFor(t), charmFor(t), pillFor(t)]);
+}
+
+/**
+ * The recipes. Forging for what you hold and wear, alchemy for what you swallow.
+ *
+ * Every one of them consumes the rare material of its band, which is the whole point: a Void Iron
+ * that nothing wants is a drop that tells the player their kill did not matter.
+ */
+export function highRecipes(): SkillActionDef[] {
+  const out: SkillActionDef[] = [];
+
+  for (const tier of HIGH_TIERS) {
+    const rare = { itemId: tier.rare, qty: tier.rareQty };
+    const core = { itemId: tier.core, qty: tier.coreQty };
+    const xp = Math.round(400 * Math.pow(1.5, HIGH_TIERS.indexOf(tier)));
+
+    for (const w of WEAPONS) {
+      out.push({
+        id: `forge_hg_${tier.realm}_${w.type}`,
+        skill: 'forging',
+        name: `${tier.epithet} ${w.noun}`,
+        icon: w.icon,
+        level: tier.level,
+        intervalSec: tier.secs,
+        xp,
+        realmReq: tier.realm,
+        inputs: [rare, core],
+        outputs: [{ itemId: `hg_${tier.realm}_${w.type}`, qty: 1 }],
+      });
+    }
+
+    out.push({
+      id: `forge_hg_${tier.realm}_robe`,
+      skill: 'forging',
+      name: `${tier.epithet} Robe`,
+      icon: '🥻',
+      level: tier.level + 2,
+      intervalSec: tier.secs,
+      xp,
+      realmReq: tier.realm,
+      inputs: [rare, { itemId: tier.core, qty: tier.coreQty + 2 }],
+      outputs: [{ itemId: `hg_${tier.realm}_robe`, qty: 1 }],
+    });
+
+    out.push({
+      id: `forge_hg_${tier.realm}_charm`,
+      skill: 'forging',
+      name: `${tier.epithet} Charm`,
+      icon: '🪬',
+      level: tier.level + 4,
+      intervalSec: Math.round(tier.secs * 1.4),
+      xp: Math.round(xp * 1.4),
+      realmReq: tier.realm,
+      inputs: [{ itemId: tier.rare, qty: tier.rareQty + 3 }, core],
+      outputs: [{ itemId: `hg_${tier.realm}_charm`, qty: 1 }],
+    });
+
+    out.push({
+      id: `brew_hg_${tier.realm}_pill`,
+      skill: 'alchemy',
+      name: `${tier.epithet} Ascension Pill`,
+      icon: '🌟',
+      level: tier.level,
+      intervalSec: Math.round(tier.secs * 0.6),
+      xp: Math.round(xp * 0.8),
+      realmReq: tier.realm,
+      inputs: [{ itemId: tier.rare, qty: 2 }, { itemId: tier.core, qty: 1 }],
+      outputs: [{ itemId: `hg_${tier.realm}_pill`, qty: 1 }],
+    });
+  }
+
+  return out;
+}

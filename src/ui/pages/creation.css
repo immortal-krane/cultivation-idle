@@ -1,0 +1,49 @@
+.gender-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.gender-option {
+  align-items: center;
+  text-align: center;
+  font: inherit;
+  color: var(--text);
+}
+.creation {
+  min-height: 100vh;
+  padding: 40px 16px;
+  display: flex;
+  justify-content: center;
+}
+.creation-inner {
+  width: min(860px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.creation-title {
+  font-size: 44px;
+  text-align: center;
+  color: var(--gold);
+  text-shadow: 0 0 30px rgba(216, 180, 74, 0.25);
+}
+.creation-lede {
+  text-align: center;
+  font-style: italic;
+  margin: 0 0 8px;
+}
+.root-grade {
+  font-family: var(--font-title);
+  font-size: 22px;
+  color: var(--jade);
+}
+.root-mult {
+  font-size: 26px;
+  font-weight: 600;
+}
+.physique {
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  background: rgba(216, 180, 74, 0.06);
+}

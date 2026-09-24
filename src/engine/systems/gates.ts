@@ -1,0 +1,130 @@
+import {
+  ACUPOINTS,
+  BREACH_FAIL_PRESSURE_KEPT,
+  BREACH_FAIL_TURBULENCE,
+  BREACH_MAX_CHANCE,
+  BREACH_MIN_CHANCE,
+  INNATE_TALENT_MULT,
+  MAJOR_ACUPOINTS,
+  type MajorAcupointDef,
+} from '../../data/cycles';
+import { ITEMS } from '../../data/items';
+import { REALMS, stageRequirement } from '../../data/realms';
+import { nextFloat } from '../rng';
+import { addStat, type GameContext, type GameState } from '../state';
+import { rootMultiplier } from './character';
+import { addTurbulence } from './circulation';
+import { itemCount, removeItem } from './inventory';
+import { effectiveLuck } from './luck';
+
+// The Eight Heavenly Gates (major acupoints). See docs/M1_5_SPEC.md §1.2.
+
+export function gateDef(id: string): MajorAcupointDef | undefined {
+  return MAJOR_ACUPOINTS.find((m) => m.id === id);
+}
+
+export function gateCost(def: MajorAcupointDef): number {
+  return Math.round(def.costMult * stageRequirement(def.realmReq, 0));
+}
+
+export function isGateOpen(state: GameState, id: string): boolean {
+  return state.gates.opened.includes(id);
+}
+
+export function gateRequirements(state: GameState, def: MajorAcupointDef): { label: string; met: boolean }[] {
+  return [
+    { label: `Realm: ${REALMS[def.realmReq].name}`, met: state.player.realm >= def.realmReq },
+    ...def.requiresMinor.map((p) => ({ label: `${ACUPOINTS[p].name} opened`, met: state.circulation.opened.includes(p) })),
+    ...def.requiresMajor.map((m) => ({ label: `${gateDef(m)!.name} opened`, met: isGateOpen(state, m) })),
+  ];
+}
+
+export function gateUnlocked(state: GameState, def: MajorAcupointDef): boolean {
+  return gateRequirements(state, def).every((r) => r.met);
+}
+
+export function breachPills(state: GameState): string[] {
+  return Object.keys(state.bank).filter((id) => ITEMS[id]?.pill?.breachBonus && itemCount(state, id) > 0);
+}
+
+/** Talent: spirit root quality, with a bonus for an innate physique. 1.0 ≈ an average Human Root. */
+export function talentMultiplier(state: GameState): number {
+  return (rootMultiplier(state.player.root) / 1.2) * (state.player.physique ? INNATE_TALENT_MULT : 1);
+}
+
+export function breachChance(g: GameContext, def: MajorAcupointDef, pillIds: string[]): { chance: number; parts: { label: string; value: number }[] } {
+  const s = g.state;
+  const mods = g.mods();
+  const talent = talentMultiplier(s);
+  const purityFactor = 0.5 + s.circulation.purity / 100;
+  const parts = [{ label: `Base ${Math.round(def.baseChance * 100)}% × talent ×${talent.toFixed(2)} × purity ×${purityFactor.toFixed(2)}`, value: def.baseChance * talent * purityFactor }];
+  const luck = effectiveLuck(s, mods);
+  parts.push({ label: `Luck (${Math.round(luck)})`, value: (luck - 50) * 0.002 });
+  if (mods.acupointChancePct) parts.push({ label: 'Gate breaching bonuses', value: mods.acupointChancePct / 100 });
+  const allowed = breachPills(s);
+  for (const id of new Set(pillIds)) {
+    if (allowed.includes(id)) parts.push({ label: ITEMS[id].name, value: ITEMS[id].pill!.breachBonus! });
+  }
+  const raw = parts.reduce((sum, p) => sum + p.value, 0);
+  return { chance: Math.max(BREACH_MIN_CHANCE, Math.min(BREACH_MAX_CHANCE, raw)), parts };
+}
+
+export function startAssault(g: GameContext, id: string): boolean {
+  const s = g.state;
+  const def = gateDef(id);
+  if (!def || isGateOpen(s, id) || !gateUnlocked(s, def)) return false;
+  if (s.gates.assault?.target === id) return true;
+  if (s.gates.assault && s.gates.assault.pressure > 0) {
+    g.log(`You turn your qi away from the ${gateDef(s.gates.assault.target)?.name}; the pressure against it dissipates.`, 'warning');
+  }
+  s.gates.assault = { target: id, pressure: 0 };
+  g.log(`You begin gathering pressure against the ${def.name}.`, 'info');
+  return true;
+}
+
+export function cancelAssault(g: GameContext): void {
+  g.state.gates.assault = null;
+}
+
+/** Adds qi pressure to the current assault. Returns the qi actually absorbed. */
+export function addPressure(g: GameContext, qi: number): number {
+  const a = g.state.gates.assault;
+  const def = a ? gateDef(a.target) : undefined;
+  if (!a || !def) return 0;
+  const room = gateCost(def) - a.pressure;
+  const used = Math.max(0, Math.min(room, qi));
+  a.pressure += used;
+  if (used > 0 && a.pressure >= gateCost(def)) g.log(`Pressure against the ${def.name} is full. Attempt the breach when ready.`, 'info');
+  return used;
+}
+
+export function attemptBreach(g: GameContext, pillIds: string[]): { success: boolean; chance: number } | null {
+  const s = g.state;
+  const a = s.gates.assault;
+  const def = a ? gateDef(a.target) : undefined;
+  if (!a || !def || a.pressure < gateCost(def)) return null;
+
+  const { chance } = breachChance(g, def, pillIds);
+  const allowed = breachPills(s);
+  for (const id of new Set(pillIds)) {
+    if (allowed.includes(id) && removeItem(s, id, 1)) s.player.toxicity += ITEMS[id].pill?.toxicity ?? 0;
+  }
+  addStat(s, 'breachAttempts');
+
+  if (nextFloat(s.rng) < chance) {
+    s.gates.opened.push(def.id);
+    s.gates.assault = null;
+    addStat(s, 'gatesOpened');
+    g.log(`The ${def.name} bursts open! Heaven and earth qi roar through a gate few mortals ever open.`, 'realm');
+    g.invalidate();
+    return { success: true, chance };
+  }
+
+  a.pressure *= BREACH_FAIL_PRESSURE_KEPT;
+  s.buffs = s.buffs.filter((b) => b.id !== 'meridianInjury');
+  s.buffs.push({ id: 'meridianInjury', name: 'Meridian Injury', kind: 'injury', modifiers: [{ key: 'cultivationPct', value: -50 }], remainingSec: 900 });
+  g.log(`The ${def.name} holds. The rebound tears your meridians.`, 'danger');
+  addTurbulence(g, BREACH_FAIL_TURBULENCE);
+  g.invalidate();
+  return { success: false, chance };
+}
