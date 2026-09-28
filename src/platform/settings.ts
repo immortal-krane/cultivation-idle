@@ -14,9 +14,25 @@ export interface DeviceSettings {
   detail: DetailLevel;
   /** Set once the player has been asked which of the three they want. */
   detailChosen: boolean;
+  /** Notify when something needs you, while the game is open but out of sight (platform/notify.ts). */
+  notify: boolean;
+  /**
+   * The walking mode drawn lighter (docs/M19_SPEC.md, M19.8): no ink pass, fewer trees and rocks,
+   * lighter weather, and one pixel for every pixel rather than a sharper screen's more.
+   */
+  lightWalk: boolean;
 }
 
 const KEY = 'ascendant-dao:settings:v1';
+
+/** A phone or a tablet: a finger rather than a mouse. The walking mode starts lighter there. */
+function touchFirst(): boolean {
+  try {
+    return window.matchMedia('(pointer: coarse)').matches;
+  } catch {
+    return false;
+  }
+}
 
 function prefersReducedMotion(): boolean {
   try {
@@ -37,6 +53,9 @@ const DEFAULTS: DeviceSettings = {
   // existing player is caught by `detailChosen` below rather than by this.
   detail: 2,
   detailChosen: false,
+  // Off until asked for: the browser's permission prompt must come from the player's own click.
+  notify: false,
+  lightWalk: touchFirst(),
 };
 
 /**
@@ -48,14 +67,10 @@ const DEFAULTS: DeviceSettings = {
  */
 export function reconcile(saved: Partial<DeviceSettings> | null): DeviceSettings {
   if (!saved) return { ...DEFAULTS };
+  // Standard is the default for everybody, including a settings file written before the detail
+  // levels existed: the owner's call, made after seeing both. Anybody who wants the full interface
+  // back has it one click away under Settings.
   const merged = { ...DEFAULTS, ...saved };
-  // Somebody who has been playing chose the full interface by putting up with it, and must not
-  // have it quietly taken away by an update. Only a settings file written before this existed can
-  // be missing `detail`, and any such file belongs to an existing player.
-  if (saved.detail === undefined) {
-    merged.detail = 3;
-    merged.detailChosen = true;
-  }
   // A level from a hand-edited file, or from a future version, must not leave the stylesheet keyed
   // to a value none of its rules match — which renders as the full interface, or, if a rule is
   // ever written the other way round, as a blank screen.

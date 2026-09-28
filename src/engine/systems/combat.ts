@@ -104,6 +104,20 @@ export function damageReduction(defense: number, defenderRealm: number): number 
   return Math.min(0.75, d / (d + 60 * (1 + 2 * defenderRealm)));
 }
 
+/**
+ * A blow struck by hand (the hunt, hunt.ts): yours at a monster, `mult` times a basic strike, or
+ * its at you. The idle fight's own roll: hit chance, crits, elements, realm and armour.
+ */
+export function blowAt(g: GameContext, m: MonsterDef, mult: number) {
+  const s = g.state;
+  const stats = playerStats(s, g.mods());
+  return roll(g, playerCombatant(s, stats), monsterCombatant(m), mult, PATHS[s.player.activePath].damageType);
+}
+export function blowFrom(g: GameContext, m: MonsterDef) {
+  const s = g.state;
+  return roll(g, monsterCombatant(m), playerCombatant(s, playerStats(s, g.mods())), 1, m.damageType);
+}
+
 function roll(g: GameContext, a: Combatant, d: Combatant, mult: number, type: DamageType, cannotMiss = false) {
   const rng = g.state.rng;
   if (!cannotMiss && !chance(rng, hitChance(a.accuracy, d.evasion))) return { hit: false, amount: 0, crit: false };
@@ -325,6 +339,9 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
       if (r.hit) {
         applyPlayerHit(g, r.amount, stats);
         landed = true;
+        g.blow?.({ kind: 'strike', by: 'you', amount: r.amount, crit: r.crit, technique: t.name, element: t.element ?? me.element });
+      } else {
+        g.blow?.({ kind: 'miss', by: 'you', technique: t.name });
       }
     }
   }
@@ -470,7 +487,12 @@ function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef): void 
   }
 }
 
-function onKill(g: GameContext, m: MonsterDef): void {
+/**
+ * What killing a monster teaches, wherever it was killed: its path experience (and any art that
+ * opens with it), insight into the path's Dao, the kill counts, and what the companions make of it.
+ * The idle fight and the hunt on foot (hunt.ts) both call this, so a kill is a kill.
+ */
+export function killExperience(g: GameContext, m: MonsterDef): void {
   const s = g.state;
   const mods = g.mods();
   const pathId = s.player.activePath;
@@ -497,6 +519,19 @@ function onKill(g: GameContext, m: MonsterDef): void {
   if (m.realm > s.player.realm) addStat(s, 'killsAboveRealm');
   onCompanionKill(g, m);
   onPartnerKill(g);
+}
+
+/** What a monster leaves when it falls outside a dungeon: its spirit stones and its loot. */
+export function killSpoils(g: GameContext, m: MonsterDef): void {
+  const s = g.state;
+  s.spiritStones += randInt(s.rng, m.spiritStones[0], m.spiritStones[1]);
+  rollLoot(g, m.loot, m.name);
+}
+
+function onKill(g: GameContext, m: MonsterDef): void {
+  const s = g.state;
+  g.blow?.({ kind: 'kill', monsterId: m.id });
+  killExperience(g, m);
 
   const c = s.combat!;
   c.enemyHp = 0;
@@ -513,8 +548,7 @@ function onKill(g: GameContext, m: MonsterDef): void {
     return;
   }
 
-  s.spiritStones += randInt(s.rng, m.spiritStones[0], m.spiritStones[1]);
-  rollLoot(g, m.loot, m.name);
+  killSpoils(g, m);
   c.respawnSec = RESPAWN_SEC;
 }
 
@@ -566,6 +600,7 @@ function tickAllies(g: GameContext, dt: number, stats: CombatStats, m: MonsterDe
       const dmg = stats.attack * ally.power * (1 - dr);
       dealDirect(g, dmg);
       addStat(g.state, 'allyDamage', dmg);
+      g.blow?.({ kind: 'strike', by: 'ally', amount: Math.round(dmg), crit: false, element: null });
     }
   }
 }
@@ -623,6 +658,9 @@ export function tickCombat(g: GameContext, dt: number): void {
     if (r.hit) {
       applyPlayerHit(g, r.amount, stats);
       gainResource(g, path.basicGain ?? 0);
+      g.blow?.({ kind: 'strike', by: 'you', amount: r.amount, crit: r.crit, element: me.element });
+    } else {
+      g.blow?.({ kind: 'miss', by: 'you' });
     }
   }
   if (c.enemyHp > 0) tickAllies(g, dt, stats, m);
@@ -661,6 +699,9 @@ export function tickCombat(g: GameContext, dt: number): void {
         p.hp -= r.amount;
         addStat(s, 'damageTaken', r.amount);
         if (path.resource === 'bloodQi') gainResource(g, 8);
+        g.blow?.({ kind: 'struck', amount: r.amount, crit: r.crit });
+      } else {
+        g.blow?.({ kind: 'miss', by: 'foe' });
       }
       if (p.hp <= 0) {
         if (!tryEscape(g)) onDefeat(g, m);

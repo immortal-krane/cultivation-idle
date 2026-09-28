@@ -1,0 +1,242 @@
+import { MONSTERS } from '../data/combat';
+import { AGGRO_RADIUS, FOE_REACH, FOE_WINDUP_SEC, GROUND_HERD, GROUND_RADIUS, HERD_RETURN_SEC, KING_RETURN_SEC, SKITTISH, type HuntingGroundDef } from '../data/hunt';
+
+/**
+ * The monsters of one hunting ground, moving (docs/M19_SPEC.md, M19.6). Pure, like the rest of the
+ * walking rules: the scene draws what this says, the engine rolls the blows it reports, and the
+ * tests run it without a screen.
+ *
+ * A creature roams its ground, pausing. Something that hunts comes for you when you come near;
+ * something skittish runs, until you hit it. In reach, it winds up and then swings: if you are out
+ * of reach by the time the swing lands, it misses, which is the whole of dodging. Led too far from
+ * its ground, or left behind, it gives up, goes home and heals. Killed, it is gone for a while, and
+ * then something else wanders in; a king is gone for longer, and returns to the heart of its ground.
+ */
+
+export type FoeMode = 'roam' | 'chase' | 'windup' | 'recover' | 'flee' | 'home' | 'dead';
+
+export interface Foe {
+  uid: number;
+  monsterId: string;
+  king: boolean;
+  x: number;
+  z: number;
+  facing: number;
+  hp: number;
+  maxHp: number;
+  mode: FoeMode;
+  /** Seconds left in this mode (a pause, a wind-up, a recovery, lying dead). */
+  timer: number;
+  /** Where it is roaming to. */
+  goal: { x: number; z: number };
+  /** Struck by you: it fights back, whatever it is. */
+  provoked: boolean;
+}
+
+export interface Herd {
+  ground: HuntingGroundDef;
+  x: number;
+  z: number;
+  foes: Foe[];
+  seed: number;
+  nextUid: number;
+  /** Ground nothing walks onto: lava, a wall. Set by whoever knows the land; nothing, if unset. */
+  blocked?: (x: number, z: number) => boolean;
+}
+
+/** What happened this step that somebody else must act on. */
+export type HerdEvent = { kind: 'swing'; uid: number; monsterId: string; lands: boolean };
+
+const ROAM_SPEED = 1.4;
+const CHASE_SPEED = 3.9;
+const FLEE_SPEED = 4.6;
+/** Past this from its ground's centre, or this far behind you, it gives up. */
+const LEASH = GROUND_RADIUS + 18;
+const LOSE_SIGHT = 26;
+/** A swing lands on anybody still this near when it comes down. */
+const LANDS_WITHIN = FOE_REACH + 0.4;
+
+function rand(h: Herd): number {
+  // Mulberry32: small, seeded, and the same on every machine.
+  h.seed = (h.seed + 0x6d2b79f5) | 0;
+  let t = h.seed;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+/** A point inside the ground, on ground that is not blocked (the centre, failing that). */
+function pointIn(h: Herd, r: number): { x: number; z: number } {
+  for (let i = 0; i < 30; i++) {
+    const a = rand(h) * Math.PI * 2;
+    const d = Math.sqrt(rand(h)) * r;
+    const p = { x: h.x + Math.sin(a) * d, z: h.z + Math.cos(a) * d };
+    if (!h.blocked?.(p.x, p.z)) return p;
+  }
+  return { x: h.x, z: h.z };
+}
+
+function spawn(h: Herd, king: boolean): Foe {
+  const list = h.ground.monsters;
+  // The first of a ground's creatures are the commonest: weights 3, 2, 1...
+  let monsterId = h.ground.king ?? list[0];
+  if (!king) {
+    const weights = list.map((_, i) => list.length - i);
+    let pick = rand(h) * weights.reduce((a, b) => a + b, 0);
+    monsterId = list.find((_, i) => (pick -= weights[i]) < 0) ?? list[0];
+  }
+  const at = king ? { x: h.x, z: h.z } : pointIn(h, GROUND_RADIUS * 0.8);
+  const maxHp = MONSTERS[monsterId]?.hp ?? 1;
+  return { uid: h.nextUid++, monsterId, king, ...at, facing: rand(h) * Math.PI * 2, hp: maxHp, maxHp, mode: 'roam', timer: rand(h) * 2, goal: at, provoked: false };
+}
+
+export function newHerd(ground: HuntingGroundDef, at: { x: number; z: number }, seed: number, blocked?: Herd['blocked']): Herd {
+  const h: Herd = { ground, x: at.x, z: at.z, foes: [], seed, nextUid: 1, blocked };
+  if (ground.king) h.foes.push(spawn(h, true));
+  while (h.foes.filter((f) => !f.king).length < GROUND_HERD) h.foes.push(spawn(h, false));
+  return h;
+}
+
+/** A step towards (x, z); returns how far there is still to go, or 0 if the way is blocked. */
+function moveTo(h: Herd, f: Foe, x: number, z: number, speed: number, dt: number): number {
+  const dx = x - f.x;
+  const dz = z - f.z;
+  const d = Math.hypot(dx, dz);
+  if (d < 1e-6) return 0;
+  const step = Math.min(d, speed * dt);
+  const nx = f.x + (dx / d) * step;
+  const nz = f.z + (dz / d) * step;
+  f.facing = Math.atan2(dx, dz);
+  if (h.blocked?.(nx, nz)) return 0;
+  f.x = nx;
+  f.z = nz;
+  return d - step;
+}
+
+/** Wounded by you: it knows where you are now. */
+export function wound(f: Foe, amount: number): void {
+  f.hp = Math.max(0, f.hp - amount);
+  f.provoked = true;
+  if (f.hp <= 0) {
+    f.mode = 'dead';
+    f.timer = f.king ? KING_RETURN_SEC : HERD_RETURN_SEC;
+  } else if (f.mode === 'roam' || f.mode === 'flee' || f.mode === 'home') {
+    f.mode = 'chase';
+  }
+}
+
+/** Everything goes home and heals: what happens when you are driven off, or leave. */
+export function calm(h: Herd): void {
+  for (const f of h.foes) {
+    if (f.mode === 'dead') continue;
+    f.mode = 'home';
+    f.provoked = false;
+  }
+}
+
+/**
+ * One step of the herd. `me` is where you stand, or null if you are not there to be hunted (in a
+ * sheet, say, or driven off). Returns the swings that came down this step.
+ */
+export function tickHerd(h: Herd, dt: number, me: { x: number; z: number } | null): HerdEvent[] {
+  const events: HerdEvent[] = [];
+  const reach = GROUND_RADIUS;
+  for (const f of h.foes) {
+    const m = MONSTERS[f.monsterId];
+    const speedK = f.king ? 0.85 : 1;
+    const toMe = me ? Math.hypot(me.x - f.x, me.z - f.z) : Infinity;
+    const fromHome = Math.hypot(f.x - h.x, f.z - h.z);
+    const hunts = !SKITTISH.has(f.monsterId) || f.provoked;
+    f.timer -= dt;
+
+    switch (f.mode) {
+      case 'dead': {
+        // Something new: a new creature, with a name of its own.
+        if (f.timer <= 0) Object.assign(f, spawn(h, f.king));
+        break;
+      }
+      case 'roam': {
+        if (me && hunts && toMe < AGGRO_RADIUS && Math.hypot(me.x - h.x, me.z - h.z) < reach + 12) {
+          f.mode = 'chase';
+          break;
+        }
+        if (me && !hunts && toMe < 7) {
+          f.mode = 'flee';
+          break;
+        }
+        if (f.timer > 0) break;
+        if (moveTo(h, f, f.goal.x, f.goal.z, ROAM_SPEED * speedK, dt) < 0.2) {
+          f.goal = f.king ? pointIn(h, 4) : pointIn(h, reach * 0.85);
+          f.timer = 1 + rand(h) * 3;
+        }
+        break;
+      }
+      case 'flee': {
+        if (!me || toMe > 12 || f.provoked) {
+          f.mode = f.provoked ? 'chase' : 'roam';
+          break;
+        }
+        // Away from you, but not out of its ground.
+        const ax = f.x + ((f.x - me.x) / (toMe || 1)) * 3;
+        const az = f.z + ((f.z - me.z) / (toMe || 1)) * 3;
+        const k = Math.min(1, (reach + 6) / Math.max(1e-6, Math.hypot(ax - h.x, az - h.z)));
+        moveTo(h, f, h.x + (ax - h.x) * k, h.z + (az - h.z) * k, FLEE_SPEED, dt);
+        break;
+      }
+      case 'chase': {
+        if (!me || toMe > LOSE_SIGHT || fromHome > LEASH) {
+          f.mode = 'home';
+          break;
+        }
+        if (toMe <= FOE_REACH - 0.3) {
+          f.mode = 'windup';
+          f.timer = FOE_WINDUP_SEC;
+          f.facing = Math.atan2(me.x - f.x, me.z - f.z);
+          break;
+        }
+        moveTo(h, f, me.x, me.z, CHASE_SPEED * speedK, dt);
+        break;
+      }
+      case 'windup': {
+        if (f.timer > 0) break;
+        events.push({ kind: 'swing', uid: f.uid, monsterId: f.monsterId, lands: toMe <= LANDS_WITHIN });
+        f.mode = 'recover';
+        f.timer = Math.max(0.3, (m?.attackIntervalSec ?? 2.4) - FOE_WINDUP_SEC);
+        break;
+      }
+      case 'recover': {
+        if (f.timer <= 0) f.mode = 'chase';
+        break;
+      }
+      case 'home': {
+        // Going home, it heals, and forgets you.
+        f.hp = f.maxHp;
+        f.provoked = false;
+        if (moveTo(h, f, h.x, h.z, CHASE_SPEED * speedK, dt) < 3) {
+          f.mode = 'roam';
+          f.goal = { x: f.x, z: f.z };
+          f.timer = 1;
+        }
+        break;
+      }
+    }
+  }
+  return events;
+}
+
+/** The live foe nearest you within `reach`, if any: the one a strike would land on. */
+export function foeInReach(h: Herd[] | Herd, me: { x: number; z: number }, reach: number): Foe | null {
+  let best: Foe | null = null;
+  let bestD = reach;
+  for (const herd of Array.isArray(h) ? h : [h]) {
+    for (const f of herd.foes) {
+      if (f.mode === 'dead') continue;
+      const d = Math.hypot(f.x - me.x, f.z - me.z);
+      if (d <= bestD) {
+        bestD = d;
+        best = f;
+      }
+    }
+  }
+  return best;
+}

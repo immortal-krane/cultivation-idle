@@ -83,7 +83,7 @@ export function CompanionsPage() {
         people it will not let you walk that road with.
       </div>
       {known.length > 0 && (
-        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))' }}>
           {known.map((c) => (
             <CandidateCard key={c.id} def={c} />
           ))}
@@ -142,7 +142,7 @@ function PartnerPanel({ partner }: { partner: CompanionDef }) {
     <section className="panel col partner-panel mb-4">
       <div className="spread wrap">
         <div className="row stack-3">
-          <Portrait gender={partner.gender} seed={partner.id} element={partner.element} alignment={partner.alignment} path={partner.path} size={64} title={partner.name} />
+          <Portrait gender={partner.gender} seed={partner.id} element={partner.element} alignment={partner.alignment} path={partner.path} size={88} title={partner.name} />
           <h3>
             {partner.name} <span className="faint">{GENDER_INFO[partner.gender].icon}</span> <span className="faint text-base">{partner.title}</span>
           </h3>
@@ -216,7 +216,7 @@ function PartnerPanel({ partner }: { partner: CompanionDef }) {
   );
 }
 
-function CandidateCard({ def }: { def: CompanionDef }) {
+export function CandidateCard({ def }: { def: CompanionDef }) {
   const game = useGame();
   const s = game.state;
   const aff = affinity(s, def.id);
@@ -229,9 +229,9 @@ function CandidateCard({ def }: { def: CompanionDef }) {
   return (
     <div className="card">
       <div className="row" style={{ gap: 10 }}>
-        <Portrait gender={def.gender} seed={def.id} element={def.element} alignment={def.alignment} path={def.path} size={56} title={def.name} />
+        <Portrait gender={def.gender} seed={def.id} element={def.element} alignment={def.alignment} path={def.path} size={72} title={def.name} />
         <div className="col" style={{ gap: 2, flex: 1 }}>
-          <div className="spread">
+          <div className="spread wrap">
             <strong>
               {def.name} <span className="faint">{GENDER_INFO[def.gender].icon}</span>
             </strong>
@@ -244,7 +244,7 @@ function CandidateCard({ def }: { def: CompanionDef }) {
       <div className="gold text-sm">
         {def.title} · {def.kind === 'rival' ? 'Rival' : 'Wanderer'}
       </div>
-      <div className="kv text-sm">
+      <div className="kv text-sm detail-2">
         <span>Cultivation</span>
         <span>{companionRealmLabel(s, def.id)}</span>
         <span>Path</span>
@@ -252,10 +252,10 @@ function CandidateCard({ def }: { def: CompanionDef }) {
           <GameIcon src={pathArt(def.path)} fallback={PATHS[def.path].icon} /> {PATHS[def.path].name}
         </span>
       </div>
-      <div className="muted text-sm">{def.personality}</div>
+      <div className="muted text-sm detail-2">{def.personality}</div>
       <div className="spread">
         <span style={{ color: stage.color }}>{stage.name}</span>
-        <span className="faint">{aff} / 100</span>
+        <span className="faint detail-2">{aff} / 100</span>
       </div>
       <div className="bar">
         <div className="fill" style={{ width: `${aff}%`, background: stage.color }} />
@@ -270,7 +270,7 @@ function CandidateCard({ def }: { def: CompanionDef }) {
             <div>👎 Dislikes: {def.dislikes.map(category).join(', ')}</div>
           </>
         ) : (
-          <span className="faint">Their tastes are a mystery until you are Acquainted.</span>
+          <span className="faint detail-2">Their tastes are a mystery until you are Acquainted.</span>
         )}
       </div>
       {court.ok ? <GiftAndTime def={def} /> : <span className="warning-text text-xs">{court.reason}</span>}

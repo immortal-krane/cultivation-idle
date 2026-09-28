@@ -82,9 +82,10 @@ can never drift out of date with the build.
 `npm run icons` additionally renders the title lockup to `screenshots/wordmark-1800x600.png`
 (transparent) for laying over cover art.
 
-For generated art, [`art/PROMPTS.txt`](../art/PROMPTS.txt) is a plain-text script to paste into
-ChatGPT one prompt at a time: the style setup, then the cover, the background, the eight regions
-and the thirty icons, with the filename each result must be saved as.
+For generated art, the prompts are in [`art/`](../art/README.md): MONSTER-, PORTRAIT- and
+WORLD-PROMPTS.txt, each written by `npm run prompts` with the filename every result must be saved
+as. (The cover, background and header prompts lived in a file since retired; the finished images
+are in art/.)
 
 | Asset | Size |
 | --- | --- |

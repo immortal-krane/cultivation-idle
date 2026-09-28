@@ -242,3 +242,35 @@ describe('a reveal is permanent', () => {
     expect(second.filter((k) => first.includes(k)), 'a page announced twice').toEqual([]);
   });
 });
+
+describe('what a page says opens it', () => {
+  // The requirement is shown to the player (the reveal cards, and the next-goal line's "then").
+  // It was once written by hand, a stage behind the rule on every stage-based page. So for every
+  // page whose requirement names a realm and level, a cultivator at exactly that level must meet
+  // the rule, and one stage before it must not.
+  const at = (realm: number, stage: number): GameState => {
+    const s = createInitialState(1, 0);
+    s.player.realm = realm;
+    s.player.stage = stage;
+    return s;
+  };
+  const cases = UNLOCKS.flatMap((u) => {
+    const m = /^Reach (.+?)(?: · Level (\d+))?$/.exec(u.requirement);
+    const realm = m ? REALMS.findIndex((r) => r.name === m[1]) : -1;
+    return u.when && realm >= 0 ? [{ u, realm, stage: m![2] ? Number(m![2]) - 1 : 0 }] : [];
+  });
+
+  it('covers the pages whose requirement is a realm and level', () => {
+    expect(cases.length).toBeGreaterThan(10);
+    // Every requirement that names a realm is in that list: one worded some other way ("Qi
+    // Refining, third stage") would otherwise slip past this test unchecked.
+    const named = UNLOCKS.filter((u) => /^Reach [A-Z]/.test(u.requirement)).map((u) => u.name);
+    expect(named.filter((n) => !cases.some((c) => c.u.name === n)), 'requirements naming a realm in a form this test cannot read').toEqual([]);
+  });
+
+  it.each(cases.map((c) => [c.u.name, c] as const))('%s opens at exactly the level it names', (_, { u, realm, stage }) => {
+    expect(u.when!(at(realm, stage)), `${u.name}: not open at the level it names`).toBe(true);
+    const before = stage > 0 ? at(realm, stage - 1) : at(realm - 1, REALMS[realm - 1].stageNames.length - 1);
+    expect(u.when!(before), `${u.name}: already open a stage before the level it names`).toBe(false);
+  });
+});

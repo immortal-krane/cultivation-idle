@@ -241,7 +241,7 @@ function RivalRoster() {
         {RIVALS.length} cultivators walk the same road, one for every path there is. They grow while you rest, and they
         remember how you treated them.
       </div>
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))' }}>
+      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(290px, 100%), 1fr))' }}>
         {RIVALS.map((r) => {
           const rec = s.rivals[r.id];
           const cult = rivalCultivation(s, r);
@@ -254,7 +254,7 @@ function RivalRoster() {
             <div key={r.id} className="card">
               <div className="spread">
                 <div className="row" style={{ gap: 10 }}>
-                  <Portrait gender={r.gender} seed={r.id} element={r.element} alignment={r.alignment} path={r.path} size={48} title={r.name} />
+                  <Portrait gender={r.gender} seed={r.id} element={r.element} alignment={r.alignment} path={r.path} size={60} title={r.name} />
                   <strong>
                     {r.name} <span className="faint">{GENDER_INFO[r.gender].icon}</span>
                   </strong>

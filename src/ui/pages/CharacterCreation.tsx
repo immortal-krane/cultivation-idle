@@ -16,6 +16,10 @@ import { Portrait } from '../art/Portrait';
 import { GENDER_INFO, type Gender } from '../../data/pronouns';
 import { Bar, ElementTag, GradeTag, ModifierList } from '../components';
 import { useGame } from '../useGame';
+import { DetailChoice } from '../Guidance';
+import { Spotlight, type SpotlightStep } from '../Spotlight';
+import { useSettings } from '../../platform/settings';
+import { introSeen } from '../../engine/systems/tutorial';
 import './creation.css';
 
 /** Birth perks from past lives are read at the moment of each test, so newly engraved perks apply to the next roll. */
@@ -70,10 +74,10 @@ export function CharacterCreation() {
           </details>
         )}
 
-        <section className="panel col">
+        <section className="panel col" data-tour="root">
           <div className="spread">
             <h2>Spirit Root</h2>
-            <button disabled={rerolls <= 0} onClick={() => { setFate(roll(rng, birthPerks(game.state))); setUsed(used + 1); setManual(null); }}>
+            <button data-tour="reroll" disabled={rerolls <= 0} onClick={() => { setFate(roll(rng, birthPerks(game.state))); setUsed(used + 1); setManual(null); }}>
               Test again ({rerolls} left)
             </button>
           </div>
@@ -119,7 +123,7 @@ export function CharacterCreation() {
           )}
         </section>
 
-        <section className="panel col">
+        <section className="panel col" data-tour="manual">
           <h2>The Wanderer’s Gift</h2>
           <div className="muted">Choose a cultivation manual. One that matches your root flows far more easily.</div>
           <div className="grid">
@@ -152,7 +156,7 @@ export function CharacterCreation() {
           </div>
         </section>
 
-        <section className="panel col mb-4">
+        <section className="panel col mb-4" data-tour="path">
           <h2>How You Fight</h2>
           <div className="muted">
             Your martial path is the weapon you will spend a life on. It decides your techniques, the
@@ -186,12 +190,12 @@ export function CharacterCreation() {
           </div>
         </section>
 
-        <section className="panel col">
+        <section className="panel col" data-tour="gender">
           <h2>Who Are You?</h2>
           <div className="gender-picker">
             {(['male', 'female'] as const).map((g) => (
               <button key={g} className={`card clickable gender-option ${gender === g ? 'active' : ''}`} onClick={() => setGender(g)}>
-                <Portrait gender={g} seed={name || 'cultivator'} element={manual ? MANUALS[manual].element : null} size={72} title={GENDER_INFO[g].name} />
+                <Portrait player gender={g} seed={name || 'cultivator'} element={manual ? MANUALS[manual].element : null} size={72} title={GENDER_INFO[g].name} />
                 <strong>
                   {GENDER_INFO[g].icon} {GENDER_INFO[g].name}
                 </strong>
@@ -200,7 +204,7 @@ export function CharacterCreation() {
           </div>
         </section>
 
-        <section className="panel row wrap">
+        <section className="panel row wrap" data-tour="name">
           <input
             aria-label="Your name"
             placeholder="Your name, cultivator"
@@ -223,6 +227,73 @@ export function CharacterCreation() {
           </button>
         </section>
       </div>
+      <CreationGuide reborn={reborn} />
     </div>
   );
 }
+
+/**
+ * The walk through character creation.
+ *
+ * The first screen of the game is also its most consequential — five choices, one of which can
+ * never be undone — and it used to be handed over with no explanation at all. This points at each
+ * choice in turn, says in a sentence what it decides, and waits for the player to make it.
+ *
+ * Asked first: how much of the game's detail to show, because it changes what this very screen
+ * looks like. Skipped entirely in a second life (they have done this before) and when guidance is
+ * switched off.
+ */
+function CreationGuide({ reborn }: { reborn: boolean }) {
+  const game = useGame();
+  const { detailChosen } = useSettings();
+  const [asked, setAsked] = useState(detailChosen);
+  if (reborn || introSeen(game.state, 'creation')) return null;
+  if (!asked) return <DetailChoice onChosen={() => setAsked(true)} />;
+  return <Spotlight steps={CREATION_TOUR} onDone={() => game.dismissIntro('creation')} doneLabel="Got it" />;
+}
+
+const CREATION_TOUR: SpotlightStep[] = [
+  {
+    title: 'Before your first breath',
+    body: 'Five choices make a cultivator. This will walk you through them one at a time. None of them is a trap, and only one of them is permanent.',
+  },
+  {
+    target: ['[data-tour="root"]'],
+    scroll: true,
+    title: 'Your spiritual root',
+    body: 'How easily qi flows into you, and which elements come naturally. A better root cultivates faster. It was rolled for you just now.',
+  },
+  {
+    target: ['[data-tour="reroll"]'],
+    scroll: true,
+    title: 'Not happy with it?',
+    body: 'You may test your root again a few times. Each test replaces the last, so stop when you like what you see.',
+  },
+  {
+    target: ['[data-tour="manual"]'],
+    scroll: true,
+    advance: 'click',
+    title: 'Choose a manual',
+    body: 'Your cultivation method. The ones at the top match your root and flow best. Pick one — you can learn others later.',
+  },
+  {
+    target: ['[data-tour="path"]'],
+    scroll: true,
+    advance: 'click',
+    title: 'Choose how you fight',
+    body: 'Your martial path decides your weapon and your techniques. This is the one choice you cannot change in this life, so pick the weapon you like the look of.',
+  },
+  {
+    target: ['[data-tour="gender"]'],
+    scroll: true,
+    advance: 'click',
+    title: 'Who are you?',
+    body: 'Your cultivator. This decides how the world speaks of you, and who you might one day walk the Dao beside.',
+  },
+  {
+    target: ['[data-tour="name"]'],
+    scroll: true,
+    title: 'And your name',
+    body: 'Type a name, then press Begin cultivating. The game will show you around once you are inside.',
+  },
+];

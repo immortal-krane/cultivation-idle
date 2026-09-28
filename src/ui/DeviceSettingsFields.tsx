@@ -20,7 +20,7 @@ export function DeviceSettingsFields() {
     </label>
   );
 
-  const toggle = (label: string, key: 'muted' | 'visualEffects' | 'reducedMotion', hint: string) => (
+  const toggle = (label: string, key: 'muted' | 'visualEffects' | 'reducedMotion' | 'lightWalk', hint: string) => (
     <label className="setting-row" key={key}>
       <span>
         {label}
@@ -36,8 +36,9 @@ export function DeviceSettingsFields() {
       {slider('Sound effects', 'sfxVolume')}
       {slider('Music', 'musicVolume')}
       {toggle('Mute everything', 'muted', 'Silences effects and music.')}
-      {toggle('Visual effects', 'visualEffects', 'Breakthrough ripples, flashes and lightning.')}
+      {toggle('Visual effects', 'visualEffects', 'Breakthrough ripples, flashes and lightning, and the movement and numbers in a fight.')}
       {toggle('Reduced motion', 'reducedMotion', 'Replaces movement with gentle fades.')}
+      {toggle('Lighter walking mode', 'lightWalk', 'Walking the world in 3D: fewer trees, no ink lines and lighter weather, for a phone or a slower computer.')}
     </>
   );
 }

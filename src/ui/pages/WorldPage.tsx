@@ -1,79 +1,114 @@
-import { useState } from 'react';
-import { auctionOpen, daysUntilAuction } from '../../engine/systems/auction';
-import { isTravelling, travelDaysLeft } from '../../engine/systems/map';
+import { lazy, Suspense, useState } from 'react';
+import { isTravelling, regionName, travelDaysLeft, currentRegionId } from '../../engine/systems/map';
 import { here } from '../../engine/systems/settlement';
 import { dailyTaskProgress } from '../../engine/systems/time';
 import { PageGlyph } from '../art/Art';
-import { PageHeader } from '../components';
+import { Modal, PageHeader } from '../components';
 import { useGame } from '../useGame';
 import { AlmanacPanel } from './AlmanacPage';
-import { AuctionHall } from './AuctionPage';
-import { TravelPanel } from './MapPage';
-import { SettlementPanel } from './SettlementPanel';
+import { PlaceSheet, type Opened } from './PlaceSheet';
 import { WorldEventsPanel } from './WorldEventsPage';
+import { WorldMap } from './WorldMap';
 
 /**
- * The world outside your own cultivation, in one place.
+ * The world, as a map and nothing else.
  *
- * It used to be four sidebar entries that never said they were about the same thing: a map with
- * nobody on it, an auction hall that floated free of geography, a calendar, and a list of events
- * happening somewhere unspecified. They are all answers to "where am I and what is going on out
- * there", so they are one page, and the first tab is the only one that matters most days — the
- * place you are standing in, and what is open in it.
+ * This page used to be five tabs — the town you stood in, travel, the auction, events and the
+ * almanac — with a map added as a sixth. Now the map IS the page: press a town and it opens in
+ * front of the map with its market, kitchen, teahouse and auction inside; press anywhere else and
+ * the road there is offered; press a sect's gate and it leads to the sect. The almanac and the
+ * world's events have no place on the land, so they are the two buttons in the map's corner, and
+ * they open the same way.
  */
 
-type Tab = 'here' | 'travel' | 'auction' | 'events' | 'almanac';
+type Sheet = Opened | { kind: 'almanac' } | { kind: 'events' };
 
-export function WorldPage() {
+/**
+ * Walking the region you stand in, in third person (docs/M19_SPEC.md). Its own download, fetched
+ * the first time somebody presses Walk, so three.js costs nothing to anybody who never does.
+ */
+const WalkMode = lazy(() => import('../../world3d/WalkMode'));
+
+export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial') => void }) {
   const game = useGame();
   const s = game.state;
-  const [tab, setTab] = useState<Tab>('here');
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const [walking, setWalking] = useState(false);
 
   const town = here(s);
   const travelling = isTravelling(s);
-  const open = auctionOpen(s);
   const claimable = s.daily.tasks.filter((t, i) => !t.claimed && dailyTaskProgress(s, i).done).length;
-
   const where = travelling
     ? `On the road · ${travelDaysLeft(s)} days left`
     : town
       ? town.name
-      : 'Out in the wild';
+      : regionName(currentRegionId(s));
 
-  const tabs: [Tab, string][] = [
-    ['here', travelling ? 'On the road' : town ? town.name : 'Where you are'],
-    ['travel', 'Travel'],
-    ['auction', open ? 'Auction · open' : `Auction · ${daysUntilAuction(s)}d`],
-    ['events', 'Events'],
-    ['almanac', claimable > 0 ? `Almanac · ${claimable}!` : 'Almanac'],
-  ];
+  const go = (page: 'sect' | 'combat' | 'walk' | 'martial') => {
+    setSheet(null);
+    if (page === 'walk') setWalking(true);
+    else onGo?.(page);
+  };
 
   return (
     <div>
-      <PageHeader
-        icon={<PageGlyph name="map" size={32} />}
-        title="The World"
-        subtitle="Eight regions, six settlements and roads between them that take days. What you can hunt, what grows under your feet and whether anything at all is open depend on where you actually are."
-      >
+      <PageHeader icon={<PageGlyph name="map" size={32} />} title="The World" subtitle="Press a town, a sect or a region to open it.">
         <div className="col" style={{ alignItems: 'flex-end', gap: 2 }}>
           <span className="gold text-lg">{where}</span>
           <span className="faint text-xs">💠 {s.spiritStones.toLocaleString()} spirit stones</span>
         </div>
       </PageHeader>
 
-      <div className="tabs" role="tablist" aria-label="World sections">
-        {tabs.map(([id, label]) => (
-          <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>
-            {label}
-          </button>
-        ))}
-      </div>
+      <WorldMap onOpen={setSheet}>
+        {/* Named for a screen reader in full; on a narrow map the visible label folds away to the
+            icon, so the buttons stop covering the northern towns. */}
+        <button
+          className="small wm-corner-button"
+          aria-label={claimable > 0 ? `Almanac, ${claimable} to claim` : 'Almanac'}
+          onClick={() => setSheet({ kind: 'almanac' })}
+        >
+          <span aria-hidden="true">📜</span>
+          <span className="wm-corner-label" aria-hidden="true">Almanac</span>
+          {claimable > 0 && <span className="nav-dot" />}
+        </button>
+        <button className="small wm-corner-button" aria-label="World Events" onClick={() => setSheet({ kind: 'events' })}>
+          <span aria-hidden="true">⚡</span>
+          <span className="wm-corner-label" aria-hidden="true">World Events</span>
+        </button>
+        {/* Walk the region you are standing in. Not on the road: there is nowhere to stand yet. */}
+        <button
+          className="small wm-corner-button walk-button"
+          aria-label={travelling ? 'Walk (not while on the road)' : `Walk ${regionName(currentRegionId(s))}`}
+          disabled={travelling}
+          onClick={() => setWalking(true)}
+        >
+          <span aria-hidden="true">🚶</span>
+          <span className="wm-corner-label" aria-hidden="true">Walk</span>
+        </button>
+      </WorldMap>
 
-      {tab === 'here' && <SettlementPanel />}
-      {tab === 'travel' && <TravelPanel />}
-      {tab === 'auction' && <AuctionHall />}
-      {tab === 'events' && <WorldEventsPanel />}
-      {tab === 'almanac' && <AlmanacPanel />}
+      {sheet?.kind === 'almanac' && (
+        <Modal title="The Almanac" onClose={() => setSheet(null)} wide>
+          <AlmanacPanel />
+        </Modal>
+      )}
+      {sheet?.kind === 'events' && (
+        <Modal title="World Events" onClose={() => setSheet(null)} wide>
+          <WorldEventsPanel />
+        </Modal>
+      )}
+      {(sheet?.kind === 'place' || sheet?.kind === 'sect') && <PlaceSheet opened={sheet} onClose={() => setSheet(null)} onGo={go} />}
+      {walking && (
+        <Suspense fallback={<div className="walk-loading" role="status">Walking out into {regionName(currentRegionId(s))}…</div>}>
+          <WalkMode
+            onLeave={() => setWalking(false)}
+            onGo={(to) => {
+              setWalking(false);
+              onGo?.(to);
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

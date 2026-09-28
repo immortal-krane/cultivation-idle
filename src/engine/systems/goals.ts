@@ -1,0 +1,141 @@
+import { REALMS, realmStageName, stageRequirement } from '../../data/realms';
+import { UNLOCKS, type PageKey, type Unlock } from '../../data/unlocks';
+import type { GameContext, GameState } from '../state';
+import { acupointCost, firstBlockedIndex, isLastStage, lapSeconds, qiPerLap, routeDef, stabilityPerLap } from './circulation';
+import { isAtBottleneck, nextRealmAvailable } from './cultivation';
+import { isUnlocked } from './tutorial';
+
+/**
+ * The one thing to aim for next, shown in the top bar on every page.
+ *
+ * Players testing the game said they did not know what to do. The game has a great deal to do, and
+ * that was the problem: nothing said which of it mattered now. This picks one thing, in the order a
+ * cultivator's life actually runs — break through if you can; if you cannot, the next stage; if
+ * the next stage needs you to meditate, say so — and says how long it will take at the pace you are
+ * going, worked out the way the engine works it out (circulation.ts), so the estimate is honest.
+ */
+
+export type GoalKind = 'breakthrough' | 'stage' | 'stabilize' | 'settle' | 'meditate' | 'peak';
+
+export interface Goal {
+  kind: GoalKind;
+  /** What to do, short enough for the top bar. */
+  text: string;
+  /** How long it will take at the current pace, if that can be said; null if it cannot. */
+  etaSec: number | null;
+  /** Where to go to do it. */
+  page: PageKey;
+  /** What that opens up, if the next reveal is waiting on it: "Sects open at Foundation". */
+  then: Unlock | null;
+}
+
+/** The most laps an estimate will play out before saying it cannot tell. */
+const MAX_LAPS = 200_000;
+
+/**
+ * Seconds until the next stage (or, on the last stage, until the base is ready for a breakthrough),
+ * meditating at the current route and pace. Null if it would never happen as things stand.
+ *
+ * Played out lap by lap the way completeLap does it, on copies of the numbers, never the state. It
+ * cannot be a division: a new cultivator's route has sealed acupoints, a lap that runs into one
+ * yields only part of its qi and half its stability while hammering the seal, and the seals open
+ * one after another as it goes. Dividing by the first lap's yield estimated 484 seconds for a stage
+ * that took 260 (goals.test.ts).
+ */
+export function secondsToNextStage(g: GameContext): number | null {
+  const s = g.state;
+  const c = s.circulation;
+  const route = routeDef(c.route);
+  const points = route.points.length;
+  const lapQi = qiPerLap(g) / (1 + c.resonance);
+  const stabilityLap = stabilityPerLap(g);
+  // In the settle phase the engine halves stability (stabilityPerLap reads the phase); once the
+  // realm settles, the rest is at the full rate.
+  const fullStability = c.phase === 'settle' ? stabilityLap * 2 : stabilityLap;
+  const sec = lapSeconds(s);
+  if (lapQi <= 0 || stabilityLap <= 0) return null;
+
+  const opened = new Set(c.opened);
+  const progress: Record<string, number> = { ...c.openingProgress };
+  const blockedAt = () => route.points.findIndex((id) => !opened.has(id));
+  let blocked = firstBlockedIndex(s);
+  let phase = c.phase;
+  let stability = c.stability;
+  let cultivation = s.player.cultivation;
+  const req = stageRequirement(s.player.realm, s.player.stage);
+
+  for (let laps = 1; laps <= MAX_LAPS; laps++) {
+    let qi = lapQi;
+    let stab = phase === 'settle' ? stabilityLap : fullStability;
+    if (blocked >= 0) {
+      const point = route.points[blocked];
+      qi = lapQi * (blocked / points) * 0.5;
+      progress[point] = (progress[point] ?? 0) + lapQi * 0.5;
+      if (progress[point] >= acupointCost(s, point)) {
+        opened.add(point);
+        blocked = blockedAt();
+      }
+      stab *= 0.5;
+    }
+    if (phase === 'accumulate') {
+      cultivation += qi;
+      if (cultivation >= req) {
+        phase = 'stabilize';
+        stability = 0;
+      }
+    } else {
+      stability += stab;
+      if (stability >= 100) {
+        if (phase === 'stabilize') return laps * sec;
+        phase = 'accumulate';
+        stability = 0;
+      }
+    }
+  }
+  return null;
+}
+
+/** The next page still waiting to be revealed, if its requirement can be put in words. */
+export function nextUnlock(s: GameState): Unlock | null {
+  return UNLOCKS.find((u) => u.when && u.requirement && !isUnlocked(s, u.key) && (u.needs ?? []).every((k) => isUnlocked(s, k))) ?? null;
+}
+
+function nextStageName(s: GameState): string {
+  const p = s.player;
+  if (!isLastStage(s)) return realmStageName(p.realm, p.stage + 1);
+  const next = REALMS[p.realm + 1];
+  return next ? next.name : realmStageName(p.realm, p.stage);
+}
+
+export function nextGoal(g: GameContext): Goal {
+  const s = g.state;
+  const then = nextUnlock(s);
+  const meditating = s.action?.type === 'meditate';
+  const c = s.circulation;
+  const base = { then, page: 'cultivation' as PageKey };
+
+  if (isAtBottleneck(s)) {
+    if (!nextRealmAvailable(s)) return { ...base, kind: 'peak', text: 'You stand at the peak of this world', etaSec: null };
+    return { ...base, kind: 'breakthrough', text: `Break through to ${REALMS[s.player.realm + 1].name}`, etaSec: null };
+  }
+
+  const eta = secondsToNextStage(g);
+  // Stability only comes from meditation laps: anything else and the bar never moves.
+  if (!meditating && (c.phase === 'stabilize' || c.phase === 'settle')) {
+    return { ...base, kind: 'meditate', text: c.phase === 'settle' ? 'Meditate to settle your new realm' : 'Meditate to steady your base', etaSec: eta };
+  }
+  if (c.phase === 'settle') return { ...base, kind: 'settle', text: `Settle into ${REALMS[s.player.realm].name}`, etaSec: eta };
+  if (c.phase === 'stabilize') {
+    return { ...base, kind: 'stabilize', text: isLastStage(s) ? 'Steady your base for the breakthrough' : `Steady your base for ${nextStageName(s)}`, etaSec: eta };
+  }
+  // Qi still trickles in doing anything else, but slowly: the goal says to meditate, and how long
+  // that would take.
+  if (!meditating) return { ...base, kind: 'meditate', text: `Meditate to reach ${nextStageName(s)}`, etaSec: eta };
+  const nextRealm = REALMS[s.player.realm + 1];
+  return {
+    ...base,
+    kind: 'stage',
+    text: isLastStage(s) && nextRealm ? `Prepare to break through to ${nextRealm.name}` : `Reach ${nextStageName(s)}`,
+    etaSec: eta,
+  };
+}

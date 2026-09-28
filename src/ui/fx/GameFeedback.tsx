@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { playSfx, type SfxId } from '../../audio/engine';
 import { music } from '../../audio/music';
+import { MONSTERS } from '../../data/combat';
 import { realmStageName } from '../../data/realms';
 import type { LogEntry } from '../../engine/state';
 import { calendar } from '../../engine/systems/time';
@@ -28,21 +29,29 @@ function classify(entry: LogEntry, realmLabel: string): Feedback {
         return { sfx: 'gong', priority: 5, fx: { type: 'breakthrough', title: realmLabel, subtitle: 'Heaven and earth tremble' } };
       }
       if (t.startsWith('You break through! The Dao')) {
-        return { sfx: 'levelUp', priority: 4, fx: { type: 'toast', icon: '☯️', title: 'Dao Breakthrough', text: t.replace('You break through! ', ''), tone: 'violet' } };
+        return { sfx: 'levelUp', priority: 4, fx: { type: 'burst', icon: '☯️', title: 'Dao Breakthrough', subtitle: t.replace('You break through! ', '').replace(/\.$/, ''), tone: 'violet' } };
       }
+      // One of the eight great gates, forced open. Rare, permanent, and worth stopping for.
+      const gate = t.match(/^The (.+) bursts open!/);
+      if (gate) return { sfx: 'gong', priority: 4, fx: { type: 'burst', icon: '◆', title: 'Gate Opened', subtitle: gate[1], tone: 'gold' } };
       if (t.includes('passes away') || t.includes('wheel of reincarnation')) return { sfx: 'gong', priority: 5, fx: null };
       if (t.startsWith('Dark clouds gather')) return NONE; // The tribulation modal handles its own thunder.
       if (t.startsWith('Your base holds firm')) {
-        return { sfx: 'success', priority: 2, fx: { type: 'toast', icon: '⬆️', title: realmLabel, tone: 'jade' } };
+        return { sfx: 'success', priority: 3, fx: { type: 'burst', icon: '⬆️', title: realmLabel, subtitle: 'A new stage', tone: 'jade' } };
       }
       return { sfx: 'success', priority: 2, fx: null };
     case 'success': {
+      const point = t.match(/^Qi bursts through (.+?) \(/);
+      if (point) return { sfx: 'chime', priority: 3, fx: { type: 'burst', icon: '✦', title: 'Acupoint Opened', subtitle: point[1], tone: 'jade' } };
       const level = t.match(/^(.+) reached level (\d+)\.$/);
       if (level) return { sfx: 'levelUp', priority: 3, fx: { type: 'toast', icon: '✨', title: `${level[1]} ${level[2]}`, tone: 'gold' } };
       return { sfx: 'success', priority: 1, fx: null };
     }
-    case 'loot':
+    case 'loot': {
+      const clear = t.match(/^First clear of the (.+?)!/);
+      if (clear) return { sfx: 'gong', priority: 4, fx: { type: 'burst', icon: '🏯', title: 'First Clear', subtitle: clear[1], tone: 'gold' } };
       return { sfx: 'chime', priority: 2, fx: { type: 'toast', icon: '💎', title: 'Rare find', text: t, tone: 'gold' } };
+    }
     case 'danger':
       return { sfx: 'danger', priority: 3, fx: null };
     default:
@@ -52,6 +61,69 @@ function classify(entry: LogEntry, realmLabel: string): Feedback {
 
 /** Bursts bigger than this (offline catch-up, a long fight) collapse to their single most important cue. */
 const BURST = 6;
+
+/**
+ * Bursts for things the Chronicle does not log: a boss falling, and a craft at the top quality.
+ *
+ * Kills are not logged one by one — a fight kills every few seconds and the log would be nothing
+ * else — but every kill is counted, per monster, in `stats`. A boss's counter going up is the boss
+ * going down. Read in the UI rather than added to the engine, because this is presentation.
+ *
+ * The top-quality craft is throttled: an alchemist on a good streak makes one every few seconds,
+ * and a burst that fires that often stops meaning anything by the third.
+ */
+const CRAFT_BURST_EVERY_MS = 90_000;
+
+function tally(stats: Record<string, number>, keys: string[]): number {
+  let n = 0;
+  for (const k of keys) n += stats[k] ?? 0;
+  return n;
+}
+
+const BOSSES = Object.values(MONSTERS).filter((m) => m.boss);
+
+/** A boss being hunted gets its banner again only after this long. */
+const BOSS_BURST_EVERY_MS = 10 * 60_000;
+
+function useStatBursts() {
+  const game = useGame();
+  const s = game.state;
+  // A signature of every boss counter, so the effect below re-runs exactly when one moves.
+  const bossSig = BOSSES.map((m) => s.stats[`kill_${m.id}`] ?? 0).join(',');
+  const perfect = Object.keys(s.stats).filter((k) => k.startsWith('quality_') && k.endsWith('_3'));
+  const perfectCount = tally(s.stats, perfect);
+  const seen = useRef({ bossSig, perfectCount, lastCraftBurst: 0, lastBossBurst: {} as Record<string, number> });
+
+  useEffect(() => {
+    const was = seen.current;
+    if (bossSig !== was.bossSig) {
+      // Which boss: the one whose own counter rose. Not the current fight's monster, because a
+      // dungeon has already moved on — or ended — by the time the counter is read.
+      const before = was.bossSig.split(',').map(Number);
+      const after = bossSig.split(',').map(Number);
+      const fallen = BOSSES.filter((_, i) => (after[i] ?? 0) > (before[i] ?? 0));
+      // More than one at once is an offline catch-up, and a burst per boss would be a slideshow.
+      // And a boss being farmed falls every few seconds: the fight itself shows each kill now (the
+      // ink it dissolves into), so the banner is kept for the first time a boss falls, and for a
+      // return to it after a while - not for every kill of a hunt.
+      const boss = fallen.length === 1 ? fallen[0] : null;
+      const i = boss ? BOSSES.indexOf(boss) : -1;
+      const first = boss && (before[i] ?? 0) === 0;
+      const stale = boss && Date.now() - (was.lastBossBurst[boss.id] ?? 0) > BOSS_BURST_EVERY_MS;
+      if (boss && (first || stale)) {
+        emitFx({ type: 'burst', icon: '💀', title: first ? 'Boss Slain' : 'Boss Slain Again', subtitle: boss.name, tone: 'crimson' });
+        playSfx('gong');
+        was.lastBossBurst[boss.id] = Date.now();
+      }
+    }
+    if (perfectCount > was.perfectCount && Date.now() - was.lastCraftBurst > CRAFT_BURST_EVERY_MS) {
+      emitFx({ type: 'burst', icon: '✨', title: 'Flawless Work', subtitle: 'The highest quality', tone: 'gold' });
+      was.lastCraftBurst = Date.now();
+    }
+    was.bossSig = bossSig;
+    was.perfectCount = perfectCount;
+  }, [bossSig, perfectCount]);
+}
 
 export function GameFeedback() {
   const game = useGame();
@@ -74,6 +146,8 @@ export function GameFeedback() {
     document.addEventListener('click', onClick, true);
     return () => document.removeEventListener('click', onClick, true);
   }, []);
+
+  useStatBursts();
 
   useEffect(() => {
     const entries = s.log.filter((e) => e.id > lastId.current);

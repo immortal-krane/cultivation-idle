@@ -1,0 +1,503 @@
+import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { Mover } from './controller';
+import type { LandProfile } from './regions';
+import { HALF, heightAt, scatter, slopeAt, type Shaped } from './terrain';
+import { SiteScene } from './SiteScene';
+import { PeopleScene } from './PeopleScene';
+import { WildsScene } from './WildsScene';
+import { DAY_REAL_SEC } from '../data/time';
+import { InkPass, NO_INK_LAYER } from './InkPass';
+import { ModelFigure } from './ModelFigure';
+import { modelFor } from './playerModel';
+import { skyAt, tint, type Weather } from './sky';
+import { WaterfallScene } from './WaterfallScene';
+import { WeatherScene } from './WeatherScene';
+import { LANDMARK_SIZE } from './wilds';
+import type { Npc, People } from './people';
+import { STRIKE_SWING, type Walker } from './walker';
+
+/**
+ * The region, drawn (docs/M19_SPEC.md, M19.1).
+ *
+ * Everything here is a picture of what controller.ts and terrain.ts decide: the land is the height
+ * function, the figure goes where `step` says, the camera stands where `cameraAt` says. The look is
+ * the ink-wash look carried into 3D: banded ("toon") light, dark outlines on figures, trees and the
+ * gate (a slightly larger copy drawn inside out, in ink), and fog in the region's own colour.
+ */
+
+/** Three bands of light, like a brush's three tones, rather than a smooth gradient. */
+function toonRamp(): THREE.DataTexture {
+  const tex = new THREE.DataTexture(new Uint8Array([110, 110, 110, 255, 190, 190, 190, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat);
+  tex.minFilter = THREE.NearestFilter;
+  tex.magFilter = THREE.NearestFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+const INK = new THREE.MeshBasicMaterial({ color: '#0b0d0e', side: THREE.BackSide });
+
+function colourGeometry(g: THREE.BufferGeometry, colour: string): THREE.BufferGeometry {
+  const geo = g.index ? g.toNonIndexed() : g;
+  const c = new THREE.Color(colour);
+  const n = geo.getAttribute('position').count;
+  const cols = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) cols.set([c.r, c.g, c.b], i * 3);
+  geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+  geo.deleteAttribute('uv');
+  return geo;
+}
+const part = (g: THREE.BufferGeometry, colour: string, x = 0, y = 0, z = 0, rx = 0, rz = 0) => {
+  g.rotateX(rx);
+  g.rotateZ(rz);
+  g.translate(x, y, z);
+  return colourGeometry(g, colour);
+};
+
+/** One geometry per kind of tree, trunk and crown together, so a whole forest is one draw. */
+function treeGeometry(kind: LandProfile['trees']['kind'], colour: string): THREE.BufferGeometry | null {
+  const trunk = '#4a3626';
+  if (kind === 'none') return null;
+  if (kind === 'pine' || kind === 'snowpine') {
+    const parts = [
+      part(new THREE.CylinderGeometry(0.18, 0.28, 2, 6), trunk, 0, 1),
+      part(new THREE.ConeGeometry(1.7, 3, 7), colour, 0, 3),
+      part(new THREE.ConeGeometry(1.25, 2.4, 7), colour, 0, 4.6),
+      part(new THREE.ConeGeometry(0.8, 1.8, 7), kind === 'snowpine' ? '#f2f6f8' : colour, 0, 5.9),
+    ];
+    return mergeGeometries(parts);
+  }
+  if (kind === 'dead') {
+    return mergeGeometries([
+      part(new THREE.CylinderGeometry(0.08, 0.3, 5, 5), colour, 0, 2.5),
+      part(new THREE.CylinderGeometry(0.04, 0.12, 2.2, 4), colour, 0.6, 3.4, 0, 0, -0.9),
+      part(new THREE.CylinderGeometry(0.04, 0.1, 1.6, 4), colour, -0.45, 4.1, 0, 0, 0.8),
+    ]);
+  }
+  // Broadleaf: a trunk and a heap of round crowns.
+  return mergeGeometries([
+    part(new THREE.CylinderGeometry(0.22, 0.35, 3, 6), trunk, 0, 1.5),
+    part(new THREE.IcosahedronGeometry(1.8, 0), colour, 0, 4.2),
+    part(new THREE.IcosahedronGeometry(1.3, 0), colour, 1.1, 3.6, 0.4),
+    part(new THREE.IcosahedronGeometry(1.2, 0), colour, -1, 3.8, -0.3),
+  ]);
+}
+
+/** A forest (or a field of rocks): one geometry, drawn many times, with its ink outline. */
+function Scattered({ geometry, placed, ramp, outline, tallness = 1 }: { geometry: THREE.BufferGeometry; placed: ReturnType<typeof scatter>; ramp: THREE.Texture; outline: boolean; tallness?: number }) {
+  const body = useRef<THREE.InstancedMesh>(null);
+  const ink = useRef<THREE.InstancedMesh>(null);
+  useEffect(() => {
+    const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const up = new THREE.Vector3(0, 1, 0);
+    placed.forEach((p, i) => {
+      q.setFromAxisAngle(up, p.turn);
+      m.compose(new THREE.Vector3(p.x, p.y - 0.15, p.z), q, new THREE.Vector3(p.scale, p.scale * tallness, p.scale));
+      body.current?.setMatrixAt(i, m);
+      m.compose(new THREE.Vector3(p.x, p.y - 0.15, p.z), q, new THREE.Vector3(p.scale * 1.07, p.scale * tallness * 1.03, p.scale * 1.07));
+      ink.current?.setMatrixAt(i, m);
+    });
+    if (body.current) body.current.instanceMatrix.needsUpdate = true;
+    if (ink.current) ink.current.instanceMatrix.needsUpdate = true;
+  }, [placed, tallness]);
+  return (
+    <>
+      <instancedMesh ref={body} args={[geometry, undefined, placed.length]} frustumCulled={false}>
+        <meshToonMaterial vertexColors gradientMap={ramp} />
+      </instancedMesh>
+      {outline && <instancedMesh ref={ink} args={[geometry, INK, placed.length]} frustumCulled={false} />}
+    </>
+  );
+}
+
+function Land({ land, ramp }: { land: LandProfile & Shaped; ramp: THREE.Texture }) {
+  const geometry = useMemo(() => {
+    const N = 220;
+    const g = new THREE.PlaneGeometry(HALF * 2, HALF * 2, N, N);
+    g.rotateX(-Math.PI / 2);
+    const pos = g.getAttribute('position');
+    const cols = new Float32Array(pos.count * 3);
+    const c = land.colours;
+    const low = new THREE.Color(c.low);
+    const mid = new THREE.Color(c.mid);
+    const high = new THREE.Color(c.high);
+    const peak = new THREE.Color(c.peak);
+    const ember = new THREE.Color('#9a3818');
+    const tmp = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const z = pos.getZ(i);
+      const y = heightAt(land, x, z);
+      pos.setY(i, y);
+      // Colour by height, then rock on steep ground, then snow on the highest peaks.
+      const t = Math.max(0, (y - land.waterLevel) / Math.max(1, land.amp));
+      if (t < 0.5) tmp.copy(low).lerp(mid, t / 0.5);
+      else tmp.copy(mid).lerp(high, Math.min(1, (t - 0.5) / 0.5));
+      const steep = Math.min(1, Math.max(0, (slopeAt(land, x, z) - 0.55) / 0.5));
+      tmp.lerp(high, steep);
+      if (y > land.amp * 1.25 + 8) tmp.lerp(peak, Math.min(1, (y - land.amp * 1.25 - 8) / 10));
+      // Ground at lava's edge glows, as the cracks do in the wastes' painting.
+      if (land.lava) tmp.lerp(ember, Math.max(0, 1 - (y - land.waterLevel) / 0.6) * 0.6);
+      // A little unevenness, as in a wash.
+      const jitter = ((Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1) * 0.06;
+      cols.set([tmp.r * (1 - jitter), tmp.g * (1 - jitter), tmp.b * (1 - jitter)], i * 3);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    g.computeVertexNormals();
+    return g;
+  }, [land]);
+  return (
+    <mesh geometry={geometry}>
+      <meshToonMaterial vertexColors gradientMap={ramp} />
+    </mesh>
+  );
+}
+
+function Water({ land }: { land: LandProfile }) {
+  const mat = useRef<THREE.MeshBasicMaterial & THREE.MeshToonMaterial>(null);
+  useFrame(({ clock }) => {
+    // Lava breathes; water is still.
+    if (land.lava && mat.current) mat.current.color.setHSL(0.045, 1, 0.47 + Math.sin(clock.elapsedTime * 1.3) * 0.04);
+  });
+  return (
+    <mesh position={[0, land.waterLevel, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[HALF * 2, HALF * 2]} />
+      {land.lava ? (
+        // Not tone-mapped: lava is a light, and tone mapping washed it to a pale peach.
+        <meshBasicMaterial ref={mat} color={land.colours.water} toneMapped={false} />
+      ) : (
+        <meshToonMaterial ref={mat} color={land.colours.water} transparent opacity={0.82} />
+      )}
+    </mesh>
+  );
+}
+
+/** The sky: the region's colour overhead, fading into its fog at the horizon. */
+function Sky({ land, material }: { land: LandProfile; material: React.RefObject<THREE.MeshBasicMaterial | null> }) {
+  const geometry = useMemo(() => {
+    const g = new THREE.SphereGeometry(420, 24, 16);
+    const pos = g.getAttribute('position');
+    const cols = new Float32Array(pos.count * 3);
+    const top = new THREE.Color(land.colours.skyTop);
+    const fog = new THREE.Color(land.colours.fog);
+    const tmp = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const t = Math.max(0, pos.getY(i) / 420);
+      tmp.copy(fog).lerp(top, Math.pow(t, 0.6));
+      cols.set([tmp.r, tmp.g, tmp.b], i * 3);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    return g;
+  }, [land]);
+  return (
+    <mesh geometry={geometry} renderOrder={-1}>
+      <meshBasicMaterial ref={material} vertexColors side={THREE.BackSide} fog={false} depthWrite={false} />
+    </mesh>
+  );
+}
+
+/** The stars, out at night: points on the sky's dome, above the horizon. */
+function Stars({ land, worldSec }: { land: LandProfile; worldSec: () => number }) {
+  const geometry = useMemo(() => {
+    const n = 700;
+    const pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      // Spread evenly over the upper dome (a golden-angle spiral), not bunched at the pole.
+      const y = 0.08 + (i / n) * 0.92;
+      const r = Math.sqrt(1 - y * y);
+      const a = i * 2.39996;
+      pos.set([Math.cos(a) * r * 400, y * 400, Math.sin(a) * r * 400], i * 3);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    return g;
+  }, []);
+  const material = useRef<THREE.PointsMaterial>(null);
+  useFrame(({ camera }, _dt) => {
+    if (!material.current) return;
+    material.current.opacity = skyAt((worldSec() / DAY_REAL_SEC) % 1, land).night * 0.9;
+    // The dome goes wherever the camera goes: stars are infinitely far.
+    points.current?.position.set(camera.position.x, 0, camera.position.z);
+  });
+  const points = useRef<THREE.Points>(null);
+  return (
+    <points ref={points} geometry={geometry} renderOrder={-1}>
+      <pointsMaterial ref={material} color="#f4f0e0" size={1.6} sizeAttenuation={false} transparent opacity={0} fog={false} depthWrite={false} toneMapped={false} />
+    </points>
+  );
+}
+
+/**
+ * The light of the hour (M19.7): the game clock's time of day, turned into where the sun (or the
+ * moon) is, how bright the day is, and the colour of everything distant. Night is blue, not black.
+ * A storm lights the whole sky for a moment now and then, never under reduced motion.
+ */
+function DayLight({ land, worldSec, storm, still, sky }: { land: LandProfile; worldSec: () => number; storm: boolean; still: boolean; sky: React.RefObject<THREE.MeshBasicMaterial | null> }) {
+  const hemi = useRef<THREE.HemisphereLight>(null);
+  const sun = useRef<THREE.DirectionalLight>(null);
+  const disc = useRef<THREE.Mesh>(null);
+  const { scene, camera } = useThree();
+  const flash = useRef({ next: 6, left: 0 });
+  const c = land.colours;
+  const fog = useMemo(() => new THREE.Color(), []);
+  useEffect(() => {
+    // Everything, including what the ink pass leaves out of its depth, is in the picture.
+    camera.layers.enable(NO_INK_LAYER);
+  }, [camera]);
+  useFrame((_, raw) => {
+    const light = skyAt((worldSec() / DAY_REAL_SEC) % 1, land);
+    let boost = 1;
+    if (storm && !still) {
+      const f = flash.current;
+      f.next -= raw;
+      if (f.next <= 0) {
+        f.left = 0.16;
+        f.next = 6 + Math.random() * 9;
+      }
+      f.left = Math.max(0, f.left - raw);
+      if (f.left > 0) boost = 3;
+    }
+    const k = land.light ?? 1;
+    if (hemi.current) {
+      hemi.current.intensity = 0.55 * k * light.sky * boost;
+      hemi.current.color.set(tint(c.skyTop, light));
+      hemi.current.groundColor.set(tint(c.low, light));
+    }
+    if (sun.current) {
+      sun.current.intensity = 1.35 * k * light.sun;
+      sun.current.color.set(light.colour);
+      sun.current.position.set(light.dir.x * 100, light.dir.y * 100, light.dir.z * 100);
+    }
+    fog.set(tint(c.fog, light));
+    if (scene.fog) (scene.fog as THREE.Fog).color.copy(fog);
+    if (scene.background instanceof THREE.Color) scene.background.copy(fog);
+    if (sky.current) sky.current.color.set(tint('#ffffff', light));
+    // The sun or the moon, low in the sky where the light comes from.
+    if (disc.current) {
+      disc.current.position.set(camera.position.x + light.dir.x * 380, light.dir.y * 380, camera.position.z + light.dir.z * 380);
+      disc.current.lookAt(camera.position);
+      (disc.current.material as THREE.MeshBasicMaterial).color.set(light.night > 0.5 ? '#e8ecf4' : light.colour);
+    }
+  });
+  return (
+    <>
+      <hemisphereLight ref={hemi} args={[c.skyTop, c.low, 0.55 * (land.light ?? 1)]} />
+      <directionalLight ref={sun} position={[70, 55, 30]} intensity={1.35 * (land.light ?? 1)} color={c.sun} />
+      <mesh ref={disc} renderOrder={-1} layers={NO_INK_LAYER}>
+        <circleGeometry args={[9, 24]} />
+        <meshBasicMaterial color={c.sun} fog={false} depthWrite={false} toneMapped={false} />
+      </mesh>
+    </>
+  );
+}
+
+/** A mesh with its ink outline: the same shape, a little larger, drawn inside out in ink. */
+function Inked({ children, position, rotation, scale = 1, colour, ramp }: { children: React.ReactElement; position?: [number, number, number]; rotation?: [number, number, number]; scale?: number; colour: string; ramp: THREE.Texture }) {
+  return (
+    <group position={position} rotation={rotation} scale={scale}>
+      <mesh>
+        {children}
+        <meshToonMaterial color={colour} gradientMap={ramp} />
+      </mesh>
+      <mesh scale={1.08} material={INK}>
+        {children}
+      </mesh>
+    </group>
+  );
+}
+
+/**
+ * The cultivator: a stand-in built of simple shapes in the player portraits' colours (bone-white
+ * robe, jade trim, black hair), until the real model arrives (M19.4). It bobs and swings its arms
+ * as it walks, faster as it runs; Reduced motion keeps it still but for turning.
+ */
+function Cultivator({ walker, gender, still, ramp }: { walker: Walker; gender: 'male' | 'female'; still: boolean; ramp: THREE.Texture }) {
+  const root = useRef<THREE.Group>(null);
+  const body = useRef<THREE.Group>(null);
+  const armL = useRef<THREE.Group>(null);
+  const armR = useRef<THREE.Group>(null);
+  const shadow = useRef<THREE.Mesh>(null);
+  const phase = useRef(0);
+  const shadowTex = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const x = c.getContext('2d')!;
+    const g = x.createRadialGradient(32, 32, 2, 32, 32, 32);
+    g.addColorStop(0, 'rgba(0,0,0,0.55)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  }, []);
+  useFrame((_, dt) => {
+    const m = walker.mover;
+    if (!root.current) return;
+    root.current.position.set(m.x, m.y, m.z);
+    root.current.rotation.y = m.facing;
+    const speed = Math.hypot(m.vx, m.vz);
+    phase.current += dt * speed * 1.6;
+    const swing = still ? 0 : Math.sin(phase.current) * Math.min(1, speed / 5) * 0.7;
+    if (armL.current) armL.current.rotation.x = swing;
+    // A strike (M19.6): the right arm comes up and across, whatever the legs are doing.
+    const strike = walker.striking > 0 ? Math.sin((1 - walker.striking / STRIKE_SWING) * Math.PI) : 0;
+    if (armR.current) armR.current.rotation.x = strike > 0 ? -2.3 * strike : -swing;
+    if (body.current) body.current.position.y = still ? 0 : Math.abs(Math.sin(phase.current)) * Math.min(1, speed / 5) * 0.08;
+    // The shadow stays on the ground under a jump, and shrinks as the figure rises.
+    if (shadow.current) {
+      const below = walker.ground.height(m.x, m.z);
+      shadow.current.position.set(m.x, below + 0.04, m.z);
+      shadow.current.scale.setScalar(Math.max(0.4, 1 - (m.y - below) * 0.15));
+    }
+  });
+  const robe = '#ebe6d8';
+  const jade = '#2f8a68';
+  const hair = '#17181b';
+  const skin = '#e6c4a0';
+  return (
+    <>
+      <mesh ref={shadow} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.8, 20]} />
+        <meshBasicMaterial map={shadowTex} transparent depthWrite={false} />
+      </mesh>
+      <group ref={root}>
+        <group ref={body}>
+          {/* The robe, flaring to the ground, with a jade hem and sash. */}
+          <Inked position={[0, 0.62, 0]} colour={robe} ramp={ramp}><cylinderGeometry args={[0.3, 0.52, 1.24, 12]} /></Inked>
+          <Inked position={[0, 0.06, 0]} colour={jade} ramp={ramp}><cylinderGeometry args={[0.53, 0.53, 0.12, 12]} /></Inked>
+          <Inked position={[0, 1.5, 0]} colour={robe} ramp={ramp}><cylinderGeometry args={[0.26, 0.3, 0.62, 12]} /></Inked>
+          <Inked position={[0, 1.22, 0]} colour={jade} ramp={ramp}><cylinderGeometry args={[0.31, 0.31, 0.14, 12]} /></Inked>
+          {/* The collar crossing at the front. */}
+          <mesh position={[0, 1.62, 0.2]} rotation={[0.3, 0, 0]}>
+            <boxGeometry args={[0.1, 0.34, 0.05]} />
+            <meshToonMaterial color={jade} gradientMap={ramp} />
+          </mesh>
+          <Inked position={[0, 2.0, 0]} colour={skin} ramp={ramp}><sphereGeometry args={[0.24, 16, 12]} /></Inked>
+          {/* Hair: a cap, a knot on top, and for her, a fall down the back. */}
+          {/* Tipped back, so it covers the back of the head as well as the top. */}
+          <Inked position={[0, 2.04, -0.04]} rotation={[-0.75, 0, 0]} colour={hair} ramp={ramp}><sphereGeometry args={[0.255, 16, 12, 0, Math.PI * 2, 0, Math.PI / 1.8]} /></Inked>
+          <Inked position={[0, 2.3, -0.04]} colour={hair} ramp={ramp}><sphereGeometry args={[0.11, 10, 8]} /></Inked>
+          {gender === 'female' && (
+            <Inked position={[0, 1.66, -0.22]} rotation={[0.15, 0, 0]} colour={hair} ramp={ramp}><boxGeometry args={[0.3, 0.7, 0.08]} /></Inked>
+          )}
+          <mesh position={[0.05, 2.3, 0.04]}>
+            <boxGeometry args={[0.28, 0.04, 0.04]} />
+            <meshToonMaterial color={jade} gradientMap={ramp} />
+          </mesh>
+          {/* Arms in wide sleeves, swinging from the shoulder. */}
+          <group ref={armL} position={[-0.36, 1.74, 0]}>
+            <Inked position={[0, -0.33, 0]} rotation={[0, 0, 0.12]} colour={robe} ramp={ramp}><cylinderGeometry args={[0.1, 0.16, 0.68, 8]} /></Inked>
+            <Inked position={[0.04, -0.72, 0]} colour={skin} ramp={ramp}><sphereGeometry args={[0.07, 8, 6]} /></Inked>
+          </group>
+          <group ref={armR} position={[0.36, 1.74, 0]}>
+            <Inked position={[0, -0.33, 0]} rotation={[0, 0, -0.12]} colour={robe} ramp={ramp}><cylinderGeometry args={[0.1, 0.16, 0.68, 8]} /></Inked>
+            <Inked position={[-0.04, -0.72, 0]} colour={skin} ramp={ramp}><sphereGeometry args={[0.07, 8, 6]} /></Inked>
+          </group>
+        </group>
+      </group>
+    </>
+  );
+}
+
+/** You: the 3D model, if one has been made (M19.7), and the stand-in figure until then. */
+function PlayerFigure({ walker, gender, still, ramp }: { walker: Walker; gender: 'male' | 'female'; still: boolean; ramp: THREE.Texture }) {
+  const url = modelFor(gender);
+  const [failed, setFailed] = useState(false);
+  if (url && !failed) return <ModelFigure url={url} walker={walker} ramp={ramp} still={still} onFail={() => setFailed(true)} />;
+  return <Cultivator walker={walker} gender={gender} still={still} ramp={ramp} />;
+}
+
+/** Moves the figure on each frame, and eases the camera to where the walker says it should be. */
+function Follow({ walker, still, onMove }: { walker: Walker; still: boolean; onMove?: (m: Mover) => void }) {
+  const { camera } = useThree();
+  const look = useRef(new THREE.Vector3());
+  const first = useRef(true);
+  useFrame((_, raw) => {
+    const c = walker.tick(raw);
+    const k = first.current || still ? 1 : Math.min(1, raw * 8);
+    first.current = false;
+    camera.position.lerp(new THREE.Vector3(c.x, c.y, c.z), k);
+    look.current.lerp(new THREE.Vector3(c.look.x, c.look.y, c.look.z), k === 1 ? 1 : Math.min(1, raw * 12));
+    camera.lookAt(look.current);
+    onMove?.(walker.mover);
+  });
+  return null;
+}
+
+export function WalkScene({ walker, people, gender, still, ready, found, hunt, worldSec, weather, light, onMove, onNear }: {
+  walker: Walker;
+  people: People;
+  gender: 'male' | 'female';
+  still: boolean;
+  /** Which gathering spots can be picked now, and which secrets are found (M19.5). */
+  ready: boolean[];
+  found: Set<string>;
+  /** The hunt (M19.6), drawn in the same scene. */
+  hunt?: ReactNode;
+  /** The game clock, for the light (M19.7), and the weather it brings. */
+  worldSec: () => number;
+  weather: Weather;
+  /** Drawn lighter (M19.8): no ink pass, fewer trees and rocks, lighter weather. */
+  light: boolean;
+  onMove?: (m: Mover) => void;
+  onNear: (npc: Npc | null) => void;
+}) {
+  const land = walker.land;
+  const site = walker.site;
+  // Nothing wild grows on a find, in front of a waystone, or through a landmark.
+  const clear = useMemo(() => {
+    const keep = [
+      ...site.spots.map((x) => ({ x: x.x, z: x.z, r: 3 })),
+      ...site.secrets.map((x) => ({ x: x.x, z: x.z, r: 3 })),
+      ...site.waystones.map((x) => ({ x: x.x, z: x.z, r: 6 })),
+      // A landmark stands in a glade of its own, so it can be seen from the path to it.
+      ...site.landmarks.map((x) => ({ x: x.x, z: x.z, r: LANDMARK_SIZE[x.kind] + 10 })),
+      // A hunting ground is open ground, where you can see what is coming (M19.6).
+      ...site.grounds.map((g) => ({ x: g.x, z: g.z, r: g.r * 0.8 })),
+    ];
+    return (p: { x: number; z: number }) => !keep.some((k) => Math.hypot(p.x - k.x, p.z - k.z) < k.r);
+  }, [site]);
+  const ramp = useMemo(() => toonRamp(), []);
+  const tree = useMemo(() => treeGeometry(land.trees.kind, land.trees.colour), [land]);
+  // The land is wider than the first walks' (M19.2), so there is more of it to grow on.
+  const many = light ? 0.9 : 1.6;
+  const trees = useMemo(() => scatter(land, Math.round(land.trees.count * many), 1, { inWater: land.trees.kind === 'dead' }).filter(clear), [land, clear, many]);
+  const rock = useMemo(() => {
+    // Faceted: every face its own normal, as a hewn stone reads in ink.
+    const g = colourGeometry(new THREE.DodecahedronGeometry(0.9, 0), land.rocks.colour);
+    g.computeVertexNormals();
+    return g;
+  }, [land]);
+  const rocks = useMemo(() => scatter(land, Math.round(land.rocks.count * many), 2, { maxSlope: 1.6 }).filter(clear), [land, clear, many]);
+  const c = land.colours;
+  const skyMaterial = useRef<THREE.MeshBasicMaterial>(null);
+  // Mist and weather are thicker fog: they close the distance in.
+  const fogFar = land.fogFar * (weather.kind === 'mist' ? 1 - weather.strength * 0.45 : weather.kind === 'storm' || weather.kind === 'dust' ? 0.75 : 1);
+  return (
+    <>
+      <color attach="background" args={[c.fog]} />
+      <fog attach="fog" args={[c.fog, 30, fogFar]} />
+      {/* Lit from the hour's sun, low and from one side most of the day, so the banded shading
+          shows the land's shape. Brighter light washed every slope the same chalky green. */}
+      <DayLight land={land} worldSec={worldSec} storm={weather.kind === 'storm'} still={still} sky={skyMaterial} />
+      <Sky land={land} material={skyMaterial} />
+      <Stars land={land} worldSec={worldSec} />
+      <Land land={land} ramp={ramp} />
+      <Water land={land} />
+      {tree && <Scattered geometry={tree} placed={trees} ramp={ramp} outline />}
+      <Scattered geometry={rock} placed={rocks} ramp={ramp} outline tallness={land.rocks.tall ? 2.6 : 1} />
+      <SiteScene site={walker.site} ramp={ramp} />
+      <WildsScene site={walker.site} walker={walker} ramp={ramp} ready={ready} found={found} still={still} />
+      {hunt}
+      <PeopleScene site={walker.site} npcs={people.npcs} props={people.props} walker={walker} still={still} ramp={ramp} onNear={onNear} />
+      <PlayerFigure walker={walker} gender={gender} still={still} ramp={ramp} />
+      {site.fall && <WaterfallScene fall={site.fall} still={still} water={c.water} />}
+      <WeatherScene weather={light ? { ...weather, strength: weather.strength * 0.5 } : weather} still={still} fog={c.fog} ground={walker.ground.height} />
+      <Follow walker={walker} still={still} onMove={onMove} />
+      {!light && <InkPass />}
+    </>
+  );
+}

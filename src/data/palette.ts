@@ -51,7 +51,7 @@ export function rank(i: number, steps: number): string {
 
 /** Bad to good. Used where a value can go either way from neutral. */
 export const VALENCE = {
-  hostile: '#e5726c',
+  hostile: '#e77a75',
   poor: '#e0a03a',
   neutral: '#9aa39f',
   fair: '#8fd3b8',
@@ -71,7 +71,7 @@ export const ELEMENT_COLOR = {
   metal: '#cfd8d4',
   wood: '#8fd3b8',
   water: '#5aa9e6',
-  fire: '#e5726c',
+  fire: '#e77a75',
   earth: '#d8b44a',
   lightning: '#b58cff',
   ice: '#9fe3f5',

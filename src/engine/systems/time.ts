@@ -128,7 +128,10 @@ export function checkDailyReset(g: GameContext, now: number): boolean {
     const task = pool.splice(randInt(s.rng, 0, pool.length - 1), 1)[0];
     tasks.push({ id: task.id, target: task.target(s.player.realm), base: s.stats[task.stat] ?? 0, claimed: false });
   }
-  s.daily = { date: key, fortune, tasks };
+  // Another day in a row if the last one was yesterday; otherwise the count starts again at one.
+  const yesterday = localDateKey(now - 86_400_000);
+  const streak = s.daily.date === yesterday ? (s.daily.streak ?? 1) + 1 : 1;
+  s.daily = { date: key, fortune, tasks, drawn: false, streak };
   const almanac = almanacFor(fortune);
   g.log(`A new day dawns. The almanac reads: ${almanac.name} (${fortune >= 0 ? '+' : ''}${fortune} luck).`, fortune >= 4 ? 'success' : fortune <= -4 ? 'warning' : 'info');
   g.invalidate();

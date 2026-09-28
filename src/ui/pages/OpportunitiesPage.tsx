@@ -74,7 +74,7 @@ function OpportunityCard({ inst }: { inst: OpportunityInstance }) {
         </span>
       </div>
       <div className="muted">{fillText(inst, def.text)}</div>
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))' }}>
+      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(230px, 100%), 1fr))' }}>
         {def.choices.map((choice) => (
           <ChoiceCard key={choice.id} inst={inst} choice={choice} />
         ))}

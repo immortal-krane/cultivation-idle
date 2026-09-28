@@ -13,6 +13,8 @@
     "deploy": "node scripts/deploy.mjs",
     "test": "vitest run",
     "balance": "vitest run scripts/balance-report.test.ts --mode balance",
+    "prompts": "vitest run scripts/art-prompts.test.ts scripts/design-prompts.test.ts --mode prompts",
+    "pacing": "vitest run scripts/pacing-report.test.ts --mode pacing",
     "icons": "node scripts/generate-icons.mjs",
     "art": "node scripts/build-art.mjs",
     "cover": "node scripts/make-cover.mjs",
@@ -29,9 +31,11 @@
     "auth-check": "node scripts/check-auth-settings.mjs"
   },
   "dependencies": {
+    "@react-three/fiber": "^9.8.1",
     "@supabase/supabase-js": "^2.116.0",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "three": "^0.186.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
@@ -39,6 +43,7 @@
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
+    "@types/three": "^0.186.0",
     "@vitejs/plugin-react": "^6.1.1",
     "oxlint": "^1.81.0",
     "sharp": "^0.35.4",

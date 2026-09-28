@@ -440,6 +440,10 @@ export interface DailyState {
   date: string;
   fortune: number;
   tasks: DailyTaskState[];
+  /** Whether today's fortune has been drawn (the card at the top of the page, DailyFortune.tsx). */
+  drawn: boolean;
+  /** Days in a row the game has been opened, counting today. Nothing is lost by breaking it. */
+  streak: number;
 }
 
 export interface TimeState {
@@ -613,6 +617,15 @@ export interface MapState {
   ambushesAvoided: number;
 }
 
+/** What you have found walking the regions yourself (docs/M19_SPEC.md, M19.5). */
+export interface WalkState {
+  /** Gathering spot ("region:index") to the in-game day it was last picked. */
+  picked: Record<string, number>;
+  /** Landmarks reached, and secrets found: once each, for good. */
+  landmarks: string[];
+  secrets: string[];
+}
+
 export interface VeinsState {
   /** Vein id to holder: a sect id, or 'you'. Absent means the original holder. */
   held: Record<string, string>;
@@ -724,6 +737,7 @@ export interface GameState {
   heartDemon: HeartDemonState;
   veins: VeinsState;
   map: MapState;
+  walk: WalkState;
   gu: GuState;
   lineage: LineageState;
   time: TimeState;
@@ -745,11 +759,24 @@ export interface GameState {
 export type ModifierTotals = Record<ModifierKey, number>;
 
 /** What systems need from the Game without importing it (avoids circular deps). */
+/**
+ * One blow in a fight, reported as it happens so the battle screen can show it: the number rising
+ * off whoever was hit, the monster lunging, the ink it dissolves into. Nothing in the engine reads
+ * these back, and they are never saved.
+ */
+export type Blow =
+  | { kind: 'strike'; by: 'you' | 'ally'; amount: number; crit: boolean; technique?: string; element: BaseElement | null }
+  | { kind: 'miss'; by: 'you' | 'foe'; technique?: string }
+  | { kind: 'struck'; amount: number; crit: boolean }
+  | { kind: 'kill'; monsterId: string };
+
 export interface GameContext {
   state: GameState;
   mods(): ModifierTotals;
   invalidate(): void;
   log(text: string, kind?: LogKind): void;
+  /** Optional: a context that does not show fights (the tests, the balance report) can leave it out. */
+  blow?(b: Blow): void;
 }
 
 const newDao = (): DaoProgress => ({ level: 0, percent: 0, epiphany: false, confusionSec: 0 });
@@ -858,6 +885,7 @@ export function createInitialState(seed: number, now: number): GameState {
     heartDemon: { trials: 0, failures: 0, seen: true, lastReport: null },
     gu: { held: [], nextUid: 1, lastFedDay: -1, refined: 0, starved: 0 },
     map: { regionId: HOME_REGION, travellingTo: null, arrivesOnDay: -1, visited: [HOME_REGION], journeys: 0, ambushed: 0, ambushesAvoided: 0 },
+    walk: { picked: {}, landmarks: [], secrets: [] },
     veins: { held: {}, lastDay: -1, lastReclaimDay: -1, seized: 0, lost: 0, defended: 0, totalStones: 0 },
     lineage: {
       masterId: null,
@@ -906,7 +934,7 @@ export function createInitialState(seed: number, now: number): GameState {
     codex: { items: {}, techniques: {}, beasts: {} },
     companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [] },
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },
-    daily: { date: '', fortune: 0, tasks: [] },
+    daily: { date: '', fortune: 0, tasks: [], drawn: true, streak: 1 },
     spiritStones: 0,
     bank: {},
     equipment: { weapon: null, robe: null, treasure: null },

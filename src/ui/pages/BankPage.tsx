@@ -3,7 +3,7 @@ import { ITEMS } from '../../data/items';
 import { REALMS } from '../../data/realms';
 import type { EquipSlot, ItemCategory } from '../../data/types';
 import { MAX_REFINEMENT, REFINE_DROP_FROM, refineCost } from '../../data/crafting';
-import { isBreakthroughOnly, sellBlocker } from '../../engine/systems/inventory';
+import { isBreakthroughOnly } from '../../engine/systems/inventory';
 import { canRefine, refineChance } from '../../engine/systems/refinement';
 import { ModifierList, PageHeader } from '../components';
 import { fmt, pct } from '../format';
@@ -72,7 +72,6 @@ export function BankPage() {
 
   const sel = selected && s.bank[selected] ? ITEMS[selected] : null;
   // A storage ring is a bag, not a shopfront. Say so here rather than letting the button do nothing.
-  const cannotSell = sellBlocker(s);
   const totalValue = Object.entries(s.bank).reduce((sum, [id, q]) => sum + (ITEMS[id]?.sellPrice ?? 0) * q, 0);
   const mismatch = weaponMismatch(s);
 
@@ -194,16 +193,10 @@ export function BankPage() {
                     Comprehend
                   </button>
                 )}
-                {cannotSell ? (
-                  <span className="muted text-sm">{cannotSell} Goods change hands over a counter.</span>
-                ) : (
-                  <>
-                    <button onClick={() => game.sell(sel.id, 1)}>Sell 1</button>
-                    <button className="danger" onClick={() => game.sell(sel.id, s.bank[sel.id])}>
-                      Sell all
-                    </button>
-                  </>
-                )}
+                {/* No selling from the ring. Goods change hands over a market counter, and the
+                    market's own Sell side is the one place that happens — two places to sell the
+                    same thing was one more thing on this screen than it needed. */}
+                <span className="muted text-sm">Sell at a market, under The World.</span>
               </div>
             </>
           )}

@@ -30,13 +30,16 @@ async function enter(page: Page, save?: string) {
   if (await local.isVisible().catch(() => false)) await local.click();
 }
 
+/** Make a cultivator, answering the detail question and stepping past the creation tour. */
 async function createCharacter(page: Page) {
   await enter(page);
   await expect(page.getByRole('heading', { name: 'Who Are You?' })).toBeVisible();
+  await page.getByRole('button', { name: /^Continue with/ }).click();
+  await page.getByRole('button', { name: 'Skip the tour' }).click();
   await page.getByRole('button', { name: /Male/ }).click();
   await page.getByText('Azure Wood Scripture').first().click();
   await page.getByText('Jian Cultivation').first().click();
-  await page.getByLabel('Your name').fill('Test Cultivator');
+  await page.getByRole('textbox', { name: 'Your name' }).fill('Test Cultivator');
   await page.getByRole('button', { name: 'Begin cultivating' }).click();
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
 }
@@ -74,10 +77,12 @@ async function sections(page: Page) {
 
 test.describe('the game opens as you do', () => {
   test('a new cultivator is asked how much they want to see, before anything else', async ({ page }) => {
-    await createCharacter(page);
+    await enter(page);
+    await expect(page.getByRole('heading', { name: 'Who Are You?' })).toBeVisible();
 
-    // First question, first screen. It changes what every page after it looks like, so asking
-    // later would mean the first impression is of an interface nobody chose.
+    // First question, on the creation screen itself. It changes what every page after it looks
+    // like, the creation screen included, so asking later would mean the first impression is of an
+    // interface nobody chose.
     const picker = page.getByRole('dialog');
     await expect(picker.getByText('How much do you want to see?')).toBeVisible();
     for (const name of ['Simple', 'Standard', 'Everything']) {
@@ -88,14 +93,42 @@ test.describe('the game opens as you do', () => {
     expect(await page.evaluate(() => document.documentElement.dataset.detail)).toBe('simple');
   });
 
+  test('character creation walks you through its five choices, and waits for each one', async ({ page }) => {
+    await enter(page);
+    await page.getByRole('button', { name: /^Continue with/ }).click();
+    await expect(page.getByText('Before your first breath')).toBeVisible();
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(page.getByText('Your spiritual root')).toBeVisible();
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+
+    // The manual step waits for a manual — picking the real one, under the dim, is what moves on.
+    await expect(page.getByText('Choose a manual')).toBeVisible();
+    await page.locator('[data-tour="manual"] button.card').first().click();
+    await expect(page.getByText('Choose how you fight')).toBeVisible();
+    await page.locator('[data-tour="path"] button.card').first().click();
+    await expect(page.getByText('Who are you?', { exact: true })).toBeVisible();
+    await page.locator('[data-tour="gender"] button.card').first().click();
+    await expect(page.getByText('And your name')).toBeVisible();
+
+    // And the choices it waited for were actually made.
+    await expect(page.locator('[data-tour="manual"] button.card[aria-pressed="true"]')).toHaveCount(1);
+  });
+
+  test('the creation tour does not come back once it is done', async ({ page }) => {
+    await enter(page);
+    await page.getByRole('button', { name: /^Continue with/ }).click();
+    await page.getByRole('button', { name: 'Skip the tour' }).click();
+    await expect(page.locator('.spotlight')).toHaveCount(0);
+  });
+
   test('the tour points at things, and the thing it points at still works', async ({ page }) => {
     await createCharacter(page);
-    await page.getByRole('button', { name: /^Continue with/ }).click();
 
     // Step one has nothing to point at, so the whole screen dims.
     await expect(page.locator('.spotlight-scrim')).toBeVisible();
     await expect(page.getByText('This is a game about sitting still')).toBeVisible();
-    await page.getByRole('button', { name: 'Next' }).click();
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
 
     // Step two points at the Meditate button: a ring appears, and the real button underneath is
     // still clickable — which is the whole mechanism. Pressing it is what advances the step.
@@ -104,12 +137,18 @@ test.describe('the game opens as you do', () => {
     await expect(meditate).toBeVisible();
     await meditate.click();
     await expect(meditate, 'the highlighted control did nothing when pressed').toHaveText(/Stop meditating/);
+    // Then the next goal, which now that meditation is running names the stage it is filling and
+    // about how long that will take: a real goal, not a placeholder.
+    await expect(page.getByText('What to aim for')).toBeVisible();
+    const goal = page.locator('.next-goal');
+    await expect(goal).toContainText(/Reach|Prepare/);
+    await expect(goal).toContainText(/about|under a minute/);
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(page.getByText('Your body, at a glance')).toBeVisible();
   });
 
   test('the tour can be left at any point, and does not come back', async ({ page }) => {
     await createCharacter(page);
-    await page.getByRole('button', { name: /^Continue with/ }).click();
     await page.getByRole('button', { name: 'Skip the tour' }).click();
     await expect(page.locator('.spotlight')).toHaveCount(0);
 

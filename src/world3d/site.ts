@@ -1,0 +1,565 @@
+import { REGIONS } from '../data/combat';
+import { REGION_MAP_BY_ID } from '../data/map';
+import { SECT_BY_ID } from '../data/sects';
+import { SETTLEMENT_BY_REGION, type SettlementDef, type VenueKind } from '../data/settlements';
+import type { Solid } from './controller';
+import { landFor, type LandProfile } from './regions';
+import { alongSegment, baseHeight, CLEARING, clearingHeight, heightAt, type Pad, type Road, type Shaped } from './terrain';
+import { GROUND_RADIUS } from '../data/hunt';
+import { fallFor, groundsOf, groundSpot, LANDMARK_SIZE, landmarksOf, landmarkSpot, placeSecrets, placeSpots, roadOut, WAYSTONE_RADIUS, wayBearings, type Fall, type GatherSpot, type GroundSpot, type Keep, type LandmarkSpot, type SecretSpot, type Waystone } from './wilds';
+
+/**
+ * What stands in each region, and where (docs/M19_SPEC.md, M19.2).
+ *
+ * A pure layout, like the land: the renderer (SiteScene.tsx) draws what this says, the walking
+ * rules bump into what this says is solid, and the tests walk it. Every region is laid out the
+ * same way, so they can be compared and trusted:
+ *
+ * - **The town** at the centre, on levelled ground, its main street running north from the south
+ *   entrance where you arrive. Its size is its tier: a village of huts, a town with gates at both
+ *   ends, a city behind walls with gatehouses and a cross street. Each venue it has is a building
+ *   of its own, with its signboard, facing the street or the square.
+ * - **The sect** that holds the region, on a plateau to the north, above the town. Its halls are in
+ *   its own colours, and its courtyard holds the thing it is known for: the sword, the bell, the
+ *   cauldron, the star array, the coiled serpent, the blood moon. A road climbs to its gate.
+ * - **What only that region has:** the harbour's pier and boats, the marsh's houses on stilts, the
+ *   wastes' forge chimneys, the battlefield's fallen god, the valley's shrine.
+ * - **The wilds** (M19.5, wilds.ts): roads out to a waystone for each neighbouring region, the
+ *   region's landmarks, its gathering spots and its secrets.
+ *
+ * The town is always on a north-south line through the centre, and nothing solid ever stands on it,
+ * so you can always walk from where you arrive to the sect's courtyard.
+ */
+
+export type PieceKind =
+  | 'house' | 'hut' | 'hall' | 'teahouse' | 'restaurant' | 'auction' | 'stall' | 'pagoda'
+  | 'gate' | 'arch' | 'wall' | 'gatehouse' | 'lantern' | 'pier' | 'boat' | 'chimney' | 'shrine'
+  | 'sword' | 'bell' | 'cauldron' | 'array' | 'serpent' | 'moon' | 'ribs' | 'skull' | 'blade' | 'banner'
+  /** The wilds (M19.5): a waystone at the end of a road out, and the landmarks. */
+  | 'waystone' | 'stele' | 'splitStone' | 'oldTree' | 'deadTree' | 'ruin' | 'statue' | 'stones' | 'pool' | 'crater'
+  | 'swords' | 'jaw' | 'tideBell' | 'furnace' | 'tallBanner'
+  /** Solid but not drawn: the feet of a gate's pillars, a gatehouse's towers, drawn by their gate. */
+  | 'post';
+
+export interface Style {
+  roof: string;
+  wall: string;
+  pillar: string;
+  base: string;
+  /** Thatch and leaves rather than tiles: a village's roofs. */
+  thatch?: boolean;
+}
+
+export interface Piece {
+  kind: PieceKind;
+  x: number;
+  z: number;
+  /** The ground under it, filled in once the land is shaped. */
+  y: number;
+  /** Which way its front faces: 0 faces +z (south), PI faces north. */
+  rot: number;
+  /** Its footprint: width along its front, depth front to back. */
+  w: number;
+  d: number;
+  storeys?: number;
+  style: Style;
+  /** A venue you will be able to walk into (M19.3). */
+  venue?: VenueKind;
+  /** Written on its signboard. */
+  label?: string;
+  /** For a sect's gate: whose emblem hangs on it. */
+  sect?: string;
+  /** Houses on posts over the marsh. */
+  stilts?: boolean;
+  /** The landmark it is (data/explore.ts), where one kind is drawn differently for each. */
+  mark?: string;
+  solid: boolean;
+}
+
+/** A named spot: what the heads-up display tells you you are standing by. */
+export interface Place {
+  name: string;
+  x: number;
+  z: number;
+  /** How close counts as "by it". */
+  r: number;
+  venue?: VenueKind;
+}
+
+/**
+ * Where you go in (M19.3): stand within `r` of it and the prompt offers the way in. In front of a
+ * venue's building, the middle of the market square, the foot of a sect's main hall.
+ */
+export interface Door {
+  x: number;
+  z: number;
+  r: number;
+  /** What is through it: a venue of the town, or the sect's hall. */
+  venue?: VenueKind;
+  sect?: string;
+  /** How the prompt names it: "the Auction House". */
+  name: string;
+}
+
+/** A walkable surface above the ground, like a pier's deck over the water. */
+export interface Deck {
+  x: number;
+  z: number;
+  hw: number;
+  hd: number;
+  rot: number;
+  /** The height of its top. */
+  h: number;
+}
+
+export interface Site {
+  regionId: string;
+  decks: Deck[];
+  doors: Door[];
+  land: LandProfile & Shaped;
+  town: SettlementDef | null;
+  sect: { id: string; x: number; z: number; y: number } | null;
+  pieces: Piece[];
+  solids: Solid[];
+  places: Place[];
+  spawn: { x: number; z: number; facing: number };
+  /** The way from where you arrive to the sect's courtyard, for the tests to walk. */
+  route: { x: number; z: number }[];
+  /** The wilds (M19.5): roads out, landmarks, gathering spots, secrets. */
+  waystones: Waystone[];
+  landmarks: LandmarkSpot[];
+  spots: GatherSpot[];
+  secrets: SecretSpot[];
+  /** Where the region's monsters roam (M19.6). */
+  grounds: GroundSpot[];
+  /** A waterfall down the rim, where the land has one (M19.7). */
+  fall: Fall | null;
+}
+
+/** Half the size of the levelled ground a town stands on, by tier. */
+export const TOWN_RADIUS = { village: 20, town: 30, city: 42 } as const;
+const SECT_RADIUS = 24;
+/** How much higher the sect's plateau stands than the town. */
+const SECT_RISE = 8;
+/** Between the town's edge and the sect's gate: long enough for a road that climbs gently. */
+const SECT_GAP = 24;
+
+const FACE_EAST = Math.PI / 2;
+const FACE_WEST = -Math.PI / 2;
+const FACE_NORTH = Math.PI;
+
+/** The region's building style: grey tiles in the foothills, thatch in the marsh, snow at Frostmarch. */
+const TOWN_STYLE: Record<string, Style> = {
+  azureFoothills: { roof: '#3b4550', wall: '#ece5d3', pillar: '#8f2b22', base: '#8d8a80' },
+  blackwindMarsh: { roof: '#6f6140', wall: '#8a7a5a', pillar: '#4a3a2a', base: '#4a4a40', thatch: true },
+  emberWastes: { roof: '#2e2826', wall: '#9a8270', pillar: '#8a2e1e', base: '#6a5646' },
+  frostpeak: { roof: '#dfe7ec', wall: '#d8cfbd', pillar: '#6f2a22', base: '#8d98a0' },
+  leviathanCoast: { roof: '#2f4656', wall: '#d9d2c0', pillar: '#7a3a2a', base: '#5a5e62' },
+  venomJungle: { roof: '#5e6b3a', wall: '#a08a5c', pillar: '#4a3a22', base: '#4d5648', thatch: true },
+  soulValley: { roof: '#2e2a3a', wall: '#cfc8d8', pillar: '#4a3a5a', base: '#5a526a' },
+  fallenBattlefield: { roof: '#4a3f33', wall: '#b09a70', pillar: '#6a3a22', base: '#6f6150' },
+};
+
+/** Each sect in its own colours. */
+export const SECT_STYLE: Record<string, Style> = {
+  azureCloud: { roof: '#2f5d8f', wall: '#ece9e1', pillar: '#3a5f86', base: '#a7aaa8' },
+  bloodMoon: { roof: '#1d1a1c', wall: '#5b1d1f', pillar: '#8f1f22', base: '#3a3033' },
+  hundredPills: { roof: '#3f6f4f', wall: '#e3d6b8', pillar: '#8a5a2b', base: '#8d8266' },
+  heavenlyThunder: { roof: '#b8912f', wall: '#e8dcc4', pillar: '#8f2b22', base: '#9a948a' },
+  nineStar: { roof: '#22304f', wall: '#d8d4e6', pillar: '#3b3f6b', base: '#6f6c80' },
+  myriadBeast: { roof: '#2f5a3a', wall: '#cdbf9a', pillar: '#5a3b22', base: '#6f6a58' },
+};
+
+/** What each sect's courtyard holds. */
+const SECT_SIGN: Record<string, PieceKind> = {
+  azureCloud: 'sword',
+  bloodMoon: 'moon',
+  hundredPills: 'cauldron',
+  heavenlyThunder: 'bell',
+  nineStar: 'array',
+  myriadBeast: 'serpent',
+};
+
+const VENUE_NAME: Record<VenueKind, string> = {
+  market: 'Market',
+  auction: 'Auction House',
+  restaurant: 'Restaurant',
+  teahouse: 'Teahouse',
+};
+
+/** The kind of building a venue is. The market is a square of stalls, not a building. */
+const VENUE_KIND: Record<Exclude<VenueKind, 'market'>, PieceKind> = {
+  auction: 'auction',
+  restaurant: 'restaurant',
+  teahouse: 'teahouse',
+};
+
+export function piece(kind: PieceKind, x: number, z: number, rot: number, w: number, d: number, style: Style, extra: Partial<Piece> = {}): Piece {
+  return { kind, x, z, y: 0, rot, w, d, style, solid: true, ...extra };
+}
+
+/** A straight wall from one point to another, as one solid piece. */
+function wall(x1: number, z1: number, x2: number, z2: number, style: Style, low = false): Piece {
+  const len = Math.hypot(x2 - x1, z2 - z1);
+  // `storeys: 1` marks a low garden wall (a sect's), rather than a city's rampart.
+  return piece('wall', (x1 + x2) / 2, (z1 + z2) / 2, Math.atan2(x2 - x1, z2 - z1) + Math.PI / 2, len, 1.2, style, low ? { storeys: 1 } : {});
+}
+
+/** The town: its buildings, in the town's own frame (centre at the origin, north along -z). */
+function layTown(town: SettlementDef, style: Style, regionId: string): { pieces: Piece[]; places: Place[] } {
+  const pieces: Piece[] = [];
+  const places: Place[] = [];
+  const R = TOWN_RADIUS[town.tier];
+  const venues = town.venues.filter((v) => v !== 'market') as Exclude<VenueKind, 'market'>[];
+  const hut = town.tier === 'village';
+  const stilts = regionId === 'blackwindMarsh';
+
+  // The market: a square of stalls either side of the street, which runs clear through the middle.
+  if (town.venues.includes('market')) {
+    const stallX = town.tier === 'village' ? 4.5 : 6;
+    const rows = town.tier === 'village' ? [0] : [-4, 4];
+    for (const sx of [-stallX, stallX]) for (const sz of rows) pieces.push(piece('stall', sx, sz, sx < 0 ? FACE_EAST : FACE_WEST, 3, 2, style, { venue: 'market' }));
+    places.push({ name: `${town.name} Market`, x: 0, z: 0, r: 9, venue: 'market' });
+  }
+
+  if (hut) {
+    // A village: an arch at the way in, and huts along a short lane.
+    pieces.push(piece('arch', 0, R - 2, 0, 5, 0.6, style, { solid: false }));
+    for (const x of [-2.2, 2.2]) pieces.push(piece('post', x, R - 2, 0, 0.5, 0.5, style));
+    const slots: [number, number, number][] = [
+      [-8.5, 9, FACE_EAST], [8.5, 9, FACE_WEST], [-8.5, -3, FACE_EAST], [8.5, -3, FACE_WEST], [-8.5, -13, FACE_EAST], [8.5, -13, FACE_WEST],
+    ];
+    slots.forEach(([x, z, rot], i) => {
+      const v = venues[i];
+      pieces.push(piece(v ? VENUE_KIND[v] : 'hut', x, z, rot, 6, 5, style, { venue: v, label: v ? VENUE_NAME[v] : undefined, stilts, storeys: 1 }));
+      if (v) places.push({ name: `${town.name} ${VENUE_NAME[v]}`, x, z, r: 6, venue: v });
+    });
+    return { pieces, places };
+  }
+
+  // A town or a city: gates at both ends of the main street.
+  const walled = town.tier === 'city';
+  if (walled) {
+    const W = R - 2;
+    // The walls, with a gap for the street at north and south, and gatehouses over the gaps.
+    pieces.push(wall(-W, W, -3.6, W, style), wall(3.6, W, W, W, style), wall(-W, -W, -3.6, -W, style), wall(3.6, -W, W, -W, style));
+    pieces.push(wall(-W, -W, -W, W, style), wall(W, -W, W, W, style));
+    for (const z of [W, -W]) {
+      pieces.push(piece('gatehouse', 0, z, 0, 10, 4, style, { solid: false }));
+      for (const x of [-4.4, 4.4]) pieces.push(piece('post', x, z, 0, 1.6, 4, style));
+    }
+  } else {
+    for (const z of [R - 3, -(R - 3)]) pieces.push(piece('gate', 0, z, z > 0 ? 0 : FACE_NORTH, 5.6, 0.7, style, { solid: false }));
+    for (const z of [R - 3, -(R - 3)]) for (const x of [-2.4, 2.4]) pieces.push(piece('post', x, z, 0, 0.7, 0.7, style));
+  }
+
+  // The main street: buildings either side, facing it. The venues take the first slots.
+  const rows = walled ? [34, 24, 13, -13, -24, -34] : [21, 11, -11, -21];
+  const inner = walled ? 10 : 10;
+  const slots: [number, number, number][] = [];
+  for (const z of rows) slots.push([-inner, z, FACE_EAST], [inner, z, FACE_WEST]);
+  const auction = venues.includes('auction');
+  const onStreet = venues.filter((v) => v !== 'auction');
+  slots.forEach(([x, z, rot], i) => {
+    const v = onStreet[i];
+    const kind = v ? VENUE_KIND[v] : 'house';
+    pieces.push(piece(kind, x, z, rot, 7, 7, style, { venue: v, label: v ? VENUE_NAME[v] : undefined, storeys: kind === 'teahouse' ? 2 : 1 }));
+    if (v) places.push({ name: `${town.name} ${VENUE_NAME[v]}`, x, z, r: 7, venue: v });
+  });
+  // The auction house: the great hall on the square's east side, facing west across it.
+  const hallX = walled ? 24 : 15;
+  if (auction) {
+    pieces.push(piece('auction', hallX, 0, FACE_WEST, 12, 9, style, { venue: 'auction', label: VENUE_NAME.auction, storeys: 2 }));
+    places.push({ name: `${town.name} ${VENUE_NAME.auction}`, x: hallX, z: 0, r: 9, venue: 'auction' });
+  } else {
+    pieces.push(piece('hall', hallX, 0, FACE_WEST, 10, 8, style, { storeys: 1 }));
+  }
+  // Across the square, a shrine in a town, a pagoda in a city.
+  pieces.push(walled ? piece('pagoda', -hallX, 0, FACE_EAST, 7, 7, style, { storeys: 5 }) : piece('shrine', -hallX + 1, 0, FACE_EAST, 4, 4, style));
+  if (walled) {
+    // A city's second row of houses, behind the first.
+    for (const z of [34, 22, -22, -34]) for (const [x, rot] of [[-22, FACE_EAST], [22, FACE_WEST]] as const) pieces.push(piece('house', x, z, rot, 8, 8, style));
+    // And the wastes' forges: chimneys among them, glowing at the top.
+    if (regionId === 'emberWastes') for (const [x, z] of [[-30, 28], [30, 28], [-30, -28], [30, -28]]) pieces.push(piece('chimney', x, z, 0, 2.2, 2.2, style));
+  }
+  // Lanterns down the street.
+  for (const z of walled ? [30, 18, 7, -7, -18, -30] : [17, 6, -6, -17]) for (const x of [-3.4, 3.4]) pieces.push(piece('lantern', x, z, 0, 0.3, 0.3, style, { solid: false }));
+  return { pieces, places };
+}
+
+/** The sect: its gate, walls and halls, and its signature in the courtyard, in its own frame. */
+function laySect(sectId: string): Piece[] {
+  const style = SECT_STYLE[sectId] ?? SECT_STYLE.azureCloud;
+  const name = SECT_BY_ID[sectId]?.name ?? 'Sect';
+  const R = SECT_RADIUS - 1;
+  const out: Piece[] = [
+    piece('gate', 0, R - 1, 0, 6.4, 0.8, style, { solid: false, sect: sectId, label: name }),
+    ...[-2.8, 2.8].map((x) => piece('post', x, R - 1, 0, 0.8, 0.8, style)),
+    // A low wall round the compound, open at the gate.
+    wall(-R, R, -3.4, R, style, true), wall(3.4, R, R, R, style, true), wall(-R, -R, R, -R, style, true), wall(-R, -R, -R, R, style, true), wall(R, -R, R, R, style, true),
+    piece('hall', 0, -12, 0, 18, 11, style, { storeys: 2, label: name }),
+    piece('hall', -14, 0, FACE_EAST, 10, 7, style, { storeys: 1 }),
+    piece('hall', 14, 0, FACE_WEST, 10, 7, style, { storeys: 1 }),
+    piece('pagoda', -16, -16, 0, 6, 6, style, { storeys: 5 }),
+    piece(SECT_SIGN[sectId] ?? 'sword', 0, 1, 0, 6, 6, style),
+  ];
+  for (const z of [7, 12, 17]) for (const x of [-3.2, 3.2]) out.push(piece('lantern', x, z, 0, 0.3, 0.3, style, { solid: false }));
+  return out;
+}
+
+/** A point in a piece's own frame (its front along +z), in the region's. */
+function local(x: number, z: number, rot: number, lx: number, lz: number) {
+  return { x: x + lx * Math.cos(rot) + lz * Math.sin(rot), z: z - lx * Math.sin(rot) + lz * Math.cos(rot) };
+}
+
+/**
+ * A landmark's pieces, facing `rot`. What you bump into is its trunk, its plinth, its pillars'
+ * feet; a pool or a crater you can walk into.
+ */
+function layLandmark(kind: LandmarkSpot['kind'], mark: string, x: number, z: number, rot: number, town: Style): Piece[] {
+  // Stone, whatever the town builds in.
+  const style = { ...town, base: '#8a857a' };
+  const main = (k: PieceKind, w: number, d: number, solid = true) => piece(k, x, z, rot, w, d, style, { mark, solid });
+  const post = (lx: number, lz: number, w: number, d: number) => {
+    const at = local(x, z, rot, lx, lz);
+    return piece('post', at.x, at.z, rot, w, d, style);
+  };
+  switch (kind) {
+    case 'stele': return [main('stele', 1.8, 0.8)];
+    case 'splitStone': return [main('splitStone', 4, 3, false), post(-1.2, 0, 1.6, 2.8), post(1.2, 0, 1.6, 2.8)];
+    case 'oldTree': return [main('oldTree', 2.2, 2.2)];
+    case 'deadTree': return [main('deadTree', 1.4, 1.4)];
+    case 'ruin': return [main('ruin', 9, 7, false), ...[[-3.5, -2.5], [3.5, -2.5], [-3.5, 2.5], [3.5, 2.5]].map(([lx, lz]) => post(lx, lz, 1, 1))];
+    case 'statue': return [main('statue', 5, 4.4)];
+    case 'stones': return [main('stones', 14, 14, false), ...[...Array(12).keys()].map((i) => post(Math.sin((i / 12) * Math.PI * 2) * 6, Math.cos((i / 12) * Math.PI * 2) * 6, 1.1, 0.7))];
+    case 'pool': return [main('pool', 12, 12, false)];
+    case 'crater': return [main('crater', 16, 16, false)];
+    case 'swords': return [main('swords', 14, 14, false)];
+    case 'jaw': return [main('jaw', 12, 4, false), post(-5.2, 0, 1.2, 1.2), post(5.2, 0, 1.2, 1.2)];
+    case 'tideBell': return [main('tideBell', 3.4, 3.4)];
+    case 'furnace': return [main('furnace', 4.6, 4.6)];
+    case 'banner': return [main('tallBanner', 0.7, 0.7)];
+    default: return [];
+  }
+}
+
+/** Moves a piece from its town or sect's frame into the region's. */
+function placed(p: Piece, ox: number, oz: number): Piece {
+  return { ...p, x: p.x + ox, z: p.z + oz };
+}
+
+/** The footprint a piece blocks. Walls and posts use their own size; buildings a little inside theirs. */
+function footprint(p: Piece): Solid {
+  const inset = p.kind === 'wall' || p.kind === 'stall' || p.kind === 'post' ? 0 : 0.3;
+  return { x: p.x, z: p.z, hw: p.w / 2 - inset, hd: p.d / 2 - inset, rot: p.rot };
+}
+
+const cache = new Map<string, Site>();
+
+/** A region's layout. The same every visit, and worked out once. */
+export function siteFor(regionId: string): Site {
+  const hit = cache.get(regionId);
+  if (hit) return hit;
+  const land = landFor(regionId);
+  const town = SETTLEMENT_BY_REGION[regionId] ?? null;
+  const style = TOWN_STYLE[regionId] ?? TOWN_STYLE.azureFoothills;
+  const R = town ? TOWN_RADIUS[town.tier] : CLEARING;
+  const groundY = clearingHeight(land);
+  const pieces: Piece[] = [];
+  const places: Place[] = [];
+  const pads: Pad[] = [];
+  const roads: Road[] = [];
+  const decks: Deck[] = [];
+
+  if (town) {
+    const t = layTown(town, style, regionId);
+    pieces.push(...t.pieces);
+    places.push(...t.places);
+    // Level ground a little beyond the town, so you arrive on the flat outside its gate.
+    pads.push({ x: 0, z: 0, r: R + 6, h: groundY, falloff: 12 });
+  }
+
+  // The sect on its plateau to the north, and the road straight up to its gate. (A road that
+  // doubled back on itself bent its own two halves where they ran close, tilting it sideways.)
+  let sect: Site['sect'] = null;
+  const spawnZ = town ? R + 3 : 10;
+  const route: { x: number; z: number }[] = [{ x: 0, z: spawnZ }, { x: 0, z: 0 }, { x: 0, z: -R - 1 }];
+  const heldBy = REGION_MAP_BY_ID[regionId]?.heldBy ?? null;
+  if (heldBy) {
+    const sz = -(R + SECT_GAP + SECT_RADIUS);
+    const sy = groundY + SECT_RISE;
+    sect = { id: heldBy, x: 0, z: sz, y: sy };
+    pads.push({ x: 0, z: sz, r: SECT_RADIUS + 2, h: sy, falloff: 12 });
+    const front = sz + SECT_RADIUS - 1;
+    roads.push({ a: { x: 0, z: -R - 2, h: groundY }, b: { x: 0, z: front + 2, h: sy }, width: 5 });
+    for (const p of laySect(heldBy)) pieces.push(placed(p, 0, sz));
+    places.push({ name: SECT_BY_ID[heldBy]?.name ?? 'The sect', x: 0, z: front, r: 8 });
+    route.push({ x: 0, z: front + 2 }, { x: 0, z: sz + 8 });
+  }
+
+  // What only this region has.
+  if (regionId === 'leviathanCoast' && town) {
+    // The harbour: a stone pier out to the nearest deep water, and boats tied up beside it.
+    let best = { a: 0, r: 0 };
+    for (let a = 0; a < Math.PI * 2 && !best.r; a += Math.PI / 36) {
+      // East or west, never along the street: not across the way you arrive, nor the road north.
+      if (Math.abs(Math.sin(a)) < 0.6) continue;
+      for (let r = R + 4; r < 80; r += 1) {
+        if (baseHeight(land, Math.sin(a) * r, Math.cos(a) * r) < land.waterLevel - 1) {
+          best = { a, r };
+          break;
+        }
+      }
+    }
+    const a = best.r ? best.a : Math.PI / 2;
+    // A road from the town down to the shore, and from there a pier on posts over open water.
+    const shore = Math.max(R + 2, (best.r || R + 10) - 6);
+    const reach = shore + 20;
+    const pierY = land.waterLevel + 0.4;
+    const at = (r: number) => ({ x: Math.sin(a) * r, z: Math.cos(a) * r });
+    const town0 = at(R - 2);
+    const shore0 = at(shore);
+    roads.push({ a: { ...town0, h: groundY }, b: { ...shore0, h: pierY + 0.5 }, width: 3.5 });
+    const x2 = at(reach).x;
+    const z2 = at(reach).z;
+    const mid = at((shore + reach) / 2);
+    const pier = piece('pier', mid.x, mid.z, a, 3.6, reach - shore, style, { solid: false });
+    pieces.push(pier);
+    decks.push({ x: mid.x, z: mid.z, hw: 1.8, hd: (reach - shore) / 2, rot: a, h: pierY + 0.5 });
+    for (const side of [-1, 1]) {
+      const bx = x2 - Math.sin(a) * 6 + Math.cos(a) * side * 4.5;
+      const bz = z2 - Math.cos(a) * 6 - Math.sin(a) * side * 4.5;
+      pieces.push(piece('boat', bx, bz, a, 2.6, 8, style, { solid: true }));
+    }
+    places.push({ name: 'Tidewatch Pier', x: x2, z: z2, r: 8 });
+  }
+  if (regionId === 'fallenBattlefield') {
+    // The fallen god: ribs as tall as halls, a skull, swords and banners of the armies that met here.
+    const gz = -52;
+    pads.push({ x: 4, z: gz, r: 22, h: baseHeight(land, 4, gz), falloff: 14 });
+    for (let i = 0; i < 6; i++) pieces.push(piece('ribs', (i - 2.5) * 5.5, gz, 0, 1.4, 1.4, style, { storeys: i }));
+    pieces.push(piece('skull', 20, gz - 2, -0.5, 9, 8, style));
+    for (let i = 0; i < 14; i++) {
+      const a = i * 2.39996;
+      const r = 26 + (i % 5) * 9;
+      pieces.push(piece(i % 3 === 0 ? 'banner' : 'blade', Math.sin(a) * r, Math.cos(a) * r - 10, a, 0.5, 0.5, style));
+    }
+    places.push({ name: 'The Fallen God', x: 0, z: gz, r: 20 });
+  }
+  if (!town) {
+    // Where you arrive in a land nobody lives in: a wayside shrine.
+    pieces.push(piece('shrine', -6, -4, FACE_EAST, 4, 4, style));
+    places.push({ name: 'Wayside Shrine', x: -6, z: -4, r: 5 });
+  }
+
+  // The wilds (M19.5). First the roads out, each from the edge of the town to a waystone, because
+  // everything else keeps off the roads.
+  const regionOf = (id: string) => REGIONS.find((r) => r.id === id)?.name ?? id;
+  const shapedSoFar = (): LandProfile & Shaped => ({ ...land, pads, roads });
+  const waystones: Waystone[] = [];
+  for (const w of wayBearings(regionId)) {
+    // From just outside the town: a city's walls are square, so a road leaving by a corner starts
+    // further out than one leaving by a side.
+    const from = !town ? CLEARING - 2 : town.tier === 'city' ? (R + 1) / Math.max(Math.abs(Math.sin(w.bearing)), Math.abs(Math.cos(w.bearing))) + 4 : R + 7;
+    roads.push(...roadOut(shapedSoFar(), from, w.bearing, WAYSTONE_RADIUS + 2));
+    const x = Math.sin(w.bearing) * WAYSTONE_RADIUS;
+    const z = Math.cos(w.bearing) * WAYSTONE_RADIUS;
+    // Beside the road's end, facing back down it towards the town.
+    const side = local(x, z, w.bearing + Math.PI, 3.2, 0);
+    pieces.push(piece('waystone', side.x, side.z, w.bearing + Math.PI, 1.4, 0.8, style, { label: regionOf(w.to) }));
+    waystones.push({ to: w.to, x, z, r: 4.5, bearing: w.bearing });
+    places.push({ name: `The road to ${regionOf(w.to)}`, x, z, r: 7 });
+  }
+  // The battlefield's swords and banners are older than its roads: none stand in one.
+  for (let i = pieces.length - 1; i >= 0; i--) {
+    const p = pieces[i];
+    if ((p.kind === 'blade' || p.kind === 'banner') && roads.some((rd) => alongSegment(p.x, p.z, rd.a, rd.b).d < rd.width / 2 + 1)) pieces.splice(i, 1);
+  }
+
+  // Then the landmarks, each on level ground of its own, clear of the roads and of each other.
+  const landmarks: LandmarkSpot[] = [];
+  const keep = (): Keep[] => [
+    ...landmarks.map((l) => ({ x: l.x, z: l.z, r: LANDMARK_SIZE[l.kind] + 22 })),
+    ...waystones.map((w) => ({ x: w.x, z: w.z, r: 10 })),
+    { x: 0, z: spawnZ, r: 20 },
+  ];
+  for (const def of landmarksOf(regionId)) {
+    if (def.kind === 'pier' || def.kind === 'fallenGod') {
+      // Already standing: the region's own layout built it.
+      const at = places.find((p) => p.name === (def.kind === 'pier' ? 'Tidewatch Pier' : 'The Fallen God'));
+      if (at) landmarks.push({ id: def.id, name: def.name, kind: def.kind, x: at.x, z: at.z, r: at.r, rot: 0 });
+      continue;
+    }
+    const solidsSoFar = pieces.filter((p) => p.solid).map(footprint);
+    const at = landmarkSpot(shapedSoFar(), def, solidsSoFar, keep());
+    const size = LANDMARK_SIZE[def.kind];
+    const rot = Math.atan2(-at.x, -at.z);
+    const h = heightAt(shapedSoFar(), at.x, at.z);
+    pads.push({ x: at.x, z: at.z, r: size + 1, h: def.seek === 'shore' ? Math.max(h, land.waterLevel + 0.5) : h, falloff: 8 });
+    pieces.push(...layLandmark(def.kind, def.id, at.x, at.z, rot, style));
+    landmarks.push({ id: def.id, name: def.name, kind: def.kind, x: at.x, z: at.z, r: size + 4, rot });
+    places.push({ name: def.name, x: at.x, z: at.z, r: size + 4 });
+  }
+
+  // Then the hunting grounds (M19.6): open ground away from all of that, and from each other.
+  const grounds: GroundSpot[] = [];
+  for (const def of groundsOf(regionId)) {
+    const solidsSoFar = pieces.filter((p) => p.solid).map(footprint);
+    const keepOut: Keep[] = [
+      ...landmarks.map((l) => ({ x: l.x, z: l.z, r: LANDMARK_SIZE[l.kind] + GROUND_RADIUS * 0.4 })),
+      ...waystones.map((w) => ({ x: w.x, z: w.z, r: GROUND_RADIUS * 0.6 })),
+      ...grounds.map((g) => ({ x: g.x, z: g.z, r: GROUND_RADIUS * 1.6 })),
+      { x: 0, z: spawnZ, r: GROUND_RADIUS + 10 },
+    ];
+    const at = groundSpot(shapedSoFar(), def, solidsSoFar, keepOut);
+    grounds.push({ id: def.id, name: def.name, x: at.x, z: at.z, r: GROUND_RADIUS });
+    places.push({ name: def.name, x: at.x, z: at.z, r: GROUND_RADIUS });
+  }
+
+  // The doors: just in front of each venue's building (and of the sect's main hall), and the
+  // middle of the market square, which you walk into rather than through a door.
+  const doors: Door[] = [];
+  for (const p of pieces) {
+    const inFront = (dist: number) => ({ x: p.x + Math.sin(p.rot) * dist, z: p.z + Math.cos(p.rot) * dist });
+    if (p.venue && p.venue !== 'market') doors.push({ ...inFront(p.d / 2 + 1.6), r: 2.4, venue: p.venue, name: `the ${VENUE_NAME[p.venue]}` });
+    if (p.kind === 'hall' && p.label && sect) doors.push({ ...inFront(p.d / 2 + 1.6), r: 2.6, sect: sect.id, name: `the ${p.label}` });
+  }
+  if (town?.venues.includes('market')) doors.push({ x: 0, z: 0, r: town.tier === 'village' ? 3.5 : 3, venue: 'market', name: `${town.name} Market` });
+  const shaped: LandProfile & Shaped = { ...land, pads, roads };
+  for (const p of pieces) p.y = p.kind === 'pier' ? decks[0].h - 0.5 : heightAt(shaped, p.x, p.z);
+  const solids = pieces.filter((p) => p.solid).map(footprint);
+  // Last, what is found out in the wilds, on the land as it now is.
+  const around: Keep[] = [
+    ...landmarks.map((l) => ({ x: l.x, z: l.z, r: LANDMARK_SIZE[l.kind] + 3 })),
+    ...waystones.map((w) => ({ x: w.x, z: w.z, r: 8 })),
+    { x: 0, z: spawnZ, r: 14 },
+  ];
+  const secrets = placeSecrets(regionId, shaped, solids, around, landmarks, waystones);
+  const spots = placeSpots(regionId, shaped, solids, [...around, ...secrets.map((x) => ({ x: x.x, z: x.z, r: 10 }))]);
+  const fall = fallFor(regionId, shaped, [
+    ...waystones.map((w) => w.bearing),
+    ...(sect ? [Math.PI] : []),
+    ...[...grounds, ...landmarks].map((g) => Math.atan2(g.x, g.z)),
+  ]);
+  const site: Site = {
+    regionId,
+    decks,
+    doors,
+    land: shaped,
+    town,
+    sect,
+    pieces,
+    solids,
+    places,
+    spawn: { x: 0, z: spawnZ, facing: FACE_NORTH },
+    route,
+    waystones,
+    landmarks,
+    spots,
+    secrets,
+    grounds,
+    fall,
+  };
+  cache.set(regionId, site);
+  return site;
+}

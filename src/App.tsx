@@ -43,7 +43,10 @@ import { SettingsPage } from './ui/pages/SettingsPage';
 import { SkillPage } from './ui/pages/SkillPage';
 import { TechniquesPage } from './ui/pages/TechniquesPage';
 import { TimeWidget } from './ui/TimeWidget';
-import { TribulationModal } from './ui/TribulationModal';
+import { NextGoal } from './ui/NextGoal';
+import { DailyFortune } from './ui/DailyFortune';
+import { useNotifyEvents } from './ui/useNotifyEvents';
+import { TribulationScene } from './ui/TribulationScene';
 import { useGame } from './ui/useGame';
 import { OwnSectPage } from './ui/pages/OwnSectPage';
 import { TreasuresPage } from './ui/pages/TreasuresPage';
@@ -58,6 +61,7 @@ import { WorldPage } from './ui/pages/WorldPage';
 import { here as settlementHere } from './engine/systems/settlement';
 import { battlesLeft } from './engine/systems/sectWar';
 import { MartialStagePage } from './ui/pages/MartialStagePage';
+import { sceneArt } from './ui/art/gameArt';
 import { isUnlocked } from './engine/systems/tutorial';
 import { OpeningSequence, PageIntro, RevealModal } from './ui/Guidance';
 
@@ -103,6 +107,7 @@ function pageKey(p: Page): string {
 
 export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   const game = useGame();
+  useNotifyEvents();
   const [page, setPage] = useState<Page>({ id: 'cultivation' });
   // Phone drawer and Chronicle sheet (only visible on narrow screens).
   const [navOpen, setNavOpen] = useState(false);
@@ -227,6 +232,9 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
 
   return (
     <div className={`app ${navOpen ? 'nav-open' : ''} ${logOpen ? 'log-open' : ''}`}>
+      {/* The night on the mountain, faded into the back of every page (art/scenes/cultivation.png).
+          Decorative: behind everything, and faded out at the top where page titles sit. */}
+      {sceneArt('cultivation') && <img className="app-backdrop" src={sceneArt('cultivation')} alt="" aria-hidden="true" />}
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -251,6 +259,11 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
           nav({ id: 'character' }, <PageGlyph name="character" />, 'Character'),
         ])}
 
+        {group('Your Domain', [
+          nav({ id: 'abode' }, <PageGlyph name="abode" />, 'Cave Abode', wants.abode ? DOT : undefined),
+          nav({ id: 'bank' }, <PageGlyph name="storage" />, 'Storage Ring'),
+        ])}
+
         {group('Combat', [
           nav({ id: 'combat' }, <PathGlyph id={s.player.activePath} />, 'Combat', pathLevel(s, s.player.activePath), action?.type === 'combat' || action?.type === 'dungeon'),
           nav({ id: 'techniques' }, <PageGlyph name="techniques" />, 'Techniques'),
@@ -271,11 +284,6 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
           nav({ id: 'lineage' }, <PageGlyph name="lineage" />, 'Master & Disciples', wants.lineage ? DOT : undefined),
         ])}
 
-        {group('Your Domain', [
-          nav({ id: 'abode' }, <PageGlyph name="abode" />, 'Cave Abode', wants.abode ? DOT : undefined),
-          nav({ id: 'bank' }, <PageGlyph name="storage" />, 'Storage Ring'),
-        ])}
-
         {group('Professions', SKILL_ORDER.map((id) =>
           nav(
             { id: 'skill', skill: id },
@@ -293,7 +301,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         ])}
 
         {group('Account', [
-          nav({ id: 'settings' }, <PageGlyph name="settings" />, 'Account & Saves'),
+          nav({ id: 'settings' }, <PageGlyph name="settings" />, 'Settings'),
           nav({ id: 'legal' }, <PageGlyph name="settings" />, 'Policies'),
         ])}
       </nav>
@@ -310,6 +318,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
             {realmStageName(s.player.realm, s.player.stage)}
           </div>
         </div>
+        <NextGoal onGo={(key) => setPage(key.startsWith('skill:') ? { id: 'skill', skill: key.slice(6) as SkillId } : ({ id: key } as Page))} />
         {/* data-tour marks the things the opening walk points at. See src/ui/Spotlight.tsx. */}
         <div className="vitals" data-tour="vitals">
           <Bar ariaLabel="Vitality" kind="hp" value={s.player.hp} max={stats.maxHp} label={`${fmtInt(s.player.hp)} / ${fmtInt(stats.maxHp)}`} tall />
@@ -334,8 +343,12 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
           scroll it with the arrow keys. A page whose content is all locked has no other focusable
           child, and then -1 leaves the region unreachable entirely. */}
       <main className="main" id="main" tabIndex={0}>
+        {/* The day's fortune sticks, on the first visit of each day (ui/DailyFortune.tsx). */}
+        <DailyFortune />
         {/* One paragraph, the first time you stand here, saying what this page is for. */}
         <PageIntro pageKey={pageKey(page)} />
+        {/* Keyed on the page, so arriving somewhere replays the entrance below. See .page-enter. */}
+        <div key={pageKey(page)} className="page-enter">
         {page.id === 'cultivation' && <CultivationPage />}
         {page.id === 'dao' && <DaoPage />}
         {page.id === 'meridians' && <MeridiansPage />}
@@ -344,7 +357,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         {page.id === 'sect' && <SectPage />}
         {page.id === 'martial' && <MartialStagePage />}
         {page.id === 'companions' && <CompanionsPage />}
-        {page.id === 'world' && <WorldPage />}
+        {page.id === 'world' && <WorldPage onGo={(to) => setPage({ id: to })} />}
         {page.id === 'abode' && <AbodePage />}
         {page.id === 'treasures' && <TreasuresPage />}
         {page.id === 'seclusion' && <SeclusionPage />}
@@ -361,9 +374,13 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         {page.id === 'character' && <CharacterPage />}
         {page.id === 'legal' && <LegalPage />}
         {page.id === 'settings' && <SettingsPage />}
+        </div>
       </main>
 
-      <aside className="log-panel" aria-label="Chronicle" role="log" aria-live="off">
+      {/* Focusable, because it scrolls: once the chronicle is longer than the screen, a keyboard
+          has to be able to reach it to scroll it, and on a desktop its one button (Close) is
+          hidden. */}
+      <aside className="log-panel" aria-label="Chronicle" role="log" aria-live="off" tabIndex={0}>
         <div className="section-title" style={{ marginTop: 0 }}>
           Chronicle
           <button className="small log-close" aria-label="Close chronicle" onClick={() => setLogOpen(false)}>
@@ -384,7 +401,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
       {!s.tutorial.opened ? (
         <OpeningSequence />
       ) : game.tribulationReport ? (
-        <TribulationModal />
+        <TribulationScene />
       ) : s.heartDemon.lastReport && !s.heartDemon.seen ? (
         <HeartDemonModal />
       ) : s.seclusion.pendingReport ? (
@@ -478,10 +495,19 @@ function OfflineModal() {
   /* oxlint-enable react/jsx-key */
 
   return (
-    <Modal title="While you were in seclusion…" onClose={() => game.dismissOfflineSummary()}>
-      <div className="muted">
+    <Modal title="While you were away…" onClose={() => game.dismissOfflineSummary()}>
+      {/* The absence as a passage first (engine/systems/away.ts), and the numbers folded beneath it
+          for anyone who wants them. At the simplest level of detail, the passage is all there is. */}
+      <div className="away-story">
+        {o.story.map((line, i) => (
+          <p key={i}>{line}</p>
+        ))}
+      </div>
+      <details className="detail-2 away-numbers">
+        <summary className="muted text-sm">The numbers</summary>
+      <div className="faint text-xs">
         You were away for {duration(o.seconds)}
-        {o.simulatedSeconds < o.seconds && ` (${duration(o.simulatedSeconds)} counted, seclusion cap)`}.
+        {o.simulatedSeconds < o.seconds && ` (${duration(o.simulatedSeconds)} counted)`}.
       </div>
       <div className="kv">
         {rows.map(([label, value]) => (
@@ -491,7 +517,6 @@ function OfflineModal() {
           </Fragment>
         ))}
       </div>
-      {o.defeated && <div className="danger-text">You were defeated and retreated into meditation.</div>}
       {items.length > 0 && (
         <div className="row wrap">
           {items.map(([id, qty]) => (
@@ -502,6 +527,7 @@ function OfflineModal() {
           ))}
         </div>
       )}
+      </details>
       <button className="primary" onClick={() => game.dismissOfflineSummary()}>
         Continue cultivating
       </button>

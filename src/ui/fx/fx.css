@@ -174,3 +174,131 @@
   .fx-title,
   .fx-toast { animation: fx-fade 3.8s ease forwards; }
 }
+
+/* ── Burst ─────────────────────────────────
+   An emblem that blooms, rings out and names the moment. It sits in the upper middle of the screen
+   rather than dead centre, so it never covers the button the player was pressing, and it takes no
+   clicks at all. Each tone is the colour that already means that thing elsewhere: jade for your own
+   progress, gold for a prize, violet for the Dao, crimson for a kill. */
+.fx-burst {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  --tone: var(--gold);
+  --tone-glow: rgba(216, 180, 74, 0.55);
+  animation: fx-burst-out 3s ease forwards;
+}
+/* A pool of shadow behind it, so its name reads over whatever page it lands on: without it the
+   caption sat directly on top of the page's own text and was hard to make out. */
+.fx-burst::before {
+  content: '';
+  position: absolute;
+  inset: -36px -80px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(8, 10, 12, 0.9), rgba(8, 10, 12, 0.72) 55%, transparent);
+}
+.fx-burst.jade { --tone: var(--jade); --tone-glow: rgba(79, 191, 159, 0.55); }
+.fx-burst.violet { --tone: var(--violet); --tone-glow: rgba(181, 140, 255, 0.55); }
+.fx-burst.crimson { --tone: var(--crimson); --tone-glow: rgba(242, 96, 92, 0.55); }
+
+.fx-burst-emblem {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  display: grid;
+  place-items: center;
+}
+.fx-burst-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  font-size: 46px;
+  background: radial-gradient(circle, var(--panel-2) 55%, var(--bg));
+  border: 3px solid var(--tone);
+  box-shadow: 0 0 36px var(--tone-glow), inset 0 0 22px var(--tone-glow);
+  animation: fx-burst-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.fx-burst-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid var(--tone);
+  opacity: 0;
+  animation: fx-burst-ring 1.3s 0.15s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+.fx-burst-ring.late { animation-delay: 0.4s; }
+.fx-burst-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 24px;
+  margin: -12px 0 0 -1.5px;
+  transform-origin: 50% 50%;
+}
+.fx-burst-spark::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: var(--tone);
+  box-shadow: 0 0 8px var(--tone);
+  animation: fx-burst-spark 0.8s 0.12s ease-out both;
+}
+.fx-burst-caption {
+  text-align: center;
+  animation: fx-burst-caption 0.5s 0.2s ease-out both;
+}
+.fx-burst-title {
+  font-family: var(--font-title);
+  font-size: clamp(22px, 5vw, 34px);
+  font-weight: 700;
+  color: var(--tone);
+  text-shadow: 0 0 18px var(--tone-glow), 0 2px 4px #000;
+}
+.fx-burst-sub {
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  text-shadow: 0 1px 3px #000;
+}
+@keyframes fx-burst-pop {
+  0% { transform: scale(0.2) rotate(-25deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+@keyframes fx-burst-ring {
+  0% { transform: scale(0.8); opacity: 0.9; }
+  100% { transform: scale(3); opacity: 0; }
+}
+@keyframes fx-burst-spark {
+  0% { transform: translateY(0) scaleY(0.3); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(-78px) scaleY(1); opacity: 0; }
+}
+@keyframes fx-burst-caption {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes fx-burst-out {
+  0%, 78% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.fx-layer.reduced .fx-burst-ring,
+.fx-layer.reduced .fx-burst-spark { display: none; }
+.fx-layer.reduced .fx-burst-icon,
+.fx-layer.reduced .fx-burst-caption { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .fx-burst-ring,
+  .fx-burst-spark { display: none; }
+  .fx-burst-icon,
+  .fx-burst-caption { animation: none; }
+}

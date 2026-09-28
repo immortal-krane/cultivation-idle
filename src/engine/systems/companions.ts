@@ -366,6 +366,20 @@ export function meetCompanion(g: GameContext, id: string): void {
   g.log(`You have met ${COMPANION_BY_ID[id].name}, ${COMPANION_BY_ID[id].title}.`, 'success');
 }
 
+/**
+ * Meeting a wanderer by walking up to them in the world (docs/M19_SPEC.md, M19.4): the same as the
+ * encounter's "Introduce yourself" - you have met, and they think a little better of you for it.
+ * Rivals need no meeting (the stele introduced you), and nobody is met twice.
+ */
+export const IN_PERSON_AFFINITY = 8;
+export function meetInPerson(g: GameContext, id: string): boolean {
+  const def = COMPANION_BY_ID[id];
+  if (!def || def.kind !== 'wanderer' || g.state.companions.met.includes(id)) return false;
+  meetCompanion(g, id);
+  changeAffinity(g, id, IN_PERSON_AFFINITY);
+  return true;
+}
+
 /** Realm name helper for UI. */
 export function companionRealmLabel(state: GameState, id: string): string {
   const cult = companionCultivation(state, id);

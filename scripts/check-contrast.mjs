@@ -23,7 +23,7 @@ export const contrast = (a, b) => {
 
 // Foreground token, the backgrounds it appears on, and the minimum ratio it must clear.
 // 4.5 for body text, 3 for large text (18px+ or 14px bold) and for UI component boundaries.
-const BACKGROUNDS = ['bg', 'bg-2', 'panel', 'panel-2'];
+const BACKGROUNDS = ['bg', 'bg-2', 'panel', 'panel-2', 'panel-hover'];
 const CHECKS = [
   ['text', BACKGROUNDS, 4.5],
   ['text-dim', BACKGROUNDS, 4.5],
@@ -59,12 +59,16 @@ for (const [fg, bgs, min] of CHECKS) {
 // looked at by this script. The Demonic red shipped at 4.15:1 against a panel, and it took axe on
 // a page the accessibility walk was not visiting to find it. So this reads the source too.
 const SRC = fileURLToPath(new URL('../src', import.meta.url));
-const SURFACES = ['bg', 'bg-2', 'panel', 'panel-2'].filter((k) => vars[k]);
+const SURFACES = ['bg', 'bg-2', 'panel', 'panel-2', 'panel-hover'].filter((k) => vars[k]);
 
 function sources(dir) {
   const out = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
+    // Not src/world3d: its `color:` values are the materials of 3D meshes (ink outlines, robes,
+    // roofs), never text. The walking mode's text is its heads-up display, styled with the same
+    // CSS variables as the rest of the game and audited by e2e/walk.spec.ts.
+    if (entry.isDirectory() && entry.name === 'world3d') continue;
     if (entry.isDirectory()) out.push(...sources(full));
     else if (/\.tsx?$/.test(entry.name) && !/\.test\./.test(entry.name)) out.push(full);
   }
@@ -78,6 +82,18 @@ for (const file of sources(SRC)) {
     if (!dataColours.has(m[1])) dataColours.set(m[1], relative(SRC, file));
   }
 }
+// And every colour in the palette, which is where all of them live now. The palette writes them as
+// bare strings in arrays and objects (`'#9aa39f', // plain`), which the pattern above never matched:
+// for a while after the palette was introduced, this script checked no data colour at all and said
+// so in one quiet line — "0 colour(s) defined in source" — while reporting success. A tag in the
+// Fire colour on a hovered card was below AA the whole time.
+const PALETTE = join(SRC, 'data', 'palette.ts');
+const paletteHex = [...readFileSync(PALETTE, 'utf8').matchAll(/'(#[0-9a-fA-F]{6})'/g)].map((m) => m[1]);
+if (paletteHex.length < 10) {
+  console.log(`FAIL  read only ${paletteHex.length} colours from palette.ts — the check would be looking at nothing`);
+  failed++;
+}
+for (const hex of paletteHex) if (!dataColours.has(hex)) dataColours.set(hex, relative(SRC, PALETTE));
 
 const dataRows = [];
 for (const [hex, where] of dataColours) {

@@ -1,0 +1,687 @@
+import { Canvas } from '@react-three/fiber';
+import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { MONSTERS } from '../data/combat';
+import { SECRET_BY_ID } from '../data/explore';
+import { REALMS } from '../data/realms';
+import { ITEMS } from '../data/items';
+import { SETTLEMENT_BY_REGION } from '../data/settlements';
+import { SKILL_ACTIONS } from '../data/skills';
+import { hasFoundLandmark, hasFoundSecret, spotBlocker, spotRegrowsIn } from '../engine/systems/explore';
+import { burstCost } from '../engine/systems/hunt';
+import { playerStats } from '../engine/stats';
+import { currentRegionId, regionName } from '../engine/systems/map';
+import { calendar } from '../engine/systems/time';
+import { DAY_REAL_SEC } from '../data/time';
+import { weatherAt } from './sky';
+import { pinchZoom } from './touch';
+import { TouchControls } from './TouchControls';
+import { updateSettings, useSettings } from '../platform/settings';
+import { Bar, Modal } from '../ui/components';
+import { AuctionHall } from '../ui/pages/AuctionPage';
+import { SectSheet } from '../ui/pages/PlaceSheet';
+import { MarketVenue, RestaurantVenue, TeahouseVenue } from '../ui/pages/SettlementPanel';
+import { fmtInt } from '../ui/format';
+import { useDialogFocus } from '../ui/useDialogFocus';
+import { useGame } from '../ui/useGame';
+import { inside as inWall, type Mover } from './controller';
+import { LandmarkCard, RegionMapSheet, SecretSheet, WaystoneSheet } from './ExploreSheets';
+import { SEARCH_VERB } from './finds';
+import type { Foe, HerdEvent } from './herd';
+import { HuntField } from './hunting';
+import { HuntScene } from './HuntScene';
+import { heightAt, WALK_RADIUS } from './terrain';
+import { siteFor, type Door, type Place } from './site';
+import { peopleFor, type Npc } from './people';
+import { TalkSheet } from './TalkSheet';
+import { WalkScene } from './WalkScene';
+import { Walker } from './walker';
+import type { GatherSpot, SecretSpot, Waystone } from './wilds';
+import './walk.css';
+
+/**
+ * Walking a region in third person (docs/M19_SPEC.md, M19.1).
+ *
+ * Its own download: the World page imports this lazily, so nobody who never presses Walk fetches
+ * three.js. A full-screen dialog like the tribulation: drawn outside the app's root, which is made
+ * inert behind it; Escape or Leave closes it, and focus goes back to the button that opened it.
+ *
+ * The scene is not the only thing on screen. Where you are, your health and qi, and the controls
+ * are real text, so they can be read out and read at any size.
+ *
+ * Doors (M19.3): standing at a venue's door, or in the market square, or at the foot of the sect's
+ * hall, offers the way in; F, Enter or a click opens the same screen as on the map, over the
+ * scene. While it is open the figure stands still and the venue has the keyboard: Escape closes
+ * the venue, not the walk, and typing in the market's search box does not walk anybody anywhere.
+ *
+ * Exploring (M19.5): the same F gathers at a spot, searches a secret, or reads a waystone, whichever
+ * you are standing at (somebody to talk to comes first, then a door). Walking onto a landmark finds
+ * it. M opens the region's map.
+ *
+ * Hunting (M19.6): J or a click strikes whatever is in reach, K bursts qi into a heavy blow. The
+ * engine rolls every blow and pays every kill; a monster's swing that comes down while you are
+ * still in reach is rolled against you, and one that finds you gone is dodged.
+ *
+ * Phones (M19.8): a thumbstick and buttons (TouchControls.tsx), a drag to turn and a pinch to zoom,
+ * and a lighter drawing (the device setting "Lighter walking mode", on by default on a phone,
+ * switched here too).
+ */
+
+const KEYS: Record<string, 'forward' | 'back' | 'left' | 'right' | 'sprint' | 'jump' | 'turnLeft' | 'turnRight'> = {
+  KeyW: 'forward', ArrowUp: 'forward',
+  KeyS: 'back', ArrowDown: 'back',
+  KeyA: 'left', ArrowLeft: 'left',
+  KeyD: 'right', ArrowRight: 'right',
+  ShiftLeft: 'sprint', ShiftRight: 'sprint',
+  Space: 'jump',
+  KeyQ: 'turnLeft', KeyE: 'turnRight',
+};
+
+const VENUE_TITLE = { market: 'Market', auction: 'Auction House', restaurant: 'Restaurant', teahouse: 'Teahouse' } as const;
+
+/** Near enough to a spot, a secret or a waystone to use it. */
+const REACH = 2.4;
+/** How long gathering by hand takes. */
+const GATHER_MS = 1100;
+
+/** What F would do where you stand, besides talking and doors. */
+type Find = { kind: 'spot'; spot: GatherSpot } | { kind: 'secret'; secret: SecretSpot } | { kind: 'way'; way: Waystone };
+
+function findKey(f: Find | null): string {
+  if (!f) return '';
+  return f.kind === 'spot' ? `spot${f.spot.i}` : f.kind === 'secret' ? f.secret.id : `way${f.way.to}`;
+}
+
+export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?: (page: 'sect' | 'martial') => void }) {
+  const game = useGame();
+  const s = game.state;
+  const settings = useSettings();
+  const regionId = currentRegionId(s);
+  const site = siteFor(regionId);
+  const people = peopleFor(site);
+  const town = SETTLEMENT_BY_REGION[regionId];
+  const still = settings.reducedMotion;
+  // One walk per opening: the region cannot change while you are in it (you cannot travel from here).
+  const [walker] = useState(() => new Walker(site));
+  // The hunt (M19.6): the region's herds, and what you would strike.
+  const [field] = useState(
+    () =>
+      new HuntField(site, (x, z) =>
+        Math.hypot(x, z) > WALK_RADIUS - 2 || (!!site.land.lava && heightAt(site.land, x, z) < site.land.waterLevel + 0.1) || inWall(x, z, site.solids, 0.6),
+      ),
+  );
+  // For the end-to-end tests and for looking round a place while building it: the walker itself.
+  useEffect(() => {
+    if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') Object.assign(window, { __walker: walker, __people: people, __hunt: field });
+  }, [walker, people, field]);
+  // The place you are standing by, if any: named at the bottom of the screen.
+  const [by, setBy] = useState<Place | null>(null);
+  const byRef = useRef<Place | null>(null);
+  // The door you are standing at, and the one you have gone through.
+  const [door, setDoor] = useState<Door | null>(null);
+  const doorRef = useRef<Door | null>(null);
+  const [inside, setInside] = useState<Door | null>(null);
+  // Who you are standing by, and who you are talking to.
+  const [npc, setNpc] = useState<Npc | null>(null);
+  const npcRef = useRef<Npc | null>(null);
+  const [talking, setTalking] = useState<Npc | null>(null);
+  // What else is here to use (M19.5), and what is open: a road's sheet, a secret found, the map.
+  const [find, setFind] = useState<Find | null>(null);
+  const findRef = useRef<Find | null>(null);
+  const [reading, setReading] = useState<Waystone | null>(null);
+  const [opened, setOpened] = useState<string | null>(null);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [landmark, setLandmark] = useState<string | null>(null);
+  const [gathering, setGathering] = useState<GatherSpot | null>(null);
+  const [gathered, setGathered] = useState<string | null>(null);
+  // Anything open over the scene (a venue, a conversation, a sheet) has the keyboard.
+  const busy = !!inside || !!talking || !!reading || !!opened || mapOpen || !!gathering;
+  const insideRef = useRef(false);
+  insideRef.current = busy;
+  const down = useRef(new Set<string>());
+  const dialog = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const helpId = useId();
+  const [webgl, setWebgl] = useState(true);
+  // A finger rather than a mouse: the thumbstick and buttons (M19.8).
+  const [touch] = useState(() => {
+    try {
+      return window.matchMedia('(pointer: coarse)').matches;
+    } catch {
+      return false;
+    }
+  });
+  const light = settings.lightWalk;
+  const stats = playerStats(s, game.mods());
+  const [target, setTarget] = useState<{ uid: number; monsterId: string; hp: number; maxHp: number } | null>(null);
+  const targetRef = useRef<Foe | null>(null);
+  const [fought, setFought] = useState<string | null>(null);
+
+  // The game behind is out of reach while you walk (see TribulationScene for why this comes first).
+  useEffect(() => {
+    const root = document.getElementById('root');
+    if (!root) return;
+    root.inert = true;
+    return () => {
+      root.inert = false;
+    };
+  }, []);
+  useDialogFocus(dialog, onLeave, !busy);
+
+  const enter = (d: Door | null) => {
+    if (!d) return;
+    // Stop where you stand: nothing is held while you are inside.
+    down.current.clear();
+    walker.hold({ forward: 0, right: 0, sprint: false, jump: false });
+    setInside(d);
+  };
+  const talk = (n: Npc) => {
+    down.current.clear();
+    walker.hold({ forward: 0, right: 0, sprint: false, jump: false });
+    setTalking(n);
+  };
+  const stop = () => {
+    down.current.clear();
+    walker.hold({ forward: 0, right: 0, sprint: false, jump: false });
+  };
+  // Gathering by hand: a moment standing still, then what the spot gave. Leaving part-way through
+  // gathers nothing.
+  const gatherTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(gatherTimer.current), []);
+  const gather = (spot: GatherSpot) => {
+    if (spotBlocker(game.state, regionId, spot.i)) return;
+    stop();
+    setGathering(spot);
+    gatherTimer.current = window.setTimeout(() => {
+      const got = game.gatherSpot(regionId, spot.i);
+      setGathering(null);
+      setGathered(got ? `You gather ${got.map((g) => `${g.qty} ${ITEMS[g.itemId]?.name ?? g.itemId}`).join(', ') || 'nothing worth keeping'}.` : null);
+    }, GATHER_MS);
+  };
+  const actOn = (f: Find) => {
+    if (f.kind === 'spot') gather(f.spot);
+    else if (f.kind === 'secret') {
+      if (game.claimSecret(f.secret.id)) {
+        stop();
+        setOpened(f.secret.id);
+      }
+    } else {
+      stop();
+      setReading(f.way);
+    }
+  };
+  // A strike, or a burst: rolled by the engine, landed on whatever is in reach.
+  const strike = (burst: boolean) => {
+    if (field.wait(burst) > 0) return;
+    const t = targetRef.current;
+    if (!t) {
+      walker.strike(null);
+      return;
+    }
+    const r = game.huntStrike(t.monsterId, burst);
+    if (!r) {
+      if (burst) setFought(`A burst needs ${burstCost(game)} qi.`);
+      return;
+    }
+    walker.strike(t);
+    if (field.dealt(t, r, burst)) {
+      const got = game.huntKill(t.monsterId);
+      const name = MONSTERS[t.monsterId]?.name ?? 'It';
+      if (got) setFought(`${name} falls: ${[`${fmtInt(got.stones)} spirit stones`, ...got.items.map((x) => `${x.qty} ${ITEMS[x.itemId]?.name ?? x.itemId}`)].join(', ')}.`);
+    }
+  };
+  const strikeRef = useRef(strike);
+  strikeRef.current = strike;
+  // A monster's swing came down: dodged if you had stepped away, rolled against you if not.
+  const onSwing = (e: HerdEvent) => {
+    const me = walker.mover;
+    if (!e.lands) {
+      field.took(me, null, true);
+      return;
+    }
+    const r = game.huntStruck(e.monsterId);
+    field.took(me, r, false);
+    if (r?.fell) {
+      field.calm();
+      walker.home();
+      setFought(`${MONSTERS[e.monsterId]?.name ?? 'Something'} drives you off. You come to where you arrived.`);
+    }
+  };
+
+  // F: talk to whoever you are standing by, or else go in at the door you are at, or else use
+  // whatever is here to find.
+  const act = () => {
+    if (npcRef.current) talk(npcRef.current);
+    else if (doorRef.current) enter(doorRef.current);
+    else if (findRef.current) actOn(findRef.current);
+  };
+  const enterRef = useRef(act);
+  enterRef.current = act;
+  const mapRef = useRef(() => setMapOpen(true));
+
+  // Keys held, read by the scene every frame. Held keys are cleared if the window loses focus, so
+  // the figure never walks off on its own after an alt-tab.
+  useEffect(() => {
+    const apply = () => {
+      const d = down.current;
+      const has = (want: string) => [...d].some((k) => KEYS[k] === want);
+      walker.hold({
+        forward: (has('forward') ? 1 : 0) - (has('back') ? 1 : 0),
+        right: (has('right') ? 1 : 0) - (has('left') ? 1 : 0),
+        sprint: has('sprint'),
+        jump: has('jump'),
+      });
+    };
+    const onDown = (e: KeyboardEvent) => {
+      // Inside a venue, the keys are the venue's.
+      if (insideRef.current) return;
+      const t = e.target instanceof Element ? e.target : null;
+      if (t?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      // Space and Enter on a focused button still press it; the walking keys work whatever has focus.
+      const onButton = !!t?.closest('button');
+      if ((e.code === 'KeyF' || e.code === 'Enter') && !onButton && (doorRef.current || npcRef.current || findRef.current)) {
+        e.preventDefault();
+        enterRef.current();
+        return;
+      }
+      if (e.code === 'KeyJ' || e.code === 'KeyK') {
+        e.preventDefault();
+        if (!e.repeat) strikeRef.current(e.code === 'KeyK');
+        return;
+      }
+      if (e.code === 'KeyM') {
+        e.preventDefault();
+        down.current.clear();
+        apply();
+        mapRef.current();
+        return;
+      }
+      const role = KEYS[e.code];
+      if (!role) return;
+      if (onButton && (e.code === 'Space' || e.code === 'Enter')) return;
+      e.preventDefault();
+      down.current.add(e.code);
+      apply();
+    };
+    const onUp = (e: KeyboardEvent) => {
+      down.current.delete(e.code);
+      apply();
+    };
+    const clear = () => {
+      down.current.clear();
+      apply();
+    };
+    window.addEventListener('keydown', onDown);
+    window.addEventListener('keyup', onUp);
+    window.addEventListener('blur', clear);
+    // Q and E turn the camera for anybody not using a mouse.
+    let raf = 0;
+    let last = performance.now();
+    const turn = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const d = down.current;
+      const q = [...d].some((k) => KEYS[k] === 'turnLeft');
+      const e = [...d].some((k) => KEYS[k] === 'turnRight');
+      if (q !== e) walker.turn((q ? 1 : -1) * 2.2 * dt);
+      raf = requestAnimationFrame(turn);
+    };
+    raf = requestAnimationFrame(turn);
+    return () => {
+      window.removeEventListener('keydown', onDown);
+      window.removeEventListener('keyup', onUp);
+      window.removeEventListener('blur', clear);
+      cancelAnimationFrame(raf);
+    };
+  }, [walker]);
+
+  // Drag to turn the camera, the wheel to bring it closer or further.
+  const drag = useRef<{ x: number; y: number } | null>(null);
+  // A click that did not drag is a strike (M19.6).
+  const press = useRef<{ x: number; y: number; at: number } | null>(null);
+  // Fingers on the scene (M19.8): one turns the camera, two pinch it nearer or further.
+  const fingers = useRef(new Map<number, { x: number; y: number }>());
+  const spread = () => {
+    const [a, b] = [...fingers.current.values()];
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+  };
+  const onPointerDown = (e: React.PointerEvent) => {
+    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    drag.current = { x: e.clientX, y: e.clientY };
+    // A second finger makes it a pinch, not a tap.
+    press.current = e.button === 0 && fingers.current.size === 1 ? { x: e.clientX, y: e.clientY, at: performance.now() } : null;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    (e.currentTarget as HTMLElement).focus();
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (fingers.current.has(e.pointerId) && fingers.current.size === 2) {
+      const before = spread();
+      fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      walker.zoom(pinchZoom(before, spread()));
+      return;
+    }
+    if (!drag.current) return;
+    const dx = e.clientX - drag.current.x;
+    const dy = e.clientY - drag.current.y;
+    drag.current = { x: e.clientX, y: e.clientY };
+    walker.turn(-dx * 0.006, dy * 0.005);
+  };
+  const onPointerUp = (e: React.PointerEvent) => {
+    fingers.current.delete(e.pointerId);
+    drag.current = null;
+    const p = press.current;
+    press.current = null;
+    if (p && e.type === 'pointerup' && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 6 && performance.now() - p.at < 350 && !insideRef.current) strike(false);
+  };
+  const onWheel = (e: React.WheelEvent) => {
+    walker.zoom(e.deltaY > 0 ? 1.1 : 1 / 1.1);
+  };
+
+  // For the end-to-end tests only: where the figure is.
+  const onMove = (m: Mover) => {
+    if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') (window as unknown as { __walk: Mover }).__walk = m;
+    // Where two places overlap (the market square runs up to the auction house's door), the one
+    // you are most nearly in the middle of.
+    let near: Place | null = null;
+    let best = 1;
+    for (const p of site.places) {
+      const k = Math.hypot(p.x - m.x, p.z - m.z) / p.r;
+      if (k < best) {
+        best = k;
+        near = p;
+      }
+    }
+    if (near !== byRef.current) {
+      byRef.current = near;
+      setBy(near);
+    }
+    const at = site.doors.find((d) => Math.hypot(d.x - m.x, d.z - m.z) < d.r) ?? null;
+    if (at !== doorRef.current) {
+      doorRef.current = at;
+      setDoor(at);
+    }
+    // What else is here: a secret not yet found, a spot, a waystone.
+    const within = (p: { x: number; z: number }, r = REACH) => Math.hypot(p.x - m.x, p.z - m.z) < r;
+    const secret = site.secrets.find((x) => within(x) && !hasFoundSecret(game.state, x.id));
+    const spot = site.spots.find((x) => within(x));
+    const way = site.waystones.find((w) => within(w, w.r));
+    const f: Find | null = secret ? { kind: 'secret', secret } : spot ? { kind: 'spot', spot } : way ? { kind: 'way', way } : null;
+    if (findKey(f) !== findKey(findRef.current)) {
+      findRef.current = f;
+      setFind(f);
+    }
+    // Walking onto a landmark finds it, the first time.
+    for (const l of site.landmarks) {
+      if (within(l, l.r) && !hasFoundLandmark(game.state, l.id) && game.reachLandmark(l.id)) setLandmark(l.id);
+    }
+  };
+
+  const place = town ? `${town.name}, ${regionName(regionId)}` : regionName(regionId);
+  // The hour and the weather (M19.7), from the game's own clock.
+  const cal = calendar(s);
+  const weather = weatherAt(regionId, Math.floor(s.time.worldSec / DAY_REAL_SEC), cal.hour, cal.season, site.land.seed);
+  // What the wilds look like now: which spots have grown back, which secrets are found.
+  const ready = site.spots.map((x) => spotRegrowsIn(s, regionId, x.i) === 0);
+  const found = new Set(s.walk.secrets);
+  // A gathering note fades on its own: it is also in the game's log. So does a fight's.
+  useEffect(() => {
+    if (!gathered) return;
+    const t = window.setTimeout(() => setGathered(null), 5000);
+    return () => window.clearTimeout(t);
+  }, [gathered]);
+  useEffect(() => {
+    if (!fought) return;
+    const t = window.setTimeout(() => setFought(null), 5000);
+    return () => window.clearTimeout(t);
+  }, [fought]);
+
+  // The controls, listed: keys on a computer, fingers on a phone.
+  const help = (
+    <aside className={`walk-hud walk-help ${touch ? 'walk-help-touch' : ''}`} id={helpId} aria-label="Controls">
+      {touch ? (
+        <details>
+          <summary>Controls</summary>
+          <span>Push the stick to walk, all the way to run</span>
+          <span>Drag the scene to turn · pinch to zoom</span>
+          <span>Tap the scene, or Strike, to strike</span>
+          <span>The prompt at the bottom talks, goes in, gathers or searches</span>
+          <LightSwitch light={light} />
+        </details>
+      ) : (
+        <>
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to walk</span>
+          <span><kbd>Shift</kbd> to run · <kbd>Space</kbd> to jump</span>
+          <span>Drag, or <kbd>Q</kbd> <kbd>E</kbd>, to turn · wheel to zoom</span>
+          <span><kbd>F</kbd> to talk, go in, gather or search</span>
+          <span><kbd>M</kbd> for the map of the region</span>
+          <span><kbd>J</kbd> or click to strike · <kbd>K</kbd> to burst</span>
+          <LightSwitch light={light} />
+        </>
+      )}
+    </aside>
+  );
+
+  return createPortal(
+    <div className="walk-mode" ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={helpId}>
+      {/* The scene takes focus first, so the keys move the figure straight away. */}
+      <div
+        className="walk-stage"
+        tabIndex={0}
+        role="application"
+        aria-label={`${place}. The world, drawn around you.`}
+        aria-describedby={helpId}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onWheel={onWheel}
+      >
+        {webgl ? (
+          <Canvas
+            camera={{ fov: 55, near: 0.1, far: 900 }}
+            dpr={light ? 1 : [1, 1.5]}
+            gl={{ antialias: !light }}
+            fallback={<NoWebgl />}
+            onCreated={({ gl }) => {
+              if (!gl.getContext()) setWebgl(false);
+            }}
+          >
+            <WalkScene
+              walker={walker}
+              people={people}
+              gender={s.player.gender === 'female' ? 'female' : 'male'}
+              still={still}
+              ready={ready}
+              found={found}
+              worldSec={() => game.state.time.worldSec}
+              weather={weather}
+              light={light}
+              hunt={
+                <HuntScene
+                  field={field}
+                  walker={walker}
+                  active={!busy}
+                  targetUid={target?.uid ?? null}
+                  onSwing={onSwing}
+                  onTarget={(f) => {
+                    targetRef.current = f;
+                    setTarget(f ? { uid: f.uid, monsterId: f.monsterId, hp: f.hp, maxHp: f.maxHp } : null);
+                  }}
+                />
+              }
+              onMove={onMove}
+              onNear={(n) => {
+                npcRef.current = n;
+                setNpc(n);
+              }}
+            />
+          </Canvas>
+        ) : (
+          <NoWebgl />
+        )}
+      </div>
+
+      <header className="walk-hud walk-top">
+        <div className="walk-where">
+          <h2 id={titleId}>{town ? town.name : regionName(regionId)}</h2>
+          <span className="walk-region">{regionName(regionId)}</span>
+          {/* The hour (by its shichen) and the weather: what the light and the sky are showing. */}
+          <span className="walk-hour">
+            {cal.shichen} · {weather.label}
+          </span>
+          {/* On a phone the list of controls folds away under the place's name, out of the thumbs' way. */}
+          {touch && help}
+        </div>
+        <div className="walk-vitals">
+          <Bar kind="hp" value={s.player.hp} max={stats.maxHp} label={`${fmtInt(s.player.hp)} / ${fmtInt(stats.maxHp)}`} ariaLabel="Health" />
+          <Bar kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtInt(s.player.qi)}`} ariaLabel="Qi" />
+        </div>
+        <button className="walk-map-button" onClick={() => setMapOpen(true)}>
+          Map <kbd>M</kbd>
+        </button>
+        <button className="walk-leave" onClick={onLeave}>
+          Leave <kbd>Esc</kbd>
+        </button>
+      </header>
+
+      {/* Where you are standing: read out as it changes. */}
+      <p className="walk-hud walk-by" role="status">
+        {by ? by.name : ''}
+      </p>
+
+      {/* What F does here: talk, go in, or whatever there is to find. */}
+      {!busy && (npc ? (
+        <button className="walk-hud walk-door" onClick={() => talk(npc)}>
+          Talk to {npc.name} <kbd>F</kbd>
+        </button>
+      ) : door ? (
+        <button className="walk-hud walk-door" onClick={() => enter(door)}>
+          Enter {door.name} <kbd>F</kbd>
+        </button>
+      ) : find ? (
+        <FindPrompt find={find} regionId={regionId} onUse={() => actOn(find)} />
+      ) : null)}
+
+      {gathering && (
+        <div className="walk-hud walk-gathering" role="status">
+          <span>Gathering {SKILL_ACTIONS[gathering.actionId]?.name ?? ''}…</span>
+          <span className="walk-gathering-bar" style={{ animationDuration: `${GATHER_MS}ms` }} />
+        </div>
+      )}
+      <p className="walk-hud walk-toast" role="status">
+        {fought ?? gathered ?? ''}
+      </p>
+
+      {/* What a strike would land on: its name, its rank, what it has left. */}
+      {target && !busy && (
+        <section className="walk-hud walk-target" aria-label="In reach">
+          <div className="spread">
+            <strong>{MONSTERS[target.monsterId]?.name}</strong>
+            <span className="faint text-sm">{REALMS[MONSTERS[target.monsterId]?.realm ?? 0]?.name}</span>
+          </div>
+          <Bar kind="hp" value={target.hp} max={target.maxHp} label={`${fmtInt(target.hp)} / ${fmtInt(target.maxHp)}`} ariaLabel={`${MONSTERS[target.monsterId]?.name} health`} />
+          <span className="walk-target-keys">
+            <kbd>J</kbd> or click to strike · <kbd>K</kbd> to burst ({burstCost(game)} qi)
+          </span>
+        </section>
+      )}
+
+      {landmark && <LandmarkCard id={landmark} onClose={() => setLandmark(null)} />}
+      {reading && <WaystoneSheet way={reading} onClose={() => setReading(null)} onSetOut={onLeave} />}
+      {opened && <SecretSheet id={opened} onClose={() => setOpened(null)} />}
+      {mapOpen && <RegionMapSheet site={site} me={walker.mover} onClose={() => setMapOpen(false)} />}
+
+      {talking && (
+        <TalkSheet
+          npc={talking}
+          onClose={() => setTalking(null)}
+          onGo={(page) => onGo?.(page)}
+          onEnter={
+            talking.venue
+              ? () => {
+                  const d = site.doors.find((x) => x.venue === talking.venue) ?? null;
+                  setTalking(null);
+                  setInside(d);
+                }
+              : undefined
+          }
+        />
+      )}
+
+      {inside?.venue && town && (
+        <Modal title={`${town.name} ${VENUE_TITLE[inside.venue]}`} onClose={() => setInside(null)} wide>
+          {inside.venue === 'market' && <MarketVenue town={town} />}
+          {inside.venue === 'restaurant' && <RestaurantVenue town={town} />}
+          {inside.venue === 'teahouse' && <TeahouseVenue />}
+          {inside.venue === 'auction' && <AuctionHall />}
+        </Modal>
+      )}
+      {inside?.sect && (
+        <SectSheet
+          sectId={inside.sect}
+          region={regionId}
+          painted={false}
+          onClose={() => setInside(null)}
+          onGo={(page) => {
+            if (page === 'sect') onGo?.('sect');
+          }}
+        />
+      )}
+
+      {touch && <TouchControls walker={walker} busy={busy} onStrike={strike} burstCost={burstCost(game)} />}
+
+      {!touch && help}
+    </div>,
+    document.body,
+  );
+}
+
+/** The drawing's weight: lighter for a phone or a slower computer (the same device setting as on Settings). */
+function LightSwitch({ light }: { light: boolean }) {
+  return (
+    <button className="walk-light small" aria-pressed={light} onClick={() => updateSettings({ lightWalk: !light })}>
+      Lighter drawing: {light ? 'on' : 'off'}
+    </button>
+  );
+}
+
+/** What F does at a spot, a secret or a waystone, or why a spot cannot be picked yet. */
+function FindPrompt({ find, regionId, onUse }: { find: Find; regionId: string; onUse: () => void }) {
+  const game = useGame();
+  if (find.kind === 'spot') {
+    const name = SKILL_ACTIONS[find.spot.actionId]?.name ?? 'it';
+    const why = spotBlocker(game.state, regionId, find.spot.i);
+    if (why) {
+      return (
+        <p className="walk-hud walk-door walk-note" role="status">
+          {name}: {why}
+        </p>
+      );
+    }
+    return (
+      <button className="walk-hud walk-door" onClick={onUse}>
+        {find.spot.kind === 'tree' ? 'Cut' : find.spot.kind === 'ore' ? 'Mine' : 'Gather'} {name} <kbd>F</kbd>
+      </button>
+    );
+  }
+  if (find.kind === 'secret') {
+    return (
+      <button className="walk-hud walk-door" onClick={onUse}>
+        {SEARCH_VERB[SECRET_BY_ID[find.secret.id].kind]} <kbd>F</kbd>
+      </button>
+    );
+  }
+  return (
+    <button className="walk-hud walk-door" onClick={onUse}>
+      Read the waystone: to {regionName(find.way.to)} <kbd>F</kbd>
+    </button>
+  );
+}
+
+function NoWebgl() {
+  return (
+    <div className="walk-nowebgl">
+      <p>This browser cannot draw the 3D world (it has no WebGL). Everything else in the game works as before.</p>
+    </div>
+  );
+}

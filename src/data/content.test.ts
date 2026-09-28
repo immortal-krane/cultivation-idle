@@ -147,6 +147,74 @@ describe('the generated art lines up with the data', () => {
     // back to its emoji: the game looked plain rather than broken. This is that test.
     const { artCoverage } = await import('../ui/art/gameArt');
     expect(artCoverage()).toEqual({ paths: [], daos: [], elements: [], regions: [], gu: [] });
+  // Reads every art file: about 1.5 s alone, and several times that when the whole suite runs at once.
+  }, 20_000);
+
+  it('every monster portrait is named for a monster that exists', async () => {
+    // Portraits arrive a few at a time and are named by hand, so the likely failure is a file
+    // called "moonshadowwolfking.png" that the game quietly never shows: a missing portrait falls
+    // back to the emoji and looks merely unfinished rather than broken.
+    const { monsterArtIds, MONSTER_ART_ALIASES } = await import('../ui/art/gameArt');
+    const { MONSTERS } = await import('./combat');
+    const aliasFiles = new Set(Object.values(MONSTER_ART_ALIASES));
+    const orphans = monsterArtIds().filter((id) => !MONSTERS[id] && !aliasFiles.has(id));
+    // And an alias must point from a real monster to a file that exists.
+    for (const [id, file] of Object.entries(MONSTER_ART_ALIASES)) {
+      expect(MONSTERS[id], `alias for ${id}, which is not a monster`).toBeDefined();
+      expect(monsterArtIds(), `alias for ${id} names ${file}, which is not in art/monsters/`).toContain(file);
+    }
+    expect(orphans, 'portraits in art/monsters/ whose name matches no monster id').toEqual([]);
+  });
+});
+
+describe('character portraits', () => {
+  it('every portrait is named for someone in the game: a companion, or the player', async () => {
+    // The same failure as the monsters: a misnamed file is a portrait nobody ever sees.
+    const { portraitArtIds, playerPortraitId } = await import('../ui/art/gameArt');
+    const { COMPANION_BY_ID } = await import('./companions');
+    const players = new Set([playerPortraitId('male'), playerPortraitId('female')]);
+    const orphans = portraitArtIds().filter((id) => !COMPANION_BY_ID[id] && !players.has(id));
+    expect(orphans, 'portraits in art/portraits/ whose name matches nobody').toEqual([]);
+  });
+});
+
+describe('sect emblems', () => {
+  it('every emblem is named for a sect that exists', async () => {
+    const { sectArtIds } = await import('../ui/art/gameArt');
+    const { SECT_BY_ID } = await import('./sects');
+    expect(sectArtIds().filter((id) => !SECT_BY_ID[id]), 'emblems in art/sects/ whose name matches no sect').toEqual([]);
+  });
+});
+
+describe('the world map painting', () => {
+  // The same guard as the meridian body: the map's dots are measured onto one painting. A new one
+  // is not shipped until they are re-measured (scripts/build-art.mjs), and this says so.
+  it('is the one its places were measured on, or the new one still needs measuring', async () => {
+    const { existsSync, readFileSync } = await import('node:fs');
+    const { createHash } = await import('node:crypto');
+    const path = 'art/world/world-map.png';
+    if (!existsSync(path)) return;
+    const sha = createHash('sha256').update(readFileSync(path)).digest('hex');
+    const measured = JSON.parse(readFileSync('src/data/worldMapChart.json', 'utf8')).sha256;
+    expect(sha, 'art/world/world-map.png is a new map: re-measure src/data/worldMap.ts on it, then update src/data/worldMapChart.json').toBe(measured);
+  });
+});
+
+describe('art held back for being wrong', () => {
+  // scripts/held-art.json: a woman's portrait drawn as a man is kept but not shipped. Checked against
+  // what `npm run art` actually wrote, so a hold that stops working fails here.
+  it('never reaches the game while the held file is still the one there', async () => {
+    const { existsSync, readFileSync } = await import('node:fs');
+    const { createHash } = await import('node:crypto');
+    const held = JSON.parse(readFileSync('scripts/held-art.json', 'utf8')).held as Record<string, { why: string; sha256: string }>;
+    expect(Object.keys(held).length).toBeGreaterThan(0);
+    for (const [path, { why, sha256 }] of Object.entries(held)) {
+      expect(why, `${path} is held with no reason given`).toBeTruthy();
+      const master = `art/${path}`;
+      if (!existsSync(master) || createHash('sha256').update(readFileSync(master)).digest('hex') !== sha256) continue;
+      const shipped = `src/assets/art/${path.replace(/\.png$/, '.webp')}`;
+      expect(existsSync(shipped), `${master} is held (${why}) but was shipped as ${shipped}`).toBe(false);
+    }
   });
 });
 

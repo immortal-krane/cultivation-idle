@@ -1,12 +1,17 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { ITEMS } from '../data/items';
 import { GRADE_INFO } from '../data/manuals';
 import { ELEMENT_INFO } from '../data/roots';
 import type { Element, TechniqueGrade } from '../data/types';
 import { CloudDivider } from './art/Art';
 import { describeModifier, fmt } from './format';
+import { useDialogFocus } from './useDialogFocus';
 
-export function Bar(props: { value: number; max: number; kind?: 'hp' | 'qi' | 'gold' | 'violet'; label?: ReactNode; tall?: boolean; ariaLabel?: string }) {
+/**
+ * `trail`: a paler copy of the fill that follows it down a moment later, so a hit shows how much it
+ * took before the bar settles — for the bars where each hit matters (a fight, a tribulation).
+ */
+export function Bar(props: { value: number; max: number; kind?: 'hp' | 'qi' | 'gold' | 'violet'; label?: ReactNode; tall?: boolean; ariaLabel?: string; trail?: boolean }) {
   const ratio = props.max > 0 ? Math.max(0, Math.min(1, props.value / props.max)) : 0;
   // A progressbar must have a name. When the visible label is plain text it serves as one; a bar with no name at all
   // is decoration beside text that already says the same thing, so it stays out of the accessibility tree.
@@ -20,45 +25,46 @@ export function Bar(props: { value: number; max: number; kind?: 'hp' | 'qi' | 'g
       aria-valuenow={name ? Math.round(ratio * 100) : undefined}
       aria-label={name}
     >
+      {props.trail && <div className="trail" style={{ width: `${ratio * 100}%` }} />}
       <div className="fill" style={{ width: `${ratio * 100}%` }} />
       {props.label !== undefined && <div className="label">{props.label}</div>}
     </div>
   );
 }
 
-const FOCUSABLE = 'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
-export function Modal(props: { title: string; onClose?: () => void; children: ReactNode }) {
+/**
+ * `wide` is for a dialog that holds a whole place rather than a question — a town's market, the
+ * almanac. `art` makes it a scene: the painting (the town's region) fills a wide frame at full
+ * strength, and the dialog is a narrower column down one side of it, so a town opened from the map
+ * looks like somewhere rather than a form. It was once a faint wash behind a full-width dialog,
+ * which hid most of the painting behind the panels and scrolled the rest away.
+ */
+export function Modal(props: { title: string; onClose?: () => void; children: ReactNode; wide?: boolean; art?: string }) {
   const dialog = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  const { onClose } = props;
+  useDialogFocus(dialog, props.onClose);
 
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
-    dialog.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && onClose) {
-        onClose();
-        return;
-      }
-      if (e.key !== 'Tab' || !dialog.current) return;
-      const items = [...dialog.current.querySelectorAll<HTMLElement>(FOCUSABLE)];
-      if (!items.length) return;
-      const [first, last] = [items[0], items[items.length - 1]];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      previous?.focus?.();
-    };
-  }, [onClose]);
+  const body = (
+    <div
+      className={`modal panel ${props.wide && !props.art ? 'modal-wide' : ''} ${props.art ? 'has-art' : ''}`}
+      ref={dialog}
+      onClick={(e) => e.stopPropagation()}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+    >
+      <div className="spread">
+        <h2 id={titleId}>{props.title}</h2>
+        {props.onClose && (
+          <button className="small" onClick={props.onClose} aria-label="Close">
+            ✕
+          </button>
+        )}
+      </div>
+      {props.children}
+    </div>
+  );
 
   return (
     <div
@@ -68,17 +74,15 @@ export function Modal(props: { title: string; onClose?: () => void; children: Re
          the only way out. */
       onClick={props.onClose}
     >
-      <div className="modal panel" ref={dialog} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby={titleId}>
-        <div className="spread">
-          <h2 id={titleId}>{props.title}</h2>
-          {props.onClose && (
-            <button className="small" onClick={props.onClose} aria-label="Close">
-              ✕
-            </button>
-          )}
+      {props.art ? (
+        // The painting is scenery, not part of the dialog: clicking it neither closes nor focuses.
+        <div className="modal-stage" onClick={(e) => e.stopPropagation()}>
+          <img className="modal-art" src={props.art} alt="" aria-hidden="true" />
+          {body}
         </div>
-        {props.children}
-      </div>
+      ) : (
+        body
+      )}
     </div>
   );
 }

@@ -1,0 +1,514 @@
+ASCENDANT DAO - THE INTERFACE KIT AND THE PAGE HEADERS
+=======================================================
+
+Written by `npm run prompts` from the game data. Do not edit by hand: the pieces are in
+scripts/design-prompts.test.ts and the page scenes in scripts/design-looks.ts.
+The look was agreed on the World mockup: https://claude.ai/artifact/2RvFUWzcGrjV7U4pfCWSgg
+
+HOW TO USE
+
+1. Open a NEW ChatGPT conversation. Paste the KIT STYLE block below on its own and wait for
+   it to confirm. Every kit piece after it goes into that SAME conversation, one per message.
+2. Download each as PNG and save it under the exact file name shown (make the folder if it
+   is not there). Ask again if a piece has text in it, a shadow outside it, or a background
+   where it should be transparent.
+3. After the kit, paste the HEADER STYLE block into the same conversation, then the headers.
+4. Run `npm run art`, and tell Claude which pieces you added: the game uses each one as it
+   arrives, and draws its own stand-in until then.
+
+Pieces marked STRETCH are stretched by the game in the middle, keeping the corners: if one
+comes back with ornament in the middle of an edge, ask for it again with the middle plain.
+Pieces marked TILE are repeated side by side: if a seam or a dark edge shows, ask again.
+
+
+===============================================================================
+KIT STYLE - PASTE THIS FIRST, ON ITS OWN
+===============================================================================
+
+I am making the interface art for a Chinese xianxia cultivation video game called Ascendant Dao.
+I will ask for many pieces, one per message, and every one must share the style below exactly, so
+they fit together as one set.
+
+THE LOOK: a blend of Tale of Immortal (鬼谷八荒) and Where Winds Meet.
+- Materials: dark lacquered wood, thin lines of aged gold, cloud-scroll (xiangyun) ornaments,
+  aged parchment and rice paper, silk brocade, red cinnabar seal stamps, touches of jade.
+- Elegant and restrained, never busy: most of each piece is plain, and ornament lives at the
+  corners and the ends, the way a fine scroll mounting or a lacquer box is decorated.
+- Palette, exactly: lacquer black #111617 to #1b2122; aged gold #c9a24a, highlights #f1d68a;
+  jade #4fae8a; cinnabar red #a8342a; parchment #e6d9bb; ink black #0b0d0e.
+- Drawn crisp and flat, straight on, with no perspective and no tilt, lit evenly from the top
+  left. Fine detail in the gold, a little wear and grain in the lacquer and paper.
+
+TECHNICAL, for every piece unless I say otherwise:
+- Transparent background around the piece: nothing outside its edge.
+- No text, letters, numbers or calligraphy of any kind (the game writes its own).
+- No drop shadow outside the piece; the game adds its own.
+- Square corners on the canvas; the piece itself fills the canvas edge to edge unless I say.
+
+NEVER: text, watermarks, signatures, photographs, 3D renders, glossy plastic, neon, Japanese or
+Western motifs, gems stuck everywhere.
+
+Confirm you understand and wait for my first piece.
+
+
+===============================================================================
+PART 1 - THE INTERFACE KIT (17 pieces)
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/ui/panel-frame.png   (STRETCH)
+WHERE: The frame round every panel and card.
+-------------------------------------------------------------------------------
+
+Lacquer panel frame. 1024x1024.
+A rectangular panel of dark lacquer with a thin aged-gold line inset a little from its edge and a second, fainter gold line inside that. At each of the four corners, a small gold cloud-scroll (xiangyun) ornament curling into the corner, no bigger than the outer 110 pixels. The long edges between the corners are plain gold lines only. The whole middle is plain dark lacquer with a faint grain.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/ui/corner-ornament.png
+WHERE: The cloud-scroll corner, placed by the game on panels of any size.
+-------------------------------------------------------------------------------
+
+Corner ornament. 512x512.
+A single gold cloud-scroll (xiangyun) corner ornament for the TOP-LEFT corner of a frame: two thin gold lines meeting at a right angle in the top-left, with a curling cloud motif where they meet, filling about the top-left 60% of the canvas. Everything else transparent.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/ui/plaque.png   (STRETCH)
+WHERE: The plaques that name towns on the map, and headings on cards.
+-------------------------------------------------------------------------------
+
+Name plaque. 1536x512.
+A horizontal nameplate of dark lacquer framed by a thin gold border, with a small gold diamond ornament at the centre of each short end, set half outside the plate. The middle is plain dark lacquer for text. Keep the ornaments inside the outer 160 pixels at each end.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/ui/button.png   (STRETCH)
+WHERE: Every ordinary button.
+-------------------------------------------------------------------------------
+
+Button plate. 1024x384.
+A button plate: a flat rectangle of dark lacquer with a slightly raised gold edge, the corners cut at a small angle, a very subtle lighter sheen along the top edge. Plain in the middle for text.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/ui/button-jade.png   (STRETCH)
+WHERE: The main action on a screen (Set out, Buy, Breakthrough).
+-------------------------------------------------------------------------------
+
+Button plate, jade. 1024x384.
+The same button plate as before, but the lacquer is deep jade green (#16342a to #1f4a3a) with the same gold edge.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/ui/button-cinnabar.png   (STRETCH)
+WHERE: A dangerous or final action (Fight, Release, Leave the sect).
+-------------------------------------------------------------------------------
+
+Button plate, cinnabar. 1024x384.
+The same button plate as before, but the lacquer is deep cinnabar red (#5a1a15 to #7a2a1f) with the same gold edge.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/ui/tab-brush.png
+WHERE: Behind the page you are on, in the side menu.
+-------------------------------------------------------------------------------
+
+Current-page brush stroke. 1024x256.
+One horizontal brush stroke of cinnabar-red ink, laid down fast with a dry brush: heavy and wet at the left, thinning and breaking into dry streaks towards the right, fading out by the right edge. Nothing else.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/ui/divider.png
+WHERE: Under page titles and between sections.
+-------------------------------------------------------------------------------
+
+Divider. 2048x128.
+A long horizontal divider: a thin line of aged gold with a gentle brush-like swell, a small gold diamond in the exact centre, the line fading out towards both ends.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/ui/parchment.png   (TILE)
+WHERE: The Chronicle scroll, the market’s shelves, and every parchment surface.
+-------------------------------------------------------------------------------
+
+Parchment. 1024x1024.
+A texture of aged parchment (#e6d9bb): soft fibres, faint stains, the lightest foxing, even in tone all over. It must TILE SEAMLESSLY: the left edge continues into the right and the top into the bottom, with no border, no vignette and no dark corners. Opaque, not transparent.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/ui/rice-paper.png   (TILE)
+WHERE: A faint grain over the dark backgrounds.
+-------------------------------------------------------------------------------
+
+Rice paper. 1024x1024.
+A texture of handmade rice paper seen close: long pale fibres in a warm off-white, very even in tone. It must TILE SEAMLESSLY with no border or vignette. Opaque.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/ui/silk.png   (TILE)
+WHERE: The mounting round the world map and paintings.
+-------------------------------------------------------------------------------
+
+Silk brocade. 1024x1024.
+A texture of dark silk brocade for scroll mounting: a deep brown-maroon ground (#2b2320) woven with a small repeating pattern of gold cloud motifs, subtle and low in contrast. It must TILE SEAMLESSLY with no border or vignette. Opaque.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/ui/scroll-roller.png
+WHERE: The rollers at the ends of the map and the Chronicle.
+-------------------------------------------------------------------------------
+
+Scroll roller. 1536x256.
+A horizontal wooden scroll roller: a round rod of dark polished rosewood running the full width, with a gold cap on each end. Seen straight on, side view.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/ui/seal.png
+WHERE: The red seals beside titles; the game letters them itself.
+-------------------------------------------------------------------------------
+
+Seal stamp. 512x512.
+A square red cinnabar seal impression on paper, as if stamped by hand: a strong red square with a thin border line inside its edge, slightly uneven ink with small gaps where the paper shows through. The inside is EMPTY: no characters, one even red.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/ui/medallion.png
+WHERE: The round markers for towns on the world map; the game puts the icon in the middle.
+-------------------------------------------------------------------------------
+
+Map medallion. 512x512.
+A round medallion: a ring of aged gold with a fine band of tiny studs, a thin dark lacquer rim inside it, and a plain dark lacquer centre. Straight on, perfectly round, filling 90% of the canvas.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/ui/bar-frame.png   (STRETCH)
+WHERE: Round the health, qi and progress bars.
+-------------------------------------------------------------------------------
+
+Health and qi bar frame. 1536x192.
+A long, thin horizontal bar frame: a dark lacquer channel with a thin gold edge, the two ends capped with small gold ornamental tips. The inside of the channel is plain dark, for the game to fill.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/ui/cloud-motif.png
+WHERE: Decoration in empty corners and behind headings.
+-------------------------------------------------------------------------------
+
+Cloud motif. 1024x512.
+A single auspicious cloud (xiangyun) motif in aged gold line work, curling spirals, elegant and symmetrical.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/ui/ink-mountains.png
+WHERE: The faint mountains at the foot of the side menu.
+-------------------------------------------------------------------------------
+
+Ink mountains. 1536x512.
+A band of far mountains painted in ink wash: two or three ridges of soft grey-green ink, the nearer ones darker, fading into mist at the top. The bottom edge solid, the top fading to transparent.
+
+
+===============================================================================
+HEADER STYLE - PASTE THIS ON ITS OWN BEFORE THE HEADERS
+===============================================================================
+
+A second set now, in the SAME conversation but a different style: wide cinematic paintings for the
+top of each page of the game.
+
+THE LOOK: Where Winds Meet and Naraka: Bladepoint, painted as Chinese ink-wash meets cinematic
+concept art.
+- Layered mountains, cliffs and architecture in mist; depth through layers of haze.
+- Dramatic light: warm sunlight, lanterns or qi-glow against cool blue-grey mist.
+- Rich detail at the focal point, dissolving into loose ink wash and bare paper at the edges.
+- Colours rich but never saturated or neon; the game's palette is dark ink, aged gold, jade and
+  cinnabar red, so let those colours lead.
+
+FRAMING, for every one:
+- Landscape, 1536x1024. The game shows a wide band across the top of a page: roughly the middle
+  45% of the picture's height, full width. Keep the subject inside that middle band.
+- The page title sits over the LEFT third, so keep the left third quieter (sky, mist, soft forms)
+  and put the focal point in the centre or right.
+- Figures, where there are any, are small in the scene and seen from behind or at a distance: no
+  faces in close-up.
+
+NEVER: text, letters, calligraphy, signatures, watermarks, frames, borders, UI, photorealism,
+Japanese motifs.
+
+Confirm you understand and wait for my first header.
+
+
+===============================================================================
+PART 2 - THE PAGE HEADERS (24 pages, then 12 skills)
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/cultivation.png
+WHERE: the top of the Cultivation page
+-------------------------------------------------------------------------------
+
+Header for "Cultivation". Same style and framing as the others.
+A lone cultivator seated in meditation on a flat rock at the edge of a cliff above a sea of cloud, at dawn; faint threads of golden qi drawn in towards them from the sunrise, pines clinging to the cliff, far peaks rising out of the mist.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/meridians.png
+WHERE: the top of the Meridians page
+-------------------------------------------------------------------------------
+
+Header for "Meridians". Same style and framing as the others.
+A quiet stone chamber lit by one lantern, a bronze acupuncture figure on a stand beside open bamboo scrolls of meridian charts, faint blue lines of qi glowing along the figure, incense smoke curling up.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/dao.png
+WHERE: the top of the Dao page
+-------------------------------------------------------------------------------
+
+Header for "Dao". Same style and framing as the others.
+A vast still lake at night reflecting the sky, a great faint yin-yang of mist turning slowly over the water, eight trigrams glinting as stars around it, a single pavilion on the shore.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/physique.png
+WHERE: the top of the Physique page
+-------------------------------------------------------------------------------
+
+Header for "Physique". Same style and framing as the others.
+A body cultivator training under a thundering waterfall, the water striking bare shoulders, steam rising, a gorge of dark wet rock and hanging vines, sunlight cutting through the spray.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/gu.png
+WHERE: the top of the Gu Cultivation page
+-------------------------------------------------------------------------------
+
+Header for "Gu Cultivation". Same style and framing as the others.
+A dim jungle grotto where jars of glazed clay stand on moss-covered shelves, a few luminous insects drifting like lanterns between them, roots hanging from the ceiling, green light filtering down.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/seclusion.png
+WHERE: the top of the Seclusion page
+-------------------------------------------------------------------------------
+
+Header for "Seclusion". Same style and framing as the others.
+A hermitage cave mouth high on a snowy mountain, a stone door half sealed with talismans, a single lamp glowing inside, snow falling softly over pines, the valley far below lost in mist.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/character.png
+WHERE: the top of the Character page
+-------------------------------------------------------------------------------
+
+Header for "Character". Same style and framing as the others.
+A cultivator’s study at dusk: a low desk with brush, ink stone and an open record of their life, a sword on its rack, a window open onto terraced mountains turning gold.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/abode.png
+WHERE: the top of the Cave Abode page
+-------------------------------------------------------------------------------
+
+Header for "Cave Abode". Same style and framing as the others.
+A cave abode carved into a cliff above a waterfall, wooden balconies and round moon doors set into the rock, a small herb garden on a ledge, spirit cranes circling, warm light in the windows.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/bank.png
+WHERE: the top of the Storage Ring page
+-------------------------------------------------------------------------------
+
+Header for "Storage Ring". Same style and framing as the others.
+A jade storage ring floating over an open palm, and within its glow, as if seen through it, a boundless hall of shelves, chests, scrolls and treasures fading into mist.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/combat.png
+WHERE: the top of the Combat page
+-------------------------------------------------------------------------------
+
+Header for "Combat". Same style and framing as the others.
+Two cultivators clashing in mid-air over a misty gorge, sword qi and a fist of force meeting in a burst of light, cloaks streaming, broken rocks and leaves flung outward, storm clouds behind.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/techniques.png
+WHERE: the top of the Techniques page
+-------------------------------------------------------------------------------
+
+Header for "Techniques". Same style and framing as the others.
+A secret manual library: scrolls and jade slips on towering shelves, one scroll unrolled on a lectern with the silhouette of a sword form drawn in glowing ink rising off the page.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/opportunities.png
+WHERE: the top of the Opportunities page
+-------------------------------------------------------------------------------
+
+Header for "Opportunities". Same style and framing as the others.
+A hidden valley glimpsed through a crack in a cliff: a glowing spirit fruit tree beside a spring, ancient ruins half swallowed by green, a shaft of golden light falling on it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/treasures.png
+WHERE: the top of the Treasures page
+-------------------------------------------------------------------------------
+
+Header for "Treasures". Same style and framing as the others.
+A treasury vault of dark stone: a flame, a pearl and a mirror floating each above its own plinth, glowing in their own colours, cloud-patterned pillars receding into shadow.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/world.png
+WHERE: the top of the The World page
+-------------------------------------------------------------------------------
+
+Header for "The World". Same style and framing as the others.
+Seen from a high pass at dawn: range after range of mountains in mist stretching to the sea, a river threading through, towns and sect halls as small warm lights on the slopes.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/sect.png
+WHERE: the top of the Sects page
+-------------------------------------------------------------------------------
+
+Header for "Sects". Same style and framing as the others.
+The gates of a great sect on a mountaintop: a towering paifang gate, a thousand stone steps rising through the clouds, halls with sweeping roofs above, disciples as tiny figures on the stairs.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/ownSect.png
+WHERE: the top of the My Sect page
+-------------------------------------------------------------------------------
+
+Header for "My Sect". Same style and framing as the others.
+A young sect’s hall under construction on a green hillside at sunset: scaffolding, new red pillars and a fresh signboard not yet hung, a few disciples looking out over the valley they will guard.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/martial.png
+WHERE: the top of the Martial Stage page
+-------------------------------------------------------------------------------
+
+Header for "Martial Stage". Same style and framing as the others.
+A great round stone arena on a mountain summit ringed by banners of every sect, crowds on the tiers, two duellists facing each other in the centre under a clear sky.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/companions.png
+WHERE: the top of the Dao Companion page
+-------------------------------------------------------------------------------
+
+Header for "Dao Companion". Same style and framing as the others.
+Two cultivators seated back to back under a blossoming peach tree beside a moonlit pond, their qi intertwining as a faint ribbon of light, petals drifting on the water.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/lineage.png
+WHERE: the top of the Master & Disciples page
+-------------------------------------------------------------------------------
+
+Header for "Master & Disciples". Same style and framing as the others.
+An old master teaching a young disciple a sword form in a courtyard at first light, both mid-movement in the same pose, a plum tree in bloom, morning mist over the roof tiles.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/legacy.png
+WHERE: the top of the Legacy page
+-------------------------------------------------------------------------------
+
+Header for "Legacy". Same style and framing as the others.
+An ancestral hall at night: rows of memorial tablets lit by candles, incense smoke rising, and through the open doors the stars wheeling over the mountains.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/achievements.png
+WHERE: the top of the Achievements page
+-------------------------------------------------------------------------------
+
+Header for "Achievements". Same style and framing as the others.
+A cliff face carved with a stele of great deeds, each name cut into the stone, a cultivator looking up at it at sunset, banners snapping in the wind.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/codex.png
+WHERE: the top of the Codex page
+-------------------------------------------------------------------------------
+
+Header for "Codex". Same style and framing as the others.
+A scholar’s pavilion of illustrated bestiaries and herbals, pages spread open showing painted beasts and plants, specimens in jars, brushes and a magnifying crystal on the desk.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/settings.png
+WHERE: the top of the Settings page
+-------------------------------------------------------------------------------
+
+Header for "Settings". Same style and framing as the others.
+A quiet tea table on a veranda looking out on a misty garden: a clay teapot, a guqin, and a folded letter, rain dripping from the eaves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/legal.png
+WHERE: the top of the Policies page
+-------------------------------------------------------------------------------
+
+Header for "Policies". Same style and framing as the others.
+A sect’s archive of sealed documents: scrolls tied with red cord, a ledger open beside a seal and a pot of cinnabar paste, soft light from a paper window.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/skill-herbGathering.png
+WHERE: the top of the Herb Gathering page
+-------------------------------------------------------------------------------
+
+Header for "Herb Gathering". Same style and framing as the others.
+A gatherer with a woven basket among terraced slopes of glowing spirit herbs in morning mist, dew on the leaves, a waterfall in the distance.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/skill-mining.png
+WHERE: the top of the Mining page
+-------------------------------------------------------------------------------
+
+Header for "Mining". Same style and framing as the others.
+A mine shaft opening onto a cavern of veins of glowing blue and green spirit crystal, a lantern on a pick handle, carts on wooden rails.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/skill-woodcutting.png
+WHERE: the top of the Spirit Woodcutting page
+-------------------------------------------------------------------------------
+
+Header for "Spirit Woodcutting". Same style and framing as the others.
+An ancient forest of enormous pale-barked spirit trees, a woodcutter’s axe in a stump, shafts of light and floating seeds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/skill-divination.png
+WHERE: the top of the Divination page
+-------------------------------------------------------------------------------
+
+Header for "Divination". Same style and framing as the others.
+A star-reading tower at night: an armillary sphere, turtle shells and yarrow stalks on a table, the sky full of constellations.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/skill-farming.png
+WHERE: the top of the Spirit Farming page
+-------------------------------------------------------------------------------
+
+Header for "Spirit Farming". Same style and framing as the others.
+Spirit rice paddies in terraced steps down a valley, water shining in the sunset, a farmer in a straw hat among glowing stalks.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/skill-beastTaming.png
+WHERE: the top of the Beast Taming page
+-------------------------------------------------------------------------------
+
+Header for "Beast Taming". Same style and framing as the others.
+A young spirit beast curled on a mossy rock beside a tamer offering its food, eggs in a nest of warm stones, a forest glade.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/skill-alchemy.png
+WHERE: the top of the Alchemy page
+-------------------------------------------------------------------------------
+
+Header for "Alchemy". Same style and framing as the others.
+An alchemist’s pavilion: a bronze pill furnace with jade flames inside, herbs drying from the rafters, pills glowing in a dish.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/skill-forging.png
+WHERE: the top of the Artifact Forging page
+-------------------------------------------------------------------------------
+
+Header for "Artifact Forging". Same style and framing as the others.
+A forge in the side of a volcano: an anvil throwing sparks, a half-made sword glowing orange, molten metal pouring from a crucible.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/skill-talismans.png
+WHERE: the top of the Talisman Crafting page
+-------------------------------------------------------------------------------
+
+Header for "Talisman Crafting". Same style and framing as the others.
+A desk of yellow talisman paper and cinnabar ink, a brush mid-stroke, finished talismans lifting off the table and glowing.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/skill-formations.png
+WHERE: the top of the Formations page
+-------------------------------------------------------------------------------
+
+Header for "Formations". Same style and framing as the others.
+A formation master planting array flags on a mountaintop, glowing lines linking them into a great circle of light across the ground at dusk.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/skill-cuisine.png
+WHERE: the top of the Spirit Cuisine page
+-------------------------------------------------------------------------------
+
+Header for "Spirit Cuisine". Same style and framing as the others.
+A mountain kitchen: steam rising from bamboo steamers, a wok over fire, spirit ingredients laid out on a board, lanterns outside.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/skill-puppetry.png
+WHERE: the top of the Puppetry page
+-------------------------------------------------------------------------------
+
+Header for "Puppetry". Same style and framing as the others.
+A puppet workshop: wooden and jade puppets hanging on strings, one half-assembled on the bench, gears and talismans, lamplight.

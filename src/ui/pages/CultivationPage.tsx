@@ -74,18 +74,17 @@ export function CultivationPage() {
         </button>
       </PageHeader>
 
-      <div className="two-col">
-        <div className="col stack-4">
-          <CirculationPanel />
-          <BasePanel />
-          {isLastStage(s) && s.circulation.phase === 'stabilize' && <BreakthroughPanel />}
-          <AscensionPanel />
-        </div>
-        <div className="col stack-4">
-          <CultivatorPanel />
-          <EffectsPanel />
-          <PillsPanel />
-        </div>
+      {/* One column, in the order the page is used: circulate, watch the base fill, reach for the
+          effects and pills that speed it, then break through. The painting that used to sit here
+          is now the backdrop behind the whole game (see .app-backdrop in layout.css). */}
+      <div className="col stack-4 cultivation-column">
+        <CirculationPanel />
+        <BasePanel />
+        <EffectsPanel />
+        <PillsPanel />
+        {isLastStage(s) && s.circulation.phase === 'stabilize' && <BreakthroughPanel />}
+        <AscensionPanel />
+        <CultivatorPanel />
       </div>
     </div>
   );
@@ -477,20 +476,27 @@ function PillsPanel() {
     const pill = ITEMS[id]?.pill;
     return pill && !isBreakthroughOnly(pill) && !(pill.heal && !pill.buff && !pill.purity);
   });
+  // A fold, closed by default like every other in the game, with the count in its summary so a
+  // shut panel still says whether there is anything inside it.
   return (
-    <section className="panel col">
-      <h3>Cultivation Pills</h3>
-      {pills.length === 0 && <div className="faint">Refine pills with Alchemy to support your cultivation.</div>}
-      {pills.map((id) => (
-        <div key={id} className="spread">
-          <span title={ITEMS[id].description}>
-            {ITEMS[id].icon} {ITEMS[id].name} <span className="faint">×{s.bank[id]}</span>
-          </span>
-          <button className="small" onClick={() => game.usePill(id)}>
-            Consume
-          </button>
-        </div>
-      ))}
-    </section>
+    <details className="panel venue">
+      <summary>
+        <span className="venue-title">Cultivation Pills</span>
+        <span className="faint text-xs">{pills.length === 0 ? 'none held' : `${pills.length} kind${pills.length === 1 ? '' : 's'} held`}</span>
+      </summary>
+      <div className="col stack-2">
+        {pills.length === 0 && <div className="faint">Refine pills with Alchemy to support your cultivation.</div>}
+        {pills.map((id) => (
+          <div key={id} className="spread">
+            <span title={ITEMS[id].description}>
+              {ITEMS[id].icon} {ITEMS[id].name} <span className="faint">×{s.bank[id]}</span>
+            </span>
+            <button className="small" onClick={() => game.usePill(id)}>
+              Consume
+            </button>
+          </div>
+        ))}
+      </div>
+    </details>
   );
 }

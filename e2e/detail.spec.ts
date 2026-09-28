@@ -228,7 +228,7 @@ test.describe('how much of itself the interface shows', () => {
     // opening walk — the same three choices either way.
     await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
     await dismissAway(page);
-    await go(page, 'Account & Saves');
+    await go(page, 'Settings');
     const simple = page.getByRole('button', { name: /^Simple/ });
     await expect(simple).toBeVisible();
     await simple.click();
@@ -240,12 +240,21 @@ test.describe('how much of itself the interface shows', () => {
     expect(await page.evaluate(() => document.documentElement.dataset.detail), 'the choice did not survive a reload').toBe('simple');
   });
 
-  test('an existing player keeps the interface they have been using', async ({ page }) => {
-    // A settings file written before this feature existed has no `detail` in it, and it belongs to
-    // somebody who has been playing the full interface for weeks. Quietly cutting it down would be
-    // the same mistake as taking their pages away.
-    await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ masterVolume: 0.5, muted: true })), SETTINGS);
-    await enter(page);
-    expect(await page.evaluate(() => document.documentElement.dataset.detail), 'an established player was cut down to Standard').toBe('full');
+  test('Standard is the default, for a newcomer and for a settings file that predates the choice', async ({ page }) => {
+    // Deliberately NOT through `enter`: its init script writes detail 3 on every navigation, which
+    // would decide this test's answer for it. An earlier version of this test did exactly that and
+    // passed no matter what the game did.
+    await page.addInitScript(
+      ([k, v, sk]) => {
+        localStorage.setItem(k, v);
+        localStorage.setItem(sk, JSON.stringify({ masterVolume: 0.5, muted: true }));
+      },
+      [KEY, save(), SETTINGS] as const,
+    );
+    await page.goto('/');
+    const local = page.getByRole('button', { name: 'Play on this device' });
+    if (await local.isVisible().catch(() => false)) await local.click();
+    await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
+    expect(await page.evaluate(() => document.documentElement.dataset.detail)).toBe('standard');
   });
 });

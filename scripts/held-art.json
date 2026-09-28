@@ -1,0 +1,25 @@
+{
+  "note": "Masters that are kept but not shipped, each by its exact fingerprint: the game shows its own drawn stand-in instead. Replace the file and the new one ships by itself (the fingerprint no longer matches). Read by scripts/build-art.mjs; listed as REDO in art/PORTRAIT-PROMPTS.txt.",
+  "held": {
+    "portraits/player-female.png": {
+      "why": "came out as a young man, a near-copy of player-male.png",
+      "sha256": "f085fc445ac0f93c2dab3533b9f9c2a073a52342f870974006fdeecb1a1b614a"
+    },
+    "portraits/jiangWanyin.png": {
+      "why": "written as a woman, came out as a man",
+      "sha256": "0209d2bd10d43637bbbb2bfcf24b102e5ce7775ac307af17cdc2b16a95fc4a39"
+    },
+    "portraits/lanRuoxi.png": {
+      "why": "written as a woman, came out as a man",
+      "sha256": "930825261077b2c40851683398ae9221625977eb5613dd5b77f75a3b01d50aa5"
+    },
+    "portraits/tangShuang.png": {
+      "why": "written as a woman, came out as a man",
+      "sha256": "1343c81e944c7990b712f43b7ac063d69be021f377eac10d2132624e9e4b123f"
+    },
+    "portraits/weiZhaoyan.png": {
+      "why": "written as a woman, came out as a man",
+      "sha256": "92d26ac67b7873e3cd3e8088e87e1b7e531c59139d984c023975ae103645367e"
+    }
+  }
+}

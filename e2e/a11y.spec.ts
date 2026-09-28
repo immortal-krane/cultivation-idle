@@ -32,23 +32,30 @@ async function createCharacter(page: Page) {
   // Without cloud accounts the game offers a local save first.
   await page.getByRole('button', { name: 'Play on this device' }).click();
   await expect(page.getByRole('heading', { name: 'Who Are You?' })).toBeVisible();
+
+  // Before anything else on the creation screen: how much to show, then a walk through the five
+  // choices. Both are the first interface anybody sees, so both are audited, not trusted.
+  const picker = page.getByRole('button', { name: /^Continue with/ });
+  await expect(picker).toBeVisible();
+  await audit(page, 'detail question');
+  await picker.click();
+  await expect(page.getByText('Before your first breath')).toBeVisible();
+  await audit(page, 'creation tour');
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(page.locator('.spotlight-ring')).toBeVisible();
+  await audit(page, 'creation tour, pointing at the spirit root');
+  await page.getByRole('button', { name: 'Skip the tour' }).click();
   await audit(page, 'character creation');
 
   await page.getByRole('button', { name: /Male/ }).click();
   await page.getByText('Azure Wood Scripture').first().click();
   // The martial path is chosen at creation now, and nothing begins without it.
   await page.getByText('Jian Cultivation').first().click();
-  await page.getByLabel('Your name').fill('Test Cultivator');
+  await page.getByRole('textbox', { name: 'Your name' }).fill('Test Cultivator');
   await page.getByRole('button', { name: 'Begin cultivating' }).click();
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
 
-  // A new cultivator meets two things before the game: the detail question and the spotlight tour.
-  // Both are the first interface anybody sees, and both are audited here rather than trusted.
-  const picker = page.getByRole('button', { name: /^Continue with/ });
-  if (await picker.isVisible().catch(() => false)) {
-    await audit(page, 'detail question');
-    await picker.click();
-  }
+  // Then the game's own walk, pointing at the Meditate button and the sidebar.
   const tour = page.getByRole('button', { name: 'Skip the tour' });
   if (await tour.isVisible().catch(() => false)) {
     await audit(page, 'spotlight tour');
@@ -107,6 +114,11 @@ test.describe('accessibility', () => {
     // The list used to be hand-written and held eleven of the twenty-five pages, while the test was
     // named "every main screen". Enumerating the sidebar instead means a page added later is
     // audited the day it is added rather than the day somebody remembers to add it here.
+    //
+    // Thirty-five pages, each fully audited, is a long test by design: alone it takes 30s on a
+    // desktop and 45s on a phone, and in the parallel suite it ran past the 60s default. The
+    // budget is raised for this test only, rather than the audit made cheaper.
+    test.setTimeout(180_000);
     await createCharacter(page);
     await audit(page, 'cultivation');
     await openEverything(page);
@@ -120,7 +132,8 @@ test.describe('accessibility', () => {
       const menu = await openNav(page);
       const item = menu.getByRole('button').nth(i);
       const label = (await item.innerText()).split(/\r?\n/)[0].trim() || `item ${i}`;
-      await item.scrollIntoViewIfNeeded();
+      // No separate scroll step: the sidebar re-renders every game tick, and a handle scrolled into
+      // view can be a detached node by the time it is clicked. click() scrolls, and re-resolves.
       await item.click();
       await audit(page, label);
     }
@@ -143,7 +156,7 @@ test.describe('accessibility', () => {
     await expect(page.locator('#main')).toBeFocused();
 
     // Dialogs close on Escape and hand focus back to the button that opened them.
-    await (await openNav(page)).getByRole('button', { name: 'Account & Saves' }).click();
+    await (await openNav(page)).getByRole('button', { name: 'Settings' }).click();
     const opener = page.getByRole('button', { name: 'Privacy' }).first();
     await opener.click();
     const dialog = page.getByRole('dialog');
@@ -152,6 +165,26 @@ test.describe('accessibility', () => {
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await expect(opener).toBeFocused();
+  });
+
+  test('a place opened from the world map passes, venue by venue', async ({ page }) => {
+    // The sheets have a painting behind them and hold the whole of a town, so they are audited as
+    // they are actually seen: open, and on each of their venues in turn.
+    await createCharacter(page);
+    await openEverything(page);
+    await (await openNav(page)).getByRole('button', { name: 'The World' }).click();
+    await page.getByRole('button', { name: /you are here/ }).click();
+    const sheet = page.getByRole('dialog');
+    await expect(sheet).toBeVisible();
+    await audit(page, 'your town, opened from the map');
+    const tabs = sheet.getByRole('tablist', { name: /^Places in/ });
+    if ((await tabs.count()) > 0) {
+      const n = await tabs.getByRole('tab').count();
+      for (let i = 0; i < n; i++) {
+        await tabs.getByRole('tab').nth(i).click();
+        await audit(page, `your town, venue ${i + 1}`);
+      }
+    }
   });
 
   test('the treasure tabs are all reachable and labelled', async ({ page }) => {
@@ -168,7 +201,7 @@ test.describe('accessibility', () => {
     // Axe only sees what is on screen. Anything behind a button was never audited until this test,
     // which is how two unlabelled textareas survived a passing suite.
     await createCharacter(page);
-    await (await openNav(page)).getByRole('button', { name: 'Account & Saves' }).click();
+    await (await openNav(page)).getByRole('button', { name: 'Settings' }).click();
 
     await expect(page.getByLabel('Paste an export string')).toBeVisible();
     await page.getByRole('button', { name: 'Generate export string' }).click();

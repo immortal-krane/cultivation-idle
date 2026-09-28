@@ -1,0 +1,412 @@
+/* Walking a region (src/world3d/WalkMode.tsx). The scene fills the screen; the heads-up display is
+   real text laid over it, on dark ink so it reads over any sky. */
+.walk-mode {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: #0b0e10;
+  color: var(--text);
+}
+.walk-stage {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+.walk-stage:active { cursor: grabbing; }
+.walk-stage:focus-visible { box-shadow: inset 0 0 0 3px var(--jade); }
+.walk-stage canvas { display: block; }
+
+.walk-hud {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+.walk-hud > * { pointer-events: auto; }
+.walk-top {
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: 14px 18px;
+  background: linear-gradient(180deg, rgba(8, 10, 12, 0.78), transparent);
+}
+.walk-where h2 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 22px;
+  color: #f6e7bd;
+  text-shadow: 0 1px 3px #000;
+}
+.walk-region {
+  font-size: var(--text-sm);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  text-shadow: 0 1px 2px #000;
+}
+.walk-vitals {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: min(260px, 30vw);
+  margin-left: auto;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  background: rgba(14, 17, 19, 0.82);
+}
+.walk-leave {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(14, 17, 19, 0.88);
+}
+.walk-by {
+  left: 50%;
+  bottom: 22px;
+  margin: 0;
+  transform: translateX(-50%);
+  font-family: var(--font-title);
+  font-size: 20px;
+  color: #f6e7bd;
+  text-shadow: 0 1px 3px #000, 0 0 12px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+}
+.walk-by:empty { display: none; }
+/* The way in: a button over the scene, just above where the place is named. */
+.walk-door {
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  font-family: var(--font-title);
+  font-size: 17px;
+  color: #f6e7bd;
+  background: rgba(14, 17, 19, 0.9);
+  border: 1px solid var(--gold);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+  pointer-events: auto;
+}
+.walk-door:hover { border-color: var(--jade); }
+.walk-help {
+  left: 18px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: rgba(14, 17, 19, 0.82);
+  border: 1px solid var(--border);
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+}
+.walk-mode kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  margin: 0 2px;
+  padding: 0 5px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85em;
+  text-align: center;
+}
+.walk-nowebgl {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+}
+
+/* Talking to somebody (TalkSheet.tsx): their face beside what they say. */
+.talk-head {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+.talk-head > :first-child { flex: none; }
+.talk-line {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.talk-scene {
+  margin: 0;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--text-dim);
+}
+
+/* A narrow screen: the controls panel takes the bottom-left corner, so the prompt and the place's
+   name sit above it rather than under it (the prompt could not be pressed on a phone). */
+@media (max-width: 760px) {
+  .walk-door { bottom: 150px; max-width: calc(100vw - 32px); }
+  .walk-by { bottom: 124px; font-size: 16px; }
+  .walk-help { left: 12px; right: 12px; bottom: 12px; }
+}
+
+/* Exploring (M19.5, ExploreSheets.tsx) */
+.walk-map-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(14, 17, 19, 0.88);
+}
+/* A spot that cannot be picked yet says why, in the prompt's place, but is not a button. */
+.walk-note {
+  font-family: inherit;
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+  border-color: var(--border-strong);
+  margin: 0;
+}
+.walk-gathering {
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  min-width: 220px;
+  background: rgba(14, 17, 19, 0.9);
+  border: 1px solid var(--jade);
+  border-radius: var(--radius);
+  color: #f6e7bd;
+  font-family: var(--font-title);
+}
+.walk-gathering-bar {
+  display: block;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--jade);
+  transform-origin: left center;
+  animation: walk-fill linear forwards;
+}
+@keyframes walk-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .walk-gathering-bar { animation: none; }
+}
+.walk-toast {
+  left: 50%;
+  bottom: 120px;
+  transform: translateX(-50%);
+  margin: 0;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  background: rgba(14, 17, 19, 0.88);
+  color: var(--text);
+  text-align: center;
+}
+.walk-toast:empty { display: none; }
+
+/* A landmark found: its name and story, at the top of the screen, under the heads-up display. */
+.walk-found {
+  top: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(520px, calc(100vw - 32px));
+}
+.walk-found-card {
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  background: rgba(14, 17, 19, 0.92);
+  border: 1px solid var(--gold);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+}
+.walk-found-eyebrow {
+  font-size: var(--text-sm);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.walk-found-card h3 {
+  margin: 4px 0 6px;
+  font-family: var(--font-title);
+  font-size: 22px;
+  color: #f6e7bd;
+}
+.walk-found-card p { margin: 0 0 6px; line-height: 1.55; }
+.walk-found-dao { color: var(--jade); font-size: var(--text-sm); }
+
+.walk-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9em, 1fr));
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-3) 0;
+}
+.walk-facts dt { font-size: var(--text-sm); color: var(--text-dim); }
+.walk-facts dd { margin: 0; }
+.walk-gains { margin: var(--space-2) 0 var(--space-3); padding-left: 1.2em; }
+
+/* The region's map: the picture beside the lists that say what is on it. */
+.walk-map {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.walk-map-svg {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #0b0d0e;
+}
+.walk-map-label {
+  font-size: 8px;
+  font-family: var(--font-title);
+  fill: #fff6dc;
+  paint-order: stroke;
+  stroke: #0b0d0e;
+  stroke-width: 2.4px;
+}
+.walk-map-mark {
+  font-size: 8px;
+  font-weight: 700;
+  fill: #fff6dc;
+}
+.walk-map-lists { max-height: 70vh; overflow: auto; }
+.walk-map-lists h3 { margin: 0 0 var(--space-1); font-size: 16px; }
+.walk-map-lists ul { margin: 0 0 var(--space-3); padding-left: 1.1em; line-height: 1.5; }
+@media (max-width: 760px) {
+  .walk-map { grid-template-columns: 1fr; }
+  .walk-gathering { bottom: 150px; }
+  .walk-toast { bottom: 200px; }
+  .walk-found { top: 76px; }
+}
+
+/* Hunting (M19.6): what a strike would land on, under the vitals. */
+.walk-target {
+  top: 84px;
+  right: 18px;
+  width: min(300px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: rgba(14, 17, 19, 0.9);
+  border: 1px solid var(--hp);
+}
+.walk-target strong { font-family: var(--font-title); color: #f6e7bd; }
+.walk-target-keys { font-size: var(--text-sm); color: var(--text-dim); }
+@media (max-width: 760px) {
+  .walk-target { top: auto; bottom: 250px; right: 12px; }
+}
+
+/* The hour and the weather, under the place's name (M19.7). */
+.walk-hour {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+  text-shadow: 0 1px 2px #000;
+}
+
+/* Phones (M19.8, TouchControls.tsx): a thumbstick bottom left, buttons bottom right, each well over
+   the 44 px a thumb needs. */
+.walk-touch {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+}
+.walk-stick {
+  position: absolute;
+  left: 22px;
+  bottom: 26px;
+  width: 136px;
+  height: 136px;
+  border-radius: 50%;
+  background: rgba(14, 17, 19, 0.55);
+  border: 2px solid rgba(246, 231, 189, 0.45);
+  touch-action: none;
+  pointer-events: auto;
+}
+.walk-stick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 60px;
+  height: 60px;
+  margin: -30px 0 0 -30px;
+  border-radius: 50%;
+  background: rgba(246, 231, 189, 0.85);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+.walk-touch-buttons {
+  position: absolute;
+  right: 18px;
+  bottom: 26px;
+  display: grid;
+  grid-template-columns: repeat(2, 64px);
+  gap: 12px;
+  pointer-events: auto;
+}
+.walk-touch-button {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  padding: 0;
+  font-family: var(--font-title);
+  font-size: 14px;
+  color: #f6e7bd;
+  background: rgba(14, 17, 19, 0.82);
+  border: 2px solid var(--gold);
+  touch-action: manipulation;
+}
+.walk-touch-strike {
+  grid-row: span 2;
+  align-self: center;
+  width: 76px;
+  height: 76px;
+  border-color: var(--hp);
+}
+/* On a phone the controls list folds away under the place's name, in the header's own flow. */
+.walk-hud.walk-help-touch {
+  position: static;
+  margin-top: 6px;
+  padding: 6px 10px;
+  max-width: calc(100vw - 24px);
+}
+.walk-help-touch details > span { display: block; }
+.walk-help-touch summary { cursor: pointer; color: var(--text); }
+.walk-light { margin-top: 6px; align-self: flex-start; }
+/* With the stick and buttons at the bottom, the prompt, the place's name and the notes sit above them. */
+.walk-mode:has(.walk-touch) .walk-door { bottom: 206px; }
+.walk-mode:has(.walk-touch) .walk-by { bottom: 180px; }
+.walk-mode:has(.walk-touch) .walk-gathering { bottom: 206px; }
+.walk-mode:has(.walk-touch) .walk-toast { bottom: 256px; }
+/* A narrow header: the name and the buttons on one line, health and qi full width under them
+   (squeezed beside them, the bars shrank to a pill with nothing readable in it). */
+@media (max-width: 760px) {
+  .walk-top { flex-wrap: wrap; row-gap: 8px; padding: 10px 12px; }
+  .walk-where h2 { font-size: 19px; }
+  .walk-vitals { order: 5; width: 100%; margin-left: 0; }
+  .walk-where { flex: 1 1 0; min-width: 0; }
+}
+/* Keys mean nothing to a thumb: the buttons say only what they do. */
+.walk-mode:has(.walk-touch) .walk-top kbd,
+.walk-mode:has(.walk-touch) .walk-door kbd,
+.walk-mode:has(.walk-touch) .walk-target-keys { display: none; }
+.walk-mode:has(.walk-touch) .walk-target { top: 92px; bottom: auto; right: 12px; width: min(240px, 60vw); }

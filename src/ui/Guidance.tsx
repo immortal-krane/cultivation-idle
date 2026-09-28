@@ -128,13 +128,13 @@ export function PageIntro({ pageKey }: { pageKey: string }) {
  * wrong answer and no default pre-selected as "correct" — Standard is merely described as the
  * place to start if you have no opinion yet.
  */
-function DetailChoice({ onChosen }: { onChosen: () => void }) {
+export function DetailChoice({ onChosen }: { onChosen: () => void }) {
   const chosen = useSettings().detail;
   return (
     <Modal title="How much do you want to see?">
       <p className="muted">
         This game has a great many numbers in it. You can have all of them, some of them, or almost none — and you can
-        change your mind at any time under Account &amp; Saves. Nothing is locked away either way.
+        change your mind at any time under Settings. Nothing is locked away either way.
       </p>
       <div className="detail-choices">
         {DETAIL_OPTIONS.map((o) => (
@@ -147,7 +147,7 @@ function DetailChoice({ onChosen }: { onChosen: () => void }) {
           >
             <strong>{o.name}</strong>
             <span className="muted text-sm">{o.blurb}</span>
-            <span className="faint text-xs">{o.who}</span>
+            <span className="muted text-xs">{o.who}</span>
           </button>
         ))}
       </div>
@@ -182,6 +182,14 @@ const TOUR: SpotlightStep[] = [
     advance: 'click',
   },
   {
+    // Right after pressing Meditate, so the first goal it shows is the stage that meditation is
+    // now filling, with a real time on it.
+    target: ['[data-tour="goal"]'],
+    title: 'What to aim for',
+    body: 'This line always says the one thing to do next, and about how long it will take. If you are ever unsure what to do, look here, and press it to go there.',
+    advance: 'button',
+  },
+  {
     target: ['[data-tour="vitals"]'],
     title: 'Your body, at a glance',
     body: 'Health and qi. Both refill on their own, and both are spent by everything you do. If either runs out you stop rather than die.',
@@ -203,7 +211,7 @@ const TOUR: SpotlightStep[] = [
   },
   {
     title: 'That is the whole tutorial',
-    body: 'The rest of the game will introduce itself as you reach it. If you would rather it did not, all of this can be switched off under Account & Saves.',
+    body: 'The rest of the game will introduce itself as you reach it. If you would rather it did not, all of this can be switched off under Settings.',
     advance: 'button',
   },
 ];

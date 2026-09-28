@@ -1,9 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { ACUPOINTS, MAJOR_ACUPOINTS, RESONANCE_WINDOW } from '../data/cycles';
 import { acupointCost, firstBlockedIndex, lapSeconds, routeDef } from '../engine/systems/circulation';
 import { useSettings } from '../platform/settings';
 import { isDualCultivating } from '../engine/systems/companions';
 import { useGame } from './useGame';
+import { sceneArt } from './art/gameArt';
+import { ART_SCALE, ART_VIEW, CHART, toArt, type Pt } from './bodyArt';
+import { dantianLook } from '../data/dantian';
+import { DantianAura, DantianCore } from './art/Dantian';
 
 /** Smoothly extrapolates the engine's lap progress between 100 ms engine updates. */
 function useDisplayProgress(progress: number, lapSec: number, running: boolean): number {
@@ -27,6 +31,20 @@ function useDisplayProgress(progress: number, lapSec: number, running: boolean):
 
 function lerp(a: { x: number; y: number }, b: { x: number; y: number }, t: number) {
   return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+}
+
+/** The figure's shapes, drawn twice by BodyMap: once blurred as an aura, once as the body. */
+export function Figure() {
+  return (
+    <>
+      <ellipse cx="100" cy="31" rx="19" ry="23" />
+      <ellipse cx="100" cy="9" rx="8" ry="6" />
+      <rect x="91" y="50" width="18" height="24" rx="6" />
+      <path d="M72,80 Q100,70 128,80 L140,96 C138,150 132,200 130,240 C134,290 140,330 141,354 Q100,363 59,354 C60,330 66,290 70,240 C68,200 62,150 60,96 Z" />
+      <polyline points="65,94 49,158 39,221" strokeWidth="20" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <polyline points="135,94 151,158 164,238" strokeWidth="20" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </>
+  );
 }
 
 export function BodyMap() {
@@ -68,27 +86,81 @@ export function BodyMap() {
     : [];
 
   const opened = new Set(c.opened);
-  const segments = coords.map((a, i) => {
-    const b = coords[(i + 1) % n];
+  const uid = useId().replace(/:/g, '');
+
+  // The painted meridian chart is the body, when it exists: the points are placed on it by
+  // bodyArt.ts and everything is drawn in the painting's own pixels. Without it, the drawn figure
+  // below, in the 200 × 360 units the acupoint data was written in. All the arithmetic above stays
+  // in data units either way; only where things are drawn changes.
+  // The figure on a transparent ground (see scripts/build-art.mjs), so the panel shows around the
+  // body. The build only writes it for the painting bodyArt.ts was measured on (meridianChart.json),
+  // so a new chart that has not been measured yet leaves the drawn figure in place rather than
+  // putting the old chart's points on a new body.
+  const art = sceneArt('meridians-figure');
+  const P = (p: Pt): Pt => (art ? toArt(p) : p);
+  const k = art ? ART_SCALE : 1;
+  const view = art ? `${ART_VIEW.x} ${ART_VIEW.y} ${ART_VIEW.width} ${ART_VIEW.height}` : '0 0 200 360';
+  const dantian = P({ x: 100, y: 196 });
+  // What the dantian holds at this realm (data/dantian.ts), and the frame for the light that
+  // spreads over the whole body in the higher realms.
+  const look = dantianLook(s.player.realm, s.player);
+  const head = P({ x: 100, y: 30 });
+  const crown = P({ x: 100, y: 0 });
+  const soles = P({ x: 100, y: 350 });
+  const palm = P({ x: 166, y: 238 });
+  const body = { cx: dantian.x, cy: (crown.y + soles.y) / 2, rx: (palm.x - dantian.x) * 1.2, ry: ((soles.y - crown.y) / 2) * 1.08 };
+
+  const segments = coords.map((a0, i) => {
+    const a = P(a0);
+    const b = P(coords[(i + 1) % n]);
     const flowing = opened.has(route.points[i]) && opened.has(route.points[(i + 1) % n]);
     return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={`route-seg ${flowing ? 'open' : 'closed'}`} />;
   });
 
   return (
-    <svg className="bodymap" viewBox="0 0 200 360" role="img" aria-label={`${route.name} circulation map`}>
-      <g className="silhouette">
-        <circle cx="100" cy="32" r="22" />
-        <line x1="100" y1="52" x2="100" y2="76" strokeWidth="14" />
-        <rect x="68" y="78" width="64" height="172" rx="28" />
-        <polyline points="68,92 48,158 38,222" strokeWidth="16" fill="none" />
-        <polyline points="132,92 152,158 162,222" strokeWidth="16" fill="none" />
-        <polyline points="86,244 82,300 80,350" strokeWidth="22" fill="none" />
-        <polyline points="114,244 118,300 120,350" strokeWidth="22" fill="none" />
-      </g>
+    <figure className="bodymap-figure">
+    <svg className={`bodymap ${meditating ? 'meditating' : ''} ${art ? 'painted' : ''}`} viewBox={view} role="img" aria-label={`${route.name} circulation map. In your dantian: ${look.title}.`}>
+      <defs>
+        <linearGradient id={`${uid}-robe`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style={{ stopColor: 'var(--panel-2)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--bg-2)' }} />
+        </linearGradient>
+        <radialGradient id={`${uid}-dantian`}>
+          <stop offset="0" style={{ stopColor: 'var(--jade)', stopOpacity: 0.55 }} />
+          <stop offset="1" style={{ stopColor: 'var(--jade)', stopOpacity: 0 }} />
+        </radialGradient>
+        <filter id={`${uid}-aura`} x="-40%" y="-20%" width="180%" height="140%">
+          <feGaussianBlur stdDeviation="8" />
+        </filter>
+      </defs>
+
+      {/* The cultivator: robed, standing, arms loose. Drawn once as an aura behind and once as the
+          figure, so qi reads as coming off the body rather than being painted beside it. The
+          shapes are sized to enclose every acupoint in data/cycles.ts — the points sit on this
+          body, not beside it. */}
+      <DantianAura look={look} head={head} body={body} u={k} uid={`${uid}-dt`} />
+      {art ? (
+        <image href={art} x="0" y="0" width={CHART.width} height={CHART.height} className="bodymap-art" />
+      ) : (
+        <>
+          <g className="silhouette-aura" filter={`url(#${uid}-aura)`}>
+            <Figure />
+          </g>
+          <g className="silhouette" fill={`url(#${uid}-robe)`} stroke={`url(#${uid}-robe)`}>
+            <Figure />
+          </g>
+          <g className="silhouette-detail">
+            <path d="M88,78 L100,112 L112,78" />
+            <rect x="71" y="190" width="58" height="9" rx="3" />
+          </g>
+        </>
+      )}
+      <circle cx={dantian.x} cy={dantian.y} r={30 * k} className="dantian" fill={`url(#${uid}-dantian)`} style={{ transformOrigin: `${dantian.x}px ${dantian.y}px` }} />
 
       {segments}
 
-      {coords.map((pt, i) => {
+      {coords.map((def, i) => {
+        const pt = { ...def, ...P(def) };
         const id = route.points[i];
         const isOpen = opened.has(id);
         const isBlocked = i === blocked;
@@ -100,13 +172,13 @@ export function BodyMap() {
               {pt.name}, {pt.meaning}
               {isBlocked ? ` (opening ${Math.floor(progress * 100)}%)` : isOpen ? '' : ' (sealed)'}
             </title>
-            {nearIndex === i && <circle cx={pt.x} cy={pt.y} r="11" className="halo" />}
-            <circle cx={pt.x} cy={pt.y} r={i === 0 ? 7 : 5} />
+            {nearIndex === i && <circle cx={pt.x} cy={pt.y} r={11 * k} className="halo" />}
+            <circle cx={pt.x} cy={pt.y} r={(i === 0 ? 7 : 5) * k} />
             {isBlocked && (
               <circle
                 cx={pt.x}
                 cy={pt.y}
-                r="9"
+                r={9 * k}
                 className="opening-ring"
                 pathLength={100}
                 strokeDasharray={`${progress * 100} 100`}
@@ -120,22 +192,33 @@ export function BodyMap() {
       {MAJOR_ACUPOINTS.map((gate) => {
         const open = s.gates.opened.includes(gate.id);
         const assault = s.gates.assault?.target === gate.id;
-        return gate.positions.map((pos, i) => (
+        return gate.positions.map((pos0, i) => {
+          const pos = P(pos0);
+          const d = 8 * k;
+          return (
           <g key={`${gate.id}-${i}`} className={`gate ${open ? 'open' : ''} ${assault ? 'assault' : ''}`}>
             <title>
               {gate.name}, {gate.meaning}
               {open ? ' (open)' : assault ? ' (under assault)' : ' (sealed Heavenly Gate)'}
             </title>
-            <polygon points={`${pos.x},${pos.y - 8} ${pos.x + 8},${pos.y} ${pos.x},${pos.y + 8} ${pos.x - 8},${pos.y}`} />
+            <polygon points={`${pos.x},${pos.y - d} ${pos.x + d},${pos.y} ${pos.x},${pos.y + d} ${pos.x - d},${pos.y}`} />
           </g>
-        ));
+          );
+        });
       })}
 
-      {trail.map((pt, i) => (
-        <circle key={i} cx={pt.x} cy={pt.y} r={5 - i * 0.8} className="qi-trail" style={{ opacity: 0.55 - i * 0.1 }} />
-      ))}
-      {partnerPulse && <circle cx={partnerPulse.x} cy={partnerPulse.y} r="5" className="qi-pulse partner" />}
-      {meditating && <circle cx={pulse.x} cy={pulse.y} r="6" className="qi-pulse" />}
+      {trail.map((t, i) => {
+        const pt = P(t);
+        return <circle key={i} cx={pt.x} cy={pt.y} r={(5 - i * 0.8) * k} className="qi-trail" style={{ opacity: 0.55 - i * 0.1 }} />;
+      })}
+      <DantianCore look={look} at={dantian} u={k} uid={`${uid}-dc`} />
+      {partnerPulse && <circle cx={P(partnerPulse).x} cy={P(partnerPulse).y} r={5 * k} className="qi-pulse partner" />}
+      {meditating && <circle cx={P(pulse).x} cy={P(pulse).y} r={6 * k} className="qi-pulse" />}
     </svg>
+    <figcaption className="dantian-caption">
+      <span className="gold">{look.title}</span>
+      <span className="faint detail-2"> · {look.line}</span>
+    </figcaption>
+    </figure>
   );
 }

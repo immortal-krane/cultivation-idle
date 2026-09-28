@@ -2,113 +2,25 @@ import { useState } from 'react';
 import { ITEMS } from '../../data/items';
 import { TIERS, type DishEntry, type SettlementDef, type StallEntry, type TeaDef } from '../../data/settlements';
 import { itemCount } from '../../engine/systems/inventory';
-import { currentRegion, currentRegionId, isTravelling, regionHolder, regionName } from '../../engine/systems/map';
-import { here, menuHere, stallsHere, teasHere } from '../../engine/systems/settlement';
-import { regionDanger } from '../../data/map';
+import { menuHere, stallsHere, teasHere } from '../../engine/systems/settlement';
 import { ModifierList } from '../components';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
-import { regionArt } from '../art/gameArt';
 import './world.css';
 
 /**
- * Where you are standing, and who lives there.
+ * What is inside a town: its market, its kitchen and its teahouse.
  *
- * The venues are `<details>` rather than tabs on purpose: a market list is long, a menu is short,
- * and a player comparing a robe against their purse wants both open at once. Folded shut by
- * default, the whole settlement fits on one screen and opens only what you came for.
+ * These used to be folds on a tab of the World page. The World page is now its map, and a town
+ * opens in a sheet in front of it (PlaceSheet.tsx) with one tab per venue — so each venue here is
+ * just its contents, with no fold or frame of its own. The sheet decides how they are laid out.
  */
-export function SettlementPanel() {
-  const game = useGame();
-  const s = game.state;
-  const town = here(s);
-  const region = currentRegion(s);
-  const holder = regionHolder(s);
-  const travelling = isTravelling(s);
-
-  return (
-    <>
-      <section className="panel col mb-4">
-        <RegionBanner id={currentRegionId(s)} />
-        <div className="spread wrap">
-          <h3>{regionName(currentRegionId(s))}</h3>
-          <span className={region.danger >= 4 ? 'danger-text text-sm' : 'muted text-sm'}>{regionDanger(region.danger)}</span>
-        </div>
-        <p className="muted">{region.atmosphere}</p>
-        <div className="kv detail-2">
-          <span>Terrain</span>
-          <span>{region.terrain}</span>
-          <span>Weather</span>
-          <span>{region.weather}</span>
-          <span>Held by</span>
-          <span>{holder ?? 'Nobody, and that is the problem'}</span>
-          <span>Grows here</span>
-          <span>{region.natives.map((n) => ITEMS[n.itemId]?.name ?? n.itemId).join(', ')}</span>
-        </div>
-      </section>
-
-      {travelling ? (
-        <section className="panel col">
-          <h3>Still walking</h3>
-          <span className="muted">Nothing is open on the road. See the Travel tab for how far is left.</span>
-        </section>
-      ) : town ? (
-        <Settlement town={town} />
-      ) : (
-        <Wilderness />
-      )}
-    </>
-  );
-}
-
-function Wilderness() {
-  const game = useGame();
-  return (
-    <section className="panel col">
-      <h3>Nobody lives here</h3>
-      <p className="muted">
-        No market, no kitchen, no auctioneer. Whatever you are carrying, you carry until you reach somewhere with a
-        roof on it. Places like this are worth standing in for what grows here, not for what can be bought.
-      </p>
-      <span className="faint text-sm">
-        {game.state.map.visited.length} of the region&rsquo;s places seen so far.
-      </span>
-    </section>
-  );
-}
-
-function Settlement({ town }: { town: SettlementDef }) {
-  const rule = TIERS[town.tier];
-  return (
-    <>
-      <section className="panel col mb-4">
-        <div className="spread wrap">
-          <h3>{town.name}</h3>
-          <span className="tag">{rule.name}</span>
-        </div>
-        <p className="muted">{town.description}</p>
-        <span className="gold text-sm">{town.specialtyNote}</span>
-      </section>
-
-      {town.venues.includes('market') && <Market town={town} />}
-      {town.venues.includes('restaurant') && <Restaurant town={town} />}
-      {town.venues.includes('teahouse') && <Teahouse />}
-      {town.venues.includes('auction') ? (
-        <div className="faint text-sm mt-3">
-          There is an auction hall here. Its board is on the <strong>Auction</strong> tab.
-        </div>
-      ) : (
-        <div className="faint text-sm mt-3">No auction hall in {town.name}. The nearest is in a bigger place.</div>
-      )}
-    </>
-  );
-}
 
 // ── The market ───────────────────────────────────────────
 
 type Side = 'buy' | 'sell';
 
-function Market({ town }: { town: SettlementDef }) {
+export function MarketVenue({ town }: { town: SettlementDef }) {
   const game = useGame();
   const s = game.state;
   const [side, setSide] = useState<Side>('buy');
@@ -116,13 +28,10 @@ function Market({ town }: { town: SettlementDef }) {
   const rule = TIERS[town.tier];
 
   return (
-    <details className="panel venue">
-      <summary>
-        <span className="venue-title">🏮 Market</span>
-        <span className="faint text-xs">
-          {stock.length} on the shelves · pays {Math.round(100 / rule.markup)}% of what it charges
-        </span>
-      </summary>
+    <div className="col stack-3">
+      <span className="faint text-xs">
+        {stock.length} on the shelves · pays {Math.round(100 / rule.markup)}% of what it charges
+      </span>
 
       <div className="tabs" role="tablist" aria-label="Market side">
         {(
@@ -138,7 +47,7 @@ function Market({ town }: { town: SettlementDef }) {
       </div>
 
       {side === 'buy' ? <BuyList stock={stock} /> : <SellList />}
-    </details>
+    </div>
   );
 }
 
@@ -227,16 +136,13 @@ function SellList() {
 
 // ── The restaurant ───────────────────────────────────────
 
-function Restaurant({ town }: { town: SettlementDef }) {
+export function RestaurantVenue({ town }: { town: SettlementDef }) {
   const game = useGame();
   const menu = menuHere(game.state);
   return (
-    <details className="panel venue">
-      <summary>
-        <span className="venue-title">🍜 Restaurant</span>
-        <span className="faint text-xs">{menu.length} dishes · served at the table, not wrapped to take away</span>
-      </summary>
-      <div className="muted text-sm mb-3">
+    <div className="col stack-3">
+      <span className="faint text-xs">{menu.length} dishes · served at the table, not wrapped to take away</span>
+      <div className="muted text-sm detail-2">
         The kitchen in {town.name} charges a great deal more than the ingredients are worth, because you are buying the
         part you did not have to do. Cooking it yourself is always cheaper, and always slower.
       </div>
@@ -245,7 +151,7 @@ function Restaurant({ town }: { town: SettlementDef }) {
           <Dish key={d.itemId} dish={d} />
         ))}
       </div>
-    </details>
+    </div>
   );
 }
 
@@ -278,17 +184,14 @@ function Dish({ dish }: { dish: DishEntry }) {
 
 // ── The teahouse ─────────────────────────────────────────
 
-function Teahouse() {
+export function TeahouseVenue() {
   const game = useGame();
   const s = game.state;
   const teas = teasHere(s);
   return (
-    <details className="panel venue">
-      <summary>
-        <span className="venue-title">🍵 Teahouse</span>
-        <span className="faint text-xs">Cultivation, not combat — and it takes the same slot a meal does</span>
-      </summary>
-      <div className="muted text-sm mb-3">
+    <div className="col stack-3">
+      <span className="faint text-xs">Cultivation, not combat — and it takes the same slot a meal does</span>
+      <div className="muted text-sm detail-2">
         A pot sits with you for as long as it lasts. You can have eaten or you can have drunk, not both, so the cup is a
         decision about what the next hour is for.
       </div>
@@ -297,7 +200,7 @@ function Teahouse() {
           <Tea key={t.id} tea={t} />
         ))}
       </div>
-    </details>
+    </div>
   );
 }
 
@@ -320,11 +223,4 @@ function Tea({ tea }: { tea: TeaDef }) {
       </span>
     </div>
   );
-}
-
-/** The picture of a place, if `npm run art` has made one. */
-function RegionBanner({ id }: { id: string }) {
-  const src = regionArt(id);
-  if (!src) return null;
-  return <img src={src} alt="" className="region-banner tall" loading="lazy" decoding="async" />;
 }

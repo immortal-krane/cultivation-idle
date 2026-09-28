@@ -8,7 +8,8 @@ import type { EquipSlot, PathId, SkillId } from '../data/types';
 import { computeTotals, pathLevel } from './modifiers';
 import { newSeed } from './rng';
 import { clearStorage, exportString, importString, loadFromStorage, saveToStorage } from './save';
-import { createInitialState, type GameContext, type GameState, type LogKind, type ModifierTotals } from './state';
+import { createInitialState, type Blow, type GameContext, type GameState, type LogEntry, type LogKind, type ModifierTotals } from './state';
+import { awayStory } from './systems/away';
 import { playerStats } from './stats';
 import { createCharacter, type CharacterOptions } from './systems/character';
 import { forceAdvance, guideQi, setPace, setRoute, tickCirculation, type GuideResult } from './systems/circulation';
@@ -33,6 +34,7 @@ import { beginTutorial, markAnnounced, markIntroSeen, seedTutorial } from './sys
 import {
   dissolveBond as dissolveCompanionBond,
   giveGift,
+  meetInPerson as meetCompanionInPerson,
   proposeVow as swearVow,
   setDualCultivation,
   spendTime,
@@ -57,6 +59,8 @@ import { purge, tickResistance } from './systems/resistance';
 import { answerChallenge, challenge, tickStele, type DuelOutcome } from './systems/stele';
 import { refineGu, releaseGu, tickGu } from './systems/gu';
 import { isTravelling, tickTravel, travelTo } from './systems/map';
+import { claimSecret, gatherSpot, reachLandmark } from './systems/explore';
+import { kill as huntKill, strike as huntStrike, struck as huntStruck, type HandBlow } from './systems/hunt';
 import { buyFromMarket, dine, drinkTea, sellToMarket } from './systems/settlement';
 import { assaultVein, tickVeins, type AssaultResult } from './systems/veins';
 import type { StakeKind } from '../data/stele';
@@ -127,6 +131,22 @@ export interface OfflineSummary {
   deviations: number;
   opportunities: number;
   defeated: boolean;
+  /** The same absence as a short passage (systems/away.ts): built from the facts measured here. */
+  story: string[];
+}
+
+/**
+ * The Chronicle lines from an absence worth retelling in its story, best first: what you learned
+ * or unlocked, then rare finds, then achievements. Stage-by-stage advances are left out, because the
+ * story already says where you started and where you are now.
+ */
+function awayMoments(entries: LogEntry[]): string[] {
+  const routine = /advance to|base holds firm|fills|settles|stabilize|A new day dawns|Daily task/i;
+  const score = (e: LogEntry) => (e.kind === 'realm' ? 3 : e.kind === 'loot' ? 2 : e.kind === 'success' && e.text.startsWith('Achievement') ? 1 : 0);
+  return entries
+    .filter((e) => score(e) > 0 && !routine.test(e.text))
+    .sort((a, b) => score(b) - score(a) || b.id - a.id)
+    .map((e) => e.text);
 }
 
 export class Game implements GameContext {
@@ -134,6 +154,13 @@ export class Game implements GameContext {
   readonly storageKey: string;
   offlineSummary: OfflineSummary | null = null;
   tribulationReport: TribulationReport | null = null;
+  /**
+   * The last few blows of the fight, newest last, each stamped with when it landed, for the battle
+   * screen to animate. Kept short: a long offline catch-up simulates thousands of blows at once,
+   * and only the last handful could ever be shown. Never saved.
+   */
+  blows: (Blow & { id: number; at: number })[] = [];
+  private blowSeq = 0;
   lastGuide: { result: GuideResult['result']; at: number } | null = null;
   lastOpportunity: OpportunityResult | null = null;
   tournamentReport: TournamentReport | null = null;
@@ -181,6 +208,11 @@ export class Game implements GameContext {
 
   invalidate(): void {
     this.cache = null;
+  }
+
+  blow(b: Blow): void {
+    this.blows.push({ ...b, id: ++this.blowSeq, at: Date.now() });
+    if (this.blows.length > 24) this.blows.splice(0, this.blows.length - 24);
   }
 
   log(text: string, kind: LogKind = 'info'): void {
@@ -308,6 +340,10 @@ export class Game implements GameContext {
       defeats: stat('defeats'),
       deviations: stat('deviations'),
       opportunities: stat('opportunitiesFound'),
+      fromRealm: s.player.realm,
+      fromStage: s.player.stage,
+      action: s.action ? { ...s.action } : null,
+      logId: s.log.reduce((m, e) => Math.max(m, e.id), 0),
     };
 
     this.simulate(simulated, OFFLINE_STEP_SEC, true);
@@ -328,6 +364,19 @@ export class Game implements GameContext {
       if (diff > 0) pathXp[k as PathId] = diff;
     }
     this.offlineSummary = {
+      story: awayStory({
+        seconds,
+        simulatedSeconds: simulated,
+        cycles: stat('cycles') - before.cycles,
+        kills: stat('kills') - before.kills,
+        items,
+        spiritStones: s.spiritStones - before.stones,
+        defeated: stat('defeats') > before.defeats,
+        from: { realm: before.fromRealm, stage: before.fromStage },
+        to: { realm: s.player.realm, stage: s.player.stage },
+        action: before.action,
+        moments: awayMoments(s.log.filter((e) => e.id > before.logId)),
+      }),
       seconds,
       simulatedSeconds: simulated,
       cultivation: stat('qiCultivated') - before.cultivation,
@@ -343,6 +392,13 @@ export class Game implements GameContext {
       opportunities: stat('opportunitiesFound') - before.opportunities,
       defeated: stat('defeats') > before.defeats,
     };
+  }
+
+  /** Today's fortune has been read (or put off): the card goes until tomorrow. */
+  drawFortune(): void {
+    this.state.daily.drawn = true;
+    this.commit();
+    this.save();
   }
 
   dismissOfflineSummary(): void {
@@ -363,6 +419,8 @@ export class Game implements GameContext {
     this.state.lastUpdate = now;
     this.log(`${this.state.player.name} sets foot on the path of cultivation.`, 'realm');
     checkDailyReset(this, now);
+    // The first day has the tutorial; the fortune sticks can wait for the second.
+    this.state.daily.drawn = true;
     this.commit();
     this.save();
   }
@@ -745,6 +803,12 @@ export class Game implements GameContext {
     this.commit();
   }
 
+  /** Walking up to a wanderer in the world and introducing yourself (src/world3d). */
+  meetInPerson(id: string): void {
+    if (meetCompanionInPerson(this, id)) this.save();
+    this.commit();
+  }
+
   spendTimeWith(id: string): void {
     if (spendTime(this, id, Date.now()) !== null) this.save();
     this.commit();
@@ -821,6 +885,50 @@ export class Game implements GameContext {
     const ok = travelTo(this, regionId);
     this.commit();
     return ok;
+  }
+
+  // ── Walking a region (docs/M19_SPEC.md, M19.5) ───────────────
+  gatherSpot(regionId: string, spot: number): { itemId: string; qty: number }[] | null {
+    const got = gatherSpot(this, regionId, spot);
+    if (got) this.save();
+    this.commit();
+    return got;
+  }
+
+  reachLandmark(id: string): boolean {
+    const ok = reachLandmark(this, id);
+    if (ok) this.save();
+    this.commit();
+    return ok;
+  }
+
+  claimSecret(id: string): boolean {
+    const ok = claimSecret(this, id);
+    if (ok) this.save();
+    this.commit();
+    return ok;
+  }
+
+  // ── Hunting by hand (docs/M19_SPEC.md, M19.6) ────────────────
+  // Blows are frequent, so they change the state without saving; a kill saves.
+  huntStrike(monsterId: string, burst = false): HandBlow | null {
+    const r = huntStrike(this, monsterId, burst);
+    this.commit();
+    return r;
+  }
+
+  huntStruck(monsterId: string): (HandBlow & { fell: boolean }) | null {
+    const r = huntStruck(this, monsterId);
+    if (r?.fell) this.save();
+    this.commit();
+    return r;
+  }
+
+  huntKill(monsterId: string): { stones: number; items: { itemId: string; qty: number }[] } | null {
+    const r = huntKill(this, monsterId);
+    if (r) this.save();
+    this.commit();
+    return r;
   }
 
   // ── Spirit vein territory (docs/M13_SPEC.md §5) ──────────────

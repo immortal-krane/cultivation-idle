@@ -32,6 +32,12 @@ export interface SpotlightStep {
    * way past rather than the way on. `button` advances on Next alone.
    */
   advance?: 'click' | 'button';
+  /**
+   * Scroll the target into view when the step begins. For a page longer than the screen, such as
+   * character creation, where the thing being talked about starts below the fold. Off by default:
+   * scrolling the game's main page to reach something is more disorienting than a centred card.
+   */
+  scroll?: boolean;
 }
 
 interface Rect {
@@ -63,7 +69,7 @@ const PAD = 8;
 const CARD_W = 340;
 const GAP = 14;
 
-export function Spotlight({ steps, onDone }: { steps: SpotlightStep[]; onDone: () => void }) {
+export function Spotlight({ steps, onDone, doneLabel = 'Start playing' }: { steps: SpotlightStep[]; onDone: () => void; doneLabel?: string }) {
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState<Rect | null>(null);
   const targetEl = useRef<HTMLElement | null>(null);
@@ -78,6 +84,19 @@ export function Spotlight({ steps, onDone }: { steps: SpotlightStep[]; onDone: (
   // scroll, and any re-render of the page itself (a bar filling changes nothing, but a panel
   // appearing does). An interval is the blunt instrument that covers the last case without
   // wiring an observer into every page in the game.
+  // A step that asks for it brings its target into view first, then measures. Found without the
+  // visibility filter, since the whole point is that it is not on screen yet.
+  useLayoutEffect(() => {
+    if (!step?.scroll) return;
+    for (const sel of step.target ?? []) {
+      const el = document.querySelector<HTMLElement>(sel);
+      if (el) {
+        el.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'auto' : 'smooth' });
+        break;
+      }
+    }
+  }, [step, reducedMotion]);
+
   useLayoutEffect(() => {
     const measure = () => {
       const found = findTarget(step?.target);
@@ -135,7 +154,10 @@ export function Spotlight({ steps, onDone }: { steps: SpotlightStep[]; onDone: (
   const tall = rect !== null && rect.height > window.innerHeight * 0.5;
   const width = Math.min(CARD_W, window.innerWidth - GAP * 2);
   let style: React.CSSProperties = {};
-  if (rect && tall) {
+  const roomBeside = rect !== null && (rect.left > width + GAP * 2 || window.innerWidth - (rect.left + rect.width) > width + GAP * 2);
+  if (rect && tall && !roomBeside) {
+    style = { position: 'fixed', left: GAP, right: GAP, bottom: GAP, width: 'auto' };
+  } else if (rect && tall) {
     const toTheRight = rect.left + rect.width + GAP + width < window.innerWidth;
     style = {
       position: 'fixed',
@@ -187,7 +209,7 @@ export function Spotlight({ steps, onDone }: { steps: SpotlightStep[]; onDone: (
             Skip the tour
           </button>
           <button className="primary" onClick={next}>
-            {last ? 'Start playing' : step.advance === 'click' ? 'Skip this step' : 'Next'}
+            {last ? doneLabel : step.advance === 'click' ? 'Skip this step' : 'Next'}
           </button>
         </div>
         <div className="faint text-xs">

@@ -64,6 +64,7 @@ import {
   giftPoints,
   giftTaste,
   giveGift,
+  IN_PERSON_AFFINITY,
   meetCompanion,
   tribulationAbsorb,
   vowRequirements,
@@ -1599,6 +1600,22 @@ describe('dao companions', () => {
     expect(courtCheck(s, 'huaLian').ok).toBe(false);
     meetCompanion(game, 'huaLian');
     expect(courtCheck(s, 'huaLian').ok).toBe(true);
+  });
+
+  it('meeting a wanderer in person is the same as introducing yourself, once, and never a rival', () => {
+    const game = newGame();
+    const s = game.state;
+    expect(s.companions.met).not.toContain('yunQingxuan');
+    game.meetInPerson('yunQingxuan');
+    expect(s.companions.met).toContain('yunQingxuan');
+    expect(s.companions.affinity.yunQingxuan).toBe(IN_PERSON_AFFINITY);
+    // Not twice: walking up again changes nothing.
+    game.meetInPerson('yunQingxuan');
+    expect(s.companions.met.filter((id) => id === 'yunQingxuan')).toHaveLength(1);
+    expect(s.companions.affinity.yunQingxuan).toBe(IN_PERSON_AFFINITY);
+    // A rival is known from the stele, and is not "met".
+    game.meetInPerson('linTian');
+    expect(s.companions.met).not.toContain('linTian');
   });
 
   it('gifts follow each candidate’s tastes and are limited to one a day', () => {

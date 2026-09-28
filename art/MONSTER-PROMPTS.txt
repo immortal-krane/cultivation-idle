@@ -1,0 +1,1688 @@
+ASCENDANT DAO - MONSTER PORTRAIT PROMPTS
+========================================
+
+Written by `npm run prompts` from the monster data. Do not edit by hand; edit the template
+in scripts/art-prompts.test.ts and run it again.
+
+HOW TO USE
+
+1. Start a NEW ChatGPT conversation and paste the STYLE block below on its own. Every
+   prompt after it goes into that SAME conversation, one per message.
+2. Check the first three look like one set. If a later one drifts - scenery creeping in, a
+   background, a glossy 3D look - paste the STYLE block again and ask for that one again.
+3. Download each as PNG and save it under the exact file name shown, into art/monsters/,
+   replacing the old painting if there is one. The name is the monster's id in the game
+   data, so it must match letter for letter, capitals included.
+4. Run `npm run art`. The game shows each portrait as soon as its file exists; until then it
+   shows the emoji it always had. You do not need to make all of them at once.
+
+There are 23 bosses and 125 other monsters. Start with the bosses.
+
+
+===============================================================================
+STYLE - PASTE THIS FIRST, ON ITS OWN
+===============================================================================
+
+I am making monster art for a Chinese xianxia cultivation video game called Ascendant Dao.
+I will ask for one monster per message, many of them, and every one must share the style below
+exactly, so they look like one set.
+
+THE STYLE: a flat game-icon crossed with Chinese ink-wash painting.
+- The shapes of a game bestiary icon: one bold, simple, instantly readable silhouette, built
+  from a few large flat shapes of colour. It must still read clearly when shrunk to 48 pixels.
+- Drawn with a Chinese brush: a confident black ink outline that swells and thins like
+  calligraphy, with slightly dry, broken edges in places.
+- Shaded with ink wash instead of cel shading: one soft wash of a darker tone bleeding across
+  each shape, a little rice-paper grain, and at most one small ink splash for weight.
+- Colour: muted and harmonious, never neon or candy. Ink black, bone white #e4e0d4, jade
+  #4fbf9f, aged gold #d8b44a and cinnabar red, plus the creature's own element colour.
+- Character: stylised and a little charming, with chunky confident proportions - but still a
+  monster, with menace to match its strength. Not chibi, not kawaii, not anime.
+- The whole creature, centred, three-quarter view, filling about 80% of the frame, with light
+  coming from the top left.
+
+THE BACKGROUND: transparent. Nothing behind the creature at all - no scenery, no floor, no
+circle, no frame, no border, no glow filling the corners. (If you cannot make it transparent,
+use one flat, even colour, #1a2024, with nothing else on it.)
+
+NEVER: text, letters, calligraphy, red seal stamps, signatures, watermarks, frames, borders,
+photorealism, 3D rendering, glossy plastic highlights, Japanese motifs.
+
+Confirm you understand and wait for my first monster.
+
+
+===============================================================================
+PART 1 - THE 23 BOSSES
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/moonshadowWolfKing.png
+-------------------------------------------------------------------------------
+
+"Moonshadow Wolf King", a monster from the Azure Cloud Foothills.
+What it is: Boss. Rules the foothills under the full moon.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Qi Refining realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/blackwaterCrocKing.png
+-------------------------------------------------------------------------------
+
+"Blackwater Crocodile King", a monster from the Blackwind Marsh.
+What it is: Boss. Its jaws have crushed Foundation cultivators.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Foundation Establishment realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/ghostKing.png
+-------------------------------------------------------------------------------
+
+"Ghost King of the Valley", a monster from the Valley of Wailing Souls.
+What it is: Boss. Commands every ghost in the valley.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Foundation Establishment realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/salamanderKing.png
+-------------------------------------------------------------------------------
+
+"Blazing Salamander King", a monster from the Scorched Ember Wastes.
+What it is: Boss. A third-tier beast that bathes in magma.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Core Formation realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/venomMother.png
+-------------------------------------------------------------------------------
+
+"Myriad Venom Mother", a monster from the Myriad Venom Jungle.
+What it is: Boss. Every poisonous thing in the jungle is her child.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: Core Formation realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/frostWyrm.png
+-------------------------------------------------------------------------------
+
+"Frostpeak Wyrm", a monster from the Frostpeak Range.
+What it is: Boss. A wyrm that has slept under the glacier for an age.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Core Formation realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/abyssalLeviathan.png
+-------------------------------------------------------------------------------
+
+"Abyssal Leviathan", a monster from the Leviathan Coast.
+What it is: Boss. A Nascent Soul sea sovereign. Only the prepared return.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Nascent Soul realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/fallenGeneral.png
+-------------------------------------------------------------------------------
+
+"Fallen Divine General", a monster from the Battlefield of Fallen Gods.
+What it is: Boss. Once commanded a heavenly legion.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Nascent Soul realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/godCorpse.png
+-------------------------------------------------------------------------------
+
+"Corpse of a Fallen God", a monster from the Battlefield of Fallen Gods.
+What it is: Boss. Its will did not die with its body.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Nascent Soul realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/theLastAbbot.png
+-------------------------------------------------------------------------------
+
+"The Last Abbot", a monster from the The Sundered Monastery.
+What it is: He stayed behind to hold the doors. The doors are gone and he is still holding.
+Colours - no element: its own natural colours.
+Strength: Spirit Severing realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/heavenTornColossus.png
+-------------------------------------------------------------------------------
+
+"Heaven-Torn Colossus", a monster from the The Severed Sky.
+What it is: A piece of the old sky that learned to stand up.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Void Refinement realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/theMarginItself.png
+-------------------------------------------------------------------------------
+
+"The Margin Itself", a monster from the The Void Margin.
+What it is: Not a creature. A place that objects to being stood in.
+Colours - no element: its own natural colours.
+Strength: Body Integration realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/theNinthCauldron.png
+-------------------------------------------------------------------------------
+
+"The Ninth Cauldron", a monster from the The Nine Cauldron Vault.
+What it is: The one they never opened. It has opened itself.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Great Ascension realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/theThingThatWaitsAbove.png
+-------------------------------------------------------------------------------
+
+"The Thing That Waits Above", a monster from the The Ascension Gate.
+What it is: Every cultivator who reaches the gate sees it. None of them agree on what it looked like.
+Colours - no element: its own natural colours.
+Strength: Earth Immortal realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/wardenOfTheShore.png
+-------------------------------------------------------------------------------
+
+"Warden of the Shore", a monster from the The Mortal Shore.
+What it is: She decides who walks inland, and she is in no hurry whatsoever.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Heaven Immortal realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/marshalOfTheJadeCourt.png
+-------------------------------------------------------------------------------
+
+"Marshal of the Jade Court", a monster from the The Jade Court.
+What it is: Third from the throne, and unhappy about the two above.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: True Immortal realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/thePrefect.png
+-------------------------------------------------------------------------------
+
+"The Prefect", a monster from the The Cloud Prefecture.
+What it is: Nine counties answer to her. She has never once had to raise her voice.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Golden Immortal realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/theUndefeated.png
+-------------------------------------------------------------------------------
+
+"The Undefeated", a monster from the The Golden Wastes.
+What it is: A Golden Immortal who has never lost, which is a thing that can be fixed.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Immortal Lord realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/theVeinThatDied.png
+-------------------------------------------------------------------------------
+
+"The Vein That Died", a monster from the The Ashen Meridian.
+What it is: Not the corpse of a dragon vein. The death of one, still happening.
+Colours - no element: its own natural colours.
+Strength: Immortal King realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/anImmortalKing.png
+-------------------------------------------------------------------------------
+
+"An Immortal King", a monster from the The Throne of Ages.
+What it is: Not the greatest of them. Greatness is relative, and this is still a king.
+Colours - no element: its own natural colours.
+Strength: Immortal Emperor realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/theEmperorSFavourite.png
+-------------------------------------------------------------------------------
+
+"The Emperor’s Favourite", a monster from the The King’s Hunting Ground.
+What it is: The one beast he will not have killed, which has made it insufferable.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Immortal Venerate realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/aDaoAncestor.png
+-------------------------------------------------------------------------------
+
+"A Dao Ancestor", a monster from the The Origin.
+What it is: Not a cultivator of the Dao. A thing the Dao is partly made of, and it has noticed you.
+Colours - no element: its own natural colours.
+Strength: Dao Ancestor realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/theUnspoken.png
+-------------------------------------------------------------------------------
+
+"The Unspoken", a monster from the The Unspoken Name.
+What it is: It has a name. Saying it is what ends you, not the fighting.
+Colours - no element: its own natural colours.
+Strength: Dao Ancestor realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+===============================================================================
+PART 2 - EVERY OTHER MONSTER, WEAKEST FIRST
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/spiritRabbit.png
+-------------------------------------------------------------------------------
+
+"Spirit Rabbit", a monster from the Azure Cloud Foothills.
+What it is: Quick and harmless, mostly.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: Body Tempering realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/greyWolf.png
+-------------------------------------------------------------------------------
+
+"Grey Foothill Wolf", a monster from the Azure Cloud Foothills.
+What it is: Hunts in packs along the lower trails.
+Colours - no element: its own natural colours.
+Strength: Body Tempering realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/greenSerpent.png
+-------------------------------------------------------------------------------
+
+"Green Scale Serpent", a monster from the Azure Cloud Foothills.
+What it is: Its bite numbs qi circulation.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: Body Tempering realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/ironbackBoar.png
+-------------------------------------------------------------------------------
+
+"Iron-back Boar", a monster from the Azure Cloud Foothills.
+What it is: A first-tier spirit beast with hide like plate armour.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Qi Refining realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/rogueCultivator.png
+-------------------------------------------------------------------------------
+
+"Rogue Cultivator", a monster from the Azure Cloud Foothills.
+What it is: Robs travellers on the mountain road. His storage pouch may hold something.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Qi Refining realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/marshToad.png
+-------------------------------------------------------------------------------
+
+"Venomous Marsh Toad", a monster from the Blackwind Marsh.
+What it is: Spits venom laced with water qi.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Qi Refining realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/wailingGhost.png
+-------------------------------------------------------------------------------
+
+"Wailing Ghost", a monster from the Valley of Wailing Souls.
+What it is: Its cry goes straight past the ears to the soul.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Qi Refining realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/blackwindPython.png
+-------------------------------------------------------------------------------
+
+"Blackwind Python", a monster from the Blackwind Marsh.
+What it is: Coils in the black reeds, waiting.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: Qi Refining realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/soulMoth.png
+-------------------------------------------------------------------------------
+
+"Soul-Eating Moth", a monster from the Valley of Wailing Souls.
+What it is: Drawn to strong souls like moths to flame.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: Qi Refining realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/corpseSpider.png
+-------------------------------------------------------------------------------
+
+"Corpse Silk Spider", a monster from the Blackwind Marsh.
+What it is: Wraps its prey in silk that seals qi.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Foundation Establishment realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/bloodMoonDisciple.png
+-------------------------------------------------------------------------------
+
+"Blood Moon Disciple", a monster from the Blackwind Marsh.
+What it is: A demonic sect disciple harvesting blood in the marsh.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Foundation Establishment realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/hollowArmor.png
+-------------------------------------------------------------------------------
+
+"Hollow General’s Armor", a monster from the Valley of Wailing Souls.
+What it is: Empty armour still marching for a war that ended an age ago. Physique cannot reach it, the soul can.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Foundation Establishment realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/emberScorpion.png
+-------------------------------------------------------------------------------
+
+"Ember Scorpion", a monster from the Scorched Ember Wastes.
+What it is: Its tail drips molten venom.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Foundation Establishment realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/venomFrog.png
+-------------------------------------------------------------------------------
+
+"Crimson Poison Frog", a monster from the Myriad Venom Jungle.
+What it is: One drop of its sweat could kill a Qi Refining cultivator.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: Foundation Establishment realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/flameWisp.png
+-------------------------------------------------------------------------------
+
+"Flame Spirit Wisp", a monster from the Scorched Ember Wastes.
+What it is: A living flame, hard to strike and harder to hold.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Foundation Establishment realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/guCentipede.png
+-------------------------------------------------------------------------------
+
+"Gold-Thread Gu Centipede", a monster from the Myriad Venom Jungle.
+What it is: Bred by the venom sect as a living weapon.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Foundation Establishment realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/scorchGolem.png
+-------------------------------------------------------------------------------
+
+"Scorch Iron Golem", a monster from the Scorched Ember Wastes.
+What it is: An ancient guardian of a sect long turned to ash.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Foundation Establishment realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/frostWolf.png
+-------------------------------------------------------------------------------
+
+"Frostfang Wolf", a monster from the Frostpeak Range.
+What it is: Hunts in blizzards where it cannot be seen.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Foundation Establishment realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/jungleShaman.png
+-------------------------------------------------------------------------------
+
+"Venom Sect Shaman", a monster from the Myriad Venom Jungle.
+What it is: Casts spells between doses of poison.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: Foundation Establishment realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/ashenCultivator.png
+-------------------------------------------------------------------------------
+
+"Ashen Wanderer", a monster from the Scorched Ember Wastes.
+What it is: A rogue at the peak of Foundation, searching the ash for a way to form his core.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Foundation Establishment realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/thunderEagle.png
+-------------------------------------------------------------------------------
+
+"Thunder Roc", a monster from the Frostpeak Range.
+What it is: Rides the storm front. Its cry calls lightning.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Core Formation realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/iceWraith.png
+-------------------------------------------------------------------------------
+
+"Ice Soul Wraith", a monster from the Frostpeak Range.
+What it is: Attacks the soul directly. Physique is no defense.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Core Formation realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/yetiElder.png
+-------------------------------------------------------------------------------
+
+"Snowpeak Ape Elder", a monster from the Frostpeak Range.
+What it is: Guards the snow lotus fields with fists like boulders.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Core Formation realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/tideSerpent.png
+-------------------------------------------------------------------------------
+
+"Tide Serpent", a monster from the Leviathan Coast.
+What it is: Rises with the tide to drag cultivators under.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Core Formation realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/revenantSoldier.png
+-------------------------------------------------------------------------------
+
+"Revenant Soldier", a monster from the Battlefield of Fallen Gods.
+What it is: Killed ten thousand years ago; still fighting.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Core Formation realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/demonicElder.png
+-------------------------------------------------------------------------------
+
+"Blood Moon Elder", a monster from the Leviathan Coast.
+What it is: A demonic elder at the peak of Core Formation, seeking souls to birth his own.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Core Formation realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/godbloodWraith.png
+-------------------------------------------------------------------------------
+
+"God-Blood Wraith", a monster from the Battlefield of Fallen Gods.
+What it is: Born where a god’s blood soaked the earth.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Core Formation realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/ashMonk.png
+-------------------------------------------------------------------------------
+
+"Ash Monk", a monster from the The Sundered Monastery.
+What it is: He finished his meditation. Nobody told him the hall had burned down around him.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Nascent Soul realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/gateLionOfStone.png
+-------------------------------------------------------------------------------
+
+"Gate Lion of Stone", a monster from the The Sundered Monastery.
+What it is: One of a pair. Nobody has ever found the other one.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Nascent Soul realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/cloisterSerpent.png
+-------------------------------------------------------------------------------
+
+"Cloister Serpent", a monster from the The Sundered Monastery.
+What it is: It lives in the flooded lower halls and is the only thing down there thriving.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Nascent Soul realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/kneelingStatue.png
+-------------------------------------------------------------------------------
+
+"Kneeling Statue", a monster from the The Sundered Monastery.
+What it is: Four hundred years in the posture of prayer, and it objects to being disturbed.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Nascent Soul realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/sutraMoth.png
+-------------------------------------------------------------------------------
+
+"Sutra Moth", a monster from the The Sundered Monastery.
+What it is: It ate the scriptures. What it learned from them is the problem.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: Spirit Severing realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/skysunderedRoc.png
+-------------------------------------------------------------------------------
+
+"Skysundered Roc", a monster from the The Severed Sky.
+What it is: It nests in the wound and considers the sky its own.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: Spirit Severing realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/tearTender.png
+-------------------------------------------------------------------------------
+
+"Tear-Tender", a monster from the The Severed Sky.
+What it is: Something is trying to sew the sky shut and does not care to be interrupted.
+Colours - no element: its own natural colours.
+Strength: Spirit Severing realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/bellBrokenNovice.png
+-------------------------------------------------------------------------------
+
+"Bell-Broken Novice", a monster from the The Sundered Monastery.
+What it is: She rang the alarm until the bell cracked, and has not stopped since.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Spirit Severing realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/skyfallScavenger.png
+-------------------------------------------------------------------------------
+
+"Skyfall Scavenger", a monster from the The Severed Sky.
+What it is: It eats whatever drops through, and it has never once been hungry.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Spirit Severing realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/incenseWraith.png
+-------------------------------------------------------------------------------
+
+"Incense Wraith", a monster from the The Sundered Monastery.
+What it is: Smoke that has been prayed through too many times to disperse.
+Colours - no element: its own natural colours.
+Strength: Spirit Severing realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/riftSerpent.png
+-------------------------------------------------------------------------------
+
+"Rift Serpent", a monster from the The Severed Sky.
+What it is: It swims through the tear the way a fish swims through a net.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Spirit Severing realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/galeRemnant.png
+-------------------------------------------------------------------------------
+
+"Gale Remnant", a monster from the The Severed Sky.
+What it is: The wind that tore the sky, still circling the hole it made.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: Void Refinement realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/hollowWalker.png
+-------------------------------------------------------------------------------
+
+"Hollow Walker", a monster from the The Void Margin.
+What it is: It walks as though it remembers having somewhere to be.
+Colours - no element: its own natural colours.
+Strength: Void Refinement realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/namewind.png
+-------------------------------------------------------------------------------
+
+"Namewind", a monster from the The Void Margin.
+What it is: It takes what you were called. People come back and answer to nothing.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: Void Refinement realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/severingWraith.png
+-------------------------------------------------------------------------------
+
+"Severing Wraith", a monster from the The Severed Sky.
+What it is: What is left of a cultivator who severed the wrong thing.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Void Refinement realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/forgottenSwordSpirit.png
+-------------------------------------------------------------------------------
+
+"Forgotten Sword Spirit", a monster from the The Void Margin.
+What it is: Its cultivator appears in no record anywhere. It is still looking for him.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Void Refinement realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/cloudDrownedCorpse.png
+-------------------------------------------------------------------------------
+
+"Cloud-Drowned Corpse", a monster from the The Severed Sky.
+What it is: They fell upward. It took a long time and they were awake for all of it.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Void Refinement realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/unwrittenBeast.png
+-------------------------------------------------------------------------------
+
+"Unwritten Beast", a monster from the The Void Margin.
+What it is: Nobody has recorded one. The ones who saw it had nothing left to write with.
+Colours - no element: its own natural colours.
+Strength: Void Refinement realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/edgeCrawler.png
+-------------------------------------------------------------------------------
+
+"Edge-Crawler", a monster from the The Void Margin.
+What it is: It walks the boundary the way an ant walks the rim of a table.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Body Integration realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/furnaceGolem.png
+-------------------------------------------------------------------------------
+
+"Furnace Golem", a monster from the The Nine Cauldron Vault.
+What it is: Built to stir. It has been stirring for an age and will not stop for you.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Body Integration realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/recipeThief.png
+-------------------------------------------------------------------------------
+
+"Recipe Thief", a monster from the The Nine Cauldron Vault.
+What it is: Something small got in during the sealing and has been reading ever since.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Body Integration realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/voidLamprey.png
+-------------------------------------------------------------------------------
+
+"Void Lamprey", a monster from the The Void Margin.
+What it is: It does not eat flesh. It eats the qi that was keeping the flesh going.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Body Integration realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/vaultKeeperSShade.png
+-------------------------------------------------------------------------------
+
+"Vault Keeper’s Shade", a monster from the The Nine Cauldron Vault.
+What it is: She had one job and the vault is still sealed, which she counts as success.
+Colours - no element: its own natural colours.
+Strength: Body Integration realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/blankPage.png
+-------------------------------------------------------------------------------
+
+"Blank Page", a monster from the The Void Margin.
+What it is: What the map shows for this place, standing up.
+Colours - no element: its own natural colours.
+Strength: Body Integration realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/quicksilverPool.png
+-------------------------------------------------------------------------------
+
+"Quicksilver Pool", a monster from the The Nine Cauldron Vault.
+What it is: It holds a reflection of you that is running a few seconds ahead.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Body Integration realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/cauldronSlag.png
+-------------------------------------------------------------------------------
+
+"Cauldron Slag", a monster from the The Nine Cauldron Vault.
+What it is: Four ages of failed batches poured into one corner, now upright.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Great Ascension realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/failedAscender.png
+-------------------------------------------------------------------------------
+
+"Failed Ascender", a monster from the The Ascension Gate.
+What it is: They got most of the way. Most of the way is the worst place to stop.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Great Ascension realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/weightOfTheMortalWorld.png
+-------------------------------------------------------------------------------
+
+"Weight of the Mortal World", a monster from the The Ascension Gate.
+What it is: What holds you down when you try to go up, and it has hands.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Great Ascension realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/pillRevenant.png
+-------------------------------------------------------------------------------
+
+"Pill Revenant", a monster from the The Nine Cauldron Vault.
+What it is: He ate the whole shelf. Something in it worked.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: Great Ascension realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/gateMoth.png
+-------------------------------------------------------------------------------
+
+"Gate Moth", a monster from the The Ascension Gate.
+What it is: Drawn to the crossing, and burning in it, for ever.
+Colours - no element: its own natural colours.
+Strength: Great Ascension realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/ninefoldFlame.png
+-------------------------------------------------------------------------------
+
+"Ninefold Flame", a monster from the The Nine Cauldron Vault.
+What it is: The ninth furnace’s fire, which was never meant to leave it.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Great Ascension realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/gateWarden.png
+-------------------------------------------------------------------------------
+
+"Gate Warden", a monster from the The Ascension Gate.
+What it is: It has turned back more cultivators than any sect has produced.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Great Ascension realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/halfAscended.png
+-------------------------------------------------------------------------------
+
+"Half-Ascended", a monster from the The Ascension Gate.
+What it is: One arm is light. The rest of him did not come with it.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: Earth Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/newlyImmortal.png
+-------------------------------------------------------------------------------
+
+"Newly Immortal", a monster from the The Mortal Shore.
+What it is: Three days up, and still counting his own fingers.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Earth Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/undertowSpirit.png
+-------------------------------------------------------------------------------
+
+"Undertow Spirit", a monster from the The Mortal Shore.
+What it is: Not everything that washes up stays up.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Earth Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/tribulationRemnant.png
+-------------------------------------------------------------------------------
+
+"Tribulation Remnant", a monster from the The Ascension Gate.
+What it is: Lightning that struck something and decided to stay.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Earth Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/wreckOfAFlyingPalace.png
+-------------------------------------------------------------------------------
+
+"Wreck of a Flying Palace", a monster from the The Mortal Shore.
+What it is: Somebody brought their whole sect up with them. It did not fit.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Earth Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/thresholdHound.png
+-------------------------------------------------------------------------------
+
+"Threshold Hound", a monster from the The Ascension Gate.
+What it is: Bred to stop people leaving. It does not distinguish that from entering.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Earth Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/tideOfNames.png
+-------------------------------------------------------------------------------
+
+"Tide of Names", a monster from the The Mortal Shore.
+What it is: Everything that arrived here and lost hold of what it was called.
+Colours - no element: its own natural colours.
+Strength: Earth Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/saltQilin.png
+-------------------------------------------------------------------------------
+
+"Salt Qilin", a monster from the The Mortal Shore.
+What it is: A holy beast that got here early and has grown territorial about it.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Heaven Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/courtEnforcer.png
+-------------------------------------------------------------------------------
+
+"Court Enforcer", a monster from the The Jade Court.
+What it is: Employed to end arguments, and paid by the argument.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Heaven Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/jadeGuardCaptain.png
+-------------------------------------------------------------------------------
+
+"Jade Guard Captain", a monster from the The Jade Court.
+What it is: Promoted for loyalty, kept for competence, resentful of both.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Heaven Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/shoreboundDrifter.png
+-------------------------------------------------------------------------------
+
+"Shorebound Drifter", a monster from the The Mortal Shore.
+What it is: They made the crossing and then could not think what to do next.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Heaven Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/gildedPalanquin.png
+-------------------------------------------------------------------------------
+
+"Gilded Palanquin", a monster from the The Jade Court.
+What it is: Whoever is inside has not been seen in nine ages. The bearers are still walking.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Heaven Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/customsImmortal.png
+-------------------------------------------------------------------------------
+
+"Customs Immortal", a monster from the The Mortal Shore.
+What it is: He is very sorry, but your paperwork is not in order.
+Colours - no element: its own natural colours.
+Strength: Heaven Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/censorOfTheLedger.png
+-------------------------------------------------------------------------------
+
+"Censor of the Ledger", a monster from the The Jade Court.
+What it is: It has your name written down, and an opinion about it.
+Colours - no element: its own natural colours.
+Strength: Heaven Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/courtScribe.png
+-------------------------------------------------------------------------------
+
+"Court Scribe", a monster from the The Jade Court.
+What it is: Writing down what you are doing, which is worse than it sounds.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: True Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/cloudFarmer.png
+-------------------------------------------------------------------------------
+
+"Cloud Farmer", a monster from the The Cloud Prefecture.
+What it is: He grows something up here. He will not say what, and the fields are not empty.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: True Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/nineCountyStorm.png
+-------------------------------------------------------------------------------
+
+"Nine-County Storm", a monster from the The Cloud Prefecture.
+What it is: A weather that was given a title and started behaving like one.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: True Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/jadeCraneImmortal.png
+-------------------------------------------------------------------------------
+
+"Jade Crane Immortal", a monster from the The Jade Court.
+What it is: Serene, courteous, and entirely willing.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: True Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/hollowMagistrate.png
+-------------------------------------------------------------------------------
+
+"Hollow Magistrate", a monster from the The Cloud Prefecture.
+What it is: The robes are full. The judgement is not.
+Colours - no element: its own natural colours.
+Strength: True Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/petitionerWhoWaited.png
+-------------------------------------------------------------------------------
+
+"Petitioner Who Waited", a monster from the The Jade Court.
+What it is: He has been in the queue since before there was a queue.
+Colours - no element: its own natural colours.
+Strength: True Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/mistfieldOx.png
+-------------------------------------------------------------------------------
+
+"Mistfield Ox", a monster from the The Cloud Prefecture.
+What it is: It ploughs cloud. The furrows stay open, which is how the weather gets in.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: True Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/prefectureCrane.png
+-------------------------------------------------------------------------------
+
+"Prefecture Crane", a monster from the The Cloud Prefecture.
+What it is: It carries the post between counties and resents every single stop.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Golden Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/gildedRevenant.png
+-------------------------------------------------------------------------------
+
+"Gilded Revenant", a monster from the The Golden Wastes.
+What it is: It won its duel. It has not noticed that was nine ages ago.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Golden Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/goldBlindPilgrim.png
+-------------------------------------------------------------------------------
+
+"Gold-Blind Pilgrim", a monster from the The Golden Wastes.
+What it is: He came to see the glass and cannot now see anything else.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Golden Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/taxCollectorSShade.png
+-------------------------------------------------------------------------------
+
+"Tax Collector’s Shade", a monster from the The Cloud Prefecture.
+What it is: The levy fell due four ages ago, and interest has been accruing.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Golden Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/moltenTally.png
+-------------------------------------------------------------------------------
+
+"Molten Tally", a monster from the The Golden Wastes.
+What it is: The wastes keep score, and the score walks.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Golden Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/granaryRat.png
+-------------------------------------------------------------------------------
+
+"Granary Rat", a monster from the The Cloud Prefecture.
+What it is: Up here the vermin are immortal too, and better fed than you are.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Golden Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/wanderingDaoFragment.png
+-------------------------------------------------------------------------------
+
+"Wandering Dao Fragment", a monster from the The Golden Wastes.
+What it is: Somebody’s understanding, still moving, no longer attached to anybody.
+Colours - no element: its own natural colours.
+Strength: Golden Immortal realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/glassDuellist.png
+-------------------------------------------------------------------------------
+
+"Glass Duellist", a monster from the The Golden Wastes.
+What it is: Still in the stance it died in, still waiting for an answer.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Immortal Lord realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/veinAshDrake.png
+-------------------------------------------------------------------------------
+
+"Vein-Ash Drake", a monster from the The Ashen Meridian.
+What it is: Hatched in the channel after the vein went out. It has never known good qi.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Immortal Lord realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/emberSutra.png
+-------------------------------------------------------------------------------
+
+"Ember Sutra", a monster from the The Ashen Meridian.
+What it is: Somebody’s scripture, burned into the air and still perfectly legible.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Immortal Lord realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/sunspillQilin.png
+-------------------------------------------------------------------------------
+
+"Sunspill Qilin", a monster from the The Golden Wastes.
+What it is: A holy beast, and holiness at this height is not gentle.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Immortal Lord realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/backflowSpirit.png
+-------------------------------------------------------------------------------
+
+"Backflow Spirit", a monster from the The Ashen Meridian.
+What it is: Qi that turned around. Everything it touches starts running the wrong way too.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Immortal Lord realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/sunSwornLion.png
+-------------------------------------------------------------------------------
+
+"Sun-Sworn Lion", a monster from the The Golden Wastes.
+What it is: It swore an oath to something that has since set.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Immortal Lord realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/cinderCartographer.png
+-------------------------------------------------------------------------------
+
+"Cinder Cartographer", a monster from the The Ashen Meridian.
+What it is: Mapping the dead vein, and convinced it can be restarted.
+Colours - no element: its own natural colours.
+Strength: Immortal Lord realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/channelWarden.png
+-------------------------------------------------------------------------------
+
+"Channel Warden", a monster from the The Ashen Meridian.
+What it is: Posted to guard a vein. Nobody told it the vein had died.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Immortal King realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/domainSentinel.png
+-------------------------------------------------------------------------------
+
+"Domain Sentinel", a monster from the The Throne of Ages.
+What it is: It is the border. Crossing it is the same as fighting it.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Immortal King realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/consortSBlade.png
+-------------------------------------------------------------------------------
+
+"Consort’s Blade", a monster from the The Throne of Ages.
+What it is: It has outlived four consorts and is working on its fifth.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Immortal King realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/meridianLeech.png
+-------------------------------------------------------------------------------
+
+"Meridian Leech", a monster from the The Ashen Meridian.
+What it is: It drinks what is left in the line, and it is still thirsty.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Immortal King realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/throneShadow.png
+-------------------------------------------------------------------------------
+
+"Throne-Shadow", a monster from the The Throne of Ages.
+What it is: Cast by a seat that nobody is sitting in.
+Colours - no element: its own natural colours.
+Strength: Immortal King realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/ashChokedTitan.png
+-------------------------------------------------------------------------------
+
+"Ash-Choked Titan", a monster from the The Ashen Meridian.
+What it is: It lay down in the channel to plug it, and has been there ever since.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Immortal King realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/agelessConcubine.png
+-------------------------------------------------------------------------------
+
+"Ageless Concubine", a monster from the The Throne of Ages.
+What it is: Older than the king, and considerably more dangerous.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Immortal King realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/borderHerald.png
+-------------------------------------------------------------------------------
+
+"Border Herald", a monster from the The Throne of Ages.
+What it is: It announces you at the frontier, to everything on the other side of it.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Immortal Emperor realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/quarryThatTurned.png
+-------------------------------------------------------------------------------
+
+"Quarry-That-Turned", a monster from the The King’s Hunting Ground.
+What it is: It was released to be hunted. That went differently.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: Immortal Emperor realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/woundedSkyBoar.png
+-------------------------------------------------------------------------------
+
+"Wounded Sky-Boar", a monster from the The King’s Hunting Ground.
+What it is: Somebody shot it an age ago. It has spent the age getting angrier.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Immortal Emperor realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/skyHoundOfTheKing.png
+-------------------------------------------------------------------------------
+
+"Sky-Hound of the King", a monster from the The Throne of Ages.
+What it is: Loosed at whatever its master last looked at.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Immortal Emperor realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/snareOfNineSkies.png
+-------------------------------------------------------------------------------
+
+"Snare of Nine Skies", a monster from the The King’s Hunting Ground.
+What it is: The ground is the trap. It has been the trap the whole time.
+Colours - no element: its own natural colours.
+Strength: Immortal Emperor realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/domainWeather.png
+-------------------------------------------------------------------------------
+
+"Domain Weather", a monster from the The Throne of Ages.
+What it is: Inside a king’s sky, the storms take instructions.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Immortal Emperor realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/huntingHawkOfTheEmperor.png
+-------------------------------------------------------------------------------
+
+"Hunting Hawk of the Emperor", a monster from the The King’s Hunting Ground.
+What it is: Loosed once an age, and it remembers every single one.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Immortal Emperor realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/trophyHallRevenant.png
+-------------------------------------------------------------------------------
+
+"Trophy Hall Revenant", a monster from the The King’s Hunting Ground.
+What it is: Mounted on a wall for nine ages, and it kept count the whole time.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Immortal Venerate realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/echoOfAVenerate.png
+-------------------------------------------------------------------------------
+
+"Echo of a Venerate", a monster from the The Origin.
+What it is: Not the Venerate. What the Venerate stopped needing on the way past.
+Colours - no element: its own natural colours.
+Strength: Immortal Venerate realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/namelessAncestor.png
+-------------------------------------------------------------------------------
+
+"Nameless Ancestor", a monster from the The Origin.
+What it is: Somebody’s forebear, from before anybody had any.
+Colours - no element: its own natural colours.
+Strength: Immortal Venerate realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/beaterSpirit.png
+-------------------------------------------------------------------------------
+
+"Beater Spirit", a monster from the The King’s Hunting Ground.
+What it is: It drives the game toward the guns, and is not fussy about which game.
+Colours - no element: its own natural colours.
+Strength: Immortal Venerate realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/rootOfTheWorldTree.png
+-------------------------------------------------------------------------------
+
+"Root of the World Tree", a monster from the The Origin.
+What it is: The tree is not here. This is what it stood in.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: Immortal Venerate realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/gamekeeperImmortal.png
+-------------------------------------------------------------------------------
+
+"Gamekeeper Immortal", a monster from the The King’s Hunting Ground.
+What it is: He stocks the sky, and disapproves of poachers on principle.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: Immortal Venerate realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/keeperOfTheOrigin.png
+-------------------------------------------------------------------------------
+
+"Keeper of the Origin", a monster from the The Origin.
+What it is: It has been tending something for longer than the sky has existed and will not say what.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Immortal Venerate realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/unfinishedThought.png
+-------------------------------------------------------------------------------
+
+"Unfinished Thought", a monster from the The Origin.
+What it is: The Dao started something here and was called away.
+Colours - no element: its own natural colours.
+Strength: Dao Ancestor realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/theWordBeforeWords.png
+-------------------------------------------------------------------------------
+
+"The Word Before Words", a monster from the The Unspoken Name.
+What it is: It is not a sound. It is what a sound is made out of.
+Colours - no element: its own natural colours.
+Strength: Dao Ancestor realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/witness.png
+-------------------------------------------------------------------------------
+
+"Witness", a monster from the The Unspoken Name.
+What it is: It has watched every ascension there has ever been. It has never once helped.
+Colours - no element: its own natural colours.
+Strength: Dao Ancestor realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/ninthHeavenSFloor.png
+-------------------------------------------------------------------------------
+
+"Ninth Heaven’s Floor", a monster from the The Unspoken Name.
+What it is: You are standing on the underside of everything above.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Dao Ancestor realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/firstBeast.png
+-------------------------------------------------------------------------------
+
+"First Beast", a monster from the The Origin.
+What it is: It was here before the word for beast.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: Dao Ancestor realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/thingThatWasNotMade.png
+-------------------------------------------------------------------------------
+
+"Thing That Was Not Made", a monster from the The Unspoken Name.
+What it is: Everything else was. This one simply is.
+Colours - no element: its own natural colours.
+Strength: Dao Ancestor realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/lastTribulation.png
+-------------------------------------------------------------------------------
+
+"Last Tribulation", a monster from the The Unspoken Name.
+What it is: Heaven’s final objection, kept up here in case anybody ever got this far.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Dao Ancestor realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/firstFlame.png
+-------------------------------------------------------------------------------
+
+"First Flame", a monster from the The Origin.
+What it is: Older than burning. It has not yet decided what it is for.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Dao Ancestor realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/silenceOfTheDao.png
+-------------------------------------------------------------------------------
+
+"Silence of the Dao", a monster from the The Unspoken Name.
+What it is: The Dao says nothing here, at considerable volume.
+Colours - no element: its own natural colours.
+Strength: Dao Ancestor realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/hollowOfAGod.png
+-------------------------------------------------------------------------------
+
+"Hollow of a God", a monster from the The Unspoken Name.
+What it is: The shape something enormous left behind when it stopped being there.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Dao Ancestor realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.

@@ -23,3 +23,404 @@
 .venue input[type='search'] {
   width: min(280px, 100%);
 }
+
+/* ── The world map (WorldMap.tsx) ─────────────────────────
+   A drawing at the bottom, real buttons on top. The drawing is an SVG in a 1000 × 640 box that
+   scales to the panel; the places are positioned in percent of the same box, so they stay on their
+   spot at every width without measuring anything. */
+/* The map takes the full width and the card sits underneath. Beside it, on a desktop with the
+   Chronicle open, the map was 375px wide and every name ran into its neighbour. */
+.world-map-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+.world-map {
+  position: relative;
+  /* Labels are sized in container units, so they scale with the map rather than the window. */
+  container-type: inline-size;
+  aspect-ratio: 1000 / 640;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  background: var(--bg);
+}
+.world-map-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.wm-road {
+  fill: none;
+  stroke: var(--gold);
+  stroke-opacity: 0.4;
+  stroke-width: 2.5;
+  stroke-dasharray: 2 9;
+  stroke-linecap: round;
+}
+/* The road you are walking, moving. */
+.wm-road.walking {
+  stroke: var(--jade);
+  stroke-opacity: 0.95;
+  stroke-width: 3.5;
+  animation: wm-walk 1.4s linear infinite;
+}
+@keyframes wm-walk {
+  to { stroke-dashoffset: -22; }
+}
+
+.wm-town,
+.wm-sect {
+  position: absolute;
+  padding: 0;
+  background: none;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--text);
+  cursor: pointer;
+}
+.wm-town:active:not(:disabled) { transform: translate(-50%, calc(var(--emblem) / -2)) scale(0.96); }
+
+/* ── A place: a studded gold medallion, and its name on a plaque ──
+   The medallion takes the look of the sect crests painted for the game (art/sects): a burnished
+   ring with four gold studs round a lacquered centre, so the map's own marks and its painted ones
+   read as one set. Pinned by the medallion's centre, not by the middle of medallion-and-name, so
+   the roads end at the medallion. Sized in container units, so the markers keep their proportion
+   to the painting at every width rather than swamping it on a phone. */
+.wm-town {
+  --emblem: clamp(30px, 5.6cqw, 50px);
+  /* The metal of the ring, light to dark: gold for a town, brighter for a city, bronze for a
+     village, weathered stone where nobody lives. */
+  --metal-hi: #f6dc8c;
+  --metal: #d8b44a;
+  --metal-lo: #7a5a1c;
+  --ring: var(--metal);
+  transform: translate(-50%, calc(var(--emblem) / -2));
+  gap: clamp(3px, 0.6cqw, 6px);
+}
+.wm-town.tier-city { --emblem: clamp(34px, 6.4cqw, 58px); --metal-hi: #fff0b0; --metal: #e6c35a; --metal-lo: #8a6418; }
+.wm-town.tier-village { --emblem: clamp(26px, 4.8cqw, 42px); --metal-hi: #e9c9a0; --metal: #b98a55; --metal-lo: #5e3d1e; }
+.wm-town.wild { --emblem: clamp(24px, 4.4cqw, 38px); --metal-hi: #d9dcd6; --metal: #9aa39c; --metal-lo: #4a524d; }
+.wm-emblem {
+  --band: calc(var(--emblem) * 0.13);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--emblem);
+  height: var(--emblem);
+  border-radius: 50%;
+  /* Built like the painted crests: a gold hairline, a dark lacquered band that carries the studs,
+     another gold hairline, and the lacquered centre. Gold studs on a gold ring vanished. */
+  border: var(--band) solid transparent;
+  background:
+    radial-gradient(circle at 50% 30%, #2c3a40, #10161a 62%, #06090b) padding-box,
+    conic-gradient(from 200deg, #3a3020, #17130c 25%, #2e2618 50%, #120f09 75%, #3a3020) border-box;
+  box-shadow:
+    inset 0 0 0 1.5px var(--metal),
+    inset 0 0 0 2.5px rgba(0, 0, 0, 0.7),
+    0 0 0 1.5px var(--metal),
+    0 0 0 2.5px rgba(0, 0, 0, 0.85),
+    0 4px 10px rgba(0, 0, 0, 0.75);
+  transition: transform 0.18s var(--ease-out), box-shadow 0.18s, filter 0.18s;
+}
+/* Four studs on the band, at the compass points, as on the crests: one drawn at the top and its
+   three copies cast as shadows, so they cannot drift apart. Measured from the padding box, which
+   starts one band-width inside the medallion's edge; the band's middle line is (half the
+   medallion, less half a band) from the centre. */
+.wm-emblem::before {
+  --stud: calc(var(--band) * 0.95);
+  --r: calc(var(--emblem) / 2 - var(--band) / 2);
+  --c: calc(var(--emblem) / 2 - var(--band));
+  content: '';
+  position: absolute;
+  left: calc(var(--c) - var(--stud) / 2);
+  top: calc(var(--c) - var(--r) - var(--stud) / 2);
+  width: var(--stud);
+  height: var(--stud);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 40% 35%, var(--metal-hi), var(--metal) 55%, var(--metal-lo));
+  box-shadow:
+    0 calc(var(--r) * 2) 0 0 var(--metal),
+    calc(var(--r) * -1) var(--r) 0 0 var(--metal),
+    var(--r) var(--r) 0 0 var(--metal);
+}
+/* A city's second, outer ring: the seat of a region. */
+.wm-town.tier-city .wm-emblem {
+  box-shadow:
+    inset 0 0 0 1.5px var(--metal),
+    inset 0 0 0 2.5px rgba(0, 0, 0, 0.7),
+    0 0 0 1.5px var(--metal),
+    0 0 0 3px rgba(0, 0, 0, 0.85),
+    0 0 0 4.5px color-mix(in srgb, var(--metal) 75%, transparent),
+    0 0 16px rgba(216, 180, 74, 0.45),
+    0 4px 12px rgba(0, 0, 0, 0.75);
+}
+.wm-glyph {
+  width: 62%;
+  height: 62%;
+  fill: var(--metal-hi);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 3px color-mix(in srgb, var(--metal) 55%, transparent));
+}
+.wm-glyph .door { fill: #0b0e10; }
+.wm-glyph.wild .snow { fill: #f4f7f5; }
+.wm-lock {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  font-size: clamp(9px, 1.6cqw, 13px);
+  filter: drop-shadow(0 1px 2px #000);
+}
+
+/* The plaque: dark lacquer framed in a gold hairline, a second line inside it, and a small gold
+   diamond at each end, the way a hall's name board is hung. */
+.wm-label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+  white-space: nowrap;
+  pointer-events: none;
+  padding: clamp(2px, 0.4cqw, 4px) clamp(10px, 1.8cqw, 16px) clamp(3px, 0.5cqw, 5px);
+  background:
+    linear-gradient(180deg, rgba(255, 236, 180, 0.07), transparent 45%),
+    linear-gradient(180deg, rgba(28, 22, 14, 0.95), rgba(10, 12, 13, 0.93));
+  border: 1px solid color-mix(in srgb, var(--metal) 85%, transparent);
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 0 2px rgba(10, 12, 13, 0.9),
+    inset 0 0 0 3px color-mix(in srgb, var(--metal) 30%, transparent),
+    0 3px 10px rgba(0, 0, 0, 0.7);
+}
+.wm-label::before,
+.wm-label::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: clamp(5px, 0.9cqw, 8px);
+  height: clamp(5px, 0.9cqw, 8px);
+  background: linear-gradient(135deg, var(--metal-hi), var(--metal-lo));
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.8);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.wm-label::before { left: 0; }
+.wm-label::after { left: 100%; }
+.wm-name {
+  font-family: var(--font-title);
+  font-size: clamp(10px, 1.9cqw, 16px);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #f6e7bd;
+  text-shadow: 0 1px 2px #000, 0 0 8px rgba(216, 180, 74, 0.25);
+}
+.wm-town.wild .wm-name { color: var(--text); font-weight: 600; }
+.wm-region {
+  font-size: clamp(8px, 1.2cqw, 10.5px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+@container (max-width: 560px) {
+  .wm-region { display: none; }
+}
+/* A name near the edge hangs towards the middle instead of off the side. */
+.wm-town.label-left { align-items: flex-start; transform: translate(calc(var(--emblem) / -2), calc(var(--emblem) / -2)); }
+.wm-town.label-right { align-items: flex-end; transform: translate(calc(-100% + var(--emblem) / 2), calc(var(--emblem) / -2)); }
+
+/* ── A sect: its crest, on a seal in its road's colour ──
+   The painted crest itself at a size you can read, rather than a pennant carrying it at a size you
+   could not. The seal behind it is the alignment's colour (righteous, neutral or demonic), so the
+   road reads before the crest does. */
+.wm-sect {
+  --banner: var(--text-dim);
+  --crest: clamp(26px, 4.8cqw, 44px);
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.8));
+  transition: transform 0.18s var(--ease-out), filter 0.18s;
+}
+.wm-sect:active:not(:disabled) { transform: translate(-50%, -50%) scale(0.94); }
+.wm-crest { position: relative; display: flex; flex-direction: column; align-items: center; }
+.wm-crest-seal {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--crest);
+  height: var(--crest);
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--banner) 35%, #0b0e10) 55%, #06090b);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.85), 0 0 10px color-mix(in srgb, var(--banner) 55%, transparent);
+}
+.wm-crest-seal .sect-emblem { width: 100%; height: 100%; filter: none; }
+.wm-crest-seal .sect-emblem-symbol { font-size: calc(var(--crest) * 0.55) !important; }
+/* A sect opened from the map: its crest beside its name and motto. */
+.place-head.sect-head { display: flex; flex-direction: row; gap: var(--space-3); align-items: center; text-align: left; }
+.sect-head .sect-emblem { flex: none; }
+
+/* You are here: the ring turns jade and breathes out. */
+.wm-place.here .wm-emblem {
+  --metal-hi: #b8f5de;
+  --metal: #4fbf9f;
+  --metal-lo: #1d5a48;
+  animation: wm-here 2.4s var(--ease-out) infinite;
+}
+.wm-place.here .wm-label { --metal: #4fbf9f; --metal-hi: #b8f5de; --metal-lo: #1d5a48; }
+@keyframes wm-here {
+  0% { box-shadow: inset 0 0 0 1.5px var(--metal), 0 0 0 1.5px var(--metal), 0 0 0 2.5px rgba(0, 0, 0, 0.85), 0 0 0 3px rgba(79, 191, 159, 0.6), 0 4px 10px rgba(0, 0, 0, 0.75); }
+  100% { box-shadow: inset 0 0 0 1.5px var(--metal), 0 0 0 1.5px var(--metal), 0 0 0 2.5px rgba(0, 0, 0, 0.85), 0 0 0 20px rgba(79, 191, 159, 0), 0 4px 10px rgba(0, 0, 0, 0.75); }
+}
+/* Somewhere you cannot survive yet: on the map, visibly out of reach. */
+.wm-place.locked .wm-emblem { filter: grayscale(0.85) brightness(0.75); }
+.wm-place.locked .wm-label { filter: grayscale(0.7); }
+.wm-place.locked .wm-name { color: var(--text-dim); }
+
+@media (hover: hover) and (pointer: fine) {
+  .wm-town:hover .wm-emblem,
+  .wm-town:focus-visible .wm-emblem {
+    transform: scale(1.12);
+    filter: brightness(1.15) drop-shadow(0 0 10px color-mix(in srgb, var(--metal) 70%, transparent));
+  }
+  .wm-sect:hover { transform: translate(-50%, -50%) scale(1.12); filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.8)) brightness(1.12); }
+}
+.wm-town:focus-visible,
+.wm-sect:focus-visible { outline: none; }
+.wm-town:focus-visible .wm-label { outline: 2px solid var(--jade); outline-offset: 3px; }
+.wm-sect:focus-visible .wm-crest-seal { outline: 2px solid var(--jade); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wm-road.walking,
+  .wm-place.here .wm-emblem { animation: none; }
+}
+
+
+/* Over the painting, a name needs something behind it: the land is busy and bright in places,
+   and a text shadow alone loses the name over the ice peaks and the lit fissures. A dark pill that
+   the painting shows faintly through, rather than an opaque label that covers it. */
+.world-map.painted .wm-road { stroke-opacity: 0.7; stroke-width: 3; }
+
+/* Buttons in the map's corner: the almanac and the world's events, which have no place on the land. */
+.wm-corner {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  z-index: 2;
+}
+.wm-corner-button {
+  position: relative;
+  background: rgba(14, 17, 19, 0.86);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+.wm-corner-button .nav-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--jade);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+/* Walking somewhere: said on the map itself, since the road animating is easy to miss. */
+.wm-status {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(14, 17, 19, 0.88);
+  border: 1px solid var(--jade-dim);
+  color: var(--jade);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  z-index: 2;
+}
+
+/* A place's opening lines, sitting straight on its painting: a shadow keeps them legible over the
+   brighter parts of it. The panels below are solid and need nothing. */
+.place-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  text-shadow: 0 1px 3px #000, 0 0 12px rgba(0, 0, 0, 0.9);
+}
+.place-head p { margin: 0; line-height: 1.55; }
+.modal.has-art h2 { text-shadow: 0 1px 3px #000, 0 0 14px rgba(0, 0, 0, 0.9); }
+
+.wm-corner-button { display: inline-flex; align-items: center; gap: 6px; }
+@container (max-width: 560px) {
+  .wm-corner { top: 6px; right: 6px; gap: 4px; }
+  .wm-corner-label { display: none; }
+  .wm-corner-button { padding: 4px 7px; }
+}
+
+.sect-emblem { display: block; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }
+.sect-emblem-symbol { display: inline-block; line-height: 1; }
+
+/* A town's doors (PlaceSheet): one row of equal tiles, the icon over the name, so every venue fits
+   on one line in the card at any width - not the wrapping strip, and not the phone's scrolling one,
+   where a fourth door would sit half-hidden past the edge. */
+.tabs.venue-tabs {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(var(--venues, 4), minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 0;
+  overflow: visible;
+  padding-right: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.venue-tabs button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px 2px;
+  /* Sized to the row, so "Restaurant" fits a quarter of it whole: on a phone it broke into
+     "Restaura / nt". Never larger than the interface's small text. */
+  font-size: min(var(--text-sm), 4.4cqi);
+  line-height: 1.2;
+}
+.venue-tabs button > span:last-child { white-space: nowrap; }
+.venue-tabs .venue-icon { font-size: 20px; line-height: 1; }
+
+/* A phone's map is a third the width of a desktop's, and the markers' smallest sizes crowded it:
+   crests landed on names and medallions on their neighbours' plaques. Smaller marks there, sized
+   so the whole set clears (e2e/world.spec.ts measures it). The sect's button keeps a finger-sized
+   target around a smaller crest with transparent padding. */
+@container (max-width: 560px) {
+  .wm-town { --emblem: 19px; gap: 2px; }
+  .wm-town.tier-city { --emblem: 23px; }
+  .wm-town.tier-village { --emblem: 17px; }
+  .wm-town.wild { --emblem: 16px; }
+  .wm-sect { --crest: 20px; padding: 3px; }
+  .wm-label { padding: 1px 5px 2px; }
+  .wm-label::before,
+  .wm-label::after { width: 4px; height: 4px; }
+  .wm-name { font-size: 9px; letter-spacing: 0; }
+}
+
+/* Loading the walking mode (src/world3d): shown while its download arrives. Here, not in the mode's
+   own stylesheet, because that arrives with the download it is waiting for. */
+.walk-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  background: #0b0e10;
+  color: var(--text-dim);
+  font-family: var(--font-title);
+}

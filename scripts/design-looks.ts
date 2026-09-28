@@ -1,0 +1,126 @@
+/**
+ * What the redesign's art should show (art/UI-PROMPTS.txt, art/SKILL-PROMPTS.txt,
+ * art/MODEL-PROMPTS.txt): the scene at the head of each page, what each skill and each martial path
+ * looks like as an icon, and the buildings and the player for the 3D walk. Written by hand; the
+ * prompts are written from these by scripts/design-prompts.test.ts, and a test there fails if a
+ * skill or a path is added without one.
+ *
+ * The look was agreed on 2026-09-28 (docs/REDESIGN.md): Tale of Immortal's materials (lacquer,
+ * parchment, silk, seals) with Where Winds Meet's elegance; ink-wash for the interface and the
+ * map, cinematic misty paintings for headers and scenes.
+ */
+
+/** The painting at the head of each page: its subject, in a sentence or two. By page id (src/App.tsx). */
+export const PAGE_SCENES: Record<string, { title: string; scene: string }> = {
+  cultivation: { title: 'Cultivation', scene: 'A lone cultivator seated in meditation on a flat rock at the edge of a cliff above a sea of cloud, at dawn; faint threads of golden qi drawn in towards them from the sunrise, pines clinging to the cliff, far peaks rising out of the mist.' },
+  meridians: { title: 'Meridians', scene: 'A quiet stone chamber lit by one lantern, a bronze acupuncture figure on a stand beside open bamboo scrolls of meridian charts, faint blue lines of qi glowing along the figure, incense smoke curling up.' },
+  dao: { title: 'Dao', scene: 'A vast still lake at night reflecting the sky, a great faint yin-yang of mist turning slowly over the water, eight trigrams glinting as stars around it, a single pavilion on the shore.' },
+  physique: { title: 'Physique', scene: 'A body cultivator training under a thundering waterfall, the water striking bare shoulders, steam rising, a gorge of dark wet rock and hanging vines, sunlight cutting through the spray.' },
+  gu: { title: 'Gu Cultivation', scene: 'A dim jungle grotto where jars of glazed clay stand on moss-covered shelves, a few luminous insects drifting like lanterns between them, roots hanging from the ceiling, green light filtering down.' },
+  seclusion: { title: 'Seclusion', scene: 'A hermitage cave mouth high on a snowy mountain, a stone door half sealed with talismans, a single lamp glowing inside, snow falling softly over pines, the valley far below lost in mist.' },
+  character: { title: 'Character', scene: 'A cultivator’s study at dusk: a low desk with brush, ink stone and an open record of their life, a sword on its rack, a window open onto terraced mountains turning gold.' },
+  abode: { title: 'Cave Abode', scene: 'A cave abode carved into a cliff above a waterfall, wooden balconies and round moon doors set into the rock, a small herb garden on a ledge, spirit cranes circling, warm light in the windows.' },
+  bank: { title: 'Storage Ring', scene: 'A jade storage ring floating over an open palm, and within its glow, as if seen through it, a boundless hall of shelves, chests, scrolls and treasures fading into mist.' },
+  combat: { title: 'Combat', scene: 'Two cultivators clashing in mid-air over a misty gorge, sword qi and a fist of force meeting in a burst of light, cloaks streaming, broken rocks and leaves flung outward, storm clouds behind.' },
+  techniques: { title: 'Techniques', scene: 'A secret manual library: scrolls and jade slips on towering shelves, one scroll unrolled on a lectern with the silhouette of a sword form drawn in glowing ink rising off the page.' },
+  opportunities: { title: 'Opportunities', scene: 'A hidden valley glimpsed through a crack in a cliff: a glowing spirit fruit tree beside a spring, ancient ruins half swallowed by green, a shaft of golden light falling on it.' },
+  treasures: { title: 'Treasures', scene: 'A treasury vault of dark stone: a flame, a pearl and a mirror floating each above its own plinth, glowing in their own colours, cloud-patterned pillars receding into shadow.' },
+  world: { title: 'The World', scene: 'Seen from a high pass at dawn: range after range of mountains in mist stretching to the sea, a river threading through, towns and sect halls as small warm lights on the slopes.' },
+  sect: { title: 'Sects', scene: 'The gates of a great sect on a mountaintop: a towering paifang gate, a thousand stone steps rising through the clouds, halls with sweeping roofs above, disciples as tiny figures on the stairs.' },
+  ownSect: { title: 'My Sect', scene: 'A young sect’s hall under construction on a green hillside at sunset: scaffolding, new red pillars and a fresh signboard not yet hung, a few disciples looking out over the valley they will guard.' },
+  martial: { title: 'Martial Stage', scene: 'A great round stone arena on a mountain summit ringed by banners of every sect, crowds on the tiers, two duellists facing each other in the centre under a clear sky.' },
+  companions: { title: 'Dao Companion', scene: 'Two cultivators seated back to back under a blossoming peach tree beside a moonlit pond, their qi intertwining as a faint ribbon of light, petals drifting on the water.' },
+  lineage: { title: 'Master & Disciples', scene: 'An old master teaching a young disciple a sword form in a courtyard at first light, both mid-movement in the same pose, a plum tree in bloom, morning mist over the roof tiles.' },
+  legacy: { title: 'Legacy', scene: 'An ancestral hall at night: rows of memorial tablets lit by candles, incense smoke rising, and through the open doors the stars wheeling over the mountains.' },
+  achievements: { title: 'Achievements', scene: 'A cliff face carved with a stele of great deeds, each name cut into the stone, a cultivator looking up at it at sunset, banners snapping in the wind.' },
+  codex: { title: 'Codex', scene: 'A scholar’s pavilion of illustrated bestiaries and herbals, pages spread open showing painted beasts and plants, specimens in jars, brushes and a magnifying crystal on the desk.' },
+  settings: { title: 'Settings', scene: 'A quiet tea table on a veranda looking out on a misty garden: a clay teapot, a guqin, and a folded letter, rain dripping from the eaves.' },
+  legal: { title: 'Policies', scene: 'A sect’s archive of sealed documents: scrolls tied with red cord, a ledger open beside a seal and a pot of cinnabar paste, soft light from a paper window.' },
+};
+
+/** The painting at the head of each skill's page, by skill id (src/data/skills.ts). */
+export const SKILL_SCENES: Record<string, string> = {
+  herbGathering: 'A gatherer with a woven basket among terraced slopes of glowing spirit herbs in morning mist, dew on the leaves, a waterfall in the distance.',
+  mining: 'A mine shaft opening onto a cavern of veins of glowing blue and green spirit crystal, a lantern on a pick handle, carts on wooden rails.',
+  woodcutting: 'An ancient forest of enormous pale-barked spirit trees, a woodcutter’s axe in a stump, shafts of light and floating seeds.',
+  alchemy: 'An alchemist’s pavilion: a bronze pill furnace with jade flames inside, herbs drying from the rafters, pills glowing in a dish.',
+  forging: 'A forge in the side of a volcano: an anvil throwing sparks, a half-made sword glowing orange, molten metal pouring from a crucible.',
+  talismans: 'A desk of yellow talisman paper and cinnabar ink, a brush mid-stroke, finished talismans lifting off the table and glowing.',
+  formations: 'A formation master planting array flags on a mountaintop, glowing lines linking them into a great circle of light across the ground at dusk.',
+  cuisine: 'A mountain kitchen: steam rising from bamboo steamers, a wok over fire, spirit ingredients laid out on a board, lanterns outside.',
+  farming: 'Spirit rice paddies in terraced steps down a valley, water shining in the sunset, a farmer in a straw hat among glowing stalks.',
+  divination: 'A star-reading tower at night: an armillary sphere, turtle shells and yarrow stalks on a table, the sky full of constellations.',
+  beastTaming: 'A young spirit beast curled on a mossy rock beside a tamer offering its food, eggs in a nest of warm stones, a forest glade.',
+  puppetry: 'A puppet workshop: wooden and jade puppets hanging on strings, one half-assembled on the bench, gears and talismans, lamplight.',
+};
+
+/** Each skill's icon: one bold subject, by skill id. */
+export const SKILL_ICONS: Record<string, string> = {
+  herbGathering: 'a spirit herb pulled up by its roots, its leaves glowing faintly',
+  mining: 'a pickaxe biting into a glowing blue spirit crystal',
+  woodcutting: 'an axe sunk into a pale spirit-wood log, chips flying',
+  alchemy: 'a small bronze three-legged pill furnace with jade flame inside and one glowing pill rising',
+  forging: 'a hammer striking a glowing sword blade on an anvil, sparks bursting',
+  talismans: 'a yellow talisman slip standing upright, a brush finishing a stroke of glowing cinnabar',
+  formations: 'three small array flags planted round a glowing circle of light',
+  cuisine: 'a round bamboo steamer, lid lifted, steam curling out',
+  farming: 'a bound sheaf of golden spirit rice, grains glowing',
+  divination: 'a turtle shell with yarrow stalks across it, a single star shining above',
+  beastTaming: 'a spirit beast egg cracking open, a small bright-eyed beast peeking out',
+  puppetry: 'a jointed wooden puppet hand hanging from strings, a jade core in its palm',
+};
+
+/** What each martial path's arts look like, for the technique icons. By path id (src/data/combat.ts). */
+export const PATH_LOOKS: Record<string, string> = {
+  jian: 'the straight sword: blades of light, sword qi arcs, flying swords, a sword held in a stance',
+  quan: 'the fist and the body: striking fists, palms, bronze and gold skin, shockwaves',
+  soul: 'the soul: pale spirit flames, a ghostly second self, eyes of light, drifting souls',
+  spell: 'spells of the elements: fire, water, lightning, wind and ice drawn as shapes of qi',
+  poison: 'poison and gu: green-black venom, insects, mist, needles, withered things',
+  formation: 'formations: array flags, glowing circles, lines of light on the ground, trigrams',
+  dao: 'the saber: broad curved blades, heavy sweeping cuts, a saber raised overhead',
+  qiang: 'the spear: long spears, a thrusting spear point, a spear spinning, piercing lines',
+  gun: 'the staff: a long staff swinging, spinning, crushing blows, ringing impacts',
+  bian: 'the whip: coiling whips, lashing curves, a whip cracking into light',
+  shan: 'the fan: war fans opening, wind blades from a fan, a fan held before the face',
+};
+
+/** How strong a technique's grade looks. */
+export const GRADE_LOOKS: Record<string, string> = {
+  mortal: 'plain and earthy, with a faint grey-brown aura',
+  yellow: 'a modest ochre-yellow aura',
+  profound: 'a clear jade-green aura',
+  earth: 'a rich gold aura, a little more detail',
+  heaven: 'a brilliant azure-white aura with a sense of vastness',
+  immortal: 'a radiant violet-and-gold aura, the grandest of all',
+};
+
+/** The player, for their 3D model: the same person as art/portraits/player-*.png. */
+export const PLAYER_LOOKS: Record<'male' | 'female', string> = {
+  male: 'A young man, a cultivator setting out: long bone-white robes (#ebe6d8) with jade-green (#2f8a68) hems, sash and cuffs, loose wide sleeves ending at the wrist, soft cloth boots, black hair in a topknot with a jade pin, a plain sword at his left hip in a dark scabbard. Calm, determined, lean build.',
+  female: 'A young woman, a cultivator setting out: long bone-white robes (#ebe6d8) with jade-green (#2f8a68) hems, sash and cuffs, loose wide sleeves ending at the wrist, soft cloth boots, black hair in a high bun with a jade pin and a fall of hair down her back to the shoulder blades, a plain sword at her left hip in a dark scabbard. Calm, determined, lean build.',
+};
+
+/** The buildings of the walk, most-seen first, by the file the game will look for. */
+export const BUILDING_LOOKS: { id: string; name: string; look: string }[] = [
+  { id: 'house', name: 'Town house', look: 'A one-storey house of the Azure Foothills: a stone plinth, pale plastered walls, red wooden pillars and lattice windows, a dark grey tiled roof with gently upturned corners. About 7 m wide and 7 m deep.' },
+  { id: 'hall', name: 'Sect hall', look: 'A great two-storey sect hall: a wide stone plinth with steps, red pillars along the front, white walls, two sweeping tiers of blue-grey tiled roof with dragon ridge ornaments and lifted corners, a blank signboard under the upper eaves. About 18 m wide.' },
+  { id: 'gate', name: 'Memorial gateway (paifang)', look: 'A three-bay stone and timber paifang gateway: four red pillars on stone bases, carved lintels, a small tiled roof over each bay, the middle one higher, with a blank board for a name. About 7 m wide and 7 m tall.' },
+  { id: 'pagoda', name: 'Pagoda', look: 'A five-tiered pagoda: square, each tier smaller than the one below, white walls and red pillars, dark tiled roofs with upturned corners and small bells, a gold finial on top. About 16 m tall.' },
+  { id: 'teahouse', name: 'Teahouse', look: 'A two-storey teahouse: a wooden balcony running along the upper floor, paper lanterns hanging from the eaves, open lattice doors below, a tiled roof, a blank signboard. About 8 m wide.' },
+  { id: 'restaurant', name: 'Restaurant', look: 'A one-storey restaurant with a deep porch, red lanterns at the door, a steaming stove visible inside, cloth banners by the entrance with no writing, a tiled roof. About 8 m wide.' },
+  { id: 'auction', name: 'Auction house', look: 'A grand two-storey auction house: wide stone steps, gilded pillars, heavy carved double doors, gold ornaments on the roof ridges, a blank signboard, lanterns. About 12 m wide.' },
+  { id: 'stall', name: 'Market stall', look: 'A market stall: a wooden counter under a sloping cloth awning on four poles, baskets of herbs and goods on the counter. About 3 m wide.' },
+  { id: 'hut', name: 'Village hut', look: 'A small village hut: mud-plastered walls, a thatched roof of straw, a wooden door, a bench outside. About 6 m wide.' },
+  { id: 'stiltHut', name: 'Marsh house on stilts', look: 'A marsh house on wooden stilts: weathered dark planks, a thatched roof, a ladder down to the water, fishing nets drying on a line. About 6 m wide.' },
+  { id: 'gatehouse', name: 'City gatehouse', look: 'A walled city’s gatehouse: two stone towers flanking an arched passage, a wooden hall with a tiled roof on top, a crenellated wall running off each side. About 10 m wide.' },
+  { id: 'shrine', name: 'Wayside shrine', look: 'A small wayside shrine: a stone base, four thin pillars, a little tiled roof, an altar with an incense burner inside. About 4 m wide.' },
+  { id: 'lantern', name: 'Street lantern', look: 'A tall wooden lantern post with a square paper lantern hanging from a bracket at the top. About 3 m tall.' },
+  { id: 'boat', name: 'Fishing boat', look: 'A wooden fishing junk: a curved hull, a small cabin with a woven roof, a single mast with a ribbed batten sail. About 8 m long.' },
+  { id: 'chimney', name: 'Forge chimney', look: 'A square brick forge chimney, soot-blackened, with an orange glow at its mouth. About 7 m tall.' },
+  { id: 'waystone', name: 'Waystone', look: 'A roadside waystone: a tall carved stone slab on a low base, a small tiled cap on top, a blank face where a place name would be carved. About 3.5 m tall.' },
+  { id: 'swordMonument', name: 'The Azure Cloud sword', look: 'A giant stone and steel sword planted point-down in a square stone base, its blade as tall as a house, a gold guard and a jade pommel. About 10 m tall.' },
+  { id: 'bellTower', name: 'The Heavenly Thunder bell', look: 'A great bronze bell hanging in an open pavilion of four red pillars under a tiled roof, a wooden striking beam beside it. About 6 m tall.' },
+  { id: 'cauldron', name: 'The Hundred Pills cauldron', look: 'A huge bronze three-legged pill cauldron on a stone base, handles on each side, jade-green flame glowing within. About 5 m tall.' },
+  { id: 'starArray', name: 'The Nine Star array', look: 'A round stone platform with nine short stone pillars in a ring, each topped with a glowing blue crystal, lines of light joining them. About 7 m across.' },
+];

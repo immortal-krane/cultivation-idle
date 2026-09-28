@@ -13,6 +13,7 @@ import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
 import './cultivation.css';
 import { PageGlyph } from '../art/Art';
+import { SectEmblem } from '../art/SectEmblem';
 
 export function SectPage() {
   const game = useGame();
@@ -49,7 +50,7 @@ function JoinView() {
           {examRank === 0 && ', the lowest rung, but servants can rise'}
         </span>
       </section>
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))' }}>
+      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(290px, 100%), 1fr))' }}>
         {SECTS.map((sect) => {
           const reqs = joinRequirements(s, sect);
           const ok = reqs.every((r) => r.met);
@@ -57,8 +58,8 @@ function JoinView() {
           return (
             <div key={sect.id} className={`card ${s.sect.left.includes(sect.id) ? 'locked' : ''}`}>
               <div className="spread">
-                <strong>
-                  {sect.icon} {sect.name}
+                <strong className="row stack-2" style={{ alignItems: 'center' }}>
+                  <SectEmblem id={sect.id} size={40} /> {sect.name}
                 </strong>
                 <span className="tag" style={{ color: align.color, borderColor: align.color }}>
                   {align.name}
@@ -127,7 +128,7 @@ function MemberView({ sect }: { sect: SectDef }) {
 
   return (
     <>
-      <PageHeader icon={<PageGlyph name="sect" size={32} />} title={sect.name} subtitle={`${rank.name} · “${sect.motto}”`}>
+      <PageHeader icon={<SectEmblem id={sect.id} size={40} />} title={sect.name} subtitle={`${rank.name} · “${sect.motto}”`}>
         <div className="col" style={{ alignItems: 'flex-end', gap: 2 }}>
           <span className="gold text-lg">🎖️ {fmt(s.sect.contribution)} contribution</span>
           <span className="faint text-xs">{fmt(s.sect.totalContribution)} earned in total</span>

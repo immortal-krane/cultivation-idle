@@ -46,7 +46,7 @@ export function DaoPage() {
         </div>
       </section>
 
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))' }}>
+      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 1fr))' }}>
         {DAO_ORDER.map((id) => (
           <DaoCard key={id} id={id} />
         ))}

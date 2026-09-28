@@ -1,0 +1,67 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { openWorld, walk, where, WCAG } from './walking';
+
+// Walking on a phone (docs/M19_SPEC.md, M19.8): the thumbstick walks the figure, the buttons jump
+// and strike, the controls fold away, and the drawing starts lighter. The rules of the stick and the
+// pinch are src/world3d/touch.test.ts. Run as a phone (Pixel 7, a coarse pointer) and, where it
+// matters, as a computer, which must not get the phone's controls.
+
+test.describe('walking on a phone', () => {
+  test('the stick walks the figure, and letting go stops it', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'a phone’s controls');
+    await openWorld(page);
+    await walk(page);
+    const stick = page.getByRole('application', { name: /Walk: push the stick/ });
+    await expect(stick).toBeVisible();
+    const start = (await where(page))!;
+    const box = (await stick.boundingBox())!;
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    // Pushed up, which is forward: away from the camera, up the street.
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    await page.mouse.move(cx, cy - 40, { steps: 4 });
+    await expect.poll(async () => Math.hypot((await where(page))!.x - start.x, (await where(page))!.z - start.z), { timeout: 10_000 }).toBeGreaterThan(2);
+    await page.mouse.up();
+    // Let go: it stops.
+    const stopped = (await where(page))!;
+    await page.waitForTimeout(600);
+    const after = (await where(page))!;
+    expect(Math.hypot(after.x - stopped.x, after.z - stopped.z)).toBeLessThan(1.5);
+  });
+
+  test('the buttons jump and strike, and the controls fold away, all passing the audit', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'a phone’s controls');
+    await openWorld(page);
+    await walk(page);
+    const swings = () => page.evaluate(() => (window as unknown as { __walker: { swings: number } }).__walker.swings);
+    const before = await swings();
+    await page.getByRole('button', { name: 'Strike' }).click();
+    await expect.poll(swings).toBe(before + 1);
+    await page.getByRole('button', { name: 'Jump' }).click();
+    await expect.poll(async () => (await where(page))!.grounded, { timeout: 5000 }).toBe(false);
+    await expect(page.getByRole('button', { name: /^Burst, \d+ qi$/ })).toBeVisible();
+    // The list of controls is folded, and opens.
+    const controls = page.getByRole('complementary', { name: 'Controls' });
+    await expect(controls.getByText('Push the stick to walk')).toBeHidden();
+    await controls.getByText('Controls', { exact: true }).click();
+    await expect(controls.getByText('Push the stick to walk, all the way to run')).toBeVisible();
+    expect((await new AxeBuilder({ page }).include('.walk-mode').withTags(WCAG).analyze()).violations).toEqual([]);
+  });
+
+  test('draws lighter on a phone, and the switch changes it', async ({ page }, info) => {
+    await openWorld(page);
+    await walk(page);
+    const phone = info.project.name === 'phone';
+    const controls = page.getByRole('complementary', { name: 'Controls' });
+    if (phone) await controls.getByText('Controls', { exact: true }).click();
+    const lighter = controls.getByRole('button', { name: /Lighter drawing/ });
+    // On by default on a phone, off on a computer.
+    await expect(lighter).toHaveAttribute('aria-pressed', phone ? 'true' : 'false');
+    await lighter.click();
+    await expect(lighter).toHaveAttribute('aria-pressed', phone ? 'false' : 'true');
+    // A computer has no thumbstick.
+    if (!phone) await expect(page.getByRole('application', { name: /Walk: push the stick/ })).toHaveCount(0);
+  });
+});

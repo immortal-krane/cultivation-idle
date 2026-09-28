@@ -39,20 +39,26 @@ test.describe('opening screenshots', () => {
     if (await local.isVisible().catch(() => false)) await local.click();
 
     await expect(page.getByRole('heading', { name: 'Who Are You?' })).toBeVisible();
+    await page.screenshot({ path: 'test-results/shot-0-detail.png' });
+    await page.getByRole('button', { name: /^Continue with/ }).click();
+    for (let i = 1; i <= 7; i++) {
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: `test-results/shot-c${i}-creation.png` });
+      const next = page.getByRole('button', { name: /^(Next|Skip this step)$/ });
+      if (!(await next.isVisible().catch(() => false))) break;
+      await next.click();
+    }
     await page.getByRole('button', { name: /Male/ }).click();
     await page.getByText('Azure Wood Scripture').first().click();
     await page.getByText('Jian Cultivation').first().click();
-    await page.getByLabel('Your name').fill('Test Cultivator');
+    await page.getByRole('textbox', { name: 'Your name' }).fill('Test Cultivator');
     await page.getByRole('button', { name: 'Begin cultivating' }).click();
 
-    await expect(page.getByText('How much do you want to see?')).toBeVisible({ timeout: 30_000 });
-    await page.screenshot({ path: 'test-results/shot-0-detail.png' });
-
-    await page.getByRole('button', { name: /^Continue with/ }).click();
+    await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
     for (let i = 1; i <= 6; i++) {
       await page.waitForTimeout(400);
       await page.screenshot({ path: `test-results/shot-${i}-tour.png` });
-      const next = page.getByRole('button', { name: /^(Next|Skip this step|Start playing)$/ });
+      const next = page.getByRole('button', { name: /^(Next|Skip this step|Start playing|Got it)$/ });
       if (!(await next.isVisible().catch(() => false))) break;
       await next.click();
     }

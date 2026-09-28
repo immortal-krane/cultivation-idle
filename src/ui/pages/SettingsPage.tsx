@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { playSfx } from '../../audio/engine';
 import { session } from '../../platform/session';
 import { DeviceSettingsFields } from '../DeviceSettingsFields';
+import { NotifyField } from '../NotifyField';
 import { emitFx } from '../fx/bus';
 import { LEGAL_SECTIONS, type LegalSection } from '../../data/legal';
 import { LegalBody } from './LegalPage';
@@ -63,6 +64,7 @@ function AudioSection() {
       <h3>Audio &amp; Effects</h3>
       <div className="faint text-xs">Saved on this device. Sound starts after your first tap or click.</div>
       <DeviceSettingsFields />
+      <NotifyField />
       <div className="row wrap">
         <button className="small" onClick={() => playSfx('levelUp')}>Test sound</button>
         <button className="small" onClick={() => emitFx({ type: 'breakthrough', title: 'Foundation Establishment', subtitle: 'A preview of heaven’s notice' })}>
@@ -222,7 +224,7 @@ export function SettingsPage() {
 
   return (
     <div>
-      <PageHeader icon={<PageGlyph name="settings" size={32} />} title="Account & Saves" subtitle="The game saves on this device every 15 seconds and syncs to your account about once a minute." />
+      <PageHeader icon={<PageGlyph name="settings" size={32} />} title="Settings" subtitle="The game saves on this device every 15 seconds and syncs to your account about once a minute." />
 
       <div className="two-col">
         <div className="col stack-4">

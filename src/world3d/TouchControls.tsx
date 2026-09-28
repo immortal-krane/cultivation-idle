@@ -1,0 +1,83 @@
+import { useRef, useState } from 'react';
+import { STICK, stickToHeld } from './touch';
+import type { Walker } from './walker';
+
+/**
+ * Walking with a finger (docs/M19_SPEC.md, M19.8). A thumbstick at the bottom left walks the figure
+ * the way it is pushed, relative to the camera as the keys are, and runs when pushed to the edge;
+ * the buttons at the bottom right jump, strike and burst. The camera is turned by dragging the
+ * scene and brought nearer or further by pinching it (WalkMode.tsx), and a tap on the scene
+ * strikes, as a click does. Anything to talk to, enter or pick up has its prompt, which is a button.
+ *
+ * Every control is a real button or has a name, so a phone's screen reader can find them, and
+ * each is at least 56 px, well over the 44 px a thumb needs.
+ */
+
+export function TouchControls({ walker, busy, onStrike, burstCost }: { walker: Walker; busy: boolean; onStrike: (burst: boolean) => void; burstCost: number }) {
+  const [knob, setKnob] = useState({ x: 0, y: 0 });
+  const held = useRef<number | null>(null);
+  const centre = useRef({ x: 0, y: 0 });
+
+  const push = (clientX: number, clientY: number) => {
+    let dx = clientX - centre.current.x;
+    let dy = clientY - centre.current.y;
+    const d = Math.hypot(dx, dy);
+    if (d > STICK) {
+      dx = (dx / d) * STICK;
+      dy = (dy / d) * STICK;
+    }
+    setKnob({ x: dx, y: dy });
+    walker.hold({ ...stickToHeld(clientX - centre.current.x, clientY - centre.current.y), jump: false });
+  };
+  const release = () => {
+    held.current = null;
+    setKnob({ x: 0, y: 0 });
+    walker.hold({ forward: 0, right: 0, sprint: false, jump: false });
+  };
+
+  const jump = () => {
+    walker.hold({ ...walker.held, jump: true });
+    window.setTimeout(() => walker.hold({ ...walker.held, jump: false }), 150);
+  };
+
+  if (busy) return null;
+  return (
+    <div className="walk-hud walk-touch">
+      <div
+        className="walk-stick"
+        role="application"
+        aria-label="Walk: push the stick the way to go, all the way to run"
+        onPointerDown={(e) => {
+          e.stopPropagation();
+          const r = e.currentTarget.getBoundingClientRect();
+          centre.current = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+          held.current = e.pointerId;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          push(e.clientX, e.clientY);
+        }}
+        onPointerMove={(e) => {
+          if (held.current !== e.pointerId) return;
+          e.stopPropagation();
+          push(e.clientX, e.clientY);
+        }}
+        onPointerUp={(e) => {
+          if (held.current === e.pointerId) release();
+        }}
+        onPointerCancel={release}
+      >
+        <span className="walk-stick-knob" style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }} />
+      </div>
+      <div className="walk-touch-buttons">
+        <button className="walk-touch-button" onClick={jump}>
+          Jump
+        </button>
+        <button className="walk-touch-button walk-touch-strike" onClick={() => onStrike(false)}>
+          Strike
+        </button>
+        <button className="walk-touch-button" onClick={() => onStrike(true)} aria-label={`Burst, ${burstCost} qi`}>
+          Burst
+        </button>
+      </div>
+    </div>
+  );
+}

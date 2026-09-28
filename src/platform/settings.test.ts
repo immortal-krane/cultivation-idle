@@ -7,8 +7,8 @@ import { DETAIL_OPTIONS, detailId } from '../data/detail';
  *
  * Two rules live here and both are the kind that cause quiet harm rather than a crash:
  *
- * 1. An existing player's interface must not be cut down by an update. They have been playing the
- *    full thing; a file with no `detail` in it is by definition theirs.
+ * 1. Standard is the default for everybody, and a file from before the setting existed keeps every
+ *    other thing its player chose.
  * 2. Whatever a file says, the level has to be one the stylesheet has a rule for. A level of 7
  *    keys the document to `data-detail="standard"` at worst — never to nothing, and never to a
  *    value that could hide the whole game.
@@ -21,12 +21,11 @@ describe('device settings', () => {
     expect(fresh.detailChosen, 'a newcomer is treated as having already answered').toBe(false);
   });
 
-  it('leaves an existing player on the full interface, without asking', () => {
-    // A file written before this feature existed: audio settings and nothing else.
+  it('puts an existing player on Standard too, and keeps the rest of their settings', () => {
+    // A file written before this feature existed: audio settings and nothing else. Standard is the
+    // default for everybody (see reconcile); what must survive is everything they DID set.
     const old = reconcile({ masterVolume: 0.3, muted: true });
-    expect(old.detail, 'an established player was quietly cut down').toBe(3);
-    expect(old.detailChosen, 'an established player is asked a question they already answered').toBe(true);
-    // And their own settings survive the reconciliation.
+    expect(old.detail).toBe(2);
     expect(old.masterVolume).toBe(0.3);
     expect(old.muted).toBe(true);
   });

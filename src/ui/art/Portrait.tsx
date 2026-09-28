@@ -2,6 +2,8 @@ import { useId } from 'react';
 import type { Gender } from '../../data/pronouns';
 import type { Alignment } from '../../data/sects';
 import type { BaseElement, PathId } from '../../data/types';
+import { COMPANION_BY_ID } from '../../data/companions';
+import { playerPortraitId, portraitArt } from './gameArt';
 
 // Stylised cultivator portraits: a robed bust with gendered hair, coloured by element and alignment.
 // See docs/COMPANIONS_SPEC.md §8.
@@ -32,9 +34,11 @@ export interface PortraitProps {
   path?: PathId;
   size?: number;
   title?: string;
+  /** This is the player: use the player's painted portrait for their gender, once it exists. */
+  player?: boolean;
 }
 
-export function Portrait({ gender, seed, element, alignment = 'neutral', path, size = 56, title }: PortraitProps) {
+export function Portrait({ gender, seed, element, alignment = 'neutral', path, size = 56, title, player }: PortraitProps) {
   const id = useId();
   const h = hash(seed);
   const [robe, robeDark] = element ? ELEMENT_ROBE[element] : NEUTRAL_ROBE;
@@ -43,6 +47,20 @@ export function Portrait({ gender, seed, element, alignment = 'neutral', path, s
   // Unsigned shift: a signed `>>` turns large hashes negative and indexes past the palette.
   const skin = SKIN[(h >>> 3) % SKIN.length];
   const ring = ALIGNMENT_RING[alignment];
+
+  // The painted portrait, for the named cast. Only for an id that IS a cast member: the seed is
+  // also the player's own typed name on the creation screen, and a player who called themselves
+  // "suMeiyue" should not be handed her face.
+  //
+  // The player has a portrait of their own, one per gender, since a player can be called anything.
+  const painted = player ? (gender ? portraitArt(playerPortraitId(gender)) : undefined) : COMPANION_BY_ID[seed] ? portraitArt(seed) : undefined;
+  if (painted) {
+    return (
+      <span className="portrait painted" style={{ width: size, height: size, borderColor: ring }} role="img" aria-label={title ?? 'Portrait'}>
+        <img src={painted} alt="" width={size} height={size} loading="lazy" decoding="async" />
+      </span>
+    );
+  }
 
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label={title ?? 'Portrait'} className="portrait">

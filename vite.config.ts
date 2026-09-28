@@ -40,8 +40,17 @@ export default defineConfig(({ mode }) => {
     },
     workbox: {
       globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+      // The walking mode (src/world3d) is its own download for those who walk, and precaching it
+      // would fetch it in the background for everybody who installs the game. It is cached the
+      // first time it is used instead, so it still works offline after that.
+      globIgnores: ['**/WalkMode-*'],
       navigateFallback: '/index.html',
       runtimeCaching: [
+        {
+          urlPattern: ({ url }) => /\/assets\/WalkMode-/.test(url.pathname),
+          handler: 'CacheFirst',
+          options: { cacheName: 'walking-mode', expiration: { maxEntries: 4 } },
+        },
         {
           // Accounts and cloud saves must always hit the network.
           urlPattern: ({ url }) => url.hostname.endsWith('.supabase.co'),

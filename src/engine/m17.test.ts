@@ -371,7 +371,8 @@ describe('an art you work out reaches the hand that would use it', () => {
         expect(g.state.techniqueMastery[id2] ?? 0, `${id} belted ${id2} and never cast it`).toBeGreaterThan(0);
       }
     }
-  });
+  // Plays every martial path for a while: about 1.4 s alone, several times that under the full suite.
+  }, 20_000);
 
   it('an art never displaces something the player put on the belt themselves', () => {
     const g = newGame('quan');

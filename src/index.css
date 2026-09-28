@@ -4,17 +4,20 @@
   --panel: #1a2024;
   --panel-2: #212a2f;
   --border: #2c373d;
+  /* A button or pressable card under a pointer. A surface in its own right: coloured text sits on
+     it (a manual's element tag, a gear grade), so the contrast script checks against it too. */
+  --panel-hover: #26323a;
   /* Interactive boundaries and focus rings: 3:1 against every surface (WCAG 1.4.11). */
   --border-strong: #5d6c74;
   --text: #e4e0d4;
   --text-dim: #9aa39f;
-  --text-faint: #87938e;
+  --text-faint: #919c98;
   --jade: #4fbf9f;
   --jade-dim: #2e7a66;
   /* Primary button fill: text on it must clear 4.5:1, which --jade-dim does not. */
   --jade-button: #255f50;
   --gold: #d8b44a;
-  --crimson: #f2605c;
+  --crimson: #f3726f;
   --azure: #5aa9e6;
   --violet: #b58cff;
   --warning: #e0a03a;
@@ -105,7 +108,7 @@ button {
 @media (hover: hover) and (pointer: fine) {
   button:hover:not(:disabled) {
     border-color: var(--jade-dim);
-    background: #26323a;
+    background: var(--panel-hover);
   }
 }
 /* Pressing anything gives way slightly. The player circulates qi by hand, thousands of taps a
@@ -167,6 +170,7 @@ input, select, textarea {
   overflow: hidden;
 }
 .bar > .fill {
+  position: relative;
   height: 100%;
   background: var(--jade);
   border-radius: 999px;
@@ -176,6 +180,15 @@ input, select, textarea {
 .bar.gold > .fill { background: var(--gold); }
 .bar.violet > .fill { background: var(--violet); }
 .bar.tall { height: 18px; }
+/* Behind the fill: where the bar was a moment ago (Bar's `trail`). It waits, then follows. */
+.bar > .trail {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--text);
+  opacity: 0.35;
+  border-radius: 999px;
+  transition: width 0.5s ease-in 0.35s;
+}
 .bar .label {
   position: absolute;
   inset: 0;
@@ -187,11 +200,23 @@ input, select, textarea {
   text-shadow: 0 1px 2px #000;
 }
 
+/* `min(Npx, 100%)` rather than a bare Npx, everywhere a grid column has a minimum. A bare minimum is
+   a floor the column will not go below even when its container is narrower — so on a narrow phone,
+   or any phone with a large display-size setting, the card pokes out past the page and the whole
+   screen slides sideways under the thumb. That was the Dao Companion report: 300px columns in a
+   296px container. e2e/overflow.spec.ts walks every page at 320px wide to keep it fixed. */
 .grid {
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
 }
+/* A grid or flex child's minimum width is its content by default, which lets one long word or
+   an unwrapping row push a card past its column. Zero lets it shrink and wrap instead. */
+.grid > *, .two-col > * { min-width: 0; }
+/* break-word, not anywhere: it only breaks a word that cannot fit on a line of its own. `anywhere`
+   broke "Neutral" into "Neutr al" inside a tag that simply had less room than it wanted. */
+.card, .panel { overflow-wrap: break-word; }
+.tag { white-space: nowrap; }
 
 .row { display: flex; align-items: center; gap: 8px; }
 .col { display: flex; flex-direction: column; gap: 8px; }
@@ -350,4 +375,17 @@ button, input, select, textarea {
 :root[data-detail='simple'] .detail-3,
 :root[data-detail='standard'] .detail-3 {
   display: none !important;
+}
+
+/* The in-game Reduced motion switch (Settings), applied to everything at once. The operating
+   system's own preference is honoured by each animation's @media rule; this covers the player who
+   turned it on inside the game instead. Colour and opacity changes still happen, instantly —
+   feedback that something changed is comprehension, not motion. */
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] *::before,
+:root[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { MONSTERS, PATHS, REGIONS, regionFloor, TECHNIQUES } from '../../data/combat';
 import { ITEMS } from '../../data/items';
 import { MANUALS } from '../../data/manuals';
@@ -13,6 +13,15 @@ import { Bar, ElementTag, PageHeader } from '../components';
 import { duration, fmt, fmtInt, pct } from '../format';
 import { useGame } from '../useGame';
 import { PathGlyph } from '../art/Art';
+import { MonsterPortrait } from '../art/MonsterPortrait';
+import { Portrait } from '../art/Portrait';
+import { playSfx } from '../../audio/engine';
+import { ELEMENT_COLOR } from '../../data/palette';
+import { alignmentOf } from '../../data/sects';
+import type { BaseElement, PathId } from '../../data/types';
+import { useSettings } from '../../platform/settings';
+import { useBlows, type ShownBlow } from '../useBlows';
+import { monsterArt } from '../art/gameArt';
 import './cultivation.css';
 
 export function CombatPage() {
@@ -98,12 +107,17 @@ function MonsterCard({ regionId, monsterId }: { regionId: string; monsterId: str
   const suppression = realmSuppression(s.player.realm, m.realm);
   const kills = s.stats[`kill_${m.id}`] ?? 0;
   const gap = m.realm - s.player.realm;
+  const bossArt = m.boss ? monsterArt(m.id) : undefined;
 
   return (
-    <div className={`card ${fighting ? 'active' : ''}`}>
-      <div className="spread">
+    <div className={`card ${fighting ? 'active' : ''} ${bossArt ? 'boss-card' : ''}`}>
+      {/* A boss with its painting gets the painting across the top of its card: at 52px a painted
+          boss is a smudge, and these are the fights a player remembers. Ordinary foes keep the
+          small frame, so the bosses stand out on a page of them. */}
+      {bossArt && <img className="boss-banner" src={bossArt} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
+      <div className="spread wrap">
         <div className="row">
-          <span className="icon">{m.icon}</span>
+          {!bossArt && <MonsterPortrait id={m.id} size={52} />}
           <strong>{m.name}</strong>
         </div>
         <ElementTag element={m.element} />
@@ -149,6 +163,74 @@ function MonsterCard({ regionId, monsterId }: { regionId: string; monsterId: str
   );
 }
 
+/** How each path's blows sound: steel, weight, or qi let loose. */
+const PATH_SOUND: Record<PathId, 'slash' | 'impact' | 'spell'> = {
+  jian: 'slash',
+  dao: 'slash',
+  qiang: 'slash',
+  shan: 'slash',
+  bian: 'slash',
+  quan: 'impact',
+  gun: 'impact',
+  soul: 'spell',
+  spell: 'spell',
+  poison: 'spell',
+  formation: 'spell',
+};
+
+/** Each element's note, as a ratio of the spell bell's pitch: five notes of one pentatonic scale. */
+const ELEMENT_PITCH: Record<BaseElement, number> = { earth: 0.75, water: 0.89, wood: 1, fire: 1.19, metal: 1.33 };
+
+const colourOf = (e: BaseElement | null | undefined) => (e ? ELEMENT_COLOR[e] : 'var(--text)');
+
+/** The newest blow matching `test`, if it is still on screen. */
+function newest(blows: ShownBlow[], test: (b: ShownBlow) => boolean): ShownBlow | undefined {
+  for (let i = blows.length - 1; i >= 0; i--) if (test(blows[i])) return blows[i];
+  return undefined;
+}
+
+/**
+ * The numbers rising off one side of the fight. Decorative: every blow is also in the bars and the
+ * totals, so a screen reader is not read a stream of digits.
+ */
+/** `tight` for a small portrait (yours), where the monster's wide spread would throw a number out of the panel. */
+function Floats({ blows, tight = false }: { blows: ShownBlow[]; tight?: boolean }) {
+  return (
+    <div className="floats" aria-hidden="true">
+      {blows.map((b) => {
+        // Blows landing together go to opposite sides, and each pair a row higher than the last, so
+        // two numbers (and their technique names) never sit on top of each other.
+        // Your portrait sits against the panel's left edge, so on your side they only go right.
+        const dx = tight ? (b.id % 2 ? 4 : 20) : (b.id % 2 ? -1 : 1) * (40 + ((b.id * 13) % 24));
+        const dy = -(Math.floor(b.id / 2) % (tight ? 2 : 3)) * (tight ? 14 : 18);
+        let text = '';
+        let cls = '';
+        let tint: string | undefined;
+        if (b.kind === 'strike') {
+          text = `${fmtInt(b.amount)}${b.crit ? '!' : ''}`;
+          cls = b.by === 'ally' ? 'ally' : b.crit ? 'crit' : 'dealt';
+          tint = colourOf(b.element);
+        } else if (b.kind === 'struck') {
+          text = `−${fmtInt(b.amount)}${b.crit ? '!' : ''}`;
+          cls = b.crit ? 'taken crit' : 'taken';
+        } else if (b.kind === 'miss') {
+          text = b.by === 'you' ? 'Miss' : 'Dodged';
+          cls = 'miss';
+        } else {
+          return null;
+        }
+        const technique = b.kind === 'strike' || b.kind === 'miss' ? b.technique : undefined;
+        return (
+          <span key={b.id} className={`float ${cls}`} style={{ '--dx': `${dx}px`, '--dy': `${dy}px`, '--tint': tint } as CSSProperties}>
+            {technique && <small>{technique}</small>}
+            {text}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
 function BattlePanel() {
   const game = useGame();
   const s = game.state;
@@ -158,13 +240,42 @@ function BattlePanel() {
   const path = PATHS[s.player.activePath];
   const mismatch = weaponMismatch(s);
   const enemy = monsterCombatant(m);
+  const settings = useSettings();
+  const p = s.player;
+
+  // Every blow, as it lands: a sound for each (spaced by the sound engine), and the numbers.
+  const blows = useBlows((b) => {
+    if (b.kind === 'strike' && b.by === 'you') {
+      if (b.crit) playSfx('crit');
+      else {
+        const sound = b.technique && b.element ? 'spell' : PATH_SOUND[p.activePath];
+        playSfx(sound, sound === 'spell' && b.element ? ELEMENT_PITCH[b.element] : 1);
+      }
+    } else if (b.kind === 'miss') playSfx('whoosh');
+    else if (b.kind === 'struck') playSfx('hurt');
+    else if (b.kind === 'kill') playSfx('kill');
+  });
+  const effects = settings.visualEffects;
+  const onFoe = effects ? blows.filter((b) => (b.kind === 'strike' || (b.kind === 'miss' && b.by === 'you'))) : [];
+  const onYou = effects ? blows.filter((b) => b.kind === 'struck' || (b.kind === 'miss' && b.by === 'foe')) : [];
+  // The foe lunges when it attacks, flinches in the colour of what struck it; you shake when hit.
+  const lunge = newest(blows, (b) => b.kind === 'struck' || (b.kind === 'miss' && b.by === 'foe'));
+  const hit = newest(blows, (b) => b.kind === 'strike');
+  const struck = newest(blows, (b) => b.kind === 'struck');
+  const gone = c.respawnSec > 0;
 
   return (
     <section className="panel" style={{ marginBottom: 18, borderColor: 'var(--jade-dim)' }}>
       <div className="two-col">
         <div className="col">
-          <strong>{s.player.name}</strong>
-          <Bar kind="hp" tall value={s.player.hp} max={stats.maxHp} label={`${fmtInt(s.player.hp)} / ${fmtInt(stats.maxHp)}`} />
+          <div className="battle-self">
+            <div key={effects && struck ? `s${struck.id}` : 'still'} className={`self-stage ${effects && struck ? 'hurt' : ''}`}>
+              <Portrait player gender={p.gender} seed={p.name} element={MANUALS[p.manual]?.element ?? null} alignment={alignmentOf(p.karma)} path={p.activePath} size={76} />
+              <Floats blows={onYou} tight />
+            </div>
+            <strong>{s.player.name}</strong>
+          </div>
+          <Bar kind="hp" tall trail value={s.player.hp} max={stats.maxHp} label={`${fmtInt(s.player.hp)} / ${fmtInt(stats.maxHp)}`} />
           <Bar kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtInt(s.player.qi)}`} />
           <Bar kind="gold" value={resourceValue(s)} max={path.resourceMax} label={`${path.resourceName} ${Math.floor(resourceValue(s))} / ${path.resourceMax}`} />
           <Bar value={1 - Math.max(0, c.playerAttackTimer) / stats.attackIntervalSec} max={1} />
@@ -190,11 +301,39 @@ function BattlePanel() {
           </div>
         </div>
         <div className="col">
-          <div className="spread">
-            <strong>
-              {m.icon} {m.name}
-            </strong>
-            {c.enemyStunSec > 0 && <span className="tag warning-text">Stunned</span>}
+          <div className="battle-foe">
+            {/* Each wrapper is keyed on the blow that animates it, so the animation plays again
+                from the start for every blow rather than only for the first. */}
+            <div
+              key={`${c.monsterId}:${gone ? 'gone' : 'here'}`}
+              className={`foe-stage ${effects ? (gone ? 'defeated' : 'arrive') : ''}`}
+              style={{ '--hit': hit?.kind === 'strike' ? colourOf(hit.element) : undefined } as CSSProperties}
+            >
+              {/* The body breathes, arrives and dissolves once per foe; only the layers inside it
+                  restart with each blow (restarting this one replayed the arrival on every lunge). */}
+              <div className="foe-body">
+                <div key={effects && lunge ? `l${lunge.id}` : 'still'} className={effects && lunge ? 'foe-lunge' : ''}>
+                  <div key={effects && hit ? `h${hit.id}` : 'still'} className={effects && hit ? 'foe-hit' : ''}>
+                    <MonsterPortrait id={m.id} size={m.boss ? 190 : 150} />
+                  </div>
+                </div>
+              </div>
+              {/* The mark of each blow across the foe, in the colour of what struck it: the flinch
+                  alone was a few pixels on a small picture, easy to miss in a fast fight. */}
+              {effects && hit && !gone && (
+                <span
+                  key={`x${hit.id}`}
+                  className={`foe-slash ${hit.kind === 'strike' && hit.crit ? 'crit' : ''}`}
+                  style={{ '--angle': `${hit.id % 2 ? -28 : 24}deg` } as CSSProperties}
+                  aria-hidden="true"
+                />
+              )}
+              <Floats blows={onFoe} />
+            </div>
+            <div className="col stack-1">
+              <strong>{m.name}</strong>
+              {c.enemyStunSec > 0 && <span className="tag warning-text">Stunned</span>}
+            </div>
           </div>
           <div className="row wrap stack-1">
             {m.boss && <span className="tag danger-text">Boss</span>}
@@ -213,7 +352,7 @@ function BattlePanel() {
             <div className="muted">Searching for the next foe… {c.respawnSec.toFixed(1)}s</div>
           ) : (
             <>
-              <Bar kind="hp" tall value={c.enemyHp} max={m.hp} label={`${fmtInt(c.enemyHp)} / ${fmtInt(m.hp)}`} />
+              <Bar kind="hp" tall trail value={c.enemyHp} max={m.hp} label={`${fmtInt(c.enemyHp)} / ${fmtInt(m.hp)}`} />
               <Bar value={1 - Math.max(0, c.enemyAttackTimer) / m.attackIntervalSec} max={1} kind="hp" />
             </>
           )}

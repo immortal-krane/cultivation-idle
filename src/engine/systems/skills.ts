@@ -96,7 +96,8 @@ export function canPerform(state: GameState, def: SkillActionDef): { ok: boolean
   return { ok: true };
 }
 
-function complete(g: GameContext, def: SkillActionDef): boolean {
+/** One completion of an action: its inputs, outputs, experience and insight. Also a gathering spot picked by hand (explore.ts). */
+export function completeAction(g: GameContext, def: SkillActionDef): boolean {
   const s = g.state;
   const check = canPerform(s, def);
   if (!check.ok) {
@@ -160,7 +161,7 @@ export function tickSkill(g: GameContext, dt: number): void {
   let interval = effectiveInterval(g, def);
   while (action.progressSec >= interval) {
     action.progressSec -= interval;
-    if (!complete(g, def)) {
+    if (!completeAction(g, def)) {
       g.state.action = null;
       return;
     }

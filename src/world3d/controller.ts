@@ -1,0 +1,249 @@
+import { WALK_RADIUS } from './terrain';
+
+/**
+ * How the cultivator moves, and where the camera sits (docs/M19_SPEC.md).
+ *
+ * Pure functions of the last state, the keys held and the time passed, so the rules are tested
+ * without a screen and the scene only has to draw what they say. Movement is relative to the
+ * camera, as in most third-person games: W walks away from the camera, whichever way that is.
+ */
+
+export interface Mover {
+  x: number;
+  y: number;
+  z: number;
+  /** Horizontal velocity, m/s. */
+  vx: number;
+  vz: number;
+  /** Vertical velocity, m/s. */
+  vy: number;
+  /** Which way the figure faces, in radians (0 faces +z). */
+  facing: number;
+  grounded: boolean;
+}
+
+export interface Held {
+  /** -1 back .. 1 forward. */
+  forward: number;
+  /** -1 left .. 1 right. */
+  right: number;
+  sprint: boolean;
+  jump: boolean;
+}
+
+export const WALK = 5;
+export const RUN = 10;
+/** In water, half speed: wading. */
+const WADE = 0.5;
+const ACCEL = 30;
+const GRAVITY = 28;
+export const JUMP = 9;
+/** How fast the figure turns to face where it is going, per second. */
+const TURN = 12;
+
+export interface Ground {
+  height: (x: number, z: number) => number;
+  waterLevel: number;
+  lava?: boolean;
+  /** Walls, buildings and anything else the figure cannot walk through. */
+  solids?: Solid[];
+}
+
+/** A solid footprint on the ground: a rectangle, centred at (x, z), turned by `rot` radians. */
+export interface Solid {
+  x: number;
+  z: number;
+  /** Half its width (along its own x) and half its depth (along its own z). */
+  hw: number;
+  hd: number;
+  rot: number;
+}
+
+/** How wide the figure is, for bumping into things. */
+export const BODY_RADIUS = 0.4;
+
+/**
+ * Pushes a point of the figure's size out of every solid it has walked into, to the nearest face,
+ * so walking into a wall at an angle slides along it rather than stopping dead.
+ */
+export function pushOut(x: number, z: number, solids: Solid[], radius = BODY_RADIUS): { x: number; z: number } {
+  for (let pass = 0; pass < 2; pass++) {
+    for (const s of solids) {
+      const dx = x - s.x;
+      const dz = z - s.z;
+      const reach = Math.max(s.hw, s.hd) + radius;
+      if (dx * dx + dz * dz > reach * reach * 2) continue;
+      const c = Math.cos(s.rot);
+      const sn = Math.sin(s.rot);
+      // Into the solid's own frame.
+      const lx = dx * c - dz * sn;
+      const lz = dx * sn + dz * c;
+      const ex = s.hw + radius;
+      const ez = s.hd + radius;
+      if (Math.abs(lx) >= ex || Math.abs(lz) >= ez) continue;
+      // Out through the nearer face.
+      let ox = lx;
+      let oz = lz;
+      if (ex - Math.abs(lx) < ez - Math.abs(lz)) ox = Math.sign(lx || 1) * ex;
+      else oz = Math.sign(lz || 1) * ez;
+      x = s.x + ox * c + oz * sn;
+      z = s.z - ox * sn + oz * c;
+    }
+  }
+  return { x, z };
+}
+
+/** Whether a point of the figure's size stands inside any solid. */
+export function inside(x: number, z: number, solids: Solid[], radius = BODY_RADIUS): boolean {
+  const p = pushOut(x, z, solids, radius);
+  return Math.abs(p.x - x) > 1e-9 || Math.abs(p.z - z) > 1e-9;
+}
+
+export function startAt(ground: Ground, x = 0, z = 6): Mover {
+  return { x, y: ground.height(x, z), z, vx: 0, vz: 0, vy: 0, facing: Math.PI, grounded: true };
+}
+
+/** The shortest turn from one angle to another, in (-PI, PI]. */
+export function angleDelta(from: number, to: number): number {
+  let d = (to - from) % (Math.PI * 2);
+  if (d > Math.PI) d -= Math.PI * 2;
+  if (d <= -Math.PI) d += Math.PI * 2;
+  return d;
+}
+
+/**
+ * One step of movement. `cameraYaw` is the direction the camera looks along the ground: pressing
+ * forward moves that way.
+ */
+export function step(m: Mover, held: Held, cameraYaw: number, dt: number, ground: Ground): Mover {
+  const next = { ...m };
+  // The wanted direction, turned by the camera.
+  let fx = Math.sin(cameraYaw) * held.forward + Math.cos(cameraYaw) * -held.right;
+  let fz = Math.cos(cameraYaw) * held.forward - Math.sin(cameraYaw) * -held.right;
+  const len = Math.hypot(fx, fz);
+  if (len > 1) {
+    fx /= len;
+    fz /= len;
+  }
+  const floor = ground.height(m.x, m.z);
+  // Only water, never lava, is waded: the scene stops you at lava's edge instead (below).
+  const wading = !ground.lava && floor < ground.waterLevel - 0.3;
+  const top = (held.sprint ? RUN : WALK) * (wading ? WADE : 1);
+  const wantX = fx * top;
+  const wantZ = fz * top;
+  // Ease towards the wanted velocity, so starting and stopping have weight.
+  const k = Math.min(1, ACCEL * dt / Math.max(top, 1));
+  next.vx += (wantX - next.vx) * k;
+  next.vz += (wantZ - next.vz) * k;
+  if (len < 0.01) {
+    next.vx *= Math.max(0, 1 - 10 * dt);
+    next.vz *= Math.max(0, 1 - 10 * dt);
+  }
+
+  let nx = m.x + next.vx * dt;
+  let nz = m.z + next.vz * dt;
+  // Lava is a wall, not a floor.
+  if (ground.lava && ground.height(nx, nz) < ground.waterLevel + 0.1) {
+    nx = m.x;
+    nz = m.z;
+    next.vx = 0;
+    next.vz = 0;
+  }
+  // Buildings and walls: slide along them rather than through them.
+  if (ground.solids?.length) {
+    const p = pushOut(nx, nz, ground.solids);
+    nx = p.x;
+    nz = p.z;
+  }
+  // The edge of the world: slide along it rather than through it.
+  const r = Math.hypot(nx, nz);
+  if (r > WALK_RADIUS) {
+    nx *= WALK_RADIUS / r;
+    nz *= WALK_RADIUS / r;
+  }
+  next.x = nx;
+  next.z = nz;
+
+  // Up and down: jump from the ground, fall under gravity, land on it.
+  const below = ground.height(nx, nz);
+  if (m.grounded && held.jump && !wading) {
+    next.vy = JUMP;
+    next.grounded = false;
+  }
+  next.vy -= GRAVITY * dt;
+  next.y = m.y + next.vy * dt;
+  // Walking down a slope keeps you on it, rather than leaping off every hill.
+  if (m.grounded && next.vy <= 0 && next.y - below < 0.6) next.y = below;
+  if (next.y <= below) {
+    next.y = below;
+    next.vy = 0;
+    next.grounded = true;
+  } else if (next.y - below > 0.6) {
+    next.grounded = false;
+  }
+
+  // Turn to face the way you are going.
+  const speed = Math.hypot(next.vx, next.vz);
+  if (speed > 0.3) {
+    const want = Math.atan2(next.vx, next.vz);
+    next.facing = m.facing + angleDelta(m.facing, want) * Math.min(1, TURN * dt);
+  }
+  return next;
+}
+
+export interface Orbit {
+  /** Around the figure, radians. The camera looks along this direction. */
+  yaw: number;
+  /** Above the horizon, radians. */
+  pitch: number;
+  /** From the figure, metres. */
+  distance: number;
+}
+
+export const PITCH_MIN = 0.08;
+export const PITCH_MAX = 1.25;
+export const DIST_MIN = 3;
+export const DIST_MAX = 16;
+
+export function clampOrbit(o: Orbit): Orbit {
+  return {
+    yaw: o.yaw,
+    pitch: Math.min(PITCH_MAX, Math.max(PITCH_MIN, o.pitch)),
+    distance: Math.min(DIST_MAX, Math.max(DIST_MIN, o.distance)),
+  };
+}
+
+/**
+ * Where the camera stands, looking at the figure's shoulders. It never goes into a hill: if the
+ * ground between would hide the figure, it rises over it.
+ */
+export function cameraAt(target: { x: number; y: number; z: number }, o: Orbit, height: (x: number, z: number) => number, solids: Solid[] = []) {
+  const lookY = target.y + 1.5;
+  // A wall or a building between the figure and the camera: the camera comes in in front of it,
+  // rather than showing the inside of a pillar.
+  let distance = o.distance;
+  if (solids.length) {
+    const fx = -Math.sin(o.yaw) * Math.cos(o.pitch);
+    const fz = -Math.cos(o.yaw) * Math.cos(o.pitch);
+    for (let d = 0.8; d <= o.distance; d += 0.4) {
+      if (inside(target.x + fx * d, target.z + fz * d, solids, 0.25)) {
+        distance = Math.max(DIST_MIN * 0.6, d - 0.6);
+        break;
+      }
+    }
+  }
+  o = { ...o, distance };
+  const flat = Math.cos(o.pitch) * o.distance;
+  const x = target.x - Math.sin(o.yaw) * flat;
+  const z = target.z - Math.cos(o.yaw) * flat;
+  let y = lookY + Math.sin(o.pitch) * o.distance;
+  // Clear the ground at the camera and along the way to it.
+  for (let t = 0.25; t <= 1.001; t += 0.25) {
+    const px = target.x + (x - target.x) * t;
+    const pz = target.z + (z - target.z) * t;
+    const need = height(px, pz) + 0.8;
+    const along = lookY + (y - lookY) * t;
+    if (along < need) y += (need - along) / t;
+  }
+  return { x, y, z, look: { x: target.x, y: lookY, z: target.z } };
+}

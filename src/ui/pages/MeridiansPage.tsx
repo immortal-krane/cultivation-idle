@@ -24,6 +24,7 @@ export function MeridiansPage() {
     <div>
       <PageHeader icon={<PageGlyph name="meridians" size={32} />} title="Meridians & Heavenly Gates" subtitle="Minor acupoints open to patient circulation. Only geniuses breach the Eight Heavenly Gates." />
 
+
       <div className="two-col">
         <div className="col stack-4">
           <section className="panel">
@@ -47,7 +48,7 @@ export function MeridiansPage() {
             <div className="faint text-sm">
               Each opened acupoint makes the next {Math.round(ACUPOINT_COST_ESCALATION * 100)}% harder to open.
             </div>
-            <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))' }}>
+            <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(190px, 100%), 1fr))' }}>
               {MINOR_POINTS.map((id) => {
                 const point = ACUPOINTS[id];
                 const isOpen = s.circulation.opened.includes(id);

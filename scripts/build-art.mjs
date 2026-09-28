@@ -8,10 +8,14 @@
 // subdirectory and an absolute path would 404 there.
 //
 // Output is regenerated, never hand-edited. Run it after adding or replacing anything in art/.
-import { mkdirSync, readdirSync, existsSync, statSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, existsSync, statSync, rmSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { cleanSpecks } from './clean-specks.mjs';
+import { headCrop } from './head-crop.mjs';
+import { keyFlatBackground } from './key-background.mjs';
 
 const repo = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const OUT = repo('src/assets/art');
@@ -21,7 +25,66 @@ const OUT = repo('src/assets/art');
 const JOBS = [
   { from: 'art/icons', to: 'icons', width: 128, height: 128, quality: 88, alpha: true },
   { from: 'art/regions', to: 'regions', width: 960, height: 640, quality: 70, alpha: false },
+  // Monster and boss portraits. Shown at up to 160px in the fight panel, so 320 covers retina.
+  // Monster portraits are icons on a transparent ground, so they stand on the panel with no box
+  // (scripts/art-prompts.test.ts has the style). An older opaque painting still builds: it simply
+  // has no transparency to keep.
+  { from: 'art/monsters', to: 'monsters', width: 320, height: 320, quality: 78, alpha: true, key: true },
+  // Large illustrations behind a page: the meditating figure on Cultivation, the meridian chart.
+  // (Not the meridian chart: that is built on its own, below, only once it has been measured.)
+  // 1600, not 1200: the backdrop behind every page and the tribulation's storm fill the whole
+  // screen, and their ink outlines went soft stretched across a wide monitor.
+  { from: 'art/scenes', to: 'scenes', width: 1600, height: 1600, quality: 72, alpha: false, skip: ['meridians.png'] },
+  // The painted world map. Wide, and read at full panel width, so it keeps more pixels.
+  // Shipped only if it is the painting the map's dots were measured on (src/data/worldMapChart.json).
+  { from: 'art/world', to: 'world', width: 1800, height: 1200, quality: 74, alpha: false, measured: { 'world-map.png': 'src/data/worldMapChart.json' } },
+  // The six sect emblems: round crests on a transparent ground, shown down to pennant size on the map.
+  { from: 'art/sects', to: 'sects', width: 256, height: 256, quality: 82, alpha: true, key: true },
+  // Character portraits, shown in a round frame at 56-72px. The masters are head-and-shoulders
+  // with the face in the upper half, so the shipped file is cropped to the face first: shrinking
+  // the whole painting into a 56px circle leaves a face the size of a grain of rice. The crop is
+  // a fraction of the image, so a master at any resolution crops the same way.
+  //
+  // The newer portraits are busts on a transparent ground (art/PORTRAIT-PROMPTS.txt), and those are
+  // cropped to the head they actually have rather than to fixed fractions: see `headCrop`. A flat
+  // background ChatGPT painted instead of transparency is taken out first, as for the monsters.
+  { from: 'art/portraits', to: 'portraits', width: 256, height: 256, quality: 80, alpha: true, key: true, crop: { left: 0.2, top: 0.02, size: 0.6 } },
 ];
+
+/**
+ * A painting that the game places things on by measurement ships only if it is the painting that
+ * was measured. A new one is left out, with a note saying what to do, and the game draws its own
+ * version until the measurements are redone.
+ */
+function measuredOk(job, dir, file) {
+  const record = job.measured?.[file];
+  if (!record) return true;
+  const want = JSON.parse(readFileSync(repo(record), 'utf8')).sha256;
+  const have = createHash('sha256').update(readFileSync(join(dir, file))).digest('hex');
+  if (want === have) return true;
+  console.log('');
+  console.log(`build-art: ${job.from}/${file} is NEW. The places drawn on it have not been measured onto it yet,`);
+  console.log('           so it is not shipped: the game keeps drawing its own until they are.');
+  console.log(`           Re-measure, then put its fingerprint in ${record}: sha256 ${have}`);
+  console.log('');
+  return false;
+}
+
+/**
+ * A master that came back wrong - a woman's portrait drawn as a man - is kept, not shipped: the game
+ * shows its own drawn stand-in rather than the wrong face (scripts/held-art.json). It is held by its
+ * exact fingerprint, so saving a new render over it ships the new one with nothing else to do.
+ */
+const HELD = JSON.parse(readFileSync(repo('scripts/held-art.json'), 'utf8')).held;
+const heldBack = [];
+function notHeld(job, dir, file) {
+  const entry = HELD[`${job.from.replace(/^art\//, '')}/${file}`];
+  if (!entry) return true;
+  const have = createHash('sha256').update(readFileSync(join(dir, file))).digest('hex');
+  if (have !== entry.sha256) return true;
+  heldBack.push(`${job.from}/${file} (${entry.why})`);
+  return false;
+}
 
 rmSync(OUT, { recursive: true, force: true });
 
@@ -29,14 +92,17 @@ let total = 0;
 let count = 0;
 
 for (const job of JOBS) {
+  // Per folder: what this job had to clean, reported under it.
+  const keyed = [];
+  const cleaned = [];
   const dir = repo(job.from);
   if (!existsSync(dir)) {
     console.log(`build-art: ${job.from} is not there yet, skipping.`);
     continue;
   }
-  const files = readdirSync(dir).filter((f) => f.endsWith('.png'));
+  const files = readdirSync(dir).filter((f) => f.endsWith('.png') && !job.skip?.includes(f) && measuredOk(job, dir, f) && notHeld(job, dir, f));
   if (!files.length) {
-    console.log(`build-art: ${job.from} has no PNGs yet, skipping.`);
+    console.log(`build-art: ${job.from} has nothing to ship yet, skipping.`);
     continue;
   }
   mkdirSync(join(OUT, job.to), { recursive: true });
@@ -45,7 +111,36 @@ for (const job of JOBS) {
   for (const file of files) {
     const name = basename(file, '.png');
     const dest = join(OUT, job.to, `${name}.webp`);
-    let img = sharp(join(dir, file)).resize(job.width, job.height, { fit: 'inside', withoutEnlargement: true });
+    let img = sharp(join(dir, file));
+    // A portrait painted on a flat colour instead of the transparent ground it was asked for has
+    // that colour taken out (scripts/key-background.mjs says exactly when).
+    // Then any stray mark far from the figure - a model's faint "signature" in a corner - goes too
+    // (scripts/clean-specks.mjs). Both only ever touch the shipped copy, never the master.
+    if (job.key) {
+      const { data, info } = await sharp(join(dir, file)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      let changed = false;
+      if (keyFlatBackground(data, info.width, info.height)) {
+        changed = true;
+        keyed.push(name);
+      }
+      if (cleanSpecks(data, info.width, info.height) > 0) {
+        changed = true;
+        cleaned.push(name);
+      }
+      if (changed) img = sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } });
+    }
+    if (job.crop) {
+      const meta = await sharp(join(dir, file)).metadata();
+      const raw = await img.clone().ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      const head = headCrop(raw.data, raw.info.width, raw.info.height);
+      if (head) {
+        img = img.extract(head);
+      } else {
+        const side = Math.round(Math.min(meta.width, meta.height) * job.crop.size);
+        img = img.extract({ left: Math.round(meta.width * job.crop.left), top: Math.round(meta.height * job.crop.top), width: side, height: side });
+      }
+    }
+    img = img.resize(job.width, job.height, { fit: 'inside', withoutEnlargement: true });
     // Icons must keep their transparency; scenery is opaque and compresses far better without it.
     if (!job.alpha) img = img.flatten({ background: '#0e1113' });
     await img.webp({ quality: job.quality, alphaQuality: job.alpha ? 90 : undefined, effort: 6 }).toFile(dest);
@@ -54,6 +149,73 @@ for (const job of JOBS) {
   }
   total += jobBytes;
   console.log(`build-art: ${files.length} ${job.to} -> ${(jobBytes / 1024).toFixed(0)} KB`);
+  if (job.key && keyed.length) console.log(`build-art: took a flat background out of ${keyed.length}: ${keyed.join(', ')}`);
+  if (job.key && cleaned.length) console.log(`build-art: took stray marks (a signature, a speck) off ${cleaned.length}: ${cleaned.join(', ')}`);
+}
+if (heldBack.length) {
+  console.log(`build-art: held back ${heldBack.length}, redo them (listed at the top of art/PORTRAIT-PROMPTS.txt):`);
+  for (const h of heldBack) console.log(`           ${h}`);
+}
+
+// ── The meridian body ────────────────────────────────────────────────────────────────────────
+//
+// The body map draws this painting as the cultivator's body, with the channels and acupoints on
+// top. It is painted on a transparent ground (art/PORTRAIT-PROMPTS.txt, part 1), so the panel
+// shows around it and there is nothing to cut out.
+//
+// The acupoints are placed on it by landmarks measured off this one painting (src/ui/bodyArt.ts),
+// and meridianChart.json holds its fingerprint. A different painting is not shipped until it has
+// been measured: the game draws its own figure until then, with every point on it, instead of the
+// old painting's points floating around a new body.
+const chart = repo('art/scenes/meridians.png');
+const measured = JSON.parse(readFileSync(repo('src/ui/meridianChart.json'), 'utf8'));
+const chartSha = existsSync(chart) ? createHash('sha256').update(readFileSync(chart)).digest('hex') : null;
+if (chartSha && chartSha !== measured.sha256) {
+  console.log('');
+  console.log('build-art: art/scenes/meridians.png is a NEW meridian body. The acupoints have not been');
+  console.log('           measured on it yet, so it is not shipped: the game keeps drawing its own figure.');
+  console.log('           Re-measure the landmarks in src/ui/bodyArt.ts on it, then put its fingerprint in');
+  console.log(`           src/ui/meridianChart.json: sha256 ${chartSha}`);
+  console.log('');
+} else if (chartSha && (await sharp(chart).stats()).isOpaque) {
+  console.log('build-art: art/scenes/meridians.png has no transparent background, so it is not shipped.');
+} else if (chartSha) {
+  mkdirSync(join(OUT, 'scenes'), { recursive: true });
+  const dest = join(OUT, 'scenes', 'meridians-figure.webp');
+  await sharp(chart).resize(1200, 1200, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 78, alphaQuality: 90, effort: 6 }).toFile(dest);
+  total += statSync(dest).size;
+  count++;
+  console.log(`build-art: meridian body -> ${(statSync(dest).size / 1024).toFixed(0)} KB`);
+}
+
+// ── The player model (docs/M19_SPEC.md, M19.7) ──────────────────────────────────────────────
+//
+// art/models/player-male.glb and player-female.glb: made from the player portraits with an
+// image-to-3D generator, rigged and animated in Mixamo, exported as binary glTF. Shipped as they
+// are (a GLB is already compact), after checking that each really is one and is not so large that
+// the walking mode's download doubles for it. The game walks the stand-in figure until one exists.
+const MODEL_LIMIT = 6 * 1024 * 1024;
+const models = repo('art/models');
+if (existsSync(models)) {
+  for (const file of readdirSync(models).filter((f) => f.endsWith('.glb'))) {
+    const buf = readFileSync(join(models, file));
+    if (buf.length < 12 || buf.toString('latin1', 0, 4) !== 'glTF' || buf.readUInt32LE(4) !== 2) {
+      console.log(`build-art: art/models/${file} is not a binary glTF 2.0 file (a .glb), so it is not shipped.`);
+      continue;
+    }
+    if (buf.length > MODEL_LIMIT) {
+      console.log(`build-art: art/models/${file} is ${(buf.length / 1048576).toFixed(1)} MB, over ${MODEL_LIMIT / 1048576} MB, so it is not shipped.`);
+      console.log('           Export it again with fewer polygons (a few thousand is plenty) or smaller textures (1024 px).');
+      continue;
+    }
+    mkdirSync(repo('src/assets/models'), { recursive: true });
+    const dest = repo(`src/assets/models/${file}`);
+    // Nothing to convert: the file is copied as it is.
+    copyFileSync(join(models, file), dest);
+    total += buf.length;
+    count++;
+    console.log(`build-art: model ${file} -> ${(buf.length / 1024).toFixed(0)} KB`);
+  }
 }
 
 if (!count) {

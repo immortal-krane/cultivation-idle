@@ -1,0 +1,181 @@
+import type { LandProfile } from './regions';
+
+/**
+ * The land of a region, as a height function (docs/M19_SPEC.md).
+ *
+ * Pure and deterministic: the same region is the same place every visit, the renderer and the
+ * walking rules read one function, and it can be tested without a screen. Three things shape it:
+ *
+ * - **Hills**, from seeded fractal noise, raised to a power so the low ground is broad and the peaks
+ *   are few. The foothills are cut into terraces, as their painting is.
+ * - **A clearing at the centre**, where the region's town stands and where you arrive: flat, and
+ *   always above the water.
+ * - **A ring of mountains at the edge.** You may walk anywhere inside `WALK_RADIUS`; beyond it the
+ *   land rises into peaks, so the edge of the world is something you can see rather than a wall.
+ */
+
+/** The land is drawn from -HALF to HALF on both axes, in metres. */
+export const HALF = 160;
+/** How far from the centre you may walk. */
+export const WALK_RADIUS = 130;
+/** The flat ground at the centre: the town. */
+export const CLEARING = 16;
+/** How much higher the mountains at the edge stand than the land inside them. */
+const RIM = 48;
+
+function hash(ix: number, iz: number, seed: number): number {
+  let h = Math.imul(ix, 374761393) ^ Math.imul(iz, 668265263) ^ Math.imul(seed, 1442695041);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+const smooth = (t: number) => t * t * (3 - 2 * t);
+export const smoothstep = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/** Value noise in [0, 1). */
+function noise(x: number, z: number, seed: number): number {
+  const ix = Math.floor(x);
+  const iz = Math.floor(z);
+  const fx = smooth(x - ix);
+  const fz = smooth(z - iz);
+  const a = hash(ix, iz, seed);
+  const b = hash(ix + 1, iz, seed);
+  const c = hash(ix, iz + 1, seed);
+  const d = hash(ix + 1, iz + 1, seed);
+  return a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz;
+}
+
+/** Five octaves of it, in [0, 1). */
+export function fbm(x: number, z: number, seed: number): number {
+  let sum = 0;
+  let amp = 0.5;
+  let freq = 1;
+  let norm = 0;
+  for (let o = 0; o < 5; o++) {
+    sum += amp * noise(x * freq, z * freq, seed + o * 101);
+    norm += amp;
+    amp *= 0.5;
+    freq *= 2.03;
+  }
+  return sum / norm;
+}
+
+/** The height of the town's clearing: a little above the water, whatever the land around it does. */
+export function clearingHeight(land: LandProfile): number {
+  return land.waterLevel + 1.2;
+}
+
+/**
+ * Ground levelled for something built on it: a town, a sect's plateau. Flat to radius `r` at
+ * height `h`, easing back into the land over `falloff` metres.
+ */
+export interface Pad {
+  x: number;
+  z: number;
+  r: number;
+  h: number;
+  falloff?: number;
+}
+
+/** A road: a strip of ground graded evenly from one end's height to the other's. */
+export interface Road {
+  a: { x: number; z: number; h: number };
+  b: { x: number; z: number; h: number };
+  width: number;
+}
+
+/** The land shaped by what stands on it (site.ts): its pads, then its roads over them. */
+export interface Shaped {
+  pads?: Pad[];
+  roads?: Road[];
+}
+
+/** The ground's height at (x, z), in metres: the land, then anything built on it. */
+export function heightAt(land: LandProfile & Shaped, x: number, z: number): number {
+  let h = baseHeight(land, x, z);
+  for (const p of land.pads ?? []) {
+    const d = Math.hypot(x - p.x, z - p.z);
+    const w = 1 - smoothstep(p.r, p.r + (p.falloff ?? 10), d);
+    if (w > 0) h += (p.h - h) * w;
+  }
+  for (const r of land.roads ?? []) {
+    const { t, d } = alongSegment(x, z, r.a, r.b);
+    const w = 1 - smoothstep(r.width / 2, r.width / 2 + 4, d);
+    if (w > 0) h += (r.a.h + (r.b.h - r.a.h) * t - h) * w;
+  }
+  return h;
+}
+
+/** How far along a segment the nearest point is (0..1), and how far away it is. */
+export function alongSegment(x: number, z: number, a: { x: number; z: number }, b: { x: number; z: number }) {
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  const len2 = dx * dx + dz * dz || 1;
+  const t = Math.min(1, Math.max(0, ((x - a.x) * dx + (z - a.z) * dz) / len2));
+  return { t, d: Math.hypot(x - (a.x + dx * t), z - (a.z + dz * t)) };
+}
+
+/** The land alone, before anything is built on it. */
+export function baseHeight(land: LandProfile, x: number, z: number): number {
+  // Fractal noise bunches between 0.3 and 0.7 (measured over every region), which made shallow,
+  // samey land with no water in it at all. Stretched to fill 0..1, then bent so the low ground
+  // is broad and the high ground rarer.
+  const n = Math.min(1, Math.max(0, (fbm(x * land.scale, z * land.scale, land.seed) - 0.3) / 0.45));
+  let h = land.amp * Math.pow(n, 1.3);
+  if (land.terrace > 0) {
+    const q = h / land.terrace;
+    const f = q - Math.floor(q);
+    // Mostly flat steps with a steep rise at the end of each: farmed terraces.
+    h = (Math.floor(q) + smoothstep(0.78, 1, f)) * land.terrace;
+  }
+  const r = Math.hypot(x, z);
+  // The clearing: flat at the centre, easing into the land around it.
+  h = clearingHeight(land) + (h - clearingHeight(land)) * smoothstep(CLEARING, CLEARING + 14, r);
+  // The rim: peaks rising past the edge of where you may walk.
+  const rim = smoothstep(WALK_RADIUS - 6, HALF, r);
+  h += rim * rim * RIM * (0.75 + 0.5 * fbm(x * 0.05, z * 0.05, land.seed + 7));
+  return h;
+}
+
+/** The slope at (x, z), as rise over run: 0 is flat, 1 is 45 degrees. */
+export function slopeAt(land: LandProfile & Shaped, x: number, z: number): number {
+  const e = 0.5;
+  const dx = (heightAt(land, x + e, z) - heightAt(land, x - e, z)) / (2 * e);
+  const dz = (heightAt(land, x, z + e) - heightAt(land, x, z - e)) / (2 * e);
+  return Math.hypot(dx, dz);
+}
+
+export interface Placed {
+  x: number;
+  z: number;
+  y: number;
+  scale: number;
+  turn: number;
+}
+
+/**
+ * Where things stand: trees, rocks. Seeded, so a tree is in the same place every visit. Nothing in
+ * the water (unless it is a dead tree in a marsh, which stands in it), nothing on a cliff, nothing
+ * in the town's clearing, nothing out on the rim beyond where you can walk to see it up close.
+ */
+export function scatter(land: LandProfile & Shaped, count: number, salt: number, opts: { inWater?: boolean; maxSlope?: number } = {}): Placed[] {
+  const out: Placed[] = [];
+  const maxSlope = opts.maxSlope ?? 0.9;
+  for (let i = 0; out.length < count && i < count * 12; i++) {
+    const x = (hash(i, 1, land.seed + salt) * 2 - 1) * (WALK_RADIUS + 14);
+    const z = (hash(i, 2, land.seed + salt) * 2 - 1) * (WALK_RADIUS + 14);
+    const r = Math.hypot(x, z);
+    if (r < CLEARING + 6 || r > WALK_RADIUS + 14) continue;
+    // Nothing growing in a town, on a sect's plateau or in the road.
+    if ((land.pads ?? []).some((p) => Math.hypot(x - p.x, z - p.z) < p.r + 4)) continue;
+    if ((land.roads ?? []).some((rd) => alongSegment(x, z, rd.a, rd.b).d < rd.width / 2 + 2.5)) continue;
+    const y = heightAt(land, x, z);
+    if (!opts.inWater && y < land.waterLevel + 0.2) continue;
+    if (slopeAt(land, x, z) > maxSlope) continue;
+    out.push({ x, z, y, scale: 0.7 + hash(i, 3, land.seed + salt) * 0.7, turn: hash(i, 4, land.seed + salt) * Math.PI * 2 });
+  }
+  return out;
+}

@@ -21,8 +21,8 @@ claim made about it is checkable by running a command rather than by trusting a 
 
 - [x] G3: the engine and save logic still pass their unit tests
   CHECK: npm test
-  EXPECT: 458 passed
-  EVIDENCE: automatic-evidence=v1; definition-sha256=79ed02d833b749f21b76f4c557a47e3dcb9349b1547b2d92be37f11e2031f37a; exit=0; EXPECT=matched; output-sha256=7b91997ccf061cea48962e48ebd0170ab10b44d45d4584a67c79bc8f4e382736; output-bytes=531; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+  EXPECT: 861 passed
+  EVIDENCE: automatic-evidence=v1; definition-sha256=d1ce42700b5a7afcc499304d429a348da826720bbdb533b7bbb446c761cb3303; exit=0; EXPECT=matched; output-sha256=88e7eb62c05b21f961aae8f147b62096a288e5339a6d7a599ebc86e8c3def0af; output-bytes=531; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
 
 - [x] G4: every colour pair meets WCAG AA
   CHECK: npm run contrast
@@ -30,13 +30,17 @@ claim made about it is checkable by running a command rather than by trusting a 
   EVIDENCE: automatic-evidence=v1; definition-sha256=71f4aab23e5602dae81e39270c5f9bc3a90957d5fe7b90166f8ca43d187a5b23; exit=0; EXPECT=matched; output-sha256=63883e4aa8553eef46bfcd7e6936e9cc78a9e58f0908ad9ee3669cb8612b51a1; output-bytes=2033; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
 
 - [x] G5: every screen in the sidebar passes axe on desktop and on a phone
-  EVIDENCE: automatic-evidence=v1; definition-sha256=2868d52d869490b71e0e2631eec2708096acf3925c67f15f2a94e046c5c8c246; exit=0; EXPECT=matched; output-sha256=697bbd23225693d6258ec762f8434368a1e854ec8f1776578788797a77c5fdef; output-bytes=20054; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=01af66924ef53081c694d2f25f242b9b98e88af1bf13ce0b800f7fbd007e73ab; exit=0; EXPECT=matched; output-sha256=6cd9bb31867e0488a6a3dc8e63b4664654d41deedb685ab6ce9c0dd370be1367; output-bytes=1749; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
         NOTE: this gate used to walk a hand-written list of eleven pages while calling itself
         "every main screen". Enumerating the sidebar instead took it to twenty-five and immediately
         found two real failures: acupoint cards dimmed with `opacity` (46 nodes below AA on a page
         nothing had ever audited) and the Demonic alignment red at 4.15:1.
-  CHECK: npm run a11y
-  EXPECT: 124 passed
+        NOTE: this gate used to run `npm run a11y`, which is the WHOLE Playwright suite. It grew past
+        the gate runner's two-minute limit and started failing on time rather than on anything it
+        checks, so it now runs the one spec its name describes. The whole suite still runs in
+        `npm run verify`.
+  CHECK: npx playwright test e2e/a11y.spec.ts
+  EXPECT: 10 passed
 
 - [x] G6: the built dist is deployable, with accounts wired and headers present
   CHECK: npm run build
@@ -352,7 +356,7 @@ claim made about it is checkable by running a command rather than by trusting a 
   EXPECT: 8 passed
 
 - [x] G47: the game reveals itself a piece at a time - a new cultivator's sidebar holds fewer than
-  EVIDENCE: automatic-evidence=v1; definition-sha256=022adceed5238654f31bfee9e65b3124c6e6a4912010ec0dd6d7dbd2a979ab3a; exit=0; EXPECT=matched; output-sha256=54995e7b00b8991012240a1e0b47da66a541c811b3803be0dae319d379afdae7; output-bytes=2659; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=25a821d3f4f8775da6362c1fcea3df24d340f1f34ba79370f18f3ad307271b87; exit=0; EXPECT=matched; output-sha256=742ab7f9f910a0567273ee53f8440d209198568f6a781a0dd4007cbc887850a9; output-bytes=3285; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
         eight entries rather than thirty-one, the opening plays once and does not come back, each
         page says what it is the first time you stand on it and then never again, and an existing
         save keeps every page it earned and is told nothing at all
@@ -362,7 +366,7 @@ claim made about it is checkable by running a command rather than by trusting a 
         (`announced` is a record, not a derived value, and it survives rebirth), and a save that has
         already been played is reconciled silently on its first load.
   CHECK: npx playwright test e2e/progression.spec.ts
-  EXPECT: 14 passed
+  EXPECT: 18 passed
 
 - [x] G48: the reveal table is checked against the game rather than against itself - every page the
   EVIDENCE: automatic-evidence=v1; definition-sha256=96c1d217ebe616e213c27ede9a878ba0c8c8c746b99ed97094668efc4e1cb111; exit=0; EXPECT=matched; output-sha256=be3f6fcc484b71d3e37b30ee1987563d44c76fe8a232129b29c1137716cdb9d7; output-bytes=201; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
@@ -404,7 +408,7 @@ claim made about it is checkable by running a command rather than by trusting a 
   EXPECT: 12 passed
 
 - [x] G51: the opening points at things rather than describing them - the detail question comes
-  EVIDENCE: automatic-evidence=v1; definition-sha256=022adceed5238654f31bfee9e65b3124c6e6a4912010ec0dd6d7dbd2a979ab3a; exit=0; EXPECT=matched; output-sha256=aec9e84376726743d1efd8f8b3da4f197855e53cf1c6687322a5d9d97c52e020; output-bytes=2659; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=25a821d3f4f8775da6362c1fcea3df24d340f1f34ba79370f18f3ad307271b87; exit=0; EXPECT=matched; output-sha256=bd7cdac5c1f4701f2402420138638f24ebe5f085aca932756cf73a4ded218df8; output-bytes=3285; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
         first, the spotlight dims everything but one control, the control it highlights is still
         live and pressing it advances the walk, and the whole thing can be left at any point and
         does not come back
@@ -413,7 +417,7 @@ claim made about it is checkable by running a command rather than by trusting a 
         real one does nothing teaches nothing. Both the question and the walk are audited by the
         a11y suite, on a phone as well as a desktop.
   CHECK: npx playwright test e2e/progression.spec.ts
-  EXPECT: 14 passed
+  EXPECT: 18 passed
 
 - [x] G52: an existing player's interface is not cut down by the update - a settings file with no
   EVIDENCE: automatic-evidence=v1; definition-sha256=76519e2cb8969e309371d793a3b763202a7ddf1640f40b405075243ec82aa1b4; exit=0; EXPECT=matched; output-sha256=9e800ce438248209e7291034b579dedd2fdd03e5a4b3bb1ccb9fd77b22923543; output-bytes=199; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
@@ -447,3 +451,500 @@ claim made about it is checkable by running a command rather than by trusting a 
         building.
   CHECK: npx playwright test e2e/clean.spec.ts
   EXPECT: 2 passed
+
+- [x] G55: nothing slides sideways on a phone - every page, with every fold open, fits a 320px
+  EVIDENCE: automatic-evidence=v1; definition-sha256=505eaee982e20b85b9766cdee363a8fbbe48ef40db179c2c9b363cd0c06c7836; exit=0; EXPECT=matched; output-sha256=c9950e6fd19c5c946f9a8be773ba0e1b4993ffdc649472c5880e101e7d7ebe5c; output-bytes=755; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        screen, measured against the page's content box rather than the edge of the screen
+        NOTE: the Dao Companion report. Card columns had a hard 300px minimum and sat in a 296px
+        grid; at 320px the card ran 4px into the page padding and nothing scrolled yet, so a check
+        against the viewport passed. On the reporter's phone the same 4px was a page that drifted
+        under the thumb. Every grid column's minimum is now `min(Npx, 100%)`. Proven to bite by
+        putting the bare 300px back.
+  CHECK: npx playwright test e2e/overflow.spec.ts
+  EXPECT: 1 passed
+
+- [x] G56: the World page is its map - no tabs; every region, town and sect on it as a real
+  EVIDENCE: automatic-evidence=v1; definition-sha256=001922333016e9ab3487cdf0659763f19d2c3bcf38149bb8e6418ccb52877f3a; exit=0; EXPECT=matched; output-sha256=e89af3ca56e4c9eb85a10c7d3ac7c00cb0a16283b4491a9cc030e09ef7b3270d; output-bytes=3981; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        button; a town opens in front of the map with a tab per venue (market, auction, restaurant,
+        teahouse) and its region's painting faded behind it; a town you are not in shows its doors
+        shut and offers the road, or refuses it with the reason; the almanac and world events open
+        from the map's corner
+  CHECK: npx playwright test e2e/world.spec.ts
+  EXPECT: 28 passed
+
+- [x] G57: the world map's geography holds - every region placed, none drawn on top of another,
+  EVIDENCE: automatic-evidence=v1; definition-sha256=7aa67c1bbaec723555113f7874c60a2366b9e352507933af7dab5b4c7107aaa0; exit=0; EXPECT=matched; output-sha256=d288b3ab9f35280e35797a0a5476cf5969f7758d3afdc6f93501e96a17810a9c; output-bytes=199; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        each sect's gate above its town where it cannot cover the name, and roads crossing only
+        where the network forces it (it is not planar; one crossing is the minimum)
+  CHECK: npx vitest run src/data/worldMap.test.ts
+  EXPECT: 4 passed
+
+- [x] G58: every palette colour is contrast-checked, on every surface including a hovered card
+  EVIDENCE: automatic-evidence=v1; definition-sha256=71f4aab23e5602dae81e39270c5f9bc3a90957d5fe7b90166f8ca43d187a5b23; exit=0; EXPECT=matched; output-sha256=05fbad01bdfaa57bf8bcb18e6fb432551677c8027f60ece899a918897da31dc0; output-bytes=3127; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        NOTE: after the palette was centralised, the contrast script matched `color: '#...'` and the
+        palette writes its colours as bare strings, so it checked no data colour at all while
+        printing "All pairs meet WCAG AA". It surfaced three failures the moment it looked: the Fire
+        colour, crimson and faint text were each just under AA on a hovered card — found first as
+        an intermittent axe failure that depended on where the mouse happened to be.
+  CHECK: npm run contrast
+  EXPECT: All pairs meet WCAG AA
+
+- [x] G59: every dialog covers the whole screen, wherever it was opened from - a page, the map, or
+  EVIDENCE: automatic-evidence=v1; definition-sha256=766ad72f4e1f35713e5c9bd74c0d473c2d7a15b2ebe594f66610755d0819b199; exit=0; EXPECT=matched; output-sha256=7cbdff33ea97d0f3fd0581ec18b9fcb200dd2643e6e9bd4d42605ea9abdd5bbb; output-bytes=1239; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        inside another dialog
+        NOTE: the page slide-in animation held an identity transform after it ended (`both` fill),
+        and a transformed ancestor is the containing block for every `position: fixed` descendant.
+        From that deploy on, every dialog opened from a page was laid out inside the page: on a
+        phone a town opened from the map had its top under the top bar, on a desktop dialogs were
+        boxed into the main column. Axe passed throughout — the dialog was present and labelled,
+        just in the wrong place. Every transform animation now uses `backwards`. Proven to bite by
+        putting `both` back.
+  CHECK: npx playwright test e2e/dialogs.spec.ts
+  EXPECT: 6 passed
+
+- [x] G60: the acupoints land on the painted meridian chart - every point inside the part of the
+  EVIDENCE: automatic-evidence=v1; definition-sha256=a0c783afca4be5f8939a2980f4a36aba7c1b69d1ba57c6dcb45f5b72fadd5216; exit=0; EXPECT=matched; output-sha256=9789e62416ca6d5d7412071248ead5e623e07fb1d89123f6396ae2819616bb01; output-bytes=199; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        chart the body map shows, on its own side of the body, in anatomical order, with the hands
+        below the hips as the painting draws them
+        NOTE: the landmarks were measured off the painting with a grid overlaid and checked by
+        drawing every mapped point back onto it. Arms and body are mapped separately because the
+        painting's proportions differ from the drawn figure the points were written for.
+        NOTE: the chart is also cut out of its brown silk at build time, so the panel shows around
+        the body. Not by colour — the belly is as dark as the silk and the weave defeated a flood
+        fill — but along an outline traced from the same measurements; the fifth check confirms
+        the cut is transparent in the silk and solid at the head, dantian, both palms and both feet.
+        NOTE: the chart is fingerprinted (src/ui/meridianChart.json). The build ships only the
+        chart the landmarks were measured on, and the sixth check fails when art/scenes holds a new
+        one, so a replaced chart is measured rather than shown with the old chart's points.
+        NOTE (2026-09-26): re-measured for the new icon-and-ink meridian body (1024x1536,
+        transparent). The seventh check reads the SHIPPED figure and requires every one of the 34
+        acupoints to sit on solid painted body; proven to bite by pushing the palm points 60px out,
+        which put Laogong in empty space on both sides.
+  CHECK: npx vitest run src/ui/bodyArt.test.ts
+  EXPECT: 7 passed
+
+- [x] G61: a dialog stays where the player scrolled it - a town's sheet, far taller than the
+  EVIDENCE: automatic-evidence=v1; definition-sha256=336e7120b525e15e85952535d1dead4d186057b51b96066ea256cc0e953cb1a4; exit=0; EXPECT=matched; output-sha256=9587bcf8915ae5e0ef1412c3b12a188f2ddb9957c518c31a11ebcef5a1068de9; output-bytes=721; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        screen, scrolls and holds its position through many game ticks
+        NOTE: the dialog re-ran its opening setup on every render (its onClose was a new inline
+        function each time) and each run focused the Close button, which scrolled the sheet back
+        to the top. Proven to bite: with the old dependency restored the test fails on desktop
+        and phone.
+  CHECK: npx playwright test e2e/world.spec.ts -g "stays where"
+  EXPECT: 2 passed
+
+- [x] G62: a monster portrait painted on a flat colour has it taken out at build time, and the
+  EVIDENCE: automatic-evidence=v1; definition-sha256=7900ffbb628e8095fd17845d710c5b1855ef02d6a0d3b74aa861167ac40d6b18; exit=0; EXPECT=matched; output-sha256=1dd97be928399e7b4a576b3776179e23bfa679c7656de5c39be056f747d0cd55; output-bytes=187; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        old dark paintings are never cut into
+        NOTE: keys only a flat (95% of the border), not-near-black border with no transparency of
+        its own. Proven to bite: with the near-black rule removed, the painting check fails.
+  CHECK: npx vitest run scripts/key-background.test.ts
+  EXPECT: 6 passed
+
+- [x] G63: a transparent character portrait is cropped to its own head - whole head inside,
+  EVIDENCE: automatic-evidence=v1; definition-sha256=1dc8ddb1db63a937bb65d087601ab24f1815395f582d57a980395cb5b811c2fa; exit=0; EXPECT=matched; output-sha256=e18798ceafd836df66ddff9db295704825b7915ca8d994cac1d5a00f99ef0509; output-bytes=200; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        little space above it, centred on it wherever the painting put it; an opaque portrait
+        falls back to the fixed crop
+        NOTE: proven to bite: with the crop always centred on the image, the off-centre bust fails.
+  CHECK: npx vitest run scripts/head-crop.test.ts
+  EXPECT: 4 passed
+
+- [x] G64: every member of the cast (12 rivals, 16 wanderers) has a written look, so every one
+  EVIDENCE: automatic-evidence=v1; definition-sha256=fcbe21e4955859e4ec6bedf421780b849612c10c3e473b4ea66fc133ccd70554; exit=0; EXPECT=matched; output-sha256=ed7aaa981975fa0ab0ab438ec214db870da9249b259ed921753c0fedc8aea8a2; output-bytes=211; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        gets a portrait prompt, and there are no looks for people who are not in the game
+  CHECK: npx vitest run scripts/art-prompts.test.ts
+  EXPECT: 1 passed
+
+- [x] G65: the body shows your realm - every realm maps to a dantian stage that never goes
+  EVIDENCE: automatic-evidence=v1; definition-sha256=9b61dc42e9787a7c91e2d490ea7efa64e01d549125477cdace931ccf53b80467; exit=0; EXPECT=matched; output-sha256=eb6d47b201a536d361d09a0b7f938892a8ff3b16621f56bbc98960170a4d4aa8; output-bytes=199; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        backwards (spark, mist, pool, golden core, Nascent Soul, severed spirit, soul and body as
+        one, immortal light, the Dao within); the grade earned shows (a flawless core wears a ring,
+        a ninth-grade one does not; a cracked foundation is cracked) and is named under the body
+        and in the body map's label
+        NOTE: proven to bite: with the ring switched off, the flawless-core test fails.
+  CHECK: npx vitest run src/data/dantian.test.ts
+  EXPECT: 5 passed
+
+- [x] G66: the dantian is drawn on the body in the game, named, with its grade
+  CHECK: npx playwright test e2e/dantian.spec.ts
+  EXPECT: 6 passed
+  EVIDENCE: automatic-evidence=v1; definition-sha256=3d43b7c0a8d8b53428248a975a7385c581f3fc58233f64cd386e0dbdcc5c6b97; exit=0; EXPECT=matched; output-sha256=b98ca26f866490ec5b41614652e085b9d95323faa8f493c1f7cfbc0f0d0a80ae; output-bytes=1188; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+
+- [x] G67: the tribulation is a full-screen scene that replays the engine's report bolt by bolt -
+  EVIDENCE: automatic-evidence=v1; definition-sha256=c5be711245ff6646b3d124402859a5ad22d0552235f0558a5eda799d693b1b66; exit=0; EXPECT=matched; output-sha256=bda25542fddfc722deb3ce474784db3d37c5eda59b0679e6611a4a7753538809; output-bytes=1687; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        talisman, pill, companion, heart demon, verdict - covers the viewport, passes WCAG A/AA
+        mid-storm, on victory and on defeat, can be skipped or escaped at any moment, hands focus to
+        Continue, makes the game behind it inert, and draws no flash or lightning under reduced
+        motion
+  CHECK: npx playwright test e2e/tribulation.spec.ts
+  EXPECT: 8 passed
+
+- [x] G68: every tribulation's storm is watchable (5-22s) and never flashes the screen more
+  EVIDENCE: automatic-evidence=v1; definition-sha256=4b66510ff505bf802fb7a93804fe7ee4bc7083ef670abd29b349b4830fce7718; exit=0; EXPECT=matched; output-sha256=32c41f50fbf3cf54c0091329cba969717cc71c2e5fec0f0b83b9c6ac69d8a880; output-bytes=199; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        than three times in a second (WCAG 2.3.1)
+        NOTE: proven to bite: with the flash gap removed, Heaven Immortal's storm flashes 4 times
+        in one second.
+  CHECK: npx vitest run src/ui/tribulationTiming.test.ts
+  EXPECT: 3 passed
+
+- [x] G69: a fight reports every blow for the screen - your strikes and misses, the foe's blows,
+  EVIDENCE: automatic-evidence=v1; definition-sha256=5987b8611dfbbda5653010345d6ac3a1f18a9bf289b66e5f0c71f04e36eb3845; exit=0; EXPECT=matched; output-sha256=8fb95032dad07cf4124b0a8d324a4f2e55800237b8007fc77d40e9b706e75ee5; output-bytes=189; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        the kill - and keeps only the last few however long it ran
+        NOTE: proven to bite: with the foe's blows no longer reported, the first check fails.
+  CHECK: npx vitest run src/engine/blows.test.ts
+  EXPECT: 3 passed
+
+- [x] G70: a fight you can see - numbers rise off whoever was hit on both sides, a fallen foe
+  EVIDENCE: automatic-evidence=v1; definition-sha256=7ff9e2659d18baee35a11df7f699a51cc02475b21e0c4ef01ac3152988ad78f3; exit=0; EXPECT=matched; output-sha256=8c1ab2e660dafa78ed7ebfbfc0b08e522eb2961100793a69e87ec63f33c67e0a; output-bytes=1641; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        dissolves and the next arrives, the numbers clear rather than pile up, the fight passes
+        WCAG A/AA mid-blow, and with effects off nothing moves
+  CHECK: npx playwright test e2e/combat-feel.spec.ts
+  EXPECT: 8 passed
+
+- [x] G71: the next goal is honest - its estimate of the next stage is within a quarter of how
+  EVIDENCE: automatic-evidence=v1; definition-sha256=13a453efdb555dcca6e690337e4f69514994682bb5666a4dbe7495883c2b1aee; exit=0; EXPECT=matched; output-sha256=ad9d150ab85c675a38f7451edefc10b5c5738addc3e204b66020702fa5214b7b; output-bytes=188; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        long meditation actually takes, it tells a player who is not meditating to meditate, it
+        says to break through once the base is ready, and it names what opens next
+        NOTE: proven to bite: the first estimate divided by the first lap's yield and said 484s
+        for a stage that took 260s; the estimate now plays out the laps (seals opening as it goes)
+        and lands at 232/260, 100/96, 108/104, 112/108.
+  CHECK: npx vitest run src/engine/goals.test.ts
+  EXPECT: 4 passed
+
+- [x] G72: notifications go out once, on the change, only when switched on, allowed, and the game
+  EVIDENCE: automatic-evidence=v1; definition-sha256=9c0ed13bdea1009bbb487fe41d2914ba75b1ac20e4a138491b49724b46bc3d6a; exit=0; EXPECT=matched; output-sha256=4cce03329e3cffc8c99c5db0bca2cb7085e82841f6fbe4633bfb7ae31ecd829a; output-bytes=1267; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        is out of sight
+        NOTE: the first version of this test passed vacuously - an old save caught up on load, so
+        the base was ready before the page existed and nothing could have been sent. The save is
+        now stamped fresh so the change happens while the page is open.
+  CHECK: npx playwright test e2e/notify.spec.ts
+  EXPECT: 6 passed
+
+- [x] G73: the player has a portrait slot of their own (player-male / player-female), and every
+  EVIDENCE: automatic-evidence=v1; definition-sha256=2d84b75942eb31713a22b755823039c38d0ed8f5a23de4edd4ecfbc54cd4d063; exit=0; EXPECT=matched; output-sha256=a5b8339b9a30c1f562286edb74f3049156f1089b9114f2917dc687279b882b45; output-bytes=202; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        portrait file is named for someone in the game
+        NOTE: checked with a stand-in file: the Character page showed the painted portrait while it
+        existed and the drawn one once it was removed.
+  CHECK: npx vitest run src/data/content.test.ts
+  EXPECT: 12 passed
+
+- [x] G74: time away is told as a story built only from what the catch-up measured - the world's
+  EVIDENCE: automatic-evidence=v1; definition-sha256=b87bfa512244fecfbdc886800764ef802e8482d012330d1fe86f2603492c6dbc; exit=0; EXPECT=matched; output-sha256=6a6cb650fe2dc8a6c770c59cb1a1765f6c32c3f24f621ed27f28f30c19f75ed1; output-bytes=189; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        days, a stage that gave way only if one did, a hunt as a hunt, a defeat and the absence cap
+        only when they happened - checked on a real catch-up of meditation and of a hunt
+  CHECK: npx vitest run src/engine/away.test.ts
+  EXPECT: 6 passed
+
+- [x] G75: the day's fortune comes with each new day after the first, once, and is gone once
+  EVIDENCE: automatic-evidence=v1; definition-sha256=b7213ec8631d0b80fd65962b545824f4810ef66267bb4e7fa7f0aecd2b0d59db; exit=0; EXPECT=matched; output-sha256=d6d0ade47d507053c15860ab683baf50a1f023bbe621676e2f0143319722b2bc; output-bytes=178; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        drawn; the streak counts days in a row and starts again after a gap
+  CHECK: npx vitest run src/engine/daily.test.ts
+  EXPECT: 3 passed
+
+- [x] G76: the fortune card appears on a new day, the draw reads the day (stick, almanac, three
+  EVIDENCE: automatic-evidence=v1; definition-sha256=e03ed9a29cf4885197dd4b9332df56e134684cccaace2ed4f65d9b654eb4876b; exit=0; EXPECT=matched; output-sha256=a17d2eb452769192365879c89e1daefb5179e3ee3ae005647bebbe2e1bd2e10f; output-bytes=995; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        tasks), it passes WCAG A/AA before and after the draw, stays gone after a reload, and "Not
+        today" puts it away
+        NOTE: its audit found the stability bar's label at under 2:1 on azure - a state (a full
+        stage being steadied) the other audits never reached. The fill is now the qi bar's blue.
+  CHECK: npx playwright test e2e/daily.spec.ts
+  EXPECT: 4 passed
+
+- [x] G77: every page whose requirement names a realm and level opens at exactly that level, and
+  EVIDENCE: automatic-evidence=v1; definition-sha256=6c89a47ec6f64609f1c23f1cbb9a085b48e44fee61b46e127465511cc4863403; exit=0; EXPECT=matched; output-sha256=0b0adefb77a787a90691e06ec712edf26a92cdd38dd10b37ab2ae1d053ca4979; output-bytes=201; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        no requirement names a realm in a form the check cannot read
+        NOTE: the pacing report found every stage requirement a stage behind its rule ("third
+        stage" for Level 4). The text is now written from the stage names. Proven to bite both
+        ways: the old wording fails the coverage check, a text one level off fails the level check.
+  CHECK: npx vitest run src/data/unlocks.test.ts
+  EXPECT: 39 passed
+
+- [x] G78: the world's art is guarded like the cast's - every sect emblem is named for a sect, and
+  EVIDENCE: automatic-evidence=v1; definition-sha256=64d63c766fd160bee3c4eb45f2fe44f23d3927578bdf132aaa587891ea849566; exit=0; EXPECT=matched; output-sha256=827cbe33fd0efff90212d118aa9a763987c38a75348b73d54507038b581c39c8; output-bytes=202; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        the world map shipped is the one its places were measured on (a new map is held back, and
+        the game draws its own, until they are re-measured)
+        NOTE: proven to bite: with the fingerprint changed, the build refused to ship the map and
+        this check failed; restored, both pass.
+  CHECK: npx vitest run src/data/content.test.ts
+  EXPECT: 14 passed
+
+- [x] G79: every region on the map and every sect has a written look, so each gets a prompt
+  CHECK: npx vitest run scripts/art-prompts.test.ts
+  EXPECT: 2 passed
+  EVIDENCE: automatic-evidence=v1; definition-sha256=c9e878f3bb5b31b2db2f02ce01616098339c38ce49af6931a205f46f5f917e47; exit=0; EXPECT=matched; output-sha256=b6de966212420bd3b321b869ece46bdc112606ce54da50484c3ee55adf57f219; output-bytes=211; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+
+- [x] G80: a stray mark on a portrait - a model's faint signature along an edge, or a speck far
+  EVIDENCE: automatic-evidence=v1; definition-sha256=25c9d9a7f157917cc92e8b01d2738b70fc730b4cd73751b5f6f178af98c77f2b; exit=0; EXPECT=matched; output-sha256=0c78352106e9ce66223d37fc38b9a353104eecfeac6779e35a57bd80703996f4; output-bytes=176; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        from the figure - is taken off the shipped copy, and the creature and its own loose pieces
+        (embers, wisps, flame and feather tips) never are; across all 59 real monsters only the
+        kneeling statue's signature is found - including the rift serpent and severing wraith,
+        painted cut through by bands of nothing, whose fin and robe tips must stay
+        NOTE: measured, not assumed. The first rule missed most of the signature (it sits beside
+        the statue's base); the second also took flame, wisp and feather tips off six monsters,
+        seen by painting what it removed in magenta; a third caught dust flecks. The shipped rule
+        clears 3,211 pixels of the statue, all of them the signature. One test was vacuous (it
+        checked the gaps between the letters) and was fixed to check the letters. Then the second
+        batch: the rule took 350 and 190 pixels of fin and robe tips off the rift serpent and the
+        severing wraith (magenta again), because it measured "the creature" as its largest piece
+        and both are painted in pieces. Writing must now lie outside every large piece together;
+        the pieces test fails (6 marks taken) under the old rule.
+  CHECK: npx vitest run scripts/clean-specks.test.ts
+  EXPECT: 6 passed
+
+- [x] G81: nobody new goes 45 minutes without something opening, or has more than four pages
+  EVIDENCE: automatic-evidence=v1; definition-sha256=a5b4023d09e31dc91c05b75f476c18efa4f35f04e0bb676579c03d076cc43afb; exit=0; EXPECT=matched; output-sha256=223c0b210ac9efac8e7e03cee795ed0b6bac48dc7a3a00ec0519d1184071a533; output-bytes=200; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        dumped on them at once, in the first five hours
+        NOTE: the pacing report showed 57 minutes of nothing from Qi Refining Level 6 to
+        Foundation, then ten pages at once, then 84 minutes of nothing. Achievements and Codex now
+        open at Qi Refining L7, Physique at L8, Cave Abode at L9; Foundation L1 brings three
+        pages, L2 two, L3 one; Master & Disciples moved from L6 to L5. The guard plays one seed
+        for five hours; with the old table put back it fails with 77 minutes of nothing.
+  CHECK: npx vitest run scripts/pacing-report.test.ts
+  EXPECT: 1 passed
+
+- [x] G82: a blow in a fight is easy to see - the foe is drawn at 150px (190 for a boss), each hit
+  EVIDENCE: automatic-evidence=v1; definition-sha256=180c78701c6c5f5895e2c96e490a3151cf06f4c44665a91bf1af3a50c8d594fd; exit=0; EXPECT=matched; output-sha256=c270c7a1fc25a42b6b48b503448ce3cd1ad7ca222e40b53c08fa8759e62f7b54; output-bytes=2219; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        leaves a stroke across it in the colour of what struck it, and every damage number stays
+        inside the battle panel on the desktop and on a phone
+        NOTE: the foe was 96px and its flinch 7px, so blows were easy to miss. Numbers are now 24px
+        (crits 36), lunges and flinches about twice the size, milestone bursts larger and backed
+        with shadow. Measured, not assumed: sampling every number's box each frame found one of
+        yours landing on the page heading and, on a phone, the foe's flying 19px off the left edge;
+        both fixed (a tighter spread on your side, the foe centred when the fight is one column),
+        and the phone check fails with the centring taken out. The stroke was invisible on pale
+        creatures until it was given an ink edge.
+  CHECK: npx playwright test e2e/combat-feel.spec.ts
+  EXPECT: 12 passed
+
+- [x] G83: a portrait that came back as the wrong person - a woman drawn as a man - is kept but
+  EVIDENCE: automatic-evidence=v1; definition-sha256=951c749687e8ea91bf981d413cc4d88d8f06c8b2f7a4fc93d0db0cceec9a1b1c; exit=0; EXPECT=matched; output-sha256=52754aa0f730fcaa69e54053083501217f4bc4cf3a910c72cabde67b780e8d36; output-bytes=213; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        never shipped: the game shows its drawn stand-in, and the prompts list it to redo
+        NOTE: of the 30 portraits, four warrior women and the female player came back as men (the
+        female player a near-copy of the male one, made just before it). They are held by exact
+        fingerprint in scripts/held-art.json, so saving a new render over one ships it with no
+        other step. Every portrait prompt now states the gender outright with the right pronouns.
+        The check reads what `npm run art` actually wrote; with the hold emptied it fails on
+        player-female.webp.
+  CHECK: npx vitest run src/data/content.test.ts -t "held"
+  EXPECT: 1 passed
+
+- [x] G84: a town or sect opened from the map is a scene - its region's painting fills a wide frame
+  EVIDENCE: automatic-evidence=v1; definition-sha256=66f5d7b86e93204b17471ee3db984110d603a08c5c4b1a9d70e249ddb6e61e44; exit=0; EXPECT=matched; output-sha256=34a46d10fd5ed90c4fe66686f628a8a8520cd1649beec5a789de3f27f10f2f9d; output-bytes=763; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        at full strength and the content is a card laid on it (a band above it on a phone)
+        NOTE: it was a faint wash (a third of its strength, masked away down the page) behind a
+        dialog as wide as the frame, so the panels hid most of it. The card sits on the left
+        because the game's notices appear top right and covered its Close button there. The card
+        is still the dialog and still what scrolls, so focus, Escape and the scroll guard are
+        unchanged. Made full-width again, the test fails.
+  CHECK: npx playwright test e2e/world.spec.ts -g "a place is a scene"
+  EXPECT: 2 passed
+
+- [x] G85: a town's doors (market, auction, restaurant, teahouse) sit on one row as equal tiles,
+  EVIDENCE: automatic-evidence=v1; definition-sha256=88de6c84d5ae1be99b0f3a06399a57ed15d0b3bc9e601adbdd8a6d7ed54fb837; exit=0; EXPECT=matched; output-sha256=59263e6211d5fe8ae7852d1e10b4c13943a1e5db004b7fa571cb83256a98deb1; output-bytes=707; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        every name whole, on the desktop and on a phone
+        NOTE: in the narrower card the Teahouse wrapped onto a line of its own; as tiles on a phone
+        "Restaurant" broke into "Restaura / nt". The names are sized to the row (container units)
+        and never wrap. The test fails on the old wrapping layout (both projects) and, on a phone,
+        with the fixed text size put back.
+  CHECK: npx playwright test e2e/world.spec.ts -g "doors sit on one row"
+  EXPECT: 2 passed
+
+- [x] G86: the map's marks look of a piece with the painted crests - studded gold medallions,
+  EVIDENCE: automatic-evidence=v1; definition-sha256=770a3e460d1dc9c21896990493a52c1809988bffcff70fd173e32a215f3deb46; exit=0; EXPECT=matched; output-sha256=b408db0e2870379da475007a2fb545f496596f4e6f012dcff7659605d3b1c54b; output-bytes=706; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        plaques with gold ends, each sect's own crest on a seal in its road's colour - and no mark
+        covers another or leaves the map, at every width from a phone to a wide monitor
+        NOTE: gold studs on a gold ring vanished, so the ring is built like the crests: gold
+        hairlines round a dark band that carries them. The crests, larger than the pennants they
+        replaced, touched their towns and on a phone landed on names; the gates were raised,
+        three moved, and the phone given smaller marks. Measured at six widths, every pair; with
+        the old gate positions it fails at 375px.
+        NOTE: once, under a full suite's load, the 375px check read the marks before the map had
+        laid itself out at the new width; it now measures until the layout settles (a real overlap
+        does not settle away: a crest moved onto its town still fails it).
+  CHECK: npx playwright test e2e/world.spec.ts -g "covers another"
+  EXPECT: 2 passed
+
+- [x] G87: the day's fortune card gives its words a real line on a phone
+  EVIDENCE: automatic-evidence=v1; definition-sha256=d9aa8919d6effa9a4a8e69f1230b00a747d274d0dcdf4a0e773d744852596bd9; exit=0; EXPECT=matched; output-sha256=044a5774ea7b404fd41571e7fd96675224aff68065594bc3f648c2180c349240; output-bytes=749; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        NOTE: with a flex basis of nothing the invitation was squeezed to one word a line beside
+        its buttons, taller than the screen. Fails with the old basis put back.
+  CHECK: npx playwright test e2e/daily.spec.ts -g "offers the sticks"
+  EXPECT: 2 passed
+
+- [x] G88: the land of every region, walking on it and the camera over it are rules with tests -
+  EVIDENCE: automatic-evidence=v1; definition-sha256=adb9f0854909e1560028b56f0d250740de5acb597f3f946da2b02cbbd26d90a5; exit=0; EXPECT=matched; output-sha256=20e6f6b7d4e9726ada940e12ae13367dc86a1f42d76847c7740e64d97fb45df8; output-bytes=204; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        a flat clearing above the water at the centre, mountains past the edge, no tree in water
+        or town, walking the way the camera looks, running, jumping and landing, feet never below
+        the ground, no way out of the region, wading, lava as a wall, a camera never inside a hill,
+        and the same ground covered at 15 frames a second as at 60
+        NOTE: measured, not assumed. The first land had no water anywhere (noise bunches between
+        0.3 and 0.7; stretched to fill the range). The lava test searched only one direction and
+        skipped itself when it found none; it now searches all of them and fails if there is none.
+        Clamping each frame's step made a slow machine walk in slow motion (seen on the phone run);
+        long frames are now walked in short steps, and the test fails with the clamp put back.
+  CHECK: npx vitest run src/world3d
+  EXPECT: 292 passed
+
+- [x] G89: walking a region opens from the World page and from the town you stand in, draws, is
+  EVIDENCE: automatic-evidence=v1; definition-sha256=03e52216f5dbd278b364a8dc9b59020e4199b2bbb4ec144de8907ef5752c61d7; exit=0; EXPECT=matched; output-sha256=30228ebd77f2a078ea0da8f6afb6508ae353a7127654b587823d490de3f6b09d; output-bytes=3520; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        walked by the keyboard, is a dialog (audited, Escape back to the map, focus returned), and
+        is its own download that nobody fetches until they walk
+        NOTE: the download check fails when the walking mode is imported eagerly.
+        NOTE: the one unexplained failure seen once before was found: the sect's hall test pressed
+        Enter the instant it stood at the door, before a frame had found the door; it now waits for
+        the prompt, as a player does.
+  CHECK: npx playwright test e2e/walk.spec.ts
+  EXPECT: 22 passed
+
+- [x] G90: the offline cache does not fetch the walking mode for everybody who installs the game;
+  EVIDENCE: automatic-evidence=v1; definition-sha256=503c5dc639d1fc9ae4abf23e94f9cfd92dcefe0a82f9d4f80a0d0d8d6415ddbd; exit=0; EXPECT=matched; output-sha256=e36363503135dca62e37648d06a0a74e15bff6f02e4992002c56677014e29399; output-bytes=7; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        it is cached the first time it is used
+        NOTE: the precache took every script, so the 249 KB of three.js would have arrived in the
+        background for every installed player, walker or not.
+  CHECK: node -e "const s=require('fs').readFileSync('dist/sw.js','utf8');console.log((s.match(/assets\/WalkMode/g)||[]).length, s.includes('walking-mode'))"
+  EXPECT: 0 true
+
+- [x] G91: every region is built and can be walked through - its town to its tier with a building
+  EVIDENCE: automatic-evidence=v1; definition-sha256=2d94d2f66d6eea178035e69105cd3093e9dbcbde75069d10fad186f01968ab76; exit=0; EXPECT=matched; output-sha256=98b5121728710fcdc97463b7784aa9496c4f013006b9ca95c1c51f15d006a122; output-bytes=202; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        for each venue, the sect that holds it on a plateau with a road up, the harbour's pier over
+        open water, the battlefield's fallen god - with nothing built on anything else, every
+        building on level ground, walls you cannot walk through, a camera that stays in front of
+        them, and a walk from where you arrive through the town to the sect's courtyard
+        NOTE: measured, not assumed. A road that doubled back tilted itself where its two halves ran
+        close; the regions were too small for a city and a sect (widened to 130 m); you arrived on
+        the slope at the town's edge; the pier ran out through the arrival point and then stood on a
+        causeway, until decks gave it open water beneath. The walk-through fails in all eight
+        regions with a house put across the street; the solid-wall e2e fails with collision off.
+  CHECK: npx vitest run src/world3d/site.test.ts
+  EXPECT: 85 passed
+
+- [x] G92: every venue and every sect's hall has a door you can walk up to; F, Enter or the prompt
+  EVIDENCE: automatic-evidence=v1; definition-sha256=0465814a8ce2477f95e713ad1c63a00456441f8f4f27924ce91a6052fb7ba8d3; exit=0; EXPECT=matched; output-sha256=67dc9ad841ef6303f0d2f9dc4ebb0084e800a3b095adf7f76b8d7bf2de742105; output-bytes=1343; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        opens the same screen as on the map, over the street; while it is open the figure stands
+        still and the venue has the keyboard - Escape closes the venue and leaves you in the street,
+        and typing in the market's search walks nobody anywhere; the sect's hall leads on to the
+        Sects page
+        NOTE: both keyboard rules fail when taken out (Escape then left the walk entirely; typing
+        "w" in the search walked the figure). Where two places overlapped, the name at the bottom
+        was the first listed rather than the one you stood in; it is now the one you are most
+        nearly in the middle of.
+  CHECK: npx playwright test e2e/walk.spec.ts -g "door|typing|hall opens"
+  EXPECT: 6 passed
+
+- [x] G93: every region has its people - the whole cast of twenty-eight placed once each (rivals in
+  EVIDENCE: automatic-evidence=v1; definition-sha256=a24fc452f990ab7b9aae4fc5e710ad348e1e2d875a6516006da8749369da3565; exit=0; EXPECT=matched; output-sha256=b422b403594957f997e6ad6acbfcefe29f17aa6bb055c0ad6bf4125cb4504097; output-bytes=202; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        their sect's courtyard, each wanderer in their home region at the kind of spot their meeting
+        hint describes, never at the arrival point), a keeper at every venue, townsfolk walking and
+        standing, disciples drilling, a city's gate guards - all standing where they can be reached,
+        none walking through a wall or standing in a door, and nobody walkable-through; walking up
+        to a wanderer is how you meet them, and everybody has something to say in their own voice
+        NOTE: measured, not assumed. Village stallholders and market-goers first stood inside the
+        stalls; the ferryman and the laughing blade first waited within a few steps of where you
+        arrive (the test for that fails with the old spots). You walked through people until the
+        walker stepped round them (fails with that off). On a narrow screen the controls panel
+        covered the "Talk to" prompt so it could not be pressed. Two older heavy tests timed out
+        under the fuller suite and were given explicit time.
+  CHECK: npx vitest run src/world3d/people.test.ts
+  EXPECT: 62 passed
+
+- [x] G94: what is found by walking is paid by the engine, like idle play - a gathering spot is the
+  EVIDENCE: automatic-evidence=v1; definition-sha256=1f27fcd636da6ffd670497b799fcded6970978b9b7049d4b9496d22f5dda9b0c; exit=0; EXPECT=matched; output-sha256=2c0c1cccfe5e52fbecd9a7f00812a137996186a12dfc8836811b9e1900b4586d; output-bytes=190; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        idle action's own completions (its experience, comprehension, doubles and rare finds) worth
+        a short spell of it, grows back after three days and asks the plant's own level; a landmark
+        teaches a tenth of a Dao level once; a secret pays once; each only in the region you stand
+        in and never on the road; a save from before walking loads with nothing found
+        NOTE: both "where you stand" rules fail when taken out (a spot in the marsh could be picked
+        from the foothills; a secret claimed from anywhere).
+  CHECK: npx vitest run src/engine/explore.test.ts
+  EXPECT: 15 passed
+
+- [x] G95: the wilds of every region are laid out and can be reached - a waystone for each
+  EVIDENCE: automatic-evidence=v1; definition-sha256=99e91de53b3cb3084ebb76df6ba2fa16d4aace052dfc4ae4c1e0124e96ff1f05; exit=0; EXPECT=matched; output-sha256=96933e502a9de45949712940af4e9967b7793804316a25c8ef0a9019b91fd2f7; output-bytes=202; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        neighbouring region on the bearing the world map gives, with a road out from the town that
+        nothing stands in, never through lava, clear of the sect and of the other roads; three
+        landmarks each on level ground, far apart and out of town; three secrets where their hints
+        say (behind their landmark, on the heights, at the shore, at the far edge), off the roads;
+        sixteen gathering spots spread over every quarter - every one of them reachable on foot from
+        where you arrive, walked by a flood fill over the region
+        NOTE: measured, not assumed. Roads that followed the hills climbed at 1.3 in the mountains
+        (now graded at 0.28, cutting through); a road out of the walled city started inside its
+        corner and ran through the houses (now starts past the walls; fails with the old start).
+  CHECK: npx vitest run src/world3d/wilds.test.ts
+  EXPECT: 88 passed
+
+- [x] G96: exploring works from the keyboard and reads out properly - F gathers at a spot and the
+  EVIDENCE: automatic-evidence=v1; definition-sha256=9d523d55602935aa98622a5fe17f84143ebf3e5563fd5485b60550f3d8ebc64b; exit=0; EXPECT=matched; output-sha256=ca91309efbf55906935a3de0ea0d57f5380ccc855fddd89530805975d4ed67fa; output-bytes=1915; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        prompt then says when it grows back; walking onto a landmark finds it and tells its story
+        (once); a secret is searched and shows what was in it, then is gone; M and the Map button
+        open the region's map, which writes out everything it shows beside the picture, and Escape
+        goes back to walking; a waystone sets you on the road and ends the walk - on desktop and on
+        a phone, with the sheets audited
+        NOTE: nobody stands beside a cache - the hilltop wanderers first stood within three metres
+        of two of them (people.test fails with the old placement).
+  CHECK: npx playwright test e2e/explore.spec.ts
+  EXPECT: 10 passed
+
+- [x] G97: hunting by hand is the idle fight with your hands on it - every region's two grounds
+  EVIDENCE: automatic-evidence=v1; definition-sha256=626d872081960db77aeb051bb836be0f308b8781cbdb8385690f162f9df61b8a; exit=0; EXPECT=matched; output-sha256=b6a6fb02dd7c4d736287c85de12d5c418aa55022ca9fbd76dcfaf8cce708d638; output-bytes=188; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        hold every monster it can be hunted for idle (the king in the far one); a strike is rolled by
+        the idle formula at the share that makes it the same over a minute, a burst costs its qi and
+        fails without it, and neither lands on anything that does not live where you stand or while
+        you are on the road; a kill pays exactly what an idle kill pays; driven off, you stand on one
+        point of health and whatever you were doing idle goes on; a king counts only when hunted by
+        hand
+        NOTE: the parity test fails with the strike's share taken out (each strike then hit as hard
+        as a full idle strike, 0.6 s apart: several times the idle rate).
+  CHECK: npx vitest run src/engine/hunt.test.ts
+  EXPECT: 8 passed
+
+- [x] G98: a herd behaves - full, seeded, roaming inside its ground; a hunter comes for you, winds
+  EVIDENCE: automatic-evidence=v1; definition-sha256=ebb5578b149fc86559fe1a75ad305e2b3bc481cbb4c1a1d05635a8c2738e5378; exit=0; EXPECT=matched; output-sha256=e89f137e368652ead965adcfd2b464891bdf85812e7a0cbdd3aca8402860d694; output-bytes=201; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        up in reach and swings, and a swing that comes down after you step away misses (dodging);
+        led too far it goes home and heals; a skittish creature runs until hit; the dead return,
+        a king to its lair and later; nothing walks onto lava or through a wall
+        NOTE: a lava ground was caught by its test (the Salamander Vents first had lava inside it;
+        placement now samples three rings, not one). Nobody of the cast stands in a ground - that
+        rule holds with or without its line for today's layout, so it is kept as a guard only.
+  CHECK: npx vitest run src/world3d/herd.test.ts
+  EXPECT: 11 passed
+
+- [x] G99: the hunt works in the browser, on desktop and a phone - the grounds hold the region's
+  EVIDENCE: automatic-evidence=v1; definition-sha256=3d85945d23f4728467ca53d01d4a392281804f02a66883b88467336af94af9d6; exit=0; EXPECT=matched; output-sha256=2ab334e18273d775b2332723e6699a56554d7b7b118a282c9cb54869f38da8ed; output-bytes=1558; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        own monsters and its king; what is in reach is named in a panel with its health, J strikes
+        it down and the kill is announced with what it left; a click strikes and a drag only turns
+        the camera; the map shows the grounds and what roams them; the scene passes its audit
+  CHECK: npx playwright test e2e/hunt.spec.ts
+  EXPECT: 8 passed
+
+- [x] G100: the walk's light is the game clock's hour and its weather is the region's own - day from
+  EVIDENCE: automatic-evidence=v1; definition-sha256=c07dd3cff2e6302c436936317a64c1e591f814f361a4fbead8f5501fccf9797c; exit=0; EXPECT=matched; output-sha256=931312e4495d20d31d740e112d98d2862ba118724892249f9d0276bf667414e3; output-bytes=201; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        six to six with a long twilight and gold either side, a moonlit night never too dark to walk
+        by, everything distant turning blue at night and gold at dusk; mist, ash, snow, storms, rain,
+        dust and the valley's rising motes as each region's data describes them, the same for the
+        same day and hour; a player model's clips found by name whatever tool named them (a lone clip
+        still walks), played by speed, and the model scaled to the figure's height
+        NOTE: the first night was black under the jungle's canopy, and dusk fell in an instant; both
+        seen in screenshots, both now measured (brightness never under 0.6, half light a quarter
+        hour after sunset).
+  CHECK: npx vitest run src/world3d/sky.test.ts src/world3d/playerModel.test.ts
+  EXPECT: 12 passed
+
+- [x] G101: the look draws in a real browser without a single WebGL or shader error, in four regions
+  EVIDENCE: automatic-evidence=v1; definition-sha256=cbfc296160187eaf12b88897da8d8a06d2b6fec3a23a8eaaa399e7ac7f3e5b48; exit=0; EXPECT=matched; output-sha256=5d1e53162be8849cbcd45505a595c92f221b3bf1f6f282c9990c55f703967d9c; output-bytes=1738; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        (lava, storm, a fall that runs up, mist), on desktop and a phone, with the hour and weather
+        said in words under the place's name
+        NOTE: fails with one undeclared name put into the ink pass's shader.
+  CHECK: npx playwright test e2e/look.spec.ts
+  EXPECT: 8 passed
+
+- [x] G102: a phone walks by thumb - the stick walks the way it is pushed (up is forward), runs only
+  EVIDENCE: automatic-evidence=v1; definition-sha256=fcb75f0a4cfe947878f7f36f0291283964b6942cb9a903c1d98ad41968af7ec5; exit=0; EXPECT=matched; output-sha256=d4c5f154be65dd8d612f050486038d8964874abb44e4a06c914b1e26283dcc0e; output-bytes=1500; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+        at its edge and never faster than the keys, does not creep under a resting thumb, and
+        stops when let go; Jump and Strike work, Burst says its cost, the controls fold away and
+        pass the audit; the drawing starts lighter on a phone (and not on a computer, which gets no
+        stick) and the switch changes it; a pinch zooms a step at a time
+        NOTE: fails with the stick's up and down swapped. The phone's header squeezed health and qi
+        into an unreadable pill and dropped Leave to a line of its own; seen in screenshots, fixed.
+  CHECK: npx vitest run src/world3d/touch.test.ts && npx playwright test e2e/phone.spec.ts
+  EXPECT: 4 passed
+

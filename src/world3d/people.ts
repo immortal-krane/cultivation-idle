@@ -1,0 +1,409 @@
+import { COMPANION_BY_ID } from '../data/companions';
+import { SECRETS } from '../data/explore';
+import { RIVALS } from '../data/rivals';
+import { SECT_BY_ID } from '../data/sects';
+import type { VenueKind } from '../data/settlements';
+import { inside } from './controller';
+import { piece, SECT_STYLE, TOWN_RADIUS, type Piece, type Site } from './site';
+import { CAST_LINES, DISCIPLE_LINES, GUARD_LINES, KEEPER_LINES, TOWN_LINES } from './talk';
+import { alongSegment, heightAt, slopeAt, WALK_RADIUS } from './terrain';
+
+/**
+ * Who is in each region, and where (docs/M19_SPEC.md, M19.4).
+ *
+ * Pure, like the layout it stands in: the scene draws and animates what this says, the heads-up
+ * display offers a conversation with whoever you are standing by, and the tests check everybody
+ * stands somewhere they can be reached.
+ *
+ * - **The cast.** Each rival stands in the courtyard of their sect. Each wanderer lives in one region,
+ *   at the kind of spot their meeting hint describes: the ferryman at the marsh's edge with his boat,
+ *   the harbour ledger at the end of the pier, the ice-walker on the snowy heights, the stone reader
+ *   at the fallen god's skull. Walking there is how you meet them.
+ * - **Keepers**, one at each venue's door (or behind the market's stalls).
+ * - **Townsfolk**, some walking the street and some standing at the market, talking about the
+ *   place, and now and then about who else can be found in it.
+ * - **Disciples** practising in each sect's courtyard, and guards at a city's gates.
+ */
+
+export type NpcKind = 'cast' | 'keeper' | 'townsfolk' | 'disciple' | 'guard';
+
+export interface Look {
+  robe: string;
+  trim: string;
+  hair: string;
+  gender: 'male' | 'female';
+  /** A wide straw hat: the ferryman, a porter. */
+  hat?: boolean;
+  /** Taller or shorter than most. */
+  height?: number;
+}
+
+export interface Npc {
+  id: string;
+  kind: NpcKind;
+  name: string;
+  /** The cast: their id in src/data/companions.ts. */
+  castId?: string;
+  /** A keeper: the venue they keep. */
+  venue?: VenueKind;
+  x: number;
+  z: number;
+  facing: number;
+  /** Somebody who walks: back and forth along these points, pausing at each end. */
+  route?: { x: number; z: number }[];
+  /** A disciple drilling forms: swings as they stand. */
+  drilling?: boolean;
+  look: Look;
+  lines: string[];
+}
+
+export interface People {
+  npcs: Npc[];
+  /** Things that belong to somebody: the ferryman's boat, the widow's ring of spears. */
+  props: Piece[];
+}
+
+/** Where each wanderer lives. Every one of them, in exactly one region. */
+export const WANDERER_HOME: Record<string, string> = {
+  yunQingxuan: 'azureFoothills',
+  huaLian: 'azureFoothills',
+  muChengfeng: 'blackwindMarsh',
+  heiYao: 'blackwindMarsh',
+  anQiyue: 'emberWastes',
+  luoQingtian: 'frostpeak',
+  baiLuoxue: 'frostpeak',
+  shangYinniang: 'leviathanCoast',
+  duZhanhun: 'leviathanCoast',
+  shenYue: 'soulValley',
+  gengWuyou: 'soulValley',
+  tuobaYe: 'venomJungle',
+  lanRuoxi: 'venomJungle',
+  fengXiao: 'fallenBattlefield',
+  weiZhaoyan: 'fallenBattlefield',
+  qiaoWanqing: 'fallenBattlefield',
+};
+
+/** Robes in the colour of a cultivator's element, as their portraits are painted. */
+const ELEMENT_ROBE: Record<string, [string, string]> = {
+  metal: ['#d9dde2', '#b89a4a'],
+  wood: ['#4f7a45', '#c9b47a'],
+  water: ['#3b6a9a', '#d8e4ee'],
+  fire: ['#a8322a', '#e0a03a'],
+  earth: ['#9a7a4a', '#e3d6b8'],
+};
+
+const PLAIN_ROBES = ['#8a7a62', '#6f7a6a', '#7a5a4a', '#5a6a7a', '#9a8a70', '#6a5a6f', '#7f8a5a', '#8f6f5a'];
+const HAIR = ['#17181b', '#2a2320', '#3a3230', '#6f6a66', '#1d1a1e'];
+const MEN = ['Old Gao', 'Brother Chen', 'Carter Ma', 'Porter Han', 'Scribe Fang', 'Young Master Pei', 'Fisherman Lu', 'Merchant Zhou', 'Uncle Deng', 'Smith Wu'];
+const WOMEN = ['Auntie Liu', 'Grandmother Sun', 'Widow Qin', 'Little Mei', 'Seamstress Tao', 'Hostess Bai', 'Sister Yue', 'Herb-seller Lan', 'Madam Kong', 'Weaver Xu'];
+
+function hash(a: number, b: number): number {
+  let h = Math.imul(a, 374761393) ^ Math.imul(b, 668265263);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+function seedOf(s: string): number {
+  let h = 0;
+  for (const c of s) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0;
+  return h;
+}
+
+/** Whether somebody could stand at (x, z): dry, level enough, not in a wall, not in the road. */
+function standable(site: Site, x: number, z: number, opts: { avoidPads?: boolean } = {}): boolean {
+  if (Math.hypot(x, z) > WALK_RADIUS - 6) return false;
+  const h = heightAt(site.land, x, z);
+  if (h < site.land.waterLevel + 0.3) return false;
+  if (slopeAt(site.land, x, z) > 0.45) return false;
+  if (inside(x, z, site.solids, 1)) return false;
+  if ((site.land.roads ?? []).some((r) => alongSegment(x, z, r.a, r.b).d < r.width / 2 + 1.5)) return false;
+  if (opts.avoidPads && (site.land.pads ?? []).some((p) => Math.hypot(x - p.x, z - p.z) < p.r + 4)) return false;
+  // Nobody stands on something waiting to be found, or in front of a waystone.
+  if ([...site.spots, ...site.secrets].some((f) => Math.hypot(x - f.x, z - f.z) < 3)) return false;
+  if (site.waystones.some((w) => Math.hypot(x - w.x, z - w.z) < w.r + 2)) return false;
+  // Nor where the monsters roam: the cast is met, not rescued.
+  if (site.grounds.some((g) => Math.hypot(x - g.x, z - g.z) < g.r + 8)) return false;
+  return true;
+}
+
+/** The highest standable ground, away from towns: a ridge, a peak. `skip` earlier finds. */
+function highGround(site: Site, skip: { x: number; z: number }[]): { x: number; z: number } {
+  let best = { x: 60, z: 0, h: -Infinity };
+  for (let x = -110; x <= 110; x += 4) {
+    for (let z = -110; z <= 110; z += 4) {
+      const r = Math.hypot(x, z);
+      if (r < 40 || r > WALK_RADIUS - 12) continue;
+      if (skip.some((p) => Math.hypot(p.x - x, p.z - z) < 30)) continue;
+      // The heights with a landmark or a cache on them are theirs.
+      if ([...site.landmarks, ...site.secrets].some((p) => Math.hypot(p.x - x, p.z - z) < 20)) continue;
+      if (!standable(site, x, z, { avoidPads: true })) continue;
+      const h = heightAt(site.land, x, z);
+      if (h > best.h) best = { x, z, h };
+    }
+  }
+  return best;
+}
+
+/** Somewhere standable out in the wilds, near the bearing and distance asked for. */
+function wild(site: Site, bearing: number, dist: number): { x: number; z: number } {
+  for (let i = 0; i < 400; i++) {
+    const a = bearing + (hash(i, 1) - 0.5) * 0.9 * (1 + i / 80);
+    const r = dist + (hash(i, 2) - 0.5) * 20 * (1 + i / 80);
+    const x = Math.sin(a) * r;
+    const z = Math.cos(a) * r;
+    if (standable(site, x, z, { avoidPads: true })) return { x, z };
+  }
+  return { x: 0, z: TOWN_RADIUS.village };
+}
+
+/** The last dry ground on the way from the town to the nearest open water, and the water past it. */
+function shore(site: Site): { land: { x: number; z: number }; water: { x: number; z: number; a: number } } {
+  for (let r = 24; r < 110; r += 1) {
+    for (let a = 0; a < Math.PI * 2; a += Math.PI / 48) {
+      // Not on the side you arrive from: the ferryman is where nobody walks, not at the gate.
+      if (Math.cos(a) > 0.5) continue;
+      const x = Math.sin(a) * r;
+      const z = Math.cos(a) * r;
+      if (heightAt(site.land, x, z) >= site.land.waterLevel - 0.8) continue;
+      // Step back to dry, standable land.
+      for (let back = 1; back < 14; back += 0.5) {
+        const lx = Math.sin(a) * (r - back);
+        const lz = Math.cos(a) * (r - back);
+        if (standable(site, lx, lz, { avoidPads: true })) return { land: { x: lx, z: lz }, water: { x: Math.sin(a) * (r + 3), z: Math.cos(a) * (r + 3), a } };
+      }
+    }
+  }
+  const w = wild(site, 1, 50);
+  return { land: w, water: { x: w.x + 4, z: w.z, a: 0 } };
+}
+
+function facingFrom(x: number, z: number, toX: number, toZ: number): number {
+  return Math.atan2(toX - x, toZ - z);
+}
+
+function castLook(id: string): Look {
+  const def = COMPANION_BY_ID[id];
+  const [robe, trim] = ELEMENT_ROBE[def?.element ?? ''] ?? ['#6a6258', '#b8a47a'];
+  return { robe, trim, hair: id === 'baiLuoxue' ? '#e8ecef' : '#17181b', gender: def?.gender === 'female' ? 'female' : 'male', hat: id === 'muChengfeng' };
+}
+
+function castNpc(id: string, at: { x: number; z: number }, facing: number): Npc {
+  const def = COMPANION_BY_ID[id];
+  return { id: `cast:${id}`, kind: 'cast', name: def?.name ?? id, castId: id, x: at.x, z: at.z, facing, look: castLook(id), lines: CAST_LINES[id] ?? [] };
+}
+
+/** In a sect's frame (centre, front towards the town), turned into the region's. */
+function sectAt(site: Site, lx: number, lz: number) {
+  return { x: (site.sect?.x ?? 0) + lx, z: (site.sect?.z ?? 0) + lz };
+}
+
+const cache = new Map<string, People>();
+
+export function peopleFor(site: Site): People {
+  const hit = cache.get(site.regionId);
+  if (hit) return hit;
+  const npcs: Npc[] = [];
+  const props: Piece[] = [];
+  const town = site.town;
+  const regionSeed = seedOf(site.regionId);
+  const plain = (i: number, gender: 'male' | 'female', hat = false): Look => ({
+    robe: PLAIN_ROBES[Math.floor(hash(regionSeed, i) * PLAIN_ROBES.length)],
+    trim: PLAIN_ROBES[Math.floor(hash(regionSeed, i + 50) * PLAIN_ROBES.length)],
+    hair: HAIR[Math.floor(hash(regionSeed, i + 99) * HAIR.length)],
+    gender,
+    hat,
+    height: 0.94 + hash(regionSeed, i + 7) * 0.1,
+  });
+
+  // The sect: its rivals by the main hall, its disciples drilling in the courtyard.
+  if (site.sect) {
+    const sectId = site.sect.id;
+    const rivals = RIVALS.filter((r) => r.sect === sectId);
+    const spots = [[-5.5, -1.5], [5.5, -1.5], [-5, 17]];
+    rivals.forEach((r, i) => {
+      const at = sectAt(site, spots[i % spots.length][0], spots[i % spots.length][1]);
+      npcs.push(castNpc(r.id, at, 0));
+    });
+    const style = SECT_STYLE[sectId];
+    const dSpots = [[-8, 14], [8, 14], [-8.5, 6], [8.5, 6]];
+    dSpots.forEach(([lx, lz], i) => {
+      const at = sectAt(site, lx, lz);
+      npcs.push({
+        id: `disciple:${sectId}:${i}`,
+        kind: 'disciple',
+        name: `${SECT_BY_ID[sectId]?.name ?? 'Sect'} disciple`,
+        ...at,
+        facing: lx < 0 ? Math.PI / 2 : -Math.PI / 2,
+        drilling: true,
+        look: { robe: style?.wall ?? '#e0dcd0', trim: style?.roof ?? '#3a4a5a', hair: '#17181b', gender: i % 2 ? 'female' : 'male' },
+        lines: DISCIPLE_LINES[sectId] ?? [],
+      });
+    });
+  }
+
+  if (town) {
+    const R = TOWN_RADIUS[town.tier];
+    // Keepers: beside each venue's door, so the door stays clear; the market's behind a stall.
+    for (const d of site.doors) {
+      if (!d.venue) continue;
+      let at: { x: number; z: number };
+      let facing: number;
+      if (d.venue === 'market') {
+        const stall = site.pieces.find((p) => p.kind === 'stall')!;
+        // Behind the stall in a town; in a village, where the huts crowd the stalls, beside it.
+        at = town.tier === 'village'
+          ? { x: stall.x + Math.cos(stall.rot) * 2.3, z: stall.z - Math.sin(stall.rot) * 2.3 }
+          : { x: stall.x - Math.sin(stall.rot) * 1.6, z: stall.z - Math.cos(stall.rot) * 1.6 };
+        facing = stall.rot;
+      } else {
+        const bld = site.pieces.find((p) => p.venue === d.venue && p.kind !== 'stall')!;
+        const side = { x: Math.cos(bld.rot), z: -Math.sin(bld.rot) };
+        at = { x: d.x + side.x * 2.6, z: d.z + side.z * 2.6 };
+        facing = bld.rot;
+      }
+      const i = npcs.length;
+      const gender = hash(regionSeed, i + 300) < 0.5 ? 'male' : 'female';
+      npcs.push({ id: `keeper:${d.venue}`, kind: 'keeper', name: `${town.name.split(' ')[0]} ${{ market: 'stallholder', auction: 'auctioneer', restaurant: 'host', teahouse: 'tea master' }[d.venue]}`, venue: d.venue, ...at, facing, look: plain(i, gender), lines: KEEPER_LINES[d.venue] });
+    }
+    // Townsfolk: walkers up and down the street (and across a city's), and a few at the market.
+    const count = { village: 3, town: 6, city: 10 }[town.tier];
+    const end = R - 7;
+    const lanes: { x: number; z: number }[][] = [
+      [{ x: -1.6, z: end }, { x: -1.6, z: -end }],
+      [{ x: 1.6, z: -end }, { x: 1.6, z: end }],
+      [{ x: -1.2, z: 3 }, { x: -1.2, z: end - 2 }],
+      [{ x: 1.2, z: -3 }, { x: 1.2, z: -(end - 2) }],
+    ];
+    if (town.tier === 'city') lanes.push([{ x: -17, z: 1.5 }, { x: 17, z: 1.5 }], [{ x: 17, z: -1.5 }, { x: -17, z: -1.5 }]);
+    // What the town talks about: its own gossip, and the rumours of what is hidden round about (M19.5).
+    const lines = [...(TOWN_LINES[site.regionId] ?? []), ...SECRETS.filter((x) => x.regionId === site.regionId).map((x) => x.hint)];
+    for (let i = 0; i < count; i++) {
+      const gender = i % 2 ? 'female' : 'male';
+      const names = gender === 'male' ? MEN : WOMEN;
+      const name = names[Math.floor(hash(regionSeed, i + 11) * names.length)];
+      // Most walk a lane; the last one or more stand at the market, each at their own spot.
+      const walks = i < Math.min(lanes.length, count - 1);
+      const route = walks ? lanes[i] : undefined;
+      // A village's stalls stand closer to the lane, so its customers do too.
+      const sx = town.tier === 'village' ? 2.6 : 3.2;
+      const stands = [{ x: -sx, z: 1.4 }, { x: sx, z: -1.4 }, { x: -sx, z: -2.6 }, { x: sx, z: 2.6 }];
+      const stand = stands[(i - Math.min(lanes.length, count - 1)) % stands.length];
+      const start = route ? route[0] : stand;
+      npcs.push({
+        id: `townsfolk:${i}`,
+        kind: 'townsfolk',
+        name,
+        ...start,
+        facing: route ? facingFrom(route[0].x, route[0].z, route[1].x, route[1].z) : stand.x < 0 ? -Math.PI / 2 : Math.PI / 2,
+        route,
+        look: plain(i + 20, gender, i % 4 === 3),
+        lines: lines.slice(i % lines.length).concat(lines.slice(0, i % lines.length)),
+      });
+    }
+    // A city's gates are guarded.
+    if (town.tier === 'city') {
+      for (const x of [-2.8, 2.8]) npcs.push({ id: `guard:${x}`, kind: 'guard', name: 'Gate guard', x, z: R - 2 + 2.4, facing: 0, look: { robe: '#5a4a3e', trim: '#8a2e1e', hair: '#17181b', gender: 'male', height: 1.06 }, lines: GUARD_LINES });
+    }
+  }
+
+  // The wanderers who live here, each where their meeting hint says to look.
+  const taken: { x: number; z: number }[] = [];
+  const place = (id: string, at: { x: number; z: number }, facing?: number) => {
+    taken.push(at);
+    npcs.push(castNpc(id, at, facing ?? facingFrom(at.x, at.z, 0, 0)));
+  };
+  const style = SECT_STYLE.azureCloud;
+  for (const [id, home] of Object.entries(WANDERER_HOME)) {
+    if (home !== site.regionId) continue;
+    switch (id) {
+      case 'yunQingxuan': {
+        // In a pavilion on the highest ground, where the zither carries.
+        const at = highGround(site, taken);
+        props.push(piece('shrine', at.x, at.z - 0.5, 0, 4.4, 4.4, style, { solid: false }));
+        place(id, at, 0);
+        break;
+      }
+      case 'luoQingtian':
+      case 'baiLuoxue':
+      case 'shenYue':
+        place(id, highGround(site, taken));
+        break;
+      case 'muChengfeng': {
+        const s = shore(site);
+        props.push(piece('boat', s.water.x, s.water.z, s.water.a + Math.PI / 2, 2.4, 7, style, { solid: false }));
+        place(id, s.land, facingFrom(s.land.x, s.land.z, s.water.x, s.water.z));
+        break;
+      }
+      case 'shangYinniang': {
+        const deck = site.decks[0];
+        if (deck) place(id, { x: deck.x + Math.sin(deck.rot) * (deck.hd - 2.5), z: deck.z + Math.cos(deck.rot) * (deck.hd - 2.5) }, deck.rot + Math.PI);
+        else place(id, wild(site, 1.5, 40));
+        break;
+      }
+      case 'duZhanhun': {
+        // Leaning by the auction house, watching who comes out.
+        const bld = site.pieces.find((p) => p.venue === 'auction');
+        if (bld) {
+          const side = { x: Math.cos(bld.rot), z: -Math.sin(bld.rot) };
+          const front = { x: Math.sin(bld.rot), z: Math.cos(bld.rot) };
+          place(id, { x: bld.x + front.x * (bld.d / 2 + 1.5) - side.x * 4.5, z: bld.z + front.z * (bld.d / 2 + 1.5) - side.z * 4.5 }, bld.rot);
+        } else place(id, wild(site, 2, 30));
+        break;
+      }
+      case 'anQiyue': {
+        // Beside a forge chimney.
+        const c = site.pieces.find((p) => p.kind === 'chimney');
+        place(id, c ? { x: c.x, z: c.z - 2.6 } : wild(site, 1, 40), Math.PI);
+        break;
+      }
+      case 'weiZhaoyan': {
+        // In a ring of nine spears, a tenth gap in it.
+        const at = wild(site, 2.2, 42);
+        for (let i = 0; i < 9; i++) {
+          const a = (i / 10) * Math.PI * 2;
+          props.push(piece('blade', at.x + Math.sin(a) * 2.6, at.z + Math.cos(a) * 2.6, a, 0.4, 0.4, style, { solid: false }));
+        }
+        place(id, at);
+        break;
+      }
+      case 'qiaoWanqing': {
+        const skull = site.pieces.find((p) => p.kind === 'skull');
+        place(id, skull ? { x: skull.x + Math.sin(skull.rot) * (skull.d / 2 + 2.5), z: skull.z + Math.cos(skull.rot) * (skull.d / 2 + 2.5) } : wild(site, 3, 45), skull ? skull.rot + Math.PI : undefined);
+        break;
+      }
+      case 'fengXiao': {
+        // By the banner furthest from where you arrive: he is found, not stumbled over.
+        const banner = site.pieces
+          .filter((p) => p.kind === 'banner')
+          .sort((a, b) => Math.hypot(b.x - site.spawn.x, b.z - site.spawn.z) - Math.hypot(a.x - site.spawn.x, a.z - site.spawn.z))[0];
+        place(id, banner ? { x: banner.x + 1.8, z: banner.z } : wild(site, 4, 40));
+        break;
+      }
+      case 'heiYao':
+        place(id, wild(site, 4.1, 32));
+        break;
+      case 'tuobaYe':
+        place(id, wild(site, 2.4, 30));
+        break;
+      case 'huaLian':
+        place(id, wild(site, 1.9, 62));
+        break;
+      case 'lanRuoxi':
+        place(id, wild(site, 5.2, 70));
+        break;
+      case 'gengWuyou': {
+        const at = wild(site, 1.2, 36);
+        props.push(piece('array', at.x + 4, at.z, 0, 6, 6, style, { solid: false }));
+        place(id, at, Math.PI / 2);
+        break;
+      }
+      default:
+        place(id, wild(site, seedOf(id) % 6, 50));
+    }
+  }
+
+  for (const p of props) p.y = heightAt(site.land, p.x, p.z);
+  const people = { npcs, props };
+  cache.set(site.regionId, people);
+  return people;
+}

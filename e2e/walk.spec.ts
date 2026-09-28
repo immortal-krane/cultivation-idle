@@ -1,0 +1,205 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { openWorld, standAt, standBy, walk, where, WCAG, type Mover } from './walking';
+
+// Walking a region in third person (docs/M19_SPEC.md, M19.1): the scene opens from the World page,
+// the keyboard walks the figure over the land, and Escape brings you back to the map.
+//
+// The rules themselves (the land, walking, the camera) are unit tests in src/world3d; these check
+// the parts only a browser can: that the 3D code is its own download, fetched only when somebody
+// walks; that it draws; that the keys reach it; and that it is a proper dialog.
+
+test.describe('walking the world', () => {
+  test('is its own download, fetched only when somebody walks', async ({ page }) => {
+    const fetched: string[] = [];
+    page.on('request', (r) => fetched.push(r.url()));
+    await openWorld(page);
+    await expect(page.getByRole('group', { name: 'World map' })).toBeVisible();
+    expect(fetched.filter((u) => /WalkMode/.test(u)), 'the 3D code was downloaded before anybody asked to walk').toEqual([]);
+    await walk(page);
+    expect(fetched.filter((u) => /WalkMode/.test(u)).length, 'the walking mode did not arrive as its own file').toBeGreaterThan(0);
+  });
+
+  test('draws the region, and the keys walk the figure over the land', async ({ page }) => {
+    await openWorld(page);
+    const scene = await walk(page);
+    await expect(scene.locator('canvas')).toBeVisible();
+    // The scene has focus, so the keys move the figure straight away.
+    await expect(page.locator('.walk-stage')).toBeFocused();
+    // Out on the open ground where you arrive first (in the town, a gate's pillar could stop a
+    // strafe, and did, one run in three): Shift and D run the figure to the camera's right.
+    // Each key is held until the figure has moved, not for a fixed time: with many 3D scenes
+    // drawing at once in software the frames come slowly, and how far a second takes you is the
+    // unit tests' business (src/world3d); this checks that the keys reach the scene.
+    const start = (await where(page))!;
+    await page.keyboard.down('Shift');
+    await page.keyboard.down('KeyD');
+    await expect.poll(async () => (await where(page))!.x - start.x, { message: 'D did not walk the figure right', timeout: 15_000 }).toBeGreaterThan(4);
+    await page.keyboard.up('KeyD');
+    await page.keyboard.up('Shift');
+    const strafed = (await where(page))!;
+    // Then W walks it forward: the camera starts behind it looking along -z, up the street.
+    await page.keyboard.down('KeyW');
+    await expect.poll(async () => strafed.z - (await where(page))!.z, { message: 'W did not walk the figure forward', timeout: 15_000 }).toBeGreaterThan(3);
+    await page.keyboard.up('KeyW');
+    await expect.poll(async () => (await where(page))!.grounded, { message: 'the figure is not on the ground' }).toBe(true);
+  });
+
+  test('is a dialog: read out properly, and Escape goes back to the map', async ({ page }) => {
+    await openWorld(page);
+    const scene = await walk(page);
+    await expect(scene.getByRole('button', { name: /Leave/ })).toBeVisible();
+    await expect(scene.getByRole('complementary', { name: 'Controls' })).toContainText('to walk');
+    const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(' ')}`), 'the walking mode').toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('group', { name: 'World map' })).toBeVisible();
+    // Focus goes back to the button that opened it.
+    await expect(page.getByRole('button', { name: /^Walk / })).toBeFocused();
+  });
+
+  test('the town is built: its places are named as you reach them, and its walls are solid', async ({ page }) => {
+    await openWorld(page);
+    await walk(page);
+    // Into the market square: the heads-up display names it.
+    await page.evaluate(() => {
+      const w = (window as unknown as { __walker: { mover: Mover & object; ground: { height: (x: number, z: number) => number } } }).__walker;
+      w.mover = { ...w.mover, x: 0, z: 2, y: w.ground.height(0, 2) };
+    });
+    await expect(page.locator('.walk-by')).toHaveText('Cloudrest Town Market');
+    // Walk west into the row of buildings: the figure stops at the wall rather than going in.
+    await page.evaluate(() => {
+      const w = (window as unknown as { __walker: { mover: Mover & object; orbit: object; ground: { height: (x: number, z: number) => number } } }).__walker;
+      w.mover = { ...w.mover, x: -4, z: 11, y: w.ground.height(-4, 11) };
+      w.orbit = { ...w.orbit, yaw: -Math.PI / 2 };
+    });
+    await page.locator('.walk-stage').focus();
+    await page.keyboard.down('KeyW');
+    // Up to the house's front wall, at about x = -6.8 (a 7 m house centred 10 m west, less its
+    // inset and the figure's width)...
+    await expect.poll(async () => (await where(page))!.x, { message: 'did not walk west to the house', timeout: 15_000 }).toBeLessThan(-6.2);
+    // ...and on pushing into it for a good while longer, no further.
+    await page.waitForTimeout(2000);
+    await page.keyboard.up('KeyW');
+    expect((await where(page))!.x, 'walked into the house').toBeGreaterThan(-7.3);
+  });
+
+  test('every door opens its venue over the street, and Escape brings you back out onto it', async ({ page }) => {
+    await openWorld(page);
+    await walk(page);
+    const doors = await page.evaluate(() => (window as unknown as { __walker: { site: { doors: { name: string; venue?: string; sect?: string }[] } } }).__walker.site.doors.filter((d) => d.venue));
+    // Cloudrest has all four venues.
+    expect(doors.map((d) => d.venue).sort()).toEqual(['auction', 'market', 'restaurant', 'teahouse']);
+    const titles: Record<string, string> = { market: 'Cloudrest Town Market', auction: 'Cloudrest Town Auction House', restaurant: 'Cloudrest Town Restaurant', teahouse: 'Cloudrest Town Teahouse' };
+    for (const d of doors) {
+      await standAt(page, d.name);
+      const prompt = page.getByRole('button', { name: `Enter ${d.name}` });
+      await expect(prompt).toBeVisible();
+      await page.locator('.walk-stage').focus();
+      await page.keyboard.press('KeyF');
+      const venue = page.getByRole('dialog', { name: titles[d.venue!] });
+      await expect(venue, `${d.name} did not open`).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(venue).toHaveCount(0);
+      // Still walking: the street, not the map.
+      await expect(page.getByRole('dialog', { name: 'Cloudrest Town' })).toBeVisible();
+    }
+  });
+
+  test('inside the market, typing in its search walks nobody anywhere', async ({ page }) => {
+    await openWorld(page);
+    await walk(page);
+    await standAt(page, 'Cloudrest Town Market');
+    await page.getByRole('button', { name: 'Enter Cloudrest Town Market' }).click();
+    const market = page.getByRole('dialog', { name: 'Cloudrest Town Market' });
+    await expect(market).toBeVisible();
+    const before = (await where(page))!;
+    await market.getByRole('searchbox').fill('wasd');
+    await market.getByRole('searchbox').press('KeyW');
+    await page.waitForTimeout(800);
+    const after = (await where(page))!;
+    expect(Math.hypot(after.x - before.x, after.z - before.z), 'the figure walked while typing').toBeLessThan(0.01);
+    // And the market works: its rows are there to buy from.
+    await market.getByRole('searchbox').fill('');
+    await expect(market.locator('.stall-row').first()).toBeVisible();
+  });
+
+  test('the sect’s hall opens the sect, and from there its page', async ({ page }) => {
+    await openWorld(page);
+    await walk(page);
+    await standAt(page, 'the Azure Cloud Sword Sect');
+    // As a player would: the prompt first. Enter pressed before the next frame had found the door
+    // did nothing, now and then, under a full suite's load.
+    await expect(page.getByRole('button', { name: 'Enter the Azure Cloud Sword Sect' })).toBeVisible();
+    await page.locator('.walk-stage').focus();
+    await page.keyboard.press('Enter');
+    const sect = page.getByRole('dialog', { name: 'Azure Cloud Sword Sect' });
+    await expect(sect).toBeVisible();
+    await sect.getByRole('button', { name: 'Visit the sects' }).click();
+    // Out of the walk and onto the Sects page.
+    await expect(page.locator('.walk-mode')).toHaveCount(0);
+    // The page is titled "Sects", or with the sect's own name for somebody who has joined one.
+    await expect(page.locator('#main h1')).toHaveText(/^(Sects|.*(Sect|Palace|Valley|Monastery|Pavilion|Mountain))$/);
+  });
+
+  test('walking up to a wanderer is how you meet them', async ({ page }) => {
+    await openWorld(page);
+    await walk(page);
+    await page.evaluate(() => {
+      const g = (window as unknown as { game: { state: { companions: { met: string[] } } } }).game;
+      g.state.companions.met = g.state.companions.met.filter((id) => id !== 'yunQingxuan');
+    });
+    await standBy(page, 'cast:yunQingxuan');
+    await page.getByRole('button', { name: 'Talk to Yun Qingxuan' }).click();
+    const talk = page.getByRole('dialog', { name: 'Yun Qingxuan' });
+    // Before you have met: the scene of meeting her, and the choice.
+    await expect(talk).toContainText('Zither notes drift down');
+    await talk.getByRole('button', { name: 'Introduce yourself' }).click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { game: { state: { companions: { met: string[] } } } }).game.state.companions.met.includes('yunQingxuan'))).toBe(true);
+    // And now she talks to you as somebody she knows.
+    await expect(talk.locator('.talk-line')).toBeVisible();
+    await expect(talk.getByRole('button', { name: 'Introduce yourself' })).toHaveCount(0);
+  });
+
+  test('a keeper takes you inside, and townsfolk have something to say', async ({ page }) => {
+    await openWorld(page);
+    await walk(page);
+    await standBy(page, 'keeper:teahouse');
+    await page.locator('.walk-stage').focus();
+    await page.keyboard.press('KeyF');
+    const keeper = page.getByRole('dialog', { name: /tea master/ });
+    await expect(keeper.locator('.talk-line')).not.toBeEmpty();
+    await keeper.getByRole('button', { name: 'Step inside' }).click();
+    await expect(page.getByRole('dialog', { name: 'Cloudrest Town Teahouse' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    // A townsperson standing at the market.
+    const stander = await page.evaluate(() => (window as unknown as { __people: { npcs: { id: string; kind: string; route?: unknown }[] } }).__people.npcs.find((n) => n.kind === 'townsfolk' && !n.route)!.id);
+    await standBy(page, stander);
+    await page.locator('.walk-stage').focus();
+    await page.keyboard.press('KeyF');
+    const folk = page.locator('.modal').filter({ has: page.locator('.talk-line') });
+    await expect(folk.locator('.talk-line')).toHaveText(/^“.+”$/);
+    await folk.getByRole('button', { name: 'Farewell' }).click();
+    await expect(page.locator('.modal')).toHaveCount(0);
+  });
+
+  test('a rival can be challenged from where they stand', async ({ page }) => {
+    await openWorld(page);
+    await walk(page);
+    await standBy(page, 'cast:linTian');
+    await page.getByRole('button', { name: 'Talk to Lin Tian' }).click();
+    const talk = page.getByRole('dialog', { name: 'Lin Tian' });
+    await expect(talk.locator('.talk-line')).toBeVisible();
+    await talk.getByRole('button', { name: 'Challenge them on the Martial Stage' }).click();
+    await expect(page.locator('.walk-mode')).toHaveCount(0);
+    await expect(page.locator('#main h1')).toHaveText(/Martial Stage/);
+  });
+
+  test('opens from the town you are standing in, too', async ({ page }) => {
+    await openWorld(page);
+    await page.getByRole('button', { name: /^Cloudrest Town/ }).click();
+    await page.getByRole('button', { name: /Walk here/ }).click();
+    await expect(page.locator('.walk-mode canvas')).toBeVisible({ timeout: 20_000 });
+  });
+});

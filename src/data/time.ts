@@ -40,11 +40,12 @@ export const DAY_NIGHT_OPPOSED_PCT = -10;
 export const ALMANAC = [
   // Gold for the best day only: it is the one reading worth changing your plans over, and the
   // rest of the scale is the ordinary good-to-bad valence. See src/data/palette.ts.
-  { min: 10, name: 'Great Fortune', color: RANK[4], verdict: 'Auspicious for breakthroughs and seeking treasure.' },
-  { min: 4, name: 'Fortune', color: VALENCE.good, verdict: 'A favourable day.' },
-  { min: -3, name: 'Balanced', color: VALENCE.neutral, verdict: 'Neither heaven nor earth leans.' },
-  { min: -9, name: 'Misfortune', color: VALENCE.poor, verdict: 'Tread carefully.' },
-  { min: -Infinity, name: 'Great Misfortune', color: VALENCE.hostile, verdict: 'Avoid breakthroughs today.' },
+  // `verse` is the line written on the fortune stick you draw (DailyFortune.tsx).
+  { min: 10, name: 'Great Fortune', color: RANK[4], verdict: 'Auspicious for breakthroughs and seeking treasure.', verse: 'The dragon lifts its head; every gate stands open.' },
+  { min: 4, name: 'Fortune', color: VALENCE.good, verdict: 'A favourable day.', verse: 'Spring water finds the valley without being asked.' },
+  { min: -3, name: 'Balanced', color: VALENCE.neutral, verdict: 'Neither heaven nor earth leans.', verse: 'The scales are level. What you add is what you get.' },
+  { min: -9, name: 'Misfortune', color: VALENCE.poor, verdict: 'Tread carefully.', verse: 'Clouds over the pass. Walk, but look where you step.' },
+  { min: -Infinity, name: 'Great Misfortune', color: VALENCE.hostile, verdict: 'Avoid breakthroughs today.', verse: 'The heavens frown. Sit still and let this day go by.' },
 ];
 
 export function almanacFor(dailyFortune: number) {

@@ -1,6 +1,8 @@
 import type { GameState } from '../engine/state';
 import { levelFromXp } from '../engine/xp';
 import { beastLevelFromXp } from './beasts';
+import { LANDMARKS, SECRETS } from './explore';
+import { HUNTING_GROUNDS } from './hunt';
 import { REALMS } from './realms';
 import type { SkillId } from './types';
 
@@ -30,6 +32,9 @@ export interface AchievementDef {
 }
 
 const stat = (s: GameState, key: string) => s.stats[key] ?? 0;
+/** The kings of the hunting grounds, and how many you have brought down on foot. */
+const KINGS = HUNTING_GROUNDS.flatMap((g) => (g.king ? [g.king] : []));
+const kingsHunted = (s: GameState) => KINGS.filter((id) => stat(s, `hunted_${id}`) > 0).length;
 const skillLevels = (s: GameState) =>
   (Object.keys(s.skills) as SkillId[]).map((k) => levelFromXp(s.skills[k].xp, REALMS[s.player.realm].skillCap));
 const highestRealm = (s: GameState) => Math.max(s.player.realm, s.legacy.highestRealm);
@@ -111,6 +116,16 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   statA('sectMissions', 'Loyal Disciple', '🏯', 'fortune', 4, 'Complete 50 sect missions.', 'sectMissions', 50),
   a('righteous', 'Righteous Path', '😇', 'fortune', 4, 'Reach +500 karma.', (s) => [s.player.karma, 500]),
   a('demonic', 'Demonic Path', '😈', 'fortune', 4, 'Reach −500 karma.', (s) => [-s.player.karma, 500]),
+
+  // Walking the world (docs/M19_SPEC.md, M19.5)
+  a('wayfarer', 'Wayfarer', '🗺️', 'fortune', 3, 'Find 12 landmarks, walking the regions yourself.', (s) => [s.walk.landmarks.length, 12]),
+  a('everyRoad', 'Every Road Walked', '🧭', 'fortune', 8, `Find all ${LANDMARKS.length} landmarks.`, (s) => [s.walk.landmarks.length, LANDMARKS.length]),
+  a('treasureSeeker', 'Treasure Seeker', '🔍', 'fortune', 3, 'Find 6 of the secrets hidden in the regions.', (s) => [s.walk.secrets.length, 6]),
+  a('nothingHidden', 'Nothing Stays Hidden', '🗝️', 'fortune', 8, `Find all ${SECRETS.length} secrets.`, (s) => [s.walk.secrets.length, SECRETS.length]),
+  statA('pickedByHand', 'Picked by Hand', '🌿', 'artisan', 2, 'Gather from 50 spots by hand.', 'spotsGathered', 50),
+  statA('hunter', 'Hunter', '🏹', 'combat', 3, 'Bring down 25 monsters by hand, out in the wilds.', 'huntKills', 25),
+  a('regicide', 'Regicide', '👑', 'combat', 5, 'Bring down a region’s king by hand, in its lair.', (s) => [Math.min(1, kingsHunted(s)), 1]),
+  a('everyThrone', 'Every Throne Empty', '🗡️', 'combat', 12, `Bring down all ${KINGS.length} kings by hand.`, (s) => [kingsHunted(s), KINGS.length]),
 
   // Dao companions
   statA('companionsMet', 'Kindred Spirits', '🌸', 'fortune', 3, 'Meet all six wandering cultivators.', 'companionsMet', 6),

@@ -1,0 +1,783 @@
+ASCENDANT DAO - REFERENCE PICTURES FOR 3D MODELS
+=================================================
+
+Written by `npm run prompts` from the game data. Do not edit by hand: the looks are in
+scripts/design-looks.ts and scripts/portrait-looks.ts, the template in
+scripts/design-prompts.test.ts.
+
+HOW IT WORKS: ChatGPT paints a clean reference picture; an image-to-3D tool turns it into a
+textured model; characters are then given a skeleton and animations. You make every step;
+the game takes the finished file in.
+
+STEP BY STEP
+
+1. PICTURE. Open a NEW ChatGPT conversation, paste the STYLE block on its own, then one
+   prompt per message. Save each picture (PNG) anywhere; it is only the input for step 2.
+   If a picture has scenery, a shadow on the ground, or a cut-off hand or foot, ask again:
+   the 3D tool copies whatever is in the picture.
+2. MODEL. In Meshy (meshy.ai) or Tripo (tripo3d.ai), choose Image to 3D and upload the
+   picture. Settings, where the tool offers them:
+     - Style or art style: stylised / cartoon rather than realistic.
+     - Polygon count: low or medium: about 15,000 for a character, 8,000 for a building,
+       10,000 for a monster. More does not look better at the size the game shows them.
+     - Texture: 1024 or 2048 px, with the colours painted in (PBR can stay off).
+     - For characters and monsters, turn on "A-pose" or "T-pose" if offered.
+   Check the model from every side. A bad back or a melted hand: generate again, or ask
+   ChatGPT for a clearer picture.
+3. BONES AND MOVES (characters only). Export from Meshy or Tripo as FBX. Upload it to Mixamo
+   (mixamo.com, free with an Adobe account), place the markers it asks for (chin, wrists,
+   elbows, knees, groin), and let it rig. Then download these animations, each as FBX,
+   "With Skin", 30 fps: an idle, a walk, a run and one strike (a sword slash).
+   Meshy and Tripo can also rig and animate a humanoid themselves, which saves this step.
+4. ONE FILE. Put the model and its animations together in one GLB: in Blender (free), import
+   the FBX files, rename each action to "Idle", "Walk", "Run" and "Attack", and export as
+   glTF Binary (.glb). Buildings and anything that does not move skip steps 3 and 4: export
+   straight from Meshy or Tripo as GLB.
+5. SAVE it under the exact file name shown below, keep it under 6 MB, and run `npm run art`.
+   Tell Claude which ones you have added.
+
+WHERE THINGS STAND: the game already takes the PLAYER models in (it walks the stand-in figure
+until one exists). The cast, the buildings and the monsters are wired in as they arrive, one
+kind at a time; until then the game draws its own. So start with the player.
+
+
+===============================================================================
+STYLE - PASTE THIS FIRST, ON ITS OWN
+===============================================================================
+
+I am making reference pictures for 3D models, for a Chinese xianxia cultivation video game called
+Ascendant Dao. Each picture will be turned into a 3D model by an image-to-3D tool, so it must be
+drawn the way those tools need. I will ask for one per message.
+
+THE LOOK: stylised hand-painted game art, like a stylised action RPG (think a simplified Where
+Winds Meet): clear, readable shapes, rich but not busy, painted textures with visible brushwork.
+
+WHAT THE 3D TOOL NEEDS, for every picture:
+- ONE subject, whole and in frame, with a little space around it. Nothing cut off.
+- A plain, flat, light grey background (#d8d8d8). No scenery, no floor, no shadow on the ground.
+- Even, soft, flat lighting from the front. No dramatic shadows, no rim light, no glow.
+- Straight on or three-quarter as I say, from eye height, no perspective distortion.
+- Solid shapes: few thin loose parts. Ribbons, tassels, single strands of hair, smoke, flames
+  and floating things cannot be rebuilt in 3D, so keep them short, thick and attached, or leave
+  them out.
+
+NEVER: text, letters, calligraphy, watermarks, frames, photorealism, multiple views in one
+picture unless I ask, Japanese motifs.
+
+Confirm you understand and wait for my first subject.
+
+
+===============================================================================
+PART 1 - THE PLAYER (2)
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/player-male.glb
+PICTURE FROM: art/portraits/player-male.png (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+A young man, a cultivator setting out: long bone-white robes (#ebe6d8) with jade-green (#2f8a68) hems, sash and cuffs, loose wide sleeves ending at the wrist, soft cloth boots, black hair in a topknot with a jade pin, a plain sword at his left hip in a dark scabbard. Calm, determined, lean build.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/player-female.glb
+PICTURE FROM: art/portraits/player-female.png (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+A young woman, a cultivator setting out: long bone-white robes (#ebe6d8) with jade-green (#2f8a68) hems, sash and cuffs, loose wide sleeves ending at the wrist, soft cloth boots, black hair in a high bun with a jade pin and a fall of hair down her back to the shoulder blades, a plain sword at her left hip in a dark scabbard. Calm, determined, lean build.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+
+===============================================================================
+PART 2 - THE CAST (28)
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/linTian.glb
+PICTURE FROM: art/portraits/linTian.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Lin Tian, the Azure Prodigy.
+Man. A sword cultivator with a heavenly spirit root, the most gifted person in the region by some distance, and he knows it. Immaculate azure and white robes, not a thread out of place, a sword hilt at his shoulder. Hair in a high, perfect topknot with a silver crown-pin. The particular boredom of someone waiting for you to catch up.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/suMeiyue.glb
+PICTURE FROM: art/portraits/suMeiyue.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Su Meiyue, the Frost Lotus.
+Woman. A soul cultivator, cold and precise and fair; she respects strength and remembers kindness. Pale blue and silver robes, hair severely pinned with a single frost-white lotus ornament. Composed, unreadable, and not unkind.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/moQingyu.glb
+PICTURE FROM: art/portraits/moQingyu.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Mo Qingyu, the Pill Fox.
+Woman. An alchemist who trades in favours and prices everything, friendship included. Layered russet and amber robes, a little ornamented, sleeves that could hide things, a small pill gourd at her collar. She is smiling, and the smile should not be reassuring.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/xueWuhen.glb
+PICTURE FROM: art/portraits/xueWuhen.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Xue Wuhen, the Traceless Blood.
+Man. Soft-spoken, utterly ruthless, collects grudges the way other people collect books. Dark crimson and black robes, long black hair half tied. Handsome, still, entirely calm - unsettling through stillness, never through anything gruesome: no blood, no wounds, no snarl.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/guYan.glb
+PICTURE FROM: art/portraits/guYan.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Gu Yan, the Iron Monk.
+Man. A body cultivator of ordinary talent who has simply outworked everyone. Coarse brown-grey monk-like robes, shaven head, heavy shoulders, old scars across the knuckles of one raised fist. Weathered, plain and patient.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/baiShou.glb
+PICTURE FROM: art/portraits/baiShou.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Bai Shou, the Gu Whisperer.
+Man. A gu cultivator, quiet and patient, who never fights fair and never forgets. Drab green-brown robes, a little worn, with small sealed jars and gourds at the collar and belt. Watchful, half-lidded eyes. Restrained: no insects crawling anywhere, only the sense that he knows where they are.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/jiangWanyin.glb
+PICTURE FROM: art/portraits/jiangWanyin.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Jiang Wanyin, the Ninefold Saber.
+Woman. A saber cultivator, direct to the point of rudeness; she would rather lose plainly than win by cleverness. Steel-grey and white robes of a thunder sect with a storm-blue sash, a heavy broad saber resting across her shoulders behind her neck, short hair tied back hard. A firm set to her mouth and a level stare: she has already told you what she thinks.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/tangShuang.glb
+PICTURE FROM: art/portraits/tangShuang.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Tang Shuang, the Frost Spear.
+Woman. A spear cultivator, disciplined and unsmiling, who drills one thrust ten thousand times and calls it rest. Pale blue-grey robes bound tight at wrist and waist for training, the shaft of a plain spear held diagonally across her body, hair in one tight braid. Frost at the edges of her sleeves. Straight-backed and unsmiling.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/chengYuanzhi.glb
+PICTURE FROM: art/portraits/chengYuanzhi.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Cheng Yuanzhi, the Array Architect.
+Man. An array master who treats every duel as a diagram with a mistake in it. Scholar's ochre and grey robes, ink-stained fingers holding a small bronze compass disc, a rolled diagram tucked in his sash. Narrowed, calculating eyes and a faint smile, as if he has just spotted your error.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/xiaoLinglong.glb
+PICTURE FROM: art/portraits/xiaoLinglong.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Xiao Linglong, the Scattering Fan.
+Woman. A fan cultivator, charming, mercenary and entirely unashamed of it. Layered green and gold robes, jade hairpins, a steel-ribbed fan held half open below her eyes. Bright, sly eyes above the fan: she is working out your price.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/yanHongluan.glb
+PICTURE FROM: art/portraits/yanHongluan.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Yan Hongluan, the Crimson Coil.
+Woman. A demonic whip cultivator, delighted by everything, including losing - and she means it. Crimson and black robes, a long red whip coiled over one shoulder, hair loose with red ribbons. A wide, genuinely happy grin. Unsettling because she is sincere; nothing gory.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/shiTiezhu.glb
+PICTURE FROM: art/portraits/shiTiezhu.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Shi Tiezhu, the Standing Pillar.
+Man. A staff cultivator, slow to anger and slower to move; nobody in the region has knocked him off his feet. Huge, broad and calm, in plain moss-green and brown robes, close-cropped hair, a thick wooden staff held upright against his shoulder, its top level with his ear. Placid, immovable.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/yunQingxuan.glb
+PICTURE FROM: art/portraits/yunQingxuan.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Yun Qingxuan, the Cloud Zither.
+Woman. Gentle and unhurried; she plays the zither to calm turbulent qi, hers and anyone else's. Flowing pale blue robes, long sleeves, hair loosely pinned. Serene and slightly distant, as though listening to something you cannot hear.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/huaLian.glb
+PICTURE FROM: art/portraits/huaLian.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Hua Lian, the Wandering Herbalist.
+Woman. A wandering herbalist, cheerful, curious and a little reckless - she tastes every herb at least once. Practical travelling robes in green and undyed cloth, sleeves tied back, a herb basket strap across her chest, a sprig of leaves in her hair. Young, windblown, mid-grin.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/fengXiao.glb
+PICTURE FROM: art/portraits/fengXiao.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Feng Xiao, the Laughing Blade.
+Man. A swordsman, loud, generous and always hungry, who fights for the joy of it and never holds a grudge. Open, untidy robes in dull red and grey, a wine gourd on a cord at his shoulder, hair half escaping its tie. Broad-shouldered and openly delighted: the warmest face in the cast.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/shenYue.glb
+PICTURE FROM: art/portraits/shenYue.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Shen Yue, the Moon Oracle.
+Man. A moon oracle who speaks softly and usually already knows what you were about to say. Dark blue robes with faint silver constellation embroidery, long loose hair, a thin silver circlet. Young and calm, looking slightly past the viewer rather than at them.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/lanRuoxi.glb
+PICTURE FROM: art/portraits/lanRuoxi.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Lan Ruoxi, the Beast Tamer.
+Woman. A beast tamer, blunt and fiercely loyal, who trusts beasts more than people until you earn it. Hardwearing brown and grey robes with wolf fur at the collar, hair tied back out of the way, a healed scar across one cheekbone. Direct, guarded, sizing you up.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/heiYao.glb
+PICTURE FROM: art/portraits/heiYao.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Hei Yao, the Night Lotus.
+Woman. Beautiful, dangerous and honest about both; loyal to very few, fiercely. Elegant black robes with dark red lotus embroidery, hair immaculate, one red ornament. Poised and faintly amused - dangerous through composure, no weapon drawn, nothing gory.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/muChengfeng.glb
+PICTURE FROM: art/portraits/muChengfeng.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Mu Chengfeng, the Ferryman of the Black Water.
+Man in his fifties. A ferryman who has poled the marsh channels for thirty years and is unimpressed by cultivators. Weathered face, grey stubble, a wide conical bamboo hat pushed back on his head, faded dark-blue boatman's clothes with rolled sleeves, a coil of rope over one shoulder. Patient, unimpressed.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/anQiyue.glb
+PICTURE FROM: art/portraits/anQiyue.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+An Qiyue, the Quiet Forge.
+Man. A master smith who speaks about four times a day, three of them about steel. A heavy leather apron over rolled-up grey robes, soot on his forearms, small burn scars, a smith's hammer resting on his shoulder, hair bound in a plain headcloth. A silent, measuring look.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/weiZhaoyan.glb
+PICTURE FROM: art/portraits/weiZhaoyan.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Wei Zhaoyan, the Nine-Spear Widow.
+Woman. A spear cultivator who buried her whole sect and does not discuss it; better company than that sounds. White mourning robes edged in ash grey, a dark red under-robe at the collar, hair bound with a plain white cord, the shafts of several spears slung across her back below her shoulders. Tired, steady, faintly wry.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/luoQingtian.glb
+PICTURE FROM: art/portraits/luoQingtian.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Luo Qingtian, the Kite Rider.
+Man. A kite rider, restless and delighted by weather, unable to sit still through a conversation he is enjoying. Young, wind-tousled hair, light green travelling clothes with sleeves tied back, the bamboo frame and paper of a great kite folded on his back below his shoulders, a streamer tied at his wrist. Grinning mid-laugh.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/shangYinniang.glb
+PICTURE FROM: art/portraits/shangYinniang.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Shang Yinniang, the Harbour Ledger.
+Woman. A harbour trader who knows what every crate on the quay cost and what it is worth. Merchant's dark teal robes, tally sticks tucked in her sash, a small abacus at her hip, a coiled rope-whip at her belt, hair up with a single silver pin. Shrewd and amused, one eyebrow raised.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/gengWuyou.glb
+PICTURE FROM: art/portraits/gengWuyou.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Geng Wuyou, the Ninefold Gate.
+Man, middle-aged. An array master who has drawn the same array for eleven years and says it is nearly right. Ochre robes dusted with chalk, a stick of chalk in his fingers, an untidy topknot, chalk on his cheek. Absorbed and half-smiling; he may be joking.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/baiLuoxue.glb
+PICTURE FROM: art/portraits/baiLuoxue.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Bai Luoxue, the Ice-Walker.
+Woman. An ice-walker, calm to the point of coldness and privately very funny. White fur-lined robes with pale blue trim, snow on her shoulders, a slim saber hilt at her hip, silver-white hair tied high. Cool, calm eyes with a hint of dry humour.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/tuobaYe.glb
+PICTURE FROM: art/portraits/tuobaYe.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Tuoba Ye, the Nineleaf Keeper.
+Man. A jungle gu-keeper, fond of his gu in a way that makes visitors uncomfortable. Layered green and brown jungle wraps, strings of beetle-shell beads, a small lacquered gu box held fondly in both hands, one iridescent beetle resting on his thumb. A warm, doting smile.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/qiaoWanqing.glb
+PICTURE FROM: art/portraits/qiaoWanqing.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Qiao Wanqing, the Stone Reader.
+Woman. A stone reader who would rather read the inscription than take what it guards. Dusty ochre travelling robes, a satchel strap across her chest, a rolled paper rubbing and an ink brush in her hands, a writing brush pushed through her hair bun. Absorbed and sharp-eyed. The paper shows only soft grey smudges, never legible writing.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/duZhanhun.glb
+PICTURE FROM: art/portraits/duZhanhun.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Du Zhanhun, the Debt Collector.
+Man. A demonic debt collector, scrupulously fair and completely without mercy. Plain, immaculate dark grey robes, a thin straight blade at his side, a single iron token hanging at his collar. Gaunt face, level expressionless stare - menace through stillness, nothing gory.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+
+===============================================================================
+PART 3 - THE BUILDINGS (20)
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/buildings/house.glb
+-------------------------------------------------------------------------------
+
+Town house. A one-storey house of the Azure Foothills: a stone plinth, pale plastered walls, red wooden pillars and lattice windows, a dark grey tiled roof with gently upturned corners. About 7 m wide and 7 m deep.
+The whole building on its own, with the ground cut away under its base, seen in three-quarter view from a little above so the front and one side both show. No people, no plants around it, no signs with writing.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/buildings/hall.glb
+-------------------------------------------------------------------------------
+
+Sect hall. A great two-storey sect hall: a wide stone plinth with steps, red pillars along the front, white walls, two sweeping tiers of blue-grey tiled roof with dragon ridge ornaments and lifted corners, a blank signboard under the upper eaves. About 18 m wide.
+The whole building on its own, with the ground cut away under its base, seen in three-quarter view from a little above so the front and one side both show. No people, no plants around it, no signs with writing.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/buildings/gate.glb
+-------------------------------------------------------------------------------
+
+Memorial gateway (paifang). A three-bay stone and timber paifang gateway: four red pillars on stone bases, carved lintels, a small tiled roof over each bay, the middle one higher, with a blank board for a name. About 7 m wide and 7 m tall.
+The whole building on its own, with the ground cut away under its base, seen in three-quarter view from a little above so the front and one side both show. No people, no plants around it, no signs with writing.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/buildings/pagoda.glb
+-------------------------------------------------------------------------------
+
+Pagoda. A five-tiered pagoda: square, each tier smaller than the one below, white walls and red pillars, dark tiled roofs with upturned corners and small bells, a gold finial on top. About 16 m tall.
+The whole building on its own, with the ground cut away under its base, seen in three-quarter view from a little above so the front and one side both show. No people, no plants around it, no signs with writing.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/buildings/teahouse.glb
+-------------------------------------------------------------------------------
+
+Teahouse. A two-storey teahouse: a wooden balcony running along the upper floor, paper lanterns hanging from the eaves, open lattice doors below, a tiled roof, a blank signboard. About 8 m wide.
+The whole building on its own, with the ground cut away under its base, seen in three-quarter view from a little above so the front and one side both show. No people, no plants around it, no signs with writing.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/buildings/restaurant.glb
+-------------------------------------------------------------------------------
+
+Restaurant. A one-storey restaurant with a deep porch, red lanterns at the door, a steaming stove visible inside, cloth banners by the entrance with no writing, a tiled roof. About 8 m wide.
+The whole building on its own, with the ground cut away under its base, seen in three-quarter view from a little above so the front and one side both show. No people, no plants around it, no signs with writing.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/buildings/auction.glb
+-------------------------------------------------------------------------------
+
+Auction house. A grand two-storey auction house: wide stone steps, gilded pillars, heavy carved double doors, gold ornaments on the roof ridges, a blank signboard, lanterns. About 12 m wide.
+The whole building on its own, with the ground cut away under its base, seen in three-quarter view from a little above so the front and one side both show. No people, no plants around it, no signs with writing.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/buildings/stall.glb
+-------------------------------------------------------------------------------
+
+Market stall. A market stall: a wooden counter under a sloping cloth awning on four poles, baskets of herbs and goods on the counter. About 3 m wide.
+The whole building on its own, with the ground cut away under its base, seen in three-quarter view from a little above so the front and one side both show. No people, no plants around it, no signs with writing.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/buildings/hut.glb
+-------------------------------------------------------------------------------
+
+Village hut. A small village hut: mud-plastered walls, a thatched roof of straw, a wooden door, a bench outside. About 6 m wide.
+The whole building on its own, with the ground cut away under its base, seen in three-quarter view from a little above so the front and one side both show. No people, no plants around it, no signs with writing.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/buildings/stiltHut.glb
+-------------------------------------------------------------------------------
+
+Marsh house on stilts. A marsh house on wooden stilts: weathered dark planks, a thatched roof, a ladder down to the water, fishing nets drying on a line. About 6 m wide.
+The whole building on its own, with the ground cut away under its base, seen in three-quarter view from a little above so the front and one side both show. No people, no plants around it, no signs with writing.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/buildings/gatehouse.glb
+-------------------------------------------------------------------------------
+
+City gatehouse. A walled city’s gatehouse: two stone towers flanking an arched passage, a wooden hall with a tiled roof on top, a crenellated wall running off each side. About 10 m wide.
+The whole building on its own, with the ground cut away under its base, seen in three-quarter view from a little above so the front and one side both show. No people, no plants around it, no signs with writing.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/buildings/shrine.glb
+-------------------------------------------------------------------------------
+
+Wayside shrine. A small wayside shrine: a stone base, four thin pillars, a little tiled roof, an altar with an incense burner inside. About 4 m wide.
+The whole building on its own, with the ground cut away under its base, seen in three-quarter view from a little above so the front and one side both show. No people, no plants around it, no signs with writing.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/buildings/lantern.glb
+-------------------------------------------------------------------------------
+
+Street lantern. A tall wooden lantern post with a square paper lantern hanging from a bracket at the top. About 3 m tall.
+The whole building on its own, with the ground cut away under its base, seen in three-quarter view from a little above so the front and one side both show. No people, no plants around it, no signs with writing.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/buildings/boat.glb
+-------------------------------------------------------------------------------
+
+Fishing boat. A wooden fishing junk: a curved hull, a small cabin with a woven roof, a single mast with a ribbed batten sail. About 8 m long.
+The whole building on its own, with the ground cut away under its base, seen in three-quarter view from a little above so the front and one side both show. No people, no plants around it, no signs with writing.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/buildings/chimney.glb
+-------------------------------------------------------------------------------
+
+Forge chimney. A square brick forge chimney, soot-blackened, with an orange glow at its mouth. About 7 m tall.
+The whole building on its own, with the ground cut away under its base, seen in three-quarter view from a little above so the front and one side both show. No people, no plants around it, no signs with writing.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/buildings/waystone.glb
+-------------------------------------------------------------------------------
+
+Waystone. A roadside waystone: a tall carved stone slab on a low base, a small tiled cap on top, a blank face where a place name would be carved. About 3.5 m tall.
+The whole building on its own, with the ground cut away under its base, seen in three-quarter view from a little above so the front and one side both show. No people, no plants around it, no signs with writing.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/buildings/swordMonument.glb
+-------------------------------------------------------------------------------
+
+The Azure Cloud sword. A giant stone and steel sword planted point-down in a square stone base, its blade as tall as a house, a gold guard and a jade pommel. About 10 m tall.
+The whole building on its own, with the ground cut away under its base, seen in three-quarter view from a little above so the front and one side both show. No people, no plants around it, no signs with writing.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/buildings/bellTower.glb
+-------------------------------------------------------------------------------
+
+The Heavenly Thunder bell. A great bronze bell hanging in an open pavilion of four red pillars under a tiled roof, a wooden striking beam beside it. About 6 m tall.
+The whole building on its own, with the ground cut away under its base, seen in three-quarter view from a little above so the front and one side both show. No people, no plants around it, no signs with writing.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/buildings/cauldron.glb
+-------------------------------------------------------------------------------
+
+The Hundred Pills cauldron. A huge bronze three-legged pill cauldron on a stone base, handles on each side, jade-green flame glowing within. About 5 m tall.
+The whole building on its own, with the ground cut away under its base, seen in three-quarter view from a little above so the front and one side both show. No people, no plants around it, no signs with writing.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/buildings/starArray.glb
+-------------------------------------------------------------------------------
+
+The Nine Star array. A round stone platform with nine short stone pillars in a ring, each topped with a glowing blue crystal, lines of light joining them. About 7 m across.
+The whole building on its own, with the ground cut away under its base, seen in three-quarter view from a little above so the front and one side both show. No people, no plants around it, no signs with writing.
+
+
+===============================================================================
+PART 4 - THE MONSTERS OF THE WALKABLE REGIONS (36)
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/spiritRabbit.glb
+PICTURE FROM: art/monsters/spiritRabbit.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Spirit Rabbit", from the Azure Cloud Foothills. Quick and harmless, mostly.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/greyWolf.glb
+PICTURE FROM: art/monsters/greyWolf.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Grey Foothill Wolf", from the Azure Cloud Foothills. Hunts in packs along the lower trails.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/greenSerpent.glb
+PICTURE FROM: art/monsters/greenSerpent.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Green Scale Serpent", from the Azure Cloud Foothills. Its bite numbs qi circulation.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/ironbackBoar.glb
+PICTURE FROM: art/monsters/ironbackBoar.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Iron-back Boar", from the Azure Cloud Foothills. A first-tier spirit beast with hide like plate armour.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/rogueCultivator.glb
+PICTURE FROM: art/monsters/rogueCultivator.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Rogue Cultivator", from the Azure Cloud Foothills. Robs travellers on the mountain road. His storage pouch may hold something.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/moonshadowWolfKing.glb
+PICTURE FROM: art/monsters/moonshadowWolfKing.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Moonshadow Wolf King", from the Azure Cloud Foothills. Boss. Rules the foothills under the full moon.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/marshToad.glb
+PICTURE FROM: art/monsters/marshToad.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Venomous Marsh Toad", from the Blackwind Marsh. Spits venom laced with water qi.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/blackwindPython.glb
+PICTURE FROM: art/monsters/blackwindPython.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Blackwind Python", from the Blackwind Marsh. Coils in the black reeds, waiting.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/corpseSpider.glb
+PICTURE FROM: art/monsters/corpseSpider.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Corpse Silk Spider", from the Blackwind Marsh. Wraps its prey in silk that seals qi.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/bloodMoonDisciple.glb
+PICTURE FROM: art/monsters/bloodMoonDisciple.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Blood Moon Disciple", from the Blackwind Marsh. A demonic sect disciple harvesting blood in the marsh.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/blackwaterCrocKing.glb
+PICTURE FROM: art/monsters/blackwaterCrocKing.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Blackwater Crocodile King", from the Blackwind Marsh. Boss. Its jaws have crushed Foundation cultivators.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/emberScorpion.glb
+PICTURE FROM: art/monsters/emberScorpion.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Ember Scorpion", from the Scorched Ember Wastes. Its tail drips molten venom.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/flameWisp.glb
+PICTURE FROM: art/monsters/flameWisp.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Flame Spirit Wisp", from the Scorched Ember Wastes. A living flame, hard to strike and harder to hold.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/scorchGolem.glb
+PICTURE FROM: art/monsters/scorchGolem.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Scorch Iron Golem", from the Scorched Ember Wastes. An ancient guardian of a sect long turned to ash.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/ashenCultivator.glb
+PICTURE FROM: art/monsters/ashenCultivator.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Ashen Wanderer", from the Scorched Ember Wastes. A rogue at the peak of Foundation, searching the ash for a way to form his core.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/salamanderKing.glb
+PICTURE FROM: art/monsters/salamanderKing.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Blazing Salamander King", from the Scorched Ember Wastes. Boss. A third-tier beast that bathes in magma.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/frostWolf.glb
+PICTURE FROM: art/monsters/frostWolf.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Frostfang Wolf", from the Frostpeak Range. Hunts in blizzards where it cannot be seen.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/thunderEagle.glb
+PICTURE FROM: art/monsters/thunderEagle.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Thunder Roc", from the Frostpeak Range. Rides the storm front. Its cry calls lightning.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/iceWraith.glb
+PICTURE FROM: art/monsters/iceWraith.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Ice Soul Wraith", from the Frostpeak Range. Attacks the soul directly. Physique is no defense.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/yetiElder.glb
+PICTURE FROM: art/monsters/yetiElder.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Snowpeak Ape Elder", from the Frostpeak Range. Guards the snow lotus fields with fists like boulders.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/frostWyrm.glb
+PICTURE FROM: art/monsters/frostWyrm.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Frostpeak Wyrm", from the Frostpeak Range. Boss. A wyrm that has slept under the glacier for an age.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/tideSerpent.glb
+PICTURE FROM: art/monsters/tideSerpent.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Tide Serpent", from the Leviathan Coast. Rises with the tide to drag cultivators under.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/demonicElder.glb
+PICTURE FROM: art/monsters/demonicElder.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Blood Moon Elder", from the Leviathan Coast. A demonic elder at the peak of Core Formation, seeking souls to birth his own.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/abyssalLeviathan.glb
+PICTURE FROM: art/monsters/abyssalLeviathan.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Abyssal Leviathan", from the Leviathan Coast. Boss. A Nascent Soul sea sovereign. Only the prepared return.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/wailingGhost.glb
+PICTURE FROM: art/monsters/wailingGhost.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Wailing Ghost", from the Valley of Wailing Souls. Its cry goes straight past the ears to the soul.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/soulMoth.glb
+PICTURE FROM: art/monsters/soulMoth.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Soul-Eating Moth", from the Valley of Wailing Souls. Drawn to strong souls like moths to flame.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/hollowArmor.glb
+PICTURE FROM: art/monsters/hollowArmor.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Hollow General’s Armor", from the Valley of Wailing Souls. Empty armour still marching for a war that ended an age ago. Physique cannot reach it, the soul can.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/ghostKing.glb
+PICTURE FROM: art/monsters/ghostKing.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Ghost King of the Valley", from the Valley of Wailing Souls. Boss. Commands every ghost in the valley.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/venomFrog.glb
+PICTURE FROM: art/monsters/venomFrog.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Crimson Poison Frog", from the Myriad Venom Jungle. One drop of its sweat could kill a Qi Refining cultivator.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/guCentipede.glb
+PICTURE FROM: art/monsters/guCentipede.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Gold-Thread Gu Centipede", from the Myriad Venom Jungle. Bred by the venom sect as a living weapon.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/jungleShaman.glb
+PICTURE FROM: art/monsters/jungleShaman.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Venom Sect Shaman", from the Myriad Venom Jungle. Casts spells between doses of poison.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/venomMother.glb
+PICTURE FROM: art/monsters/venomMother.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Myriad Venom Mother", from the Myriad Venom Jungle. Boss. Every poisonous thing in the jungle is her child.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/revenantSoldier.glb
+PICTURE FROM: art/monsters/revenantSoldier.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Revenant Soldier", from the Battlefield of Fallen Gods. Killed ten thousand years ago; still fighting.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/godbloodWraith.glb
+PICTURE FROM: art/monsters/godbloodWraith.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"God-Blood Wraith", from the Battlefield of Fallen Gods. Born where a god’s blood soaked the earth.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/fallenGeneral.glb
+PICTURE FROM: art/monsters/fallenGeneral.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Fallen Divine General", from the Battlefield of Fallen Gods. Boss. Once commanded a heavenly legion.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/monsters/godCorpse.glb
+PICTURE FROM: art/monsters/godCorpse.png (attach it: "the same creature, as a 3D model reference")
+-------------------------------------------------------------------------------
+
+"Corpse of a Fallen God", from the Battlefield of Fallen Gods. Boss. Its will did not die with its body.
+The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.

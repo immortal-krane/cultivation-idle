@@ -1,6 +1,7 @@
 import { guUnlocked } from '../engine/systems/gu';
 import type { GameState } from '../engine/state';
 import { FOUND_REALM_REQ } from './ownSect';
+import { realmStageName } from './realms';
 import { SKILLS } from './skills';
 import type { SkillId } from './types';
 
@@ -96,6 +97,12 @@ function profession(
 
 const realm = (n: number) => (s: GameState) => s.player.realm >= n;
 const realmStage = (r: number, st: number) => (s: GameState) => s.player.realm > r || (s.player.realm === r && s.player.stage >= st);
+/**
+ * How a stage requirement reads, written from the stage names themselves. These were written by
+ * hand as "third stage" for stage index 3, which is Level 4: every one of them was a stage behind
+ * the rule, and once the next-goal line began quoting them it sent players to the wrong stage.
+ */
+const stageText = (r: number, st: number) => `Reach ${realmStageName(r, st)}`;
 const stat = (key: string, n: number) => (s: GameState) => (s.stats[key] ?? 0) >= n;
 
 /**
@@ -124,7 +131,7 @@ export const UNLOCKS: Unlock[] = [
   },
   {
     key: 'settings',
-    name: 'Account & Saves',
+    name: 'Settings',
     when: null,
     requirement: '',
     blurb: 'Saving, loading, and the switches for sound and notifications.',
@@ -138,7 +145,7 @@ export const UNLOCKS: Unlock[] = [
     name: 'Storage Ring',
     when: (s) => Object.keys(s.bank).length > 0,
     requirement: 'Come into possession of anything at all',
-    blurb: 'Everything you own, in one ring. Sell from here when you are standing in a market.',
+    blurb: 'Everything you own, in one ring. To sell, go to a market in The World.',
     first: 'Check what you are carrying. Items you cannot use yet are still worth stones.',
   },
   {
@@ -194,7 +201,7 @@ export const UNLOCKS: Unlock[] = [
     key: 'dao',
     name: 'Dao',
     when: realmStage(1, 3),
-    requirement: 'Reach Qi Refining, third stage',
+    requirement: stageText(1, 3),
     blurb: 'Contemplating a principle rather than practising a skill. Slow, permanent, and it touches everything.',
     first: 'Pick one Dao and contemplate it. Spreading yourself across several is how you end up with none.',
   },
@@ -202,18 +209,66 @@ export const UNLOCKS: Unlock[] = [
     key: 'sect',
     name: 'Sects',
     when: realmStage(1, 5),
-    requirement: 'Reach Qi Refining, fifth stage',
+    requirement: stageText(1, 5),
     blurb: 'The great sects, their missions, their libraries, and what they ask in return.',
     first: 'Read the three alignments before you join. Leaving one costs you.',
+  },
+  {
+    key: 'martial',
+    needs: ['sect'],
+    name: 'Martial Stage',
+    // Alongside the Sects page, not after joining one. The stele and the rivals are yours whether
+    // or not you ever take a sect's robes, and the bouts tab says so when it is closed to you.
+    when: realmStage(1, 5),
+    requirement: stageText(1, 5),
+    blurb: 'Rivals, the ranking stele, and every bout you are owed. Your standing among your peers lives here.',
+    first: 'Look at where you stand on the stele, then challenge the name directly above you.',
   },
   profession(
     'alchemy',
     realmStage(1, 3),
-    'Reach Qi Refining, third stage',
+    stageText(1, 3),
     'Turning herbs into pills. Breakthrough pills are the difference between a realm that takes days and one that takes weeks.',
     'Brew the cheapest recipe repeatedly until your comprehension of it fills.',
     ['skill:herbGathering'],
   ),
+
+  // ── Late Qi Refining ─────────────────────────────────
+  // The climb from Level 6 to Foundation used to be an hour with nothing new, followed by ten pages
+  // at once (docs/PACING_REPORT.md). The pages that need nothing from Foundation arrive one level at
+  // a time on the way up instead, and Foundation's own arrivals are spread over its first levels.
+  {
+    key: 'achievements',
+    name: 'Achievements',
+    when: realmStage(1, 6),
+    requirement: stageText(1, 6),
+    blurb: 'A long list of things worth doing, most of which you will do by accident.',
+    first: 'Skim it once for the ones you are close to. Then forget it.',
+  },
+  {
+    key: 'codex',
+    name: 'Codex',
+    when: realmStage(1, 6),
+    requirement: stageText(1, 6),
+    blurb: 'Everything you have ever seen: items, beasts, techniques. It fills itself in.',
+    first: 'Nothing. Come here when you want to know whether a thing exists.',
+  },
+  {
+    key: 'physique',
+    name: 'Physique',
+    when: realmStage(1, 7),
+    requirement: stageText(1, 7),
+    blurb: 'Tempering the body rather than the qi inside it. A separate ladder with its own trials.',
+    first: 'Temper once and see what it costs. It is meant to hurt.',
+  },
+  {
+    key: 'abode',
+    name: 'Cave Abode',
+    when: realmStage(1, 8),
+    requirement: stageText(1, 8),
+    blurb: 'Your own mountain: rooms that improve while you are elsewhere, and somewhere to put beasts.',
+    first: 'Upgrade one room. The spirit gathering array pays for itself first.',
+  },
 
   // ── Foundation Establishment ─────────────────────────
   {
@@ -223,33 +278,6 @@ export const UNLOCKS: Unlock[] = [
     requirement: 'Have fortune find you once',
     blurb: 'Chance encounters that arrive on their own and expire if you leave them sitting.',
     first: 'Read the whole choice before you pick. Some of these bite.',
-  },
-  {
-    key: 'physique',
-    name: 'Physique',
-    when: realm(2),
-    requirement: 'Reach Foundation Establishment',
-    blurb: 'Tempering the body rather than the qi inside it. A separate ladder with its own trials.',
-    first: 'Temper once and see what it costs. It is meant to hurt.',
-  },
-  {
-    key: 'abode',
-    name: 'Cave Abode',
-    when: realm(2),
-    requirement: 'Reach Foundation Establishment',
-    blurb: 'Your own mountain: rooms that improve while you are elsewhere, and somewhere to put beasts.',
-    first: 'Upgrade one room. The spirit gathering array pays for itself first.',
-  },
-  {
-    key: 'martial',
-    needs: ['sect'],
-    name: 'Martial Stage',
-    // Alongside the Sects page, not after joining one. The stele and the rivals are yours whether
-    // or not you ever take a sect's robes, and the bouts tab says so when it is closed to you.
-    when: realmStage(1, 5),
-    requirement: 'Reach Qi Refining, fifth stage',
-    blurb: 'Rivals, the ranking stele, and every bout you are owed. Your standing among your peers lives here.',
-    first: 'Look at where you stand on the stele, then challenge the name directly above you.',
   },
   profession(
     'woodcutting',
@@ -267,40 +295,6 @@ export const UNLOCKS: Unlock[] = [
     ['skill:mining'],
   ),
   {
-    key: 'achievements',
-    name: 'Achievements',
-    when: realm(2),
-    requirement: 'Reach Foundation Establishment',
-    blurb: 'A long list of things worth doing, most of which you will do by accident.',
-    first: 'Skim it once for the ones you are close to. Then forget it.',
-  },
-  {
-    key: 'codex',
-    name: 'Codex',
-    when: realm(2),
-    requirement: 'Reach Foundation Establishment',
-    blurb: 'Everything you have ever seen: items, beasts, techniques. It fills itself in.',
-    first: 'Nothing. Come here when you want to know whether a thing exists.',
-  },
-
-  // ── Other people, and the long game ──────────────────
-  {
-    key: 'companions',
-    name: 'Dao Companion',
-    when: realmStage(2, 3),
-    requirement: 'Reach Foundation Establishment, third stage',
-    blurb: 'Courting somebody, and eventually cultivating alongside them. A bond gives real numbers.',
-    first: 'Give a gift to somebody whose tastes you already know.',
-  },
-  {
-    key: 'lineage',
-    name: 'Master & Disciples',
-    when: realmStage(2, 5),
-    requirement: 'Reach Foundation Establishment, fifth stage',
-    blurb: 'Who taught you, and who you teach. Disciples cultivate on their own and bring you what they find.',
-    first: 'Take a disciple. They cost nothing but attention.',
-  },
-  {
     key: 'treasures',
     name: 'Treasures',
     when: realm(2),
@@ -308,28 +302,46 @@ export const UNLOCKS: Unlock[] = [
     blurb: 'Heaven and Earth treasures: rare, willful, and useless until you subdue them.',
     first: 'Subdue whatever you are holding before you try to use it.',
   },
-  {
-    key: 'seclusion',
-    name: 'Seclusion',
-    when: realm(2),
-    requirement: 'Reach Foundation Establishment',
-    blurb: 'Sealing the door for a set number of days and doing nothing else. The world moves on without you.',
-    first: 'Read what a term costs before you commit. You cannot come out early for free.',
-  },
   profession(
     'farming',
-    realm(2),
-    'Reach Foundation Establishment',
+    realmStage(2, 1),
+    stageText(2, 1),
     'Growing herbs instead of walking around looking for them.',
     'Plant every plot. An empty plot is doing nothing for you.',
   ),
   profession(
     'cuisine',
-    realm(2),
-    'Reach Foundation Establishment',
+    realmStage(2, 1),
+    stageText(2, 1),
     'Spirit food. Buffs that last, and the only thing restaurants in town want to buy.',
     'Cook whatever buffs the thing you are currently grinding.',
   ),
+  {
+    key: 'seclusion',
+    name: 'Seclusion',
+    when: realmStage(2, 2),
+    requirement: stageText(2, 2),
+    blurb: 'Sealing the door for a set number of days and doing nothing else. The world moves on without you.',
+    first: 'Read what a term costs before you commit. You cannot come out early for free.',
+  },
+
+  // ── Other people, and the long game ──────────────────
+  {
+    key: 'companions',
+    name: 'Dao Companion',
+    when: realmStage(2, 3),
+    requirement: stageText(2, 3),
+    blurb: 'Courting somebody, and eventually cultivating alongside them. A bond gives real numbers.',
+    first: 'Give a gift to somebody whose tastes you already know.',
+  },
+  {
+    key: 'lineage',
+    name: 'Master & Disciples',
+    when: realmStage(2, 4),
+    requirement: stageText(2, 4),
+    blurb: 'Who taught you, and who you teach. Disciples cultivate on their own and bring you what they find.',
+    first: 'Take a disciple. They cost nothing but attention.',
+  },
 
   // ── Core Formation and beyond ────────────────────────
   profession(

@@ -26,8 +26,17 @@ export function byDetail<T>(level: DetailLevel, simple: T, standard: T, full: T)
  * every dialog live outside `.app`, and those are some of the densest screens in the game.
  */
 export function useDetailAttribute(): void {
-  const level = useSettings().detail;
+  const { detail: level, reducedMotion } = useSettings();
   useEffect(() => {
     document.documentElement.dataset.detail = detailId(level);
   }, [level]);
+  // The in-game Reduced motion switch, as an attribute every stylesheet can read. Until now it was
+  // honoured only by components that happened to subscribe to it, which meant every new CSS
+  // animation had to remember to — and the monster portraits, page transitions and reward bursts
+  // added since would each have been one more place to forget. One rule in index.css now stills
+  // all of them.
+  useEffect(() => {
+    if (reducedMotion) document.documentElement.dataset.motion = 'reduced';
+    else delete document.documentElement.dataset.motion;
+  }, [reducedMotion]);
 }

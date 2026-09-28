@@ -42,7 +42,7 @@ function SecretRealms() {
         Each realm admits you once per opening. Loot in your bag is only safe at every third floor or when you leave. Die, and the realm keeps what you
         hadn’t secured.
       </div>
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))' }}>
+      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(290px, 100%), 1fr))' }}>
         {SECRET_REALMS.map((def) => {
           const sched = realmSchedule(def, now);
           const reqs = entryRequirements(game, def, now);

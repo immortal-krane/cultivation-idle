@@ -1,0 +1,118 @@
+import { describe, expect, it } from 'vitest';
+import { COMPANIONS } from '../data/companions';
+import { REGION_MAP } from '../data/map';
+import { RIVALS } from '../data/rivals';
+import { inside } from './controller';
+import { peopleFor, WANDERER_HOME } from './people';
+import { siteFor } from './site';
+import { CAST_LINES, DISCIPLE_LINES, TOWN_LINES } from './talk';
+import { heightAt, slopeAt } from './terrain';
+
+/** Who is in each region (people.ts), checked as people somebody has to walk up to. */
+
+const REGIONS = REGION_MAP.map((r) => r.id);
+const everyone = REGIONS.flatMap((id) => peopleFor(siteFor(id)).npcs.map((n) => ({ ...n, region: id })));
+
+describe('the cast', () => {
+  it('is placed in full, each of them exactly once', () => {
+    const placed = everyone.filter((n) => n.castId).map((n) => n.castId!);
+    expect(placed.sort()).toEqual(COMPANIONS.map((c) => c.id).sort());
+  });
+
+  it('puts each rival in the region their sect holds, inside its walls', () => {
+    for (const r of RIVALS) {
+      const n = everyone.find((x) => x.castId === r.id)!;
+      const site = siteFor(n.region);
+      expect(site.sect?.id, `${r.name} is not in ${r.sect}'s region`).toBe(r.sect);
+      expect(Math.abs(n.x - site.sect!.x) < 23 && Math.abs(n.z - site.sect!.z) < 23, `${r.name} is outside the compound`).toBe(true);
+    }
+  });
+
+  it('puts each wanderer in their home region', () => {
+    const wanderers = COMPANIONS.filter((c) => c.kind === 'wanderer');
+    expect(Object.keys(WANDERER_HOME).sort()).toEqual(wanderers.map((w) => w.id).sort());
+    for (const w of wanderers) expect(everyone.find((n) => n.castId === w.id)!.region).toBe(WANDERER_HOME[w.id]);
+  });
+
+  it('never waits for you where you arrive: a wanderer is found by going and looking', () => {
+    for (const [id, region] of Object.entries(WANDERER_HOME)) {
+      const site = siteFor(region);
+      const n = everyone.find((x) => x.castId === id)!;
+      expect(Math.hypot(n.x - site.spawn.x, n.z - site.spawn.z), `${n.name} stands at the arrival point`).toBeGreaterThan(20);
+    }
+  });
+
+  it('gives every one of them something to say', () => {
+    for (const c of COMPANIONS) expect(CAST_LINES[c.id]?.length ?? 0, `${c.name} has no lines`).toBeGreaterThan(0);
+  });
+});
+
+describe.each(REGIONS)('%s', (id) => {
+  const site = siteFor(id);
+  const { npcs } = peopleFor(site);
+
+  it('is the same crowd every visit', () => {
+    expect(peopleFor(site).npcs).toBe(npcs);
+  });
+
+  it('stands everybody somewhere they can be reached: dry, level, and out of the walls', () => {
+    for (const n of npcs) {
+      const ground = Math.max(heightAt(site.land, n.x, n.z), ...site.decks.map((d) => d.h));
+      expect(inside(n.x, n.z, site.solids, 0.35), `${n.name} is inside a wall`).toBe(false);
+      expect(ground, `${n.name} is in the water`).toBeGreaterThan(site.land.waterLevel);
+      if (!site.decks.length) expect(slopeAt(site.land, n.x, n.z), `${n.name} is on a slope`).toBeLessThan(0.5);
+    }
+  });
+
+  it('walks nobody through a wall', () => {
+    for (const n of npcs.filter((x) => x.route)) {
+      const [a, b] = n.route!;
+      for (let t = 0; t <= 1; t += 0.05) expect(inside(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, site.solids, 0.35), `${n.name}'s route runs into a wall`).toBe(false);
+    }
+  });
+
+  it('keeps every venue', () => {
+    for (const v of site.town?.venues ?? []) expect(npcs.filter((n) => n.venue === v), `nobody keeps the ${v}`).toHaveLength(1);
+    // And keeps its door clear: nobody standing in it.
+    for (const d of site.doors) for (const n of npcs.filter((x) => !x.route)) expect(Math.hypot(n.x - d.x, n.z - d.z), `${n.name} stands in the door to ${d.name}`).toBeGreaterThan(d.r * 0.6);
+  });
+
+  it('stands nobody on something waiting to be found', () => {
+    for (const n of npcs) {
+      for (const f of site.spots) expect(Math.hypot(n.x - f.x, n.z - f.z), `${n.name} stands on a gathering spot`).toBeGreaterThan(2);
+      // A cache somebody stands beside is not hidden: the hilltop wanderers once stood on two.
+      for (const f of site.secrets) expect(Math.hypot(n.x - f.x, n.z - f.z), `${n.name} stands by ${f.id}`).toBeGreaterThan(8);
+      for (const w of site.waystones) expect(Math.hypot(n.x - w.x, n.z - w.z), `${n.name} blocks a waystone`).toBeGreaterThan(w.r);
+      // Nor where the monsters roam.
+      for (const g of site.grounds) expect(Math.hypot(n.x - g.x, n.z - g.z), `${n.name} stands in ${g.name}`).toBeGreaterThan(g.r + 2);
+    }
+  });
+
+  it('never stands two people in one place', () => {
+    const still = npcs.filter((n) => !n.route);
+    for (let i = 0; i < still.length; i++) for (let j = i + 1; j < still.length; j++) expect(Math.hypot(still[i].x - still[j].x, still[i].z - still[j].z), `${still[i].name} / ${still[j].name}`).toBeGreaterThan(1);
+  });
+
+  it('gives everybody something to say, and the town something to talk about', () => {
+    for (const n of npcs) expect(n.lines.length, `${n.name} has nothing to say`).toBeGreaterThan(0);
+    if (site.town) expect(TOWN_LINES[id]?.length ?? 0).toBeGreaterThan(2);
+    if (site.sect) expect(DISCIPLE_LINES[site.sect.id]?.length ?? 0).toBeGreaterThan(1);
+  });
+});
+
+describe('walking among people', () => {
+  it('goes round somebody standing in the way, never through them', async () => {
+    const { Walker, PERSON_RADIUS } = await import('./walker');
+    const w = new Walker(siteFor('fallenBattlefield'));
+    // Somebody standing 3 m straight ahead (the camera looks north, along -z).
+    const ahead = { x: w.mover.x, z: w.mover.z - 3 };
+    w.setCrowd([ahead]);
+    w.hold({ forward: 1, right: 0, sprint: false, jump: false });
+    let closest = Infinity;
+    for (let i = 0; i < 120; i++) {
+      w.tick(1 / 60);
+      closest = Math.min(closest, Math.hypot(w.mover.x - ahead.x, w.mover.z - ahead.z));
+    }
+    expect(closest).toBeGreaterThan(PERSON_RADIUS + 0.4 - 1e-6);
+  });
+});

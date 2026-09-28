@@ -93,4 +93,4 @@ including the subsetting step that keeps a CJK face from being larger than the w
 - **No style/path restrictions.** Any style works with any path. Making some combinations illegal
   would produce one correct answer per path and kill the choice.
 - **Emoji are unchanged.** The plan for replacing the thirty that matter is in
-  [`art/PROMPTS.txt`](../art/PROMPTS.txt) session 3, waiting on art.
+  a prompt file since retired; item icons are still to come (see [`art/README.md`](../art/README.md)).

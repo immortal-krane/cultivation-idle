@@ -57,7 +57,7 @@ In development the engine is exposed as `window.game` for debugging.
 | [docs/ACCOUNTS_SETUP.md](docs/ACCOUNTS_SETUP.md) | One-time Supabase setup |
 | [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | Privacy, security headers, accessibility posture |
 | [docs/FONTS.md](docs/FONTS.md) | The font stack, and how to self-host one if you want to |
-| [art/PROMPTS.txt](art/PROMPTS.txt) | The image prompts, written to paste into ChatGPT in order |
+| [art/](art/README.md) | The image prompts (MONSTER-, PORTRAIT- and WORLD-PROMPTS.txt, written by `npm run prompts`) and the art masters |
 
 **What was built, and why**
 

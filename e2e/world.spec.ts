@@ -1,9 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
-// Cities and towns. Four sidebar entries — the map, the auction hall, world events and the almanac
-// — became one page with a settlement on the front of it, and the auction hall stopped following
-// the player into the swamp.
+// The World: a map, and places that open in front of it.
+//
+// It was four sidebar entries, then one page of six tabs. Now it is the map and nothing else:
+// press a town and it opens in a sheet over the map with its market, kitchen, teahouse and auction
+// inside; press anywhere else and the road there is offered; the almanac and the world's events are
+// the two buttons in the map's corner.
 //
 // The things worth guarding are the ones a refactor breaks silently: a venue that is no longer
 // reachable, and a rule the engine enforces that the screen never mentions, so the player presses
@@ -33,6 +36,13 @@ async function openWorld(page: Page, save: string) {
   await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'The World' }).first().click();
 }
 
+/** Open the World, then press a place on the map. */
+async function openPlace(page: Page, save: string, name: RegExp) {
+  await openWorld(page, save);
+  await page.getByRole('button', { name }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+}
+
 /** Load a save, open the Storage Ring, and select the first thing in it. */
 async function openStorage(page: Page, save: string) {
   await openWorld(page, save);
@@ -42,90 +52,226 @@ async function openStorage(page: Page, save: string) {
   await page.locator('.bank-slot').first().click();
 }
 
-test.describe('cities and towns', () => {
-  test('one sidebar entry now stands where four did', async ({ page }) => {
+const STONES = /[\d,]+ spirit stones/;
+
+test.describe('the world', () => {
+  test('one sidebar entry, and the page is its map with no tabs', async ({ page }) => {
     await openWorld(page, saveIn('azureFoothills'));
     const nav = page.getByRole('navigation', { name: 'Sections' });
     await expect(nav.getByRole('button', { name: 'The World' })).toBeVisible();
     for (const gone of ['The Region', 'Auction House', 'World Events', 'Almanac']) {
       await expect(nav.getByRole('button', { name: gone, exact: true }), `${gone} is still its own page`).toHaveCount(0);
     }
-    // And everything those four did is still here, as tabs.
-    for (const tab of ['Travel', 'Events', 'Almanac']) {
-      await expect(page.getByRole('tab', { name: tab, exact: false })).toBeVisible();
+    await expect(page.getByRole('tablist', { name: 'World sections' }), 'the old tabs are back').toHaveCount(0);
+    const map = page.getByRole('group', { name: 'World map' });
+    await expect(map.locator('.wm-town')).toHaveCount(8);
+    await expect(map.locator('.wm-sect')).toHaveCount(6);
+    await expect(map.getByRole('button', { name: /Cloudrest Town.*you are here/ })).toBeVisible();
+  });
+
+  test('no mark on the map covers another, at any width', async ({ page }) => {
+    // The towns' medallions and plaques and the sects' crests are sized with the map but have
+    // smallest sizes, and positions set by hand (PLACE_LAYOUT). When the pennants became crests, the
+    // crests touched their towns' medallions, and on a phone crests landed on names and names ran
+    // off the edge. Every width from a phone to a wide monitor, every pair of marks.
+    await openWorld(page, saveIn('azureFoothills'));
+    for (const width of [375, 640, 900, 1280, 1600, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      // Measured until the layout has settled at the new width (a fixed wait lost the race once,
+      // under a full suite's load, and read marks still where the wider map had put them). A real
+      // overlap does not settle away, so it still fails.
+      const measure = () => page.evaluate(() => {
+        const owner = (e: Element) => e.closest('button')!.getAttribute('aria-label')!.split(',')[0];
+        const circles = [...document.querySelectorAll('.wm-crest-seal, .wm-emblem')].map((e) => {
+          const r = e.getBoundingClientRect();
+          // A medallion's studs stand a little proud of its edge.
+          return { who: `${owner(e)} ${e.classList.contains('wm-emblem') ? 'medallion' : 'crest'}`, town: owner(e), medallion: e.classList.contains('wm-emblem'), x: r.left + r.width / 2, y: r.top + r.height / 2, rad: r.width / 2 + (e.classList.contains('wm-emblem') ? r.width * 0.08 : 0) };
+        });
+        const plaques = [...document.querySelectorAll('.wm-label')].map((e) => ({ who: `${owner(e)} name`, town: owner(e), r: e.getBoundingClientRect() }));
+        const map = document.querySelector('.world-map')!.getBoundingClientRect();
+        const clash: string[] = [];
+        for (let i = 0; i < circles.length; i++)
+          for (let j = i + 1; j < circles.length; j++) {
+            const a = circles[i], b = circles[j];
+            if (Math.hypot(a.x - b.x, a.y - b.y) < a.rad + b.rad) clash.push(`${a.who} / ${b.who}`);
+          }
+        for (const c of circles)
+          for (const p of plaques) {
+            if (c.medallion && c.town === p.town) continue; // a town's own name hangs from its medallion
+            const nx = Math.max(p.r.left, Math.min(c.x, p.r.right));
+            const ny = Math.max(p.r.top, Math.min(c.y, p.r.bottom));
+            if (Math.hypot(c.x - nx, c.y - ny) < c.rad - 0.5) clash.push(`${c.who} / ${p.who}`);
+          }
+        for (let i = 0; i < plaques.length; i++)
+          for (let j = i + 1; j < plaques.length; j++) {
+            const a = plaques[i].r, b = plaques[j].r;
+            if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) clash.push(`${plaques[i].who} / ${plaques[j].who}`);
+          }
+        const off = [
+          ...circles.filter((c) => c.x - c.rad < map.left || c.x + c.rad > map.right || c.y - c.rad < map.top || c.y + c.rad > map.bottom).map((c) => c.who),
+          ...plaques.filter((p) => p.r.left < map.left || p.r.right > map.right || p.r.bottom > map.bottom).map((p) => p.who),
+        ];
+        return { marks: circles.length + plaques.length, clash, off };
+      });
+      await expect.poll(async () => (await measure()).marks, { message: 'the marks were not found, so this proves nothing' }).toBe(8 + 6 + 8);
+      await expect.poll(async () => (await measure()).clash, { message: `marks covering each other at ${width}px`, timeout: 3000 }).toEqual([]);
+      await expect.poll(async () => (await measure()).off, { message: `marks off the edge of the map at ${width}px`, timeout: 3000 }).toEqual([]);
     }
   });
 
-  test('the town you are standing in opens first, with its venues in it', async ({ page }) => {
-    await openWorld(page, saveIn('azureFoothills'));
+  test('your town opens in front of the map, with a tab for each of its venues', async ({ page }) => {
+    await openPlace(page, saveIn('azureFoothills'), /^Cloudrest Town/);
+    const sheet = page.getByRole('dialog', { name: 'Cloudrest Town' });
+    const venues = sheet.getByRole('tablist', { name: 'Places in Cloudrest Town' });
+    for (const v of ['Market', 'Auction', 'Restaurant', 'Teahouse']) await expect(venues.getByRole('tab', { name: new RegExp(v) })).toBeVisible();
+    // And the region's painting, as the scene the town sits in (beside the dialog, not inside it).
+    await expect(page.locator('.modal-stage .modal-art')).toHaveCount(1);
+    // Escape puts you back on the map.
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('group', { name: 'World map' })).toBeVisible();
+  });
 
-    await expect(page.getByRole('heading', { name: 'The World' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Cloudrest Town' })).toBeVisible();
-    await expect(page.getByText('🏮 Market')).toBeVisible();
-    await expect(page.getByText('🍜 Restaurant')).toBeVisible();
-    await expect(page.getByText('🍵 Teahouse')).toBeVisible();
+  test("a town's doors sit on one row, every name whole", async ({ page }) => {
+    // In the narrower card, wrapping buttons put the Teahouse on a line of its own; as tiles on a
+    // phone, "Restaurant" broke into "Restaura / nt".
+    await openPlace(page, saveIn('azureFoothills'), /^Cloudrest Town/);
+    const doors = page.getByRole('tablist', { name: 'Places in Cloudrest Town' }).getByRole('tab');
+    await expect(doors).toHaveCount(4);
+    const shape = await doors.evaluateAll((tabs) =>
+      tabs.map((t) => {
+        const name = t.lastElementChild as HTMLElement;
+        const lineHeight = parseFloat(getComputedStyle(name).lineHeight) || parseFloat(getComputedStyle(name).fontSize) * 1.2;
+        return {
+          name: name.innerText,
+          top: Math.round(t.getBoundingClientRect().top),
+          oneLine: name.getBoundingClientRect().height < lineHeight * 1.5,
+          fits: name.getBoundingClientRect().width <= t.clientWidth + 0.5,
+        };
+      }),
+    );
+    expect(new Set(shape.map((d) => d.top)).size, `the doors wrapped onto more than one row: ${JSON.stringify(shape)}`).toBe(1);
+    expect(shape.filter((d) => !d.oneLine || !d.fits).map((d) => d.name), 'names broken or cut off').toEqual([]);
+  });
+
+  test('a place is a scene: the painting shown whole, the content a card laid on it', async ({ page }, info) => {
+    // It was a faint wash behind a dialog as wide as the painting, so the panels hid most of it.
+    await openPlace(page, saveIn('azureFoothills'), /^Cloudrest Town/);
+    const sheet = page.getByRole('dialog', { name: 'Cloudrest Town' });
+    const art = page.locator('.modal-stage .modal-art');
+    const stage = (await page.locator('.modal-stage').boundingBox())!;
+    const card = (await sheet.boundingBox())!;
+    const painting = (await art.boundingBox())!;
+    expect(await art.evaluate((e) => Number(getComputedStyle(e).opacity)), 'the painting is faded').toBe(1);
+    if (info.project.name === 'phone') {
+      // A band across the top, and the content below it rather than over it.
+      expect(painting.height, 'the painting band is too thin to see').toBeGreaterThan(150);
+      expect(card.y, 'the content covers the painting').toBeGreaterThanOrEqual(painting.y + painting.height - 1);
+    } else {
+      expect(card.width / stage.width, 'the content card covers most of the painting').toBeLessThan(0.45);
+      expect(stage.width, 'the scene is no wider than the old dialog').toBeGreaterThan(1000);
+    }
+  });
+
+  test('a town scrolls, and stays where the player scrolled it', async ({ page }) => {
+    // A town holds a whole market, far taller than the screen. The dialog used to re-run its
+    // opening setup on every render — several a second — and each run focused the Close button at
+    // the top, which scrolls it into view. So the sheet snapped back to the top a tick after every
+    // scroll and nothing below the first screen of a town could be reached.
+    await openPlace(page, saveIn('azureFoothills'), /^Cloudrest Town/);
+    const sheet = page.getByRole('dialog', { name: 'Cloudrest Town' });
+    const top = () => sheet.evaluate((el) => el.scrollTop);
+    const room = await sheet.evaluate((el) => el.scrollHeight - el.clientHeight);
+    expect(room, 'the town fits on one screen, so this proves nothing').toBeGreaterThan(400);
+
+    const box = (await sheet.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, 400);
+    await expect.poll(top).toBeGreaterThan(300);
+    // Long enough for many game ticks to render.
+    await page.waitForTimeout(1500);
+    expect(await top(), 'the sheet jumped back to the top on its own').toBeGreaterThan(300);
   });
 
   test('buying takes stones and hands over goods, on screen', async ({ page }) => {
-    await openWorld(page, saveIn('azureFoothills'));
-
-    // Every fold in the game arrives closed now, the market included, so the shelves have to be
-    // opened before there is anything to buy from.
-    await page.getByText('🏮 Market').click();
-    const search = page.getByRole('searchbox');
-    await search.fill('Minor Healing Pill');
+    await openPlace(page, saveIn('azureFoothills'), /^Cloudrest Town/);
+    await page.getByRole('searchbox').fill('Minor Healing Pill');
     const row = page.locator('.stall-row').filter({ hasText: 'Minor Healing Pill' }).first();
     await expect(row).toBeVisible();
-
-    const before = await page.getByText(/[\d,]+ spirit stones/).first().innerText();
+    const before = await page.getByText(STONES).first().innerText();
     await row.getByRole('button', { name: /^Buy 1 / }).click();
-    await expect(page.getByText(/[\d,]+ spirit stones/).first()).not.toHaveText(before);
+    await expect(page.getByText(STONES).first()).not.toHaveText(before);
   });
 
-  test('a village serves a shorter menu than a city, and brews no city tea', async ({ page }) => {
-    await openWorld(page, saveIn('venomJungle'));
-    await expect(page.getByRole('heading', { name: 'Nineleaf Camp' })).toBeVisible();
-    // Nineleaf has a market and a kitchen. It has no teahouse and no auctioneer.
-    await expect(page.getByText('🍵 Teahouse')).toHaveCount(0);
-    await expect(page.getByText('No auction hall in Nineleaf Camp')).toBeVisible();
+  test('the market is where goods are sold', async ({ page }) => {
+    await openPlace(page, saveIn('azureFoothills'), /^Cloudrest Town/);
+    await page.getByRole('tab', { name: 'Sell what you carry' }).click();
+    const row = page.locator('.stall-row').first();
+    await expect(row).toBeVisible();
+    const before = await page.getByText(STONES).first().innerText();
+    await row.getByRole('button', { name: /^Sell one / }).click();
+    await expect(page.getByText(STONES).first()).not.toHaveText(before);
   });
 
-  test('the wilderness says it is empty instead of showing shut doors', async ({ page }) => {
-    await openWorld(page, saveIn('soulValley'));
-    await expect(page.getByRole('heading', { name: 'Nobody lives here' })).toBeVisible();
-    await expect(page.getByText('🏮 Market')).toHaveCount(0);
-  });
-
-  test('the auction hall says where it is, rather than refusing a bid without a reason', async ({ page }) => {
-    await openWorld(page, saveIn('soulValley'));
-    await page.getByRole('tab', { name: /^Auction/ }).click();
-
-    await expect(page.getByRole('heading', { name: 'You are not in the hall' })).toBeVisible();
-    await expect(page.getByText(/nearest market is a journey away/i)).toBeVisible();
-  });
-
-  test('a cultivator standing in a town with a hall is told no such thing', async ({ page }) => {
-    await openWorld(page, saveIn('azureFoothills'));
-    await page.getByRole('tab', { name: /^Auction/ }).click();
+  test('the auction hall is a venue of the towns that have one', async ({ page }) => {
+    await openPlace(page, saveIn('azureFoothills'), /^Cloudrest Town/);
+    await page.getByRole('tab', { name: /Auction/ }).click();
     await expect(page.getByRole('heading', { name: 'You are not in the hall' })).toHaveCount(0);
   });
 
-  test('the storage ring sells to a market, when you are standing in one', async ({ page }) => {
-    await openStorage(page, saveIn('azureFoothills'));
-    await expect(page.getByRole('button', { name: 'Sell 1' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Sell all' })).toBeVisible();
+  test('a village has fewer doors than a town', async ({ page }) => {
+    await openPlace(page, saveIn('venomJungle'), /^Nineleaf Camp/);
+    const venues = page.getByRole('tablist', { name: 'Places in Nineleaf Camp' });
+    await expect(venues.getByRole('tab')).toHaveCount(2); // a market and a kitchen
+    await expect(venues.getByRole('tab', { name: /Teahouse|Auction/ })).toHaveCount(0);
   });
 
-  test('and out in the wild it gives the reason instead of a button that does nothing', async ({ page }) => {
-    await openStorage(page, saveIn('soulValley'));
-    await expect(page.getByRole('button', { name: 'Sell 1' })).toHaveCount(0);
-    await expect(page.getByText('Goods change hands over a counter.')).toBeVisible();
+  test('the wilderness says it is empty instead of showing shut doors', async ({ page }) => {
+    await openPlace(page, saveIn('soulValley'), /^Valley of Wailing Souls/);
+    await expect(page.getByText('Nobody lives here')).toBeVisible();
+    await expect(page.getByRole('tab', { name: /Market/ })).toHaveCount(0);
   });
 
-  test('the travel tab still walks you somewhere', async ({ page }) => {
+  test('a town you are not in shows what it has, shut, and offers the road', async ({ page }) => {
+    await openPlace(page, saveIn('azureFoothills'), /^Cinderforge City/);
+    await expect(page.getByRole('tablist', { name: /Places in/ })).toHaveCount(0);
+    await expect(page.getByText('Open to somebody standing there.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Travel here' })).toBeEnabled();
+  });
+
+  test('a road that does not exist is refused with the reason on screen', async ({ page }) => {
+    await openPlace(page, saveIn('azureFoothills'), /^Tidewatch Harbour/);
+    await expect(page.getByRole('button', { name: 'Travel here' })).toHaveCount(0);
+    await expect(page.getByText(/No road runs straight there/)).toBeVisible();
+  });
+
+  test('setting out from a place puts you on the road, and the map shows it', async ({ page }) => {
+    await openPlace(page, saveIn('azureFoothills'), /^Cinderforge City/);
+    await page.getByRole('button', { name: 'Travel here' }).click();
+    await page.getByRole('button', { name: 'Set out' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByText(/On the road to/).first()).toBeVisible();
+    await expect(page.locator('.wm-road.walking')).toHaveCount(1);
+  });
+
+  test('a sect on the map leads to the sects', async ({ page }) => {
+    await openPlace(page, saveIn('azureFoothills'), /Azure Cloud Sword Sect, a sect/);
+    await page.getByRole('button', { name: 'Visit the sects' }).click();
+    await expect(page.getByRole('heading', { name: /^Sects?$/ }).first()).toBeVisible();
+  });
+
+  test('the almanac and the world events open from the corner of the map', async ({ page }) => {
     await openWorld(page, saveIn('azureFoothills'));
-    await page.getByRole('tab', { name: 'Travel' }).click();
-    await expect(page.getByText('Where you could go')).toBeVisible();
-    await expect(page.getByRole('button', { name: /^Travel \(\d+ days\)/ }).first()).toBeVisible();
+    await page.getByRole('button', { name: /Almanac/ }).click();
+    await expect(page.getByRole('dialog', { name: 'The Almanac' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: /World Events/ }).click();
+    await expect(page.getByRole('dialog', { name: 'World Events' })).toBeVisible();
+  });
+
+  test('the storage ring does not sell, and says where to', async ({ page }) => {
+    await openStorage(page, saveIn('azureFoothills'));
+    await expect(page.getByRole('button', { name: /^Sell/ })).toHaveCount(0);
+    await expect(page.getByText('Sell at a market, under The World.')).toBeVisible();
   });
 });

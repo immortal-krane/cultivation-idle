@@ -41,7 +41,7 @@ export function CharacterPage() {
   return (
     <div>
       <PageHeader
-        icon={<Portrait gender={p.gender} seed={p.name} element={MANUALS[p.manual]?.element ?? null} alignment={alignmentOf(p.karma)} path={p.activePath} size={48} />}
+        icon={<Portrait player gender={p.gender} seed={p.name} element={MANUALS[p.manual]?.element ?? null} alignment={alignmentOf(p.karma)} path={p.activePath} size={48} />}
         title={p.name}
         subtitle={`${p.gender ? `${GENDER_INFO[p.gender].icon} ${GENDER_INFO[p.gender].name} · ` : ''}${realmStageName(p.realm, p.stage)}`}
       />

@@ -2,7 +2,22 @@ import { getSettings, subscribeSettings } from '../platform/settings';
 
 // Web Audio graph and synthesized sound effects, no audio files. See docs/M8_SPEC.md §3.
 
-export type SfxId = 'click' | 'gong' | 'thunder' | 'levelUp' | 'chime' | 'success' | 'danger';
+export type SfxId =
+  | 'click'
+  | 'gong'
+  | 'thunder'
+  | 'levelUp'
+  | 'chime'
+  | 'success'
+  | 'danger'
+  // The fight (CombatPage), played only while the fight is on screen.
+  | 'slash'
+  | 'impact'
+  | 'spell'
+  | 'whoosh'
+  | 'crit'
+  | 'hurt'
+  | 'kill';
 
 /** Minimum gap between plays of the same sound, so catch-up and fast combat never flood. */
 const MIN_GAP_MS: Record<SfxId, number> = {
@@ -13,6 +28,15 @@ const MIN_GAP_MS: Record<SfxId, number> = {
   chime: 350,
   success: 700,
   danger: 900,
+  // A fight lands two or three blows a second; every one of them with a sound is a drum roll.
+  // These are spaced so a fight has a rhythm under it rather than a din.
+  slash: 220,
+  impact: 220,
+  spell: 260,
+  whoosh: 300,
+  crit: 350,
+  hurt: 300,
+  kill: 500,
 };
 
 class AudioEngine {
@@ -166,19 +190,19 @@ class AudioEngine {
     src.stop(t0 + opts.decay + 0.05);
   }
 
-  play(id: SfxId): void {
+  play(id: SfxId, pitch = 1): void {
     if (!this.ready || getSettings().muted) return;
     const now = performance.now();
     if (now - (this.lastPlayed[id] ?? 0) < MIN_GAP_MS[id]) return;
     this.lastPlayed[id] = now;
-    RECIPES[id](this);
+    RECIPES[id](this, pitch);
   }
 }
 
 // Pentatonic pitches (D major) used across the effects so they sit inside the music.
 const D5 = 587.33, E5 = 659.25, FS5 = 739.99, A5 = 880, B5 = 987.77, D6 = 1174.66;
 
-const RECIPES: Record<SfxId, (a: AudioEngine) => void> = {
+const RECIPES: Record<SfxId, (a: AudioEngine, pitch: number) => void> = {
   click: (a) => a.tone({ freq: 1320, type: 'triangle', decay: 0.04, gain: 0.05 }),
 
   // Temple gong: inharmonic partials over a low fundamental, with a breathy swell.
@@ -220,10 +244,55 @@ const RECIPES: Record<SfxId, (a: AudioEngine) => void> = {
     a.tone({ freq: 196, bendFrom: 262, type: 'sawtooth', attack: 0.01, decay: 0.7, gain: 0.05 });
     a.tone({ freq: 98, type: 'sine', attack: 0.01, decay: 0.9, gain: 0.12 });
   },
+
+  // A blade: a bright hiss that sweeps down, with a thin ring of steel under it.
+  slash: (a, pitch) => {
+    a.noiseBurst({ decay: 0.14, gain: 0.16, type: 'bandpass', freq: 5200 * pitch, freqEnd: 1600, q: 1.4 });
+    a.tone({ freq: 2100 * pitch, type: 'triangle', attack: 0.002, decay: 0.12, gain: 0.018 });
+  },
+
+  // A fist or a staff: a low thump and the slap of contact.
+  impact: (a, pitch) => {
+    a.tone({ freq: 70 * pitch, bendFrom: 140 * pitch, attack: 0.002, decay: 0.16, gain: 0.2 });
+    a.noiseBurst({ decay: 0.06, gain: 0.12, type: 'lowpass', freq: 1400 });
+  },
+
+  // Qi let loose: a short bell in the element's own pitch (see ELEMENT_PITCH in the battle screen).
+  spell: (a, pitch) => {
+    a.tone({ freq: A5 * pitch, type: 'sine', decay: 0.35, gain: 0.05, reverb: 0.35 });
+    a.tone({ freq: A5 * pitch * 1.5, type: 'triangle', start: 0.03, decay: 0.25, gain: 0.025, reverb: 0.3 });
+    a.noiseBurst({ decay: 0.18, gain: 0.03, type: 'highpass', freq: 3000 });
+  },
+
+  // Air: a soft rising sweep, for a blow that finds nothing.
+  whoosh: (a) => {
+    a.noiseBurst({ decay: 0.22, gain: 0.07, type: 'bandpass', freq: 600, freqEnd: 2400, q: 0.9 });
+  },
+
+  // A crit: a hard crack with a bright ring after it.
+  crit: (a) => {
+    a.noiseBurst({ decay: 0.08, gain: 0.3, type: 'highpass', freq: 3200 });
+    a.tone({ freq: D6, type: 'triangle', start: 0.02, decay: 0.4, gain: 0.05, reverb: 0.3 });
+    a.tone({ freq: 60, bendFrom: 120, attack: 0.002, decay: 0.2, gain: 0.18 });
+  },
+
+  // Struck: dull and close, lower than anything you deal.
+  hurt: (a) => {
+    a.tone({ freq: 55, bendFrom: 95, attack: 0.002, decay: 0.22, gain: 0.22 });
+    a.noiseBurst({ decay: 0.1, gain: 0.08, type: 'lowpass', freq: 500 });
+  },
+
+  // The foe falls: a drop of ink, a low bell settling.
+  kill: (a) => {
+    a.tone({ freq: FS5, type: 'sine', decay: 0.6, gain: 0.05, reverb: 0.5 });
+    a.tone({ freq: D5 / 2, type: 'sine', start: 0.05, decay: 0.9, gain: 0.08, reverb: 0.4 });
+    a.noiseBurst({ decay: 0.3, gain: 0.04, type: 'lowpass', freq: 800, freqEnd: 200 });
+  },
 };
 
 export const audio = new AudioEngine();
 
-export function playSfx(id: SfxId): void {
-  audio.play(id);
+/** `pitch` scales the sound up or down (1 is as written); only some recipes use it. */
+export function playSfx(id: SfxId, pitch = 1): void {
+  audio.play(id, pitch);
 }

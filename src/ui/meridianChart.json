@@ -1,0 +1,6 @@
+{
+  "note": "The meridian chart the acupoint landmarks in bodyArt.ts were measured on. scripts/build-art.mjs only ships the chart when art/scenes/meridians.png has this fingerprint, so a new chart never shows with the old chart's points on it. Re-measure bodyArt.ts for a new chart, then update all three values.",
+  "sha256": "bb9f0f5269ce208189471efa332706491614a0240e2a382a7a50e4fabd1fb5b8",
+  "width": 1024,
+  "height": 1536
+}

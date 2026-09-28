@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest';
+import { Game } from './game';
+import { createInitialState } from './state';
+import { nextGoal, nextUnlock, secondsToNextStage } from './systems/goals';
+
+// The next goal in the top bar (systems/goals.ts). An estimate that is wrong is worse than none:
+// "about 12 minutes" that takes an hour teaches a player to ignore the line. So the estimate is
+// held against the engine itself: meditate, and see how long the next stage really takes.
+
+function novice(): Game {
+  const g = new Game(createInitialState(3, 0), 'test');
+  g.createCharacter({
+    name: 'T', gender: 'female',
+    root: { grade: 'human', elements: [{ element: 'wood', purity: 60 }] },
+    physique: null, luck: 50, manual: 'basicBreathing', path: 'jian',
+  });
+  return g;
+}
+
+/** Meditate until the realm or stage changes, or the base is ready to break through; return the seconds it took. */
+function meditateToNext(g: Game, limitSec: number): number {
+  const start = { realm: g.state.player.realm, stage: g.state.player.stage };
+  let now = g.state.lastUpdate;
+  for (let t = 0; t < limitSec * 10; t++) {
+    now += 100;
+    g.update(now);
+    const p = g.state.player;
+    const ready = g.state.circulation.phase === 'stabilize' && g.state.circulation.stability >= 100;
+    if (p.realm !== start.realm || p.stage !== start.stage || ready) return (t + 1) / 10;
+  }
+  return Infinity;
+}
+
+describe('the next goal', () => {
+  it('estimates the next stage close to how long meditation actually takes', () => {
+    const g = novice();
+    g.meditate();
+    // Several stages in a row, each estimated at its start and then actually meditated through.
+    for (let i = 0; i < 4; i++) {
+      const estimate = secondsToNextStage(g)!;
+      expect(estimate, 'no estimate at all').toBeGreaterThan(0);
+      const actual = meditateToNext(g, estimate * 4 + 60);
+      expect(actual, `stage ${i}: estimated ${Math.round(estimate)}s`).toBeLessThan(Infinity);
+      // Within a quarter either way, plus a lap for the rounding at each end.
+      const slack = estimate * 0.25 + 10;
+      expect(Math.abs(actual - estimate), `stage ${i}: estimated ${Math.round(estimate)}s, took ${Math.round(actual)}s`).toBeLessThanOrEqual(slack);
+    }
+  });
+
+  it('tells a cultivator who is not meditating to meditate', () => {
+    const g = novice();
+    const goal = nextGoal(g);
+    expect(goal.kind).toBe('meditate');
+    expect(goal.text).toMatch(/^Meditate/);
+    expect(goal.page).toBe('cultivation');
+  });
+
+  it('says to break through once the base is ready, and nothing else', () => {
+    const g = novice();
+    const p = g.state.player;
+    p.stage = 8; // Body Tempering's last
+    g.state.circulation.phase = 'stabilize';
+    g.state.circulation.stability = 100;
+    const goal = nextGoal(g);
+    expect(goal.kind).toBe('breakthrough');
+    expect(goal.text).toBe('Break through to Qi Refining');
+  });
+
+  it('names what opens next, and what it takes', () => {
+    const g = novice();
+    const u = nextUnlock(g.state);
+    expect(u, 'a new cultivator has nothing left to look forward to').toBeTruthy();
+    expect(u!.requirement.length).toBeGreaterThan(0);
+  });
+});

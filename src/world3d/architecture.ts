@@ -1,0 +1,597 @@
+import * as THREE from 'three';
+import { Kit, roofGeometry } from './kit';
+import type { Piece, Site } from './site';
+
+/**
+ * How each kind of piece is built, from boxes, cylinders and roofs (docs/M19_SPEC.md, M19.2).
+ *
+ * Every recipe draws in the piece's own frame: centred on the ground, its front facing +z. The
+ * Kit puts it where the layout says. Proportions follow the halls in the region paintings: a stone
+ * plinth, red pillars, pale walls, and a dark tiled roof with lifted corners over deep eaves.
+ */
+
+/** A signboard or an emblem, drawn with a texture rather than vertex colour. */
+export interface Plaque {
+  x: number;
+  y: number;
+  z: number;
+  rot: number;
+  w: number;
+  h: number;
+  text?: string;
+  sect?: string;
+}
+
+const DOOR = '#2a1a12';
+const LATTICE = '#5a3a24';
+const LANTERN = '#ff4a2a';
+const GOLD = '#d8b44a';
+const BONE = '#d8cfb8';
+const STEEL = '#c9d1d6';
+const BRONZE = '#8a6a32';
+const CLOTH = ['#b8412e', '#d1a23a', '#3f7a5a', '#3a5f8a', '#7a4a8a'];
+
+function darker(hex: string, k = 0.7): string {
+  return '#' + new THREE.Color(hex).multiplyScalar(k).getHexString();
+}
+
+interface Out {
+  body: Kit;
+  glow: Kit;
+  plaques: Plaque[];
+}
+
+/** A signboard in the piece's frame, turned into the region's frame. */
+function plaque(out: Out, p: Piece, local: [number, number, number], w: number, h: number, extra: Partial<Plaque>) {
+  const c = Math.cos(p.rot);
+  const s = Math.sin(p.rot);
+  out.plaques.push({ x: p.x + local[0] * c + local[2] * s, y: p.y + local[1], z: p.z - local[0] * s + local[2] * c, rot: p.rot, w, h, ...extra });
+}
+
+/** A hall of one or more storeys: plinth, pillars, walls, door and lattice windows, roofs. */
+function hall(out: Out, p: Piece, opts: { lanterns?: boolean; balcony?: boolean } = {}): number {
+  const { body, glow } = out;
+  const st = p.style;
+  const w = p.w;
+  const d = p.d;
+  const storeys = Math.max(1, p.storeys ?? 1);
+  const base = 0.5;
+  body.box(w + 0.8, base, d + 0.8, st.base, 0, base / 2, 0);
+  body.box(2.6, base * 0.5, 0.9, st.base, 0, base * 0.25, d / 2 + 0.85);
+  let y = base;
+  for (let s = 0; s < storeys; s++) {
+    const ww = w - s * 1.8;
+    const dd = d - s * 1.8;
+    const wallH = s === 0 ? 3.2 : 2.6;
+    body.box(ww - 0.5, wallH, dd - 0.5, st.wall, 0, y + wallH / 2, 0);
+    // Pillars along the front and back.
+    const n = Math.max(2, Math.round(ww / 2.8) + 1);
+    for (let i = 0; i < n; i++) {
+      const x = -ww / 2 + 0.25 + (i * (ww - 0.5)) / (n - 1);
+      for (const z of [dd / 2 - 0.2, -dd / 2 + 0.2]) body.cylinder(0.17, 0.19, wallH, st.pillar, x, y + wallH / 2, z);
+    }
+    body.box(ww, 0.32, 0.32, st.pillar, 0, y + wallH - 0.16, dd / 2 - 0.15);
+    body.box(ww, 0.32, 0.32, st.pillar, 0, y + wallH - 0.16, -dd / 2 + 0.15);
+    if (s === 0) {
+      body.box(1.7, 2.4, 0.12, DOOR, 0, y + 1.2, dd / 2 - 0.22);
+      for (const x of [-ww / 4 - 0.3, ww / 4 + 0.3]) if (Math.abs(x) < ww / 2 - 1) body.box(1.5, 1.2, 0.1, LATTICE, x, y + 1.8, dd / 2 - 0.24);
+    }
+    const top = s === storeys - 1;
+    const rise = top ? 1.6 + dd * 0.1 : 0.8;
+    body.add(roofGeometry(ww, dd, rise, top ? 1.0 : 0.75, 0.45), st.roof, Kit.at(0, y + wallH, 0));
+    if (top) {
+      const ridge = Math.max(0.4, 2 * (ww / 2 + 1 - (dd / 2 + 1) * 0.9));
+      body.box(ridge, 0.28, 0.34, darker(st.roof), 0, y + wallH + rise + 0.08, 0);
+      for (const side of [-1, 1]) body.box(0.3, 0.7, 0.3, darker(st.roof), side * (ridge / 2), y + wallH + rise + 0.35, 0, 0, 0, side * -0.4);
+    }
+    if (opts.balcony && s === 1) {
+      body.box(ww + 0.6, 0.18, 1.1, st.pillar, 0, y + 0.05, dd / 2 + 0.3);
+      body.box(ww + 0.6, 0.5, 0.1, st.pillar, 0, y + 0.4, dd / 2 + 0.82);
+    }
+    y += wallH + (top ? 0 : 0.95);
+  }
+  if (opts.lanterns) {
+    for (const x of [-w / 2 + 0.3, w / 2 - 0.3]) {
+      glow.box(0.42, 0.55, 0.42, LANTERN, x, base + 2.45, d / 2 + 0.7);
+      body.box(0.5, 0.08, 0.5, DOOR, x, base + 2.78, d / 2 + 0.7);
+    }
+  }
+  if (p.label) plaque(out, p, [0, base + 2.72, d / 2 + 0.02], Math.min(w * 0.5, 3.6), 0.78, { text: p.label });
+  return y;
+}
+
+/** A hut: a low plinth (or posts over the marsh), mud walls, a thatched roof. */
+function hut(out: Out, p: Piece) {
+  const { body } = out;
+  const st = p.style;
+  const lift = p.stilts ? 1.4 : 0.25;
+  if (p.stilts) {
+    for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) body.box(0.22, lift + 0.6, 0.22, st.pillar, (x * p.w) / 2.4, (lift - 0.6) / 2, (z * p.d) / 2.4);
+    body.box(1.4, 0.12, 2.2, st.pillar, 0, lift / 2, p.d / 2 + 1.0, 0, -0.55);
+  }
+  body.box(p.w + 0.4, 0.25, p.d + 0.4, st.base, 0, lift, 0);
+  body.box(p.w - 0.4, 2.5, p.d - 0.4, st.wall, 0, lift + 1.35, 0);
+  body.box(1.3, 1.9, 0.12, DOOR, 0, lift + 1.05, p.d / 2 - 0.15);
+  body.add(roofGeometry(p.w - 0.2, p.d - 0.2, 2.1, 0.8, 0.05), st.roof, Kit.at(0, lift + 2.6, 0));
+  if (p.label) plaque(out, p, [0, lift + 2.3, p.d / 2 + 0.02], 2.6, 0.62, { text: p.label });
+}
+
+function stall(out: Out, p: Piece) {
+  const { body } = out;
+  const cloth = CLOTH[Math.abs(Math.round(p.x * 7 + p.z * 13)) % CLOTH.length];
+  for (const x of [-p.w / 2 + 0.1, p.w / 2 - 0.1]) for (const z of [-p.d / 2 + 0.1, p.d / 2 - 0.1]) body.box(0.12, 2.3, 0.12, p.style.pillar, x, 1.15, z);
+  body.box(p.w, 0.9, p.d * 0.55, '#6a4a2e', 0, 0.45, p.d * 0.2);
+  body.box(p.w + 0.5, 0.08, p.d + 0.7, cloth, 0, 2.35, 0, 0, 0.18);
+  const goods = ['#c9a24a', '#8fb35a', '#b85a3a', '#d8cfb8'];
+  goods.forEach((g, i) => body.box(0.45, 0.3, 0.4, g, -p.w / 2 + 0.5 + i * 0.68, 1.05, p.d * 0.2));
+}
+
+function pagoda(out: Out, p: Piece) {
+  const { body } = out;
+  const st = p.style;
+  body.box(p.w + 1, 0.6, p.d + 1, st.base, 0, 0.3, 0);
+  let y = 0.6;
+  const tiers = p.storeys ?? 5;
+  for (let i = 0; i < tiers; i++) {
+    const s = p.w * (1 - i * 0.13);
+    const h = i === 0 ? 3 : 2.2;
+    body.box(s - 0.6, h, s - 0.6, st.wall, 0, y + h / 2, 0);
+    for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) body.cylinder(0.15, 0.15, h, st.pillar, (x * (s - 0.6)) / 2, y + h / 2, (z * (s - 0.6)) / 2, 6);
+    body.add(roofGeometry(s, s, 0.8, 0.8, 0.4), st.roof, Kit.at(0, y + h, 0));
+    y += h + 0.8;
+  }
+  body.cylinder(0.08, 0.14, 3, GOLD, 0, y + 1.2, 0, 6);
+  body.add(new THREE.SphereGeometry(0.3, 8, 6), GOLD, Kit.at(0, y + 2.8, 0));
+}
+
+/** A memorial gateway (paifang): pillars, lintels, a board, a tiled roof. */
+function gate(out: Out, p: Piece) {
+  const { body } = out;
+  const st = p.style;
+  const half = p.w / 2 - 0.4;
+  for (const x of [-half, half]) {
+    body.box(0.9, 0.6, 0.9, st.base, x, 0.3, 0);
+    body.cylinder(0.3, 0.33, 5.4, st.pillar, x, 2.9, 0, 10);
+  }
+  body.box(p.w + 0.4, 0.4, 0.5, st.pillar, 0, 4.6, 0);
+  body.box(p.w + 0.8, 0.35, 0.55, st.pillar, 0, 5.5, 0);
+  body.add(roofGeometry(p.w + 0.6, 0.9, 0.8, 0.6, 0.35), st.roof, Kit.at(0, 5.75, 0));
+  body.box(p.w * 0.55, 0.26, 0.3, darker(st.roof), 0, 6.62, 0);
+  if (p.sect) plaque(out, p, [0, 7.35, 0.05], 1.5, 1.5, { sect: p.sect });
+  if (p.label) plaque(out, p, [0, 5.05, 0.3], Math.min(p.w * 0.8, 5), 0.62, { text: p.label });
+}
+
+function arch(out: Out, p: Piece) {
+  const { body } = out;
+  for (const x of [-2.2, 2.2]) body.box(0.3, 3.6, 0.3, p.style.pillar, x, 1.8, 0);
+  body.box(5.2, 0.28, 0.35, p.style.pillar, 0, 3.4, 0);
+  body.add(roofGeometry(5.4, 0.8, 0.6, 0.4, 0.1), p.style.roof, Kit.at(0, 3.6, 0));
+}
+
+function wall(out: Out, p: Piece) {
+  const { body } = out;
+  const low = p.storeys === 1;
+  const h = low ? 2.2 : 5;
+  body.box(p.w, h, p.d * (low ? 0.6 : 0.9), low ? p.style.wall : p.style.base, 0, h / 2, 0);
+  if (low) {
+    body.box(p.w + 0.2, 0.25, p.d * 1.1, p.style.roof, 0, h + 0.1, 0);
+  } else {
+    // Crenellations along a rampart's top.
+    for (let x = -p.w / 2 + 0.6; x < p.w / 2 - 0.5; x += 1.8) body.box(0.9, 0.8, p.d * 0.9, p.style.base, x, h + 0.4, 0);
+  }
+}
+
+function gatehouse(out: Out, p: Piece) {
+  const { body } = out;
+  const st = p.style;
+  for (const x of [-4.8, 4.8]) body.box(2.6, 7, 4.4, st.base, x, 3.5, 0);
+  body.box(p.w + 1, 1.4, 4.4, st.base, 0, 6.3, 0);
+  body.box(p.w - 1, 2.6, 3.4, st.wall, 0, 8.3, 0);
+  for (let i = -2; i <= 2; i++) body.cylinder(0.16, 0.16, 2.6, st.pillar, i * 2.2, 8.3, 1.75, 6);
+  body.add(roofGeometry(p.w - 1, 3.4, 1.8, 1.0, 0.45), st.roof, Kit.at(0, 9.6, 0));
+}
+
+function lantern(out: Out, p: Piece) {
+  out.body.box(0.14, 2.6, 0.14, '#2a2220', 0, 1.3, 0);
+  out.body.box(0.6, 0.1, 0.6, '#2a2220', 0, 2.65, 0);
+  out.glow.box(0.42, 0.52, 0.42, LANTERN, 0, 2.95, 0);
+  out.body.box(0.55, 0.1, 0.55, '#2a2220', 0, 3.26, 0);
+  void p;
+}
+
+function pier(out: Out, p: Piece) {
+  const { body } = out;
+  body.box(p.w, 0.3, p.d, '#7a5a3a', 0, 0.35, 0);
+  // Posts from the seabed up to just under the planks.
+  for (let z = -p.d / 2 + 1; z < p.d / 2; z += 3) for (const x of [-p.w / 2 + 0.2, p.w / 2 - 0.2]) body.cylinder(0.16, 0.16, 3, '#4a3626', x, -1.3, z, 6);
+}
+
+function boat(out: Out, p: Piece, water: number) {
+  const { body } = out;
+  const y = water - p.y - 0.25;
+  body.box(p.w, 0.9, p.d * 0.8, '#5a3e28', 0, y + 0.45, 0);
+  body.add(new THREE.ConeGeometry(p.w / 2, p.d * 0.3, 4).rotateX(Math.PI / 2).rotateZ(Math.PI / 4).scale(1, 0.55, 1), '#5a3e28', Kit.at(0, y + 0.55, p.d * 0.52));
+  body.box(p.w * 0.7, 1.1, p.d * 0.28, '#3a2c20', 0, y + 1.4, -p.d * 0.15);
+  body.cylinder(0.08, 0.1, 6, '#4a3626', 0, y + 3.8, 0.4, 6);
+  body.box(0.08, 3.6, 2.4, '#e6dcc4', 0, y + 4.2, 1.5);
+}
+
+function chimney(out: Out, p: Piece) {
+  out.body.box(p.w, 7.5, p.d, p.style.base, 0, 3.75, 0);
+  out.body.box(p.w + 0.3, 0.3, p.d + 0.3, darker(p.style.base), 0, 7.6, 0);
+  out.glow.box(p.w - 0.5, 0.2, p.d - 0.5, '#ff7a2a', 0, 7.8, 0);
+}
+
+function shrine(out: Out, p: Piece) {
+  const { body, glow } = out;
+  body.box(p.w, 0.5, p.d, p.style.base, 0, 0.25, 0);
+  for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) body.cylinder(0.14, 0.14, 2.4, p.style.pillar, (x * (p.w - 0.8)) / 2, 1.7, (z * (p.d - 0.8)) / 2, 6);
+  body.add(roofGeometry(p.w - 0.6, p.d - 0.6, 1.2, 0.6, 0.35), p.style.roof, Kit.at(0, 2.9, 0));
+  body.box(1.1, 0.9, 0.8, '#3a3230', 0, 0.95, 0);
+  glow.box(0.3, 0.3, 0.3, '#ffb34a', 0, 1.55, 0);
+}
+
+function sword(out: Out) {
+  const { body } = out;
+  body.box(3.4, 1, 3.4, '#8d8a80', 0, 0.5, 0);
+  body.box(0.9, 7.4, 0.24, STEEL, 0, 4.4, 0);
+  body.box(2.6, 0.38, 0.55, GOLD, 0, 8.2, 0);
+  body.cylinder(0.2, 0.2, 1.8, '#3a2a22', 0, 9.3, 0, 8);
+  body.add(new THREE.SphereGeometry(0.32, 10, 8), GOLD, Kit.at(0, 10.35, 0));
+}
+
+function bell(out: Out, p: Piece) {
+  const { body } = out;
+  const st = p.style;
+  body.box(5, 0.5, 5, st.base, 0, 0.25, 0);
+  for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) body.cylinder(0.22, 0.24, 5, st.pillar, x * 2, 3, z * 2, 8);
+  body.box(4.6, 0.3, 0.3, st.pillar, 0, 5.2, 0);
+  body.add(roofGeometry(4.4, 4.4, 1.4, 0.8, 0.4), st.roof, Kit.at(0, 5.4, 0));
+  body.cylinder(1.0, 1.45, 2.4, BRONZE, 0, 3.6, 0, 16);
+  body.add(new THREE.SphereGeometry(1.0, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), BRONZE, Kit.at(0, 4.8, 0));
+  body.cylinder(1.5, 1.5, 0.2, darker(BRONZE), 0, 2.45, 0, 16);
+}
+
+function cauldron(out: Out) {
+  const { body, glow } = out;
+  body.box(4.2, 0.4, 4.2, '#6f6a58', 0, 0.2, 0);
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2;
+    body.box(0.35, 1.8, 0.35, BRONZE, Math.sin(a) * 1.1, 1.2, Math.cos(a) * 1.1, a, 0, 0);
+  }
+  body.cylinder(1.9, 1.3, 1.9, BRONZE, 0, 2.9, 0, 18);
+  body.cylinder(2.05, 2.05, 0.25, darker(BRONZE), 0, 3.9, 0, 18);
+  for (const x of [-2.1, 2.1]) body.box(0.3, 0.9, 0.9, darker(BRONZE), x, 4.2, 0);
+  glow.box(1.3, 0.5, 1.3, '#ff8a2a', 0, 0.75, 0);
+  glow.cylinder(1.7, 1.7, 0.05, '#6ae0a0', 0, 3.8, 0, 18);
+}
+
+function array(out: Out) {
+  const { body, glow } = out;
+  body.cylinder(3.3, 3.4, 0.2, '#2a2f4a', 0, 0.1, 0, 36);
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2;
+    body.box(0.45, 1.6, 0.45, '#6f6c80', Math.sin(a) * 2.9, 0.9, Math.cos(a) * 2.9);
+    glow.box(0.3, 0.3, 0.3, '#9fb8ff', Math.sin(a) * 2.9, 1.9, Math.cos(a) * 2.9);
+    // The lines between the stars, on the ground.
+    const b = ((i + 4) / 9) * Math.PI * 2;
+    const mx = ((Math.sin(a) + Math.sin(b)) / 2) * 2.4;
+    const mz = ((Math.cos(a) + Math.cos(b)) / 2) * 2.4;
+    const len = Math.hypot(Math.sin(b) - Math.sin(a), Math.cos(b) - Math.cos(a)) * 2.4;
+    glow.box(0.08, 0.04, len, '#6f8aff', mx, 0.24, mz, Math.atan2(Math.sin(b) - Math.sin(a), Math.cos(b) - Math.cos(a)));
+  }
+}
+
+function serpent(out: Out) {
+  const { body } = out;
+  body.box(3.6, 0.8, 3.6, '#6f6a58', 0, 0.4, 0);
+  body.add(new THREE.TorusKnotGeometry(1.1, 0.34, 90, 8, 2, 3), '#2f8a5a', Kit.at(0, 2.6, 0));
+  body.add(new THREE.ConeGeometry(0.45, 1.3, 8).rotateX(-Math.PI / 2.4), '#2f8a5a', Kit.at(0, 4.3, 0.6));
+}
+
+function moon(out: Out) {
+  const { body, glow } = out;
+  glow.cylinder(2.6, 2.6, 0.06, '#7a0e14', 0, 0.06, 0, 28);
+  body.cylinder(2.8, 2.9, 0.3, '#2a2224', 0, 0.02, 0, 28);
+  body.box(0.22, 7, 0.22, '#141214', 0, 3.5, -1.2);
+  glow.add(new THREE.TorusGeometry(1.4, 0.3, 8, 24, Math.PI * 1.3), '#d42a2a', Kit.at(0, 7.4, -1.2).multiply(new THREE.Matrix4().makeRotationZ(0.9)));
+}
+
+function ribs(out: Out, p: Piece) {
+  const i = p.storeys ?? 0;
+  const r = 7.5 - Math.abs(i - 2.5) * 0.9;
+  out.body.add(new THREE.TorusGeometry(r, 0.5, 6, 18, Math.PI * 0.95).rotateY(Math.PI / 2).rotateX(0.12), BONE, Kit.at(0, -0.4, 0));
+  if (i === 0) out.body.add(new THREE.CylinderGeometry(0.9, 0.7, 30, 8).rotateZ(Math.PI / 2), BONE, Kit.at(15, 0.3, -r + 0.5));
+}
+
+function skull(out: Out, p: Piece) {
+  const { body } = out;
+  body.add(new THREE.SphereGeometry(1, 12, 10).scale(p.w / 2, 3, p.d / 2), BONE, Kit.at(0, 1.5, 0));
+  for (const x of [-1.6, 1.6]) body.add(new THREE.SphereGeometry(0.9, 8, 6), '#1a1614', Kit.at(x, 2.4, p.d / 2 - 0.6));
+  for (const x of [-1, 1]) body.add(new THREE.ConeGeometry(0.6, 4, 8).rotateZ(x * -0.8), '#b8ac92', Kit.at(x * 3.4, 4.6, -0.5));
+}
+
+function blade(out: Out, p: Piece) {
+  out.body.box(0.35, 3.2, 0.1, STEEL, 0, 1.2, 0, 0, 0.12 * Math.sin(p.x), 0.15 * Math.cos(p.z));
+  out.body.box(1.1, 0.18, 0.25, '#5a4a3a', 0, 2.8, 0);
+}
+
+function banner(out: Out, p: Piece) {
+  out.body.box(0.14, 5.5, 0.14, '#3a2c20', 0, 2.75, 0, 0, 0.1);
+  out.body.box(1.3, 2.2, 0.06, '#7a2a24', 0.7, 4.2, 0, 0, 0.06);
+  void p;
+}
+
+// ── The wilds (M19.5) ─────────────────────────────────────────
+
+const BARK = '#4a3a2c';
+const DEADWOOD = '#6a625a';
+const RUST = '#7a5040';
+
+/** Where a road out ends: a carved stone with a little roof, naming where the road goes. */
+function waystone(out: Out, p: Piece) {
+  const { body } = out;
+  body.box(1.9, 0.4, 1.3, p.style.base, 0, 0.2, 0);
+  body.box(1.1, 3.1, 0.5, '#8a857a', 0, 1.95, 0);
+  body.add(roofGeometry(1.5, 0.9, 0.45, 0.2, 0.1), p.style.roof, Kit.at(0, 3.5, 0));
+  if (p.label) plaque(out, p, [0, 2.3, 0.27], 0.95, 1.5, { text: p.label });
+}
+
+/** A carved tablet on a tortoise's back. */
+function stele(out: Out, p: Piece) {
+  const { body, glow } = out;
+  const stone = '#6d6a62';
+  body.add(new THREE.SphereGeometry(1, 12, 8).scale(1.3, 0.55, 1.6), stone, Kit.at(0, 0.35, 0));
+  body.add(new THREE.SphereGeometry(0.4, 8, 6), stone, Kit.at(0, 0.55, 1.65));
+  body.box(1.5, 4.4, 0.5, stone, 0, 2.9, 0);
+  body.box(1.8, 0.5, 0.65, darker(stone), 0, 5.3, 0);
+  // The nine serpents, round the column; the weeping stele's water; the blank one is blank.
+  if (p.mark === 'serpentStele') for (let i = 0; i < 9; i++) body.box(0.12, 0.12, 0.55, '#2f5a3a', -0.5 + (i % 3) * 0.5, 1.5 + Math.floor(i / 3) * 1.2, 0.02, 0, 0, 0.6);
+  else if (p.mark === 'weepingStele') glow.box(0.9, 3.6, 0.04, '#7fb8d8', 0, 2.9, 0.27);
+  else if (p.mark !== 'skyStele') for (let i = 0; i < 6; i++) body.box(0.08, 3, 0.04, '#3a3834', -0.5 + i * 0.2, 2.9, 0.26);
+}
+
+/** A boulder cut clean in two, the cut faces bright. */
+function splitStone(out: Out) {
+  const { body } = out;
+  for (const side of [-1, 1]) {
+    const half = new THREE.SphereGeometry(1.9, 12, 9, side < 0 ? Math.PI : 0, Math.PI).scale(0.9, 1, 1.2);
+    body.add(half, '#7d786e', Kit.at(side * 0.35, 1.4, 0));
+    body.add(new THREE.CircleGeometry(1.9, 16).scale(1.2, 1, 1).rotateY(Math.PI / 2), '#cfcac0', Kit.at(side * 0.33, 1.4, 0).multiply(new THREE.Matrix4().makeRotationY(side < 0 ? 0 : Math.PI)));
+  }
+}
+
+/** An old tree: a trunk wider than a man is tall, low heavy branches, a broad crown. */
+function oldTree(out: Out, p: Piece) {
+  const { body } = out;
+  const big = p.mark === 'motherTree' ? 1.5 : 1;
+  body.cylinder(0.9 * big, 1.4 * big, 7 * big, BARK, 0, 3.5 * big, 0, 10);
+  // Roots spreading out along the ground.
+  for (let i = 0; i < 6; i++) body.box(0.5 * big, 0.4, 2.4 * big, BARK, Math.sin(i) * 1.4 * big, 0.2, Math.cos(i) * 1.4 * big, i, 0, 0);
+  // The seat the disciples wore into the lowest branch.
+  body.box(0.55, 0.5, 4.2, BARK, 1.8, 2.4, 0, Math.PI / 2, 0, 0.12);
+  for (let i = 0; i < 4; i++) body.box(0.4, 0.4, 3.4 * big, BARK, Math.sin(i * 1.7) * 1.5, 5 * big + i * 0.6, Math.cos(i * 1.7) * 1.5, i * 1.7, 0.5, 0);
+  const crown = p.mark === 'motherTree' ? '#3f7a34' : '#4f8a58';
+  for (const [x, y, z, r] of [[0, 8.4, 0, 4], [2.6, 7.2, 1, 3], [-2.4, 7.4, -1.2, 3.2], [0.6, 7, -2.6, 2.8], [-1, 9.6, 1.2, 2.6]]) {
+    body.add(new THREE.SphereGeometry(r * big, 10, 7).scale(1, 0.62, 1), crown, Kit.at(x * big, y * big, z * big));
+  }
+}
+
+/** A dead tree: grey, bare, forked. The oath willow wears red, the split pine its talismans. */
+function deadTree(out: Out, p: Piece) {
+  const { body } = out;
+  const split = p.mark === 'thunderSplitPine';
+  if (split) for (const side of [-1, 1]) body.box(0.5, 7, 0.9, '#3a3430', side * 0.35, 3.5, 0, 0, 0, side * 0.1);
+  else body.cylinder(0.45, 0.75, 6.5, DEADWOOD, 0, 3.25, 0, 8);
+  for (let i = 0; i < 6; i++) body.box(0.2, 0.2, 2.6 + (i % 3), DEADWOOD, Math.sin(i * 2.1) * 0.9, 3.5 + i * 0.6, Math.cos(i * 2.1) * 0.9, i * 2.1, -0.7, 0);
+  const tag = split ? '#e8d27a' : '#b8201e';
+  for (let i = 0; i < 16; i++) {
+    const a = i * 2.3;
+    const r = 1 + (i % 4) * 0.45;
+    body.box(split ? 0.25 : 0.12, split ? 0.4 : 0.9, 0.03, tag, Math.sin(a) * r, (split ? 2 : 3.3) + (i % 5) * 0.7, Math.cos(a) * r, a);
+  }
+}
+
+/** What is left of a building: its platform, broken pillars, a fallen one. */
+function ruin(out: Out, p: Piece) {
+  const { body } = out;
+  const stone = '#8a857a';
+  if (p.mark === 'cloudWashingSteps') {
+    // Steps up to a platform with nothing on it.
+    for (let i = 0; i < 6; i++) body.box(5 - i * 0.2, 0.35, 1.1, stone, 0, 0.18 + i * 0.35, 3 - i * 0.9);
+    body.box(8, 2.1, 5, stone, 0, 1.05, -2.6);
+  } else {
+    body.box(9, 0.5, 7, stone, 0, 0.25, 0);
+  }
+  const top = p.mark === 'cloudWashingSteps' ? 2.1 : 0.5;
+  const heights = [3.6, 1.4, 2.6, 0.9];
+  [[-3.5, -2.5], [3.5, -2.5], [-3.5, 2.5], [3.5, 2.5]].forEach(([x, z], i) => body.cylinder(0.42, 0.48, heights[i], p.style.pillar, x, (p.mark === 'cloudWashingSteps' && z > 0 ? 0.5 : top) + heights[i] / 2, z, 10));
+  body.add(new THREE.CylinderGeometry(0.42, 0.42, 3.2, 10).rotateZ(Math.PI / 2), p.style.pillar, Kit.at(0.4, top + 0.42, 0.3, 0.5));
+  if (p.mark === 'drownedShrine') {
+    // Only its roof and its altar above the water.
+    body.add(roofGeometry(8, 6, 1.6, 0.8, 0.4), p.style.roof, Kit.at(0, 3.2, 0));
+    body.box(1.4, 1, 0.9, '#3a3230', 0, 1, 0);
+    out.glow.box(0.3, 0.3, 0.3, '#ffb34a', 0, 1.65, 0);
+  }
+  if (p.mark === 'vineEatenGate') {
+    // A gate, swallowed by vines.
+    for (const x of [-3.5, 3.5]) body.cylinder(0.45, 0.5, 6, '#6a5a4a', x, 3.5, -2.5, 10);
+    body.box(9, 0.6, 0.7, '#6a5a4a', 0, 6.3, -2.5);
+    for (let i = 0; i < 22; i++) body.box(0.18, 1.6, 0.18, '#3f6a2e', -4 + (i * 0.37) % 8, 1 + (i % 6) * 0.9, -2.1 + (i % 3) * 0.2, 0, 0, 0.4 * Math.sin(i));
+  }
+}
+
+/** A seated figure, the size of a building. */
+function statue(out: Out, p: Piece) {
+  const { body } = out;
+  const colossus = p.mark === 'ashColossus';
+  const idol = p.mark === 'coiledIdol';
+  const stone = colossus ? '#8a8078' : idol ? '#7a8a70' : '#9fb4bc';
+  const k = colossus ? 1.5 : 1;
+  body.box(5, 0.8, 4.4, '#6f6a60', 0, 0.4, 0);
+  if (idol) {
+    body.add(new THREE.TorusGeometry(1.5, 0.55, 8, 20).rotateX(Math.PI / 2), stone, Kit.at(0, 1.4, 0));
+    body.add(new THREE.TorusGeometry(1.1, 0.5, 8, 18).rotateX(Math.PI / 2), stone, Kit.at(0, 2.3, 0));
+    body.cylinder(0.45, 0.55, 2.4, stone, 0, 3.8, 0, 10);
+    body.add(new THREE.SphereGeometry(0.75, 10, 8).scale(1, 1.1, 0.9), stone, Kit.at(0, 5.3, 0.2));
+    body.cylinder(0.55, 0.45, 0.35, '#3a3230', 0, 1, 2.3, 10);
+    return;
+  }
+  body.add(new THREE.ConeGeometry(1.8 * k, 3.4 * k, 10), stone, Kit.at(0, 0.8 + 1.7 * k, -0.2));
+  body.box(3.6 * k, 0.9 * k, 1.8 * k, stone, 0, 0.8 + 0.45 * k, 0.8 * k);
+  body.add(new THREE.SphereGeometry(0.75 * k, 12, 10), stone, Kit.at(0, 0.8 + 3.9 * k, -0.2));
+  if (p.mark === 'frozenSage') {
+    // The ice round him, pale and clear enough to see the robes through.
+    body.box(4.2, 5.6, 3.6, '#d4ecf4', 0, 3.6, 0);
+    body.box(1.6, 0.6, 1.2, '#2f4a6a', 0, 3.2, 0.9);
+  }
+}
+
+/** Standing stones in a ring, their carved faces turned in. */
+function stones(out: Out) {
+  const { body } = out;
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    body.box(1.1, 2.6 + (i % 3) * 0.5, 0.7, '#6f6c68', Math.sin(a) * 6, 1.3, Math.cos(a) * 6, a);
+  }
+  body.cylinder(1.6, 1.8, 0.4, '#5f5c58', 0, 0.2, 0, 14);
+}
+
+/** A still round pool with a stone rim. */
+function pool(out: Out) {
+  const { body } = out;
+  body.add(new THREE.TorusGeometry(5.2, 0.45, 6, 32).rotateX(Math.PI / 2), '#7a7670', Kit.at(0, 0.2, 0));
+  body.add(new THREE.CircleGeometry(5.2, 32).rotateX(-Math.PI / 2), '#b8d0dc', Kit.at(0, 0.12, 0));
+}
+
+/** Black glass where the earth fire broke through, still glowing at the bottom. */
+function crater(out: Out) {
+  const { body, glow } = out;
+  for (let i = 0; i < 26; i++) {
+    const a = i * 2.4;
+    const r = 5 + (i % 4) * 0.8;
+    body.add(new THREE.TetrahedronGeometry(0.8 + (i % 3) * 0.4), '#1a1618', Kit.at(Math.sin(a) * r, 0.4, Math.cos(a) * r, a));
+  }
+  body.add(new THREE.CircleGeometry(4.8, 28).rotateX(-Math.PI / 2), '#2a2224', Kit.at(0, 0.06, 0));
+  glow.add(new THREE.CircleGeometry(1.8, 20).rotateX(-Math.PI / 2), '#ff6a2a', Kit.at(0, 0.1, 0));
+}
+
+/** Swords driven point-down in their hundreds, rusted but one. */
+function swords(out: Out) {
+  const { body } = out;
+  for (let i = 0; i < 70; i++) {
+    const a = i * 2.39996;
+    const r = Math.sqrt(i / 70) * 6.5;
+    const colour = i === 23 ? STEEL : RUST;
+    body.box(0.2, 1.8, 0.05, colour, Math.sin(a) * r, 0.7, Math.cos(a) * r, a, 0.15 * Math.sin(i), 0.15 * Math.cos(i * 1.3));
+    body.box(0.6, 0.1, 0.12, '#3a2c20', Math.sin(a) * r, 1.6, Math.cos(a) * r, a);
+  }
+}
+
+/** Two jawbones in an arch over the sand, with teeth. */
+function jaw(out: Out) {
+  const { body } = out;
+  for (const z of [-0.8, 0.8]) {
+    body.add(new THREE.TorusGeometry(5.2, 0.55, 8, 22, Math.PI), BONE, Kit.at(0, 0, z));
+    for (let i = 1; i < 10; i++) {
+      const a = (i / 10) * Math.PI;
+      body.add(new THREE.ConeGeometry(0.22, 0.9, 6).rotateZ(Math.PI / 2 + a), '#efe8d8', Kit.at(Math.cos(a) * 4.6, Math.sin(a) * 4.6, z));
+    }
+  }
+}
+
+/** A bronze bell sunk slantwise in the sand. */
+function tideBell(out: Out) {
+  const { body } = out;
+  const tilt = new THREE.Matrix4().makeRotationZ(0.45);
+  body.add(new THREE.CylinderGeometry(1.1, 1.6, 2.6, 18), BRONZE, Kit.at(0, 1, 0).multiply(tilt));
+  body.add(new THREE.SphereGeometry(1.1, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2), BRONZE, Kit.at(-0.58, 2.2, 0).multiply(tilt));
+  body.add(new THREE.TorusGeometry(0.35, 0.1, 6, 12), darker(BRONZE), Kit.at(-1, 3.1, 0).multiply(tilt));
+}
+
+/** A furnace the height of three men, cracked from lip to foot. */
+function furnace(out: Out) {
+  const { body } = out;
+  body.box(4.6, 0.5, 4.6, '#5a524a', 0, 0.25, 0);
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2;
+    body.box(0.5, 2, 0.5, BRONZE, Math.sin(a) * 1.4, 1.4, Math.cos(a) * 1.4);
+  }
+  body.cylinder(2.2, 1.6, 3.2, darker(BRONZE, 0.8), 0, 4, 0, 18);
+  body.cylinder(2.4, 2.4, 0.35, darker(BRONZE, 0.6), 0, 5.7, 0, 18);
+  body.box(0.18, 3.6, 0.2, '#120e0c', 0.2, 4, 2.05, 0, 0, 0.12);
+}
+
+/** One banner still upright on its hill, colourless with age. */
+function tallBanner(out: Out) {
+  const { body } = out;
+  body.box(0.6, 0.6, 0.6, '#5a524a', 0, 0.3, 0);
+  body.cylinder(0.1, 0.13, 9, '#3a2c20', 0, 4.8, 0, 6);
+  body.box(1.9, 3.4, 0.05, '#9a9284', 1, 7.4, 0, 0, 0.05);
+  body.box(0.4, 1.2, 0.05, '#9a9284', 1.6, 5.2, 0, 0, 0.3);
+}
+
+/** Draws every piece of a site into its kits, and says where its signboards hang. */
+export function buildSite(site: Site): { body: THREE.BufferGeometry; glow: THREE.BufferGeometry | null; plaques: Plaque[] } {
+  const out: Out = { body: new Kit(), glow: new Kit(), plaques: [] };
+  for (const p of site.pieces) {
+    const m = Kit.at(p.x, p.y, p.z, p.rot);
+    out.body.push(m);
+    out.glow.push(m);
+    switch (p.kind) {
+      case 'house': hall(out, p); break;
+      case 'hall': hall(out, p, { lanterns: !!p.label }); break;
+      // In a village of thatch, the restaurant and teahouse are huts with a signboard.
+      case 'restaurant':
+        if (p.style.thatch) hut(out, p);
+        else hall(out, p, { lanterns: true });
+        break;
+      case 'teahouse':
+        if (p.style.thatch) hut(out, p);
+        else hall(out, p, { balcony: true, lanterns: true });
+        break;
+      case 'auction': hall(out, p, { lanterns: true }); break;
+      case 'hut': hut(out, p); break;
+      case 'stall': stall(out, p); break;
+      case 'pagoda': pagoda(out, p); break;
+      case 'gate': gate(out, p); break;
+      case 'arch': arch(out, p); break;
+      case 'wall': wall(out, p); break;
+      case 'gatehouse': gatehouse(out, p); break;
+      case 'lantern': lantern(out, p); break;
+      case 'pier': pier(out, p); break;
+      case 'boat': boat(out, p, site.land.waterLevel); break;
+      case 'chimney': chimney(out, p); break;
+      case 'shrine': shrine(out, p); break;
+      case 'sword': sword(out); break;
+      case 'bell': bell(out, p); break;
+      case 'cauldron': cauldron(out); break;
+      case 'array': array(out); break;
+      case 'serpent': serpent(out); break;
+      case 'moon': moon(out); break;
+      case 'ribs': ribs(out, p); break;
+      case 'skull': skull(out, p); break;
+      case 'blade': blade(out, p); break;
+      case 'banner': banner(out, p); break;
+      case 'waystone': waystone(out, p); break;
+      case 'stele': stele(out, p); break;
+      case 'splitStone': splitStone(out); break;
+      case 'oldTree': oldTree(out, p); break;
+      case 'deadTree': deadTree(out, p); break;
+      case 'ruin': ruin(out, p); break;
+      case 'statue': statue(out, p); break;
+      case 'stones': stones(out); break;
+      case 'pool': pool(out); break;
+      case 'crater': crater(out); break;
+      case 'swords': swords(out); break;
+      case 'jaw': jaw(out); break;
+      case 'tideBell': tideBell(out); break;
+      case 'furnace': furnace(out); break;
+      case 'tallBanner': tallBanner(out); break;
+      case 'post': break;
+    }
+    out.body.pop();
+    out.glow.pop();
+  }
+  return { body: out.body.build(), glow: out.glow.empty ? null : out.glow.build(), plaques: out.plaques };
+}

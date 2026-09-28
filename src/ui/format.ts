@@ -27,6 +27,17 @@ export function signedPct(n: number): string {
   return `${r >= 0 ? '+' : ''}${r}%`;
 }
 
+/** An estimate, said as one: "about 4 min", not a countdown to the second that pretends to be exact. */
+export function about(sec: number): string {
+  if (sec < 60) return 'under a minute';
+  const min = Math.round(sec / 60);
+  if (min < 60) return `about ${min} min`;
+  const h = sec / 3600;
+  if (h < 24) return `about ${h < 10 ? Math.round(h * 2) / 2 : Math.round(h)} h`;
+  const d = Math.round(h / 24);
+  return `about ${d} day${d === 1 ? '' : 's'}`;
+}
+
 export function duration(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
   if (s < 60) return `${s}s`;

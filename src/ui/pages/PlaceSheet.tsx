@@ -1,0 +1,247 @@
+import { useState, type CSSProperties } from 'react';
+import { LANDMARKS, SECRETS } from '../../data/explore';
+import { ITEMS } from '../../data/items';
+import { REGION_MAP_BY_ID, regionDanger, TRAVEL_SUPPLY_COST_PER_DAY } from '../../data/map';
+import { REALMS } from '../../data/realms';
+import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
+import { SETTLEMENT_BY_REGION, TIERS, type VenueKind } from '../../data/settlements';
+import { currentRegionId, isTravelling, regionName, travelBlocker, travelDaysLeft } from '../../engine/systems/map';
+import { isUnlocked } from '../../engine/systems/tutorial';
+import { regionArt } from '../art/gameArt';
+import { SectEmblem } from '../art/SectEmblem';
+import { Bar, ConfirmButton, Modal } from '../components';
+import { useGame } from '../useGame';
+import { AuctionHall } from './AuctionPage';
+import { MarketVenue, RestaurantVenue, TeahouseVenue } from './SettlementPanel';
+
+/**
+ * A place on the world map, opened in front of it.
+ *
+ * Everything the World page used to spread over five tabs — the town you are in, its market and
+ * kitchen and teahouse, the auction hall, the road to somewhere else — is now reached by pressing
+ * the place on the map. The sheet says what the place is, and then either lets you in (you are
+ * standing there) or offers the road (you are not). The region's painting sits faded behind it.
+ */
+
+export type Opened = { kind: 'place'; region: string } | { kind: 'sect'; sect: string; region: string };
+
+export function PlaceSheet({ opened, onClose, onGo }: { opened: Opened; onClose: () => void; onGo: (page: 'sect' | 'combat' | 'walk') => void }) {
+  if (opened.kind === 'sect') return <SectSheet sectId={opened.sect} region={opened.region} onClose={onClose} onGo={onGo} />;
+  return <RegionSheet regionId={opened.region} onClose={onClose} onGo={onGo} />;
+}
+
+const VENUE: Record<VenueKind, { icon: string; name: string }> = {
+  market: { icon: '🏮', name: 'Market' },
+  auction: { icon: '🔨', name: 'Auction' },
+  restaurant: { icon: '🍜', name: 'Restaurant' },
+  teahouse: { icon: '🍵', name: 'Teahouse' },
+};
+const VENUE_LABEL = (v: VenueKind) => `${VENUE[v].icon} ${VENUE[v].name}`;
+
+function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: () => void; onGo: (page: 'sect' | 'combat' | 'walk') => void }) {
+  const game = useGame();
+  const s = game.state;
+  const r = REGION_MAP_BY_ID[regionId];
+  const town = SETTLEMENT_BY_REGION[regionId];
+  const sect = r.heldBy ? SECT_BY_ID[r.heldBy] : null;
+  const travelling = isTravelling(s);
+  const isHere = regionId === currentRegionId(s) && !travelling;
+  const known = isHere || s.map.visited.includes(regionId);
+  const blocker = travelBlocker(s, regionId);
+  const [venue, setVenue] = useState<VenueKind | null>(town?.venues[0] ?? null);
+
+  return (
+    <Modal title={town ? town.name : regionName(regionId)} onClose={onClose} wide art={regionArt(regionId)}>
+      <div className="place-head">
+        <div className="row wrap stack-2">
+          {town && <span className="tag">{TIERS[town.tier].name}</span>}
+          <span className="muted text-sm">
+            {town ? `${regionName(regionId)} · ` : ''}
+            <span className={r.danger >= 4 ? 'danger-text' : ''}>{regionDanger(r.danger)}</span>
+            {sect && ` · held by ${sect.name}`}
+          </span>
+        </div>
+        <p className="muted">{town ? town.description : r.atmosphere}</p>
+        {town && <span className="gold text-sm">{town.specialtyNote}</span>}
+      </div>
+
+      {/* Where you stand relative to it: here, on the road, or not yet. */}
+      {isHere ? (
+        <div className="row wrap">
+          <span className="tag jade">You are here</span>
+          {isUnlocked(s, 'combat') && (
+            <button className="small" onClick={() => onGo('combat')}>
+              Hunt here
+            </button>
+          )}
+          <button className="small" onClick={() => onGo('walk')}>
+            🚶 Walk here
+          </button>
+        </div>
+      ) : travelling ? (
+        <OnTheRoad />
+      ) : (
+        <section className="panel col stack-2">
+          <div className="spread wrap">
+            <strong>The road there</strong>
+            <span className="muted text-sm">
+              {r.travelDays} days · 💠 {(r.travelDays * TRAVEL_SUPPLY_COST_PER_DAY).toLocaleString()} in supplies · needs {REALMS[r.realmReq].name}
+            </span>
+          </div>
+          {blocker ? (
+            <span className="faint text-sm">{blocker}</span>
+          ) : (
+            <ConfirmButton
+              className="primary"
+              question={`Set out for ${regionName(regionId)}? ${r.travelDays} days on the road, and you cannot act until you arrive.`}
+              confirm="Set out"
+              onConfirm={() => {
+                game.travelTo(regionId);
+                onClose();
+              }}
+            >
+              Travel here
+            </ConfirmButton>
+          )}
+        </section>
+      )}
+
+      {/* Inside the town: one tab per venue. Only open to somebody standing in it. */}
+      {town && isHere && venue && (
+        <section className="panel col stack-3">
+          {/* One row of equal tiles, icon over name, so every door fits on one line at any width:
+              as wrapping buttons in the narrower card, the Teahouse fell onto a line of its own. */}
+          <div
+            className="tabs venue-tabs"
+            role="tablist"
+            aria-label={`Places in ${town.name}`}
+            style={{ '--venues': town.venues.length } as CSSProperties}
+          >
+            {town.venues.map((v) => (
+              <button key={v} role="tab" aria-selected={venue === v} className={venue === v ? 'active' : ''} onClick={() => setVenue(v)}>
+                <span className="venue-icon" aria-hidden="true">
+                  {VENUE[v].icon}
+                </span>
+                <span>{VENUE[v].name}</span>
+              </button>
+            ))}
+          </div>
+          {venue === 'market' && <MarketVenue town={town} />}
+          {venue === 'restaurant' && <RestaurantVenue town={town} />}
+          {venue === 'teahouse' && <TeahouseVenue />}
+          {venue === 'auction' && <AuctionHall />}
+        </section>
+      )}
+      {town && !isHere && (
+        <section className="panel col stack-2">
+          <strong>In {town.name}</strong>
+          <div className="row wrap">
+            {town.venues.map((v) => (
+              <span key={v} className="tag">
+                {VENUE_LABEL(v)}
+              </span>
+            ))}
+          </div>
+          <span className="faint text-sm">Open to somebody standing there.</span>
+        </section>
+      )}
+      {!town && isHere && (
+        <section className="panel col stack-2">
+          <strong>Nobody lives here</strong>
+          <span className="muted text-sm">
+            No market, no kitchen, no auctioneer. Places like this are worth standing in for what grows here, not for
+            what can be bought.
+          </span>
+        </section>
+      )}
+
+      {/* What the land gives, which is the reason to walk here at all. */}
+      <section className="panel col stack-2">
+        <strong>What grows here</strong>
+        {known ? (
+          <>
+            <div className="row wrap">
+              {r.natives.map((n) => (
+                <span key={n.itemId} className="item-qty">
+                  {ITEMS[n.itemId]?.icon} {ITEMS[n.itemId]?.name ?? n.itemId}
+                </span>
+              ))}
+            </div>
+            <div className="kv detail-2">
+              <span>Terrain</span>
+              <span>{r.terrain}</span>
+              <span>Weather</span>
+              <span>{r.weather}</span>
+              {/* What walking it has turned up (M19.5): found only on foot. */}
+              <span>Explored</span>
+              <span>
+                {LANDMARKS.filter((l) => l.regionId === regionId && s.walk.landmarks.includes(l.id)).length} of {LANDMARKS.filter((l) => l.regionId === regionId).length} landmarks ·{' '}
+                {SECRETS.filter((x) => x.regionId === regionId && s.walk.secrets.includes(x.id)).length} of {SECRETS.filter((x) => x.regionId === regionId).length} secrets, on foot
+              </span>
+            </div>
+          </>
+        ) : (
+          <span className="muted text-sm">You have not been here. Ask somebody who has, or go and look.</span>
+        )}
+      </section>
+    </Modal>
+  );
+}
+
+function OnTheRoad() {
+  const game = useGame();
+  const s = game.state;
+  const to = s.map.travellingTo!;
+  const left = travelDaysLeft(s);
+  const total = REGION_MAP_BY_ID[to]?.travelDays ?? Math.max(1, left);
+  return (
+    <section className="panel col stack-2">
+      <strong>On the road to {regionName(to)}</strong>
+      <Bar
+        kind="gold"
+        value={Math.max(0, total - left)}
+        max={Math.max(1, total)}
+        label={`${left} ${left === 1 ? 'day' : 'days'} still to walk`}
+        ariaLabel="Journey progress"
+        tall
+      />
+    </section>
+  );
+}
+
+/** Also opened from the sect's hall while walking (src/world3d), where the scene is its picture already. */
+export function SectSheet({ sectId, region, onClose, onGo, painted = true }: { sectId: string; region: string; onClose: () => void; onGo: (page: 'sect' | 'combat' | 'walk') => void; painted?: boolean }) {
+  const game = useGame();
+  const sect = SECT_BY_ID[sectId];
+  const town = SETTLEMENT_BY_REGION[region];
+  const align = ALIGNMENT_INFO[sect.alignment];
+  return (
+    <Modal title={sect.name} onClose={onClose} wide art={painted ? regionArt(region) : undefined}>
+      <div className="place-head sect-head">
+        <SectEmblem id={sect.id} size={72} />
+        <div className="col stack-1" style={{ minWidth: 0 }}>
+        <div className="row wrap stack-2">
+          <span className="tag" style={{ color: align.color, borderColor: align.color }}>
+            {align.name}
+          </span>
+          <span className="muted text-sm">Its gate stands above {town ? town.name : regionName(region)}.</span>
+        </div>
+        <p className="muted">
+          <em>{sect.motto}</em>
+        </p>
+        </div>
+      </div>
+      <section className="panel col stack-2">
+        <p className="muted">{sect.description}</p>
+        <span className="gold text-sm detail-2">{sect.specialty}</span>
+        {isUnlocked(game.state, 'sect') ? (
+          <button className="primary" onClick={() => onGo('sect')}>
+            Visit the sects
+          </button>
+        ) : (
+          <span className="faint text-sm">The sects are not open to you yet.</span>
+        )}
+      </section>
+    </Modal>
+  );
+}

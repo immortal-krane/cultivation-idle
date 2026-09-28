@@ -13,6 +13,11 @@ import { ELEMENT_INFO } from '../../data/roots';
 
 const icons = import.meta.glob('../../assets/art/icons/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const regions = import.meta.glob('../../assets/art/regions/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const monsters = import.meta.glob('../../assets/art/monsters/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const scenes = import.meta.glob('../../assets/art/scenes/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const world = import.meta.glob('../../assets/art/world/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const sects = import.meta.glob('../../assets/art/sects/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const portraits = import.meta.glob('../../assets/art/portraits/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
 function byName(map: Record<string, string>, name: string): string | undefined {
   const hit = Object.entries(map).find(([path]) => path.endsWith(`/${name}.webp`));
@@ -32,6 +37,50 @@ function byName(map: Record<string, string>, name: string): string | undefined {
 export const pathArt = (id: string) => byName(icons, `path-${id}`) ?? byName(icons, `style-${id}`);
 export const elementArt = (id: string) => byName(icons, `el-${id}`);
 export const regionArt = (id: string) => byName(regions, id);
+
+/**
+ * A monster's portrait, named for its data id: `art/monsters/moonshadowWolfKing.png`.
+ *
+ * There are 148 monsters and each portrait is made by hand, so they arrive a few at a time — the
+ * bosses first. Until a given one exists, the card shows the emoji it always had. See
+ * art/MONSTER-PROMPTS.txt, which `npm run prompts` writes from the monster data.
+ */
+export const monsterArt = (id: string) => byName(monsters, MONSTER_ART_ALIASES[id] ?? id);
+
+/**
+ * Portraits whose file is named differently from the monster id. The master is kept exactly as it
+ * came back (see art/README.md: a script is fixed to match a file, never the other way round), so
+ * the difference is recorded here, in one place, where a test can see it.
+ */
+export const MONSTER_ART_ALIASES: Record<string, string> = {
+  // Empty. The one alias there was (an American spelling of theEmperorSFavourite) went when the
+  // master was renamed to match; content.test.ts noticed the file it pointed at had gone.
+};
+
+/** A named character's painted portrait, by the character's id. */
+export const portraitArt = (id: string) => byName(portraits, id);
+
+/** The player's own painted portrait, one per gender: art/portraits/player-male.png and player-female.png. */
+export const playerPortraitId = (gender: 'male' | 'female') => `player-${gender}`;
+
+/** Every portrait that has been added, by file name. Exported so a test can catch a misnamed file. */
+export const portraitArtIds = () => Object.keys(portraits).map((path) => path.slice(path.lastIndexOf('/') + 1, -'.webp'.length));
+
+/** Every monster portrait that has been added, by id. Exported so a test can catch a misnamed file. */
+export const monsterArtIds = () =>
+  Object.keys(monsters).map((path) => path.slice(path.lastIndexOf('/') + 1, -'.webp'.length));
+
+/** A page illustration: `cultivation`, `meridians`. */
+export const sceneArt = (name: string) => byName(scenes, name);
+
+/** The painted world map, if one has been made. The map draws itself without it. */
+export const worldMapArt = () => byName(world, 'world-map');
+
+/** A sect's painted emblem, by the sect's id, if one has been made. */
+export const sectArt = (id: string) => byName(sects, id);
+
+/** Every sect emblem that has been added. Exported so a test can catch a misnamed file. */
+export const sectArtIds = () => Object.keys(sects).map((path) => path.slice(path.lastIndexOf('/') + 1, -'.webp'.length));
 
 /**
  * A Dao's icon.
