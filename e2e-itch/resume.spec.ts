@@ -13,6 +13,10 @@ function game(page: Page): FrameLocator {
 async function makeCharacter(g: FrameLocator, name: string) {
   await g.getByRole('button', { name: 'Play on this device' }).click();
   await expect(g.getByRole('heading', { name: 'Who Are You?' })).toBeVisible({ timeout: 30_000 });
+
+  // The detail question and the creation tour come first for a newcomer (src/ui/Guidance.tsx).
+  await g.getByRole('button', { name: /^Continue with/ }).click();
+  await g.getByRole('button', { name: 'Skip the tour' }).click();
   await g.getByRole('button', { name: /Male/ }).click();
   await g.getByText('Azure Wood Scripture').first().click();
   await g.getByText('Jian Cultivation').first().click();

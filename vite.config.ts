@@ -102,7 +102,11 @@ export default defineConfig(({ mode }) => {
     // default, which would push the icons into the JS bundle at a third more weight and make them
     // blocking rather than lazily fetched.
     build: {
-      assetsInlineLimit: 1024,
+      // Except, on itch, the fonts. A browser fetches every web font in CORS mode, whatever the
+      // markup says, so from a sandboxed frame with an opaque origin all nine were refused and the
+      // game fell back to system type (e2e-itch/opaque.spec.ts). Written into the stylesheet, there
+      // is nothing to fetch.
+      assetsInlineLimit: itch ? (file: string, content: Buffer) => /\.woff2?$/.test(file) || content.length < 1024 : 1024,
       /**
        * The itch build ships as a CLASSIC script, not an ES module.
        *
