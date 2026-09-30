@@ -37,6 +37,21 @@ async function enterGame(page: Page) {
   await page.keyboard.press('Escape');
 
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
+  // Whatever the first moments open, one after another: the detail question (answered with the
+  // default, Standard), a tour, the pages that have come within reach, the day's fortune.
+  for (let i = 0; i < 6; i++) {
+    await page.waitForTimeout(600);
+    const picker = page.getByRole('button', { name: /^Continue with/ });
+    const skip = page.getByRole('button', { name: 'Skip the tour' });
+    const close = page.getByRole('dialog').getByRole('button', { name: 'Close' });
+    if (await picker.isVisible().catch(() => false)) await picker.click();
+    else if (await skip.isVisible().catch(() => false)) await skip.click();
+    else if (await close.first().isVisible().catch(() => false)) await close.first().click();
+    else if (await page.getByRole('dialog').isVisible().catch(() => false)) await page.keyboard.press('Escape');
+    else break;
+  }
+  const notToday = page.getByRole('button', { name: 'Not today' });
+  if (await notToday.isVisible().catch(() => false)) await notToday.click();
   // Let the qi bars settle, and let the toasts the loaded chronicle fires on entry expire, so
   // none of them is caught hanging over the page.
   await page.waitForTimeout(4500);
@@ -53,6 +68,12 @@ async function shot(page: Page, name: string, navLabel?: string) {
       .click();
     await page.waitForTimeout(700);
   }
+  // A page's first-visit guide sits over its painting; a store picture shows the page itself.
+  const gotIt = page.getByRole('button', { name: 'Got it' });
+  if (await gotIt.isVisible().catch(() => false)) {
+    await gotIt.click();
+    await page.waitForTimeout(400);
+  }
   await page.screenshot({ path: `${OUT}/${name}.png` });
 }
 
@@ -64,11 +85,12 @@ test.describe('store screenshots', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await enterGame(page);
 
+    // The pages that show the game best since the ink-wash redesign (docs/SPEC.md, "The redesign").
     await shot(page, '1-cultivation', 'Cultivation');
-    await shot(page, '2-dao', 'Dao');
-    await shot(page, '3-treasures', 'Treasures');
-    await shot(page, '4-region', 'The Region');
-    await shot(page, '5-gu', 'Gu Cultivation');
+    await shot(page, '2-world', 'The World');
+    await shot(page, '3-martial-stage', 'Martial Stage');
+    await shot(page, '4-dao', 'Dao');
+    await shot(page, '5-divination', 'Divination');
     await shot(page, '6-character', 'Character');
   });
 
@@ -84,6 +106,9 @@ test.describe('store screenshots', () => {
       .first()
       .click();
     await page.waitForTimeout(800);
+    const gotIt = page.getByRole('button', { name: 'Got it' });
+    if (await gotIt.isVisible().catch(() => false)) await gotIt.click();
+    await page.waitForTimeout(400);
 
     for (let i = 0; i < 36; i++) {
       await page.screenshot({ path: `${OUT}/frames/${String(i).padStart(3, '0')}.png` });
