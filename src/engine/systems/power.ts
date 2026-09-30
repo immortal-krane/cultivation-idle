@@ -1,7 +1,7 @@
 import { REALMS } from '../../data/realms';
 import type { MonsterDef } from '../../data/types';
 import { CRIT_MULT } from '../stats';
-import { damageReduction } from './combat';
+import { damageReduction, elementMultiplier, hitChance, masteryMultiplier, realmSuppression } from './combat';
 import type { DuelStats } from './rivals';
 
 // Combat Power: one number for how strong a fighter is, the same for you, a rival and a monster,
@@ -15,8 +15,8 @@ import type { DuelStats } from './rivals';
 //   power = sqrt(offence x toughness) x sqrt(agility)
 //
 // Doubling attack or doubling vitality each raise it by about 41%; both together double it. It does
-// not know elements or who strikes first, so two fighters of equal power are roughly an even fight,
-// and a fighter with half the power loses nearly always. The page shows the stats behind it too.
+// not know elements, root mastery or which guard a blow meets, so between two people a duel is shown
+// with `matchupPower` instead, which does. The page shows the stats behind it too.
 
 export interface PowerParts {
   power: number;
@@ -49,6 +49,60 @@ export function powerOf(s: {
 /** The power of a fighter in a duel: you or a rival (rivals.ts). Defence is their guard against blows of the body. */
 export function duelPower(d: DuelStats): PowerParts {
   return powerOf({ ...d, defense: d.defense.physical });
+}
+
+/**
+ * Two fighters' power against each other, in a duel (rivals.ts, simulateDuel). The general number
+ * above does not know elements, root mastery, which guard a blow meets or the realm between them,
+ * and a duel counts all four: a spear at 772 had one chance in seven against a heavenly root at 771.
+ * Here each side's offence is what it lands on this opponent, and its toughness is its guard against
+ * this opponent's kind of blow, so the ratio of the two squared is exactly the ratio of the time
+ * each takes to break the other: the higher number is the one the fight favours.
+ */
+export function matchupPower(a: DuelStats, b: DuelStats): { mine: number; theirs: number } {
+  const side = (x: DuelStats, y: DuelStats) => {
+    const offence =
+      ((x.attack * (1 + (Math.min(100, x.critChance) / 100) * (CRIT_MULT - 1))) / Math.max(0.2, x.attackIntervalSec)) *
+      elementMultiplier(x.element, y.element) *
+      masteryMultiplier(x, y, x.element) *
+      realmSuppression(x.realm, y.realm) *
+      2 * hitChance(x.accuracy, y.evasion);
+    const toughness = x.maxHp / (1 - damageReduction(x.defense[y.damageType], x.realm));
+    return Math.round(Math.sqrt(offence * toughness));
+  };
+  return { mine: side(a, b), theirs: side(b, a) };
+}
+
+/**
+ * What tilts a duel away from the general numbers, in a few words each, largest first: the reasons a
+ * fighter with less combat power can still be the favourite.
+ */
+export function matchupNotes(me: DuelStats, them: DuelStats): string[] {
+  const notes: [number, string][] = [];
+  const name = (e: string) => e[0].toUpperCase() + e.slice(1);
+  const mine = elementMultiplier(me.element, them.element);
+  const theirs = elementMultiplier(them.element, me.element);
+  if (mine > 1) notes.push([mine, `your ${name(me.element!)} overcomes their ${name(them.element!)}`]);
+  if (theirs > 1) notes.push([theirs, `their ${name(them.element!)} overcomes your ${name(me.element!)}`]);
+  if (mine < 1) notes.push([1 / mine, `your ${name(me.element!)} feeds their ${name(them.element!)}, and your blows land softer`]);
+  if (theirs < 1) notes.push([1 / theirs, `their ${name(them.element!)} feeds your ${name(me.element!)}, and their blows land softer`]);
+  const theirMastery = masteryMultiplier(them, me, them.element);
+  const myMastery = masteryMultiplier(me, them, me.element);
+  if (theirMastery > 1.05) notes.push([theirMastery, `their root has mastered ${name(them.element!)}, and their blows land harder`]);
+  if (myMastery > 1.05) notes.push([myMastery, `your root has mastered ${name(me.element!)}, and your blows land harder`]);
+  if (them.damageType !== 'physical' && me.defense[them.damageType] < me.defense.physical * 0.9) {
+    const gap = (1 - damageReduction(me.defense[them.damageType], me.realm)) / (1 - damageReduction(me.defense.physical, me.realm));
+    notes.push([gap, `their ${them.damageType} strikes go round your guard`]);
+  }
+  if (me.damageType !== 'physical' && them.defense[me.damageType] < them.defense.physical * 0.9) {
+    const gap = (1 - damageReduction(them.defense[me.damageType], them.realm)) / (1 - damageReduction(them.defense.physical, them.realm));
+    notes.push([gap, `your ${me.damageType} strikes go round their guard`]);
+  }
+  if (me.realm !== them.realm) notes.push([realmSuppression(Math.max(me.realm, them.realm), Math.min(me.realm, them.realm)), me.realm > them.realm ? 'your realm presses down on theirs' : 'their realm presses down on yours']);
+  return notes
+    .filter(([weight]) => weight >= 1.05)
+    .sort((x, y) => y[0] - x[0])
+    .map(([, text]) => text);
 }
 
 /** The power of a beast or a boss. */

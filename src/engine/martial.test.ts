@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { MONSTERS } from '../data/combat';
-import { RIVAL_BY_ID } from '../data/rivals';
+import { MONSTERS, PATHS } from '../data/combat';
+import { RIVAL_BY_ID, RIVALS } from '../data/rivals';
+import type { PathId } from '../data/types';
 import { BROKEN_DAYS, DUEL_COOLDOWN_DAYS, PURSE_REFILL_PER_DAY } from '../data/stele';
 import { DAY_REAL_SEC } from '../data/time';
 import { Game } from './game';
 import { createInitialState } from './state';
 import { climbImprints, lifeImprintBreakdown, REPEAT_CLIMB_SHARE } from './systems/legacy';
-import { duelPower, monsterPower } from './systems/power';
-import { playerDuelStats, rivalStats } from './systems/rivals';
+import { duelPower, matchupNotes, matchupPower, monsterPower } from './systems/power';
+import { duelOdds, playerDuelStats, rivalStats } from './systems/rivals';
 import { challenge, duelBlocker, playerRank, rivalPurse, steleOrder, tickStele, wagerAgainst } from './systems/stele';
 
 // The Martial Stage, fixed (docs/SPEC.md, "The Martial Stage, fixed"): the stele moves by duels,
@@ -131,6 +132,42 @@ describe('combat power', () => {
     g.state.player.realm = 6;
     g.invalidate();
     expect(duelPower(playerDuelStats(g)).power).toBeGreaterThan(mine);
+  });
+
+  // The owner beat nobody with more combat power: the general number knew nothing of elements, root
+  // mastery or which guard a blow meets, and named the wrong favourite in about one duel in ten.
+  it('in a duel, the higher of the two numbers is the favourite, for every path, realm and rival', () => {
+    const wrong: string[] = [];
+    let clear = 0;
+    for (const path of Object.keys(PATHS)) {
+      for (const [realm, stage, days] of [[2, 3, 3], [3, 2, 20], [3, 7, 60], [4, 5, 120]]) {
+        const g = newGame();
+        g.state.player.activePath = path as PathId;
+        g.state.player.realm = realm;
+        g.state.player.stage = stage;
+        g.state.time.worldSec += days * DAY_REAL_SEC;
+        g.invalidate();
+        const me = playerDuelStats(g);
+        for (const r of RIVALS) {
+          const m = matchupPower(me, rivalStats(g.state, r));
+          const ratio = m.mine / m.theirs;
+          // Within 5% it is a coin toss either way, and luck on the day decides it.
+          if (ratio > 0.95 && ratio < 1.05) continue;
+          clear++;
+          const odds = duelOdds(g, r.id, 300);
+          if (ratio > 1 !== odds > 0.5) wrong.push(`${path} at ${realm}: ${m.mine} against ${r.name}'s ${m.theirs}, odds ${Math.round(odds * 100)}%`);
+        }
+      }
+    }
+    expect(clear).toBeGreaterThan(100);
+    expect(wrong).toEqual([]);
+  });
+
+  it('says why a duel leans away from the general numbers', () => {
+    const g = newGame();
+    const me = { ...playerDuelStats(g), element: 'wood' as const };
+    const them = { ...rivalStats(g.state, RIVAL_BY_ID.linTian), element: 'metal' as const };
+    expect(matchupNotes(me, them)).toContain('their Metal overcomes your Wood');
   });
 });
 

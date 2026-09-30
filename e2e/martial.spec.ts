@@ -86,7 +86,7 @@ test.describe('the Martial Stage', () => {
     // fight. The count comes from the slab so that adding a rival does not fail this test.
     const header = await page.locator('#main').getByText(/Rank \d+ of \d+/).first().innerText();
     const rivals = Number(header.match(/of (\d+)/)![1]) - 1; // the slab counts you as well
-    await expect(page.getByText('Duel odds now')).toHaveCount(rivals);
+    await expect(page.getByText('In this duel:')).toHaveCount(rivals);
   });
 
   test('a sectless cultivator is told why the bouts are closed rather than shown an empty tab', async ({ page }) => {

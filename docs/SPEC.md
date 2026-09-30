@@ -3119,6 +3119,16 @@ the square root of damage a second times toughness, adjusted for accuracy and ev
 top bar, on the Character page with what it is made of, on every rival and monster, coloured against
 yours, with a fold comparing the stats side by side.
 
+**A duel is shown head to head** (`matchupPower`, `matchupNotes`, engine/systems/power.ts). The owner
+beat a rival with less combat power and lost: the general number knows nothing of elements, root
+mastery or which guard a blow meets, and named the wrong favourite in about one duel in ten (a spear
+at 772 had one chance in seven against a heavenly root at 771). Every duel on the Martial Stage now
+shows both fighters' power against each other, the odds, and the two things that tilt it most ("their
+Metal overcomes your Wood"). The higher of the two is the favourite for every path, realm and rival
+(src/engine/martial.test.ts). Luck on the day still counts: within 10% it is close to a coin toss, a
+10-20% edge wins about four duels in five, and past 35% it is all but certain. The top bar keeps the
+general number.
+
 **Loopholes closed** (src/engine/economy.test.ts holds the first three for good):
 - Consignment paid 1.94x an item's worth, above a city's price of 1.9x: buying in a city and consigning
   was money for nothing. It pays 1.23x now, below every market and every lot's opening bid.

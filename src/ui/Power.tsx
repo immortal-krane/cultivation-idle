@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
-import { fmt } from './format';
+import { matchupNotes, matchupPower } from '../engine/systems/power';
+import type { DuelStats } from '../engine/systems/rivals';
+import { fmt, pct } from './format';
 import { powerTone, type Side } from './powerTone';
 
 /**
@@ -15,6 +17,32 @@ export function PowerTag({ power, mine, you = false }: { power: number; mine: nu
       <span aria-hidden="true">⚔ </span>
       {fmt(power)}
       <span className="sr-only">, {tone.word}</span>
+    </span>
+  );
+}
+
+/**
+ * A duel, in numbers that tell the truth about it (engine/systems/power.ts, matchupPower): their
+ * power against you, yours against them, the odds, and what tilts it away from the general numbers.
+ * The general number in the top bar knows nothing of elements or guards, and with it a cultivator
+ * could stand ahead and still be the underdog.
+ */
+export function DuelMatchup({ me, them, odds }: { me: DuelStats; them: DuelStats; odds?: number }) {
+  const m = matchupPower(me, them);
+  // The two that weigh most: every reason at once was a paragraph under each name.
+  const notes = matchupNotes(me, them).slice(0, 2);
+  return (
+    <span className="col text-xs">
+      <span className="faint">
+        In this duel: <PowerTag power={m.mine} mine={0} you /> against <PowerTag power={m.theirs} mine={m.mine} />
+        {odds !== undefined && (
+          <>
+            {' '}
+            · odds <span className={odds >= 0.5 ? 'jade' : 'danger-text'}>{pct(odds)}</span>
+          </>
+        )}
+      </span>
+      {notes.length > 0 && <span className="faint">{notes[0][0].toUpperCase() + notes.join('; ').slice(1)}.</span>}
     </span>
   );
 }

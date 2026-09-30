@@ -10,8 +10,8 @@ import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
 import { WAR_BATTLES_PER_DAY, WAR_CHEST_THRESHOLD } from '../../data/sectWar';
 import { DUEL_COOLDOWN_DAYS, STAKES, steleTier, type StakeKind } from '../../data/stele';
 import { duelOdds, playerDuelStats, rivalCultivation, rivalStats } from '../../engine/systems/rivals';
-import { duelPower } from '../../engine/systems/power';
-import { PowerCompare, PowerTag } from '../Power';
+import { duelPower, matchupPower } from '../../engine/systems/power';
+import { DuelMatchup, PowerCompare, PowerTag } from '../Power';
 import { duelSide } from '../powerTone';
 import { currentSect, tournamentAvailable } from '../../engine/systems/sect';
 import { battlesLeft, enemySect, nextOpponent } from '../../engine/systems/sectWar';
@@ -198,6 +198,9 @@ function SteleBoard({ onMessage }: { onMessage: (m: string) => void }) {
         {board.map((entry) => {
           const rival = entry.isPlayer ? null : RIVAL_BY_ID[entry.id];
           const blocked = entry.isPlayer ? 'This is you.' : duelBlocker(s, entry.id, stake);
+          // A rival's power is shown as it stands against you, which is what decides the duel.
+          const theirs = rival ? rivalStats(s, rival) : null;
+          const match = theirs ? matchupPower(me, theirs) : null;
           return (
             <section key={entry.id} className={`card${entry.isPlayer ? ' active' : ''}`}>
               <div className="spread wrap">
@@ -206,18 +209,19 @@ function SteleBoard({ onMessage }: { onMessage: (m: string) => void }) {
                 </strong>
                 <span className="row wrap" style={{ gap: 10 }}>
                   <span className="muted text-sm">{realmStageName(entry.realm, entry.stage)}</span>
-                  <PowerTag power={rival ? duelPower(rivalStats(s, rival)).power : myPower} mine={myPower} you={!rival} />
+                  <PowerTag power={match ? match.theirs : myPower} mine={match ? match.mine : myPower} you={!rival} />
                 </span>
               </div>
               {rival && <span className="muted text-xs">{rival.title}</span>}
-              {rival && (
+              {rival && theirs && <DuelMatchup me={me} them={theirs} odds={duelOdds(game, rival.id, 80)} />}
+              {rival && (stake === 'stones' || duelCooldown(s, rival.id) > 0) && (
                 <span className="faint text-xs">
-                  Duel odds {pct(duelOdds(game, rival.id, 80))}
-                  {stake === 'stones' && ` · purse ${rivalPurse(s, rival.id).toLocaleString()}, wager ${wagerAgainst(s, rival.id).toLocaleString()}`}
-                  {duelCooldown(s, rival.id) > 0 && ` · ready in ${duelCooldown(s, rival.id)} days`}
+                  {stake === 'stones' && `Purse ${rivalPurse(s, rival.id).toLocaleString()}, wager ${wagerAgainst(s, rival.id).toLocaleString()}`}
+                  {stake === 'stones' && duelCooldown(s, rival.id) > 0 && ' · '}
+                  {duelCooldown(s, rival.id) > 0 && `Ready in ${duelCooldown(s, rival.id)} days`}
                 </span>
               )}
-              {rival && <PowerCompare mine={duelSide(me)} theirs={duelSide(rivalStats(s, rival))} name={rival.name} />}
+              {rival && theirs && <PowerCompare mine={duelSide(me)} theirs={duelSide(theirs)} name={rival.name} />}
               {entry.isPlayer ? (
                 <span className="jade text-sm">Your name, cut where everyone can read it.</span>
               ) : blocked ? (
@@ -302,13 +306,8 @@ function RivalRoster() {
                 <span>
                   {rec.wins}W / {rec.losses}L
                 </span>
-                <span>Combat power</span>
-                <span>
-                  <PowerTag power={duelPower(theirs).power} mine={duelPower(me).power} />
-                </span>
-                <span>Duel odds now</span>
-                <span className={odds >= 0.5 ? 'jade' : 'danger-text'}>{pct(odds)}</span>
               </div>
+              <DuelMatchup me={me} them={theirs} odds={odds} />
               <PowerCompare mine={duelSide(me)} theirs={duelSide(theirs)} name={r.name} />
               <div className="spread">
                 {s.companions.partner === r.id ? (
@@ -404,10 +403,8 @@ function SectWarPanel() {
       <Bar kind="gold" value={s.sectWar.weekMerit} max={WAR_CHEST_THRESHOLD} label={`Week merit ${fmt(s.sectWar.weekMerit)} / ${WAR_CHEST_THRESHOLD} for the war chest`} />
       {opponent ? (
         <>
-          <div className="row wrap text-sm">
-            <span className="muted">{realmTitle(opponent.stats.realm)}</span>
-            <PowerTag power={duelPower(opponent.stats).power} mine={duelPower(playerDuelStats(game)).power} />
-          </div>
+          <span className="muted text-sm">{realmTitle(opponent.stats.realm)}</span>
+          <DuelMatchup me={playerDuelStats(game)} them={opponent.stats} />
           <PowerCompare mine={duelSide(playerDuelStats(game))} theirs={duelSide(opponent.stats)} name={opponent.name} />
           <button className="primary" onClick={() => game.fightWarBattle()}>
             Battle {WAR_BATTLES_PER_DAY - left + 1} of {WAR_BATTLES_PER_DAY}: {opponent.name}
