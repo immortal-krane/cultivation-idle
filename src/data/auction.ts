@@ -95,6 +95,16 @@ export const LOT_POOL: LotDef[] = [
   { kind: 'item', id: 'egg_qilin', qty: 1, minRealm: 4, maxRealm: 5, openMult: 3.0, weight: 2 },
   { kind: 'item', id: 'heaven_defying_fruit', qty: 1, minRealm: 4, maxRealm: 5, openMult: 3.0, weight: 2 },
 
+  // ── The upper levels of the professions ─────────────────────────
+  { kind: 'item', id: 'purple_lingzhi', qty: 3, minRealm: 3, maxRealm: 6, openMult: 1.5, weight: 5 },
+  { kind: 'item', id: 'dragonvein_jade', qty: 4, minRealm: 4, maxRealm: 6, openMult: 1.5, weight: 4 },
+  { kind: 'item', id: 'bodhi_leaf', qty: 2, minRealm: 5, maxRealm: 7, openMult: 1.6, weight: 4 },
+  { kind: 'item', id: 'star_marrow', qty: 1, minRealm: 5, maxRealm: 8, openMult: 1.8, weight: 3 },
+  { kind: 'item', id: 'sky_mending_stone', qty: 1, minRealm: 6, maxRealm: 8, openMult: 1.8, weight: 2 },
+  { kind: 'item', id: 'egg_moonToad', qty: 1, minRealm: 3, maxRealm: 6, openMult: 2.4, weight: 2 },
+  { kind: 'item', id: 'egg_kunPeng', qty: 1, minRealm: 4, maxRealm: 6, openMult: 2.6, weight: 2 },
+  { kind: 'item', id: 'egg_vermilionPhoenix', qty: 1, minRealm: 5, maxRealm: 7, openMult: 2.8, weight: 1 },
+
   // ── The reason anyone comes: a treasure on the block ────────────
   { kind: 'treasure', id: 'whisper_wind_pearl', qty: 1, minRealm: 2, maxRealm: 4, openMult: 1, weight: 3 },
   { kind: 'treasure', id: 'stone_vein_essence', qty: 1, minRealm: 2, maxRealm: 4, openMult: 1, weight: 3 },

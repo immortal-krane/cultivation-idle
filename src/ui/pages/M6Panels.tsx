@@ -324,6 +324,8 @@ function WorkerSlot({ index }: { index: number }) {
       <span className="faint text-xs">
         Works at {pct(workerSpeed(s, puppet), 0)} speed
       </span>
+      {/* What it does from its slot whatever it is set to: the upper workers tend the fields. */}
+      {puppet.modifiers && <ModifierList modifiers={puppet.modifiers} />}
       <select aria-label={`Task for worker slot ${index + 1}`} value={w.actionId ?? ''} onChange={(e) => game.setWorkerAction(index, e.target.value || null)}>
         <option value="">Idle</option>
         {actions.map((a) => {

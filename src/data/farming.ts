@@ -27,6 +27,16 @@ export const CROPS: CropDef[] = [
   { id: 'snowLotus', name: 'Thousand-Year Snow Lotus', icon: '🤍', seed: 'snow_lotus', harvest: 'snow_lotus', level: 54, realmReq: 3, growthMin: 120, xp: 480, yield: [2, 3] },
   { id: 'dragonBlood', name: 'Dragon Blood Grass', icon: '🌾', seed: 'dragon_blood_grass', harvest: 'dragon_blood_grass', level: 60, realmReq: 3, growthMin: 150, xp: 600, yield: [2, 3] },
   { id: 'soulOrchid', name: 'Soul-Calming Orchid', icon: '🪻', seed: 'soul_calming_orchid', harvest: 'soul_calming_orchid', level: 64, realmReq: 3, growthMin: 180, xp: 720, yield: [2, 3] },
+  // The herbs of the upper levels (docs/SPEC.md, "Every profession to 99"). A crop can take most of a real day.
+  { id: 'moonshadowGrass', name: 'Moonshadow Grass', icon: '🌘', seed: 'moonshadow_grass', harvest: 'moonshadow_grass', level: 50, realmReq: 2, growthMin: 105, xp: 400, yield: [2, 3] },
+  { id: 'purpleLingzhi', name: 'Purple Cloud Lingzhi', icon: '🍄', seed: 'purple_lingzhi', harvest: 'purple_lingzhi', level: 68, realmReq: 4, growthMin: 240, xp: 1000, yield: [2, 3] },
+  { id: 'nineLeafClover', name: 'Nine-Leaf Spirit Clover', icon: '☘️', seed: 'nine_leaf_clover', harvest: 'nine_leaf_clover', level: 72, realmReq: 4, growthMin: 270, xp: 1150, yield: [2, 3] },
+  { id: 'sunfireChrysanthemum', name: 'Sunfire Chrysanthemum', icon: '🌼', seed: 'sunfire_chrysanthemum', harvest: 'sunfire_chrysanthemum', level: 76, realmReq: 4, growthMin: 300, xp: 1300, yield: [2, 3] },
+  { id: 'coilingDragonRoot', name: 'Coiling Dragon Root', icon: '🪢', seed: 'coiling_dragon_root', harvest: 'coiling_dragon_root', level: 80, realmReq: 4, growthMin: 330, xp: 1450, yield: [2, 3] },
+  { id: 'bodhiLeaf', name: 'Bodhi Enlightenment Leaf', icon: '🍃', seed: 'bodhi_leaf', harvest: 'bodhi_leaf', level: 84, realmReq: 5, growthMin: 390, xp: 1750, yield: [2, 3] },
+  { id: 'starlightDewGrass', name: 'Starlight Dew Grass', icon: '🌠', seed: 'starlight_dew_grass', harvest: 'starlight_dew_grass', level: 88, realmReq: 5, growthMin: 450, xp: 2050, yield: [2, 3] },
+  { id: 'bloodJadeGinseng', name: 'Blood Jade Ginseng', icon: '🫀', seed: 'blood_jade_ginseng', harvest: 'blood_jade_ginseng', level: 92, realmReq: 6, growthMin: 540, xp: 2500, yield: [2, 3] },
+  { id: 'tribulationLotus', name: 'Heavenly Tribulation Lotus', icon: '⚡', seed: 'tribulation_lotus', harvest: 'tribulation_lotus', level: 96, realmReq: 6, growthMin: 630, xp: 2950, yield: [2, 3] },
 ];
 
 export const CROP_BY_ID: Record<string, CropDef> = Object.fromEntries(CROPS.map((c) => [c.id, c]));

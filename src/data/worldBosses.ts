@@ -56,7 +56,7 @@ export const WORLD_BOSSES: WorldBossDef[] = [
     description: 'A fish so vast its back is mistaken for a continent.',
     stones: 200000,
     silver: [w('beast_core_4', 2, 3, 3), w('soul_condensation_pill', 1, 1, 2)],
-    gold: [w('manual_primordial_chaos', 1, 1, 1), w('nine_nether_flame', 1, 1, 1), w('heaven_defying_fruit', 1, 2, 2), w('egg_qilin', 1, 1, 2)],
+    gold: [w('manual_primordial_chaos', 1, 1, 1), w('nine_nether_flame', 1, 1, 1), w('heaven_defying_fruit', 1, 2, 2), w('egg_qilin', 1, 1, 2), w('egg_kunPeng', 1, 1, 1)],
   },
 ];
 

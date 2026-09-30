@@ -68,12 +68,38 @@ export const BEAST_SPECIES: BeastSpeciesDef[] = [
     eggPrice: 20000,
     description: 'A beast of heaven that appears only to the worthy. Its presence alone thickens the qi.',
   },
+  // The upper levels of Beast Taming (docs/SPEC.md, "Every profession to 99").
+  {
+    id: 'moonToad', name: 'Three-Legged Moon Toad', icon: '🐸', eggItem: 'egg_moonToad', tamingLevel: 58, hatchSec: 28800,
+    perLevel: [{ key: 'lootChancePct', value: 0.4 }, { key: 'gatherYieldPct', value: 0.2 }], combatPower: 0.4,
+    eggSource: { monsterId: 'tideSerpent', chance: 0.006 }, eggPrice: 40000,
+    description: 'Keeps a coin in its mouth, and finds more wherever it hops.',
+  },
+  {
+    id: 'kunPeng', name: 'Kun-Peng Hatchling', icon: '🐳', eggItem: 'egg_kunPeng', tamingLevel: 70, hatchSec: 43200,
+    perLevel: [{ key: 'attackSpeedPct', value: 0.12 }, { key: 'skillSpeedPct', value: 0.1 }], combatPower: 0.7,
+    eggSource: { monsterId: 'abyssalLeviathan', chance: 0.03 }, eggPrice: 150000,
+    description: 'A fish now. One day it will be a bird so large it takes six months to cross the sky.',
+  },
+  {
+    id: 'vermilionPhoenix', name: 'Vermilion Phoenix Chick', icon: '🐦‍🔥', eggItem: 'egg_vermilionPhoenix', tamingLevel: 82, hatchSec: 64800,
+    perLevel: [{ key: 'maxHpPct', value: 0.3 }, { key: 'tribulationResistPct', value: 0.1 }], combatPower: 0.8,
+    eggSource: { monsterId: 'skysunderedRoc', chance: 0.004 }, eggPrice: 600000,
+    description: 'Burns to ash when it is badly hurt, and climbs out of the ash a little larger.',
+  },
+  {
+    id: 'azureDragon', name: 'Azure Dragon Whelp', icon: '🐉', eggItem: 'egg_azureDragon', tamingLevel: 94, hatchSec: 86400,
+    perLevel: [{ key: 'attackPct', value: 0.3 }, { key: 'cultivationPct', value: 0.2 }], combatPower: 0.95,
+    eggSource: { monsterId: 'heavenTornColossus', chance: 0.02 }, eggPrice: 2000000,
+    description: 'Small enough to sit on a shoulder, for now. The rain follows it indoors.',
+  },
 ];
 
 export const BEAST_BY_ID: Record<string, BeastSpeciesDef> = Object.fromEntries(BEAST_SPECIES.map((b) => [b.id, b]));
 export const SPECIES_BY_EGG: Record<string, BeastSpeciesDef> = Object.fromEntries(BEAST_SPECIES.map((b) => [b.eggItem, b]));
 
-export const BEAST_MAX_LEVEL = 50;
+/** A beast grows as far as its tamer's Beast Taming level lets it, to 99. It was 50, which left the upper half of the skill doing nothing for beasts. */
+export const BEAST_MAX_LEVEL = 99;
 export const BEAST_XP_PER_LEVEL_SQ = 40;
 export const COMPANION_STRIKE_SEC = 2.5;
 export const MAX_INCUBATORS = 5;
@@ -93,6 +119,8 @@ export const GROWTH_STAGES = [
   { level: 10, name: 'Juvenile' },
   { level: 25, name: 'Mature' },
   { level: 40, name: 'Sovereign' },
+  { level: 60, name: 'Ancient' },
+  { level: 80, name: 'Divine' },
 ];
 
 export function growthStage(level: number): string {
@@ -108,6 +136,20 @@ export const FEED_XP: Record<string, number> = {
   beast_core_2: 250,
   beast_core_3: 1000,
   beast_core_4: 4000,
+  lotus_seed_cake: 70,
+  bloodvine_jerky: 110,
+  serpent_gall_broth: 300,
+  ember_kibble: 550,
+  ember_ginseng_gruel: 1100,
+  moonshadow_rice_balls: 1500,
+  dragon_blood_paste: 2200,
+  lingzhi_spirit_cake: 3000,
+  core_marrow_broth: 4200,
+  sunfire_honey: 5200,
+  qilin_grass_bundle: 6500,
+  bodhi_leaf_mash: 8000,
+  starlight_nectar: 10000,
+  immortal_peach_nectar: 14000,
 };
 
 export const HATCH_TAMING_XP_PER_LEVEL = 25;

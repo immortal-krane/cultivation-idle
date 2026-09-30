@@ -70,9 +70,12 @@ test.describe('the profession pages', () => {
     await expect(page.locator('#main details[open]'), 'opening a second band shut the first').toHaveCount(2);
   });
 
-  test('a short page is shown whole, because folding three cards saves nothing', async ({ page }) => {
-    await openSkill(page, 'Beast Taming');
-    await expect(page.locator('#main details')).toHaveCount(0);
+  // Short pages were once shown whole. The owner asked for Woodcutting to have sections like Herb
+  // Gathering, and every profession now runs to 99, so every page is folded the same way.
+  test('woodcutting is in the same level sections as herb gathering, to 99', async ({ page }) => {
+    await openSkill(page, 'Spirit Woodcutting');
+    const titles = await page.locator('#main details .venue-title').allInnerTexts();
+    expect(titles.map((t) => t.replace(/\s*you are here/, '').trim())).toEqual(['Levels 1–20', 'Levels 21–40', 'Levels 41–60', 'Levels 61–80', 'Levels 81–99']);
   });
 
   test('a recipe is a button, so a keyboard can start one', async ({ page }) => {

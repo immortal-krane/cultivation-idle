@@ -32,18 +32,18 @@ export interface CompanionDef {
 type Tastes = Pick<CompanionDef, 'loves' | 'likes' | 'dislikes'>;
 
 const RIVAL_TASTES: Record<string, Tastes> = {
-  linTian: { loves: ['star_iron_sword', 'golden_essence_ore'], likes: ['weapon'], dislikes: ['food'] },
-  suMeiyue: { loves: ['snow_lotus', 'soul_calming_orchid'], likes: ['herb'], dislikes: ['weapon'] },
-  moQingyu: { loves: ['hundred_year_ginseng', 'dragon_blood_grass'], likes: ['pill'], dislikes: ['ore'] },
+  linTian: { loves: ['star_iron_sword', 'golden_essence_ore', 'starfall_iron'], likes: ['weapon'], dislikes: ['food'] },
+  suMeiyue: { loves: ['snow_lotus', 'soul_calming_orchid', 'bodhi_leaf'], likes: ['herb'], dislikes: ['weapon'] },
+  moQingyu: { loves: ['hundred_year_ginseng', 'dragon_blood_grass', 'purple_lingzhi'], likes: ['pill'], dislikes: ['ore'] },
   xueWuhen: { loves: ['blood_essence', 'soul_essence'], likes: ['material'], dislikes: ['food'] },
-  guYan: { loves: ['jade_ginseng_soup', 'dragon_blood_feast'], likes: ['food'], dislikes: ['treasure'] },
+  guYan: { loves: ['jade_ginseng_soup', 'dragon_blood_feast', 'peach_banquet'], likes: ['food'], dislikes: ['treasure'] },
   baiShou: { loves: ['gu_venom', 'venom_essence_pill'], likes: ['egg'], dislikes: ['talisman'] },
   jiangWanyin: { loves: ['black_iron', 'thunder_crystal'], likes: ['weapon'], dislikes: ['talisman'] },
-  tangShuang: { loves: ['frost_orchid', 'snow_lotus'], likes: ['herb'], dislikes: ['treasure'] },
-  chengYuanzhi: { loves: ['jade_array_flag', 'cloud_paper'], likes: ['formation'], dislikes: ['food'] },
+  tangShuang: { loves: ['frost_orchid', 'snow_lotus', 'starlight_dew_grass'], likes: ['herb'], dislikes: ['treasure'] },
+  chengYuanzhi: { loves: ['jade_array_flag', 'cloud_paper', 'starsilver_array_flag'], likes: ['formation'], dislikes: ['food'] },
   xiaoLinglong: { loves: ['spirit_jade', 'ember_ginseng'], likes: ['treasure'], dislikes: ['ore'] },
   yanHongluan: { loves: ['nine_nether_flame', 'blood_essence'], likes: ['pill'], dislikes: ['manual'] },
-  shiTiezhu: { loves: ['thunderwood_bark', 'ember_skewers'], likes: ['wood'], dislikes: ['treasure'] },
+  shiTiezhu: { loves: ['thunderwood_bark', 'ember_skewers', 'golden_silk_nanmu'], likes: ['wood'], dislikes: ['treasure'] },
 };
 
 const WANDERERS: CompanionDef[] = [

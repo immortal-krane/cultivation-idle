@@ -51,7 +51,10 @@ export function spotBlocker(state: GameState, regionId: string, i: number): stri
 /** How many times over a spot pays its action: SPOT_WORTH_SEC of doing it idle. */
 export function spotYield(actionId: string): number {
   const def = SKILL_ACTIONS[actionId];
-  return def ? Math.max(2, Math.round(SPOT_WORTH_SEC / def.intervalSec)) : 0;
+  if (!def) return 0;
+  // At least twice over, unless twice would be more than half a minute's work: the slowest plants
+  // of the upper levels pay once.
+  return Math.max(def.intervalSec * 2 <= 30 ? 2 : 1, Math.round(SPOT_WORTH_SEC / def.intervalSec));
 }
 
 /**

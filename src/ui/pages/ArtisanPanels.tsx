@@ -169,6 +169,22 @@ function PlotCard({ index }: { index: number }) {
   );
 }
 
+/** The crop list's folds, matching the level sections on every profession's page. */
+const CROP_BANDS: [number, number][] = [
+  [1, 20],
+  [21, 40],
+  [41, 60],
+  [61, 80],
+  [81, 99],
+];
+
+/** A crop's growing time: "45 min", "10 h 30 min". The upper crops take most of a real day. */
+function growthTime(min: number): string {
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60);
+  return min % 60 ? `${h} h ${min % 60} min` : `${h} h`;
+}
+
 export function FarmPanel() {
   const game = useGame();
   const s = game.state;
@@ -192,26 +208,45 @@ export function FarmPanel() {
 
       <section className="panel col">
         <h3>Crops</h3>
-        <div className="grid">
-          {CROPS.map((c) => {
-            const check = cropUnlocked(s, c);
-            return (
-              <div key={c.id} className={`card stack-1 ${check.ok ? '' : 'locked'}`}>
-                <strong>
-                  {c.icon} {c.name}
-                </strong>
-                <span className="faint text-xs">
-                  Lv {c.level} · {c.growthMin} min · yields {c.yield[0]}–{c.yield[1]} · {fmt(c.xp)} xp
+        {/* In the same twenty-level folds as every profession's recipes: twenty-one crops in one
+            grid was a wall, and the ones worth reading are the ones near your level. */}
+        {CROP_BANDS.map(([lo, hi]) => {
+          const crops = CROPS.filter((c) => c.level >= lo && c.level <= hi);
+          const open = crops.filter((c) => cropUnlocked(s, c).ok).length;
+          if (!crops.length) return null;
+          return (
+            <details key={lo} className="venue">
+              <summary>
+                <span className="venue-title">
+                  Levels {lo}&ndash;{hi}
                 </span>
-                <span className="faint text-xs">
-                  Seeds: {s.bank[c.seed] ?? 0} {ITEMS[c.seed].name}
+                <span className={`detail-2 ${open === 0 ? 'faint text-xs' : 'jade text-xs'}`}>
+                  {open === 0 ? `${crops.length} still out of reach` : `${open} of ${crops.length} open to you`}
                 </span>
-                {c.bonus && <span className="gold text-xs">{pct(c.bonus.chance)} chance of {ITEMS[c.bonus.itemId].name}</span>}
-                {!check.ok && <span className="danger-text text-xs">{check.reason}</span>}
+              </summary>
+              <div className="grid">
+                {crops.map((c) => {
+                  const check = cropUnlocked(s, c);
+                  return (
+                    <div key={c.id} className={`card stack-1 ${check.ok ? '' : 'locked'}`}>
+                      <strong>
+                        {c.icon} {c.name}
+                      </strong>
+                      <span className="faint text-xs">
+                        Lv {c.level} · {growthTime(c.growthMin)} · yields {c.yield[0]}–{c.yield[1]} · {fmt(c.xp)} xp
+                      </span>
+                      <span className="faint text-xs">
+                        Seeds: {s.bank[c.seed] ?? 0} {ITEMS[c.seed].name}
+                      </span>
+                      {c.bonus && <span className="gold text-xs">{pct(c.bonus.chance)} chance of {ITEMS[c.bonus.itemId].name}</span>}
+                      {!check.ok && <span className="danger-text text-xs">{check.reason}</span>}
+                    </div>
+                  );
+                })}
               </div>
-            );
-          })}
-        </div>
+            </details>
+          );
+        })}
       </section>
     </>
   );

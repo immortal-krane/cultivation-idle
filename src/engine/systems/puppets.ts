@@ -35,6 +35,7 @@ export function installWorker(g: GameContext, slot: number, itemId: string): boo
   w.progressSec = 0;
   if (w.actionId && !def.skills?.includes(SKILL_ACTIONS[w.actionId]?.skill)) w.actionId = null;
   g.log(`The ${def.name} clatters to life in your workshop.`, 'success');
+  g.invalidate();
   return true;
 }
 
@@ -44,6 +45,7 @@ export function removeWorker(g: GameContext, slot: number): void {
   addItem(g.state, w.puppet, 1);
   w.puppet = null;
   w.progressSec = 0;
+  g.invalidate();
 }
 
 /** Actions a worker puppet may be set to: gathering actions its skills cover. */
@@ -85,7 +87,13 @@ export function activeCombatPuppet(state: GameState): PuppetDef | null {
 
 export function puppetModifierSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
   const p = activeCombatPuppet(state);
-  return p?.modifiers ? [{ source: p.name, modifiers: p.modifiers }] : [];
+  const out = p?.modifiers ? [{ source: p.name, modifiers: p.modifiers }] : [];
+  // A worker that tends the fields does so from its slot, whatever it has been set to gather.
+  for (let i = 0; i < workerSlotCount(state); i++) {
+    const w = PUPPET_BY_ITEM[state.puppets.workers[i]?.puppet ?? ''];
+    if (w?.kind === 'worker' && w.modifiers) out.push({ source: w.name, modifiers: w.modifiers });
+  }
+  return out;
 }
 
 export function tickPuppets(g: GameContext, dt: number): void {

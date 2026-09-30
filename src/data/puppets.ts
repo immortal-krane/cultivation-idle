@@ -11,7 +11,7 @@ export interface PuppetDef {
   speed?: number;
   /** Worker: skills it can perform. */
   skills?: SkillId[];
-  /** Combat: bonuses while installed. */
+  /** Bonuses while installed: a combat puppet's in the fight, a worker's (tending the fields) from its slot. */
   modifiers?: Modifier[];
   /** Combat: fraction of your attack per strike. */
   combatPower?: number;
@@ -29,6 +29,13 @@ export const PUPPETS: PuppetDef[] = [
   { id: 'bladePuppet', name: 'Thousand-Blade Puppet', icon: '🗡️', kind: 'combat', modifiers: [{ key: 'attackPct', value: 5 }], combatPower: 0.5, sellPrice: 6000, description: 'Twelve arms, twelve blades, no hesitation.' },
   { id: 'starIronWorker', name: 'Star Iron Worker Puppet', icon: '🌠', kind: 'worker', speed: 1, skills: ALL_GATHERING, sellPrice: 20000, description: 'As skilled as a living disciple, and it does not ask for a stipend.' },
   { id: 'heavenlyGeneral', name: 'Heavenly General Puppet', icon: '🪖', kind: 'combat', modifiers: [{ key: 'attackPct', value: 10 }, { key: 'physiqueFlat', value: 60 }], combatPower: 0.9, sellPrice: 60000, description: 'Built in the image of a general of heaven. Its halberd splits boulders.' },
+  // The upper levels (docs/SPEC.md, "Every profession to 99"). No worker is faster than your own
+  // hands: the new ones also tend the spirit fields while they work.
+  { id: 'ironBloodWarden', name: 'Iron-Blood Warden Puppet', icon: '🛡️', kind: 'combat', modifiers: [{ key: 'maxHpPct', value: 8 }, { key: 'attackPct', value: 4 }], combatPower: 0.7, sellPrice: 14000, description: 'Lacquered in blood maple, and it does not step back.' },
+  { id: 'cloudTending', name: 'Cloud-Tending Worker Puppet', icon: '🌥️', kind: 'worker', speed: 1, skills: ALL_GATHERING, modifiers: [{ key: 'farmingSpeedPct', value: 10 }], sellPrice: 70000, description: 'Works the wilds as well as you do, and waters the fields on its way past.' },
+  { id: 'nineDragon', name: 'Nine-Dragon War Puppet', icon: '🐉', kind: 'combat', modifiers: [{ key: 'attackPct', value: 12 }, { key: 'maxHpPct', value: 8 }], combatPower: 1.2, sellPrice: 150000, description: 'Nine dragons carved down its spine, and each one bites.' },
+  { id: 'myriadHands', name: 'Myriad-Hands Worker Puppet', icon: '🙌', kind: 'worker', speed: 1, skills: ALL_GATHERING, modifiers: [{ key: 'farmingSpeedPct', value: 20 }], sellPrice: 400000, description: 'A hundred small hands. Half of them gather, and the other half weed.' },
+  { id: 'heavenSplitting', name: 'Heaven-Splitting Colossus', icon: '🗿', kind: 'combat', modifiers: [{ key: 'attackPct', value: 16 }, { key: 'maxHpPct', value: 12 }, { key: 'critChancePct', value: 3 }], combatPower: 1.6, sellPrice: 900000, description: 'Built from a stone that once mended the sky. It is not gentle with anything else.' },
 ];
 
 export const PUPPET_BY_ID: Record<string, PuppetDef> = Object.fromEntries(PUPPETS.map((p) => [p.id, p]));

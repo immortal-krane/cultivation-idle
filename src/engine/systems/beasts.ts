@@ -184,9 +184,14 @@ export function beastModifierSources(state: GameState): { source: string; modifi
   }));
 }
 
-/** Fraction of your attack a companion deals per strike. */
+/**
+ * Fraction of your attack a companion deals per strike. The first fifty levels are worth what they
+ * always were (0.5 to 1.5 times the species' power); the fifty above add half as much again, so a
+ * level-99 beast strikes about twice as hard as a hatchling's parent at 50 rather than four times.
+ */
 export function companionPower(state: GameState, beast: BeastInstance): number {
-  return BEAST_BY_ID[beast.species].combatPower * (0.5 + beastLevel(state, beast) / 50);
+  const level = beastLevel(state, beast);
+  return BEAST_BY_ID[beast.species].combatPower * (0.5 + Math.min(level, 50) / 50 + Math.max(0, level - 50) / 100);
 }
 
 export function onCompanionKill(g: GameContext, m: MonsterDef): void {

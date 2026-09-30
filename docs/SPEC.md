@@ -33,6 +33,7 @@ are written by `npm run balance` and `npm run pacing`, not by hand.
   - M19 — Walking the world (third person)
   - The redesign: a richer ink-wash game
   - Many bodies, and Facing the Wall (2026-09-29)
+  - Every profession to 99 (2026-09-30)
 - **Part 3 - Running the game**
   - Deploying Ascendant Dao (web + phone)
   - Cloud accounts (Supabase)
@@ -2948,7 +2949,7 @@ Until a piece exists, the game draws its own stand-in, so the rollout does not w
 
 - **Faces** (src/fonts.css): Cinzel, Alegreya Sans and Ma Shan Zheng, all served from the game's
   own origin. The brush face is cut to the characters the source uses (`npm run fonts`,
-  scripts/build-fonts.mjs, 111 characters, 45 KB); scripts/build-fonts.test.ts fails if a
+  scripts/build-fonts.mjs, 196 characters, 80 KB as of 2026-09-30); scripts/build-fonts.test.ts fails if a
   character is added without re-cutting it. The Chinese labels all live in src/ui/han.ts.
 - **The kit** (`npm run art` now builds art/ui, art/headers, art/skills, art/techniques): each
   piece is handed to the stylesheet as `--ui-<name>` on `<html>` (src/ui/art/gameArt.ts,
@@ -3175,6 +3176,66 @@ slowly, a core disciple of one root fast. They no longer copy your strength. A v
 stones for the realm of whoever you beat, and the week's war chest for the strongest foe beaten, so a
 cultivator far above the war earns what beating outer disciples is worth. The war panel shows each
 opponent's realm and combat power, with the side-by-side comparison.
+
+## Every profession to 99 (2026-09-30)
+
+The owner found almost nothing in the professions past level 60: one herb and one ore between 61
+and 80, nothing at all from 81 to 99, and Beast Taming stopping at 40. Every profession can reach
+99 (the cap is 20, 35, 50, 65, 80, 90 and 99 for Grades 1 to 7), so the top third of every one was
+empty. They asked for three to five things in every twenty levels, for Woodcutting to have sections
+like Herb Gathering, and said to ask as many questions as needed. Their answers are below each part.
+
+**What was added** (src/data/skills.ts, items.ts, farming.ts, formations.ts, puppets.ts, beasts.ts,
+divination.ts):
+
+- **37 gathered materials:** 10 herbs (Moonshadow Grass to the Immortal Peach Blossom), 12 ores
+  (Spirit Cinnabar to the Sky-Mending Stone) and 15 woods (Peachwood to World Tree Heartwood).
+- **16 divination readings:** the planets, the Northern Dipper, the three enclosures, a guest star,
+  the broom star and the Face of Heaven, with two star materials (Starlight Essence, Star Marrow).
+- **72 craft recipes** that use them: talismans (and three new papers and a cinnabar ink), six
+  formation discs (Five Elements Harvest to the Zhou Tian Star Array), dishes, beast feeds, puppets
+  and their parts, pills (a Spirit Severing Pill and a Void Crossing Pill for the two breakthroughs
+  that had none), and refining stones from the new ores.
+- **9 crops**, one for each new herb that can be planted. The longest takes ten and a half hours.
+- Every profession now has three to five things in each of 1-20, 21-40, 41-60, 61-80 and 81-99
+  (src/data/professions.test.ts holds it).
+
+**How the numbers were set.** Interval, xp and worth follow the curves of the existing recipes and
+continue them past 63; a craft's output is worth 1.25 times its inputs. Gathering pays a little
+under hunting for its realm (about 136 stones a second at level 90 against hunting's 140). The
+market wage test still passes. High recipes use only ingredients already off the shelves, because a
+market hides anything the highest recipe using it needs: Dew Lotus in a level-90 dish would have
+emptied every stall of it. Two old recipes asked for Qi Refining at level 36, a level Qi Refining
+cannot reach (cap 35); they now ask for Foundation Establishment.
+
+**Sections.** Every profession's recipes are in the same twenty-level folds, even short ones, and the
+top fold reads 81-99. The farm's crop list is folded the same way. Owner's answer: level sections.
+
+**Where it grows.** Gathering still works anywhere. The new materials also grow at the spots of
+their regions in the walk, which now has 24 spots a region (it had 16, which could not hold them),
+and a spot of the slowest plants pays once rather than twice so none is more than half a minute of
+work. Owner's answer: anywhere, as now.
+
+**What they are for.** Every new material feeds at least one new recipe; the old recipes kept their
+costs. They also reach auctions (eight lots), companions' gifts (seven now love one), two secret
+realms and the Heaven-Devouring Kun's hoard. Owner's answer: new recipes use them.
+
+**Beasts to 99.** A beast grows as far as its tamer's Beast Taming level, to 99 (it stopped at 50),
+through two new stages, Ancient at 60 and Divine at 80. A companion's strike grows half as fast above
+50, so a level-99 beast hits about twice as hard as at 50. Four new species: the Three-Legged Moon
+Toad (58), the Kun-Peng Hatchling (70), the Vermilion Phoenix Chick (82) and the Azure Dragon Whelp
+(94), with eggs from high-realm monsters (the high-realm monsters now carry extra drops too).
+Owner's answer: cap 99 and new beasts.
+
+**The twenty-eight mansions.** The twelve missing lunar mansions, three to each quarter of the sky,
+at levels 74 to 99. What attuning costs now comes from a mansion's level in twenties, which is
+exactly what the sixteen old ones cost. Owner's answer: add the 12.
+
+**Puppets.** No worker is faster than your own hands. The two new workers (73 and 90) also tend the
+fields from their slot (+10% and +20% growth speed), and three new war puppets fight at 0.7, 1.2
+and 1.6 of your attack. Owner's answer: 1x at most.
+
+**Icons** are emoji like every other item. Owner's answer: emoji, item art later.
 
 ---
 

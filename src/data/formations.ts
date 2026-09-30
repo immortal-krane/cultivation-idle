@@ -21,6 +21,14 @@ const list: FormationDef[] = [
     { id: 'tribulationWarding', name: 'Tribulation Warding Array', icon: '🌩️', description: 'A lightning rod the size of a mountain.', modifiers: [{ key: 'tribulationResistPct', value: 15 }], upkeepPerHour: 1200 },
     { id: 'greaterGathering', name: 'Greater Spirit Gathering Array', icon: '💠', description: 'Qi so dense it condenses into dew on the walls.', modifiers: [{ key: 'cultivationPct', value: 20 }], upkeepPerHour: 1500 },
     { id: 'heavensFavour', name: 'Heaven’s Favour Array', icon: '🌟', description: 'Bends fate itself a hair toward its master.', modifiers: [{ key: 'luckFlat', value: 8 }, { key: 'opportunityChancePct', value: 20 }], upkeepPerHour: 8000 },
+    // The upper levels (docs/SPEC.md, "Every profession to 99"). Upkeep stays a small share of what a
+    // cultivator of the rank earns in an hour of hunting.
+    { id: 'fiveElementsHarvest', name: 'Five Elements Harvest Array', icon: '🌾', description: 'The five qi of the land lean toward whatever you are gathering.', modifiers: [{ key: 'gatherYieldPct', value: 15 }], upkeepPerHour: 10000 },
+    { id: 'ninePalaces', name: 'Nine Palaces Refining Array', icon: '🔲', description: 'Nine squares of heat and stillness around the furnace. Less is wasted, more comes out right.', modifiers: [{ key: 'craftQualityFlat', value: 6 }, { key: 'preserveChancePct', value: 5 }], upkeepPerHour: 14000 },
+    { id: 'heavenEarthGathering', name: 'Heaven and Earth Great Gathering Array', icon: '🌐', description: 'Draws qi from the sky and the ground at once. The abode is never quite dry of it.', modifiers: [{ key: 'cultivationPct', value: 30 }], upkeepPerHour: 24000 },
+    { id: 'heartGuarding', name: 'Heart-Guarding Array', icon: '💮', description: 'A ring of bodhi leaves and star iron that demons do not like to cross.', modifiers: [{ key: 'heartDemonResist', value: 20 }, { key: 'stabilityPct', value: 15 }], upkeepPerHour: 40000 },
+    { id: 'longevity', name: 'Longevity Array', icon: '⏳', description: 'Time moves a little slower for whoever sits at its centre.', modifiers: [{ key: 'lifespanFlat', value: 25 }], upkeepPerHour: 60000 },
+    { id: 'zhouTianStar', name: 'Zhou Tian Star Array', icon: '✴️', description: 'The whole sky turned into an array, with you at its pole.', modifiers: [{ key: 'cultivationPct', value: 40 }, { key: 'insightPct', value: 15 }], upkeepPerHour: 120000 },
 ];
 
 export const FORMATIONS: Record<string, FormationDef> = Object.fromEntries(list.map((f) => [f.id, f]));

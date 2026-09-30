@@ -738,7 +738,11 @@ for (const m of monsters) {
 
 // The ranks above Core Formation, which had no enemies at all until M19. Pushed before the record
 // is built, for the same reason the technique ladder is.
-monsters.push(...highRealmMonsters());
+// Their extra drops (beast eggs, at the top of Beast Taming) are attached here, since they arrive
+// after the loop above.
+const highMonsters = highRealmMonsters();
+for (const m of highMonsters) m.loot.push(...(EXTRA_LOOT[m.id] ?? []));
+monsters.push(...highMonsters);
 
 export const MONSTERS: Record<string, MonsterDef> = Object.fromEntries(monsters.map((m) => [m.id, m]));
 

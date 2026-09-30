@@ -67,20 +67,14 @@ export function SkillPage({ skill }: { skill: SkillId }) {
       {skill === 'puppetry' && <PuppetPanel />}
       {skill === 'divination' && <DivinationPanel />}
 
-      {/* A short list is not a wall, and folding it costs more room than it saves: Beast Taming
-          went from 634px to 757px behind folds before this exemption. */}
-      {actionsForSkill(skill).length <= FOLD_FROM ? (
-        <div className="grid">
-          {actionsForSkill(skill).map((a) => (
-            <ActionCard key={a.id} skill={skill} action={a} />
-          ))}
-        </div>
-      ) : (
-        bandsFor(actionsForSkill(skill), level).map((band) => (
+      {/* Every profession in the same level sections, so each page reads the same way (the owner
+          asked for Woodcutting to look like Herb Gathering). Short lists were once shown whole; since
+          every profession runs to 99 none is short. */}
+      {bandsFor(actionsForSkill(skill), level).map((band) => (
         <details key={band.floor} className="panel venue mb-3">
           <summary>
             <span className="venue-title">
-              Levels {band.floor + 1}&ndash;{band.floor + BAND_SIZE}
+              Levels {band.floor + 1}&ndash;{Math.min(MAX_SKILL_LEVEL, band.floor + BAND_SIZE)}
               {band.here && <span className="fold-here"> you are here</span>}
             </span>
             <span className={`detail-2 ${band.available === 0 ? 'faint text-xs' : 'jade text-xs'}`}>
@@ -94,17 +88,16 @@ export function SkillPage({ skill }: { skill: SkillId }) {
               <ActionCard key={a.id} skill={skill} action={a} />
             ))}
           </div>
-          </details>
-        ))
-      )}
+        </details>
+      ))}
     </div>
   );
 }
 
 /** Levels per fold. Twenty is one realm's worth of cap at the low end and a readable group at the top. */
 const BAND_SIZE = 20;
-/** Below this many recipes a page is short enough to show whole. */
-const FOLD_FROM = 6;
+/** The last level any profession reaches, so the top fold reads 81–99 rather than 81–100. */
+const MAX_SKILL_LEVEL = 99;
 
 interface Band {
   /** Lowest level in the band, minus one — so the label reads 1–20, 21–40. */

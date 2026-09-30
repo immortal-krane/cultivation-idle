@@ -18,8 +18,8 @@ import type { ItemQty } from './types';
 
 /** In-game days a picked spot takes to grow back. */
 export const SPOT_REGROW_DAYS = 3;
-/** Gathering spots in each region. */
-export const SPOTS_PER_REGION = 16;
+/** Gathering spots in each region. Twenty-four since every profession runs to 99: sixteen could not hold what grows there. */
+export const SPOTS_PER_REGION = 24;
 /** A spot picked by hand is worth this many seconds of gathering the same thing idle. */
 export const SPOT_WORTH_SEC = 20;
 
@@ -29,14 +29,14 @@ export const SPOT_WORTH_SEC = 20;
  * the commonest.
  */
 export const GATHER_BY_REGION: Record<string, string[]> = {
-  azureFoothills: ['gather_spirit_grass', 'cut_spirit_wood', 'mine_copper', 'gather_dew_lotus', 'mine_iron', 'gather_jade_ginseng', 'mine_spirit_jade', 'cut_cloud_pine'],
-  blackwindMarsh: ['gather_bloodvine', 'cut_ironwood', 'gather_spirit_grass', 'mine_iron', 'gather_dew_lotus', 'mine_spirit_vein', 'cut_spirit_wood'],
-  emberWastes: ['gather_flame_lily', 'mine_scorch_iron', 'cut_ember_wood', 'mine_black_iron', 'gather_earth_marrow', 'mine_earth_marrow', 'gather_ember_ginseng'],
-  frostpeak: ['gather_frost_orchid', 'cut_frost_pine', 'mine_frost_jade', 'cut_cloud_pine', 'mine_thunder_crystal', 'gather_thunderwood', 'gather_snow_lotus'],
-  leviathanCoast: ['gather_dew_lotus', 'cut_ironwood', 'mine_spirit_vein', 'gather_dragon_blood', 'mine_golden_essence', 'mine_spirit_jade'],
-  soulValley: ['gather_soul_orchid', 'mine_spirit_jade', 'gather_earth_marrow', 'cut_cloud_pine', 'mine_earth_marrow', 'mine_spirit_vein'],
-  venomJungle: ['gather_jade_ginseng', 'cut_ironwood', 'gather_bloodvine', 'cut_spirit_wood', 'gather_thunderwood', 'mine_spirit_jade'],
-  fallenBattlefield: ['mine_black_iron', 'mine_thunder_crystal', 'gather_dragon_blood', 'mine_golden_essence', 'cut_ember_wood', 'gather_soul_orchid'],
+  azureFoothills: ['gather_spirit_grass', 'cut_spirit_wood', 'mine_copper', 'gather_dew_lotus', 'mine_iron', 'gather_jade_ginseng', 'mine_spirit_jade', 'cut_cloud_pine', 'gather_immortal_peach_blossom', 'mine_sky_mending_stone', 'cut_peach_wood', 'cut_world_tree_heartwood'],
+  blackwindMarsh: ['gather_bloodvine', 'cut_ironwood', 'gather_spirit_grass', 'mine_iron', 'gather_dew_lotus', 'mine_spirit_vein', 'cut_spirit_wood', 'cut_blood_maple'],
+  emberWastes: ['gather_flame_lily', 'mine_scorch_iron', 'cut_ember_wood', 'mine_black_iron', 'gather_earth_marrow', 'mine_earth_marrow', 'gather_ember_ginseng', 'gather_sunfire_chrysanthemum', 'mine_cinnabar', 'mine_sun_gold', 'cut_phoenix_parasol'],
+  frostpeak: ['gather_frost_orchid', 'cut_frost_pine', 'mine_frost_jade', 'cut_cloud_pine', 'mine_thunder_crystal', 'gather_thunderwood', 'gather_snow_lotus', 'gather_starlight_dew_grass', 'mine_starsilver_ore', 'mine_moonsilver', 'mine_eternal_frost_iron', 'cut_lightning_jujube', 'cut_heaven_reaching_pine', 'cut_moon_laurel'],
+  leviathanCoast: ['gather_dew_lotus', 'cut_ironwood', 'mine_spirit_vein', 'gather_dragon_blood', 'mine_golden_essence', 'mine_spirit_jade', 'gather_blood_jade_ginseng', 'mine_dragonvein_jade', 'cut_dragon_blood_tree', 'cut_fusang_wood'],
+  soulValley: ['gather_soul_orchid', 'mine_spirit_jade', 'gather_earth_marrow', 'cut_cloud_pine', 'mine_earth_marrow', 'mine_spirit_vein', 'gather_moonshadow_grass', 'gather_bodhi_leaf', 'mine_primordial_crystal', 'mine_chaos_crystal', 'cut_ghost_willow', 'cut_soul_nurturing_wood', 'cut_jianmu_branch'],
+  venomJungle: ['gather_jade_ginseng', 'cut_ironwood', 'gather_bloodvine', 'cut_spirit_wood', 'gather_thunderwood', 'mine_spirit_jade', 'gather_purple_lingzhi', 'mine_violet_gold_ore', 'cut_purple_bamboo', 'cut_golden_silk_nanmu', 'gather_nine_leaf_clover'],
+  fallenBattlefield: ['mine_black_iron', 'mine_thunder_crystal', 'gather_dragon_blood', 'mine_golden_essence', 'cut_ember_wood', 'gather_soul_orchid', 'gather_coiling_dragon_root', 'gather_tribulation_lotus', 'mine_nether_iron', 'mine_starfall_iron', 'cut_iron_blood_cypress'],
 };
 
 /**
