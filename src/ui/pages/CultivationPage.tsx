@@ -27,7 +27,7 @@ import {
 import { isBreakthroughOnly } from '../../engine/systems/inventory';
 import { deathAge, effectiveLifespan } from '../../engine/systems/legacy';
 import { effectiveLuck } from '../../engine/systems/luck';
-import { estimateTribulation, tribulationSupplies } from '../../engine/systems/tribulation';
+import { estimateTribulation, tribulationNeeds } from '../../engine/systems/tribulation';
 import { ACUPOINTS, ASSAULT_DIVERT, MAJOR_ACUPOINTS } from '../../data/cycles';
 import { RealmEmblem } from '../art/Art';
 import { BodyMap } from '../BodyMap';
@@ -283,6 +283,7 @@ function BreakthroughPanel() {
   const toggle = (id: string) => setSelected(active.includes(id) ? active.filter((x) => x !== id) : [...active, id]);
   const trib = next.tribulation;
   const estimate = trib ? estimateTribulation(game, next.index) : null;
+  const needs = trib ? tribulationNeeds(game, next.index) : null;
 
   return (
     <section className="panel col" style={{ borderColor: 'var(--violet)' }}>
@@ -323,7 +324,9 @@ function BreakthroughPanel() {
       {trib && estimate && (
         <div className="panel col" style={{ background: 'var(--bg-2)' }}>
           <strong className="warning-text">⚡ Heavenly Lightning Tribulation, {trib.bolts} bolts{trib.heartDemon ? ' + Heart Demon' : ''}</strong>
-          <div className="kv detail-3">
+          {/* Standard shows chances (src/data/detail.ts), and your odds of surviving heaven are the one
+              chance on this page that matters most. They were Full-only. */}
+          <div className="kv detail-2">
             <span>Estimated survival (lightning)</span>
             <span className={estimate.lightning < 0.5 ? 'danger-text' : 'jade'}>{pct(estimate.lightning)}</span>
             {trib.heartDemon && (
@@ -333,13 +336,33 @@ function BreakthroughPanel() {
               </>
             )}
             <span>Warding talismans</span>
-            <span>{tribulationSupplies(s).talismans}</span>
+            <span className={needs && needs.talismans < needs.bolts ? 'warning-text' : ''}>
+              {needs ? `${Math.min(needs.talismans, needs.bolts)} of ${needs.bolts} bolts` : '—'}
+            </span>
+            <span>Tribulation resistance</span>
+            <span>{needs ? `${needs.resistNow}%` : '—'}</span>
             <span>Healing between bolts</span>
             <span>{s.autoHeal.itemId ? `${ITEMS[s.autoHeal.itemId].name} ×${s.bank[s.autoHeal.itemId] ?? 0}` : 'None set (Combat page)'}</span>
           </div>
+          {/* What the storm wants, in one sentence: the later tribulations are passed by stacking
+              resistance, and nothing used to say how much (docs/SPEC.md, "Tribulations with odds"). */}
+          {needs && needs.resistForSure === 0 && estimate.lightning >= 0.9 && (
+            <div className="jade text-sm">Your preparation should carry you through almost any storm heaven sends.</div>
+          )}
+          {needs && needs.resistForSure !== null && needs.resistForSure > 0 && (
+            <div className="warning-text text-sm">
+              About {needs.resistForSure}% tribulation resistance would make the lightning near certain. You have {needs.resistNow}%.
+            </div>
+          )}
+          {needs && needs.resistForSure === null && (
+            <div className="danger-text text-sm">
+              Resistance alone cannot carry this storm: bring more vitality, a warding talisman for every bolt and stronger healing.
+            </div>
+          )}
           <div className="faint text-xs">
-            Prepare with Thunder-Warding Pills, Lightning Warding Talismans, a Thunderwood Charm, the Dao of Lightning and healing pills. Your
-            current vitality is what you enter with.
+            Heaven&rsquo;s anger differs from storm to storm, and luck tilts it. Resistance comes from Thunder-Warding Pills, the Tribulation
+            Warding Array, a Thunderwood or high charm, the Hairy Head mansion, Heaven-Sheltering Talismans and Tribulation Lotus Pills. The heart
+            demon answers to Dao Heart, Heart-Calming Pills and Heart-Mirror Talismans. Your current vitality is what you enter with.
           </div>
         </div>
       )}

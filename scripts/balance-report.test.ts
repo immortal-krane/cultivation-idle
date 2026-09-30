@@ -26,7 +26,7 @@ describe.skipIf(!RUN)('balance report', () => {
       'pushes Dao bottlenecks when a realm requires insight, waits out injuries, and attempts each breakthrough once stabilized at the peak.',
       '',
       '- **meditation** — starter gear, no pills: the slowest reasonable path.',
-      '- **prepared** — realm gear; every attempt brings the realm’s breakthrough pills, and tribulations get 5 warding talismans, a Thunder-Warding Pill and healing pills.',
+      '- **prepared** — realm gear; every attempt brings the realm’s breakthrough pills, and tribulations get a warding talisman for every bolt, a Thunder-Warding Pill, healing and the tribulation-resistance supplies the realm can make.',
       '',
       `Design targets are cumulative hours from GAME_DESIGN §4.1. Up to ${hours} simulated hours per run.`,
     ];
@@ -58,7 +58,7 @@ describe.skipIf(!RUN)('balance report', () => {
       '',
       '## Tribulations: survival odds at the previous realm’s peak',
       '',
-      'Overall success (lightning and, where present, the heart demon). **Bare** = starter gear. **Geared** = realm gear only. **Supplied** = realm gear, a Thunder-Warding Pill and 5 Lightning Warding Talismans, no healing pills. **Full** = supplied plus auto-healing pills (at most 3 per tribulation).',
+      'Overall success (lightning and, where present, the heart demon). **Bare** = starter gear. **Geared** = realm gear only. **Supplied** = realm gear, a Thunder-Warding Pill and a Lightning Warding Talisman for every bolt, no healing. **Full** = supplied plus the realm’s healing (at most 3 per tribulation) and the supplies it can make: for the lightning the Heaven-Sheltering Talisman (from Nascent Soul) and Tribulation Lotus Pill (from Void Refinement), for the heart demon the Heart-Calming Pill (from Core Formation) and Heart-Mirror Talisman (from Nascent Soul). Every storm also rolls heaven’s wrath, tilted by luck, so these are odds rather than certainties.',
       '',
       '| Tribulation | Bare | Geared | Supplied | Full |',
       '|---|---|---|---|---|',

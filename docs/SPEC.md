@@ -34,6 +34,7 @@ are written by `npm run balance` and `npm run pacing`, not by hand.
   - The redesign: a richer ink-wash game
   - Many bodies, and Facing the Wall (2026-09-29)
   - Every profession to 99 (2026-09-30)
+  - Tribulations with odds (2026-09-30)
 - **Part 3 - Running the game**
   - Deploying Ascendant Dao (web + phone)
   - Cloud accounts (Supabase)
@@ -3236,6 +3237,38 @@ fields from their slot (+10% and +20% growth speed), and three new war puppets f
 and 1.6 of your attack. Owner's answer: 1x at most.
 
 **Icons** are emoji like every other item. Owner's answer: emoji, item art later.
+
+## Tribulations with odds (2026-09-30)
+
+The balance report said every tribulation from Void Refinement up was 0% even when fully prepared.
+Measured properly, that was two faults in the report and two in the game.
+
+**The report** (src/engine/balance/sim.ts). Its prepared bot brought five warding talismans to every
+storm, whatever the bolts (up to 83), and its healing ran out at Spirit Severing, so it went into
+every later tribulation with none. Now it brings a talisman for every bolt, the realm's healing
+(including the heals of the upper professions), the Thunder-Warding Pill, and what the realm can make
+against the lightning (Heaven-Sheltering Talisman, Tribulation Lotus Pill) and the heart demon
+(Heart-Calming Pill, Heart-Mirror Talisman). Fully prepared, every tribulation to Dao Ancestor is
+97-100%.
+
+**All or nothing.** Each bolt swung only 15% either way, and thirty-odd bolts averaged that away, so
+every tribulation was 0% or 100% a few points of preparation either side of a cliff. Now each storm
+rolls heaven's wrath once, 0.6 to 1.3 times its strength, tilted by luck (`WRATH_MIN`, `WRATH_MAX` in
+engine/systems/tribulation.ts); the per-bolt swing is 5%. Clearing a storm's expected strength is
+roughly a coin toss, clearing it by a fifth near certain. Owner's answer: real odds.
+
+**The first wall.** Realm gear alone was 0% at Core Formation, and one Thunder-Warding Pill and five
+talismans made it 100%. Gear alone is now 43% at Core Formation and 32% at Nascent Soul (its lightning
+620, was 700), and preparation takes both close to certain. Owner's answer: some chance.
+
+**Saying what is needed.** The later storms are passed by stacking tribulation resistance (about 35%
+at Body Integration, 45% at Great Ascension, 55-65% above), and nothing said so. The breakthrough panel
+now shows talismans against bolts ("18 of 18 bolts"), your resistance, and one sentence:
+"About 45% tribulation resistance would make the lightning near certain. You have 12%" (`tribulationNeeds`),
+or that resistance alone cannot carry it, or that you are ready. Its figures show from Standard detail
+up (they were Everything only). Owner's answer: keep the demand, and say so.
+
+Held by src/engine/tribulation.test.ts.
 
 ---
 

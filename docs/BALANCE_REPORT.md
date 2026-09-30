@@ -1,12 +1,12 @@
 # Balance Report
 
-Generated 2026-09-30T18:29:33.747Z by `npm run balance` (1 s simulating).
+Generated 2026-09-30T19:48:55.829Z by `npm run balance` (1 s simulating).
 
 Bot: human-grade root (3 roots at purity 60), Azure Wood Scripture, no formations or abode. It meditates on the best route,
 pushes Dao bottlenecks when a realm requires insight, waits out injuries, and attempts each breakthrough once stabilized at the peak.
 
 - **meditation** — starter gear, no pills: the slowest reasonable path.
-- **prepared** — realm gear; every attempt brings the realm’s breakthrough pills, and tribulations get 5 warding talismans, a Thunder-Warding Pill and healing pills.
+- **prepared** — realm gear; every attempt brings the realm’s breakthrough pills, and tribulations get a warding talisman for every bolt, a Thunder-Warding Pill, healing and the tribulation-resistance supplies the realm can make.
 
 Design targets are cumulative hours from GAME_DESIGN §4.1. Up to 40 simulated hours per run.
 
@@ -16,14 +16,14 @@ Design targets are cumulative hours from GAME_DESIGN §4.1. Up to 40 simulated h
 |---|---|---|---|---|---|
 | Qi Refining | 10 min | 16 min | 16 min | 16 min | ×1.60 |
 | Foundation Establishment | 1.7 h | 2.1 h | 1.2 h | 2.1 h | ×1.23 |
-| Core Formation | 7.7 h | — | — | — | — |
+| Core Formation | 7.7 h | — | 8.0 h | — | — |
 | Nascent Soul | 27.7 h | — | — | — | — |
 
 | Seed | Reached | Breakthroughs tried | Failed | Tribulations survived / failed | Items used | Dao attempts | Final state |
 |---|---|---|---|---|---|---|---|
-| 1 | Grade 3 · Foundation Establishment, Level 9 (40.0 h) | 83 | 71 | 0 / 10 | 0 | 1 | meditate · accumulate 0% · turbulence 2 · deviations 7 · Dao Heart 50 · buffs: Meridian Injury · Dao: wood L1 (100%); lightning L0 (100%) |
-| 2 | Grade 3 · Foundation Establishment, Level 9 (40.0 h) | 93 | 82 | 0 / 9 | 0 | 1 | meditate · stabilize 100% · turbulence 1 · deviations 6 · Dao Heart 50 · buffs: Grievous Injury · Dao: wood L1 (100%); lightning L0 (100%) |
-| 3 | Grade 3 · Foundation Establishment, Level 9 (40.0 h) | 118 | 109 | 0 / 7 | 0 | 1 | meditate · stabilize 100% · turbulence 2 · deviations 3 · Dao Heart 50 · buffs: Grievous Injury · Dao: wood L1 (100%); lightning L0 (100%) |
+| 1 | Grade 3 · Foundation Establishment, Level 9 (40.0 h) | 83 | 70 | 0 / 11 | 0 | 1 | meditate · stabilize 100% · turbulence 2 · deviations 5 · Dao Heart 50 · buffs: Grievous Injury · Dao: wood L1 (100%); lightning L0 (100%) |
+| 2 | Grade 4 · Core Formation, Peak Stage (40.0 h) | 13 | 9 | 1 / 1 | 0 | 3 | meditate · accumulate 0% · turbulence 1 · deviations 1 · Dao Heart 50 · buffs: none · Dao: wood L3 (5%); lightning L0 (100%) |
+| 3 | Grade 3 · Foundation Establishment, Level 9 (40.0 h) | 113 | 104 | 0 / 7 | 0 | 1 | meditate · accumulate 0% · turbulence 2 · deviations 5 · Dao Heart 50 · buffs: Meridian Injury · Dao: wood L1 (100%); lightning L0 (100%) |
 
 ## Time to reach each realm — prepared
 
@@ -32,13 +32,13 @@ Design targets are cumulative hours from GAME_DESIGN §4.1. Up to 40 simulated h
 | Qi Refining | 10 min | 16 min | 16 min | 16 min | ×1.60 |
 | Foundation Establishment | 1.7 h | 1.2 h | 1.2 h | 1.2 h | ×0.73 |
 | Core Formation | 7.7 h | 3.5 h | 3.5 h | 3.5 h | ×0.46 |
-| Nascent Soul | 27.7 h | 25.6 h | 24.9 h | 23.7 h | ×0.90 |
+| Nascent Soul | 27.7 h | 25.4 h | 25.2 h | 25.1 h | ×0.91 |
 
 | Seed | Reached | Breakthroughs tried | Failed | Tribulations survived / failed | Items used | Dao attempts | Final state |
 |---|---|---|---|---|---|---|---|
-| 1 | Grade 5 · Nascent Soul, Early Stage (25.6 h) | 5 | 0 | 2 / 1 | 68 | 3 | meditate · settle 3% · turbulence 2 · deviations 0 · Dao Heart 46 · buffs: Thunder Warding, Heart Demon, Unsettled Realm · Dao: wood L3 (7%); lightning L0 (100%) |
-| 2 | Grade 5 · Nascent Soul, Early Stage (24.9 h) | 4 | 0 | 2 / 0 | 52 | 3 | meditate · settle 2% · turbulence 0 · deviations 0 · Dao Heart 46 · buffs: Thunder Warding, Heart Demon, Unsettled Realm · Dao: wood L3 (3%); lightning L0 (100%) |
-| 3 | Grade 5 · Nascent Soul, Early Stage (23.7 h) | 4 | 0 | 2 / 0 | 52 | 3 | meditate · settle 3% · turbulence 2 · deviations 0 · Dao Heart 46 · buffs: Thunder Warding, Heart Demon, Unsettled Realm · Dao: wood L3 (3%); lightning L0 (100%) |
+| 1 | Grade 5 · Nascent Soul, Early Stage (25.4 h) | 4 | 0 | 2 / 0 | 57 | 6 | meditate · settle 2% · turbulence 0 · deviations 0 · Dao Heart 46 · buffs: Thunder Warding, Calm Heart, Heart Demon, Unsettled Realm · Dao: wood L3 (3%); lightning L0 (100%) |
+| 2 | Grade 5 · Nascent Soul, Early Stage (25.2 h) | 4 | 0 | 2 / 0 | 57 | 5 | meditate · settle 2% · turbulence 0 · deviations 0 · Dao Heart 46 · buffs: Thunder Warding, Calm Heart, Heart Demon, Unsettled Realm · Dao: wood L3 (3%); lightning L0 (100%) |
+| 3 | Grade 5 · Nascent Soul, Early Stage (25.1 h) | 4 | 0 | 2 / 0 | 57 | 4 | meditate · settle 2% · turbulence 0 · deviations 0 · Dao Heart 46 · buffs: Thunder Warding, Calm Heart, Heart Demon, Unsettled Realm · Dao: wood L3 (3%); lightning L0 (100%) |
 
 ## Stage timeline (prepared, seed 1)
 
@@ -75,29 +75,29 @@ Design targets are cumulative hours from GAME_DESIGN §4.1. Up to 40 simulated h
 | Grade 4 · Core Formation, Middle Stage | 11.9 h | 8.4 h |
 | Grade 4 · Core Formation, Late Stage | 16.3 h | 4.4 h |
 | Grade 4 · Core Formation, Peak Stage | 20.7 h | 4.4 h |
-| Grade 5 · Nascent Soul, Early Stage | 25.6 h | 4.9 h |
+| Grade 5 · Nascent Soul, Early Stage | 25.4 h | 4.7 h |
 
 ## Tribulations: survival odds at the previous realm’s peak
 
-Overall success (lightning and, where present, the heart demon). **Bare** = starter gear. **Geared** = realm gear only. **Supplied** = realm gear, a Thunder-Warding Pill and 5 Lightning Warding Talismans, no healing pills. **Full** = supplied plus auto-healing pills (at most 3 per tribulation).
+Overall success (lightning and, where present, the heart demon). **Bare** = starter gear. **Geared** = realm gear only. **Supplied** = realm gear, a Thunder-Warding Pill and a Lightning Warding Talisman for every bolt, no healing. **Full** = supplied plus the realm’s healing (at most 3 per tribulation) and the supplies it can make: for the lightning the Heaven-Sheltering Talisman (from Nascent Soul) and Tribulation Lotus Pill (from Void Refinement), for the heart demon the Heart-Calming Pill (from Core Formation) and Heart-Mirror Talisman (from Nascent Soul). Every storm also rolls heaven’s wrath, tilted by luck, so these are odds rather than certainties.
 
 | Tribulation | Bare | Geared | Supplied | Full |
 |---|---|---|---|---|
-| Core Formation | 0% | 0% | 100% | 100% |
-| Nascent Soul | 0% | 0% | 55% | 55% |
-| Spirit Severing | 0% | 0% | 0% | 59% |
-| Void Refinement | 0% | 0% | 0% | 0% |
-| Body Integration | 0% | 0% | 0% | 0% |
-| Great Ascension | 0% | 0% | 0% | 0% |
-| Earth Immortal | 0% | 0% | 0% | 0% |
-| Heaven Immortal | 0% | 0% | 0% | 0% |
-| True Immortal | 0% | 0% | 0% | 0% |
-| Golden Immortal | 0% | 0% | 0% | 0% |
-| Immortal Lord | 0% | 0% | 0% | 0% |
-| Immortal King | 0% | 0% | 0% | 0% |
-| Immortal Emperor | 0% | 0% | 0% | 0% |
-| Immortal Venerate | 0% | 0% | 0% | 0% |
-| Dao Ancestor | 0% | 0% | 0% | 0% |
+| Core Formation | 0% | 43% | 100% | 100% |
+| Nascent Soul | 0% | 32% | 61% | 97% |
+| Spirit Severing | 0% | 0% | 52% | 100% |
+| Void Refinement | 0% | 0% | 14% | 100% |
+| Body Integration | 0% | 0% | 0% | 100% |
+| Great Ascension | 0% | 0% | 0% | 100% |
+| Earth Immortal | 0% | 0% | 4% | 100% |
+| Heaven Immortal | 0% | 0% | 6% | 100% |
+| True Immortal | 0% | 0% | 0% | 99% |
+| Golden Immortal | 0% | 0% | 10% | 100% |
+| Immortal Lord | 0% | 0% | 0% | 100% |
+| Immortal King | 0% | 0% | 18% | 100% |
+| Immortal Emperor | 0% | 0% | 3% | 100% |
+| Immortal Venerate | 0% | 0% | 28% | 100% |
+| Dao Ancestor | 0% | 0% | 13% | 100% |
 
 ## Combat: 15 minutes against each monster at its own realm & stage
 
@@ -139,8 +139,8 @@ Real combat engine. The cultivator is geared for the realm (best common-grade sw
 | Myriad Venom Jungle | Myriad Venom Mother | Grade 4 · Core Formation, Early Stage | 0.1 | held out |
 | Battlefield of Fallen Gods | Revenant Soldier | Grade 4 · Core Formation, Late Stage | 0.1 | ⚠️ defeated after 14 min |
 | Battlefield of Fallen Gods | God-Blood Wraith | Grade 4 · Core Formation, Peak Stage | 0.0 | held out |
-| Battlefield of Fallen Gods | Fallen Divine General | Grade 5 · Nascent Soul, Early Stage | 0.1 | ⚠️ defeated after 13 min |
-| Battlefield of Fallen Gods | Corpse of a Fallen God | Grade 5 · Nascent Soul, Late Stage | 0.0 | ⚠️ defeated after 4 min |
+| Battlefield of Fallen Gods | Fallen Divine General | Grade 5 · Nascent Soul, Early Stage | 0.1 | held out |
+| Battlefield of Fallen Gods | Corpse of a Fallen God | Grade 5 · Nascent Soul, Late Stage | 0.0 | ⚠️ defeated after 15 min |
 | The Sundered Monastery | Ash Monk | Grade 5 · Nascent Soul, Early Stage | 0.4 | held out |
 | The Sundered Monastery | Bell-Broken Novice | Grade 6 · Spirit Severing, Peak Stage | 0.2 | held out |
 | The Sundered Monastery | Kneeling Statue | Grade 5 · Nascent Soul, Peak Stage | 0.6 | held out |

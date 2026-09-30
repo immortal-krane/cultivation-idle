@@ -75,7 +75,9 @@ export const REALMS: RealmDef[] = [
     stats: { hp: 9000, attack: 480, accuracy: 2900, evasion: 2100, defense: 400, maxQi: 2500 },
     flavor: 'The core shatters and a soul is born, a second life within the first.',
     // M7 balance pass: 480 → 700, realm gear alone shrugged off every bolt, so talismans and warding pills never mattered.
-    tribulation: { bolts: 9, power: 700, heartDemon: true },
+    // 2026-09-30: 700 → 620 with the storm's wrath (engine/systems/tribulation.ts), so realm gear alone is about a
+    // one-in-three chance and preparation takes it close to certain (docs/SPEC.md, "Tribulations with odds").
+    tribulation: { bolts: 9, power: 620, heartDemon: true },
     daoRequirement: 3,
   },
   {

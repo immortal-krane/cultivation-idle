@@ -25,9 +25,26 @@ export const SIM_ROOT: SpiritRoot = {
   elements: [{ element: 'wood', purity: 60 }, { element: 'fire', purity: 60 }, { element: 'earth', purity: 60 }],
 };
 
-const HEAL_BY_REALM = ['minor_healing_pill', 'vitality_pill', 'greater_vitality_pill', 'supreme_vitality_pill', 'supreme_vitality_pill', 'supreme_vitality_pill'];
+/**
+ * The best healing a cultivator of each realm can make. It ran out at Spirit Severing, so from Void
+ * Refinement up the "prepared" bot went into every tribulation with no healing at all; the heals of
+ * the upper professions (docs/SPEC.md, "Every profession to 99") carry it to the top.
+ */
+const HEAL_BY_REALM = ['minor_healing_pill', 'vitality_pill', 'greater_vitality_pill', 'supreme_vitality_pill', 'lingzhi_braise', 'dragon_root_feast', 'blood_jade_rebirth_pill'];
+const healFor = (realm: number) => HEAL_BY_REALM[Math.min(realm, HEAL_BY_REALM.length - 1)];
 const WARDING_PILL = 'thunder_warding_pill';
-const TRIBULATION_TALISMANS = 5;
+/**
+ * Tribulation resistance a prepared cultivator burns at the attempt, by the realm it can first make
+ * them in: the Heaven-Sheltering Talisman (Talismans 76) and the Tribulation Lotus Pill (Alchemy 96).
+ */
+const RESIST_SUPPLIES: [item: string, realm: number][] = [
+  ['heaven_sheltering_talisman', 4],
+  ['tribulation_lotus_pill', 6],
+  // And for the heart demon that follows the lightning from Nascent Soul on: the Heart-Calming Pill
+  // (Alchemy 60) and the Heart-Mirror Talisman (Talismans 80).
+  ['heart_calming_pill', 3],
+  ['heart_mirror_talisman', 4],
+];
 
 /**
  * meditation, no pills, no gear upgrades: the slowest reasonable path.
@@ -110,23 +127,36 @@ export function gearUp(game: Game, realm: number): void {
   s.player.learnedTechniques = [...new Set([...s.player.learnedTechniques, ...techniques])];
   s.player.activePath = 'jian';
   s.player.loadout = Array.from({ length: TECHNIQUE_SLOTS }, (_, i) => techniques.slice(-TECHNIQUE_SLOTS)[i] ?? null);
-  const heal = HEAL_BY_REALM[realm];
+  const heal = healFor(realm);
   if (itemCount(s, heal) < 20) addItem(s, heal, 20 - itemCount(s, heal));
   s.autoHeal = { itemId: heal, thresholdPct: 50 };
   game.invalidate();
   s.player.hp = playerStats(s, game.mods()).maxHp;
 }
 
-/** Stock tribulation supplies and swallow a Thunder-Warding Pill. Returns items used. */
-function prepareTribulation(game: Game): number {
+/**
+ * Stock tribulation supplies: a warding talisman for every bolt (it was five, whatever the storm,
+ * against tribulations of up to 83 bolts) and a Thunder-Warding Pill. With `resist`, also burn the
+ * resistance supplies the realm can make. Returns items used.
+ */
+function prepareTribulation(game: Game, target: number, resist = false): number {
   const s = game.state;
-  const talismans = Math.max(0, TRIBULATION_TALISMANS - itemCount(s, TALISMAN_ID));
+  const bolts = REALMS[target].tribulation?.bolts ?? 0;
+  const talismans = Math.max(0, bolts - itemCount(s, TALISMAN_ID));
   addItem(s, TALISMAN_ID, talismans);
   let used = talismans;
   if (!s.buffs.some((b) => b.id === 'thunderWarding')) {
     addItem(s, WARDING_PILL, 1);
     game.usePill(WARDING_PILL);
     used++;
+  }
+  if (resist) {
+    for (const [item, realm] of RESIST_SUPPLIES) {
+      if (s.player.realm < realm) continue;
+      addItem(s, item, 1);
+      game.usePill(item);
+      used++;
+    }
   }
   s.player.hp = playerStats(s, game.mods()).maxHp;
   return used;
@@ -198,7 +228,7 @@ export function simulateProgression(opts: ProgressionOptions): ProgressionResult
       const pills = policy === 'prepared' ? breakthroughPillsFor(target.index) : [];
       for (const id of pills) addItem(s, id, 1);
       pillsUsed += pills.length;
-      if (policy === 'prepared' && target.tribulation) pillsUsed += prepareTribulation(game);
+      if (policy === 'prepared' && target.tribulation) pillsUsed += prepareTribulation(game, target.index, true);
       game.attemptBreakthrough(pills);
       // Unused pills do not pile up between attempts.
       for (const id of pills) removeItem(s, id, itemCount(s, id));
@@ -286,9 +316,9 @@ export interface TribulationRow {
   bare: number;
   /** Realm gear only. */
   geared: number;
-  /** Realm gear, a Thunder-Warding Pill and 5 warding talismans, no healing pills. */
+  /** Realm gear, a Thunder-Warding Pill and a warding talisman for every bolt, no healing. */
   supplied: number;
-  /** Everything, including auto-healing pills (capped per tribulation). */
+  /** Supplied, plus the realm's healing (capped per tribulation) and the resistance supplies it can make. */
   full: number;
 }
 
@@ -317,11 +347,11 @@ export function tribulationTable(): TribulationRow[] {
     noHeals(geared);
     const supplied = setupPeak();
     gearUp(supplied, index - 1);
-    prepareTribulation(supplied);
+    prepareTribulation(supplied, index);
     noHeals(supplied);
     const full = setupPeak();
     gearUp(full, index - 1);
-    prepareTribulation(full);
+    prepareTribulation(full, index, true);
     rows.push({
       realm: target.name,
       bare: estimateTribulation(bare, index).overall,

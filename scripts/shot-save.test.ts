@@ -19,6 +19,7 @@ import { createInitialState } from '../src/engine/state';
 import { playerStats } from '../src/engine/stats';
 import { refineGu } from '../src/engine/systems/gu';
 import { grantTreasure } from '../src/engine/systems/treasures';
+import { seedTutorial } from '../src/engine/systems/tutorial';
 
 const RUN = import.meta.env.MODE === 'shots';
 
@@ -101,6 +102,14 @@ describe.skipIf(!RUN)('screenshot save', () => {
     const stats = playerStats(game.state, game.mods());
     game.state.player.hp = stats.maxHp;
     game.state.player.qi = Math.round(stats.maxQi * 0.72);
+
+    // A lived-in cultivator has had the opening and seen its pages. createCharacter() starts the
+    // opening for a newcomer, and a save written straight after it opened every test and every
+    // screenshot on the detail question, the tour and a card announcing thirty-two pages at once:
+    // 154 of the e2e tests timed out behind it. seedTutorial is what the game does for an existing
+    // save, so the fixture is brought up to date the same way.
+    game.state.tutorial.seeded = false;
+    seedTutorial(game.state);
 
     // No offline gap, so the game does not open on the catch-up summary.
     game.state.lastUpdate = Date.now();

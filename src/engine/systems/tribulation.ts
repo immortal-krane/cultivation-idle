@@ -24,6 +24,21 @@ export const REFINEMENT_HP_PCT = 0.5;
 /** Between bolts there is only time to swallow a few pills (M7 balance pass: unlimited heals trivialised tribulations). */
 export const TRIBULATION_MAX_HEALS = 3;
 
+/**
+ * How angry heaven is, rolled once for the whole storm: every bolt is multiplied by it. Luck tilts it
+ * toward the gentle end. It is what gives a tribulation odds at all: with only a small swing on each
+ * bolt, thirty-odd bolts averaged it away and every tribulation was either certain or hopeless,
+ * decided entirely by preparation a few points either side of a cliff (docs/SPEC.md, "Tribulations
+ * with odds"). Now clearing the storm's expected strength is roughly a coin toss, clearing it by a
+ * fifth or so is near certain, and falling a third short is near hopeless.
+ */
+export const WRATH_MIN = 0.6;
+export const WRATH_MAX = 1.3;
+/** What is left of the old per-bolt swing: flavour, not fate. */
+export const BOLT_JITTER = 0.05;
+/** The share of storms a "near certain" preparation clears (the breakthrough panel's advice). */
+export const SURE_ODDS = 0.9;
+
 export interface BoltResult {
   index: number;
   damage: number;
@@ -93,15 +108,25 @@ function setup(g: GameContext, targetRealm: number): Setup {
   };
 }
 
-/** Pure lightning simulation. Returns the bolt log and how many consumables were used. */
-function simulateLightning(rng: RngState, st: Setup) {
+/** Heaven's wrath for one storm, between WRATH_MIN and WRATH_MAX, lower with better luck. */
+function rollWrath(rng: RngState, luck: number): number {
+  return WRATH_MIN + (WRATH_MAX - WRATH_MIN) * (1 - luckyRoll(rng, luck));
+}
+
+/**
+ * Pure lightning simulation. Returns the bolt log and how many consumables were used. With `wrath`
+ * given, nothing is random: that is how `capacity` measures a preparation.
+ */
+function simulateLightning(rng: RngState, st: Setup, wrath?: number) {
   let hp = st.hp;
   let talismans = st.talismans;
   let heals = st.heals;
   const bolts: BoltResult[] = [];
+  const fixed = wrath !== undefined;
+  const storm = fixed ? wrath : rollWrath(rng, st.luck);
   for (let i = 0; i < st.bolts; i++) {
-    const variance = 0.85 + 0.3 * (1 - luckyRoll(rng, st.luck));
-    let damage = st.power * st.rootMult * (1 + BOLT_GROWTH * i) * variance * (1 - st.resist) * (1 - st.mitigation) * (1 - st.bodyAbsorb) * (1 - st.companionAbsorb);
+    const jitter = fixed ? 1 : 1 - BOLT_JITTER + 2 * BOLT_JITTER * nextFloat(rng);
+    let damage = st.power * st.rootMult * (1 + BOLT_GROWTH * i) * storm * jitter * (1 - st.resist) * (1 - st.mitigation) * (1 - st.bodyAbsorb) * (1 - st.companionAbsorb);
     const talisman = talismans > 0;
     if (talisman) {
       damage *= 1 - TALISMAN_ABSORB;
@@ -129,6 +154,49 @@ function heartDemonCheck(rng: RngState, state: GameState, luck: number, resistMo
   const resolve = state.player.daoHeart * 0.6 + c.purity * 0.2 + luckyRoll(rng, luck) * 20 + resistMod;
   const demon = 35 + c.flaws * 8 + state.player.deviations * 4 + karmaHeartDemonBonus(state.player.karma) + nextFloat(rng) * 25;
   return { resolve: Math.round(resolve), demon: Math.round(demon), passed: resolve >= demon };
+}
+
+/** The strongest storm (as a wrath multiplier) this preparation lives through, found by halving. */
+function capacity(st: Setup): number {
+  const rng = { seed: 1 };
+  let lo = 0;
+  let hi = 4;
+  if (simulateLightning(rng, st, hi).survived) return hi;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    if (simulateLightning(rng, st, mid).survived) lo = mid;
+    else hi = mid;
+  }
+  return lo;
+}
+
+export interface TribulationNeeds {
+  bolts: number;
+  talismans: number;
+  /** Tribulation resistance you have now, as a percentage. */
+  resistNow: number;
+  /**
+   * About how much resistance would make the lightning near certain (SURE_ODDS of storms), in
+   * steps of five; 0 if you already have enough, null if even the cap would not be enough alone.
+   */
+  resistForSure: number | null;
+}
+
+/**
+ * What the breakthrough panel tells a cultivator about the lightning ahead. Damage scales with
+ * (1 - resistance), so the resistance that would carry this preparation to a near-certain storm is
+ * read straight off how far short it falls. Healing and talismans do not scale that simply, so the
+ * answer is "about", which is how the panel words it.
+ */
+export function tribulationNeeds(g: GameContext, targetRealm: number): TribulationNeeds {
+  const st = setup(g, targetRealm);
+  const sure = WRATH_MIN + SURE_ODDS * (WRATH_MAX - WRATH_MIN);
+  const cap = capacity(st);
+  const out = { bolts: st.bolts, talismans: st.talismans, resistNow: Math.round(st.resist * 100) };
+  if (cap >= sure) return { ...out, resistForSure: 0 };
+  const wanted = 1 - ((1 - st.resist) * cap) / sure;
+  if (wanted > MAX_RESIST) return { ...out, resistForSure: null };
+  return { ...out, resistForSure: Math.min(MAX_RESIST * 100, Math.ceil((wanted * 100) / 5) * 5) };
 }
 
 /** Monte Carlo survival estimate. Uses a private RNG so previews never change the game's rolls. */
@@ -238,10 +306,6 @@ function failHeartDemon(g: GameContext): void {
   g.invalidate();
 }
 
-/** What a tribulation would consume, for the preview panel. */
-export function tribulationSupplies(state: GameState): { talismans: number } {
-  return { talismans: itemCount(state, TALISMAN_ID) };
-}
 
 
 /**
