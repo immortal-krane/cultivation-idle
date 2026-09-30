@@ -1,8 +1,11 @@
 import { RIVAL_BY_ID, RIVALS } from '../../data/rivals';
 import {
+  BROKEN_DAYS,
   CHALLENGE_INTERVAL_DAYS,
   challengeChance,
+  DUEL_COOLDOWN_DAYS,
   DUEL_INJURY_SEC,
+  PURSE_REFILL_PER_DAY,
   SETBACK_FRACTION,
   STAKE_BY_ID,
   steleTier,
@@ -13,9 +16,19 @@ import { DAY_REAL_SEC } from '../../data/time';
 import { chance, nextFloat, randInt } from '../rng';
 import type { GameContext, GameState } from '../state';
 import { addKarma } from './karma';
-import { changeRelation, duelRival, playerProgress, rivalCultivation, rivalProgress } from './rivals';
+import { duelPower } from './power';
+import { changeRelation, duelRival, playerDuelStats, playerProgress, rivalCultivation, rivalProgress, rivalStats, simulateDuel } from './rivals';
 
-// The Ranking Stele, and life-and-death duels. See docs/M13_SPEC.md §2 and §3.
+// The Ranking Stele, and duels. See docs/SPEC.md (M13) §2 and §3, and "The Martial Stage, fixed".
+//
+// The slab is an order of names, and only duels change it. Beat someone above you and you take
+// their place; they, and everyone between, drop one. Somebody below who beats you takes yours. The
+// rivals fight each other too, every ten days, so the order drifts toward who is actually strongest
+// even while you are away. Your cultivation decides whether you can win, not where you stand.
+//
+// A rival will not be challenged again for ten days after you last did. A stone wager is paid out
+// of what they carry, which a loss drains and time slowly refills, so the same person cannot be
+// robbed twice in a week. Someone broken in a life-and-death duel fights nobody until they mend.
 
 function dayIndex(state: GameState): number {
   return Math.floor(state.time.worldSec / DAY_REAL_SEC);
@@ -31,31 +44,99 @@ export interface SteleEntry {
   rank: number;
 }
 
-/** The slab, strongest first, with you cut into it alongside everyone else. */
+const ALL_IDS = [...RIVALS.map((r) => r.id), 'you'];
+
+/**
+ * The slab's order, top first. Built the first time by strength (combat power), which is where a
+ * fresh stele would put everyone; from then on only duels change it.
+ */
+export function steleOrder(state: GameState, ctx?: GameContext): string[] {
+  const o = state.stele.order ?? [];
+  if (o.length === ALL_IDS.length && ALL_IDS.every((id) => o.includes(id))) return o;
+  const power = (id: string) =>
+    id === 'you' ? (ctx ? duelPower(playerDuelStats(ctx)).power : 0) : duelPower(rivalStats(state, RIVAL_BY_ID[id])).power;
+  // Anybody already placed keeps their place; anyone new is slotted in by strength.
+  const kept = o.filter((id) => ALL_IDS.includes(id));
+  const missing = ALL_IDS.filter((id) => !kept.includes(id)).sort((a, b) => power(b) - power(a));
+  const order = [...kept];
+  for (const id of missing) {
+    const at = order.findIndex((x) => power(x) < power(id));
+    order.splice(at < 0 ? order.length : at, 0, id);
+  }
+  return order;
+}
+
+/** Make the order real in the save (engine calls only; a render reads `steleOrder`). */
+function ensureOrder(ctx: GameContext): string[] {
+  const order = steleOrder(ctx.state, ctx);
+  ctx.state.stele.order = order;
+  return order;
+}
+
+/** `winner` takes `loser`'s place if the loser stood above them; everyone between drops one. */
+function takePlace(ctx: GameContext, winner: string, loser: string): void {
+  const order = ensureOrder(ctx);
+  const w = order.indexOf(winner);
+  const l = order.indexOf(loser);
+  if (w < 0 || l < 0 || w < l) return;
+  order.splice(w, 1);
+  order.splice(l, 0, winner);
+  ctx.state.stele.order = [...order];
+}
+
+/** The slab, top first, with you cut into it alongside everyone else. */
 export function stele(state: GameState): SteleEntry[] {
-  const rows: Omit<SteleEntry, 'rank'>[] = RIVALS.map((r) => {
+  return steleOrder(state).map((id, i) => {
+    if (id === 'you') {
+      return { id, name: state.player.name || 'You', isPlayer: true, progress: playerProgress(state), realm: state.player.realm, stage: state.player.stage, rank: i + 1 };
+    }
+    const r = RIVAL_BY_ID[id];
     const { realm, stage } = rivalCultivation(state, r);
-    return { id: r.id, name: r.name, isPlayer: false, progress: rivalProgress(state, r), realm, stage };
+    return { id, name: r.name, isPlayer: false, progress: rivalProgress(state, r), realm, stage, rank: i + 1 };
   });
-  rows.push({
-    id: 'you',
-    name: state.player.name || 'You',
-    isPlayer: true,
-    progress: playerProgress(state),
-    realm: state.player.realm,
-    stage: state.player.stage,
-  });
-  return rows
-    .sort((a, b) => b.progress - a.progress)
-    .map((row, i) => ({ ...row, rank: i + 1 }));
 }
 
 export function playerRank(state: GameState): number {
-  return stele(state).find((e) => e.isPlayer)?.rank ?? 0;
+  return steleOrder(state).indexOf('you') + 1;
 }
 
 export function playerTier(state: GameState): string {
   return steleTier(playerRank(state)).name;
+}
+
+// ── A rival's purse and readiness ───────────────────────────────────
+
+/** What a rival can stake right now: a full purse is a wager at their realm, refilling daily. */
+export function rivalPurse(state: GameState, rivalId: string): number {
+  const rec = state.rivals[rivalId];
+  const r = RIVAL_BY_ID[rivalId];
+  if (!rec || !r) return 0;
+  const full = wagerFor(rivalCultivation(state, r).realm);
+  if (rec.purse < 0) return full;
+  const days = Math.max(0, dayIndex(state) - rec.purseDay);
+  return Math.min(full, Math.round(rec.purse + days * full * PURSE_REFILL_PER_DAY));
+}
+
+function setPurse(state: GameState, rivalId: string, amount: number): void {
+  const rec = state.rivals[rivalId];
+  if (!rec) return;
+  rec.purse = Math.max(0, Math.round(amount));
+  rec.purseDay = dayIndex(state);
+}
+
+/** The stones on the table in a stone duel: the wager of the lower of your two realms, no more than they carry. */
+export function wagerAgainst(state: GameState, rivalId: string): number {
+  const r = RIVAL_BY_ID[rivalId];
+  if (!r) return 0;
+  const realm = Math.min(state.player.realm, rivalCultivation(state, r).realm);
+  return Math.min(wagerFor(realm), rivalPurse(state, rivalId));
+}
+
+/** Days until you may challenge this rival again (0: now). */
+export function duelCooldown(state: GameState, rivalId: string): number {
+  const rec = state.rivals[rivalId];
+  if (!rec || rec.lastDuelDay < 0) return 0;
+  return Math.max(0, rec.lastDuelDay + DUEL_COOLDOWN_DAYS - dayIndex(state));
 }
 
 // ── Duels you pick ───────────────────────────────────────────────────
@@ -67,47 +148,66 @@ export interface DuelOutcome {
   rankAfter: number;
 }
 
-export function duelBlocker(state: GameState, rivalId: string, stake: StakeKind): string | null {
-  if (!RIVAL_BY_ID[rivalId]) return 'No such cultivator.';
+export function duelBlocker(state: GameState, rivalId: string, stake: StakeKind, answering = false): string | null {
+  const r = RIVAL_BY_ID[rivalId];
+  const rec = state.rivals[rivalId];
+  if (!r || !rec) return 'No such cultivator.';
   if (state.action) return 'Finish what you are doing first.';
-  if (stake === 'stones' && state.spiritStones < wagerFor(state.player.realm)) {
-    return `You cannot cover the wager of ${wagerFor(state.player.realm).toLocaleString()} spirit stones.`;
+  const today = dayIndex(state);
+  if (rec.brokenUntilDay > today) return `${r.name} is still mending, and will not fight anyone for ${rec.brokenUntilDay - today} more days.`;
+  if (!answering) {
+    const wait = duelCooldown(state, rivalId);
+    if (wait > 0) return `You fought ${r.name} lately. They will not take the field against you for ${wait} more ${wait === 1 ? 'day' : 'days'}.`;
+  }
+  if (stake === 'stones') {
+    const wager = wagerAgainst(state, rivalId);
+    const full = wagerFor(Math.min(state.player.realm, rivalCultivation(state, r).realm));
+    if (wager < full * 0.1) return `${r.name} has next to nothing left to stake.`;
+    if (state.spiritStones < wager) return `You cannot cover the wager of ${wager.toLocaleString()} spirit stones.`;
   }
   return null;
 }
 
 /**
- * Challenge someone on the stele. The stake decides what changes hands and what it costs you in
- * karma to demand it.
+ * A duel. The stake decides what changes hands and what it costs you in karma to demand it; the
+ * result decides the slab.
  */
-export function challenge(ctx: GameContext, rivalId: string, stake: StakeKind): DuelOutcome | null {
+export function challenge(ctx: GameContext, rivalId: string, stake: StakeKind, answering = false): DuelOutcome | null {
   const s = ctx.state;
-  if (duelBlocker(s, rivalId, stake)) return null;
+  if (duelBlocker(s, rivalId, stake, answering)) return null;
   const rival = RIVAL_BY_ID[rivalId];
   const def = STAKE_BY_ID[stake];
+  ensureOrder(ctx);
   const rankBefore = playerRank(s);
+  const wager = wagerAgainst(s, rivalId);
+  const rec = s.rivals[rivalId];
+  rec.lastDuelDay = dayIndex(s);
 
-  if (def.karma) addKarma(ctx, def.karma);
+  // Demanding blood is on you; answering a challenge somebody else cut into the stele is not.
+  if (def.karma && !answering) addKarma(ctx, def.karma);
   const result = duelRival(ctx, rivalId);
-  const wager = wagerFor(s.player.realm);
 
   let detail: string;
   if (result.won) {
     changeRelation(ctx, rivalId, stake === 'setback' ? -30 : -8);
+    takePlace(ctx, 'you', rivalId);
     if (stake === 'stones') {
       s.spiritStones += wager;
+      setPurse(s, rivalId, rivalPurse(s, rivalId) - wager);
       detail = `You take ${wager.toLocaleString()} spirit stones from them.`;
     } else if (stake === 'setback') {
-      const rec = s.rivals[rivalId];
-      if (rec) rec.setback += SETBACK_FRACTION;
+      rec.setback += SETBACK_FRACTION;
+      rec.brokenUntilDay = dayIndex(s) + BROKEN_DAYS;
       detail = `${rival.name} is broken. It will be a long time before they climb back.`;
     } else {
       detail = 'They bow, and mean it.';
     }
   } else {
+    takePlace(ctx, rivalId, 'you');
     if (stake === 'stones') {
       const lost = Math.min(s.spiritStones, wager);
       s.spiritStones -= lost;
+      setPurse(s, rivalId, rivalPurse(s, rivalId) + lost);
       detail = `They take ${lost.toLocaleString()} spirit stones.`;
     } else if (stake === 'setback') {
       // What you were willing to do to them is done to you.
@@ -130,10 +230,8 @@ export function challenge(ctx: GameContext, rivalId: string, stake: StakeKind): 
   }
 
   const rankAfter = playerRank(s);
-  ctx.log(
-    result.won ? `⚔️ You defeat ${rival.name}.` : `⚔️ ${rival.name} defeats you.`,
-    result.won ? 'success' : 'danger',
-  );
+  s.stele.bestRank = Math.min(s.stele.bestRank ?? 99, rankAfter);
+  ctx.log(result.won ? `⚔️ You defeat ${rival.name}.` : `⚔️ ${rival.name} defeats you.`, result.won ? 'success' : 'danger');
   ctx.invalidate();
   const margin = result.won
     ? `You end it on ${Math.round(result.playerHpPct * 100)}% of your vitality.`
@@ -141,11 +239,28 @@ export function challenge(ctx: GameContext, rivalId: string, stake: StakeKind): 
   return { won: result.won, rankBefore, rankAfter, text: `${margin} ${detail}` };
 }
 
-// ── Challenges that come to you ──────────────────────────────────────
+// ── The slab moving without you ──────────────────────────────────────
+
+/** Two neighbours on the slab fight; the lower one takes the higher's place if they win. */
+function rivalsDuel(ctx: GameContext): void {
+  const s = ctx.state;
+  const order = ensureOrder(ctx);
+  const today = dayIndex(s);
+  const ready = (id: string) => id !== 'you' && (s.rivals[id]?.brokenUntilDay ?? -1) <= today;
+  const pairs: [string, string][] = [];
+  for (let i = 0; i + 1 < order.length; i++) if (ready(order[i]) && ready(order[i + 1])) pairs.push([order[i], order[i + 1]]);
+  if (!pairs.length) return;
+  const [upper, lower] = pairs[randInt(s.rng, 0, pairs.length - 1)];
+  const result = simulateDuel(s.rng, rivalStats(s, RIVAL_BY_ID[lower]), rivalStats(s, RIVAL_BY_ID[upper]));
+  if (result.won) {
+    takePlace(ctx, lower, upper);
+    ctx.log(`📜 ${RIVAL_BY_ID[lower].name} has beaten ${RIVAL_BY_ID[upper].name} and taken their place on the stele.`, 'info');
+  }
+}
 
 /**
- * Standing high on the stele draws people who want your place. Runs on the calendar so a rank you
- * earned and then ignored still costs you something to hold.
+ * Every ten days: the rivals fight among themselves, and somebody below you may come to take your
+ * place. Runs on the calendar, so a rank you earned and then ignored still has to be held.
  */
 export function tickStele(ctx: GameContext): void {
   const s = ctx.state;
@@ -154,32 +269,31 @@ export function tickStele(ctx: GameContext): void {
 
   if (s.stele.lastChallengeDay < 0) {
     s.stele.lastChallengeDay = today;
+    ensureOrder(ctx);
     return;
   }
   if (today - s.stele.lastChallengeDay < CHALLENGE_INTERVAL_DAYS) return;
   s.stele.lastChallengeDay = today;
+  rivalsDuel(ctx);
+  rivalsDuel(ctx);
   if (s.stele.pending) return; // one at a time
 
-  const board = stele(s);
-  const rank = board.find((e) => e.isPlayer)?.rank ?? board.length;
-  if (!chance(s.rng, challengeChance(rank, board.length))) return;
+  const order = ensureOrder(ctx);
+  const rank = order.indexOf('you') + 1;
+  if (!chance(s.rng, challengeChance(rank, order.length))) return;
 
-  // Somebody standing below you comes up the hill.
-  const below = board.filter((e) => !e.isPlayer && e.rank > rank);
-  const pool = below.length ? below : board.filter((e) => !e.isPlayer);
-  if (!pool.length) return;
-  const pick = pool[randInt(s.rng, 0, pool.length - 1)];
-
-  s.stele.pending = {
-    rivalId: pick.id,
-    stake: nextFloat(s.rng) < 0.25 ? 'setback' : 'stones',
-    atDay: today,
-  };
-  ctx.log(`📜 ${pick.name} has cut a challenge into the stele, naming you.`, 'warning');
+  // Somebody standing below you, and fit to fight, comes up the hill.
+  const below = order.slice(rank).filter((id) => (s.rivals[id]?.brokenUntilDay ?? -1) <= today);
+  if (!below.length) return;
+  const pick = below[randInt(s.rng, 0, below.length - 1)];
+  const wantsStones = nextFloat(s.rng) >= 0.25;
+  const stake: StakeKind = wantsStones ? (wagerAgainst(s, pick) > 0 ? 'stones' : 'nothing') : 'setback';
+  s.stele.pending = { rivalId: pick, stake, atDay: today };
+  ctx.log(`📜 ${RIVAL_BY_ID[pick].name} has cut a challenge into the stele, naming you.`, 'warning');
   ctx.invalidate();
 }
 
-/** Accept the challenge waiting for you. */
+/** Answer the challenge waiting for you, or let it stand. */
 export function answerChallenge(ctx: GameContext, accept: boolean): DuelOutcome | string | null {
   const s = ctx.state;
   const pending = s.stele.pending;
@@ -187,15 +301,18 @@ export function answerChallenge(ctx: GameContext, accept: boolean): DuelOutcome 
   s.stele.pending = null;
 
   if (!accept) {
-    // Refusing is allowed, and it is remembered.
+    // Refusing is allowed, and it is remembered: they take your place by default.
     changeRelation(ctx, pending.rivalId, -5);
     addKarma(ctx, -3);
+    takePlace(ctx, pending.rivalId, 'you');
     s.stele.refused++;
-    ctx.log('You let the challenge stand unanswered. People notice.', 'warning');
+    ctx.log('You let the challenge stand unanswered. They take your place on the stele by default.', 'warning');
     ctx.invalidate();
-    return 'You do not answer. Your name stays where it is, and so does the story about you.';
+    return 'You do not answer. They take your place on the stele by default, and the story goes round.';
   }
 
   s.stele.answered++;
-  return challenge(ctx, pending.rivalId, pending.stake);
+  // Answering is never blocked by the ten days you would wait to challenge them yourself.
+  const stake = pending.stake === 'stones' && duelBlocker(s, pending.rivalId, 'stones', true) ? 'nothing' : pending.stake;
+  return challenge(ctx, pending.rivalId, stake, true);
 }

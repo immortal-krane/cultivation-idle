@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { openWorld, standAt, standBy, walk, where, WCAG, type Mover } from './walking';
 
-// Walking a region in third person (docs/M19_SPEC.md, M19.1): the scene opens from the World page,
+// Walking a region in third person (docs/SPEC.md (M19), M19.1): the scene opens from the World page,
 // the keyboard walks the figure over the land, and Escape brings you back to the map.
 //
 // The rules themselves (the land, walking, the camera) are unit tests in src/world3d; these check
@@ -10,6 +10,10 @@ import { openWorld, standAt, standBy, walk, where, WCAG, type Mover } from './wa
 // walks; that it draws; that the keys reach it; and that it is a proper dialog.
 
 test.describe('walking the world', () => {
+  // The 3D scene draws in software here, at three or four frames a second on a 1280-wide desktop
+  // page, and the longer walks (a wanderer, a keeper, the market) ran 45-58s of a 60s limit under
+  // the full suite's load. A slow machine is not a failure of the walk; two minutes each.
+  test.describe.configure({ timeout: 120_000 });
   test('is its own download, fetched only when somebody walks', async ({ page }) => {
     const fetched: string[] = [];
     page.on('request', (r) => fetched.push(r.url()));

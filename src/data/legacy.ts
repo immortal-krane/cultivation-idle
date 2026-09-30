@@ -1,6 +1,6 @@
 import type { Modifier } from './types';
 
-// Reincarnation: Dao Imprints and perks. See docs/M7_SPEC.md §2.
+// Reincarnation: Dao Imprints and perks. See docs/SPEC.md (M7) §2.
 
 /** Imprints for reaching each realm (cumulative). */
 export const REALM_IMPRINTS = [0, 3, 12, 40, 110, 280];

@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { MONSTERS, PATHS, REGIONS, regionFloor, TECHNIQUES } from '../../data/combat';
 import { ITEMS } from '../../data/items';
 import { MANUALS } from '../../data/manuals';
-import { REALMS } from '../../data/realms';
+import { REALMS, realmTitle } from '../../data/realms';
 import { pathLevel } from '../../engine/modifiers';
 import { playerStats } from '../../engine/stats';
 import { DUNGEON_BY_ID, DUNGEONS } from '../../data/dungeons';
@@ -23,6 +23,10 @@ import { useSettings } from '../../platform/settings';
 import { useBlows, type ShownBlow } from '../useBlows';
 import { monsterArt } from '../art/gameArt';
 import './cultivation.css';
+import { duelPower, monsterPower } from '../../engine/systems/power';
+import { playerDuelStats } from '../../engine/systems/rivals';
+import { PowerCompare, PowerTag } from '../Power';
+import { duelSide } from '../powerTone';
 
 export function CombatPage() {
   const game = useGame();
@@ -70,7 +74,7 @@ export function CombatPage() {
           <div className="tabs" style={{ marginTop: 8 }}>
             {beyond.map((r) => (
               <button key={r.id} className={r.id === regionId ? 'active' : ''} onClick={() => setRegionId(r.id)}>
-                {r.name} <span className="faint text-xs detail-2">{REALMS[regionFloor(r)].name}</span>
+                {r.name} <span className="faint text-xs detail-2">{realmTitle(regionFloor(r))}</span>
               </button>
             ))}
           </div>
@@ -108,22 +112,31 @@ function MonsterCard({ regionId, monsterId }: { regionId: string; monsterId: str
   const kills = s.stats[`kill_${m.id}`] ?? 0;
   const gap = m.realm - s.player.realm;
   const bossArt = m.boss ? monsterArt(m.id) : undefined;
+  const me = playerDuelStats(game);
+  const myPower = duelPower(me).power;
 
   return (
-    <div className={`card ${fighting ? 'active' : ''} ${bossArt ? 'boss-card' : ''}`}>
+    <div className={`card foe-card ${fighting ? 'active' : ''} ${bossArt ? 'boss-card' : ''}`}>
       {/* A boss with its painting gets the painting across the top of its card: at 52px a painted
-          boss is a smudge, and these are the fights a player remembers. Ordinary foes keep the
-          small frame, so the bosses stand out on a page of them. */}
+          boss is a smudge, and these are the fights a player remembers. Ordinary foes keep a
+          smaller portrait beside their name, so the bosses still stand out on a page of them. */}
       {bossArt && <img className="boss-banner" src={bossArt} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
-      <div className="spread wrap">
-        <div className="row">
-          {!bossArt && <MonsterPortrait id={m.id} size={52} />}
-          <strong>{m.name}</strong>
+      <div className="foe-card-head">
+        {!bossArt && <MonsterPortrait id={m.id} size={76} />}
+        <div className="col stack-1">
+          <strong className="foe-name">{m.name}</strong>
+          <span>
+            <ElementTag element={m.element} />
+          </span>
         </div>
-        <ElementTag element={m.element} />
       </div>
       <div className={`${gap > 0 ? 'danger-text' : gap < 0 ? 'jade' : 'muted'} text-sm`}>
-        {REALMS[m.realm].name}, {REALMS[m.realm].stageNames[m.stage]}
+        {realmTitle(m.realm)}, {REALMS[m.realm].stageNames[m.stage]}
+      </div>
+      {/* Its strength against yours, in one number, and the stats behind it on request. */}
+      <div className="spread text-sm">
+        <span className="faint">Combat power</span>
+        <PowerTag power={monsterPower(m).power} mine={myPower} />
       </div>
       <div className="kv detail-2">
         <span>Vitality</span>
@@ -144,6 +157,11 @@ function MonsterCard({ regionId, monsterId }: { regionId: string; monsterId: str
         <span>{fmtInt(kills)}</span>
       </div>
       <div className="faint text-xs">{m.description}</div>
+      <PowerCompare
+        mine={duelSide(me)}
+        theirs={{ maxHp: m.hp, attack: m.attack, defense: m.defense, attackIntervalSec: m.attackIntervalSec, critChance: 5, accuracy: m.accuracy, evasion: m.evasion }}
+        name={m.name}
+      />
       <details className="detail-2">
         <summary className="muted text-xs" style={{ cursor: 'pointer' }}>Drops</summary>
         <div className="col text-xs" style={{ gap: 2, marginTop: 4 }}>
@@ -403,7 +421,7 @@ function DungeonList() {
               <div className="kv detail-2">
                 <span>Boss</span>
                 <span className={boss.realm > s.player.realm ? 'danger-text' : ''}>
-                  {boss.name} ({REALMS[boss.realm].name})
+                  {boss.name} ({realmTitle(boss.realm)})
                 </span>
                 <span>Entry</span>
                 <span className={s.spiritStones < d.entryStones ? 'danger-text' : 'gold'}>💠 {fmt(d.entryStones)}</span>

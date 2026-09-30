@@ -11,10 +11,12 @@ import { manualCompatibility } from '../../engine/systems/cultivation';
 import { birthPerks, type BirthPerks } from '../../engine/systems/legacy';
 import { luckLabel, rollInnateLuck } from '../../engine/systems/luck';
 import { PerkShop } from './LegacyPage';
-import { SealLogo } from '../art/Art';
+import { BrandRoundel } from '../art/Art';
+import { headerArt } from '../art/gameArt';
 import { Portrait } from '../art/Portrait';
 import { GENDER_INFO, type Gender } from '../../data/pronouns';
 import { Bar, ElementTag, GradeTag, ModifierList } from '../components';
+import { RootGifts } from '../RootGifts';
 import { useGame } from '../useGame';
 import { DetailChoice } from '../Guidance';
 import { Spotlight, type SpotlightStep } from '../Spotlight';
@@ -52,9 +54,11 @@ export function CharacterCreation() {
 
   return (
     <div className="creation">
+      {/* The cultivator on the cliff, as on the title screen: the same road, one step further. */}
+      {headerArt('cultivation') && <img className="creation-art" src={headerArt('cultivation')} alt="" aria-hidden="true" />}
       <div className="creation-inner">
         <div style={{ display: 'grid', placeItems: 'center' }}>
-          <SealLogo size={84} />
+          <BrandRoundel size={84} label="Ascendant Dao" />
         </div>
         <h1 className="creation-title">Ascendant Dao</h1>
         <p className="muted creation-lede">
@@ -100,8 +104,10 @@ export function CharacterCreation() {
               </div>
             </div>
           ))}
+          <RootGifts root={fate.root} />
           <div className="faint text-xs">
-            Stronger roots cultivate faster, but the heavens send harsher tribulations to those they envy.
+            One root cultivates fastest; each extra root is slower and harder to break through, but gives more gifts and a deeper
+            foundation. The heavens send harsher tribulations to the single roots they envy.
           </div>
           <div className="row">
             <div style={{ width: 110 }}>

@@ -27,7 +27,7 @@ import {
 import { ITEMS } from '../../data/items';
 import { pronouns } from '../../data/pronouns';
 import { MANUALS } from '../../data/manuals';
-import { REALMS } from '../../data/realms';
+import { REALMS, realmTitle } from '../../data/realms';
 import { GENERATES, OVERCOMES } from '../../data/roots';
 import type { BaseElement, Modifier } from '../../data/types';
 import { addStat, type GameContext, type GameState } from '../state';
@@ -37,7 +37,7 @@ import { effectiveLuck, luckyRoll } from './luck';
 import { changeRelation, cultivationAt, npcProgress, statsAtProgress, type DuelStats } from './rivals';
 import { localDateKey } from './time';
 
-// Dao companions. See docs/COMPANIONS_SPEC.md.
+// Dao companions. See docs/SPEC.md ("Dao Companions").
 
 export function companionDef(id: string | null | undefined): CompanionDef | undefined {
   return id ? COMPANION_BY_ID[id] : undefined;
@@ -68,7 +68,7 @@ export function bondForLevel(level: number): number {
 
 export function companionProgress(state: GameState, id: string): number {
   const def = COMPANION_BY_ID[id];
-  return npcProgress(state, id, def.talent, def.kind === 'rival' ? (state.rivals[id]?.setback ?? 0) : 0);
+  return npcProgress(state, id, def.talent, def.root, def.kind === 'rival' ? (state.rivals[id]?.setback ?? 0) : 0);
 }
 
 export function companionCultivation(state: GameState, id: string) {
@@ -77,7 +77,7 @@ export function companionCultivation(state: GameState, id: string) {
 
 export function companionStats(state: GameState, id: string): DuelStats {
   const def = COMPANION_BY_ID[id];
-  return statsAtProgress(companionProgress(state, id), def.talent, def.element, PATHS[def.path].damageType);
+  return statsAtProgress(companionProgress(state, id), def.talent, def.element, PATHS[def.path].damageType, def.root);
 }
 
 export function changeAffinity(g: GameContext, id: string, delta: number): void {
@@ -367,7 +367,7 @@ export function meetCompanion(g: GameContext, id: string): void {
 }
 
 /**
- * Meeting a wanderer by walking up to them in the world (docs/M19_SPEC.md, M19.4): the same as the
+ * Meeting a wanderer by walking up to them in the world (docs/SPEC.md (M19), M19.4): the same as the
  * encounter's "Introduce yourself" - you have met, and they think a little better of you for it.
  * Rivals need no meeting (the stele introduced you), and nobody is met twice.
  */
@@ -383,5 +383,5 @@ export function meetInPerson(g: GameContext, id: string): boolean {
 /** Realm name helper for UI. */
 export function companionRealmLabel(state: GameState, id: string): string {
   const cult = companionCultivation(state, id);
-  return `${REALMS[cult.realm].name}, ${REALMS[cult.realm].stageNames[cult.stage]}`;
+  return `${realmTitle(cult.realm)}, ${REALMS[cult.realm].stageNames[cult.stage]}`;
 }

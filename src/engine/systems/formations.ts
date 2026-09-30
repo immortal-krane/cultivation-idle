@@ -6,7 +6,7 @@ import { roomLevel } from './abode';
 import { addItem, itemCount, removeItem } from './inventory';
 import { skillLevel } from './skills';
 
-// Cave abode formations. See docs/M2_SPEC.md §5.
+// Cave abode formations. See docs/SPEC.md (M2) §5.
 
 export function formationSlotCount(state: GameState): number {
   const level = skillLevel(state, 'formations');

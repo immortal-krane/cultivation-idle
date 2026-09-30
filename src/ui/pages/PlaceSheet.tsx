@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { LANDMARKS, SECRETS } from '../../data/explore';
 import { ITEMS } from '../../data/items';
 import { REGION_MAP_BY_ID, regionDanger, TRAVEL_SUPPLY_COST_PER_DAY } from '../../data/map';
-import { REALMS } from '../../data/realms';
+import { realmTitle } from '../../data/realms';
 import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
 import { SETTLEMENT_BY_REGION, TIERS, type VenueKind } from '../../data/settlements';
 import { currentRegionId, isTravelling, regionName, travelBlocker, travelDaysLeft } from '../../engine/systems/map';
@@ -10,6 +10,8 @@ import { isUnlocked } from '../../engine/systems/tutorial';
 import { regionArt } from '../art/gameArt';
 import { SectEmblem } from '../art/SectEmblem';
 import { Bar, ConfirmButton, Modal } from '../components';
+import { useSettings } from '../../platform/settings';
+import { PLACE_SEAL, REGION_HAN } from '../han';
 import { useGame } from '../useGame';
 import { AuctionHall } from './AuctionPage';
 import { MarketVenue, RestaurantVenue, TeahouseVenue } from './SettlementPanel';
@@ -40,6 +42,7 @@ const VENUE_LABEL = (v: VenueKind) => `${VENUE[v].icon} ${VENUE[v].name}`;
 
 function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: () => void; onGo: (page: 'sect' | 'combat' | 'walk') => void }) {
   const game = useGame();
+  const walkOn = useSettings().walking;
   const s = game.state;
   const r = REGION_MAP_BY_ID[regionId];
   const town = SETTLEMENT_BY_REGION[regionId];
@@ -51,7 +54,14 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
   const [venue, setVenue] = useState<VenueKind | null>(town?.venues[0] ?? null);
 
   return (
-    <Modal title={town ? town.name : regionName(regionId)} onClose={onClose} wide art={regionArt(regionId)}>
+    <Modal
+      title={town ? town.name : regionName(regionId)}
+      onClose={onClose}
+      wide
+      art={regionArt(regionId)}
+      seal={PLACE_SEAL[regionId]}
+      lettering={REGION_HAN[regionId] ? { han: REGION_HAN[regionId], name: regionName(regionId) } : undefined}
+    >
       <div className="place-head">
         <div className="row wrap stack-2">
           {town && <span className="tag">{TIERS[town.tier].name}</span>}
@@ -74,9 +84,11 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
               Hunt here
             </button>
           )}
-          <button className="small" onClick={() => onGo('walk')}>
-            🚶 Walk here
-          </button>
+          {walkOn && (
+            <button className="small" onClick={() => onGo('walk')}>
+              🚶 Walk here
+            </button>
+          )}
         </div>
       ) : travelling ? (
         <OnTheRoad />
@@ -85,7 +97,7 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
           <div className="spread wrap">
             <strong>The road there</strong>
             <span className="muted text-sm">
-              {r.travelDays} days · 💠 {(r.travelDays * TRAVEL_SUPPLY_COST_PER_DAY).toLocaleString()} in supplies · needs {REALMS[r.realmReq].name}
+              {r.travelDays} days · 💠 {(r.travelDays * TRAVEL_SUPPLY_COST_PER_DAY).toLocaleString()} in supplies · needs {realmTitle(r.realmReq)}
             </span>
           </div>
           {blocker ? (
@@ -126,9 +138,15 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
               </button>
             ))}
           </div>
-          {venue === 'market' && <MarketVenue town={town} />}
-          {venue === 'restaurant' && <RestaurantVenue town={town} />}
-          {venue === 'teahouse' && <TeahouseVenue />}
+          {/* The shelves, the menu and the tea list are written on parchment; the auction hall,
+              which is lots on cards, stays on the lacquer. */}
+          {venue !== 'auction' && (
+            <div className="on-paper venue-paper">
+              {venue === 'market' && <MarketVenue town={town} />}
+              {venue === 'restaurant' && <RestaurantVenue town={town} />}
+              {venue === 'teahouse' && <TeahouseVenue />}
+            </div>
+          )}
           {venue === 'auction' && <AuctionHall />}
         </section>
       )}

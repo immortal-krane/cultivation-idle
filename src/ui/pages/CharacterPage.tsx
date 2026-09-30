@@ -18,6 +18,9 @@ import { GENDER_INFO } from '../../data/pronouns';
 import { opportunityBonusPct, senseTier, soulDefenceFromSense } from '../../data/sense';
 import { potency, PURGE_CULTIVATION_LOSS_PCT, PURGE_PURITY_COST } from '../../data/resistance';
 import { purgeBlocker, purgeCost, resistedPills } from '../../engine/systems/resistance';
+import { duelPower } from '../../engine/systems/power';
+import { playerDuelStats } from '../../engine/systems/rivals';
+import { RootGifts } from '../RootGifts';
 import {
   awareness,
   senseBreakdown,
@@ -77,6 +80,7 @@ export function CharacterPage() {
                 </div>
               </div>
             ))}
+            <RootGifts root={p.root} />
             <div className="muted text-sm">
               {MANUALS[p.manual].name}: {elementCompatibility(s).label} (×{elementCompatibility(s).mult})
             </div>
@@ -112,6 +116,7 @@ export function CharacterPage() {
             {p.lightningRefinement > 0 && <div className="violet">⚡ Lightning Refinement ×{p.lightningRefinement}</div>}
           </section>
 
+          <PowerPanel />
           <SensePanel />
 
           <ResistancePanel />
@@ -152,7 +157,7 @@ export function CharacterPage() {
             {activeMods.length === 0 && <div className="faint">None yet.</div>}
             {activeMods.map((k) => (
               <div key={k}>
-                <button className="nav-item" onClick={() => setFocus(focus === k ? null : k)}>
+                <button className="bonus-row" onClick={() => setFocus(focus === k ? null : k)}>
                   <span className={mods[k] < 0 ? 'danger-text' : 'jade'}>{describeModifier(k, mods[k])}</span>
                 </button>
                 {focus === k && (
@@ -203,6 +208,34 @@ export function CharacterPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Your combat power, and what it is made of (engine/systems/power.ts). */
+function PowerPanel() {
+  const game = useGame();
+  const d = playerDuelStats(game);
+  const p = duelPower(d);
+  return (
+    <section className="panel col">
+      <h3>Combat Power</h3>
+      <div className="spread">
+        <strong className="gold text-xl">⚔ {fmt(p.power)}</strong>
+        <span className="muted text-sm">the number rivals and beasts are held against</span>
+      </div>
+      <div className="kv">
+        <span>Damage a second</span>
+        <span>{fmt(p.offence)}</span>
+        <span>Toughness</span>
+        <span>{fmt(p.toughness)}</span>
+        <span>Speed of hand and foot</span>
+        <span>×{p.agility.toFixed(2)}</span>
+      </div>
+      <span className="faint text-xs">
+        The square root of what you deal times what it takes to put you down, adjusted for accuracy and evasion. Double your attack or
+        your vitality and it rises by about two fifths; double both and it doubles.
+      </span>
+    </section>
   );
 }
 

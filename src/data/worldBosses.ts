@@ -1,7 +1,7 @@
 import type { WeightedItem } from './secretRealms';
 import type { BaseElement, DamageType } from './types';
 
-// World bosses. See docs/M5_SPEC.md §3.
+// World bosses. See docs/SPEC.md (M5) §3.
 
 export interface WorldBossDef {
   id: string;

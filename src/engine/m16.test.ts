@@ -5,7 +5,7 @@ import { createInitialState } from './state';
 import { gainSkillXp, isSkillCapped, skillCap, skillLevel } from './systems/skills';
 import { xpForLevel } from './xp';
 
-// M16. See docs/M16_SPEC.md.
+// M16. See docs/SPEC.md (M16).
 
 function newGame(seed = 5): Game {
   const game = new Game(createInitialState(seed, 0), 'test');
@@ -20,7 +20,7 @@ function newGame(seed = 5): Game {
   return game;
 }
 
-describe('a capped skill banks at a tenth', () => {
+describe('a capped skill banks at a hundredth', () => {
   it('earns in full while there is still room under the ceiling', () => {
     const game = newGame();
     expect(isSkillCapped(game.state, 'mining')).toBe(false);
@@ -28,7 +28,7 @@ describe('a capped skill banks at a tenth', () => {
     expect(game.state.skills.mining.xp).toBe(1_000);
   });
 
-  it('earns a tenth once the realm ceiling is reached', () => {
+  it('earns a hundredth once the realm ceiling is reached', () => {
     const game = newGame();
     const cap = skillCap(game.state);
     // Park the skill at the ceiling.

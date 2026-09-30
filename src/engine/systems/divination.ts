@@ -7,7 +7,7 @@ import { effectiveLuck, luckyRoll } from './luck';
 import { skillLevel } from './skills';
 import { localDateKey } from './time';
 
-// Divination. See docs/M6_SPEC.md §4.
+// Divination. See docs/SPEC.md (M6) §4.
 
 export function mansionRank(state: GameState, id: string): number {
   return state.divination.mansions[id] ?? 0;

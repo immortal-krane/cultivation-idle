@@ -1,4 +1,4 @@
-import { REALMS, realmStageName, stageRequirement } from '../../data/realms';
+import { REALMS, realmStageName, realmTitle, stageRequirement } from '../../data/realms';
 import { UNLOCKS, type PageKey, type Unlock } from '../../data/unlocks';
 import type { GameContext, GameState } from '../state';
 import { acupointCost, firstBlockedIndex, isLastStage, lapSeconds, qiPerLap, routeDef, stabilityPerLap } from './circulation';
@@ -104,7 +104,7 @@ function nextStageName(s: GameState): string {
   const p = s.player;
   if (!isLastStage(s)) return realmStageName(p.realm, p.stage + 1);
   const next = REALMS[p.realm + 1];
-  return next ? next.name : realmStageName(p.realm, p.stage);
+  return next ? realmTitle(next.index) : realmStageName(p.realm, p.stage);
 }
 
 export function nextGoal(g: GameContext): Goal {
@@ -116,7 +116,7 @@ export function nextGoal(g: GameContext): Goal {
 
   if (isAtBottleneck(s)) {
     if (!nextRealmAvailable(s)) return { ...base, kind: 'peak', text: 'You stand at the peak of this world', etaSec: null };
-    return { ...base, kind: 'breakthrough', text: `Break through to ${REALMS[s.player.realm + 1].name}`, etaSec: null };
+    return { ...base, kind: 'breakthrough', text: `Break through to ${realmTitle(s.player.realm + 1)}`, etaSec: null };
   }
 
   const eta = secondsToNextStage(g);
@@ -124,7 +124,7 @@ export function nextGoal(g: GameContext): Goal {
   if (!meditating && (c.phase === 'stabilize' || c.phase === 'settle')) {
     return { ...base, kind: 'meditate', text: c.phase === 'settle' ? 'Meditate to settle your new realm' : 'Meditate to steady your base', etaSec: eta };
   }
-  if (c.phase === 'settle') return { ...base, kind: 'settle', text: `Settle into ${REALMS[s.player.realm].name}`, etaSec: eta };
+  if (c.phase === 'settle') return { ...base, kind: 'settle', text: `Settle into ${realmTitle(s.player.realm)}`, etaSec: eta };
   if (c.phase === 'stabilize') {
     return { ...base, kind: 'stabilize', text: isLastStage(s) ? 'Steady your base for the breakthrough' : `Steady your base for ${nextStageName(s)}`, etaSec: eta };
   }
@@ -135,7 +135,7 @@ export function nextGoal(g: GameContext): Goal {
   return {
     ...base,
     kind: 'stage',
-    text: isLastStage(s) && nextRealm ? `Prepare to break through to ${nextRealm.name}` : `Reach ${nextStageName(s)}`,
+    text: isLastStage(s) && nextRealm ? `Prepare to break through to ${realmTitle(nextRealm.index)}` : `Reach ${nextStageName(s)}`,
     etaSec: eta,
   };
 }

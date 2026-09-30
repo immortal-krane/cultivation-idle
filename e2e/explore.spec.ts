@@ -2,12 +2,14 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { openWorld, standOn, walk, wilds, WCAG } from './walking';
 
-// Exploring a region (docs/M19_SPEC.md, M19.5): gathering by hand, landmarks found by walking onto
+// Exploring a region (docs/SPEC.md (M19), M19.5): gathering by hand, landmarks found by walking onto
 // them, secrets searched out, the region's map, and a waystone that sets you on the road. What each
 // is worth is the engine's (src/engine/explore.test.ts); where each stands is the layout's
 // (src/world3d/wilds.test.ts). These check that the keys and the screens reach them.
 
 test.describe('exploring a region', () => {
+  // Drawn in software here, as the walking tests are (e2e/walk.spec.ts): two minutes each.
+  test.describe.configure({ timeout: 120_000 });
   test('a spot is gathered by hand, and says when it will grow back', async ({ page }) => {
     await openWorld(page);
     await walk(page);

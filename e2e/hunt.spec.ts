@@ -3,7 +3,10 @@ import { expect, test, type Page } from '@playwright/test';
 import { MONSTERS } from '../src/data/combat';
 import { openWorld, walk, WCAG } from './walking';
 
-// Hunting by hand (docs/M19_SPEC.md, M19.6): the region's monsters roam its hunting grounds, and
+// The 3D scene draws in software here (see e2e/walk.spec.ts): two minutes a test.
+test.describe.configure({ timeout: 120_000 });
+
+// Hunting by hand (docs/SPEC.md (M19), M19.6): the region's monsters roam its hunting grounds, and
 // what is in reach can be struck down with the keyboard or a click. How the herd moves and dodging
 // are src/world3d/herd.test.ts; that a kill pays as an idle kill does is src/engine/hunt.test.ts.
 

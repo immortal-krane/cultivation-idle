@@ -40,7 +40,7 @@ import type { GatherSpot, SecretSpot, Waystone } from './wilds';
 import './walk.css';
 
 /**
- * Walking a region in third person (docs/M19_SPEC.md, M19.1).
+ * Walking a region in third person (docs/SPEC.md (M19), M19.1).
  *
  * Its own download: the World page imports this lazily, so nobody who never presses Walk fetches
  * three.js. A full-screen dialog like the tribulation: drawn outside the app's root, which is made

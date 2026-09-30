@@ -5,8 +5,9 @@ import { LANDMARKS, SECRETS } from './explore';
 import { HUNTING_GROUNDS } from './hunt';
 import { REALMS } from './realms';
 import type { SkillId } from './types';
+import { realmTitle } from '../data/realms';
 
-// Achievements. See docs/M7_SPEC.md §3.
+// Achievements. See docs/SPEC.md (M7) §3.
 
 export type AchievementCategory = 'cultivation' | 'dao' | 'combat' | 'artisan' | 'abode' | 'fortune' | 'legacy';
 
@@ -51,7 +52,7 @@ const statA = (id: string, name: string, icon: string, category: AchievementCate
   a(id, name, icon, category, imprints, description, (s) => [stat(s, key), target]);
 
 const realmA = (id: string, realm: number, imprints: number, icon: string) =>
-  a(id, REALMS[realm].name, icon, 'cultivation', imprints, `Reach ${REALMS[realm].name} in any life.`, (s) => [highestRealm(s) >= realm ? 1 : 0, 1]);
+  a(id, realmTitle(realm), icon, 'cultivation', imprints, `Reach ${realmTitle(realm)} in any life.`, (s) => [highestRealm(s) >= realm ? 1 : 0, 1]);
 
 export const ACHIEVEMENTS: AchievementDef[] = [
   // Cultivation
@@ -117,7 +118,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   a('righteous', 'Righteous Path', '😇', 'fortune', 4, 'Reach +500 karma.', (s) => [s.player.karma, 500]),
   a('demonic', 'Demonic Path', '😈', 'fortune', 4, 'Reach −500 karma.', (s) => [-s.player.karma, 500]),
 
-  // Walking the world (docs/M19_SPEC.md, M19.5)
+  // Walking the world (docs/SPEC.md (M19), M19.5)
   a('wayfarer', 'Wayfarer', '🗺️', 'fortune', 3, 'Find 12 landmarks, walking the regions yourself.', (s) => [s.walk.landmarks.length, 12]),
   a('everyRoad', 'Every Road Walked', '🧭', 'fortune', 8, `Find all ${LANDMARKS.length} landmarks.`, (s) => [s.walk.landmarks.length, LANDMARKS.length]),
   a('treasureSeeker', 'Treasure Seeker', '🔍', 'fortune', 3, 'Find 6 of the secrets hidden in the regions.', (s) => [s.walk.secrets.length, 6]),

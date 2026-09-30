@@ -88,7 +88,7 @@ const fmtMin = (m: number | undefined) => (m === undefined ? '—' : m < 60 ? `$
 describe.skipIf(!RUN)('pacing report', () => {
   it('writes docs/PACING_REPORT.md', () => {
     const started = Date.now();
-    const runs = [1, 2, 3].map(play);
+    const runs = [1, 2, 3].map((seed) => play(seed));
     const median = (xs: (number | undefined)[]) => {
       const done = xs.filter((x): x is number => x !== undefined).sort((a, b) => a - b);
       return done.length === xs.length ? done[Math.floor(done.length / 2)] : undefined;

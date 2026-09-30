@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { PACES, RESONANCE_MAX, TURBULENCE_WARNING, type PaceId } from '../../data/cycles';
 import { ITEMS } from '../../data/items';
 import { MANUALS } from '../../data/manuals';
-import { CORE_GRADES, FOUNDATION_GRADES, REALMS, SOUL_STRENGTHS } from '../../data/realms';
+import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmTitle, SOUL_STRENGTHS } from '../../data/realms';
 import { toxicityThreshold } from '../../engine/stats';
 import {
   acupointCost,
@@ -64,7 +64,7 @@ export function CultivationPage() {
 
   return (
     <div>
-      <PageHeader icon={<RealmEmblem realm={p.realm} size={46} />} title={realm.name} subtitle={realm.stageNames[p.stage]}>
+      <PageHeader emblem icon={<RealmEmblem realm={p.realm} size={46} />} title={realmTitle(p.realm)} subtitle={realm.stageNames[p.stage]}>
         <button
           className={meditating ? '' : 'primary'}
           data-tour="meditate"
@@ -270,7 +270,7 @@ function BreakthroughPanel() {
   if (!nextRealmAvailable(s)) {
     return (
       <section className="panel col" style={{ borderColor: 'var(--gold)' }}>
-        <h3 className="gold">The Peak of {REALMS[s.player.realm].name}</h3>
+        <h3 className="gold">The Peak of {realmTitle(s.player.realm)}</h3>
         <div className="muted">{next ? `The road to ${next.name} opens in a future milestone.` : 'You stand at the peak of the known world.'}</div>
       </section>
     );
@@ -377,7 +377,7 @@ function AscensionPanel() {
               {r.locked && <span className="faint">, sealed</span>}
             </span>
             <span className="faint text-xs detail-2">
-              {r.stageNames.length === 9 ? 'Levels 1–9' : 'Early → Peak'} · Lifespan {r.lifespan}
+              {r.stageNames.length === 9 ? 'Levels 1–9' : 'Early → Peak'} · Lifespan {fmt(r.lifespan)}
             </span>
           </div>
         );

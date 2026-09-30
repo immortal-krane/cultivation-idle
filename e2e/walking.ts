@@ -53,9 +53,12 @@ export async function standAt(page: Page, name: string) {
 export async function walk(page: Page, name: string | RegExp = 'Cloudrest Town') {
   await page.getByRole('button', { name: /^Walk / }).click();
   const scene = page.getByRole('dialog', { name });
-  await expect(scene).toBeVisible({ timeout: 20_000 });
+  // Opening a walk downloads the 3D code and lays the whole region out before its first frame; in
+  // software rendering, beside the rest of the suite, that has taken more than 20s. The walking
+  // tests have two minutes each (walk.spec.ts), so the opening gets 45s of them.
+  await expect(scene).toBeVisible({ timeout: 45_000 });
   // Drawing: the figure's position is published once the frame loop is running.
-  await expect.poll(() => where(page), { timeout: 20_000 }).not.toBeNull();
+  await expect.poll(() => where(page), { timeout: 45_000 }).not.toBeNull();
   return scene;
 }
 

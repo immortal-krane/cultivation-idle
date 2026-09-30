@@ -3,7 +3,7 @@ import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 
 /**
- * The whole-frame ink pass (docs/M19_SPEC.md, M19.7): brush lines where the land's silhouettes
+ * The whole-frame ink pass (docs/SPEC.md (M19), M19.7): brush lines where the land's silhouettes
  * break (a ridge against the valley behind it, a hall against the hill), a faint grain of paper,
  * and the corners of the picture a little darker, as a painting's are.
  *

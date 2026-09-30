@@ -1,5 +1,5 @@
 /**
- * Touch, as rules (docs/M19_SPEC.md, M19.8): what a push on the thumbstick means, and what a pinch
+ * Touch, as rules (docs/SPEC.md (M19), M19.8): what a push on the thumbstick means, and what a pinch
  * does to the camera. Pure, so they are tested without a finger (touch.test.ts).
  */
 

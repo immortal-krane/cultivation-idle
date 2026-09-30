@@ -1,6 +1,6 @@
 import type { ItemQty, Modifier } from './types';
 
-// Cave abode: location (qi density) and upgradeable rooms. See docs/M6_SPEC.md §1.
+// Cave abode: location (qi density) and upgradeable rooms. See docs/SPEC.md (M6) §1.
 
 export interface AbodeLocationDef {
   id: string;

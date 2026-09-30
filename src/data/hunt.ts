@@ -1,5 +1,5 @@
 /**
- * Hunting by hand (docs/M19_SPEC.md, M19.6): where each region's monsters roam, and how the fight
+ * Hunting by hand (docs/SPEC.md (M19), M19.6): where each region's monsters roam, and how the fight
  * goes when you walk up to one. What a kill pays is the idle kill's (engine/systems/hunt.ts).
  *
  * Each region has two grounds, away from its town: a near one, where its lesser creatures roam,

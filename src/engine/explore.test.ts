@@ -10,7 +10,7 @@ import { upgradeRaw } from './save';
 import { createInitialState } from './state';
 import { spotBlocker, spotRegrowsIn, spotYield } from './systems/explore';
 
-// M19.5: what you find by walking a region. See docs/M19_SPEC.md and data/explore.ts.
+// M19.5: what you find by walking a region. See docs/SPEC.md (M19) and data/explore.ts.
 
 function newGame(seed = 19): Game {
   const game = new Game(createInitialState(seed, 0), 'test');

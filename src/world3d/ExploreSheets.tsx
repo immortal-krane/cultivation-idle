@@ -17,7 +17,7 @@ import { compass, spotTint } from './finds';
 import type { Waystone } from './wilds';
 
 /**
- * The sheets that exploring opens over the scene (docs/M19_SPEC.md, M19.5): a waystone's road, a
+ * The sheets that exploring opens over the scene (docs/SPEC.md (M19), M19.5): a waystone's road, a
  * secret found, a landmark reached, and the map of the region you are walking.
  */
 
@@ -202,7 +202,9 @@ export function RegionMapSheet({ site, me, onClose }: { site: Site; me: Mover; o
             <path d="M0 7 L5 -5 L0 -2 L-5 -5 Z" fill="#6ae0a0" stroke="#0b0d0e" strokeWidth={1.2} />
           </g>
         </svg>
-        <div className="walk-map-lists">
+        {/* Focusable, because it scrolls once the region's lists outgrow the sheet: a keyboard has
+            to be able to reach it to scroll it. */}
+        <div className="walk-map-lists" tabIndex={0} role="region" aria-label="What the map shows">
           <h3>
             Landmarks <span className="faint">{landmarks.filter((l) => l.found).length} of {landmarks.length}</span>
           </h3>

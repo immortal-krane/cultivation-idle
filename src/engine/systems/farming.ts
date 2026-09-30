@@ -1,6 +1,6 @@
 import { CROP_BY_ID, FERTILIZER, FERTILIZER_YIELD_BONUS, PLOT_LEVELS, type CropDef } from '../../data/farming';
 import { ITEMS } from '../../data/items';
-import { REALMS } from '../../data/realms';
+import { realmTitle } from '../../data/realms';
 import { chance, randInt } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
 import { levelFromXp } from '../xp';
@@ -9,7 +9,7 @@ import { addItem, itemCount, removeItem } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { skillCap, skillLevel } from './skills';
 
-// Spirit Farming. See docs/M2_SPEC.md §6.
+// Spirit Farming. See docs/SPEC.md (M2) §6.
 
 export function plotCount(state: GameState): number {
   const level = skillLevel(state, 'farming');
@@ -17,7 +17,7 @@ export function plotCount(state: GameState): number {
 }
 
 export function cropUnlocked(state: GameState, crop: CropDef): { ok: boolean; reason?: string } {
-  if (crop.realmReq !== undefined && state.player.realm < crop.realmReq) return { ok: false, reason: `Requires ${REALMS[crop.realmReq].name}` };
+  if (crop.realmReq !== undefined && state.player.realm < crop.realmReq) return { ok: false, reason: `Requires ${realmTitle(crop.realmReq)}` };
   if (skillLevel(state, 'farming') < crop.level) return { ok: false, reason: `Requires Farming ${crop.level}` };
   return { ok: true };
 }

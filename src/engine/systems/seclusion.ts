@@ -4,13 +4,17 @@ import {
   EARLY_EXIT_KEEP,
   SECLUSION_BY_ID,
   SECLUSION_REALM_REQ,
+  WALL_TERM,
+  WALL_TERM_ID,
+  wallDays,
   type SeclusionTermDef,
 } from '../../data/seclusion';
+import { addKarma } from './karma';
 import { gainInsight, highestDaoId } from './dao';
 import { deathAge } from './legacy';
 import type { EmergeReportState, GameContext, GameState } from '../state';
 
-// Closed-Door Seclusion. See docs/M11_SPEC.md §1.
+// Closed-Door Seclusion. See docs/SPEC.md (M11) §1.
 
 function dayIndex(state: GameState): number {
   return Math.floor(state.time.worldSec / DAY_REAL_SEC);
@@ -21,7 +25,43 @@ export function inSeclusion(state: GameState): boolean {
 }
 
 export function currentTerm(state: GameState): SeclusionTermDef | null {
-  return state.seclusion.termId ? (SECLUSION_BY_ID[state.seclusion.termId] ?? null) : null;
+  const id = state.seclusion.termId;
+  if (!id) return null;
+  // The wall's length was set when you sat down, by the karma you carried then.
+  if (id === WALL_TERM_ID) return { ...WALL_TERM, days: state.seclusion.wall?.days ?? WALL_TERM.days };
+  return SECLUSION_BY_ID[id] ?? null;
+}
+
+/** Facing the Wall, rather than an ordinary term. */
+export function facingWall(state: GameState): boolean {
+  return state.seclusion.termId === WALL_TERM_ID;
+}
+
+/** Why you cannot sit down before the wall, or null when you can. */
+export function wallBlocker(state: GameState): string | null {
+  if (state.player.karma === 0) return 'Heaven keeps no count against you. There is nothing to face.';
+  if (inSeclusion(state)) return 'You are already sealed in.';
+  if (state.action) return 'Finish what you are doing first.';
+  return null;
+}
+
+/** Sit down before the wall. The term is a day for every five points of karma, either way. */
+export function faceWall(ctx: GameContext): boolean {
+  const s = ctx.state;
+  if (wallBlocker(s)) return false;
+  const days = wallDays(s.player.karma);
+  s.seclusion = {
+    termId: WALL_TERM_ID,
+    startedDay: dayIndex(s),
+    startedAt: s.lastUpdate,
+    missed: [],
+    lastTickDay: dayIndex(s),
+    wall: { days, karma: s.player.karma },
+  };
+  s.action = null;
+  ctx.log(`🧱 You seal the door and sit down before a bare wall. ${days} ${days === 1 ? 'day' : 'days'}, until heaven stops keeping count.`, 'realm');
+  ctx.invalidate();
+  return true;
 }
 
 /** Days served and days owed, for the page and for the reward. */
@@ -101,7 +141,23 @@ export function emerge(ctx: GameContext, force = false): EmergeReport | null {
   }
 
   const missed = [...s.seclusion.missed];
-  s.seclusion = { termId: null, startedDay: -1, startedAt: 0, missed: [], lastTickDay: -1 };
+  const wall = facingWall(s) ? s.seclusion.wall : null;
+  s.seclusion = { termId: null, startedDay: -1, startedAt: 0, missed: [], lastTickDay: -1, wall: null };
+
+  // The wall: the term served clears the ledger; turning away early clears the share you served.
+  if (wall) {
+    const before = s.player.karma;
+    const target = early ? Math.round(wall.karma * (1 - served / term.days)) : 0;
+    // Toward nothing, never past it, and never back the way you came if karma moved meanwhile.
+    const after = Math.abs(target) < Math.abs(before) ? target : before;
+    addKarma(ctx, after - before);
+    const text = early
+      ? `You turn from the wall after ${served} of ${term.days} days. Heaven has let go of some of it, and you have broken a promise to yourself.`
+      : `You turn from the wall after ${term.days} ${term.days === 1 ? 'day' : 'days'}. What you did is still done, but heaven has stopped keeping count.`;
+    ctx.log(early ? '🧱 You turn from the wall early.' : '🧱 You turn from the wall. Your karma is clear.', early ? 'warning' : 'realm');
+    ctx.invalidate();
+    return { early, daysServed: served, daysOwed: left, insight: 0, missed, text, karmaBefore: before, karmaAfter: s.player.karma };
+  }
 
   const text = early
     ? `You break the seal after ${served} of ${term.days} days. The insight you were owed is mostly gone, and so is some of your certainty.`

@@ -15,9 +15,9 @@ import { addItem, itemCount, removeItem } from '../systems/inventory';
 import { estimateTribulation, TALISMAN_ID } from '../systems/tribulation';
 import { levelFromXp, xpForLevel } from '../xp';
 
-// Headless balance simulation. See docs/M7_SPEC.md §5.
+// Headless balance simulation. See docs/SPEC.md (M7) §5.
 
-/** Design pacing targets: cumulative hours to reach each realm (docs/GAME_DESIGN.md §4.1). */
+/** Design pacing targets: cumulative hours to reach each realm (docs/SPEC.md ("Game design") §4.1). */
 export const TARGET_HOURS: Record<number, number> = { 1: 10 / 60, 2: 10 / 60 + 1.5, 3: 10 / 60 + 1.5 + 6, 4: 10 / 60 + 1.5 + 6 + 20 };
 
 export const SIM_ROOT: SpiritRoot = {

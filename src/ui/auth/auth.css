@@ -174,7 +174,7 @@
   to { transform: rotate(1turn); }
 }
 
-.splash-seal .seal-logo {
+.splash-seal .brand-roundel {
   animation: splash-breathe 3.2s ease-in-out infinite;
 }
 
@@ -200,7 +200,7 @@
   .auth-card,
   .auth-card > *,
   .splash-text,
-  .splash-seal .seal-logo {
+  .splash-seal .brand-roundel {
     animation: none;
   }
   .splash-ring {
@@ -223,6 +223,25 @@
   pointer-events: none;
   background: var(--bg);
 }
+
+/* The painting under the drawing (TitleBackdrop), drawing in very slowly, as a camera does on a
+   held shot. A minute each way; still under Reduced motion. */
+.backdrop-painting {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 45%;
+  animation: bd-push 70s ease-in-out infinite alternate;
+}
+@keyframes bd-push {
+  from { transform: scale(1); }
+  to { transform: scale(1.07); }
+}
+/* Over a painting the drawn cloud is mist: fainter, and the qi motes gold rather than jade. */
+.backdrop.painted .backdrop-drift { opacity: 0.55; }
+.backdrop.painted .backdrop-motes span { background: var(--gold); }
 
 .backdrop-sky {
   position: absolute;
@@ -316,6 +335,7 @@
 
 /* Reduced motion, or effects turned off: the picture stays, the weather stops.
    Nothing here carries information, so there is nothing to compensate for. */
+.backdrop-still .backdrop-painting,
 .backdrop-still .backdrop-drift,
 .backdrop-still .backdrop-glow,
 .backdrop-still .backdrop-motes span {
@@ -326,6 +346,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .backdrop-painting,
   .backdrop-drift,
   .backdrop-glow,
   .backdrop-motes span {
@@ -372,7 +393,6 @@
 .title-lede {
   margin: 0;
   color: var(--text-dim);
-  font-family: var(--font-title);
   font-style: italic;
   font-size: var(--text-md);
 }

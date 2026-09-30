@@ -103,6 +103,29 @@ for (const [hex, where] of dataColours) {
   dataRows.push(`${pass ? 'PASS' : 'FAIL'}  ${hex} worst surface ${worst.toFixed(2)}:1 (min 4.5)  ${where}`);
 }
 
+// ── Ink on paper ──────────────────────────────────────────────────────────────
+//
+// Inside .on-paper (src/ui/layout.css) the text tokens are redefined as inks, to be read on the
+// parchment. They are checked against the parchment's own colour and against the darkest tone of
+// the painted parchment tile, which is what an unlucky line of text actually sits on.
+const layoutCss = readFileSync(fileURLToPath(new URL('../src/ui/layout.css', import.meta.url)), 'utf8');
+const paperBlock = layoutCss.match(/\.on-paper \{([^}]*)\}/)?.[1] ?? '';
+const inks = [...paperBlock.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6});/g)];
+// #d8c29e: the darkest 1% of art/ui/parchment.png, measured; only stray fibres are darker.
+const PAPERS = { parchment: vars.parchment, 'parchment, darkest tone': '#d8c29e' };
+if (inks.length < 6) {
+  rows.push(`FAIL  read only ${inks.length} inks from .on-paper — the check would be looking at nothing`);
+  failed++;
+}
+for (const [, name, hex] of inks) {
+  for (const [paper, bg] of Object.entries(PAPERS)) {
+    const ratio = contrast(hex, bg);
+    const pass = ratio >= 4.5;
+    if (!pass) failed++;
+    rows.push(`${pass ? 'PASS' : 'FAIL'}  on paper: ${name.padEnd(10)} on ${paper} ${ratio.toFixed(2)}:1 (min 4.5)`);
+  }
+}
+
 console.log(rows.join('\n'));
 console.log(`\n${dataColours.size} colour(s) defined in source:`);
 console.log(dataRows.sort().join('\n'));

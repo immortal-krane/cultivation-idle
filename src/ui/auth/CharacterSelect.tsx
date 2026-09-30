@@ -3,7 +3,7 @@ import { REALMS } from '../../data/realms';
 import { MAX_SLOTS } from '../../platform/cloudSaves';
 import { session } from '../../platform/session';
 import type { SlotSummary } from '../../platform/cloudSaves';
-import { RealmEmblem, SealLogo } from '../art/Art';
+import { BrandRoundel, RealmEmblem } from '../art/Art';
 import { ConfirmButton } from '../components';
 import { useSession } from './useSession';
 
@@ -53,7 +53,7 @@ export function CharacterSelect() {
   return (
     <div className="roster">
       <header className="roster-head backdrop-plate">
-        <SealLogo size={56} />
+        <BrandRoundel size={56} />
         <h1>Your Cultivators</h1>
         <p className="roster-sub">
           {snap.email ? (

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useSettings } from '../../platform/settings';
+import { headerArt } from '../art/gameArt';
 
 /**
  * The world behind the front of the game: peaks rising out of a sea of cloud, with the sun caught
@@ -49,8 +50,15 @@ function bank(period: number, lobes: Lobe[], crest: number, seconds: number, lef
   };
 }
 
+/**
+ * Since the redesign (docs/SPEC.md ("The redesign")) there is a painting under it: the cultivator on the cliff
+ * above the sea of cloud, from the Cultivation page's header, which is this same picture painted.
+ * The drawn peaks and sun step aside for it and the drawn cloud banks stay, drifting across the
+ * painting as mist; without the painting, the drawing is whole again.
+ */
 export function TitleBackdrop() {
   const settings = useSettings();
+  const painting = headerArt('cultivation');
   const still = settings.reducedMotion || !settings.visualEffects;
 
   const banks = useMemo(
@@ -76,7 +84,8 @@ export function TitleBackdrop() {
   );
 
   return (
-    <div className={`backdrop ${still ? 'backdrop-still' : ''}`} aria-hidden="true">
+    <div className={`backdrop ${still ? 'backdrop-still' : ''} ${painting ? 'painted' : ''}`} aria-hidden="true">
+      {painting && <img className="backdrop-painting" src={painting} alt="" />}
       <svg className="backdrop-sky" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" focusable="false">
         <defs>
           <radialGradient id="bd-sky" cx="62%" cy="34%" r="80%">
@@ -99,6 +108,8 @@ export function TitleBackdrop() {
           </radialGradient>
         </defs>
 
+        {!painting && (
+        <>
         <rect width="1200" height="800" fill="url(#bd-sky)" />
 
         {/* The sun, and the haze that says the air is thick with qi. It is drawn before the near
@@ -113,6 +124,8 @@ export function TitleBackdrop() {
           fill="url(#bd-far)"
           opacity="0.5"
         />
+        </>
+        )}
 
         {/* The high bank, faint, cutting across the far range. */}
         <g className="backdrop-drift" style={banks.high.style}>
@@ -121,13 +134,17 @@ export function TitleBackdrop() {
 
         {/* The near mass: one dominant peak, one lesser, and a shoulder. Its right flank runs
             straight through the sun. */}
-        <path
-          d="M-60 800 L120 548 L262 404 L344 472 L470 300 L604 452 L760 180 L884 424 L982 342 L1104 520 L1260 800 Z"
-          fill="url(#bd-near)"
-          opacity="0.9"
-        />
-        <path d="M760 180 L806 246 L760 230 L710 256 Z" fill="#eafaf4" opacity="0.82" />
-        <path d="M470 300 L506 352 L470 338 L432 362 Z" fill="#eafaf4" opacity="0.6" />
+        {!painting && (
+          <>
+            <path
+              d="M-60 800 L120 548 L262 404 L344 472 L470 300 L604 452 L760 180 L884 424 L982 342 L1104 520 L1260 800 Z"
+              fill="url(#bd-near)"
+              opacity="0.9"
+            />
+            <path d="M760 180 L806 246 L760 230 L710 256 Z" fill="#eafaf4" opacity="0.82" />
+            <path d="M470 300 L506 352 L470 338 L432 362 Z" fill="#eafaf4" opacity="0.6" />
+          </>
+        )}
 
         {/* The sea itself: two banks, travelling in opposite directions at different speeds, so
             neither can be mistaken for the page sliding. */}

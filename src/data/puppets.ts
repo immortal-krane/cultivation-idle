@@ -1,6 +1,6 @@
 import type { Modifier, SkillId } from './types';
 
-// Puppetry. See docs/M6_SPEC.md §3.
+// Puppetry. See docs/SPEC.md (M6) §3.
 
 export interface PuppetDef {
   id: string;
@@ -36,6 +36,6 @@ export const puppetItemId = (id: string) => `puppet_${id}`;
 export const PUPPET_BY_ITEM: Record<string, PuppetDef> = Object.fromEntries(PUPPETS.map((p) => [puppetItemId(p.id), p]));
 
 export const MAX_WORKERS = 3;
-/** Share of normal skill xp earned from puppet work. */
-export const PUPPET_XP_MULT = 0.25;
+/** Share of normal skill xp earned from puppet work: a tenth. Working a skill by hand is worth ten times as much. */
+export const PUPPET_XP_MULT = 0.1;
 export const PUPPET_STRIKE_SEC = 2.5;

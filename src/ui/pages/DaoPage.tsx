@@ -3,7 +3,7 @@ import { GameIcon } from '../art/GameIcon';
 import { daoArt } from '../art/gameArt';
 import { DAO_BARRIER_LEVELS, DAO_LEVEL_NAMES, DAO_ORDER, DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
 import { ITEMS } from '../../data/items';
-import { REALMS } from '../../data/realms';
+import { REALMS, realmTitle } from '../../data/realms';
 import {
   contemplationRate,
   daoBreakthroughPreview,
@@ -17,6 +17,7 @@ import { Bar, PageHeader } from '../components';
 import { describeModifier, pct } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
+import { UniqueDaoSection } from './UniqueDao';
 
 export function DaoPage() {
   const game = useGame();
@@ -36,7 +37,7 @@ export function DaoPage() {
           </span>
           {next && (
             <span className={highest >= next.daoRequirement! ? 'jade' : 'warning-text'}>
-              {next.name} requires a Dao at level {next.daoRequirement} (highest: {highest})
+              {realmTitle(next.index)} requires a Dao at level {next.daoRequirement} (highest: {highest})
             </span>
           )}
         </div>
@@ -51,6 +52,8 @@ export function DaoPage() {
           <DaoCard key={id} id={id} />
         ))}
       </div>
+
+      <UniqueDaoSection />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import type { Modifier } from './types';
 
-// Beast Taming. See docs/M6_SPEC.md §2.
+// Beast Taming. See docs/SPEC.md (M6) §2.
 
 export interface BeastSpeciesDef {
   id: string;

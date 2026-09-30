@@ -8,11 +8,12 @@ import { serialize, upgradeRaw } from './save';
 import { createInitialState, MAX_TREASURE_SLOTS, SAVE_VERSION } from './state';
 import { currentMaster, guidanceReady, tickLineage } from './systems/lineage';
 import { highestDaoId } from './systems/dao';
+import { deathAge } from './systems/legacy';
 import { inSeclusion, seclusionBlocker, seclusionProgress, tickSeclusion } from './systems/seclusion';
 import { senseTreasureSlots, spiritualSense } from './systems/sense';
 import { slotCount } from './systems/treasures';
 
-// M11 Tier 1: seclusion, spiritual sense, master and disciple. See docs/M11_SPEC.md.
+// M11 Tier 1: seclusion, spiritual sense, master and disciple. See docs/SPEC.md (M11).
 
 function newGame(seed = 9): Game {
   const game = new Game(createInitialState(seed, 0), 'test');
@@ -92,17 +93,18 @@ describe('closed-door seclusion', () => {
 
   it('refuses a term you would not live to finish', () => {
     const game = newGame();
-    // A Foundation cultivator dies around 275. At 200 a decade is affordable.
-    game.state.player.ageYears = 200;
+    // A Foundation cultivator dies around 275, a little later with a Wood root's gift of years.
+    const death = deathAge(game.state, game.mods());
+    game.state.player.ageYears = death - 75;
     expect(seclusionBlocker(game.state, game, 'decade')).toBeNull();
 
-    // At 270 there are five years left, and the game refuses rather than letting you sleep through them.
-    game.state.player.ageYears = 270;
+    // With five years left, the game refuses rather than letting you sleep through them.
+    game.state.player.ageYears = death - 5;
     expect(seclusionBlocker(game.state, game, 'decade')).toMatch(/would not live/);
 
     // A term that eats most of what is left is refused too, with a different warning:
-    // at 262 there are 13 years left, and a decade is more than 60% of them.
-    game.state.player.ageYears = 262;
+    // with 13 years left, a decade is more than 60% of them.
+    game.state.player.ageYears = death - 13;
     expect(seclusionBlocker(game.state, game, 'decade')).toMatch(/most of the life/);
   });
 

@@ -58,6 +58,7 @@ import {
   affinity,
   bondForLevel,
   bondLevel,
+  companionCultivation,
   courtCheck,
   elementHarmony,
   eligibleCompanions,
@@ -493,12 +494,12 @@ describe('meridians, gates, dao bottlenecks, opportunities & physiques', () => {
     expect(game.state.opportunities.inbox.length).toBe(5);
 
     game.state.opportunities.inbox = [{ uid: 99, id: 'wanderingAlchemist', foundAt: Date.now(), realm: 0 }];
-    game.state.spiritStones = 50;
+    game.state.spiritStones = 300;
     expect(game.resolveOpportunity(99, 'tea')).toBeNull();
-    game.state.spiritStones = 100;
+    game.state.spiritStones = 400;
     const result = game.resolveOpportunity(99, 'tea');
     expect(result?.success).toBe(true);
-    expect(game.state.spiritStones).toBe(20);
+    expect(game.state.spiritStones).toBe(80);
     expect(game.state.bank.dao_enlightenment_tea).toBe(2);
     expect(game.state.opportunities.inbox).toHaveLength(0);
   });
@@ -511,15 +512,16 @@ describe('meridians, gates, dao bottlenecks, opportunities & physiques', () => {
     game.readManual('forging_iron_bone');
     expect(game.state.physique.learned).toContain('ironBone');
     game.beginForging('ironBone');
-    for (let i = 0; i < 20 && game.state.physique.acquired!.stage === 0; i++) {
+    const body = () => game.state.physique.bodies.find((b) => b.id === 'ironBone')!;
+    for (let i = 0; i < 20 && body().stage === 0; i++) {
       game.temper();
       game.simulate(1800, 0.5);
       game.state.buffs = [];
       game.invalidate();
       game.state.player.hp = playerStats(game.state, game.mods()).maxHp;
-      if (game.state.physique.acquired!.progress >= 30) game.attemptTrial();
+      if (body().progress >= 30) game.attemptTrial();
     }
-    expect(game.state.physique.acquired!.stage).toBe(1);
+    expect(body().stage).toBe(1);
     expect(game.mods().physiqueFlat - basePhysique).toBeCloseTo(40 * 0.3);
   });
 
@@ -537,7 +539,7 @@ describe('meridians, gates, dao bottlenecks, opportunities & physiques', () => {
     expect(s.daos.sword.percent).toBeGreaterThanOrEqual(0);
     expect(s.daos.sword.percent).toBeLessThanOrEqual(100);
     expect(s.gates.opened).toEqual([]);
-    expect(s.physique.acquired).toBeNull();
+    expect(s.physique.bodies).toEqual([]);
   });
 });
 
@@ -655,7 +657,10 @@ describe('combat expansion', () => {
       // during a five-minute fight and now teach two techniques a rank, and a newly learned one
       // takes an empty slot — which would put techniques back on a belt this test needs bare in
       // order to compare basic attacks and nothing else.
-      for (let i = 0; i < 30; i++) {
+      //
+      // One minute, not five: in five both kill the armour about three times over, and damage dealt
+      // is then capped by its vitality and the wait for the next, which hides the difference.
+      for (let i = 0; i < 6; i++) {
         g.state.player.loadout = [null, null, null, null];
         g.simulate(10, 0.1);
       }
@@ -841,19 +846,25 @@ describe('sects, rivals & karma', () => {
     expect(game.state.spiritStones - before).toBeGreaterThanOrEqual(stipendAmount(game.state));
   });
 
-  it('rivals keep pace with the player: prodigies ahead, the less talented behind', () => {
+  it('rivals grow on their own clock, not yours: ahead at first, prodigies faster, and blind to your realm', () => {
     const game = newGame();
-    atPeak(game, 2);
-    const me = playerProgress(game.state);
-    expect(me).toBeCloseTo(3, 1);
-    expect(rivalProgress(game.state, RIVAL_BY_ID.linTian)).toBeGreaterThan(me);
-    expect(rivalProgress(game.state, RIVAL_BY_ID.baiShou)).toBeLessThan(me);
-    for (const r of RIVALS) expect(Math.abs(rivalProgress(game.state, r) - me)).toBeLessThan(1.2);
-
-    const before = rivalProgress(game.state, RIVAL_BY_ID.linTian);
-    game.state.rivals.linTian.setback = 0.2;
-    expect(rivalProgress(game.state, RIVAL_BY_ID.linTian)).toBeCloseTo(before * 0.8);
-    expect(duelOdds(game, 'linTian')).toBeGreaterThan(duelOdds(newGameAt(2), 'linTian') - 0.001);
+    const s = game.state;
+    // A new life: they are established cultivators, you are tempering your body.
+    for (const r of RIVALS) expect(rivalProgress(s, r)).toBeGreaterThan(playerProgress(s));
+    // Your own realm moves nothing of theirs.
+    const before = rivalProgress(s, RIVAL_BY_ID.guYan);
+    atPeak(game, 4);
+    expect(rivalProgress(s, RIVAL_BY_ID.guYan)).toBe(before);
+    // Years pass: everyone climbs, the prodigy furthest.
+    s.time.worldSec += DAY_REAL_SEC * DAYS_PER_MONTH * 12 * 2;
+    expect(rivalProgress(s, RIVAL_BY_ID.guYan)).toBeGreaterThan(before);
+    expect(rivalProgress(s, RIVAL_BY_ID.linTian)).toBeGreaterThan(rivalProgress(s, RIVAL_BY_ID.baiShou));
+    // A setback takes a share of their years: they fall back, and are easier to beat.
+    const unbroken = rivalProgress(s, RIVAL_BY_ID.linTian);
+    const odds = duelOdds(game, 'linTian');
+    s.rivals.linTian.setback = 0.2;
+    expect(rivalProgress(s, RIVAL_BY_ID.linTian)).toBeLessThan(unbroken);
+    expect(duelOdds(game, 'linTian')).toBeGreaterThanOrEqual(odds);
   });
 
   it('duels favour the stronger fighter, and prodigies are harder to beat', () => {
@@ -959,9 +970,13 @@ describe('secret realms & world events', () => {
     const now = 1000;
     enterSecretRealm(game, 'witheredBone', now);
     const prefer = ['fight', 'search', 'gather', 'rest', 'trial', 'duel', 'deeper'];
+    // Hurt, a sensible cultivator stops opening trapped chambers on the way to the guardian.
+    const careful = [...prefer.filter((p) => p !== 'search' && p !== 'gather'), 'skip'];
+    const maxHp = playerStats(game.state, game.mods()).maxHp;
     for (let i = 0; i < 60 && game.state.secretRealms.run; i++) {
       const choices = floorChoices(game).map((c) => c.id);
-      const pick = prefer.find((p) => choices.includes(p)) ?? choices[0];
+      const hurt = (game.state.secretRealms.run?.hp ?? maxHp) < maxHp * 0.6;
+      const pick = (hurt ? careful : prefer).find((p) => choices.includes(p)) ?? choices[0];
       chooseFloor(game, pick, now);
     }
     expect(game.state.secretRealms.run).toBeNull();
@@ -1638,6 +1653,8 @@ describe('dao companions', () => {
     const game = newGame();
     const s = game.state;
     meetCompanion(game, 'heiYao');
+    // Within a realm of them: they have been cultivating longer than this life has.
+    s.player.realm = companionCultivation(s, 'heiYao').realm;
     s.companions.affinity.heiYao = 80;
     s.spiritStones = 0;
     expect(vowRequirements(s, 'heiYao').some((r) => !r.met)).toBe(true);

@@ -1,4 +1,4 @@
-// Legal and policy content. See docs/COMPLIANCE.md.
+// Legal and policy content. See docs/SPEC.md ("Compliance").
 //
 // FILL THESE IN before you tell anyone the game is "published by" you. The policies below are written to match what
 // the app genuinely does, but only you can supply who operates it and how to reach you. Leaving a placeholder in

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ITEMS } from '../../data/items';
 import { MASTERS, MAX_DISCIPLES, TAKE_DISCIPLE_REALM } from '../../data/lineage';
-import { REALMS } from '../../data/realms';
+import { REALMS, realmTitle } from '../../data/realms';
 import { ROOT_GRADES } from '../../data/roots';
 import {
   canTakeDisciples,
@@ -159,7 +159,7 @@ function Disciples({ onMessage }: { onMessage: (m: string) => void }) {
     return (
       <section className="panel col">
         <p className="muted">
-          Nobody kneels to a cultivator who is still climbing. Reach {REALMS[TAKE_DISCIPLE_REALM].name} and
+          Nobody kneels to a cultivator who is still climbing. Reach {realmTitle(TAKE_DISCIPLE_REALM)} and
           they will start finding their way to your door.
         </p>
       </section>

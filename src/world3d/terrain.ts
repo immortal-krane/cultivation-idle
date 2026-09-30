@@ -1,7 +1,7 @@
 import type { LandProfile } from './regions';
 
 /**
- * The land of a region, as a height function (docs/M19_SPEC.md).
+ * The land of a region, as a height function (docs/SPEC.md (M19)).
  *
  * Pure and deterministic: the same region is the same place every visit, the renderer and the
  * walking rules read one function, and it can be tested without a screen. Three things shape it:

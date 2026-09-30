@@ -18,7 +18,7 @@ import {
   daysUntilAuction,
 } from '../../engine/systems/auction';
 import type { AuctionLotState } from '../../engine/state';
-import { ModifierList } from '../components';
+import { AmountSlider, ModifierList } from '../components';
 import { useGame } from '../useGame';
 
 export function AuctionHall() {
@@ -223,16 +223,13 @@ function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
             ))}
           </select>
         </label>
-        <label className="col stack-1">
-          <span className="muted text-sm">How many</span>
-          <input
-            type="number"
-            min={1}
-            max={itemId ? s.bank[itemId] : 1}
-            value={qty}
-            onChange={(e) => setQty(Number(e.target.value))}
-          />
-        </label>
+        {/* How many, on the same slider as the market's Sell side: one to everything held. */}
+        {itemId && (
+          <div className="col stack-1">
+            <span className="muted text-sm">How many</span>
+            <AmountSlider value={qty} max={s.bank[itemId] ?? 1} onChange={setQty} label={`How many ${ITEMS[itemId].name} to consign`} />
+          </div>
+        )}
         {itemId && (
           <div className="kv">
             <span>You receive</span>

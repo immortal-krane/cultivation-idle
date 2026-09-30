@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { DetailLevel } from '../data/detail';
 
-// Per-device presentation settings (audio & effects). Deliberately not part of the save. See docs/M8_SPEC.md §5.
+// Per-device presentation settings (audio & effects). Deliberately not part of the save. See docs/SPEC.md (M8) §5.
 
 export interface DeviceSettings {
   masterVolume: number;
@@ -17,10 +17,15 @@ export interface DeviceSettings {
   /** Notify when something needs you, while the game is open but out of sight (platform/notify.ts). */
   notify: boolean;
   /**
-   * The walking mode drawn lighter (docs/M19_SPEC.md, M19.8): no ink pass, fewer trees and rocks,
+   * The walking mode drawn lighter (docs/SPEC.md (M19), M19.8): no ink pass, fewer trees and rocks,
    * lighter weather, and one pixel for every pixel rather than a sharper screen's more.
    */
   lightWalk: boolean;
+  /**
+   * Walking the world in 3D at all (docs/SPEC.md (M19)). On by default; turned off, the Walk buttons
+   * go and the game is the map and its sheets, as it was before the walking mode existed.
+   */
+  walking: boolean;
 }
 
 const KEY = 'ascendant-dao:settings:v1';
@@ -56,6 +61,7 @@ const DEFAULTS: DeviceSettings = {
   // Off until asked for: the browser's permission prompt must come from the player's own click.
   notify: false,
   lightWalk: touchFirst(),
+  walking: true,
 };
 
 /**

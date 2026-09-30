@@ -3,9 +3,12 @@ import { ITEMS } from '../data/items';
 import { GRADE_INFO } from '../data/manuals';
 import { ELEMENT_INFO } from '../data/roots';
 import type { Element, TechniqueGrade } from '../data/types';
-import { CloudDivider } from './art/Art';
+import { headerArt } from './art/gameArt';
+import { PAGE_SEAL } from './han';
+import { usePageKey } from './pageKey';
 import { describeModifier, fmt } from './format';
 import { useDialogFocus } from './useDialogFocus';
+import { costIds } from '../engine/systems/inventory';
 
 /**
  * `trail`: a paler copy of the fill that follows it down a moment later, so a hit shows how much it
@@ -40,7 +43,17 @@ export function Bar(props: { value: number; max: number; kind?: 'hp' | 'qi' | 'g
  * looks like somewhere rather than a form. It was once a faint wash behind a full-width dialog,
  * which hid most of the painting behind the panels and scrolled the rest away.
  */
-export function Modal(props: { title: string; onClose?: () => void; children: ReactNode; wide?: boolean; art?: string }) {
+export function Modal(props: {
+  title: string;
+  onClose?: () => void;
+  children: ReactNode;
+  wide?: boolean;
+  art?: string;
+  /** Two brushed characters stamped beside the title (src/ui/han.ts). Decoration: the title says it. */
+  seal?: string;
+  /** Lettered across the painting's corner, as a scroll is titled: the place's name, brushed and in English. */
+  lettering?: { han: string; name: string };
+}) {
   const dialog = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useDialogFocus(dialog, props.onClose);
@@ -55,7 +68,14 @@ export function Modal(props: { title: string; onClose?: () => void; children: Re
       aria-labelledby={titleId}
     >
       <div className="spread">
-        <h2 id={titleId}>{props.title}</h2>
+        <div className="modal-title">
+          {props.seal && (
+            <span className="modal-seal" aria-hidden="true">
+              <span className="han">{props.seal}</span>
+            </span>
+          )}
+          <h2 id={titleId}>{props.title}</h2>
+        </div>
         {props.onClose && (
           <button className="small" onClick={props.onClose} aria-label="Close">
             ✕
@@ -78,6 +98,12 @@ export function Modal(props: { title: string; onClose?: () => void; children: Re
         // The painting is scenery, not part of the dialog: clicking it neither closes nor focuses.
         <div className="modal-stage" onClick={(e) => e.stopPropagation()}>
           <img className="modal-art" src={props.art} alt="" aria-hidden="true" />
+          {props.lettering && (
+            <span className="modal-lettering" aria-hidden="true">
+              <span className="han">{props.lettering.han}</span>
+              <span className="modal-lettering-name">{props.lettering.name}</span>
+            </span>
+          )}
           {body}
         </div>
       ) : (
@@ -132,6 +158,44 @@ export function ConfirmButton(props: {
   );
 }
 
+/**
+ * Picking how many: a slider from 1 to all you hold, and a number box beside it for an exact count.
+ * The two stay in step; a count typed past either end is held to it. Used wherever goods are sold
+ * (the market's Sell side, the auction house's consignment).
+ */
+export function AmountSlider(props: { value: number; max: number; onChange: (n: number) => void; label: string }) {
+  const id = useId();
+  const max = Math.max(1, Math.floor(props.max));
+  const clamp = (n: number) => Math.max(1, Math.min(max, Math.floor(Number.isFinite(n) ? n : 1)));
+  const value = clamp(props.value);
+  return (
+    <div className="amount-slider">
+      <label htmlFor={id} className="sr-only">
+        {props.label}
+      </label>
+      <input
+        id={id}
+        type="range"
+        min={1}
+        max={max}
+        step={1}
+        value={value}
+        onChange={(e) => props.onChange(clamp(Number(e.target.value)))}
+      />
+      <input
+        type="number"
+        className="amount-slider-count"
+        aria-label={`${props.label}, exact`}
+        min={1}
+        max={max}
+        value={value}
+        onChange={(e) => props.onChange(clamp(Number(e.target.value)))}
+      />
+      <span className="faint text-xs">of {max.toLocaleString()}</span>
+    </div>
+  );
+}
+
 export function ItemQty(props: { itemId: string; qty: number; have?: number }) {
   const def = ITEMS[props.itemId];
   const short = props.have !== undefined && props.have < props.qty;
@@ -141,6 +205,9 @@ export function ItemQty(props: { itemId: string; qty: number; have?: number }) {
       <span>
         {props.qty}× {def?.name ?? props.itemId}
       </span>
+      {/* A cost in pills takes any grade the furnace turned out (engine/systems/inventory.ts, payCost),
+          and the count beside it counts them all. */}
+      {props.have !== undefined && costIds(props.itemId).length > 1 && <span className="faint text-xs">any grade</span>}
       {props.have !== undefined && <span className="faint">({fmt(props.have)})</span>}
     </span>
   );
@@ -202,20 +269,37 @@ export function ModifierList({ modifiers }: { modifiers: { key: string; value: n
   );
 }
 
-export function PageHeader(props: { icon: ReactNode; title: string; subtitle?: ReactNode; children?: ReactNode }) {
+/**
+ * The top of a page: its painting (art/headers, one per page and profession), its seal, its title.
+ *
+ * The painting is a wide band with the title laid over its quiet left third, darkened there so the
+ * words always sit on ink; the seal is the page's name in two brushed characters (src/ui/han.ts).
+ * Without a painting the band is plain lacquer, and without a seal the page's own icon stands in.
+ *
+ * `emblem` keeps the page's icon beside the seal, for the pages whose icon says something the seal
+ * cannot: the realm you are in, the sect you belong to.
+ */
+export function PageHeader(props: { icon: ReactNode; title: string; subtitle?: ReactNode; children?: ReactNode; emblem?: boolean }) {
+  const key = usePageKey();
+  const art = key ? headerArt(key) : undefined;
+  const seal = key ? PAGE_SEAL[key] : undefined;
   return (
-    <>
-      <div className="page-header">
-        <div className="row">
-          <span className="page-icon">{props.icon}</span>
-          <div>
-            <h1>{props.title}</h1>
-            {props.subtitle && <div className="muted">{props.subtitle}</div>}
-          </div>
+    // data-bleed: runs out through the page's padding to its edges, on purpose (e2e/overflow.spec.ts).
+    <header className={`page-banner ${art ? 'has-art' : ''}`} data-bleed>
+      {art && <img className="page-banner-art" src={art} alt="" aria-hidden="true" />}
+      <div className="page-banner-body">
+        {seal && (
+          <span className="page-seal" aria-hidden="true">
+            <span className="han">{seal}</span>
+          </span>
+        )}
+        {(!seal || props.emblem) && <span className="page-icon">{props.icon}</span>}
+        <div className="page-banner-title">
+          <h1>{props.title}</h1>
+          {props.subtitle && <div className="page-banner-sub">{props.subtitle}</div>}
         </div>
-        {props.children}
+        {props.children && <div className="page-banner-tools">{props.children}</div>}
       </div>
-      <CloudDivider />
-    </>
+    </header>
   );
 }

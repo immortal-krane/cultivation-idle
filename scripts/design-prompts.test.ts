@@ -1,4 +1,4 @@
-// Writes the redesign's prompt files from the game's data (docs/REDESIGN.md):
+// Writes the redesign's prompt files from the game's data (docs/SPEC.md ("The redesign")):
 //
 //   art/UI-PROMPTS.txt     the interface kit (panels, plaques, buttons, parchment, silk, seals) and
 //                          a painted header for every page and every skill
@@ -10,13 +10,13 @@
 //
 // Like art-prompts.test.ts, a test only because vitest imports the TypeScript data directly, and
 // skipped in the normal run; the checks that every page, skill and path has a written look always run.
-import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MONSTERS, PATHS, REGIONS, TECHNIQUE_LIST } from '../src/data/combat';
 import { COMPANIONS } from '../src/data/companions';
 import { SKILL_ORDER, SKILLS } from '../src/data/skills';
 import { BUILDING_LOOKS, GRADE_LOOKS, PAGE_SCENES, PATH_LOOKS, PLAYER_LOOKS, SKILL_ICONS, SKILL_SCENES } from './design-looks';
 import { LOOKS } from './portrait-looks';
+import { writePromptFile } from './prompt-files';
 
 const RUN = import.meta.env.MODE === 'prompts';
 const rule = (ch: string) => ch.repeat(79);
@@ -211,7 +211,7 @@ describe.skipIf(!RUN)('design prompts', () => {
     for (const id of SKILL_ORDER) {
       out.push('', rule('-'), `SAVE AS: art/headers/skill-${id}.png`, `WHERE: the top of the ${SKILLS[id].name} page`, rule('-'), '', `Header for "${SKILLS[id].name}". Same style and framing as the others.`, SKILL_SCENES[id]);
     }
-    writeFileSync('art/UI-PROMPTS.txt', out.join('\n') + '\n');
+    writePromptFile('art/UI-PROMPTS.txt', out);
     expect(out.length).toBeGreaterThan(100);
   });
 
@@ -270,7 +270,7 @@ describe.skipIf(!RUN)('design prompts', () => {
         );
       }
     }
-    writeFileSync('art/SKILL-PROMPTS.txt', out.join('\n') + '\n');
+    writePromptFile('art/SKILL-PROMPTS.txt', out);
     expect(out.length).toBeGreaterThan(TECHNIQUE_LIST.length * 6);
   });
 
@@ -303,7 +303,8 @@ describe.skipIf(!RUN)('design prompts', () => {
       '     - For characters and monsters, turn on "A-pose" or "T-pose" if offered.',
       '   Check the model from every side. A bad back or a melted hand: generate again, or ask',
       '   ChatGPT for a clearer picture.',
-      '3. BONES AND MOVES (characters only). Export from Meshy or Tripo as FBX. Upload it to Mixamo',
+      '3. BONES AND MOVES (anything shaped like a person: the player, the cast, and the human',
+      '   monsters). Export from Meshy or Tripo as FBX. Upload it to Mixamo',
       '   (mixamo.com, free with an Adobe account), place the markers it asks for (chin, wrists,',
       '   elbows, knees, groin), and let it rig. Then download these animations, each as FBX,',
       '   "With Skin", 30 fps: an idle, a walk, a run and one strike (a sword slash).',
@@ -312,6 +313,9 @@ describe.skipIf(!RUN)('design prompts', () => {
       '   the FBX files, rename each action to "Idle", "Walk", "Run" and "Attack", and export as',
       '   glTF Binary (.glb). Buildings and anything that does not move skip steps 3 and 4: export',
       '   straight from Meshy or Tripo as GLB.',
+      '   ANIMAL MONSTERS (four legs, no legs, many legs) skip steps 3 and 4 too: Mixamo only rigs',
+      '   people. Export them straight as GLB, standing still; the game moves them itself (a',
+      '   prowl, a lunge, a coil), so no bones are needed.',
       '5. SAVE it under the exact file name shown below, keep it under 6 MB, and run `npm run art`.',
       '   Tell Claude which ones you have added.',
       '',
@@ -347,7 +351,7 @@ describe.skipIf(!RUN)('design prompts', () => {
       const m = MONSTERS[id];
       out.push('', rule('-'), `SAVE AS: art/models/monsters/${id}.glb`, `PICTURE FROM: art/monsters/${id}.png (attach it: "the same creature, as a 3D model reference")`, rule('-'), '', `"${m.name}", from the ${region}. ${m.description}`, 'The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.');
     }
-    writeFileSync('art/MODEL-PROMPTS.txt', out.join('\n') + '\n');
+    writePromptFile('art/MODEL-PROMPTS.txt', out);
     expect(out.length).toBeGreaterThan(100);
   });
 });

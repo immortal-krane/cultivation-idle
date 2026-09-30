@@ -1,4 +1,4 @@
-// Genders and pronouns for cultivators. See docs/COMPANIONS_SPEC.md §8.
+// Genders and pronouns for cultivators. See docs/SPEC.md ("Dao Companions") §8.
 
 export type Gender = 'male' | 'female';
 

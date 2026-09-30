@@ -2,11 +2,11 @@ import { ITEMS } from '../../data/items';
 import { RIVAL_BY_ID } from '../../data/rivals';
 import { SECT_BY_ID, SECT_RANKS, type SectDef } from '../../data/sects';
 import {
-  DISCIPLE_TITLES,
   enemySectFor,
   SECT_CHAMPIONS,
   WAR_BATTLES_PER_DAY,
   WAR_CHEST_THRESHOLD,
+  WAR_DISCIPLES,
   WAR_LOSS_DAMAGE_PCT,
   WAR_MERIT_PER_LOSS,
   WAR_MERIT_PER_WIN,
@@ -19,11 +19,11 @@ import { playerStats } from '../stats';
 import { addItem } from './inventory';
 import { addKarma } from './karma';
 import { effectiveLuck } from './luck';
-import { changeRelation, duelRival, playerDuelStats, playerProgress, rivalStats, simulateDuel, statsAtProgress, type DuelStats } from './rivals';
+import { changeRelation, duelRival, npcProgress, playerDuelStats, rivalStats, simulateDuel, statsAtProgress, type DuelStats } from './rivals';
 import { addContribution, currentSect, treasuryEntries } from './sect';
 import { localDateKey } from './time';
 
-// Sect wars. See docs/M5_SPEC.md §4.
+// Sect wars. See docs/SPEC.md (M5) §4.
 
 const SECT_DAMAGE: Record<string, DamageType> = { bloodMoon: 'soul', hundredPills: 'qi', nineStar: 'qi', myriadBeast: 'qi' };
 
@@ -51,9 +51,12 @@ export function nextOpponent(state: GameState, now: number): WarOpponent | null 
     const rival = RIVAL_BY_ID[SECT_CHAMPIONS[enemy.id]];
     return { name: `${rival.name}, champion of the ${enemy.name}`, stats: rivalStats(state, rival), rivalId: rival.id };
   }
+  // A disciple on the world's clock, not a copy of you (data/sectWar.ts, WAR_DISCIPLES).
+  const d = WAR_DISCIPLES[Math.min(WAR_DISCIPLES.length - 1, index)];
+  const progress = npcProgress(state, `war:${enemy.id}:${index}`, d.talent, d.root);
   return {
-    name: `${enemy.name} ${DISCIPLE_TITLES[Math.min(DISCIPLE_TITLES.length - 1, index)]}`,
-    stats: statsAtProgress(playerProgress(state) + (index - 2) * 0.08, 0.9 + 0.05 * index, null, SECT_DAMAGE[enemy.id] ?? 'physical'),
+    name: `${enemy.name} ${d.title}`,
+    stats: statsAtProgress(progress, d.talent, null, SECT_DAMAGE[enemy.id] ?? 'physical', d.root),
     rivalId: null,
   };
 }
@@ -78,10 +81,13 @@ export function fightWarBattle(g: GameContext, now: number): WarBattleResult | n
   const won = opponent.rivalId
     ? duelRival(g, opponent.rivalId).won
     : simulateDuel(s.rng, playerDuelStats(g), opponent.stats, effectiveLuck(s, g.mods())).won;
-  const realm = s.player.realm;
+  // Pay is for the realm of whoever you beat, not your own: beating an outer disciple far below you
+  // is worth what an outer disciple is worth.
+  const realm = opponent.stats.realm;
   let merit = WAR_MERIT_PER_LOSS;
   let stones = 0;
   if (won) {
+    s.sectWar.bestRealm = Math.max(s.sectWar.bestRealm ?? -1, realm);
     merit = WAR_MERIT_PER_WIN * (1 + realm) * (opponent.rivalId ? 2 : 1);
     stones = Math.round(15 * Math.pow(4, realm));
     s.spiritStones += stones;
@@ -109,12 +115,13 @@ export function tickSectWar(g: GameContext, now: number): void {
   if (s.sectWar.week === week) return;
   const sect = currentSect(s);
   if (sect && s.sectWar.week !== -1 && s.sectWar.weekMerit >= WAR_CHEST_THRESHOLD) {
-    const stones = Math.round(200 * Math.pow(4, s.player.realm) * SECT_RANKS[s.sect.rank].stipend);
+    // The chest is sized by the strongest foe beaten this week, not by your own realm.
+    const stones = Math.round(200 * Math.pow(4, Math.max(0, s.sectWar.bestRealm ?? 0)) * SECT_RANKS[s.sect.rank].stipend);
     s.spiritStones += stones;
     const prizes = treasuryEntries(sect).filter((e) => e.rank <= s.sect.rank);
     const prize = prizes[randInt(s.rng, 0, prizes.length - 1)];
     addItem(s, prize.itemId, prize.qty ?? 1);
     g.log(`The week’s war is over. For ${s.sectWar.weekMerit} merit the sect awards ${stones.toLocaleString()} spirit stones and ${ITEMS[prize.itemId].name}.`, 'loot');
   }
-  s.sectWar = { ...s.sectWar, week, weekMerit: 0 };
+  s.sectWar = { ...s.sectWar, week, weekMerit: 0, bestRealm: -1 };
 }

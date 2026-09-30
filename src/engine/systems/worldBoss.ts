@@ -18,7 +18,7 @@ import { monsterDuelStats, simulateFight } from './quickFight';
 import { playerDuelStats } from './rivals';
 import { localDateKey } from './time';
 
-// World bosses. See docs/M5_SPEC.md §3.
+// World bosses. See docs/SPEC.md (M5) §3.
 
 export function bossForRealm(realm: number): WorldBossDef {
   const target = Math.max(1, Math.min(4, realm));

@@ -15,8 +15,13 @@ import { Bar, Modal } from './ui/components';
 import { duration, fmt, fmtInt } from './ui/format';
 import './ui/layout.css';
 import { AbodePage } from './ui/pages/AbodePage';
-import { PathGlyph, SealLogo, SkillGlyph, PageGlyph } from './ui/art/Art';
+import { PathGlyph, SkillGlyph, PageGlyph } from './ui/art/Art';
+import { BRAND_HAN, CHRONICLE_HAN, NAV_GROUP_HAN } from './ui/han';
+import { PageKeyContext } from './ui/pageKey';
 import { FxLayer } from './ui/fx/FxLayer';
+import { PowerTag } from './ui/Power';
+import { duelPower } from './engine/systems/power';
+import { playerDuelStats } from './engine/systems/rivals';
 import { GameFeedback } from './ui/fx/GameFeedback';
 import { AchievementsPage } from './ui/pages/AchievementsPage';
 import { CodexPage } from './ui/pages/CodexPage';
@@ -217,7 +222,14 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   const group = (title: string, items: ReactNode[]) =>
     items.some(Boolean) ? (
       <Fragment key={title}>
-        <div className="nav-group">{title}</div>
+        <div className="nav-group">
+          {NAV_GROUP_HAN[title] && (
+            <span className="han" aria-hidden="true">
+              {NAV_GROUP_HAN[title]}
+            </span>
+          )}
+          <span>{title}</span>
+        </div>
         {items}
       </Fragment>
     ) : null;
@@ -225,6 +237,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   let currentLabel = 'Idle, a passive trickle of qi';
   if (action?.type === 'meditate') currentLabel = '🧘 Meditating';
   else if (action?.type === 'contemplate') currentLabel = `☯️ Contemplating ${DAOS[action.daoId].name}`;
+  else if (action?.type === 'comprehendUnique') currentLabel = '☯️ Comprehending your own Dao';
   else if (action?.type === 'temper') currentLabel = '🔥 Tempering body';
   else if (action?.type === 'skill') currentLabel = `${SKILLS[SKILL_ACTIONS[action.actionId].skill].icon} ${SKILL_ACTIONS[action.actionId].name}`;
   else if (action?.type === 'combat') currentLabel = `⚔️ Fighting ${MONSTERS[action.monsterId].name}`;
@@ -240,11 +253,15 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
       </a>
 
       <nav className="sidebar" aria-label="Sections">
+        {/* The roundel, the name, and a gold rule: the side menu's head, as on the World mockup. */}
         <div className="brand">
-          <SealLogo size={44} />
-          Ascendant Dao
+          <span className="brand-roundel" aria-hidden="true">
+            <span className="han">{BRAND_HAN}</span>
+          </span>
+          <span className="brand-name">Ascendant Dao</span>
+          <span className="brand-sub">Path of Cultivation</span>
+          <span className="brand-rule" aria-hidden="true" />
         </div>
-        <div className="brand-sub">Path of Cultivation</div>
 
         {/* Grouped by what the player is actually doing, not by when the feature was built.
             Cultivation is the daily loop; Fortune is what comes to you; the World is other people;
@@ -252,7 +269,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         {group('Cultivation', [
           nav({ id: 'cultivation' }, <PageGlyph name="cultivation" />, 'Cultivation', undefined, action?.type === 'meditate'),
           nav({ id: 'meridians' }, <PageGlyph name="meridians" />, 'Meridians'),
-          nav({ id: 'dao' }, <PageGlyph name="dao" />, 'Dao', highestDaoLevel(s), action?.type === 'contemplate'),
+          nav({ id: 'dao' }, <PageGlyph name="dao" />, 'Dao', highestDaoLevel(s), action?.type === 'contemplate' || action?.type === 'comprehendUnique'),
           nav({ id: 'physique' }, <PageGlyph name="physique" />, 'Physique', undefined, action?.type === 'temper'),
           nav({ id: 'gu' }, <PageGlyph name="gu" />, 'Gu Cultivation', wants.gu ? DOT : undefined),
           nav({ id: 'seclusion' }, <PageGlyph name="seclusion" />, 'Seclusion', secludedDays, inSeclusion(s)),
@@ -328,6 +345,10 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         <div className="gold" title="Spirit stones">
           💠 {fmt(s.spiritStones)}
         </div>
+        {/* Your combat power (engine/systems/power.ts): the number rivals and monsters are held against. */}
+        <div className="topbar-power">
+          <PowerTag power={duelPower(playerDuelStats(game)).power} mine={0} you />
+        </div>
         <div className="current">
           <span>{currentLabel}</span>
           {action && (
@@ -348,6 +369,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         {/* One paragraph, the first time you stand here, saying what this page is for. */}
         <PageIntro pageKey={pageKey(page)} />
         {/* Keyed on the page, so arriving somewhere replays the entrance below. See .page-enter. */}
+        <PageKeyContext value={pageKey(page)}>
         <div key={pageKey(page)} className="page-enter">
         {page.id === 'cultivation' && <CultivationPage />}
         {page.id === 'dao' && <DaoPage />}
@@ -375,14 +397,19 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         {page.id === 'legal' && <LegalPage />}
         {page.id === 'settings' && <SettingsPage />}
         </div>
+        </PageKeyContext>
       </main>
 
       {/* Focusable, because it scrolls: once the chronicle is longer than the screen, a keyboard
           has to be able to reach it to scroll it, and on a desktop its one button (Close) is
           hidden. */}
       <aside className="log-panel" aria-label="Chronicle" role="log" aria-live="off" tabIndex={0}>
-        <div className="section-title" style={{ marginTop: 0 }}>
-          Chronicle
+        {/* A hanging scroll: a roller across the top, then parchment written in dark ink. */}
+        <div className="log-head">
+          <h2>Chronicle</h2>
+          <span className="han" aria-hidden="true">
+            {CHRONICLE_HAN}
+          </span>
           <button className="small log-close" aria-label="Close chronicle" onClick={() => setLogOpen(false)}>
             ✕
           </button>
@@ -395,7 +422,9 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
       </aside>
 
       <button className="log-toggle" aria-label="Chronicle" onClick={() => setLogOpen((o) => !o)}>
-        📜
+        <span className="han" aria-hidden="true">
+          {CHRONICLE_HAN}
+        </span>
       </button>
 
       {!s.tutorial.opened ? (
@@ -450,13 +479,27 @@ function SeclusionModal() {
   const game = useGame();
   const report = game.state.seclusion.pendingReport!;
   return (
-    <Modal title="The door opens" onClose={() => game.dismissSeclusionReport()}>
+    <Modal title={report.karmaBefore !== undefined ? 'You turn from the wall' : 'The door opens'} onClose={() => game.dismissSeclusionReport()}>
       <div className="muted">{report.text}</div>
       <div className="kv">
         <span>Days served</span>
         <span>{report.daysServed.toLocaleString()}</span>
-        <span>Insight gained</span>
-        <span className="gold">+{report.insight.toLocaleString()}</span>
+        {/* Facing the Wall pays in karma, not insight. */}
+        {report.karmaBefore !== undefined ? (
+          <>
+            <span>Karma</span>
+            <span className="jade">
+              {report.karmaBefore > 0 ? '+' : ''}
+              {Math.round(report.karmaBefore)} → {report.karmaAfter! > 0 ? '+' : ''}
+              {Math.round(report.karmaAfter!)}
+            </span>
+          </>
+        ) : (
+          <>
+            <span>Insight gained</span>
+            <span className="gold">+{report.insight.toLocaleString()}</span>
+          </>
+        )}
       </div>
       {report.missed.length > 0 && (
         <>

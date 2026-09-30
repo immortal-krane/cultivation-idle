@@ -1,6 +1,6 @@
 import type { ItemQty } from './types';
 
-// The region map. See docs/M15_SPEC.md §1.
+// The region map. See docs/SPEC.md (M15) §1.
 //
 // Before this, "explore" was a verb with no place attached to it. Now the eight regions are
 // somewhere you stand: what you can hunt, what grows under your feet, who holds the ground and how

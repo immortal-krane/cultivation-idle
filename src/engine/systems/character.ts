@@ -3,8 +3,19 @@ import { MANUALS } from '../../data/manuals';
 import { PATHS, TECHNIQUE_LIST } from '../../data/combat';
 import type { MartialPathId } from '../../data/types';
 import { REALMS } from '../../data/realms';
-import { BASE_ELEMENTS, PHYSIQUE_CHANCE, PHYSIQUES, ROOT_GRADES } from '../../data/roots';
-import type { Element, RootGrade } from '../../data/types';
+import {
+  BASE_ELEMENTS,
+  DEPTH_PER_ROOT_PCT,
+  giftShare,
+  PHYSIQUE_CHANCE,
+  PHYSIQUES,
+  ROOT_COUNT,
+  ROOT_GIFTS,
+  ROOT_GRADES,
+  rootPace,
+  VARIANT_BASE,
+} from '../../data/roots';
+import type { BaseElement, Element, Modifier, RootGrade } from '../../data/types';
 import { chance, randInt, weightedPick, type RngState } from '../rng';
 import type { GameState, SpiritRoot } from '../state';
 import type { Gender } from '../../data/pronouns';
@@ -12,13 +23,6 @@ import { STARTING_AGE } from '../../data/time';
 import { addItem } from './inventory';
 import { birthPerks } from './legacy';
 
-const GRADE_ELEMENT_COUNT: Record<Exclude<RootGrade, 'variant'>, number> = {
-  heavenly: 1,
-  earth: 2,
-  human: 3,
-  mixed: 4,
-  pseudo: 5,
-};
 
 export function rollSpiritRoot(rng: RngState, purityBonus = 0): SpiritRoot {
   const grades = Object.keys(ROOT_GRADES) as RootGrade[];
@@ -31,7 +35,7 @@ export function rollSpiritRoot(rng: RngState, purityBonus = 0): SpiritRoot {
   } else {
     const pool = [...BASE_ELEMENTS];
     elements = [];
-    for (let i = 0; i < GRADE_ELEMENT_COUNT[grade]; i++) {
+    for (let i = 0; i < ROOT_COUNT[grade]; i++) {
       elements.push(pool.splice(randInt(rng, 0, pool.length - 1), 1)[0]);
     }
   }
@@ -54,8 +58,51 @@ export function averagePurity(root: SpiritRoot): number {
   return root.elements.reduce((s, e) => s + e.purity, 0) / root.elements.length;
 }
 
+/** How many elements a root holds. */
+export function rootCount(root: SpiritRoot): number {
+  return Math.max(1, root.elements.length);
+}
+
+/**
+ * Cultivation speed from the spirit root: a single root sets the pace, every extra root slows it
+ * (data/roots.ts, rootPace), and purity moves it either way.
+ */
 export function rootMultiplier(root: SpiritRoot): number {
+  return rootPace(rootCount(root)) * (0.5 + averagePurity(root) / 100);
+}
+
+/** A root's quality by grade, as talent: what the Heavenly Gates weigh (gates.ts). 1.2 is a Human Root. */
+export function rootTalent(root: SpiritRoot): number {
   return ROOT_GRADES[root.grade].mult * (0.5 + averagePurity(root) / 100);
+}
+
+export function elementBase(e: Element): BaseElement {
+  return e === 'lightning' || e === 'ice' || e === 'wind' ? VARIANT_BASE[e] : e;
+}
+
+/** The base elements a root holds, which its mastery covers (a variant counts as its base). */
+export function masteredElements(root: SpiritRoot): BaseElement[] {
+  return [...new Set(root.elements.map((e) => elementBase(e.element)))];
+}
+
+/** One gift from every element held, each spread thinner the more roots share it, and the deeper foundation. */
+export function rootModifierSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
+  return rootGiftSources(state.player.root);
+}
+
+/** The gifts of a root, before it is yours (character creation shows them). */
+export function rootGiftSources(root: SpiritRoot): { source: string; modifiers: Modifier[] }[] {
+  const n = rootCount(root);
+  const share = giftShare(n);
+  const out = root.elements.map((e) => ({
+    source: `${ROOT_GIFTS[e.element].name}${n > 1 ? ` (×${share.toFixed(2)})` : ''}`,
+    modifiers: ROOT_GIFTS[e.element].modifiers.map((m) => ({ key: m.key, value: Math.max(1, Math.round(m.value * share)) })),
+  }));
+  if (n > 1) {
+    const pct = DEPTH_PER_ROOT_PCT * (n - 1);
+    out.push({ source: `Deeper foundation (${n} roots)`, modifiers: [{ key: 'maxHpPct', value: pct }, { key: 'attackPct', value: pct }] });
+  }
+  return out;
 }
 
 export const ROOT_REROLLS = 3;

@@ -28,7 +28,7 @@ import {
   treasureDef,
 } from './systems/treasures';
 
-// M9: Heaven and Earth Treasures, and founding a sect. See docs/M9_SPEC.md.
+// M9: Heaven and Earth Treasures, and founding a sect. See docs/SPEC.md (M9).
 
 function newGame(seed = 42): Game {
   const game = new Game(createInitialState(seed, 0), 'test');

@@ -7,14 +7,14 @@ import {
   REALM_IMPRINTS,
   VOLUNTARY_REALM_REQ,
 } from '../../data/legacy';
-import { CORE_GRADES, FOUNDATION_GRADES, REALMS, SOUL_STRENGTHS } from '../../data/realms';
+import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmStageName, realmTitle, SOUL_STRENGTHS } from '../../data/realms';
 import { ETERNAL_VOW_AFFINITY, ETERNAL_VOW_LEVEL } from '../../data/companions';
 import { pronouns } from '../../data/pronouns';
 import { bondLevel } from './companions';
 import type { Modifier } from '../../data/types';
 import { createInitialState, type GameContext, type GameState, type ModifierTotals, type PastLife } from '../state';
 
-// Lifespan, death and reincarnation. See docs/M7_SPEC.md §1–2.
+// Lifespan, death and reincarnation. See docs/SPEC.md (M7) §1–2.
 
 export function perkRank(state: GameState, id: string): number {
   return state.legacy.perks[id] ?? 0;
@@ -48,14 +48,29 @@ export function checkLifespan(g: GameContext): void {
   if (p.ageYears >= lifespan * DEATH_AGE_MULT) endLife(g, 'oldAge');
 }
 
+/** Share of the imprints for a climb an earlier life already made. */
+export const REPEAT_CLIMB_SHARE = 0.25;
+
+/** Imprints for having climbed to this realm and stage. */
+export function climbImprints(realm: number, stage: number): number {
+  const base = REALM_IMPRINTS[realm] ?? REALM_IMPRINTS[REALM_IMPRINTS.length - 1];
+  const next = REALM_IMPRINTS[realm + 1];
+  const stages = REALMS[realm]?.stageNames.length ?? 1;
+  return base + (next === undefined ? 0 : ((stage + 1) / stages) * (next - base) * 0.5);
+}
+
 export function lifeImprintBreakdown(state: GameState): { label: string; value: number }[] {
   const p = state.player;
-  const realm = REALMS[p.realm];
-  const parts: { label: string; value: number }[] = [{ label: `Reached ${realm.name}`, value: REALM_IMPRINTS[p.realm] ?? 0 }];
-  const next = REALM_IMPRINTS[p.realm + 1];
-  if (next !== undefined) {
-    parts.push({ label: realm.stageNames[p.stage], value: ((p.stage + 1) / realm.stageNames.length) * (next - REALM_IMPRINTS[p.realm]) * 0.5 });
-  }
+  const parts: { label: string; value: number }[] = [];
+  // How far this life climbed, paid in full only beyond the furthest any earlier life climbed; the
+  // ground walked before pays a quarter. Without this, many short lives to Grade 3 out-earned one
+  // long one, and rebirth became a farm rather than a last resort.
+  const here = climbImprints(p.realm, p.stage);
+  const before = Math.max(0, ...state.legacy.pastLives.map((l) => climbImprints(l.realm, l.stage)));
+  const fresh = Math.max(0, here - before);
+  const again = Math.min(here, before) * REPEAT_CLIMB_SHARE;
+  if (fresh > 0) parts.push({ label: `Reached ${realmStageName(p.realm, p.stage)}`, value: fresh });
+  if (again > 0) parts.push({ label: 'Ground an earlier life walked (a quarter)', value: again });
   const foundation = FOUNDATION_GRADES.find((f) => f.id === p.foundationGrade);
   if (foundation) parts.push({ label: foundation.name, value: foundation.score / 5 });
   const core = CORE_GRADES.findIndex((c) => c.id === p.coreGrade);
@@ -78,7 +93,7 @@ export function lifeImprints(state: GameState, cause: PastLife['cause']): number
 
 export function voluntaryCheck(state: GameState): { ok: boolean; reason?: string } {
   if (!state.created || state.legacy.ending) return { ok: false, reason: 'This life has already ended' };
-  if (state.player.realm < VOLUNTARY_REALM_REQ) return { ok: false, reason: `Requires ${REALMS[VOLUNTARY_REALM_REQ].name}` };
+  if (state.player.realm < VOLUNTARY_REALM_REQ) return { ok: false, reason: `Requires ${realmTitle(VOLUNTARY_REALM_REQ)}` };
   return { ok: true };
 }
 

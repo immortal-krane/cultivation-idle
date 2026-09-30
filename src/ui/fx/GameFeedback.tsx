@@ -8,7 +8,7 @@ import { calendar } from '../../engine/systems/time';
 import { useGame } from '../useGame';
 import { emitFx, type FxEvent } from './bus';
 
-// Turns new Chronicle entries into sound and visual feedback. See docs/M8_SPEC.md §3–4.
+// Turns new Chronicle entries into sound and visual feedback. See docs/SPEC.md (M8) §3–4.
 
 interface Feedback {
   sfx: SfxId | null;

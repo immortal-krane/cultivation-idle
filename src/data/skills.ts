@@ -301,4 +301,51 @@ export function actionsForSkill(skill: SkillId): SkillActionDef[] {
  * What a skill still earns once it has hit the level ceiling its realm allows. Everything above the
  * cap is banked at this rate and paid out the moment a breakthrough raises the ceiling.
  */
-export const CAPPED_XP_RATE = 0.1;
+export const CAPPED_XP_RATE = 0.01;
+
+// ── Profession titles ──────────────────────────────────────────────────────────────────────────
+//
+// A title for every ten levels of a profession, and a last one at 99: "Journeyman Alchemist",
+// "Grandmaster Puppeteer". Shown on the profession's page, and told in the Chronicle when earned.
+
+export const SKILL_TITLE_RANKS: { level: number; rank: string }[] = [
+  { level: 1, rank: 'Novice' },
+  { level: 10, rank: 'Apprentice' },
+  { level: 20, rank: 'Journeyman' },
+  { level: 30, rank: 'Adept' },
+  { level: 40, rank: 'Expert' },
+  { level: 50, rank: 'Master' },
+  { level: 60, rank: 'Grandmaster' },
+  { level: 70, rank: 'Sage' },
+  { level: 80, rank: 'Saint' },
+  { level: 90, rank: 'Immortal' },
+  { level: 99, rank: 'Ancestral' },
+];
+
+/** What one who practises each profession is called. */
+export const SKILL_NOUN: Record<SkillId, string> = {
+  herbGathering: 'Herbalist',
+  mining: 'Miner',
+  woodcutting: 'Woodcutter',
+  divination: 'Diviner',
+  farming: 'Spirit Farmer',
+  beastTaming: 'Beast Tamer',
+  alchemy: 'Alchemist',
+  forging: 'Artificer',
+  talismans: 'Talisman Master',
+  formations: 'Array Master',
+  cuisine: 'Spirit Chef',
+  puppetry: 'Puppeteer',
+};
+
+/** The title a level of a profession carries: "Master Alchemist". */
+export function skillTitle(skill: SkillId, level: number): string {
+  const rank = [...SKILL_TITLE_RANKS].reverse().find((r) => level >= r.level) ?? SKILL_TITLE_RANKS[0];
+  return `${rank.rank} ${SKILL_NOUN[skill]}`;
+}
+
+/** The next title up, and the level it comes at, or null past the last. */
+export function nextSkillTitle(skill: SkillId, level: number): { level: number; title: string } | null {
+  const next = SKILL_TITLE_RANKS.find((r) => r.level > level);
+  return next ? { level: next.level, title: `${next.rank} ${SKILL_NOUN[skill]}` } : null;
+}

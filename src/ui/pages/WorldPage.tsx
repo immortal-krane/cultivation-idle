@@ -4,6 +4,7 @@ import { here } from '../../engine/systems/settlement';
 import { dailyTaskProgress } from '../../engine/systems/time';
 import { PageGlyph } from '../art/Art';
 import { Modal, PageHeader } from '../components';
+import { useSettings } from '../../platform/settings';
 import { useGame } from '../useGame';
 import { AlmanacPanel } from './AlmanacPage';
 import { PlaceSheet, type Opened } from './PlaceSheet';
@@ -24,13 +25,14 @@ import { WorldMap } from './WorldMap';
 type Sheet = Opened | { kind: 'almanac' } | { kind: 'events' };
 
 /**
- * Walking the region you stand in, in third person (docs/M19_SPEC.md). Its own download, fetched
+ * Walking the region you stand in, in third person (docs/SPEC.md (M19)). Its own download, fetched
  * the first time somebody presses Walk, so three.js costs nothing to anybody who never does.
  */
 const WalkMode = lazy(() => import('../../world3d/WalkMode'));
 
 export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial') => void }) {
   const game = useGame();
+  const walkOn = useSettings().walking;
   const s = game.state;
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [walking, setWalking] = useState(false);
@@ -59,7 +61,7 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
         </div>
       </PageHeader>
 
-      <WorldMap onOpen={setSheet}>
+      <WorldMap onOpen={setSheet} hidden={walking && walkOn}>
         {/* Named for a screen reader in full; on a narrow map the visible label folds away to the
             icon, so the buttons stop covering the northern towns. */}
         <button
@@ -75,7 +77,9 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
           <span aria-hidden="true">⚡</span>
           <span className="wm-corner-label" aria-hidden="true">World Events</span>
         </button>
-        {/* Walk the region you are standing in. Not on the road: there is nowhere to stand yet. */}
+        {/* Walk the region you are standing in. Not on the road: there is nowhere to stand yet. Gone
+            altogether for a player who has turned walking off (Settings). */}
+        {walkOn && (
         <button
           className="small wm-corner-button walk-button"
           aria-label={travelling ? 'Walk (not while on the road)' : `Walk ${regionName(currentRegionId(s))}`}
@@ -85,6 +89,7 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
           <span aria-hidden="true">🚶</span>
           <span className="wm-corner-label" aria-hidden="true">Walk</span>
         </button>
+        )}
       </WorldMap>
 
       {sheet?.kind === 'almanac' && (
@@ -98,7 +103,7 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
         </Modal>
       )}
       {(sheet?.kind === 'place' || sheet?.kind === 'sect') && <PlaceSheet opened={sheet} onClose={() => setSheet(null)} onGo={go} />}
-      {walking && (
+      {walking && walkOn && (
         <Suspense fallback={<div className="walk-loading" role="status">Walking out into {regionName(currentRegionId(s))}…</div>}>
           <WalkMode
             onLeave={() => setWalking(false)}

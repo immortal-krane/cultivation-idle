@@ -1,31 +1,70 @@
 import { PATHS } from '../../data/combat';
 import { MANUALS } from '../../data/manuals';
-import { REALMS, stageRequirement } from '../../data/realms';
-import { RIVAL_BY_ID, RIVAL_GEAR_MULT, RIVAL_TALENT_LEAD, RIVAL_VARIANCE, RIVALS, type RivalDef } from '../../data/rivals';
-import type { BaseElement, DamageType } from '../../data/types';
+import { PACE_REF_MULT, PACE_REF_ROOT, REALMS, stageRequirement } from '../../data/realms';
+import { DEPTH_PER_ROOT_PCT, giftShare, ROOT_COUNT, rootPace } from '../../data/roots';
+import { DAY_REAL_SEC } from '../../data/time';
+import { RIVAL_BY_ID, RIVAL_GEAR_MULT, RIVAL_HEAD_START_DAYS, RIVAL_VARIANCE, RIVALS, type RivalDef } from '../../data/rivals';
+import type { BaseElement, DamageType, RootGrade } from '../../data/types';
 import { chance, nextFloat, randRange, type RngState } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
 import { CRIT_MULT, playerStats, stageMult } from '../stats';
-import { damageReduction, elementMultiplier, hitChance, realmSuppression } from './combat';
+import { masteredElements, rootCount } from './character';
+import { damageReduction, elementMultiplier, hitChance, masteryMultiplier, realmSuppression } from './combat';
 import { effectiveLuck, luckyRoll } from './luck';
 
-// Rival cultivators. See docs/M4_SPEC.md §3.
+// Rival cultivators. See docs/SPEC.md (M4) §3.
 
 const MAX_RIVAL_REALM = REALMS.filter((r) => !r.locked).length - 1;
 const DUEL_MAX_SEC = 90;
 const DUEL_STEP = 0.1;
 
-/** A stable per-save variance for each NPC cultivator (in realms), so they do not move in lockstep. */
+/** A stable per-save variance for each NPC cultivator, as a share of their pace (±RIVAL_VARIANCE). */
 function variance(state: GameState, id: string): number {
   let h = state.createdAt | 0;
   for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 2654435761);
   return (((h >>> 0) % 10000) / 10000 - 0.5) * 2 * RIVAL_VARIANCE;
 }
 
-/** Progress (in realms) of any NPC cultivator of the given talent, keeping pace with the player. */
-export function npcProgress(state: GameState, id: string, talent: number, setback = 0): number {
-  const raw = playerProgress(state) * (0.7 + 0.3 * talent) + (talent - 1) * RIVAL_TALENT_LEAD + variance(state, id);
-  return Math.max(0, Math.min(MAX_RIVAL_REALM + 0.999, raw * (1 - Math.min(0.5, setback))));
+/** Real seconds the reference cultivator of the pace (data/realms.ts), a single root, spends on each stage. */
+function referenceStageSec(realm: number, stage: number): number {
+  return stageRequirement(realm, stage) / (REALMS[realm].baseRate * PACE_REF_ROOT * PACE_REF_MULT[realm]);
+}
+
+/** The reference cultivator's road, as the time each stage ends, built once. */
+const ROAD: { realm: number; stage: number; start: number; length: number }[] = [];
+{
+  let t = 0;
+  for (let realm = 0; realm <= MAX_RIVAL_REALM; realm++) {
+    for (let stage = 0; stage < REALMS[realm].stageNames.length; stage++) {
+      const length = referenceStageSec(realm, stage);
+      ROAD.push({ realm, stage, start: t, length });
+      t += length;
+    }
+  }
+}
+
+/** How far (in realms) the reference cultivator has come after this many real seconds of cultivating. */
+export function referenceProgressAt(sec: number): number {
+  if (sec <= 0) return 0;
+  const i = ROAD.findIndex((r) => sec < r.start + r.length);
+  if (i < 0) return MAX_RIVAL_REALM + 0.999;
+  const r = ROAD[i];
+  return r.realm + (r.stage + (sec - r.start) / r.length) / REALMS[r.realm].stageNames.length;
+}
+
+/**
+ * Progress (in realms) of an NPC cultivator. They walk the same road as everyone, on the same clock:
+ * the time since your life began, plus the head start they had on you, at a pace set by their
+ * talent and their spirit root: the same rule as yours, so a root of many elements is slower
+ * (data/roots.ts, rootPace). They do not follow you: you can pass a slow one in a month, and a
+ * genius can stay ahead of you for years. A setback takes a share of their years away, which is what
+ * breaking someone in a life-and-death duel means.
+ */
+export function npcProgress(state: GameState, id: string, talent: number, root: RootGrade, setback = 0): number {
+  const lived = Math.max(0, state.time.worldSec - (state.player.bornWorldSec ?? 0));
+  const pace = talent * rootPace(ROOT_COUNT[root]);
+  const years = (RIVAL_HEAD_START_DAYS * DAY_REAL_SEC + lived) * pace * (1 + variance(state, id));
+  return referenceProgressAt(years * (1 - Math.min(0.5, setback)));
 }
 
 /** The player's cultivation as a continuous number of realms (2.5 = halfway through Foundation). */
@@ -36,12 +75,9 @@ export function playerProgress(state: GameState): number {
   return p.realm + (p.stage + bar) / stages;
 }
 
-/**
- * Rivals keep pace with the player's own journey rather than an absolute clock, so the game's difficulty never
- * leaves them hopelessly ahead or behind. Talent decides whether they walk a step ahead or a step behind.
- */
+/** A rival's progress, on their own clock (npcProgress). */
 export function rivalProgress(state: GameState, rival: RivalDef): number {
-  return npcProgress(state, rival.id, rival.talent, state.rivals[rival.id]?.setback ?? 0);
+  return npcProgress(state, rival.id, rival.talent, rival.root, state.rivals[rival.id]?.setback ?? 0);
 }
 
 /** Realm and stage at a progress value. */
@@ -69,14 +105,20 @@ export interface DuelStats {
   critChance: number;
   element: BaseElement | null;
   damageType: DamageType;
+  /** Elements this fighter's root has mastered, and how strongly (data/roots.ts, giftShare). */
+  mastered?: BaseElement[];
+  mastery?: number;
 }
 
 export function rivalStats(state: GameState, rival: RivalDef): DuelStats {
-  return statsAtProgress(rivalProgress(state, rival), rival.talent, rival.element, PATHS[rival.path].damageType);
+  return statsAtProgress(rivalProgress(state, rival), rival.talent, rival.element, PATHS[rival.path].damageType, rival.root);
 }
 
-/** Combat stats of an NPC cultivator at a given progress (in realms) and talent. */
-export function statsAtProgress(progress: number, talent: number, element: BaseElement | null, damageType: DamageType): DuelStats {
+/**
+ * Combat stats of an NPC cultivator at a given progress (in realms), talent and root. A root of many
+ * elements is deeper, as yours is: more vitality and attack for the same stage (data/roots.ts).
+ */
+export function statsAtProgress(progress: number, talent: number, element: BaseElement | null, damageType: DamageType, root: RootGrade): DuelStats {
   const clamped = Math.max(0, Math.min(MAX_RIVAL_REALM + 0.999, progress));
   const realm = Math.floor(clamped);
   const stage = Math.min(REALMS[realm].stageNames.length - 1, Math.floor((clamped - realm) * REALMS[realm].stageNames.length));
@@ -84,10 +126,12 @@ export function statsAtProgress(progress: number, talent: number, element: BaseE
   const trained = stageMult(stage) * (0.85 + 0.15 * talent);
   // Gear raises vitality, attack and defense, not accuracy or evasion.
   const m = trained * RIVAL_GEAR_MULT;
+  const roots = ROOT_COUNT[root];
+  const depth = 1 + (DEPTH_PER_ROOT_PCT * (roots - 1)) / 100;
   return {
     realm,
-    maxHp: base.hp * m,
-    attack: base.attack * m,
+    maxHp: base.hp * m * depth,
+    attack: base.attack * m * depth,
     accuracy: base.accuracy * trained,
     evasion: base.evasion * trained,
     defense: { physical: base.defense * m, qi: base.defense * 0.6 * m, soul: base.defense * 0.3 * m },
@@ -95,6 +139,8 @@ export function statsAtProgress(progress: number, talent: number, element: BaseE
     critChance: 5 * talent,
     element,
     damageType,
+    mastered: element ? [element] : [],
+    mastery: giftShare(roots),
   };
 }
 
@@ -112,6 +158,8 @@ export function playerDuelStats(g: GameContext): DuelStats {
     critChance: st.critChance,
     element: MANUALS[s.player.manual]?.element ?? null,
     damageType: PATHS[s.player.activePath].damageType,
+    mastered: masteredElements(s.player.root),
+    mastery: giftShare(rootCount(s.player.root)),
   };
 }
 
@@ -131,6 +179,7 @@ export function strike(rng: RngState, a: DuelStats, d: DuelStats, form: number):
     form *
     (crit ? CRIT_MULT : 1) *
     elementMultiplier(a.element, d.element) *
+    masteryMultiplier(a, d, a.element) *
     realmSuppression(a.realm, d.realm) *
     (1 - damageReduction(d.defense[a.damageType], d.realm))
   );

@@ -1,21 +1,14 @@
 import { ITEMS } from '../../data/items';
 import { MANUALS } from '../../data/manuals';
-import {
-  CORE_GRADES,
-  FOUNDATION_GRADES,
-  gradeForScore,
-  REALMS,
-  SOUL_STRENGTHS,
-  stageRequirement,
-} from '../../data/realms';
-import { GENERATES, OVERCOMES, VARIANT_BASE } from '../../data/roots';
+import { CORE_GRADES, FOUNDATION_GRADES, gradeForScore, REALMS, SOUL_STRENGTHS, stageRequirement, realmTitle } from '../../data/realms';
+import { BREAKTHROUGH_PER_ROOT, GENERATES, OVERCOMES, VARIANT_BASE } from '../../data/roots';
 import type { BaseElement, Element } from '../../data/types';
 import { nextFloat, randRange } from '../rng';
 import { addStat, type GameContext, type GameState, type ModifierTotals, type SpiritRoot } from '../state';
 import { playerStats, toxicityThreshold } from '../stats';
 import { currentLocation, qiDensity } from './abode';
 import { effectiveLifespan } from './legacy';
-import { rootMultiplier } from './character';
+import { rootCount, rootMultiplier } from './character';
 import { addCultivatedQi, isLastStage, PERMANENT_SEC, UNSETTLED_BUFF_ID } from './circulation';
 import { highestDaoLevel } from './dao';
 import { itemCount, removeItem } from './inventory';
@@ -187,6 +180,9 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
   parts.push({ label: `Dao Heart (${Math.round(p.daoHeart)})`, value: (p.daoHeart - 50) * 0.002 });
   const luck = effectiveLuck(s, mods);
   parts.push({ label: `Luck (${Math.round(luck)})`, value: luckBreakthroughBonus(luck) });
+  // Every root beyond the first is one more stream to bind into the new realm (data/roots.ts).
+  const roots = rootCount(p.root);
+  if (roots > 1) parts.push({ label: `Binding ${roots} roots into one`, value: -(roots - 1) * BREAKTHROUGH_PER_ROOT });
   if (s.circulation.flaws) parts.push({ label: `Foundation Flaws (${s.circulation.flaws})`, value: -s.circulation.flaws * FLAW_BREAKTHROUGH_PENALTY });
 
   const overTox = Math.max(0, p.toxicity - toxicityThreshold(mods));
@@ -252,7 +248,7 @@ function enterRealm(g: GameContext, successChance: number): void {
     g.log(`A ${grade.name} opens its eyes within your dantian.`, grade.minScore >= 40 ? 'success' : 'warning');
   }
 
-  // The mind is asked whether it deserves what the body is about to take (docs/M13_SPEC.md §4).
+  // The mind is asked whether it deserves what the body is about to take (docs/SPEC.md (M13) §4).
   runTrial(g, p.realm + 1);
 
   p.realm++;
@@ -269,7 +265,7 @@ function enterRealm(g: GameContext, successChance: number): void {
     id: UNSETTLED_BUFF_ID, name: 'Unsettled Realm', kind: 'state', remainingSec: PERMANENT_SEC,
     modifiers: [{ key: 'cultivationPct', value: -40 }, { key: 'attackPct', value: -15 }, { key: 'maxHpPct', value: -15 }],
   });
-  g.log(`Heaven and earth tremble, you break through to ${target.name}! Settle your new realm through meditation.`, 'realm');
+  g.log(`Heaven and earth tremble, you break through to ${realmTitle(target.index)}! Settle your new realm through meditation.`, 'realm');
   g.invalidate();
   const stats = playerStats(s, g.mods());
   p.hp = stats.maxHp;

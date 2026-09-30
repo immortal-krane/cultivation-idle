@@ -1,6 +1,6 @@
 import { audio } from './engine';
 
-// Generative ambient guqin music. See docs/M8_SPEC.md §3.
+// Generative ambient guqin music. See docs/SPEC.md (M8) §3.
 
 export type Mood = 'day' | 'night' | 'tribulation';
 

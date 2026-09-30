@@ -24,10 +24,10 @@ import type { Modifier, RootGrade } from '../../data/types';
 import { DAY_REAL_SEC } from '../../data/time';
 import { chance, nextFloat, randInt, weightedPick } from '../rng';
 import type { DiscipleState, GameContext, GameState } from '../state';
-import { addItem, itemCount, removeItem } from './inventory';
+import { addItem, haveForCost, payCost } from './inventory';
 import { noteMissed } from './seclusion';
 
-// Founding your own sect. See docs/M9_SPEC.md §2.
+// Founding your own sect. See docs/SPEC.md (M9) §2.
 
 /** Whole in-game days since the world began. */
 function dayIndex(state: GameState): number {
@@ -87,7 +87,7 @@ export function hallUpgradeBlocker(state: GameState, id: string): string | null 
   if (level >= MAX_HALL_LEVEL) return 'Already at its full height.';
   if (state.spiritStones < hallUpgradeCost(def, level)) return 'Not enough spirit stones.';
   for (const input of hallUpgradeInputs(def, level)) {
-    if (itemCount(state, input.itemId) < input.qty) {
+    if (haveForCost(state, input.itemId) < input.qty) {
       return `Needs ${input.qty} ${ITEMS[input.itemId]?.name ?? input.itemId}.`;
     }
   }
@@ -100,7 +100,7 @@ export function upgradeHall(ctx: GameContext, id: string): boolean {
   const def = HALL_BY_ID[id];
   const level = hallLevel(s, id);
   s.spiritStones -= hallUpgradeCost(def, level);
-  for (const input of hallUpgradeInputs(def, level)) removeItem(s, input.itemId, input.qty);
+  for (const input of hallUpgradeInputs(def, level)) payCost(s, input.itemId, input.qty);
   s.ownSect.halls[id] = level + 1;
   ctx.log(`${def.icon} ${def.name} rises to level ${level + 1}.`, 'success');
   ctx.invalidate();

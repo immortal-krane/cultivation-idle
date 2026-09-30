@@ -1,5 +1,5 @@
 /**
- * The 3D player model, when there is one (docs/M19_SPEC.md, M19.7).
+ * The 3D player model, when there is one (docs/SPEC.md (M19), M19.7).
  *
  * The model is made by hand, outside the game: an image-to-3D generator from the player portrait,
  * rigged and animated in Mixamo, saved as GLB under art/models/, and shipped by `npm run art`. Until

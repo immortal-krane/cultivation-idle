@@ -22,7 +22,7 @@ import { tradeBlocker } from './settlement';
 import { grantTreasure } from './treasures';
 import { noteMissed } from './seclusion';
 
-// The Auction House. See docs/M10_SPEC.md.
+// The Auction House. See docs/SPEC.md (M10).
 
 /**
  * The hall stands in a town. It always did in the fiction; it simply had no geography before

@@ -1,6 +1,6 @@
 import { ITEMS } from '../../data/items';
 import { OPPORTUNITY_BY_ID, OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_INBOX_MAX, type Choice } from '../../data/opportunities';
-import { REALMS } from '../../data/realms';
+import { realmTitle } from '../../data/realms';
 import type { OpportunityInstance } from '../../engine/state';
 import { canAfford, choiceCost, describeCheck, fillText, opportunityChancePerMin } from '../../engine/systems/opportunities';
 import { Modal, PageHeader } from '../components';
@@ -70,7 +70,7 @@ function OpportunityCard({ inst }: { inst: OpportunityInstance }) {
           {def.icon} {fillText(inst, def.title)}
         </h3>
         <span className="faint text-xs">
-          Found in {REALMS[inst.realm].name} · fades in {duration(remaining)}
+          Found in {realmTitle(inst.realm)} · fades in {duration(remaining)}
         </span>
       </div>
       <div className="muted">{fillText(inst, def.text)}</div>

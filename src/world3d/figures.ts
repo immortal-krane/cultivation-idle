@@ -3,7 +3,7 @@ import { Kit } from './kit';
 import type { Look } from './people';
 
 /**
- * A person, built from simple shapes in their own colours (docs/M19_SPEC.md, M19.4): the same
+ * A person, built from simple shapes in their own colours (docs/SPEC.md (M19), M19.4): the same
  * figure as the stand-in you walk as, a robe to the ground, a sash, a head with its hair tied up,
  * for a woman a fall of hair down the back, and for a few a wide straw hat. Built with the Kit, so
  * a person is one mesh and an outline, and their arms are separate so they can swing.

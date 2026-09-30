@@ -9,7 +9,7 @@ import {
   type ScriptureEntry,
 } from '../../data/pavilion';
 import { RIVAL_BY_ID } from '../../data/rivals';
-import { REALMS, stageRequirement } from '../../data/realms';
+import { realmTitle, stageRequirement } from '../../data/realms';
 import {
   COMMON_TREASURY,
   entranceRank,
@@ -35,7 +35,7 @@ import { changeRelation, duelRival, rivalsNearPlayer } from './rivals';
 import { canPerform, skillLevel } from './skills';
 import { localDateKey } from './time';
 
-// Sects. See docs/M4_SPEC.md §2.
+// Sects. See docs/SPEC.md (M4) §2.
 
 export function currentSect(state: GameState): SectDef | null {
   return state.sect.id ? (SECT_BY_ID[state.sect.id] ?? null) : null;
@@ -44,7 +44,7 @@ export function currentSect(state: GameState): SectDef | null {
 export function joinRequirements(state: GameState, sect: SectDef): { label: string; met: boolean }[] {
   const karma = state.player.karma;
   const reqs = [
-    { label: `Realm: ${REALMS[SECT_JOIN_REALM].name}`, met: state.player.realm >= SECT_JOIN_REALM },
+    { label: `Realm: ${realmTitle(SECT_JOIN_REALM)}`, met: state.player.realm >= SECT_JOIN_REALM },
     { label: 'Not a member of another sect', met: !state.sect.id },
     { label: 'Not leading a sect of your own', met: !state.ownSect.founded },
     { label: 'Has not betrayed this sect', met: !state.sect.left.includes(sect.id) },
@@ -91,7 +91,7 @@ export function promotionRequirements(state: GameState): { label: string; met: b
   const next = SECT_RANKS[state.sect.rank + 1];
   if (!state.sect.id || !next) return null;
   const reqs = [{ label: `${next.contribution.toLocaleString()} total contribution`, met: state.sect.totalContribution >= next.contribution }];
-  if (next.realm > 0) reqs.push({ label: `Realm: ${REALMS[next.realm].name}`, met: state.player.realm >= next.realm });
+  if (next.realm > 0) reqs.push({ label: `Realm: ${realmTitle(next.realm)}`, met: state.player.realm >= next.realm });
   return reqs;
 }
 

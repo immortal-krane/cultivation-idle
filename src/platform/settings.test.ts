@@ -15,6 +15,13 @@ import { DETAIL_OPTIONS, detailId } from '../data/detail';
  */
 
 describe('device settings', () => {
+  it('walks the world by default, and keeps a player who turned walking off', () => {
+    expect(reconcile(null).walking).toBe(true);
+    // A file from before the setting existed walks, like a newcomer.
+    expect(reconcile({ muted: true }).walking).toBe(true);
+    expect(reconcile({ walking: false }).walking).toBe(false);
+  });
+
   it('starts a newcomer in the middle, and asks them', () => {
     const fresh = reconcile(null);
     expect(fresh.detail).toBe(2);

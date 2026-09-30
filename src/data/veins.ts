@@ -1,6 +1,6 @@
 import type { ItemQty } from './types';
 
-// Spirit Vein Territory (灵脉). See docs/M13_SPEC.md §5.
+// Spirit Vein Territory (灵脉). See docs/SPEC.md (M13) §5.
 //
 // Veins are where the earth's qi runs close enough to the surface to be worth killing over. Every
 // sect in the region holds some. Once you have a sect of your own, you can take them, and then you

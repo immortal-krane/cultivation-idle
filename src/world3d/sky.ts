@@ -2,7 +2,7 @@ import type { SeasonId } from '../data/types';
 import type { LandProfile } from './regions';
 
 /**
- * Time of day and weather, from the game's own clock (docs/M19_SPEC.md, M19.7).
+ * Time of day and weather, from the game's own clock (docs/SPEC.md (M19), M19.7).
  *
  * Pure, like the land: the scene reads these each frame and the tests read them without a screen.
  * The clock is the idle game's (a day is four minutes), so the light you walk in is the same hour

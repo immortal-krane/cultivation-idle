@@ -13,6 +13,21 @@
         "--strictPort"
       ],
       "port": 5173
+    },
+    {
+      "name": "game-offline",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--mode",
+        "a11y",
+        "--port",
+        "5174",
+        "--strictPort"
+      ],
+      "port": 5174
     }
   ]
 }

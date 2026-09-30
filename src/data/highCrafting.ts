@@ -1,5 +1,6 @@
 import { REALMS } from './realms';
 import type { ItemDef, ModifierKey, SkillActionDef, WeaponType } from './types';
+import { realmTitle } from '../data/realms';
 
 /**
  * Equipment and recipes for every rank above Core Formation.
@@ -94,7 +95,7 @@ function weaponsFor(tier: HighTier): ItemDef[] {
     category: 'weapon' as const,
     icon: w.icon,
     sellPrice: worthOf(tier.realm),
-    description: `${REALMS[tier.realm].name} work. It answers to qi the way mortal steel answers to a hand.`,
+    description: `${realmTitle(tier.realm)} work. It answers to qi the way mortal steel answers to a hand.`,
     equip: {
       slot: 'weapon' as const,
       weaponType: w.type,

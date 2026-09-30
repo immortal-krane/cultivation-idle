@@ -1,0 +1,40 @@
+import { BREAKTHROUGH_PER_ROOT, ELEMENT_INFO, EXTRA_ROOT_TIME, giftShare, MASTERY_DAMAGE, MASTERY_RESIST } from '../data/roots';
+import { masteredElements, rootCount, rootGiftSources } from '../engine/systems/character';
+import type { SpiritRoot } from '../engine/state';
+import { ModifierList } from './components';
+
+/**
+ * What a root of this many elements costs and gives (data/roots.ts): one root is the pace itself and
+ * one strong gift; every extra root is slower and harder to break through with, and gives more,
+ * smaller gifts and a deeper foundation.
+ */
+export function RootGifts({ root }: { root: SpiritRoot }) {
+  const n = rootCount(root);
+  const share = giftShare(n);
+  const time = 1 + EXTRA_ROOT_TIME * (n - 1);
+  const mastered = masteredElements(root).map((e) => ELEMENT_INFO[e].name).join(', ');
+  return (
+    <details className="root-gifts">
+      <summary className="text-sm">
+        {n === 1 ? 'A single root: the full pace, and one strong gift' : `${n} roots: every stage takes ×${time} as long, for ${n} smaller gifts`}
+      </summary>
+      <div className="col text-sm" style={{ gap: 6, marginTop: 6 }}>
+        {n > 1 && (
+          <div className="muted">
+            Breakthroughs −{Math.round((n - 1) * BREAKTHROUGH_PER_ROOT * 100)}%, with more roots to bind into one.
+          </div>
+        )}
+        <div className="muted">
+          Mastery of {mastered}: blows of {n === 1 ? 'that element' : 'those elements'} land {Math.round(MASTERY_DAMAGE * share * 100)}% harder, and hurt you{' '}
+          {Math.round(MASTERY_RESIST * share * 100)}% less.
+        </div>
+        {rootGiftSources(root).map((g) => (
+          <div key={g.source}>
+            <span className="gold">{g.source}</span>
+            <ModifierList modifiers={g.modifiers} />
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+}

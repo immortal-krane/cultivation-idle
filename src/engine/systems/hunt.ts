@@ -7,7 +7,7 @@ import { blowAt, blowFrom, killExperience, killSpoils } from './combat';
 import { currentRegionId, huntableHere, isTravelling, regionName } from './map';
 
 /**
- * Hunting by hand (docs/M19_SPEC.md, M19.6; the grounds and the feel of the fight are
+ * Hunting by hand (docs/SPEC.md (M19), M19.6; the grounds and the feel of the fight are
  * data/hunt.ts). The 3D world moves the monsters and says who is in reach; this rolls every blow by
  * the idle fight's own formula and pays every kill by the idle kill's own reward, so walking out to
  * hunt is the same hunt with your hands on it.

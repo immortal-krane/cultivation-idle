@@ -5,7 +5,7 @@ import { MARTIAL_PATHS } from '../../data/types';
 import { MISMATCH_POTENCY, WEAPON_LABELS } from '../../data/weapons';
 import type { GameState } from '../state';
 
-// Weapon affinity. See docs/M17_SPEC.md.
+// Weapon affinity. See docs/SPEC.md (M17).
 //
 // The seven martial paths ARE the weapon styles: what your qi does and what your hands do are one
 // choice, made at creation and kept for the life. What remains here is the rule that binds the path

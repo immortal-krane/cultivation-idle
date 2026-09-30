@@ -1,6 +1,6 @@
 import { REGIONS } from '../../data/combat';
 import { ambushChance, REGION_MAP_BY_ID, TRAVEL_SUPPLY_COST_PER_DAY, type RegionMapDef } from '../../data/map';
-import { REALMS } from '../../data/realms';
+import { realmTitle } from '../../data/realms';
 import { SECT_BY_ID } from '../../data/sects';
 import { DAY_REAL_SEC } from '../../data/time';
 import { currentRegion, currentRegionId, isTravelling, regionName } from './place';
@@ -10,7 +10,7 @@ import { addItem } from './inventory';
 import { awareness } from './sense';
 import { playerStats } from '../stats';
 
-// The region map. See docs/M15_SPEC.md §1.
+// The region map. See docs/SPEC.md (M15) §1.
 
 function dayIndex(state: GameState): number {
   return Math.floor(state.time.worldSec / DAY_REAL_SEC);
@@ -39,7 +39,7 @@ export function travelBlocker(state: GameState, toId: string): string | null {
     return `No road runs straight there from ${regionName(currentRegionId(state))}.`;
   }
   if (state.player.realm < to.realmReq) {
-    return `The road there would kill you. It wants ${REALMS[to.realmReq].name}.`;
+    return `The road there would kill you. It wants ${realmTitle(to.realmReq)}.`;
   }
   const cost = to.travelDays * TRAVEL_SUPPLY_COST_PER_DAY;
   if (state.spiritStones < cost) return `Supplies for the road cost ${cost.toLocaleString()} spirit stones.`;

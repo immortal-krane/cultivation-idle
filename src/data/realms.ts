@@ -1,9 +1,10 @@
+import { DAY_REAL_SEC } from './time';
 import type { Modifier, RealmDef } from './types';
 
 const LEVELS = Array.from({ length: 9 }, (_, i) => `Level ${i + 1}`);
 const FOUR = ['Early Stage', 'Middle Stage', 'Late Stage', 'Peak Stage'];
 
-// Numbers are tunables [T]; see docs/GAME_DESIGN.md §4 and docs/M1_SPEC.md.
+// Numbers are tunables [T]; see docs/SPEC.md ("Game design") §4 and docs/SPEC.md (M1).
 export const REALMS: RealmDef[] = [
   {
     id: 'mortal',
@@ -92,7 +93,7 @@ export const REALMS: RealmDef[] = [
     tribulation: { bolts: 12, power: 2400, heartDemon: true },
     daoRequirement: 5,
   },
-  // ── Ascension (docs/M14_SPEC.md §1) ───────────────────────────────
+  // ── Ascension (docs/SPEC.md (M14) §1) ───────────────────────────────
   {
     id: 'voidRefinement',
     index: 6,
@@ -284,6 +285,51 @@ export const REALMS: RealmDef[] = [
   },
 ];
 
+// ── The pace of cultivation (docs/SPEC.md, "The pace of cultivation") ──────────────────────────
+//
+// Cultivation is slow, and the higher you go the slower: the first two realms go by in minutes, a
+// stage of Core Formation takes a month of game time, a stage of Spirit Severing a year, and the
+// immortal ranks years upon years. One game year is one real day, online or away.
+//
+// Each realm's stage requirement is set here rather than by hand: from how many game days an average
+// stage should take (PACE_STAGE_DAYS), and the qi multiplier a well-built cultivator of a single
+// spirit root has by then while meditating normally. That multiplier is the root (PACE_REF_ROOT: one
+// root at purity 80) times everything else (PACE_REF_MULT: manual, abode, the bonuses of the realm;
+// the test save at Spirit Severing measures 2.7). Every root beyond the first makes each stage take
+// half as long again (data/roots.ts, rootPace). Seclusion is on top, and deliberately worth at most
+// double (data/seclusion.ts). The rivals walk the same road on the same clock (engine/systems/rivals.ts).
+
+/**
+ * Game days an average stage of each realm takes a well-built single root; null keeps the realm as
+ * written (scaled by EARLY_REALM_SCALE). Foundation's two days are four for a typical three roots.
+ */
+export const PACE_STAGE_DAYS: (number | null)[] = [null, null, 2, 30, 120, 360, 720, 1080, 1440, 1800, 2160, 2520, 2880, 3240, 3600, 4320, 5040, 5760];
+/** What a single root at purity 80 is worth to cultivation speed (engine/systems/character.ts, rootMultiplier). */
+export const PACE_REF_ROOT = 1.3;
+/** The qi multiplier over a realm's base rate, besides the root, that the pace above assumes. */
+export const PACE_REF_MULT = [0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9];
+
+/** A stage's requirement grows by this much per stage within a realm (stageRequirement). */
+const STAGE_GROWTH = 0.35;
+
+/**
+ * The first two realms are the first hour of the game, and are sized for the newcomer most players
+ * are: three roots, which cultivate at 0.42 of what the numbers above them were written for. A single
+ * root goes through them twice as fast. (scripts/pacing-report.test.ts holds the first hours to it.)
+ */
+export const EARLY_REALM_SCALE = 0.42;
+
+for (const r of REALMS) {
+  const days = PACE_STAGE_DAYS[r.index];
+  if (days === null || days === undefined) {
+    r.stageBaseQi = Math.round(r.stageBaseQi * EARLY_REALM_SCALE);
+    continue;
+  }
+  const n = r.stageNames.length;
+  const averageStage = 1 + (STAGE_GROWTH * (n - 1)) / 2;
+  r.stageBaseQi = Math.round((r.baseRate * PACE_REF_ROOT * PACE_REF_MULT[r.index] * days * DAY_REAL_SEC) / averageStage);
+}
+
 /**
  * The last rank the mortal world has. Crossing out of it is what ascension means; everything above
  * it is the immortal ladder.
@@ -301,15 +347,30 @@ export function isImmortalRealm(realm: number): boolean {
   return realm > ASCENSION_REALM;
 }
 
+/**
+ * A mortal realm's grade: Body Tempering is Grade 1, Qi Refining Grade 2, up to Great Ascension at
+ * Grade 9. The immortal ranks have no grade; their names are titles (Earth Immortal, Dao Ancestor).
+ */
+export function realmGrade(realm: number): number | null {
+  return isImmortalRealm(realm) ? null : realm + 1;
+}
+
+/** A realm as the player reads it: "Grade 3 · Foundation Establishment", or an immortal's title. */
+export function realmTitle(realm: number): string {
+  const r = REALMS[realm] ?? REALMS[0];
+  const grade = realmGrade(r.index);
+  return grade === null ? r.name : `Grade ${grade} · ${r.name}`;
+}
+
 export function stageRequirement(realm: number, stage: number): number {
-  return Math.round(REALMS[realm].stageBaseQi * (1 + 0.35 * stage));
+  return Math.round(REALMS[realm].stageBaseQi * (1 + STAGE_GROWTH * stage));
 }
 
 export function realmStageName(realm: number, stage: number): string {
   const r = REALMS[realm] ?? REALMS[0];
   // Realms have different numbers of stages, so clamp rather than print "undefined" at a player.
   const name = r.stageNames[Math.max(0, Math.min(stage, r.stageNames.length - 1))];
-  return `${r.name} · ${name}`;
+  return `${realmTitle(r.index)}, ${name}`;
 }
 
 export const FOUNDATION_GRADES = [

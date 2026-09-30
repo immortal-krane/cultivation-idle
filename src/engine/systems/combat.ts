@@ -12,13 +12,14 @@ import { ITEMS } from '../../data/items';
 import { MANUALS } from '../../data/manuals';
 import { REALMS } from '../../data/realms';
 import { pathLevel } from '../modifiers';
-import { GENERATES, OVERCOMES } from '../../data/roots';
+import { GENERATES, giftShare, MASTERY_DAMAGE, MASTERY_RESIST, OVERCOMES } from '../../data/roots';
 import type { BaseElement, DamageType, LootEntry, MonsterDef, PathId, TechniqueDef } from '../../data/types';
 import { chance, randInt, randRange } from '../rng';
 import { addStat, type CombatState, type EnemyEffects, type GameContext, type GameState } from '../state';
 import { CRIT_MULT, playerStats, type CombatStats } from '../stats';
 import { levelFromXp } from '../xp';
 import { weaponMatches } from './weaponStyle';
+import { masteredElements, rootCount } from './character';
 import { gainInsight } from './dao';
 import { addItem, itemCount, removeItem, useItem } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
@@ -61,6 +62,9 @@ interface Combatant {
   defense: Record<DamageType, number>;
   element: BaseElement | null;
   critChance: number;
+  /** Elements this fighter's root has mastered, and how strongly (data/roots.ts). */
+  mastered?: BaseElement[];
+  mastery?: number;
 }
 
 // ── Formulas ─────────────────────────────────────────────
@@ -80,7 +84,25 @@ export function monsterCombatant(m: MonsterDef, effects?: EnemyEffects): Combata
 }
 
 function playerCombatant(state: GameState, stats: CombatStats): Combatant {
-  return { ...stats, element: MANUALS[state.player.manual]?.element ?? null };
+  const root = state.player.root;
+  return { ...stats, element: MANUALS[state.player.manual]?.element ?? null, mastered: masteredElements(root), mastery: giftShare(rootCount(root)) };
+}
+
+/**
+ * Element mastery (data/roots.ts): a blow of an element the striker's root holds lands harder, and
+ * one of an element the defender's root holds lands softer. Whole for a single root, spread thinner
+ * over many.
+ */
+export function masteryMultiplier(
+  a: { mastered?: BaseElement[]; mastery?: number },
+  d: { mastered?: BaseElement[]; mastery?: number },
+  element: BaseElement | null,
+): number {
+  if (!element) return 1;
+  let m = 1;
+  if (a.mastered?.includes(element)) m *= 1 + MASTERY_DAMAGE * (a.mastery ?? 0);
+  if (d.mastered?.includes(element)) m *= 1 - MASTERY_RESIST * (d.mastery ?? 0);
+  return m;
 }
 
 export function hitChance(accuracy: number, evasion: number): number {
@@ -118,7 +140,7 @@ export function blowFrom(g: GameContext, m: MonsterDef) {
   return roll(g, monsterCombatant(m), playerCombatant(s, playerStats(s, g.mods())), 1, m.damageType);
 }
 
-function roll(g: GameContext, a: Combatant, d: Combatant, mult: number, type: DamageType, cannotMiss = false) {
+function roll(g: GameContext, a: Combatant, d: Combatant, mult: number, type: DamageType, cannotMiss = false, element = a.element) {
   const rng = g.state.rng;
   if (!cannotMiss && !chance(rng, hitChance(a.accuracy, d.evasion))) return { hit: false, amount: 0, crit: false };
   const crit = chance(rng, a.critChance / 100);
@@ -128,6 +150,7 @@ function roll(g: GameContext, a: Combatant, d: Combatant, mult: number, type: Da
     mult *
     (crit ? CRIT_MULT : 1) *
     elementMultiplier(a.element, d.element) *
+    masteryMultiplier(a, d, element) *
     realmSuppression(a.realm, d.realm) *
     (1 - damageReduction(d.defense[type], d.realm));
   return { hit: true, amount: Math.max(1, Math.round(amount)), crit };
@@ -335,7 +358,7 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
     const target = monsterCombatant(m, c.effects);
     landed = false;
     for (let i = 0; i < (t.hits ?? 1) && c.enemyHp > 0; i++) {
-      const r = roll(g, me, target, mult, t.damageType ?? path.damageType, t.cannotMiss);
+      const r = roll(g, me, target, mult, t.damageType ?? path.damageType, t.cannotMiss, t.element ?? me.element);
       if (r.hit) {
         applyPlayerHit(g, r.amount, stats);
         landed = true;

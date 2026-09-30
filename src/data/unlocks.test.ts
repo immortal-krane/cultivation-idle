@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { REALMS } from './realms';
+import { REALMS, realmTitle } from './realms';
 import { actionsForSkill } from './skills';
 import { UNLOCKS, UNLOCK_BY_KEY } from './unlocks';
 import type { SkillId } from './types';
@@ -255,8 +255,9 @@ describe('what a page says opens it', () => {
     return s;
   };
   const cases = UNLOCKS.flatMap((u) => {
-    const m = /^Reach (.+?)(?: · Level (\d+))?$/.exec(u.requirement);
-    const realm = m ? REALMS.findIndex((r) => r.name === m[1]) : -1;
+    // "Reach Grade 2 · Qi Refining, Level 3": the realm's title, then its level.
+    const m = /^Reach (.+?)(?:, Level (\d+))?$/.exec(u.requirement);
+    const realm = m ? REALMS.findIndex((r) => realmTitle(r.index) === m[1]) : -1;
     return u.when && realm >= 0 ? [{ u, realm, stage: m![2] ? Number(m![2]) - 1 : 0 }] : [];
   });
 

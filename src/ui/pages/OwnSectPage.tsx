@@ -22,7 +22,7 @@ import {
   hallUpgradeBlocker,
   ownSectModifiers,
 } from '../../engine/systems/ownSect';
-import { REALMS } from '../../data/realms';
+import { REALMS, realmTitle } from '../../data/realms';
 import { PageGlyph } from '../art/Art';
 import { ConfirmButton, ModifierList, PageHeader } from '../components';
 import { useGame } from '../useGame';
@@ -62,7 +62,7 @@ function FoundSect() {
           </p>
           <div className="kv detail-2">
             <span>Realm required</span>
-            <span className={s.player.realm >= 4 ? 'jade' : 'danger-text'}>{REALMS[4].name}</span>
+            <span className={s.player.realm >= 4 ? 'jade' : 'danger-text'}>{realmTitle(4)}</span>
             <span>Cost</span>
             <span className={s.spiritStones >= FOUND_COST ? 'jade' : 'danger-text'}>
               {FOUND_COST.toLocaleString()} spirit stones

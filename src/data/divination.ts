@@ -1,6 +1,6 @@
 import type { Modifier } from './types';
 
-// Divination: star mansions. See docs/M6_SPEC.md §4.
+// Divination: star mansions. See docs/SPEC.md (M6) §4.
 
 export interface MansionDef {
   id: string;

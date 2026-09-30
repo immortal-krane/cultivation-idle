@@ -1,7 +1,7 @@
 import { RANK, VALENCE } from './palette';
 import type { Modifier, RootGrade } from './types';
 
-// Sects, ranks, treasuries and scripture pavilions. See docs/M4_SPEC.md §2.
+// Sects, ranks, treasuries and scripture pavilions. See docs/SPEC.md (M4) §2.
 
 export type Alignment = 'righteous' | 'neutral' | 'demonic';
 

@@ -1,7 +1,7 @@
 import { rank } from './palette';
 import type { SkillId, ToolKind } from './types';
 
-// Craft quality, fire modes and refinement runes. See docs/M2_SPEC.md §2–3.
+// Craft quality, fire modes and refinement runes. See docs/SPEC.md (M2) §2–3.
 
 export interface GradeDef {
   id: string;

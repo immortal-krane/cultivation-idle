@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
+import { FacingWall } from './FacingWall';
 import { MONSTERS } from '../../data/combat';
 import { DUNGEON_BY_ID } from '../../data/dungeons';
 import { ITEMS } from '../../data/items';
@@ -50,22 +51,24 @@ function JoinView() {
           {examRank === 0 && ', the lowest rung, but servants can rise'}
         </span>
       </section>
+      <FacingWall />
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(290px, 100%), 1fr))' }}>
         {SECTS.map((sect) => {
           const reqs = joinRequirements(s, sect);
           const ok = reqs.every((r) => r.met);
           const align = ALIGNMENT_INFO[sect.alignment];
           return (
-            <div key={sect.id} className={`card ${s.sect.left.includes(sect.id) ? 'locked' : ''}`}>
-              <div className="spread">
-                <strong className="row stack-2" style={{ alignItems: 'center' }}>
-                  <SectEmblem id={sect.id} size={40} /> {sect.name}
-                </strong>
+            <div key={sect.id} className={`card sect-card ${s.sect.left.includes(sect.id) ? 'locked' : ''}`}>
+              {/* A banner's head: the crest large, in a glow of the sect's alignment, then its name
+                  and its motto beneath, as a sect hangs its colours over its gate. */}
+              <div className="sect-card-head" style={{ '--banner': align.color } as CSSProperties}>
+                <SectEmblem id={sect.id} size={84} />
+                <h3>{sect.name}</h3>
                 <span className="tag" style={{ color: align.color, borderColor: align.color }}>
                   {align.name}
                 </span>
+                <div className="sect-motto">“{sect.motto}”</div>
               </div>
-              <div className="gold text-sm">“{sect.motto}”</div>
               <div className="muted text-sm">{sect.description}</div>
               <div className="faint text-xs">Specialty: {sect.specialty}</div>
               <div className="text-xs faint">
@@ -128,7 +131,7 @@ function MemberView({ sect }: { sect: SectDef }) {
 
   return (
     <>
-      <PageHeader icon={<SectEmblem id={sect.id} size={40} />} title={sect.name} subtitle={`${rank.name} · “${sect.motto}”`}>
+      <PageHeader emblem icon={<SectEmblem id={sect.id} size={40} />} title={sect.name} subtitle={`${rank.name} · “${sect.motto}”`}>
         <div className="col" style={{ alignItems: 'flex-end', gap: 2 }}>
           <span className="gold text-lg">🎖️ {fmt(s.sect.contribution)} contribution</span>
           <span className="faint text-xs">{fmt(s.sect.totalContribution)} earned in total</span>

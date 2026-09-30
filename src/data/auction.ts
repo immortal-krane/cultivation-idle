@@ -1,5 +1,5 @@
 
-// The Auction House (拍卖会). See docs/M10_SPEC.md.
+// The Auction House (拍卖会). See docs/SPEC.md (M10).
 //
 // Held every few days, open for one day. You bid against named cultivators who have their own
 // budgets and their own tastes, and you cannot afford everything on the board. The point is the
@@ -17,8 +17,14 @@ export const MIN_RAISE_PCT = 10;
 
 /** What the house takes from anything you consign. */
 export const CONSIGNMENT_FEE_PCT = 12;
-/** Consigned goods sell for this much more than a shop would pay, before the fee. */
-export const CONSIGNMENT_MULT = 2.2;
+/**
+ * Consigned goods sell for this much more than a shop would pay, before the fee: 1.4 x 0.88, about
+ * 1.23 times a shop, so it still beats selling over a counter. It was 2.2 (1.94 after the fee),
+ * which was more than a city charges for the same thing: buying in a city and consigning it was
+ * money for nothing, as often as you liked. It stays below the cheapest any market sells for, and
+ * below the opening bid of any lot (scripts: src/engine/economy.test.ts holds both).
+ */
+export const CONSIGNMENT_MULT = 1.4;
 
 export interface LotDef {
   /** An ordinary item, or a Heaven and Earth Treasure by its id. */
@@ -68,7 +74,7 @@ export const LOT_POOL: LotDef[] = [
   { kind: 'item', id: 'snow_lotus', qty: 2, minRealm: 1, maxRealm: 4, openMult: 1.5, weight: 6 },
   { kind: 'item', id: 'dao_enlightenment_tea', qty: 3, minRealm: 1, maxRealm: 5, openMult: 1.6, weight: 7 },
   { kind: 'item', id: 'stele_rubbing', qty: 1, minRealm: 1, maxRealm: 4, openMult: 1.8, weight: 5 },
-  { kind: 'item', id: 'spirit_jade', qty: 40, minRealm: 1, maxRealm: 3, openMult: 1.2, weight: 6 },
+  { kind: 'item', id: 'spirit_jade', qty: 40, minRealm: 1, maxRealm: 3, openMult: 1.3, weight: 6 },
   { kind: 'item', id: 'egg_jadeRabbit', qty: 1, minRealm: 1, maxRealm: 3, openMult: 2.0, weight: 4 },
   { kind: 'item', id: 'egg_cloudFox', qty: 1, minRealm: 1, maxRealm: 4, openMult: 2.0, weight: 3 },
 

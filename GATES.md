@@ -21,8 +21,8 @@ claim made about it is checkable by running a command rather than by trusting a 
 
 - [x] G3: the engine and save logic still pass their unit tests
   CHECK: npm test
-  EXPECT: 861 passed
-  EVIDENCE: automatic-evidence=v1; definition-sha256=d1ce42700b5a7afcc499304d429a348da826720bbdb533b7bbb446c761cb3303; exit=0; EXPECT=matched; output-sha256=88e7eb62c05b21f961aae8f147b62096a288e5339a6d7a599ebc86e8c3def0af; output-bytes=531; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+  EXPECT: 932 passed
+  EVIDENCE: automatic-evidence=v1; definition-sha256=031966305423b8f4befc76a3eec97cd51ccb17575eca7a56f6f02d4611bfd664; exit=0; EXPECT=matched; output-sha256=ddc0bbb0e7c36c843dd385c3adf219fd706cc7d802081e23b74e2c4dfbf7cb1e; output-bytes=531; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=2889aa477424/46 entries
 
 - [x] G4: every colour pair meets WCAG AA
   CHECK: npm run contrast
@@ -930,12 +930,14 @@ claim made about it is checkable by running a command rather than by trusting a 
   EXPECT: 12 passed
 
 - [x] G101: the look draws in a real browser without a single WebGL or shader error, in four regions
-  EVIDENCE: automatic-evidence=v1; definition-sha256=cbfc296160187eaf12b88897da8d8a06d2b6fec3a23a8eaaa399e7ac7f3e5b48; exit=0; EXPECT=matched; output-sha256=5d1e53162be8849cbcd45505a595c92f221b3bf1f6f282c9990c55f703967d9c; output-bytes=1738; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=1fc11a461202864b0a391352f4a7f340972be811b94bd2b60ea0e5589ca7e406; exit=0; EXPECT=matched; output-sha256=5fd870741314e859481e531b5cd53b8912fa9b81ea2e0e4ff0acf102c1527e90; output-bytes=1993; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=21db29c369ee/48 entries
         (lava, storm, a fall that runs up, mist), on desktop and a phone, with the hour and weather
         said in words under the place's name
         NOTE: fails with one undeclared name put into the ink pass's shader.
+        Since the redesign it also stands a jungle tree between the camera and the figure and
+        watches it dissolve, then walks away and watches it come back (see G105).
   CHECK: npx playwright test e2e/look.spec.ts
-  EXPECT: 8 passed
+  EXPECT: 10 passed
 
 - [x] G102: a phone walks by thumb - the stick walks the way it is pushed (up is forward), runs only
   EVIDENCE: automatic-evidence=v1; definition-sha256=fcb75f0a4cfe947878f7f36f0291283964b6942cb9a903c1d98ad41968af7ec5; exit=0; EXPECT=matched; output-sha256=d4c5f154be65dd8d612f050486038d8964874abb44e4a06c914b1e26283dcc0e; output-bytes=1500; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=207c699cbdd8/70 entries
@@ -948,3 +950,111 @@ claim made about it is checkable by running a command rather than by trusting a 
   CHECK: npx vitest run src/world3d/touch.test.ts && npx playwright test e2e/phone.spec.ts
   EXPECT: 4 passed
 
+- [x] G103: the redesign's faces are the game's own - Cinzel, Alegreya Sans and the brush face Ma Shan
+  EVIDENCE: automatic-evidence=v1; definition-sha256=1e5ee85d8c1fbdd91f59a88df92c4ba3cfb93a6c0f9d958b101b0485576c5b3f; exit=0; EXPECT=matched; output-sha256=b83b3177a255ec568bd87e30c3623df1b44406747ef099d0650c92b082685493; output-bytes=200; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=21db29c369ee/48 entries
+        Zheng served from its own origin (the security policy allows nothing else), the brush face
+        cut to exactly the Chinese the source writes, and a seal added without re-cutting it fails
+        NOTE: fails with a character added to src/ui/han.ts and `npm run fonts` not run.
+  CHECK: npx vitest run scripts/build-fonts.test.ts
+  EXPECT: 1 passed
+
+- [x] G104: the redesign's small fixes - no right-click menu over the game (a text field keeps its
+  EVIDENCE: automatic-evidence=v1; definition-sha256=b0c5b2638f4c89a4838b7d36098844a7e17f11f55c871b9433c19f05b1250d93; exit=0; EXPECT=matched; output-sha256=769cee55ad1cba248a83baeb053aa651d1ce41c83c4f0502376291041ca805fc; output-bytes=199; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=21db29c369ee/48 entries
+        own), no blue selection or long-press menu (index.css), and walking is a setting that is on
+        for a newcomer and for a settings file from before it, and stays off once turned off
+  CHECK: npx vitest run src/ui/noContextMenu.test.ts src/platform/settings.test.ts
+  EXPECT: 7 passed
+
+- [x] G105: the camera sees past the trees - a tree between the camera and the figure, or round the
+  EVIDENCE: automatic-evidence=v1; definition-sha256=62f28b408da5e65842cfcdc5d3d6343949984cc9771d8ab8d874ae96c4a19774; exit=0; EXPECT=matched; output-sha256=8cc1462de6ab35d0b988607375eadbae8a76578a391422898c75536ae165fcc0; output-bytes=199; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=21db29c369ee/48 entries
+        camera, is in the way; one beside the figure, beyond it or off to the side is not, and a
+        dead tree never is; in the browser it dissolves and comes back (G101)
+        NOTE: the jungle's camera ended up inside crowns; the owner's report. The dissolve was first
+        drawn on the whole forest, which slowed every walk test (a discarding shader loses early
+        depth testing); it now runs only on the few trees fading, in a mesh of their own.
+  CHECK: npx vitest run src/world3d/clearView.test.ts
+  EXPECT: 7 passed
+
+
+- [x] G106: Facing the Wall returns karma to nothing - a day for every five points either way, never
+  EVIDENCE: automatic-evidence=v1; definition-sha256=8647f83230d0ff01342c46abda8ecc4e195bca0fbb891ab100173a2e182213d0; exit=0; EXPECT=matched; output-sha256=d413cce76fe749d89ab4ab5e6607a7ca50ed1c671ce7fa32ad0857c940e21f10; output-bytes=188; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=21db29c369ee/48 entries
+        less than a day; refused with nothing to face or while sealed in; seals you in like any
+        term; served in full it clears a demonic or a righteous ledger and reports it; turned from
+        early it clears only the share served and costs Dao Heart; it never pushes karma past zero
+        (docs/SPEC.md ("Many bodies, and Facing the Wall"))
+  CHECK: npx vitest run src/engine/wall.test.ts
+  EXPECT: 7 passed
+
+- [x] G107: many forged bodies - a root knows the element body of every element it holds; Thunder,
+  EVIDENCE: automatic-evidence=v1; definition-sha256=395e5c7d75ba9b2c6294c497cadec5cdf00fe2d8adbd21f4d5933f05a732e401; exit=0; EXPECT=matched; output-sha256=7062db6823b2f58bb8ae9b4dca9303fbeb75e5aec8528ebfef356b80fdd75ff5; output-bytes=190; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=21db29c369ee/48 entries
+        Ice and Wind are full strength with their own root and 70% through their base element; the
+        found methods are open to any root once found; slots grow one a major realm to five and the
+        next is refused; every body past Unformed gives its bonus at once; tempering turns to the
+        body named; no element body gives as much as the innate body of its element; an old save
+        keeps its one body as the first and the one in focus
+  CHECK: npx vitest run src/engine/bodies.test.ts
+  EXPECT: 12 passed
+
+- [x] G108: the account menu opens over the Chronicle, and every button in it can be pressed
+  EVIDENCE: automatic-evidence=v1; definition-sha256=bbba0eff56fd751f48869346222d4f5f61e9562c25b89799abb152a3c2da7923; exit=0; EXPECT=matched; output-sha256=71974d088f0c37addfea846e7c679b18d2e65d37e33279aff0bc05c6f3eef6c3; output-bytes=734; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=21db29c369ee/48 entries
+        NOTE: fails with the top bar as a bare isolated layer (the Sync button hidden under the
+        Chronicle); the owner's report.
+  CHECK: npx playwright test e2e/dialogs.spec.ts -g "account menu"
+  EXPECT: 2 passed
+
+- [x] G109: a cost in pills takes any grade alchemy made - tempering, recipes, opportunities, the
+  EVIDENCE: automatic-evidence=v1; definition-sha256=9c6cafce5fb411bca3661942678aeffc3eeada0f981ff5f7c5c19706192e00cc; exit=0; EXPECT=matched; output-sha256=486f66cf0526a3b5e95d87be80d92aa8a5037bae3480e02b79dbec95fa33fc8e; output-bytes=188; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=21db29c369ee/48 entries
+        cave abode, Gu, your own sect's halls and treasure refining count every grade of a pill and
+        spend the lowest first; nothing is taken unless all of it can be paid; a cost that names a
+        grade still asks for that grade; every recipe that takes a pill takes any grade of it
+        NOTE: the owner's report: High-Grade pills from the furnace did not count toward tempering.
+  CHECK: npx vitest run src/engine/pillCosts.test.ts
+  EXPECT: 5 passed
+
+- [x] G110: a prompt file lists only the art still to make - a piece whose file exists is left out, a
+  EVIDENCE: automatic-evidence=v1; definition-sha256=c9fb193ccd757c296f56c842053a884de1d5cd6e54f25f862729d641a38ca2db; exit=0; EXPECT=matched; output-sha256=4e8747e5377d53e71e714e9ee435e18ef6dcb61d25665b250d21cdb63fbe65b8; output-bytes=199; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=2889aa477424/46 entries
+        part emptied by that goes with it, the style and instructions stay, and a file with nothing
+        left is not written
+  CHECK: npx vitest run scripts/prompt-files.test.ts
+  EXPECT: 4 passed
+
+- [x] G111: unique Daos - each is fused from two different Daos with no pair twice; it needs both at
+  EVIDENCE: automatic-evidence=v1; definition-sha256=b44b5659c7619d7e162d5b68815a32a9d1540f95f53d97079ad4661100e8a5da; exit=0; EXPECT=matched; output-sha256=3a6b784270a460c8b5ef50d09da110053ca98f60f572e6769c223e1d8a1ac6ce; output-bytes=188; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=2889aa477424/46 entries
+        Unity with the Dao; one a life and no other after; insight a mastered Dao cannot hold flows
+        into it; its levels open only at their realms and pay per level; comprehending it is an
+        action that fills its bar; a new life chooses again
+  CHECK: npx vitest run src/engine/uniqueDao.test.ts
+  EXPECT: 7 passed
+
+- [x] G112: fused bodies, graded bodies and profession titles - a forged body is graded 1 to 3; each
+  EVIDENCE: automatic-evidence=v1; definition-sha256=70c7f1e1f9ed7a42472dddac6cd10349870824ac9d532f7ec31e44e87919532c; exit=0; EXPECT=matched; output-sha256=644bf5dc208a02f9fc5713703a9ddd76cd692d0af881319c0e9bb6bd2dd4d411; output-bytes=188; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=2889aa477424/46 entries
+        fused body joins two different element bodies with no pair twice; it needs both halves at
+        Grade 3; the two become one, taking a single slot and giving its bonus; one a life; a
+        profession has a title every ten levels and a last at 99
+  CHECK: npx vitest run src/engine/fusedBodies.test.ts
+  EXPECT: 6 passed
+
+- [x] G113: the Martial Stage - the stele starts by strength and only duels move it; winning above
+  EVIDENCE: automatic-evidence=v1; definition-sha256=e75ac9446dfec4c9a8e541baf6cb37dcd91f5ca0ff07c9dd33215c2e7a507d74; exit=0; EXPECT=matched; output-sha256=cafc43e36a12c52bee4fec7330b3396f2b10b03c037b209f6c8bdcd1e190598b; output-bytes=188; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=2889aa477424/46 entries
+        you takes their place; a rival cannot be challenged again for ten days; a stone wager comes
+        from their purse; the broken fight nobody until they mend; the rivals duel each other;
+        combat power is one number for you, rivals and monsters; a climb an earlier life made pays a
+        quarter on rebirth
+  CHECK: npx vitest run src/engine/martial.test.ts
+  EXPECT: 8 passed
+
+- [x] G114: no money for nothing - every market charges more than any route pays for the same item,
+  EVIDENCE: automatic-evidence=v1; definition-sha256=f4669ea90abca69d5208ae4233fa05fe229ba13131c3277b313ad4f4d6e612ae; exit=0; EXPECT=matched; output-sha256=f4dc912dd4d619feaea42064fde03deb8a768f9a43ee5226a4e108eda9f659c2; output-bytes=200; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=2889aa477424/46 entries
+        no auction lot opens below what its goods fetch, and no opportunity sells goods for less
+        NOTE: consignment paid 1.94x against a city's 1.9x: buy, consign, repeat.
+  CHECK: npx vitest run src/engine/economy.test.ts
+  EXPECT: 3 passed
+
+- [x] G115: one root or many - a single root is the pace and each extra root adds half again; rivals
+  EVIDENCE: automatic-evidence=v1; definition-sha256=0ebcd30c0ee74abd7bd99ed80174bb5ea1f94a1a5dd3f9d7b5d6013e2e9e986e; exit=0; EXPECT=matched; output-sha256=ac2751af65ee3530d598cf8f4e9e67bee502d18a2b7a92a6299d8ccc62edeccd; output-bytes=188; shell=C:\Windows\system32\cmd.exe; cwd=C:\Users\keife\Project\cultivation-idle; path=2889aa477424/46 entries
+        obey the same rule; five roots have five gifts, each smaller than a single root's one; each
+        extra root deepens the foundation and makes a breakthrough harder; mastery of a held element
+        hits harder and hurts less, most for a single root; the sect war's disciples run on their
+        own clock and pay for their own realm
+  CHECK: npx vitest run src/engine/roots.test.ts
+  EXPECT: 7 passed

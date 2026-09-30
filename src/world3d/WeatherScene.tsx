@@ -5,7 +5,7 @@ import { NO_INK_LAYER } from './InkPass';
 import type { Weather } from './sky';
 
 /**
- * The weather, drawn round wherever you are (docs/M19_SPEC.md, M19.7): rain in streaks, snow and
+ * The weather, drawn round wherever you are (docs/SPEC.md (M19), M19.7): rain in streaks, snow and
  * ash drifting down, dust blown across, mist lying low, and in the valley that has no weather,
  * motes of qi drifting up, the wrong way. A box of it follows the camera, so it is everywhere you
  * look without being everywhere in the region.

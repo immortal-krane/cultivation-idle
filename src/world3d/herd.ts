@@ -2,7 +2,7 @@ import { MONSTERS } from '../data/combat';
 import { AGGRO_RADIUS, FOE_REACH, FOE_WINDUP_SEC, GROUND_HERD, GROUND_RADIUS, HERD_RETURN_SEC, KING_RETURN_SEC, SKITTISH, type HuntingGroundDef } from '../data/hunt';
 
 /**
- * The monsters of one hunting ground, moving (docs/M19_SPEC.md, M19.6). Pure, like the rest of the
+ * The monsters of one hunting ground, moving (docs/SPEC.md (M19), M19.6). Pure, like the rest of the
  * walking rules: the scene draws what this says, the engine rolls the blows it reports, and the
  * tests run it without a screen.
  *

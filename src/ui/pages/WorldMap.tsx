@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import { REGION_MAP } from '../../data/map';
-import { REALMS } from '../../data/realms';
+import { realmTitle } from '../../data/realms';
 import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
 import { SETTLEMENT_BY_REGION } from '../../data/settlements';
 import { MAP_HEIGHT, MAP_WIDTH, PLACE_LAYOUT, REGION_LOOK, REGION_POS, SECT_OFFSET } from '../../data/worldMap';
 import { currentRegionId, isTravelling, regionName, travelDaysLeft } from '../../engine/systems/map';
 import { worldMapArt } from '../art/gameArt';
 import { SectEmblem } from '../art/SectEmblem';
+import { MAP_SEAL } from '../han';
 import { useGame } from '../useGame';
 import type { Opened } from './PlaceSheet';
 
@@ -31,7 +32,11 @@ import type { Opened } from './PlaceSheet';
  * `onOpen` opens a place in front of the map (PlaceSheet.tsx). `children` are laid over the map's
  * corner — the almanac and the world's events, which have no place of their own on it.
  */
-export function WorldMap({ onOpen, children }: { onOpen: (o: Opened) => void; children?: ReactNode }) {
+/**
+ * `hidden`: something covers the map (a walk is open over it), so its mist stops drifting rather than
+ * animating unseen under the 3D scene and taking the processor from it.
+ */
+export function WorldMap({ onOpen, children, hidden = false }: { onOpen: (o: Opened) => void; children?: ReactNode; hidden?: boolean }) {
   const game = useGame();
   const s = game.state;
   const hereId = currentRegionId(s);
@@ -45,6 +50,11 @@ export function WorldMap({ onOpen, children }: { onOpen: (o: Opened) => void; ch
 
   return (
     <div className="world-map-wrap">
+      {/* Mounted as a handscroll: a wooden roller at either end and a border of silk brocade
+          round the painting (art/ui/scroll-roller.png, silk.png; drawn stand-ins until then). */}
+      <div className="map-mount" data-bleed>
+      <span className="map-roller" aria-hidden="true" />
+      <div className="map-silk">
       <div className={`world-map ${art ? 'painted' : ''}`} role="group" aria-label="World map">
         <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} className="world-map-svg" aria-hidden="true" focusable="false">
           <defs>
@@ -87,6 +97,20 @@ export function WorldMap({ onOpen, children }: { onOpen: (o: Opened) => void; ch
           })}
         </svg>
 
+        {/* Mist drifting slowly over the land, and the painting's edges darkening into the silk as
+            an old scroll's do. Still under Reduced motion. Behind every marker, never over one. */}
+        {!hidden && (
+          <>
+            <div className="map-mist" aria-hidden="true" />
+            <div className="map-mist two" aria-hidden="true" />
+          </>
+        )}
+        <div className="map-edge" aria-hidden="true" />
+        {/* A seal in the corner, as a painting is signed. */}
+        <span className="map-seal" aria-hidden="true">
+          <span className="han">{MAP_SEAL}</span>
+        </span>
+
         {/* The places, as real buttons laid over the drawing. Percent positions keep them on their
             spot at any width, because the SVG scales by the same proportions. */}
         {REGION_MAP.map((r) => {
@@ -103,7 +127,7 @@ export function WorldMap({ onOpen, children }: { onOpen: (o: Opened) => void; ch
                 type="button"
                 className={`wm-town ${town ? `tier-${town.tier}` : 'wild'} label-${layout.align}`}
                 style={at(0, 0)}
-                aria-label={`${town ? `${town.name}, ` : ''}${regionName(r.id)}${isHere ? ', you are here' : ''}${locked ? `, needs ${REALMS[r.realmReq].name}` : ''}`}
+                aria-label={`${town ? `${town.name}, ` : ''}${regionName(r.id)}${isHere ? ', you are here' : ''}${locked ? `, needs ${realmTitle(r.realmReq)}` : ''}`}
                 onClick={() => onOpen({ kind: 'place', region: r.id })}
               >
                 <span className="wm-emblem" aria-hidden="true">
@@ -136,6 +160,9 @@ export function WorldMap({ onOpen, children }: { onOpen: (o: Opened) => void; ch
             On the road to {regionName(goingTo)} · {travelDaysLeft(s)} days left
           </div>
         )}
+      </div>
+      </div>
+      <span className="map-roller" aria-hidden="true" />
       </div>
     </div>
   );

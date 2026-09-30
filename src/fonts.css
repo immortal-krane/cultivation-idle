@@ -1,0 +1,23 @@
+/* The game's faces, all served from its own origin (the security policy allows nothing else; see
+   docs/SPEC.md ("Fonts")). Latin only: the files for other scripts are never loaded, because nothing in the
+   game is written in them.
+
+   - Cinzel: page titles and headings, carved-stone capitals. Chosen on the World mockup.
+   - Alegreya Sans: everything you read. A humanist sans with a calligraphic hand in it, which sits
+     beside Cinzel far better than a system UI face, and stays plain enough at 13px.
+   - Ma Shan Zheng: the Chinese seals and headings, a brush face, cut to the characters the game
+     writes (npm run fonts). */
+@import '@fontsource/cinzel/latin-600.css';
+@import '@fontsource/cinzel/latin-700.css';
+@import '@fontsource/alegreya-sans/latin-400.css';
+@import '@fontsource/alegreya-sans/latin-400-italic.css';
+@import '@fontsource/alegreya-sans/latin-500.css';
+@import '@fontsource/alegreya-sans/latin-700.css';
+
+@font-face {
+  font-family: 'Ma Shan Zheng';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/ma-shan-zheng.woff2') format('woff2');
+}

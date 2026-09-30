@@ -6,7 +6,7 @@ import { createInitialState, SAVE_VERSION } from './state';
 import { serialize, upgradeRaw } from './save';
 import { auctionOpen, consign, consignBlocker, daysUntilAuction, tickAuction } from './systems/auction';
 
-// The Auction House. See docs/M10_SPEC.md.
+// The Auction House. See docs/SPEC.md (M10).
 
 function newGame(seed = 5): Game {
   const game = new Game(createInitialState(seed, 0), 'test');

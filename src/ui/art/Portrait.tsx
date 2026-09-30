@@ -6,7 +6,7 @@ import { COMPANION_BY_ID } from '../../data/companions';
 import { playerPortraitId, portraitArt } from './gameArt';
 
 // Stylised cultivator portraits: a robed bust with gendered hair, coloured by element and alignment.
-// See docs/COMPANIONS_SPEC.md §8.
+// See docs/SPEC.md ("Dao Companions") §8.
 
 const ELEMENT_ROBE: Record<BaseElement, [string, string]> = {
   metal: ['#c9c2a8', '#8f886f'],

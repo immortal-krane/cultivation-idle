@@ -10,7 +10,7 @@ import { upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
 import { equippedWeaponType, isMartial, pathPotency, weaponMatches, weaponMismatch } from './systems/weaponStyle';
 
-// M17: the martial paths ARE the weapon styles. See docs/M17_SPEC.md.
+// M17: the martial paths ARE the weapon styles. See docs/SPEC.md (M17).
 
 function newGame(path: MartialPathId = 'jian', seed = 3): Game {
   const game = new Game(createInitialState(seed, 0), 'test');

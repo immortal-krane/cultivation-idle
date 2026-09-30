@@ -3,7 +3,7 @@ import { Kit, roofGeometry } from './kit';
 import type { Piece, Site } from './site';
 
 /**
- * How each kind of piece is built, from boxes, cylinders and roofs (docs/M19_SPEC.md, M19.2).
+ * How each kind of piece is built, from boxes, cylinders and roofs (docs/SPEC.md (M19), M19.2).
  *
  * Every recipe draws in the piece's own frame: centred on the ground, its front facing +z. The
  * Kit puts it where the layout says. Proportions follow the halls in the region paintings: a stone

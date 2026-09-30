@@ -6,7 +6,7 @@ import { bodyMaterial, glowMaterial, inkMaterial } from './kit';
 import type { Site } from './site';
 
 /**
- * A region's town, sect and landmarks, drawn (docs/M19_SPEC.md, M19.2): everything built in three
+ * A region's town, sect and landmarks, drawn (docs/SPEC.md (M19), M19.2): everything built in three
  * draws (body, outline, glow), and a signboard for each venue and hall.
  */
 

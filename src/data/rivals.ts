@@ -3,7 +3,7 @@ import type { Gender } from './pronouns';
 import type { Alignment } from './sects';
 import type { BaseElement, PathId, RootGrade } from './types';
 
-// Rival cultivators. See docs/M4_SPEC.md §3.
+// Rival cultivators. See docs/SPEC.md (M4) §3.
 
 export interface RivalDef {
   id: string;
@@ -45,10 +45,14 @@ export const RIVAL_BY_ID: Record<string, RivalDef> = Object.fromEntries(RIVALS.m
 
 /** Rivals' equipment, roughly matching an on-level player's gear [T]. */
 export const RIVAL_GEAR_MULT = 1.15;
-/** ± realms of stable personal variance [T]. */
-export const RIVAL_VARIANCE = 0.15;
-/** Extra realms of lead per point of talent above 1.0 (negative below) [T]. */
-export const RIVAL_TALENT_LEAD = 0.5;
+/** ± share of pace, a stable per-save variance so no two rivals move in lockstep [T]. */
+export const RIVAL_VARIANCE = 0.08;
+/**
+ * The game days of cultivating a rival had behind them when your life began, times their talent
+ * [T]. Forty days of the pace puts them in Foundation Establishment while you are still tempering
+ * your body: ahead of you at first, as established cultivators are.
+ */
+export const RIVAL_HEAD_START_DAYS = 40;
 
 export function relationLabel(relation: number): { name: string; color: string } {
   // A diverging scale, not a ladder: this runs from bad through neutral to good, so it uses

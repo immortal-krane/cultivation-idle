@@ -10,10 +10,28 @@
   color: var(--text);
 }
 .creation {
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
   padding: 40px 16px;
   display: flex;
   justify-content: center;
+}
+/* The painting across the top of the screen, fading down into the ground the choices stand on.
+   Only the heading sits over it, and that is darkened below (the mask), not over (a scrim). */
+.creation-art {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 460px;
+  object-fit: cover;
+  object-position: 60% 40%;
+  opacity: 0.55;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 20%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 20%, transparent 100%);
 }
 .creation-inner {
   width: min(860px, 100%);

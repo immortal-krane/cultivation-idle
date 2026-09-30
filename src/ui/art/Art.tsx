@@ -1,62 +1,28 @@
 import { useId } from 'react';
 import type { PathId, SkillId } from '../../data/types';
+import { BRAND_HAN } from '../han';
 
-// Hand-built SVG art, coloured from the theme. See docs/M8_SPEC.md §2.
+// Hand-built SVG art, coloured from the theme. See docs/SPEC.md (M8) §2.
 
 const REALM_COLORS = ['#c08a58', '#5aa9e6', '#4fbf9f', '#d8b44a', '#b58cff', '#e5726c'];
 
-/** The Ascendant Dao seal: a jade mountain and rising sun inside a gold ring. */
-export function SealLogo({ size = 40 }: { size?: number }) {
-  const id = useId();
+/**
+ * The game's mark since the redesign (docs/SPEC.md ("The redesign")): 道, brushed in gold, in a lacquer roundel
+ * with a gold ring. The same mark heads the side menu, the title and every screen before the game.
+ */
+export function BrandRoundel({ size = 58, label }: { size?: number; label?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 512 512" role="img" aria-label="Ascendant Dao" className="seal-logo">
-    <defs>
-      <radialGradient id={`${id}-sky`} cx="50%" cy="36%" r="66%">
-        <stop offset="0%" stopColor="#2a3a35"/>
-        <stop offset="70%" stopColor="#151c1e"/>
-        <stop offset="100%" stopColor="#0e1113"/>
-      </radialGradient>
-      <linearGradient id={`${id}-near`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#6fd6b6"/>
-        <stop offset="100%" stopColor="#37907a"/>
-      </linearGradient>
-      <linearGradient id={`${id}-far`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#3d9c83"/>
-        <stop offset="100%" stopColor="#255f50"/>
-      </linearGradient>
-      <clipPath id={`${id}-disc`}>
-        <circle cx="256" cy="256" r="192"/>
-      </clipPath>
-    </defs>
-    <g clipPath={`url(#${id}-disc)`}>
-      <circle cx="256" cy="256" r="192" fill={`url(#${id}-sky)`}/>
-  
-      {/* The sun, set low enough that the ridges cut across it. A disc floating in clear sky read
-           as a sticker; occluded, it reads as distance. */}
-      <circle cx="330" cy="206" r="46" fill="#d8b44a"/>
-  
-      {/* The far ridge, dimmer and cooler, so the eye reads depth before it reads shape. */}
-      <path d="M10 470 L118 214 L168 268 L232 190 L296 264 L360 202 L500 470 Z" fill={`url(#${id}-far)`} opacity="0.95"/>
-  
-      {/* The near mass. One dominant peak and one lesser, which is the shape the mark has always
-           had and the part worth keeping. It runs past the bottom of the frame so no gap can open
-           between the rock and the cloud. */}
-      <path d="M16 470 L176 168 L244 256 L300 186 L496 470 Z" fill={`url(#${id}-near)`}/>
-      <path d="M176 168 L208 214 L176 202 L144 222 Z" fill="#eafaf4" opacity="0.95"/>
-      <path d="M300 186 L326 224 L300 214 L274 230 Z" fill="#eafaf4" opacity="0.9"/>
-  
-      {/* The cloud sea, cutting ACROSS the peaks rather than sitting beneath them. That is the whole
-           trick: a mountain with cloud at its foot is a hill, and a mountain rising out of cloud is
-           the image the genre runs on. Lobes of uneven size, or they read as cobbles. */}
-      <path d="M6 392 a34,34 0 0 1 68,0 a22,22 0 0 1 44,0 a40,40 0 0 1 80,0 a26,26 0 0 1 52,0 a36,36 0 0 1 72,0 a24,24 0 0 1 48,0 a38,38 0 0 1 76,0 L506 486 L6 486 Z"
-            fill="#cfd8d4" opacity="0.30"/>
-      <path d="M2 424 a42,42 0 0 1 84,0 a28,28 0 0 1 56,0 a48,48 0 0 1 96,0 a30,30 0 0 1 60,0 a44,44 0 0 1 88,0 a26,26 0 0 1 52,0 a46,46 0 0 1 92,0 L510 492 L2 492 Z"
-            fill="#dfe0d8" opacity="0.82"/>
-    </g>
-  
-    {/* One solid ring. Thick enough to survive being three pixels wide. */}
-    <circle cx="256" cy="256" r="192" fill="none" stroke="#d8b44a" strokeWidth="20"/>
-    </svg>
+    <span
+      className="brand-roundel wordmark-roundel"
+      style={{ width: size, height: size }}
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+    >
+      <span className="han" style={{ fontSize: size * 0.55 }}>
+        {BRAND_HAN}
+      </span>
+    </span>
   );
 }
 
@@ -71,7 +37,8 @@ export function SealLogo({ size = 40 }: { size?: number }) {
 export function Wordmark({ size = 76, sub = true }: { size?: number; sub?: boolean }) {
   return (
     <span className="wordmark" role="img" aria-label="Ascendant Dao">
-      <SealLogo size={size} />
+      {/* The roundel from the side menu, so the front of the game and the game wear the same mark. */}
+      <BrandRoundel size={size} />
       <Flourish />
       <span className="wordmark-title">Ascendant Dao</span>
       {sub && <span className="wordmark-sub">Path of Cultivation</span>}
@@ -352,20 +319,6 @@ const PATH_PATHS: Record<PathId, React.ReactNode> = {
     </>
   ),
 };
-
-/** A cloud-scroll divider for page headers. */
-export function CloudDivider() {
-  return (
-    <svg className="ornament-divider" viewBox="0 0 240 14" preserveAspectRatio="none" aria-hidden="true">
-      <g fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round">
-        <path d="M0 7 H 96" />
-        <path d="M144 7 H 240" />
-        <path d="M96 7 q4 -6 9 -2 q-3 4 -6 1 M144 7 q-4 -6 -9 -2 q3 4 6 1" />
-      </g>
-      <path d="M120 1.5 L 125.5 7 L 120 12.5 L 114.5 7 Z" fill="currentColor" />
-    </svg>
-  );
-}
 
 /** Line glyphs for navigation and page headings. Emoji stay for game content (items, beasts, monsters). */
 export type PageGlyphName =

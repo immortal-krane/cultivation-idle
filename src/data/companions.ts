@@ -4,7 +4,7 @@ import { RIVALS } from './rivals';
 import type { Alignment } from './sects';
 import type { BaseElement, ItemCategory, PathId, RootGrade } from './types';
 
-// Dao companions. See docs/COMPANIONS_SPEC.md.
+// Dao companions. See docs/SPEC.md ("Dao Companions").
 
 export interface CompanionDef {
   id: string;

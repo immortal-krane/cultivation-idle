@@ -3,7 +3,7 @@ import { firstFreeSlot, MAX_SLOTS, type SlotSummary } from './cloudSaves';
 import { listLocalSlots, saveToStorage, storageKeyFor, clearStorage } from '../engine/save';
 import { createInitialState } from '../engine/state';
 
-// Multiple cultivators on one account. See docs/M12_SPEC.md.
+// Multiple cultivators on one account. See docs/SPEC.md (M12).
 //
 // The suite runs in node, which has no localStorage, and the save layer swallows that by design so
 // the game keeps running where storage is blocked. A small in-memory stand-in lets these tests

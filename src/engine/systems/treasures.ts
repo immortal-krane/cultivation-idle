@@ -17,12 +17,12 @@ import type { BaseElement, Element, Modifier } from '../../data/types';
 import { chance, nextFloat } from '../rng';
 import { type GameContext, type GameState, type TreasureInstance } from '../state';
 import { playerStats } from '../stats';
-import { itemCount, removeItem } from './inventory';
+import { haveForCost, payCost } from './inventory';
 import { hallLevel } from './ownSect';
 import { senseTreasureSlots } from './sense';
 import { skillLevel } from './skills';
 
-// Heaven and Earth Treasures. See docs/M9_SPEC.md §1.
+// Heaven and Earth Treasures. See docs/SPEC.md (M9) §1.
 
 export function treasureDef(inst: TreasureInstance): TreasureDef {
   return TREASURE_BY_ID[inst.defId];
@@ -336,7 +336,7 @@ export function refineBlocker(state: GameState, element: Element): string | null
   }
   if (state.spiritStones < recipe.stones) return `Needs ${recipe.stones.toLocaleString()} spirit stones.`;
   for (const i of recipe.inputs) {
-    if (itemCount(state, i.itemId) < i.qty) return `Needs ${i.qty} ${ITEMS[i.itemId]?.name ?? i.itemId}.`;
+    if (haveForCost(state, i.itemId) < i.qty) return `Needs ${i.qty} ${ITEMS[i.itemId]?.name ?? i.itemId}.`;
   }
   return null;
 }
@@ -347,7 +347,7 @@ export function refineNascent(ctx: GameContext, element: Element): boolean {
   if (refineBlocker(s, element)) return false;
   const recipe = NASCENT_RECIPE_BY_ELEMENT[element];
   s.spiritStones -= recipe.stones;
-  for (const i of recipe.inputs) removeItem(s, i.itemId, i.qty);
+  for (const i of recipe.inputs) payCost(s, i.itemId, i.qty);
   grantTreasure(ctx, `nascent_${element}`, s.lastUpdate);
   return true;
 }

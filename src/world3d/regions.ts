@@ -1,5 +1,5 @@
 /**
- * What each region looks like to walk through (docs/M19_SPEC.md).
+ * What each region looks like to walk through (docs/SPEC.md (M19)).
  *
  * The land is generated, not modelled: every region is a seeded height function (terrain.ts) with
  * the palette and the landforms of its painting (art/regions). The foothills are green terraces

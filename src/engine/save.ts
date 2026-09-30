@@ -41,6 +41,17 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 21 -> 22: a cultivator carries several forged bodies now, not one (data/physiques.ts). The one
+  // being forged becomes the first of them, and the one being tempered.
+  21: (raw) => {
+    const ph = (raw.physique ?? {}) as Raw;
+    const acquired = ph.acquired as { id: string; stage: number; progress: number } | null | undefined;
+    ph.bodies = acquired ? [acquired] : [];
+    ph.focus = acquired ? acquired.id : null;
+    delete ph.acquired;
+    raw.physique = ph;
+    return raw;
+  },
   // 20 -> 21: the ladder grew from eight ranks to eighteen — nine in the mortal world and nine
   // above it. Realms 0-6 are untouched, so almost nobody moves.
   //
@@ -207,7 +218,7 @@ const migrations: Record<number, Migration> = {
   },
 };
 
-// 11 → 12 adds Heaven and Earth Treasures and your own sect (docs/M9_SPEC.md). Both slices come
+// 11 → 12 adds Heaven and Earth Treasures and your own sect (docs/SPEC.md (M9)). Both slices come
 // from mergeDefaults, and their day counters start at 0, which each tick reads as "start today".
 
 function isObject(v: unknown): v is Record<string, unknown> {

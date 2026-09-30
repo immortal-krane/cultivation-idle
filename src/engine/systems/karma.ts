@@ -1,7 +1,7 @@
 import { ALIGNMENT_INFO, alignmentOf } from '../../data/sects';
 import type { GameContext } from '../state';
 
-// Karma & alignment. See docs/M4_SPEC.md §1.
+// Karma & alignment. See docs/SPEC.md (M4) §1.
 
 export const KARMA_LIMIT = 100;
 

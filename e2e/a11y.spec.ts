@@ -117,8 +117,10 @@ test.describe('accessibility', () => {
     //
     // Thirty-five pages, each fully audited, is a long test by design: alone it takes 30s on a
     // desktop and 45s on a phone, and in the parallel suite it ran past the 60s default. The
-    // budget is raised for this test only, rather than the audit made cheaper.
-    test.setTimeout(180_000);
+    // budget is raised for this test only, rather than the audit made cheaper. Five minutes since
+    // the redesign: every page now opens on a 1600px painting, and with the software-drawn 3D
+    // tests running beside it the walk reached 2.8 of its 3 minutes in a passing run.
+    test.setTimeout(300_000);
     await createCharacter(page);
     await audit(page, 'cultivation');
     await openEverything(page);

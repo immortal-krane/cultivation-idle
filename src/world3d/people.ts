@@ -9,7 +9,7 @@ import { CAST_LINES, DISCIPLE_LINES, GUARD_LINES, KEEPER_LINES, TOWN_LINES } fro
 import { alongSegment, heightAt, slopeAt, WALK_RADIUS } from './terrain';
 
 /**
- * Who is in each region, and where (docs/M19_SPEC.md, M19.4).
+ * Who is in each region, and where (docs/SPEC.md (M19), M19.4).
  *
  * Pure, like the layout it stands in: the scene draws and animates what this says, the heads-up
  * display offers a conversation with whoever you are standing by, and the tests check everybody

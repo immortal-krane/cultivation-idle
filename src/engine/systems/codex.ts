@@ -3,7 +3,7 @@ import { MONSTERS, TECHNIQUE_LIST } from '../../data/combat';
 import { ITEM_LIST } from '../../data/items';
 import type { GameState } from '../state';
 
-// Cultivation Codex. See docs/M7_SPEC.md §4.
+// Cultivation Codex. See docs/SPEC.md (M7) §4.
 
 /** Base items only, grade variants count toward their base. */
 export const CODEX_ITEMS = ITEM_LIST.filter((i) => !i.baseId);

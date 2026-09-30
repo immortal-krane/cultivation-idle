@@ -1,7 +1,7 @@
 import type { VenueKind } from '../data/settlements';
 
 /**
- * What people say when you walk up to them (docs/M19_SPEC.md, M19.4).
+ * What people say when you walk up to them (docs/SPEC.md (M19), M19.4).
  *
  * The cast speak in the voices their personalities describe (src/data/companions.ts, rivals.ts):
  * Lin Tian proud, Gu Yan plain, Shen Yue already knowing. Townsfolk talk about where they live, and

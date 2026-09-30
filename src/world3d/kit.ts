@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /**
- * Builds a whole town or sect as one mesh (docs/M19_SPEC.md, M19.2).
+ * Builds a whole town or sect as one mesh (docs/SPEC.md (M19), M19.2).
  *
  * A town is hundreds of boxes, cylinders and roofs. Drawn one by one, with an ink outline each,
  * that is over a thousand draw calls, which a laptop feels. Instead every part is poured into one

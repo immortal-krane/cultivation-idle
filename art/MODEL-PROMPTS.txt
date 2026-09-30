@@ -24,7 +24,8 @@ STEP BY STEP
      - For characters and monsters, turn on "A-pose" or "T-pose" if offered.
    Check the model from every side. A bad back or a melted hand: generate again, or ask
    ChatGPT for a clearer picture.
-3. BONES AND MOVES (characters only). Export from Meshy or Tripo as FBX. Upload it to Mixamo
+3. BONES AND MOVES (anything shaped like a person: the player, the cast, and the human
+   monsters). Export from Meshy or Tripo as FBX. Upload it to Mixamo
    (mixamo.com, free with an Adobe account), place the markers it asks for (chin, wrists,
    elbows, knees, groin), and let it rig. Then download these animations, each as FBX,
    "With Skin", 30 fps: an idle, a walk, a run and one strike (a sword slash).
@@ -33,6 +34,9 @@ STEP BY STEP
    the FBX files, rename each action to "Idle", "Walk", "Run" and "Attack", and export as
    glTF Binary (.glb). Buildings and anything that does not move skip steps 3 and 4: export
    straight from Meshy or Tripo as GLB.
+   ANIMAL MONSTERS (four legs, no legs, many legs) skip steps 3 and 4 too: Mixamo only rigs
+   people. Export them straight as GLB, standing still; the game moves them itself (a
+   prowl, a lunge, a coil), so no bones are needed.
 5. SAVE it under the exact file name shown below, keep it under 6 MB, and run `npm run art`.
    Tell Claude which ones you have added.
 

@@ -10,7 +10,7 @@ import {
 import { DAY_REAL_SEC } from '../../data/time';
 import type { GameContext, GameState } from '../state';
 
-// Pill resistance. See docs/M13_SPEC.md §1.
+// Pill resistance. See docs/SPEC.md (M13) §1.
 
 function dayIndex(state: GameState): number {
   return Math.floor(state.time.worldSec / DAY_REAL_SEC);

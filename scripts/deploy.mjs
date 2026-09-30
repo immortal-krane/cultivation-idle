@@ -3,7 +3,7 @@
 //   npm run deploy
 //
 // The alternative is dragging the dist folder into the dashboard, which works and which
-// docs/DEPLOY.md still documents. This exists because drag-and-drop is where the site once lost
+// docs/SPEC.md ("Deploying") still documents. This exists because drag-and-drop is where the site once lost
 // every one of its security headers: the upload silently omitted _headers and _redirects, nothing
 // said so, and the game ran for an unknown stretch with no Content-Security-Policy and nothing
 // stopping another site from framing it. Wrangler names both files as it uploads them.

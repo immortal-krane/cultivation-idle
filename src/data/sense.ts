@@ -1,4 +1,4 @@
-// Spiritual Sense (神识). See docs/M11_SPEC.md §2.
+// Spiritual Sense (神识). See docs/SPEC.md (M11) §2.
 //
 // The genre's word for perception: the reach of your mind outside your body. It is what lets a
 // cultivator hold several treasures at once, notice the ambush before it lands, read a pill that is

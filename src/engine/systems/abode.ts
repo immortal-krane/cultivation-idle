@@ -1,11 +1,11 @@
 import { ABODE_LOCATION_BY_ID, ABODE_LOCATIONS, ROOM_BY_ID, ROOMS, roomCapAt, roomUpgradeCost, type AbodeLocationDef, type RoomId } from '../../data/abode';
 import { ITEMS } from '../../data/items';
-import { REALMS } from '../../data/realms';
+import { realmTitle } from '../../data/realms';
 import type { ItemQty, Modifier } from '../../data/types';
 import { addStat, type GameContext, type GameState } from '../state';
-import { itemCount, removeItem } from './inventory';
+import { haveForCost, payCost } from './inventory';
 
-// Cave abode. See docs/M6_SPEC.md §1.
+// Cave abode. See docs/SPEC.md (M6) §1.
 
 export function currentLocation(state: GameState): AbodeLocationDef {
   return ABODE_LOCATION_BY_ID[state.abode.location] ?? ABODE_LOCATIONS[0];
@@ -33,7 +33,7 @@ export function roomUpgradeCheck(state: GameState, id: RoomId): RoomUpgradeCheck
   const cap = roomCapAt(currentLocation(state), room);
   if (level >= cap) return { ok: false, reason: `Your abode's location limits this room to level ${cap}`, cost };
   if (state.spiritStones < cost.stones) return { ok: false, reason: 'Not enough spirit stones', cost };
-  const missing = cost.items.find((i) => itemCount(state, i.itemId) < i.qty);
+  const missing = cost.items.find((i) => haveForCost(state, i.itemId) < i.qty);
   if (missing) return { ok: false, reason: `Missing ${ITEMS[missing.itemId].name}`, cost };
   return { ok: true, cost };
 }
@@ -46,7 +46,7 @@ export function upgradeRoom(g: GameContext, id: RoomId): boolean {
     return false;
   }
   s.spiritStones -= check.cost.stones;
-  for (const i of check.cost.items) removeItem(s, i.itemId, i.qty);
+  for (const i of check.cost.items) payCost(s, i.itemId, i.qty);
   s.abode.rooms[id] = roomLevel(s, id) + 1;
   addStat(s, 'roomUpgrades');
   g.log(`Your ${ROOM_BY_ID[id].name} is expanded to level ${s.abode.rooms[id]}.`, 'success');
@@ -59,7 +59,7 @@ export function relocationCheck(state: GameState, locationId: string): { ok: boo
   const current = currentLocation(state);
   if (!loc) return { ok: false, reason: 'Unknown location' };
   if (ABODE_LOCATIONS.indexOf(loc) <= ABODE_LOCATIONS.indexOf(current)) return { ok: false, reason: 'You have already moved beyond this place' };
-  if (state.player.realm < loc.realmReq) return { ok: false, reason: `Requires ${REALMS[loc.realmReq].name}` };
+  if (state.player.realm < loc.realmReq) return { ok: false, reason: `Requires ${realmTitle(loc.realmReq)}` };
   if (state.spiritStones < loc.cost) return { ok: false, reason: 'Not enough spirit stones' };
   return { ok: true };
 }

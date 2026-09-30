@@ -8,7 +8,7 @@ import type { LandProfile } from './regions';
 import { alongSegment, heightAt, slopeAt, type Road, type Shaped } from './terrain';
 
 /**
- * Where the things worth walking to stand (docs/M19_SPEC.md, M19.5; what they are is
+ * Where the things worth walking to stand (docs/SPEC.md (M19), M19.5; what they are is
  * data/explore.ts). Pure placement, like the rest of the layout: site.ts builds from it, the scene
  * draws it, and the tests walk to every one of them.
  *

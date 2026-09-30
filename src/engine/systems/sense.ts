@@ -14,7 +14,7 @@ import {
 import type { Modifier } from '../../data/types';
 import type { GameContext, GameState } from '../state';
 
-// Spiritual Sense. See docs/M11_SPEC.md §2.
+// Spiritual Sense. See docs/SPEC.md (M11) §2.
 
 /**
  * Your total reach. Realm is most of it, your soul's strength adds to it, and tempering is the

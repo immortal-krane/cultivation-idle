@@ -263,7 +263,7 @@ export function PuppetPanel() {
     <section className="panel col mb-4">
       <div className="spread wrap">
         <h3>Puppet Workshop</h3>
-        <span className="faint">Workers gather on their own, even offline, for a quarter of the usual xp.</span>
+        <span className="faint">Workers gather on their own, even offline, for a tenth of the xp you earn working it yourself.</span>
       </div>
       <div className="grid">
         {Array.from({ length: MAX_WORKERS }, (_, i) => (

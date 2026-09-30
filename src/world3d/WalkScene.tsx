@@ -16,11 +16,12 @@ import { skyAt, tint, type Weather } from './sky';
 import { WaterfallScene } from './WaterfallScene';
 import { WeatherScene } from './WeatherScene';
 import { LANDMARK_SIZE } from './wilds';
+import { inTheWay, TREE_BULK, type TreeBulk } from './clearView';
 import type { Npc, People } from './people';
 import { STRIKE_SWING, type Walker } from './walker';
 
 /**
- * The region, drawn (docs/M19_SPEC.md, M19.1).
+ * The region, drawn (docs/SPEC.md (M19), M19.1).
  *
  * Everything here is a picture of what controller.ts and terrain.ts decide: the land is the height
  * function, the figure goes where `step` says, the camera stands where `cameraAt` says. The look is
@@ -39,6 +40,7 @@ function toonRamp(): THREE.DataTexture {
 }
 
 const INK = new THREE.MeshBasicMaterial({ color: '#0b0d0e', side: THREE.BackSide });
+const UP = new THREE.Vector3(0, 1, 0);
 
 function colourGeometry(g: THREE.BufferGeometry, colour: string): THREE.BufferGeometry {
   const geo = g.index ? g.toNonIndexed() : g;
@@ -86,30 +88,158 @@ function treeGeometry(kind: LandProfile['trees']['kind'], colour: string): THREE
   ]);
 }
 
-/** A forest (or a field of rocks): one geometry, drawn many times, with its ink outline. */
-function Scattered({ geometry, placed, ramp, outline, tallness = 1 }: { geometry: THREE.BufferGeometry; placed: ReturnType<typeof scatter>; ramp: THREE.Texture; outline: boolean; tallness?: number }) {
+/**
+ * A shader that dissolves an instance in an ink dither, by a per-instance `aHide` from 0 (whole) to
+ * 1 (gone): screen-door transparency, so a forest stays one opaque draw with nothing to sort, and a
+ * tree fades as a stipple of the paper showing through, which suits the ink. See clearView.ts.
+ */
+function dissolve<M extends THREE.Material>(material: M): M {
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aHide;\nvarying float vHide;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHide = aHide;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying float vHide;
+float bayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
+float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }`,
+      )
+      .replace('void main() {', 'void main() {\n  if (vHide > bayer4(gl_FragCoord.xy)) discard;');
+  };
+  material.customProgramCacheKey = () => 'dissolve';
+  return material;
+}
+
+/** Stands one of a forest's instances in place, or shrinks it to nothing (`gone`), with its outline. */
+function setInstance(body: THREE.InstancedMesh | null, ink: THREE.InstancedMesh | null, p: ReturnType<typeof scatter>[number], tallness: number, i: number, gone: boolean) {
+  const m = new THREE.Matrix4();
+  const q = new THREE.Quaternion().setFromAxisAngle(UP, p.turn);
+  const s = gone ? 0 : p.scale;
+  m.compose(new THREE.Vector3(p.x, p.y - 0.15, p.z), q, new THREE.Vector3(s, s * tallness, s));
+  body?.setMatrixAt(i, m);
+  m.compose(new THREE.Vector3(p.x, p.y - 0.15, p.z), q, new THREE.Vector3(s * 1.07, s * tallness * 1.03, s * 1.07));
+  ink?.setMatrixAt(i, m);
+}
+
+/**
+ * A forest (or a field of rocks): one geometry, drawn many times, with its ink outline.
+ *
+ * `clearFor` and `bulk` make it a forest the camera can see through: a tree between the camera and
+ * the figure (or round the camera) dissolves, and comes back when the way is clear (clearView.ts).
+ *
+ * A dissolving tree is lifted out of the forest into a small second mesh of its own, which is the
+ * only thing drawn with the dithering shader. A shader that throws pixels away stops the graphics
+ * card skipping hidden ones early, and on eight hundred trees that cost every frame, on every
+ * phone, for the sake of the two or three trees ever fading at once. The fading mesh is also kept
+ * out of the ink's depth pass, so a half-gone tree is never outlined as a whole one.
+ */
+const FADING_MAX = 24;
+
+function Scattered({ geometry, placed, ramp, outline, tallness = 1, clearFor, bulk, still = false }: {
+  geometry: THREE.BufferGeometry;
+  placed: ReturnType<typeof scatter>;
+  ramp: THREE.Texture;
+  outline: boolean;
+  tallness?: number;
+  clearFor?: Walker;
+  bulk?: TreeBulk | null;
+  still?: boolean;
+}) {
   const body = useRef<THREE.InstancedMesh>(null);
   const ink = useRef<THREE.InstancedMesh>(null);
+  const fadeBody = useRef<THREE.InstancedMesh>(null);
+  const fadeInk = useRef<THREE.InstancedMesh>(null);
+  const seeThrough = !!(clearFor && bulk);
+  // Per tree: how far it has dissolved, and the fading mesh's slot it is in (-1: in the forest).
+  const amount = useRef<Float32Array>(new Float32Array(0));
+  const slotOf = useRef<Int16Array>(new Int16Array(0));
+  const free = useRef<number[]>([]);
+  const hideAttr = useRef<THREE.InstancedBufferAttribute | null>(null);
+  const material = useMemo(() => new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp }), [ramp]);
+  // The fading mesh: its own copy of the geometry, carrying the per-slot dissolve.
+  const fading = useMemo(() => {
+    if (!seeThrough) return null;
+    const g = geometry.clone();
+    const hide = new THREE.InstancedBufferAttribute(new Float32Array(FADING_MAX), 1);
+    g.setAttribute('aHide', hide);
+    return { geometry: g, hide, body: dissolve(new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp })), ink: dissolve(INK.clone()) };
+  }, [geometry, ramp, seeThrough]);
+
   useEffect(() => {
-    const m = new THREE.Matrix4();
-    const q = new THREE.Quaternion();
-    const up = new THREE.Vector3(0, 1, 0);
-    placed.forEach((p, i) => {
-      q.setFromAxisAngle(up, p.turn);
-      m.compose(new THREE.Vector3(p.x, p.y - 0.15, p.z), q, new THREE.Vector3(p.scale, p.scale * tallness, p.scale));
-      body.current?.setMatrixAt(i, m);
-      m.compose(new THREE.Vector3(p.x, p.y - 0.15, p.z), q, new THREE.Vector3(p.scale * 1.07, p.scale * tallness * 1.03, p.scale * 1.07));
-      ink.current?.setMatrixAt(i, m);
-    });
+    placed.forEach((p, i) => setInstance(body.current, ink.current, p, tallness, i, false));
     if (body.current) body.current.instanceMatrix.needsUpdate = true;
     if (ink.current) ink.current.instanceMatrix.needsUpdate = true;
-  }, [placed, tallness]);
+    amount.current = new Float32Array(placed.length);
+    slotOf.current = new Int16Array(placed.length).fill(-1);
+    free.current = Array.from({ length: FADING_MAX }, (_, i) => i);
+    hideAttr.current = fading?.hide ?? null;
+    const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
+    for (let s = 0; s < FADING_MAX; s++) {
+      fadeBody.current?.setMatrixAt(s, hidden);
+      fadeInk.current?.setMatrixAt(s, hidden);
+    }
+    for (const m of [fadeBody.current, fadeInk.current]) {
+      if (!m) continue;
+      m.instanceMatrix.needsUpdate = true;
+      m.layers.set(NO_INK_LAYER);
+    }
+    // For the end-to-end test (e2e/look.spec.ts): the trees, and how far each has dissolved.
+    if (seeThrough && (import.meta.env.DEV || import.meta.env.MODE === 'a11y')) Object.assign(window, { __forest: { placed, hide: amount.current } });
+  }, [placed, tallness, seeThrough, fading]);
+
+  useFrame(({ camera }, dt) => {
+    const attr = hideAttr.current;
+    if (!seeThrough || !clearFor || !bulk || !attr) return;
+    const m = clearFor.mover;
+    const look = { x: m.x, y: m.y + 1.5, z: m.z };
+    const now = amount.current;
+    const slots = slotOf.current;
+    const hide = attr.array as Float32Array;
+    // A quarter of a second to go or come back; at once under Reduced motion.
+    const rate = still ? 1 : Math.min(1, dt * 4);
+    let changed = false;
+    for (let i = 0; i < placed.length; i++) {
+      const want = inTheWay(placed[i], bulk, camera.position, look) ? 1 : 0;
+      if (now[i] === want) continue;
+      let s = slots[i];
+      if (s < 0) {
+        // Starting to go: out of the forest and into a fading slot, if one is free.
+        const got = free.current.pop();
+        if (got === undefined) continue;
+        s = got;
+        slots[i] = s;
+        setInstance(body.current, ink.current, placed[i], tallness, i, true);
+        setInstance(fadeBody.current, fadeInk.current, placed[i], tallness, s, false);
+      }
+      const next = want > now[i] ? Math.min(1, now[i] + rate) : Math.max(0, now[i] - rate);
+      now[i] = next;
+      hide[s] = next;
+      changed = true;
+      if (next === 0) {
+        // Whole again: back into the forest, and the slot is free.
+        setInstance(body.current, ink.current, placed[i], tallness, i, false);
+        setInstance(fadeBody.current, fadeInk.current, placed[i], tallness, s, true);
+        slots[i] = -1;
+        free.current.push(s);
+      }
+    }
+    if (!changed) return;
+    attr.needsUpdate = true;
+    for (const mesh of [body.current, ink.current, fadeBody.current, fadeInk.current]) if (mesh) mesh.instanceMatrix.needsUpdate = true;
+  });
+
   return (
     <>
-      <instancedMesh ref={body} args={[geometry, undefined, placed.length]} frustumCulled={false}>
-        <meshToonMaterial vertexColors gradientMap={ramp} />
-      </instancedMesh>
+      <instancedMesh ref={body} args={[geometry, material, placed.length]} frustumCulled={false} />
       {outline && <instancedMesh ref={ink} args={[geometry, INK, placed.length]} frustumCulled={false} />}
+      {fading && (
+        <>
+          <instancedMesh ref={fadeBody} args={[fading.geometry, fading.body, FADING_MAX]} frustumCulled={false} />
+          {outline && <instancedMesh ref={fadeInk} args={[fading.geometry, fading.ink, FADING_MAX]} frustumCulled={false} />}
+        </>
+      )}
     </>
   );
 }
@@ -487,7 +617,7 @@ export function WalkScene({ walker, people, gender, still, ready, found, hunt, w
       <Stars land={land} worldSec={worldSec} />
       <Land land={land} ramp={ramp} />
       <Water land={land} />
-      {tree && <Scattered geometry={tree} placed={trees} ramp={ramp} outline />}
+      {tree && <Scattered geometry={tree} placed={trees} ramp={ramp} outline clearFor={walker} bulk={TREE_BULK[land.trees.kind]} still={still} />}
       <Scattered geometry={rock} placed={rocks} ramp={ramp} outline tallness={land.rocks.tall ? 2.6 : 1} />
       <SiteScene site={walker.site} ramp={ramp} />
       <WildsScene site={walker.site} walker={walker} ramp={ramp} ready={ready} found={found} still={still} />

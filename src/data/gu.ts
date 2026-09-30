@@ -1,6 +1,6 @@
 import type { Modifier } from './types';
 
-// Gu cultivation (蛊). See docs/M15_SPEC.md §2.
+// Gu cultivation (蛊). See docs/SPEC.md (M15) §2.
 //
 // From Reverend Insanity: "humans are the spirit of all living beings, Gu are the essence of heaven
 // and earth". A Gu is a living thing that grants exactly one ability and never stops eating. You do

@@ -6,7 +6,7 @@ import { itemCount, removeItem } from './inventory';
 import { effectiveLuck } from './luck';
 import { skillLevel } from './skills';
 
-// Refinement runes on equipment slots. See docs/M2_SPEC.md §3.
+// Refinement runes on equipment slots. See docs/SPEC.md (M2) §3.
 
 export function refinementMult(state: GameState, slot: EquipSlot): number {
   return 1 + (state.refinement[slot] ?? 0) * REFINE_BONUS_PER_LEVEL;

@@ -1,0 +1,149 @@
+import { describe, expect, it } from 'vitest';
+import { MONSTERS } from '../data/combat';
+import { RIVAL_BY_ID } from '../data/rivals';
+import { BROKEN_DAYS, DUEL_COOLDOWN_DAYS, PURSE_REFILL_PER_DAY } from '../data/stele';
+import { DAY_REAL_SEC } from '../data/time';
+import { Game } from './game';
+import { createInitialState } from './state';
+import { climbImprints, lifeImprintBreakdown, REPEAT_CLIMB_SHARE } from './systems/legacy';
+import { duelPower, monsterPower } from './systems/power';
+import { playerDuelStats, rivalStats } from './systems/rivals';
+import { challenge, duelBlocker, playerRank, rivalPurse, steleOrder, tickStele, wagerAgainst } from './systems/stele';
+
+// The Martial Stage, fixed (docs/SPEC.md, "The Martial Stage, fixed"): the stele moves by duels,
+// every fight has limits, and strength is a number you can read.
+
+function newGame(): Game {
+  const game = new Game(createInitialState(21, 0), 'test');
+  game.createCharacter({
+    name: 'Duelist',
+    root: { grade: 'human', elements: [{ element: 'wood', purity: 60 }, { element: 'fire', purity: 60 }, { element: 'earth', purity: 60 }] },
+    physique: null,
+    luck: 50,
+    manual: 'azureWoodScripture',
+    path: 'jian',
+  });
+  game.state.action = null;
+  game.state.player.realm = 3;
+  game.state.spiritStones = 1e12;
+  return game;
+}
+
+/** Make the player overwhelmingly strong, so a duel is decided. */
+function titan(g: Game) {
+  g.state.player.realm = 9;
+  g.invalidate();
+  g.state.player.hp = 1e18;
+}
+
+const today = (g: Game) => Math.floor(g.state.time.worldSec / DAY_REAL_SEC);
+
+describe('the stele is ordered by duels', () => {
+  it('starts ordered by strength, and your cultivation alone does not move you', () => {
+    const g = newGame();
+    const order = steleOrder(g.state, g);
+    expect(order).toContain('you');
+    g.state.stele.order = order;
+    const rank = playerRank(g.state);
+    g.state.player.realm = 8;
+    g.invalidate();
+    expect(playerRank(g.state)).toBe(rank);
+  });
+
+  it('beat someone above you and you take their place; they drop one', () => {
+    const g = newGame();
+    g.state.stele.order = steleOrder(g.state, g);
+    // Put yourself last, then beat the one at the top.
+    g.state.stele.order = [...g.state.stele.order.filter((x) => x !== 'you'), 'you'];
+    const top = g.state.stele.order[0];
+    titan(g);
+    const r = challenge(g, top, 'nothing')!;
+    expect(r.won).toBe(true);
+    expect(g.state.stele.order[0]).toBe('you');
+    expect(g.state.stele.order[1]).toBe(top);
+  });
+});
+
+describe('every duel has limits', () => {
+  it('a rival cannot be challenged again for ten days', () => {
+    const g = newGame();
+    titan(g);
+    challenge(g, 'guYan', 'nothing');
+    expect(duelBlocker(g.state, 'guYan', 'nothing')).toMatch(/lately/);
+    g.state.time.worldSec += DAY_REAL_SEC * DUEL_COOLDOWN_DAYS;
+    expect(duelBlocker(g.state, 'guYan', 'nothing')).toBeNull();
+  });
+
+  it('a stone wager comes out of their purse, so the same rival cannot be robbed twice in a row', () => {
+    const g = newGame();
+    // Two years in, so Gu Yan is past the early realms and a day does not carry him into a richer one.
+    g.state.time.worldSec += DAY_REAL_SEC * 720;
+    titan(g);
+    const full = rivalPurse(g.state, 'guYan');
+    const wager = wagerAgainst(g.state, 'guYan');
+    expect(wager).toBeLessThanOrEqual(full);
+    const before = g.state.spiritStones;
+    challenge(g, 'guYan', 'stones');
+    expect(g.state.spiritStones - before).toBe(wager);
+    expect(rivalPurse(g.state, 'guYan')).toBe(full - wager);
+    // A day's refill is a tenth of a full purse.
+    g.state.time.worldSec += DAY_REAL_SEC;
+    expect(rivalPurse(g.state, 'guYan')).toBeLessThanOrEqual(full - wager + Math.ceil(full * PURSE_REFILL_PER_DAY));
+  });
+
+  it('someone broken in a life-and-death duel fights nobody until they mend', () => {
+    const g = newGame();
+    titan(g);
+    challenge(g, 'guYan', 'setback');
+    g.state.time.worldSec += DAY_REAL_SEC * DUEL_COOLDOWN_DAYS;
+    expect(duelBlocker(g.state, 'guYan', 'nothing')).toMatch(/mending/);
+    g.state.time.worldSec += DAY_REAL_SEC * BROKEN_DAYS;
+    expect(duelBlocker(g.state, 'guYan', 'nothing')).toBeNull();
+    expect(g.state.rivals.guYan.brokenUntilDay).toBeGreaterThan(0);
+    expect(today(g)).toBeGreaterThan(g.state.rivals.guYan.brokenUntilDay);
+  });
+
+  it('the rivals fight among themselves while you are away', () => {
+    const g = newGame();
+    g.state.stele.lastChallengeDay = 0;
+    g.state.stele.order = steleOrder(g.state, g);
+    const start = [...g.state.stele.order];
+    let moved = false;
+    for (let i = 0; i < 40 && !moved; i++) {
+      g.state.time.worldSec += DAY_REAL_SEC * 10;
+      g.state.stele.pending = null;
+      tickStele(g);
+      moved = g.state.stele.order.join() !== start.join();
+    }
+    expect(moved).toBe(true);
+  });
+});
+
+describe('combat power', () => {
+  it('is one number for you, a rival and a monster, and grows with strength', () => {
+    const g = newGame();
+    const mine = duelPower(playerDuelStats(g)).power;
+    expect(mine).toBeGreaterThan(0);
+    expect(duelPower(rivalStats(g.state, RIVAL_BY_ID.linTian)).power).toBeGreaterThan(0);
+    const weak = monsterPower(MONSTERS.spiritRabbit).power;
+    const boss = monsterPower(MONSTERS.moonshadowWolfKing).power;
+    expect(boss).toBeGreaterThan(weak);
+    g.state.player.realm = 6;
+    g.invalidate();
+    expect(duelPower(playerDuelStats(g)).power).toBeGreaterThan(mine);
+  });
+});
+
+describe('rebirth cannot be farmed', () => {
+  it('a climb an earlier life already made pays a quarter', () => {
+    const g = newGame();
+    g.state.player.realm = 2;
+    g.state.player.stage = 0;
+    const firstTime = lifeImprintBreakdown(g.state).find((x) => x.label.startsWith('Reached'))!.value;
+    expect(firstTime).toBeCloseTo(climbImprints(2, 0));
+    g.state.legacy.pastLives.push({ life: 1, name: 'x', realm: 2, stage: 0, cause: 'voluntary', imprints: 0, ageYears: 20, endedAt: 0, breakdown: [] });
+    const parts = lifeImprintBreakdown(g.state);
+    expect(parts.find((x) => x.label.startsWith('Reached'))).toBeUndefined();
+    expect(parts.find((x) => x.label.startsWith('Ground'))!.value).toBeCloseTo(climbImprints(2, 0) * REPEAT_CLIMB_SHARE);
+  });
+});

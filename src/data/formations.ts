@@ -1,6 +1,6 @@
 import type { Modifier } from './types';
 
-// Cave abode formations. See docs/M2_SPEC.md §5.
+// Cave abode formations. See docs/SPEC.md (M2) §5.
 
 export interface FormationDef {
   id: string;

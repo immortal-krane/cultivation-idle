@@ -5,7 +5,7 @@
  * prompts are written from these by scripts/design-prompts.test.ts, and a test there fails if a
  * skill or a path is added without one.
  *
- * The look was agreed on 2026-09-28 (docs/REDESIGN.md): Tale of Immortal's materials (lacquer,
+ * The look was agreed on 2026-09-28 (docs/SPEC.md ("The redesign")): Tale of Immortal's materials (lacquer,
  * parchment, silk, seals) with Where Winds Meet's elegance; ink-wash for the interface and the
  * map, cinematic misty paintings for headers and scenes.
  */

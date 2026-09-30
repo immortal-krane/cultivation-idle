@@ -438,7 +438,7 @@ export class SessionController {
   }
 
   /**
-   * Deletes the cloud copy of the save (the right to erasure, docs/COMPLIANCE.md). The local save is untouched, and
+   * Deletes the cloud copy of the save (the right to erasure, docs/SPEC.md ("Compliance")). The local save is untouched, and
    * nothing is pushed again until the player changes something.
    */
   async deleteCloudSave(): Promise<string | null> {

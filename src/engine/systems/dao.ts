@@ -14,10 +14,16 @@ import {
   EPIPHANY_BASE_CHANCE_PER_SEC,
   insightToNext,
   MAX_DAO_LEVEL,
+  UNIQUE_BREAKTHROUGH_CHANCE,
+  UNIQUE_DAO_BY_ID,
+  UNIQUE_INSIGHT_MULT,
+  UNIQUE_LEVEL_NAMES,
+  UNIQUE_LEVEL_REALM_REQ,
   type DaoId,
+  type UniqueDaoDef,
 } from '../../data/daos';
 import { ITEMS } from '../../data/items';
-import { REALMS } from '../../data/realms';
+import { realmTitle } from '../../data/realms';
 import type { BaseElement, Modifier } from '../../data/types';
 import { chance, nextFloat } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
@@ -69,7 +75,7 @@ export function daoRealmBlocker(state: GameState, id: DaoId): string | null {
   if (!d || d.level >= MAX_DAO_LEVEL) return null;
   const need = DAO_LEVEL_REALM_REQ[d.level + 1] ?? 0;
   if (state.player.realm >= need) return null;
-  return `${DAO_LEVEL_NAMES[d.level + 1]} is not open to you until ${REALMS[need].name}.`;
+  return `${DAO_LEVEL_NAMES[d.level + 1]} is not open to you until ${realmTitle(need)}.`;
 }
 
 export function isDaoAtBottleneck(state: GameState, id: DaoId): boolean {
@@ -85,7 +91,13 @@ export function gainInsight(g: GameContext, id: DaoId, amount: number): void {
   if (amount <= 0) return;
   const s = g.state;
   const d = s.daos[id];
-  if (!d || d.level >= MAX_DAO_LEVEL || d.percent >= DAO_PERCENT_MAX) return;
+  // A Dao at Unity can hold no more: what it would have learned goes on into your own Dao, if you
+  // have taken one this life (the unique Daos, below).
+  if (d && d.level >= MAX_DAO_LEVEL) {
+    gainUniqueInsight(g, amount);
+    return;
+  }
+  if (!d || d.percent >= DAO_PERCENT_MAX) return;
 
   const bar = insightToNext(d.level);
   const gained = amount * (1 + g.mods().insightPct / 100);
@@ -202,6 +214,8 @@ export function tickDaos(g: GameContext, dt: number): void {
     const d = g.state.daos[id];
     if (d.confusionSec > 0) d.confusionSec = Math.max(0, d.confusionSec - dt);
   }
+  const u = g.state.uniqueDao;
+  if (u.confusionSec > 0) u.confusionSec = Math.max(0, u.confusionSec - dt);
 }
 
 export function tickContemplation(g: GameContext, dt: number): void {
@@ -214,4 +228,122 @@ export function tickContemplation(g: GameContext, dt: number): void {
 
   const luck = effectiveLuck(s, g.mods());
   if (!d.epiphany && chance(s.rng, EPIPHANY_BASE_CHANCE_PER_SEC * (luck / 50) * dt)) grantEpiphany(g, id);
+}
+
+// ── Unique Daos (data/daos.ts) ──────────────────────────────────────────────────────────────────
+
+/** The unique Dao chosen this life, or null. */
+export function uniqueDaoDef(state: GameState): UniqueDaoDef | null {
+  return state.uniqueDao.id ? (UNIQUE_DAO_BY_ID[state.uniqueDao.id] ?? null) : null;
+}
+
+/** Why this unique Dao cannot be taken up, or null when it can. */
+export function uniqueDaoBlocker(state: GameState, id: string): string | null {
+  const def = UNIQUE_DAO_BY_ID[id];
+  if (!def) return 'No such Dao.';
+  if (state.uniqueDao.id) return 'You have taken your own Dao for this life.';
+  const short = def.parents.filter((p) => daoLevel(state, p) < MAX_DAO_LEVEL);
+  if (short.length) return `Needs ${short.map((p) => DAOS[p].name).join(' and ')} at ${DAO_LEVEL_NAMES[MAX_DAO_LEVEL]}.`;
+  return null;
+}
+
+/** Take a unique Dao as your own, for the rest of this life. */
+export function takeUniqueDao(g: GameContext, id: string): boolean {
+  const s = g.state;
+  if (uniqueDaoBlocker(s, id)) return false;
+  s.uniqueDao = { id, level: 0, percent: 0, epiphany: false, confusionSec: 0 };
+  g.log(`The ${DAOS[UNIQUE_DAO_BY_ID[id].parents[0]].name} and the ${DAOS[UNIQUE_DAO_BY_ID[id].parents[1]].name} become one in you: the ${UNIQUE_DAO_BY_ID[id].name}.`, 'realm');
+  g.invalidate();
+  return true;
+}
+
+/** Insight to fill the bar for the next unique level. */
+export function uniqueInsightToNext(level: number): number {
+  return insightToNext(level) * UNIQUE_INSIGHT_MULT;
+}
+
+export function uniqueDaoPower(state: GameState): number {
+  const u = state.uniqueDao;
+  return u.id ? daoEffectiveLevel(u.level, u.percent) : 0;
+}
+
+export function uniqueDaoModifierSource(state: GameState): { source: string; modifiers: Modifier[] } | null {
+  const def = uniqueDaoDef(state);
+  const power = uniqueDaoPower(state);
+  if (!def || power <= 0) return null;
+  return { source: `${def.name} ${state.uniqueDao.level}`, modifiers: def.perLevel.map((m) => ({ key: m.key, value: Math.round(m.value * power * 100) / 100 })) };
+}
+
+/** Why the unique Dao cannot break through, or null when it can. */
+export function uniqueRealmBlocker(state: GameState): string | null {
+  const u = state.uniqueDao;
+  if (!u.id || u.level >= MAX_DAO_LEVEL) return null;
+  const need = UNIQUE_LEVEL_REALM_REQ[u.level + 1] ?? 0;
+  return state.player.realm >= need ? null : `${UNIQUE_LEVEL_NAMES[u.level + 1]} is not open to you until ${realmTitle(need)}.`;
+}
+
+/** Insight into your own Dao. */
+export function gainUniqueInsight(g: GameContext, amount: number): void {
+  const u = g.state.uniqueDao;
+  const def = uniqueDaoDef(g.state);
+  if (!def || amount <= 0 || u.level >= MAX_DAO_LEVEL || u.percent >= DAO_PERCENT_MAX) return;
+  const gained = amount * (1 + g.mods().insightPct / 100);
+  const before = u.percent;
+  u.percent = Math.min(DAO_PERCENT_MAX, u.percent + (gained / uniqueInsightToNext(u.level)) * DAO_PERCENT_MAX);
+  if (u.percent >= DAO_PERCENT_MAX) {
+    g.log(`Your comprehension of the ${def.name} is complete at this level. Break through on the Dao page.`, 'info');
+    g.invalidate();
+  } else if (Math.floor(u.percent / DAO_TENTH) > Math.floor(before / DAO_TENTH)) {
+    g.log(`${def.name}: ${Math.floor(u.percent / 10) * 10}% comprehended.`, 'success');
+    g.invalidate();
+  }
+}
+
+export function uniqueBreakthroughPreview(g: GameContext): { chance: number; ready: boolean; reason: string | null; target: number } {
+  const s = g.state;
+  const u = s.uniqueDao;
+  const target = u.level + 1;
+  const luck = effectiveLuck(s, g.mods());
+  const raw = (UNIQUE_BREAKTHROUGH_CHANCE[target] ?? 0) + (luck - 50) * 0.002 + (s.player.daoHeart - 50) * 0.002;
+  let reason: string | null = null;
+  if (!u.id) reason = 'No Dao of your own yet';
+  else if (u.level >= MAX_DAO_LEVEL) reason = 'Fully comprehended';
+  else if (u.percent < DAO_PERCENT_MAX) reason = 'Comprehension is not yet complete at this level';
+  else reason = uniqueRealmBlocker(s) ?? (u.confusionSec > 0 ? `Dao Confusion, ${Math.ceil(u.confusionSec)}s` : null);
+  return { chance: u.epiphany ? 1 : Math.max(0.01, Math.min(0.95, raw)), ready: reason === null, reason, target };
+}
+
+export function attemptUniqueBreakthrough(g: GameContext): boolean | null {
+  const s = g.state;
+  const preview = uniqueBreakthroughPreview(g);
+  const def = uniqueDaoDef(s);
+  if (!preview.ready || !def) return null;
+  const u = s.uniqueDao;
+  addStat(s, 'daoAttempts');
+  if (nextFloat(s.rng) < preview.chance) {
+    u.level++;
+    u.percent = 0;
+    u.epiphany = false;
+    g.log(`You break through! The ${def.name} reaches ${UNIQUE_LEVEL_NAMES[u.level]} (${u.level}).`, 'realm');
+    g.invalidate();
+    return true;
+  }
+  u.percent = Math.max(0, u.percent - DAO_PERCENT_MAX * DAO_FAIL_INSIGHT_LOSS);
+  u.confusionSec = DAO_CONFUSION_SEC;
+  g.log(`The ${def.name} slips through your fingers. Dao Confusion clouds your mind.`, 'danger');
+  return false;
+}
+
+export function tickUniqueComprehension(g: GameContext, dt: number): void {
+  const s = g.state;
+  if (s.action?.type !== 'comprehendUnique') return;
+  const u = s.uniqueDao;
+  if (!u.id || u.confusionSec > 0 || u.level >= MAX_DAO_LEVEL) return;
+  gainUniqueInsight(g, contemplationRate(g) * dt);
+  const luck = effectiveLuck(s, g.mods());
+  if (!u.epiphany && u.percent < DAO_PERCENT_MAX && chance(s.rng, EPIPHANY_BASE_CHANCE_PER_SEC * (luck / 50) * dt)) {
+    u.epiphany = true;
+    u.percent = Math.max(u.percent, DAO_PERCENT_MAX * 0.5);
+    g.log(`Epiphany! Your next breakthrough in the ${uniqueDaoDef(s)!.name} is assured.`, 'success');
+  }
 }

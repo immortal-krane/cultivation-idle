@@ -18,7 +18,7 @@ import {
   type MasterDef,
 } from '../../data/lineage';
 import { DISCIPLE_GIVEN, DISCIPLE_SURNAMES, RECRUIT_GRADE_WEIGHTS } from '../../data/ownSect';
-import { REALMS } from '../../data/realms';
+import { realmTitle } from '../../data/realms';
 import { DAY_REAL_SEC } from '../../data/time';
 import type { Modifier, RootGrade } from '../../data/types';
 import { chance, randInt, weightedPick } from '../rng';
@@ -27,7 +27,7 @@ import { addItem } from './inventory';
 import { gainInsight, highestDaoId } from './dao';
 import { addKarma } from './karma';
 
-// Master and Disciple. See docs/M11_SPEC.md §3.
+// Master and Disciple. See docs/SPEC.md (M11) §3.
 
 function dayIndex(state: GameState): number {
   return Math.floor(state.time.worldSec / DAY_REAL_SEC);
@@ -49,7 +49,7 @@ export function masterBlocker(state: GameState, masterId: string): string | null
     return 'They will not take a student who has already come this far. A master is for the road up.';
   }
   if (state.player.realm < m.minRealm) {
-    return `They would be teaching you to run before you can stand. Come back at ${REALMS[m.minRealm].name}.`;
+    return `They would be teaching you to run before you can stand. Come back at ${realmTitle(m.minRealm)}.`;
   }
   return null;
 }

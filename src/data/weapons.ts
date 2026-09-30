@@ -1,6 +1,6 @@
 import type { WeaponType } from './types';
 
-// Weapon affinity. See docs/M17_SPEC.md.
+// Weapon affinity. See docs/SPEC.md (M17).
 //
 // The seven martial paths in src/data/combat.ts ARE the weapon styles; this file is only about the
 // rule that binds a path to the thing in your hand.

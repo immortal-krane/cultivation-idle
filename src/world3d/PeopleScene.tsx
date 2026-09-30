@@ -10,7 +10,7 @@ import { SiteScene } from './SiteScene';
 import type { Walker } from './walker';
 
 /**
- * The people of a region, drawn and moving (docs/M19_SPEC.md, M19.4).
+ * The people of a region, drawn and moving (docs/SPEC.md (M19), M19.4).
  *
  * Walkers go up and down their lane and pause at each end; anybody you walk up to stops what they
  * are doing and turns to face you, which is how you can tell who you are about to talk to;

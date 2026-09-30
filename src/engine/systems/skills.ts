@@ -1,15 +1,15 @@
 import { RUINED_OUTPUT } from '../../data/crafting';
 import { gradedItemId, isGraded, ITEMS } from '../../data/items';
 import { craftTimeMult, isQualitySkill, qualityTier, rollQuality, ruinChance } from './crafting';
-import { REALMS } from '../../data/realms';
-import { CAPPED_XP_RATE, SKILL_ACTIONS, SKILLS } from '../../data/skills';
+import { REALMS, realmTitle } from '../../data/realms';
+import { CAPPED_XP_RATE, SKILL_ACTIONS, SKILL_TITLE_RANKS, SKILLS, skillTitle } from '../../data/skills';
 import type { SkillActionDef, SkillId } from '../../data/types';
 import { chance } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
 import { comprehensionFromXp, levelFromXp } from '../xp';
 import type { DaoId } from '../../data/daos';
 import { gainInsight } from './dao';
-import { addItem, itemCount, removeItem } from './inventory';
+import { addItem, haveForCost, payCost } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { gatherTimeBonusPct } from './time';
 
@@ -58,7 +58,7 @@ const SKILL_DAOS: Record<SkillId, DaoId[]> = {
  *
  * A skill already at the ceiling its realm allows banks what it earns at CAPPED_XP_RATE instead of
  * in full. At full rate the cap cost nothing — you stockpiled everything and cashed it the moment
- * your realm rose, which made the ceiling decorative. At a tenth, hitting it is a reason to go and
+ * your realm rose, which made the ceiling decorative. At a hundredth, hitting it is a reason to go and
  * break through rather than a reason to keep grinding the same action.
  *
  * The reduction applies only when you were ALREADY capped. A single grant that carries you from
@@ -73,11 +73,15 @@ export function gainSkillXp(g: GameContext, skill: SkillId, amount: number): voi
   const after = levelFromXp(data.xp, cap);
   if (after > before) {
     g.log(`${SKILLS[skill].name} reached level ${after}.`, 'success');
+    // A new title, when a level crossed is one a title comes at.
+    if (SKILL_TITLE_RANKS.some((r) => r.level > before && r.level <= after && r.level > 1)) {
+      g.log(`You are now a ${skillTitle(skill, after)}.`, 'realm');
+    }
     g.invalidate();
   }
 }
 
-/** True when this skill is at the ceiling its realm allows, so it is banking at a tenth. */
+/** True when this skill is at the ceiling its realm allows, so it is banking at a hundredth. */
 export function isSkillCapped(state: GameState, skill: SkillId): boolean {
   return skillLevel(state, skill) >= skillCap(state);
 }
@@ -85,11 +89,11 @@ const SKILL_INSIGHT_PER_SEC = 0.15;
 
 export function canPerform(state: GameState, def: SkillActionDef): { ok: boolean; reason?: string } {
   if (def.realmReq !== undefined && state.player.realm < def.realmReq) {
-    return { ok: false, reason: `Requires ${REALMS[def.realmReq].name}` };
+    return { ok: false, reason: `Requires ${realmTitle(def.realmReq)}` };
   }
   if (skillLevel(state, def.skill) < def.level) return { ok: false, reason: `Requires level ${def.level}` };
   for (const input of def.inputs) {
-    if (itemCount(state, input.itemId) < input.qty) {
+    if (haveForCost(state, input.itemId) < input.qty) {
       return { ok: false, reason: `Missing ${ITEMS[input.itemId].name}` };
     }
   }
@@ -108,7 +112,7 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
   const kind = SKILLS[def.skill].kind;
   const bonus = chance(s.rng, bonusChance(g, def));
   if (!(kind === 'artisan' && bonus)) {
-    for (const input of def.inputs) removeItem(s, input.itemId, input.qty);
+    for (const input of def.inputs) payCost(s, input.itemId, input.qty);
   }
   const luckMult = luckChanceMult(effectiveLuck(s, g.mods()));
   const ruined = chance(s.rng, ruinChance(s, def));

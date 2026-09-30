@@ -10,7 +10,7 @@ import type { Npc } from './people';
 import { lineFor } from './talk';
 
 /**
- * Talking to somebody you walked up to (docs/M19_SPEC.md, M19.4).
+ * Talking to somebody you walked up to (docs/SPEC.md (M19), M19.4).
  *
  * What there is to say depends on who they are:
  * - A wanderer you have not met: the scene of meeting them, as their encounter describes it, and

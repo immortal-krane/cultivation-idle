@@ -7,7 +7,7 @@ import { clipFor, fitToHeight, pickClips, type Clips } from './playerModel';
 import type { Walker } from './walker';
 
 /**
- * The player as a 3D model, when one has been made (docs/M19_SPEC.md, M19.7; the rules are
+ * The player as a 3D model, when one has been made (docs/SPEC.md (M19), M19.7; the rules are
  * playerModel.ts). Its own materials are redrawn in the scene's banded light, with an ink outline
  * that bends with it, so a model from any tool looks like it belongs; its clips are played by how
  * fast the figure is moving. If it fails to load, the stand-in figure is drawn instead.

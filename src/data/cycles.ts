@@ -1,4 +1,4 @@
-// Qi circulation: acupoints on a body map, routes through them, and pacing. See docs/M1_SPEC.md §3 and M1_5_SPEC.md §1.
+// Qi circulation: acupoints on a body map, routes through them, and pacing. See docs/SPEC.md (M1) §3 and (M1.5) §1.
 import type { Modifier } from './types';
 
 export interface AcupointDef {

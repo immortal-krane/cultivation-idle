@@ -1,5 +1,6 @@
+import { haveForCost } from '../../engine/systems/inventory';
 import { ABODE_LOCATIONS, roomCapAt, ROOMS, type RoomDef } from '../../data/abode';
-import { REALMS } from '../../data/realms';
+import { realmTitle } from '../../data/realms';
 import { currentLocation, relocationCheck, roomLevel, roomUpgradeCheck } from '../../engine/systems/abode';
 import { formationSlotCount } from '../../engine/systems/formations';
 import { ItemQty, ModifierList, PageHeader } from '../components';
@@ -44,7 +45,7 @@ export function AbodePage() {
                 <div className="spread faint text-xs">
                   <span>Qi ×{l.qiDensity}</span>
                   <span>Rooms Lv {l.roomCap}</span>
-                  <span>{REALMS[l.realmReq].name}</span>
+                  <span>{realmTitle(l.realmReq)}</span>
                 </div>
                 <button className="small primary" disabled={!check.ok} onClick={() => game.relocateAbode(l.id)} title={check.reason}>
                   Move here (💠 {fmt(l.cost)})
@@ -103,7 +104,7 @@ function RoomCard({ room }: { room: RoomDef }) {
         <div>
           <span className={`item-qty ${s.spiritStones < check.cost.stones ? 'short' : ''}`}>💠 {fmt(check.cost.stones)}</span>
           {check.cost.items.map((i) => (
-            <ItemQty key={i.itemId} itemId={i.itemId} qty={i.qty} have={s.bank[i.itemId] ?? 0} />
+            <ItemQty key={i.itemId} itemId={i.itemId} qty={i.qty} have={haveForCost(s, i.itemId)} />
           ))}
         </div>
       )}

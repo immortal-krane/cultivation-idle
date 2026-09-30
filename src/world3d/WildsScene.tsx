@@ -9,7 +9,7 @@ import { spotTint } from './finds';
 import type { GatherSpot } from './wilds';
 
 /**
- * What is out in the wilds to be found (docs/M19_SPEC.md, M19.5), drawn: gathering spots, which
+ * What is out in the wilds to be found (docs/SPEC.md (M19), M19.5), drawn: gathering spots, which
  * look different picked and grown back, and secrets.
  *
  * A spot ready to pick has a mote of qi above it in its own colour, seen from a long way off, so a

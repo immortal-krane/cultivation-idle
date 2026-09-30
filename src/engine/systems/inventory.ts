@@ -1,9 +1,10 @@
 import { TECHNIQUES } from '../../data/combat';
-import { ITEMS } from '../../data/items';
+import { gradedItemId, isGraded, ITEMS } from '../../data/items';
+import { PILL_GRADES } from '../../data/crafting';
 import { LONGEVITY_DIMINISH } from '../../data/legacy';
 import { MANUALS } from '../../data/manuals';
 import { ACQUIRED_BY_ID } from '../../data/physiques';
-import { REALMS } from '../../data/realms';
+import { realmTitle } from '../../data/realms';
 import type { EquipSlot, PillEffect } from '../../data/types';
 import type { GameContext, GameState } from '../state';
 import { pillEfficacy, playerStats } from '../stats';
@@ -20,6 +21,40 @@ export function addItem(state: GameState, itemId: string, qty: number): void {
   state.bank[itemId] = (state.bank[itemId] ?? 0) + qty;
   const base = ITEMS[itemId]?.baseId ?? itemId;
   state.codex.items[base] = (state.codex.items[base] ?? 0) + qty;
+}
+
+// ── Paying a cost in pills ──────────────────────────────────────────────────────────────────────
+//
+// Alchemy makes a pill at a grade (Low, Mid, High, Peak), and each grade is an item of its own:
+// `body_tempering_pill_low`, `body_tempering_pill`, `body_tempering_pill_high`. A recipe, a tempering
+// session or an opportunity that asks for a Body Tempering Pill used to count only the Mid-Grade
+// one, so a player whose furnace turned out High-Grade pills had none as far as the cost was
+// concerned. A cost in pills now takes any grade, and spends the lowest first, so the best are kept
+// for eating. Eating a pill, and every other use of a particular item, still uses exactly that item.
+
+/** The items that answer a cost for this one, in the order they are spent: every grade of a pill, lowest first. */
+export function costIds(itemId: string): string[] {
+  const def = ITEMS[itemId];
+  if (!def?.pill || def.baseId || !isGraded(itemId)) return [itemId];
+  return PILL_GRADES.map((g) => gradedItemId(itemId, PILL_GRADES.indexOf(g)));
+}
+
+/** How many you hold toward a cost of this item: every grade of it, for a pill. */
+export function haveForCost(state: GameState, itemId: string): number {
+  return costIds(itemId).reduce((sum, id) => sum + itemCount(state, id), 0);
+}
+
+/** Pay a cost of this item, lowest grade first. Takes nothing unless all of it can be paid. */
+export function payCost(state: GameState, itemId: string, qty: number): boolean {
+  if (haveForCost(state, itemId) < qty) return false;
+  let left = qty;
+  for (const id of costIds(itemId)) {
+    const take = Math.min(left, itemCount(state, id));
+    if (take > 0) removeItem(state, id, take);
+    left -= take;
+    if (left <= 0) break;
+  }
+  return true;
 }
 
 export function removeItem(state: GameState, itemId: string, qty: number): boolean {
@@ -58,7 +93,7 @@ export function equipItem(g: GameContext, itemId: string): void {
   const def = ITEMS[itemId];
   if (!def?.equip || itemCount(s, itemId) <= 0) return;
   if (s.player.realm < def.equip.realmReq) {
-    g.log(`${def.name} requires ${REALMS[def.equip.realmReq].name}.`, 'warning');
+    g.log(`${def.name} requires ${realmTitle(def.equip.realmReq)}.`, 'warning');
     return;
   }
   const slot = def.equip.slot;
@@ -109,7 +144,7 @@ export function consumePill(g: GameContext, itemId: string, silent = false): boo
     return false;
   }
 
-  // Global toxicity dulls everything; resistance dulls this particular pill (docs/M13_SPEC.md §1).
+  // Global toxicity dulls everything; resistance dulls this particular pill (docs/SPEC.md (M13) §1).
   const resistance = s.resistance.byPill[itemId] ?? 0;
   const efficacy = pillEfficacy(s.player.toxicity, g.mods()) * potency(resistance);
   removeItem(s, itemId, 1);

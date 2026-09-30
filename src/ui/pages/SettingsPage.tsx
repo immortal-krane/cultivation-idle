@@ -34,7 +34,7 @@ function AccountSection() {
         </div>
       ) : (
         <div className="muted text-sm">
-          Playing without an account, this save lives only on this device. Set up cloud accounts (docs/ACCOUNTS_SETUP.md) to sign in and sync.
+          Playing without an account, this save lives only on this device. Set up cloud accounts (docs/SPEC.md ("Cloud accounts")) to sign in and sync.
         </div>
       )}
       {sync.error && <div className="danger-text text-sm">{sync.error}</div>}
@@ -296,7 +296,8 @@ export function SettingsPage() {
 
         <section className="panel col">
           <h3>Full Chronicle</h3>
-          <div style={{ maxHeight: '70vh', overflowY: 'auto' }}>
+          {/* On parchment, as the Chronicle beside every page is. Focusable, because it scrolls. */}
+          <div className="on-paper" tabIndex={0} role="region" aria-label="Every entry" style={{ maxHeight: '70vh', overflowY: 'auto' }}>
             {[...game.state.log].reverse().map((e) => (
               <div key={e.id} className={`log-entry ${e.kind}`}>
                 <span className="faint">{new Date(e.time).toLocaleTimeString()} </span>

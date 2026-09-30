@@ -3,7 +3,7 @@ import { STICK, stickToHeld } from './touch';
 import type { Walker } from './walker';
 
 /**
- * Walking with a finger (docs/M19_SPEC.md, M19.8). A thumbstick at the bottom left walks the figure
+ * Walking with a finger (docs/SPEC.md (M19), M19.8). A thumbstick at the bottom left walks the figure
  * the way it is pushed, relative to the camera as the keys are, and runs when pushed to the edge;
  * the buttons at the bottom right jump, strike and burst. The camera is turned by dragging the
  * scene and brought nearer or further by pinching it (WalkMode.tsx), and a tap on the scene

@@ -91,3 +91,24 @@ test.describe('dialogs cover the screen', () => {
     expect(found.every(coversScreen), `a dialog was laid out inside the page: ${JSON.stringify(found)}`).toBe(true);
   });
 });
+
+// The account menu drops out of the top bar over whatever is beneath it. Once the top bar became a
+// layer of its own (the redesign's paper grain), the Chronicle column, drawn after it, covered the
+// menu: its Sync button sat "below the Chronicle", visible at the edges and impossible to press.
+// Each button in the menu must be the thing actually under its own centre.
+test('the account menu opens over the Chronicle, and its buttons can be pressed', async ({ page }) => {
+  await enter(page);
+  await page.locator('.account-chip > button').click();
+  const menu = page.locator('.account-menu');
+  await expect(menu).toBeVisible();
+  const covered = await menu.evaluate((m) =>
+    [...m.querySelectorAll('button')]
+      .filter((b) => {
+        const r = b.getBoundingClientRect();
+        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return !top || !b.contains(top);
+      })
+      .map((b) => b.textContent?.trim()),
+  );
+  expect(covered, 'buttons in the account menu hidden under something else').toEqual([]);
+});

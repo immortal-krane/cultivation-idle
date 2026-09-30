@@ -17,7 +17,8 @@ function adept(path: PathId, seed = 3) {
   const g = new Game(createInitialState(seed, 0), 'test');
   g.createCharacter({
     name: 'T', gender: 'male',
-    root: { grade: 'human', elements: [{ element: 'metal', purity: 60 }] },
+    // A water root: its gift (insight, calmer qi) is not a combat stat, so no path is favoured by the root.
+    root: { grade: 'human', elements: [{ element: 'water', purity: 60 }] },
     physique: null, luck: 50, manual: 'azureWoodScripture', path: 'quan',
   });
   g.state.player.activePath = path;

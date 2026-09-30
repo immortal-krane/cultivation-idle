@@ -1,4 +1,4 @@
-// Spirit Farming crops. The seed is the herb itself. See docs/M2_SPEC.md §6.
+// Spirit Farming crops. The seed is the herb itself. See docs/SPEC.md (M2) §6.
 
 export interface CropDef {
   id: string;

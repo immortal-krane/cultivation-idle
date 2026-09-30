@@ -18,7 +18,7 @@ import { addStat, type GameContext, type GameState, type OpportunityInstance } f
 import { playerStats } from '../stats';
 import { addStability, addTurbulence, purityCap, triggerDeviation } from './circulation';
 import { grantEpiphany, gainInsight, highestDaoId, highestDaoLevel } from './dao';
-import { addItem, itemCount, removeItem } from './inventory';
+import { addItem, haveForCost, payCost } from './inventory';
 import { addKarma } from './karma';
 import { effectiveLuck, luckyRoll } from './luck';
 import { changeRelation, duelOdds, duelRival, eligibleRivals } from './rivals';
@@ -28,7 +28,7 @@ import { changeAffinity, dissolveBond, eligibleCompanions, gainBond, meetCompani
 import { nextFloat } from '../rng';
 import { grantTreasure, rollTreasureFor, treasureDef } from './treasures';
 
-// Opportunities (机缘). See docs/M1_5_SPEC.md §2 and docs/M4_SPEC.md §3–4.
+// Opportunities (机缘). See docs/SPEC.md (M1.5) §2 and docs/SPEC.md (M4) §3–4.
 
 const STONE_SCALE = 4;
 const INSIGHT_SCALE = 3;
@@ -167,7 +167,7 @@ export function canAfford(g: GameContext, choice: Choice, realm: number): { ok: 
   const cost = choiceCost(choice, realm);
   if (s.spiritStones < cost.stones) return { ok: false, reason: `Needs ${cost.stones} spirit stones` };
   for (const it of cost.items) {
-    if (itemCount(s, it.itemId) < it.qty) return { ok: false, reason: `Needs ${it.qty}× ${ITEMS[it.itemId].name}` };
+    if (haveForCost(s, it.itemId) < it.qty) return { ok: false, reason: `Needs ${it.qty}× ${ITEMS[it.itemId].name}` };
   }
   if (cost.hpPct > 0 && s.player.hp <= playerStats(s, g.mods()).maxHp * cost.hpPct) return { ok: false, reason: 'Too wounded' };
   return { ok: true };
@@ -293,7 +293,7 @@ export function resolveOpportunity(g: GameContext, uid: number, choiceId: string
 
   const cost = choiceCost(choice, inst.realm);
   s.spiritStones -= cost.stones;
-  for (const it of cost.items) removeItem(s, it.itemId, it.qty);
+  for (const it of cost.items) payCost(s, it.itemId, it.qty);
   if (cost.hpPct) s.player.hp -= playerStats(s, g.mods()).maxHp * cost.hpPct;
 
   const success = choice.check ? passes(g, choice.check, inst) : true;

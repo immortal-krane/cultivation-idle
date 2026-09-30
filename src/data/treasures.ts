@@ -1,6 +1,6 @@
 import type { Element, ItemQty, Modifier } from './types';
 
-// Heaven and Earth Treasures (天材地宝). See docs/M9_SPEC.md §1.
+// Heaven and Earth Treasures (天材地宝). See docs/SPEC.md (M9) §1.
 // Twenty-four named treasures hold a numbered place on the Heavenly Treasure Ranking, rank 1
 // being the strongest. The shape of the idea comes from the Heavenly Flame Ranking in Battle
 // Through the Heavens, widened from flames to all eight elements.

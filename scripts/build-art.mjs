@@ -49,6 +49,20 @@ const JOBS = [
   // cropped to the head they actually have rather than to fixed fractions: see `headCrop`. A flat
   // background ChatGPT painted instead of transparency is taken out first, as for the monsters.
   { from: 'art/portraits', to: 'portraits', width: 256, height: 256, quality: 80, alpha: true, key: true, crop: { left: 0.2, top: 0.02, size: 0.6 } },
+  // The interface kit (art/UI-PROMPTS.txt): frames, buttons, seals and the paper textures, drawn by
+  // the stylesheet round panels and behind pages. Painted at 1-2k and shown far smaller, so each is
+  // cut to what its largest use needs: a frame's corner is ~40px on screen, a tile ~200-400px.
+  // The kit is painted on a transparent ground, so nothing is keyed out; it is trimmed to its edges.
+  {
+    from: 'art/ui', to: 'ui', width: 1024, height: 1024, quality: 86, alpha: true, trim: true,
+    sizes: { 'panel-frame.png': 768, 'corner-ornament.png': 256, 'seal.png': 256, 'medallion.png': 192, 'parchment.png': 512, 'rice-paper.png': 512, 'silk.png': 384, 'button.png': 768, 'button-jade.png': 768, 'button-cinnabar.png': 768, 'cloud-motif.png': 640 },
+  },
+  // The cinematic band across the top of each page (and each profession). Seen full width, so it
+  // keeps the most pixels of anything here; each page downloads only its own.
+  { from: 'art/headers', to: 'headers', width: 1600, height: 1600, quality: 72, alpha: false },
+  // Profession and technique icons (art/SKILL-PROMPTS.txt), on a transparent ground like the rest.
+  { from: 'art/skills', to: 'skills', width: 160, height: 160, quality: 86, alpha: true, key: true },
+  { from: 'art/techniques', to: 'techniques', width: 128, height: 128, quality: 86, alpha: true, key: true },
 ];
 
 /**
@@ -140,7 +154,11 @@ for (const job of JOBS) {
         img = img.extract({ left: Math.round(meta.width * job.crop.left), top: Math.round(meta.height * job.crop.top), width: side, height: side });
       }
     }
-    img = img.resize(job.width, job.height, { fit: 'inside', withoutEnlargement: true });
+    // A kit piece painted small in the middle of a large transparent canvas is cut to what is
+    // painted, so the stylesheet can size and slice it by its own edges.
+    if (job.trim && (await img.clone().metadata()).hasAlpha) img = sharp(await img.trim({ threshold: 8 }).png().toBuffer());
+    const side = job.sizes?.[file];
+    img = img.resize(side ?? job.width, side ?? job.height, { fit: 'inside', withoutEnlargement: true });
     // Icons must keep their transparency; scenery is opaque and compresses far better without it.
     if (!job.alpha) img = img.flatten({ background: '#0e1113' });
     await img.webp({ quality: job.quality, alphaQuality: job.alpha ? 90 : undefined, effort: 6 }).toFile(dest);
@@ -188,7 +206,7 @@ if (chartSha && chartSha !== measured.sha256) {
   console.log(`build-art: meridian body -> ${(statSync(dest).size / 1024).toFixed(0)} KB`);
 }
 
-// ── The player model (docs/M19_SPEC.md, M19.7) ──────────────────────────────────────────────
+// ── The player model (docs/SPEC.md (M19), M19.7) ──────────────────────────────────────────────
 //
 // art/models/player-male.glb and player-female.glb: made from the player portraits with an
 // image-to-3D generator, rigged and animated in Mixamo, exported as binary glTF. Shipped as they

@@ -6,7 +6,7 @@ import { addItem, itemCount, removeItem } from './inventory';
 import { effectiveLuck, luckyRoll } from './luck';
 import { comprehension, skillLevel } from './skills';
 
-// Craft quality. See docs/M2_SPEC.md §2.
+// Craft quality. See docs/SPEC.md (M2) §2.
 
 export const LUCK_QUALITY_SPREAD = 30;
 

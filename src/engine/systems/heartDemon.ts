@@ -2,7 +2,7 @@ import { DEMONS, baseDifficulty, FAILURE_DAO_HEART, FAILURE_INJURY_SEC, resolveS
 import { REALMS } from '../../data/realms';
 import type { GameContext, GameState, HeartDemonState } from '../state';
 
-// Heart Demon Trials. See docs/M13_SPEC.md §4.
+// Heart Demon Trials. See docs/SPEC.md (M13) §4.
 
 export interface SummonedDemon {
   id: DemonSource;

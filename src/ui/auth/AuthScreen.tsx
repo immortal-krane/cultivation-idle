@@ -95,7 +95,7 @@ export function AuthScreen() {
           <div className="col">
             <div className="warning-text">Cloud accounts are not set up yet.</div>
             <div className="muted text-sm">
-              Follow <code>docs/ACCOUNTS_SETUP.md</code> to connect a Supabase project, then restart the game. Until then you can play with a save stored on this
+              Follow <code>docs/SPEC.md ("Cloud accounts")</code> to connect a Supabase project, then restart the game. Until then you can play with a save stored on this
               device only.
             </div>
             <button className="primary" onClick={() => session.playLocally()}>

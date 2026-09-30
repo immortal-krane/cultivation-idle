@@ -1,7 +1,7 @@
 import type { DaoId } from './daos';
 import type { ItemQty, Modifier, PathId } from './types';
 
-// Opportunities (机缘): fortuitous encounters with choices. See docs/M1_5_SPEC.md §2.
+// Opportunities (机缘): fortuitous encounters with choices. See docs/SPEC.md (M1.5) §2.
 // Spirit stone amounts scale ×4 and insight ×3 per realm; everything else is literal.
 
 export type OpportunitySource = 'meditate' | 'explore' | 'combat';
@@ -34,7 +34,7 @@ export interface Outcome {
   rivalRelation?: number;
   /** Sets the rival's cultivation back by this fraction of their pace. */
   rivalSetback?: number;
-  /** Dao companions (docs/COMPANIONS_SPEC.md §5). */
+  /** Dao companions (docs/SPEC.md ("Dao Companions") §5). */
   meetCompanion?: boolean;
   companionAffinity?: number;
   bond?: number;
@@ -43,7 +43,7 @@ export interface Outcome {
   dissolveBond?: boolean;
   buff?: { id: string; name: string; kind: 'pill' | 'injury'; modifiers: Modifier[]; durationSec: number };
   /**
-   * A Heaven and Earth Treasure (docs/M9_SPEC.md §1). 'random' draws one suited to your realm.
+   * A Heaven and Earth Treasure (docs/SPEC.md (M9) §1). 'random' draws one suited to your realm.
    * It arrives wild: finding it is not the same as holding it.
    */
   treasure?: string | 'random';
@@ -76,7 +76,7 @@ export interface OpportunityDef {
 const LEAVE: Choice = { id: 'leave', label: 'Walk away', success: { text: 'Some fortunes are not meant for you. You walk on.' } };
 
 export const OPPORTUNITIES: OpportunityDef[] = [
-  // ── Heaven and Earth Treasures (docs/M9_SPEC.md §1) ──────────────
+  // ── Heaven and Earth Treasures (docs/SPEC.md (M9) §1) ──────────────
   {
     id: 'earthFireVent', title: 'Earth Fire Vent', icon: '🌋', sources: ['explore'], minRealm: 2, weight: 4,
     text: 'The rock underfoot is too warm. Below, through a crack no wider than a hand, something burns with a colour fire should not have.',
@@ -197,8 +197,8 @@ export const OPPORTUNITIES: OpportunityDef[] = [
     id: 'wanderingAlchemist', title: 'The Wandering Alchemist', icon: '🧪', sources: ['explore'], minRealm: 0, weight: 7,
     text: 'A hunched alchemist with a furnace strapped to his back offers his wares “for the fated only.”',
     choices: [
-      { id: 'tea', label: 'Buy Dao Enlightenment Tea', cost: { stones: 80 }, success: { text: '“Drink it when the Dao resists you.”', items: [{ itemId: 'dao_enlightenment_tea', qty: 2 }] } },
-      { id: 'pill', label: 'Buy a Meridian Breaking Pill', cost: { stones: 300 }, success: { text: '“A gate is only a wall to those who knock politely.”', items: [{ itemId: 'meridian_breaking_pill', qty: 1 }] } },
+      { id: 'tea', label: 'Buy Dao Enlightenment Tea', cost: { stones: 320 }, success: { text: '“Drink it when the Dao resists you.”', items: [{ itemId: 'dao_enlightenment_tea', qty: 2 }] } },
+      { id: 'pill', label: 'Buy a Meridian Breaking Pill', cost: { stones: 600 }, success: { text: '“A gate is only a wall to those who knock politely.”', items: [{ itemId: 'meridian_breaking_pill', qty: 1 }] } },
       { id: 'leave', label: 'Decline politely', success: { text: 'He shrugs and vanishes around the bend.' } },
     ],
   },
@@ -388,7 +388,7 @@ export const OPPORTUNITIES: OpportunityDef[] = [
   },
 ];
 
-// ── Dao companions (docs/COMPANIONS_SPEC.md §5) ───────────────
+// ── Dao companions (docs/SPEC.md ("Dao Companions") §5) ───────────────
 OPPORTUNITIES.push(
   {
     id: 'companionMeeting', title: 'A Fateful Meeting', icon: '🌸', sources: ['meditate', 'explore', 'combat'], minRealm: 0, weight: 5, companion: { stage: 'unmet' },

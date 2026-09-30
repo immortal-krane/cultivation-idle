@@ -1,6 +1,6 @@
 import { getSettings, subscribeSettings } from '../platform/settings';
 
-// Web Audio graph and synthesized sound effects, no audio files. See docs/M8_SPEC.md §3.
+// Web Audio graph and synthesized sound effects, no audio files. See docs/SPEC.md (M8) §3.
 
 export type SfxId =
   | 'click'

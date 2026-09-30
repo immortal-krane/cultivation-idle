@@ -1,6 +1,7 @@
 import { SECLUSION_TERMS, EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP } from '../../data/seclusion';
 import {
   currentTerm,
+  facingWall,
   inSeclusion,
   seclusionBlocker,
   seclusionProgress,
@@ -8,6 +9,7 @@ import {
 import { PageGlyph } from '../art/Art';
 import { Bar, ConfirmButton, PageHeader } from '../components';
 import { useGame } from '../useGame';
+import { FacingWall } from './FacingWall';
 
 export function SeclusionPage() {
   const game = useGame();
@@ -39,6 +41,8 @@ function Choose() {
           Heart for having promised yourself something you did not do.
         </p>
       </section>
+
+      <FacingWall />
 
       <div className="grid">
         {SECLUSION_TERMS.map((term) => {
@@ -86,13 +90,14 @@ function Sealed() {
   const s = game.state;
   const term = currentTerm(s)!;
   const { served, total, left } = seclusionProgress(s);
+  const wall = facingWall(s) ? s.seclusion.wall : null;
 
   return (
     <div>
       <PageHeader
         icon={<PageGlyph name="seclusion" size={32} />}
-        title="The door is sealed"
-        subtitle={term.name}
+        title={wall ? 'Facing the wall' : 'The door is sealed'}
+        subtitle={wall ? `You sat down with ${wall.karma > 0 ? '+' : ''}${wall.karma} karma. When the door opens it will be nothing.` : term.name}
       />
 
       <section className="panel col mb-4">
@@ -113,16 +118,21 @@ function Sealed() {
           <span>{Math.round(s.circulation.turbulence)}</span>
         </div>
         <p className="muted text-sm">
-          You are cultivating. Nothing else is available until the term is served, or until you break
-          the seal yourself.
+          {wall
+            ? 'You sit before the wall. Nothing else is available until the term is served, or until you turn away yourself.'
+            : 'You are cultivating. Nothing else is available until the term is served, or until you break the seal yourself.'}
         </p>
         <ConfirmButton
           className="danger"
-          question={`Break the seal after ${served} of ${total} days? You keep only a fraction of the insight, and lose ${EARLY_EXIT_DAO_HEART} Dao Heart.`}
-          confirm="Break the seal"
+          question={
+            wall
+              ? `Turn from the wall after ${served} of ${total} days? Only that share of your karma is cleared, and you lose ${EARLY_EXIT_DAO_HEART} Dao Heart.`
+              : `Break the seal after ${served} of ${total} days? You keep only a fraction of the insight, and lose ${EARLY_EXIT_DAO_HEART} Dao Heart.`
+          }
+          confirm={wall ? 'Turn away' : 'Break the seal'}
           onConfirm={() => game.breakSeclusion()}
         >
-          Break seclusion early
+          {wall ? 'Turn from the wall early' : 'Break seclusion early'}
         </ConfirmButton>
       </section>
 

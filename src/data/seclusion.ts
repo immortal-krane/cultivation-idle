@@ -1,4 +1,4 @@
-// Closed-Door Seclusion (闭关). See docs/M11_SPEC.md §1.
+// Closed-Door Seclusion (闭关). See docs/SPEC.md (M11) §1.
 //
 // You seal the cave and commit to a stretch of time. Cultivation runs far faster and your qi
 // settles, but you cannot act, and the world does not wait: auctions open and close, missions
@@ -20,12 +20,14 @@ export interface SeclusionTermDef {
   description: string;
 }
 
+// Worth at most double, for the longest term (it was up to 3.4x). The pace of cultivation is set for
+// a cultivator meditating normally (data/realms.ts); at 3.4x a night sealed in was a whole realm.
 export const SECLUSION_TERMS: SeclusionTermDef[] = [
   {
     id: 'short',
     name: 'A short retreat',
     days: 7,
-    cultivationMult: 1.6,
+    cultivationMult: 1.25,
     calmPerDay: 3,
     insight: 30,
     description: 'A week behind a sealed door. Long enough to settle a turbulent core, short enough that little changes outside.',
@@ -34,7 +36,7 @@ export const SECLUSION_TERMS: SeclusionTermDef[] = [
     id: 'season',
     name: 'A season sealed',
     days: 30,
-    cultivationMult: 2.1,
+    cultivationMult: 1.5,
     calmPerDay: 5,
     insight: 140,
     description: 'A month. You will come out to missions expired and at least one auction missed.',
@@ -43,7 +45,7 @@ export const SECLUSION_TERMS: SeclusionTermDef[] = [
     id: 'year',
     name: 'A year and a day',
     days: 365,
-    cultivationMult: 2.8,
+    cultivationMult: 1.75,
     calmPerDay: 8,
     insight: 900,
     description: 'The classical term. Rivals will have moved. Somebody will have assumed you were dead.',
@@ -52,7 +54,7 @@ export const SECLUSION_TERMS: SeclusionTermDef[] = [
     id: 'decade',
     name: 'Ten years of silence',
     days: 3650,
-    cultivationMult: 3.4,
+    cultivationMult: 2,
     calmPerDay: 12,
     insight: 6000,
     description: 'For those with lifespan to spend and nothing left outside worth attending to.',
@@ -78,3 +80,32 @@ export const SECLUSION_REALM_REQ = 1;
 export function yearsOf(days: number): number {
   return days / 365;
 }
+
+// ── Facing the Wall (面壁思过) ────────────────────────────────────────────────────────────────
+//
+// A term of its own behind the sealed door: not to cultivate but to sit before a bare wall until
+// what you did stops weighing on heaven's ledger. It returns karma to nothing, from either side:
+// the demonic cultivator who wants a righteous sect's gate open, the righteous one who wants to be
+// left out of heaven's reckoning. It is the same sealed door as any other term (nothing else can be
+// done, the world moves on), and it lasts a day for every five points of karma you carry.
+
+export const WALL_TERM_ID = 'wall';
+/** Karma the wall takes away per day faced. So the worst ledger, 100 either way, is 20 days. */
+export const WALL_KARMA_PER_DAY = 5;
+
+/** Days it takes to face down a ledger of this karma. */
+export function wallDays(karma: number): number {
+  return Math.max(1, Math.ceil(Math.abs(karma) / WALL_KARMA_PER_DAY));
+}
+
+/** The wall as a term. Its length is set when you sit down (`wallDays`), so `days` here is a floor. */
+export const WALL_TERM: SeclusionTermDef = {
+  id: WALL_TERM_ID,
+  name: 'Facing the Wall',
+  days: 1,
+  // You are not cultivating so much as being still: the ordinary trickle, nothing more.
+  cultivationMult: 1,
+  calmPerDay: 2,
+  insight: 0,
+  description: 'Sit before a bare wall until heaven stops keeping count. Your karma returns to nothing.',
+};

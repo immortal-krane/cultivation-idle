@@ -63,7 +63,7 @@ describe('the next goal', () => {
     g.state.circulation.stability = 100;
     const goal = nextGoal(g);
     expect(goal.kind).toBe('breakthrough');
-    expect(goal.text).toBe('Break through to Qi Refining');
+    expect(goal.text).toBe('Break through to Grade 2 · Qi Refining');
   });
 
   it('names what opens next, and what it takes', () => {

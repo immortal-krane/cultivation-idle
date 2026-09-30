@@ -10,7 +10,7 @@ import { currentRegionId, isTravelling } from './place';
 import { canPerform, completeAction } from './skills';
 
 /**
- * What you find walking a region yourself (docs/M19_SPEC.md, M19.5; the finds are in
+ * What you find walking a region yourself (docs/SPEC.md (M19), M19.5; the finds are in
  * data/explore.ts). The 3D world says where things stand; this says what they are worth, and
  * whether you may have them, so nothing found by walking is paid any differently from idle play.
  *

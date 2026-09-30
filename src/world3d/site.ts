@@ -9,7 +9,7 @@ import { GROUND_RADIUS } from '../data/hunt';
 import { fallFor, groundsOf, groundSpot, LANDMARK_SIZE, landmarksOf, landmarkSpot, placeSecrets, placeSpots, roadOut, WAYSTONE_RADIUS, wayBearings, type Fall, type GatherSpot, type GroundSpot, type Keep, type LandmarkSpot, type SecretSpot, type Waystone } from './wilds';
 
 /**
- * What stands in each region, and where (docs/M19_SPEC.md, M19.2).
+ * What stands in each region, and where (docs/SPEC.md (M19), M19.2).
  *
  * A pure layout, like the land: the renderer (SiteScene.tsx) draws what this says, the walking
  * rules bump into what this says is solid, and the tests walk it. Every region is laid out the

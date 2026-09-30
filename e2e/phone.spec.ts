@@ -2,7 +2,10 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { openWorld, walk, where, WCAG } from './walking';
 
-// Walking on a phone (docs/M19_SPEC.md, M19.8): the thumbstick walks the figure, the buttons jump
+// The 3D scene draws in software here (see e2e/walk.spec.ts): two minutes a test.
+test.describe.configure({ timeout: 120_000 });
+
+// Walking on a phone (docs/SPEC.md (M19), M19.8): the thumbstick walks the figure, the buttons jump
 // and strike, the controls fold away, and the drawing starts lighter. The rules of the stick and the
 // pinch are src/world3d/touch.test.ts. Run as a phone (Pixel 7, a coarse pointer) and, where it
 // matters, as a computer, which must not get the phone's controls.

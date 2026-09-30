@@ -8,7 +8,8 @@ import { formationModifierSources } from './systems/formations';
 import { legacyModifierSources } from './systems/legacy';
 import { companionModifierSources } from './systems/companions';
 import { puppetModifierSources } from './systems/puppets';
-import { acquiredModifierSource } from './systems/physique';
+import { acquiredModifierSources } from './systems/physique';
+import { rootModifierSources } from './systems/character';
 import { refinementMult } from './systems/refinement';
 import { sectModifierSource } from './systems/sect';
 import { ITEMS } from '../data/items';
@@ -17,7 +18,7 @@ import { CORE_GRADES, FOUNDATION_GRADES, REALMS, SOUL_STRENGTHS } from '../data/
 import { PHYSIQUES } from '../data/roots';
 import type { Modifier, ModifierKey } from '../data/types';
 import type { GameState, ModifierTotals } from './state';
-import { daoModifierSources } from './systems/dao';
+import { daoModifierSources, uniqueDaoModifierSource } from './systems/dao';
 import { levelFromXp } from './xp';
 import { ownSectModifiers } from './systems/ownSect';
 import { guSources } from './systems/gu';
@@ -57,21 +58,24 @@ export function collectSources(state: GameState): ModifierSource[] {
   const sources: ModifierSource[] = [];
   const p = state.player;
 
-  // Your master, and the disciples you teach (docs/M11_SPEC.md §3).
+  // Your master, and the disciples you teach (docs/SPEC.md (M11) §3).
   for (const src of lineageSources(state)) sources.push(src);
 
-  // Whatever is living in your aperture (docs/M15_SPEC.md §2).
+  // Whatever is living in your aperture (docs/SPEC.md (M15) §2).
   for (const src of guSources(state)) sources.push(src);
 
-  // Spiritual sense hardens the soul and draws opportunity (docs/M11_SPEC.md §2).
+  // Spiritual sense hardens the soul and draws opportunity (docs/SPEC.md (M11) §2).
   sources.push({ source: 'Spiritual sense', modifiers: senseModifiers(state) });
 
-  // Heaven and Earth Treasures, and the sect you lead (docs/M9_SPEC.md).
+  // Heaven and Earth Treasures, and the sect you lead (docs/SPEC.md (M9)).
   for (const t of treasureSources(state)) sources.push({ source: t.label, modifiers: t.modifiers });
   const ownSect = ownSectModifiers(state);
   if (ownSect.length) sources.push({ source: state.ownSect.name || 'Your sect', modifiers: ownSect });
   const veins = veinModifiers(state);
   if (veins.length) sources.push({ source: 'Spirit veins you hold', modifiers: veins });
+
+  // The spirit root's gifts: one per element, thinner the more there are (data/roots.ts).
+  sources.push(...rootModifierSources(state));
 
   if (p.physique) {
     const phys = PHYSIQUES.find((x) => x.id === p.physique);
@@ -114,8 +118,7 @@ export function collectSources(state: GameState): ModifierSource[] {
     const gate = MAJOR_ACUPOINTS.find((m) => m.id === gateId);
     if (gate) sources.push({ source: gate.name, modifiers: gate.modifiers });
   }
-  const acquired = acquiredModifierSource(state);
-  if (acquired) sources.push(acquired);
+  sources.push(...acquiredModifierSources(state));
 
   const sect = sectModifierSource(state);
   if (sect) sources.push(sect);
@@ -150,6 +153,8 @@ export function collectSources(state: GameState): ModifierSource[] {
   });
 
   sources.push(...daoModifierSources(state));
+  const unique = uniqueDaoModifierSource(state);
+  if (unique) sources.push(unique);
 
   for (const buff of state.buffs) sources.push({ source: buff.name, modifiers: buff.modifiers });
 

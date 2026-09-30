@@ -5,7 +5,7 @@ import { calm, foeInReach, newHerd, tickHerd, wound, type Foe, type Herd, type H
 import type { Site } from './site';
 
 /**
- * A region's hunt, between frames (docs/M19_SPEC.md, M19.6): its herds, what you can hit, how soon
+ * A region's hunt, between frames (docs/SPEC.md (M19), M19.6): its herds, what you can hit, how soon
  * you can hit again, and the numbers rising off whoever was hit. No drawing and no engine here:
  * the scene (HuntScene.tsx) draws it, the walk (WalkMode.tsx) asks the engine to roll each blow,
  * and this keeps the score.

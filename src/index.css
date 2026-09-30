@@ -1,42 +1,54 @@
 :root {
-  --bg: #0e1113;
-  --bg-2: #151a1d;
-  --panel: #1a2024;
-  --panel-2: #212a2f;
-  --border: #2c373d;
+  /* The redesign (docs/SPEC.md ("The redesign")): dark lacquer, aged gold, jade, cinnabar. Ink-black grounds a
+     shade deeper than before, so the gold hairlines and the paintings carry the colour. */
+  --bg: #0a0d0e;
+  --bg-2: #0e1213;
+  --panel: #151b1c;
+  --panel-2: #1c2324;
+  /* A decorative edge: aged gold, far down. */
+  --border: #3b3527;
   /* A button or pressable card under a pointer. A surface in its own right: coloured text sits on
      it (a manual's element tag, a gear grade), so the contrast script checks against it too. */
-  --panel-hover: #26323a;
+  --panel-hover: #242c2d;
   /* Interactive boundaries and focus rings: 3:1 against every surface (WCAG 1.4.11). */
-  --border-strong: #5d6c74;
-  --text: #e4e0d4;
-  --text-dim: #9aa39f;
-  --text-faint: #919c98;
-  --jade: #4fbf9f;
+  --border-strong: #86754a;
+  --text: #ece4d0;
+  --text-dim: #b9b09b;
+  --text-faint: #a99f89;
+  --jade: #5cc7a4;
   --jade-dim: #2e7a66;
   /* Primary button fill: text on it must clear 4.5:1, which --jade-dim does not. */
-  --jade-button: #255f50;
-  --gold: #d8b44a;
+  --jade-button: #1d4a3b;
+  --gold: #e3c479;
+  /* The gold of lines and frames, not of words: a hairline, an ornament, a seal's edge. */
+  --gold-line: #c9a24a;
+  /* Seals and the brush stroke behind the page you are on. Never text on the dark. */
+  --cinnabar: #a8342a;
   --crimson: #f3726f;
   --azure: #5aa9e6;
   --violet: #b58cff;
   --warning: #e0a03a;
   --hp: #c94f4f;
   --qi: #4f8fd9;
-  --radius: 8px;
+  /* The Chronicle and anything else written on parchment: dark ink on warm paper. */
+  --parchment: #e6d9bb;
+  --ink: #2e2419;
+  --ink-dim: #5e4d36;
+  --radius: 3px;
   /* The built-in CSS easings are too soft to read as deliberate. One strong curve, used for
      anything the player triggers by hand. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
-  /* Type scale. Every size in the UI comes from here. */
+  /* Type scale. Every size in the UI comes from here. Alegreya Sans runs small for its size, so the
+     body steps are a half-point up from the system face they replaced. */
   --text-xs: 12px;
-  --text-sm: 13px;
-  --text-base: 14px;
-  --text-md: 16px;
+  --text-sm: 13.5px;
+  --text-base: 15px;
+  --text-md: 16.5px;
   --text-lg: 18px;
   --text-xl: 20px;
   --text-2xl: 26px;
-  --text-display: 32px;
+  --text-display: 34px;
 
   /* Spacing scale (4px base). Every gap, pad and margin comes from here. */
   --space-1: 4px;
@@ -45,24 +57,26 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-  /* Self-hosted-free system stacks: no third-party font request, no Inter. */
-  --font-title: ui-serif, Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
   /*
-   * The display face, for the wordmark and page titles only. It leads with the Song-style CJK
-   * serifs, because those are what a xianxia interface should be set in and they carry a full,
-   * high-contrast Latin alphabet as well. Everything after the first two entries is a fallback for
-   * a machine that has none of them installed.
+   * The faces (src/fonts.css, docs/SPEC.md ("Fonts")), all served from the game's own origin.
    *
-   * Body text deliberately does NOT use this. A brush or high-contrast face at 14px is how an
-   * interface becomes unreadable, and the accessibility gates would rightly fail it.
-   * See docs/FONTS.md for adding a self-hosted face.
+   * Cinzel for titles and headings: carved-stone capitals, chosen on the World mockup. Alegreya
+   * Sans for everything read. Ma Shan Zheng, a brush face, for the Chinese seals and headings only.
+   * Each falls back to what the machine has, so text is never invisible while a face loads.
    */
-  --font-display: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', ui-serif, Georgia, 'Palatino Linotype', 'Times New Roman', serif;
-  --font-body: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Cinzel', 'Trajan Pro', ui-serif, Georgia, 'Palatino Linotype', serif;
+  --font-title: 'Cinzel', 'Trajan Pro', ui-serif, Georgia, 'Palatino Linotype', serif;
+  --font-body: 'Alegreya Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-han: 'Ma Shan Zheng', 'KaiTi', 'STKaiti', 'Kaiti SC', 'SimSun', serif;
+  /* Cinzel is all capitals and wants a little air between them. */
+  --title-track: 0.04em;
 
   color-scheme: dark;
   font-family: var(--font-body);
-  font-size: 14px;
+  /* Alegreya's figures default to old style, rising and falling like lower-case letters: lovely in
+     a sentence, and wrong in a game that is mostly numbers in columns. Lining and even-width. */
+  font-variant-numeric: lining-nums;
+  font-size: 15px;
   color: var(--text);
   background: var(--bg);
 }
@@ -75,40 +89,69 @@ body {
   margin: 0;
   min-height: 100vh;
   background: var(--bg);
+  /* A game, not a document: holding the button down and dragging does not paint words blue, a
+     long press on a phone does not pop up the copy menu, and a tap does not flash a blue box.
+     Text fields are the exception, below: typing a name has to work like typing anywhere.
+     The right-click menu is refused in src/ui/noContextMenu.ts, with the same exception. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+input, textarea, [contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
 }
 
-/* h1 and h2 are page and section titles, which is where the display face belongs. h3 is a panel
-   heading and sits directly above body copy, so it keeps the plainer title serif. */
+/* Titles are carved capitals (Cinzel); h3, a panel's heading, is the same face a size down. */
 h1, h2 {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-weight: 600;
+  letter-spacing: var(--title-track);
   margin: 0;
 }
 
 h3 {
   font-family: var(--font-title);
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-weight: 600;
+  letter-spacing: var(--title-track);
   margin: 0;
 }
 
+/* The Chinese seals and headings (src/ui/han.ts). Never the only way something is said. */
+.han {
+  font-family: var(--font-han);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+/* ── Buttons ─────────────────────────────
+   Lacquer with a gold edge: the kit's painted buttons (art/ui/button*.png), with their clipped
+   corners, stretched as a border image that keeps the corners and stretches the middle. Under the
+   painting is a CSS fill of the same colour, which is what shows until the piece exists and what
+   each button's text was measured against.
+
+   The painting goes only on the game's ordinary buttons: a plain one, .small, .primary, .danger.
+   A button with a look of its own (a nav row, a card, a map marker, a slot in the storage ring)
+   carries some other class and keeps its own look. */
 button {
   font: inherit;
   color: var(--text);
-  background: var(--panel-2);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 6px 12px;
+  background: linear-gradient(180deg, #1d2425, #141a1b);
+  border: 1px solid rgba(201, 162, 74, 0.55);
+  border-radius: var(--radius);
+  padding: 6px 14px;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, transform 0.14s var(--ease-out);
+  transition: filter 0.15s, border-color 0.15s, transform 0.14s var(--ease-out);
 }
 /* A touch screen fires :hover on tap and then keeps it until you tap somewhere else, which
    leaves buttons looking stuck. Hover is for real pointers only. */
 @media (hover: hover) and (pointer: fine) {
   button:hover:not(:disabled) {
-    border-color: var(--jade-dim);
-    background: var(--panel-hover);
+    border-color: var(--gold-line);
+    filter: brightness(1.18);
   }
 }
 /* Pressing anything gives way slightly. The player circulates qi by hand, thousands of taps a
@@ -118,23 +161,24 @@ button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
-button.primary {
-  background: var(--jade-button);
-  border-color: var(--jade);
+button:where(:not([class]), [class=''], .small):where(:not([class*='walk-'])) {
+  border-image: var(--ui-button) 26 fill / 7px stretch;
 }
-@media (hover: hover) and (pointer: fine) {
-  button.primary:hover:not(:disabled) {
-    background: var(--jade);
-    color: #08110e;
-  }
+button.primary {
+  color: #f3f7ee;
+  background: linear-gradient(180deg, #235a48, var(--jade-button));
+  border-color: var(--jade);
+  border-image: var(--ui-button-jade) 40 fill / 7px stretch;
 }
 button.danger {
-  border-color: #6a2a2a;
-  color: #f0a8a6;
+  color: #fbe9dc;
+  background: linear-gradient(180deg, #8c3027, #6e231c);
+  border-color: #c4574a;
+  border-image: var(--ui-button-cinnabar) 40 fill / 7px stretch;
 }
 button.small {
-  padding: 3px 8px;
-  font-size: 12px;
+  padding: 3px 9px;
+  font-size: var(--text-xs);
 }
 
 input, select, textarea {
@@ -142,15 +186,21 @@ input, select, textarea {
   color: var(--text);
   background: var(--bg-2);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius);
   padding: 6px 10px;
 }
 
+/* ── Panels ──────────────────────────────
+   Dark lacquer with a gold hairline and a fainter second line inside it; the kit's frame
+   (art/ui/panel-frame.png) adds the cloud-scroll corners. The frame is a border image drawn
+   over the padding, so a panel keeps 18px clear of its edge for the corners to curl in. */
 .panel {
-  background: var(--panel);
-  border: 1px solid var(--border);
+  background: linear-gradient(180deg, #171d1e, #111617);
+  border: 1px solid rgba(201, 162, 74, 0.5);
   border-radius: var(--radius);
-  padding: 16px;
+  box-shadow: inset 0 0 0 3px #111617, inset 0 0 0 4px rgba(201, 162, 74, 0.16), 0 10px 30px rgba(0, 0, 0, 0.4);
+  padding: 18px 20px;
+  border-image: var(--ui-panel-frame) 92 fill / 24px stretch;
 }
 
 .muted { color: var(--text-dim); }
@@ -161,32 +211,33 @@ input, select, textarea {
 .warning-text { color: var(--warning); }
 .violet { color: var(--violet); }
 
+/* ── Bars ────────────────────────────────
+   A square channel with a gold hairline, filled with a painted gradient. The vitals in the top
+   bar (.tall) wear the kit's bar frame, with its cloud-scroll ends. */
 .bar {
   position: relative;
   height: 10px;
-  background: var(--bg-2);
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  background: #0c1011;
+  border: 1px solid rgba(201, 162, 74, 0.4);
+  border-radius: 1px;
   overflow: hidden;
 }
 .bar > .fill {
   position: relative;
   height: 100%;
-  background: var(--jade);
-  border-radius: 999px;
+  background: linear-gradient(90deg, #2c8069, var(--jade));
 }
-.bar.hp > .fill { background: var(--hp); }
-.bar.qi > .fill { background: var(--qi); }
-.bar.gold > .fill { background: var(--gold); }
-.bar.violet > .fill { background: var(--violet); }
-.bar.tall { height: 18px; }
+.bar.hp > .fill { background: linear-gradient(90deg, #7d1f18, #b93a2c 60%, #d4553f); }
+.bar.qi > .fill { background: linear-gradient(90deg, #1d4d6e, #2f7cad 60%, #58a9d6); }
+.bar.gold > .fill { background: linear-gradient(90deg, #8a6a24, var(--gold)); }
+.bar.violet > .fill { background: linear-gradient(90deg, #5b3d99, var(--violet)); }
+.bar.tall { height: 16px; }
 /* Behind the fill: where the bar was a moment ago (Bar's `trail`). It waits, then follows. */
 .bar > .trail {
   position: absolute;
   inset: 0 auto 0 0;
   background: var(--text);
   opacity: 0.35;
-  border-radius: 999px;
   transition: width 0.5s ease-in 0.35s;
 }
 .bar .label {
@@ -196,8 +247,10 @@ input, select, textarea {
   align-items: center;
   justify-content: center;
   font-size: 11px;
-  font-weight: 600;
-  text-shadow: 0 1px 2px #000;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff6e6;
+  text-shadow: 0 0 2px #000, 0 1px 2px #000;
 }
 
 /* `min(Npx, 100%)` rather than a bare Npx, everywhere a grid column has a minimum. A bare minimum is
@@ -225,9 +278,9 @@ input, select, textarea {
 
 .tag {
   display: inline-block;
-  font-size: 11px;
+  font-size: 11.5px;
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: 2px;
   border: 1px solid var(--border);
   color: var(--text-dim);
 }
@@ -316,6 +369,15 @@ button, input, select, textarea {
   justify-items: center;
   gap: var(--space-2);
 }
+.wordmark-roundel {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold-line);
+  box-shadow: 0 0 0 5px rgba(10, 13, 14, 0.85), 0 0 0 6px rgba(201, 162, 74, 0.45), 0 0 40px rgba(227, 196, 121, 0.18);
+  background: radial-gradient(circle at 50% 40%, #1d2526, #0e1213 72%);
+}
+.wordmark-roundel .han { color: var(--gold); }
 .wordmark-rule {
   width: min(220px, 70%);
   height: 12px;

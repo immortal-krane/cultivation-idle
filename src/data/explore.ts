@@ -2,7 +2,7 @@ import type { DaoId } from './daos';
 import type { ItemQty } from './types';
 
 /**
- * What there is to find by walking a region (docs/M19_SPEC.md, M19.5).
+ * What there is to find by walking a region (docs/SPEC.md (M19), M19.5).
  *
  * Three kinds of thing, each paid out through the engine like everything else:
  *

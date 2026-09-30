@@ -1,5 +1,5 @@
 import { ELEMENT_COLOR } from './palette';
-import type { BaseElement, Element, PhysiqueDef, RootGrade } from './types';
+import type { BaseElement, Element, Modifier, PhysiqueDef, RootGrade } from './types';
 
 export const BASE_ELEMENTS: BaseElement[] = ['metal', 'wood', 'water', 'fire', 'earth'];
 
@@ -101,3 +101,52 @@ export const PHYSIQUES: PhysiqueDef[] = [
 ];
 
 export const PHYSIQUE_CHANCE = 0.1;
+
+// ── One root or many (docs/SPEC.md, "Spirit roots: one road or many") ──────────────────────────
+//
+// The pace of cultivation (data/realms.ts) is the pace of a single root. Every root beyond the first
+// is one more stream to draw in and bind together: each stage takes longer and each breakthrough is
+// harder. In return a root of many elements is a jack of all trades: a gift from every element it
+// holds, each smaller than a single root's one gift, a deeper foundation, and mastery of more elements.
+
+/** How many elements a root of each grade holds. */
+export const ROOT_COUNT: Record<RootGrade, number> = { heavenly: 1, variant: 1, earth: 2, human: 3, mixed: 4, pseudo: 5 };
+
+/** Each root beyond the first adds this share to the time every stage takes (1, 1.5, 2, 2.5, 3x). */
+export const EXTRA_ROOT_TIME = 0.5;
+
+/** Cultivation speed from the number of roots alone: 1 for a single root, 1/3 for five. */
+export function rootPace(count: number): number {
+  return 1 / (1 + EXTRA_ROOT_TIME * Math.max(0, count - 1));
+}
+
+/** How far each gift and each mastery is spread: a single root has it whole, many roots count^-0.6 each. */
+export const GIFT_SPREAD = 0.6;
+
+/** The strength of each element's gift and mastery for a root of this many elements (1, .66, .52, .44, .38). */
+export function giftShare(count: number): number {
+  return Math.pow(Math.max(1, count), -GIFT_SPREAD);
+}
+
+/** What each element gives the one who holds it, whole (a single root). */
+export const ROOT_GIFTS: Record<Element, { name: string; modifiers: Modifier[] }> = {
+  metal: { name: 'Edge of Metal', modifiers: [{ key: 'attackPct', value: 20 }, { key: 'critChancePct', value: 5 }] },
+  wood: { name: 'Growth of Wood', modifiers: [{ key: 'lifestealPct', value: 3 }, { key: 'farmingSpeedPct', value: 30 }, { key: 'lifespanFlat', value: 20 }] },
+  water: { name: 'Flow of Water', modifiers: [{ key: 'insightPct', value: 25 }, { key: 'turbulenceDecayPct', value: 25 }] },
+  fire: { name: 'Heat of Fire', modifiers: [{ key: 'attackSpeedPct', value: 10 }, { key: 'skillSpeedPct', value: 15 }] },
+  earth: { name: 'Weight of Earth', modifiers: [{ key: 'maxHpPct', value: 20 }, { key: 'gatherYieldPct', value: 15 }] },
+  lightning: { name: 'Speed of Lightning', modifiers: [{ key: 'critChancePct', value: 8 }, { key: 'attackSpeedPct', value: 10 }, { key: 'tribulationResistPct', value: 15 }] },
+  ice: { name: 'Stillness of Ice', modifiers: [{ key: 'stabilityPct', value: 25 }, { key: 'insightPct', value: 15 }, { key: 'soulDefenseFlat', value: 8 }] },
+  wind: { name: 'Freedom of Wind', modifiers: [{ key: 'attackSpeedPct', value: 10 }, { key: 'opportunityChancePct', value: 15 }, { key: 'skillSpeedPct', value: 10 }] },
+};
+
+/** A deeper foundation: each root beyond the first adds this % to vitality and attack. */
+export const DEPTH_PER_ROOT_PCT = 8;
+
+/** Breakthrough chance lost for each root beyond the first: more to bind into one. */
+export const BREAKTHROUGH_PER_ROOT = 0.04;
+
+/** Element mastery, whole: blows of an element you hold strike this much harder... */
+export const MASTERY_DAMAGE = 0.3;
+/** ...and blows of an element you hold hurt you this much less. */
+export const MASTERY_RESIST = 0.25;

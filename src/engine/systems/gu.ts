@@ -11,10 +11,10 @@ import { ITEMS } from '../../data/items';
 import { DAY_REAL_SEC } from '../../data/time';
 import type { Modifier } from '../../data/types';
 import type { GameContext, GameState, GuInstance } from '../state';
-import { itemCount, removeItem } from './inventory';
+import { haveForCost, payCost } from './inventory';
 import { skillLevel } from './skills';
 
-// Gu cultivation. See docs/M15_SPEC.md §2.
+// Gu cultivation. See docs/SPEC.md (M15) §2.
 
 function dayIndex(state: GameState): number {
   return Math.floor(state.time.worldSec / DAY_REAL_SEC);
@@ -66,7 +66,7 @@ export function refineBlocker(state: GameState, defId: string): string | null {
   }
   if (state.spiritStones < def.refineCost) return `Needs ${def.refineCost.toLocaleString()} spirit stones.`;
   for (const i of def.refineInputs) {
-    if (itemCount(state, i.itemId) < i.qty) return `Needs ${i.qty} ${ITEMS[i.itemId]?.name ?? i.itemId}.`;
+    if (haveForCost(state, i.itemId) < i.qty) return `Needs ${i.qty} ${ITEMS[i.itemId]?.name ?? i.itemId}.`;
   }
   return null;
 }
@@ -77,7 +77,7 @@ export function refineGu(ctx: GameContext, defId: string): boolean {
   const def = GU_BY_ID[defId];
 
   s.spiritStones -= def.refineCost;
-  for (const i of def.refineInputs) removeItem(s, i.itemId, i.qty);
+  for (const i of def.refineInputs) payCost(s, i.itemId, i.qty);
   s.gu.held.push({ uid: s.gu.nextUid++, defId, hungryDays: 0, fedTotal: 0, refinedAt: s.lastUpdate });
   s.gu.refined++;
   ctx.log(`${def.icon} You refine a ${def.name}. It is alive, and it is already hungry.`, 'realm');
@@ -128,8 +128,8 @@ export function tickGu(ctx: GameContext): void {
       const def = guDef(inst);
       if (!def) continue;
       const need = def.upkeep;
-      if (itemCount(s, need.itemId) >= need.qty) {
-        removeItem(s, need.itemId, need.qty);
+      if (haveForCost(s, need.itemId) >= need.qty) {
+        payCost(s, need.itemId, need.qty);
         inst.fedTotal += need.qty;
         if (inst.hungryDays > 0) report.fed.push(def.name);
         inst.hungryDays = 0;
@@ -157,7 +157,7 @@ export function tickGu(ctx: GameContext): void {
 export function daysOfFood(state: GameState, inst: GuInstance): number {
   const def = guDef(inst);
   if (!def) return 0;
-  return Math.floor(itemCount(state, def.upkeep.itemId) / def.upkeep.qty);
+  return Math.floor(haveForCost(state, def.upkeep.itemId) / def.upkeep.qty);
 }
 
 /** The whole daily bill, across everything you hold. */
@@ -168,5 +168,5 @@ export function dailyUpkeep(state: GameState): { itemId: string; qty: number; ha
     if (!def) continue;
     totals.set(def.upkeep.itemId, (totals.get(def.upkeep.itemId) ?? 0) + def.upkeep.qty);
   }
-  return [...totals].map(([itemId, qty]) => ({ itemId, qty, have: itemCount(state, itemId) }));
+  return [...totals].map(([itemId, qty]) => ({ itemId, qty, have: haveForCost(state, itemId) }));
 }

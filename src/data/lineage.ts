@@ -1,6 +1,6 @@
 import type { Modifier } from './types';
 
-// Master and Disciple (师徒). See docs/M11_SPEC.md §3.
+// Master and Disciple (师徒). See docs/SPEC.md (M11) §3.
 //
 // The genre's central relationship, and the one thing a cultivator cannot buy. A master gives you
 // a shortcut you did not earn and a debt you did. Disciples give the opposite: they cost you time,

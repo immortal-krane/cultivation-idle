@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ITEMS } from '../../data/items';
-import { REALMS } from '../../data/realms';
+import { realmTitle } from '../../data/realms';
 import type { EquipSlot, ItemCategory } from '../../data/types';
 import { MAX_REFINEMENT, REFINE_DROP_FROM, refineCost } from '../../data/crafting';
 import { isBreakthroughOnly } from '../../engine/systems/inventory';
@@ -85,7 +85,7 @@ export function BankPage() {
           weapon is wrong. */}
       {mismatch && <WeaponWarning mismatch={mismatch} />}
 
-      <section className="panel row wrap mb-4">
+      <section className="panel row wrap mb-4" style={{ alignItems: 'stretch' }}>
         {SLOTS.map((slot) => {
           const id = s.equipment[slot.id];
           return (
@@ -149,7 +149,7 @@ export function BankPage() {
                 <>
                   <ModifierList modifiers={sel.equip.modifiers} />
                   {sel.equip.attackSpeedSec && <span className="faint">Attack speed {sel.equip.attackSpeedSec}s</span>}
-                  <span className={s.player.realm < sel.equip.realmReq ? 'danger-text' : 'faint'}>Requires {REALMS[sel.equip.realmReq].name}</span>
+                  <span className={s.player.realm < sel.equip.realmReq ? 'danger-text' : 'faint'}>Requires {realmTitle(sel.equip.realmReq)}</span>
                 </>
               )}
               {sel.pill?.buff && (

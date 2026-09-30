@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ITEMS } from '../../data/items';
-import { REALMS } from '../../data/realms';
+import { realmTitle } from '../../data/realms';
 import { RIVAL_BY_ID } from '../../data/rivals';
 import { SECRET_REALM_BY_ID, SECRET_REALMS, SUPPLY_USES, type FloorType } from '../../data/secretRealms';
 import { MONSTERS } from '../../data/combat';
@@ -61,7 +61,7 @@ function SecretRealms() {
               <div className="kv detail-2">
                 <span>Cultivation cap</span>
                 <span>
-                  {REALMS[def.minRealm].name} – {REALMS[def.maxRealm].name}
+                  {realmTitle(def.minRealm)} – {realmTitle(def.maxRealm)}
                 </span>
                 <span>Floors</span>
                 <span>{def.floors}</span>
@@ -212,7 +212,7 @@ function WorldBoss() {
           <h3>
             {def.icon} {def.name}
           </h3>
-          <span className="tag">{REALMS[def.realm].name}</span>
+          <span className="tag">{realmTitle(def.realm)}</span>
         </div>
         <div className="muted">{def.description}</div>
         <Bar kind="hp" tall value={wb.hp} max={wb.maxHp} label={slain ? 'Slain' : `${fmt(wb.hp)} / ${fmt(wb.maxHp)}`} />

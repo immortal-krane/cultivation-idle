@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { PERKS, perkCost, VOLUNTARY_REALM_REQ, type PerkKind } from '../../data/legacy';
-import { REALMS, realmStageName } from '../../data/realms';
+import { realmStageName, realmTitle } from '../../data/realms';
 import {
   deathAge,
   effectiveLifespan,
@@ -38,7 +38,7 @@ export function LegacyPage() {
         subtitle="Every life ends. What the soul carries out of it. Dao Imprints, shapes every life that follows."
       />
 
-      <div className="grid mb-4">
+      <div className="grid mb-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))' }}>
         <section className="panel col">
           <h3>The Wheel</h3>
           {/* Imprints stay at every level: they are the currency this page spends, and a page that
@@ -54,7 +54,7 @@ export function LegacyPage() {
             <span>Current life</span>
             <span>{s.legacy.lives + 1}</span>
             <span>Highest realm, any life</span>
-            <span>{REALMS[Math.max(p.realm, s.legacy.highestRealm)].name}</span>
+            <span>{realmTitle(Math.max(p.realm, s.legacy.highestRealm))}</span>
           </div>
         </section>
 
@@ -89,7 +89,7 @@ export function LegacyPage() {
         </div>
         <span className="faint text-sm">
           Scatter your cultivation and be reborn. You lose your realm, items, sect standing and skills (unless perks preserve them).
-          Choosing the wheel earns full imprints; dying of old age earns 80%. Requires {REALMS[VOLUNTARY_REALM_REQ].name}.
+          Choosing the wheel earns full imprints; dying of old age earns 80%. Requires {realmTitle(VOLUNTARY_REALM_REQ)}.
         </span>
         <ConfirmButton
           className="danger"

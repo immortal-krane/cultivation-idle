@@ -43,7 +43,7 @@ async function sideways(page: Page): Promise<{ over: number; culprit: string }> 
     const padRight = parseFloat(getComputedStyle(main).paddingRight) || 0;
     const limit = box.right - padRight + 1;
     let worst: HTMLElement | null = null;
-    let worstRight = limit;
+    let worstOver = 0;
     for (const el of main.querySelectorAll<HTMLElement>('*')) {
       // A horizontally scrolling strip is allowed to be wider than the screen: that is what it is for.
       if (el.closest('.tabs, [data-scroll-x]')) continue;
@@ -52,9 +52,18 @@ async function sideways(page: Page): Promise<{ over: number; culprit: string }> 
       // Inside an SVG, the SVG clips it: the painted meridian chart is a 1536-unit image of which
       // the body map shows a 496-unit window, and its bounding box reports the whole painting.
       if (el.ownerSVGElement) continue;
+      // A full-bleed band (a page's painted header) runs through the padding to the page's own
+      // edge on purpose; past that edge is still too wide.
+      const edge = el.closest('[data-bleed]') ? box.right + 1 : limit;
       const r = el.getBoundingClientRect();
-      if (r.width > 0 && r.right > worstRight) {
-        worstRight = r.right;
+      // What shows, not what is laid out: a box that clips its contents (the world map, round its
+      // drifting mist) is as far as they can reach.
+      let right = r.right;
+      for (let up = el.parentElement; up && up !== main; up = up.parentElement) {
+        if (/hidden|clip/.test(getComputedStyle(up).overflowX)) right = Math.min(right, up.getBoundingClientRect().right);
+      }
+      if (r.width > 0 && right - edge > worstOver) {
+        worstOver = right - edge;
         worst = el;
       }
     }
@@ -62,7 +71,7 @@ async function sideways(page: Page): Promise<{ over: number; culprit: string }> 
       document.documentElement.scrollWidth - document.documentElement.clientWidth,
       main.scrollWidth - main.clientWidth,
     );
-    const over = Math.max(scrolls, Math.round(worstRight - limit));
+    const over = Math.max(scrolls, Math.round(worstOver));
     if (over <= 1) return { over: 0, culprit: '' };
     const describe = (el: HTMLElement | null) =>
       el ? `<${el.tagName.toLowerCase()} class="${String(el.className)}"> "${(el.textContent ?? '').slice(0, 40).replace(/\s+/g, ' ')}"` : '(none found)';

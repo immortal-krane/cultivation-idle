@@ -17,7 +17,7 @@ import { roomLevel } from './abode';
 import { addItem, itemCount, removeItem } from './inventory';
 import { gainSkillXp, skillLevel } from './skills';
 
-// Beast Taming. See docs/M6_SPEC.md §2.
+// Beast Taming. See docs/SPEC.md (M6) §2.
 
 export function incubatorCount(state: GameState): number {
   return Math.min(state.beasts.incubators.length, roomLevel(state, 'beastPen'));

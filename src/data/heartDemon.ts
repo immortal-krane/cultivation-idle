@@ -1,4 +1,4 @@
-// Heart Demon Trials (心魔劫). See docs/M13_SPEC.md §4.
+// Heart Demon Trials (心魔劫). See docs/SPEC.md (M13) §4.
 //
 // At each realm the mind is asked whether it deserves what the body is about to take. The trial is
 // not a fight: it quotes your own history back at you, and you answer it with the Dao Heart and the

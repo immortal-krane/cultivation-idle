@@ -4,7 +4,7 @@ import { angleDelta, cameraAt, clampOrbit, DIST_MAX, PITCH_MIN, RUN, startAt, st
 import { LAND, landFor } from './regions';
 import { CLEARING, clearingHeight, HALF, heightAt, scatter, slopeAt, WALK_RADIUS } from './terrain';
 
-/** The walking mode's rules, without a screen (docs/M19_SPEC.md). */
+/** The walking mode's rules, without a screen (docs/SPEC.md (M19)). */
 
 const still: Held = { forward: 0, right: 0, sprint: false, jump: false };
 const ground = (id: string): Ground => {

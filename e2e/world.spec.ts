@@ -206,11 +206,26 @@ test.describe('the world', () => {
   test('the market is where goods are sold', async ({ page }) => {
     await openPlace(page, saveIn('azureFoothills'), /^Cloudrest Town/);
     await page.getByRole('tab', { name: 'Sell what you carry' }).click();
-    const row = page.locator('.stall-row').first();
-    await expect(row).toBeVisible();
+    const first = page.locator('.stall-row').first();
+    await expect(first).toBeVisible();
     const before = await page.getByText(STONES).first().innerText();
-    await row.getByRole('button', { name: /^Sell one / }).click();
+    // The item, followed by name: after a sale the list re-sorts by what each stack is worth.
+    const opener = first.getByRole('button', { name: /: choose how many$/ });
+    const name = (await opener.getAttribute('aria-label'))!.replace(/^Sell (.+): choose how many$/, '$1');
+    const row = page.locator('.stall-row').filter({ has: page.getByRole('button', { name: `Sell ${name}: choose how many` }) });
+    // The count as shown: "×90", or "×4.0K" for a big stack, which is only read as "more than three".
+    const shown = await row.locator('.faint').first().innerText();
+    const held = /[KMB]/.test(shown) ? Infinity : Number(shown.replace(/[^\d]/g, ''));
+    // How many is picked on a slider (or typed beside it), starting at one.
+    await opener.click();
+    const count = row.getByRole('spinbutton');
+    await expect(count).toHaveValue('1');
+    const pick = Math.min(3, held);
+    await count.fill(String(pick));
+    await row.getByRole('button', { name: new RegExp(`^Sell ${pick} for`) }).click();
     await expect(page.getByText(STONES).first()).not.toHaveText(before);
+    // Exactly that many left the stack.
+    if (pick < held && Number.isFinite(held)) await expect(row.locator('.faint').first()).toHaveText(`×${(held - pick).toLocaleString()}`);
   });
 
   test('the auction hall is a venue of the towns that have one', async ({ page }) => {

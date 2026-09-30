@@ -1,4 +1,4 @@
-// Pill resistance (抗药性). See docs/M13_SPEC.md §1.
+// Pill resistance (抗药性). See docs/SPEC.md (M13) §1.
 //
 // The genre's rule: leaning on pills stops working. A body that has seen the same medicine a
 // hundred times stops answering it, and the only cure is to stop, or to purge.

@@ -15,10 +15,10 @@ import { createCharacter, type CharacterOptions } from './systems/character';
 import { forceAdvance, guideQi, setPace, setRoute, tickCirculation, type GuideResult } from './systems/circulation';
 import { isPathAwakened, newCombatState, startDungeon, tickCombat } from './systems/combat';
 import { attemptBreakthrough, tickCultivation, type BreakthroughOutcome } from './systems/cultivation';
-import { attemptDaoBreakthrough, tickContemplation, tickDaos } from './systems/dao';
+import { attemptDaoBreakthrough, attemptUniqueBreakthrough, takeUniqueDao, tickContemplation, tickDaos, tickUniqueComprehension, uniqueDaoDef } from './systems/dao';
 import { attemptBreach, cancelAssault, startAssault } from './systems/gates';
 import { dismissOpportunity, expireOpportunities, resolveOpportunity, tickOpportunities, type OpportunityResult } from './systems/opportunities';
-import { attemptTrial, beginForging, canTemper, tickTempering } from './systems/physique';
+import { abandonBody, attemptTrial, beginForging, canTemper, fuseBodies, tickTempering } from './systems/physique';
 import { equipItem, readManual, sellItem, setTalismanSlot, unequipSlot, useItem } from './systems/inventory';
 import type { FireMode } from '../data/crafting';
 import type { ToolKind } from '../data/types';
@@ -44,7 +44,7 @@ import { relocate, upgradeRoom } from './systems/abode';
 import { feedBeast, placeEgg, releaseBeast, removeEgg, setCompanion, tickBeasts } from './systems/beasts';
 import { attuneMansion, rerollFortune } from './systems/divination';
 import { consign, passLot, placeBid, tickAuction, type BidResult } from './systems/auction';
-import { emerge, enterSeclusion, inSeclusion, tickSeclusion, type EmergeReport } from './systems/seclusion';
+import { emerge, enterSeclusion, faceWall, inSeclusion, tickSeclusion, type EmergeReport } from './systems/seclusion';
 import {
   askGuidance,
   callFavour,
@@ -278,6 +278,7 @@ export class Game implements GameContext {
     if (s.action?.type === 'skill') tickSkill(this, dt);
     else if (s.action?.type === 'combat' || s.action?.type === 'dungeon') tickCombat(this, dt);
     else if (s.action?.type === 'contemplate') tickContemplation(this, dt);
+    else if (s.action?.type === 'comprehendUnique') tickUniqueComprehension(this, dt);
     else if (s.action?.type === 'temper') tickTempering(this, dt);
     s.playSec += dt;
   }
@@ -451,6 +452,31 @@ export class Game implements GameContext {
     this.stopCombat();
     this.state.action = { type: 'meditate' };
     this.commit();
+  }
+
+  /** Take a unique Dao as your own, for this life (data/daos.ts). */
+  takeUniqueDao(id: string): boolean {
+    const ok = takeUniqueDao(this, id);
+    this.commit();
+    return ok;
+  }
+
+  /** Sit in comprehension of your own Dao. */
+  comprehendUnique(): void {
+    if (this.sealedIn()) return;
+    const def = uniqueDaoDef(this.state);
+    if (!def) return;
+    this.stopCombat();
+    this.state.action = { type: 'comprehendUnique' };
+    this.log(`You sit in comprehension of the ${def.name}.`, 'info');
+    this.commit();
+  }
+
+  attemptUniqueBreakthrough(): boolean | null {
+    const r = attemptUniqueBreakthrough(this);
+    this.commit();
+    this.save();
+    return r;
   }
 
   contemplate(daoId: DaoId): void {
@@ -686,15 +712,32 @@ export class Game implements GameContext {
     return result;
   }
 
-  // Acquired physiques
+  // Acquired physiques (data/physiques.ts): several bodies at once, one tempered at a time.
   beginForging(physiqueId: string): void {
     if (this.sealedIn()) return;
     beginForging(this, physiqueId);
     this.commit();
   }
 
-  temper(): void {
+  /** Fuse two bodies at Grade 3 into one rare body, one a life (data/physiques.ts). */
+  fuseBodies(id: string): boolean {
+    const ok = fuseBodies(this, id);
+    this.commit();
+    return ok;
+  }
+
+  abandonBody(physiqueId: string): void {
+    abandonBody(this, physiqueId);
+    this.commit();
+  }
+
+  /** Temper a body: the one named, which becomes the one in focus, or the one already in focus. */
+  temper(physiqueId?: string): void {
     if (this.sealedIn()) return;
+    if (physiqueId && physiqueId !== this.state.physique.focus && !beginForging(this, physiqueId)) {
+      this.emit();
+      return;
+    }
     const check = canTemper(this);
     if (!check.ok) {
       this.log(`Cannot temper: ${check.reason}.`, 'warning');
@@ -706,8 +749,8 @@ export class Game implements GameContext {
     this.commit();
   }
 
-  attemptTrial(): boolean | null {
-    const result = attemptTrial(this);
+  attemptTrial(physiqueId?: string): boolean | null {
+    const result = attemptTrial(this, physiqueId ?? this.state.physique.focus);
     this.commit();
     this.save();
     return result;
@@ -868,7 +911,7 @@ export class Game implements GameContext {
   }
 
   // Beast taming
-  // ── Gu cultivation (docs/M15_SPEC.md §2) ─────────────────────
+  // ── Gu cultivation (docs/SPEC.md (M15) §2) ─────────────────────
   refineGu(defId: string): boolean {
     const ok = refineGu(this, defId);
     this.commit();
@@ -880,14 +923,14 @@ export class Game implements GameContext {
     this.commit();
   }
 
-  // ── The region map (docs/M15_SPEC.md §1) ─────────────────────
+  // ── The region map (docs/SPEC.md (M15) §1) ─────────────────────
   travelTo(regionId: string): boolean {
     const ok = travelTo(this, regionId);
     this.commit();
     return ok;
   }
 
-  // ── Walking a region (docs/M19_SPEC.md, M19.5) ───────────────
+  // ── Walking a region (docs/SPEC.md (M19), M19.5) ───────────────
   gatherSpot(regionId: string, spot: number): { itemId: string; qty: number }[] | null {
     const got = gatherSpot(this, regionId, spot);
     if (got) this.save();
@@ -909,7 +952,7 @@ export class Game implements GameContext {
     return ok;
   }
 
-  // ── Hunting by hand (docs/M19_SPEC.md, M19.6) ────────────────
+  // ── Hunting by hand (docs/SPEC.md (M19), M19.6) ────────────────
   // Blows are frequent, so they change the state without saving; a kill saves.
   huntStrike(monsterId: string, burst = false): HandBlow | null {
     const r = huntStrike(this, monsterId, burst);
@@ -931,14 +974,14 @@ export class Game implements GameContext {
     return r;
   }
 
-  // ── Spirit vein territory (docs/M13_SPEC.md §5) ──────────────
+  // ── Spirit vein territory (docs/SPEC.md (M13) §5) ──────────────
   assaultVein(veinId: string): AssaultResult | null {
     const r = assaultVein(this, veinId);
     this.commit();
     return r;
   }
 
-  // ── The Ranking Stele (docs/M13_SPEC.md §2 and §3) ───────────
+  // ── The Ranking Stele (docs/SPEC.md (M13) §2 and §3) ───────────
   challengeRival(rivalId: string, stake: StakeKind): DuelOutcome | null {
     const r = challenge(this, rivalId, stake);
     this.commit();
@@ -951,14 +994,14 @@ export class Game implements GameContext {
     return r;
   }
 
-  // ── Pill resistance (docs/M13_SPEC.md §1) ────────────────────
+  // ── Pill resistance (docs/SPEC.md (M13) §1) ────────────────────
   purgeResistance(): string | null {
     const r = purge(this);
     this.commit();
     return r;
   }
 
-  // ── Master and Disciple (docs/M11_SPEC.md §3) ────────────────
+  // ── Master and Disciple (docs/SPEC.md (M11) §3) ────────────────
   takeMaster(masterId: string): boolean {
     const ok = takeMaster(this, masterId);
     this.commit();
@@ -999,16 +1042,24 @@ export class Game implements GameContext {
     this.commit();
   }
 
-  // ── Spiritual Sense (docs/M11_SPEC.md §2) ────────────────────
+  // ── Spiritual Sense (docs/SPEC.md (M11) §2) ────────────────────
   temperSense(): boolean {
     const ok = temperSense(this);
     this.commit();
     return ok;
   }
 
-  // ── Closed-Door Seclusion (docs/M11_SPEC.md §1) ──────────────
+  // ── Closed-Door Seclusion (docs/SPEC.md (M11) §1) ──────────────
   beginSeclusion(termId: string): boolean {
     const ok = enterSeclusion(this, termId);
+    this.commit();
+    return ok;
+  }
+
+  /** Facing the Wall (data/seclusion.ts): a sealed term that returns karma to nothing. */
+  faceWall(): boolean {
+    if (isTravelling(this.state)) return this.sealedIn() && false;
+    const ok = faceWall(this);
     this.commit();
     return ok;
   }
@@ -1054,7 +1105,7 @@ export class Game implements GameContext {
     return ok;
   }
 
-  // ── The Auction House (docs/M10_SPEC.md) ─────────────────────
+  // ── The Auction House (docs/SPEC.md (M10)) ─────────────────────
   bidOnLot(uid: number, amount: number): BidResult | null {
     const r = placeBid(this, uid, amount);
     this.commit();
@@ -1073,7 +1124,7 @@ export class Game implements GameContext {
     return ok;
   }
 
-  // ── Heaven and Earth Treasures (docs/M9_SPEC.md §1) ──────────
+  // ── Heaven and Earth Treasures (docs/SPEC.md (M9) §1) ──────────
   subdueTreasure(uid: number): SubdueResult | null {
     const r = subdue(this, uid, () => nextFloat(this.state.rng));
     this.commit();
@@ -1097,7 +1148,7 @@ export class Game implements GameContext {
     return ok;
   }
 
-  // ── Your own sect (docs/M9_SPEC.md §2) ───────────────────────
+  // ── Your own sect (docs/SPEC.md (M9) §2) ───────────────────────
   foundOwnSect(name: string, alignment: Alignment, specialty: string): boolean {
     const ok = foundSect(this, name, alignment, specialty, Date.now());
     this.commit();

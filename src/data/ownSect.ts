@@ -1,6 +1,6 @@
 import type { ItemQty, Modifier, RootGrade } from './types';
 
-// Founding your own sect, unlocked at Nascent Soul. See docs/M9_SPEC.md §2.
+// Founding your own sect, unlocked at Nascent Soul. See docs/SPEC.md (M9) §2.
 
 /** The realm index you must reach before the old sects will take you seriously. */
 export const FOUND_REALM_REQ = 4; // Nascent Soul

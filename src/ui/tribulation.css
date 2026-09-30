@@ -237,7 +237,7 @@
 .trib-demon-duel .vs { color: var(--text-dim); }
 .trib-status { margin: 0; min-height: 2.8em; text-align: center; font-size: var(--text-base); line-height: 1.4; }
 .mood-triumph .trib-status,
-.mood-defeat .trib-status { font-family: var(--font-title); font-size: var(--text-lg); }
+.mood-defeat .trib-status { font-style: italic; font-size: var(--text-lg); }
 .trib-actions { justify-content: center; }
 .trib-actions button { min-width: 140px; }
 

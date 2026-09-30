@@ -31,6 +31,9 @@ In development the engine is exposed as `window.game` for debugging.
 | `npm run contrast` | WCAG AA check on every colour pair in the palette |
 | `npm run a11y` | axe against a real build, desktop and phone |
 | `npm run balance` | headless progression sim → `docs/BALANCE_REPORT.md` |
+| `npm run pacing` | a newcomer bot's first six hours → `docs/PACING_REPORT.md` |
+| `npm run prompts` | write the art prompts in `art/` from the game's data |
+| `npm run fonts` | cut the brush face to the Chinese characters the game uses |
 | `npm run icons` | app icons and the title lockup from the SVG masters |
 | `npm run headers` | check the deployed site's security headers |
 | `npm run build:itch` | the separate itch.io build, guarded and zipped |
@@ -40,42 +43,15 @@ In development the engine is exposed as `window.game` for debugging.
 
 ## Documentation
 
-**Start here**
-
 | Doc | What it covers |
 | --- | --- |
-| [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md) | The design document and the milestone roadmap |
+| [docs/SPEC.md](docs/SPEC.md) | Everything written about the game, in one file: the design, every milestone (M1 to M19), the redesign, deploying, cloud accounts, fonts, compliance, itch.io, and the ideas not built yet |
 | [DESIGN.md](DESIGN.md) | Interface house rules, and the patterns banned on sight |
 | [GATES.md](GATES.md) | Every quality gate, with the command that proves each one |
+| [SECURITY.md](SECURITY.md) | What protects the account and the save |
+| [art/](art/README.md) | The art masters, and the prompts for the art still to make (written by `npm run prompts`) |
 
-**Shipping it**
-
-| Doc | What it covers |
-| --- | --- |
-| [docs/DEPLOY.md](docs/DEPLOY.md) | The web build, Cloudflare Pages, Supabase URLs, custom domains |
-| [docs/ITCH.md](docs/ITCH.md) | The separate itch.io build and page |
-| [docs/ACCOUNTS_SETUP.md](docs/ACCOUNTS_SETUP.md) | One-time Supabase setup |
-| [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | Privacy, security headers, accessibility posture |
-| [docs/FONTS.md](docs/FONTS.md) | The font stack, and how to self-host one if you want to |
-| [art/](art/README.md) | The image prompts (MONSTER-, PORTRAIT- and WORLD-PROMPTS.txt, written by `npm run prompts`) and the art masters |
-
-**What was built, and why**
-
-[docs/IDEAS.md](docs/IDEAS.md) holds the researched genre ideas and where each one came from — all of
-them are now built. The specs below are the record of each milestone.
-
-| | |
-| --- | --- |
-| [M1](docs/M1_SPEC.md) · [M1.5](docs/M1_5_SPEC.md) | Qi circulation, stages, tribulations, Dao, acupoints, opportunities |
-| [M2](docs/M2_SPEC.md) · [M3](docs/M3_SPEC.md) | The artisan skills; the combat paths, techniques and dungeons |
-| [M4](docs/M4_SPEC.md) · [M5](docs/M5_SPEC.md) | Sects, rivals and karma; secret realms, world bosses, sect wars |
-| [M6](docs/M6_SPEC.md) · [M7](docs/M7_SPEC.md) | Cave abode, beasts, puppets, divination; lifespan, rebirth, balance |
-| [M8](docs/M8_SPEC.md) · [M9](docs/M9_SPEC.md) | Art, audio, phone layout, release; treasures and founding a sect |
-| [M10](docs/M10_SPEC.md) · [M11](docs/M11_SPEC.md) | The auction house; seclusion, spiritual sense, master and disciple |
-| [M12](docs/M12_SPEC.md) · [M13](docs/M13_SPEC.md) | Several cultivators per account; pill resistance, the stele, duels, heart demons, spirit veins |
-| [M14](docs/M14_SPEC.md) · [M15](docs/M15_SPEC.md) | The Dao percentage rework and modifications; the region map and Gu |
-| [M16](docs/M16_SPEC.md) · [M17](docs/M17_SPEC.md) | Weapon styles and capped-skill banking; the martial paths becoming the styles |
-| [M18](docs/M18_SPEC.md) | The title screen and its backdrop, choosing a cultivator, and two paths that were not working |
+`docs/BALANCE_REPORT.md` and `docs/PACING_REPORT.md` are written by `npm run balance` and `npm run pacing`.
 
 ## Releasing
 
@@ -86,7 +62,7 @@ build's, so they can sit at different versions indefinitely.
 | --- | --- | --- |
 | Ship | `npm run deploy` (or drag `dist`) | `npm run itch-push` |
 | Verify after | `npm run headers` | open the page and play it |
-| Guide | [DEPLOY.md](docs/DEPLOY.md) | [ITCH.md](docs/ITCH.md) |
+| Guide | docs/SPEC.md, "Deploying" | docs/SPEC.md, "Publishing on itch.io" |
 
 Run `npm run verify` before either.
 
@@ -110,6 +86,7 @@ src/
     systems/     One file per system
     save.ts      Versioned saves, migrations, import/export
   ui/          React pages and components
+  world3d/     The third-person walk and hunt (react-three-fiber), lazy-loaded
   platform/    Supabase session, the character roster, device settings
 art/           Image masters. Never generated; never shipped directly
 scripts/       Build guards, checks and generators
@@ -132,8 +109,9 @@ Changing the shape of `GameState` means bumping `SAVE_VERSION` and adding a migr
 
 ## Status
 
-All milestones **M0 through M17** are built, and every idea in `docs/IDEAS.md` is implemented.
-Save version **19**.
+All milestones **M1 through M19** are built, including the third-person walking mode, and the ink-wash
+redesign has been rolled out across every page. Every tier of `docs/SPEC.md ("Ideas from the genre")`
+is implemented. Save version **22**.
 
 The quality bar is not a matter of opinion: `GATES.md` lists every gate with the command that proves
 it, and all of them are currently met. Run `npm run verify` before believing otherwise.

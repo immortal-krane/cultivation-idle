@@ -1,7 +1,7 @@
 import { guUnlocked } from '../engine/systems/gu';
 import type { GameState } from '../engine/state';
 import { FOUND_REALM_REQ } from './ownSect';
-import { realmStageName } from './realms';
+import { realmStageName, realmTitle } from './realms';
 import { SKILLS } from './skills';
 import type { SkillId } from './types';
 
@@ -169,7 +169,7 @@ export const UNLOCKS: Unlock[] = [
     key: 'meridians',
     name: 'Meridians',
     when: realm(1),
-    requirement: 'Reach Qi Refining',
+    requirement: `Reach ${realmTitle(1)}`,
     blurb: 'The channels qi moves through, and the acupoints along them. Opening one is permanent.',
     first: 'Open your first acupoint. They get costlier, so early ones are the best value you will ever get.',
   },
@@ -178,14 +178,14 @@ export const UNLOCKS: Unlock[] = [
     needs: ['combat'],
     name: 'Techniques',
     when: realm(1),
-    requirement: 'Reach Qi Refining',
+    requirement: `Reach ${realmTitle(1)}`,
     blurb: 'What you actually do in a fight. Four go into your loadout at a time.',
     first: 'Put a technique in each of your four slots before your next fight.',
   },
   profession(
     'mining',
     realm(1),
-    'Reach Qi Refining',
+    `Reach ${realmTitle(1)}`,
     'Ore and spirit stone shards, straight out of the rock.',
     'Mine Spirit Copper. Forging will want all of it later.',
   ),
@@ -193,7 +193,7 @@ export const UNLOCKS: Unlock[] = [
     key: 'world',
     name: 'The World',
     when: realm(1),
-    requirement: 'Reach Qi Refining',
+    requirement: `Reach ${realmTitle(1)}`,
     blurb: 'The map, the towns on it, and everything the calendar is doing to your luck today.',
     first: 'Travel to the nearest town and look at what its market sells.',
   },
@@ -282,14 +282,14 @@ export const UNLOCKS: Unlock[] = [
   profession(
     'woodcutting',
     realm(2),
-    'Reach Foundation Establishment',
+    `Reach ${realmTitle(2)}`,
     'Spirit wood, for talismans, puppets and everything with a handle.',
     'Fell whatever your level allows and stockpile it. Two later professions eat it.',
   ),
   profession(
     'forging',
     realm(2),
-    'Reach Foundation Establishment',
+    `Reach ${realmTitle(2)}`,
     'Weapons and armour, made rather than bought. Better than anything on a shelf.',
     'Forge a weapon one tier above what you are holding.',
     ['skill:mining'],
@@ -298,7 +298,7 @@ export const UNLOCKS: Unlock[] = [
     key: 'treasures',
     name: 'Treasures',
     when: realm(2),
-    requirement: 'Reach Foundation Establishment',
+    requirement: `Reach ${realmTitle(2)}`,
     blurb: 'Heaven and Earth treasures: rare, willful, and useless until you subdue them.',
     first: 'Subdue whatever you are holding before you try to use it.',
   },
@@ -347,7 +347,7 @@ export const UNLOCKS: Unlock[] = [
   profession(
     'talismans',
     realm(3),
-    'Reach Core Formation',
+    `Reach ${realmTitle(3)}`,
     'Paper talismans: single-use, powerful, and the answer to a fight you would otherwise lose.',
     'Make a stack before a dungeon rather than after one.',
     ['skill:woodcutting'],
@@ -355,28 +355,28 @@ export const UNLOCKS: Unlock[] = [
   profession(
     'beastTaming',
     realm(3),
-    'Reach Core Formation',
+    `Reach ${realmTitle(3)}`,
     'Eggs, incubators and spirit beasts that fight beside you.',
     'Put an egg in every incubator you own. They hatch while you are away.',
   ),
   profession(
     'formations',
     realm(3),
-    'Reach Core Formation',
+    `Reach ${realmTitle(3)}`,
     'Arrays you place around yourself or your abode, each one a standing modifier.',
     'Slot a formation in your abode first. That one runs permanently.',
   ),
   profession(
     'divination',
     realm(3),
-    'Reach Core Formation',
+    `Reach ${realmTitle(3)}`,
     'Reading fate. Tells you what the day is good for before you spend it.',
     'Read the day before you attempt a breakthrough, not after.',
   ),
   profession(
     'puppetry',
     realm(3),
-    'Reach Core Formation',
+    `Reach ${realmTitle(3)}`,
     'Building things that act on your behalf. Expensive, and they do not tire.',
     'Build the cheapest puppet and see what it does with a day.',
     ['skill:woodcutting'],
@@ -386,7 +386,7 @@ export const UNLOCKS: Unlock[] = [
     needs: ['cultivation'],
     name: 'Legacy',
     when: (s) => s.legacy.lives > 0 || s.player.realm >= 3,
-    requirement: 'Reach Core Formation',
+    requirement: `Reach ${realmTitle(3)}`,
     blurb: 'What carries past death. Dao Imprints buy permanent advantages for every life after this one.',
     first: 'Read the perks now so you know what this life is earning towards.',
   },

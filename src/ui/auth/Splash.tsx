@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { SealLogo } from '../art/Art';
+import { BrandRoundel } from '../art/Art';
 
 /**
  * The screen between deciding to play and playing.
@@ -38,7 +38,7 @@ export function SessionSplash({ text }: { text: string }) {
     <div className="auth">
       <div className="splash" role="status" aria-live="polite">
         <div className="splash-seal">
-          <SealLogo size={104} />
+          <BrandRoundel size={104} label="Ascendant Dao" />
           <span className="splash-ring" aria-hidden="true" />
         </div>
         <p className="splash-text">{line}</p>

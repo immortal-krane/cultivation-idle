@@ -10,7 +10,7 @@ import { FLOAT_SEC, foeSize, type Float, type HuntField } from './hunting';
 import type { Walker } from './walker';
 
 /**
- * The hunt, drawn (docs/M19_SPEC.md, M19.6). The monsters are their painted portraits standing in
+ * The hunt, drawn (docs/SPEC.md (M19), M19.6). The monsters are their painted portraits standing in
  * the world as cut-outs that turn to face you, as the plan always said they would be until there
  * are models. Under one winding up to strike, a red ring fills: that is the moment to step away.
  * Over one that is hurt, its health. Off whoever was hit, the number.

@@ -3,7 +3,7 @@ import { ITEMS } from '../../data/items';
 import { TIERS, type DishEntry, type SettlementDef, type StallEntry, type TeaDef } from '../../data/settlements';
 import { itemCount } from '../../engine/systems/inventory';
 import { menuHere, stallsHere, teasHere } from '../../engine/systems/settlement';
-import { ModifierList } from '../components';
+import { AmountSlider, ModifierList } from '../components';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
 import './world.css';
@@ -103,6 +103,8 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
 function SellList() {
   const game = useGame();
   const s = game.state;
+  // One row open at a time, with its amount: pressing Sell on another row moves the slider there.
+  const [open, setOpen] = useState<{ id: string; qty: number } | null>(null);
   const carried = Object.entries(s.bank)
     .filter(([id, qty]) => qty > 0 && (ITEMS[id]?.sellPrice ?? 0) > 0)
     .sort((a, b) => (ITEMS[b[0]].sellPrice * b[1]) - (ITEMS[a[0]].sellPrice * a[1]));
@@ -113,20 +115,42 @@ function SellList() {
     <div className="col stack-1">
       {carried.map(([id, qty]) => {
         const item = ITEMS[id];
+        const isOpen = open?.id === id;
+        const amount = open && open.id === id ? Math.min(open.qty, qty) : 1;
         return (
-          <div key={id} className="spread wrap stall-row">
-            <span title={item.description}>
-              {item.icon} {item.name} <span className="faint text-xs">×{fmt(qty)}</span>
-            </span>
-            <span className="row">
-              <span className="gold">💠 {fmt(item.sellPrice)} each</span>
-              <button className="small" aria-label={`Sell one ${item.name}`} onClick={() => game.sellGoods(id, 1)}>
-                Sell 1
-              </button>
-              <button className="small" aria-label={`Sell all ${item.name}`} onClick={() => game.sellGoods(id, qty)}>
-                Sell all ({fmt(item.sellPrice * qty)})
-              </button>
-            </span>
+          <div key={id} className="stall-row">
+            <div className="spread wrap">
+              <span title={item.description}>
+                {item.icon} {item.name} <span className="faint text-xs">×{fmt(qty)}</span>
+              </span>
+              <span className="row">
+                <span className="gold">💠 {fmt(item.sellPrice)} each</span>
+                <button
+                  className="small"
+                  aria-expanded={isOpen}
+                  aria-label={`Sell ${item.name}: choose how many`}
+                  onClick={() => setOpen(isOpen ? null : { id, qty: 1 })}
+                >
+                  {isOpen ? 'Close' : 'Sell…'}
+                </button>
+              </span>
+            </div>
+            {/* How many, on a slider: from one to everything you carry. It starts at one, so a
+                valuable stack is never sold whole by a slip. */}
+            {isOpen && (
+              <div className="sell-amount">
+                <AmountSlider value={amount} max={qty} onChange={(n) => setOpen({ id, qty: n })} label={`How many ${item.name} to sell`} />
+                <button
+                  className="primary small"
+                  onClick={() => {
+                    game.sellGoods(id, amount);
+                    setOpen(amount >= qty ? null : { id, qty: 1 });
+                  }}
+                >
+                  Sell {fmt(amount)} for 💠 {fmt(item.sellPrice * amount)}
+                </button>
+              </div>
+            )}
           </div>
         );
       })}

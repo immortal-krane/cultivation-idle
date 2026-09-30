@@ -1,7 +1,7 @@
 import { WALK_RADIUS } from './terrain';
 
 /**
- * How the cultivator moves, and where the camera sits (docs/M19_SPEC.md).
+ * How the cultivator moves, and where the camera sits (docs/SPEC.md (M19)).
  *
  * Pure functions of the last state, the keys held and the time passed, so the rules are tested
  * without a screen and the scene only has to draw what they say. Movement is relative to the

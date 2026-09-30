@@ -1,6 +1,7 @@
+import { haveForCost } from '../../engine/systems/inventory';
 import { ITEMS } from '../../data/items';
-import { REALMS } from '../../data/realms';
-import { actionsForSkill, SKILLS, CAPPED_XP_RATE } from '../../data/skills';
+import { REALMS, realmTitle } from '../../data/realms';
+import { actionsForSkill, SKILLS, CAPPED_XP_RATE, nextSkillTitle, skillTitle } from '../../data/skills';
 import type { SkillActionDef, SkillId } from '../../data/types';
 import { bonusChance, canPerform, comprehension, effectiveInterval, skillCap, skillLevel } from '../../engine/systems/skills';
 import { levelProgress, MAX_COMPREHENSION, xpForLevel } from '../../engine/xp';
@@ -8,6 +9,7 @@ import { Bar, ItemQty, PageHeader } from '../components';
 import { fmt, fmtInt, pct } from '../format';
 import { useGame } from '../useGame';
 import { SkillGlyph } from '../art/Art';
+import { skillArt } from '../art/gameArt';
 import { isQualitySkill } from '../../engine/systems/crafting';
 import { CraftingSetup, FarmPanel, FormationSlots, QualityPreview } from './ArtisanPanels';
 import { BeastPanel, DivinationPanel, PuppetPanel } from './M6Panels';
@@ -24,21 +26,35 @@ export function SkillPage({ skill }: { skill: SkillId }) {
 
   return (
     <div>
-      <PageHeader icon={<SkillGlyph id={skill} size={32} />} title={def.name} subtitle={def.description} />
+      {/* The profession's painted icon beside its seal, once it has been made (art/skills); until
+          then the seal stands alone, as on every other page. */}
+      <PageHeader
+        emblem={!!skillArt(skill)}
+        icon={skillArt(skill) ? <img className="skill-art" src={skillArt(skill)} alt="" /> : <SkillGlyph id={skill} size={32} />}
+        title={def.name}
+        subtitle={def.description}
+      />
 
       <section className="panel col mb-4">
         <div className="spread">
           <strong>
             Level {level} <span className="faint">/ {cap}</span>
+            {/* The title the level carries, and the next one up. */}
+            <span className="gold skill-title"> · {skillTitle(skill, level)}</span>
           </strong>
           <span className="muted detail-2">
             {capped ? `${fmtInt(xp)} xp (banked)` : `${fmtInt(xp)} / ${fmtInt(xpForLevel(level + 1))} xp`}
           </span>
         </div>
         <Bar value={capped ? 1 : levelProgress(xp, cap)} max={1} kind="gold" />
+        {nextSkillTitle(skill, level) && (
+          <div className="faint text-xs">
+            {nextSkillTitle(skill, level)!.title} at level {nextSkillTitle(skill, level)!.level}
+          </div>
+        )}
         {capped && nextRealm && (
           <div className="warning-text text-sm">
-            Your realm limits your comprehension. Reach {nextRealm.name} to raise the cap to {nextRealm.skillCap}. Until
+            Your realm limits your comprehension. Reach {realmTitle(nextRealm.index)} to raise the cap to {nextRealm.skillCap}. Until
             then this skill banks only {Math.round(CAPPED_XP_RATE * 100)}% of what it earns.
           </div>
         )}
@@ -159,7 +175,7 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
         </div>
         <div className="faint">
           Level {a.level}
-          {a.realmReq !== undefined && ` · ${REALMS[a.realmReq].name}`}
+          {a.realmReq !== undefined && ` · ${realmTitle(a.realmReq)}`}
         </div>
       </div>
     );
@@ -193,7 +209,7 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
       {a.inputs.length > 0 && (
         <div>
           {a.inputs.map((i) => (
-            <ItemQty key={i.itemId} itemId={i.itemId} qty={i.qty} have={s.bank[i.itemId] ?? 0} />
+            <ItemQty key={i.itemId} itemId={i.itemId} qty={i.qty} have={haveForCost(s, i.itemId)} />
           ))}
         </div>
       )}

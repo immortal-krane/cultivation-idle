@@ -85,6 +85,16 @@ test.describe('the tribulation', () => {
 
     const status = scene.getByRole('status');
     await expect(status).toContainText('Dark clouds gather');
+    // Every line the storm announces, kept as it is said. The storm plays on in real time while
+    // the audit below runs, and on a loaded machine the audit outlasted the pill's line: checking
+    // what was said, rather than what is showing at that instant, is the thing that matters.
+    await page.evaluate(() => {
+      const el = document.querySelector('.trib-status')!;
+      const said: string[] = [el.textContent ?? ''];
+      (window as unknown as { __said: string[] }).__said = said;
+      new MutationObserver(() => said.push(el.textContent ?? '')).observe(el, { childList: true, characterData: true, subtree: true });
+    });
+    const said = () => page.evaluate(() => (window as unknown as { __said: string[] }).__said.join(' | '));
     await expect(scene.getByText('5 bolts are coming')).toBeVisible();
     // The first bolt, with the talisman that took part of it, said in words.
     await expect(status).toContainText('Bolt 1', { timeout: 5_000 });
@@ -94,9 +104,9 @@ test.describe('the tribulation', () => {
     // The companion is named, standing in the storm.
     await expect(scene.getByText(/Yun Qingxuan stands in the storm beside you/)).toBeVisible();
     // Then the pill.
-    await expect(status).toContainText('a pill restores 200', { timeout: 5_000 });
+    await expect.poll(said, { timeout: 5_000 }).toContain('a pill restores 200');
     // Then the heart demon, and the verdict.
-    await expect(status).toContainText('heart demon', { timeout: 10_000 });
+    await expect.poll(said, { timeout: 10_000 }).toContain('heart demon');
     await expect(scene.getByText('Your resolve 64')).toBeVisible();
     await expect(status).toContainText('You have endured the judgement of heaven', { timeout: 10_000 });
     await expect(scene.getByRole('button', { name: 'Continue' })).toBeFocused();

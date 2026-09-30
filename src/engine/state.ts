@@ -15,7 +15,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 21;
+export const SAVE_VERSION = 22;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -164,6 +164,8 @@ export interface SectWarState {
   battles: number;
   wins: number;
   totalMerit: number;
+  /** The highest realm of anyone beaten this week, which sets the war chest (-1: nobody yet). */
+  bestRealm: number;
 }
 
 export type MissionType = 'hunt' | 'gather' | 'deliver' | 'cultivate' | 'dungeon';
@@ -210,6 +212,13 @@ export interface RivalState {
   losses: number;
   /** Cumulative fraction by which the rival's progress has been set back. */
   setback: number;
+  /** The day you last challenged them; a rival will not be challenged again for ten days. -1: never. */
+  lastDuelDay: number;
+  /** Spirit stones in their purse on `purseDay`, refilling a tenth of a full purse a day. -1: full. */
+  purse: number;
+  purseDay: number;
+  /** Broken in a life-and-death duel: they will not fight anyone until this day. */
+  brokenUntilDay: number;
 }
 
 export interface EnemyEffects {
@@ -264,6 +273,7 @@ export interface Buff {
 export type ActionState =
   | { type: 'meditate' }
   | { type: 'contemplate'; daoId: DaoId }
+  | { type: 'comprehendUnique' }
   | { type: 'temper'; progressSec: number }
   | { type: 'skill'; actionId: string; progressSec: number }
   | { type: 'combat'; regionId: string; monsterId: string }
@@ -358,9 +368,14 @@ export interface OpportunityState {
 }
 
 export interface PhysiqueState {
-  /** Forging methods comprehended. */
+  /** Forging methods comprehended from scrolls. The element bodies need none (data/physiques.ts). */
   learned: string[];
-  acquired: { id: string; stage: number; progress: number } | null;
+  /** Every body being forged or forged, one to a slot (`bodySlots`), in the order begun. */
+  bodies: { id: string; stage: number; progress: number }[];
+  /** The body the tempering action works on. */
+  focus: string | null;
+  /** The fused body taken this life, if any (data/physiques.ts, FUSED_BODIES). It takes a slot. */
+  fused: string | null;
 }
 
 export interface PlayerState {
@@ -560,6 +575,9 @@ export interface EmergeReportState {
   insight: number;
   missed: string[];
   text: string;
+  /** Facing the Wall only: karma when you sat down, and when you stood up. */
+  karmaBefore?: number;
+  karmaAfter?: number;
 }
 
 export interface PersonalDiscipleState {
@@ -617,7 +635,7 @@ export interface MapState {
   ambushesAvoided: number;
 }
 
-/** What you have found walking the regions yourself (docs/M19_SPEC.md, M19.5). */
+/** What you have found walking the regions yourself (docs/SPEC.md (M19), M19.5). */
 export interface WalkState {
   /** Gathering spot ("region:index") to the in-game day it was last picked. */
   picked: Record<string, number>;
@@ -660,6 +678,8 @@ export interface SteleState {
   answered: number;
   refused: number;
   bestRank: number;
+  /** The names on the slab, top first ('you' among them). Set by duels, not by cultivation. */
+  order: string[];
 }
 
 export interface ResistanceState {
@@ -686,6 +706,8 @@ export interface SeclusionState {
   lastTickDay: number;
   /** Set when a term completes on its own, so the player is told rather than just finding out. */
   pendingReport?: EmergeReportState | null;
+  /** Facing the Wall (data/seclusion.ts): its length, and the karma you sat down with. */
+  wall?: { days: number; karma: number } | null;
 }
 
 export interface GameState {
@@ -705,6 +727,8 @@ export interface GameState {
   circulation: CirculationState;
   gates: GateState;
   daos: Record<DaoId, DaoProgress>;
+  /** The unique Dao chosen this life, fused from two Daos at level 9 (data/daos.ts). */
+  uniqueDao: { id: string | null; level: number; percent: number; epiphany: boolean; confusionSec: number };
   opportunities: OpportunityState;
   sect: SectState;
   rivals: Record<string, RivalState>;
@@ -847,17 +871,18 @@ export function createInitialState(seed: number, now: number): GameState {
       guided: [],
     },
     gates: { opened: [], assault: null },
+    uniqueDao: { id: null, level: 0, percent: 0, epiphany: false, confusionSec: 0 },
     daos: {
       sword: newDao(), strength: newDao(), metal: newDao(), wood: newDao(),
       water: newDao(), fire: newDao(), earth: newDao(), lightning: newDao(),
     },
     opportunities: { inbox: [], nextUid: 1 },
     sect: { id: null, rank: 0, contribution: 0, totalContribution: 0, left: [], missions: [], nextMissionUid: 1, stipendMonth: 0, tournamentDate: '', pavilionFloor: 1 },
-    rivals: Object.fromEntries(RIVALS.map((r) => [r.id, { relation: 0, wins: 0, losses: 0, setback: 0 }])),
+    rivals: Object.fromEntries(RIVALS.map((r) => [r.id, { relation: 0, wins: 0, losses: 0, setback: 0, lastDuelDay: -1, purse: -1, purseDay: 0, brokenUntilDay: -1 }])),
     secretRealms: { entered: {}, run: null, bestFloor: {}, clears: {} },
     worldBoss: { bossId: null, hp: 0, maxHp: 0, spawnedAt: 0, lastWorldTick: 0, playerDamage: 0, attemptsDate: '', attempts: 0, slainAt: null, claimed: true, kills: 0 },
-    sectWar: { week: -1, weekMerit: 0, date: '', battles: 0, wins: 0, totalMerit: 0 },
-    physique: { learned: [], acquired: null },
+    sectWar: { week: -1, weekMerit: 0, date: '', battles: 0, wins: 0, totalMerit: 0, bestRealm: -1 },
+    physique: { learned: [], bodies: [], focus: null, fused: null },
     crafting: { furnace: null, hammer: null, flame: null, fireMode: 'steady' },
     refinement: { weapon: 0, robe: 0, treasure: 0 },
     talismanBelt: [null, null, null],
@@ -881,7 +906,7 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     sense: { tempered: 0, temperCount: 0 },
     resistance: { byPill: {}, lastDecayDay: -1, purges: 0 },
-    stele: { lastChallengeDay: -1, pending: null, answered: 0, refused: 0, bestRank: 99 },
+    stele: { lastChallengeDay: -1, pending: null, answered: 0, refused: 0, bestRank: 99, order: [] },
     heartDemon: { trials: 0, failures: 0, seen: true, lastReport: null },
     gu: { held: [], nextUid: 1, lastFedDay: -1, refined: 0, starved: 0 },
     map: { regionId: HOME_REGION, travellingTo: null, arrivesOnDay: -1, visited: [HOME_REGION], journeys: 0, ambushed: 0, ambushesAvoided: 0 },

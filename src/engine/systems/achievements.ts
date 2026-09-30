@@ -1,7 +1,7 @@
 import { ACHIEVEMENTS, type AchievementDef } from '../../data/achievements';
 import type { GameContext, GameState } from '../state';
 
-// Achievements. See docs/M7_SPEC.md §3.
+// Achievements. See docs/SPEC.md (M7) §3.
 
 export function achievementProgress(state: GameState, def: AchievementDef): { value: number; target: number; done: boolean } {
   const [value, target] = def.progress(state);

@@ -10,7 +10,7 @@
 // remembers, and there are only 23 — then each region's ordinary monsters, lowest realm first, so
 // the art a new player meets is the art that exists earliest.
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MONSTERS, REGIONS } from '../src/data/combat';
 import { COMPANIONS } from '../src/data/companions';
@@ -21,6 +21,7 @@ import { ELEMENT_INFO } from '../src/data/roots';
 import type { MonsterDef } from '../src/data/types';
 import { LOOKS } from './portrait-looks';
 import { REGION_SCENES, SECT_EMBLEMS } from './world-looks';
+import { writePromptFile } from './prompt-files';
 
 const RUN = import.meta.env.MODE === 'prompts';
 
@@ -128,7 +129,7 @@ describe.skipIf(!RUN)('monster prompts', () => {
     block(`PART 1 - THE ${bosses.length} BOSSES`, bosses);
     block(`PART 2 - EVERY OTHER MONSTER, WEAKEST FIRST`, rest);
 
-    writeFileSync('art/MONSTER-PROMPTS.txt', out.join('\n') + '\n');
+    writePromptFile('art/MONSTER-PROMPTS.txt', out);
     expect(bosses.length + rest.length).toBe(all.length);
   });
 });
@@ -357,7 +358,7 @@ describe.skipIf(!RUN)('portrait prompts', () => {
       'describe the picture instead: "a still, composed man in dark crimson robes". The menace is',
       'meant to come from stillness, not from anything violent, so nothing is lost.',
     );
-    writeFileSync('art/PORTRAIT-PROMPTS.txt', out.join('\n') + '\n');
+    writePromptFile('art/PORTRAIT-PROMPTS.txt', out);
     expect(rivals.length + wanderers.length).toBe(Object.keys(LOOKS).length);
   });
 });
@@ -511,7 +512,7 @@ describe.skipIf(!RUN)('world prompts', () => {
     out.push('', '', rule('='), `PART 3 - THE ${SECTS.length} SECT EMBLEMS`, rule('='));
     for (const sect of SECTS) out.push('', rule('-'), `SAVE AS: art/sects/${sect.id}.png`, rule('-'), '', emblemPrompt(sect.id));
     out.push('', '', rule('='), 'PART 4 - THE STORM', rule('='), '', rule('-'), 'SAVE AS: art/scenes/tribulation.png', rule('-'), '', STORM_PROMPT);
-    writeFileSync('art/WORLD-PROMPTS.txt', out.join('\n') + '\n');
+    writePromptFile('art/WORLD-PROMPTS.txt', out);
     expect(out.length).toBeGreaterThan(40);
   });
 });

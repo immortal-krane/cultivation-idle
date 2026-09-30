@@ -3,7 +3,8 @@ import { COMPANION_BY_ID, MAX_GIFT_QTY } from '../data/companions';
 import { DAO_LEVEL_REALM_REQ, daoEffectiveLevel, MAX_DAO_LEVEL } from '../data/daos';
 import { MANUALS } from '../data/manuals';
 import { awakeningChance, ROOT_AWAKENINGS } from '../data/physiques';
-import { ASCENSION_REALM, FINAL_REALM, isImmortalRealm, MORTAL_REALMS, REALMS } from '../data/realms';
+import { ASCENSION_REALM, FINAL_REALM, isImmortalRealm, MORTAL_REALMS, PACE_REF_MULT, PACE_REF_ROOT, REALMS } from '../data/realms';
+import { DAY_REAL_SEC } from '../data/time';
 import { treasureSlots } from '../data/treasures';
 import { Game } from './game';
 import { upgradeRaw } from './save';
@@ -12,7 +13,7 @@ import { daoPower, daoRealmBlocker } from './systems/dao';
 import { courtCheck, giveGift, vowRequirements } from './systems/companions';
 import { manualCompatibility, manualRequirement, multiElementPenalty } from './systems/cultivation';
 
-// M14: the modifications pass. See docs/M14_SPEC.md.
+// M14: the modifications pass. See docs/SPEC.md (M14).
 
 function newGame(seed = 31, elements = ['wood', 'fire', 'earth']): Game {
   const game = new Game(createInitialState(seed, 0), 'test');
@@ -251,14 +252,17 @@ describe('ascension', () => {
     REALMS.forEach((r, i) => expect(r.index, `${r.name} is at ${i} but claims ${r.index}`).toBe(i));
   });
 
-  it('the endgame stays arithmetically reachable', () => {
-    // Requirement and rate have to climb together. If the requirement outruns the rate the top of
-    // the ladder becomes a number rather than a place: the last rank would take millennia.
-    const hours = (i: number) => REALMS[i].stageBaseQi / REALMS[i].baseRate / 3600;
-    expect(hours(FINAL_REALM)).toBeLessThan(hours(6) * 4);
-    for (let i = 7; i < REALMS.length; i++) {
-      expect(hours(i), `realm ${i} takes ${hours(i).toFixed(0)}h a stage`).toBeGreaterThan(hours(i - 1));
+  it('the pace: each realm slower than the last, and the top a matter of game years, not millennia', () => {
+    // A stage for a single root at the pace's reference multiplier (data/realms.ts), in game days.
+    const days = (i: number) => REALMS[i].stageBaseQi / (REALMS[i].baseRate * PACE_REF_ROOT * PACE_REF_MULT[i]) / DAY_REAL_SEC;
+    for (let i = 3; i < REALMS.length; i++) {
+      expect(days(i), `realm ${i} takes ${days(i).toFixed(0)} days a stage`).toBeGreaterThan(days(i - 1));
     }
+    // The first stage of each realm (the others grow from it): Core Formation some three game weeks,
+    // Spirit Severing some eight months, the top under twenty years.
+    expect(days(3)).toBeGreaterThan(15);
+    expect(days(5)).toBeGreaterThan(200);
+    expect(days(FINAL_REALM) / 360).toBeLessThan(20);
   });
 
   it('every new realm is harder, richer and longer-lived than the one below', () => {

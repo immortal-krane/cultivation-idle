@@ -1,4 +1,4 @@
-// Secret realms. See docs/M5_SPEC.md §1–2.
+// Secret realms. See docs/SPEC.md (M5) §1–2.
 
 export type FloorType = 'beast' | 'herbs' | 'treasure' | 'spring' | 'stele' | 'rival' | 'guardian';
 

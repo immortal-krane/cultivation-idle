@@ -19,7 +19,7 @@ import { addKarma } from './karma';
 import { hallLevel } from './ownSect';
 import { playerStats } from './../stats';
 
-// Spirit Vein Territory. See docs/M13_SPEC.md §5.
+// Spirit Vein Territory. See docs/SPEC.md (M13) §5.
 
 function dayIndex(state: GameState): number {
   return Math.floor(state.time.worldSec / DAY_REAL_SEC);

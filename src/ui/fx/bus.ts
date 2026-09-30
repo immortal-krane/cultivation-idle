@@ -1,4 +1,4 @@
-// A tiny channel for presentation effects, so engine-driven feedback never touches game state. See docs/M8_SPEC.md §4.
+// A tiny channel for presentation effects, so engine-driven feedback never touches game state. See docs/SPEC.md (M8) §4.
 
 export type FxTone = 'gold' | 'jade' | 'violet' | 'crimson';
 

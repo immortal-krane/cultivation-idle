@@ -1,6 +1,6 @@
 import { MONSTERS } from '../../data/combat';
 import { ITEMS } from '../../data/items';
-import { REALMS } from '../../data/realms';
+import { realmTitle } from '../../data/realms';
 import { RIVAL_BY_ID, RIVALS } from '../../data/rivals';
 import { PHYSIQUES } from '../../data/roots';
 import {
@@ -35,7 +35,7 @@ import { luckCheckOdds } from './opportunities';
 import { fightOdds, monsterDuelStats, simulateFight } from './quickFight';
 import { changeRelation, duelOdds, duelRival, playerDuelStats, rivalCultivation } from './rivals';
 
-// Secret realms & inheritance trials. See docs/M5_SPEC.md §1–2.
+// Secret realms & inheritance trials. See docs/SPEC.md (M5) §1–2.
 
 // ── Schedule ─────────────────────────────────────────────
 
@@ -60,7 +60,7 @@ export function entryRequirements(g: GameContext, def: SecretRealmDef, now: numb
   const s = g.state;
   const sched = realmSchedule(def, now);
   return [
-    { label: `Realm: ${REALMS[def.minRealm].name} to ${REALMS[def.maxRealm].name}`, met: s.player.realm >= def.minRealm && s.player.realm <= def.maxRealm },
+    { label: `Realm: ${realmTitle(def.minRealm)} to ${realmTitle(def.maxRealm)}`, met: s.player.realm >= def.minRealm && s.player.realm <= def.maxRealm },
     { label: 'The realm is open', met: sched.open },
     { label: 'Not yet entered this opening', met: s.secretRealms.entered[def.id] !== sched.openingId },
     { label: 'Not inside another realm', met: !s.secretRealms.run },

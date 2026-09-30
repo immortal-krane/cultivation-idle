@@ -1,6 +1,6 @@
 import type { ItemQty, LootEntry } from './types';
 
-// Dungeons: fixed gauntlets ending in a boss. See docs/M3_SPEC.md §5.
+// Dungeons: fixed gauntlets ending in a boss. See docs/SPEC.md (M3) §5.
 
 export interface DungeonDef {
   id: string;

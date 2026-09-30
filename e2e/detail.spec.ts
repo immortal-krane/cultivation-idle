@@ -189,6 +189,8 @@ test.describe('how much of itself the interface shows', () => {
   test('nothing anywhere is reduced to an empty box', async ({ page }) => {
     // Every page in the sidebar, not the eight measured above: the hollow-box failure is caused by
     // a tag somebody added to a component, and it lands on whatever page happens to use it.
+    // Every page: 15s alone, 42-60s beside the software-drawn 3D tests.
+    test.setTimeout(150_000);
     await enter(page);
     const found: string[] = [];
     for (const label of await everySection(page)) {
@@ -202,6 +204,8 @@ test.describe('how much of itself the interface shows', () => {
   });
 
   test('no control is ever taken away, on any page, at any level', async ({ page }) => {
+    // Every page at three levels: 15s alone, and 46-60s beside the software-drawn 3D tests.
+    test.setTimeout(150_000);
     await enter(page);
     // Hiding a number is the point. Hiding a button is a player who cannot play.
     const lost: string[] = [];

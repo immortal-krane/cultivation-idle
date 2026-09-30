@@ -9,15 +9,15 @@ import {
   type MajorAcupointDef,
 } from '../../data/cycles';
 import { ITEMS } from '../../data/items';
-import { REALMS, stageRequirement } from '../../data/realms';
+import { realmTitle, stageRequirement } from '../../data/realms';
 import { nextFloat } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
-import { rootMultiplier } from './character';
+import { rootTalent } from './character';
 import { addTurbulence } from './circulation';
 import { itemCount, removeItem } from './inventory';
 import { effectiveLuck } from './luck';
 
-// The Eight Heavenly Gates (major acupoints). See docs/M1_5_SPEC.md §1.2.
+// The Eight Heavenly Gates (major acupoints). See docs/SPEC.md (M1.5) §1.2.
 
 export function gateDef(id: string): MajorAcupointDef | undefined {
   return MAJOR_ACUPOINTS.find((m) => m.id === id);
@@ -33,7 +33,7 @@ export function isGateOpen(state: GameState, id: string): boolean {
 
 export function gateRequirements(state: GameState, def: MajorAcupointDef): { label: string; met: boolean }[] {
   return [
-    { label: `Realm: ${REALMS[def.realmReq].name}`, met: state.player.realm >= def.realmReq },
+    { label: `Realm: ${realmTitle(def.realmReq)}`, met: state.player.realm >= def.realmReq },
     ...def.requiresMinor.map((p) => ({ label: `${ACUPOINTS[p].name} opened`, met: state.circulation.opened.includes(p) })),
     ...def.requiresMajor.map((m) => ({ label: `${gateDef(m)!.name} opened`, met: isGateOpen(state, m) })),
   ];
@@ -49,7 +49,7 @@ export function breachPills(state: GameState): string[] {
 
 /** Talent: spirit root quality, with a bonus for an innate physique. 1.0 ≈ an average Human Root. */
 export function talentMultiplier(state: GameState): number {
-  return (rootMultiplier(state.player.root) / 1.2) * (state.player.physique ? INNATE_TALENT_MULT : 1);
+  return (rootTalent(state.player.root) / 1.2) * (state.player.physique ? INNATE_TALENT_MULT : 1);
 }
 
 export function breachChance(g: GameContext, def: MajorAcupointDef, pillIds: string[]): { chance: number; parts: { label: string; value: number }[] } {

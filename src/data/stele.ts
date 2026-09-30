@@ -1,4 +1,4 @@
-// The Ranking Stele and life-and-death duels. See docs/M13_SPEC.md §2 and §3.
+// The Ranking Stele and life-and-death duels. See docs/SPEC.md (M13) §2 and §3.
 //
 // The stele is a slab in the regional square with names cut into it in order of strength. It makes
 // the rival system visible: you are not competing against a number on your own character sheet,
@@ -27,6 +27,13 @@ export function steleTier(rank: number): SteleTierDef {
 
 /** Days between one challenge from the stele and the next. */
 export const CHALLENGE_INTERVAL_DAYS = 10;
+
+/** Days before you may challenge the same rival again. */
+export const DUEL_COOLDOWN_DAYS = 10;
+/** Days a rival broken in a life-and-death duel will not fight anyone. */
+export const BROKEN_DAYS = 30;
+/** A rival's purse refills this share of a full wager a day. */
+export const PURSE_REFILL_PER_DAY = 0.1;
 
 /**
  * Standing high draws people who want your place. This is the chance, per challenge window, that

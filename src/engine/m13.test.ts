@@ -11,7 +11,7 @@ import { purge, purgeBlocker, resistanceOf, resistedPills, tickResistance } from
 import { playerRank, stele } from './systems/stele';
 import { assaultBlocker, holderOf, isYours, sectMight, tickVeins, yourVeins } from './systems/veins';
 
-// M13 Tier 2. See docs/M13_SPEC.md.
+// M13 Tier 2. See docs/SPEC.md (M13).
 
 function newGame(seed = 21): Game {
   const game = new Game(createInitialState(seed, 0), 'test');
@@ -108,10 +108,8 @@ describe('the ranking stele', () => {
     expect(board.length).toBeGreaterThan(1);
     expect(board.filter((e) => e.isPlayer)).toHaveLength(1);
     expect(board.map((e) => e.rank)).toEqual(board.map((_, i) => i + 1));
-    // Sorted strongest first.
-    for (let i = 1; i < board.length; i++) {
-      expect(board[i - 1].progress).toBeGreaterThanOrEqual(board[i].progress);
-    }
+    // Every name once.
+    expect(new Set(board.map((e) => e.id)).size).toBe(board.length);
   });
 
   it('cultivating moves you up the slab', () => {

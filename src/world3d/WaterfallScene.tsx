@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import type { Fall } from './wilds';
 
 /**
- * A waterfall down the mountains at the edge of the region (docs/M19_SPEC.md, M19.7): a ribbon of
+ * A waterfall down the mountains at the edge of the region (docs/SPEC.md (M19), M19.7): a ribbon of
  * falling water laid down the rim's face, streaked and running, with spray at its foot. In the
  * wastes it runs with lava, and glows. In the valley where qi runs the wrong way, it runs up.
  *

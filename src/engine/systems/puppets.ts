@@ -10,7 +10,7 @@ import { addItem, itemCount, removeItem } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { canPerform, effectiveInterval, gainSkillXp } from './skills';
 
-// Puppetry. See docs/M6_SPEC.md §3.
+// Puppetry. See docs/SPEC.md (M6) §3.
 
 export function workerSlotCount(state: GameState): number {
   return Math.min(state.puppets.workers.length, workerSlotsFor(roomLevel(state, 'puppetWorkshop')));

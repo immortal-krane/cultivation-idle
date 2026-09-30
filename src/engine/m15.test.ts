@@ -7,7 +7,7 @@ import { createInitialState } from './state';
 import { capacity, dailyUpkeep, daysOfFood, refineBlocker, refineGu, tickGu, used } from './systems/gu';
 import { currentRegionId, isTravelling, travelBlocker, travelDaysLeft, tickTravel, travelTo } from './systems/map';
 
-// M15: the region map and Gu cultivation. See docs/M15_SPEC.md.
+// M15: the region map and Gu cultivation. See docs/SPEC.md (M15).
 
 function newGame(seed = 41): Game {
   const game = new Game(createInitialState(seed, 0), 'test');
@@ -180,11 +180,13 @@ describe('gu cultivation', () => {
 
   it('a starving Gu weakens, then dies, and its ability goes with it', () => {
     const game = tamer();
+    // What attack the cultivator has without a Gu (the spirit root gives some).
+    const bare = game.mods().attackPct;
     for (const i of GU_BY_ID.moonlightGu.refineInputs) game.state.bank[i.itemId] = 10_000;
     refineGu(game, 'moonlightGu');
     game.invalidate();
     const fed = game.mods().attackPct;
-    expect(fed).toBeGreaterThan(0);
+    expect(fed).toBeGreaterThan(bare);
 
     // Take the food away.
     game.state.bank[GU_BY_ID.moonlightGu.upkeep.itemId] = 0;
@@ -196,14 +198,14 @@ describe('gu cultivation', () => {
     expect(game.state.gu.held[0].hungryDays).toBe(1);
     const starving = game.mods().attackPct;
     expect(starving).toBeLessThan(fed);
-    expect(starving).toBeGreaterThan(0); // weakened, not gone
+    expect(starving).toBeGreaterThan(bare); // weakened, not gone
 
     game.state.time.worldSec += DAY_REAL_SEC * STARVE_DAYS;
     tickGu(game);
     game.invalidate();
     expect(game.state.gu.held).toHaveLength(0);
     expect(game.state.gu.starved).toBeGreaterThan(0);
-    expect(game.mods().attackPct).toBe(0);
+    expect(game.mods().attackPct).toBe(bare);
   });
 
   it('starving potency is a fraction, deliberately not zero', () => {

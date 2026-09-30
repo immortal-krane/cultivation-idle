@@ -9,7 +9,7 @@ import { playerStats } from './stats';
 import { blowAt, killExperience, killSpoils } from './systems/combat';
 import { burstCost, huntBlocker } from './systems/hunt';
 
-// M19.6: hunting by hand. See docs/M19_SPEC.md and data/hunt.ts.
+// M19.6: hunting by hand. See docs/SPEC.md (M19) and data/hunt.ts.
 
 function newGame(seed = 23): Game {
   const game = new Game(createInitialState(seed, 0), 'test');

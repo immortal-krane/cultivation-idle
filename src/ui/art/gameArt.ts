@@ -132,3 +132,50 @@ export const artCoverage = () => ({
   regions: REGION_MAP.map((r) => r.id).filter((id) => !regionArt(id)),
   gu: guArtCoverage(),
 });
+
+// ── The redesign's art (docs/SPEC.md ("The redesign")) ─────────────────────────────────────────────────────
+
+const ui = import.meta.glob('../../assets/art/ui/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const headers = import.meta.glob('../../assets/art/headers/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const skills = import.meta.glob('../../assets/art/skills/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const techniques = import.meta.glob('../../assets/art/techniques/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+
+const fileName = (path: string) => path.slice(path.lastIndexOf('/') + 1, -'.webp'.length);
+
+/** A piece of the interface kit (art/UI-PROMPTS.txt), by its file name: `panel-frame`, `seal`. */
+export const uiArt = (name: string) => byName(ui, name);
+
+/** Every kit piece that has been added. */
+export const uiArtIds = () => Object.keys(ui).map(fileName);
+
+/**
+ * The painting across the top of a page, by the page's key (App's `pageKey`): `world`, or
+ * `skill:alchemy` for a profession, whose file is `skill-alchemy`.
+ */
+export const headerArt = (pageKey: string) => byName(headers, pageKey.replace(/^skill:/, 'skill-'));
+
+/** Every header painting that has been added, by file name. */
+export const headerArtIds = () => Object.keys(headers).map(fileName);
+
+/** A profession's painted icon (art/SKILL-PROMPTS.txt), by skill id. The line glyph stands in. */
+export const skillArt = (id: string) => byName(skills, id);
+
+/** A technique's painted icon, by technique id. Its path's icon stands in. */
+export const techniqueArt = (id: string) => byName(techniques, id);
+
+/**
+ * Hands the kit to the stylesheet: `--ui-panel-frame: url(...)` on <html> for every piece that
+ * exists, and a `has-ui-panel-frame` class beside it for the few rules that change layout when the
+ * piece is there. The stylesheet draws its own stand-in for any piece that is not (a CSS gradient,
+ * a hairline), so a missing file costs looks, never function.
+ *
+ * Custom properties rather than url()s in the stylesheet, because a url() to a file that has not
+ * been made yet fails the whole build.
+ */
+export function applyUiArt(root: HTMLElement = document.documentElement) {
+  for (const [path, url] of Object.entries(ui)) {
+    const name = fileName(path);
+    root.style.setProperty(`--ui-${name}`, `url("${url}")`);
+    root.classList.add(`has-ui-${name}`);
+  }
+}
