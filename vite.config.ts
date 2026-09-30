@@ -89,7 +89,11 @@ export default defineConfig(({ mode }) => {
         // instant the parser reaches it, which in <head> is before <body> exists — React then dies
         // with "target container is not a DOM element" and the page is blank in every browser,
         // sandbox or no sandbox. Swapping the type without this trades one blank page for another.
-        .replace(/<script\s+type="module"/g, '<script defer');
+        .replace(/<script\s+type="module"/g, '<script defer')
+        // itch embeds the game in a frame that its "Enable scrollbars" setting can stop scrolling,
+        // and on a phone that left character creation stuck on its first screen. Marked, the page
+        // scrolls a box of its own instead (index.css, .itch-frame), whatever itch sets.
+        .replace(/<html(\s|>)/, '<html class="itch-frame"$1');
     },
   }
 

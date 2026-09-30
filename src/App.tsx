@@ -253,6 +253,10 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
       </a>
 
       <nav className="sidebar" aria-label="Sections">
+        {/* The frame holds the background and the paper grain still; only this scrolls. With the
+            grain on a scrolling box it scrolled away with the items and left a hard edge halfway
+            down the phone's drawer. */}
+        <div className="sidebar-scroll">
         {/* The roundel, the name, and a gold rule: the side menu's head, as on the World mockup. */}
         <div className="brand">
           <span className="brand-roundel" aria-hidden="true">
@@ -321,6 +325,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
           nav({ id: 'settings' }, <PageGlyph name="settings" />, 'Settings'),
           nav({ id: 'legal' }, <PageGlyph name="settings" />, 'Policies'),
         ])}
+        </div>
       </nav>
 
       <div className="nav-scrim" onClick={() => setNavOpen(false)} />

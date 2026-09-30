@@ -33,7 +33,16 @@
     var(--ui-ink-mountains, linear-gradient(transparent, transparent)) bottom / 100% auto no-repeat,
     var(--bg-2);
   border-right: 1px solid rgba(201, 162, 74, 0.35);
+  /* The frame does not scroll; its list does (.sidebar-scroll), so the grain above stays put. */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sidebar-scroll {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 22px 0 28px;
 }
 .brand {
@@ -380,11 +389,13 @@
     left: 0;
     width: min(280px, 82vw);
     z-index: 48;
-    padding-top: calc(16px + env(safe-area-inset-top));
-    padding-bottom: calc(16px + env(safe-area-inset-bottom));
     box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
     transform: translateX(-105%);
     transition: transform 0.25s ease;
+  }
+  .sidebar-scroll {
+    padding-top: calc(16px + env(safe-area-inset-top));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
   }
   .app.nav-open .sidebar { transform: none; }
   .app.nav-open .nav-scrim {

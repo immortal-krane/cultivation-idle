@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-09-29T16:44:58.335Z",
         "reason": "Claude triage: the two width/position transitions are deliberate and small, the spotlight ring moving a few times per tutorial tour, and the vitality/qi fill draining on a 10-16px bar; neither runs continuously"
+      },
+      {
+        "rule": "layout-transition",
+        "value": "*",
+        "files": [
+          "src/index.css"
+        ],
+        "createdAt": "2026-09-30T23:22:21.322Z",
+        "reason": "Claude triage: the one width transition here is the vitality/qi bar's damage trail (.bar > .trail), a deliberate catch-up on a 10-16px bar that runs once per hit, the same exception already recorded for src/ui/layout.css"
       }
     ]
   }

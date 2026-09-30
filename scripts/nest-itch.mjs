@@ -33,6 +33,9 @@ for (const { name, data } of readZip('ascendant-dao-itch.zip')) {
 //     make every storage call throw.
 //
 // The first harness used a plain same-origin iframe and proved less than it looked like it did.
+//
+//   - NOT SCROLLING (scrolling="no"), which is what itch's "Enable scrollbars" left unticked gives:
+//     on a phone the game could not be scrolled past character creation's first screen.
 const SANDBOX = [
   'allow-scripts',
   'allow-same-origin',
@@ -52,7 +55,7 @@ writeFileSync(
   `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>itch frame harness</title>
 <style>html,body{margin:0;background:#242424}iframe{display:block;width:1280px;height:800px;border:0}</style></head>
-<body><iframe id="game" sandbox="${SANDBOX}" src="${GAME_ORIGIN}/html-classic/2847361/index.html"></iframe></body></html>
+<body><iframe id="game" scrolling="no" sandbox="${SANDBOX}" src="${GAME_ORIGIN}/html-classic/2847361/index.html"></iframe></body></html>
 `,
 );
 

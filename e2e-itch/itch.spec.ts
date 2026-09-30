@@ -73,6 +73,23 @@ test.describe('the itch build, nested and framed', () => {
     expect(errors, 'the framed build logged errors').toEqual([]);
   });
 
+  test('scrolls inside a frame that itch will not let scroll', async ({ page }) => {
+    // The harness frame is scrolling="no", as itch's is with "Enable scrollbars" unticked. On a
+    // phone that stuck character creation on its first screen: the page now scrolls a box of its
+    // own (index.css, .itch-frame).
+    await page.goto('/');
+    const g = game(page);
+    await g.getByRole('button', { name: 'Play on this device' }).click();
+    await expect(g.getByRole('heading', { name: 'Who Are You?' })).toBeVisible({ timeout: 30_000 });
+    await g.getByRole('button', { name: /^Continue with/ }).click();
+    await g.getByRole('button', { name: 'Skip the tour' }).click();
+    const frame = page.frames()[1];
+    expect(await frame.evaluate(() => document.documentElement.classList.contains('itch-frame'))).toBe(true);
+    await page.mouse.move(640, 400);
+    await page.mouse.wheel(0, 1500);
+    await expect.poll(() => frame.evaluate(() => document.getElementById('root')!.scrollTop)).toBeGreaterThan(500);
+  });
+
   test('every asset it asks for is inside its own subdirectory', async ({ page }) => {
     // An absolute path would resolve against the host's root rather than the game's folder. On
     // itch that is a 404 and a black rectangle; here it is a request that escapes the prefix.
