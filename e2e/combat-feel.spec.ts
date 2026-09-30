@@ -58,12 +58,14 @@ test.describe('a fight you can see', () => {
   test('every blow is big enough to see: the foe drawn large, and a stroke across it', async ({ page }) => {
     // A foe the weak cultivator lands blows on without killing it outright: against the wolf king
     // it missed, or lost, often enough that a third of runs saw no stroke at all (a miss has none,
-    // and neither does a killing blow, whose foe is already gone).
-    await fightIn(page, 'Spirit Rabbit', { weak: true });
+    // and neither does a killing blow, whose foe is already gone). Since the roots rework's deeper
+    // foundation, the weak cultivator kills a 30-vitality rabbit in one blow every time, so the
+    // serpent (120) is the foe it lands on without killing.
+    await fightIn(page, 'Green Scale Serpent', { weak: true });
     // At 96px, a flinch of a few pixels was easy to miss; the foe is drawn at 150 (190 for a boss).
     // Its laid-out size, not its box on screen: mid-arrival it is still scaled down, coming out of the
-    // ink. Polled, because a rabbit dies every second and a reading taken as one is swapped for the
-    // next reads 0.
+    // ink. Polled, because a foe dies every few seconds and a reading taken as one is swapped for
+    // the next reads 0.
     await expect
       .poll(() => page.locator('.foe-stage .monster-portrait').first().evaluate((e) => (e as HTMLElement).offsetWidth), {
         message: 'the foe is drawn too small to see a blow land',
