@@ -4,15 +4,24 @@
 // iframe on the project page. A build that assumes it sits at the root of a domain works perfectly
 // on a dev server and shows a black rectangle there, so the only honest test is to reproduce both
 // conditions: the nesting and the frame.
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { readZip } from './zip.mjs';
 
 const ROOT = 'dist-itch-nest';
 const GAME = join(ROOT, 'html-classic', '2847361');
 
 rmSync(ROOT, { recursive: true, force: true });
 mkdirSync(GAME, { recursive: true });
-cpSync('dist-itch', GAME, { recursive: true });
+// Stage the ZIP, not the dist-itch folder: the zip is what gets uploaded, and it once differed from
+// the folder in a way that broke the game on itch and nowhere else (every path had a backslash).
+// A name is taken exactly as itch's Linux unpacker would take it, so a backslash here fails the run.
+for (const { name, data } of readZip('ascendant-dao-itch.zip')) {
+  if (name.includes('\\')) throw new Error(`nest-itch: "${name}" has a backslash; itch would unpack it as a flat file name.`);
+  const target = join(GAME, ...name.split('/'));
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(target, data);
+}
 
 // The frame is built to match itch's as closely as a local harness can:
 //

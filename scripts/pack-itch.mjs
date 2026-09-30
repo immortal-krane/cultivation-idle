@@ -1,8 +1,8 @@
 // Zips the itch build for upload. itch.io requires index.html at the ROOT of the zip, not inside a
 // folder, or it will not recognise it as a playable HTML5 game.
-import { execFileSync } from 'node:child_process';
 import { rmSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { readZip, writeZip } from './zip.mjs';
 
 const DIST = 'dist-itch';
 const OUT = 'ascendant-dao-itch.zip';
@@ -18,26 +18,28 @@ for (const file of ['_headers', '_redirects']) rmSync(join(DIST, file), { force:
 
 rmSync(OUT, { force: true });
 
-function zip() {
-  if (process.platform === 'win32') {
-    // Compress-Archive with a \* path puts the folder's CONTENTS at the zip root, which is what
-    // itch needs. Without the wildcard the game ends up one directory down and itch cannot find it.
-    execFileSync(
-      'powershell.exe',
-      ['-NoProfile', '-NonInteractive', '-Command', `Compress-Archive -Path '${DIST}\\*' -DestinationPath '${OUT}' -Force`],
-      { stdio: 'inherit' },
-    );
-    return;
-  }
-  execFileSync('zip', ['-r', '-q', join('..', OUT), '.'], { cwd: DIST, stdio: 'inherit' });
+// Written by scripts/zip.mjs, never by the shell: PowerShell's Compress-Archive wrote every path
+// with a backslash, which itch (on Linux) unpacked as files named "assets\index.js" in one flat
+// folder, and the game showed an empty grey frame. See the note at the top of zip.mjs.
+let entries = 0;
+try {
+  entries = writeZip(DIST, OUT);
+} catch (e) {
+  console.error(`pack-itch: could not create the zip (${e.message}). Zip ${DIST}/ yourself, with index.html at the top level.`);
+  process.exit(1);
 }
 
-try {
-  zip();
-} catch {
-  console.error(`pack-itch: could not create the zip. Zip ${DIST}/ yourself, with index.html at the top level.`);
+// What itch will see. Refuse the zip rather than let a bad one reach the upload page.
+const names = readZip(OUT).map((e) => e.name);
+const bad = names.filter((n) => n.includes('\\'));
+if (bad.length) {
+  console.error(`pack-itch: ${bad.length} paths in the zip use a backslash (${bad[0]}). itch would unpack them as flat file names.`);
+  process.exit(1);
+}
+if (!names.includes('index.html')) {
+  console.error('pack-itch: index.html is not at the root of the zip, so itch would not find the game.');
   process.exit(1);
 }
 
 const mb = (statSync(OUT).size / 1024 / 1024).toFixed(1);
-console.log(`pack-itch: ${OUT} written (${mb} MB). Upload it to itch and tick "This file will be played in the browser".`);
+console.log(`pack-itch: ${OUT} written (${mb} MB, ${entries} files, every path with a forward slash). Upload it to itch and tick "This file will be played in the browser".`);
