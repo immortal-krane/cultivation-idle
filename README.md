@@ -4,7 +4,7 @@ A xianxia cultivation idle game inspired by Melvor Idle. Circulate qi, stabilise
 a master, refine Gu, walk to the far regions, and survive the tribulations of heaven from Body
 Tempering to Immortal Ascension.
 
-- **Live:** <https://ascendant-dao.pages.dev>
+- **Live:** <https://ascendantdao.com> (also still at <https://ascendant-dao.pages.dev>)
 - **Stack:** TypeScript · React · Vite · Vitest · Playwright · Supabase
 
 ## Running

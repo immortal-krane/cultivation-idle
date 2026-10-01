@@ -3394,7 +3394,7 @@ Sign-up confirmation and password-reset emails link back to the site. Supabase o
 and an address left on that list is one more place an auth token can be sent. Keep it short and current.
 
 1. In the Supabase dashboard, go to **Authentication → URL Configuration**.
-2. Set **Site URL** to your production URL, e.g. `https://ascendant-dao.pages.dev`.
+2. Set **Site URL** to your production URL: `https://ascendantdao.com`.
 3. Under **Redirect URLs**, keep only:
    - `https://ascendant-dao.pages.dev/**`
    - your custom domain, once it is live
@@ -3403,6 +3403,12 @@ and an address left on that list is one more place an auth token can be sent. Ke
 5. Save.
 
 ### A custom domain
+
+> **Done 2026-10-01: `ascendantdao.com`** (and `www.ascendantdao.com`), on Cloudflare DNS, both Active
+> with every security header (`npm run headers` checks the domain by default now). Supabase's Site URL
+> is the domain and both are in its Redirect URLs. `ascendant-dao.pages.dev` still serves the same
+> build and stays: saves made there without an account live in that address's browser storage and do
+> not follow the domain. The steps below are kept as the record of how it was done.
 
 `ascendant-dao.pages.dev` works forever and costs nothing. A custom domain buys you a name that is
 yours, that survives changing host, and that looks like a real game rather than a preview build.
@@ -3535,7 +3541,7 @@ Cloudflare Pages reads `public/_headers` from inside the uploaded folder, so the
 npm run headers
 ```
 
-That checks all six headers on `https://ascendant-dao.pages.dev`. Pass a URL to check somewhere else:
+That checks all six headers on `https://ascendantdao.com`. Pass a URL to check somewhere else:
 
 ```bash
 npm run headers -- https://your-domain.example
@@ -3554,7 +3560,7 @@ A deploy that succeeds can still serve an older bundle if the wrong folder was d
 hashed bundle name on the live site with the one you just built:
 
 ```bash
-curl -s https://ascendant-dao.pages.dev/ | grep -o 'assets/index-[A-Za-z0-9_-]*\.js'
+curl -s https://ascendantdao.com/ | grep -o 'assets/index-[A-Za-z0-9_-]*\.js'
 grep -o 'assets/index-[A-Za-z0-9_-]*\.js' dist/index.html
 ```
 
@@ -3882,7 +3888,7 @@ in the game, and the content security policy is what makes that true rather than
 > which build is actually live, then read the browser console on the embed — no amount of local
 > testing substitutes for that, and two rounds were already spent guessing without it.
 >
-> None of this blocks anything. The game is published and playable at ascendant-dao.pages.dev; itch
+> None of this blocks anything. The game is published and playable at ascendantdao.com; itch
 > is a second shopfront, not the shop.
 
 Kept separate from [SPEC.md (Deploying)](#deploying-ascendant-dao-web--phone) on purpose. The itch build and the web build have
@@ -3936,7 +3942,7 @@ recognised as playable.
 The local-saves split is deliberate, and it is worth one line on the page so nobody feels misled:
 
 > Saves in the browser version here stay on your device. For cloud saves that follow you between
-> machines, play at ascendant-dao.pages.dev.
+> machines, play at ascendantdao.com.
 
 ### Page art
 
@@ -3988,14 +3994,14 @@ npm run itch-check  # builds the zip, then plays it nested in a real iframe
 - [ ] `ascendant-dao-itch.zip` uploaded and marked playable in the browser
 - [ ] Cover, screenshots and description pasted into the page
 - [ ] AI disclosure set honestly
-- [ ] The page says saves are local, and links to `ascendant-dao.pages.dev`
+- [ ] The page says saves are local, and links to `ascendantdao.com`
 - [ ] Opened the **published** page and played it there — the harness reproduces itch's nesting and
       framing, but it is not itch, and only the real page proves the real page
 
 ### Updating the game later
 
 **itch and Cloudflare are completely separate.** Nothing links itch to this repository or to
-`ascendant-dao.pages.dev`; itch hosts the zip that was uploaded to it and nothing else. Deploying
+`ascendantdao.com`; itch hosts the zip that was uploaded to it and nothing else. Deploying
 the web build does not touch the itch page, and updating the itch page does not touch the web build.
 Every game update therefore needs the zip sent again.
 

@@ -2,7 +2,8 @@
 // Cloudflare Pages reads public/_headers from inside the uploaded folder, so a deploy that
 // missed that file looks completely normal in a browser and silently drops every header.
 //   node scripts/check-live-headers.mjs [url]
-const URL_ = process.argv[2] ?? 'https://ascendant-dao.pages.dev/';
+// The game's own domain since 2026-10-01. ascendant-dao.pages.dev still serves the same build.
+const URL_ = process.argv[2] ?? 'https://ascendantdao.com/';
 
 const REQUIRED = [
   'content-security-policy',
