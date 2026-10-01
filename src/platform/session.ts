@@ -15,6 +15,7 @@ import {
   type SaveMeta,
   type SlotSummary,
 } from './cloudSaves';
+import type { AuthFailure } from './authErrors';
 import { cloudConfigured, supabase } from './supabase';
 
 const UPDATE_MS = 100;
@@ -87,6 +88,14 @@ export interface SessionSnapshot {
   /** The slot currently being played, or null on the roster screen. */
   slot: number | null;
   rosterError: string | null;
+}
+
+const NOT_CONFIGURED: AuthFailure = { message: 'Cloud accounts are not configured.' };
+
+/** A Supabase auth error as the screen needs it: its text, its code, and why a password was refused. */
+function failure(error: { message: string; code?: string; status?: number; reasons?: string[] } | null): AuthFailure | null {
+  if (!error) return null;
+  return { message: error.message, code: error.code, status: error.status, reasons: error.reasons };
 }
 
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
@@ -168,28 +177,44 @@ export class SessionController {
   }
 
   // ── Auth actions ───────────────────────────────────────
-  async signIn(email: string, password: string): Promise<string | null> {
-    if (!supabase) return 'Cloud accounts are not configured.';
+  // Each returns the whole failure, not just its text: the sign-in screen turns it into plain
+  // advice and the next step to offer (platform/authErrors.ts).
+  async signIn(email: string, password: string): Promise<AuthFailure | null> {
+    if (!supabase) return NOT_CONFIGURED;
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return error?.message ?? null;
+    return failure(error);
   }
 
-  async signUp(email: string, password: string): Promise<{ error: string | null; needsConfirmation: boolean }> {
-    if (!supabase) return { error: 'Cloud accounts are not configured.', needsConfirmation: false };
+  async signUp(email: string, password: string): Promise<{ error: AuthFailure | null; needsConfirmation: boolean }> {
+    if (!supabase) return { error: NOT_CONFIGURED, needsConfirmation: false };
     const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
-    return { error: error?.message ?? null, needsConfirmation: !error && !data.session };
+    if (error) return { error: failure(error), needsConfirmation: false };
+    // With email confirmation on, Supabase answers an email that already has an account with a
+    // success and a user holding no identities, and sends nothing, so as not to reveal who has
+    // signed up. To the player that read as "account created", and the email never came.
+    if (data.user && data.user.identities?.length === 0) {
+      return { error: { message: 'User already registered', code: 'user_already_exists' }, needsConfirmation: false };
+    }
+    return { error: null, needsConfirmation: !data.session };
   }
 
-  async requestPasswordReset(email: string): Promise<string | null> {
-    if (!supabase) return 'Cloud accounts are not configured.';
+  /** Send the sign-up confirmation email again, for an account not yet confirmed. */
+  async resendConfirmation(email: string): Promise<AuthFailure | null> {
+    if (!supabase) return NOT_CONFIGURED;
+    const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: window.location.origin } });
+    return failure(error);
+  }
+
+  async requestPasswordReset(email: string): Promise<AuthFailure | null> {
+    if (!supabase) return NOT_CONFIGURED;
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
-    return error?.message ?? null;
+    return failure(error);
   }
 
-  async updatePassword(password: string): Promise<string | null> {
-    if (!supabase) return 'Cloud accounts are not configured.';
+  async updatePassword(password: string): Promise<AuthFailure | null> {
+    if (!supabase) return NOT_CONFIGURED;
     const { data, error } = await supabase.auth.updateUser({ password });
-    if (error) return error.message;
+    if (error) return failure(error);
     if (data.user) await this.startForUser(data.user);
     return null;
   }

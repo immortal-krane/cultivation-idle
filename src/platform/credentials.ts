@@ -40,6 +40,29 @@ export interface PasswordVerdict {
 
 const CLASSES = [/[a-z]/, /[A-Z]/, /[0-9]/, /[^A-Za-z0-9]/];
 
+/**
+ * The kinds of character the account server insists on, one of each (SECURITY.md, "Password
+ * settings": lowercase, uppercase, digits and symbols). The server decides, so the form asks for the
+ * same four before it sends anything: on 2026-10-01 a player's password was called Strong here and
+ * refused there thirty-five times, with Supabase's list of every allowed symbol as the only
+ * explanation. The symbols are exactly the server's list; a space or a £ does not count there.
+ */
+export const REQUIRED_KINDS: { label: string; test: RegExp }[] = [
+  { label: 'a lower-case letter', test: /[a-z]/ },
+  { label: 'a capital letter', test: /[A-Z]/ },
+  { label: 'a number', test: /[0-9]/ },
+  { label: 'a symbol such as ! ? # or -', test: /[!@#$%^&*()_+\-=[\]{};'\\:"|<>?,./`~]/ },
+];
+
+/** The required kinds this password still lacks, in the order they are listed. */
+export function missingKinds(pw: string): string[] {
+  return REQUIRED_KINDS.filter((k) => !k.test.test(pw)).map((k) => k.label);
+}
+
+function listed(items: string[]): string {
+  return items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
 /** Three or more of the same character, or a straight run like "abcd" or "4321". */
 function hasRun(pw: string): boolean {
   const lower = pw.toLowerCase();
@@ -53,9 +76,9 @@ function hasRun(pw: string): boolean {
 }
 
 /**
- * Judge a password. Deliberately forgiving about HOW you reach strength — a long passphrase of
- * plain words beats a short one with a punctuation mark in it, and the rule should not pretend
- * otherwise, because rules that do are why people write passwords on paper.
+ * Judge a password. Length carries most of the score, because in practice it carries most of the
+ * entropy; but nothing is acceptable that the account server would refuse, so one of each required
+ * kind of character comes first (REQUIRED_KINDS).
  */
 export function judgePassword(pw: string, email = ''): PasswordVerdict {
   if (pw.length < MIN_PASSWORD) {
@@ -63,8 +86,13 @@ export function judgePassword(pw: string, email = ''): PasswordVerdict {
       strength: 'too short',
       acceptable: false,
       score: 0,
-      advice: `At least ${MIN_PASSWORD} characters. A short sentence you will remember works well.`,
+      advice: `At least ${MIN_PASSWORD} characters. A short sentence you will remember works well, with a capital, a number and a symbol in it.`,
     };
+  }
+
+  const missing = missingKinds(pw);
+  if (missing.length) {
+    return { strength: 'weak', acceptable: false, score: 1, advice: `Add ${listed(missing)}: the account server asks for one of each.` };
   }
 
   const stripped = pw.toLowerCase().replace(/[^a-z0-9]/g, '');

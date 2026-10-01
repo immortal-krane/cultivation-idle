@@ -95,6 +95,10 @@ The rest is not exposed by any API and has to be looked at by hand:
 - **Password settings**: minimum length **8** or more. The sign-up form already refuses shorter,
   but that check lives in the browser and the API can be called directly, so the server has to agree
   with it. The composition requirement is set to lowercase, uppercase, digits and symbols.
+  The sign-up form asks for exactly the same four, with a checklist under the password box
+  (`REQUIRED_KINDS`, src/platform/credentials.ts). If this setting is ever changed, change that list
+  with it: on 2026-10-01 the form called a password Strong that the server refused, and a player tried
+  thirty-five times before giving up.
 - **Leaked password protection is not available.** Supabase gates the HaveIBeenPwned check behind
   the Pro plan, and this project is on the free tier, so it is off and cannot be turned on. That is
   worth knowing rather than forgetting, because reused passwords — not guessed ones — are how game

@@ -35,6 +35,21 @@
 .auth-msg {
   font-size: 13px;
 }
+/* What a password needs, ticked off as it is typed (AuthScreen's PasswordKinds). */
+.pw-kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 2px 12px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The one step a failure offers ("Sign in instead"), under its message. */
+.auth-next {
+  align-self: flex-start;
+  font-size: var(--text-sm);
+}
 .link-button {
   background: none;
   border: none;

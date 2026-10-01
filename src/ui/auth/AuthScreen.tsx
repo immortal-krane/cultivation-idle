@@ -3,6 +3,7 @@ import { LEGAL_SECTIONS, type LegalSection } from '../../data/legal';
 import { LegalBody } from '../pages/LegalPage';
 import { Modal } from '../components';
 import { REALMS } from '../../data/realms';
+import { explainAuthError, type AuthAdvice } from '../../platform/authErrors';
 import { session } from '../../platform/session';
 import { Wordmark } from '../art/Art';
 import { duration } from '../format';
@@ -18,9 +19,16 @@ import {
   newThrottle,
   noteFailure,
   noteSuccess,
+  REQUIRED_KINDS,
   retryAfterMs,
   type ThrottleState,
 } from '../../platform/credentials';
+
+const NEXT_STEP_LABEL: Record<NonNullable<AuthAdvice['next']>, string> = {
+  signIn: 'Sign in instead',
+  reset: 'Forgot your password? Set a new one',
+  resend: 'Send the confirmation email again',
+};
 
 export function AuthScreen() {
   const snap = useSession();
@@ -31,7 +39,7 @@ export function AuthScreen() {
   const [agreed, setAgreed] = useState(false);
   const [policy, setPolicy] = useState<LegalSection | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<AuthAdvice | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   // Held in component state rather than storage on purpose: this is a courtesy to a person who has
   // mistyped their password, not a lock. Anything that pretends to be a lock here is a lie, because
@@ -46,36 +54,59 @@ export function AuthScreen() {
     setNotice(null);
   };
 
+  /** A message the screen itself gives (a mismatch, a missing tick), with no next step. */
+  const say = (text: string) => setError({ text });
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     setNotice(null);
     const wait = retryAfterMs(throttle, Date.now());
     if (tab === 'signIn' && wait > 0) {
-      return setError(`Too many attempts. Try again in ${Math.ceil(wait / 1000)} seconds.`);
+      return say(`Too many attempts. Try again in ${Math.ceil(wait / 1000)} seconds.`);
     }
-    if (tab === 'signUp' && !verdict.acceptable) return setError(verdict.advice ?? 'Choose a stronger password.');
-    if (tab === 'signUp' && password !== confirm) return setError('Passwords do not match.');
-    if (tab === 'signUp' && !agreed) return setError('Please agree to the terms and the privacy policy before creating an account.');
+    if (tab === 'signUp' && !verdict.acceptable) return say(verdict.advice ?? 'Choose a stronger password.');
+    if (tab === 'signUp' && password !== confirm) return say('Passwords do not match.');
+    if (tab === 'signUp' && !agreed) return say('Please agree to the terms and the privacy policy before creating an account.');
     setBusy(true);
     try {
       if (tab === 'signIn') {
         const err = await session.signIn(email.trim(), password);
         if (err) {
           setThrottle((t) => noteFailure(t, Date.now()));
-          setError(err);
+          setError(explainAuthError(err));
         } else {
           setThrottle(noteSuccess());
         }
       } else if (tab === 'signUp') {
         const res = await session.signUp(email.trim(), password);
-        if (res.error) setError(res.error);
-        else if (res.needsConfirmation) setNotice('Account created. Check your email and click the confirmation link, then sign in.');
+        if (res.error) setError(explainAuthError(res.error));
+        else if (res.needsConfirmation) {
+          // The account exists from here on, so the screen stops offering to make it. The next
+          // thing to do is sign in, once the link is clicked, so that is where it waits.
+          setTab('signIn');
+          setConfirm('');
+          setNotice(`Account created. We sent a confirmation link to ${email.trim()}. Open it (on any device), then sign in here.`);
+        }
       } else {
         const err = await session.requestPasswordReset(email.trim());
-        if (err) setError(err);
+        if (err) setError(explainAuthError(err));
         else setNotice('If that email has an account, a password reset link is on its way.');
       }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** The button under a failure: the one step that would get the player in. */
+  const takeStep = async (next: NonNullable<AuthAdvice['next']>) => {
+    if (next === 'signIn') return switchTab('signIn');
+    if (next === 'reset') return switchTab('reset');
+    setBusy(true);
+    try {
+      const err = await session.resendConfirmation(email.trim());
+      setError(err ? explainAuthError(err) : null);
+      if (!err) setNotice(`Confirmation email sent again to ${email.trim()}. Check your spam folder too.`);
     } finally {
       setBusy(false);
     }
@@ -128,6 +159,7 @@ export function AuthScreen() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                   />
+                  {tab === 'signUp' && <PasswordKinds password={password} />}
                   {tab === 'signUp' && password.length > 0 && <StrengthMeter verdict={verdict} />}
                 </label>
               )}
@@ -153,7 +185,16 @@ export function AuthScreen() {
                   </span>
                 </label>
               )}
-              {error && <div className="danger-text auth-msg">{error}</div>}
+              {error && (
+                <div className="col auth-msg" role="alert">
+                  <span className="danger-text">{error.text}</span>
+                  {error.next && (
+                    <button type="button" className="link-button auth-next" disabled={busy} onClick={() => void takeStep(error.next!)}>
+                      {NEXT_STEP_LABEL[error.next]}
+                    </button>
+                  )}
+                </div>
+              )}
               {notice && <div className="jade auth-msg">{notice}</div>}
               <button className="primary" type="submit" disabled={busy}>
                 {busy ? 'Please wait…' : tab === 'signIn' ? 'Sign in' : tab === 'signUp' ? 'Create account' : 'Send reset link'}
@@ -206,7 +247,8 @@ function NewPasswordForm() {
         e.preventDefault();
         if (!verdict.acceptable) return setError(verdict.advice ?? 'Choose a stronger password.');
         setBusy(true);
-        setError(await session.updatePassword(password));
+        const err = await session.updatePassword(password);
+        setError(err ? explainAuthError(err).text : null);
         setBusy(false);
       }}
     >
@@ -214,6 +256,7 @@ function NewPasswordForm() {
       <label className="col auth-field">
         <span>New password</span>
         <input type="password" autoComplete="new-password" required minLength={MIN_PASSWORD} value={password} onChange={(e) => setPassword(e.target.value)} />
+        <PasswordKinds password={password} />
         {password.length > 0 && <StrengthMeter verdict={verdict} />}
       </label>
       {error && <div className="danger-text auth-msg">{error}</div>}
@@ -284,6 +327,24 @@ export function ClaimScreen() {
 }
 
 /**
+ * What the account server asks of a password, ticked off as it is typed: before this the rules
+ * were met only by finding them out, one refusal at a time. A tick and a word as well as a colour.
+ */
+function PasswordKinds({ password }: { password: string }) {
+  const rules = [{ label: `${MIN_PASSWORD} characters or more`, ok: password.length >= MIN_PASSWORD }, ...REQUIRED_KINDS.map((k) => ({ label: k.label, ok: k.test.test(password) }))];
+  return (
+    <ul className="pw-kinds text-xs" aria-label="What your password needs">
+      {rules.map((r) => (
+        <li key={r.label} className={r.ok ? 'jade' : 'muted'}>
+          <span aria-hidden="true">{r.ok ? '✓' : '○'}</span> {r.label}
+          <span className="sr-only">{r.ok ? ', done' : ', still needed'}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
  * How strong the password is, said in words as well as in colour.
  *
  * The bar is decoration: `aria-hidden`, with the actual verdict in text beside it, because a
@@ -299,7 +360,7 @@ function StrengthMeter({ verdict }: { verdict: ReturnType<typeof judgePassword> 
       </div>
       <span className={`${tone} text-xs`} role="status">
         {verdict.strength[0].toUpperCase()}{verdict.strength.slice(1)}
-        {verdict.advice ? ` — ${verdict.advice}` : ''}
+        {verdict.advice ? `. ${verdict.advice}` : ''}
       </span>
     </div>
   );

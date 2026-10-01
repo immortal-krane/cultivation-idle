@@ -117,5 +117,7 @@ describe('no path runs away with a fight', () => {
     const [first, second] = ranked;
     const lead = first.dmg / second.dmg;
     expect(lead, `${first.path} leads ${second.path} — ${JSON.stringify(ranked.map((r) => `${r.path}:${Math.round(r.dmg)}`))}`).toBeLessThan(1.1);
-  });
+    // Eleven paths, twelve seeds, four minutes of fight each: about two seconds alone, and past the
+    // default five beside the other sixty-nine files, where it timed out twice on a busy machine.
+  }, 20_000);
 });
