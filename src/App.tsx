@@ -50,6 +50,7 @@ import { TechniquesPage } from './ui/pages/TechniquesPage';
 import { TimeWidget } from './ui/TimeWidget';
 import { NextGoal } from './ui/NextGoal';
 import { DailyFortune } from './ui/DailyFortune';
+import { MovedNotice } from './ui/MovedNotice';
 import { useNotifyEvents } from './ui/useNotifyEvents';
 import { TribulationScene } from './ui/TribulationScene';
 import { useGame } from './ui/useGame';
@@ -371,6 +372,8 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
       <main className="main" id="main" tabIndex={0}>
         {/* The day's fortune sticks, on the first visit of each day (ui/DailyFortune.tsx). */}
         <DailyFortune />
+        {/* Only on ascendant-dao.pages.dev: the game's own address is ascendantdao.com now. */}
+        <MovedNotice />
         {/* One paragraph, the first time you stand here, saying what this page is for. */}
         <PageIntro pageKey={pageKey(page)} />
         {/* Keyed on the page, so arriving somewhere replays the entrance below. See .page-enter. */}

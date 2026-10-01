@@ -7,6 +7,7 @@ import { DeviceSettingsFields } from '../DeviceSettingsFields';
 import { LegalBody } from '../pages/LegalPage';
 import { InstallButton } from '../pwa/InstallButton';
 import { useSession } from './useSession';
+import { MovedNotice } from '../MovedNotice';
 
 /**
  * The front of the game.
@@ -62,6 +63,8 @@ export function TitleScreen({ onEnter }: { onEnter: () => void }) {
           </button>
           <InstallButton />
         </nav>
+
+        <MovedNotice compact />
 
         <div className="title-legal">
           {LEGAL_SECTIONS.map((sec) => (

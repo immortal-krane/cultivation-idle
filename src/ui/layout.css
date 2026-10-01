@@ -1606,3 +1606,14 @@ details > summary { transition: color 0.15s; }
 }
 .power-grid > :not(:first-child):nth-child(3n + 2),
 .power-grid > :nth-child(3n) { text-align: right; }
+
+/* The old address's pointer to the new one (ui/MovedNotice.tsx). Shown only on pages.dev. */
+.moved-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.moved-notice.compact { margin: var(--space-4) auto 0; max-width: 460px; }
