@@ -532,12 +532,21 @@ function Cultivator({ walker, gender, still, ramp }: { walker: Walker; gender: '
   );
 }
 
-/** You: the 3D model, if one has been made (M19.7), and the stand-in figure until then. */
+/**
+ * You: the 3D model, if one has been made (M19.7), and the stand-in figure until then. The model is
+ * a few megabytes, so the stand-in also walks while it downloads, rather than nobody at all.
+ */
 function PlayerFigure({ walker, gender, still, ramp }: { walker: Walker; gender: 'male' | 'female'; still: boolean; ramp: THREE.Texture }) {
   const url = modelFor(gender);
   const [failed, setFailed] = useState(false);
-  if (url && !failed) return <ModelFigure url={url} walker={walker} ramp={ramp} still={still} onFail={() => setFailed(true)} />;
-  return <Cultivator walker={walker} gender={gender} still={still} ramp={ramp} />;
+  const [ready, setReady] = useState(false);
+  const model = url && !failed;
+  return (
+    <>
+      {model && <ModelFigure url={url} walker={walker} ramp={ramp} still={still} onReady={() => setReady(true)} onFail={() => setFailed(true)} />}
+      {!(model && ready) && <Cultivator walker={walker} gender={gender} still={still} ramp={ramp} />}
+    </>
+  );
 }
 
 /** Moves the figure on each frame, and eases the camera to where the walker says it should be. */

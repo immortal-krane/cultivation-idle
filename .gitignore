@@ -37,4 +37,8 @@ e2e/.shot-save.json
 
 # Generated from the masters in art/ by `npm run art`
 src/assets/art/
+src/assets/models/
 dist-itch-nest/
+
+# Meshy MCP downloads; finished models are copied into art/models/
+meshy_output/

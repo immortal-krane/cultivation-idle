@@ -29,10 +29,16 @@ interface Loaded {
   clips: Clips;
 }
 
-export function ModelFigure({ url, walker, ramp, still, onFail }: { url: string; walker: Walker; ramp: THREE.Texture; still: boolean; onFail: () => void }) {
+export function ModelFigure({ url, walker, ramp, still, onReady, onFail }: { url: string; walker: Walker; ramp: THREE.Texture; still: boolean; onReady?: () => void; onFail: () => void }) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const holder = useRef<THREE.Group>(null);
   const playing = useRef<string | null>(null);
+  // The caller's callbacks are usually new functions each render; kept here so a redraw does not
+  // start the download over (it did, endlessly, and the model never arrived).
+  const fail = useRef(onFail);
+  fail.current = onFail;
+  const ready = useRef(onReady);
+  ready.current = onReady;
 
   useEffect(() => {
     let alive = true;
@@ -41,11 +47,17 @@ export function ModelFigure({ url, walker, ramp, still, onFail }: { url: string;
       (gltf) => {
         if (!alive) return;
         const root = cloneSkinned(gltf.scene);
+        // A skinned mesh is measured through its bones, so they must be in place first: a rig with
+        // a scaled armature (Meshy's and Mixamo's are 0.01) measured 100 times too small, and the
+        // figure was drawn 100 times too tall.
+        root.updateMatrixWorld(true);
         const box = new THREE.Box3().setFromObject(root);
         const fit = fitToHeight({ minY: box.min.y, maxY: box.max.y });
         root.scale.setScalar(fit.scale);
         root.position.y = fit.lift;
-        const ink = hullMaterial(0.012 / fit.scale);
+        // Thinner than the stand-in's ink: a generated model is made of many small parts (eyes,
+        // brows, loose strands), and a wider outline of each pokes through the face as dark smears.
+        const ink = hullMaterial(0.006 / fit.scale);
         root.traverse((o) => {
           const mesh = o as THREE.Mesh;
           if (!mesh.isMesh) return;
@@ -69,16 +81,17 @@ export function ModelFigure({ url, walker, ramp, still, onFail }: { url: string;
         const mixer = new THREE.AnimationMixer(root);
         const actions = Object.fromEntries(gltf.animations.map((c) => [c.name, mixer.clipAction(c)]));
         setLoaded({ root, mixer, actions, clips: pickClips(gltf.animations.map((c) => c.name)) });
+        ready.current?.();
       },
       undefined,
       () => {
-        if (alive) onFail();
+        if (alive) fail.current();
       },
     );
     return () => {
       alive = false;
     };
-  }, [url, ramp, onFail]);
+  }, [url, ramp]);
 
   useFrame((_, dt) => {
     const h = holder.current;
