@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { clipFor, fitToHeight, pickClips, type Clips } from './playerModel';
+import { clipFor, fitToHeight, outlinedTriangles, pickClips, type Clips } from './playerModel';
 import type { Walker } from './walker';
 
 /**
@@ -13,11 +13,19 @@ import type { Walker } from './walker';
  * fast the figure is moving. If it fails to load, the stand-in figure is drawn instead.
  */
 
-/** An outline for a model that moves: its surface pushed out along its normals, drawn inside out in ink. */
-function hullMaterial(width: number): THREE.MeshBasicMaterial {
+/**
+ * An outline for a model that moves: its surface pushed out along its normals, drawn inside out in
+ * ink, and set a little back from the camera (`behind`, in world units). Set back, it still shows
+ * round the silhouette, where only the distance lies behind it, but no longer through the folds of
+ * a face or a sleeve, where the model's own surface is nearer.
+ */
+function hullMaterial(width: number, behind: number): THREE.MeshBasicMaterial {
   const m = new THREE.MeshBasicMaterial({ color: '#0b0d0e', side: THREE.BackSide });
   m.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `vec3 transformed = position + normal * ${width.toFixed(3)};`);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <begin_vertex>', `vec3 transformed = position + normal * ${width.toFixed(5)};`)
+      .replace('#include <project_vertex>', `#include <project_vertex>
+  gl_Position = projectionMatrix * (mvPosition - vec4(0.0, 0.0, ${behind.toFixed(4)}, 0.0));`);
   };
   return m;
 }
@@ -55,9 +63,7 @@ export function ModelFigure({ url, walker, ramp, still, onReady, onFail }: { url
         const fit = fitToHeight({ minY: box.min.y, maxY: box.max.y });
         root.scale.setScalar(fit.scale);
         root.position.y = fit.lift;
-        // Thinner than the stand-in's ink: a generated model is made of many small parts (eyes,
-        // brows, loose strands), and a wider outline of each pokes through the face as dark smears.
-        const ink = hullMaterial(0.006 / fit.scale);
+        const ink = hullMaterial(0.012 / fit.scale, 0.035);
         root.traverse((o) => {
           const mesh = o as THREE.Mesh;
           if (!mesh.isMesh) return;
@@ -65,13 +71,20 @@ export function ModelFigure({ url, walker, ramp, still, onReady, onFail }: { url
           mesh.material = new THREE.MeshToonMaterial({ map: old.map ?? null, color: old.color ?? new THREE.Color('#ffffff'), gradientMap: ramp, transparent: old.transparent, alphaTest: old.alphaTest });
           // A skinned mesh's outline is skinned to the same skeleton, so it bends with it.
           const skinned = mesh as THREE.SkinnedMesh;
+          // Only the big parts are outlined (outlinedTriangles): the eyes and lips are not.
+          let shell = mesh.geometry;
+          const corners = shell.index;
+          if (corners) {
+            shell = shell.clone();
+            shell.setIndex(outlinedTriangles(shell.attributes.position.array, corners.array));
+          }
           let hull: THREE.Mesh;
           if (skinned.isSkinnedMesh) {
-            const s = new THREE.SkinnedMesh(mesh.geometry, ink);
+            const s = new THREE.SkinnedMesh(shell, ink);
             s.bind(skinned.skeleton, skinned.bindMatrix);
             hull = s;
           } else {
-            hull = new THREE.Mesh(mesh.geometry, ink);
+            hull = new THREE.Mesh(shell, ink);
           }
           hull.position.copy(mesh.position);
           hull.quaternion.copy(mesh.quaternion);

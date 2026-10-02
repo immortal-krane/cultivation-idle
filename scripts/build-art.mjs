@@ -9,13 +9,14 @@
 //
 // Output is regenerated, never hand-edited. Run it after adding or replacing anything in art/.
 import { createHash } from 'node:crypto';
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, existsSync, statSync, rmSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, existsSync, statSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { cleanSpecks } from './clean-specks.mjs';
 import { headCrop } from './head-crop.mjs';
 import { keyFlatBackground } from './key-background.mjs';
+import { shrinkGlb } from './shrink-glb.mjs';
 
 const repo = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const OUT = repo('src/assets/art');
@@ -209,9 +210,10 @@ if (chartSha && chartSha !== measured.sha256) {
 // ── The player model (docs/SPEC.md (M19), M19.7) ──────────────────────────────────────────────
 //
 // art/models/player-male.glb and player-female.glb: made from the player portraits with an
-// image-to-3D generator, rigged and animated in Mixamo, exported as binary glTF. Shipped as they
-// are (a GLB is already compact), after checking that each really is one and is not so large that
-// the walking mode's download doubles for it. The game walks the stand-in figure until one exists.
+// image-to-3D generator, rigged and animated, exported as binary glTF. Checked that each really is
+// one and is not so large that the walking mode's download doubles for it, then shipped with its
+// textures scaled to 1024 px (scripts/shrink-glb.mjs): a generator paints 2048, most of the file,
+// for a figure the walk draws a few hundred pixels tall. The game walks the stand-in until one exists.
 const MODEL_LIMIT = 6 * 1024 * 1024;
 const models = repo('art/models');
 if (existsSync(models)) {
@@ -228,11 +230,11 @@ if (existsSync(models)) {
     }
     mkdirSync(repo('src/assets/models'), { recursive: true });
     const dest = repo(`src/assets/models/${file}`);
-    // Nothing to convert: the file is copied as it is.
-    copyFileSync(join(models, file), dest);
-    total += buf.length;
+    const { glb, shrunk } = await shrinkGlb(buf, { max: 1024 });
+    writeFileSync(dest, glb);
+    total += glb.length;
     count++;
-    console.log(`build-art: model ${file} -> ${(buf.length / 1024).toFixed(0)} KB`);
+    console.log(`build-art: model ${file} -> ${(glb.length / 1024).toFixed(0)} KB${shrunk ? ` (${shrunk} texture${shrunk > 1 ? 's' : ''} scaled to 1024 px)` : ''}`);
   }
 }
 

@@ -54,6 +54,43 @@ export function fitToHeight(box: { minY: number; maxY: number }, height = 2.35):
   return { scale, lift: -box.minY * scale };
 }
 
+/**
+ * The triangles that get the ink outline. A generated model is built of separate parts, and the
+ * small ones (eyes, brows, lips, a loose strand) sit just under another surface, so an outline
+ * around each shows through the face as a dark smear. Parts are found by which triangles share a
+ * corner (corners at the same place count as shared, however the file splits them); a part with
+ * fewer than `minShare` of all the triangles is drawn without one. The silhouette, made by the big
+ * parts (body, robe, hair), keeps it.
+ */
+export function outlinedTriangles(position: ArrayLike<number>, index: ArrayLike<number>, minShare = 0.02): number[] {
+  const corner = new Map<string, number>();
+  const id = new Int32Array(position.length / 3);
+  for (let i = 0; i < id.length; i++) {
+    const key = `${position[3 * i].toFixed(5)},${position[3 * i + 1].toFixed(5)},${position[3 * i + 2].toFixed(5)}`;
+    if (!corner.has(key)) corner.set(key, corner.size);
+    id[i] = corner.get(key)!;
+  }
+  const parent = Int32Array.from({ length: corner.size }, (_, i) => i);
+  const find = (x: number) => {
+    while (parent[x] !== x) x = parent[x] = parent[parent[x]];
+    return x;
+  };
+  for (let t = 0; t < index.length; t += 3) {
+    const a = find(id[index[t]]);
+    parent[find(id[index[t + 1]])] = a;
+    parent[find(id[index[t + 2]])] = a;
+  }
+  const size = new Map<number, number>();
+  for (let t = 0; t < index.length; t += 3) {
+    const r = find(id[index[t]]);
+    size.set(r, (size.get(r) ?? 0) + 1);
+  }
+  const least = minShare * (index.length / 3);
+  const keep: number[] = [];
+  for (let t = 0; t < index.length; t += 3) if (size.get(find(id[index[t]]))! >= least) keep.push(index[t], index[t + 1], index[t + 2]);
+  return keep;
+}
+
 /** The models `npm run art` has shipped, by name: player-male, player-female. */
 const MODELS = import.meta.glob('../assets/models/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 

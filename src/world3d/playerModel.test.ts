@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clipFor, fitToHeight, pickClips } from './playerModel';
+import { clipFor, fitToHeight, outlinedTriangles, pickClips } from './playerModel';
 
 /** Taking in a player model made outside the game (playerModel.ts). */
 
@@ -33,5 +33,35 @@ describe('a model’s size', () => {
     expect(180 * cm.scale).toBeCloseTo(2.35);
     const off = fitToHeight({ minY: -0.9, maxY: 0.9 });
     expect(-0.9 * off.scale + off.lift).toBeCloseTo(0);
+  });
+});
+
+describe('a model’s ink outline', () => {
+  /** A strip of `n` triangles starting at x, as separate corners the way a file stores them. */
+  function strip(x: number, n: number, pos: number[], idx: number[]) {
+    for (let i = 0; i < n; i++) {
+      // Each triangle repeats the last corner of the one before, at the same place: one part.
+      const base = pos.length / 3;
+      pos.push(x + i, 0, 0, x + i + 1, 0, 0, x + i, 1, 0);
+      idx.push(base, base + 1, base + 2);
+    }
+  }
+
+  it('goes round the big parts, and not the small ones that would smear the face', () => {
+    const pos: number[] = [];
+    const idx: number[] = [];
+    strip(0, 98, pos, idx); // the body: 98 of 100 triangles
+    strip(500, 2, pos, idx); // an eye, apart from it: 2 of 100
+    const kept = outlinedTriangles(pos, idx, 0.05);
+    expect(kept.length / 3).toBe(98);
+    expect(kept.every((v) => pos[3 * v] < 500)).toBe(true);
+  });
+
+  it('counts corners at the same place as one, however the file splits them', () => {
+    const pos: number[] = [];
+    const idx: number[] = [];
+    strip(0, 3, pos, idx);
+    strip(3, 3, pos, idx); // touches the first strip at x = 3, so the six are one part
+    expect(outlinedTriangles(pos, idx, 0.6).length / 3).toBe(6);
   });
 });
