@@ -428,6 +428,27 @@
   letter-spacing: 0.04em;
 }
 
+/* The wiki is a page of its own, so it is a link, dressed as one of the menu's blocks. */
+.title-menu .title-link {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-md);
+  font-family: var(--font-title);
+  letter-spacing: 0.04em;
+}
+@media (hover: hover) and (pointer: fine) {
+  .title-menu .title-link:hover {
+    border-color: var(--gold);
+    color: var(--text);
+  }
+}
+
 .title-legal {
   display: flex;
   flex-wrap: wrap;

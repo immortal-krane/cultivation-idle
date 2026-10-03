@@ -61,6 +61,12 @@ export function TitleScreen({ onEnter }: { onEnter: () => void }) {
           <button className="title-action" onClick={() => setPanel('about')}>
             About
           </button>
+          {/* The wiki ships with the web build only (vite.config.ts); itch has the game alone. */}
+          {import.meta.env.MODE !== 'itch' && (
+            <a className="title-action title-link" href="/wiki/getting-started/">
+              Beginner’s guide
+            </a>
+          )}
           <InstallButton />
         </nav>
 

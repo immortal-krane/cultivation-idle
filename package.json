@@ -15,6 +15,7 @@
     "balance": "vitest run scripts/balance-report.test.ts --mode balance",
     "prompts": "vitest run scripts/art-prompts.test.ts scripts/design-prompts.test.ts --mode prompts",
     "pacing": "vitest run scripts/pacing-report.test.ts --mode pacing",
+    "wiki": "vitest run scripts/wiki.test.ts --mode wiki",
     "icons": "node scripts/generate-icons.mjs",
     "art": "node scripts/build-art.mjs",
     "fonts": "node scripts/build-fonts.mjs",

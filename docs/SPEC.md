@@ -3277,6 +3277,30 @@ Held by src/engine/tribulation.test.ts.
 
 # Part 3 - Running the game
 
+## The wiki (2026-10-03)
+
+A guide outside the game, on its own pages at ascendantdao.com/wiki/, so it can be read, linked and
+found by search without starting the game. The title screen's menu links to it ("Beginner's guide").
+Five pages: the home, Getting started, Systems (every realm, paces, seclusion, Daos, professions,
+sects), The world (each region with its town, sect, road, beasts, goods and landmarks) and The cast
+(the rivals and wanderers, their tastes, and the game's own meeting hints; wanderers' homes and the
+landmarks' stories are left for the player to find).
+
+- **Written from the data.** The pages are React components (`src/wiki/pages.tsx`, `systems.tsx`,
+  `world.tsx`, `cast.tsx`, listed in `src/wiki/wikiPages.ts`) that read the game's own tables: the spirit roots, the starting manuals,
+  the martial paths, the paces, the mortal realms and the whole unlock table (`UNLOCKS`). `npm run
+  wiki` renders them to static HTML in `wiki/`, which Vite builds as extra pages beside the game.
+  `scripts/wiki.test.ts` renders them again in every test run and fails if the committed pages have
+  fallen behind the data, so the guide cannot quietly drift from the game.
+- **Web build only.** The itch build is the game alone (`vite.config.ts`). The service worker's
+  navigation fallback skips `/wiki/`, or a returning player would be handed the game instead.
+- **Looks like the game.** `src/wiki/wiki.css` uses the game's fonts and palette tokens; wide tables
+  scroll inside focusable boxes on a phone. `e2e/wiki.spec.ts` audits every page against WCAG A
+  and AA at 320px wide and follows the title-screen link.
+- **Adding a page:** write it in its own file under `src/wiki/`, list it in `wikiPages.ts` and on the
+  home page, add its HTML file to the
+  inputs in `vite.config.ts`, and run `npm run wiki`.
+
 ## Deploying Ascendant Dao (web + phone)
 
 

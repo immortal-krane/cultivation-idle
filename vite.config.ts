@@ -45,6 +45,9 @@ export default defineConfig(({ mode }) => {
       // first time it is used instead, so it still works offline after that.
       globIgnores: ['**/WalkMode-*'],
       navigateFallback: '/index.html',
+      // The wiki is its own pages (wiki/, written by `npm run wiki`). Handed the game instead, a
+      // returning player would never see them.
+      navigateFallbackDenylist: [/^\/wiki(\/|$)/],
       runtimeCaching: [
         {
           urlPattern: ({ url }) => /\/assets\/WalkMode-/.test(url.pathname),
@@ -127,7 +130,20 @@ export default defineConfig(({ mode }) => {
        * The web build keeps modules: it is served from its own origin, where none of this applies.
        */
       modulePreload: itch ? false : undefined,
-      rollupOptions: itch ? { output: { format: 'iife', inlineDynamicImports: true } } : undefined,
+      // The web build also carries the wiki (src/wiki/pages.tsx, written out by `npm run wiki`). The
+      // itch build is the game alone: one page, inside itch's frame.
+      rollupOptions: itch
+        ? { output: { format: 'iife', inlineDynamicImports: true } }
+        : {
+            input: {
+              main: 'index.html',
+              wiki: 'wiki/index.html',
+              wikiGettingStarted: 'wiki/getting-started/index.html',
+              wikiSystems: 'wiki/systems/index.html',
+              wikiWorld: 'wiki/world/index.html',
+              wikiCast: 'wiki/cast/index.html',
+            },
+          },
     },
     // Playwright owns e2e/ and e2e-shots/, vitest owns src/ and scripts/.
     test: { exclude: ['e2e/**', 'e2e-shots/**', 'e2e-pages/**', 'e2e-itch/**', 'node_modules/**', 'dist/**', 'dist-itch/**', 'dist-itch-nest/**'] },
