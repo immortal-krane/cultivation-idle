@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Plaque } from './architecture';
-import { fitBuilding, paintZones, PAINTED_IN, recolour, SIGN_AT, signOn, type Box } from './buildingModels';
+import { fitBuilding, paintZones, PAINTED_IN, plinthOf, recolour, SIGN_AT, signOn, type Box } from './buildingModels';
 import { hullMaterial } from './kit';
 import { PlaqueMesh } from './Plaques';
 import { outlinedTriangles } from './playerModel';
@@ -34,7 +34,7 @@ interface Model {
 /** Each model is fetched once a visit, however many regions are walked. */
 const loading = new Map<string, Promise<Model>>();
 
-function loadModel(url: string): Promise<Model> {
+function loadModel(url: string, name: string): Promise<Model> {
   let hit = loading.get(url);
   if (!hit) {
     hit = new GLTFLoader().loadAsync(url).then((gltf) => {
@@ -53,7 +53,7 @@ function loadModel(url: string): Promise<Model> {
       const map = (mesh.material as THREE.MeshStandardMaterial).map ?? null;
       const image = map?.image as { width: number; height: number } | undefined;
       const uv = geometry.attributes.uv;
-      const zones = image && uv && geometry.index ? paintZones(geometry.attributes.position.array, uv.array, geometry.index.array, image.width, image.height) : null;
+      const zones = image && uv && geometry.index ? paintZones(geometry.attributes.position.array, uv.array, geometry.index.array, image.width, image.height, plinthOf(name)) : null;
       return { geometry, shell, map, zones, box: { min: [b.min.x, b.min.y, b.min.z], max: [b.max.x, b.max.y, b.max.z] } };
     });
     loading.set(url, hit);
@@ -157,11 +157,11 @@ function Group({ group, model, ramp }: { group: BuildingGroup; model: Model; ram
 
 export function BuildingScene({ groups, ramp, onReady }: { groups: BuildingGroup[]; ramp: THREE.Texture; onReady: (name: string) => void }) {
   const [models, setModels] = useState<ReadonlyMap<string, Model>>(new Map());
-  const urls = useMemo(() => [...new Set(groups.map((g) => g.url))], [groups]);
+  const urls = useMemo(() => [...new Map(groups.map((g) => [g.url, g.name])).entries()], [groups]);
   useEffect(() => {
     let alive = true;
-    for (const url of urls) {
-      loadModel(url).then(
+    for (const [url, name] of urls) {
+      loadModel(url, name).then(
         (model) => {
           if (!alive) return;
           setModels((had) => new Map(had).set(url, model));

@@ -40,6 +40,8 @@ const MODEL_OF: Partial<Record<PieceKind, string>> = {
 export const SIGN_AT: Partial<Record<string, { up: number; forward: number }>> = {
   // The blank board over the upper door, under the top eaves.
   hall: { up: 0.608, forward: 0.173 },
+  // The board on the front edge of the lower roof, under the balcony.
+  teahouse: { up: 0.37, forward: 0.446 },
 };
 
 /** How far the shapes' roofs reach past the walls, both sides together (architecture.ts). */
@@ -109,23 +111,28 @@ const ALLOWED: readonly (readonly boolean[])[] = [
   [true, true, true, false],
 ];
 
-/** How high the plinth, its steps and its balustrade reach, as a share of a model's height. */
+/**
+ * How high the plinth, its steps and its balustrade reach, as a share of a model's height: a fifth
+ * on a hall or a house, much less on a tall pagoda, whose first storey's walls start low.
+ */
 export const PLINTH = 0.2;
+const PLINTH_OF: Partial<Record<string, number>> = { pagoda: 0.075 };
+export const plinthOf = (name: string) => PLINTH_OF[name] ?? PLINTH;
 
 /**
  * Which zone each pixel of a model's paint is in, from the triangles painted with it: a triangle
- * whose middle is in the bottom `PLINTH` of the model is low, any other high; a pixel no triangle
+ * whose middle is in the bottom `plinth` of the model's height is low, any other high; a pixel no triangle
  * uses can be anything. `uv` and `position` are the mesh's, `index` its triangles; the paint is
  * `width` by `height`, its first row at v = 0, as glTF lays it out.
  */
-export function paintZones(position: ArrayLike<number>, uv: ArrayLike<number>, index: ArrayLike<number>, width: number, height: number): Uint8Array {
+export function paintZones(position: ArrayLike<number>, uv: ArrayLike<number>, index: ArrayLike<number>, width: number, height: number, plinth = PLINTH): Uint8Array {
   let lo = Infinity;
   let hi = -Infinity;
   for (let i = 1; i < position.length; i += 3) {
     lo = Math.min(lo, position[i]);
     hi = Math.max(hi, position[i]);
   }
-  const cut = lo + (hi - lo) * PLINTH;
+  const cut = lo + (hi - lo) * plinth;
   const zones = new Uint8Array(width * height);
   for (let t = 0; t < index.length; t += 3) {
     const a = index[t], b = index[t + 1], c = index[t + 2];
