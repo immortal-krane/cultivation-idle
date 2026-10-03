@@ -207,18 +207,21 @@ if (chartSha && chartSha !== measured.sha256) {
   console.log(`build-art: meridian body -> ${(statSync(dest).size / 1024).toFixed(0)} KB`);
 }
 
-// ── The player model (docs/SPEC.md (M19), M19.7) ──────────────────────────────────────────────
+// ── The 3D models (docs/SPEC.md (M19), M19.7) ─────────────────────────────────────────────────
 //
-// art/models/player-male.glb and player-female.glb: made from the player portraits with an
-// image-to-3D generator, rigged and animated, exported as binary glTF. Checked that each really is
-// one and is not so large that the walking mode's download doubles for it, then shipped with its
-// textures scaled to 1024 px (scripts/shrink-glb.mjs): a generator paints 2048, most of the file,
-// for a figure the walk draws a few hundred pixels tall. The game walks the stand-in until one exists.
+// art/models/player-male.glb and player-female.glb, and art/models/buildings/<kind>.glb: made from
+// reference pictures with an image-to-3D generator (the players rigged and animated), as binary
+// glTF. Checked that each really is one and is not so large that the walking mode's download
+// doubles for it, then shipped with its textures scaled to 1024 px (scripts/shrink-glb.mjs): a
+// generator paints 2048, most of the file, for things the walk draws a few hundred pixels tall.
+// Until a model exists the game draws its own (the stand-in figure, the buildings from shapes).
 const MODEL_LIMIT = 6 * 1024 * 1024;
-const models = repo('art/models');
-if (existsSync(models)) {
-  for (const file of readdirSync(models).filter((f) => f.endsWith('.glb'))) {
-    const buf = readFileSync(join(models, file));
+for (const folder of ['', 'buildings']) {
+  const models = repo(`art/models/${folder}`);
+  if (!existsSync(models)) continue;
+  for (const name of readdirSync(models).filter((f) => f.endsWith('.glb'))) {
+    const file = folder ? `${folder}/${name}` : name;
+    const buf = readFileSync(join(models, name));
     if (buf.length < 12 || buf.toString('latin1', 0, 4) !== 'glTF' || buf.readUInt32LE(4) !== 2) {
       console.log(`build-art: art/models/${file} is not a binary glTF 2.0 file (a .glb), so it is not shipped.`);
       continue;
@@ -228,7 +231,7 @@ if (existsSync(models)) {
       console.log('           Export it again with fewer polygons (a few thousand is plenty) or smaller textures (1024 px).');
       continue;
     }
-    mkdirSync(repo('src/assets/models'), { recursive: true });
+    mkdirSync(repo(`src/assets/models/${folder}`), { recursive: true });
     const dest = repo(`src/assets/models/${file}`);
     const { glb, shrunk } = await shrinkGlb(buf, { max: 1024 });
     writeFileSync(dest, glb);

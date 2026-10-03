@@ -1,0 +1,213 @@
+import type { Piece, PieceKind, Style } from './site';
+import { TOWN_STYLE } from './site';
+
+/**
+ * Buildings made as 3D models (docs/SPEC.md (M19)): which model draws which piece, how it is fitted
+ * to the piece's footprint, and how its paint is turned into each region's and sect's colours.
+ *
+ * The models are made outside the game from reference pictures (art/MODEL-PROMPTS.txt), saved as
+ * art/models/buildings/<name>.glb and shipped by `npm run art`. A kind with no model is drawn from
+ * shapes as before (architecture.ts), so they can arrive one at a time.
+ */
+
+/** The model for each kind of piece, by the name it is saved under. */
+const MODEL_OF: Partial<Record<PieceKind, string>> = {
+  house: 'house',
+  hall: 'hall',
+  teahouse: 'teahouse',
+  restaurant: 'restaurant',
+  auction: 'auction',
+  stall: 'stall',
+  hut: 'hut',
+  pagoda: 'pagoda',
+  gate: 'gate',
+  gatehouse: 'gatehouse',
+  lantern: 'lantern',
+  boat: 'boat',
+  chimney: 'chimney',
+  shrine: 'shrine',
+  waystone: 'waystone',
+  sword: 'swordMonument',
+  bell: 'bellTower',
+  cauldron: 'cauldron',
+  array: 'starArray',
+};
+
+/**
+ * Where a model's signboard hangs, as fractions of its height (up from the ground) and of its depth
+ * (forward from the centre), measured on each model when it arrives.
+ */
+export const SIGN_AT: Partial<Record<string, { up: number; forward: number }>> = {
+  // The blank board over the upper door, under the top eaves.
+  hall: { up: 0.608, forward: 0.173 },
+};
+
+/** How far the shapes' roofs reach past the walls, both sides together (architecture.ts). */
+const EAVES = 2;
+
+/**
+ * Which model draws a piece, by name, or null to draw it from shapes. A town of thatch builds its
+ * houses, teahouses and restaurants as huts (architecture.ts does the same), and a hut over the
+ * marsh stands on stilts. A piece with a signboard waits for its model to say where the board
+ * hangs (`SIGN_AT`), so no name is lost.
+ */
+export function buildingModelName(p: Piece, has: (name: string) => boolean): string | null {
+  let name = MODEL_OF[p.kind] ?? null;
+  if (p.style.thatch && (p.kind === 'house' || p.kind === 'teahouse' || p.kind === 'restaurant')) name = 'hut';
+  if (name === 'hut' && p.stilts) name = 'stiltHut';
+  if (!name || !has(name)) return null;
+  if (p.label && !SIGN_AT[name]) return null;
+  return name;
+}
+
+export interface Box {
+  min: [number, number, number];
+  max: [number, number, number];
+}
+
+/**
+ * How to stand a model on a piece: its width, eaves included, across the piece's width and the eaves
+ * the shapes would have, and its depth the same way, so what you see is what you bump into and a
+ * hall's steps stop short of its door; its height in proportion to the two. Its middle goes on the
+ * piece's centre and its base on the ground. The model's front faces +z, as a piece's does.
+ */
+export function fitBuilding(box: Box, p: Pick<Piece, 'w' | 'd'>): { scale: [number, number, number]; offset: [number, number, number] } {
+  const sx = (p.w + EAVES) / Math.max(1e-6, box.max[0] - box.min[0]);
+  const sz = (p.d + EAVES) / Math.max(1e-6, box.max[2] - box.min[2]);
+  const sy = (sx + sz) / 2;
+  return {
+    scale: [sx, sy, sz],
+    offset: [-((box.min[0] + box.max[0]) / 2) * sx, -box.min[1] * sy, -((box.min[2] + box.max[2]) / 2) * sz],
+  };
+}
+
+/**
+ * Where a piece's signboard hangs on its model (`SIGN_AT`), in the piece's own frame: on the model's
+ * blank board, a little in front so no carved beam or bracket covers it, as big as the shapes'.
+ */
+export function signOn(box: Box, p: Pick<Piece, 'w' | 'd'>, at: { up: number; forward: number }): { local: [number, number, number]; w: number; h: number } {
+  const { scale } = fitBuilding(box, p);
+  return {
+    local: [0, at.up * (box.max[1] - box.min[1]) * scale[1], at.forward * (box.max[2] - box.min[2]) * scale[2] + 0.2],
+    w: Math.min(p.w * 0.5, 3.6),
+    h: 0.78,
+  };
+}
+
+/** The colours the reference pictures were painted in: the Azure Foothills'. */
+export const PAINTED_IN: Style = TOWN_STYLE.azureFoothills;
+
+const PARTS = ['roof', 'wall', 'pillar', 'base'] as const;
+
+/** Where on a model a pixel of its paint lies (paintZones): which parts it can belong to. */
+export const ZONE = { anywhere: 0, low: 1, high: 2 } as const;
+
+/** By zone, whether each part (in PARTS' order) is allowed: low is stone or wood, high not stone. */
+const ALLOWED: readonly (readonly boolean[])[] = [
+  [true, true, true, true],
+  [false, false, true, true],
+  [true, true, true, false],
+];
+
+/** How high the plinth, its steps and its balustrade reach, as a share of a model's height. */
+export const PLINTH = 0.2;
+
+/**
+ * Which zone each pixel of a model's paint is in, from the triangles painted with it: a triangle
+ * whose middle is in the bottom `PLINTH` of the model is low, any other high; a pixel no triangle
+ * uses can be anything. `uv` and `position` are the mesh's, `index` its triangles; the paint is
+ * `width` by `height`, its first row at v = 0, as glTF lays it out.
+ */
+export function paintZones(position: ArrayLike<number>, uv: ArrayLike<number>, index: ArrayLike<number>, width: number, height: number): Uint8Array {
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (let i = 1; i < position.length; i += 3) {
+    lo = Math.min(lo, position[i]);
+    hi = Math.max(hi, position[i]);
+  }
+  const cut = lo + (hi - lo) * PLINTH;
+  const zones = new Uint8Array(width * height);
+  for (let t = 0; t < index.length; t += 3) {
+    const a = index[t], b = index[t + 1], c = index[t + 2];
+    const zone = (position[3 * a + 1] + position[3 * b + 1] + position[3 * c + 1]) / 3 < cut ? ZONE.low : ZONE.high;
+    fillTriangle(zones, width, height, zone, uv[2 * a] * width, uv[2 * a + 1] * height, uv[2 * b] * width, uv[2 * b + 1] * height, uv[2 * c] * width, uv[2 * c + 1] * height);
+  }
+  return zones;
+}
+
+/** Marks every pixel whose centre a triangle (in pixels) covers, edges included. */
+function fillTriangle(out: Uint8Array, w: number, h: number, value: number, ax: number, ay: number, bx: number, by: number, cx: number, cy: number) {
+  const x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx))), x1 = Math.min(w - 1, Math.ceil(Math.max(ax, bx, cx)));
+  const y0 = Math.max(0, Math.floor(Math.min(ay, by, cy))), y1 = Math.min(h - 1, Math.ceil(Math.max(ay, by, cy)));
+  const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+  if (Math.abs(area) < 1e-9) return;
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const px = x + 0.5, py = y + 0.5;
+      const w0 = ((bx - px) * (cy - py) - (by - py) * (cx - px)) / area;
+      const w1 = ((cx - px) * (ay - py) - (cy - py) * (ax - px)) / area;
+      const w2 = 1 - w0 - w1;
+      // A little slack, so a seam between two triangles leaves no pixel unclaimed.
+      if (w0 >= -0.02 && w1 >= -0.02 && w2 >= -0.02) out[y * w + x] = value;
+    }
+  }
+}
+
+function rgb(hex: string): [number, number, number] {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+const lum = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+/**
+ * A model's paint turned into another place's colours, in place. Each pixel is taken for the part of
+ * a building its colour is nearest (roof, wall, pillar or base, as `from` paints them) and painted
+ * in `to`'s colour for that part, as light or as dark as it was against `from`'s: the tiles, the
+ * grain and the shading stay, the colours change. Painting a model in its own colours changes
+ * nothing. Returns whether anything changed.
+ *
+ * Which part a pixel belongs to is read from `guide`, a softened copy of the same paint, when there
+ * is one: a dark mortar line between stones, judged alone, looks like roof, and came out in the
+ * roof's colour, a speckle across every plinth; judged with the stone round it, it is stone.
+ *
+ * `zones`, one per pixel, says where on the model the pixel is painted (`ZONE`): low down, on the
+ * plinth and the steps, it can only be stone or wood; above, never stone. Stone in shadow is as
+ * dark as a roof, and colour alone took whole balustrades for roof.
+ */
+export function recolour(pixels: Uint8ClampedArray, from: Style, to: Style, guide: Uint8ClampedArray = pixels, zones?: Uint8Array): boolean {
+  if (PARTS.every((k) => from[k].toLowerCase() === to[k].toLowerCase())) return false;
+  const src = PARTS.map((k) => rgb(from[k]));
+  const dst = PARTS.map((k) => rgb(to[k]));
+  const srcLum = src.map(([r, g, b]) => Math.max(8, lum(r, g, b)));
+  for (let i = 0; i < pixels.length; i += 4) {
+    const r = guide[i], g = guide[i + 1], b = guide[i + 2];
+    const zone = zones ? zones[i >> 2] : ZONE.anywhere;
+    let best = 0;
+    let bestD = Infinity;
+    for (let k = 0; k < src.length; k++) {
+      if (!ALLOWED[zone][k]) continue;
+      const [sr, sg, sb] = src[k];
+      // Weighted the way the eye weighs them, so a grey roof and a grey plinth are told apart by
+      // how light they are.
+      const d = 2 * (r - sr) ** 2 + 4 * (g - sg) ** 2 + 3 * (b - sb) ** 2;
+      if (d < bestD) {
+        bestD = d;
+        best = k;
+      }
+    }
+    const k = lum(pixels[i], pixels[i + 1], pixels[i + 2]) / srcLum[best];
+    pixels[i] = Math.min(255, dst[best][0] * k);
+    pixels[i + 1] = Math.min(255, dst[best][1] * k);
+    pixels[i + 2] = Math.min(255, dst[best][2] * k);
+  }
+  return true;
+}
+
+/** The models `npm run art` has shipped, by name. */
+const MODELS = import.meta.glob('../assets/models/buildings/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+
+export function buildingModelUrl(name: string): string | null {
+  const hit = Object.entries(MODELS).find(([path]) => path.endsWith(`/${name}.glb`));
+  return hit ? hit[1] : null;
+}

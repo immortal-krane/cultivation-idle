@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { hullMaterial } from './kit';
 import { clipFor, fitToHeight, outlinedTriangles, pickClips, type Clips } from './playerModel';
 import type { Walker } from './walker';
 
@@ -12,23 +13,6 @@ import type { Walker } from './walker';
  * that bends with it, so a model from any tool looks like it belongs; its clips are played by how
  * fast the figure is moving. If it fails to load, the stand-in figure is drawn instead.
  */
-
-/**
- * An outline for a model that moves: its surface pushed out along its normals, drawn inside out in
- * ink, and set a little back from the camera (`behind`, in world units). Set back, it still shows
- * round the silhouette, where only the distance lies behind it, but no longer through the folds of
- * a face or a sleeve, where the model's own surface is nearer.
- */
-function hullMaterial(width: number, behind: number): THREE.MeshBasicMaterial {
-  const m = new THREE.MeshBasicMaterial({ color: '#0b0d0e', side: THREE.BackSide });
-  m.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <begin_vertex>', `vec3 transformed = position + normal * ${width.toFixed(5)};`)
-      .replace('#include <project_vertex>', `#include <project_vertex>
-  gl_Position = projectionMatrix * (mvPosition - vec4(0.0, 0.0, ${behind.toFixed(4)}, 0.0));`);
-  };
-  return m;
-}
 
 interface Loaded {
   root: THREE.Object3D;

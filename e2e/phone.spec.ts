@@ -42,8 +42,23 @@ test.describe('walking on a phone', () => {
     const before = await swings();
     await page.getByRole('button', { name: 'Strike' }).click();
     await expect.poll(swings).toBe(before + 1);
+    // Watched from inside the page, every frame: in software rendering a jump is in the air for a
+    // frame or two, half a second, and checks from outside at their own pace can fall either side.
+    const airborne = page.evaluate(
+      () =>
+        new Promise<boolean>((resolve) => {
+          const end = performance.now() + 5000;
+          const look = () => {
+            const m = (window as unknown as { __walk?: { grounded: boolean } }).__walk;
+            if (m && !m.grounded) resolve(true);
+            else if (performance.now() > end) resolve(false);
+            else requestAnimationFrame(look);
+          };
+          requestAnimationFrame(look);
+        }),
+    );
     await page.getByRole('button', { name: 'Jump' }).click();
-    await expect.poll(async () => (await where(page))!.grounded, { timeout: 5000 }).toBe(false);
+    expect(await airborne, 'Jump did not lift the figure off the ground').toBe(true);
     await expect(page.getByRole('button', { name: /^Burst, \d+ qi$/ })).toBeVisible();
     // The list of controls is folded, and opens.
     const controls = page.getByRole('complementary', { name: 'Controls' });

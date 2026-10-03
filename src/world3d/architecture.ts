@@ -531,10 +531,14 @@ function tallBanner(out: Out) {
   body.box(0.4, 1.2, 0.05, '#9a9284', 1.6, 5.2, 0, 0, 0.3);
 }
 
-/** Draws every piece of a site into its kits, and says where its signboards hang. */
-export function buildSite(site: Site): { body: THREE.BufferGeometry; glow: THREE.BufferGeometry | null; plaques: Plaque[] } {
+/**
+ * Draws every piece of a site into its kits, and says where its signboards hang. Pieces `elsewhere`
+ * says are drawn another way (a building's 3D model, buildingModels.ts) are left out.
+ */
+export function buildSite(site: Site, elsewhere: (p: Piece) => boolean = () => false): { body: THREE.BufferGeometry; glow: THREE.BufferGeometry | null; plaques: Plaque[] } {
   const out: Out = { body: new Kit(), glow: new Kit(), plaques: [] };
   for (const p of site.pieces) {
+    if (elsewhere(p)) continue;
     const m = Kit.at(p.x, p.y, p.z, p.rot);
     out.body.push(m);
     out.glow.push(m);

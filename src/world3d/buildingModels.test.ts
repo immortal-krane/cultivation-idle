@@ -1,0 +1,128 @@
+import { describe, expect, it } from 'vitest';
+import { buildingModelName, fitBuilding, paintZones, PAINTED_IN, recolour, signOn, ZONE } from './buildingModels';
+import { piece, SECT_STYLE, TOWN_STYLE, type Style } from './site';
+
+/** Buildings made as 3D models (buildingModels.ts): which, where, and in whose colours. */
+
+const all = () => true;
+
+describe('which model draws a piece', () => {
+  it('is the one made for its kind, if it has been made', () => {
+    const house = piece('house', 0, 0, 0, 7, 7, TOWN_STYLE.azureFoothills);
+    expect(buildingModelName(house, all)).toBe('house');
+    expect(buildingModelName(house, () => false)).toBeNull();
+    expect(buildingModelName(piece('sword', 0, 0, 0, 2, 2, SECT_STYLE.azureCloud), all)).toBe('swordMonument');
+    expect(buildingModelName(piece('wall', 0, 0, 0, 9, 1, TOWN_STYLE.azureFoothills), all)).toBeNull();
+  });
+
+  it('is a hut in a town of thatch, and a hut on stilts over the marsh', () => {
+    const marsh = TOWN_STYLE.blackwindMarsh;
+    expect(buildingModelName(piece('house', 0, 0, 0, 7, 7, marsh), all)).toBe('hut');
+    expect(buildingModelName(piece('teahouse', 0, 0, 0, 7, 7, marsh), all)).toBe('hut');
+    expect(buildingModelName(piece('hut', 0, 0, 0, 6, 5, marsh, { stilts: true }), all)).toBe('stiltHut');
+  });
+
+  it('waits, for a piece with a signboard, until the model says where the board hangs', () => {
+    const labelled = piece('restaurant', 0, 0, 0, 7, 7, TOWN_STYLE.azureFoothills, { label: 'Restaurant' });
+    expect(buildingModelName(labelled, all)).toBeNull();
+    expect(buildingModelName(piece('hall', 0, 0, 0, 18, 11, SECT_STYLE.azureCloud, { label: 'Azure Cloud Sect' }), all)).toBe('hall');
+  });
+});
+
+describe('standing a model on a piece', () => {
+  const box = { min: [-0.5, -0.3, -0.42], max: [0.5, 0.31, 0.42] } as { min: [number, number, number]; max: [number, number, number] };
+
+  it('spans the piece, eaves included, across and front to back', () => {
+    const { scale } = fitBuilding(box, { w: 7, d: 7 });
+    expect(scale[0]).toBeCloseTo(9);
+    expect(0.84 * scale[2]).toBeCloseTo(9);
+    // A deep model on a shallow footprint is pressed in, so its steps stop short of the door.
+    const hall = fitBuilding(box, { w: 18, d: 11 });
+    expect(0.84 * hall.scale[2]).toBeCloseTo(13);
+    expect(hall.scale[1]).toBeCloseTo((hall.scale[0] + hall.scale[2]) / 2);
+  });
+
+  it('puts its base on the ground and its middle on the piece', () => {
+    const { scale, offset } = fitBuilding(box, { w: 7, d: 7 });
+    expect(box.min[1] * scale[1] + offset[1]).toBeCloseTo(0);
+    expect(((box.min[0] + box.max[0]) / 2) * scale[0] + offset[0]).toBeCloseTo(0);
+    expect(((box.min[2] + box.max[2]) / 2) * scale[2] + offset[2]).toBeCloseTo(0);
+  });
+
+  it('hangs a signboard on the model’s board, just in front of it', () => {
+    const sign = signOn(box, { w: 18, d: 11 }, { up: 0.6, forward: 0.2 });
+    const { scale } = fitBuilding(box, { w: 18, d: 11 });
+    expect(sign.local[1]).toBeCloseTo(0.6 * 0.61 * scale[1]);
+    expect(sign.local[2]).toBeGreaterThan(0.2 * 0.84 * scale[2]);
+    expect(sign.w).toBeCloseTo(3.6);
+  });
+});
+
+describe('painting a model in a place’s colours', () => {
+  const px = (...hex: string[]) =>
+    new Uint8ClampedArray(hex.flatMap((h) => {
+      const n = parseInt(h.slice(1), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255];
+    }));
+
+  it('changes nothing in the colours it was painted in', () => {
+    const p = px(PAINTED_IN.roof, PAINTED_IN.wall, '#123456');
+    const before = p.slice();
+    expect(recolour(p, PAINTED_IN, TOWN_STYLE.azureFoothills)).toBe(false);
+    expect(p).toEqual(before);
+  });
+
+  it('turns each part into the new colour for that part', () => {
+    const to: Style = SECT_STYLE.heavenlyThunder;
+    const p = px(PAINTED_IN.roof, PAINTED_IN.wall, PAINTED_IN.pillar, PAINTED_IN.base);
+    recolour(p, PAINTED_IN, to);
+    const close = (i: number, hex: string) => {
+      const n = parseInt(hex.slice(1), 16);
+      [(n >> 16) & 255, (n >> 8) & 255, n & 255].forEach((c, k) => expect(Math.abs(p[i * 4 + k] - c)).toBeLessThanOrEqual(12));
+    };
+    close(0, to.roof);
+    close(1, to.wall);
+    close(2, to.pillar);
+    close(3, to.base);
+  });
+
+  it('keeps the shading: a darker tile stays darker than a lighter one', () => {
+    const p = px('#2a323a', '#4a5560');
+    recolour(p, PAINTED_IN, TOWN_STYLE.frostpeak);
+    const light = (i: number) => p[i * 4] + p[i * 4 + 1] + p[i * 4 + 2];
+    expect(light(0)).toBeLessThan(light(1));
+    expect(p[3]).toBe(255);
+  });
+
+  it('reads the part from the softened paint, so a dark line in the stone stays stone', () => {
+    const mortar = '#3e3c38';
+    const p = px(mortar);
+    recolour(p, PAINTED_IN, SECT_STYLE.hundredPills, px(PAINTED_IN.base));
+    // Painted as the base (grey-brown), not as the roof (green), and still dark.
+    expect(p[1]).toBeLessThan(p[0] + 8);
+    expect(p[0] + p[1] + p[2]).toBeLessThan(3 * 0x8d);
+  });
+
+  it('never takes the plinth for roof, nor the walls above for stone', () => {
+    // Stone in shadow, a colour the roof's key is nearer than the base's.
+    const shadow = '#3c4148';
+    const low = px(shadow);
+    recolour(low, PAINTED_IN, SECT_STYLE.hundredPills, low, Uint8Array.of(ZONE.low));
+    const high = px(shadow);
+    recolour(high, PAINTED_IN, SECT_STYLE.hundredPills, high, Uint8Array.of(ZONE.high));
+    // Low down it is stone (no green); up high, the same colour is roof (green).
+    expect(low[1]).toBeLessThanOrEqual(low[0] + 4);
+    expect(high[1]).toBeGreaterThan(high[0] + 10);
+  });
+});
+
+describe('where on a model its paint lies', () => {
+  it('marks the paint of the bottom of the model low, and the rest high', () => {
+    // Two triangles: one on the ground, one at the top, each painted in its own half of a 4x2 picture.
+    const position = [0, 0, 0, 1, 0, 0, 0, 0.1, 0, 0, 1, 0, 1, 1, 0, 0, 0.9, 0];
+    const uv = [0, 0, 0.5, 0, 0, 1, 0.5, 0, 1, 0, 0.5, 1];
+    const zones = paintZones(position, uv, [0, 1, 2, 3, 4, 5], 4, 2);
+    expect(zones[0]).toBe(ZONE.low);
+    expect(zones[3]).toBe(ZONE.high);
+  });
+});

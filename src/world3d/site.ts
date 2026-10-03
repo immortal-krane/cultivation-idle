@@ -149,7 +149,7 @@ const FACE_WEST = -Math.PI / 2;
 const FACE_NORTH = Math.PI;
 
 /** The region's building style: grey tiles in the foothills, thatch in the marsh, snow at Frostmarch. */
-const TOWN_STYLE: Record<string, Style> = {
+export const TOWN_STYLE: Record<string, Style> = {
   azureFoothills: { roof: '#3b4550', wall: '#ece5d3', pillar: '#8f2b22', base: '#8d8a80' },
   blackwindMarsh: { roof: '#6f6140', wall: '#8a7a5a', pillar: '#4a3a2a', base: '#4a4a40', thatch: true },
   emberWastes: { roof: '#2e2826', wall: '#9a8270', pillar: '#8a2e1e', base: '#6a5646' },

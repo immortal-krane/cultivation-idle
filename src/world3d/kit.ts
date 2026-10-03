@@ -122,6 +122,24 @@ export function glowMaterial(): THREE.Material {
   return new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
 }
 
+/**
+ * The ink outline for a model made outside the game (a player, a building): its surface pushed out
+ * along its normals by `width` (in the model's own units), drawn inside out in ink, and set a little
+ * back from the camera (`behind`, in world units). Set back, it still shows round the silhouette,
+ * where only the distance lies behind it, but no longer through the folds of a face, a sleeve or an
+ * eave, where the model's own surface is nearer. Works for single, skinned and instanced meshes.
+ */
+export function hullMaterial(width: number, behind: number): THREE.MeshBasicMaterial {
+  const m = new THREE.MeshBasicMaterial({ color: '#0b0d0e', side: THREE.BackSide });
+  m.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <begin_vertex>', `vec3 transformed = position + normal * ${width.toFixed(5)};`)
+      .replace('#include <project_vertex>', `#include <project_vertex>
+  gl_Position = projectionMatrix * (mvPosition - vec4(0.0, 0.0, ${behind.toFixed(4)}, 0.0));`);
+  };
+  return m;
+}
+
 /** The ink outline: the kit drawn inside out, each part's surface pushed out by `width` metres. */
 export function inkMaterial(width = 0.05): THREE.Material {
   const m = new THREE.MeshBasicMaterial({ color: '#0b0d0e', side: THREE.BackSide });
