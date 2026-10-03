@@ -116,9 +116,14 @@ function hut(out: Out, p: Piece) {
   if (p.label) plaque(out, p, [0, lift + 2.3, p.d / 2 + 0.02], 2.6, 0.62, { text: p.label });
 }
 
+/** A market stall's awning: one of the cloths, by where it stands, so a market is many colours. */
+export function stallCloth(p: Pick<Piece, 'x' | 'z'>): string {
+  return CLOTH[Math.abs(Math.round(p.x * 7 + p.z * 13)) % CLOTH.length];
+}
+
 function stall(out: Out, p: Piece) {
   const { body } = out;
-  const cloth = CLOTH[Math.abs(Math.round(p.x * 7 + p.z * 13)) % CLOTH.length];
+  const cloth = stallCloth(p);
   for (const x of [-p.w / 2 + 0.1, p.w / 2 - 0.1]) for (const z of [-p.d / 2 + 0.1, p.d / 2 - 0.1]) body.box(0.12, 2.3, 0.12, p.style.pillar, x, 1.15, z);
   body.box(p.w, 0.9, p.d * 0.55, '#6a4a2e', 0, 0.45, p.d * 0.2);
   body.box(p.w + 0.5, 0.08, p.d + 0.7, cloth, 0, 2.35, 0, 0, 0.18);

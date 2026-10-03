@@ -1,3 +1,4 @@
+import { stallCloth } from './architecture';
 import type { Piece, PieceKind, Style } from './site';
 import { TOWN_STYLE } from './site';
 
@@ -129,8 +130,20 @@ const PAINTED_OF: Partial<Record<string, { colours: Style; gilt: boolean }>> = {
   hut: { colours: { roof: '#9c703a', wall: '#d4ac7c', pillar: '#4b3e31', base: '#8a7c6c' }, gilt: false },
   // Weathered planks, thatch, dark timber; the stilts are its footing.
   stiltHut: { colours: { roof: '#8f6b3d', wall: '#6e5f4f', pillar: '#4a3e32', base: '#5b4f43' }, gilt: false },
+  // The awning, the baskets of goods, the timber, the jars.
+  stall: { colours: { roof: '#5a665b', wall: '#b8946a', pillar: '#7a5e45', base: '#5b5a56' }, gilt: true },
 };
 export const paintedIn = (name: string): Style => PAINTED_OF[name]?.colours ?? PAINTED_IN;
+
+/**
+ * The colours a piece's model is painted in where it stands: the place's (its town's or its sect's),
+ * but for a market stall only its awning changes, to its own cloth, and its timber and goods stay as
+ * painted, so a market is many colours as before.
+ */
+export function coloursFor(p: Piece, name: string): Style {
+  if (name === 'stall') return { ...paintedIn('stall'), roof: stallCloth(p) };
+  return p.style;
+}
 export const keepsGilt = (name: string): boolean => PAINTED_OF[name]?.gilt ?? true;
 
 const PARTS = ['roof', 'wall', 'pillar', 'base'] as const;
@@ -229,6 +242,8 @@ export function recolour(pixels: Uint8ClampedArray, from: Style, to: Style, guid
   const src = PARTS.map((k) => rgb(from[k]));
   const dst = PARTS.map((k) => rgb(to[k]));
   const srcLum = src.map(([r, g, b]) => Math.max(8, lum(r, g, b)));
+  // A part that keeps its colour here is left exactly as painted, every shade of it.
+  const same = PARTS.map((k) => from[k].toLowerCase() === to[k].toLowerCase());
   for (let i = 0; i < pixels.length; i += 4) {
     if (gilt && isGilt(pixels[i], pixels[i + 1], pixels[i + 2])) continue;
     const r = guide[i], g = guide[i + 1], b = guide[i + 2];
@@ -246,6 +261,7 @@ export function recolour(pixels: Uint8ClampedArray, from: Style, to: Style, guid
         best = k;
       }
     }
+    if (same[best]) continue;
     const k = lum(pixels[i], pixels[i + 1], pixels[i + 2]) / srcLum[best];
     pixels[i] = Math.min(255, dst[best][0] * k);
     pixels[i + 1] = Math.min(255, dst[best][1] * k);

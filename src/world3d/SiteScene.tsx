@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { buildSite } from './architecture';
 import { BuildingScene, type BuildingGroup } from './BuildingScene';
-import { buildingModelName, buildingModelUrl } from './buildingModels';
+import { buildingModelName, buildingModelUrl, coloursFor } from './buildingModels';
 import { bodyMaterial, glowMaterial, inkMaterial } from './kit';
 import { PlaqueMesh } from './Plaques';
 import type { Piece, Site } from './site';
@@ -22,8 +22,9 @@ export function SiteScene({ site, ramp }: { site: Site; ramp: THREE.Texture }) {
       const name = buildingModelName(p, (n) => buildingModelUrl(n) !== null);
       if (!name) continue;
       modelOf.set(p, name);
-      const key = `${name}|${JSON.stringify(p.style)}`;
-      const group = byKey.get(key) ?? { name, url: buildingModelUrl(name)!, style: p.style, pieces: [] };
+      const style = coloursFor(p, name);
+      const key = `${name}|${JSON.stringify(style)}`;
+      const group = byKey.get(key) ?? { name, url: buildingModelUrl(name)!, style, pieces: [] };
       group.pieces.push(p);
       byKey.set(key, group);
     }

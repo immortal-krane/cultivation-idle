@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildingModelName, fitBuilding, isGilt, keepsGilt, paintedIn, paintZones, PAINTED_IN, recolour, SIGN_AT, signOn, ZONE } from './buildingModels';
+import { buildingModelName, coloursFor, fitBuilding, isGilt, keepsGilt, paintedIn, paintZones, PAINTED_IN, recolour, SIGN_AT, signOn, ZONE } from './buildingModels';
 import { piece, SECT_STYLE, TOWN_STYLE, type Style } from './site';
 
 /** Buildings made as 3D models (buildingModels.ts): which, where, and in whose colours. */
@@ -139,6 +139,23 @@ describe('painting a model in a place’s colours', () => {
     const marsh = parseInt(TOWN_STYLE.blackwindMarsh.roof.slice(1), 16);
     expect(Math.abs(p[0] - ((marsh >> 16) & 255))).toBeLessThanOrEqual(12);
     expect(paintedIn('house')).toEqual(PAINTED_IN);
+  });
+
+  it('leaves a part that keeps its colour exactly as painted', () => {
+    // Only the roof differs: a wall pixel off the wall's key stays as it was, shade and hue.
+    const to = { ...PAINTED_IN, roof: '#7a4a8a' };
+    const p = px('#e8dcc0', PAINTED_IN.roof);
+    recolour(p, PAINTED_IN, to);
+    expect([p[0], p[1], p[2]]).toEqual([0xe8, 0xdc, 0xc0]);
+    expect(p[4]).not.toBe(parseInt(PAINTED_IN.roof.slice(1, 3), 16));
+  });
+
+  it('gives each market stall its own awning, and keeps its timber and goods', () => {
+    const a = coloursFor(piece('stall', 0, 0, 0, 3, 2, TOWN_STYLE.azureFoothills), 'stall');
+    const b = coloursFor(piece('stall', 1, 0, 0, 3, 2, TOWN_STYLE.azureFoothills), 'stall');
+    expect(a.roof).not.toBe(b.roof);
+    expect({ ...a, roof: '' }).toEqual({ ...paintedIn('stall'), roof: '' });
+    expect(coloursFor(piece('house', 0, 0, 0, 7, 7, TOWN_STYLE.frostpeak), 'house')).toEqual(TOWN_STYLE.frostpeak);
   });
 
   it('leaves gilding gold, and still repaints brown wood', () => {
