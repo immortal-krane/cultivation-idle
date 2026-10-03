@@ -3859,7 +3859,7 @@ unnoticed.
 
 | Header | What it does here |
 | --- | --- |
-| `Content-Security-Policy` | Only the game's own origin may supply scripts, styles, images, fonts and workers. The single exception is `connect-src`, which also allows Supabase, because that is where saves live. `frame-src` and `object-src` are `none`, so nothing can be embedded in the page. |
+| `Content-Security-Policy` | Only the game's own origin may supply scripts, styles, images, fonts and workers. The single exception is `connect-src`, which also allows Supabase, because that is where saves live. `img-src` and `connect-src` also allow `blob:`, which only this page's own scripts can make: the 3D models' paint is packed in the .glb and handed to the browser that way, and without it every model on the live site was drawn white. `frame-src` and `object-src` are `none`, so nothing can be embedded in the page. |
 | `frame-ancestors 'none'` and `X-Frame-Options` | Nobody can put the game in an iframe and pass it off as theirs, or clickjack the sign-in form. |
 | `X-Content-Type-Options: nosniff` | A file is treated as the type it was served as, never guessed. |
 | `Referrer-Policy: no-referrer` | Outbound links carry no record of where the player came from. |

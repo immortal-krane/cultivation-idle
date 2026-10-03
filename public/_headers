@@ -6,7 +6,11 @@
   # This is what enforces the "no trackers, no embeds" promise in the Policies page:
   # a script from anywhere else is blocked by the browser, not just by good intentions.
   # 'unsafe-inline' is needed for style-src only because React writes style attributes.
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  # blob: in img-src and connect-src is for the 3D models: their paint is packed inside the .glb, and
+  # the loader hands it to the browser as a blob: address (fetched, or loaded as an image). Without
+  # it every model on the live site was drawn white. A blob: address can only be made by this page's
+  # own scripts, so it lets nothing in from elsewhere.
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' blob: https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
