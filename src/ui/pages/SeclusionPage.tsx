@@ -1,10 +1,13 @@
-import { SECLUSION_TERMS, EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP } from '../../data/seclusion';
+import { useState } from 'react';
+import { SECLUSION_TERMS, EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP, type SeclusionFocus } from '../../data/seclusion';
 import {
   currentTerm,
   facingWall,
   inSeclusion,
   seclusionBlocker,
   seclusionProgress,
+  termInsight,
+  termMultiplier,
 } from '../../engine/systems/seclusion';
 import { PageGlyph } from '../art/Art';
 import { Bar, ConfirmButton, PageHeader } from '../components';
@@ -16,9 +19,22 @@ export function SeclusionPage() {
   return inSeclusion(game.state) ? <Sealed /> : <Choose />;
 }
 
+/** What a term can be for, as the page offers it. */
+const FOCUS: Record<SeclusionFocus, { name: string; description: string }> = {
+  insight: {
+    name: 'Seek insight',
+    description: 'Contemplate the Dao while your qi circulates. Cultivation runs faster, and the term pays its insight when the door opens.',
+  },
+  qi: {
+    name: 'Cultivate qi',
+    description: 'Nothing but the breath and the meridians. Cultivation runs faster still, and there is no insight at the end.',
+  },
+};
+
 function Choose() {
   const game = useGame();
   const s = game.state;
+  const [focus, setFocus] = useState<SeclusionFocus>('insight');
 
   return (
     <div>
@@ -36,10 +52,22 @@ function Choose() {
           read about it afterwards.
         </p>
         <p className="muted text-sm">
-          Serve the full term and you take the insight in full. Break the seal early and you keep
-          {' '}{Math.round(EARLY_EXIT_KEEP * 100)}% of what you had earned, and lose {EARLY_EXIT_DAO_HEART} Dao
+          Serve the full term and a term sealed for insight pays it in full. Break the seal early and
+          you keep {Math.round(EARLY_EXIT_KEEP * 100)}% of the insight you had earned, and lose {EARLY_EXIT_DAO_HEART} Dao
           Heart for having promised yourself something you did not do.
         </p>
+      </section>
+
+      <section className="panel col mb-4">
+        <h3>What the term is for</h3>
+        <div className="segmented">
+          {(Object.keys(FOCUS) as SeclusionFocus[]).map((id) => (
+            <button key={id} className={focus === id ? 'active' : ''} aria-pressed={focus === id} onClick={() => setFocus(id)}>
+              {FOCUS[id].name}
+            </button>
+          ))}
+        </div>
+        <span className="muted text-sm">{FOCUS[focus].description}</span>
       </section>
 
       <FacingWall />
@@ -59,20 +87,20 @@ function Choose() {
               <span className="muted text-sm">{term.description}</span>
               <div className="kv detail-2">
                 <span>Cultivation</span>
-                <span className="jade">×{term.cultivationMult}</span>
+                <span className="jade">×{termMultiplier(term, focus)}</span>
                 <span>Qi settles</span>
                 <span>{term.calmPerDay} turbulence a day</span>
                 <span>Insight on completion</span>
-                <span className="gold">{Math.round(term.insight * Math.pow(2.2, s.player.realm)).toLocaleString()}</span>
+                {focus === 'qi' ? <span>None</span> : <span className="gold">{termInsight(term, focus, s.player.realm).toLocaleString()}</span>}
               </div>
               {blocked ? (
                 <span className="muted text-sm">{blocked}</span>
               ) : (
                 <ConfirmButton
                   className="primary"
-                  question={`Seal the door for ${term.days} days? You cannot act at all until it opens, and the world will move without you.`}
+                  question={`Seal the door for ${term.days} days, ${focus === 'qi' ? 'cultivating qi alone' : 'seeking insight'}? You cannot act at all until it opens, and the world will move without you.`}
                   confirm="Seal the door"
-                  onConfirm={() => game.beginSeclusion(term.id)}
+                  onConfirm={() => game.beginSeclusion(term.id, focus)}
                 >
                   Enter seclusion
                 </ConfirmButton>
@@ -112,8 +140,14 @@ function Sealed() {
         <div className="kv">
           <span>Days remaining</span>
           <span>{left.toLocaleString()}</span>
+          {!wall && (
+            <>
+              <span>Sealed in</span>
+              <span>{s.seclusion.focus === 'qi' ? 'To cultivate qi' : 'To seek insight'}</span>
+            </>
+          )}
           <span>Cultivation</span>
-          <span className="jade">×{term.cultivationMult}</span>
+          <span className="jade">×{termMultiplier(term, s.seclusion.focus)}</span>
           <span>Turbulence</span>
           <span>{Math.round(s.circulation.turbulence)}</span>
         </div>
@@ -127,7 +161,9 @@ function Sealed() {
           question={
             wall
               ? `Turn from the wall after ${served} of ${total} days? Only that share of your karma is cleared, and you lose ${EARLY_EXIT_DAO_HEART} Dao Heart.`
-              : `Break the seal after ${served} of ${total} days? You keep only a fraction of the insight, and lose ${EARLY_EXIT_DAO_HEART} Dao Heart.`
+              : s.seclusion.focus === 'qi'
+                ? `Break the seal after ${served} of ${total} days? You lose ${EARLY_EXIT_DAO_HEART} Dao Heart.`
+                : `Break the seal after ${served} of ${total} days? You keep only a fraction of the insight, and lose ${EARLY_EXIT_DAO_HEART} Dao Heart.`
           }
           confirm={wall ? 'Turn away' : 'Break the seal'}
           onConfirm={() => game.breakSeclusion()}

@@ -7,6 +7,7 @@ import {
   WALL_TERM,
   WALL_TERM_ID,
   wallDays,
+  type SeclusionFocus,
   type SeclusionTermDef,
 } from '../../data/seclusion';
 import { addKarma } from './karma';
@@ -57,6 +58,7 @@ export function faceWall(ctx: GameContext): boolean {
     missed: [],
     lastTickDay: dayIndex(s),
     wall: { days, karma: s.player.karma },
+    focus: 'insight',
   };
   s.action = null;
   ctx.log(`🧱 You seal the door and sit down before a bare wall. ${days} ${days === 1 ? 'day' : 'days'}, until heaven stops keeping count.`, 'realm');
@@ -94,7 +96,7 @@ export function seclusionBlocker(state: GameState, ctx: GameContext, termId: str
   return null;
 }
 
-export function enterSeclusion(ctx: GameContext, termId: string): boolean {
+export function enterSeclusion(ctx: GameContext, termId: string, focus: SeclusionFocus = 'insight'): boolean {
   const s = ctx.state;
   if (seclusionBlocker(s, ctx, termId)) return false;
   const term = SECLUSION_BY_ID[termId];
@@ -105,9 +107,11 @@ export function enterSeclusion(ctx: GameContext, termId: string): boolean {
     startedAt: s.lastUpdate,
     missed: [],
     lastTickDay: dayIndex(s),
+    focus,
   };
   s.action = null;
-  ctx.log(`🚪 You seal the door. ${term.name}, and nothing outside is your concern until it opens.`, 'realm');
+  const aim = focus === 'qi' ? 'for qi alone' : 'in search of insight';
+  ctx.log(`🚪 You seal the door ${aim}. ${term.name}, and nothing outside is your concern until it opens.`, 'realm');
   ctx.invalidate();
   return true;
 }
@@ -133,7 +137,7 @@ export function emerge(ctx: GameContext, force = false): EmergeReport | null {
   // A term carried to its end pays in full. Breaking it early keeps a quarter, and costs the
   // certainty you had in yourself.
   const share = early ? EARLY_EXIT_KEEP * (served / term.days) : 1;
-  const insight = Math.round(term.insight * share * Math.pow(2.2, s.player.realm));
+  const insight = Math.round(termInsight(term, s.seclusion.focus, s.player.realm) * share);
 
   if (insight > 0) gainInsight(ctx, highestDaoId(s), insight);
   if (early) {
@@ -142,7 +146,7 @@ export function emerge(ctx: GameContext, force = false): EmergeReport | null {
 
   const missed = [...s.seclusion.missed];
   const wall = facingWall(s) ? s.seclusion.wall : null;
-  s.seclusion = { termId: null, startedDay: -1, startedAt: 0, missed: [], lastTickDay: -1, wall: null };
+  s.seclusion = { termId: null, startedDay: -1, startedAt: 0, missed: [], lastTickDay: -1, wall: null, focus: s.seclusion.focus };
 
   // The wall: the term served clears the ledger; turning away early clears the share you served.
   if (wall) {
@@ -190,9 +194,20 @@ export function tickSeclusion(ctx: GameContext): void {
   }
 }
 
+/** The cultivation multiplier a term grants for what it is for. */
+export function termMultiplier(term: SeclusionTermDef, focus: SeclusionFocus): number {
+  return focus === 'qi' ? term.qiMult : term.cultivationMult;
+}
+
+/** The insight a term served in full grants, at this realm: none, sealed in for qi alone. */
+export function termInsight(term: SeclusionTermDef, focus: SeclusionFocus, realm: number): number {
+  return focus === 'qi' ? 0 : Math.round(term.insight * Math.pow(2.2, realm));
+}
+
 /** The cultivation multiplier seclusion is currently granting. */
 export function seclusionMultiplier(state: GameState): number {
-  return currentTerm(state)?.cultivationMult ?? 1;
+  const term = currentTerm(state);
+  return term ? termMultiplier(term, state.seclusion.focus) : 1;
 }
 
 /** How much of your life a term will cost, for the page. */

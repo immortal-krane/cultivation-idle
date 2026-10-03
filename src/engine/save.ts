@@ -41,6 +41,14 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 22 -> 23: a term of seclusion is sealed for insight or for qi alone (data/seclusion.ts). Every
+  // term before was for insight, so a cultivator sealed in now stays that way.
+  22: (raw) => {
+    const sec = (raw.seclusion ?? {}) as Raw;
+    sec.focus ??= 'insight';
+    raw.seclusion = sec;
+    return raw;
+  },
   // 21 -> 22: a cultivator carries several forged bodies now, not one (data/physiques.ts). The one
   // being forged becomes the first of them, and the one being tempered.
   21: (raw) => {

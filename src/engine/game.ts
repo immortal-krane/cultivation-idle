@@ -3,6 +3,7 @@ import { techniqueReached } from './systems/combat';
 import type { PaceId } from '../data/cycles';
 import { DAOS, type DaoId } from '../data/daos';
 import { MANUALS } from '../data/manuals';
+import type { SeclusionFocus } from '../data/seclusion';
 import { SKILL_ACTIONS } from '../data/skills';
 import type { EquipSlot, PathId, SkillId } from '../data/types';
 import { computeTotals, pathLevel } from './modifiers';
@@ -1050,8 +1051,8 @@ export class Game implements GameContext {
   }
 
   // ── Closed-Door Seclusion (docs/SPEC.md (M11) §1) ──────────────
-  beginSeclusion(termId: string): boolean {
-    const ok = enterSeclusion(this, termId);
+  beginSeclusion(termId: string, focus: SeclusionFocus = 'insight'): boolean {
+    const ok = enterSeclusion(this, termId, focus);
     this.commit();
     return ok;
   }

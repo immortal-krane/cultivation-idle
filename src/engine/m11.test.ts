@@ -6,6 +6,7 @@ import { DAY_REAL_SEC } from '../data/time';
 import { Game } from './game';
 import { serialize, upgradeRaw } from './save';
 import { createInitialState, MAX_TREASURE_SLOTS, SAVE_VERSION } from './state';
+import { cultivationRate } from './systems/cultivation';
 import { currentMaster, guidanceReady, tickLineage } from './systems/lineage';
 import { highestDaoId } from './systems/dao';
 import { deathAge } from './systems/legacy';
@@ -58,6 +59,24 @@ describe('closed-door seclusion', () => {
     expect(before).toBeTruthy();
     expect(SECLUSION_BY_ID.season.cultivationMult).toBeGreaterThan(1);
     expect(inSeclusion(sealed.state)).toBe(true);
+  });
+
+  it('sealed in for qi alone, cultivation runs faster again and the term pays no insight', () => {
+    const insight = newGame();
+    const qi = newGame();
+    insight.beginSeclusion('season', 'insight');
+    qi.beginSeclusion('season', 'qi');
+    expect(qi.state.seclusion.focus).toBe('qi');
+    const rate = (g: Game) => cultivationRate(g.state, g.mods()).total;
+    expect(rate(qi) / rate(insight)).toBeCloseTo(SECLUSION_BY_ID.season.qiMult / SECLUSION_BY_ID.season.cultivationMult);
+    expect(rate(qi)).toBeGreaterThan(rate(insight));
+
+    for (const g of [insight, qi]) {
+      g.state.time.worldSec += DAY_REAL_SEC * 31;
+      tickSeclusion(g);
+    }
+    expect(insight.state.seclusion.pendingReport!.insight).toBeGreaterThan(0);
+    expect(qi.state.seclusion.pendingReport!.insight).toBe(0);
   });
 
   it('a term ends itself on time, even if you were away for it', () => {
@@ -277,6 +296,20 @@ describe('master and disciple', () => {
     tickLineage(game);
     game.takeDisciple(game.state.lineage.candidates[0].uid);
     expect(game.mods().insightPct).toBeGreaterThan(before);
+  });
+});
+
+describe('save migration to version 23', () => {
+  it('a cultivator sealed in before there was a choice is sealed in for insight', () => {
+    const game = newGame();
+    game.beginSeclusion('short');
+    const raw = JSON.parse(serialize(game.state));
+    delete raw.seclusion.focus;
+    raw.version = 22;
+    const loaded = upgradeRaw(raw);
+    expect(loaded.version).toBe(SAVE_VERSION);
+    expect(loaded.seclusion.focus).toBe('insight');
+    expect(loaded.seclusion.termId).toBe('short');
   });
 });
 

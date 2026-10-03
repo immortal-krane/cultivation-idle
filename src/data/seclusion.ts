@@ -11,8 +11,10 @@ export interface SeclusionTermDef {
   name: string;
   /** In-game days sealed in. */
   days: number;
-  /** Cultivation multiplier for the whole term. */
+  /** Cultivation multiplier for the whole term, seeking insight. */
   cultivationMult: number;
+  /** Cultivation multiplier for the whole term, cultivating qi alone: faster, and no insight. */
+  qiMult: number;
   /** Turbulence drains this many extra points per day. */
   calmPerDay: number;
   /** Dao insight granted on completion, scaled by realm. */
@@ -22,12 +24,14 @@ export interface SeclusionTermDef {
 
 // Worth at most double, for the longest term (it was up to 3.4x). The pace of cultivation is set for
 // a cultivator meditating normally (data/realms.ts); at 3.4x a night sealed in was a whole realm.
+// Sealed in for qi alone, a term runs a quarter faster again and gives up its insight.
 export const SECLUSION_TERMS: SeclusionTermDef[] = [
   {
     id: 'short',
     name: 'A short retreat',
     days: 7,
     cultivationMult: 1.25,
+    qiMult: 1.5,
     calmPerDay: 3,
     insight: 30,
     description: 'A week behind a sealed door. Long enough to settle a turbulent core, short enough that little changes outside.',
@@ -37,6 +41,7 @@ export const SECLUSION_TERMS: SeclusionTermDef[] = [
     name: 'A season sealed',
     days: 30,
     cultivationMult: 1.5,
+    qiMult: 1.75,
     calmPerDay: 5,
     insight: 140,
     description: 'A month. You will come out to missions expired and at least one auction missed.',
@@ -46,6 +51,7 @@ export const SECLUSION_TERMS: SeclusionTermDef[] = [
     name: 'A year and a day',
     days: 365,
     cultivationMult: 1.75,
+    qiMult: 2,
     calmPerDay: 8,
     insight: 900,
     description: 'The classical term. Rivals will have moved. Somebody will have assumed you were dead.',
@@ -55,6 +61,7 @@ export const SECLUSION_TERMS: SeclusionTermDef[] = [
     name: 'Ten years of silence',
     days: 3650,
     cultivationMult: 2,
+    qiMult: 2.25,
     calmPerDay: 12,
     insight: 6000,
     description: 'For those with lifespan to spend and nothing left outside worth attending to.',
@@ -64,6 +71,12 @@ export const SECLUSION_TERMS: SeclusionTermDef[] = [
 export const SECLUSION_BY_ID: Record<string, SeclusionTermDef> = Object.fromEntries(
   SECLUSION_TERMS.map((t) => [t.id, t]),
 );
+
+/**
+ * What a term is for, chosen when the door is sealed: insight (the term's insight when it is served,
+ * and cultivation a little faster), or qi (cultivation faster still, and no insight).
+ */
+export type SeclusionFocus = 'insight' | 'qi';
 
 /** Breaking seclusion early keeps only this share of the term's reward. */
 export const EARLY_EXIT_KEEP = 0.25;
@@ -105,6 +118,7 @@ export const WALL_TERM: SeclusionTermDef = {
   days: 1,
   // You are not cultivating so much as being still: the ordinary trickle, nothing more.
   cultivationMult: 1,
+  qiMult: 1,
   calmPerDay: 2,
   insight: 0,
   description: 'Sit before a bare wall until heaven stops keeping count. Your karma returns to nothing.',

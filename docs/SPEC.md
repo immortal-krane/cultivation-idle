@@ -2040,7 +2040,10 @@ waiting or existing systems *matter* rather than adding a new system beside them
 
 Commit to 7, 30, 365 or 3650 in-game days behind a sealed door.
 
-- Cultivation runs at ×1.6 to ×3.4 depending on the term, and turbulence drains while you sit.
+- Cultivation runs at ×1.25 to ×2 depending on the term, and turbulence drains while you sit.
+- A term is sealed for **insight** (that speed, and the term's insight when it is served) or for
+  **qi alone** (a quarter faster again, ×1.5 to ×2.25, and no insight). Players asked whether
+  seclusion was only for insight; the choice is on the page, before the door is sealed.
 - **You genuinely cannot act.** A private `sealedIn()` guard blocks meditate, contemplate, skill
   actions, combat, forging and tempering. This is the whole point: the cost is the opportunity,
   not a resource.
