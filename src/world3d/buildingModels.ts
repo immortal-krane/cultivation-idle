@@ -43,6 +43,8 @@ export const SIGN_AT: Partial<Record<string, { up: number; forward: number; embl
   hall: { up: 0.608, forward: 0.173 },
   // The board on the front edge of the lower roof, under the balcony.
   teahouse: { up: 0.37, forward: 0.446 },
+  // A village's venue: on the upper front wall over the door, under the thatch.
+  hut: { up: 0.47, forward: 0.306 },
   // The dark gilt-framed board over the lower roof, under the balcony.
   auction: { up: 0.42, forward: 0.312 },
   // No board in the picture: across the front beam and the tops of the curtains, under the eaves.
@@ -115,6 +117,17 @@ export function signOn(box: Box, p: Pick<Piece, 'w' | 'd'>, at: { up: number; fo
 
 /** The colours the reference pictures were painted in: the Azure Foothills'. */
 export const PAINTED_IN: Style = TOWN_STYLE.azureFoothills;
+
+/**
+ * A model painted in other colours than the foothills', and whether its gold is gilding: a hut is
+ * golden straw, mud and dark wood, and its straw is roof, to be repainted like any roof.
+ */
+const PAINTED_OF: Partial<Record<string, { colours: Style; gilt: boolean }>> = {
+  // Measured on the model's paint: thatch, mud wall, dark timber, stone footing.
+  hut: { colours: { roof: '#9c703a', wall: '#d4ac7c', pillar: '#4b3e31', base: '#8a7c6c' }, gilt: false },
+};
+export const paintedIn = (name: string): Style => PAINTED_OF[name]?.colours ?? PAINTED_IN;
+export const keepsGilt = (name: string): boolean => PAINTED_OF[name]?.gilt ?? true;
 
 const PARTS = ['roof', 'wall', 'pillar', 'base'] as const;
 
@@ -207,13 +220,13 @@ export function isGilt(r: number, g: number, b: number): boolean {
  * plinth and the steps, it can only be stone or wood; above, never stone. Stone in shadow is as
  * dark as a roof, and colour alone took whole balustrades for roof.
  */
-export function recolour(pixels: Uint8ClampedArray, from: Style, to: Style, guide: Uint8ClampedArray = pixels, zones?: Uint8Array): boolean {
+export function recolour(pixels: Uint8ClampedArray, from: Style, to: Style, guide: Uint8ClampedArray = pixels, zones?: Uint8Array, gilt = true): boolean {
   if (PARTS.every((k) => from[k].toLowerCase() === to[k].toLowerCase())) return false;
   const src = PARTS.map((k) => rgb(from[k]));
   const dst = PARTS.map((k) => rgb(to[k]));
   const srcLum = src.map(([r, g, b]) => Math.max(8, lum(r, g, b)));
   for (let i = 0; i < pixels.length; i += 4) {
-    if (isGilt(pixels[i], pixels[i + 1], pixels[i + 2])) continue;
+    if (gilt && isGilt(pixels[i], pixels[i + 1], pixels[i + 2])) continue;
     const r = guide[i], g = guide[i + 1], b = guide[i + 2];
     const zone = zones ? zones[i >> 2] : ZONE.anywhere;
     let best = 0;

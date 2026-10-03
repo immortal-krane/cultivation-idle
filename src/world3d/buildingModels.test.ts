@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildingModelName, fitBuilding, isGilt, paintZones, PAINTED_IN, recolour, SIGN_AT, signOn, ZONE } from './buildingModels';
+import { buildingModelName, fitBuilding, isGilt, keepsGilt, paintedIn, paintZones, PAINTED_IN, recolour, SIGN_AT, signOn, ZONE } from './buildingModels';
 import { piece, SECT_STYLE, TOWN_STYLE, type Style } from './site';
 
 /** Buildings made as 3D models (buildingModels.ts): which, where, and in whose colours. */
@@ -129,6 +129,18 @@ describe('painting a model in a place’s colours', () => {
     expect(low[1]).toBeLessThanOrEqual(low[0] + 4);
     expect(high[1]).toBeGreaterThan(high[0] + 10);
   });
+  it('repaints a model painted in its own colours from those, straw and all', () => {
+    const hut = paintedIn('hut');
+    expect(hut).not.toEqual(PAINTED_IN);
+    expect(keepsGilt('hut')).toBe(false);
+    // Golden straw is the hut's roof, and takes the marsh's roof colour, gilt-looking or not.
+    const p = px(hut.roof);
+    recolour(p, hut, TOWN_STYLE.blackwindMarsh, p, undefined, keepsGilt('hut'));
+    const marsh = parseInt(TOWN_STYLE.blackwindMarsh.roof.slice(1), 16);
+    expect(Math.abs(p[0] - ((marsh >> 16) & 255))).toBeLessThanOrEqual(12);
+    expect(paintedIn('house')).toEqual(PAINTED_IN);
+  });
+
   it('leaves gilding gold, and still repaints brown wood', () => {
     expect(isGilt(0xc8, 0xa0, 0x40)).toBe(true);
     expect(isGilt(0x6b, 0x4a, 0x30)).toBe(false);

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Plaque } from './architecture';
-import { eavesOf, fitBuilding, paintZones, PAINTED_IN, plinthOf, recolour, SIGN_AT, signOn, type Box } from './buildingModels';
+import { eavesOf, fitBuilding, keepsGilt, paintedIn, paintZones, plinthOf, recolour, SIGN_AT, signOn, type Box } from './buildingModels';
 import { hullMaterial } from './kit';
 import { PlaqueMesh } from './Plaques';
 import { outlinedTriangles } from './playerModel';
@@ -62,7 +62,7 @@ function loadModel(url: string, name: string): Promise<Model> {
 }
 
 /** The model's paint in a place's colours (buildingModels.ts), or as it is where they are its own. */
-function paintFor(map: THREE.Texture | null, style: Style, zones: Uint8Array | null): THREE.Texture | null {
+function paintFor(map: THREE.Texture | null, name: string, style: Style, zones: Uint8Array | null): THREE.Texture | null {
   if (!map) return null;
   const image = map.image as CanvasImageSource & { width: number; height: number };
   const canvas = document.createElement('canvas');
@@ -80,7 +80,7 @@ function paintFor(map: THREE.Texture | null, style: Style, zones: Uint8Array | n
   const guide = g.getImageData(0, 0, canvas.width, canvas.height);
   g.drawImage(image, 0, 0);
   const data = g.getImageData(0, 0, canvas.width, canvas.height);
-  if (!recolour(data.data, PAINTED_IN, style, guide.data, zones ?? undefined)) return map;
+  if (!recolour(data.data, paintedIn(name), style, guide.data, zones ?? undefined, keepsGilt(name))) return map;
   g.putImageData(data, 0, 0);
   const t = new THREE.CanvasTexture(canvas);
   t.flipY = map.flipY;
@@ -97,7 +97,7 @@ const INK_BEHIND = 0.25;
 
 function Group({ group, model, ramp }: { group: BuildingGroup; model: Model; ramp: THREE.Texture }) {
   const built = useMemo(() => {
-    const map = paintFor(model.map, group.style, model.zones);
+    const map = paintFor(model.map, group.name, group.style, model.zones);
     const body = new THREE.MeshToonMaterial({ map, gradientMap: ramp });
     const fits = group.pieces.map((p) => fitBuilding(model.box, p, eavesOf(group.name)));
     const meanScale = fits.reduce((s, f) => s + (f.scale[0] + f.scale[2]) / 2, 0) / fits.length;
