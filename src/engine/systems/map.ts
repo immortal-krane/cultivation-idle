@@ -1,5 +1,5 @@
 import { REGIONS } from '../../data/combat';
-import { ambushChance, REGION_MAP_BY_ID, TRAVEL_SUPPLY_COST_PER_DAY, type RegionMapDef } from '../../data/map';
+import { ambushChance, daysText, REGION_MAP_BY_ID, roadDays, roadSupplies, type RegionMapDef } from '../../data/map';
 import { realmTitle } from '../../data/realms';
 import { SECT_BY_ID } from '../../data/sects';
 import { DAY_REAL_SEC } from '../../data/time';
@@ -12,17 +12,25 @@ import { playerStats } from '../stats';
 
 // The region map. See docs/SPEC.md (M15) §1.
 
-function dayIndex(state: GameState): number {
-  return Math.floor(state.time.worldSec / DAY_REAL_SEC);
-}
-
 // One definition of "where am I", in a leaf module that the storage ring can also reach. Re-exported
 // here so that every page which already asks the map keeps working.
 export { currentRegion, currentRegionId, isTravelling, regionName };
 
+/** The day as a number with a fraction: a road at a higher realm ends partway through one. */
+function dayNow(state: GameState): number {
+  return state.time.worldSec / DAY_REAL_SEC;
+}
+
+/** Days still to walk, to a tenth of a day. */
 export function travelDaysLeft(state: GameState): number {
   if (!isTravelling(state)) return 0;
-  return Math.max(0, state.map.arrivesOnDay - dayIndex(state));
+  return Math.max(0, Math.ceil((state.map.arrivesOnDay - dayNow(state)) * 10) / 10);
+}
+
+/** How long the road to a region takes you, at your realm (data/map.ts, roadDays). */
+export function roadDaysTo(state: GameState, toId: string): number {
+  const to = REGION_MAP_BY_ID[toId];
+  return to ? roadDays(to.travelDays, state.player.realm) : 0;
 }
 
 /** Where you can go from here in one leg. */
@@ -41,7 +49,7 @@ export function travelBlocker(state: GameState, toId: string): string | null {
   if (state.player.realm < to.realmReq) {
     return `The road there would kill you. It wants ${realmTitle(to.realmReq)}.`;
   }
-  const cost = to.travelDays * TRAVEL_SUPPLY_COST_PER_DAY;
+  const cost = roadSupplies(roadDaysTo(state, toId));
   if (state.spiritStones < cost) return `Supplies for the road cost ${cost.toLocaleString()} spirit stones.`;
   if (state.action) return 'Finish what you are doing first.';
   return null;
@@ -51,13 +59,14 @@ export function travelBlocker(state: GameState, toId: string): string | null {
 export function travelTo(ctx: GameContext, toId: string): boolean {
   const s = ctx.state;
   if (travelBlocker(s, toId)) return false;
-  const to = REGION_MAP_BY_ID[toId];
+  const days = roadDaysTo(s, toId);
 
-  s.spiritStones -= to.travelDays * TRAVEL_SUPPLY_COST_PER_DAY;
+  s.spiritStones -= roadSupplies(days);
   s.map.travellingTo = toId;
-  s.map.arrivesOnDay = dayIndex(s) + to.travelDays;
+  // Exact, not rounded to the day: a road shortened by your realm ends partway through one.
+  s.map.arrivesOnDay = dayNow(s) + days;
   s.action = null;
-  ctx.log(`🗺️ You set out for ${regionName(toId)}. ${to.travelDays} days on the road.`, 'info');
+  ctx.log(`🗺️ You set out for ${regionName(toId)}. ${daysText(days)} on the road.`, 'info');
   ctx.invalidate();
   return true;
 }
@@ -69,7 +78,7 @@ export function travelTo(ctx: GameContext, toId: string): boolean {
 export function tickTravel(ctx: GameContext): void {
   const s = ctx.state;
   if (!isTravelling(s)) return;
-  if (dayIndex(s) < s.map.arrivesOnDay) return;
+  if (dayNow(s) < s.map.arrivesOnDay) return;
 
   const toId = s.map.travellingTo!;
   const to = REGION_MAP_BY_ID[toId];

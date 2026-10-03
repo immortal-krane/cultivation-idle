@@ -4,8 +4,11 @@ import {
   DISCIPLE_SURNAMES,
   discipleCap,
   discipleOutput,
+  DISCIPLE_MAX_REALM,
   FOUND_COST,
   FOUND_REALM_REQ,
+  GRADUATE_LOYALTY,
+  GRADUATE_MIN_REALM,
   HALLS,
   HALL_BY_ID,
   hallUpgradeCost,
@@ -153,6 +156,45 @@ function newDisciple(ctx: GameContext, now: number): DiscipleState {
   };
 }
 
+/**
+ * Why a disciple of your own lineage cannot join your sect yet, or null when they can. A player
+ * asked what disciples were for once they had caught up; this is the answer: teach them, then send
+ * them to the sect you built, where they work for it, and take on someone new.
+ */
+export function graduateBlocker(state: GameState, uid: number): string | null {
+  const d = state.lineage.disciples.find((x) => x.uid === uid);
+  if (!d) return 'Gone.';
+  if (!state.ownSect.founded) return 'Found a sect of your own, and they can join it.';
+  if (d.realm < GRADUATE_MIN_REALM) return 'Teach them through their first breakthrough before you send them anywhere.';
+  if (state.ownSect.disciples.length >= discipleCap(hallLevel(state, 'discipleHall'))) {
+    return 'Your sect has no room. Raise its Disciple Hall.';
+  }
+  return null;
+}
+
+/** A disciple of your lineage joins your sect: as far along as you taught them, and loyal. */
+export function graduateDisciple(ctx: GameContext, uid: number): boolean {
+  const s = ctx.state;
+  if (graduateBlocker(s, uid)) return false;
+  const d = s.lineage.disciples.find((x) => x.uid === uid)!;
+  s.lineage.disciples = s.lineage.disciples.filter((x) => x.uid !== uid);
+  s.ownSect.disciples.push({
+    uid: s.ownSect.nextDiscipleUid++,
+    name: d.name,
+    gender: d.gender,
+    grade: d.grade,
+    realm: Math.min(d.realm, DISCIPLE_MAX_REALM),
+    progress: 0,
+    loyalty: GRADUATE_LOYALTY,
+    duty: 'cultivating',
+    joinedAt: s.lastUpdate,
+  });
+  pushLog(ctx, `${d.name}, your own disciple, joins the sect.`);
+  ctx.log(`🎓 ${d.name} leaves your side for ${s.ownSect.name}, and takes your teaching with them.`, 'realm');
+  ctx.invalidate();
+  return true;
+}
+
 export function setDuty(ctx: GameContext, uid: number, duty: Duty): void {
   const d = ctx.state.ownSect.disciples.find((x) => x.uid === uid);
   if (!d) return;
@@ -205,12 +247,12 @@ function runDay(ctx: GameContext, now: number): void {
     const talent = discipleOutput(0, d.grade);
     const dutySpeed = d.duty === 'cultivating' ? 2 : 1;
     d.progress += 0.012 * talent * dutySpeed * (1 + pavilion * 0.2);
-    while (d.progress >= 1 && d.realm < 5) {
+    while (d.progress >= 1 && d.realm < DISCIPLE_MAX_REALM) {
       d.progress -= 1;
       d.realm++;
       pushLog(ctx, `${d.name} breaks through to realm ${d.realm + 1}.`);
     }
-    if (d.realm >= 5) d.progress = Math.min(d.progress, 0.999);
+    if (d.realm >= DISCIPLE_MAX_REALM) d.progress = Math.min(d.progress, 0.999);
 
     // Loyalty drifts toward how well the sect is doing, and your own karma.
     const standing = reputationTier(sect.reputation).index * 3 + (s.player.karma ?? 0) / 40;

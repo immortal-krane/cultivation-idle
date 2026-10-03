@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { GU_BY_ID, GU_LIST, STARVE_DAYS, STARVING_POTENCY } from '../data/gu';
-import { HOME_REGION, REGION_MAP, REGION_MAP_BY_ID, TRAVEL_SUPPLY_COST_PER_DAY } from '../data/map';
+import { HOME_REGION, REGION_MAP, REGION_MAP_BY_ID, roadDays, roadSupplies, TRAVEL_FASTER_MAX } from '../data/map';
 import { DAY_REAL_SEC } from '../data/time';
 import { Game } from './game';
 import { createInitialState } from './state';
 import { capacity, dailyUpkeep, daysOfFood, refineBlocker, refineGu, tickGu, used } from './systems/gu';
-import { currentRegionId, isTravelling, travelBlocker, travelDaysLeft, tickTravel, travelTo } from './systems/map';
+import { currentRegionId, isTravelling, roadDaysTo, travelBlocker, travelDaysLeft, tickTravel, travelTo } from './systems/map';
 
 // M15: the region map and Gu cultivation. See docs/SPEC.md (M15).
 
@@ -79,7 +79,7 @@ describe('the region map', () => {
 
     expect(travelTo(game, to)).toBe(true);
     expect(isTravelling(game.state)).toBe(true);
-    expect(game.state.spiritStones).toBe(stones - REGION_MAP_BY_ID[to].travelDays * TRAVEL_SUPPLY_COST_PER_DAY);
+    expect(game.state.spiritStones).toBe(stones - roadSupplies(roadDaysTo(game.state, to)));
 
     // The road is a commitment, the same way a sealed door is.
     game.meditate();
@@ -90,18 +90,39 @@ describe('the region map', () => {
     const game = newGame();
     const to = REGION_MAP_BY_ID[HOME_REGION].neighbours[0];
     travelTo(game, to);
-    const days = REGION_MAP_BY_ID[to].travelDays;
+    const days = roadDaysTo(game.state, to);
 
     game.state.time.worldSec += DAY_REAL_SEC * (days - 1);
     tickTravel(game);
     expect(isTravelling(game.state)).toBe(true);
-    expect(travelDaysLeft(game.state)).toBe(1);
+    expect(travelDaysLeft(game.state)).toBeCloseTo(1, 1);
 
     game.state.time.worldSec += DAY_REAL_SEC * 2;
     tickTravel(game);
     expect(isTravelling(game.state)).toBe(false);
     expect(currentRegionId(game.state)).toBe(to);
     expect(game.state.map.visited).toContain(to);
+  });
+
+  it('a cultivator further up the ladder walks the same road faster, but only so much faster', () => {
+    expect(roadDays(5, 0)).toBe(5);
+    expect(roadDays(5, 4)).toBe(4);
+    expect(roadDays(5, 99)).toBe(5 * (1 - TRAVEL_FASTER_MAX));
+    // At Nascent Soul (this test's realm), the roads are shorter than they were at the start.
+    const to = REGION_MAP_BY_ID[HOME_REGION].neighbours[0];
+    const game = newGame();
+    expect(roadDaysTo(game.state, to)).toBeLessThan(REGION_MAP_BY_ID[to].travelDays);
+  });
+
+  it('a shortened road ends partway through a day, not at the next one', () => {
+    const game = newGame();
+    const to = REGION_MAP_BY_ID[HOME_REGION].neighbours[0];
+    travelTo(game, to);
+    const days = roadDaysTo(game.state, to);
+    expect(days % 1).not.toBe(0);
+    game.state.time.worldSec += DAY_REAL_SEC * (days + 0.01);
+    tickTravel(game);
+    expect(currentRegionId(game.state)).toBe(to);
   });
 
   it('every native item a region promises actually exists', () => {

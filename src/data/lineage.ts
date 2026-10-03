@@ -8,6 +8,8 @@ import type { Modifier } from './types';
 //
 // This is deliberately not the same as the disciples in your own sect. Those are staff. These are
 // lineage: three at most, taught by hand, and they make you better at the Dao rather than richer.
+// Once one has broken through under you, they can graduate into the sect you founded
+// (systems/ownSect.ts, graduateDisciple), as loyal staff, which frees their place for someone new.
 
 export interface MasterDef {
   id: string;

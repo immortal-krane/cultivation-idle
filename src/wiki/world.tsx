@@ -1,7 +1,7 @@
 import { MONSTERS, REGIONS } from '../data/combat';
 import { LANDMARKS } from '../data/explore';
 import { ITEMS } from '../data/items';
-import { REGION_MAP } from '../data/map';
+import { REGION_MAP, TRAVEL_FASTER_MAX, TRAVEL_FASTER_PER_REALM } from '../data/map';
 import { realmTitle } from '../data/realms';
 import { SECT_BY_ID } from '../data/sects';
 import { SETTLEMENT_BY_REGION } from '../data/settlements';
@@ -21,7 +21,9 @@ export function World() {
       </p>
       <p>
         Travel happens on The World page and takes days of in-game time. A road only opens once you are strong enough to
-        survive it. You can also walk a region in 3D from the same page.
+        survive it, and every road gets shorter as you climb: each realm above Body Tempering takes{' '}
+        {Math.round(TRAVEL_FASTER_PER_REALM * 100)}% off, up to {Math.round(TRAVEL_FASTER_MAX * 100)}%. The days below
+        are for a beginner. You can also walk a region in 3D from the same page.
       </p>
       <nav aria-label="Regions" className="wiki-toc">
         <ul>

@@ -2076,6 +2076,11 @@ pour into but never finish. It lives on the Character page.
 - **Personal disciples** at Nascent Soul, maximum 3, distinct from the sect staff you employ.
   Teaching spends your own comprehension; a disciple's breakthrough repays more than a lesson cost.
 - The lineage grants `insightPct` and `cultivationPct`.
+- **Graduating into your own sect** (2026-10-03, from a player who asked what disciples were for
+  once they caught up): a disciple who has broken through at least once under you can be sent to
+  the sect you founded, if its Disciple Hall has room. They join as staff at their realm (up to the
+  sect's cap) and root, with loyalty 90, and their place at your side opens for someone new
+  (`graduateDisciple`, `src/engine/systems/ownSect.ts`).
 
 `src/data/lineage.ts` · `src/engine/systems/lineage.ts` · `src/ui/pages/LineagePage.tsx`
 
@@ -2227,6 +2232,9 @@ Save version **17**. The last two ideas in [SPEC.md (Ideas)](#ideas-from-the-gen
 - **Travel costs real in-game days and supplies**, and you cannot act while walking — it reuses the
   same `sealedIn()` guard that seclusion uses. The road is a commitment.
 - Roads are **one hop only**, so the far regions are a journey rather than a dropdown.
+- **Roads shorten as you climb** (2026-10-03, from player feedback): each realm above Body Tempering
+  takes 5% off every road, at most 40% (`roadDays`, `src/data/map.ts`). Supplies are paid per day
+  or part of a day actually walked, and arrival is exact rather than rounded to the day.
 - Each region has **natives**: herbs and ore found nowhere else. That is the reason to make a trip
   instead of staying somewhere safe.
 - You can be **ambushed on the road**, and your spiritual sense — `awareness()` — is what lets you

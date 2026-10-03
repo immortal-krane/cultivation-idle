@@ -74,6 +74,7 @@ import {
   collectPending as collectSectPending,
   expelDisciple,
   foundSect,
+  graduateDisciple,
   setDuty,
   tickOwnSect,
   upgradeHall,
@@ -1041,6 +1042,13 @@ export class Game implements GameContext {
   dismissDisciple(uid: number): void {
     dismissDisciple(this, uid);
     this.commit();
+  }
+
+  /** A disciple of your lineage joins the sect you founded (systems/ownSect.ts). */
+  graduateDisciple(uid: number): boolean {
+    const ok = graduateDisciple(this, uid);
+    this.commit();
+    return ok;
   }
 
   // ── Spiritual Sense (docs/SPEC.md (M11) §2) ────────────────────

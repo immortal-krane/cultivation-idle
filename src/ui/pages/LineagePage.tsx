@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ITEMS } from '../../data/items';
 import { MASTERS, MAX_DISCIPLES, TAKE_DISCIPLE_REALM } from '../../data/lineage';
+import { GRADUATE_MIN_REALM } from '../../data/ownSect';
 import { REALMS, realmTitle } from '../../data/realms';
 import { ROOT_GRADES } from '../../data/roots';
 import {
@@ -11,6 +12,7 @@ import {
   masterBlocker,
   teachBlocker,
 } from '../../engine/systems/lineage';
+import { graduateBlocker } from '../../engine/systems/ownSect';
 import { PageGlyph } from '../art/Art';
 import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { useGame } from '../useGame';
@@ -202,6 +204,7 @@ function Disciples({ onMessage }: { onMessage: (m: string) => void }) {
                   Teach {d.name}
                 </button>
               )}
+              <GraduateButton uid={d.uid} name={d.name} />
               <ConfirmButton
                 className="small danger"
                 question={`Send ${d.name} away? They will not come back.`}
@@ -241,5 +244,28 @@ function Disciples({ onMessage }: { onMessage: (m: string) => void }) {
         )}
       </section>
     </div>
+  );
+}
+
+/**
+ * Sending a disciple to the sect you founded (systems/ownSect.ts). Shown once it means something:
+ * after they have broken through under you, or once you have a sect for them to join.
+ */
+function GraduateButton({ uid, name }: { uid: number; name: string }) {
+  const game = useGame();
+  const s = game.state;
+  const d = s.lineage.disciples.find((x) => x.uid === uid);
+  if (!d || (!s.ownSect.founded && d.realm < GRADUATE_MIN_REALM)) return null;
+  const blocked = graduateBlocker(s, uid);
+  if (blocked) return <span className="muted text-sm">{blocked}</span>;
+  return (
+    <ConfirmButton
+      className="small"
+      question={`Send ${name} to ${s.ownSect.name}? They join it as one of its disciples, loyal and as far along as you taught them, and their place at your side opens for someone new.`}
+      confirm="Send them to the sect"
+      onConfirm={() => game.graduateDisciple(uid)}
+    >
+      Send to {s.ownSect.name}
+    </ConfirmButton>
   );
 }

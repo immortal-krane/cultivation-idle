@@ -176,6 +176,17 @@ export const DISCIPLE_GIVEN = [
   'Jian', 'Yu', 'Nian', 'Cang', 'Hong', 'Zi', 'Chun', 'Yao', 'Kun', 'Sheng',
 ];
 
+/** The highest realm a sect disciple climbs to on their own (index into REALMS). */
+export const DISCIPLE_MAX_REALM = 5;
+
+/**
+ * A disciple of your own lineage, taught by hand, who graduates into your sect (lineage.ts). They
+ * arrive this loyal: they knelt to you before there was a sect to join.
+ */
+export const GRADUATE_LOYALTY = 90;
+/** They must have broken through under your teaching at least once to be worth sending. */
+export const GRADUATE_MIN_REALM = 1;
+
 /** Disciple cap and recruitment both come from the Disciple Hall. */
 export function discipleCap(discipleHallLevel: number): number {
   return discipleHallLevel * 4;

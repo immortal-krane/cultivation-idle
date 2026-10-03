@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { REGION_MAP } from '../../data/map';
+import { daysText, REGION_MAP } from '../../data/map';
 import { realmTitle } from '../../data/realms';
 import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
 import { SETTLEMENT_BY_REGION } from '../../data/settlements';
@@ -157,7 +157,7 @@ export function WorldMap({ onOpen, children, hidden = false }: { onOpen: (o: Ope
         {children && <div className="wm-corner">{children}</div>}
         {travelling && goingTo && (
           <div className="wm-status" role="status">
-            On the road to {regionName(goingTo)} · {travelDaysLeft(s)} days left
+            On the road to {regionName(goingTo)} · {daysText(travelDaysLeft(s))} left
           </div>
         )}
       </div>

@@ -13,6 +13,8 @@ import { deathAge } from './systems/legacy';
 import { inSeclusion, seclusionBlocker, seclusionProgress, tickSeclusion } from './systems/seclusion';
 import { senseTreasureSlots, spiritualSense } from './systems/sense';
 import { slotCount } from './systems/treasures';
+import { GRADUATE_LOYALTY } from '../data/ownSect';
+import { graduateBlocker } from './systems/ownSect';
 
 // M11 Tier 1: seclusion, spiritual sense, master and disciple. See docs/SPEC.md (M11).
 
@@ -197,6 +199,42 @@ describe('spiritual sense', () => {
     game.state.sense.tempered = SENSE_PER_TREASURE_SLOT * 3;
     game.invalidate();
     expect(slotCount(game.state)).toBe(0);
+  });
+});
+
+describe('a disciple graduating into your own sect', () => {
+  /** A cultivator with one disciple who has broken through twice, and (optionally) a sect with room. */
+  function withDisciple(founded: boolean): Game {
+    const game = newGame();
+    game.state.player.realm = 6;
+    game.state.lineage.disciples = [{ uid: 1, name: 'Han Li', gender: 'male', grade: 'earth', realm: 2, progress: 0.4, taughtCount: 9, takenAt: 0 }];
+    if (founded) {
+      game.state.ownSect.founded = true;
+      game.state.ownSect.name = 'Quiet Pine Sect';
+      game.state.ownSect.halls = { discipleHall: 1 };
+    }
+    return game;
+  }
+
+  it('needs a sect of your own, with room, and a disciple who has broken through under you', () => {
+    expect(graduateBlocker(withDisciple(false).state, 1)).toMatch(/Found a sect/);
+    const fresh = withDisciple(true);
+    fresh.state.lineage.disciples[0].realm = 0;
+    expect(graduateBlocker(fresh.state, 1)).toMatch(/first breakthrough/);
+    const full = withDisciple(true);
+    full.state.ownSect.halls = { discipleHall: 0 };
+    expect(graduateBlocker(full.state, 1)).toMatch(/no room/);
+    expect(graduateBlocker(withDisciple(true).state, 1)).toBeNull();
+  });
+
+  it('joins the sect as far along as you taught them, and loyal, and frees their place at your side', () => {
+    const game = withDisciple(true);
+    expect(game.graduateDisciple(1)).toBe(true);
+    expect(game.state.lineage.disciples).toHaveLength(0);
+    const member = game.state.ownSect.disciples.find((d) => d.name === 'Han Li')!;
+    expect(member.realm).toBe(2);
+    expect(member.grade).toBe('earth');
+    expect(member.loyalty).toBe(GRADUATE_LOYALTY);
   });
 });
 

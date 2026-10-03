@@ -174,3 +174,29 @@ export function regionDanger(danger: number): string {
 
 /** Travelling is not free even when nothing attacks you. */
 export const TRAVEL_SUPPLY_COST_PER_DAY = 120;
+
+/**
+ * Each realm above Body Tempering takes this share off every road: a cultivator further up the
+ * ladder covers ground faster. A player asked for it, rightly: at Nascent Soul a five-day road felt
+ * the same as it had at the start. Kept small, so the map stays a place with distances in it.
+ */
+export const TRAVEL_FASTER_PER_REALM = 0.05;
+/** And never more than this, however far up. */
+export const TRAVEL_FASTER_MAX = 0.4;
+
+/** How many days a road takes at this realm, to a tenth of a day. */
+export function roadDays(baseDays: number, realm: number): number {
+  const off = Math.min(TRAVEL_FASTER_MAX, Math.max(0, realm) * TRAVEL_FASTER_PER_REALM);
+  return Math.round(baseDays * (1 - off) * 10) / 10;
+}
+
+/** Supplies for a journey: a day's worth for every day, or part of one, spent on the road. */
+export function roadSupplies(days: number): number {
+  return Math.ceil(days) * TRAVEL_SUPPLY_COST_PER_DAY;
+}
+
+/** "1 day", "3.8 days". */
+export function daysText(days: number): string {
+  const d = Math.round(days * 10) / 10;
+  return `${d} ${d === 1 ? 'day' : 'days'}`;
+}

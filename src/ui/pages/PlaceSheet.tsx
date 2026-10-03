@@ -1,11 +1,11 @@
 import { useState, type CSSProperties } from 'react';
 import { LANDMARKS, SECRETS } from '../../data/explore';
 import { ITEMS } from '../../data/items';
-import { REGION_MAP_BY_ID, regionDanger, TRAVEL_SUPPLY_COST_PER_DAY } from '../../data/map';
+import { daysText, REGION_MAP_BY_ID, regionDanger, roadSupplies } from '../../data/map';
 import { realmTitle } from '../../data/realms';
 import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
 import { SETTLEMENT_BY_REGION, TIERS, type VenueKind } from '../../data/settlements';
-import { currentRegionId, isTravelling, regionName, travelBlocker, travelDaysLeft } from '../../engine/systems/map';
+import { currentRegionId, isTravelling, regionName, roadDaysTo, travelBlocker, travelDaysLeft } from '../../engine/systems/map';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { regionArt } from '../art/gameArt';
 import { SectEmblem } from '../art/SectEmblem';
@@ -97,7 +97,8 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
           <div className="spread wrap">
             <strong>The road there</strong>
             <span className="muted text-sm">
-              {r.travelDays} days · 💠 {(r.travelDays * TRAVEL_SUPPLY_COST_PER_DAY).toLocaleString()} in supplies · needs {realmTitle(r.realmReq)}
+              {daysText(roadDaysTo(s, regionId))}
+              {roadDaysTo(s, regionId) < r.travelDays ? `, quicker at your realm (${r.travelDays} at the start)` : ''} · 💠 {roadSupplies(roadDaysTo(s, regionId)).toLocaleString()} in supplies · needs {realmTitle(r.realmReq)}
             </span>
           </div>
           {blocker ? (
@@ -105,7 +106,7 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
           ) : (
             <ConfirmButton
               className="primary"
-              question={`Set out for ${regionName(regionId)}? ${r.travelDays} days on the road, and you cannot act until you arrive.`}
+              question={`Set out for ${regionName(regionId)}? ${daysText(roadDaysTo(s, regionId))} on the road, and you cannot act until you arrive.`}
               confirm="Set out"
               onConfirm={() => {
                 game.travelTo(regionId);
@@ -211,7 +212,7 @@ function OnTheRoad() {
   const s = game.state;
   const to = s.map.travellingTo!;
   const left = travelDaysLeft(s);
-  const total = REGION_MAP_BY_ID[to]?.travelDays ?? Math.max(1, left);
+  const total = Math.max(left, roadDaysTo(s, to));
   return (
     <section className="panel col stack-2">
       <strong>On the road to {regionName(to)}</strong>
@@ -219,7 +220,7 @@ function OnTheRoad() {
         kind="gold"
         value={Math.max(0, total - left)}
         max={Math.max(1, total)}
-        label={`${left} ${left === 1 ? 'day' : 'days'} still to walk`}
+        label={`${daysText(left)} still to walk`}
         ariaLabel="Journey progress"
         tall
       />
