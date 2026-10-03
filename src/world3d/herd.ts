@@ -90,8 +90,13 @@ function spawn(h: Herd, king: boolean): Foe {
   return { uid: h.nextUid++, monsterId, king, ...at, facing: rand(h) * Math.PI * 2, hp: maxHp, maxHp, mode: 'roam', timer: rand(h) * 2, goal: at, provoked: false };
 }
 
-export function newHerd(ground: HuntingGroundDef, at: { x: number; z: number }, seed: number, blocked?: Herd['blocked']): Herd {
-  const h: Herd = { ground, x: at.x, z: at.z, foes: [], seed, nextUid: 1, blocked };
+/**
+ * A ground's herd, its foes numbered from `firstUid`: a region's herds are given numbers far apart,
+ * so no two foes in it share one (a strike finds its foe by number, and two of the same number had
+ * a blow aimed at one land on the other, in another herd).
+ */
+export function newHerd(ground: HuntingGroundDef, at: { x: number; z: number }, seed: number, blocked?: Herd['blocked'], firstUid = 1): Herd {
+  const h: Herd = { ground, x: at.x, z: at.z, foes: [], seed, nextUid: firstUid, blocked };
   if (ground.king) h.foes.push(spawn(h, true));
   while (h.foes.filter((f) => !f.king).length < GROUND_HERD) h.foes.push(spawn(h, false));
   return h;

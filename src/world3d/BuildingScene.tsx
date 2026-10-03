@@ -259,10 +259,10 @@ function Group({ group, model, ramp, onBuilt }: { group: BuildingGroup; model: M
       <primitive object={built.solid} />
       <primitive object={built.outline} />
       {built.glows.map((g, i) => (
-        <primitive key={i} object={g} />
+        <primitive key={`glow${i}`} object={g} />
       ))}
       {built.plaques.map((p, i) => (
-        <PlaqueMesh key={i} p={p} />
+        <PlaqueMesh key={`plaque${i}`} p={p} />
       ))}
     </>
   );

@@ -349,7 +349,8 @@ describe('combat & professions', () => {
     game.simulate(4 * 3600, 0.25);
     expect(game.state.stats.defeats ?? 0).toBe(0);
     expect(game.state.daos.sword.percent).toBeGreaterThan(0);
-  });
+  // Four hours of fighting: about 2 s alone, and past 5 s when the whole suite runs at once.
+  }, 20_000);
 
   it('a mortal is crushed by a Foundation boss and falls back to meditation', () => {
     const game = newGame();

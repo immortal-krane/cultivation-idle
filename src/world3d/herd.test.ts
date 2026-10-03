@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { AGGRO_RADIUS, FOE_REACH, FOE_WINDUP_SEC, GROUND_HERD, GROUND_RADIUS, HERD_RETURN_SEC, HUNTING_GROUND_BY_ID, KING_RETURN_SEC } from '../data/hunt';
+import { REGION_MAP } from '../data/map';
 import { calm, foeInReach, newHerd, tickHerd, wound, type Herd } from './herd';
+import { HuntField } from './hunting';
+import { siteFor } from './site';
 
 /** The monsters of a ground, moving (herd.ts), run without a screen. */
 
 const AT = { x: 50, z: -40 };
+const REGIONS = REGION_MAP.map((r) => r.id);
 const near = () => newHerd(HUNTING_GROUND_BY_ID.lowerTerraces, AT, 1);
 const far = () => newHerd(HUNTING_GROUND_BY_ID.moonshadowRidge, AT, 2);
 const run = (h: Herd, sec: number, me: { x: number; z: number } | null, dt = 1 / 30) => {
@@ -147,5 +151,16 @@ describe('killing, and what comes back', () => {
     const f = h.foes[0];
     expect(foeInReach(h, { x: f.x + 1, z: f.z }, 2)).toBe(f);
     expect(foeInReach([h], { x: AT.x + 500, z: AT.z }, 2)).toBeNull();
+  });
+});
+
+describe('a region’s herds together', () => {
+  it('never give two foes the same number, so a blow lands on the foe it was aimed at', () => {
+    for (const id of REGIONS) {
+      const field = new HuntField(siteFor(id));
+      const uids = field.herds.flatMap((h) => h.foes.map((f) => f.uid));
+      expect(new Set(uids).size, id).toBe(uids.length);
+      for (const f of field.herds.flatMap((h) => h.foes)) expect(field.foe(f.uid)).toBe(f);
+    }
   });
 });

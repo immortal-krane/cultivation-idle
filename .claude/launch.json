@@ -28,6 +28,20 @@
         "--strictPort"
       ],
       "port": 5174
+    },
+    {
+      "name": "game-built",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "preview",
+        "--outDir",
+        "dist-a11y",
+        "--port",
+        "4173",
+        "--strictPort"
+      ],
+      "port": 4173
     }
   ]
 }

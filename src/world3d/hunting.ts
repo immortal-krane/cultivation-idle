@@ -45,7 +45,8 @@ export class HuntField {
   private nextFloat = 1;
 
   constructor(site: Site, blocked?: (x: number, z: number) => boolean) {
-    this.herds = site.grounds.map((g) => newHerd(HUNTING_GROUND_BY_ID[g.id], g, seedOf(g.id), blocked));
+    // Each herd numbers its foes from its own million, so no two in the region share a number.
+    this.herds = site.grounds.map((g, i) => newHerd(HUNTING_GROUND_BY_ID[g.id], g, seedOf(g.id), blocked, i * 1_000_000 + 1));
   }
 
   /** Moves the herds and the numbers on. `me` is null while you are not there to be hunted. */
