@@ -283,8 +283,8 @@ function layTown(town: SettlementDef, style: Style, regionId: string): { pieces:
     // And the wastes' forges: chimneys among them, glowing at the top.
     if (regionId === 'emberWastes') for (const [x, z] of [[-30, 28], [30, 28], [-30, -28], [30, -28]]) pieces.push(piece('chimney', x, z, 0, 2.2, 2.2, style));
   }
-  // Lanterns down the street.
-  for (const z of walled ? [30, 18, 7, -7, -18, -30] : [17, 6, -6, -17]) for (const x of [-3.4, 3.4]) pieces.push(piece('lantern', x, z, 0, 0.3, 0.3, style, { solid: false }));
+  // Lanterns down the street, hung out over it.
+  for (const z of walled ? [30, 18, 7, -7, -18, -30] : [17, 6, -6, -17]) for (const x of [-3.4, 3.4]) pieces.push(piece('lantern', x, z, x < 0 ? FACE_EAST : FACE_WEST, 0.3, 0.3, style, { solid: false }));
   return { pieces, places };
 }
 
@@ -304,7 +304,7 @@ function laySect(sectId: string): Piece[] {
     piece('pagoda', -16, -16, 0, 6, 6, style, { storeys: 5 }),
     piece(SECT_SIGN[sectId] ?? 'sword', 0, 1, 0, 6, 6, style),
   ];
-  for (const z of [7, 12, 17]) for (const x of [-3.2, 3.2]) out.push(piece('lantern', x, z, 0, 0.3, 0.3, style, { solid: false }));
+  for (const z of [7, 12, 17]) for (const x of [-3.2, 3.2]) out.push(piece('lantern', x, z, x < 0 ? FACE_EAST : FACE_WEST, 0.3, 0.3, style, { solid: false }));
   return out;
 }
 
