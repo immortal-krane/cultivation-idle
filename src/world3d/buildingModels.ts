@@ -65,7 +65,7 @@ export const SIGN_AT: Partial<Record<string, { up: number; forward: number; embl
  */
 const EAVES = 2;
 /** Across, and front to back where it differs. */
-const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gate: 0.8, gatehouse: [5, 0.6], swordMonument: -0.6 };
+const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gate: 0.8, gatehouse: [5, 0.6], swordMonument: -0.6, bellTower: 0.5 };
 export const eavesOf = (name: string): [number, number] => {
   const e = EAVES_OF[name] ?? EAVES;
   return typeof e === 'number' ? [e, e] : e;
@@ -132,11 +132,13 @@ export const PAINTED_IN: Style = TOWN_STYLE.azureFoothills;
  * A model painted in other colours than the foothills', and whether its gold is gilding: a hut is
  * golden straw, mud and dark wood, and its straw is roof, to be repainted like any roof.
  */
-const PAINTED_OF: Partial<Record<string, { colours: Style; gilt: boolean }>> = {
+const PAINTED_OF: Partial<Record<string, { colours: Style; gilt: boolean; keep?: string[] }>> = {
   // Measured on the model's paint: thatch, mud wall, dark timber, stone footing.
   hut: { colours: { roof: '#9c703a', wall: '#d4ac7c', pillar: '#4b3e31', base: '#8a7c6c' }, gilt: false },
   // Weathered planks, thatch, dark timber; the stilts are its footing.
   stiltHut: { colours: { roof: '#8f6b3d', wall: '#6e5f4f', pillar: '#4a3e32', base: '#5b4f43' }, gilt: false },
+  // Painted like the foothills' halls, in the sect's colours; its bronze bell stays bronze.
+  bellTower: { colours: TOWN_STYLE.azureFoothills, gilt: true, keep: ['#5f5848'] },
   // The awning, the baskets of goods, the timber, the jars.
   stall: { colours: { roof: '#5a665b', wall: '#b8946a', pillar: '#7a5e45', base: '#5b5a56' }, gilt: true },
 };
@@ -158,6 +160,8 @@ export function coloursFor(p: Piece, name: string): Style {
 /** Models painted once for everywhere: a sect's sword, cauldron and star array. */
 const FIXED = new Set(['swordMonument', 'cauldron', 'starArray']);
 export const keepsGilt = (name: string): boolean => PAINTED_OF[name]?.gilt ?? true;
+/** Colours a model keeps in every place, nearer which a pixel is left alone: a bell's bronze. */
+export const keptColours = (name: string): string[] => PAINTED_OF[name]?.keep ?? [];
 
 const PARTS = ['roof', 'wall', 'pillar', 'base'] as const;
 
@@ -255,8 +259,9 @@ export function isGilt(r: number, g: number, b: number): boolean {
  * plinth and the steps, it can only be stone or wood; above, never stone. Stone in shadow is as
  * dark as a roof, and colour alone took whole balustrades for roof.
  */
-export function recolour(pixels: Uint8ClampedArray, from: Style, to: Style, guide: Uint8ClampedArray = pixels, zones?: Uint8Array, gilt = true): boolean {
+export function recolour(pixels: Uint8ClampedArray, from: Style, to: Style, guide: Uint8ClampedArray = pixels, zones?: Uint8Array, gilt = true, keep: string[] = []): boolean {
   if (!changesColour(from, to)) return false;
+  const kept = keep.map(rgb);
   const src = PARTS.map((k) => rgb(from[k]));
   const dst = PARTS.map((k) => rgb(to[k]));
   const srcLum = src.map(([r, g, b]) => Math.max(8, lum(r, g, b)));
@@ -268,6 +273,14 @@ export function recolour(pixels: Uint8ClampedArray, from: Style, to: Style, guid
     const zone = zones ? zones[i >> 2] : ZONE.anywhere;
     let best = 0;
     let bestD = Infinity;
+    let keeps = false;
+    for (const [sr, sg, sb] of kept) {
+      const d = 2 * (r - sr) ** 2 + 4 * (g - sg) ** 2 + 3 * (b - sb) ** 2;
+      if (d < bestD) {
+        bestD = d;
+        keeps = true;
+      }
+    }
     for (let k = 0; k < src.length; k++) {
       if (!ALLOWED[zone][k]) continue;
       const [sr, sg, sb] = src[k];
@@ -277,8 +290,10 @@ export function recolour(pixels: Uint8ClampedArray, from: Style, to: Style, guid
       if (d < bestD) {
         bestD = d;
         best = k;
+        keeps = false;
       }
     }
+    if (keeps) continue;
     if (same[best]) continue;
     const k = lum(pixels[i], pixels[i + 1], pixels[i + 2]) / srcLum[best];
     pixels[i] = Math.min(255, dst[best][0] * k);

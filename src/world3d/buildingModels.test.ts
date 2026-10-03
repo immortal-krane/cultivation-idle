@@ -158,6 +158,15 @@ describe('painting a model in a place’s colours', () => {
     expect(coloursFor(piece('house', 0, 0, 0, 7, 7, TOWN_STYLE.frostpeak), 'house')).toEqual(TOWN_STYLE.frostpeak);
   });
 
+  it('leaves alone a colour a model keeps everywhere, a bell’s bronze', () => {
+    const bronze = '#7d6b45';
+    const p = px(bronze, PAINTED_IN.pillar);
+    recolour(p, PAINTED_IN, SECT_STYLE.myriadBeast, p, undefined, true, [bronze]);
+    expect([p[0], p[1], p[2]]).toEqual([0x7d, 0x6b, 0x45]);
+    // A pillar, nearer its own key than the bronze, is still repainted.
+    expect(p[4]).not.toBe(parseInt(PAINTED_IN.pillar.slice(1, 3), 16));
+  });
+
   it('leaves gilding gold, and still repaints brown wood', () => {
     expect(isGilt(0xc8, 0xa0, 0x40)).toBe(true);
     expect(isGilt(0x6b, 0x4a, 0x30)).toBe(false);

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Plaque } from './architecture';
-import { changesColour, eavesOf, fitBuilding, groupKey, keepsGilt, paintedIn, paintZones, plinthOf, recolour, SIGN_AT, signOn, type Box } from './buildingModels';
+import { changesColour, eavesOf, fitBuilding, groupKey, keepsGilt, keptColours, paintedIn, paintZones, plinthOf, recolour, SIGN_AT, signOn, type Box } from './buildingModels';
 import { hullMaterial } from './kit';
 import { PlaqueMesh } from './Plaques';
 import { outlinedTriangles } from './playerModel';
@@ -94,7 +94,7 @@ function paintFor(model: Model, style: Style): THREE.Texture | null {
   const guide = g.getImageData(0, 0, canvas.width, canvas.height);
   g.drawImage(image, 0, 0);
   const data = g.getImageData(0, 0, canvas.width, canvas.height);
-  if (!recolour(data.data, paintedIn(name), style, guide.data, zonesOf(model) ?? undefined, keepsGilt(name))) return map;
+  if (!recolour(data.data, paintedIn(name), style, guide.data, zonesOf(model) ?? undefined, keepsGilt(name), keptColours(name))) return map;
   g.putImageData(data, 0, 0);
   const t = new THREE.CanvasTexture(canvas);
   t.flipY = map.flipY;
