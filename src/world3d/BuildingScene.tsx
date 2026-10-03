@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Plaque } from './architecture';
-import { fitBuilding, paintZones, PAINTED_IN, plinthOf, recolour, SIGN_AT, signOn, type Box } from './buildingModels';
+import { eavesOf, fitBuilding, paintZones, PAINTED_IN, plinthOf, recolour, SIGN_AT, signOn, type Box } from './buildingModels';
 import { hullMaterial } from './kit';
 import { PlaqueMesh } from './Plaques';
 import { outlinedTriangles } from './playerModel';
@@ -99,7 +99,7 @@ function Group({ group, model, ramp }: { group: BuildingGroup; model: Model; ram
   const built = useMemo(() => {
     const map = paintFor(model.map, group.style, model.zones);
     const body = new THREE.MeshToonMaterial({ map, gradientMap: ramp });
-    const fits = group.pieces.map((p) => fitBuilding(model.box, p));
+    const fits = group.pieces.map((p) => fitBuilding(model.box, p, eavesOf(group.name)));
     const meanScale = fits.reduce((s, f) => s + (f.scale[0] + f.scale[2]) / 2, 0) / fits.length;
     const ink = hullMaterial(INK / meanScale, INK_BEHIND);
     const solid = new THREE.InstancedMesh(model.geometry, body, group.pieces.length);
@@ -125,11 +125,12 @@ function Group({ group, model, ramp }: { group: BuildingGroup; model: Model; ram
     const plaques: Plaque[] = [];
     if (at) {
       for (const p of group.pieces) {
-        if (!p.label) continue;
-        const { local, w, h } = signOn(model.box, p, at);
+        const { local, w, h, emblem } = signOn(model.box, p, at, eavesOf(group.name));
         const c = Math.cos(p.rot);
         const sn = Math.sin(p.rot);
-        plaques.push({ x: p.x + local[0] * c + local[2] * sn, y: p.y + local[1], z: p.z - local[0] * sn + local[2] * c, rot: p.rot, w, h, text: p.label });
+        const place = (l: [number, number, number]) => ({ x: p.x + l[0] * c + l[2] * sn, y: p.y + l[1], z: p.z - l[0] * sn + l[2] * c, rot: p.rot });
+        if (p.label) plaques.push({ ...place(local), w, h, text: p.label });
+        if (p.sect && at.emblemUp !== undefined) plaques.push({ ...place(emblem), w: 1.5, h: 1.5, sect: p.sect });
       }
     }
     return { solid, outline, body, ink, plaques, map: map !== model.map ? map : null };

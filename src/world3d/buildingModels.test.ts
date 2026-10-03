@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildingModelName, fitBuilding, paintZones, PAINTED_IN, recolour, signOn, ZONE } from './buildingModels';
+import { buildingModelName, fitBuilding, paintZones, PAINTED_IN, recolour, SIGN_AT, signOn, ZONE } from './buildingModels';
 import { piece, SECT_STYLE, TOWN_STYLE, type Style } from './site';
 
 /** Buildings made as 3D models (buildingModels.ts): which, where, and in whose colours. */
@@ -26,20 +26,32 @@ describe('which model draws a piece', () => {
     const labelled = piece('restaurant', 0, 0, 0, 7, 7, TOWN_STYLE.azureFoothills, { label: 'Restaurant' });
     expect(buildingModelName(labelled, all)).toBeNull();
     expect(buildingModelName(piece('hall', 0, 0, 0, 18, 11, SECT_STYLE.azureCloud, { label: 'Azure Cloud Sect' }), all)).toBe('hall');
+    // A sect's gate also carries its emblem, and waits for the model to say where that goes.
+    const sectGate = piece('gate', 0, 0, 0, 6.4, 0.8, SECT_STYLE.azureCloud, { label: 'Azure Cloud Sect', sect: 'azureCloud' });
+    expect(buildingModelName(piece('gate', 0, 0, 0, 5.6, 0.7, TOWN_STYLE.azureFoothills), all)).toBe('gate');
+    expect(buildingModelName(sectGate, all) === null || SIGN_AT.gate?.emblemUp !== undefined).toBe(true);
   });
 });
 
 describe('standing a model on a piece', () => {
   const box = { min: [-0.5, -0.3, -0.42], max: [0.5, 0.31, 0.42] } as { min: [number, number, number]; max: [number, number, number] };
 
-  it('spans the piece, eaves included, across and front to back', () => {
+  it('spans the piece across, eaves included, and keeps its shape where the footprint allows', () => {
     const { scale } = fitBuilding(box, { w: 7, d: 7 });
     expect(scale[0]).toBeCloseTo(9);
-    expect(0.84 * scale[2]).toBeCloseTo(9);
-    // A deep model on a shallow footprint is pressed in, so its steps stop short of the door.
+    expect(scale[2]).toBeCloseTo(9);
+    expect(scale[1]).toBeCloseTo(9);
+  });
+
+  it('is pressed in front to back on a shallow footprint, never stretched on a thin one', () => {
+    // A deep hall on a shallow footprint: its steps stop short of the door.
     const hall = fitBuilding(box, { w: 18, d: 11 });
     expect(0.84 * hall.scale[2]).toBeCloseTo(13);
     expect(hall.scale[1]).toBeCloseTo((hall.scale[0] + hall.scale[2]) / 2);
+    // A gate is drawn on a footprint 0.7 m deep, and keeps its own proportions.
+    const gate = fitBuilding({ min: [-0.5, -0.45, -0.1], max: [0.5, 0.45, 0.1] }, { w: 5.6, d: 0.7 });
+    expect(gate.scale[2]).toBeCloseTo(gate.scale[0]);
+    expect(gate.scale[1]).toBeCloseTo(gate.scale[0]);
   });
 
   it('puts its base on the ground and its middle on the piece', () => {

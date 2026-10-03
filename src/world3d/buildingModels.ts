@@ -35,23 +35,32 @@ const MODEL_OF: Partial<Record<PieceKind, string>> = {
 
 /**
  * Where a model's signboard hangs, as fractions of its height (up from the ground) and of its depth
- * (forward from the centre), measured on each model when it arrives.
+ * (forward from the centre), measured on each model when it arrives; and, on a sect's gate, how high
+ * the sect's emblem stands above it all (`emblemUp`).
  */
-export const SIGN_AT: Partial<Record<string, { up: number; forward: number }>> = {
+export const SIGN_AT: Partial<Record<string, { up: number; forward: number; emblemUp?: number }>> = {
   // The blank board over the upper door, under the top eaves.
   hall: { up: 0.608, forward: 0.173 },
   // The board on the front edge of the lower roof, under the balcony.
   teahouse: { up: 0.37, forward: 0.446 },
+  // The board in the middle bay, under its roof; a sect's emblem just above the ridge.
+  gate: { up: 0.655, forward: 0.02, emblemUp: 1.1 },
 };
 
-/** How far the shapes' roofs reach past the walls, both sides together (architecture.ts). */
+/**
+ * How far a model reaches past its piece's footprint, both sides together: the shapes' roofs reach
+ * 2 m past their walls (architecture.ts); a gate's outer pillars stand on its footprint's edges,
+ * where the posts you bump into are.
+ */
 const EAVES = 2;
+const EAVES_OF: Partial<Record<string, number>> = { gate: 0.8 };
+export const eavesOf = (name: string) => EAVES_OF[name] ?? EAVES;
 
 /**
  * Which model draws a piece, by name, or null to draw it from shapes. A town of thatch builds its
  * houses, teahouses and restaurants as huts (architecture.ts does the same), and a hut over the
- * marsh stands on stilts. A piece with a signboard waits for its model to say where the board
- * hangs (`SIGN_AT`), so no name is lost.
+ * marsh stands on stilts. A piece with a signboard or a sect's emblem waits for its model to say
+ * where they hang (`SIGN_AT`), so no name or emblem is lost.
  */
 export function buildingModelName(p: Piece, has: (name: string) => boolean): string | null {
   let name = MODEL_OF[p.kind] ?? null;
@@ -59,6 +68,7 @@ export function buildingModelName(p: Piece, has: (name: string) => boolean): str
   if (name === 'hut' && p.stilts) name = 'stiltHut';
   if (!name || !has(name)) return null;
   if (p.label && !SIGN_AT[name]) return null;
+  if (p.sect && SIGN_AT[name]?.emblemUp === undefined) return null;
   return name;
 }
 
@@ -69,13 +79,14 @@ export interface Box {
 
 /**
  * How to stand a model on a piece: its width, eaves included, across the piece's width and the eaves
- * the shapes would have, and its depth the same way, so what you see is what you bump into and a
- * hall's steps stop short of its door; its height in proportion to the two. Its middle goes on the
- * piece's centre and its base on the ground. The model's front faces +z, as a piece's does.
+ * the shapes would have; front to back the same, but only ever pressed in, never stretched, so a
+ * hall's steps stop short of its door and a gate on a thin footprint keeps its slender pillars; its
+ * height between the two. Its middle goes on the piece's centre and its base on the ground. The
+ * model's front faces +z, as a piece's does.
  */
-export function fitBuilding(box: Box, p: Pick<Piece, 'w' | 'd'>): { scale: [number, number, number]; offset: [number, number, number] } {
-  const sx = (p.w + EAVES) / Math.max(1e-6, box.max[0] - box.min[0]);
-  const sz = (p.d + EAVES) / Math.max(1e-6, box.max[2] - box.min[2]);
+export function fitBuilding(box: Box, p: Pick<Piece, 'w' | 'd'>, eaves = EAVES): { scale: [number, number, number]; offset: [number, number, number] } {
+  const sx = (p.w + eaves) / Math.max(1e-6, box.max[0] - box.min[0]);
+  const sz = Math.min(sx, (p.d + eaves) / Math.max(1e-6, box.max[2] - box.min[2]));
   const sy = (sx + sz) / 2;
   return {
     scale: [sx, sy, sz],
@@ -87,12 +98,14 @@ export function fitBuilding(box: Box, p: Pick<Piece, 'w' | 'd'>): { scale: [numb
  * Where a piece's signboard hangs on its model (`SIGN_AT`), in the piece's own frame: on the model's
  * blank board, a little in front so no carved beam or bracket covers it, as big as the shapes'.
  */
-export function signOn(box: Box, p: Pick<Piece, 'w' | 'd'>, at: { up: number; forward: number }): { local: [number, number, number]; w: number; h: number } {
-  const { scale } = fitBuilding(box, p);
+export function signOn(box: Box, p: Pick<Piece, 'w' | 'd'>, at: { up: number; forward: number; emblemUp?: number }, eaves = EAVES): { local: [number, number, number]; w: number; h: number; emblem: [number, number, number] } {
+  const { scale } = fitBuilding(box, p, eaves);
   return {
     local: [0, at.up * (box.max[1] - box.min[1]) * scale[1], at.forward * (box.max[2] - box.min[2]) * scale[2] + 0.2],
     w: Math.min(p.w * 0.5, 3.6),
     h: 0.78,
+    // In the middle of its depth, as the shapes hang it, so it reads from either side.
+    emblem: [0, (at.emblemUp ?? 1) * (box.max[1] - box.min[1]) * scale[1], 0.05],
   };
 }
 
@@ -116,7 +129,7 @@ const ALLOWED: readonly (readonly boolean[])[] = [
  * on a hall or a house, much less on a tall pagoda, whose first storey's walls start low.
  */
 export const PLINTH = 0.2;
-const PLINTH_OF: Partial<Record<string, number>> = { pagoda: 0.075 };
+const PLINTH_OF: Partial<Record<string, number>> = { pagoda: 0.075, gate: 0.22 };
 export const plinthOf = (name: string) => PLINTH_OF[name] ?? PLINTH;
 
 /**
