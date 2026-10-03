@@ -29,8 +29,14 @@ async function openWorld(page: Page, save: string) {
   const local = page.getByRole('button', { name: 'Play on this device' });
   if (await local.isVisible().catch(() => false)) await local.click();
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
-  const away = page.getByRole('dialog');
-  if (await away.isVisible().catch(() => false)) await away.getByRole('button', { name: 'Close' }).click();
+  // Whatever the load opens over the page, one after another: the summary of time away, and a card
+  // for any page that has come within reach since the save was made (the Guide, for an older save).
+  for (let i = 0; i < 5; i++) {
+    await page.waitForTimeout(400);
+    const dialog = page.getByRole('dialog');
+    if (!(await dialog.isVisible().catch(() => false))) break;
+    await dialog.getByRole('button', { name: 'Close' }).first().click();
+  }
   const menu = page.getByRole('button', { name: 'Open menu' });
   if (await menu.isVisible()) await menu.click();
   await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'The World' }).first().click();
