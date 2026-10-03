@@ -3281,6 +3281,9 @@ Held by src/engine/tribulation.test.ts.
 
 A guide outside the game, on its own pages at ascendantdao.com/wiki/, so it can be read, linked and
 found by search without starting the game. The title screen's menu links to it ("Beginner's guide").
+The same pages are also inside the game, on the **Guide** page (sidebar, between Settings and
+Policies, open from the start; `src/ui/pages/GuidePage.tsx`), one tab each, so they can be read
+offline and on itch. Both draw on `src/wiki/content.css`.
 Five pages: the home, Getting started, Systems (every realm, paces, seclusion, Daos, professions,
 sects), The world (each region with its town, sect, road, beasts, goods and landmarks) and The cast
 (the rivals and wanderers, their tastes, and the game's own meeting hints; wanderers' homes and the

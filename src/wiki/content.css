@@ -1,0 +1,142 @@
+/* The wiki's text: headings, lists, tables, the cast's cards and the regions' facts. Scoped to
+   .wiki-body, so the same pages read the same on the website (wiki.css) and inside the game, on the
+   Guide page (src/ui/pages/GuidePage.tsx). Every colour is one of the game's tokens (index.css). */
+
+.wiki-body h2 {
+  font-size: var(--text-2xl);
+  color: var(--gold);
+  margin: var(--space-6) 0 var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+.wiki-body h3 {
+  font-size: var(--text-lg);
+  margin: var(--space-5) 0 var(--space-2);
+}
+.wiki-body p,
+.wiki-body ul,
+.wiki-body ol {
+  margin: 0 0 var(--space-3);
+}
+.wiki-body li {
+  margin-bottom: var(--space-2);
+}
+.wiki-body a {
+  color: var(--jade);
+}
+.wiki-body strong {
+  color: var(--text);
+}
+.wiki-lede {
+  font-size: var(--text-lg);
+  color: var(--text-dim);
+}
+.wiki-crumbs {
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+}
+
+/* A page's own contents, as a row of links. */
+.wiki-toc ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  list-style: none;
+  padding: var(--space-3);
+  margin: 0 0 var(--space-4);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.wiki-toc li {
+  margin: 0;
+}
+
+/* A person on the cast page. */
+.wiki-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  margin: 0 0 var(--space-4);
+}
+.wiki-card h3 {
+  margin-top: 0;
+  color: var(--gold);
+}
+
+/* Label and value, side by side, folding to one column on a phone. */
+.wiki-facts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+}
+.wiki-facts > div {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: var(--space-3);
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-2);
+}
+.wiki-facts dt {
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+}
+.wiki-facts dd {
+  margin: 0;
+}
+@media (max-width: 480px) {
+  .wiki-facts > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+.wiki-quote {
+  font-style: italic;
+  color: var(--text-dim);
+  border-left: 2px solid var(--gold-line);
+  padding-left: var(--space-3);
+}
+
+/* Tables scroll sideways inside a box of their own on a phone rather than pushing the page wide. */
+.wiki-scroll {
+  overflow-x: auto;
+  margin: 0 0 var(--space-4);
+}
+.wiki-scroll:focus-visible {
+  outline: 2px solid var(--border-strong);
+  outline-offset: 2px;
+}
+.wiki-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-base);
+}
+.wiki-body caption {
+  text-align: left;
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+  padding-bottom: var(--space-2);
+}
+.wiki-body th,
+.wiki-body td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+.wiki-body thead th {
+  color: var(--gold);
+  font-family: var(--font-title);
+  font-size: var(--text-sm);
+  letter-spacing: var(--title-track);
+  background: var(--panel);
+}
+.wiki-body tbody th {
+  color: var(--text);
+  white-space: nowrap;
+}
+.wiki-body tbody tr:nth-child(even) {
+  background: var(--bg-2);
+}

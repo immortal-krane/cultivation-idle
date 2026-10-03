@@ -27,6 +27,7 @@ import { AchievementsPage } from './ui/pages/AchievementsPage';
 import { CodexPage } from './ui/pages/CodexPage';
 import { LegacyPage } from './ui/pages/LegacyPage';
 import { LegalPage } from './ui/pages/LegalPage';
+import { GuidePage } from './ui/pages/GuidePage';
 import { RebirthScreen } from './ui/pages/RebirthScreen';
 import { incubatorCount } from './engine/systems/beasts';
 import { BankPage } from './ui/pages/BankPage';
@@ -96,6 +97,7 @@ export type Page =
   | { id: 'bank' }
   | { id: 'character' }
   | { id: 'legal' }
+  | { id: 'guide' }
   | { id: 'settings' };
 
 /**
@@ -324,6 +326,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
 
         {group('Account', [
           nav({ id: 'settings' }, <PageGlyph name="settings" />, 'Settings'),
+          nav({ id: 'guide' }, <PageGlyph name="almanac" />, 'Guide'),
           nav({ id: 'legal' }, <PageGlyph name="settings" />, 'Policies'),
         ])}
         </div>
@@ -402,6 +405,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         {page.id === 'techniques' && <TechniquesPage />}
         {page.id === 'bank' && <BankPage />}
         {page.id === 'character' && <CharacterPage />}
+        {page.id === 'guide' && <GuidePage />}
         {page.id === 'legal' && <LegalPage />}
         {page.id === 'settings' && <SettingsPage />}
         </div>

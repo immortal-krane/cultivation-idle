@@ -32,6 +32,7 @@ export type PageKey =
   | 'cultivation'
   | 'character'
   | 'settings'
+  | 'guide'
   | 'legal'
   | 'combat'
   | 'bank'
@@ -136,6 +137,14 @@ export const UNLOCKS: Unlock[] = [
     requirement: '',
     blurb: 'Saving, loading, and the switches for sound and notifications.',
     first: 'Nothing, yet. Your progress is already saved as you play.',
+  },
+  {
+    key: 'guide',
+    name: 'Guide',
+    when: null,
+    requirement: '',
+    blurb: 'The beginner’s guide: how the game works, the world, and the people in it.',
+    first: 'Read Getting started.',
   },
   { key: 'legal', name: 'Policies', when: null, requirement: '', blurb: 'The privacy and terms pages.', first: '' },
 

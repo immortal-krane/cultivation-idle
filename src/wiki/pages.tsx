@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
+import { InGame } from './inGame';
 import { Scroll } from './parts';
 import type { WikiPage } from './wikiPages';
 import { PATHS } from '../data/combat';
@@ -51,7 +52,7 @@ function Layout({ page, all, children }: { page: WikiPage; all: WikiPage[]; chil
           ))}
         </ul>
       </nav>
-      <main id="content" className="wiki-main">
+      <main id="content" className="wiki-main wiki-body">
         {page.path !== 'wiki' && (
           <nav aria-label="Breadcrumb" className="wiki-crumbs">
             <a href={HOME}>Wiki</a> <span aria-hidden="true">›</span> <span aria-current="page">{page.title}</span>
@@ -72,8 +73,9 @@ function Layout({ page, all, children }: { page: WikiPage; all: WikiPage[]; chil
 const pct = (n: number) => `×${n.toFixed(1)}`;
 
 export function GettingStarted() {
+  const inGame = useContext(InGame);
   const roots = Object.values(ROOT_GRADES);
-  const pages = UNLOCKS.filter((u) => u.key !== 'legal' && u.key !== 'settings' && !u.key.startsWith('skill:'));
+  const pages = UNLOCKS.filter((u) => !['legal', 'settings', 'guide'].includes(u.key) && !u.key.startsWith('skill:'));
   const professions = UNLOCKS.filter((u) => u.key.startsWith('skill:'));
   return (
     <>
@@ -253,11 +255,13 @@ export function GettingStarted() {
         <li>Read a sect’s alignment before you join. Leaving costs you.</li>
         <li>Your progress saves as you play, on this device. Sign in if you want it kept in the cloud as well.</li>
       </ul>
-      <p>
-        <a className="wiki-cta" href={PLAY}>
-          Start cultivating
-        </a>
-      </p>
+      {!inGame && (
+        <p>
+          <a className="wiki-cta" href={PLAY}>
+            Start cultivating
+          </a>
+        </p>
+      )}
     </>
   );
 }

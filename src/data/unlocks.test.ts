@@ -111,10 +111,10 @@ describe('the reveal table', () => {
     expect(shut, 'pages nobody can ever reach').toEqual([]);
   });
 
-  it('opens four things, and only four, to somebody who has just started', () => {
+  it('opens five things, and only five, to somebody who has just started', () => {
     const s = fresh();
-    // The opening sequence introduces these by name. If the count changes, its copy is wrong.
-    expect(unlockedKeys(s)).toEqual(['cultivation', 'character', 'settings', 'legal']);
+    // The opening sequence is written for these. If the count changes, its copy is wrong.
+    expect(unlockedKeys(s)).toEqual(['cultivation', 'character', 'settings', 'guide', 'legal']);
   });
 
   it('reads SkillPage at all, so the panel exemption below is not a blanket one', () => {

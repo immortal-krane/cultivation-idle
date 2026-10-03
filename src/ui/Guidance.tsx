@@ -200,7 +200,7 @@ const TOUR: SpotlightStep[] = [
     // button that opens it stands in for it.
     target: ['.sidebar', '.menu-toggle'],
     title: 'Everywhere you can go',
-    body: 'There is not much here yet, and that is on purpose. There are thirty-five places in this game, and each one appears when you have earned it, with a line saying what it is and what to do there first.',
+    body: 'There is not much here yet, and that is on purpose. There are thirty-five places in this game, and each one appears when you have earned it, with a line saying what it is and what to do there first. If you would rather read ahead, the Guide explains it all.',
     advance: 'button',
   },
   {
