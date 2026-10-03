@@ -65,7 +65,7 @@ export const SIGN_AT: Partial<Record<string, { up: number; forward: number; embl
  */
 const EAVES = 2;
 /** Across, and front to back where it differs. */
-const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gate: 0.8, gatehouse: [5, 0.6], swordMonument: -0.6, bellTower: 0.5, cauldron: -1.2, starArray: 0.8 };
+const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gate: 0.8, gatehouse: [5, 0.6], swordMonument: -0.6, bellTower: 0.5, cauldron: -1.2, starArray: 0.8, shrine: 0 };
 export const eavesOf = (name: string): [number, number] => {
   const e = EAVES_OF[name] ?? EAVES;
   return typeof e === 'number' ? [e, e] : e;
@@ -100,6 +100,8 @@ export interface Glow {
   colour: string;
 }
 export const GLOW_OF: Partial<Record<string, Glow[]>> = {
+  // The incense smouldering in the censer on the altar.
+  shrine: [{ shape: 'box', at: [0.5, 0.345, 0.487], size: [0.05, 0.02, 0.05], colour: '#ffb34a' }],
   // The elixir filling the bowl just below the rim, and the fire under the belly, between the feet.
   cauldron: [
     { shape: 'disc', at: [0.5, 0.88, 0.5], size: [0.68, 0.01, 0.68], colour: '#6ae0a0' },
@@ -188,6 +190,8 @@ const PAINTED_OF: Partial<Record<string, { colours: Style; gilt: boolean; keep?:
   hut: { colours: { roof: '#9c703a', wall: '#d4ac7c', pillar: '#4b3e31', base: '#8a7c6c' }, gilt: false },
   // Weathered planks, thatch, dark timber; the stilts are its footing.
   stiltHut: { colours: { roof: '#8f6b3d', wall: '#6e5f4f', pillar: '#4a3e32', base: '#5b4f43' }, gilt: false },
+  // Like the foothills' halls, in the place's colours; the censer on its altar stays bronze.
+  shrine: { colours: TOWN_STYLE.azureFoothills, gilt: true, keep: ['#7f6a4b'] },
   // Painted like the foothills' halls, in the sect's colours; its bronze bell stays bronze.
   bellTower: { colours: TOWN_STYLE.azureFoothills, gilt: true, keep: ['#5f5848'] },
   // The awning, the baskets of goods, the timber, the jars.
