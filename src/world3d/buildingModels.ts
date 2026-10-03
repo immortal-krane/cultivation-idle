@@ -43,6 +43,8 @@ export const SIGN_AT: Partial<Record<string, { up: number; forward: number; embl
   hall: { up: 0.608, forward: 0.173 },
   // The board on the front edge of the lower roof, under the balcony.
   teahouse: { up: 0.37, forward: 0.446 },
+  // The dark gilt-framed board over the lower roof, under the balcony.
+  auction: { up: 0.42, forward: 0.312 },
   // No board in the picture: across the front beam and the tops of the curtains, under the eaves.
   restaurant: { up: 0.49, forward: 0.376 },
   // The board in the middle bay, under its roof; a sect's emblem just above the ridge.
@@ -183,6 +185,14 @@ function rgb(hex: string): [number, number, number] {
 const lum = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 
 /**
+ * Gilding: bright, warm, strongly coloured gold, which stays gold in every place's colours (an
+ * auction house's gilded pillars, a hall's brackets). Wood is browner and darker, and is repainted.
+ */
+export function isGilt(r: number, g: number, b: number): boolean {
+  return r > 140 && g > 0.6 * r && g < 0.95 * r && (r - b) / r > 0.5;
+}
+
+/**
  * A model's paint turned into another place's colours, in place. Each pixel is taken for the part of
  * a building its colour is nearest (roof, wall, pillar or base, as `from` paints them) and painted
  * in `to`'s colour for that part, as light or as dark as it was against `from`'s: the tiles, the
@@ -203,6 +213,7 @@ export function recolour(pixels: Uint8ClampedArray, from: Style, to: Style, guid
   const dst = PARTS.map((k) => rgb(to[k]));
   const srcLum = src.map(([r, g, b]) => Math.max(8, lum(r, g, b)));
   for (let i = 0; i < pixels.length; i += 4) {
+    if (isGilt(pixels[i], pixels[i + 1], pixels[i + 2])) continue;
     const r = guide[i], g = guide[i + 1], b = guide[i + 2];
     const zone = zones ? zones[i >> 2] : ZONE.anywhere;
     let best = 0;

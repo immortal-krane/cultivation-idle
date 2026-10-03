@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildingModelName, fitBuilding, paintZones, PAINTED_IN, recolour, SIGN_AT, signOn, ZONE } from './buildingModels';
+import { buildingModelName, fitBuilding, isGilt, paintZones, PAINTED_IN, recolour, SIGN_AT, signOn, ZONE } from './buildingModels';
 import { piece, SECT_STYLE, TOWN_STYLE, type Style } from './site';
 
 /** Buildings made as 3D models (buildingModels.ts): which, where, and in whose colours. */
@@ -128,6 +128,14 @@ describe('painting a model in a place’s colours', () => {
     // Low down it is stone (no green); up high, the same colour is roof (green).
     expect(low[1]).toBeLessThanOrEqual(low[0] + 4);
     expect(high[1]).toBeGreaterThan(high[0] + 10);
+  });
+  it('leaves gilding gold, and still repaints brown wood', () => {
+    expect(isGilt(0xc8, 0xa0, 0x40)).toBe(true);
+    expect(isGilt(0x6b, 0x4a, 0x30)).toBe(false);
+    expect(isGilt(0xec, 0xe5, 0xd3)).toBe(false);
+    const p = px('#c8a040');
+    recolour(p, PAINTED_IN, SECT_STYLE.bloodMoon);
+    expect([p[0], p[1], p[2]]).toEqual([0xc8, 0xa0, 0x40]);
   });
 });
 
