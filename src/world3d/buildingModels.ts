@@ -43,6 +43,8 @@ export const SIGN_AT: Partial<Record<string, { up: number; forward: number; embl
   hall: { up: 0.608, forward: 0.173 },
   // The board on the front edge of the lower roof, under the balcony.
   teahouse: { up: 0.37, forward: 0.446 },
+  // No board in the picture: across the front beam and the tops of the curtains, under the eaves.
+  restaurant: { up: 0.49, forward: 0.376 },
   // The board in the middle bay, under its roof; a sect's emblem just above the ridge.
   gate: { up: 0.655, forward: 0.02, emblemUp: 1.1 },
 };

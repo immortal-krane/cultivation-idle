@@ -23,8 +23,11 @@ describe('which model draws a piece', () => {
   });
 
   it('waits, for a piece with a signboard, until the model says where the board hangs', () => {
-    const labelled = piece('restaurant', 0, 0, 0, 7, 7, TOWN_STYLE.azureFoothills, { label: 'Restaurant' });
-    expect(buildingModelName(labelled, all)).toBeNull();
+    // Whichever kinds have had their boards measured so far, the rule holds for every one.
+    for (const kind of ['restaurant', 'teahouse', 'auction', 'hut'] as const) {
+      const labelled = piece(kind, 0, 0, 0, 7, 7, TOWN_STYLE.azureFoothills, { label: 'A name' });
+      expect(buildingModelName(labelled, all) === null, kind).toBe(SIGN_AT[kind] === undefined);
+    }
     expect(buildingModelName(piece('hall', 0, 0, 0, 18, 11, SECT_STYLE.azureCloud, { label: 'Azure Cloud Sect' }), all)).toBe('hall');
     // A sect's gate also carries its emblem, and waits for the model to say where that goes.
     const sectGate = piece('gate', 0, 0, 0, 6.4, 0.8, SECT_STYLE.azureCloud, { label: 'Azure Cloud Sect', sect: 'azureCloud' });
