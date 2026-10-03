@@ -24,7 +24,7 @@ export function SiteScene({ site, ramp }: { site: Site; ramp: THREE.Texture }) {
       const style = coloursFor(p, name);
       const key = groupKey(name, style);
       modelOf.set(p, key);
-      const group = byKey.get(key) ?? { name, url: buildingModelUrl(name)!, style, pieces: [] };
+      const group = byKey.get(key) ?? { name, url: buildingModelUrl(name)!, style, pieces: [], water: site.land.waterLevel };
       group.pieces.push(p);
       byKey.set(key, group);
     }

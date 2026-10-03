@@ -73,11 +73,12 @@ export const SIGN_AT: Partial<Record<string, SignAt>> = {
  * its posts on them); a sect's sword stands about as tall as the shapes' on its own plinth; a
  * street lantern, its arm reaching out over the street, is as tall as the shapes' post (3.4 m); a
  * forge's chimney stands on a footing a little wider than the stack you bump into; a waystone is
- * as tall as the shapes' (3.8 m), its steps reaching a little past the stone you bump into.
+ * as tall as the shapes' (3.8 m), its steps reaching a little past the stone you bump into; a boat
+ * is as long and as broad as its berth.
  */
 const EAVES = 2;
 /** Across, and front to back where it differs. */
-const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gate: 0.8, gatehouse: [5, 0.6], swordMonument: -0.6, bellTower: 0.5, cauldron: -1.2, starArray: 0.8, shrine: 0, lantern: [0.12, 0.66], chimney: 0.6, waystone: [0.5, 0.35] };
+const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gate: 0.8, gatehouse: [5, 0.6], swordMonument: -0.6, bellTower: 0.5, cauldron: -1.2, starArray: 0.8, shrine: 0, lantern: [0.12, 0.66], chimney: 0.6, waystone: [0.5, 0.35], boat: 0 };
 export const eavesOf = (name: string): [number, number] => {
   const e = EAVES_OF[name] ?? EAVES;
   return typeof e === 'number' ? [e, e] : e;
@@ -197,6 +198,21 @@ export function signOn(box: Box, p: Pick<Piece, 'w' | 'd'>, at: SignAt, eaves: n
   };
 }
 
+/**
+ * A model made facing another way than the pieces it draws: a boat was made lying along its own
+ * width, bow to the right, and turns a quarter so it runs bow first along its berth as the shapes'
+ * does. In radians about the upright.
+ */
+const TURN_OF: Partial<Record<string, number>> = { boat: -Math.PI / 2 };
+export const turnOf = (name: string): number => TURN_OF[name] ?? 0;
+
+/**
+ * A model that floats, and how far its keel sits under the water in metres: it stands on the water,
+ * not on the ground under its piece.
+ */
+const AFLOAT_OF: Partial<Record<string, number>> = { boat: 0.6 };
+export const afloat = (name: string): number | null => AFLOAT_OF[name] ?? null;
+
 /** The colours the reference pictures were painted in: the Azure Foothills'. */
 export const PAINTED_IN: Style = TOWN_STYLE.azureFoothills;
 
@@ -230,14 +246,14 @@ export function coloursFor(p: Piece, name: string): Style {
   if (name === 'stall') return { ...paintedIn('stall'), roof: stallCloth(p) };
   // A waystone's stone is the same grey everywhere, under a roof in the place's colour.
   if (name === 'waystone') return { ...paintedIn('waystone'), roof: p.style.roof };
-  // Steel, bronze and starlight are the same in every sect, and a lantern's dark wood in every town
+  // Steel, bronze and starlight are the same in every sect, and a lantern's and a boat's wood in every town
   // (architecture.ts draws them so); a forge's chimney is brick, and only the wastes have them.
   if (FIXED.has(name)) return paintedIn(name);
   return p.style;
 }
 
-/** Models painted once for everywhere: a sect's sword, cauldron and star array, a street lantern, a forge's chimney. */
-const FIXED = new Set(['swordMonument', 'cauldron', 'starArray', 'lantern', 'chimney']);
+/** Models painted once for everywhere: a sect's sword, cauldron and star array, a street lantern, a forge's chimney, a boat. */
+const FIXED = new Set(['swordMonument', 'cauldron', 'starArray', 'lantern', 'chimney', 'boat']);
 export const keepsGilt = (name: string): boolean => PAINTED_OF[name]?.gilt ?? true;
 /** Colours a model keeps in every place, nearer which a pixel is left alone: a bell's bronze. */
 export const keptColours = (name: string): string[] => PAINTED_OF[name]?.keep ?? [];

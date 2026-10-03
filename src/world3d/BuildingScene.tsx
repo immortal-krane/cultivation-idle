@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Plaque } from './architecture';
-import { changesColour, eavesOf, fitBuilding, GLOW_OF, GLOWING_PAINT_OF, glowingPaint, groupKey, keepsGilt, keptColours, paintedIn, paintZones, plinthOf, recolour, SIGN_AT, signOn, type Box } from './buildingModels';
+import { afloat, changesColour, eavesOf, fitBuilding, GLOW_OF, GLOWING_PAINT_OF, glowingPaint, groupKey, keepsGilt, keptColours, paintedIn, paintZones, plinthOf, recolour, SIGN_AT, signOn, turnOf, type Box } from './buildingModels';
 import { hullMaterial } from './kit';
 import { PlaqueMesh } from './Plaques';
 import { outlinedTriangles } from './playerModel';
@@ -24,6 +24,8 @@ export interface BuildingGroup {
   url: string;
   style: Style;
   pieces: Piece[];
+  /** The water's height, where a model that floats (a boat) is drawn. */
+  water: number;
 }
 
 interface Model {
@@ -53,7 +55,7 @@ function loadModel(url: string, name: string): Promise<Model> {
       });
       if (!found) throw new Error(`${url} has no mesh`);
       const mesh = found as THREE.Mesh;
-      const geometry = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
+      const geometry = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld).rotateY(turnOf(name));
       geometry.computeBoundingBox();
       const b = geometry.boundingBox!;
       const shell = geometry.clone();
@@ -163,9 +165,10 @@ function build(group: BuildingGroup, model: Model, ramp: THREE.Texture): Built {
   const turn = new THREE.Matrix4();
   const shift = new THREE.Matrix4();
   const size = new THREE.Matrix4();
+  const sinks = afloat(group.name);
   group.pieces.forEach((p, i) => {
     const { scale, offset } = fits[i];
-    m.makeTranslation(p.x, p.y, p.z)
+    m.makeTranslation(p.x, sinks === null ? p.y : group.water - sinks, p.z)
       .multiply(turn.makeRotationY(p.rot))
       .multiply(shift.makeTranslation(offset[0], offset[1], offset[2]))
       .multiply(size.makeScale(scale[0], scale[1], scale[2]));
