@@ -62,11 +62,12 @@ export const SIGN_AT: Partial<Record<string, { up: number; forward: number; embl
  * where the posts you bump into are; a city's gatehouse is sized for a 4 m arch, its towers
  * running into the walls on either side, and no deeper than the wall it stands in (site.ts puts
  * its posts on them); a sect's sword stands about as tall as the shapes' on its own plinth; a
- * street lantern, its arm reaching out over the street, is as tall as the shapes' post (3.4 m).
+ * street lantern, its arm reaching out over the street, is as tall as the shapes' post (3.4 m); a
+ * forge's chimney stands on a footing a little wider than the stack you bump into.
  */
 const EAVES = 2;
 /** Across, and front to back where it differs. */
-const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gate: 0.8, gatehouse: [5, 0.6], swordMonument: -0.6, bellTower: 0.5, cauldron: -1.2, starArray: 0.8, shrine: 0, lantern: [0.12, 0.66] };
+const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gate: 0.8, gatehouse: [5, 0.6], swordMonument: -0.6, bellTower: 0.5, cauldron: -1.2, starArray: 0.8, shrine: 0, lantern: [0.12, 0.66], chimney: 0.6 };
 export const eavesOf = (name: string): [number, number] => {
   const e = EAVES_OF[name] ?? EAVES;
   return typeof e === 'number' ? [e, e] : e;
@@ -103,6 +104,8 @@ export interface Glow {
 export const GLOW_OF: Partial<Record<string, Glow[]>> = {
   // The incense smouldering in the censer on the altar.
   shrine: [{ shape: 'box', at: [0.5, 0.345, 0.487], size: [0.05, 0.02, 0.05], colour: '#ffb34a' }],
+  // The embers in the mouth of a forge's chimney, just showing over its rim.
+  chimney: [{ shape: 'box', at: [0.488, 1, 0.5], size: [0.3, 0.06, 0.28], colour: '#ff7a2a' }],
   // The elixir filling the bowl just below the rim, and the fire under the belly, between the feet.
   cauldron: [
     { shape: 'disc', at: [0.5, 0.88, 0.5], size: [0.68, 0.01, 0.68], colour: '#6ae0a0' },
@@ -112,13 +115,16 @@ export const GLOW_OF: Partial<Record<string, Glow[]>> = {
 
 /**
  * Colours in a model's paint that give their own light (a star array's crystals and inlay): every
- * pixel near one glows, so the light is wherever the painter put it.
+ * pixel near one glows, so the light is wherever the painter put it. Near is `reach` (70 unless
+ * said): a forge's fire is painted close to its brick, so only the fire's own orange glows.
  */
-export const GLOWING_PAINT_OF: Partial<Record<string, string[]>> = {
+export const GLOWING_PAINT_OF: Partial<Record<string, { colours: string[]; reach?: number }>> = {
   // The crystals on the pillars and the star inlaid in the floor.
-  starArray: ['#2554a7'],
+  starArray: { colours: ['#2554a7'] },
   // The paper panels of a street lantern.
-  lantern: ['#e0cdb5'],
+  lantern: { colours: ['#e0cdb5'] },
+  // The fire in the forge's arch.
+  chimney: { colours: ['#c26632'], reach: 30 },
 };
 
 /**
@@ -211,13 +217,13 @@ export const paintedIn = (name: string): Style => PAINTED_OF[name]?.colours ?? P
 export function coloursFor(p: Piece, name: string): Style {
   if (name === 'stall') return { ...paintedIn('stall'), roof: stallCloth(p) };
   // Steel, bronze and starlight are the same in every sect, and a lantern's dark wood in every town
-  // (architecture.ts draws them so).
+  // (architecture.ts draws them so); a forge's chimney is brick, and only the wastes have them.
   if (FIXED.has(name)) return paintedIn(name);
   return p.style;
 }
 
-/** Models painted once for everywhere: a sect's sword, cauldron and star array, a street lantern. */
-const FIXED = new Set(['swordMonument', 'cauldron', 'starArray', 'lantern']);
+/** Models painted once for everywhere: a sect's sword, cauldron and star array, a street lantern, a forge's chimney. */
+const FIXED = new Set(['swordMonument', 'cauldron', 'starArray', 'lantern', 'chimney']);
 export const keepsGilt = (name: string): boolean => PAINTED_OF[name]?.gilt ?? true;
 /** Colours a model keeps in every place, nearer which a pixel is left alone: a bell's bronze. */
 export const keptColours = (name: string): string[] => PAINTED_OF[name]?.keep ?? [];

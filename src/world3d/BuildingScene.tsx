@@ -80,9 +80,9 @@ function zonesOf(model: Model): Uint8Array | null {
 function lightOf(model: Model): THREE.Texture | null {
   if (model.light === undefined) {
     model.light = null;
-    const colours = GLOWING_PAINT_OF[model.name];
+    const glowing = GLOWING_PAINT_OF[model.name];
     const map = model.map;
-    if (colours && map) {
+    if (glowing && map) {
       const image = map.image as CanvasImageSource & { width: number; height: number };
       const canvas = document.createElement('canvas');
       canvas.width = image.width;
@@ -91,7 +91,7 @@ function lightOf(model: Model): THREE.Texture | null {
       if (g) {
         g.drawImage(image, 0, 0);
         const data = g.getImageData(0, 0, canvas.width, canvas.height);
-        if (glowingPaint(data.data, colours)) {
+        if (glowingPaint(data.data, glowing.colours, glowing.reach)) {
           g.putImageData(data, 0, 0);
           const t = new THREE.CanvasTexture(canvas);
           t.flipY = map.flipY;

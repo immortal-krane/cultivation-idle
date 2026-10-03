@@ -280,8 +280,9 @@ function layTown(town: SettlementDef, style: Style, regionId: string): { pieces:
   if (walled) {
     // A city's second row of houses, behind the first.
     for (const z of [34, 22, -22, -34]) for (const [x, rot] of [[-22, FACE_EAST], [22, FACE_WEST]] as const) pieces.push(piece('house', x, z, rot, 8, 8, style));
-    // And the wastes' forges: chimneys among them, glowing at the top.
-    if (regionId === 'emberWastes') for (const [x, z] of [[-30, 28], [30, 28], [-30, -28], [30, -28]]) pieces.push(piece('chimney', x, z, 0, 2.2, 2.2, style));
+    // And the wastes' forges: chimneys among them, glowing at the top, their fires facing the middle
+    // of town, down the lane behind the houses.
+    if (regionId === 'emberWastes') for (const [x, z] of [[-30, 28], [30, 28], [-30, -28], [30, -28]]) pieces.push(piece('chimney', x, z, z < 0 ? 0 : Math.PI, 2.2, 2.2, style));
   }
   // Lanterns down the street, hung out over it.
   for (const z of walled ? [30, 18, 7, -7, -18, -30] : [17, 6, -6, -17]) for (const x of [-3.4, 3.4]) pieces.push(piece('lantern', x, z, x < 0 ? FACE_EAST : FACE_WEST, 0.3, 0.3, style, { solid: false }));
