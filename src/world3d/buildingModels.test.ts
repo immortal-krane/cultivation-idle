@@ -71,6 +71,11 @@ describe('standing a model on a piece', () => {
     expect(sign.local[2]).toBeGreaterThan(0.2 * 0.84 * scale[2]);
     expect(sign.w).toBeCloseTo(3.6);
   });
+
+  it('makes a board the size its model asks for: a waystone’s is tall', () => {
+    const sign = signOn(box, { w: 1.4, d: 0.8 }, SIGN_AT.waystone!);
+    expect(sign.h).toBeGreaterThan(sign.w);
+  });
 });
 
 describe('painting a model in a place’s colours', () => {

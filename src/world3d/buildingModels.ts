@@ -36,10 +36,17 @@ const MODEL_OF: Partial<Record<PieceKind, string>> = {
 
 /**
  * Where a model's signboard hangs, as fractions of its height (up from the ground) and of its depth
- * (forward from the centre), measured on each model when it arrives; and, on a sect's gate, how high
- * the sect's emblem stands above it all (`emblemUp`).
+ * (forward from the centre), measured on each model when it arrives; on a sect's gate, how high
+ * the sect's emblem stands above it all (`emblemUp`); and how big the board is, in metres, where it
+ * is not the usual wide one (`board`).
  */
-export const SIGN_AT: Partial<Record<string, { up: number; forward: number; emblemUp?: number }>> = {
+export interface SignAt {
+  up: number;
+  forward: number;
+  emblemUp?: number;
+  board?: [number, number];
+}
+export const SIGN_AT: Partial<Record<string, SignAt>> = {
   // The blank board over the upper door, under the top eaves.
   hall: { up: 0.608, forward: 0.173 },
   // The board on the front edge of the lower roof, under the balcony.
@@ -54,6 +61,8 @@ export const SIGN_AT: Partial<Record<string, { up: number; forward: number; embl
   restaurant: { up: 0.49, forward: 0.376 },
   // The board in the middle bay, under its roof; a sect's emblem just above the ridge.
   gate: { up: 0.655, forward: 0.02, emblemUp: 1.1 },
+  // A road's waystone: the tall blank panel on the tablet's face, close against the stone.
+  waystone: { up: 0.49, forward: 0.03, board: [0.75, 1.6] },
 };
 
 /**
@@ -63,11 +72,12 @@ export const SIGN_AT: Partial<Record<string, { up: number; forward: number; embl
  * running into the walls on either side, and no deeper than the wall it stands in (site.ts puts
  * its posts on them); a sect's sword stands about as tall as the shapes' on its own plinth; a
  * street lantern, its arm reaching out over the street, is as tall as the shapes' post (3.4 m); a
- * forge's chimney stands on a footing a little wider than the stack you bump into.
+ * forge's chimney stands on a footing a little wider than the stack you bump into; a waystone is
+ * as tall as the shapes' (3.8 m), its steps reaching a little past the stone you bump into.
  */
 const EAVES = 2;
 /** Across, and front to back where it differs. */
-const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gate: 0.8, gatehouse: [5, 0.6], swordMonument: -0.6, bellTower: 0.5, cauldron: -1.2, starArray: 0.8, shrine: 0, lantern: [0.12, 0.66], chimney: 0.6 };
+const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gate: 0.8, gatehouse: [5, 0.6], swordMonument: -0.6, bellTower: 0.5, cauldron: -1.2, starArray: 0.8, shrine: 0, lantern: [0.12, 0.66], chimney: 0.6, waystone: [0.5, 0.35] };
 export const eavesOf = (name: string): [number, number] => {
   const e = EAVES_OF[name] ?? EAVES;
   return typeof e === 'number' ? [e, e] : e;
@@ -176,12 +186,12 @@ export function fitBuilding(box: Box, p: Pick<Piece, 'w' | 'd'>, eaves: number |
  * Where a piece's signboard hangs on its model (`SIGN_AT`), in the piece's own frame: on the model's
  * blank board, a little in front so no carved beam or bracket covers it, as big as the shapes'.
  */
-export function signOn(box: Box, p: Pick<Piece, 'w' | 'd'>, at: { up: number; forward: number; emblemUp?: number }, eaves: number | [number, number] = EAVES): { local: [number, number, number]; w: number; h: number; emblem: [number, number, number] } {
+export function signOn(box: Box, p: Pick<Piece, 'w' | 'd'>, at: SignAt, eaves: number | [number, number] = EAVES): { local: [number, number, number]; w: number; h: number; emblem: [number, number, number] } {
   const { scale } = fitBuilding(box, p, eaves);
   return {
     local: [0, at.up * (box.max[1] - box.min[1]) * scale[1], at.forward * (box.max[2] - box.min[2]) * scale[2] + 0.2],
-    w: Math.min(p.w * 0.5, 3.6),
-    h: 0.78,
+    w: at.board?.[0] ?? Math.min(p.w * 0.5, 3.6),
+    h: at.board?.[1] ?? 0.78,
     // In the middle of its depth, as the shapes hang it, so it reads from either side.
     emblem: [0, (at.emblemUp ?? 1) * (box.max[1] - box.min[1]) * scale[1], 0.05],
   };
@@ -203,6 +213,8 @@ const PAINTED_OF: Partial<Record<string, { colours: Style; gilt: boolean; keep?:
   shrine: { colours: TOWN_STYLE.azureFoothills, gilt: true, keep: ['#7f6a4b'] },
   // Painted like the foothills' halls, in the sect's colours; its bronze bell stays bronze.
   bellTower: { colours: TOWN_STYLE.azureFoothills, gilt: true, keep: ['#5f5848'] },
+  // Grey stone under a grey tiled roof.
+  waystone: { colours: { roof: '#525456', wall: '#c0bdb8', pillar: '#7c7a78', base: '#7c7a78' }, gilt: false },
   // The awning, the baskets of goods, the timber, the jars.
   stall: { colours: { roof: '#5a665b', wall: '#b8946a', pillar: '#7a5e45', base: '#5b5a56' }, gilt: true },
 };
@@ -211,11 +223,13 @@ export const paintedIn = (name: string): Style => PAINTED_OF[name]?.colours ?? P
 /**
  * The colours a piece's model is painted in where it stands: the place's (its town's or its sect's),
  * but for a market stall only its awning changes, to its own cloth, and its timber and goods stay as
- * painted, so a market is many colours as before; and a sect's sword, cauldron and star array are
- * as painted everywhere.
+ * painted, so a market is many colours as before; a waystone's only its roof; and a sect's sword,
+ * cauldron and star array are as painted everywhere.
  */
 export function coloursFor(p: Piece, name: string): Style {
   if (name === 'stall') return { ...paintedIn('stall'), roof: stallCloth(p) };
+  // A waystone's stone is the same grey everywhere, under a roof in the place's colour.
+  if (name === 'waystone') return { ...paintedIn('waystone'), roof: p.style.roof };
   // Steel, bronze and starlight are the same in every sect, and a lantern's dark wood in every town
   // (architecture.ts draws them so); a forge's chimney is brick, and only the wastes have them.
   if (FIXED.has(name)) return paintedIn(name);
