@@ -99,3 +99,11 @@ export function modelFor(gender: 'male' | 'female'): string | null {
   const hit = Object.entries(MODELS).find(([path]) => path.endsWith(`/${want}`));
   return hit ? hit[1] : null;
 }
+
+/** The cast's models `npm run art` has shipped, by cast id (art/models/cast/<id>.glb). */
+const CAST_MODELS = import.meta.glob('../assets/models/cast/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+
+/** Where a cast member's model is fetched from, or null while they have none. */
+export function castModelFor(castId: string): string | null {
+  return CAST_MODELS[`../assets/models/cast/${castId}.glb`] ?? null;
+}

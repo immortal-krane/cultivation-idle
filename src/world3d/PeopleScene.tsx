@@ -1,10 +1,12 @@
 import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { angleDelta } from './controller';
 import { figureParts } from './figures';
 import { bodyMaterial, inkMaterial } from './kit';
+import { playFor, useRiggedModel } from './riggedModel';
 import type { Npc } from './people';
+import { castModelFor } from './playerModel';
 import type { Site } from './site';
 import { SiteScene } from './SiteScene';
 import type { Walker } from './walker';
@@ -16,6 +18,9 @@ import type { Walker } from './walker';
  * are doing and turns to face you, which is how you can tell who you are about to talk to;
  * disciples drill their forms. Every frame this tells the walker where everybody is (so you walk
  * round people, not through them) and tells the heads-up display who is near enough to talk to.
+ *
+ * A member of the cast with a 3D model (art/models/cast/<id>.glb) is drawn from it, standing and
+ * walking as the drawn figure would; until it arrives, or if it will not load, the drawn figure.
  */
 
 /** Near enough to talk to. */
@@ -30,10 +35,15 @@ interface Live {
   leg: number;
   pause: number;
   phase: number;
+  /** Walking this frame, for a model's clips. */
+  moving: boolean;
 }
 
 export function PeopleScene({ site, npcs, props, walker, still, ramp, onNear }: { site: Site; npcs: Npc[]; props: Site['pieces']; walker: Walker; still: boolean; ramp: THREE.Texture; onNear: (npc: Npc | null) => void }) {
-  const live = useRef<Live[]>(npcs.map((n, i) => ({ x: n.x, z: n.z, facing: n.facing, leg: 1, pause: (i % 3) * 1.3, phase: i * 1.7 })));
+  const live = useRef<Live[]>(npcs.map((n, i) => ({ x: n.x, z: n.z, facing: n.facing, leg: 1, pause: (i % 3) * 1.3, phase: i * 1.7, moving: false })));
+  // The cast whose models have arrived (drawn from them), and whose will not (drawn as figures).
+  const [modelled, setModelled] = useState<ReadonlyMap<string, boolean>>(new Map());
+  const settle = useCallback((id: string, ok: boolean) => setModelled((had) => (had.get(id) === ok ? had : new Map(had).set(id, ok))), []);
   const groups = useRef<(THREE.Group | null)[]>([]);
   const armsL = useRef<(THREE.Group | null)[]>([]);
   const armsR = useRef<(THREE.Group | null)[]>([]);
@@ -76,11 +86,14 @@ export function PeopleScene({ site, npcs, props, walker, still, ramp, onNear }: 
       if (attending) p.facing += angleDelta(p.facing, Math.atan2(me.x - p.x, me.z - p.z)) * Math.min(1, dt * 5);
       else if (!n.route) p.facing += angleDelta(p.facing, n.facing) * Math.min(1, dt * 2);
       p.phase += dt * (moving ? WALK_SPEED * 2.2 : 1);
+      p.moving = moving;
 
       const g = groups.current[i];
       if (g) {
         const y = walker.ground.height(p.x, p.z);
-        g.position.set(p.x, y + (still || !moving ? 0 : Math.abs(Math.sin(p.phase)) * 0.05), p.z);
+        // A model's walk carries its own bob.
+        const bob = still || !moving || modelled.get(n.id) ? 0 : Math.abs(Math.sin(p.phase)) * 0.05;
+        g.position.set(p.x, y + bob, p.z);
         g.rotation.y = p.facing;
         g.scale.setScalar(n.look.height ?? 1);
       }
@@ -111,20 +124,39 @@ export function PeopleScene({ site, npcs, props, walker, still, ramp, onNear }: 
   return (
     <>
       {props.length > 0 && <SiteScene site={propSite} ramp={ramp} />}
-      {npcs.map((n, i) => (
-        <group key={n.id} ref={(el) => { groups.current[i] = el; }} position={[n.x, 0, n.z]}>
-          <mesh geometry={parts[i].body} material={materials.body} />
-          <mesh geometry={parts[i].body} material={materials.ink} />
-          <group ref={(el) => { armsL.current[i] = el; }} position={[-0.36, 1.74, 0]} rotation={[0, 0, 0.12]}>
-            <mesh geometry={parts[i].arm} material={materials.body} />
-            <mesh geometry={parts[i].arm} material={materials.ink} />
+      {npcs.map((n, i) => {
+        const url = n.castId ? castModelFor(n.castId) : null;
+        const drawn = !url || modelled.get(n.id) !== true;
+        return (
+          <group key={n.id} ref={(el) => { groups.current[i] = el; }} position={[n.x, 0, n.z]}>
+            {url && modelled.get(n.id) !== false && <CastFigure url={url} live={live.current[i]} ramp={ramp} still={still} onReady={() => settle(n.id, true)} onFail={() => settle(n.id, false)} />}
+            {drawn && (
+              <>
+                <mesh geometry={parts[i].body} material={materials.body} />
+                <mesh geometry={parts[i].body} material={materials.ink} />
+                <group ref={(el) => { armsL.current[i] = el; }} position={[-0.36, 1.74, 0]} rotation={[0, 0, 0.12]}>
+                  <mesh geometry={parts[i].arm} material={materials.body} />
+                  <mesh geometry={parts[i].arm} material={materials.ink} />
+                </group>
+                <group ref={(el) => { armsR.current[i] = el; }} position={[0.36, 1.74, 0]} rotation={[0, 0, -0.12]}>
+                  <mesh geometry={parts[i].arm} material={materials.body} />
+                  <mesh geometry={parts[i].arm} material={materials.ink} />
+                </group>
+              </>
+            )}
           </group>
-          <group ref={(el) => { armsR.current[i] = el; }} position={[0.36, 1.74, 0]} rotation={[0, 0, -0.12]}>
-            <mesh geometry={parts[i].arm} material={materials.body} />
-            <mesh geometry={parts[i].arm} material={materials.ink} />
-          </group>
-        </group>
-      ))}
+        );
+      })}
     </>
   );
+}
+
+/** A member of the cast drawn from their model, inside the group the scene stands and turns. */
+function CastFigure({ url, live, ramp, still, onReady, onFail }: { url: string; live: Live; ramp: THREE.Texture; still: boolean; onReady: () => void; onFail: () => void }) {
+  const loaded = useRiggedModel(url, ramp, onReady, onFail);
+  const playing = useRef<string | null>(null);
+  useFrame((_, dt) => {
+    if (loaded) playFor(loaded, playing, live.moving ? WALK_SPEED : 0, false, still ? 0 : dt);
+  });
+  return loaded ? <primitive object={loaded.root} /> : null;
 }

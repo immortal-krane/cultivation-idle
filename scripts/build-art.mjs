@@ -209,14 +209,15 @@ if (chartSha && chartSha !== measured.sha256) {
 
 // ── The 3D models (docs/SPEC.md (M19), M19.7) ─────────────────────────────────────────────────
 //
-// art/models/player-male.glb and player-female.glb, and art/models/buildings/<kind>.glb: made from
-// reference pictures with an image-to-3D generator (the players rigged and animated), as binary
+// art/models/player-male.glb and player-female.glb, art/models/buildings/<kind>.glb and
+// art/models/cast/<castId>.glb: made from reference pictures with an image-to-3D generator (the
+// players and the cast rigged and animated), as binary
 // glTF. Checked that each really is one and is not so large that the walking mode's download
 // doubles for it, then shipped with its textures scaled to 1024 px (scripts/shrink-glb.mjs): a
 // generator paints 2048, most of the file, for things the walk draws a few hundred pixels tall.
 // Until a model exists the game draws its own (the stand-in figure, the buildings from shapes).
 const MODEL_LIMIT = 6 * 1024 * 1024;
-for (const folder of ['', 'buildings']) {
+for (const folder of ['', 'buildings', 'cast']) {
   const models = repo(`art/models/${folder}`);
   if (!existsSync(models)) continue;
   for (const name of readdirSync(models).filter((f) => f.endsWith('.glb'))) {
