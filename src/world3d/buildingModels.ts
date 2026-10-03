@@ -65,7 +65,7 @@ export const SIGN_AT: Partial<Record<string, { up: number; forward: number; embl
  */
 const EAVES = 2;
 /** Across, and front to back where it differs. */
-const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gate: 0.8, gatehouse: [5, 0.6], swordMonument: -0.6, bellTower: 0.5, cauldron: -1.2 };
+const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gate: 0.8, gatehouse: [5, 0.6], swordMonument: -0.6, bellTower: 0.5, cauldron: -1.2, starArray: 0.8 };
 export const eavesOf = (name: string): [number, number] => {
   const e = EAVES_OF[name] ?? EAVES;
   return typeof e === 'number' ? [e, e] : e;
@@ -106,6 +106,37 @@ export const GLOW_OF: Partial<Record<string, Glow[]>> = {
     { shape: 'box', at: [0.5, 0.21, 0.5], size: [0.26, 0.07, 0.26], colour: '#ff8a2a' },
   ],
 };
+
+/**
+ * Colours in a model's paint that give their own light (a star array's crystals and inlay): every
+ * pixel near one glows, so the light is wherever the painter put it.
+ */
+export const GLOWING_PAINT_OF: Partial<Record<string, string[]>> = {
+  // The crystals on the pillars and the star inlaid in the floor.
+  starArray: ['#2554a7'],
+};
+
+/**
+ * The light a model's paint gives (GLOWING_PAINT_OF): each pixel within `reach` of a glowing colour
+ * keeps its own colour, brightened, and every other is dark. Returns whether any pixel glows.
+ */
+export function glowingPaint(pixels: Uint8ClampedArray, colours: string[], reach = 70): boolean {
+  const keys = colours.map(rgb);
+  let any = false;
+  for (let i = 0; i < pixels.length; i += 4) {
+    const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+    const glows = keys.some(([kr, kg, kb]) => Math.hypot(r - kr, g - kg, b - kb) < reach);
+    if (glows) {
+      pixels[i] = Math.min(255, r * 1.6);
+      pixels[i + 1] = Math.min(255, g * 1.6);
+      pixels[i + 2] = Math.min(255, b * 1.6);
+      any = true;
+    } else {
+      pixels[i] = pixels[i + 1] = pixels[i + 2] = 0;
+    }
+  }
+  return any;
+}
 
 export interface Box {
   min: [number, number, number];

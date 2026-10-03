@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Plaque } from './architecture';
-import { changesColour, eavesOf, fitBuilding, GLOW_OF, groupKey, keepsGilt, keptColours, paintedIn, paintZones, plinthOf, recolour, SIGN_AT, signOn, type Box } from './buildingModels';
+import { changesColour, eavesOf, fitBuilding, GLOW_OF, GLOWING_PAINT_OF, glowingPaint, groupKey, keepsGilt, keptColours, paintedIn, paintZones, plinthOf, recolour, SIGN_AT, signOn, type Box } from './buildingModels';
 import { hullMaterial } from './kit';
 import { PlaqueMesh } from './Plaques';
 import { outlinedTriangles } from './playerModel';
@@ -35,6 +35,8 @@ interface Model {
   box: Box;
   /** Where on the model each pixel of its paint lies (paintZones), worked out when first needed. */
   zones: Uint8Array | null | undefined;
+  /** The light its paint gives (glowingPaint), worked out when first needed. */
+  light: THREE.Texture | null | undefined;
 }
 
 /** Each model is fetched once a visit, however many regions are walked. */
@@ -57,7 +59,7 @@ function loadModel(url: string, name: string): Promise<Model> {
       const shell = geometry.clone();
       if (geometry.index) shell.setIndex(outlinedTriangles(geometry.attributes.position.array, geometry.index.array));
       const map = (mesh.material as THREE.MeshStandardMaterial).map ?? null;
-      return { name, geometry, shell, map, zones: undefined, box: { min: [b.min.x, b.min.y, b.min.z], max: [b.max.x, b.max.y, b.max.z] } };
+      return { name, geometry, shell, map, zones: undefined, light: undefined, box: { min: [b.min.x, b.min.y, b.min.z], max: [b.max.x, b.max.y, b.max.z] } };
     });
     loading.set(url, hit);
   }
@@ -72,6 +74,34 @@ function zonesOf(model: Model): Uint8Array | null {
     model.zones = image && uv && geometry.index ? paintZones(geometry.attributes.position.array, uv.array, geometry.index.array, image.width, image.height, plinthOf(model.name)) : null;
   }
   return model.zones;
+}
+
+/** The light the model's paint gives, the same everywhere (GLOWING_PAINT_OF), or none. */
+function lightOf(model: Model): THREE.Texture | null {
+  if (model.light === undefined) {
+    model.light = null;
+    const colours = GLOWING_PAINT_OF[model.name];
+    const map = model.map;
+    if (colours && map) {
+      const image = map.image as CanvasImageSource & { width: number; height: number };
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const g = canvas.getContext('2d', { willReadFrequently: true });
+      if (g) {
+        g.drawImage(image, 0, 0);
+        const data = g.getImageData(0, 0, canvas.width, canvas.height);
+        if (glowingPaint(data.data, colours)) {
+          g.putImageData(data, 0, 0);
+          const t = new THREE.CanvasTexture(canvas);
+          t.flipY = map.flipY;
+          t.colorSpace = map.colorSpace;
+          model.light = t;
+        }
+      }
+    }
+  }
+  return model.light;
 }
 
 /** The model's paint in a place's colours (buildingModels.ts), or as it is where they are its own. */
@@ -122,7 +152,8 @@ interface Built {
 
 function build(group: BuildingGroup, model: Model, ramp: THREE.Texture): Built {
   const map = paintFor(model, group.style);
-  const body = new THREE.MeshToonMaterial({ map, gradientMap: ramp });
+  const light = lightOf(model);
+  const body = new THREE.MeshToonMaterial({ map, gradientMap: ramp, ...(light ? { emissive: 0xffffff, emissiveMap: light } : {}) });
   const fits = group.pieces.map((p) => fitBuilding(model.box, p, eavesOf(group.name)));
   const meanScale = fits.reduce((s, f) => s + (f.scale[0] + f.scale[2]) / 2, 0) / fits.length;
   const ink = hullMaterial(INK / meanScale, INK_BEHIND);

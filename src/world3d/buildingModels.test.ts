@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildingModelName, coloursFor, fitBuilding, isGilt, keepsGilt, paintedIn, paintZones, PAINTED_IN, recolour, SIGN_AT, signOn, ZONE } from './buildingModels';
+import { buildingModelName, coloursFor, fitBuilding, glowingPaint, isGilt, keepsGilt, paintedIn, paintZones, PAINTED_IN, recolour, SIGN_AT, signOn, ZONE } from './buildingModels';
 import { piece, SECT_STYLE, TOWN_STYLE, type Style } from './site';
 
 /** Buildings made as 3D models (buildingModels.ts): which, where, and in whose colours. */
@@ -187,3 +187,15 @@ describe('where on a model its paint lies', () => {
     expect(zones[3]).toBe(ZONE.high);
   });
 });
+
+describe('paint that gives its own light', () => {
+  it('lights the pixels near a glowing colour, and leaves the rest dark', () => {
+    const p = new Uint8ClampedArray([40, 70, 200, 255, 120, 120, 120, 255]);
+    expect(glowingPaint(p, ['#3050c8'])).toBe(true);
+    expect(p[2]).toBeGreaterThan(200);
+    expect([p[4], p[5], p[6]]).toEqual([0, 0, 0]);
+    expect(p[7]).toBe(255);
+    expect(glowingPaint(new Uint8ClampedArray([120, 120, 120, 255]), ['#3050c8'])).toBe(false);
+  });
+});
+
