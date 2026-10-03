@@ -65,7 +65,7 @@ export const SIGN_AT: Partial<Record<string, { up: number; forward: number; embl
  */
 const EAVES = 2;
 /** Across, and front to back where it differs. */
-const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gate: 0.8, gatehouse: [5, 0.6], swordMonument: -0.6, bellTower: 0.5 };
+const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gate: 0.8, gatehouse: [5, 0.6], swordMonument: -0.6, bellTower: 0.5, cauldron: -1.2 };
 export const eavesOf = (name: string): [number, number] => {
   const e = EAVES_OF[name] ?? EAVES;
   return typeof e === 'number' ? [e, e] : e;
@@ -86,6 +86,26 @@ export function buildingModelName(p: Piece, has: (name: string) => boolean): str
   if (p.sect && SIGN_AT[name]?.emblemUp === undefined) return null;
   return name;
 }
+
+/**
+ * The parts of a model that glow (a cauldron's fire and elixir, a lantern's paper, a star's light),
+ * drawn in their own colour at full strength as the shapes' are: where they sit and how big, as
+ * fractions of the model's box from its low corner, so they keep their place at any size. A disc
+ * lies flat; a box stands.
+ */
+export interface Glow {
+  shape: 'disc' | 'box';
+  at: [number, number, number];
+  size: [number, number, number];
+  colour: string;
+}
+export const GLOW_OF: Partial<Record<string, Glow[]>> = {
+  // The elixir filling the bowl just below the rim, and the fire under the belly, between the feet.
+  cauldron: [
+    { shape: 'disc', at: [0.5, 0.88, 0.5], size: [0.68, 0.01, 0.68], colour: '#6ae0a0' },
+    { shape: 'box', at: [0.5, 0.21, 0.5], size: [0.26, 0.07, 0.26], colour: '#ff8a2a' },
+  ],
+};
 
 export interface Box {
   min: [number, number, number];

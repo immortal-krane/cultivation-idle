@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Plaque } from './architecture';
-import { changesColour, eavesOf, fitBuilding, groupKey, keepsGilt, keptColours, paintedIn, paintZones, plinthOf, recolour, SIGN_AT, signOn, type Box } from './buildingModels';
+import { changesColour, eavesOf, fitBuilding, GLOW_OF, groupKey, keepsGilt, keptColours, paintedIn, paintZones, plinthOf, recolour, SIGN_AT, signOn, type Box } from './buildingModels';
 import { hullMaterial } from './kit';
 import { PlaqueMesh } from './Plaques';
 import { outlinedTriangles } from './playerModel';
@@ -112,6 +112,8 @@ const INK_BEHIND = 0.25;
 interface Built {
   solid: THREE.InstancedMesh;
   outline: THREE.InstancedMesh;
+  /** Its glowing parts (GLOW_OF), each one draw for every copy. */
+  glows: THREE.InstancedMesh[];
   body: THREE.Material;
   ink: THREE.Material;
   map: THREE.Texture | null;
@@ -142,6 +144,21 @@ function build(group: BuildingGroup, model: Model, ramp: THREE.Texture): Built {
   // A town's copies spread across it, so there is nothing to gain from culling them as one.
   solid.frustumCulled = false;
   outline.frustumCulled = false;
+  // The glowing parts, in the model's own frame, so each copy's matrix places them too.
+  const { min, max } = model.box;
+  const span = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
+  const glows = (GLOW_OF[group.name] ?? []).map((g) => {
+    const [w, h, d] = g.size.map((f, k) => f * span[k]);
+    const geometry = g.shape === 'disc' ? new THREE.CylinderGeometry(w / 2, w / 2, h, 24) : new THREE.BoxGeometry(w, h, d);
+    geometry.translate(...(g.at.map((f, k) => min[k] + f * span[k]) as [number, number, number]));
+    const glow = new THREE.InstancedMesh(geometry, new THREE.MeshBasicMaterial({ color: g.colour, toneMapped: false }), group.pieces.length);
+    for (let i = 0; i < group.pieces.length; i++) {
+      solid.getMatrixAt(i, m);
+      glow.setMatrixAt(i, m);
+    }
+    glow.frustumCulled = false;
+    return glow;
+  });
   // The names on the pieces that have one, hung on the model's own blank board.
   const at = SIGN_AT[group.name];
   const plaques: Plaque[] = [];
@@ -155,7 +172,7 @@ function build(group: BuildingGroup, model: Model, ramp: THREE.Texture): Built {
       if (p.sect && at.emblemUp !== undefined) plaques.push({ ...place(emblem), w: 1.5, h: 1.5, sect: p.sect });
     }
   }
-  return { solid, outline, body, ink, plaques, map: map !== model.map ? map : null };
+  return { solid, outline, glows, body, ink, plaques, map: map !== model.map ? map : null };
 }
 
 function dispose(b: Built) {
@@ -164,6 +181,11 @@ function dispose(b: Built) {
   b.map?.dispose();
   b.solid.dispose();
   b.outline.dispose();
+  for (const g of b.glows) {
+    g.geometry.dispose();
+    (g.material as THREE.Material).dispose();
+    g.dispose();
+  }
 }
 
 /** Work waiting to be done, one piece a frame. */
@@ -202,6 +224,9 @@ function Group({ group, model, ramp, onBuilt }: { group: BuildingGroup; model: M
     <>
       <primitive object={built.solid} />
       <primitive object={built.outline} />
+      {built.glows.map((g, i) => (
+        <primitive key={i} object={g} />
+      ))}
       {built.plaques.map((p, i) => (
         <PlaqueMesh key={i} p={p} />
       ))}
