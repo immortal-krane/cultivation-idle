@@ -2,10 +2,11 @@ import { REGIONS } from '../data/combat';
 import { PACES } from '../data/cycles';
 import { DAO_LEVEL_NAMES, DAO_ORDER, DAOS, MAX_DAO_LEVEL } from '../data/daos';
 import { REGION_MAP } from '../data/map';
-import { REALMS, realmTitle } from '../data/realms';
+import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmTitle, SOUL_STRENGTHS } from '../data/realms';
 import { SECLUSION_TERMS } from '../data/seclusion';
 import { SECTS } from '../data/sects';
 import { SKILLS } from '../data/skills';
+import { describeModifier } from '../ui/format';
 import { Scroll } from './parts';
 
 /** The systems page of the wiki (src/wiki/wikiPages.ts): how the long road works, system by system. */
@@ -26,6 +27,7 @@ export function Systems() {
         <ul>
           <li><a href="#realms">The realms</a></li>
           <li><a href="#cultivation">Cultivation</a></li>
+          <li><a href="#grades">Breakthrough grades</a></li>
           <li><a href="#seclusion">Closed-door seclusion</a></li>
           <li><a href="#dao">The Dao</a></li>
           <li><a href="#professions">Professions</a></li>
@@ -81,6 +83,95 @@ export function Systems() {
       <p>
         Your spirit root, your manual and how well they match decide most of your speed. Opening acupoints on the Meridians
         page, a better abode, and the time of day and season add to it.
+      </p>
+
+      <h2 id="grades">Breakthrough grades</h2>
+      <p>
+        Three breakthroughs are graded: the one into {REALMS[2].name}, the one into {REALMS[3].name} and the one into{' '}
+        {REALMS[4].name}. The grade you get is yours for the rest of that life, and it is decided the moment you break
+        through, by how well you prepared. Purity, no flaws in your base and a good breakthrough chance all raise it, and so
+        does luck. Each grade also carries into the next: a strong Foundation helps the Core, and a strong Core helps the
+        Soul.
+      </p>
+
+      <h3>Foundation</h3>
+      <p>
+        Decided by your breakthrough chance, your qi purity, your luck and any flaws in your base. A cracked foundation slows
+        everything after it.
+      </p>
+      <Scroll label="Foundation grades">
+        <table>
+          <caption>Foundation grades, worst first</caption>
+          <thead>
+            <tr>
+              <th scope="col">Grade</th>
+              <th scope="col">For the rest of this life</th>
+            </tr>
+          </thead>
+          <tbody>
+            {FOUNDATION_GRADES.map((g) => (
+              <tr key={g.id}>
+                <th scope="row">{g.name}</th>
+                <td>{g.cultivationPct === 0 ? 'No bonus or penalty' : describeModifier('cultivationPct', g.cultivationPct)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Scroll>
+
+      <h3>Golden Core</h3>
+      <p>
+        Your foundation condenses into a core. Decided by your qi purity, your Foundation grade, your luck, your
+        breakthrough chance and any flaws. The core sets how fast you cultivate and how much qi you can hold.
+      </p>
+      <Scroll label="Golden Core grades">
+        <table>
+          <caption>Golden Core grades, best first</caption>
+          <thead>
+            <tr>
+              <th scope="col">Grade</th>
+              <th scope="col">For the rest of this life</th>
+            </tr>
+          </thead>
+          <tbody>
+            {CORE_GRADES.map((g) => (
+              <tr key={g.id}>
+                <th scope="row">{g.name}</th>
+                <td>{g.modifiers.length ? g.modifiers.map((m) => describeModifier(m.key, m.value)).join(', ') : 'No bonus or penalty'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Scroll>
+
+      <h3>Nascent Soul</h3>
+      <p>
+        The soul that opens its eyes in your dantian. Decided by your Golden Core grade, your Dao Heart, your qi purity, your
+        luck and any flaws. A strong soul guards you in body and mind.
+      </p>
+      <Scroll label="Nascent Soul grades">
+        <table>
+          <caption>Nascent Soul grades, best first</caption>
+          <thead>
+            <tr>
+              <th scope="col">Grade</th>
+              <th scope="col">For the rest of this life</th>
+            </tr>
+          </thead>
+          <tbody>
+            {SOUL_STRENGTHS.map((g) => (
+              <tr key={g.id}>
+                <th scope="row">{g.name}</th>
+                <td>{g.modifiers.map((m) => describeModifier(m.key, m.value)).join(', ')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Scroll>
+      <p>
+        You can see your grades on the Character page. Circulating at a gentle pace and guiding qi into resonance raise
+        purity. Forcing your way to the next level before your base is stable leaves a flaw in it, and every flaw lowers
+        the grade.
       </p>
 
       <h2 id="seclusion">Closed-door seclusion</h2>
