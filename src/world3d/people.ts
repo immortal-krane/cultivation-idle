@@ -302,7 +302,7 @@ export function peopleFor(site: Site): People {
     }
     // A city's gates are guarded.
     if (town.tier === 'city') {
-      for (const x of [-2.8, 2.8]) npcs.push({ id: `guard:${x}`, kind: 'guard', name: 'Gate guard', x, z: R - 2 + 2.4, facing: 0, look: { robe: '#5a4a3e', trim: '#8a2e1e', hair: '#17181b', gender: 'male', height: 1.06 }, lines: GUARD_LINES });
+      for (const x of [-2.8, 2.8]) npcs.push({ id: `guard:${x}`, kind: 'guard', name: 'Gate guard', x, z: R - 2 + 3.2, facing: 0, look: { robe: '#5a4a3e', trim: '#8a2e1e', hair: '#17181b', gender: 'male', height: 1.06 }, lines: GUARD_LINES });
     }
   }
 

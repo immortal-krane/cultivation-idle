@@ -59,11 +59,17 @@ export const SIGN_AT: Partial<Record<string, { up: number; forward: number; embl
 /**
  * How far a model reaches past its piece's footprint, both sides together: the shapes' roofs reach
  * 2 m past their walls (architecture.ts); a gate's outer pillars stand on its footprint's edges,
- * where the posts you bump into are.
+ * where the posts you bump into are; a city's gatehouse is sized for a 4 m arch, its towers
+ * running into the walls on either side, and no deeper than the wall it stands in (site.ts puts
+ * its posts on them); a sect's sword stands about as tall as the shapes' on its own plinth.
  */
 const EAVES = 2;
-const EAVES_OF: Partial<Record<string, number>> = { gate: 0.8 };
-export const eavesOf = (name: string) => EAVES_OF[name] ?? EAVES;
+/** Across, and front to back where it differs. */
+const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gate: 0.8, gatehouse: [5, 0.6], swordMonument: -0.6 };
+export const eavesOf = (name: string): [number, number] => {
+  const e = EAVES_OF[name] ?? EAVES;
+  return typeof e === 'number' ? [e, e] : e;
+};
 
 /**
  * Which model draws a piece, by name, or null to draw it from shapes. A town of thatch builds its
@@ -93,9 +99,10 @@ export interface Box {
  * height between the two. Its middle goes on the piece's centre and its base on the ground. The
  * model's front faces +z, as a piece's does.
  */
-export function fitBuilding(box: Box, p: Pick<Piece, 'w' | 'd'>, eaves = EAVES): { scale: [number, number, number]; offset: [number, number, number] } {
-  const sx = (p.w + eaves) / Math.max(1e-6, box.max[0] - box.min[0]);
-  const sz = Math.min(sx, (p.d + eaves) / Math.max(1e-6, box.max[2] - box.min[2]));
+export function fitBuilding(box: Box, p: Pick<Piece, 'w' | 'd'>, eaves: number | [number, number] = EAVES): { scale: [number, number, number]; offset: [number, number, number] } {
+  const [across, deep] = typeof eaves === 'number' ? [eaves, eaves] : eaves;
+  const sx = (p.w + across) / Math.max(1e-6, box.max[0] - box.min[0]);
+  const sz = Math.min(sx, (p.d + deep) / Math.max(1e-6, box.max[2] - box.min[2]));
   const sy = (sx + sz) / 2;
   return {
     scale: [sx, sy, sz],
@@ -107,7 +114,7 @@ export function fitBuilding(box: Box, p: Pick<Piece, 'w' | 'd'>, eaves = EAVES):
  * Where a piece's signboard hangs on its model (`SIGN_AT`), in the piece's own frame: on the model's
  * blank board, a little in front so no carved beam or bracket covers it, as big as the shapes'.
  */
-export function signOn(box: Box, p: Pick<Piece, 'w' | 'd'>, at: { up: number; forward: number; emblemUp?: number }, eaves = EAVES): { local: [number, number, number]; w: number; h: number; emblem: [number, number, number] } {
+export function signOn(box: Box, p: Pick<Piece, 'w' | 'd'>, at: { up: number; forward: number; emblemUp?: number }, eaves: number | [number, number] = EAVES): { local: [number, number, number]; w: number; h: number; emblem: [number, number, number] } {
   const { scale } = fitBuilding(box, p, eaves);
   return {
     local: [0, at.up * (box.max[1] - box.min[1]) * scale[1], at.forward * (box.max[2] - box.min[2]) * scale[2] + 0.2],
@@ -138,12 +145,18 @@ export const paintedIn = (name: string): Style => PAINTED_OF[name]?.colours ?? P
 /**
  * The colours a piece's model is painted in where it stands: the place's (its town's or its sect's),
  * but for a market stall only its awning changes, to its own cloth, and its timber and goods stay as
- * painted, so a market is many colours as before.
+ * painted, so a market is many colours as before; and a sect's sword, cauldron and star array are
+ * as painted everywhere.
  */
 export function coloursFor(p: Piece, name: string): Style {
   if (name === 'stall') return { ...paintedIn('stall'), roof: stallCloth(p) };
+  // Steel, bronze and starlight are the same in every sect (architecture.ts draws them so).
+  if (FIXED.has(name)) return paintedIn(name);
   return p.style;
 }
+
+/** Models painted once for everywhere: a sect's sword, cauldron and star array. */
+const FIXED = new Set(['swordMonument', 'cauldron', 'starArray']);
 export const keepsGilt = (name: string): boolean => PAINTED_OF[name]?.gilt ?? true;
 
 const PARTS = ['roof', 'wall', 'pillar', 'base'] as const;
@@ -163,7 +176,7 @@ const ALLOWED: readonly (readonly boolean[])[] = [
  * on a hall or a house, much less on a tall pagoda, whose first storey's walls start low.
  */
 export const PLINTH = 0.2;
-const PLINTH_OF: Partial<Record<string, number>> = { pagoda: 0.075, gate: 0.22, stiltHut: 0.36 };
+const PLINTH_OF: Partial<Record<string, number>> = { pagoda: 0.075, gate: 0.22, stiltHut: 0.36, gatehouse: 0.62 };
 export const plinthOf = (name: string) => PLINTH_OF[name] ?? PLINTH;
 
 /**
@@ -214,6 +227,11 @@ function rgb(hex: string): [number, number, number] {
 
 const lum = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 
+/** Whether painting in `to` changes anything of a model painted in `from`. */
+export function changesColour(from: Style, to: Style): boolean {
+  return PARTS.some((k) => from[k].toLowerCase() !== to[k].toLowerCase());
+}
+
 /**
  * Gilding: bright, warm, strongly coloured gold, which stays gold in every place's colours (an
  * auction house's gilded pillars, a hall's brackets). Wood is browner and darker, and is repainted.
@@ -238,7 +256,7 @@ export function isGilt(r: number, g: number, b: number): boolean {
  * dark as a roof, and colour alone took whole balustrades for roof.
  */
 export function recolour(pixels: Uint8ClampedArray, from: Style, to: Style, guide: Uint8ClampedArray = pixels, zones?: Uint8Array, gilt = true): boolean {
-  if (PARTS.every((k) => from[k].toLowerCase() === to[k].toLowerCase())) return false;
+  if (!changesColour(from, to)) return false;
   const src = PARTS.map((k) => rgb(from[k]));
   const dst = PARTS.map((k) => rgb(to[k]));
   const srcLum = src.map(([r, g, b]) => Math.max(8, lum(r, g, b)));
@@ -269,6 +287,9 @@ export function recolour(pixels: Uint8ClampedArray, from: Style, to: Style, guid
   }
   return true;
 }
+
+/** A group of a model's copies in one set of colours, by name: its model and its colours. */
+export const groupKey = (name: string, style: Style) => `${name}|${JSON.stringify(style)}`;
 
 /** The models `npm run art` has shipped, by name. */
 const MODELS = import.meta.glob('../assets/models/buildings/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;

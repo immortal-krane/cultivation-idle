@@ -189,7 +189,8 @@ function wall(out: Out, p: Piece) {
 function gatehouse(out: Out, p: Piece) {
   const { body } = out;
   const st = p.style;
-  for (const x of [-4.8, 4.8]) body.box(2.6, 7, 4.4, st.base, x, 3.5, 0);
+  // The towers stand where the walk's posts are (site.ts), either side of a 4 m arch.
+  for (const x of [-4.75, 4.75]) body.box(5.5, 7, 4.6, st.base, x, 3.5, 0);
   body.box(p.w + 1, 1.4, 4.4, st.base, 0, 6.3, 0);
   body.box(p.w - 1, 2.6, 3.4, st.wall, 0, 8.3, 0);
   for (let i = -2; i <= 2; i++) body.cylinder(0.16, 0.16, 2.6, st.pillar, i * 2.2, 8.3, 1.75, 6);

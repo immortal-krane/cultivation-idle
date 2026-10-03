@@ -246,7 +246,8 @@ function layTown(town: SettlementDef, style: Style, regionId: string): { pieces:
     pieces.push(wall(-W, -W, -W, W, style), wall(W, -W, W, W, style));
     for (const z of [W, -W]) {
       pieces.push(piece('gatehouse', 0, z, 0, 10, 4, style, { solid: false }));
-      for (const x of [-4.4, 4.4]) pieces.push(piece('post', x, z, 0, 1.6, 4, style));
+      // Its two towers, either side of a 4 m arch (the gatehouse model's, buildingModels.ts).
+      for (const x of [-4.75, 4.75]) pieces.push(piece('post', x, z, 0, 5.5, 4.6, style));
     }
   } else {
     for (const z of [R - 3, -(R - 3)]) pieces.push(piece('gate', 0, z, z > 0 ? 0 : FACE_NORTH, 5.6, 0.7, style, { solid: false }));
