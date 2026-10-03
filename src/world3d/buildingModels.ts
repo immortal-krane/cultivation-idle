@@ -45,6 +45,8 @@ export const SIGN_AT: Partial<Record<string, { up: number; forward: number; embl
   teahouse: { up: 0.37, forward: 0.446 },
   // A village's venue: on the upper front wall over the door, under the thatch.
   hut: { up: 0.47, forward: 0.306 },
+  // Over the marsh: on the front wall above the door, behind the deck's rail.
+  stiltHut: { up: 0.57, forward: 0.11 },
   // The dark gilt-framed board over the lower roof, under the balcony.
   auction: { up: 0.42, forward: 0.312 },
   // No board in the picture: across the front beam and the tops of the curtains, under the eaves.
@@ -125,6 +127,8 @@ export const PAINTED_IN: Style = TOWN_STYLE.azureFoothills;
 const PAINTED_OF: Partial<Record<string, { colours: Style; gilt: boolean }>> = {
   // Measured on the model's paint: thatch, mud wall, dark timber, stone footing.
   hut: { colours: { roof: '#9c703a', wall: '#d4ac7c', pillar: '#4b3e31', base: '#8a7c6c' }, gilt: false },
+  // Weathered planks, thatch, dark timber; the stilts are its footing.
+  stiltHut: { colours: { roof: '#8f6b3d', wall: '#6e5f4f', pillar: '#4a3e32', base: '#5b4f43' }, gilt: false },
 };
 export const paintedIn = (name: string): Style => PAINTED_OF[name]?.colours ?? PAINTED_IN;
 export const keepsGilt = (name: string): boolean => PAINTED_OF[name]?.gilt ?? true;
@@ -146,7 +150,7 @@ const ALLOWED: readonly (readonly boolean[])[] = [
  * on a hall or a house, much less on a tall pagoda, whose first storey's walls start low.
  */
 export const PLINTH = 0.2;
-const PLINTH_OF: Partial<Record<string, number>> = { pagoda: 0.075, gate: 0.22 };
+const PLINTH_OF: Partial<Record<string, number>> = { pagoda: 0.075, gate: 0.22, stiltHut: 0.36 };
 export const plinthOf = (name: string) => PLINTH_OF[name] ?? PLINTH;
 
 /**
