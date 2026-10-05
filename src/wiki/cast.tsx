@@ -1,5 +1,6 @@
 import { PATHS } from '../data/combat';
 import { COMPANIONS, type CompanionDef } from '../data/companions';
+import { CLOSE_FRIEND_AFFINITY, FRIEND_AFFINITY, MAX_FRIEND_BONUSES } from '../data/friendship';
 import { ITEMS } from '../data/items';
 import { REGIONS } from '../data/combat';
 import { REGION_MAP } from '../data/map';
@@ -87,6 +88,12 @@ export function Cast() {
         person one gift a day. Something they treasure counts three times over, something they like twice, and a dearer
         gift counts for more; a gift they dislike sets you back. A rival has to warm to you before they will be courted at
         all.
+      </p>
+      <p>
+        Only one can be your Dao companion, but anyone can be a friend. At {FRIEND_AFFINITY} affinity a friend trades
+        with you once a week: something they treasure for something from their own path, a scroll or manual you have not
+        learned or a seed of their Dao. At {CLOSE_FRIEND_AFFINITY} a close friend also lends you a small bonus of their
+        path, and your {MAX_FRIEND_BONUSES} closest friends’ bonuses count. A partner notices close friends.
       </p>
 
       <h2 id="rivals">Rivals</h2>

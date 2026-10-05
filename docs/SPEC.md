@@ -3348,6 +3348,56 @@ the regions leading up to it (`partsForTier` in `highCrafting.ts`): ordinary par
 weapons, robe and pill, the bosses' parts in the charm. Tests hold that every part is wanted and that
 no recipe waits on a monster more than one rank above it.
 
+## A long player letter, answered (2026-10-05)
+
+A player at Void Refinement wrote a long review. What changed because of it:
+
+- **Teaching after Unity.** Teaching took its cost from your highest Dao, and a Dao at Unity holds
+  no comprehension, so maxing one ended teaching for good. It now draws on your best Dao below Unity
+  (`highestOpenDaoId`). Insight that reaches a Dao at Unity with no Dao of your own to carry it goes
+  to that Dao too, instead of nowhere.
+- **Opportunities favoured Lightning.** Twelve fed "your highest Dao" and four fed Lightning, so the
+  Dao you led in took nearly all of it. Those not tied to a Dao now feed a `'fated'` one, picked by
+  fortune and leaning toward the Daos you know least; a few got the Dao their story names (a dying
+  body cultivator: Strength; a village saved: Wood). Lightning keeps its two lightning stories.
+- **A second gate pill**, the Heaven-Gate Piercing Pill (+15%, stacks with the Meridian Breaking
+  Pill): Alchemy 54 at Core Formation, or a sect treasury at rank 4.
+- **Secret realms for every rank.** The four stopped at Nascent Soul and turn the stronger away, so a
+  missed visit was gone for good. Four more carry the ladder to Dao Ancestor with no gap (Sunken
+  Sutra Library 5-7, Furnace of the First Alchemist 8-10, Vault of the Jade Ledger 11-13, Tomb of a
+  Venerate 14-17), filled from the high hunting grounds.
+- **Earth-grade manuals.** There was one. Now one per element and a fire-earth dual, from the Core
+  Formation grounds' cultivators and bosses and the new realms. The four multi-element manuals had
+  no scroll at all; they have one now.
+- **Seclusion for three months** (about six hours of play), between a month (two hours) and a year
+  (a day).
+- **Cultivating on the road.** Travel stopped everything, cultivation too. You now circulate qi as you
+  walk; everything else still waits for the town.
+- **The storage ring sorts** by kind, worth, realm needed, count or name (remembered per device), and
+  marks a scroll whose teaching you already know.
+
+### Friendships
+
+Once you had a partner, getting on well with anyone else did nothing. Now (`src/data/friendship.ts`,
+`src/engine/systems/friendship.ts`):
+
+- At 40 affinity (the Close rung) someone is a **friend**, and trades once every 7 in-game days: the
+  least dear thing they treasure for something from their own path, a technique scroll of their path
+  you have not learned, a manual of their element you do not know, or failing those a seed of their
+  Dao (two from a close friend). Trading adds 2 affinity. `companions.tradeDay` records the last
+  trade; save version 24.
+- At 60 (Kindred Spirit) a friend is **close** and lends a small percentage bonus of their path
+  (`FRIEND_GIFT`). The three closest count. A partner's jealousy starts at the same line.
+- The Companions page always hid cultivators of your own gender, since they cannot take the vow. They
+  now have a Friends section of their own, with gifts and time as before.
+
+### Rerolling by reloading
+
+A character is not saved until it is born, so reloading the creation screen rolled a new spirit root
+for free; the player did it twice. The roll, its generator and the tests used are now kept on the
+device until the character is created (`src/ui/birthRoll.ts`, keyed by slot and life), so a reload
+shows the same fate with the same tests left.
+
 ## Deploying Ascendant Dao (web + phone)
 
 

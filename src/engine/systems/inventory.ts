@@ -261,6 +261,14 @@ export function setTalismanSlot(g: GameContext, slot: number, itemId: string | n
   g.state.talismanBelt = belt.map((id, i) => (i === slot ? itemId : id === itemId ? null : id));
 }
 
+/** Whether a scroll teaches something you already know, so the ring can say so before you try. */
+export function alreadyKnows(state: GameState, itemId: string): boolean {
+  const t = ITEMS[itemId]?.teaches;
+  if (!t) return false;
+  const list = t.kind === 'manual' ? state.player.learnedManuals : t.kind === 'technique' ? state.player.learnedTechniques : state.physique.learned;
+  return list.includes(t.id);
+}
+
 export function readManual(g: GameContext, itemId: string): void {
   const s = g.state;
   const def = ITEMS[itemId];

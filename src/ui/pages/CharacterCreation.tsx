@@ -18,6 +18,7 @@ import { GENDER_INFO, type Gender } from '../../data/pronouns';
 import { Bar, ElementTag, GradeTag, ModifierList } from '../components';
 import { RootGifts } from '../RootGifts';
 import { useGame } from '../useGame';
+import { clearBirthRoll, loadBirthRoll, saveBirthRoll } from '../birthRoll';
 import { DetailChoice } from '../Guidance';
 import { Spotlight, type SpotlightStep } from '../Spotlight';
 import { useSettings } from '../../platform/settings';
@@ -33,12 +34,37 @@ function roll(rng: { seed: number }, perks: BirthPerks) {
   };
 }
 
+type Fate = ReturnType<typeof roll>;
+
+/** A fate read back from the device has to be one this build can use, or it is rolled afresh. */
+function isFate(v: unknown): v is Fate {
+  const f = v as Fate | null;
+  return !!f && typeof f.luck === 'number' && !!f.root && !!ROOT_GRADES[f.root.grade] && Array.isArray(f.root.elements);
+}
+
 export function CharacterCreation() {
   const game = useGame();
   const s = game.state;
-  const [rng] = useState(() => ({ seed: newSeed() }));
-  const [fate, setFate] = useState(() => roll(rng, birthPerks(s)));
-  const [used, setUsed] = useState(0);
+  const lives = s.legacy.lives;
+  // The first roll is kept on the device, so reloading the page does not roll again.
+  const [start] = useState(() => {
+    const saved = loadBirthRoll(game.storageKey, lives, isFate);
+    if (saved) return saved;
+    const gen = { seed: newSeed() };
+    const fresh = { fate: roll(gen, birthPerks(s)), seed: gen.seed, used: 0 };
+    saveBirthRoll(game.storageKey, lives, fresh);
+    return fresh;
+  });
+  const [rng] = useState(() => ({ seed: start.seed }));
+  const [fate, setFate] = useState<Fate>(start.fate);
+  const [used, setUsed] = useState(start.used);
+  const testAgain = () => {
+    const next = roll(rng, birthPerks(game.state));
+    setFate(next);
+    setUsed(used + 1);
+    setManual(null);
+    saveBirthRoll(game.storageKey, lives, { fate: next, seed: rng.seed, used: used + 1 });
+  };
   const [name, setName] = useState('');
   const [manual, setManual] = useState<string | null>(null);
   const [gender, setGender] = useState<Gender | null>(null);
@@ -81,7 +107,7 @@ export function CharacterCreation() {
         <section className="panel col" data-tour="root">
           <div className="spread">
             <h2>Spirit Root</h2>
-            <button data-tour="reroll" disabled={rerolls <= 0} onClick={() => { setFate(roll(rng, birthPerks(game.state))); setUsed(used + 1); setManual(null); }}>
+            <button data-tour="reroll" disabled={rerolls <= 0} onClick={testAgain}>
               Test again ({rerolls} left)
             </button>
           </div>
@@ -222,12 +248,11 @@ export function CharacterCreation() {
           <button
             className="primary"
             disabled={!manual || !path || !name.trim() || !gender}
-            onClick={() =>
-              manual &&
-              gender &&
-              path &&
-              game.createCharacter({ name, gender, root: fate.root, physique: fate.physique, luck: fate.luck, manual, path })
-            }
+            onClick={() => {
+              if (!manual || !gender || !path) return;
+              game.createCharacter({ name, gender, root: fate.root, physique: fate.physique, luck: fate.luck, manual, path });
+              clearBirthRoll(game.storageKey, lives);
+            }}
           >
             Begin cultivating
           </button>

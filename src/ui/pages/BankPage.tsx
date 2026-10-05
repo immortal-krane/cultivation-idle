@@ -3,7 +3,7 @@ import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import type { EquipSlot, ItemCategory } from '../../data/types';
 import { MAX_REFINEMENT, REFINE_DROP_FROM, refineCost } from '../../data/crafting';
-import { isBreakthroughOnly } from '../../engine/systems/inventory';
+import { alreadyKnows, isBreakthroughOnly } from '../../engine/systems/inventory';
 import { canRefine, refineChance } from '../../engine/systems/refinement';
 import { ModifierList, PageHeader } from '../components';
 import { fmt, pct } from '../format';
@@ -26,6 +26,29 @@ const FILTERS: { id: 'all' | ItemCategory | 'equipment'; label: string }[] = [
   { id: 'equipment', label: 'Equipment' },
   { id: 'manual', label: 'Scrolls' },
 ];
+
+/**
+ * How the ring is ordered. A player asked to bring what matters to one end of the page: what is
+ * worth most, or the gear for the highest realm. Remembered per device, as a convenience.
+ */
+type SortKey = 'kind' | 'worth' | 'realm' | 'count' | 'name';
+const SORTS: { id: SortKey; label: string }[] = [
+  { id: 'kind', label: 'By kind' },
+  { id: 'worth', label: 'Worth, highest first' },
+  { id: 'realm', label: 'Realm needed, highest first' },
+  { id: 'count', label: 'Most held first' },
+  { id: 'name', label: 'By name' },
+];
+const SORT_KEY = 'ascendant-dao:ring-sort';
+
+function savedSort(): SortKey {
+  try {
+    const v = localStorage.getItem(SORT_KEY);
+    return SORTS.some((x) => x.id === v) ? (v as SortKey) : 'kind';
+  } catch {
+    return 'kind';
+  }
+}
 
 const SLOTS: { id: EquipSlot; label: string }[] = [
   { id: 'weapon', label: 'Weapon' },
@@ -58,6 +81,24 @@ export function BankPage() {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]['id']>('all');
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
+  const [sort, setSortState] = useState<SortKey>(savedSort);
+  const setSort = (v: SortKey) => {
+    setSortState(v);
+    try {
+      localStorage.setItem(SORT_KEY, v);
+    } catch {
+      // Private windows refuse storage; the order just is not remembered.
+    }
+  };
+  const byName = (a: string, b: string) => ITEMS[a].name.localeCompare(ITEMS[b].name);
+  const order: Record<SortKey, (a: string, b: string) => number> = {
+    kind: (a, b) => ITEMS[a].category.localeCompare(ITEMS[b].category) || byName(a, b),
+    worth: (a, b) => ITEMS[b].sellPrice - ITEMS[a].sellPrice || byName(a, b),
+    // Gear by the realm it needs; everything else after it, by worth, which climbs with the realm too.
+    realm: (a, b) => (ITEMS[b].equip?.realmReq ?? -1) - (ITEMS[a].equip?.realmReq ?? -1) || ITEMS[b].sellPrice - ITEMS[a].sellPrice || byName(a, b),
+    count: (a, b) => s.bank[b] - s.bank[a] || byName(a, b),
+    name: byName,
+  };
 
   const ids = Object.keys(s.bank)
     .filter((id) => ITEMS[id])
@@ -68,7 +109,7 @@ export function BankPage() {
       return cat === filter;
     })
     .filter((id) => ITEMS[id].name.toLowerCase().includes(search.toLowerCase()))
-    .sort((a, b) => ITEMS[a].category.localeCompare(ITEMS[b].category) || ITEMS[a].name.localeCompare(ITEMS[b].name));
+    .sort(order[sort]);
 
   const sel = selected && s.bank[selected] ? ITEMS[selected] : null;
   // A storage ring is a bag, not a shopfront. Say so here rather than letting the button do nothing.
@@ -79,6 +120,13 @@ export function BankPage() {
     <div>
       <PageHeader icon={<PageGlyph name="storage" size={32} />} title="Storage Ring" subtitle={`${Object.keys(s.bank).length} kinds of items · worth ${fmt(totalValue)} spirit stones`}>
         <input aria-label="Search storage" placeholder="Search…" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <select aria-label="Sort storage" value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
+          {SORTS.map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.label}
+            </option>
+          ))}
+        </select>
       </PageHeader>
 
       {/* The page where the weapon is actually changed, so the page that most needs to say the
@@ -125,12 +173,17 @@ export function BankPage() {
       <div className="two-col">
         <div className="bank-grid">
           {ids.length === 0 && <div className="faint">Nothing here yet.</div>}
-          {ids.map((id) => (
-            <button key={id} className={`bank-slot ${selected === id ? 'active' : ''}`} onClick={() => setSelected(id)} title={ITEMS[id].name}>
-              <span className="bank-icon">{ITEMS[id].icon}</span>
-              <span className="bank-qty">{fmt(s.bank[id], 0)}</span>
-            </button>
-          ))}
+          {ids.map((id) => {
+            const known = alreadyKnows(s, id);
+            const label = known ? `${ITEMS[id].name}, already comprehended` : ITEMS[id].name;
+            return (
+              <button key={id} className={`bank-slot ${selected === id ? 'active' : ''}`} onClick={() => setSelected(id)} title={label} aria-label={label}>
+                <span className="bank-icon">{ITEMS[id].icon}</span>
+                {known && <span className="bank-known" aria-hidden="true">✓</span>}
+                <span className="bank-qty">{fmt(s.bank[id], 0)}</span>
+              </button>
+            );
+          })}
         </div>
 
         <section className="panel col" style={{ alignSelf: 'start' }}>
@@ -188,11 +241,14 @@ export function BankPage() {
                     Use
                   </button>
                 )}
-                {sel.teaches && (
-                  <button className="primary" onClick={() => game.readManual(sel.id)}>
-                    Comprehend
-                  </button>
-                )}
+                {sel.teaches &&
+                  (alreadyKnows(s, sel.id) ? (
+                    <span className="jade text-sm">Already comprehended. The scroll is worth only its price now.</span>
+                  ) : (
+                    <button className="primary" onClick={() => game.readManual(sel.id)}>
+                      Comprehend
+                    </button>
+                  ))}
                 {/* No selling from the ring. Goods change hands over a market counter, and the
                     market's own Sell side is the one place that happens — two places to sell the
                     same thing was one more thing on this screen than it needed. */}

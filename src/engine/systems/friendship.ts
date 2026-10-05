@@ -1,0 +1,115 @@
+import { TECHNIQUE_LIST } from '../../data/combat';
+import { COMPANIONS, COMPANION_BY_ID, type CompanionDef } from '../../data/companions';
+import {
+  CLOSE_FRIEND_AFFINITY,
+  FRIEND_AFFINITY,
+  FRIEND_DAO,
+  FRIEND_GIFT,
+  MAX_FRIEND_BONUSES,
+  TRADE_EVERY_DAYS,
+} from '../../data/friendship';
+import { ITEMS } from '../../data/items';
+import { MANUALS } from '../../data/manuals';
+import { DAY_REAL_SEC } from '../../data/time';
+import type { Modifier } from '../../data/types';
+import type { GameContext, GameState } from '../state';
+import { affinity, changeAffinity, isKnown } from './companions';
+import { daoForElement } from './dao';
+import { addItem, alreadyKnows, itemCount, removeItem } from './inventory';
+
+// Friendships beyond the Dao vow. See data/friendship.ts.
+
+export type FriendTier = 'none' | 'friend' | 'close';
+
+/** Someone you know well enough to trade with, who is not your partner and never was. */
+export function friendTier(state: GameState, id: string): FriendTier {
+  const c = state.companions;
+  if (!COMPANION_BY_ID[id] || !isKnown(state, id) || c.partner === id || c.exes.includes(id)) return 'none';
+  const a = affinity(state, id);
+  return a >= CLOSE_FRIEND_AFFINITY ? 'close' : a >= FRIEND_AFFINITY ? 'friend' : 'none';
+}
+
+/** The close friends whose bonus counts: the closest few. */
+export function bonusFriends(state: GameState): CompanionDef[] {
+  return COMPANIONS.filter((d) => friendTier(state, d.id) === 'close')
+    .sort((a, b) => affinity(state, b.id) - affinity(state, a.id) || a.id.localeCompare(b.id))
+    .slice(0, MAX_FRIEND_BONUSES);
+}
+
+export function friendModifierSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
+  return bonusFriends(state).map((d) => ({ source: `Friendship with ${d.name}`, modifiers: FRIEND_GIFT[d.path] }));
+}
+
+const dayNow = (state: GameState) => state.time.worldSec / DAY_REAL_SEC;
+
+export interface TradeOffer {
+  /** What they ask for: something they treasure. */
+  wants: string;
+  /** What they give back, from their own path. */
+  gives: { itemId: string; qty: number };
+}
+
+/**
+ * What a friend offers this week. They ask for one thing they treasure, the cheapest you hold if you
+ * hold any, and give back what their path has to teach you: a scroll of their path you have not
+ * learned, a manual of their element you do not know, or failing those a seed of their Dao. Worked
+ * out from what you know and hold rather than rolled, so the offer does not change on a reload.
+ */
+export function tradeOffer(state: GameState, id: string): TradeOffer | null {
+  const def = COMPANION_BY_ID[id];
+  const tier = friendTier(state, id);
+  if (!def || tier === 'none') return null;
+  // The least dear thing they treasure, and one you hold if you hold any: a friend does not ask for
+  // your best sword in return for a scroll.
+  const loves = [...def.loves].filter((l) => ITEMS[l]).sort((a, b) => ITEMS[a].sellPrice - ITEMS[b].sellPrice);
+  if (!loves.length) return null;
+  const wants = loves.find((l) => itemCount(state, l) > 0) ?? loves[0];
+  const fresh = (itemId: string) => !alreadyKnows(state, itemId) && itemCount(state, itemId) <= 0;
+
+  const scroll = Object.values(ITEMS)
+    .filter((i) => i.teaches?.kind === 'technique' && TECHNIQUE_LIST.find((t) => t.id === i.teaches!.id)?.path === def.path)
+    .sort((a, b) => a.sellPrice - b.sellPrice)
+    .find((i) => fresh(i.id));
+  if (scroll) return { wants, gives: { itemId: scroll.id, qty: 1 } };
+
+  if (def.element) {
+    const manual = Object.values(ITEMS)
+      .filter((i) => i.teaches?.kind === 'manual' && MANUALS[i.teaches.id]?.element === def.element)
+      .sort((a, b) => a.sellPrice - b.sellPrice)
+      .find((i) => fresh(i.id));
+    if (manual) return { wants, gives: { itemId: manual.id, qty: 1 } };
+  }
+
+  const dao = FRIEND_DAO[def.path] ?? daoForElement(def.element) ?? 'lightning';
+  return { wants, gives: { itemId: `dao_seed_${dao}`, qty: tier === 'close' ? 2 : 1 } };
+}
+
+/** Why a trade cannot happen now, or null when it can. */
+export function tradeBlocker(state: GameState, id: string): string | null {
+  const def = COMPANION_BY_ID[id];
+  const offer = tradeOffer(state, id);
+  if (!def || !offer) return `You are not close enough to ${def?.name ?? 'them'} to trade.`;
+  const last = state.companions.tradeDay[id];
+  if (last !== undefined) {
+    const wait = Math.ceil(last + TRADE_EVERY_DAYS - dayNow(state));
+    if (wait > 0) return `${def.name} will trade again in ${wait} ${wait === 1 ? 'day' : 'days'}.`;
+  }
+  if (itemCount(state, offer.wants) <= 0) return `${def.name} would trade for ${ITEMS[offer.wants].name}, and you have none.`;
+  return null;
+}
+
+export function tradeWithFriend(g: GameContext, id: string): boolean {
+  const s = g.state;
+  if (tradeBlocker(s, id)) return false;
+  const def = COMPANION_BY_ID[id];
+  const offer = tradeOffer(s, id)!;
+  removeItem(s, offer.wants, 1);
+  addItem(s, offer.gives.itemId, offer.gives.qty);
+  s.companions.tradeDay[id] = dayNow(s);
+  // Something they treasure is still something they treasure, traded or not.
+  changeAffinity(g, id, 2);
+  const got = `${offer.gives.qty > 1 ? `${offer.gives.qty}× ` : ''}${ITEMS[offer.gives.itemId].name}`;
+  g.log(`🤝 ${def.name} takes the ${ITEMS[offer.wants].name} and gives you ${got}.`, 'success');
+  g.invalidate();
+  return true;
+}

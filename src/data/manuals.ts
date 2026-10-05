@@ -150,6 +150,65 @@ const list: CultivationManualDef[] = [
     modifiers: [{ key: 'maxHpPct', value: 15 }, { key: 'physiqueFlat', value: 20 }, { key: 'stabilityPct', value: 10 }],
     description: 'Bear the weight of mountains and the depth of seas.',
   },
+  // Earth grade. There was one, a three-element scripture almost nobody can read, so a cultivator
+  // went from a profound method straight to hoping for a heaven one. A player noticed the gap.
+  // One for each element, and a dual for the pair where fire makes earth. They drop from the
+  // cultivators and bosses of the Core Formation grounds and wait in the higher secret realms.
+  {
+    id: 'evergreenPineCanon',
+    name: 'Evergreen Pine Canon',
+    grade: 'earth',
+    element: 'wood',
+    cultivationMult: 1.75,
+    modifiers: [{ key: 'hpRegenFlat', value: 5 }, { key: 'lifespanFlat', value: 20 }],
+    description: 'The pine on the cliff does not grow quickly. It is simply still there when everything else is gone.',
+  },
+  {
+    id: 'furnaceHeartScripture',
+    name: 'Furnace Heart Scripture',
+    grade: 'earth',
+    element: 'fire',
+    cultivationMult: 1.75,
+    modifiers: [{ key: 'attackPct', value: 10 }, { key: 'craftQualityFlat', value: 5 }],
+    description: 'Keep the dantian banked like a furnace overnight: never roaring, never out.',
+  },
+  {
+    id: 'rootedMountainSutra',
+    name: 'Rooted Mountain Sutra',
+    grade: 'earth',
+    element: 'earth',
+    cultivationMult: 1.7,
+    modifiers: [{ key: 'maxHpPct', value: 14 }, { key: 'physiqueFlat', value: 30 }],
+    description: 'A mountain has roots as deep as it is tall. Cultivate the half nobody sees.',
+  },
+  {
+    id: 'moonTideClassic',
+    name: 'Moon-Tide Classic',
+    grade: 'earth',
+    element: 'water',
+    cultivationMult: 1.75,
+    modifiers: [{ key: 'qiRegenFlat', value: 2 }, { key: 'evasionFlat', value: 30 }, { key: 'stabilityPct', value: 10 }],
+    description: 'Qi rises and falls with the moon. Learn the tide and you stop fighting it.',
+  },
+  {
+    id: 'thousandEdgeCanon',
+    name: 'Thousand-Edge Canon',
+    grade: 'earth',
+    element: 'metal',
+    cultivationMult: 1.75,
+    modifiers: [{ key: 'critChancePct', value: 6 }, { key: 'attackPct', value: 6 }],
+    description: 'Fold the qi a thousand times, as a smith folds steel, until every layer cuts.',
+  },
+  {
+    id: 'kilnFireSutra',
+    name: 'Kiln Fire Sutra',
+    grade: 'earth',
+    element: null,
+    elements: ['fire', 'earth'],
+    cultivationMult: 2.1,
+    modifiers: [{ key: 'maxHpPct', value: 10 }, { key: 'attackPct', value: 8 }, { key: 'tribulationResistPct', value: 6 }],
+    description: 'Fire makes earth: what burns becomes ash, and ash becomes ground. Two elements turning the same way.',
+  },
   // Heaven grade, only from secret realm inheritances and guardians.
   {
     id: 'primordialChaosScripture',

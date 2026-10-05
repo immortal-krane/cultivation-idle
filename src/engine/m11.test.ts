@@ -8,7 +8,9 @@ import { serialize, upgradeRaw } from './save';
 import { createInitialState, MAX_TREASURE_SLOTS, SAVE_VERSION } from './state';
 import { cultivationRate } from './systems/cultivation';
 import { currentMaster, guidanceReady, tickLineage } from './systems/lineage';
-import { highestDaoId } from './systems/dao';
+import { fatedDaoId, gainInsight, highestDaoId } from './systems/dao';
+import { teachBlocker } from './systems/lineage';
+import { DAO_ORDER, MAX_DAO_LEVEL } from '../data/daos';
 import { deathAge } from './systems/legacy';
 import { inSeclusion, seclusionBlocker, seclusionProgress, tickSeclusion } from './systems/seclusion';
 import { senseTreasureSlots, spiritualSense } from './systems/sense';
@@ -317,6 +319,49 @@ describe('master and disciple', () => {
     // Teach until they break through; that repays more than a single lesson costs.
     for (let i = 0; i < 20; i++) game.teachDisciple(candidate.uid);
     expect(game.state.lineage.disciples[0].realm).toBeGreaterThan(0);
+  });
+
+  it('a Dao at Unity does not stop you teaching: the lesson comes from your best Dao below it', () => {
+    // A player maxed the Dao of Lightning and could never teach again: teaching drew on the
+    // highest Dao, and a Dao at Unity holds no comprehension to give away.
+    const game = newGame();
+    game.state.player.realm = TAKE_DISCIPLE_REALM;
+    tickLineage(game);
+    const candidate = game.state.lineage.candidates[0];
+    game.takeDisciple(candidate.uid);
+    game.state.daos.lightning.level = MAX_DAO_LEVEL;
+    game.state.daos.lightning.percent = 0;
+    game.state.daos.sword.level = 4;
+    game.state.daos.sword.percent = 60;
+    game.invalidate();
+    expect(teachBlocker(game.state, candidate.uid)).toBeNull();
+    expect(game.teachDisciple(candidate.uid)).toBeTruthy();
+    expect(game.state.daos.sword.percent).toBeLessThan(60);
+  });
+
+  it('insight past Unity, with no Dao of your own to take it, goes to a Dao that can still learn', () => {
+    const game = newGame();
+    game.state.daos.lightning.level = MAX_DAO_LEVEL;
+    game.state.daos.sword.level = 4;
+    game.state.daos.sword.percent = 0;
+    gainInsight(game, 'lightning', 1_000);
+    expect(game.state.daos.sword.percent).toBeGreaterThan(0);
+  });
+
+  it('fortune leans toward the Daos you know least, and never picks one at Unity', () => {
+    // Opportunities used to feed the highest Dao, so the leader took nearly everything.
+    const game = newGame();
+    for (const id of DAO_ORDER) game.state.daos[id].level = 2;
+    game.state.daos.lightning.level = 8;
+    game.state.daos.sword.level = MAX_DAO_LEVEL;
+    const counts: Record<string, number> = {};
+    for (let i = 0; i < 4000; i++) {
+      const id = fatedDaoId(game.state);
+      counts[id] = (counts[id] ?? 0) + 1;
+    }
+    expect(counts.sword ?? 0).toBe(0);
+    expect((counts.lightning ?? 0) / 4000).toBeLessThan(0.08);
+    for (const id of DAO_ORDER.filter((d) => d !== 'sword' && d !== 'lightning')) expect(counts[id] ?? 0).toBeGreaterThan(300);
   });
 
   it('you cannot take on more than you can teach properly', () => {

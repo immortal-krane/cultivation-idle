@@ -46,6 +46,18 @@ export const SECLUSION_TERMS: SeclusionTermDef[] = [
     insight: 140,
     description: 'A month. You will come out to missions expired and at least one auction missed.',
   },
+  // A player found the jump from a month (two hours of play) to a year (a whole day) too wide to
+  // plan around. Three months sit between: about six hours, a working day or a night's sleep.
+  {
+    id: 'quarter',
+    name: 'Three months behind the door',
+    days: 90,
+    cultivationMult: 1.6,
+    qiMult: 1.85,
+    calmPerDay: 6,
+    insight: 330,
+    description: 'A full season. The weather will have turned, and so will a few of the people who knew you.',
+  },
   {
     id: 'year',
     name: 'A year and a day',

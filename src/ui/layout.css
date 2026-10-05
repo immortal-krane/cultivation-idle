@@ -721,6 +721,15 @@ button.card:active:not(:disabled) { transform: none; }
 .bank-icon {
   font-size: 26px;
 }
+/* A scroll whose teaching you already know. */
+.bank-known {
+  position: absolute;
+  left: 5px;
+  top: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--jade);
+}
 .bank-qty {
   position: absolute;
   right: 5px;

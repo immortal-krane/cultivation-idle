@@ -162,6 +162,13 @@ const list: ItemDef[] = [
     description: 'Shatters a seal from within. (+10% chance when breaching a Heavenly Gate)',
     pill: { toxicity: 12, breachBonus: 0.1 },
   },
+  // A second gate pill, for the gates that come later. A player with low luck found the chance
+  // sat near half however they prepared; this stacks with the Meridian Breaking Pill.
+  {
+    id: 'gate_piercing_pill', name: 'Heaven-Gate Piercing Pill', category: 'pill', icon: '🗝️', sellPrice: 2400,
+    description: 'Thunder and marrow, pressed into one pill that knocks from both sides. (+15% chance when breaching a Heavenly Gate; stacks with a Meridian Breaking Pill)',
+    pill: { toxicity: 18, breachBonus: 0.15 },
+  },
   {
     id: 'spirit_spring_water', name: 'Spirit Spring Water', category: 'pill', icon: '💧', sellPrice: 60,
     description: 'Water from a hidden spirit spring. Washes the meridians clean. (+12 Qi Purity, no impurities)',
@@ -238,6 +245,16 @@ const list: ItemDef[] = [
   // ── Manuals ──────────────────────────────────────────────
   { id: 'manual_nine_suns', name: 'Scroll: Nine Suns Scripture', category: 'manual', icon: '📙', sellPrice: 1500, description: 'A Profound-grade fire cultivation manual.', teaches: { kind: 'manual', id: 'nineSunsScripture' } },
   { id: 'manual_frozen_heart', name: 'Scroll: Frozen Heart Sutra', category: 'manual', icon: '📙', sellPrice: 1500, description: 'A Profound-grade water cultivation manual.', teaches: { kind: 'manual', id: 'frozenHeartSutra' } },
+  { id: 'manual_evergreen_pine', name: 'Scroll: Evergreen Pine Canon', category: 'manual', icon: '📗', sellPrice: 6000, description: 'An Earth-grade wood cultivation manual.', teaches: { kind: 'manual', id: 'evergreenPineCanon' } },
+  { id: 'manual_furnace_heart', name: 'Scroll: Furnace Heart Scripture', category: 'manual', icon: '📗', sellPrice: 6000, description: 'An Earth-grade fire cultivation manual.', teaches: { kind: 'manual', id: 'furnaceHeartScripture' } },
+  { id: 'manual_rooted_mountain', name: 'Scroll: Rooted Mountain Sutra', category: 'manual', icon: '📗', sellPrice: 6000, description: 'An Earth-grade earth cultivation manual.', teaches: { kind: 'manual', id: 'rootedMountainSutra' } },
+  { id: 'manual_moon_tide', name: 'Scroll: Moon-Tide Classic', category: 'manual', icon: '📗', sellPrice: 6000, description: 'An Earth-grade water cultivation manual.', teaches: { kind: 'manual', id: 'moonTideClassic' } },
+  { id: 'manual_thousand_edge', name: 'Scroll: Thousand-Edge Canon', category: 'manual', icon: '📗', sellPrice: 6000, description: 'An Earth-grade metal cultivation manual.', teaches: { kind: 'manual', id: 'thousandEdgeCanon' } },
+  { id: 'manual_kiln_fire', name: 'Scroll: Kiln Fire Sutra', category: 'manual', icon: '📗', sellPrice: 9000, description: 'An Earth-grade fire and earth cultivation manual. Both elements, held at once.', teaches: { kind: 'manual', id: 'kilnFireSutra' } },
+  { id: 'manual_water_fire', name: 'Scroll: Water and Fire Dual Canon', category: 'manual', icon: '📙', sellPrice: 2500, description: 'A Profound-grade manual for a water and fire root, held at once.', teaches: { kind: 'manual', id: 'waterFireDualCanon' } },
+  { id: 'manual_metal_wood', name: 'Scroll: Metal and Wood Shearing Art', category: 'manual', icon: '📙', sellPrice: 2500, description: 'A Profound-grade manual for a metal and wood root, held at once.', teaches: { kind: 'manual', id: 'metalWoodShearArt' } },
+  { id: 'manual_three_talent', name: 'Scroll: Three Talent Scripture', category: 'manual', icon: '📗', sellPrice: 9000, description: 'An Earth-grade manual for earth, water and wood, all three at once.', teaches: { kind: 'manual', id: 'threeTalentScripture' } },
+  { id: 'manual_five_elements', name: 'Jade Slip: Five Elements Primordial Sutra', category: 'manual', icon: '🟨', sellPrice: 40000, description: 'A Heaven-grade manual for all five elements. Only a root that holds every one can read it.', teaches: { kind: 'manual', id: 'fiveElementsPrimordialSutra' } },
   { id: 'manual_mountain_sea', name: 'Scroll: Mountain and Sea Canon', category: 'manual', icon: '📙', sellPrice: 1500, description: 'A Profound-grade earth cultivation manual.', teaches: { kind: 'manual', id: 'mountainSeaCanon' } },
   { id: 'manual_azure_wood', name: 'Scroll: Azure Wood Scripture', category: 'manual', icon: '📜', sellPrice: 50, description: 'A Yellow-grade wood cultivation manual.', teaches: { kind: 'manual', id: 'azureWoodScripture' } },
   { id: 'manual_blazing_sun', name: 'Scroll: Blazing Sun Art', category: 'manual', icon: '📜', sellPrice: 50, description: 'A Yellow-grade fire cultivation manual.', teaches: { kind: 'manual', id: 'blazingSunArt' } },

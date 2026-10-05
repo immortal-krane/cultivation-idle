@@ -3,6 +3,8 @@ import { BEAST_SPECIES } from './beasts';
 import { MONSTERS, PATHS, STARTER_TECHNIQUES, TECHNIQUES, TECHNIQUE_LIST } from './combat';
 import { DUNGEONS } from './dungeons';
 import { ITEMS } from './items';
+import { MANUAL_LIST } from './manuals';
+import { REALMS } from './realms';
 import { OPPORTUNITIES } from './opportunities';
 import { HALLS } from './ownSect';
 import { SECRET_REALMS } from './secretRealms';
@@ -73,8 +75,7 @@ function obtainableItems(): Set<string> {
   }
   for (const m of monsters) for (const l of m.loot ?? []) out.add(l.itemId);
   for (const r of SECRET_REALMS) {
-    for (const l of r.guardianLoot) out.add(l.itemId);
-    for (const l of r.inheritance) out.add(l.itemId);
+    for (const l of [...r.guardianLoot, ...r.inheritance, ...r.treasures, ...r.herbs]) out.add(l.itemId);
   }
   for (const b of WORLD_BOSSES) for (const l of [...b.silver, ...b.gold]) out.add(l.itemId);
   for (const d of DUNGEONS) {
@@ -85,6 +86,31 @@ function obtainableItems(): Set<string> {
 }
 
 describe('content reachability', () => {
+  it('every rank has a secret realm it can enter', () => {
+    // The realms stopped at Nascent Soul and their seals turn the stronger away, so a player who
+    // missed them could never enter one again.
+    const missing = REALMS.map((r) => r.index).filter((rank) => !SECRET_REALMS.some((x) => x.minRealm <= rank && rank <= x.maxRealm));
+    expect(missing, 'ranks with no secret realm').toEqual([]);
+  });
+
+  it('every secret realm is filled from monsters and items that exist', () => {
+    for (const r of SECRET_REALMS) {
+      for (const id of [...r.monsters, r.guardian]) expect(MONSTERS[id], `${r.name}: ${id}`).toBeTruthy();
+      for (const t of [...r.herbs, ...r.treasures, ...r.guardianLoot, ...r.inheritance]) expect(ITEMS[t.itemId], `${r.name}: ${t.itemId}`).toBeTruthy();
+    }
+  });
+
+  it('every cultivation manual is taught by a scroll something gives you', () => {
+    const obtainable = obtainableItems();
+    const taught = new Set(Object.values(ITEMS).filter((i) => i.teaches?.kind === 'manual' && obtainable.has(i.id)).map((i) => i.teaches!.id));
+    const orphans = MANUAL_LIST.filter((m) => m.id !== 'basicBreathing' && !taught.has(m.id)).map((m) => m.id);
+    expect(orphans, 'manuals with no obtainable scroll').toEqual([]);
+  });
+
+  it('earth grade is no longer a gap between profound and heaven', () => {
+    expect(MANUAL_LIST.filter((m) => m.grade === 'earth').length).toBeGreaterThanOrEqual(5);
+  });
+
   it('every item id referenced anywhere actually exists', () => {
     const missing = everyItemReference()
       .filter((r) => !ITEMS[r.id])

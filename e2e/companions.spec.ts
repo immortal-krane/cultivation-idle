@@ -48,14 +48,20 @@ test.describe('the Dao Companion page', () => {
     expect(await hints.count()).toBeGreaterThan(4);
   });
 
-  test('offers only the opposite sex, and the same number either way', async ({ page }) => {
+  test('offers only the opposite sex for the vow, and the same number either way', async ({ page }) => {
+    // Everyone else you know is a friend, in a folded section of their own, and never offered the vow.
+    const kindred = page.getByRole('region', { name: 'Kindred spirits' });
     await openCompanions(page, cultivator('male'));
-    const asMan = await page.locator('#main .card').count();
-    await expect(page.getByText('the Azure Prodigy')).toHaveCount(0); // Lin Tian is a man
+    const asMan = await kindred.locator('.card').count();
+    await expect(kindred.getByText('the Azure Prodigy')).toHaveCount(0); // Lin Tian is a man
+    await page.getByText(/^Friends/).click();
+    const friends = page.getByRole('region', { name: 'Friends' });
+    await expect(friends.getByText('the Azure Prodigy')).toBeVisible();
+    await expect(friends.getByText('Propose the Dao vow')).toHaveCount(0);
 
     await openCompanions(page, cultivator('female'));
-    const asWoman = await page.locator('#main .card').count();
-    await expect(page.getByText('the Frost Lotus')).toHaveCount(0); // Su Meiyue is a woman
+    const asWoman = await kindred.locator('.card').count();
+    await expect(kindred.getByText('the Frost Lotus')).toHaveCount(0); // Su Meiyue is a woman
 
     // An uneven cast would mean one kind of player simply gets fewer people to choose from.
     expect(asWoman, 'one gender is offered a shorter list').toBe(asMan);

@@ -1,3 +1,4 @@
+import { DAOS } from '../../data/daos';
 import { ITEMS } from '../../data/items';
 import {
   ABANDON_MASTER_DAO_HEART,
@@ -24,7 +25,7 @@ import type { Modifier, RootGrade } from '../../data/types';
 import { chance, randInt, weightedPick } from '../rng';
 import type { GameContext, GameState, PersonalDiscipleState } from '../state';
 import { addItem } from './inventory';
-import { gainInsight, highestDaoId } from './dao';
+import { gainInsight, highestDaoId, highestOpenDaoId } from './dao';
 import { addKarma } from './karma';
 
 // Master and Disciple. See docs/SPEC.md (M11) §3.
@@ -177,10 +178,12 @@ export function teachBlocker(state: GameState, uid: number): string | null {
   const d = state.lineage.disciples.find((x) => x.uid === uid);
   if (!d) return 'Gone.';
   if (d.realm >= state.player.realm) return 'They have caught up with you. You have nothing left to teach.';
-  const best = state.daos[highestDaoId(state)];
+  const id = highestOpenDaoId(state);
+  const best = state.daos[id];
   // Teaching spends your own comprehension. You give away certainty and get it back when it lands.
+  // It is drawn from your best Dao below Unity: a Dao at Unity holds nothing to give away.
   if (!best || best.percent < TEACH_PERCENT_COST) {
-    return `Needs ${TEACH_PERCENT_COST}% comprehension in your highest Dao to give away.`;
+    return `Needs ${TEACH_PERCENT_COST}% comprehension in the ${DAOS[id].name} to give away.`;
   }
   return null;
 }
@@ -194,7 +197,7 @@ export function teach(ctx: GameContext, uid: number): string | null {
   if (teachBlocker(s, uid)) return null;
   const d = s.lineage.disciples.find((x) => x.uid === uid)!;
 
-  const best = s.daos[highestDaoId(s)];
+  const best = s.daos[highestOpenDaoId(s)];
   best.percent = Math.max(0, best.percent - TEACH_PERCENT_COST);
   d.taughtCount++;
 

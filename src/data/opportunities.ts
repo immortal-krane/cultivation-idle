@@ -20,8 +20,13 @@ export interface Outcome {
   /** One entry is drawn by weight. */
   lootTable?: { itemId: string; qty: number; weight: number }[];
   stones?: number;
-  insight?: { dao: DaoId | 'highest'; amount: number };
-  epiphany?: DaoId | 'highest';
+  /**
+   * Which Dao it feeds. 'highest' is your best Dao still below Unity, for what comes from your own
+   * heart; 'fated' is a Dao fortune picks, leaning to the ones you know least, for what belongs to
+   * none in particular. An outcome with both insight and an epiphany gives them to the same Dao.
+   */
+  insight?: { dao: DaoId | 'highest' | 'fated'; amount: number };
+  epiphany?: DaoId | 'highest' | 'fated';
   purity?: number;
   stability?: number;
   daoHeart?: number;
@@ -146,12 +151,12 @@ export const OPPORTUNITIES: OpportunityDef[] = [
     choices: [
       {
         id: 'accept', label: 'Accept the inheritance', check: { kind: 'daoHeart', min: 45 },
-        success: { text: 'He presses his forehead to yours. A lifetime of tempering floods your mind before his breath stills.', insight: { dao: 'highest', amount: 60 }, lootTable: [{ itemId: 'forging_iron_bone', qty: 1, weight: 3 }, { itemId: 'forging_sword_marrow', qty: 1, weight: 2 }, { itemId: 'forging_thunder_body', qty: 1, weight: 1 }] },
+        success: { text: 'He presses his forehead to yours. A lifetime of tempering floods your mind before his breath stills.', insight: { dao: 'strength', amount: 60 }, lootTable: [{ itemId: 'forging_iron_bone', qty: 1, weight: 3 }, { itemId: 'forging_sword_marrow', qty: 1, weight: 2 }, { itemId: 'forging_thunder_body', qty: 1, weight: 1 }] },
         failure: { text: 'Your will wavers; his enemies arrive before he finishes. You flee, wounded, with only a fragment.', damagePct: 0.4, items: [{ itemId: 'stele_rubbing', qty: 1 }] },
       },
       {
         id: 'heal', label: 'Give him two Minor Healing Pills', cost: { items: [{ itemId: 'minor_healing_pill', qty: 2 }] },
-        success: { text: 'He recovers enough to escape, and leaves you a pointer on the Dao and a purse.', stones: 50, daoHeart: 3, karma: 5, insight: { dao: 'highest', amount: 120 } },
+        success: { text: 'He recovers enough to escape, and leaves you a pointer on the Dao and a purse.', stones: 50, daoHeart: 3, karma: 5, insight: { dao: 'fated', amount: 120 } },
       },
       { id: 'leave', label: 'Walk away', success: { text: 'You leave him to his fate. Something in your heart hardens.', daoHeart: -2, karma: -3 } },
     ],
@@ -244,8 +249,8 @@ export const OPPORTUNITIES: OpportunityDef[] = [
     choices: [
       {
         id: 'contemplate', label: 'Contemplate the stars’ paths', check: { kind: 'luck', difficulty: 0.75 },
-        success: { text: 'The stars trace the shape of your Dao. Epiphany!', insight: { dao: 'highest', amount: 120 }, epiphany: 'highest' },
-        failure: { text: 'Beautiful, and a little instructive.', insight: { dao: 'highest', amount: 120 } },
+        success: { text: 'The stars trace the shape of your Dao. Epiphany!', insight: { dao: 'fated', amount: 120 }, epiphany: 'fated' },
+        failure: { text: 'Beautiful, and a little instructive.', insight: { dao: 'fated', amount: 120 } },
       },
       { id: 'collect', label: 'Chase down the fallen star iron', success: { text: 'Still warm, heavy with starlight.', items: [{ itemId: 'black_iron', qty: 3 }] } },
     ],
@@ -268,8 +273,8 @@ export const OPPORTUNITIES: OpportunityDef[] = [
     choices: [
       {
         id: 'comprehend', label: 'Comprehend the character', check: { kind: 'daoLevel', min: 1 },
-        success: { text: 'The character opens like a door. You take a rubbing of what lies behind it.', insight: { dao: 'highest', amount: 150 }, items: [{ itemId: 'stele_rubbing', qty: 1 }] },
-        failure: { text: 'It is too deep for you yet, though you glimpse its edge.', insight: { dao: 'highest', amount: 60 } },
+        success: { text: 'The character opens like a door. You take a rubbing of what lies behind it.', insight: { dao: 'fated', amount: 150 }, items: [{ itemId: 'stele_rubbing', qty: 1 }] },
+        failure: { text: 'It is too deep for you yet, though you glimpse its edge.', insight: { dao: 'fated', amount: 60 } },
       },
       {
         id: 'rub', label: 'Take a rubbing to study later', check: { kind: 'luck', difficulty: 0.4 },
@@ -329,7 +334,7 @@ export const OPPORTUNITIES: OpportunityDef[] = [
     id: 'villagePlague', title: 'The Plague Village', icon: '🏘️', sources: ['explore'], minRealm: 1, weight: 4,
     text: 'A mountain village is dying of a qi-poisoning plague. Their elder begs any passing cultivator for medicine.',
     choices: [
-      { id: 'give', label: 'Give them five Minor Healing Pills', cost: { items: [{ itemId: 'minor_healing_pill', qty: 5 }] }, success: { text: 'The village lives. Their prayers settle warmly in your heart.', karma: 12, daoHeart: 3, insight: { dao: 'highest', amount: 80 } } },
+      { id: 'give', label: 'Give them five Minor Healing Pills', cost: { items: [{ itemId: 'minor_healing_pill', qty: 5 }] }, success: { text: 'The village lives. Their prayers settle warmly in your heart.', karma: 12, daoHeart: 3, insight: { dao: 'wood', amount: 80 } } },
       { id: 'sell', label: 'Sell them five pills, dearly', cost: { items: [{ itemId: 'minor_healing_pill', qty: 5 }] }, success: { text: 'They pay with everything they have.', stones: 250, karma: -8 } },
       { id: 'leave', label: 'Leave them to fate', success: { text: 'Heaven sees all, the old saying goes.', karma: -3 } },
     ],
@@ -377,8 +382,8 @@ export const OPPORTUNITIES: OpportunityDef[] = [
     id: 'rivalBreakthrough', title: 'A Rival’s Breakthrough', icon: '🌀', sources: ['meditate', 'explore'], minRealm: 1, weight: 4, rival: {},
     text: 'Heaven and earth qi churns over a nearby peak, {rival} is attempting a breakthrough, unguarded.',
     choices: [
-      { id: 'protect', label: 'Stand guard', success: { text: 'You keep watch until it is done. {rival} will not forget this.', rivalRelation: 15, karma: 5, insight: { dao: 'highest', amount: 80 } } },
-      { id: 'observe', label: 'Watch and learn', success: { text: 'Watching another’s breakthrough teaches you more than you expected.', insight: { dao: 'highest', amount: 150 } } },
+      { id: 'protect', label: 'Stand guard', success: { text: 'You keep watch until it is done. {rival} will not forget this.', rivalRelation: 15, karma: 5, insight: { dao: 'fated', amount: 80 } } },
+      { id: 'observe', label: 'Watch and learn', success: { text: 'Watching another’s breakthrough teaches you more than you expected.', insight: { dao: 'fated', amount: 150 } } },
       {
         id: 'sabotage', label: 'Disrupt the breakthrough', check: { kind: 'luck', difficulty: 0.4 },
         success: { text: '{rival}’s breakthrough collapses. {r:They} will know who did it.', karma: -15, rivalRelation: -40, rivalSetback: 0.1 },
@@ -407,7 +412,7 @@ OPPORTUNITIES.push(
     id: 'companionStroll', title: 'An Invitation', icon: '🍃', sources: ['meditate', 'explore'], minRealm: 0, weight: 4, companion: { stage: 'courting', minAffinity: 20 },
     text: '{companion} asks whether you would walk the mountain paths together this evening.',
     choices: [
-      { id: 'walk', label: 'Walk together', success: { text: 'The evening passes too quickly.', companionAffinity: 8, insight: { dao: 'highest', amount: 40 } } },
+      { id: 'walk', label: 'Walk together', success: { text: 'The evening passes too quickly.', companionAffinity: 8, insight: { dao: 'fated', amount: 40 } } },
       { id: 'lantern', label: 'Buy lanterns at the night market', cost: { stones: 60 }, success: { text: '{companion} keeps the lantern long after it burns out.', companionAffinity: 14 } },
       { id: 'decline', label: 'Decline, cultivation comes first', success: { text: '{companion} hides {c:their} disappointment well. Not well enough.', companionAffinity: -4, daoHeart: 1 } },
     ],
@@ -438,7 +443,7 @@ OPPORTUNITIES.push(
     text: 'The cave abode is quiet. {companion} sets out two cups of spirit tea.',
     choices: [
       { id: 'tea', label: 'Share the tea', success: { text: 'Warmth, and the sound of rain on stone.', bond: 40, stability: 10, daoHeart: 1 } },
-      { id: 'cultivate', label: 'Circulate qi together', success: { text: 'Your qi flows through each other like two rivers joining.', bond: 25, insight: { dao: 'highest', amount: 90 } } },
+      { id: 'cultivate', label: 'Circulate qi together', success: { text: 'Your qi flows through each other like two rivers joining.', bond: 25, insight: { dao: 'fated', amount: 90 } } },
     ],
   },
   {

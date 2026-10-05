@@ -1,5 +1,5 @@
 import { PATHS } from '../../data/combat';
-import { DAOS } from '../../data/daos';
+import { DAOS, type DaoId } from '../../data/daos';
 import { ITEMS } from '../../data/items';
 import {
   OPPORTUNITIES,
@@ -17,7 +17,7 @@ import { chance, randInt, weightedPick } from '../rng';
 import { addStat, type GameContext, type GameState, type OpportunityInstance } from '../state';
 import { playerStats } from '../stats';
 import { addStability, addTurbulence, purityCap, triggerDeviation } from './circulation';
-import { grantEpiphany, gainInsight, highestDaoId, highestDaoLevel } from './dao';
+import { fatedDaoId, grantEpiphany, gainInsight, highestDaoLevel, highestOpenDaoId } from './dao';
 import { addItem, haveForCost, payCost } from './inventory';
 import { addKarma } from './karma';
 import { effectiveLuck, luckyRoll } from './luck';
@@ -191,14 +191,18 @@ function applyOutcome(g: GameContext, outcome: Outcome, inst: OpportunityInstanc
     const pick = weightedPick(s.rng, outcome.lootTable, (e) => e.weight);
     give(pick.itemId, pick.qty);
   }
+  // Resolved once, so an insight and an epiphany in the same outcome land on the same Dao.
+  let fated: DaoId | null = null;
+  const daoFor = (target: DaoId | 'highest' | 'fated'): DaoId =>
+    target === 'highest' ? highestOpenDaoId(s) : target === 'fated' ? (fated ??= fatedDaoId(s)) : target;
   if (outcome.insight) {
-    const dao = outcome.insight.dao === 'highest' ? highestDaoId(s) : outcome.insight.dao;
+    const dao = daoFor(outcome.insight.dao);
     const amount = outcome.insight.amount * Math.pow(INSIGHT_SCALE, realm);
     gainInsight(g, dao, amount);
     gained.push(`☯️ ${Math.round(amount)} insight (${DAOS[dao].name})`);
   }
   if (outcome.epiphany) {
-    const dao = outcome.epiphany === 'highest' ? highestDaoId(s) : outcome.epiphany;
+    const dao = daoFor(outcome.epiphany);
     grantEpiphany(g, dao);
     gained.push(`✨ Epiphany (${DAOS[dao].name})`);
   }

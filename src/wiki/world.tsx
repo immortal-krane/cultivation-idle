@@ -20,7 +20,8 @@ export function World() {
         has beasts to hunt, goods found nowhere else, and landmarks to walk up to.
       </p>
       <p>
-        Travel happens on The World page and takes days of in-game time. A road only opens once you are strong enough to
+        Travel happens on The World page and takes days of in-game time, though you keep cultivating as you walk. A road
+        only opens once you are strong enough to
         survive it, and every road gets shorter as you climb: each realm above Body Tempering takes{' '}
         {Math.round(TRAVEL_FASTER_PER_REALM * 100)}% off, up to {Math.round(TRAVEL_FASTER_MAX * 100)}%. The days below
         are for a beginner. You can also walk a region in 3D from the same page.

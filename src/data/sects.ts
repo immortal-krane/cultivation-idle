@@ -61,6 +61,7 @@ export const COMMON_TREASURY: ShopEntry[] = [
   { itemId: 'meridian_breaking_pill', cost: 1200, rank: 3 },
   { itemId: 'stele_rubbing', cost: 2500, rank: 3 },
   { itemId: 'core_condensing_pill', cost: 5000, rank: 3 },
+  { itemId: 'gate_piercing_pill', cost: 4000, rank: 4 },
   { itemId: 'soul_condensation_pill', cost: 20000, rank: 4 },
 ];
 

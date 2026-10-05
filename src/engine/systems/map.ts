@@ -65,8 +65,11 @@ export function travelTo(ctx: GameContext, toId: string): boolean {
   s.map.travellingTo = toId;
   // Exact, not rounded to the day: a road shortened by your realm ends partway through one.
   s.map.arrivesOnDay = dayNow(s) + days;
-  s.action = null;
-  ctx.log(`🗺️ You set out for ${regionName(toId)}. ${daysText(days)} on the road.`, 'info');
+  // A cultivator circulates qi as they walk. The road used to stop everything, cultivation too, and
+  // a few days on it is a quarter of an hour of play with nothing happening; a player said so.
+  // Everything else still waits for the town at the end of it.
+  s.action = { type: 'meditate' };
+  ctx.log(`🗺️ You set out for ${regionName(toId)}. ${daysText(days)} on the road, circulating qi as you walk.`, 'info');
   ctx.invalidate();
   return true;
 }

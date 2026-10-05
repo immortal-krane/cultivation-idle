@@ -224,6 +224,7 @@ function OnTheRoad() {
         ariaLabel="Journey progress"
         tall
       />
+      <span className="muted text-sm">You cultivate as you walk. Everything else waits for the town at the end of the road.</span>
     </section>
   );
 }

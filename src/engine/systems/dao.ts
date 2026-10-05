@@ -25,7 +25,7 @@ import {
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import type { BaseElement, Modifier } from '../../data/types';
-import { chance, nextFloat } from '../rng';
+import { chance, nextFloat, weightedPick } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
 import { itemCount, removeItem } from './inventory';
 import { effectiveLuck } from './luck';
@@ -41,6 +41,30 @@ export function highestDaoLevel(state: GameState): number {
 /** The Dao the cultivator understands best, ties broken by comprehension within the level. */
 export function highestDaoId(state: GameState): DaoId {
   return [...DAO_ORDER].sort((a, b) => daoLevel(state, b) - daoLevel(state, a) || state.daos[b].percent - state.daos[a].percent)[0];
+}
+
+/**
+ * The highest Dao that can still take comprehension: the one you are best at below Unity.
+ *
+ * A Dao at Unity holds nothing more, so anything that spends or adds comprehension to "your best
+ * Dao" has to mean this one, not the maxed one. Teaching took its cost from the maxed Dao and could
+ * never be afforded again once a player reached Unity in it.
+ */
+export function highestOpenDaoId(state: GameState): DaoId {
+  const open = DAO_ORDER.filter((id) => daoLevel(state, id) < MAX_DAO_LEVEL);
+  if (!open.length) return highestDaoId(state);
+  return [...open].sort((a, b) => daoLevel(state, b) - daoLevel(state, a) || state.daos[b].percent - state.daos[a].percent)[0];
+}
+
+/**
+ * A Dao chosen by fortune, leaning toward the ones you know least. Opportunities that do not
+ * belong to any one Dao used to feed your highest, so the Dao you led in (usually Lightning, the
+ * one you study) took nearly every insight the world handed out and the rest stood still.
+ */
+export function fatedDaoId(state: GameState): DaoId {
+  const open = DAO_ORDER.filter((id) => daoLevel(state, id) < MAX_DAO_LEVEL);
+  if (!open.length) return highestDaoId(state);
+  return weightedPick(state.rng, open, (id) => MAX_DAO_LEVEL + 1 - daoLevel(state, id));
 }
 
 export function daoForElement(element: BaseElement | null | undefined): DaoId | null {
@@ -94,7 +118,11 @@ export function gainInsight(g: GameContext, id: DaoId, amount: number): void {
   // A Dao at Unity can hold no more: what it would have learned goes on into your own Dao, if you
   // have taken one this life (the unique Daos, below).
   if (d && d.level >= MAX_DAO_LEVEL) {
-    gainUniqueInsight(g, amount);
+    // With no Dao of your own to carry it, or one already full, it goes to your best Dao that can
+    // still learn, rather than nowhere.
+    const u = s.uniqueDao;
+    if (uniqueDaoDef(s) && u.level < MAX_DAO_LEVEL && u.percent < DAO_PERCENT_MAX) gainUniqueInsight(g, amount);
+    else if (highestOpenDaoId(s) !== id) gainInsight(g, highestOpenDaoId(s), amount);
     return;
   }
   if (!d || d.percent >= DAO_PERCENT_MAX) return;

@@ -14,6 +14,7 @@ import { awayStory } from './systems/away';
 import { playerStats } from './stats';
 import { createCharacter, type CharacterOptions } from './systems/character';
 import { forceAdvance, guideQi, setPace, setRoute, tickCirculation, type GuideResult } from './systems/circulation';
+import { tradeWithFriend } from './systems/friendship';
 import { awakenByWeapon, isPathAwakened, learnAllReachedArts, learnReachedArts, newCombatState, startDungeon, tickCombat } from './systems/combat';
 import { attemptBreakthrough, tickCultivation, type BreakthroughOutcome } from './systems/cultivation';
 import { attemptDaoBreakthrough, attemptUniqueBreakthrough, takeUniqueDao, tickContemplation, tickDaos, tickUniqueComprehension, uniqueDaoDef } from './systems/dao';
@@ -452,7 +453,8 @@ export class Game implements GameContext {
   }
 
   meditate(): void {
-    if (this.sealedIn()) return;
+    // Qi circulates on the road as well as behind a door, so only a sealed door stops this.
+    if (!isTravelling(this.state) && this.sealedIn()) return;
     this.stopCombat();
     this.state.action = { type: 'meditate' };
     this.commit();
@@ -1275,6 +1277,13 @@ export class Game implements GameContext {
     p.manual = manualId;
     this.log(`You reverse your qi circulation to follow the ${MANUALS[manualId].name}.`, 'info');
     this.commit();
+  }
+
+  /** A week's trade with a friend (systems/friendship.ts). */
+  tradeWithFriend(id: string): boolean {
+    const ok = tradeWithFriend(this, id);
+    this.commit();
+    return ok;
   }
 
   setActivePath(path: PathId): void {

@@ -72,7 +72,7 @@ describe('the region map', () => {
     expect(travelBlocker(game.state, hard.id)).toMatch(/would kill you/);
   });
 
-  it('travelling costs supplies, takes days, and stops you acting', () => {
+  it('travelling costs supplies, takes days, and stops you acting, except to cultivate', () => {
     const game = newGame();
     const to = REGION_MAP_BY_ID[HOME_REGION].neighbours[0];
     const stones = game.state.spiritStones;
@@ -81,9 +81,13 @@ describe('the region map', () => {
     expect(isTravelling(game.state)).toBe(true);
     expect(game.state.spiritStones).toBe(stones - roadSupplies(roadDaysTo(game.state, to)));
 
-    // The road is a commitment, the same way a sealed door is.
-    game.meditate();
-    expect(game.state.action).toBeNull();
+    // You circulate qi as you walk: a player found days on the road with nothing happening.
+    expect(game.state.action).toEqual({ type: 'meditate' });
+
+    // Anything else is a commitment, the same way a sealed door is.
+    game.startCombat('azureFoothills', 'spiritRabbit');
+    expect(game.state.combat).toBeNull();
+    expect(game.state.action).toEqual({ type: 'meditate' });
   });
 
   it('you arrive when the days are actually served, not before', () => {

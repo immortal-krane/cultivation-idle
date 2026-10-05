@@ -7,6 +7,7 @@ import { divinationModifierSources } from './systems/divination';
 import { formationModifierSources } from './systems/formations';
 import { legacyModifierSources } from './systems/legacy';
 import { companionModifierSources } from './systems/companions';
+import { friendModifierSources } from './systems/friendship';
 import { puppetModifierSources } from './systems/puppets';
 import { acquiredModifierSources } from './systems/physique';
 import { rootModifierSources } from './systems/character';
@@ -129,6 +130,7 @@ export function collectSources(state: GameState): ModifierSource[] {
   sources.push(...divinationModifierSources(state));
   sources.push(...legacyModifierSources(state));
   sources.push(...companionModifierSources(state));
+  sources.push(...friendModifierSources(state));
 
   for (const [slot, itemId] of Object.entries(state.equipment) as [EquipSlot, string | null][]) {
     const equip = itemId ? ITEMS[itemId]?.equip : undefined;

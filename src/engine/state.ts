@@ -16,7 +16,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 23;
+export const SAVE_VERSION = 24;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -37,6 +37,8 @@ export interface CompanionsState {
   dualCultivation: boolean;
   /** Candidates whose bond you broke; they never accept another vow. */
   exes: string[];
+  /** The in-game day (with its fraction) of your last trade with each friend (systems/friendship.ts). */
+  tradeDay: Record<string, number>;
 }
 
 export interface PastLife {
@@ -960,7 +962,7 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0 },
     codex: { items: {}, techniques: {}, beasts: {} },
-    companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [] },
+    companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {} },
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },
     daily: { date: '', fortune: 0, tasks: [], drawn: true, streak: 1 },
     spiritStones: 0,

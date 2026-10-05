@@ -561,7 +561,7 @@ const monsters: MonsterDef[] = [
     id: 'salamanderKing', name: 'Blazing Salamander King', icon: '🦎', realm: 3, stage: 0,
     hp: 30000, attack: 300, accuracy: 1100, evasion: 700, defense: 180, attackIntervalSec: 2.8, element: 'fire', damageType: 'physical',
     pathXp: 3200, spiritStones: [800, 1500],
-    loot: [{ itemId: 'beast_core_3', min: 1, max: 1, chance: 1 }, { itemId: 'manual_nine_suns', min: 1, max: 1, chance: 0.05 }, { itemId: 'thunderwood_charm', min: 1, max: 1, chance: 0.1 }, { itemId: 'lightning_warding_talisman', min: 1, max: 3, chance: 0.4 }, { itemId: 'dao_seed_fire', min: 1, max: 1, chance: 0.05 }],
+    loot: [{ itemId: 'beast_core_3', min: 1, max: 1, chance: 1 }, { itemId: 'manual_nine_suns', min: 1, max: 1, chance: 0.05 }, { itemId: 'thunderwood_charm', min: 1, max: 1, chance: 0.1 }, { itemId: 'lightning_warding_talisman', min: 1, max: 3, chance: 0.4 }, { itemId: 'dao_seed_fire', min: 1, max: 1, chance: 0.05 }, { itemId: 'manual_furnace_heart', min: 1, max: 1, chance: 0.04 }],
     description: 'Boss. A third-tier beast that bathes in magma.',
   },
   // Frostpeak Range
@@ -583,7 +583,7 @@ const monsters: MonsterDef[] = [
     id: 'iceWraith', name: 'Ice Soul Wraith', icon: '👻', realm: 3, stage: 1,
     hp: 12000, attack: 280, accuracy: 1000, evasion: 800, defense: 90, attackIntervalSec: 2.4, element: 'water', damageType: 'soul',
     pathXp: 1700, spiritStones: [260, 480],
-    loot: [{ itemId: 'frost_jade', min: 1, max: 2, chance: 0.5 }, { itemId: 'frostbone_gauntlets', min: 1, max: 1, chance: 0.02 }, { itemId: 'manual_frozen_heart', min: 1, max: 1, chance: 0.015 }, { itemId: 'heart_calming_pill', min: 1, max: 1, chance: 0.03 }],
+    loot: [{ itemId: 'frost_jade', min: 1, max: 2, chance: 0.5 }, { itemId: 'frostbone_gauntlets', min: 1, max: 1, chance: 0.02 }, { itemId: 'manual_frozen_heart', min: 1, max: 1, chance: 0.015 }, { itemId: 'heart_calming_pill', min: 1, max: 1, chance: 0.03 }, { itemId: 'manual_moon_tide', min: 1, max: 1, chance: 0.01 }],
     description: 'Attacks the soul directly. Physique is no defense.',
   },
   {
@@ -612,7 +612,7 @@ const monsters: MonsterDef[] = [
     id: 'demonicElder', name: 'Blood Moon Elder', icon: '🧛', realm: 3, stage: 3,
     hp: 45000, attack: 520, accuracy: 1400, evasion: 1100, defense: 240, attackIntervalSec: 2.4, element: 'fire', damageType: 'qi',
     pathXp: 4000, spiritStones: [700, 1300],
-    loot: [{ itemId: 'dragon_bone_gauntlets', min: 1, max: 1, chance: 0.03 }, { itemId: 'manual_mountain_sea', min: 1, max: 1, chance: 0.02 }, { itemId: 'soul_condensation_pill', min: 1, max: 1, chance: 0.01 }, { itemId: 'heavens_fortune_pendant', min: 1, max: 1, chance: 0.01 }],
+    loot: [{ itemId: 'dragon_bone_gauntlets', min: 1, max: 1, chance: 0.03 }, { itemId: 'manual_mountain_sea', min: 1, max: 1, chance: 0.02 }, { itemId: 'manual_thousand_edge', min: 1, max: 1, chance: 0.015 }, { itemId: 'soul_condensation_pill', min: 1, max: 1, chance: 0.01 }, { itemId: 'heavens_fortune_pendant', min: 1, max: 1, chance: 0.01 }],
     description: 'A demonic elder at the peak of Core Formation, seeking souls to birth his own.',
   },
   {
@@ -677,7 +677,7 @@ const monsters: MonsterDef[] = [
     id: 'venomMother', name: 'Myriad Venom Mother', icon: '🕷️', realm: 3, stage: 0,
     hp: 32000, attack: 280, accuracy: 1100, evasion: 750, defense: 170, attackIntervalSec: 2.8, element: 'wood', damageType: 'qi',
     pathXp: 3400, spiritStones: [900, 1600],
-    loot: [{ itemId: 'beast_core_3', min: 1, max: 1, chance: 1 }, { itemId: 'tech_venom_burst', min: 1, max: 1, chance: 0.05 }, { itemId: 'dao_seed_wood', min: 1, max: 1, chance: 0.05 }],
+    loot: [{ itemId: 'beast_core_3', min: 1, max: 1, chance: 1 }, { itemId: 'tech_venom_burst', min: 1, max: 1, chance: 0.05 }, { itemId: 'dao_seed_wood', min: 1, max: 1, chance: 0.05 }, { itemId: 'manual_evergreen_pine', min: 1, max: 1, chance: 0.04 }],
     description: 'Boss. Every poisonous thing in the jungle is her child.',
   },
   // Battlefield of Fallen Gods
@@ -685,7 +685,7 @@ const monsters: MonsterDef[] = [
     id: 'revenantSoldier', name: 'Revenant Soldier', icon: '⚔️', realm: 3, stage: 2,
     hp: 34000, attack: 400, accuracy: 1250, evasion: 800, defense: 260, attackIntervalSec: 2.6, element: 'metal', damageType: 'physical',
     pathXp: 2600, spiritStones: [400, 750],
-    loot: [{ itemId: 'black_iron', min: 2, max: 4, chance: 0.7 }, { itemId: 'golden_essence_ore', min: 1, max: 1, chance: 0.3 }, { itemId: 'tech_heaven_locking', min: 1, max: 1, chance: 0.025 }],
+    loot: [{ itemId: 'black_iron', min: 2, max: 4, chance: 0.7 }, { itemId: 'golden_essence_ore', min: 1, max: 1, chance: 0.3 }, { itemId: 'tech_heaven_locking', min: 1, max: 1, chance: 0.025 }, { itemId: 'manual_rooted_mountain', min: 1, max: 1, chance: 0.01 }],
     description: 'Killed ten thousand years ago; still fighting.',
   },
   {
@@ -699,7 +699,7 @@ const monsters: MonsterDef[] = [
     id: 'fallenGeneral', name: 'Fallen Divine General', icon: '🪖', realm: 4, stage: 0,
     hp: 180000, attack: 1100, accuracy: 3000, evasion: 2000, defense: 500, attackIntervalSec: 3, element: 'metal', damageType: 'physical',
     pathXp: 20000, spiritStones: [5000, 9000],
-    loot: [{ itemId: 'beast_core_4', min: 1, max: 1, chance: 0.5 }, { itemId: 'tech_myriad_killing', min: 1, max: 1, chance: 0.04 }, { itemId: 'star_iron_sword', min: 1, max: 1, chance: 0.1 }],
+    loot: [{ itemId: 'beast_core_4', min: 1, max: 1, chance: 0.5 }, { itemId: 'tech_myriad_killing', min: 1, max: 1, chance: 0.04 }, { itemId: 'star_iron_sword', min: 1, max: 1, chance: 0.1 }, { itemId: 'manual_kiln_fire', min: 1, max: 1, chance: 0.04 }],
     description: 'Boss. Once commanded a heavenly legion.',
   },
   {

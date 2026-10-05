@@ -16,6 +16,8 @@ import {
 import { ITEMS } from '../../data/items';
 import { ALIGNMENT_INFO } from '../../data/sects';
 import { playerStats } from '../../engine/stats';
+import { CLOSE_FRIEND_AFFINITY, FRIEND_AFFINITY, FRIEND_GIFT, MAX_FRIEND_BONUSES, TRADE_EVERY_DAYS } from '../../data/friendship';
+import { bonusFriends, friendTier, tradeBlocker, tradeOffer } from '../../engine/systems/friendship';
 import {
   affinity,
   bondForLevel,
@@ -35,7 +37,7 @@ import {
   vowRequirements,
 } from '../../engine/systems/companions';
 import { Bar, ConfirmButton, PageHeader } from '../components';
-import { fmt, pct } from '../format';
+import { describeModifier, fmt, pct } from '../format';
 import { useGame } from '../useGame';
 import { Portrait } from '../art/Portrait';
 import { GENDER_INFO } from '../../data/pronouns';
@@ -56,6 +58,11 @@ export function CompanionsPage() {
   // actually courting should not be somewhere in the middle of it.
   const known = courtable.filter((c) => isKnown(s, c.id)).sort((a, b) => affinity(s, b.id) - affinity(s, a.id));
   const unmet = courtable.filter((c) => !isKnown(s, c.id));
+  // Everyone else you know. They will never take the vow with you, but they can be friends, and a
+  // friend is worth something now (data/friendship.ts).
+  const friends = COMPANIONS.filter((c) => c.id !== partner?.id && c.gender === s.player.gender && isKnown(s, c.id)).sort(
+    (a, b) => affinity(s, b.id) - affinity(s, a.id),
+  );
 
   return (
     <div>
@@ -83,14 +90,32 @@ export function CompanionsPage() {
         people it will not let you walk that road with.
       </div>
       {known.length > 0 && (
-        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))' }}>
+        <section aria-label="Kindred spirits" className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))' }}>
           {known.map((c) => (
             <CandidateCard key={c.id} def={c} />
           ))}
-        </div>
+        </section>
       )}
 
       {unmet.length > 0 && <NotYetMet count={unmet.length} hints={unmet.map((c) => c.meetHint ?? '')} />}
+
+      {/* Folded, so the people you might take the vow with stay the page and the rest are one line
+          until you want them. */}
+      {friends.length > 0 && (
+        <details className="section-fold">
+          <summary className="section-title">
+            Friends <span className="faint text-sm">· {friends.filter((c) => friendTier(s, c.id) !== 'none').length} of {friends.length} close enough to trade</span>
+          </summary>
+          <div className="muted text-sm mb-3">
+            Everyone else you know. Gifts and time together work the same way, and a friend is worth having.
+          </div>
+          <section aria-label="Friends" className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))' }}>
+            {friends.map((c) => (
+              <CandidateCard key={c.id} def={c} courtable={false} />
+            ))}
+          </section>
+        </details>
+      )}
     </div>
   );
 }
@@ -216,7 +241,7 @@ function PartnerPanel({ partner }: { partner: CompanionDef }) {
   );
 }
 
-export function CandidateCard({ def }: { def: CompanionDef }) {
+export function CandidateCard({ def, courtable = true }: { def: CompanionDef; courtable?: boolean }) {
   const game = useGame();
   const s = game.state;
   const aff = affinity(s, def.id);
@@ -274,7 +299,8 @@ export function CandidateCard({ def }: { def: CompanionDef }) {
         )}
       </div>
       {court.ok ? <GiftAndTime def={def} /> : <span className="warning-text text-xs">{court.reason}</span>}
-      {court.ok && aff >= 60 && (
+      <Friendship def={def} />
+      {courtable && court.ok && aff >= 60 && (
         <div className="col text-xs" style={{ gap: 3 }}>
           <strong>The Dao vow</strong>
           {reqs.map((r) => (
@@ -294,6 +320,52 @@ export function CandidateCard({ def }: { def: CompanionDef }) {
             💞 Propose the Dao vow
           </ConfirmButton>
         </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * What getting on well with someone is worth, short of the vow: a weekly trade from their path,
+ * and a lasting bonus once you are close. A player found that once they had a partner, everyone
+ * else's affinity did nothing at all.
+ */
+function Friendship({ def }: { def: CompanionDef }) {
+  const game = useGame();
+  const s = game.state;
+  const tier = friendTier(s, def.id);
+  const gift = FRIEND_GIFT[def.path].map((m) => describeModifier(m.key, m.value)).join(', ');
+  if (tier === 'none') {
+    if (s.companions.partner === def.id) return null;
+    return (
+      <span className="faint text-xs detail-2">
+        At {FRIEND_AFFINITY} affinity {def.name} becomes a friend and will trade with you. At {CLOSE_FRIEND_AFFINITY}, a close friend lends you {gift}.
+      </span>
+    );
+  }
+  const offer = tradeOffer(s, def.id);
+  const blocked = tradeBlocker(s, def.id);
+  const lending = bonusFriends(s).some((d) => d.id === def.id);
+  return (
+    <div className="col text-xs" style={{ gap: 4 }}>
+      <strong>{tier === 'close' ? 'Close friend' : 'Friend'}</strong>
+      {tier === 'close' ? (
+        <span className={lending ? 'jade' : 'faint'}>
+          {lending ? `Lends you ${gift}.` : `Would lend you ${gift}, but only your ${MAX_FRIEND_BONUSES} closest friends' bonuses count.`}
+        </span>
+      ) : (
+        <span className="faint">At {CLOSE_FRIEND_AFFINITY} affinity, lends you {gift}.</span>
+      )}
+      {offer && (
+        <>
+          <span>
+            Will trade {offer.gives.qty > 1 ? `${offer.gives.qty}× ` : ''}
+            {ITEMS[offer.gives.itemId].icon} {ITEMS[offer.gives.itemId].name} for one {ITEMS[offer.wants].icon} {ITEMS[offer.wants].name}, once every {TRADE_EVERY_DAYS} days.
+          </span>
+          <button className="small" disabled={!!blocked} onClick={() => game.tradeWithFriend(def.id)}>
+            {blocked ? `🤝 ${blocked}` : '🤝 Trade'}
+          </button>
+        </>
       )}
     </div>
   );

@@ -41,6 +41,13 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 23 -> 24: friends trade once a week (systems/friendship.ts). Nobody has traded yet.
+  23: (raw) => {
+    const c = (raw.companions ?? {}) as Raw;
+    c.tradeDay ??= {};
+    raw.companions = c;
+    return raw;
+  },
   // 22 -> 23: a term of seclusion is sealed for insight or for qi alone (data/seclusion.ts). Every
   // term before was for insight, so a cultivator sealed in now stays that way.
   22: (raw) => {

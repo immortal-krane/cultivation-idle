@@ -49,7 +49,7 @@ export const SECRET_REALMS: SecretRealmDef[] = [
     monsters: ['blackwindPython', 'bloodMoonDisciple', 'emberScorpion', 'flameWisp', 'scorchGolem', 'venomFrog'],
     guardian: 'salamanderKing',
     herbs: [w('flame_lily', 3, 6, 3), w('ember_ginseng', 2, 4, 3), w('earth_marrow_root', 1, 3, 2), w('hundred_year_ginseng', 1, 2, 1)],
-    treasures: [w('purity_refining_pill', 1, 2, 3), w('earth_fire_seed', 1, 1, 1), w('thunderwood_charm', 1, 1, 1), w('core_condensing_pill', 1, 1, 1), w('forging_sword_marrow', 1, 1, 1), w('heaven_defying_fruit', 1, 1, 0.5)],
+    treasures: [w('purity_refining_pill', 1, 2, 3), w('earth_fire_seed', 1, 1, 1), w('thunderwood_charm', 1, 1, 1), w('core_condensing_pill', 1, 1, 1), w('forging_sword_marrow', 1, 1, 1), w('manual_water_fire', 1, 1, 0.6), w('heaven_defying_fruit', 1, 1, 0.5)],
     guardianLoot: [w('manual_vermilion_bird', 1, 1, 1), w('salamander_flame', 1, 1, 2), w('heaven_defying_fruit', 1, 1, 2)],
     inheritance: [w('manual_vermilion_bird', 1, 1, 2), w('manual_sword_sovereign', 1, 1, 1), w('forging_thunder_body', 1, 1, 2), w('forging_sword_marrow', 1, 1, 2)],
   },
@@ -60,7 +60,7 @@ export const SECRET_REALMS: SecretRealmDef[] = [
     monsters: ['frostWolf', 'thunderEagle', 'iceWraith', 'yetiElder', 'guCentipede', 'jungleShaman'],
     guardian: 'frostWyrm',
     herbs: [w('frost_orchid', 3, 6, 3), w('snow_lotus', 1, 3, 3), w('soul_calming_orchid', 1, 2, 2), w('moonshadow_grass', 1, 3, 2)],
-    treasures: [w('thunder_warding_pill', 1, 2, 3), w('soul_condensation_pill', 1, 1, 1), w('dao_seed_water', 1, 1, 1), w('cold_soul_flame', 1, 1, 0.5), w('heaven_defying_fruit', 1, 1, 0.7)],
+    treasures: [w('thunder_warding_pill', 1, 2, 3), w('soul_condensation_pill', 1, 1, 1), w('dao_seed_water', 1, 1, 1), w('cold_soul_flame', 1, 1, 0.5), w('manual_metal_wood', 1, 1, 0.6), w('manual_three_talent', 1, 1, 0.3), w('heaven_defying_fruit', 1, 1, 0.7)],
     guardianLoot: [w('manual_black_tortoise', 1, 1, 1), w('manual_qilin_earth', 1, 1, 1), w('cold_soul_flame', 1, 1, 2), w('heaven_defying_fruit', 1, 1, 2), w('egg_qilin', 1, 1, 1)],
     inheritance: [w('manual_qilin_earth', 1, 1, 2), w('manual_black_tortoise', 1, 1, 2), w('forging_golden_blood', 1, 1, 2), w('manual_primordial_chaos', 1, 1, 0.5)],
   },
@@ -74,6 +74,55 @@ export const SECRET_REALMS: SecretRealmDef[] = [
     treasures: [w('beast_core_4', 1, 2, 3), w('dao_seed_lightning', 1, 1, 1), w('dao_seed_sword', 1, 1, 1), w('nine_nether_flame', 1, 1, 0.4), w('heaven_defying_fruit', 1, 1, 1)],
     guardianLoot: [w('manual_primordial_chaos', 1, 1, 1), w('manual_sword_sovereign', 1, 1, 1), w('nine_nether_flame', 1, 1, 1), w('heaven_defying_fruit', 1, 2, 2), w('egg_qilin', 1, 1, 2)],
     inheritance: [w('manual_primordial_chaos', 1, 1, 1), w('manual_sword_sovereign', 1, 1, 2), w('manual_vermilion_bird', 1, 1, 2)],
+  },
+
+  // The ranks above Nascent Soul. The four realms above stopped at Nascent Soul, and their seals
+  // turn away anyone stronger, so a player who had not timed a visit before Spirit Severing could
+  // never enter one again. These carry on up the ladder with no gap, each sealed to a band of
+  // ranks like the first four, and filled from the high hunting grounds of the same ranks.
+  {
+    id: 'sunkenSutraLibrary', name: 'Sunken Sutra Library', icon: '📚',
+    description: 'The library of the Sundered Monastery, which fell through the floor of the world and kept its shelves.',
+    minRealm: 5, maxRealm: 7, periodHours: 12, openMinutes: 150, offsetHours: 1, floors: 18,
+    monsters: ['bellBrokenNovice', 'sutraMoth', 'incenseWraith', 'severingWraith', 'galeRemnant', 'hollowWalker', 'blankPage', 'namewind'],
+    guardian: 'theMarginItself',
+    herbs: [w('beast_core_4', 1, 2, 3), w('spirit_shard', 1, 2, 3), w('part_sutraMoth', 1, 2, 2), w('part_blankPage', 1, 2, 2), w('ascendant_marrow', 1, 1, 1)],
+    treasures: [w('gate_piercing_pill', 1, 1, 3), w('hg_6_pill', 1, 1, 2), w('heaven_defying_fruit', 1, 1, 1), w('dao_seed_metal', 1, 1, 1), w('manual_moon_tide', 1, 1, 1), w('manual_thousand_edge', 1, 1, 1)],
+    guardianLoot: [w('hg_6_charm', 1, 1, 2), w('manual_kiln_fire', 1, 1, 2), w('heaven_defying_fruit', 1, 2, 2), w('manual_azure_dragon', 1, 1, 1)],
+    inheritance: [w('manual_evergreen_pine', 1, 1, 2), w('manual_furnace_heart', 1, 1, 2), w('manual_rooted_mountain', 1, 1, 2), w('manual_moon_tide', 1, 1, 2), w('manual_thousand_edge', 1, 1, 2), w('manual_kiln_fire', 1, 1, 1)],
+  },
+  {
+    id: 'firstAlchemistFurnace', name: 'Furnace of the First Alchemist', icon: '⚗️',
+    description: 'Below the Nine Cauldron Vault, the furnace the nine were copied from. It has been lit since before medicine.',
+    minRealm: 8, maxRealm: 10, periodHours: 12, openMinutes: 150, offsetHours: 4, floors: 20,
+    monsters: ['furnaceGolem', 'pillRevenant', 'quicksilverPool', 'ninefoldFlame', 'tribulationRemnant', 'gateMoth', 'saltQilin', 'undertowSpirit'],
+    guardian: 'wardenOfTheShore',
+    herbs: [w('ascendant_marrow', 1, 2, 3), w('immortal_jade', 1, 1, 2), w('beast_core_5', 1, 1, 2), w('part_pillRevenant', 1, 2, 2), w('part_ninefoldFlame', 1, 2, 2)],
+    treasures: [w('hg_8_pill', 1, 1, 3), w('hg_9_pill', 1, 1, 2), w('gate_piercing_pill', 1, 2, 2), w('heaven_defying_fruit', 1, 1, 1), w('dao_seed_fire', 1, 1, 1), w('immortal_peach_pill', 1, 1, 1)],
+    guardianLoot: [w('hg_9_charm', 1, 1, 2), w('manual_vermilion_bird', 1, 1, 1), w('manual_furnace_heart', 1, 1, 2), w('heaven_defying_fruit', 1, 2, 2)],
+    inheritance: [w('manual_vermilion_bird', 1, 1, 1), w('manual_black_tortoise', 1, 1, 1), w('manual_furnace_heart', 1, 1, 2), w('manual_kiln_fire', 1, 1, 2), w('manual_three_talent', 1, 1, 1)],
+  },
+  {
+    id: 'jadeLedgerVault', name: 'Vault of the Jade Ledger', icon: '📒',
+    description: 'Where the Jade Court keeps the record of every immortal, and every debt one of them still owes.',
+    minRealm: 11, maxRealm: 13, periodHours: 12, openMinutes: 150, offsetHours: 7, floors: 22,
+    monsters: ['courtEnforcer', 'censorOfTheLedger', 'courtScribe', 'petitionerWhoWaited', 'taxCollectorSShade', 'hollowMagistrate', 'glassDuellist', 'moltenTally'],
+    guardian: 'theUndefeated',
+    herbs: [w('void_iron', 1, 1, 3), w('beast_core_6', 1, 2, 3), w('part_censorOfTheLedger', 1, 2, 2), w('part_taxCollectorSShade', 1, 2, 2)],
+    treasures: [w('hg_11_pill', 1, 1, 3), w('hg_13_pill', 1, 1, 2), w('heaven_defying_fruit', 1, 1, 1), w('dao_seed_sword', 1, 1, 1), w('immortal_peach_pill', 1, 1, 1)],
+    guardianLoot: [w('hg_13_charm', 1, 1, 2), w('manual_sword_sovereign', 1, 1, 1), w('manual_qilin_earth', 1, 1, 1), w('heaven_defying_fruit', 1, 2, 2)],
+    inheritance: [w('manual_sword_sovereign', 1, 1, 1), w('manual_qilin_earth', 1, 1, 1), w('manual_thousand_edge', 1, 1, 2), w('manual_rooted_mountain', 1, 1, 2), w('manual_primordial_chaos', 1, 1, 0.5)],
+  },
+  {
+    id: 'veneratesTomb', name: 'Tomb of a Venerate', icon: '⚱️',
+    description: 'A Venerate was buried here at the Origin, or set down to rest. Nobody is certain which, including the Venerate.',
+    minRealm: 14, maxRealm: 17, periodHours: 12, openMinutes: 150, offsetHours: 10, floors: 24,
+    monsters: ['domainSentinel', 'throneShadow', 'consortSBlade', 'trophyHallRevenant', 'snareOfNineSkies', 'echoOfAVenerate', 'unfinishedThought', 'witness'],
+    guardian: 'aDaoAncestor',
+    herbs: [w('dao_fragment', 1, 1, 3), w('beast_core_7', 1, 2, 2), w('beast_core_8', 1, 1, 2), w('part_echoOfAVenerate', 1, 2, 2), w('part_unfinishedThought', 1, 2, 2)],
+    treasures: [w('hg_15_pill', 1, 1, 3), w('hg_17_pill', 1, 1, 2), w('heaven_defying_fruit', 1, 2, 1), w('immortal_peach_pill', 1, 1, 1), w('dao_seed_lightning', 1, 1, 1)],
+    guardianLoot: [w('hg_17_charm', 1, 1, 2), w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('heaven_defying_fruit', 1, 2, 2)],
+    inheritance: [w('manual_primordial_chaos', 1, 1, 1), w('manual_azure_dragon', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('manual_kiln_fire', 1, 1, 2), w('manual_evergreen_pine', 1, 1, 2)],
   },
 ];
 

@@ -7,6 +7,7 @@ import { Game } from './game';
 import { collectSources } from './modifiers';
 import { playerStats } from './stats';
 import { upgradeRaw } from './save';
+import { alreadyKnows } from './systems/inventory';
 import { createInitialState, SAVE_VERSION } from './state';
 import { equippedWeaponType, isMartial, pathPotency, weaponMatches, weaponMismatch } from './systems/weaponStyle';
 
@@ -189,6 +190,16 @@ describe('every art of a path can be reached', () => {
     game.setActivePath('qiang');
     expect(game.state.player.activePath).toBe('qiang');
     expect(game.state.player.loadout).toContain('art_coiling_dragon');
+  });
+
+  it('the storage ring can tell a scroll you already know from one you do not', () => {
+    // A player had to press Comprehend to find out.
+    const game = newGame('jian');
+    expect(alreadyKnows(game.state, 'tech_sword_crescent')).toBe(false);
+    game.state.player.learnedTechniques.push('swordQiCrescent');
+    expect(alreadyKnows(game.state, 'tech_sword_crescent')).toBe(true);
+    expect(alreadyKnows(game.state, 'manual_azure_wood')).toBe(true);
+    expect(alreadyKnows(game.state, 'wolf_pelt')).toBe(false);
   });
 
   it('every martial path can be awakened by a weapon a player can forge', () => {
