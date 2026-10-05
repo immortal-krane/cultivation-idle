@@ -1941,6 +1941,14 @@ Rival sects resent a new power. Raids scale with your reputation and are resolve
 Guardian Formation level plus the strength of disciples on Guarding duty. Losing costs stones,
 materials and disciples.
 
+Raid power levels off (`raidPower`, a ceiling of 1,100 before the ±25% swing), and the formation
+strengthens every guard by 15% a level (`gateStrength`). Before this, raids climbed with reputation
+for ever and a full sect drew raids no gate could hold: a player with the formation at level 5 and
+six Spirit Severing guards lost every one, and the loyalty each loss costs drained the sect. Now the
+formation alone holds through Great Sect, and at its height with about a third of a full sect
+guarding it holds any raid. A held raid gives every disciple 3 loyalty. The sect page shows the gate
+against the raids' range and the days to the next one.
+
 ---
 
 ### Data and state

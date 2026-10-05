@@ -60,7 +60,7 @@ export const HALLS: HallDef[] = [
     name: 'Guardian Formation',
     icon: '🛡️',
     description: 'Arrays sunk into the mountain itself. The old sects will test them.',
-    effect: 'Defends against raids',
+    effect: 'Holds the gate against raids, and every guard counts 15% more a level',
     baseCost: 22_000,
     baseInputs: [{ itemId: 'earth_marrow_crystal', qty: 10 }, { itemId: 'spirit_jade', qty: 20 }],
   },
@@ -205,9 +205,31 @@ export function discipleOutput(realmIndex: number, grade: RootGrade): number {
   return (realmIndex + 1) * talent;
 }
 
-/** How hard a raid hits, given how much you are worth robbing. */
+/**
+ * How hard a raid hits, given how much you are worth robbing. It levels off: past a point the old
+ * sects send their best, and there is no one better to send. It used to climb with reputation for
+ * ever, and since every disciple adds reputation, a full sect drew raids three times stronger than
+ * any gate could be, and a player with every guard and the formation at its height lost them all.
+ */
 export function raidPower(rep: number): number {
-  return Math.round(40 + rep * 0.55);
+  return Math.round(40 + RAID_POWER_CEILING * (1 - Math.exp(-rep / 2000)));
+}
+export const RAID_POWER_CEILING = 1100;
+/** A raid lands anywhere from a quarter weaker to a quarter stronger than its power. */
+export const RAID_SWING = 0.25;
+
+/** What one disciple on guarding duty adds to the gate, before the formation strengthens it. */
+export function guardStrength(realmIndex: number, grade: RootGrade): number {
+  return discipleOutput(realmIndex, grade) * 12;
+}
+
+/**
+ * The gate a raid has to break: the formation's arrays plus everyone on the walls, and the
+ * formation makes every guard count for more (15% a level). At its height, with a third of a full
+ * sect guarding, it holds against the strongest raid; the formation alone holds through Great Sect.
+ */
+export function gateStrength(formationLevel: number, guards: number): number {
+  return Math.round((formationLevel * 90 + guards) * (1 + formationLevel * 0.15));
 }
 
 /** Days between raids. A bigger name is hit more often. */

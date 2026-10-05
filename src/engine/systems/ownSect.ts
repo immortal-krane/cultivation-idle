@@ -7,8 +7,10 @@ import {
   DISCIPLE_MAX_REALM,
   FOUND_COST,
   FOUND_REALM_REQ,
+  gateStrength,
   GRADUATE_LOYALTY,
   GRADUATE_MIN_REALM,
+  guardStrength,
   HALLS,
   HALL_BY_ID,
   hallUpgradeCost,
@@ -16,6 +18,7 @@ import {
   MAX_HALL_LEVEL,
   raidIntervalDays,
   raidPower,
+  RAID_SWING,
   RECRUIT_GRADE_WEIGHTS,
   recruitIntervalDays,
   reputationTier,
@@ -314,18 +317,24 @@ function runDay(ctx: GameContext, now: number): void {
   sect.reputation = computeReputation(s);
 }
 
+/** How strong the gate is today: the Guardian Formation and every disciple on guarding duty. */
+export function sectDefence(state: GameState): number {
+  const guards = state.ownSect.disciples
+    .filter((d) => d.duty === 'guarding')
+    .reduce((sum, d) => sum + guardStrength(d.realm, d.grade), 0);
+  return gateStrength(hallLevel(state, 'guardianFormation'), guards);
+}
+
 function resolveRaid(ctx: GameContext, now: number): void {
   const s = ctx.state;
   const sect = s.ownSect;
-  const formation = hallLevel(s, 'guardianFormation');
-  const guards = sect.disciples
-    .filter((d) => d.duty === 'guarding')
-    .reduce((sum, d) => sum + discipleOutput(d.realm, d.grade) * 12, 0);
-  const defence = formation * 90 + guards;
-  const attack = raidPower(sect.reputation) * (0.75 + nextFloat(s.rng) * 0.5);
+  const defence = sectDefence(s);
+  const attack = raidPower(sect.reputation) * (1 - RAID_SWING + nextFloat(s.rng) * RAID_SWING * 2);
 
   if (defence >= attack) {
     sect.raidsWon++;
+    // Holding the gate together is what a sect is for. It wins back some of what a lost raid costs.
+    for (const d of sect.disciples) d.loyalty = Math.min(100, d.loyalty + 3);
     const spoils = Math.round(attack * 6);
     sect.pending.stones += spoils;
     const text = `A raiding party is turned back at the gate. The sect takes ${spoils.toLocaleString()} spirit stones from what they dropped.`;

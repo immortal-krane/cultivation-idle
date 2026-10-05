@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FOUND_COST } from '../data/ownSect';
+import { FOUND_COST, raidPower, RAID_SWING, reputationTier } from '../data/ownSect';
 import { DAY_REAL_SEC } from '../data/time';
 import {
   DEVOURS_PER_RANK,
@@ -15,7 +15,7 @@ import {
 import { Game } from './game';
 import { serialize, upgradeRaw } from './save';
 import { createInitialState, MAX_TREASURE_SLOTS, SAVE_VERSION } from './state';
-import { foundBlocker, hallLevel, tickOwnSect } from './systems/ownSect';
+import { computeReputation, foundBlocker, hallLevel, sectDefence, tickOwnSect } from './systems/ownSect';
 import {
   affinityFactor,
   attunedTreasures,
@@ -319,6 +319,62 @@ describe('founding a sect', () => {
     game.state.ownSect.reputation = 6000;
     game.invalidate();
     expect(game.mods().cultivationPct).toBeGreaterThan(small);
+  });
+});
+
+describe('raids on your own sect', () => {
+  /** A full sect: every hall at its height, twenty disciples at the realm cap with ordinary roots. */
+  function fullSect(guarding: number, formation: number): Game {
+    const game = newGame();
+    game.state.player.realm = 5;
+    game.state.spiritStones = FOUND_COST;
+    game.foundOwnSect('Gate Test', 'neutral', 'sword');
+    const sect = game.state.ownSect;
+    sect.halls = { discipleHall: 5, scripturePavilion: 5, alchemyHall: 5, treasureVault: 5, spiritVein: 5, guardianFormation: formation };
+    sect.disciples = Array.from({ length: 20 }, (_, i) => ({
+      uid: i + 1,
+      name: `Guard ${i}`,
+      gender: 'male' as const,
+      grade: i % 2 ? ('mixed' as const) : ('human' as const),
+      realm: 5,
+      progress: 0,
+      loyalty: 60,
+      duty: i < guarding ? ('guarding' as const) : ('gathering' as const),
+      joinedAt: 0,
+    }));
+    sect.raidsWon = 50;
+    sect.reputation = computeReputation(game.state);
+    return game;
+  }
+
+  it('a full gate holds against the strongest raid a Dominant sect draws', () => {
+    // A player wrote in: formation at its height, six guards at Spirit Severing, and every raid lost.
+    const game = fullSect(6, 5);
+    expect(reputationTier(game.state.ownSect.reputation).name).toBe('Dominant Sect');
+    expect(sectDefence(game.state)).toBeGreaterThanOrEqual(raidPower(game.state.ownSect.reputation) * (1 + RAID_SWING));
+  });
+
+  it('a full gate keeps holding over a season, and the disciples grow more loyal for it', () => {
+    const game = fullSect(6, 5);
+    const sect = game.state.ownSect;
+    sect.incomeDay = 0;
+    game.state.time.worldSec = 90 * DAY_REAL_SEC;
+    tickOwnSect(game, 0);
+    expect(sect.raidsLost).toBe(0);
+    expect(sect.raidsWon).toBeGreaterThan(50);
+    expect(sect.disciples.every((d) => d.loyalty > 60)).toBe(true);
+  });
+
+  it('the formation alone holds a Great Sect’s raids, but not a Dominant one’s', () => {
+    expect(sectDefence(fullSect(0, 5).state)).toBeGreaterThan(raidPower(1800));
+    const dominant = fullSect(0, 5);
+    expect(sectDefence(dominant.state)).toBeLessThan(raidPower(dominant.state.ownSect.reputation));
+  });
+
+  it('a sect with no formation and no guards cannot hold', () => {
+    const bare = fullSect(0, 0);
+    expect(sectDefence(bare.state)).toBe(0);
+    expect(raidPower(bare.state.ownSect.reputation) * (1 - RAID_SWING)).toBeGreaterThan(0);
   });
 });
 

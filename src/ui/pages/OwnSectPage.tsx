@@ -9,6 +9,9 @@ import {
   hallUpgradeCost,
   hallUpgradeInputs,
   MAX_HALL_LEVEL,
+  raidIntervalDays,
+  raidPower,
+  RAID_SWING,
   recruitIntervalDays,
   reputationTier,
   SPECIALTIES,
@@ -21,6 +24,7 @@ import {
   hallLevel,
   hallUpgradeBlocker,
   ownSectModifiers,
+  sectDefence,
 } from '../../engine/systems/ownSect';
 import { REALMS, realmTitle } from '../../data/realms';
 import { PageGlyph } from '../art/Art';
@@ -124,6 +128,38 @@ function FoundSect() {
   );
 }
 
+/**
+ * The gate against the raids that come for it, in numbers, so a player can see whether more guards
+ * or a higher formation would hold, instead of finding out from the chronicle.
+ */
+function RaidOutlook() {
+  const s = useGame().state;
+  const sect = s.ownSect;
+  if (sect.reputation < 150) {
+    return (
+      <>
+        <span>Gate</span>
+        <span>No raids yet. The old sects will notice you at Minor Sect.</span>
+      </>
+    );
+  }
+  const power = raidPower(sect.reputation);
+  const low = Math.round(power * (1 - RAID_SWING));
+  const high = Math.round(power * (1 + RAID_SWING));
+  const gate = sectDefence(s);
+  const verdict = gate >= high ? 'holds against any of them' : gate >= low ? 'holds against some' : 'cannot hold';
+  return (
+    <>
+      <span>Gate</span>
+      <span>
+        {gate.toLocaleString()}, against raids of {low.toLocaleString()} to {high.toLocaleString()}: {verdict}
+      </span>
+      <span>Next raid</span>
+      <span>in {Math.max(0, raidIntervalDays(sect.reputation) - sect.raidDays)} days</span>
+    </>
+  );
+}
+
 // ── Running it ───────────────────────────────────────────────────────
 
 type Tab = 'halls' | 'disciples' | 'veins' | 'chronicle';
@@ -165,6 +201,7 @@ function RunSect() {
             <span>
               {sect.raidsWon} held, {sect.raidsLost} lost
             </span>
+            <RaidOutlook />
           </div>
           <ModifierList modifiers={ownSectModifiers(s)} />
         </section>
