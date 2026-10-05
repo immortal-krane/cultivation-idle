@@ -3,6 +3,7 @@ import { GameIcon } from '../art/GameIcon';
 import { elementArt, pathArt } from '../art/gameArt';
 import { ITEMS } from '../../data/items';
 import { MANUAL_LIST } from '../../data/manuals';
+import { howToAwaken, howToLearn } from '../../data/techniqueSources';
 import { REALMS } from '../../data/realms';
 import { ELEMENT_INFO } from '../../data/roots';
 import type { PathId, TechniqueDef } from '../../data/types';
@@ -49,7 +50,7 @@ export function TechniquesPage() {
         {available.map((t) => (
           <TechniqueCard key={t.id} t={t} beltable />
         ))}
-        {available.length === 0 && <span className="muted">Nothing yet. Techniques come from path levels and from scrolls.</span>}
+        {available.length === 0 && <span className="muted">Nothing yet. A path teaches its own arts as its level and your realm rise, and scrolls teach the rest.</span>}
       </div>
 
       <details className="section-fold">
@@ -183,7 +184,7 @@ function PathCard({ id }: { id: PathId }) {
           Walk this path instead
         </button>
       ) : (
-        <span className="warning-text text-sm">Unawakened. Comprehend any technique of this path.</span>
+        <span className="warning-text text-sm">{howToAwaken(id)}</span>
       )}
     </div>
   );
@@ -335,7 +336,7 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
         {learned && lvl < t.pathLevel && <span className="danger-text"> (your level: {lvl})</span>}
       </div>
       <div className="muted text-sm">
-        {learned ? t.description : 'Not yet comprehended. Martial scrolls drop from enemies and dungeons, or are inscribed by formation masters.'}
+        {learned ? t.description : `Not yet comprehended. ${t.innate && !isPathAwakened(s, t.path) ? `${howToAwaken(t.path).replace('Unawakened. ', '')} ` : ''}${howToLearn(t)}`}
       </div>
       {learned && (
         <>

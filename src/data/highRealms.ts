@@ -1,5 +1,6 @@
+import { MONSTER_PARTS, partId } from './monsterParts';
 import { REALMS } from './realms';
-import type { BaseElement, DamageType, MonsterDef, RegionDef } from './types';
+import type { BaseElement, DamageType, ItemDef, MonsterDef, RegionDef } from './types';
 
 /**
  * Enemies and places for the ranks above Core Formation.
@@ -323,7 +324,7 @@ const round3 = (n: number) => {
  * two bands of their own, because four ranks all dropping the same beast core is a ladder whose
  * loot stopped climbing while everything else kept going.
  */
-function lootFor(realm: number, boss: boolean) {
+function lootFor(id: string, realm: number, boss: boolean) {
   const core =
     realm >= 16 ? 'beast_core_8'
     : realm >= 14 ? 'beast_core_7'
@@ -338,6 +339,8 @@ function lootFor(realm: number, boss: boolean) {
     : realm >= 5 ? 'spirit_shard'
     : null;
   const loot = [{ itemId: core, min: boss ? 2 : 1, max: boss ? 4 : 2, chance: boss ? 1 : 0.45 }];
+  // A piece of the monster itself, which its band's forging asks for (monsterParts.ts).
+  if (MONSTER_PARTS[id]) loot.unshift({ itemId: partId(id), min: 1, max: boss ? 2 : 1, chance: boss ? 1 : 0.4 });
   if (rare) loot.push({ itemId: rare, min: 1, max: boss ? 3 : 1, chance: boss ? 0.6 : 0.12 });
   return loot;
 }
@@ -365,7 +368,7 @@ function monsterFor(b: Blueprint, realm: number, stage: number): MonsterDef {
     // grind against numbers that stopped growing.
     pathXp: round3(p.hp * 0.9 * (boss ? 4 : 1)),
     spiritStones: [round3(p.maxQi * 0.6 * (boss ? 5 : 1)), round3(p.maxQi * 1.1 * (boss ? 5 : 1))] as [number, number],
-    loot: lootFor(realm, boss),
+    loot: lootFor(slug(b.name), realm, boss),
     description: b.description,
     ...(boss ? { boss: true } : {}),
   };
@@ -398,4 +401,37 @@ export function highRealmRegions(): RegionDef[] {
 /** The lowest rank each high region belongs to, for pages that sort or fold by how far off it is. */
 export function highRegionFloor(): Record<string, number> {
   return Object.fromEntries(REGIONS_HIGH.map((r) => [r.id, r.realms[0]]));
+}
+
+/**
+ * The parts of every high monster as items, priced by the rank they come from, as a kill's spirit
+ * stones are. A boss's part is worth three of an ordinary one.
+ */
+export function highRealmParts(): ItemDef[] {
+  return highRealmMonsters()
+    .filter((m) => MONSTER_PARTS[m.id])
+    .map((m) => {
+      const def = MONSTER_PARTS[m.id];
+      return {
+        id: partId(m.id),
+        name: def.name,
+        category: 'material' as const,
+        icon: def.icon,
+        sellPrice: round3(REALMS[m.realm].stats.maxQi * 0.3 * (m.boss ? 3 : 1)),
+        description: def.description,
+      };
+    });
+}
+
+/** Each high region's parts, ordinary first and the boss's last, with the rank the region starts at. */
+export function highRegionParts(): { regionId: string; floor: number; parts: string[]; bossParts: string[] }[] {
+  return REGIONS_HIGH.map((r) => {
+    const ids = r.denizens.map((b) => ({ id: slug(b.name), boss: !!b.boss })).filter((d) => MONSTER_PARTS[d.id]);
+    return {
+      regionId: r.id,
+      floor: r.realms[0],
+      parts: ids.filter((d) => !d.boss).map((d) => partId(d.id)),
+      bossParts: ids.filter((d) => d.boss).map((d) => partId(d.id)),
+    };
+  });
 }

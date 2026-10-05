@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { howToLearn } from '../../data/techniqueSources';
 import { useState } from 'react';
 import { GameIcon } from '../art/GameIcon';
 import { pathArt } from '../art/gameArt';
@@ -185,7 +186,7 @@ function TechniquesTab() {
                   <span className="faint text-xs">{t.description}</span>
                 </div>
               ) : (
-            <Unknown key={t.id} hint={`Path level ${t.pathLevel}`} />
+            <Unknown key={t.id} hint={howToLearn(t)} />
             ),
           )}
         </CodexSection>

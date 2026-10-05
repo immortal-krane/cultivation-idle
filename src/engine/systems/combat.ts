@@ -4,6 +4,7 @@ import { TECHNIQUE_LIST,
   MASTERY_TIERS,
   MONSTERS,
   PATHS,
+  TECHNIQUE_SLOTS,
   TECHNIQUES,
 } from '../../data/combat';
 import type { DaoId } from '../../data/daos';
@@ -183,6 +184,74 @@ function beltIfRoom(state: GameState, techniqueId: string): boolean {
   p.loadout[slot] = techniqueId;
   p.loadouts[p.activePath] = [...p.loadout];
   return true;
+}
+
+/**
+ * Every art of a path that the cultivator has now reached and not yet worked out, learned and
+ * returned. Belting and announcing them is the caller's business.
+ *
+ * This used to run only when a path's level went up, and that left most of the ladder out of
+ * reach. An art belongs to a rank as well as a level, so one gated by the next rank waited for a
+ * level-up after the breakthrough; and a path at its cap (99, from Void Refinement up) never levels
+ * again, so every art from Body Integration to Dao Ancestor never arrived at all. A player wrote in
+ * that the game was full of techniques with no way to get them. So it also runs at every
+ * breakthrough, when a weapon awakens a path, and when a save is opened.
+ */
+export function learnReachedArts(state: GameState, pathId: PathId): TechniqueDef[] {
+  const learned: TechniqueDef[] = [];
+  for (const t of TECHNIQUE_LIST) {
+    if (!t.innate || t.path !== pathId || !techniqueReached(state, t)) continue;
+    if (state.player.learnedTechniques.includes(t.id)) continue;
+    state.player.learnedTechniques.push(t.id);
+    learned.push(t);
+  }
+  return learned;
+}
+
+/**
+ * Catch up every path the cultivator has walked: the one in hand, and any other awakened path with
+ * experience in it. A path never walked is left alone, or a sword cultivator would find fist arts
+ * in their codex for paths they have never practised.
+ */
+export function learnAllReachedArts(g: GameContext): void {
+  const s = g.state;
+  const found: TechniqueDef[] = [];
+  for (const id of Object.keys(PATHS) as PathId[]) {
+    if (!isPathAwakened(s, id)) continue;
+    if (id !== s.player.activePath && s.paths[id].xp <= 0) continue;
+    for (const t of learnReachedArts(s, id)) {
+      found.push(t);
+      if (id === s.player.activePath) beltIfRoom(s, t.id);
+    }
+  }
+  if (!found.length) return;
+  const names = found.map((t) => t.name);
+  const list = names.length > 4 ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more` : names.join(', ');
+  g.log(`What you have become opens arts your paths were holding back: ${list}.`, 'realm');
+  g.invalidate();
+}
+
+/**
+ * Picking up a weapon of a path you have never walked awakens it: the weapon starts to teach you.
+ * Paths are awakened by learning one of their techniques, and the five weapon paths beyond the
+ * sword and the fist teach every technique they have by walking them, so before this a cultivator
+ * who did not choose a saber, spear, staff, whip or fan at the start could never take one up.
+ */
+export function awakenByWeapon(g: GameContext, itemId: string): void {
+  const s = g.state;
+  const type = ITEMS[itemId]?.equip?.weaponType;
+  if (!type || s.equipment.weapon !== itemId) return;
+  for (const id of Object.keys(PATHS) as PathId[]) {
+    const path = PATHS[id];
+    if (!path.weapons?.includes(type) || isPathAwakened(s, id)) continue;
+    const opener = TECHNIQUE_LIST.filter((t) => t.path === id && t.innate && !(t.realm ?? 0)).sort((a, b) => a.pathLevel - b.pathLevel)[0];
+    if (!opener) continue;
+    s.player.learnedTechniques.push(opener.id);
+    const belt = (s.player.loadouts[id] ??= Array.from({ length: TECHNIQUE_SLOTS }, () => null));
+    if (!belt.includes(opener.id) && belt.indexOf(null) >= 0) belt[belt.indexOf(null)] = opener.id;
+    g.log(`The ${ITEMS[itemId].name} starts to teach you: ${path.name} awakens with ${opener.name}. Take it up on the Techniques page.`, 'realm');
+    g.invalidate();
+  }
 }
 
 /**
@@ -526,11 +595,7 @@ export function killExperience(g: GameContext, m: MonsterDef): void {
   if (after > before) {
     g.log(`${PATHS[pathId].name} reached level ${after}.`, 'success');
     // A path teaches its own arts. Anything it has earned and not yet opened, opens now.
-    for (const t of TECHNIQUE_LIST) {
-      if (!t.innate || t.path !== pathId || t.pathLevel > after) continue;
-      if (s.player.realm < (t.realm ?? 0)) continue;
-      if (s.player.learnedTechniques.includes(t.id)) continue;
-      s.player.learnedTechniques.push(t.id);
+    for (const t of learnReachedArts(s, pathId)) {
       g.log(`You work out ${t.name}.`, 'realm');
       if (beltIfRoom(s, t.id)) g.log(`${t.name} takes an empty place on your belt.`, 'success');
     }

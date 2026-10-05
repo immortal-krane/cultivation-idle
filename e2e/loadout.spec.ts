@@ -75,6 +75,9 @@ test.describe('the belt says what it costs', () => {
     save.player.loadouts.formation = [...save.player.loadout];
     await openTechniques(page, JSON.stringify(save));
 
+    // Opening the save hands over the arts it had already earned, and they take the empty slots,
+    // so clear one to belt into.
+    await page.getByLabel('Technique slot 2').selectOption('');
     await expect(page.getByLabel('Technique slot 2')).toHaveValue('');
     await page.getByRole('button', { name: 'Belt it' }).first().click();
     await expect(page.getByLabel('Technique slot 2')).not.toHaveValue('');

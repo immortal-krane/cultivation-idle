@@ -17,6 +17,7 @@ import { dayNightCultivation, seasonCultivation } from './time';
 import { runTribulation, type TribulationReport } from './tribulation';
 import { seclusionMultiplier } from './seclusion';
 import { runTrial } from './heartDemon';
+import { learnAllReachedArts } from './combat';
 
 /** Fraction of full cultivation speed gained while not meditating (no cycles, no stability). */
 export const PASSIVE_CULTIVATION = 0.1;
@@ -266,6 +267,8 @@ function enterRealm(g: GameContext, successChance: number): void {
     modifiers: [{ key: 'cultivationPct', value: -40 }, { key: 'attackPct', value: -15 }, { key: 'maxHpPct', value: -15 }],
   });
   g.log(`Heaven and earth tremble, you break through to ${realmTitle(target.index)}! Settle your new realm through meditation.`, 'realm');
+  // A new rank opens the arts that belong to it, on every path you have walked.
+  learnAllReachedArts(g);
   g.invalidate();
   const stats = playerStats(s, g.mods());
   p.hp = stats.maxHp;

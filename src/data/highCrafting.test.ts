@@ -175,3 +175,38 @@ describe('the recipes are reachable', () => {
     expect(immortal.filter((a) => a.skill === 'alchemy').length).toBeGreaterThan(0);
   });
 });
+
+describe('what each high monster leaves behind', () => {
+  // Every monster above Core Formation used to drop the same few things, so which one you hunted
+  // made no difference. Each now leaves a piece of itself, and its band's forging asks for it.
+  const high = Object.values(MONSTERS).filter((m) => m.realm >= 4 && m.loot.some((l) => l.itemId.startsWith('part_')));
+  const highIds = Object.values(MONSTERS).filter((m) => m.loot.some((l) => ['beast_core_4', 'beast_core_5', 'beast_core_6', 'beast_core_7', 'beast_core_8'].includes(l.itemId)) && !['frostWyrm', 'abyssalLeviathan', 'fallenGeneral', 'godCorpse'].includes(m.id));
+
+  it('every one of them drops a part of its own, and no two share one', () => {
+    for (const m of highIds) expect(m.loot.some((l) => l.itemId === `part_${m.id}`), `${m.name} drops nothing of its own`).toBe(true);
+    const parts = high.map((m) => `part_${m.id}`);
+    expect(new Set(parts).size).toBe(parts.length);
+    expect(parts.length).toBeGreaterThanOrEqual(112);
+  });
+
+  it('every part is a real item, and some forging or alchemy wants it', () => {
+    const consumed = new Set(immortal.flatMap((a) => a.inputs.map((i) => i.itemId)));
+    for (const m of high) {
+      const id = `part_${m.id}`;
+      expect(ITEMS[id], `${id} is not an item`).toBeTruthy();
+      expect(consumed.has(id), `${ITEMS[id].name} is wanted by nothing`).toBe(true);
+    }
+  });
+
+  it('a recipe asks only for parts of monsters at or below the rank it is for', () => {
+    const rankOf = Object.fromEntries(high.map((m) => [`part_${m.id}`, m.realm]));
+    for (const a of immortal) {
+      for (const i of a.inputs) {
+        if (rankOf[i.itemId] === undefined) continue;
+        // A region spans two ranks and its boss stands at the top, so a part can come from one
+        // rank above the tier's first. Never more, or the gear would wait on a place you cannot reach.
+        expect(rankOf[i.itemId], `${a.name} wants ${ITEMS[i.itemId].name}`).toBeLessThanOrEqual((a.realmReq ?? 0) + 1);
+      }
+    }
+  });
+});

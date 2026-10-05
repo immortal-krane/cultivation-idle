@@ -211,11 +211,11 @@ actions.push(
     ['forge_leather_nine_whip', 'Leather Nine-Section Whip', '➰', 6, 8, 30, [['iron_ore', 4], ['spirit_wood', 2]], ['leather_nine_whip', 1]],
     ['forge_coiled_iron_whip', 'Coiled Iron Chain Whip', '⛓️', 24, 16, 130, [['iron_ore', 8], ['spirit_jade', 3], ['ironwood', 2], ['beast_core_1', 1]], ['coiled_iron_whip', 1], 1],
     ['forge_scorch_chain', 'Scorch Chain', '🔗', 40, 22, 320, [['scorch_iron', 6], ['black_iron', 3], ['ember_wood', 2], ['beast_core_2', 1]], ['scorch_chain', 1], 2],
-    ['forge_thunder_serpent_chain', 'Thunder Serpent Chain', '🐉', 56, 30, 780, [['black_iron', 10], ['golden_essence_ore', 4], ['frost_pine', 3], ['beast_core_3', 1]], ['thunder_serpent_chain', 1], 3],
+    ['forge_thunder_serpent_chain', 'Thunder Serpent Chain', '🐉', 56, 30, 780, [['black_iron', 10], ['golden_essence_ore', 4], ['thunder_eagle_feather', 2], ['beast_core_3', 1]], ['thunder_serpent_chain', 1], 3],
     ['forge_paper_war_fan', 'Paper War Fan', '🪭', 6, 8, 30, [['iron_ore', 4], ['spirit_wood', 2]], ['paper_war_fan', 1]],
     ['forge_iron_ribbed_fan', 'Iron-Ribbed Fan', '🌬️', 24, 16, 130, [['iron_ore', 8], ['spirit_jade', 3], ['ironwood', 2], ['beast_core_1', 1]], ['iron_ribbed_fan', 1], 1],
     ['forge_cinder_feather_fan', 'Cinder Feather Fan', '🪶', 40, 22, 320, [['scorch_iron', 6], ['black_iron', 3], ['ember_wood', 2], ['beast_core_2', 1]], ['cinder_feather_fan', 1], 2],
-    ['forge_frost_cloud_fan', 'Frost Cloud Fan', '❄️', 56, 30, 780, [['black_iron', 10], ['golden_essence_ore', 4], ['frost_pine', 3], ['beast_core_3', 1]], ['frost_cloud_fan', 1], 3],
+    ['forge_frost_cloud_fan', 'Frost Cloud Fan', '❄️', 56, 30, 780, [['black_iron', 10], ['golden_essence_ore', 4], ['frost_pine', 3], ['thunder_eagle_feather', 4], ['beast_core_3', 1]], ['frost_cloud_fan', 1], 3],
   ]),
   ...recipes('talismans', [
     ['ins_paper', 'Talisman Paper', '📄', 1, 3, 4, [['spirit_wood', 2]], ['talisman_paper', 3]],

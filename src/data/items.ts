@@ -1,6 +1,7 @@
 import { BEAST_SPECIES } from './beasts';
 import { EQUIP_GRADES, PILL_GRADES, type GradeDef } from './crafting';
 import { highGear } from './highCrafting';
+import { highRealmParts } from './highRealms';
 import { PUPPETS, puppetItemId } from './puppets';
 import type { ItemDef } from './types';
 
@@ -587,6 +588,7 @@ function equipVariant(base: ItemDef, grade: GradeDef): ItemDef {
 // Equipment for the immortal ranks, derived from the realm curve rather than hand-written, and
 // graded by the same rules as everything else a forge turns out.
 list.push(...highGear());
+list.push(...highRealmParts());
 
 const variants: ItemDef[] = [];
 for (const base of list) {

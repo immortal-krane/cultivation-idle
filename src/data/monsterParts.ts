@@ -1,0 +1,165 @@
+/**
+ * What each monster above Core Formation leaves behind: a piece of itself.
+ *
+ * Every one of the hundred and twelve used to drop the same handful of things, a beast core and
+ * one rare material per band, so a monk, a stone lion and a moth in the same place were the same
+ * kill with different names. Now each leaves something of its own, and the high forging recipes
+ * of its band ask for it (highCrafting.ts). That gives a hunting ground a reason to hunt one thing
+ * rather than whatever is nearest. Keyed by monster id, which highRealms.ts derives from the name.
+ *
+ * The words are written by hand, like the monsters' own descriptions. The numbers are not: a part
+ * is worth what its rank is worth.
+ */
+
+export interface MonsterPart {
+  name: string;
+  icon: string;
+  description: string;
+}
+
+const part = (name: string, icon: string, description: string): MonsterPart => ({ name, icon, description });
+
+export const MONSTER_PARTS: Record<string, MonsterPart> = {
+  // ── The Sundered Monastery ──────────────────────────────────────────
+  ashMonk: part('Ash Monk’s Prayer Beads', '📿', 'Every bead is warm, as though somebody is still counting them.'),
+  bellBrokenNovice: part('Cracked Bell Shard', '🔔', 'It rings on the hour whether anybody touches it or not.'),
+  kneelingStatue: part('Prayer-Worn Stone', '🪨', 'Smoothed by four hundred years of the same request.'),
+  sutraMoth: part('Scripture-Dust Wing', '🦋', 'Tiny characters, still legible, printed across every scale.'),
+  cloisterSerpent: part('Flooded-Hall Scale', '🐍', 'As cold as the water it came out of, and it stays that way.'),
+  incenseWraith: part('Prayed-Through Ash', '🕯️', 'Burn a pinch of it and the smoke kneels.'),
+  gateLionOfStone: part('Stone Lion’s Pearl', '⚪', 'The ball from under its paw. It had never let go of it before.'),
+  theLastAbbot: part('Abbot’s Door Bar', '🪵', 'The beam he held the doors with. It is heavier than any beam should be.'),
+
+  // ── The Severed Sky ─────────────────────────────────────────────────
+  skysunderedRoc: part('Rift-Roc Pinion', '🪶', 'A flight feather long enough to steer by. It still pulls upward.'),
+  severingWraith: part('Severed Thread', '🧵', 'Whatever the wraith cut, still in its hand. It will not say what it was tied to.'),
+  riftSerpent: part('Tear-Slick Scale', '🐉', 'Wet with something that is not water, from the inside of the sky.'),
+  galeRemnant: part('Bottled Gale', '🌬️', 'A jar of the wind that tore the sky. Keep the stopper in.'),
+  skyfallScavenger: part('Scavenger’s Gizzard Stone', '🪨', 'Everything that ever fell through the gap, ground into one smooth stone.'),
+  cloudDrownedCorpse: part('Cloud-Drowned Shroud', '☁️', 'Damp with cloud. It was never dry, all the way up.'),
+  tearTender: part('Sky-Mending Needle', '🪡', 'Threaded with blue. It was getting somewhere.'),
+  heavenTornColossus: part('Shard of the Old Sky', '🔷', 'A piece of the sky from before the war, still the colour it was then.'),
+
+  // ── The Void Margin ─────────────────────────────────────────────────
+  hollowWalker: part('Hollow Footprint', '👣', 'Cut out of the ground where it walked. There is nothing underneath.'),
+  voidLamprey: part('Lamprey Ring-Tooth', '🦷', 'A circle of teeth that still drinks qi from whoever holds it.'),
+  unwrittenBeast: part('Unwritten Hide', '🌑', 'Nothing about it can be described, including what colour it is.'),
+  edgeCrawler: part('Edge-Crawler Carapace', '🦂', 'Shaped to the rim of the world, and curved the wrong way for this one.'),
+  forgottenSwordSpirit: part('Nameless Sword Tassel', '🎐', 'Its cultivator tied it on. Nobody alive remembers him.'),
+  blankPage: part('Unmarked Leaf', '📄', 'Write on it and the ink goes somewhere. Not onto the page.'),
+  namewind: part('Stolen Name', '🌫️', 'Somebody’s. It does not say whose, and nobody has come to ask.'),
+  theMarginItself: part('Edge of the Map', '⬛', 'The last line before the blank. Handle it carefully; it cuts.'),
+
+  // ── The Nine Cauldron Vault ─────────────────────────────────────────
+  furnaceGolem: part('Ever-Stirring Paddle', '🥄', 'Set it down and it keeps stirring the air.'),
+  pillRevenant: part('Undigested Pill', '💊', 'Whatever it was, it is still working.'),
+  quicksilverPool: part('Running Quicksilver', '🪞', 'Your reflection in it is a few seconds ahead of you.'),
+  cauldronSlag: part('Four-Age Slag', '🪨', 'Every failed batch of four ages, fused. Some of it nearly worked.'),
+  vaultKeeperSShade: part('Vault Keeper’s Key', '🗝️', 'It fits no lock left in the vault. She kept it anyway.'),
+  ninefoldFlame: part('Ninth-Furnace Ember', '🔥', 'A coal from the fire that was never meant to leave its furnace.'),
+  recipeThief: part('Gnawed Recipe', '📃', 'Half a formula. The half it kept is the useful half.'),
+  theNinthCauldron: part('Ninth Cauldron Lid', '🍲', 'The lid nobody lifted. It is still warm from underneath.'),
+
+  // ── The Ascension Gate ──────────────────────────────────────────────
+  failedAscender: part('Half-Shed Bone', '🦴', 'Bone that had started turning into something else, and stopped.'),
+  tribulationRemnant: part('Caught Lightning', '⚡', 'A forked bolt, held still. It is waiting to finish striking.'),
+  gateWarden: part('Warden’s Seal', '🛡️', 'Stamped on every cultivator it turned back. The count is worn off.'),
+  halfAscended: part('Ascended Down', '🪽', 'One arm went up. These came off it on the way.'),
+  gateMoth: part('Crossing-Burnt Wing', '🦋', 'Scorched at the edges by a light that is not fire.'),
+  thresholdHound: part('Threshold Collar', '⛓️', 'It was bred to wear this. It never once slipped it.'),
+  weightOfTheMortalWorld: part('Mortal Weight', '🌍', 'A handful of the world that held you down. It weighs what the world does.'),
+  theThingThatWaitsAbove: part('Eye That Waited', '👁️', 'Everyone who sees it describes a different eye. All of them are right.'),
+
+  // ── The Mortal Shore ────────────────────────────────────────────────
+  newlyImmortal: part('First Immortal Tear', '💧', 'He cried when he arrived. They all do, and it does not evaporate.'),
+  shoreboundDrifter: part('Drifter’s Coral', '🪸', 'Grown on someone who stood still too long on the shore.'),
+  tideOfNames: part('Washed-Up Name', '📛', 'A name the tide brought in. Nobody here has claimed it.'),
+  saltQilin: part('Salt Qilin Horn', '🦌', 'Crusted white. Lick it and you taste the whole sea at once.'),
+  wreckOfAFlyingPalace: part('Flying Palace Beam', '🏯', 'A roof beam that still remembers flying, and leans toward the sky.'),
+  customsImmortal: part('Stamped Permit', '📋', 'Valid. That alone makes it the rarest thing on the shore.'),
+  undertowSpirit: part('Undertow Pearl', '🌀', 'It pulls gently toward the water, wherever the water is.'),
+  wardenOfTheShore: part('Warden’s Trident Tine', '🔱', 'One prong of the trident that decides who walks inland.'),
+
+  // ── The Jade Court ──────────────────────────────────────────────────
+  courtEnforcer: part('Enforcer’s Writ', '📜', 'Authority to end one argument. The name has been left blank.'),
+  jadeCraneImmortal: part('Jade Crane Plume', '🕊️', 'Perfectly white, perfectly courteous, and sharp along the edge.'),
+  censorOfTheLedger: part('Ledger Page', '📒', 'Your name is on it, with a remark in very small writing.'),
+  courtScribe: part('Scribe’s Brush', '🖌️', 'It is still writing down what you are doing.'),
+  gildedPalanquin: part('Palanquin Curtain', '🛕', 'Gold thread, nine ages of dust, and nobody ever drew it back.'),
+  petitionerWhoWaited: part('Unanswered Petition', '📨', 'Sealed, stamped, and nine ages overdue for a reply.'),
+  jadeGuardCaptain: part('Captain’s Jade Tally', '🎖️', 'A rank token. It is resentful even as an object.'),
+  marshalOfTheJadeCourt: part('Marshal’s Jade Seal', '💠', 'Third from the throne, carved to look like it was first.'),
+
+  // ── The Cloud Prefecture ────────────────────────────────────────────
+  cloudFarmer: part('Cloud-Field Grain', '🌾', 'Whatever he grows up here. It is heavier than grain should be.'),
+  taxCollectorSShade: part('Overdue Levy Coin', '🪙', 'Four ages of interest, stamped into a single coin.'),
+  mistfieldOx: part('Mistfield Ox Horn', '🐂', 'Ploughs cloud. Hold it up and the weather comes in through it.'),
+  prefectureCrane: part('Undelivered Letter', '✉️', 'Addressed to a county that has since moved.'),
+  hollowMagistrate: part('Magistrate’s Gavel', '⚖️', 'It has passed a great many judgements, all of them hollow.'),
+  granaryRat: part('Immortal Rice Husk', '🍚', 'What the rats left. Even the husk is better fed than you.'),
+  nineCountyStorm: part('Storm’s Seal of Office', '⛈️', 'The weather was given a title. This is the title.'),
+  thePrefect: part('Prefect’s Vermilion Seal', '⛩️', 'Nine counties obey this mark. She never once raised her voice.'),
+
+  // ── The Golden Wastes ───────────────────────────────────────────────
+  gildedRevenant: part('Gilded Bone', '🥇', 'Gold all the way through. It won, and it shows.'),
+  sunspillQilin: part('Sunspill Hoof', '🦌', 'Too bright to look at for long, and too hot to hold for longer.'),
+  wanderingDaoFragment: part('Stray Insight', '🔆', 'A thought that was somebody’s. It still finishes itself.'),
+  glassDuellist: part('Duellist’s Glass Edge', '🪞', 'A blade of glass, still in the angle it was raised at.'),
+  moltenTally: part('Molten Tally Stick', '🔢', 'The wastes keep score on these. Yours is on it.'),
+  sunSwornLion: part('Oath-Bright Mane', '🦁', 'Still shining for something that has set.'),
+  goldBlindPilgrim: part('Pilgrim’s Gold Glass', '🔅', 'He came to see it. Now it is the only thing he can.'),
+  theUndefeated: part('Unbroken Crown', '👑', 'Never once knocked off, until today.'),
+
+  // ── The Ashen Meridian ──────────────────────────────────────────────
+  veinAshDrake: part('Ash Drake Scale', '🐲', 'Grey, brittle, and still faintly warm with qi it never had.'),
+  meridianLeech: part('Gorged Leech', '🪱', 'Full of what was left in the vein. It is still thirsty.'),
+  cinderCartographer: part('Map of a Dead Vein', '🗺️', 'Every channel, carefully drawn, with notes on how to restart it.'),
+  channelWarden: part('Channel Warden’s Chain', '⛓️', 'It guarded a vein that died. It guarded it very well.'),
+  backflowSpirit: part('Backflowing Qi', '🔄', 'A thread of qi running the wrong way. Do not let it touch yours.'),
+  ashChokedTitan: part('Titan’s Ash Plug', '🌋', 'What it stopped the channel with: itself, compressed.'),
+  emberSutra: part('Burning Verse', '📕', 'One line of a scripture written in fire. It is still legible.'),
+  theVeinThatDied: part('Last Pulse of a Dragon Vein', '💀', 'The final beat of a dying vein, still happening in your hand.'),
+
+  // ── The Throne of Ages ──────────────────────────────────────────────
+  domainSentinel: part('Border Stone', '🗼', 'A piece of the frontier. Carrying it is a kind of trespass.'),
+  skyHoundOfTheKing: part('Sky-Hound Fang', '🐕', 'It was loosed at you. This is the part that arrived.'),
+  agelessConcubine: part('Ageless Hairpin', '🪮', 'Older than the king, and it has been used as a weapon before.'),
+  borderHerald: part('Herald’s Horn', '📯', 'Blow it and something on the other side of the border answers.'),
+  throneShadow: part('Shadow of the Seat', '👥', 'Cast by an empty throne, and still the shape of somebody sitting.'),
+  domainWeather: part('Obedient Storm', '🌪️', 'A little weather that takes instructions. It is waiting for yours.'),
+  consortSBlade: part('Fifth Consort’s Tassel', '🔪', 'Tied on for the fifth. The blade has kept all of them.'),
+  anImmortalKing: part('King’s Domain Pearl', '♛', 'A king’s whole sky, held in a pearl. The weather inside is his.'),
+
+  // ── The King's Hunt ─────────────────────────────────────────────────
+  quarryThatTurned: part('Quarry’s Antler', '🦌', 'From the one that was meant to run, and did not.'),
+  beaterSpirit: part('Beater’s Drumskin', '🥁', 'Tap it and everything nearby starts running.'),
+  huntingHawkOfTheEmperor: part('Imperial Jess', '🦅', 'The strap from its leg, worn smooth by one flight an age.'),
+  trophyHallRevenant: part('Trophy Plaque', '🏆', 'Nine ages on a wall. The tally on the back is in its own hand.'),
+  snareOfNineSkies: part('Nine-Sky Snare Cord', '🕸️', 'A length of the trap that the ground was the whole time.'),
+  gamekeeperImmortal: part('Gamekeeper’s Ledger', '🌿', 'Every beast he stocked, and the names of every poacher.'),
+  woundedSkyBoar: part('Old Arrowhead', '🏹', 'The one from an age ago. The boar never forgave it.'),
+  theEmperorSFavourite: part('Favourite’s Silk Ribbon', '🎏', 'Tied on by the Emperor himself. It has made the beast unbearable.'),
+
+  // ── The Origin ──────────────────────────────────────────────────────
+  echoOfAVenerate: part('Discarded Understanding', '🌀', 'What a Venerate stopped needing on the way past.'),
+  firstBeast: part('First Scale', '🐲', 'From before the word for beast. It is not quite any shape.'),
+  keeperOfTheOrigin: part('Keeper’s Lamp Oil', '🕯️', 'It has burned since before the sky. A drop is still enough.'),
+  unfinishedThought: part('Half a Thought', '💭', 'The Dao began it here and was called away mid-way.'),
+  rootOfTheWorldTree: part('World-Root Splinter', '🌳', 'From what the world tree stood in. It is still trying to grow one.'),
+  firstFlame: part('Spark Older Than Burning', '🔥', 'It has not decided yet what it is for.'),
+  namelessAncestor: part('Blank Ancestral Tablet', '🪔', 'A tablet for a forebear from before anybody had any.'),
+  aDaoAncestor: part('Thread of the Dao', '☯️', 'A strand of what the Dao is partly made of. It noticed you first.'),
+
+  // ── The Unspoken Name ───────────────────────────────────────────────
+  theWordBeforeWords: part('Unvoiced Syllable', '🔇', 'Not a sound. What a sound would be made out of.'),
+  thingThatWasNotMade: part('Unmade Matter', '🌌', 'Everything else was made. This simply is.'),
+  silenceOfTheDao: part('Bottled Silence', '⚪', 'The Dao saying nothing, very loudly, in a jar.'),
+  witness: part('Witness’s Eyelash', '👀', 'It watched every ascension there has been. It did not blink for any.'),
+  lastTribulation: part('Heaven’s Last Bolt', '🌩️', 'Kept up here in case anybody got this far. Somebody has.'),
+  hollowOfAGod: part('God-Shaped Absence', '🕳️', 'You can hold it. There is nothing there, and it is very heavy.'),
+  ninthHeavenSFloor: part('Floor-Tile of Heaven', '🧱', 'The underside of everything above, prised loose.'),
+  theUnspoken: part('Letter of the Unspoken Name', '❔', 'One letter of it. Do not read it aloud.'),
+};
+
+/** The item a monster's part is, when it has one. */
+export const partId = (monsterId: string) => `part_${monsterId}`;

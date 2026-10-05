@@ -3320,6 +3320,34 @@ landmarks' stories are left for the player to find).
   home page, add its HTML file to the
   inputs in `vite.config.ts`, and run `npm run wiki`.
 
+## Techniques you can reach, and drops that fit (2026-10-05)
+
+A player wrote that the game was full of techniques with no way to get them. They were right, three
+ways over:
+
+- **Arts arrived only on a path level-up.** An art belongs to a rank and a path level, and was
+  checked only when the level went up. A path at its cap (99 from Void Refinement up) never levels
+  again, so every art from Body Integration to Dao Ancestor never came. `learnReachedArts`
+  (`src/engine/systems/combat.ts`) now also runs at every breakthrough, on switching path and when a
+  save is opened, for each path the cultivator has walked.
+- **Five weapon paths could not be awakened.** A path awakens when you learn one of its techniques,
+  and saber, spear, staff, whip and fan teach every technique by walking them, so only a character
+  who chose one at the start could ever use it. Taking up a weapon of a path now awakens it
+  (`awakenByWeapon`); each path's starter weapon is forged at Forging 6.
+- **Locked cards said scrolls drop from enemies**, including for the ~400 arts no scroll teaches.
+  They now say how each one is learned, read from the tables (`src/data/techniqueSources.ts`).
+
+Drops were made to fit the monster: weapons, robes, manuals and scrolls moved off beasts (a wolf
+with an iron sword) onto the cultivators, ghosts and bosses who would carry them, and every scroll
+technique has at least one monster source (the formation scrolls had only a sect's library). The
+Thunder Eagle Feather, which nothing used, goes into the Frost Cloud Fan and Thunder Serpent Chain.
+
+Every monster above Core Formation drops a part of its own (`src/data/monsterParts.ts`, 112 written
+by hand; 40% a kill, a boss's every kill). The high forging recipes of each band ask for the parts of
+the regions leading up to it (`partsForTier` in `highCrafting.ts`): ordinary parts across the
+weapons, robe and pill, the bosses' parts in the charm. Tests hold that every part is wanted and that
+no recipe waits on a monster more than one rank above it.
+
 ## Deploying Ascendant Dao (web + phone)
 
 

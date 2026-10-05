@@ -1,3 +1,4 @@
+import { highRegionParts } from './highRealms';
 import { REALMS } from './realms';
 import type { ItemDef, ModifierKey, SkillActionDef, WeaponType } from './types';
 import { realmTitle } from '../data/realms';
@@ -187,6 +188,32 @@ export function highGear(): ItemDef[] {
   return HIGH_TIERS.flatMap((t) => [...weaponsFor(t), robeFor(t), charmFor(t), pillFor(t)]);
 }
 
+/** How many of a monster's part a piece asks for: two of an ordinary part, one of a boss's. */
+const PART_QTY = 2;
+const BOSS_PART_QTY = 1;
+
+/**
+ * Which monster parts each recipe of a tier asks for.
+ *
+ * A tier takes the parts of the hunting grounds that lead up to it: every high region whose first
+ * rank is at or below the tier's and above the tier before. Ordinary parts are dealt across the
+ * weapons, the robe and the pill so every one is wanted by something; a boss's part goes into the
+ * charm, the piece a cultivator wears longest. Dealt in a fixed order, so a recipe never changes
+ * between loads.
+ */
+export function partsForTier(tier: HighTier): Record<string, { itemId: string; qty: number }[]> {
+  const i = HIGH_TIERS.indexOf(tier);
+  const below = i > 0 ? HIGH_TIERS[i - 1].realm : -Infinity;
+  const regions = highRegionParts().filter((r) => r.floor <= tier.realm && r.floor > below);
+  const ordinary = regions.flatMap((r) => r.parts);
+  const bosses = regions.flatMap((r) => r.bossParts);
+  const takers = [...WEAPONS.map((w) => `forge_hg_${tier.realm}_${w.type}`), `forge_hg_${tier.realm}_robe`, `brew_hg_${tier.realm}_pill`];
+  const out: Record<string, { itemId: string; qty: number }[]> = {};
+  ordinary.forEach((itemId, k) => (out[takers[k % takers.length]] ??= []).push({ itemId, qty: PART_QTY }));
+  for (const itemId of bosses) (out[`forge_hg_${tier.realm}_charm`] ??= []).push({ itemId, qty: BOSS_PART_QTY });
+  return out;
+}
+
 /**
  * The recipes. Forging for what you hold and wear, alchemy for what you swallow.
  *
@@ -197,6 +224,7 @@ export function highRecipes(): SkillActionDef[] {
   const out: SkillActionDef[] = [];
 
   for (const tier of HIGH_TIERS) {
+    const parts = partsForTier(tier);
     const rare = { itemId: tier.rare, qty: tier.rareQty };
     const core = { itemId: tier.core, qty: tier.coreQty };
     const xp = Math.round(400 * Math.pow(1.5, HIGH_TIERS.indexOf(tier)));
@@ -211,7 +239,7 @@ export function highRecipes(): SkillActionDef[] {
         intervalSec: tier.secs,
         xp,
         realmReq: tier.realm,
-        inputs: [rare, core],
+        inputs: [rare, core, ...(parts[`forge_hg_${tier.realm}_${w.type}`] ?? [])],
         outputs: [{ itemId: `hg_${tier.realm}_${w.type}`, qty: 1 }],
       });
     }
@@ -225,7 +253,7 @@ export function highRecipes(): SkillActionDef[] {
       intervalSec: tier.secs,
       xp,
       realmReq: tier.realm,
-      inputs: [rare, { itemId: tier.core, qty: tier.coreQty + 2 }],
+      inputs: [rare, { itemId: tier.core, qty: tier.coreQty + 2 }, ...(parts[`forge_hg_${tier.realm}_robe`] ?? [])],
       outputs: [{ itemId: `hg_${tier.realm}_robe`, qty: 1 }],
     });
 
@@ -238,7 +266,7 @@ export function highRecipes(): SkillActionDef[] {
       intervalSec: Math.round(tier.secs * 1.4),
       xp: Math.round(xp * 1.4),
       realmReq: tier.realm,
-      inputs: [{ itemId: tier.rare, qty: tier.rareQty + 3 }, core],
+      inputs: [{ itemId: tier.rare, qty: tier.rareQty + 3 }, core, ...(parts[`forge_hg_${tier.realm}_charm`] ?? [])],
       outputs: [{ itemId: `hg_${tier.realm}_charm`, qty: 1 }],
     });
 
@@ -251,7 +279,7 @@ export function highRecipes(): SkillActionDef[] {
       intervalSec: Math.round(tier.secs * 0.6),
       xp: Math.round(xp * 0.8),
       realmReq: tier.realm,
-      inputs: [{ itemId: tier.rare, qty: 2 }, { itemId: tier.core, qty: 1 }],
+      inputs: [{ itemId: tier.rare, qty: 2 }, { itemId: tier.core, qty: 1 }, ...(parts[`brew_hg_${tier.realm}_pill`] ?? []).map((p) => ({ ...p, qty: 1 }))],
       outputs: [{ itemId: `hg_${tier.realm}_pill`, qty: 1 }],
     });
   }

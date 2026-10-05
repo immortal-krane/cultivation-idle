@@ -14,7 +14,7 @@ import { awayStory } from './systems/away';
 import { playerStats } from './stats';
 import { createCharacter, type CharacterOptions } from './systems/character';
 import { forceAdvance, guideQi, setPace, setRoute, tickCirculation, type GuideResult } from './systems/circulation';
-import { isPathAwakened, newCombatState, startDungeon, tickCombat } from './systems/combat';
+import { awakenByWeapon, isPathAwakened, learnAllReachedArts, learnReachedArts, newCombatState, startDungeon, tickCombat } from './systems/combat';
 import { attemptBreakthrough, tickCultivation, type BreakthroughOutcome } from './systems/cultivation';
 import { attemptDaoBreakthrough, attemptUniqueBreakthrough, takeUniqueDao, tickContemplation, tickDaos, tickUniqueComprehension, uniqueDaoDef } from './systems/dao';
 import { attemptBreach, cancelAssault, startAssault } from './systems/gates';
@@ -193,6 +193,8 @@ export class Game implements GameContext {
   static fromState(state: GameState, storageKey: string, now = Date.now()): Game {
     const game = new Game(state, storageKey);
     if (state.created) {
+      // Arts a save had earned but was never given, from before they arrived at a breakthrough.
+      learnAllReachedArts(game);
       game.catchUp(now);
       checkDailyReset(game, now);
       expireOpportunities(game, now);
@@ -1246,6 +1248,7 @@ export class Game implements GameContext {
 
   equip(itemId: string): void {
     equipItem(this, itemId);
+    awakenByWeapon(this, itemId);
     this.commit();
   }
 
@@ -1289,6 +1292,12 @@ export class Game implements GameContext {
       if (!t || t.path !== path || !p.learnedTechniques.includes(id)) return null;
       return pathLevel(this.state, path) >= t.pathLevel ? id : null;
     });
+    // A path taken up for the first time, or after a breakthrough, has arts already waiting.
+    for (const t of learnReachedArts(this.state, path)) {
+      this.log(`You work out ${t.name}.`, 'realm');
+      const free = p.loadout.indexOf(null);
+      if (free >= 0 && !p.loadout.includes(t.id)) p.loadout[free] = t.id;
+    }
     if (this.state.combat) this.state.combat.resource = 0;
     this.log(`You focus on ${PATHS[path].name}.`, 'info');
     this.commit();

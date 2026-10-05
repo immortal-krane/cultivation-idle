@@ -157,6 +157,52 @@ describe('a path teaches its own arts', () => {
   });
 });
 
+describe('every art of a path can be reached', () => {
+  // A player wrote in that the game was full of techniques with no way to get them. Two causes:
+  // arts arrived only on a path level-up, which a capped path never has again; and five weapon
+  // paths could only be awakened by choosing them at the start.
+
+  it('a path already at its cap still opens the arts of every rank it climbs to', () => {
+    const game = newGame('jian');
+    game.state.paths.jian.xp = 1e15;
+    game.state.player.realm = 9;
+    const reloaded = Game.fromState(game.state, 'test', game.state.lastUpdate);
+    const owed = TECHNIQUE_LIST.filter((t) => t.innate && t.path === 'jian' && (t.realm ?? 0) <= 9);
+    const missing = owed.filter((t) => !reloaded.state.player.learnedTechniques.includes(t.id)).map((t) => t.id);
+    expect(missing).toEqual([]);
+    // And none of the ranks above, which have not been reached.
+    expect(reloaded.state.player.learnedTechniques.some((id) => (TECHNIQUE_LIST.find((t) => t.id === id)?.realm ?? 0) > 9)).toBe(false);
+  });
+
+  it('a path never walked is left alone', () => {
+    const game = newGame('dao');
+    game.state.player.realm = 6;
+    const reloaded = Game.fromState(game.state, 'test', game.state.lastUpdate);
+    expect(reloaded.state.player.learnedTechniques.some((id) => TECHNIQUE_LIST.find((t) => t.id === id)?.path === 'jian')).toBe(false);
+  });
+
+  it('taking up a weapon of a path you never chose awakens it, and you can walk it', () => {
+    const game = newGame('jian');
+    game.state.bank.ash_shaft_spear = 1;
+    game.equip('ash_shaft_spear');
+    expect(game.state.player.learnedTechniques).toContain('art_coiling_dragon');
+    game.setActivePath('qiang');
+    expect(game.state.player.activePath).toBe('qiang');
+    expect(game.state.player.loadout).toContain('art_coiling_dragon');
+  });
+
+  it('every martial path can be awakened by a weapon a player can forge', () => {
+    for (const id of MARTIAL_PATHS) {
+      const game = newGame(id === 'jian' ? 'quan' : 'jian');
+      const weapon = PATHS[id].starterWeapon!;
+      game.state.bank[weapon] = 1;
+      game.equip(weapon);
+      game.setActivePath(id);
+      expect(game.state.player.activePath, `${id} could not be taken up`).toBe(id);
+    }
+  });
+});
+
 describe('migrating a character who was already walking a path', () => {
   function oldSave(path: string) {
     const raw = JSON.parse(JSON.stringify(createInitialState(1, 0))) as Record<string, unknown>;
