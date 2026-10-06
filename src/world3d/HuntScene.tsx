@@ -99,7 +99,7 @@ function FoeCard({ foe, walker, targeted }: { foe: Foe; walker: Walker; targeted
     const falling = foe.mode === 'dead' ? Math.max(0, foe.timer - (back - FALL_SEC)) / FALL_SEC : 1;
     g.visible = foe.mode !== 'dead' || falling > 0;
     if (!g.visible) return;
-    const y = walker.ground.height(foe.x, foe.z);
+    const y = walker.rough(foe.x, foe.z);
     g.position.set(foe.x, y - (1 - falling) * size.height * 0.5, foe.z);
     // Turned to face the camera, upright: a cut-out, not a sprite that tips over.
     g.rotation.y = Math.atan2(camera.position.x - foe.x, camera.position.z - foe.z);

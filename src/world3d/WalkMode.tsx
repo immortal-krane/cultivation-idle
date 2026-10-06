@@ -158,6 +158,16 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
   const [target, setTarget] = useState<{ uid: number; monsterId: string; hp: number; maxHp: number } | null>(null);
   const targetRef = useRef<Foe | null>(null);
   const [fought, setFought] = useState<string | null>(null);
+  // Said once, when the walk switches itself to the lighter drawing (smooth.ts).
+  const [eased, setEased] = useState<string | null>(null);
+  const easedOnce = useRef(false);
+  // The extra sharpness of a high-density screen, until the walk finds it cannot afford it.
+  const [sharp, setSharp] = useState(true);
+  useEffect(() => {
+    if (!eased) return;
+    const t = setTimeout(() => setEased(null), 7000);
+    return () => clearTimeout(t);
+  }, [eased]);
 
   // The game behind is out of reach while you walk (see TribulationScene for why this comes first).
   useEffect(() => {
@@ -481,7 +491,7 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
         {webgl ? (
           <Canvas
             camera={{ fov: 55, near: 0.1, far: 900 }}
-            dpr={light ? 1 : [1, 1.5]}
+            dpr={light || !sharp ? 1 : [1, 1.5]}
             gl={{ antialias: !light }}
             fallback={<NoWebgl />}
             onCreated={({ gl }) => {
@@ -498,6 +508,14 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
               worldSec={() => game.state.time.worldSec}
               weather={weather}
               light={light}
+              onSharpness={() => setSharp(false)}
+              onLighter={() => {
+                // Once a visit: a player who turns the full drawing back on has chosen it.
+                if (easedOnce.current) return;
+                easedOnce.current = true;
+                updateSettings({ lightWalk: true });
+                setEased('Drawing lighter to keep the walk smooth. The Lighter button turns it back.');
+              }}
               hunt={
                 <HuntScene
                   field={field}
@@ -571,7 +589,7 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
         </div>
       )}
       <p className="walk-hud walk-toast" role="status">
-        {fought ?? gathered ?? ''}
+        {fought ?? gathered ?? eased ?? ''}
       </p>
 
       {/* What a strike would land on: its name, its rank, what it has left. */}

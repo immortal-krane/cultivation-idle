@@ -90,7 +90,7 @@ export function PeopleScene({ site, npcs, props, walker, still, ramp, onNear }: 
 
       const g = groups.current[i];
       if (g) {
-        const y = walker.ground.height(p.x, p.z);
+        const y = walker.rough(p.x, p.z);
         // A model's walk carries its own bob.
         const bob = still || !moving || modelled.get(n.id) ? 0 : Math.abs(Math.sin(p.phase)) * 0.05;
         g.position.set(p.x, y + bob, p.z);

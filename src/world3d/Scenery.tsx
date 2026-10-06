@@ -6,6 +6,7 @@ import { DAY_REAL_SEC } from '../data/time';
 import { NO_INK_LAYER } from './InkPass';
 import type { LandProfile } from './regions';
 import { skyAt, tint } from './sky';
+import { nextEase, SETTLE_SEC, WINDOW_SEC } from './smooth';
 import { fbm, HALF } from './terrain';
 
 /**
@@ -71,7 +72,7 @@ const waterFragment = /* glsl */ `
 
 /**
  * A region's water, mirroring what stands round it. The reflection is the scene drawn again from
- * below, at half the screen's size, so it is skipped on the lighter setting and lava never has one.
+ * below, small and every other frame, and skipped on the lighter setting; lava never has one.
  */
 export function ReflectiveWater({ land }: { land: LandProfile }) {
   const size = useThree((st) => st.size);
@@ -99,11 +100,19 @@ export function ReflectiveWater({ land }: { land: LandProfile }) {
     r.position.y = land.waterLevel;
     // Out of the ink's depth pass, which would otherwise draw the reflection a second time.
     r.layers.set(NO_INK_LAYER);
+    // Mirrored every other frame: the reflection is the whole scene drawn again, and on rippled
+    // water a frame-old mirror cannot be told from a fresh one.
+    const mirror = r.onBeforeRender;
+    let frame = 0;
+    r.onBeforeRender = function (...args: Parameters<typeof mirror>) {
+      if ((frame++ & 1) === 0) mirror.apply(this, args);
+    };
     return r;
   }, [land]);
   useEffect(() => {
-    const w = Math.max(64, Math.round(size.width * dpr * 0.5));
-    const h = Math.max(64, Math.round(size.height * dpr * 0.5));
+    // A third of the screen's size: the ripples blur it anyway.
+    const w = Math.max(64, Math.round(size.width * dpr * 0.34));
+    const h = Math.max(64, Math.round(size.height * dpr * 0.34));
     water.getRenderTarget().setSize(w, h);
   }, [size, dpr, water]);
   useEffect(() => () => water.dispose(), [water]);
@@ -325,4 +334,35 @@ export function FarMountains({ land, worldSec }: { land: LandProfile; worldSec: 
       </mesh>
     </>
   );
+}
+
+// ── Keeping it smooth ────────────────────────────────────────────
+
+/**
+ * Watches the frames and, while they are slow, gives things up one at a time (smooth.ts): the
+ * extra sharpness, then the mirrored water, then the lighter drawing. Frames from a hidden tab or a
+ * stall longer than a quarter second are not counted, so a hitch is not mistaken for a slow machine.
+ */
+export function KeepSmooth({ light, reflecting, onSharpness, onReflections, onLighter }: { light: boolean; reflecting: boolean; onSharpness: () => void; onReflections: () => void; onLighter: () => void }) {
+  // The canvas's own pixel ratio is the walk's to set (WalkMode), or it would undo this.
+  const dpr = useThree((st) => st.viewport.dpr);
+  const watch = useRef({ age: 0, sum: 0, n: 0 });
+  useFrame((_, dt) => {
+    const w = watch.current;
+    if (document.hidden || dt > 0.25) return;
+    w.age += dt;
+    if (w.age < SETTLE_SEC) return;
+    w.sum += dt;
+    w.n += 1;
+    if (w.sum < WINDOW_SEC) return;
+    const ease = nextEase(w.sum / w.n, { dpr, reflecting, light });
+    w.sum = 0;
+    w.n = 0;
+    if (ease === 'sharpness') onSharpness();
+    else if (ease === 'reflections') onReflections();
+    else if (ease === 'lighter') onLighter();
+    // Each change takes a moment to show in the frames: judge again from a fresh start.
+    if (ease) w.age = SETTLE_SEC - 1;
+  });
+  return null;
 }

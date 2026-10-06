@@ -3474,6 +3474,13 @@ mode, in the game's own ink style rather than that one's pixel look.
   on every side, hazed towards the sky's colour.
 - **The sky**: clouds drift across it and take the hour's colour (white, gold and rose at dusk, a dim
   blue-grey at night), and a warm glow sits low on the horizon where the sun rises and sets.
+- **Kept smooth** (`smooth.ts`, `KeepSmooth`). The owner found the walk laggy. People, beasts and
+  every drop of weather now read the ground from a cached one-metre grid (`heightField` in
+  `walker.ts`) instead of working it out exactly, a storm having asked 2,600 times a frame; the
+  figure you steer still uses the exact ground. The mirror is drawn at a third of the screen's size,
+  every other frame. And the walk watches its own frames: while they stay slower than about forty a
+  second it gives up the extra sharpness, then the mirrored water, then switches to the lighter
+  drawing and says so, once a visit, so a player who turns the full drawing back on keeps it.
 - **A corner map**: the region's own map (it already existed, opened with M) now also sits small in
   the corner of the walk, with you and your heading on it; pressing it opens the full map. Rivers and
   lakes are on both, since both are painted from the land.

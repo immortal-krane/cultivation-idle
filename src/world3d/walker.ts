@@ -1,6 +1,6 @@
 import { cameraAt, clampOrbit, startAt, step, type Ground, type Held, type Mover, type Orbit } from './controller';
 import type { Site } from './site';
-import { heightAt, type Shaped } from './terrain';
+import { HALF, heightAt, type Shaped } from './terrain';
 import type { LandProfile } from './regions';
 
 /**
@@ -27,6 +27,40 @@ export function standHeight(site: Site, x: number, z: number): number {
   return h;
 }
 
+/**
+ * The ground's height, near enough, for everything but the figure you steer: the people, the
+ * beasts and every drop of rain, which ask for it thousands of times a frame. Kept on a one-metre
+ * grid, each point worked out the first time something stands near it and then remembered, and
+ * blended between the four around. The land is the same all visit, so nothing ever needs redoing.
+ * A storm was asking the exact height, rivers, roads and all, 2,600 times a frame.
+ */
+export function heightField(site: Site): (x: number, z: number) => number {
+  const STEP = 1;
+  const N = Math.ceil((HALF * 2) / STEP) + 1;
+  const grid = new Float32Array(N * N).fill(Number.NaN);
+  const at = (i: number, j: number) => {
+    const k = j * N + i;
+    let v = grid[k];
+    if (Number.isNaN(v)) {
+      v = standHeight(site, -HALF + i * STEP, -HALF + j * STEP);
+      grid[k] = v;
+    }
+    return v;
+  };
+  return (x, z) => {
+    const fx = (x + HALF) / STEP;
+    const fz = (z + HALF) / STEP;
+    const i = Math.floor(fx);
+    const j = Math.floor(fz);
+    if (i < 0 || j < 0 || i >= N - 1 || j >= N - 1) return standHeight(site, x, z);
+    const tx = fx - i;
+    const tz = fz - j;
+    const a = at(i, j) + (at(i + 1, j) - at(i, j)) * tx;
+    const b = at(i, j + 1) + (at(i + 1, j + 1) - at(i, j + 1)) * tx;
+    return a + (b - a) * tz;
+  };
+}
+
 export class Walker {
   readonly site: Site;
   readonly land: LandProfile & Shaped;
@@ -43,11 +77,15 @@ export class Walker {
   striking = 0;
   swings = 0;
 
+  /** The ground's height near enough for the people, beasts and weather (heightField); the figure uses `ground`. */
+  readonly rough: (x: number, z: number) => number;
+
   constructor(site: Site) {
     const land = site.land;
     this.site = site;
     this.land = land;
     this.ground = { height: (x, z) => standHeight(site, x, z), waterLevel: land.waterLevel, lava: land.lava, solids: site.solids };
+    this.rough = heightField(site);
     // You arrive outside the town's south gate, facing up its street.
     this.mover = { ...startAt(this.ground, site.spawn.x, site.spawn.z), facing: site.spawn.facing };
     this.orbit = { ...this.orbit, yaw: site.spawn.facing };

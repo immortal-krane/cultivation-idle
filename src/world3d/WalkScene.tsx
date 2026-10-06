@@ -14,7 +14,7 @@ import { ModelFigure } from './ModelFigure';
 import { modelFor } from './playerModel';
 import { skyAt, tint, type Weather } from './sky';
 import { WaterfallScene } from './WaterfallScene';
-import { Clouds, FarMountains, HorizonGlow, ReflectiveWater } from './Scenery';
+import { Clouds, FarMountains, HorizonGlow, KeepSmooth, ReflectiveWater } from './Scenery';
 import { WeatherScene } from './WeatherScene';
 import { LANDMARK_SIZE } from './wilds';
 import { inTheWay, TREE_BULK, type TreeBulk } from './clearView';
@@ -567,7 +567,7 @@ function Follow({ walker, still, onMove }: { walker: Walker; still: boolean; onM
   return null;
 }
 
-export function WalkScene({ walker, people, gender, still, ready, found, hunt, worldSec, weather, light, onMove, onNear }: {
+export function WalkScene({ walker, people, gender, still, ready, found, hunt, worldSec, weather, light, onMove, onNear, onSharpness, onLighter }: {
   walker: Walker;
   people: People;
   gender: 'male' | 'female';
@@ -584,7 +584,12 @@ export function WalkScene({ walker, people, gender, still, ready, found, hunt, w
   light: boolean;
   onMove?: (m: Mover) => void;
   onNear: (npc: Npc | null) => void;
+  /** Called when the walk has to give up sharpness, or switch to the lighter drawing, to stay smooth (smooth.ts). */
+  onSharpness?: () => void;
+  onLighter?: () => void;
 }) {
+  // Mirrored water, until the walk decides it cannot afford it (smooth.ts).
+  const [reflecting, setReflecting] = useState(true);
   const land = walker.land;
   const site = walker.site;
   // Nothing wild grows on a find, in front of a waystone, or through a landmark.
@@ -630,7 +635,8 @@ export function WalkScene({ walker, people, gender, still, ready, found, hunt, w
       <Clouds land={land} worldSec={worldSec} cover={light ? 0.6 : 1} />
       <Land land={land} ramp={ramp} />
       {/* Mirrored water costs a second drawing of the scene, so the lighter setting keeps it flat. */}
-      {land.lava || light ? <Water land={land} /> : <ReflectiveWater land={land} />}
+      {land.lava || light || !reflecting ? <Water land={land} /> : <ReflectiveWater land={land} />}
+      <KeepSmooth light={light} reflecting={!land.lava && !light && reflecting} onSharpness={() => onSharpness?.()} onReflections={() => setReflecting(false)} onLighter={() => onLighter?.()} />
       {tree && <Scattered geometry={tree} placed={trees} ramp={ramp} outline clearFor={walker} bulk={TREE_BULK[land.trees.kind]} still={still} />}
       <Scattered geometry={rock} placed={rocks} ramp={ramp} outline tallness={land.rocks.tall ? 2.6 : 1} />
       <SiteScene site={walker.site} ramp={ramp} />
@@ -639,7 +645,7 @@ export function WalkScene({ walker, people, gender, still, ready, found, hunt, w
       <PeopleScene site={walker.site} npcs={people.npcs} props={people.props} walker={walker} still={still} ramp={ramp} onNear={onNear} />
       <PlayerFigure walker={walker} gender={gender} still={still} ramp={ramp} />
       {site.fall && <WaterfallScene fall={site.fall} still={still} water={c.water} />}
-      <WeatherScene weather={light ? { ...weather, strength: weather.strength * 0.5 } : weather} still={still} fog={c.fog} ground={walker.ground.height} />
+      <WeatherScene weather={light ? { ...weather, strength: weather.strength * 0.5 } : weather} still={still} fog={c.fog} ground={walker.rough} />
       <Follow walker={walker} still={still} onMove={onMove} />
       {!light && <InkPass />}
     </>
