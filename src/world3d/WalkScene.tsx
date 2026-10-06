@@ -14,6 +14,7 @@ import { ModelFigure } from './ModelFigure';
 import { modelFor } from './playerModel';
 import { skyAt, tint, type Weather } from './sky';
 import { WaterfallScene } from './WaterfallScene';
+import { Clouds, FarMountains, HorizonGlow, ReflectiveWater } from './Scenery';
 import { WeatherScene } from './WeatherScene';
 import { LANDMARK_SIZE } from './wilds';
 import { inTheWay, TREE_BULK, type TreeBulk } from './clearView';
@@ -624,8 +625,12 @@ export function WalkScene({ walker, people, gender, still, ready, found, hunt, w
       <DayLight land={land} worldSec={worldSec} storm={weather.kind === 'storm'} still={still} sky={skyMaterial} />
       <Sky land={land} material={skyMaterial} />
       <Stars land={land} worldSec={worldSec} />
+      <FarMountains land={land} worldSec={worldSec} />
+      <HorizonGlow land={land} worldSec={worldSec} />
+      <Clouds land={land} worldSec={worldSec} cover={light ? 0.6 : 1} />
       <Land land={land} ramp={ramp} />
-      <Water land={land} />
+      {/* Mirrored water costs a second drawing of the scene, so the lighter setting keeps it flat. */}
+      {land.lava || light ? <Water land={land} /> : <ReflectiveWater land={land} />}
       {tree && <Scattered geometry={tree} placed={trees} ramp={ramp} outline clearFor={walker} bulk={TREE_BULK[land.trees.kind]} still={still} />}
       <Scattered geometry={rock} placed={rocks} ramp={ramp} outline tallness={land.rocks.tall ? 2.6 : 1} />
       <SiteScene site={walker.site} ramp={ramp} />

@@ -2,8 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { REGION_MAP, REGION_MAP_BY_ID } from '../data/map';
 import { SETTLEMENT_BY_REGION } from '../data/settlements';
 import { angleDelta, inside, pushOut, step, type Ground, type Held, type Solid } from './controller';
-import { siteFor, type Piece } from './site';
+import { siteFor, type Piece, type Site } from './site';
 import { alongSegment, heightAt, slopeAt, WALK_RADIUS } from './terrain';
+
+/** Within a deck's footprint: a pier, or a bridge (water.ts), where you stand above the ground. */
+function onDeck(site: Site, x: number, z: number, margin = 2): boolean {
+  return site.decks.some((d) => {
+    const c = Math.cos(d.rot);
+    const s = Math.sin(d.rot);
+    return Math.abs((x - d.x) * c - (z - d.z) * s) <= d.hw + margin && Math.abs((x - d.x) * s + (z - d.z) * c) <= d.hd + margin;
+  });
+}
 
 /** The layout of every region (site.ts), checked as a place somebody has to walk through. */
 
@@ -122,11 +131,13 @@ describe.each(REGIONS)('%s', (id) => {
     for (const r of site.land.roads ?? []) {
       const len = Math.hypot(r.b.x - r.a.x, r.b.z - r.a.z);
       expect(Math.abs(r.b.h - r.a.h) / len).toBeLessThan(0.4);
-      // And the ground along it really is the road's grade.
+      // And the ground along it really is the road's grade, except where a bridge carries it over
+      // a river: there the ground under it is the river's bank, and you walk on the deck.
       for (let t = 0.1; t < 0.95; t += 0.2) {
         const x = r.a.x + (r.b.x - r.a.x) * t;
         const z = r.a.z + (r.b.z - r.a.z) * t;
         expect(alongSegment(x, z, r.a, r.b).d).toBeLessThan(1e-6);
+        if (onDeck(site, x, z)) continue;
         expect(slopeAt(site.land, x, z)).toBeLessThan(0.6);
       }
     }

@@ -4,6 +4,7 @@ import { REGION_MAP, REGION_MAP_BY_ID } from '../data/map';
 import { REGION_POS } from '../data/worldMap';
 import { angleDelta, inside } from './controller';
 import { siteFor, TOWN_RADIUS, type Site } from './site';
+import { standHeight } from './walker';
 import { alongSegment, heightAt, slopeAt, WALK_RADIUS } from './terrain';
 import { GROUND_RADIUS } from '../data/hunt';
 import { FALLS, groundsOf, LANDMARK_SIZE, WAYSTONE_RADIUS } from './wilds';
@@ -24,7 +25,8 @@ function reachable(site: Site): (x: number, z: number) => boolean {
     const x = i * STEP;
     const z = j * STEP;
     if (Math.hypot(x, z) > WALK_RADIUS) return false;
-    if (site.land.lava && heightAt(site.land, x, z) < site.land.waterLevel + 0.1) return false;
+    // Lava stops you, unless a bridge carries you over it.
+    if (site.land.lava && standHeight(site, x, z) < site.land.waterLevel + 0.1) return false;
     return !inside(x, z, site.solids);
   };
   const seen = new Set<number>();
@@ -74,20 +76,28 @@ describe.each(REGIONS)('%s', (id) => {
     it('runs every road from the town to its waystone with nothing standing in it', () => {
       const R = site.town ? TOWN_RADIUS[site.town.tier] : 14;
       for (const w of site.waystones) {
-        const along = (site.land.roads ?? []).filter((r) => Math.abs(angleDelta(Math.atan2(r.b.x, r.b.z), w.bearing)) < 0.02);
+        // A road winds, so it is followed back from the stone rather than looked for on a bearing:
+        // its last length ends just past the stone, and each length begins where the one before ended.
+        const roads = site.land.roads ?? [];
+        const end = { x: Math.sin(w.bearing) * (WAYSTONE_RADIUS + 2), z: Math.cos(w.bearing) * (WAYSTONE_RADIUS + 2) };
+        const along: typeof roads = [];
+        let at: typeof roads[number] | undefined = roads.find((r) => Math.hypot(r.b.x - end.x, r.b.z - end.z) < 1e-6);
+        while (at && along.length < 200) {
+          along.unshift(at);
+          const head = at.a;
+          at = roads.find((r) => Math.hypot(r.b.x - head.x, r.b.z - head.z) < 1e-6);
+        }
         expect(along.length, `the road to ${w.to}`).toBeGreaterThan(3);
         // Unbroken, from just outside the town to the stone.
-        along.sort((a, b) => Math.hypot(a.a.x, a.a.z) - Math.hypot(b.a.x, b.a.z));
         expect(Math.hypot(along[0].a.x, along[0].a.z)).toBeLessThan((R + 1) * Math.SQRT2 + 5);
-        for (let i = 1; i < along.length; i++) expect(Math.hypot(along[i].a.x - along[i - 1].b.x, along[i].a.z - along[i - 1].b.z)).toBeLessThan(1e-6);
         expect(Math.hypot(along.at(-1)!.b.x, along.at(-1)!.b.z)).toBeGreaterThan(WAYSTONE_RADIUS);
         for (const r of along) {
           for (let t = 0; t <= 1; t += 0.1) {
             const x = r.a.x + (r.b.x - r.a.x) * t;
             const z = r.a.z + (r.b.z - r.a.z) * t;
             expect(inside(x, z, site.solids), `something stands in the road to ${w.to} at ${x.toFixed(0)}, ${z.toFixed(0)}`).toBe(false);
-            // A causeway over water, never a ford through lava.
-            expect(heightAt(site.land, x, z)).toBeGreaterThan(site.land.waterLevel + 0.2);
+            // A causeway or a bridge over water, never a ford through lava.
+            expect(standHeight(site, x, z)).toBeGreaterThan(site.land.waterLevel + 0.2);
           }
         }
         expect(canReach(w.x, w.z), `the waystone to ${w.to} cannot be reached`).toBe(true);

@@ -4,7 +4,8 @@ import { SECT_BY_ID } from '../data/sects';
 import { SETTLEMENT_BY_REGION, type SettlementDef, type VenueKind } from '../data/settlements';
 import type { Solid } from './controller';
 import { landFor, type LandProfile } from './regions';
-import { alongSegment, baseHeight, CLEARING, clearingHeight, heightAt, type Pad, type Road, type Shaped } from './terrain';
+import { alongSegment, baseHeight, CLEARING, clearingHeight, heightAt, type Lake, type Pad, type River, type Road, type Shaped } from './terrain';
+import { bridgeRoads, layLake, layRiver, roadKeep } from './water';
 import { GROUND_RADIUS } from '../data/hunt';
 import { fallFor, groundsOf, groundSpot, LANDMARK_SIZE, landmarksOf, landmarkSpot, placeSecrets, placeSpots, roadOut, WAYSTONE_RADIUS, wayBearings, type Fall, type GatherSpot, type GroundSpot, type Keep, type LandmarkSpot, type SecretSpot, type Waystone } from './wilds';
 
@@ -38,6 +39,8 @@ export type PieceKind =
   /** The wilds (M19.5): a waystone at the end of a road out, and the landmarks. */
   | 'waystone' | 'stele' | 'splitStone' | 'oldTree' | 'deadTree' | 'ruin' | 'statue' | 'stones' | 'pool' | 'crater'
   | 'swords' | 'jaw' | 'tideBell' | 'furnace' | 'tallBanner'
+  /** A stone bridge carrying a road over a river (water.ts). */
+  | 'bridge'
   /** Solid but not drawn: the feet of a gate's pillars, a gatehouse's towers, drawn by their gate. */
   | 'post';
 
@@ -73,6 +76,8 @@ export interface Piece {
   stilts?: boolean;
   /** The landmark it is (data/explore.ts), where one kind is drawn differently for each. */
   mark?: string;
+  /** A bridge's deck height, which the land under it does not decide. */
+  top?: number;
   solid: boolean;
 }
 
@@ -454,10 +459,13 @@ export function siteFor(regionId: string): Site {
     places.push({ name: 'Wayside Shrine', x: -6, z: -4, r: 5 });
   }
 
+  const rivers: River[] = [];
+  const lakes: Lake[] = [];
+
   // The wilds (M19.5). First the roads out, each from the edge of the town to a waystone, because
   // everything else keeps off the roads.
   const regionOf = (id: string) => REGIONS.find((r) => r.id === id)?.name ?? id;
-  const shapedSoFar = (): LandProfile & Shaped => ({ ...land, pads, roads });
+  const shapedSoFar = (): LandProfile & Shaped => ({ ...land, rivers, lakes, pads, roads });
   const waystones: Waystone[] = [];
   for (const w of wayBearings(regionId)) {
     // From just outside the town: a city's walls are square, so a road leaving by a corner starts
@@ -472,6 +480,36 @@ export function siteFor(regionId: string): Site {
     waystones.push({ to: w.to, x, z, r: 4.5, bearing: w.bearing });
     places.push({ name: `The road to ${regionOf(w.to)}`, x, z, r: 7 });
   }
+  // The river, and its lake, once the roads are down: clear of the town, the sect, the harbour,
+  // where you arrive and the waystones, crossing each road it meets squarely and never running
+  // along one (water.ts).
+  const waterKeep: Keep[] = [
+    ...pads.map((p) => ({ x: p.x, z: p.z, r: p.r + (p.falloff ?? 10) })),
+    ...decks.map((d) => ({ x: d.x, z: d.z, r: d.hd + 10 })),
+    ...waystones.map((w) => ({ x: w.x, z: w.z, r: 10 })),
+    { x: 0, z: spawnZ, r: 14 },
+  ];
+  const river = layRiver(regionId, land, waterKeep, roads);
+  if (river) {
+    rivers.push(river);
+    const lake = layLake(regionId, land, river, [...waterKeep, ...roadKeep(roads)]);
+    if (lake) lakes.push(lake);
+  }
+
+  // Bridges where the roads cross the river. Lava cannot be waded, so a lava river nobody's road
+  // crosses would cut the land in two: there is no river then, rather than a far bank out of reach.
+  const bridged = bridgeRoads(roads, rivers, land.waterLevel);
+  if (land.lava && !bridged.bridges.length) {
+    rivers.length = 0;
+    lakes.length = 0;
+  } else {
+    roads.splice(0, roads.length, ...bridged.roads);
+    for (const b of bridged.bridges) {
+      decks.push({ x: b.x, z: b.z, hw: b.width / 2, hd: b.half + 1, rot: b.rot, h: b.h });
+      pieces.push(piece('bridge', b.x, b.z, b.rot, b.width, (b.half + 1) * 2, style, { solid: false, top: b.h }));
+    }
+  }
+
   // The battlefield's swords and banners are older than its roads: none stand in one.
   for (let i = pieces.length - 1; i >= 0; i--) {
     const p = pieces[i];
@@ -482,6 +520,7 @@ export function siteFor(regionId: string): Site {
   const landmarks: LandmarkSpot[] = [];
   const keep = (): Keep[] => [
     ...landmarks.map((l) => ({ x: l.x, z: l.z, r: LANDMARK_SIZE[l.kind] + 22 })),
+    ...bridged.bridges.map((b) => ({ x: b.x, z: b.z, r: b.half + 6 })),
     ...waystones.map((w) => ({ x: w.x, z: w.z, r: 10 })),
     { x: 0, z: spawnZ, r: 20 },
   ];
@@ -527,8 +566,8 @@ export function siteFor(regionId: string): Site {
     if (p.kind === 'hall' && p.label && sect) doors.push({ ...inFront(p.d / 2 + 1.6), r: 2.6, sect: sect.id, name: `the ${p.label}` });
   }
   if (town?.venues.includes('market')) doors.push({ x: 0, z: 0, r: town.tier === 'village' ? 3.5 : 3, venue: 'market', name: `${town.name} Market` });
-  const shaped: LandProfile & Shaped = { ...land, pads, roads };
-  for (const p of pieces) p.y = p.kind === 'pier' ? decks[0].h - 0.5 : heightAt(shaped, p.x, p.z);
+  const shaped: LandProfile & Shaped = { ...land, rivers, lakes, pads, roads };
+  for (const p of pieces) p.y = p.kind === 'pier' ? decks[0].h - 0.5 : p.kind === 'bridge' ? p.top! - 0.35 : heightAt(shaped, p.x, p.z);
   const solids = pieces.filter((p) => p.solid).map(footprint);
   // Last, what is found out in the wilds, on the land as it now is.
   const around: Keep[] = [

@@ -1,5 +1,5 @@
 import { Canvas } from '@react-three/fiber';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MONSTERS } from '../data/combat';
 import { SECRET_BY_ID } from '../data/explore';
@@ -25,7 +25,7 @@ import { fmtInt } from '../ui/format';
 import { useDialogFocus } from '../ui/useDialogFocus';
 import { useGame } from '../ui/useGame';
 import { inside as inWall, type Mover } from './controller';
-import { LandmarkCard, RegionMapSheet, SecretSheet, WaystoneSheet } from './ExploreSheets';
+import { LandmarkCard, MiniMap, RegionMapSheet, SecretSheet, WaystoneSheet } from './ExploreSheets';
 import { SEARCH_VERB } from './finds';
 import type { Foe, HerdEvent } from './herd';
 import { HuntField } from './hunting';
@@ -131,6 +131,8 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
   const [reading, setReading] = useState<Waystone | null>(null);
   const [opened, setOpened] = useState<string | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
+  // The corner map reads where you are a few times a second (ExploreSheets.tsx, MiniMap).
+  const readMover = useCallback(() => walker.mover, [walker]);
   const [landmark, setLandmark] = useState<string | null>(null);
   const [gathering, setGathering] = useState<GatherSpot | null>(null);
   const [gathered, setGathered] = useState<string | null>(null);
@@ -589,6 +591,7 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
       {landmark && <LandmarkCard id={landmark} onClose={() => setLandmark(null)} />}
       {reading && <WaystoneSheet way={reading} onClose={() => setReading(null)} onSetOut={onLeave} />}
       {opened && <SecretSheet id={opened} onClose={() => setOpened(null)} />}
+      {!mapOpen && !busy && <MiniMap site={site} mover={readMover} onOpen={() => setMapOpen(true)} />}
       {mapOpen && <RegionMapSheet site={site} me={walker.mover} onClose={() => setMapOpen(false)} />}
 
       {talking && (

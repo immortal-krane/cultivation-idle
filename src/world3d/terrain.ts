@@ -22,6 +22,8 @@ export const WALK_RADIUS = 130;
 export const CLEARING = 16;
 /** How much higher the mountains at the edge stand than the land inside them. */
 const RIM = 48;
+/** How far, in metres, the hills' noise is pushed about by its warp (baseHeight). */
+const WARP = 46;
 
 function hash(ix: number, iz: number, seed: number): number {
   let h = Math.imul(ix, 374761393) ^ Math.imul(iz, 668265263) ^ Math.imul(seed, 1442695041);
@@ -87,15 +89,71 @@ export interface Road {
   width: number;
 }
 
-/** The land shaped by what stands on it (site.ts): its pads, then its roads over them. */
+/**
+ * A river: a channel cut below the water line along a winding line, so the region's own water (or
+ * lava) fills it. Laid by the site (water.ts), clear of the town and the sect.
+ */
+export interface River {
+  pts: { x: number; z: number }[];
+  /** Half the width of its bed, and how far its banks run up to the land, in metres. */
+  hw: number;
+  bank: number;
+  /** The height of its bed. */
+  bed: number;
+  /** Its bounds, widened by its banks, so most of the land can skip it at once. */
+  box: { x0: number; x1: number; z0: number; z1: number };
+}
+
+/** A lake: a round basin cut below the water line. */
+export interface Lake {
+  x: number;
+  z: number;
+  r: number;
+  bank: number;
+  bed: number;
+}
+
+/** The land shaped by what stands on it (site.ts): its rivers and lakes, its pads, then its roads over them. */
 export interface Shaped {
+  rivers?: River[];
+  lakes?: Lake[];
   pads?: Pad[];
   roads?: Road[];
+}
+
+/**
+ * How far into open water a point is: 1 in a river's bed or a lake, easing to 0 at the top of their
+ * banks, and the bed's height there.
+ */
+export function wetness(land: Shaped, x: number, z: number): { w: number; bed: number } {
+  let w = 0;
+  let bed = 0;
+  for (const r of land.rivers ?? []) {
+    if (x < r.box.x0 || x > r.box.x1 || z < r.box.z0 || z > r.box.z1) continue;
+    let d = Infinity;
+    for (let i = 0; i < r.pts.length - 1; i++) d = Math.min(d, alongSegment(x, z, r.pts[i], r.pts[i + 1]).d);
+    const k = 1 - smoothstep(r.hw, r.hw + r.bank, d);
+    if (k > w) {
+      w = k;
+      bed = r.bed;
+    }
+  }
+  for (const l of land.lakes ?? []) {
+    const k = 1 - smoothstep(l.r, l.r + l.bank, Math.hypot(x - l.x, z - l.z));
+    if (k > w) {
+      w = k;
+      bed = l.bed;
+    }
+  }
+  return { w, bed };
 }
 
 /** The ground's height at (x, z), in metres: the land, then anything built on it. */
 export function heightAt(land: LandProfile & Shaped, x: number, z: number): number {
   let h = baseHeight(land, x, z);
+  // Rivers and lakes first, so a town or a landmark's level ground can still stand by the water.
+  const wet = wetness(land, x, z);
+  if (wet.w > 0 && h > wet.bed) h += (wet.bed - h) * wet.w;
   for (const p of land.pads ?? []) {
     const d = Math.hypot(x - p.x, z - p.z);
     const w = 1 - smoothstep(p.r, p.r + (p.falloff ?? 10), d);
@@ -103,7 +161,8 @@ export function heightAt(land: LandProfile & Shaped, x: number, z: number): numb
   }
   for (const r of land.roads ?? []) {
     const { t, d } = alongSegment(x, z, r.a, r.b);
-    const w = 1 - smoothstep(r.width / 2, r.width / 2 + 4, d);
+    // A road does not dam a river: where it crosses one, a bridge carries it (water.ts).
+    const w = (1 - smoothstep(r.width / 2, r.width / 2 + 4, d)) * (1 - wet.w);
     if (w > 0) h += (r.a.h + (r.b.h - r.a.h) * t - h) * w;
   }
   return h;
@@ -123,7 +182,11 @@ export function baseHeight(land: LandProfile, x: number, z: number): number {
   // Fractal noise bunches between 0.3 and 0.7 (measured over every region), which made shallow,
   // samey land with no water in it at all. Stretched to fill 0..1, then bent so the low ground
   // is broad and the high ground rarer.
-  const n = Math.min(1, Math.max(0, (fbm(x * land.scale, z * land.scale, land.seed) - 0.3) / 0.45));
+  // The noise is sampled through a gentle warp of itself, so ridges bend and valleys wander the way
+  // land worn by water does, instead of sitting in the round blobs plain noise makes.
+  const wx = x + (fbm(x * 0.012, z * 0.012, land.seed + 211) - 0.5) * WARP;
+  const wz = z + (fbm(x * 0.012, z * 0.012, land.seed + 223) - 0.5) * WARP;
+  const n = Math.min(1, Math.max(0, (fbm(wx * land.scale, wz * land.scale, land.seed) - 0.3) / 0.45));
   let h = land.amp * Math.pow(n, 1.3);
   if (land.terrace > 0) {
     const q = h / land.terrace;

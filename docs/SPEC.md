@@ -3453,6 +3453,31 @@ row of realm, life and hours played, with no identifier of any kind (a lasting i
 for statistics would need an EU consent prompt). `src/platform/playStats.ts`,
 `supabase/migrations/003_play_stats.sql` (the owner runs it in the Supabase SQL editor). Web only.
 
+## The land, made more real (2026-10-07)
+
+After seeing a 3D world built in one HTML file, the owner asked for four things from it in the walk
+mode, in the game's own ink style rather than that one's pixel look.
+
+- **Rivers and lakes** (`src/world3d/water.ts`). Each region has a river, laid after its roads: in
+  through a gorge in the rim, winding across, clear of the town, the sect, the harbour and the
+  waystones, crossing a road only squarely and never running along one. Most have a lake on it.
+  They are channels cut below the water line (`wetness` in `terrain.ts`), so the region's water
+  fills them. A road does not dam one: a stone **bridge** (`bridge` piece, a deck in `site.decks`)
+  carries it over, with ramps graded like a road. The Ember Wastes would have a lava river, but none
+  of the seeds it tries is crossed by a road, and a lava river nobody can cross would cut the land
+  in two, so for now it has none.
+- **Water that reflects** (`ReflectiveWater` in `Scenery.tsx`): the sky, hills and trees mirrored,
+  rippling, with more sky in it the lower you look across it. It draws the scene a second time at
+  half size, so the lighter setting (phones) keeps the flat water, and lava never reflects.
+- **Better land.** The hills' noise is domain-warped, so ridges bend and valleys wander; roads out
+  wind in a gentle S between town and waystone; and two ranges of far mountains stand beyond the rim
+  on every side, hazed towards the sky's colour.
+- **The sky**: clouds drift across it and take the hour's colour (white, gold and rose at dusk, a dim
+  blue-grey at night), and a warm glow sits low on the horizon where the sun rises and sets.
+- **A corner map**: the region's own map (it already existed, opened with M) now also sits small in
+  the corner of the walk, with you and your heading on it; pressing it opens the full map. Rivers and
+  lakes are on both, since both are painted from the land.
+
 ## Deploying Ascendant Dao (web + phone)
 
 

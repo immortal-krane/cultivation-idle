@@ -212,6 +212,46 @@ function pier(out: Out, p: Piece) {
   for (let z = -p.d / 2 + 1; z < p.d / 2; z += 3) for (const x of [-p.w / 2 + 0.2, p.w / 2 - 0.2]) body.cylinder(0.16, 0.16, 3, '#4a3626', x, -1.3, z, 6);
 }
 
+/**
+ * A stone bridge: one body of masonry with a broad arch cut through it over the water, footed in
+ * each bank, a deck on top and parapets either side, as the old bridges over the valley rivers are.
+ */
+function bridge(out: Out, p: Piece, water: number) {
+  const { body } = out;
+  const stone = p.style.base;
+  const dark = darker(stone);
+  // From the deck's underside down past the water, and the arch's mouth across most of the span.
+  const deck = 0;
+  const foot = water - p.y - 2.4;
+  const half = p.d / 2;
+  const mouth = Math.max(2, half - 2.2);
+  const rise = Math.max(1, deck - 0.45 - (water - p.y));
+  const face = new THREE.Shape();
+  face.moveTo(-half, foot);
+  face.lineTo(half, foot);
+  face.lineTo(half, deck);
+  face.lineTo(-half, deck);
+  face.closePath();
+  const arch = new THREE.Path();
+  arch.moveTo(-mouth, foot);
+  // Half an ellipse, from one bank's footing up to the crown just under the deck and down again.
+  arch.absellipse(0, water - p.y - 0.2, mouth, rise, Math.PI, 0, true);
+  arch.lineTo(mouth, foot);
+  arch.closePath();
+  face.holes.push(arch);
+  const g = new THREE.ExtrudeGeometry(face, { depth: p.w - 0.2, bevelEnabled: false, curveSegments: 18 });
+  // The face is drawn along the bridge; it is carried across it.
+  g.rotateY(-Math.PI / 2);
+  g.translate((p.w - 0.2) / 2, 0, 0);
+  g.computeVertexNormals();
+  body.add(g, dark);
+  body.box(p.w, 0.35, p.d, stone, 0, 0.175, 0);
+  for (const side of [-1, 1]) {
+    body.box(0.3, 0.65, p.d, dark, side * (p.w / 2 - 0.15), 0.67, 0);
+    for (const end of [-1, 1]) body.box(0.45, 0.95, 0.45, dark, side * (p.w / 2 - 0.15), 0.8, end * (half - 0.25));
+  }
+}
+
 function boat(out: Out, p: Piece, water: number) {
   const { body } = out;
   const y = water - p.y - 0.25;
@@ -571,6 +611,7 @@ export function buildSite(site: Site, elsewhere: (p: Piece) => boolean = () => f
       case 'lantern': lantern(out, p); break;
       case 'pier': pier(out, p); break;
       case 'boat': boat(out, p, site.land.waterLevel); break;
+      case 'bridge': bridge(out, p, site.land.waterLevel); break;
       case 'chimney': chimney(out, p); break;
       case 'shrine': shrine(out, p); break;
       case 'sword': sword(out); break;

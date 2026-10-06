@@ -129,9 +129,11 @@ describe('walking', () => {
   it('wades through water at half speed, and cannot walk into lava', () => {
     const land = LAND.azureFoothills;
     const g = ground('azureFoothills');
-    // Find a spot of deep water.
+    // Find a spot of deep water, deep for a few steps in every direction, so half a second of
+    // walking does not carry the figure out onto the bank.
+    const deep = (x: number, z: number) => heightAt(land, x, z) < land.waterLevel - 1;
     let wet: { x: number; z: number } | null = null;
-    for (let x = -90; x < 90 && !wet; x += 1) for (let z = -90; z < 90 && !wet; z += 1) if (heightAt(land, x, z) < land.waterLevel - 1) wet = { x, z };
+    for (let x = -90; x < 90 && !wet; x += 1) for (let z = -90; z < 90 && !wet; z += 1) if ([[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4]].every(([dx, dz]) => deep(x + dx, z + dz))) wet = { x, z };
     expect(wet).not.toBeNull();
     const m = hold({ ...startAt(g, wet!.x, wet!.z), y: heightAt(land, wet!.x, wet!.z) }, { ...still, forward: 1 }, 0.5, g);
     expect(Math.hypot(m.vx, m.vz)).toBeLessThan(WALK * 0.6);

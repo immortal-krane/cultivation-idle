@@ -33,6 +33,8 @@ const ROAD_SPREAD = 0.62;
 const ROAD_WIDTH = 3.2;
 /** The steepest a road out climbs: rise over run. */
 const MAX_GRADE = 0.28;
+/** How far a road out bends from its straight line, in radians at its widest. */
+const ROAD_WIND = 0.16;
 
 export interface Waystone {
   /** The region it leads to. */
@@ -133,7 +135,15 @@ export function wayBearings(regionId: string): { to: string; bearing: number }[]
  * rides just above any water it crosses, as a causeway.
  */
 export function roadOut(land: LandProfile & Shaped, from: number, bearing: number, to: number): Road[] {
-  const at = (r: number) => ({ x: Math.sin(bearing) * r, z: Math.cos(bearing) * r });
+  // A road winds: a long, gentle bend each way between the town and its waystone, as roads do that
+  // follow the land rather than a ruler. Straight at both ends, so it still leaves the gate and
+  // arrives at the waystone head on. Which way it bends is the bearing's own, so it never changes.
+  const sway = (Math.sin(bearing * 7.31 + land.seed) > 0 ? 1 : -1) * ROAD_WIND;
+  const at = (r: number) => {
+    const k = (r - from) / Math.max(1, to - from);
+    const b = bearing + Math.sin(Math.PI * k) * Math.sin(Math.PI * 2 * k) * sway;
+    return { x: Math.sin(b) * r, z: Math.cos(b) * r };
+  };
   const rs: number[] = [];
   for (let r = from; r < to; r += 10) rs.push(r);
   rs.push(to);

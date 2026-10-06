@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { DAOS } from '../data/daos';
 import { LANDMARK_BY_ID, SECRET_BY_ID, SECRETS } from '../data/explore';
 import { MONSTERS } from '../data/combat';
@@ -153,6 +153,46 @@ function paintLand(site: Site): string {
  * question mark until then), the secrets you have found, the gathering spots, and you. Everything on
  * it is also written out beside it, for anybody who cannot see the picture.
  */
+/**
+ * The small map in the corner of the walk: the land, its roads, the landmarks you have found, and
+ * you, with the way you face. Read off the walker a few times a second rather than every frame, as
+ * a glance at a map does not need to be smoother than that. Opens the full map when pressed.
+ */
+export function MiniMap({ site, mover, onOpen }: { site: Site; mover: () => Mover; onOpen: () => void }) {
+  const s = useGame().state;
+  const bg = useMemo(() => paintLand(site), [site]);
+  const [me, setMe] = useState(() => mover());
+  useEffect(() => {
+    const t = setInterval(() => setMe({ ...mover() }), 250);
+    return () => clearInterval(t);
+  }, [mover]);
+  const R = WALK_RADIUS;
+  const facing = (me.facing * 180) / Math.PI;
+  return (
+    <button className="walk-minimap" onClick={onOpen} aria-label="Map of the region: open the full map">
+      <svg viewBox={`${-R} ${-R} ${R * 2} ${R * 2}`} aria-hidden="true">
+        <clipPath id="walk-minimap-clip">
+          <circle r={R} />
+        </clipPath>
+        <g clipPath="url(#walk-minimap-clip)">
+          {bg && <image href={bg} x={-R} y={-R} width={R * 2} height={R * 2} preserveAspectRatio="none" />}
+          {(site.land.roads ?? []).map((r, i) => (
+            <line key={i} x1={r.a.x} y1={r.a.z} x2={r.b.x} y2={r.b.z} stroke="#e8dcb8" strokeWidth={r.width * 1.4} strokeLinecap="round" opacity={0.8} />
+          ))}
+          {site.town && <rect x={-16} y={-16} width={32} height={32} rx={3} fill="#2a2420" stroke="#e8c870" strokeWidth={3} />}
+          {site.landmarks.map((l) => (
+            <circle key={l.id} cx={l.x} cy={l.z} r={8} fill={hasFoundLandmark(s, l.id) ? '#e8c870' : '#1a1614'} stroke="#e8c870" strokeWidth={2.5} />
+          ))}
+        </g>
+        <circle r={R - 1} fill="none" stroke="#0b0d0e" strokeWidth={5} />
+        <g transform={`translate(${me.x} ${me.z}) rotate(${-facing})`}>
+          <path d="M0 14 L10 -10 L0 -4 L-10 -10 Z" fill="#6ae0a0" stroke="#0b0d0e" strokeWidth={2.5} />
+        </g>
+      </svg>
+    </button>
+  );
+}
+
 export function RegionMapSheet({ site, me, onClose }: { site: Site; me: Mover; onClose: () => void }) {
   const game = useGame();
   const s = game.state;
