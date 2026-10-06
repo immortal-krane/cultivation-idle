@@ -69,13 +69,25 @@ async function createCharacter(page: Page) {
   await dismissReveal(page);
 }
 
-/** Step past a "a door opens" card, if one is up. */
+/**
+ * Step past a "a door opens" card, and the story's opening chapters, if any are up. The first story
+ * window is audited: it is the first thing a new player reads after the tour.
+ */
 async function dismissReveal(page: Page) {
   const reveal = page.getByRole('dialog');
-  for (let i = 0; i < 4 && (await reveal.isVisible().catch(() => false)); i++) {
-    const go = reveal.getByRole('button', { name: /^(Understood|Go to )/ });
+  let auditedStory = false;
+  // Give the first tick a moment to queue the story's opening.
+  await page.waitForTimeout(1500);
+  for (let i = 0; i < 8 && (await reveal.isVisible().catch(() => false)); i++) {
+    const go = reveal.getByRole('button', { name: /^(Understood|Go to |Continue$)/ });
     if (!(await go.isVisible().catch(() => false))) break;
+    if (!auditedStory && (await reveal.locator('.story').isVisible().catch(() => false))) {
+      await audit(page, 'story window');
+      auditedStory = true;
+    }
     await go.click();
+    // The next chapter is queued on the game's next tick, a moment after this one closes.
+    await page.waitForTimeout(1500);
   }
 }
 

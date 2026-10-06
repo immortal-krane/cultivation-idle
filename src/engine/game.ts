@@ -15,6 +15,7 @@ import { playerStats } from './stats';
 import { createCharacter, type CharacterOptions } from './systems/character';
 import { forceAdvance, guideQi, setPace, setRoute, tickCirculation, type GuideResult } from './systems/circulation';
 import { tradeWithFriend } from './systems/friendship';
+import { chooseBeat, dismissBeat, rollOrigin, storyForExistingSave, tickStory } from './systems/story';
 import { awakenByWeapon, isPathAwakened, learnAllReachedArts, learnReachedArts, newCombatState, startDungeon, tickCombat } from './systems/combat';
 import { attemptBreakthrough, tickCultivation, type BreakthroughOutcome } from './systems/cultivation';
 import { attemptDaoBreakthrough, attemptUniqueBreakthrough, takeUniqueDao, tickContemplation, tickDaos, tickUniqueComprehension, uniqueDaoDef } from './systems/dao';
@@ -63,7 +64,7 @@ import { refineGu, releaseGu, tickGu } from './systems/gu';
 import { isTravelling, tickTravel, travelTo } from './systems/map';
 import { claimSecret, gatherSpot, reachLandmark } from './systems/explore';
 import { kill as huntKill, strike as huntStrike, struck as huntStruck, type HandBlow } from './systems/hunt';
-import { buyFromMarket, dine, drinkTea, sellToMarket } from './systems/settlement';
+import { buyFromMarket, dine, drinkTea, sellJunk, sellToMarket, toggleJunk } from './systems/settlement';
 import { assaultVein, tickVeins, type AssaultResult } from './systems/veins';
 import type { StakeKind } from '../data/stele';
 import { temperSense } from './systems/sense';
@@ -104,7 +105,7 @@ import {
   tickSect,
   type TournamentReport,
 } from './systems/sect';
-import { checkRealmClosing, chooseFloor, enterSecretRealm } from './systems/secretRealm';
+import { announceRealms, checkRealmClosing, chooseFloor, enterSecretRealm } from './systems/secretRealm';
 import { fightWarBattle, tickSectWar, type WarBattleResult } from './systems/sectWar';
 import { assaultWorldBoss, claimWorldBoss, tickWorldBoss, type WorldBossAssault } from './systems/worldBoss';
 import { canPerform, tickSkill } from './systems/skills';
@@ -175,6 +176,8 @@ export class Game implements GameContext {
   private listeners = new Set<() => void>();
   private version = 0;
   private logSeq = 0;
+  /** The wall clock at the last real-time tick, for announcing realm openings once (not saved). */
+  private lastRealTick: number | null = null;
 
   constructor(state: GameState, storageKey: string) {
     this.state = state;
@@ -196,6 +199,8 @@ export class Game implements GameContext {
     if (state.created) {
       // Arts a save had earned but was never given, from before they arrived at a breakthrough.
       learnAllReachedArts(game);
+      // A save from before the story: an origin, and what is already behind it.
+      if (!state.story.origin) state.story = storyForExistingSave(state);
       game.catchUp(now);
       checkDailyReset(game, now);
       expireOpportunities(game, now);
@@ -320,6 +325,10 @@ export class Game implements GameContext {
 
   /** Systems that run on the real-world clock rather than simulated time. */
   tickRealTime(now: number): void {
+    tickStory(this);
+    // From the first tick of this session onward; a realm already open at load is on the page.
+    announceRealms(this, this.lastRealTick ?? now, now);
+    this.lastRealTick = now;
     tickWorldBoss(this, now);
     tickSectWar(this, now);
     checkRealmClosing(this, now);
@@ -421,6 +430,8 @@ export class Game implements GameContext {
   createCharacter(opts: CharacterOptions): void {
     const now = Date.now();
     createCharacter(this.state, opts);
+    // Each life draws its own origin, and begins its story from the prologue.
+    this.state.story = { origin: rollOrigin(this.state), seen: [], queue: [], choices: {} };
     beginTutorial(this.state);
     this.state.lastUpdate = now;
     this.log(`${this.state.player.name} sets foot on the path of cultivation.`, 'realm');
@@ -1100,6 +1111,18 @@ export class Game implements GameContext {
     return ok;
   }
 
+  /** Mark or unmark an item as junk, to be sold with the rest at a market. */
+  toggleJunk(itemId: string): void {
+    toggleJunk(this, itemId);
+    this.commit();
+  }
+
+  sellJunk(): number {
+    const paid = sellJunk(this);
+    this.commit();
+    return paid;
+  }
+
   sellGoods(itemId: string, qty = 1): boolean {
     const ok = sellToMarket(this, itemId, qty);
     this.commit();
@@ -1277,6 +1300,20 @@ export class Game implements GameContext {
     p.manual = manualId;
     this.log(`You reverse your qi circulation to follow the ${MANUALS[manualId].name}.`, 'info');
     this.commit();
+  }
+
+  /** Read the story beat on screen and go on (systems/story.ts). */
+  dismissStoryBeat(): void {
+    dismissBeat(this);
+    this.commit();
+    this.save();
+  }
+
+  chooseStory(choiceId: string): boolean {
+    const ok = chooseBeat(this, choiceId);
+    this.commit();
+    this.save();
+    return ok;
   }
 
   /** A week's trade with a friend (systems/friendship.ts). */

@@ -4,6 +4,7 @@ import { realmTitle } from '../../data/realms';
 import type { EquipSlot, ItemCategory } from '../../data/types';
 import { MAX_REFINEMENT, REFINE_DROP_FROM, refineCost } from '../../data/crafting';
 import { alreadyKnows, isBreakthroughOnly } from '../../engine/systems/inventory';
+import { isJunk } from '../../engine/systems/settlement';
 import { canRefine, refineChance } from '../../engine/systems/refinement';
 import { ModifierList, PageHeader } from '../components';
 import { fmt, pct } from '../format';
@@ -175,11 +176,13 @@ export function BankPage() {
           {ids.length === 0 && <div className="faint">Nothing here yet.</div>}
           {ids.map((id) => {
             const known = alreadyKnows(s, id);
-            const label = known ? `${ITEMS[id].name}, already comprehended` : ITEMS[id].name;
+            const junk = !known && s.junk.includes(id);
+            const label = known ? `${ITEMS[id].name}, already comprehended` : junk ? `${ITEMS[id].name}, marked as junk` : ITEMS[id].name;
             return (
               <button key={id} className={`bank-slot ${selected === id ? 'active' : ''}`} onClick={() => setSelected(id)} title={label} aria-label={label}>
                 <span className="bank-icon">{ITEMS[id].icon}</span>
                 {known && <span className="bank-known" aria-hidden="true">✓</span>}
+                {junk && <span className="bank-known" aria-hidden="true">🗑</span>}
                 <span className="bank-qty">{fmt(s.bank[id], 0)}</span>
               </button>
             );
@@ -252,7 +255,14 @@ export function BankPage() {
                 {/* No selling from the ring. Goods change hands over a market counter, and the
                     market's own Sell side is the one place that happens — two places to sell the
                     same thing was one more thing on this screen than it needed. */}
-                <span className="muted text-sm">Sell at a market, under The World.</span>
+                {alreadyKnows(s, sel.id) ? null : (
+                  <button className="small" aria-pressed={s.junk.includes(sel.id)} onClick={() => game.toggleJunk(sel.id)}>
+                    {s.junk.includes(sel.id) ? '🗑 Marked as junk' : 'Mark as junk'}
+                  </button>
+                )}
+                <span className="muted text-sm">
+                  Sell at a market, under The World.{isJunk(s, sel.id) ? ' A market sells all your junk with one button.' : ''}
+                </span>
               </div>
             </>
           )}

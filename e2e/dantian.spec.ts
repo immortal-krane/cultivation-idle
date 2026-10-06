@@ -18,7 +18,10 @@ async function meridiansAt(page: Page, realm: number, grades: Record<string, str
   const local = page.getByRole('button', { name: 'Play on this device' });
   if (await local.isVisible().catch(() => false)) await local.click();
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
-  for (let i = 0; i < 3; i++) {
+  // Reveals, and the story: a save set to a realm gets that realm's chapters, each queued a tick
+  // after the one before closes.
+  for (let i = 0; i < 6; i++) {
+    if (i > 0) await page.waitForTimeout(1500);
     const d = page.getByRole('dialog');
     if (!(await d.isVisible().catch(() => false))) break;
     await d.getByRole('button').last().click();

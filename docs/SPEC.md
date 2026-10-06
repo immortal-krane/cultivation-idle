@@ -3398,6 +3398,61 @@ for free; the player did it twice. The roll, its generator and the tests used ar
 device until the character is created (`src/ui/birthRoll.ts`, keyed by slot and life), so a reload
 shows the same fate with the same tests left.
 
+## The story begins, and the long game gets kinder (2026-10-06)
+
+### The story: The Sealed Dao (prologue, origins, Act I)
+
+The owner's outline (`../story/ascendant-dao-story-outline.md`, draft 1) is the source; the owner
+asked for the system and Act I first, to read before the rest is written.
+
+- **Beats are data** (`src/data/story.ts`): a chapter scene, a conversation, something written, a
+  place, a choice, a Chronicle line or a trial, each with the moment it happens (a realm reached, a
+  sect joined, the marsh visited, the first won duel, the first secret realm…), the beats it waits
+  for, and its words. Names are the outline's placeholders.
+- **Six origins**, one drawn at random when a cultivator is made (`rollOrigin`); each is five beats
+  from the opening to its villain at Core Formation, where the Core Formation chapter follows it.
+  Each origin's fourth beat is a choice with a small, remembered effect (karma, luck, Dao Heart, a
+  little root purity, stones or pills).
+- **The engine** (`src/engine/systems/story.ts`) queues what has come due every real-time tick; a
+  Chronicle line goes straight to the log. **The window** (`src/ui/StoryWindow.tsx`) shows one beat
+  at a time, after the opening walk and behind every other window (a tribulation is told before its
+  chapter). A choice stays on screen until its result is read. The Codex has a **Story** tab to read
+  everything again.
+- **Saves before the story** (version 27) get an origin when they load, and every beat already
+  behind them counted as seen, so nobody is handed old chapters; the realm they stand in still gets
+  its chapter. A new life draws a new origin and starts at the prologue.
+- Acts II to IV, the side moments and the epilogue are still to write.
+
+### Secret realms announce themselves
+
+The cultivation page says when your next secret realm opens, or that it is open now; the log warns
+half an hour ahead and again as it opens; a notification goes out if they are switched on
+(`nextRealmFor`, `announceRealms` in `systems/secretRealm.ts`). Nothing is saved for it.
+
+### Junk
+
+Mark items as junk in the storage ring; a market's Sell side sells all of them with one button.
+Scrolls you already know count as junk without being marked. `state.junk`, save version 25.
+
+### A second life
+
+`npm run rebirth` writes `docs/REBIRTH_REPORT.md`: the same bot plays a first life and a second life
+after a first that reached late Void Refinement, and compares them. Making it found two bugs:
+
+- **Imprints stopped at Spirit Severing** (`REALM_IMPRINTS` had six rungs for an eighteen-rung
+  ladder). It now climbs to Dao Ancestor, more slowly past the mortal world.
+- **Carry-over perks could never carry a first life over.** They only work if owned when the old
+  life is handed over, and a life's imprints arrived only afterwards. Imprints are now credited when
+  a life ends, and the end-of-life screen has the perk shop (save version 26 credits a save waiting
+  on that screen). With the fix, the bot's second life reaches Foundation in about half the time.
+
+### Anonymous play statistics
+
+Asked once in game, off until yes (the Policies page had promised exactly that). Once a day, one
+row of realm, life and hours played, with no identifier of any kind (a lasting id kept on the device
+for statistics would need an EU consent prompt). `src/platform/playStats.ts`,
+`supabase/migrations/003_play_stats.sql` (the owner runs it in the Supabase SQL editor). Web only.
+
 ## Deploying Ascendant Dao (web + phone)
 
 
@@ -3904,13 +3959,13 @@ Their content lives in `src/data/legal.ts` and `src/ui/pages/LegalPage.tsx`.
 | Cookies policy | Done. The game sets no cookies; the page explains the three local storage keys it does use | Policies, Cookies and storage |
 | Form consent | Done. Sign-up requires an explicit tick, with the terms and privacy policy readable in place | `src/ui/auth/AuthScreen.tsx` |
 | Clear button labels | Done. Audited: every button has visible text or an `aria-label` | audited |
-| Check for cookie consent | Not required, and explained in the policy. Only strictly necessary storage is used, and there is no tracking to consent to | Policies, Cookies and storage |
+| Check for cookie consent | Not required, and explained in the policy. Storage is strictly necessary or chosen by the player; the anonymous play statistics are asked for once in game and stay off until yes | Policies, Cookies and storage |
 | Add real business details | Done. Operator: Kranerr, Canada, with a contact email. No postal address or company number, which is right for an individual rather than a registered business | `src/data/legal.ts` |
 | Only collect necessary data | Done. Email, password hash, save, settings. No name, address, birth date, payment details, IP logging or profiling | `src/data/legal.ts` lists all of it |
 | Keyboard friendly forms | Done. Labelled fields, real `<form>` submit, `autoComplete` on auth fields, Escape closes dialogs, drawer and chronicle | `AuthScreen.tsx`, `App.tsx` |
 | Remove unsupported claims | Nothing to remove. Audited for "guaranteed", "100% safe", "trusted by", user counts and testimonials | audited |
 | Terms and conditions page | Done | Policies, Terms |
-| Check tracking | Done. No analytics, tag managers, pixels or session recording anywhere in the codebase, and `connect-src` in the content security policy permits only the game itself and Supabase | audited, `public/_headers` |
+| Check tracking | Done. No tag managers, pixels or session recording. The only statistics are an opt-in daily row of realm, life and hours, with no identifier (`src/platform/playStats.ts`, `supabase/migrations/003_play_stats.sql`), and `connect-src` permits only the game itself and Supabase | audited, `public/_headers` |
 | Check local laws | Done for Canada. The policy follows PIPEDA: named organisation, purposes, consent, retention, access and correction, 30 day response, and the Office of the Privacy Commissioner as the complaint route. It also honours GDPR rights for UK and EU players, names cross-border storage, and states that only transactional email is sent (CASL) | Policies, Privacy |
 
 ### What only you can do

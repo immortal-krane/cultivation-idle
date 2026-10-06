@@ -54,6 +54,13 @@ export const DATA_WE_STORE = [
     keptFor: 'Until you sign out or the token expires.',
   },
   {
+    what: 'Anonymous play statistics: your realm, which life it is, and hours played',
+    where: 'Supabase, once a day. Nothing identifies you or your device: no account, name, email or id.',
+    why: 'To see where players stop climbing, so the game can be made better there. Only if you said yes; change it in Settings.',
+    basis: 'Your consent, asked once in the game. Withdraw it at any time in Settings.',
+    keptFor: 'Up to two years, then deleted.',
+  },
+  {
     what: 'Sound, music and motion preferences',
     where: 'Your browser only. These never leave your device.',
     why: 'To remember how you like the game to behave.',
@@ -64,13 +71,13 @@ export const DATA_WE_STORE = [
 
 /** Third parties that can see data, and what they do. Keep this list honest and short. */
 export const SUBPROCESSORS = [
-  { name: 'Supabase', role: 'Accounts and cloud saves', link: 'https://supabase.com/privacy' },
+  { name: 'Supabase', role: 'Accounts, cloud saves and the anonymous play statistics', link: 'https://supabase.com/privacy' },
   { name: 'Cloudflare', role: 'Serves the website files', link: 'https://www.cloudflare.com/privacypolicy/' },
 ] as const;
 
 export const NO_TRACKING_NOTE =
-  'There are no analytics, no advertising, no tracking pixels, no social media embeds and no third-party fonts. ' +
-  'Nothing you do in the game is profiled or sold, because none of it is collected in the first place. ' +
+  'There is no advertising, no tracking pixels, no social media embeds and no third-party fonts. ' +
+  'The only statistics are the anonymous daily count above, sent only if you said yes, and naming nobody; nothing you do in the game is profiled or sold. ' +
   'This is enforced, not just promised: the site sends a content security policy that tells your browser to refuse any script, frame or connection from anywhere except the game itself and its save server.';
 
 /** The policy sections, in the order they are shown. */

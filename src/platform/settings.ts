@@ -26,6 +26,13 @@ export interface DeviceSettings {
    * go and the game is the map and its sheets, as it was before the walking mode existed.
    */
   walking: boolean;
+  /**
+   * Send anonymous play statistics once a day (platform/playStats.ts). Off until the player says
+   * yes: the privacy policy promised that anything like analytics would be asked for first.
+   */
+  shareStats: boolean;
+  /** Set once the player has answered the question, either way. */
+  statsAsked: boolean;
 }
 
 const KEY = 'ascendant-dao:settings:v1';
@@ -62,6 +69,8 @@ const DEFAULTS: DeviceSettings = {
   notify: false,
   lightWalk: touchFirst(),
   walking: true,
+  shareStats: false,
+  statsAsked: false,
 };
 
 /**

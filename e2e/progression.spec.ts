@@ -57,12 +57,14 @@ async function pastTheOpening(page: Page) {
   if (await skip.isVisible().catch(() => false)) await skip.click();
 }
 
-/** Step past whatever the first moments of play have already opened. */
+/** Step past whatever the first moments of play have already opened, the story's opening included. */
 async function clearCards(page: Page) {
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 8; i++) {
+    // The story's next chapter is queued on the game's next tick, a moment after one closes.
+    if (i > 0) await page.waitForTimeout(1500);
     const card = page.getByRole('dialog');
     if (!(await card.isVisible().catch(() => false))) return;
-    const go = card.getByRole('button', { name: /^(Understood|Go to )/ });
+    const go = card.getByRole('button', { name: /^(Understood|Go to |Continue$)/ });
     if (!(await go.isVisible().catch(() => false))) return;
     await go.click();
   }

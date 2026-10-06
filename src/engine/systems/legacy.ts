@@ -113,6 +113,12 @@ export function endLife(g: GameContext, cause: PastLife['cause']): PastLife {
     breakdown: lifeImprintBreakdown(s),
   };
   s.legacy.ending = life;
+  // Credited now, not at rebirth: the perks that carry a life's abode, skills, manuals and arts into
+  // the next one only work if they are owned when the old life is handed over, so they have to be
+  // affordable from the end-of-life screen with what this life earned. A first life had nothing to
+  // spend there, and its abode and skills were always lost whatever the player bought afterwards.
+  s.legacy.imprints += life.imprints;
+  s.legacy.totalImprints += life.imprints;
   s.action = null;
   s.combat = null;
   s.secretRealms.run = null;
@@ -153,8 +159,9 @@ export function rebirthState(old: GameState): GameState | null {
     legacy: {
       ...old.legacy,
       lives: old.legacy.lives + 1,
-      imprints: old.legacy.imprints + ending.imprints,
-      totalImprints: old.legacy.totalImprints + ending.imprints,
+      // Already credited when the life ended (endLife).
+      imprints: old.legacy.imprints,
+      totalImprints: old.legacy.totalImprints,
       pastLives: [...old.legacy.pastLives, ending].slice(-50),
       ending: null,
       highestRealm: Math.max(old.legacy.highestRealm, ending.realm),

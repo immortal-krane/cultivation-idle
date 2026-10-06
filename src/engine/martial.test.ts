@@ -1,3 +1,4 @@
+import { REALMS } from '../data/realms';
 import { describe, expect, it } from 'vitest';
 import { MONSTERS, PATHS } from '../data/combat';
 import { RIVAL_BY_ID, RIVALS } from '../data/rivals';
@@ -6,6 +7,7 @@ import { BROKEN_DAYS, DUEL_COOLDOWN_DAYS, PURSE_REFILL_PER_DAY } from '../data/s
 import { DAY_REAL_SEC } from '../data/time';
 import { Game } from './game';
 import { createInitialState } from './state';
+import { serialize, upgradeRaw } from './save';
 import { climbImprints, lifeImprintBreakdown, REPEAT_CLIMB_SHARE } from './systems/legacy';
 import { duelPower, matchupNotes, matchupPower, monsterPower } from './systems/power';
 import { duelOdds, playerDuelStats, rivalStats } from './systems/rivals';
@@ -182,5 +184,42 @@ describe('rebirth cannot be farmed', () => {
     const parts = lifeImprintBreakdown(g.state);
     expect(parts.find((x) => x.label.startsWith('Reached'))).toBeUndefined();
     expect(parts.find((x) => x.label.startsWith('Ground'))!.value).toBeCloseTo(climbImprints(2, 0) * REPEAT_CLIMB_SHARE);
+  });
+});
+
+describe('imprints for the whole ladder', () => {
+  it('every realm pays more than the one below it, up to Dao Ancestor', () => {
+    // It stopped at Spirit Severing: ending at Dao Ancestor paid the same as ending there.
+    for (let r = 1; r < REALMS.length; r++) expect(climbImprints(r, 0), `realm ${r}`).toBeGreaterThan(climbImprints(r - 1, 0));
+  });
+});
+
+describe('what a life can carry into the next', () => {
+  // Carry-over perks only work if they are owned when the old life is handed over, and a life's
+  // imprints used to arrive only after that: a first life's abode and skills were always lost.
+  it('a life’s imprints are spendable on the end-of-life screen, and carry its abode over', () => {
+    const g = new Game(createInitialState(3, 0), 'test');
+    g.createCharacter({ name: 'Elder', gender: 'male', root: { grade: 'human', elements: [{ element: 'earth', purity: 60 }] }, physique: null, luck: 50, manual: 'basicBreathing', path: 'jian' });
+    g.state.player.realm = 6;
+    g.state.abode = { location: 'dragonVein', rooms: { spiritVein: 5 } };
+    g.endLife();
+    expect(g.state.legacy.imprints).toBeGreaterThan(60);
+    g.buyPerk('soulBoundAbode');
+    const after = g.state.legacy.imprints;
+    g.reincarnate();
+    expect(g.state.abode.location).toBe('dragonVein');
+    // And nothing is paid twice.
+    expect(g.state.legacy.imprints).toBe(after);
+  });
+
+  it('a save waiting on the end-of-life screen is credited when it loads', () => {
+    const g = new Game(createInitialState(3, 0), 'test');
+    g.createCharacter({ name: 'Elder', gender: 'male', root: { grade: 'human', elements: [{ element: 'earth', purity: 60 }] }, physique: null, luck: 50, manual: 'basicBreathing', path: 'jian' });
+    g.state.player.realm = 3;
+    g.endLife();
+    const raw = JSON.parse(serialize(g.state));
+    raw.legacy.imprints -= raw.legacy.ending.imprints;
+    raw.version = 25;
+    expect(upgradeRaw(raw).legacy.imprints).toBe(g.state.legacy.imprints);
   });
 });

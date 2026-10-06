@@ -107,3 +107,12 @@ describe('save migration to version 24', () => {
     expect(loaded.companions.tradeDay).toEqual({});
   });
 });
+
+describe('save migration to version 25', () => {
+  it('a version 24 save loads with nothing marked as junk', () => {
+    const raw = JSON.parse(serialize(newGame().state));
+    delete raw.junk;
+    raw.version = 24;
+    expect(upgradeRaw(raw).junk).toEqual([]);
+  });
+});

@@ -2,8 +2,16 @@ import type { Modifier } from './types';
 
 // Reincarnation: Dao Imprints and perks. See docs/SPEC.md (M7) §2.
 
-/** Imprints for reaching each realm (cumulative). */
-export const REALM_IMPRINTS = [0, 3, 12, 40, 110, 280];
+/**
+ * Imprints for reaching each realm (cumulative), one per realm of the ladder.
+ *
+ * This stopped at Spirit Severing when the ladder had six realms, and nobody extended it when the
+ * ladder grew to eighteen: a life that ended at Void Refinement or Dao Ancestor earned exactly what
+ * one ending at Spirit Severing did. It keeps climbing now, more slowly past the mortal world, so a
+ * long first life buys most of the perks (1,269 imprints for every one at full rank) without one
+ * life buying all of them.
+ */
+export const REALM_IMPRINTS = [0, 3, 12, 40, 110, 280, 400, 540, 700, 880, 1080, 1280, 1480, 1680, 1880, 2080, 2280, 2480];
 export const VOLUNTARY_REALM_REQ = 2;
 export const OLD_AGE_IMPRINT_MULT = 0.8;
 /** A life ends at lifespan × this. */

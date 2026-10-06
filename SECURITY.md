@@ -1,7 +1,7 @@
 # Security
 
 Ascendant Dao is a browser game with optional cloud saves. It holds an email address and a save
-file, and nothing else — no payment details, no real names, no analytics, no third-party scripts.
+file, and nothing else — no payment details, no real names, no third-party scripts. The only statistics are an anonymous daily row of realm, life and hours played (`supabase/migrations/003_play_stats.sql`), with no identifier of any kind, sent only if a player agrees.
 This describes what protects that, what deliberately does not, and how to report a problem.
 
 ## Reporting a problem

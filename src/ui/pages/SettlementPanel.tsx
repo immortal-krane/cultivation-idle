@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ITEMS } from '../../data/items';
 import { TIERS, type DishEntry, type SettlementDef, type StallEntry, type TeaDef } from '../../data/settlements';
 import { itemCount } from '../../engine/systems/inventory';
-import { menuHere, stallsHere, teasHere } from '../../engine/systems/settlement';
+import { isJunk, junkForSale, menuHere, stallsHere, teasHere } from '../../engine/systems/settlement';
 import { AmountSlider, ModifierList } from '../components';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
@@ -109,10 +109,20 @@ function SellList() {
     .filter(([id, qty]) => qty > 0 && (ITEMS[id]?.sellPrice ?? 0) > 0)
     .sort((a, b) => (ITEMS[b[0]].sellPrice * b[1]) - (ITEMS[a[0]].sellPrice * a[1]));
 
+  const junk = junkForSale(s);
+  const junkPays = junk.reduce((sum, j) => sum + j.paid, 0);
+
   if (carried.length === 0) return <div className="faint text-sm">You are carrying nothing anyone here wants.</div>;
 
   return (
     <div className="col stack-1">
+      {junk.length > 0 ? (
+        <button className="primary" onClick={() => game.sellJunk()}>
+          🗑 Sell all junk: {junk.length} {junk.length === 1 ? 'kind' : 'kinds'} for 💠 {fmt(junkPays)}
+        </button>
+      ) : (
+        <span className="faint text-xs">Mark things as junk in your storage ring, and they can all be sold here at once.</span>
+      )}
       {carried.map(([id, qty]) => {
         const item = ITEMS[id];
         const isOpen = open?.id === id;
@@ -122,6 +132,7 @@ function SellList() {
             <div className="spread wrap">
               <span title={item.description}>
                 {item.icon} {item.name} <span className="faint text-xs">×{fmt(qty)}</span>
+                {isJunk(s, id) && <span className="faint text-xs"> · junk</span>}
               </span>
               <span className="row">
                 <span className="gold">💠 {fmt(item.sellPrice)} each</span>

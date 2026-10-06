@@ -10,7 +10,7 @@ import {
 } from '../../data/settlements';
 import type { GameContext, GameState } from '../state';
 import { here, tradeBlocker, VENUE_NAMES } from './place';
-import { addItem, itemCount, MEAL_BUFF_ID, removeItem } from './inventory';
+import { addItem, alreadyKnows, itemCount, MEAL_BUFF_ID, removeItem } from './inventory';
 import { playerStats } from '../stats';
 
 // Where you are standing lives in `place`, which imports nothing else in the engine, because the
@@ -73,6 +73,48 @@ export function sellToMarket(g: GameContext, itemId: string, qty = 1): boolean {
   g.log(`You sell ${n}× ${ITEMS[itemId].name} for ${paid.toLocaleString()} spirit stones.`, 'info');
   g.invalidate();
   return true;
+}
+
+// ── Junk ─────────────────────────────────────────────────
+//
+// A player wanted to sell off what they no longer need without a click per kind, and knew that an
+// automatic seller would make things too easy. So the player decides what is junk, once, in the
+// storage ring, and a market sells all of it together. A scroll whose teaching you already know is
+// junk without being marked: there is nothing left in it for you.
+
+export function isJunk(state: GameState, itemId: string): boolean {
+  return state.junk.includes(itemId) || alreadyKnows(state, itemId);
+}
+
+/** What a market would take as junk right now, with what it pays. */
+export function junkForSale(state: GameState): { itemId: string; qty: number; paid: number }[] {
+  return Object.entries(state.bank)
+    .filter(([id, qty]) => qty > 0 && ITEMS[id] && marketPays(id) > 0 && isJunk(state, id))
+    .map(([itemId, qty]) => ({ itemId, qty, paid: marketPays(itemId) * qty }));
+}
+
+export function toggleJunk(g: GameContext, itemId: string): void {
+  const s = g.state;
+  if (!ITEMS[itemId]) return;
+  s.junk = s.junk.includes(itemId) ? s.junk.filter((id) => id !== itemId) : [...s.junk, itemId];
+}
+
+export function sellJunk(g: GameContext): number {
+  const s = g.state;
+  if (!canTrade(s, 'market')) return 0;
+  let total = 0;
+  let kinds = 0;
+  for (const { itemId, qty, paid } of junkForSale(s)) {
+    if (!removeItem(s, itemId, qty)) continue;
+    s.spiritStones += paid;
+    total += paid;
+    kinds++;
+  }
+  if (kinds) {
+    g.log(`You sell your junk, ${kinds} ${kinds === 1 ? 'kind' : 'kinds'} of it, for ${total.toLocaleString()} spirit stones.`, 'info');
+    g.invalidate();
+  }
+  return total;
 }
 
 // ── The restaurant ───────────────────────────────────────

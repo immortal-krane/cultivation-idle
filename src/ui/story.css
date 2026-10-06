@@ -1,0 +1,27 @@
+/* The story window (StoryWindow.tsx): prose first, read like a page rather than a form. */
+.story {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 62ch;
+}
+.story-lines p,
+.story-result p {
+  margin: 0 0 10px;
+  line-height: 1.6;
+}
+.story-say strong {
+  color: var(--gold);
+  margin-right: 4px;
+}
+/* Something written is set apart, as a page held in the hand. */
+.story-writing,
+.story-place {
+  border-left: 2px solid var(--border);
+  padding-left: 12px;
+  font-style: italic;
+}
+.story-result {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}

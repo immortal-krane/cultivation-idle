@@ -34,6 +34,9 @@ import { BodyMap } from '../BodyMap';
 import { Bar, ModifierList, PageHeader } from '../components';
 import { duration, fmt, pct } from '../format';
 import { useGame } from '../useGame';
+import { nextRealmFor } from '../../engine/systems/secretRealm';
+import { isUnlocked } from '../../engine/systems/tutorial';
+import { StatsAsk } from '../StatsField';
 import './cultivation.css';
 
 const PHASE_INFO = {
@@ -78,6 +81,8 @@ export function CultivationPage() {
           effects and pills that speed it, then break through. The painting that used to sit here
           is now the backdrop behind the whole game (see .app-backdrop in layout.css). */}
       <div className="col stack-4 cultivation-column">
+        <RealmNotice />
+        {s.playSec > 3600 && <StatsAsk />}
         <CirculationPanel />
         <BasePanel />
         <EffectsPanel />
@@ -86,6 +91,23 @@ export function CultivationPage() {
         <AscensionPanel />
         <CultivatorPanel />
       </div>
+    </div>
+  );
+}
+
+/**
+ * When your next secret realm opens. They open for an hour or two every several hours, and a player
+ * missed every one in a whole life because nothing on the page they live on said when. One line.
+ */
+function RealmNotice() {
+  const s = useGame().state;
+  if (!isUnlocked(s, 'world')) return null;
+  const next = nextRealmFor(s, Date.now());
+  if (!next || s.secretRealms.run) return null;
+  const left = duration(Math.max(0, (next.at - Date.now()) / 1000));
+  return (
+    <div className={`text-sm ${next.open ? 'jade' : 'muted'}`} role="status">
+      🌀 {next.open ? `The ${next.def.name} is open for ${left} more. Enter it from World Events.` : `The ${next.def.name} opens in ${left}.`}
     </div>
   );
 }

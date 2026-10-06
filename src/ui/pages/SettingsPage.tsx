@@ -3,6 +3,7 @@ import { playSfx } from '../../audio/engine';
 import { session } from '../../platform/session';
 import { DeviceSettingsFields } from '../DeviceSettingsFields';
 import { NotifyField } from '../NotifyField';
+import { StatsField } from '../StatsField';
 import { emitFx } from '../fx/bus';
 import { LEGAL_SECTIONS, type LegalSection } from '../../data/legal';
 import { LegalBody } from './LegalPage';
@@ -65,6 +66,7 @@ function AudioSection() {
       <div className="faint text-xs">Saved on this device. Sound starts after your first tap or click.</div>
       <DeviceSettingsFields />
       <NotifyField />
+      <StatsField />
       <div className="row wrap">
         <button className="small" onClick={() => playSfx('levelUp')}>Test sound</button>
         <button className="small" onClick={() => emitFx({ type: 'breakthrough', title: 'Foundation Establishment', subtitle: 'A preview of heaven’s notice' })}>
@@ -149,7 +151,7 @@ function DataSection() {
     <section className="panel col">
       <h3>Your data</h3>
       <div className="muted text-sm">
-        The game stores your email, your save and your settings, and nothing else. No analytics, no advertising, no tracking.
+        The game stores your email, your save and your settings, and, only if you agreed, an anonymous daily count of realm and hours played (switch under Audio &amp; Effects). No advertising, no tracking.
       </div>
       <div className="row wrap">
         {LEGAL_SECTIONS.map((sec) => (

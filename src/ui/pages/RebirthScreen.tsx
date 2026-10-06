@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { OLD_AGE_IMPRINT_MULT } from '../../data/legacy';
 import { realmStageName } from '../../data/realms';
 import { RealmEmblem } from '../art/Art';
+import { PerkShop } from './LegacyPage';
 import { fmt } from '../format';
 import { useGame } from '../useGame';
 import './creation.css';
@@ -63,15 +64,22 @@ export function RebirthScreen() {
             <strong className="gold text-xl">
               +{life.imprints} Dao Imprints
             </strong>
-            <span className="muted">
-              You will carry {s.legacy.imprints + life.imprints} unspent imprints into your next life.
-            </span>
+            <span className="muted">You have {fmt(s.legacy.imprints)} to spend.</span>
           </div>
+        </section>
+
+        <section className="panel col">
+          <h2>Before you go</h2>
+          <span className="muted text-sm">
+            Engrave perks now. Those that carry something with you, your abode, your skills, your manuals and arts, only
+            work if they are engraved before you enter the wheel.
+          </span>
+          <PerkShop />
         </section>
 
         <section className="panel row wrap">
           <span className="muted" style={{ flex: 1, minWidth: 200 }}>
-            Spend imprints on perks when the wanderer tests your new roots. Achievements, the codex and your bond to the stars remain.
+            Achievements, the codex and your bond to the stars remain. Anything you do not spend now can still be spent when the wanderer tests your new roots.
           </span>
           <button className="primary" onClick={() => game.reincarnate()}>
             Enter the wheel of reincarnation

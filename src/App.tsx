@@ -53,6 +53,9 @@ import { NextGoal } from './ui/NextGoal';
 import { DailyFortune } from './ui/DailyFortune';
 import { MovedNotice } from './ui/MovedNotice';
 import { useNotifyEvents } from './ui/useNotifyEvents';
+import { StoryWindow } from './ui/StoryWindow';
+import { currentBeat } from './engine/systems/story';
+import { usePlayStats } from './ui/usePlayStats';
 import { TribulationScene } from './ui/TribulationScene';
 import { useGame } from './ui/useGame';
 import { OwnSectPage } from './ui/pages/OwnSectPage';
@@ -116,6 +119,7 @@ function pageKey(p: Page): string {
 export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   const game = useGame();
   useNotifyEvents();
+  usePlayStats();
   const [page, setPage] = useState<Page>({ id: 'cultivation' });
   // Phone drawer and Chronicle sheet (only visible on narrow screens).
   const [navOpen, setNavOpen] = useState(false);
@@ -447,12 +451,15 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         <HeartDemonModal />
       ) : s.seclusion.pendingReport ? (
         <SeclusionModal />
+      ) : game.offlineSummary ? (
+        <OfflineModal />
       ) : (
-        game.offlineSummary && <OfflineModal />
+        // The story waits behind everything above: a breakthrough's tribulation is told first, then its chapter.
+        <StoryWindow />
       )}
       {/* Last in the chain: a reveal can wait behind a tribulation report, but a tribulation
-          report cannot wait behind a reveal. */}
-      {!game.tribulationReport && !game.offlineSummary && !s.seclusion.pendingReport && <RevealModal onGo={(key) => setPage(key.startsWith('skill:') ? { id: 'skill', skill: key.slice(6) as SkillId } : ({ id: key } as Page))} />}
+          report cannot wait behind a reveal. Nor behind the story. */}
+      {!game.tribulationReport && !game.offlineSummary && !s.seclusion.pendingReport && !currentBeat(s) && <RevealModal onGo={(key) => setPage(key.startsWith('skill:') ? { id: 'skill', skill: key.slice(6) as SkillId } : ({ id: key } as Page))} />}
       <GameFeedback />
       <FxLayer />
     </div>

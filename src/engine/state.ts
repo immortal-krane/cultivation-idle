@@ -1,4 +1,5 @@
 import type { FireMode } from '../data/crafting';
+import type { OriginId } from '../data/story';
 import type { PaceId } from '../data/cycles';
 import type { DailyStat } from '../data/daily';
 import type { DaoId } from '../data/daos';
@@ -16,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 24;
+export const SAVE_VERSION = 27;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -715,6 +716,17 @@ export interface SeclusionState {
   focus: SeclusionFocus;
 }
 
+export interface StoryState {
+  /** Drawn when the cultivator is made. Null only for a save from before the story, until it loads. */
+  origin: OriginId | null;
+  /** Beats told, in the order they were told. */
+  seen: string[];
+  /** Beats due and waiting to be shown, first first. */
+  queue: string[];
+  /** Beat id to the choice made there. */
+  choices: Record<string, string>;
+}
+
 export interface GameState {
   version: number;
   /**
@@ -774,6 +786,10 @@ export interface GameState {
   tutorial: TutorialState;
   spiritStones: number;
   bank: Record<string, number>;
+  /** Items the player has marked as junk, sold together at a market (systems/settlement.ts). */
+  junk: string[];
+  /** The story (data/story.ts, systems/story.ts): this life's origin, what has been told, and the choices made. */
+  story: StoryState;
   equipment: Record<EquipSlot, string | null>;
   skills: Record<SkillId, { xp: number; comprehension: Record<string, number> }>;
   paths: Record<PathId, { xp: number }>;
@@ -967,6 +983,8 @@ export function createInitialState(seed: number, now: number): GameState {
     daily: { date: '', fortune: 0, tasks: [], drawn: true, streak: 1 },
     spiritStones: 0,
     bank: {},
+    junk: [],
+    story: { origin: null, seen: [], queue: [], choices: {} },
     equipment: { weapon: null, robe: null, treasure: null },
     skills: {
       herbGathering: { xp: 0, comprehension: {} },

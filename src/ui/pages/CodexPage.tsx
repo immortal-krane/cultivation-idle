@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react';
 import { howToLearn } from '../../data/techniqueSources';
+import { MARK_NAMES, ORIGIN_BY_ID } from '../../data/story';
+import { seenBeats } from '../../engine/systems/story';
+import { StoryLines } from '../StoryWindow';
 import { useState } from 'react';
 import { GameIcon } from '../art/GameIcon';
 import { pathArt } from '../art/gameArt';
@@ -13,13 +16,14 @@ import { fmtInt, pct } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
 
-type Tab = 'items' | 'monsters' | 'techniques' | 'beasts';
+type Tab = 'items' | 'monsters' | 'techniques' | 'beasts' | 'story';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'items', label: 'Items', icon: '🎒' },
   { id: 'monsters', label: 'Bestiary', icon: '🐺' },
   { id: 'techniques', label: 'Techniques', icon: '📜' },
   { id: 'beasts', label: 'Spirit Beasts', icon: '🐾' },
+  { id: 'story', label: 'Story', icon: '📜' },
 ];
 
 const CATEGORY_NAMES: Partial<Record<ItemCategory, string>> = {
@@ -42,10 +46,12 @@ export function CodexPage() {
 
       <div className="row wrap mb-4">
         {TABS.map((t) => {
-          const part = completion[t.id];
+          // The story is read, not collected, so it has no count toward completion.
+          const part = t.id === 'story' ? null : completion[t.id];
           return (
             <button key={t.id} className={tab === t.id ? 'primary' : ''} onClick={() => setTab(t.id)}>
-              {t.icon} {t.label} ({part.found}/{part.total})
+              {t.icon} {t.label}
+              {part && ` (${part.found}/${part.total})`}
             </button>
           );
         })}
@@ -55,6 +61,7 @@ export function CodexPage() {
       {tab === 'monsters' && <MonstersTab />}
       {tab === 'techniques' && <TechniquesTab />}
       {tab === 'beasts' && <BeastsTab />}
+      {tab === 'story' && <StoryTab />}
     </div>
   );
 }
@@ -215,6 +222,31 @@ function BeastsTab() {
           ),
         )}
       </div>
+    </section>
+  );
+}
+
+/** The story so far, to read again: every beat told in this life, in the order of the story. */
+function StoryTab() {
+  const s = useGame().state;
+  const beats = seenBeats(s);
+  const origin = s.story.origin ? ORIGIN_BY_ID[s.story.origin] : null;
+  return (
+    <section className="panel col">
+      {origin && (
+        <span className="muted text-sm">
+          Your origin: <strong>{origin.name}</strong>. {origin.line}
+        </span>
+      )}
+      {beats.length === 0 && <span className="faint">Nothing told yet.</span>}
+      {beats.map((b) => (
+        <details key={b.id} className="art-fold">
+          <summary>
+            {b.title} <span className="faint text-xs">· {MARK_NAMES[b.mark]}</span>
+          </summary>
+          <StoryLines beat={b} state={s} />
+        </details>
+      ))}
     </section>
   );
 }

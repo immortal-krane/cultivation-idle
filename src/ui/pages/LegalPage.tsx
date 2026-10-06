@@ -178,10 +178,13 @@ function Storage() {
         <li>Your sign-in token, so you stay signed in.</li>
         <li>Your save, so your cultivator survives a refresh and works offline.</li>
         <li>Your sound, music and motion settings.</li>
+        <li>Small conveniences: how you sort your storage ring, and the spirit root you were dealt before your cultivator is born.</li>
+        <li>If you agreed to share anonymous play statistics, the date the last one was sent, so it goes once a day.</li>
       </ul>
       <p className="muted">
-        All of that is strictly necessary for a service you asked for, so no consent banner is required and you will not see
-        one. If analytics or advertising are ever added, you will be asked first, and they will stay off until you say yes.
+        All of that is either strictly necessary for a service you asked for, or something you chose, so no consent banner is
+        required and you will not see one. The anonymous play statistics are asked for once in the game, and stay off until you
+        say yes.
       </p>
       <p className="muted text-sm">
         You can clear everything from your browser settings, or with Hard reset in Account and Saves. Clearing storage while

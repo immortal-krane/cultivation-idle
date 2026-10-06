@@ -21,6 +21,7 @@ import {
   type FloorType,
   type SecretRealmDef,
   type WeightedItem,
+  SECRET_REALMS,
 } from '../../data/secretRealms';
 import { pathLevel } from '../modifiers';
 import { chance, randInt, weightedPick } from '../rng';
@@ -448,6 +449,48 @@ export function chooseFloor(g: GameContext, choiceId: string, now: number): void
   if (run.floor % SAFE_POINT_EVERY === 0) {
     secureBag(run);
     ev.result = `${ev.result} This is a safe point, your bag is secured.`;
+  }
+}
+
+/**
+ * The secret realm a cultivator should know about next: one of their band that is open now and not
+ * yet entered, or else the one of their band that opens soonest. A player missed every realm in a
+ * whole life because nothing said when they opened; the cultivation page and the log say so now.
+ */
+export function nextRealmFor(state: GameState, now: number): { def: SecretRealmDef; open: boolean; at: number } | null {
+  const band = SECRET_REALMS.filter((d) => state.player.realm >= d.minRealm && state.player.realm <= d.maxRealm);
+  const open = band
+    .map((def) => ({ def, sched: realmSchedule(def, now) }))
+    .find(({ def, sched }) => sched.open && state.secretRealms.entered[def.id] !== sched.openingId);
+  if (open) return { def: open.def, open: true, at: open.sched.closesAt };
+  // A realm open now but already entered is next worth knowing about at its following opening.
+  const nextOpening = (def: SecretRealmDef) => {
+    const sched = realmSchedule(def, now);
+    return sched.open ? sched.opensAt + def.periodHours * 3_600_000 : sched.opensAt;
+  };
+  const soonest = band.map((def) => ({ def, at: nextOpening(def) })).sort((a, b) => a.at - b.at)[0];
+  return soonest ? { def: soonest.def, open: false, at: soonest.at } : null;
+}
+
+/** How long before an opening the log gives warning. */
+export const REALM_WARNING_MS = 30 * 60_000;
+
+/**
+ * Put a realm's opening in the log, half an hour ahead and again as it opens, for the realms of
+ * your band. `since` is the last time this ran; anything that happened between then and now is
+ * announced once. Nothing is saved: a reload simply looks again from the moment it loaded.
+ */
+export function announceRealms(g: GameContext, since: number, now: number): void {
+  if (!(since < now)) return;
+  const s = g.state;
+  for (const def of SECRET_REALMS) {
+    if (s.player.realm < def.minRealm || s.player.realm > def.maxRealm) continue;
+    const sched = realmSchedule(def, now);
+    const opensAt = sched.opensAt;
+    if (sched.open && since < opensAt) g.log(`🌀 The ${def.name} has opened. It stays open ${def.openMinutes} minutes: World Events.`, 'realm');
+    else if (!sched.open && since < opensAt - REALM_WARNING_MS && now >= opensAt - REALM_WARNING_MS) {
+      g.log(`🌀 The ${def.name} opens in half an hour.`, 'info');
+    }
   }
 }
 

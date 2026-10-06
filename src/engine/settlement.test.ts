@@ -317,3 +317,33 @@ describe('the restaurant and the teahouse', () => {
     }
   });
 });
+
+describe('junk', () => {
+  // A player wanted to sell what they no longer need without a click per kind, and knew an
+  // automatic seller would make things too easy. The player marks junk; a market sells it at once.
+  it('sells everything marked, and every scroll you already know, and nothing else', () => {
+    const g = cultivator(0);
+    g.state.bank.wolf_pelt = 5;
+    g.state.bank.spirit_grass = 7;
+    g.state.bank.manual_azure_wood = 1;
+    g.state.player.learnedManuals.push('azureWoodScripture');
+    g.toggleJunk('wolf_pelt');
+    expect(g.sellJunk()).toBeGreaterThan(0);
+    expect(itemCount(g.state, 'wolf_pelt')).toBe(0);
+    expect(itemCount(g.state, 'manual_azure_wood')).toBe(0);
+    expect(itemCount(g.state, 'spirit_grass')).toBe(7);
+    expect(g.state.spiritStones).toBeGreaterThan(0);
+  });
+
+  it('unmarking takes it back off the list, and away from a market nothing sells', () => {
+    const g = cultivator(0);
+    g.state.bank.wolf_pelt = 5;
+    g.toggleJunk('wolf_pelt');
+    g.toggleJunk('wolf_pelt');
+    expect(g.sellJunk()).toBe(0);
+    g.toggleJunk('wolf_pelt');
+    g.state.map.travellingTo = REGION_MAP_BY_ID.azureFoothills.neighbours[0];
+    expect(g.sellJunk()).toBe(0);
+    expect(itemCount(g.state, 'wolf_pelt')).toBe(5);
+  });
+});

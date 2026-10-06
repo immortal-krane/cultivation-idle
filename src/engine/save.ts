@@ -41,6 +41,30 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 26 -> 27: the story (data/story.ts). Its origin and what is already behind the cultivator are
+  // worked out when the game loads (systems/story.ts, storyForExistingSave), which needs the whole
+  // state and its rules rather than the raw save.
+  26: (raw) => {
+    raw.story ??= { origin: null, seen: [], queue: [], choices: {} };
+    return raw;
+  },
+  // 25 -> 26: a life's imprints are credited when it ends, not at rebirth (systems/legacy.ts), so
+  // they can buy the perks that carry it forward. A save waiting on the end-of-life screen has not
+  // had them yet.
+  25: (raw) => {
+    const legacy = raw.legacy as Raw | undefined;
+    const ending = legacy?.ending as Raw | null | undefined;
+    if (legacy && ending && typeof ending.imprints === 'number') {
+      legacy.imprints = (legacy.imprints ?? 0) + ending.imprints;
+      legacy.totalImprints = (legacy.totalImprints ?? 0) + ending.imprints;
+    }
+    return raw;
+  },
+  // 24 -> 25: items can be marked as junk and sold together at a market. Nothing is marked yet.
+  24: (raw) => {
+    raw.junk ??= [];
+    return raw;
+  },
   // 23 -> 24: friends trade once a week (systems/friendship.ts). Nobody has traded yet.
   23: (raw) => {
     const c = (raw.companions ?? {}) as Raw;
