@@ -269,7 +269,8 @@ function BasePanel() {
         )}
       </div>
 
-      <details className="detail-3">
+      {/* Folded, so it costs nothing to show at the standard level of detail as well as the full. */}
+      <details className="detail-2">
         <summary className="muted text-sm" style={{ cursor: 'pointer' }}>Cultivation speed breakdown</summary>
         <div className="kv" style={{ marginTop: 6 }}>
           {rate.parts.map((part) => (

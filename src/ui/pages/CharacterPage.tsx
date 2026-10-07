@@ -160,8 +160,10 @@ export function CharacterPage() {
                 <button className="bonus-row" onClick={() => setFocus(focus === k ? null : k)}>
                   <span className={mods[k] < 0 ? 'danger-text' : 'jade'}>{describeModifier(k, mods[k])}</span>
                 </button>
+                {/* Shown at every level of detail: it only appears when asked for. It was full-detail
+                    only, so on the default level a click showed nothing at all. */}
                 {focus === k && (
-                  <div className="kv detail-3" style={{ margin: '4px 10px 8px' }}>
+                  <div className="kv" style={{ margin: '4px 10px 8px' }}>
                     {breakdown(s, k).map((b) => (
                       <Fragment key={b.source}>
                         <span>{b.source}</span>

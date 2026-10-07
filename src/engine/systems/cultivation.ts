@@ -1,14 +1,14 @@
 import { ITEMS } from '../../data/items';
 import { MANUALS } from '../../data/manuals';
 import { CORE_GRADES, FOUNDATION_GRADES, gradeForScore, REALMS, SOUL_STRENGTHS, stageRequirement, realmTitle } from '../../data/realms';
-import { BREAKTHROUGH_PER_ROOT, GENERATES, OVERCOMES, VARIANT_BASE } from '../../data/roots';
+import { BREAKTHROUGH_PER_ROOT, GENERATES, OVERCOMES, rootPace, VARIANT_BASE } from '../../data/roots';
 import type { BaseElement, Element } from '../../data/types';
 import { nextFloat, randRange } from '../rng';
 import { addStat, type GameContext, type GameState, type ModifierTotals, type SpiritRoot } from '../state';
 import { playerStats, toxicityThreshold } from '../stats';
 import { currentLocation, qiDensity } from './abode';
 import { effectiveLifespan } from './legacy';
-import { rootCount, rootMultiplier } from './character';
+import { averagePurity, rootCount, rootMultiplier } from './character';
 import { addCultivatedQi, isLastStage, PERMANENT_SEC, UNSETTLED_BUFF_ID } from './circulation';
 import { highestDaoLevel } from './dao';
 import { itemCount, removeItem } from './inventory';
@@ -97,7 +97,11 @@ export function cultivationRate(state: GameState, mods: ModifierTotals): RateBre
 
   const parts = [
     { label: `${realm.name} base`, value: `${realm.baseRate}/s` },
-    { label: 'Spirit root', value: `×${root.toFixed(2)}` },
+    // The root in its two parts, which multiply: how many elements it holds (fewer is faster), and
+    // how pure they are (0.5 + purity / 100, so 50 is even and 100 is half again). A player asked
+    // whether these were separate; now the breakdown says so.
+    { label: `Spirit root: ${rootCount(p.root)} ${rootCount(p.root) === 1 ? 'element' : 'elements'}`, value: `×${rootPace(rootCount(p.root)).toFixed(2)}` },
+    { label: `Root purity ${Math.round(averagePurity(p.root))}`, value: `×${(0.5 + averagePurity(p.root) / 100).toFixed(2)}` },
     { label: manual.name, value: `×${manual.cultivationMult}` },
     { label: compat.label, value: `×${compat.mult}` },
     { label: `Abode: ${currentLocation(state).name}`, value: `×${density}` },
