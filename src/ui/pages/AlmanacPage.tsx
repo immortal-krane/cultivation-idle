@@ -4,7 +4,7 @@ import { REALMS } from '../../data/realms';
 import { almanacFor, SEASONS } from '../../data/time';
 import { effectiveLuck, luckLabel } from '../../engine/systems/luck';
 import { calendar, dailyTaskProgress, dayNightCultivation, seasonCultivation } from '../../engine/systems/time';
-import { Bar } from '../components';
+import { Bar, RealClock } from '../components';
 import { duration } from '../format';
 import { useGame } from '../useGame';
 
@@ -63,7 +63,7 @@ export function AlmanacPanel() {
           <section className="panel col">
             <div className="spread">
               <h3>Daily Cultivation Tasks</h3>
-              <span className="faint text-xs">Resets in {duration(untilLocalMidnight(now))}</span>
+              <span className="faint text-xs">Resets in {duration(untilLocalMidnight(now))} <RealClock /></span>
             </div>
             <div className="faint text-sm">
               Reward each: 💠 {reward.spiritStones} spirit stones + {reward.items.map((i) => `${i.qty}× ${ITEMS[i.itemId].name}`).join(', ')}

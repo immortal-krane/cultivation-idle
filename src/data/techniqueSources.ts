@@ -2,7 +2,9 @@ import { MONSTERS, PATHS, STARTER_TECHNIQUES } from './combat';
 import { DUNGEONS } from './dungeons';
 import { ITEMS } from './items';
 import { realmTitle } from './realms';
+import { SECRET_REALMS } from './secretRealms';
 import { SECTS } from './sects';
+import { WORLD_BOSSES } from './worldBosses';
 import type { TechniqueDef } from './types';
 
 /**
@@ -34,6 +36,28 @@ export function howToLearn(t: TechniqueDef): string {
   if (sects.length) where.push(`sold by ${list(sects.map((s) => s.name))}`);
   const scrollText = where.length ? `${scroll.name}: ${where.join('; ')}.` : `${scroll.name}.`;
   return `Read the scroll ${scrollText} A sect’s Scripture Pavilion also teaches it.`;
+}
+
+/**
+ * Where an item comes from, in a few words each: the monsters that drop it, the dungeons and secret
+ * realms that hold it, the world bosses that leave it, the sects that sell it. A player could not
+ * find where one spirit beast's egg came from, because nothing said.
+ */
+export function sourcesOf(itemId: string): string[] {
+  const out: string[] = [];
+  const droppers = Object.values(MONSTERS).filter((m) => m.loot.some((l) => l.itemId === itemId));
+  if (droppers.length) out.push(`dropped by ${list(droppers.map((m) => m.name))}`);
+  const dungeons = DUNGEONS.filter((d) => d.chest.loot.some((l) => l.itemId === itemId) || d.firstClear.some((i) => i.itemId === itemId));
+  if (dungeons.length) out.push(`in ${list(dungeons.map((d) => d.name))}`);
+  const guards = SECRET_REALMS.filter((r) => r.guardianLoot.some((l) => l.itemId === itemId));
+  if (guards.length) out.push(`from the guardian of ${list(guards.map((r) => r.name))}`);
+  const found = SECRET_REALMS.filter((r) => !guards.includes(r) && [...r.treasures, ...r.inheritance, ...r.herbs].some((l) => l.itemId === itemId));
+  if (found.length) out.push(`found in ${list(found.map((r) => r.name))}`);
+  const bosses = WORLD_BOSSES.filter((b) => [...b.silver, ...b.gold].some((l) => l.itemId === itemId));
+  if (bosses.length) out.push(`left by the world boss ${list(bosses.map((b) => b.name))}`);
+  const sects = SECTS.filter((s) => [...s.library, ...s.treasury].some((e) => e.itemId === itemId));
+  if (sects.length) out.push(`sold by ${list(sects.map((s) => s.name))}`);
+  return out;
 }
 
 /** How a path is awakened, for one you have not taken up. */

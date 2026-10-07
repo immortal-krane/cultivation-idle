@@ -3485,6 +3485,26 @@ mode, in the game's own ink style rather than that one's pixel look.
   the corner of the walk, with you and your heading on it; pressing it opens the full map. Rivers and
   lakes are on both, since both are painted from the land.
 
+## Answers to a second letter (2026-10-07)
+
+The same player came back with questions, and another asked how to get a Divine Nascent Soul.
+
+- **Runes** were working (each adds 8% to everything the item in its slot gives, and stays with the
+  slot) but nothing said so: the equipped item's numbers left them out. They are counted in now,
+  and the rune control says what each rune adds and what the slot's total is.
+- **Real time or game time.** A small clock (`RealClock`) marks the countdowns that run on the wall
+  clock rather than the world's days: secret realms, the world boss, opportunities fading, the daily
+  reset.
+- **Gu** said it opened on "Find the Gu inheritance", which is nothing in the game. It opens at
+  Beast Taming level 5, and now says so.
+- **The Qilin Cub's egg** came only from the guardians of two secret realms sealed to anyone past
+  Nascent Soul, so a player beyond them could never have it. The Sunken Sutra Library's guardian has
+  it now, and so (rarely) does the Salt Qilin. The Codex says where every egg comes from
+  (`sourcesOf`).
+- **Breakthrough grades.** The breakthrough panel now shows, for Foundation, Golden Core and Nascent
+  Soul, the grade you would likely get if you broke through now, the best with luck, and what decides
+  it (`gradeOutlook`).
+
 ## Deploying Ascendant Dao (web + phone)
 
 

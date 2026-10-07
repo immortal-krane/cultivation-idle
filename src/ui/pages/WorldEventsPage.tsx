@@ -8,7 +8,7 @@ import { WORLD_BOSS_ATTEMPTS_PER_DAY, WORLD_BOSS_RESPAWN_HOURS, WORLD_BOSS_TIERS
 import { playerStats } from '../../engine/stats';
 import { entryRequirements, floorChoices, realmSchedule } from '../../engine/systems/secretRealm';
 import { attemptsLeft, currentWorldBoss, playerShare, rewardTier } from '../../engine/systems/worldBoss';
-import { Bar } from '../components';
+import { Bar, RealClock } from '../components';
 import { duration, fmt, fmtInt, pct } from '../format';
 import { useGame } from '../useGame';
 
@@ -54,7 +54,7 @@ function SecretRealms() {
                   {def.icon} {def.name}
                 </strong>
                 <span className={`${sched.open ? 'jade' : 'faint'} text-xs`}>
-                  {sched.open ? `Open · closes in ${duration((sched.closesAt - now) / 1000)}` : `Opens in ${duration((sched.opensAt - now) / 1000)}`}
+                  {sched.open ? `Open · closes in ${duration((sched.closesAt - now) / 1000)}` : `Opens in ${duration((sched.opensAt - now) / 1000)}`} <RealClock />
                 </span>
               </div>
               <div className="muted text-sm">{def.description}</div>
@@ -139,7 +139,7 @@ function RunPanel() {
             <h3>
               {def.icon} {def.name}
             </h3>
-            <span className="faint text-xs">Closes in {duration((run.closesAt - Date.now()) / 1000)}</span>
+            <span className="faint text-xs">Closes in {duration((run.closesAt - Date.now()) / 1000)} <RealClock /></span>
           </div>
           <Bar kind="violet" value={run.floor} max={def.floors} label={`Floor ${run.floor} / ${def.floors}`} />
           <Bar kind="hp" tall value={run.hp} max={maxHp} label={`${fmtInt(run.hp)} / ${fmtInt(maxHp)}`} />
@@ -236,7 +236,7 @@ function WorldBoss() {
           </button>
         ) : (
           <span className="faint">
-            Claimed. A new world boss appears in {duration(Math.max(0, (wb.slainAt! + WORLD_BOSS_RESPAWN_HOURS * 3_600_000 - now) / 1000))}.
+            Claimed. A new world boss appears in {duration(Math.max(0, (wb.slainAt! + WORLD_BOSS_RESPAWN_HOURS * 3_600_000 - now) / 1000))} <RealClock />.
           </span>
         )}
       </section>

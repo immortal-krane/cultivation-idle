@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import type { EquipSlot, ItemCategory } from '../../data/types';
-import { MAX_REFINEMENT, REFINE_DROP_FROM, refineCost } from '../../data/crafting';
+import { MAX_REFINEMENT, REFINE_BONUS_PER_LEVEL, REFINE_DROP_FROM, refineCost } from '../../data/crafting';
 import { alreadyKnows, isBreakthroughOnly } from '../../engine/systems/inventory';
 import { isJunk } from '../../engine/systems/settlement';
-import { canRefine, refineChance } from '../../engine/systems/refinement';
+import { canRefine, refineChance, refinementMult } from '../../engine/systems/refinement';
 import { ModifierList, PageHeader } from '../components';
 import { fmt, pct } from '../format';
 import { useGame } from '../useGame';
@@ -60,7 +60,14 @@ const SLOTS: { id: EquipSlot; label: string }[] = [
 function RefineControl({ slot }: { slot: EquipSlot }) {
   const game = useGame();
   const level = game.state.refinement[slot];
-  if (level >= MAX_REFINEMENT) return <span className="gold text-xs">Runes +{MAX_REFINEMENT} (complete)</span>;
+  // What the runes are worth, said plainly: a player at +7 could not tell whether they did anything.
+  const worth = (
+    <span className="faint text-xs">
+      Each rune adds {Math.round(REFINE_BONUS_PER_LEVEL * 100)}% to everything the item in this slot gives
+      {level > 0 ? <>: at +{level}, <span className="jade">+{Math.round(level * REFINE_BONUS_PER_LEVEL * 100)}%</span>, already in the numbers above.</> : '.'} They stay with the slot when you change what is in it.
+    </span>
+  );
+  if (level >= MAX_REFINEMENT) return <div className="col" style={{ gap: 4 }}><span className="gold text-xs">Runes +{MAX_REFINEMENT} (complete)</span>{worth}</div>;
   const cost = refineCost(level);
   const check = canRefine(game, slot);
   return (
@@ -72,6 +79,7 @@ function RefineControl({ slot }: { slot: EquipSlot }) {
       <button className="small" disabled={!check.ok} onClick={() => game.refine(slot)} title={check.reason}>
         Refine runes
       </button>
+      {worth}
     </div>
   );
 }
@@ -148,7 +156,8 @@ export function BankPage() {
                   <strong>
                     {ITEMS[id].icon} {ITEMS[id].name}
                   </strong>
-                  <ModifierList modifiers={ITEMS[id].equip!.modifiers} />
+                  {/* With the slot's runes counted in, so the numbers are what you actually get. */}
+                  <ModifierList modifiers={ITEMS[id].equip!.modifiers.map((m) => ({ key: m.key, value: m.value * refinementMult(s, slot.id) }))} />
                   {ITEMS[id].equip?.attackSpeedSec && <span className="faint text-xs">Attack speed {ITEMS[id].equip!.attackSpeedSec}s</span>}
                   <button className="small" onClick={() => game.unequip(slot.id)}>
                     Unequip

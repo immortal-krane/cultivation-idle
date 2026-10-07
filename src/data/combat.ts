@@ -723,6 +723,8 @@ const EXTRA_LOOT: Record<string, LootEntry[]> = {
   salamanderKing: [{ itemId: 'salamander_flame', min: 1, max: 1, chance: 0.1 }],
   frostWyrm: [{ itemId: 'cold_soul_flame', min: 1, max: 1, chance: 0.08 }],
   abyssalLeviathan: [{ itemId: 'nine_nether_flame', min: 1, max: 1, chance: 0.05 }],
+  // A qilin of the immortal shore, and now and then the egg of one.
+  saltQilin: [{ itemId: 'egg_qilin', min: 1, max: 1, chance: 0.01 }],
 };
 for (const b of BEAST_SPECIES) {
   if (b.eggSource) (EXTRA_LOOT[b.eggSource.monsterId] ??= []).push({ itemId: b.eggItem, min: 1, max: 1, chance: b.eggSource.chance });

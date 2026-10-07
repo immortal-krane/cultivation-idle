@@ -1,5 +1,6 @@
 import { guUnlocked } from '../engine/systems/gu';
 import type { GameState } from '../engine/state';
+import { GU_UNLOCK_TAMING_LEVEL } from './gu';
 import { FOUND_REALM_REQ } from './ownSect';
 import { realmStageName, realmTitle } from './realms';
 import { SKILLS } from './skills';
@@ -406,7 +407,9 @@ export const UNLOCKS: Unlock[] = [
     needs: ['skill:beastTaming'],
     name: 'Gu Cultivation',
     when: (s) => guUnlocked(s),
-    requirement: 'Find the Gu inheritance',
+    // What actually opens it (systems/gu.ts, guUnlocked). It said "Find the Gu inheritance", which
+    // is nothing in the game, and a player looking at the next goal thought Gu was far off.
+    requirement: `Raise Beast Taming to level ${GU_UNLOCK_TAMING_LEVEL}`,
     blurb: 'Raising Gu worms. They are alive, they get hungry, and they die if you forget them.',
     first: 'Feed everything you hold, today. A starving Gu has three days.',
   },

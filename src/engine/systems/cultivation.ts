@@ -222,6 +222,35 @@ export function soulScore(state: GameState, luck: number): number {
   return coreScoreValue + state.player.daoHeart * 0.3 + c.purity * 0.2 + luck * 10 - c.flaws * 5;
 }
 
+/**
+ * The grade the coming breakthrough would give, with an ordinary roll of luck and with the best
+ * one, and what it stands on now: for the three graded breakthroughs (Foundation, Golden Core,
+ * Nascent Soul). Players asked how to get a Divine Nascent Soul; the grade was decided in the
+ * moment with nothing on the page saying what it would be or what moves it.
+ */
+export function gradeOutlook(state: GameState, chance: number): { what: string; likely: string; best: string; standsOn: string[] } | null {
+  const target = REALMS[state.player.realm + 1];
+  if (!target) return null;
+  const c = state.circulation;
+  const purity = `Qi purity ${Math.round(c.purity)}`;
+  const flaws = c.flaws ? `${c.flaws} ${c.flaws === 1 ? 'flaw' : 'flaws'} in your base` : 'no flaws in your base';
+  if (target.id === 'foundation') {
+    const name = (luck: number) => FOUNDATION_GRADES.find((g) => g.id === foundationGradeFor(chance, luck, c.purity, c.flaws))!.name;
+    return { what: 'Foundation', likely: name(0.5), best: name(1), standsOn: [`breakthrough chance ${Math.round(chance * 100)}%`, purity, flaws] };
+  }
+  if (target.id === 'coreFormation') {
+    const name = (luck: number) => gradeForScore(CORE_GRADES, coreScore(state, chance, luck)).name;
+    const foundation = FOUNDATION_GRADES.find((f) => f.id === state.player.foundationGrade)?.name ?? 'your Foundation';
+    return { what: 'Golden Core', likely: name(0.5), best: name(1), standsOn: [purity, foundation, `breakthrough chance ${Math.round(chance * 100)}%`, flaws] };
+  }
+  if (target.id === 'nascentSoul') {
+    const name = (luck: number) => gradeForScore(SOUL_STRENGTHS, soulScore(state, luck)).name;
+    const core = CORE_GRADES.find((g) => g.id === state.player.coreGrade)?.name ?? 'your Golden Core';
+    return { what: 'Nascent Soul', likely: name(0.5), best: name(1), standsOn: [core, `Dao Heart ${Math.round(state.player.daoHeart)}`, purity, flaws] };
+  }
+  return null;
+}
+
 export interface BreakthroughOutcome {
   success: boolean;
   chance: number;

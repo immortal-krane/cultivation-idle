@@ -303,3 +303,16 @@ export function PageHeader(props: { icon: ReactNode; title: string; subtitle?: R
     </header>
   );
 }
+
+/**
+ * A small clock after a countdown that runs on real time: the clock on the wall, whether you are
+ * playing or not, rather than the world's own days. Only a few things do (secret realms, the world
+ * boss, opportunities fading, the daily reset), and a player found it hard to tell which.
+ */
+export function RealClock() {
+  return (
+    <span className="real-clock" role="img" aria-label="real time" title="Real time: the clock on your wall, whether you are playing or not, not the world's own days.">
+      ⏱
+    </span>
+  );
+}

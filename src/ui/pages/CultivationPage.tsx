@@ -21,6 +21,7 @@ import {
   breakthroughPills,
   cultivationRate,
   currentRequirement,
+  gradeOutlook,
   nextRealmAvailable,
   PASSIVE_CULTIVATION,
 } from '../../engine/systems/cultivation';
@@ -31,7 +32,7 @@ import { estimateTribulation, tribulationNeeds } from '../../engine/systems/trib
 import { ACUPOINTS, ASSAULT_DIVERT, MAJOR_ACUPOINTS } from '../../data/cycles';
 import { RealmEmblem } from '../art/Art';
 import { BodyMap } from '../BodyMap';
-import { Bar, ModifierList, PageHeader } from '../components';
+import { Bar, ModifierList, PageHeader, RealClock } from '../components';
 import { duration, fmt, pct } from '../format';
 import { useGame } from '../useGame';
 import { nextRealmFor } from '../../engine/systems/secretRealm';
@@ -107,7 +108,7 @@ function RealmNotice() {
   const left = duration(Math.max(0, (next.at - Date.now()) / 1000));
   return (
     <div className={`text-sm ${next.open ? 'jade' : 'muted'}`} role="status">
-      🌀 {next.open ? `The ${next.def.name} is open for ${left} more. Enter it from World Events.` : `The ${next.def.name} opens in ${left}.`}
+      🌀 {next.open ? `The ${next.def.name} is open for ${left} more. Enter it from World Events.` : `The ${next.def.name} opens in ${left}.`} <RealClock />
     </div>
   );
 }
@@ -283,6 +284,22 @@ function BasePanel() {
   );
 }
 
+/** For a graded breakthrough: the grade it would likely give now, the best it could, and what decides it. */
+function GradeOutlook({ chance }: { chance: number }) {
+  const s = useGame().state;
+  const o = gradeOutlook(s, chance);
+  if (!o) return null;
+  return (
+    <div className="text-sm">
+      <div>
+        Your {o.what}, if you broke through now: likely <strong className="gold">{o.likely}</strong>
+        {o.best !== o.likely && <>, or <strong>{o.best}</strong> with the best of luck</>}.
+      </div>
+      <div className="faint text-xs">Decided by {o.standsOn.join(', ')}, and a roll of luck. Raise any of them before you try.</div>
+    </div>
+  );
+}
+
 function BreakthroughPanel() {
   const game = useGame();
   const s = game.state;
@@ -320,6 +337,7 @@ function BreakthroughPanel() {
           </li>
         ))}
       </ul>
+      <GradeOutlook chance={preview.chance} />
       <div className="kv detail-3">
         {preview.parts.map((part) => (
           <Fragment key={part.label}>

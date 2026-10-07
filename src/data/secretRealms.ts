@@ -88,7 +88,10 @@ export const SECRET_REALMS: SecretRealmDef[] = [
     guardian: 'theMarginItself',
     herbs: [w('beast_core_4', 1, 2, 3), w('spirit_shard', 1, 2, 3), w('part_sutraMoth', 1, 2, 2), w('part_blankPage', 1, 2, 2), w('ascendant_marrow', 1, 1, 1)],
     treasures: [w('gate_piercing_pill', 1, 1, 3), w('hg_6_pill', 1, 1, 2), w('heaven_defying_fruit', 1, 1, 1), w('dao_seed_metal', 1, 1, 1), w('manual_moon_tide', 1, 1, 1), w('manual_thousand_edge', 1, 1, 1)],
-    guardianLoot: [w('hg_6_charm', 1, 1, 2), w('manual_kiln_fire', 1, 1, 2), w('heaven_defying_fruit', 1, 2, 2), w('manual_azure_dragon', 1, 1, 1)],
+    // The Qilin Cub's egg, as the two realms below this one have it: they are sealed to anyone past
+    // Nascent Soul, and the egg had no other source, so a player who climbed past them could not
+    // finish the spirit beasts.
+    guardianLoot: [w('hg_6_charm', 1, 1, 2), w('manual_kiln_fire', 1, 1, 2), w('heaven_defying_fruit', 1, 2, 2), w('manual_azure_dragon', 1, 1, 1), w('egg_qilin', 1, 1, 1.5)],
     inheritance: [w('manual_evergreen_pine', 1, 1, 2), w('manual_furnace_heart', 1, 1, 2), w('manual_rooted_mountain', 1, 1, 2), w('manual_moon_tide', 1, 1, 2), w('manual_thousand_edge', 1, 1, 2), w('manual_kiln_fire', 1, 1, 1)],
   },
   {

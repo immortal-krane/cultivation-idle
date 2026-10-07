@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { howToLearn } from '../../data/techniqueSources';
+import { howToLearn, sourcesOf } from '../../data/techniqueSources';
 import { MARK_NAMES, ORIGIN_BY_ID } from '../../data/story';
 import { seenBeats } from '../../engine/systems/story';
 import { StoryLines } from '../StoryWindow';
@@ -218,7 +218,7 @@ function BeastsTab() {
               <span className="faint text-xs">Hatched {fmtInt(s.codex.beasts[b.id])}×</span>
             </div>
           ) : (
-            <Unknown key={b.id} hint={`Beast Taming ${b.tamingLevel}`} />
+            <Unknown key={b.id} hint={`Beast Taming ${b.tamingLevel}. The egg: ${sourcesOf(b.eggItem).join('; ') || 'not yet in the world'}.`} />
           ),
         )}
       </div>
