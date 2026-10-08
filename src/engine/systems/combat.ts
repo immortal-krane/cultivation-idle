@@ -28,6 +28,7 @@ import { skillLevel } from './skills';
 import { combatAllies } from './allies';
 import { onCompanionKill } from './beasts';
 import { onPartnerKill } from './companions';
+import { onDiscipleKill } from './lineage';
 import { COMPANION_STRIKE_SEC } from '../../data/beasts';
 
 export const RESPAWN_SEC = 1.5;
@@ -607,6 +608,7 @@ export function killExperience(g: GameContext, m: MonsterDef): void {
   if (m.realm > s.player.realm) addStat(s, 'killsAboveRealm');
   onCompanionKill(g, m);
   onPartnerKill(g);
+  onDiscipleKill(g);
 }
 
 /** What a monster leaves when it falls outside a dungeon: its spirit stones and its loot. */

@@ -1,20 +1,28 @@
 import { useState } from 'react';
+import { DISCIPLE_TIERS } from '../../data/discipleStories';
 import { ITEMS } from '../../data/items';
 import { MASTERS, MAX_DISCIPLES, TAKE_DISCIPLE_REALM } from '../../data/lineage';
 import { GRADUATE_MIN_REALM } from '../../data/ownSect';
 import { REALMS, realmTitle } from '../../data/realms';
 import { ROOT_GRADES } from '../../data/roots';
 import {
+  atSideBlocker,
   canTakeDisciples,
+  chapterWaiting,
   currentMaster,
   daysUntilGuidance,
+  discipleBackground,
+  discipleTier,
+  fillDisciple,
   guidanceReady,
   masterBlocker,
   teachBlocker,
+  timeBlocker,
 } from '../../engine/systems/lineage';
+import type { PersonalDiscipleState } from '../../engine/state';
 import { graduateBlocker } from '../../engine/systems/ownSect';
 import { PageGlyph } from '../art/Art';
-import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
+import { Bar, ConfirmButton, Modal, ModifierList, PageHeader } from '../components';
 import { useGame } from '../useGame';
 
 export function LineagePage() {
@@ -204,6 +212,7 @@ function Disciples({ onMessage }: { onMessage: (m: string) => void }) {
                   Teach {d.name}
                 </button>
               )}
+              <Closeness d={d} onMessage={onMessage} />
               <GraduateButton uid={d.uid} name={d.name} />
               <ConfirmButton
                 className="small danger"
@@ -244,6 +253,122 @@ function Disciples({ onMessage }: { onMessage: (m: string) => void }) {
         )}
       </section>
     </div>
+  );
+}
+
+/**
+ * How close a disciple has grown, and what it opens: an afternoon together, a place at your side in
+ * a fight, and their story a chapter at a time (data/discipleStories.ts). A player asked for it.
+ */
+function Closeness({ d, onMessage }: { d: PersonalDiscipleState; onMessage: (m: string) => void }) {
+  const game = useGame();
+  const s = game.state;
+  const [reading, setReading] = useState(false);
+  const tier = discipleTier(d);
+  const next = DISCIPLE_TIERS[tier + 1];
+  const busy = timeBlocker(s, d.uid, Date.now());
+  const sideBlocked = atSideBlocker(s, d.uid);
+  const atSide = s.lineage.atSide === d.uid && !sideBlocked;
+  const chapter = chapterWaiting(d);
+  const bg = discipleBackground(d);
+
+  return (
+    <div className="col" style={{ gap: 6, borderTop: '1px solid var(--border)', paddingTop: 8 }}>
+      <Bar
+        kind="gold"
+        value={d.closeness}
+        max={100}
+        label={`${DISCIPLE_TIERS[tier].name} · ${Math.floor(d.closeness)}/100`}
+        ariaLabel={`Closeness with ${d.name}`}
+      />
+      {next && (
+        <span className="faint text-xs detail-2">
+          At {next.min}, {next.name.toLowerCase()}: {next.opens}
+        </span>
+      )}
+      <div className="row wrap" style={{ gap: 6 }}>
+        <button className="small" disabled={!!busy} title={busy ?? undefined} onClick={() => onMessage(game.spendTimeWithDisciple(d.uid) ?? '')}>
+          Spend the afternoon together
+        </button>
+        {sideBlocked ? null : atSide ? (
+          <button className="small" aria-pressed onClick={() => game.setDiscipleAtSide(null)}>
+            ⚔️ At your side
+          </button>
+        ) : (
+          <button className="small" aria-pressed={false} onClick={() => game.setDiscipleAtSide(d.uid)}>
+            Bring to your fights
+          </button>
+        )}
+      </div>
+      {busy && <span className="faint text-xs">{busy}</span>}
+      {sideBlocked && <span className="faint text-xs detail-2">{sideBlocked}</span>}
+      {chapter !== null && (
+        <button className="small primary" onClick={() => setReading(true)}>
+          📜 {d.name} has something to tell you
+        </button>
+      )}
+      {d.read > 0 && (
+        <details className="detail-2">
+          <summary className="text-sm">
+            {bg.title} ({d.read} of 4)
+          </summary>
+          <div className="col" style={{ gap: 6 }}>
+            {bg.chapters.slice(0, d.read).map((text, i) => (
+              <p key={i} className="text-sm" style={{ margin: 0 }}>
+                {fillDisciple(s, d, text)}
+              </p>
+            ))}
+            {d.choice && (
+              <p className="text-sm jade" style={{ margin: 0 }}>
+                {fillDisciple(s, d, bg.choices.find((c) => c.id === d.choice)?.result ?? '')}
+              </p>
+            )}
+          </div>
+        </details>
+      )}
+      {reading && <StoryChapter d={d} onClose={() => setReading(false)} />}
+    </div>
+  );
+}
+
+/** One chapter of a disciple's story, read in a window. The last one asks you to choose. */
+function StoryChapter({ d, onClose }: { d: PersonalDiscipleState; onClose: () => void }) {
+  const game = useGame();
+  const s = game.state;
+  const bg = discipleBackground(d);
+  const [chapter] = useState(() => chapterWaiting(d));
+  const [result, setResult] = useState<string | null>(null);
+  if (chapter === null) return null;
+  const text = fillDisciple(s, d, bg.chapters[chapter]);
+  const last = chapter === 3;
+
+  return (
+    <Modal title={`${d.name}: ${bg.title}`} onClose={onClose}>
+      <div className="col" style={{ gap: 10 }}>
+        <span className="faint text-xs">Chapter {chapter + 1} of 4</span>
+        <p style={{ margin: 0, lineHeight: 1.6 }}>{text}</p>
+        {result && <p className="jade" style={{ margin: 0, lineHeight: 1.6 }}>{result}</p>}
+        {last && !result ? (
+          <div className="col" style={{ gap: 6 }}>
+            {bg.choices.map((c) => (
+              <button key={c.id} className="primary" onClick={() => setResult(game.readDiscipleChapter(d.uid, c.id))}>
+                {fillDisciple(s, d, c.label)}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <button
+            className="primary"
+            onClick={() => {
+              if (!last) game.readDiscipleChapter(d.uid);
+              onClose();
+            }}
+          >
+            Continue
+          </button>
+        )}
+      </div>
+    </Modal>
   );
 }
 

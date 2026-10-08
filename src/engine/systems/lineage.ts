@@ -18,11 +18,33 @@ import {
   TEACH_PROGRESS,
   type MasterDef,
 } from '../../data/lineage';
+import { MONSTERS } from '../../data/combat';
+import {
+  AT_SIDE_TIER,
+  CLOSENESS_BREAKTHROUGH,
+  CLOSENESS_PER_KILL,
+  CLOSENESS_TEACH,
+  CLOSENESS_TIME,
+  DISCIPLE_BACKGROUND_BY_ID,
+  DISCIPLE_BACKGROUNDS,
+  DISCIPLE_TIERS,
+  discipleAllyBase,
+  GIFT_HOURS_CAP,
+  GIFT_LINES,
+  giftChancePerHour,
+  MAX_CLOSENESS,
+  TIME_TOGETHER,
+  type DiscipleBackground,
+  type DiscipleChoiceEffect,
+} from '../../data/discipleStories';
 import { DISCIPLE_GIVEN, DISCIPLE_SURNAMES, RECRUIT_GRADE_WEIGHTS } from '../../data/ownSect';
+import { fillPronouns } from '../../data/pronouns';
 import { realmTitle } from '../../data/realms';
 import { DAY_REAL_SEC } from '../../data/time';
 import type { Modifier, RootGrade } from '../../data/types';
 import { chance, randInt, weightedPick } from '../rng';
+import { effectiveLuck, luckyRoll } from './luck';
+import { localDateKey } from './time';
 import type { GameContext, GameState, PersonalDiscipleState } from '../state';
 import { addItem } from './inventory';
 import { gainInsight, highestDaoId, highestOpenDaoId } from './dao';
@@ -144,6 +166,11 @@ function newCandidate(ctx: GameContext): PersonalDiscipleState {
     progress: 0,
     taughtCount: 0,
     takenAt: 0,
+    background: DISCIPLE_BACKGROUNDS[randInt(s.rng, 0, DISCIPLE_BACKGROUNDS.length - 1)].id,
+    closeness: 0,
+    read: 0,
+    choice: null,
+    timeDate: null,
   };
 }
 
@@ -158,6 +185,7 @@ export function tickLineage(ctx: GameContext): void {
     s.lineage.candidates = Array.from({ length: DISCIPLE_CANDIDATE_POOL }, () => newCandidate(ctx));
     ctx.invalidate();
   }
+  tickGifts(ctx);
 }
 
 export function takeDisciple(ctx: GameContext, uid: number): boolean {
@@ -204,10 +232,12 @@ export function teach(ctx: GameContext, uid: number): string | null {
   const talent = { pseudo: 0.6, mixed: 0.8, human: 1, earth: 1.4, variant: 1.8, heavenly: 2.4 }[d.grade];
   d.progress += TEACH_PROGRESS * talent;
 
+  gainCloseness(ctx, d, CLOSENESS_TEACH);
   let text = `${d.name} works through it. Progress ${Math.round(d.progress * 100)}%.`;
   if (d.progress >= 1) {
     d.progress = 0;
     d.realm++;
+    gainCloseness(ctx, d, CLOSENESS_BREAKTHROUGH);
     // You get back more than the lessons cost, which is the whole point of teaching.
     best.percent = Math.min(100, best.percent + TEACH_PERCENT_RETURN);
     text = `${d.name} breaks through. Teaching it clarified it for you as well: +${TEACH_PERCENT_RETURN}% comprehension.`;
@@ -222,6 +252,7 @@ export function dismissDisciple(ctx: GameContext, uid: number): void {
   const d = s.lineage.disciples.find((x) => x.uid === uid);
   if (!d) return;
   s.lineage.disciples = s.lineage.disciples.filter((x) => x.uid !== uid);
+  if (s.lineage.atSide === uid) s.lineage.atSide = null;
   addKarma(ctx, -5);
   ctx.log(`You send ${d.name} away.`, 'warning');
   ctx.invalidate();
@@ -235,10 +266,185 @@ export function lineageSources(state: GameState): { source: string; modifiers: M
 
   const disciples = state.lineage.disciples;
   if (disciples.length) {
-    const totalRealms = disciples.reduce((sum, d) => sum + d.realm, 0);
+    // An heir's progress counts half again: they carry your Dao, not just your lessons.
+    const heir = DISCIPLE_TIERS.length - 1;
+    const totalRealms = Math.round(disciples.reduce((sum, d) => sum + d.realm * (discipleTier(d) >= heir ? 1.5 : 1), 0));
     out.push({ source: 'Your lineage', modifiers: lineageModifiers(totalRealms, disciples.length) });
   }
   return out;
 }
 
+// ── Closeness ────────────────────────────────────────────────────────
+// A player asked for disciples who fight beside you, bring you things, and have a story you learn
+// as you grow close (data/discipleStories.ts).
+
+/** The step of closeness a disciple has reached: an index into DISCIPLE_TIERS. */
+export function discipleTier(d: PersonalDiscipleState): number {
+  let tier = 0;
+  for (let i = 0; i < DISCIPLE_TIERS.length; i++) if (d.closeness >= DISCIPLE_TIERS[i].min) tier = i;
+  return tier;
+}
+
+export function discipleBackground(d: PersonalDiscipleState): DiscipleBackground {
+  return DISCIPLE_BACKGROUND_BY_ID[d.background] ?? DISCIPLE_BACKGROUNDS[0];
+}
+
+/** A line about a disciple with their name, yours and their pronouns put in. */
+export function fillDisciple(state: GameState, d: PersonalDiscipleState, text: string): string {
+  return fillPronouns(text.replaceAll('{name}', d.name).replaceAll('{master}', state.player.name || 'you'), 'd', d.gender);
+}
+
+/** The chapter of their story waiting to be read (0 to 3), or null when there is none yet. */
+export function chapterWaiting(d: PersonalDiscipleState): number | null {
+  return d.read < Math.min(4, discipleTier(d)) ? d.read : null;
+}
+
+export function gainCloseness(ctx: GameContext, d: PersonalDiscipleState, amount: number): void {
+  const before = discipleTier(d);
+  d.closeness = Math.max(0, Math.min(MAX_CLOSENESS, d.closeness + amount));
+  const after = discipleTier(d);
+  if (after > before) {
+    const tier = DISCIPLE_TIERS[after];
+    ctx.log(`💞 ${d.name} is ${tier.name.toLowerCase()} now. ${tier.opens} ${d.name} has something to tell you.`, 'success');
+    ctx.invalidate();
+  }
+}
+
+/** Why you cannot spend time with them now, or null. Once a day, like time with a companion. */
+export function timeBlocker(state: GameState, uid: number, now: number): string | null {
+  const d = state.lineage.disciples.find((x) => x.uid === uid);
+  if (!d) return 'Gone.';
+  if (d.timeDate === localDateKey(now)) return 'You spent today with them already. Tomorrow.';
+  return null;
+}
+
+export function spendTimeWithDisciple(ctx: GameContext, uid: number, now: number): string | null {
+  const s = ctx.state;
+  if (timeBlocker(s, uid, now)) return null;
+  const d = s.lineage.disciples.find((x) => x.uid === uid)!;
+  d.timeDate = localDateKey(now);
+  const [lo, hi] = CLOSENESS_TIME;
+  const gain = Math.round(lo + (hi - lo) * luckyRoll(s.rng, effectiveLuck(s, ctx.mods())));
+  const scene = fillDisciple(s, d, TIME_TOGETHER[randInt(s.rng, 0, TIME_TOGETHER.length - 1)]);
+  gainCloseness(ctx, d, gain);
+  ctx.log(`${scene} (+${gain} closeness with ${d.name})`, 'success');
+  ctx.invalidate();
+  return `${scene} (+${gain} closeness)`;
+}
+
+/** The disciple at your side, if they still can be. */
+export function discipleAtSide(state: GameState): PersonalDiscipleState | null {
+  const d = state.lineage.disciples.find((x) => x.uid === state.lineage.atSide);
+  return d && discipleTier(d) >= AT_SIDE_TIER ? d : null;
+}
+
+export function atSideBlocker(state: GameState, uid: number): string | null {
+  const d = state.lineage.disciples.find((x) => x.uid === uid);
+  if (!d) return 'Gone.';
+  if (discipleTier(d) < AT_SIDE_TIER) return `Fights beside you once ${DISCIPLE_TIERS[AT_SIDE_TIER].name.toLowerCase()}.`;
+  return null;
+}
+
+/** Bring a disciple into your fights, or send them back to their training (null). One at a time. */
+export function setAtSide(ctx: GameContext, uid: number | null): boolean {
+  const s = ctx.state;
+  if (uid !== null && atSideBlocker(s, uid)) return false;
+  s.lineage.atSide = uid;
+  const d = uid === null ? null : s.lineage.disciples.find((x) => x.uid === uid);
+  if (d) ctx.log(`⚔️ ${d.name} takes a place at your side.`, 'info');
+  ctx.invalidate();
+  return true;
+}
+
+/**
+ * Fraction of your attack your disciple strikes for. Grows with closeness, and shrinks with the gap
+ * between your realms: a disciple two realms behind you is a help, not a second you.
+ */
+export function discipleAllyPower(state: GameState): number {
+  const d = discipleAtSide(state);
+  if (!d) return 0;
+  const gap = Math.min(1, (d.realm + 1) / (state.player.realm + 1));
+  return discipleAllyBase(discipleTier(d)) * gap;
+}
+
+export function onDiscipleKill(ctx: GameContext): void {
+  const d = discipleAtSide(ctx.state);
+  if (d) gainCloseness(ctx, d, CLOSENESS_PER_KILL);
+}
+
+/** Something from a hunt at their own realm: a common drop of a beast they could have faced. */
+function bringGift(ctx: GameContext, d: PersonalDiscipleState): void {
+  const s = ctx.state;
+  const all = Object.values(MONSTERS).filter((m) => !m.boss && m.realm <= d.realm);
+  if (!all.length) return;
+  const top = Math.max(...all.map((m) => m.realm));
+  const beasts = all.filter((m) => m.realm === top);
+  const beast = beasts[randInt(s.rng, 0, beasts.length - 1)];
+  // The ordinary drops: a disciple does not bring home the egg of a beast king.
+  const loot = beast.loot.filter((l) => l.chance >= 0.05 && ITEMS[l.itemId]);
+  if (!loot.length) return;
+  const pick = weightedPick(s.rng, loot, (l) => l.chance);
+  const qty = randInt(s.rng, pick.min, pick.max) * (discipleTier(d) >= 3 ? 2 : 1);
+  addItem(s, pick.itemId, qty);
+  const item = `${qty > 1 ? `${qty}× ` : ''}${ITEMS[pick.itemId].name}`;
+  const line = GIFT_LINES[randInt(s.rng, 0, GIFT_LINES.length - 1)].replaceAll('{item}', item);
+  ctx.log(`🎁 ${fillDisciple(s, d, line)}`, 'loot');
+}
+
+/** One roll per disciple for each real hour that has passed, at most GIFT_HOURS_CAP of them. */
+function tickGifts(ctx: GameContext): void {
+  const s = ctx.state;
+  const now = s.lastUpdate;
+  if (!s.lineage.giftCheckedAt) {
+    s.lineage.giftCheckedAt = now;
+    return;
+  }
+  const hours = Math.floor((now - s.lineage.giftCheckedAt) / 3_600_000);
+  if (hours < 1) return;
+  s.lineage.giftCheckedAt += hours * 3_600_000;
+  const rolls = Math.min(hours, GIFT_HOURS_CAP);
+  for (const d of s.lineage.disciples) {
+    const p = giftChancePerHour(discipleTier(d));
+    for (let i = 0; i < rolls; i++) if (p > 0 && chance(s.rng, p)) bringGift(ctx, d);
+  }
+  ctx.invalidate();
+}
+
+function applyChoice(ctx: GameContext, e: DiscipleChoiceEffect): void {
+  const s = ctx.state;
+  const p = s.player;
+  if (e.karma) addKarma(ctx, e.karma);
+  if (e.luck) p.luck = Math.max(0, Math.min(100, p.luck + e.luck));
+  if (e.daoHeart) p.daoHeart = Math.max(0, Math.min(100, p.daoHeart + e.daoHeart));
+  // Scaled by realm the way an opportunity's stones are.
+  if (e.stones) s.spiritStones += Math.round(e.stones * Math.pow(4, p.realm));
+  if (e.rootPurity) for (const el of p.root.elements) el.purity = Math.max(1, Math.min(100, el.purity + e.rootPurity));
+}
+
+/**
+ * Read the chapter waiting. The last one asks you to choose, and the choice is remembered. Returns
+ * the text to show: the chapter, or what came of the choice.
+ */
+export function readChapter(ctx: GameContext, uid: number, choiceId?: string): string | null {
+  const s = ctx.state;
+  const d = s.lineage.disciples.find((x) => x.uid === uid);
+  const chapter = d ? chapterWaiting(d) : null;
+  if (!d || chapter === null) return null;
+  const bg = discipleBackground(d);
+  if (chapter === 3) {
+    const c = bg.choices.find((x) => x.id === choiceId);
+    if (!c) return null;
+    applyChoice(ctx, c.effect);
+    d.choice = c.id;
+    d.read = 4;
+    ctx.log(`📜 ${d.name}, “${bg.title}”: ${fillDisciple(s, d, c.label)}.`, 'realm');
+    ctx.invalidate();
+    return fillDisciple(s, d, c.result);
+  }
+  d.read = chapter + 1;
+  ctx.invalidate();
+  return fillDisciple(s, d, bg.chapters[chapter]);
+}
+
 export { MASTERS, MAX_DISCIPLES, TAKE_DISCIPLE_REALM };
+

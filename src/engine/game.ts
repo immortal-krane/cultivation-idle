@@ -55,6 +55,9 @@ import {
   leaveMaster,
   takeDisciple,
   takeMaster,
+  readChapter,
+  setAtSide,
+  spendTimeWithDisciple,
   teach,
   tickLineage,
 } from './systems/lineage';
@@ -1057,6 +1060,27 @@ export class Game implements GameContext {
   dismissDisciple(uid: number): void {
     dismissDisciple(this, uid);
     this.commit();
+  }
+
+  /** An afternoon with a disciple of your lineage: closeness, once a day. */
+  spendTimeWithDisciple(uid: number, now = Date.now()): string | null {
+    const r = spendTimeWithDisciple(this, uid, now);
+    this.commit();
+    return r;
+  }
+
+  /** Bring a disciple into your fights, or (null) send them back to their training. */
+  setDiscipleAtSide(uid: number | null): boolean {
+    const ok = setAtSide(this, uid);
+    this.commit();
+    return ok;
+  }
+
+  /** Read the next chapter of a disciple's story; the last needs a choice. */
+  readDiscipleChapter(uid: number, choiceId?: string): string | null {
+    const r = readChapter(this, uid, choiceId);
+    this.commit();
+    return r;
   }
 
   /** A disciple of your lineage joins the sect you founded (systems/ownSect.ts). */

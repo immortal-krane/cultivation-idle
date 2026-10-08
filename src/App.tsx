@@ -63,7 +63,7 @@ import { TreasuresPage } from './ui/pages/TreasuresPage';
 import { auctionOpen } from './engine/systems/auction';
 import { inSeclusion, seclusionProgress } from './engine/systems/seclusion';
 import { SeclusionPage } from './ui/pages/SeclusionPage';
-import { guidanceReady } from './engine/systems/lineage';
+import { chapterWaiting, guidanceReady } from './engine/systems/lineage';
 import { LineagePage } from './ui/pages/LineagePage';
 import { GuPage } from './ui/pages/GuPage';
 import { isTravelling, travelDaysLeft } from './engine/systems/map';
@@ -173,7 +173,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
     martial: s.stele.pending !== null || (sect !== null && (tournamentAvailable(s, nowMs) || battlesLeft(s, nowMs) > 0)),
     // A starving Gu is three days from dying.
     gu: s.gu.held.some((g) => g.hungryDays > 0),
-    lineage: guidanceReady(s),
+    lineage: guidanceReady(s) || s.lineage.disciples.some((d) => chapterWaiting(d) !== null),
     opportunities: s.opportunities.inbox.length > 0,
     treasures: s.treasures.owned.some((t) => !t.subdued),
     abode: freeIncubator && Object.keys(s.bank).some((id) => id.startsWith('egg_') && s.bank[id] > 0),

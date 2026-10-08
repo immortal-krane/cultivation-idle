@@ -9,7 +9,9 @@ import { createInitialState, MAX_TREASURE_SLOTS, SAVE_VERSION } from './state';
 import { cultivationRate } from './systems/cultivation';
 import { currentMaster, guidanceReady, tickLineage } from './systems/lineage';
 import { fatedDaoId, gainInsight, highestDaoId } from './systems/dao';
-import { teachBlocker } from './systems/lineage';
+import { chapterWaiting, discipleAllyPower, teachBlocker } from './systems/lineage';
+import { combatAllies } from './systems/allies';
+import { DISCIPLE_BACKGROUND_BY_ID, DISCIPLE_BACKGROUNDS } from '../data/discipleStories';
 import { DAO_ORDER, MAX_DAO_LEVEL } from '../data/daos';
 import { deathAge } from './systems/legacy';
 import { inSeclusion, seclusionBlocker, seclusionProgress, tickSeclusion } from './systems/seclusion';
@@ -209,7 +211,7 @@ describe('a disciple graduating into your own sect', () => {
   function withDisciple(founded: boolean): Game {
     const game = newGame();
     game.state.player.realm = 6;
-    game.state.lineage.disciples = [{ uid: 1, name: 'Han Li', gender: 'male', grade: 'earth', realm: 2, progress: 0.4, taughtCount: 9, takenAt: 0 }];
+    game.state.lineage.disciples = [{ uid: 1, name: 'Han Li', gender: 'male', grade: 'earth', realm: 2, progress: 0.4, taughtCount: 9, takenAt: 0, background: 'riverChild', closeness: 0, read: 0, choice: null, timeDate: null }];
     if (founded) {
       game.state.ownSect.founded = true;
       game.state.ownSect.name = 'Quiet Pine Sect';
@@ -411,5 +413,111 @@ describe('save migration to version 14', () => {
     expect(loaded.sense.tempered).toBe(0);
     expect(loaded.lineage.masterId).toBeNull();
     expect(loaded.treasures.attuned).toHaveLength(MAX_TREASURE_SLOTS);
+  });
+});
+
+describe('closeness with your own disciples', () => {
+  /** A cultivator at Nascent Soul with one disciple, taken from the door. */
+  function withPupil(): { game: Game; uid: number } {
+    const game = newGame();
+    game.state.player.realm = 6;
+    game.state.daos[highestDaoId(game.state)].percent = 90;
+    tickLineage(game);
+    const uid = game.state.lineage.candidates[0].uid;
+    expect(game.takeDisciple(uid)).toBe(true);
+    return { game, uid };
+  }
+  const pupil = (game: Game, uid: number) => game.state.lineage.disciples.find((d) => d.uid === uid)!;
+
+  it('every disciple brings a life of their own, and starts as a stranger', () => {
+    const { game, uid } = withPupil();
+    const d = pupil(game, uid);
+    expect(DISCIPLE_BACKGROUND_BY_ID[d.background]).toBeDefined();
+    expect(d.closeness).toBe(0);
+    expect(chapterWaiting(d)).toBeNull();
+  });
+
+  it('teaching and an afternoon together bring them closer, the afternoon once a day', () => {
+    const { game, uid } = withPupil();
+    game.teachDisciple(uid);
+    expect(pupil(game, uid).closeness).toBeGreaterThan(0);
+    const day = new Date(2026, 9, 8, 12).getTime();
+    expect(game.spendTimeWithDisciple(uid, day)).toBeTruthy();
+    expect(game.spendTimeWithDisciple(uid, day + 3_600_000)).toBeNull();
+    expect(game.spendTimeWithDisciple(uid, day + 86_400_000)).toBeTruthy();
+  });
+
+  it('a chapter opens at each step, and the last asks you to choose', () => {
+    const { game, uid } = withPupil();
+    const d = pupil(game, uid);
+    d.closeness = 100;
+    for (let i = 0; i < 3; i++) {
+      expect(chapterWaiting(d)).toBe(i);
+      expect(game.readDiscipleChapter(uid)).toBeTruthy();
+    }
+    expect(chapterWaiting(d)).toBe(3);
+    // The last chapter cannot be passed without a choice.
+    expect(game.readDiscipleChapter(uid)).toBeNull();
+    const choice = DISCIPLE_BACKGROUND_BY_ID[d.background].choices[0];
+    expect(game.readDiscipleChapter(uid, choice.id)).toContain(d.name);
+    expect(d.choice).toBe(choice.id);
+    expect(chapterWaiting(d)).toBeNull();
+  });
+
+  it('a trusted disciple fights at your side, weaker the further behind you they are', () => {
+    const { game, uid } = withPupil();
+    const d = pupil(game, uid);
+    expect(game.setDiscipleAtSide(uid)).toBe(false);
+    d.closeness = 50;
+    expect(game.setDiscipleAtSide(uid)).toBe(true);
+    expect(combatAllies(game.state, 100).some((a) => a.name === d.name)).toBe(true);
+    d.realm = 5;
+    const close = discipleAllyPower(game.state);
+    d.realm = 1;
+    expect(discipleAllyPower(game.state)).toBeLessThan(close);
+    // Sending them away takes them out of the fight.
+    game.dismissDisciple(uid);
+    expect(game.state.lineage.atSide).toBeNull();
+  });
+
+  it('a close disciple brings you things, and a long absence is not a pile of them', () => {
+    const { game, uid } = withPupil();
+    const d = pupil(game, uid);
+    d.realm = 3;
+    d.closeness = 100;
+    const held = () => Object.values(game.state.bank).reduce((a, b) => a + b, 0);
+    const before = held();
+    for (let i = 0; i < 20; i++) {
+      game.state.lineage.giftCheckedAt = game.state.lastUpdate - 12 * 3_600_000;
+      tickLineage(game);
+    }
+    expect(held()).toBeGreaterThan(before);
+    // A thousand hours away rolls only GIFT_HOURS_CAP of them, and the clock catches up.
+    game.state.lineage.giftCheckedAt = game.state.lastUpdate - 1000 * 3_600_000;
+    tickLineage(game);
+    expect(game.state.lastUpdate - game.state.lineage.giftCheckedAt).toBeLessThan(3_600_000);
+  });
+
+  it('every line of every story reads right for a disciple of either gender', () => {
+    const lines = DISCIPLE_BACKGROUNDS.flatMap((b) => [...b.chapters, ...b.choices.flatMap((c) => [c.label, c.result])]);
+    // A verb that agrees with "they" but not with "he" or "she".
+    const clash = /\{d:they\} (are|were|is|was|have|has|do|does)\b/i;
+    expect(lines.filter((l) => clash.test(l))).toEqual([]);
+  });
+
+  it('a version 27 save gives the disciples already taken in a life of their own', () => {
+    const { game } = withPupil();
+    const raw = JSON.parse(serialize(game.state));
+    raw.version = 27;
+    for (const d of raw.lineage.disciples) {
+      delete d.background;
+      delete d.closeness;
+      delete d.read;
+    }
+    delete raw.lineage.atSide;
+    const loaded = upgradeRaw(raw);
+    expect(DISCIPLE_BACKGROUND_BY_ID[loaded.lineage.disciples[0].background]).toBeDefined();
+    expect(loaded.lineage.disciples[0].closeness).toBe(0);
+    expect(loaded.lineage.atSide).toBeNull();
   });
 });

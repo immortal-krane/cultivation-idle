@@ -2092,8 +2092,24 @@ pour into but never finish. It lives on the Character page.
   the sect you founded, if its Disciple Hall has room. They join as staff at their realm (up to the
   sect's cap) and root, with loyalty 90, and their place at your side opens for someone new
   (`graduateDisciple`, `src/engine/systems/ownSect.ts`).
+- **Closeness** (2026-10-08, from a player who asked for disciples who fight beside you, bring you
+  gifts, and have a story behind them, the way companions do). Each disciple has closeness 0–100
+  in five steps: Newly taken in (0), Settling in (20), Trusted (45), Like family (70), Heir to your
+  Dao (100). It grows by +4 a lesson, +8 a breakthrough under you, +4–8 for an afternoon together
+  (once a real day, luck-rolled), and +0.004 for each enemy that falls while they fight beside you.
+  - *Gifts* from Settling in: each real hour, `0.06 + 0.02 × step` chance per disciple of a common
+    drop (chance ≥ 5%) from a non-boss beast of their realm, doubled from Like family. Offline, at
+    most 12 hours are rolled.
+  - *At your side* from Trusted: one disciple strikes with your allies for
+    `(0.12 + 0.04 × (step − 2)) × min(1, (their realm + 1) / (your realm + 1))` of your attack.
+  - *Heir*: their realms count 1.5× toward the lineage bonus.
+  - *Their story*: each disciple is born with one of six backgrounds
+    (`src/data/discipleStories.ts`). Chapters 1–3 open at steps 1–3 and are read in a window; the
+    fourth opens at Heir and asks you to choose (karma, luck, Dao Heart, stones scaled ×4 per
+    realm, or root purity). Read chapters can be read again on the card.
+  - Saves before version 28 give disciples already taken in a background by their number.
 
-`src/data/lineage.ts` · `src/engine/systems/lineage.ts` · `src/ui/pages/LineagePage.tsx`
+`src/data/lineage.ts` · `src/data/discipleStories.ts` · `src/engine/systems/lineage.ts` · `src/ui/pages/LineagePage.tsx`
 
 ## M12 — Several cultivators on one account
 
@@ -4329,6 +4345,29 @@ line names it, and it is usually a 404 for an asset (wrong file uploaded) or a b
 ---
 
 # Part 4 - Ideas not yet built
+
+## Roadmap (2026-10-08)
+
+The order the big pieces are built in, one at a time, each finished before the next starts. Bug
+fixes and players' suggestions go into every update alongside whichever stage is underway. The
+public version is a page the owner shares with players.
+
+1. **A living world.** Real 3D models for townsfolk, cultivators, beasts and buildings, with walk
+   and fight animations (Meshy, with the owner's go-ahead on credits; the loader has to learn more
+   than the two player models first). Towns keep a day; beasts roam their grounds; your companion,
+   disciple at your side and tamed beast walk with you; a tamed beast can be ridden.
+2. **Tribulation, in person.** The tribulation as an event in the walk: bolts that can be seen and
+   dodged, formations and treasures raised, a companion who takes a strike. The idle way stays.
+3. **Your sect, in person.** The founded sect as a place to walk; raids met at the gate; sect
+   disciples with names, faces and small stories.
+4. **The story continues.** Acts II–IV, from the owner's outline (`../story/`), once it is ready.
+5. **Hands-on crafting.** Optional skill play for alchemy, forging and talismans; idle unchanged.
+6. **The Heavenly Ranking of real players.** Shared rankings, duels against other players' saved
+   builds, gifts between friends (Supabase, with row level security).
+7. **Festivals of the calendar.** Real-date festivals with their own secret realms and keepsakes.
+8. **Beyond Dao Ancestor.** The Immortal Realm: a new map above the clouds, and a reason to ascend
+   that carries into the next life.
+9. **On Steam and on phones.** Desktop and phone releases on the same cloud save.
 
 ## Ideas from the genre
 

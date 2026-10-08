@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 27;
+export const SAVE_VERSION = 28;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -593,6 +593,16 @@ export interface PersonalDiscipleState {
   progress: number;
   taughtCount: number;
   takenAt: number;
+  /** Which life they bring with them (data/discipleStories.ts). */
+  background: string;
+  /** 0 to 100: how close they have grown to you (DISCIPLE_TIERS). */
+  closeness: number;
+  /** Chapters of their story you have read. One opens at each step of closeness. */
+  read: number;
+  /** What you chose in their last chapter. */
+  choice: string | null;
+  /** The real date of the last afternoon you spent together (one a day). */
+  timeDate: string | null;
 }
 
 export interface LineageState {
@@ -607,6 +617,10 @@ export interface LineageState {
   candidates: PersonalDiscipleState[];
   candidateDay: number;
   nextUid: number;
+  /** The disciple fighting at your side, if any (from the Trusted step). */
+  atSide: number | null;
+  /** When gifts were last rolled for, in ms: one roll per disciple per real hour since. */
+  giftCheckedAt: number;
 }
 
 export interface GuInstance {
@@ -944,6 +958,8 @@ export function createInitialState(seed: number, now: number): GameState {
       candidates: [],
       candidateDay: -1,
       nextUid: 1,
+      atSide: null,
+      giftCheckedAt: 0,
     },
     seclusion: { termId: null, startedDay: -1, startedAt: 0, missed: [], lastTickDay: -1, pendingReport: null, focus: 'insight' },
     auction: {

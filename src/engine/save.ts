@@ -41,6 +41,25 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 27 -> 28: closeness with your own disciples (data/discipleStories.ts). Those already taken in
+  // keep everything and start at the first step, with a life of their own: picked by their number,
+  // since a migration has no dice, which is as good as random for a name drawn at a door.
+  27: (raw) => {
+    const lineage = raw.lineage;
+    if (lineage) {
+      const backgrounds = ['ashVillage', 'runawayHeir', 'formerBandit', 'willowGate', 'riverChild', 'lateScholar'];
+      for (const d of [...(lineage.disciples ?? []), ...(lineage.candidates ?? [])]) {
+        d.background ??= backgrounds[Math.abs(d.uid ?? 0) % backgrounds.length];
+        d.closeness ??= 0;
+        d.read ??= 0;
+        d.choice ??= null;
+        d.timeDate ??= null;
+      }
+      lineage.atSide ??= null;
+      lineage.giftCheckedAt ??= 0;
+    }
+    return raw;
+  },
   // 26 -> 27: the story (data/story.ts). Its origin and what is already behind the cultivator are
   // worked out when the game loads (systems/story.ts, storyForExistingSave), which needs the whole
   // state and its rules rather than the raw save.

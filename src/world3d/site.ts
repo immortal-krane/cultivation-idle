@@ -5,7 +5,7 @@ import { SETTLEMENT_BY_REGION, type SettlementDef, type VenueKind } from '../dat
 import type { Solid } from './controller';
 import { landFor, type LandProfile } from './regions';
 import { alongSegment, baseHeight, CLEARING, clearingHeight, heightAt, type Lake, type Pad, type River, type Road, type Shaped } from './terrain';
-import { bridgeRoads, layLake, layRiver, roadKeep } from './water';
+import { bridgeRoads, layLake, layLavaFlow, layRiver, roadKeep } from './water';
 import { GROUND_RADIUS } from '../data/hunt';
 import { fallFor, groundsOf, groundSpot, LANDMARK_SIZE, landmarksOf, landmarkSpot, placeSecrets, placeSpots, roadOut, WAYSTONE_RADIUS, wayBearings, type Fall, type GatherSpot, type GroundSpot, type Keep, type LandmarkSpot, type SecretSpot, type Waystone } from './wilds';
 
@@ -497,11 +497,17 @@ export function siteFor(regionId: string): Site {
   }
 
   // Bridges where the roads cross the river. Lava cannot be waded, so a lava river nobody's road
-  // crosses would cut the land in two: there is no river then, rather than a far bank out of reach.
+  // crosses would cut the land in two: a flow from a molten pool to one edge runs instead, which
+  // can be walked around, or no lava at all if none fits.
   const bridged = bridgeRoads(roads, rivers, land.waterLevel);
   if (land.lava && !bridged.bridges.length) {
     rivers.length = 0;
     lakes.length = 0;
+    const flow = layLavaFlow(land, [...waterKeep, ...roadKeep(roads)], roads);
+    if (flow) {
+      rivers.push(flow.river);
+      lakes.push(flow.pool);
+    }
   } else {
     roads.splice(0, roads.length, ...bridged.roads);
     for (const b of bridged.bridges) {

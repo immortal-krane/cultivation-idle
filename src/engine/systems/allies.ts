@@ -2,9 +2,10 @@ import { BEAST_BY_ID } from '../../data/beasts';
 import type { GameState } from '../state';
 import { activeCompanions, companionPower } from './beasts';
 import { partnerAllyPower, partnerDef } from './companions';
+import { discipleAllyPower, discipleAtSide } from './lineage';
 import { activeCombatPuppet } from './puppets';
 
-// Companion beasts, combat puppets and your Dao companion strike beside the player.
+// Companion beasts, combat puppets, your Dao companion and a disciple strike beside the player.
 
 export interface Ally {
   name: string;
@@ -23,5 +24,7 @@ export function combatAllies(state: GameState, playerAttack: number): Ally[] {
   if (puppet?.combatPower) allies.push({ name: puppet.name, icon: puppet.icon, power: puppet.combatPower });
   const partner = partnerDef(state);
   if (partner) allies.push({ name: partner.name, icon: partner.icon, power: partnerAllyPower(state, playerAttack) });
+  const disciple = discipleAtSide(state);
+  if (disciple) allies.push({ name: disciple.name, icon: '🙇', power: discipleAllyPower(state) });
   return allies;
 }

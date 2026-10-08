@@ -186,6 +186,46 @@ describe.each(REGIONS)('%s', (id) => {
   });
 });
 
+describe('lava in the Ember Wastes', () => {
+  const site = siteFor('emberWastes');
+
+  it('has a lava flow, which it once went without', () => {
+    expect(site.land.lava).toBe(true);
+    expect(site.land.rivers?.length ?? 0).toBeGreaterThan(0);
+  });
+
+  it('never cuts the land in two: every landmark can be walked to from where you arrive', () => {
+    // A flood across the land on a two-metre grid, stopping only at lava.
+    const cell = 2;
+    const key = (i: number, j: number) => `${i},${j}`;
+    const open = (i: number, j: number) => {
+      const x = i * cell;
+      const z = j * cell;
+      return Math.hypot(x, z) < WALK_RADIUS && heightAt(site.land, x, z) >= site.land.waterLevel;
+    };
+    const start: [number, number] = [Math.round(site.spawn.x / cell), Math.round(site.spawn.z / cell)];
+    const seen = new Set([key(...start)]);
+    const queue = [start];
+    while (queue.length) {
+      const [i, j] = queue.pop()!;
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const n: [number, number] = [i + di, j + dj];
+        if (!seen.has(key(...n)) && open(...n)) {
+          seen.add(key(...n));
+          queue.push(n);
+        }
+      }
+    }
+    const reached = (x: number, z: number) => {
+      const i = Math.round(x / cell);
+      const j = Math.round(z / cell);
+      return [-2, -1, 0, 1, 2].some((a) => [-2, -1, 0, 1, 2].some((b) => seen.has(key(i + a, j + b))));
+    };
+    expect(site.landmarks.length).toBeGreaterThan(0);
+    for (const l of site.landmarks) expect(reached(l.x, l.z), `${l.id} is cut off by lava`).toBe(true);
+  });
+});
+
 describe('the camera among buildings', () => {
   it('comes in front of a wall between it and the figure, instead of behind it', async () => {
     const { cameraAt } = await import('./controller');

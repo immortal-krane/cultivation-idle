@@ -284,7 +284,8 @@ describe('a multi-strike art actually strikes more than once', () => {
     game.setLoadoutSlot(0, storm.id);
     expect(game.state.player.loadout[0], 'the belt refused the art').toBe(storm.id);
 
-    game.startCombat('azureFoothills', 'spiritRabbit');
+    // A beast that takes many blows to fell: against a rabbit, one strike or four kill it the same.
+    game.startCombat('azureFoothills', 'moonshadowWolfKing');
     expect(game.state.combat, 'the fight did not start').not.toBeNull();
 
     const dmgBefore = game.state.stats.damageDealt ?? 0;
@@ -302,7 +303,7 @@ describe('a multi-strike art actually strikes more than once', () => {
     // A Bian cultivator starts with this art already on the belt, so the control must take it off
     // or both runs are the same run.
     control.setLoadoutSlot(0, null);
-    control.startCombat('azureFoothills', 'spiritRabbit');
+    control.startCombat('azureFoothills', 'moonshadowWolfKing');
     control.state.player.qi = 100_000;
     control.simulate(30, 0.25);
     const baseline = control.state.stats.damageDealt ?? 0;

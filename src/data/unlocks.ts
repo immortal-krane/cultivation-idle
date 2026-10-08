@@ -349,7 +349,7 @@ export const UNLOCKS: Unlock[] = [
     name: 'Master & Disciples',
     when: realmStage(2, 4),
     requirement: stageText(2, 4),
-    blurb: 'Who taught you, and who you teach. Disciples cultivate on their own and bring you what they find.',
+    blurb: 'Who taught you, and who you teach. Disciples grow under your hand, fight beside you and bring you what they find.',
     first: 'Take a disciple. They cost nothing but attention.',
   },
 

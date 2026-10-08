@@ -164,6 +164,40 @@ export function layLake(regionId: string, land: LandProfile, river: River, keep:
   return null;
 }
 
+/**
+ * A lava flow, for a land of lava with no river a road can bridge. A river runs edge to edge and,
+ * unbridged, would cut the land in two, since lava cannot be waded. A flow wells up from a molten
+ * pool partway out and runs to one edge only, between the roads, so there is always a way around its
+ * head. Null when none fits clear of `keep` (the town, the sect, every road).
+ */
+export function layLavaFlow(land: LandProfile, keep: Keep[], roads: Road[]): { river: River; pool: Lake } | null {
+  const hw = 3;
+  const reach = HALF + 24;
+  for (let attempt = 0; attempt < 160; attempt++) {
+    const r = (k: number) => rand(land.seed * 43 + attempt, k);
+    const angle = r(1) * Math.PI * 2;
+    const out = { x: Math.cos(angle), z: Math.sin(angle) };
+    const side = { x: -out.z, z: out.x };
+    const start = 62 + r(2) * 34;
+    const amp = 4 + r(3) * 6;
+    const wave = (Math.PI * 2) / (40 + r(4) * 30);
+    const phase = r(5) * Math.PI * 2;
+    const pts: { x: number; z: number }[] = [];
+    for (let s = start; s <= reach; s += 5) {
+      // It leaves the pool straight and starts to wander further out.
+      const bend = Math.sin(s * wave + phase) * amp * Math.min(1, (s - start) / 20);
+      pts.push({ x: out.x * s + side.x * bend, z: out.z * s + side.z * bend });
+    }
+    const pool: Lake = { x: pts[0].x, z: pts[0].z, r: 8 + r(6) * 4, bank: BANK + 2, bed: land.waterLevel - DEPTH - 0.4 };
+    const clearOf = (x: number, z: number, room: number) => keep.every((k) => Math.hypot(x - k.x, z - k.z) > k.r + room);
+    if (!pts.every((p) => clearOf(p.x, p.z, hw + BANK)) || !clearOf(pool.x, pool.z, pool.r + pool.bank)) continue;
+    const river: River = { pts, hw, bank: BANK, bed: land.waterLevel - DEPTH, box: boxOf(pts, hw + BANK) };
+    if (crossings(roads, [river]).length) continue;
+    return { river, pool };
+  }
+  return null;
+}
+
 /** Where a road crosses a river: the point, which way the road runs there, and how far the water reaches along it. */
 export interface Crossing {
   x: number;
