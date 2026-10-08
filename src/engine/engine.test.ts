@@ -33,7 +33,7 @@ import { actionsForSkill, SKILL_ACTIONS, SKILL_ORDER, SKILLS } from '../data/ski
 import { acupointCost, canForceAdvance, firstBlockedIndex, guideQi } from './systems/circulation';
 import { daoBreakthroughPreview, daoRealmBlocker, gainInsight } from './systems/dao';
 import { attemptBreach, breachChance, gateCost, gateDef, startAssault } from './systems/gates';
-import { discoverOpportunity } from './systems/opportunities';
+import { checkDifficulty, discoverOpportunity, luckCheckOdds } from './systems/opportunities';
 import { breakthroughChance, cultivationRate, foundationGradeFor, isAtBottleneck } from './systems/cultivation';
 import { damageReduction, elementMultiplier, hitChance, realmSuppression } from './systems/combat';
 import { luckyRoll } from './systems/luck';
@@ -503,6 +503,27 @@ describe('meridians, gates, dao bottlenecks, opportunities & physiques', () => {
     expect(game.state.spiritStones).toBe(80);
     expect(game.state.bank.dao_enlightenment_tea).toBe(2);
     expect(game.state.opportunities.inbox).toHaveLength(0);
+  });
+
+  it('luck checks can always fail, and grow harder as the cultivator climbs', () => {
+    const odds = (base: number, realm: number, luck: number) => luckCheckOdds(luck, checkDifficulty(base, realm, luck));
+    // The most luck there is never makes a check certain.
+    for (const luck of [50, 75, 100, 125, 150]) expect(odds(0.35, 0, luck)).toBeLessThanOrEqual(0.95 + 1e-9);
+    // The same check is a real gamble late on, even with every lucky charm.
+    expect(odds(0.5, 17, 150)).toBeLessThan(0.65);
+    expect(odds(0.5, 17, 150)).toBeGreaterThan(0.4);
+    // Early on it is what it always was.
+    expect(odds(0.5, 0, 50)).toBeCloseTo(0.5);
+    // And over many tries, failures do happen.
+    const game = newGame();
+    game.state.player.realm = 12;
+    game.state.player.luck = 100;
+    let failed = 0;
+    for (let i = 0; i < 200; i++) {
+      game.state.opportunities.inbox = [{ uid: i, id: 'rivalAmbush', foundAt: Date.now(), realm: 12, rivalId: 'guYan' }];
+      if (game.resolveOpportunity(i, 'flee')?.success === false) failed++;
+    }
+    expect(failed).toBeGreaterThan(20);
   });
 
   it('acquired physiques are forged stage by stage through trials', () => {

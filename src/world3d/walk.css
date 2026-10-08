@@ -225,6 +225,9 @@
 
 /* A landmark found: its name and story, at the top of the screen, under the heads-up display. */
 .walk-found {
+  /* Above the corner map: on a phone the card is wide enough to reach under it, and its Close
+     button sat beneath the map, so tapping it opened the map instead. */
+  z-index: 2;
   top: calc(84px + env(safe-area-inset-top));
   left: 50%;
   transform: translateX(-50%);

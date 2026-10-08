@@ -61,10 +61,13 @@ function RefineControl({ slot }: { slot: EquipSlot }) {
   const game = useGame();
   const level = game.state.refinement[slot];
   // What the runes are worth, said plainly: a player at +7 could not tell whether they did anything.
+  // Simple keeps the figure; the explanation is for Standard and up.
   const worth = (
-    <span className="faint text-xs">
-      Each rune adds {Math.round(REFINE_BONUS_PER_LEVEL * 100)}% to everything the item in this slot gives
-      {level > 0 ? <>: at +{level}, <span className="jade">+{Math.round(level * REFINE_BONUS_PER_LEVEL * 100)}%</span>, already in the numbers above.</> : '.'} They stay with the slot when you change what is in it.
+    <span className={level > 0 ? 'faint text-xs' : 'faint text-xs detail-2'}>
+      {level > 0 && <><span className="jade">+{Math.round(level * REFINE_BONUS_PER_LEVEL * 100)}%</span> from runes, already in the numbers above.</>}
+      <span className="detail-2">
+        {' '}Each rune adds {Math.round(REFINE_BONUS_PER_LEVEL * 100)}% to everything the item in this slot gives. They stay with the slot when you change what is in it.
+      </span>
     </span>
   );
   if (level >= MAX_REFINEMENT) return <div className="col" style={{ gap: 4 }}><span className="gold text-xs">Runes +{MAX_REFINEMENT} (complete)</span>{worth}</div>;

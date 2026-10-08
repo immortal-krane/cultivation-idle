@@ -637,6 +637,9 @@ Pressing outside the window adds +3 turbulence. Offline and idle play run at bas
 - `effectiveLuck = fortune + dailyFortune + luck modifiers`.
 - **Lucky rolls:** quality rolls take the best of `1 + ⌊(luck−50)/25⌋` draws above 50 luck, or the worst of
   `1 + ⌊(50−luck)/25⌋` draws below.
+- **Opportunity luck checks** grow harder with the realm the opportunity was found in (`+0.02` difficulty per realm,
+  at most `0.9`), and no luck makes one certain: above 50 luck the difficulty is at least `0.05^(1/draws)`, so a
+  check always keeps a 5% chance to fail. (Players found that a lucky late-game cultivator never failed one.)
 - Breakthrough chance `+ (luck−50) × 0.1%`; rare drop and rare gather chance `× (0.5 + luck/100)`; epiphany chance
   `× luck/50`; tribulation damage variance biased by luck.
 - **Fortuitous encounters:** while meditating, fighting or gathering, `0.15%/min × luck/50` chance of a windfall (herbs,

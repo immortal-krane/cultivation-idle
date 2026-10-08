@@ -79,7 +79,7 @@ test.describe('exploring a region', () => {
     await expect(map).toHaveCount(0);
     await expect(scene).toBeVisible();
     // The Map button does the same.
-    await page.getByRole('button', { name: 'Map' }).click();
+    await page.getByRole('button', { name: /^Map( M)?$/ }).click();
     await expect(map).toBeVisible();
   });
 

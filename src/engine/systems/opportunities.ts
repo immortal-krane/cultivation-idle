@@ -120,11 +120,29 @@ export function luckCheckOdds(luck: number, difficulty: number): number {
   return luck >= 50 ? 1 - Math.pow(difficulty, draws) : Math.pow(1 - difficulty, draws);
 }
 
+/**
+ * How hard a luck check is for this cultivator. Fate asks more of the strong: each realm adds a
+ * little, so a late-game cultivator with every lucky charm still meets real risk. And no amount of
+ * luck makes a check certain: it always keeps at least a one-in-twenty chance to go wrong.
+ */
+export const CHECK_RISE_PER_REALM = 0.02;
+export const CHECK_MAX_DIFFICULTY = 0.9;
+export const LUCK_NEVER_SURE = 0.05;
+
+export function checkDifficulty(base: number, realm: number, luck: number): number {
+  const d = Math.min(CHECK_MAX_DIFFICULTY, base + realm * CHECK_RISE_PER_REALM);
+  if (luck < 50) return d;
+  const draws = 1 + Math.floor((luck - 50) / 25);
+  return Math.max(d, Math.pow(LUCK_NEVER_SURE, 1 / draws));
+}
+
 export function describeCheck(g: GameContext, check: Check, inst?: OpportunityInstance): { label: string; odds: number | null; met: boolean | null } {
   const s = g.state;
   switch (check.kind) {
-    case 'luck':
-      return { label: 'Luck check', odds: luckCheckOdds(effectiveLuck(s, g.mods()), check.difficulty), met: null };
+    case 'luck': {
+      const luck = effectiveLuck(s, g.mods());
+      return { label: 'Luck check', odds: luckCheckOdds(luck, checkDifficulty(check.difficulty, inst?.realm ?? s.player.realm, luck)), met: null };
+    }
     case 'daoHeart':
       return { label: `Dao Heart ${check.min}+`, odds: null, met: s.player.daoHeart >= check.min };
     case 'daoLevel':
@@ -141,8 +159,10 @@ export function describeCheck(g: GameContext, check: Check, inst?: OpportunityIn
 function passes(g: GameContext, check: Check, inst: OpportunityInstance): boolean {
   const s = g.state;
   switch (check.kind) {
-    case 'luck':
-      return luckyRoll(s.rng, effectiveLuck(s, g.mods())) >= check.difficulty;
+    case 'luck': {
+      const luck = effectiveLuck(s, g.mods());
+      return luckyRoll(s.rng, luck) >= checkDifficulty(check.difficulty, inst.realm, luck);
+    }
     case 'daoHeart':
       return s.player.daoHeart >= check.min;
     case 'daoLevel':
