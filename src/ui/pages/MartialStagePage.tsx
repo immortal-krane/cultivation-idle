@@ -1,6 +1,7 @@
 import { RANK } from '../../data/palette';
 import { useState } from 'react';
 import { PATHS } from '../../data/combat';
+import { COMPANION_BY_ID, TASTES_REVEALED_AT } from '../../data/companions';
 import { ITEMS } from '../../data/items';
 import { GENDER_INFO } from '../../data/pronouns';
 import { REALMS, realmStageName, realmTitle } from '../../data/realms';
@@ -10,6 +11,7 @@ import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
 import { WAR_BATTLES_PER_DAY, WAR_CHEST_THRESHOLD } from '../../data/sectWar';
 import { DUEL_COOLDOWN_DAYS, STAKES, steleTier, type StakeKind } from '../../data/stele';
 import { duelOdds, playerDuelStats, rivalCultivation, rivalStats } from '../../engine/systems/rivals';
+import { affinity, giftCheck, giftOnStage, giftTaste, isPeaceOffering } from '../../engine/systems/companions';
 import { duelPower, matchupPower } from '../../engine/systems/power';
 import { DuelMatchup, PowerCompare, PowerTag } from '../Power';
 import { duelSide } from '../powerTone';
@@ -216,7 +218,7 @@ function SteleBoard({ onMessage }: { onMessage: (m: string) => void }) {
               {rival && theirs && <DuelMatchup me={me} them={theirs} odds={duelOdds(game, rival.id, 80)} />}
               {rival && (stake === 'stones' || duelCooldown(s, rival.id) > 0) && (
                 <span className="faint text-xs">
-                  {stake === 'stones' && `Purse ${rivalPurse(s, rival.id).toLocaleString()}, wager ${wagerAgainst(s, rival.id).toLocaleString()}`}
+                  {stake === 'stones' && `Purse ${Math.floor(rivalPurse(s, rival.id)).toLocaleString()}, wager ${Math.floor(wagerAgainst(s, rival.id)).toLocaleString()}`}
                   {stake === 'stones' && duelCooldown(s, rival.id) > 0 && ' · '}
                   {duelCooldown(s, rival.id) > 0 && `Ready in ${duelCooldown(s, rival.id)} days`}
                 </span>
@@ -326,14 +328,56 @@ function RivalRoster() {
                 <div className="fill" style={{ width: `${(rec.relation + 100) / 2}%`, background: rel.color }} />
               </div>
               <div className="muted text-sm">{r.personality}</div>
+              {giftOnStage(s, r.id) && <PeaceOffering rivalId={r.id} />}
             </div>
           );
         })}
       </div>
       <div className="faint text-xs mt-3">
-        Rivals also appear in Opportunities — contested treasures and breakthroughs, ambushes from enemies, gifts from friends.
+        To win a rival round: a friendly bout on the stele, won or lost, and a peace offering once a day each warm them a
+        little. Taking their stones or their cultivation sours them. Rivals also appear in Opportunities: contested treasures and breakthroughs, ambushes
+        from enemies, gifts from friends.
       </div>
     </>
+  );
+}
+
+const TASTE_ICON = { loved: '❤️', liked: '👍', neutral: '·', disliked: '👎' } as const;
+
+/** A gift sent from the stage, once a day: a peace offering while they are cold, a gift between friends after. */
+function PeaceOffering({ rivalId }: { rivalId: string }) {
+  const game = useGame();
+  const s = game.state;
+  const [itemId, setItemId] = useState('');
+  const def = COMPANION_BY_ID[rivalId];
+  const check = giftCheck(s, rivalId, Date.now());
+  const revealed = affinity(s, rivalId) >= TASTES_REVEALED_AT;
+  const options = Object.keys(s.bank)
+    .filter((id) => s.bank[id] > 0 && ITEMS[id])
+    .sort((a, b) => ITEMS[a].name.localeCompare(ITEMS[b].name));
+  return (
+    <div className="row wrap">
+      <select aria-label={`Peace offering for ${def.name}`} value={itemId} onChange={(e) => setItemId(e.target.value)} style={{ flex: 1, minWidth: 140 }}>
+        <option value="">{check.ok ? (isPeaceOffering(s, rivalId) ? 'Send a peace offering…' : 'Send a gift…') : check.reason}</option>
+        {options.map((id) => (
+          <option key={id} value={id}>
+            {revealed ? `${TASTE_ICON[giftTaste(def, id)]} ` : ''}
+            {ITEMS[id].name} ({s.bank[id]})
+          </option>
+        ))}
+      </select>
+      <button
+        className="small"
+        disabled={!check.ok || !itemId}
+        title={check.reason}
+        onClick={() => {
+          game.giveCompanionGift(rivalId, itemId);
+          setItemId('');
+        }}
+      >
+        🎁 Send
+      </button>
+    </div>
   );
 }
 

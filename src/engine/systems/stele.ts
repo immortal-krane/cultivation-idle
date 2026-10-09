@@ -172,6 +172,9 @@ export function duelBlocker(state: GameState, rivalId: string, stake: StakeKind,
  * A duel. The stake decides what changes hands and what it costs you in karma to demand it; the
  * result decides the slab.
  */
+/** A friendly bout, won or lost, earns a little respect: the slow road back from a grudge. */
+export const FRIENDLY_BOUT_RELATION = 3;
+
 export function challenge(ctx: GameContext, rivalId: string, stake: StakeKind, answering = false): DuelOutcome | null {
   const s = ctx.state;
   if (duelBlocker(s, rivalId, stake, answering)) return null;
@@ -189,7 +192,9 @@ export function challenge(ctx: GameContext, rivalId: string, stake: StakeKind, a
 
   let detail: string;
   if (result.won) {
-    changeRelation(ctx, rivalId, stake === 'setback' ? -30 : -8);
+    // A stone wager they cut into the stele themselves was their idea: losing it stings, but it is no grudge.
+    const sour = stake === 'setback' ? -30 : stake === 'stones' ? (answering ? 0 : -8) : FRIENDLY_BOUT_RELATION;
+    changeRelation(ctx, rivalId, sour);
     takePlace(ctx, 'you', rivalId);
     if (stake === 'stones') {
       s.spiritStones += wager;
@@ -225,6 +230,7 @@ export function challenge(ctx: GameContext, rivalId: string, stake: StakeKind, a
       });
       detail = 'You are carried off the field. It will take a long time to undo this.';
     } else {
+      changeRelation(ctx, rivalId, FRIENDLY_BOUT_RELATION);
       detail = 'You lose, and nothing but your name is dented.';
     }
   }

@@ -11,7 +11,9 @@ import { serialize, upgradeRaw } from './save';
 import { climbImprints, lifeImprintBreakdown, REPEAT_CLIMB_SHARE } from './systems/legacy';
 import { duelPower, matchupNotes, matchupPower, monsterPower } from './systems/power';
 import { duelOdds, playerDuelStats, rivalStats } from './systems/rivals';
-import { challenge, duelBlocker, playerRank, rivalPurse, steleOrder, tickStele, wagerAgainst } from './systems/stele';
+import { giftCheck, giftOnStage, giveGift, isPeaceOffering, RIVAL_GIFT_RELATION, RIVAL_LOVED_GIFT_RELATION } from './systems/companions';
+import { addItem } from './systems/inventory';
+import { challenge, duelBlocker, FRIENDLY_BOUT_RELATION, playerRank, rivalPurse, steleOrder, tickStele, wagerAgainst } from './systems/stele';
 
 // The Martial Stage, fixed (docs/SPEC.md, "The Martial Stage, fixed"): the stele moves by duels,
 // every fight has limits, and strength is a number you can read.
@@ -66,6 +68,48 @@ describe('the stele is ordered by duels', () => {
     expect(g.state.stele.order[1]).toBe(top);
   });
 });
+
+describe('winning a rival round', () => {
+  it('a friendly bout earns a little respect whether you win or lose; a wager costs it', () => {
+    const g = newGame();
+    titan(g);
+    g.state.rivals.guYan.relation = -80;
+    challenge(g, 'guYan', 'nothing');
+    expect(g.state.rivals.guYan.relation).toBe(-80 + FRIENDLY_BOUT_RELATION);
+
+    const lose = newGame();
+    lose.state.player.realm = 0;
+    lose.state.time.worldSec += DAY_REAL_SEC * 2000;
+    lose.state.rivals.guYan.relation = -80;
+    expect(challenge(lose, 'guYan', 'nothing')!.won).toBe(false);
+    expect(lose.state.rivals.guYan.relation).toBe(-80 + FRIENDLY_BOUT_RELATION);
+
+    const rob = newGame();
+    titan(rob);
+    rob.state.time.worldSec += DAY_REAL_SEC * 720;
+    rob.state.rivals.guYan.relation = 0;
+    challenge(rob, 'guYan', 'stones');
+    expect(rob.state.rivals.guYan.relation).toBe(-8);
+  });
+
+  it('a sworn enemy still takes a peace offering once a day, which mends the rivalry but courts nobody', () => {
+    const g = newGame();
+    g.state.rivals.guYan.relation = -90;
+    expect(isPeaceOffering(g.state, 'guYan')).toBe(true);
+    expect(giftOnStage(g.state, 'guYan')).toBe(true);
+    addItem(g.state, 'jade_ginseng_soup', 2);
+    expect(giveGift(g, 'guYan', 'jade_ginseng_soup', 0)).toBe(0);
+    expect(g.state.rivals.guYan.relation).toBe(-90 + RIVAL_LOVED_GIFT_RELATION);
+    expect(g.state.companions.affinity.guYan ?? 0).toBe(0);
+    expect(giftCheck(g.state, 'guYan', 0).reason).toMatch(/today/);
+    // A day later, an ordinary gift is worth a little less.
+    addItem(g.state, 'spirit_grass', 1);
+    giveGift(g, 'guYan', 'spirit_grass', DAY_MS);
+    expect(g.state.rivals.guYan.relation).toBe(-90 + RIVAL_LOVED_GIFT_RELATION + RIVAL_GIFT_RELATION);
+  });
+});
+
+const DAY_MS = 86_400_000;
 
 describe('every duel has limits', () => {
   it('a rival cannot be challenged again for ten days', () => {

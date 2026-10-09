@@ -5,7 +5,7 @@ import { MANUALS } from '../../data/manuals';
 import { REALMS, realmTitle } from '../../data/realms';
 import { pathLevel } from '../../engine/modifiers';
 import { playerStats } from '../../engine/stats';
-import { DUNGEON_BY_ID, DUNGEONS } from '../../data/dungeons';
+import { DUNGEON_BY_ID, DUNGEON_SHOWN_AHEAD, DUNGEONS } from '../../data/dungeons';
 import { elementMultiplier, hitChance, monsterCombatant, realmSuppression, resourceValue } from '../../engine/systems/combat';
 import { weaponMismatch, type WeaponMismatch } from '../../engine/systems/weaponStyle';
 import { levelProgress } from '../../engine/xp';
@@ -391,13 +391,17 @@ function BattlePanel() {
 function DungeonList() {
   const game = useGame();
   const s = game.state;
+  // The first six are always on the list; the deeper ones appear as you come within reach of them.
+  const reach = Math.max(4, s.player.realm + DUNGEON_SHOWN_AHEAD);
+  const shown = DUNGEONS.filter((d) => MONSTERS[d.monsters[d.monsters.length - 1]].realm <= reach);
+  const hidden = DUNGEONS.length - shown.length;
   return (
     <>
       <div className="muted mb-3">
         Fixed gauntlets ending in a boss. Vitality carries between fights, only the final chest pays out loot, and the run repeats while you can pay the entry.
       </div>
       <div className="grid">
-        {DUNGEONS.map((d) => {
+        {shown.map((d) => {
           const rec = s.dungeonRecords[d.id];
           const running = s.action?.type === 'dungeon' && s.action.dungeonId === d.id;
           const boss = MONSTERS[d.monsters[d.monsters.length - 1]];
@@ -458,6 +462,11 @@ function DungeonList() {
           );
         })}
       </div>
+      {hidden > 0 && (
+        <div className="faint text-sm mt-3">
+          {hidden === 1 ? 'One more dungeon lies' : `${hidden} more dungeons lie`} deeper in the world, for when you are strong enough to find them.
+        </div>
+      )}
     </>
   );
 }

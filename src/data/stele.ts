@@ -59,7 +59,7 @@ export const STAKES: StakeDef[] = [
   {
     id: 'nothing',
     name: 'A friendly bout',
-    description: 'Nothing on the table. It still counts on the stele, and nobody gets hurt badly.',
+    description: 'Nothing on the table. It still counts on the stele, nobody gets hurt badly, and win or lose they respect you a little more for it.',
     karma: 0,
   },
   {

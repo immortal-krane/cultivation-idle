@@ -115,8 +115,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   statA('opportunities10', 'Seizer of Chances', '🍀', 'fortune', 2, 'Resolve 10 opportunities.', 'opportunitiesResolved', 10),
   statA('opportunities50', 'Child of Fortune', '🌈', 'fortune', 5, 'Resolve 50 opportunities.', 'opportunitiesResolved', 50),
   statA('sectMissions', 'Loyal Disciple', '🏯', 'fortune', 4, 'Complete 50 sect missions.', 'sectMissions', 50),
-  a('righteous', 'Righteous Path', '😇', 'fortune', 4, 'Reach +500 karma.', (s) => [s.player.karma, 500]),
-  a('demonic', 'Demonic Path', '😈', 'fortune', 4, 'Reach −500 karma.', (s) => [-s.player.karma, 500]),
+  a('righteous', 'Righteous Path', '😇', 'fortune', 4, 'Reach +100 karma, the most heaven counts.', (s) => [s.player.karma, 100]),
+  a('demonic', 'Demonic Path', '😈', 'fortune', 4, 'Reach −100 karma, the least heaven counts.', (s) => [-s.player.karma, 100]),
 
   // Walking the world (docs/SPEC.md (M19), M19.5)
   a('wayfarer', 'Wayfarer', '🗺️', 'fortune', 3, 'Find 12 landmarks, walking the regions yourself.', (s) => [s.walk.landmarks.length, 12]),

@@ -89,6 +89,21 @@ test.describe('the Martial Stage', () => {
     await expect(page.getByText('In this duel:')).toHaveCount(rivals);
   });
 
+  test('a rival who is not yet a friend can be sent a peace offering from their card', async ({ page }) => {
+    const save = JSON.parse(sectless());
+    for (const id of Object.keys(save.rivals)) save.rivals[id].relation = -80;
+    await load(page, JSON.stringify(save));
+    await go(page, 'Martial Stage');
+    await page.getByRole('tab', { name: 'Rivals' }).click();
+
+    const offer = page.getByRole('combobox', { name: /^Peace offering for / }).first();
+    await expect(offer).toBeVisible();
+    const item = await offer.locator('option').nth(1).getAttribute('value');
+    await offer.selectOption(item!);
+    await offer.locator('xpath=..').getByRole('button', { name: /Send/ }).click();
+    await expect(offer.locator('option').first()).toHaveText('Already gave a gift today');
+  });
+
   test('a sectless cultivator is told why the bouts are closed rather than shown an empty tab', async ({ page }) => {
     await load(page, sectless());
     await go(page, 'Martial Stage');

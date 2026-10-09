@@ -63,7 +63,70 @@ export const DUNGEONS: DungeonDef[] = [
     chest: { stones: [80000, 140000], loot: [{ itemId: 'beast_core_4', min: 2, max: 4, chance: 1 }, { itemId: 'nine_nether_flame', min: 1, max: 1, chance: 0.1 }, { itemId: 'manual_mountain_sea', min: 1, max: 1, chance: 0.2 }] },
     firstClear: [{ itemId: 'heavens_fortune_pendant', qty: 1 }],
   },
+
+  // Past Nascent Soul, one every two realms, each in the land its monsters already walk. Entry is
+  // about seven of that realm's kills and the chest about ten to seventeen, as in the Fallen God's
+  // tomb, so a run pays only if the whole gauntlet falls on one purse of vitality.
+  {
+    id: 'lastBellTower', name: 'Tower of the Last Bell', icon: '🔔', realmBand: 'Nascent Soul – Spirit Severing',
+    description: 'Climb the cracked bell tower of the Sundered Monastery, past monks who never stopped praying, to the abbot who rang the last bell.',
+    monsters: ['kneelingStatue', 'ashMonk', 'sutraMoth', 'incenseWraith', 'bellBrokenNovice', 'theLastAbbot'],
+    entryStones: 80_000,
+    chest: { stones: [110_000, 190_000], loot: [{ itemId: 'beast_core_4', min: 2, max: 4, chance: 1 }, { itemId: 'spirit_shard', min: 3, max: 6, chance: 1 }, { itemId: 'stele_rubbing', min: 1, max: 1, chance: 0.25 }, { itemId: 'bodhi_insight_pill', min: 1, max: 1, chance: 0.2 }] },
+    firstClear: [{ itemId: 'dao_seed_sword', qty: 1 }],
+  },
+  {
+    id: 'unwrittenLibrary', name: 'The Unwritten Library', icon: '📜', realmBand: 'Void Refinement – Body Integration',
+    description: 'On the Void Margin stands a library of books nobody wrote. Read too long and you become what is missing from them.',
+    monsters: ['namewind', 'unwrittenBeast', 'forgottenSwordSpirit', 'blankPage', 'edgeCrawler', 'theMarginItself'],
+    entryStones: 1_400_000,
+    chest: { stones: [2_000_000, 3_400_000], loot: [{ itemId: 'beast_core_4', min: 4, max: 6, chance: 1 }, { itemId: 'ascendant_marrow', min: 3, max: 6, chance: 1 }, { itemId: 'stele_rubbing', min: 1, max: 2, chance: 0.3 }, { itemId: 'nine_nether_flame', min: 1, max: 1, chance: 0.08 }] },
+    firstClear: [{ itemId: 'dao_seed_strength', qty: 1 }],
+  },
+  {
+    id: 'hallOfTheFallen', name: 'Hall of the Fallen Ascenders', icon: '⛩️', realmBand: 'Great Ascension – Earth Immortal',
+    description: 'Behind the Ascension Gate, the ones heaven turned away still queue for a second try. Something above is waiting to see if you do better.',
+    monsters: ['gateMoth', 'failedAscender', 'gateWarden', 'thresholdHound', 'halfAscended', 'theThingThatWaitsAbove'],
+    entryStones: 20_000_000,
+    chest: { stones: [29_000_000, 50_000_000], loot: [{ itemId: 'beast_core_5', min: 2, max: 4, chance: 1 }, { itemId: 'immortal_jade', min: 3, max: 6, chance: 1 }, { itemId: 'tribulation_lotus_pill', min: 1, max: 1, chance: 0.2 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.05 }] },
+    firstClear: [{ itemId: 'dao_seed_fire', qty: 1 }],
+  },
+  {
+    id: 'jadeTribunal', name: 'The Jade Tribunal', icon: '⚖️', realmBand: 'Heaven Immortal – True Immortal',
+    description: 'The Jade Court tries every cultivator who rises without leave. Fight your way to the bench and argue your case with the Marshal.',
+    monsters: ['censorOfTheLedger', 'courtEnforcer', 'jadeGuardCaptain', 'courtScribe', 'jadeCraneImmortal', 'marshalOfTheJadeCourt'],
+    entryStones: 300_000_000,
+    chest: { stones: [420_000_000, 720_000_000], loot: [{ itemId: 'beast_core_5', min: 4, max: 6, chance: 1 }, { itemId: 'void_iron', min: 3, max: 6, chance: 1 }, { itemId: 'tribulation_lotus_pill', min: 1, max: 2, chance: 0.25 }, { itemId: 'heaven_defying_fruit', min: 1, max: 1, chance: 0.04 }] },
+    firstClear: [{ itemId: 'dao_seed_earth', qty: 1 }],
+  },
+  {
+    id: 'arenaUndefeated', name: 'Arena of the Undefeated', icon: '🏟️', realmBand: 'Golden Immortal – Immortal Lord',
+    description: 'A sunken arena in the Golden Wastes where one champion has never lost. Everyone who tried is still in the stands, gilded.',
+    monsters: ['goldBlindPilgrim', 'gildedRevenant', 'moltenTally', 'glassDuellist', 'sunSwornLion', 'theUndefeated'],
+    entryStones: 4_300_000_000,
+    chest: { stones: [6_000_000_000, 10_500_000_000], loot: [{ itemId: 'beast_core_6', min: 2, max: 4, chance: 1 }, { itemId: 'void_iron', min: 5, max: 9, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.08 }, { itemId: 'heaven_defying_fruit', min: 1, max: 1, chance: 0.05 }] },
+    firstClear: [{ itemId: 'dao_seed_lightning', qty: 1 }],
+  },
+  {
+    id: 'agelessPalace', name: 'The Ageless Palace', icon: '👑', realmBand: 'Immortal King – Immortal Emperor',
+    description: 'An Immortal King’s court on the Throne of Ages, where nobody has grown a day older in ten thousand years and nobody has been allowed to leave.',
+    monsters: ['throneShadow', 'consortSBlade', 'agelessConcubine', 'borderHerald', 'skyHoundOfTheKing', 'anImmortalKing'],
+    entryStones: 62_000_000_000,
+    chest: { stones: [87_000_000_000, 150_000_000_000], loot: [{ itemId: 'beast_core_7', min: 2, max: 4, chance: 1 }, { itemId: 'dao_fragment', min: 3, max: 6, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.1 }, { itemId: 'heaven_defying_fruit', min: 1, max: 1, chance: 0.06 }] },
+    firstClear: [{ itemId: 'dao_seed_metal', qty: 1 }],
+  },
+  {
+    id: 'worldTreeRoots', name: 'Beneath the World Tree', icon: '🌳', realmBand: 'Immortal Venerate – Dao Ancestor',
+    description: 'Follow the root of the World Tree down into the Origin, past the first flame and the first beast, to an ancestor who remembers planting it.',
+    monsters: ['rootOfTheWorldTree', 'keeperOfTheOrigin', 'echoOfAVenerate', 'firstFlame', 'firstBeast', 'aDaoAncestor'],
+    entryStones: 1_000_000_000_000,
+    chest: { stones: [1_400_000_000_000, 2_400_000_000_000], loot: [{ itemId: 'beast_core_8', min: 2, max: 4, chance: 1 }, { itemId: 'dao_fragment', min: 6, max: 10, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.12 }, { itemId: 'heaven_defying_fruit', min: 1, max: 1, chance: 0.08 }] },
+    firstClear: [{ itemId: 'heaven_defying_fruit', qty: 2 }],
+  },
 ];
 
 export const DUNGEON_BY_ID: Record<string, DungeonDef> = Object.fromEntries(DUNGEONS.map((d) => [d.id, d]));
 export const DUNGEON_NEXT_ENEMY_SEC = 1;
+
+/** Dungeons whose boss is this many realms above you are listed; deeper ones wait until you are close. */
+export const DUNGEON_SHOWN_AHEAD = 2;

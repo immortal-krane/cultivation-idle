@@ -62,9 +62,10 @@ describe('the story', () => {
     while (currentBeat(game.state)?.id !== 'burnedVillage_4') game.dismissStoryBeat();
     game.dismissStoryBeat();
     expect(currentBeat(game.state)?.id).toBe('burnedVillage_4');
-    const karma = game.state.player.karma;
+    // Mercy is worth +10 karma, but heaven counts no higher than 100.
+    game.state.player.karma = 95;
     expect(game.chooseStory('spare')).toBe(true);
-    expect(game.state.player.karma).toBe(karma + 10);
+    expect(game.state.player.karma).toBe(100);
     expect(currentBeat(game.state)?.id).toBe('burnedVillage_4');
     game.dismissStoryBeat();
     expect(game.state.story.choices.burnedVillage_4).toBe('spare');

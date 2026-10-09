@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { isTravelling, regionName, travelDaysLeft, currentRegionId } from '../../engine/systems/map';
+import { upkeepPerHour } from '../../engine/systems/formations';
 import { here } from '../../engine/systems/settlement';
 import { dailyTaskProgress } from '../../engine/systems/time';
 import { PageGlyph } from '../art/Art';
@@ -38,6 +39,8 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
   const [walking, setWalking] = useState(false);
 
   const town = here(s);
+  // What the cave abode's formations burn, so a purse going down while you mine says why.
+  const upkeep = upkeepPerHour(s);
   const travelling = isTravelling(s);
   const claimable = s.daily.tasks.filter((t, i) => !t.claimed && dailyTaskProgress(s, i).done).length;
   const where = travelling
@@ -57,7 +60,14 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
       <PageHeader icon={<PageGlyph name="map" size={32} />} title="The World" subtitle="Press a town, a sect or a region to open it.">
         <div className="col" style={{ alignItems: 'flex-end', gap: 2 }}>
           <span className="gold text-lg">{where}</span>
-          <span className="faint text-xs">💠 {s.spiritStones.toLocaleString()} spirit stones</span>
+          {/* Whole stones, in figures of one width: formation upkeep is taken a little at a time, and
+              its fractions made the line jump about as the number changed length (a player's video). */}
+          <span className="faint text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
+            💠 {Math.floor(s.spiritStones).toLocaleString()} spirit stones
+          </span>
+          {upkeep > 0 && s.formations.powered && (
+            <span className="faint text-xs">Formations: −{upkeep.toLocaleString()} an hour</span>
+          )}
         </div>
       </PageHeader>
 

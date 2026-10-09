@@ -211,7 +211,7 @@ function RunSect() {
           {hasPending ? (
             <>
               {sect.pending.stones > 0 && (
-                <span className="gold">{sect.pending.stones.toLocaleString()} spirit stones</span>
+                <span className="gold">{Math.floor(sect.pending.stones).toLocaleString()} spirit stones</span>
               )}
               <div className="row wrap">
                 {pendingItems.map(([id, qty]) => (
@@ -438,7 +438,7 @@ function Veins() {
                 <span>Held by</span>
                 <span className={mine ? 'jade' : ''}>{holderName(s, v.id)}</span>
                 <span>Yields daily</span>
-                <span className="gold">{v.stonesPerDay.toLocaleString()} stones</span>
+                <span className="gold">{Math.floor(v.stonesPerDay).toLocaleString()} stones</span>
                 <span>Your cultivation</span>
                 <span className="jade">+{v.cultivationPct}%</span>
               </div>

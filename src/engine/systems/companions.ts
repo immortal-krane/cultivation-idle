@@ -133,9 +133,28 @@ export function giftPoints(def: CompanionDef, itemId: string): number {
 
 export function giftCheck(state: GameState, id: string, now: number): { ok: boolean; reason?: string } {
   const court = courtCheck(state, id);
-  if (!court.ok) return court;
+  // A rival who is not yet Friendly still takes a peace offering: it mends the rivalry, not a courtship.
+  if (!court.ok && !isPeaceOffering(state, id)) return court;
   if (state.companions.giftDate[id] === localDateKey(now)) return { ok: false, reason: 'Already gave a gift today' };
   return { ok: true };
+}
+
+/** A gift softens a rival: three a day (five if they love it), so a grudge takes weeks of them to undo. */
+export const RIVAL_GIFT_RELATION = 3;
+export const RIVAL_LOVED_GIFT_RELATION = 5;
+
+/** A gift to a rival still too cold to court: it mends the rivalry and nothing else. */
+export function isPeaceOffering(state: GameState, id: string): boolean {
+  const def = COMPANION_BY_ID[id];
+  if (def?.kind !== 'rival' || state.companions.exes.includes(id) || state.companions.partner === id) return false;
+  return !courtCheck(state, id).ok;
+}
+
+/** Rivals the Companions page does not list (it shows only those you could court) take gifts on the stage. */
+export function giftOnStage(state: GameState, id: string): boolean {
+  const def = COMPANION_BY_ID[id];
+  if (def?.kind !== 'rival' || state.companions.exes.includes(id) || state.companions.partner === id) return false;
+  return isPeaceOffering(state, id) || def.gender === state.player.gender;
 }
 
 export function giveGift(g: GameContext, id: string, itemId: string, now: number, qty = 1): number | null {
@@ -143,15 +162,18 @@ export function giveGift(g: GameContext, id: string, itemId: string, now: number
   const def = COMPANION_BY_ID[id];
   const amount = Math.max(1, Math.min(Math.floor(qty), itemCount(s, itemId), MAX_GIFT_QTY));
   if (!giftCheck(s, id, now).ok || itemCount(s, itemId) < amount) return null;
+  const peace = isPeaceOffering(s, id);
   removeItem(s, itemId, amount);
   // Giving ten of something is generous, not ten times as meaningful: the extra counts for less.
-  const points = Math.round(giftPoints(def, itemId) * (1 + Math.log2(amount)));
+  const points = peace ? 0 : Math.round(giftPoints(def, itemId) * (1 + Math.log2(amount)));
   changeAffinity(g, id, points);
   s.companions.giftDate[id] = localDateKey(now);
-  if (def.kind === 'rival') changeRelation(g, id, 1);
+  const taste = giftTaste(def, itemId);
+  if (def.kind === 'rival' && taste !== 'disliked') {
+    changeRelation(g, id, taste === 'loved' ? RIVAL_LOVED_GIFT_RELATION : RIVAL_GIFT_RELATION);
+  }
   if (s.companions.partner === id && points > 0) gainBond(g, points * BOND_PER_GIFT_POINT);
   addStat(s, 'companionGifts');
-  const taste = giftTaste(def, itemId);
   const p = pronouns(def.gender);
   const reaction =
     taste === 'loved'
@@ -162,6 +184,11 @@ export function giveGift(g: GameContext, id: string, itemId: string, now: number
           ? `${def.name} accepts it politely, but you can tell it was a poor choice.`
           : `${def.name} thanks you.`;
   const label = amount > 1 ? `${amount}× ${ITEMS[itemId].name}` : ITEMS[itemId].name;
+  if (peace) {
+    const mended = taste === 'disliked' ? `${def.name} takes it as an insult.` : `${def.name} accepts it, and the rivalry cools a little.`;
+    g.log(`You send ${def.name} ${label}. ${mended}`, taste === 'disliked' ? 'warning' : 'success');
+    return points;
+  }
   g.log(`You give ${def.name} ${label}. ${reaction} (${points > 0 ? '+' : ''}${points} affinity)`, points > 0 ? 'success' : 'warning');
   return points;
 }

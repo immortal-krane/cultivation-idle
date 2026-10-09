@@ -54,7 +54,7 @@ export function AuctionHall() {
           )}
           <div className="kv detail-2">
             <span>Spirit stones</span>
-            <span className="gold">{s.spiritStones.toLocaleString()}</span>
+            <span className="gold">{Math.floor(s.spiritStones).toLocaleString()}</span>
             <span>Auctions held</span>
             <span>{s.auction.number}</span>
             <span>Lots won</span>

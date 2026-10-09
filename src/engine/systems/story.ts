@@ -6,6 +6,7 @@ import { randInt } from '../rng';
 import type { GameContext, GameState } from '../state';
 import { isAtBottleneck } from './cultivation';
 import { itemCount, removeItem } from './inventory';
+import { addKarma } from './karma';
 import { isUnlocked } from './tutorial';
 
 // The story (data/story.ts): watching for each beat's moment, queueing it, and remembering it.
@@ -95,7 +96,7 @@ export function fill(state: GameState, text: string): string {
 
 /** Why a choice cannot be made, or null. Only the spending ones can be refused. */
 export function choiceBlocker(state: GameState, effect: StoryEffect | undefined): string | null {
-  if (effect?.stones && effect.stones < 0 && state.spiritStones < -effect.stones) return `You have ${state.spiritStones.toLocaleString()} spirit stones.`;
+  if (effect?.stones && effect.stones < 0 && state.spiritStones < -effect.stones) return `You have ${Math.floor(state.spiritStones).toLocaleString()} spirit stones.`;
   return null;
 }
 
@@ -126,7 +127,7 @@ function applyEffect(g: GameContext, e: StoryEffect | undefined): void {
   if (!e) return;
   const s = g.state;
   const p = s.player;
-  if (e.karma) p.karma += e.karma;
+  if (e.karma) addKarma(g, e.karma);
   if (e.luck) p.luck = Math.max(0, Math.min(100, p.luck + e.luck));
   if (e.daoHeart) p.daoHeart = Math.max(0, Math.min(100, p.daoHeart + e.daoHeart));
   if (e.stones) s.spiritStones = Math.max(0, s.spiritStones + e.stones);

@@ -124,7 +124,7 @@ export function teleportBlocker(state: GameState, toId: string): string | null {
   if (!state.map.visited.includes(toId)) return 'An array only opens onto somewhere you have stood. Walk there once first.';
   if (state.player.realm < to.realmReq) return `The far array would tear you apart. It wants ${realmTitle(to.realmReq)}.`;
   const cost = teleportCost(state, toId);
-  if (state.spiritStones < cost) return `The array burns ${cost.toLocaleString()} spirit stones. You have ${state.spiritStones.toLocaleString()}.`;
+  if (state.spiritStones < cost) return `The array burns ${cost.toLocaleString()} spirit stones. You have ${Math.floor(state.spiritStones).toLocaleString()}.`;
   return null;
 }
 

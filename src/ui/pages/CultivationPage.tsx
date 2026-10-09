@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { PACES, RESONANCE_MAX, TURBULENCE_WARNING, type PaceId } from '../../data/cycles';
-import { ITEMS } from '../../data/items';
+import { ITEM_LIST, ITEMS } from '../../data/items';
+import { SKILL_ACTIONS } from '../../data/skills';
 import { MANUALS } from '../../data/manuals';
 import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmTitle, SOUL_STRENGTHS } from '../../data/realms';
 import { toxicityThreshold } from '../../engine/stats';
@@ -26,6 +27,7 @@ import {
   PASSIVE_CULTIVATION,
 } from '../../engine/systems/cultivation';
 import { isBreakthroughOnly } from '../../engine/systems/inventory';
+import { skillLevel } from '../../engine/systems/skills';
 import { deathAge, effectiveLifespan } from '../../engine/systems/legacy';
 import { effectiveLuck } from '../../engine/systems/luck';
 import { estimateTribulation, tribulationNeeds } from '../../engine/systems/tribulation';
@@ -350,6 +352,7 @@ function BreakthroughPanel() {
           </Fragment>
         ))}
       </div>
+      <RealmPillHint target={next.index} />
       {pills.length > 0 && (
         <div className="col stack-1">
           <div className="muted">Pills to consume during the attempt:</div>
@@ -562,5 +565,22 @@ function PillsPanel() {
         ))}
       </div>
     </details>
+  );
+}
+
+/** Where this realm's own breakthrough pill comes from, while you hold none of it. */
+function RealmPillHint({ target }: { target: number }) {
+  const game = useGame();
+  const s = game.state;
+  const pill = ITEM_LIST.find((i) => !i.baseId && i.pill?.breakthroughRealm === target);
+  if (!pill || ITEM_LIST.some((i) => (i.id === pill.id || i.baseId === pill.id) && (s.bank[i.id] ?? 0) > 0)) return null;
+  const recipe = Object.values(SKILL_ACTIONS).find((a) => a.skill === 'alchemy' && a.outputs.some((o) => o.itemId === pill.id));
+  if (!recipe) return null;
+  const level = skillLevel(s, 'alchemy');
+  return (
+    <div className="faint text-sm">
+      {pill.icon} A {pill.name} adds +{pct(pill.pill!.breakthroughBonus!)} to this attempt. Alchemy {recipe.level} brews it
+      {level >= recipe.level ? ', and you can brew it now.' : ` (yours is ${level}).`}
+    </div>
   );
 }

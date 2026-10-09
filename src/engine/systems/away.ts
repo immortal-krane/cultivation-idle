@@ -93,7 +93,7 @@ export function awayStory(f: AwayFacts): string[] {
     out.push('You did nothing in particular, and a little qi found its way to you all the same.');
   }
   if (gained > 0 && a?.type !== 'meditate') out.push(`You are now at ${where}.`);
-  if (f.spiritStones > 0 && a?.type !== 'skill') out.push(`Your purse is ${f.spiritStones.toLocaleString()} spirit stones heavier.`);
+  if (f.spiritStones > 0 && a?.type !== 'skill') out.push(`Your purse is ${Math.floor(f.spiritStones).toLocaleString()} spirit stones heavier.`);
 
   // What happened along the way.
   if (f.moments.length) out.push(`Along the way: ${f.moments.slice(0, 3).map((m) => m.replace(/[.!]$/, '')).join('; ')}.`);

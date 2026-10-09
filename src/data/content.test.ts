@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BEAST_SPECIES } from './beasts';
-import { MONSTERS, PATHS, STARTER_TECHNIQUES, TECHNIQUES, TECHNIQUE_LIST } from './combat';
+import { MONSTERS, PATHS, REGIONS, STARTER_TECHNIQUES, TECHNIQUES, TECHNIQUE_LIST } from './combat';
 import { DUNGEONS } from './dungeons';
 import { ITEMS } from './items';
 import { MANUAL_LIST } from './manuals';
@@ -255,5 +255,32 @@ describe('the technique lookup is complete', () => {
   it('every technique belongs to a path that exists', () => {
     const orphan = TECHNIQUE_LIST.filter((t) => !PATHS[t.path]).map((t) => t.id);
     expect(orphan, 'techniques on a path that is not defined').toEqual([]);
+  });
+});
+
+describe('dungeons', () => {
+  const bossRealm = (d: (typeof DUNGEONS)[number]) => MONSTERS[d.monsters[d.monsters.length - 1]].realm;
+
+  it('reach the end of the game, with no more than two realms between one and the next', () => {
+    const realms = [...new Set(DUNGEONS.map(bossRealm))].sort((a, b) => a - b);
+    expect(realms[realms.length - 1]).toBe(REALMS.length - 1);
+    for (let i = 1; i < realms.length; i++) expect(realms[i] - realms[i - 1], `gap after ${realms[i - 1]}`).toBeLessThanOrEqual(2);
+  });
+
+  it('each deeper dungeon costs more and pays more, and a full chest is worth more than the entry', () => {
+    const sorted = [...DUNGEONS].sort((a, b) => bossRealm(a) - bossRealm(b) || a.entryStones - b.entryStones);
+    for (let i = 1; i < sorted.length; i++) expect(sorted[i].entryStones, sorted[i].id).toBeGreaterThanOrEqual(sorted[i - 1].entryStones);
+    for (const d of DUNGEONS) {
+      expect(d.chest.stones[0], d.id).toBeGreaterThan(d.entryStones);
+      expect(d.chest.stones[1], d.id).toBeGreaterThan(d.chest.stones[0]);
+    }
+  });
+
+  it('a deep dungeon is fought in the land its monsters walk, and none is beneath its boss', () => {
+    for (const d of DUNGEONS.filter((x) => bossRealm(x) > 4)) {
+      const region = REGIONS.find((r) => d.monsters.every((id) => r.monsters.includes(id)));
+      expect(region, `${d.id} mixes regions`).toBeDefined();
+      for (const id of d.monsters.slice(0, -1)) expect(MONSTERS[id].realm, `${d.id}: ${id}`).toBeLessThanOrEqual(bossRealm(d));
+    }
   });
 });

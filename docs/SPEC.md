@@ -1027,6 +1027,8 @@ A dungeon is a fixed gauntlet of enemies that ends in a boss.
 | Nest of the Venom Mother | 6 | 3,000 | Dao Seed of Wood |
 | Tomb of the Fallen God | 6 | 60,000 | Heaven's Fortune Pendant |
 
+Seven more past Nascent Soul: see "A third letter" (2026-10-09).
+
 ### 6. Save migration v4 → v5
 
 Adds new path XP, technique mastery, dungeon records, and combat effect state.
@@ -3581,6 +3583,49 @@ The same player came back with questions, and another asked how to get a Divine 
 - **Breakthrough grades.** The breakthrough panel now shows, for Foundation, Golden Core and Nascent
   Soul, the grade you would likely get if you broke through now, the best with luck, and what decides
   it (`gradeOutlook`).
+
+## A third letter: pills, karma, rivals, dungeons (2026-10-09)
+
+The same player, on four things.
+
+- **Breakthrough pills came too late.** Each realm's own pill sat at the very top of the Alchemy cap
+  for the realm before it (Foundation at 35, the Qi Refining cap), so a player who brewed only what
+  they needed reached the breakthrough first. Each is now about seven levels lower: Foundation 28,
+  Golden Core 42, Soul Condensation 57, Spirit Severing 70, Void Crossing 82. While you hold none,
+  the breakthrough panel names the pill, what it adds and the Alchemy level that brews it
+  (`RealmPillHint`).
+- **Karma.** It runs from −100 to +100, but Righteous Path and Demonic Path asked for ±500, which
+  nothing could reach. They ask for ±100 now. Story choices added karma without the clamp; they go
+  through `addKarma` now.
+- **Rivals who all hate you.** Every win on the stele cost −8 relation, even a friendly bout, and
+  gifts to a rival were only allowed once they were already Friendly. Now:
+  - a friendly bout gives **+3** (`FRIENDLY_BOUT_RELATION`) whether you win or lose;
+  - winning a stone wager **they** cut into the stele costs nothing (one you demand still costs −8);
+  - any rival takes a **peace offering** once a day from their card on the Martial Stage: +3, +5 if
+    they love it, nothing if they dislike it. It mends the rivalry and adds no affinity. Once they are
+    Friendly, rivals you could court take gifts on the Companions page as before; the others keep
+    taking them on the stage, where they count as affinity too (`giftOnStage`).
+- **Dungeons ended at Nascent Soul.** Seven more, one every two realms, each in the region its
+  monsters already walk. Entry is about seven of that realm's kills, the chest ten to seventeen. A
+  dungeon whose boss is more than two realms above you stays off the list
+  (`DUNGEON_SHOWN_AHEAD`), with a line saying more lie deeper.
+
+| Dungeon | Region | Boss realm | Entry | First clear |
+|---|---|---|---|---|
+| Tower of the Last Bell | Sundered Monastery | Spirit Severing | 80,000 | Dao Seed of Sword |
+| The Unwritten Library | Void Margin | Body Integration | 1.4 M | Dao Seed of Strength |
+| Hall of the Fallen Ascenders | Ascension Gate | Earth Immortal | 20 M | Dao Seed of Fire |
+| The Jade Tribunal | Jade Court | True Immortal | 300 M | Dao Seed of Earth |
+| Arena of the Undefeated | Golden Wastes | Immortal Lord | 4.3 B | Dao Seed of Lightning |
+| The Ageless Palace | Throne of Ages | Immortal Emperor | 62 B | Dao Seed of Metal |
+| Beneath the World Tree | The Origin | Dao Ancestor | 1 T | 2 Heaven-Defying Spirit Fruit |
+
+With the balance bot's kit (realm gear, no arts), each falls at the boss's own realm in 30 to 60
+minutes and beats a player one realm below.
+
+- **The stone counter** on the World page showed fractions while formations drew their upkeep, so it
+  shook. Stones are whole numbers everywhere they are shown now, and the World page says what the
+  formations cost an hour.
 
 ## Deploying Ascendant Dao (web + phone)
 
