@@ -15,11 +15,17 @@ import type { Walker } from './walker';
 /**
  * Who walks with you, drawn (followers.ts): your Dao companion from their model (or the drawn figure
  * while it has none), the disciple at your side as a drawn figure, and your beasts as the creature
- * each hatched from, a model or its painted card. A tamed beast is drawn smaller than a wild one.
+ * each hatched from, a model or its painted card. A tamed beast is drawn smaller than a wild one,
+ * except the one you are riding (riding.ts), which goes under you at its full size.
  */
 
 const TAME = 0.6;
 const at = new THREE.Vector3();
+
+/** How tall a beast is drawn walking beside you (a tamed beast is smaller than a wild one). */
+function followHeight(f: Follower): number {
+  return (f.monsterId ? foeSize(f.monsterId, false).height : 1.7) * TAME;
+}
 
 export function FollowersScene({ followers, walker, still, ramp }: { followers: Follower[]; walker: Walker; still: boolean; ramp: THREE.Texture }) {
   const live = useRef<(FollowState & { phase: number; speed: number })[]>([]);
@@ -29,14 +35,27 @@ export function FollowersScene({ followers, walker, still, ramp }: { followers: 
     const dt = still ? 0 : Math.min(raw, 0.1);
     const me = walker.mover;
     const speed = Math.hypot(me.vx, me.vz);
-    followers.forEach((_f, i) => {
+    const ride = walker.riding;
+    followers.forEach((f, i) => {
+      const g = groups.current[i];
+      // The beast you ride is under you, going where you go, drawn at its full size.
+      if (ride?.key === f.key) {
+        const was = live.current[i];
+        live.current[i] = { x: me.x, z: me.z, facing: me.facing, moving: speed > 0.3, phase: (was?.phase ?? 0) + dt * (speed > 0.3 ? 3 : 1), speed };
+        if (g) {
+          g.position.set(me.x, me.y, me.z);
+          g.rotation.y = me.facing;
+          g.scale.setScalar(ride.height / followHeight(f));
+        }
+        return;
+      }
+      if (g) g.scale.setScalar(1);
       const slot = followSlot(i, me, me.facing);
       // First seen: already in place behind you.
       const was = live.current[i] ?? { x: slot.x, z: slot.z, facing: me.facing, moving: false, phase: i * 1.3, speed: 0 };
       const next = followStep(was, slot, { speed, facing: me.facing }, dt);
       const moved = dt > 0 ? Math.hypot(next.x - was.x, next.z - was.z) / dt : 0;
       live.current[i] = { ...next, phase: was.phase + dt * (next.moving ? 3 : 1), speed: moved };
-      const g = groups.current[i];
       if (g) {
         g.position.set(next.x, walker.rough(next.x, next.z), next.z);
         g.rotation.y = next.facing;
@@ -114,7 +133,7 @@ function DrawnPerson({ follower, live, ramp }: { follower: Follower; live: LiveO
 function BeastFollower({ follower, live, ramp }: { follower: Follower; live: LiveOf; ramp: THREE.Texture }) {
   const url = follower.species ? beastModelFor(follower.species) : null;
   const [failed, setFailed] = useState(false);
-  const height = (follower.monsterId ? foeSize(follower.monsterId, false).height : 1.7) * TAME;
+  const height = followHeight(follower);
   return url && !failed ? (
     <ModelBeast url={url} height={height} live={live} ramp={ramp} onFail={() => setFailed(true)} />
   ) : (

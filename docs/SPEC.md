@@ -3635,6 +3635,48 @@ minutes and beats a player one realm below.
   shook. Stones are whole numbers everywhere they are shown now, and the World page says what the
   formations cost an hour.
 
+## A town keeps the day (2026-10-09)
+
+Roadmap stage 1, "towns keep a day". Every person in `peopleFor` may carry `hours` (game hours,
+from-to, past midnight allowed; `presentAt`), and `PeopleScene` follows the game clock:
+
+- **Townsfolk:** the elders 7-19, the porters 5-20, the market's customers 8-18, the rest from about
+  6:30 to between 20 and 22. In a town or a city the first walker is out all night.
+- **The noon crowd:** one walker in a village, two in a town, four in a city, down the middle of the
+  street (and across a city's), out 9:30/10 to 14:30/15:30. So the town is fullest at midday.
+- **Disciples** drill 5-21; one keeps the night watch, standing (`drillsAt`).
+- **Always there:** the cast, the keepers and the gate guards, so meeting, trading and the venues
+  never depend on the hour.
+- **Nobody vanishes in front of you:** a person comes out or goes home only while you are more than
+  `OUT_OF_SIGHT` (22 m) away; on arrival the hour decides outright.
+- **Doors before passers-by** (`talkFirst`): at a door, F goes in rather than greeting a townsperson
+  who is only walking past. Anyone standing there (a keeper, the market's customers) still comes first.
+
+The lanterns were already lit after dark (`sky.ts`). The beasts already roam their grounds
+(`herd.ts`). The walking tests open at ten in the morning with no time away (`e2e/walking.ts`),
+since the test save otherwise lands at midnight after its day of catch-up.
+
+## Riding a tamed beast (2026-10-09)
+
+Roadmap stage 1, the last of it. `src/world3d/riding.ts`, pure:
+
+- **Which beasts:** the big ones (`BeastSpeciesDef.mount`): the qilin, the iron-shell tortoise, the
+  thunder roc, the vermilion phoenix and the azure dragon. Each says how tall it is drawn while ridden
+  and how far up that height you sit. The first such beast out with you is the one you ride
+  (`mountFor`), and only once its model (`art/models/beasts/<species>.glb`) has shipped: a rider on a
+  painted card would look like what it is. Until then R says why (`noMountReason`).
+- **R** gets on and off (a Ride / Get down button on phones). In the saddle you go `RIDE_PACE` (1.8)
+  times as fast, walking or running, and cannot jump. The camera rises with you.
+- **A fight puts you down:** anything in the hunt chasing you, winding up or recovering beside you
+  (`HuntField.threatened`), or a strike of your own. The walk says so.
+- **Drawn:** the ridden beast goes under you at its riding size, moved by `beastPose` like the
+  others; your model plays its idle with the legs posed astride in code (`ModelFigure`'s `seated`,
+  on the Meshy rig's `LeftUpLeg`/`LeftLeg` bones), with the hips set on the seat. The drawn
+  stand-in figure is only lifted.
+- **The models** come from the owner's pictures (`art/MODEL-PROMPTS.txt`, part 6, all twelve tamed
+  beasts, the mounts first); no bones, as for the monsters. Tried with a stand-in model before any
+  existed: the seat heights are to be checked against each real model when it arrives.
+
 ## Deploying Ascendant Dao (web + phone)
 
 

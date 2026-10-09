@@ -14,9 +14,10 @@ import { describe, expect, it } from 'vitest';
 import { MONSTERS, PATHS, REGIONS, TECHNIQUE_LIST } from '../src/data/combat';
 import { COMPANIONS } from '../src/data/companions';
 import { SKILL_ORDER, SKILLS } from '../src/data/skills';
-import { BUILDING_LOOKS, GRADE_LOOKS, PAGE_SCENES, PATH_LOOKS, PLAYER_LOOKS, SKILL_ICONS, SKILL_SCENES, TOWNSFOLK_LOOKS } from './design-looks';
+import { BUILDING_LOOKS, GRADE_LOOKS, PAGE_SCENES, PATH_LOOKS, PLAYER_LOOKS, SKILL_ICONS, SKILL_SCENES, TAMED_BEAST_LOOKS, TOWNSFOLK_LOOKS } from './design-looks';
 import { LOOKS } from './portrait-looks';
 import { TOWNSFOLK_MODELS } from '../src/world3d/people';
+import { BEAST_BY_ID, BEAST_SPECIES } from '../src/data/beasts';
 import { writePromptFile } from './prompt-files';
 
 const RUN = import.meta.env.MODE === 'prompts';
@@ -162,6 +163,12 @@ describe('design looks', () => {
 
   it('have a written look for every member of the cast', () => {
     for (const c of COMPANIONS) expect(LOOKS[c.id], c.id).toBeDefined();
+  });
+
+  it('have a written look for every tamed beast, the mounts first', () => {
+    expect(TAMED_BEAST_LOOKS.map((b) => b.id).sort()).toEqual(BEAST_SPECIES.map((b) => b.id).sort());
+    const mounts = BEAST_SPECIES.filter((b) => b.mount).length;
+    expect(TAMED_BEAST_LOOKS.slice(0, mounts).every((b) => BEAST_BY_ID[b.id].mount)).toBe(true);
   });
 
   it('have a written look for every townsfolk model the walk asks for, and none it does not', () => {
@@ -360,6 +367,18 @@ describe.skipIf(!RUN)('design prompts', () => {
     out.push('', 'The people of the towns, the keepers at the venues, the sect disciples and the gate guards.', 'One model each, used in every region. Save each picture as art/model-refs/townsfolk/<name>.png', '(the name shown after SAVE AS) and tell Claude: Claude makes and rigs the models.');
     for (const t of TOWNSFOLK_LOOKS) {
       out.push('', rule('-'), `SAVE AS: art/models/townsfolk/${t.id}.glb`, `PICTURE: art/model-refs/townsfolk/${t.id}.png`, rule('-'), '', `${t.name}.`, characterRef(t.look), 'Hands empty, nothing carried.');
+    }
+    const mounts = TAMED_BEAST_LOOKS.filter((b) => BEAST_BY_ID[b.id].mount);
+    out.push('', '', rule('='), `PART 6 - THE TAMED BEASTS (${TAMED_BEAST_LOOKS.length})`, rule('='));
+    out.push(
+      '',
+      'The beasts you hatch and raise, who walk with you. The first ' + mounts.length + ' are big enough to ride (R in the walk),',
+      'and riding waits on their models, so make those first. Save each picture as',
+      'art/model-refs/beasts/<name>.png and tell Claude: no bones are needed, the game moves them itself.',
+    );
+    for (const b of TAMED_BEAST_LOOKS) {
+      const def = BEAST_BY_ID[b.id];
+      out.push('', rule('-'), `SAVE AS: art/models/beasts/${b.id}.glb`, `PICTURE: art/model-refs/beasts/${b.id}.png`, rule('-'), '', `${def.name}${def.mount ? ' (a mount)' : ''}.`, b.look, 'The whole creature standing in a neutral pose, side-on three-quarter view, mouth closed (except anything it holds), limbs apart from the body so they can move. Nothing on its back, no rider, no harness.');
     }
     writePromptFile('art/MODEL-PROMPTS.txt', out);
     expect(out.length).toBeGreaterThan(100);

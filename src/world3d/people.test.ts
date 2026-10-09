@@ -3,7 +3,7 @@ import { COMPANIONS } from '../data/companions';
 import { REGION_MAP } from '../data/map';
 import { RIVALS } from '../data/rivals';
 import { inside } from './controller';
-import { peopleFor, TOWNSFOLK_MODELS, WANDERER_HOME } from './people';
+import { drillsAt, peopleFor, presentAt, talkFirst, TOWNSFOLK_MODELS, WANDERER_HOME } from './people';
 import { siteFor } from './site';
 import { CAST_LINES, DISCIPLE_LINES, TOWN_LINES } from './talk';
 import { heightAt, slopeAt } from './terrain';
@@ -133,5 +133,60 @@ describe('the townsfolk models', () => {
   it('puts every model somewhere in the world, so none is made for nobody', () => {
     const used = new Set(everyone.map((n) => n.model).filter(Boolean));
     for (const m of TOWNSFOLK_MODELS) expect(used.has(m), m).toBe(true);
+  });
+});
+
+describe('a town keeps the day', () => {
+  const out = (region: string, hour: number) => everyone.filter((n) => n.region === region && presentAt(n, hour));
+  const towns = REGIONS.filter((id) => everyone.some((n) => n.region === id && n.kind === 'townsfolk'));
+
+  it('is busiest at noon and quietest in the small hours, but never empty', () => {
+    for (const id of towns) {
+      const folk = (h: number) => out(id, h).filter((n) => n.kind === 'townsfolk').length;
+      expect(folk(12), id).toBeGreaterThan(folk(20));
+      expect(folk(17), id).toBeGreaterThan(folk(2));
+      expect(folk(20), id).toBeGreaterThanOrEqual(folk(2));
+      expect(folk(12), id).toBe(everyone.filter((n) => n.region === id && n.kind === 'townsfolk').length);
+      // A city keeps someone on its streets all night.
+      if (everyone.some((n) => n.region === id && n.kind === 'guard')) expect(folk(2), id).toBeGreaterThan(0);
+    }
+  });
+
+  it('never sends home anyone you came to see: the cast, the keepers and the gate guards are always there', () => {
+    for (const n of everyone.filter((x) => x.kind === 'cast' || x.kind === 'keeper' || x.kind === 'guard')) {
+      for (const h of [0, 3, 6, 12, 18, 22]) expect(presentAt(n, h), `${n.region} ${n.id} at ${h}`).toBe(true);
+    }
+  });
+
+  it('keeps one disciple in every sect on watch at night, standing rather than drilling', () => {
+    for (const id of REGIONS) {
+      const disciples = everyone.filter((n) => n.region === id && n.kind === 'disciple');
+      if (!disciples.length) continue;
+      const night = disciples.filter((n) => presentAt(n, 2));
+      expect(night.length, id).toBe(1);
+      expect(drillsAt(night[0], 2)).toBe(false);
+      expect(disciples.filter((n) => presentAt(n, 10) && drillsAt(n, 10)).length, id).toBe(disciples.length);
+    }
+  });
+
+  it('reads hours that run past midnight the right way round', () => {
+    expect(presentAt({ hours: [22, 4] }, 23)).toBe(true);
+    expect(presentAt({ hours: [22, 4] }, 3)).toBe(true);
+    expect(presentAt({ hours: [22, 4] }, 12)).toBe(false);
+    expect(presentAt({ hours: [8, 18] }, 18)).toBe(false);
+    expect(presentAt({}, 3)).toBe(true);
+  });
+});
+
+describe('at a door', () => {
+  it('goes in rather than chatting to someone only passing, but still talks to whoever is waiting there', () => {
+    const walker = everyone.find((n) => n.kind === 'townsfolk' && n.route)!;
+    const stander = everyone.find((n) => n.kind === 'townsfolk' && !n.route)!;
+    const keeper = everyone.find((n) => n.kind === 'keeper')!;
+    expect(talkFirst(walker, true)).toBe(false);
+    expect(talkFirst(walker, false)).toBe(true);
+    expect(talkFirst(stander, true)).toBe(true);
+    expect(talkFirst(keeper, true)).toBe(true);
+    expect(talkFirst(null, true)).toBe(false);
   });
 });

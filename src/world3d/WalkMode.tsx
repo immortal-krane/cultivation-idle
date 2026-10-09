@@ -34,7 +34,9 @@ import { HuntScene } from './HuntScene';
 import { heightAt, WALK_RADIUS } from './terrain';
 import { siteFor, type Door, type Place } from './site';
 import { followersOf } from './followers';
-import { peopleFor, type Npc } from './people';
+import { beastModelFor } from './playerModel';
+import { mountFor, noMountReason } from './riding';
+import { peopleFor, talkFirst, type Npc } from './people';
 import { TalkSheet } from './TalkSheet';
 import { WalkScene } from './WalkScene';
 import { Walker } from './walker';
@@ -269,16 +271,34 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
     }
   };
 
-  // F: talk to whoever you are standing by, or else go in at the door you are at, or else use
-  // whatever is here to find.
+  // F: talk to whoever you are standing by (unless they are only passing a door you are at), or
+  // else go in at the door, or else use whatever is here to find.
   const act = () => {
-    if (npcRef.current) talk(npcRef.current);
+    if (talkFirst(npcRef.current, !!doorRef.current)) talk(npcRef.current!);
     else if (doorRef.current) enter(doorRef.current);
     else if (findRef.current) actOn(findRef.current);
   };
   const enterRef = useRef(act);
   enterRef.current = act;
   const mapRef = useRef(() => setMapOpen(true));
+
+  // R: up onto the biggest beast with you, or down again (riding.ts).
+  const [mount] = useState(() => mountFor(followers, (species) => !!beastModelFor(species)));
+  const [riding, setRiding] = useState(false);
+  const throwsSeen = useRef(0);
+  const ride = () => {
+    if (walker.riding) {
+      walker.dismount();
+      setRiding(false);
+      setFought('You get down.');
+    } else if (mount) {
+      walker.mount(mount);
+      setRiding(true);
+      setFought(`You climb onto your ${mount.name}. R to get down.`);
+    } else setFought(noMountReason(followers));
+  };
+  const rideRef = useRef(ride);
+  rideRef.current = ride;
 
   // Keys held, read by the scene every frame. Held keys are cleared if the window loses focus, so
   // the figure never walks off on its own after an alt-tab.
@@ -308,6 +328,11 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
       if (e.code === 'KeyJ' || e.code === 'KeyK') {
         e.preventDefault();
         if (!e.repeat) strikeRef.current(e.code === 'KeyK');
+        return;
+      }
+      if (e.code === 'KeyR') {
+        e.preventDefault();
+        if (!e.repeat) rideRef.current();
         return;
       }
       if (e.code === 'KeyM') {
@@ -401,6 +426,12 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
   // For the end-to-end tests only: where the figure is.
   const onMove = (m: Mover) => {
     if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') (window as unknown as { __walk: Mover }).__walk = m;
+    // Put down by a fight (a beast coming for you, or your own strike): say so, once.
+    if (riding && !walker.riding) {
+      setRiding(false);
+      if (walker.throws !== throwsSeen.current) setFought('Something comes for you: you leap down to meet it.');
+    }
+    throwsSeen.current = walker.throws;
     // Where two places overlap (the market square runs up to the auction house's door), the one
     // you are most nearly in the middle of.
     let near: Place | null = null;
@@ -465,6 +496,7 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
           <span>Push the stick to walk, all the way to run</span>
           <span>Drag the scene to turn · pinch to zoom</span>
           <span>Tap the scene, or Strike, to strike</span>
+          {mount && <span>Ride to climb onto your {mount.name}</span>}
           <span>The prompt at the bottom talks, goes in, gathers or searches</span>
           <LightSwitch light={light} />
         </details>
@@ -476,6 +508,7 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
           <span><kbd>F</kbd> to talk, go in, gather or search</span>
           <span><kbd>M</kbd> for the map of the region</span>
           <span><kbd>J</kbd> or click to strike · <kbd>K</kbd> to burst</span>
+          {mount && <span><kbd>R</kbd> to ride your {mount.name}</span>}
           <LightSwitch light={light} />
         </>
       )}
@@ -581,7 +614,7 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
       </p>
 
       {/* What F does here: talk, go in, or whatever there is to find. */}
-      {!busy && (npc ? (
+      {!busy && (npc && talkFirst(npc, !!door) ? (
         <button className="walk-hud walk-door" onClick={() => talk(npc)}>
           Talk to {npc.name} <kbd>F</kbd>
         </button>
@@ -665,7 +698,7 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
         />
       )}
 
-      {touch && <TouchControls walker={walker} busy={busy} onStrike={strike} burstCost={burstCost(game)} />}
+      {touch && <TouchControls walker={walker} busy={busy} onStrike={strike} burstCost={burstCost(game)} riding={mount ? riding : null} onRide={ride} />}
 
       {!touch && help}
     </div>,

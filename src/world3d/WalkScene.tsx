@@ -10,6 +10,7 @@ import type { LandProfile } from './regions';
 import { HALF, heightAt, scatter, slopeAt, type Shaped } from './terrain';
 import { SiteScene } from './SiteScene';
 import { PeopleScene } from './PeopleScene';
+import { seatHeight } from './riding';
 import { WildsScene } from './WildsScene';
 import { DAY_REAL_SEC } from '../data/time';
 import { InkPass, NO_INK_LAYER } from './InkPass';
@@ -471,7 +472,8 @@ function Cultivator({ walker, gender, still, ramp }: { walker: Walker; gender: '
   useFrame((_, dt) => {
     const m = walker.mover;
     if (!root.current) return;
-    root.current.position.set(m.x, m.y, m.z);
+    // The drawn figure has no knees to bend: in the saddle it is simply lifted onto the seat.
+    root.current.position.set(m.x, m.y + (walker.riding ? seatHeight(walker.riding) - 0.9 : 0), m.z);
     root.current.rotation.y = m.facing;
     const speed = Math.hypot(m.vx, m.vz);
     phase.current += dt * speed * 1.6;
@@ -651,7 +653,7 @@ export function WalkScene({ walker, people, followers = [], gender, still, ready
       <SiteScene site={walker.site} ramp={ramp} />
       <WildsScene site={walker.site} walker={walker} ramp={ramp} ready={ready} found={found} still={still} />
       {hunt?.(ramp)}
-      <PeopleScene site={walker.site} npcs={people.npcs} props={people.props} walker={walker} still={still} ramp={ramp} onNear={onNear} />
+      <PeopleScene site={walker.site} npcs={people.npcs} props={people.props} walker={walker} still={still} ramp={ramp} worldSec={worldSec} onNear={onNear} />
       <FollowersScene followers={followers} walker={walker} still={still} ramp={ramp} />
       <PlayerFigure walker={walker} gender={gender} still={still} ramp={ramp} />
       {site.fall && <WaterfallScene fall={site.fall} still={still} water={c.water} />}

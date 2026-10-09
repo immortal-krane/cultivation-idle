@@ -292,6 +292,7 @@ export function HuntScene({ field, walker, ramp, active, targetUid, onSwing, onT
       redraw((n) => n + 1);
     }
     walker.setBeasts(field.bodies());
+    walker.setThreatened(active && field.threatened());
     const t = field.target(me);
     // Only when it changes, so the display is not redrawn every frame.
     if ((t?.uid ?? null) !== lastTarget.current || (t?.hp ?? -1) !== lastHp.current) {

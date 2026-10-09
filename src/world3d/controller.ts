@@ -29,6 +29,8 @@ export interface Held {
   right: number;
   sprint: boolean;
   jump: boolean;
+  /** How much faster than your own feet: a mount (riding.ts). Unset is 1. */
+  pace?: number;
 }
 
 export const WALK = 5;
@@ -128,7 +130,7 @@ export function step(m: Mover, held: Held, cameraYaw: number, dt: number, ground
   const floor = ground.height(m.x, m.z);
   // Only water, never lava, is waded: the scene stops you at lava's edge instead (below).
   const wading = !ground.lava && floor < ground.waterLevel - 0.3;
-  const top = (held.sprint ? RUN : WALK) * (wading ? WADE : 1);
+  const top = (held.sprint ? RUN : WALK) * (held.pace ?? 1) * (wading ? WADE : 1);
   const wantX = fx * top;
   const wantZ = fz * top;
   // Ease towards the wanted velocity, so starting and stopping have weight.

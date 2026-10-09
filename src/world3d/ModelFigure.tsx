@@ -1,6 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import * as THREE from 'three';
+import { seatHeight } from './riding';
 import { playFor, useRiggedModel } from './riggedModel';
 import type { Walker } from './walker';
 
@@ -16,14 +17,80 @@ export function ModelFigure({ url, walker, ramp, still, onReady, onFail }: { url
   const holder = useRef<THREE.Group>(null);
   const playing = useRef<string | null>(null);
 
+  // How high the hips stand above the feet, measured once standing: in the saddle the hips go on the seat.
+  const hips = useRef<number | null>(null);
+
   useFrame((_, dt) => {
     const h = holder.current;
     if (!h || !loaded) return;
     const m = walker.mover;
+    const ride = walker.riding;
     h.position.set(m.x, m.y, m.z);
     h.rotation.y = m.facing;
-    playFor(loaded, playing, Math.hypot(m.vx, m.vz), walker.striking > 0, still ? 0 : dt);
+    // Riding, the beast does the walking: the rider sits still on its back.
+    playFor(loaded, playing, ride ? 0 : Math.hypot(m.vx, m.vz), !ride && walker.striking > 0, still ? 0 : dt);
+    if (hips.current === null) hips.current = hipsHeight(loaded.root, h);
+    // A bone the clip does not move keeps what was done to it last frame: put it back first.
+    undo();
+    if (ride && hips.current !== null) {
+      h.position.y = m.y + seatHeight(ride) - hips.current;
+      seated(loaded.root, h);
+    }
   });
 
   return <group ref={holder}>{loaded && <primitive object={loaded.root} />}</group>;
+}
+
+const v = new THREE.Vector3();
+const q = new THREE.Quaternion();
+const parentQ = new THREE.Quaternion();
+const rootQ = new THREE.Quaternion();
+const axis = new THREE.Vector3();
+const X = new THREE.Vector3(1, 0, 0);
+const Y = new THREE.Vector3(0, 1, 0);
+
+/** The hips' height above the figure's feet, or null if the model has no hips bone. */
+function hipsHeight(root: THREE.Object3D, holder: THREE.Object3D): number | null {
+  const hips = root.getObjectByName('Hips');
+  if (!hips) return null;
+  holder.updateMatrixWorld(true);
+  hips.getWorldPosition(v);
+  return v.y - holder.position.y;
+}
+
+/**
+ * Turn one bone about an axis given in the figure's own frame (forward +z, its left +x), on top of
+ * whatever the clip has it doing this frame.
+ */
+function turn(bone: THREE.Object3D | undefined, along: THREE.Vector3, angle: number) {
+  if (!bone?.parent) return;
+  if (!turned.has(bone)) turned.set(bone, { before: bone.quaternion.clone(), after: new THREE.Quaternion() });
+  bone.parent.getWorldQuaternion(parentQ);
+  axis.copy(along).applyQuaternion(rootQ);
+  q.setFromAxisAngle(axis, angle);
+  // In the bone's own frame: parent⁻¹ · turn · parent.
+  bone.quaternion.premultiply(parentQ.clone().invert().multiply(q).multiply(parentQ));
+  bone.updateMatrixWorld(true);
+  turned.get(bone)!.after.copy(bone.quaternion);
+}
+
+/** The bones turned last frame, with how they were before and how they were left. */
+const turned = new Map<THREE.Object3D, { before: THREE.Quaternion; after: THREE.Quaternion }>();
+
+/** Puts back any bone still as it was left last frame (the clip did not move it since). */
+function undo() {
+  for (const [bone, { before, after }] of turned) if (bone.quaternion.equals(after)) bone.quaternion.copy(before);
+  turned.clear();
+}
+
+/** Astride a beast: thighs forward and apart, knees bent, the shins hanging down its flanks. */
+function seated(root: THREE.Object3D, holder: THREE.Object3D) {
+  holder.updateMatrixWorld(true);
+  holder.getWorldQuaternion(rootQ);
+  for (const [side, out] of [['Left', 1], ['Right', -1]] as const) {
+    const thigh = root.getObjectByName(`${side}UpLeg`);
+    turn(thigh, X, -1.15);
+    turn(thigh, Y, 0.38 * out);
+    turn(root.getObjectByName(`${side}Leg`), X, 1.25);
+  }
 }

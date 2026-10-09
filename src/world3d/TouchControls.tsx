@@ -13,7 +13,15 @@ import type { Walker } from './walker';
  * each is at least 56 px, well over the 44 px a thumb needs.
  */
 
-export function TouchControls({ walker, busy, onStrike, burstCost }: { walker: Walker; busy: boolean; onStrike: (burst: boolean) => void; burstCost: number }) {
+export function TouchControls({ walker, busy, onStrike, burstCost, riding, onRide }: {
+  walker: Walker;
+  busy: boolean;
+  onStrike: (burst: boolean) => void;
+  burstCost: number;
+  /** Whether you are in the saddle; null when there is no beast to ride, and no Ride button. */
+  riding: boolean | null;
+  onRide: () => void;
+}) {
   const [knob, setKnob] = useState({ x: 0, y: 0 });
   const held = useRef<number | null>(null);
   const centre = useRef({ x: 0, y: 0 });
@@ -68,6 +76,11 @@ export function TouchControls({ walker, busy, onStrike, burstCost }: { walker: W
         <span className="walk-stick-knob" style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }} />
       </div>
       <div className="walk-touch-buttons">
+        {riding !== null && (
+          <button className="walk-touch-button" onClick={onRide} aria-pressed={riding}>
+            {riding ? 'Get down' : 'Ride'}
+          </button>
+        )}
         <button className="walk-touch-button" onClick={jump}>
           Jump
         </button>

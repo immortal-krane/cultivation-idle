@@ -1,4 +1,5 @@
 import { cameraAt, clampOrbit, startAt, step, type Ground, type Held, type Mover, type Orbit } from './controller';
+import { RIDE_PACE, seatHeight, type Ride } from './riding';
 import type { Site } from './site';
 import { HALF, heightAt, type Shaped } from './terrain';
 import type { LandProfile } from './regions';
@@ -76,6 +77,12 @@ export class Walker {
   /** Seconds left of a strike's swing, for the figure to draw (M19.6), and how many there have been. */
   striking = 0;
   swings = 0;
+  /** The beast you are riding (riding.ts), or null on foot. */
+  riding: Ride | null = null;
+  /** Something in the hunt is coming for you this frame (HuntScene): no time to stay in the saddle. */
+  threatened = false;
+  /** How many times you have been put down by a fight, for the walk to say so. */
+  throws = 0;
 
   /** The ground's height near enough for the people, beasts and weather (heightField); the figure uses `ground`. */
   readonly rough: (x: number, z: number) => number;
@@ -101,8 +108,23 @@ export class Walker {
     this.beasts = beasts;
   }
 
-  /** A strike: turn to face what you are hitting, and swing. */
+  /** Whether something in the hunt is coming for you this frame. */
+  setThreatened(threatened: boolean) {
+    this.threatened = threatened;
+  }
+
+  /** Up onto a beast, or down again. */
+  mount(ride: Ride) {
+    this.riding = ride;
+  }
+
+  dismount() {
+    this.riding = null;
+  }
+
+  /** A strike: turn to face what you are hitting, and swing. You fight on foot. */
   strike(at: { x: number; z: number } | null) {
+    if (this.riding) this.dismount();
     this.striking = STRIKE_SWING;
     this.swings++;
     if (at) this.mover = { ...this.mover, facing: Math.atan2(at.x - this.mover.x, at.z - this.mover.z) };
@@ -148,13 +170,22 @@ export class Walker {
    */
   tick(dt: number) {
     this.striking = Math.max(0, this.striking - dt);
+    // Something coming for you: down off the beast to meet it.
+    if (this.riding && this.threatened) {
+      this.dismount();
+      this.throws++;
+    }
+    // A mount goes faster and does not jump.
+    const held = this.riding ? { ...this.held, pace: RIDE_PACE, jump: false } : this.held;
     let left = Math.min(dt, 0.25);
     while (left > 1e-6) {
       const h = Math.min(left, 1 / 30);
-      this.mover = step(this.mover, this.held, this.orbit.yaw, h, this.ground);
+      this.mover = step(this.mover, held, this.orbit.yaw, h, this.ground);
       this.stepAround();
       left -= h;
     }
-    return cameraAt(this.mover, this.orbit, this.ground.height, this.ground.solids);
+    // In the saddle the camera rises with you.
+    const lift = this.riding ? seatHeight(this.riding) * 0.8 : 0;
+    return cameraAt({ ...this.mover, y: this.mover.y + lift }, this.orbit, this.ground.height, this.ground.solids);
   }
 }

@@ -56,7 +56,33 @@ export interface Npc {
   look: Look;
   /** Which of the townsfolk models draws them (art/models/townsfolk/<id>.glb), once it is made. */
   model?: TownsfolkModel;
+  /**
+   * When they are about, in the hours of the day: from the first hour up to the second (a second
+   * below the first runs past midnight). Unset: always, as the cast, the keepers and the guards are.
+   */
+  hours?: [number, number];
   lines: string[];
+}
+
+/** Whether somebody is about at this hour of the day (0 to 24). */
+export function presentAt(npc: Pick<Npc, 'hours'>, hour: number): boolean {
+  if (!npc.hours) return true;
+  const [from, to] = npc.hours;
+  return from < to ? hour >= from && hour < to : hour >= from || hour < to;
+}
+
+/**
+ * Who F talks to when you are also at a door: whoever you are by, unless they are only passing (a
+ * townsperson walking their lane), when the door comes first. Otherwise someone strolling past the
+ * market at noon would stand between you and it.
+ */
+export function talkFirst(npc: Pick<Npc, 'kind' | 'route'> | null, atDoor: boolean): boolean {
+  return !!npc && !(atDoor && npc.kind === 'townsfolk' && !!npc.route);
+}
+
+/** A disciple drills their forms from dawn into the evening; the one who keeps the night watch stands. */
+export function drillsAt(npc: Pick<Npc, 'drilling'>, hour: number): boolean {
+  return !!npc.drilling && hour >= 5 && hour < 21;
 }
 
 /** The ordinary people's models: one each, worn in every region (scripts/design-looks.ts). */
@@ -116,6 +142,19 @@ const MEN = ['Old Gao', 'Brother Chen', 'Carter Ma', 'Porter Han', 'Scribe Fang'
 const WOMEN = ['Auntie Liu', 'Grandmother Sun', 'Widow Qin', 'Little Mei', 'Seamstress Tao', 'Hostess Bai', 'Sister Yue', 'Herb-seller Lan', 'Madam Kong', 'Weaver Xu'];
 /** The townsfolk whose names make them old, and so are drawn as the elders. */
 const ELDERS = new Set(['Old Gao', 'Uncle Deng', 'Grandmother Sun', 'Widow Qin']);
+
+/**
+ * A townsperson's hours: the elders keep short ones, the porters start before dawn, the market's
+ * customers keep its hours, and the rest stagger home in the evening. In a town or a city the first
+ * walker is out all night, so the streets are quiet, not empty.
+ */
+function townsfolkHours(i: number, model: TownsfolkModel, walks: boolean, tier: 'village' | 'town' | 'city'): [number, number] | undefined {
+  if (walks && i === 0 && tier !== 'village') return undefined;
+  if (!walks) return [8, 18];
+  if (model === 'oldMan' || model === 'oldWoman') return [7, 19];
+  if (model === 'porter') return [5, 20];
+  return [6.5 + (i % 3) * 0.5, 20 + (i % 3)];
+}
 
 /** A townsperson's model, from who they are: an elder, a porter under his straw hat, or neither. */
 export function townsfolkModel(name: string, gender: 'male' | 'female', hat: boolean): TownsfolkModel {
@@ -264,6 +303,8 @@ export function peopleFor(site: Site): People {
         drilling: true,
         look: { robe: style?.wall ?? '#e0dcd0', trim: style?.roof ?? '#3a4a5a', hair: '#17181b', gender: i % 2 ? 'female' : 'male' },
         model: i % 2 ? 'discipleFemale' : 'discipleMale',
+        // One keeps the night watch; the rest go in at nine.
+        hours: i === 0 ? undefined : [5, 21],
         lines: DISCIPLE_LINES[sectId] ?? [],
       });
     });
@@ -318,6 +359,7 @@ export function peopleFor(site: Site): People {
       const stands = [{ x: -sx, z: 1.4 }, { x: sx, z: -1.4 }, { x: -sx, z: -2.6 }, { x: sx, z: 2.6 }];
       const stand = stands[(i - Math.min(lanes.length, count - 1)) % stands.length];
       const start = route ? route[0] : stand;
+      const model = townsfolkModel(name, gender, i % 4 === 2);
       npcs.push({
         id: `townsfolk:${i}`,
         kind: 'townsfolk',
@@ -326,7 +368,39 @@ export function peopleFor(site: Site): People {
         facing: route ? facingFrom(route[0].x, route[0].z, route[1].x, route[1].z) : stand.x < 0 ? -Math.PI / 2 : Math.PI / 2,
         route,
         look: plain(i + 20, gender, i % 4 === 2),
-        model: townsfolkModel(name, gender, i % 4 === 2),
+        model,
+        hours: townsfolkHours(i, model, !!route, town.tier),
+        lines: lines.slice(i % lines.length).concat(lines.slice(0, i % lines.length)),
+      });
+    }
+    // The noon crowd: out for the market's busiest hours, down the middle of the street (and across
+    // a city's), so the town is fullest at midday and quiet by evening.
+    const mid = end - 3;
+    const busy: { x: number; z: number }[][] = [
+      [{ x: -0.5, z: mid }, { x: -0.5, z: -mid }],
+      [{ x: 0.5, z: -mid }, { x: 0.5, z: mid }],
+    ];
+    if (town.tier === 'city') busy.push([{ x: -(across - 3), z: 0.5 }, { x: across - 3, z: 0.5 }], [{ x: across - 3, z: -0.5 }, { x: -(across - 3), z: -0.5 }]);
+    const crowd = { village: 1, town: 2, city: 4 }[town.tier];
+    for (let k = 0; k < crowd; k++) {
+      const i = count + k;
+      const gender = k % 2 ? 'male' : 'female';
+      const names = gender === 'male' ? MEN : WOMEN;
+      const name = names[Math.floor(hash(regionSeed, i + 11) * names.length)];
+      const route = busy[k % busy.length];
+      // A third of the way along, so they do not all set out from the same end.
+      const start = { x: route[0].x + (route[1].x - route[0].x) / 3, z: route[0].z + (route[1].z - route[0].z) / 3 };
+      npcs.push({
+        id: `townsfolk:noon:${k}`,
+        kind: 'townsfolk',
+        name,
+        ...start,
+        facing: facingFrom(route[0].x, route[0].z, route[1].x, route[1].z),
+        // Walkers set off towards the second point, so from a third of the way they carry on along it.
+        route,
+        look: plain(i + 20, gender),
+        model: townsfolkModel(name, gender, false),
+        hours: [9.5 + (k % 2) * 0.5, 14.5 + (k % 2)],
         lines: lines.slice(i % lines.length).concat(lines.slice(0, i % lines.length)),
       });
     }

@@ -146,3 +146,24 @@ export const TOWNSFOLK_LOOKS: { id: string; name: string; look: string }[] = [
   { id: 'discipleFemale', name: 'Sect disciple (woman)', look: 'Woman, about twenty. An outer disciple of a cultivation sect in training dress: a plain off-white training robe (#e8e2d4) cut short at the knee, a grey-blue sash and matching cuffs, close-fitting trousers bound at the shin, cloth boots, a sword sheathed at the left hip. Black hair in a high ponytail with a plain band. Earnest and disciplined.' },
   { id: 'guard', name: 'Gate guard', look: 'Man, about thirty-five. A city gate guard: a lamellar cuirass of dark iron plates laced with red cord over a brown (#5a4a3e) knee-length tunic, leather bracers and greaves, boots, a round iron helmet with a short red plume, a sheathed saber at the left hip. Tall, square-shouldered, stern but not cruel.' },
 ];
+
+/**
+ * The tamed beasts, for their 3D models (art/models/beasts/<species>.glb): the ones you hatch and
+ * raise, who walk with you in the walk, and the big ones you ride (BeastSpeciesDef.mount). A
+ * spirit beast is drawn young but already itself: the cub of a qilin is a small qilin, not a foal.
+ * Mounts first, since riding waits on them. By species id (src/data/beasts.ts).
+ */
+export const TAMED_BEAST_LOOKS: { id: string; look: string }[] = [
+  { id: 'qilin', look: 'A young qilin, already the size of a horse and strong enough to carry a rider: a deer-like body covered in overlapping jade-green and gold scales (#3f8a6a, #c9a24a), cloven hooves, a flowing pale mane and tail like curling clouds, a single short branching antler-horn on its head, a gentle dragon-like face. Bare-backed, no saddle or harness.' },
+  { id: 'ironTortoise', look: 'A great iron-shell tortoise as broad as an ox, wide and flat enough on top to sit on: a domed shell of dark grey iron plates (#4a4f55) with bronze rims, thick pillar-like legs, a calm old head on a short neck. Nothing on its back.' },
+  { id: 'thunderRoc', look: 'A young thunder roc, a great eagle-like bird as big as a horse, standing on the ground with wings folded: storm-grey and white feathers (#5a6474, #e8ecf0) with streaks of electric blue, a hooked golden beak, strong yellow talons, a short crest of stiff feathers. Bare-backed, no saddle.' },
+  { id: 'vermilionPhoenix', look: 'A young vermilion phoenix as big as a horse, standing on the ground with wings folded close: brilliant scarlet and gold plumage (#b8302a, #e0a03a), long but thick tail feathers that end above the ground, a graceful neck, a small flame-shaped crest, golden legs. Bare-backed, no saddle. Keep flames out: only feathers coloured like fire.' },
+  { id: 'azureDragon', look: 'A young azure dragon, a long serpentine Chinese dragon with four short legs, its body held low and level like a long horse so it could be ridden: deep blue scales (#2f5a8a) with a paler belly, a flowing white mane along its back, short antlers, long whiskers, clawed feet planted on the ground. Its tail curls beside it, not up in the air.' },
+  { id: 'jadeRabbit', look: 'A jade moon rabbit about the size of a large cat: soft white fur with a faint pale green sheen (#e8f0ea), long upright ears, bright red eyes, sitting up on its hind legs.' },
+  { id: 'cloudFox', look: 'A nine-tailed cloud fox kit about the size of a large dog, though with only one tail for now: cloud-white fur with silver-blue tips (#e8eef4, #9ab0c8), a single big fluffy tail, a clever narrow face, alert ears, standing on all four legs.' },
+  { id: 'frostSerpent', look: 'A frost soul serpent: a thick coiled snake of icy pale blue scales (#9ec4dc) with darker blue diamond markings, pale glowing eyes, its head raised above its coils. Coiled on the ground, head up, mouth closed.' },
+  { id: 'guWorm', look: 'A gold-thread gu: a fat segmented golden worm the length of a forearm (#c9a24a), with fine dark gold threads along its sides and tiny legs, its head raised a little. Simple and solid, no thin antennae.' },
+  { id: 'emberSalamander', look: 'An ember salamander about the size of a dog: a stout lizard with smooth dark red skin (#7a2a1e) speckled with glowing orange (#e07a2a), a thick tail, short sturdy legs. Standing on all four legs, no flames, only colours like embers.' },
+  { id: 'moonToad', look: 'A three-legged moon toad about the size of a large dog: a squat golden-green toad (#8a9a4a) with warts like little coins, three thick legs (two in front, one behind), a round old gold coin held in its wide mouth. Sitting squarely on the ground.' },
+  { id: 'kunPeng', look: 'A kun-peng hatchling: a stout dark blue fish (#2a4a6a) about the size of a dog with large fan-like pectoral fins that already look a little like wings, a pale belly and big round eyes, propped upright on its fins and tail as if about to take its first step. Solid fins, no thin trailing parts.' },
+];

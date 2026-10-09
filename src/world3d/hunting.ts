@@ -98,6 +98,11 @@ export class HuntField {
   }
 
   /** Where the live foes stand, and how much room each takes, for walking round them. */
+  /** Whether anything is coming for you, winding up at you or catching its breath beside you. */
+  threatened(): boolean {
+    return this.herds.some((h) => h.foes.some((f) => f.mode === 'chase' || f.mode === 'windup' || f.mode === 'recover'));
+  }
+
   bodies(): { x: number; z: number; r: number }[] {
     return this.herds.flatMap((h) => h.foes.filter((f) => f.mode !== 'dead').map((f) => ({ x: f.x, z: f.z, r: foeSize(f.monsterId, f.king).radius })));
   }

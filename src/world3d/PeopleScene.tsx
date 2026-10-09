@@ -5,7 +5,8 @@ import { angleDelta } from './controller';
 import { figureParts } from './figures';
 import { bodyMaterial, inkMaterial } from './kit';
 import { playFor, useRiggedModel } from './riggedModel';
-import type { Npc } from './people';
+import { DAY_REAL_SEC } from '../data/time';
+import { drillsAt, presentAt, type Npc } from './people';
 import { castModelFor, townsfolkModelFor } from './playerModel';
 import type { Site } from './site';
 import { SiteScene } from './SiteScene';
@@ -16,7 +17,8 @@ import type { Walker } from './walker';
  *
  * Walkers go up and down their lane and pause at each end; anybody you walk up to stops what they
  * are doing and turns to face you, which is how you can tell who you are about to talk to;
- * disciples drill their forms. Every frame this tells the walker where everybody is (so you walk
+ * disciples drill their forms. The town keeps the game's day (people.ts gives each their hours):
+ * busiest at noon, quiet at night, and nobody comes or goes while you are near enough to see it. Every frame this tells the walker where everybody is (so you walk
  * round people, not through them) and tells the heads-up display who is near enough to talk to.
  *
  * Anybody with a 3D model (the cast's art/models/cast/<id>.glb, everyone else's
@@ -26,6 +28,8 @@ import type { Walker } from './walker';
 
 /** Near enough to talk to. */
 export const TALK_REACH = 2.4;
+/** Somebody comes out or goes home only while you are at least this far away, so nobody vanishes before your eyes. */
+export const OUT_OF_SIGHT = 22;
 const WALK_SPEED = 1.3;
 
 interface Live {
@@ -40,7 +44,7 @@ interface Live {
   moving: boolean;
 }
 
-export function PeopleScene({ site, npcs, props, walker, still, ramp, onNear }: { site: Site; npcs: Npc[]; props: Site['pieces']; walker: Walker; still: boolean; ramp: THREE.Texture; onNear: (npc: Npc | null) => void }) {
+export function PeopleScene({ site, npcs, props, walker, still, ramp, worldSec, onNear }: { site: Site; npcs: Npc[]; props: Site['pieces']; walker: Walker; still: boolean; ramp: THREE.Texture; worldSec: () => number; onNear: (npc: Npc | null) => void }) {
   const live = useRef<Live[]>(npcs.map((n, i) => ({ x: n.x, z: n.z, facing: n.facing, leg: 1, pause: (i % 3) * 1.3, phase: i * 1.7, moving: false })));
   // The cast whose models have arrived (drawn from them), and whose will not (drawn as figures).
   const [modelled, setModelled] = useState<ReadonlyMap<string, boolean>>(new Map());
@@ -49,6 +53,8 @@ export function PeopleScene({ site, npcs, props, walker, still, ramp, onNear }: 
   const armsL = useRef<(THREE.Group | null)[]>([]);
   const armsR = useRef<(THREE.Group | null)[]>([]);
   const nearRef = useRef<Npc | null>(null);
+  // Who is about. Decided outright on the first frame; after that a change waits until you are out of sight.
+  const about = useRef<boolean[] | null>(null);
   const materials = useMemo(() => ({ body: bodyMaterial(ramp), ink: inkMaterial(0.03) }), [ramp]);
   const parts = useMemo(() => npcs.map((n) => figureParts(n.look)), [npcs]);
   const propSite = useMemo(() => ({ ...site, pieces: props }), [site, props]);
@@ -59,9 +65,17 @@ export function PeopleScene({ site, npcs, props, walker, still, ramp, onNear }: 
     let near: Npc | null = null;
     let nearest = TALK_REACH;
     const crowd: { x: number; z: number }[] = [];
+    const hour = (((worldSec() / DAY_REAL_SEC) % 1) + 1) % 1 * 24;
+    const first = !about.current;
+    const out = (about.current ??= npcs.map(() => true));
     npcs.forEach((n, i) => {
       const p = live.current[i];
       const toMe = Math.hypot(me.x - p.x, me.z - p.z);
+      const due = presentAt(n, hour);
+      if (due !== out[i] && (first || toMe > OUT_OF_SIGHT)) out[i] = due;
+      const g = groups.current[i];
+      if (g) g.visible = out[i];
+      if (!out[i]) return;
       const attending = toMe < 3.2;
       let moving = false;
       if (n.route && !attending) {
@@ -89,7 +103,6 @@ export function PeopleScene({ site, npcs, props, walker, still, ramp, onNear }: 
       p.phase += dt * (moving ? WALK_SPEED * 2.2 : 1);
       p.moving = moving;
 
-      const g = groups.current[i];
       if (g) {
         const y = walker.rough(p.x, p.z);
         // A model's walk carries its own bob.
@@ -102,12 +115,13 @@ export function PeopleScene({ site, npcs, props, walker, still, ramp, onNear }: 
       let swing = 0;
       if (!still) {
         if (moving) swing = Math.sin(p.phase) * 0.55;
-        else if (n.drilling && !attending) swing = Math.max(0, Math.sin(p.phase * 1.8)) * -1.6;
+        else if (drillsAt(n, hour) && !attending) swing = Math.max(0, Math.sin(p.phase * 1.8)) * -1.6;
       }
       const l = armsL.current[i];
       const r = armsR.current[i];
-      if (l) l.rotation.x = n.drilling && !moving ? swing * 0.4 : swing;
-      if (r) r.rotation.x = n.drilling && !moving ? swing : -swing;
+      const drilling = drillsAt(n, hour);
+      if (l) l.rotation.x = drilling && !moving ? swing * 0.4 : swing;
+      if (r) r.rotation.x = drilling && !moving ? swing : -swing;
 
       crowd.push({ x: p.x, z: p.z });
       if (toMe < nearest) {
