@@ -32,6 +32,7 @@ import { HuntField } from './hunting';
 import { HuntScene } from './HuntScene';
 import { heightAt, WALK_RADIUS } from './terrain';
 import { siteFor, type Door, type Place } from './site';
+import { followersOf } from './followers';
 import { peopleFor, type Npc } from './people';
 import { TalkSheet } from './TalkSheet';
 import { WalkScene } from './WalkScene';
@@ -98,7 +99,14 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
   const settings = useSettings();
   const regionId = currentRegionId(s);
   const site = siteFor(regionId);
-  const people = peopleFor(site);
+  // Who walks with you, as they were when you set out (followers.ts). Your Dao companion walks at
+  // your side, so is not also standing about the town as a wanderer.
+  const [followers] = useState(() => followersOf(s));
+  const [people] = useState(() => {
+    const all = peopleFor(site);
+    const partner = followers.find((f) => f.kind === 'partner')?.castId;
+    return partner ? { ...all, npcs: all.npcs.filter((n) => n.castId !== partner) } : all;
+  });
   const town = SETTLEMENT_BY_REGION[regionId];
   const still = settings.reducedMotion;
   // One walk per opening: the region cannot change while you are in it (you cannot travel from here).
@@ -501,6 +509,7 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
             <WalkScene
               walker={walker}
               people={people}
+              followers={followers}
               gender={s.player.gender === 'female' ? 'female' : 'male'}
               still={still}
               ready={ready}
@@ -516,9 +525,10 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
                 updateSettings({ lightWalk: true });
                 setEased('Drawing lighter to keep the walk smooth. The Lighter button turns it back.');
               }}
-              hunt={
+              hunt={(ramp) => (
                 <HuntScene
                   field={field}
+                  ramp={ramp}
                   walker={walker}
                   active={!busy}
                   targetUid={target?.uid ?? null}
@@ -528,7 +538,7 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
                     setTarget(f ? { uid: f.uid, monsterId: f.monsterId, hp: f.hp, maxHp: f.maxHp } : null);
                   }}
                 />
-              }
+              )}
               onMove={onMove}
               onNear={(n) => {
                 npcRef.current = n;

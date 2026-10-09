@@ -1,3 +1,5 @@
+import { FollowersScene } from './FollowersScene';
+import type { Follower } from './followers';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import * as THREE from 'three';
@@ -567,16 +569,18 @@ function Follow({ walker, still, onMove }: { walker: Walker; still: boolean; onM
   return null;
 }
 
-export function WalkScene({ walker, people, gender, still, ready, found, hunt, worldSec, weather, light, onMove, onNear, onSharpness, onLighter }: {
+export function WalkScene({ walker, people, followers = [], gender, still, ready, found, hunt, worldSec, weather, light, onMove, onNear, onSharpness, onLighter }: {
   walker: Walker;
   people: People;
+  /** Who walks with you: your companion, a disciple, your beasts (followers.ts). */
+  followers?: Follower[];
   gender: 'male' | 'female';
   still: boolean;
   /** Which gathering spots can be picked now, and which secrets are found (M19.5). */
   ready: boolean[];
   found: Set<string>;
-  /** The hunt (M19.6), drawn in the same scene. */
-  hunt?: ReactNode;
+  /** The hunt (M19.6), drawn in the same scene and the same banded light. */
+  hunt?: (ramp: THREE.Texture) => ReactNode;
   /** The game clock, for the light (M19.7), and the weather it brings. */
   worldSec: () => number;
   weather: Weather;
@@ -641,8 +645,9 @@ export function WalkScene({ walker, people, gender, still, ready, found, hunt, w
       <Scattered geometry={rock} placed={rocks} ramp={ramp} outline tallness={land.rocks.tall ? 2.6 : 1} />
       <SiteScene site={walker.site} ramp={ramp} />
       <WildsScene site={walker.site} walker={walker} ramp={ramp} ready={ready} found={found} still={still} />
-      {hunt}
+      {hunt?.(ramp)}
       <PeopleScene site={walker.site} npcs={people.npcs} props={people.props} walker={walker} still={still} ramp={ramp} onNear={onNear} />
+      <FollowersScene followers={followers} walker={walker} still={still} ramp={ramp} />
       <PlayerFigure walker={walker} gender={gender} still={still} ramp={ramp} />
       {site.fall && <WaterfallScene fall={site.fall} still={still} water={c.water} />}
       <WeatherScene weather={light ? { ...weather, strength: weather.strength * 0.5 } : weather} still={still} fog={c.fog} ground={walker.rough} />

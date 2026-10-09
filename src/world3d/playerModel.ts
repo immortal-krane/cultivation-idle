@@ -107,3 +107,18 @@ const CAST_MODELS = import.meta.glob('../assets/models/cast/*.glb', { eager: tru
 export function castModelFor(castId: string): string | null {
   return CAST_MODELS[`../assets/models/cast/${castId}.glb`] ?? null;
 }
+
+/** The beasts' models `npm run art` has shipped, by monster id (art/models/monsters/<id>.glb). */
+const MONSTER_MODELS = import.meta.glob('../assets/models/monsters/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+
+/** Where a beast's model is fetched from, or null while it has none and is drawn as its painted card. */
+export function monsterModelFor(monsterId: string): string | null {
+  return MONSTER_MODELS[`../assets/models/monsters/${monsterId}.glb`] ?? null;
+}
+
+/** Tamed beasts' models, by species (art/models/beasts/<species>.glb): they walk with you. */
+const BEAST_MODELS = import.meta.glob('../assets/models/beasts/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+
+export function beastModelFor(species: string): string | null {
+  return BEAST_MODELS[`../assets/models/beasts/${species}.glb`] ?? null;
+}

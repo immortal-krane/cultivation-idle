@@ -40,9 +40,11 @@ STEP BY STEP
 5. SAVE it under the exact file name shown below, keep it under 6 MB, and run `npm run art`.
    Tell Claude which ones you have added.
 
-WHERE THINGS STAND: the game already takes the PLAYER models in (it walks the stand-in figure
-until one exists). The cast, the buildings and the monsters are wired in as they arrive, one
-kind at a time; until then the game draws its own. So start with the player.
+WHERE THINGS STAND: the game takes in the player models, the cast, the buildings and the
+monsters. Each is used as soon as it is in art/models/ and `npm run art` has shipped it; until
+then the game draws its own (a stand-in figure, buildings from shapes, a monster's painted card).
+A monster without bones is moved by the game itself; one with Idle, Walk and Attack clips plays
+them.
 
 
 ===============================================================================

@@ -8,7 +8,7 @@
 // they suggested (the abode first, then what carries skills over, then the rest). Same bot as the
 // pacing report, same hours, and the realm and stage each reaches by when.
 import { writeFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PERKS, REALM_IMPRINTS } from '../src/data/legacy';
 import { REALMS, realmStageName, realmTitle } from '../src/data/realms';
 import { SKILL_ACTIONS } from '../src/data/skills';
@@ -34,6 +34,16 @@ const CHOICE = {
   manual: 'basicBreathing',
   path: 'jian' as const,
 };
+
+// Every run starts at the same morning, as the pacing report's do: hours of play begun late in the
+// evening crossed midnight, and the daily fortune drawn there changed how the same seed went.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 0, 15, 8, 0, 0));
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 /** A first life that got as far as the reviewing player: late Void Refinement, a built abode, skills in the sixties. */
 function endedFirstLife(): { game: Game; imprints: number; bought: string[] } {

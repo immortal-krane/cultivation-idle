@@ -181,7 +181,7 @@ function facingFrom(x: number, z: number, toX: number, toZ: number): number {
   return Math.atan2(toX - x, toZ - z);
 }
 
-function castLook(id: string): Look {
+export function castLook(id: string): Look {
   const def = COMPANION_BY_ID[id];
   const [robe, trim] = ELEMENT_ROBE[def?.element ?? ''] ?? ['#6a6258', '#b8a47a'];
   return { robe, trim, hair: id === 'baiLuoxue' ? '#e8ecef' : '#17181b', gender: def?.gender === 'female' ? 'female' : 'male', hat: id === 'muChengfeng' };

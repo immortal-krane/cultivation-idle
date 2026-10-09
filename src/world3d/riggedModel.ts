@@ -22,9 +22,10 @@ export interface Loaded {
 /**
  * A rigged model loaded once, its materials redrawn in the scene's banded light with an ink outline
  * that bends with it, stood the height of the figure it replaces: null until it arrives. Shared by
- * the player (ModelFigure) and the cast (CastFigure).
+ * the player (ModelFigure), the cast (CastFigure) and the beasts of the hunt (HuntScene), each at
+ * its own `height`.
  */
-export function useRiggedModel(url: string, ramp: THREE.Texture, onReady: (() => void) | undefined, onFail: () => void): Loaded | null {
+export function useRiggedModel(url: string, ramp: THREE.Texture, onReady: (() => void) | undefined, onFail: () => void, height = 2.35): Loaded | null {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   // The caller's callbacks are usually new functions each render; kept here so a redraw does not
   // start the download over (it did, endlessly, and the model never arrived).
@@ -45,7 +46,7 @@ export function useRiggedModel(url: string, ramp: THREE.Texture, onReady: (() =>
         // figure was drawn 100 times too tall.
         root.updateMatrixWorld(true);
         const box = new THREE.Box3().setFromObject(root);
-        const fit = fitToHeight({ minY: box.min.y, maxY: box.max.y });
+        const fit = fitToHeight({ minY: box.min.y, maxY: box.max.y }, height);
         root.scale.setScalar(fit.scale);
         root.position.y = fit.lift;
         const ink = hullMaterial(0.012 / fit.scale, 0.035);
@@ -89,7 +90,7 @@ export function useRiggedModel(url: string, ramp: THREE.Texture, onReady: (() =>
     return () => {
       alive = false;
     };
-  }, [url, ramp]);
+  }, [url, ramp, height]);
   return loaded;
 }
 

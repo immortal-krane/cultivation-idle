@@ -2855,6 +2855,28 @@ kill paid by the engine (`src/engine/systems/hunt.ts`); the herds move by pure r
   come near; something skittish (the rabbit, the toad, the moth, the frog) runs, until you hit it.
   Led too far from its ground, or left behind, a monster gives up, goes home and heals. Killed, it
   is gone for 25 seconds before something else wanders in; a king is gone for five minutes.
+- **Monsters with models** (Roadmap stage 1, 2026-10-08). A monster whose model is in
+  `art/models/monsters/<monsterId>.glb` is drawn from it instead of its card, stood at the card's
+  height and inked like the rest of the world. A model without bones is moved by the game
+  (`beastPose`, `src/world3d/beastMotion.ts`): it breathes; its stride bobs and rocks it; it rears
+  back through the wind-up and lunges for 0.35 s as the blow comes down; it flashes red when struck
+  and topples and fades when it dies. A rigged model (Idle, Walk, Run, Attack clips) plays its
+  clips and takes only the lunge and the fall. A model that will not load falls back to the card.
+  Creatures that float or fly (the wisp, the moth, the thunder eagle, the wraiths and ghosts) hover
+  above the ground by a share of their height and drift up and down (`HOVER`, `hoverLift`).
+  All 36 monsters of the walkable regions have models (2026-10-09), made with Meshy from their
+  portraits in `art/monsters/`: smart topology at 10–12k faces, 2K textures. Ten that walk upright
+  were rigged (walk, run, and a Stand made from the walk by `meshy_output/glbtools/stand.mjs`); the
+  fallen general's armour and streamers would not rig cleanly, so he is a still model moved by the
+  game like the beasts.
+- **Who walks with you** (Roadmap stage 1, 2026-10-08; `src/world3d/followers.ts`,
+  `FollowersScene.tsx`). Your Dao companion, the disciple at your side (Trusted and up) and the
+  beasts you have out walk a few steps behind you, each in its own place in a loose group (slots
+  1.6–5 m behind, to either side), at up to 1.15× your speed to catch up; further than 26 m behind
+  (a ferry, a jump) they are simply there. Stopped, they turn to look where you look. Your
+  companion is drawn from their model and is not also standing about the town that visit; the
+  disciple is a drawn figure; a beast is drawn from `art/models/beasts/<species>.glb` or, until it
+  has one, its icon on a card, at 0.6 of the height of the wild creature its egg came from.
 - **The fight.** J or a click strikes whatever is in reach; K bursts qi into a heavy blow (two and
   a half strikes, 15% of your qi, every five seconds). A strike comes every 0.6 seconds and carries
   that share of an idle strike, so hunting by hand is the idle fight's strength over a minute, not

@@ -1,0 +1,169 @@
+import { useFrame, useThree } from '@react-three/fiber';
+import { useMemo, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { beastPose } from './beastMotion';
+import { figureParts } from './figures';
+import { followSlot, followStep, type Follower, type FollowState } from './followers';
+import { foeSize } from './hunting';
+import { beastIconTexture } from './portraits';
+import { NO_INK_LAYER } from './InkPass';
+import { bodyMaterial, inkMaterial } from './kit';
+import { beastModelFor, castModelFor } from './playerModel';
+import { playFor, useRiggedModel } from './riggedModel';
+import type { Walker } from './walker';
+
+/**
+ * Who walks with you, drawn (followers.ts): your Dao companion from their model (or the drawn figure
+ * while it has none), the disciple at your side as a drawn figure, and your beasts as the creature
+ * each hatched from, a model or its painted card. A tamed beast is drawn smaller than a wild one.
+ */
+
+const TAME = 0.6;
+const at = new THREE.Vector3();
+
+export function FollowersScene({ followers, walker, still, ramp }: { followers: Follower[]; walker: Walker; still: boolean; ramp: THREE.Texture }) {
+  const live = useRef<(FollowState & { phase: number; speed: number })[]>([]);
+  const groups = useRef<(THREE.Group | null)[]>([]);
+
+  useFrame((_, raw) => {
+    const dt = still ? 0 : Math.min(raw, 0.1);
+    const me = walker.mover;
+    const speed = Math.hypot(me.vx, me.vz);
+    followers.forEach((_f, i) => {
+      const slot = followSlot(i, me, me.facing);
+      // First seen: already in place behind you.
+      const was = live.current[i] ?? { x: slot.x, z: slot.z, facing: me.facing, moving: false, phase: i * 1.3, speed: 0 };
+      const next = followStep(was, slot, { speed, facing: me.facing }, dt);
+      const moved = dt > 0 ? Math.hypot(next.x - was.x, next.z - was.z) / dt : 0;
+      live.current[i] = { ...next, phase: was.phase + dt * (next.moving ? 3 : 1), speed: moved };
+      const g = groups.current[i];
+      if (g) {
+        g.position.set(next.x, walker.rough(next.x, next.z), next.z);
+        g.rotation.y = next.facing;
+      }
+    });
+  });
+
+  return (
+    <>
+      {followers.map((f, i) => (
+        <group key={f.key} ref={(el) => { groups.current[i] = el; }}>
+          {f.kind === 'beast' ? (
+            <BeastFollower follower={f} live={() => live.current[i]} ramp={ramp} />
+          ) : (
+            <PersonFollower follower={f} live={() => live.current[i]} ramp={ramp} still={still} />
+          )}
+        </group>
+      ))}
+    </>
+  );
+}
+
+type LiveOf = () => (FollowState & { phase: number; speed: number }) | undefined;
+
+function PersonFollower({ follower, live, ramp, still }: { follower: Follower; live: LiveOf; ramp: THREE.Texture; still: boolean }) {
+  const url = follower.castId ? castModelFor(follower.castId) : null;
+  const [failed, setFailed] = useState(false);
+  return url && !failed ? (
+    <ModelPerson url={url} live={live} ramp={ramp} still={still} onFail={() => setFailed(true)} />
+  ) : (
+    <DrawnPerson follower={follower} live={live} ramp={ramp} />
+  );
+}
+
+function ModelPerson({ url, live, ramp, still, onFail }: { url: string; live: LiveOf; ramp: THREE.Texture; still: boolean; onFail: () => void }) {
+  const loaded = useRiggedModel(url, ramp, undefined, onFail);
+  const playing = useRef<string | null>(null);
+  useFrame((_, dt) => {
+    const l = live();
+    if (loaded && l) playFor(loaded, playing, l.moving ? l.speed : 0, false, still ? 0 : dt);
+  });
+  return loaded ? <primitive object={loaded.root} /> : null;
+}
+
+function DrawnPerson({ follower, live, ramp }: { follower: Follower; live: LiveOf; ramp: THREE.Texture }) {
+  const parts = useMemo(() => figureParts(follower.look!), [follower.look]);
+  const materials = useMemo(() => ({ body: bodyMaterial(ramp), ink: inkMaterial(0.03) }), [ramp]);
+  const body = useRef<THREE.Group>(null);
+  const armL = useRef<THREE.Group>(null);
+  const armR = useRef<THREE.Group>(null);
+  useFrame(() => {
+    const l = live();
+    if (!l) return;
+    const swing = l.moving ? Math.sin(l.phase * 2.2) * 0.55 : 0;
+    if (armL.current) armL.current.rotation.x = swing;
+    if (armR.current) armR.current.rotation.x = -swing;
+    if (body.current) body.current.position.y = l.moving ? Math.abs(Math.sin(l.phase * 2.2)) * 0.05 : 0;
+  });
+  return (
+    <group ref={body} scale={follower.look?.height ?? 1}>
+      <mesh geometry={parts.body} material={materials.body} />
+      <mesh geometry={parts.body} material={materials.ink} />
+      <group ref={armL} position={[-0.36, 1.74, 0]} rotation={[0, 0, 0.12]}>
+        <mesh geometry={parts.arm} material={materials.body} />
+        <mesh geometry={parts.arm} material={materials.ink} />
+      </group>
+      <group ref={armR} position={[0.36, 1.74, 0]} rotation={[0, 0, -0.12]}>
+        <mesh geometry={parts.arm} material={materials.body} />
+        <mesh geometry={parts.arm} material={materials.ink} />
+      </group>
+    </group>
+  );
+}
+
+function BeastFollower({ follower, live, ramp }: { follower: Follower; live: LiveOf; ramp: THREE.Texture }) {
+  const url = follower.species ? beastModelFor(follower.species) : null;
+  const [failed, setFailed] = useState(false);
+  const height = (follower.monsterId ? foeSize(follower.monsterId, false).height : 1.7) * TAME;
+  return url && !failed ? (
+    <ModelBeast url={url} height={height} live={live} ramp={ramp} onFail={() => setFailed(true)} />
+  ) : (
+    <CardBeast species={follower.species ?? '?'} icon={follower.icon ?? '?'} height={height} />
+  );
+}
+
+function ModelBeast({ url, height, live, ramp, onFail }: { url: string; height: number; live: LiveOf; ramp: THREE.Texture; onFail: () => void }) {
+  const loaded = useRiggedModel(url, ramp, undefined, onFail, height);
+  const pose = useRef<THREE.Group>(null);
+  const playing = useRef<string | null>(null);
+  useFrame((_, dt) => {
+    const l = live();
+    if (!l) return;
+    if (loaded?.clips.walk) {
+      playFor(loaded, playing, l.moving ? l.speed : 0, false, dt);
+      return;
+    }
+    const p = beastPose({ mode: 'roam', age: 0, speed: l.moving ? l.speed : 0, windup: 0, falling: 1, t: l.phase, height });
+    const g = pose.current;
+    if (!g) return;
+    g.position.set(0, p.bob, 0);
+    g.rotation.set(p.pitch, 0, p.roll);
+    g.scale.set(1 / Math.sqrt(p.squash), p.squash, 1 / Math.sqrt(p.squash));
+  });
+  return loaded ? (
+    <group ref={pose}>
+      <primitive object={loaded.root} />
+    </group>
+  ) : null;
+}
+
+/** A beast with no model: its icon as a cut-out that turns to face you, as the hunt's cards do. */
+function CardBeast({ species, icon, height }: { species: string; icon: string; height: number }) {
+  const card = useRef<THREE.Mesh>(null);
+  const { camera } = useThree();
+  const texture = beastIconTexture(species, icon);
+  useFrame(() => {
+    const c = card.current;
+    if (!c?.parent) return;
+    if (c.layers.mask !== 1 << NO_INK_LAYER) c.layers.set(NO_INK_LAYER);
+    // The group turns to where it walks; the card turns back to the camera.
+    c.parent.getWorldPosition(at);
+    c.rotation.y = Math.atan2(camera.position.x - at.x, camera.position.z - at.z) - c.parent.rotation.y;
+  });
+  return (
+    <mesh ref={card} position={[0, height / 2, 0]}>
+      <planeGeometry args={[height, height]} />
+      <meshBasicMaterial map={texture} transparent alphaTest={0.3} side={THREE.DoubleSide} toneMapped={false} />
+    </mesh>
+  );
+}

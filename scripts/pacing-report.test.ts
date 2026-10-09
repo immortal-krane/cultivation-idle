@@ -8,7 +8,7 @@
 // minute each page opens. Then it looks for the quiet stretches: long spans where nothing new
 // arrives, which is where a new player decides whether to keep going.
 import { writeFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { realmStageName } from '../src/data/realms';
 import { SKILL_ACTIONS } from '../src/data/skills';
 import { UNLOCKS } from '../src/data/unlocks';
@@ -30,6 +30,18 @@ interface Run {
   opened: Record<string, number>;
   stages: { label: string; minute: number }[];
 }
+
+// Every run starts at the same morning. A character is stamped with the real clock, and six hours
+// of play begun late in the evening crossed midnight: the daily reset drew a new fortune, the luck
+// changed, and the same seed paced differently at night than by day (the guard below failed only
+// after about 6 pm).
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 0, 15, 8, 0, 0));
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 function play(seed: number, hours = HOURS): Run {
   const g = new Game(createInitialState(seed, 0), 'test');

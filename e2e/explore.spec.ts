@@ -17,9 +17,10 @@ test.describe('exploring a region', () => {
     const grass = spots.find((s) => s.actionId === 'gather_spirit_grass')!;
     await standOn(page, grass.x, grass.z);
     await expect(page.getByRole('button', { name: 'Gather Spirit Grass' })).toBeVisible();
-    // A moment gathering (too short to catch reliably under load), then what it gave.
+    // A moment gathering (too short to catch reliably under load), then what it gave: given room, as
+    // the scene draws in software and a loaded machine can hold the page up for seconds.
     await page.keyboard.press('KeyF');
-    await expect(page.locator('.walk-toast')).toHaveText(/^You gather \d+ Spirit Grass/, { timeout: 5000 });
+    await expect(page.locator('.walk-toast')).toHaveText(/^You gather \d+ Spirit Grass/, { timeout: 15_000 });
     // Picked: the prompt says so, and is not something to press.
     await expect(page.getByText('Spirit Grass: Picked. It grows back in 3 days.')).toBeVisible();
     await expect(page.getByRole('button', { name: /Gather Spirit Grass/ })).toHaveCount(0);

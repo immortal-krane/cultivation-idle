@@ -1,19 +1,22 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useRef, useState } from 'react';
 import * as THREE from 'three';
-import { MONSTERS } from '../data/combat';
 import { FOE_WINDUP_SEC, HERD_RETURN_SEC, KING_RETURN_SEC } from '../data/hunt';
-import { monsterArt } from '../ui/art/gameArt';
 import type { Foe, HerdEvent } from './herd';
+import { beastPose, hoverLift, LUNGE_SEC } from './beastMotion';
 import { NO_INK_LAYER } from './InkPass';
+import { monsterModelFor } from './playerModel';
+import { portraitTexture } from './portraits';
+import { playFor, useRiggedModel } from './riggedModel';
 import { FLOAT_SEC, foeSize, type Float, type HuntField } from './hunting';
 import type { Walker } from './walker';
 
 /**
- * The hunt, drawn (docs/SPEC.md (M19), M19.6). The monsters are their painted portraits standing in
- * the world as cut-outs that turn to face you, as the plan always said they would be until there
- * are models. Under one winding up to strike, a red ring fills: that is the moment to step away.
- * Over one that is hurt, its health. Off whoever was hit, the number.
+ * The hunt, drawn (docs/SPEC.md (M19), M19.6). A monster with a 3D model (art/models/monsters/) is
+ * drawn from it, moved by the game (beastMotion.ts) or by its own clips if it is rigged; one without
+ * is its painted portrait standing in the world as a cut-out that turns to face you, until its model
+ * arrives. Under one winding up to strike, a red ring fills: that is the moment to step away. Over
+ * one that is hurt, its health. Off whoever was hit, the number.
  *
  * Every frame this moves the hunt on (HuntField), tells the walker where the monsters stand so you
  * walk round them, and hands the swings that came down to the walk, which asks the engine what they
@@ -22,30 +25,6 @@ import type { Walker } from './walker';
 
 /** How long a monster takes to fall and fade when it dies. */
 const FALL_SEC = 1.2;
-
-const textures = new Map<string, THREE.Texture>();
-/** A monster's portrait as a texture (its emoji on a card, if it has no portrait yet). */
-function portraitTexture(monsterId: string): THREE.Texture {
-  const hit = textures.get(monsterId);
-  if (hit) return hit;
-  const src = monsterArt(monsterId);
-  let t: THREE.Texture;
-  if (src) {
-    t = new THREE.TextureLoader().load(src);
-  } else {
-    const c = document.createElement('canvas');
-    c.width = c.height = 256;
-    const x = c.getContext('2d')!;
-    x.font = '180px serif';
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    x.fillText(MONSTERS[monsterId]?.icon ?? '?', 128, 140);
-    t = new THREE.CanvasTexture(c);
-  }
-  t.colorSpace = THREE.SRGBColorSpace;
-  textures.set(monsterId, t);
-  return t;
-}
 
 const FLOAT_COLOUR: Record<Float['kind'], string> = {
   dealt: '#fff4d6',
@@ -74,8 +53,14 @@ function floatTexture(f: Float): THREE.Texture {
   return t;
 }
 
-/** One monster: its portrait on a card, its shadow, the ring of its wind-up, and its health. */
-function FoeCard({ foe, walker, targeted }: { foe: Foe; walker: Walker; targeted: boolean }) {
+/**
+ * One monster: its model, or its portrait on a card while it has none (or its model will not load),
+ * with its shadow, the ring of its wind-up, and its health.
+ */
+function FoeFigure({ foe, walker, targeted, ramp }: { foe: Foe; walker: Walker; targeted: boolean; ramp: THREE.Texture }) {
+  const url = monsterModelFor(foe.monsterId);
+  const [failed, setFailed] = useState(false);
+  const modelled = !!url && !failed;
   const group = useRef<THREE.Group>(null);
   const card = useRef<THREE.Mesh>(null);
   const ring = useRef<THREE.Mesh>(null);
@@ -92,8 +77,9 @@ function FoeCard({ foe, walker, targeted }: { foe: Foe; walker: Walker; targeted
   useFrame((_, dt) => {
     const g = group.current;
     if (!g) return;
-    // A cut-out is outlined by its painting, not by the ink pass (which would draw its rectangle).
-    if (g.layers.mask !== 1 << NO_INK_LAYER) g.traverse((o) => o.layers.set(NO_INK_LAYER));
+    // A cut-out is outlined by its painting, not by the ink pass (which would draw its rectangle). A
+    // model keeps its own ink.
+    if (!modelled && g.layers.mask !== 1 << NO_INK_LAYER) g.traverse((o) => o.layers.set(NO_INK_LAYER));
     const back = foe.king ? KING_RETURN_SEC : HERD_RETURN_SEC;
     // Dead: falling and fading for a moment, then gone until something returns.
     const falling = foe.mode === 'dead' ? Math.max(0, foe.timer - (back - FALL_SEC)) / FALL_SEC : 1;
@@ -101,7 +87,8 @@ function FoeCard({ foe, walker, targeted }: { foe: Foe; walker: Walker; targeted
     if (!g.visible) return;
     const y = walker.rough(foe.x, foe.z);
     g.position.set(foe.x, y - (1 - falling) * size.height * 0.5, foe.z);
-    // Turned to face the camera, upright: a cut-out, not a sprite that tips over.
+    // Turned to face the camera, upright: a cut-out, not a sprite that tips over. (A model inside
+    // turns back to face where it is going; the health bar keeps facing you.)
     g.rotation.y = Math.atan2(camera.position.x - foe.x, camera.position.z - foe.z);
     if (foe.hp < lastHp.current) flash.current = 0.15;
     lastHp.current = foe.hp;
@@ -129,10 +116,14 @@ function FoeCard({ foe, walker, targeted }: { foe: Foe; walker: Walker; targeted
 
   return (
     <group ref={group}>
-      <mesh ref={card} position={[0, size.height / 2, 0]}>
-        <planeGeometry args={[size.height, size.height]} />
-        <meshBasicMaterial ref={material} map={texture} transparent alphaTest={0.3} side={THREE.DoubleSide} toneMapped={false} />
-      </mesh>
+      {modelled ? (
+        <BeastModel url={url} foe={foe} height={size.height} ramp={ramp} turnedBy={group} onFail={() => setFailed(true)} />
+      ) : (
+        <mesh ref={card} position={[0, size.height / 2, 0]}>
+          <planeGeometry args={[size.height, size.height]} />
+          <meshBasicMaterial ref={material} map={texture} transparent alphaTest={0.3} side={THREE.DoubleSide} toneMapped={false} />
+        </mesh>
+      )}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]}>
         <circleGeometry args={[size.radius * 1.6, 20]} />
         <meshBasicMaterial color="#000000" transparent opacity={0.35} depthWrite={false} />
@@ -157,6 +148,88 @@ function FoeCard({ foe, walker, targeted }: { foe: Foe; walker: Walker; targeted
       </group>
     </group>
   );
+}
+
+/**
+ * A monster drawn from its model: facing where it goes, breathing, striding, rearing back and
+ * lunging, flashing red when struck, and toppling and fading when it dies (beastMotion.ts). A
+ * rigged one plays its own clips for walking and striking and takes only the lunge and the fall.
+ */
+function BeastModel({ url, foe, height, ramp, turnedBy, onFail }: {
+  url: string;
+  foe: Foe;
+  height: number;
+  ramp: THREE.Texture;
+  /** The group that turns the whole figure to the camera, which this turns back. */
+  turnedBy: React.RefObject<THREE.Group | null>;
+  onFail: () => void;
+}) {
+  const loaded = useRiggedModel(url, ramp, undefined, onFail, height);
+  const turn = useRef<THREE.Group>(null);
+  const pose = useRef<THREE.Group>(null);
+  const playing = useRef<string | null>(null);
+  const track = useRef({ x: foe.x, z: foe.z, mode: foe.mode, age: 0, t: Math.random() * 10, flash: 0, hp: foe.hp });
+  // Every material in it, its ink included, for the flash of a blow and the fade of a death:
+  // gathered from the model the first frame it is there.
+  const materials = useRef<{ of: THREE.Object3D | null; list: THREE.Material[] }>({ of: null, list: [] });
+
+  useFrame((_, raw) => {
+    const dt = Math.min(raw, 0.1);
+    const k = track.current;
+    const speed = dt > 0 ? Math.hypot(foe.x - k.x, foe.z - k.z) / dt : 0;
+    k.x = foe.x;
+    k.z = foe.z;
+    k.age = foe.mode === k.mode ? k.age + dt : 0;
+    k.mode = foe.mode;
+    k.t += dt;
+    if (foe.hp < k.hp) k.flash = 0.15;
+    k.hp = foe.hp;
+    k.flash = Math.max(0, k.flash - dt);
+
+    const back = foe.king ? KING_RETURN_SEC : HERD_RETURN_SEC;
+    const falling = foe.mode === 'dead' ? Math.max(0, foe.timer - (back - FALL_SEC)) / FALL_SEC : 1;
+    const windup = foe.mode === 'windup' ? 1 - Math.max(0, foe.timer) / FOE_WINDUP_SEC : 0;
+    const p = beastPose({ mode: foe.mode, age: k.age, speed, windup, falling, t: k.t, height });
+    const rigged = !!loaded?.clips.walk;
+
+    if (turn.current) turn.current.rotation.y = foe.facing - (turnedBy.current?.rotation.y ?? 0);
+    const g = pose.current;
+    if (g) {
+      // A rigged figure's own clips stride and breathe; the game adds only the lunge and the fall.
+      g.position.set(0, (rigged ? 0 : p.bob) + (foe.mode === 'dead' ? 0 : hoverLift(foe.monsterId, height, k.t)), p.lean);
+      g.rotation.set(rigged ? 0 : p.pitch, 0, (rigged ? 0 : p.roll) + p.tip);
+      const sq = rigged ? 1 : p.squash;
+      g.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
+    }
+    if (loaded && materials.current.of !== loaded.root) {
+      const list: THREE.Material[] = [];
+      loaded.root.traverse((o) => {
+        const m = (o as THREE.Mesh).material;
+        for (const one of Array.isArray(m) ? m : m ? [m] : []) {
+          one.transparent = true;
+          list.push(one);
+        }
+      });
+      materials.current = { of: loaded.root, list };
+    }
+    for (const m of materials.current.list) {
+      m.opacity = falling;
+      const lit = m as THREE.MeshToonMaterial;
+      if (lit.emissive) lit.emissive.setRGB(k.flash > 0 ? 0.6 : 0, 0, 0);
+    }
+    if (loaded && rigged) {
+      const striking = foe.mode === 'windup' || (foe.mode === 'recover' && k.age < LUNGE_SEC);
+      playFor(loaded, playing, foe.mode === 'dead' ? 0 : speed, striking, dt);
+    }
+  });
+
+  return loaded ? (
+    <group ref={turn}>
+      <group ref={pose}>
+        <primitive object={loaded.root} />
+      </group>
+    </group>
+  ) : null;
 }
 
 /** The numbers rising off whoever was hit. */
@@ -193,9 +266,11 @@ function Floats({ field }: { field: HuntField }) {
   return <group ref={group} />;
 }
 
-export function HuntScene({ field, walker, active, targetUid, onSwing, onTarget }: {
+export function HuntScene({ field, walker, ramp, active, targetUid, onSwing, onTarget }: {
   field: HuntField;
   walker: Walker;
+  /** The scene's banded light, for the monsters drawn from models. */
+  ramp: THREE.Texture;
   /** False while a sheet is open: nothing comes for you then. */
   active: boolean;
   targetUid: number | null;
@@ -227,7 +302,7 @@ export function HuntScene({ field, walker, active, targetUid, onSwing, onTarget 
   });
   return (
     <>
-      {field.herds.flatMap((h) => h.foes.map((f) => <FoeCard key={f.uid} foe={f} walker={walker} targeted={f.uid === targetUid} />))}
+      {field.herds.flatMap((h) => h.foes.map((f) => <FoeFigure key={f.uid} foe={f} walker={walker} targeted={f.uid === targetUid} ramp={ramp} />))}
       <Floats field={field} />
     </>
   );
