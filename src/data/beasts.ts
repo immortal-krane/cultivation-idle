@@ -42,7 +42,7 @@ export const BEAST_SPECIES: BeastSpeciesDef[] = [
     perLevel: [{ key: 'physiqueFlat', value: 1.5 }, { key: 'maxHpPct', value: 0.4 }], combatPower: 0.15,
     eggSource: { monsterId: 'ironbackBoar', chance: 0.012 }, eggPrice: 300,
     description: 'Slow, patient and very hard to kill. Its calm seeps into its master.',
-    mount: { height: 1.5, seat: 0.8 },
+    mount: { height: 1.8, seat: 1 },
   },
   {
     id: 'frostSerpent', name: 'Frost Soul Serpent', icon: '🐍', eggItem: 'egg_frostSerpent', tamingLevel: 24, hatchSec: 5400,
@@ -61,7 +61,7 @@ export const BEAST_SPECIES: BeastSpeciesDef[] = [
     perLevel: [{ key: 'critChancePct', value: 0.12 }, { key: 'attackPct', value: 0.3 }], combatPower: 0.5,
     eggSource: { monsterId: 'thunderEagle', chance: 0.008 }, eggPrice: 1500,
     description: 'A fluffball that sparks when startled. Grown, it rides the storm.',
-    mount: { height: 2.6, seat: 0.5 },
+    mount: { height: 3.2, seat: 0.62 },
   },
   {
     id: 'emberSalamander', name: 'Ember Salamander', icon: '🦎', eggItem: 'egg_emberSalamander', tamingLevel: 36, hatchSec: 9000,
@@ -74,7 +74,7 @@ export const BEAST_SPECIES: BeastSpeciesDef[] = [
     perLevel: [{ key: 'cultivationPct', value: 0.3 }, { key: 'luckFlat', value: 0.1 }], combatPower: 0.6,
     eggPrice: 20000,
     description: 'A beast of heaven that appears only to the worthy. Its presence alone thickens the qi.',
-    mount: { height: 2.3, seat: 0.6 },
+    mount: { height: 3, seat: 0.55 },
   },
   // The upper levels of Beast Taming (docs/SPEC.md, "Every profession to 99").
   {
@@ -94,14 +94,14 @@ export const BEAST_SPECIES: BeastSpeciesDef[] = [
     perLevel: [{ key: 'maxHpPct', value: 0.3 }, { key: 'tribulationResistPct', value: 0.1 }], combatPower: 0.8,
     eggSource: { monsterId: 'skysunderedRoc', chance: 0.004 }, eggPrice: 600000,
     description: 'Burns to ash when it is badly hurt, and climbs out of the ash a little larger.',
-    mount: { height: 2.6, seat: 0.5 },
+    mount: { height: 3.2, seat: 0.52 },
   },
   {
     id: 'azureDragon', name: 'Azure Dragon Whelp', icon: '🐉', eggItem: 'egg_azureDragon', tamingLevel: 94, hatchSec: 86400,
     perLevel: [{ key: 'attackPct', value: 0.3 }, { key: 'cultivationPct', value: 0.2 }], combatPower: 0.95,
     eggSource: { monsterId: 'heavenTornColossus', chance: 0.02 }, eggPrice: 2000000,
     description: 'Small enough to sit on a shoulder, for now. The rain follows it indoors.',
-    mount: { height: 2, seat: 0.62 },
+    mount: { height: 2.8, seat: 0.58 },
   },
 ];
 

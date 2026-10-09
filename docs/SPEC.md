@@ -3673,9 +3673,14 @@ Roadmap stage 1, the last of it. `src/world3d/riding.ts`, pure:
   others; your model plays its idle with the legs posed astride in code (`ModelFigure`'s `seated`,
   on the Meshy rig's `LeftUpLeg`/`LeftLeg` bones), with the hips set on the seat. The drawn
   stand-in figure is only lifted.
-- **The models** come from the owner's pictures (`art/MODEL-PROMPTS.txt`, part 6, all twelve tamed
-  beasts, the mounts first); no bones, as for the monsters. Tried with a stand-in model before any
-  existed: the seat heights are to be checked against each real model when it arrives.
+- **The models** come from the owner's pictures (`art/model-refs/beasts/`, all twelve tamed beasts),
+  made with Meshy and shipped without bones, as for the monsters: the beasts walking with you are
+  models now, not cards. The qilin and the gold-thread gu came out facing sideways and were turned to
+  face +z (`meshy_output/glbtools/turn.mjs`).
+- **Sizes, against the walk's 2.35 m figure** (legs hanging about 0.8 m below the hips): the qilin
+  3 m tall, seat at 0.55; the tortoise 1.8 m, on top of its shell; the roc 3.2 m, seat 0.62 (above
+  its folded wings); the phoenix 3.2 m, seat 0.52; the dragon 2.8 m, seat 0.58. Each was checked
+  with a rider from the side.
 
 ## Deploying Ascendant Dao (web + phone)
 

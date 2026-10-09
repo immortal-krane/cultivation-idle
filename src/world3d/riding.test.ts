@@ -25,13 +25,15 @@ describe('a mount', () => {
     expect(noMountReason([beast('azureDragon')])).toMatch(/not ready/);
   });
 
-  it('only the big beasts carry anybody, and every one of them sits you above the ground', () => {
+  // The walk's figure stands about 2.35 m (riggedModel), its legs hanging about 0.8 m below the hips
+  // in the saddle: a seat lower than 1.3 m drags the boots along the ground.
+  it('only the big beasts carry anybody, and every one of them carries you clear of the ground', () => {
     const mounts = BEAST_SPECIES.filter((b) => b.mount).map((b) => b.id);
     expect(mounts.sort()).toEqual(['azureDragon', 'ironTortoise', 'qilin', 'thunderRoc', 'vermilionPhoenix']);
     for (const b of BEAST_SPECIES.filter((x) => x.mount)) {
       const seat = seatHeight({ key: '', species: b.id, name: b.name, ...b.mount! });
-      expect(seat, b.id).toBeGreaterThan(0.8);
-      expect(seat, b.id).toBeLessThan(1.8);
+      expect(seat, b.id).toBeGreaterThan(1.3);
+      expect(seat, b.id).toBeLessThan(2);
     }
   });
 });
