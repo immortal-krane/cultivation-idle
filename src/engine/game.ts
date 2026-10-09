@@ -64,7 +64,7 @@ import {
 import { purge, tickResistance } from './systems/resistance';
 import { answerChallenge, challenge, tickStele, type DuelOutcome } from './systems/stele';
 import { refineGu, releaseGu, tickGu } from './systems/gu';
-import { isTravelling, tickTravel, travelTo } from './systems/map';
+import { isTravelling, teleportTo, tickTravel, travelTo } from './systems/map';
 import { claimSecret, gatherSpot, reachLandmark } from './systems/explore';
 import { kill as huntKill, strike as huntStrike, struck as huntStruck, type HandBlow } from './systems/hunt';
 import { buyFromMarket, dine, drinkTea, sellJunk, sellToMarket, toggleJunk } from './systems/settlement';
@@ -944,6 +944,13 @@ export class Game implements GameContext {
   }
 
   // ── The region map (docs/SPEC.md (M15) §1) ─────────────────────
+  /** Through a teleportation array, at once and at a price (systems/map.ts). */
+  teleportTo(regionId: string): boolean {
+    const ok = teleportTo(this, regionId);
+    this.commit();
+    return ok;
+  }
+
   travelTo(regionId: string): boolean {
     const ok = travelTo(this, regionId);
     this.commit();

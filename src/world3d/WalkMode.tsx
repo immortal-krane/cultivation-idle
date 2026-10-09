@@ -10,6 +10,7 @@ import { SKILL_ACTIONS } from '../data/skills';
 import { hasFoundLandmark, hasFoundSecret, spotBlocker, spotRegrowsIn } from '../engine/systems/explore';
 import { burstCost } from '../engine/systems/hunt';
 import { playerStats } from '../engine/stats';
+import { REGION_MAP } from '../data/map';
 import { currentRegionId, regionName } from '../engine/systems/map';
 import { calendar } from '../engine/systems/time';
 import { DAY_REAL_SEC } from '../data/time';
@@ -19,7 +20,7 @@ import { TouchControls } from './TouchControls';
 import { updateSettings, useSettings } from '../platform/settings';
 import { Bar, Modal } from '../ui/components';
 import { AuctionHall } from '../ui/pages/AuctionPage';
-import { SectSheet } from '../ui/pages/PlaceSheet';
+import { SectSheet, TeleportOffer } from '../ui/pages/PlaceSheet';
 import { MarketVenue, RestaurantVenue, TeahouseVenue } from '../ui/pages/SettlementPanel';
 import { fmtInt } from '../ui/format';
 import { useDialogFocus } from '../ui/useDialogFocus';
@@ -586,7 +587,7 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
         </button>
       ) : door ? (
         <button className="walk-hud walk-door" onClick={() => enter(door)}>
-          Enter {door.name} <kbd>F</kbd>
+          {door.teleport ? 'Use' : 'Enter'} {door.name} <kbd>F</kbd>
         </button>
       ) : find ? (
         <FindPrompt find={find} regionId={regionId} onUse={() => actOn(find)} />
@@ -645,6 +646,11 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
           {inside.venue === 'restaurant' && <RestaurantVenue town={town} />}
           {inside.venue === 'teahouse' && <TeahouseVenue />}
           {inside.venue === 'auction' && <AuctionHall />}
+        </Modal>
+      )}
+      {inside?.teleport && (
+        <Modal title="The Teleportation Array" onClose={() => setInside(null)} wide>
+          <TeleportList />
         </Modal>
       )}
       {inside?.sect && (
@@ -713,6 +719,33 @@ function NoWebgl() {
   return (
     <div className="walk-nowebgl">
       <p>This browser cannot draw the 3D world (it has no WebGL). Everything else in the game works as before.</p>
+    </div>
+  );
+}
+
+/**
+ * Standing on a teleportation array: every region, the ones you have walked to with their price and
+ * the button, the rest named so you know the array would reach them once you had (systems/map.ts).
+ */
+function TeleportList() {
+  const game = useGame();
+  const s = game.state;
+  const here = currentRegionId(s);
+  const known = REGION_MAP.filter((r) => r.id !== here && s.map.visited.includes(r.id));
+  const unknown = REGION_MAP.filter((r) => r.id !== here && !s.map.visited.includes(r.id));
+  return (
+    <div className="col stack-3">
+      <p className="muted" style={{ margin: 0 }}>
+        The array folds the road shut and sets you down at once in any land you have stood in before. It is not cheap.
+      </p>
+      {known.length === 0 && <p className="faint">You have stood nowhere else yet. Walk a road once, and its far array will answer.</p>}
+      {known.map((r) => (
+        <section key={r.id} className="panel col stack-1">
+          <strong>{regionName(r.id)}</strong>
+          <TeleportOffer regionId={r.id} bare />
+        </section>
+      ))}
+      {unknown.length > 0 && <p className="faint text-sm">Not yet: {unknown.map((r) => regionName(r.id)).join(', ')}.</p>}
     </div>
   );
 }

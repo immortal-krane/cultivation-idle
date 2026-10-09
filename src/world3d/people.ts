@@ -4,7 +4,7 @@ import { RIVALS } from '../data/rivals';
 import { SECT_BY_ID } from '../data/sects';
 import type { VenueKind } from '../data/settlements';
 import { inside } from './controller';
-import { piece, SECT_STYLE, TOWN_RADIUS, type Piece, type Site } from './site';
+import { BUILD_SCALE, piece, SECT_STYLE, TOWN_RADIUS, type Piece, type Site } from './site';
 import { CAST_LINES, DISCIPLE_LINES, GUARD_LINES, KEEPER_LINES, TOWN_LINES } from './talk';
 import { alongSegment, heightAt, slopeAt, WALK_RADIUS } from './terrain';
 
@@ -194,7 +194,7 @@ function castNpc(id: string, at: { x: number; z: number }, facing: number): Npc 
 
 /** In a sect's frame (centre, front towards the town), turned into the region's. */
 function sectAt(site: Site, lx: number, lz: number) {
-  return { x: (site.sect?.x ?? 0) + lx, z: (site.sect?.z ?? 0) + lz };
+  return { x: (site.sect?.x ?? 0) + lx * BUILD_SCALE, z: (site.sect?.z ?? 0) + lz * BUILD_SCALE };
 }
 
 const cache = new Map<string, People>();
@@ -274,7 +274,8 @@ export function peopleFor(site: Site): People {
       [{ x: -1.2, z: 3 }, { x: -1.2, z: end - 2 }],
       [{ x: 1.2, z: -3 }, { x: 1.2, z: -(end - 2) }],
     ];
-    if (town.tier === 'city') lanes.push([{ x: -17, z: 1.5 }, { x: 17, z: 1.5 }], [{ x: 17, z: -1.5 }, { x: -17, z: -1.5 }]);
+    const across = 17 * BUILD_SCALE;
+    if (town.tier === 'city') lanes.push([{ x: -across, z: 1.5 }, { x: across, z: 1.5 }], [{ x: across, z: -1.5 }, { x: -across, z: -1.5 }]);
     // What the town talks about: its own gossip, and the rumours of what is hidden round about (M19.5).
     const lines = [...(TOWN_LINES[site.regionId] ?? []), ...SECRETS.filter((x) => x.regionId === site.regionId).map((x) => x.hint)];
     for (let i = 0; i < count; i++) {
@@ -302,7 +303,10 @@ export function peopleFor(site: Site): People {
     }
     // A city's gates are guarded.
     if (town.tier === 'city') {
-      for (const x of [-2.8, 2.8]) npcs.push({ id: `guard:${x}`, kind: 'guard', name: 'Gate guard', x, z: R - 2 + 3.2, facing: 0, look: { robe: '#5a4a3e', trim: '#8a2e1e', hair: '#17181b', gender: 'male', height: 1.06 }, lines: GUARD_LINES });
+      // Just outside the south gatehouse, either side of its arch.
+      const gh = site.pieces.find((p) => p.kind === 'gatehouse' && p.z > 0);
+      const gz = gh ? gh.z + gh.d / 2 + 1.2 : R + 1.2;
+      for (const x of [-2.6, 2.6]) npcs.push({ id: `guard:${x}`, kind: 'guard', name: 'Gate guard', x, z: gz, facing: 0, look: { robe: '#5a4a3e', trim: '#8a2e1e', hair: '#17181b', gender: 'male', height: 1.06 }, lines: GUARD_LINES });
     }
   }
 

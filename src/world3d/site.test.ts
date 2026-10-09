@@ -130,7 +130,8 @@ describe.each(REGIONS)('%s', (id) => {
   it('grades its roads gently enough to walk', () => {
     for (const r of site.land.roads ?? []) {
       const len = Math.hypot(r.b.x - r.a.x, r.b.z - r.a.z);
-      expect(Math.abs(r.b.h - r.a.h) / len).toBeLessThan(0.4);
+      // A road climbs gently; the stairs up to a sect may be steeper, as stairs are.
+      expect(Math.abs(r.b.h - r.a.h) / len).toBeLessThan(r.stairs ? 0.6 : 0.4);
       // And the ground along it really is the road's grade, except where a bridge carries it over
       // a river: there the ground under it is the river's bank, and you walk on the deck.
       for (let t = 0.1; t < 0.95; t += 0.2) {
@@ -143,11 +144,12 @@ describe.each(REGIONS)('%s', (id) => {
     }
   });
 
-  it('has a door for every venue, and one for the sect’s hall, each where you can stand', () => {
+  it('has a door for every venue, one for the sect’s hall and one onto its teleportation array, each where you can stand', () => {
     const venues = town?.venues ?? [];
     for (const v of venues) expect(site.doors.filter((d) => d.venue === v), `no door into the ${v}`).toHaveLength(1);
     expect(site.doors.filter((d) => d.sect).length).toBe(heldBy ? 1 : 0);
-    expect(site.doors).toHaveLength(venues.length + (heldBy ? 1 : 0));
+    expect(site.doors.filter((d) => d.teleport)).toHaveLength(1);
+    expect(site.doors).toHaveLength(venues.length + (heldBy ? 1 : 0) + 1);
     for (const d of site.doors) {
       expect(inside(d.x, d.z, site.solids), `the door to ${d.name} is inside a wall`).toBe(false);
       expect(slopeAt(site.land, d.x, d.z), `the door to ${d.name} is on a slope`).toBeLessThan(0.15);

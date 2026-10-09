@@ -157,6 +157,8 @@ describe.each(REGIONS)('%s', (id) => {
           let all = 0;
           for (let x = -116; x <= 116; x += 8) {
             for (let z = -116; z <= 116; z += 8) {
+              // The sect's own plateau is built ground, not the wilds a cache is hidden in.
+              if (site.sect && Math.hypot(x - site.sect.x, z - site.sect.z) < 45) continue;
               if (Math.hypot(x, z) > 118 || !dry(x, z)) continue;
               all++;
               if (heightAt(site.land, x, z) > h) higher++;

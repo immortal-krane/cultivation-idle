@@ -195,6 +195,15 @@ export function roadSupplies(days: number): number {
   return Math.ceil(days) * TRAVEL_SUPPLY_COST_PER_DAY;
 }
 
+/**
+ * Teleportation arrays (2026-10-09, the owner's idea): every town keeps one, and it carries you to
+ * any region you have already walked to, at once, for a great many spirit stones. Priced as kills
+ * at your own realm, so it is dear at every stage, and by the number of roads it saves: about ten
+ * minutes' hunting to skip a road of several days. Never below TELEPORT_MIN.
+ */
+export const TELEPORT_KILLS_PER_ROAD = 150;
+export const TELEPORT_MIN = 2000;
+
 /** "1 day", "3.8 days". */
 export function daysText(days: number): string {
   const d = Math.round(days * 10) / 10;

@@ -5,7 +5,7 @@ import { daysText, REGION_MAP_BY_ID, regionDanger, roadSupplies } from '../../da
 import { realmTitle } from '../../data/realms';
 import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
 import { SETTLEMENT_BY_REGION, TIERS, type VenueKind } from '../../data/settlements';
-import { currentRegionId, isTravelling, regionName, roadDaysTo, travelBlocker, travelDaysLeft } from '../../engine/systems/map';
+import { currentRegionId, isTravelling, regionName, roadDaysTo, teleportBlocker, teleportCost, travelBlocker, travelDaysLeft } from '../../engine/systems/map';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { regionArt } from '../art/gameArt';
 import { SectEmblem } from '../art/SectEmblem';
@@ -116,6 +116,7 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
               Travel here
             </ConfirmButton>
           )}
+          {known && <TeleportOffer regionId={regionId} onDone={onClose} />}
         </section>
       )}
 
@@ -204,6 +205,41 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
         )}
       </section>
     </Modal>
+  );
+}
+
+/**
+ * The teleportation array: somewhere you have stood before, reached at once, for a great many
+ * spirit stones (systems/map.ts). Offered beside the road, so the two prices can be compared.
+ */
+export function TeleportOffer({ regionId, onDone, bare = false }: { regionId: string; onDone?: () => void; bare?: boolean }) {
+  const game = useGame();
+  const s = game.state;
+  const cost = teleportCost(s, regionId);
+  const blocked = teleportBlocker(s, regionId);
+  if (!Number.isFinite(cost)) return null;
+  return (
+    <div className="col stack-1" style={bare ? undefined : { borderTop: '1px solid var(--border)', paddingTop: 8 }}>
+      <div className="spread wrap">
+        {/* Standing on the array, the list is all arrays: it needs no heading of its own. */}
+        {!bare && <strong>The teleportation array</strong>}
+        <span className="muted text-sm">At once · 💠 {cost.toLocaleString()}</span>
+      </div>
+      {blocked ? (
+        <span className="faint text-sm">{blocked}</span>
+      ) : (
+        <ConfirmButton
+          question={`Burn ${cost.toLocaleString()} spirit stones to stand in ${regionName(regionId)} at once?`}
+          confirm="Teleport"
+          onConfirm={() => {
+            game.teleportTo(regionId);
+            onDone?.();
+          }}
+        >
+          🌀 Teleport there
+        </ConfirmButton>
+      )}
+    </div>
   );
 }
 

@@ -1,3 +1,4 @@
+import { Birds, FloatingIsles, MistBand } from './Vista';
 import { FollowersScene } from './FollowersScene';
 import type { Follower } from './followers';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -249,7 +250,8 @@ function Scattered({ geometry, placed, ramp, outline, tallness = 1, clearFor, bu
 
 function Land({ land, ramp }: { land: LandProfile & Shaped; ramp: THREE.Texture }) {
   const geometry = useMemo(() => {
-    const N = 220;
+    // About a metre and a half a square, whatever the size of the land.
+    const N = Math.round((HALF * 2) / 1.45);
     const g = new THREE.PlaneGeometry(HALF * 2, HALF * 2, N, N);
     g.rotateX(-Math.PI / 2);
     const pos = g.getAttribute('position');
@@ -635,6 +637,9 @@ export function WalkScene({ walker, people, followers = [], gender, still, ready
       <Sky land={land} material={skyMaterial} />
       <Stars land={land} worldSec={worldSec} />
       <FarMountains land={land} worldSec={worldSec} />
+      <MistBand land={land} worldSec={worldSec} />
+      <FloatingIsles land={land} worldSec={worldSec} />
+      <Birds land={land} worldSec={worldSec} still={still} />
       <HorizonGlow land={land} worldSec={worldSec} />
       <Clouds land={land} worldSec={worldSec} cover={light ? 0.6 : 1} />
       <Land land={land} ramp={ramp} />

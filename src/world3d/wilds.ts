@@ -5,7 +5,7 @@ import { SKILL_ACTIONS } from '../data/skills';
 import { REGION_POS } from '../data/worldMap';
 import { angleDelta, inside, type Solid } from './controller';
 import type { LandProfile } from './regions';
-import { alongSegment, heightAt, slopeAt, type Road, type Shaped } from './terrain';
+import { alongSegment, heightAt, slopeAt, type Road, type Shaped, WALK_RADIUS } from './terrain';
 
 /**
  * Where the things worth walking to stand (docs/SPEC.md (M19), M19.5; what they are is
@@ -410,7 +410,8 @@ export function fallFor(regionId: string, land: LandProfile & Shaped, taken: num
     }
   }
   const path: Fall['path'] = [];
-  for (let r = 150; r >= 118; r -= 1.5) {
+  // From high on the rim (20 m beyond where you can walk) down to the land inside it.
+  for (let r = WALK_RADIUS + 20; r >= WALK_RADIUS - 12; r -= 1.5) {
     const x = Math.sin(best) * r;
     const z = Math.cos(best) * r;
     path.push({ x, y: heightAt(land, x, z) + 0.35, z });

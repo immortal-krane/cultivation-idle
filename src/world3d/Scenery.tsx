@@ -291,12 +291,17 @@ export function HorizonGlow({ land, worldSec }: { land: LandProfile; worldSec: (
  */
 export function FarMountains({ land, worldSec }: { land: LandProfile; worldSec: () => number }) {
   const ranges = useMemo(() => {
-    const make = (radius: number, height: number, seed: number) => {
-      const N = 180;
+    // Ridges, and among them the tall thin peaks of the painted mountains (karst pillars), more of
+    // them the further the range: the owner asked for scenery worth turning round to look at.
+    const make = (radius: number, height: number, seed: number, spires: number) => {
+      const N = 360;
       const pos: number[] = [];
       for (let i = 0; i <= N; i++) {
         const a = (i / N) * Math.PI * 2;
-        const peak = height * (0.35 + 0.65 * Math.pow(fbm(Math.cos(a) * 3 + 10, Math.sin(a) * 3 + 10, seed), 1.4) * 1.6);
+        const ridge = Math.pow(fbm(Math.cos(a) * 3 + 10, Math.sin(a) * 3 + 10, seed), 1.4) * 1.6;
+        // A peak where a slow noise crosses its middle: a few to a range, each a few degrees wide.
+        const spike = Math.pow(Math.max(0, 1 - Math.abs(fbm(Math.cos(a) * 5 + 3, Math.sin(a) * 5 + 3, seed + 7) * 2 - 1) * 5), 2);
+        const peak = height * (0.35 + 0.65 * ridge + spires * spike);
         const x = Math.sin(a) * radius;
         const z = Math.cos(a) * radius;
         pos.push(x, -20, z, x, peak, z);
@@ -311,10 +316,11 @@ export function FarMountains({ land, worldSec }: { land: LandProfile; worldSec: 
       g.setIndex(idx);
       return g;
     };
-    return [make(330, 95, land.seed + 501), make(400, 140, land.seed + 503)];
+    return [make(330, 85, land.seed + 501, 0.45), make(370, 110, land.seed + 502, 0.6), make(405, 140, land.seed + 503, 0.75)];
   }, [land]);
   useEffect(() => () => ranges.forEach((g) => g.dispose()), [ranges]);
   const near = useRef<THREE.MeshBasicMaterial>(null);
+  const mid = useRef<THREE.MeshBasicMaterial>(null);
   const far = useRef<THREE.MeshBasicMaterial>(null);
   const tmp = useMemo(() => new THREE.Color(), []);
   useFrame(() => {
@@ -322,12 +328,16 @@ export function FarMountains({ land, worldSec }: { land: LandProfile; worldSec: 
     const haze = tint(land.colours.fog, light);
     const rock = tint(land.colours.high, light);
     if (near.current) near.current.color.copy(tmp.set(rock).lerp(new THREE.Color(haze), 0.55));
-    if (far.current) far.current.color.copy(tmp.set(rock).lerp(new THREE.Color(haze), 0.78));
+    if (mid.current) mid.current.color.copy(tmp.set(rock).lerp(new THREE.Color(haze), 0.7));
+    if (far.current) far.current.color.copy(tmp.set(rock).lerp(new THREE.Color(haze), 0.82));
   });
   return (
     <>
-      <mesh geometry={ranges[1]} renderOrder={-1} layers={NO_INK_LAYER}>
+      <mesh geometry={ranges[2]} renderOrder={-1} layers={NO_INK_LAYER}>
         <meshBasicMaterial ref={far} fog={false} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh geometry={ranges[1]} renderOrder={-1} layers={NO_INK_LAYER}>
+        <meshBasicMaterial ref={mid} fog={false} side={THREE.DoubleSide} />
       </mesh>
       <mesh geometry={ranges[0]} renderOrder={-1} layers={NO_INK_LAYER}>
         <meshBasicMaterial ref={near} fog={false} side={THREE.DoubleSide} />

@@ -265,7 +265,7 @@ export function bridgeRoads(roads: Road[], rivers: River[], waterLevel: number):
     for (let i = 1; i <= n; i++) {
       const t = i / n;
       const next = i === n ? rd.b : { x: rd.a.x + (rd.b.x - rd.a.x) * t, z: rd.a.z + (rd.b.z - rd.a.z) * t, h: rd.a.h + (rd.b.h - rd.a.h) * t };
-      out.push({ a: prev, b: next, width: rd.width });
+      out.push({ ...rd, a: prev, b: next });
       prev = next;
     }
   }
@@ -294,6 +294,8 @@ export function bridgeRoads(roads: Road[], rivers: River[], waterLevel: number):
   for (let pass = 0; pass < 40; pass++) {
     let moved = false;
     for (const r of out) {
+      // Stairs are steep on purpose, and climb to a plateau whose height is fixed.
+      if (r.stairs) continue;
       const len = Math.hypot(r.b.x - r.a.x, r.b.z - r.a.z) || 1;
       if (Math.abs(r.b.h - r.a.h) / len <= RAMP_GRADE) continue;
       const [near, far] = fromDeck(r.a) <= fromDeck(r.b) ? [r.a, r.b] : [r.b, r.a];

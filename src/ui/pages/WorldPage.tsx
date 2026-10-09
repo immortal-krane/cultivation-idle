@@ -105,7 +105,9 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
       {(sheet?.kind === 'place' || sheet?.kind === 'sect') && <PlaceSheet opened={sheet} onClose={() => setSheet(null)} onGo={go} />}
       {walking && walkOn && (
         <Suspense fallback={<div className="walk-loading" role="status">Walking out into {regionName(currentRegionId(s))}…</div>}>
+          {/* Keyed by the region, so stepping off a teleportation array builds the new one. */}
           <WalkMode
+            key={currentRegionId(s)}
             onLeave={() => setWalking(false)}
             onGo={(to) => {
               setWalking(false);

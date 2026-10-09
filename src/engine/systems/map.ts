@@ -1,5 +1,5 @@
-import { REGIONS } from '../../data/combat';
-import { ambushChance, daysText, REGION_MAP_BY_ID, roadDays, roadSupplies, type RegionMapDef } from '../../data/map';
+import { MONSTERS, REGIONS } from '../../data/combat';
+import { ambushChance, daysText, REGION_MAP_BY_ID, roadDays, roadSupplies, TELEPORT_KILLS_PER_ROAD, TELEPORT_MIN, type RegionMapDef } from '../../data/map';
 import { realmTitle } from '../../data/realms';
 import { SECT_BY_ID } from '../../data/sects';
 import { DAY_REAL_SEC } from '../../data/time';
@@ -70,6 +70,74 @@ export function travelTo(ctx: GameContext, toId: string): boolean {
   // Everything else still waits for the town at the end of it.
   s.action = { type: 'meditate' };
   ctx.log(`🗺️ You set out for ${regionName(toId)}. ${daysText(days)} on the road, circulating qi as you walk.`, 'info');
+  ctx.invalidate();
+  return true;
+}
+
+// ── Teleportation arrays ─────────────────────────────────────────────
+
+/** Roads between here and there, the fewest. */
+export function roadsBetween(fromId: string, toId: string): number {
+  if (fromId === toId) return 0;
+  const seen = new Set([fromId]);
+  let frontier = [fromId];
+  for (let n = 1; frontier.length; n++) {
+    const next: string[] = [];
+    for (const id of frontier) {
+      for (const nb of REGION_MAP_BY_ID[id]?.neighbours ?? []) {
+        if (nb === toId) return n;
+        if (!seen.has(nb)) {
+          seen.add(nb);
+          next.push(nb);
+        }
+      }
+    }
+    frontier = next;
+  }
+  return Infinity;
+}
+
+const killWorth = new Map<number, number>();
+/** What a kill at this realm pays in spirit stones, on average: the measure a teleport is priced in. */
+function stonesPerKill(realm: number): number {
+  const hit = killWorth.get(realm);
+  if (hit !== undefined) return hit;
+  const at = Object.values(MONSTERS).filter((m) => m.realm === realm);
+  const pool = at.length ? at : Object.values(MONSTERS).filter((m) => m.realm === Math.max(...Object.values(MONSTERS).map((x) => x.realm)));
+  const worth = pool.reduce((sum, m) => sum + (m.spiritStones[0] + m.spiritStones[1]) / 2, 0) / pool.length;
+  killWorth.set(realm, worth);
+  return worth;
+}
+
+/** What the array asks to send you there from where you stand. */
+export function teleportCost(state: GameState, toId: string): number {
+  const roads = roadsBetween(currentRegionId(state), toId);
+  if (!Number.isFinite(roads)) return Infinity;
+  return Math.max(TELEPORT_MIN, Math.round(stonesPerKill(state.player.realm) * TELEPORT_KILLS_PER_ROAD * roads));
+}
+
+export function teleportBlocker(state: GameState, toId: string): string | null {
+  const to = REGION_MAP_BY_ID[toId];
+  if (!to) return 'The array knows no such place.';
+  if (isTravelling(state)) return 'You are on the road, nowhere near an array.';
+  if (toId === currentRegionId(state)) return 'You are already here.';
+  if (!state.map.visited.includes(toId)) return 'An array only opens onto somewhere you have stood. Walk there once first.';
+  if (state.player.realm < to.realmReq) return `The far array would tear you apart. It wants ${realmTitle(to.realmReq)}.`;
+  const cost = teleportCost(state, toId);
+  if (state.spiritStones < cost) return `The array burns ${cost.toLocaleString()} spirit stones. You have ${state.spiritStones.toLocaleString()}.`;
+  return null;
+}
+
+/** Step onto the array and step off in another region. Whatever you were doing stops. */
+export function teleportTo(ctx: GameContext, toId: string): boolean {
+  const s = ctx.state;
+  if (teleportBlocker(s, toId)) return false;
+  const cost = teleportCost(s, toId);
+  s.spiritStones -= cost;
+  s.action = { type: 'meditate' };
+  s.combat = null;
+  s.map.regionId = toId;
+  ctx.log(`🌀 The array blazes and folds the distance shut: you stand in ${regionName(toId)}. (−${cost.toLocaleString()} spirit stones)`, 'info');
   ctx.invalidate();
   return true;
 }

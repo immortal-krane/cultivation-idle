@@ -15,9 +15,9 @@ import type { LandProfile } from './regions';
  */
 
 /** The land is drawn from -HALF to HALF on both axes, in metres. */
-export const HALF = 160;
+export const HALF = 185;
 /** How far from the centre you may walk. */
-export const WALK_RADIUS = 130;
+export const WALK_RADIUS = 155;
 /** The flat ground at the centre: the town. */
 export const CLEARING = 16;
 /** How much higher the mountains at the edge stand than the land inside them. */
@@ -84,6 +84,8 @@ export interface Pad {
 
 /** A road: a strip of ground graded evenly from one end's height to the other's. */
 export interface Road {
+  /** Stairs: steeper than a road may be, because the steps take it (site.ts). */
+  stairs?: boolean;
   a: { x: number; z: number; h: number };
   b: { x: number; z: number; h: number };
   width: number;
@@ -159,12 +161,16 @@ export function heightAt(land: LandProfile & Shaped, x: number, z: number): numb
     const w = 1 - smoothstep(p.r, p.r + (p.falloff ?? 10), d);
     if (w > 0) h += (p.h - h) * w;
   }
+  // The nearest road decides: blending each in turn raised a hump where two roads of different
+  // grades meet (a road and the stairs it runs into), each reaching a few metres past its end.
+  let near: { h: number; w: number; d: number } | null = null;
   for (const r of land.roads ?? []) {
     const { t, d } = alongSegment(x, z, r.a, r.b);
     // A road does not dam a river: where it crosses one, a bridge carries it (water.ts).
     const w = (1 - smoothstep(r.width / 2, r.width / 2 + 4, d)) * (1 - wet.w);
-    if (w > 0) h += (r.a.h + (r.b.h - r.a.h) * t - h) * w;
+    if (w > 0 && (!near || d < near.d)) near = { h: r.a.h + (r.b.h - r.a.h) * t, w, d };
   }
+  if (near) h += (near.h - h) * near.w;
   return h;
 }
 

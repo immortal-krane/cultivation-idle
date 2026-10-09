@@ -41,6 +41,8 @@ export type PieceKind =
   | 'swords' | 'jaw' | 'tideBell' | 'furnace' | 'tallBanner'
   /** A stone bridge carrying a road over a river (water.ts). */
   | 'bridge'
+  /** The stairs up to a sect's gate. */
+  | 'stairs'
   /** Solid but not drawn: the feet of a gate's pillars, a gatehouse's towers, drawn by their gate. */
   | 'post';
 
@@ -78,6 +80,10 @@ export interface Piece {
   mark?: string;
   /** A bridge's deck height, which the land under it does not decide. */
   top?: number;
+  /** Stairs: the height at their foot (the end towards +z) and at their head. */
+  steps?: { from: number; to: number };
+  /** How far the ground falls away under it, at its lowest: a stone foundation is drawn that deep. */
+  foot?: number;
   solid: boolean;
 }
 
@@ -102,6 +108,8 @@ export interface Door {
   /** What is through it: a venue of the town, or the sect's hall. */
   venue?: VenueKind;
   sect?: string;
+  /** The teleportation array: what is through it is everywhere else you have been. */
+  teleport?: boolean;
   /** How the prompt names it: "the Auction House". */
   name: string;
 }
@@ -141,13 +149,30 @@ export interface Site {
   fall: Fall | null;
 }
 
-/** Half the size of the levelled ground a town stands on, by tier. */
-export const TOWN_RADIUS = { village: 20, town: 30, city: 42 } as const;
-const SECT_RADIUS = 24;
-/** How much higher the sect's plateau stands than the town. */
-const SECT_RISE = 8;
-/** Between the town's edge and the sect's gate: long enough for a road that climbs gently. */
-const SECT_GAP = 24;
+/**
+ * How much bigger the buildings are drawn than the layouts below give them (the owner asked for
+ * bigger buildings, 2026-10-09). The whole town or sect grows with them, so a street keeps its width
+ * and nothing crowds its neighbour; the gates grow by `GATE_SCALE` again.
+ */
+export const BUILD_SCALE = 1.15;
+const GATE_SCALE = 1.35;
+/** Half the size of the levelled ground a town stands on, by tier, as laid out and as built. */
+const TOWN_BASE = { village: 20, town: 30, city: 42 } as const;
+export const TOWN_RADIUS = { village: TOWN_BASE.village * BUILD_SCALE, town: TOWN_BASE.town * BUILD_SCALE, city: TOWN_BASE.city * BUILD_SCALE } as const;
+const SECT_BASE = 24;
+const SECT_RADIUS = SECT_BASE * BUILD_SCALE;
+/** How much higher the sect's plateau stands than the town: high enough to look up to. */
+const SECT_RISE = 13;
+/** Between the town's edge and the sect's gate: the road out, then the stairs up. */
+const SECT_GAP = 34;
+/** The stairs at the end of the road, up the last of the rise to the sect's gate. */
+const STAIR_LENGTH = 18;
+const STAIR_SHARE = 0.72;
+
+/** A piece of a town or sect's layout, grown to the size it is built at. */
+function grow(p: Piece): Piece {
+  return { ...p, x: p.x * BUILD_SCALE, z: p.z * BUILD_SCALE, w: p.w * BUILD_SCALE, d: p.d * BUILD_SCALE };
+}
 
 const FACE_EAST = Math.PI / 2;
 const FACE_WEST = -Math.PI / 2;
@@ -214,7 +239,8 @@ function wall(x1: number, z1: number, x2: number, z2: number, style: Style, low 
 function layTown(town: SettlementDef, style: Style, regionId: string): { pieces: Piece[]; places: Place[] } {
   const pieces: Piece[] = [];
   const places: Place[] = [];
-  const R = TOWN_RADIUS[town.tier];
+  const R = TOWN_BASE[town.tier];
+  const G = GATE_SCALE;
   const venues = town.venues.filter((v) => v !== 'market') as Exclude<VenueKind, 'market'>[];
   const hut = town.tier === 'village';
   const stilts = regionId === 'blackwindMarsh';
@@ -229,8 +255,8 @@ function layTown(town: SettlementDef, style: Style, regionId: string): { pieces:
 
   if (hut) {
     // A village: an arch at the way in, and huts along a short lane.
-    pieces.push(piece('arch', 0, R - 2, 0, 5, 0.6, style, { solid: false }));
-    for (const x of [-2.2, 2.2]) pieces.push(piece('post', x, R - 2, 0, 0.5, 0.5, style));
+    pieces.push(piece('arch', 0, R - 2, 0, 5 * G, 0.6 * G, style, { solid: false }));
+    for (const x of [-2.2 * G, 2.2 * G]) pieces.push(piece('post', x, R - 2, 0, 0.5 * G, 0.5 * G, style));
     const slots: [number, number, number][] = [
       [-8.5, 9, FACE_EAST], [8.5, 9, FACE_WEST], [-8.5, -3, FACE_EAST], [8.5, -3, FACE_WEST], [-8.5, -13, FACE_EAST], [8.5, -13, FACE_WEST],
     ];
@@ -239,7 +265,7 @@ function layTown(town: SettlementDef, style: Style, regionId: string): { pieces:
       pieces.push(piece(v ? VENUE_KIND[v] : 'hut', x, z, rot, 6, 5, style, { venue: v, label: v ? VENUE_NAME[v] : undefined, stilts, storeys: 1 }));
       if (v) places.push({ name: `${town.name} ${VENUE_NAME[v]}`, x, z, r: 6, venue: v });
     });
-    return { pieces, places };
+    return grownTown(pieces, places);
   }
 
   // A town or a city: gates at both ends of the main street.
@@ -247,16 +273,17 @@ function layTown(town: SettlementDef, style: Style, regionId: string): { pieces:
   if (walled) {
     const W = R - 2;
     // The walls, with a gap for the street at north and south, and gatehouses over the gaps.
-    pieces.push(wall(-W, W, -3.6, W, style), wall(3.6, W, W, W, style), wall(-W, -W, -3.6, -W, style), wall(3.6, -W, W, -W, style));
+    const gap = 3.6 * G;
+    pieces.push(wall(-W, W, -gap, W, style), wall(gap, W, W, W, style), wall(-W, -W, -gap, -W, style), wall(gap, -W, W, -W, style));
     pieces.push(wall(-W, -W, -W, W, style), wall(W, -W, W, W, style));
     for (const z of [W, -W]) {
-      pieces.push(piece('gatehouse', 0, z, 0, 10, 4, style, { solid: false }));
-      // Its two towers, either side of a 4 m arch (the gatehouse model's, buildingModels.ts).
-      for (const x of [-4.75, 4.75]) pieces.push(piece('post', x, z, 0, 5.5, 4.6, style));
+      pieces.push(piece('gatehouse', 0, z, 0, 10 * G, 4 * G, style, { solid: false }));
+      // Its two towers, either side of the arch (the gatehouse model's, buildingModels.ts).
+      for (const x of [-4.75 * G, 4.75 * G]) pieces.push(piece('post', x, z, 0, 5.5 * G, 4.6 * G, style));
     }
   } else {
-    for (const z of [R - 3, -(R - 3)]) pieces.push(piece('gate', 0, z, z > 0 ? 0 : FACE_NORTH, 5.6, 0.7, style, { solid: false }));
-    for (const z of [R - 3, -(R - 3)]) for (const x of [-2.4, 2.4]) pieces.push(piece('post', x, z, 0, 0.7, 0.7, style));
+    for (const z of [R - 3, -(R - 3)]) pieces.push(piece('gate', 0, z, z > 0 ? 0 : FACE_NORTH, 5.6 * G, 0.7 * G, style, { solid: false }));
+    for (const z of [R - 3, -(R - 3)]) for (const x of [-2.4 * G, 2.4 * G]) pieces.push(piece('post', x, z, 0, 0.7 * G, 0.7 * G, style));
   }
 
   // The main street: buildings either side, facing it. The venues take the first slots.
@@ -291,19 +318,28 @@ function layTown(town: SettlementDef, style: Style, regionId: string): { pieces:
   }
   // Lanterns down the street, hung out over it.
   for (const z of walled ? [30, 18, 7, -7, -18, -30] : [17, 6, -6, -17]) for (const x of [-3.4, 3.4]) pieces.push(piece('lantern', x, z, x < 0 ? FACE_EAST : FACE_WEST, 0.3, 0.3, style, { solid: false }));
-  return { pieces, places };
+  return grownTown(pieces, places);
+}
+
+/** A town as built: every piece and place grown by BUILD_SCALE. */
+function grownTown(pieces: Piece[], places: Place[]): { pieces: Piece[]; places: Place[] } {
+  return {
+    pieces: pieces.map(grow),
+    places: places.map((p) => ({ ...p, x: p.x * BUILD_SCALE, z: p.z * BUILD_SCALE, r: p.r * BUILD_SCALE })),
+  };
 }
 
 /** The sect: its gate, walls and halls, and its signature in the courtyard, in its own frame. */
 function laySect(sectId: string): Piece[] {
   const style = SECT_STYLE[sectId] ?? SECT_STYLE.azureCloud;
   const name = SECT_BY_ID[sectId]?.name ?? 'Sect';
-  const R = SECT_RADIUS - 1;
+  const R = SECT_BASE - 1;
+  const G = GATE_SCALE;
   const out: Piece[] = [
-    piece('gate', 0, R - 1, 0, 6.4, 0.8, style, { solid: false, sect: sectId, label: name }),
-    ...[-2.8, 2.8].map((x) => piece('post', x, R - 1, 0, 0.8, 0.8, style)),
+    piece('gate', 0, R - 1, 0, 6.4 * G, 0.8 * G, style, { solid: false, sect: sectId, label: name }),
+    ...[-2.8 * G, 2.8 * G].map((x) => piece('post', x, R - 1, 0, 0.8 * G, 0.8 * G, style)),
     // A low wall round the compound, open at the gate.
-    wall(-R, R, -3.4, R, style, true), wall(3.4, R, R, R, style, true), wall(-R, -R, R, -R, style, true), wall(-R, -R, -R, R, style, true), wall(R, -R, R, R, style, true),
+    wall(-R, R, -3.4 * G, R, style, true), wall(3.4 * G, R, R, R, style, true), wall(-R, -R, R, -R, style, true), wall(-R, -R, -R, R, style, true), wall(R, -R, R, R, style, true),
     piece('hall', 0, -12, 0, 18, 11, style, { storeys: 2, label: name }),
     piece('hall', -14, 0, FACE_EAST, 10, 7, style, { storeys: 1 }),
     piece('hall', 14, 0, FACE_WEST, 10, 7, style, { storeys: 1 }),
@@ -311,7 +347,7 @@ function laySect(sectId: string): Piece[] {
     piece(SECT_SIGN[sectId] ?? 'sword', 0, 1, 0, 6, 6, style),
   ];
   for (const z of [7, 12, 17]) for (const x of [-3.2, 3.2]) out.push(piece('lantern', x, z, x < 0 ? FACE_EAST : FACE_WEST, 0.3, 0.3, style, { solid: false }));
-  return out;
+  return out.map(grow);
 }
 
 /** A point in a piece's own frame (its front along +z), in the region's. */
@@ -348,6 +384,24 @@ function layLandmark(kind: LandmarkSpot['kind'], mark: string, x: number, z: num
     case 'banner': return [main('tallBanner', 0.7, 0.7)];
     default: return [];
   }
+}
+
+/** Pieces that stand on posts, on water or over a river, or are flat on the ground already. */
+const NO_FOUNDATION = new Set<PieceKind>(['pier', 'boat', 'bridge', 'post', 'stairs', 'pool', 'crater', 'stones', 'swords', 'lantern']);
+
+/** The lowest ground under a piece's footprint, sampled across it. */
+export function lowestUnder(land: LandProfile & Shaped, p: Pick<Piece, 'x' | 'z' | 'w' | 'd' | 'rot'>): number {
+  const c = Math.cos(p.rot);
+  const s = Math.sin(p.rot);
+  let lo = Infinity;
+  for (let i = 0; i <= 4; i++) {
+    for (let j = 0; j <= 4; j++) {
+      const lx = (i / 4 - 0.5) * p.w;
+      const lz = (j / 4 - 0.5) * p.d;
+      lo = Math.min(lo, heightAt(land, p.x + lx * c + lz * s, p.z - lx * s + lz * c));
+    }
+  }
+  return lo;
 }
 
 /** Moves a piece from its town or sect's frame into the region's. */
@@ -396,9 +450,19 @@ export function siteFor(regionId: string): Site {
     const sz = -(R + SECT_GAP + SECT_RADIUS);
     const sy = groundY + SECT_RISE;
     sect = { id: heldBy, x: 0, z: sz, y: sy };
+    // Level ground under the whole compound, its corners too: a round pad the width of the square
+    // left the corners' walls hanging over the slope. One pad would have to reach out over the
+    // stairs to cover the corners, so each corner has its own.
     pads.push({ x: 0, z: sz, r: SECT_RADIUS + 2, h: sy, falloff: 12 });
+    const c = SECT_RADIUS - 5;
+    for (const [cx, cz] of [[-c, -c], [c, -c], [-c, c], [c, c]]) pads.push({ x: cx, z: sz + cz, r: 9, h: sy, falloff: 8 });
     const front = sz + SECT_RADIUS - 1;
-    roads.push({ a: { x: 0, z: -R - 2, h: groundY }, b: { x: 0, z: front + 2, h: sy }, width: 5 });
+    // The road climbs gently from the town to the foot of the stairs, and the stairs climb the rest.
+    const foot = front + 2 + STAIR_LENGTH;
+    const footY = groundY + SECT_RISE * (1 - STAIR_SHARE);
+    roads.push({ a: { x: 0, z: -R - 2, h: groundY }, b: { x: 0, z: foot, h: footY }, width: 5 });
+    roads.push({ a: { x: 0, z: foot, h: footY }, b: { x: 0, z: front + 2, h: sy }, width: 7, stairs: true });
+    pieces.push(piece('stairs', 0, (foot + front + 2) / 2, 0, 8, STAIR_LENGTH, SECT_STYLE[heldBy] ?? style, { solid: false, steps: { from: footY, to: sy } }));
     for (const p of laySect(heldBy)) pieces.push(placed(p, 0, sz));
     places.push({ name: SECT_BY_ID[heldBy]?.name ?? 'The sect', x: 0, z: front, r: 8 });
     route.push({ x: 0, z: front + 2 }, { x: 0, z: sz + 8 });
@@ -458,6 +522,12 @@ export function siteFor(regionId: string): Site {
     pieces.push(piece('shrine', -6, -4, FACE_EAST, 4, 4, style));
     places.push({ name: 'Wayside Shrine', x: -6, z: -4, r: 5 });
   }
+  // The teleportation array (systems/map.ts, teleportTo): on level ground just outside the town's
+  // south gate, to the side of the way in, or beside the shrine where there is no town.
+  const tele = town ? { x: R * 0.5, z: R + 9 } : { x: 8, z: 6 };
+  pads.push({ x: tele.x, z: tele.z, r: 6, h: town ? groundY : clearingHeight(land), falloff: 8 });
+  pieces.push(piece('array', tele.x, tele.z, 0, 7, 7, { ...style, base: '#8a857a' }, { solid: false, mark: 'teleport', label: 'Teleportation Array' }));
+  places.push({ name: 'Teleportation Array', x: tele.x, z: tele.z, r: 5 });
 
   const rivers: River[] = [];
   const lakes: Lake[] = [];
@@ -570,10 +640,18 @@ export function siteFor(regionId: string): Site {
     const inFront = (dist: number) => ({ x: p.x + Math.sin(p.rot) * dist, z: p.z + Math.cos(p.rot) * dist });
     if (p.venue && p.venue !== 'market') doors.push({ ...inFront(p.d / 2 + 1.6), r: 2.4, venue: p.venue, name: `the ${VENUE_NAME[p.venue]}` });
     if (p.kind === 'hall' && p.label && sect) doors.push({ ...inFront(p.d / 2 + 1.6), r: 2.6, sect: sect.id, name: `the ${p.label}` });
+    if (p.mark === 'teleport') doors.push({ x: p.x, z: p.z, r: 3.6, teleport: true, name: 'the Teleportation Array' });
   }
   if (town?.venues.includes('market')) doors.push({ x: 0, z: 0, r: town.tier === 'village' ? 3.5 : 3, venue: 'market', name: `${town.name} Market` });
   const shaped: LandProfile & Shaped = { ...land, rivers, lakes, pads, roads };
-  for (const p of pieces) p.y = p.kind === 'pier' ? decks[0].h - 0.5 : p.kind === 'bridge' ? p.top! - 0.35 : heightAt(shaped, p.x, p.z);
+  for (const p of pieces) p.y = p.kind === 'pier' ? decks[0].h - 0.5 : p.kind === 'bridge' ? p.top! - 0.35 : p.steps ? p.steps.from : heightAt(shaped, p.x, p.z);
+  // Nothing stands over open air: where the ground falls away under a piece, its foundation goes
+  // down to meet it (a wall along a slope showed a gap of five metres under it).
+  for (const p of pieces) {
+    if (NO_FOUNDATION.has(p.kind) || p.stilts) continue;
+    const lowest = lowestUnder(shaped, p);
+    if (p.y - lowest > 0.15) p.foot = p.y - lowest;
+  }
   const solids = pieces.filter((p) => p.solid).map(footprint);
   // Last, what is found out in the wilds, on the land as it now is.
   const around: Keep[] = [

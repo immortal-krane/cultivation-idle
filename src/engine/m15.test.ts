@@ -5,7 +5,7 @@ import { DAY_REAL_SEC } from '../data/time';
 import { Game } from './game';
 import { createInitialState } from './state';
 import { capacity, dailyUpkeep, daysOfFood, refineBlocker, refineGu, tickGu, used } from './systems/gu';
-import { currentRegionId, isTravelling, roadDaysTo, travelBlocker, travelDaysLeft, tickTravel, travelTo } from './systems/map';
+import { currentRegionId, isTravelling, roadDaysTo, teleportBlocker, teleportCost, travelBlocker, travelDaysLeft, tickTravel, travelTo } from './systems/map';
 
 // M15: the region map and Gu cultivation. See docs/SPEC.md (M15).
 
@@ -266,5 +266,47 @@ describe('gu cultivation', () => {
       expect(def.rank).toBeGreaterThanOrEqual(1);
       expect(def.ability.length).toBeGreaterThan(5);
     }
+  });
+});
+
+describe('teleportation arrays', () => {
+  it('only open onto somewhere you have stood, and cost a great deal', () => {
+    const game = newGame();
+    const s = game.state;
+    s.player.realm = 4;
+    s.spiritStones = 1e12;
+    expect(teleportBlocker(s, 'fallenBattlefield')).toMatch(/somewhere you have stood/);
+    s.map.visited.push('fallenBattlefield');
+    expect(teleportBlocker(s, 'fallenBattlefield')).toBeNull();
+    // Dearer the further it carries you, and never cheap.
+    s.map.visited.push('blackwindMarsh');
+    expect(teleportCost(s, 'fallenBattlefield')).toBeGreaterThan(teleportCost(s, 'blackwindMarsh'));
+    expect(teleportCost(s, 'blackwindMarsh')).toBeGreaterThanOrEqual(2000);
+  });
+
+  it('sets you down there at once, and takes its price', () => {
+    const game = newGame();
+    const s = game.state;
+    s.player.realm = 4;
+    s.map.visited.push('fallenBattlefield');
+    const cost = teleportCost(s, 'fallenBattlefield');
+    s.spiritStones = cost + 10;
+    expect(game.teleportTo('fallenBattlefield')).toBe(true);
+    expect(currentRegionId(s)).toBe('fallenBattlefield');
+    expect(isTravelling(s)).toBe(false);
+    expect(s.spiritStones).toBe(10);
+    // And cannot be paid for twice over with stones you do not have.
+    s.map.visited.push(HOME_REGION);
+    expect(game.teleportTo(HOME_REGION)).toBe(false);
+  });
+
+  it('costs more at a higher realm, as everything does', () => {
+    const game = newGame();
+    const s = game.state;
+    s.map.visited.push('emberWastes');
+    s.player.realm = 2;
+    const low = teleportCost(s, 'emberWastes');
+    s.player.realm = 8;
+    expect(teleportCost(s, 'emberWastes')).toBeGreaterThan(low * 100);
   });
 });

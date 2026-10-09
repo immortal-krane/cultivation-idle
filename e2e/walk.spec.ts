@@ -78,15 +78,21 @@ test.describe('walking the world', () => {
       w.mover = { ...w.mover, x: -4, z: 11, y: w.ground.height(-4, 11) };
       w.orbit = { ...w.orbit, yaw: -Math.PI / 2 };
     });
+    // The house's front wall, where the town is built (site.ts): its centre, less half its width
+    // and the inset its solid footprint keeps.
+    const front = await page.evaluate(() => {
+      const site = (window as unknown as { __walker: { site: { pieces: { kind: string; x: number; z: number; w: number; d: number }[] } } }).__walker.site;
+      const house = site.pieces.find((p) => p.x < 0 && Math.abs(p.z - 11) < 4 && p.kind !== 'lantern' && p.kind !== 'stall')!;
+      return house.x + house.w / 2 - 0.3;
+    });
     await page.locator('.walk-stage').focus();
     await page.keyboard.down('KeyW');
-    // Up to the house's front wall, at about x = -6.8 (a 7 m house centred 10 m west, less its
-    // inset and the figure's width)...
-    await expect.poll(async () => (await where(page))!.x, { message: 'did not walk west to the house', timeout: 15_000 }).toBeLessThan(-6.2);
+    // Up to the house's front wall, less the figure's width...
+    await expect.poll(async () => (await where(page))!.x, { message: 'did not walk west to the house', timeout: 15_000 }).toBeLessThan(front + 0.9);
     // ...and on pushing into it for a good while longer, no further.
     await page.waitForTimeout(2000);
     await page.keyboard.up('KeyW');
-    expect((await where(page))!.x, 'walked into the house').toBeGreaterThan(-7.3);
+    expect((await where(page))!.x, 'walked into the house').toBeGreaterThan(front - 0.1);
   });
 
   test('every door opens its venue over the street, and Escape brings you back out onto it', async ({ page }) => {

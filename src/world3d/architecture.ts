@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Kit, roofGeometry } from './kit';
-import type { Piece, Site } from './site';
+import { BUILD_SCALE, type Piece, type Site } from './site';
 
 /**
  * How each kind of piece is built, from boxes, cylinders and roofs (docs/SPEC.md (M19), M19.2).
@@ -176,7 +176,8 @@ function arch(out: Out, p: Piece) {
 function wall(out: Out, p: Piece) {
   const { body } = out;
   const low = p.storeys === 1;
-  const h = low ? 2.2 : 5;
+  // As tall again as the buildings grew (site.ts, BUILD_SCALE), so a rampart still stands to its gatehouse.
+  const h = (low ? 2.2 : 5) * BUILD_SCALE;
   body.box(p.w, h, p.d * (low ? 0.6 : 0.9), low ? p.style.wall : p.style.base, 0, h / 2, 0);
   if (low) {
     body.box(p.w + 0.2, 0.25, p.d * 1.1, p.style.roof, 0, h + 0.1, 0);
@@ -189,11 +190,12 @@ function wall(out: Out, p: Piece) {
 function gatehouse(out: Out, p: Piece) {
   const { body } = out;
   const st = p.style;
-  // The towers stand where the walk's posts are (site.ts), either side of a 4 m arch.
-  for (const x of [-4.75, 4.75]) body.box(5.5, 7, 4.6, st.base, x, 3.5, 0);
-  body.box(p.w + 1, 1.4, 4.4, st.base, 0, 6.3, 0);
-  body.box(p.w - 1, 2.6, 3.4, st.wall, 0, 8.3, 0);
-  for (let i = -2; i <= 2; i++) body.cylinder(0.16, 0.16, 2.6, st.pillar, i * 2.2, 8.3, 1.75, 6);
+  // Laid out 10 m wide; drawn at whatever size the town gives it, its towers where the walk's posts are.
+  const k = p.w / 10;
+  for (const x of [-4.75 * k, 4.75 * k]) body.box(5.5 * k, 7 * k, 4.6 * k, st.base, x, 3.5 * k, 0);
+  body.box(p.w + k, 1.4 * k, 4.4 * k, st.base, 0, 6.3 * k, 0);
+  body.box(p.w - k, 2.6 * k, 3.4 * k, st.wall, 0, 8.3 * k, 0);
+  for (let i = -2; i <= 2; i++) body.cylinder(0.16 * k, 0.16 * k, 2.6 * k, st.pillar, i * 2.2 * k, 8.3 * k, 1.75 * k, 6);
   body.add(roofGeometry(p.w - 1, 3.4, 1.8, 1.0, 0.45), st.roof, Kit.at(0, 9.6, 0));
 }
 
@@ -581,9 +583,53 @@ function tallBanner(out: Out) {
  * Draws every piece of a site into its kits, and says where its signboards hang. Pieces `elsewhere`
  * says are drawn another way (a building's 3D model, buildingModels.ts) are left out.
  */
+/** Stone under a piece, down to where the ground falls away to (site.ts, `foot`). */
+function foundation(out: Out, p: Piece) {
+  const depth = (p.foot ?? 0) + 0.4;
+  // A wall's footing is its own width; a building's sits just inside its eaves.
+  const w = p.kind === 'wall' ? p.w : p.w * 0.94;
+  const d = p.kind === 'wall' ? p.d * 1.1 : p.d * 0.94;
+  out.body.box(w, depth, d, p.style.base, 0, 0.05 - depth / 2, 0);
+}
+
+/**
+ * The stairs up to a sect: broad stone steps from the road's end to the gate, between low walls
+ * that run down to the ground, with a lantern post at either side of the foot. Its front (+z) is
+ * the foot; the walk climbs the graded road under it (site.ts), which the steps follow.
+ */
+function stairs(out: Out, p: Piece) {
+  const { body } = out;
+  const { from, to } = p.steps!;
+  const rise = to - from;
+  const n = Math.max(4, Math.round(rise / 0.32));
+  const run = p.d / n;
+  for (let i = 0; i < n; i++) {
+    const top = ((i + 1) / n) * rise;
+    // Each step reaches down to the foot, so there is never a gap under the flight.
+    const z = p.d / 2 - (i + 0.5) * run;
+    body.box(p.w - 1.2, top + 0.6, run + 0.02, p.style.base, 0, top / 2 - 0.3, z);
+  }
+  for (const x of [-p.w / 2 + 0.3, p.w / 2 - 0.3]) {
+    for (let i = 0; i < n; i += 2) {
+      const top = ((i + 2) / n) * rise + 0.9;
+      const z = p.d / 2 - (i + 1) * run;
+      body.box(0.6, top + 0.6, run * 2 + 0.02, p.style.wall, x, top / 2 - 0.3, z);
+    }
+    body.box(0.8, 2.4, 0.8, p.style.pillar, x, 1.2, p.d / 2 - 0.4);
+    body.box(1.1, 0.5, 1.1, p.style.roof, x, 2.6, p.d / 2 - 0.4);
+  }
+}
+
 export function buildSite(site: Site, elsewhere: (p: Piece) => boolean = () => false): { body: THREE.BufferGeometry; glow: THREE.BufferGeometry | null; plaques: Plaque[] } {
   const out: Out = { body: new Kit(), glow: new Kit(), plaques: [] };
   for (const p of site.pieces) {
+    // Its foundation, drawn whether the piece itself is shapes or a model: stone from the lowest
+    // ground under it up to just under its floor.
+    if (p.foot) {
+      out.body.push(Kit.at(p.x, p.y, p.z, p.rot));
+      foundation(out, p);
+      out.body.pop();
+    }
     if (elsewhere(p)) continue;
     const m = Kit.at(p.x, p.y, p.z, p.rot);
     out.body.push(m);
@@ -639,6 +685,7 @@ export function buildSite(site: Site, elsewhere: (p: Piece) => boolean = () => f
       case 'tideBell': tideBell(out); break;
       case 'furnace': furnace(out); break;
       case 'tallBanner': tallBanner(out); break;
+      case 'stairs': stairs(out, p); break;
       case 'post': break;
     }
     out.body.pop();

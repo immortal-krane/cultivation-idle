@@ -2877,6 +2877,42 @@ kill paid by the engine (`src/engine/systems/hunt.ts`); the herds move by pure r
   companion is drawn from their model and is not also standing about the town that visit; the
   disciple is a drawn figure; a beast is drawn from `art/models/beasts/<species>.glb` or, until it
   has one, its icon on a card, at 0.6 of the height of the wild creature its egg came from.
+
+### The world, rebuilt bigger (2026-10-09)
+
+The owner's list, after walking it: gaps under buildings, sects too close and too low, buildings and
+gates too small, nothing worth looking at beyond the hills, and a way to cross the map quickly.
+
+- **Foundations.** After the land is shaped, every piece (bar piers, boats, bridges, posts, stairs
+  and flat landmarks) measures the lowest ground under its footprint on a 5×5 grid
+  (`lowestUnder`); where that is more than 0.15 m below its floor, `foot` is set and a stone
+  foundation is drawn from the floor down past it (`foundation`, architecture.ts), whether the
+  piece is shapes or a model. Before this, sect walls hung up to 5.7 m over the slope.
+- **Bigger.** Towns and sects are laid out as before and built 1.15× (`BUILD_SCALE`): positions,
+  footprints and places alike, so streets keep their width. Gates, gatehouses and their towers and
+  the gaps in the walls are 1.35× again (`GATE_SCALE`); city walls stand 1.15× taller. Townsfolk
+  lanes, the city's cross street, the sect's disciples and rivals scale with it; the gate guards
+  stand just outside the gatehouse.
+- **The land is larger.** `HALF` 185 m (from 160), `WALK_RADIUS` 155 (from 130); the land's mesh
+  keeps about 1.45 m a square. The waterfall's path follows `WALK_RADIUS`.
+- **Sects further and higher.** 34 m from the town's edge to the gate (from 24), 13 m above the town
+  (from 8). Level ground covers the whole square compound: a pad its own size and one at each
+  corner. The road climbs gently (at most 0.3) to the foot of **stone stairs**, 18 m long, which
+  climb the last 72% of the rise to the gate: steps reaching down to the ground, low side walls and
+  a lantern post either side of the foot (`stairs`, architecture.ts). The stairs' road is marked
+  `stairs` and kept out of the bridges' regrading. The ground follows the nearest road rather than
+  every road in turn, which raised a hump where two roads of different grades met.
+- **Teleportation arrays.** One in every region, on level ground just outside the town's south gate
+  (beside the shrine where there is no town). Standing on it offers it (F); the map's region sheet
+  offers it beside the road. It reaches any region you have stood in, at once, for
+  `max(2000, 150 × the average stones a kill pays at your realm × the roads it saves)`
+  (`teleportCost`, systems/map.ts): dear at every realm. Walk mode is keyed by the region, so
+  stepping off an array rebuilds it.
+- **Something to look at** (`Vista.tsx`). The far mountains are three ranges (330, 370 and 405 m)
+  with tall thin peaks among the ridges; a band of mist lies between them; two or three islands of
+  rock float far off at cloud height, each with a five-storey pagoda and a thread of water falling
+  from its lip; and a flock of birds crosses the sky by day. All of it is unlit and outside the ink
+  pass, coloured by the hour's haze.
 - **The fight.** J or a click strikes whatever is in reach; K bursts qi into a heavy blow (two and
   a half strikes, 15% of your qi, every five seconds). A strike comes every 0.6 seconds and carries
   that share of an idle strike, so hunting by hand is the idle fight's strength over a minute, not
