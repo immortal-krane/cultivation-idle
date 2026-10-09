@@ -211,7 +211,8 @@ if (chartSha && chartSha !== measured.sha256) {
 //
 // art/models/player-male.glb and player-female.glb, art/models/buildings/<kind>.glb,
 // art/models/cast/<castId>.glb, art/models/monsters/<monsterId>.glb and
-// art/models/beasts/<species>.glb (tamed beasts, which walk with you): made from reference
+// art/models/beasts/<species>.glb (tamed beasts, which walk with you) and
+// art/models/townsfolk/<model>.glb (the ordinary people of the walk): made from reference
 // pictures with an image-to-3D generator (the players, the cast and the monsters that walk upright
 // rigged and animated), as binary glTF. Checked that each really is one and is not so large that the walking mode's download
 // doubles for it, then shipped with its textures scaled to 1024 px (scripts/shrink-glb.mjs): a
@@ -219,7 +220,7 @@ if (chartSha && chartSha !== measured.sha256) {
 // Until a model exists the game draws its own (the stand-in figure, the buildings from shapes, a
 // monster's painted card).
 const MODEL_LIMIT = 6 * 1024 * 1024;
-for (const folder of ['', 'buildings', 'cast', 'monsters', 'beasts']) {
+for (const folder of ['', 'buildings', 'cast', 'monsters', 'beasts', 'townsfolk']) {
   const models = repo(`art/models/${folder}`);
   if (!existsSync(models)) continue;
   for (const name of readdirSync(models).filter((f) => f.endsWith('.glb'))) {

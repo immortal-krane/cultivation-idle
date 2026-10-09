@@ -2977,6 +2977,14 @@ nothing else changes. As with the portraits, you make it and the game takes it i
    game scales the model to the figure's height, stands it on the ground, redraws it in the
    scene's banded light with an ink outline that bends with it, and plays its clips by how fast
    you move; a model that will not load falls back to the stand-in.
+4. **The townsfolk (2026-10-09):** twelve models serve every region's ordinary people
+   (`TOWNSFOLK_MODELS` in `src/world3d/people.ts`): a townsman and a townswoman, an old man and an
+   old woman (the townsfolk whose names make them old), a porter (the men in straw hats), the
+   four keepers (stallholder, auctioneer, restaurant host, tea master), a disciple of each sex and
+   the gate guard. Each is `art/models/townsfolk/<id>.glb`, made from the owner's picture in
+   `art/model-refs/townsfolk/` (prompts in `art/MODEL-PROMPTS.txt`, part 5), and drawn as soon as
+   it ships; until then the drawn figure. The disciples' models are one plain training dress for
+   every sect, so a sect's colours show on its buildings rather than its disciples.
 
 ### Rules the mode keeps
 

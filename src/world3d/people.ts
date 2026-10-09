@@ -54,8 +54,26 @@ export interface Npc {
   /** A disciple drilling forms: swings as they stand. */
   drilling?: boolean;
   look: Look;
+  /** Which of the townsfolk models draws them (art/models/townsfolk/<id>.glb), once it is made. */
+  model?: TownsfolkModel;
   lines: string[];
 }
+
+/** The ordinary people's models: one each, worn in every region (scripts/design-looks.ts). */
+export const TOWNSFOLK_MODELS = [
+  'townsman', 'townswoman', 'oldMan', 'oldWoman', 'porter',
+  'stallholder', 'auctioneer', 'host', 'teaMaster',
+  'discipleMale', 'discipleFemale', 'guard',
+] as const;
+export type TownsfolkModel = (typeof TOWNSFOLK_MODELS)[number];
+
+/** Each venue's keeper, and whether they are a man or a woman (the model decides). */
+const KEEPER_MODEL: Record<VenueKind, { model: TownsfolkModel; gender: 'male' | 'female' }> = {
+  market: { model: 'stallholder', gender: 'female' },
+  auction: { model: 'auctioneer', gender: 'male' },
+  restaurant: { model: 'host', gender: 'male' },
+  teahouse: { model: 'teaMaster', gender: 'female' },
+};
 
 export interface People {
   npcs: Npc[];
@@ -96,6 +114,15 @@ const PLAIN_ROBES = ['#8a7a62', '#6f7a6a', '#7a5a4a', '#5a6a7a', '#9a8a70', '#6a
 const HAIR = ['#17181b', '#2a2320', '#3a3230', '#6f6a66', '#1d1a1e'];
 const MEN = ['Old Gao', 'Brother Chen', 'Carter Ma', 'Porter Han', 'Scribe Fang', 'Young Master Pei', 'Fisherman Lu', 'Merchant Zhou', 'Uncle Deng', 'Smith Wu'];
 const WOMEN = ['Auntie Liu', 'Grandmother Sun', 'Widow Qin', 'Little Mei', 'Seamstress Tao', 'Hostess Bai', 'Sister Yue', 'Herb-seller Lan', 'Madam Kong', 'Weaver Xu'];
+/** The townsfolk whose names make them old, and so are drawn as the elders. */
+const ELDERS = new Set(['Old Gao', 'Uncle Deng', 'Grandmother Sun', 'Widow Qin']);
+
+/** A townsperson's model, from who they are: an elder, a porter under his straw hat, or neither. */
+export function townsfolkModel(name: string, gender: 'male' | 'female', hat: boolean): TownsfolkModel {
+  if (ELDERS.has(name)) return gender === 'male' ? 'oldMan' : 'oldWoman';
+  if (hat && gender === 'male') return 'porter';
+  return gender === 'male' ? 'townsman' : 'townswoman';
+}
 
 function hash(a: number, b: number): number {
   let h = Math.imul(a, 374761393) ^ Math.imul(b, 668265263);
@@ -236,6 +263,7 @@ export function peopleFor(site: Site): People {
         facing: lx < 0 ? Math.PI / 2 : -Math.PI / 2,
         drilling: true,
         look: { robe: style?.wall ?? '#e0dcd0', trim: style?.roof ?? '#3a4a5a', hair: '#17181b', gender: i % 2 ? 'female' : 'male' },
+        model: i % 2 ? 'discipleFemale' : 'discipleMale',
         lines: DISCIPLE_LINES[sectId] ?? [],
       });
     });
@@ -262,8 +290,8 @@ export function peopleFor(site: Site): People {
         facing = bld.rot;
       }
       const i = npcs.length;
-      const gender = hash(regionSeed, i + 300) < 0.5 ? 'male' : 'female';
-      npcs.push({ id: `keeper:${d.venue}`, kind: 'keeper', name: `${town.name.split(' ')[0]} ${{ market: 'stallholder', auction: 'auctioneer', restaurant: 'host', teahouse: 'tea master' }[d.venue]}`, venue: d.venue, ...at, facing, look: plain(i, gender), lines: KEEPER_LINES[d.venue] });
+      const { model, gender } = KEEPER_MODEL[d.venue];
+      npcs.push({ id: `keeper:${d.venue}`, kind: 'keeper', name: `${town.name.split(' ')[0]} ${{ market: 'stallholder', auction: 'auctioneer', restaurant: 'host', teahouse: 'tea master' }[d.venue]}`, venue: d.venue, ...at, facing, look: plain(i, gender), model, lines: KEEPER_LINES[d.venue] });
     }
     // Townsfolk: walkers up and down the street (and across a city's), and a few at the market.
     const count = { village: 3, town: 6, city: 10 }[town.tier];
@@ -297,7 +325,8 @@ export function peopleFor(site: Site): People {
         ...start,
         facing: route ? facingFrom(route[0].x, route[0].z, route[1].x, route[1].z) : stand.x < 0 ? -Math.PI / 2 : Math.PI / 2,
         route,
-        look: plain(i + 20, gender, i % 4 === 3),
+        look: plain(i + 20, gender, i % 4 === 2),
+        model: townsfolkModel(name, gender, i % 4 === 2),
         lines: lines.slice(i % lines.length).concat(lines.slice(0, i % lines.length)),
       });
     }
@@ -306,7 +335,7 @@ export function peopleFor(site: Site): People {
       // Just outside the south gatehouse, either side of its arch.
       const gh = site.pieces.find((p) => p.kind === 'gatehouse' && p.z > 0);
       const gz = gh ? gh.z + gh.d / 2 + 1.2 : R + 1.2;
-      for (const x of [-2.6, 2.6]) npcs.push({ id: `guard:${x}`, kind: 'guard', name: 'Gate guard', x, z: gz, facing: 0, look: { robe: '#5a4a3e', trim: '#8a2e1e', hair: '#17181b', gender: 'male', height: 1.06 }, lines: GUARD_LINES });
+      for (const x of [-2.6, 2.6]) npcs.push({ id: `guard:${x}`, kind: 'guard', name: 'Gate guard', x, z: gz, facing: 0, look: { robe: '#5a4a3e', trim: '#8a2e1e', hair: '#17181b', gender: 'male', height: 1.06 }, model: 'guard', lines: GUARD_LINES });
     }
   }
 

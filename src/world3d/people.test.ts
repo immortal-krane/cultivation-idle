@@ -3,7 +3,7 @@ import { COMPANIONS } from '../data/companions';
 import { REGION_MAP } from '../data/map';
 import { RIVALS } from '../data/rivals';
 import { inside } from './controller';
-import { peopleFor, WANDERER_HOME } from './people';
+import { peopleFor, TOWNSFOLK_MODELS, WANDERER_HOME } from './people';
 import { siteFor } from './site';
 import { CAST_LINES, DISCIPLE_LINES, TOWN_LINES } from './talk';
 import { heightAt, slopeAt } from './terrain';
@@ -114,5 +114,24 @@ describe('walking among people', () => {
       closest = Math.min(closest, Math.hypot(w.mover.x - ahead.x, w.mover.z - ahead.z));
     }
     expect(closest).toBeGreaterThan(PERSON_RADIUS + 0.4 - 1e-6);
+  });
+});
+
+describe('the townsfolk models', () => {
+  it('give everybody but the cast a model to be drawn from once it is made', () => {
+    for (const n of everyone.filter((x) => x.kind !== 'cast')) expect(n.model, `${n.region} ${n.id}`).toBeDefined();
+    for (const n of everyone.filter((x) => x.kind === 'cast')) expect(n.model, n.id).toBeUndefined();
+  });
+
+  it('dress each as who they are: a model of their own sex, the keeper of their own venue', () => {
+    const female = new Set(['townswoman', 'oldWoman', 'stallholder', 'teaMaster', 'discipleFemale']);
+    for (const n of everyone.filter((x) => x.model)) expect(female.has(n.model!) ? 'female' : 'male', `${n.region} ${n.id}`).toBe(n.look.gender);
+    const keepers = everyone.filter((n) => n.kind === 'keeper');
+    expect(new Set(keepers.map((n) => `${n.venue}:${n.model}`))).toEqual(new Set(['market:stallholder', 'auction:auctioneer', 'restaurant:host', 'teahouse:teaMaster'].filter((k) => keepers.some((n) => k.startsWith(`${n.venue}:`)))));
+  });
+
+  it('puts every model somewhere in the world, so none is made for nobody', () => {
+    const used = new Set(everyone.map((n) => n.model).filter(Boolean));
+    for (const m of TOWNSFOLK_MODELS) expect(used.has(m), m).toBe(true);
   });
 });

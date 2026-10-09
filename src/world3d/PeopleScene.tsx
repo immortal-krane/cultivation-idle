@@ -6,7 +6,7 @@ import { figureParts } from './figures';
 import { bodyMaterial, inkMaterial } from './kit';
 import { playFor, useRiggedModel } from './riggedModel';
 import type { Npc } from './people';
-import { castModelFor } from './playerModel';
+import { castModelFor, townsfolkModelFor } from './playerModel';
 import type { Site } from './site';
 import { SiteScene } from './SiteScene';
 import type { Walker } from './walker';
@@ -19,8 +19,9 @@ import type { Walker } from './walker';
  * disciples drill their forms. Every frame this tells the walker where everybody is (so you walk
  * round people, not through them) and tells the heads-up display who is near enough to talk to.
  *
- * A member of the cast with a 3D model (art/models/cast/<id>.glb) is drawn from it, standing and
- * walking as the drawn figure would; until it arrives, or if it will not load, the drawn figure.
+ * Anybody with a 3D model (the cast's art/models/cast/<id>.glb, everyone else's
+ * art/models/townsfolk/<model>.glb) is drawn from it, standing and walking as the drawn figure
+ * would; until it arrives, or if it will not load, the drawn figure.
  */
 
 /** Near enough to talk to. */
@@ -125,7 +126,7 @@ export function PeopleScene({ site, npcs, props, walker, still, ramp, onNear }: 
     <>
       {props.length > 0 && <SiteScene site={propSite} ramp={ramp} />}
       {npcs.map((n, i) => {
-        const url = n.castId ? castModelFor(n.castId) : null;
+        const url = n.castId ? castModelFor(n.castId) : n.model ? townsfolkModelFor(n.model) : null;
         const drawn = !url || modelled.get(n.id) !== true;
         return (
           <group key={n.id} ref={(el) => { groups.current[i] = el; }} position={[n.x, 0, n.z]}>

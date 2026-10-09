@@ -14,8 +14,9 @@ import { describe, expect, it } from 'vitest';
 import { MONSTERS, PATHS, REGIONS, TECHNIQUE_LIST } from '../src/data/combat';
 import { COMPANIONS } from '../src/data/companions';
 import { SKILL_ORDER, SKILLS } from '../src/data/skills';
-import { BUILDING_LOOKS, GRADE_LOOKS, PAGE_SCENES, PATH_LOOKS, PLAYER_LOOKS, SKILL_ICONS, SKILL_SCENES } from './design-looks';
+import { BUILDING_LOOKS, GRADE_LOOKS, PAGE_SCENES, PATH_LOOKS, PLAYER_LOOKS, SKILL_ICONS, SKILL_SCENES, TOWNSFOLK_LOOKS } from './design-looks';
 import { LOOKS } from './portrait-looks';
+import { TOWNSFOLK_MODELS } from '../src/world3d/people';
 import { writePromptFile } from './prompt-files';
 
 const RUN = import.meta.env.MODE === 'prompts';
@@ -161,6 +162,10 @@ describe('design looks', () => {
 
   it('have a written look for every member of the cast', () => {
     for (const c of COMPANIONS) expect(LOOKS[c.id], c.id).toBeDefined();
+  });
+
+  it('have a written look for every townsfolk model the walk asks for, and none it does not', () => {
+    expect(TOWNSFOLK_LOOKS.map((t) => t.id).sort()).toEqual([...TOWNSFOLK_MODELS].sort());
   });
 });
 
@@ -319,9 +324,9 @@ describe.skipIf(!RUN)('design prompts', () => {
       '5. SAVE it under the exact file name shown below, keep it under 6 MB, and run `npm run art`.',
       '   Tell Claude which ones you have added.',
       '',
-      'WHERE THINGS STAND: the game already takes the PLAYER models in (it walks the stand-in figure',
-      'until one exists). The cast, the buildings and the monsters are wired in as they arrive, one',
-      'kind at a time; until then the game draws its own. So start with the player.',
+      'WHERE THINGS STAND: the game takes in the player models, the cast, the buildings, the',
+      'monsters and the townsfolk, each used as soon as it is in art/models/ and `npm run art` has',
+      'shipped it; until then the game draws its own. Anything already made is left out of this list.',
       '',
       '',
       rule('='),
@@ -350,6 +355,11 @@ describe.skipIf(!RUN)('design prompts', () => {
     for (const { id, region } of monsters) {
       const m = MONSTERS[id];
       out.push('', rule('-'), `SAVE AS: art/models/monsters/${id}.glb`, `PICTURE FROM: art/monsters/${id}.png (attach it: "the same creature, as a 3D model reference")`, rule('-'), '', `"${m.name}", from the ${region}. ${m.description}`, 'The whole creature standing in a neutral pose on all its legs (or upright, if it walks upright), side-on three-quarter view, mouth closed, limbs apart from the body so they can move. If it floats or is made of flame or smoke, give it a solid core body the model can be built from.');
+    }
+    out.push('', '', rule('='), `PART 5 - THE TOWNSFOLK (${TOWNSFOLK_LOOKS.length})`, rule('='));
+    out.push('', 'The people of the towns, the keepers at the venues, the sect disciples and the gate guards.', 'One model each, used in every region. Save each picture as art/model-refs/townsfolk/<name>.png', '(the name shown after SAVE AS) and tell Claude: Claude makes and rigs the models.');
+    for (const t of TOWNSFOLK_LOOKS) {
+      out.push('', rule('-'), `SAVE AS: art/models/townsfolk/${t.id}.glb`, `PICTURE: art/model-refs/townsfolk/${t.id}.png`, rule('-'), '', `${t.name}.`, characterRef(t.look), 'Hands empty, nothing carried.');
     }
     writePromptFile('art/MODEL-PROMPTS.txt', out);
     expect(out.length).toBeGreaterThan(100);

@@ -108,6 +108,14 @@ export function castModelFor(castId: string): string | null {
   return CAST_MODELS[`../assets/models/cast/${castId}.glb`] ?? null;
 }
 
+/** The townsfolk's models, by model id (art/models/townsfolk/<id>.glb, src/world3d/people.ts). */
+const TOWNSFOLK_MODELS = import.meta.glob('../assets/models/townsfolk/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+
+/** Where a townsperson's model is fetched from, or null while it is unmade and they are drawn. */
+export function townsfolkModelFor(model: string): string | null {
+  return TOWNSFOLK_MODELS[`../assets/models/townsfolk/${model}.glb`] ?? null;
+}
+
 /** The beasts' models `npm run art` has shipped, by monster id (art/models/monsters/<id>.glb). */
 const MONSTER_MODELS = import.meta.glob('../assets/models/monsters/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
