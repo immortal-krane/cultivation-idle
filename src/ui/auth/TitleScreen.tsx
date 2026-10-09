@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { LEGAL_SECTIONS, OPERATOR, isPlaceholder, type LegalSection } from '../../data/legal';
+import { DISCORD_INVITE } from '../../data/links';
 import { session } from '../../platform/session';
 import { Modal } from '../components';
 import { Wordmark } from '../art/Art';
@@ -65,6 +66,12 @@ export function TitleScreen({ onEnter }: { onEnter: () => void }) {
           {import.meta.env.MODE !== 'itch' && (
             <a className="title-action title-link" href="/wiki/getting-started/">
               Beginner’s guide
+            </a>
+          )}
+          {/* The community, on the itch build too: a new tab, so the game stays where it was. */}
+          {DISCORD_INVITE && (
+            <a className="title-action title-link" href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer">
+              Join the Discord
             </a>
           )}
           <InstallButton />

@@ -1,3 +1,4 @@
+import { DISCORD_INVITE } from '../../data/links';
 import { useState } from 'react';
 import { playSfx } from '../../audio/engine';
 import { session } from '../../platform/session';
@@ -72,6 +73,22 @@ function AudioSection() {
         <button className="small" onClick={() => emitFx({ type: 'breakthrough', title: 'Foundation Establishment', subtitle: 'A preview of heaven’s notice' })}>
           Preview effect
         </button>
+      </div>
+    </section>
+  );
+}
+
+/** Where the players are: the Discord, for updates, help, bug reports and ideas. */
+function CommunitySection() {
+  if (!DISCORD_INVITE) return null;
+  return (
+    <section className="panel col">
+      <h3>Community</h3>
+      <span className="muted text-sm">Updates, help, bug reports and ideas. Many of the game's features started as a player's suggestion.</span>
+      <div className="row wrap">
+        <a className="button-link" href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer">
+          💬 Join the Discord
+        </a>
       </div>
     </section>
   );
@@ -233,6 +250,7 @@ export function SettingsPage() {
           <AccountSection />
           <AudioSection />
           <GuidanceSection />
+          <CommunitySection />
           <DataSection />
 
           {s.edited && (

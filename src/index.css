@@ -185,6 +185,18 @@ button.primary {
   border-color: var(--jade);
   border-image: var(--ui-button-jade) 40 fill / 7px stretch;
 }
+/* A link that leaves the game (the Discord), dressed as the primary button it stands among. */
+a.button-link {
+  display: inline-block;
+  font: inherit;
+  text-decoration: none;
+  color: #f3f7ee;
+  background: linear-gradient(180deg, #235a48, var(--jade-button));
+  border: 1px solid var(--jade);
+  border-radius: var(--radius);
+  border-image: var(--ui-button-jade) 40 fill / 7px stretch;
+  padding: 6px 14px;
+}
 button.danger {
   color: #fbe9dc;
   background: linear-gradient(180deg, #8c3027, #6e231c);
