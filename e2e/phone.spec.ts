@@ -12,7 +12,7 @@ test.describe.configure({ timeout: 120_000 });
 
 test.describe('walking on a phone', () => {
   test('the stick walks the figure, and letting go stops it', async ({ page }, info) => {
-    test.skip(info.project.name !== 'phone', 'a phone’s controls');
+    test.skip(!info.project.name.startsWith('phone'), 'a phone’s controls');
     await openWorld(page);
     await walk(page);
     const stick = page.getByRole('application', { name: /Walk: push the stick/ });
@@ -35,7 +35,7 @@ test.describe('walking on a phone', () => {
   });
 
   test('the buttons jump and strike, and the controls fold away, all passing the audit', async ({ page }, info) => {
-    test.skip(info.project.name !== 'phone', 'a phone’s controls');
+    test.skip(!info.project.name.startsWith('phone'), 'a phone’s controls');
     await openWorld(page);
     await walk(page);
     const swings = () => page.evaluate(() => (window as unknown as { __walker: { swings: number } }).__walker.swings);
@@ -71,7 +71,7 @@ test.describe('walking on a phone', () => {
   test('draws lighter on a phone, and the switch changes it', async ({ page }, info) => {
     await openWorld(page);
     await walk(page);
-    const phone = info.project.name === 'phone';
+    const phone = info.project.name.startsWith('phone');
     const controls = page.getByRole('complementary', { name: 'Controls' });
     if (phone) await controls.getByText('Controls', { exact: true }).click();
     const lighter = controls.getByRole('button', { name: /Lighter drawing/ });
