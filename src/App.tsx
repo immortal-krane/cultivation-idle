@@ -52,6 +52,7 @@ import { TimeWidget } from './ui/TimeWidget';
 import { NextGoal } from './ui/NextGoal';
 import { DailyFortune } from './ui/DailyFortune';
 import { MovedNotice } from './ui/MovedNotice';
+import { RaidWarning } from './ui/RaidWarning';
 import { useNotifyEvents } from './ui/useNotifyEvents';
 import { StoryWindow } from './ui/StoryWindow';
 import { currentBeat } from './engine/systems/story';
@@ -90,7 +91,7 @@ export type Page =
   | { id: 'seclusion' }
   | { id: 'lineage' }
   | { id: 'gu' }
-  | { id: 'ownSect' }
+  | { id: 'ownSect'; meet?: boolean }
   | { id: 'legacy' }
   | { id: 'achievements' }
   | { id: 'codex' }
@@ -387,6 +388,8 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         <DailyFortune />
         {/* Only on ascendant-dao.pages.dev: the game's own address is ascendantdao.com now. */}
         <MovedNotice />
+        {/* Raiders on the road to your sect (Roadmap stage 3): go down to the gate and meet them. */}
+        <RaidWarning onMeet={() => setPage({ id: 'ownSect', meet: true })} />
         {/* One paragraph, the first time you stand here, saying what this page is for. */}
         <PageIntro pageKey={pageKey(page)} />
         {/* Keyed on the page, so arriving somewhere replays the entrance below. See .page-enter. */}
@@ -407,7 +410,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         {page.id === 'seclusion' && <SeclusionPage />}
         {page.id === 'lineage' && <LineagePage />}
         {page.id === 'gu' && <GuPage />}
-        {page.id === 'ownSect' && <OwnSectPage />}
+        {page.id === 'ownSect' && <OwnSectPage meet={!!page.meet} onMet={() => setPage({ id: 'ownSect' })} />}
         {page.id === 'legacy' && <LegacyPage />}
         {page.id === 'achievements' && <AchievementsPage />}
         {page.id === 'codex' && <CodexPage />}

@@ -40,7 +40,15 @@ test.describe('a storm faced in person', () => {
     await storm.getByRole('button', { name: /Plant your array/ }).click();
     await expect(storm).toContainText('Your array stands');
     await storm.getByRole('button', { name: /Raise a treasure/ }).click();
-    await expect(storm).toContainText('held up for the next bolt');
+    // Held up, or already spent on a bolt that came at once (a slow machine's frames are long).
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const st = (window as unknown as { __game: { state: { storm: { raised: number | null; treasuresUsed: number[] } | null } } }).__game.state.storm;
+          return !!st && (st.raised !== null || st.treasuresUsed.length > 0);
+        }),
+      )
+      .toBe(true);
     // Nothing to go into or talk to with heaven overhead.
     await expect(page.locator('.walk-door')).toHaveCount(0);
 

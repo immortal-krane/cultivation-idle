@@ -325,8 +325,9 @@
 }
 
 /* Hunting (M19.6): what a strike would land on, under the vitals. */
+/* Under the corner map (top 64px, 150px tall), which otherwise covers it. */
 .walk-target {
-  top: calc(84px + env(safe-area-inset-top));
+  top: calc(226px + env(safe-area-inset-top));
   right: calc(18px + env(safe-area-inset-right));
   width: min(300px, calc(100vw - 32px));
   display: flex;
@@ -442,7 +443,7 @@
 .walk-mode:has(.walk-touch) .walk-top kbd,
 .walk-mode:has(.walk-touch) .walk-door kbd,
 .walk-mode:has(.walk-touch) .walk-target-keys { display: none; }
-.walk-mode:has(.walk-touch) .walk-target { top: calc(92px + env(safe-area-inset-top)); bottom: auto; right: calc(12px + env(safe-area-inset-right)); width: min(240px, 60vw); }
+.walk-mode:has(.walk-touch) .walk-target { top: calc(166px + env(safe-area-inset-top)); bottom: auto; right: calc(12px + env(safe-area-inset-right)); width: min(240px, 60vw); }
 
 /* The corner map (ExploreSheets.tsx, MiniMap): a round glance at the region, under the buttons. */
 .walk-minimap {

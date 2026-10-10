@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 30;
+export const SAVE_VERSION = 31;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -529,7 +529,30 @@ export interface OwnSectState {
   raidsLost: number;
   /** The last raid, kept so the player sees what happened. */
   lastRaid: { at: number; won: boolean; text: string } | null;
+  /** A raid on the road to the gate, to be met in person or left to the gate (systems/raid.ts). */
+  raid: IncomingRaid | null;
   log: { at: number; text: string }[];
+}
+
+/**
+ * A raiding party on its way (Roadmap stage 3). Its strength is rolled when it is sighted, so
+ * meeting it changes only how much of it reaches the gate, not how strong it was.
+ */
+export interface IncomingRaid {
+  /** The old sect that sent it. */
+  from: string;
+  /** Its strength against the gate, swing included. */
+  attack: number;
+  /** How many come up the road; each one cut down takes its share off the attack. */
+  party: number;
+  /** The rank its cultivators stand at: yours, when it was sighted. */
+  realm: number;
+  /** World seconds when it reaches the gate. Unmet by then, the gate meets it alone. */
+  dueAt: number;
+  /** Met in person: when the fight ends whatever happens (world seconds), or null if not met. */
+  endsAt: number | null;
+  /** Raiders cut down so far, and which (by place in the party), so none falls twice. */
+  cut: number[];
 }
 
 export interface AuctionLotState {
@@ -1017,6 +1040,7 @@ export function createInitialState(seed: number, now: number): GameState {
       raidsWon: 0,
       raidsLost: 0,
       lastRaid: null,
+      raid: null,
       log: [],
     },
     legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0 },

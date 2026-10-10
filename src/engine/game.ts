@@ -68,6 +68,7 @@ import { refineGu, releaseGu, tickGu } from './systems/gu';
 import { isTravelling, teleportTo, tickTravel, travelTo } from './systems/map';
 import { claimSecret, gatherSpot, reachLandmark } from './systems/explore';
 import { kill as huntKill, strike as huntStrike, struck as huntStruck, type HandBlow } from './systems/hunt';
+import { cutDown, leaveRaid, meetRaid, raidStrike, raidStruck } from './systems/raid';
 import { buyFromMarket, dine, drinkTea, sellJunk, sellToMarket, toggleJunk } from './systems/settlement';
 import { assaultVein, tickVeins, type AssaultResult } from './systems/veins';
 import type { StakeKind } from '../data/stele';
@@ -1055,6 +1056,41 @@ export class Game implements GameContext {
     if (r) this.save();
     this.commit();
     return r;
+  }
+
+  // ── A raid met at the gate (Roadmap stage 3, systems/raid.ts) ───
+  // As in the hunt, blows change the state without saving; a raider cut down, or the end, saves.
+  meetRaid(): boolean {
+    const ok = meetRaid(this);
+    if (ok) this.save();
+    this.commit();
+    return ok;
+  }
+
+  raidStrike(raider: number, burst = false): HandBlow | null {
+    const r = raidStrike(this, raider, burst);
+    this.commit();
+    return r;
+  }
+
+  raidStruck(raider: number): (HandBlow & { fell: boolean }) | null {
+    const r = raidStruck(this, raider);
+    if (r?.fell) this.save();
+    this.commit();
+    return r;
+  }
+
+  raidCut(raider: number): { stones: number; left: number } | null {
+    const r = cutDown(this, raider);
+    if (r) this.save();
+    this.commit();
+    return r;
+  }
+
+  leaveRaid(): void {
+    leaveRaid(this);
+    this.commit();
+    this.save();
   }
 
   // ── Spirit vein territory (docs/SPEC.md (M13) §5) ──────────────

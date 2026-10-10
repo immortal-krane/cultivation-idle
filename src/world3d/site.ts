@@ -720,6 +720,10 @@ const HALL_PLOTS: { id: string; kind: PieceKind; x: number; z: number; rot: numb
 /** Half the width of your sect's compound, as laid out. */
 const HOME_BASE = 30;
 export const HOME_RADIUS = HOME_BASE * BUILD_SCALE;
+/** Where raiders stand to fight the guards across the gate, just outside it (raiders.ts). */
+export const RAID_GATE_Z = (HOME_BASE - 2) * BUILD_SCALE + 3;
+/** Where raiders come up the road from: south of the gate, past the meadow. */
+export const RAID_ROAD_Z = HOME_RADIUS + 40;
 
 /**
  * The sect you founded, as a place to walk (Roadmap stage 3): its main hall, every hall you have
@@ -727,7 +731,7 @@ export const HOME_RADIUS = HOME_BASE * BUILD_SCALE;
  * wall and a gate with its name. A mountain of its own, out of the map: nothing to hunt or gather,
  * no roads out. Built from the state, so a hall raised shows the next time you walk it.
  */
-export function ownSectSite(state: { ownSect: { name: string; alignment: string; specialty: string; halls: Record<string, number> } }): Site {
+export function ownSectSite(state: { ownSect: { name: string; alignment: string; specialty: string; halls: Record<string, number>; raid?: unknown } }): Site {
   const sect = state.ownSect;
   const style = OWN_STYLE[sect.alignment as keyof typeof OWN_STYLE] ?? OWN_STYLE.neutral;
   const land = landFor(OWN_SECT_REGION);
@@ -783,7 +787,8 @@ export function ownSectSite(state: { ownSect: { name: string; alignment: string;
     pieces,
     solids: pieces.filter((p) => p.solid).map(footprint),
     places,
-    spawn: { x: 0, z: spawnZ, facing: FACE_NORTH },
+    // With raiders on the road (Roadmap stage 3) you come out of the gate facing down it, to meet them.
+    spawn: sect.raid ? { x: 0, z: RAID_GATE_Z + 3, facing: 0 } : { x: 0, z: spawnZ, facing: FACE_NORTH },
     route: [{ x: 0, z: spawnZ }, { x: 0, z: 0 }],
     waystones: [],
     landmarks: [],

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { inside } from './controller';
 import { ownSectPeople } from './people';
-import { HOME_RADIUS, OWN_SECT_REGION, ownSectSite } from './site';
+import { wound } from './herd';
+import { newRaidParty, sendHome, tickRaid } from './raiders';
+import { HOME_RADIUS, OWN_SECT_REGION, ownSectSite, RAID_GATE_Z, RAID_ROAD_Z } from './site';
 import { slopeAt } from './terrain';
 import { Walker } from './walker';
 
@@ -67,5 +69,76 @@ describe('your sect’s disciples', () => {
     const guard = people.npcs.find((n) => n.lines.some((l) => /gate/.test(l)))!;
     expect(guard.z).toBeGreaterThan(HOME_RADIUS * 0.7);
     expect(people.npcs.filter((n) => n.drilling).length).toBeGreaterThan(0);
+  });
+});
+
+describe('raiders at your gate', () => {
+  const withRaid = { ownSect: { ...sect({ discipleHall: 5, guardianFormation: 2 }, 24).ownSect, raid: {} } };
+
+  it('sets you down outside the gate facing down the road, and stands the gate to arms', () => {
+    const site = ownSectSite(withRaid);
+    expect(site.spawn.facing).toBe(0);
+    expect(site.spawn.z).toBeGreaterThan(RAID_GATE_Z);
+    expect(inside(site.spawn.x, site.spawn.z, site.solids, 0.4)).toBe(false);
+    const people = ownSectPeople(withRaid, site);
+    const guards = people.npcs.filter((n) => n.lines.some((l) => /gate/.test(l)));
+    expect(guards.length).toBeGreaterThan(0);
+    expect(guards.every((g) => g.drilling)).toBe(true);
+    // Nobody is out in the meadow the raiders come through; everybody stands somewhere reachable.
+    for (const n of people.npcs) {
+      expect(n.z, n.name).toBeLessThan(HOME_RADIUS);
+      expect(n.route, n.name).toBeUndefined();
+      expect(inside(n.x, n.z, site.solids, 0.3), n.name).toBe(false);
+    }
+  });
+
+  function party(n = 6) {
+    return newRaidParty({
+      party: n,
+      cut: [],
+      names: (i) => `Raider ${i}`,
+      hp: () => 100,
+      gate: { x: 0, z: RAID_GATE_Z },
+      road: { x: 0, z: RAID_ROAD_Z },
+      firstUid: 1,
+      seed: 7,
+    });
+  }
+
+  it('come up the road to the gate and fight the guards across it, if nobody stops them', () => {
+    const p = party();
+    let swings = 0;
+    for (let t = 0; t < 40; t += 1 / 30) swings += tickRaid(p, 1 / 30, null).length;
+    expect(swings).toBe(0);
+    for (const f of p.foes) {
+      expect(Math.hypot(f.x - p.slots[f.raider!].x, f.z - p.slots[f.raider!].z), f.name).toBeLessThan(0.5);
+      expect(f.size?.height).toBeLessThan(2.5);
+    }
+  });
+
+  it('turn on you when you come near, and a swing you step out of misses', () => {
+    const p = party();
+    const me = { x: 0, z: RAID_ROAD_Z - 6 };
+    const events: ReturnType<typeof tickRaid> = [];
+    for (let t = 0; t < 6; t += 1 / 30) events.push(...tickRaid(p, 1 / 30, me));
+    expect(events.length).toBeGreaterThan(0);
+    expect(events.every((e) => e.raider !== undefined && e.lands)).toBe(true);
+    // Step well away while one winds up: it comes down on nothing.
+    const winding = p.foes.find((f) => f.mode === 'windup') ?? p.foes[0];
+    winding.mode = 'windup';
+    winding.timer = 0.01;
+    const far = { x: winding.x + 10, z: winding.z };
+    const missed = tickRaid(p, 1 / 30, far).filter((e) => e.uid === winding.uid);
+    expect(missed).toEqual([expect.objectContaining({ lands: false })]);
+  });
+
+  it('those cut down stay down, and when the raid is over the rest go back down the road', () => {
+    const p = party();
+    wound(p.foes[0], 1000);
+    for (let t = 0; t < 30; t += 1 / 30) tickRaid(p, 1 / 30, null);
+    expect(p.foes[0].mode).toBe('dead');
+    sendHome(p);
+    for (let t = 0; t < 60; t += 1 / 30) tickRaid(p, 1 / 30, null);
+    expect(p.foes.every((f) => f.mode === 'dead')).toBe(true);
   });
 });

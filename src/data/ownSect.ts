@@ -232,6 +232,22 @@ export function gateStrength(formationLevel: number, guards: number): number {
   return Math.round((formationLevel * 90 + guards) * (1 + formationLevel * 0.15));
 }
 
+/**
+ * A raid met in person (Roadmap stage 3). One sighted on the road reaches the gate a day later,
+ * four minutes, which is the time there is to go and meet it; unmet by then, or sighted while you
+ * were away or sealed in, the gate meets it alone as it always has.
+ */
+export const RAID_WARNING_DAYS = 1;
+/** The longest a raid met in person lasts, in seconds, before the gate settles what is left of it. */
+export const RAID_FIGHT_SEC = 300;
+/** How many come up the road: five against a Minor Sect, one more for each tier above. */
+export function raidParty(rep: number): number {
+  return Math.min(8, 4 + reputationTier(rep).index);
+}
+/** Loyalty each disciple gains when the gate holds: more when they saw their master at it. */
+export const RAID_HELD_LOYALTY = 3;
+export const RAID_HELD_IN_PERSON_LOYALTY = 6;
+
 /** Days between raids. A bigger name is hit more often. */
 export function raidIntervalDays(rep: number): number {
   return Math.max(6, 24 - reputationTier(rep).index * 4);

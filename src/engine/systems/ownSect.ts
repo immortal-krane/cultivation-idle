@@ -16,22 +16,26 @@ import {
   hallUpgradeCost,
   hallUpgradeInputs,
   MAX_HALL_LEVEL,
+  RAID_HELD_IN_PERSON_LOYALTY,
+  RAID_HELD_LOYALTY,
   raidIntervalDays,
+  raidParty,
   raidPower,
   RAID_SWING,
+  RAID_WARNING_DAYS,
   RECRUIT_GRADE_WEIGHTS,
   recruitIntervalDays,
   reputationTier,
   SPECIALTY_BY_ID,
   type Duty,
 } from '../../data/ownSect';
-import type { Alignment } from '../../data/sects';
+import { SECTS, type Alignment } from '../../data/sects';
 import type { Modifier, RootGrade } from '../../data/types';
 import { DAY_REAL_SEC } from '../../data/time';
 import { chance, nextFloat, randInt, weightedPick } from '../rng';
-import type { DiscipleState, GameContext, GameState } from '../state';
+import type { DiscipleState, GameContext, GameState, IncomingRaid } from '../state';
 import { addItem, haveForCost, payCost } from './inventory';
-import { noteMissed } from './seclusion';
+import { inSeclusion, noteMissed } from './seclusion';
 
 // Founding your own sect. See docs/SPEC.md (M9) §2.
 
@@ -242,8 +246,12 @@ function addPending(state: GameState, itemId: string, qty: number): void {
   state.ownSect.pending.items[itemId] = (state.ownSect.pending.items[itemId] ?? 0) + qty;
 }
 
-/** One in-game day of sect life: disciples grow, duties pay, recruits arrive, raids land. */
-function runDay(ctx: GameContext, now: number): void {
+/**
+ * One in-game day of sect life: disciples grow, duties pay, recruits arrive, raids land. `today` is
+ * true for the day it is now, rather than a day being caught up on: only a raid that comes today
+ * can be seen on the road and met.
+ */
+function runDay(ctx: GameContext, now: number, today = false): void {
   const s = ctx.state;
   const sect = s.ownSect;
 
@@ -313,7 +321,14 @@ function runDay(ctx: GameContext, now: number): void {
     sect.raidDays++;
     if (sect.raidDays >= raidIntervalDays(sect.reputation)) {
       sect.raidDays = 0;
-      resolveRaid(ctx, now);
+      // One still on the road meets the gate before the next sets out.
+      if (sect.raid) settleRaid(ctx, now);
+      const raid = rollRaid(s);
+      // Sealed in, you cannot go and meet it; on a day already past, it has come and gone.
+      if (today && !inSeclusion(s)) {
+        sect.raid = raid;
+        ctx.log(`⚔️ Raiders from the ${raid.from} are on the road to ${sect.name}.`, 'warning');
+      } else resolveRaid(ctx, now, raid);
     }
   }
 
@@ -328,19 +343,55 @@ export function sectDefence(state: GameState): number {
   return gateStrength(hallLevel(state, 'guardianFormation'), guards);
 }
 
-function resolveRaid(ctx: GameContext, now: number): void {
+/** A raid sets out: who sent it, how hard it will hit, and how many come. */
+function rollRaid(s: GameState): IncomingRaid {
+  const sect = s.ownSect;
+  const attack = raidPower(sect.reputation) * (1 - RAID_SWING + nextFloat(s.rng) * RAID_SWING * 2);
+  return {
+    from: SECTS[randInt(s.rng, 0, SECTS.length - 1)].name,
+    attack,
+    party: raidParty(sect.reputation),
+    realm: s.player.realm,
+    dueAt: s.time.worldSec + RAID_WARNING_DAYS * DAY_REAL_SEC,
+    endsAt: null,
+    cut: [],
+  };
+}
+
+/** What is left of a raid to break the gate: a share off it for every raider cut down. */
+export function raidLeft(raid: IncomingRaid): number {
+  return raid.attack * Math.max(0, 1 - raid.cut.length / raid.party);
+}
+
+/** The raid on the road meets the gate now, with you or without you, and is over. */
+export function settleRaid(ctx: GameContext, now: number): void {
+  const raid = ctx.state.ownSect.raid;
+  if (!raid) return;
+  ctx.state.ownSect.raid = null;
+  resolveRaid(ctx, now, raid);
+  ctx.invalidate();
+}
+
+function resolveRaid(ctx: GameContext, now: number, raid: IncomingRaid): void {
   const s = ctx.state;
   const sect = s.ownSect;
   const defence = sectDefence(s);
-  const attack = raidPower(sect.reputation) * (1 - RAID_SWING + nextFloat(s.rng) * RAID_SWING * 2);
+  const attack = raidLeft(raid);
+  const met = raid.endsAt !== null;
+  const cut = raid.cut.length;
+  const yours = met ? `You meet the ${raid.from}'s raiders at the gate and cut down ${cut === raid.party ? 'every one of them' : `${cut} of ${raid.party}`}. ` : '';
 
   if (defence >= attack) {
     sect.raidsWon++;
-    // Holding the gate together is what a sect is for. It wins back some of what a lost raid costs.
-    for (const d of sect.disciples) d.loyalty = Math.min(100, d.loyalty + 3);
-    const spoils = Math.round(attack * 6);
+    // Holding the gate together is what a sect is for. It wins back some of what a lost raid costs,
+    // and more when they saw their sect master at it.
+    const loyalty = met ? RAID_HELD_IN_PERSON_LOYALTY : RAID_HELD_LOYALTY;
+    for (const d of sect.disciples) d.loyalty = Math.min(100, d.loyalty + loyalty);
+    const spoils = Math.round(raid.attack * 6);
     sect.pending.stones += spoils;
-    const text = `A raiding party is turned back at the gate. The sect takes ${spoils.toLocaleString()} spirit stones from what they dropped.`;
+    const text = met
+      ? `${yours}${cut === raid.party ? '' : 'The guards turn back the rest. '}The sect takes ${spoils.toLocaleString()} spirit stones from what they dropped.`
+      : `A raiding party is turned back at the gate. The sect takes ${spoils.toLocaleString()} spirit stones from what they dropped.`;
     sect.lastRaid = { at: now, won: true, text };
     noteMissed(s, `${sect.name} turned back a raid while you were sealed in.`);
     pushLog(ctx, text);
@@ -358,7 +409,7 @@ function resolveRaid(ctx: GameContext, now: number): void {
     }
     for (const d of sect.disciples) d.loyalty = Math.max(0, d.loyalty - 8);
     const text =
-      `The gate is broken. ${lostStones.toLocaleString()} spirit stones are carried off` +
+      `${met ? `${yours}The rest break through. ` : 'The gate is broken. '}${lostStones.toLocaleString()} spirit stones are carried off` +
       (lostName ? `, and ${lostName} does not survive the night.` : '.');
     sect.lastRaid = { at: now, won: false, text };
     noteMissed(s, `${sect.name} was raided while you were sealed in.`);
@@ -374,6 +425,9 @@ export function tickOwnSect(ctx: GameContext, now: number): void {
   const today = dayIndex(s);
   // A save from before the sect existed starts counting from now, not from the world's first day.
   // Day 0 is a real day, so the sentinel is -1 rather than 0.
+  // A raid on the road reaches the gate when it is due; one met in person ends when its time is up.
+  const raid = s.ownSect.raid;
+  if (raid && s.time.worldSec >= (raid.endsAt ?? raid.dueAt)) settleRaid(ctx, now);
   if (s.ownSect.incomeDay < 0 || s.ownSect.incomeDay > today) {
     s.ownSect.incomeDay = today;
     return;
@@ -381,7 +435,7 @@ export function tickOwnSect(ctx: GameContext, now: number): void {
   let owed = today - s.ownSect.incomeDay;
   if (owed <= 0) return;
   if (owed > MAX_CATCHUP_DAYS) owed = MAX_CATCHUP_DAYS;
-  for (let i = 0; i < owed; i++) runDay(ctx, now);
+  for (let i = 0; i < owed; i++) runDay(ctx, now, i === owed - 1);
   s.ownSect.incomeDay = today;
   ctx.invalidate();
 }

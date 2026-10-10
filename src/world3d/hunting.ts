@@ -2,6 +2,7 @@ import { MONSTERS } from '../data/combat';
 import { BURST, HUNTING_GROUND_BY_ID, STRIKE_REACH, STRIKE_SEC } from '../data/hunt';
 import type { HandBlow } from '../engine/systems/hunt';
 import { calm, foeInReach, newHerd, tickHerd, wound, type Foe, type Herd, type HerdEvent } from './herd';
+import { sendHome, tickRaid, type RaidParty } from './raiders';
 import type { Site } from './site';
 
 /**
@@ -32,12 +33,22 @@ export function foeSize(monsterId: string, king: boolean): { height: number; rad
   return { height, radius: height * 0.26 };
 }
 
+/** A foe's height and room: its own if it has them (a raider), else its kind's. */
+export function sizeOf(f: Foe): { height: number; radius: number } {
+  return f.size ?? foeSize(f.monsterId, f.king);
+}
+
 function seedOf(s: string): number {
   return [...s].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619), 2166136261) | 0;
 }
 
 export class HuntField {
   readonly herds: Herd[];
+  /** A raiding party at your sect's gate (raiders.ts), while there is one. */
+  party: RaidParty | null = null;
+  /** Asked every step while a party is here: is the raid over (in the engine)? Then they go. */
+  raidOver: () => boolean = () => false;
+  private readonly blocked?: (x: number, z: number) => boolean;
   floats: Float[] = [];
   clock = 0;
   private strikeAt = 0;
@@ -47,6 +58,22 @@ export class HuntField {
   constructor(site: Site, blocked?: (x: number, z: number) => boolean) {
     // Each herd numbers its foes from its own million, so no two in the region share a number.
     this.herds = site.grounds.map((g, i) => newHerd(HUNTING_GROUND_BY_ID[g.id], g, seedOf(g.id), blocked, i * 1_000_000 + 1));
+    this.blocked = blocked;
+  }
+
+  /** A raiding party comes up the road, to stay until `over` says the raid is done. */
+  bringRaid(party: RaidParty, over: () => boolean): void {
+    this.party = party;
+    this.raidOver = over;
+  }
+
+  /** Everything that can be fought here: the herds' and the raiders'. */
+  get foes(): Foe[] {
+    return [...this.herds.flatMap((h) => h.foes), ...(this.party?.foes ?? [])];
+  }
+
+  private get bands(): { foes: Foe[] }[] {
+    return this.party ? [...this.herds, this.party] : this.herds;
   }
 
   /** Moves the herds and the numbers on. `me` is null while you are not there to be hunted. */
@@ -54,17 +81,21 @@ export class HuntField {
     this.clock += dt;
     for (const f of this.floats) f.age += dt;
     this.floats = this.floats.filter((f) => f.age < FLOAT_SEC);
-    return this.herds.flatMap((h) => tickHerd(h, dt, me));
+    const events = this.herds.flatMap((h) => tickHerd(h, dt, me));
+    if (this.party) {
+      if (!this.party.leaving && this.raidOver()) sendHome(this.party);
+      events.push(...tickRaid(this.party, dt, me, this.blocked));
+    }
+    return events;
   }
 
   /** What a strike from `me` would land on: the nearest live foe in reach, allowing for its size. */
   target(me: { x: number; z: number }): Foe | null {
-    return foeInReach(this.herds, me, STRIKE_REACH + 0.8);
+    return foeInReach(this.bands, me, STRIKE_REACH + 0.8);
   }
 
   foe(uid: number): Foe | undefined {
-    for (const h of this.herds) for (const f of h.foes) if (f.uid === uid) return f;
-    return undefined;
+    return this.foes.find((f) => f.uid === uid);
   }
 
   /** Seconds until a strike (or a burst) can be struck again: 0 if now. */
@@ -79,7 +110,7 @@ export class HuntField {
   dealt(foe: Foe, blow: HandBlow, burst: boolean): boolean {
     this.strikeAt = this.clock + STRIKE_SEC;
     if (burst) this.burstAt = this.clock + BURST.cooldownSec;
-    const { height } = foeSize(foe.monsterId, foe.king);
+    const { height } = sizeOf(foe);
     this.float(blow.hit ? String(blow.amount) : 'miss', blow.hit ? (blow.crit ? 'crit' : 'dealt') : 'miss', foe.x, height + 0.3, foe.z);
     if (!blow.hit) return false;
     wound(foe, blow.amount);
@@ -100,11 +131,12 @@ export class HuntField {
   /** Where the live foes stand, and how much room each takes, for walking round them. */
   /** Whether anything is coming for you, winding up at you or catching its breath beside you. */
   threatened(): boolean {
-    return this.herds.some((h) => h.foes.some((f) => f.mode === 'chase' || f.mode === 'windup' || f.mode === 'recover'));
+    // A raider catching their breath between blows at the guards is not coming for you.
+    return this.foes.some((f) => f.mode === 'chase' || f.mode === 'windup' || (f.mode === 'recover' && (f.raider === undefined || f.provoked)));
   }
 
   bodies(): { x: number; z: number; r: number }[] {
-    return this.herds.flatMap((h) => h.foes.filter((f) => f.mode !== 'dead').map((f) => ({ x: f.x, z: f.z, r: foeSize(f.monsterId, f.king).radius })));
+    return this.foes.filter((f) => f.mode !== 'dead').map((f) => ({ x: f.x, z: f.z, r: sizeOf(f).radius }));
   }
 
   private float(text: string, kind: Float['kind'], x: number, y: number, z: number) {

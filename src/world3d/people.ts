@@ -518,6 +518,19 @@ export function peopleFor(site: Site): People {
 // ── The sect you founded (Roadmap stage 3) ───────────────────────────────────────────────────────
 
 /** What a disciple of your own sect says to their sect master, by what they are doing. */
+/** What they say with raiders on the road. */
+const RAID_LINES: Record<string, string[]> = {
+  guarding: [
+    'Raiders on the road, Sect Master. Nothing comes through this gate while we stand.',
+    'Let them come. The formation is awake.',
+    'Take the ones who come for you, Sect Master. We will hold the rest at the gate.',
+  ],
+  gathering: [
+    'We came in off the slopes when they were sighted.',
+    'I carry baskets, not a sword. Today I carry a sword.',
+  ],
+};
+
 const DUTY_LINES: Record<string, string[]> = {
   guarding: [
     'Nothing comes through this gate that you did not invite, Sect Master.',
@@ -553,14 +566,18 @@ const HOME_ROBE: Record<string, { robe: string; trim: string }> = {
  * gate, alchemists by the Alchemy Hall, gatherers out on the meadow before the gate, and those
  * cultivating drilling their forms in the courtyard. As many as there is room for at each.
  */
-export function ownSectPeople(state: { ownSect: { alignment: string; disciples: { uid: number; name: string; gender: 'male' | 'female'; duty: string }[] } }, _site: Site): People {
+export function ownSectPeople(state: { ownSect: { alignment: string; disciples: { uid: number; name: string; gender: 'male' | 'female'; duty: string }[]; raid?: unknown } }, _site: Site): People {
   const S = BUILD_SCALE;
   const robe = HOME_ROBE[state.ownSect.alignment] ?? HOME_ROBE.neutral;
   const gateZ = (30 - 4) * S;
+  // Raiders on the road (Roadmap stage 3): the guards stand to arms, and the gatherers have come in
+  // off the slopes to stand behind them.
+  const raid = !!state.ownSect.raid;
   const spots: Record<string, { x: number; z: number; facing: number; route?: { x: number; z: number }[] }[]> = {
     guarding: Array.from({ length: 8 }, (_, k) => ({ x: (k % 2 ? 1 : -1) * (5 + Math.floor(k / 2) * 2.2) * S, z: gateZ, facing: 0 })),
     alchemy: Array.from({ length: 6 }, (_, k) => ({ x: (9.5 + (k % 2) * 2) * S, z: (-3 + Math.floor(k / 2) * 3) * S, facing: Math.PI / 2 })),
     gathering: Array.from({ length: 6 }, (_, k) => {
+      if (raid) return { x: ((k % 3) - 1) * 2.6 * S, z: gateZ - (3 + Math.floor(k / 3) * 2) * S, facing: 0 };
       const z = HOME_RADIUS + 6 + (k % 3) * 2.5;
       const a = { x: -9 + (k % 2) * 2, z };
       const b = { x: 9 - (k % 2) * 2, z };
@@ -582,10 +599,10 @@ export function ownSectPeople(state: { ownSect: { alignment: string; disciples: 
       z: at.z,
       facing: at.facing,
       route: at.route,
-      drilling: d.duty === 'cultivating',
+      drilling: d.duty === 'cultivating' || (raid && (d.duty === 'guarding' || d.duty === 'gathering')),
       look: { robe: robe.robe, trim: robe.trim, hair: '#17181b', gender: d.gender },
       model: d.gender === 'female' ? 'discipleFemale' : 'discipleMale',
-      lines: DUTY_LINES[d.duty] ?? DUTY_LINES.cultivating,
+      lines: (raid && RAID_LINES[d.duty]) || (DUTY_LINES[d.duty] ?? DUTY_LINES.cultivating),
     });
   }
   return { npcs, props: [] };

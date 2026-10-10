@@ -8,7 +8,7 @@ import { NO_INK_LAYER } from './InkPass';
 import { monsterModelFor } from './playerModel';
 import { portraitTexture } from './portraits';
 import { playFor, useRiggedModel } from './riggedModel';
-import { FLOAT_SEC, foeSize, type Float, type HuntField } from './hunting';
+import { FLOAT_SEC, sizeOf, type Float, type HuntField } from './hunting';
 import type { Walker } from './walker';
 
 /**
@@ -70,7 +70,7 @@ function FoeFigure({ foe, walker, targeted, ramp }: { foe: Foe; walker: Walker; 
   const flash = useRef(0);
   const lastHp = useRef(foe.hp);
   const { camera } = useThree();
-  const size = foeSize(foe.monsterId, foe.king);
+  const size = sizeOf(foe);
   const texture = portraitTexture(foe.monsterId);
   const material = useRef<THREE.MeshBasicMaterial>(null);
 
@@ -286,7 +286,7 @@ export function HuntScene({ field, walker, ramp, active, targetUid, onSwing, onT
     const dt = Math.min(raw, 0.1);
     const me = walker.mover;
     for (const e of field.tick(dt, active ? me : null)) onSwing(e);
-    const now = field.herds.map((h) => h.foes.map((f) => f.uid).join(',')).join(';');
+    const now = field.foes.map((f) => f.uid).join(',');
     if (now !== cast.current) {
       cast.current = now;
       redraw((n) => n + 1);
@@ -303,7 +303,7 @@ export function HuntScene({ field, walker, ramp, active, targetUid, onSwing, onT
   });
   return (
     <>
-      {field.herds.flatMap((h) => h.foes.map((f) => <FoeFigure key={f.uid} foe={f} walker={walker} targeted={f.uid === targetUid} ramp={ramp} />))}
+      {field.foes.map((f) => <FoeFigure key={f.uid} foe={f} walker={walker} targeted={f.uid === targetUid} ramp={ramp} />)}
       <Floats field={field} />
     </>
   );

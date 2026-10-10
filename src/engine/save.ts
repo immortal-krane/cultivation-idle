@@ -41,6 +41,11 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 30 -> 31: a raid met at the gate in person (systems/raid.ts). No raid was on the road.
+  30: (raw) => {
+    if (raw.ownSect) raw.ownSect.raid ??= null;
+    return raw;
+  },
   // 29 -> 30: an array planted and treasures raised in a storm faced in person. A storm saved mid-way
   // had neither.
   29: (raw) => {

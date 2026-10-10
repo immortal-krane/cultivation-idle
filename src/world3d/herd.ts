@@ -31,6 +31,12 @@ export interface Foe {
   goal: { x: number; z: number };
   /** Struck by you: it fights back, whatever it is. */
   provoked: boolean;
+  /** One of a raiding party at your sect's gate (raiders.ts): its place in the party. */
+  raider?: number;
+  /** Its own name, where it has one rather than its kind's. */
+  name?: string;
+  /** Its own size, where it is not its kind's (a raider is a person, not a beast of their rank). */
+  size?: { height: number; radius: number };
 }
 
 export interface Herd {
@@ -45,7 +51,7 @@ export interface Herd {
 }
 
 /** What happened this step that somebody else must act on. */
-export type HerdEvent = { kind: 'swing'; uid: number; monsterId: string; lands: boolean };
+export type HerdEvent = { kind: 'swing'; uid: number; monsterId: string; lands: boolean; raider?: number };
 
 const ROAM_SPEED = 1.4;
 const CHASE_SPEED = 3.9;
@@ -54,7 +60,7 @@ const FLEE_SPEED = 4.6;
 const LEASH = GROUND_RADIUS + 18;
 const LOSE_SIGHT = 26;
 /** A swing lands on anybody still this near when it comes down. */
-const LANDS_WITHIN = FOE_REACH + 0.4;
+export const LANDS_WITHIN = FOE_REACH + 0.4;
 
 function rand(h: Herd): number {
   // Mulberry32: small, seeded, and the same on every machine.
@@ -230,7 +236,7 @@ export function tickHerd(h: Herd, dt: number, me: { x: number; z: number } | nul
 }
 
 /** The live foe nearest you within `reach`, if any: the one a strike would land on. */
-export function foeInReach(h: Herd[] | Herd, me: { x: number; z: number }, reach: number): Foe | null {
+export function foeInReach(h: { foes: Foe[] }[] | { foes: Foe[] }, me: { x: number; z: number }, reach: number): Foe | null {
   let best: Foe | null = null;
   let bestD = reach;
   for (const herd of Array.isArray(h) ? h : [h]) {

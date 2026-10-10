@@ -9,6 +9,8 @@ import { SETTLEMENT_BY_REGION } from '../data/settlements';
 import { SKILL_ACTIONS } from '../data/skills';
 import { hasFoundLandmark, hasFoundSecret, spotBlocker, spotRegrowsIn } from '../engine/systems/explore';
 import { burstCost } from '../engine/systems/hunt';
+import { raidLeft, sectDefence } from '../engine/systems/ownSect';
+import { raiderDef, raidSecondsLeft } from '../engine/systems/raid';
 import { playerStats } from '../engine/stats';
 import { REGION_MAP } from '../data/map';
 import { currentRegionId, regionName } from '../engine/systems/map';
@@ -32,7 +34,8 @@ import type { Foe, HerdEvent } from './herd';
 import { HuntField } from './hunting';
 import { HuntScene } from './HuntScene';
 import { heightAt, WALK_RADIUS } from './terrain';
-import { OWN_SECT_REGION, ownSectSite, siteFor, type Door, type Place } from './site';
+import { OWN_SECT_REGION, ownSectSite, RAID_GATE_Z, RAID_ROAD_Z, siteFor, type Door, type Place } from './site';
+import { newRaidParty } from './raiders';
 import { followersOf } from './followers';
 import { beastModelFor } from './playerModel';
 import { mountFor, noMountReason } from './riding';
@@ -99,6 +102,12 @@ function findKey(f: Find | null): string {
   return f.kind === 'spot' ? `spot${f.spot.i}` : f.kind === 'secret' ? f.secret.id : `way${f.way.to}`;
 }
 
+/** Minutes and seconds, as a clock shows them. */
+function clock(sec: number): string {
+  const s = Math.ceil(sec);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
 export default function WalkMode({ onLeave, onGo, home = false }: {
   onLeave: () => void;
   onGo?: (page: 'sect' | 'martial') => void;
@@ -131,6 +140,24 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
         Math.hypot(x, z) > WALK_RADIUS - 2 || (!!site.land.lava && heightAt(site.land, x, z) < site.land.waterLevel + 0.1) || inWall(x, z, site.solids, 0.6),
       ),
   );
+  // A raid on the road to your gate (Roadmap stage 3): walking out to your sect is going down to meet
+  // it, and its party comes up the road. When the engine says it is over, they go.
+  const [raidFrom] = useState(() => (home ? s.ownSect.raid?.from ?? null : null));
+  useEffect(() => {
+    if (!home || field.party || !game.meetRaid()) return;
+    const r = game.state.ownSect.raid;
+    if (!r) return;
+    field.bringRaid(newRaidParty({
+      party: r.party,
+      cut: r.cut,
+      names: (i) => raiderDef(game, r, i).name,
+      hp: (i) => raiderDef(game, r, i).hp,
+      gate: { x: 0, z: RAID_GATE_Z },
+      road: { x: 0, z: RAID_ROAD_Z },
+      firstUid: 9_000_001,
+      seed: Math.floor(r.dueAt),
+    }), () => !game.state.ownSect.raid);
+  }, [home, game, field]);
   // For the end-to-end tests and for looking round a place while building it: the walker itself.
   useEffect(() => {
     if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') Object.assign(window, { __walker: walker, __people: people, __hunt: field });
@@ -176,7 +203,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   });
   const light = settings.lightWalk;
   const stats = playerStats(s, game.mods());
-  const [target, setTarget] = useState<{ uid: number; monsterId: string; hp: number; maxHp: number } | null>(null);
+  const [target, setTarget] = useState<{ uid: number; monsterId: string; hp: number; maxHp: number; name: string; rank: number } | null>(null);
   const targetRef = useRef<Foe | null>(null);
   const [fought, setFought] = useState<string | null>(null);
   // Said once, when the walk switches itself to the lighter drawing (smooth.ts).
@@ -209,8 +236,22 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   const toRaise = storm ? treasuresToRaise(s).length : 0;
   const [stormNote, setStormNote] = useState<string | null>(null);
   const [leaveArmed, setLeaveArmed] = useState(false);
-  // Walking away from a storm lets the rest strike in full: asked once, then done.
+  // The raid at the gate, while it is on, and what was said of it.
+  const raid = home ? s.ownSect.raid : null;
+  const raidOn = !!raid && raid.endsAt !== null;
+  const [raidNote, setRaidNote] = useState<string | null>(null);
+  // Walking away from a storm lets the rest strike in full: asked once, then done. Walking away from
+  // a raid leaves the rest of it to the gate: asked once, too.
   const leave = () => {
+    const r = game.state.ownSect.raid;
+    if (home && r && r.endsAt !== null) {
+      if (!leaveArmed) {
+        setLeaveArmed(true);
+        setRaidNote('Leave now and the gate meets the rest of them without you. Leave again to go.');
+        return;
+      }
+      game.leaveRaid();
+    }
     if (game.state.storm) {
       if (!leaveArmed) {
         setLeaveArmed(true);
@@ -259,7 +300,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
     if (!d) return;
     // Your own sect's main hall: through it is the sect's page, which is where you came from.
     if (d.home) {
-      onLeave();
+      leave();
       return;
     }
     // Stop where you stand: nothing is held while you are inside.
@@ -310,12 +351,19 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       walker.strike(null);
       return;
     }
-    const r = game.huntStrike(t.monsterId, burst);
+    const raider = t.raider;
+    const r = raider !== undefined ? game.raidStrike(raider, burst) : game.huntStrike(t.monsterId, burst);
     if (!r) {
       if (burst) setFought(`A burst needs ${burstCost(game)} qi.`);
       return;
     }
     walker.strike(t);
+    if (raider !== undefined) {
+      if (!field.dealt(t, r, burst)) return;
+      const got = game.raidCut(raider);
+      if (got) setFought(`${t.name ?? 'The raider'} falls: ${fmtInt(got.stones)} spirit stones.${got.left ? ` ${got.left} still stand.` : ''}`);
+      return;
+    }
     if (field.dealt(t, r, burst)) {
       const got = game.huntKill(t.monsterId);
       const name = MONSTERS[t.monsterId]?.name ?? 'It';
@@ -329,6 +377,16 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
     const me = walker.mover;
     if (!e.lands) {
       field.took(me, null, true);
+      return;
+    }
+    if (e.raider !== undefined) {
+      const r = game.raidStruck(e.raider);
+      if (!r) return;
+      field.took(me, r, false);
+      if (r.fell) {
+        walker.home();
+        setFought('The raiders drive you back from the gate. It meets the rest without you.');
+      }
       return;
     }
     const r = game.huntStruck(e.monsterId);
@@ -664,7 +722,18 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
                   onSwing={onSwing}
                   onTarget={(f) => {
                     targetRef.current = f;
-                    setTarget(f ? { uid: f.uid, monsterId: f.monsterId, hp: f.hp, maxHp: f.maxHp } : null);
+                    setTarget(
+                      f
+                        ? {
+                            uid: f.uid,
+                            monsterId: f.monsterId,
+                            hp: f.hp,
+                            maxHp: f.maxHp,
+                            name: f.name ?? MONSTERS[f.monsterId]?.name ?? '',
+                            rank: f.raider !== undefined ? (game.state.ownSect.raid?.realm ?? game.state.player.realm) : (MONSTERS[f.monsterId]?.realm ?? 0),
+                          }
+                        : null,
+                    );
                   }}
                 />
                 </>
@@ -758,14 +827,32 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
         </section>
       )}
 
+      {/* The raid at your gate: how many are down, the gate against what is left, and the time. */}
+      {raidFrom && (field.party || raid) && (
+        <section className="walk-hud walk-storm" aria-label="Raid at the gate">
+          <strong>
+            ⚔️ Raiders of the {raidFrom}
+            {raid ? ` · ${raid.cut.length} of ${raid.party} cut down` : ''}
+          </strong>
+          <span role="status">
+            {raidNote ??
+              (raidOn && raid
+                ? `Every one you cut down weakens the raid. What is left of it: ${fmtInt(raidLeft(raid))}, against a gate of ${fmtInt(sectDefence(s))}. ${clock(raidSecondsLeft(s))} before they storm it.`
+                : raid
+                  ? 'They are coming up the road.'
+                  : (s.ownSect.lastRaid?.text ?? ''))}
+          </span>
+        </section>
+      )}
+
       {/* What a strike would land on: its name, its rank, what it has left. */}
       {target && !busy && (
         <section className="walk-hud walk-target" aria-label="In reach">
           <div className="spread">
-            <strong>{MONSTERS[target.monsterId]?.name}</strong>
-            <span className="faint text-sm">{REALMS[MONSTERS[target.monsterId]?.realm ?? 0]?.name}</span>
+            <strong>{target.name}</strong>
+            <span className="faint text-sm">{REALMS[target.rank]?.name}</span>
           </div>
-          <Bar kind="hp" value={target.hp} max={target.maxHp} label={`${fmtInt(target.hp)} / ${fmtInt(target.maxHp)}`} ariaLabel={`${MONSTERS[target.monsterId]?.name} health`} />
+          <Bar kind="hp" value={target.hp} max={target.maxHp} label={`${fmtInt(target.hp)} / ${fmtInt(target.maxHp)}`} ariaLabel={`${target.name} health`} />
           <span className="walk-target-keys">
             <kbd>J</kbd> or click to strike · <kbd>K</kbd> to burst ({burstCost(game)} qi)
           </span>

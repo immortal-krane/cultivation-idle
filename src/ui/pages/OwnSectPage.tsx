@@ -36,9 +36,10 @@ import { assaultBlocker, holderName, isYours, sectMight, yourVeins } from '../..
 
 const WalkMode = lazy(() => import('../../world3d/WalkMode'));
 
-export function OwnSectPage() {
+/** `meet`: arrived from the raid warning, to go straight down to the gate (Roadmap stage 3). */
+export function OwnSectPage({ meet = false, onMet }: { meet?: boolean; onMet?: () => void } = {}) {
   const game = useGame();
-  return game.state.ownSect.founded ? <RunSect /> : <FoundSect />;
+  return game.state.ownSect.founded ? <RunSect meet={meet} onMet={onMet} /> : <FoundSect />;
 }
 
 // ── Founding ─────────────────────────────────────────────────────────
@@ -158,7 +159,13 @@ function RaidOutlook() {
         {gate.toLocaleString()}, against raids of {low.toLocaleString()} to {high.toLocaleString()}: {verdict}
       </span>
       <span>Next raid</span>
-      <span>in {Math.max(0, raidIntervalDays(sect.reputation) - sect.raidDays)} days</span>
+      <span>
+        {sect.raid
+          ? sect.raid.endsAt === null
+            ? `On the road now, from the ${sect.raid.from}`
+            : `At the gate now, from the ${sect.raid.from}`
+          : `in ${Math.max(0, raidIntervalDays(sect.reputation) - sect.raidDays)} days`}
+      </span>
     </>
   );
 }
@@ -167,14 +174,15 @@ function RaidOutlook() {
 
 type Tab = 'halls' | 'disciples' | 'veins' | 'chronicle';
 
-function RunSect() {
+function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
   const game = useGame();
   const s = game.state;
   const sect = s.ownSect;
   const tier = reputationTier(sect.reputation);
   const [tab, setTab] = useState<Tab>('halls');
   const walkOn = useSettings().walking;
-  const [walking, setWalking] = useState(false);
+  const [walked, setWalked] = useState(false);
+  const walking = walked || meet;
   const pendingItems = Object.entries(sect.pending.items);
   const hasPending = sect.pending.stones > 0 || pendingItems.length > 0;
 
@@ -187,14 +195,20 @@ function RunSect() {
       >
         {/* Your sect as a place (Roadmap stage 3): its halls standing, its disciples at their duties. */}
         {walkOn && (
-          <button onClick={() => setWalking(true)}>
-            🏯 Walk your sect
+          <button onClick={() => setWalked(true)}>
+            {sect.raid && sect.raid.endsAt === null ? '⚔️ Meet the raiders at the gate' : '🏯 Walk your sect'}
           </button>
         )}
       </PageHeader>
       {walking && walkOn && (
         <Suspense fallback={<div className="walk-loading" role="status">Walking up to {sect.name}…</div>}>
-          <WalkMode home onLeave={() => setWalking(false)} />
+          <WalkMode
+            home
+            onLeave={() => {
+              setWalked(false);
+              onMet?.();
+            }}
+          />
         </Suspense>
       )}
 

@@ -1952,7 +1952,8 @@ for ever and a full sect drew raids no gate could hold: a player with the format
 six Spirit Severing guards lost every one, and the loyalty each loss costs drained the sect. Now the
 formation alone holds through Great Sect, and at its height with about a third of a full sect
 guarding it holds any raid. A held raid gives every disciple 3 loyalty. The sect page shows the gate
-against the raids' range and the days to the next one.
+against the raids' range and the days to the next one. A raid can also be met at the gate in person
+(see "Your sect, in person: raids at the gate").
 
 ---
 
@@ -3732,8 +3733,41 @@ the map: no roads out, nothing to hunt or gather, no teleportation array.
   cultivating drilling in rows in the courtyard, each with a few lines for their sect master.
 - **Through the main hall's door** is the sect's own page, which is where you came from.
 
-To follow: raids met at the gate in person, and the sect's disciples with faces, stories and
-errands; then the players' sect ideas (tournaments by rank, alliances and wars, named NPC elders).
+To follow: the sect's disciples with faces, stories and errands; then the players' sect ideas
+(tournaments by rank, alliances and wars, named NPC elders).
+
+## Your sect, in person: raids at the gate (2026-10-10)
+
+Roadmap stage 3, part two. A raid can be met at the gate in person (`systems/raid.ts`, the
+raiders' movement `world3d/raiders.ts`, save version 31: `ownSect.raid`).
+
+- **Seen on the road.** A raid that comes on the day it is now (not one caught up on after time
+  away, and not while you are sealed in) is sighted rather than resolved: `IncomingRaid` holds who
+  sent it (one of the six old sects), its strength (rolled then, swing included), how many come
+  (`raidParty`: five against a Minor Sect, one more a tier, eight at most) and when it reaches the
+  gate, a day later (four minutes). A banner on every page (`ui/RaidWarning.tsx`, only with walking
+  on) says so, with the time left and the gate against the raid, and **Meet them at the gate**
+  opens the walk of your sect. Unmet when it arrives, the gate meets it alone as before.
+- **The fight.** Walking out to a sect with a raid on the road is meeting it: you come out of the
+  gate facing down the road, the guards stand to arms, the gatherers come in behind them, and the
+  party comes up the road two abreast, the elder leading it at the back. Near you, they turn on
+  you, each to their own side, wind up and swing, and a swing you have stepped out of misses, as
+  in the hunt. The rest reach the gate and fight the guards across it. The fight lasts at most
+  `RAID_FIGHT_SEC` (five minutes).
+- **Matched to you.** Raiders are measured against you as you stand (`raiderDef`): each takes
+  about 15 seconds of your own strikes to cut down (the elder 35), and a blow that lands takes
+  about 2.5% of your vitality (the elder's 5%). So the fight is a fight at every rank and for any
+  build, a full party is two to four minutes of fighting, and several at once are worth stepping
+  away from. What each carries is what a monster of your rank does: half of it for a disciple,
+  twice it for the elder (experience and stones, no items).
+- **You tip the balance.** Every raider cut down takes an equal share off the raid's strength
+  (`raidLeft`). When the fight ends (all of them down, you driven off, you leave, or the time is
+  up, even with the game closed) what is left meets the gate, which holds or breaks by the usual
+  rule. All of them down always holds. Held with you there, every disciple gains 6 loyalty rather
+  than 3, and the account says how many you cut down. Leaving mid-fight is asked once.
+
+The target panel in every walk now sits under the corner map instead of beneath it, where the map
+covered it.
 
 ## Formations and treasures raised against the sky (2026-10-10)
 
