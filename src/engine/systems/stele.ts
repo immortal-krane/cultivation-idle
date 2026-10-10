@@ -84,6 +84,24 @@ function takePlace(ctx: GameContext, winner: string, loser: string): void {
   ctx.state.stele.order = [...order];
 }
 
+/**
+ * The Butcher of Reedmoor's favour (data/lineage.ts): the rival standing just above you on the slab is
+ * set back as if broken in a life-and-death duel, and drops below you. Nobody can say who did it, so
+ * it costs you no karma. Returns their name, or null if nobody stands above you.
+ */
+export function aNameOffTheList(ctx: GameContext): string | null {
+  const s = ctx.state;
+  const order = ensureOrder(ctx);
+  const above = order[order.indexOf('you') - 1];
+  const rec = above ? s.rivals[above] : undefined;
+  if (!above || !rec || !RIVAL_BY_ID[above]) return null;
+  rec.setback += SETBACK_FRACTION;
+  rec.brokenUntilDay = dayIndex(s) + BROKEN_DAYS;
+  takePlace(ctx, 'you', above);
+  ctx.invalidate();
+  return RIVAL_BY_ID[above].name;
+}
+
 /** The slab, top first, with you cut into it alongside everyone else. */
 export function stele(state: GameState): SteleEntry[] {
   return steleOrder(state).map((id, i) => {

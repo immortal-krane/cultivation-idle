@@ -18,6 +18,7 @@ import { tradeWithFriend } from './systems/friendship';
 import { chooseBeat, dismissBeat, rollOrigin, storyForExistingSave, tickStory } from './systems/story';
 import { awakenByWeapon, isPathAwakened, learnAllReachedArts, learnReachedArts, newCombatState, startDungeon, tickCombat } from './systems/combat';
 import { attemptBreakthrough, finishStorm, stormBolt, tickCultivation, type BreakthroughOutcome } from './systems/cultivation';
+import { favourAtOnce } from './systems/favours';
 import { attemptDaoBreakthrough, attemptUniqueBreakthrough, takeUniqueDao, tickContemplation, tickDaos, tickUniqueComprehension, uniqueDaoDef } from './systems/dao';
 import { attemptBreach, cancelAssault, startAssault } from './systems/gates';
 import { dismissOpportunity, expireOpportunities, resolveOpportunity, tickOpportunities, type OpportunityResult } from './systems/opportunities';
@@ -204,6 +205,13 @@ export class Game implements GameContext {
       learnAllReachedArts(game);
       // A save from before the story: an origin, and what is already behind it.
       if (!state.story.origin) state.story = storyForExistingSave(state);
+      // A favour that acts at once, called before it did anything (it was marked and never read):
+      // honoured now, so the player who asked what Elder Ku's favour did gets what it said.
+      const masterId = state.lineage.masterId;
+      if (state.lineage.favourArmed && masterId && (masterId === 'nineStarArchivist' || masterId === 'reedmoorButcher')) {
+        const done = favourAtOnce(game, masterId);
+        if (done) game.log(`The favour you called in is kept at last. ${done}`, 'realm');
+      }
       // A storm faced in person and left behind (the game closed under it) strikes out in full.
       if (state.storm) {
         game.log('The storm you left was still waiting. Its last bolts strike in full.', 'warning');

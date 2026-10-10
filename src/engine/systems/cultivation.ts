@@ -1,4 +1,5 @@
 import { ITEMS } from '../../data/items';
+import { spendFavour } from './favours';
 import { MANUALS } from '../../data/manuals';
 import { CORE_GRADES, FOUNDATION_GRADES, gradeForScore, REALMS, SOUL_STRENGTHS, stageRequirement, realmTitle } from '../../data/realms';
 import { BREAKTHROUGH_PER_ROOT, GENERATES, OVERCOMES, rootPace, VARIANT_BASE } from '../../data/roots';
@@ -358,7 +359,9 @@ export function attemptBreakthrough(g: GameContext, pillIds: string[], inPerson 
   }
   addStat(s, 'breakthroughAttempts');
 
-  if (nextFloat(s.rng) >= preview.chance) {
+  // The Mistress of the Falling Star names the hour: this attempt cannot fail (systems/favours.ts).
+  const certain = spendFavour(g, 'fallingStarMistress', 'she named the hour, and it held.');
+  if (!certain && nextFloat(s.rng) >= preview.chance) {
     failBreakthrough(g);
     return { success: false, chance: preview.chance, tribulation: null };
   }

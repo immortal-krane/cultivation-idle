@@ -1,4 +1,5 @@
 import { RUINED_OUTPUT } from '../../data/crafting';
+import { spendFavour } from './favours';
 import { gradedItemId, isGraded, ITEMS } from '../../data/items';
 import { craftTimeMult, isQualitySkill, qualityTier, rollQuality, ruinChance } from './crafting';
 import { REALMS, realmTitle } from '../../data/realms';
@@ -115,7 +116,9 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
     for (const input of def.inputs) payCost(s, input.itemId, input.qty);
   }
   const luckMult = luckChanceMult(effectiveLuck(s, g.mods()));
-  const ruined = chance(s.rng, ruinChance(s, def));
+  // Grandmother Ye's furnace (systems/favours.ts): the next pill she refines for you cannot fail.
+  const herFurnace = def.skill === 'alchemy' && spendFavour(g, 'pillCrone', 'she refined it in her own furnace, and it came out whole.');
+  const ruined = !herFurnace && chance(s.rng, ruinChance(s, def));
   let xpMult = 1;
   if (ruined) {
     addItem(s, RUINED_OUTPUT, 1);

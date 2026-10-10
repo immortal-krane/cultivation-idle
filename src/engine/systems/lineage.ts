@@ -1,4 +1,5 @@
 import { DAOS } from '../../data/daos';
+import { favourAtOnce } from './favours';
 import { ITEMS } from '../../data/items';
 import {
   ABANDON_MASTER_DAO_HEART,
@@ -129,8 +130,11 @@ export function callFavour(ctx: GameContext): string | null {
   s.lineage.favourUsed = true;
   s.lineage.favourArmed = true;
   ctx.log(`You call in ${m.name}'s favour: ${m.favour.name}.`, 'realm');
+  // Some act at once (systems/favours.ts); the rest wait for what they name.
+  const done = favourAtOnce(ctx, m.id);
+  if (done) ctx.log(done, 'success');
   ctx.invalidate();
-  return m.favour.description;
+  return done ?? `${m.favour.description} It waits until then.`;
 }
 
 export function leaveMaster(ctx: GameContext): void {

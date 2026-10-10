@@ -1,4 +1,5 @@
 import { DEMONS, baseDifficulty, FAILURE_DAO_HEART, FAILURE_INJURY_SEC, resolveScore, SUCCESS_DAO_HEART, type DemonSource } from '../../data/heartDemon';
+import { spendFavour } from './favours';
 import { REALMS } from '../../data/realms';
 import type { GameContext, GameState, HeartDemonState } from '../state';
 
@@ -60,7 +61,9 @@ export function runTrial(ctx: GameContext, realmIndex: number): TrialReport {
   const demons = summonDemons(s);
   const difficulty = trialDifficulty(s);
   const resolve = trialResolve(s, ctx.mods().heartDemonResist);
-  const passed = resolve >= difficulty;
+  // The Monk Who Counts Stones' favour: faced with company, it is answered (systems/favours.ts).
+  const company = spendFavour(ctx, 'wanderingMonk', 'he sat beside you while your heart demon spoke, and it had nothing to say.');
+  const passed = company || resolve >= difficulty;
   const realmName = REALMS[realmIndex]?.name ?? 'the next realm';
 
   if (passed) {

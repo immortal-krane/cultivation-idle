@@ -33,8 +33,8 @@ export interface MasterDef {
   gift: string | null;
   /** One line they say when guidance actually helps. */
   guidance: string;
-  /** The favour you may call in exactly once. */
-  favour: { name: string; description: string };
+  /** The favour you may call in exactly once: its words, and in plain terms what it does (systems/favours.ts). */
+  favour: { name: string; description: string; effect: string };
 }
 
 export const MASTERS: MasterDef[] = [
@@ -56,6 +56,7 @@ export const MASTERS: MasterDef[] = [
     favour: {
       name: 'One cut',
       description: 'He answers once, for one fight. Your next tribulation is met with his sword beside yours.',
+      effect: 'Every bolt of your next tribulation is 40% weaker.',
     },
   },
   {
@@ -76,6 +77,7 @@ export const MASTERS: MasterDef[] = [
     favour: {
       name: 'Her own furnace',
       description: 'She refines for you once. The next pill you attempt cannot fail.',
+      effect: 'Your next alchemy attempt cannot be ruined.',
     },
   },
   {
@@ -96,6 +98,7 @@ export const MASTERS: MasterDef[] = [
     favour: {
       name: 'He stands with you',
       description: 'Your next heart demon trial is faced with company. It counts for a great deal.',
+      effect: 'You pass your next heart demon, whatever it would have taken.',
     },
   },
 
@@ -123,6 +126,7 @@ export const MASTERS: MasterDef[] = [
     favour: {
       name: 'She holds the line',
       description: 'She answers once. Your next defeat is turned aside: you survive a fight you should not have.',
+      effect: 'The next time you would fall in a fight, you stand again with half your vitality.',
     },
   },
   {
@@ -143,6 +147,7 @@ export const MASTERS: MasterDef[] = [
     favour: {
       name: 'The vault opens',
       description: 'He signs you into the sealed shelves once. What you read there does not leave with you, but you do not need it to.',
+      effect: 'At once: up to three of the Daos you have begun are comprehended to their next breakthrough.',
     },
   },
   {
@@ -163,6 +168,7 @@ export const MASTERS: MasterDef[] = [
     favour: {
       name: 'A name off his list',
       description: 'He takes one contract on your behalf. Somebody who was going to be a problem stops being one.',
+      effect: 'At once: the rival just above you on the stele is broken and drops below you. No karma.',
     },
   },
   {
@@ -183,6 +189,7 @@ export const MASTERS: MasterDef[] = [
     favour: {
       name: 'He takes the bolt',
       description: 'Once, he stands in your tribulation in your place for one strike. He has done this before.',
+      effect: 'In your next tribulation, the one bolt that would drop you below a quarter of your vitality does nothing.',
     },
   },
   {
@@ -203,6 +210,7 @@ export const MASTERS: MasterDef[] = [
     favour: {
       name: 'One certainty',
       description: 'She names the hour. Your next breakthrough attempt cannot fail, and you will never be sure she did anything.',
+      effect: 'Your next breakthrough attempt succeeds, whatever its chance (a tribulation after it must still be survived).',
     },
   },
   {
@@ -223,6 +231,7 @@ export const MASTERS: MasterDef[] = [
     favour: {
       name: 'What is up there',
       description: 'They answer the question once, plainly. Your next ascension is attempted by somebody who knows what they are walking into.',
+      effect: 'Your next tribulation comes at heaven’s gentlest, and its heart demon is passed.',
     },
   },
 ];

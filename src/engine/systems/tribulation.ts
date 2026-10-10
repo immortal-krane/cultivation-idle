@@ -13,6 +13,7 @@ import { gainInsight } from './dao';
 import { healAmount as itemHealAmount, itemCount, removeItem } from './inventory';
 import { karmaHeartDemonBonus, karmaTribulationMult } from './karma';
 import { effectiveLuck, luckyRoll } from './luck';
+import { favourWaiting, HERMIT_CUT, MONK_SAVE_BELOW, spendFavour } from './favours';
 
 export const TALISMAN_ID = 'lightning_warding_talisman';
 export const TALISMAN_ABSORB = 0.4;
@@ -89,6 +90,12 @@ interface Setup {
   bolts: number;
   /** Share of each bolt your Dao companion takes. */
   companionAbsorb: number;
+  /** A master's favour waiting for this storm (systems/favours.ts): the Hermit's sword on every bolt,
+   * the Sky-Sealing Monk's one bolt, the One Who Came Back's gentlest storm, and company at the heart demon. */
+  hermitCut: number;
+  monkSave: boolean;
+  gentle: boolean;
+  heartCompany: boolean;
 }
 
 function setup(g: GameContext, targetRealm: number): Setup {
@@ -117,12 +124,16 @@ function setup(g: GameContext, targetRealm: number): Setup {
     power: trib.power * karmaTribulationMult(s.player.karma),
     bolts: trib.bolts,
     companionAbsorb: tribulationAbsorb(s),
+    hermitCut: favourWaiting(s, 'swordHermit') ? HERMIT_CUT : 0,
+    monkSave: favourWaiting(s, 'skySealingMonk'),
+    gentle: favourWaiting(s, 'theOneWhoReturned'),
+    heartCompany: favourWaiting(s, 'wanderingMonk') || favourWaiting(s, 'theOneWhoReturned'),
   };
 }
 
 /** A bolt's strength once everything you brought to meet it has taken its share, before talismans. */
 function boltDamage(st: Setup, i: number, wrath: number): number {
-  return st.power * st.rootMult * (1 + BOLT_GROWTH * i) * wrath * (1 - st.resist) * (1 - st.mitigation) * (1 - st.bodyAbsorb) * (1 - st.companionAbsorb);
+  return st.power * st.rootMult * (1 + BOLT_GROWTH * i) * wrath * (1 - st.resist) * (1 - st.mitigation) * (1 - st.bodyAbsorb) * (1 - st.companionAbsorb) * (1 - st.hermitCut);
 }
 
 /** Heaven's wrath for one storm, between WRATH_MIN and WRATH_MAX, lower with better luck. */
@@ -140,7 +151,8 @@ function simulateLightning(rng: RngState, st: Setup, wrath?: number) {
   let heals = st.heals;
   const bolts: BoltResult[] = [];
   const fixed = wrath !== undefined;
-  const storm = fixed ? wrath : rollWrath(rng, st.luck);
+  const storm = fixed ? wrath : st.gentle ? WRATH_MIN : rollWrath(rng, st.luck);
+  let monkUsed = false;
   for (let i = 0; i < st.bolts; i++) {
     const jitter = fixed ? 1 : 1 - BOLT_JITTER + 2 * BOLT_JITTER * nextFloat(rng);
     let damage = boltDamage(st, i, storm * jitter);
@@ -148,6 +160,11 @@ function simulateLightning(rng: RngState, st: Setup, wrath?: number) {
     if (talisman) {
       damage *= 1 - TALISMAN_ABSORB;
       talismans--;
+    }
+    // The Sky-Sealing Monk stands in the one bolt that would break you.
+    if (st.monkSave && !monkUsed && hp - damage < st.maxHp * MONK_SAVE_BELOW) {
+      damage = 0;
+      monkUsed = true;
     }
     hp -= damage;
     let healed = 0;
@@ -163,14 +180,15 @@ function simulateLightning(rng: RngState, st: Setup, wrath?: number) {
     bolts.push({ index: i, damage: Math.round(damage), talisman, healed: Math.round(healed), hpAfter: Math.max(0, Math.round(hp)) });
     if (hp <= 0) break;
   }
-  return { bolts, survived: hp > 0, talismansUsed: st.talismans - talismans, healsUsed: st.heals - heals };
+  return { bolts, survived: hp > 0, talismansUsed: st.talismans - talismans, healsUsed: st.heals - heals, monkUsed };
 }
 
-function heartDemonCheck(rng: RngState, state: GameState, luck: number, resistMod: number) {
+function heartDemonCheck(rng: RngState, state: GameState, luck: number, resistMod: number, company = false) {
   const c = state.circulation;
   const resolve = state.player.daoHeart * 0.6 + c.purity * 0.2 + luckyRoll(rng, luck) * 20 + resistMod;
   const demon = 35 + c.flaws * 8 + state.player.deviations * 4 + karmaHeartDemonBonus(state.player.karma) + nextFloat(rng) * 25;
-  return { resolve: Math.round(resolve), demon: Math.round(demon), passed: resolve >= demon };
+  // Faced with a master beside you (a favour), it is answered whatever it says.
+  return { resolve: Math.round(resolve), demon: Math.round(demon), passed: company || resolve >= demon };
 }
 
 /** The strongest storm (as a wrath multiplier) this preparation lives through, found by halving. */
@@ -227,7 +245,7 @@ export function estimateTribulation(g: GameContext, targetRealm: number, runs = 
     const sim = simulateLightning(rng, st);
     if (!sim.survived) continue;
     lightning++;
-    if (!trib.heartDemon || heartDemonCheck(rng, g.state, st.luck, g.mods().heartDemonResist).passed) overall++;
+    if (!trib.heartDemon || heartDemonCheck(rng, g.state, st.luck, g.mods().heartDemonResist, st.heartCompany).passed) overall++;
   }
   return { lightning: lightning / runs, overall: overall / runs };
 }
@@ -245,6 +263,7 @@ export function runTribulation(g: GameContext, targetRealm: number): Tribulation
     removeItem(s, st.healId, sim.healsUsed);
     p.toxicity += (ITEMS[st.healId].pill?.toxicity ?? 0) * sim.healsUsed;
   }
+  if (sim.monkUsed) spendFavour(g, 'skySealingMonk', 'he stood in the bolt that would have broken you, and took it.');
   return conclude(g, targetRealm, st, sim.bolts, sim.survived);
 }
 
@@ -279,6 +298,9 @@ function conclude(g: GameContext, targetRealm: number, st: Setup, bolts: BoltRes
     companion: st.companionAbsorb > 0 ? { name: partnerDef(s)!.name, absorbPct: st.companionAbsorb } : null,
   };
 
+  // The favours this storm was met with are spent, however it ended.
+  if (st.hermitCut) spendFavour(g, 'swordHermit', 'his sword met the lightning beside yours.');
+  spendFavour(g, 'theOneWhoReturned', 'you walked into heaven’s storm knowing what was in it.');
   if (!sim.survived) {
     failTribulation(g, `Bolt ${sim.bolts.length} of ${st.bolts} strikes you down.`);
     onPartnerTribulation(g, false);
@@ -288,7 +310,8 @@ function conclude(g: GameContext, targetRealm: number, st: Setup, bolts: BoltRes
 
   if (target.tribulation?.heartDemon) {
     g.log('The lightning fades, and your heart demon steps out of the silence.', 'warning');
-    report.heartDemon = heartDemonCheck(s.rng, s, st.luck, g.mods().heartDemonResist);
+    report.heartDemon = heartDemonCheck(s.rng, s, st.luck, g.mods().heartDemonResist, st.heartCompany);
+    spendFavour(g, 'wanderingMonk', 'he sat beside you while your heart demon spoke, and it had nothing to say.');
     if (!report.heartDemon.passed) {
       failHeartDemon(g);
       onPartnerTribulation(g, false);
@@ -315,7 +338,7 @@ function conclude(g: GameContext, targetRealm: number, st: Setup, bolts: BoltRes
 export function beginStorm(g: GameContext, targetRealm: number, breakthroughChance: number): void {
   const s = g.state;
   const st = setup(g, targetRealm);
-  s.storm = { target: targetRealm, chance: breakthroughChance, wrath: rollWrath(s.rng, st.luck), bolt: 0, hp: st.hp, healsUsed: 0, companionSaved: false, bolts: [] };
+  s.storm = { target: targetRealm, chance: breakthroughChance, wrath: st.gentle ? WRATH_MIN : rollWrath(s.rng, st.luck), bolt: 0, hp: st.hp, healsUsed: 0, companionSaved: false, bolts: [] };
   g.log(`Dark clouds gather over you. The Heavenly Lightning Tribulation of ${REALMS[targetRealm].name} descends, ${st.bolts} bolts! Step out from under each mark.`, 'realm');
 }
 
@@ -348,6 +371,9 @@ export function strikeStorm(g: GameContext, graze: boolean): StormStrike | null 
     storm.companionSaved = true;
     damage = 0;
     g.log(`${partnerDef(s)!.name} steps in front of you and takes the bolt.`, 'success');
+  } else if (st.monkSave && hp - damage < st.maxHp * MONK_SAVE_BELOW) {
+    damage = 0;
+    spendFavour(g, 'skySealingMonk', 'he stood in the bolt that would have broken you, and took it.');
   }
   hp -= damage;
   let healed = 0;

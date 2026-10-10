@@ -74,7 +74,7 @@ function FindMaster() {
               </span>
             )}
             <span className="faint text-xs">
-              Favour: {m.favour.name}. {m.favour.description}
+              Favour: {m.favour.name}. {m.favour.effect}
             </span>
             {blocked ? (
               <span className="muted text-sm">{blocked}</span>
@@ -143,6 +143,7 @@ function HasMaster({ onMessage }: { onMessage: (m: string) => void }) {
         <span className="muted text-sm">
           <strong>{m.favour.name}.</strong> {m.favour.description}
         </span>
+        <span className="text-sm">{m.favour.effect}</span>
         {s.lineage.favourUsed ? (
           <span className="faint text-sm">
             {s.lineage.favourArmed ? 'Called in, and waiting to be spent.' : 'Already spent.'}

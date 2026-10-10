@@ -3713,6 +3713,28 @@ Measured (realm gear and its healing, half the bolts' talismans, 200 storms each
 37% met head-on, 60% dodging every other bolt, 100% dodging all; Body Integration 0%, 0%, 20%. Skill
 moves the middle of the odds; preparation still decides the later storms.
 
+## A master's favour does something (2026-10-10)
+
+A player called in Elder Ku's favour and was told the vault opened, and nothing else. Nothing else
+happened: `callFavour` marked a favour as called and waiting (`favourArmed`), and no system ever
+read it. None of the nine favours did anything. Each now does what it says (`systems/favours.ts`),
+and the Master page states it plainly under the words (`favour.effect`):
+
+| Master | Favour | What it does |
+|---|---|---|
+| The Hermit of Cold Pine Ridge | One cut | Every bolt of the next tribulation 40% weaker (`HERMIT_CUT`) |
+| Grandmother Ye | Her own furnace | The next alchemy attempt cannot be ruined |
+| The Monk Who Counts Stones | He stands with you | The next heart demon (the realm's trial, or a tribulation's) is passed |
+| The Widow of the Ash Gate | She holds the line | The next fall in a fight or the hunt: you stand on half your vitality |
+| Elder Ku | The vault opens | At once: up to three begun Daos comprehended to their breakthrough |
+| The Butcher of Reedmoor | A name off his list | At once: the rival above you on the stele broken, below you, no karma |
+| The Sky-Sealing Monk | He takes the bolt | The bolt that would leave you under a quarter of your vitality does nothing |
+| The Mistress of the Falling Star | One certainty | The next breakthrough roll succeeds (a tribulation must still be survived) |
+| The One Who Came Back | What is up there | The next tribulation at its gentlest wrath, its heart demon passed |
+
+The tribulation ones count in the breakthrough panel's odds while they wait, in the idle storm and
+the one faced in person alike. Leaving a master still loses a favour that is waiting.
+
 ## Deploying Ascendant Dao (web + phone)
 
 

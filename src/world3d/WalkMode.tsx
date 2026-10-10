@@ -219,7 +219,9 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
     setStormNote(
       b.companion
         ? `${partnerDef(game.state)?.name ?? 'Your companion'} throws themself in front of the bolt and takes it.`
-        : graze
+        : b.damage === 0
+          ? 'A figure in grey stands in the bolt’s path and takes it for you: the Sky-Sealing Monk keeps his word.'
+          : graze
           ? `Out from under it: a graze, −${fmtInt(b.damage)}.${ward}`
           : `A direct hit, −${fmtInt(b.damage)}.${ward}`,
     );

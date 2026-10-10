@@ -1,4 +1,5 @@
 import { MONSTERS } from '../../data/combat';
+import { turnDefeatAside } from './favours';
 import { BURST, STRIKE_SEC } from '../../data/hunt';
 import { ITEMS } from '../../data/items';
 import { playerStats } from '../stats';
@@ -66,6 +67,8 @@ export function struck(g: GameContext, monsterId: string): (HandBlow & { fell: b
     s.player.hp -= r.amount;
     addStat(s, 'damageTaken', r.amount);
   }
+  // The Widow of the Ash Gate holds the line once (systems/favours.ts).
+  if (s.player.hp <= 0) turnDefeatAside(g);
   const fell = s.player.hp <= 0;
   if (fell) {
     s.player.hp = 1;
