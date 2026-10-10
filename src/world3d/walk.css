@@ -223,6 +223,25 @@
 }
 .walk-toast:empty { display: none; }
 
+/* Heaven's storm overhead (Roadmap stage 2): the bolt count and what the last one did, under the header. */
+.walk-storm {
+  top: calc(84px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  background: rgba(14, 17, 19, 0.9);
+  border: 1px solid var(--violet);
+  color: var(--text);
+  text-align: center;
+}
+.walk-storm strong { color: var(--violet); }
+
 /* A landmark found: its name and story, at the top of the screen, under the heads-up display. */
 .walk-found {
   /* Above the corner map: on a phone the card is wide enough to reach under it, and its Close

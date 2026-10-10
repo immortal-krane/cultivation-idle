@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 28;
+export const SAVE_VERSION = 29;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -654,6 +654,25 @@ export interface MapState {
 }
 
 /** What you have found walking the regions yourself (docs/SPEC.md (M19), M19.5). */
+/**
+ * Heaven's lightning, faced in person (Roadmap stage 2, systems/tribulation.ts). Kept in the save
+ * so that a storm cannot be escaped by closing the game: one found on load strikes out in full.
+ */
+export interface StormState {
+  /** The realm being broken into, and the breakthrough's chance (it decides a grade on success). */
+  target: number;
+  chance: number;
+  /** Heaven's anger for this storm, rolled once at its start. */
+  wrath: number;
+  /** The next bolt, from 0. */
+  bolt: number;
+  hp: number;
+  healsUsed: number;
+  /** Your Dao companion has already thrown themself in front of one bolt. */
+  companionSaved: boolean;
+  bolts: { index: number; damage: number; talisman: boolean; healed: number; hpAfter: number; graze: boolean; companion: boolean }[];
+}
+
 export interface WalkState {
   /** Gathering spot ("region:index") to the in-game day it was last picked. */
   picked: Record<string, number>;
@@ -795,6 +814,8 @@ export interface GameState {
   walk: WalkState;
   gu: GuState;
   lineage: LineageState;
+  /** A tribulation being faced in person in the walk (systems/tribulation.ts), or null. */
+  storm: StormState | null;
   time: TimeState;
   daily: DailyState;
   tutorial: TutorialState;
@@ -946,6 +967,7 @@ export function createInitialState(seed: number, now: number): GameState {
     gu: { held: [], nextUid: 1, lastFedDay: -1, refined: 0, starved: 0 },
     map: { regionId: HOME_REGION, travellingTo: null, arrivesOnDay: -1, visited: [HOME_REGION], journeys: 0, ambushed: 0, ambushesAvoided: 0 },
     walk: { picked: {}, landmarks: [], secrets: [] },
+    storm: null,
     veins: { held: {}, lastDay: -1, lastReclaimDay: -1, seized: 0, lost: 0, defended: 0, totalStones: 0 },
     lineage: {
       masterId: null,

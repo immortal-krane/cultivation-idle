@@ -14,7 +14,7 @@ import { highestDaoLevel } from './dao';
 import { itemCount, removeItem } from './inventory';
 import { effectiveLuck, luckBreakthroughBonus, luckyRoll } from './luck';
 import { dayNightCultivation, seasonCultivation } from './time';
-import { runTribulation, type TribulationReport } from './tribulation';
+import { beginStorm, runTribulation, stormUnattended, strikeStorm, type StormStrike, type TribulationReport } from './tribulation';
 import { seclusionMultiplier } from './seclusion';
 import { runTrial } from './heartDemon';
 import { learnAllReachedArts } from './combat';
@@ -259,6 +259,8 @@ export interface BreakthroughOutcome {
   success: boolean;
   chance: number;
   tribulation: TribulationReport | null;
+  /** The tribulation is to be faced in person: the storm has gathered and waits in the walk. */
+  storm?: boolean;
 }
 
 function enterRealm(g: GameContext, successChance: number): void {
@@ -336,7 +338,15 @@ function failBreakthrough(g: GameContext): void {
   addStat(s, 'breakthroughFailures');
 }
 
-export function attemptBreakthrough(g: GameContext, pillIds: string[]): BreakthroughOutcome | null {
+/** Why the next tribulation cannot be faced in person right now, or null if it can. */
+export function inPersonBlocker(state: GameState): string | null {
+  if (state.storm) return 'A storm is already overhead.';
+  if (!REALMS[state.player.realm + 1]?.tribulation) return 'There is no tribulation at this breakthrough.';
+  if (state.map.travellingTo) return 'You are on the road. Heaven can wait until you arrive somewhere.';
+  return null;
+}
+
+export function attemptBreakthrough(g: GameContext, pillIds: string[], inPerson = false): BreakthroughOutcome | null {
   const s = g.state;
   if (!nextRealmAvailable(s)) return null;
   const preview = breakthroughChance(g, pillIds);
@@ -354,6 +364,10 @@ export function attemptBreakthrough(g: GameContext, pillIds: string[]): Breakthr
   }
 
   const target = REALMS[s.player.realm + 1];
+  if (target.tribulation && inPerson && !inPersonBlocker(s)) {
+    beginStorm(g, s.player.realm + 1, preview.chance);
+    return { success: true, chance: preview.chance, tribulation: null, storm: true };
+  }
   if (target.tribulation) {
     const report = runTribulation(g, s.player.realm + 1);
     if (!report.success) return { success: false, chance: preview.chance, tribulation: report };
@@ -363,4 +377,29 @@ export function attemptBreakthrough(g: GameContext, pillIds: string[]): Breakthr
 
   enterRealm(g, preview.chance);
   return { success: true, chance: preview.chance, tribulation: null };
+}
+
+/** Closes a storm once it has a report: into the new realm if you came through it. */
+function settleStorm(g: GameContext, strike: StormStrike | null): StormStrike | null {
+  const s = g.state;
+  if (!strike?.report || !s.storm) return strike;
+  const chance = s.storm.chance;
+  s.storm = null;
+  if (strike.report.success) enterRealm(g, chance);
+  return strike;
+}
+
+/** The next bolt of a storm faced in person (Roadmap stage 2): a graze if you stepped out from under it. */
+export function stormBolt(g: GameContext, graze: boolean): StormStrike | null {
+  const strike = strikeStorm(g, graze);
+  if (strike?.report) strike.report.inPersonBolts = strike.report.bolts.length;
+  return settleStorm(g, strike);
+}
+
+/** The rest of a storm, struck in full: walked away from, or waiting when the game opens. */
+export function finishStorm(g: GameContext): StormStrike | null {
+  const seen = g.state.storm?.bolt ?? 0;
+  const strike = stormUnattended(g);
+  if (strike?.report) strike.report.inPersonBolts = seen;
+  return settleStorm(g, strike);
 }

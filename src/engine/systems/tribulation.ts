@@ -4,7 +4,7 @@ import { PHYSIQUES } from '../../data/roots';
 import { REALMS } from '../../data/realms';
 import { ROOT_GRADES } from '../../data/roots';
 import { chance, nextFloat, type RngState } from '../rng';
-import { addStat, type GameContext, type GameState } from '../state';
+import { addStat, type GameContext, type GameState, type StormState } from '../state';
 import { pillEfficacy, playerStats } from '../stats';
 import { PERMANENT_SEC } from './circulation';
 import { damageReduction } from './combat';
@@ -38,6 +38,14 @@ export const WRATH_MAX = 1.3;
 export const BOLT_JITTER = 0.05;
 /** The share of storms a "near certain" preparation clears (the breakthrough panel's advice). */
 export const SURE_ODDS = 0.9;
+/**
+ * In person (Roadmap stage 2): stepping out of a bolt's mark makes it a graze, this much weaker.
+ * Heaven's lightning finds you anyway; a storm dodged throughout is worth about a warding talisman
+ * on every bolt, so skill helps and preparation still decides it.
+ */
+export const GRAZE = 0.4;
+/** Once a storm, your Dao companion takes whole a bolt that would leave you below this share of your vitality. */
+export const COMPANION_SAVE_BELOW = 0.25;
 
 export interface BoltResult {
   index: number;
@@ -58,6 +66,10 @@ export interface TribulationReport {
   success: boolean;
   /** Your Dao companion, if one stood beside you. */
   companion: { name: string; absorbPct: number } | null;
+  /** Faced in person in the walk, not sat through. */
+  inPerson?: boolean;
+  /** How many of the bolts were met in person; any after that struck in full once you had gone. */
+  inPersonBolts?: number;
 }
 
 interface Setup {
@@ -108,6 +120,11 @@ function setup(g: GameContext, targetRealm: number): Setup {
   };
 }
 
+/** A bolt's strength once everything you brought to meet it has taken its share, before talismans. */
+function boltDamage(st: Setup, i: number, wrath: number): number {
+  return st.power * st.rootMult * (1 + BOLT_GROWTH * i) * wrath * (1 - st.resist) * (1 - st.mitigation) * (1 - st.bodyAbsorb) * (1 - st.companionAbsorb);
+}
+
 /** Heaven's wrath for one storm, between WRATH_MIN and WRATH_MAX, lower with better luck. */
 function rollWrath(rng: RngState, luck: number): number {
   return WRATH_MIN + (WRATH_MAX - WRATH_MIN) * (1 - luckyRoll(rng, luck));
@@ -126,7 +143,7 @@ function simulateLightning(rng: RngState, st: Setup, wrath?: number) {
   const storm = fixed ? wrath : rollWrath(rng, st.luck);
   for (let i = 0; i < st.bolts; i++) {
     const jitter = fixed ? 1 : 1 - BOLT_JITTER + 2 * BOLT_JITTER * nextFloat(rng);
-    let damage = st.power * st.rootMult * (1 + BOLT_GROWTH * i) * storm * jitter * (1 - st.resist) * (1 - st.mitigation) * (1 - st.bodyAbsorb) * (1 - st.companionAbsorb);
+    let damage = boltDamage(st, i, storm * jitter);
     const talisman = talismans > 0;
     if (talisman) {
       damage *= 1 - TALISMAN_ABSORB;
@@ -228,7 +245,18 @@ export function runTribulation(g: GameContext, targetRealm: number): Tribulation
     removeItem(s, st.healId, sim.healsUsed);
     p.toxicity += (ITEMS[st.healId].pill?.toxicity ?? 0) * sim.healsUsed;
   }
+  return conclude(g, targetRealm, st, sim.bolts, sim.survived);
+}
 
+/**
+ * What a storm leaves behind, however it was met: the lightning refinement and insight of every bolt
+ * stood through, a chance at an awakening, and then either the fall or the heart demon.
+ */
+function conclude(g: GameContext, targetRealm: number, st: Setup, bolts: BoltResult[], survived: boolean): TribulationReport {
+  const s = g.state;
+  const p = s.player;
+  const target = REALMS[targetRealm];
+  const sim = { bolts, survived };
   const survivedBolts = sim.survived ? sim.bolts.length : sim.bolts.length - 1;
   if (survivedBolts > 0) {
     p.lightningRefinement += survivedBolts;
@@ -274,6 +302,86 @@ export function runTribulation(g: GameContext, targetRealm: number): Tribulation
   addStat(s, 'tribulationsSurvived');
   onPartnerTribulation(g, true);
   return report;
+}
+
+// ── In person (Roadmap stage 2) ─────────────────────────────────────────────────────────────
+//
+// The same storm, struck one bolt at a time in the walk: the same damage, talismans, healing and
+// companion as the idle way, and a graze for every bolt you step out from under. The storm is in the
+// save (StormState), so it cannot be escaped by closing the game: one found on load strikes out in
+// full (stormUnattended), and so does one you walk away from.
+
+/** Heaven's lightning gathers over you: the storm is set up and its wrath rolled, nothing struck yet. */
+export function beginStorm(g: GameContext, targetRealm: number, breakthroughChance: number): void {
+  const s = g.state;
+  const st = setup(g, targetRealm);
+  s.storm = { target: targetRealm, chance: breakthroughChance, wrath: rollWrath(s.rng, st.luck), bolt: 0, hp: st.hp, healsUsed: 0, companionSaved: false, bolts: [] };
+  g.log(`Dark clouds gather over you. The Heavenly Lightning Tribulation of ${REALMS[targetRealm].name} descends, ${st.bolts} bolts! Step out from under each mark.`, 'realm');
+}
+
+export interface StormStrike {
+  bolt: StormState['bolts'][number];
+  /** How many bolts the storm has in all. */
+  of: number;
+  /** Set when the storm is over: what it came to. */
+  report: TribulationReport | null;
+}
+
+/** The next bolt lands: a graze if you stepped out from under its mark. Null when there is no storm. */
+export function strikeStorm(g: GameContext, graze: boolean): StormStrike | null {
+  const s = g.state;
+  const storm = s.storm;
+  if (!storm) return null;
+  const p = s.player;
+  const st = setup(g, storm.target);
+  const i = storm.bolt;
+  // Whatever happened between the bolts (a beast's claws) counts; the game's own healing does not.
+  let hp = Math.min(storm.hp, Math.max(1, p.hp));
+  let damage = boltDamage(st, i, storm.wrath * (1 - BOLT_JITTER + 2 * BOLT_JITTER * nextFloat(s.rng)));
+  if (graze) damage *= 1 - GRAZE;
+  const talisman = removeItem(s, TALISMAN_ID, 1);
+  if (talisman) damage *= 1 - TALISMAN_ABSORB;
+  // Once, your Dao companion throws themself in front of the bolt that would break you.
+  let companion = false;
+  if (!storm.companionSaved && partnerDef(s) && hp - damage < st.maxHp * COMPANION_SAVE_BELOW) {
+    companion = true;
+    storm.companionSaved = true;
+    damage = 0;
+    g.log(`${partnerDef(s)!.name} steps in front of you and takes the bolt.`, 'success');
+  }
+  hp -= damage;
+  let healed = 0;
+  if (hp > 0 && i < st.bolts - 1) {
+    healed += (st.maxHp * BOLT_REGEN_PCT) / 100;
+    if (st.healId && storm.healsUsed < TRIBULATION_MAX_HEALS && hp + healed < (st.maxHp * st.healThresholdPct) / 100 && removeItem(s, st.healId, 1)) {
+      healed += st.healAmount;
+      storm.healsUsed++;
+      p.toxicity += ITEMS[st.healId].pill?.toxicity ?? 0;
+    }
+    healed = Math.min(healed, st.maxHp - hp);
+    hp += healed;
+  }
+  const bolt = { index: i, damage: Math.round(damage), talisman, healed: Math.round(healed), hpAfter: Math.max(0, Math.round(hp)), graze, companion };
+  storm.bolts.push(bolt);
+  storm.bolt++;
+  storm.hp = hp;
+  p.hp = Math.max(1, hp);
+  g.invalidate();
+  const over = hp <= 0 || storm.bolt >= st.bolts;
+  if (!over) return { bolt, of: st.bolts, report: null };
+  const report = conclude(g, storm.target, st, storm.bolts, hp > 0);
+  report.inPerson = true;
+  return { bolt, of: st.bolts, report };
+}
+
+/** The rest of the storm, struck in full: walked away from, or found waiting when the game opens. */
+export function stormUnattended(g: GameContext): StormStrike | null {
+  let last: StormStrike | null = null;
+  for (let guard = 0; g.state.storm && guard < 1000; guard++) {
+    last = strikeStorm(g, false);
+    if (!last || last.report) break;
+  }
+  return last;
 }
 
 function failTribulation(g: GameContext, reason: string): void {

@@ -75,7 +75,9 @@ export function TribulationScene() {
   const settings = useSettings();
   const r = game.tribulationReport!;
   const all = useMemo(() => phases(r), [r]);
-  const [step, setStep] = useState(0);
+  // A storm met in person was lived through bolt by bolt in the walk: only what struck after you
+  // walked away (if anything) is shown again, then the heart demon and the verdict.
+  const [step, setStep] = useState(() => (r.inPersonBolts ? Math.min(all.length - 1, 1 + r.inPersonBolts) : 0));
   const phase = all[Math.min(step, all.length - 1)];
   const done = phase.kind === 'verdict';
   const effects = settings.visualEffects && !settings.reducedMotion;

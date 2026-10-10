@@ -36,6 +36,8 @@ import { siteFor, type Door, type Place } from './site';
 import { followersOf } from './followers';
 import { beastModelFor } from './playerModel';
 import { mountFor, noMountReason } from './riding';
+import { StormScene } from './StormScene';
+import { partnerDef } from '../engine/systems/companions';
 import { peopleFor, talkFirst, type Npc } from './people';
 import { TalkSheet } from './TalkSheet';
 import { WalkScene } from './WalkScene';
@@ -189,7 +191,40 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
       root.inert = false;
     };
   }, []);
-  useDialogFocus(dialog, onLeave, !busy);
+  // Heaven's lightning, faced in person (Roadmap stage 2): the storm is in the game's state.
+  const storm = s.storm;
+  const stormTotal = storm ? (REALMS[storm.target].tribulation?.bolts ?? 0) : 0;
+  // Under the storm the vitality that counts is the storm's: the game's own slow healing between
+  // bolts does not carry into the next one (systems/tribulation.ts, strikeStorm).
+  const hpShown = storm ? Math.min(storm.hp, s.player.hp) : s.player.hp;
+  const [stormNote, setStormNote] = useState<string | null>(null);
+  const [leaveArmed, setLeaveArmed] = useState(false);
+  // Walking away from a storm lets the rest strike in full: asked once, then done.
+  const leave = () => {
+    if (game.state.storm) {
+      if (!leaveArmed) {
+        setLeaveArmed(true);
+        setStormNote('Leave now and every bolt still to come strikes in full. Leave again to go.');
+        return;
+      }
+      game.abandonStorm();
+    }
+    onLeave();
+  };
+  const onBolt = (graze: boolean) => {
+    const r = game.stormBolt(graze);
+    if (!r) return;
+    const b = r.bolt;
+    const ward = b.talisman ? ' A warding talisman burns away.' : '';
+    setStormNote(
+      b.companion
+        ? `${partnerDef(game.state)?.name ?? 'Your companion'} throws themself in front of the bolt and takes it.`
+        : graze
+          ? `Out from under it: a graze, −${fmtInt(b.damage)}.${ward}`
+          : `A direct hit, −${fmtInt(b.damage)}.${ward}`,
+    );
+  };
+  useDialogFocus(dialog, leave, !busy);
 
   const enter = (d: Door | null) => {
     if (!d) return;
@@ -274,6 +309,10 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
   // F: talk to whoever you are standing by (unless they are only passing a door you are at), or
   // else go in at the door, or else use whatever is here to find.
   const act = () => {
+    if (game.state.storm) {
+      setStormNote('Not with heaven overhead. Keep out from under the marks until the storm passes.');
+      return;
+    }
     if (talkFirst(npcRef.current, !!doorRef.current)) talk(npcRef.current!);
     else if (doorRef.current) enter(doorRef.current);
     else if (findRef.current) actOn(findRef.current);
@@ -287,6 +326,10 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
   const [riding, setRiding] = useState(false);
   const throwsSeen = useRef(0);
   const ride = () => {
+    if (game.state.storm && !walker.riding) {
+      setFought('Not with heaven overhead: you meet the storm on your own feet.');
+      return;
+    }
     if (walker.riding) {
       walker.dismount();
       setRiding(false);
@@ -549,7 +592,7 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
               ready={ready}
               found={found}
               worldSec={() => game.state.time.worldSec}
-              weather={weather}
+              weather={storm ? { kind: 'storm', strength: 1, label: 'Heaven’s storm' } : weather}
               light={light}
               onSharpness={() => setSharp(false)}
               onLighter={() => {
@@ -560,6 +603,17 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
                 setEased('Drawing lighter to keep the walk smooth. The Lighter button turns it back.');
               }}
               hunt={(ramp) => (
+                <>
+                {storm && (
+                  <StormScene
+                    key={`storm:${storm.target}`}
+                    walker={walker}
+                    firstBolt={storm.bolt}
+                    total={stormTotal}
+                    flashes={!still && settings.visualEffects}
+                    onStrike={onBolt}
+                  />
+                )}
                 <HuntScene
                   field={field}
                   ramp={ramp}
@@ -572,6 +626,7 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
                     setTarget(f ? { uid: f.uid, monsterId: f.monsterId, hp: f.hp, maxHp: f.maxHp } : null);
                   }}
                 />
+                </>
               )}
               onMove={onMove}
               onNear={(n) => {
@@ -597,13 +652,13 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
           {touch && help}
         </div>
         <div className="walk-vitals">
-          <Bar kind="hp" value={s.player.hp} max={stats.maxHp} label={`${fmtInt(s.player.hp)} / ${fmtInt(stats.maxHp)}`} ariaLabel="Health" />
+          <Bar kind="hp" value={hpShown} max={stats.maxHp} label={`${fmtInt(hpShown)} / ${fmtInt(stats.maxHp)}`} ariaLabel="Health" />
           <Bar kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtInt(s.player.qi)}`} ariaLabel="Qi" />
         </div>
         <button className="walk-map-button" onClick={() => setMapOpen(true)}>
           Map <kbd>M</kbd>
         </button>
-        <button className="walk-leave" onClick={onLeave}>
+        <button className="walk-leave" onClick={leave}>
           Leave <kbd>Esc</kbd>
         </button>
       </header>
@@ -614,7 +669,7 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
       </p>
 
       {/* What F does here: talk, go in, or whatever there is to find. */}
-      {!busy && (npc && talkFirst(npc, !!door) ? (
+      {!busy && !storm && (npc && talkFirst(npc, !!door) ? (
         <button className="walk-hud walk-door" onClick={() => talk(npc)}>
           Talk to {npc.name} <kbd>F</kbd>
         </button>
@@ -636,6 +691,16 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
         {fought ?? gathered ?? eased ?? ''}
       </p>
 
+      {/* The storm overhead: which bolt, and what the last one did. */}
+      {storm && (
+        <section className="walk-hud walk-storm" aria-label="Heavenly tribulation">
+          <strong>
+            ⚡ The Tribulation of {REALMS[storm.target].name} · bolt {Math.min(storm.bolt + 1, stormTotal)} of {stormTotal}
+          </strong>
+          <span role="status">{stormNote ?? 'Each bolt marks the ground first. Get out from under the mark before it strikes.'}</span>
+        </section>
+      )}
+
       {/* What a strike would land on: its name, its rank, what it has left. */}
       {target && !busy && (
         <section className="walk-hud walk-target" aria-label="In reach">
@@ -651,7 +716,7 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
       )}
 
       {landmark && <LandmarkCard id={landmark} onClose={() => setLandmark(null)} />}
-      {reading && <WaystoneSheet way={reading} onClose={() => setReading(null)} onSetOut={onLeave} />}
+      {reading && <WaystoneSheet way={reading} onClose={() => setReading(null)} onSetOut={leave} />}
       {opened && <SecretSheet id={opened} onClose={() => setOpened(null)} />}
       {!mapOpen && !busy && <MiniMap site={site} mover={readMover} onOpen={() => setMapOpen(true)} />}
       {mapOpen && <RegionMapSheet site={site} me={walker.mover} onClose={() => setMapOpen(false)} />}

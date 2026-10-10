@@ -39,6 +39,9 @@ import { duration, fmt, pct } from '../format';
 import { useGame } from '../useGame';
 import { nextRealmFor } from '../../engine/systems/secretRealm';
 import { isUnlocked } from '../../engine/systems/tutorial';
+import { inPersonBlocker } from '../../engine/systems/cultivation';
+import { GRAZE } from '../../engine/systems/tribulation';
+import { useSettings } from '../../platform/settings';
 import { StatsAsk } from '../StatsField';
 import './cultivation.css';
 
@@ -48,7 +51,7 @@ const PHASE_INFO = {
   stabilize: { name: 'Stabilizing', text: 'This level is full. Keep circulating to stabilize the base, extra qi is wasted.' },
 } as const;
 
-export function CultivationPage() {
+export function CultivationPage({ onStorm }: { onStorm?: () => void }) {
   const game = useGame();
   const s = game.state;
   const p = s.player;
@@ -90,7 +93,7 @@ export function CultivationPage() {
         <BasePanel />
         <EffectsPanel />
         <PillsPanel />
-        {isLastStage(s) && s.circulation.phase === 'stabilize' && <BreakthroughPanel />}
+        {isLastStage(s) && s.circulation.phase === 'stabilize' && <BreakthroughPanel onStorm={onStorm} />}
         <AscensionPanel />
         <CultivatorPanel />
       </div>
@@ -303,11 +306,12 @@ function GradeOutlook({ chance }: { chance: number }) {
   );
 }
 
-function BreakthroughPanel() {
+function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
   const game = useGame();
   const s = game.state;
   const [selected, setSelected] = useState<string[]>([]);
   const next = REALMS[s.player.realm + 1];
+  const walkOn = useSettings().walking;
 
   if (!nextRealmAvailable(s)) {
     return (
@@ -322,6 +326,8 @@ function BreakthroughPanel() {
   const active = selected.filter((id) => pills.includes(id));
   const preview = breakthroughChance(game, active);
   const ready = preview.requirements.every((r) => r.met);
+  // The tribulation can be met out in the walk (Roadmap stage 2) by anyone who walks at all.
+  const inPerson = !!onStorm && !!next.tribulation && walkOn && isUnlocked(s, 'world') && !inPersonBlocker(s);
   const toggle = (id: string) => setSelected(active.includes(id) ? active.filter((x) => x !== id) : [...active, id]);
   const trib = next.tribulation;
   const estimate = trib ? estimateTribulation(game, next.index) : null;
@@ -414,16 +420,36 @@ function BreakthroughPanel() {
       <div className="faint text-xs">
         Failure tears your meridians, scatters 20–50% of your qi and collapses your stabilized base. A failed tribulation is far worse.
       </div>
-      <button
-        className="primary"
-        disabled={!ready}
-        onClick={() => {
-          game.attemptBreakthrough(active);
-          setSelected([]);
-        }}
-      >
-        Attempt breakthrough
-      </button>
+      <div className="row wrap">
+        <button
+          className="primary"
+          disabled={!ready}
+          onClick={() => {
+            game.attemptBreakthrough(active);
+            setSelected([]);
+          }}
+        >
+          Attempt breakthrough
+        </button>
+        {inPerson && (
+          <button
+            disabled={!ready}
+            onClick={() => {
+              const outcome = game.faceTribulation(active);
+              setSelected([]);
+              if (outcome?.storm) onStorm?.();
+            }}
+          >
+            ⚡ Face it in person
+          </button>
+        )}
+      </div>
+      {inPerson && (
+        <div className="faint text-xs">
+          In person, the storm comes down on you out in the world. Each bolt marks the ground first: get out from under the mark and it only
+          grazes you, {Math.round(GRAZE * 100)}% weaker. Your Dao companion will take one bolt that would break you. Walk away and the rest strikes in full.
+        </div>
+      )}
     </section>
   );
 }

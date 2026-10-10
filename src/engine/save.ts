@@ -41,6 +41,11 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 28 -> 29: the tribulation faced in person (systems/tribulation.ts). Nobody was in a storm.
+  28: (raw) => {
+    raw.storm ??= null;
+    return raw;
+  },
   // 27 -> 28: closeness with your own disciples (data/discipleStories.ts). Those already taken in
   // keep everything and start at the first step, with a life of their own: picked by their number,
   // since a migration has no dice, which is as good as random for a name drawn at a door.

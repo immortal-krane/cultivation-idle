@@ -120,7 +120,13 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   const game = useGame();
   useNotifyEvents();
   usePlayStats();
+  // For the browser checks only (the dev server and the accessibility build, as the walker is in
+  // WalkMode): the game, to set a scene up, such as a storm overhead.
+  useEffect(() => {
+    if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') Object.assign(window, { __game: game });
+  }, [game]);
   const [page, setPage] = useState<Page>({ id: 'cultivation' });
+
   // Phone drawer and Chronicle sheet (only visible on narrow screens).
   const [navOpen, setNavOpen] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
@@ -386,7 +392,8 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         {/* Keyed on the page, so arriving somewhere replays the entrance below. See .page-enter. */}
         <PageKeyContext value={pageKey(page)}>
         <div key={pageKey(page)} className="page-enter">
-        {page.id === 'cultivation' && <CultivationPage />}
+        {/* A tribulation faced in person is met out in the walk: the World page opens under the storm. */}
+        {page.id === 'cultivation' && <CultivationPage onStorm={() => setPage({ id: 'world' })} />}
         {page.id === 'dao' && <DaoPage />}
         {page.id === 'meridians' && <MeridiansPage />}
         {page.id === 'physique' && <PhysiquePage />}

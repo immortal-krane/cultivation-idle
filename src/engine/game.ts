@@ -17,7 +17,7 @@ import { forceAdvance, guideQi, setPace, setRoute, tickCirculation, type GuideRe
 import { tradeWithFriend } from './systems/friendship';
 import { chooseBeat, dismissBeat, rollOrigin, storyForExistingSave, tickStory } from './systems/story';
 import { awakenByWeapon, isPathAwakened, learnAllReachedArts, learnReachedArts, newCombatState, startDungeon, tickCombat } from './systems/combat';
-import { attemptBreakthrough, tickCultivation, type BreakthroughOutcome } from './systems/cultivation';
+import { attemptBreakthrough, finishStorm, stormBolt, tickCultivation, type BreakthroughOutcome } from './systems/cultivation';
 import { attemptDaoBreakthrough, attemptUniqueBreakthrough, takeUniqueDao, tickContemplation, tickDaos, tickUniqueComprehension, uniqueDaoDef } from './systems/dao';
 import { attemptBreach, cancelAssault, startAssault } from './systems/gates';
 import { dismissOpportunity, expireOpportunities, resolveOpportunity, tickOpportunities, type OpportunityResult } from './systems/opportunities';
@@ -113,7 +113,7 @@ import { fightWarBattle, tickSectWar, type WarBattleResult } from './systems/sec
 import { assaultWorldBoss, claimWorldBoss, tickWorldBoss, type WorldBossAssault } from './systems/worldBoss';
 import { canPerform, tickSkill } from './systems/skills';
 import { checkDailyReset, claimDailyTask, tickTime } from './systems/time';
-import type { TribulationReport } from './systems/tribulation';
+import type { StormStrike, TribulationReport } from './systems/tribulation';
 
 export const TICK_SEC = 0.05;
 export const OFFLINE_STEP_SEC = 0.25;
@@ -204,6 +204,12 @@ export class Game implements GameContext {
       learnAllReachedArts(game);
       // A save from before the story: an origin, and what is already behind it.
       if (!state.story.origin) state.story = storyForExistingSave(state);
+      // A storm faced in person and left behind (the game closed under it) strikes out in full.
+      if (state.storm) {
+        game.log('The storm you left was still waiting. Its last bolts strike in full.', 'warning');
+        const strike = finishStorm(game);
+        if (strike?.report) game.tribulationReport = strike.report;
+      }
       game.catchUp(now);
       checkDailyReset(game, now);
       expireOpportunities(game, now);
@@ -579,6 +585,34 @@ export class Game implements GameContext {
     this.commit();
     this.save();
     return outcome;
+  }
+
+  /** The breakthrough, with its tribulation to be faced in person in the walk (Roadmap stage 2). */
+  faceTribulation(pillIds: string[]): BreakthroughOutcome | null {
+    const outcome = attemptBreakthrough(this, pillIds, true);
+    if (outcome?.tribulation) this.tribulationReport = outcome.tribulation;
+    this.commit();
+    this.save();
+    return outcome;
+  }
+
+  /** The next bolt of the storm overhead lands: a graze if you stepped out from under its mark. */
+  stormBolt(graze: boolean): StormStrike | null {
+    const strike = stormBolt(this, graze);
+    if (strike?.report) this.tribulationReport = strike.report;
+    this.commit();
+    this.save();
+    return strike;
+  }
+
+  /** Walking away from a storm: the rest strikes in full. */
+  abandonStorm(): void {
+    if (!this.state.storm) return;
+    this.log('You turn away from the storm. Heaven does not: the rest of the bolts strike in full.', 'warning');
+    const strike = finishStorm(this);
+    if (strike?.report) this.tribulationReport = strike.report;
+    this.commit();
+    this.save();
   }
 
   dismissTribulation(): void {

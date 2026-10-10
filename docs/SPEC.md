@@ -3682,6 +3682,37 @@ Roadmap stage 1, the last of it. `src/world3d/riding.ts`, pure:
   its folded wings); the phoenix 3.2 m, seat 0.52; the dragon 2.8 m, seat 0.58. Each was checked
   with a rider from the side.
 
+## The tribulation, in person (2026-10-09)
+
+Roadmap stage 2. The breakthrough panel offers **⚡ Face it in person** beside the usual button when
+the next realm has a tribulation, walking is on, the World page is open to you and you are not on
+the road (`inPersonBlocker`). The breakthrough's own chance is rolled first, as ever; if it holds,
+the storm gathers (`beginStorm`) and the walk opens under it. The idle way is unchanged.
+
+The owner's three answers:
+
+- **A graze, not a dodge.** Each bolt marks the ground first. Out from under the mark when it strikes,
+  it is a graze, `GRAZE` (40%) weaker; under it, the same bolt as the idle storm (`boltDamage`,
+  shared). Talismans burn and pills are swallowed as in the idle storm (at most three), one bolt at a
+  time (`strikeStorm`).
+- **Your companion takes one.** Their share of every bolt as before, and once a storm the bolt that
+  would leave you below `COMPANION_SAVE_BELOW` (a quarter) of your vitality, whole.
+- **No escaping heaven.** The storm is in the save (`GameState.storm`, version 29). Leave the walk
+  (asked twice), close the game or reload, and the rest strikes in full (`finishStorm`): from Leave
+  at once, or on the next load, with the verdict shown. The tribulation's scene replays only the
+  bolts that struck after you left (`inPersonBolts`), then the heart demon and the verdict.
+
+The marks (`src/world3d/storm.ts`, pure): the clouds gather for `GATHER_SEC`; a mark follows you, then
+settles `settleFor(i)` before the strike, a little ahead of where you are going, so running straight
+does not escape it and turning out of it does. Later bolts mark wider (`radiusFor`), warn shorter
+(`warnFor`), settle later and rest less (`restFor`). Under the storm the walk shows the storm's own
+vitality, has no doors or talk, and no riding; the sky turns to storm; the bolt and its light are
+held to two flashes a second, and none with reduced motion.
+
+Measured (realm gear and its healing, half the bolts' talismans, 200 storms each): Void Refinement
+37% met head-on, 60% dodging every other bolt, 100% dodging all; Body Integration 0%, 0%, 20%. Skill
+moves the middle of the odds; preparation still decides the later storms.
+
 ## Deploying Ascendant Dao (web + phone)
 
 

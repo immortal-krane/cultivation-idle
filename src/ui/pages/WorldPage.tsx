@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { isTravelling, regionName, travelDaysLeft, currentRegionId } from '../../engine/systems/map';
 import { upkeepPerHour } from '../../engine/systems/formations';
 import { here } from '../../engine/systems/settlement';
@@ -37,6 +37,13 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
   const s = game.state;
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [walking, setWalking] = useState(false);
+  // A storm overhead (a tribulation faced in person) is met in the walk; with walking switched off
+  // there is nowhere to meet it, so it strikes out in full.
+  const storm = !!s.storm;
+  const walkingNow = walking || (storm && walkOn);
+  useEffect(() => {
+    if (storm && !walkOn) game.abandonStorm();
+  }, [storm, walkOn, game]);
 
   const town = here(s);
   // What the cave abode's formations burn, so a purse going down while you mine says why.
@@ -71,7 +78,7 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
         </div>
       </PageHeader>
 
-      <WorldMap onOpen={setSheet} hidden={walking && walkOn}>
+      <WorldMap onOpen={setSheet} hidden={walkingNow && walkOn}>
         {/* Named for a screen reader in full; on a narrow map the visible label folds away to the
             icon, so the buttons stop covering the northern towns. */}
         <button
@@ -113,7 +120,7 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
         </Modal>
       )}
       {(sheet?.kind === 'place' || sheet?.kind === 'sect') && <PlaceSheet opened={sheet} onClose={() => setSheet(null)} onGo={go} />}
-      {walking && walkOn && (
+      {walkingNow && walkOn && (
         <Suspense fallback={<div className="walk-loading" role="status">Walking out into {regionName(currentRegionId(s))}…</div>}>
           {/* Keyed by the region, so stepping off a teleportation array builds the new one. */}
           <WalkMode
