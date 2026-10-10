@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 29;
+export const SAVE_VERSION = 30;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -670,7 +670,12 @@ export interface StormState {
   healsUsed: number;
   /** Your Dao companion has already thrown themself in front of one bolt. */
   companionSaved: boolean;
-  bolts: { index: number; damage: number; talisman: boolean; healed: number; hpAfter: number; graze: boolean; companion: boolean }[];
+  /** Where you planted your Tribulation Warding Array this storm, if you have. */
+  array: { x: number; z: number } | null;
+  /** Treasures raised this storm (each once), and the one held up for the next bolt. */
+  treasuresUsed: number[];
+  raised: number | null;
+  bolts: { index: number; damage: number; talisman: boolean; healed: number; hpAfter: number; graze: boolean; companion: boolean; inArray?: boolean; treasure?: string | null }[];
 }
 
 export interface WalkState {

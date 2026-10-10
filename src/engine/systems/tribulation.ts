@@ -4,7 +4,7 @@ import { PHYSIQUES } from '../../data/roots';
 import { REALMS } from '../../data/realms';
 import { ROOT_GRADES } from '../../data/roots';
 import { chance, nextFloat, type RngState } from '../rng';
-import { addStat, type GameContext, type GameState, type StormState } from '../state';
+import { addStat, type GameContext, type GameState, type StormState, type TreasureInstance } from '../state';
 import { pillEfficacy, playerStats } from '../stats';
 import { PERMANENT_SEC } from './circulation';
 import { damageReduction } from './combat';
@@ -14,6 +14,7 @@ import { healAmount as itemHealAmount, itemCount, removeItem } from './inventory
 import { karmaHeartDemonBonus, karmaTribulationMult } from './karma';
 import { effectiveLuck, luckyRoll } from './luck';
 import { favourWaiting, HERMIT_CUT, MONK_SAVE_BELOW, spendFavour } from './favours';
+import { attunedTreasures, findTreasure, treasureDef } from './treasures';
 
 export const TALISMAN_ID = 'lightning_warding_talisman';
 export const TALISMAN_ABSORB = 0.4;
@@ -47,6 +48,15 @@ export const SURE_ODDS = 0.9;
 export const GRAZE = 0.4;
 /** Once a storm, your Dao companion takes whole a bolt that would leave you below this share of your vitality. */
 export const COMPANION_SAVE_BELOW = 0.25;
+/**
+ * Your Tribulation Warding Array, planted where you stand once a storm: bolts that find you inside it
+ * are this much weaker. Dodging out of a mark can carry you out of it, so it asks you to dodge within it.
+ */
+export const ARRAY_CUT = 0.3;
+export const ARRAY_RADIUS = 6;
+export const ARRAY_DISC = 'disc_tribulationWarding';
+/** A treasure raised against the sky takes this share of the next bolt; one of lightning takes it whole. */
+export const TREASURE_TAKES = 0.5;
 
 export interface BoltResult {
   index: number;
@@ -338,7 +348,7 @@ function conclude(g: GameContext, targetRealm: number, st: Setup, bolts: BoltRes
 export function beginStorm(g: GameContext, targetRealm: number, breakthroughChance: number): void {
   const s = g.state;
   const st = setup(g, targetRealm);
-  s.storm = { target: targetRealm, chance: breakthroughChance, wrath: st.gentle ? WRATH_MIN : rollWrath(s.rng, st.luck), bolt: 0, hp: st.hp, healsUsed: 0, companionSaved: false, bolts: [] };
+  s.storm = { target: targetRealm, chance: breakthroughChance, wrath: st.gentle ? WRATH_MIN : rollWrath(s.rng, st.luck), bolt: 0, hp: st.hp, healsUsed: 0, companionSaved: false, bolts: [], array: null, treasuresUsed: [], raised: null };
   g.log(`Dark clouds gather over you. The Heavenly Lightning Tribulation of ${REALMS[targetRealm].name} descends, ${st.bolts} bolts! Step out from under each mark.`, 'realm');
 }
 
@@ -350,8 +360,49 @@ export interface StormStrike {
   report: TribulationReport | null;
 }
 
+/** Whether you have a Tribulation Warding Array to plant: carried, or set in your abode. */
+export function hasWardingArray(state: GameState): boolean {
+  return itemCount(state, ARRAY_DISC) > 0 || state.formations.slots.includes(ARRAY_DISC);
+}
+
+/** Why the array cannot be planted now, or null. */
+export function plantBlocker(state: GameState): string | null {
+  if (!state.storm) return 'There is no storm overhead.';
+  if (state.storm.array) return 'Your array is already planted.';
+  if (!hasWardingArray(state)) return 'You have no Tribulation Warding Array to plant.';
+  return null;
+}
+
+/** Plant your Tribulation Warding Array where you stand. */
+export function plantArray(g: GameContext, at: { x: number; z: number }): boolean {
+  const s = g.state;
+  if (plantBlocker(s)) return false;
+  s.storm!.array = { x: at.x, z: at.z };
+  g.log('You drive the array flags into the ground around you. Stay inside it.', 'success');
+  return true;
+}
+
+/** The attuned treasures not yet raised this storm. */
+export function treasuresToRaise(state: GameState): TreasureInstance[] {
+  const used = new Set(state.storm?.treasuresUsed ?? []);
+  return attunedTreasures(state).filter((t) => !used.has(t.uid) && t.uid !== state.storm?.raised);
+}
+
+/** Hold an attuned treasure up against the sky: it takes the next bolt. Returns its name. */
+export function raiseTreasure(g: GameContext): string | null {
+  const s = g.state;
+  const storm = s.storm;
+  if (!storm || storm.raised !== null) return null;
+  const t = treasuresToRaise(s)[0];
+  if (!t) return null;
+  storm.raised = t.uid;
+  const def = treasureDef(t);
+  g.log(`You raise the ${def.name} against the sky.`, 'success');
+  return def.name;
+}
+
 /** The next bolt lands: a graze if you stepped out from under its mark. Null when there is no storm. */
-export function strikeStorm(g: GameContext, graze: boolean): StormStrike | null {
+export function strikeStorm(g: GameContext, graze: boolean, at: { x: number; z: number } | null = null): StormStrike | null {
   const s = g.state;
   const storm = s.storm;
   if (!storm) return null;
@@ -362,6 +413,21 @@ export function strikeStorm(g: GameContext, graze: boolean): StormStrike | null 
   let hp = Math.min(storm.hp, Math.max(1, p.hp));
   let damage = boltDamage(st, i, storm.wrath * (1 - BOLT_JITTER + 2 * BOLT_JITTER * nextFloat(s.rng)));
   if (graze) damage *= 1 - GRAZE;
+  // Inside your planted array.
+  const inArray = !!storm.array && !!at && Math.hypot(at.x - storm.array.x, at.z - storm.array.z) <= ARRAY_RADIUS;
+  if (inArray) damage *= 1 - ARRAY_CUT;
+  // A treasure held up against the sky takes its share, and is spent for this storm.
+  let treasure: string | null = null;
+  if (storm.raised !== null) {
+    const inst = findTreasure(s, storm.raised);
+    if (inst) {
+      const def = treasureDef(inst);
+      treasure = def.name;
+      damage *= def.element === 'lightning' ? 0 : 1 - TREASURE_TAKES;
+    }
+    storm.treasuresUsed.push(storm.raised);
+    storm.raised = null;
+  }
   const talisman = removeItem(s, TALISMAN_ID, 1);
   if (talisman) damage *= 1 - TALISMAN_ABSORB;
   // Once, your Dao companion throws themself in front of the bolt that would break you.
@@ -387,7 +453,7 @@ export function strikeStorm(g: GameContext, graze: boolean): StormStrike | null 
     healed = Math.min(healed, st.maxHp - hp);
     hp += healed;
   }
-  const bolt = { index: i, damage: Math.round(damage), talisman, healed: Math.round(healed), hpAfter: Math.max(0, Math.round(hp)), graze, companion };
+  const bolt = { index: i, damage: Math.round(damage), talisman, healed: Math.round(healed), hpAfter: Math.max(0, Math.round(hp)), graze, companion, inArray, treasure };
   storm.bolts.push(bolt);
   storm.bolt++;
   storm.hp = hp;

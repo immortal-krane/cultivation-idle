@@ -3713,6 +3713,29 @@ Measured (realm gear and its healing, half the bolts' talismans, 200 storms each
 37% met head-on, 60% dodging every other bolt, 100% dodging all; Body Integration 0%, 0%, 20%. Skill
 moves the middle of the odds; preparation still decides the later storms.
 
+## Formations and treasures raised against the sky (2026-10-10)
+
+The rest of roadmap stage 2. Under a storm faced in person (`systems/tribulation.ts`, save version 30):
+
+- **Plant your array** (1, or the storm panel's button): with a Tribulation Warding Array carried or
+  set in the abode (`hasWardingArray`), once a storm, where you stand. Bolts that find you inside its
+  `ARRAY_RADIUS` (6 m) are `ARRAY_CUT` (30%) weaker, on top of a graze. A mark is up to 3.8 m across,
+  so dodging out of one can carry you out of your own array: it asks you to dodge within it.
+- **Raise a treasure** (2, or the button): each attuned treasure once a storm, held up for the next
+  bolt. It takes `TREASURE_TAKES` (half) of it; a treasure of lightning takes it whole.
+- Drawn: the array as a ring of jade light with eight flags; a raised treasure as a light above your head.
+
+Measured (realm gear and its healing, half the bolts' talismans, the array carried, 200 storms):
+
+| | Met head-on | In the array | In it, every other bolt dodged | In it, every bolt dodged |
+|---|---|---|---|---|
+| Void Refinement | 37% | 83% | 100% | 100% |
+| Body Integration | 0% | 4% | 29% | 64% |
+| Great Ascension | 0% | 0% | 2% | 37% |
+
+The array is preparation (made at Formations 45, or from a sect's treasury), and the later storms
+still want everything. `ARRAY_CUT` is the number to turn if it proves too generous.
+
 ## A master's favour does something (2026-10-10)
 
 A player called in Elder Ku's favour and was told the vault opened, and nothing else. Nothing else

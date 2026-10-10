@@ -38,6 +38,7 @@ import { beastModelFor } from './playerModel';
 import { mountFor, noMountReason } from './riding';
 import { StormScene } from './StormScene';
 import { partnerDef } from '../engine/systems/companions';
+import { plantBlocker, treasuresToRaise } from '../engine/systems/tribulation';
 import { peopleFor, talkFirst, type Npc } from './people';
 import { TalkSheet } from './TalkSheet';
 import { WalkScene } from './WalkScene';
@@ -197,6 +198,8 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
   // Under the storm the vitality that counts is the storm's: the game's own slow healing between
   // bolts does not carry into the next one (systems/tribulation.ts, strikeStorm).
   const hpShown = storm ? Math.min(storm.hp, s.player.hp) : s.player.hp;
+  const canPlant = !!storm && !plantBlocker(s);
+  const toRaise = storm ? treasuresToRaise(s).length : 0;
   const [stormNote, setStormNote] = useState<string | null>(null);
   const [leaveArmed, setLeaveArmed] = useState(false);
   // Walking away from a storm lets the rest strike in full: asked once, then done.
@@ -212,20 +215,37 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
     onLeave();
   };
   const onBolt = (graze: boolean) => {
-    const r = game.stormBolt(graze);
+    const r = game.stormBolt(graze, { x: walker.mover.x, z: walker.mover.z });
     if (!r) return;
     const b = r.bolt;
-    const ward = b.talisman ? ' A warding talisman burns away.' : '';
+    const extras = [b.inArray ? ' Your array takes some of it.' : '', b.talisman ? ' A warding talisman burns away.' : ''].join('');
+    const hit = graze ? `Out from under it: a graze, −${fmtInt(b.damage)}.` : `A direct hit, −${fmtInt(b.damage)}.`;
     setStormNote(
       b.companion
         ? `${partnerDef(game.state)?.name ?? 'Your companion'} throws themself in front of the bolt and takes it.`
-        : b.damage === 0
-          ? 'A figure in grey stands in the bolt’s path and takes it for you: the Sky-Sealing Monk keeps his word.'
-          : graze
-          ? `Out from under it: a graze, −${fmtInt(b.damage)}.${ward}`
-          : `A direct hit, −${fmtInt(b.damage)}.${ward}`,
+        : b.treasure && b.damage === 0
+          ? `The ${b.treasure} drinks the bolt whole.`
+          : b.damage === 0
+            ? 'A figure in grey stands in the bolt’s path and takes it for you: the Sky-Sealing Monk keeps his word.'
+            : `${b.treasure ? `The ${b.treasure} takes half of it. ` : ''}${hit}${extras}`,
     );
   };
+  // Raised against the sky (Roadmap stage 2): your array, planted where you stand, and your treasures.
+  const plant = () => {
+    if (game.plantArray({ x: walker.mover.x, z: walker.mover.z })) setStormNote('Your array stands around you. Bolts that find you inside it are weaker: dodge within it.');
+    else setStormNote(plantBlocker(game.state) ?? '');
+  };
+  const raise = () => {
+    const name = game.raiseTreasure();
+    setStormNote(name ? `You hold the ${name} up against the sky. It will meet the next bolt.` : 'You have no treasure left to raise.');
+  };
+  // For the keys: whether there is a storm overhead right now.
+  const stormOn = useRef(false);
+  stormOn.current = !!storm;
+  const plantRef = useRef(plant);
+  plantRef.current = plant;
+  const raiseRef = useRef(raise);
+  raiseRef.current = raise;
   useDialogFocus(dialog, leave, !busy);
 
   const enter = (d: Door | null) => {
@@ -373,6 +393,11 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
       if (e.code === 'KeyJ' || e.code === 'KeyK') {
         e.preventDefault();
         if (!e.repeat) strikeRef.current(e.code === 'KeyK');
+        return;
+      }
+      if ((e.code === 'Digit1' || e.code === 'Digit2') && stormOn.current) {
+        e.preventDefault();
+        if (!e.repeat) (e.code === 'Digit1' ? plantRef : raiseRef).current();
         return;
       }
       if (e.code === 'KeyR') {
@@ -612,6 +637,8 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
                     walker={walker}
                     firstBolt={storm.bolt}
                     total={stormTotal}
+                    array={storm.array}
+                    raised={storm.raised !== null}
                     flashes={!still && settings.visualEffects}
                     onStrike={onBolt}
                   />
@@ -700,6 +727,22 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
             ⚡ The Tribulation of {REALMS[storm.target].name} · bolt {Math.min(storm.bolt + 1, stormTotal)} of {stormTotal}
           </strong>
           <span role="status">{stormNote ?? 'Each bolt marks the ground first. Get out from under the mark before it strikes.'}</span>
+          {(canPlant || storm.array || toRaise > 0 || storm.raised !== null) && (
+            <div className="row wrap" style={{ justifyContent: 'center' }}>
+              {canPlant && (
+                <button className="small" onClick={plant}>
+                  🌩️ Plant your array <kbd>1</kbd>
+                </button>
+              )}
+              {storm.array && <span className="faint text-xs">Your array stands. Stay inside it.</span>}
+              {toRaise > 0 && storm.raised === null && (
+                <button className="small" onClick={raise}>
+                  💎 Raise a treasure <kbd>2</kbd> · {toRaise} left
+                </button>
+              )}
+              {storm.raised !== null && <span className="faint text-xs">A treasure is held up for the next bolt.</span>}
+            </div>
+          )}
         </section>
       )}
 

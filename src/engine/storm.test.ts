@@ -4,7 +4,7 @@ import { gearUp, newSimGame } from './balance/sim';
 import { Game } from './game';
 import { serialize, upgradeRaw } from './save';
 import { finishStorm, stormBolt } from './systems/cultivation';
-import { beginStorm, COMPANION_SAVE_BELOW, GRAZE } from './systems/tribulation';
+import { ARRAY_CUT, ARRAY_DISC, ARRAY_RADIUS, beginStorm, COMPANION_SAVE_BELOW, GRAZE, plantArray, plantBlocker, raiseTreasure, TREASURE_TAKES } from './systems/tribulation';
 import { playerStats } from './stats';
 
 // The tribulation faced in person (Roadmap stage 2, systems/tribulation.ts). The owner's three
@@ -114,5 +114,69 @@ describe('leaving the storm', () => {
     delete raw.storm;
     raw.version = 28;
     expect(upgradeRaw(raw).storm).toBeNull();
+  });
+});
+
+describe('formations and treasures raised against the sky', () => {
+  const nascentSoul = REALMS.findIndex((r) => r.name === 'Nascent Soul');
+
+  it('plants your Tribulation Warding Array once, if you have one, and a bolt that finds you inside it is weaker', () => {
+    const none = underStorm(11, nascentSoul);
+    none.state.bank[ARRAY_DISC] = 0;
+    none.state.formations.slots = none.state.formations.slots.map(() => null);
+    expect(plantBlocker(none.state)).toMatch(/no Tribulation Warding Array/);
+
+    const outside = underStorm(11, nascentSoul);
+    const inside = underStorm(11, nascentSoul);
+    for (const g of [outside, inside]) {
+      g.state.bank[ARRAY_DISC] = 1;
+      g.state.bank.lightning_warding_talisman = 0;
+      expect(plantArray(g, { x: 0, z: 0 })).toBe(true);
+    }
+    expect(plantBlocker(inside.state)).toMatch(/already planted/);
+    const a = stormBolt(outside, false, { x: ARRAY_RADIUS + 2, z: 0 })!.bolt;
+    const b = stormBolt(inside, false, { x: 1, z: 1 })!.bolt;
+    expect(b.inArray).toBe(true);
+    expect(a.inArray).toBe(false);
+    expect(b.damage / a.damage).toBeCloseTo(1 - ARRAY_CUT, 1);
+  });
+
+  it('raises each attuned treasure once a storm: it takes half of the next bolt, or all of it if it is lightning', () => {
+    const plain = underStorm(13, nascentSoul);
+    const raised = underStorm(13, nascentSoul);
+    for (const g of [plain, raised]) {
+      const s = g.state;
+      s.bank.lightning_warding_talisman = 0;
+      s.treasures.owned = [
+        { uid: 1, defId: 'nine_serene_wind_flame', subdued: true, devourPoints: 0, devoured: 0, foundAt: 0 },
+        { uid: 2, defId: 'nine_dragon_lightning', subdued: true, devourPoints: 0, devoured: 0, foundAt: 0 },
+      ] as typeof s.treasures.owned;
+      s.treasures.attuned = [1, 2];
+      g.invalidate();
+    }
+    // The treasures are part of what you carry, so both cultivators meet the same storm.
+    const first = raiseTreasure(raised);
+    expect(first).toBeTruthy();
+    expect(raiseTreasure(raised)).toBeNull(); // one held up at a time
+    const a = stormBolt(plain, false)!.bolt;
+    const b = stormBolt(raised, false)!.bolt;
+    expect(b.treasure).toBe(first);
+    expect(b.damage / a.damage).toBeCloseTo(1 - TREASURE_TAKES, 1);
+    // The lightning pearl drinks the next one whole; then there is nothing left to raise.
+    raiseTreasure(raised);
+    expect(stormBolt(raised, false)!.bolt.damage).toBe(0);
+    expect(raiseTreasure(raised)).toBeNull();
+  });
+
+  it('a storm saved before arrays and treasures has neither', () => {
+    const game = underStorm();
+    const raw = JSON.parse(serialize(game.state));
+    delete raw.storm.array;
+    delete raw.storm.treasuresUsed;
+    delete raw.storm.raised;
+    raw.version = 29;
+    const up = upgradeRaw(raw);
+    expect(up.storm?.array).toBeNull();
+    expect(up.storm?.treasuresUsed).toEqual([]);
   });
 });

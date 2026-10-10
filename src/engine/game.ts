@@ -114,7 +114,7 @@ import { fightWarBattle, tickSectWar, type WarBattleResult } from './systems/sec
 import { assaultWorldBoss, claimWorldBoss, tickWorldBoss, type WorldBossAssault } from './systems/worldBoss';
 import { canPerform, tickSkill } from './systems/skills';
 import { checkDailyReset, claimDailyTask, tickTime } from './systems/time';
-import type { StormStrike, TribulationReport } from './systems/tribulation';
+import { plantArray, raiseTreasure, type StormStrike, type TribulationReport } from './systems/tribulation';
 
 export const TICK_SEC = 0.05;
 export const OFFLINE_STEP_SEC = 0.25;
@@ -605,12 +605,26 @@ export class Game implements GameContext {
   }
 
   /** The next bolt of the storm overhead lands: a graze if you stepped out from under its mark. */
-  stormBolt(graze: boolean): StormStrike | null {
-    const strike = stormBolt(this, graze);
+  stormBolt(graze: boolean, at: { x: number; z: number } | null = null): StormStrike | null {
+    const strike = stormBolt(this, graze, at);
     if (strike?.report) this.tribulationReport = strike.report;
     this.commit();
     this.save();
     return strike;
+  }
+
+  /** Plant your Tribulation Warding Array where you stand, under the storm. */
+  plantArray(at: { x: number; z: number }): boolean {
+    const ok = plantArray(this, at);
+    this.commit();
+    return ok;
+  }
+
+  /** Raise an attuned treasure against the sky: it takes the next bolt. Its name, or null. */
+  raiseTreasure(): string | null {
+    const name = raiseTreasure(this);
+    this.commit();
+    return name;
   }
 
   /** Walking away from a storm: the rest strikes in full. */

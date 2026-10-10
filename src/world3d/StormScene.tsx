@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { playSfx } from '../audio/engine';
 import { mayFlash } from '../ui/tribulationTiming';
 import { NO_INK_LAYER } from './InkPass';
+import { ARRAY_RADIUS } from '../engine/systems/tribulation';
 import { newStormClock, tickStorm, warnFor } from './storm';
 import type { Walker } from './walker';
 
@@ -18,12 +19,18 @@ import type { Walker } from './walker';
  */
 
 const MARK = '#c4a6ff';
+/** The warding array's light: the jade of a formation, not the violet of the bolt's mark. */
+const ARRAY_LIGHT = '#8fe3c4';
 const BOLT = '#f2ecff';
 /** How long a bolt stays drawn: long enough to be seen at a few frames a second. */
 const BOLT_SEC = 0.35;
 
-export function StormScene({ walker, firstBolt, total, flashes, onStrike }: {
+export function StormScene({ walker, firstBolt, total, flashes, array, raised, onStrike }: {
   walker: Walker;
+  /** Your Tribulation Warding Array, if planted: a ring of flags on the ground. */
+  array: { x: number; z: number } | null;
+  /** A treasure held up for the next bolt: a light above your head. */
+  raised: boolean;
   /** The storm's next bolt when the scene opened (a storm can be walked back into, mid-way). */
   firstBolt: number;
   total: number;
@@ -38,6 +45,7 @@ export function StormScene({ walker, firstBolt, total, flashes, onStrike }: {
   const light = useRef<THREE.PointLight>(null);
   const boltAge = useRef(99);
   const lastFlash = useRef(0);
+  const orb = useRef<THREE.Mesh>(null);
   // Where the mark stood last frame: the bolt lands there (tickStorm clears the mark as it strikes).
   const lastMark = useRef<{ x: number; z: number } | null>(null);
   const ringGeometry = useMemo(() => new THREE.RingGeometry(0.88, 1, 48).rotateX(-Math.PI / 2), []);
@@ -87,6 +95,12 @@ export function StormScene({ walker, firstBolt, total, flashes, onStrike }: {
       onStrike(hit.graze, hit.i);
     }
     lastMark.current = m ? { x: m.x, z: m.z } : lastMark.current;
+    // The treasure held up: a light above the head, bobbing.
+    const o = orb.current;
+    if (o) {
+      o.visible = raised;
+      if (raised) o.position.set(me.x, me.y + 2.9 + Math.sin(performance.now() / 300) * 0.08, me.z);
+    }
     boltAge.current += dt;
     if (bolt.current) bolt.current.visible = boltAge.current < BOLT_SEC;
     if (light.current) light.current.intensity *= Math.max(0, 1 - dt * 8);
@@ -109,6 +123,11 @@ export function StormScene({ walker, firstBolt, total, flashes, onStrike }: {
         ))}
       </group>
       <pointLight ref={light} color="#cbb8ff" intensity={0} distance={40} decay={1.5} />
+      {array && <ArrayRing at={array} walker={walker} />}
+      <mesh ref={orb} visible={false} layers={NO_INK_LAYER}>
+        <sphereGeometry args={[0.22, 16, 12]} />
+        <meshBasicMaterial color="#fff2b0" toneMapped={false} />
+      </mesh>
     </>
   );
 }
@@ -132,4 +151,39 @@ function jagged(steps: number) {
   const fork = pts[3].clone().add(new THREE.Vector3(3, -6, 1.5));
   add(pts[3], fork, 0.12);
   return pieces;
+}
+
+/** The Tribulation Warding Array planted on the ground: a ring of light and eight flags around it. */
+function ArrayRing({ at, walker }: { at: { x: number; z: number }; walker: Walker }) {
+  const ring = useMemo(() => new THREE.RingGeometry(ARRAY_RADIUS - 0.18, ARRAY_RADIUS, 64).rotateX(-Math.PI / 2), []);
+  const y = walker.rough(at.x, at.z) + 0.2;
+  const flags = useMemo(
+    () =>
+      Array.from({ length: 8 }, (_, k) => {
+        const a = (k / 8) * Math.PI * 2;
+        const x = at.x + Math.sin(a) * ARRAY_RADIUS;
+        const z = at.z + Math.cos(a) * ARRAY_RADIUS;
+        return { x, z, y: walker.rough(x, z) };
+      }),
+    [at, walker],
+  );
+  return (
+    <>
+      <mesh geometry={ring} position={[at.x, y, at.z]} layers={NO_INK_LAYER}>
+        <meshBasicMaterial color={ARRAY_LIGHT} transparent opacity={0.85} depthWrite={false} toneMapped={false} />
+      </mesh>
+      {flags.map((f, k) => (
+        <group key={k} position={[f.x, f.y, f.z]}>
+          <mesh position={[0, 0.9, 0]}>
+            <cylinderGeometry args={[0.04, 0.05, 1.8, 6]} />
+            <meshBasicMaterial color="#5a4630" />
+          </mesh>
+          <mesh position={[0.22, 1.55, 0]} layers={NO_INK_LAYER}>
+            <boxGeometry args={[0.42, 0.3, 0.02]} />
+            <meshBasicMaterial color={ARRAY_LIGHT} toneMapped={false} />
+          </mesh>
+        </group>
+      ))}
+    </>
+  );
 }

@@ -393,8 +393,8 @@ function settleStorm(g: GameContext, strike: StormStrike | null): StormStrike | 
 }
 
 /** The next bolt of a storm faced in person (Roadmap stage 2): a graze if you stepped out from under it. */
-export function stormBolt(g: GameContext, graze: boolean): StormStrike | null {
-  const strike = strikeStorm(g, graze);
+export function stormBolt(g: GameContext, graze: boolean, at: { x: number; z: number } | null = null): StormStrike | null {
+  const strike = strikeStorm(g, graze, at);
   if (strike?.report) strike.report.inPersonBolts = strike.report.bolts.length;
   return settleStorm(g, strike);
 }

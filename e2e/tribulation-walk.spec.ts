@@ -30,11 +30,17 @@ test.describe('a storm faced in person', () => {
     // The Void Refinement storm, gathered overhead as the breakthrough panel's button would leave it.
     await page.evaluate(() => {
       const g = (window as unknown as { __game: { state: { storm: unknown; player: { hp: number } }; commit: () => void } }).__game;
-      g.state.storm = { target: 6, chance: 0.8, wrath: 1, bolt: 0, hp: g.state.player.hp, healsUsed: 0, companionSaved: false, bolts: [] };
+      (g.state as unknown as { bank: Record<string, number> }).bank.disc_tribulationWarding = 1;
+      g.state.storm = { target: 6, chance: 0.8, wrath: 1, bolt: 0, hp: g.state.player.hp, healsUsed: 0, companionSaved: false, bolts: [], array: null, treasuresUsed: [], raised: null };
       g.commit();
     });
     const storm = page.getByRole('region', { name: 'Heavenly tribulation' });
     await expect(storm).toContainText(/bolt 1 of \d+/);
+    // The array planted where you stand, and a treasure raised (the page-walker carries three).
+    await storm.getByRole('button', { name: /Plant your array/ }).click();
+    await expect(storm).toContainText('Your array stands');
+    await storm.getByRole('button', { name: /Raise a treasure/ }).click();
+    await expect(storm).toContainText('held up for the next bolt');
     // Nothing to go into or talk to with heaven overhead.
     await expect(page.locator('.walk-door')).toHaveCount(0);
 

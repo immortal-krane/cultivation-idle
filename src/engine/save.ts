@@ -41,6 +41,16 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 29 -> 30: an array planted and treasures raised in a storm faced in person. A storm saved mid-way
+  // had neither.
+  29: (raw) => {
+    if (raw.storm) {
+      raw.storm.array ??= null;
+      raw.storm.treasuresUsed ??= [];
+      raw.storm.raised ??= null;
+    }
+    return raw;
+  },
   // 28 -> 29: the tribulation faced in person (systems/tribulation.ts). Nobody was in a storm.
   28: (raw) => {
     raw.storm ??= null;
