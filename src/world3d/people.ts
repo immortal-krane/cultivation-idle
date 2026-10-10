@@ -4,7 +4,7 @@ import { RIVALS } from '../data/rivals';
 import { SECT_BY_ID } from '../data/sects';
 import type { VenueKind } from '../data/settlements';
 import { inside } from './controller';
-import { BUILD_SCALE, piece, SECT_STYLE, TOWN_RADIUS, type Piece, type Site } from './site';
+import { BUILD_SCALE, HOME_RADIUS, piece, SECT_STYLE, TOWN_RADIUS, type Piece, type Site } from './site';
 import { CAST_LINES, DISCIPLE_LINES, GUARD_LINES, KEEPER_LINES, TOWN_LINES } from './talk';
 import { alongSegment, heightAt, slopeAt, WALK_RADIUS } from './terrain';
 
@@ -513,4 +513,80 @@ export function peopleFor(site: Site): People {
   const people = { npcs, props };
   cache.set(site.regionId, people);
   return people;
+}
+
+// ── The sect you founded (Roadmap stage 3) ───────────────────────────────────────────────────────
+
+/** What a disciple of your own sect says to their sect master, by what they are doing. */
+const DUTY_LINES: Record<string, string[]> = {
+  guarding: [
+    'Nothing comes through this gate that you did not invite, Sect Master.',
+    'Quiet on the walls today. I would rather it stayed that way.',
+    'The formation hums when somebody tries the wards. It has not hummed since dawn.',
+  ],
+  alchemy: [
+    'The furnace is holding steady. A batch comes out by evening.',
+    'I ruined one this morning. I will not ruin the next.',
+    'Smell that? That is a good batch, Sect Master.',
+  ],
+  gathering: [
+    'The slopes are generous this season. The baskets come back full.',
+    'There is a patch of spirit grass past the rocks that nobody else has found. Yet.',
+    'I bring back what the mountain gives. Today it gave a lot.',
+  ],
+  cultivating: [
+    'Forgive me, Sect Master. I was nearly through a bottleneck.',
+    'Every form you taught us, a hundred times before the sun is up.',
+    'One day I will stand where you stand. Not soon. But one day.',
+  ],
+};
+
+/** Your own sect's robes: the colours its halls are built in. */
+const HOME_ROBE: Record<string, { robe: string; trim: string }> = {
+  righteous: { robe: '#ece9e1', trim: '#2f5d8f' },
+  neutral: { robe: '#e3d6b8', trim: '#3f6f4f' },
+  demonic: { robe: '#5b1d1f', trim: '#1d1a1c' },
+};
+
+/**
+ * The disciples of the sect you founded, each at their duty (data/ownSect.ts DUTIES): guards at the
+ * gate, alchemists by the Alchemy Hall, gatherers out on the meadow before the gate, and those
+ * cultivating drilling their forms in the courtyard. As many as there is room for at each.
+ */
+export function ownSectPeople(state: { ownSect: { alignment: string; disciples: { uid: number; name: string; gender: 'male' | 'female'; duty: string }[] } }, _site: Site): People {
+  const S = BUILD_SCALE;
+  const robe = HOME_ROBE[state.ownSect.alignment] ?? HOME_ROBE.neutral;
+  const gateZ = (30 - 4) * S;
+  const spots: Record<string, { x: number; z: number; facing: number; route?: { x: number; z: number }[] }[]> = {
+    guarding: Array.from({ length: 8 }, (_, k) => ({ x: (k % 2 ? 1 : -1) * (5 + Math.floor(k / 2) * 2.2) * S, z: gateZ, facing: 0 })),
+    alchemy: Array.from({ length: 6 }, (_, k) => ({ x: (9.5 + (k % 2) * 2) * S, z: (-3 + Math.floor(k / 2) * 3) * S, facing: Math.PI / 2 })),
+    gathering: Array.from({ length: 6 }, (_, k) => {
+      const z = HOME_RADIUS + 6 + (k % 3) * 2.5;
+      const a = { x: -9 + (k % 2) * 2, z };
+      const b = { x: 9 - (k % 2) * 2, z };
+      return { ...(k % 2 ? b : a), facing: k % 2 ? -Math.PI / 2 : Math.PI / 2, route: k % 2 ? [b, a] : [a, b] };
+    }),
+    cultivating: Array.from({ length: 10 }, (_, k) => ({ x: (k % 5 - 2) * 3.4 * S, z: (k < 5 ? -6 : 7) * S, facing: k < 5 ? 0 : Math.PI })),
+  };
+  const used: Record<string, number> = {};
+  const npcs: Npc[] = [];
+  for (const d of state.ownSect.disciples) {
+    const at = spots[d.duty]?.[used[d.duty] ?? 0];
+    if (!at) continue;
+    used[d.duty] = (used[d.duty] ?? 0) + 1;
+    npcs.push({
+      id: `sectmember:${d.uid}`,
+      kind: 'disciple',
+      name: d.name,
+      x: at.x,
+      z: at.z,
+      facing: at.facing,
+      route: at.route,
+      drilling: d.duty === 'cultivating',
+      look: { robe: robe.robe, trim: robe.trim, hair: '#17181b', gender: d.gender },
+      model: d.gender === 'female' ? 'discipleFemale' : 'discipleMale',
+      lines: DUTY_LINES[d.duty] ?? DUTY_LINES.cultivating,
+    });
+  }
+  return { npcs, props: [] };
 }

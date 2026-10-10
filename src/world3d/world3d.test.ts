@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { OWN_SECT_REGION } from './site';
 import { REGION_MAP } from '../data/map';
 import { angleDelta, cameraAt, clampOrbit, DIST_MAX, PITCH_MIN, RUN, startAt, step, WALK, type Ground, type Held, type Mover } from './controller';
 import { LAND, landFor } from './regions';
@@ -18,8 +19,8 @@ function hold(m: Mover, held: Held, seconds: number, g: Ground, yaw = Math.PI): 
 }
 
 describe('the land', () => {
-  it('has a profile for every region on the map', () => {
-    expect(Object.keys(LAND).sort()).toEqual(REGION_MAP.map((r) => r.id).sort());
+  it('has a profile for every region on the map, and one for the mountain your own sect stands on', () => {
+    expect(Object.keys(LAND).sort()).toEqual([...REGION_MAP.map((r) => r.id), OWN_SECT_REGION].sort());
   });
 
   it('is the same place every visit', () => {

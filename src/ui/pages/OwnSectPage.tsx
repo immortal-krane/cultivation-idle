@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
+import { useSettings } from '../../platform/settings';
 import { ITEMS } from '../../data/items';
 import {
   discipleCap,
@@ -32,6 +33,8 @@ import { ConfirmButton, ModifierList, PageHeader } from '../components';
 import { useGame } from '../useGame';
 import { VEINS, veinAssaultRequired } from '../../data/veins';
 import { assaultBlocker, holderName, isYours, sectMight, yourVeins } from '../../engine/systems/veins';
+
+const WalkMode = lazy(() => import('../../world3d/WalkMode'));
 
 export function OwnSectPage() {
   const game = useGame();
@@ -170,6 +173,8 @@ function RunSect() {
   const sect = s.ownSect;
   const tier = reputationTier(sect.reputation);
   const [tab, setTab] = useState<Tab>('halls');
+  const walkOn = useSettings().walking;
+  const [walking, setWalking] = useState(false);
   const pendingItems = Object.entries(sect.pending.items);
   const hasPending = sect.pending.stones > 0 || pendingItems.length > 0;
 
@@ -179,7 +184,19 @@ function RunSect() {
         icon={<PageGlyph name="sect" size={32} />}
         title={sect.name}
         subtitle={`${tier.name}. ${tier.description}`}
-      />
+      >
+        {/* Your sect as a place (Roadmap stage 3): its halls standing, its disciples at their duties. */}
+        {walkOn && (
+          <button onClick={() => setWalking(true)}>
+            🏯 Walk your sect
+          </button>
+        )}
+      </PageHeader>
+      {walking && walkOn && (
+        <Suspense fallback={<div className="walk-loading" role="status">Walking up to {sect.name}…</div>}>
+          <WalkMode home onLeave={() => setWalking(false)} />
+        </Suspense>
+      )}
 
       <div className="two-col mb-4">
         <section className="panel col">

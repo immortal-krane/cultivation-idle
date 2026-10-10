@@ -3713,6 +3713,28 @@ Measured (realm gear and its healing, half the bolts' talismans, 200 storms each
 37% met head-on, 60% dodging every other bolt, 100% dodging all; Body Integration 0%, 0%, 20%. Skill
 moves the middle of the odds; preparation still decides the later storms.
 
+## Your sect, in person: the place (2026-10-10)
+
+Roadmap stage 3, part one. The sect you founded is a place to walk: **🏯 Walk your sect** on the My
+Sect page opens the walk on a mountain of its own (`OWN_SECT_REGION`, land `LAND.ownSect`), out of
+the map: no roads out, nothing to hunt or gather, no teleportation array.
+
+- **Built from its halls as they stand** (`ownSectSite` in `site.ts`, made fresh for each walk):
+  the main hall at the back, bearing the sect's name, as does its gate; each hall on its plot
+  (`HALL_PLOTS`): the Disciple and Alchemy Halls either side of the courtyard, the Scripture
+  Pavilion's pagoda (a storey more for each level) and the Treasure Vault behind, the Guardian
+  Formation's array inside the gate, the Spirit Vein's pool beside it. A hall not yet built is a
+  marker stone with its name, and the place reads "(not yet built)"; one built says its level. The
+  specialty stands in the middle (the sword, a cauldron, the bell, a stele, a shrine), and the
+  colours are the sect's alignment's.
+- **Its disciples at their duties** (`ownSectPeople` in `people.ts`): guards inside the gate,
+  alchemists by the Alchemy Hall, gatherers walking the meadow before the gate, and those
+  cultivating drilling in rows in the courtyard, each with a few lines for their sect master.
+- **Through the main hall's door** is the sect's own page, which is where you came from.
+
+To follow: raids met at the gate in person, and the sect's disciples with faces, stories and
+errands; then the players' sect ideas (tournaments by rank, alliances and wars, named NPC elders).
+
 ## Formations and treasures raised against the sky (2026-10-10)
 
 The rest of roadmap stage 2. Under a storm faced in person (`systems/tribulation.ts`, save version 30):

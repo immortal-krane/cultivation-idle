@@ -41,6 +41,14 @@ export interface LandProfile {
 }
 
 export const LAND: Record<string, LandProfile> = {
+  // The mountain you founded your sect on (Roadmap stage 3; site.ts, ownSectSite): high, green, misted.
+  ownSect: {
+    seed: 71, amp: 24, scale: 0.016, terrace: 0, waterLevel: 0.6,
+    colours: { low: '#56804a', mid: '#7fa565', high: '#93a196', peak: '#e4ebee', water: '#5fa7b8', fog: '#d6e3e8', skyTop: '#73a9d6', sun: '#fff4dc' },
+    fogFar: 210,
+    trees: { kind: 'pine', count: 380, colour: '#2c5638' },
+    rocks: { count: 140, colour: '#8a918c', tall: true },
+  },
   azureFoothills: {
     seed: 11, amp: 18, scale: 0.018, terrace: 1.6, waterLevel: 1.2,
     colours: { low: '#5f8c43', mid: '#8fb35a', high: '#8e9a8c', peak: '#dfe7ea', water: '#5fa7b8', fog: '#cfe0e6', skyTop: '#6fa7d8', sun: '#fff4dc' },

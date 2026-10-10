@@ -2,6 +2,7 @@ import { REGIONS } from '../data/combat';
 import { REGION_MAP_BY_ID } from '../data/map';
 import { SECT_BY_ID } from '../data/sects';
 import { SETTLEMENT_BY_REGION, type SettlementDef, type VenueKind } from '../data/settlements';
+import { HALLS } from '../data/ownSect';
 import type { Solid } from './controller';
 import { landFor, type LandProfile } from './regions';
 import { alongSegment, baseHeight, CLEARING, clearingHeight, heightAt, type Lake, type Pad, type River, type Road, type Shaped } from './terrain';
@@ -110,6 +111,8 @@ export interface Door {
   sect?: string;
   /** The teleportation array: what is through it is everywhere else you have been. */
   teleport?: boolean;
+  /** The main hall of the sect you founded: through it is the sect's own page. */
+  home?: boolean;
   /** How the prompt names it: "the Auction House". */
   name: string;
 }
@@ -687,4 +690,106 @@ export function siteFor(regionId: string): Site {
   };
   cache.set(regionId, site);
   return site;
+}
+
+// ── The sect you founded (Roadmap stage 3) ───────────────────────────────────────────────────────
+
+/** Where the walk stands when it is your own sect: not a region of the map, a mountain of its own. */
+export const OWN_SECT_REGION = 'ownSect';
+
+/** Your sect's look, by what it stands for. */
+const OWN_STYLE: Record<'righteous' | 'neutral' | 'demonic', Style> = {
+  righteous: { roof: '#2f5d8f', wall: '#ece9e1', pillar: '#8f2b22', base: '#a7aaa8' },
+  neutral: { roof: '#3f6f4f', wall: '#e3d6b8', pillar: '#6f4a2b', base: '#8d8266' },
+  demonic: { roof: '#1d1a1c', wall: '#5b1d1f', pillar: '#8f1f22', base: '#3a3033' },
+};
+
+/** What stands in the middle of the courtyard, by the sect's specialty. */
+const SPECIALTY_SIGN: Record<string, PieceKind> = { sword: 'sword', pill: 'cauldron', body: 'bell', talisman: 'stele', seclusion: 'shrine' };
+
+/** Each hall's plot in the compound (its own frame: the gate south along +z), and how it is built. */
+const HALL_PLOTS: { id: string; kind: PieceKind; x: number; z: number; rot: number; w: number; d: number }[] = [
+  { id: 'discipleHall', kind: 'hall', x: -17, z: 2, rot: FACE_EAST, w: 12, d: 8 },
+  { id: 'alchemyHall', kind: 'hall', x: 17, z: 2, rot: FACE_WEST, w: 12, d: 8 },
+  { id: 'scripturePavilion', kind: 'pagoda', x: -18, z: -18, rot: 0, w: 6, d: 6 },
+  { id: 'treasureVault', kind: 'hall', x: 18, z: -18, rot: 0, w: 9, d: 7 },
+  { id: 'guardianFormation', kind: 'array', x: 0, z: 17, rot: 0, w: 8, d: 8 },
+  { id: 'spiritVein', kind: 'pool', x: -10, z: 13, rot: 0, w: 6, d: 6 },
+];
+
+/** Half the width of your sect's compound, as laid out. */
+const HOME_BASE = 30;
+export const HOME_RADIUS = HOME_BASE * BUILD_SCALE;
+
+/**
+ * The sect you founded, as a place to walk (Roadmap stage 3): its main hall, every hall you have
+ * built standing on its plot (an empty plot where you have not), its specialty in the courtyard, a
+ * wall and a gate with its name. A mountain of its own, out of the map: nothing to hunt or gather,
+ * no roads out. Built from the state, so a hall raised shows the next time you walk it.
+ */
+export function ownSectSite(state: { ownSect: { name: string; alignment: string; specialty: string; halls: Record<string, number> } }): Site {
+  const sect = state.ownSect;
+  const style = OWN_STYLE[sect.alignment as keyof typeof OWN_STYLE] ?? OWN_STYLE.neutral;
+  const land = landFor(OWN_SECT_REGION);
+  const h = clearingHeight(land);
+  const R = HOME_BASE - 1;
+  const G = GATE_SCALE;
+  const name = sect.name || 'Your sect';
+  const laid: Piece[] = [
+    piece('gate', 0, R - 1, 0, 6.4 * G, 0.8 * G, style, { solid: false, label: name }),
+    ...[-2.8 * G, 2.8 * G].map((x) => piece('post', x, R - 1, 0, 0.8 * G, 0.8 * G, style)),
+    wall(-R, R, -3.4 * G, R, style, true), wall(3.4 * G, R, R, R, style, true), wall(-R, -R, R, -R, style, true), wall(-R, -R, -R, R, style, true), wall(R, -R, R, R, style, true),
+    piece('hall', 0, -15, 0, 18, 11, style, { storeys: 2, label: name }),
+    piece(SPECIALTY_SIGN[sect.specialty] ?? 'sword', 0, 1, 0, 6, 6, style),
+  ];
+  for (const z of [8, 13, 20, 25]) for (const x of [-3.2, 3.2]) laid.push(piece('lantern', x, z, x < 0 ? FACE_EAST : FACE_WEST, 0.3, 0.3, style, { solid: false }));
+  const places: Place[] = [{ name, x: 0, z: (R - 1) * BUILD_SCALE, r: 8 }];
+  for (const plot of HALL_PLOTS) {
+    const level = sect.halls[plot.id] ?? 0;
+    const def = HALLS.find((x) => x.id === plot.id);
+    const title = def?.name ?? plot.id;
+    if (level > 0) {
+      const storeys = plot.kind === 'pagoda' ? Math.min(7, 2 + level) : level >= 3 ? 2 : 1;
+      laid.push(piece(plot.kind, plot.x, plot.z, plot.rot, plot.w, plot.d, style, { storeys, solid: plot.kind !== 'array' && plot.kind !== 'pool', label: plot.kind === 'hall' ? title : undefined }));
+    } else {
+      // Not built yet: a marker stone on the plot, bearing the hall's name.
+      laid.push(piece('waystone', plot.x, plot.z, plot.rot, 1.4, 0.8, style, { label: title }));
+    }
+    places.push({ name: level > 0 ? `${title} · level ${level}` : `${title} (not yet built)`, x: plot.x * BUILD_SCALE, z: plot.z * BUILD_SCALE, r: Math.max(plot.w, plot.d) * 0.6 * BUILD_SCALE + 2 });
+  }
+  const pieces = laid.map(grow).map((p) => placed(p, 0, 0));
+  // The compound on level ground, its corners too, and the meadow in front of the gate.
+  const pads: Pad[] = [{ x: 0, z: 0, r: HOME_RADIUS + 4, h, falloff: 14 }];
+  const c = HOME_RADIUS - 6;
+  for (const [cx, cz] of [[-c, -c], [c, -c], [-c, c], [c, c]]) pads.push({ x: cx, z: cz, r: 10, h, falloff: 8 });
+  const spawnZ = HOME_RADIUS + 7;
+  pads.push({ x: 0, z: spawnZ, r: 10, h, falloff: 10 });
+  const shaped: LandProfile & Shaped = { ...land, rivers: [], lakes: [], pads, roads: [] };
+  for (const p of pieces) p.y = heightAt(shaped, p.x, p.z);
+  for (const p of pieces) {
+    if (NO_FOUNDATION.has(p.kind)) continue;
+    const lowest = lowestUnder(shaped, p);
+    if (p.y - lowest > 0.15) p.foot = p.y - lowest;
+  }
+  const main = pieces.find((p) => p.kind === 'hall' && p.label === name)!;
+  const doors: Door[] = [{ x: main.x + Math.sin(main.rot) * (main.d / 2 + 1.6), z: main.z + Math.cos(main.rot) * (main.d / 2 + 1.6), r: 2.6, home: true, name: `the ${name}` }];
+  return {
+    regionId: OWN_SECT_REGION,
+    decks: [],
+    doors,
+    land: shaped,
+    town: null,
+    sect: null,
+    pieces,
+    solids: pieces.filter((p) => p.solid).map(footprint),
+    places,
+    spawn: { x: 0, z: spawnZ, facing: FACE_NORTH },
+    route: [{ x: 0, z: spawnZ }, { x: 0, z: 0 }],
+    waystones: [],
+    landmarks: [],
+    spots: [],
+    secrets: [],
+    grounds: [],
+    fall: null,
+  };
 }

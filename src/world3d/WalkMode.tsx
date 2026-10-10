@@ -32,14 +32,14 @@ import type { Foe, HerdEvent } from './herd';
 import { HuntField } from './hunting';
 import { HuntScene } from './HuntScene';
 import { heightAt, WALK_RADIUS } from './terrain';
-import { siteFor, type Door, type Place } from './site';
+import { OWN_SECT_REGION, ownSectSite, siteFor, type Door, type Place } from './site';
 import { followersOf } from './followers';
 import { beastModelFor } from './playerModel';
 import { mountFor, noMountReason } from './riding';
 import { StormScene } from './StormScene';
 import { partnerDef } from '../engine/systems/companions';
 import { plantBlocker, treasuresToRaise } from '../engine/systems/tribulation';
-import { peopleFor, talkFirst, type Npc } from './people';
+import { ownSectPeople, peopleFor, talkFirst, type Npc } from './people';
 import { TalkSheet } from './TalkSheet';
 import { WalkScene } from './WalkScene';
 import { Walker } from './walker';
@@ -99,17 +99,24 @@ function findKey(f: Find | null): string {
   return f.kind === 'spot' ? `spot${f.spot.i}` : f.kind === 'secret' ? f.secret.id : `way${f.way.to}`;
 }
 
-export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?: (page: 'sect' | 'martial') => void }) {
+export default function WalkMode({ onLeave, onGo, home = false }: {
+  onLeave: () => void;
+  onGo?: (page: 'sect' | 'martial') => void;
+  /** Walking the sect you founded (Roadmap stage 3) rather than the region you stand in. */
+  home?: boolean;
+}) {
   const game = useGame();
   const s = game.state;
   const settings = useSettings();
-  const regionId = currentRegionId(s);
-  const site = siteFor(regionId);
+  const regionId = home ? OWN_SECT_REGION : currentRegionId(s);
+  // One walk per opening: the place cannot change while you are in it. Your sect is built from its
+  // halls as they stand when you set out.
+  const [site] = useState(() => (home ? ownSectSite(s) : siteFor(regionId)));
   // Who walks with you, as they were when you set out (followers.ts). Your Dao companion walks at
   // your side, so is not also standing about the town as a wanderer.
   const [followers] = useState(() => followersOf(s));
   const [people] = useState(() => {
-    const all = peopleFor(site);
+    const all = home ? ownSectPeople(s, site) : peopleFor(site);
     const partner = followers.find((f) => f.kind === 'partner')?.castId;
     return partner ? { ...all, npcs: all.npcs.filter((n) => n.castId !== partner) } : all;
   });
@@ -250,6 +257,11 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
 
   const enter = (d: Door | null) => {
     if (!d) return;
+    // Your own sect's main hall: through it is the sect's page, which is where you came from.
+    if (d.home) {
+      onLeave();
+      return;
+    }
     // Stop where you stand: nothing is held while you are inside.
     down.current.clear();
     walker.hold({ forward: 0, right: 0, sprint: false, jump: false });
@@ -538,7 +550,7 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
     }
   };
 
-  const place = town ? `${town.name}, ${regionName(regionId)}` : regionName(regionId);
+  const place = home ? s.ownSect.name : town ? `${town.name}, ${regionName(regionId)}` : regionName(regionId);
   // The hour and the weather (M19.7), from the game's own clock.
   const cal = calendar(s);
   const weather = weatherAt(regionId, Math.floor(s.time.worldSec / DAY_REAL_SEC), cal.hour, cal.season, site.land.seed);
@@ -671,8 +683,8 @@ export default function WalkMode({ onLeave, onGo }: { onLeave: () => void; onGo?
 
       <header className="walk-hud walk-top">
         <div className="walk-where">
-          <h2 id={titleId}>{town ? town.name : regionName(regionId)}</h2>
-          <span className="walk-region">{regionName(regionId)}</span>
+          <h2 id={titleId}>{home ? s.ownSect.name : town ? town.name : regionName(regionId)}</h2>
+          <span className="walk-region">{home ? 'Your sect' : regionName(regionId)}</span>
           {/* The hour (by its shichen) and the weather: what the light and the sky are showing. */}
           <span className="walk-hour">
             {cal.shichen} · {weather.label}
