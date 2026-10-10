@@ -20,8 +20,10 @@ import {
   SECT_JOIN_REALM,
   SECT_RANKS,
   STIPEND_BASE,
-  TOURNAMENT_ROUNDS,
+  TOURNAMENT_BY_ID,
+  TOURNAMENTS,
   type SectDef,
+  type TournamentTier,
   type ShopEntry,
 } from '../../data/sects';
 import { actionsForSkill, SKILLS } from '../../data/skills';
@@ -32,6 +34,9 @@ import { addStat, type GameContext, type GameState, type MissionState, type Miss
 import { addItem, itemCount, removeItem } from './inventory';
 import { addKarma } from './karma';
 import { changeRelation, duelRival, rivalsNearPlayer } from './rivals';
+import { anElderOf, duelElder } from './elders';
+import { ELDER_BY_ID } from '../../data/sectElders';
+import { weekIndex } from '../../data/sectWar';
 import { canPerform, skillLevel } from './skills';
 import { localDateKey } from './time';
 
@@ -335,55 +340,116 @@ export function studyScripture(g: GameContext, key: string): boolean {
   return true;
 }
 
-// ── Tournament ───────────────────────────────────────────
+// ── Tournaments ──────────────────────────────────────────
 
 export interface TournamentReport {
-  rounds: { rivalId: string; won: boolean; playerHpPct: number; rivalHpPct: number; seconds: number }[];
+  tier: TournamentTier;
+  /** A bout against a rival (rivalId) or, the Elder Tournament's last, against an elder (elderId). */
+  rounds: { rivalId?: string; elderId?: string; won: boolean; playerHpPct: number; rivalHpPct: number; seconds: number }[];
   contribution: number;
   stones: number;
   champion: string | null;
 }
 
-export function tournamentAvailable(state: GameState, now: number): boolean {
-  return !!state.sect.id && state.sect.tournamentDate !== localDateKey(now);
+/** Real weeks and months, for the Inner and Elder tournaments (the Outer goes by the local date). */
+function monthKey(now: number): number {
+  const d = new Date(now);
+  return d.getFullYear() * 12 + d.getMonth();
 }
 
-export function runTournament(g: GameContext, now: number): TournamentReport | null {
+/** Why you cannot enter this tournament now, or null when you can. */
+export function tournamentBlocker(state: GameState, now: number, tier: TournamentTier = 'outer'): string | null {
+  const def = TOURNAMENT_BY_ID[tier];
+  if (!state.sect.id) return 'Only for a sect’s own disciples.';
+  if (state.sect.rank < def.rank) return `Opens to ${SECT_RANKS[def.rank].name.toLowerCase()}s.`;
+  if (tier === 'outer' && state.sect.tournamentDate === localDateKey(now)) return 'Fought today. The next opens tomorrow.';
+  if (tier === 'inner' && state.sect.innerWeek === weekIndex(now)) return 'Fought this week. The next opens on Monday.';
+  if (tier === 'elder' && state.sect.elderMonth === monthKey(now)) return 'Fought this month. The next opens on the first.';
+  return null;
+}
+
+export function tournamentAvailable(state: GameState, now: number, tier: TournamentTier = 'outer'): boolean {
+  return tournamentBlocker(state, now, tier) === null;
+}
+
+/** Tournaments open to you right now, for the dot on the Martial Stage. */
+export function tournamentsOpen(state: GameState, now: number): number {
+  return TOURNAMENTS.filter((t) => tournamentAvailable(state, now, t.id)).length;
+}
+
+export function runTournament(g: GameContext, now: number, tier: TournamentTier = 'outer'): TournamentReport | null {
   const s = g.state;
   const sect = currentSect(s);
-  if (!sect || !tournamentAvailable(s, now)) return null;
-  s.sect.tournamentDate = localDateKey(now);
+  if (!sect || !tournamentAvailable(s, now, tier)) return null;
+  const def = TOURNAMENT_BY_ID[tier];
+  if (tier === 'outer') s.sect.tournamentDate = localDateKey(now);
+  else if (tier === 'inner') s.sect.innerWeek = weekIndex(now);
+  else s.sect.elderMonth = monthKey(now);
   const realm = s.player.realm;
-  const opponents = rivalsNearPlayer(s).slice(0, TOURNAMENT_ROUNDS);
-  const report: TournamentReport = { rounds: [], contribution: 0, stones: 0, champion: null };
+  const report: TournamentReport = { tier, rounds: [], contribution: 0, stones: 0, champion: null };
+  const pay = () => {
+    report.contribution += 50 * (1 + realm) * def.mult;
+    report.stones += Math.round(25 * Math.pow(4, realm) * def.mult);
+  };
 
-  for (const rival of opponents) {
+  for (const rival of rivalsNearPlayer(s).slice(0, def.rivals)) {
     const result = duelRival(g, rival.id);
     report.rounds.push({ rivalId: rival.id, ...result });
     if (result.won) {
-      report.contribution += 50 * (1 + realm);
-      report.stones += Math.round(25 * Math.pow(4, realm));
+      pay();
       changeRelation(g, rival.id, -5);
     } else {
       changeRelation(g, rival.id, 2);
     }
   }
+  // The Elder Tournament's finalists are tested by one of the sect's own elders.
+  const elder = def.elder ? anElderOf(s.rng, sect.id) : null;
+  if (elder) {
+    const result = duelElder(g, elder.id);
+    report.rounds.push({ elderId: elder.id, ...result });
+    if (result.won) pay();
+  }
 
   if (report.rounds.every((r) => r.won)) {
     report.contribution *= 3;
-    const prizes = treasuryEntries(sect).filter((e) => e.rank <= s.sect.rank);
-    const prize = prizes[randInt(s.rng, 0, prizes.length - 1)];
-    addItem(s, prize.itemId, prize.qty ?? 1);
-    report.champion = prize.itemId;
+    report.champion = championPrize(s, sect, tier);
+    if (report.champion) addItem(s, report.champion, 1);
     addStat(s, 'tournamentsWon');
+    if (tier !== 'outer') addStat(s, `${tier}TournamentsWon`);
   }
   addContribution(s, report.contribution);
   s.spiritStones += report.stones;
   addStat(s, 'tournaments');
   const wins = report.rounds.filter((r) => r.won).length;
+  const beaten = report.rounds
+    .filter((r) => r.won)
+    .map((r) => (r.rivalId ? RIVAL_BY_ID[r.rivalId].name : `Elder ${ELDER_BY_ID[r.elderId!].name}`))
+    .join(', ');
   g.log(
-    `Inner-Sect Tournament: ${wins}/${report.rounds.length} victories${report.champion ? `. Champion! Prize: ${ITEMS[report.champion].name}` : ''}. Defeated: ${report.rounds.filter((r) => r.won).map((r) => RIVAL_BY_ID[r.rivalId].name).join(', ') || 'none'}.`,
+    `${def.name}: ${wins}/${report.rounds.length} victories${report.champion ? `. Champion! Prize: ${ITEMS[report.champion].name}` : ''}. Defeated: ${beaten || 'none'}.`,
     wins === report.rounds.length ? 'loot' : 'info',
   );
   return report;
+}
+
+/**
+ * What a champion is given: from the treasury at your rank for the Outer; up to a rank above yours
+ * for the Inner; and for the Elder, something from the library you do not have yet, up to a rank
+ * above (the treasury if there is nothing left to learn).
+ */
+function championPrize(s: GameState, sect: SectDef, tier: TournamentTier): string | null {
+  const reach = s.sect.rank + (tier === 'outer' ? 0 : 1);
+  if (tier === 'elder') {
+    const unread = sect.library.filter((e) => e.rank <= reach && itemCount(s, e.itemId) === 0 && !knowsItem(s, e.itemId));
+    if (unread.length) return unread[randInt(s.rng, 0, unread.length - 1)].itemId;
+  }
+  const prizes = treasuryEntries(sect).filter((e) => e.rank <= reach);
+  return prizes.length ? prizes[randInt(s.rng, 0, prizes.length - 1)].itemId : null;
+}
+
+/** Whether a manual or technique scroll is already learned. */
+function knowsItem(s: GameState, itemId: string): boolean {
+  const teaches = ITEMS[itemId]?.teaches;
+  if (!teaches) return false;
+  return teaches.kind === 'manual' ? s.player.learnedManuals.includes(teaches.id) : s.player.learnedTechniques.includes(teaches.id);
 }

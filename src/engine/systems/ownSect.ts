@@ -10,7 +10,6 @@ import {
   gateStrength,
   GRADUATE_LOYALTY,
   GRADUATE_MIN_REALM,
-  guardStrength,
   HALLS,
   HALL_BY_ID,
   hallUpgradeCost,
@@ -29,6 +28,9 @@ import {
   SPECIALTY_BY_ID,
   type Duty,
 } from '../../data/ownSect';
+import { MOMENTS } from '../../data/sectLife';
+import { ELDER_BY_ID } from '../../data/sectElders';
+import { anElderOf } from './elders';
 import { SECTS, type Alignment } from '../../data/sects';
 import type { Modifier, RootGrade } from '../../data/types';
 import { DAY_REAL_SEC } from '../../data/time';
@@ -36,6 +38,7 @@ import { chance, nextFloat, randInt, weightedPick } from '../rng';
 import type { DiscipleState, GameContext, GameState, IncomingRaid } from '../state';
 import { addItem, haveForCost, payCost } from './inventory';
 import { inSeclusion, noteMissed } from './seclusion';
+import { breakThrough, dutyWorth, forget, guardWorth, lifeDay, newLife, noteMoment, sectLog, traitOf } from './sectLife';
 
 // Founding your own sect. See docs/SPEC.md (M9) §2.
 
@@ -149,10 +152,11 @@ function newDisciple(ctx: GameContext, now: number): DiscipleState {
   const grade = weightedPick(s.rng, RECRUIT_GRADE_WEIGHTS, (e) => e.weight).grade as RootGrade;
   const surname = DISCIPLE_SURNAMES[randInt(s.rng, 0, DISCIPLE_SURNAMES.length - 1)];
   const given = DISCIPLE_GIVEN[randInt(s.rng, 0, DISCIPLE_GIVEN.length - 1)];
+  const who = { name: `${surname} ${given}`, gender: (chance(s.rng, 0.5) ? 'male' : 'female') as DiscipleState['gender'] };
   return {
     uid: s.ownSect.nextDiscipleUid++,
-    name: `${surname} ${given}`,
-    gender: chance(s.rng, 0.5) ? 'male' : 'female',
+    ...who,
+    ...newLife(s.rng, dayIndex(s), who, 'joined'),
     grade,
     // A better root tends to arrive already further along.
     realm: grade === 'heavenly' || grade === 'variant' ? 1 : 0,
@@ -198,8 +202,9 @@ export function graduateDisciple(ctx: GameContext, uid: number): boolean {
     loyalty: GRADUATE_LOYALTY,
     duty: 'cultivating',
     joinedAt: s.lastUpdate,
+    ...newLife(s.rng, dayIndex(s), d, 'graduated'),
   });
-  pushLog(ctx, `${d.name}, your own disciple, joins the sect.`);
+  sectLog(ctx, `${d.name}, your own disciple, joins the sect.`);
   ctx.log(`🎓 ${d.name} leaves your side for ${s.ownSect.name}, and takes your teaching with them.`, 'realm');
   ctx.invalidate();
   return true;
@@ -217,9 +222,10 @@ export function expelDisciple(ctx: GameContext, uid: number): void {
   const d = s.ownSect.disciples.find((x) => x.uid === uid);
   if (!d) return;
   s.ownSect.disciples = s.ownSect.disciples.filter((x) => x.uid !== uid);
+  forget(s, uid);
   // Expelling is noticed. The rest wonder who is next.
   for (const other of s.ownSect.disciples) other.loyalty = Math.max(0, other.loyalty - 4);
-  pushLog(ctx, `${d.name} is struck from the register.`);
+  sectLog(ctx, `${d.name} is struck from the register.`);
   ctx.invalidate();
 }
 
@@ -235,11 +241,6 @@ export function collectPending(ctx: GameContext): { stones: number; items: Recor
   return taken;
 }
 
-function pushLog(ctx: GameContext, text: string): void {
-  const log = ctx.state.ownSect.log;
-  log.unshift({ at: ctx.state.lastUpdate, text });
-  if (log.length > 40) log.length = 40;
-}
 
 function addPending(state: GameState, itemId: string, qty: number): void {
   if (qty <= 0) return;
@@ -251,7 +252,7 @@ function addPending(state: GameState, itemId: string, qty: number): void {
  * true for the day it is now, rather than a day being caught up on: only a raid that comes today
  * can be seen on the road and met.
  */
-function runDay(ctx: GameContext, now: number, today = false): void {
+function runDay(ctx: GameContext, now: number, day: number, today = false): void {
   const s = ctx.state;
   const sect = s.ownSect;
 
@@ -259,32 +260,34 @@ function runDay(ctx: GameContext, now: number, today = false): void {
   const pavilion = hallLevel(s, 'scripturePavilion');
   for (const d of sect.disciples) {
     const talent = discipleOutput(0, d.grade);
-    const dutySpeed = d.duty === 'cultivating' ? 2 : 1;
-    d.progress += 0.012 * talent * dutySpeed * (1 + pavilion * 0.2);
+    const dutySpeed = d.duty === 'cultivating' && !d.away ? 2 : 1;
+    d.progress += 0.012 * talent * dutySpeed * (1 + pavilion * 0.2) * (traitOf(d).cultivation ?? 1);
     while (d.progress >= 1 && d.realm < DISCIPLE_MAX_REALM) {
       d.progress -= 1;
-      d.realm++;
-      pushLog(ctx, `${d.name} breaks through to realm ${d.realm + 1}.`);
+      breakThrough(ctx, d, day);
     }
     if (d.realm >= DISCIPLE_MAX_REALM) d.progress = Math.min(d.progress, 0.999);
 
     // Loyalty drifts toward how well the sect is doing, and your own karma.
     const standing = reputationTier(sect.reputation).index * 3 + (s.player.karma ?? 0) / 40;
-    d.loyalty = Math.max(0, Math.min(100, d.loyalty + (standing > 0 ? 0.6 : -0.4)));
+    d.loyalty = Math.max(0, Math.min(100, d.loyalty + (standing > 0 ? 0.6 * (traitOf(d).warmth ?? 1) : -0.4)));
   }
 
   // A disciple with nothing left to be loyal to walks down the mountain.
   const leaving = sect.disciples.filter((d) => d.loyalty <= 0);
   if (leaving.length) {
     sect.disciples = sect.disciples.filter((d) => d.loyalty > 0);
-    for (const d of leaving) pushLog(ctx, `${d.name} has left the sect without a word.`);
+    for (const d of leaving) {
+      forget(s, d.uid);
+      sectLog(ctx, `${d.name} has left the sect without a word.`);
+    }
   }
 
   // ── Duties pay out ───────────────────────────────────────────────
   let gathering = 0;
   let alchemy = 0;
   for (const d of sect.disciples) {
-    const out = discipleOutput(d.realm, d.grade);
+    const out = dutyWorth(d);
     if (d.duty === 'gathering') gathering += out;
     else if (d.duty === 'alchemy') alchemy += out;
   }
@@ -312,7 +315,7 @@ function runDay(ctx: GameContext, now: number, today = false): void {
       sect.recruitDays = 0;
       const d = newDisciple(ctx, now);
       sect.disciples.push(d);
-      pushLog(ctx, `${d.name} asks to be taken in, and is.`);
+      sectLog(ctx, `${d.name} asks to be taken in, and is.`);
     }
   }
 
@@ -327,19 +330,21 @@ function runDay(ctx: GameContext, now: number, today = false): void {
       // Sealed in, you cannot go and meet it; on a day already past, it has come and gone.
       if (today && !inSeclusion(s)) {
         sect.raid = raid;
-        ctx.log(`⚔️ Raiders from the ${raid.from} are on the road to ${sect.name}.`, 'warning');
+        const leader = raid.leader ? ELDER_BY_ID[raid.leader] : null;
+        ctx.log(`⚔️ Raiders from the ${raid.from}${leader ? `, led by Elder ${leader.name},` : ''} are on the road to ${sect.name}.`, 'warning');
       } else resolveRaid(ctx, now, raid);
     }
   }
+
+  // ── Their own lives: errands, moments, bonds, requests (sectLife.ts) ─
+  lifeDay(ctx, day);
 
   sect.reputation = computeReputation(s);
 }
 
 /** How strong the gate is today: the Guardian Formation and every disciple on guarding duty. */
 export function sectDefence(state: GameState): number {
-  const guards = state.ownSect.disciples
-    .filter((d) => d.duty === 'guarding')
-    .reduce((sum, d) => sum + guardStrength(d.realm, d.grade), 0);
+  const guards = state.ownSect.disciples.reduce((sum, d) => sum + guardWorth(d), 0);
   return gateStrength(hallLevel(state, 'guardianFormation'), guards);
 }
 
@@ -347,8 +352,10 @@ export function sectDefence(state: GameState): number {
 function rollRaid(s: GameState): IncomingRaid {
   const sect = s.ownSect;
   const attack = raidPower(sect.reputation) * (1 - RAID_SWING + nextFloat(s.rng) * RAID_SWING * 2);
+  const from = SECTS[randInt(s.rng, 0, SECTS.length - 1)];
   return {
-    from: SECTS[randInt(s.rng, 0, SECTS.length - 1)].name,
+    from: from.name,
+    leader: anElderOf(s.rng, from.id)?.id ?? null,
     attack,
     party: raidParty(sect.reputation),
     realm: s.player.realm,
@@ -379,6 +386,8 @@ function resolveRaid(ctx: GameContext, now: number, raid: IncomingRaid): void {
   const attack = raidLeft(raid);
   const met = raid.endsAt !== null;
   const cut = raid.cut.length;
+  const day = dayIndex(s);
+  const from = { from: raid.from };
   const yours = met ? `You meet the ${raid.from}'s raiders at the gate and cut down ${cut === raid.party ? 'every one of them' : `${cut} of ${raid.party}`}. ` : '';
 
   if (defence >= attack) {
@@ -386,7 +395,13 @@ function resolveRaid(ctx: GameContext, now: number, raid: IncomingRaid): void {
     // Holding the gate together is what a sect is for. It wins back some of what a lost raid costs,
     // and more when they saw their sect master at it.
     const loyalty = met ? RAID_HELD_IN_PERSON_LOYALTY : RAID_HELD_LOYALTY;
-    for (const d of sect.disciples) d.loyalty = Math.min(100, d.loyalty + loyalty);
+    for (const d of sect.disciples) {
+      d.loyalty = Math.min(100, d.loyalty + loyalty);
+      // Those who were there remember it: everyone who saw you at the gate, or the guards who held it.
+      if (d.away) continue;
+      if (met) noteMoment(d, day, MOMENTS.sawYou, from);
+      else if (d.duty === 'guarding') noteMoment(d, day, MOMENTS.heldGate, from);
+    }
     const spoils = Math.round(raid.attack * 6);
     sect.pending.stones += spoils;
     const text = met
@@ -394,26 +409,32 @@ function resolveRaid(ctx: GameContext, now: number, raid: IncomingRaid): void {
       : `A raiding party is turned back at the gate. The sect takes ${spoils.toLocaleString()} spirit stones from what they dropped.`;
     sect.lastRaid = { at: now, won: true, text };
     noteMissed(s, `${sect.name} turned back a raid while you were sealed in.`);
-    pushLog(ctx, text);
+    sectLog(ctx, text);
     ctx.log(`🛡️ ${sect.name} repels a raid.`, 'success');
   } else {
     sect.raidsLost++;
     const lostStones = Math.min(sect.pending.stones, Math.round(attack * 8));
     sect.pending.stones -= lostStones;
     // A bad raid can cost you a disciple, and shakes everyone else.
+    // Only somebody who was there: not one away on an errand or at home.
     let lostName = '';
-    if (sect.disciples.length > 0 && chance(s.rng, 0.45)) {
-      const i = randInt(s.rng, 0, sect.disciples.length - 1);
-      lostName = sect.disciples[i].name;
-      sect.disciples.splice(i, 1);
+    const here = sect.disciples.filter((d) => !d.away);
+    if (here.length > 0 && chance(s.rng, 0.45)) {
+      const lost = here[randInt(s.rng, 0, here.length - 1)];
+      lostName = lost.name;
+      sect.disciples = sect.disciples.filter((d) => d !== lost);
+      forget(s, lost.uid);
     }
-    for (const d of sect.disciples) d.loyalty = Math.max(0, d.loyalty - 8);
+    for (const d of sect.disciples) {
+      d.loyalty = Math.max(0, d.loyalty - 8);
+      if (!d.away) noteMoment(d, day, MOMENTS.gateBroke, from);
+    }
     const text =
       `${met ? `${yours}The rest break through. ` : 'The gate is broken. '}${lostStones.toLocaleString()} spirit stones are carried off` +
       (lostName ? `, and ${lostName} does not survive the night.` : '.');
     sect.lastRaid = { at: now, won: false, text };
     noteMissed(s, `${sect.name} was raided while you were sealed in.`);
-    pushLog(ctx, text);
+    sectLog(ctx, text);
     ctx.log(`⚔️ ${sect.name} is raided.`, 'danger');
   }
 }
@@ -435,7 +456,7 @@ export function tickOwnSect(ctx: GameContext, now: number): void {
   let owed = today - s.ownSect.incomeDay;
   if (owed <= 0) return;
   if (owed > MAX_CATCHUP_DAYS) owed = MAX_CATCHUP_DAYS;
-  for (let i = 0; i < owed; i++) runDay(ctx, now, i === owed - 1);
+  for (let i = 0; i < owed; i++) runDay(ctx, now, today - owed + 1 + i, i === owed - 1);
   s.ownSect.incomeDay = today;
   ctx.invalidate();
 }

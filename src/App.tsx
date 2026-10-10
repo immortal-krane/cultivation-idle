@@ -44,7 +44,7 @@ import { isDualCultivating } from './engine/systems/companions';
 import { SECRET_REALMS } from './data/secretRealms';
 import { entryRequirements } from './engine/systems/secretRealm';
 import { SectPage } from './ui/pages/SectPage';
-import { currentSect, missionProgress, tournamentAvailable } from './engine/systems/sect';
+import { currentSect, missionProgress, tournamentsOpen } from './engine/systems/sect';
 import { SettingsPage } from './ui/pages/SettingsPage';
 import { SkillPage } from './ui/pages/SkillPage';
 import { TechniquesPage } from './ui/pages/TechniquesPage';
@@ -177,14 +177,14 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
     sect: sect !== null && s.sect.missions.some((m) => missionProgress(s, m).done),
     // A challenge standing against your name, or a bout you are owed. Leaving one unanswered
     // costs karma, which is the only reason this is worth a mark at all.
-    martial: s.stele.pending !== null || (sect !== null && (tournamentAvailable(s, nowMs) || battlesLeft(s, nowMs) > 0)),
+    martial: s.stele.pending !== null || (sect !== null && (tournamentsOpen(s, nowMs) > 0 || battlesLeft(s, nowMs) > 0)),
     // A starving Gu is three days from dying.
     gu: s.gu.held.some((g) => g.hungryDays > 0),
     lineage: guidanceReady(s) || s.lineage.disciples.some((d) => chapterWaiting(d) !== null),
     opportunities: s.opportunities.inbox.length > 0,
     treasures: s.treasures.owned.some((t) => !t.subdued),
     abode: freeIncubator && Object.keys(s.bank).some((id) => id.startsWith('egg_') && s.bank[id] > 0),
-    ownSect: s.ownSect.founded && (s.ownSect.pending.stones > 0 || Object.keys(s.ownSect.pending.items).length > 0),
+    ownSect: s.ownSect.founded && (s.ownSect.pending.stones > 0 || Object.keys(s.ownSect.pending.items).length > 0 || !!s.ownSect.request),
     world:
       claimable > 0 ||
       (auctionOpen(s) && (worldTown?.venues.includes('auction') ?? false)) ||

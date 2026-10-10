@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { FOUND_COST, RAID_FIGHT_SEC, RAID_HELD_IN_PERSON_LOYALTY, raidIntervalDays, raidParty } from '../data/ownSect';
 import { DAY_REAL_SEC } from '../data/time';
 import { Game } from './game';
+import { ELDER_BY_ID } from '../data/sectElders';
+import { SECT_BY_ID } from '../data/sects';
 import { serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION, type IncomingRaid } from './state';
 import { computeReputation, raidLeft, sectDefence, tickOwnSect } from './systems/ownSect';
@@ -42,6 +44,11 @@ function sect(guarding: number, formation: number): Game {
     loyalty: 60,
     duty: i < guarding ? ('guarding' as const) : ('gathering' as const),
     joinedAt: 0,
+    // A nature that changes nothing, so the gate's sums are the plain ones.
+    trait: 'quiet',
+    story: [],
+    away: null,
+    bond: null,
   }));
   sect.reputation = computeReputation(game.state);
   return game;
@@ -137,7 +144,7 @@ describe('a raid met at the gate', () => {
       expect(taken / 200 / max, `realm ${realm}`).toBeGreaterThan(0.008);
       expect(taken / 200 / max, `realm ${realm}`).toBeLessThan(0.04);
       expect(lead / 200).toBeGreaterThan(taken / 200);
-      expect(raiderDef(game, raid, raid.party - 1).name).toMatch(new RegExp(raid.from));
+      expect(raiderDef(game, raid, raid.party - 1).name).toMatch(/^Elder /);
     }
   });
 
@@ -233,5 +240,19 @@ describe('save migration to version 31', () => {
     const loaded = upgradeRaw(raw);
     expect(loaded.version).toBe(SAVE_VERSION);
     expect(loaded.ownSect.raid).toBeNull();
+  });
+});
+
+describe('who leads a raid', () => {
+  it('is an elder of the sect that sent it', () => {
+    for (let seed = 1; seed < 8; seed++) {
+      const game = sect(6, 5);
+      game.state.rng.seed = seed;
+      today(game);
+      const raid = game.state.ownSect.raid!;
+      const leader = ELDER_BY_ID[raid.leader!];
+      expect(leader.role).toBe('elder');
+      expect(SECT_BY_ID[leader.sect].name).toBe(raid.from);
+    }
   });
 });

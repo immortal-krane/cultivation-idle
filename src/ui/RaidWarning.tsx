@@ -1,3 +1,4 @@
+import { ELDER_BY_ID } from '../data/sectElders';
 import { raidSecondsLeft } from '../engine/systems/raid';
 import { sectDefence } from '../engine/systems/ownSect';
 import { useSettings } from '../platform/settings';
@@ -19,7 +20,8 @@ export function RaidWarning({ onMeet }: { onMeet: () => void }) {
     <section className="panel moved-notice raid-warning" aria-label="Raiders on the road">
       <div className="col stack-1">
         <strong className="danger-text">
-          ⚔️ {raid.party} raiders from the {raid.from} are on the road to {s.ownSect.name}.
+          ⚔️ {raid.party} raiders from the {raid.from}
+          {raid.leader && ELDER_BY_ID[raid.leader] ? `, led by Elder ${ELDER_BY_ID[raid.leader].name},` : ''} are on the road to {s.ownSect.name}.
         </strong>
         <span className="muted text-sm">
           They reach the gate in {when}. Meet them there and every one you cut down weakens the raid,

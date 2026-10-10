@@ -341,6 +341,11 @@ describe('raids on your own sect', () => {
       loyalty: 60,
       duty: i < guarding ? ('guarding' as const) : ('gathering' as const),
       joinedAt: 0,
+      // A nature that changes nothing, so the gate's sums are the plain ones.
+      trait: 'quiet',
+      story: [],
+      away: null,
+      bond: null,
     }));
     sect.raidsWon = 50;
     sect.reputation = computeReputation(game.state);

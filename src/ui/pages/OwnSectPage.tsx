@@ -19,6 +19,10 @@ import {
   type Duty,
 } from '../../data/ownSect';
 import { ROOT_GRADES } from '../../data/roots';
+import { ERRANDS, type ErrandKind } from '../../data/sectLife';
+import { DAY_REAL_SEC } from '../../data/time';
+import { errandChoices, requestView, traitOf } from '../../engine/systems/sectLife';
+import { regionName } from '../../engine/systems/place';
 import type { Alignment } from '../../data/sects';
 import {
   foundBlocker,
@@ -212,6 +216,8 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
         </Suspense>
       )}
 
+      <SectRequest />
+
       <div className="two-col mb-4">
         <section className="panel col">
           <h3>Standing</h3>
@@ -344,10 +350,77 @@ function Halls() {
   );
 }
 
+/** How long ago, in the sect's days. */
+function ago(days: number): string {
+  return days <= 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`;
+}
+
+/**
+ * Something a disciple has asked of you (systems/sectLife.ts): the words, and the answers you can
+ * give. Left unanswered, it is taken as no when its days run out.
+ */
+function SectRequest() {
+  const game = useGame();
+  const view = requestView(game.state);
+  const [said, setSaid] = useState<string | null>(null);
+  if (!view) {
+    return said ? (
+      <section className="panel col mb-4" aria-label="Your answer">
+        <span role="status">{said}</span>
+      </section>
+    ) : null;
+  }
+  return (
+    <section className="panel col mb-4" aria-label={`${view.asker.name} asks`}>
+      <h3>{view.asker.name} asks something of you</h3>
+      <span>{view.text}</span>
+      <div className="row wrap">
+        {view.choices.map((c, i) => (
+          <button key={i} className={i === 0 ? 'primary' : undefined} disabled={!!c.blocker} title={c.blocker ?? undefined} onClick={() => setSaid(game.answerSectRequest(i))}>
+            {c.label}
+          </button>
+        ))}
+      </div>
+      {view.choices.some((c) => c.blocker) && <span className="muted text-sm">{view.choices.find((c) => c.blocker)!.blocker}</span>}
+      <span className="muted text-sm">
+        Unanswered, it is taken as no in {view.daysLeft} {view.daysLeft === 1 ? 'day' : 'days'}.
+      </span>
+    </section>
+  );
+}
+
+/** Sending a disciple on an errand: where, and how long they will be gone. One line on their card. */
+function Errand({ uid }: { uid: number }) {
+  const game = useGame();
+  const choices = errandChoices(game.state, uid);
+  const [pick, setPick] = useState(0);
+  if (!choices.length) return null;
+  const i = Math.min(pick, choices.length - 1);
+  const c = choices[i];
+  return (
+    <div className="col stack-1">
+      <div className="row errand-row">
+        <select aria-label="Errand" value={i} onChange={(e) => setPick(Number(e.target.value))} title={ERRANDS[c.kind as ErrandKind].description}>
+          {choices.map((x, k) => (
+            <option key={`${x.kind}:${x.regionId}`} value={k}>
+              {x.label}
+            </option>
+          ))}
+        </select>
+        <button className="small" disabled={!!c.blocker} onClick={() => game.sendOnErrand(uid, c.kind, c.regionId)}>
+          Send ({ERRANDS[c.kind as ErrandKind].days} days)
+        </button>
+      </div>
+      {c.blocker && <span className="muted text-sm">{c.blocker}</span>}
+    </div>
+  );
+}
+
 function Disciples() {
   const game = useGame();
   const s = game.state;
   const list = s.ownSect.disciples;
+  const day = Math.floor(s.time.worldSec / DAY_REAL_SEC);
 
   if (!list.length) {
     return (
@@ -372,6 +445,10 @@ function Disciples() {
               <span className="muted text-sm">{REALMS[d.realm]?.name ?? '—'}</span>
             </div>
             <div className="kv detail-2">
+              <span>Nature</span>
+              <span>
+                {traitOf(d).name}. <span className="muted text-sm">{traitOf(d).effect}</span>
+              </span>
               <span>Talent</span>
               <span>{grade.name}</span>
               <span>Loyalty</span>
@@ -381,6 +458,20 @@ function Disciples() {
               <span>Worth at duty</span>
               <span>{discipleOutput(d.realm, d.grade).toFixed(1)}</span>
             </div>
+            {d.bond && list.some((x) => x.uid === d.bond!.uid) && (
+              <span className="text-sm">
+                {d.bond.kind === 'sworn' ? 'Sworn sibling of ' : 'Rival of '}
+                {list.find((x) => x.uid === d.bond!.uid)!.name}
+              </span>
+            )}
+            {d.away && (
+              <span className="gold text-sm">
+                {d.away.kind === 'leave'
+                  ? 'Gone home'
+                  : `${d.away.kind === 'hunt' ? 'Hunting in' : 'Escorting a caravan through'} ${regionName(d.away.regionId ?? '')}`}
+                , back in {Math.max(0, d.away.untilDay - day)} {d.away.untilDay - day === 1 ? 'day' : 'days'}.
+              </span>
+            )}
             <label className="col stack-1">
               <span className="muted text-sm">Duty</span>
               <select value={d.duty} onChange={(e) => game.setDiscipleDuty(d.uid, e.target.value as Duty)}>
@@ -392,6 +483,19 @@ function Disciples() {
               </select>
             </label>
             <span className="muted text-sm">{DUTIES.find((x) => x.id === d.duty)?.description}</span>
+            {!d.away && <Errand uid={d.uid} />}
+            {d.story.length > 0 && (
+              <details>
+                <summary className="text-sm">Their story</summary>
+                <ul className="col stack-1 text-sm">
+                  {[...d.story].reverse().map((m, i) => (
+                    <li key={i}>
+                      {m.text} <span className="muted">{ago(day - m.day)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
             <button className="small danger" onClick={() => game.expelSectDisciple(d.uid)}>
               Expel {d.name}
             </button>

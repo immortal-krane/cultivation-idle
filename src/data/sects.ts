@@ -39,6 +39,32 @@ export const SECT_RANKS = [
   { name: 'Grand Elder', contribution: 120000, realm: 4, mult: 3, stipend: 6 },
 ];
 
+/**
+ * The sect's tournaments, by rank (Roadmap stage 3, a player's suggestion): the Outer every day,
+ * the Inner each week once you are an Inner Disciple, the Elder each month once you are a Core
+ * Disciple. Each is longer and pays more; the Elder's last bout is against one of the sect's own
+ * elders (data/sectElders.ts), who comes down to test the finalists.
+ */
+export type TournamentTier = 'outer' | 'inner' | 'elder';
+export interface TournamentDef {
+  id: TournamentTier;
+  name: string;
+  /** The sect rank (an index into SECT_RANKS) it opens at. */
+  rank: number;
+  every: 'day' | 'week' | 'month';
+  /** Bouts against the rivals nearest you; the Elder adds one against an elder. */
+  rivals: number;
+  elder: boolean;
+  /** What each win pays, times the Outer's. */
+  mult: number;
+}
+export const TOURNAMENTS: TournamentDef[] = [
+  { id: 'outer', name: 'Outer Tournament', rank: 0, every: 'day', rivals: 3, elder: false, mult: 1 },
+  { id: 'inner', name: 'Inner Tournament', rank: 2, every: 'week', rivals: 4, elder: false, mult: 2 },
+  { id: 'elder', name: 'Elder Tournament', rank: 3, every: 'month', rivals: 4, elder: true, mult: 4 },
+];
+export const TOURNAMENT_BY_ID: Record<TournamentTier, TournamentDef> = Object.fromEntries(TOURNAMENTS.map((t) => [t.id, t])) as Record<TournamentTier, TournamentDef>;
+
 export const SECT_JOIN_REALM = 1;
 export const LEAVE_SECT_KARMA = -10;
 export const MISSION_SLOTS = 3;

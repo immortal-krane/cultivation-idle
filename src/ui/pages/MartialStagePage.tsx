@@ -7,7 +7,7 @@ import { GENDER_INFO } from '../../data/pronouns';
 import { REALMS, realmStageName, realmTitle } from '../../data/realms';
 import { relationLabel, RIVAL_BY_ID, RIVALS } from '../../data/rivals';
 import { ROOT_GRADES } from '../../data/roots';
-import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
+import { ALIGNMENT_INFO, SECT_BY_ID, TOURNAMENT_BY_ID, TOURNAMENTS } from '../../data/sects';
 import { WAR_BATTLES_PER_DAY, WAR_CHEST_THRESHOLD } from '../../data/sectWar';
 import { DUEL_COOLDOWN_DAYS, STAKES, steleTier, type StakeKind } from '../../data/stele';
 import { duelOdds, playerDuelStats, rivalCultivation, rivalStats } from '../../engine/systems/rivals';
@@ -15,7 +15,8 @@ import { affinity, giftCheck, giftOnStage, giftTaste, isPeaceOffering } from '..
 import { duelPower, matchupPower } from '../../engine/systems/power';
 import { DuelMatchup, PowerCompare, PowerTag } from '../Power';
 import { duelSide } from '../powerTone';
-import { currentSect, tournamentAvailable } from '../../engine/systems/sect';
+import { currentSect, tournamentBlocker, tournamentsOpen } from '../../engine/systems/sect';
+import { ELDER_BY_ID } from '../../data/sectElders';
 import { battlesLeft, enemySect, nextOpponent } from '../../engine/systems/sectWar';
 import { duelBlocker, duelCooldown, playerRank, rivalPurse, stele, wagerAgainst } from '../../engine/systems/stele';
 import { PageGlyph } from '../art/Art';
@@ -57,7 +58,7 @@ export function MartialStagePage() {
   const tier = steleTier(rank);
   const sect = currentSect(s);
   const now = Date.now();
-  const bouts = sect ? (tournamentAvailable(s, now) ? 1 : 0) + battlesLeft(s, now) : 0;
+  const bouts = sect ? tournamentsOpen(s, now) + battlesLeft(s, now) : 0;
 
   return (
     <div>
@@ -403,18 +404,32 @@ function SectBouts() {
   return (
     <div className="col stack-4">
       <section className="panel col">
-        <h3>Inner-Sect Tournament</h3>
+        <h3>Tournaments</h3>
         <div className="muted text-sm">
-          Once per day, spar with the three rivals closest to your cultivation. Each victory earns contribution and spirit stones; three
-          victories make you champion.
+          Spar with the rivals closest to your cultivation. Every victory earns contribution and spirit stones, and winning every
+          bout makes you champion. The Outer is held each day, the Inner each week, the Elder each month, and in the Elder one of
+          the sect’s own elders comes down to test the finalists.
         </div>
-        {tournamentAvailable(s, now) ? (
-          <button className="primary" onClick={() => game.runTournament()}>
-            Enter the tournament
-          </button>
-        ) : (
-          <span className="faint">You have already fought today. The next tournament opens tomorrow.</span>
-        )}
+        {TOURNAMENTS.map((t) => {
+          const blocked = tournamentBlocker(s, now, t.id);
+          return (
+            <div key={t.id} className="spread wrap">
+              <span>
+                <strong>{t.name}</strong>{' '}
+                <span className="muted text-sm">
+                  {t.rivals} bouts{t.elder ? ' and an elder' : ''}, {t.mult > 1 ? `${t.mult}× the prize a win` : 'each day'}
+                </span>
+              </span>
+              {blocked ? (
+                <span className="faint text-sm">{blocked}</span>
+              ) : (
+                <button className="primary small" aria-label={`Enter the ${t.name}`} onClick={() => game.runTournament(t.id)}>
+                  Enter
+                </button>
+              )}
+            </div>
+          );
+        })}
       </section>
 
       <SectWarPanel />
@@ -471,19 +486,26 @@ function TournamentModal() {
   const game = useGame();
   const r = game.tournamentReport!;
   return (
-    <Modal title="Inner-Sect Tournament" onClose={() => game.dismissTournament()}>
+    <Modal title={TOURNAMENT_BY_ID[r.tier].name} onClose={() => game.dismissTournament()}>
       {r.rounds.map((round, i) => {
-        const rival = RIVAL_BY_ID[round.rivalId];
+        const rival = round.rivalId ? RIVAL_BY_ID[round.rivalId] : null;
+        const elder = round.elderId ? ELDER_BY_ID[round.elderId] : null;
+        const name = rival?.name ?? `Elder ${elder?.name}`;
         return (
           <div key={i} className="card">
             <div className="spread">
               <strong>
-                Round {i + 1}: {rival.icon} {rival.name}, {rival.title}
+                {rival ? `Round ${i + 1}: ${rival.icon} ${rival.name}, ${rival.title}` : `The test: Elder ${elder?.name}, ${elder?.title}`}
               </strong>
               <span className={round.won ? 'jade' : 'danger-text'}>{round.won ? 'Victory' : 'Defeat'}</span>
             </div>
+            {elder && (
+              <div className="muted text-sm">
+                {round.won ? `${elder.name} steps back, and nods once.` : `“Not yet,” says ${elder.name}. “Come back next month.”`}
+              </div>
+            )}
             <div className="faint text-xs">
-              {round.seconds.toFixed(0)}s · you ended at {pct(round.playerHpPct)} vitality, {rival.name} at {pct(round.rivalHpPct)}
+              {round.seconds.toFixed(0)}s · you ended at {pct(round.playerHpPct)} vitality, {name} at {pct(round.rivalHpPct)}
             </div>
           </div>
         );

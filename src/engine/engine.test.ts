@@ -3,6 +3,7 @@ import { ROUTES } from '../data/cycles';
 import { REALMS, stageRequirement } from '../data/realms';
 import { DAY_REAL_SEC, YEAR_REAL_SEC } from '../data/time';
 import { Game } from './game';
+import { ELDER_BY_ID } from '../data/sectElders';
 import { exportString, importString, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
 import { playerStats } from './stats';
@@ -23,7 +24,7 @@ import { alignmentOf, SECT_BY_ID, SECTS } from '../data/sects';
 import { DAYS_PER_MONTH } from '../data/time';
 import { addKarma, karmaTribulationMult } from './systems/karma';
 import { duelOdds, eligibleRivals, playerProgress, rivalProgress } from './systems/rivals';
-import { missionProgress, stipendAmount } from './systems/sect';
+import { missionProgress, stipendAmount, tournamentBlocker } from './systems/sect';
 import type { PathId } from '../data/types';
 import { isPathAwakened, masteryTier } from './systems/combat';
 import { CROPS } from '../data/farming';
@@ -911,8 +912,26 @@ describe('sects, rivals & karma', () => {
     const perWin = 50 * (1 + 2);
     expect(report.contribution).toBe(wins === 3 ? perWin * 3 * 3 : perWin * wins);
     expect(report.champion !== null).toBe(wins === 3);
-    for (const r of report.rounds) expect(game.state.rivals[r.rivalId].relation).toBe(r.won ? -5 : 2);
+    for (const r of report.rounds) expect(game.state.rivals[r.rivalId!].relation).toBe(r.won ? -5 : 2);
     expect(game.runTournament()).toBeNull();
+  });
+
+  it('the Inner and Elder tournaments open by rank, once a week and once a month, and an elder tests the Elder finalists', () => {
+    const game = newGameAt(4);
+    game.joinSect('azureCloud');
+    expect(tournamentBlocker(game.state, Date.now(), 'inner')).toMatch(/inner disciples/);
+    game.state.sect.rank = 3;
+    const inner = game.runTournament('inner')!;
+    expect(inner.rounds).toHaveLength(4);
+    expect(game.runTournament('inner')).toBeNull();
+    const elder = game.runTournament('elder')!;
+    expect(elder.rounds).toHaveLength(5);
+    const last = elder.rounds.at(-1)!;
+    expect(ELDER_BY_ID[last.elderId!].sect).toBe('azureCloud');
+    expect(game.runTournament('elder')).toBeNull();
+    // Each pays more a win than the one below it.
+    const perWin = (r: typeof inner) => r.contribution / Math.max(1, r.rounds.filter((x) => x.won).length) / (r.champion ? 3 : 1);
+    if (inner.rounds.some((r) => r.won) && elder.rounds.some((r) => r.won)) expect(perWin(elder)).toBeGreaterThan(perWin(inner));
   });
 
   it('rival opportunities name the rival, respect relationships and change them', () => {

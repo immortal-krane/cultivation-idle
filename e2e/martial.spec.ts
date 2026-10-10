@@ -110,7 +110,7 @@ test.describe('the Martial Stage', () => {
     await page.getByRole('tab', { name: 'Sect Bouts' }).click();
 
     await expect(page.getByRole('heading', { name: 'No banner to fight under' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Enter the tournament' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Enter the .* Tournament$/ })).toHaveCount(0);
   });
 
   test('a sect member can start both sect fights from the stage', async ({ page }) => {
@@ -118,8 +118,8 @@ test.describe('the Martial Stage', () => {
     await go(page, 'Martial Stage');
     await page.getByRole('tab', { name: 'Sect Bouts' }).click();
 
-    await expect(page.getByRole('heading', { name: 'Inner-Sect Tournament' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Enter the tournament' })).toBeEnabled();
+    await expect(page.getByRole('heading', { name: 'Tournaments' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Enter the Outer Tournament' })).toBeEnabled();
     await expect(page.getByRole('heading', { name: 'Sect War' })).toBeVisible();
     await expect(page.getByRole('button', { name: /^Battle 1 of 5:/ })).toBeEnabled();
   });
@@ -132,7 +132,7 @@ test.describe('the Martial Stage', () => {
     await expect(main.getByRole('heading', { name: 'Fighting for the sect' })).toBeVisible();
     await expect(main.getByText('Martial Stage')).toBeVisible();
     // The buttons themselves live in exactly one place now.
-    await expect(main.getByRole('button', { name: 'Enter the tournament' })).toHaveCount(0);
+    await expect(main.getByRole('button', { name: /^Enter the .* Tournament$/ })).toHaveCount(0);
     await expect(main.getByRole('button', { name: /^Battle \d of 5:/ })).toHaveCount(0);
     // What the sect hall is actually for is untouched.
     await expect(main.getByRole('heading', { name: 'Mission Board' })).toBeVisible();

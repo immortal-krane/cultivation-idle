@@ -1,6 +1,7 @@
 import { BURST, STRIKE_SEC } from '../../data/hunt';
 import { RAID_FIGHT_SEC } from '../../data/ownSect';
 import { REALMS } from '../../data/realms';
+import { ELDER_BY_ID } from '../../data/sectElders';
 import type { BaseElement, DamageType, MonsterDef } from '../../data/types';
 import { CRIT_MULT, playerStats } from '../stats';
 import { addStat, type GameContext, type GameState, type IncomingRaid } from '../state';
@@ -70,7 +71,7 @@ export function raiderDef(g: GameContext, raid: IncomingRaid, i: number): Monste
   const armour = (1 - damageReduction(me.defense[arms.damageType], me.realm)) * realmSuppression(raid.realm, me.realm);
   return {
     id: lead ? 'raidLeader' : 'sectRaider',
-    name: lead ? `Elder of the ${raid.from}` : `Disciple of the ${raid.from}`,
+    name: lead ? (raid.leader && ELDER_BY_ID[raid.leader] ? `Elder ${ELDER_BY_ID[raid.leader].name}` : `Elder of the ${raid.from}`) : `Disciple of the ${raid.from}`,
     icon: '⚔️',
     realm: raid.realm,
     stage: lead ? 6 : 3,

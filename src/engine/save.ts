@@ -1,4 +1,5 @@
 import { TECHNIQUE_LIST, TECHNIQUE_SLOTS } from '../data/combat';
+import { TRAITS } from '../data/sectLife';
 import { ROUTES } from '../data/cycles';
 import { FORMATION_SLOTS_MAX } from '../data/formations';
 import { ITEMS } from '../data/items';
@@ -41,6 +42,25 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 31 -> 32: the sect's disciples as people (systems/sectLife.ts): a nature each, an empty record,
+  // nobody away, nobody bonded, nothing asked. The nature is picked from their number, so it is the
+  // same however often the save is loaded.
+  31: (raw) => {
+    if (raw.sect) {
+      raw.sect.innerWeek ??= -1;
+      raw.sect.elderMonth ??= -1;
+    }
+    if (raw.ownSect) {
+      raw.ownSect.request ??= null;
+      for (const d of raw.ownSect.disciples ?? []) {
+        d.trait ??= TRAITS[Math.abs(Number(d.uid) || 0) % TRAITS.length].id;
+        d.story ??= [];
+        d.away ??= null;
+        d.bond ??= null;
+      }
+    }
+    return raw;
+  },
   // 30 -> 31: a raid met at the gate in person (systems/raid.ts). No raid was on the road.
   30: (raw) => {
     if (raw.ownSect) raw.ownSect.raid ??= null;

@@ -7,8 +7,11 @@ import { PAVILION_FLOORS, pavilionRankRequired, pavilionUpgradeCost } from '../.
 import { ALIGNMENT_INFO, alignmentOf, entranceRank, MISSION_REROLL_COST, SECT_RANKS, SECTS, type SectDef, type ShopEntry } from '../../data/sects';
 import { DAY_REAL_SEC, DAYS_PER_MONTH } from '../../data/time';
 import { battlesLeft } from '../../engine/systems/sectWar';
+import { eldersOf } from '../../data/sectElders';
+import { realmTitle } from '../../data/realms';
+import { elderCultivation } from '../../engine/systems/elders';
 import type { MissionState } from '../../engine/state';
-import { availableScriptures, currentSect, joinRequirements, knowsScripture, missionProgress, monthIndex, promotionRequirements, sectModifierSource, stipendAmount, tournamentAvailable, treasuryEntries } from '../../engine/systems/sect';
+import { availableScriptures, currentSect, joinRequirements, knowsScripture, missionProgress, monthIndex, promotionRequirements, sectModifierSource, stipendAmount, tournamentsOpen, treasuryEntries } from '../../engine/systems/sect';
 import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
@@ -71,6 +74,7 @@ function JoinView() {
               </div>
               <div className="muted text-sm">{sect.description}</div>
               <div className="faint text-xs">Specialty: {sect.specialty}</div>
+              <SectElders sectId={sect.id} />
               <div className="text-xs faint">
                 Sect bonus as {SECT_RANKS[examRank].name}:
               </div>
@@ -116,6 +120,24 @@ function missionLabel(m: MissionState): string {
 
 const MISSION_ICON: Record<MissionState['type'], string> = { hunt: '⚔️', gather: '🌿', deliver: '📦', cultivate: '🧘', dungeon: '🏯' };
 
+/** A sect's head and its two elders (data/sectElders.ts): who they are, and where they stand. */
+function SectElders({ sectId }: { sectId: string }) {
+  const s = useGame().state;
+  return (
+    <details className="text-sm">
+      <summary>Its head and elders</summary>
+      <ul className="col stack-1">
+        {eldersOf(sectId).map((e) => (
+          <li key={e.id}>
+            <strong>{e.name}</strong>, {e.title} <span className="faint">· {realmTitle(elderCultivation(s, e).realm)}</span>
+            <div className="muted">{e.about}</div>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 function MemberView({ sect }: { sect: SectDef }) {
   const game = useGame();
   const s = game.state;
@@ -127,7 +149,7 @@ function MemberView({ sect }: { sect: SectDef }) {
   const monthSec = DAY_REAL_SEC * DAYS_PER_MONTH;
   const nextStipend = (monthIndex(s) + 1) * monthSec - s.time.worldSec;
   const entries: ShopEntry[] = shop === 'treasury' ? treasuryEntries(sect) : sect.library;
-  const boutsWaiting = (tournamentAvailable(s, now) ? 1 : 0) + battlesLeft(s, now);
+  const boutsWaiting = tournamentsOpen(s, now) + battlesLeft(s, now);
 
   return (
     <>
@@ -180,7 +202,7 @@ function MemberView({ sect }: { sect: SectDef }) {
           <section className="panel col">
             <h3>Fighting for the sect</h3>
             <div className="muted text-sm">
-              The inner-sect tournament and the war front are fought on the <strong>Martial Stage</strong>, alongside the ranking stele and
+              The tournaments and the war front are fought on the <strong>Martial Stage</strong>, alongside the ranking stele and
               everyone cut into it.
             </div>
             <div className="faint text-xs">
@@ -196,6 +218,7 @@ function MemberView({ sect }: { sect: SectDef }) {
               <KarmaLine />
             </div>
             {source && <ModifierList modifiers={source.modifiers} />}
+            <SectElders sectId={sect.id} />
             <div className="kv detail-2">
               <span>Monthly stipend</span>
               <span className="gold">💠 {fmt(stipendAmount(s))}</span>

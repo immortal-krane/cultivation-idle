@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createInitialState, type GameState } from '../engine/state';
 import { inside } from './controller';
 import { ownSectPeople } from './people';
 import { wound } from './herd';
@@ -12,16 +13,31 @@ import { Walker } from './walker';
 
 const duties = ['guarding', 'alchemy', 'gathering', 'cultivating'] as const;
 
-function sect(halls: Record<string, number>, disciples = 0) {
-  return {
-    ownSect: {
-      name: 'Cloud-Piercing Sect',
-      alignment: 'righteous',
-      specialty: 'sword',
-      halls,
-      disciples: Array.from({ length: disciples }, (_, i) => ({ uid: i + 1, name: `Disciple ${i + 1}`, gender: (i % 2 ? 'female' : 'male') as 'male' | 'female', duty: duties[i % duties.length] })),
-    },
-  };
+function sect(halls: Record<string, number>, disciples = 0): GameState {
+  const state = createInitialState(1, 0);
+  Object.assign(state.ownSect, {
+    founded: true,
+    name: 'Cloud-Piercing Sect',
+    alignment: 'righteous',
+    specialty: 'sword',
+    halls,
+    disciples: Array.from({ length: disciples }, (_, i) => ({
+      uid: i + 1,
+      name: `Disciple ${i + 1}`,
+      gender: i % 2 ? 'female' : 'male',
+      grade: 'human',
+      realm: 1,
+      progress: 0,
+      loyalty: 70,
+      duty: duties[i % duties.length],
+      joinedAt: 0,
+      trait: 'quiet',
+      story: [],
+      away: null,
+      bond: null,
+    })),
+  });
+  return state;
 }
 
 describe('your sect, as a place', () => {
@@ -73,7 +89,8 @@ describe('your sect’s disciples', () => {
 });
 
 describe('raiders at your gate', () => {
-  const withRaid = { ownSect: { ...sect({ discipleHall: 5, guardianFormation: 2 }, 24).ownSect, raid: {} } };
+  const withRaid = sect({ discipleHall: 5, guardianFormation: 2 }, 24);
+  withRaid.ownSect.raid = { from: 'Azure Cloud Sword Sect', attack: 500, party: 6, realm: 5, dueAt: 100, endsAt: null, cut: [] };
 
   it('sets you down outside the gate facing down the road, and stands the gate to arms', () => {
     const site = ownSectSite(withRaid);

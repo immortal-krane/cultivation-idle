@@ -69,6 +69,9 @@ import { isTravelling, teleportTo, tickTravel, travelTo } from './systems/map';
 import { claimSecret, gatherSpot, reachLandmark } from './systems/explore';
 import { kill as huntKill, strike as huntStrike, struck as huntStruck, type HandBlow } from './systems/hunt';
 import { cutDown, leaveRaid, meetRaid, raidStrike, raidStruck } from './systems/raid';
+import { answerRequest, sendOnErrand } from './systems/sectLife';
+import type { ErrandKind } from '../data/sectLife';
+import type { TournamentTier } from '../data/sects';
 import { buyFromMarket, dine, drinkTea, sellJunk, sellToMarket, toggleJunk } from './systems/settlement';
 import { assaultVein, tickVeins, type AssaultResult } from './systems/veins';
 import type { StakeKind } from '../data/stele';
@@ -694,8 +697,8 @@ export class Game implements GameContext {
     this.save();
   }
 
-  runTournament(): TournamentReport | null {
-    const report = runTournament(this, Date.now());
+  runTournament(tier: TournamentTier = 'outer'): TournamentReport | null {
+    const report = runTournament(this, Date.now(), tier);
     if (report) this.tournamentReport = report;
     this.commit();
     this.save();
@@ -1328,6 +1331,21 @@ export class Game implements GameContext {
   expelSectDisciple(uid: number): void {
     expelDisciple(this, uid);
     this.commit();
+  }
+
+  /** Your answer to what a disciple has asked (systems/sectLife.ts): what came of it, or null. */
+  answerSectRequest(choice: number): string | null {
+    const r = answerRequest(this, choice);
+    if (r) this.save();
+    this.commit();
+    return r;
+  }
+
+  sendOnErrand(uid: number, kind: ErrandKind, regionId: string): boolean {
+    const ok = sendOnErrand(this, uid, kind, regionId);
+    if (ok) this.save();
+    this.commit();
+    return ok;
   }
 
   collectSectIncome(): { stones: number; items: Record<string, number> } | null {

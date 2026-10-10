@@ -3733,8 +3733,9 @@ the map: no roads out, nothing to hunt or gather, no teleportation array.
   cultivating drilling in rows in the courtyard, each with a few lines for their sect master.
 - **Through the main hall's door** is the sect's own page, which is where you came from.
 
-To follow: the sect's disciples with faces, stories and errands; then the players' sect ideas
-(tournaments by rank, alliances and wars, named NPC elders).
+To follow: the sect's disciples as people (stories and errands now; faces later, when the owner has
+drawn them); then the players' sect ideas (named NPC elders, tournaments by rank, alliances and
+wars) and the travelling merchants.
 
 ## Your sect, in person: raids at the gate (2026-10-10)
 
@@ -3768,6 +3769,73 @@ raiders' movement `world3d/raiders.ts`, save version 31: `ownSect.raid`).
 
 The target panel in every walk now sits under the corner map instead of beneath it, where the map
 covered it.
+
+## Your sect's disciples as people (2026-10-10)
+
+Roadmap stage 3, part three, without the faces (those wait on the owner's portraits). The words are
+`data/sectLife.ts`, the rules `systems/sectLife.ts`, run from the sect's day in `ownSect.ts`. Save
+version 32: every sect disciple has `trait`, `story`, `away` and `bond`, and the sect a `request`.
+
+- **A nature each** (`TRAITS`, eight), picked when they arrive (an old save's from their number):
+  Diligent (cultivates a fifth faster), Brave, Steady-handed and Sharp-eyed (a quarter more on the
+  gate, at the furnace, gathering), Shrewd (errands bring a quarter more), Cheerful (loyalty grows
+  half again as fast), Proud (asks more, and minds the answer half again as much), Quiet (seldom
+  asks). Shown on their card.
+- **Their record** (`story`, the last six things): arriving, breakthroughs, raids (the guards who
+  held the gate; everyone who saw you at it; everyone there the night it broke), a moment at their
+  duty now and then (about one a disciple in fifty days), bonds, errands, what they asked and how
+  you answered. On their card under "Their story", and in the walk: what happened in the last
+  twelve days is what they tell you; otherwise their bond, their nature and their duty, one a day.
+- **Bonds.** Now and then two disciples become sworn siblings or rivals; settling a quarrel in the
+  yard makes rivals. Either way it is on both their cards and in what they say.
+- **Requests.** About one every six days, when nobody is waiting on an answer, somebody asks
+  something, shown at the top of the sect page (and a dot on My Sect):
+  - a pill to break a bottleneck (once well into their realm; the pill for the realm they are
+    breaking into): given, they break through at once (+15 loyalty);
+  - beast cores of their tier for their duty: given, a third of a realm and +10;
+  - a quarrel with another disciple: side with one (+10, the other -8), or settle it in the yard
+    (+3 each, both a tenth of a realm along, and rivals);
+  - leave to go home to a sick relative: granted, away four days and back with +15 and a few
+    hundred stones of thanks; refused, -10.
+  Refusing costs 5; left unanswered for eight days it is taken as no, costs 5 and is remembered.
+- **Errands.** From their card, a disciple at the sect can be sent to hunt in any region you have
+  been to that holds something they could face (four days: a few kills, more for a disciple worth
+  more, rolled from those monsters' own drops), or to escort a caravan through a region with a town
+  (three days, paid by their worth). What comes back waits with the sect's tribute. As many can be
+  out at once as half the Disciple Hall's level, rounded up. Away, they are off their duty and off
+  the gate, are not lost in a raid, and are not in the walk.
+
+None of it is a better rate: an errand brings back about what the same disciple would at their
+duty, and a request costs what it gives. It is there so a sect of thirty is thirty people.
+
+## The old sects' heads and elders, and tournaments by rank (2026-10-10)
+
+From the players' list, in Roadmap stage 3.
+
+**Heads and elders** (`data/sectElders.ts`, `systems/elders.ts`). Each of the six old sects has a
+head and two elders, eighteen people with names, titles, a line about each and their own things to
+say. They stand against your own progress, as the rivals do: an elder half a realm ahead of you and
+a head a realm ahead, never below a floor (Nascent Soul and Spirit Severing) and never above a
+ceiling (Void Refinement and Great Ascension), so a young cultivator looks up at them and one who
+keeps climbing passes them all. They are listed on each sect's card on the Sects page (folded under
+"Its head and elders", with where each stands); they stand before their sect's main hall in the
+walk from six in the morning to eight at night, to be talked to; every raid on your sect is led by
+an elder of the sect that sent it, named in the warning and at the gate; and the Elder Tournament's
+finalists are tested by one of their own sect's elders.
+
+**Tournaments by rank** (`TOURNAMENTS` in `data/sects.ts`, `runTournament` in `systems/sect.ts`),
+on the Martial Stage, replacing the one daily tournament:
+
+| Tournament | Opens at | Held | Bouts | Each win pays |
+| --- | --- | --- | --- | --- |
+| Outer | any rank | every day (local date) | the 3 rivals nearest you | as before |
+| Inner | Inner Disciple | every week (Monday) | the 4 nearest | twice that |
+| Elder | Core Disciple | every month (the 1st) | the 4 nearest, then an elder of your sect | four times |
+
+Winning every bout makes you champion: three times the contribution and a prize, from the treasury
+at your rank (Outer), up to a rank above (Inner), or from the library, something you have not yet
+learned, up to a rank above (Elder; the treasury if there is nothing left). Save version 32 adds
+`sect.innerWeek` and `sect.elderMonth`.
 
 ## Formations and treasures raised against the sky (2026-10-10)
 
@@ -4686,6 +4754,10 @@ public version is a page the owner shares with players.
 8. **Beyond Dao Ancestor.** The Immortal Realm: a new map above the clouds, and a reason to ascend
    that carries into the next life.
 9. **On Steam and on phones.** Desktop and phone releases on the same cloud save.
+
+Stage 3's order from here (the owner, 2026-10-10): disciples' stories and errands (faces later),
+then named NPC elders, tournaments by rank, alliances and wars, and the travelling merchants; then
+"3D moves for the world". Built so far: the stories and errands, the elders and the tournaments.
 
 Smaller pieces waiting for a step of their own (players' suggestions, 2026-10-10):
 

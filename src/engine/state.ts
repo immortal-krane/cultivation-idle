@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 31;
+export const SAVE_VERSION = 32;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -198,8 +198,11 @@ export interface SectState {
   nextMissionUid: number;
   /** In-game month index of the last stipend. */
   stipendMonth: number;
-  /** Local date of the last tournament. */
+  /** Local date of the last Outer Tournament. */
   tournamentDate: string;
+  /** The real week of the last Inner Tournament, and the real month of the last Elder one (-1: never). */
+  innerWeek: number;
+  elderMonth: number;
   /**
    * Highest floor of the Scripture Pavilion you may climb to, 1..PAVILION_FLOORS.
    *
@@ -507,6 +510,28 @@ export interface DiscipleState {
   loyalty: number;
   duty: Duty;
   joinedAt: number;
+  /** Their nature (data/sectLife.ts, TRAITS). */
+  trait: string;
+  /** What has happened to them, the newest last (STORY_KEEP of it). */
+  story: { day: number; text: string; say: string }[];
+  /** Away from the sect, and so from their duty, until a day: on an errand, or gone home. */
+  away: { kind: 'hunt' | 'escort' | 'leave'; regionId: string | null; untilDay: number } | null;
+  /** A sworn sibling or a rival among the sect's disciples. */
+  bond: { uid: number; kind: 'sworn' | 'rival' } | null;
+}
+
+/** Something a disciple has asked of you (data/sectLife.ts), waiting on your answer. */
+export interface SectRequest {
+  kind: 'bottleneck' | 'cores' | 'quarrel' | 'leave';
+  uid: number;
+  /** The other party to a quarrel. */
+  other: number | null;
+  itemId: string | null;
+  qty: number;
+  /** Which quarrel, or which relative. */
+  topic: number;
+  /** The day it is taken as no. */
+  expiresDay: number;
 }
 
 export interface OwnSectState {
@@ -531,6 +556,8 @@ export interface OwnSectState {
   lastRaid: { at: number; won: boolean; text: string } | null;
   /** A raid on the road to the gate, to be met in person or left to the gate (systems/raid.ts). */
   raid: IncomingRaid | null;
+  /** Something a disciple has asked of you, if anyone is waiting on an answer. */
+  request: SectRequest | null;
   log: { at: number; text: string }[];
 }
 
@@ -553,6 +580,8 @@ export interface IncomingRaid {
   endsAt: number | null;
   /** Raiders cut down so far, and which (by place in the party), so none falls twice. */
   cut: number[];
+  /** The elder of that sect who leads it (data/sectElders.ts), if one does. */
+  leader?: string | null;
 }
 
 export interface AuctionLotState {
@@ -961,7 +990,7 @@ export function createInitialState(seed: number, now: number): GameState {
       water: newDao(), fire: newDao(), earth: newDao(), lightning: newDao(),
     },
     opportunities: { inbox: [], nextUid: 1 },
-    sect: { id: null, rank: 0, contribution: 0, totalContribution: 0, left: [], missions: [], nextMissionUid: 1, stipendMonth: 0, tournamentDate: '', pavilionFloor: 1 },
+    sect: { id: null, rank: 0, contribution: 0, totalContribution: 0, left: [], missions: [], nextMissionUid: 1, stipendMonth: 0, tournamentDate: '', innerWeek: -1, elderMonth: -1, pavilionFloor: 1 },
     rivals: Object.fromEntries(RIVALS.map((r) => [r.id, { relation: 0, wins: 0, losses: 0, setback: 0, lastDuelDay: -1, purse: -1, purseDay: 0, brokenUntilDay: -1 }])),
     secretRealms: { entered: {}, run: null, bestFloor: {}, clears: {} },
     worldBoss: { bossId: null, hp: 0, maxHp: 0, spawnedAt: 0, lastWorldTick: 0, playerDamage: 0, attemptsDate: '', attempts: 0, slainAt: null, claimed: true, kills: 0 },
@@ -1041,6 +1070,7 @@ export function createInitialState(seed: number, now: number): GameState {
       raidsLost: 0,
       lastRaid: null,
       raid: null,
+      request: null,
       log: [],
     },
     legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0 },

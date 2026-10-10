@@ -1633,3 +1633,8 @@ details > summary { transition: color 0.15s; }
   margin-left: 2px;
   cursor: help;
 }
+
+/* A disciple's errand on their card (OwnSectPage.tsx, Errand): the choice across the card, where a
+   region's whole name fits, and the button under it. */
+.errand-row { flex-wrap: wrap; }
+.errand-row select { flex: 1 1 100%; min-width: 0; }

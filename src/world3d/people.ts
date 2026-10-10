@@ -2,6 +2,9 @@ import { COMPANION_BY_ID } from '../data/companions';
 import { SECRETS } from '../data/explore';
 import { RIVALS } from '../data/rivals';
 import { SECT_BY_ID } from '../data/sects';
+import { eldersOf } from '../data/sectElders';
+import type { DiscipleState, GameState } from '../engine/state';
+import { discipleSays } from '../engine/systems/sectLife';
 import type { VenueKind } from '../data/settlements';
 import { inside } from './controller';
 import { BUILD_SCALE, HOME_RADIUS, piece, SECT_STYLE, TOWN_RADIUS, type Piece, type Site } from './site';
@@ -25,7 +28,7 @@ import { alongSegment, heightAt, slopeAt, WALK_RADIUS } from './terrain';
  * - **Disciples** practising in each sect's courtyard, and guards at a city's gates.
  */
 
-export type NpcKind = 'cast' | 'keeper' | 'townsfolk' | 'disciple' | 'guard';
+export type NpcKind = 'cast' | 'keeper' | 'townsfolk' | 'disciple' | 'guard' | 'elder';
 
 export interface Look {
   robe: string;
@@ -291,6 +294,28 @@ export function peopleFor(site: Site): People {
       npcs.push(castNpc(r.id, at, 0));
     });
     const style = SECT_STYLE[sectId];
+    // Its head and elders before the main hall (data/sectElders.ts), either side of its door and
+    // clear of it, from morning to evening.
+    const eSpots: Record<string, number[][]> = { head: [[-2.3, -4.6]], elder: [[2.3, -4.6], [-4.9, -3.6]] };
+    const used: Record<string, number> = {};
+    for (const e of eldersOf(sectId)) {
+      const k = used[e.role] ?? 0;
+      used[e.role] = k + 1;
+      const spot = eSpots[e.role][k];
+      if (!spot) continue;
+      const at = sectAt(site, spot[0], spot[1]);
+      npcs.push({
+        id: `elder:${e.id}`,
+        kind: 'elder',
+        name: `${e.name}, ${e.title}`,
+        ...at,
+        facing: 0,
+        look: { robe: style?.roof ?? '#3a4a5a', trim: style?.wall ?? '#e0dcd0', hair: '#9a9a9a', gender: e.gender },
+        model: e.role === 'head' ? (e.gender === 'female' ? 'oldWoman' : 'oldMan') : e.gender === 'female' ? 'discipleFemale' : 'discipleMale',
+        hours: [6, 20],
+        lines: e.lines,
+      });
+    }
     const dSpots = [[-8, 14], [8, 14], [-8.5, 6], [8.5, 6]];
     dSpots.forEach(([lx, lz], i) => {
       const at = sectAt(site, lx, lz);
@@ -518,6 +543,16 @@ export function peopleFor(site: Site): People {
 // ── The sect you founded (Roadmap stage 3) ───────────────────────────────────────────────────────
 
 /** What a disciple of your own sect says to their sect master, by what they are doing. */
+/**
+ * What one of your sect's disciples says (systems/sectLife.ts): what they most want to tell you, if
+ * there is something, and otherwise their bond, their nature and their duty, a different one each day.
+ */
+function linesOf(state: GameState, d: DiscipleState, raid: boolean): string[] {
+  if (raid) return RAID_LINES[d.duty] ?? DUTY_LINES[d.duty] ?? DUTY_LINES.cultivating;
+  const says = discipleSays(state, d);
+  return says.first ? [says.first] : [...says.rest, ...(DUTY_LINES[d.duty] ?? DUTY_LINES.cultivating)];
+}
+
 /** What they say with raiders on the road. */
 const RAID_LINES: Record<string, string[]> = {
   guarding: [
@@ -566,7 +601,7 @@ const HOME_ROBE: Record<string, { robe: string; trim: string }> = {
  * gate, alchemists by the Alchemy Hall, gatherers out on the meadow before the gate, and those
  * cultivating drilling their forms in the courtyard. As many as there is room for at each.
  */
-export function ownSectPeople(state: { ownSect: { alignment: string; disciples: { uid: number; name: string; gender: 'male' | 'female'; duty: string }[]; raid?: unknown } }, _site: Site): People {
+export function ownSectPeople(state: GameState, _site: Site): People {
   const S = BUILD_SCALE;
   const robe = HOME_ROBE[state.ownSect.alignment] ?? HOME_ROBE.neutral;
   const gateZ = (30 - 4) * S;
@@ -588,6 +623,8 @@ export function ownSectPeople(state: { ownSect: { alignment: string; disciples: 
   const used: Record<string, number> = {};
   const npcs: Npc[] = [];
   for (const d of state.ownSect.disciples) {
+    // Away on an errand, or gone home: not here to be walked up to.
+    if (d.away) continue;
     const at = spots[d.duty]?.[used[d.duty] ?? 0];
     if (!at) continue;
     used[d.duty] = (used[d.duty] ?? 0) + 1;
@@ -602,7 +639,7 @@ export function ownSectPeople(state: { ownSect: { alignment: string; disciples: 
       drilling: d.duty === 'cultivating' || (raid && (d.duty === 'guarding' || d.duty === 'gathering')),
       look: { robe: robe.robe, trim: robe.trim, hair: '#17181b', gender: d.gender },
       model: d.gender === 'female' ? 'discipleFemale' : 'discipleMale',
-      lines: (raid && RAID_LINES[d.duty]) || (DUTY_LINES[d.duty] ?? DUTY_LINES.cultivating),
+      lines: linesOf(state, d, raid),
     });
   }
   return { npcs, props: [] };
