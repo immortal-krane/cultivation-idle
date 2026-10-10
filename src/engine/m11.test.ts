@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { GUIDANCE_INTERVAL_DAYS, MAX_DISCIPLES, TAKE_DISCIPLE_REALM } from '../data/lineage';
+import { GUIDANCE_INTERVAL_DAYS, MAX_DISCIPLES, TAKE_DISCIPLE_REALM, TEACH_QI_SHARE } from '../data/lineage';
+import { playerStats } from './stats';
 import { EARLY_EXIT_DAO_HEART, SECLUSION_BY_ID } from '../data/seclusion';
 import { SENSE_PER_TREASURE_SLOT } from '../data/sense';
 import { DAY_REAL_SEC } from '../data/time';
@@ -12,12 +13,12 @@ import { fatedDaoId, gainInsight, highestDaoId } from './systems/dao';
 import { chapterWaiting, discipleAllyPower, teachBlocker } from './systems/lineage';
 import { combatAllies } from './systems/allies';
 import { DISCIPLE_BACKGROUND_BY_ID, DISCIPLE_BACKGROUNDS } from '../data/discipleStories';
-import { DAO_ORDER, MAX_DAO_LEVEL } from '../data/daos';
+import { DAO_ORDER, MAX_DAO_LEVEL, UNIQUE_DAO_BY_ID } from '../data/daos';
 import { deathAge } from './systems/legacy';
 import { inSeclusion, seclusionBlocker, seclusionProgress, tickSeclusion } from './systems/seclusion';
 import { senseTreasureSlots, spiritualSense } from './systems/sense';
 import { slotCount } from './systems/treasures';
-import { GRADUATE_LOYALTY } from '../data/ownSect';
+import { DISCIPLE_MAX_REALM, GRADUATE_LOYALTY } from '../data/ownSect';
 import { graduateBlocker } from './systems/ownSect';
 
 // M11 Tier 1: seclusion, spiritual sense, master and disciple. See docs/SPEC.md (M11).
@@ -240,6 +241,14 @@ describe('a disciple graduating into your own sect', () => {
     expect(member.grade).toBe('earth');
     expect(member.loyalty).toBe(GRADUATE_LOYALTY);
   });
+
+  it('keeps a disciple taught past Spirit Severing at their realm: the sect’s limit is only how far they climb alone', () => {
+    // A player's disciples were dropped to Spirit Severing on joining, with nothing said.
+    const game = withDisciple(true);
+    game.state.lineage.disciples[0].realm = DISCIPLE_MAX_REALM + 3;
+    game.graduateDisciple(1);
+    expect(game.state.ownSect.disciples.find((d) => d.name === 'Han Li')!.realm).toBe(DISCIPLE_MAX_REALM + 3);
+  });
 });
 
 describe('master and disciple', () => {
@@ -339,6 +348,33 @@ describe('master and disciple', () => {
     expect(teachBlocker(game.state, candidate.uid)).toBeNull();
     expect(game.teachDisciple(candidate.uid)).toBeTruthy();
     expect(game.state.daos.sword.percent).toBeLessThan(60);
+  });
+
+  it('with every Dao at Unity, the lesson comes from your own Dao, and then from your qi', () => {
+    // A player who had mastered them all could teach no more, and their own Dao was never asked.
+    const game = newGame();
+    const s = game.state;
+    s.player.realm = TAKE_DISCIPLE_REALM;
+    tickLineage(game);
+    const candidate = s.lineage.candidates[0];
+    game.takeDisciple(candidate.uid);
+    for (const id of DAO_ORDER) s.daos[id] = { ...s.daos[id], level: MAX_DAO_LEVEL, percent: 0 };
+    // Your own Dao gives the lesson while it can.
+    s.uniqueDao = { ...s.uniqueDao, id: Object.keys(UNIQUE_DAO_BY_ID)[0], level: 3, percent: 50 };
+    game.invalidate();
+    expect(teachBlocker(s, candidate.uid)).toBeNull();
+    game.teachDisciple(candidate.uid);
+    expect(s.uniqueDao.percent).toBeLessThan(50);
+    // Your own at Unity too: from what you are, half your qi a lesson.
+    s.uniqueDao.level = MAX_DAO_LEVEL;
+    s.player.qi = 0;
+    game.invalidate();
+    expect(teachBlocker(s, candidate.uid)).toMatch(/half your qi/);
+    const maxQi = playerStats(s, game.mods()).maxQi;
+    s.player.qi = maxQi;
+    expect(teachBlocker(s, candidate.uid)).toBeNull();
+    expect(game.teachDisciple(candidate.uid)).toBeTruthy();
+    expect(s.player.qi).toBeCloseTo(maxQi * (1 - TEACH_QI_SHARE), 0);
   });
 
   it('insight past Unity, with no Dao of your own to take it, goes to a Dao that can still learn', () => {

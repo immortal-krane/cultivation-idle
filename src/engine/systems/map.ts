@@ -1,5 +1,5 @@
 import { MONSTERS, REGIONS } from '../../data/combat';
-import { ambushChance, daysText, REGION_MAP_BY_ID, roadDays, roadSupplies, TELEPORT_KILLS_PER_ROAD, TELEPORT_MIN, type RegionMapDef } from '../../data/map';
+import { ambushChance, daysText, REGION_MAP_BY_ID, roadDays, roadSupplies, HUNT_KILLS_PER_MINUTE, TELEPORT_KILLS_PER_ROAD, TELEPORT_MIN, type RegionMapDef } from '../../data/map';
 import { realmTitle } from '../../data/realms';
 import { SECT_BY_ID } from '../../data/sects';
 import { DAY_REAL_SEC } from '../../data/time';
@@ -114,6 +114,13 @@ export function teleportCost(state: GameState, toId: string): number {
   const roads = roadsBetween(currentRegionId(state), toId);
   if (!Number.isFinite(roads)) return Infinity;
   return Math.max(TELEPORT_MIN, Math.round(stonesPerKill(state.player.realm) * TELEPORT_KILLS_PER_ROAD * roads));
+}
+
+/** What the array's price comes to in hunting at your own realm, in whole minutes (at least one). */
+export function teleportMinutes(state: GameState, toId: string): number {
+  const cost = teleportCost(state, toId);
+  if (!Number.isFinite(cost)) return Infinity;
+  return Math.max(1, Math.round(cost / (stonesPerKill(state.player.realm) * HUNT_KILLS_PER_MINUTE)));
 }
 
 export function teleportBlocker(state: GameState, toId: string): string | null {

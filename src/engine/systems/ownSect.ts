@@ -186,7 +186,10 @@ export function graduateDisciple(ctx: GameContext, uid: number): boolean {
     name: d.name,
     gender: d.gender,
     grade: d.grade,
-    realm: Math.min(d.realm, DISCIPLE_MAX_REALM),
+    // As far as you taught them: the sect's own limit (DISCIPLE_MAX_REALM) is how far a disciple
+    // climbs on their own, not a ceiling to cut your teaching down to (a player's disciples were
+    // dropped to Spirit Severing on joining, with nothing said).
+    realm: d.realm,
     progress: 0,
     loyalty: GRADUATE_LOYALTY,
     duty: 'cultivating',

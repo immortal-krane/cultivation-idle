@@ -262,6 +262,11 @@ export const MAX_DISCIPLES = 3;
 export const TEACH_PERCENT_COST = 6;
 export const TEACH_PERCENT_RETURN = 18;
 export const TEACH_PROGRESS = 0.18;
+/**
+ * Once every Dao you hold is at Unity, your own included, there is no comprehension left to give
+ * away: you teach from what you are instead, and a lesson costs this share of your qi.
+ */
+export const TEACH_QI_SHARE = 0.5;
 
 /** Each disciple, and how far they have come, feeds back into your own cultivation. */
 export function lineageModifiers(totalDiscipleRealms: number, count: number): Modifier[] {

@@ -198,11 +198,18 @@ export function roadSupplies(days: number): number {
 /**
  * Teleportation arrays (2026-10-09, the owner's idea): every town keeps one, and it carries you to
  * any region you have already walked to, at once, for a great many spirit stones. Priced as kills
- * at your own realm, so it is dear at every stage, and by the number of roads it saves: about ten
- * minutes' hunting to skip a road of several days. Never below TELEPORT_MIN.
+ * at your own realm, so it keeps pace with every stage, and by the number of roads it saves: about
+ * five minutes' hunting to skip a road of several days (on the road you still meditate, so the
+ * array saves only time). Never below TELEPORT_MIN.
+ *
+ * It was 150 kills a road, meant as ten minutes' hunting on a guess of fifteen kills a minute. A
+ * player at their own realm kills nearer three (docs/BALANCE_REPORT.md), so it was the best part of
+ * an hour a road, and a player called the price terrifying (2026-10-10).
  */
-export const TELEPORT_KILLS_PER_ROAD = 150;
+export const TELEPORT_KILLS_PER_ROAD = 15;
 export const TELEPORT_MIN = 2000;
+/** The hunting pace the array's price is told in ("about N minutes of hunting"). */
+export const HUNT_KILLS_PER_MINUTE = 3;
 
 /** "1 day", "3.8 days". */
 export function daysText(days: number): string {

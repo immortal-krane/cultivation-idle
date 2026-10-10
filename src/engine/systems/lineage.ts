@@ -1,4 +1,4 @@
-import { DAOS } from '../../data/daos';
+import { DAO_ORDER, DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
 import { favourAtOnce } from './favours';
 import { ITEMS } from '../../data/items';
 import {
@@ -17,6 +17,7 @@ import {
   TEACH_PERCENT_COST,
   TEACH_PERCENT_RETURN,
   TEACH_PROGRESS,
+  TEACH_QI_SHARE,
   type MasterDef,
 } from '../../data/lineage';
 import { MONSTERS } from '../../data/combat';
@@ -48,7 +49,9 @@ import { effectiveLuck, luckyRoll } from './luck';
 import { localDateKey } from './time';
 import type { GameContext, GameState, PersonalDiscipleState } from '../state';
 import { addItem } from './inventory';
-import { gainInsight, highestDaoId, highestOpenDaoId } from './dao';
+import { daoLevel, gainInsight, highestDaoId, highestOpenDaoId, uniqueDaoDef } from './dao';
+import { computeTotals } from '../modifiers';
+import { playerStats } from '../stats';
 import { addKarma } from './karma';
 
 // Master and Disciple. See docs/SPEC.md (M11) §3.
@@ -206,16 +209,42 @@ export function takeDisciple(ctx: GameContext, uid: number): boolean {
   return true;
 }
 
+/**
+ * What a lesson is taught from. Teaching spends your own comprehension (you give away certainty and
+ * get it back when it lands): from your best Dao below Unity, or else from your own Dao. A Dao at
+ * Unity holds nothing to give away, so once every one is there (a player who had mastered them all
+ * could teach no more) a lesson costs qi instead: you teach from what you are.
+ */
+type LessonSource = { kind: 'dao'; id: DaoId } | { kind: 'own' } | { kind: 'qi' };
+
+function lessonSource(state: GameState): LessonSource {
+  const ownOpen = !!uniqueDaoDef(state) && state.uniqueDao.level < MAX_DAO_LEVEL;
+  if (DAO_ORDER.some((id) => daoLevel(state, id) < MAX_DAO_LEVEL)) {
+    const id = highestOpenDaoId(state);
+    // Your own Dao only when the best of the rest has nothing to give and it has.
+    const ownInstead = ownOpen && state.daos[id].percent < TEACH_PERCENT_COST && state.uniqueDao.percent >= TEACH_PERCENT_COST;
+    return ownInstead ? { kind: 'own' } : { kind: 'dao', id };
+  }
+  return ownOpen ? { kind: 'own' } : { kind: 'qi' };
+}
+
+function maxQi(state: GameState): number {
+  return playerStats(state, computeTotals(state)).maxQi;
+}
+
 export function teachBlocker(state: GameState, uid: number): string | null {
   const d = state.lineage.disciples.find((x) => x.uid === uid);
   if (!d) return 'Gone.';
   if (d.realm >= state.player.realm) return 'They have caught up with you. You have nothing left to teach.';
-  const id = highestOpenDaoId(state);
-  const best = state.daos[id];
-  // Teaching spends your own comprehension. You give away certainty and get it back when it lands.
-  // It is drawn from your best Dao below Unity: a Dao at Unity holds nothing to give away.
-  if (!best || best.percent < TEACH_PERCENT_COST) {
-    return `Needs ${TEACH_PERCENT_COST}% comprehension in the ${DAOS[id].name} to give away.`;
+  const from = lessonSource(state);
+  if (from.kind === 'dao' && state.daos[from.id].percent < TEACH_PERCENT_COST) {
+    return `Needs ${TEACH_PERCENT_COST}% comprehension in the ${DAOS[from.id].name} to give away.`;
+  }
+  if (from.kind === 'own' && state.uniqueDao.percent < TEACH_PERCENT_COST) {
+    return `Needs ${TEACH_PERCENT_COST}% comprehension in your own Dao to give away.`;
+  }
+  if (from.kind === 'qi' && state.player.qi < maxQi(state) * TEACH_QI_SHARE) {
+    return `Every Dao you hold is at Unity: you teach from what you are now, and a lesson needs half your qi.`;
   }
   return null;
 }
@@ -229,8 +258,11 @@ export function teach(ctx: GameContext, uid: number): string | null {
   if (teachBlocker(s, uid)) return null;
   const d = s.lineage.disciples.find((x) => x.uid === uid)!;
 
-  const best = s.daos[highestOpenDaoId(s)];
-  best.percent = Math.max(0, best.percent - TEACH_PERCENT_COST);
+  const from = lessonSource(s);
+  // What the lesson is drawn from, and what it gives back to when it lands.
+  const held = from.kind === 'dao' ? s.daos[from.id] : from.kind === 'own' ? s.uniqueDao : null;
+  if (held) held.percent = Math.max(0, held.percent - TEACH_PERCENT_COST);
+  else s.player.qi = Math.max(0, s.player.qi - maxQi(s) * TEACH_QI_SHARE);
   d.taughtCount++;
 
   const talent = { pseudo: 0.6, mixed: 0.8, human: 1, earth: 1.4, variant: 1.8, heavenly: 2.4 }[d.grade];
@@ -243,9 +275,14 @@ export function teach(ctx: GameContext, uid: number): string | null {
     d.realm++;
     gainCloseness(ctx, d, CLOSENESS_BREAKTHROUGH);
     // You get back more than the lessons cost, which is the whole point of teaching.
-    best.percent = Math.min(100, best.percent + TEACH_PERCENT_RETURN);
-    text = `${d.name} breaks through. Teaching it clarified it for you as well: +${TEACH_PERCENT_RETURN}% comprehension.`;
-    ctx.log(`🎓 Your disciple ${d.name} breaks through. +${TEACH_PERCENT_RETURN}% comprehension to you.`, 'realm');
+    if (held) {
+      held.percent = Math.min(100, held.percent + TEACH_PERCENT_RETURN);
+      text = `${d.name} breaks through. Teaching it clarified it for you as well: +${TEACH_PERCENT_RETURN}% comprehension.`;
+      ctx.log(`🎓 Your disciple ${d.name} breaks through. +${TEACH_PERCENT_RETURN}% comprehension to you.`, 'realm');
+    } else {
+      text = `${d.name} breaks through. There is nothing left for it to teach you, only the pleasure of watching it land.`;
+      ctx.log(`🎓 Your disciple ${d.name} breaks through.`, 'realm');
+    }
   }
   ctx.invalidate();
   return text;

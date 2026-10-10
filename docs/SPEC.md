@@ -3735,6 +3735,34 @@ and the Master page states it plainly under the words (`favour.effect`):
 The tribulation ones count in the breakthrough panel's odds while they wait, in the idle storm and
 the one faced in person alike. Leaving a master still loses a favour that is waiting.
 
+## Teaching past Unity (2026-10-10)
+
+A player who had brought every Dao to Unity could not teach again: a lesson spent comprehension from
+the best Dao below Unity, and there was none, and their own Dao was never asked. A lesson now comes,
+in order, from (`lessonSource` in `systems/lineage.ts`):
+
+1. your best Dao below Unity, 6% comprehension, as before;
+2. your own Dao, the same 6%, when the best of the rest has nothing to give and it has;
+3. once every Dao you hold is at Unity, your own included, half your qi (`TEACH_QI_SHARE`): you teach
+   from what you are. Qi refills, so lessons stay paced. A disciple's breakthrough then gives
+   nothing back to you, and says so.
+
+## Two players' notes (2026-10-10)
+
+- **The teleportation array's price**, which a player called terrifying. It was 150 kills a road at
+  your realm, meant as ten minutes' hunting on a guess of fifteen kills a minute; at the nearer three
+  a minute a player manages at their own realm (docs/BALANCE_REPORT.md), that was the best part of an
+  hour a road. It is 15 kills a road now (`TELEPORT_KILLS_PER_ROAD`), about five minutes' hunting,
+  and the array says so beside the price (`teleportMinutes`, at `HUNT_KILLS_PER_MINUTE`). On the road
+  you still meditate, so the array only ever saves time.
+
+- **Back to meditation when a skill runs out.** Mining, brewing and the rest stopped with nothing to
+  do when their materials ran out, leaving you at a tenth of your cultivation (`PASSIVE_CULTIVATION`)
+  until you noticed. They return you to meditation now, and say so (`tickSkill`).
+- **A disciple keeps the realm you taught them.** Sent to your sect, a personal disciple taught past
+  Spirit Severing was cut down to it without a word. `DISCIPLE_MAX_REALM` is how far a sect disciple
+  climbs on their own; it no longer cuts down one who arrives above it (`graduateDisciple`).
+
 ## Deploying Ascendant Dao (web + phone)
 
 
@@ -4579,6 +4607,12 @@ public version is a page the owner shares with players.
 8. **Beyond Dao Ancestor.** The Immortal Realm: a new map above the clouds, and a reason to ascend
    that carries into the next life.
 9. **On Steam and on phones.** Desktop and phone releases on the same cloud save.
+
+Smaller pieces waiting for a step of their own (players' suggestions, 2026-10-10):
+
+- **Travelling merchants.** A trader who comes through the towns at set times, carrying things only
+  they sell (El's suggestion). Auctions already offer lots by realm band.
+
 
 ## Ideas from the genre
 

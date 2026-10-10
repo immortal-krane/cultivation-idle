@@ -169,7 +169,10 @@ export function tickSkill(g: GameContext, dt: number): void {
   while (action.progressSec >= interval) {
     action.progressSec -= interval;
     if (!completeAction(g, def)) {
-      g.state.action = null;
+      // Out of what it needs: back to meditation, rather than standing idle at a tenth of the
+      // cultivation until somebody notices (a player's suggestion).
+      g.state.action = { type: 'meditate' };
+      g.log('You return to meditation.', 'info');
       return;
     }
     interval = effectiveInterval(g, def);

@@ -5,7 +5,7 @@ import { DAY_REAL_SEC } from '../data/time';
 import { Game } from './game';
 import { createInitialState } from './state';
 import { capacity, dailyUpkeep, daysOfFood, refineBlocker, refineGu, tickGu, used } from './systems/gu';
-import { currentRegionId, isTravelling, roadDaysTo, teleportBlocker, teleportCost, travelBlocker, travelDaysLeft, tickTravel, travelTo } from './systems/map';
+import { currentRegionId, isTravelling, roadDaysTo, teleportBlocker, roadsBetween, teleportCost, teleportMinutes, travelBlocker, travelDaysLeft, tickTravel, travelTo } from './systems/map';
 
 // M15: the region map and Gu cultivation. See docs/SPEC.md (M15).
 
@@ -308,5 +308,18 @@ describe('teleportation arrays', () => {
     const low = teleportCost(s, 'emberWastes');
     s.player.realm = 8;
     expect(teleportCost(s, 'emberWastes')).toBeGreaterThan(low * 100);
+  });
+
+  it('is told in minutes of hunting at your realm: about five a road, at every stage', () => {
+    // It was the best part of an hour a road, and a player called it terrifying (2026-10-10).
+    const s = newGame().state;
+    s.map.visited.push('blackwindMarsh', 'fallenBattlefield');
+    for (const realm of [6, 12]) {
+      s.player.realm = realm;
+      const roads = roadsBetween(currentRegionId(s), 'fallenBattlefield');
+      expect(roadsBetween(currentRegionId(s), 'blackwindMarsh'), 'next door').toBe(1);
+      expect(teleportMinutes(s, 'blackwindMarsh'), `realm ${realm}`).toBe(5);
+      expect(teleportMinutes(s, 'fallenBattlefield'), `realm ${realm}`).toBe(5 * roads);
+    }
   });
 });

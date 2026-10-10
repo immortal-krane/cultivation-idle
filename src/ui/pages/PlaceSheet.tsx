@@ -5,7 +5,7 @@ import { daysText, REGION_MAP_BY_ID, regionDanger, roadSupplies } from '../../da
 import { realmTitle } from '../../data/realms';
 import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
 import { SETTLEMENT_BY_REGION, TIERS, type VenueKind } from '../../data/settlements';
-import { currentRegionId, isTravelling, regionName, roadDaysTo, teleportBlocker, teleportCost, travelBlocker, travelDaysLeft } from '../../engine/systems/map';
+import { currentRegionId, isTravelling, regionName, roadDaysTo, teleportBlocker, teleportCost, teleportMinutes, travelBlocker, travelDaysLeft } from '../../engine/systems/map';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { regionArt } from '../art/gameArt';
 import { SectEmblem } from '../art/SectEmblem';
@@ -216,6 +216,7 @@ export function TeleportOffer({ regionId, onDone, bare = false }: { regionId: st
   const game = useGame();
   const s = game.state;
   const cost = teleportCost(s, regionId);
+  const minutes = teleportMinutes(s, regionId);
   const blocked = teleportBlocker(s, regionId);
   if (!Number.isFinite(cost)) return null;
   return (
@@ -225,6 +226,8 @@ export function TeleportOffer({ regionId, onDone, bare = false }: { regionId: st
         {!bare && <strong>The teleportation array</strong>}
         <span className="muted text-sm">At once · 💠 {cost.toLocaleString()}</span>
       </div>
+      {/* The stones in a number that means something: what it would take to hunt them at your realm. */}
+      <span className="faint text-xs">About {minutes} {minutes === 1 ? 'minute' : 'minutes'} of hunting at your realm.</span>
       {blocked ? (
         <span className="faint text-sm">{blocked}</span>
       ) : (
