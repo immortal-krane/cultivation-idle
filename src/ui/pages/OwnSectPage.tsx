@@ -10,7 +10,6 @@ import {
   hallUpgradeCost,
   hallUpgradeInputs,
   MAX_HALL_LEVEL,
-  raidIntervalDays,
   raidPower,
   RAID_SWING,
   recruitIntervalDays,
@@ -20,15 +19,18 @@ import {
 } from '../../data/ownSect';
 import { ROOT_GRADES } from '../../data/roots';
 import { ERRANDS, type ErrandKind } from '../../data/sectLife';
+import { ALLY_AT, ALLY_LAPSE, regardLabel, STRIKE_DAYS, WINS_FOR_PEACE } from '../../data/diplomacy';
+import { SECTS, type Alignment } from '../../data/sects';
+import { allianceBlocker, allyHelp, giftBlocker, giftPrice, peaceBlocker, peacePrice, regardBase, relationOf, strikeBlocker, strikeOdds, warBlocker } from '../../engine/systems/diplomacy';
 import { DAY_REAL_SEC } from '../../data/time';
 import { errandChoices, requestView, traitOf } from '../../engine/systems/sectLife';
 import { regionName } from '../../engine/systems/place';
-import type { Alignment } from '../../data/sects';
 import {
   foundBlocker,
   hallLevel,
   hallUpgradeBlocker,
   ownSectModifiers,
+  raidEvery,
   sectDefence,
 } from '../../engine/systems/ownSect';
 import { REALMS, realmTitle } from '../../data/realms';
@@ -168,7 +170,7 @@ function RaidOutlook() {
           ? sect.raid.endsAt === null
             ? `On the road now, from the ${sect.raid.from}`
             : `At the gate now, from the ${sect.raid.from}`
-          : `in ${Math.max(0, raidIntervalDays(sect.reputation) - sect.raidDays)} days`}
+          : `in ${Math.max(0, raidEvery(s) - sect.raidDays)} days`}
       </span>
     </>
   );
@@ -176,7 +178,7 @@ function RaidOutlook() {
 
 // ── Running it ───────────────────────────────────────────────────────
 
-type Tab = 'halls' | 'disciples' | 'veins' | 'chronicle';
+type Tab = 'halls' | 'disciples' | 'sects' | 'veins' | 'chronicle';
 
 function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
   const game = useGame();
@@ -280,6 +282,7 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
           [
             ['halls', 'Halls'],
             ['disciples', `Disciples (${sect.disciples.length})`],
+            ['sects', 'The Six Sects'],
             ['veins', `Spirit Veins (${yourVeins(s).length})`],
             ['chronicle', 'Chronicle'],
           ] as [Tab, string][]
@@ -292,6 +295,7 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
 
       {tab === 'halls' && <Halls />}
       {tab === 'disciples' && <Disciples />}
+      {tab === 'sects' && <SixSects />}
       {tab === 'veins' && <Veins />}
       {tab === 'chronicle' && <Chronicle />}
     </div>
@@ -468,7 +472,7 @@ function Disciples() {
               <span className="gold text-sm">
                 {d.away.kind === 'leave'
                   ? 'Gone home'
-                  : `${d.away.kind === 'hunt' ? 'Hunting in' : 'Escorting a caravan through'} ${regionName(d.away.regionId ?? '')}`}
+                  : `${d.away.kind === 'hunt' ? 'Hunting in' : d.away.kind === 'escort' ? 'Escorting a caravan through' : 'Carrying your word to'} ${regionName(d.away.regionId ?? '')}`}
                 , back in {Math.max(0, d.away.untilDay - day)} {d.away.untilDay - day === 1 ? 'day' : 'days'}.
               </span>
             )}
@@ -502,6 +506,102 @@ function Disciples() {
           </section>
         );
       })}
+    </div>
+  );
+}
+
+/**
+ * The six old sects and your sect (systems/diplomacy.ts): how each regards you, and what you can
+ * do about it. Envoys go from a disciple's card, as an errand.
+ */
+function SixSects() {
+  const game = useGame();
+  const s = game.state;
+  const might = sectMight(s, game);
+  const [said, setSaid] = useState<string | null>(null);
+  const help = allyHelp(s);
+  return (
+    <div>
+      <section className="panel col mb-4">
+        <span className="muted text-sm">
+          Each old sect’s regard for yours settles toward where its nature and yours put it, and moves with what you do. Send gifts,
+          or a disciple with your word (an errand, from their card). At {ALLY_AT} they will ally with you: an ally never raids you, and
+          stands at your gate when somebody else does. An alliance that falls below {ALLY_LAPSE} lapses. At war, the enemy raids
+          oftener, and you can strike back at them every {STRIKE_DAYS} days; beaten {WINS_FOR_PEACE} times, they sue for peace.
+        </span>
+        {help > 0 && <span className="jade text-sm">Your allies add {help.toLocaleString()} to your gate.</span>}
+        {said && <span role="status">{said}</span>}
+      </section>
+      <div className="grid">
+        {SECTS.map((sect) => {
+          const r = relationOf(s, sect.id);
+          const gift = giftBlocker(s, sect.id);
+          const ally = allianceBlocker(s, sect.id);
+          const war = warBlocker(s, sect.id);
+          const strike = strikeBlocker(s, sect.id, might);
+          const peace = peaceBlocker(s, sect.id);
+          return (
+            <section key={sect.id} className="card" aria-label={sect.name}>
+              <div className="spread">
+                <strong>
+                  {sect.icon} {sect.name}
+                </strong>
+                {r.pact && <span className={r.pact === 'ally' ? 'tag jade' : 'tag danger-text'}>{r.pact === 'ally' ? 'Allied' : 'At war'}</span>}
+              </div>
+              <div className="kv detail-2">
+                <span>Regard</span>
+                <span className={r.regard >= ALLY_AT ? 'jade' : r.regard < -20 ? 'danger-text' : ''}>
+                  {regardLabel(r.regard)} ({Math.round(r.regard)})
+                </span>
+                <span>Settles at</span>
+                <span>{regardBase(s, sect.id)}</span>
+                {r.pact === 'war' && (
+                  <>
+                    <span>Strikes won</span>
+                    <span>
+                      {r.wins} of {WINS_FOR_PEACE}
+                    </span>
+                  </>
+                )}
+              </div>
+              {r.pact === 'war' ? (
+                <div className="row wrap">
+                  <button className="primary small" disabled={!!strike} title={strike ?? undefined} onClick={() => setSaid(game.strikeAtSect(sect.id)?.text ?? null)}>
+                    Strike at them ({Math.round(strikeOdds(might) * 100)}%)
+                  </button>
+                  <button className="small" disabled={!!peace} title={peace ?? undefined} onClick={() => game.makePeace(sect.id)}>
+                    Make peace ({peacePrice(s).toLocaleString()} stones)
+                  </button>
+                </div>
+              ) : (
+                <div className="row wrap">
+                  <button className="small" disabled={!!gift} title={gift ?? undefined} onClick={() => game.sendSectGift(sect.id)}>
+                    Send a gift ({giftPrice(s).toLocaleString()} stones)
+                  </button>
+                  {r.pact === 'ally' ? (
+                    <ConfirmButton className="small" question={`End the alliance with the ${sect.name}? They will remember it.`} confirm="End it" onConfirm={() => game.endAlliance(sect.id)}>
+                      End the alliance
+                    </ConfirmButton>
+                  ) : (
+                    <button className="small" disabled={!!ally} title={ally ?? undefined} onClick={() => game.proposeAlliance(sect.id)}>
+                      Propose an alliance
+                    </button>
+                  )}
+                  {!war && (
+                    <ConfirmButton className="small danger" question={`Declare war on the ${sect.name}? Their raids will come oftener.`} confirm="Declare war" onConfirm={() => game.declareWar(sect.id)}>
+                      Declare war
+                    </ConfirmButton>
+                  )}
+                </div>
+              )}
+              {/* Only what is not plain from the card itself: when the next strike can go, or that a
+                  gift has gone today. (What an alliance needs is said once, above.) */}
+              {r.pact === 'war' && strike && <span className="muted text-sm">{strike}</span>}
+              {r.pact !== 'war' && r.giftDay === Math.floor(s.time.worldSec / DAY_REAL_SEC) && <span className="muted text-sm">A gift went to them today.</span>}
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 }

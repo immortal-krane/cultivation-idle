@@ -31,7 +31,9 @@ import {
 import { MOMENTS } from '../../data/sectLife';
 import { ELDER_BY_ID } from '../../data/sectElders';
 import { anElderOf } from './elders';
-import { SECTS, type Alignment } from '../../data/sects';
+import { allyHelp, diplomacyDay, enemies, raidingSect } from './diplomacy';
+import { WAR_RAID_INTERVAL } from '../../data/diplomacy';
+import type { Alignment } from '../../data/sects';
 import type { Modifier, RootGrade } from '../../data/types';
 import { DAY_REAL_SEC } from '../../data/time';
 import { chance, nextFloat, randInt, weightedPick } from '../rng';
@@ -322,7 +324,7 @@ function runDay(ctx: GameContext, now: number, day: number, today = false): void
   // ── Raids ────────────────────────────────────────────────────────
   if (sect.reputation >= 150) {
     sect.raidDays++;
-    if (sect.raidDays >= raidIntervalDays(sect.reputation)) {
+    if (sect.raidDays >= raidEvery(s)) {
       sect.raidDays = 0;
       // One still on the road meets the gate before the next sets out.
       if (sect.raid) settleRaid(ctx, now);
@@ -338,21 +340,29 @@ function runDay(ctx: GameContext, now: number, day: number, today = false): void
 
   // ── Their own lives: errands, moments, bonds, requests (sectLife.ts) ─
   lifeDay(ctx, day);
+  // ── The old sects: regard drifts, untended alliances lapse (diplomacy.ts) ─
+  diplomacyDay(ctx);
 
   sect.reputation = computeReputation(s);
+}
+
+/** Days between raids: a bigger name is hit more often, and a sect at war oftener still. */
+export function raidEvery(state: GameState): number {
+  return Math.max(4, Math.round(raidIntervalDays(state.ownSect.reputation) * (enemies(state).length ? WAR_RAID_INTERVAL : 1)));
 }
 
 /** How strong the gate is today: the Guardian Formation and every disciple on guarding duty. */
 export function sectDefence(state: GameState): number {
   const guards = state.ownSect.disciples.reduce((sum, d) => sum + guardWorth(d), 0);
-  return gateStrength(hallLevel(state, 'guardianFormation'), guards);
+  // Allies stand at your gate when somebody else comes for it (diplomacy.ts).
+  return gateStrength(hallLevel(state, 'guardianFormation'), guards) + allyHelp(state);
 }
 
 /** A raid sets out: who sent it, how hard it will hit, and how many come. */
 function rollRaid(s: GameState): IncomingRaid {
   const sect = s.ownSect;
   const attack = raidPower(sect.reputation) * (1 - RAID_SWING + nextFloat(s.rng) * RAID_SWING * 2);
-  const from = SECTS[randInt(s.rng, 0, SECTS.length - 1)];
+  const from = raidingSect(s, s.rng);
   return {
     from: from.name,
     leader: anElderOf(s.rng, from.id)?.id ?? null,

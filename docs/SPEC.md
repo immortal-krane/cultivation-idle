@@ -3837,6 +3837,31 @@ at your rank (Outer), up to a rank above (Inner), or from the library, something
 learned, up to a rank above (Elder; the treasury if there is nothing left). Save version 32 adds
 `sect.innerWeek` and `sect.elderMonth`.
 
+## Alliances and wars (2026-10-10)
+
+From the players' list, in Roadmap stage 3: your own sect's dealings with the six old sects
+(`data/diplomacy.ts`, `systems/diplomacy.ts`, the **The Six Sects** tab on My Sect). Save version 33
+adds `ownSect.relations`, one entry a sect, filled as needed.
+
+- **Regard**, -100 to 100, from Sworn enemies through Hostile, Wary and Cordial to Friendly. It
+  settles toward where the sects' natures put it (the same alignment as yours +20; righteous and
+  demonic against each other -30; neutral 0; your karma a tenth, up to 20, liked by the righteous
+  and disliked by the demonic) and drifts back there half a point a day, except in a war.
+- **Moving it.** A gift, once a day to each sect, raises it 6 and costs 3,000 stones times the
+  square of your sect's tier plus one. An envoy, a disciple's errand to a sect's own region (one you
+  have walked), raises it 10 (a Shrewd disciple 12) after three days, and says which of its elders
+  received them.
+- **Alliance.** At 60 a sect will ally with you, two at most. An ally never raids you, and adds 15%
+  of a raid's power to your gate against anyone else's. Below 30 it lapses; so an alliance across
+  alignments, which drifts down of itself, has to be tended. Ending one costs 20 regard.
+- **War**, one at a time, on anyone not allied: their regard drops at least to -40 and does not
+  drift back; raids come a quarter oftener and six in ten are theirs. Every three days you can
+  strike at them with your sect's might (as for veins) against a fortified sect's (a grade-4 vein's
+  assault), odds between 10% and 85%: won, something from their treasury and ten times a raid's
+  power in stones, to collect with the tribute; lost, every disciple -5 loyalty and the next raid
+  two days sooner. Three wins and they sue for peace, paying thirty times a raid's power and left at
+  -20. Or buy peace yourself (20,000 stones a tier), leaving them at -30.
+
 ## Formations and treasures raised against the sky (2026-10-10)
 
 The rest of roadmap stage 2. Under a storm faced in person (`systems/tribulation.ts`, save version 30):
@@ -4757,7 +4782,7 @@ public version is a page the owner shares with players.
 
 Stage 3's order from here (the owner, 2026-10-10): disciples' stories and errands (faces later),
 then named NPC elders, tournaments by rank, alliances and wars, and the travelling merchants; then
-"3D moves for the world". Built so far: the stories and errands, the elders and the tournaments.
+"3D moves for the world". Built so far: the stories and errands, the elders, the tournaments, and alliances and wars.
 
 Smaller pieces waiting for a step of their own (players' suggestions, 2026-10-10):
 

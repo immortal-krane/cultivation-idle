@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 32;
+export const SAVE_VERSION = 33;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -515,9 +515,20 @@ export interface DiscipleState {
   /** What has happened to them, the newest last (STORY_KEEP of it). */
   story: { day: number; text: string; say: string }[];
   /** Away from the sect, and so from their duty, until a day: on an errand, or gone home. */
-  away: { kind: 'hunt' | 'escort' | 'leave'; regionId: string | null; untilDay: number } | null;
+  away: { kind: 'hunt' | 'escort' | 'envoy' | 'leave'; regionId: string | null; untilDay: number } | null;
   /** A sworn sibling or a rival among the sect's disciples. */
   bond: { uid: number; kind: 'sworn' | 'rival' } | null;
+}
+
+/** One old sect's regard for your sect, and any pact between you (data/diplomacy.ts). */
+export interface SectRelation {
+  regard: number;
+  pact: 'ally' | 'war' | null;
+  /** The last day a gift went to them, and the last day you struck at them (-1: never). */
+  giftDay: number;
+  strikeDay: number;
+  /** Strikes won in this war. */
+  wins: number;
 }
 
 /** Something a disciple has asked of you (data/sectLife.ts), waiting on your answer. */
@@ -558,6 +569,8 @@ export interface OwnSectState {
   raid: IncomingRaid | null;
   /** Something a disciple has asked of you, if anyone is waiting on an answer. */
   request: SectRequest | null;
+  /** How each of the six old sects stands with yours (systems/diplomacy.ts), by sect id. Filled as needed. */
+  relations: Record<string, SectRelation>;
   log: { at: number; text: string }[];
 }
 
@@ -1071,6 +1084,7 @@ export function createInitialState(seed: number, now: number): GameState {
       lastRaid: null,
       raid: null,
       request: null,
+      relations: {},
       log: [],
     },
     legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0 },

@@ -94,6 +94,7 @@ export const MOMENTS = {
   sworn: { text: 'Became sworn siblings with {other} under the old pine.', say: '{other} and I swore ourselves siblings under the old pine. Don’t laugh.' },
   rival: { text: 'Took {other} for a rival after a bout in the yard went the wrong way.', say: '{other} beat me in the yard. Not again.' },
   hunted: { text: 'Hunted in {region} and came back with {what}.', say: '{region} was hard going. I brought back what I could.' },
+  envoy: { text: 'Carried your word to the {sect}, and was received by {elder}.', say: 'The {sect} received me, Sect Master. {elder} asked after you.' },
   escorted: { text: 'Saw a caravan safely through {region}, and was paid {what}.', say: 'The caravan got through {region} without a scratch. Neither did I, mostly.' },
   home: { text: 'Went home to see {d:their} family, and came back.', say: 'Thank you for letting me go home. My mother sends her thanks too, and a lot of dried plums.' },
   ignored: { text: 'Waited for an answer from you that never came.', say: 'You must have been busy, Sect Master. It doesn’t matter now.' },
@@ -149,7 +150,7 @@ export const CORES_PROGRESS = 0.35;
 
 // ── Errands: somewhere you send them ─────────────────────────────────
 
-export type ErrandKind = 'hunt' | 'escort';
+export type ErrandKind = 'hunt' | 'escort' | 'envoy';
 
 export interface ErrandDef {
   kind: ErrandKind;
@@ -161,6 +162,7 @@ export interface ErrandDef {
 export const ERRANDS: Record<ErrandKind, ErrandDef> = {
   hunt: { kind: 'hunt', name: 'Hunt', days: 4, description: 'Hunts what they can face in a region you have walked, and brings back what it drops.' },
   escort: { kind: 'escort', name: 'Escort a caravan', days: 3, description: 'Guards a merchant caravan through a region with a town, for pay.' },
+  envoy: { kind: 'envoy', name: 'Carry your word', days: 3, description: 'Goes to an old sect’s hall with your compliments, and raises its regard for your sect.' },
 };
 
 /** Kills a hunting errand makes: a few, and more for a disciple worth more. */

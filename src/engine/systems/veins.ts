@@ -51,7 +51,7 @@ export function sectMight(state: GameState, ctx: GameContext): number {
   if (!state.ownSect.founded) return 0;
   const formation = hallLevel(state, 'guardianFormation') * 120;
   const guards = state.ownSect.disciples
-    .filter((d) => d.duty === 'guarding')
+    .filter((d) => d.duty === 'guarding' && !d.away)
     .reduce((sum, d) => sum + discipleOutput(d.realm, d.grade) * 18, 0);
   const you = playerStats(state, ctx.mods()).attack * 0.8 + state.player.realm * 90;
   // Every vein you already hold is a garrison you cannot move.

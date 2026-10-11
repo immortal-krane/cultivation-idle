@@ -42,6 +42,11 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 32 -> 33: your sect's relations with the old sects (systems/diplomacy.ts), filled as needed.
+  32: (raw) => {
+    if (raw.ownSect) raw.ownSect.relations ??= {};
+    return raw;
+  },
   // 31 -> 32: the sect's disciples as people (systems/sectLife.ts): a nature each, an empty record,
   // nobody away, nobody bonded, nothing asked. The nature is picked from their number, so it is the
   // same however often the save is loaded.

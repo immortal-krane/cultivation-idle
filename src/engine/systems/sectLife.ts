@@ -32,11 +32,17 @@ import {
   type TraitDef,
 } from '../../data/sectLife';
 import { SETTLEMENT_BY_REGION } from '../../data/settlements';
+import { SECT_BY_ID } from '../../data/sects';
 import { DAY_REAL_SEC } from '../../data/time';
 import { chance, randInt, weightedPick, type RngState } from '../rng';
 import type { DiscipleState, GameContext, GameState, SectRequest } from '../state';
 import { haveForCost, payCost } from './inventory';
 import { regionName } from './place';
+import { envoyReceived, relationOf } from './diplomacy';
+import { REGION_MAP_BY_ID } from '../../data/map';
+import { sectLog } from './sectChronicle';
+
+export { sectLog };
 
 /**
  * Your sect's disciples as people (Roadmap stage 3; the words are data/sectLife.ts). Each has a
@@ -54,12 +60,6 @@ function today(state: GameState): number {
   return Math.floor(state.time.worldSec / DAY_REAL_SEC);
 }
 
-/** A line in the sect's chronicle (the sect page's Chronicle tab), newest first. */
-export function sectLog(ctx: GameContext, text: string): void {
-  const log = ctx.state.ownSect.log;
-  log.unshift({ at: ctx.state.lastUpdate, text });
-  if (log.length > 40) log.length = 40;
-}
 
 export function traitOf(d: Pick<DiscipleState, 'trait'>): TraitDef {
   return TRAIT_BY_ID[d.trait] ?? TRAITS[0];
@@ -211,6 +211,14 @@ function comeBack(ctx: GameContext, d: DiscipleState, day: number): void {
   }
   const region = away.regionId ? regionName(away.regionId) : 'the wilds';
   const more = traitOf(d).errands ?? 1;
+  const heldBy = away.regionId ? REGION_MAP_BY_ID[away.regionId]?.heldBy : null;
+  if (away.kind === 'envoy' && heldBy) {
+    const got = envoyReceived(ctx, heldBy, more);
+    noteMoment(d, day, MOMENTS.envoy, got);
+    sectLog(ctx, `${d.name} is back from the ${got.sect}, received by ${got.elder}. They think better of your sect for it.`);
+    ctx.log(`📜 ${d.name} carried your word to the ${got.sect}, and was received by ${got.elder}.`, 'info');
+    return;
+  }
   if (away.kind === 'escort') {
     const pay = Math.round(discipleOutput(d.realm, d.grade) * ESCORT_PAY_PER_WORTH * more);
     s.ownSect.pending.stones += pay;
@@ -438,18 +446,25 @@ export function errandBlocker(state: GameState, uid: number, kind: ErrandKind, r
   if (!state.map.visited.includes(regionId)) return 'Only somewhere you have been yourself.';
   if (kind === 'hunt' && !huntableBy(regionId, d.realm).length) return `Nothing in ${regionName(regionId)} that ${d.name} could face.`;
   if (kind === 'escort' && !SETTLEMENT_BY_REGION[regionId]) return `No town in ${regionName(regionId)} for a caravan to leave from.`;
+  if (kind === 'envoy') {
+    const sect = REGION_MAP_BY_ID[regionId]?.heldBy;
+    if (!sect) return `No sect holds ${regionName(regionId)}.`;
+    if (relationOf(state, sect).pact === 'war') return 'At war, they would not receive an envoy.';
+  }
   return null;
 }
 
 /** Where a disciple could be sent: one choice for every region you have been and every errand. */
 export function errandChoices(state: GameState, uid: number): { kind: ErrandKind; regionId: string; label: string; blocker: string | null }[] {
   const out: { kind: ErrandKind; regionId: string; label: string; blocker: string | null }[] = [];
-  for (const kind of ['hunt', 'escort'] as ErrandKind[]) {
+  for (const kind of ['hunt', 'escort', 'envoy'] as ErrandKind[]) {
     for (const regionId of state.map.visited) {
       const blocker = errandBlocker(state, uid, kind, regionId);
       // A region they could never go to for this errand is left off the list altogether.
-      if (blocker && (blocker.startsWith('Nothing in') || blocker.startsWith('No town'))) continue;
-      out.push({ kind, regionId, label: `${kind === 'hunt' ? 'Hunt in' : 'Escort through'} ${regionName(regionId)}`, blocker });
+      if (blocker && (blocker.startsWith('Nothing in') || blocker.startsWith('No town') || blocker.startsWith('No sect'))) continue;
+      const sect = REGION_MAP_BY_ID[regionId]?.heldBy;
+      const label = kind === 'envoy' ? `Carry your word to the ${SECT_BY_ID[sect ?? '']?.name ?? 'sect'}` : `${kind === 'hunt' ? 'Hunt in' : 'Escort through'} ${regionName(regionId)}`;
+      out.push({ kind, regionId, label, blocker });
     }
   }
   return out;
@@ -460,7 +475,7 @@ export function sendOnErrand(ctx: GameContext, uid: number, kind: ErrandKind, re
   if (errandBlocker(s, uid, kind, regionId)) return false;
   const d = s.ownSect.disciples.find((x) => x.uid === uid)!;
   d.away = { kind, regionId, untilDay: today(s) + ERRANDS[kind].days };
-  sectLog(ctx, `${d.name} sets out to ${kind === 'hunt' ? 'hunt in' : 'escort a caravan through'} ${regionName(regionId)}.`);
+  sectLog(ctx, `${d.name} sets out to ${kind === 'hunt' ? 'hunt in' : kind === 'escort' ? 'escort a caravan through' : 'carry your word to'} ${regionName(regionId)}.`);
   ctx.invalidate();
   return true;
 }

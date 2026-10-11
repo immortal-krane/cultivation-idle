@@ -70,10 +70,11 @@ import { claimSecret, gatherSpot, reachLandmark } from './systems/explore';
 import { kill as huntKill, strike as huntStrike, struck as huntStruck, type HandBlow } from './systems/hunt';
 import { cutDown, leaveRaid, meetRaid, raidStrike, raidStruck } from './systems/raid';
 import { answerRequest, sendOnErrand } from './systems/sectLife';
+import { declareWar, endAlliance, makePeace, proposeAlliance, sendGift, strikeAt } from './systems/diplomacy';
 import type { ErrandKind } from '../data/sectLife';
 import type { TournamentTier } from '../data/sects';
 import { buyFromMarket, dine, drinkTea, sellJunk, sellToMarket, toggleJunk } from './systems/settlement';
-import { assaultVein, tickVeins, type AssaultResult } from './systems/veins';
+import { assaultVein, sectMight, tickVeins, type AssaultResult } from './systems/veins';
 import type { StakeKind } from '../data/stele';
 import { temperSense } from './systems/sense';
 import type { Duty } from '../data/ownSect';
@@ -1339,6 +1340,41 @@ export class Game implements GameContext {
     if (r) this.save();
     this.commit();
     return r;
+  }
+
+  // ── Your sect and the old sects (systems/diplomacy.ts) ─────────
+  sendSectGift(sectId: string): boolean {
+    return this.commitAndSave(sendGift(this, sectId));
+  }
+
+  proposeAlliance(sectId: string): boolean {
+    return this.commitAndSave(proposeAlliance(this, sectId));
+  }
+
+  endAlliance(sectId: string): boolean {
+    return this.commitAndSave(endAlliance(this, sectId));
+  }
+
+  declareWar(sectId: string): boolean {
+    return this.commitAndSave(declareWar(this, sectId));
+  }
+
+  makePeace(sectId: string): boolean {
+    return this.commitAndSave(makePeace(this, sectId));
+  }
+
+  /** Strike at a sect you are at war with, with all your sect can field. */
+  strikeAtSect(sectId: string): { won: boolean; text: string } | null {
+    const r = strikeAt(this, sectId, sectMight(this.state, this));
+    if (r) this.save();
+    this.commit();
+    return r;
+  }
+
+  private commitAndSave(ok: boolean): boolean {
+    if (ok) this.save();
+    this.commit();
+    return ok;
   }
 
   sendOnErrand(uid: number, kind: ErrandKind, regionId: string): boolean {
