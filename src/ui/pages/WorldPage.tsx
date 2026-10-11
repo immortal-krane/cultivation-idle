@@ -6,6 +6,7 @@ import { dailyTaskProgress } from '../../engine/systems/time';
 import { PageGlyph } from '../art/Art';
 import { Modal, PageHeader } from '../components';
 import { useSettings } from '../../platform/settings';
+import { MerchantRounds } from '../Merchants';
 import { useGame } from '../useGame';
 import { AlmanacPanel } from './AlmanacPage';
 import { PlaceSheet, type Opened } from './PlaceSheet';
@@ -23,7 +24,7 @@ import { WorldMap } from './WorldMap';
  * they open the same way.
  */
 
-type Sheet = Opened | { kind: 'almanac' } | { kind: 'events' };
+type Sheet = Opened | { kind: 'almanac' } | { kind: 'events' } | { kind: 'merchants' };
 
 /**
  * Walking the region you stand in, in third person (docs/SPEC.md (M19)). Its own download, fetched
@@ -94,6 +95,10 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
           <span aria-hidden="true">⚡</span>
           <span className="wm-corner-label" aria-hidden="true">World Events</span>
         </button>
+        <button className="small wm-corner-button" aria-label="Travelling merchants" onClick={() => setSheet({ kind: 'merchants' })}>
+          <span aria-hidden="true">🛒</span>
+          <span className="wm-corner-label" aria-hidden="true">Merchants</span>
+        </button>
         {/* Walk the region you are standing in. Not on the road: there is nowhere to stand yet. Gone
             altogether for a player who has turned walking off (Settings). */}
         {walkOn && (
@@ -117,6 +122,11 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
       {sheet?.kind === 'events' && (
         <Modal title="World Events" onClose={() => setSheet(null)} wide>
           <WorldEventsPanel />
+        </Modal>
+      )}
+      {sheet?.kind === 'merchants' && (
+        <Modal title="Travelling merchants" onClose={() => setSheet(null)}>
+          <MerchantRounds />
         </Modal>
       )}
       {(sheet?.kind === 'place' || sheet?.kind === 'sect') && <PlaceSheet opened={sheet} onClose={() => setSheet(null)} onGo={go} />}

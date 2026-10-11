@@ -1,0 +1,124 @@
+import { ITEMS } from '../../data/items';
+import { MERCHANT_BY_ID, MERCHANT_LOTS, MERCHANT_REALM_PRICE, MERCHANT_ROAD_DAYS, MERCHANT_STAY_DAYS, MERCHANTS, type MerchantDef } from '../../data/merchants';
+import { SETTLEMENT_BY_ID, type SettlementDef } from '../../data/settlements';
+import { DAY_REAL_SEC } from '../../data/time';
+import type { GameContext, GameState } from '../state';
+import { addItem } from './inventory';
+import { currentRegionId, isTravelling } from './place';
+
+/**
+ * Travelling merchants (data/merchants.ts). Where each one is comes from the world's clock alone,
+ * so it is the same for everyone and needs nothing saved; what you have bought from them this
+ * visit is saved, so a lot bought is gone until they come round again.
+ */
+
+const CYCLE = MERCHANT_STAY_DAYS + MERCHANT_ROAD_DAYS;
+
+function today(state: GameState): number {
+  return Math.floor(state.time.worldSec / DAY_REAL_SEC);
+}
+
+export interface MerchantWhere {
+  merchant: MerchantDef;
+  /** In a town now (true), or on the road to it (false). */
+  here: boolean;
+  town: SettlementDef;
+  /** Which visit of theirs this is (or the one they are on the road to): what you buy is kept per visit. */
+  visit: number;
+  /** Real seconds until they leave the town they are in, or reach the one they are going to. */
+  secondsLeft: number;
+}
+
+export function merchantWhere(state: GameState, m: MerchantDef): MerchantWhere {
+  const t = today(state) + m.offset;
+  const into = ((t % CYCLE) + CYCLE) % CYCLE;
+  const visit = Math.floor(t / CYCLE);
+  const here = into < MERCHANT_STAY_DAYS;
+  const nextVisit = here ? visit : visit + 1;
+  const town = SETTLEMENT_BY_ID[m.route[((nextVisit % m.route.length) + m.route.length) % m.route.length]];
+  const changeDay = today(state) + (here ? MERCHANT_STAY_DAYS - into : CYCLE - into);
+  return { merchant: m, here, town, visit: nextVisit, secondsLeft: Math.max(0, changeDay * DAY_REAL_SEC - state.time.worldSec) };
+}
+
+export function allMerchants(state: GameState): MerchantWhere[] {
+  return MERCHANTS.map((m) => merchantWhere(state, m));
+}
+
+/** The merchants in the town where you stand (not on the road yourself). */
+export function merchantsHere(state: GameState): MerchantWhere[] {
+  if (isTravelling(state)) return [];
+  const region = currentRegionId(state);
+  return allMerchants(state).filter((w) => w.here && w.town.regionId === region);
+}
+
+function seeded(seed: number): () => number {
+  let a = seed | 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hash(s: string): number {
+  return [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) | 0;
+}
+
+export interface MerchantOffer {
+  itemId: string;
+  qty: number;
+  price: number;
+  sold: boolean;
+}
+
+/**
+ * What a merchant lays out on a visit, for the cultivator you are: up to MERCHANT_LOTS of the goods
+ * that suit your realm, picked by the visit (the same for that visit however often you look).
+ */
+export function merchantStock(state: GameState, m: MerchantDef, visit: number): MerchantOffer[] {
+  const realm = state.player.realm;
+  const fit = m.goods.filter((g) => realm >= g.minRealm && realm <= g.maxRealm && ITEMS[g.itemId]);
+  const rand = seeded(hash(`${m.id}:${visit}`));
+  const pool = [...fit];
+  const picked = [];
+  while (picked.length < MERCHANT_LOTS && pool.length) picked.push(pool.splice(Math.floor(rand() * pool.length), 1)[0]);
+  const record = state.merchants[m.id];
+  const bought = record && record.visit === visit ? record.bought : [];
+  return picked.map((g) => ({
+    itemId: g.itemId,
+    qty: g.qty,
+    price: Math.max(50, Math.round(ITEMS[g.itemId].sellPrice * g.qty * m.markup * Math.pow(MERCHANT_REALM_PRICE, realm))),
+    sold: bought.includes(g.itemId),
+  }));
+}
+
+/** Why you cannot buy this lot from this merchant now, or null when you can. */
+export function merchantBlocker(state: GameState, merchantId: string, itemId: string): string | null {
+  const m = MERCHANT_BY_ID[merchantId];
+  if (!m) return 'Nobody by that name.';
+  const where = merchantsHere(state).find((w) => w.merchant.id === merchantId);
+  if (!where) return `${m.name} is not here.`;
+  const offer = merchantStock(state, m, where.visit).find((o) => o.itemId === itemId);
+  if (!offer) return 'Not among their goods this time.';
+  if (offer.sold) return 'Sold to you already. They will have more next time round.';
+  if (state.spiritStones < offer.price) return `${offer.price.toLocaleString()} spirit stones.`;
+  return null;
+}
+
+export function buyFromMerchant(ctx: GameContext, merchantId: string, itemId: string): boolean {
+  const s = ctx.state;
+  if (merchantBlocker(s, merchantId, itemId)) return false;
+  const m = MERCHANT_BY_ID[merchantId];
+  const where = merchantsHere(s).find((w) => w.merchant.id === merchantId)!;
+  const offer = merchantStock(s, m, where.visit).find((o) => o.itemId === itemId)!;
+  s.spiritStones -= offer.price;
+  addItem(s, itemId, offer.qty);
+  const record = s.merchants[m.id];
+  if (!record || record.visit !== where.visit) s.merchants[m.id] = { visit: where.visit, bought: [itemId] };
+  else record.bought.push(itemId);
+  ctx.log(`🛒 You buy ${offer.qty > 1 ? `${offer.qty} ` : ''}${ITEMS[itemId].name} from ${m.name}, ${m.title}, for ${offer.price.toLocaleString()} spirit stones.`, 'loot');
+  ctx.invalidate();
+  return true;
+}

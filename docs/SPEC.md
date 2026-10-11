@@ -3862,6 +3862,26 @@ adds `ownSect.relations`, one entry a sect, filled as needed.
   two days sooner. Three wins and they sue for peace, paying thirty times a raid's power and left at
   -20. Or buy peace yourself (20,000 stones a tier), leaving them at -30.
 
+## Travelling merchants (2026-10-10)
+
+El's suggestion (`data/merchants.ts`, `systems/merchants.ts`, `ui/Merchants.tsx`). Three traders go
+round the six towns: Old Hu's Menagerie Cart (beast eggs), Granny Shen the Pill Peddler (rare pills
+and herbs, and the ascension pills of the high realms) and Master Lu's Array Wagon (formation discs,
+forging tools and flames, Heaven's Mandate Talismans).
+
+- **A timetable the world keeps.** Three days in a town, three on the road to the next on their
+  round; each starts at a different point, so at any time about half of them are trading somewhere.
+  Where they are comes from the world's clock alone. The World page's **Merchants** corner button
+  lists each one: in which town and for how long, or where they are heading and when they arrive; a
+  town's sheet says who is trading there.
+- **Their goods.** Only things no market or sect sells (the test holds this). Each visit they lay
+  out up to four lots from their goods that suit your realm (each good has a realm band), picked by
+  the visit, so the same for the whole visit. Bought, a lot is gone until they come round again
+  (save version 34 keeps `merchants`, what you bought on each one's current visit).
+- **Buying** is in the town's market, while you stand in that town (the town sheet's Market, or the
+  market's door in the walk). Prices are the auction's: worth times a markup (3 to 3.5) times 1.35 a
+  realm, about what a lot closes at in the hall: the sure thing at the going rate, not a bargain.
+
 ## Formations and treasures raised against the sky (2026-10-10)
 
 The rest of roadmap stage 2. Under a storm faced in person (`systems/tribulation.ts`, save version 30):
@@ -4782,12 +4802,11 @@ public version is a page the owner shares with players.
 
 Stage 3's order from here (the owner, 2026-10-10): disciples' stories and errands (faces later),
 then named NPC elders, tournaments by rank, alliances and wars, and the travelling merchants; then
-"3D moves for the world". Built so far: the stories and errands, the elders, the tournaments, and alliances and wars.
+"3D moves for the world". Built so far: the stories and errands, the elders, the tournaments, alliances and wars, and the travelling merchants.
 
 Smaller pieces waiting for a step of their own (players' suggestions, 2026-10-10):
 
-- **Travelling merchants.** A trader who comes through the towns at set times, carrying things only
-  they sell (El's suggestion). Auctions already offer lots by realm band.
+- **Travelling merchants.** Built (see "Travelling merchants").
 
 
 ## Ideas from the genre

@@ -6,6 +6,7 @@ import { isJunk, junkForSale, menuHere, stallsHere, teasHere } from '../../engin
 import { AmountSlider, ModifierList } from '../components';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
+import { MerchantStalls } from '../Merchants';
 import './world.css';
 
 /**
@@ -29,6 +30,8 @@ export function MarketVenue({ town }: { town: SettlementDef }) {
 
   return (
     <div className="col stack-3">
+      {/* A travelling merchant in town lays out their goods beside the stalls (data/merchants.ts). */}
+      <MerchantStalls />
       <span className="faint text-xs">
         {stock.length} on the shelves · pays {Math.round(100 / rule.markup)}% of what it charges
       </span>

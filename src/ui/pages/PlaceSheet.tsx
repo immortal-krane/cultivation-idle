@@ -12,6 +12,7 @@ import { SectEmblem } from '../art/SectEmblem';
 import { Bar, ConfirmButton, Modal } from '../components';
 import { useSettings } from '../../platform/settings';
 import { PLACE_SEAL, REGION_HAN } from '../han';
+import { MerchantsInTown } from '../Merchants';
 import { useGame } from '../useGame';
 import { AuctionHall } from './AuctionPage';
 import { MarketVenue, RestaurantVenue, TeahouseVenue } from './SettlementPanel';
@@ -73,6 +74,7 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
         </div>
         <p className="muted">{town ? town.description : r.atmosphere}</p>
         {town && <span className="gold text-sm">{town.specialtyNote}</span>}
+        {town && <MerchantsInTown settlementId={town.id} />}
       </div>
 
       {/* Where you stand relative to it: here, on the road, or not yet. */}

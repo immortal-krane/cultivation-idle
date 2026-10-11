@@ -70,6 +70,7 @@ import { claimSecret, gatherSpot, reachLandmark } from './systems/explore';
 import { kill as huntKill, strike as huntStrike, struck as huntStruck, type HandBlow } from './systems/hunt';
 import { cutDown, leaveRaid, meetRaid, raidStrike, raidStruck } from './systems/raid';
 import { answerRequest, sendOnErrand } from './systems/sectLife';
+import { buyFromMerchant } from './systems/merchants';
 import { declareWar, endAlliance, makePeace, proposeAlliance, sendGift, strikeAt } from './systems/diplomacy';
 import type { ErrandKind } from '../data/sectLife';
 import type { TournamentTier } from '../data/sects';
@@ -1340,6 +1341,11 @@ export class Game implements GameContext {
     if (r) this.save();
     this.commit();
     return r;
+  }
+
+  /** Buy a lot from a travelling merchant in the town where you stand (systems/merchants.ts). */
+  buyFromMerchant(merchantId: string, itemId: string): boolean {
+    return this.commitAndSave(buyFromMerchant(this, merchantId, itemId));
   }
 
   // ── Your sect and the old sects (systems/diplomacy.ts) ─────────

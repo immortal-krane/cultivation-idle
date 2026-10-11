@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 33;
+export const SAVE_VERSION = 34;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -886,6 +886,8 @@ export interface GameState {
   lineage: LineageState;
   /** A tribulation being faced in person in the walk (systems/tribulation.ts), or null. */
   storm: StormState | null;
+  /** What you have bought from each travelling merchant on their current visit (systems/merchants.ts). */
+  merchants: Record<string, { visit: number; bought: string[] }>;
   time: TimeState;
   daily: DailyState;
   tutorial: TutorialState;
@@ -1038,6 +1040,7 @@ export function createInitialState(seed: number, now: number): GameState {
     map: { regionId: HOME_REGION, travellingTo: null, arrivesOnDay: -1, visited: [HOME_REGION], journeys: 0, ambushed: 0, ambushesAvoided: 0 },
     walk: { picked: {}, landmarks: [], secrets: [] },
     storm: null,
+    merchants: {},
     veins: { held: {}, lastDay: -1, lastReclaimDay: -1, seized: 0, lost: 0, defended: 0, totalStones: 0 },
     lineage: {
       masterId: null,

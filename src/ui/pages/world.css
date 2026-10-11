@@ -652,3 +652,11 @@
 .body-han { font-size: 16px; }
 /* Giving a body up is a small, deliberate act at the foot of its card, not a bar across it. */
 .body-card > button.danger { align-self: flex-start; }
+
+/* A travelling merchant's stall in a town's market (ui/Merchants.tsx): on the market's parchment, a
+   ruled box in its dark ink rather than a dark panel (whose light text would vanish on the paper). */
+.merchant-stall {
+  border: 1px solid var(--ink-dim);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+}

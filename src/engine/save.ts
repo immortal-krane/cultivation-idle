@@ -42,6 +42,11 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 33 -> 34: the travelling merchants (systems/merchants.ts). Nothing bought from them yet.
+  33: (raw) => {
+    raw.merchants ??= {};
+    return raw;
+  },
   // 32 -> 33: your sect's relations with the old sects (systems/diplomacy.ts), filled as needed.
   32: (raw) => {
     if (raw.ownSect) raw.ownSect.relations ??= {};
