@@ -1,15 +1,5 @@
 import { DAY_REAL_SEC } from '../../data/time';
-import {
-  EARLY_EXIT_DAO_HEART,
-  EARLY_EXIT_KEEP,
-  SECLUSION_BY_ID,
-  SECLUSION_REALM_REQ,
-  WALL_TERM,
-  WALL_TERM_ID,
-  wallDays,
-  type SeclusionFocus,
-  type SeclusionTermDef,
-} from '../../data/seclusion';
+import { EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP, SECLUSION_BY_ID, SECLUSION_REALM_REQ, WALL_TERM, WALL_TERM_ID, wallDays, type SeclusionFocus, type SeclusionTermDef, heartAfter } from '../../data/seclusion';
 import { addKarma } from './karma';
 import { gainInsight, highestDaoId } from './dao';
 import { deathAge } from './legacy';
@@ -110,7 +100,7 @@ export function enterSeclusion(ctx: GameContext, termId: string, focus: Seclusio
     focus,
   };
   s.action = null;
-  const aim = focus === 'qi' ? 'for qi alone' : 'in search of insight';
+  const aim = focus === 'qi' ? 'for qi alone' : focus === 'heart' ? 'to settle your heart' : 'in search of insight';
   ctx.log(`🚪 You seal the door ${aim}. ${term.name}, and nothing outside is your concern until it opens.`, 'realm');
   ctx.invalidate();
   return true;
@@ -163,9 +153,10 @@ export function emerge(ctx: GameContext, force = false): EmergeReport | null {
     return { early, daysServed: served, daysOwed: left, insight: 0, missed, text, karmaBefore: before, karmaAfter: s.player.karma };
   }
 
+  const heart = s.seclusion.focus === 'heart' ? ` Your Dao Heart stands at ${Math.round(s.player.daoHeart)}.` : '';
   const text = early
-    ? `You break the seal after ${served} of ${term.days} days. The insight you were owed is mostly gone, and so is some of your certainty.`
-    : `The door opens. ${term.days} days, and the world has moved without you.`;
+    ? `You break the seal after ${served} of ${term.days} days. ${s.seclusion.focus === 'insight' ? 'The insight you were owed is mostly gone, and so is some of your certainty.' : 'Some of your certainty goes with it.'}${heart}`
+    : `The door opens. ${term.days} days, and the world has moved without you.${heart}`;
   ctx.log(early ? '🚪 You break seclusion early.' : '🚪 You emerge from seclusion.', early ? 'warning' : 'realm');
   ctx.invalidate();
   return { early, daysServed: served, daysOwed: left, insight, missed, text };
@@ -185,6 +176,8 @@ export function tickSeclusion(ctx: GameContext): void {
   if (days > 0) {
     s.seclusion.lastTickDay = today;
     s.circulation.turbulence = Math.max(0, s.circulation.turbulence - term.calmPerDay * days);
+    // Sealed in to settle the heart: it comes a little nearer whole each day (data/seclusion.ts).
+    if (s.seclusion.focus === 'heart' && !facingWall(s)) s.player.daoHeart = Math.min(100, heartAfter(s.player.daoHeart, days));
   }
 
   const { left } = seclusionProgress(s);
@@ -196,12 +189,12 @@ export function tickSeclusion(ctx: GameContext): void {
 
 /** The cultivation multiplier a term grants for what it is for. */
 export function termMultiplier(term: SeclusionTermDef, focus: SeclusionFocus): number {
-  return focus === 'qi' ? term.qiMult : term.cultivationMult;
+  return focus === 'qi' ? term.qiMult : focus === 'heart' ? 1 : term.cultivationMult;
 }
 
 /** The insight a term served in full grants, at this realm: none, sealed in for qi alone. */
 export function termInsight(term: SeclusionTermDef, focus: SeclusionFocus, realm: number): number {
-  return focus === 'qi' ? 0 : Math.round(term.insight * Math.pow(2.2, realm));
+  return focus !== 'insight' ? 0 : Math.round(term.insight * Math.pow(2.2, realm));
 }
 
 /** The cultivation multiplier seclusion is currently granting. */

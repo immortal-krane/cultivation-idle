@@ -45,7 +45,7 @@ import {
   tickCompanions,
 } from './systems/companions';
 import { relocate, upgradeRoom } from './systems/abode';
-import { feedBeast, placeEgg, releaseBeast, removeEgg, setCompanion, tickBeasts } from './systems/beasts';
+import { bindBeast, feedBeast, placeEgg, releaseBeast, removeEgg, setCompanion, tickBeasts } from './systems/beasts';
 import { attuneMansion, rerollFortune } from './systems/divination';
 import { consign, passLot, placeBid, tickAuction, type BidResult } from './systems/auction';
 import { emerge, enterSeclusion, faceWall, inSeclusion, tickSeclusion, type EmergeReport } from './systems/seclusion';
@@ -1432,6 +1432,14 @@ export class Game implements GameContext {
     releaseBeast(this, uid);
     this.commit();
     this.save();
+  }
+
+  /** Bind a spare beast into one of its own kind (systems/beasts.ts). */
+  bindBeast(uid: number): boolean {
+    const ok = bindBeast(this, uid);
+    if (ok) this.save();
+    this.commit();
+    return ok;
   }
 
   // Puppetry

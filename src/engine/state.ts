@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 34;
+export const SAVE_VERSION = 35;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -86,6 +86,8 @@ export interface BeastInstance {
   uid: number;
   species: string;
   xp: number;
+  /** Spare beasts of its own kind bound into it (systems/beasts.ts, bindBeast), each a little more of everything. */
+  bound: number;
 }
 
 export interface BeastsState {

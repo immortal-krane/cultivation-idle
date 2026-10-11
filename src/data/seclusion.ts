@@ -86,9 +86,23 @@ export const SECLUSION_BY_ID: Record<string, SeclusionTermDef> = Object.fromEntr
 
 /**
  * What a term is for, chosen when the door is sealed: insight (the term's insight when it is served,
- * and cultivation a little faster), or qi (cultivation faster still, and no insight).
+ * and cultivation a little faster), qi (cultivation faster still, and no insight), or the heart (no
+ * faster cultivation and no insight: the Dao Heart settles instead, a little each day).
  */
-export type SeclusionFocus = 'insight' | 'qi';
+export type SeclusionFocus = 'insight' | 'qi' | 'heart';
+
+/**
+ * Settling the heart: each day sealed in, the Dao Heart closes this share of the way to 100. Slow
+ * near the top on purpose: from 50, a season (30 days) brings it to about 63, three months to about
+ * 80, a year to about 99. A player asked how to raise it besides Opportunities, which are slow; this
+ * is a way that costs real time and the term's cultivation, so it is earned rather than bought.
+ */
+export const HEART_SETTLE_PER_DAY = 0.01;
+
+/** The Dao Heart a term settling the heart would end at, from where it is now. */
+export function heartAfter(daoHeart: number, days: number): number {
+  return 100 - (100 - daoHeart) * Math.pow(1 - HEART_SETTLE_PER_DAY, days);
+}
 
 /** Breaking seclusion early keeps only this share of the term's reward. */
 export const EARLY_EXIT_KEEP = 0.25;

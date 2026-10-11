@@ -24,6 +24,16 @@ export interface BeastSpeciesDef {
   mount?: { height: number; seat: number };
 }
 
+/**
+ * Binding a spare beast into one of its own kind (systems/beasts.ts, bindBeast): the share of the
+ * spare's experience the other takes, what each one bound adds to all it gives and strikes, and how
+ * many one beast can take in. Five spares make a beast 30% more, so a full pen of one kind is worth
+ * something, and a sixth is still only worth releasing.
+ */
+export const BIND_XP_SHARE = 0.6;
+export const BIND_BONUS = 0.06;
+export const MAX_BOUND = 5;
+
 export const BEAST_SPECIES: BeastSpeciesDef[] = [
   {
     id: 'jadeRabbit', name: 'Jade Moon Rabbit', icon: '🐇', eggItem: 'egg_jadeRabbit', tamingLevel: 1, hatchSec: 600,

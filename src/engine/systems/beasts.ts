@@ -9,6 +9,9 @@ import {
   KILL_BEAST_XP_MULT,
   KILL_TAMING_XP_MULT,
   SPECIES_BY_EGG,
+  BIND_BONUS,
+  BIND_XP_SHARE,
+  MAX_BOUND,
 } from '../../data/beasts';
 import { ITEMS } from '../../data/items';
 import type { Modifier, MonsterDef } from '../../data/types';
@@ -75,7 +78,7 @@ function hatch(g: GameContext, slot: number): void {
   const inc = s.beasts.incubators[slot]!;
   const species = SPECIES_BY_EGG[inc.eggItem];
   s.beasts.incubators[slot] = null;
-  const beast: BeastInstance = { uid: s.beasts.nextUid++, species: species.id, xp: 0 };
+  const beast: BeastInstance = { uid: s.beasts.nextUid++, species: species.id, xp: 0, bound: 0 };
   s.beasts.owned.push(beast);
   s.codex.beasts[species.id] = (s.codex.beasts[species.id] ?? 0) + 1;
   addStat(s, 'beastsHatched');
@@ -174,7 +177,59 @@ export function activeCompanions(state: GameState): BeastInstance[] {
 
 export function beastModifiers(state: GameState, beast: BeastInstance): Modifier[] {
   const level = beastLevel(state, beast);
-  return BEAST_BY_ID[beast.species].perLevel.map((m) => ({ key: m.key, value: m.value * level }));
+  const boost = boundBoost(beast);
+  return BEAST_BY_ID[beast.species].perLevel.map((m) => ({ key: m.key, value: Math.round(m.value * level * boost * 100) / 100 }));
+}
+
+/** What the spares bound into a beast are worth: so much more of everything it gives and strikes. */
+export function boundBoost(beast: BeastInstance): number {
+  return 1 + BIND_BONUS * Math.min(MAX_BOUND, beast.bound ?? 0);
+}
+
+/**
+ * The beast a spare would be bound into: another of its own kind, one at your side before one in the
+ * pen, the furthest along first. Null if there is none.
+ */
+export function bindTarget(state: GameState, uid: number): BeastInstance | null {
+  const spare = findBeast(state, uid);
+  if (!spare) return null;
+  const active = new Set(activeCompanions(state).map((b) => b.uid));
+  const kin = state.beasts.owned.filter((b) => b.uid !== uid && b.species === spare.species);
+  kin.sort((a, b) => Number(active.has(b.uid)) - Number(active.has(a.uid)) || b.xp - a.xp);
+  return kin[0] ?? null;
+}
+
+/** Why this beast cannot be bound into another now, or null when it can. */
+export function bindBlocker(state: GameState, uid: number): string | null {
+  const spare = findBeast(state, uid);
+  if (!spare) return 'Gone.';
+  if (state.beasts.companions.includes(uid)) return 'It is at your side. Dismiss it first.';
+  const target = bindTarget(state, uid);
+  if (!target) return 'No other of its kind to bind it into.';
+  if ((target.bound ?? 0) >= MAX_BOUND) return `Its kin has taken in all it can (${MAX_BOUND}).`;
+  return null;
+}
+
+/**
+ * A spare beast bound into one of its own kind (a player asked what extra beasts were for): the
+ * other takes BIND_XP_SHARE of its experience and a little more of everything for good, up to
+ * MAX_BOUND of them, and the spare is gone. It pays some Beast Taming for the work.
+ */
+export function bindBeast(g: GameContext, uid: number): boolean {
+  const s = g.state;
+  if (bindBlocker(s, uid)) return false;
+  const spare = findBeast(s, uid)!;
+  const target = bindTarget(s, uid)!;
+  const level = beastLevel(s, spare);
+  target.xp += spare.xp * BIND_XP_SHARE;
+  target.bound = (target.bound ?? 0) + 1;
+  s.beasts.owned = s.beasts.owned.filter((b) => b.uid !== uid);
+  gainSkillXp(g, 'beastTaming', level * 10);
+  addStat(s, 'beastsBound');
+  const name = BEAST_BY_ID[target.species].name;
+  g.log(`🐾 You bind a spare ${name} into your ${name}. It is stronger for it (${target.bound} of ${MAX_BOUND}).`, 'success');
+  g.invalidate();
+  return true;
 }
 
 export function beastModifierSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
@@ -191,7 +246,7 @@ export function beastModifierSources(state: GameState): { source: string; modifi
  */
 export function companionPower(state: GameState, beast: BeastInstance): number {
   const level = beastLevel(state, beast);
-  return BEAST_BY_ID[beast.species].combatPower * (0.5 + Math.min(level, 50) / 50 + Math.max(0, level - 50) / 100);
+  return BEAST_BY_ID[beast.species].combatPower * (0.5 + Math.min(level, 50) / 50 + Math.max(0, level - 50) / 100) * boundBoost(beast);
 }
 
 export function onCompanionKill(g: GameContext, m: MonsterDef): void {

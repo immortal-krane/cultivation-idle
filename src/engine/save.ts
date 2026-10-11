@@ -42,6 +42,11 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 34 -> 35: spare beasts bound into one of their own kind (systems/beasts.ts). None had been.
+  34: (raw) => {
+    for (const b of raw.beasts?.owned ?? []) b.bound ??= 0;
+    return raw;
+  },
   // 33 -> 34: the travelling merchants (systems/merchants.ts). Nothing bought from them yet.
   33: (raw) => {
     raw.merchants ??= {};

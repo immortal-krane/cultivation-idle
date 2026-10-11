@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { SECLUSION_TERMS, EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP, type SeclusionFocus } from '../../data/seclusion';
+import { SECLUSION_TERMS, EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP, heartAfter, type SeclusionFocus } from '../../data/seclusion';
 import {
   currentTerm,
   facingWall,
@@ -28,6 +28,10 @@ const FOCUS: Record<SeclusionFocus, { name: string; description: string }> = {
   qi: {
     name: 'Cultivate qi',
     description: 'Nothing but the breath and the meridians. Cultivation runs faster still, and there is no insight at the end.',
+  },
+  heart: {
+    name: 'Settle the heart',
+    description: 'Neither faster cultivation nor insight: each day behind the door, your Dao Heart settles a little nearer its fullest, slower the nearer it is.',
   },
 };
 
@@ -90,15 +94,26 @@ function Choose() {
                 <span className="jade">×{termMultiplier(term, focus)}</span>
                 <span>Qi settles</span>
                 <span>{term.calmPerDay} turbulence a day</span>
-                <span>Insight on completion</span>
-                {focus === 'qi' ? <span>None</span> : <span className="gold">{termInsight(term, focus, s.player.realm).toLocaleString()}</span>}
+                {focus === 'heart' ? (
+                  <>
+                    <span>Dao Heart</span>
+                    <span className="gold">
+                      {Math.round(s.player.daoHeart)} to {Math.round(heartAfter(s.player.daoHeart, term.days))}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span>Insight on completion</span>
+                    {focus === 'qi' ? <span>None</span> : <span className="gold">{termInsight(term, focus, s.player.realm).toLocaleString()}</span>}
+                  </>
+                )}
               </div>
               {blocked ? (
                 <span className="muted text-sm">{blocked}</span>
               ) : (
                 <ConfirmButton
                   className="primary"
-                  question={`Seal the door for ${term.days} days, ${focus === 'qi' ? 'cultivating qi alone' : 'seeking insight'}? You cannot act at all until it opens, and the world will move without you.`}
+                  question={`Seal the door for ${term.days} days, ${focus === 'qi' ? 'cultivating qi alone' : focus === 'heart' ? 'settling your heart' : 'seeking insight'}? You cannot act at all until it opens, and the world will move without you.`}
                   confirm="Seal the door"
                   onConfirm={() => game.beginSeclusion(term.id, focus)}
                 >
@@ -143,7 +158,7 @@ function Sealed() {
           {!wall && (
             <>
               <span>Sealed in</span>
-              <span>{s.seclusion.focus === 'qi' ? 'To cultivate qi' : 'To seek insight'}</span>
+              <span>{s.seclusion.focus === 'qi' ? 'To cultivate qi' : s.seclusion.focus === 'heart' ? `To settle the heart (Dao Heart ${Math.round(s.player.daoHeart)})` : 'To seek insight'}</span>
             </>
           )}
           <span>Cultivation</span>
@@ -161,7 +176,7 @@ function Sealed() {
           question={
             wall
               ? `Turn from the wall after ${served} of ${total} days? Only that share of your karma is cleared, and you lose ${EARLY_EXIT_DAO_HEART} Dao Heart.`
-              : s.seclusion.focus === 'qi'
+              : s.seclusion.focus !== 'insight'
                 ? `Break the seal after ${served} of ${total} days? You lose ${EARLY_EXIT_DAO_HEART} Dao Heart.`
                 : `Break the seal after ${served} of ${total} days? You keep only a fraction of the insight, and lose ${EARLY_EXIT_DAO_HEART} Dao Heart.`
           }

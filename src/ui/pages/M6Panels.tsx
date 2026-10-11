@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BEAST_BY_ID, beastXpForLevel, growthStage, MAX_COMPANIONS, MAX_INCUBATORS, SPECIES_BY_EGG } from '../../data/beasts';
+import { BEAST_BY_ID, beastXpForLevel, BIND_BONUS, BIND_XP_SHARE, growthStage, MAX_BOUND, MAX_COMPANIONS, MAX_INCUBATORS, SPECIES_BY_EGG } from '../../data/beasts';
 import { CONSTELLATIONS, MAX_MANSION_RANK } from '../../data/divination';
 import { ITEMS } from '../../data/items';
 import { MAX_WORKERS, PUPPET_BY_ITEM } from '../../data/puppets';
@@ -13,6 +13,8 @@ import {
   companionSlotCount,
   feedValue,
   incubatorCount,
+  bindBlocker,
+  bindTarget,
 } from '../../engine/systems/beasts';
 import { attuneCheck, mansionRank, rerollCheck, rerollCost } from '../../engine/systems/divination';
 import { activeCombatPuppet, hasCombatPuppetSlot, workerActionCheck, workerSlotCount, workerSpeed } from '../../engine/systems/puppets';
@@ -215,6 +217,11 @@ function BeastCard({ uid }: { uid: number }) {
       <span className="faint text-xs">
         Combat: {pct(companionPower(s, beast), 0)} of your attack per strike
       </span>
+      {(beast.bound ?? 0) > 0 && (
+        <span className="jade text-xs">
+          {beast.bound} of {MAX_BOUND} of its kind bound into it: +{Math.round(BIND_BONUS * Math.min(MAX_BOUND, beast.bound) * 100)}% to everything
+        </span>
+      )}
       <div className="row wrap">
         <select aria-label={`Food for ${species.name}`} value={food} onChange={(e) => setFood(e.target.value)} style={{ flex: 1 }}>
           <option value="">Feed…</option>
@@ -231,6 +238,20 @@ function BeastCard({ uid }: { uid: number }) {
           ×10
         </button>
       </div>
+      {/* A spare: bound into one of its own kind, it makes that one stronger (systems/beasts.ts). */}
+      {!isCompanion && bindTarget(s, uid) && (
+        <ConfirmButton
+          className="small"
+          disabled={!!bindBlocker(s, uid)}
+          title={bindBlocker(s, uid) ?? undefined}
+          question={`Bind this ${species.name} into your other ${species.name} (Lv ${beastLevel(s, bindTarget(s, uid)!)})? It takes ${Math.round(BIND_XP_SHARE * 100)}% of this one's experience and becomes ${Math.round(BIND_BONUS * 100)}% stronger for good. This one is gone.`}
+          confirm="Bind it"
+          onConfirm={() => game.bindBeast(uid)}
+        >
+          Bind into its kin
+        </ConfirmButton>
+      )}
+      {!isCompanion && bindTarget(s, uid) && bindBlocker(s, uid) && <span className="faint text-xs">{bindBlocker(s, uid)}</span>}
       <ConfirmButton
         className="small danger"
         question={`Release your ${species.name}? This cannot be undone.`}

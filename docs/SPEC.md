@@ -3956,6 +3956,16 @@ then recorded ambience, which the owner approved alongside the first).
   Starlight Essence at the higher star readings (up to 18%) filled the chronicle.
 - **Consigning at the auction.** The list is grouped by kind (gear, pills, talismans and
   formations, scrolls, eggs, materials, herbs and food, tools), the most valuable first in each.
+- **Settling the heart** (a player: "aside from opportunities, how do you increase dao heart?").
+  Closed-door seclusion has a third focus beside insight and qi: no faster cultivation and no
+  insight, but each in-game day sealed in closes 1% of the way from your Dao Heart to 100
+  (`HEART_SETTLE_PER_DAY`, `heartAfter`): from 50, a season ends near 63, three months near 80, a
+  year near 99. The term's card shows where it would leave you.
+- **Spare beasts** (a player asked what more than one of a kind was for). A beast not at your side
+  can be bound into another of its own kind (the one at your side first, the furthest along
+  first): that one takes 60% of the spare's experience and is 6% stronger in everything it gives
+  and strikes, for good, up to five spares (+30%); the spare is gone, and it pays some Beast Taming.
+  Save version 35 adds `bound` to every beast.
 
 ## Formations and treasures raised against the sky (2026-10-10)
 
