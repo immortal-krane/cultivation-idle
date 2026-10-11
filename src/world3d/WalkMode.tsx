@@ -14,6 +14,7 @@ import { MANUALS } from '../data/manuals';
 import { CombatFx } from './CombatFx';
 import { ambience, ELEMENT_PITCH, playSfx, playStep } from '../audio/engine';
 import { ambienceLevels, strideFor, surfaceAt, waterPoints } from './walkSound';
+import { lifeAt } from './life';
 import { raidLeft, sectDefence } from '../engine/systems/ownSect';
 import { raiderDef, raidSecondsLeft } from '../engine/systems/raid';
 import { playerStats } from '../engine/stats';
@@ -135,6 +136,8 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
     return partner ? { ...all, npcs: all.npcs.filter((n) => n.castId !== partner) } : all;
   });
   const town = SETTLEMENT_BY_REGION[regionId];
+  // Where open water lies, once a walk: for the river's sound and the mist on it.
+  const [water] = useState(() => waterPoints(site));
   const still = settings.reducedMotion;
   // One walk per opening: the region cannot change while you are in it (you cannot travel from here).
   const [walker] = useState(() => new Walker(site));
@@ -708,12 +711,20 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   // The hour and the weather (M19.7), from the game's own clock.
   const cal = calendar(s);
   const weather = weatherAt(regionId, Math.floor(s.time.worldSec / DAY_REAL_SEC), cal.hour, cal.season, site.land.seed);
+  // The small life of the place (life.ts), by the hour, the season and the weather.
+  const night = skyAt((s.time.worldSec % DAY_REAL_SEC) / DAY_REAL_SEC, site.land).night;
+  // Mist lies on the water from dusk to dawn (thickest before first light), and in any mist.
+  const mist = Math.min(1, night * 1.1 + (weather.kind === 'mist' ? 0.5 : 0));
+  const life = lifeAt(site, {
+    night,
+    season: cal.season,
+    weather: storm ? 'storm' : weather.kind,
+  });
   // The sound of the place (walkSound.ts): footfalls by the ground underfoot, and its ambience,
   // each loop as loud as it is where you stand, eased as you move and as the day turns.
   const heard = useRef<{ kind: WeatherKind; strength: number }>(weather);
   heard.current = storm ? { kind: 'storm', strength: 1 } : weather;
   useEffect(() => {
-    const water = waterPoints(site);
     let last = { x: walker.mover.x, z: walker.mover.z };
     let travelled = 0;
     const steps = window.setInterval(() => {
@@ -743,7 +754,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       window.clearInterval(around);
       ambience.stop();
     };
-  }, [site, walker, game]);
+  }, [site, walker, game, water]);
   // What the wilds look like now: which spots have grown back, which secrets are found.
   const ready = site.spots.map((x) => spotRegrowsIn(s, regionId, x.i) === 0);
   const found = new Set(s.walk.secrets);
@@ -826,6 +837,9 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
               weather={storm ? { kind: 'storm', strength: 1, label: 'Heaven’s storm' } : weather}
               light={light}
               glow={settings.visualEffects}
+              life={settings.visualEffects ? life : []}
+              water={water}
+              mist={settings.visualEffects ? mist : 0}
               onSharpness={() => setSharp(false)}
               onLighter={() => {
                 // Once a visit: a player who turns the full drawing back on has chosen it.

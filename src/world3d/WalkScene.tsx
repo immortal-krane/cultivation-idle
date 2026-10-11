@@ -20,6 +20,8 @@ import { skyAt, tint, type Weather } from './sky';
 import { WaterfallScene } from './WaterfallScene';
 import { Clouds, FarMountains, HorizonGlow, KeepSmooth, ReflectiveWater } from './Scenery';
 import { WeatherScene } from './WeatherScene';
+import { LifeScene } from './LifeScene';
+import type { LifeKind } from './life';
 import { LANDMARK_SIZE } from './wilds';
 import { inTheWay, TREE_BULK, type TreeBulk } from './clearView';
 import type { Npc, People } from './people';
@@ -573,7 +575,7 @@ function Follow({ walker, still, onMove }: { walker: Walker; still: boolean; onM
   return null;
 }
 
-export function WalkScene({ walker, people, followers = [], gender, still, ready, found, hunt, worldSec, weather, light, glow = true, onMove, onNear, onSharpness, onLighter }: {
+export function WalkScene({ walker, people, followers = [], gender, still, ready, found, hunt, worldSec, weather, light, glow = true, life = [], water, mist = 0, onMove, onNear, onSharpness, onLighter }: {
   walker: Walker;
   people: People;
   /** Who walks with you: your companion, a disciple, your beasts (followers.ts). */
@@ -592,6 +594,11 @@ export function WalkScene({ walker, people, followers = [], gender, still, ready
   light: boolean;
   /** The soft glow round things that shine (InkPass, glow.ts): off with the effects setting. */
   glow?: boolean;
+  /** The small life of the place round you (life.ts): fireflies, butterflies, blossom, embers. */
+  life?: { kind: LifeKind; strength: number }[];
+  /** Open water nearby (walkSound.ts), and how thick the mist lies on it now (0 to 1). */
+  water?: { x: number; z: number }[];
+  mist?: number;
   onMove?: (m: Mover) => void;
   onNear: (npc: Npc | null) => void;
   /** Called when the walk has to give up sharpness, or switch to the lighter drawing, to stay smooth (smooth.ts). */
@@ -660,6 +667,7 @@ export function WalkScene({ walker, people, followers = [], gender, still, ready
       <PlayerFigure walker={walker} gender={gender} still={still} ramp={ramp} />
       {site.fall && <WaterfallScene fall={site.fall} still={still} water={c.water} />}
       <WeatherScene weather={light ? { ...weather, strength: weather.strength * 0.5 } : weather} still={still} fog={c.fog} ground={walker.rough} />
+      <LifeScene life={life} still={still} light={light} ground={walker.rough} water={water && { points: water, level: land.waterLevel, colour: c.fog }} mist={mist} />
       <Follow walker={walker} still={still} onMove={onMove} />
       {!light && <InkPass glow={glow} />}
     </>

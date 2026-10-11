@@ -3945,6 +3945,25 @@ then recorded ambience, which the owner approved alongside the first).
   its middle and thinner by night, water as you come within 40 m of it, and lava's crackle in the
   lava lands. They fade out when you leave the walk.
 
+## The life of each region (2026-10-11)
+
+Step two of the look: small living things round you as you walk (`world3d/life.ts` says which and
+how many, `LifeScene.tsx` draws them in a box round the camera, as the weather is).
+
+- **Fireflies** after dusk, thickening toward midnight, wandering low and pulsing slowly; more in
+  the jungle. **Butterflies** on a fair day, flapping in lazy loops. **Blossom** drifting down in
+  spring in the foothills and your own sect; **leaves** in autumn everywhere but the jungle.
+  **Pollen** in the jungle by day. **Embers** rising wherever there is lava, day and night.
+- Nothing that flies in rain or a storm (blossom and leaves still fall, thinner), and no butterflies
+  in snow. The wastes, the battlefield, Soul Valley and Frostpeak have nothing but their own weather
+  (and the wastes their embers).
+- **Mist on the water**: soft patches lie over the open water nearest you, thickest between dusk and
+  dawn and in a misty spell.
+- Fireflies, embers and pollen shine (glow.ts); none of it is inked. Off with the visual effects
+  setting; half as much in the lighter drawing (no water mist there); held still with reduced
+  motion. Anything drifting within a few metres of the camera shrinks away so it never fills the
+  screen.
+
 ## Players' fixes (2026-10-11)
 
 - **Secret realm guardians.** A fight in a secret realm ran three minutes at most, and a guardian
