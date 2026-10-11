@@ -67,8 +67,8 @@ import { answerChallenge, challenge, tickStele, type DuelOutcome } from './syste
 import { refineGu, releaseGu, tickGu } from './systems/gu';
 import { isTravelling, teleportTo, tickTravel, travelTo } from './systems/map';
 import { claimSecret, gatherSpot, reachLandmark } from './systems/explore';
-import { kill as huntKill, strike as huntStrike, struck as huntStruck, type HandBlow } from './systems/hunt';
-import { cutDown, leaveRaid, meetRaid, raidStrike, raidStruck } from './systems/raid';
+import { castByHand, huntTarget, kill as huntKill, strike as huntStrike, struck as huntStruck, type HandArt, type HandBlow } from './systems/hunt';
+import { cutDown, leaveRaid, meetRaid, raidStrike, raidStruck, raidTarget } from './systems/raid';
 import { answerRequest, sendOnErrand } from './systems/sectLife';
 import { buyFromMerchant } from './systems/merchants';
 import { declareWar, endAlliance, makePeace, proposeAlliance, sendGift, strikeAt } from './systems/diplomacy';
@@ -1045,6 +1045,18 @@ export class Game implements GameContext {
   // Blows are frequent, so they change the state without saving; a kill saves.
   huntStrike(monsterId: string, burst = false): HandBlow | null {
     const r = huntStrike(this, monsterId, burst);
+    this.commit();
+    return r;
+  }
+
+  /**
+   * An art from your belt cast by hand (systems/hunt.ts): at a monster of the hunt, a raider at your
+   * gate, or at nothing (an art that only heals or strengthens you).
+   */
+  castArt(slot: number, at: { monsterId: string } | { raider: number } | null): HandArt | null {
+    const target = !at ? null : 'raider' in at ? raidTarget(this, at.raider) : huntTarget(this.state, at.monsterId);
+    if (at && !target) return null;
+    const r = castByHand(this, slot, target);
     this.commit();
     return r;
   }

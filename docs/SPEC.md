@@ -3882,6 +3882,37 @@ forging tools and flames, Heaven's Mandate Talismans).
   market's door in the walk). Prices are the auction's: worth times a markup (3 to 3.5) times 1.35 a
   realm, about what a lot closes at in the hall: the sure thing at the going rate, not a bargain.
 
+## Combat moves (2026-10-10)
+
+The owner's "3D moves for the world": the fight by hand in the walk and the hunt, with a body to it.
+
+- **New moves on the player models.** Both player models carry seven fighting clips: Attack, Slash2
+  and Slash3 (the three cuts of a combo: a right-hand slash, a left slash, a thrust), Heavy (a
+  charged slash, for a burst), Cast (a charged spell cast, for an art), Dodge (a roll) and Flinch
+  (a hit reaction). They were made once on Meshy (action ids 219, 97, 240, 242, 125, 158, 178, 21
+  credits) on the disciple townsfolk rig, which shares the players' 24-bone skeleton, moved onto
+  both models by bone name, trimmed to the busiest stretch of each move and kept in place (the walk
+  moves the figure). Tools: `meshy_output/glbtools/trimmove.mjs`, `oneclip.mjs`, `addmoves.mjs`.
+- **The moves** (`world3d/moves.ts`, kept by the walker): a strike within 1.2 seconds of the last
+  is the next cut of the combo; K is the heavy blow; **L** (or **Roll** on a phone) is a roll of
+  4.5 m the way you are pushing (or straight on), during which a blow lands on nothing, ready again
+  after 1.1 s; a blow that lands makes you flinch, unless you are mid-roll or mid-heavy blow. Each
+  move plays its clip once, fitted to its time (`playMove`); a model without the clips plays its
+  one strike for all of them, and the stand-in figure swings its arm.
+- **Arts by hand** (`castByHand` in `systems/hunt.ts`): **1 to 4** (or the column of buttons beside
+  the others on a phone) cast the arts on your belt at what is in reach (a raider at your gate as
+  well), or at nothing for an art that only heals or strengthens you. Qi, vitality and formation
+  flags are paid as in the idle fight, mastery counts, its blows are rolled as the idle fight rolls
+  them with the art's multiplier, hits, damage type and element, and a stunning art leaves its
+  target dazed. The path's own resource (sword intent, blood qi, the element chain) is the idle
+  fight's alone, so an art that spends it is cast for its plain multiplier. Each art waits its own
+  cooldown (mastery counted). With heaven overhead, 1 and 2 are still the storm's.
+- **The look** (`world3d/CombatFx.tsx`): a cut leaves an arc of qi ahead of you (the thrust a
+  streak), a heavy blow an arc overhead and a ring along the ground, an art a column of light on
+  its target and a ring at its feet, a blow that lands a burst of sparks, a roll a puff of dust; in
+  your element's colour (the art's own, for an art), glowing and unlit. Nothing is drawn with
+  reduced motion or effects off.
+
 ## Formations and treasures raised against the sky (2026-10-10)
 
 The rest of roadmap stage 2. Under a storm faced in person (`systems/tribulation.ts`, save version 30):

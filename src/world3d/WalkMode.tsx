@@ -8,7 +8,10 @@ import { ITEMS } from '../data/items';
 import { SETTLEMENT_BY_REGION } from '../data/settlements';
 import { SKILL_ACTIONS } from '../data/skills';
 import { hasFoundLandmark, hasFoundSecret, spotBlocker, spotRegrowsIn } from '../engine/systems/explore';
-import { burstCost } from '../engine/systems/hunt';
+import { artBlocker, artCooldown, beltArt, burstCost } from '../engine/systems/hunt';
+import { ELEMENT_COLOR } from '../data/palette';
+import { MANUALS } from '../data/manuals';
+import { CombatFx } from './CombatFx';
 import { raidLeft, sectDefence } from '../engine/systems/ownSect';
 import { raiderDef, raidSecondsLeft } from '../engine/systems/raid';
 import { playerStats } from '../engine/stats';
@@ -31,7 +34,7 @@ import { inside as inWall, type Mover } from './controller';
 import { LandmarkCard, MiniMap, RegionMapSheet, SecretSheet, WaystoneSheet } from './ExploreSheets';
 import { SEARCH_VERB } from './finds';
 import type { Foe, HerdEvent } from './herd';
-import { HuntField } from './hunting';
+import { HuntField, sizeOf } from './hunting';
 import { HuntScene } from './HuntScene';
 import { heightAt, WALK_RADIUS } from './terrain';
 import { OWN_SECT_REGION, ownSectSite, RAID_GATE_Z, RAID_ROAD_Z, siteFor, type Door, type Place } from './site';
@@ -344,11 +347,38 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
     }
   };
   // A strike, or a burst: rolled by the engine, landed on whatever is in reach.
+  // What a fight looks like (CombatFx.tsx): your element's colour, an art's own where it has one.
+  const myColor = ELEMENT_COLOR[MANUALS[s.player.manual]?.element ?? 'metal'] ?? ELEMENT_COLOR.metal;
+  const sparkAt = (f: Foe, color = myColor) => walker.addFx('spark', f.x, f.z, sizeOf(f).height * 0.6, 0, color);
+  // A foe struck down: what it left, said once.
+  const felled = (t: Foe) => {
+    const raider = t.raider;
+    if (raider !== undefined) {
+      const got = game.raidCut(raider);
+      if (got) setFought(`${t.name ?? 'The raider'} falls: ${fmtInt(got.stones)} spirit stones.${got.left ? ` ${got.left} still stand.` : ''}`);
+      return;
+    }
+    const got = game.huntKill(t.monsterId);
+    const name = MONSTERS[t.monsterId]?.name ?? 'It';
+    if (got) setFought(`${name} falls: ${[`${fmtInt(got.stones)} spirit stones`, ...got.items.map((x) => `${x.qty} ${ITEMS[x.itemId]?.name ?? x.itemId}`)].join(', ')}.`);
+  };
+  // A strike, or a burst: rolled by the engine, landed on whatever is in reach. Strikes in quick
+  // succession run through the combo's three cuts; a burst is the heavy blow (moves.ts).
   const strike = (burst: boolean) => {
     if (field.wait(burst) > 0) return;
     const t = targetRef.current;
+    const swing = () => {
+      const m = walker.mover;
+      if (burst) {
+        walker.heavy(t);
+        walker.addFx('heavy', m.x, m.z, 0, walker.mover.facing, myColor);
+      } else {
+        walker.strike(t);
+        walker.addFx('arc', m.x, m.z, 0, walker.mover.facing, myColor, walker.move?.combo ?? 0);
+      }
+    };
     if (!t) {
-      walker.strike(null);
+      swing();
       return;
     }
     const raider = t.raider;
@@ -357,28 +387,58 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       if (burst) setFought(`A burst needs ${burstCost(game)} qi.`);
       return;
     }
-    walker.strike(t);
-    if (raider !== undefined) {
-      if (!field.dealt(t, r, burst)) return;
-      const got = game.raidCut(raider);
-      if (got) setFought(`${t.name ?? 'The raider'} falls: ${fmtInt(got.stones)} spirit stones.${got.left ? ` ${got.left} still stand.` : ''}`);
+    swing();
+    if (r.hit) sparkAt(t);
+    if (field.dealt(t, r, burst)) felled(t);
+  };
+  // An art from your belt, by its slot (keys 1 to 4): at what is in reach, or at nothing for one
+  // that only heals or strengthens you. Paid and rolled by the engine (systems/hunt.ts).
+  const art = (slot: number) => {
+    const tech = beltArt(game.state, slot);
+    if (!tech) return;
+    const wait = field.artWait(tech.id);
+    if (wait > 0) {
+      setFought(`${tech.name} is ready again in ${Math.ceil(wait)}s.`);
       return;
     }
-    if (field.dealt(t, r, burst)) {
-      const got = game.huntKill(t.monsterId);
-      const name = MONSTERS[t.monsterId]?.name ?? 'It';
-      if (got) setFought(`${name} falls: ${[`${fmtInt(got.stones)} spirit stones`, ...got.items.map((x) => `${x.qty} ${ITEMS[x.itemId]?.name ?? x.itemId}`)].join(', ')}.`);
+    const t = tech.damageMult ? targetRef.current : null;
+    const at = t ? (t.raider !== undefined ? { raider: t.raider } : { monsterId: t.monsterId }) : null;
+    const done = game.castArt(slot, at);
+    if (!done) {
+      // What stops it: the cost (qi, vitality, flags), or else nothing there to aim it at.
+      const why = artBlocker(game, slot, null);
+      setFought(!why || why === 'Nothing in reach.' ? `${tech.name}: nothing in reach.` : why);
+      return;
     }
+    const color = tech.element ? (ELEMENT_COLOR[tech.element] ?? myColor) : myColor;
+    walker.cast(t);
+    const where = t ?? walker.mover;
+    walker.addFx('cast', where.x, where.z, 0, 0, color);
+    if (t && done.blows.some((b) => b.hit)) sparkAt(t, color);
+    const killed = field.artHit(t, done, artCooldown(game.state, tech));
+    setFought(`${tech.name}${done.healed > 0 ? `: +${fmtInt(done.healed)} vitality` : done.blows.length ? '' : '.'}`);
+    if (t && killed) felled(t);
   };
+  const artRef = useRef(art);
+  artRef.current = art;
+  // A roll (L, or Roll on a phone): out of the way, faster than walking, and a blow lands on nothing.
+  const roll = () => {
+    const m = walker.mover;
+    if (walker.dodge()) walker.addFx('dust', m.x, m.z, 0, 0, ELEMENT_COLOR.earth);
+  };
+  const rollRef = useRef(roll);
+  rollRef.current = roll;
   const strikeRef = useRef(strike);
   strikeRef.current = strike;
   // A monster's swing came down: dodged if you had stepped away, rolled against you if not.
   const onSwing = (e: HerdEvent) => {
     const me = walker.mover;
-    if (!e.lands) {
+    // Out of reach, or in the middle of a roll: it comes down on nothing.
+    if (!e.lands || walker.dodging) {
       field.took(me, null, true);
       return;
     }
+    walker.flinch();
     if (e.raider !== undefined) {
       const r = game.raidStruck(e.raider);
       if (!r) return;
@@ -468,6 +528,18 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       if ((e.code === 'Digit1' || e.code === 'Digit2') && stormOn.current) {
         e.preventDefault();
         if (!e.repeat) (e.code === 'Digit1' ? plantRef : raiseRef).current();
+        return;
+      }
+      // The arts on your belt: 1 to 4 (with heaven overhead, 1 and 2 are the storm's).
+      const slot = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code);
+      if (slot >= 0) {
+        e.preventDefault();
+        if (!e.repeat) artRef.current(slot);
+        return;
+      }
+      if (e.code === 'KeyL') {
+        e.preventDefault();
+        if (!e.repeat) rollRef.current();
         return;
       }
       if (e.code === 'KeyR') {
@@ -635,7 +707,8 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
           <summary>Controls</summary>
           <span>Push the stick to walk, all the way to run</span>
           <span>Drag the scene to turn · pinch to zoom</span>
-          <span>Tap the scene, or Strike, to strike</span>
+          <span>Tap the scene, or Strike, to strike · Roll to roll out of the way</span>
+          <span>The row above the buttons casts the arts on your belt</span>
           {mount && <span>Ride to climb onto your {mount.name}</span>}
           <span>The prompt at the bottom talks, goes in, gathers or searches</span>
           <LightSwitch light={light} />
@@ -647,7 +720,8 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
           <span>Drag, or <kbd>Q</kbd> <kbd>E</kbd>, to turn · wheel to zoom</span>
           <span><kbd>F</kbd> to talk, go in, gather or search</span>
           <span><kbd>M</kbd> for the map of the region</span>
-          <span><kbd>J</kbd> or click to strike · <kbd>K</kbd> to burst</span>
+          <span><kbd>J</kbd> or click to strike · <kbd>K</kbd> to burst · <kbd>L</kbd> to roll</span>
+          <span><kbd>1</kbd>–<kbd>4</kbd> for the arts on your belt</span>
           {mount && <span><kbd>R</kbd> to ride your {mount.name}</span>}
           <LightSwitch light={light} />
         </>
@@ -713,6 +787,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
                     onStrike={onBolt}
                   />
                 )}
+                <CombatFx walker={walker} enabled={!still && settings.visualEffects} />
                 <HuntScene
                   field={field}
                   ramp={ramp}
@@ -854,8 +929,21 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
           </div>
           <Bar kind="hp" value={target.hp} max={target.maxHp} label={`${fmtInt(target.hp)} / ${fmtInt(target.maxHp)}`} ariaLabel={`${target.name} health`} />
           <span className="walk-target-keys">
-            <kbd>J</kbd> or click to strike · <kbd>K</kbd> to burst ({burstCost(game)} qi)
+            <kbd>J</kbd> or click to strike · <kbd>K</kbd> to burst ({burstCost(game)} qi) · <kbd>L</kbd> to roll
           </span>
+          {/* The arts on your belt, by their keys (with heaven overhead, 1 and 2 are the storm's). */}
+          {[0, 1, 2, 3].some((i) => beltArt(s, i)) && (
+            <span className="walk-target-keys">
+              {[0, 1, 2, 3].map((i) => {
+                const a = beltArt(s, i);
+                return a ? (
+                  <span key={i}>
+                    <kbd>{i + 1}</kbd> {a.name}{' '}
+                  </span>
+                ) : null;
+              })}
+            </span>
+          )}
         </section>
       )}
 
@@ -907,7 +995,22 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
         />
       )}
 
-      {touch && <TouchControls walker={walker} busy={busy} onStrike={strike} burstCost={burstCost(game)} riding={mount ? riding : null} onRide={ride} />}
+      {touch && (
+        <TouchControls
+          walker={walker}
+          busy={busy}
+          onStrike={strike}
+          burstCost={burstCost(game)}
+          riding={mount ? riding : null}
+          onRide={ride}
+          onDodge={roll}
+          arts={[0, 1, 2, 3].map((i) => {
+            const a = beltArt(s, i);
+            return a ? { name: a.name, wait: field.artWait(a.id) } : null;
+          })}
+          onArt={art}
+        />
+      )}
 
       {!touch && help}
     </div>,

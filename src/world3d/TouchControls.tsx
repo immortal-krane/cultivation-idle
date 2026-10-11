@@ -13,11 +13,16 @@ import type { Walker } from './walker';
  * each is at least 56 px, well over the 44 px a thumb needs.
  */
 
-export function TouchControls({ walker, busy, onStrike, burstCost, riding, onRide }: {
+export function TouchControls({ walker, busy, onStrike, burstCost, riding, onRide, onDodge, arts, onArt }: {
   walker: Walker;
   busy: boolean;
   onStrike: (burst: boolean) => void;
   burstCost: number;
+  /** A roll out of the way (moves.ts). */
+  onDodge: () => void;
+  /** The arts on your belt, by slot (empty slots null), and how soon each can be cast. */
+  arts: ({ name: string; wait: number } | null)[];
+  onArt: (slot: number) => void;
   /** Whether you are in the saddle; null when there is no beast to ride, and no Ride button. */
   riding: boolean | null;
   onRide: () => void;
@@ -75,6 +80,17 @@ export function TouchControls({ walker, busy, onStrike, burstCost, riding, onRid
       >
         <span className="walk-stick-knob" style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }} />
       </div>
+      {arts.some((a) => a) && (
+        <div className="walk-touch-arts">
+          {arts.map((a, i) =>
+            a ? (
+              <button key={i} className="walk-touch-art" onClick={() => onArt(i)} aria-label={`Cast ${a.name}`} disabled={a.wait > 0}>
+                {a.wait > 0 ? Math.ceil(a.wait) : a.name.split(' ')[0]}
+              </button>
+            ) : null,
+          )}
+        </div>
+      )}
       <div className="walk-touch-buttons">
         {riding !== null && (
           <button className="walk-touch-button" onClick={onRide} aria-pressed={riding}>
@@ -83,6 +99,9 @@ export function TouchControls({ walker, busy, onStrike, burstCost, riding, onRid
         )}
         <button className="walk-touch-button" onClick={jump}>
           Jump
+        </button>
+        <button className="walk-touch-button" onClick={onDodge}>
+          Roll
         </button>
         <button className="walk-touch-button walk-touch-strike" onClick={() => onStrike(false)}>
           Strike

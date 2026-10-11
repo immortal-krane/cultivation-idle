@@ -1,18 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import { clipFor, fitToHeight, outlinedTriangles, pickClips } from './playerModel';
+import { clipFor, fitToHeight, outlinedTriangles, pickClips , clipForMove } from './playerModel';
+import type { Move } from './moves';
 
 /** Taking in a player model made outside the game (playerModel.ts). */
 
 describe('a model’s animations', () => {
   it('are found by the words in their names, whatever tool named them', () => {
-    expect(pickClips(['Breathing Idle', 'Walking', 'Fast Run', 'Sword Slash'])).toEqual({ idle: 'Breathing Idle', walk: 'Walking', run: 'Fast Run', strike: 'Sword Slash' });
-    expect(pickClips(['idle_01', 'walk_cycle', 'Punch'])).toEqual({ idle: 'idle_01', walk: 'walk_cycle', run: 'walk_cycle', strike: 'Punch' });
+    expect(pickClips(['Breathing Idle', 'Walking', 'Fast Run', 'Sword Slash'])).toMatchObject({ idle: 'Breathing Idle', walk: 'Walking', run: 'Fast Run', strike: 'Sword Slash' });
+    expect(pickClips(['idle_01', 'walk_cycle', 'Punch'])).toMatchObject({ idle: 'idle_01', walk: 'walk_cycle', run: 'walk_cycle', strike: 'Punch' });
   });
 
   it('borrow what is missing: a lone clip still walks', () => {
-    expect(pickClips(['mixamo.com'])).toEqual({ idle: null, walk: 'mixamo.com', run: 'mixamo.com', strike: null });
-    expect(pickClips(['Run'])).toEqual({ idle: null, walk: 'Run', run: 'Run', strike: null });
-    expect(pickClips([])).toEqual({ idle: null, walk: null, run: null, strike: null });
+    expect(pickClips(['mixamo.com'])).toMatchObject({ idle: null, walk: 'mixamo.com', run: 'mixamo.com', strike: null, combo: [] });
+    expect(pickClips(['Run'])).toMatchObject({ idle: null, walk: 'Run', run: 'Run', strike: null });
+    expect(pickClips([])).toMatchObject({ idle: null, walk: null, run: null, strike: null, heavy: null, dodge: null });
+  });
+
+  it('find the fighting moves where a model has them, and fall back on the strike where it does not', () => {
+    const full = pickClips(['Idle', 'Walk', 'Run', 'Attack', 'Slash2', 'Slash3', 'Heavy', 'Cast', 'Dodge', 'Flinch']);
+    const move = (kind: Move['kind'], combo = 0): Move => ({ kind, left: 0.3, total: 0.5, seq: 1, combo });
+    expect([0, 1, 2, 3].map((n) => clipForMove(full, move('strike', n)))).toEqual(['Attack', 'Slash2', 'Slash3', 'Attack']);
+    expect(clipForMove(full, move('heavy'))).toBe('Heavy');
+    expect(clipForMove(full, move('dodge'))).toBe('Dodge');
+    const plain = pickClips(['Idle', 'Walk', 'Run', 'Attack']);
+    expect(clipForMove(plain, move('strike', 2))).toBe('Attack');
+    expect(clipForMove(plain, move('cast'))).toBe('Attack');
+    expect(clipForMove(plain, move('dodge'))).toBeNull();
   });
 
   it('play by speed: standing, walking, running, and a strike over all of them', () => {

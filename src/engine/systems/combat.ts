@@ -138,6 +138,16 @@ export function blowAt(g: GameContext, m: MonsterDef, mult: number) {
   const stats = playerStats(s, g.mods());
   return roll(g, playerCombatant(s, stats), monsterCombatant(m), mult, PATHS[s.player.activePath].damageType);
 }
+/**
+ * An art's blow struck by hand (hunt.ts, castByHand): the idle fight's roll with the art's own
+ * multiplier, damage type and element.
+ */
+export function artBlowAt(g: GameContext, m: MonsterDef, mult: number, type: DamageType, element: BaseElement | null, cannotMiss = false) {
+  const s = g.state;
+  const stats = playerStats(s, g.mods());
+  const me = playerCombatant(s, stats);
+  return roll(g, me, monsterCombatant(m), mult, type, cannotMiss, element ?? me.element);
+}
 export function blowFrom(g: GameContext, m: MonsterDef) {
   const s = g.state;
   return roll(g, monsterCombatant(m), playerCombatant(s, playerStats(s, g.mods())), 1, m.damageType);

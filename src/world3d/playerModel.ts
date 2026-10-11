@@ -1,3 +1,5 @@
+import type { Move } from './moves';
+
 /**
  * The 3D player model, when there is one (docs/SPEC.md (M19), M19.7).
  *
@@ -16,9 +18,15 @@ export interface Clips {
   walk: string | null;
   run: string | null;
   strike: string | null;
+  /** The fighting moves (moves.ts), where the model has them: the combo's cuts, then the rest. */
+  combo: string[];
+  heavy: string | null;
+  cast: string | null;
+  dodge: string | null;
+  flinch: string | null;
 }
 
-const WORDS: Record<keyof Clips, string[]> = {
+const WORDS: Record<'idle' | 'walk' | 'run' | 'strike', string[]> = {
   idle: ['idle', 'breath', 'stand'],
   walk: ['walk'],
   run: ['run', 'sprint', 'jog'],
@@ -27,13 +35,44 @@ const WORDS: Record<keyof Clips, string[]> = {
 
 export function pickClips(names: string[]): Clips {
   const find = (words: string[]) => names.find((n) => words.some((w) => n.toLowerCase().includes(w))) ?? null;
-  const out: Clips = { idle: find(WORDS.idle), walk: find(WORDS.walk), run: find(WORDS.run), strike: find(WORDS.strike) };
+  const exact = (n: string) => names.find((x) => x.toLowerCase() === n) ?? null;
+  const strike = exact('attack') ?? find(WORDS.strike);
+  const out: Clips = {
+    idle: find(WORDS.idle),
+    walk: find(WORDS.walk),
+    run: find(WORDS.run),
+    strike,
+    combo: [strike, exact('slash2'), exact('slash3')].filter((c): c is string => !!c),
+    heavy: exact('heavy'),
+    cast: exact('cast'),
+    dodge: exact('dodge'),
+    flinch: exact('flinch'),
+  };
   // Whatever is missing borrows the nearest thing there is: a run from the walk, a walk from the
   // run, and a model with one clip of any name uses it for moving.
   out.run ??= out.walk;
   out.walk ??= out.run ?? (names.length === 1 ? names[0] : null);
   out.run ??= out.walk;
   return out;
+}
+
+/**
+ * The clip for a fighting move (moves.ts), or null to fall back on the plain strike (or nothing, for
+ * a roll or a flinch on a model that has no clip for it).
+ */
+export function clipForMove(clips: Clips, move: Move): string | null {
+  switch (move.kind) {
+    case 'strike':
+      return clips.combo.length ? clips.combo[move.combo % clips.combo.length] : clips.strike;
+    case 'heavy':
+      return clips.heavy ?? clips.strike;
+    case 'cast':
+      return clips.cast ?? clips.strike;
+    case 'dodge':
+      return clips.dodge;
+    case 'flinch':
+      return clips.flinch;
+  }
 }
 
 /** Which clip to play, and how fast, for how fast the figure is moving. */

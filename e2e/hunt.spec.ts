@@ -61,6 +61,47 @@ test.describe('hunting by hand', () => {
     expect((await new AxeBuilder({ page }).include('.walk-mode').withTags(WCAG).analyze()).violations).toEqual([]);
   });
 
+  test('the moves: cuts run through a combo, K is the heavy blow, L rolls you away, and 1 casts an art', async ({ page }) => {
+    await openWorld(page);
+    await walk(page);
+    // The last move begun: frames are slow here, and a move can be over before the check looks.
+    const move = () => page.evaluate(() => (window as unknown as { __walker: { last: { kind: string; combo: number } | null } }).__walker.last);
+    const stage = page.locator('.walk-stage');
+    await stage.focus();
+    // Two cuts in quick succession are the first and second of the combo.
+    await page.keyboard.press('KeyJ');
+    expect(await move()).toMatchObject({ kind: 'strike', combo: 0 });
+    await page.waitForTimeout(650);
+    await page.keyboard.press('KeyJ');
+    expect(await move()).toMatchObject({ kind: 'strike' });
+    await page.waitForTimeout(900);
+    await page.keyboard.press('KeyK');
+    expect((await move())?.kind).toBe('heavy');
+    await page.waitForTimeout(1200);
+    // A roll carries the figure a good way: from open ground (the hunting grounds), facing out of it.
+    const [open] = await foes(page);
+    await page.evaluate((f) => {
+      const w = (window as unknown as { __walker: { mover: object; ground: { height: (x: number, z: number) => number } } }).__walker;
+      w.mover = { ...w.mover, x: f.x + 6, z: f.z, y: w.ground.height(f.x + 6, f.z), vx: 0, vz: 0, facing: Math.PI / 2 };
+    }, open);
+    await stage.focus();
+    const before = await page.evaluate(() => (window as unknown as { __walker: { mover: { x: number; z: number } } }).__walker.mover);
+    await page.keyboard.press('KeyL');
+    expect((await move())?.kind).toBe('dodge');
+    await page.waitForTimeout(1500);
+    const after = await page.evaluate(() => (window as unknown as { __walker: { mover: { x: number; z: number } } }).__walker.mover);
+    expect(Math.hypot(after.x - before.x, after.z - before.z)).toBeGreaterThan(2);
+    // An art from the belt, at a beast in reach: it lands, and the art waits before it can go again.
+    const [foe] = await foes(page);
+    await standBeside(page, foe.uid);
+    await expect(page.getByRole('region', { name: 'In reach' })).toBeVisible();
+    await stage.focus();
+    const qi = await page.evaluate(() => (window as unknown as { __game: { state: { player: { qi: number } } } }).__game.state.player.qi);
+    await page.keyboard.press('Digit1');
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __game: { state: { player: { qi: number } } } }).__game.state.player.qi)).toBeLessThanOrEqual(qi);
+    await expect(page.locator('.walk-toast')).toContainText(/Cloud-Piercing Thrust|falls/);
+  });
+
   test('a click on the scene strikes too; a drag only turns the camera', async ({ page }) => {
     await openWorld(page);
     await walk(page);

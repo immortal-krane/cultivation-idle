@@ -1,6 +1,6 @@
 import { MONSTERS } from '../data/combat';
 import { BURST, HUNTING_GROUND_BY_ID, STRIKE_REACH, STRIKE_SEC } from '../data/hunt';
-import type { HandBlow } from '../engine/systems/hunt';
+import type { HandArt, HandBlow } from '../engine/systems/hunt';
 import { calm, foeInReach, newHerd, tickHerd, wound, type Foe, type Herd, type HerdEvent } from './herd';
 import { sendHome, tickRaid, type RaidParty } from './raiders';
 import type { Site } from './site';
@@ -52,6 +52,7 @@ export class HuntField {
   floats: Float[] = [];
   clock = 0;
   private strikeAt = 0;
+  private artReadyAt: Record<string, number> = {};
   private burstAt = 0;
   private nextFloat = 1;
 
@@ -115,6 +116,32 @@ export class HuntField {
     if (!blow.hit) return false;
     wound(foe, blow.amount);
     return foe.mode === 'dead';
+  }
+
+  /**
+   * An art's blows have been rolled (by the engine): each one wounds the foe and shows its number,
+   * one above the other; one that stuns leaves it dazed. The art waits `cooldown` seconds before it
+   * can be cast again. Returns true if that killed it.
+   */
+  artHit(foe: Foe | null, art: HandArt, cooldown: number): boolean {
+    this.artReadyAt[art.technique.id] = this.clock + cooldown;
+    if (!foe) return false;
+    const { height } = sizeOf(foe);
+    art.blows.forEach((b, i) => {
+      this.float(b.hit ? String(b.amount) : 'miss', b.hit ? (b.crit ? 'crit' : 'dealt') : 'miss', foe.x, height + 0.3 + i * 0.45, foe.z);
+      if (b.hit && foe.mode !== 'dead') wound(foe, b.amount);
+    });
+    if (foe.mode !== 'dead' && art.stunSec > 0) {
+      foe.mode = 'recover';
+      foe.timer = art.stunSec;
+      foe.provoked = true;
+    }
+    return foe.mode === 'dead';
+  }
+
+  /** Seconds until this art can be cast again: 0 if now. */
+  artWait(techniqueId: string): number {
+    return Math.max(0, (this.artReadyAt[techniqueId] ?? 0) - this.clock);
   }
 
   /** A foe's blow at you: what it did, shown over your head. */

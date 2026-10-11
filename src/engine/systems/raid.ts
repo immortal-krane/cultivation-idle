@@ -128,6 +128,12 @@ export function meetRaid(g: GameContext): boolean {
   return true;
 }
 
+/** Raider `i` as a fighter, for an art aimed at them (null if they are not there to be struck). */
+export function raidTarget(g: GameContext, i: number): MonsterDef | null {
+  const r = fighting(g.state);
+  return r && standing(r, i) ? raiderDef(g, r, i) : null;
+}
+
 /** Your blow at raider `i`, as a strike in the hunt is (systems/hunt.ts). Null if it cannot be struck. */
 export function raidStrike(g: GameContext, i: number, burst = false): HandBlow | null {
   const s = g.state;

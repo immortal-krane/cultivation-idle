@@ -1,10 +1,12 @@
-import { MONSTERS } from '../../data/combat';
 import { turnDefeatAside } from './favours';
 import { BURST, STRIKE_SEC } from '../../data/hunt';
 import { ITEMS } from '../../data/items';
 import { playerStats } from '../stats';
 import { addStat, type GameContext, type GameState } from '../state';
-import { blowAt, blowFrom, killExperience, killSpoils } from './combat';
+import { artBlowAt, blowAt, blowFrom, killExperience, killSpoils, masteryCooldownMult, masteryCostMult, masteryEffectMult, masteryTier } from './combat';
+import { MASTERY_TIERS, MONSTERS, PATHS, TECHNIQUES } from '../../data/combat';
+import type { MonsterDef, TechniqueDef } from '../../data/types';
+import { itemCount, payCost } from './inventory';
 import { currentRegionId, huntableHere, isTravelling, regionName } from './map';
 
 /**
@@ -97,4 +99,89 @@ export function kill(g: GameContext, monsterId: string): { stones: number; items
   g.log(`⚔️ You bring down ${m.name}: ${[`${got} spirit stones`, ...items.map((x) => `${x.qty} ${ITEMS[x.itemId]?.name ?? x.itemId}`)].join(', ')}.`, 'loot');
   g.invalidate();
   return { stones: got, items };
+}
+
+// ── Arts by hand (Roadmap: combat moves) ─────────────────────────────
+
+/** The art on your belt at this slot (0 to 3), if any. */
+export function beltArt(state: GameState, slot: number): TechniqueDef | null {
+  const id = state.player.loadout[slot];
+  return id ? (TECHNIQUES[id] ?? null) : null;
+}
+
+/** How long an art waits before it can be cast again, with its mastery counted. */
+export function artCooldown(state: GameState, t: TechniqueDef): number {
+  return t.cooldownSec * masteryCooldownMult(masteryTier(state, t.id));
+}
+
+/**
+ * Why the art at this slot cannot be cast now, or null when it can. What the idle fight asks of an
+ * art, as far as a fight by hand has it: qi, vitality and formation flags. The path's own resource
+ * (sword intent, blood qi, the element chain) is the idle fight's alone, and its arts are cast
+ * without it, for their plain multiplier.
+ */
+export function artBlocker(g: GameContext, slot: number, target: MonsterDef | null): string | null {
+  const s = g.state;
+  const t = beltArt(s, slot);
+  if (!t) return 'Nothing on your belt there.';
+  const costMult = masteryCostMult(masteryTier(s, t.id));
+  if (s.player.qi < t.qiCost * costMult) return `${t.name} needs ${Math.ceil(t.qiCost * costMult)} qi.`;
+  const stats = playerStats(s, g.mods());
+  if (t.hpCostPct && s.player.hp <= stats.maxHp * (t.hpCostPct / 100 + 0.25)) return `${t.name} would cost more vitality than you can spare.`;
+  if (t.flagCost && itemCount(s, t.flagCost.itemId) < t.flagCost.qty) return `${t.name} needs ${t.flagCost.qty} ${ITEMS[t.flagCost.itemId]?.name ?? t.flagCost.itemId}.`;
+  if (t.damageMult && !target) return 'Nothing in reach.';
+  return null;
+}
+
+export interface HandArt {
+  technique: TechniqueDef;
+  blows: HandBlow[];
+  /** Seconds the target stands dazed, if the art stuns. */
+  stunSec: number;
+  healed: number;
+}
+
+/**
+ * An art from your belt, cast by hand at `target` (or at nothing, for one that only heals or
+ * strengthens you). Paid and counted as in the idle fight, its mastery included; its blows are
+ * rolled as the idle fight rolls them. Returns what it did, or null if it could not be cast.
+ */
+export function castByHand(g: GameContext, slot: number, target: MonsterDef | null): HandArt | null {
+  const s = g.state;
+  if (artBlocker(g, slot, target)) return null;
+  const t = beltArt(s, slot)!;
+  const tier = masteryTier(s, t.id);
+  const eff = masteryEffectMult(tier);
+  const stats = playerStats(s, g.mods());
+  s.player.qi -= t.qiCost * masteryCostMult(tier);
+  if (t.hpCostPct) s.player.hp -= (stats.maxHp * t.hpCostPct) / 100;
+  if (t.flagCost) payCost(s, t.flagCost.itemId, t.flagCost.qty);
+  s.techniqueMastery[t.id] = (s.techniqueMastery[t.id] ?? 0) + 1;
+  const newTier = masteryTier(s, t.id);
+  if (newTier > tier) g.log(`${t.name} reaches ${MASTERY_TIERS[newTier].name}!`, 'success');
+  let healed = 0;
+  if (t.healPctMaxHp) {
+    const before = s.player.hp;
+    s.player.hp = Math.min(stats.maxHp, s.player.hp + (stats.maxHp * t.healPctMaxHp * eff) / 100);
+    healed = s.player.hp - before;
+  }
+  if (t.buff) {
+    s.buffs = s.buffs.filter((b) => b.id !== t.buff!.id);
+    s.buffs.push({ id: t.buff.id, name: t.buff.name, kind: 'technique', modifiers: t.buff.modifiers, remainingSec: t.buff.durationSec });
+    g.invalidate();
+  }
+  const blows: HandBlow[] = [];
+  if (t.damageMult && target) {
+    const mult = t.damageMult * eff * (target.boss && t.bossMult ? t.bossMult : 1);
+    const type = t.damageType ?? PATHS[t.path].damageType;
+    for (let i = 0; i < (t.hits ?? 1); i++) blows.push(artBlowAt(g, target, mult, type, t.element ?? null, t.cannotMiss));
+  }
+  addStat(s, `cast_${t.id}`);
+  addStat(s, 'artsByHand');
+  return { technique: t, blows, stunSec: blows.some((b) => b.hit) || t.cannotMiss ? (t.stunSec ?? 0) : 0, healed };
+}
+
+/** The monster the hunt knows by this id, for an art aimed at it (null if it cannot be hunted here). */
+export function huntTarget(state: GameState, monsterId: string): MonsterDef | null {
+  return huntBlocker(state, monsterId) ? null : MONSTERS[monsterId];
 }

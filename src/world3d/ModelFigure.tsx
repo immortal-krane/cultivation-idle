@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import * as THREE from 'three';
 import { seatHeight } from './riding';
-import { playFor, useRiggedModel } from './riggedModel';
+import { playFor, playMove, useRiggedModel } from './riggedModel';
 import type { Walker } from './walker';
 
 /**
@@ -16,6 +16,8 @@ export function ModelFigure({ url, walker, ramp, still, onReady, onFail }: { url
   const loaded = useRiggedModel(url, ramp, onReady, onFail);
   const holder = useRef<THREE.Group>(null);
   const playing = useRef<string | null>(null);
+  // The last fighting move started (moves.ts), so a new one restarts its clip.
+  const seen = useRef(0);
 
   // How high the hips stand above the feet, measured once standing: in the saddle the hips go on the seat.
   const hips = useRef<number | null>(null);
@@ -28,7 +30,10 @@ export function ModelFigure({ url, walker, ramp, still, onReady, onFail }: { url
     h.position.set(m.x, m.y, m.z);
     h.rotation.y = m.facing;
     // Riding, the beast does the walking: the rider sits still on its back.
-    playFor(loaded, playing, ride ? 0 : Math.hypot(m.vx, m.vz), !ride && walker.striking > 0, still ? 0 : dt);
+    // A fighting move plays its own clip, once; otherwise the clip for how fast you are going.
+    if (ride || !playMove(loaded, playing, seen, walker.move, still ? 0 : dt)) {
+      playFor(loaded, playing, ride ? 0 : Math.hypot(m.vx, m.vz), !ride && walker.striking > 0, still ? 0 : dt);
+    }
     if (hips.current === null) hips.current = hipsHeight(loaded.root, h);
     // A bone the clip does not move keeps what was done to it last frame: put it back first.
     undo();

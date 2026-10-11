@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { hullMaterial } from './kit';
-import { clipFor, fitToHeight, outlinedTriangles, pickClips, type Clips } from './playerModel';
+import { clipFor, clipForMove, fitToHeight, outlinedTriangles, pickClips, type Clips } from './playerModel';
+import type { Move } from './moves';
 
 /**
  * A rigged 3D model in the walk (docs/SPEC.md (M19), M19.7; the rules are playerModel.ts): the
@@ -94,13 +95,37 @@ export function useRiggedModel(url: string, ramp: THREE.Texture, onReady: (() =>
   return loaded;
 }
 
+/**
+ * Plays a fighting move (moves.ts) once, fitted into the time the move takes, from its start each
+ * time a new move begins; between moves, the clip for how fast the figure is moving. True while a
+ * move's clip is playing, false if the model has none for it (and the caller should go on as usual).
+ */
+export function playMove(loaded: Loaded, playing: { current: string | null }, seen: { current: number }, move: Move | null, dt: number): boolean {
+  const clip = move ? clipForMove(loaded.clips, move) : null;
+  if (!move || !clip) return false;
+  const action = loaded.actions[clip];
+  if (seen.current !== move.seq) {
+    seen.current = move.seq;
+    const prev = playing.current && playing.current !== clip ? loaded.actions[playing.current] : null;
+    action.reset();
+    action.setLoop(THREE.LoopOnce, 1);
+    action.clampWhenFinished = true;
+    action.fadeIn(0.06).play();
+    prev?.fadeOut(0.06);
+    playing.current = clip;
+    action.setEffectiveTimeScale(action.getClip().duration / move.total);
+  }
+  loaded.mixer.update(dt);
+  return true;
+}
+
 /** Plays the clip for how fast the figure is moving, easing from the last one. */
 export function playFor(loaded: Loaded, playing: { current: string | null }, speed: number, striking: boolean, dt: number) {
   const { clip, rate } = clipFor(loaded.clips, speed, striking);
   if (clip !== playing.current) {
     const next = clip ? loaded.actions[clip] : null;
     const prev = playing.current ? loaded.actions[playing.current] : null;
-    next?.reset().fadeIn(0.18).play();
+    next?.reset().setLoop(THREE.LoopRepeat, Infinity).fadeIn(0.18).play();
     prev?.fadeOut(0.18);
     playing.current = clip;
   }

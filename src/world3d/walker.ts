@@ -1,4 +1,6 @@
-import { cameraAt, clampOrbit, startAt, step, type Ground, type Held, type Mover, type Orbit } from './controller';
+import { cameraAt, clampOrbit, inside, startAt, step, type Ground, type Held, type Mover, type Orbit } from './controller';
+import { COMBO_WINDOW, DODGE_COOLDOWN, DODGE_DIST, flinchable, FX_SEC, MOVE_SEC, type FxEvent, type Move, type MoveKind } from './moves';
+import { WALK_RADIUS } from './terrain';
 import { RIDE_PACE, seatHeight, type Ride } from './riding';
 import type { Site } from './site';
 import { HALF, heightAt, type Shaped } from './terrain';
@@ -77,6 +79,20 @@ export class Walker {
   /** Seconds left of a strike's swing, for the figure to draw (M19.6), and how many there have been. */
   striking = 0;
   swings = 0;
+  /** The fighting move under way, if any (moves.ts): what the figure's body is doing. */
+  move: Move | null = null;
+  /** The last move begun, kept after it has played (for the checks, and anything that asks what you last did). */
+  last: Move | null = null;
+  private moves = 0;
+  /** Seconds since the walk began. */
+  clock = 0;
+  /** Effects to draw (CombatFx.tsx), the newest last; each is dropped once it has played. */
+  fx: FxEvent[] = [];
+  private fxId = 0;
+  private lastStrikeAt = -Infinity;
+  private combo = 0;
+  private dodgeReadyAt = 0;
+  private dodgeDir = { x: 0, z: 0 };
   /** The beast you are riding (riding.ts), or null on foot. */
   riding: Ride | null = null;
   /** Something in the hunt is coming for you this frame (HuntScene): no time to stay in the saddle. */
@@ -122,11 +138,71 @@ export class Walker {
     this.riding = null;
   }
 
-  /** A strike: turn to face what you are hitting, and swing. You fight on foot. */
+  /**
+   * A strike: turn to face what you are hitting, and swing. You fight on foot. Strikes in quick
+   * succession run through the combo's three cuts.
+   */
   strike(at: { x: number; z: number } | null) {
+    this.combo = this.clock - this.lastStrikeAt <= COMBO_WINDOW ? (this.combo + 1) % 3 : 0;
+    this.lastStrikeAt = this.clock;
+    this.begin('strike', at);
+  }
+
+  /** A burst: the heavy blow. */
+  heavy(at: { x: number; z: number } | null) {
+    this.begin('heavy', at);
+  }
+
+  /** An art from your belt, cast at what is in front of you (or at nothing, for one that needs nothing). */
+  cast(at: { x: number; z: number } | null) {
+    this.begin('cast', at);
+  }
+
+  /** Struck: a flinch, unless you are in the middle of something a blow does not stop. */
+  flinch() {
+    if (flinchable(this.move)) this.begin('flinch', null);
+  }
+
+  /** An effect at (x, z), `y` above the ground there, facing `facing`, to be drawn now. */
+  addFx(kind: FxEvent['kind'], x: number, z: number, y: number, facing: number, color: string, combo = 0) {
+    this.fx.push({ id: ++this.fxId, kind, x, y: this.ground.height(x, z) + y, z, facing, color, combo, born: this.clock });
+  }
+
+  /** Seconds until you can roll again. */
+  dodgeWait(): number {
+    return Math.max(0, this.dodgeReadyAt - this.clock);
+  }
+
+  /**
+   * A roll: a quick dash the way you are pushing (or straight on, if you are not), during which a
+   * blow misses you. Not while riding, and not again until it is ready. True if you rolled.
+   */
+  dodge(): boolean {
+    if (this.riding || this.dodgeWait() > 0) return false;
+    const pushing = this.held.forward !== 0 || this.held.right !== 0;
+    // Pushing: the way the keys point, from the camera, as walking goes; otherwise, the way you face.
+    const angle = pushing ? this.orbit.yaw + Math.atan2(-this.held.right, this.held.forward) : this.mover.facing;
+    this.dodgeDir = { x: Math.sin(angle), z: Math.cos(angle) };
+    this.dodgeReadyAt = this.clock + DODGE_COOLDOWN;
+    this.begin('dodge', null);
+    this.mover = { ...this.mover, facing: angle };
+    return true;
+  }
+
+  /** In the middle of a roll: what lands on you now misses. */
+  get dodging(): boolean {
+    return this.move?.kind === 'dodge';
+  }
+
+  private begin(kind: MoveKind, at: { x: number; z: number } | null) {
     if (this.riding) this.dismount();
-    this.striking = STRIKE_SWING;
-    this.swings++;
+    this.moves++;
+    this.move = { kind, left: MOVE_SEC[kind], total: MOVE_SEC[kind], seq: this.moves, combo: kind === 'strike' ? this.combo : 0 };
+    this.last = this.move;
+    if (kind === 'strike' || kind === 'heavy' || kind === 'cast') {
+      this.striking = STRIKE_SWING;
+      this.swings++;
+    }
     if (at) this.mover = { ...this.mover, facing: Math.atan2(at.x - this.mover.x, at.z - this.mover.z) };
   }
 
@@ -146,6 +222,20 @@ export class Walker {
 
   zoom(factor: number) {
     this.orbit = clampOrbit({ ...this.orbit, distance: this.orbit.distance * factor });
+  }
+
+  /** One step of a roll: along its line, stopping at a wall, the region's edge or lava. */
+  private roll(h: number) {
+    const speed = DODGE_DIST / MOVE_SEC.dodge;
+    const x = this.mover.x + this.dodgeDir.x * speed * h;
+    const z = this.mover.z + this.dodgeDir.z * speed * h;
+    const g = this.ground;
+    const blocked = Math.hypot(x, z) > WALK_RADIUS || (g.solids && inside(x, z, g.solids, 0.4)) || (!!g.lava && g.height(x, z) < g.waterLevel);
+    if (blocked) {
+      this.mover = { ...this.mover, vx: 0, vz: 0 };
+      return;
+    }
+    this.mover = { ...this.mover, x, z, y: g.height(x, z), vx: this.dodgeDir.x * speed, vz: this.dodgeDir.z * speed, grounded: true };
   }
 
   /** Out of anybody the figure has walked into, to the edge of the space they stand in. */
@@ -170,6 +260,11 @@ export class Walker {
    */
   tick(dt: number) {
     this.striking = Math.max(0, this.striking - dt);
+    this.clock += dt;
+    if (this.fx.length) this.fx = this.fx.filter((f) => this.clock - f.born < FX_SEC[f.kind]);
+    // What is left of a roll is rolled before the move's time is counted down, so one long frame
+    // (a slow machine) does not use up a roll that never moved you.
+    let rolling = this.dodging ? this.move!.left : 0;
     // Something coming for you: down off the beast to meet it.
     if (this.riding && this.threatened) {
       this.dismount();
@@ -180,9 +275,18 @@ export class Walker {
     let left = Math.min(dt, 0.25);
     while (left > 1e-6) {
       const h = Math.min(left, 1 / 30);
-      this.mover = step(this.mover, held, this.orbit.yaw, h, this.ground);
+      if (rolling > 0) {
+        this.roll(Math.min(h, rolling));
+        rolling -= h;
+      } else this.mover = step(this.mover, held, this.orbit.yaw, h, this.ground);
       this.stepAround();
       left -= h;
+    }
+    // Counted down by the time the figure moved (a very long frame counts as a quarter second, as
+    // for walking), so a roll on a slow machine still goes its whole way.
+    if (this.move) {
+      this.move = { ...this.move, left: this.move.left - Math.min(dt, 0.25) };
+      if (this.move.left <= 0) this.move = null;
     }
     // In the saddle the camera rises with you.
     const lift = this.riding ? seatHeight(this.riding) * 0.8 : 0;

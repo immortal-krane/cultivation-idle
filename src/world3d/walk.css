@@ -405,6 +405,29 @@
   border: 2px solid var(--gold);
   touch-action: manipulation;
 }
+/* The arts on your belt (moves.ts): a column of small buttons beside the others, between them and
+   the stick, low enough to stay clear of the line of news above the buttons. Each casts by a tap. */
+.walk-touch-arts {
+  position: absolute;
+  right: calc(18px + 2 * 64px + 12px + 10px + env(safe-area-inset-right));
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  pointer-events: auto;
+}
+.walk-touch-art {
+  width: 84px;
+  height: 40px;
+  padding: 0 6px;
+  border-radius: 20px;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #f6e7bd;
+  background: rgba(14, 17, 19, 0.82);
+}
 .walk-touch-strike {
   grid-row: span 2;
   align-self: center;
