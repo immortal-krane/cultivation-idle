@@ -3945,6 +3945,18 @@ then recorded ambience, which the owner approved alongside the first).
   its middle and thinner by night, water as you come within 40 m of it, and lava's crackle in the
   lava lands. They fade out when you leave the walk.
 
+## Players' fixes (2026-10-11)
+
+- **Secret realm guardians.** A fight in a secret realm ran three minutes at most, and a guardian
+  with a deep well of vitality outlasted it: a guardian easily beaten on the Combat page showed 0%,
+  because plain strikes took seven minutes to wear it down and every fight ran out of time. The limit
+  is half an hour (`REALM_FIGHT_MAX_SEC`), and the quick fight (`systems/quickFight.ts`) goes from
+  blow to blow rather than in tenths of a second, so a long one costs no more to work out.
+- **Puppet finds.** A puppet's find is announced only when it comes less than one time in twenty;
+  Starlight Essence at the higher star readings (up to 18%) filled the chronicle.
+- **Consigning at the auction.** The list is grouped by kind (gear, pills, talismans and
+  formations, scrolls, eggs, materials, herbs and food, tools), the most valuable first in each.
+
 ## Formations and treasures raised against the sky (2026-10-10)
 
 The rest of roadmap stage 2. Under a storm faced in person (`systems/tribulation.ts`, save version 30):

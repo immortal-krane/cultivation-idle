@@ -144,7 +144,13 @@ export const SUPPLY_USES = 5;
 export const SAFE_POINT_EVERY = 3;
 export const MONSTER_SCALE_PER_FLOOR = 0.08;
 export const GUARDIAN_SCALE = 1.5;
-export const REALM_FIGHT_MAX_SEC = 180;
+/**
+ * How long a fight in a secret realm may run before it is called a loss. It was three minutes, and a
+ * guardian with a deep well of vitality outlasted it: a player who beat the Ancient Immortal's Cave
+ * guardian easily on the Combat page was shown 0% here, since it took seven minutes of plain strikes
+ * and every one of them ran out of time. Half an hour: a fight you would win, you win.
+ */
+export const REALM_FIGHT_MAX_SEC = 1800;
 export const STELE_MIN_FLOOR = 4;
 export const ENTRY_MIN_HP_PCT = 0.5;
 export const HERB_FAIL_DAMAGE = 0.15;

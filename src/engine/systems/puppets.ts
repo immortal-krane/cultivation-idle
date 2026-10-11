@@ -96,6 +96,9 @@ export function puppetModifierSources(state: GameState): { source: string; modif
   return out;
 }
 
+/** A puppet's find is announced only when it comes less often than this. */
+const RARE_FIND = 0.05;
+
 export function tickPuppets(g: GameContext, dt: number): void {
   const s = g.state;
   const count = workerSlotCount(s);
@@ -113,7 +116,9 @@ export function tickPuppets(g: GameContext, dt: number): void {
       for (const out of def.outputs) {
         if (out.chance !== undefined && !chance(s.rng, out.chance * luckMult)) continue;
         addItem(s, out.itemId, out.qty);
-        if (out.chance !== undefined) g.log(`Your ${puppet.name} turns up ${ITEMS[out.itemId].name}!`, 'loot');
+        // Said only when it is truly rare: a find that comes one time in ten or more (Starlight
+        // Essence at the higher star readings) filled the chronicle when it was said every time.
+        if (out.chance !== undefined && out.chance < RARE_FIND) g.log(`Your ${puppet.name} turns up ${ITEMS[out.itemId].name}!`, 'loot');
       }
       addStat(s, 'puppetActions');
       gainSkillXp(g, def.skill, def.xp * PUPPET_XP_MULT * (1 + g.mods().skillXpPct / 100));

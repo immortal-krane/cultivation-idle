@@ -4,8 +4,6 @@ import { strike, type DuelStats } from './rivals';
 
 // Instant, simulated fights to the death (secret realm floors, world boss assaults).
 
-const STEP = 0.1;
-
 export function monsterDuelStats(m: Pick<MonsterDef, 'realm' | 'hp' | 'attack' | 'accuracy' | 'evasion' | 'defense' | 'attackIntervalSec' | 'element' | 'damageType'>, scale = 1): DuelStats {
   // Scaling makes a monster tougher and harder-hitting, not harder to hit.
   return {
@@ -32,7 +30,11 @@ export interface FightResult {
   enemyHp: number;
 }
 
-/** Both sides attack until one reaches 0 vitality or time runs out. */
+/**
+ * Both sides attack until one reaches 0 vitality or time runs out. It goes from blow to blow rather
+ * than in fixed steps, so a long fight (a guardian with a deep well of vitality) costs no more to
+ * work out than a short one.
+ */
 export function simulateFight(rng: RngState, player: DuelStats, playerHp: number, enemy: DuelStats, enemyHp: number, maxSec: number): FightResult {
   let php = playerHp;
   let ehp = enemyHp;
@@ -41,17 +43,22 @@ export function simulateFight(rng: RngState, player: DuelStats, playerHp: number
   let t = 0;
   let dealt = 0;
   let taken = 0;
-  while (t < maxSec && php > 0 && ehp > 0) {
-    t += STEP;
-    pt -= STEP;
-    et -= STEP;
-    if (pt <= 0) {
+  while (php > 0 && ehp > 0) {
+    const next = Math.min(pt, et);
+    if (t + next > maxSec) {
+      t = maxSec;
+      break;
+    }
+    t += next;
+    pt -= next;
+    et -= next;
+    if (pt <= 1e-9) {
       pt += player.attackIntervalSec;
       const d = Math.min(ehp, strike(rng, player, enemy, 1));
       ehp -= d;
       dealt += d;
     }
-    if (et <= 0 && ehp > 0) {
+    if (et <= 1e-9 && ehp > 0) {
       et += enemy.attackIntervalSec;
       const d = strike(rng, enemy, player, 1);
       php -= d;

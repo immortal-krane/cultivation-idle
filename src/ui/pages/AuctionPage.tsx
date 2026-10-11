@@ -188,6 +188,18 @@ function Lot({ lot, onMessage }: { lot: AuctionLotState; onMessage: (m: string) 
   );
 }
 
+/** The kinds of thing you might consign, in the order a seller looks for them. */
+const CONSIGN_GROUPS: [string, string[]][] = [
+  ['Gear', ['weapon', 'robe', 'treasure']],
+  ['Pills', ['pill']],
+  ['Talismans and formations', ['talisman', 'formation', 'puppet']],
+  ['Scrolls', ['manual']],
+  ['Eggs', ['egg']],
+  ['Materials', ['material', 'ore', 'wood', 'currency']],
+  ['Herbs and food', ['herb', 'food']],
+  ['Tools', ['tool']],
+];
+
 function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
   const game = useGame();
   const s = game.state;
@@ -216,11 +228,19 @@ function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
             }}
           >
             <option value="">Choose…</option>
-            {sellable.map((id) => (
-              <option key={id} value={id}>
-                {ITEMS[id].name} ({s.bank[id]} held, {ITEMS[id].sellPrice} each)
-              </option>
-            ))}
+            {/* Grouped by kind, gear first, the most valuable first within each (a player asked). */}
+            {CONSIGN_GROUPS.map(([label, kinds]) => {
+              const here = sellable.filter((id) => kinds.includes(ITEMS[id].category));
+              return here.length ? (
+                <optgroup key={label} label={label}>
+                  {here.map((id) => (
+                    <option key={id} value={id}>
+                      {ITEMS[id].name} ({s.bank[id]} held, {ITEMS[id].sellPrice} each)
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null;
+            })}
           </select>
         </label>
         {/* How many, on the same slider as the market's Sell side: one to everything held. */}
