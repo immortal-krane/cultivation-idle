@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { glowing } from './glow';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Plaque } from './architecture';
@@ -191,6 +192,8 @@ function build(group: BuildingGroup, model: Model, ramp: THREE.Texture): Built {
       glow.setMatrixAt(i, m);
     }
     glow.frustumCulled = false;
+    // Lanterns and lit windows shine (InkPass): a soft halo round each.
+    glowing(glow);
     return glow;
   });
   // The names on the pieces that have one, hung on the model's own blank board.

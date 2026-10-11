@@ -1,6 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
+import { GLOW_LAYER, NO_INK_LAYER } from './glow';
 
 /**
  * The whole-frame ink pass (docs/SPEC.md (M19), M19.7): brush lines where the land's silhouettes
@@ -14,8 +15,32 @@ import * as THREE from 'three';
  * out of the depth pass (layer 1), so they are never boxed in by lines of their own rectangles.
  */
 
-/** Things drawn in the picture but kept out of the ink's depth: cards, sprites, weather. */
-export const NO_INK_LAYER = 1;
+// Things kept out of the ink's depth (cards, sprites, weather) are on NO_INK_LAYER, in glow.ts with
+// the other layers; it is passed on from here, where the rest of the walk has always found it.
+export { NO_INK_LAYER };
+const blurShader = /* glsl */ `
+  uniform sampler2D tSource;
+  uniform vec2 step;
+  varying vec2 vUv;
+  void main() {
+    // Nine taps of a Gaussian along one direction.
+    vec4 c = texture2D(tSource, vUv) * 0.2270270;
+    c += texture2D(tSource, vUv + step * 1.3846154) * 0.3162162;
+    c += texture2D(tSource, vUv - step * 1.3846154) * 0.3162162;
+    c += texture2D(tSource, vUv + step * 3.2307692) * 0.0702703;
+    c += texture2D(tSource, vUv - step * 3.2307692) * 0.0702703;
+    gl_FragColor = c;
+  }
+`;
+
+const addShader = /* glsl */ `
+  uniform sampler2D tGlow;
+  uniform float strength;
+  varying vec2 vUv;
+  void main() {
+    gl_FragColor = vec4(texture2D(tGlow, vUv).rgb * strength, 1.0);
+  }
+`;
 
 const vertexShader = /* glsl */ `
   varying vec2 vUv;
@@ -62,13 +87,40 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
-export function InkPass({ strength = 1 }: { strength?: number }) {
+const clearWas = new THREE.Color();
+
+/** Sets a shader's input, for a pass made once and reused every frame. */
+function feed(material: THREE.ShaderMaterial, name: string, value: unknown): void {
+  material.uniforms[name].value = value;
+}
+
+export function InkPass({ strength = 1, glow = true }: { strength?: number; glow?: boolean }) {
   const size = useThree((st) => st.size);
+  // The glow: the shining things drawn into a half-size picture that shares the solid world's depth
+  // (so a lantern behind a hill stays behind it), blurred back and forth, and added over the frame.
+  const glowTargets = useMemo(() => {
+    const make = () => new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false, type: THREE.HalfFloatType });
+    return { a: make(), b: make() };
+  }, []);
+  const glowPasses = useMemo(() => {
+    const quad = (material: THREE.ShaderMaterial) => {
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+      mesh.frustumCulled = false;
+      const s = new THREE.Scene();
+      s.add(mesh);
+      return s;
+    };
+    const blur = new THREE.ShaderMaterial({ vertexShader, fragmentShader: blurShader, uniforms: { tSource: { value: null }, step: { value: new THREE.Vector2() } }, depthTest: false, depthWrite: false });
+    const add = new THREE.ShaderMaterial({ vertexShader, fragmentShader: addShader, uniforms: { tGlow: { value: null }, strength: { value: 1.1 } }, transparent: true, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false });
+    return { blur, add, blurScene: quad(blur), addScene: quad(add) };
+  }, []);
   const target = useMemo(() => {
     const t = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: true });
     t.depthTexture = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType);
     return t;
   }, []);
+  // The shining things are drawn over the solid world's depth: the depth pass's own target, its
+  // colour cleared (it is never read) and used for the glow's first picture.
   const depthOnly = useMemo(() => new THREE.MeshBasicMaterial({ colorWrite: false }), []);
   const overlay = useMemo(() => {
     const material = new THREE.ShaderMaterial({
@@ -91,15 +143,21 @@ export function InkPass({ strength = 1 }: { strength?: number }) {
     const w = Math.max(1, Math.round(size.width * 0.5));
     const h = Math.max(1, Math.round(size.height * 0.5));
     target.setSize(w, h);
+    glowTargets.a.setSize(w, h);
+    glowTargets.b.setSize(w, h);
     (overlay.material.uniforms.texel.value as THREE.Vector2).set(1 / w, 1 / h);
-  }, [size, target, overlay]);
+  }, [size, target, overlay, glowTargets]);
   useEffect(
     () => () => {
       target.dispose();
       depthOnly.dispose();
       overlay.material.dispose();
+      glowTargets.a.dispose();
+      glowTargets.b.dispose();
+      glowPasses.blur.dispose();
+      glowPasses.add.dispose();
     },
-    [target, depthOnly, overlay],
+    [target, depthOnly, overlay, glowTargets, glowPasses],
   );
 
   // Priority 1: after everything has moved, this draws the frame itself (the picture, then the ink).
@@ -122,12 +180,44 @@ export function InkPass({ strength = 1 }: { strength?: number }) {
     gl.clear(true, true, false);
     gl.render(scene, camera);
     scene.overrideMaterial = was;
+    // The shining things, over that depth: into the depth target itself (its colour is never read),
+    // then blurred out into the glow targets.
+    if (glow) {
+      camera.layers.set(GLOW_LAYER);
+      gl.setRenderTarget(target);
+      gl.getClearColor(clearWas);
+      const alphaWas = gl.getClearAlpha();
+      gl.setClearColor(0x000000, 0);
+      gl.clear(true, false, false);
+      gl.render(scene, camera);
+      gl.setClearColor(clearWas, alphaWas);
+      const w = target.width;
+      const h = target.height;
+      const stepV = glowPasses.blur.uniforms.step.value as THREE.Vector2;
+      let source: THREE.Texture = target.texture;
+      // Two rounds, the second wider: a tight core and a soft halo.
+      for (const spread of [1, 2.5]) {
+        feed(glowPasses.blur, 'tSource', source);
+        stepV.set(spread / w, 0);
+        gl.setRenderTarget(glowTargets.a);
+        gl.render(glowPasses.blurScene, overlay.camera);
+        feed(glowPasses.blur, 'tSource', glowTargets.a.texture);
+        stepV.set(0, spread / h);
+        gl.setRenderTarget(glowTargets.b);
+        gl.render(glowPasses.blurScene, overlay.camera);
+        source = glowTargets.b.texture;
+      }
+    }
     scene.background = background;
     scene.fog = fog;
     camera.layers.mask = layers;
     gl.setRenderTarget(null);
     gl.autoClear = false;
     gl.render(overlay.scene, overlay.camera);
+    if (glow) {
+      feed(glowPasses.add, 'tGlow', glowTargets.b.texture);
+      gl.render(glowPasses.addScene, overlay.camera);
+    }
     gl.autoClear = true;
   }, 1);
   return null;

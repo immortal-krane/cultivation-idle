@@ -15,7 +15,7 @@ import { useGame } from '../useGame';
 import { PathGlyph } from '../art/Art';
 import { MonsterPortrait } from '../art/MonsterPortrait';
 import { Portrait } from '../art/Portrait';
-import { playSfx } from '../../audio/engine';
+import { ELEMENT_PITCH, playSfx } from '../../audio/engine';
 import { ELEMENT_COLOR } from '../../data/palette';
 import { alignmentOf } from '../../data/sects';
 import type { BaseElement, PathId } from '../../data/types';
@@ -197,7 +197,6 @@ const PATH_SOUND: Record<PathId, 'slash' | 'impact' | 'spell'> = {
 };
 
 /** Each element's note, as a ratio of the spell bell's pitch: five notes of one pentatonic scale. */
-const ELEMENT_PITCH: Record<BaseElement, number> = { earth: 0.75, water: 0.89, wood: 1, fire: 1.19, metal: 1.33 };
 
 const colourOf = (e: BaseElement | null | undefined) => (e ? ELEMENT_COLOR[e] : 'var(--text)');
 

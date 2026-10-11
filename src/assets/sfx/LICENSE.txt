@@ -1,0 +1,18 @@
+Sound effects and ambience used by the game. All are CC0 (public domain): free for any use, no credit
+required. Kept here as a record of where each came from.
+
+From Kenney (kenney.nl), CC0:
+  RPG Audio (kenney.nl/assets/rpg-audio): step-*, slice-*, cloth-*
+  Impact Sounds (kenney.nl/assets/impact-sounds): hit-*, heavy-*, body-*
+
+From OpenGameArt.org, CC0:
+  amb-country  "AMB Outside 1"            opengameart.org/content/amb-outside-1
+  amb-birds    "AMB Morning Sounds"        opengameart.org/content/amb-morning-sounds-perfect-loop
+  amb-night    "Crickets Ambient Noise"    opengameart.org/content/crickets-ambient-noise-loopable
+  amb-wind     "wind whoosh loop"          opengameart.org/content/wind-whoosh-loop
+  amb-rain     "Rain in the Gutter Loop"   opengameart.org/content/rain-gutter-loop
+  amb-river    "Sea and river wave sounds" opengameart.org/content/sea-and-river-wave-sounds (30 s cut, loop crossfaded)
+  amb-town     "Crowd Shouting/Speaking"   opengameart.org/content/crowd-shoutingspeaking-ambience (loop crossfaded)
+  amb-fire     "Fire Crackling"            opengameart.org/content/fire-crackling (loop crossfaded)
+
+Each is here twice: .ogg, and .mp3 for browsers that cannot play Ogg Vorbis.

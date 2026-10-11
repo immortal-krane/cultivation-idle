@@ -1,4 +1,5 @@
 import { useFrame } from '@react-three/fiber';
+import { SHINING_SOLID } from './glow';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { SecretKind } from '../data/explore';
@@ -143,7 +144,7 @@ export function WildsScene({ site, walker, ramp, ready, found, still }: {
             <mesh geometry={ready[i] ? x.ready : x.picked} material={materials.body} />
             <mesh geometry={ready[i] ? x.ready : x.picked} material={materials.ink} />
           </group>
-          <mesh ref={(el) => { spotMotes.current[i] = el; }} geometry={MOTE} position={[x.s.x, x.y + 2, x.s.z]} scale={0.18}>
+          <mesh ref={(el) => { spotMotes.current[i] = el; }} geometry={MOTE} position={[x.s.x, x.y + 2, x.s.z]} scale={0.18} layers={SHINING_SOLID}>
             <meshBasicMaterial color={spotTint(x.s.actionId)} toneMapped={false} />
           </mesh>
         </group>
@@ -154,7 +155,7 @@ export function WildsScene({ site, walker, ramp, ready, found, still }: {
             <mesh geometry={x.geo} material={materials.body} />
             <mesh geometry={x.geo} material={materials.ink} />
           </group>
-          <mesh ref={(el) => { secretMotes.current[i] = el; }} geometry={MOTE} position={[x.s.x, x.y + 1.3, x.s.z]} scale={0.1} visible={false}>
+          <mesh ref={(el) => { secretMotes.current[i] = el; }} geometry={MOTE} position={[x.s.x, x.y + 1.3, x.s.z]} scale={0.1} visible={false} layers={SHINING_SOLID}>
             <meshBasicMaterial color="#fff2c0" toneMapped={false} />
           </mesh>
         </group>

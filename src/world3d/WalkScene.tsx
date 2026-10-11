@@ -573,7 +573,7 @@ function Follow({ walker, still, onMove }: { walker: Walker; still: boolean; onM
   return null;
 }
 
-export function WalkScene({ walker, people, followers = [], gender, still, ready, found, hunt, worldSec, weather, light, onMove, onNear, onSharpness, onLighter }: {
+export function WalkScene({ walker, people, followers = [], gender, still, ready, found, hunt, worldSec, weather, light, glow = true, onMove, onNear, onSharpness, onLighter }: {
   walker: Walker;
   people: People;
   /** Who walks with you: your companion, a disciple, your beasts (followers.ts). */
@@ -590,6 +590,8 @@ export function WalkScene({ walker, people, followers = [], gender, still, ready
   weather: Weather;
   /** Drawn lighter (M19.8): no ink pass, fewer trees and rocks, lighter weather. */
   light: boolean;
+  /** The soft glow round things that shine (InkPass, glow.ts): off with the effects setting. */
+  glow?: boolean;
   onMove?: (m: Mover) => void;
   onNear: (npc: Npc | null) => void;
   /** Called when the walk has to give up sharpness, or switch to the lighter drawing, to stay smooth (smooth.ts). */
@@ -659,7 +661,7 @@ export function WalkScene({ walker, people, followers = [], gender, still, ready
       {site.fall && <WaterfallScene fall={site.fall} still={still} water={c.water} />}
       <WeatherScene weather={light ? { ...weather, strength: weather.strength * 0.5 } : weather} still={still} fog={c.fog} ground={walker.rough} />
       <Follow walker={walker} still={still} onMove={onMove} />
-      {!light && <InkPass />}
+      {!light && <InkPass glow={glow} />}
     </>
   );
 }

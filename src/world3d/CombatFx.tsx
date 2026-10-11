@@ -2,6 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useRef } from 'react';
 import * as THREE from 'three';
 import { NO_INK_LAYER } from './InkPass';
+import { glowing } from './glow';
 import { FX_SEC, type FxEvent } from './moves';
 import type { Walker } from './walker';
 
@@ -114,6 +115,7 @@ function build(e: FxEvent): Live {
     }
   }
   group.traverse((o) => o.layers.set(NO_INK_LAYER));
+  glowing(group);
   return { obj: group, mats, event: e };
 }
 

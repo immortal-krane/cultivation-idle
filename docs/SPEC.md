@@ -3913,6 +3913,38 @@ The owner's "3D moves for the world": the fight by hand in the walk and the hunt
   your element's colour (the art's own, for an art), glowing and unlit. Nothing is drawn with
   reduced motion or effects off.
 
+## Glow, and the sound of the walk (2026-10-10)
+
+Step one of the owner's push for a better-looking, better-sounding game (the order: glow and fight
+sounds; weather and the life of each region; grass and each region's own trees; monsters' moves;
+then recorded ambience, which the owner approved alongside the first).
+
+- **Glow** (`world3d/glow.ts`, drawn by `InkPass`): things that shine (the moves' arcs, rings,
+  columns and sparks; the storm's bolts, marks and array; lanterns and lit windows; the motes over
+  gathering spots and secrets) are drawn a second time, alone, into a half-size picture over the
+  solid world's depth (so a lantern behind a hill stays behind it), blurred twice (a tight core and
+  a wider halo) and added over the frame. Only what is marked shines, so the ink painting stays a
+  painting. Off with the visual effects setting, and in the lighter drawing (which has no ink pass).
+- **Fight sounds in the walk**: a cut (each of the combo's three at its own pitch), the heavy blow,
+  a hit, a crit, a miss, a kill, an art (at its element's pitch, `ELEMENT_PITCH`), a roll, a blow
+  taken.
+- **Recorded sounds** (`audio/samples.ts`, files in `src/assets/sfx` with a `LICENSE.txt` naming
+  each source, all CC0: Kenney's RPG Audio and Impact Sounds, eight loops from OpenGameArt): hits,
+  heavy hits and blows taken are recordings; a blade's slice and a crit play a recording over the
+  synthesised ring. Each plays one of its takes at random, a little higher or lower each time. A
+  recording is fetched the first time it is wanted; until it arrives (or offline, since the service
+  worker does not keep them), the synthesised sound plays. Ogg Vorbis, MP3 where the browser has
+  no Ogg. These reach the battle screen as well, which plays the same sounds.
+- **Footfalls** (`world3d/walkSound.ts`): every stride (1.7 m walking, 2.4 m running) on the
+  ground underfoot: a pier's planks, a town's, a sect's or your own sect's paving, Frostpeak's snow,
+  or grass. None in the saddle, in the air or mid-roll.
+- **Ambience**: loops eased up and down as you move and as the day turns, under the sound effects'
+  volume: open country (more by day), birdsong by day and crickets by night (not in the wastes,
+  the battlefield, Soul Valley or the snow), wind (harder in Frostpeak, the wastes and the
+  battlefield, and in a storm, snow or dust), rain in rain or a storm, a town's crowd louder toward
+  its middle and thinner by night, water as you come within 40 m of it, and lava's crackle in the
+  lava lands. They fade out when you leave the walk.
+
 ## Formations and treasures raised against the sky (2026-10-10)
 
 The rest of roadmap stage 2. Under a storm faced in person (`systems/tribulation.ts`, save version 30):

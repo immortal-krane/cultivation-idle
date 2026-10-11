@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { playSfx } from '../audio/engine';
 import { mayFlash } from '../ui/tribulationTiming';
 import { NO_INK_LAYER } from './InkPass';
+import { SHINING } from './glow';
 import { ARRAY_RADIUS } from '../engine/systems/tribulation';
 import { newStormClock, tickStorm, warnFor } from './storm';
 import type { Walker } from './walker';
@@ -108,7 +109,7 @@ export function StormScene({ walker, firstBolt, total, flashes, array, raised, o
 
   return (
     <>
-      <mesh ref={ring} geometry={ringGeometry} visible={false} layers={NO_INK_LAYER} renderOrder={2}>
+      <mesh ref={ring} geometry={ringGeometry} visible={false} layers={SHINING} renderOrder={2}>
         <meshBasicMaterial color={MARK} transparent opacity={0.6} depthWrite={false} toneMapped={false} />
       </mesh>
       <mesh ref={fill} geometry={discGeometry} visible={false} layers={NO_INK_LAYER} renderOrder={1}>
@@ -116,7 +117,7 @@ export function StormScene({ walker, firstBolt, total, flashes, array, raised, o
       </mesh>
       <group ref={bolt} visible={false}>
         {segments.map((s, k) => (
-          <mesh key={k} position={s.mid} quaternion={s.turn} layers={NO_INK_LAYER}>
+          <mesh key={k} position={s.mid} quaternion={s.turn} layers={SHINING}>
             <boxGeometry args={[s.width, s.length, s.width]} />
             <meshBasicMaterial color={BOLT} toneMapped={false} />
           </mesh>
@@ -124,7 +125,7 @@ export function StormScene({ walker, firstBolt, total, flashes, array, raised, o
       </group>
       <pointLight ref={light} color="#cbb8ff" intensity={0} distance={40} decay={1.5} />
       {array && <ArrayRing at={array} walker={walker} />}
-      <mesh ref={orb} visible={false} layers={NO_INK_LAYER}>
+      <mesh ref={orb} visible={false} layers={SHINING}>
         <sphereGeometry args={[0.22, 16, 12]} />
         <meshBasicMaterial color="#fff2b0" toneMapped={false} />
       </mesh>
@@ -169,7 +170,7 @@ function ArrayRing({ at, walker }: { at: { x: number; z: number }; walker: Walke
   );
   return (
     <>
-      <mesh geometry={ring} position={[at.x, y, at.z]} layers={NO_INK_LAYER}>
+      <mesh geometry={ring} position={[at.x, y, at.z]} layers={SHINING}>
         <meshBasicMaterial color={ARRAY_LIGHT} transparent opacity={0.85} depthWrite={false} toneMapped={false} />
       </mesh>
       {flags.map((f, k) => (
@@ -178,7 +179,7 @@ function ArrayRing({ at, walker }: { at: { x: number; z: number }; walker: Walke
             <cylinderGeometry args={[0.04, 0.05, 1.8, 6]} />
             <meshBasicMaterial color="#5a4630" />
           </mesh>
-          <mesh position={[0.22, 1.55, 0]} layers={NO_INK_LAYER}>
+          <mesh position={[0.22, 1.55, 0]} layers={SHINING}>
             <boxGeometry args={[0.42, 0.3, 0.02]} />
             <meshBasicMaterial color={ARRAY_LIGHT} toneMapped={false} />
           </mesh>

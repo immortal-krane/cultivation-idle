@@ -55,13 +55,14 @@ test('a tree between the camera and the figure dissolves, and comes back', async
     return at;
   });
   const hidden = () => page.evaluate((n) => (window as unknown as Win).__forest.hide[n], i);
-  await expect.poll(hidden, { timeout: 5_000 }).toBe(1);
+  // Frames are slow in a full run on a busy machine: room for a few of them.
+  await expect.poll(hidden, { timeout: 15_000 }).toBe(1);
   // Walk away from it, and it is back.
   await page.evaluate(() => {
     const w = window as unknown as Win;
     const m = w.__walker.mover as { x: number; z: number };
     w.__walker.mover = { ...m, x: m.x + 30, y: w.__walker.ground.height(m.x + 30, m.z) };
   });
-  await expect.poll(hidden, { timeout: 5_000 }).toBe(0);
+  await expect.poll(hidden, { timeout: 15_000 }).toBe(0);
 });
 

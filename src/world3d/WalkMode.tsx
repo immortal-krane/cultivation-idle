@@ -12,6 +12,8 @@ import { artBlocker, artCooldown, beltArt, burstCost } from '../engine/systems/h
 import { ELEMENT_COLOR } from '../data/palette';
 import { MANUALS } from '../data/manuals';
 import { CombatFx } from './CombatFx';
+import { ambience, ELEMENT_PITCH, playSfx, playStep } from '../audio/engine';
+import { ambienceLevels, strideFor, surfaceAt, waterPoints } from './walkSound';
 import { raidLeft, sectDefence } from '../engine/systems/ownSect';
 import { raiderDef, raidSecondsLeft } from '../engine/systems/raid';
 import { playerStats } from '../engine/stats';
@@ -19,7 +21,7 @@ import { REGION_MAP } from '../data/map';
 import { currentRegionId, regionName } from '../engine/systems/map';
 import { calendar } from '../engine/systems/time';
 import { DAY_REAL_SEC } from '../data/time';
-import { weatherAt } from './sky';
+import { skyAt, weatherAt, type WeatherKind } from './sky';
 import { pinchZoom } from './touch';
 import { TouchControls } from './TouchControls';
 import { updateSettings, useSettings } from '../platform/settings';
@@ -372,13 +374,18 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       if (burst) {
         walker.heavy(t);
         walker.addFx('heavy', m.x, m.z, 0, walker.mover.facing, myColor);
+        playSfx('slash', 0.7);
       } else {
         walker.strike(t);
-        walker.addFx('arc', m.x, m.z, 0, walker.mover.facing, myColor, walker.move?.combo ?? 0);
+        const combo = walker.move?.combo ?? 0;
+        walker.addFx('arc', m.x, m.z, 0, walker.mover.facing, myColor, combo);
+        // Each cut of the combo rings a little differently.
+        playSfx('slash', [1, 1.12, 0.9][combo]);
       }
     };
     if (!t) {
       swing();
+      playSfx('whoosh');
       return;
     }
     const raider = t.raider;
@@ -388,8 +395,14 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       return;
     }
     swing();
-    if (r.hit) sparkAt(t);
-    if (field.dealt(t, r, burst)) felled(t);
+    if (r.hit) {
+      sparkAt(t);
+      playSfx(r.crit ? 'crit' : 'impact', burst ? 0.8 : 1);
+    } else playSfx('whoosh');
+    if (field.dealt(t, r, burst)) {
+      playSfx('kill');
+      felled(t);
+    }
   };
   // An art from your belt, by its slot (keys 1 to 4): at what is in reach, or at nothing for one
   // that only heals or strengthens you. Paid and rolled by the engine (systems/hunt.ts).
@@ -412,19 +425,28 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
     }
     const color = tech.element ? (ELEMENT_COLOR[tech.element] ?? myColor) : myColor;
     walker.cast(t);
+    const element = tech.element ?? MANUALS[game.state.player.manual]?.element;
+    playSfx('spell', element && element in ELEMENT_PITCH ? ELEMENT_PITCH[element as keyof typeof ELEMENT_PITCH] : 1);
+    if (done.blows.some((b) => b.crit)) playSfx('crit');
     const where = t ?? walker.mover;
     walker.addFx('cast', where.x, where.z, 0, 0, color);
     if (t && done.blows.some((b) => b.hit)) sparkAt(t, color);
     const killed = field.artHit(t, done, artCooldown(game.state, tech));
     setFought(`${tech.name}${done.healed > 0 ? `: +${fmtInt(done.healed)} vitality` : done.blows.length ? '' : '.'}`);
-    if (t && killed) felled(t);
+    if (t && killed) {
+      playSfx('kill');
+      felled(t);
+    }
   };
   const artRef = useRef(art);
   artRef.current = art;
   // A roll (L, or Roll on a phone): out of the way, faster than walking, and a blow lands on nothing.
   const roll = () => {
     const m = walker.mover;
-    if (walker.dodge()) walker.addFx('dust', m.x, m.z, 0, 0, ELEMENT_COLOR.earth);
+    if (walker.dodge()) {
+      walker.addFx('dust', m.x, m.z, 0, 0, ELEMENT_COLOR.earth);
+      playSfx('roll');
+    }
   };
   const rollRef = useRef(roll);
   rollRef.current = roll;
@@ -436,9 +458,11 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
     // Out of reach, or in the middle of a roll: it comes down on nothing.
     if (!e.lands || walker.dodging) {
       field.took(me, null, true);
+      playSfx('whoosh');
       return;
     }
     walker.flinch();
+    playSfx('hurt');
     if (e.raider !== undefined) {
       const r = game.raidStruck(e.raider);
       if (!r) return;
@@ -684,6 +708,42 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   // The hour and the weather (M19.7), from the game's own clock.
   const cal = calendar(s);
   const weather = weatherAt(regionId, Math.floor(s.time.worldSec / DAY_REAL_SEC), cal.hour, cal.season, site.land.seed);
+  // The sound of the place (walkSound.ts): footfalls by the ground underfoot, and its ambience,
+  // each loop as loud as it is where you stand, eased as you move and as the day turns.
+  const heard = useRef<{ kind: WeatherKind; strength: number }>(weather);
+  heard.current = storm ? { kind: 'storm', strength: 1 } : weather;
+  useEffect(() => {
+    const water = waterPoints(site);
+    let last = { x: walker.mover.x, z: walker.mover.z };
+    let travelled = 0;
+    const steps = window.setInterval(() => {
+      const m = walker.mover;
+      const d = Math.hypot(m.x - last.x, m.z - last.z);
+      last = { x: m.x, z: m.z };
+      // In the saddle, in the air, mid-roll, or carried (driven off, a teleport): no footfall.
+      if (walker.riding || !m.grounded || walker.dodging || d > 5) {
+        travelled = 0;
+        return;
+      }
+      travelled += d;
+      if (travelled >= strideFor(Math.hypot(m.vx, m.vz))) {
+        travelled = 0;
+        playStep(surfaceAt(site, m.x, m.z));
+      }
+    }, 50);
+    const place = () => {
+      const w = heard.current;
+      const night = skyAt((game.state.time.worldSec % DAY_REAL_SEC) / DAY_REAL_SEC, site.land).night;
+      ambience.set(ambienceLevels(site, walker.mover, { night, weather: w.kind, strength: w.strength, water }));
+    };
+    place();
+    const around = window.setInterval(place, 500);
+    return () => {
+      window.clearInterval(steps);
+      window.clearInterval(around);
+      ambience.stop();
+    };
+  }, [site, walker, game]);
   // What the wilds look like now: which spots have grown back, which secrets are found.
   const ready = site.spots.map((x) => spotRegrowsIn(s, regionId, x.i) === 0);
   const found = new Set(s.walk.secrets);
@@ -765,6 +825,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
               worldSec={() => game.state.time.worldSec}
               weather={storm ? { kind: 'storm', strength: 1, label: 'Heaven’s storm' } : weather}
               light={light}
+              glow={settings.visualEffects}
               onSharpness={() => setSharp(false)}
               onLighter={() => {
                 // Once a visit: a player who turns the full drawing back on has chosen it.
