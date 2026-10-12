@@ -53,6 +53,6 @@ export function lifeAt(site: Site, o: { night: number; season: SeasonId; weather
   if (!wet && day > 0.6 && o.weather !== 'snow') out.push({ kind: 'butterflies', strength: Math.min(1, (day - 0.6) * 2.5) });
   if (BLOSSOM.has(r) && o.season === 'spring') out.push({ kind: 'petals', strength: wet ? 0.5 : 1 });
   if (o.season === 'autumn' && !JUNGLE.has(r)) out.push({ kind: 'leaves', strength: wet ? 0.6 : 1 });
-  if (JUNGLE.has(r) && day > 0.4) out.push({ kind: 'pollen', strength: 0.8 });
+  if (JUNGLE.has(r) && day > 0.4) out.push({ kind: 'pollen', strength: wet ? 0.3 : 0.8 });
   return out.filter((l) => l.strength > 0.02);
 }

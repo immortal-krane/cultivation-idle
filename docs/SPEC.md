@@ -3964,6 +3964,34 @@ how many, `LifeScene.tsx` draws them in a box round the camera, as the weather i
   motion. Anything drifting within a few metres of the camera shrinks away so it never fills the
   screen.
 
+## Each region's trees, and grass (2026-10-11)
+
+Step three of the look. The owner approved about 135 credits of Meshy models (9 trees, smart
+topology, 800 to 1,500 faces each; 140 spent, the willow made twice).
+
+- **Trees** (`world3d/trees.ts`, models in `art/models/trees/`, shipped by `npm run art` with their
+  paint at 512 px, about 1.1 MB for all nine): the foothills mix Huangshan pines, tall pines, plum
+  blossom and a little bamboo; your sect the pines and the blossom; the coast the two pines; the
+  marsh dead trees and weeping willows; Frostpeak snow-laden firs; Soul Valley dead trees; the jungle
+  banyans and bamboo; the battlefield charred trunks and dead trees; and the Ember Wastes, which had
+  no trees, a few charred trunks, never in the lava. Each tree is the same kind every visit (by where
+  it stands). A model is stood on the middle of its foot, scaled to its height (`TREE_HEIGHT`), and
+  its leaves drawn from both sides; the Huangshan pine's paint is warmed toward green (`TREE_TINT`).
+  Crowned trees still dissolve out of the camera's way (the crown worked out from the model's size);
+  bare wood never hides you. No hull of ink round a model (its leaves are thin): the ink pass
+  outlines them. Until every model of a region has arrived, and in the lighter drawing, the trees
+  are the shapes as before, in the same places. The frame time in the jungle with the models was
+  within the machine's noise of the shapes'.
+- **Grass** (`world3d/grass.ts`, `GrassScene.tsx`): tufts in a 52 m square that follows the figure,
+  on a grid fixed to the world (a tuft leaving one side comes back on the other, so it never swims),
+  shrinking away toward the edge, leaning in rolling gusts (harder in a storm, snow or dust). The
+  colours come from the region's ground: darker at the root, lighter at the tip, golden-tipped in
+  autumn, paler, thinner and shorter in winter. Thick and tall in the jungle, olive-and-tan reeds in
+  the marsh (standing in the shallows), dry and sparse on the battlefield, thin in Soul Valley, none
+  in Frostpeak or the wastes. Never on paving, planks, a road, in the water, on a gathering spot, a
+  waystone or a landmark. Half as much in the lighter drawing; still under reduced motion; no ink.
+- Jungle pollen thins in the rain.
+
 ## Players' fixes (2026-10-11)
 
 - **Secret realm guardians.** A fight in a secret realm ran three minutes at most, and a guardian

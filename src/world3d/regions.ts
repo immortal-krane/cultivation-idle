@@ -69,7 +69,8 @@ export const LAND: Record<string, LandProfile> = {
     colours: { low: '#3a2c25', mid: '#4a3a31', high: '#6b5646', peak: '#7d6655', water: '#ff6a1a', fog: '#5a3a30', skyTop: '#6e4234', sun: '#ffb27a' },
     fogFar: 170,
     light: 1.5,
-    trees: { kind: 'none', count: 0, colour: '#000' },
+    // A few burnt trunks (trees.ts), never in the lava.
+    trees: { kind: 'dead', count: 60, colour: '#1e1a18' },
     rocks: { count: 260, colour: '#2a2320', tall: true },
   },
   frostpeak: {

@@ -24,6 +24,11 @@ import { LifeScene } from './LifeScene';
 import type { LifeKind } from './life';
 import { LANDMARK_SIZE } from './wilds';
 import { inTheWay, TREE_BULK, type TreeBulk } from './clearView';
+import { GrassScene } from './GrassScene';
+import { grassAt, grassColours, grassFor } from './grass';
+import type { SeasonId } from '../data/types';
+import { bulkOf, groveFor, sortGrove, standTree, TREE_HEIGHT, TREE_TINT, treeModelUrl, type TreeModel } from './trees';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Npc, People } from './people';
 import { STRIKE_SWING, type Walker } from './walker';
 
@@ -144,8 +149,12 @@ function setInstance(body: THREE.InstancedMesh | null, ink: THREE.InstancedMesh 
  */
 const FADING_MAX = 24;
 
-function Scattered({ geometry, placed, ramp, outline, tallness = 1, clearFor, bulk, still = false }: {
+function Scattered({ geometry, map = null, tint, placed, ramp, outline, tallness = 1, clearFor, bulk, still = false }: {
   geometry: THREE.BufferGeometry;
+  /** A model's paint (trees.ts), in place of the shapes' colour per corner; its leaves seen from both sides. */
+  map?: THREE.Texture | null;
+  /** Multiplies the paint (trees.ts, TREE_TINT). */
+  tint?: string;
   placed: ReturnType<typeof scatter>;
   ramp: THREE.Texture;
   outline: boolean;
@@ -164,15 +173,19 @@ function Scattered({ geometry, placed, ramp, outline, tallness = 1, clearFor, bu
   const slotOf = useRef<Int16Array>(new Int16Array(0));
   const free = useRef<number[]>([]);
   const hideAttr = useRef<THREE.InstancedBufferAttribute | null>(null);
-  const material = useMemo(() => new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp }), [ramp]);
+  const paint = useMemo(
+    () => () => new THREE.MeshToonMaterial(map ? { map, color: tint ?? '#ffffff', gradientMap: ramp, side: THREE.DoubleSide } : { vertexColors: true, gradientMap: ramp }),
+    [map, tint, ramp],
+  );
+  const material = useMemo(() => paint(), [paint]);
   // The fading mesh: its own copy of the geometry, carrying the per-slot dissolve.
   const fading = useMemo(() => {
     if (!seeThrough) return null;
     const g = geometry.clone();
     const hide = new THREE.InstancedBufferAttribute(new Float32Array(FADING_MAX), 1);
     g.setAttribute('aHide', hide);
-    return { geometry: g, hide, body: dissolve(new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp })), ink: dissolve(INK.clone()) };
-  }, [geometry, ramp, seeThrough]);
+    return { geometry: g, hide, body: dissolve(paint()), ink: dissolve(INK.clone()) };
+  }, [geometry, paint, seeThrough]);
 
   useEffect(() => {
     placed.forEach((p, i) => setInstance(body.current, ink.current, p, tallness, i, false));
@@ -247,6 +260,85 @@ function Scattered({ geometry, placed, ramp, outline, tallness = 1, clearFor, bu
           {outline && <instancedMesh ref={fadeInk} args={[fading.geometry, fading.ink, FADING_MAX]} frustumCulled={false} />}
         </>
       )}
+    </>
+  );
+}
+
+interface TreeLoaded {
+  geometry: THREE.BufferGeometry;
+  map: THREE.Texture | null;
+  bulk: TreeBulk | null;
+}
+
+/** Each tree model is fetched once a visit, however many regions are walked. */
+const treeLoading = new Map<TreeModel, Promise<TreeLoaded>>();
+
+function loadTree(model: TreeModel, url: string): Promise<TreeLoaded> {
+  let hit = treeLoading.get(model);
+  if (!hit) {
+    hit = new GLTFLoader().loadAsync(url).then((gltf) => {
+      gltf.scene.updateMatrixWorld(true);
+      let mesh: THREE.Mesh | null = null;
+      gltf.scene.traverse((o) => {
+        if (!mesh && (o as THREE.Mesh).isMesh) mesh = o as THREE.Mesh;
+      });
+      if (!mesh) throw new Error(`${url} has no mesh`);
+      const found = mesh as THREE.Mesh;
+      const geometry = found.geometry.clone().applyMatrix4(found.matrixWorld);
+      const { scale, offset } = standTree(geometry.getAttribute('position').array, TREE_HEIGHT[model]);
+      geometry.scale(scale, scale, scale).translate(...offset);
+      geometry.computeBoundingBox();
+      const b = geometry.boundingBox!;
+      const map = (found.material as THREE.MeshStandardMaterial).map ?? null;
+      return { geometry, map, bulk: bulkOf(model, { width: b.max.x - b.min.x, depth: b.max.z - b.min.z, height: b.max.y - b.min.y }) };
+    });
+    treeLoading.set(model, hit);
+  }
+  return hit;
+}
+
+/**
+ * The region's trees (trees.ts): its own models, mixed in its shares, once every one of them has
+ * arrived; until then, and in the lighter drawing, the trees drawn from shapes. Either way, the same
+ * trees in the same places.
+ */
+function Forest({ land, regionId, placed, ramp, walker, still, light }: {
+  land: LandProfile;
+  regionId: string;
+  placed: ReturnType<typeof scatter>;
+  ramp: THREE.Texture;
+  walker: Walker;
+  still: boolean;
+  light: boolean;
+}) {
+  const shapes = useMemo(() => treeGeometry(land.trees.kind, land.trees.colour), [land]);
+  const grove = useMemo(() => groveFor(regionId), [regionId]);
+  const [models, setModels] = useState<{ region: string; loaded: Map<TreeModel, TreeLoaded> } | null>(null);
+  useEffect(() => {
+    if (light) return;
+    const urls = grove.map((g) => treeModelUrl(g.model));
+    if (urls.some((u) => !u)) return;
+    let live = true;
+    Promise.all(grove.map((g, i) => loadTree(g.model, urls[i]!).then((t) => [g.model, t] as const))).then(
+      (list) => live && setModels({ region: regionId, loaded: new Map(list) }),
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [grove, regionId, light]);
+  const sorted = useMemo(() => sortGrove(grove, placed), [grove, placed]);
+  const ready = !light && models?.region === regionId ? models.loaded : null;
+  if (!ready) {
+    return shapes && <Scattered geometry={shapes} placed={placed} ramp={ramp} outline clearFor={walker} bulk={TREE_BULK[land.trees.kind]} still={still} />;
+  }
+  return (
+    <>
+      {[...sorted].map(([model, list]) => {
+        const t = ready.get(model)!;
+        // No hull of ink: a model's leaves are thin, and the ink pass outlines the forest.
+        return <Scattered key={model} geometry={t.geometry} map={t.map} tint={TREE_TINT[model]} placed={list} ramp={ramp} outline={false} clearFor={walker} bulk={t.bulk} still={still} />;
+      })}
     </>
   );
 }
@@ -575,7 +667,7 @@ function Follow({ walker, still, onMove }: { walker: Walker; still: boolean; onM
   return null;
 }
 
-export function WalkScene({ walker, people, followers = [], gender, still, ready, found, hunt, worldSec, weather, light, glow = true, life = [], water, mist = 0, onMove, onNear, onSharpness, onLighter }: {
+export function WalkScene({ walker, people, followers = [], gender, still, ready, found, hunt, worldSec, weather, light, glow = true, life = [], water, mist = 0, season = 'summer', onMove, onNear, onSharpness, onLighter }: {
   walker: Walker;
   people: People;
   /** Who walks with you: your companion, a disciple, your beasts (followers.ts). */
@@ -599,6 +691,8 @@ export function WalkScene({ walker, people, followers = [], gender, still, ready
   /** Open water nearby (walkSound.ts), and how thick the mist lies on it now (0 to 1). */
   water?: { x: number; z: number }[];
   mist?: number;
+  /** For the grass (grass.ts): golden in autumn, thin in winter. */
+  season?: SeasonId;
   onMove?: (m: Mover) => void;
   onNear: (npc: Npc | null) => void;
   /** Called when the walk has to give up sharpness, or switch to the lighter drawing, to stay smooth (smooth.ts). */
@@ -623,10 +717,10 @@ export function WalkScene({ walker, people, followers = [], gender, still, ready
     return (p: { x: number; z: number }) => !keep.some((k) => Math.hypot(p.x - k.x, p.z - k.z) < k.r);
   }, [site]);
   const ramp = useMemo(() => toonRamp(), []);
-  const tree = useMemo(() => treeGeometry(land.trees.kind, land.trees.colour), [land]);
   // The land is wider than the first walks' (M19.2), so there is more of it to grow on.
   const many = light ? 0.9 : 1.6;
-  const trees = useMemo(() => scatter(land, Math.round(land.trees.count * many), 1, { inWater: land.trees.kind === 'dead' }).filter(clear), [land, clear, many]);
+  // A marsh's dead trees stand in its water; nothing stands in lava.
+  const trees = useMemo(() => scatter(land, Math.round(land.trees.count * many), 1, { inWater: land.trees.kind === 'dead' && !land.lava }).filter(clear), [land, clear, many]);
   const rock = useMemo(() => {
     // Faceted: every face its own normal, as a hewn stone reads in ink.
     const g = colourGeometry(new THREE.DodecahedronGeometry(0.9, 0), land.rocks.colour);
@@ -635,6 +729,13 @@ export function WalkScene({ walker, people, followers = [], gender, still, ready
   }, [land]);
   const rocks = useMemo(() => scatter(land, Math.round(land.rocks.count * many), 2, { maxSlope: 1.6 }).filter(clear), [land, clear, many]);
   const c = land.colours;
+  const grass = grassFor(site.regionId, season);
+  const grassTint = useMemo(() => grassColours(c, season, !!grass?.reeds), [c, season, grass?.reeds]);
+  // Grass grows where nothing else is kept clear: not on a find, a waystone or a landmark's glade.
+  const grows = useMemo(() => {
+    const keep = [...site.spots.map((x) => ({ x: x.x, z: x.z, r: 1.6 })), ...site.waystones.map((x) => ({ x: x.x, z: x.z, r: 3 })), ...site.landmarks.map((x) => ({ x: x.x, z: x.z, r: LANDMARK_SIZE[x.kind] }))];
+    return (x: number, z: number) => grassAt(site, x, z, keep);
+  }, [site]);
   const skyMaterial = useRef<THREE.MeshBasicMaterial>(null);
   // Mist and weather are thicker fog: they close the distance in.
   const fogFar = land.fogFar * (weather.kind === 'mist' ? 1 - weather.strength * 0.45 : weather.kind === 'storm' || weather.kind === 'dust' ? 0.75 : 1);
@@ -657,7 +758,19 @@ export function WalkScene({ walker, people, followers = [], gender, still, ready
       {/* Mirrored water costs a second drawing of the scene, so the lighter setting keeps it flat. */}
       {land.lava || light || !reflecting ? <Water land={land} /> : <ReflectiveWater land={land} />}
       <KeepSmooth light={light} reflecting={!land.lava && !light && reflecting} onSharpness={() => onSharpness?.()} onReflections={() => setReflecting(false)} onLighter={() => onLighter?.()} />
-      {tree && <Scattered geometry={tree} placed={trees} ramp={ramp} outline clearFor={walker} bulk={TREE_BULK[land.trees.kind]} still={still} />}
+      <Forest land={land} regionId={site.regionId} placed={trees} ramp={ramp} walker={walker} still={still} light={light} />
+      {grass && (
+        <GrassScene
+          look={grass}
+          colours={grassTint}
+          walker={walker}
+          ramp={ramp}
+          still={still}
+          light={light}
+          wind={weather.kind === 'storm' ? 2.2 : weather.kind === 'snow' || weather.kind === 'dust' ? 1.5 : 1}
+          allowed={grows}
+        />
+      )}
       <Scattered geometry={rock} placed={rocks} ramp={ramp} outline tallness={land.rocks.tall ? 2.6 : 1} />
       <SiteScene site={walker.site} ramp={ramp} />
       <WildsScene site={walker.site} walker={walker} ramp={ramp} ready={ready} found={found} still={still} />

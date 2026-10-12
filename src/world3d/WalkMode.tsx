@@ -840,6 +840,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
               life={settings.visualEffects ? life : []}
               water={water}
               mist={settings.visualEffects ? mist : 0}
+              season={cal.season}
               onSharpness={() => setSharp(false)}
               onLighter={() => {
                 // Once a visit: a player who turns the full drawing back on has chosen it.

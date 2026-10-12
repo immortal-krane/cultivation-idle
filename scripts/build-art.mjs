@@ -212,15 +212,17 @@ if (chartSha && chartSha !== measured.sha256) {
 // art/models/player-male.glb and player-female.glb, art/models/buildings/<kind>.glb,
 // art/models/cast/<castId>.glb, art/models/monsters/<monsterId>.glb and
 // art/models/beasts/<species>.glb (tamed beasts, which walk with you) and
-// art/models/townsfolk/<model>.glb (the ordinary people of the walk): made from reference
+// art/models/townsfolk/<model>.glb (the ordinary people of the walk) and
+// art/models/trees/<kind>.glb (each region's trees, world3d/trees.ts): made from reference
 // pictures with an image-to-3D generator (the players, the cast and the monsters that walk upright
 // rigged and animated), as binary glTF. Checked that each really is one and is not so large that the walking mode's download
 // doubles for it, then shipped with its textures scaled to 1024 px (scripts/shrink-glb.mjs): a
 // generator paints 2048, most of the file, for things the walk draws a few hundred pixels tall.
 // Until a model exists the game draws its own (the stand-in figure, the buildings from shapes, a
-// monster's painted card).
+// monster's painted card). A tree is seen smaller still, hundreds at a time, so 512 px is plenty.
 const MODEL_LIMIT = 6 * 1024 * 1024;
-for (const folder of ['', 'buildings', 'cast', 'monsters', 'beasts', 'townsfolk']) {
+for (const folder of ['', 'buildings', 'cast', 'monsters', 'beasts', 'townsfolk', 'trees']) {
+  const max = folder === 'trees' ? 512 : 1024;
   const models = repo(`art/models/${folder}`);
   if (!existsSync(models)) continue;
   for (const name of readdirSync(models).filter((f) => f.endsWith('.glb'))) {
@@ -237,11 +239,11 @@ for (const folder of ['', 'buildings', 'cast', 'monsters', 'beasts', 'townsfolk'
     }
     mkdirSync(repo(`src/assets/models/${folder}`), { recursive: true });
     const dest = repo(`src/assets/models/${file}`);
-    const { glb, shrunk } = await shrinkGlb(buf, { max: 1024 });
+    const { glb, shrunk } = await shrinkGlb(buf, { max });
     writeFileSync(dest, glb);
     total += glb.length;
     count++;
-    console.log(`build-art: model ${file} -> ${(glb.length / 1024).toFixed(0)} KB${shrunk ? ` (${shrunk} texture${shrunk > 1 ? 's' : ''} scaled to 1024 px)` : ''}`);
+    console.log(`build-art: model ${file} -> ${(glb.length / 1024).toFixed(0)} KB${shrunk ? ` (${shrunk} texture${shrunk > 1 ? 's' : ''} scaled to ${max} px)` : ''}`);
   }
 }
 
