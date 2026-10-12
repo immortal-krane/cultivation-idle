@@ -503,10 +503,43 @@ export function saveToStorage(state: GameState, key: string): void {
   }
 }
 
+/**
+ * Where a save this device could not read is set aside. Whoever asked for it starts afresh, and the
+ * fresh game is saved over the same key; without this the old save went with it, for good. Kept so
+ * it can be exported (Settings) and recovered.
+ */
+export function unreadableKeyFor(key: string): string {
+  return `${key}:unreadable`;
+}
+
 export function loadFromStorage(key: string): GameState | null {
+  let json: string | null;
   try {
-    const json = localStorage.getItem(key);
-    return json ? deserialize(json) : null;
+    json = localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+  if (!json) return null;
+  try {
+    return deserialize(json);
+  } catch {
+    try {
+      if (localStorage.getItem(unreadableKeyFor(key)) !== json) localStorage.setItem(unreadableKeyFor(key), json);
+    } catch {
+      // Storage full or gone: nothing more can be done here.
+    }
+    return null;
+  }
+}
+
+/** The save set aside as unreadable under this key, as an export string, or null if there is none. */
+export function unreadableExport(key: string): string | null {
+  try {
+    const json = localStorage.getItem(unreadableKeyFor(key));
+    if (!json) return null;
+    let bin = '';
+    for (const b of new TextEncoder().encode(json)) bin += String.fromCharCode(b);
+    return btoa(bin);
   } catch {
     return null;
   }

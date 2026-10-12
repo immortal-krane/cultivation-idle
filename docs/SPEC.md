@@ -3992,6 +3992,17 @@ topology, 800 to 1,500 faces each; 140 spent, the willow made twice).
   waystone or a landmark. Half as much in the lighter drawing; still under reduced motion; no ink.
 - Jungle pollen thins in the rain.
 
+## A save that cannot be read is kept (2026-10-12)
+
+A player on itch found their progress gone after an update. Saves from versions 23 to 27 still load
+and migrate cleanly, so the likeliest cause is the browser losing the itch frame's storage. But the
+game had a way to lose a save of its own: a save it could not read was treated as no save, a fresh
+game began, and its first autosave wrote over the old one. Now `loadFromStorage` sets an unreadable
+save aside first (`<key>:unreadable`, `unreadableKeyFor`), and Settings offers it for export so it
+can be recovered. Settings also tells a player without an account plainly what starts a save over
+(clearing browsing data, a private window, another browser) and to export now and then; it named
+a developer document before.
+
 ## Monsters that move (2026-10-11)
 
 Step four of the look. 14 Meshy credits (one rig, three moves); the rest is the game's own.

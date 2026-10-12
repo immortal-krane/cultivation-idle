@@ -14,6 +14,7 @@ import { useSession } from '../auth/useSession';
 import { PageHeader } from '../components';
 import { InstallButton } from '../pwa/InstallButton';
 import { useGame } from '../useGame';
+import { unreadableExport } from '../../engine/save';
 import { PageGlyph } from '../art/Art';
 import { UNLOCKS } from '../../data/unlocks';
 import { DETAIL_OPTIONS } from '../../data/detail';
@@ -36,7 +37,9 @@ function AccountSection() {
         </div>
       ) : (
         <div className="muted text-sm">
-          Playing without an account, this save lives only on this device. Set up cloud accounts (docs/SPEC.md ("Cloud accounts")) to sign in and sync.
+          Playing without an account, this save lives only in this browser. Clearing your browsing data, a private
+          window, or another browser or device starts over, so export your save now and then (below) and keep the string
+          somewhere safe. On ascendantdao.com an account keeps your save online.
         </div>
       )}
       {sync.error && <div className="danger-text text-sm">{sync.error}</div>}
@@ -227,6 +230,7 @@ export function SettingsPage() {
   const game = useGame();
   const s = game.state;
   const [exported, setExported] = useState('');
+  const [lost] = useState(() => unreadableExport(game.storageKey));
   const [importText, setImportText] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -263,6 +267,19 @@ export function SettingsPage() {
               <div className="faint text-xs">
                 Nothing is disabled and nothing is being withheld. It is your game and your save, and the mark is only
                 here so the answer to “was this modified?” is an honest one. It cannot be removed.
+              </div>
+            </section>
+          )}
+
+          {lost && (
+            <section className="panel col">
+              <h3 className="danger-text">A save this browser could not read</h3>
+              <div className="muted text-sm">
+                When the game was opened here, the save already in this browser could not be read, so a new one began.
+                The old one was kept. Export it below and send the string to the developer, who can recover it.
+              </div>
+              <div className="row wrap">
+                <button onClick={() => setExported(lost)}>Export the unreadable save</button>
               </div>
             </section>
           )}
