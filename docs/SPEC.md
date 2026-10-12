@@ -3992,6 +3992,29 @@ topology, 800 to 1,500 faces each; 140 spent, the willow made twice).
   waystone or a landmark. Half as much in the lighter drawing; still under reduced motion; no ink.
 - Jungle pollen thins in the rain.
 
+## Monsters that move (2026-10-11)
+
+Step four of the look. 14 Meshy credits (one rig, three moves); the rest is the game's own.
+
+- **Seeing you** (`herd.ts`, `ALERT_SEC` 0.8): a creature that spots you stops, turns to face you
+  and roars before it comes. One you strike first, or strike as it roars, comes at once. The roar is
+  heard: a low synthesised growl, deeper for a bigger beast (`roar` in `audio/engine.ts`).
+- **Monsters with bones**: nine of the ten rigged ones (the cultivators, the disciple, the elder,
+  the shaman, the revenant, the hollow armour, the golem, the god's corpse) now strike with a real
+  blow (a king with a heavy one, the shaman, the demonic elder and the ashen cultivator with an
+  art), flinch when hit, roar with a shout, and fall by a death clip (one of two, by the creature),
+  lying where they fell for a moment before they fade (`rigAct`, `strikeClip` in `beastMotion.ts`;
+  `playOnce` in `riggedModel.ts`). The clips are the player's strikes and three new Meshy moves
+  (a fall from a wound, a collapse, an angry shout), moved across by bone name. The yeti elder
+  keeps the old topple: its rig rests hunched and crumpled under clips made on an upright one.
+- **Beasts without bones** (`bodyBend.ts`): bent as they are drawn, by the kind of body: serpents,
+  wyrms, the centipede, the leviathan and the dragon slither in a wave from head to tail; birds,
+  the moth and the Kun Peng beat their wings; wolves, boars, toads, spiders, the scorpion, the
+  rabbit, the qilin and the rest work their legs in a trot, diagonal pairs together; ghosts and the
+  wisp ripple at the hem. More as they go faster, a little standing still; the ink bends with them.
+  The same for the beasts you have tamed, walking with you. Beasts without bones still rear up to
+  roar, rear back and lunge to strike, and topple when they die.
+
 ## Players' fixes (2026-10-11)
 
 - **Secret realm guardians.** A fight in a secret realm ran three minutes at most, and a guardian

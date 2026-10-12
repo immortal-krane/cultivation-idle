@@ -1,4 +1,4 @@
-import type { FoeMode } from './herd';
+import { ALERT_SEC, type FoeMode } from './herd';
 
 /**
  * How a beast's model moves in the hunt (docs/SPEC.md (M19), M19.6; Roadmap stage 1).
@@ -58,7 +58,7 @@ const MOVING: FoeMode[] = ['roam', 'chase', 'flee', 'home'];
  * (metres a second), `windup` how far through a wind-up it is (0 to 1), `falling` how far through
  * dying it still has to go (1 alive, 0 gone), and `t` a clock for breathing and stride.
  */
-export function beastPose(o: { mode: FoeMode; age: number; speed: number; windup: number; falling: number; t: number; height: number }): BeastPose {
+export function beastPose(o: { mode: FoeMode; age: number; speed: number; windup: number; falling: number; t: number; height: number; alert?: boolean }): BeastPose {
   const h = o.height;
   const pose: BeastPose = { bob: 0, lean: 0, pitch: 0, roll: 0, squash: 1 + 0.025 * Math.sin(o.t * 2.2), tip: 0 };
 
@@ -77,6 +77,14 @@ export function beastPose(o: { mode: FoeMode; age: number; speed: number; windup
     pose.pitch = o.mode === 'chase' ? 0.06 : 0;
   }
 
+  // Having just seen you: it draws itself up, head back, and roars, then drops to come on.
+  if (o.alert) {
+    const k = Math.sin(Math.min(1, o.age / ALERT_SEC) * Math.PI);
+    pose.pitch = -0.28 * k;
+    pose.bob = 0.06 * h * k;
+    pose.squash = 1 + 0.1 * k;
+  }
+
   if (o.mode === 'windup') {
     const w = Math.max(0, Math.min(1, o.windup));
     pose.pitch = -0.22 * w;
@@ -92,4 +100,34 @@ export function beastPose(o: { mode: FoeMode; age: number; speed: number; windup
   }
 
   return pose;
+}
+
+/** How long a rigged monster takes to fall, its flinch, and which of them strike with an art. */
+export const DIE_SEC = 1.7;
+export const FLINCH_SEC = 0.45;
+const CASTERS = new Set(['jungleShaman', 'demonicElder', 'ashenCultivator']);
+
+/**
+ * What a rigged monster plays now beyond walking and standing (its clips, art/models/monsters):
+ * its fall, its blow (a heavy one for a king, an art for a caster), its roar on first seeing you,
+ * or a flinch when struck. Null: just its walk.
+ */
+export function rigAct(o: { mode: FoeMode; age: number; alert: boolean; struckAgo: number }): 'die' | 'strike' | 'roar' | 'flinch' | null {
+  if (o.mode === 'dead') return 'die';
+  if (o.mode === 'windup' || (o.mode === 'recover' && o.age < LUNGE_SEC)) return 'strike';
+  if (o.alert) return 'roar';
+  if (o.struckAgo < FLINCH_SEC) return 'flinch';
+  return null;
+}
+
+/** Which of its clips a rigged monster strikes with. */
+export function strikeClip(clips: { strike: string | null; heavy: string | null; cast: string | null }, monsterId: string, king: boolean): string | null {
+  if (CASTERS.has(monsterId)) return clips.cast ?? clips.strike;
+  if (king) return clips.heavy ?? clips.strike;
+  return clips.strike;
+}
+
+/** Whether it is standing its ground roaring, having just seen you (herd.ts, ALERT_SEC). */
+export function alerted(mode: FoeMode, from: FoeMode | null, age: number): boolean {
+  return mode === 'chase' && from === 'roam' && age < ALERT_SEC;
 }

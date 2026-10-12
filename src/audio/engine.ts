@@ -20,8 +20,9 @@ export type SfxId =
   | 'crit'
   | 'hurt'
   | 'kill'
-  // The walk: a roll's rush of cloth.
-  | 'roll';
+  // The walk: a roll's rush of cloth, and a monster's roar on seeing you.
+  | 'roll'
+  | 'roar';
 
 /** Minimum gap between plays of the same sound, so catch-up and fast combat never flood. */
 const MIN_GAP_MS: Record<SfxId, number> = {
@@ -42,6 +43,7 @@ const MIN_GAP_MS: Record<SfxId, number> = {
   hurt: 300,
   kill: 500,
   roll: 300,
+  roar: 700,
 };
 
 /**
@@ -334,6 +336,14 @@ const RECIPES: Record<SfxId, (a: AudioEngine, pitch: number) => void> = {
   // A roll: a rush of air (cloth, once the recording has arrived).
   roll: (a) => {
     a.noiseBurst({ decay: 0.25, gain: 0.06, type: 'bandpass', freq: 900, freqEnd: 300, q: 0.8 });
+  },
+
+  // A beast that has seen you: a rough low growl rising into a bellow and falling away, its throat
+  // a band of noise over it. Lower for a bigger beast (`pitch`).
+  roar: (a, pitch) => {
+    a.tone({ freq: 62 * pitch, bendFrom: 95 * pitch, type: 'sawtooth', attack: 0.12, decay: 0.85, gain: 0.05, reverb: 0.25 });
+    a.tone({ freq: 47 * pitch, bendFrom: 70 * pitch, type: 'square', attack: 0.15, decay: 0.75, gain: 0.02 });
+    a.noiseBurst({ decay: 0.8, gain: 0.07, type: 'bandpass', freq: 520 * pitch, freqEnd: 170 * pitch, q: 1.3, reverb: 0.3 });
   },
 
   // The foe falls: a drop of ink, a low bell settling.

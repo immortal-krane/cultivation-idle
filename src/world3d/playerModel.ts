@@ -24,6 +24,9 @@ export interface Clips {
   cast: string | null;
   dodge: string | null;
   flinch: string | null;
+  /** A monster's falls (Die, Die2: one is picked per creature) and its roar on seeing you. */
+  die: string[];
+  roar: string | null;
 }
 
 const WORDS: Record<'idle' | 'walk' | 'run' | 'strike', string[]> = {
@@ -47,6 +50,8 @@ export function pickClips(names: string[]): Clips {
     cast: exact('cast'),
     dodge: exact('dodge'),
     flinch: exact('flinch'),
+    die: [exact('die'), exact('die2')].filter((c): c is string => !!c),
+    roar: exact('roar'),
   };
   // Whatever is missing borrows the nearest thing there is: a run from the walk, a walk from the
   // run, and a model with one clip of any name uses it for moving.

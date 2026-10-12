@@ -2,12 +2,14 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useRef, useState } from 'react';
 import * as THREE from 'three';
 import { FOE_WINDUP_SEC, HERD_RETURN_SEC, KING_RETURN_SEC } from '../data/hunt';
-import type { Foe, HerdEvent } from './herd';
-import { beastPose, hoverLift, LUNGE_SEC } from './beastMotion';
+import { ALERT_SEC, type Foe, type HerdEvent } from './herd';
+import { alerted, beastPose, DIE_SEC, FLINCH_SEC, hoverLift, LUNGE_SEC, rigAct, strikeClip } from './beastMotion';
+import { playSfx } from '../audio/engine';
 import { NO_INK_LAYER } from './InkPass';
 import { monsterModelFor } from './playerModel';
 import { portraitTexture } from './portraits';
-import { playFor, useRiggedModel } from './riggedModel';
+import { feedBend, playFor, playOnce, useRiggedModel } from './riggedModel';
+import { BODY_PLAN } from './bodyBend';
 import { FLOAT_SEC, sizeOf, type Float, type HuntField } from './hunting';
 import type { Walker } from './walker';
 
@@ -25,6 +27,8 @@ import type { Walker } from './walker';
 
 /** How long a monster takes to fall and fade when it dies. */
 const FALL_SEC = 1.2;
+/** One that falls by its own clip: the fall, a moment lying there, and the fade. */
+const RIG_FALL_SEC = DIE_SEC + 1.2;
 
 const FLOAT_COLOUR: Record<Float['kind'], string> = {
   dealt: '#fff4d6',
@@ -65,6 +69,9 @@ function FoeFigure({ foe, walker, targeted, ramp }: { foe: Foe; walker: Walker; 
   const card = useRef<THREE.Mesh>(null);
   const ring = useRef<THREE.Mesh>(null);
   const mark = useRef<THREE.Mesh>(null);
+  // How long it takes to go when it dies: longer for a model that falls by its own clip, which
+  // says so (BeastModel), and lies where it fell rather than sinking.
+  const fall = useRef({ sec: FALL_SEC, byClip: false });
   const bar = useRef<THREE.Group>(null);
   const fill = useRef<THREE.Mesh>(null);
   const flash = useRef(0);
@@ -82,11 +89,12 @@ function FoeFigure({ foe, walker, targeted, ramp }: { foe: Foe; walker: Walker; 
     if (!modelled && g.layers.mask !== 1 << NO_INK_LAYER) g.traverse((o) => o.layers.set(NO_INK_LAYER));
     const back = foe.king ? KING_RETURN_SEC : HERD_RETURN_SEC;
     // Dead: falling and fading for a moment, then gone until something returns.
-    const falling = foe.mode === 'dead' ? Math.max(0, foe.timer - (back - FALL_SEC)) / FALL_SEC : 1;
+    const span = modelled ? fall.current.sec : FALL_SEC;
+    const falling = foe.mode === 'dead' ? Math.max(0, foe.timer - (back - span)) / span : 1;
     g.visible = foe.mode !== 'dead' || falling > 0;
     if (!g.visible) return;
     const y = walker.rough(foe.x, foe.z);
-    g.position.set(foe.x, y - (1 - falling) * size.height * 0.5, foe.z);
+    g.position.set(foe.x, y - (modelled && fall.current.byClip ? 0 : (1 - falling) * size.height * 0.5), foe.z);
     // Turned to face the camera, upright: a cut-out, not a sprite that tips over. (A model inside
     // turns back to face where it is going; the health bar keeps facing you.)
     g.rotation.y = Math.atan2(camera.position.x - foe.x, camera.position.z - foe.z);
@@ -117,7 +125,7 @@ function FoeFigure({ foe, walker, targeted, ramp }: { foe: Foe; walker: Walker; 
   return (
     <group ref={group}>
       {modelled ? (
-        <BeastModel url={url} foe={foe} height={size.height} ramp={ramp} turnedBy={group} onFail={() => setFailed(true)} />
+        <BeastModel url={url} foe={foe} height={size.height} ramp={ramp} turnedBy={group} onFallsByClip={() => (fall.current = { sec: RIG_FALL_SEC, byClip: true })} onFail={() => setFailed(true)} />
       ) : (
         <mesh ref={card} position={[0, size.height / 2, 0]}>
           <planeGeometry args={[size.height, size.height]} />
@@ -151,24 +159,30 @@ function FoeFigure({ foe, walker, targeted, ramp }: { foe: Foe; walker: Walker; 
 }
 
 /**
- * A monster drawn from its model: facing where it goes, breathing, striding, rearing back and
- * lunging, flashing red when struck, and toppling and fading when it dies (beastMotion.ts). A
- * rigged one plays its own clips for walking and striking and takes only the lunge and the fall.
+ * A monster drawn from its model: facing where it goes, breathing, striding, rearing up to roar when
+ * it first sees you, rearing back and lunging, flashing red when struck, and toppling and fading
+ * when it dies (beastMotion.ts). A rigged one plays its own clips instead (walking, its roar, its
+ * blow, a flinch, its fall) and takes only the lunge from here. The roar is heard.
  */
-function BeastModel({ url, foe, height, ramp, turnedBy, onFail }: {
+function BeastModel({ url, foe, height, ramp, turnedBy, onFallsByClip, onFail }: {
   url: string;
   foe: Foe;
   height: number;
   ramp: THREE.Texture;
+  /** Says it falls by its own clip, which takes longer than a topple. */
+  onFallsByClip: () => void;
   /** The group that turns the whole figure to the camera, which this turns back. */
   turnedBy: React.RefObject<THREE.Group | null>;
   onFail: () => void;
 }) {
-  const loaded = useRiggedModel(url, ramp, undefined, onFail, height);
+  const loaded = useRiggedModel(url, ramp, undefined, onFail, height, BODY_PLAN[foe.monsterId]);
   const turn = useRef<THREE.Group>(null);
   const pose = useRef<THREE.Group>(null);
   const playing = useRef<string | null>(null);
-  const track = useRef({ x: foe.x, z: foe.z, mode: foe.mode, age: 0, t: Math.random() * 10, flash: 0, hp: foe.hp });
+  const started = useRef('');
+  // `from` is the mode before this one; `blows` and `hits` count, so each blow and flinch starts its
+  // clip afresh; `struck` is when it was last hit.
+  const track = useRef({ x: foe.x, z: foe.z, mode: foe.mode, from: null as Foe['mode'] | null, age: 0, t: Math.random() * 10, flash: 0, hp: foe.hp, blows: 0, hits: 0, struck: -10 });
   // Every material in it, its ink included, for the flash of a blow and the fade of a death:
   // gathered from the model the first frame it is there.
   const materials = useRef<{ of: THREE.Object3D | null; list: THREE.Material[] }>({ of: null, list: [] });
@@ -179,25 +193,52 @@ function BeastModel({ url, foe, height, ramp, turnedBy, onFail }: {
     const speed = dt > 0 ? Math.hypot(foe.x - k.x, foe.z - k.z) / dt : 0;
     k.x = foe.x;
     k.z = foe.z;
-    k.age = foe.mode === k.mode ? k.age + dt : 0;
+    if (foe.mode !== k.mode) {
+      k.from = k.mode;
+      k.age = 0;
+      if (foe.mode === 'windup') k.blows++;
+    } else k.age += dt;
     k.mode = foe.mode;
     k.t += dt;
-    if (foe.hp < k.hp) k.flash = 0.15;
+    if (foe.hp < k.hp) {
+      k.flash = 0.15;
+      k.hits++;
+      k.struck = k.t;
+    }
+    const alert = alerted(foe.mode, k.from, k.age);
+    // Heard as it rears: lower for a bigger beast.
+    if (alert && k.age === 0) playSfx('roar', Math.max(0.55, Math.min(1.3, 2.2 / Math.max(1, height))));
     k.hp = foe.hp;
     k.flash = Math.max(0, k.flash - dt);
 
     const back = foe.king ? KING_RETURN_SEC : HERD_RETURN_SEC;
     const falling = foe.mode === 'dead' ? Math.max(0, foe.timer - (back - FALL_SEC)) / FALL_SEC : 1;
     const windup = foe.mode === 'windup' ? 1 - Math.max(0, foe.timer) / FOE_WINDUP_SEC : 0;
-    const p = beastPose({ mode: foe.mode, age: k.age, speed, windup, falling, t: k.t, height });
+    const p = beastPose({ mode: foe.mode, age: k.age, speed, windup, falling, t: k.t, height, alert });
     const rigged = !!loaded?.clips.walk;
+    const act = rigged ? rigAct({ mode: foe.mode, age: k.age, alert, struckAgo: k.t - k.struck }) : null;
+    const clips = loaded?.clips;
+    const once =
+      !clips || !act
+        ? null
+        : act === 'die'
+          ? { key: 'die', clip: clips.die.length ? clips.die[foe.uid % clips.die.length] : null, sec: DIE_SEC }
+          : act === 'strike'
+            ? { key: `strike:${k.blows}`, clip: strikeClip(clips, foe.monsterId, !!foe.king), sec: FOE_WINDUP_SEC + LUNGE_SEC }
+            : act === 'roar'
+              ? { key: `roar:${k.blows}:${k.hits}`, clip: clips.roar, sec: ALERT_SEC }
+              : { key: `flinch:${k.hits}`, clip: clips.flinch, sec: FLINCH_SEC };
+    // One that falls by its own clip lies where it fell a moment, then fades; one without topples.
+    const fallsByClip = foe.mode === 'dead' && !!once?.clip;
+    if (loaded && rigged && clips?.die.length) onFallsByClip();
+    const fade = fallsByClip ? 1 - Math.max(0, Math.min(1, (back - foe.timer - DIE_SEC - 0.5) / 0.7)) : falling;
 
     if (turn.current) turn.current.rotation.y = foe.facing - (turnedBy.current?.rotation.y ?? 0);
     const g = pose.current;
     if (g) {
       // A rigged figure's own clips stride and breathe; the game adds only the lunge and the fall.
       g.position.set(0, (rigged ? 0 : p.bob) + (foe.mode === 'dead' ? 0 : hoverLift(foe.monsterId, height, k.t)), p.lean);
-      g.rotation.set(rigged ? 0 : p.pitch, 0, (rigged ? 0 : p.roll) + p.tip);
+      g.rotation.set(rigged ? 0 : p.pitch, 0, (rigged ? 0 : p.roll) + (fallsByClip ? 0 : p.tip));
       const sq = rigged ? 1 : p.squash;
       g.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
     }
@@ -213,13 +254,15 @@ function BeastModel({ url, foe, height, ramp, turnedBy, onFail }: {
       materials.current = { of: loaded.root, list };
     }
     for (const m of materials.current.list) {
-      m.opacity = falling;
+      m.opacity = fade;
       const lit = m as THREE.MeshToonMaterial;
       if (lit.emissive) lit.emissive.setRGB(k.flash > 0 ? 0.6 : 0, 0, 0);
     }
+    // A dead beast's body goes still as it falls.
+    feedBend(loaded, foe.mode === 'dead' ? 0 : speed, foe.mode === 'dead' ? 0 : dt);
     if (loaded && rigged) {
-      const striking = foe.mode === 'windup' || (foe.mode === 'recover' && k.age < LUNGE_SEC);
-      playFor(loaded, playing, foe.mode === 'dead' ? 0 : speed, striking, dt);
+      if (once?.clip) playOnce(loaded, playing, started, once.key, once.clip, once.sec, dt);
+      else playFor(loaded, playing, foe.mode === 'dead' ? 0 : speed, act === 'strike', dt);
     }
   });
 

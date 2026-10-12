@@ -5,6 +5,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { hullMaterial } from './kit';
 import { clipFor, clipForMove, fitToHeight, outlinedTriangles, pickClips, type Clips } from './playerModel';
 import type { Move } from './moves';
+import { bendMaterial, type BendUniforms, type BodyPlan } from './bodyBend';
 
 /**
  * A rigged 3D model in the walk (docs/SPEC.md (M19), M19.7; the rules are playerModel.ts): the
@@ -18,6 +19,8 @@ export interface Loaded {
   mixer: THREE.AnimationMixer;
   actions: Record<string, THREE.AnimationAction>;
   clips: Clips;
+  /** For a beast with no bones that bends as it moves (bodyBend.ts): its clock and gait, to feed. */
+  bend: BendUniforms | null;
 }
 
 /**
@@ -26,7 +29,7 @@ export interface Loaded {
  * the player (ModelFigure), the cast (CastFigure) and the beasts of the hunt (HuntScene), each at
  * its own `height`.
  */
-export function useRiggedModel(url: string, ramp: THREE.Texture, onReady: (() => void) | undefined, onFail: () => void, height = 2.35): Loaded | null {
+export function useRiggedModel(url: string, ramp: THREE.Texture, onReady: (() => void) | undefined, onFail: () => void, height = 2.35, plan?: BodyPlan): Loaded | null {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   // The caller's callbacks are usually new functions each render; kept here so a redraw does not
   // start the download over (it did, endlessly, and the model never arrived).
@@ -51,11 +54,29 @@ export function useRiggedModel(url: string, ramp: THREE.Texture, onReady: (() =>
         root.scale.setScalar(fit.scale);
         root.position.y = fit.lift;
         const ink = hullMaterial(0.012 / fit.scale, 0.035);
+        // A beast without bones bends by its kind of body, measured on its own shape.
+        let bend: BendUniforms | null = null;
+        if (plan) {
+          const lo = new THREE.Vector3(Infinity, Infinity, Infinity);
+          const hi = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+          root.traverse((o) => {
+            const mesh = o as THREE.Mesh;
+            if (!mesh.isMesh || (mesh as THREE.SkinnedMesh).isSkinnedMesh) return;
+            mesh.geometry.computeBoundingBox();
+            lo.min(mesh.geometry.boundingBox!.min);
+            hi.max(mesh.geometry.boundingBox!.max);
+          });
+          if (Number.isFinite(lo.x)) {
+            bend = { uBendTime: { value: Math.random() * 10 }, uGait: { value: 0 }, uLo: { value: lo }, uSize: { value: hi.clone().sub(lo) } };
+            bendMaterial(ink, plan, bend);
+          }
+        }
         root.traverse((o) => {
           const mesh = o as THREE.Mesh;
           if (!mesh.isMesh) return;
           const old = mesh.material as THREE.MeshStandardMaterial;
           mesh.material = new THREE.MeshToonMaterial({ map: old.map ?? null, color: old.color ?? new THREE.Color('#ffffff'), gradientMap: ramp, transparent: old.transparent, alphaTest: old.alphaTest });
+          if (bend && plan) bendMaterial(mesh.material, plan, bend);
           // A skinned mesh's outline is skinned to the same skeleton, so it bends with it.
           const skinned = mesh as THREE.SkinnedMesh;
           // Only the big parts are outlined (outlinedTriangles): the eyes and lips are not.
@@ -80,7 +101,7 @@ export function useRiggedModel(url: string, ramp: THREE.Texture, onReady: (() =>
         });
         const mixer = new THREE.AnimationMixer(root);
         const actions = Object.fromEntries(gltf.animations.map((c) => [c.name, mixer.clipAction(c)]));
-        setLoaded({ root, mixer, actions, clips: pickClips(gltf.animations.map((c) => c.name)) });
+        setLoaded({ root, mixer, actions, clips: pickClips(gltf.animations.map((c) => c.name)), bend });
         ready.current?.();
       },
       undefined,
@@ -91,7 +112,7 @@ export function useRiggedModel(url: string, ramp: THREE.Texture, onReady: (() =>
     return () => {
       alive = false;
     };
-  }, [url, ramp, height]);
+  }, [url, ramp, height, plan]);
   return loaded;
 }
 
@@ -119,6 +140,26 @@ export function playMove(loaded: Loaded, playing: { current: string | null }, se
   return true;
 }
 
+/**
+ * Plays a clip once over `seconds`, from its start whenever `key` changes (a new blow, a new fall),
+ * holding its last pose when done; the caller goes back to playFor when it no longer wants it.
+ */
+export function playOnce(loaded: Loaded, playing: { current: string | null }, started: { current: string }, key: string, clip: string, seconds: number, dt: number) {
+  const action = loaded.actions[clip];
+  if (started.current !== key) {
+    started.current = key;
+    const prev = playing.current && playing.current !== clip ? loaded.actions[playing.current] : null;
+    action.reset();
+    action.setLoop(THREE.LoopOnce, 1);
+    action.clampWhenFinished = true;
+    action.fadeIn(0.1).play();
+    prev?.fadeOut(0.1);
+    playing.current = clip;
+    action.setEffectiveTimeScale(action.getClip().duration / seconds);
+  }
+  loaded.mixer.update(dt);
+}
+
 /** Plays the clip for how fast the figure is moving, easing from the last one. */
 export function playFor(loaded: Loaded, playing: { current: string | null }, speed: number, striking: boolean, dt: number) {
   const { clip, rate } = clipFor(loaded.clips, speed, striking);
@@ -131,4 +172,13 @@ export function playFor(loaded: Loaded, playing: { current: string | null }, spe
   }
   if (clip) loaded.actions[clip].setEffectiveTimeScale(rate);
   loaded.mixer.update(dt);
+}
+
+/** Moves a bending beast's body on (bodyBend.ts): its clock, and its gait eased toward how fast it goes. */
+export function feedBend(loaded: Loaded | null, speed: number, dt: number) {
+  const b = loaded?.bend;
+  if (!b) return;
+  b.uBendTime.value += dt;
+  const want = Math.min(1, speed / 5);
+  b.uGait.value += (want - b.uGait.value) * Math.min(1, dt * 4);
 }

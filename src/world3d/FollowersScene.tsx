@@ -9,7 +9,8 @@ import { beastIconTexture } from './portraits';
 import { NO_INK_LAYER } from './InkPass';
 import { bodyMaterial, inkMaterial } from './kit';
 import { beastModelFor, castModelFor } from './playerModel';
-import { playFor, useRiggedModel } from './riggedModel';
+import { feedBend, playFor, useRiggedModel } from './riggedModel';
+import { BODY_PLAN, type BodyPlan } from './bodyBend';
 import type { Walker } from './walker';
 
 /**
@@ -135,14 +136,14 @@ function BeastFollower({ follower, live, ramp }: { follower: Follower; live: Liv
   const [failed, setFailed] = useState(false);
   const height = followHeight(follower);
   return url && !failed ? (
-    <ModelBeast url={url} height={height} live={live} ramp={ramp} onFail={() => setFailed(true)} />
+    <ModelBeast url={url} plan={follower.species ? BODY_PLAN[follower.species] : undefined} height={height} live={live} ramp={ramp} onFail={() => setFailed(true)} />
   ) : (
     <CardBeast species={follower.species ?? '?'} icon={follower.icon ?? '?'} height={height} />
   );
 }
 
-function ModelBeast({ url, height, live, ramp, onFail }: { url: string; height: number; live: LiveOf; ramp: THREE.Texture; onFail: () => void }) {
-  const loaded = useRiggedModel(url, ramp, undefined, onFail, height);
+function ModelBeast({ url, plan, height, live, ramp, onFail }: { url: string; plan?: BodyPlan; height: number; live: LiveOf; ramp: THREE.Texture; onFail: () => void }) {
+  const loaded = useRiggedModel(url, ramp, undefined, onFail, height, plan);
   const pose = useRef<THREE.Group>(null);
   const playing = useRef<string | null>(null);
   useFrame((_, dt) => {
@@ -152,6 +153,7 @@ function ModelBeast({ url, height, live, ramp, onFail }: { url: string; height: 
       playFor(loaded, playing, l.moving ? l.speed : 0, false, dt);
       return;
     }
+    feedBend(loaded, l.moving ? l.speed : 0, dt);
     const p = beastPose({ mode: 'roam', age: 0, speed: l.moving ? l.speed : 0, windup: 0, falling: 1, t: l.phase, height });
     const g = pose.current;
     if (!g) return;

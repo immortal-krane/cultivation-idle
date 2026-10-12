@@ -53,6 +53,12 @@ export interface Herd {
 /** What happened this step that somebody else must act on. */
 export type HerdEvent = { kind: 'swing'; uid: number; monsterId: string; lands: boolean; raider?: number };
 
+/**
+ * How long a creature that has just seen you stands its ground, facing you, before it comes: a roar
+ * (HuntScene), and a moment to see it coming. One you strike first comes at once.
+ */
+export const ALERT_SEC = 0.8;
+
 const ROAM_SPEED = 1.4;
 const CHASE_SPEED = 3.9;
 const FLEE_SPEED = 4.6;
@@ -133,6 +139,10 @@ export function wound(f: Foe, amount: number): void {
     f.timer = f.king ? KING_RETURN_SEC : HERD_RETURN_SEC;
   } else if (f.mode === 'roam' || f.mode === 'flee' || f.mode === 'home') {
     f.mode = 'chase';
+    f.timer = 0;
+  } else if (f.mode === 'chase') {
+    // Struck while it stood roaring: it comes now.
+    f.timer = Math.min(f.timer, 0);
   }
 }
 
@@ -169,6 +179,8 @@ export function tickHerd(h: Herd, dt: number, me: { x: number; z: number } | nul
       case 'roam': {
         if (me && hunts && toMe < AGGRO_RADIUS && Math.hypot(me.x - h.x, me.z - h.z) < reach + 12) {
           f.mode = 'chase';
+          f.timer = ALERT_SEC;
+          f.facing = Math.atan2(me.x - f.x, me.z - f.z);
           break;
         }
         if (me && !hunts && toMe < 7) {
@@ -185,6 +197,7 @@ export function tickHerd(h: Herd, dt: number, me: { x: number; z: number } | nul
       case 'flee': {
         if (!me || toMe > 12 || f.provoked) {
           f.mode = f.provoked ? 'chase' : 'roam';
+          f.timer = 0;
           break;
         }
         // Away from you, but not out of its ground.
@@ -197,6 +210,11 @@ export function tickHerd(h: Herd, dt: number, me: { x: number; z: number } | nul
       case 'chase': {
         if (!me || toMe > LOSE_SIGHT || fromHome > LEASH) {
           f.mode = 'home';
+          break;
+        }
+        // Standing its ground a moment, roaring, having just seen you.
+        if (f.timer > 0) {
+          f.facing = Math.atan2(me.x - f.x, me.z - f.z);
           break;
         }
         if (toMe <= FOE_REACH - 0.3) {
