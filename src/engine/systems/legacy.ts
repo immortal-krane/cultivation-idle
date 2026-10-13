@@ -168,6 +168,9 @@ export function rebirthState(old: GameState): GameState | null {
     },
   };
 
+  // A title is earned by an achievement, and achievements outlive a life: so does the title worn.
+  next.player.title = old.player.title;
+
   const retention = perkRank(old, 'skillRetention') * 0.05;
   for (const key of Object.keys(next.skills) as (keyof GameState['skills'])[]) {
     next.skills[key].xp = (old.skills[key]?.xp ?? 0) * retention;

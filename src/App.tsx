@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { MONSTERS, PATHS } from './data/combat';
 import { DAOS } from './data/daos';
 import { DUNGEON_BY_ID } from './data/dungeons';
@@ -17,7 +17,7 @@ import './ui/layout.css';
 import { AbodePage } from './ui/pages/AbodePage';
 import { PathGlyph, SkillGlyph, PageGlyph } from './ui/art/Art';
 import { BRAND_HAN, CHRONICLE_HAN, NAV_GROUP_HAN } from './ui/han';
-import { PageKeyContext } from './ui/pageKey';
+import { OpenGuideContext, PageKeyContext } from './ui/pageKey';
 import { FxLayer } from './ui/fx/FxLayer';
 import { PowerTag } from './ui/Power';
 import { duelPower } from './engine/systems/power';
@@ -101,7 +101,7 @@ export type Page =
   | { id: 'bank' }
   | { id: 'character' }
   | { id: 'legal' }
-  | { id: 'guide' }
+  | { id: 'guide'; open?: string }
   | { id: 'settings' };
 
 /**
@@ -127,6 +127,8 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
     if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') Object.assign(window, { __game: game });
   }, [game]);
   const [page, setPage] = useState<Page>({ id: 'cultivation' });
+  // A page's Guide button: the Guide, at that page's own section.
+  const openGuide = useCallback((key: string) => setPage({ id: 'guide', open: key }), []);
 
   // Phone drawer and Chronicle sheet (only visible on narrow screens).
   const [navOpen, setNavOpen] = useState(false);
@@ -393,6 +395,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         {/* One paragraph, the first time you stand here, saying what this page is for. */}
         <PageIntro pageKey={pageKey(page)} />
         {/* Keyed on the page, so arriving somewhere replays the entrance below. See .page-enter. */}
+        <OpenGuideContext value={openGuide}>
         <PageKeyContext value={pageKey(page)}>
         <div key={pageKey(page)} className="page-enter">
         {/* A tribulation faced in person is met out in the walk: the World page opens under the storm. */}
@@ -419,11 +422,12 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         {page.id === 'techniques' && <TechniquesPage />}
         {page.id === 'bank' && <BankPage />}
         {page.id === 'character' && <CharacterPage />}
-        {page.id === 'guide' && <GuidePage />}
+        {page.id === 'guide' && <GuidePage open={page.open} />}
         {page.id === 'legal' && <LegalPage />}
         {page.id === 'settings' && <SettingsPage />}
         </div>
         </PageKeyContext>
+        </OpenGuideContext>
       </main>
 
       {/* Focusable, because it scrolls: once the chronicle is longer than the screen, a keyboard

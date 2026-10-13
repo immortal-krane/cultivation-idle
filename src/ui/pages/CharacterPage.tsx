@@ -15,6 +15,7 @@ import { describeModifier, duration, fmt, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import { Portrait } from '../art/Portrait';
 import { GENDER_INFO } from '../../data/pronouns';
+import { earnedTitles, titleName, TITLES, wornTitle } from '../../data/titles';
 import { opportunityBonusPct, senseTier, soulDefenceFromSense } from '../../data/sense';
 import { potency, PURGE_CULTIVATION_LOSS_PCT, PURGE_PURITY_COST } from '../../data/resistance';
 import { purgeBlocker, purgeCost, resistedPills } from '../../engine/systems/resistance';
@@ -40,13 +41,20 @@ export function CharacterPage() {
   const [focus, setFocus] = useState<ModifierKey | null>(null);
   const physique = PHYSIQUES.find((x) => x.id === p.physique);
   const activeMods = (Object.keys(mods) as ModifierKey[]).filter((k) => mods[k] !== 0);
+  const titles = earnedTitles(s);
+  const worn = wornTitle(s);
 
   return (
     <div>
       <PageHeader
         icon={<Portrait player gender={p.gender} seed={p.name} element={MANUALS[p.manual]?.element ?? null} alignment={alignmentOf(p.karma)} path={p.activePath} size={48} />}
         title={p.name}
-        subtitle={`${p.gender ? `${GENDER_INFO[p.gender].icon} ${GENDER_INFO[p.gender].name} · ` : ''}${realmStageName(p.realm, p.stage)}`}
+        subtitle={
+          <>
+            {worn && <span className="gold">the {worn} · </span>}
+            {`${p.gender ? `${GENDER_INFO[p.gender].icon} ${GENDER_INFO[p.gender].name} · ` : ''}${realmStageName(p.realm, p.stage)}`}
+          </>
+        }
       />
 
       <section className={`panel col mb-4 ${p.gender ? '' : 'gender-prompt'}`}>
@@ -61,6 +69,31 @@ export function CharacterPage() {
           </div>
         </div>
         {!p.gender && <span className="muted text-sm">Your cultivator was created before genders existed. Pick one, it sets your portrait and how the world speaks of you.</span>}
+      </section>
+
+      <section className="panel col mb-4">
+        <div className="spread wrap">
+          <h3>Title</h3>
+          <span className="faint text-sm">
+            {titles.length} of {TITLES.length} earned
+          </span>
+        </div>
+        {titles.length ? (
+          <label className="row wrap">
+            <span className="muted">Known as</span>
+            <select aria-label="Your title" value={worn ? (p.title ?? '') : ''} onChange={(e) => game.setTitle(e.target.value || null)}>
+              <option value="">No title</option>
+              {titles.map((t) => (
+                <option key={t.id} value={t.id}>
+                  the {titleName(t.id, p.gender)} ({t.achievement.name})
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <span className="muted text-sm">No title yet. Titles are earned by deeds worth being known by; the Achievements page shows which.</span>
+        )}
+        <span className="faint text-xs">Worn under your name, in a fight and on the Martial Stage, and some of the people you walk past will know you by it. It changes nothing else.</span>
       </section>
 
       <div className="two-col">

@@ -2,4 +2,7 @@
 # The community's short link: ascendantdao.com/discord (src/data/links.ts). Before the app shell, as
 # the first rule that matches wins.
 /discord  https://discord.gg/MGAFPWNq7Q  302
+# The wiki's Systems page became the pages by sidebar group (src/wiki/byPage.tsx); most of it is Cultivation.
+/wiki/systems/  /wiki/cultivation/  301
+/wiki/systems  /wiki/cultivation/  301
 /*  /index.html  200

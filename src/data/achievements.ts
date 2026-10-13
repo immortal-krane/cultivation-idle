@@ -6,10 +6,12 @@ import { HUNTING_GROUNDS } from './hunt';
 import { REALMS } from './realms';
 import type { SkillId } from './types';
 import { realmTitle } from '../data/realms';
+import { HALLS, MAX_HALL_LEVEL, REPUTATION_TIERS } from './ownSect';
+import { SECT_RANKS } from './sects';
 
 // Achievements. See docs/SPEC.md (M7) §3.
 
-export type AchievementCategory = 'cultivation' | 'dao' | 'combat' | 'artisan' | 'abode' | 'fortune' | 'legacy';
+export type AchievementCategory = 'cultivation' | 'dao' | 'combat' | 'artisan' | 'abode' | 'sect' | 'fortune' | 'legacy';
 
 export const ACHIEVEMENT_CATEGORIES: { id: AchievementCategory; name: string; icon: string }[] = [
   { id: 'cultivation', name: 'Cultivation', icon: '🧘' },
@@ -17,6 +19,7 @@ export const ACHIEVEMENT_CATEGORIES: { id: AchievementCategory; name: string; ic
   { id: 'combat', name: 'Combat', icon: '⚔️' },
   { id: 'artisan', name: 'Artisan', icon: '⚒️' },
   { id: 'abode', name: 'Abode & Companions', icon: '🏡' },
+  { id: 'sect', name: 'Your Sect', icon: '⛰️' },
   { id: 'fortune', name: 'Fortune & Karma', icon: '🍀' },
   { id: 'legacy', name: 'Legacy', icon: '♾️' },
 ];
@@ -30,6 +33,11 @@ export interface AchievementDef {
   imprints: number;
   /** Current value and target; unlocked when value ≥ target. */
   progress: (s: GameState) => [number, number];
+  /**
+   * The title it earns (data/titles.ts), worn beside your name: one name, or one for a man and one
+   * for a woman. Most achievements earn none; a title is for a deed worth being known by.
+   */
+  title?: string | [string, string];
 }
 
 const stat = (s: GameState, key: string) => s.stats[key] ?? 0;
@@ -40,26 +48,47 @@ const skillLevels = (s: GameState) =>
   (Object.keys(s.skills) as SkillId[]).map((k) => levelFromXp(s.skills[k].xp, REALMS[s.player.realm].skillCap));
 const highestRealm = (s: GameState) => Math.max(s.player.realm, s.legacy.highestRealm);
 const daoLevels = (s: GameState) => Object.values(s.daos).map((d) => d.level);
+const hallLevels = (s: GameState) => Object.values(s.ownSect.halls).reduce((sum, n) => sum + n, 0);
+const allies = (s: GameState) => Object.values(s.ownSect.relations ?? {}).filter((r) => r.pact === 'ally').length;
+const GRAND_ELDER = SECT_RANKS.findIndex((r) => r.name === 'Grand Elder');
+/** Every hall of your sect at its full height. */
+const ALL_HALLS = HALLS.length * MAX_HALL_LEVEL;
 
 function a(
   id: string, name: string, icon: string, category: AchievementCategory, imprints: number, description: string,
-  progress: (s: GameState) => [number, number],
+  progress: (s: GameState) => [number, number], title?: AchievementDef['title'],
 ): AchievementDef {
-  return { id, name, icon, category, imprints, description, progress };
+  return { id, name, icon, category, imprints, description, progress, ...(title ? { title } : {}) };
 }
 
-const statA = (id: string, name: string, icon: string, category: AchievementCategory, imprints: number, description: string, key: string, target: number) =>
-  a(id, name, icon, category, imprints, description, (s) => [stat(s, key), target]);
+const statA = (id: string, name: string, icon: string, category: AchievementCategory, imprints: number, description: string, key: string, target: number, title?: AchievementDef['title']) =>
+  a(id, name, icon, category, imprints, description, (s) => [stat(s, key), target], title);
 
-const realmA = (id: string, realm: number, imprints: number, icon: string) =>
-  a(id, realmTitle(realm), icon, 'cultivation', imprints, `Reach ${realmTitle(realm)} in any life.`, (s) => [highestRealm(s) >= realm ? 1 : 0, 1]);
+const realmA = (id: string, realm: number, imprints: number, icon: string, title?: AchievementDef['title']) =>
+  a(id, realmTitle(realm), icon, 'cultivation', imprints, `Reach ${realmTitle(realm)} in any life.`, (s) => [highestRealm(s) >= realm ? 1 : 0, 1], title);
 
-export const ACHIEVEMENTS: AchievementDef[] = [
+
+const LIST: AchievementDef[] = [
   // Cultivation
   realmA('realmQi', 1, 2, '🌬️'),
   realmA('realmFoundation', 2, 4, '🏛️'),
   realmA('realmCore', 3, 8, '🌕'),
   realmA('realmNascent', 4, 15, '👶'),
+  // The higher realms. Small beside what a life that climbs them earns (REALM_IMPRINTS), which is
+  // the point: these mark the climb, they do not pay for it.
+  realmA('realmSevering', 5, 20, '✂️'),
+  realmA('realmVoid', 6, 22, '🌫️'),
+  realmA('realmIntegration', 7, 25, '🫀'),
+  realmA('realmAscension', 8, 28, '🪽'),
+  realmA('realmEarthImmortal', 9, 32, '⛰️'),
+  realmA('realmHeavenImmortal', 10, 36, '☁️'),
+  realmA('realmTrueImmortal', 11, 40, '🌟'),
+  realmA('realmGoldenImmortal', 12, 45, '🏵️'),
+  realmA('realmImmortalLord', 13, 50, '👑'),
+  realmA('realmImmortalKing', 14, 55, '🐉'),
+  realmA('realmImmortalEmperor', 15, 60, '🌞'),
+  realmA('realmImmortalVenerate', 16, 65, '🪷'),
+  realmA('realmDaoAncestor', 17, 80, '☯️'),
   a('heavenlyFoundation', 'Heavenly Dao Foundation', '🏵️', 'cultivation', 6, 'Establish a Heavenly Dao Foundation.', (s) => [s.player.foundationGrade === 'heavenly' ? 1 : 0, 1]),
   a('flawlessCore', 'Flawless', '💛', 'cultivation', 10, 'Condense a Flawless Golden Core.', (s) => [s.player.coreGrade === 'flawless' ? 1 : 0, 1]),
   statA('cycles1k', 'Turning the Wheel', '🌀', 'cultivation', 2, 'Complete 1,000 qi cycles.', 'cycles', 1000),
@@ -70,6 +99,10 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   statA('fourGates', 'Half of Heaven', '⛩️', 'cultivation', 8, 'Breach 4 Heavenly Gates.', 'gatesOpened', 4),
   statA('tribulation', 'Struck by Heaven', '🌩️', 'cultivation', 5, 'Survive a heavenly tribulation.', 'tribulationsSurvived', 1),
   a('lightningBody', 'Lightning-Tempered', '⚡', 'cultivation', 5, 'Reach 10 stacks of Lightning Refinement.', (s) => [s.player.lightningRefinement, 10]),
+  statA('boltsInPerson', 'Dancing with Lightning', '🌩️', 'cultivation', 6, 'Live through 100 tribulation bolts out in the world, on your own feet.', 'boltsSurvived', 100),
+  // Seclusion settles the heart (HEART_SETTLE_PER_DAY) toward 100 but never quite to it.
+  a('stillHeart', 'Still Heart', '🪷', 'cultivation', 5, 'Settle your Dao Heart to 95.', (s) => [Math.floor(s.player.daoHeart), 95]),
+  a('heartDemons', 'Heart-Demon Queller', '👹', 'cultivation', 5, 'Overcome 5 heart demons.', (s) => [s.heartDemon.trials - s.heartDemon.failures, 5]),
 
   // Dao
   a('daoInitiate', 'Glimpse of the Dao', '☯️', 'dao', 2, 'Reach Dao level 3.', (s) => [Math.max(0, ...daoLevels(s)), 3]),
@@ -89,6 +122,11 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   statA('tournament', 'Champion of the Sect', '🏆', 'combat', 3, 'Win a sect tournament.', 'tournamentsWon', 1),
   statA('secretRealmClear', 'Heir of the Ancients', '🌌', 'combat', 5, 'Clear a secret realm to its final floor.', 'secretRealmClears', 1),
   statA('inheritance', 'Worthy Successor', '📿', 'combat', 5, 'Win an inheritance trial.', 'inheritancesWon', 1),
+  statA('innerChampion', 'Inner Champion', '🥈', 'combat', 4, 'Win an Inner Tournament.', 'innerTournamentsWon', 1),
+  statA('elderChampion', 'Peerless', '🥇', 'combat', 8, 'Win an Elder Tournament, final bout and all.', 'elderTournamentsWon', 1),
+  statA('duels10', 'Crossed Blades', '🤺', 'combat', 2, 'Win 10 duels, on the Martial Stage or against an elder.', 'duelsWon', 10),
+  statA('duels50', 'Duelist', '⚔️', 'combat', 5, 'Win 50 duels.', 'duelsWon', 50),
+  statA('secretRealms10', 'At Home in the Ruins', '🏛️', 'combat', 6, 'Clear secret realms to their final floor 10 times.', 'secretRealmClears', 10),
 
   // Artisan
   a('skill20', 'Apprentice', '🔰', 'artisan', 2, 'Reach level 20 in any skill.', (s) => [Math.max(...skillLevels(s)), 20]),
@@ -127,6 +165,25 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   statA('hunter', 'Hunter', '🏹', 'combat', 3, 'Bring down 25 monsters by hand, out in the wilds.', 'huntKills', 25),
   a('regicide', 'Regicide', '👑', 'combat', 5, 'Bring down a region’s king by hand, in its lair.', (s) => [Math.min(1, kingsHunted(s)), 1]),
   a('everyThrone', 'Every Throne Empty', '🗡️', 'combat', 12, `Bring down all ${KINGS.length} kings by hand.`, (s) => [kingsHunted(s), KINGS.length]),
+  statA('hunter250', 'Scourge of the Wilds', '🐺', 'combat', 6, 'Bring down 250 monsters by hand.', 'huntKills', 250),
+  statA('artsByHand', 'Arts in Hand', '🔥', 'combat', 3, 'Cast 100 arts by hand in the hunt.', 'artsByHand', 100),
+  statA('merchants', 'Known on the Road', '🐫', 'fortune', 3, 'Buy 20 lots from the travelling merchants.', 'merchantBuys', 20),
+
+  // Your sect (docs/SPEC.md, stage 3)
+  a('sectFounded', 'A Mountain of Your Own', '⛰️', 'sect', 5, 'Found a sect of your own.', (s) => [s.ownSect.founded ? 1 : 0, 1]),
+  a('halls10', 'Builder of Halls', '🏗️', 'sect', 4, 'Raise your sect’s halls 10 levels in all.', (s) => [hallLevels(s), 10]),
+  a('allHalls', 'The Mountain Complete', '🏯', 'sect', 10, 'Raise every hall of your sect to its full height.', (s) => [hallLevels(s), ALL_HALLS]),
+  a('fullHall', 'A Full Hall', '👥', 'sect', 6, 'Have 20 disciples in your sect at once.', (s) => [s.ownSect.disciples.length, 20]),
+  a('discipleSevering', 'A Sect of Masters', '🧘', 'sect', 5, 'Have a sect disciple reach Spirit Severing.', (s) => [Math.max(-1, ...s.ownSect.disciples.map((d) => d.realm)) >= 5 ? 1 : 0, 1]),
+  a('greatSect', 'Among the Great', '🏮', 'sect', 6, `Make your sect a ${REPUTATION_TIERS[3].name}.`, (s) => [s.ownSect.reputation, REPUTATION_TIERS[3].min]),
+  a('dominantSect', 'The Region Follows', '🌄', 'sect', 10, `Make your sect a ${REPUTATION_TIERS[4].name}.`, (s) => [s.ownSect.reputation, REPUTATION_TIERS[4].min]),
+  a('raids10', 'The Gate Holds', '🛡️', 'sect', 4, 'Turn back 10 raids on your sect.', (s) => [s.ownSect.raidsWon, 10]),
+  statA('raidersCut', 'Wall of the Mountain', '🗻', 'sect', 6, 'Cut down 50 raiders at your gate yourself.', 'raidersCut', 50),
+  statA('errands', 'Sent Out, Come Home', '📯', 'sect', 3, 'Have your disciples come back from 25 errands.', 'errandsDone', 25),
+  a('alliances', 'Sworn Allies', '🤝', 'sect', 4, 'Be allied with two of the old sects at once.', (s) => [allies(s), 2]),
+  statA('warWon', 'They Sued for Peace', '🏴', 'sect', 6, 'Win a war against one of the old sects.', 'warsWon', 1),
+  statA('graduates', 'Lineage Unbroken', '🎓', 'sect', 5, 'Send 3 of your own disciples to join your sect.', 'disciplesGraduated', 3),
+  a('grandElder', 'Grand Elder', '🧓', 'sect', 6, 'Rise to Grand Elder in one of the old sects.', (s) => [s.sect.id ? s.sect.rank : 0, GRAND_ELDER]),
 
   // Dao companions
   statA('companionsMet', 'Kindred Spirits', '🌸', 'fortune', 3, 'Meet all six wandering cultivators.', 'companionsMet', 6),
@@ -143,6 +200,71 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   a('codex100', 'Collector', '📚', 'legacy', 3, 'Discover 100 items in the codex.', (s) => [Object.keys(s.codex.items).length, 100]),
   a('codex250', 'Encyclopedist', '📜', 'legacy', 8, 'Discover 250 items in the codex.', (s) => [Object.keys(s.codex.items).length, 250]),
   a('achievements25', 'Accomplished', '🏅', 'legacy', 5, 'Unlock 25 other achievements.', (s) => [Object.keys(s.legacy.achievements).filter((k) => k !== 'achievements25').length, 25]),
+  a('achievements60', 'Storied', '📖', 'legacy', 10, 'Unlock 60 other achievements.', (s) => [Object.keys(s.legacy.achievements).filter((k) => k !== 'achievements60').length, 60]),
 ];
+
+/**
+ * The titles (data/titles.ts): which achievement earns which, read as "the …" ("the Kingslayer").
+ * For a deed worth being known by, not for every milestone. Two names: a man's, then a woman's.
+ */
+const TITLE_OF: Record<string, AchievementDef['title']> = {
+  // Cultivation
+  realmDaoAncestor: 'Ascendant',
+  flawlessCore: 'Flawless Core',
+  fourGates: 'Gatebreaker',
+  tribulation: 'Heaven-Defier',
+  lightningBody: 'Lightning-Tempered',
+  boltsInPerson: 'Lightning Dancer',
+  stillHeart: 'Still Heart',
+  heartDemons: 'Heart-Demon Queller',
+  // Dao
+  daoMaster: 'One with the Dao',
+  manyDaos: 'Walker of Myriad Paths',
+  // Combat
+  kills10k: 'Sea of Corpses',
+  aboveRealm: 'Realm-Defier',
+  dungeon50: 'Dungeon Lord',
+  worldBossGold: 'Mountain-Slayer',
+  tournament: 'Sect Champion',
+  elderChampion: 'Peerless',
+  duels50: 'Duelist',
+  secretRealmClear: 'Heir of the Ancients',
+  inheritance: 'Worthy Successor',
+  hunter: 'Hunter',
+  hunter250: 'Scourge of the Wilds',
+  regicide: 'Kingslayer',
+  everyThrone: 'Bane of Kings',
+  // Artisan
+  skill50: 'Master Artisan',
+  totalLevels: 'Jack of All Trades',
+  perfection: 'Flawless Hand',
+  // Abode & companions
+  sovereignBeast: 'Beast Sovereign',
+  puppets1k: 'Puppeteer',
+  stargazer: 'Stargazer',
+  eternalVow: 'Eternally Bound',
+  // Your sect
+  sectFounded: 'Sect Founder',
+  fullHall: ['Patriarch', 'Matriarch'],
+  allHalls: 'Master of the Mountain',
+  dominantSect: 'Sect Sovereign',
+  raidersCut: 'Wall of the Mountain',
+  warWon: 'Warlord',
+  graduates: 'Grandmaster',
+  grandElder: 'Grand Elder',
+  // Fortune & karma
+  opportunities50: 'Child of Fortune',
+  righteous: 'Righteous Paragon',
+  demonic: 'Demonic Overlord',
+  wayfarer: 'Wayfarer',
+  everyRoad: 'Walker of Every Road',
+  nothingHidden: 'Seeker of Secrets',
+  // Legacy
+  samsara: 'Wheel-Turner',
+  codex250: 'Encyclopedist',
+  achievements60: 'Storied',
+};
+
+export const ACHIEVEMENTS: AchievementDef[] = LIST.map((d) => (TITLE_OF[d.id] ? { ...d, title: TITLE_OF[d.id] } : d));
 
 export const ACHIEVEMENT_BY_ID: Record<string, AchievementDef> = Object.fromEntries(ACHIEVEMENTS.map((x) => [x.id, x]));

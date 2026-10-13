@@ -7,7 +7,8 @@ import { Modal } from '../ui/components';
 import { CandidateCard } from '../ui/pages/CompanionsPage';
 import { useGame } from '../ui/useGame';
 import type { Npc } from './people';
-import { lineFor } from './talk';
+import { lineFor, titleLineFor } from './talk';
+import { wornTitle } from '../data/titles';
 
 /**
  * Talking to somebody you walked up to (docs/SPEC.md (M19), M19.4).
@@ -26,7 +27,8 @@ export function TalkSheet({ npc, onClose, onEnter, onGo }: { npc: Npc; onClose: 
   const def = npc.castId ? COMPANION_BY_ID[npc.castId] : undefined;
   const day = Math.floor(Date.now() / 86_400_000);
   const salt = [...npc.id].reduce((a, c) => a + c.charCodeAt(0), 0);
-  const line = lineFor(npc.lines, day, salt);
+  // Somebody who is not of the cast may know you by your title, some days.
+  const line = (!def && titleLineFor(wornTitle(s), day, salt)) || lineFor(npc.lines, day, salt);
   const known = def ? isKnown(s, def.id) : true;
   const courting = isUnlocked(s, 'companions');
 

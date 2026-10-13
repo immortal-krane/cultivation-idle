@@ -1,0 +1,681 @@
+import type { ReactNode } from 'react';
+import { ABODE_LOCATIONS, ROOMS } from '../data/abode';
+import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENTS } from '../data/achievements';
+import { REGIONS, TECHNIQUE_SLOTS } from '../data/combat';
+import { PACES } from '../data/cycles';
+import { DAILY_TASK_COUNT } from '../data/daily';
+import { DAO_LEVEL_NAMES, DAO_ORDER, DAOS, MAX_DAO_LEVEL } from '../data/daos';
+import { DUNGEONS } from '../data/dungeons';
+import { GU_LIST } from '../data/gu';
+import { PERKS } from '../data/legacy';
+import { MAX_DISCIPLES, TAKE_DISCIPLE_REALM } from '../data/lineage';
+import { REGION_MAP } from '../data/map';
+import { MERCHANT_STAY_DAYS, MERCHANTS } from '../data/merchants';
+import { OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_INBOX_MAX } from '../data/opportunities';
+import { discipleCap, DISCIPLE_MAX_REALM, HALLS, MAX_HALL_LEVEL, REPUTATION_TIERS } from '../data/ownSect';
+import { BODY_SLOTS_MAX } from '../data/physiques';
+import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmTitle, SOUL_STRENGTHS } from '../data/realms';
+import { HEART_SETTLE_PER_DAY, SECLUSION_TERMS } from '../data/seclusion';
+import { SECRET_REALMS } from '../data/secretRealms';
+import { SECT_RANKS, SECTS } from '../data/sects';
+import { SKILL_ORDER, SKILLS } from '../data/skills';
+import { STAKES, STELE_TIERS } from '../data/stele';
+import { TITLES } from '../data/titles';
+import { UNLOCK_BY_KEY, type PageKey } from '../data/unlocks';
+import { WORLD_BOSSES } from '../data/worldBosses';
+import { describeModifier } from '../ui/format';
+import { Scroll } from './parts';
+import { guideAnchor } from './guideIndex';
+
+/**
+ * The guide, page by page (Roadmap stage 4): one wiki page for each group of the game's sidebar,
+ * and on it a section for each page in the group, in the sidebar's order. Each section opens with
+ * what the game itself says of the page (data/unlocks.ts: what it is for, what opens it, what to do
+ * first), so those three lines are never out of date; then how it works, and tips. The in-game
+ * Guide shows the same pages, and every page of the game has a Guide button that opens its section
+ * (`guideAnchor`).
+ */
+
+const ALIGNMENT = { righteous: 'Righteous', neutral: 'Neutral', demonic: 'Demonic' } as const;
+const SKILL_KIND = { gathering: 'Gathering', artisan: 'Crafting', passive: 'Practice' } as const;
+
+/** One page of the game: its own three lines, then what is written for it. */
+function PageSection({ page, title, children }: { page: PageKey; title?: string; children: ReactNode }) {
+  const u = UNLOCK_BY_KEY[page];
+  return (
+    <section aria-labelledby={guideAnchor(page)}>
+      <h2 id={guideAnchor(page)}>{title ?? u.name}</h2>
+      <dl className="wiki-facts">
+        <div>
+          <dt>What it is</dt>
+          <dd>{u.blurb}</dd>
+        </div>
+        <div>
+          <dt>Opens</dt>
+          <dd>{u.requirement || 'From the start.'}</dd>
+        </div>
+        {u.first && (
+          <div>
+            <dt>First</dt>
+            <dd>{u.first}</dd>
+          </div>
+        )}
+      </dl>
+      {children}
+    </section>
+  );
+}
+
+function Toc({ pages }: { pages: { key: string; name: string }[] }) {
+  return (
+    <nav aria-label="On this page" className="wiki-toc">
+      <ul>
+        {pages.map((p) => (
+          <li key={p.key}>
+            <a href={`#${guideAnchor(p.key)}`}>{p.name}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+const toc = (keys: PageKey[]) => keys.map((k) => ({ key: k, name: UNLOCK_BY_KEY[k].name }));
+
+// ── Cultivation ─────────────────────────────────────────────────────
+
+export function CultivationGuide() {
+  return (
+    <>
+      <p className="wiki-lede">The daily loop: drawing qi in, opening the body to it, understanding the Dao, and the self that does all of it.</p>
+      <Toc pages={toc(['cultivation', 'meridians', 'dao', 'physique', 'gu', 'seclusion', 'character'])} />
+
+      <PageSection page="cultivation">
+        <p>
+          Meditating circulates qi around a route through your meridians, and every lap adds qi to the level you are on. A
+          full level must be stabilised before you move on, and the last level of a realm ends in a breakthrough attempt. The
+          pace sets how hard you drive it:
+        </p>
+        <ul>
+          {Object.values(PACES).map((p) => (
+            <li key={p.id}>
+              <strong>{p.name}</strong>: {p.description}
+            </li>
+          ))}
+        </ul>
+        <p>
+          Your spirit root, your manual and how well they match decide most of your speed. Acupoints, your abode, the hour and
+          the season add to it. A realm also sets how long you live; reaching the next one buys more years.
+        </p>
+        <Scroll label="The realms">
+          <table>
+            <caption>The {REALMS.length} realms, in order</caption>
+            <thead>
+              <tr>
+                <th scope="col">Realm</th>
+                <th scope="col">Divided into</th>
+                <th scope="col">Lifespan</th>
+                <th scope="col">What it is</th>
+              </tr>
+            </thead>
+            <tbody>
+              {REALMS.map((r) => (
+                <tr key={r.id}>
+                  <th scope="row">{realmTitle(r.index)}</th>
+                  <td>
+                    {r.stageNames.length} {r.stageNames[0].startsWith('Level') ? 'levels' : 'stages'}
+                  </td>
+                  <td>{r.lifespan.toLocaleString('en')} years</td>
+                  <td>{r.flavor}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scroll>
+        <h3>Breakthrough grades</h3>
+        <p>
+          Three breakthroughs are graded: into {REALMS[2].name}, into {REALMS[3].name} and into {REALMS[4].name}. The grade is
+          yours for the rest of that life, decided the moment you break through by how well you prepared: purity, no flaws in
+          your base, a good breakthrough chance, and luck. Each grade carries into the next. Forcing your way to the next level
+          before your base is stable leaves a flaw.
+        </p>
+        <Scroll label="Breakthrough grades">
+          <table>
+            <caption>The three grades, and what each gives for the rest of the life</caption>
+            <thead>
+              <tr>
+                <th scope="col">Breakthrough</th>
+                <th scope="col">Grade</th>
+                <th scope="col">Gives</th>
+              </tr>
+            </thead>
+            <tbody>
+              {FOUNDATION_GRADES.map((g) => (
+                <tr key={`f-${g.id}`}>
+                  <td>Foundation</td>
+                  <th scope="row">{g.name}</th>
+                  <td>{g.cultivationPct === 0 ? 'Nothing either way' : describeModifier('cultivationPct', g.cultivationPct)}</td>
+                </tr>
+              ))}
+              {CORE_GRADES.map((g) => (
+                <tr key={`c-${g.id}`}>
+                  <td>Golden Core</td>
+                  <th scope="row">{g.name}</th>
+                  <td>{g.modifiers.length ? g.modifiers.map((m) => describeModifier(m.key, m.value)).join(', ') : 'Nothing either way'}</td>
+                </tr>
+              ))}
+              {SOUL_STRENGTHS.map((g) => (
+                <tr key={`s-${g.id}`}>
+                  <td>Nascent Soul</td>
+                  <th scope="row">{g.name}</th>
+                  <td>{g.modifiers.map((m) => describeModifier(m.key, m.value)).join(', ')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scroll>
+        <h3>Tips</h3>
+        <ul>
+          <li>A gentle pace and guiding qi into resonance raise purity, which is what the graded breakthroughs read most.</li>
+          <li>The heavenly tribulation at the higher breakthroughs can be faced out in the world, dodging each bolt, or sat out the classic way.</li>
+        </ul>
+      </PageSection>
+
+      <PageSection page="meridians">
+        <p>
+          Every acupoint you open is permanent and adds to how fast and how cleanly qi moves. They get costlier as you go, so
+          the first ones are the best value. Later the Heavenly Gates open: great points that each take a breach to force,
+          and each gives a lasting bonus.
+        </p>
+      </PageSection>
+
+      <PageSection page="dao">
+        <p>
+          A Dao is a principle you come to understand rather than a skill you practise. Each has {MAX_DAO_LEVEL} levels, from{' '}
+          {DAO_LEVEL_NAMES[1]} to {DAO_LEVEL_NAMES[MAX_DAO_LEVEL]}, and every level is a permanent bonus. Insight comes from
+          contemplating it, from seclusion, and from doing the things it is about. A bottleneck stands between some levels.
+        </p>
+        <Scroll label="The Daos">
+          <table>
+            <caption>The Daos</caption>
+            <thead>
+              <tr>
+                <th scope="col">Dao</th>
+                <th scope="col">What it is</th>
+                <th scope="col">Also grows from</th>
+              </tr>
+            </thead>
+            <tbody>
+              {DAO_ORDER.map((id) => (
+                <tr key={id}>
+                  <th scope="row">{DAOS[id].name}</th>
+                  <td>{DAOS[id].description}</td>
+                  <td>{DAOS[id].passiveSource}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scroll>
+      </PageSection>
+
+      <PageSection page="physique">
+        <p>
+          Tempering hardens the body itself, a ladder of its own beside your qi. Trials test what you have built. Bodies you
+          acquire (from tempering, opportunities and treasures) go into body slots, up to {BODY_SLOTS_MAX}, and some can be
+          fused into something greater.
+        </p>
+      </PageSection>
+
+      <PageSection page="gu">
+        <p>
+          There are {GU_LIST.length} kinds of Gu to refine. Each lives inside you and gives what it is for, but it must be fed:
+          a Gu that goes three in-game days unfed dies. Feed everything you hold whenever you come here.
+        </p>
+      </PageSection>
+
+      <PageSection page="seclusion">
+        <p>
+          Seal the door for a fixed term and do nothing else while the world moves on. Before you seal it, choose what the term
+          is for:
+        </p>
+        <ul>
+          <li>
+            <strong>Seeking insight</strong>: faster cultivation, and the term’s insight paid into your Dao when it ends.
+          </li>
+          <li>
+            <strong>Cultivating qi</strong>: faster still, but no insight.
+          </li>
+          <li>
+            <strong>Settling the heart</strong>: no faster cultivation and no insight, but each day closes{' '}
+            {Math.round(HEART_SETTLE_PER_DAY * 100)}% of the way from your Dao Heart to 100. The term’s card shows where it
+            would leave you.
+          </li>
+        </ul>
+        <p>Breaking the seal early keeps only a share of what you were owed, and costs Dao Heart.</p>
+        <Scroll label="Seclusion terms">
+          <table>
+            <caption>The terms</caption>
+            <thead>
+              <tr>
+                <th scope="col">Term</th>
+                <th scope="col">Length</th>
+                <th scope="col">Seeking insight</th>
+                <th scope="col">Cultivating qi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SECLUSION_TERMS.map((t) => (
+                <tr key={t.id}>
+                  <th scope="row">{t.name}</th>
+                  <td>{t.days.toLocaleString('en')} days</td>
+                  <td>Cultivation ×{t.cultivationMult}, and insight when it ends</td>
+                  <td>Cultivation ×{t.qiMult}, no insight</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scroll>
+      </PageSection>
+
+      <PageSection page="character">
+        <p>
+          Your spirit root, physique, luck, Dao Heart, karma and every bonus you carry, each one traceable to where it comes
+          from. Your breakthrough grades are here too. You also choose your <strong>title</strong> here: one of the{' '}
+          {TITLES.length} titles earned by achievements, worn under your name, in a fight and on the Martial Stage, and some of
+          the people you walk past will know you by it. A title changes nothing else.
+        </p>
+      </PageSection>
+    </>
+  );
+}
+
+// ── Your Domain ─────────────────────────────────────────────────────
+
+export function DomainGuide() {
+  return (
+    <>
+      <p className="wiki-lede">What is yours: the mountain you live on, and everything you carry.</p>
+      <Toc pages={toc(['abode', 'bank'])} />
+
+      <PageSection page="abode">
+        <p>
+          Your cave abode stands somewhere, and a better place holds more rooms and denser qi. Each room improves while you are
+          elsewhere; the Beast Pen houses your beasts and the Puppet Workshop your puppets.
+        </p>
+        <Scroll label="Abode places">
+          <table>
+            <caption>Where an abode can stand</caption>
+            <thead>
+              <tr>
+                <th scope="col">Place</th>
+                <th scope="col">Opens at</th>
+                <th scope="col">Rooms</th>
+                <th scope="col">Qi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ABODE_LOCATIONS.map((l) => (
+                <tr key={l.id}>
+                  <th scope="row">{l.name}</th>
+                  <td>{realmTitle(l.realmReq)}</td>
+                  <td>{l.roomCap}</td>
+                  <td>×{l.qiDensity}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scroll>
+        <Scroll label="Abode rooms">
+          <table>
+            <caption>The rooms</caption>
+            <thead>
+              <tr>
+                <th scope="col">Room</th>
+                <th scope="col">Levels</th>
+                <th scope="col">Each level</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ROOMS.map((r) => (
+                <tr key={r.id}>
+                  <th scope="row">{r.name}</th>
+                  <td>{r.maxLevel}</td>
+                  <td>{r.perLevel.length ? r.perLevel.map((m) => describeModifier(m.key, m.value)).join(', ') : r.description}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scroll>
+      </PageSection>
+
+      <PageSection page="bank">
+        <p>
+          Everything you own, sorted by kind. Things you cannot use yet are still worth stones: sell them at any town’s market,
+          or consign the best of them at an auction house. Export your save from Settings now and then if you play without an
+          account.
+        </p>
+      </PageSection>
+    </>
+  );
+}
+
+// ── Combat ──────────────────────────────────────────────────────────
+
+export function CombatGuide() {
+  return (
+    <>
+      <p className="wiki-lede">Fighting: the idle hunts and dungeons, and the techniques you bring to them.</p>
+      <Toc pages={toc(['combat', 'techniques'])} />
+
+      <PageSection page="combat">
+        <p>
+          Pick a region and a beast, and the fight runs on its own; your health recovers between fights. Beyond the hunting
+          grounds there are {DUNGEONS.length} dungeons, {SECRET_REALMS.length} secret realms that open for a while and close
+          again, and {WORLD_BOSSES.length} world bosses that everyone strikes at together. Your path (sword, fist and the rest)
+          levels by fighting with it.
+        </p>
+        <p>
+          You can also hunt by hand: walk out into a region’s hunting grounds from The World and fight its monsters yourself,
+          with a three-cut combo, a heavy blow, a roll to step out of a blow’s way, and your arts on keys 1 to 4. A monster
+          that sees you roars before it comes; under one winding up to strike, a red ring fills, and that is the moment to
+          step away.
+        </p>
+        <Scroll label="Regions">
+          <table>
+            <caption>The regions you can fight in</caption>
+            <thead>
+              <tr>
+                <th scope="col">Region</th>
+                <th scope="col">What it is</th>
+              </tr>
+            </thead>
+            <tbody>
+              {REGIONS.map((r) => (
+                <tr key={r.id}>
+                  <th scope="row">{r.name}</th>
+                  <td>{r.description}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scroll>
+      </PageSection>
+
+      <PageSection page="techniques">
+        <p>
+          A technique is what you do in a fight. {TECHNIQUE_SLOTS} go into your loadout at a time; a technique matching your
+          element and your path does more. New ones come from manuals, sects, opportunities and breakthroughs.
+        </p>
+      </PageSection>
+    </>
+  );
+}
+
+// ── Fortune ─────────────────────────────────────────────────────────
+
+export function FortuneGuide() {
+  return (
+    <>
+      <p className="wiki-lede">What comes to you: chance encounters, and the treasures of heaven and earth.</p>
+      <Toc pages={toc(['opportunities', 'treasures'])} />
+
+      <PageSection page="opportunities">
+        <p>
+          Opportunities arrive on their own while you play, up to {OPPORTUNITY_INBOX_MAX} waiting at once, and each goes away
+          {` ${Math.round(OPPORTUNITY_EXPIRE_MS / 3_600_000)} hours`} after it arrives. Each is a choice: read all of it, as
+          some choices cost you. Luck makes them come more often. Each day the fortune sticks also set {DAILY_TASK_COUNT} small
+          tasks, paid in the Almanac under The World.
+        </p>
+      </PageSection>
+
+      <PageSection page="treasures">
+        <p>
+          A Heaven and Earth treasure is useless until you subdue it. Once subdued it can be attuned to a slot (you have more as
+          your realm rises) or raised against the sky at your tribulation. Some can be devoured to strengthen another.
+        </p>
+      </PageSection>
+    </>
+  );
+}
+
+// ── The World ───────────────────────────────────────────────────────
+
+export function WorldGuide() {
+  return (
+    <>
+      <p className="wiki-lede">Other people: the map and its towns, the old sects and your own, your rivals, your companion and your disciples.</p>
+      <Toc pages={toc(['world', 'sect', 'ownSect', 'martial', 'companions', 'lineage'])} />
+
+      <PageSection page="world">
+        <p>
+          The map of the {REGION_MAP.length} regions. Travel between towns takes time; a teleport array is quicker for a fee.
+          Each town has a market, and the larger ones an auction house, a teahouse and more. The calendar on this page shows
+          what the day and season are doing to your luck, and the Almanac holds the fortune sticks’ tasks.
+        </p>
+        <p>
+          <strong>Walking.</strong> From any town you can walk the region in 3D: its town and sect, its landmarks and secrets,
+          gathering spots to pick by hand, and hunting grounds whose kings wait in their lairs. Your Dao companion, the disciple
+          at your side and your beasts walk with you, and some beasts can be ridden.
+        </p>
+        <p>
+          <strong>Travelling merchants.</strong> {MERCHANTS.length} merchants go round the towns, staying {MERCHANT_STAY_DAYS}{' '}
+          days in each with goods no market sells. This page says where each one is.
+        </p>
+      </PageSection>
+
+      <PageSection page="sect" title="Sects">
+        <p>
+          Joining one of the old sects gives you missions, a treasury to spend contribution in, a pavilion of manuals and a
+          bonus that grows with your rank. Your karma decides which will have you. Leaving one costs you, and it will never take
+          you back. Tournaments run by rank: the Outer daily, the Inner weekly, and the Elder monthly, its final bout against
+          one of the sect’s elders.
+        </p>
+        <Scroll label="Sect ranks">
+          <table>
+            <caption>The ranks</caption>
+            <thead>
+              <tr>
+                <th scope="col">Rank</th>
+                <th scope="col">Contribution</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SECT_RANKS.map((r) => (
+                <tr key={r.name}>
+                  <th scope="row">{r.name}</th>
+                  <td>{r.contribution.toLocaleString('en')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scroll>
+        <Scroll label="The great sects">
+          <table>
+            <caption>The great sects</caption>
+            <thead>
+              <tr>
+                <th scope="col">Sect</th>
+                <th scope="col">Alignment</th>
+                <th scope="col">Known for</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SECTS.map((s) => (
+                <tr key={s.id}>
+                  <th scope="row">{s.name}</th>
+                  <td>{ALIGNMENT[s.alignment]}</td>
+                  <td>
+                    {s.specialty}. “{s.motto}”
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scroll>
+      </PageSection>
+
+      <PageSection page="ownSect">
+        <p>
+          Found a sect of your own and build it: halls that each rise to level {MAX_HALL_LEVEL}, disciples who arrive as your
+          name spreads (up to {discipleCap(MAX_HALL_LEVEL)} with a full Disciple Hall), and an income waiting to be collected.
+          Disciples cultivate on their own up to {realmTitle(DISCIPLE_MAX_REALM)}; your own disciples, sent here, keep the
+          realm you taught them to. They have natures, friendships and rivalries, ask things of you, and can be sent on errands.
+        </p>
+        <p>
+          Raiders give a day’s warning, and you can meet them at the gate yourself, walking up your own mountain, or leave it to
+          the gate. The old sects come to regard you well or badly: send gifts and envoys, ally with two at most (allies come
+          to your aid when you are raided), or go to war and win it in strikes until they sue for peace.
+        </p>
+        <Scroll label="Sect halls">
+          <table>
+            <caption>The halls</caption>
+            <thead>
+              <tr>
+                <th scope="col">Hall</th>
+                <th scope="col">Each level</th>
+              </tr>
+            </thead>
+            <tbody>
+              {HALLS.map((h) => (
+                <tr key={h.id}>
+                  <th scope="row">{h.name}</th>
+                  <td>{h.effect}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scroll>
+        <p>
+          How far your name has spread: {REPUTATION_TIERS.map((t) => t.name).join(', ')}.
+        </p>
+      </PageSection>
+
+      <PageSection page="martial">
+        <p>
+          The stele ranks the cultivators of your generation, and you can challenge any name on it, staking face, stones or
+          worse. The tiers of the slab: {STELE_TIERS.map((t) => t.name).join(', ')}. The stakes:
+        </p>
+        <ul>
+          {STAKES.map((k) => (
+            <li key={k.id}>
+              <strong>{k.name}</strong>: {k.description}
+            </li>
+          ))}
+        </ul>
+      </PageSection>
+
+      <PageSection page="companions">
+        <p>
+          The wandering cultivators can be met on the road, in their encounters, or walking the regions. Gifts they treasure and
+          time together raise their affinity; a friend trades with you, and at the end of courting comes the Dao vow. With a Dao
+          companion you can dual cultivate, and at your tribulation they take the bolt that would break you.
+        </p>
+      </PageSection>
+
+      <PageSection page="lineage">
+        <p>
+          Bow to a master for guidance and, once, a favour that does what it says. From {realmTitle(TAKE_DISCIPLE_REALM)} you
+          can take up to {MAX_DISCIPLES} disciples of your own: teach them, let one fight at your side, and in time send them to
+          join your own sect.
+        </p>
+      </PageSection>
+    </>
+  );
+}
+
+// ── Professions ─────────────────────────────────────────────────────
+
+export function ProfessionsGuide() {
+  return (
+    <>
+      <p className="wiki-lede">
+        Professions level by doing them, and each opens on its own page as soon as you could do something useful in it.
+        Gathering feeds crafting, and crafting feeds everything else.
+      </p>
+      <Toc pages={SKILL_ORDER.map((id) => ({ key: `skill:${id}`, name: SKILLS[id].name }))} />
+      {SKILL_ORDER.map((id) => {
+        const key = `skill:${id}` as PageKey;
+        return (
+          <PageSection key={id} page={key}>
+            <p>
+              {SKILL_KIND[SKILLS[id].kind]}. {SKILLS[id].description}
+            </p>
+          </PageSection>
+        );
+      })}
+    </>
+  );
+}
+
+// ── Legacy ──────────────────────────────────────────────────────────
+
+export function LegacyGuide() {
+  return (
+    <>
+      <p className="wiki-lede">What outlives a life: Dao Imprints and what they buy, the deeds the heavens remember, and everything you have seen.</p>
+      <Toc pages={toc(['legacy', 'achievements', 'codex'])} />
+
+      <PageSection page="legacy">
+        <p>
+          When a life ends, by old age or by choice, it pays Dao Imprints for how far it climbed (in full only beyond the
+          furthest an earlier life reached) and for its grades, gates and Daos. Imprints buy perks that last into every life
+          after.
+        </p>
+        <Scroll label="Perks">
+          <table>
+            <caption>The perks</caption>
+            <thead>
+              <tr>
+                <th scope="col">Perk</th>
+                <th scope="col">Ranks</th>
+                <th scope="col">What it does</th>
+              </tr>
+            </thead>
+            <tbody>
+              {PERKS.map((p) => (
+                <tr key={p.id}>
+                  <th scope="row">{p.name}</th>
+                  <td>{p.maxRank}</td>
+                  <td>{p.description}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scroll>
+      </PageSection>
+
+      <PageSection page="achievements" title="Achievements and titles">
+        <p>
+          {ACHIEVEMENTS.length} achievements in {ACHIEVEMENT_CATEGORIES.length} groups (
+          {ACHIEVEMENT_CATEGORIES.map((c) => c.name).join(', ')}). Each pays Dao Imprints once and is kept through every
+          rebirth. {TITLES.length} of them also earn a title, worn from the Character page.
+        </p>
+        <Scroll label="Titles">
+          <table>
+            <caption>The titles, and the deeds that earn them</caption>
+            <thead>
+              <tr>
+                <th scope="col">Title</th>
+                <th scope="col">Earned by</th>
+              </tr>
+            </thead>
+            <tbody>
+              {TITLES.map((t) => (
+                <tr key={t.id}>
+                  <th scope="row">the {t.names[0] === t.names[1] ? t.names[0] : `${t.names[0]} or ${t.names[1]}`}</th>
+                  <td>
+                    {t.achievement.name}: {t.achievement.description}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scroll>
+      </PageSection>
+
+      <PageSection page="codex">
+        <p>Every item, beast and technique you have come across, filled in as you meet them. Come here to find out whether a thing exists, and where it comes from.</p>
+      </PageSection>
+    </>
+  );
+}

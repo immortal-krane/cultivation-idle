@@ -1,4 +1,5 @@
 import { ACHIEVEMENTS, type AchievementDef } from '../../data/achievements';
+import { titleName } from '../../data/titles';
 import type { GameContext, GameState } from '../state';
 
 // Achievements. See docs/SPEC.md (M7) §3.
@@ -21,7 +22,8 @@ export function checkAchievements(g: GameContext, now = Date.now()): string[] {
     s.legacy.imprints += def.imprints;
     s.legacy.totalImprints += def.imprints;
     unlocked.push(def.id);
-    g.log(`🏅 Achievement unlocked: ${def.name} (+${def.imprints} Dao Imprints)`, 'realm');
+    const title = def.title ? titleName(def.id, s.player.gender) : null;
+    g.log(`🏅 Achievement unlocked: ${def.name} (+${def.imprints} Dao Imprints)${title ? `, and the title ${title}, to wear from your Character page` : ''}`, 'realm');
   }
   return unlocked;
 }

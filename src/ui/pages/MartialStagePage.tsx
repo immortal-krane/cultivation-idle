@@ -1,4 +1,5 @@
 import { RANK } from '../../data/palette';
+import { wornTitle } from '../../data/titles';
 import { useState } from 'react';
 import { PATHS } from '../../data/combat';
 import { COMPANION_BY_ID, TASTES_REVEALED_AT } from '../../data/companions';
@@ -216,6 +217,7 @@ function SteleBoard({ onMessage }: { onMessage: (m: string) => void }) {
                 </span>
               </div>
               {rival && <span className="muted text-xs">{rival.title}</span>}
+              {entry.isPlayer && wornTitle(s) && <span className="gold text-xs">the {wornTitle(s)}</span>}
               {rival && theirs && <DuelMatchup me={me} them={theirs} odds={duelOdds(game, rival.id, 80)} />}
               {rival && (stake === 'stones' || duelCooldown(s, rival.id) > 0) && (
                 <span className="faint text-xs">

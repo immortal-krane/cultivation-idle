@@ -42,6 +42,11 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 35 -> 36: titles (data/titles.ts). None worn yet; the achievements that earn them are kept.
+  35: (raw) => {
+    if (raw.player) raw.player.title ??= null;
+    return raw;
+  },
   // 34 -> 35: spare beasts bound into one of their own kind (systems/beasts.ts). None had been.
   34: (raw) => {
     for (const b of raw.beasts?.owned ?? []) b.bound ??= 0;

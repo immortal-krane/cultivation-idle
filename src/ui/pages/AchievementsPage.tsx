@@ -4,6 +4,7 @@ import { Bar, PageHeader } from '../components';
 import { fmt, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
+import { earnedTitles, titleName, TITLES } from '../../data/titles';
 
 export function AchievementsPage() {
   const game = useGame();
@@ -23,6 +24,9 @@ export function AchievementsPage() {
           <span className="gold">+{fmt(imprintsEarned)} Dao Imprints earned</span>
         </div>
         <Bar kind="gold" value={unlocked.length} max={ACHIEVEMENTS.length} />
+        <span className="muted text-sm">
+          {earnedTitles(s).length} of {TITLES.length} titles earned. The deeds marked with a title earn one, worn from your Character page.
+        </span>
       </section>
 
       {ACHIEVEMENT_CATEGORIES.map((cat) => {
@@ -55,6 +59,7 @@ export function AchievementsPage() {
                       <span className="tag gold">+{a.imprints}</span>
                     </div>
                     <span className="faint text-sm">{a.description}</span>
+                    {a.title && <span className={at ? 'gold text-xs' : 'muted text-xs'}>Title: the {titleName(a.id, s.player.gender)}</span>}
                     {at ? (
                       <span className="jade text-xs">✓ Unlocked {new Date(at).toLocaleDateString()}</span>
                     ) : (

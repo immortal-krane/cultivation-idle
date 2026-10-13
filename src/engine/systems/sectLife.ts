@@ -35,7 +35,7 @@ import { SETTLEMENT_BY_REGION } from '../../data/settlements';
 import { SECT_BY_ID } from '../../data/sects';
 import { DAY_REAL_SEC } from '../../data/time';
 import { chance, randInt, weightedPick, type RngState } from '../rng';
-import type { DiscipleState, GameContext, GameState, SectRequest } from '../state';
+import { addStat, type DiscipleState, type GameContext, type GameState, type SectRequest } from '../state';
 import { haveForCost, payCost } from './inventory';
 import { regionName } from './place';
 import { envoyReceived, relationOf } from './diplomacy';
@@ -202,6 +202,7 @@ function comeBack(ctx: GameContext, d: DiscipleState, day: number): void {
   const s = ctx.state;
   const away = d.away!;
   d.away = null;
+  if (away.kind !== 'leave') addStat(s, 'errandsDone');
   if (away.kind === 'leave') {
     changeLoyalty(d, ANSWER_LOYALTY.leave);
     s.ownSect.pending.stones += 200 * (d.realm + 1);

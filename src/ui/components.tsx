@@ -5,7 +5,8 @@ import { ELEMENT_INFO } from '../data/roots';
 import type { Element, TechniqueGrade } from '../data/types';
 import { headerArt } from './art/gameArt';
 import { PAGE_SEAL } from './han';
-import { usePageKey } from './pageKey';
+import { useOpenGuide, usePageKey } from './pageKey';
+import { GUIDE_PAGE_OF } from '../wiki/guideIndex';
 import { describeModifier, fmt } from './format';
 import { useDialogFocus } from './useDialogFocus';
 import { costIds } from '../engine/systems/inventory';
@@ -281,6 +282,9 @@ export function ModifierList({ modifiers }: { modifiers: { key: string; value: n
  */
 export function PageHeader(props: { icon: ReactNode; title: string; subtitle?: ReactNode; children?: ReactNode; emblem?: boolean }) {
   const key = usePageKey();
+  const openGuide = useOpenGuide();
+  // A page with a section in the Guide (src/wiki/byPage.tsx) offers a way to it.
+  const guide = key && openGuide && GUIDE_PAGE_OF[key] ? () => openGuide(key) : null;
   const art = key ? headerArt(key) : undefined;
   const seal = key ? PAGE_SEAL[key] : undefined;
   return (
@@ -298,7 +302,16 @@ export function PageHeader(props: { icon: ReactNode; title: string; subtitle?: R
           <h1>{props.title}</h1>
           {props.subtitle && <div className="page-banner-sub">{props.subtitle}</div>}
         </div>
-        {props.children && <div className="page-banner-tools">{props.children}</div>}
+        {(props.children || guide) && (
+          <div className="page-banner-tools">
+            {props.children}
+            {guide && (
+              <button className="small" onClick={guide} aria-label="Guide to this page">
+                Guide
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </header>
   );

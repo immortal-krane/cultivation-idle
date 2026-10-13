@@ -216,3 +216,23 @@ export function lineFor(lines: string[], day: number, salt: number): string {
   if (!lines.length) return '';
   return lines[(day + salt) % lines.length];
 }
+
+/**
+ * What someone says who knows you by your title (data/titles.ts): every third day or so, in place
+ * of their usual line. The cast keep their own voices; this is for the towns, the guards, the
+ * keepers and the old sects' disciples. Each title reads after "the": "the Kingslayer".
+ */
+export const TITLE_LINES: ((title: string) => string)[] = [
+  (t) => `The ${t}, here? Wait until I tell my mother.`,
+  (t) => `I know that face. They call you the ${t}.`,
+  (t) => `The tea-house talks of nothing but the ${t}. And here you are, buying nothing.`,
+  (t) => `Mind your manners, child. That is the ${t}.`,
+  (t) => `The ${t}! My cousin swore you were taller.`,
+  (t) => `Is it true what they say of the ${t}? No, do not tell me. I like the story better.`,
+];
+
+/** A line for someone who knows your title, on the days they bring it up; otherwise null. */
+export function titleLineFor(title: string | null, day: number, salt: number): string | null {
+  if (!title || (day + salt) % 3 !== 0) return null;
+  return TITLE_LINES[(day + salt * 7) % TITLE_LINES.length](title);
+}

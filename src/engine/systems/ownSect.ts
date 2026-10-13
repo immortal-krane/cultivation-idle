@@ -37,7 +37,7 @@ import type { Alignment } from '../../data/sects';
 import type { Modifier, RootGrade } from '../../data/types';
 import { DAY_REAL_SEC } from '../../data/time';
 import { chance, nextFloat, randInt, weightedPick } from '../rng';
-import type { DiscipleState, GameContext, GameState, IncomingRaid } from '../state';
+import { addStat, type DiscipleState, type GameContext, type GameState, type IncomingRaid } from '../state';
 import { addItem, haveForCost, payCost } from './inventory';
 import { inSeclusion, noteMissed } from './seclusion';
 import { breakThrough, dutyWorth, forget, guardWorth, lifeDay, newLife, noteMoment, sectLog, traitOf } from './sectLife';
@@ -206,6 +206,7 @@ export function graduateDisciple(ctx: GameContext, uid: number): boolean {
     joinedAt: s.lastUpdate,
     ...newLife(s.rng, dayIndex(s), d, 'graduated'),
   });
+  addStat(s, 'disciplesGraduated');
   sectLog(ctx, `${d.name}, your own disciple, joins the sect.`);
   ctx.log(`🎓 ${d.name} leaves your side for ${s.ownSect.name}, and takes your teaching with them.`, 'realm');
   ctx.invalidate();

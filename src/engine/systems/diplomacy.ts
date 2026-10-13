@@ -26,7 +26,7 @@ import { SECT_BY_ID, SECTS, type SectDef } from '../../data/sects';
 import { DAY_REAL_SEC } from '../../data/time';
 import { veinAssaultRequired } from '../../data/veins';
 import { chance, randInt, type RngState } from '../rng';
-import type { GameContext, GameState, SectRelation } from '../state';
+import { addStat, type GameContext, type GameState, type SectRelation } from '../state';
 import { sectLog } from './sectChronicle';
 
 /**
@@ -144,6 +144,7 @@ export function allianceBlocker(state: GameState, sectId: string): string | null
 export function proposeAlliance(ctx: GameContext, sectId: string): boolean {
   if (allianceBlocker(ctx.state, sectId)) return false;
   rel(ctx.state, sectId).pact = 'ally';
+  addStat(ctx.state, 'alliancesSworn');
   const head = eldersOf(sectId).find((e) => e.role === 'head');
   const text = `The ${SECT_BY_ID[sectId].name} accepts your alliance.${head ? ` ${head.name} sends their seal.` : ''}`;
   sectLog(ctx, text);
@@ -234,6 +235,7 @@ export function strikeAt(ctx: GameContext, sectId: string, might: number): { won
   let text = `You strike at the ${sect.name} and carry off ${stones.toLocaleString()} spirit stones${prize ? ` and ${ITEMS[prize]?.name ?? prize}` : ''}.`;
   if (r.wins >= WINS_FOR_PEACE) {
     r.pact = null;
+    addStat(s, 'warsWon');
     r.regard = SUED_REGARD;
     const tribute = Math.round(raidPower(s.ownSect.reputation) * TRIBUTE_PER_RAID_POWER);
     s.ownSect.pending.stones += tribute;

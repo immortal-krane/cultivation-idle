@@ -279,10 +279,13 @@ export function Home() {
           opens as you climb.
         </li>
         <li>
-          <a href="/wiki/systems/">Systems</a>: the realms, cultivation, seclusion, the Dao, professions and sects.
+          The game, page by page, in the order of its sidebar:{' '}
+          <a href="/wiki/cultivation/">Cultivation</a>, <a href="/wiki/domain/">Your Domain</a>,{' '}
+          <a href="/wiki/combat/">Combat</a>, <a href="/wiki/fortune/">Fortune</a>, <a href="/wiki/the-world/">The World</a>,{' '}
+          <a href="/wiki/professions/">Professions</a> and <a href="/wiki/legacy/">Legacy</a>.
         </li>
         <li>
-          <a href="/wiki/world/">The world</a>: every region, its town and sect, and what you will find there.
+          <a href="/wiki/world/">Regions</a>: every region, its town and sect, and what you will find there.
         </li>
         <li>
           <a href="/wiki/cast/">The cast</a>: the rivals and wanderers, where to look for them, and what they treasure.

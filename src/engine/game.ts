@@ -121,6 +121,7 @@ import { assaultWorldBoss, claimWorldBoss, tickWorldBoss, type WorldBossAssault 
 import { canPerform, tickSkill } from './systems/skills';
 import { checkDailyReset, claimDailyTask, tickTime } from './systems/time';
 import { plantArray, raiseTreasure, type StormStrike, type TribulationReport } from './systems/tribulation';
+import { titleEarned } from '../data/titles';
 
 export const TICK_SEC = 0.05;
 export const OFFLINE_STEP_SEC = 0.25;
@@ -918,6 +919,14 @@ export class Game implements GameContext {
 
   setGender(gender: Gender): void {
     this.state.player.gender = gender;
+    this.commit();
+    this.save();
+  }
+
+  /** Wear a title (data/titles.ts) you have earned, or none. */
+  setTitle(id: string | null): void {
+    if (id !== null && !titleEarned(this.state, id)) return;
+    this.state.player.title = id;
     this.commit();
     this.save();
   }

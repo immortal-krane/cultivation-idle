@@ -8,3 +8,11 @@ import { createContext, useContext } from 'react';
 export const PageKeyContext = createContext<string | null>(null);
 
 export const usePageKey = () => useContext(PageKeyContext);
+
+/**
+ * Opens the Guide at a page's own section (src/wiki/byPage.tsx), by the page's key: what the
+ * Guide button in a page's header calls. Null where there is no way to get there (the wiki).
+ */
+export const OpenGuideContext = createContext<((key: string) => void) | null>(null);
+
+export const useOpenGuide = () => useContext(OpenGuideContext);

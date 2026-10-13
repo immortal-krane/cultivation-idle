@@ -3992,6 +3992,34 @@ topology, 800 to 1,500 faces each; 140 spent, the willow made twice).
   waystone or a landmark. Half as much in the lighter drawing; still under reduced motion; no ink.
 - Jungle pollen thins in the rain.
 
+## Page by page: titles, achievements and the guide (2026-10-12)
+
+Roadmap stage 4 begins: titles (a player's suggestion), more achievements, and the guide arranged
+by the game's pages; then each page in turn for its missing features and bugs.
+
+- **Titles** (`data/titles.ts`): 47, each earned by an achievement (`TITLE_OF` in
+  `data/achievements.ts`, one name or a man's and a woman's: Patriarch, Matriarch) and kept through
+  rebirth with it. One is worn at a time (`player.title`, save version 36), chosen on the Character
+  page; it shows under the name there, in a fight and on the Martial Stage's slab, and about one day
+  in three someone in town who is not of the cast knows you by it (`titleLineFor` in
+  `world3d/talk.ts`). The chronicle names the title an achievement earns. Honour only: no numbers.
+- **Achievements**: 59 to 103. Every realm from Spirit Severing to Dao Ancestor (20 to 80 imprints,
+  small beside a life's climb, `REALM_IMPRINTS`); a new category, Your Sect (founding, halls, a full
+  hall, a disciple at Spirit Severing, reputation, raids held, raiders cut down, errands, two allies
+  at once, a war won, disciples graduated, Grand Elder in an old sect); inner and elder tournament
+  wins, duels, secret realms, hunts, arts by hand, bolts lived through in person, a Dao Heart settled
+  to 95, heart demons overcome, merchants, and 60 achievements. Where the save holds it, what was
+  already done counts; new counts begin now (`warsWon`, `alliancesSworn`, `merchantBuys`,
+  `errandsDone`, `disciplesGraduated`).
+- **The guide by page** (`src/wiki/byPage.tsx`): the wiki and the in-game Guide have a page for
+  each group of the sidebar (Cultivation, Your Domain, Combat, Fortune, The World, Professions,
+  Legacy) beside Getting started, Regions and the cast. Each page of the game has a section that
+  opens with its own three lines from `data/unlocks.ts` (what it is, what opens it, what to do
+  first), so they cannot fall behind, then how it works and its tables. Every page of the game
+  has a Guide button in its header that opens its section (`OpenGuideContext`,
+  `src/wiki/guideIndex.ts`). The Systems page is gone; `/wiki/systems/` redirects to Cultivation.
+  Seclusion's section now has the third focus, settling the heart.
+
 ## A save that cannot be read is kept (2026-10-12)
 
 A player on itch found their progress gone after an update. Saves from versions 23 to 27 still load

@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 35;
+export const SAVE_VERSION = 36;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -389,6 +389,8 @@ export interface PhysiqueState {
 
 export interface PlayerState {
   name: string;
+  /** The title worn beside the name (data/titles.ts), one earned by an achievement; null for none. */
+  title: string | null;
   /** Chosen at creation; null for saves from before genders existed until the player picks one. */
   gender: Gender | null;
   root: SpiritRoot;
@@ -945,6 +947,7 @@ export function createInitialState(seed: number, now: number): GameState {
     playSec: 0,
     player: {
       name: '',
+      title: null,
       gender: null,
       root: { grade: 'human', elements: [] },
       physique: null,

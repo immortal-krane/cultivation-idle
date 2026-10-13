@@ -1,0 +1,38 @@
+import { SKILL_ORDER } from '../data/skills';
+
+/**
+ * Where each page of the game is written up in the guide (src/wiki/byPage.tsx), kept apart from the
+ * guide itself so a page's header can offer its Guide button without loading every word of it.
+ */
+
+/** The anchor of a page's section: `cultivation`, `skill-alchemy`. */
+export function guideAnchor(key: string): string {
+  return key.replace(':', '-');
+}
+
+/** Which wiki page holds each page's section. */
+export const GUIDE_PAGE_OF: Partial<Record<string, string>> = {
+  cultivation: 'wiki/cultivation',
+  meridians: 'wiki/cultivation',
+  dao: 'wiki/cultivation',
+  physique: 'wiki/cultivation',
+  gu: 'wiki/cultivation',
+  seclusion: 'wiki/cultivation',
+  character: 'wiki/cultivation',
+  abode: 'wiki/domain',
+  bank: 'wiki/domain',
+  combat: 'wiki/combat',
+  techniques: 'wiki/combat',
+  opportunities: 'wiki/fortune',
+  treasures: 'wiki/fortune',
+  world: 'wiki/the-world',
+  sect: 'wiki/the-world',
+  ownSect: 'wiki/the-world',
+  martial: 'wiki/the-world',
+  companions: 'wiki/the-world',
+  lineage: 'wiki/the-world',
+  legacy: 'wiki/legacy',
+  achievements: 'wiki/legacy',
+  codex: 'wiki/legacy',
+  ...Object.fromEntries(SKILL_ORDER.map((id) => [`skill:${id}`, 'wiki/professions'])),
+};
