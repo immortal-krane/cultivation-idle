@@ -16,6 +16,7 @@ import {
   qiPerLap,
   routeDef,
   stabilityPerLap,
+  timeToNext,
 } from '../../engine/systems/circulation';
 import {
   breakthroughChance,
@@ -24,6 +25,7 @@ import {
   currentRequirement,
   gradeOutlook,
   nextRealmAvailable,
+  BREAKTHROUGH_LOG_KEEP,
   PASSIVE_CULTIVATION,
 } from '../../engine/systems/cultivation';
 import { isBreakthroughOnly } from '../../engine/systems/inventory';
@@ -94,6 +96,7 @@ export function CultivationPage({ onStorm }: { onStorm?: () => void }) {
         <EffectsPanel />
         <PillsPanel />
         {isLastStage(s) && s.circulation.phase === 'stabilize' && <BreakthroughPanel onStorm={onStorm} />}
+        <BreakthroughRecordPanel />
         <AscensionPanel />
         <CultivatorPanel />
       </div>
@@ -166,7 +169,19 @@ function CirculationPanel() {
             </div>
           ) : (
             <>
-              <button className="primary guide-button" disabled={!meditating} onMouseDown={(e) => { e.preventDefault(); game.guide(); }}>
+              {/* Pressed, not clicked, so the press lands on the beat the eye saw; a keyboard's Enter
+                  arrives as a click with no pointer (detail 0) and is let through. */}
+              <button
+                className="primary guide-button"
+                disabled={!meditating}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  game.guide();
+                }}
+                onClick={(e) => {
+                  if (e.detail === 0) game.guide();
+                }}
+              >
                 ✦ Guide Qi <span className="faint">(Space)</span>
               </button>
               <div className={`guide-feedback ${feedback === 'resonance' ? 'jade' : feedback === 'miss' ? 'danger-text' : 'warning-text'}`}>
@@ -232,6 +247,7 @@ function BasePanel() {
         ))}
       </div>
       <div className="muted text-sm">{PHASE_INFO[c.phase].text}</div>
+      <TimeToNext />
 
       <div className="meter-row">
         <span>Qi</span>
@@ -290,6 +306,25 @@ function BasePanel() {
   );
 }
 
+/** While meditating: about how long until the next thing on the base, at the rate you are going. */
+function TimeToNext() {
+  const game = useGame();
+  const s = game.state;
+  if (s.action?.type !== 'meditate') return null;
+  const next = timeToNext(game);
+  if (!next || next.sec < 1) return null;
+  const when = duration(next.sec);
+  return (
+    <div className="text-sm jade" role="status">
+      {next.what === 'settled'
+        ? `Your new realm settles in about ${when}.`
+        : next.what === 'breakthrough'
+          ? `Ready to attempt the breakthrough in about ${when}.`
+          : `${REALMS[s.player.realm].stageNames[s.player.stage + 1]} in about ${when}.`}
+    </div>
+  );
+}
+
 /** For a graded breakthrough: the grade it would likely give now, the best it could, and what decides it. */
 function GradeOutlook({ chance }: { chance: number }) {
   const s = useGame().state;
@@ -317,7 +352,7 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
     return (
       <section className="panel col" style={{ borderColor: 'var(--gold)' }}>
         <h3 className="gold">The Peak of {realmTitle(s.player.realm)}</h3>
-        <div className="muted">{next ? `The road to ${next.name} opens in a future milestone.` : 'You stand at the peak of the known world.'}</div>
+        <div className="muted">{next ? `The road to ${next.name} is sealed for now.` : 'You stand at the peak of the known world.'}</div>
       </section>
     );
   }
@@ -454,6 +489,38 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
   );
 }
 
+const OUTCOME_TEXT = { success: 'Through', failed: 'Failed at the threshold', tribulation: 'Struck down by heaven' } as const;
+
+/** This life's breakthrough attempts, the newest first: what each reached for, its chance, and how it went. */
+function BreakthroughRecordPanel() {
+  const log = useGame().state.player.breakthroughLog ?? [];
+  if (!log.length) return null;
+  const through = log.filter((r) => r.outcome === 'success').length;
+  return (
+    <details className="panel venue">
+      <summary>
+        <span className="venue-title">Your Breakthroughs</span>
+        <span className="faint text-xs">
+          {through} of {log.length} through{log.length >= BREAKTHROUGH_LOG_KEEP ? ', the latest' : ''}
+        </span>
+      </summary>
+      <ol className="col stack-1" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+        {[...log].reverse().map((r, i) => (
+          <li key={i} className="spread wrap">
+            <span>
+              <span className={r.outcome === 'success' ? 'jade' : 'danger-text'}>{OUTCOME_TEXT[r.outcome]}</span> to {realmTitle(r.realm)}
+              {r.grade && <span className="gold">, {r.grade}</span>}
+            </span>
+            <span className="faint text-xs">
+              {pct(r.chance)} chance, at {r.age} years old
+            </span>
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+}
+
 function AscensionPanel() {
   const game = useGame();
   const p = game.state.player;
@@ -534,7 +601,7 @@ function CultivatorPanel() {
     {p.ageYears > effectiveLifespan(s, mods) && (
       <section className="panel col">
         <div className="danger-text">
-          Your lifespan is exhausted. Cultivation is halved, and this life ends at {Math.floor(deathAge(s, mods))} years, break through, take longevity pills, or choose reincarnation.
+          Your lifespan is exhausted. Cultivation is halved, and this life ends at {Math.floor(deathAge(s, mods))} years. Break through, take longevity pills, or choose reincarnation.
         </div>
       </section>
     )}
@@ -584,9 +651,16 @@ function PillsPanel() {
             <span title={ITEMS[id].description}>
               {ITEMS[id].icon} {ITEMS[id].name} <span className="faint">×{s.bank[id]}</span>
             </span>
-            <button className="small" onClick={() => game.usePill(id)}>
-              Consume
-            </button>
+            <span className="row" style={{ gap: 6 }}>
+              <button className="small" onClick={() => game.usePill(id)}>
+                Consume
+              </button>
+              {(s.bank[id] ?? 0) >= 5 && (
+                <button className="small" onClick={() => game.usePills(id, 5)} title="Five in a row, stopping before toxicity goes over your limit">
+                  Use 5
+                </button>
+              )}
+            </span>
           </div>
         ))}
       </div>

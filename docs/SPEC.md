@@ -4020,6 +4020,22 @@ by the game's pages; then each page in turn for its missing features and bugs.
   `src/wiki/guideIndex.ts`). The Systems page is gone; `/wiki/systems/` redirects to Cultivation.
   Seclusion's section now has the third focus, settling the heart.
 
+### The Cultivation page (2026-10-12)
+
+The first page of the pass.
+
+- **Time to the next level**: while meditating, a line under the base says about how long until the
+  realm settles, the next level (its qi gathered and its base stabilised) or the breakthrough is
+  ready, in whole laps at what a lap gives now (`timeToNext` in `systems/circulation.ts`); none while
+  a blocked acupoint holds the route.
+- **Use 5**: beside Consume for a pill held five or more; takes up to five in a row and stops before
+  one would carry toxicity over its limit or once the body stops answering it (`usePills`).
+- **Your Breakthroughs**: a fold with this life's last 12 attempts, newest first: the realm reached
+  for, its chance, your age, how it went (through, failed at the threshold, struck down by heaven)
+  and the grade it gave (`player.breakthroughLog`, save version 37).
+- Fixes: the Guide Qi button answers a keyboard's Enter (it only heard a mouse press); a sealed
+  realm says so instead of "a future milestone"; the lifespan warning is two sentences.
+
 ## A save that cannot be read is kept (2026-10-12)
 
 A player on itch found their progress gone after an update. Saves from versions 23 to 27 still load

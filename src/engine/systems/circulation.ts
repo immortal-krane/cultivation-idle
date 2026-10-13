@@ -170,6 +170,29 @@ export function addTurbulence(g: GameContext, amount: number): void {
   if (c.turbulence >= 100) triggerDeviation(g, 'Turbulent qi tears through your meridians.');
 }
 
+/**
+ * How long, meditating as you are now, until the next thing on the base: a new realm settled, the
+ * next level (its qi gathered and its base stabilised), or the last level ready for a breakthrough.
+ * Whole laps, at the qi and stability a lap gives now, with what an assault on a gate diverts taken
+ * off. Null while a blocked acupoint holds the route (that is a different wait), or if nothing moves.
+ */
+export function timeToNext(g: GameContext): { what: 'settled' | 'level' | 'breakthrough'; sec: number } | null {
+  const s = g.state;
+  const c = s.circulation;
+  if (firstBlockedIndex(s) >= 0) return null;
+  const lap = lapSeconds(s);
+  const stab = stabilityPerLap(g);
+  if (stab <= 0) return null;
+  const lapsFor = (stability: number) => Math.ceil(Math.max(0, 100 - stability) / stab);
+  if (c.phase === 'settle') return { what: 'settled', sec: lapsFor(c.stability) * lap };
+  const what = isLastStage(s) ? 'breakthrough' : 'level';
+  if (c.phase === 'stabilize') return c.stability >= 100 ? null : { what, sec: lapsFor(c.stability) * lap };
+  const lapQi = qiPerLap(g) * (s.gates.assault ? 1 - ASSAULT_DIVERT : 1);
+  if (lapQi <= 0) return null;
+  const left = Math.max(0, stageRequirement(s.player.realm, s.player.stage) - s.player.cultivation);
+  return { what, sec: (Math.ceil(left / lapQi) + lapsFor(0)) * lap };
+}
+
 function completeLap(g: GameContext): void {
   const s = g.state;
   const c = s.circulation;

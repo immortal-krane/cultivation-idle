@@ -42,6 +42,11 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 36 -> 37: the record of breakthrough attempts on the Cultivation page. It begins now.
+  36: (raw) => {
+    if (raw.player) raw.player.breakthroughLog ??= [];
+    return raw;
+  },
   // 35 -> 36: titles (data/titles.ts). None worn yet; the achievements that earn them are kept.
   35: (raw) => {
     if (raw.player) raw.player.title ??= null;

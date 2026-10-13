@@ -11,7 +11,9 @@ import { newSeed } from './rng';
 import { clearStorage, exportString, importString, loadFromStorage, saveToStorage } from './save';
 import { createInitialState, type Blow, type GameContext, type GameState, type LogEntry, type LogKind, type ModifierTotals } from './state';
 import { awayStory } from './systems/away';
-import { playerStats } from './stats';
+import { playerStats, toxicityThreshold } from './stats';
+import { RESISTANCE_CAP } from '../data/resistance';
+import { ITEMS } from '../data/items';
 import { createCharacter, type CharacterOptions } from './systems/character';
 import { forceAdvance, guideQi, setPace, setRoute, tickCirculation, type GuideResult } from './systems/circulation';
 import { tradeWithFriend } from './systems/friendship';
@@ -850,6 +852,26 @@ export class Game implements GameContext {
   usePill(itemId: string): void {
     useItem(this, itemId);
     this.commit();
+  }
+
+  /**
+   * Take up to `n` of a pill, one after another, stopping before one would carry toxicity over your
+   * limit, once your body stops answering it, or when a dose is refused. How many were taken.
+   */
+  usePills(itemId: string, n: number): number {
+    const pill = ITEMS[itemId]?.pill;
+    if (!pill) return 0;
+    let used = 0;
+    while (used < n) {
+      if (this.state.player.toxicity + pill.toxicity > toxicityThreshold(this.mods())) break;
+      if ((this.state.resistance.byPill[itemId] ?? 0) >= RESISTANCE_CAP) break;
+      if (!useItem(this, itemId, used > 0)) break;
+      used++;
+    }
+    if (used > 1) this.log(`You take ${used} ${ITEMS[itemId].name}${used < n ? ', and stop there: another would do more harm than good' : ''}.`, 'info');
+    else if (used === 0 && this.state.player.toxicity + pill.toxicity > toxicityThreshold(this.mods())) this.log(`Another ${ITEMS[itemId].name} would carry your toxicity over its limit.`, 'warning');
+    this.commit();
+    return used;
   }
 
   // Crafting

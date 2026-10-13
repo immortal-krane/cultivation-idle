@@ -5,7 +5,7 @@ import { CORE_GRADES, FOUNDATION_GRADES, gradeForScore, REALMS, SOUL_STRENGTHS, 
 import { BREAKTHROUGH_PER_ROOT, GENERATES, OVERCOMES, rootPace, VARIANT_BASE } from '../../data/roots';
 import type { BaseElement, Element } from '../../data/types';
 import { nextFloat, randRange } from '../rng';
-import { addStat, type GameContext, type GameState, type ModifierTotals, type SpiritRoot } from '../state';
+import { addStat, type BreakthroughRecord, type GameContext, type GameState, type ModifierTotals, type SpiritRoot } from '../state';
 import { playerStats, toxicityThreshold } from '../stats';
 import { currentLocation, qiDensity } from './abode';
 import { effectiveLifespan } from './legacy';
@@ -264,6 +264,16 @@ export interface BreakthroughOutcome {
   storm?: boolean;
 }
 
+/** How many attempts the Cultivation page's record keeps. */
+export const BREAKTHROUGH_LOG_KEEP = 12;
+
+function recordAttempt(s: GameState, outcome: BreakthroughRecord['outcome'], chance: number, grade?: string): void {
+  const p = s.player;
+  p.breakthroughLog = [...(p.breakthroughLog ?? []), { realm: p.realm + 1, chance, outcome, age: Math.floor(p.ageYears), ...(grade ? { grade } : {}) }].slice(
+    -BREAKTHROUGH_LOG_KEEP,
+  );
+}
+
 function enterRealm(g: GameContext, successChance: number): void {
   const s = g.state;
   const p = s.player;
@@ -287,6 +297,18 @@ function enterRealm(g: GameContext, successChance: number): void {
 
   // The mind is asked whether it deserves what the body is about to take (docs/SPEC.md (M13) §4).
   runTrial(g, p.realm + 1);
+  recordAttempt(
+    s,
+    'success',
+    successChance,
+    target.id === 'foundation'
+      ? FOUNDATION_GRADES.find((x) => x.id === p.foundationGrade)?.name
+      : target.id === 'coreFormation'
+        ? CORE_GRADES.find((x) => x.id === p.coreGrade)?.name
+        : target.id === 'nascentSoul'
+          ? SOUL_STRENGTHS.find((x) => x.id === p.soulStrength)?.name
+          : undefined,
+  );
 
   p.realm++;
   p.stage = 0;
@@ -362,6 +384,7 @@ export function attemptBreakthrough(g: GameContext, pillIds: string[], inPerson 
   // The Mistress of the Falling Star names the hour: this attempt cannot fail (systems/favours.ts).
   const certain = spendFavour(g, 'fallingStarMistress', 'she named the hour, and it held.');
   if (!certain && nextFloat(s.rng) >= preview.chance) {
+    recordAttempt(s, 'failed', preview.chance);
     failBreakthrough(g);
     return { success: false, chance: preview.chance, tribulation: null };
   }
@@ -373,7 +396,10 @@ export function attemptBreakthrough(g: GameContext, pillIds: string[], inPerson 
   }
   if (target.tribulation) {
     const report = runTribulation(g, s.player.realm + 1);
-    if (!report.success) return { success: false, chance: preview.chance, tribulation: report };
+    if (!report.success) {
+      recordAttempt(s, 'tribulation', preview.chance);
+      return { success: false, chance: preview.chance, tribulation: report };
+    }
     enterRealm(g, preview.chance);
     return { success: true, chance: preview.chance, tribulation: report };
   }
@@ -389,6 +415,7 @@ function settleStorm(g: GameContext, strike: StormStrike | null): StormStrike | 
   const chance = s.storm.chance;
   s.storm = null;
   if (strike.report.success) enterRealm(g, chance);
+  else recordAttempt(s, 'tribulation', chance);
   return strike;
 }
 

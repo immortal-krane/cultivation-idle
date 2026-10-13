@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 36;
+export const SAVE_VERSION = 37;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -387,10 +387,25 @@ export interface PhysiqueState {
   fused: string | null;
 }
 
+/** One attempt to break through to a realm, kept for the Cultivation page (systems/cultivation.ts). */
+export interface BreakthroughRecord {
+  /** The realm reached for. */
+  realm: number;
+  chance: number;
+  /** Through; failed at the threshold; or struck down by the tribulation. */
+  outcome: 'success' | 'failed' | 'tribulation';
+  /** How old you were, in years. */
+  age: number;
+  /** The grade it gave, for a graded breakthrough. */
+  grade?: string;
+}
+
 export interface PlayerState {
   name: string;
   /** The title worn beside the name (data/titles.ts), one earned by an achievement; null for none. */
   title: string | null;
+  /** This life's breakthrough attempts, the newest last (BREAKTHROUGH_LOG_KEEP of them): the Cultivation page's record. */
+  breakthroughLog: BreakthroughRecord[];
   /** Chosen at creation; null for saves from before genders existed until the player picks one. */
   gender: Gender | null;
   root: SpiritRoot;
@@ -948,6 +963,7 @@ export function createInitialState(seed: number, now: number): GameState {
     player: {
       name: '',
       title: null,
+      breakthroughLog: [],
       gender: null,
       root: { grade: 'human', elements: [] },
       physique: null,
