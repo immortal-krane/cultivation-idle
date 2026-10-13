@@ -1,4 +1,4 @@
-import { DAO_ORDER, DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
+import { ALL_DAO_ORDER, daoOpen, DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
 import { favourAtOnce } from './favours';
 import { ITEMS } from '../../data/items';
 import {
@@ -49,7 +49,7 @@ import { effectiveLuck, luckyRoll } from './luck';
 import { localDateKey } from './time';
 import type { GameContext, GameState, PersonalDiscipleState } from '../state';
 import { addItem } from './inventory';
-import { daoLevel, gainInsight, highestDaoId, highestOpenDaoId, uniqueDaoDef } from './dao';
+import { daoLevel, gainInsight, highestDaoId, uniqueDaoDef } from './dao';
 import { computeTotals } from '../modifiers';
 import { playerStats } from '../stats';
 import { addKarma } from './karma';
@@ -219,8 +219,13 @@ type LessonSource = { kind: 'dao'; id: DaoId } | { kind: 'own' } | { kind: 'qi' 
 
 function lessonSource(state: GameState): LessonSource {
   const ownOpen = !!uniqueDaoDef(state) && state.uniqueDao.level < MAX_DAO_LEVEL;
-  if (DAO_ORDER.some((id) => daoLevel(state, id) < MAX_DAO_LEVEL)) {
-    const id = highestOpenDaoId(state);
+  // From the Daos you have begun and not yet mastered: of eighty-two, nearly all wait untouched, and
+  // a lesson asked of one of those had nothing to give and stood in the way of your own Dao and qi.
+  const begun = ALL_DAO_ORDER.filter(
+    (id) => daoOpen(state.player.realm, id) && daoLevel(state, id) < MAX_DAO_LEVEL && (daoLevel(state, id) > 0 || state.daos[id].percent > 0),
+  ).sort((a, b) => daoLevel(state, b) - daoLevel(state, a) || state.daos[b].percent - state.daos[a].percent);
+  if (begun.length) {
+    const id = begun[0];
     // Your own Dao only when the best of the rest has nothing to give and it has.
     const ownInstead = ownOpen && state.daos[id].percent < TEACH_PERCENT_COST && state.uniqueDao.percent >= TEACH_PERCENT_COST;
     return ownInstead ? { kind: 'own' } : { kind: 'dao', id };

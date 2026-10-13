@@ -1,4 +1,4 @@
-import { DAO_ORDER, DAO_PERCENT_MAX, MAX_DAO_LEVEL } from '../../data/daos';
+import { ALL_DAO_ORDER, DAO_PERCENT_MAX, MAX_DAO_LEVEL } from '../../data/daos';
 import { MASTER_BY_ID } from '../../data/lineage';
 import { playerStats } from '../stats';
 import type { GameContext, GameState } from '../state';
@@ -48,7 +48,7 @@ export function favourAtOnce(ctx: GameContext, masterId: string): string | null 
   const s = ctx.state;
   if (masterId === 'nineStarArchivist') {
     // The sealed shelves: the Daos you have begun (the furthest along first) understood to the edge of their next level.
-    const begun = DAO_ORDER.filter((id) => s.daos[id].level < MAX_DAO_LEVEL && (s.daos[id].level > 0 || s.daos[id].percent > 0))
+    const begun = ALL_DAO_ORDER.filter((id) => s.daos[id].level < MAX_DAO_LEVEL && (s.daos[id].level > 0 || s.daos[id].percent > 0))
       .sort((a, b) => s.daos[b].level - s.daos[a].level || s.daos[b].percent - s.daos[a].percent)
       .slice(0, VAULT_DAOS);
     for (const id of begun) s.daos[id].percent = DAO_PERCENT_MAX;

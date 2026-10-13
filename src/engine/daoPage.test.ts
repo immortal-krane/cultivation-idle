@@ -162,6 +162,15 @@ describe('contemplating on into a full Dao', () => {
     expect(g.state.action).toEqual({ type: 'contemplate', daoId: 'water' });
   });
 
+  it('Dao Confusion clears with time on every Dao, not only the first eight (a player’s Dao of Gu)', () => {
+    const g = game();
+    g.state.daos.gu.confusionSec = 300;
+    g.state.daos.wood.confusionSec = 300;
+    g.simulate(400, 1);
+    expect(g.state.daos.gu.confusionSec).toBe(0);
+    expect(g.state.daos.wood.confusionSec).toBe(0);
+  });
+
   it('Samsara comes faster for every life lived', () => {
     const g = game(CONCEPT_DAO_REALM);
     g.contemplate('samsara');

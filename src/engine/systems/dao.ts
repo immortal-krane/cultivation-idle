@@ -260,7 +260,9 @@ export function contemplationRate(g: GameContext): number {
 }
 
 export function tickDaos(g: GameContext, dt: number): void {
-  for (const id of DAO_ORDER) {
+  // Every Dao's confusion clears with time: this counted down only the first eight, and a new Dao
+  // that failed a breakthrough stayed clouded for good (a player's Dao of Gu).
+  for (const id of ALL_DAO_ORDER) {
     const d = g.state.daos[id];
     if (d.confusionSec > 0) d.confusionSec = Math.max(0, d.confusionSec - dt);
   }
