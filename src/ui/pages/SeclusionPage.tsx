@@ -113,7 +113,7 @@ function Choose() {
               ) : (
                 <ConfirmButton
                   className="primary"
-                  question={`Seal the door for ${term.days} days, ${focus === 'qi' ? 'cultivating qi alone' : focus === 'heart' ? 'settling your heart' : 'seeking insight'}? You cannot act at all until it opens, and the world will move without you.`}
+                  question={`Seal the door for ${term.days} days, ${focus === 'qi' ? 'cultivating qi alone' : focus === 'heart' ? 'settling your heart' : 'seeking insight'}? You will meditate and do nothing else until it opens, and the world will move without you.`}
                   confirm="Seal the door"
                   onConfirm={() => game.beginSeclusion(term.id, focus)}
                 >

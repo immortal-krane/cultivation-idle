@@ -32,7 +32,7 @@ export function facingWall(state: GameState): boolean {
 export function wallBlocker(state: GameState): string | null {
   if (state.player.karma === 0) return 'Heaven keeps no count against you. There is nothing to face.';
   if (inSeclusion(state)) return 'You are already sealed in.';
-  if (state.action) return 'Finish what you are doing first.';
+  if (state.action && state.action.type !== 'meditate') return 'Finish what you are doing first.';
   return null;
 }
 
@@ -50,7 +50,8 @@ export function faceWall(ctx: GameContext): boolean {
     wall: { days, karma: s.player.karma },
     focus: 'insight',
   };
-  s.action = null;
+  // You meditate before the wall as behind any sealed door (enterSeclusion).
+  s.action = { type: 'meditate' };
   ctx.log(`🧱 You seal the door and sit down before a bare wall. ${days} ${days === 1 ? 'day' : 'days'}, until heaven stops keeping count.`, 'realm');
   ctx.invalidate();
   return true;
@@ -72,7 +73,7 @@ export function seclusionBlocker(state: GameState, ctx: GameContext, termId: str
   if (state.player.realm < SECLUSION_REALM_REQ) {
     return 'A body that has not reached Qi Refining cannot be left alone that long.';
   }
-  if (state.action) return 'Finish what you are doing first.';
+  if (state.action && state.action.type !== 'meditate') return 'Finish what you are doing first.';
 
   // The game refuses to let you sleepwalk into dying in the cave.
   const years = term.days / 365;
@@ -99,7 +100,11 @@ export function enterSeclusion(ctx: GameContext, termId: string, focus: Seclusio
     lastTickDay: dayIndex(s),
     focus,
   };
-  s.action = null;
+  // Sealed in to meditate: the term's multiplier works on the qi of every lap, and the laps settle a
+  // new realm and steady a full level. It used to stop all action instead, so a sealed cultivator
+  // had only the idle trickle, a tenth of meditation, which can neither settle nor steady anything
+  // (a player in seclusion "can't cultivate").
+  s.action = { type: 'meditate' };
   const aim = focus === 'qi' ? 'for qi alone' : focus === 'heart' ? 'to settle your heart' : 'in search of insight';
   ctx.log(`🚪 You seal the door ${aim}. ${term.name}, and nothing outside is your concern until it opens.`, 'realm');
   ctx.invalidate();
@@ -171,6 +176,8 @@ export function tickSeclusion(ctx: GameContext): void {
   const s = ctx.state;
   const term = currentTerm(s);
   if (!term) return;
+  // Behind the door you meditate: a save sealed in before that was so, or stopped by hand, resumes.
+  if (s.action?.type !== 'meditate') s.action = { type: 'meditate' };
 
   const today = dayIndex(s);
   const days = Math.max(0, today - s.seclusion.lastTickDay);

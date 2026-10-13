@@ -45,16 +45,17 @@ function newGame(seed = 9): Game {
 }
 
 describe('closed-door seclusion', () => {
-  it('seals you in, and actually stops you acting', () => {
+  it('seals you in to meditate, and nothing else', () => {
     const game = newGame();
     expect(game.beginSeclusion('short')).toBe(true);
     expect(inSeclusion(game.state)).toBe(true);
+    expect(game.state.action).toEqual({ type: 'meditate' });
 
-    // Every action entry point must refuse while the door is sealed.
-    game.meditate();
-    expect(game.state.action).toBeNull();
+    // Every other action entry point must refuse while the door is sealed.
     game.startCombat('whisperingWoods', 'jadeRabbit');
-    expect(game.state.action).toBeNull();
+    expect(game.state.action).toEqual({ type: 'meditate' });
+    game.meditate();
+    expect(game.state.action).toEqual({ type: 'meditate' });
   });
 
   it('cultivation runs faster behind the door', () => {

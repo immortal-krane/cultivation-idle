@@ -38,14 +38,15 @@ describe('facing the wall', () => {
     expect(wallBlocker(game.state)).toMatch(/already sealed/);
   });
 
-  it('seals you in like any term: nothing else can be done meanwhile', () => {
+  it('seals you in like any term: you meditate, and nothing else can be done meanwhile', () => {
     const game = newGame(-40);
     game.faceWall();
     expect(inSeclusion(game.state)).toBe(true);
     expect(facingWall(game.state)).toBe(true);
     expect(seclusionProgress(game.state).total).toBe(8);
-    game.meditate();
-    expect(game.state.action).toBeNull();
+    expect(game.state.action).toEqual({ type: 'meditate' });
+    game.startCombat('whisperingWoods', 'jadeRabbit');
+    expect(game.state.action).toEqual({ type: 'meditate' });
   });
 
   it('served in full, returns a demonic ledger to nothing and says so', () => {

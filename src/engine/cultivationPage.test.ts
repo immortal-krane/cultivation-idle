@@ -102,3 +102,39 @@ describe('the record of breakthroughs', () => {
     expect(up.player.breakthroughLog).toEqual([]);
   });
 });
+
+describe('cultivating behind a sealed door', () => {
+  it('meditates while sealed in: qi gathers, faster than outside, and a full level steadies (a player could not)', () => {
+    const outside = game();
+    const sealed = game();
+    for (const g of [outside, sealed]) {
+      g.state.player.realm = 1;
+      g.state.action = null;
+      g.state.circulation.opened = [...new Set([...g.state.circulation.opened, ...routeDef(g.state.circulation.route).points])];
+      g.state.circulation.phase = 'accumulate';
+    }
+    outside.meditate();
+    expect(sealed.beginSeclusion('season', 'qi')).toBe(true);
+    expect(sealed.state.action).toEqual({ type: 'meditate' });
+    outside.simulate(5, 1);
+    sealed.simulate(5, 1);
+    expect(sealed.state.player.cultivation).toBeGreaterThan(outside.state.player.cultivation);
+    // A level already full steadies behind the door, as it does meditating.
+    sealed.state.circulation.phase = 'stabilize';
+    sealed.state.circulation.stability = 0;
+    sealed.state.player.cultivation = stageRequirement(sealed.state.player.realm, sealed.state.player.stage);
+    sealed.simulate(600, 1);
+    expect(sealed.state.circulation.stability > 0 || sealed.state.player.stage > 0).toBe(true);
+  });
+
+  it('a save sealed in idle goes back to meditating', () => {
+    const g = game();
+    g.state.player.realm = 1;
+    g.state.action = null;
+    expect(g.beginSeclusion('season', 'qi')).toBe(true);
+    g.state.action = null;
+    g.simulate(1, 1);
+    expect(g.state.action).toEqual({ type: 'meditate' });
+  });
+});
+

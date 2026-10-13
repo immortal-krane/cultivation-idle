@@ -490,8 +490,7 @@ export class Game implements GameContext {
   }
 
   meditate(): void {
-    // Qi circulates on the road as well as behind a door, so only a sealed door stops this.
-    if (!isTravelling(this.state) && this.sealedIn()) return;
+    // Qi circulates on the road and behind a sealed door alike: nothing stops this.
     this.stopCombat();
     this.state.action = { type: 'meditate' };
     this.commit();
