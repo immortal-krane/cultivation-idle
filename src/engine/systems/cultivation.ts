@@ -1,3 +1,4 @@
+import { ownDaoRequirement } from '../../data/daos';
 import { ITEMS } from '../../data/items';
 import { spendFavour } from './favours';
 import { MANUALS } from '../../data/manuals';
@@ -198,6 +199,15 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
   const requirements = [{ label: 'Base fully stabilized at the peak', met: isAtBottleneck(s) }];
   if (target.daoRequirement) {
     requirements.push({ label: `Any Dao at insight level ${target.daoRequirement}`, met: highestDaoLevel(s) >= target.daoRequirement });
+  }
+  // The immortal realms ask for your own Dao as well (the owner's design), a level more each realm.
+  const own = ownDaoRequirement(target.index);
+  if (own > 0) {
+    const u = s.uniqueDao;
+    requirements.push({
+      label: u.id ? `Your own Dao at level ${own} (yours: ${u.level})` : `Your own Dao at level ${own}: take one on the Dao page, from two Daos at Unity`,
+      met: !!u.id && u.level >= own,
+    });
   }
 
   const raw = parts.reduce((sum, x) => sum + x.value, 0);

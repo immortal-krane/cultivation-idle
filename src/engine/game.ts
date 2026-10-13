@@ -21,7 +21,7 @@ import { chooseBeat, dismissBeat, rollOrigin, storyForExistingSave, tickStory } 
 import { awakenByWeapon, isPathAwakened, learnAllReachedArts, learnReachedArts, newCombatState, startDungeon, tickCombat } from './systems/combat';
 import { attemptBreakthrough, finishStorm, stormBolt, tickCultivation, type BreakthroughOutcome } from './systems/cultivation';
 import { favourAtOnce } from './systems/favours';
-import { attemptDaoBreakthrough, attemptUniqueBreakthrough, takeUniqueDao, tickContemplation, tickDaos, tickUniqueComprehension, uniqueDaoDef } from './systems/dao';
+import { attemptDaoBreakthrough, attemptUniqueBreakthrough, contemplateBlocker, takeUniqueDao, tickContemplation, tickDaos, tickUniqueComprehension, uniqueDaoDef } from './systems/dao';
 import { attemptBreach, cancelAssault, startAssault } from './systems/gates';
 import { dismissOpportunity, expireOpportunities, resolveOpportunity, tickOpportunities, type OpportunityResult } from './systems/opportunities';
 import { abandonBody, attemptTrial, beginForging, canTemper, fuseBodies, tickTempering } from './systems/physique';
@@ -524,9 +524,21 @@ export class Game implements GameContext {
 
   contemplate(daoId: DaoId): void {
     if (!DAOS[daoId]) return;
+    const blocked = contemplateBlocker(this.state, daoId);
+    if (blocked) {
+      this.log(`You cannot contemplate the ${DAOS[daoId].name} now: ${blocked}`, 'warning');
+      this.emit();
+      return;
+    }
     this.stopCombat();
     this.state.action = { type: 'contemplate', daoId };
     this.log(`You sit in contemplation of the ${DAOS[daoId].name}.`, 'info');
+    this.commit();
+  }
+
+  /** The Dao to move on to when the one you contemplate fills or clouds; null: back to meditation. */
+  setDaoNext(daoId: DaoId | null): void {
+    this.state.daoNext = daoId;
     this.commit();
   }
 

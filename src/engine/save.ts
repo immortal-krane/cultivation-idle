@@ -3,7 +3,7 @@ import { TRAITS } from '../data/sectLife';
 import { ROUTES } from '../data/cycles';
 import { FORMATION_SLOTS_MAX } from '../data/formations';
 import { ITEMS } from '../data/items';
-import { daoLevelFromInsight, insightForLevel, insightToNext } from '../data/daos';
+import { ALL_DAO_ORDER, daoLevelFromInsight, insightForLevel, insightToNext } from '../data/daos';
 import { REALMS } from '../data/realms';
 import { createInitialState, SAVE_VERSION, type GameState } from './state';
 
@@ -42,6 +42,14 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 38 -> 39: the Great Daos of the immortal realms (data/daos.ts), not yet begun; and the Dao to
+  // move on to when one fills, none chosen.
+  38: (raw) => {
+    raw.daos ??= {};
+    for (const id of ALL_DAO_ORDER) raw.daos[id] ??= { level: 0, percent: 0, epiphany: false, confusionSec: 0 };
+    raw.daoNext ??= null;
+    return raw;
+  },
   // 37 -> 38: auto-heal holds off for toxicity, and remembers the day it last said so.
   37: (raw) => {
     if (raw.autoHeal) raw.autoHeal.heldDay ??= -1;

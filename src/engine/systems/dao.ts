@@ -4,15 +4,20 @@ import {
   DAO_BREAKTHROUGH_CHANCE,
   DAO_CONFUSION_SEC,
   DAO_FAIL_INSIGHT_LOSS,
+  ALL_DAO_ORDER,
   DAO_LEVEL_NAMES,
-  DAO_LEVEL_REALM_REQ,
   DAO_ORDER,
+  daoInsightBar,
+  daoLevelRealmReq,
+  insightToNext,
+  GREAT_DAO_REALM,
+  MASTERY_KEYS,
+  masteryBonusPct,
   DAO_PERCENT_MAX,
   DAO_TENTH,
   daoEffectiveLevel,
   DAOS,
   EPIPHANY_BASE_CHANCE_PER_SEC,
-  insightToNext,
   MAX_DAO_LEVEL,
   UNIQUE_BREAKTHROUGH_CHANCE,
   UNIQUE_DAO_BY_ID,
@@ -79,7 +84,7 @@ export function daoPower(state: GameState, id: DaoId): number {
 
 export function daoModifierSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
   const out: { source: string; modifiers: Modifier[] }[] = [];
-  for (const id of DAO_ORDER) {
+  for (const id of ALL_DAO_ORDER) {
     const power = daoPower(state, id);
     if (power > 0) {
       const d = state.daos[id];
@@ -97,7 +102,7 @@ export function daoModifierSources(state: GameState): { source: string; modifier
 export function daoRealmBlocker(state: GameState, id: DaoId): string | null {
   const d = state.daos[id];
   if (!d || d.level >= MAX_DAO_LEVEL) return null;
-  const need = DAO_LEVEL_REALM_REQ[d.level + 1] ?? 0;
+  const need = daoLevelRealmReq(id, d.level + 1);
   if (state.player.realm >= need) return null;
   return `${DAO_LEVEL_NAMES[d.level + 1]} is not open to you until ${realmTitle(need)}.`;
 }
@@ -127,7 +132,7 @@ export function gainInsight(g: GameContext, id: DaoId, amount: number): void {
   }
   if (!d || d.percent >= DAO_PERCENT_MAX) return;
 
-  const bar = insightToNext(d.level);
+  const bar = daoInsightBar(id, d.level);
   const gained = amount * (1 + g.mods().insightPct / 100);
   const before = d.percent;
   d.percent = Math.min(DAO_PERCENT_MAX, d.percent + (gained / bar) * DAO_PERCENT_MAX);
@@ -246,12 +251,68 @@ export function tickDaos(g: GameContext, dt: number): void {
   if (u.confusionSec > 0) u.confusionSec = Math.max(0, u.confusionSec - dt);
 }
 
+/** Why this Dao cannot be contemplated now, or null when it can: closed, full, or clouded. */
+export function contemplateBlocker(state: GameState, id: DaoId): string | null {
+  const d = state.daos[id];
+  if (!d) return 'No such Dao.';
+  if (DAOS[id].great && state.player.realm < GREAT_DAO_REALM) return `The Great Daos open at ${realmTitle(GREAT_DAO_REALM)}.`;
+  if (d.level >= MAX_DAO_LEVEL) return 'Fully comprehended.';
+  if (d.percent >= DAO_PERCENT_MAX) return 'At its bottleneck: break through first.';
+  if (d.confusionSec > 0) return 'Clouded by Dao Confusion.';
+  return null;
+}
+
+/**
+ * The Dao you were contemplating has filled to its bottleneck, or clouded after a failed attempt:
+ * on to the one chosen to follow it (`daoNext`) if it can be contemplated, or back to meditation.
+ * Contemplating on into a full or clouded Dao used to earn nothing until somebody noticed.
+ */
+function moveOn(g: GameContext, from: DaoId): void {
+  const s = g.state;
+  const next = s.daoNext;
+  const why = s.daos[from].confusionSec > 0 ? 'is clouded' : 'is full at this level';
+  if (next && next !== from && !contemplateBlocker(s, next)) {
+    s.action = { type: 'contemplate', daoId: next };
+    g.log(`The ${DAOS[from].name} ${why}. You turn to the ${DAOS[next].name}.`, 'info');
+  } else {
+    s.action = { type: 'meditate' };
+    g.log(`The ${DAOS[from].name} ${why}. You return to meditation.`, 'info');
+  }
+  g.invalidate();
+}
+
+/** Seconds of contemplation, at the rate you have now, until this Dao reaches its bottleneck. */
+export function timeToBottleneck(g: GameContext, id: DaoId): number | null {
+  const d = g.state.daos[id];
+  if (!d || d.level >= MAX_DAO_LEVEL || d.percent >= DAO_PERCENT_MAX) return null;
+  const perSec = contemplationRate(g) * (1 + g.mods().insightPct / 100);
+  if (perSec <= 0) return null;
+  return (((DAO_PERCENT_MAX - d.percent) / DAO_PERCENT_MAX) * daoInsightBar(id, d.level)) / perSec;
+}
+
+/** How many Daos you have taken to Unity: the eight, the Great Daos, and your own. */
+export function masteredDaos(state: GameState): number {
+  const u = state.uniqueDao;
+  return ALL_DAO_ORDER.filter((id) => daoLevel(state, id) >= MAX_DAO_LEVEL).length + (u.id && u.level >= MAX_DAO_LEVEL ? 1 : 0);
+}
+
+/** Dao Mastery's bonuses (data/daos.ts), from Earth Immortal, or null before then or with none mastered. */
+export function masteryModifierSource(state: GameState): { source: string; modifiers: Modifier[] } | null {
+  const n = masteredDaos(state);
+  if (state.player.realm < GREAT_DAO_REALM || n === 0) return null;
+  const pct = masteryBonusPct(n);
+  return { source: `Dao Mastery (${n} mastered)`, modifiers: MASTERY_KEYS.map((key) => ({ key, value: pct })) };
+}
+
 export function tickContemplation(g: GameContext, dt: number): void {
   const s = g.state;
   if (s.action?.type !== 'contemplate') return;
   const id = s.action.daoId;
   const d = s.daos[id];
-  if (d.confusionSec > 0 || d.level >= MAX_DAO_LEVEL) return;
+  if (contemplateBlocker(s, id)) {
+    moveOn(g, id);
+    return;
+  }
   gainInsight(g, id, contemplationRate(g) * dt);
 
   const luck = effectiveLuck(s, g.mods());
@@ -366,7 +427,23 @@ export function tickUniqueComprehension(g: GameContext, dt: number): void {
   const s = g.state;
   if (s.action?.type !== 'comprehendUnique') return;
   const u = s.uniqueDao;
-  if (!u.id || u.confusionSec > 0 || u.level >= MAX_DAO_LEVEL) return;
+  if (!u.id) return;
+  // Full at its bottleneck, clouded, or complete: on to the next Dao chosen, or back to meditation,
+  // rather than sitting on earning nothing (as with the eight, `moveOn`).
+  if (u.confusionSec > 0 || u.level >= MAX_DAO_LEVEL || u.percent >= DAO_PERCENT_MAX) {
+    const def = uniqueDaoDef(s)!;
+    const why = u.confusionSec > 0 ? 'is clouded' : 'is full at this level';
+    const next = s.daoNext;
+    if (next && !contemplateBlocker(s, next)) {
+      s.action = { type: 'contemplate', daoId: next };
+      g.log(`The ${def.name} ${why}. You turn to the ${DAOS[next].name}.`, 'info');
+    } else {
+      s.action = { type: 'meditate' };
+      g.log(`The ${def.name} ${why}. You return to meditation.`, 'info');
+    }
+    g.invalidate();
+    return;
+  }
   gainUniqueInsight(g, contemplationRate(g) * dt);
   const luck = effectiveLuck(s, g.mods());
   if (!u.epiphany && u.percent < DAO_PERCENT_MAX && chance(s.rng, EPIPHANY_BASE_CHANCE_PER_SEC * (luck / 50) * dt)) {

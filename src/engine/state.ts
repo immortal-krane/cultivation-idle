@@ -2,7 +2,7 @@ import type { FireMode } from '../data/crafting';
 import type { OriginId } from '../data/story';
 import type { PaceId } from '../data/cycles';
 import type { DailyStat } from '../data/daily';
-import type { DaoId } from '../data/daos';
+import { ALL_DAO_ORDER, type DaoId } from '../data/daos';
 import type { FloorType } from '../data/secretRealms';
 import type { SeclusionFocus } from '../data/seclusion';
 import { MAX_COMPANIONS, MAX_INCUBATORS } from '../data/beasts';
@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 38;
+export const SAVE_VERSION = 39;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -866,6 +866,8 @@ export interface GameState {
   circulation: CirculationState;
   gates: GateState;
   daos: Record<DaoId, DaoProgress>;
+  /** The Dao to move on to when the one being contemplated fills or clouds (Dao page); null: back to meditation. */
+  daoNext: DaoId | null;
   /** The unique Dao chosen this life, fused from two Daos at level 9 (data/daos.ts). */
   uniqueDao: { id: string | null; level: number; percent: number; epiphany: boolean; confusionSec: number };
   opportunities: OpportunityState;
@@ -1025,10 +1027,8 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     gates: { opened: [], assault: null },
     uniqueDao: { id: null, level: 0, percent: 0, epiphany: false, confusionSec: 0 },
-    daos: {
-      sword: newDao(), strength: newDao(), metal: newDao(), wood: newDao(),
-      water: newDao(), fire: newDao(), earth: newDao(), lightning: newDao(),
-    },
+    daos: Object.fromEntries(ALL_DAO_ORDER.map((id) => [id, newDao()])) as Record<DaoId, DaoProgress>,
+    daoNext: null,
     opportunities: { inbox: [], nextUid: 1 },
     sect: { id: null, rank: 0, contribution: 0, totalContribution: 0, left: [], missions: [], nextMissionUid: 1, stipendMonth: 0, tournamentDate: '', innerWeek: -1, elderMonth: -1, pavilionFloor: 1 },
     rivals: Object.fromEntries(RIVALS.map((r) => [r.id, { relation: 0, wins: 0, losses: 0, setback: 0, lastDuelDay: -1, purse: -1, purseDay: 0, brokenUntilDay: -1 }])),

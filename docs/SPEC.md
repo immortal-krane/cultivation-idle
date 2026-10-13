@@ -4050,6 +4050,32 @@ The first page of the pass.
   a Heavenly Gate says how long its pressure takes to fill, meditating. Abandoning an assault asks
   first, since the pressure is lost.
 
+### The Dao page, and the Daos of the immortal realms (2026-10-12)
+
+The owner's design: "after hitting the immortal realms you must have comprehended your own Dao, and
+after becoming an immortal the more Daos you master the stronger you are (3000 Daos)."
+
+- **Your own Dao, asked by the immortal realms** (`ownDaoRequirement`): breaking into Earth
+  Immortal needs your own Dao (one of the unique Daos, fused from two at Unity) at level 1, each realm
+  after one level more, to level 9 for Dao Ancestor. Each level asked is already open in the realm
+  below (`UNIQUE_LEVEL_REALM_REQ`). It stands in the breakthrough's requirements and on the Dao page.
+- **The Great Daos** (`GREAT_DAO_ORDER`): eight more Daos (Space, Time, Karma, Life and Death, the
+  Void, Illusion, Wind, Ice) open at Earth Immortal, each two bonuses a level. Contemplation alone
+  feeds them (passive insight still goes to the eight), their levels open one realm at a time
+  (`GREAT_LEVEL_REALM_REQ`, level 1 at Earth Immortal to level 9 at Dao Ancestor), and their bars are
+  their own (`GREAT_BAR_BASE` 400,000 insight, ×1.5 a level): about half a day for the first level,
+  a week for the ninth, three weeks for all nine at luck 50 before insight bonuses. Save version 39
+  adds them to every save, not begun. Their icons are the owner's to paint
+  (`art/icons/dao-<id>.png`); until then their emoji, and `artCoverage` lists them apart.
+- **Dao Mastery** (`masteryModifierSource`): from Earth Immortal, every Dao at Unity (the eight, the
+  Great Daos and your own) adds to attack, vitality and cultivation, each more than the last:
+  n(n + 1)/2 %, so +1% for one, +6% for three, +153% for all seventeen. A panel on the Dao page.
+- **The page**: contemplating a Dao that fills to its bottleneck, or clouds after a failed attempt,
+  used to go on earning nothing until somebody noticed; now it returns to meditation, or moves on to
+  the Dao chosen in "When the Dao you contemplate fills or clouds" (`daoNext`). The same for your
+  own Dao. While contemplating, a card says how long until the bottleneck. The Dao your manual's
+  element feeds as you meditate is marked. Dao Confusion reads as a time, not seconds.
+
 ## A save that cannot be read is kept (2026-10-12)
 
 A player on itch found their progress gone after an update. Saves from versions 23 to 27 still load

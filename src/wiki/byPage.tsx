@@ -4,7 +4,7 @@ import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENTS } from '../data/achievements';
 import { REGIONS, TECHNIQUE_SLOTS } from '../data/combat';
 import { PACES } from '../data/cycles';
 import { DAILY_TASK_COUNT } from '../data/daily';
-import { DAO_LEVEL_NAMES, DAO_ORDER, DAOS, MAX_DAO_LEVEL } from '../data/daos';
+import { ALL_DAO_ORDER, DAO_LEVEL_NAMES, DAO_ORDER, DAOS, GREAT_DAO_ORDER, GREAT_DAO_REALM, masteryBonusPct, MAX_DAO_LEVEL, ownDaoRequirement } from '../data/daos';
 import { DUNGEONS } from '../data/dungeons';
 import { GU_LIST } from '../data/gu';
 import { PERKS } from '../data/legacy';
@@ -216,6 +216,48 @@ export function CultivationGuide() {
             </tbody>
           </table>
         </Scroll>
+        <p>
+          Two Daos taken to Unity can be fused into <strong>your own Dao</strong>, one for the life, with nine levels of its own.
+          The immortal realms ask for it: breaking into {realmTitle(GREAT_DAO_REALM)} needs your own Dao at level{' '}
+          {ownDaoRequirement(GREAT_DAO_REALM)}, and each realm after it one level more, to level {ownDaoRequirement(REALMS.length - 1)} for{' '}
+          {REALMS[REALMS.length - 1].name}.
+        </p>
+        <h3>The Great Daos</h3>
+        <p>
+          From {realmTitle(GREAT_DAO_REALM)}, {GREAT_DAO_ORDER.length} more Daos open: comprehended by contemplation alone, and slowly (the first
+          level about half a day, each after it half as long again), their levels opening one realm at a time.
+        </p>
+        <Scroll label="The Great Daos">
+          <table>
+            <caption>The Great Daos</caption>
+            <thead>
+              <tr>
+                <th scope="col">Dao</th>
+                <th scope="col">What it is</th>
+                <th scope="col">Each level</th>
+              </tr>
+            </thead>
+            <tbody>
+              {GREAT_DAO_ORDER.map((id) => (
+                <tr key={id}>
+                  <th scope="row">{DAOS[id].name}</th>
+                  <td>{DAOS[id].description}</td>
+                  <td>{DAOS[id].perLevel.map((m) => describeModifier(m.key, m.value)).join(', ')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scroll>
+        <h3>Dao Mastery</h3>
+        <p>
+          In the immortal realms, every Dao at Unity (the eight, the Great Daos and your own) adds to attack, vitality and
+          cultivation, each more than the last: {masteryBonusPct(1)}% for the first, {masteryBonusPct(3)}% for three,{' '}
+          {masteryBonusPct(ALL_DAO_ORDER.length + 1)}% for all {ALL_DAO_ORDER.length + 1}.
+        </p>
+        <p>
+          When the Dao you contemplate fills to its bottleneck or clouds after a failed attempt, you return to meditation, or
+          move on to a Dao you chose on the page.
+        </p>
       </PageSection>
 
       <PageSection page="physique">

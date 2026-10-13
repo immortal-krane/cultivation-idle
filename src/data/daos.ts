@@ -1,6 +1,10 @@
 import type { BaseElement, Modifier } from './types';
 
-export type DaoId = 'sword' | 'strength' | 'metal' | 'wood' | 'water' | 'fire' | 'earth' | 'lightning';
+/** The eight Daos of the mortal realms. */
+export type BaseDaoId = 'sword' | 'strength' | 'metal' | 'wood' | 'water' | 'fire' | 'earth' | 'lightning';
+/** The Great Daos that open in the immortal realms (below, GREAT_DAO_ORDER). */
+export type GreatDaoId = 'space' | 'time' | 'karma' | 'lifeDeath' | 'void' | 'illusion' | 'wind' | 'ice';
+export type DaoId = BaseDaoId | GreatDaoId;
 
 export interface DaoDef {
   id: DaoId;
@@ -10,7 +14,12 @@ export interface DaoDef {
   description: string;
   perLevel: Modifier[];
   passiveSource: string;
+  /** One of the Great Daos of the immortal realms: slower, and open only from GREAT_DAO_REALM. */
+  great?: true;
 }
+
+/** How a Great Dao grows: by contemplation alone. */
+const GREAT_PASSIVE = 'Contemplation alone, from Earth Immortal: nothing else in the world teaches it';
 
 export const DAOS: Record<DaoId, DaoDef> = {
   sword: { id: 'sword', name: 'Dao of the Sword', icon: '🗡️', element: null, description: 'One edge that cuts through all things.', perLevel: [{ key: 'attackPct', value: 2 }], passiveSource: 'Slaying foes on the Sword path' },
@@ -21,9 +30,43 @@ export const DAOS: Record<DaoId, DaoDef> = {
   fire: { id: 'fire', name: 'Dao of Fire', icon: '🔥', element: 'fire', description: 'Refinement through destruction.', perLevel: [{ key: 'preserveChancePct', value: 2 }], passiveSource: 'Alchemy; circulating Fire qi' },
   earth: { id: 'earth', name: 'Dao of Earth', icon: '⛰️', element: 'earth', description: 'The mountain does not move.', perLevel: [{ key: 'physiqueFlat', value: 2 }], passiveSource: 'Mining; circulating Earth qi' },
   lightning: { id: 'lightning', name: 'Dao of Lightning', icon: '⚡', element: null, description: 'The punishment of heaven, understood.', perLevel: [{ key: 'tribulationResistPct', value: 4 }], passiveSource: 'Surviving tribulation bolts' },
+  // The Great Daos (Roadmap stage 4, the owner's design: "the three thousand Daos"). An immortal
+  // looks up from the eight and sees how many more there are. Each is comprehended only by
+  // contemplation, slowly (GREAT_BAR_BASE), its levels opening one realm at a time.
+  space: { id: 'space', name: 'Dao of Space', icon: '🌌', element: null, description: 'Distance is a habit the world has. You can break it.', perLevel: [{ key: 'evasionFlat', value: 4 }, { key: 'attackSpeedPct', value: 2 }], passiveSource: GREAT_PASSIVE, great: true },
+  time: { id: 'time', name: 'Dao of Time', icon: '⏳', element: null, description: 'The river every life is carried down, seen from its bank.', perLevel: [{ key: 'cultivationPct', value: 4 }, { key: 'lifespanFlat', value: 40 }], passiveSource: GREAT_PASSIVE, great: true },
+  karma: { id: 'karma', name: 'Dao of Karma', icon: '☸️', element: null, description: 'Every deed is a thread, and every thread is pulled.', perLevel: [{ key: 'luckFlat', value: 2 }, { key: 'lootChancePct', value: 3 }], passiveSource: GREAT_PASSIVE, great: true },
+  lifeDeath: { id: 'lifeDeath', name: 'Dao of Life and Death', icon: '🌗', element: null, description: 'The door both ways, and the hand on its latch.', perLevel: [{ key: 'lifestealPct', value: 1.5 }, { key: 'maxHpPct', value: 3 }], passiveSource: GREAT_PASSIVE, great: true },
+  void: { id: 'void', name: 'Dao of the Void', icon: '🕳️', element: null, description: 'What is there when nothing is, and it is not nothing.', perLevel: [{ key: 'qiShieldFlat', value: 15 }, { key: 'soulDefenseFlat', value: 5 }], passiveSource: GREAT_PASSIVE, great: true },
+  illusion: { id: 'illusion', name: 'Dao of Illusion', icon: '🎭', element: null, description: 'The world is what it is believed to be. Be believed.', perLevel: [{ key: 'evasionFlat', value: 3 }, { key: 'critChancePct', value: 1.5 }], passiveSource: GREAT_PASSIVE, great: true },
+  wind: { id: 'wind', name: 'Dao of Wind', icon: '🌪️', element: null, description: 'Nowhere to stand, and so everywhere to go.', perLevel: [{ key: 'attackSpeedPct', value: 3 }, { key: 'accuracyFlat', value: 3 }], passiveSource: GREAT_PASSIVE, great: true },
+  ice: { id: 'ice', name: 'Dao of Ice', icon: '❄️', element: null, description: 'Stillness made sharp enough to cut.', perLevel: [{ key: 'qiRegenFlat', value: 2 }, { key: 'attackPct', value: 2 }], passiveSource: GREAT_PASSIVE, great: true },
 };
 
+/** The eight Daos of the mortal realms, in their order. Passive insight feeds only these. */
 export const DAO_ORDER: DaoId[] = ['sword', 'strength', 'metal', 'wood', 'water', 'fire', 'earth', 'lightning'];
+
+/** The Great Daos, in their order (data above). */
+export const GREAT_DAO_ORDER: DaoId[] = ['space', 'time', 'karma', 'lifeDeath', 'void', 'illusion', 'wind', 'ice'];
+
+/** Every Dao, the eight first. */
+export const ALL_DAO_ORDER: DaoId[] = [...DAO_ORDER, ...GREAT_DAO_ORDER];
+
+/** The realm the Great Daos open at: Earth Immortal. */
+export const GREAT_DAO_REALM = 9;
+
+/**
+ * A Great Dao's bar: GREAT_BAR_BASE insight for its first level, GREAT_BAR_GROWTH times more for
+ * each after. Paced against the eight, whose last level takes about a day and a half of
+ * contemplation in the realm it opens: at Earth Immortal the first level takes about half a day,
+ * the ninth, at Dao Ancestor, about a week, and all nine about three weeks (at luck 50, before any
+ * insight bonus). A multiple of the eight's own bars was tried first and was over in a minute.
+ */
+export const GREAT_BAR_BASE = 400_000;
+export const GREAT_BAR_GROWTH = 1.5;
+
+/** The realm each Great Dao level opens at (index = target level): Earth Immortal to Dao Ancestor. */
+export const GREAT_LEVEL_REALM_REQ = [0, 9, 10, 11, 12, 13, 14, 15, 16, 17];
 
 export const DAO_LEVEL_NAMES = [
   'Unawakened',
@@ -71,6 +114,39 @@ export function daoEffectiveLevel(level: number, percent: number): number {
 /** Insight needed to fill the bar for the NEXT level from `level`. */
 export function insightToNext(level: number): number {
   return insightForLevel(level + 1) - insightForLevel(level);
+}
+
+/** The bar for the next level of this Dao: a Great Dao's its own (GREAT_BAR_BASE above). */
+export function daoInsightBar(id: DaoId, level: number): number {
+  return DAOS[id].great ? GREAT_BAR_BASE * Math.pow(GREAT_BAR_GROWTH, level) : insightToNext(level);
+}
+
+/** The realm a level of this Dao opens at. */
+export function daoLevelRealmReq(id: DaoId, level: number): number {
+  return (DAOS[id].great ? GREAT_LEVEL_REALM_REQ : DAO_LEVEL_REALM_REQ)[level] ?? 0;
+}
+
+/**
+ * Your own Dao (the unique Daos, below) at the level each immortal realm asks before you may break
+ * into it: taken and at its first level for Earth Immortal, one level more for each realm after, to
+ * its ninth for Dao Ancestor. Each is already open to you in the realm below (UNIQUE_LEVEL_REALM_REQ).
+ * Zero below the immortal realms.
+ */
+export function ownDaoRequirement(targetRealm: number): number {
+  return targetRealm >= GREAT_DAO_REALM ? targetRealm - (GREAT_DAO_REALM - 1) : 0;
+}
+
+/**
+ * Dao Mastery (the owner's design: in the immortal realms, the more Daos you master the stronger you
+ * are). From Earth Immortal, every Dao at Unity, your own among them, adds to attack, vitality and
+ * cultivation, each one more than the last: the first 1%, the second 2% more, and so on, so n
+ * mastered Daos give n(n + 1)/2 %. All seventeen: +153%.
+ */
+export const MASTERY_STEP_PCT = 1;
+export const MASTERY_KEYS = ['attackPct', 'maxHpPct', 'cultivationPct'] as const;
+
+export function masteryBonusPct(mastered: number): number {
+  return ((mastered * (mastered + 1)) / 2) * MASTERY_STEP_PCT;
 }
 
 /** Total insight needed to reach `level`. */
