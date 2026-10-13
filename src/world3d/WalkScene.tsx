@@ -329,6 +329,12 @@ function Forest({ land, regionId, placed, ramp, walker, still, light }: {
   }, [grove, regionId, light]);
   const sorted = useMemo(() => sortGrove(grove, placed), [grove, placed]);
   const ready = !light && models?.region === regionId ? models.loaded : null;
+  // For the end-to-end test (e2e/look.spec.ts): whether the forest is what it will stay, its models
+  // in (or none coming), so a tree picked from it is still drawn a moment later.
+  const settled = !!ready || light || grove.some((g) => !treeModelUrl(g.model));
+  useEffect(() => {
+    if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') Object.assign(window, { __forestSettled: settled });
+  }, [settled]);
   if (!ready) {
     return shapes && <Scattered geometry={shapes} placed={placed} ramp={ramp} outline clearFor={walker} bulk={TREE_BULK[land.trees.kind]} still={still} />;
   }

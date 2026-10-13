@@ -59,7 +59,7 @@ describe('a storm faced in person', () => {
   it('falls, base shattered, when a bolt takes the last of you', () => {
     const game = underStorm();
     game.state.bank.lightning_warding_talisman = 0;
-    game.state.autoHeal = { itemId: null, thresholdPct: 50 };
+    game.state.autoHeal = { itemId: null, thresholdPct: 50, heldDay: -1 };
     game.state.storm!.hp = 1;
     const strike = stormBolt(game, false)!;
     expect(strike.report?.success).toBe(false);

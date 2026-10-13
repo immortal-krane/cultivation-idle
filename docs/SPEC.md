@@ -4036,6 +4036,20 @@ The first page of the pass.
 - Fixes: the Guide Qi button answers a keyboard's Enter (it only heard a mouse press); a sealed
   realm says so instead of "a future milestone"; the lifespan warning is two sentences.
 
+### Meridians, and auto-heal's toxicity (2026-10-12)
+
+- **Auto-heal holds off over the toxicity limit** (a player found 1,600 pill toxicity "without
+  using any pills": auto-heal took a healing pill every few blows, faster than toxicity falls, about
+  72 an hour, and over the limit pills heal less, so it took more). Now, in a fight and in a secret
+  realm, a pill that adds toxicity is held back while toxicity is over its limit, unless health is
+  below 20% (`autoHealHolds`, `AUTO_HEAL_DESPERATE`), and the chronicle says so once a day
+  (`autoHeal.heldDay`, save version 38). Food is never held. The Combat page's auto-heal says what
+  each pill adds, and the Cultivation page says how toxicity falls and what adds to it.
+- **Meridians**: each sealed minor acupoint says whether your route reaches it, offers to circulate a
+  route you have that does, or names the first route that will and from which realm. An assault on
+  a Heavenly Gate says how long its pressure takes to fill, meditating. Abandoning an assault asks
+  first, since the pressure is lost.
+
 ## A save that cannot be read is kept (2026-10-12)
 
 A player on itch found their progress gone after an update. Saves from versions 23 to 27 still load

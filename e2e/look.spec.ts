@@ -38,6 +38,8 @@ test.describe('the look of a walk', () => {
 test('a tree between the camera and the figure dissolves, and comes back', async ({ page }) => {
   await openWorld(page, 'venomJungle');
   await walk(page, /.+/);
+  // The forest swaps its drawn trees for its models when they arrive: pick a tree only after that.
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __forestSettled?: boolean }).__forestSettled), { timeout: 30_000 }).toBe(true);
   await expect.poll(() => page.evaluate(() => 'placed' in ((window as unknown as { __forest?: object }).__forest ?? {}))).toBe(true);
   type Win = {
     __forest: { placed: { x: number; y: number; z: number }[]; hide: Float32Array };

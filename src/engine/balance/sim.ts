@@ -129,7 +129,7 @@ export function gearUp(game: Game, realm: number): void {
   s.player.loadout = Array.from({ length: TECHNIQUE_SLOTS }, (_, i) => techniques.slice(-TECHNIQUE_SLOTS)[i] ?? null);
   const heal = healFor(realm);
   if (itemCount(s, heal) < 20) addItem(s, heal, 20 - itemCount(s, heal));
-  s.autoHeal = { itemId: heal, thresholdPct: 50 };
+  s.autoHeal = { itemId: heal, thresholdPct: 50, heldDay: -1 };
   game.invalidate();
   s.player.hp = playerStats(s, game.mods()).maxHp;
 }
@@ -338,7 +338,7 @@ export function tribulationTable(): TribulationRow[] {
       return game;
     };
     const noHeals = (game: Game) => {
-      game.state.autoHeal = { itemId: null, thresholdPct: 50 };
+      game.state.autoHeal = { itemId: null, thresholdPct: 50, heldDay: -1 };
       return game;
     };
     const bare = noHeals(setupPeak());

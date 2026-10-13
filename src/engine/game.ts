@@ -1628,7 +1628,7 @@ export class Game implements GameContext {
   }
 
   setAutoHeal(itemId: string | null, thresholdPct: number): void {
-    this.state.autoHeal = { itemId, thresholdPct: Math.max(5, Math.min(95, thresholdPct)) };
+    this.state.autoHeal = { ...this.state.autoHeal, itemId, thresholdPct: Math.max(5, Math.min(95, thresholdPct)) };
     this.commit();
   }
 

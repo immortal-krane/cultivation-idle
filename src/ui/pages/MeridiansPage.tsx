@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { ACUPOINT_COST_ESCALATION, ACUPOINTS, MAJOR_ACUPOINTS, MINOR_BENEFITS } from '../../data/cycles';
+import { ACUPOINT_COST_ESCALATION, ACUPOINTS, ASSAULT_DIVERT, MAJOR_ACUPOINTS, MINOR_BENEFITS, ROUTES } from '../../data/cycles';
 import { ITEMS } from '../../data/items';
 import { PHYSIQUES, ROOT_GRADES } from '../../data/roots';
-import { acupointCost } from '../../engine/systems/circulation';
+import { acupointCost, availableRoutes, lapSeconds, qiPerLap, routeDef } from '../../engine/systems/circulation';
+import { realmTitle } from '../../data/realms';
 import { breachChance, breachPills, gateCost, gateRequirements, isGateOpen, talentMultiplier } from '../../engine/systems/gates';
 import { BodyMap } from '../BodyMap';
-import { Bar, ModifierList, PageHeader } from '../components';
-import { describeModifier, fmt, pct } from '../format';
+import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
+import { describeModifier, duration, fmt, pct } from '../format';
 import { useGame } from '../useGame';
 import './cultivation.css';
 import { PageGlyph } from '../art/Art';
@@ -62,6 +63,7 @@ export function MeridiansPage() {
                     </div>
                     <span className="jade text-xs detail-2">{MINOR_BENEFITS[id].map((m) => describeModifier(m.key, m.value)).join(', ')}</span>
                     {!isOpen && <Bar value={progress} max={cost} label={`${fmt(progress)} / ${fmt(cost)}`} />}
+                    {!isOpen && <RouteTo pointId={id} />}
                   </div>
                 );
               })}
@@ -100,6 +102,27 @@ export function MeridiansPage() {
   );
 }
 
+/**
+ * Which route reaches a sealed acupoint: it opens only on a route you circulate that passes through
+ * it, and the page used to say only "change route", not to which. On your route: said so. On another
+ * you have: a button to circulate it. On none you have yet: the first that will, and when.
+ */
+function RouteTo({ pointId }: { pointId: string }) {
+  const game = useGame();
+  const s = game.state;
+  if (routeDef(s.circulation.route).points.includes(pointId)) return <span className="jade text-xs">On the route you circulate</span>;
+  const have = availableRoutes(s).find((r) => r.points.includes(pointId));
+  if (have) {
+    return (
+      <button className="small" onClick={() => game.setRoute(have.id)} title={`Open it by circulating the ${have.name}`}>
+        Circulate {have.name}
+      </button>
+    );
+  }
+  const later = ROUTES.filter((r) => r.points.includes(pointId)).sort((a, b) => a.realmReq - b.realmReq)[0];
+  return later ? <span className="faint text-xs">On the {later.name}, from {realmTitle(later.realmReq)}</span> : null;
+}
+
 function GateCard({ gateId }: { gateId: string }) {
   const game = useGame();
   const s = game.state;
@@ -113,6 +136,8 @@ function GateCard({ gateId }: { gateId: string }) {
   const available = breachPills(s);
   const chosen = pills.filter((p) => available.includes(p));
   const preview = breachChance(game, gate, chosen);
+  // Pressure a second of meditation builds: the gate's share of each lap's qi.
+  const perSec = (qiPerLap(game) * ASSAULT_DIVERT) / lapSeconds(s);
 
   return (
     <div className={`card ${open ? 'active' : ''} ${!open && !unlocked ? 'locked' : ''}`}>
@@ -142,7 +167,12 @@ function GateCard({ gateId }: { gateId: string }) {
       {assault && (
         <div className="col" style={{ gap: 6 }}>
           <Bar kind="gold" value={assault.pressure} max={cost} label={`Pressure ${fmt(assault.pressure)} / ${fmt(cost)}`} />
-          {assault.pressure < cost && <div className="faint text-xs detail-2">Meditate to build pressure. Part of every lap’s qi flows into the gate.</div>}
+          {assault.pressure < cost && (
+            <div className="faint text-xs detail-2">
+              Meditate to build pressure: {Math.round(ASSAULT_DIVERT * 100)}% of every lap’s qi flows into the gate
+              {perSec > 0 && `, full in about ${duration((cost - assault.pressure) / perSec)} of meditation`}.
+            </div>
+          )}
           <div className="kv detail-3">
             {preview.parts.map((p) => (
               <span key={p.label} style={{ display: 'contents' }}>
@@ -168,9 +198,14 @@ function GateCard({ gateId }: { gateId: string }) {
             >
               Attempt breach ({pct(preview.chance)})
             </button>
-            <button className="small danger" onClick={() => game.cancelAssault()}>
+            <ConfirmButton
+              className="small danger"
+              question={`Abandon the assault on the ${gate.name}? The ${fmt(assault.pressure)} pressure built against it is lost.`}
+              confirm="Abandon it"
+              onConfirm={() => game.cancelAssault()}
+            >
               Abandon assault
-            </button>
+            </ConfirmButton>
           </div>
           <div className="faint text-xs detail-2">Failure keeps 40% of the pressure, tears your meridians and spikes turbulence.</div>
         </div>

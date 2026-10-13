@@ -42,6 +42,11 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 37 -> 38: auto-heal holds off for toxicity, and remembers the day it last said so.
+  37: (raw) => {
+    if (raw.autoHeal) raw.autoHeal.heldDay ??= -1;
+    return raw;
+  },
   // 36 -> 37: the record of breakthrough attempts on the Cultivation page. It begins now.
   36: (raw) => {
     if (raw.player) raw.player.breakthroughLog ??= [];

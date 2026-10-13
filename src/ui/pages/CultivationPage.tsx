@@ -27,6 +27,7 @@ import {
   nextRealmAvailable,
   BREAKTHROUGH_LOG_KEEP,
   PASSIVE_CULTIVATION,
+  TOXICITY_DECAY_PER_SEC,
 } from '../../engine/systems/cultivation';
 import { isBreakthroughOnly } from '../../engine/systems/inventory';
 import { skillLevel } from '../../engine/systems/skills';
@@ -597,6 +598,12 @@ function CultivatorPanel() {
           </>
         )}
       </div>
+      {p.toxicity >= 1 && (
+        <div className="faint text-xs">
+          Pill toxicity falls by about {Math.round(TOXICITY_DECAY_PER_SEC * 3600)} an hour on its own, meditating or not. Every pill adds to it, the
+          ones auto-heal takes in a fight too; over the limit, pills work less well, and auto-heal holds off until it falls.
+        </div>
+      )}
     </section>
     {p.ageYears > effectiveLifespan(s, mods) && (
       <section className="panel col">

@@ -158,7 +158,7 @@ export function createCharacter(
   const weapon = PATHS[opts.path].starterWeapon ?? 'wooden_sword';
   state.equipment = { weapon, robe: 'hemp_robe', treasure: null };
   for (const id of [weapon, 'hemp_robe']) state.codex.items[id] = (state.codex.items[id] ?? 0) + 1;
-  state.autoHeal = { itemId: 'minor_healing_pill', thresholdPct: 40 };
+  state.autoHeal = { itemId: 'minor_healing_pill', thresholdPct: 40, heldDay: -1 };
   state.spiritStones = 20 + birthPerks(state).stones;
   state.created = true;
 }

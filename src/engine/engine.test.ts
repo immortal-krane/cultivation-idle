@@ -289,12 +289,12 @@ describe('breakthroughs', () => {
   it('preparation raises tribulation survival odds', () => {
     const game = newGame();
     atPeak(game, 2);
-    game.state.autoHeal = { itemId: null, thresholdPct: 50 };
+    game.state.autoHeal = { itemId: null, thresholdPct: 50, heldDay: -1 };
     const bare = estimateTribulation(game, 3).lightning;
 
     game.state.bank.greater_vitality_pill = 20;
     game.state.bank.lightning_warding_talisman = 5;
-    game.state.autoHeal = { itemId: 'greater_vitality_pill', thresholdPct: 60 };
+    game.state.autoHeal = { itemId: 'greater_vitality_pill', thresholdPct: 60, heldDay: -1 };
     game.state.buffs.push({ id: 'thunderWarding', name: 'Thunder Warding', kind: 'pill', remainingSec: 1800, modifiers: [{ key: 'tribulationResistPct', value: 25 }] });
     game.invalidate();
     const prepared = estimateTribulation(game, 3).lightning;
@@ -625,7 +625,7 @@ describe('combat expansion', () => {
     techniques.forEach((t, i) => game.setLoadoutSlot(i, t));
     // Food heals without toxicity, so long fights stay about damage rather than survival.
     game.state.bank.dragon_blood_feast = 9999;
-    game.state.autoHeal = { itemId: 'dragon_blood_feast', thresholdPct: 50 };
+    game.state.autoHeal = { itemId: 'dragon_blood_feast', thresholdPct: 50, heldDay: -1 };
     return game;
   }
 

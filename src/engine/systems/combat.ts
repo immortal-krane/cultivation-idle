@@ -18,7 +18,8 @@ import { GENERATES, giftShare, MASTERY_DAMAGE, MASTERY_RESIST, OVERCOMES } from 
 import type { BaseElement, DamageType, LootEntry, MonsterDef, PathId, TechniqueDef } from '../../data/types';
 import { chance, randInt, randRange } from '../rng';
 import { addStat, type CombatState, type EnemyEffects, type GameContext, type GameState } from '../state';
-import { CRIT_MULT, playerStats, type CombatStats } from '../stats';
+import { CRIT_MULT, playerStats, toxicityThreshold, type CombatStats } from '../stats';
+import { DAY_REAL_SEC } from '../../data/time';
 import { levelFromXp } from '../xp';
 import { weaponMatches } from './weaponStyle';
 import { masteredElements, rootCount } from './character';
@@ -726,7 +727,7 @@ export function tickCombat(g: GameContext, dt: number): void {
   if (path.resourceRegenPerSec) c.resource = Math.min(path.resourceMax, c.resource + path.resourceRegenPerSec * dt);
 
   const heal = s.autoHeal;
-  if (heal.itemId && p.hp < (stats.maxHp * heal.thresholdPct) / 100 && itemCount(s, heal.itemId) > 0) {
+  if (heal.itemId && p.hp < (stats.maxHp * heal.thresholdPct) / 100 && itemCount(s, heal.itemId) > 0 && !autoHealHolds(g, p.hp / stats.maxHp)) {
     useItem(g, heal.itemId, true);
   }
 
@@ -812,4 +813,28 @@ export function tickCombat(g: GameContext, dt: number): void {
       }
     }
   }
+}
+
+/** Below this share of health, auto-heal takes its pill whatever the toxicity: living comes first. */
+export const AUTO_HEAL_DESPERATE = 0.2;
+
+/**
+ * Whether auto-heal holds off: its pill would add toxicity already over the limit, and health is not
+ * yet desperate. Fighting idle, a healing pill every few blows outran toxicity's slow fall, and a
+ * player who "used no pills" found 1,600 of it. Says so in the chronicle once a day.
+ */
+export function autoHealHolds(g: GameContext, hpShare: number): boolean {
+  const s = g.state;
+  const pill = s.autoHeal.itemId ? ITEMS[s.autoHeal.itemId]?.pill : undefined;
+  if (!pill || !pill.toxicity || hpShare < AUTO_HEAL_DESPERATE) return false;
+  if (s.player.toxicity < toxicityThreshold(g.mods())) return false;
+  const day = Math.floor(s.time.worldSec / DAY_REAL_SEC);
+  if (s.autoHeal.heldDay !== day) {
+    s.autoHeal.heldDay = day;
+    g.log(
+      `Your pill toxicity is over its limit, so auto-heal holds off its ${ITEMS[s.autoHeal.itemId!].name} until it falls (unless you are near death). Toxicity falls on its own over time.`,
+      'warning',
+    );
+  }
+  return true;
 }

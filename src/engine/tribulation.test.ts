@@ -43,7 +43,7 @@ describe('what the breakthrough panel says about the lightning', () => {
     s.player.realm = target - 1;
     s.player.stage = REALMS[target - 1].stageNames.length - 1;
     s.player.cultivation = stageRequirement(target - 1, s.player.stage);
-    s.autoHeal = { itemId: null, thresholdPct: 50 };
+    s.autoHeal = { itemId: null, thresholdPct: 50, heldDay: -1 };
     game.invalidate();
     return game;
   };

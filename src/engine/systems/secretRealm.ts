@@ -1,5 +1,6 @@
 import { MONSTERS } from '../../data/combat';
 import { ITEMS } from '../../data/items';
+import { autoHealHolds } from './combat';
 import { realmTitle } from '../../data/realms';
 import { RIVAL_BY_ID, RIVALS } from '../../data/rivals';
 import { PHYSIQUES } from '../../data/roots';
@@ -299,7 +300,8 @@ function useSupplies(g: GameContext, run: SecretRealmRun): void {
   const s = g.state;
   const id = s.autoHeal.itemId;
   const max = maxHp(g);
-  while (id && run.supplies > 0 && run.hp < max * 0.5 && itemCount(s, id) > 0 && healAmount(id) > 0) {
+  // As auto-heal in a fight (combat.ts, autoHealHolds): no pill over the toxicity limit until near death.
+  while (id && run.supplies > 0 && run.hp < max * 0.5 && itemCount(s, id) > 0 && healAmount(id) > 0 && !autoHealHolds(g, run.hp / max)) {
     const pill = ITEMS[id].pill;
     removeItem(s, id, 1);
     run.hp = Math.min(max, run.hp + healAmount(id) * (pill ? pillEfficacy(s.player.toxicity, g.mods()) : 1));

@@ -7,7 +7,7 @@ import { REALMS, realmTitle } from '../../data/realms';
 import { pathLevel } from '../../engine/modifiers';
 import { playerStats } from '../../engine/stats';
 import { DUNGEON_BY_ID, DUNGEON_SHOWN_AHEAD, DUNGEONS } from '../../data/dungeons';
-import { elementMultiplier, hitChance, monsterCombatant, realmSuppression, resourceValue } from '../../engine/systems/combat';
+import { AUTO_HEAL_DESPERATE, elementMultiplier, hitChance, monsterCombatant, realmSuppression, resourceValue } from '../../engine/systems/combat';
 import { weaponMismatch, type WeaponMismatch } from '../../engine/systems/weaponStyle';
 import { levelProgress } from '../../engine/xp';
 import { Bar, ElementTag, PageHeader } from '../components';
@@ -527,6 +527,12 @@ function AutoHealSettings() {
         style={{ width: 70 }}
       />
       <span className="muted">% vitality</span>
+      {ITEMS[s.autoHeal.itemId ?? '']?.pill?.toxicity ? (
+        <span className="faint text-xs" style={{ flexBasis: '100%' }}>
+          Each pill adds {ITEMS[s.autoHeal.itemId!].pill!.toxicity} toxicity. Once yours is over its limit, auto-heal holds off until it falls,
+          unless you are below {Math.round(AUTO_HEAL_DESPERATE * 100)}% vitality. Food adds none.
+        </span>
+      ) : null}
     </section>
   );
 }

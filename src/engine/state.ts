@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 37;
+export const SAVE_VERSION = 38;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -922,7 +922,11 @@ export interface GameState {
   buffs: Buff[];
   action: ActionState | null;
   combat: CombatState | null;
-  autoHeal: { itemId: string | null; thresholdPct: number };
+  /**
+   * The pill or food taken in a fight when health falls below a share of it. `heldDay`: the last
+   * in-game day it held off for toxicity and said so (systems/combat.ts, autoHealHolds), -1 never.
+   */
+  autoHeal: { itemId: string | null; thresholdPct: number; heldDay: number };
   log: LogEntry[];
   stats: Record<string, number>;
 }
@@ -1142,7 +1146,7 @@ export function createInitialState(seed: number, now: number): GameState {
     buffs: [],
     action: null,
     combat: null,
-    autoHeal: { itemId: null, thresholdPct: 40 },
+    autoHeal: { itemId: null, thresholdPct: 40, heldDay: -1 },
     log: [],
     stats: {},
     tutorial: { announced: [], seen: [], opened: false, seeded: false, off: false },
