@@ -2,17 +2,18 @@ import { useState } from 'react';
 import { GameIcon } from '../art/GameIcon';
 import { daoArt } from '../art/gameArt';
 import {
-  ALL_DAO_ORDER,
   DAO_BARRIER_LEVELS,
+  DAO_CATEGORIES,
   DAO_LEVEL_NAMES,
-  DAO_ORDER,
+  daoOpen,
   DAOS,
-  GREAT_DAO_ORDER,
+  daosIn,
   GREAT_DAO_REALM,
   MASTERY_STEP_PCT,
   masteryBonusPct,
   MAX_DAO_LEVEL,
   ownDaoRequirement,
+  type DaoCategory,
   type DaoId,
 } from '../../data/daos';
 import { MANUALS } from '../../data/manuals';
@@ -28,6 +29,7 @@ import {
   daoRealmBlocker,
   highestDaoLevel,
   isDaoAtBottleneck,
+  masteredCategories,
   masteredDaos,
   timeToBottleneck,
 } from '../../engine/systems/dao';
@@ -45,6 +47,10 @@ export function DaoPage() {
   // The next realm that asks for your own Dao, and how far along it.
   const ownNeed = REALMS[s.player.realm + 1] ? ownDaoRequirement(s.player.realm + 1) : 0;
   const u = s.uniqueDao;
+  // A tab for each category: the one holding the Dao you contemplate, else the first.
+  const contemplating = s.action?.type === 'contemplate' ? s.action.daoId : null;
+  const [tab, setTab] = useState<DaoCategory>(() => (contemplating ? DAOS[contemplating].category : 'elemental'));
+  const begun = (id: DaoId) => s.daos[id].level > 0 || s.daos[id].percent > 0;
 
   return (
     <div>
@@ -72,10 +78,14 @@ export function DaoPage() {
           <span className="muted">When the Dao you contemplate fills or clouds:</span>
           <select aria-label="What to do when a Dao fills" value={s.daoNext ?? ''} onChange={(e) => game.setDaoNext((e.target.value || null) as DaoId | null)}>
             <option value="">Return to meditation</option>
-            {ALL_DAO_ORDER.filter((id) => !DAOS[id].great || s.player.realm >= GREAT_DAO_REALM).map((id) => (
-              <option key={id} value={id}>
-                Contemplate the {DAOS[id].name}
-              </option>
+            {DAO_CATEGORIES.filter((c) => s.player.realm >= c.opensAt).map((c) => (
+              <optgroup key={c.id} label={c.name}>
+                {daosIn(c.id).map((id) => (
+                  <option key={id} value={id}>
+                    Contemplate the {DAOS[id].name}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </label>
@@ -85,14 +95,19 @@ export function DaoPage() {
         </div>
       </section>
 
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 1fr))' }}>
-        {DAO_ORDER.map((id) => (
-          <DaoCard key={id} id={id} />
+      <div className="tabs" role="tablist" aria-label="Kinds of Dao">
+        {DAO_CATEGORIES.map((c) => (
+          <button key={c.id} role="tab" aria-selected={tab === c.id} className={tab === c.id ? 'active' : ''} onClick={() => setTab(c.id)}>
+            {c.name}{' '}
+            <span className="faint text-xs">
+              {s.player.realm >= c.opensAt ? `${daosIn(c.id).filter(begun).length}/${daosIn(c.id).length}` : 'sealed'}
+            </span>
+          </button>
         ))}
       </div>
+      <DaoCategoryPanel category={tab} />
 
       <UniqueDaoSection />
-      <GreatDaos />
       <MasteryPanel />
     </div>
   );
@@ -218,33 +233,34 @@ function DaoCard({ id }: { id: DaoId }) {
 }
 
 /**
- * The Great Daos of the immortal realms (the owner's design: "the three thousand Daos"): from Earth
- * Immortal, more Daos to comprehend, by contemplation alone and three times as slowly. Before then,
- * what waits, named.
+ * One kind of Dao (data/daos.ts): what it is, and its Daos, the ones you have begun first. A kind
+ * not yet open to your realm says when it opens, and names what waits there.
  */
-function GreatDaos() {
+function DaoCategoryPanel({ category }: { category: DaoCategory }) {
   const s = useGame().state;
-  const open = s.player.realm >= GREAT_DAO_REALM;
+  const c = DAO_CATEGORIES.find((x) => x.id === category)!;
+  const ids = daosIn(category);
+  const open = daoOpen(s.player.realm, ids[0]);
+  const begun = (id: DaoId) => s.daos[id].level > 0 || s.daos[id].percent > 0;
+  const ordered = [...ids.filter(begun), ...ids.filter((id) => !begun(id))];
   return (
-    <section className="col stack-3" style={{ marginTop: 24 }}>
-      <div className="section-title">The Great Daos</div>
+    <section className="col stack-3" role="tabpanel" aria-label={`${c.name} Daos`} style={{ marginTop: 12 }}>
+      <div className="faint text-sm">
+        {c.description}{' '}
+        {c.opensAt > 0 && `They open at ${realmTitle(c.opensAt)}, and each level after the first opens a realm at a time. `}
+        {c.id === 'conceptual' && 'Slower to comprehend than the Elemental and Specialized: the first level about three hours of contemplation.'}
+        {c.id === 'cosmological' && 'The slowest of all: the first level about half a day of contemplation, each after it half as long again.'}
+      </div>
       {open ? (
-        <>
-          <div className="faint text-sm">
-            Beyond the eight, the Daos an immortal can see. Each grows by contemplation alone, and slowly: its first level takes about half a day,
-            each after it half as long again, and its levels open one realm at a time.
-          </div>
-          <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 1fr))' }}>
-            {GREAT_DAO_ORDER.map((id) => (
-              <DaoCard key={id} id={id} />
-            ))}
-          </div>
-        </>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 1fr))' }}>
+          {ordered.map((id) => (
+            <DaoCard key={id} id={id} />
+          ))}
+        </div>
       ) : (
         <div className="panel col">
           <span className="muted text-sm">
-            At {realmTitle(GREAT_DAO_REALM)} the eight are seen for what they are: a few of the three thousand. {GREAT_DAO_ORDER.length} Great Daos open to
-            you there: {GREAT_DAO_ORDER.map((id) => DAOS[id].name.replace('Dao of ', '')).join(', ')}.
+            Sealed until {realmTitle(c.opensAt)}. Waiting there: {ids.map((id) => DAOS[id].name.replace(/^(Dao of (the )?)/, '')).join(', ')}.
           </span>
         </div>
       )}
@@ -259,6 +275,7 @@ function MasteryPanel() {
   const now = masteryBonusPct(n);
   const next = masteryBonusPct(n + 1) - now;
   const open = s.player.realm >= GREAT_DAO_REALM;
+  const whole = masteredCategories(s);
   return (
     <section className="panel col" style={{ marginTop: 16 }}>
       <div className="spread wrap">
@@ -273,6 +290,22 @@ function MasteryPanel() {
             ? `+${now}% attack, vitality and cultivation. The next Dao you master adds ${next}% more.`
             : `Every Dao you take to Unity, your own among them, adds to attack, vitality and cultivation: the first ${MASTERY_STEP_PCT}%, each after it more than the last.`
           : `From ${realmTitle(GREAT_DAO_REALM)}, every Dao at Unity, your own among them, adds to attack, vitality and cultivation, each more than the last.${n ? ` You have ${n} already: +${now}% when you arrive.` : ''}`}
+      </div>
+      <div className="col stack-1">
+        {DAO_CATEGORIES.map((c) => {
+          const done = daosIn(c.id).filter((id) => s.daos[id].level >= MAX_DAO_LEVEL).length;
+          const won = whole.some((w) => w.id === c.id);
+          return (
+            <div key={c.id} className="spread wrap text-sm">
+              <span className={won ? 'gold' : 'muted'}>
+                {c.set.name}: every {c.name} Dao at Unity
+              </span>
+              <span className={won ? 'gold text-xs' : 'faint text-xs'}>
+                {done}/{daosIn(c.id).length} · {c.set.modifiers.map((m) => describeModifier(m.key, m.value)).join(', ')}
+              </span>
+            </div>
+          );
+        })}
       </div>
     </section>
   );

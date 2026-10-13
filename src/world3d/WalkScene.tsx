@@ -2,7 +2,7 @@ import { Birds, FloatingIsles, MistBand } from './Vista';
 import { FollowersScene } from './FollowersScene';
 import type { Follower } from './followers';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Mover } from './controller';
@@ -168,6 +168,7 @@ function Scattered({ geometry, map = null, tint, placed, ramp, outline, tallness
   const fadeBody = useRef<THREE.InstancedMesh>(null);
   const fadeInk = useRef<THREE.InstancedMesh>(null);
   const seeThrough = !!(clearFor && bulk);
+  const forestKey = useId();
   // Per tree: how far it has dissolved, and the fading mesh's slot it is in (-1: in the forest).
   const amount = useRef<Float32Array>(new Float32Array(0));
   const slotOf = useRef<Int16Array>(new Int16Array(0));
@@ -205,9 +206,16 @@ function Scattered({ geometry, map = null, tint, placed, ramp, outline, tallness
       m.instanceMatrix.needsUpdate = true;
       m.layers.set(NO_INK_LAYER);
     }
-    // For the end-to-end test (e2e/look.spec.ts): the trees, and how far each has dissolved.
-    if (seeThrough && (import.meta.env.DEV || import.meta.env.MODE === 'a11y')) Object.assign(window, { __forest: { placed, hide: amount.current } });
-  }, [placed, tallness, seeThrough, fading]);
+    // For the end-to-end test (e2e/look.spec.ts): every forest group's trees, and how far each has
+    // dissolved. A region's drawn trees give way to its models when they arrive, and the models come
+    // in several groups, so the test follows a tree by where it stands, in whichever group holds it.
+    if (!seeThrough || !(import.meta.env.DEV || import.meta.env.MODE === 'a11y')) return;
+    const forests = ((window as unknown as { __forests?: Record<string, unknown> }).__forests ??= {});
+    forests[forestKey] = { placed, hide: amount.current };
+    return () => {
+      delete forests[forestKey];
+    };
+  }, [placed, tallness, seeThrough, fading, forestKey]);
 
   useFrame(({ camera }, dt) => {
     const attr = hideAttr.current;
@@ -329,12 +337,6 @@ function Forest({ land, regionId, placed, ramp, walker, still, light }: {
   }, [grove, regionId, light]);
   const sorted = useMemo(() => sortGrove(grove, placed), [grove, placed]);
   const ready = !light && models?.region === regionId ? models.loaded : null;
-  // For the end-to-end test (e2e/look.spec.ts): whether the forest is what it will stay, its models
-  // in (or none coming), so a tree picked from it is still drawn a moment later.
-  const settled = !!ready || light || grove.some((g) => !treeModelUrl(g.model));
-  useEffect(() => {
-    if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') Object.assign(window, { __forestSettled: settled });
-  }, [settled]);
   if (!ready) {
     return shapes && <Scattered geometry={shapes} placed={placed} ramp={ramp} outline clearFor={walker} bulk={TREE_BULK[land.trees.kind]} still={still} />;
   }

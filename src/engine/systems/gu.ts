@@ -8,6 +8,7 @@ import {
   type GuDef,
 } from '../../data/gu';
 import { ITEMS } from '../../data/items';
+import { feedDaos } from './dao';
 import { DAY_REAL_SEC } from '../../data/time';
 import type { Modifier } from '../../data/types';
 import type { GameContext, GameState, GuInstance } from '../state';
@@ -131,6 +132,7 @@ export function tickGu(ctx: GameContext): void {
       if (haveForCost(s, need.itemId) >= need.qty) {
         payCost(s, need.itemId, need.qty);
         inst.fedTotal += need.qty;
+        feedDaos(ctx, ['gu'], 20 * (1 + s.player.realm));
         if (inst.hungryDays > 0) report.fed.push(def.name);
         inst.hungryDays = 0;
       } else {

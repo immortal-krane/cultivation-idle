@@ -1,4 +1,5 @@
 import { ownDaoRequirement } from '../../data/daos';
+import { feedDaos } from './dao';
 import { ITEMS } from '../../data/items';
 import { spendFavour } from './favours';
 import { MANUALS } from '../../data/manuals';
@@ -337,6 +338,8 @@ function enterRealm(g: GameContext, successChance: number): void {
   g.log(`Heaven and earth tremble, you break through to ${realmTitle(target.index)}! Settle your new realm through meditation.`, 'realm');
   // A new rank opens the arts that belong to it, on every path you have walked.
   learnAllReachedArts(g);
+  // A new realm is heaven's law met once more: the Dao of Heaven, once it is open to you.
+  feedDaos(g, ['heaven'], 500 * (1 + p.realm));
   g.invalidate();
   const stats = playerStats(s, g.mods());
   p.hp = stats.maxHp;

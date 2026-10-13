@@ -4050,7 +4050,40 @@ The first page of the pass.
   a Heavenly Gate says how long its pressure takes to fill, meditating. Abandoning an assault asks
   first, since the pressure is lost.
 
+### The eighty-two Daos (2026-10-12)
+
+The owner's list replaced the eight Great Daos of the same day: 82 Daos in four kinds
+(`data/daos.ts`, `DAO_CATEGORIES`).
+
+- **Elemental** (18) and **Specialized** (24) open from the start and keep the first eight's bars
+  and level gates. **Conceptual** (20) open at Spirit Severing, slower (60,000 insight for the first
+  level, ×1.5 a level: about three hours at Spirit Severing). **Cosmological** (20) open at Earth
+  Immortal, slowest (400,000, ×1.5). A kind not yet open takes no insight. The first eight keep their
+  ids (Strength is now the Dao of Body Refinement); the day-old Dao of Life and Death became the Dao
+  of Life (save version 40).
+- **Fed by what they are about** (`feedDaos`, shared among those open): a kill feeds its path's
+  weapon Dao (Jian the Sword, Dao the Saber, Qiang the Spear, Gun the Staff, Quan the Fist and Body
+  Refinement, Soul, Poison and Gu, Formations) and Death; each profession its own craft's Dao and its
+  elements; meditating feeds the manual's element, the region's (Frostpeak ice and snow, the wastes
+  magma and sand, the marsh mist and rain, and so on, `REGION_DAOS`) and the hour's (day light, sun and
+  yang; night darkness, moon and yin); deeds feed the rest (karma Karma, opportunities Fortune and
+  Fate, star mansions the Stars and Constellations, seclusion Wisdom, a companion Emotion and Desire,
+  heart demons Dreams, world bosses Destruction, perfect crafts Creation, Gu feeding Gu, tempering
+  Body Refinement and Blood, sense the Soul, secret realms Origin and the Primordial, a breakthrough
+  Heaven, travel Space and Freedom, bolts Heavenly Tribulation). Samsara comes a quarter faster to
+  contemplation for every life lived. The rest grow by contemplation alone.
+- **Any Dao counts** toward a realm's Dao requirement now, not only the eight.
+- **Dao Mastery, gentler** (the steep formula gave +3,400% for all): from Earth Immortal, 1% for the
+  first Dao at Unity, 0.05% more for each after (ten 12.3%, all 83 about 254%), and each kind mastered
+  whole adds its own bonus (The Elements Answer You, The Concepts Laid Bare, Heaven and Earth in Your
+  Palm, Ten Thousand Arts Mastered).
+- **The page**: a tab per kind (begun / total, or sealed with what waits there), the begun Daos first.
+  The fused Dao of water and fire is renamed the Dao of Water and Fire, beside the Cosmological Dao of
+  Yin–Yang. All but the first eight wait on the owner's icons (`art/icons/dao-<id>.png`).
+
 ### The Dao page, and the Daos of the immortal realms (2026-10-12)
+
+(The Great Daos and Mastery formula below were replaced the same day by the eighty-two Daos, above.)
 
 The owner's design: "after hitting the immortal realms you must have comprehended your own Dao, and
 after becoming an immortal the more Daos you master the stronger you are (3000 Daos)."

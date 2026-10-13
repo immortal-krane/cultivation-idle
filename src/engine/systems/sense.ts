@@ -1,4 +1,5 @@
 import { SOUL_STRENGTHS } from '../../data/realms';
+import { feedDaos } from './dao';
 import {
   ambushAwareness,
   opportunityBonusPct,
@@ -81,6 +82,7 @@ export function temperSense(ctx: GameContext): boolean {
   s.spiritStones -= cost;
   s.sense.tempered += TEMPER_GAIN;
   s.sense.temperCount++;
+  feedDaos(ctx, ['soul'], 40 * (1 + s.player.realm));
   ctx.log(`🧠 Your spiritual sense reaches a little further. (+${TEMPER_GAIN})`, 'success');
   ctx.invalidate();
   return true;

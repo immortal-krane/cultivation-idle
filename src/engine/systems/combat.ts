@@ -23,7 +23,7 @@ import { DAY_REAL_SEC } from '../../data/time';
 import { levelFromXp } from '../xp';
 import { weaponMatches } from './weaponStyle';
 import { masteredElements, rootCount } from './character';
-import { gainInsight } from './dao';
+import { feedDaos } from './dao';
 import { addItem, itemCount, removeItem, useItem } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { skillLevel } from './skills';
@@ -44,18 +44,19 @@ export const DETONATE_MIN_STACKS = 5;
 export const AMBUSH_MULT = 1;
 export const MAX_SUPPRESSION_PCT = 80;
 
-const PATH_DAO: Record<PathId, DaoId> = {
-  jian: 'sword',
-  dao: 'sword',
-  qiang: 'metal',
-  gun: 'earth',
-  bian: 'water',
-  shan: 'lightning',
-  quan: 'strength',
-  soul: 'water',
-  spell: 'fire',
-  poison: 'wood',
-  formation: 'earth',
+/** The Daos a kill on each path feeds (data/daos.ts): its weapon's, or its discipline's. */
+const PATH_DAOS: Record<PathId, DaoId[]> = {
+  jian: ['sword'],
+  dao: ['saber'],
+  qiang: ['spear'],
+  gun: ['staff'],
+  bian: ['water'],
+  shan: ['lightning'],
+  quan: ['fist', 'strength'],
+  soul: ['soul'],
+  spell: ['fire'],
+  poison: ['poison', 'gu'],
+  formation: ['formation'],
 };
 
 interface Combatant {
@@ -614,7 +615,9 @@ export function killExperience(g: GameContext, m: MonsterDef): void {
     }
     g.invalidate();
   }
-  gainInsight(g, PATH_DAO[pathId], KILL_INSIGHT * (1 + m.realm));
+  feedDaos(g, PATH_DAOS[pathId], KILL_INSIGHT * (1 + m.realm));
+  // Every life taken is a lesson in the Dao of Death, once it is open to you.
+  feedDaos(g, ['death'], KILL_INSIGHT * (1 + m.realm) * 0.3);
   addStat(s, 'kills');
   addStat(s, `kill_${m.id}`);
   if (m.realm > s.player.realm) addStat(s, 'killsAboveRealm');

@@ -42,6 +42,18 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 39 -> 40: the eighty-two Daos in four categories (data/daos.ts). Every new one not begun; the
+  // Dao of Life and Death, open for a day, becomes the Dao of Life, its progress kept.
+  39: (raw) => {
+    raw.daos ??= {};
+    const lifeDeath = raw.daos.lifeDeath;
+    if (lifeDeath && !raw.daos.life) raw.daos.life = lifeDeath;
+    delete raw.daos.lifeDeath;
+    for (const id of ALL_DAO_ORDER) raw.daos[id] ??= { level: 0, percent: 0, epiphany: false, confusionSec: 0 };
+    if (raw.daoNext === 'lifeDeath') raw.daoNext = 'life';
+    if (raw.action?.type === 'contemplate' && raw.action.daoId === 'lifeDeath') raw.action.daoId = 'life';
+    return raw;
+  },
   // 38 -> 39: the Great Daos of the immortal realms (data/daos.ts), not yet begun; and the Dao to
   // move on to when one fills, none chosen.
   38: (raw) => {

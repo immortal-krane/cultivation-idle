@@ -7,8 +7,12 @@ import {
   ALL_DAO_ORDER,
   DAO_LEVEL_NAMES,
   DAO_ORDER,
+  DAO_CATEGORIES,
   daoInsightBar,
   daoLevelRealmReq,
+  daoOpen,
+  daosIn,
+  SAMSARA_PER_LIFE,
   insightToNext,
   GREAT_DAO_REALM,
   MASTERY_KEYS,
@@ -40,12 +44,12 @@ export function daoLevel(state: GameState, id: DaoId): number {
 }
 
 export function highestDaoLevel(state: GameState): number {
-  return Math.max(...DAO_ORDER.map((id) => daoLevel(state, id)));
+  return Math.max(...ALL_DAO_ORDER.map((id) => daoLevel(state, id)));
 }
 
 /** The Dao the cultivator understands best, ties broken by comprehension within the level. */
 export function highestDaoId(state: GameState): DaoId {
-  return [...DAO_ORDER].sort((a, b) => daoLevel(state, b) - daoLevel(state, a) || state.daos[b].percent - state.daos[a].percent)[0];
+  return [...ALL_DAO_ORDER].filter((id) => daoOpen(state.player.realm, id)).sort((a, b) => daoLevel(state, b) - daoLevel(state, a) || state.daos[b].percent - state.daos[a].percent)[0];
 }
 
 /**
@@ -56,7 +60,7 @@ export function highestDaoId(state: GameState): DaoId {
  * never be afforded again once a player reached Unity in it.
  */
 export function highestOpenDaoId(state: GameState): DaoId {
-  const open = DAO_ORDER.filter((id) => daoLevel(state, id) < MAX_DAO_LEVEL);
+  const open = ALL_DAO_ORDER.filter((id) => daoOpen(state.player.realm, id) && daoLevel(state, id) < MAX_DAO_LEVEL);
   if (!open.length) return highestDaoId(state);
   return [...open].sort((a, b) => daoLevel(state, b) - daoLevel(state, a) || state.daos[b].percent - state.daos[a].percent)[0];
 }
@@ -67,13 +71,26 @@ export function highestOpenDaoId(state: GameState): DaoId {
  * one you study) took nearly every insight the world handed out and the rest stood still.
  */
 export function fatedDaoId(state: GameState): DaoId {
-  const open = DAO_ORDER.filter((id) => daoLevel(state, id) < MAX_DAO_LEVEL);
+  // Among the Daos you have begun (of eighty-two, fortune would otherwise scatter thin across ones
+  // you have never looked at), or the first eight before any has begun.
+  const begun = ALL_DAO_ORDER.filter((id) => daoOpen(state.player.realm, id) && daoLevel(state, id) < MAX_DAO_LEVEL && (daoLevel(state, id) > 0 || state.daos[id].percent > 0));
+  const open = begun.length ? begun : DAO_ORDER.filter((id) => daoLevel(state, id) < MAX_DAO_LEVEL);
   if (!open.length) return highestDaoId(state);
   return weightedPick(state.rng, open, (id) => MAX_DAO_LEVEL + 1 - daoLevel(state, id));
 }
 
 export function daoForElement(element: BaseElement | null | undefined): DaoId | null {
-  return element ? (DAO_ORDER.find((id) => DAOS[id].element === element) ?? null) : null;
+  return element ? (ALL_DAO_ORDER.find((id) => DAOS[id].element === element) ?? null) : null;
+}
+
+/**
+ * Insight from doing what Daos are about (the owner's design: each Dao fed by what it is about),
+ * shared among those of them open to your realm; the closed ones get none, and nothing is lost to
+ * them. `amount` is the whole, however many it is shared between.
+ */
+export function feedDaos(g: GameContext, ids: readonly DaoId[], amount: number): void {
+  const open = ids.filter((id) => daoOpen(g.state.player.realm, id));
+  for (const id of open) gainInsight(g, id, amount / open.length);
 }
 
 /** Level plus completed tenths, so progress inside a level is worth something immediately. */
@@ -130,7 +147,7 @@ export function gainInsight(g: GameContext, id: DaoId, amount: number): void {
     else if (highestOpenDaoId(s) !== id) gainInsight(g, highestOpenDaoId(s), amount);
     return;
   }
-  if (!d || d.percent >= DAO_PERCENT_MAX) return;
+  if (!d || d.percent >= DAO_PERCENT_MAX || !daoOpen(s.player.realm, id)) return;
 
   const bar = daoInsightBar(id, d.level);
   const gained = amount * (1 + g.mods().insightPct / 100);
@@ -255,7 +272,8 @@ export function tickDaos(g: GameContext, dt: number): void {
 export function contemplateBlocker(state: GameState, id: DaoId): string | null {
   const d = state.daos[id];
   if (!d) return 'No such Dao.';
-  if (DAOS[id].great && state.player.realm < GREAT_DAO_REALM) return `The Great Daos open at ${realmTitle(GREAT_DAO_REALM)}.`;
+  const cat = DAO_CATEGORIES.find((c) => c.id === DAOS[id].category)!;
+  if (!daoOpen(state.player.realm, id)) return `The ${cat.name} Daos open at ${realmTitle(cat.opensAt)}.`;
   if (d.level >= MAX_DAO_LEVEL) return 'Fully comprehended.';
   if (d.percent >= DAO_PERCENT_MAX) return 'At its bottleneck: break through first.';
   if (d.confusionSec > 0) return 'Clouded by Dao Confusion.';
@@ -296,12 +314,22 @@ export function masteredDaos(state: GameState): number {
   return ALL_DAO_ORDER.filter((id) => daoLevel(state, id) >= MAX_DAO_LEVEL).length + (u.id && u.level >= MAX_DAO_LEVEL ? 1 : 0);
 }
 
-/** Dao Mastery's bonuses (data/daos.ts), from Earth Immortal, or null before then or with none mastered. */
-export function masteryModifierSource(state: GameState): { source: string; modifiers: Modifier[] } | null {
+/** The categories whose every Dao is at Unity. */
+export function masteredCategories(state: GameState): typeof DAO_CATEGORIES {
+  return DAO_CATEGORIES.filter((c) => daosIn(c.id).every((id) => daoLevel(state, id) >= MAX_DAO_LEVEL));
+}
+
+/**
+ * Dao Mastery's bonuses (data/daos.ts), from Earth Immortal: one for the Daos at Unity, and one for
+ * each category mastered whole. None before then.
+ */
+export function masteryModifierSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
+  if (state.player.realm < GREAT_DAO_REALM) return [];
+  const out: { source: string; modifiers: Modifier[] }[] = [];
   const n = masteredDaos(state);
-  if (state.player.realm < GREAT_DAO_REALM || n === 0) return null;
-  const pct = masteryBonusPct(n);
-  return { source: `Dao Mastery (${n} mastered)`, modifiers: MASTERY_KEYS.map((key) => ({ key, value: pct })) };
+  if (n > 0) out.push({ source: `Dao Mastery (${n} mastered)`, modifiers: MASTERY_KEYS.map((key) => ({ key, value: masteryBonusPct(n) })) });
+  for (const c of masteredCategories(state)) out.push({ source: c.set.name, modifiers: c.set.modifiers });
+  return out;
 }
 
 export function tickContemplation(g: GameContext, dt: number): void {
@@ -313,7 +341,9 @@ export function tickContemplation(g: GameContext, dt: number): void {
     moveOn(g, id);
     return;
   }
-  gainInsight(g, id, contemplationRate(g) * dt);
+  // Samsara remembers every life you have lived, and comes the faster for them.
+  const lives = id === 'samsara' ? 1 + SAMSARA_PER_LIFE * s.legacy.lives : 1;
+  gainInsight(g, id, contemplationRate(g) * dt * lives);
 
   const luck = effectiveLuck(s, g.mods());
   if (!d.epiphany && chance(s.rng, EPIPHANY_BASE_CHANCE_PER_SEC * (luck / 50) * dt)) grantEpiphany(g, id);

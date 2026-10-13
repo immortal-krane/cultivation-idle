@@ -21,7 +21,9 @@ import { MANUALS } from '../../data/manuals';
 import { REALMS, realmStageName, stageRequirement } from '../../data/realms';
 import { addStat, type GameContext, type GameState } from '../state';
 import { cultivationRate } from './cultivation';
-import { daoForElement, gainInsight } from './dao';
+import { daoForElement, feedDaos, gainInsight } from './dao';
+import { calendar } from './time';
+import { DAY_DAOS, NIGHT_DAOS, REGION_DAOS } from '../../data/daos';
 import { addPressure } from './gates';
 
 export const UNSETTLED_BUFF_ID = 'unsettledRealm';
@@ -222,6 +224,11 @@ function completeLap(g: GameContext): void {
   addStat(s, 'cycles');
   const dao = daoForElement(MANUALS[s.player.manual]?.element);
   if (dao) gainInsight(g, dao, lapSeconds(s) * 0.05);
+  // Where you sit, and the hour, teach their own Daos (data/daos.ts): Frostpeak's ice and snow, the
+  // sun's by day and the moon's by night.
+  feedDaos(g, REGION_DAOS[s.map.regionId] ?? [], lapSeconds(s) * 0.02);
+  const hour = calendar(s).hour;
+  feedDaos(g, hour >= 6 && hour < 18 ? DAY_DAOS : NIGHT_DAOS, lapSeconds(s) * 0.02);
 
   c.resonance = 0;
   c.guided = [];

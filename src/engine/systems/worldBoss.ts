@@ -1,4 +1,5 @@
 import { ITEMS } from '../../data/items';
+import { feedDaos } from './dao';
 import {
   WORLD_BOSS_ASSAULT_SEC,
   WORLD_BOSS_ATTEMPTS_PER_DAY,
@@ -97,6 +98,7 @@ export function assaultWorldBoss(g: GameContext, now: number): WorldBossAssault 
   wb.playerDamage += r.damageDealt;
   s.player.hp = Math.max(1, r.playerHp);
   addStat(s, 'worldBossAssaults');
+  feedDaos(g, ['destruction'], 100 * (1 + s.player.realm));
   addStat(s, 'worldBossDamage', r.damageDealt);
   g.log(`You strike the ${def.name} for ${Math.round(r.damageDealt).toLocaleString()} damage${r.died ? ' before it smashes you aside' : ''}.`, r.died ? 'warning' : 'info');
   if (wb.hp <= 0) slay(g, now);

@@ -38,33 +38,40 @@ test.describe('the look of a walk', () => {
 test('a tree between the camera and the figure dissolves, and comes back', async ({ page }) => {
   await openWorld(page, 'venomJungle');
   await walk(page, /.+/);
-  // The forest swaps its drawn trees for its models when they arrive: pick a tree only after that.
-  await expect.poll(() => page.evaluate(() => (window as unknown as { __forestSettled?: boolean }).__forestSettled), { timeout: 30_000 }).toBe(true);
-  await expect.poll(() => page.evaluate(() => 'placed' in ((window as unknown as { __forest?: object }).__forest ?? {}))).toBe(true);
+  type Forest = { placed: { x: number; y: number; z: number }[]; hide: Float32Array };
   type Win = {
-    __forest: { placed: { x: number; y: number; z: number }[]; hide: Float32Array };
+    __forests?: Record<string, Forest>;
     __walker: { mover: object; orbit: object; ground: { height: (x: number, z: number) => number } };
   };
+  await expect.poll(() => page.evaluate(() => Object.keys((window as unknown as Win).__forests ?? {}).length)).toBeGreaterThan(0);
   // A tree on open ground: the figure five metres north of it, the camera ten metres south of the
   // figure (yaw 0 looks north), so the tree stands in the middle of the line between them.
-  const i = await page.evaluate(() => {
+  const at = await page.evaluate(() => {
     const w = window as unknown as Win;
-    const at = w.__forest.placed.findIndex((t) => Math.abs(t.x) < 80 && Math.abs(t.z) < 80);
-    const t = w.__forest.placed[at];
+    const t = Object.values(w.__forests!).flatMap((f) => f.placed).find((p) => Math.abs(p.x) < 80 && Math.abs(p.z) < 80)!;
     const g = w.__walker.ground;
     w.__walker.mover = { ...w.__walker.mover, x: t.x, z: t.z + 5, y: g.height(t.x, t.z + 5), vx: 0, vz: 0 };
     w.__walker.orbit = { yaw: 0, pitch: 0.16, distance: 10 };
-    return at;
+    return { x: t.x, z: t.z };
   });
-  const hidden = () => page.evaluate((n) => (window as unknown as Win).__forest.hide[n], i);
+  // Followed by where it stands: the region's drawn trees may give way to its models meanwhile, and
+  // the tree is then in another group, dissolving the same.
+  const hidden = () =>
+    page.evaluate((p) => {
+      for (const f of Object.values((window as unknown as Win).__forests ?? {})) {
+        const i = f.placed.findIndex((t) => t.x === p.x && t.z === p.z);
+        if (i >= 0) return f.hide[i];
+      }
+      return -1;
+    }, at);
   // Frames are slow in a full run on a busy machine: room for a few of them.
-  await expect.poll(hidden, { timeout: 15_000 }).toBe(1);
+  await expect.poll(hidden, { timeout: 20_000 }).toBe(1);
   // Walk away from it, and it is back.
   await page.evaluate(() => {
     const w = window as unknown as Win;
     const m = w.__walker.mover as { x: number; z: number };
     w.__walker.mover = { ...m, x: m.x + 30, y: w.__walker.ground.height(m.x + 30, m.z) };
   });
-  await expect.poll(hidden, { timeout: 15_000 }).toBe(0);
+  await expect.poll(hidden, { timeout: 20_000 }).toBe(0);
 });
 

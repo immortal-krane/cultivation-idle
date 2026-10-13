@@ -1,4 +1,5 @@
 import { MONSTERS } from '../../data/combat';
+import { feedDaos } from './dao';
 import { ITEMS } from '../../data/items';
 import { autoHealHolds } from './combat';
 import { realmTitle } from '../../data/realms';
@@ -93,6 +94,7 @@ export function enterSecretRealm(g: GameContext, realmId: string, now: number): 
   run.event = pickFloor(g, def, run);
   s.secretRealms.run = run;
   addStat(s, 'secretRealmRuns');
+  feedDaos(g, ['origin', 'primordial'], 200 * (1 + s.player.realm));
   g.log(`${def.icon} You pass through the seal into the ${def.name}.`, 'realm');
   return true;
 }

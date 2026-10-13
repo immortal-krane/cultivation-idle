@@ -1,4 +1,5 @@
 import { MONSTERS, REGIONS } from '../../data/combat';
+import { feedDaos } from './dao';
 import { ambushChance, daysText, REGION_MAP_BY_ID, roadDays, roadSupplies, HUNT_KILLS_PER_MINUTE, TELEPORT_KILLS_PER_ROAD, TELEPORT_MIN, type RegionMapDef } from '../../data/map';
 import { realmTitle } from '../../data/realms';
 import { SECT_BY_ID } from '../../data/sects';
@@ -179,6 +180,7 @@ export function tickTravel(ctx: GameContext): void {
   }
 
   ctx.log(`🗺️ You arrive at ${regionName(toId)}. ${to.atmosphere}`, 'realm');
+  feedDaos(ctx, ['space', 'freedom'], 30 * (1 + s.player.realm));
   ctx.invalidate();
 }
 

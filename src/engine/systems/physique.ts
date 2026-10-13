@@ -1,4 +1,5 @@
 import { ITEMS } from '../../data/items';
+import { feedDaos } from './dao';
 import {
   ACQUIRED_BY_ID,
   ALL_PHYSIQUES,
@@ -237,6 +238,7 @@ export function tickTempering(g: GameContext, dt: number): void {
     s.player.hp -= (playerStats(s, g.mods()).maxHp * TEMPER_HP_DRAIN_PCT) / 100;
     b.progress = Math.min(progressTarget(s, b.id), b.progress + progressPerSession(g));
     addStat(s, 'temperingSessions');
+    feedDaos(g, ['strength', 'blood'], 15 * (1 + s.player.realm));
     if (b.progress >= progressTarget(s, b.id)) {
       g.log(`Your ${def.name} has absorbed all it can. The Tempering Trial for ${PHYSIQUE_STAGE_NAMES[b.stage + 1]} awaits.`, 'success');
       s.action = null;

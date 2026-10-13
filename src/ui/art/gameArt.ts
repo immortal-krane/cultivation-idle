@@ -1,5 +1,5 @@
 import { PATHS } from '../../data/combat';
-import { DAOS } from '../../data/daos';
+import { DAO_ORDER, DAOS } from '../../data/daos';
 import { GU_LIST } from '../../data/gu';
 import { REGION_MAP } from '../../data/map';
 import { ELEMENT_INFO } from '../../data/roots';
@@ -127,10 +127,10 @@ export const guArtCoverage = () => GU_LIST.map((g) => g.id).filter((id) => !GU_A
  */
 export const artCoverage = () => ({
   paths: Object.keys(PATHS).filter((id) => !pathArt(id)),
-  // The Great Daos (data/daos.ts) wait on the owner's icons (art/icons/dao-<id>.png) and show their
-  // emoji until then: listed apart, so the eight stay held to having theirs.
-  daos: Object.keys(DAOS).filter((id) => !daoArt(id) && !DAOS[id as keyof typeof DAOS].great),
-  greatDaosAwaitingArt: Object.keys(DAOS).filter((id) => !daoArt(id) && DAOS[id as keyof typeof DAOS].great),
+  // Of the eighty-two Daos (data/daos.ts), the eight that came first are held to having their art;
+  // the rest wait on the owner's icons (art/icons/dao-<id>.png) and show their emoji until then.
+  daos: DAO_ORDER.filter((id) => !daoArt(id)),
+  daosAwaitingArt: Object.keys(DAOS).filter((id) => !daoArt(id)),
   elements: Object.keys(ELEMENT_INFO).filter((id) => !elementArt(id)),
   regions: REGION_MAP.map((r) => r.id).filter((id) => !regionArt(id)),
   gu: guArtCoverage(),

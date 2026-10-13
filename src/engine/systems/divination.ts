@@ -1,4 +1,5 @@
 import { DAILY_FORTUNE_RANGE } from '../../data/daily';
+import { feedDaos } from './dao';
 import { attuneCost, CONSTELLATIONS, MANSION_BY_ID, MAX_MANSION_RANK, REROLL_THREADS_PER_REALM } from '../../data/divination';
 import type { Modifier } from '../../data/types';
 import { addStat, type GameContext, type GameState } from '../state';
@@ -33,6 +34,7 @@ export function attuneMansion(g: GameContext, id: string): boolean {
   if (check.cost.fragments) removeItem(s, 'star_fragment', check.cost.fragments);
   s.divination.mansions[id] = mansionRank(s, id) + 1;
   addStat(s, 'mansionAttunements');
+  feedDaos(g, ['star', 'constellation'], 50 * (1 + s.player.realm));
   const m = MANSION_BY_ID[id];
   g.log(`The ${m.name} mansion ${m.glyph} of the ${m.constellation.name} answers you. (Rank ${s.divination.mansions[id]})`, 'success');
   g.invalidate();

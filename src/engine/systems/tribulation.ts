@@ -9,7 +9,7 @@ import { pillEfficacy, playerStats } from '../stats';
 import { PERMANENT_SEC } from './circulation';
 import { damageReduction } from './combat';
 import { onPartnerTribulation, partnerDef, tribulationAbsorb } from './companions';
-import { gainInsight } from './dao';
+import { feedDaos, gainInsight } from './dao';
 import { healAmount as itemHealAmount, itemCount, removeItem } from './inventory';
 import { karmaHeartDemonBonus, karmaTribulationMult } from './karma';
 import { effectiveLuck, luckyRoll } from './luck';
@@ -290,6 +290,7 @@ function conclude(g: GameContext, targetRealm: number, st: Setup, bolts: BoltRes
   if (survivedBolts > 0) {
     p.lightningRefinement += survivedBolts;
     gainInsight(g, 'lightning', 40 * survivedBolts * targetRealm);
+    feedDaos(g, ['tribulation'], 40 * survivedBolts * targetRealm);
     // Heaven's lightning is the classic moment a body changes into something else.
     tryRootAwakening(g, survivedBolts);
     g.invalidate();

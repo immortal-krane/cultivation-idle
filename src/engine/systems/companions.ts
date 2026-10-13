@@ -31,7 +31,7 @@ import { REALMS, realmTitle } from '../../data/realms';
 import { GENERATES, OVERCOMES } from '../../data/roots';
 import type { BaseElement, Modifier } from '../../data/types';
 import { addStat, type GameContext, type GameState } from '../state';
-import { gainInsight, highestDaoId } from './dao';
+import { feedDaos, gainInsight, highestDaoId } from './dao';
 import { itemCount, removeItem } from './inventory';
 import { effectiveLuck, luckyRoll } from './luck';
 import { changeRelation, cultivationAt, npcProgress, statsAtProgress, type DuelStats } from './rivals';
@@ -174,6 +174,7 @@ export function giveGift(g: GameContext, id: string, itemId: string, now: number
   }
   if (s.companions.partner === id && points > 0) gainBond(g, points * BOND_PER_GIFT_POINT);
   addStat(s, 'companionGifts');
+  feedDaos(g, ['desire'], 10 * (1 + s.player.realm));
   const p = pronouns(def.gender);
   const reaction =
     taste === 'loved'
@@ -216,6 +217,7 @@ export function spendTime(g: GameContext, id: string, now: number): number | nul
   changeAffinity(g, id, gain);
   s.companions.timeDate[id] = localDateKey(now);
   gainInsight(g, highestDaoId(s), 20 * (1 + s.player.realm));
+  feedDaos(g, ['emotion'], 20 * (1 + s.player.realm));
   if (s.companions.partner === id) gainBond(g, BOND_PER_TIME);
   addStat(s, 'companionTime');
   g.log(`${TIME_SCENES[Math.floor(luckyRoll(s.rng, 50) * TIME_SCENES.length) % TIME_SCENES.length]} (+${gain} affinity with ${def.name})`, 'success');

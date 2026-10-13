@@ -19,7 +19,7 @@ import { CORE_GRADES, FOUNDATION_GRADES, REALMS, SOUL_STRENGTHS } from '../data/
 import { PHYSIQUES } from '../data/roots';
 import type { Modifier, ModifierKey } from '../data/types';
 import type { GameState, ModifierTotals } from './state';
-import { daoModifierSources, masteryModifierSource, uniqueDaoModifierSource } from './systems/dao';
+import { daoModifierSources, masteryModifierSources, uniqueDaoModifierSource } from './systems/dao';
 import { levelFromXp } from './xp';
 import { ownSectModifiers } from './systems/ownSect';
 import { guSources } from './systems/gu';
@@ -157,8 +157,7 @@ export function collectSources(state: GameState): ModifierSource[] {
   sources.push(...daoModifierSources(state));
   const unique = uniqueDaoModifierSource(state);
   if (unique) sources.push(unique);
-  const mastery = masteryModifierSource(state);
-  if (mastery) sources.push(mastery);
+  sources.push(...masteryModifierSources(state));
 
   for (const buff of state.buffs) sources.push({ source: buff.name, modifiers: buff.modifiers });
 

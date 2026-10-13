@@ -1,4 +1,5 @@
 import { DEMONS, baseDifficulty, FAILURE_DAO_HEART, FAILURE_INJURY_SEC, resolveScore, SUCCESS_DAO_HEART, type DemonSource } from '../../data/heartDemon';
+import { feedDaos } from './dao';
 import { spendFavour } from './favours';
 import { REALMS } from '../../data/realms';
 import type { GameContext, GameState, HeartDemonState } from '../state';
@@ -68,6 +69,7 @@ export function runTrial(ctx: GameContext, realmIndex: number): TrialReport {
 
   if (passed) {
     s.player.daoHeart = Math.min(100, s.player.daoHeart + SUCCESS_DAO_HEART);
+    feedDaos(ctx, ['dream'], 200 * (1 + realmIndex));
     ctx.log('☯️ The heart demon is answered. Your Dao Heart holds.', 'realm');
   } else {
     s.player.daoHeart = Math.max(0, s.player.daoHeart - FAILURE_DAO_HEART);

@@ -9,7 +9,7 @@ import { chance } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
 import { comprehensionFromXp, levelFromXp } from '../xp';
 import type { DaoId } from '../../data/daos';
-import { gainInsight } from './dao';
+import { feedDaos } from './dao';
 import { addItem, haveForCost, payCost } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { gatherTimeBonusPct } from './time';
@@ -39,19 +39,20 @@ export function bonusChance(g: GameContext, def: SkillActionDef): number {
   return Math.max(0, Math.min(0.8, c * 0.002 + mod / 100));
 }
 
+/** The Daos each profession feeds (data/daos.ts): its own craft's first, then its elements. */
 const SKILL_DAOS: Record<SkillId, DaoId[]> = {
-  herbGathering: ['wood'],
-  mining: ['earth', 'metal'],
+  herbGathering: ['wood', 'medicine'],
+  mining: ['earth', 'metal', 'stone'],
   woodcutting: ['wood'],
-  alchemy: ['fire'],
-  forging: ['metal', 'fire'],
-  talismans: ['lightning'],
-  formations: ['earth'],
-  cuisine: ['water'],
-  farming: ['wood'],
-  beastTaming: ['wood'],
-  puppetry: ['metal'],
-  divination: ['water'],
+  alchemy: ['alchemy', 'fire'],
+  forging: ['forging', 'metal'],
+  talismans: ['talisman', 'calligraphy', 'lightning'],
+  formations: ['formation', 'earth'],
+  cuisine: ['cooking', 'water'],
+  farming: ['wood', 'life'],
+  beastTaming: ['beastTaming'],
+  puppetry: ['puppet'],
+  divination: ['fate', 'star'],
 };
 
 /**
@@ -133,7 +134,10 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
       const tier = qualityTier(rollQuality(g, def));
       itemId = gradedItemId(out.itemId, tier);
       addStat(s, `quality_${def.skill}_${tier}`, qty);
-      if (tier === 3) g.log(`Perfection! You craft ${ITEMS[itemId].name}.`, 'loot');
+      if (tier === 3) {
+        g.log(`Perfection! You craft ${ITEMS[itemId].name}.`, 'loot');
+        feedDaos(g, ['creation'], 50 * qty * (1 + s.player.realm));
+      }
     }
     addItem(s, itemId, qty);
     if (out.chance !== undefined) g.log(`Rare find: ${ITEMS[itemId].name}!`, 'loot');
@@ -142,7 +146,7 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
 
   addStat(s, 'skillActions');
   const daos = SKILL_DAOS[def.skill];
-  for (const dao of daos) gainInsight(g, dao, (def.intervalSec * SKILL_INSIGHT_PER_SEC) / daos.length);
+  feedDaos(g, daos, def.intervalSec * SKILL_INSIGHT_PER_SEC);
 
   const skill = s.skills[def.skill];
   gainSkillXp(g, def.skill, def.xp * xpMult * (1 + g.mods().skillXpPct / 100));

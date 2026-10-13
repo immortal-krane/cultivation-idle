@@ -17,7 +17,7 @@ import { chance, randInt, weightedPick } from '../rng';
 import { addStat, type GameContext, type GameState, type OpportunityInstance } from '../state';
 import { playerStats } from '../stats';
 import { addStability, addTurbulence, purityCap, triggerDeviation } from './circulation';
-import { fatedDaoId, grantEpiphany, gainInsight, highestDaoLevel, highestOpenDaoId } from './dao';
+import { fatedDaoId, feedDaos, grantEpiphany, gainInsight, highestDaoLevel, highestOpenDaoId } from './dao';
 import { addItem, haveForCost, payCost } from './inventory';
 import { addKarma } from './karma';
 import { effectiveLuck, luckyRoll } from './luck';
@@ -325,6 +325,7 @@ export function resolveOpportunity(g: GameContext, uid: number, choiceId: string
   const gained = applyOutcome(g, outcome, inst);
   s.opportunities.inbox = s.opportunities.inbox.filter((o) => o.uid !== uid);
   addStat(s, 'opportunitiesResolved');
+  feedDaos(g, ['fortune', 'fate'], 60 * (1 + s.player.realm));
   const text = fillText(inst, outcome.text);
   g.log(`${def.icon} ${fillText(inst, def.title)}: ${text}`, success ? 'success' : 'warning');
   return { title: fillText(inst, def.title), success, text, gained };
