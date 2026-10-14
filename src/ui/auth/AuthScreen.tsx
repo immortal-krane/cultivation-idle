@@ -291,7 +291,7 @@ export function ConflictScreen() {
     <div className="auth">
       <div className="auth-card panel col">
         <h2>Two paths diverge</h2>
-        <div className="muted">This device and the cloud both hold progress the other doesn’t. Choose which cultivator to keep, the other will be replaced.</div>
+        <div className="muted">This cultivator was played here and on another device since they last synced. Choose which to keep; the other will be replaced.</div>
         <div className="grid">
           <SaveSummary label="📱 This device" meta={c.local} />
           <SaveSummary label="☁️ Cloud" meta={c.cloud} />

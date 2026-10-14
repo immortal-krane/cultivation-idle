@@ -692,8 +692,13 @@ Failure: Heart Demon debuff (−25% cultivation until cleansed by Heart-Calming 
 - Table `saves(user_id, slot, data, save_version, realm, play_sec, updated_at)`, PK `(user_id, slot)`, RLS
   `auth.uid() = user_id`. `slot` reserves room for multiple characters/accounts later.
 - Local cache per user; cloud push every 60 s when changed, on tab hide and before sign out.
-- On sign in: newest save wins automatically when one side is clearly newer; otherwise a conflict dialog shows both
-  (realm, play time, last saved) and the player chooses.
+- Every push is made over the cloud version the device last saw (`updated_at`, kept beside the save as
+  `<key>:cloud`), so a device left open never writes over another's play. Refused, or on coming back
+  into view with the cloud moved on: if nothing was played on this device since it last synced
+  (no key or tap), the cloud copy loads in place; if both were played, the conflict dialog asks
+  (`platform/syncRules.ts`).
+- On sign in: the same rule when the device knows its version; otherwise newest save wins automatically when
+  one side is clearly newer, else a conflict dialog shows both (realm, play time, last saved) and the player chooses.
 - The existing anonymous save on a device can be claimed on first sign in.
 - The game keeps running offline with a cached session and syncs when back online.
 

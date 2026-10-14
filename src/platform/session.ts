@@ -6,6 +6,7 @@ import { createInitialState, type GameState } from '../engine/state';
 import {
   deleteCloudSave,
   fetchCloudSave,
+  fetchCloudStamp,
   firstFreeSlot,
   listCloudSaves,
   localMeta,
@@ -17,13 +18,12 @@ import {
 } from './cloudSaves';
 import type { AuthFailure } from './authErrors';
 import { cloudConfigured, supabase } from './supabase';
+import { clearSyncBase, readSyncBase, resolveOpening, sameStamp, writeSyncBase, type SyncBase } from './syncRules';
 
 const UPDATE_MS = 100;
 const AUTOSAVE_MS = 15_000;
 const CLOUD_SYNC_MS = 60_000;
 const SIGN_OUT_FLUSH_TIMEOUT_MS = 5_000;
-/** Saves whose play time differs by less than this are "the same progress"; the newer write wins. */
-const SAME_PROGRESS_SEC = 30;
 const LOCAL_ACCOUNT_ID = 'local';
 
 /**
@@ -124,6 +124,12 @@ export class SessionController {
   private pushing = false;
   private pending: { key: string; local: GameState | null; cloud: CloudSave | null; legacy: GameState | null; slot?: number } | null = null;
   private started = false;
+  /** The save being played, and the cloud version it came from (platform/syncRules.ts). */
+  private key: string | null = null;
+  private base: SyncBase = { stamp: null, touched: false };
+  /** Counts the player's keys and taps, so a write knows whether any came while it was in flight. */
+  private touches = 0;
+  private reconciling = false;
 
   subscribe = (fn: () => void) => {
     this.listeners.add(fn);
@@ -148,7 +154,13 @@ export class SessionController {
     window.addEventListener('online', () => void this.pushIfDirty());
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') this.flushLocal(true);
+      // Back on a device that sat in the background: before anything is played here, see whether
+      // another device has moved the character on meanwhile.
+      else void this.checkCloud();
     });
+    const touch = () => this.touched();
+    window.addEventListener('pointerdown', touch, true);
+    window.addEventListener('keydown', touch, true);
     window.addEventListener('beforeunload', () => this.flushLocal(false));
 
     if (!supabase) {
@@ -226,14 +238,8 @@ export class SessionController {
       return;
     }
     this.flushLocal(false);
-    if (this.user && this.snap.game && this.dirty) {
-      this.setSync({ state: 'saving' });
-      try {
-        await withTimeout(pushCloudSave(this.user.id, this.snap.game.state, this.snap.slot ?? 0), SIGN_OUT_FLUSH_TIMEOUT_MS);
-      } catch {
-        // Local copy is safe on this device; it will sync on next sign-in.
-      }
-    }
+    if (this.dirty) this.setSync({ state: 'saving' });
+    await this.lastPush();
     this.teardown('signedOut');
     await supabase?.auth.signOut();
   }
@@ -243,6 +249,7 @@ export class SessionController {
     const key = storageKeyFor(LOCAL_ACCOUNT_ID);
     const state = loadFromStorage(key) ?? loadFromStorage(LEGACY_STORAGE_KEY) ?? createInitialState(newSeed(), Date.now());
     this.set({ mode: 'local', email: null, status: 'resolving', message: null });
+    this.base = { stamp: null, touched: false };
     // Reading the save and catching up on time away is real work, but on this path it is fast
     // enough to finish before the screen has drawn, which makes entering the game feel like a jump
     // cut. Hold the loading frame briefly so the transition reads as a door opening.
@@ -327,7 +334,9 @@ export class SessionController {
     const slot = firstFreeSlot(this.snap.roster);
     if (slot === null) return `An account holds ${MAX_SLOTS} cultivators. Delete one first.`;
     this.set({ status: 'resolving', slot });
-    this.begin(createInitialState(newSeed(), Date.now()), storageKeyFor(user.id, slot), false, slot);
+    const key = storageKeyFor(user.id, slot);
+    this.setBase(key, { stamp: null, touched: false });
+    this.begin(createInitialState(newSeed(), Date.now()), key, false, slot);
     return null;
   }
 
@@ -341,6 +350,7 @@ export class SessionController {
       return (e as Error).message;
     }
     clearStorage(storageKeyFor(user.id, slot));
+    clearSyncBase(storageKeyFor(user.id, slot));
     await this.loadRoster();
     return null;
   }
@@ -348,19 +358,8 @@ export class SessionController {
   /** Put the current character down and go back to the roster. */
   async leaveCharacter(): Promise<void> {
     this.flushLocal(false);
-    if (this.user && this.snap.game && this.dirty) {
-      try {
-        await withTimeout(
-          pushCloudSave(this.user.id, this.snap.game.state, this.snap.slot ?? 0),
-          SIGN_OUT_FLUSH_TIMEOUT_MS,
-        );
-      } catch {
-        // The device copy is safe; it will sync next time.
-      }
-    }
-    for (const t of this.timers) clearInterval(t);
-    this.timers = [];
-    this.snap.game?.dispose();
+    await this.lastPush();
+    this.stopGame();
     this.dirty = false;
     await this.loadRoster();
   }
@@ -378,6 +377,8 @@ export class SessionController {
     if (this.user?.id !== user.id) return; // signed out or switched while fetching
 
     if (!reachable) {
+      // Whatever this device knew of the account still holds; without it, the next write looks first.
+      this.base = (local?.created && readSyncBase(key)) || { stamp: local?.created ? 'unknown' : null, touched: false };
       this.begin(local ?? createInitialState(newSeed(), Date.now()), key, false, slot);
       this.setSync({ state: 'offline', error: 'Could not reach the cloud. Playing on this device; will sync when back online.' });
       this.dirty = true;
@@ -385,20 +386,23 @@ export class SessionController {
     }
 
     if (!local?.created && !cloud) {
+      this.setBase(key, { stamp: null, touched: false });
       this.begin(createInitialState(newSeed(), Date.now()), key, false, slot);
       return;
     }
-    if (!cloud) return this.beginAndPush(local!, key, slot);
-    if (!local?.created) return this.begin(cloud.state, key, true, slot);
-
-    const dPlay = local.playSec - cloud.state.playSec;
-    if (Math.abs(dPlay) < SAME_PROGRESS_SEC) {
-      return local.lastUpdate > cloud.meta.updatedAt
-        ? this.beginAndPush(local, key, slot)
-        : this.begin(cloud.state, key, true, slot);
+    if (!cloud) {
+      this.setBase(key, { stamp: null, touched: true });
+      return this.beginAndPush(local!, key, slot);
     }
-    if (dPlay > 0 && local.lastUpdate >= cloud.meta.updatedAt - 5000) return this.beginAndPush(local, key, slot);
-    if (dPlay < 0 && cloud.meta.updatedAt >= local.lastUpdate - 5000) return this.begin(cloud.state, key, true, slot);
+    if (!local?.created) return this.beginFromCloud(cloud, key, slot);
+
+    const base = readSyncBase(key);
+    const choice = resolveOpening(local, base, { playSec: cloud.state.playSec, updatedAt: cloud.meta.updatedAt, stamp: cloud.stamp });
+    if (choice === 'local') {
+      this.setBase(key, { stamp: cloud.stamp, touched: base?.touched ?? true });
+      return this.beginAndPush(local, key, slot);
+    }
+    if (choice === 'cloud') return this.beginFromCloud(cloud, key, slot);
 
     this.pending = { key, local, cloud, legacy: null, slot };
     this.set({ status: 'conflict', conflict: { local: localMeta(local), cloud: cloud.meta } });
@@ -409,8 +413,11 @@ export class SessionController {
     if (!p?.local || !p.cloud) return;
     this.pending = null;
     this.set({ conflict: null });
-    if (choice === 'local') this.beginAndPush(p.local, p.key, p.slot ?? 0);
-    else this.begin(p.cloud.state, p.key, true, p.slot ?? 0);
+    if (choice === 'local') {
+      // Kept over the account's copy: written over exactly that version, and no other.
+      this.setBase(p.key, { stamp: p.cloud.stamp, touched: true });
+      this.beginAndPush(p.local, p.key, p.slot ?? 0);
+    } else this.beginFromCloud(p.cloud, p.key, p.slot ?? 0);
   }
 
   resolveClaim(accept: boolean): void {
@@ -418,8 +425,15 @@ export class SessionController {
     if (!p) return;
     this.pending = null;
     this.set({ claim: null });
-    if (accept && p.legacy) this.beginAndPush(p.legacy, p.key, p.slot ?? 0);
-    else void this.loadRoster();
+    if (accept && p.legacy) {
+      this.setBase(p.key, { stamp: null, touched: true });
+      this.beginAndPush(p.legacy, p.key, p.slot ?? 0);
+    } else void this.loadRoster();
+  }
+
+  private beginFromCloud(cloud: CloudSave, key: string, slot: number): void {
+    this.setBase(key, { stamp: cloud.stamp, touched: false });
+    this.begin(cloud.state, key, true, slot);
   }
 
   private beginAndPush(state: GameState, key: string, slot: number): void {
@@ -429,6 +443,7 @@ export class SessionController {
   }
 
   private begin(state: GameState, key: string, fromCloud = false, slot: number | null = null): void {
+    this.key = key;
     const game = Game.fromState(state, key);
     game.onSaved = () => {
       if (this.snap.mode === 'cloud') {
@@ -470,6 +485,7 @@ export class SessionController {
     if (!this.user) return 'You are not signed in.';
     try {
       await deleteCloudSave(this.user.id, this.snap.slot ?? 0);
+      if (this.key) this.setBase(this.key, { ...this.base, stamp: null });
       this.dirty = false;
       this.setSync({ state: 'local', lastSyncedAt: null, error: null });
       return null;
@@ -480,23 +496,157 @@ export class SessionController {
 
   private async pushIfDirty(): Promise<void> {
     const game = this.snap.game;
-    if (!this.user || !game || !this.dirty || this.pushing || this.snap.mode !== 'cloud' || !game.state.created) return;
+    if (!this.user || !game || !this.dirty || this.pushing || this.reconciling || this.snap.mode !== 'cloud' || !game.state.created) return;
     if (!navigator.onLine) {
       this.setSync({ state: 'offline' });
       return;
     }
+    // Opened offline from a device that had never synced: look at the account before writing to it.
+    if (this.base.stamp === 'unknown') return this.reconcile();
     this.pushing = true;
     this.dirty = false;
     this.setSync({ state: 'saving' });
+    const touches = this.touches;
+    let refused = false;
     try {
-      const at = await pushCloudSave(this.user.id, game.state, this.snap.slot ?? 0);
-      this.setSync({ state: this.dirty ? 'pending' : 'synced', lastSyncedAt: at, error: null });
+      const r = await pushCloudSave(this.user.id, game.state, this.snap.slot ?? 0, this.base.stamp);
+      if (this.snap.game !== game) return;
+      if (r.ok) {
+        this.setBase(this.key!, { stamp: r.stamp, touched: this.touches !== touches });
+        this.setSync({ state: this.dirty ? 'pending' : 'synced', lastSyncedAt: r.at, error: null });
+      } else {
+        this.dirty = true;
+        refused = true;
+      }
     } catch (e) {
       this.dirty = true;
       this.setSync({ state: navigator.onLine ? 'error' : 'offline', error: (e as Error).message });
     } finally {
       this.pushing = false;
     }
+    // Another device wrote first.
+    if (refused) await this.reconcile();
+  }
+
+  /**
+   * The account holds a version of this character that this device did not come from: another
+   * device has played it. If nothing has been played here since this device last synced, the
+   * account's copy is simply newer, and it is loaded in place. If both were played, the player
+   * chooses, as on opening. Neither is ever written over unasked.
+   */
+  private async reconcile(retried = false): Promise<void> {
+    const user = this.user;
+    const game = this.snap.game;
+    const slot = this.snap.slot;
+    const key = this.key;
+    if (!user || !game || slot === null || !key || this.reconciling || this.snap.mode !== 'cloud') return;
+    this.reconciling = true;
+    let pushAgain = false;
+    try {
+      const cloud = await fetchCloudSave(user.id, slot);
+      if (this.snap.game !== game || this.user?.id !== user.id) return;
+      if (!cloud) {
+        // Gone from the account (deleted elsewhere, or never there): this device's copy goes up.
+        this.setBase(key, { ...this.base, stamp: null });
+        pushAgain = true;
+      } else if (sameStamp(this.base.stamp, cloud.stamp) && !retried) {
+        // The same version under another spelling: take the server's own and write again.
+        this.setBase(key, { ...this.base, stamp: cloud.stamp });
+        pushAgain = true;
+      } else if (!this.base.touched) {
+        this.stopGame();
+        this.beginFromCloud(cloud, key, slot);
+        this.snap.game?.log('☁️ This cultivator was played on another device. That progress is loaded here.', 'success');
+      } else {
+        game.save();
+        this.stopGame();
+        this.pending = { key, local: game.state, cloud, legacy: null, slot };
+        this.set({ status: 'conflict', game: null, conflict: { local: localMeta(game.state), cloud: cloud.meta } });
+      }
+    } catch (e) {
+      this.dirty = true;
+      this.setSync({ state: navigator.onLine ? 'error' : 'offline', error: (e as Error).message });
+    } finally {
+      this.reconciling = false;
+    }
+    if (pushAgain && !retried) {
+      this.dirty = true;
+      await this.pushOnceMore();
+    }
+  }
+
+  /** After a refusal that turned out to be the same version: one more write, and if that is refused too, it is real. */
+  private async pushOnceMore(): Promise<void> {
+    const game = this.snap.game;
+    if (!this.user || !game || this.pushing || this.base.stamp === 'unknown') return;
+    this.pushing = true;
+    this.dirty = false;
+    let refused = false;
+    try {
+      const r = await pushCloudSave(this.user.id, game.state, this.snap.slot ?? 0, this.base.stamp);
+      if (this.snap.game !== game) return;
+      if (r.ok) {
+        this.setBase(this.key!, { stamp: r.stamp, touched: false });
+        this.setSync({ state: this.dirty ? 'pending' : 'synced', lastSyncedAt: r.at, error: null });
+      } else {
+        this.dirty = true;
+        refused = true;
+      }
+    } catch (e) {
+      this.dirty = true;
+      this.setSync({ state: navigator.onLine ? 'error' : 'offline', error: (e as Error).message });
+    } finally {
+      this.pushing = false;
+    }
+    if (refused) await this.reconcile(true);
+  }
+
+  /** On coming back to the game: has the account moved on while this device was away? */
+  private async checkCloud(): Promise<void> {
+    const user = this.user;
+    const game = this.snap.game;
+    const slot = this.snap.slot;
+    if (!user || !game || slot === null || this.snap.status !== 'ready' || this.snap.mode !== 'cloud' || !navigator.onLine) return;
+    if (this.pushing || this.reconciling) return;
+    if (this.base.stamp === 'unknown') return this.reconcile();
+    try {
+      const stamp = await fetchCloudStamp(user.id, slot);
+      if (this.snap.game !== game) return;
+      if (!sameStamp(this.base.stamp, stamp)) await this.reconcile();
+    } catch {
+      // Out of reach: the next write looks again.
+    }
+  }
+
+  /** A last write on the way out, over the version this device came from only. */
+  private async lastPush(): Promise<void> {
+    const game = this.snap.game;
+    if (!this.user || !game || !this.dirty || this.snap.mode !== 'cloud' || !game.state.created || this.base.stamp === 'unknown') return;
+    try {
+      const r = await withTimeout(pushCloudSave(this.user.id, game.state, this.snap.slot ?? 0, this.base.stamp), SIGN_OUT_FLUSH_TIMEOUT_MS);
+      if (r.ok && this.key) this.setBase(this.key, { stamp: r.stamp, touched: false });
+    } catch {
+      // The device copy is safe; it is weighed against the account's next time.
+    }
+  }
+
+  /** A key or a tap while playing: this device now holds play the account has not seen. */
+  private touched(): void {
+    if (this.snap.status !== 'ready' || this.snap.mode !== 'cloud' || !this.key) return;
+    this.touches++;
+    if (!this.base.touched) this.setBase(this.key, { ...this.base, touched: true });
+  }
+
+  private setBase(key: string, base: SyncBase): void {
+    this.base = base;
+    // An 'unknown' that nothing has been played on is not worth remembering: the old guess serves.
+    if (base.stamp !== 'unknown' || base.touched) writeSyncBase(key, base);
+  }
+
+  private stopGame(): void {
+    for (const t of this.timers) clearInterval(t);
+    this.timers = [];
+    this.snap.game?.dispose();
   }
 
   private flushLocal(alsoCloud: boolean): void {
@@ -505,10 +655,9 @@ export class SessionController {
   }
 
   private teardown(status: SessionStatus): void {
-    for (const t of this.timers) clearInterval(t);
-    this.timers = [];
-    this.snap.game?.dispose();
+    this.stopGame();
     this.pending = null;
+    this.key = null;
     this.dirty = false;
     if (status === 'signedOut') this.user = null;
     this.set({

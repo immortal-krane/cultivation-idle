@@ -1,0 +1,203 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { GameState } from '../engine/state';
+
+// The session against a pretend account: a phone and a desktop playing one character, and the
+// account never written over by a device that did not see its latest version.
+
+type Row = { state: GameState; stamp: string };
+const account = new Map<number, Row>();
+let clock = Date.parse('2026-10-14T10:00:00Z');
+const nextStamp = () => new Date((clock += 1000)).toISOString().replace('Z', '+00:00');
+let writes = 0;
+
+vi.mock('./supabase', () => ({ cloudConfigured: true, supabase: null }));
+vi.mock('./cloudSaves', async (actual) => {
+  const real = await actual<typeof import('./cloudSaves')>();
+  const copy = (s: GameState) => JSON.parse(JSON.stringify(s)) as GameState;
+  return {
+    ...real,
+    fetchCloudSave: async (_u: string, slot = 0) => {
+      const r = account.get(slot);
+      return r ? { state: copy(r.state), meta: { ...real.localMeta(r.state), updatedAt: Date.parse(r.stamp) }, stamp: r.stamp } : null;
+    },
+    fetchCloudStamp: async (_u: string, slot = 0) => account.get(slot)?.stamp ?? null,
+    listCloudSaves: async () => [...account.entries()].map(([slot, r]) => ({ ...real.localMeta(r.state), slot })),
+    pushCloudSave: async (_u: string, state: GameState, slot: number, base: string | null) => {
+      const r = account.get(slot);
+      if (base === null ? r : r?.stamp !== base) return { ok: false };
+      const stamp = nextStamp();
+      account.set(slot, { state: copy(state), stamp });
+      writes++;
+      return { ok: true, stamp, at: Date.parse(stamp) };
+    },
+  };
+});
+
+const store = new Map<string, string>();
+// Each device hears only its own keys and its own coming back into view.
+let listeners = new Map<string, (() => void)[]>();
+const on = (type: string, fn: () => void) => listeners.set(type, [...(listeners.get(type) ?? []), fn]);
+const heard = new WeakMap<object, Map<string, (() => void)[]>>();
+const fire = (s: object, type: string) => (heard.get(s)!.get(type) ?? []).forEach((fn) => fn());
+const doc = { visibilityState: 'visible', addEventListener: on };
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  account.clear();
+  store.clear();
+  writes = 0;
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, v),
+    removeItem: (k: string) => void store.delete(k),
+    key: (i: number) => [...store.keys()][i] ?? null,
+    get length() {
+      return store.size;
+    },
+  });
+  vi.stubGlobal('window', { addEventListener: on });
+  vi.stubGlobal('document', doc);
+  vi.stubGlobal('navigator', { onLine: true });
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+const USER = { id: 'u1', email: 'a@b.c' };
+
+async function device() {
+  vi.resetModules();
+  const { SessionController } = await import('./session');
+  const s = new SessionController();
+  listeners = new Map();
+  heard.set(s, listeners);
+  await s.init();
+  await (s as unknown as { startForUser(u: unknown): Promise<void> }).startForUser(USER);
+  return s;
+}
+
+/** One device's turn at the character: its own storage, the shared account. */
+async function open(own: Map<string, string>) {
+  store.clear();
+  for (const [k, v] of own) store.set(k, v);
+  const s = await device();
+  await s.playSlot(0);
+  return s;
+}
+function keep(own: Map<string, string>) {
+  own.clear();
+  for (const [k, v] of store) own.set(k, v);
+}
+async function settle() {
+  for (let i = 0; i < 5; i++) await Promise.resolve();
+  await vi.advanceTimersByTimeAsync(0);
+}
+
+async function newCharacter(): Promise<Map<string, string>> {
+  const s = await device();
+  await s.createCharacter();
+  const game = s.getSnapshot().game!;
+  game.createCharacter({
+    name: 'Xiao',
+    root: { grade: 'human', elements: [{ element: 'wood', purity: 50 }, { element: 'fire', purity: 50 }] },
+    physique: null,
+    luck: 50,
+    manual: 'azureWoodScripture',
+    path: 'jian',
+  });
+  await s.syncNow();
+  expect(account.get(0)).toBeDefined();
+  s.getSnapshot().game!.dispose();
+  const own = new Map<string, string>();
+  keep(own);
+  return own;
+}
+
+function playOn(s: Awaited<ReturnType<typeof device>>, sec: number) {
+  fire(s, 'keydown');
+  const g = s.getSnapshot().game!;
+  g.state.playSec += sec;
+  g.save();
+}
+
+describe('one character, two devices', () => {
+  it('a phone left open loads the desktop’s play instead of writing its own over it', async () => {
+    const phoneStore = await newCharacter();
+    const phone = await open(phoneStore);
+    keep(phoneStore);
+    const before = phone.getSnapshot().game!.state.playSec;
+
+    // The desktop plays an hour while the phone sits in the background.
+    const deskStore = new Map(phoneStore);
+    const desk = await open(deskStore);
+    playOn(desk, 3600);
+    await desk.syncNow();
+    const deskVersion = account.get(0)!.stamp;
+    desk.getSnapshot().game!.dispose();
+
+    // The phone wakes: nothing was played on it, so the desktop's hour is what it now shows.
+    store.clear();
+    for (const [k, v] of phoneStore) store.set(k, v);
+    fire(phone, 'visibilitychange');
+    await settle();
+    expect(phone.getSnapshot().status).toBe('ready');
+    expect(phone.getSnapshot().game!.state.playSec).toBeGreaterThanOrEqual(before + 3600);
+    expect(account.get(0)!.stamp).toBe(deskVersion);
+  });
+
+  it('a phone that was played as well asks, and the account keeps the desktop’s play until the player chooses', async () => {
+    const phoneStore = await newCharacter();
+    const phone = await open(phoneStore);
+    playOn(phone, 600);
+    keep(phoneStore);
+
+    const deskStore = new Map(phoneStore);
+    const desk = await open(deskStore);
+    playOn(desk, 3600);
+    await desk.syncNow();
+    const deskVersion = account.get(0)!.stamp;
+    desk.getSnapshot().game!.dispose();
+
+    store.clear();
+    for (const [k, v] of phoneStore) store.set(k, v);
+    await phone.syncNow();
+    await settle();
+    expect(phone.getSnapshot().status).toBe('conflict');
+    expect(account.get(0)!.stamp).toBe(deskVersion);
+  });
+
+  it('one device on its own syncs as before', async () => {
+    const own = await newCharacter();
+    const s = await open(own);
+    const n = writes;
+    playOn(s, 60);
+    await s.syncNow();
+    playOn(s, 60);
+    await s.syncNow();
+    expect(writes).toBe(n + 2);
+    expect(s.getSnapshot().sync.state).toBe('synced');
+  });
+
+  it('opening an old device after the desktop played takes the desktop’s copy, though the old one has the longer clock', async () => {
+    const phoneStore = await newCharacter();
+    const phone = await open(phoneStore);
+    // Left open a day: caught-up time counts as play, so this copy looks the longer-played.
+    phone.getSnapshot().game!.state.playSec += 24 * 3600;
+    phone.getSnapshot().game!.save();
+    keep(phoneStore);
+    phone.getSnapshot().game!.dispose();
+
+    const deskStore = new Map(phoneStore);
+    const desk = await open(deskStore);
+    playOn(desk, 3600);
+    await desk.syncNow();
+    const deskVersion = account.get(0)!.stamp;
+    desk.getSnapshot().game!.dispose();
+
+    const again = await open(phoneStore);
+    await settle();
+    expect(again.getSnapshot().status).toBe('ready');
+    expect(account.get(0)!.stamp).toBe(deskVersion);
+  });
+});

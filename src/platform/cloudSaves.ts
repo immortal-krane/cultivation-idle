@@ -25,6 +25,8 @@ export const MAX_SLOTS = 6;
 export interface CloudSave {
   state: GameState;
   meta: SaveMeta;
+  /** The row's `updated_at` exactly as the server wrote it: which version of the character this is. */
+  stamp: string;
 }
 
 export function localMeta(state: GameState): SaveMeta {
@@ -52,11 +54,26 @@ export async function fetchCloudSave(userId: string, slot = 0): Promise<CloudSav
   if (error) throw error;
   if (!data) return null;
   const state = upgradeRaw(data.data);
-  return { state, meta: { ...localMeta(state), updatedAt: new Date(data.updated_at).getTime() } };
+  return { state, meta: { ...localMeta(state), updatedAt: new Date(data.updated_at).getTime() }, stamp: data.updated_at as string };
 }
 
+/** Which version of the character the account holds, without fetching it: null when it holds none. */
+export async function fetchCloudStamp(userId: string, slot = 0): Promise<string | null> {
+  const { data, error } = await client().from(TABLE).select('updated_at').eq('user_id', userId).eq('slot', slot).maybeSingle();
+  if (error) throw error;
+  return (data?.updated_at as string | undefined) ?? null;
+}
+
+/** A write that landed, and the version it made; or one refused because another device wrote first. */
+export type PushResult = { ok: true; stamp: string; at: number } | { ok: false };
+
 /**
- * Write the character up, and report when the SERVER says that happened.
+ * Write the character up over the version this device last saw (`base`, null for a character the
+ * account does not hold yet), and report when the SERVER says that happened.
+ *
+ * Only over that version: if another device has written since, nothing is written and the result
+ * says so, and the caller decides which copy to keep (platform/syncRules.ts). An upsert here used to
+ * land on top of whatever was there, so a device left open overwrote the play of another.
  *
  * `updated_at` decides which copy survives a conflict, so it must not be this machine's opinion of
  * the time. A device with a slow clock would lose every conflict it should win, and the losing copy
@@ -69,28 +86,31 @@ export async function fetchCloudSave(userId: string, slot = 0): Promise<CloudSav
  * insert wrote and make the cloud copy look permanently stale. So this is safe before the
  * migration and correct after it, in either order.
  */
-export async function pushCloudSave(userId: string, state: GameState, slot = 0): Promise<number> {
-  const { data, error } = await client()
-    .from(TABLE)
-    .upsert(
-      {
-        user_id: userId,
-        slot,
-        data: state,
-        save_version: SAVE_VERSION,
-        character_name: state.player.name,
-        realm: state.player.realm,
-        stage: state.player.stage,
-        play_sec: state.playSec,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'user_id,slot' },
-    )
-    .select('updated_at')
-    .maybeSingle();
-  if (error) throw error;
-  const at = data?.updated_at ? new Date(data.updated_at as string).getTime() : NaN;
-  return Number.isFinite(at) ? at : Date.now();
+export async function pushCloudSave(userId: string, state: GameState, slot: number, base: string | null): Promise<PushResult> {
+  const row = {
+    user_id: userId,
+    slot,
+    data: state,
+    save_version: SAVE_VERSION,
+    character_name: state.player.name,
+    realm: state.player.realm,
+    stage: state.player.stage,
+    play_sec: state.playSec,
+    updated_at: new Date().toISOString(),
+  };
+  const { data, error } =
+    base === null
+      ? await client().from(TABLE).insert(row).select('updated_at')
+      : await client().from(TABLE).update(row).eq('user_id', userId).eq('slot', slot).eq('updated_at', base).select('updated_at');
+  if (error) {
+    // Another device made this character on the account first.
+    if (error.code === '23505') return { ok: false };
+    throw error;
+  }
+  const stamp = (data?.[0]?.updated_at as string | undefined) ?? null;
+  if (!stamp) return { ok: false };
+  const at = new Date(stamp).getTime();
+  return { ok: true, stamp, at: Number.isFinite(at) ? at : Date.now() };
 }
 
 export async function deleteCloudSave(userId: string, slot = 0): Promise<void> {
