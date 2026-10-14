@@ -4,6 +4,7 @@ import { beastLevelFromXp } from './beasts';
 import { LANDMARKS, SECRETS } from './explore';
 import { HUNTING_GROUNDS } from './hunt';
 import { REALMS } from './realms';
+import { RANKED_BY_ID } from './physiqueRanks';
 import type { SkillId } from './types';
 import { realmTitle } from '../data/realms';
 import { HALLS, MAX_HALL_LEVEL, REPUTATION_TIERS } from './ownSect';
@@ -23,6 +24,11 @@ export const ACHIEVEMENT_CATEGORIES: { id: AchievementCategory; name: string; ic
   { id: 'fortune', name: 'Fortune & Karma', icon: '🍀' },
   { id: 'legacy', name: 'Legacy', icon: '♾️' },
 ];
+
+/** The rank of your body (data/physiqueRanks.ts): a Mortal's when nothing else is said. */
+function bodyRank(s: GameState): number {
+  return RANKED_BY_ID[s.player.physique ?? '']?.rank ?? 1;
+}
 
 export interface AchievementDef {
   id: string;
@@ -102,6 +108,12 @@ const LIST: AchievementDef[] = [
   statA('boltsInPerson', 'Dancing with Lightning', '🌩️', 'cultivation', 6, 'Live through 100 tribulation bolts out in the world, on your own feet.', 'boltsSurvived', 100),
   // Seclusion settles the heart (HEART_SETTLE_PER_DAY) toward 100 but never quite to it.
   a('stillHeart', 'Still Heart', '🪷', 'cultivation', 5, 'Settle your Dao Heart to 95.', (s) => [Math.floor(s.player.daoHeart), 95]),
+  // The body's ranks (data/physiqueRanks.ts) and the forged bodies' last grade (data/physiques.ts).
+  a('bodyHeaven', 'Heaven-Bodied', '🌤️', 'cultivation', 4, 'Have a body of the Heaven rank.', (s) => [bodyRank(s), 5]),
+  a('bodyKing', 'A Body Fit for a King', '👑', 'cultivation', 5, 'Raise your body to the King rank.', (s) => [bodyRank(s), 6]),
+  a('bodyImmortal', 'Immortal Flesh', '🌸', 'cultivation', 8, 'Raise your body to the Immortal rank.', (s) => [bodyRank(s), 9]),
+  a('bodyTranscendent', 'Beyond the Body', '⭕', 'cultivation', 15, 'Raise your body to the Transcendent rank.', (s) => [bodyRank(s), 13]),
+  a('forgedGrade6', 'Wholly Reforged', '🔨', 'cultivation', 6, 'Temper a forged body to Grade 6.', (s) => [Math.max(0, ...s.physique.bodies.map((b) => b.stage)), 6]),
   a('heartDemons', 'Heart-Demon Queller', '👹', 'cultivation', 5, 'Overcome 5 heart demons.', (s) => [s.heartDemon.trials - s.heartDemon.failures, 5]),
 
   // Dao
@@ -216,6 +228,7 @@ const TITLE_OF: Record<string, AchievementDef['title']> = {
   lightningBody: 'Lightning-Tempered',
   boltsInPerson: 'Lightning Dancer',
   stillHeart: 'Still Heart',
+  bodyTranscendent: 'Transcendent',
   heartDemons: 'Heart-Demon Queller',
   // Dao
   daoMaster: 'One with the Dao',

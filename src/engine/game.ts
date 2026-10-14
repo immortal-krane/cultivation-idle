@@ -24,7 +24,8 @@ import { favourAtOnce } from './systems/favours';
 import { attemptDaoBreakthrough, attemptUniqueBreakthrough, contemplateBlocker, takeUniqueDao, tickContemplation, tickDaos, tickUniqueComprehension, uniqueDaoDef } from './systems/dao';
 import { attemptBreach, cancelAssault, startAssault } from './systems/gates';
 import { dismissOpportunity, expireOpportunities, resolveOpportunity, tickOpportunities, type OpportunityResult } from './systems/opportunities';
-import { abandonBody, attemptTrial, beginForging, canTemper, fuseBodies, tickTempering } from './systems/physique';
+import { abandonBody, attemptTrial, beginForging, canTemper, focusOwnBody, fuseBodies, setNextBody, tickTempering } from './systems/physique';
+import { attemptAscent, chooseAscent, CORE_BODY } from './systems/ascent';
 import { equipItem, readManual, sellItem, setTalismanSlot, unequipSlot, useItem } from './systems/inventory';
 import type { FireMode } from '../data/crafting';
 import type { ToolKind } from '../data/types';
@@ -830,7 +831,8 @@ export class Game implements GameContext {
   /** Temper a body: the one named, which becomes the one in focus, or the one already in focus. */
   temper(physiqueId?: string): void {
     if (this.sealedIn()) return;
-    if (physiqueId && physiqueId !== this.state.physique.focus && !beginForging(this, physiqueId)) {
+    if (physiqueId === CORE_BODY) focusOwnBody(this);
+    else if (physiqueId && physiqueId !== this.state.physique.focus && !beginForging(this, physiqueId)) {
       this.emit();
       return;
     }
@@ -842,6 +844,27 @@ export class Game implements GameContext {
     }
     this.stopCombat();
     this.state.action = { type: 'temper', progressSec: 0 };
+    this.commit();
+  }
+
+  /** Choose the next rank's physique your own body tempers toward (data/physiqueRanks.ts). */
+  chooseAscent(id: string): boolean {
+    const ok = chooseAscent(this, id);
+    this.commit();
+    return ok;
+  }
+
+  /** Face the trial into your body's next rank. */
+  attemptAscent(): boolean | null {
+    const result = attemptAscent(this);
+    this.commit();
+    this.save();
+    return result;
+  }
+
+  /** The body tempering moves on to when the one in focus is ready for its trial; null for none. */
+  setNextBody(id: string | null): void {
+    setNextBody(this, id);
     this.commit();
   }
 

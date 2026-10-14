@@ -13,7 +13,8 @@ import { REGION_MAP } from '../data/map';
 import { MERCHANT_STAY_DAYS, MERCHANTS } from '../data/merchants';
 import { OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_INBOX_MAX } from '../data/opportunities';
 import { discipleCap, DISCIPLE_MAX_REALM, HALLS, MAX_HALL_LEVEL, REPUTATION_TIERS } from '../data/ownSect';
-import { BODY_SLOTS_MAX } from '../data/physiques';
+import { BODY_SLOTS_MAX, FUSE_GRADE, PHYSIQUE_STAGE_NAMES, PHYSIQUE_TOP } from '../data/physiques';
+import { PHYSIQUE_RANKS, physiquesOfRank } from '../data/physiqueRanks';
 import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmTitle, SOUL_STRENGTHS } from '../data/realms';
 import { HEART_SETTLE_PER_DAY, SECLUSION_TERMS } from '../data/seclusion';
 import { SECRET_REALMS } from '../data/secretRealms';
@@ -258,10 +259,51 @@ export function CultivationGuide() {
 
       <PageSection page="physique">
         <p>
-          Tempering hardens the body itself, a ladder of its own beside your qi. Trials test what you have built. Bodies you
-          acquire (from tempering, opportunities and treasures) go into body slots, up to {BODY_SLOTS_MAX}, and some can be
-          fused into something greater.
+          Your body has a rank of its own, from Mortal to Transcendent. Most are born Mortal, some Tempered, and now and then
+          heaven gives a body of the Heaven rank (the Nine Yang Physique and the rest). To rise a rank, choose one of its
+          physiques that fits who you are (your root, your path, your Daos, your beasts, the bodies you have been), temper your
+          body toward it, and pass a trial that asks for the rank’s realm and spends its materials. Tempering your own body
+          costs nothing but time and vitality. One physique of every rank is open to anybody. A rank your realm has already
+          passed is only caught up on: a quarter of the tempering, no materials, and a trial that cannot fail.
         </p>
+        <p>
+          Beside it you carry bodies you forge: element bodies your root knows, and methods found in the world, up to{' '}
+          {BODY_SLOTS_MAX} at once, each graded to {PHYSIQUE_STAGE_NAMES[PHYSIQUE_TOP]}. Two element bodies at{' '}
+          {PHYSIQUE_STAGE_NAMES[FUSE_GRADE]} or above can be fused, once a life, into one rare body as strong as the lesser of them
+          is graded.
+        </p>
+        <p>
+          Tempering takes vitality and does not let you rest: below 30% it pauses, recovers, and carries on by itself. Choose a
+          body to move on to, and tempering turns to it when the one in hand is ready for its trial.
+        </p>
+        <Scroll label="The ranks of the body">
+          <table>
+            <caption>The ranks of the body</caption>
+            <thead>
+              <tr>
+                <th scope="col">Rank</th>
+                <th scope="col">Its trial asks</th>
+                <th scope="col">Physiques</th>
+              </tr>
+            </thead>
+            <tbody>
+              {PHYSIQUE_RANKS.map((r) => (
+                <tr key={r.rank}>
+                  <th scope="row">
+                    {r.rank} · {r.name}
+                  </th>
+                  <td>{r.rank === 1 ? 'Born' : realmTitle(r.realmReq)}</td>
+                  <td>
+                    {physiquesOfRank(r.rank)
+                      .filter((d) => !d.innateOnly)
+                      .map((d) => d.name)
+                      .join(', ')}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scroll>
       </PageSection>
 
       <PageSection page="gu">
@@ -273,8 +315,8 @@ export function CultivationGuide() {
 
       <PageSection page="seclusion">
         <p>
-          Seal the door for a fixed term and do nothing else while the world moves on. Before you seal it, choose what the term
-          is for:
+          Seal the door for a fixed term and meditate, doing nothing else, while the world moves on. Before you seal it, choose
+          what the term is for:
         </p>
         <ul>
           <li>

@@ -245,13 +245,44 @@ export const ALL_PHYSIQUES: AcquiredPhysiqueDef[] = [...ACQUIRED_PHYSIQUES, ...E
 export const ACQUIRED_BY_ID: Record<string, AcquiredPhysiqueDef> = Object.fromEntries(ALL_PHYSIQUES.map((p) => [p.id, p]));
 
 /**
- * A forged body's stages, graded as the realms are: Grade 1 to Grade 3, Grade 3 being complete
- * (it was Initial Tempering, Minor Completion, Great Completion).
+ * A forged body's stages, graded as the realms are. Grade 3 was once the end (it was Initial
+ * Tempering, Minor Completion, Great Completion) and is still what fusing asks; Grades 4 to 6 carry a
+ * body on through the later realms, their trials at Nascent Soul, Void Refinement and Earth Immortal,
+ * so the bodies you forge still count when the game is two-thirds through.
  */
-export const PHYSIQUE_STAGE_NAMES = ['Unformed', 'Grade 1', 'Grade 2', 'Grade 3'];
+export const PHYSIQUE_STAGE_NAMES = ['Unformed', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6'];
 export const PHYSIQUE_TOP = PHYSIQUE_STAGE_NAMES.length - 1;
-export const STAGE_BONUS_FRACTION = [0, 0.3, 0.6, 1];
-export const TRIAL_CHANCE: [number, number, number] = [0.6, 0.4, 0.25];
+/** The grade two element bodies must reach to fuse. */
+export const FUSE_GRADE = 3;
+export const STAGE_BONUS_FRACTION = [0, 0.3, 0.6, 1, 1.4, 1.8, 2.2];
+export const TRIAL_CHANCE = [0.6, 0.4, 0.25, 0.35, 0.3, 0.25];
+/** The realms the trials past Grade 3 ask, whatever the body. */
+export const HIGH_GRADE_REALMS = [4, 6, 9];
+/** Paid at each attempt at a trial past Grade 3, kept or not: the later realms' own materials. */
+export const HIGH_GRADE_TRIAL_COST: ItemQty[][] = [
+  [{ itemId: 'beast_core_3', qty: 3 }, { itemId: 'golden_essence_ore', qty: 2 }],
+  [{ itemId: 'beast_core_4', qty: 4 }, { itemId: 'spirit_shard', qty: 2 }],
+  [{ itemId: 'beast_core_5', qty: 3 }, { itemId: 'immortal_jade', qty: 2 }],
+];
+
+/** The realm a body's trial out of this stage asks. */
+export function gradeRealm(def: AcquiredPhysiqueDef, stage: number): number {
+  return stage < 3 ? def.stageRealms[stage] : HIGH_GRADE_REALMS[stage - 3];
+}
+
+/** Tempering a body needs before its trial out of this stage: past Grade 3, twice the grade before. */
+export function gradeProgress(def: AcquiredPhysiqueDef, stage: number): number {
+  return stage < 3 ? def.progressNeeded[stage] : def.progressNeeded[2] * 2 ** (stage - 2);
+}
+
+/** What one session of tempering spends: past Grade 3, twice the body's own materials. */
+export function sessionMaterials(def: AcquiredPhysiqueDef, stage: number): ItemQty[] {
+  return stage < 3 ? def.materials : def.materials.map((m) => ({ itemId: m.itemId, qty: m.qty * 2 }));
+}
+
+export function gradeTrialCost(stage: number): ItemQty[] {
+  return stage < 3 ? [] : HIGH_GRADE_TRIAL_COST[stage - 3];
+}
 export const TEMPER_SESSION_SEC = 20;
 export const TEMPER_HP_DRAIN_PCT = 6;
 export const TEMPER_MIN_HP_PCT = 30;

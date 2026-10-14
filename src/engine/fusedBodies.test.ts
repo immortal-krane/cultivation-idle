@@ -31,8 +31,8 @@ const forge = (g: Game, ...ids: string[]) => {
 };
 
 describe('forged bodies are graded', () => {
-  it('Grade 1 to Grade 3', () => {
-    expect(PHYSIQUE_STAGE_NAMES).toEqual(['Unformed', 'Grade 1', 'Grade 2', 'Grade 3']);
+  it('Grade 1 to Grade 6', () => {
+    expect(PHYSIQUE_STAGE_NAMES).toEqual(['Unformed', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6']);
   });
 });
 

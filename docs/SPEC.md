@@ -4114,6 +4114,84 @@ after becoming an immortal the more Daos you master the stronger you are (3000 D
   own Dao. While contemplating, a card says how long until the bottleneck. The Dao your manual's
   element feeds as you meditate is marked. Dao Confusion reads as a time, not seconds.
 
+### The Physique page: thirteen ranks of the body (2026-10-14)
+
+- **The body that climbs** (the owner's list, `data/physiqueRanks.ts`, `systems/ascent.ts`): one
+  physique, thirteen ranks: Mortal, Tempered, Spiritual, Earth, Heaven, King, Emperor, Saint,
+  Immortal, Divine, Primordial, Chaos, Transcendent, four physiques to each (`player.physique`).
+  Born Mortal, a quarter Tempered (`BORN_TEMPERED_CHANCE`); the old innate chance gives a Heaven
+  body. The five innate bodies of `data/roots.ts` are the Heaven rank under their own ids and
+  numbers (Nine Yang Divine Body is now the Nine Yang Physique, Frost Yin Body the Nine Yin
+  Physique; Innate Sword Body, Myriad Poison Body and Spirit Pupil are heaven's only and never
+  chosen). Rising a rank: choose one of its physiques that fits you (any one of its requirements:
+  root, path, a Dao's level, a skill, tamed beasts, Daos at Unity, lives, or a body you have been;
+  one of every rank needs nothing), temper your own body (`CORE_BODY` as the tempering focus;
+  nothing spent, about 15 minutes for Tempered to 8 hours for Transcendent at the rank's realm),
+  and pass the trial: the rank's realm (Qi Refining for Tempered up to Dao Ancestor), its chance
+  (80% falling to 30%, with luck and Dao Heart) and its materials, spent either way. Failure keeps
+  half the tempering and gives Tempering Backlash. Strength by rank against the Heaven rank
+  (`mult`): ×0.1 to ×4, chances and speeds by its square root. A body born or awakened of heaven
+  still counts as genius talent at the Heavenly Gates (`bornGenius`, from `ascent.history`). A
+  tribulation's awakening and an inheritance's reshaping come only to a body below the Heaven rank.
+- **Forged bodies past Grade 3**: Grades 4 to 6 (`HIGH_GRADE_REALMS`: Nascent Soul, Void Refinement,
+  Earth Immortal), ×1.4, ×1.8, ×2.2 of full; twice the tempering each, twice the materials a
+  session, and a trial that spends the later realms' materials. Fusing still asks Grade 3
+  (`FUSE_GRADE`), and the fused body is as strong as the lesser half was graded (`fusedGrade`).
+- **Time and supplies**: every body says about how long until its trial and how many sessions its
+  materials cover, or what is missing.
+- **Then temper** (`physique.next`): the body tempering moves on to when the one in hand is ready
+  for its trial or out of materials.
+- **The drain is real**: tempering no longer rests (resting outpaced the 6% a session, so "stops
+  below 30%" never happened); below 30% it pauses, rests to 95% and goes on by itself
+  (`action.resting`).
+- **Awakening shown**: below the Heaven rank the page names the bodies your root could awaken at a
+  tribulation, and the chance a bolt.
+- **Achievements**: Heaven-Bodied, A Body Fit for a King, Immortal Flesh, Beyond the Body (the
+  title Transcendent), Wholly Reforged (a forged body at Grade 6).
+- **Catching up** (`CATCH_UP_SHARE`): a rank whose realm is already behind you takes a quarter of
+  the tempering, spends no materials and cannot fail; you still choose its physique. A save from
+  before the ranks, or a life that came to the body late, climbs back to its realm in an evening or
+  two instead of being handed the ranks.
+- **Save version 41**: the climb, the next body and the fused grade. Nobody is given ranks: an
+  innate body stays (the Heaven rank), no body at all is a Mortal's, and catching up does the rest.
+
+### Players' asks, by page (2026-10-14)
+
+The schedule for the rest of the pass: what players asked for, under the page where it will be
+done, in sidebar order. Each is weighed when its page comes up, not promised as written.
+
+- **Character**: a title with its own colour and a little motion (a player's list). Lifespan
+  that matters (LiamTromp: 1,000 years is easy, so a year away is felt by nobody): age faster
+  with more ways to lengthen a life, and **burning lifespan** for a burst of power or cultivation,
+  to be used carefully; or a line at each realm saying how long it lets you live.
+- **Cave Abode**: more to do once every room is built (S3chultzz, XjoeCZ, a player's list): more
+  rooms and levels, kinds of abode; **the abode attacked**, defended by you and your disciples; a
+  disciple set to guard it, and you called home if they fall; **crafting puppets** in the Puppet
+  Workshop.
+- **Storage Ring**: equipment sets (a set's pieces worn together give more).
+- **Techniques**: the owner's own plan: the Three Pure Ones' technique, the Eight Sages' and other
+  unique ones.
+- **The World**: monster and demon invasions, and enemies from the outer world.
+- **Sects**: gear only a sect's own shop sells; a sect's inheritance to be won.
+  **My Sect**: disband your sect.
+- **Dao Companion and the cast**: people who keep pace (a player's list): their strength not far
+  behind yours, realms they break through themselves, constitutions, and a few geniuses above
+  their realm; a page for each with full stats, their beasts and gear.
+- **Master & Disciples**: more to do with your master and disciples than insight and a stat
+  (S3chultzz): things to do together that make the bond matter.
+- **Professions**: a setting to cap a pill's quality on purpose (Armyman654); ways to shorten
+  crafting and gathering (XjoeCZ).
+- **Legacy**: more to spend Dao Imprints on, now that there are 82 Daos (rockinroll39): past the
+  insight cap, or more than one at once.
+- **Settings**: the version and an update log in the menu (XjoeCZ).
+- **Back on the Dao page**: a queue of Daos to contemplate overnight, breakthroughs left for the
+  morning (rockinroll39); Dao fruit for every Dao in two or three grades instead of one per Dao
+  (Max4: the new Daos' breakthrough odds are low and have no fruit).
+- **Back on the Cultivation page**: the meditating figure with a halo, and outfits (art the owner
+  draws).
+- **Across the game** (a player's "technical points for each function ready to be improved"): read
+  as a mark on a page when something on it can be improved right now; ask if that is not it.
+
 ### Players' asks before the Physique page (2026-10-14)
 
 From the Discord, before the pass goes on:

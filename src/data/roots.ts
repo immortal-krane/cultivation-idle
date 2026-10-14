@@ -63,7 +63,7 @@ export const PHYSIQUES: PhysiqueDef[] = [
   },
   {
     id: 'nineYangBody',
-    name: 'Nine Yang Divine Body',
+    name: 'Nine Yang Physique',
     description: 'Blood that burns like the sun. Vast vitality and blood qi.',
     modifiers: [
       { key: 'maxHpPct', value: 25 },
@@ -73,7 +73,7 @@ export const PHYSIQUES: PhysiqueDef[] = [
   },
   {
     id: 'frostYinBody',
-    name: 'Frost Yin Body',
+    name: 'Nine Yin Physique',
     description: 'Cold, clear meridians that draw in qi with ease.',
     modifiers: [
       { key: 'cultivationPct', value: 20 },

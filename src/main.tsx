@@ -10,7 +10,8 @@ import './ui/pwa/InstallButton';
 import { registerUpdates } from './ui/pwa/updates';
 import { applyUiArt } from './ui/art/gameArt';
 import { refuseContextMenu } from './ui/noContextMenu';
-import { CrashScreen, reloadForNewVersion } from './ui/CrashScreen';
+import { CrashScreen } from './ui/CrashScreen';
+import { reloadForNewVersion } from './ui/staleChunk';
 
 registerUpdates();
 // A tab on the version before a release that asks for a piece the release replaced: reload into the new one.

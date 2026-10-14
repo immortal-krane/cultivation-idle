@@ -1,3 +1,5 @@
+import { awakenInnate, currentRank } from './ascent';
+import { HEAVEN_RANK } from '../../data/physiqueRanks';
 import { MONSTERS } from '../../data/combat';
 import { feedDaos } from './dao';
 import { ITEMS } from '../../data/items';
@@ -283,10 +285,9 @@ function resolveTrial(g: GameContext, def: SecretRealmDef, run: SecretRealmRun):
 
   addStat(s, 'inheritancesWon');
   run.event.success = true;
-  if (kind === 'talent' && !s.player.physique) {
+  if (kind === 'talent' && currentRank(s) < HEAVEN_RANK) {
     const physique = weightedPick(s.rng, PHYSIQUES, (p) => p.weight);
-    s.player.physique = physique.id;
-    g.invalidate();
+    awakenInnate(g, physique.id);
     run.event.result = `${name}: the inheritance reshapes your body. You awaken the ${physique.name}!`;
     g.log(`Your body awakens: ${physique.name}!`, 'realm');
     return;

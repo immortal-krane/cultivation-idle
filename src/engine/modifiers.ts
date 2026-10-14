@@ -16,7 +16,7 @@ import { sectModifierSource } from './systems/sect';
 import { ITEMS } from '../data/items';
 import { MANUALS } from '../data/manuals';
 import { CORE_GRADES, FOUNDATION_GRADES, REALMS, SOUL_STRENGTHS } from '../data/realms';
-import { PHYSIQUES } from '../data/roots';
+import { bodyModifierSource } from './systems/ascent';
 import type { Modifier, ModifierKey } from '../data/types';
 import type { GameState, ModifierTotals } from './state';
 import { daoModifierSources, masteryModifierSources, uniqueDaoModifierSource } from './systems/dao';
@@ -78,10 +78,9 @@ export function collectSources(state: GameState): ModifierSource[] {
   // The spirit root's gifts: one per element, thinner the more there are (data/roots.ts).
   sources.push(...rootModifierSources(state));
 
-  if (p.physique) {
-    const phys = PHYSIQUES.find((x) => x.id === p.physique);
-    if (phys) sources.push({ source: phys.name, modifiers: phys.modifiers });
-  }
+  // Your physique, at its rank (data/physiqueRanks.ts). An ordinary body gives nothing.
+  const body = bodyModifierSource(state);
+  if (body) sources.push(body);
 
   const manual = MANUALS[p.manual];
   if (manual && manual.modifiers.length) sources.push({ source: manual.name, modifiers: manual.modifiers });

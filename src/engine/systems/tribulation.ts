@@ -1,3 +1,5 @@
+import { awakenInnate, currentRank } from './ascent';
+import { HEAVEN_RANK } from '../../data/physiqueRanks';
 import { ITEMS } from '../../data/items';
 import { awakeningChance, ROOT_AWAKENINGS } from '../../data/physiques';
 import { PHYSIQUES } from '../../data/roots';
@@ -516,7 +518,8 @@ function failHeartDemon(g: GameContext): void {
  */
 export function tryRootAwakening(g: GameContext, bolts: number): string | null {
   const s = g.state;
-  if (s.player.physique) return null; // you only get one innate body
+  // A body already of the Heaven rank or above has nothing to gain from heaven's gift.
+  if (currentRank(s) >= HEAVEN_RANK) return null;
   const roots = new Set(s.player.root.elements.map((e) => e.element as string));
 
   for (const a of ROOT_AWAKENINGS) {
@@ -525,7 +528,7 @@ export function tryRootAwakening(g: GameContext, bolts: number): string | null {
     // Each bolt you stood through is another chance.
     if (!chance(s.rng, 1 - Math.pow(1 - per, bolts))) continue;
 
-    s.player.physique = a.physiqueId;
+    if (!awakenInnate(g, a.physiqueId)) return null;
     const def = PHYSIQUES.find((x) => x.id === a.physiqueId);
     g.log(`✨ ${a.omen} You have awakened the ${def?.name ?? 'an innate physique'}.`, 'realm');
     g.invalidate();

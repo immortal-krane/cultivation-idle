@@ -4,9 +4,14 @@ import {
   ACQUIRED_BY_ID,
   ALL_PHYSIQUES,
   bodySlots,
+  FUSE_GRADE,
   FUSED_BY_ID,
+  gradeProgress,
+  gradeRealm,
+  gradeTrialCost,
   PHYSIQUE_TOP,
   PHYSIQUE_STAGE_NAMES,
+  sessionMaterials,
   STAGE_BONUS_FRACTION,
   TEMPER_HP_DRAIN_PCT,
   TEMPER_MIN_HP_PCT,
@@ -16,6 +21,8 @@ import {
   VARIANT_VIA_BASE,
   type AcquiredPhysiqueDef,
 } from '../../data/physiques';
+import { rankDef } from '../../data/physiqueRanks';
+import { ascentBlocker, ascentProgressTarget, ascentTarget, CORE_BODY } from './ascent';
 import { realmTitle } from '../../data/realms';
 import { ELEMENT_INFO, VARIANT_BASE } from '../../data/roots';
 import type { Modifier } from '../../data/types';
@@ -88,8 +95,8 @@ export function fuseBlocker(state: GameState, id: string): string | null {
   const def = FUSED_BY_ID[id];
   if (!def) return 'No such body.';
   if (state.physique.fused) return 'You have fused your one body for this life.';
-  const short = def.parents.filter((p) => (bodyOf(state, p)?.stage ?? 0) < PHYSIQUE_TOP);
-  if (short.length) return `Needs ${short.map((p) => ACQUIRED_BY_ID[p].name).join(' and ')} at ${PHYSIQUE_STAGE_NAMES[PHYSIQUE_TOP]}.`;
+  const short = def.parents.filter((p) => (bodyOf(state, p)?.stage ?? 0) < FUSE_GRADE);
+  if (short.length) return `Needs ${short.map((p) => ACQUIRED_BY_ID[p].name).join(' and ')} at ${PHYSIQUE_STAGE_NAMES[FUSE_GRADE]} or above.`;
   return null;
 }
 
@@ -98,12 +105,16 @@ export function fuseBodies(g: GameContext, id: string): boolean {
   const s = g.state;
   if (fuseBlocker(s, id)) return false;
   const def = FUSED_BY_ID[id];
+  // As strong as the lesser of its halves was graded: two Grade 6 bodies make a Grade 6 fusion.
+  const grade = Math.max(FUSE_GRADE, Math.min(...def.parents.map((x) => bodyOf(s, x)?.stage ?? FUSE_GRADE)));
   s.physique.bodies = s.physique.bodies.filter((b) => !def.parents.includes(b.id));
+  if (s.physique.next && def.parents.includes(s.physique.next)) s.physique.next = null;
   if (s.physique.focus && def.parents.includes(s.physique.focus)) {
     s.physique.focus = null;
     if (s.action?.type === 'temper') s.action = null;
   }
   s.physique.fused = id;
+  s.physique.fusedGrade = grade;
   g.log(`The ${ACQUIRED_BY_ID[def.parents[0]].name} and the ${ACQUIRED_BY_ID[def.parents[1]].name} become one: the ${def.name}.`, 'realm');
   g.invalidate();
   return true;
@@ -113,7 +124,7 @@ export function fuseBodies(g: GameContext, id: string): boolean {
 export function fusedModifierSource(state: GameState): { source: string; modifiers: Modifier[] } | null {
   const def = state.physique.fused ? FUSED_BY_ID[state.physique.fused] : null;
   if (!def) return null;
-  const f = Math.min(...def.parents.map((p) => affinity(state, ACQUIRED_BY_ID[p])));
+  const f = Math.min(...def.parents.map((p) => affinity(state, ACQUIRED_BY_ID[p]))) * STAGE_BONUS_FRACTION[state.physique.fusedGrade ?? FUSE_GRADE];
   if (f <= 0) return null;
   return { source: def.name, modifiers: def.modifiers.map((m) => ({ key: m.key, value: m.value * f })) };
 }
@@ -181,6 +192,7 @@ export function abandonBody(g: GameContext, id: string): boolean {
   const body = bodyOf(s, id);
   if (!body) return false;
   s.physique.bodies = s.physique.bodies.filter((b) => b.id !== id);
+  if (s.physique.next === id) s.physique.next = null;
   if (s.physique.focus === id) {
     s.physique.focus = null;
     if (s.action?.type === 'temper') s.action = null;
@@ -193,10 +205,32 @@ export function abandonBody(g: GameContext, id: string): boolean {
 // ── Tempering the body in focus ─────────────────────────────────────────────────────────────────
 
 export function progressTarget(state: GameState, id: string | null = state.physique.focus): number {
+  if (id === CORE_BODY) return ascentProgressTarget(state);
   const b = bodyOf(state, id);
   const def = b ? ACQUIRED_BY_ID[b.id] : null;
-  if (!b || !def || b.stage >= 3) return 0;
-  return def.progressNeeded[b.stage];
+  if (!b || !def || b.stage >= PHYSIQUE_TOP) return 0;
+  return gradeProgress(def, b.stage);
+}
+
+/** Tempering done toward the next trial: a forged body's, or your own body's toward its next rank. */
+export function progressOf(state: GameState, id: string | null): number {
+  if (id === CORE_BODY) return state.physique.ascent.progress;
+  return bodyOf(state, id)?.progress ?? 0;
+}
+
+/** What a session spends: a forged body's materials. Your own body pays at its trial instead. */
+export function sessionCost(state: GameState, id: string | null): { itemId: string; qty: number }[] {
+  if (id === CORE_BODY) return [];
+  const b = bodyOf(state, id);
+  const def = b ? ACQUIRED_BY_ID[b.id] : null;
+  return b && def ? sessionMaterials(def, b.stage) : [];
+}
+
+/** Sessions your materials cover for this body, or Infinity when it spends none. */
+export function sessionsCovered(state: GameState, id: string | null): number {
+  const cost = sessionCost(state, id);
+  if (!cost.length) return Infinity;
+  return Math.min(...cost.map((m) => Math.floor(haveForCost(state, m.itemId) / m.qty)));
 }
 
 export function progressPerSession(g: GameContext): number {
@@ -206,45 +240,114 @@ export function progressPerSession(g: GameContext): number {
 
 export function canTemper(g: GameContext, id: string | null = g.state.physique.focus): { ok: boolean; reason?: string } {
   const s = g.state;
+  if (id === CORE_BODY) {
+    const blocked = ascentBlocker(s);
+    return blocked ? { ok: false, reason: blocked } : { ok: true };
+  }
   const b = bodyOf(s, id);
   const def = b ? ACQUIRED_BY_ID[b.id] : null;
   if (!b || !def) return { ok: false, reason: 'No body being forged' };
-  if (b.stage >= 3) return { ok: false, reason: 'Already at Grade 3, wholly reforged' };
+  if (b.stage >= PHYSIQUE_TOP) return { ok: false, reason: `Already at ${PHYSIQUE_STAGE_NAMES[PHYSIQUE_TOP]}, wholly reforged` };
   if (b.progress >= progressTarget(s, b.id)) return { ok: false, reason: 'Ready for the Tempering Trial' };
-  for (const m of def.materials) {
+  for (const m of sessionMaterials(def, b.stage)) {
     if (haveForCost(s, m.itemId) < m.qty) return { ok: false, reason: `Missing ${ITEMS[m.itemId].name}` };
   }
-  const maxHp = playerStats(s, g.mods()).maxHp;
-  if (s.player.hp < (maxHp * TEMPER_MIN_HP_PCT) / 100) return { ok: false, reason: 'Too weak to endure tempering' };
   return { ok: true };
 }
 
+/** The name of what is being tempered, for the chronicle. */
+function temperedName(s: GameState, id: string | null): string {
+  if (id === CORE_BODY) return 'your own body';
+  return `your ${ACQUIRED_BY_ID[bodyOf(s, id)?.id ?? '']?.name ?? 'body'}`;
+}
+
+/** Resting recovers vitality to this share before tempering goes on. */
+export const TEMPER_RESUME_HP_PCT = 95;
+
+/**
+ * Tempering wears the body down for real: no resting while it goes on, and `TEMPER_HP_DRAIN_PCT` of
+ * vitality a session. Below `TEMPER_MIN_HP_PCT` it pauses, rests back to
+ * `TEMPER_RESUME_HP_PCT` (tickCultivation's resting rate) and carries on by itself. Before this,
+ * resting outpaced the drain and the warning on the page could never come true.
+ */
 export function tickTempering(g: GameContext, dt: number): void {
   const s = g.state;
   const action = s.action;
   if (action?.type !== 'temper') return;
+  const maxHp = playerStats(s, g.mods()).maxHp;
+  if (action.resting) {
+    if (s.player.hp < (maxHp * TEMPER_RESUME_HP_PCT) / 100) return;
+    action.resting = false;
+  }
   action.progressSec += dt;
   while (action.progressSec >= TEMPER_SESSION_SEC) {
     action.progressSec -= TEMPER_SESSION_SEC;
+    if (s.player.hp < (maxHp * TEMPER_MIN_HP_PCT) / 100) {
+      action.resting = true;
+      action.progressSec = 0;
+      return;
+    }
     const check = canTemper(g);
     if (!check.ok) {
+      if (moveOnToNext(g)) continue;
       g.log(`Tempering stopped: ${check.reason}.`, check.reason?.startsWith('Ready') ? 'success' : 'warning');
       s.action = null;
       return;
     }
-    const b = focusBody(s)!;
-    const def = ACQUIRED_BY_ID[b.id];
-    for (const m of def.materials) payCost(s, m.itemId, m.qty);
-    s.player.hp -= (playerStats(s, g.mods()).maxHp * TEMPER_HP_DRAIN_PCT) / 100;
-    b.progress = Math.min(progressTarget(s, b.id), b.progress + progressPerSession(g));
+    const focus = s.physique.focus;
+    for (const m of sessionCost(s, focus)) payCost(s, m.itemId, m.qty);
+    s.player.hp -= (maxHp * TEMPER_HP_DRAIN_PCT) / 100;
+    const gain = progressPerSession(g);
+    if (focus === CORE_BODY) {
+      s.physique.ascent.progress = Math.min(ascentProgressTarget(s), s.physique.ascent.progress + gain);
+    } else {
+      const b = focusBody(s)!;
+      b.progress = Math.min(progressTarget(s, b.id), b.progress + gain);
+    }
     addStat(s, 'temperingSessions');
     feedDaos(g, ['strength', 'blood'], 15 * (1 + s.player.realm));
-    if (b.progress >= progressTarget(s, b.id)) {
-      g.log(`Your ${def.name} has absorbed all it can. The Tempering Trial for ${PHYSIQUE_STAGE_NAMES[b.stage + 1]} awaits.`, 'success');
+    if (progressOf(s, focus) >= progressTarget(s, focus)) {
+      if (focus === CORE_BODY) {
+        const t = ascentTarget(s);
+        g.log(`Your body has taken all the tempering it can. The trial into the ${rankDef(t?.rank ?? 1).name} rank awaits.`, 'success');
+      } else {
+        const b = focusBody(s)!;
+        g.log(`Your ${ACQUIRED_BY_ID[b.id].name} has absorbed all it can. The Tempering Trial for ${PHYSIQUE_STAGE_NAMES[b.stage + 1]} awaits.`, 'success');
+      }
+      if (moveOnToNext(g)) continue;
       s.action = null;
       return;
     }
   }
+}
+
+/**
+ * When the body in focus can go no further (its trial waits, or its materials ran out), tempering
+ * moves on to the body chosen to follow it, if that one can be tempered. True if it did.
+ */
+function moveOnToNext(g: GameContext): boolean {
+  const s = g.state;
+  const next = s.physique.next;
+  if (!next || next === s.physique.focus) return false;
+  if (next !== CORE_BODY && !bodyOf(s, next)) return false;
+  if (!canTemper(g, next).ok) return false;
+  s.physique.focus = next;
+  g.log(`Tempering moves on to ${temperedName(s, next)}.`, 'info');
+  return true;
+}
+
+/** Choose the body tempering moves on to (`CORE_BODY` for your own), or none. */
+export function setNextBody(g: GameContext, id: string | null): void {
+  const s = g.state;
+  if (id !== null && id !== CORE_BODY && !bodyOf(s, id)) return;
+  s.physique.next = id;
+}
+
+/** Make your own body the one tempered. */
+export function focusOwnBody(g: GameContext): void {
+  const s = g.state;
+  if (s.physique.focus !== CORE_BODY && s.action?.type === 'temper') s.action = null;
+  s.physique.focus = CORE_BODY;
 }
 
 // ── Trials, one body at a time ──────────────────────────────────────────────────────────────────
@@ -254,20 +357,27 @@ export interface TrialPreview {
   realmReq: number;
   ready: boolean;
   reason: string | null;
+  /** Past Grade 3, the materials the attempt spends. */
+  cost: { itemId: string; qty: number; have: number }[];
 }
 
 export function trialPreview(g: GameContext, id: string | null = g.state.physique.focus): TrialPreview {
   const s = g.state;
   const b = bodyOf(s, id);
   const def = b ? ACQUIRED_BY_ID[b.id] : null;
-  if (!b || !def || b.stage >= 3) return { chance: 0, realmReq: 0, ready: false, reason: 'Nothing to trial' };
+  if (!b || !def || b.stage >= PHYSIQUE_TOP) return { chance: 0, realmReq: 0, ready: false, reason: 'Nothing to trial', cost: [] };
   const luck = effectiveLuck(s, g.mods());
   const raw = TRIAL_CHANCE[b.stage] + (luck - 50) * 0.002 + (s.player.daoHeart - 50) * 0.002;
-  const realmReq = def.stageRealms[b.stage];
+  const realmReq = gradeRealm(def, b.stage);
+  const cost = gradeTrialCost(b.stage).map((c) => ({ ...c, have: haveForCost(s, c.itemId) }));
   let reason: string | null = null;
-  if (b.progress < def.progressNeeded[b.stage]) reason = 'Temper your body fully first';
+  if (b.progress < gradeProgress(def, b.stage)) reason = 'Temper your body fully first';
   else if (s.player.realm < realmReq) reason = `Requires ${realmTitle(realmReq)}`;
-  return { chance: Math.max(0.01, Math.min(0.95, raw)), realmReq, ready: reason === null, reason };
+  else {
+    const short = cost.find((c) => c.have < c.qty);
+    if (short) reason = `Needs ${short.qty} ${ITEMS[short.itemId].name} (you have ${short.have})`;
+  }
+  return { chance: Math.max(0.01, Math.min(0.95, raw)), realmReq, ready: reason === null, reason, cost };
 }
 
 export function attemptTrial(g: GameContext, id: string | null = g.state.physique.focus): boolean | null {
@@ -276,6 +386,7 @@ export function attemptTrial(g: GameContext, id: string | null = g.state.physiqu
   const b = bodyOf(s, id);
   const def = b ? ACQUIRED_BY_ID[b.id] : null;
   if (!preview.ready || !b || !def) return null;
+  for (const c of preview.cost) payCost(s, c.itemId, c.qty);
   addStat(s, 'temperingTrials');
   if (nextFloat(s.rng) < preview.chance) {
     b.stage++;

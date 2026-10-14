@@ -268,8 +268,8 @@ export const UNLOCKS: Unlock[] = [
     name: 'Physique',
     when: realmStage(1, 7),
     requirement: stageText(1, 7),
-    blurb: 'Tempering the body rather than the qi inside it. A separate ladder with its own trials.',
-    first: 'Temper once and see what it costs. It is meant to hurt.',
+    blurb: 'Your body, which climbs thirteen ranks from Mortal to Transcendent, and the bodies you forge beside it.',
+    first: 'Choose the Tempered physique that suits you and temper your own body toward it.',
   },
   {
     key: 'abode',

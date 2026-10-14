@@ -1,4 +1,5 @@
 
+import { rollBirthBody } from './ascent';
 import { MANUALS } from '../../data/manuals';
 import { PATHS, TECHNIQUE_LIST } from '../../data/combat';
 import type { MartialPathId } from '../../data/types';
@@ -7,8 +8,6 @@ import {
   BASE_ELEMENTS,
   DEPTH_PER_ROOT_PCT,
   giftShare,
-  PHYSIQUE_CHANCE,
-  PHYSIQUES,
   ROOT_COUNT,
   ROOT_GIFTS,
   ROOT_GRADES,
@@ -16,7 +15,7 @@ import {
   VARIANT_BASE,
 } from '../../data/roots';
 import type { BaseElement, Element, Modifier, RootGrade } from '../../data/types';
-import { chance, randInt, weightedPick, type RngState } from '../rng';
+import { randInt, weightedPick, type RngState } from '../rng';
 import type { GameState, SpiritRoot } from '../state';
 import type { Gender } from '../../data/pronouns';
 import { STARTING_AGE } from '../../data/time';
@@ -48,9 +47,9 @@ export function rollSpiritRoot(rng: RngState, purityBonus = 0): SpiritRoot {
   };
 }
 
-export function rollPhysique(rng: RngState, chanceBonus = 0): string | null {
-  if (!chance(rng, PHYSIQUE_CHANCE + chanceBonus)) return null;
-  return weightedPick(rng, PHYSIQUES, (p) => p.weight).id;
+/** The body a new life is born with (systems/ascent.ts): heaven's now and then, else Mortal or Tempered. */
+export function rollPhysique(rng: RngState, chanceBonus = 0): string {
+  return rollBirthBody(rng, chanceBonus);
 }
 
 export function averagePurity(root: SpiritRoot): number {
@@ -130,6 +129,8 @@ export function createCharacter(
   p.gender = opts.gender ?? null;
   p.root = opts.root;
   p.physique = opts.physique;
+  // The body's history begins with the one it was born with (systems/ascent.ts).
+  state.physique.ascent = { target: null, progress: 0, history: opts.physique ? [opts.physique] : [] };
   p.luck = Math.max(1, Math.min(100, Math.round(opts.luck)));
   if (MANUALS[opts.manual]) {
     p.manual = opts.manual;

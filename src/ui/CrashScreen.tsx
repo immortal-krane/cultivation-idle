@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import './auth/auth.css';
+import { isStaleChunk, reloadForNewVersion } from './staleChunk';
 
 /**
  * What the player sees when something breaks, instead of nothing.
@@ -11,31 +12,8 @@ import './auth/auth.css';
  *
  * One kind of error is not a bug at all: a tab still running the version before a release asks for
  * a piece of it (walk mode is downloaded only when somebody walks) that the release replaced. The
- * answer to that is the new version, so it reloads once by itself (`reloadForNewVersion`).
+ * answer to that is the new version, so it reloads once by itself (ui/staleChunk.ts).
  */
-
-const RELOADED_KEY = 'ascendant-dao:reloaded-for-version';
-const RELOAD_GAP_MS = 60_000;
-
-/** A piece of an older version that is no longer on the server. */
-export function isStaleChunk(error: unknown): boolean {
-  const text = String((error as Error)?.message ?? error);
-  return /dynamically imported module|Importing a module script failed|error loading dynamically imported module|Failed to fetch dynamically|MIME type|ChunkLoadError|Loading chunk/i.test(text);
-}
-
-/** Reload to the new version, at most once a minute, so a real fault cannot loop. True if it did. */
-export function reloadForNewVersion(): boolean {
-  try {
-    const last = Number(sessionStorage.getItem(RELOADED_KEY) ?? 0);
-    if (Date.now() - last < RELOAD_GAP_MS) return false;
-    sessionStorage.setItem(RELOADED_KEY, String(Date.now()));
-  } catch {
-    // Without session storage there is no guard against a loop, so do not reload by ourselves.
-    return false;
-  }
-  window.location.reload();
-  return true;
-}
 
 interface State {
   error: Error | null;

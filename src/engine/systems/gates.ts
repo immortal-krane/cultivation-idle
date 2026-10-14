@@ -1,3 +1,4 @@
+import { bornGenius } from './ascent';
 import {
   ACUPOINTS,
   BREACH_FAIL_PRESSURE_KEPT,
@@ -49,7 +50,7 @@ export function breachPills(state: GameState): string[] {
 
 /** Talent: spirit root quality, with a bonus for an innate physique. 1.0 ≈ an average Human Root. */
 export function talentMultiplier(state: GameState): number {
-  return (rootTalent(state.player.root) / 1.2) * (state.player.physique ? INNATE_TALENT_MULT : 1);
+  return (rootTalent(state.player.root) / 1.2) * (bornGenius(state) ? INNATE_TALENT_MULT : 1);
 }
 
 export function breachChance(g: GameContext, def: MajorAcupointDef, pillIds: string[]): { chance: number; parts: { label: string; value: number }[] } {

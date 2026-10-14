@@ -4,7 +4,9 @@ import { CORE_GRADES, FOUNDATION_GRADES, realmStageName, SOUL_STRENGTHS } from '
 import { effectiveLuck, luckLabel } from '../../engine/systems/luck';
 import { ALIGNMENT_INFO, alignmentOf } from '../../data/sects';
 import { karmaTribulationMult } from '../../engine/systems/karma';
-import { PHYSIQUES, ROOT_GRADES } from '../../data/roots';
+import { ROOT_GRADES } from '../../data/roots';
+import { rankDef } from '../../data/physiqueRanks';
+import { currentBody } from '../../engine/systems/ascent';
 import type { ModifierKey } from '../../data/types';
 import { breakdown } from '../../engine/modifiers';
 import { playerStats } from '../../engine/stats';
@@ -39,7 +41,7 @@ export function CharacterPage() {
   const mods = game.mods();
   const stats = playerStats(s, mods);
   const [focus, setFocus] = useState<ModifierKey | null>(null);
-  const physique = PHYSIQUES.find((x) => x.id === p.physique);
+  const physique = currentBody(s);
   const activeMods = (Object.keys(mods) as ModifierKey[]).filter((k) => mods[k] !== 0);
   const titles = earnedTitles(s);
   const worn = wornTitle(s);
@@ -117,15 +119,13 @@ export function CharacterPage() {
             <div className="muted text-sm">
               {MANUALS[p.manual].name}: {elementCompatibility(s).label} (×{elementCompatibility(s).mult})
             </div>
-            {physique ? (
-              <div>
-                <div className="gold">✨ {physique.name}</div>
-                <div className="muted text-sm">{physique.description}</div>
-                <ModifierList modifiers={physique.modifiers} />
+            <div>
+              <div className={physique.rank > 1 ? 'gold' : 'muted'}>
+                {physique.icon} {physique.name} <span className="faint text-xs">· {rankDef(physique.rank).name} rank</span>
               </div>
-            ) : (
-              <div className="faint">No special physique.</div>
-            )}
+              <div className="muted text-sm">{physique.description}</div>
+              {physique.modifiers.length > 0 && <ModifierList modifiers={physique.modifiers} />}
+            </div>
             <div className="row">
               <span className="tag gold">🍀 Fortune {p.luck}</span>
               <span className="muted text-sm">

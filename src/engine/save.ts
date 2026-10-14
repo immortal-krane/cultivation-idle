@@ -42,6 +42,18 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 40 -> 41: the body's thirteen ranks (data/physiqueRanks.ts). Everyone keeps the body they had:
+  // an innate body is the Heaven rank under the same id, and no body at all is a Mortal's. Nobody is
+  // given ranks; the ranks a realm has passed are quick to catch up on (systems/ascent.ts). Tempering
+  // can move on to a next body, none chosen; a fused body is of Grade 3, as it was made.
+  40: (raw) => {
+    raw.physique ??= { learned: [], bodies: [], focus: null, fused: null };
+    raw.physique.next ??= null;
+    raw.physique.fusedGrade ??= 3;
+    const had: string | null = raw.player?.physique ?? null;
+    raw.physique.ascent ??= { target: null, progress: 0, history: had ? [had] : [] };
+    return raw;
+  },
   // 39 -> 40: the eighty-two Daos in four categories (data/daos.ts). Every new one not begun; the
   // Dao of Life and Death, open for a day, becomes the Dao of Life, its progress kept.
   39: (raw) => {

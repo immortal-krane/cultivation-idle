@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { ACUPOINT_COST_ESCALATION, ACUPOINTS, ASSAULT_DIVERT, MAJOR_ACUPOINTS, MINOR_BENEFITS, ROUTES } from '../../data/cycles';
 import { ITEMS } from '../../data/items';
-import { PHYSIQUES, ROOT_GRADES } from '../../data/roots';
+import { ROOT_GRADES } from '../../data/roots';
+import { bornGenius, currentBody } from '../../engine/systems/ascent';
 import { acupointCost, availableRoutes, lapSeconds, qiPerLap, routeDef } from '../../engine/systems/circulation';
 import { realmTitle } from '../../data/realms';
 import { breachChance, breachPills, gateCost, gateRequirements, isGateOpen, talentMultiplier } from '../../engine/systems/gates';
@@ -19,7 +20,7 @@ export function MeridiansPage() {
   const s = game.state;
   const opened = MINOR_POINTS.filter((p) => s.circulation.opened.includes(p)).length;
   const talent = talentMultiplier(s);
-  const innate = PHYSIQUES.find((p) => p.id === s.player.physique);
+  const body = currentBody(s);
 
   return (
     <div>
@@ -77,8 +78,11 @@ export function MeridiansPage() {
             <div className="kv">
               <span>Spirit root</span>
               <span>{ROOT_GRADES[s.player.root.grade].name}</span>
-              <span>Innate physique</span>
-              <span>{innate ? innate.name : '·'}</span>
+              <span>Physique</span>
+              <span>
+                {body.name}
+                {bornGenius(s) ? ' · born of heaven' : ''}
+              </span>
               <span>Breach talent</span>
               <span className={talent >= 1.5 ? 'gold' : talent < 0.7 ? 'danger-text' : ''}>×{talent.toFixed(2)}</span>
               <span>Qi Purity</span>

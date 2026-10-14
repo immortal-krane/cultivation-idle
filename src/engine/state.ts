@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 40;
+export const SAVE_VERSION = 41;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -283,7 +283,7 @@ export type ActionState =
   | { type: 'meditate' }
   | { type: 'contemplate'; daoId: DaoId }
   | { type: 'comprehendUnique' }
-  | { type: 'temper'; progressSec: number }
+  | { type: 'temper'; progressSec: number; resting?: boolean }
   | { type: 'skill'; actionId: string; progressSec: number }
   | { type: 'combat'; regionId: string; monsterId: string }
   | { type: 'dungeon'; dungeonId: string; index: number };
@@ -385,6 +385,18 @@ export interface PhysiqueState {
   focus: string | null;
   /** The fused body taken this life, if any (data/physiques.ts, FUSED_BODIES). It takes a slot. */
   fused: string | null;
+  /** The grade its halves had when fused, which its strength follows (3 before grades went past 3). */
+  fusedGrade: number;
+  /** The body tempering moves on to when the one in focus is ready for its trial (`CORE_BODY` for your own). */
+  next: string | null;
+  /** Your own body's climb through the ranks (data/physiqueRanks.ts, systems/ascent.ts). */
+  ascent: {
+    /** The next rank's physique you are tempering toward. */
+    target: string | null;
+    progress: number;
+    /** The physiques your body has been, birth first. */
+    history: string[];
+  };
 }
 
 /** One attempt to break through to a realm, kept for the Cultivation page (systems/cultivation.ts). */
@@ -1035,7 +1047,7 @@ export function createInitialState(seed: number, now: number): GameState {
     secretRealms: { entered: {}, run: null, bestFloor: {}, clears: {} },
     worldBoss: { bossId: null, hp: 0, maxHp: 0, spawnedAt: 0, lastWorldTick: 0, playerDamage: 0, attemptsDate: '', attempts: 0, slainAt: null, claimed: true, kills: 0 },
     sectWar: { week: -1, weekMerit: 0, date: '', battles: 0, wins: 0, totalMerit: 0, bestRealm: -1 },
-    physique: { learned: [], bodies: [], focus: null, fused: null },
+    physique: { learned: [], bodies: [], focus: null, fused: null, fusedGrade: 3, next: null, ascent: { target: null, progress: 0, history: [] } },
     crafting: { furnace: null, hammer: null, flame: null, fireMode: 'steady' },
     refinement: { weapon: 0, robe: 0, treasure: 0 },
     talismanBelt: [null, null, null],

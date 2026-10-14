@@ -146,8 +146,10 @@ export function tickCultivation(g: GameContext, dt: number): void {
   if (p.daoHeart < DAO_HEART_CALM) p.daoHeart = Math.min(DAO_HEART_CALM, p.daoHeart + (DAO_HEART_RECOVERY_PER_HOUR / 3600) * dt);
 
   const stats = playerStats(s, mods);
+  // A body being tempered does not rest, unless tempering has paused for it to (systems/physique.ts).
+  const tempering = s.action?.type === 'temper' && !s.action.resting;
   if (s.action?.type !== 'combat' && s.action?.type !== 'dungeon') {
-    p.hp = Math.min(stats.maxHp, p.hp + stats.maxHp * (OUT_OF_COMBAT_HP_REGEN_PCT / 100) * dt);
+    if (!tempering) p.hp = Math.min(stats.maxHp, p.hp + stats.maxHp * (OUT_OF_COMBAT_HP_REGEN_PCT / 100) * dt);
     p.qi = Math.min(stats.maxQi, p.qi + stats.qiRegen * dt);
   }
 

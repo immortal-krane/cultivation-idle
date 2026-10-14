@@ -4,7 +4,8 @@ import { PATHS } from '../../data/combat';
 import { MARTIAL_PATHS, type MartialPathId } from '../../data/types';
 import { GameIcon } from '../art/GameIcon';
 import { pathArt } from '../art/gameArt';
-import { PHYSIQUES, ROOT_GRADES } from '../../data/roots';
+import { ROOT_GRADES } from '../../data/roots';
+import { HEAVEN_RANK, RANKED_BY_ID, rankDef } from '../../data/physiqueRanks';
 import { newSeed } from '../../engine/rng';
 import { ROOT_REROLLS, rollPhysique, rollSpiritRoot, rootMultiplier } from '../../engine/systems/character';
 import { manualCompatibility } from '../../engine/systems/cultivation';
@@ -73,7 +74,7 @@ export function CharacterCreation() {
   const reborn = s.legacy.lives > 0;
 
   const grade = ROOT_GRADES[fate.root.grade];
-  const physique = PHYSIQUES.find((p) => p.id === fate.physique);
+  const physique = RANKED_BY_ID[fate.physique] ?? null;
   const ranked = [...STARTER_MANUALS].sort(
     (a, b) => manualCompatibility(fate.root, b).mult - manualCompatibility(fate.root, a).mult,
   );
@@ -148,9 +149,13 @@ export function CharacterCreation() {
           </div>
           {physique && (
             <div className="physique">
-              <div className="gold">✨ Special Physique: {physique.name}</div>
+              <div className={physique.rank >= HEAVEN_RANK ? 'gold' : physique.rank > 1 ? 'jade' : 'muted'}>
+                {physique.rank >= HEAVEN_RANK ? '✨ A body heaven gave you: ' : 'Your body: '}
+                {physique.name} <span className="faint text-xs">· {rankDef(physique.rank).name} rank</span>
+              </div>
               <div className="muted">{physique.description}</div>
-              <ModifierList modifiers={physique.modifiers} />
+              {physique.modifiers.length > 0 && <ModifierList modifiers={physique.modifiers} />}
+              <div className="faint text-xs">It climbs as you do, rank by rank, on the Physiques page.</div>
             </div>
           )}
         </section>
