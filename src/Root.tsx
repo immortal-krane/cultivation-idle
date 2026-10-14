@@ -12,6 +12,19 @@ import { UpdateToast } from './ui/pwa/UpdateToast';
 import { GameContext } from './ui/useGame';
 import { useDetailAttribute } from './ui/useDetail';
 
+/**
+ * One key per Game object, not per save: when another device's progress is loaded in place
+ * (platform/session.ts), the same character arrives as a new Game, and everything drawn from the
+ * old one, walk mode included, starts again from the new.
+ */
+const gameKeys = new WeakMap<object, string>();
+let gameCount = 0;
+function gameKey(game: { storageKey: string }): string {
+  let k = gameKeys.get(game);
+  if (!k) gameKeys.set(game, (k = `${game.storageKey}#${++gameCount}`));
+  return k;
+}
+
 function Screen() {
   const snap = useSession();
   switch (snap.status) {
@@ -31,7 +44,7 @@ function Screen() {
     case 'ready':
       return (
         <GameContext.Provider value={snap.game!}>
-          <App key={snap.game!.storageKey} accountSlot={<AccountChip />} />
+          <App key={gameKey(snap.game!)} accountSlot={<AccountChip />} />
         </GameContext.Provider>
       );
   }

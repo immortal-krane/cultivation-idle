@@ -10,8 +10,13 @@ import './ui/pwa/InstallButton';
 import { registerUpdates } from './ui/pwa/updates';
 import { applyUiArt } from './ui/art/gameArt';
 import { refuseContextMenu } from './ui/noContextMenu';
+import { CrashScreen, reloadForNewVersion } from './ui/CrashScreen';
 
 registerUpdates();
+// A tab on the version before a release that asks for a piece the release replaced: reload into the new one.
+window.addEventListener('vite:preloadError', (e) => {
+  if (reloadForNewVersion()) e.preventDefault();
+});
 // The interface kit, handed to the stylesheet (src/ui/art/gameArt.ts), before the first paint.
 applyUiArt();
 refuseContextMenu();
@@ -21,6 +26,8 @@ void session.init();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Root />
+    <CrashScreen>
+      <Root />
+    </CrashScreen>
   </StrictMode>,
 );
