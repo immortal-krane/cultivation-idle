@@ -4,9 +4,10 @@ import { realmTitle } from '../../data/realms';
 import type { EquipSlot, ItemCategory } from '../../data/types';
 import { MAX_REFINEMENT, REFINE_BONUS_PER_LEVEL, REFINE_DROP_FROM, refineCost } from '../../data/crafting';
 import { alreadyKnows, isBreakthroughOnly } from '../../engine/systems/inventory';
-import { isJunk } from '../../engine/systems/settlement';
+import { isJunk, junkForSale, pedlarPays } from '../../engine/systems/settlement';
+import { inSeclusion } from '../../engine/systems/seclusion';
 import { canRefine, refineChance, refinementMult } from '../../engine/systems/refinement';
-import { ModifierList, PageHeader } from '../components';
+import { ConfirmButton, ModifierList, PageHeader } from '../components';
 import { fmt, pct } from '../format';
 import { useGame } from '../useGame';
 import { weaponMismatch } from '../../engine/systems/weaponStyle';
@@ -175,6 +176,8 @@ export function BankPage() {
         })}
       </section>
 
+      <JunkPedlar />
+
       <div className="tabs">
         {FILTERS.map((f) => (
           <button key={f.id} className={filter === f.id ? 'active' : ''} onClick={() => setFilter(f.id)}>
@@ -273,7 +276,7 @@ export function BankPage() {
                   </button>
                 )}
                 <span className="muted text-sm">
-                  Sell at a market, under The World.{isJunk(s, sel.id) ? ' A market sells all your junk with one button.' : ''}
+                  Sell at a market, under The World.{isJunk(s, sel.id) ? ' A market sells all your junk with one button, and a pedlar takes it from here for half.' : ''}
                 </span>
               </div>
             </>
@@ -281,5 +284,39 @@ export function BankPage() {
         </section>
       </div>
     </div>
+  );
+}
+
+/**
+ * Junk sold from the ring, wherever you are, to a pedlar who pays half what a market does (a player
+ * asked to sell without the walk). A market still sells it all at full price with one button.
+ */
+function JunkPedlar() {
+  const game = useGame();
+  const s = game.state;
+  const junk = junkForSale(s);
+  if (junk.length === 0) return null;
+  const pays = pedlarPays(s);
+  const market = junk.reduce((sum, j) => sum + j.paid, 0);
+  const kinds = `${junk.length} ${junk.length === 1 ? 'kind' : 'kinds'}`;
+  return (
+    <section className="panel spread wrap mb-4">
+      <span className="col" style={{ gap: 2 }}>
+        <span>
+          🗑 Junk: {kinds}, worth <span className="gold">💠 {fmt(market)}</span> at a market
+        </span>
+        <span className="faint text-xs">A pedlar takes it from the ring anywhere, for half. A town&rsquo;s market pays in full.</span>
+      </span>
+      <ConfirmButton
+        className="small"
+        disabled={inSeclusion(s) || pays <= 0}
+        title={inSeclusion(s) ? 'No pedlar comes to a sealed door.' : undefined}
+        question={`Sell all your junk (${kinds}) to a pedlar for 💠 ${fmt(pays)}? A market would pay 💠 ${fmt(market)}.`}
+        confirm="Sell to the pedlar"
+        onConfirm={() => game.sellJunkToPedlar()}
+      >
+        Sell to a pedlar for 💠 {fmt(pays)}
+      </ConfirmButton>
+    </section>
   );
 }

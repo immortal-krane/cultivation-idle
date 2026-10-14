@@ -101,6 +101,7 @@ export function DaoPage() {
             {c.name}{' '}
             <span className="faint text-xs">
               {s.player.realm >= c.opensAt ? `${daosIn(c.id).filter(begun).length}/${daosIn(c.id).length}` : 'sealed'}
+              {daosIn(c.id).some((id) => isDaoAtBottleneck(s, id)) && <span> · {daosIn(c.id).filter((id) => isDaoAtBottleneck(s, id)).length} ready</span>}
             </span>
           </button>
         ))}
@@ -242,7 +243,10 @@ function DaoCategoryPanel({ category }: { category: DaoCategory }) {
   const ids = daosIn(category);
   const open = daoOpen(s.player.realm, ids[0]);
   const begun = (id: DaoId) => s.daos[id].level > 0 || s.daos[id].percent > 0;
-  const ordered = [...ids.filter(begun), ...ids.filter((id) => !begun(id))];
+  // Those at a bottleneck first, ready to break through (a player: "so you know they are ready"),
+  // then the rest begun, then those not yet begun.
+  const ready = (id: DaoId) => isDaoAtBottleneck(s, id);
+  const ordered = [...ids.filter(ready), ...ids.filter((id) => begun(id) && !ready(id)), ...ids.filter((id) => !begun(id))];
   return (
     <section className="col stack-3" role="tabpanel" aria-label={`${c.name} Daos`} style={{ marginTop: 12 }}>
       <div className="faint text-sm">

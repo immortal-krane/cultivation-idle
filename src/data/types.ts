@@ -44,6 +44,7 @@ export type ModifierKey =
   | 'opportunityChancePct'
   | 'purityCapFlat'
   | 'farmingSpeedPct'
+  | 'farmingYieldPct'
   | 'craftQualityFlat'
   | 'lifespanFlat';
 

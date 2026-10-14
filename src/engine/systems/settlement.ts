@@ -12,6 +12,7 @@ import type { GameContext, GameState } from '../state';
 import { here, tradeBlocker, VENUE_NAMES } from './place';
 import { addItem, alreadyKnows, itemCount, MEAL_BUFF_ID, removeItem } from './inventory';
 import { playerStats } from '../stats';
+import { inSeclusion } from './seclusion';
 
 // Where you are standing lives in `place`, which imports nothing else in the engine, because the
 // storage ring has to ask it too and half the engine reaches the ring.
@@ -97,6 +98,36 @@ export function toggleJunk(g: GameContext, itemId: string): void {
   const s = g.state;
   if (!ITEMS[itemId]) return;
   s.junk = s.junk.includes(itemId) ? s.junk.filter((id) => id !== itemId) : [...s.junk, itemId];
+}
+
+/**
+ * A pedlar takes your junk wherever you are, from the storage ring, for half what a market pays. A
+ * player wanted to sell from the ring without the walk; the walk to a market is still worth it.
+ */
+export const PEDLAR_SHARE = 0.5;
+
+/** What a pedlar would pay for all your junk. */
+export function pedlarPays(state: GameState): number {
+  return junkForSale(state).reduce((sum, j) => sum + Math.floor(j.paid * PEDLAR_SHARE), 0);
+}
+
+export function sellJunkToPedlar(g: GameContext): number {
+  const s = g.state;
+  if (inSeclusion(s)) return 0;
+  let total = 0;
+  let kinds = 0;
+  for (const { itemId, qty, paid } of junkForSale(s)) {
+    if (!removeItem(s, itemId, qty)) continue;
+    const got = Math.floor(paid * PEDLAR_SHARE);
+    s.spiritStones += got;
+    total += got;
+    kinds++;
+  }
+  if (kinds) {
+    g.log(`A pedlar takes your junk, ${kinds} ${kinds === 1 ? 'kind' : 'kinds'} of it, for ${total.toLocaleString()} spirit stones. A market would have paid twice that.`, 'info');
+    g.invalidate();
+  }
+  return total;
 }
 
 export function sellJunk(g: GameContext): number {

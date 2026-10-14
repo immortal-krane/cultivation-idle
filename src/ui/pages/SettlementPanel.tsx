@@ -6,6 +6,7 @@ import { isJunk, junkForSale, menuHere, stallsHere, teasHere } from '../../engin
 import { AmountSlider, ModifierList } from '../components';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
+import { ITEM_GROUPS, itemGroup } from '../itemGroups';
 import { MerchantStalls } from '../Merchants';
 import './world.css';
 
@@ -56,12 +57,56 @@ export function MarketVenue({ town }: { town: SettlementDef }) {
 
 const BUY_AMOUNTS = [1, 10, 100];
 
+// The market's shelves in kinds, as the auction has them, and in order of price (a player asked).
+type Order = 'cheap' | 'dear' | 'name' | 'stack';
+const ORDERS: { id: Order; label: string; sell?: boolean }[] = [
+  { id: 'stack', label: 'Worth of what you carry', sell: true },
+  { id: 'cheap', label: 'Price, low to high' },
+  { id: 'dear', label: 'Price, high to low' },
+  { id: 'name', label: 'Name' },
+];
+
+/** The kinds on offer as tabs (only those with something in them), and the order to list them in. */
+function Shelves({ ids, kind, setKind, order, setOrder, sell = false }: { ids: string[]; kind: string; setKind: (k: string) => void; order: Order; setOrder: (o: Order) => void; sell?: boolean }) {
+  const present = new Set(ids.map(itemGroup));
+  const kinds = ['All', ...ITEM_GROUPS.map(([label]) => label).filter((l) => present.has(l)), ...(present.has('Other') ? ['Other'] : [])];
+  return (
+    <div className="col stack-2 mb-3">
+      <div className="tabs" role="tablist" aria-label="Kinds of goods">
+        {kinds.map((k) => (
+          <button key={k} role="tab" aria-selected={kind === k} className={kind === k ? 'active' : ''} onClick={() => setKind(k)}>
+            {k}
+          </button>
+        ))}
+      </div>
+      <label className="row">
+        <span className="faint text-xs">Order by</span>
+        <select value={order} onChange={(e) => setOrder(e.target.value as Order)}>
+          {ORDERS.filter((o) => sell || !o.sell).map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
+}
+
 function BuyList({ stock }: { stock: StallEntry[] }) {
   const game = useGame();
   const s = game.state;
   const [filter, setFilter] = useState('');
+  const [kind, setKind] = useState('All');
+  const [order, setOrder] = useState<Order>('cheap');
   const needle = filter.trim().toLowerCase();
-  const shown = needle ? stock.filter((e) => ITEMS[e.itemId].name.toLowerCase().includes(needle)) : stock;
+  const price = new Map(stock.map((e) => [e.itemId, e.price]));
+  const shown = stock
+    .filter((e) => !needle || ITEMS[e.itemId].name.toLowerCase().includes(needle))
+    .filter((e) => kind === 'All' || itemGroup(e.itemId) === kind)
+    .sort((a, b) =>
+      order === 'name' ? ITEMS[a.itemId].name.localeCompare(ITEMS[b.itemId].name) : order === 'dear' ? price.get(b.itemId)! - price.get(a.itemId)! : price.get(a.itemId)! - price.get(b.itemId)!,
+    );
 
   return (
     <>
@@ -69,7 +114,8 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
         <span className="faint text-xs">Find on the shelves</span>
         <input type="search" value={filter} placeholder="Name of a thing" onChange={(e) => setFilter(e.target.value)} />
       </label>
-      {shown.length === 0 && <div className="faint text-sm">Nothing here by that name.</div>}
+      <Shelves ids={stock.map((e) => e.itemId)} kind={kind} setKind={setKind} order={order} setOrder={setOrder} />
+      {shown.length === 0 && <div className="faint text-sm">{needle ? 'Nothing here by that name.' : 'Nothing of that kind on these shelves.'}</div>}
       <div className="col stack-1">
         {shown.map((e) => {
           const item = ITEMS[e.itemId];
@@ -108,14 +154,25 @@ function SellList() {
   const s = game.state;
   // One row open at a time, with its amount: pressing Sell on another row moves the slider there.
   const [open, setOpen] = useState<{ id: string; qty: number } | null>(null);
-  const carried = Object.entries(s.bank)
-    .filter(([id, qty]) => qty > 0 && (ITEMS[id]?.sellPrice ?? 0) > 0)
-    .sort((a, b) => (ITEMS[b[0]].sellPrice * b[1]) - (ITEMS[a[0]].sellPrice * a[1]));
+  const [kind, setKind] = useState('All');
+  const [order, setOrder] = useState<Order>('stack');
+  const sellable = Object.entries(s.bank).filter(([id, qty]) => qty > 0 && (ITEMS[id]?.sellPrice ?? 0) > 0);
+  const carried = sellable
+    .filter(([id]) => kind === 'All' || itemGroup(id) === kind)
+    .sort((a, b) =>
+      order === 'name'
+        ? ITEMS[a[0]].name.localeCompare(ITEMS[b[0]].name)
+        : order === 'cheap'
+          ? ITEMS[a[0]].sellPrice - ITEMS[b[0]].sellPrice
+          : order === 'dear'
+            ? ITEMS[b[0]].sellPrice - ITEMS[a[0]].sellPrice
+            : ITEMS[b[0]].sellPrice * b[1] - ITEMS[a[0]].sellPrice * a[1],
+    );
 
   const junk = junkForSale(s);
   const junkPays = junk.reduce((sum, j) => sum + j.paid, 0);
 
-  if (carried.length === 0) return <div className="faint text-sm">You are carrying nothing anyone here wants.</div>;
+  if (sellable.length === 0) return <div className="faint text-sm">You are carrying nothing anyone here wants.</div>;
 
   return (
     <div className="col stack-1">
@@ -126,6 +183,7 @@ function SellList() {
       ) : (
         <span className="faint text-xs">Mark things as junk in your storage ring, and they can all be sold here at once.</span>
       )}
+      <Shelves ids={sellable.map(([id]) => id)} kind={kind} setKind={setKind} order={order} setOrder={setOrder} sell />
       {carried.map(([id, qty]) => {
         const item = ITEMS[id];
         const isOpen = open?.id === id;

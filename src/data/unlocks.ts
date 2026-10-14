@@ -155,7 +155,7 @@ export const UNLOCKS: Unlock[] = [
     name: 'Storage Ring',
     when: (s) => Object.keys(s.bank).length > 0,
     requirement: 'Come into possession of anything at all',
-    blurb: 'Everything you own, in one ring. To sell, go to a market in The World.',
+    blurb: 'Everything you own, in one ring. Sell at a market in The World, or junk to a pedlar from here.',
     first: 'Check what you are carrying. Items you cannot use yet are still worth stones.',
   },
   {

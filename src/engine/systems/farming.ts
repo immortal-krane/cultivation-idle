@@ -73,7 +73,8 @@ export function harvest(g: GameContext, index: number): boolean {
   const crop = plot?.crop ? CROP_BY_ID[plot.crop] : undefined;
   if (!plot || !crop || !isPlotReady(s, index)) return false;
 
-  const qty = Math.round(randInt(s.rng, crop.yield[0], crop.yield[1]) * (plot.fertilized ? 1 + FERTILIZER_YIELD_BONUS : 1));
+  const grown = (plot.fertilized ? 1 + FERTILIZER_YIELD_BONUS : 1) * (1 + g.mods().farmingYieldPct / 100);
+  const qty = Math.round(randInt(s.rng, crop.yield[0], crop.yield[1]) * grown);
   addItem(s, crop.harvest, qty);
   if (crop.bonus && chance(s.rng, crop.bonus.chance * luckChanceMult(effectiveLuck(s, g.mods())))) {
     addItem(s, crop.bonus.itemId, 1);

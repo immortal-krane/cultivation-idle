@@ -389,7 +389,8 @@ export function DomainGuide() {
       <PageSection page="bank">
         <p>
           Everything you own, sorted by kind. Things you cannot use yet are still worth stones: sell them at any town’s market,
-          or consign the best of them at an auction house. Export your save from Settings now and then if you play without an
+          or consign the best of them at an auction house. Mark what you will never use as junk: a market sells it all with one
+          button, and a pedlar takes it from the ring anywhere for half the price. Export your save from Settings now and then if you play without an
           account.
         </p>
       </PageSection>

@@ -19,6 +19,7 @@ import {
 } from '../../engine/systems/auction';
 import type { AuctionLotState } from '../../engine/state';
 import { AmountSlider, ModifierList } from '../components';
+import { ITEM_GROUPS } from '../itemGroups';
 import { useGame } from '../useGame';
 
 export function AuctionHall() {
@@ -189,16 +190,7 @@ function Lot({ lot, onMessage }: { lot: AuctionLotState; onMessage: (m: string) 
 }
 
 /** The kinds of thing you might consign, in the order a seller looks for them. */
-const CONSIGN_GROUPS: [string, string[]][] = [
-  ['Gear', ['weapon', 'robe', 'treasure']],
-  ['Pills', ['pill']],
-  ['Talismans and formations', ['talisman', 'formation', 'puppet']],
-  ['Scrolls', ['manual']],
-  ['Eggs', ['egg']],
-  ['Materials', ['material', 'ore', 'wood', 'currency']],
-  ['Herbs and food', ['herb', 'food']],
-  ['Tools', ['tool']],
-];
+const CONSIGN_GROUPS = ITEM_GROUPS;
 
 function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
   const game = useGame();

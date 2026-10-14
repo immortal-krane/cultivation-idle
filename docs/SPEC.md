@@ -4114,6 +4114,28 @@ after becoming an immortal the more Daos you master the stronger you are (3000 D
   own Dao. While contemplating, a card says how long until the bottleneck. The Dao your manual's
   element feeds as you meditate is marked. Dao Confusion reads as a time, not seconds.
 
+### Players' asks before the Physique page (2026-10-14)
+
+From the Discord, before the pass goes on:
+
+- **Seclusion keeps you meditating** (a player "can't cultivate while in seclusion"): sealing in, or
+  facing the wall, puts you into meditation with the term's multiplier, so a new realm settles and a
+  full level steadies behind the door; it used to stop all action and leave the idle trickle.
+- **Cloud saves are never written over by another device** (a player lost progress three times; a
+  second said a device "thinks I have been mining for 15 hours"): see Accounts & cloud saves.
+- **Ready Daos first**: on the Dao page a Dao at its bottleneck comes first in its kind, and the
+  kind's tab says how many are ready.
+- **The market in kinds**: Buy and Sell have the auction's kinds as tabs (`ui/itemGroups.ts`) and an
+  order: price low to high (the default to buy), high to low, name, or for selling the worth of the
+  stack.
+- **A pedlar**: junk sells from the storage ring anywhere (not behind a sealed door) for half what a
+  market pays (`PEDLAR_SHARE`, `sellJunkToPedlar`); the market still sells it all in full.
+- **Farming**: every crop's harvest doubled (Flame Heart Lily gave 3 to 5 for half an hour; gathering
+  it gives one every 5.5 s), and the Herb Garden adds +15% harvest per level (`farmingYieldPct`) as
+  well as its speed.
+- **For their pages** (the owner's call): more abode buildings and levels, crafting puppets, and
+  ways to shorten crafting and gathering wait for the Cave Abode and the professions pages.
+
 ## A save that cannot be read is kept (2026-10-12)
 
 A player on itch found their progress gone after an update. Saves from versions 23 to 27 still load

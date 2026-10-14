@@ -25,6 +25,9 @@ export const ABODE_LOCATIONS: AbodeLocationDef[] = [
 
 export const ABODE_LOCATION_BY_ID: Record<string, AbodeLocationDef> = Object.fromEntries(ABODE_LOCATIONS.map((l) => [l.id, l]));
 
+/** Harvest size the Herb Garden adds per level. */
+export const HERB_GARDEN_YIELD_PCT = 15;
+
 export type RoomId = 'spiritVein' | 'meditation' | 'alchemyRoom' | 'forge' | 'herbGarden' | 'scriptureHall' | 'beastPen' | 'puppetWorkshop' | 'formationCore';
 
 export interface RoomDef {
@@ -48,7 +51,7 @@ export const ROOMS: RoomDef[] = [
   { id: 'meditation', name: 'Meditation Chamber', icon: '🧘', maxLevel: 5, perLevel: [{ key: 'stabilityPct', value: 4 }, { key: 'turbulenceDecayPct', value: 5 }], baseStones: 500, stoneGrowth: 3, materialMult: 1, description: 'A silent chamber carved from warm jade. Qi settles easily here.' },
   { id: 'alchemyRoom', name: 'Alchemy Room', icon: '⚗️', maxLevel: 5, perLevel: [{ key: 'craftQualityFlat', value: 1.5 }, { key: 'skillXpPct', value: 1 }], baseStones: 600, stoneGrowth: 3, materialMult: 1, description: 'Vents for the furnace, shelves for ten thousand herbs.' },
   { id: 'forge', name: 'Forge', icon: '⚒️', maxLevel: 5, perLevel: [{ key: 'preserveChancePct', value: 2 }], baseStones: 600, stoneGrowth: 3, materialMult: 1.2, description: 'An earth-fire vent tamed into a forge. Less material is wasted.' },
-  { id: 'herbGarden', name: 'Herb Garden', icon: '🌿', maxLevel: 5, perLevel: [{ key: 'farmingSpeedPct', value: 10 }], baseStones: 400, stoneGrowth: 3, materialMult: 0.8, description: 'Spirit soil carried up from the valley. Your fields grow faster.' },
+  { id: 'herbGarden', name: 'Herb Garden', icon: '🌿', maxLevel: 5, perLevel: [{ key: 'farmingSpeedPct', value: 10 }, { key: 'farmingYieldPct', value: HERB_GARDEN_YIELD_PCT }], baseStones: 400, stoneGrowth: 3, materialMult: 0.8, description: 'Spirit soil carried up from the valley. Your fields grow faster, and bear more.' },
   { id: 'scriptureHall', name: 'Scripture Hall', icon: '📚', maxLevel: 5, perLevel: [{ key: 'insightPct', value: 3 }], baseStones: 800, stoneGrowth: 3, materialMult: 1, description: 'Rubbings of steles and the notes of dead masters line the walls.' },
   {
     id: 'beastPen', name: 'Beast Pen', icon: '🐾', maxLevel: 5, perLevel: [], baseStones: 500, stoneGrowth: 3, materialMult: 1,

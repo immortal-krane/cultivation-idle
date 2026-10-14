@@ -76,7 +76,7 @@ import { buyFromMerchant } from './systems/merchants';
 import { declareWar, endAlliance, makePeace, proposeAlliance, sendGift, strikeAt } from './systems/diplomacy';
 import type { ErrandKind } from '../data/sectLife';
 import type { TournamentTier } from '../data/sects';
-import { buyFromMarket, dine, drinkTea, sellJunk, sellToMarket, toggleJunk } from './systems/settlement';
+import { buyFromMarket, dine, drinkTea, sellJunk, sellJunkToPedlar, sellToMarket, toggleJunk } from './systems/settlement';
 import { assaultVein, sectMight, tickVeins, type AssaultResult } from './systems/veins';
 import type { StakeKind } from '../data/stele';
 import { temperSense } from './systems/sense';
@@ -1301,6 +1301,13 @@ export class Game implements GameContext {
 
   sellJunk(): number {
     const paid = sellJunk(this);
+    this.commit();
+    return paid;
+  }
+
+  /** Junk to a pedlar, from the ring, anywhere: half a market's price. */
+  sellJunkToPedlar(): number {
+    const paid = sellJunkToPedlar(this);
     this.commit();
     return paid;
   }
