@@ -1,6 +1,9 @@
 import { Fragment, useState } from 'react';
 import { MANUALS } from '../../data/manuals';
-import { CORE_GRADES, FOUNDATION_GRADES, realmStageName, SOUL_STRENGTHS } from '../../data/realms';
+import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmStageName, SOUL_STRENGTHS } from '../../data/realms';
+import { pillEfficacy, toxicityThreshold } from '../../engine/stats';
+import { deathAge, effectiveLifespan } from '../../engine/systems/legacy';
+import { TOXICITY_DECAY_PER_SEC } from '../../engine/systems/cultivation';
 import { effectiveLuck, luckLabel } from '../../engine/systems/luck';
 import { ALIGNMENT_INFO, alignmentOf } from '../../data/sects';
 import { karmaTribulationMult } from '../../engine/systems/karma';
@@ -149,6 +152,7 @@ export function CharacterPage() {
             {p.lightningRefinement > 0 && <div className="violet">⚡ Lightning Refinement ×{p.lightningRefinement}</div>}
           </section>
 
+          <CultivatorPanel />
           <PowerPanel />
           <SensePanel />
 
@@ -377,6 +381,66 @@ function ResistancePanel() {
           Purge the residue ({purgeCost(s.player.realm).toLocaleString()} stones)
         </ConfirmButton>
       )}
+    </section>
+  );
+}
+
+/** When this page first loaded: "this session" counts from here. */
+const SESSION_START = Date.now();
+
+/**
+ * The cultivator's sheet: age and lifespan, Dao Heart, toxicity, and the time records. It was on the
+ * Cultivation page and the Almanac; it is the cultivator's, so it lives here (the owner's call).
+ */
+function CultivatorPanel() {
+  const game = useGame();
+  const s = game.state;
+  const p = s.player;
+  const mods = game.mods();
+  const lifespan = effectiveLifespan(s, mods);
+  const limit = toxicityThreshold(mods);
+  const efficacy = pillEfficacy(p.toxicity, mods);
+  return (
+    <section className="panel col">
+      <h3>Cultivator</h3>
+      <div className="kv">
+        <span>Age / Lifespan</span>
+        <span className={p.ageYears > lifespan * 0.85 ? 'danger-text' : ''} title={`This life ends at ${Math.floor(deathAge(s, mods))} years`}>
+          {Math.floor(p.ageYears)} / {Math.floor(lifespan)} years
+        </span>
+        <span>Dao Heart</span>
+        <span>{Math.round(p.daoHeart)}</span>
+        <span>Pill toxicity</span>
+        <span className={p.toxicity > limit ? 'danger-text' : ''}>
+          {p.toxicity.toFixed(1)} / {limit}
+          {efficacy < 0.995 ? `, pills at ${Math.round(efficacy * 100)}%` : ''}
+        </span>
+      </div>
+      {p.toxicity >= 1 && (
+        <div className="faint text-xs">
+          Toxicity falls by about {Math.round(TOXICITY_DECAY_PER_SEC * 3600)} an hour on its own. Every pill adds to it, the ones auto-heal takes in a fight
+          too; over the limit, pills work less well, and auto-heal holds off until it falls.
+        </div>
+      )}
+      <details className="detail-2">
+        <summary className="muted text-sm" style={{ cursor: 'pointer' }}>
+          Time records
+        </summary>
+        <div className="kv" style={{ marginTop: 6 }}>
+          <span>This session</span>
+          <span>{duration((Date.now() - SESSION_START) / 1000)}</span>
+          <span>Time played (online)</span>
+          <span>{duration(s.time.onlineSec)}</span>
+          <span>Time away (offline)</span>
+          <span>{duration(s.time.offlineSec)}</span>
+          {REALMS.filter((r) => s.time.realmSec[r.index] !== undefined).map((r) => (
+            <Fragment key={r.id}>
+              <span>In {r.name}</span>
+              <span>{duration(s.time.realmSec[r.index])}</span>
+            </Fragment>
+          ))}
+        </div>
+      </details>
     </section>
   );
 }

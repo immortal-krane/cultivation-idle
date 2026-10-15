@@ -391,3 +391,26 @@
 .bodymap.painted .route-seg.closed { stroke-dasharray: 9 11; }
 .bodymap.painted .route-seg.open { stroke-width: 2.5; opacity: 0.9; }
 .bodymap-art { opacity: 0.95; }
+
+/* The halo behind the head below the immortal realms (RisingHalo), breathing slowly. */
+.dt-rising-halo { animation: dt-breathe-soft 7s ease-in-out infinite; }
+
+/* Qi drawn in to the dantian while meditating (QiMotes): each mote starts out in the air around the
+   body and is pulled in, fading as it arrives. In SVG a CSS px is a unit of the drawing. */
+.qi-mote {
+  opacity: 0;
+  transform-box: view-box;
+  animation-name: qi-draw-in;
+  animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.6);
+  animation-iteration-count: infinite;
+}
+@keyframes qi-draw-in {
+  0% { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+  20% { opacity: 0.85; }
+  85% { opacity: 0.6; }
+  100% { transform: translate(0, 0); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qi-motes { display: none; }
+  .dt-rising-halo { animation: none; }
+}

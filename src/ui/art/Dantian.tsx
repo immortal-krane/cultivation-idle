@@ -270,3 +270,55 @@ function CoreSphere({ c, u, uid, radiance, origin }: { c: Pt; u: number; uid: st
     </>
   );
 }
+
+/**
+ * Below the immortal realms' crown of rings (DantianAura): a soft halo behind the head from
+ * Foundation Establishment on, a little brighter and wider with every realm and with the body's
+ * rank, gold once the body is of the Heaven rank. A player asked for "a halo behind them" while
+ * meditating; until now only an immortal had one.
+ */
+export function RisingHalo({ realm, bodyRank, head, u, uid }: { realm: number; bodyRank: number; head: Pt; u: number; uid: string }) {
+  if (realm < 2) return null;
+  const strength = Math.min(0.95, 0.3 + realm * 0.05 + bodyRank * 0.03);
+  const tone = bodyRank >= 5 ? 'gold' : 'jade';
+  // Its own falloff rather than the immortal halo's Glow: most of it sits behind the painted head,
+  // so the light has to carry out past the hair to be seen at all.
+  return (
+    <g className="dt-rising-halo" aria-hidden="true" style={{ transformOrigin: `${head.x}px ${head.y}px` }}>
+      <defs>
+        <radialGradient id={`${uid}-rise`}>
+          <stop offset="0" style={{ stopColor: `var(--${tone})`, stopOpacity: 0.7 * strength }} />
+          <stop offset="0.55" style={{ stopColor: `var(--${tone})`, stopOpacity: 0.45 * strength }} />
+          <stop offset="1" style={{ stopColor: `var(--${tone})`, stopOpacity: 0 }} />
+        </radialGradient>
+      </defs>
+      <circle cx={head.x} cy={head.y} r={(44 + realm * 2) * u} fill={`url(#${uid}-rise)`} />
+    </g>
+  );
+}
+
+/**
+ * While you meditate: motes of qi drawn in from the air around you to the dantian, in the colours
+ * of your root's elements, more of them in the higher realms and quicker the faster a lap goes.
+ * Drawn only with visual effects on and motion not reduced.
+ */
+export function QiMotes({ at: c, colors, count, lapSec, u }: { at: Pt; colors: string[]; count: number; lapSec: number; u: number }) {
+  const travel = Math.max(1.6, Math.min(4.5, lapSec * 0.6));
+  return (
+    <g className="qi-motes" aria-hidden="true">
+      {Array.from({ length: count }, (_, i) => {
+        // Spread round the body, the radius varied so they do not arrive as one ring.
+        const a = (i / count) * Math.PI * 2 + (i % 3) * 0.37;
+        const r = (110 + ((i * 37) % 60)) * u;
+        const style = {
+          '--dx': `${Math.cos(a) * r}px`,
+          '--dy': `${Math.sin(a) * r * 1.3}px`,
+          animationDuration: `${travel}s`,
+          animationDelay: `${-((i * travel) / count)}s`,
+          fill: colors[i % colors.length],
+        } as React.CSSProperties;
+        return <circle key={i} cx={c.x} cy={c.y} r={(i % 4 === 0 ? 4.5 : 3) * u} className="qi-mote" style={style} />;
+      })}
+    </g>
+  );
+}

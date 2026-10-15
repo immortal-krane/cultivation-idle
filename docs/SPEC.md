@@ -4155,6 +4155,28 @@ after becoming an immortal the more Daos you master the stronger you are (3000 D
 - **Save version 41**: the climb, the next body and the fused grade. Nobody is given ranks: an
   innate body stays (the Heaven rank), no body at all is a Mortal's, and catching up does the rest.
 
+### The Cultivation page, again (2026-10-15)
+
+- **Pills say what they do**: every pill on the page lists its qi, purity, stability, turbulence,
+  healing, effect and how long, lifespan and cures, at your efficacy now, and its toxicity; a pill
+  weakened by toxicity or resistance says how much (`ui/pillEffects.ts`). They were in a hover a
+  phone never has. Breakthrough pills show the odds each adds.
+- **Next breakthrough**: a fold before the last level with what the next realm asks (a Dao's level,
+  your own Dao), its odds as things stand, the realm's pill and whether a storm waits.
+- **The halo** (a player's ask): from Foundation a soft halo behind the meditating figure's head,
+  brighter and wider each realm and with the body's rank, gold from the Heaven rank
+  (`RisingHalo`); the immortal realms' crown of rings is unchanged.
+- **Qi drawn in** while meditating: motes in the colours of your root's elements drift in to the
+  dantian, more in the higher realms, quicker with a quicker lap (`QiMotes`). Off with visual
+  effects off or motion reduced. Other activities get theirs on their own pages.
+- **The cultivator's sheet moves to the Character page** (the owner's call): age and lifespan,
+  Dao Heart, toxicity and its fall, and the time records (from the Almanac). The Cultivation page
+  keeps only warnings: toxicity over its limit, a lifespan near its end. Active Effects shows only
+  when something is active.
+- **Fix**: screen effects drew over an open window (a burst's title across a dialog's text); they
+  now sit under it.
+- Kept, the owner's call: Levels 1-9 to Foundation, then Early to Peak.
+
 ### Players' asks, by page (2026-10-14)
 
 The schedule for the rest of the pass: what players asked for, under the page where it will be

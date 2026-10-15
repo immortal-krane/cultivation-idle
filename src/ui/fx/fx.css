@@ -1,9 +1,11 @@
 /* Screen-space effects. See docs/SPEC.md (M8) §4. */
+/* Under a dialog (layout.css, .modal-backdrop at 50), never over it: a burst drawn on top of an
+   open window wrote its title across the window's own text. */
 .fx-layer {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 70;
+  z-index: 49;
 }
 
 /* ── Flash ─────────────────────────────── */

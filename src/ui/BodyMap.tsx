@@ -7,7 +7,9 @@ import { useGame } from './useGame';
 import { sceneArt } from './art/gameArt';
 import { ART_SCALE, ART_VIEW, CHART, toArt, type Pt } from './bodyArt';
 import { dantianLook } from '../data/dantian';
-import { DantianAura, DantianCore } from './art/Dantian';
+import { DantianAura, DantianCore, QiMotes, RisingHalo } from './art/Dantian';
+import { currentRank } from '../engine/systems/ascent';
+import { ELEMENT_INFO } from '../data/roots';
 
 /** Smoothly extrapolates the engine's lap progress between 100 ms engine updates. */
 function useDisplayProgress(progress: number, lapSec: number, running: boolean): number {
@@ -138,6 +140,7 @@ export function BodyMap() {
           figure, so qi reads as coming off the body rather than being painted beside it. The
           shapes are sized to enclose every acupoint in data/cycles.ts — the points sit on this
           body, not beside it. */}
+      {look.rings === 0 && <RisingHalo realm={s.player.realm} bodyRank={currentRank(s)} head={head} u={k} uid={`${uid}-rh`} />}
       <DantianAura look={look} head={head} body={body} u={k} uid={`${uid}-dt`} />
       {art ? (
         <image href={art} x="0" y="0" width={CHART.width} height={CHART.height} className="bodymap-art" />
@@ -156,6 +159,15 @@ export function BodyMap() {
         </>
       )}
       <circle cx={dantian.x} cy={dantian.y} r={30 * k} className="dantian" fill={`url(#${uid}-dantian)`} style={{ transformOrigin: `${dantian.x}px ${dantian.y}px` }} />
+      {meditating && settings.visualEffects && !settings.reducedMotion && (
+        <QiMotes
+          at={dantian}
+          colors={s.player.root.elements.map((e) => ELEMENT_INFO[e.element].color)}
+          count={10 + Math.min(10, s.player.realm)}
+          lapSec={lapSeconds(s)}
+          u={k}
+        />
+      )}
 
       {segments}
 

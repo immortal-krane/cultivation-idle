@@ -1,6 +1,5 @@
 import { DAILY_TASKS, dailyReward } from '../../data/daily';
 import { ITEMS } from '../../data/items';
-import { REALMS } from '../../data/realms';
 import { almanacFor, SEASONS } from '../../data/time';
 import { effectiveLuck, luckLabel } from '../../engine/systems/luck';
 import { calendar, dailyTaskProgress, dayNightCultivation, seasonCultivation } from '../../engine/systems/time';
@@ -8,7 +7,6 @@ import { Bar, RealClock } from '../components';
 import { duration } from '../format';
 import { useGame } from '../useGame';
 
-const SESSION_START = Date.now();
 
 function untilLocalMidnight(now: number): number {
   const next = new Date(now);
@@ -113,25 +111,7 @@ export function AlmanacPanel() {
             </div>
           </section>
 
-          <section className="panel col">
-            <h3>Time Records</h3>
-            <div className="kv detail-3">
-              <span>This session</span>
-              <span>{duration((now - SESSION_START) / 1000)}</span>
-              <span>Time played (online)</span>
-              <span>{duration(s.time.onlineSec)}</span>
-              <span>Time in seclusion (offline)</span>
-              <span>{duration(s.time.offlineSec)}</span>
-              <span>Cultivator age</span>
-              <span>{s.player.ageYears.toFixed(1)} years</span>
-              {REALMS.filter((r) => s.time.realmSec[r.index] !== undefined).map((r) => (
-                <span key={r.id} style={{ display: 'contents' }}>
-                  <span>In {r.name}</span>
-                  <span>{duration(s.time.realmSec[r.index])}</span>
-                </span>
-              ))}
-            </div>
-          </section>
+          {/* Time records moved to the Character page, with the rest of the cultivator's sheet. */}
         </div>
       </div>
     </div>

@@ -2,8 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { PACES, RESONANCE_MAX, TURBULENCE_WARNING, type PaceId } from '../../data/cycles';
 import { ITEM_LIST, ITEMS } from '../../data/items';
 import { SKILL_ACTIONS } from '../../data/skills';
-import { MANUALS } from '../../data/manuals';
-import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmTitle, SOUL_STRENGTHS } from '../../data/realms';
+import { REALMS, realmTitle } from '../../data/realms';
 import { toxicityThreshold } from '../../engine/stats';
 import {
   acupointCost,
@@ -32,7 +31,6 @@ import {
 import { isBreakthroughOnly } from '../../engine/systems/inventory';
 import { skillLevel } from '../../engine/systems/skills';
 import { deathAge, effectiveLifespan } from '../../engine/systems/legacy';
-import { effectiveLuck } from '../../engine/systems/luck';
 import { estimateTribulation, tribulationNeeds } from '../../engine/systems/tribulation';
 import { ACUPOINTS, ASSAULT_DIVERT, MAJOR_ACUPOINTS } from '../../data/cycles';
 import { RealmEmblem } from '../art/Art';
@@ -46,6 +44,7 @@ import { inPersonBlocker } from '../../engine/systems/cultivation';
 import { GRAZE } from '../../engine/systems/tribulation';
 import { useSettings } from '../../platform/settings';
 import { StatsAsk } from '../StatsField';
+import { pillEffects } from '../pillEffects';
 import './cultivation.css';
 
 const PHASE_INFO = {
@@ -96,10 +95,10 @@ export function CultivationPage({ onStorm }: { onStorm?: () => void }) {
         <BasePanel />
         <EffectsPanel />
         <PillsPanel />
-        {isLastStage(s) && s.circulation.phase === 'stabilize' && <BreakthroughPanel onStorm={onStorm} />}
+        {isLastStage(s) && s.circulation.phase === 'stabilize' ? <BreakthroughPanel onStorm={onStorm} /> : <NextBreakthrough />}
         <BreakthroughRecordPanel />
         <AscensionPanel />
-        <CultivatorPanel />
+        <BodyWarnings />
       </div>
     </div>
   );
@@ -402,6 +401,7 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
             <label key={id} className="row" style={{ cursor: 'pointer' }}>
               <input type="checkbox" checked={active.includes(id)} onChange={() => toggle(id)} />
               {ITEMS[id].icon} {ITEMS[id].name} <span className="faint">×{s.bank[id]}</span>
+              <span className="jade text-sm">+{pct(ITEMS[id].pill!.breakthroughBonus ?? 0)}</span>
             </label>
           ))}
         </div>
@@ -547,82 +547,92 @@ function AscensionPanel() {
   );
 }
 
-function CultivatorPanel() {
+/**
+ * What needs saying while you cultivate, and only then: toxicity over its limit, and a lifespan
+ * near its end. The rest of the cultivator's sheet (age, Dao Heart, luck, grades) lives on the
+ * Character page.
+ */
+function BodyWarnings() {
   const game = useGame();
   const s = game.state;
   const p = s.player;
   const mods = game.mods();
-  const grade = (list: { id: string; name: string }[], id: string | null) => list.find((g) => g.id === id)?.name;
-
+  const lifespan = effectiveLifespan(s, mods);
+  const overTox = p.toxicity > toxicityThreshold(mods);
+  const ageing = p.ageYears > lifespan * 0.85;
+  if (!overTox && !ageing) return null;
   return (
-    <>
-    <section className="panel col detail-2">
-      <h3>Cultivator</h3>
-      <div className="kv">
-        <span>Main method</span>
-        <span>{MANUALS[p.manual].name}</span>
-        <span>Age / Lifespan</span>
-        <span className={p.ageYears > effectiveLifespan(s, mods) * 0.85 ? 'danger-text' : ''} title={`This life ends at ${Math.floor(deathAge(s, mods))} years`}>
-          {Math.floor(p.ageYears)} / {Math.floor(effectiveLifespan(s, mods))}
-        </span>
-        <span>Dao Heart</span>
-        <span>{Math.round(p.daoHeart)}</span>
-        <span>Luck</span>
-        <span>{Math.round(effectiveLuck(s, mods))}</span>
-        <span>Pill toxicity</span>
-        <span className={p.toxicity > toxicityThreshold(mods) ? 'danger-text' : ''}>
-          {p.toxicity.toFixed(1)} / {toxicityThreshold(mods)}
-        </span>
-        {p.foundationGrade && (
-          <>
-            <span>Foundation</span>
-            <span className="gold">{grade([...FOUNDATION_GRADES], p.foundationGrade)}</span>
-          </>
-        )}
-        {p.coreGrade && (
-          <>
-            <span>Golden Core</span>
-            <span className="gold">{grade(CORE_GRADES, p.coreGrade)}</span>
-          </>
-        )}
-        {p.soulStrength && (
-          <>
-            <span>Nascent Soul</span>
-            <span className="gold">{grade(SOUL_STRENGTHS, p.soulStrength)}</span>
-          </>
-        )}
-        {p.lightningRefinement > 0 && (
-          <>
-            <span>Lightning Refinement</span>
-            <span>×{p.lightningRefinement}</span>
-          </>
-        )}
-      </div>
-      {p.toxicity >= 1 && (
-        <div className="faint text-xs">
-          Pill toxicity falls by about {Math.round(TOXICITY_DECAY_PER_SEC * 3600)} an hour on its own, meditating or not. Every pill adds to it, the
-          ones auto-heal takes in a fight too; over the limit, pills work less well, and auto-heal holds off until it falls.
+    <section className="panel col">
+      {overTox && (
+        <div className="warning-text text-sm">
+          Pill toxicity {p.toxicity.toFixed(0)} is over your limit of {toxicityThreshold(mods)}: pills work less well and breakthroughs suffer. It falls by about{' '}
+          {Math.round(TOXICITY_DECAY_PER_SEC * 3600)} an hour on its own.
         </div>
       )}
-    </section>
-    {p.ageYears > effectiveLifespan(s, mods) && (
-      <section className="panel col">
+      {ageing && p.ageYears <= lifespan && (
+        <div className="warning-text text-sm">
+          You are {Math.floor(p.ageYears)} of a {Math.floor(lifespan)}-year lifespan. Break through, or take longevity pills, before it runs out.
+        </div>
+      )}
+      {p.ageYears > lifespan && (
         <div className="danger-text">
           Your lifespan is exhausted. Cultivation is halved, and this life ends at {Math.floor(deathAge(s, mods))} years. Break through, take longevity pills, or choose reincarnation.
         </div>
-      </section>
-    )}
-    </>
+      )}
+    </section>
+  );
+}
+
+/**
+ * Before the last level: what the next breakthrough will ask, and the odds as things stand, so it
+ * can be prepared for (a Dao to raise, your own Dao, pills to brew, a storm to ward against).
+ */
+function NextBreakthrough() {
+  const game = useGame();
+  const s = game.state;
+  const next = REALMS[s.player.realm + 1];
+  if (!next || !nextRealmAvailable(s)) return null;
+  const preview = breakthroughChance(game, []);
+  const asks = preview.requirements.filter((r) => !r.label.startsWith('Base fully stabilized'));
+  return (
+    <details className="panel venue">
+      <summary>
+        <span className="venue-title">Next breakthrough: {next.name}</span>
+        <span className="faint text-xs">
+          {pct(preview.chance)} as things stand{next.tribulation ? ` · ⚡ ${next.tribulation.bolts} bolts` : ''}
+        </span>
+      </summary>
+      <div className="col stack-2">
+        <div className="faint text-sm">It opens at the peak of this realm, once the base is fully stabilized.</div>
+        {asks.length > 0 && (
+          <ul className="req-list">
+            {asks.map((r) => (
+              <li key={r.label} className={r.met ? 'met' : ''}>
+                {r.label}
+              </li>
+            ))}
+          </ul>
+        )}
+        <RealmPillHint target={next.index} />
+        {next.tribulation && (
+          <div className="warning-text text-sm">
+            A heavenly tribulation waits: {next.tribulation.bolts} bolts{next.tribulation.heartDemon ? ' and a heart demon' : ''}. Warding talismans, tribulation
+            resistance and healing pills are what carry you through it.
+          </div>
+        )}
+      </div>
+    </details>
   );
 }
 
 function EffectsPanel() {
   const game = useGame();
   const buffs = game.state.buffs;
+  // Nothing active, nothing shown: an empty panel was a line of page to scroll past.
+  if (!buffs.length) return null;
   return (
     <section className="panel col">
       <h3>Active Effects</h3>
-      {buffs.length === 0 && <div className="faint">None</div>}
       {buffs.map((b) => (
         <div key={b.id} className="col" style={{ gap: 2 }}>
           <div className="spread">
@@ -653,10 +663,19 @@ function PillsPanel() {
       </summary>
       <div className="col stack-2">
         {pills.length === 0 && <div className="faint">Refine pills with Alchemy to support your cultivation.</div>}
-        {pills.map((id) => (
-          <div key={id} className="spread">
-            <span title={ITEMS[id].description}>
-              {ITEMS[id].icon} {ITEMS[id].name} <span className="faint">×{s.bank[id]}</span>
+        {pills.map((id) => {
+          const fx = pillEffects(game, id);
+          return (
+          <div key={id} className="spread wrap" style={{ alignItems: 'flex-start' }}>
+            <span className="col" style={{ gap: 2, flex: '1 1 220px' }}>
+              <span>
+                {ITEMS[id].icon} {ITEMS[id].name} <span className="faint">×{s.bank[id]}</span>
+              </span>
+              <span className="muted text-xs">{fx.lines.join(' · ')}</span>
+              <span className="faint text-xs">
+                Toxicity +{fx.toxicity}
+                {fx.efficacy < 0.995 && <span className="warning-text"> · works at {Math.round(fx.efficacy * 100)}% now (toxicity or resistance)</span>}
+              </span>
             </span>
             <span className="row" style={{ gap: 6 }}>
               <button className="small" onClick={() => game.usePill(id)}>
@@ -669,7 +688,8 @@ function PillsPanel() {
               )}
             </span>
           </div>
-        ))}
+          );
+        })}
       </div>
     </details>
   );
