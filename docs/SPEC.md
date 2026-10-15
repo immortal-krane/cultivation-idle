@@ -4177,6 +4177,17 @@ after becoming an immortal the more Daos you master the stronger you are (3000 D
   now sit under it.
 - Kept, the owner's call: Levels 1-9 to Foundation, then Early to Peak.
 
+### The auction house past Great Ascension (2026-10-15)
+
+A player saw "the exact same 6 items" twenty auctions running: the lot list ended at Great
+Ascension (2 lots there, 4 at Void Refinement, 8 at Spirit Severing, none at all from Earth
+Immortal). Every realm now has twelve or more: the immortal materials and beast cores of each band,
+each band's ascension pills, robes and charms, tribulation, longevity, insight and peach pills,
+formation discs, the Azure Dragon egg, mid-ranked treasures carried later, a few early pills, and
+each realm's own breakthrough pill at the realm that reaches for it (`economy.test.ts` holds the
+count). An item lot's opening bid now climbs with how far into its own band you are, not with every
+realm since the first, which priced a late band's goods at a hundred times their worth.
+
 ### Players' asks, by page (2026-10-14)
 
 The schedule for the rest of the pass: what players asked for, under the page where it will be

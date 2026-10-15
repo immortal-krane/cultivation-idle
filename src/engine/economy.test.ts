@@ -29,6 +29,18 @@ describe('no buy-and-sell loop', () => {
   });
 });
 
+describe('the auction house at every realm', () => {
+  it('has a full board to draw from, and every lot is something that exists', async () => {
+    const { TREASURE_BY_ID } = await import('../data/treasures');
+    for (const l of LOTS) expect(l.kind === 'item' ? ITEMS[l.id] : TREASURE_BY_ID[l.id], l.id).toBeDefined();
+    // It once ended at Great Ascension: a player there saw the same few lots every time, and an
+    // immortal an empty hall.
+    for (let realm = 1; realm <= 17; realm++) {
+      expect(LOTS.filter((l) => realm >= l.minRealm && realm <= l.maxRealm).length, `realm ${realm}`).toBeGreaterThanOrEqual(12);
+    }
+  });
+});
+
 describe('no bargain that sells back at a profit', () => {
   it('an opportunity that sells goods for stones charges more than they fetch', async () => {
     const { OPPORTUNITIES } = await import('../data/opportunities');

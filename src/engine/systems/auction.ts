@@ -59,7 +59,11 @@ function openingBid(state: GameState, def: LotDef): number {
     return treasureOpeningBid(t?.potency ?? 20, state.player.realm);
   }
   const price = ITEMS[def.id]?.sellPrice ?? 10;
-  return Math.max(50, Math.round(price * def.qty * def.openMult * Math.pow(1.35, state.player.realm)));
+  // Dearer the further into its band you are, not the further into the game: a late band's goods
+  // are already priced for their realm, and counting every realm from the first again made an
+  // immortal's lot cost a hundred times what it was worth.
+  const into = Math.max(0, state.player.realm - def.minRealm);
+  return Math.max(50, Math.round(price * def.qty * def.openMult * Math.pow(1.35, into)));
 }
 
 function buildLot(state: GameState, def: LotDef, uid: number): AuctionLotState {
