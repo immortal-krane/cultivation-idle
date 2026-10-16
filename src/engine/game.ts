@@ -26,7 +26,7 @@ import { attemptBreach, cancelAssault, startAssault, startRefine, cancelRefine }
 import { dismissOpportunity, expireOpportunities, resolveOpportunity, tickOpportunities, type OpportunityResult } from './systems/opportunities';
 import { abandonBody, attemptTrial, beginForging, canTemper, focusOwnBody, fuseBodies, setNextBody, tickTempering } from './systems/physique';
 import { attemptAscent, chooseAscent, CORE_BODY } from './systems/ascent';
-import { equipItem, readManual, sellItem, setTalismanSlot, unequipSlot, useItem } from './systems/inventory';
+import { eatUntilFull, equipItem, readManual, rememberGear, sellItem, setTalismanSlot, unequipSlot, useItem, wearPathGear } from './systems/inventory';
 import type { FireMode } from '../data/crafting';
 import type { ToolKind } from '../data/types';
 import { equipTool, setFireMode, unequipTool } from './systems/crafting';
@@ -1609,12 +1609,21 @@ export class Game implements GameContext {
   equip(itemId: string): void {
     equipItem(this, itemId);
     awakenByWeapon(this, itemId);
+    rememberGear(this.state);
     this.commit();
   }
 
   unequip(slot: EquipSlot): void {
     unequipSlot(this, slot);
+    rememberGear(this.state);
     this.commit();
+  }
+
+  /** Eat a food until vitality is full. */
+  eatUntilFull(itemId: string): number {
+    const n = eatUntilFull(this, itemId);
+    this.commit();
+    return n;
   }
 
   sell(itemId: string, qty: number): void {
@@ -1663,7 +1672,10 @@ export class Game implements GameContext {
     if (p.activePath === path || !isPathAwakened(this.state, path)) return;
     // Put down the belt you were using, and pick up the one you left on this path.
     p.loadouts[p.activePath] = [...p.loadout];
+    rememberGear(this.state);
     p.activePath = path;
+    // And the gear you last wore on it, if you still have it.
+    if (wearPathGear(this, path)) this.log(`You change into the gear you fight with on ${PATHS[path].name}.`, 'info');
     const saved = p.loadouts[path] ?? [];
     p.loadout = p.loadout.map((_, i) => {
       const id = saved[i] ?? null;

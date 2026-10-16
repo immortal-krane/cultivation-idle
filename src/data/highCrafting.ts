@@ -82,8 +82,12 @@ const round3 = (n: number) => {
   return Math.round(n / mag) * mag;
 };
 
-/** Worth, for the sell price and for nothing else — none of this is ever on a market shelf. */
-const worthOf = (realm: number) => round3(20_000 * Math.pow(3.1, realm - 9));
+/**
+ * Worth, for the sell price and for nothing else — none of this is ever on a market shelf. Below
+ * realm 9 it climbs from the realm-3 gear's price (5,200) to realm 9's, rather than following the
+ * immortal curve down to a Nascent Soul robe worth seventy stones.
+ */
+const worthOf = (realm: number) => (realm < 9 ? round3(5_200 * Math.pow(20_000 / 5_200, (realm - 3) / 6)) : round3(20_000 * Math.pow(3.1, realm - 9)));
 
 
 const mod = (key: ModifierKey, value: number) => ({ key, value });

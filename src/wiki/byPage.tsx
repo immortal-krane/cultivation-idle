@@ -22,6 +22,7 @@ import { SECT_RANKS, SECTS } from '../data/sects';
 import { SKILL_ORDER, SKILLS } from '../data/skills';
 import { STAKES, STELE_TIERS } from '../data/stele';
 import { TITLES, titleTier } from '../data/titles';
+import { EQUIP_SETS } from '../data/equipSets';
 import { BURN_FLOOR_YEARS, LIFE_BURNS } from '../data/lifespan';
 import { UNLOCK_BY_KEY, type PageKey } from '../data/unlocks';
 import { WORLD_BOSSES } from '../data/worldBosses';
@@ -489,6 +490,39 @@ export function DomainGuide() {
           button, and a pedlar takes it from the ring anywhere for half the price. Export your save from Settings now and then if you play without an
           account.
         </p>
+        <p>
+          An item&rsquo;s grades share one slot; choose the grade inside it. A piece of gear shows what wearing it would change
+          against what you wear now. Pills that add up (qi, purity, stability, lifespan) can be taken several at once, stopping
+          before toxicity goes over your limit, and food can be eaten until you are full. Each combat path remembers the gear
+          you last wore on it and puts it back on when you take the path up again.
+        </p>
+        <p>
+          <strong>Equipment sets.</strong> Every tier of gear is a set: a weapon of any style, the robe and the charm made for
+          the same realm. Two pieces worn together give a bonus, all three give a second one on top, and any grade counts.
+        </p>
+        <Scroll label="Equipment sets">
+          <table>
+            <caption>The {EQUIP_SETS.length} equipment sets</caption>
+            <thead>
+              <tr>
+                <th scope="col">Set</th>
+                <th scope="col">Realm</th>
+                <th scope="col">Two pieces</th>
+                <th scope="col">All three, as well</th>
+              </tr>
+            </thead>
+            <tbody>
+              {EQUIP_SETS.map((set) => (
+                <tr key={set.id}>
+                  <th scope="row">{set.name}</th>
+                  <td>{realmTitle(set.realm)}</td>
+                  <td>{set.two.map((m) => describeModifier(m.key, m.value)).join(', ')}</td>
+                  <td>{set.three.map((m) => describeModifier(m.key, m.value)).join(', ')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scroll>
       </PageSection>
     </>
   );

@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 46;
+export const SAVE_VERSION = 47;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -476,6 +476,8 @@ export interface PlayerState {
    * your mind is not a re-equipping chore.
    */
   loadouts: Record<PathId, (string | null)[]>;
+  /** The gear last worn on each path, put back on when you take the path up again. */
+  gearByPath: Partial<Record<PathId, Record<EquipSlot, string | null>>>;
   activePath: PathId;
   /** World time at which this life began (age counts from here). */
   bornWorldSec: number;
@@ -1043,6 +1045,7 @@ export function createInitialState(seed: number, now: number): GameState {
       deviations: 0,
       learnedTechniques: [],
       loadout: [null, null, null, null],
+      gearByPath: {},
       loadouts: {
         jian: [null, null, null, null],
         dao: [null, null, null, null],

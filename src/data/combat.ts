@@ -619,7 +619,7 @@ const monsters: MonsterDef[] = [
     id: 'abyssalLeviathan', name: 'Abyssal Leviathan', icon: '🐋', realm: 4, stage: 0,
     hp: 400000, attack: 1400, accuracy: 3200, evasion: 2300, defense: 600, attackIntervalSec: 3.2, element: 'water', damageType: 'physical',
     pathXp: 40000, spiritStones: [12000, 20000],
-    loot: [{ itemId: 'beast_core_4', min: 2, max: 3, chance: 1 }, { itemId: 'leviathan_scale_robe', min: 1, max: 1, chance: 0.1 }, { itemId: 'manual_mountain_sea', min: 1, max: 1, chance: 0.08 }],
+    loot: [{ itemId: 'beast_core_4', min: 2, max: 3, chance: 1 }, { itemId: 'leviathan_scale_robe', min: 1, max: 1, chance: 0.1 }, { itemId: 'sea_sovereign_pearl', min: 1, max: 1, chance: 0.08 }, { itemId: 'manual_mountain_sea', min: 1, max: 1, chance: 0.08 }],
     description: 'Boss. A Nascent Soul sea sovereign. Only the prepared return.',
   },
   // Valley of Wailing Souls

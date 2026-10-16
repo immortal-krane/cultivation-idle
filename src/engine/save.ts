@@ -42,6 +42,11 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 46 -> 47: gear remembered per path (the Storage Ring pass). Nothing is remembered yet.
+  46: (raw) => {
+    if (raw.player) raw.player.gearByPath ??= {};
+    return raw;
+  },
   // 45 -> 46: lifespans rescaled to about a hundred years a realm (data/realms.ts), from millions.
   // Nobody is brought suddenly near the end: a life left with fewer than thirty years past its age
   // under the new lifespan is given them, as years already won.

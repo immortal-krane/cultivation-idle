@@ -2,8 +2,11 @@ import { useState } from 'react';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import type { EquipSlot, ItemCategory } from '../../data/types';
-import { MAX_REFINEMENT, REFINE_BONUS_PER_LEVEL, REFINE_DROP_FROM, refineCost } from '../../data/crafting';
-import { alreadyKnows, isBreakthroughOnly } from '../../engine/systems/inventory';
+import { EQUIP_GRADES, MAX_REFINEMENT, PILL_GRADES, REFINE_BONUS_PER_LEVEL, REFINE_DROP_FROM, refineCost } from '../../data/crafting';
+import { alreadyKnows, isBreakthroughOnly, usesStack } from '../../engine/systems/inventory';
+import { compareEquip, setBonus, setCounts, setOf } from '../../engine/systems/equipSets';
+import type { EquipSetDef } from '../../data/equipSets';
+import { describeModifier } from '../format';
 import { isJunk, junkForSale, pedlarPays } from '../../engine/systems/settlement';
 import { inSeclusion } from '../../engine/systems/seclusion';
 import { canRefine, refineChance, refinementMult } from '../../engine/systems/refinement';
@@ -50,6 +53,29 @@ function savedSort(): SortKey {
   } catch {
     return 'kind';
   }
+}
+
+const byName = (a: string, b: string) => ITEMS[a].name.localeCompare(ITEMS[b].name);
+const itemOrder: Record<Exclude<SortKey, 'count'>, (a: string, b: string) => number> = {
+  kind: (a, b) => ITEMS[a].category.localeCompare(ITEMS[b].category) || byName(a, b),
+  worth: (a, b) => ITEMS[b].sellPrice - ITEMS[a].sellPrice || byName(a, b),
+  // Gear by the realm it needs; everything else after it, by worth, which climbs with the realm too.
+  realm: (a, b) => (ITEMS[b].equip?.realmReq ?? -1) - (ITEMS[a].equip?.realmReq ?? -1) || ITEMS[b].sellPrice - ITEMS[a].sellPrice || byName(a, b),
+  name: byName,
+};
+
+/** The plain item a graded one is a grade of. */
+const baseOf = (id: string) => ITEMS[id]?.baseId ?? id;
+const GRADES = [...PILL_GRADES, ...EQUIP_GRADES];
+/** Where a grade sits, lowest first, for pills and gear alike. */
+function gradeIndex(id: string): number {
+  const g = ITEMS[id]?.grade;
+  const list = ITEMS[id]?.pill ? PILL_GRADES : EQUIP_GRADES;
+  const i = list.findIndex((x) => x.id === g);
+  return i < 0 ? 0 : i;
+}
+function gradeName(id: string): string {
+  return GRADES.find((x) => x.id === ITEMS[id]?.grade)?.name ?? '';
 }
 
 const SLOTS: { id: EquipSlot; label: string }[] = [
@@ -103,18 +129,23 @@ export function BankPage() {
       // Private windows refuse storage; the order just is not remembered.
     }
   };
-  const byName = (a: string, b: string) => ITEMS[a].name.localeCompare(ITEMS[b].name);
-  const order: Record<SortKey, (a: string, b: string) => number> = {
-    kind: (a, b) => ITEMS[a].category.localeCompare(ITEMS[b].category) || byName(a, b),
-    worth: (a, b) => ITEMS[b].sellPrice - ITEMS[a].sellPrice || byName(a, b),
-    // Gear by the realm it needs; everything else after it, by worth, which climbs with the realm too.
-    realm: (a, b) => (ITEMS[b].equip?.realmReq ?? -1) - (ITEMS[a].equip?.realmReq ?? -1) || ITEMS[b].sellPrice - ITEMS[a].sellPrice || byName(a, b),
-    count: (a, b) => s.bank[b] - s.bank[a] || byName(a, b),
-    name: byName,
-  };
+  const [grade, setGrade] = useState<string | null>(null);
 
-  const ids = Object.keys(s.bank)
-    .filter((id) => ITEMS[id])
+  // One slot per item, whatever its grades (a player's ask: a quarter of the clutter). The slot's
+  // stand-in is the base item, so it sorts and searches by the plain name.
+  const groups = new Map<string, string[]>();
+  for (const id of Object.keys(s.bank)) {
+    if (!ITEMS[id] || !(s.bank[id] > 0)) continue;
+    const base = baseOf(id);
+    groups.set(base, [...(groups.get(base) ?? []), id]);
+  }
+  for (const list of groups.values()) list.sort((a, b) => gradeIndex(a) - gradeIndex(b));
+  const groupCount = (base: string) => (groups.get(base) ?? []).reduce((n, id) => n + s.bank[id], 0);
+  const order: Record<SortKey, (a: string, b: string) => number> = {
+    ...itemOrder,
+    count: (a, b) => groupCount(b) - groupCount(a) || itemOrder.name(a, b),
+  };
+  const ids = [...groups.keys()]
     .filter((id) => {
       const cat = ITEMS[id].category;
       if (filter === 'all') return true;
@@ -124,7 +155,10 @@ export function BankPage() {
     .filter((id) => ITEMS[id].name.toLowerCase().includes(search.toLowerCase()))
     .sort(order[sort]);
 
-  const sel = selected && s.bank[selected] ? ITEMS[selected] : null;
+  // The selected slot, and the grade chosen within it: the best held unless another was picked.
+  const held = selected ? (groups.get(selected) ?? []) : [];
+  const selId = held.includes(grade ?? '') ? grade! : held[held.length - 1];
+  const sel = selId ? ITEMS[selId] : null;
   // A storage ring is a bag, not a shopfront. Say so here rather than letting the button do nothing.
   const totalValue = Object.entries(s.bank).reduce((sum, [id, q]) => sum + (ITEMS[id]?.sellPrice ?? 0) * q, 0);
   const mismatch = weaponMismatch(s);
@@ -176,6 +210,8 @@ export function BankPage() {
         })}
       </section>
 
+      <WornSets />
+
       <JunkPedlar />
 
       <div className="tabs">
@@ -190,15 +226,31 @@ export function BankPage() {
         <div className="bank-grid">
           {ids.length === 0 && <div className="faint">Nothing here yet.</div>}
           {ids.map((id) => {
+            const grades = groups.get(id) ?? [];
             const known = alreadyKnows(s, id);
-            const junk = !known && s.junk.includes(id);
-            const label = known ? `${ITEMS[id].name}, already comprehended` : junk ? `${ITEMS[id].name}, marked as junk` : ITEMS[id].name;
+            const junk = !known && grades.every((g) => s.junk.includes(g));
+            const several = grades.length > 1 ? `, in ${grades.length} grades` : '';
+            const label = known ? `${ITEMS[id].name}, already comprehended` : junk ? `${ITEMS[id].name}, marked as junk` : `${ITEMS[id].name}${several}`;
             return (
-              <button key={id} className={`bank-slot ${selected === id ? 'active' : ''}`} onClick={() => setSelected(id)} title={label} aria-label={label}>
+              <button
+                key={id}
+                className={`bank-slot ${selected === id ? 'active' : ''}`}
+                onClick={() => {
+                  setSelected(id);
+                  setGrade(null);
+                }}
+                title={label}
+                aria-label={label}
+              >
                 <span className="bank-icon">{ITEMS[id].icon}</span>
                 {known && <span className="bank-known" aria-hidden="true">✓</span>}
                 {junk && <span className="bank-known" aria-hidden="true">🗑</span>}
-                <span className="bank-qty">{fmt(s.bank[id], 0)}</span>
+                {grades.length > 1 && (
+                  <span className="bank-grades" aria-hidden="true">
+                    {grades.length}
+                  </span>
+                )}
+                <span className="bank-qty">{fmt(groupCount(id), 0)}</span>
               </button>
             );
           })}
@@ -215,12 +267,23 @@ export function BankPage() {
                   <span className="tag">{sel.category}</span>
                 </div>
               </div>
+              {held.length > 1 && (
+                <div className="row wrap" role="group" aria-label="Grade" style={{ gap: 4 }}>
+                  {held.map((id) => (
+                    <button key={id} className={`small ${id === selId ? 'active' : ''}`} aria-pressed={id === selId} onClick={() => setGrade(id)}>
+                      {gradeName(id) || 'Plain'} ×{fmt(s.bank[id], 0)}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="muted">{sel.description}</div>
               {sel.equip && (
                 <>
                   <ModifierList modifiers={sel.equip.modifiers} />
                   {sel.equip.attackSpeedSec && <span className="faint">Attack speed {sel.equip.attackSpeedSec}s</span>}
                   <span className={s.player.realm < sel.equip.realmReq ? 'danger-text' : 'faint'}>Requires {realmTitle(sel.equip.realmReq)}</span>
+                  <Comparison itemId={sel.id} />
+                  {setOf(sel.id) && <SetCard set={setOf(sel.id)!} worn={setCounts(s.equipment).get(setOf(sel.id)!) ?? 0} />}
                 </>
               )}
               {sel.pill?.buff && (
@@ -257,6 +320,23 @@ export function BankPage() {
                 {((sel.pill && !isBreakthroughOnly(sel.pill)) || sel.food || sel.talisman?.buff) && (
                   <button className="primary" onClick={() => game.usePill(sel.id)}>
                     Use
+                  </button>
+                )}
+                {/* Several at once, only where they add up: a buff only refreshes. */}
+                {usesStack(sel.id) === 'pill' && s.bank[sel.id] >= 2 &&
+                  [5, 10].filter((n) => s.bank[sel.id] >= n).map((n) => (
+                    <button key={n} className="small" onClick={() => game.usePills(sel.id, n)} title="One after another, stopping before toxicity goes over your limit">
+                      Use {n}
+                    </button>
+                  ))}
+                {usesStack(sel.id) === 'pill' && s.bank[sel.id] >= 2 && (
+                  <button className="small" onClick={() => game.usePills(sel.id, s.bank[sel.id])} title="As many as your toxicity allows">
+                    Use as many as is safe
+                  </button>
+                )}
+                {usesStack(sel.id) === 'food' && s.bank[sel.id] >= 2 && (
+                  <button className="small" onClick={() => game.eatUntilFull(sel.id)}>
+                    Eat until full
                   </button>
                 )}
                 {sel.teaches &&
@@ -318,5 +398,65 @@ function JunkPedlar() {
         Sell to a pedlar for 💠 {fmt(pays)}
       </ConfirmButton>
     </section>
+  );
+}
+
+/** A set and what it gives, with the bonus you have now marked. */
+function SetCard({ set, worn }: { set: EquipSetDef; worn: number }) {
+  return (
+    <div className="col" style={{ gap: 2, borderTop: '1px solid var(--border)', paddingTop: 6 }}>
+      <span className="text-sm">
+        <span className="gold">{set.name} set</span> <span className="faint">· {worn} of 3 worn · {realmTitle(set.realm)}</span>
+      </span>
+      <span className="faint text-xs">{set.theme} A weapon of any style, the robe and the charm of this tier; any grade counts.</span>
+      <span className={worn >= 2 ? 'jade text-xs' : 'muted text-xs'}>Two pieces: {set.two.map((x) => describeModifier(x.key, x.value)).join(', ')}</span>
+      <span className={worn >= 3 ? 'jade text-xs' : 'muted text-xs'}>All three, as well: {set.three.map((x) => describeModifier(x.key, x.value)).join(', ')}</span>
+    </div>
+  );
+}
+
+/** The sets you are wearing two or more pieces of. */
+function WornSets() {
+  const game = useGame();
+  const counts = [...setCounts(game.state.equipment)].filter(([, n]) => n >= 2);
+  if (!counts.length) return null;
+  return (
+    <section className="panel col mb-4" style={{ gap: 4 }}>
+      {counts.map(([set, n]) => (
+        <span key={set.id} className="text-sm">
+          <span className="gold">{set.name} set</span> <span className="faint">({n} of 3)</span>:{' '}
+          <span className="jade">{setBonus(set, n).map((x) => describeModifier(x.key, x.value)).join(', ')}</span>
+          {n < 3 && <span className="faint text-xs"> · the third piece adds {set.three.map((x) => describeModifier(x.key, x.value)).join(', ')}</span>}
+        </span>
+      ))}
+    </section>
+  );
+}
+
+/** What wearing this piece would change, against what is in its slot now, sets and runes counted. */
+function Comparison({ itemId }: { itemId: string }) {
+  const game = useGame();
+  const s = game.state;
+  const slot = ITEMS[itemId].equip!.slot;
+  const cmp = compareEquip(s, itemId);
+  if (!cmp) return null;
+  const current = s.equipment[slot];
+  return (
+    <div className="col" style={{ gap: 2, borderTop: '1px solid var(--border)', paddingTop: 6 }}>
+      <span className="muted text-sm">{current ? `Worn instead of your ${ITEMS[current].name}:` : 'Worn in your empty slot:'}</span>
+      {cmp.changes.length === 0 ? (
+        <span className="faint text-xs">No change.</span>
+      ) : (
+        <ul className="mod-list">
+          {cmp.changes.map((c) => (
+            <li key={c.key} className={c.value < 0 ? 'danger-text' : 'jade'}>
+              {describeModifier(c.key, c.value)}
+            </li>
+          ))}
+        </ul>
+      )}
+      {cmp.joins && cmp.joins.pieces >= 2 && <span className="jade text-xs">{cmp.joins.pieces >= 3 ? 'Completes' : 'Starts'} the {cmp.joins.set.name} set ({cmp.joins.pieces} of 3).</span>}
+      {cmp.breaks && <span className="warning-text text-xs">Takes a piece from the {cmp.breaks.set.name} set ({cmp.breaks.pieces} of 3 left).</span>}
+    </div>
   );
 }

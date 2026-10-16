@@ -4261,6 +4261,28 @@ then, and the eight gates. Thirteen realms had nothing to do here.
   and the button could not be watched together), on the Cultivation and Meridians pages.
 - Save version 43.
 
+### The Storage Ring (2026-10-16)
+
+- **Equipment sets** (data/equipSets.ts, systems/equipSets.ts): every tier of gear is a set, a
+  weapon of any of the seven styles, the robe and the charm of the same realm: Wandering Disciple,
+  Azure Cloud, Ember and Thunder, Star and Sea, then one per forged tier (Soulforged to Origin).
+  Two pieces give a bonus, all three a second on top; any grade counts. Bonuses are percentages,
+  rising gently with the tier (max vitality, attack, and a theme: crit, speed, insight, lifespan).
+  The realm-3 tier had no charm, so it gained the **Sea Sovereign Pearl** (forged at 62, or from the
+  Abyssal Leviathan). Ember and Thunder carries no tribulation resistance: with it, Core Formation's
+  tribulation on realm gear alone rose past the odds `tribulation.test.ts` holds.
+- **Compare** (`compareEquip`): a selected piece shows what changes against what is worn, the
+  slot's runes and sets counted, and whether it starts, completes or breaks a set.
+- **Grades in one slot**: an item's grades share one slot in the ring, with a grade picker inside.
+- **Gear per path** (`player.gearByPath`, save 47): equipping or unequipping remembers the gear for
+  the active path; taking a path up again puts its gear back on, piece by piece, where it is still
+  in the ring and the realm allows it.
+- **Several at once**: pills whose effects add up (qi, purity, stability, lifespan, root purity)
+  can be taken 5, 10, or as many as toxicity allows; food can be eaten until full. Healing pills and
+  buffs are left out, since they stop at full or only refresh.
+- **Fix**: the forged mortal tiers sold below the realm-3 gear (a Soulforged Robe for 70 stones);
+  they now climb from 5,200 to realm 9's 20,000.
+
 ### Soul cultivation, the plan (approved 2026-10-16, not built)
 
 The owner's plan from Discord, made concrete. Approved as written on 2026-10-16: strength sets
@@ -4368,7 +4390,7 @@ done, in sidebar order. Each is weighed when its page comes up, not promised as 
   they fall; **crafting puppets** in the Puppet Workshop; **expanding the grounds** for stones, a
   cost that starts small and climbs into the millions, so every room can go a level higher
   (Zacksterkills: "sitting on hundreds of millions of spirit stones with not much to spend it on").
-- **Storage Ring**: equipment sets (a set's pieces worn together give more).
+- **Storage Ring** (done 2026-10-16): equipment sets (a set's pieces worn together give more).
 - **Techniques**: the owner's own plan: the Three Pure Ones' technique, the Eight Sages' and other
   unique ones.
 - **The World**: monster and demon invasions, and enemies from the outer world.

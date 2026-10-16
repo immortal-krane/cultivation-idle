@@ -5,7 +5,7 @@ import { LONGEVITY_DIMINISH } from '../../data/legacy';
 import { MANUALS } from '../../data/manuals';
 import { ACQUIRED_BY_ID } from '../../data/physiques';
 import { realmTitle } from '../../data/realms';
-import type { EquipSlot, PillEffect } from '../../data/types';
+import type { EquipSlot, PathId, PillEffect } from '../../data/types';
 import type { GameContext, GameState } from '../state';
 import { pillEfficacy, playerStats } from '../stats';
 import { addCultivatedQi, addStability, purityCap } from './circulation';
@@ -284,4 +284,62 @@ export function readManual(g: GameContext, itemId: string): void {
   list.push(id);
   if (kind === 'technique') s.codex.techniques[id] = 1;
   g.log(`You comprehend ${name}!`, 'success');
+}
+
+// ── Gear remembered per path (the Storage Ring pass) ─────────────────────────────────────────────
+
+/** Remember what is worn as the active path's gear. */
+export function rememberGear(state: GameState): void {
+  state.player.gearByPath ??= {};
+  state.player.gearByPath[state.player.activePath] = { ...state.equipment };
+}
+
+/**
+ * Put on what was last worn on this path, piece by piece, where it is still in the ring and your
+ * realm allows it. How many pieces changed.
+ */
+export function wearPathGear(g: GameContext, path: PathId): number {
+  const s = g.state;
+  const saved = s.player.gearByPath?.[path];
+  if (!saved) return 0;
+  let changed = 0;
+  for (const [slot, id] of Object.entries(saved) as [EquipSlot, string | null][]) {
+    if (!id || s.equipment[slot] === id) continue;
+    const def = ITEMS[id];
+    if (!def?.equip || def.equip.slot !== slot || itemCount(s, id) <= 0 || s.player.realm < def.equip.realmReq) continue;
+    removeItem(s, id, 1);
+    const current = s.equipment[slot];
+    if (current) addItem(s, current, 1);
+    s.equipment[slot] = id;
+    changed++;
+  }
+  if (changed) {
+    g.invalidate();
+    clampVitals(g);
+  }
+  return changed;
+}
+
+/** Whether using several of this at once adds up, rather than only refreshing the same effect. */
+export function usesStack(itemId: string): 'pill' | 'food' | null {
+  const def = ITEMS[itemId];
+  const p = def?.pill;
+  // Healing stops at full and buffs only refresh, so neither is worth taking in a row.
+  if (p && !isBreakthroughOnly(p) && (p.cultivation || p.purity || p.stability || p.lifespan || p.rootPurity)) return 'pill';
+  if (def?.food?.heal) return 'food';
+  return null;
+}
+
+/** Eat this food until your vitality is full or it runs out. How many were eaten. */
+export function eatUntilFull(g: GameContext, itemId: string): number {
+  const def = ITEMS[itemId];
+  if (!def?.food?.heal) return 0;
+  let eaten = 0;
+  while (itemCount(g.state, itemId) > 0 && g.state.player.hp < playerStats(g.state, g.mods()).maxHp - 0.5) {
+    if (!consumeFood(g, itemId, true)) break;
+    eaten++;
+  }
+  if (eaten) g.log(`You eat ${eaten} × ${def.name} and are full.`, 'info');
+  else g.log('You are already at full vitality.', 'info');
+  return eaten;
 }

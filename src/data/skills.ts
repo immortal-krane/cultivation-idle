@@ -194,6 +194,7 @@ actions.push(
     ['forge_star_iron_sword', 'Star Iron Sword', '🌠', 56, 30, 780, [['black_iron', 10], ['golden_essence_ore', 4], ['frost_pine', 3], ['beast_core_3', 1]], ['star_iron_sword', 1], 3],
     ['forge_dragon_bone_gauntlets', 'Dragon Bone Gauntlets', '🐲', 56, 30, 780, [['dragon_blood_grass', 2], ['golden_essence_ore', 4], ['beast_core_3', 2], ['frost_wolf_fang', 4]], ['dragon_bone_gauntlets', 1], 3],
     ['forge_leviathan_robe', 'Leviathan Scale Robe', '🛡️', 60, 32, 880, [['leviathan_scale', 6], ['frost_jade', 4], ['beast_core_3', 2]], ['leviathan_scale_robe', 1], 3],
+    ['forge_sea_pearl', 'Sea Sovereign Pearl', '🦪', 62, 34, 920, [['leviathan_scale', 3], ['frost_jade', 6], ['beast_core_3', 2]], ['sea_sovereign_pearl', 1], 3],
     ['forge_star_hammer', 'Star-Falling Hammer', '☄️', 60, 30, 860, [['black_iron', 12], ['golden_essence_ore', 6], ['frost_pine', 4]], ['star_hammer', 1], 3],
     ['forge_star_furnace', 'Star Iron Furnace', '🌠', 63, 36, 1000, [['golden_essence_ore', 10], ['frost_jade', 6], ['beast_core_3', 3]], ['star_iron_furnace', 1], 3],
     // Every style needs something to hold, at every tier the sword has one.

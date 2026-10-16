@@ -1652,3 +1652,13 @@ details > summary { transition: color 0.15s; }
 @media (prefers-reduced-motion: reduce) {
   .title-tag.title-gold { animation: none; }
 }
+
+/* How many grades of an item share its slot in the storage ring (BankPage). */
+.bank-grades {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold);
+}
