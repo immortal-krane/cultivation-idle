@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import { wornTitle } from '../../data/titles';
+import { TitleTag } from '../TitleTag';
 import { MONSTERS, PATHS, REGIONS, regionFloor, TECHNIQUES } from '../../data/combat';
 import { ITEMS } from '../../data/items';
 import { MANUALS } from '../../data/manuals';
@@ -292,7 +293,7 @@ function BattlePanel() {
               <Floats blows={onYou} tight />
             </div>
             <strong>{s.player.name}</strong>
-            {wornTitle(s) && <span className="gold text-xs">the {wornTitle(s)}</span>}
+            {wornTitle(s) && <span className="text-xs"><TitleTag state={s} /></span>}
           </div>
           <Bar kind="hp" tall trail value={s.player.hp} max={stats.maxHp} label={`${fmtInt(s.player.hp)} / ${fmtInt(stats.maxHp)}`} />
           <Bar kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtInt(s.player.qi)}`} />

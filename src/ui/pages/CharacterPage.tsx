@@ -20,7 +20,10 @@ import { describeModifier, duration, fmt, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import { Portrait } from '../art/Portrait';
 import { GENDER_INFO } from '../../data/pronouns';
-import { earnedTitles, titleName, TITLES, wornTitle } from '../../data/titles';
+import { earnedTitles, titleName, titleTier, TITLES, wornTitle } from '../../data/titles';
+import { TitleTag } from '../TitleTag';
+import { LIFE_BURNS } from '../../data/lifespan';
+import { burnBlocker, yearsLeft } from '../../engine/systems/legacy';
 import { opportunityBonusPct, senseTier, soulDefenceFromSense } from '../../data/sense';
 import { potency, PURGE_CULTIVATION_LOSS_PCT, PURGE_PURITY_COST } from '../../data/resistance';
 import { purgeBlocker, purgeCost, resistedPills } from '../../engine/systems/resistance';
@@ -56,7 +59,7 @@ export function CharacterPage() {
         title={p.name}
         subtitle={
           <>
-            {worn && <span className="gold">the {worn} · </span>}
+            {worn && <TitleTag state={s} suffix=" · " />}
             {`${p.gender ? `${GENDER_INFO[p.gender].icon} ${GENDER_INFO[p.gender].name} · ` : ''}${realmStageName(p.realm, p.stage)}`}
           </>
         }
@@ -86,11 +89,11 @@ export function CharacterPage() {
         {titles.length ? (
           <label className="row wrap">
             <span className="muted">Known as</span>
-            <select aria-label="Your title" value={worn ? (p.title ?? '') : ''} onChange={(e) => game.setTitle(e.target.value || null)}>
+            <select aria-label="Your title" style={{ maxWidth: '100%' }} value={worn ? (p.title ?? '') : ''} onChange={(e) => game.setTitle(e.target.value || null)}>
               <option value="">No title</option>
               {titles.map((t) => (
                 <option key={t.id} value={t.id}>
-                  the {titleName(t.id, p.gender)} ({t.achievement.name})
+                  the {titleName(t.id, p.gender)} ({t.achievement.name}){titleTier(t.id) === 'gold' ? ', legendary' : titleTier(t.id) === 'violet' ? ', rare' : titleTier(t.id) === 'jade' ? ', uncommon' : ''}
                 </option>
               ))}
             </select>
@@ -98,7 +101,15 @@ export function CharacterPage() {
         ) : (
           <span className="muted text-sm">No title yet. Titles are earned by deeds worth being known by; the Achievements page shows which.</span>
         )}
-        <span className="faint text-xs">Worn under your name, in a fight and on the Martial Stage, and some of the people you walk past will know you by it. It changes nothing else.</span>
+        {worn && (
+          <span className="text-sm">
+            Worn: <TitleTag state={s} />
+          </span>
+        )}
+        <span className="faint text-xs">
+          Worn under your name, in a fight and on the Martial Stage, and some of the people you walk past will know you by it. Its colour is its rarity: the hardest
+          deeds earn gold. It changes nothing else.
+        </span>
       </section>
 
       <div className="two-col">
@@ -416,6 +427,7 @@ function CultivatorPanel() {
           {efficacy < 0.995 ? `, pills at ${Math.round(efficacy * 100)}%` : ''}
         </span>
       </div>
+      <LifespanPanel />
       {p.toxicity >= 1 && (
         <div className="faint text-xs">
           Toxicity falls by about {Math.round(TOXICITY_DECAY_PER_SEC * 3600)} an hour on its own. Every pill adds to it, the ones auto-heal takes in a fight
@@ -442,5 +454,55 @@ function CultivatorPanel() {
         </div>
       </details>
     </section>
+  );
+}
+
+/**
+ * Your lifespan, and burning it (data/lifespan.ts): about a hundred years a realm, a year a real day,
+ * so years spent here are real days of this life.
+ */
+function LifespanPanel() {
+  const game = useGame();
+  const s = game.state;
+  const mods = game.mods();
+  const left = yearsLeft(s, mods);
+  const lifespan = effectiveLifespan(s, mods);
+  return (
+    <div className="col stack-1">
+      <Bar value={Math.max(0, s.player.ageYears)} max={lifespan} label={`${Math.floor(s.player.ageYears)} of ${Math.floor(lifespan)} years · about ${Math.max(0, Math.floor(left))} left`} />
+      <span className="faint text-xs">You age a year for every real day. Each realm you reach gives about a hundred more; longevity pills, physiques and treasures add to it.</span>
+      <details>
+        <summary className="muted text-sm" style={{ cursor: 'pointer' }}>
+          Burn lifespan
+        </summary>
+        <div className="col stack-1" style={{ marginTop: 6 }}>
+          <span className="faint text-xs">Years of this life spent for a burst of power. They are gone for good; burning again refreshes the burst rather than stacking it.</span>
+          {LIFE_BURNS.map((b) => {
+            const blocked = burnBlocker(s, mods, b.id);
+            return (
+              <div key={b.id} className="spread wrap">
+                <span className="col" style={{ gap: 2, flex: '1 1 220px' }}>
+                  <span>
+                    {b.name} <span className="warning-text text-xs">· {b.years} years</span>
+                  </span>
+                  <span className="faint text-xs">{b.description}</span>
+                  <ModifierList modifiers={b.buff.modifiers} />
+                </span>
+                <ConfirmButton
+                  className="small"
+                  disabled={!!blocked}
+                  title={blocked ?? undefined}
+                  question={`Burn ${b.years} years of your life for ${b.buff.name}? You will have about ${Math.floor(left - b.years)} years left.`}
+                  confirm="Burn them"
+                  onConfirm={() => game.burnLife(b.id)}
+                >
+                  Burn {b.years} years
+                </ConfirmButton>
+              </div>
+            );
+          })}
+        </div>
+      </details>
+    </div>
   );
 }

@@ -1,3 +1,4 @@
+import { BURN_FLOOR_YEARS, LIFE_BURN_BY_ID } from '../../data/lifespan';
 import {
   DEATH_AGE_MULT,
   OLD_AGE_IMPRINT_MULT,
@@ -12,7 +13,7 @@ import { ETERNAL_VOW_AFFINITY, ETERNAL_VOW_LEVEL } from '../../data/companions';
 import { pronouns } from '../../data/pronouns';
 import { bondLevel } from './companions';
 import type { Modifier } from '../../data/types';
-import { createInitialState, type GameContext, type GameState, type ModifierTotals, type PastLife } from '../state';
+import { addStat, createInitialState, type GameContext, type GameState, type ModifierTotals, type PastLife } from '../state';
 
 // Lifespan, death and reincarnation. See docs/SPEC.md (M7) §1–2.
 
@@ -239,4 +240,34 @@ export function legacyModifierSources(state: GameState): { source: string; modif
     out.push({ source: `${perk.name} ${rank}`, modifiers: perk.perRank.map((m) => ({ key: m.key, value: m.value * rank })) });
   }
   return out;
+}
+
+// ── Burning lifespan (data/lifespan.ts) ──────────────────────────────────────────────────────────
+
+/** Years of life left before the lifespan runs out, as things stand. */
+export function yearsLeft(state: GameState, mods: ModifierTotals): number {
+  return effectiveLifespan(state, mods) - state.player.ageYears;
+}
+
+/** Why this burn cannot be made now, or null. */
+export function burnBlocker(state: GameState, mods: ModifierTotals, id: string): string | null {
+  const def = LIFE_BURN_BY_ID[id];
+  if (!def) return 'No such burning.';
+  if (!state.created || state.legacy.ending) return 'There is no life to burn.';
+  if (yearsLeft(state, mods) - def.years < BURN_FLOOR_YEARS) return `It would leave you fewer than ${BURN_FLOOR_YEARS} years.`;
+  return null;
+}
+
+/** Burn years of this life for a burst of power. The years are gone for good; the burst refreshes, it does not stack. */
+export function burnLife(g: GameContext, id: string): boolean {
+  const s = g.state;
+  if (burnBlocker(s, g.mods(), id)) return false;
+  const def = LIFE_BURN_BY_ID[id];
+  s.player.lifespanBonus -= def.years;
+  s.buffs = s.buffs.filter((b) => b.id !== `lifeBurn_${def.id}`);
+  s.buffs.push({ id: `lifeBurn_${def.id}`, name: def.buff.name, kind: 'pill', modifiers: def.buff.modifiers, remainingSec: def.buff.durationSec });
+  addStat(s, 'yearsBurned', def.years);
+  g.log(`🔥 You burn ${def.years} years of your life: ${def.buff.name}.`, 'warning');
+  g.invalidate();
+  return true;
 }

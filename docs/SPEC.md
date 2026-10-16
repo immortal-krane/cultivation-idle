@@ -4261,6 +4261,57 @@ then, and the eight gates. Thirteen realms had nothing to do here.
   and the button could not be watched together), on the Cultivation and Meridians pages.
 - Save version 43.
 
+### Soul cultivation, the plan (approved 2026-10-16, not built)
+
+The owner's plan from Discord, made concrete. Approved as written on 2026-10-16: strength sets
+pace and ceiling, Soul Nurturing takes the action slot, ranks end in a played trial, sense comes
+from soul rank, and the soul carries across lives. The nine names are still open.
+
+- **What it is**: a third cultivation beside qi and the body, opening when the Nascent Soul forms.
+  Its own page, **Soul**, under Cultivation after Seclusion (an `UNLOCKS` entry, revealed at Nascent
+  Soul).
+- **Talent decides how far, not whether** (El's point, softened): the Nascent Soul's strength
+  (Frail, Stable, Radiant, Divine, already graded at that breakthrough) sets the soul's pace and how
+  high it may climb before it must be mended. A Frail soul can still cultivate, slowly, and mending
+  it is a long goal of its own (soul-nourishing herbs, a soul trial). Nobody is locked out of a
+  page they reached.
+- **Ranks like qi**: nine soul ranks, each with stages: Awakened Soul, Condensed Soul, Soul Lamp,
+  Divine Soul, Primordial Spirit, Yang Spirit, Immortal Soul, Dao Soul, Eternal Soul. A rank needs
+  the realm beside it (the soul cannot outrun the body by more than one realm).
+- **How it is cultivated**: **Soul Nurturing**, an action like meditation that draws soul force
+  instead of qi. It takes the action slot, so time spent on the soul is time not spent on qi: a
+  choice, not a free second bar. Seclusion gets a soul focus beside qi and insight.
+- **Soul trials, not rolls**: each rank ends in a trial in the Sea of Consciousness, a short
+  played scene (a heart demon wearing someone you know, a memory to let go of, a voice to refuse)
+  with choices that read your karma and Dao Heart. Lose and the soul is shaken for a day, nothing
+  worse.
+- **Soul techniques**: one soul manual at a time, found or bought like qi manuals, choosing what
+  the soul is for: war (the Soul path's damage and suppression), craft (pill and forging quality,
+  formation strength), sight (opportunities, treasure slots, ambush), or the Dao (insight). Each
+  manual teaches arts as its ranks open: a few active (soul strikes for combat), most passive.
+- **Spiritual Sense joins it** (LiamTromp: tempering with stones is "bland"): sense comes from soul
+  rank first. Tempering stays as a small top-up, and every point already tempered is kept.
+- **The soul outlives the body**: at rebirth a part of soul rank carries over as imprints, so the
+  third cultivation is the one that reaches across lives.
+- **Tied to the rest**: soul-nourishing herbs to grow, soul jade to mine, soul-calming incense to
+  brew; soul beasts in the late regions that only soul damage hurts well.
+- **Owner to decide**: the nine names.
+
+### The Character page: lifespan and titles (2026-10-16)
+
+- **Lifespans matter all game** (data/realms.ts): about a hundred years a realm, 80 at Qi
+  Condensation to 1,900 at the last, not millions. You age a year a real day, so a realm's span is
+  about three months of play. The big late lifespan bonuses (physiques, Gu, the Immortal Bone gate)
+  were scaled to match, and physique lifespan grows by the square root of its rank. Save 46 tops a
+  life up so nobody is left with fewer than thirty years when the new spans arrive.
+- **Burning lifespan** (data/lifespan.ts, `burnLife` in systems/legacy.ts): spend 10 or 25 years
+  for good on a burst: twice the cultivation for an hour, strength for half an hour, an easier
+  breakthrough or tribulation for two hours. Burning again refreshes the burst; it never takes you
+  within ten years of the end. The Character page shows a lifespan bar with the years left.
+- **Title colours** (`titleTier`, data/titles.ts; ui/TitleTag.tsx): a title takes the colour of its
+  rarity, by the imprints of its deed: plain, jade (6+), violet (10+), gold (15+). Gold glows slowly
+  with a halo, never by changing the text colour, so contrast holds; reduced motion stops it.
+
 ### The Cave Abode (2026-10-15)
 
 The abode ended at Nascent Soul: its last place was the Void-Touched Grotto, rooms stopped at level
@@ -4307,7 +4358,7 @@ realm since the first, which priced a late band's goods at a hundred times their
 The schedule for the rest of the pass: what players asked for, under the page where it will be
 done, in sidebar order. Each is weighed when its page comes up, not promised as written.
 
-- **Character**: a title with its own colour and a little motion (a player's list). Lifespan
+- **Character** (done 2026-10-16): a title with its own colour and a little motion (a player's list). Lifespan
   that matters (LiamTromp: 1,000 years is easy, so a year away is felt by nobody): age faster
   with more ways to lengthen a life, and **burning lifespan** for a burst of power or cultivation,
   to be used carefully; or a line at each realm saying how long it lets you live.

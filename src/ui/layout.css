@@ -1638,3 +1638,17 @@ details > summary { transition: color 0.15s; }
    region's whole name fits, and the button under it. */
 .errand-row { flex-wrap: wrap; }
 .errand-row select { flex: 1 1 100%; min-width: 0; }
+
+/* A worn title in its rarity's colour (data/titles.ts, titleTier): the rarest glow, slowly. The
+   colour itself never changes, so its contrast never drops; only a soft halo comes and goes. */
+.title-tag.title-plain { color: var(--text-dim); }
+.title-tag.title-jade { color: var(--jade); }
+.title-tag.title-violet { color: var(--violet); }
+.title-tag.title-gold { color: var(--gold); animation: title-shimmer 4s ease-in-out infinite; }
+@keyframes title-shimmer {
+  0%, 100% { text-shadow: 0 0 0 transparent; }
+  50% { text-shadow: 0 0 8px var(--gold-line); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-tag.title-gold { animation: none; }
+}

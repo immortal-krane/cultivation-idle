@@ -46,3 +46,20 @@ export function wornTitle(state: GameState): string | null {
   const id = state.player.title;
   return id && titleEarned(state, id) ? titleName(id, state.player.gender) : null;
 }
+
+/**
+ * How rare a title is, by the reward of the deed that earns it (the achievement's imprints): plain,
+ * then jade, violet, and gold for the hardest, which shimmers (a player's ask: a title with its own
+ * colour and a little motion).
+ */
+export type TitleTier = 'plain' | 'jade' | 'violet' | 'gold';
+export function titleTier(id: string): TitleTier {
+  const imprints = TITLE_BY_ID[id]?.achievement.imprints ?? 0;
+  return imprints >= 15 ? 'gold' : imprints >= 10 ? 'violet' : imprints >= 6 ? 'jade' : 'plain';
+}
+
+/** The id of the title being worn, or null. */
+export function wornTitleId(state: GameState): string | null {
+  const id = state.player.title;
+  return id && titleEarned(state, id) ? id : null;
+}

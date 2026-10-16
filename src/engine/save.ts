@@ -42,6 +42,18 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 45 -> 46: lifespans rescaled to about a hundred years a realm (data/realms.ts), from millions.
+  // Nobody is brought suddenly near the end: a life left with fewer than thirty years past its age
+  // under the new lifespan is given them, as years already won.
+  45: (raw) => {
+    const p = raw.player;
+    if (p && typeof p.ageYears === 'number') {
+      const base = REALMS[Math.max(0, Math.min(REALMS.length - 1, p.realm ?? 0))].lifespan + (p.lifespanBonus ?? 0);
+      if (base - p.ageYears < 30) p.lifespanBonus = (p.lifespanBonus ?? 0) + (p.ageYears + 30 - base);
+    }
+    raw.stats ??= {};
+    return raw;
+  },
   // 44 -> 45: the Seclusion pass: a chosen Dao, sealing again, and moments behind the door.
   44: (raw) => {
     raw.seclusion ??= { termId: null, startedDay: -1, startedAt: 0, missed: [], lastTickDay: -1, focus: 'insight' };

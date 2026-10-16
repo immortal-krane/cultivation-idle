@@ -88,6 +88,8 @@ export interface RankedPhysiqueDef {
 const SLOW: ModifierKey[] = [
   'critChancePct', 'attackSpeedPct', 'tribulationResistPct', 'lifestealPct', 'breakthroughChance', 'acupointChancePct',
   'opportunityChancePct', 'lootChancePct', 'luckFlat', 'heartDemonResist', 'preserveChancePct', 'gatherYieldPct',
+  // Lifespan too, since lifespans became about a hundred years a realm (data/realms.ts).
+  'lifespanFlat',
 ];
 
 function scale(rank: number, mods: [ModifierKey, number][]): Modifier[] {
@@ -114,7 +116,7 @@ export const RANKED_PHYSIQUES: RankedPhysiqueDef[] = [
   p('ordinaryBody', 1, 'Ordinary Body', '🧍', 'Nothing special, and nothing in the way.', []),
   p('sturdyBone', 1, 'Sturdy Bone Body', '🦴', 'Heavy bones that take a fall well.', [['physiqueFlat', 40], ['maxHpPct', 15]]),
   p('keenSense', 1, 'Keen Sense Body', '👁️', 'Sharp eyes and quick ears.', [['accuracyFlat', 30], ['evasionFlat', 20]]),
-  p('enduringBody', 1, 'Enduring Body', '🐢', 'Slow to tire and slow to age.', [['hpRegenFlat', 20], ['lifespanFlat', 100]]),
+  p('enduringBody', 1, 'Enduring Body', '🐢', 'Slow to tire and slow to age.', [['hpRegenFlat', 20], ['lifespanFlat', 15]]),
 
   // 2 · Tempered
   p('ironSkin', 2, 'Iron Skin Physique', '🛡️', 'Skin that turns a blade aside before qi has to.', [['qiShieldFlat', 120], ['maxHpPct', 20]]),
@@ -131,7 +133,7 @@ export const RANKED_PHYSIQUES: RankedPhysiqueDef[] = [
   // 4 · Earth
   p('deepEarth', 4, 'Deep Earth Body', '⛰️', 'Rooted in the deep earth, and as patient.', [['maxHpPct', 30], ['hpRegenFlat', 20], ['tribulationResistPct', 10]]),
   p('mountainRoot', 4, 'Mountain Root Physique', '🏔️', 'A body that stands like a mountain and takes blows like one.', [['physiqueFlat', 100], ['qiShieldFlat', 150], ['maxHpPct', 15]], [{ root: ['earth'] }]),
-  p('ancientForest', 4, 'Ancient Forest Physique', '🌳', 'Old wood that grows back from anything short of fire.', [['lifespanFlat', 200], ['hpRegenFlat', 25], ['farmingSpeedPct', 40]], [{ root: ['wood'] }]),
+  p('ancientForest', 4, 'Ancient Forest Physique', '🌳', 'Old wood that grows back from anything short of fire.', [['lifespanFlat', 30], ['hpRegenFlat', 25], ['farmingSpeedPct', 40]], [{ root: ['wood'] }]),
   p('oceanVein', 4, 'Ocean Vein Body', '🌊', 'Meridians wide as a sea, filling without seeming to try.', [['maxQiFlat', 300], ['qiRegenFlat', 15], ['cultivationPct', 15]], [{ root: ['water', 'ice'] }]),
 
   // 5 · Heaven: the innate bodies, and the Heavenly Thunder Body anyone who has lived to be struck may take.
@@ -151,18 +153,18 @@ export const RANKED_PHYSIQUES: RankedPhysiqueDef[] = [
 
   // 7 · Emperor
   p('dragonEmperor', 7, 'Dragon Emperor Physique', '🐉', 'A dragon’s blood and a dragon’s appetite for qi.', [['maxHpPct', 30], ['attackPct', 20], ['maxQiFlat', 400]]),
-  p('phoenixEmperor', 7, 'Phoenix Emperor Body', '🐦‍🔥', 'Burns, and rises from its own ash.', [['hpRegenFlat', 40], ['lifespanFlat', 300], ['bloodQiGainPct', 50]], [{ root: ['fire'] }, { was: ['nineYangBody', 'flameSovereign'] }]),
+  p('phoenixEmperor', 7, 'Phoenix Emperor Body', '🐦‍🔥', 'Burns, and rises from its own ash.', [['hpRegenFlat', 40], ['lifespanFlat', 40], ['bloodQiGainPct', 50]], [{ root: ['fire'] }, { was: ['nineYangBody', 'flameSovereign'] }]),
   p('imperialStar', 7, 'Imperial Star Physique', '🌟', 'Born under a ruling star, and lucky with it.', [['cultivationPct', 20], ['insightPct', 15], ['luckFlat', 4]], [{ dao: 'fate', level: 1 }, { dao: 'light', level: 3 }]),
   p('myriadBeastEmperor', 7, 'Myriad Beast Emperor Body', '🦁', 'Every beast knows its sovereign by the smell of it.', [['attackPct', 15], ['maxHpPct', 20], ['pathXpPct', 20]], [{ beasts: 3 }]),
 
   // 8 · Saint
   p('stainlessSaint', 8, 'Stainless Saint Body', '🤍', 'Nothing clings to it: not poison, not doubt.', [['insightPct', 25], ['toxicityThreshold', 120], ['heartDemonResist', 15]]),
   p('heavenlySwordSaint', 8, 'Heavenly Sword Saint Physique', '🗡️', 'A sword that has understood why it cuts.', [['swordIntentGainPct', 150], ['critChancePct', 8], ['insightPct', 10]], [{ path: 'jian' }, { dao: 'sword', level: 3 }]),
-  p('samsaraSaint', 8, 'Samsara Saint Body', '♾️', 'Remembers more of its lives than it should.', [['insightPct', 20], ['lifespanFlat', 400], ['pathXpPct', 15]], [{ dao: 'samsara', level: 1 }, { lives: 2 }]),
+  p('samsaraSaint', 8, 'Samsara Saint Body', '♾️', 'Remembers more of its lives than it should.', [['insightPct', 20], ['lifespanFlat', 50], ['pathXpPct', 15]], [{ dao: 'samsara', level: 1 }, { lives: 2 }]),
   p('lotusSaint', 8, 'Lotus Saint Physique', '🪷', 'A lotus out of the mud: pure, and steady on the water.', [['stabilityPct', 40], ['turbulenceDecayPct', 60], ['heartDemonResist', 20]], [{ dao: 'life', level: 2 }, { dao: 'wood', level: 4 }]),
 
   // 9 · Immortal
-  p('eternalYouth', 9, 'Eternal Youth Immortal Body', '🌸', 'Time passes it by on the other side of the road.', [['lifespanFlat', 800], ['hpRegenFlat', 50]]),
+  p('eternalYouth', 9, 'Eternal Youth Immortal Body', '🌸', 'Time passes it by on the other side of the road.', [['lifespanFlat', 100], ['hpRegenFlat', 50]]),
   p('undyingImmortal', 9, 'Undying Immortal Physique', '💀', 'Has been dead, and did not care for it.', [['maxHpPct', 40], ['lifestealPct', 5], ['hpRegenFlat', 60]], [{ dao: 'death', level: 2 }, { dao: 'blood', level: 4 }]),
   p('voidwalker', 9, 'Voidwalker Immortal Body', '🌌', 'Steps through the places between places.', [['evasionFlat', 100], ['attackSpeedPct', 12], ['soulDefenseFlat', 25]], [{ dao: 'void', level: 1 }, { dao: 'space', level: 1 }]),
   p('celestialImmortal', 9, 'Celestial Immortal Physique', '☁️', 'Heaven’s own qi, breathed as air.', [['cultivationPct', 25], ['maxQiFlat', 600], ['qiRegenFlat', 30]], [{ dao: 'heaven', level: 1 }]),
@@ -177,7 +179,7 @@ export const RANKED_PHYSIQUES: RankedPhysiqueDef[] = [
   p('primordialDragon', 11, 'Primordial Dragon Body', '🐲', 'The first dragon, before there were names for things.', [['maxHpPct', 45], ['attackPct', 30]]),
   p('originSpirit', 11, 'Origin Spirit Physique', '🔆', 'A spirit from where spirits come from.', [['insightPct', 30], ['cultivationPct', 25]], [{ dao: 'origin', level: 1 }]),
   p('primordialYinYang', 11, 'Primordial Yin–Yang Body', '☯️', 'Yin and yang as they were before they parted.', [['cultivationPct', 20], ['stabilityPct', 40], ['maxQiFlat', 800]], [{ dao: 'taiji', level: 1 }, { was: ['nineYangBody', 'frostYinBody'] }]),
-  p('worldGenesis', 11, 'World Genesis Physique', '🌍', 'A small world turning inside the body.', [['lifespanFlat', 1000], ['insightPct', 20], ['farmingYieldPct', 50]], [{ dao: 'world', level: 1 }]),
+  p('worldGenesis', 11, 'World Genesis Physique', '🌍', 'A small world turning inside the body.', [['lifespanFlat', 120], ['insightPct', 20], ['farmingYieldPct', 50]], [{ dao: 'world', level: 1 }]),
 
   // 12 · Chaos
   p('primordialChaos', 12, 'Primordial Chaos Body', '🌑', 'Chaos before order, held in one body.', [['attackPct', 30], ['maxHpPct', 30], ['cultivationPct', 20]]),
@@ -186,7 +188,7 @@ export const RANKED_PHYSIQUES: RankedPhysiqueDef[] = [
   p('boundlessChaos', 12, 'Boundless Chaos Physique', '♒', 'No edge to it anywhere.', [['maxQiFlat', 1000], ['qiRegenFlat', 50], ['evasionFlat', 120]], [{ dao: 'infinity', level: 1 }]),
 
   // 13 · Transcendent
-  p('absoluteOrigin', 13, 'Absolute Origin Body', '⭕', 'Back to where everything began, and past it.', [['cultivationPct', 30], ['maxHpPct', 30], ['lifespanFlat', 1200]]),
+  p('absoluteOrigin', 13, 'Absolute Origin Body', '⭕', 'Back to where everything began, and past it.', [['cultivationPct', 30], ['maxHpPct', 30], ['lifespanFlat', 150]]),
   p('infiniteDao', 13, 'Infinite Dao Body', '📿', 'Every Dao it has mastered runs through it at once.', [['insightPct', 40], ['cultivationPct', 30]], [{ mastered: 5 }]),
   p('beyondHeaven', 13, 'Beyond-Heaven Physique', '🌠', 'Heaven no longer has anything to say to it.', [['tribulationResistPct', 25], ['attackPct', 35], ['maxHpPct', 35]], [{ dao: 'heaven', level: 5 }]),
   p('myriadDaosUnity', 13, 'Myriad Daos Unity Physique', '🕸️', 'Ten thousand Daos made one.', [['insightPct', 50], ['attackPct', 25], ['maxHpPct', 25]], [{ mastered: 10 }]),

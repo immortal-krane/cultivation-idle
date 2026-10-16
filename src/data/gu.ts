@@ -197,7 +197,7 @@ export const GU_LIST: GuDef[] = [
     rank: 7,
     icon: '🌱',
     ability: 'Grows back whatever is lost',
-    modifiers: [{ key: 'maxHpPct', value: 30 }, { key: 'hpRegenFlat', value: 60 }, { key: 'lifespanFlat', value: 500 }],
+    modifiers: [{ key: 'maxHpPct', value: 30 }, { key: 'hpRegenFlat', value: 60 }, { key: 'lifespanFlat', value: 80 }],
     upkeep: { itemId: 'beast_core_5', qty: 2 },
     refineCost: 32_000_000_000,
     refineInputs: [{ itemId: 'void_iron', qty: 6 }, { itemId: 'immortal_peach_blossom', qty: 20 }, { itemId: 'beast_core_5', qty: 30 }],
@@ -239,7 +239,7 @@ export const GU_LIST: GuDef[] = [
     rank: 9,
     icon: '♾️',
     ability: 'Will not let you end',
-    modifiers: [{ key: 'lifespanFlat', value: 2000 }, { key: 'maxHpPct', value: 40 }, { key: 'cultivationPct', value: 30 }],
+    modifiers: [{ key: 'lifespanFlat', value: 250 }, { key: 'maxHpPct', value: 40 }, { key: 'cultivationPct', value: 30 }],
     upkeep: { itemId: 'beast_core_7', qty: 2 },
     refineCost: 15_000_000_000_000,
     refineInputs: [{ itemId: 'dao_fragment', qty: 10 }, { itemId: 'beast_core_7', qty: 20 }, { itemId: 'immortal_peach_blossom', qty: 40 }],
@@ -317,7 +317,7 @@ export const KILLER_MOVES: KillerMoveDef[] = [
   { id: 'bloodStarfall', name: 'Blood Starfall', gu: ['bloodSeaGu', 'starfireGu'], description: 'Starlight that falls red.', modifiers: [{ key: 'attackPct', value: 20 }, { key: 'cultivationPct', value: 10 }] },
   { id: 'evergreenMind', name: 'Evergreen Mind', gu: ['wisdomGu', 'rebirthGu'], description: 'A mind that grows back sharper every time.', modifiers: [{ key: 'insightPct', value: 20 }, { key: 'maxHpPct', value: 15 }] },
   { id: 'heavenRiverTheft', name: 'Heaven River Theft', gu: ['reverseFlowGu', 'thievingHeavenGu'], description: 'What heaven threw at you, and some of what it kept.', modifiers: [{ key: 'attackPct', value: 25 }, { key: 'luckFlat', value: 10 }] },
-  { id: 'endlessOrigin', name: 'Endless Origin', gu: ['eternalLifeGu', 'primordialApertureGu'], description: 'A life with no end, fed from where qi begins.', modifiers: [{ key: 'cultivationPct', value: 30 }, { key: 'lifespanFlat', value: 2000 }] },
+  { id: 'endlessOrigin', name: 'Endless Origin', gu: ['eternalLifeGu', 'primordialApertureGu'], description: 'A life with no end, fed from where qi begins.', modifiers: [{ key: 'cultivationPct', value: 30 }, { key: 'lifespanFlat', value: 200 }] },
 ];
 
 /** Gu cultivation is a path you commit to, not a menu you browse. */

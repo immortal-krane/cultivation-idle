@@ -36,7 +36,7 @@ import { attemptRefine } from './systems/refinement';
 import type { RoomId } from '../data/abode';
 import type { Gender } from '../data/pronouns';
 import { checkAchievements } from './systems/achievements';
-import { buyPerk, checkLifespan, endLife, rebirthState, voluntaryCheck } from './systems/legacy';
+import { buyPerk, checkLifespan, endLife, rebirthState, voluntaryCheck, burnLife } from './systems/legacy';
 import { beginTutorial, markAnnounced, markIntroSeen, seedTutorial } from './systems/tutorial';
 import {
   dissolveBond as dissolveCompanionBond,
@@ -905,6 +905,13 @@ export class Game implements GameContext {
   /** Refine a held Gu upward: a rank heavier, and stronger (data/gu.ts). */
   refineGuUpward(uid: number): boolean {
     const ok = refineUpward(this, uid);
+    this.commit();
+    return ok;
+  }
+
+  /** Burn years of this life for a burst of power (data/lifespan.ts). */
+  burnLife(id: string): boolean {
+    const ok = burnLife(this, id);
     this.commit();
     return ok;
   }

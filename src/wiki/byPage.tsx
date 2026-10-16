@@ -21,7 +21,8 @@ import { SECRET_REALMS } from '../data/secretRealms';
 import { SECT_RANKS, SECTS } from '../data/sects';
 import { SKILL_ORDER, SKILLS } from '../data/skills';
 import { STAKES, STELE_TIERS } from '../data/stele';
-import { TITLES } from '../data/titles';
+import { TITLES, titleTier } from '../data/titles';
+import { BURN_FLOOR_YEARS, LIFE_BURNS } from '../data/lifespan';
 import { UNLOCK_BY_KEY, type PageKey } from '../data/unlocks';
 import { WORLD_BOSSES } from '../data/worldBosses';
 import { describeModifier } from '../ui/format';
@@ -377,8 +378,38 @@ export function CultivationGuide() {
           Your spirit root, physique, luck, Dao Heart, karma and every bonus you carry, each one traceable to where it comes
           from. Your breakthrough grades are here too. You also choose your <strong>title</strong> here: one of the{' '}
           {TITLES.length} titles earned by achievements, worn under your name, in a fight and on the Martial Stage, and some of
-          the people you walk past will know you by it. A title changes nothing else.
+          the people you walk past will know you by it. A title changes nothing else; its colour shows how rare it is, from
+          plain through jade and violet to gold, which glows.
         </p>
+        <p>
+          <strong>Lifespan.</strong> You age a year for every real day, and each realm gives about a hundred more years, so a
+          life is long but not endless. Longevity pills, physiques, Gu and treasures add to it. You can also{' '}
+          <strong>burn lifespan</strong>: spend years of this life, for good, on a burst of power. Burning again refreshes the
+          burst rather than stacking it, and you can never burn closer than {BURN_FLOOR_YEARS} years to the end.
+        </p>
+        <Scroll label="Burning lifespan">
+          <table>
+            <caption>What burning lifespan buys</caption>
+            <thead>
+              <tr>
+                <th scope="col">Burn</th>
+                <th scope="col">Years</th>
+                <th scope="col">For</th>
+              </tr>
+            </thead>
+            <tbody>
+              {LIFE_BURNS.map((b) => (
+                <tr key={b.id}>
+                  <th scope="row">{b.name}</th>
+                  <td>{b.years}</td>
+                  <td>
+                    {b.buff.modifiers.map((m) => describeModifier(m.key, m.value)).join(', ')} for {Math.round(b.buff.durationSec / 60)} minutes
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scroll>
       </PageSection>
     </>
   );
@@ -760,6 +791,7 @@ export function LegacyGuide() {
             <thead>
               <tr>
                 <th scope="col">Title</th>
+                <th scope="col">Rarity</th>
                 <th scope="col">Earned by</th>
               </tr>
             </thead>
@@ -767,6 +799,7 @@ export function LegacyGuide() {
               {TITLES.map((t) => (
                 <tr key={t.id}>
                   <th scope="row">the {t.names[0] === t.names[1] ? t.names[0] : `${t.names[0]} or ${t.names[1]}`}</th>
+                  <td>{{ plain: 'Common', jade: 'Uncommon', violet: 'Rare', gold: 'Legendary' }[titleTier(t.id)]}</td>
                   <td>
                     {t.achievement.name}: {t.achievement.description}
                   </td>
