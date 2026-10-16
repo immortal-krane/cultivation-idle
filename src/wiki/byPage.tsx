@@ -314,8 +314,11 @@ export function CultivationGuide() {
 
       <PageSection page="gu">
         <p>
-          There are {GU_LIST.length} kinds of Gu to refine. Each lives inside you and gives what it is for, but it must be fed:
-          a Gu that goes three in-game days unfed dies. Feed everything you hold whenever you come here.
+          There are {GU_LIST.length} kinds of Gu to refine, up to the Immortal Gu of ranks 6 to 9 in the immortal realms. Each
+          lives inside you and gives what it is for, but it eats from your storage ring once an in-game day (every four real
+          minutes). An unfed Gu goes dormant and gives nothing until it is fed; left unfed a whole real day, it dies. The page
+          warns you when any Gu has under an hour of food left. A Gu can be refined upward twice, a rank heavier and half
+          again as strong each time, and certain Gu held together make a killer move on top of their own abilities.
         </p>
       </PageSection>
 

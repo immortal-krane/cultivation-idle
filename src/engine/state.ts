@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 43;
+export const SAVE_VERSION = 44;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -749,8 +749,10 @@ export interface LineageState {
 export interface GuInstance {
   uid: number;
   defId: string;
-  /** Consecutive in-game days it has gone unfed. At three it dies. */
+  /** Consecutive in-game days it has gone unfed: dormant from the first, dead at STARVE_DAYS. */
   hungryDays: number;
+  /** Times refined upward (data/gu.ts, GU_MAX_GRADE): a rank heavier and stronger each time. */
+  grade: number;
   fedTotal: number;
   refinedAt: number;
 }
@@ -761,6 +763,8 @@ export interface GuState {
   lastFedDay: number;
   refined: number;
   starved: number;
+  /** The in-game day food was last said to be running low, so it is said once, not every day. */
+  warnedDay: number;
 }
 
 export interface MapState {
@@ -1100,7 +1104,7 @@ export function createInitialState(seed: number, now: number): GameState {
     resistance: { byPill: {}, lastDecayDay: -1, purges: 0 },
     stele: { lastChallengeDay: -1, pending: null, answered: 0, refused: 0, bestRank: 99, order: [] },
     heartDemon: { trials: 0, failures: 0, seen: true, lastReport: null },
-    gu: { held: [], nextUid: 1, lastFedDay: -1, refined: 0, starved: 0 },
+    gu: { held: [], nextUid: 1, lastFedDay: -1, refined: 0, starved: 0, warnedDay: -1 },
     map: { regionId: HOME_REGION, travellingTo: null, arrivesOnDay: -1, visited: [HOME_REGION], journeys: 0, ambushed: 0, ambushesAvoided: 0 },
     walk: { picked: {}, landmarks: [], secrets: [] },
     storm: null,

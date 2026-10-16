@@ -172,7 +172,7 @@ describe('the generated art lines up with the data', () => {
     // Renaming a path once broke every path icon and nothing failed, because a missing icon falls
     // back to its emoji: the game looked plain rather than broken. This is that test.
     const { artCoverage } = await import('../ui/art/gameArt');
-    const { daosAwaitingArt: _awaiting, ...held } = artCoverage();
+    const { daosAwaitingArt: _awaiting, guAwaitingArt: _guAwaiting, ...held } = artCoverage();
     expect(held).toEqual({ paths: [], daos: [], elements: [], regions: [], gu: [] });
   // Reads every art file: about 1.5 s alone, and several times that when the whole suite runs at once.
   }, 20_000);

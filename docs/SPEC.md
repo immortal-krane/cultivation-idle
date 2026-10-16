@@ -4177,6 +4177,29 @@ after becoming an immortal the more Daos you master the stronger you are (3000 D
   now sit under it.
 - Kept, the owner's call: Levels 1-9 to Foundation, then Early to Peak.
 
+### Gu Cultivation (2026-10-16)
+
+Seven Gu in ranks 1 to 5, the last (the Fate Gu) around Nascent Soul; a Gu died twelve real minutes
+after its food ran out, and nothing warned before.
+
+- **Immortal Gu, ranks 6 to 9**, as in Reverend Insanity: the Blood Sea and Starfire (Earth
+  Immortal), Wisdom and Spring Rebirth (True Immortal), Reverse Flow River and Thieving Heaven
+  (Immortal Lord), Eternal Life and Primordial Aperture (Immortal Emperor); each asks its realm
+  (`realmReq`) as well as Beast Taming, eats beast cores of its band, and costs a few hours of hunting.
+  Shown from three realms before; their icons await the owner (`guAwaitingArt`).
+- **Refining upward** (`refineUpward`, `GuInstance.grade`): a held Gu takes in its own stones (twice
+  over) and materials again, up to twice; each time a rank heavier in the aperture, its ability half
+  again as strong, one more eaten a day.
+- **Killer moves** (`KILLER_MOVES`): nine sets of Gu held together and awake, each a named move on
+  top of the Gu's own abilities; the page shows those within reach and which Gu each wants.
+- **Dormant, not dead**: an unfed Gu gives nothing until fed and wakes when it is; it dies only after
+  a whole real day unfed (`STARVE_DAYS` 360, `STARVING_POTENCY` 0). It used to die after three
+  in-game days, twelve real minutes.
+- **The food warning**: once a real hour or so, the chronicle says when any Gu has under an hour of
+  food left; the page marks it. Food left is real time, and Gu sharing a food count it once
+  (it was counted once for each, so two grass-eaters each showed three times their real time).
+- Save version 44.
+
 ### Meridians, again (2026-10-16)
 
 The page ended at Nascent Soul: four routes (the last at Core Formation), 24 acupoints all open by

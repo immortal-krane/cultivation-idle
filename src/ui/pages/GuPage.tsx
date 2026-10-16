@@ -1,20 +1,33 @@
 import { Fragment } from 'react';
 import { GameIcon } from '../art/GameIcon';
 import { guArt } from '../art/gameArt';
-import { GU_LIST, GU_UNLOCK_TAMING_LEVEL, STARVE_DAYS } from '../../data/gu';
+import { FOOD_WARNING_DAYS, GU_BY_ID, GU_GRADE_MULT, GU_LIST, GU_MAX_GRADE, GU_UNLOCK_TAMING_LEVEL, KILLER_MOVES, STARVE_DAYS } from '../../data/gu';
 import { ITEMS } from '../../data/items';
+import { realmTitle } from '../../data/realms';
+import { DAY_REAL_SEC } from '../../data/time';
 import {
+  activeKillerMoves,
   capacity,
   dailyUpkeep,
   daysOfFood,
   guDef,
   guUnlocked,
+  potencyOf,
   refineBlocker,
+  upkeepOf,
+  upwardBlocker,
+  upwardCost,
   used,
+  weightOf,
 } from '../../engine/systems/gu';
 import { PageGlyph } from '../art/Art';
-import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
+import { Bar, ConfirmButton, ItemQty, ModifierList, PageHeader } from '../components';
+import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
+import { haveForCost } from '../../engine/systems/inventory';
+
+/** In-game days as the real time they take: a Gu eats once an in-game day, which is four real minutes. */
+const realTime = (days: number) => duration(days * DAY_REAL_SEC);
 
 export function GuPage() {
   const game = useGame();
@@ -42,6 +55,7 @@ export function GuPage() {
           <Aperture />
           <div className="section-title">What you hold</div>
           <Held />
+          <KillerMoves />
           <div className="section-title">What you could refine</div>
           <Refinery />
         </>
@@ -86,23 +100,23 @@ function Aperture() {
           <span className="muted">Nothing lives in you yet, so nothing is owed.</span>
         ) : (
           <>
-            {/* Never hidden. A starving Gu dies in three days, and this is the list that says
-                which one is starving and whether you hold what it eats. */}
+            {/* Never hidden: this is the list that says whether you hold what they eat. */}
+            <span className="faint text-xs">A Gu eats once an in-game day: every four real minutes.</span>
             <div className="kv">
               {bill.map((b) => (
                 <Fragment key={b.itemId}>
                   <span>
                     {ITEMS[b.itemId]?.icon} {ITEMS[b.itemId]?.name ?? b.itemId}
                   </span>
-                  <span className={b.have < b.qty ? 'danger-text' : ''}>
-                    {b.qty} a day · {b.have} held
+                  <span className={b.have < b.qty ? 'danger-text' : b.have < b.qty * FOOD_WARNING_DAYS ? 'warning-text' : ''}>
+                    {b.qty} a day · {fmt(b.have)} held, {realTime(Math.floor(b.have / b.qty))}
                   </span>
                 </Fragment>
               ))}
             </div>
             {short.length > 0 && (
               <span className="danger-text text-sm">
-                You cannot cover this. Anything unfed for {STARVE_DAYS} days dies.
+                You cannot cover this. An unfed Gu goes dormant until fed, and dies after {realTime(STARVE_DAYS)} unfed.
               </span>
             )}
           </>
@@ -129,31 +143,36 @@ function Held() {
       {s.gu.held.map((inst) => {
         const def = guDef(inst)!;
         const food = daysOfFood(s, inst);
+        const eats = upkeepOf(inst);
+        const grade = inst.grade ?? 0;
         return (
           <section key={inst.uid} className={`card${inst.hungryDays > 0 ? ' locked' : ''}`}>
             <div className="spread">
               <strong>
                 <GameIcon src={guArt(def.id)} fallback={def.icon} size={22} /> {def.name}
               </strong>
-              <span className="muted text-sm">Rank {def.rank}</span>
+              <span className="muted text-sm">
+                Rank {weightOf(inst)}
+                {grade > 0 ? ` · refined ${grade}×` : ''}
+              </span>
             </div>
             <span className="muted text-sm">{def.ability}</span>
-            <ModifierList modifiers={def.modifiers} />
+            <ModifierList modifiers={def.modifiers.map((m) => ({ key: m.key, value: m.value * (inst.hungryDays > 0 ? 1 + GU_GRADE_MULT * grade : potencyOf(inst)) }))} />
             <div className="kv detail-2">
               <span>Eats daily</span>
               <span>
-                {def.upkeep.qty} {ITEMS[def.upkeep.itemId]?.name ?? def.upkeep.itemId}
+                {eats.qty} {ITEMS[eats.itemId]?.name ?? eats.itemId}
               </span>
               <span>Food left</span>
-              <span className={food <= 2 ? 'danger-text' : food <= 7 ? 'warning-text' : ''}>
-                {food} {food === 1 ? 'day' : 'days'}
-              </span>
+              <span className={food < FOOD_WARNING_DAYS ? 'danger-text' : food < FOOD_WARNING_DAYS * 4 ? 'warning-text' : ''}>{realTime(food)}</span>
             </div>
             {inst.hungryDays > 0 && (
               <span className="danger-text text-sm">
-                Starving for {inst.hungryDays} of {STARVE_DAYS} days, and giving you a fraction of what it should.
+                Dormant for want of food, giving nothing. Feed it and it wakes; left unfed {realTime(STARVE_DAYS - inst.hungryDays)} more, it dies.
               </span>
             )}
+            {inst.hungryDays === 0 && food < FOOD_WARNING_DAYS && <span className="warning-text text-sm">Under an hour of food left.</span>}
+            <RefineUpward uid={inst.uid} />
             <ConfirmButton
               className="small danger"
               question={`Release the ${def.name}? It does not survive outside you, and refining another costs the same again.`}
@@ -175,7 +194,7 @@ function Refinery() {
 
   return (
     <div className="grid">
-      {GU_LIST.map((def) => {
+      {GU_LIST.filter((def) => def.realmReq === undefined || s.player.realm >= def.realmReq - 3).map((def) => {
         const blocked = refineBlocker(s, def.id);
         const held = s.gu.held.some((g) => g.defId === def.id);
         return (
@@ -198,6 +217,12 @@ function Refinery() {
               </span>
               <span>Beast Taming</span>
               <span>{def.tamingLevel}</span>
+              {def.realmReq !== undefined && (
+                <>
+                  <span>Realm</span>
+                  <span>{realmTitle(def.realmReq)}</span>
+                </>
+              )}
               <span>Spirit stones</span>
               <span className="gold">{def.refineCost.toLocaleString()}</span>
             </div>
@@ -215,7 +240,7 @@ function Refinery() {
             ) : (
               <ConfirmButton
                 className="primary"
-                question={`Refine a ${def.name}? It will eat ${def.upkeep.qty} ${ITEMS[def.upkeep.itemId]?.name ?? def.upkeep.itemId} every day for as long as it lives, and it starves in ${STARVE_DAYS} days without.`}
+                question={`Refine a ${def.name}? It will eat ${def.upkeep.qty} ${ITEMS[def.upkeep.itemId]?.name ?? def.upkeep.itemId} every in-game day (four real minutes) for as long as it lives, and goes dormant without.`}
                 confirm="Refine it"
                 onConfirm={() => game.refineGu(def.id)}
               >
@@ -225,6 +250,83 @@ function Refinery() {
           </section>
         );
       })}
+      {s.player.realm < 6 && <span className="faint text-xs">Immortal Gu, ranks 6 to 9, wait in the immortal realms.</span>}
     </div>
+  );
+}
+
+/** Refine a held Gu upward: its own materials and stones again, a rank heavier and half again as strong. */
+function RefineUpward({ uid }: { uid: number }) {
+  const game = useGame();
+  const s = game.state;
+  const inst = s.gu.held.find((g) => g.uid === uid)!;
+  const grade = inst.grade ?? 0;
+  if (grade >= GU_MAX_GRADE) return <span className="gold text-xs">Refined as far upward as it goes.</span>;
+  const cost = upwardCost(inst);
+  const blocked = upwardBlocker(s, uid);
+  return (
+    <details className="detail-2">
+      <summary className="muted text-sm" style={{ cursor: 'pointer' }}>
+        Refine upward (rank {weightOf(inst) + 1})
+      </summary>
+      <div className="col stack-1" style={{ marginTop: 6 }}>
+        <span className="faint text-xs">
+          Another of its kind refined into it: its ability half again as strong, a rank heavier in the aperture, and it eats one more a day.
+        </span>
+        <div className="row wrap">
+          <span className={`item-qty ${s.spiritStones < cost.stones ? 'short' : ''}`}>💠 {fmt(cost.stones)}</span>
+          {cost.items.map((i) => (
+            <ItemQty key={i.itemId} itemId={i.itemId} qty={i.qty} have={haveForCost(s, i.itemId)} />
+          ))}
+        </div>
+        {blocked ? (
+          <span className="muted text-xs">{blocked}</span>
+        ) : (
+          <button className="small primary" style={{ alignSelf: 'flex-start' }} onClick={() => game.refineGuUpward(uid)}>
+            Refine it upward
+          </button>
+        )}
+      </div>
+    </details>
+  );
+}
+
+/**
+ * Killer moves: Gu held together, all awake, make something none of them does alone. Shown once you
+ * hold a Gu, with which you have and which you lack.
+ */
+function KillerMoves() {
+  const game = useGame();
+  const s = game.state;
+  if (!s.gu.held.length) return null;
+  const active = new Set(activeKillerMoves(s).map((k) => k.id));
+  const held = new Set(s.gu.held.map((g) => g.defId));
+  // Only the moves whose Gu are all within your reach: those you could refine now or hold already.
+  const shown = KILLER_MOVES.filter((k) => k.gu.every((id) => held.has(id) || (GU_BY_ID[id].realmReq ?? 0) <= s.player.realm));
+  return (
+    <section className="panel col mb-4">
+      <div className="spread wrap">
+        <h3>Killer moves</h3>
+        <span className="gold text-sm">{active.size} active</span>
+      </div>
+      <span className="faint text-xs">Certain Gu held together, all awake, make a killer move on top of their own abilities.</span>
+      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(240px, 100%), 1fr))' }}>
+        {shown.map((k) => (
+          <div key={k.id} className={`card ${active.has(k.id) ? 'active' : 'locked'}`}>
+            <strong className={active.has(k.id) ? 'gold' : ''}>{k.name}</strong>
+            <span className="muted text-xs">{k.description}</span>
+            <ModifierList modifiers={k.modifiers} />
+            <span className="text-xs">
+              {k.gu.map((id, i) => (
+                <span key={id}>
+                  {i > 0 && ' + '}
+                  <span className={held.has(id) ? 'jade' : 'faint'}>{GU_BY_ID[id].name}</span>
+                </span>
+              ))}
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

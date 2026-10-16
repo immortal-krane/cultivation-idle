@@ -411,7 +411,7 @@ export const UNLOCKS: Unlock[] = [
     // is nothing in the game, and a player looking at the next goal thought Gu was far off.
     requirement: `Raise Beast Taming to level ${GU_UNLOCK_TAMING_LEVEL}`,
     blurb: 'Raising Gu worms. They are alive, they get hungry, and they die if you forget them.',
-    first: 'Feed everything you hold, today. A starving Gu has three days.',
+    first: 'Keep what your Gu eat in your storage ring: unfed, they go dormant.',
   },
   {
     key: 'ownSect',

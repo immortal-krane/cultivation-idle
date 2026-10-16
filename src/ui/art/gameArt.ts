@@ -117,8 +117,13 @@ export const guArt = (defId: string) => {
   return name ? byName(icons, name) : undefined;
 };
 
-/** Every Gu in the data has an entry above. Exported so a test can prove it. */
-export const guArtCoverage = () => GU_LIST.map((g) => g.id).filter((id) => !GU_ART[id]);
+/**
+ * Every Gu of ranks 1 to 5 has an entry above. Exported so a test can prove it. The Immortal Gu
+ * (ranks 6 to 9, the Gu pass) wait for the owner's brush (art/icons/gu-<name>.png) and show their
+ * emoji until then.
+ */
+export const guArtCoverage = () => GU_LIST.filter((g) => g.rank <= 5).map((g) => g.id).filter((id) => !GU_ART[id]);
+export const guAwaitingArt = () => GU_LIST.filter((g) => g.rank > 5).map((g) => g.id).filter((id) => !GU_ART[id]);
 
 /**
  * Ids the art cannot resolve. Exported so a test can prove there are none: renaming a path once
@@ -134,6 +139,7 @@ export const artCoverage = () => ({
   elements: Object.keys(ELEMENT_INFO).filter((id) => !elementArt(id)),
   regions: REGION_MAP.map((r) => r.id).filter((id) => !regionArt(id)),
   gu: guArtCoverage(),
+  guAwaitingArt: guAwaitingArt(),
 });
 
 // ── The redesign's art (docs/SPEC.md ("The redesign")) ─────────────────────────────────────────────────────

@@ -42,6 +42,13 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 43 -> 44: the Gu pass: every Gu held is of its first grade, and no food warning given yet.
+  43: (raw) => {
+    raw.gu ??= { held: [], nextUid: 1, lastFedDay: -1, refined: 0, starved: 0 };
+    for (const g of raw.gu.held ?? []) g.grade ??= 0;
+    raw.gu.warnedDay ??= -1;
+    return raw;
+  },
   // 42 -> 43: the Meridians pass: refining acupoints, none refined yet.
   42: (raw) => {
     raw.gates ??= { opened: [], assault: null };

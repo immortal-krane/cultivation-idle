@@ -67,7 +67,7 @@ import {
 } from './systems/lineage';
 import { purge, tickResistance } from './systems/resistance';
 import { answerChallenge, challenge, tickStele, type DuelOutcome } from './systems/stele';
-import { refineGu, releaseGu, tickGu } from './systems/gu';
+import { refineGu, releaseGu, tickGu, refineUpward } from './systems/gu';
 import { isTravelling, teleportTo, tickTravel, travelTo } from './systems/map';
 import { claimSecret, gatherSpot, reachLandmark } from './systems/explore';
 import { castByHand, huntTarget, kill as huntKill, strike as huntStrike, struck as huntStruck, type HandArt, type HandBlow } from './systems/hunt';
@@ -900,6 +900,13 @@ export class Game implements GameContext {
   cancelRefine(): void {
     cancelRefine(this);
     this.commit();
+  }
+
+  /** Refine a held Gu upward: a rank heavier, and stronger (data/gu.ts). */
+  refineGuUpward(uid: number): boolean {
+    const ok = refineUpward(this, uid);
+    this.commit();
+    return ok;
   }
 
   attemptTrial(physiqueId?: string): boolean | null {

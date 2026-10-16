@@ -203,7 +203,7 @@ describe('gu cultivation', () => {
     expect(game.state.bank[bill[0].itemId] ?? 0).toBeLessThan(before);
   });
 
-  it('a starving Gu weakens, then dies, and its ability goes with it', () => {
+  it('an unfed Gu goes dormant, then after a whole day dies, and its ability goes with it', () => {
     const game = tamer();
     // What attack the cultivator has without a Gu (the spirit root gives some).
     const bare = game.mods().attackPct;
@@ -221,9 +221,8 @@ describe('gu cultivation', () => {
     game.invalidate();
 
     expect(game.state.gu.held[0].hungryDays).toBe(1);
-    const starving = game.mods().attackPct;
-    expect(starving).toBeLessThan(fed);
-    expect(starving).toBeGreaterThan(bare); // weakened, not gone
+    // Dormant: nothing at all until it is fed again (the Gu pass; it used to give a fraction and die in three days).
+    expect(game.mods().attackPct).toBe(bare);
 
     game.state.time.worldSec += DAY_REAL_SEC * STARVE_DAYS;
     tickGu(game);
@@ -233,9 +232,9 @@ describe('gu cultivation', () => {
     expect(game.mods().attackPct).toBe(bare);
   });
 
-  it('starving potency is a fraction, deliberately not zero', () => {
-    expect(STARVING_POTENCY).toBeGreaterThan(0);
-    expect(STARVING_POTENCY).toBeLessThan(1);
+  it('a dormant Gu gives nothing, and only a whole real day unfed kills it', () => {
+    expect(STARVING_POTENCY).toBe(0);
+    expect(STARVE_DAYS * DAY_REAL_SEC).toBe(24 * 3600);
   });
 
   it('days of food is honest about how long you have', () => {

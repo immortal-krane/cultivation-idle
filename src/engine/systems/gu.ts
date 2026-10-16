@@ -1,12 +1,18 @@
 import {
   apertureCapacity,
   apertureUsed,
+  FOOD_WARNING_DAYS,
   GU_BY_ID,
+  GU_GRADE_MULT,
+  GU_MAX_GRADE,
   GU_UNLOCK_TAMING_LEVEL,
+  KILLER_MOVES,
   STARVE_DAYS,
   STARVING_POTENCY,
   type GuDef,
+  type KillerMoveDef,
 } from '../../data/gu';
+import { realmTitle } from '../../data/realms';
 import { ITEMS } from '../../data/items';
 import { feedDaos } from './dao';
 import { DAY_REAL_SEC } from '../../data/time';
@@ -37,21 +43,45 @@ export function used(state: GameState): number {
   return apertureUsed(state.gu.held);
 }
 
-/** A starving Gu still works, badly. A dead one does nothing at all. */
-export function potencyOf(inst: GuInstance): number {
-  return inst.hungryDays > 0 ? STARVING_POTENCY : 1;
+/** The fewest days of food any Gu you hold has left. Infinity when you hold none. */
+export function shortestFood(state: GameState): number {
+  return state.gu.held.reduce((min, inst) => Math.min(min, daysOfFood(state, inst)), Infinity);
 }
 
-/** What the things living in your aperture are doing for you. */
+/** A dormant Gu gives nothing until it is fed; a fed one gives its ability, more for each grade it was refined upward. */
+export function potencyOf(inst: GuInstance): number {
+  return inst.hungryDays > 0 ? STARVING_POTENCY : 1 + GU_GRADE_MULT * (inst.grade ?? 0);
+}
+
+/** What a Gu eats a day: one more for every grade it was refined upward. */
+export function upkeepOf(inst: GuInstance): { itemId: string; qty: number } {
+  const def = guDef(inst)!;
+  return { itemId: def.upkeep.itemId, qty: def.upkeep.qty + (inst.grade ?? 0) };
+}
+
+/** Its rank in the aperture: its own, and one more for every grade. */
+export function weightOf(inst: GuInstance): number {
+  return (guDef(inst)?.rank ?? 1) + (inst.grade ?? 0);
+}
+
+/** The killer moves whose Gu are all held and all awake. */
+export function activeKillerMoves(state: GameState): KillerMoveDef[] {
+  const awake = new Set(state.gu.held.filter((g) => g.hungryDays === 0).map((g) => g.defId));
+  return KILLER_MOVES.filter((k) => k.gu.every((id) => awake.has(id)));
+}
+
+/** What the things living in your aperture are doing for you, and the killer moves they make together. */
 export function guSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
-  return state.gu.held.map((inst) => {
+  const out = state.gu.held.map((inst) => {
     const def = guDef(inst)!;
     const p = potencyOf(inst);
     return {
-      source: inst.hungryDays > 0 ? `${def.name} (starving)` : def.name,
+      source: inst.hungryDays > 0 ? `${def.name} (dormant)` : def.name,
       modifiers: def.modifiers.map((m) => ({ key: m.key, value: Math.round(m.value * p * 10) / 10 })),
     };
   });
+  for (const k of activeKillerMoves(state)) out.push({ source: `Killer move: ${k.name}`, modifiers: k.modifiers });
+  return out;
 }
 
 export function refineBlocker(state: GameState, defId: string): string | null {
@@ -62,6 +92,7 @@ export function refineBlocker(state: GameState, defId: string): string | null {
   if (skillLevel(state, 'beastTaming') < def.tamingLevel) {
     return `Beast Taming ${def.tamingLevel} required, or it eats you instead.`;
   }
+  if (def.realmReq !== undefined && state.player.realm < def.realmReq) return `An immortal Gu: it wants ${realmTitle(def.realmReq)}.`;
   if (used(state) + def.rank > capacity(state)) {
     return `Your aperture has no room. It needs ${def.rank}, and ${capacity(state) - used(state)} is free.`;
   }
@@ -79,9 +110,47 @@ export function refineGu(ctx: GameContext, defId: string): boolean {
 
   s.spiritStones -= def.refineCost;
   for (const i of def.refineInputs) payCost(s, i.itemId, i.qty);
-  s.gu.held.push({ uid: s.gu.nextUid++, defId, hungryDays: 0, fedTotal: 0, refinedAt: s.lastUpdate });
+  s.gu.held.push({ uid: s.gu.nextUid++, defId, hungryDays: 0, fedTotal: 0, refinedAt: s.lastUpdate, grade: 0 });
   s.gu.refined++;
   ctx.log(`${def.icon} You refine a ${def.name}. It is alive, and it is already hungry.`, 'realm');
+  ctx.invalidate();
+  return true;
+}
+
+/** What refining a held Gu upward costs: its own stones and materials again, more for each grade. */
+export function upwardCost(inst: GuInstance): { stones: number; items: { itemId: string; qty: number }[] } {
+  const def = guDef(inst)!;
+  const times = (inst.grade ?? 0) + 1;
+  return { stones: def.refineCost * times * 2, items: def.refineInputs.map((i) => ({ itemId: i.itemId, qty: i.qty * times })) };
+}
+
+/** Why this Gu cannot be refined upward now, or null. */
+export function upwardBlocker(state: GameState, uid: number): string | null {
+  const inst = state.gu.held.find((g) => g.uid === uid);
+  if (!inst || !guDef(inst)) return 'No such Gu.';
+  if ((inst.grade ?? 0) >= GU_MAX_GRADE) return 'Refined as far upward as it goes.';
+  if (inst.hungryDays > 0) return 'Feed it first: a dormant Gu takes nothing in.';
+  if (used(state) + 1 > capacity(state)) return 'Your aperture has no room for it to grow.';
+  const cost = upwardCost(inst);
+  if (state.spiritStones < cost.stones) return `Needs ${cost.stones.toLocaleString()} spirit stones.`;
+  for (const i of cost.items) if (haveForCost(state, i.itemId) < i.qty) return `Needs ${i.qty} ${ITEMS[i.itemId]?.name ?? i.itemId}.`;
+  return null;
+}
+
+/**
+ * Refine a held Gu upward: another of its kind refined into it. A rank heavier in the aperture, its
+ * ability half again as strong, and it eats one more a day.
+ */
+export function refineUpward(ctx: GameContext, uid: number): boolean {
+  const s = ctx.state;
+  if (upwardBlocker(s, uid)) return false;
+  const inst = s.gu.held.find((g) => g.uid === uid)!;
+  const cost = upwardCost(inst);
+  s.spiritStones -= cost.stones;
+  for (const i of cost.items) payCost(s, i.itemId, i.qty);
+  inst.grade = (inst.grade ?? 0) + 1;
+  s.gu.refined++;
+  ctx.log(`${guDef(inst)!.icon} Your ${guDef(inst)!.name} takes another of its kind into itself and grows heavier, and stronger.`, 'realm');
   ctx.invalidate();
   return true;
 }
@@ -118,7 +187,8 @@ export function tickGu(ctx: GameContext): void {
     s.gu.lastFedDay = today;
     return;
   }
-  const days = Math.min(30, today - s.gu.lastFedDay);
+  // Up to a real day and a little more at once: long enough for a Gu left unfed that long to die.
+  const days = Math.min(STARVE_DAYS + 30, today - s.gu.lastFedDay);
   if (days <= 0) return;
   s.gu.lastFedDay = today;
 
@@ -128,7 +198,7 @@ export function tickGu(ctx: GameContext): void {
     for (const inst of [...s.gu.held]) {
       const def = guDef(inst);
       if (!def) continue;
-      const need = def.upkeep;
+      const need = upkeepOf(inst);
       if (haveForCost(s, need.itemId) >= need.qty) {
         payCost(s, need.itemId, need.qty);
         inst.fedTotal += need.qty;
@@ -148,27 +218,35 @@ export function tickGu(ctx: GameContext): void {
     }
   }
 
-  for (const name of new Set(report.died)) ctx.log(`💀 Your ${name} starved to death.`, 'danger');
+  for (const name of new Set(report.died)) ctx.log(`💀 Your ${name} went a whole day unfed and died.`, 'danger');
   for (const name of new Set(report.starving)) {
-    if (!report.died.includes(name)) ctx.log(`${name} is starving. Feed it or lose it.`, 'warning');
+    if (!report.died.includes(name)) ctx.log(`${name} has gone dormant for want of food. Feed it and it wakes.`, 'warning');
+  }
+  // Said once a real hour or so, before the food runs out rather than after.
+  const left = shortestFood(s);
+  if (left < FOOD_WARNING_DAYS && !report.starving.length && (s.gu.warnedDay < 0 || today - s.gu.warnedDay >= FOOD_WARNING_DAYS)) {
+    s.gu.warnedDay = today;
+    ctx.log(`🐛 Your Gu have less than an hour of food left. Stock up, or they go dormant.`, 'warning');
   }
   if (report.died.length || report.starving.length) ctx.invalidate();
 }
 
 /** How many days of food you actually have for each Gu, so the bill is visible in advance. */
 export function daysOfFood(state: GameState, inst: GuInstance): number {
-  const def = guDef(inst);
-  if (!def) return 0;
-  return Math.floor(haveForCost(state, def.upkeep.itemId) / def.upkeep.qty);
+  if (!guDef(inst)) return 0;
+  // Every Gu that eats the same thing eats from the same stack: counted once, not once each.
+  const item = upkeepOf(inst).itemId;
+  const perDay = state.gu.held.filter((g) => guDef(g) && upkeepOf(g).itemId === item).reduce((sum, g) => sum + upkeepOf(g).qty, 0);
+  return Math.floor(haveForCost(state, item) / perDay);
 }
 
 /** The whole daily bill, across everything you hold. */
 export function dailyUpkeep(state: GameState): { itemId: string; qty: number; have: number }[] {
   const totals = new Map<string, number>();
   for (const inst of state.gu.held) {
-    const def = guDef(inst);
-    if (!def) continue;
-    totals.set(def.upkeep.itemId, (totals.get(def.upkeep.itemId) ?? 0) + def.upkeep.qty);
+    if (!guDef(inst)) continue;
+    const need = upkeepOf(inst);
+    totals.set(need.itemId, (totals.get(need.itemId) ?? 0) + need.qty);
   }
   return [...totals].map(([itemId, qty]) => ({ itemId, qty, have: haveForCost(state, itemId) }));
 }
