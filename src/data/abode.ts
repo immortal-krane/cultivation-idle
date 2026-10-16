@@ -98,12 +98,14 @@ const MATERIAL_TIERS: [string, number][][] = [
   [['frost_pine', 50], ['golden_essence_ore', 15], ['beast_core_3', 6]],
   [['frost_jade', 40], ['golden_essence_ore', 30], ['beast_core_4', 2]],
   [['golden_essence_ore', 60], ['beast_core_4', 5], ['dragon_blood_grass', 10]],
-  // Levels 11 to 15, which only the Spirit Vein reaches: the immortal realms' own materials.
-  [['spirit_shard', 20], ['ascendant_marrow', 6], ['beast_core_4', 10]],
-  [['immortal_jade', 8], ['beast_core_5', 6]],
-  [['immortal_jade', 16], ['void_iron', 6], ['beast_core_6', 3]],
-  [['void_iron', 16], ['dao_fragment', 2], ['beast_core_7', 3]],
-  [['dao_fragment', 6], ['beast_core_7', 6], ['beast_core_8', 2]],
+  // Levels 11 to 15, which only the Spirit Vein reaches: the later realms' own materials, each in
+  // reach by the place that first allows the level (the Floating Spirit Isle 11 and 12, the Immortal
+  // Cloud Palace 13 and 14, the Star River Hollow 15).
+  [['spirit_shard', 20], ['beast_core_4', 10]],
+  [['spirit_shard', 30], ['ascendant_marrow', 6], ['beast_core_4', 14]],
+  [['immortal_jade', 8], ['ascendant_marrow', 10], ['beast_core_5', 4]],
+  [['immortal_jade', 16], ['beast_core_5', 8]],
+  [['void_iron', 10], ['immortal_jade', 20], ['beast_core_6', 4]],
 ];
 
 /**

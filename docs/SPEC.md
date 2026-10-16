@@ -4177,6 +4177,26 @@ after becoming an immortal the more Daos you master the stronger you are (3000 D
   now sit under it.
 - Kept, the owner's call: Levels 1-9 to Foundation, then Early to Peak.
 
+### What the finished pages ask for, checked (2026-10-16)
+
+The owner asked for the pills for breaking meridians and the other resources of the finished pages to
+be checked. An audit (`engine/resources.test.ts`, now a test) traced every material the body's ranks,
+the forged bodies' grades, the abode's rooms and the Gu ask for to the first realm it can be hunted,
+gathered, crafted, bought or bid for.
+
+- **A gate pill for the Immortal Gates**: the Meridian Breaking (+10%) and Heaven-Gate Piercing (+15%)
+  pills were all there were, both early. The Gate-Sundering Immortal Pill (+20%, stacks with both)
+  is brewed at Alchemy 94 from Earth Immortal (bodhi leaf, tribulation lotus, immortal jade), and
+  comes up at the auction from Earth Immortal.
+- **The Immortal Gu** asked for beast cores a realm before any dropped (sixth-tier for True Immortal,
+  seventh for Immortal Lord, eighth for Immortal Emperor) and Dao Fragments at Immortal Lord; they
+  now eat and are refined from their own band's cores and Void Iron.
+- **The Spirit Vein's levels 11 to 15** asked for Dao Fragments and eighth-tier cores at places that
+  allow them realms earlier; each now asks what the place that first allows it can reach.
+- Everything else from Nascent Soul up was in reach in time. Some early abode levels wait a realm for
+  their materials, which is only a room built a little later. The new Daos still have no Dao fruit
+  of their own (Max4); that waits for the Dao page's revisit.
+
 ### Gu Cultivation (2026-10-16)
 
 Seven Gu in ranks 1 to 5, the last (the Fate Gu) around Nascent Soul; a Gu died twelve real minutes

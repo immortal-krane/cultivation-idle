@@ -137,6 +137,7 @@ export const LOT_POOL: LotDef[] = [
 
   // ── The immortal realms: each band's own materials, pills and gear ──
   { kind: 'item', id: 'hg_9_pill', qty: 2, minRealm: 9, maxRealm: 10, openMult: 1.6, weight: 4 },
+  { kind: 'item', id: 'gate_sundering_pill', qty: 1, minRealm: 9, maxRealm: 17, openMult: 1.6, weight: 3 },
   { kind: 'item', id: 'hg_9_robe', qty: 1, minRealm: 9, maxRealm: 10, openMult: 1.6, weight: 3 },
   { kind: 'item', id: 'hg_9_charm', qty: 1, minRealm: 9, maxRealm: 10, openMult: 1.6, weight: 3 },
   { kind: 'item', id: 'immortal_jade', qty: 2, minRealm: 9, maxRealm: 13, openMult: 1.5, weight: 5 },

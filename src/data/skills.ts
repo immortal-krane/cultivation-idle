@@ -436,6 +436,7 @@ actions.push(
     ['brew_void_crossing', 'Void Crossing Pill', '🌫️', 82, 17.5, 1210, [['starlight_dew_grass', 2], ['starfall_iron', 1], ['bodhi_leaf', 1], ['spirit_shard', 2]], ['void_crossing_pill', 1], 5],
     ['brew_blood_jade_rebirth', 'Blood Jade Rebirth Pill', '🫀', 92, 18.5, 1500, [['blood_jade_ginseng', 1], ['snow_lotus', 3]], ['blood_jade_rebirth_pill', 1], 6],
     ['brew_tribulation_lotus', 'Tribulation Lotus Pill', '⚡', 96, 19.5, 1850, [['tribulation_lotus', 2], ['thunder_crystal', 6]], ['tribulation_lotus_pill', 1], 6],
+    ['brew_gate_sundering', 'Gate-Sundering Immortal Pill', '🔓', 94, 19, 1700, [['bodhi_leaf', 2], ['tribulation_lotus', 2], ['immortal_jade', 2]], ['gate_sundering_pill', 1], 9],
     ['brew_immortal_peach', 'Immortal Peach Pill', '🌸', 99, 20, 2130, [['immortal_peach_blossom', 2], ['blood_jade_ginseng', 1], ['tribulation_lotus', 1]], ['immortal_peach_pill', 1], 6],
   ]),
   ...recipes('forging', [

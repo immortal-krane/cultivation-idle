@@ -169,6 +169,13 @@ const list: ItemDef[] = [
     description: 'Thunder and marrow, pressed into one pill that knocks from both sides. (+15% chance when breaching a Heavenly Gate; stacks with a Meridian Breaking Pill)',
     pill: { toxicity: 18, breachBonus: 0.15 },
   },
+  // The Immortal Gates (data/cycles.ts) open at a few per cent before talent; the two gate pills
+  // above were all there was, and both are early. A third for the immortal realms, stacking with them.
+  {
+    id: 'gate_sundering_pill', name: 'Gate-Sundering Immortal Pill', category: 'pill', icon: '🔓', sellPrice: 9_500,
+    description: 'Bodhi, tribulation lotus and immortal jade: a pill that does not knock on a gate but takes it off its hinges. (+20% chance when breaching a gate; stacks with the other gate pills)',
+    pill: { toxicity: 24, breachBonus: 0.2 },
+  },
   {
     id: 'spirit_spring_water', name: 'Spirit Spring Water', category: 'pill', icon: '💧', sellPrice: 60,
     description: 'Water from a hidden spirit spring. Washes the meridians clean. (+12 Qi Purity, no impurities)',
