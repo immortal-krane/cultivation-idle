@@ -24,7 +24,7 @@ import { cultivationRate } from './cultivation';
 import { daoForElement, feedDaos, gainInsight } from './dao';
 import { calendar } from './time';
 import { DAY_DAOS, NIGHT_DAOS, REGION_DAOS } from '../../data/daos';
-import { addPressure } from './gates';
+import { addPressure, addRefinePressure } from './gates';
 
 export const UNSETTLED_BUFF_ID = 'unsettledRealm';
 export const FORCE_ADVANCE_MIN_STABILITY = 50;
@@ -202,7 +202,9 @@ function completeLap(g: GameContext): void {
   const pace = PACES[c.pace];
   const blocked = firstBlockedIndex(s);
   let lapQi = qiPerLap(g);
+  // A gate under assault takes its share; failing that, an acupoint being refined does.
   if (s.gates.assault) lapQi -= addPressure(g, lapQi * ASSAULT_DIVERT);
+  else if (s.gates.refining) lapQi -= addRefinePressure(g, lapQi * ASSAULT_DIVERT);
 
   if (blocked >= 0) {
     const point = route.points[blocked];
@@ -220,7 +222,7 @@ function completeLap(g: GameContext): void {
     addStability(g, stabilityPerLap(g));
   }
 
-  c.purity = Math.max(0, Math.min(purityCap(g), c.purity + pace.purity));
+  c.purity = Math.max(0, Math.min(purityCap(g), c.purity + pace.purity + (route.purity ?? 0)));
   addStat(s, 'cycles');
   const dao = daoForElement(MANUALS[s.player.manual]?.element);
   if (dao) gainInsight(g, dao, lapSeconds(s) * 0.05);

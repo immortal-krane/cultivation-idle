@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { ACUPOINT_COST_ESCALATION, ACUPOINTS, ASSAULT_DIVERT, MAJOR_ACUPOINTS, MINOR_BENEFITS, ROUTES } from '../../data/cycles';
+import { ACUPOINT_COST_ESCALATION, ACUPOINTS, ASSAULT_DIVERT, HEAVENLY_GATES, IMMORTAL_GATES, MAJOR_ACUPOINTS, MINOR_BENEFITS, REFINE_MAX, REFINE_REALMS, ROUTES } from '../../data/cycles';
 import { ITEMS } from '../../data/items';
 import { ROOT_GRADES } from '../../data/roots';
 import { bornGenius, currentBody } from '../../engine/systems/ascent';
 import { acupointCost, availableRoutes, lapSeconds, qiPerLap, routeDef } from '../../engine/systems/circulation';
 import { realmTitle } from '../../data/realms';
-import { breachChance, breachPills, gateCost, gateRequirements, isGateOpen, talentMultiplier } from '../../engine/systems/gates';
+import { breachChance, breachPills, gateCost, gateRequirements, isGateOpen, refineBlocker, refineCost, refinedRank, talentMultiplier } from '../../engine/systems/gates';
 import { BodyMap } from '../BodyMap';
 import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { describeModifier, duration, fmt, pct } from '../format';
@@ -24,7 +24,7 @@ export function MeridiansPage() {
 
   return (
     <div>
-      <PageHeader icon={<PageGlyph name="meridians" size={32} />} title="Meridians & Heavenly Gates" subtitle="Minor acupoints open to patient circulation. Only geniuses breach the Eight Heavenly Gates." />
+      <PageHeader icon={<PageGlyph name="meridians" size={32} />} title="Meridians & Heavenly Gates" subtitle="Minor acupoints open to patient circulation, and refine further in the later realms. Only geniuses breach the Heavenly Gates." />
 
 
       <div className="two-col">
@@ -62,9 +62,12 @@ export function MeridiansPage() {
                       <strong className="text-sm">{point.name}</strong>
                       <span className={`${isOpen ? 'jade' : 'faint'} text-xs`}>{isOpen ? 'Open' : 'Sealed'}</span>
                     </div>
-                    <span className="jade text-xs detail-2">{MINOR_BENEFITS[id].map((m) => describeModifier(m.key, m.value)).join(', ')}</span>
+                    <span className="jade text-xs detail-2">
+                      {MINOR_BENEFITS[id].map((m) => describeModifier(m.key, m.value * (1 + refinedRank(s, id)))).join(', ')}
+                    </span>
                     {!isOpen && <Bar value={progress} max={cost} label={`${fmt(progress)} / ${fmt(cost)}`} />}
                     {!isOpen && <RouteTo pointId={id} />}
+                    {isOpen && s.player.realm >= REFINE_REALMS[0] && <Refine pointId={id} />}
                   </div>
                 );
               })}
@@ -94,12 +97,32 @@ export function MeridiansPage() {
           <section className="panel col">
             <div className="spread">
               <h3>The Eight Heavenly Gates</h3>
-              <span className="gold">{s.gates.opened.length} / {MAJOR_ACUPOINTS.length}</span>
+              <span className="gold">
+                {HEAVENLY_GATES.filter((g) => s.gates.opened.includes(g.id)).length} / {HEAVENLY_GATES.length}
+              </span>
             </div>
-            {MAJOR_ACUPOINTS.map((gate) => (
+            {HEAVENLY_GATES.map((gate) => (
               <GateCard key={gate.id} gateId={gate.id} />
             ))}
           </section>
+
+          {/* Past the eight: shown from Nascent Soul, when the last of them is in reach, and not before. */}
+          {s.player.realm >= 4 ? (
+            <section className="panel col">
+              <div className="spread">
+                <h3>The Immortal Gates</h3>
+                <span className="gold">
+                  {IMMORTAL_GATES.filter((g) => s.gates.opened.includes(g.id)).length} / {IMMORTAL_GATES.length}
+                </span>
+              </div>
+              <div className="faint text-sm">Past the Primordial Dantian Gate, eight more, each behind the one before, to Dao Ancestor.</div>
+              {IMMORTAL_GATES.map((gate) => (
+                <GateCard key={gate.id} gateId={gate.id} />
+              ))}
+            </section>
+          ) : (
+            <div className="faint text-xs">More gates wait past the eight, for those who open them all.</div>
+          )}
         </div>
       </div>
     </div>
@@ -214,6 +237,43 @@ function GateCard({ gateId }: { gateId: string }) {
           <div className="faint text-xs detail-2">Failure keeps 40% of the pressure, tears your meridians and spikes turbulence.</div>
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Refining an open acupoint, a rank at a time (data/cycles.ts): what the next rank asks, its
+ * pressure while it is being refined, and the button to begin or stop.
+ */
+function Refine({ pointId }: { pointId: string }) {
+  const game = useGame();
+  const s = game.state;
+  const rank = refinedRank(s, pointId);
+  const refining = s.gates.refining?.point === pointId ? s.gates.refining : null;
+  const blocked = refineBlocker(s, pointId);
+  const cost = refineCost(s, pointId);
+  return (
+    <div className="col" style={{ gap: 4 }}>
+      <span className="text-xs">
+        <span className={rank > 0 ? 'gold' : 'faint'}>Refined {rank} / {REFINE_MAX}</span>
+      </span>
+      {refining ? (
+        <>
+          <Bar kind="gold" value={refining.pressure} max={cost} label={`${fmt(refining.pressure)} / ${fmt(cost)}`} />
+          {s.gates.assault && <span className="warning-text text-xs">Waits while a gate is under assault</span>}
+          <button className="small" onClick={() => game.cancelRefine()}>
+            Stop refining
+          </button>
+        </>
+      ) : rank < REFINE_MAX ? (
+        blocked ? (
+          <span className="faint text-xs">{blocked}</span>
+        ) : (
+          <button className="small" onClick={() => game.startRefine(pointId)} title={`${fmt(cost)} qi pressure; never fails`}>
+            Refine to rank {rank + 1}
+          </button>
+        )
+      ) : null}
     </div>
   );
 }

@@ -109,7 +109,9 @@ export function collectSources(state: GameState): ModifierSource[] {
     const benefit = MINOR_BENEFITS[point];
     if (!benefit) continue;
     minorCount++;
-    for (const m of benefit) minorTotals.set(m.key, (minorTotals.get(m.key) ?? 0) + m.value);
+    // Each rank of refinement (data/cycles.ts) adds the point's bonus again.
+    const times = 1 + (state.gates.refined?.[point] ?? 0);
+    for (const m of benefit) minorTotals.set(m.key, (minorTotals.get(m.key) ?? 0) + m.value * times);
   }
   if (minorCount) {
     sources.push({ source: `Minor acupoints (${minorCount})`, modifiers: [...minorTotals].map(([key, value]) => ({ key, value })) });

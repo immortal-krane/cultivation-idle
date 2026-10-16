@@ -4177,6 +4177,28 @@ after becoming an immortal the more Daos you master the stronger you are (3000 D
   now sit under it.
 - Kept, the owner's call: Levels 1-9 to Foundation, then Early to Peak.
 
+### Meridians, again (2026-10-16)
+
+The page ended at Nascent Soul: four routes (the last at Core Formation), 24 acupoints all open by
+then, and the eight gates. Thirteen realms had nothing to do here.
+
+- **The Immortal Gates** (`IMMORTAL_GATES`, `tier: 'immortal'`): eight more, from Spirit Severing
+  to Dao Ancestor (the Sea of Consciousness, the Void Pass, the Heaven-Pillar, the Immortal Bone, the
+  Star-River Meridian, the Heavenly Eye, the Dao Heart Gate, the Gate of the Origin), each behind the
+  one before and the first behind the Primordial Dantian Gate; pressure 20 to 32 times the realm's
+  first level, chance 7% falling to 4% before talent. Shown from Nascent Soul.
+- **Refining acupoints** (`REFINE_REALMS`, `gates.refined`, `gates.refining`): an open minor point
+  refines through five ranks, opening at Spirit Severing, Void Refinement, Earth Immortal, Golden
+  Immortal and Immortal Emperor. It takes 35% of each lap's qi while no gate is under assault, needs
+  twice the opening realm's first level, never fails, and each rank adds the point's bonus again.
+- **Three later routes**, which trade rather than outrun: the Heaven and Earth Circuit (Void
+  Refinement), the Star River Orbit (Earth Immortal) and the Great Dao Circuit (Immortal Lord), qi
+  ×2.35, ×2.45, ×2.6 against the Macrocosmic Orbit's ×2.2, steadier, calmer, and adding purity each
+  lap (`RouteDef.purity`).
+- **Tap the figure to guide qi** (LiamTromp: on a phone the button sat below the figure, so the pulse
+  and the button could not be watched together), on the Cultivation and Meridians pages.
+- Save version 43.
+
 ### The Cave Abode (2026-10-15)
 
 The abode ended at Nascent Soul: its last place was the Void-Touched Grotto, rooms stopped at level

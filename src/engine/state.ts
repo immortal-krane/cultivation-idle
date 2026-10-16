@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 42;
+export const SAVE_VERSION = 43;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -370,6 +370,10 @@ export interface CirculationState {
 export interface GateState {
   opened: string[];
   assault: { target: string; pressure: number } | null;
+  /** Ranks of refinement of each open minor acupoint (data/cycles.ts, REFINE_REALMS). */
+  refined: Record<string, number>;
+  /** The acupoint being refined, and the pressure built toward its next rank. */
+  refining: { point: string; pressure: number } | null;
 }
 
 export interface DaoProgress {
@@ -1060,7 +1064,7 @@ export function createInitialState(seed: number, now: number): GameState {
       resonance: 0,
       guided: [],
     },
-    gates: { opened: [], assault: null },
+    gates: { opened: [], assault: null, refined: {}, refining: null },
     uniqueDao: { id: null, level: 0, percent: 0, epiphany: false, confusionSec: 0 },
     daos: Object.fromEntries(ALL_DAO_ORDER.map((id) => [id, newDao()])) as Record<DaoId, DaoProgress>,
     daoNext: null,

@@ -42,6 +42,13 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 42 -> 43: the Meridians pass: refining acupoints, none refined yet.
+  42: (raw) => {
+    raw.gates ??= { opened: [], assault: null };
+    raw.gates.refined ??= {};
+    raw.gates.refining ??= null;
+    return raw;
+  },
   // 41 -> 42: the Cave Abode's pass: expanding the grounds, a disciple on guard, and raids.
   41: (raw) => {
     raw.abode ??= { location: 'hollow', rooms: {} };

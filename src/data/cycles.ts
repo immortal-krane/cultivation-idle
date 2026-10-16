@@ -18,6 +18,8 @@ export interface RouteDef {
   yield: number;
   stability: number;
   turbulence: number;
+  /** Qi purity each lap adds on top of the pace's: the later routes' trade for running only a little richer. */
+  purity?: number;
   description: string;
 }
 
@@ -103,6 +105,42 @@ export const ROUTES: RouteDef[] = [
     turbulence: 2,
     description: 'The Grand Heavenly Circuit, the whole body as one river around a golden core.',
   },
+  // The later routes (the Meridians pass): the Macrocosmic Orbit was the last, at Core Formation.
+  // They run the same points a little richer, but their real gift is steadier, cleaner laps: they
+  // trade, rather than simply outrun the orbit before them, so the late realms stay the length they are.
+  {
+    id: 'heavenEarth',
+    name: 'Heaven and Earth Circuit',
+    realmReq: 6,
+    points: ['qihai', 'huiyin', 'yongquan_l', 'yongquan_r', 'huantiao_r', 'zusanli_r', 'mingmen', 'jiaji', 'dazhui', 'jianjing_r', 'quchi_r', 'laogong_r', 'baihui', 'yintang', 'laogong_l', 'quchi_l', 'jianjing_l', 'tiantu', 'tanzhong', 'zhongwan', 'daimai_r', 'daimai_l', 'zusanli_l', 'huantiao_l'],
+    yield: 2.35,
+    stability: 0.9,
+    turbulence: 1.6,
+    purity: 0.1,
+    description: 'Qi drawn up from the earth through the soles and down from heaven through the crown, meeting in the dantian.',
+  },
+  {
+    id: 'starRiver',
+    name: 'Star River Orbit',
+    realmReq: 9,
+    points: ['qihai', 'tanzhong', 'tiantu', 'yintang', 'baihui', 'dazhui', 'jianjing_l', 'quchi_l', 'laogong_l', 'jianjing_r', 'quchi_r', 'laogong_r', 'jiaji', 'mingmen', 'daimai_l', 'daimai_r', 'zhongwan', 'huantiao_l', 'zusanli_l', 'yongquan_l', 'huantiao_r', 'zusanli_r', 'yongquan_r', 'huiyin'],
+    yield: 2.45,
+    stability: 1.05,
+    turbulence: 1.3,
+    purity: 0.2,
+    description: 'The body’s channels laid out as the river of stars is: slow, wide and clear.',
+  },
+  {
+    id: 'greatDao',
+    name: 'Great Dao Circuit',
+    realmReq: 13,
+    points: ['qihai', 'mingmen', 'baihui', 'huiyin', 'tanzhong', 'jiaji', 'yintang', 'zhongwan', 'dazhui', 'tiantu', 'jianjing_l', 'jianjing_r', 'quchi_l', 'quchi_r', 'laogong_l', 'laogong_r', 'daimai_l', 'daimai_r', 'huantiao_l', 'huantiao_r', 'zusanli_l', 'zusanli_r', 'yongquan_l', 'yongquan_r'],
+    yield: 2.6,
+    stability: 1.2,
+    turbulence: 1.1,
+    purity: 0.3,
+    description: 'No route at all, in the end: qi goes where the Dao goes, and every point is on the way.',
+  },
 ];
 
 export const PACES: Record<PaceId, PaceDef> = {
@@ -153,6 +191,8 @@ export interface MajorAcupointDef {
   baseChance: number;
   modifiers: Modifier[];
   positions: { x: number; y: number }[];
+  /** The Immortal Gates, past the eight (the Meridians pass); the eight have none. */
+  tier?: 'immortal';
 }
 
 /** The Eight Heavenly Gates. */
@@ -165,7 +205,34 @@ export const MAJOR_ACUPOINTS: MajorAcupointDef[] = [
   { id: 'rootedSprings', name: 'Rooted Spring Gates', meaning: 'Twin gates that root the body to the earth', realmReq: 2, requiresMinor: ['yongquan_l', 'yongquan_r', 'zusanli_l', 'zusanli_r', 'huantiao_l', 'huantiao_r'], requiresMajor: [], costMult: 14, baseChance: 0.1, modifiers: [{ key: 'maxHpPct', value: 12 }, { key: 'physiqueFlat', value: 15 }], positions: [{ x: 76, y: 326 }, { x: 124, y: 326 }] },
   { id: 'niwan', name: 'Niwan Palace', meaning: 'The Mud Pill Palace, the upper dantian', realmReq: 3, requiresMinor: ['baihui', 'yintang'], requiresMajor: ['yuzhen'], costMult: 16, baseChance: 0.08, modifiers: [{ key: 'insightPct', value: 25 }, { key: 'heartDemonResist', value: 15 }], positions: [{ x: 84, y: 30 }] },
   { id: 'primordial', name: 'Primordial Dantian Gate', meaning: 'The gate before birth. Legends say only the heaven-chosen open it.', realmReq: 4, requiresMinor: [], requiresMajor: ['weilu', 'shenque', 'jiangPalace', 'yuzhen', 'heavenPalms', 'rootedSprings', 'niwan'], costMult: 40, baseChance: 0.06, modifiers: [{ key: 'cultivationPct', value: 30 }, { key: 'breakthroughChance', value: 5 }, { key: 'luckFlat', value: 10 }], positions: [{ x: 100, y: 212 }] },
+
+  // ── The Immortal Gates ──────────────────────────────────────────
+  // The eight ended at Nascent Soul, and the page had nothing for the thirteen realms after it. These
+  // go on to Dao Ancestor, each behind the one before, each a long assault sized to its realm.
+  { id: 'soulSea', tier: 'immortal', name: 'Sea of Consciousness Gate', meaning: 'Where the soul sits, behind the eyes', realmReq: 5, requiresMinor: [], requiresMajor: ['primordial'], costMult: 20, baseChance: 0.07, modifiers: [{ key: 'soulDefenseFlat', value: 25 }, { key: 'insightPct', value: 15 }], positions: [{ x: 100, y: 6 }] },
+  { id: 'voidPass', tier: 'immortal', name: 'Void Pass', meaning: 'A gate that opens onto nothing, and through it, everywhere', realmReq: 6, requiresMinor: [], requiresMajor: ['soulSea'], costMult: 20, baseChance: 0.07, modifiers: [{ key: 'attackSpeedPct', value: 8 }, { key: 'maxQiFlat', value: 400 }], positions: [{ x: 152, y: 120 }] },
+  { id: 'heavenPillar', tier: 'immortal', name: 'Heaven-Pillar Gate', meaning: 'The spine made a pillar that holds up the sky', realmReq: 8, requiresMinor: [], requiresMajor: ['voidPass'], costMult: 22, baseChance: 0.06, modifiers: [{ key: 'maxHpPct', value: 20 }, { key: 'physiqueFlat', value: 60 }], positions: [{ x: 112, y: 150 }] },
+  { id: 'immortalBone', tier: 'immortal', name: 'Immortal Bone Gate', meaning: 'Where mortal bone becomes an immortal’s', realmReq: 9, requiresMinor: [], requiresMajor: ['heavenPillar'], costMult: 24, baseChance: 0.06, modifiers: [{ key: 'cultivationPct', value: 20 }, { key: 'lifespanFlat', value: 300 }], positions: [{ x: 70, y: 272 }] },
+  { id: 'starMeridian', tier: 'immortal', name: 'Star-River Meridian', meaning: 'A channel that runs out past the body, to the stars', realmReq: 11, requiresMinor: [], requiresMajor: ['immortalBone'], costMult: 26, baseChance: 0.055, modifiers: [{ key: 'attackPct', value: 20 }, { key: 'critChancePct', value: 4 }], positions: [{ x: 130, y: 272 }] },
+  { id: 'heavenEye', tier: 'immortal', name: 'Heavenly Eye Gate', meaning: 'The third eye, that sees what is and what is hidden', realmReq: 13, requiresMinor: [], requiresMajor: ['starMeridian'], costMult: 28, baseChance: 0.05, modifiers: [{ key: 'insightPct', value: 30 }, { key: 'lootChancePct', value: 10 }], positions: [{ x: 86, y: 52 }] },
+  { id: 'daoHeartGate', tier: 'immortal', name: 'Dao Heart Gate', meaning: 'The heart’s own gate, which only a settled heart can open', realmReq: 15, requiresMinor: [], requiresMajor: ['heavenEye'], costMult: 30, baseChance: 0.045, modifiers: [{ key: 'breakthroughChance', value: 5 }, { key: 'heartDemonResist', value: 25 }, { key: 'stabilityPct', value: 25 }], positions: [{ x: 92, y: 120 }] },
+  { id: 'originGate', tier: 'immortal', name: 'Gate of the Origin', meaning: 'The first gate, before the body was a body', realmReq: 17, requiresMinor: [], requiresMajor: ['daoHeartGate'], costMult: 32, baseChance: 0.04, modifiers: [{ key: 'cultivationPct', value: 40 }, { key: 'maxHpPct', value: 20 }, { key: 'attackPct', value: 20 }], positions: [{ x: 108, y: 226 }] },
 ];
+
+/** The eight Heavenly Gates, and the Immortal Gates after them. */
+export const HEAVENLY_GATES = MAJOR_ACUPOINTS.filter((g) => !g.tier);
+export const IMMORTAL_GATES = MAJOR_ACUPOINTS.filter((g) => g.tier === 'immortal');
+
+// ── Refining acupoints ───────────────────────────────────────────
+// An open minor acupoint can be refined further, a rank at a time, each rank opening with a later
+// realm. Refining takes qi pressure as a gate does, but never fails: when the pressure is full the
+// point is refined. Each rank adds the point's own bonus again.
+
+/** The realm each rank of refinement opens at: rank 1 at Spirit Severing, rank 5 at Immortal Emperor. */
+export const REFINE_REALMS = [5, 7, 9, 12, 15];
+export const REFINE_MAX = REFINE_REALMS.length;
+/** Pressure for a rank = this × the first-level requirement of the realm it opens at. */
+export const REFINE_COST_MULT = 2;
 
 /** Share of each lap's qi diverted into a Heavenly Gate assault. */
 export const ASSAULT_DIVERT = 0.35;

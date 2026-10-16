@@ -121,7 +121,20 @@ export function BodyMap() {
 
   return (
     <figure className="bodymap-figure">
-    <svg className={`bodymap ${meditating ? 'meditating' : ''} ${art ? 'painted' : ''}`} viewBox={view} role="img" aria-label={`${route.name} circulation map. In your dantian: ${look.title}.`}>
+    <svg
+      className={`bodymap ${meditating ? 'meditating' : ''} ${art ? 'painted' : ''}`}
+      viewBox={view}
+      role="img"
+      aria-label={`${route.name} circulation map. In your dantian: ${look.title}.`}
+      // Tapping the figure guides qi, as the button and Space do: on a phone the button sits below
+      // the figure, and the pulse and the button could not both be watched (a player's note).
+      onPointerDown={(e) => {
+        if (!meditating || blocked >= 0) return;
+        e.preventDefault();
+        game.guide();
+      }}
+      style={meditating && blocked < 0 ? { cursor: 'pointer', touchAction: 'manipulation' } : undefined}
+    >
       <defs>
         <linearGradient id={`${uid}-robe`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" style={{ stopColor: 'var(--panel-2)' }} />

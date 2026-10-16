@@ -190,7 +190,7 @@ function CirculationPanel() {
                 {feedback === 'blocked' && 'The route is blocked'}
               </div>
               <div className="faint text-xs">
-                Press as the pulse reaches a glowing acupoint.
+                Press, or tap the figure, as the pulse reaches a glowing acupoint.
                 <span className="detail-2">
                   {' '}
                   Resonance: +{pct(c.resonance)} this lap (max {pct(RESONANCE_MAX)}).
@@ -209,6 +209,12 @@ function CirculationPanel() {
             {s.gates.assault && (
               <>
                 <span className="gold">Assaulting {MAJOR_ACUPOINTS.find((m) => m.id === s.gates.assault!.target)?.name}</span>
+                <span className="gold">{Math.round(ASSAULT_DIVERT * 100)}% of qi</span>
+              </>
+            )}
+            {!s.gates.assault && s.gates.refining && (
+              <>
+                <span className="gold">Refining {ACUPOINTS[s.gates.refining.point]?.name}</span>
                 <span className="gold">{Math.round(ASSAULT_DIVERT * 100)}% of qi</span>
               </>
             )}

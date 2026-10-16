@@ -186,7 +186,13 @@ export function CultivationGuide() {
         <p>
           Every acupoint you open is permanent and adds to how fast and how cleanly qi moves. They get costlier as you go, so
           the first ones are the best value. Later the Heavenly Gates open: great points that each take a breach to force,
-          and each gives a lasting bonus.
+          and each gives a lasting bonus. Past the eight, the Immortal Gates go on to Dao Ancestor, each behind the one before.
+        </p>
+        <p>
+          From Spirit Severing an open acupoint can be refined, a rank at a time, up to five ranks as the later realms open
+          them. Refining takes a share of each lap's qi, as an assault on a gate does, and never fails; each rank adds the
+          point's bonus again. Three more routes come in the later realms, a little richer than the Macrocosmic Orbit and
+          steadier and purer. While meditating, tapping the figure guides qi, as the Guide Qi button and Space do.
         </p>
       </PageSection>
 

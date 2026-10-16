@@ -22,7 +22,7 @@ import { awakenByWeapon, isPathAwakened, learnAllReachedArts, learnReachedArts, 
 import { attemptBreakthrough, finishStorm, stormBolt, tickCultivation, type BreakthroughOutcome } from './systems/cultivation';
 import { favourAtOnce } from './systems/favours';
 import { attemptDaoBreakthrough, attemptUniqueBreakthrough, contemplateBlocker, takeUniqueDao, tickContemplation, tickDaos, tickUniqueComprehension, uniqueDaoDef } from './systems/dao';
-import { attemptBreach, cancelAssault, startAssault } from './systems/gates';
+import { attemptBreach, cancelAssault, startAssault, startRefine, cancelRefine } from './systems/gates';
 import { dismissOpportunity, expireOpportunities, resolveOpportunity, tickOpportunities, type OpportunityResult } from './systems/opportunities';
 import { abandonBody, attemptTrial, beginForging, canTemper, focusOwnBody, fuseBodies, setNextBody, tickTempering } from './systems/physique';
 import { attemptAscent, chooseAscent, CORE_BODY } from './systems/ascent';
@@ -889,6 +889,17 @@ export class Game implements GameContext {
     this.commit();
     this.save();
     return result;
+  }
+
+  /** Begin refining an open minor acupoint (data/cycles.ts). */
+  startRefine(point: string): void {
+    startRefine(this, point);
+    this.commit();
+  }
+
+  cancelRefine(): void {
+    cancelRefine(this);
+    this.commit();
   }
 
   attemptTrial(physiqueId?: string): boolean | null {

@@ -7,6 +7,10 @@ import {
   BREACH_MIN_CHANCE,
   INNATE_TALENT_MULT,
   MAJOR_ACUPOINTS,
+  MINOR_BENEFITS,
+  REFINE_COST_MULT,
+  REFINE_MAX,
+  REFINE_REALMS,
   type MajorAcupointDef,
 } from '../../data/cycles';
 import { ITEMS } from '../../data/items';
@@ -128,4 +132,62 @@ export function attemptBreach(g: GameContext, pillIds: string[]): { success: boo
   addTurbulence(g, BREACH_FAIL_TURBULENCE);
   g.invalidate();
   return { success: false, chance };
+}
+
+// ── Refining acupoints (data/cycles.ts) ──────────────────────────────────────────────────────────
+
+export function refinedRank(state: GameState, point: string): number {
+  return state.gates.refined?.[point] ?? 0;
+}
+
+/** Pressure to refine an acupoint to its next rank. */
+export function refineCost(state: GameState, point: string): number {
+  const rank = refinedRank(state, point);
+  if (rank >= REFINE_MAX) return 0;
+  return Math.round(REFINE_COST_MULT * stageRequirement(REFINE_REALMS[rank], 0));
+}
+
+/** Why this acupoint cannot be refined now, or null. */
+export function refineBlocker(state: GameState, point: string): string | null {
+  if (!MINOR_BENEFITS[point]) return 'Nothing to refine there';
+  if (!state.circulation.opened.includes(point)) return 'Open it first';
+  const rank = refinedRank(state, point);
+  if (rank >= REFINE_MAX) return 'Refined as far as it goes';
+  if (state.player.realm < REFINE_REALMS[rank]) return `Rank ${rank + 1} opens at ${realmTitle(REFINE_REALMS[rank])}`;
+  return null;
+}
+
+/** Begin refining an acupoint: a share of each lap's qi goes into it while no gate is under assault. */
+export function startRefine(g: GameContext, point: string): boolean {
+  const s = g.state;
+  if (refineBlocker(s, point)) return false;
+  if (s.gates.refining?.point === point) return true;
+  s.gates.refining = { point, pressure: 0 };
+  g.log(`You begin refining ${ACUPOINTS[point].name}.`, 'info');
+  return true;
+}
+
+export function cancelRefine(g: GameContext): void {
+  g.state.gates.refining = null;
+}
+
+/** Adds qi to the acupoint being refined. A full rank is refined at once: refining never fails. */
+export function addRefinePressure(g: GameContext, qi: number): number {
+  const s = g.state;
+  const r = s.gates.refining;
+  if (!r || refineBlocker(s, r.point)) {
+    s.gates.refining = null;
+    return 0;
+  }
+  const cost = refineCost(s, r.point);
+  const used = Math.max(0, Math.min(cost - r.pressure, qi));
+  r.pressure += used;
+  if (r.pressure >= cost) {
+    s.gates.refined = { ...(s.gates.refined ?? {}), [r.point]: refinedRank(s, r.point) + 1 };
+    s.gates.refining = null;
+    addStat(s, 'acupointsRefined');
+    g.log(`${ACUPOINTS[r.point].name} is refined to rank ${refinedRank(s, r.point)}.`, 'success');
+    g.invalidate();
+  }
+  return used;
 }
