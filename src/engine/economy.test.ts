@@ -47,7 +47,8 @@ describe('no bargain that sells back at a profit', () => {
     const loops: string[] = [];
     for (const o of OPPORTUNITIES) {
       for (const c of o.choices ?? []) {
-        const stones = c.cost?.stones ?? 0;
+        // Priced as the game prices it: four times over for every realm the encounter waits for.
+        const stones = (c.cost?.stones ?? 0) * Math.pow(4, o.minRealm);
         const items = c.success?.items ?? [];
         if (!stones || !items.length || c.cost?.items?.length) continue;
         const worth = items.reduce((sum, i) => sum + bestSale(i.itemId) * i.qty, 0);

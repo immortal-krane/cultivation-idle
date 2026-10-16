@@ -1,5 +1,6 @@
 import type { DaoId } from './daos';
 import type { ItemQty, Modifier, PathId } from './types';
+import { FOLLOW_UP_LINKS, FOLLOW_UPS, LATE_OPPORTUNITIES } from './lateOpportunities';
 
 // Opportunities (机缘): fortuitous encounters with choices. See docs/SPEC.md (M1.5) §2.
 // Spirit stone amounts scale ×4 and insight ×3 per realm; everything else is literal.
@@ -52,6 +53,10 @@ export interface Outcome {
    * It arrives wild: finding it is not the same as holding it.
    */
   treasure?: string | 'random';
+  /** An encounter that comes back this many real hours later (data/lateOpportunities.ts). */
+  followUp?: { id: string; hours: number };
+  /** A lead on a treasure, to be followed by exploring (systems/treasureLeads.ts). */
+  treasureLead?: boolean;
 }
 
 export interface Choice {
@@ -76,6 +81,8 @@ export interface OpportunityDef {
   companion?: { stage: 'unmet' | 'courting' | 'partner'; minAffinity?: number; jealousy?: boolean; betrayal?: boolean };
   text: string;
   choices: Choice[];
+  /** Only ever arrives as a follow-up to an earlier choice, never at random. */
+  followUpOnly?: boolean;
 }
 
 const LEAVE: Choice = { id: 'leave', label: 'Walk away', success: { text: 'Some fortunes are not meant for you. You walk on.' } };
@@ -481,6 +488,13 @@ OPPORTUNITIES.push(
     ],
   },
 );
+
+// The later realms' encounters, and the ones that come back (data/lateOpportunities.ts).
+OPPORTUNITIES.push(...LATE_OPPORTUNITIES, ...FOLLOW_UPS);
+for (const link of FOLLOW_UP_LINKS) {
+  const choice = OPPORTUNITIES.find((o) => o.id === link.opportunity)?.choices.find((c) => c.id === link.choice);
+  if (choice) choice.success.followUp = { id: link.followUp, hours: link.hours };
+}
 
 export const OPPORTUNITY_BY_ID: Record<string, OpportunityDef> = Object.fromEntries(OPPORTUNITIES.map((o) => [o.id, o]));
 

@@ -42,6 +42,17 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 47 -> 48: the Opportunities pass: a record of encounters met, encounters that come back, and
+  // treasures that remember where a lead pointed. Nothing met is known yet, so the record starts
+  // empty; it fills from here.
+  47: (raw) => {
+    if (raw.opportunities) {
+      raw.opportunities.record ??= {};
+      raw.opportunities.pending ??= [];
+    }
+    if (raw.treasures) raw.treasures.leads ??= [];
+    return raw;
+  },
   // 46 -> 47: gear remembered per path (the Storage Ring pass). Nothing is remembered yet.
   46: (raw) => {
     if (raw.player) raw.player.gearByPath ??= {};

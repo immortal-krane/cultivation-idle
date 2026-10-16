@@ -17,13 +17,13 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 47;
+export const SAVE_VERSION = 48;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
  * allocated once and topped up on load. A slot the array cannot hold is a slot silently wasted.
  */
-export const MAX_TREASURE_SLOTS = treasureSlots(5) + 2;
+export const MAX_TREASURE_SLOTS = treasureSlots(17) + 2;
 
 export interface CompanionsState {
   /** Wandering candidates met through opportunities (rivals are always known). */
@@ -401,6 +401,10 @@ export interface OpportunityInstance {
 export interface OpportunityState {
   inbox: OpportunityInstance[];
   nextUid: number;
+  /** Every encounter met, and the choices made in it (the Opportunities pass): the page's record. */
+  record: Record<string, { met: number; chose: Record<string, number> }>;
+  /** Encounters coming back, due at a world time (data/lateOpportunities.ts, FOLLOW_UPS). */
+  pending: { id: string; dueSec: number; realm: number; rivalId?: string | null; companionId?: string | null }[];
 }
 
 export interface PhysiqueState {
@@ -558,6 +562,16 @@ export interface TreasureState {
   failures: number;
   /** Absolute in-game day the spirit vein was last rolled for a treasure. */
   veinDay: number;
+  /** Leads on treasures, each to a region where kills there bring it closer (systems/treasureLeads.ts). */
+  leads: TreasureLead[];
+}
+
+export interface TreasureLead {
+  defId: string;
+  regionId: string;
+  /** Kills in the region so far, and how many it takes. */
+  progress: number;
+  need: number;
 }
 
 export interface DiscipleState {
@@ -1083,7 +1097,7 @@ export function createInitialState(seed: number, now: number): GameState {
     uniqueDao: { id: null, level: 0, percent: 0, epiphany: false, confusionSec: 0 },
     daos: Object.fromEntries(ALL_DAO_ORDER.map((id) => [id, newDao()])) as Record<DaoId, DaoProgress>,
     daoNext: null,
-    opportunities: { inbox: [], nextUid: 1 },
+    opportunities: { inbox: [], nextUid: 1, record: {}, pending: [] },
     sect: { id: null, rank: 0, contribution: 0, totalContribution: 0, left: [], missions: [], nextMissionUid: 1, stipendMonth: 0, tournamentDate: '', innerWeek: -1, elderMonth: -1, pavilionFloor: 1 },
     rivals: Object.fromEntries(RIVALS.map((r) => [r.id, { relation: 0, wins: 0, losses: 0, setback: 0, lastDuelDay: -1, purse: -1, purseDay: 0, brokenUntilDay: -1 }])),
     secretRealms: { entered: {}, run: null, bestFloor: {}, clears: {} },
@@ -1109,6 +1123,7 @@ export function createInitialState(seed: number, now: number): GameState {
       nextUid: 1,
       attuned: Array.from({ length: MAX_TREASURE_SLOTS }, () => null),
       failures: 0,
+      leads: [],
       veinDay: -1,
     },
     sense: { tempered: 0, temperCount: 0 },

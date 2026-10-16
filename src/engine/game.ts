@@ -26,6 +26,7 @@ import { attemptBreach, cancelAssault, startAssault, startRefine, cancelRefine }
 import { dismissOpportunity, expireOpportunities, resolveOpportunity, tickOpportunities, type OpportunityResult } from './systems/opportunities';
 import { abandonBody, attemptTrial, beginForging, canTemper, focusOwnBody, fuseBodies, setNextBody, tickTempering } from './systems/physique';
 import { attemptAscent, chooseAscent, CORE_BODY } from './systems/ascent';
+import { buyTreasureLead, dropTreasureLead } from './systems/treasureLeads';
 import { eatUntilFull, equipItem, readManual, rememberGear, sellItem, setTalismanSlot, unequipSlot, useItem, wearPathGear } from './systems/inventory';
 import type { FireMode } from '../data/crafting';
 import type { ToolKind } from '../data/types';
@@ -1454,6 +1455,18 @@ export class Game implements GameContext {
     const ok = refineNascent(this, element);
     this.commit();
     return ok;
+  }
+
+  /** Buy a rumour of a treasure, to be followed by hunting where it points. */
+  buyTreasureLead(): boolean {
+    const ok = buyTreasureLead(this);
+    this.commit();
+    return ok;
+  }
+
+  dropTreasureLead(index: number): void {
+    dropTreasureLead(this, index);
+    this.commit();
   }
 
   // ── Your own sect (docs/SPEC.md (M9) §2) ───────────────────────

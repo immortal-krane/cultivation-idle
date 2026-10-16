@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { ITEMS } from '../../data/items';
-import { OPPORTUNITY_BY_ID, OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_INBOX_MAX, type Choice } from '../../data/opportunities';
+import { OPPORTUNITIES, OPPORTUNITY_BY_ID, OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_INBOX_MAX, type Choice, type OpportunityDef } from '../../data/opportunities';
 import { realmTitle } from '../../data/realms';
 import type { OpportunityInstance } from '../../engine/state';
 import { canAfford, choiceCost, describeCheck, fillText, opportunityChancePerMin } from '../../engine/systems/opportunities';
@@ -13,6 +14,8 @@ export function OpportunitiesPage() {
   const s = game.state;
   const inbox = [...s.opportunities.inbox].sort((a, b) => a.foundAt - b.foundAt);
   const result = game.lastOpportunity;
+  const [tab, setTab] = useState<'waiting' | 'record'>('waiting');
+  const coming = s.opportunities.pending.length;
 
   return (
     <div>
@@ -28,15 +31,34 @@ export function OpportunitiesPage() {
         </span>
       </section>
 
-      {inbox.length === 0 && (
-        <section className="panel muted">No opportunities await. Keep meditating, gathering and fighting, fortune finds those who keep moving.</section>
-      )}
-
-      <div className="col stack-4">
-        {inbox.map((inst) => (
-          <OpportunityCard key={inst.uid} inst={inst} />
-        ))}
+      <div className="tabs" role="tablist" aria-label="Opportunities">
+        <button role="tab" aria-selected={tab === 'waiting'} className={tab === 'waiting' ? 'active' : ''} onClick={() => setTab('waiting')}>
+          Waiting ({inbox.length})
+        </button>
+        <button role="tab" aria-selected={tab === 'record'} className={tab === 'record' ? 'active' : ''} onClick={() => setTab('record')}>
+          Record
+        </button>
       </div>
+
+      {tab === 'waiting' && (
+        <>
+          {coming > 0 && (
+            <section className="panel muted mb-4">
+              ⏳ {coming === 1 ? 'Someone from an earlier encounter is' : `${coming} people from earlier encounters are`} on the way back to you.
+            </section>
+          )}
+          {inbox.length === 0 && (
+            <section className="panel muted">No opportunities await. Keep meditating, gathering and fighting, fortune finds those who keep moving.</section>
+          )}
+
+          <div className="col stack-4">
+            {inbox.map((inst) => (
+              <OpportunityCard key={inst.uid} inst={inst} />
+            ))}
+          </div>
+        </>
+      )}
+      {tab === 'record' && <Record />}
 
       {result && (
         <Modal title={result.title} onClose={() => game.clearOpportunityResult()}>
@@ -113,5 +135,74 @@ function ChoiceCard({ inst, choice }: { inst: OpportunityInstance; choice: Choic
       {!check && <div className="faint text-xs">No risk</div>}
       {!afford.ok && <div className="danger-text text-xs">{afford.reason}</div>}
     </div>
+  );
+}
+
+/** A title for the record, where no particular rival or companion fills the blanks. */
+function recordTitle(def: OpportunityDef): string {
+  return def.title.replaceAll('{rival}', 'a rival').replaceAll('{companionTitle}', 'a wanderer').replaceAll('{companion}', 'a wanderer');
+}
+
+/**
+ * Every encounter met and what you chose, the unmet ones kept as unknowns by the realm they wait
+ * for; the ones that come back are listed only once met, since they follow from a choice.
+ */
+function Record() {
+  const game = useGame();
+  const s = game.state;
+  const record = s.opportunities.record;
+  const drawn = OPPORTUNITIES.filter((o) => !o.followUpOnly);
+  const returns = OPPORTUNITIES.filter((o) => o.followUpOnly);
+  const met = drawn.filter((o) => record[o.id]).length;
+  const bands = [...new Set(drawn.map((o) => o.minRealm))].sort((a, b) => a - b);
+  const returned = returns.filter((o) => record[o.id]);
+  return (
+    <div className="col stack-4">
+      <section className="panel muted">
+        {met} of {drawn.length} encounters met, and {returned.length} of {returns.length} that came back. Fortune remembers what you chose.
+      </section>
+      {bands.map((band) => {
+        const list = drawn.filter((o) => o.minRealm === band);
+        const seen = list.filter((o) => record[o.id]);
+        const unseen = list.length - seen.length;
+        return (
+          <section key={band} className="panel col" style={{ gap: 6 }}>
+            <h3>
+              From {realmTitle(band)} <span className="faint text-sm">· {seen.length} of {list.length}</span>
+            </h3>
+            {seen.map((o) => (
+              <RecordRow key={o.id} def={o} />
+            ))}
+            {unseen > 0 && <span className="faint text-xs">{unseen === list.length ? (unseen === 1 ? 'One encounter, not met yet.' : `${unseen} encounters, none met yet.`) : `${unseen} more not yet met.`}</span>}
+          </section>
+        );
+      })}
+      <section className="panel col" style={{ gap: 6 }}>
+        <h3>The ones that came back</h3>
+        {returned.length === 0 && <span className="faint">None yet. Some choices are remembered, and the people in them return.</span>}
+        {returned.map((o) => (
+          <RecordRow key={o.id} def={o} />
+        ))}
+        {returned.length < returns.length && <span className="faint text-xs">{returns.length - returned.length} more come back only after a particular choice.</span>}
+      </section>
+    </div>
+  );
+}
+
+function RecordRow({ def }: { def: OpportunityDef }) {
+  const game = useGame();
+  const rec = game.state.opportunities.record[def.id];
+  if (!rec) return null;
+  const chose = Object.entries(rec.chose).map(([id, n]) => {
+    const label = def.choices.find((c) => c.id === id)?.label ?? id;
+    return `${recordTitle({ ...def, title: label })}${n > 1 ? ` ×${n}` : ''}`;
+  });
+  return (
+    <span className="col" style={{ gap: 0 }}>
+      <span className="text-sm">
+        {def.icon} {recordTitle(def)} <span className="faint">· met {rec.met}×</span>
+      </span>
+      {chose.length > 0 && <span className="faint text-xs">You chose: {chose.join(' · ')}</span>}
+    </span>
   );
 }

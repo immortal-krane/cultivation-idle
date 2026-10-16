@@ -23,6 +23,8 @@ export interface TreasureDef {
   description: string;
   /** Refined by hand rather than found, and weaker for it. */
   artificial?: boolean;
+  /** On the Immortal Ranking, the second ranking, for the realms past Spirit Severing. */
+  tier?: 'immortal';
 }
 
 /** What each element strengthens. Shown on the Ranking so the player can plan. */
@@ -446,20 +448,253 @@ export const TREASURES: TreasureDef[] = [
   })),
 ];
 
+
+/**
+ * The Immortal Ranking: sixteen treasures for the realms past Spirit Severing, where the first
+ * Ranking ends. Its own places, 1 the strongest; the top two are reached only by devouring. Every
+ * bonus is a share, so none of them falls behind the realm (the Opportunities and Treasures pass).
+ */
+export const IMMORTAL_TREASURES: TreasureDef[] = [
+  {
+    id: 'void_crossing_wind',
+    rank: 16,
+    tier: 'immortal',
+    name: 'Void-Crossing Wind',
+    element: 'wind',
+    icon: '🌀',
+    realmReq: 6,
+    difficulty: 3090,
+    potency: 60,
+    modifiers: [{ key: 'attackSpeedPct', value: 14 }, { key: 'lootChancePct', value: 10 }],
+    description: 'A wind that blows between worlds. It has never once touched the ground of either.',
+  },
+  {
+    id: 'ninth_underworld_frost',
+    rank: 15,
+    tier: 'immortal',
+    name: 'Frost of the Ninth Underworld',
+    element: 'ice',
+    icon: '❄️',
+    realmReq: 6,
+    difficulty: 3090,
+    potency: 65,
+    modifiers: [{ key: 'stabilityPct', value: 22 }, { key: 'turbulenceDecayPct', value: 27 }, { key: 'insightPct', value: 11 }],
+    description: 'Cold enough that the dead below it stopped moving long before they died.',
+  },
+  {
+    id: 'breathing_soil',
+    rank: 14,
+    tier: 'immortal',
+    name: 'Breathing Soil',
+    element: 'earth',
+    icon: '🟫',
+    realmReq: 7,
+    difficulty: 3600,
+    potency: 70,
+    modifiers: [{ key: 'maxHpPct', value: 23 }, { key: 'heartDemonResist', value: 14 }],
+    description: 'The soil that grows of itself, which an old flood was once dammed with. It is still growing.',
+  },
+  {
+    id: 'abyssal_weak_water',
+    rank: 13,
+    tier: 'immortal',
+    name: 'Weak Water of the Abyss',
+    element: 'water',
+    icon: '💧',
+    realmReq: 7,
+    difficulty: 3600,
+    potency: 75,
+    modifiers: [{ key: 'maxHpPct', value: 22 }, { key: 'lifestealPct', value: 4 }, { key: 'lifespanFlat', value: 25 }],
+    description: 'Water that will not hold up a feather. Everything that falls into it falls forever.',
+  },
+  {
+    id: 'heavens_edge_gold',
+    rank: 12,
+    tier: 'immortal',
+    name: 'Geng-Gold of Heaven’s Edge',
+    element: 'metal',
+    icon: '🥇',
+    realmReq: 8,
+    difficulty: 4120,
+    potency: 80,
+    modifiers: [{ key: 'attackPct', value: 24 }, { key: 'critChancePct', value: 8 }],
+    description: 'Gold from the rim of the sky, where heaven was cut to shape and the offcuts fell.',
+  },
+  {
+    id: 'fusang_sun_root',
+    rank: 11,
+    tier: 'immortal',
+    name: 'Fusang Sun-Root',
+    element: 'wood',
+    icon: '🌅',
+    realmReq: 9,
+    difficulty: 4630,
+    potency: 85,
+    modifiers: [{ key: 'lifespanFlat', value: 42 }, { key: 'farmingSpeedPct', value: 42 }, { key: 'gatherYieldPct', value: 35 }],
+    description: 'A root of the tree the suns roost in. It is warm in the dark and grows toward noon.',
+  },
+  {
+    id: 'purple_heaven_thunder',
+    rank: 10,
+    tier: 'immortal',
+    name: 'Purple Heaven Divine Thunder',
+    element: 'lightning',
+    icon: '🟪',
+    realmReq: 9,
+    difficulty: 4630,
+    potency: 90,
+    modifiers: [{ key: 'tribulationResistPct', value: 27 }, { key: 'attackPct', value: 18 }],
+    description: 'Thunder the Heavenly Court keeps for its own judgements, escaped once and never recaptured.',
+  },
+  {
+    id: 'samadhi_true_fire',
+    rank: 9,
+    tier: 'immortal',
+    name: 'Samadhi True Fire',
+    element: 'fire',
+    icon: '🔥',
+    realmReq: 10,
+    difficulty: 5150,
+    potency: 95,
+    modifiers: [{ key: 'craftQualityFlat', value: 25 }, { key: 'skillSpeedPct', value: 34 }, { key: 'cultivationPct', value: 19 }],
+    description: 'Fire lit from stillness itself. It burns only what the one who holds it no longer needs.',
+  },
+  {
+    id: 'primal_chaos_wind',
+    rank: 8,
+    tier: 'immortal',
+    name: 'Primal Chaos Wind',
+    element: 'wind',
+    icon: '🌪️',
+    realmReq: 11,
+    difficulty: 5660,
+    potency: 100,
+    modifiers: [{ key: 'attackSpeedPct', value: 23 }, { key: 'lootChancePct', value: 16 }],
+    description: 'The first wind, from before the world sorted itself into directions.',
+  },
+  {
+    id: 'nine_heavens_mountain_heart',
+    rank: 7,
+    tier: 'immortal',
+    name: 'Nine Heavens Mountain Heart',
+    element: 'earth',
+    icon: '⛰️',
+    realmReq: 12,
+    difficulty: 6180,
+    potency: 105,
+    modifiers: [{ key: 'maxHpPct', value: 34 }, { key: 'heartDemonResist', value: 21 }],
+    description: 'The heart of the mountain that holds the ninth heaven up. Someone has replaced it with a copy.',
+  },
+  {
+    id: 'moon_palace_cold_essence',
+    rank: 6,
+    tier: 'immortal',
+    name: 'Moon-Palace Cold Essence',
+    element: 'ice',
+    icon: '🌕',
+    realmReq: 13,
+    difficulty: 6690,
+    potency: 110,
+    modifiers: [{ key: 'stabilityPct', value: 36 }, { key: 'turbulenceDecayPct', value: 45 }, { key: 'insightPct', value: 18 }],
+    description: 'Cold gathered from the moon’s empty palace, where one woman has been lonely a very long time.',
+  },
+  {
+    id: 'heavenly_river_origin_water',
+    rank: 5,
+    tier: 'immortal',
+    name: 'Heavenly River Origin Water',
+    element: 'water',
+    icon: '🌌',
+    realmReq: 14,
+    difficulty: 7210,
+    potency: 115,
+    modifiers: [{ key: 'maxHpPct', value: 34 }, { key: 'lifestealPct', value: 6 }, { key: 'lifespanFlat', value: 38 }],
+    description: 'Water from the source of the river of stars, which divides the herd-boy from the weaver.',
+  },
+  {
+    id: 'taiyi_gold_essence',
+    rank: 4,
+    tier: 'immortal',
+    name: 'Taiyi Gold Essence',
+    element: 'metal',
+    icon: '✴️',
+    realmReq: 15,
+    difficulty: 7720,
+    potency: 120,
+    modifiers: [{ key: 'attackPct', value: 35 }, { key: 'critChancePct', value: 12 }],
+    description: 'Gold from the Supreme One’s own furnace. Every weapon in heaven was measured against it.',
+  },
+  {
+    id: 'jianmu_heart',
+    rank: 3,
+    tier: 'immortal',
+    name: 'Heart of the Jianmu',
+    element: 'wood',
+    icon: '🌲',
+    realmReq: 16,
+    difficulty: 8240,
+    potency: 125,
+    modifiers: [{ key: 'lifespanFlat', value: 61 }, { key: 'farmingSpeedPct', value: 61 }, { key: 'gatherYieldPct', value: 51 }],
+    description: 'The heart of the tree the gods once climbed between heaven and earth, before the way was cut.',
+  },
+  {
+    id: 'primordial_tribulation_thunder',
+    rank: 2,
+    tier: 'immortal',
+    name: 'Primordial Tribulation Thunder',
+    element: 'lightning',
+    icon: '⚡',
+    realmReq: 17,
+    difficulty: 8750,
+    potency: 130,
+    modifiers: [{ key: 'tribulationResistPct', value: 38 }, { key: 'attackPct', value: 25 }],
+    description: 'The first bolt heaven ever threw. Everything it has thrown since has been a copy.',
+  },
+  {
+    id: 'chaos_origin_flame',
+    rank: 1,
+    tier: 'immortal',
+    name: 'Chaos Origin Flame',
+    element: 'fire',
+    icon: '☄️',
+    realmReq: 17,
+    difficulty: 8750,
+    potency: 135,
+    modifiers: [{ key: 'craftQualityFlat', value: 35 }, { key: 'skillSpeedPct', value: 48 }, { key: 'cultivationPct', value: 26 }],
+    description: 'The flame that was burning before anything was there to burn. Nothing on either Ranking stands above it.',
+  },
+];
+
+TREASURES.push(...IMMORTAL_TREASURES);
+
 export const TREASURE_BY_ID: Record<string, TreasureDef> = Object.fromEntries(
   TREASURES.map((t) => [t.id, t]),
 );
 
-/** Everything that holds a number on the Ranking, strongest first. */
-export const RANKED_TREASURES = TREASURES.filter((t) => t.rank > 0).sort((a, b) => a.rank - b.rank);
+/** Everything that holds a number on the first Ranking, strongest first. */
+export const RANKED_TREASURES = TREASURES.filter((t) => t.rank > 0 && !t.tier).sort((a, b) => a.rank - b.rank);
 
-/** Ranks 1 to 4 are only ever reached by devouring, so they never drop. */
-export const FINDABLE_TREASURES = RANKED_TREASURES.filter((t) => t.rank > 4);
+/** The Immortal Ranking, strongest first. */
+export const IMMORTAL_RANKED = TREASURES.filter((t) => t.tier === 'immortal').sort((a, b) => a.rank - b.rank);
+
+/** The Ranking a treasure stands on, strongest first. */
+export function rankingOf(def: TreasureDef): TreasureDef[] {
+  return def.tier === 'immortal' ? IMMORTAL_RANKED : RANKED_TREASURES;
+}
+
+/**
+ * Ranks 1 to 4 of the first Ranking, and 1 and 2 of the Immortal one, are only ever reached by
+ * devouring, so they never drop.
+ */
+export const FINDABLE_TREASURES = [...RANKED_TREASURES.filter((t) => t.rank > 4), ...IMMORTAL_RANKED.filter((t) => t.rank > 2)];
 
 export const NASCENT_TREASURES = TREASURES.filter((t) => t.artificial);
 
 /** Attunement slots by realm index. Foundation Establishment is the first that can hold one. */
 export function treasureSlots(realmIndex: number): number {
+  // Golden Immortal and Earth Immortal each open one more (the Opportunities and Treasures pass).
+  if (realmIndex >= 12) return 8;
+  if (realmIndex >= 9) return 7;
   if (realmIndex >= 7) return 6;
   if (realmIndex >= 6) return 5;
   if (realmIndex >= 5) return 4;
@@ -524,11 +759,18 @@ export function effectiveDevourRank(def: TreasureDef): number {
   return def.rank > 0 ? def.rank : RANKED_TREASURES.length + 1;
 }
 
+/** Whether two treasures stand on the same Ranking; the hand-made ones count as the first. */
+export function sameRanking(a: TreasureDef, b: TreasureDef): boolean {
+  return (a.tier ?? 'mortal') === (b.tier ?? 'mortal');
+}
+
 /**
  * What eating `food` is worth to `eater`, in devour progress. Zero means it will not eat it at
  * all: the food stands too far beneath it to be worth the trouble.
  */
 export function devourWorth(eater: TreasureDef, food: TreasureDef): number {
+  // A treasure of the other Ranking is nothing it knows how to eat.
+  if (!sameRanking(eater, food)) return 0;
   const gap = Math.max(0, effectiveDevourRank(food) - eater.rank);
   if (gap > MAX_DEVOUR_RANK_GAP) return 0;
   const base = DEVOUR_WORTH_BY_GAP[gap];
@@ -539,3 +781,12 @@ export function devourWorth(eater: TreasureDef, food: TreasureDef): number {
 export function lowestEdibleRank(eaterRank: number): number {
   return eaterRank + MAX_DEVOUR_RANK_GAP;
 }
+
+// ── Treasure leads (engine/systems/treasureLeads.ts) ──
+
+/** At most this many leads followed at once. */
+export const MAX_LEADS = 3;
+/** How many kills in the region a lead takes. */
+export const LEAD_KILLS = 60;
+/** What a rumour costs on the Treasures page, before the realm (×4 a realm, as encounters pay). */
+export const LEAD_PRICE_BASE = 150;

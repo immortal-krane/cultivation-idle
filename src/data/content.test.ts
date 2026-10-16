@@ -10,7 +10,7 @@ import { HALLS } from './ownSect';
 import { SECRET_REALMS } from './secretRealms';
 import { SECTS } from './sects';
 import { SKILL_ACTIONS } from './skills';
-import { FINDABLE_TREASURES, NASCENT_RECIPES, RANKED_TREASURES, TREASURES } from './treasures';
+import { FINDABLE_TREASURES, NASCENT_RECIPES, RANKED_TREASURES, TREASURES, IMMORTAL_RANKED } from './treasures';
 import { WORLD_BOSSES } from './worldBosses';
 
 // Content reachability. These guard against the quiet kind of bug where a thing exists in the data
@@ -144,10 +144,11 @@ describe('content reachability', () => {
   });
 
   it('every findable treasure is reachable at a realm the player can reach', () => {
-    const tooHigh = FINDABLE_TREASURES.filter((t) => t.realmReq > 5).map((t) => t.id);
+    const tooHigh = FINDABLE_TREASURES.filter((t) => t.realmReq > REALMS.length - 1).map((t) => t.id);
     expect(tooHigh, 'treasures gated above the highest realm').toEqual([]);
-    // And the climb has somewhere to go: the top ranks exist but are never dropped.
-    expect(RANKED_TREASURES.length - FINDABLE_TREASURES.length).toBeGreaterThan(0);
+    // And the climb has somewhere to go: on both Rankings the top ranks exist but are never dropped.
+    expect(RANKED_TREASURES.filter((t) => !FINDABLE_TREASURES.includes(t)).length).toBeGreaterThan(0);
+    expect(IMMORTAL_RANKED.filter((t) => !FINDABLE_TREASURES.includes(t)).length).toBeGreaterThan(0);
   });
 
   it('every treasure grants at least one modifier, so none is a trophy with no effect', () => {

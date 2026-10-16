@@ -3,8 +3,8 @@ import {
   DEVOURS_PER_RANK,
   DEVOUR_POTENCY_STEP,
   FINDABLE_TREASURES,
-  RANKED_TREASURES,
   NASCENT_RECIPE_BY_ELEMENT,
+  rankingOf,
   TREASURE_BY_ID,
   devourWorth,
   lowestEdibleRank,
@@ -12,6 +12,7 @@ import {
   type TreasureDef,
 } from '../../data/treasures';
 import { ITEMS } from '../../data/items';
+import { REALMS, realmTitle } from '../../data/realms';
 import { DAY_REAL_SEC } from '../../data/time';
 import type { BaseElement, Element, Modifier } from '../../data/types';
 import { chance, nextFloat } from '../rng';
@@ -52,18 +53,41 @@ export function effectivePotency(inst: TreasureInstance): number {
   return def.potency * (1 + inst.devoured * DEVOUR_POTENCY_STEP);
 }
 
-/** Modifiers scale with devour progress, not just the base definition. */
-export function treasureModifiers(inst: TreasureInstance): Modifier[] {
+/**
+ * The flat bonuses that a realm's own numbers would leave behind, and the stat each follows. A
+ * treasure's +70 Qi shield was a great deal at Nascent Soul and nothing at all four realms later;
+ * these now grow with your realm, keeping the share of it they were worth at the treasure's own.
+ */
+const GROWS_WITH: Partial<Record<Modifier['key'], 'hp' | 'defense' | 'evasion' | 'accuracy'>> = {
+  hpRegenFlat: 'hp',
+  qiShieldFlat: 'defense',
+  physiqueFlat: 'defense',
+  soulDefenseFlat: 'defense',
+  evasionFlat: 'evasion',
+  accuracyFlat: 'accuracy',
+};
+
+/** How much a flat bonus has grown, from the treasure's own realm to yours. */
+export function realmGrowth(state: GameState | undefined, def: TreasureDef, key: Modifier['key']): number {
+  const stat = GROWS_WITH[key];
+  if (!stat || !state) return 1;
+  const own = REALMS[def.realmReq].stats[stat];
+  const now = REALMS[Math.max(def.realmReq, state.player.realm)].stats[stat];
+  return own > 0 ? now / own : 1;
+}
+
+/** Modifiers scale with devour progress, and the flat ones with your realm. */
+export function treasureModifiers(inst: TreasureInstance, state?: GameState): Modifier[] {
   const def = treasureDef(inst);
   const scale = effectivePotency(inst) / def.potency;
-  return def.modifiers.map((m) => ({ key: m.key, value: Math.round(m.value * scale * 10) / 10 }));
+  return def.modifiers.map((m) => ({ key: m.key, value: Math.round(m.value * scale * realmGrowth(state, def, m.key) * 10) / 10 }));
 }
 
 /** Every attuned treasure's modifiers, for collectSources. */
 export function treasureSources(state: GameState): { label: string; modifiers: Modifier[] }[] {
   return attunedTreasures(state).map((t) => ({
     label: treasureDef(t).name,
-    modifiers: treasureModifiers(t),
+    modifiers: treasureModifiers(t, state),
   }));
 }
 
@@ -104,10 +128,18 @@ function burden(state: GameState): number {
   return attunedTreasures(state).reduce((sum, t) => sum + effectivePotency(t) * 0.9, 0);
 }
 
+/**
+ * The most soul defence counts toward subduing. Soul defence climbs with the realm curve, millions
+ * by the immortal realms, and uncapped it made every treasure submit at a glance.
+ */
+export function soulSubdueCap(realm: number): number {
+  return 150 + realm * 25;
+}
+
 export function subduePower(state: GameState, ctx: GameContext, element: Element): number {
   const stats = playerStats(state, ctx.mods());
   const realmPower = (state.player.realm * 9 + state.player.stage) * 22;
-  const raw = realmPower + state.player.daoHeart / 2 + stats.defense.soul / 4;
+  const raw = realmPower + state.player.daoHeart / 2 + Math.min(soulSubdueCap(state.player.realm), stats.defense.soul / 4);
   return Math.max(1, raw * affinityFactor(state, element) - burden(state));
 }
 
@@ -126,7 +158,7 @@ export function subdueOdds(state: GameState, ctx: GameContext, inst: TreasureIns
 
   let blocked: string | null = null;
   if (inst.subdued) blocked = 'Already subdued.';
-  else if (state.player.realm < def.realmReq) blocked = `Needs ${def.realmReq === 5 ? 'Spirit Severing' : 'a higher realm'}.`;
+  else if (state.player.realm < def.realmReq) blocked = `Needs ${realmTitle(def.realmReq)}.`;
 
   const chance = difficulty <= 0 ? 1 : Math.min(0.95, Math.max(0.05, power / (power + difficulty)));
   return { chance, power, difficulty, blocked };
@@ -146,7 +178,7 @@ export function grantTreasure(ctx: GameContext, defId: string, now: number): Tre
     foundAt: now,
   };
   ctx.state.treasures.owned.push(inst);
-  ctx.log(`${def.icon} You have found ${def.name}${def.rank ? `, rank ${def.rank} on the Heavenly Ranking` : ''}.`, 'loot');
+  ctx.log(`${def.icon} You have found ${def.name}${def.rank ? `, rank ${def.rank} on the ${def.tier === 'immortal' ? 'Immortal' : 'Heavenly'} Ranking` : ''}.`, 'loot');
   ctx.invalidate();
   return inst;
 }
@@ -157,8 +189,10 @@ export function rollTreasureFor(state: GameState, roll: () => number): string | 
     (t) => t.realmReq <= state.player.realm && !state.treasures.owned.some((o) => o.defId === t.id),
   );
   if (!pool.length) return null;
-  // Weight toward the weaker end so the Ranking's upper reaches stay rare.
-  const weights = pool.map((t) => t.rank);
+  // Weight toward the weaker end so the Ranking's upper reaches stay rare, and toward the ones made
+  // for about your realm, so an immortal finds immortal things more often than mortal ones.
+  const realm = state.player.realm;
+  const weights = pool.map((t) => t.rank * (t.realmReq >= realm - 3 ? 4 : t.realmReq >= realm - 6 ? 1 : 0.25));
   const total = weights.reduce((a, b) => a + b, 0);
   let n = roll() * total;
   for (let i = 0; i < pool.length; i++) {
@@ -226,7 +260,10 @@ export function canDevour(state: GameState, eaterUid: number, foodUid: number): 
   const eaterDef = treasureDef(eater);
   const foodDef = treasureDef(food);
   if (eaterDef.artificial) return 'A treasure made by hand cannot devour. It can only be devoured.';
-  if (eater.defId === RANKED_TREASURES[0].id) return 'It already stands first on the Ranking.';
+  if (eater.defId === rankingOf(eaterDef)[0].id) return 'It already stands first on its Ranking.';
+  if (devourWorth(eaterDef, foodDef) <= 0 && (eaterDef.tier ?? 'mortal') !== (foodDef.tier ?? 'mortal')) {
+    return eaterDef.tier === 'immortal' ? 'It stands on the Immortal Ranking. Nothing from the first Ranking is worth its trouble.' : 'An immortal treasure is too much for it to swallow.';
+  }
   // Each place it climbs, it stops recognising what it used to eat.
   if (devourWorth(eaterDef, foodDef) <= 0) {
     const floor = lowestEdibleRank(eaterDef.rank);
@@ -270,7 +307,7 @@ export function devour(ctx: GameContext, eaterUid: number, foodUid: number): Dev
   let climbed = false;
   if (eater.devourPoints >= DEVOURS_PER_RANK && eaterDef.rank > 1) {
     eater.devourPoints -= DEVOURS_PER_RANK;
-    const next = RANKED_TREASURES.find((t) => t.rank === eaterDef.rank - 1);
+    const next = rankingOf(eaterDef).find((t) => t.rank === eaterDef.rank - 1);
     if (next) {
       eater.defId = next.id;
       climbed = true;
@@ -285,8 +322,8 @@ export function devour(ctx: GameContext, eaterUid: number, foodUid: number): Dev
     climbed,
     text: climbed
       ? after.rank === 1
-        ? `${eaterDef.name} devours ${foodDef.name} and becomes ${after.name}. It stands first on the Heavenly Ranking. There is nothing left above it.`
-        : `${eaterDef.name} devours ${foodDef.name} and becomes ${after.name}, rank ${after.rank} on the Heavenly Ranking. It will not stoop to rank ${lowestEdibleRank(after.rank) + 1} or worse again.`
+        ? `${eaterDef.name} devours ${foodDef.name} and becomes ${after.name}. It stands first on the ${after.tier === 'immortal' ? 'Immortal' : 'Heavenly'} Ranking. There is nothing left above it.`
+        : `${eaterDef.name} devours ${foodDef.name} and becomes ${after.name}, rank ${after.rank} on the ${after.tier === 'immortal' ? 'Immortal' : 'Heavenly'} Ranking. It will not stoop to rank ${lowestEdibleRank(after.rank) + 1} or worse again.`
       : `${after.name} devours ${foodDef.name}. ${more} more of that calibre and it climbs.`,
   };
 }

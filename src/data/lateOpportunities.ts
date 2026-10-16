@@ -1,0 +1,464 @@
+import type { Choice, OpportunityDef } from './opportunities';
+
+// Opportunities for the realms past Core Formation (the Opportunities pass, 2026-10-16). Before
+// these, the newest encounter opened at Core Formation, and a Dao Ancestor met the same wounded
+// elder and the same bandits as a Body Tempering disciple, for bigger numbers. Each band now has
+// its own: what a cultivator of that height would actually stumble into. Items are the band's own
+// materials; stones and insight still scale with the realm the encounter was found in.
+//
+// And the follow-ups: encounters that come back days later, shaped by what you chose the first
+// time (`followUp` on an outcome). They are never drawn at random (`followUpOnly`).
+
+const WALK: Choice = { id: 'leave', label: 'Leave it be', success: { text: 'Not every door is yours to open. You go on your way.' } };
+
+export const LATE_OPPORTUNITIES: OpportunityDef[] = [
+  // ── Nascent Soul ────────────────────────────────────────────────
+  {
+    id: 'soulMarket', title: 'The Night Market of Souls', icon: '🏮', sources: ['explore', 'meditate'], minRealm: 4, weight: 5,
+    text: 'Lanterns hang from nothing above a crossroads that is not on any map. The stall keepers have no shadows, and they take payment in years as readily as in stones.',
+    choices: [
+      {
+        id: 'buy', label: 'Buy a sealed jar, unopened', cost: { stones: 90 }, check: { kind: 'luck', difficulty: 0.3 },
+        success: { text: 'Inside, curled like a sleeping cat, is a shard of a severed spirit.', items: [{ itemId: 'spirit_shard', qty: 3 }], lootTable: [{ itemId: 'bodhi_insight_pill', qty: 1, weight: 2 }, { itemId: 'heaven_defying_fruit', qty: 1, weight: 1 }] },
+        failure: { text: 'The jar is empty, and the keeper is gone. The lantern above you goes out.', turbulence: 10 },
+      },
+      {
+        id: 'trade', label: 'Trade a memory for a scripture', check: { kind: 'daoHeart', min: 55 },
+        success: { text: 'You give up the smell of your mother’s kitchen. In its place a passage you never read sits whole in your mind.', insight: { dao: 'soul', amount: 90 }, daoHeart: -2 },
+        failure: { text: 'The keeper takes the memory and gives back a blank page. You cannot remember what you lost.', daoHeart: -5 },
+      },
+      WALK,
+    ],
+  },
+  {
+    id: 'sunkenMonastery', title: 'The Monastery Under the Lake', icon: '🛕', sources: ['explore', 'combat'], minRealm: 4, weight: 4,
+    text: 'The drought has dropped the lake enough to show a roof of green tiles. Below it, a bell is still being rung, very slowly, by something that has been dead a long time.',
+    choices: [
+      {
+        id: 'enter', label: 'Go down and stop the bell', cost: { hpPct: 0.2 }, check: { kind: 'luck', difficulty: 0.35 },
+        success: { text: 'The ringer was an abbot who would not leave his post. You finish his last sutra for him, and he lets the rope go.', items: [{ itemId: 'part_ashMonk', qty: 2 }], insight: { dao: 'samsara', amount: 80 }, karma: 4 },
+        failure: { text: 'The water returns in the night. You climb out through the bell tower with lungs full of lake.', damagePct: 0.3 },
+      },
+      {
+        id: 'loot', label: 'Strip the library while the bell rings', check: { kind: 'luck', difficulty: 0.45 },
+        success: { text: 'Waterlogged scrolls, but some are legible, and one is a recipe.', items: [{ itemId: 'manual_kiln_fire', qty: 1 }], karma: -3 },
+        failure: { text: 'The bell stops. Every head in the drowned hall turns toward you.', damagePct: 0.4, karma: -3 },
+      },
+      WALK,
+    ],
+  },
+
+  // ── Spirit Severing ─────────────────────────────────────────────
+  {
+    id: 'severedThread', title: 'A Thread You Could Cut', icon: '🧵', sources: ['meditate'], minRealm: 5, weight: 5,
+    text: 'In deep meditation you see it plainly: a thread running from your heart to someone you once wronged. It is thin. It would cut easily.',
+    choices: [
+      {
+        id: 'cut', label: 'Sever it, and the guilt with it', check: { kind: 'daoHeart', min: 60 },
+        success: { text: 'It parts without a sound. You feel lighter, and a little colder.', stability: 60, karma: -4, daoHeart: 3 },
+        failure: { text: 'Your hand shakes. The thread frays instead of parting, and frays you with it.', turbulence: 25, daoHeart: -3 },
+      },
+      {
+        id: 'mend', label: 'Follow it back and make amends', cost: { stones: 50 },
+        success: { text: 'It takes a season of your life and a fortune in stones. The thread thickens into something that holds you up.', karma: 10, daoHeart: 4, insight: { dao: 'karma', amount: 100 } },
+      },
+      WALK,
+    ],
+  },
+  {
+    id: 'skyRiftHarvest', title: 'A Tear in the Sky', icon: '🌌', sources: ['explore', 'combat'], minRealm: 5, weight: 4,
+    text: 'The sky over the ridge has split like old silk. Through the gap falls a slow rain of star-iron, and the beasts of the mountain have smelled it.',
+    choices: [
+      {
+        id: 'gather', label: 'Gather what falls before the beasts do', cost: { hpPct: 0.2 }, check: { kind: 'luck', difficulty: 0.35 },
+        success: { text: 'You come away with arms full of metal still warm from the void.', items: [{ itemId: 'starfall_iron', qty: 4 }, { itemId: 'star_marrow', qty: 2 }] },
+        failure: { text: 'The beasts were already there. You keep your life and not much else.', damagePct: 0.35, items: [{ itemId: 'starfall_iron', qty: 1 }] },
+      },
+      {
+        id: 'study', label: 'Sit beneath the rift and watch it close', check: { kind: 'daoLevel', min: 4 },
+        success: { text: 'You watch the world stitch itself shut, and understand a little of how.', insight: { dao: 'space', amount: 140 }, epiphany: 'space' },
+        failure: { text: 'It closes faster than you can follow. Only a headache remains.', insight: { dao: 'space', amount: 30 } },
+      },
+      WALK,
+    ],
+  },
+
+  // ── Void Refinement ─────────────────────────────────────────────
+  {
+    id: 'unwrittenValley', title: 'The Valley Nobody Named', icon: '📜', sources: ['explore'], minRealm: 6, weight: 4,
+    text: 'The map simply stops here. Past the last brushstroke, the grass is a colour that has no word yet, and the wind speaks a name it has stolen from someone.',
+    choices: [
+      {
+        id: 'name', label: 'Give the valley a name', check: { kind: 'daoHeart', min: 65 },
+        success: { text: 'You name it, and it takes the name. From now on it was always called that. The world shifts a hair’s breadth around you.', insight: { dao: 'creation', amount: 160 }, daoHeart: 3, items: [{ itemId: 'part_unwrittenBeast', qty: 2 }] },
+        failure: { text: 'The valley rejects the name, and for three days nobody can remember yours.', daoHeart: -4, turbulence: 20 },
+      },
+      {
+        id: 'chase', label: 'Chase the wind and take the name back', cost: { hpPct: 0.15 }, check: { kind: 'luck', difficulty: 0.35 },
+        success: { text: 'You catch it at the valley mouth and shake it out. A dozen stolen names fall like leaves, and one solid thing among them, and one of the names is a place.', items: [{ itemId: 'part_namewind', qty: 1 }, { itemId: 'ascendant_marrow', qty: 2 }], karma: 5, treasureLead: true },
+        failure: { text: 'The wind is faster, and it laughs in a voice you almost recognise.', damagePct: 0.25 },
+      },
+      WALK,
+    ],
+  },
+  {
+    id: 'swordSpiritGrave', title: 'A Sword With No Master', icon: '🗡️', sources: ['combat', 'explore'], minRealm: 6, weight: 4,
+    text: 'A sword hangs in the air above an unmarked grave, turning slowly to face whoever approaches. It has been waiting for someone worth following for nine hundred years.',
+    choices: [
+      {
+        id: 'prove', label: 'Prove yourself to it', check: { kind: 'path', path: 'jian' },
+        success: { text: 'It tests you for a night and a day. At dawn it sheathes itself in your sword intent and leaves its tassel in your hand.', items: [{ itemId: 'part_forgottenSwordSpirit', qty: 1 }], insight: { dao: 'sword', amount: 200 }, epiphany: 'sword' },
+        failure: { text: 'It looks at the way you hold yourself, and turns away. You are not a swordsman, and it knows.', daoHeart: -1 },
+      },
+      {
+        id: 'bury', label: 'Bury it with its master', success: { text: 'It lets you. Something in the grave sighs, and the hillside is quieter after.', karma: 6, daoHeart: 2, insight: { dao: 'death', amount: 80 } },
+      },
+      WALK,
+    ],
+  },
+
+  // ── Body Integration ────────────────────────────────────────────
+  {
+    id: 'furnaceGolemOffer', title: 'The Furnace That Wants an Apprentice', icon: '🔥', sources: ['explore', 'meditate'], minRealm: 7, weight: 4,
+    text: 'An alchemist’s furnace walks out of the ruins on stubby iron legs and sets itself down in front of you, lid rattling hopefully.',
+    choices: [
+      {
+        id: 'feed', label: 'Feed it what it asks for', cost: { stones: 40 },
+        success: { text: 'It eats your stones and three days of your attention, and in return remembers one of its old master’s recipes.', items: [{ itemId: 'part_furnaceGolem', qty: 1 }], insight: { dao: 'alchemy', amount: 180 } },
+      },
+      {
+        id: 'break', label: 'Break it open for its core', cost: { hpPct: 0.2 }, check: { kind: 'luck', difficulty: 0.3 },
+        success: { text: 'Inside is a pool of running quicksilver and a lifetime of ash.', items: [{ itemId: 'part_quicksilverPool', qty: 2 }, { itemId: 'chaos_crystal', qty: 2 }], karma: -2 },
+        failure: { text: 'It was not as tame as it looked. You put out your sleeves for an hour.', damagePct: 0.3 },
+      },
+      WALK,
+    ],
+  },
+
+  // ── Great Ascension ─────────────────────────────────────────────
+  {
+    id: 'failedAscender', title: 'One Who Did Not Make It', icon: '⚡', sources: ['meditate', 'explore'], minRealm: 8, weight: 5,
+    text: 'On the scorched peak lies a cultivator half through the door: the lower half of him still mortal and cooling, the upper half already light. He is conscious. He would like to talk.',
+    choices: [
+      {
+        id: 'listen', label: 'Listen to what went wrong', check: { kind: 'daoHeart', min: 65 },
+        success: { text: 'He tells you exactly where the ninth bolt found him. You will not leave that gap open.', insight: { dao: 'tribulation', amount: 220 }, buff: { id: 'ascenderWarning', name: 'A Dead Man’s Warning', kind: 'pill', modifiers: [{ key: 'tribulationResistPct', value: 15 }], durationSec: 4 * 3600 } },
+        failure: { text: 'His voice is lightning. You hear only the crack, and your hands shake for a day.', turbulence: 30 },
+      },
+      {
+        id: 'finish', label: 'Help him finish the crossing', cost: { hpPct: 0.3 }, check: { kind: 'luck', difficulty: 0.4 },
+        success: { text: 'You take the last bolt on your own back. He goes up, and from above drops something in thanks.', items: [{ itemId: 'immortal_jade', qty: 2 }, { itemId: 'part_failedAscender', qty: 1 }], karma: 10 },
+        failure: { text: 'Heaven does not like to be argued with. It takes him, and singes you for the trouble.', damagePct: 0.45, karma: 4 },
+      },
+      {
+        id: 'take', label: 'Take his storage ring', success: { text: 'He watches you do it. He has no hands left to stop you.', items: [{ itemId: 'hg_8_pill', qty: 1 }, { itemId: 'beast_core_5', qty: 3 }], karma: -10, daoHeart: -3 },
+      },
+    ],
+  },
+  {
+    id: 'gateWardenToll', title: 'The Warden at the Gate', icon: '🚪', sources: ['combat', 'explore'], minRealm: 8, weight: 4,
+    text: 'Between the last mortal realm and the first immortal one there is a gate, and at the gate there is a warden, and the warden has a ledger with your name already in it.',
+    choices: [
+      {
+        id: 'pay', label: 'Pay the toll it asks', cost: { stones: 25 },
+        success: { text: 'It stamps your name, and as you pass mutters where something precious was dropped by the last one through.', items: [{ itemId: 'part_gateWarden', qty: 1 }], stability: 80, treasureLead: true },
+      },
+      {
+        id: 'argue', label: 'Argue the toll down', check: { kind: 'daoLevel', min: 5 },
+        success: { text: 'You argue Dao with it for a night. At dawn it closes the ledger and lets you keep your stones, and a little of its patience.', insight: { dao: 'order', amount: 200 }, daoHeart: 2 },
+        failure: { text: 'It writes something next to your name. You do not get to see what.', karma: -3 },
+      },
+      WALK,
+    ],
+  },
+
+  // ── Earth Immortal ──────────────────────────────────────────────
+  {
+    id: 'flyingPalaceWreck', title: 'Wreck of a Flying Palace', icon: '🏯', sources: ['explore', 'combat'], minRealm: 9, weight: 5,
+    text: 'A palace that once sailed the clouds lies broken across three hills. Its formations are still trying to fly, and whole wings lift a few feet off the ground and fall again.',
+    choices: [
+      {
+        id: 'salvage', label: 'Salvage the core formation', cost: { hpPct: 0.2 }, check: { kind: 'luck', difficulty: 0.35 },
+        success: { text: 'You cut the heart out of the array as it shudders, and the whole palace finally lies still.', items: [{ itemId: 'part_wreckOfAFlyingPalace', qty: 2 }, { itemId: 'immortal_jade', qty: 3 }], insight: { dao: 'formation', amount: 160 } },
+        failure: { text: 'A wing comes down on the spot you were standing. You were nearly not quick enough.', damagePct: 0.4 },
+      },
+      {
+        id: 'search', label: 'Search the crew quarters for survivors', success: { text: 'There is one: a cabin girl, centuries old and still waiting for orders. You send her home.', karma: 8, daoHeart: 2, followUp: { id: 'palaceHeir', hours: 30 } } },
+      WALK,
+    ],
+  },
+  {
+    id: 'thresholdHound', title: 'A Hound at the Threshold', icon: '🐕', sources: ['combat'], minRealm: 9, weight: 4,
+    text: 'A great grey hound sits across the path down from the immortal realms, as if it has been told that nobody goes back.',
+    choices: [
+      {
+        id: 'fight', label: 'Go through it', cost: { hpPct: 0.25 }, check: { kind: 'luck', difficulty: 0.4 },
+        success: { text: 'It fights like a thing with orders. When it falls, its collar is still warm.', items: [{ itemId: 'part_thresholdHound', qty: 2 }, { itemId: 'beast_core_5', qty: 3 }] },
+        failure: { text: 'It does not let you past. It does not chase you either. It just goes back to sitting.', damagePct: 0.4 },
+      },
+      {
+        id: 'befriend', label: 'Sit with it a while', check: { kind: 'daoHeart', min: 70 },
+        success: { text: 'By evening it puts its head on your knee. You never learn who left it there, or why.', daoHeart: 4, karma: 4, insight: { dao: 'beastTaming', amount: 180 } },
+        failure: { text: 'It growls, low and long. You think better of it.', daoHeart: -1 },
+      },
+      WALK,
+    ],
+  },
+
+  // ── Heaven Immortal ─────────────────────────────────────────────
+  {
+    id: 'heavenlySummons', title: 'A Summons From the Heavenly Court', icon: '📯', sources: ['meditate', 'explore'], minRealm: 10, weight: 5,
+    text: 'A crane lands on your shoulder with a scroll in its beak. The Heavenly Court has noticed you, and would like you to collect an overdue levy from a mountain sect two prefectures away.',
+    choices: [
+      {
+        id: 'serve', label: 'Collect the levy', check: { kind: 'luck', difficulty: 0.3 },
+        success: { text: 'The sect pays, sullenly. The Court pays you better, and remembers your name.', stones: 30, items: [{ itemId: 'void_iron', qty: 2 }, { itemId: 'part_courtEnforcer', qty: 1 }], karma: -2 },
+        failure: { text: 'The sect has hidden its treasury and its disciples. You return with nothing, and the Court is not pleased.', karma: -2, daoHeart: -2 },
+      },
+      {
+        id: 'warn', label: 'Warn the sect instead', success: { text: 'They thank you and scatter into the mountains. The crane looks at you for a long moment, and flies away.', karma: 8, daoHeart: 3, followUp: { id: 'courtsDispleasure', hours: 36 } } },
+      { id: 'refuse', label: 'Send the crane back unread', success: { text: 'The Court will ask again. It always does.', daoHeart: 1 } },
+    ],
+  },
+
+  // ── True Immortal ───────────────────────────────────────────────
+  {
+    id: 'cloudFieldHarvest', title: 'Harvest in the Cloud Fields', icon: '🌾', sources: ['explore', 'meditate'], minRealm: 11, weight: 4,
+    text: 'Immortal rice ripens in fields laid on the clouds. The farmers are short a pair of hands, and they pay in grain that has never touched the ground.',
+    choices: [
+      {
+        id: 'work', label: 'Work the harvest', success: { text: 'Hard work, honest work, and at the end of it a sack of grain and a farmer’s nod.', items: [{ itemId: 'part_cloudFarmer', qty: 2 }, { itemId: 'void_iron', qty: 1 }], daoHeart: 3, insight: { dao: 'life', amount: 120 } },
+      },
+      {
+        id: 'ox', label: 'Tame the mist ox that tramples the fields', cost: { hpPct: 0.2 }, check: { kind: 'luck', difficulty: 0.35 },
+        success: { text: 'It throws you twice and then decides you are its farmer now.', items: [{ itemId: 'part_mistfieldOx', qty: 2 }], insight: { dao: 'beastTaming', amount: 200 } },
+        failure: { text: 'It throws you a third time, off the edge of the cloud.', damagePct: 0.4 },
+      },
+      WALK,
+    ],
+  },
+
+  // ── Golden Immortal ─────────────────────────────────────────────
+  {
+    id: 'strayInsight', title: 'An Insight Without an Owner', icon: '💡', sources: ['meditate'], minRealm: 12, weight: 5,
+    text: 'An understanding drifts past your meditation like a leaf on a stream. It belonged to someone once. They are not coming back for it.',
+    choices: [
+      {
+        id: 'take', label: 'Take it in whole', check: { kind: 'daoHeart', min: 70 },
+        success: { text: 'It fits. Not perfectly, but it fits, and something in you that was stuck is moving again.', items: [{ itemId: 'part_wanderingDaoFragment', qty: 2 }], insight: { dao: 'fated', amount: 260 }, epiphany: 'fated' },
+        failure: { text: 'It was shaped for a different heart. It cuts on the way in.', turbulence: 35, deviation: true },
+      },
+      {
+        id: 'study', label: 'Study it from outside', success: { text: 'You learn its outline without letting it in. Safer, and less.', insight: { dao: 'wisdom', amount: 150 } } },
+      WALK,
+    ],
+  },
+  {
+    id: 'goldenDuel', title: 'The Duellist Made of Glass', icon: '🥂', sources: ['combat'], minRealm: 12, weight: 4,
+    text: 'A duellist of clear glass stands on a stage nobody built, and bows to you. Inside it, you can see every fight it has ever lost, and there are very few.',
+    choices: [
+      {
+        id: 'duel', label: 'Bow back and draw', cost: { hpPct: 0.25 }, check: { kind: 'luck', difficulty: 0.45 },
+        success: { text: 'You find the crack in it at last. It shatters, and every one of its victories falls out as a lesson.', items: [{ itemId: 'beast_core_6', qty: 3 }, { itemId: 'part_gildedRevenant', qty: 1 }], insight: { dao: 'highest', amount: 240 } },
+        failure: { text: 'You see your own defeat appear inside it, small and clear, beside all the others.', damagePct: 0.5, daoHeart: -3 },
+      },
+      { id: 'watch', label: 'Watch it fight its own reflection', success: { text: 'It fights itself to a standstill. You note how.', insight: { dao: 'highest', amount: 90 } } },
+    ],
+  },
+
+  // ── Immortal Lord ───────────────────────────────────────────────
+  {
+    id: 'deadVein', title: 'The Vein That Died', icon: '🐉', sources: ['explore'], minRealm: 13, weight: 4,
+    text: 'A dragon vein that fed a whole region has stopped. The forests above it are greying. At its heart something still flickers, a last pulse, very faint.',
+    choices: [
+      {
+        id: 'revive', label: 'Pour your own qi in to restart it', cost: { hpPct: 0.3 }, check: { kind: 'daoHeart', min: 75 },
+        success: { text: 'It catches. The pulse steadies, the forests take a breath, and the land remembers you.', karma: 12, daoHeart: 4, insight: { dao: 'life', amount: 260 }, items: [{ itemId: 'part_cinderCartographer', qty: 1 }] },
+        failure: { text: 'It drinks everything you give it and still stops.', damagePct: 0.3, daoHeart: -2 },
+      },
+      {
+        id: 'harvest', label: 'Take the last pulse while it is still worth something', check: { kind: 'luck', difficulty: 0.35 },
+        success: { text: 'You catch it in a jade box as it fades. Behind you, the forests go grey all at once.', items: [{ itemId: 'part_veinAshDrake', qty: 2 }, { itemId: 'beast_core_6', qty: 4 }], karma: -8 },
+        failure: { text: 'It slips away while you are still opening the box.', items: [{ itemId: 'beast_core_6', qty: 1 }] },
+      },
+      WALK,
+    ],
+  },
+
+  // ── Immortal King ───────────────────────────────────────────────
+  {
+    id: 'kingsDomain', title: 'Lost in a King’s Domain', icon: '👑', sources: ['explore', 'combat'], minRealm: 14, weight: 4,
+    text: 'You step over a border stone and the sky changes colour. This land is one Immortal King’s own domain, folded into the world, and in here even the weather takes his orders.',
+    choices: [
+      {
+        id: 'walk', label: 'Walk it, and learn how it is made', check: { kind: 'daoLevel', min: 7 },
+        success: { text: 'You map the folds of it from the inside. When you step out, you know how a world is held shut.', insight: { dao: 'world', amount: 300 }, items: [{ itemId: 'part_domainSentinel', qty: 1 }, { itemId: 'dao_fragment', qty: 1 }] },
+        failure: { text: 'You walk for three days and come out where you came in.', turbulence: 25 },
+      },
+      {
+        id: 'steal', label: 'Steal a storm on the way out', cost: { hpPct: 0.2 }, check: { kind: 'luck', difficulty: 0.4 },
+        success: { text: 'You leave with a storm in a bottle, still obeying the king, still trying to go home.', items: [{ itemId: 'beast_core_7', qty: 2 }, { itemId: 'dao_fragment', qty: 2 }], karma: -6 },
+        failure: { text: 'The weather notices. So does the king, briefly, from very far away.', damagePct: 0.45, karma: -2 },
+      },
+      WALK,
+    ],
+  },
+
+  // ── Immortal Emperor ────────────────────────────────────────────
+  {
+    id: 'emperorsHunt', title: 'Quarry of the Emperor’s Hunt', icon: '🦌', sources: ['combat', 'explore'], minRealm: 15, weight: 4,
+    text: 'A great stag with arrows in its flank crashes through the trees and stops in front of you. Horns sound behind it. It is the quarry of an Immortal Emperor’s hunt, and it is asking you, quite plainly, for help.',
+    choices: [
+      {
+        id: 'hide', label: 'Hide it', check: { kind: 'luck', difficulty: 0.4 },
+        success: { text: 'The hunt rides past. The stag leaves you one of its antlers, which grow back, and the forest’s gratitude, which does not.', items: [{ itemId: 'part_quarryThatTurned', qty: 1 }, { itemId: 'dao_fragment', qty: 2 }], karma: 10, daoHeart: 3 },
+        failure: { text: 'The hounds find it. The huntsmen look at you very carefully before they ride on.', karma: 2, daoHeart: -2 },
+      },
+      {
+        id: 'take', label: 'Finish it, and claim the kill', cost: { hpPct: 0.15 },
+        success: { text: 'You claim it before the hunt arrives. The Emperor’s huntsmen pay you for it, coldly, and remember your face.', items: [{ itemId: 'beast_core_7', qty: 4 }, { itemId: 'part_woundedSkyBoar', qty: 1 }], karma: -10 },
+      },
+      WALK,
+    ],
+  },
+
+  // ── Immortal Venerate ───────────────────────────────────────────
+  {
+    id: 'worldRootSplinter', title: 'A Splinter of the World Root', icon: '🌳', sources: ['explore', 'meditate'], minRealm: 16, weight: 4,
+    text: 'The great tree whose roots hold the worlds apart has shed a splinter, and it has fallen here. Around it, everything is growing a little too fast.',
+    choices: [
+      {
+        id: 'plant', label: 'Plant it again', check: { kind: 'daoHeart', min: 80 },
+        success: { text: 'It takes root at once. In a hundred years there will be a forest here, and the forest will know your name.', karma: 12, daoHeart: 4, insight: { dao: 'life', amount: 320 }, epiphany: 'life' },
+        failure: { text: 'It will not take root for you. Something about the way you hold it.', daoHeart: -3 },
+      },
+      {
+        id: 'keep', label: 'Keep it', success: { text: 'It hums against your palm, trying to grow toward the ground.', items: [{ itemId: 'part_rootOfTheWorldTree', qty: 1 }, { itemId: 'beast_core_8', qty: 2 }] } },
+    ],
+  },
+
+  // ── Dao Ancestor ────────────────────────────────────────────────
+  {
+    id: 'unfinishedThought', title: 'A Thought the World Never Finished', icon: '💭', sources: ['meditate'], minRealm: 17, weight: 5,
+    text: 'At the edge of your meditation, older than any Dao, sits a thought that the world began to think at its making and never finished. It is waiting for someone to finish it.',
+    choices: [
+      {
+        id: 'finish', label: 'Finish it', check: { kind: 'daoLevel', min: 9 },
+        success: { text: 'You finish the thought. For an instant the whole of existence is a little more certain of itself, and so are you.', items: [{ itemId: 'part_unfinishedThought', qty: 1 }], insight: { dao: 'origin', amount: 400 }, epiphany: 'origin', daoHeart: 5 },
+        failure: { text: 'You reach for the end of it and find it is longer than you are.', turbulence: 40 },
+      },
+      {
+        id: 'leave', label: 'Leave it for someone after you', success: { text: 'Some things are better left open. You feel the world agree.', karma: 8, daoHeart: 3, insight: { dao: 'origin', amount: 150 } },
+      },
+    ],
+  },
+  {
+    id: 'witnessEye', title: 'The Witness', icon: '👁️', sources: ['explore', 'combat'], minRealm: 17, weight: 4,
+    text: 'Something has been watching every cultivator who ever reached this height. Today it opens its eye fully and looks at you, and waits to see what you will do about it.',
+    choices: [
+      {
+        id: 'meet', label: 'Meet its gaze', check: { kind: 'daoHeart', min: 85 },
+        success: { text: 'You look back, and it blinks first. An eyelash falls; you keep it.', items: [{ itemId: 'part_witness', qty: 1 }], insight: { dao: 'truth', amount: 380 }, daoHeart: 3 },
+        failure: { text: 'It sees everything you have hidden from yourself.', daoHeart: -6, turbulence: 30 },
+      },
+      { id: 'bow', label: 'Bow, and walk on', success: { text: 'It closes its eye. You are noted, and let be.', karma: 3, insight: { dao: 'truth', amount: 120 } } },
+    ],
+  },
+];
+
+/**
+ * Encounters that come back. Each is reached only through `followUp` on an earlier choice, and keeps
+ * that encounter's realm, rival and companion.
+ */
+export const FOLLOW_UPS: OpportunityDef[] = [
+  {
+    id: 'seniorReturns', title: 'The Senior You Saved', icon: '🧓', sources: [], minRealm: 0, weight: 0, followUpOnly: true,
+    text: 'The elder you pulled back from death walks up the path, upright and well, with a young disciple at his heels. “I owe you a life,” he says. “I would rather pay it in something useful.”',
+    choices: [
+      { id: 'teach', label: 'Ask him to teach you', success: { text: 'He stays a week and corrects everything you thought you knew about the body.', insight: { dao: 'strength', amount: 200 }, daoHeart: 3, stability: 40 } },
+      { id: 'gift', label: 'Accept whatever he offers', success: { text: 'He empties a pouch into your hands, and tells you where, as a young man, he once saw a treasure he was never strong enough to take.', stones: 120, karma: 3, treasureLead: true } },
+    ],
+  },
+  {
+    id: 'seniorsEnemies', title: 'The Men Who Killed Your Benefactor', icon: '🗡️', sources: [], minRealm: 0, weight: 0, followUpOnly: true,
+    text: 'The ones who hunted the dying senior have found out who took his inheritance. Three of them wait at the ford.',
+    choices: [
+      {
+        id: 'fight', label: 'Finish what he started', cost: { hpPct: 0.2 }, check: { kind: 'luck', difficulty: 0.4 },
+        success: { text: 'You fight with his techniques, and they recognise them before they fall. His vengeance is paid.', stones: 100, karma: 4, daoHeart: 4, insight: { dao: 'strength', amount: 120 } },
+        failure: { text: 'Three is too many. You escape across the river, and they keep the field.', damagePct: 0.4 },
+      },
+      { id: 'flee', label: 'Avoid the ford', success: { text: 'You go around. The vengeance stays unpaid, and you feel it.', daoHeart: -3 } },
+    ],
+  },
+  {
+    id: 'demonsDebt', title: 'The Demon Remembers', icon: '⛓️', sources: [], minRealm: 0, weight: 0, followUpOnly: true,
+    text: 'The demonic cultivator whose bonds you cut steps out of the dark beside your fire. “I pay my debts,” he says, “and I am offering you a way to make many more friends like me.”',
+    choices: [
+      { id: 'repay', label: 'Take only what you are owed', success: { text: 'He nods, as if you passed a test, and leaves a pouch of soul essence on the stone.', items: [{ itemId: 'soul_essence', qty: 4 }], karma: -2 } },
+      {
+        id: 'join', label: 'Hear his offer', check: { kind: 'daoHeart', min: 50 },
+        success: { text: 'You listen, and refuse, and he respects the refusal more than he would have the yes.', daoHeart: 4, insight: { dao: 'darkness', amount: 160 } },
+        failure: { text: 'You listen too long. Some of it stays with you, like smoke in a robe.', karma: -10, buff: { id: 'demonsWhisper', name: 'A Demon’s Whisper', kind: 'injury', modifiers: [{ key: 'heartDemonResist', value: -15 }], durationSec: 6 * 3600 } },
+      },
+    ],
+  },
+  {
+    id: 'villageShrine', title: 'A Shrine in Your Name', icon: '⛩️', sources: [], minRealm: 0, weight: 0, followUpOnly: true,
+    text: 'The plague village has built a small shrine at its edge, and the figure carved inside it, badly but lovingly, is you.',
+    choices: [
+      { id: 'pray', label: 'Kneel with them once', success: { text: 'Their faith is a small, warm thing. You carry a little of it away.', daoHeart: 5, karma: 6, insight: { dao: 'karma', amount: 150 } } },
+      { id: 'refuse', label: 'Ask them to take it down', success: { text: 'They will not, of course. They do put a roof over it.', daoHeart: 2, karma: 2 } },
+    ],
+  },
+  {
+    id: 'caravanMaster', title: 'The Caravan Master’s Thanks', icon: '🐴', sources: [], minRealm: 0, weight: 0, followUpOnly: true,
+    text: 'The caravan you saved from the bandits has reached its city and come back the long way to find you. The master has a chest, and a proposal.',
+    choices: [
+      { id: 'chest', label: 'Accept the chest', success: { text: 'Silks, spice, and a pouch of stones heavier than it looks.', stones: 160, karma: 2 } },
+      { id: 'route', label: 'Ask for a share of the route instead', success: { text: 'He agrees. For a season, every caravan on the road pays a little to you.', buff: { id: 'caravanShare', name: 'A Share of the Road', kind: 'pill', modifiers: [{ key: 'lootChancePct', value: 15 }, { key: 'luckFlat', value: 5 }], durationSec: 8 * 3600 } } },
+    ],
+  },
+  {
+    id: 'banditsBounty', title: 'Bounty Hunters on Your Trail', icon: '🎯', sources: [], minRealm: 0, weight: 0, followUpOnly: true,
+    text: 'The bandits you rode with have been caught, and they gave up every name they had, including yours. Two bounty hunters are a day behind you.',
+    choices: [
+      {
+        id: 'fight', label: 'Turn and face them', cost: { hpPct: 0.2 }, check: { kind: 'luck', difficulty: 0.45 },
+        success: { text: 'They were good. You were better. The bounty dies with them.', karma: -4, stones: 60 },
+        failure: { text: 'They take a pound of flesh and the reward, and leave you breathing.', damagePct: 0.45, stones: -40 },
+      },
+      { id: 'pay', label: 'Pay off the bounty yourself', cost: { stones: 120 }, success: { text: 'You buy your name back. It costs more than the plunder ever did.', karma: 5, daoHeart: 2 } },
+    ],
+  },
+  {
+    id: 'palaceHeir', title: 'The Palace’s Heir', icon: '🏯', sources: [], minRealm: 0, weight: 0, followUpOnly: true,
+    text: 'The cabin girl you sent home from the wrecked palace has come back with its last heir, a very old man who wants to see who was kind to his servant.',
+    choices: [
+      { id: 'key', label: 'Accept the palace’s key', success: { text: 'He gives you the key to a vault the wreck never reached. Inside is what a flying palace kept for a rainy century.', items: [{ itemId: 'immortal_jade', qty: 4 }, { itemId: 'beast_core_5', qty: 2 }], stones: 40 } },
+      { id: 'story', label: 'Ask him what the palace was', success: { text: 'He talks until the moon sets. Somewhere in it is how the whole thing stayed up, and where the palace’s treasure fell when it did not.', insight: { dao: 'formation', amount: 260 }, daoHeart: 2, treasureLead: true } },
+    ],
+  },
+  {
+    id: 'courtsDispleasure', title: 'The Court’s Displeasure', icon: '📯', sources: [], minRealm: 0, weight: 0, followUpOnly: true,
+    text: 'The Heavenly Court has worked out who warned the mountain sect. An enforcer in jade armour is waiting at your door, very politely.',
+    choices: [
+      {
+        id: 'stand', label: 'Stand by what you did', check: { kind: 'daoHeart', min: 70 },
+        success: { text: 'You do not bow. After a long silence, neither does he. He leaves, and the mountain sect sends you a jar of its best wine.', daoHeart: 5, karma: 6, items: [{ itemId: 'part_jadeGuardCaptain', qty: 1 }] },
+        failure: { text: 'Your voice shakes, and he notes it. The Court fines you, and keeps you in mind.', stones: -30, daoHeart: -3 },
+      },
+      { id: 'pay', label: 'Pay the fine', cost: { stones: 30 }, success: { text: 'He takes it, stamps a writ, and goes. Nothing else comes of it, this time.', karma: -1 } },
+    ],
+  },
+];
+
+/** Which choices bring which follow-ups, kept beside the follow-ups so both are written together. */
+export const FOLLOW_UP_LINKS: { opportunity: string; choice: string; followUp: string; hours: number }[] = [
+  { opportunity: 'dyingSenior', choice: 'heal', followUp: 'seniorReturns', hours: 24 },
+  { opportunity: 'dyingSenior', choice: 'accept', followUp: 'seniorsEnemies', hours: 36 },
+  { opportunity: 'captiveDemon', choice: 'free', followUp: 'demonsDebt', hours: 48 },
+  { opportunity: 'villagePlague', choice: 'give', followUp: 'villageShrine', hours: 72 },
+  { opportunity: 'caravanBandits', choice: 'defend', followUp: 'caravanMaster', hours: 24 },
+  { opportunity: 'caravanBandits', choice: 'rob', followUp: 'banditsBounty', hours: 24 },
+];

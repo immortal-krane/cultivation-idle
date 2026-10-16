@@ -190,8 +190,11 @@ describe('heaven and earth treasures', () => {
   it('the peak cannot be reached on treasures you merely found', () => {
     // A rank 2 treasure takes nothing worse than rank 4, and rank 4 never drops.
     expect(lowestEdibleRank(2)).toBe(4);
-    expect(FINDABLE_TREASURES.some((t) => t.rank <= 4)).toBe(false);
-    expect(Math.min(...FINDABLE_TREASURES.map((t) => t.rank))).toBe(5);
+    const mortal = FINDABLE_TREASURES.filter((t) => !t.tier);
+    expect(mortal.some((t) => t.rank <= 4)).toBe(false);
+    expect(Math.min(...mortal.map((t) => t.rank))).toBe(5);
+    // The Immortal Ranking keeps its top two for devouring the same way.
+    expect(Math.min(...FINDABLE_TREASURES.filter((t) => t.tier === 'immortal').map((t) => t.rank))).toBe(3);
   });
 
   it('a treasure made by hand needs no breaking, holds no rank, and cannot devour', () => {

@@ -27,6 +27,7 @@ import { feedDaos } from './dao';
 import { addItem, itemCount, removeItem, useItem } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { skillLevel } from './skills';
+import { progressLeads } from './treasureLeads';
 import { combatAllies } from './allies';
 import { onCompanionKill } from './beasts';
 import { onPartnerKill } from './companions';
@@ -654,6 +655,8 @@ function onKill(g: GameContext, m: MonsterDef): void {
   }
 
   killSpoils(g, m);
+  // A treasure lead in this region comes a kill closer (systems/treasureLeads.ts).
+  if (action?.type === 'combat') progressLeads(g, action.regionId);
   c.respawnSec = RESPAWN_SEC;
 }
 

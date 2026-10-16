@@ -4261,6 +4261,38 @@ then, and the eight gates. Thirteen realms had nothing to do here.
   and the button could not be watched together), on the Cultivation and Meridians pages.
 - Save version 43.
 
+### Opportunities and Treasures (2026-10-16)
+
+Both pages stopped near Nascent Soul: the newest encounter opened at Core Formation, the Ranking's
+last treasures at Spirit Severing, flat treasure bonuses (+70 Qi shield) were worth nothing a few
+realms on, uncapped soul defence made subduing a formality, and a late "random treasure" found
+nothing once the Ranking was held. The owner chose all of the following.
+
+- **Encounters for every realm** (data/lateOpportunities.ts): 21 new ones, Nascent Soul to Dao
+  Ancestor, each band with its own (a night market of souls, a flying palace's wreck, a summons
+  from the Heavenly Court, a king's folded domain, a thought the world never finished). Items are
+  the band's own materials, never earlier than they can otherwise be had. The early encounters
+  that are not about your rivals or companions step back to a tenth of their weight once you are
+  more than four realms past them.
+- **Encounters that come back** (`followUp`, `followUpOnly`, `opportunities.pending`): eight
+  follow-ups, a day to three later, at the first encounter's realm, shaped by the choice: the
+  senior you saved returns, the men who killed him come for his heir, the demon you freed, the
+  village's shrine, the caravan's thanks or the bounty hunters, the palace's heir, the Court's
+  displeasure. They wait for room in a full inbox. Fines never take more stones than you have.
+- **The record** (`opportunities.record`): a Record tab with every encounter met, by the realm it
+  opens at, and the choices made; the unmet are a count, and follow-ups show only once met.
+- **The Immortal Ranking** (`tier: 'immortal'`, data/treasures.ts): sixteen treasures from Void
+  Refinement to Dao Ancestor, every bonus a share; ranks 1 and 2 by devouring only. The two
+  Rankings cannot devour each other. Finding favours treasures made for about your realm.
+- **Treasures keep their worth** (`realmGrowth`): a treasure's flat combat bonuses grow with your
+  realm by the stat they follow, keeping the share they were worth at their own realm.
+- **Subduing stays an attempt** (`soulSubdueCap`): soul defence counts up to 150 + 25 a realm.
+- **Slots**: a seventh at Earth Immortal, an eighth at Golden Immortal; the most a save can hold
+  rose from 6 to 10, so spiritual sense's extra slots are no longer cut off at 6.
+- **Treasure leads** (systems/treasureLeads.ts, `treasures.leads`): a rumour that a treasure lies
+  in one of the three highest regions you can hunt; 60 kills there find it, wild. Some encounters
+  give one; the Treasures page sells them (150 stones ×4 a realm). Three at once. Save 48.
+
 ### The Storage Ring (2026-10-16)
 
 - **Equipment sets** (data/equipSets.ts, systems/equipSets.ts): every tier of gear is a set, a
@@ -4391,15 +4423,27 @@ done, in sidebar order. Each is weighed when its page comes up, not promised as 
   cost that starts small and climbs into the millions, so every room can go a level higher
   (Zacksterkills: "sitting on hundreds of millions of spirit stones with not much to spend it on").
 - **Storage Ring** (done 2026-10-16): equipment sets (a set's pieces worn together give more).
+  Still to do, added 2026-10-16: **gear past +9 runes** (XjoeCZ: "you upgrade gear to +9 and then
+  nothing more"), a new way to keep raising a piece; done with Artifact Forging under Professions
+  unless the owner wants it sooner.
+- **Combat**: **a talisman tab** (That Frozen Fire) showing every talisman's effect and the ones
+  working for you now, in one place. **Death in a fight** (El): a fight lost to a beast could end a
+  life, with a life-saving pill that works once every so many years and only up to its realm; to be
+  weighed carefully, since an idle game runs fights while you are away.
 - **Techniques**: the owner's own plan: the Three Pure Ones' technique, the Eight Sages' and other
-  unique ones.
-- **The World**: monster and demon invasions, and enemies from the outer world.
+  unique ones. **A Domain** (El): a field you unfold that strengthens you and weakens the enemy.
+- **The World**: monster and demon invasions, and enemies from the outer world. **Auction houses
+  that differ by place** (XjoeCZ: every house sells the same lots): each town's house leans to its
+  region's goods. **Trouble from a higher realm** (El): a curse that lowers stats, comprehension or
+  cultivation speed, or takes a companion or disciple away, tied to a quest to lift it.
 - **Sects**: gear only a sect's own shop sells; a sect's inheritance to be won.
   **My Sect**: disband your sect; expand the sect's grounds for stones so its halls go higher, as
-  for the abode (Zacksterkills).
+  for the abode (Zacksterkills); **strategy** (XjoeCZ): buildings that produce resources, raising a
+  force, and disciples sent on missions that bring resources home.
 - **Dao Companion and the cast**: people who keep pace (a player's list): their strength not far
   behind yours, realms they break through themselves, constitutions, and a few geniuses above
-  their realm; a page for each with full stats, their beasts and gear.
+  their realm; a page for each with full stats, their beasts and gear. More to do with the people
+  you meet (El).
 - **Master & Disciples**: more to do with your master and disciples than insight and a stat
   (S3chultzz): things to do together that make the bond matter.
 - **Professions**: a setting to cap a pill's quality on purpose (Armyman654); ways to shorten
@@ -4408,7 +4452,11 @@ done, in sidebar order. Each is weighed when its page comes up, not promised as 
   Garden now give (XjoeCZ).
 - **Legacy**: more to spend Dao Imprints on, now that there are 82 Daos (rockinroll39): past the
   insight cap, or more than one at once.
-- **Settings**: the version and an update log in the menu (XjoeCZ).
+- **Settings**: the version and an update log in the menu (XjoeCZ). **Music** (El): the owner's
+  own, or made for the game; never generated.
+- **A day's schedule** (El): a queue of activities by real time, such as cultivate eight hours,
+  then mine eight, then gather herbs, and repeat. Weigh where it lives (the Cultivation page's
+  action bar or Settings) and that it must not make the game play itself.
 - **Back on the Dao page**: a queue of Daos to contemplate overnight, breakthroughs left for the
   morning (rockinroll39); Dao fruit for every Dao in two or three grades instead of one per Dao
   (Max4: the new Daos' breakthrough odds are low and have no fruit).
@@ -4422,7 +4470,10 @@ done, in sidebar order. Each is weighed when its page comes up, not promised as 
   buying upgrades with spirit stones" (Spiritual Sense on the Character page). El suggests talent
   should decide who can open it, the soul being the hardest of the three.
 - **After the page pass**: online multiplayer (the owner told players it comes once every page is
-  done; the roadmap's Heavenly Ranking of real players).
+  done; the roadmap's Heavenly Ranking of real players). El's list for it: leaderboards by combat
+  power, Daos completed and average profession level; an arena; team dungeons with bosses too hard
+  alone; clans or alliances; room chat; bonds between players; an online auction for rare skills,
+  gear and eggs.
 - **Across the game** (a player's "technical points for each function ready to be improved"): read
   as a mark on a page when something on it can be improved right now; ask if that is not it.
 

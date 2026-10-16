@@ -6,8 +6,10 @@ import {
   DEVOURS_PER_RANK,
   MAX_DEVOUR_RANK_GAP,
   NASCENT_RECIPES,
+  IMMORTAL_RANKED,
   RANKED_TREASURES,
   TREASURE_BY_ID,
+  rankingOf,
   TREASURE_DOMAIN,
   lowestEdibleRank,
   type TreasureDef,
@@ -27,11 +29,14 @@ import {
 } from '../../engine/systems/treasures';
 import type { TreasureInstance } from '../../engine/state';
 import { PageGlyph } from '../art/Art';
-import { ModifierList, PageHeader } from '../components';
+import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { useGame } from '../useGame';
 import { fmt } from '../format';
+import { REGIONS } from '../../data/combat';
+import { realmTitle } from '../../data/realms';
+import { leadBlocker, leadPrice, MAX_LEADS } from '../../engine/systems/treasureLeads';
 
-type Tab = 'vault' | 'ranking' | 'refine';
+type Tab = 'vault' | 'leads' | 'ranking' | 'refine';
 
 export function TreasuresPage() {
   const game = useGame();
@@ -51,7 +56,8 @@ export function TreasuresPage() {
         {(
           [
             ['vault', `Vault (${s.treasures.owned.length})`],
-            ['ranking', 'Heavenly Ranking'],
+            ['leads', `Leads (${s.treasures.leads.length})`],
+            ['ranking', 'The Rankings'],
             ['refine', 'Refine your own'],
           ] as [Tab, string][]
         ).map(([id, label]) => (
@@ -68,6 +74,7 @@ export function TreasuresPage() {
       )}
 
       {tab === 'vault' && <Vault onMessage={setMessage} />}
+      {tab === 'leads' && <Leads />}
       {tab === 'ranking' && <Ranking />}
       {tab === 'refine' && <Refine onMessage={setMessage} />}
     </div>
@@ -227,7 +234,7 @@ function TreasureCard({
 
       <div className="kv detail-2">
         <span>Rank</span>
-        <span>{def.rank ? `${def.rank} of ${RANKED_TREASURES.length}` : 'Unranked'}</span>
+        <span>{def.rank ? `${def.rank} of ${rankingOf(def).length}${def.tier === 'immortal' ? ', Immortal Ranking' : ''}` : 'Unranked'}</span>
         <span>Potency</span>
         <span>{fmt(effectivePotency(inst))}</span>
         {inst.devoured > 0 && (
@@ -250,7 +257,7 @@ function TreasureCard({
 
       {inst.subdued ? (
         <>
-          <ModifierList modifiers={treasureModifiers(inst)} />
+          <ModifierList modifiers={treasureModifiers(inst, game.state)} />
           {attuned && <span className="jade text-sm">Attuned.</span>}
           {choosingFood ? (
             <div className="col stack-1">
@@ -331,28 +338,85 @@ function Ranking() {
   const held = new Set(s.treasures.owned.map((t) => t.defId));
 
   return (
-    <section className="panel col">
-      <h3>The Heavenly Treasure Ranking</h3>
-      <p className="muted">
-        Every treasure worth a name holds a number. The first four have never been found, only made, by a
-        treasure that ate enough of its rivals to climb there.
-      </p>
-      <div className="legal-table" role="table" aria-label="Heavenly Treasure Ranking">
-        <div role="row" className="legal-row legal-head">
-          <span role="columnheader">Rank</span>
-          <span role="columnheader">Treasure</span>
-          <span role="columnheader">Element</span>
-          <span role="columnheader">Needs</span>
-        </div>
-        {RANKED_TREASURES.map((t) => (
-          <RankingRow key={t.id} def={t} held={held.has(t.id)} realm={s.player.realm} />
-        ))}
+    <>
+      <section className="panel col mb-4">
+        <h3>The Heavenly Treasure Ranking</h3>
+        <p className="muted">
+          Every treasure worth a name holds a number. The first four have never been found, only made, by a
+          treasure that ate enough of its rivals to climb there.
+        </p>
+        <RankingTable list={RANKED_TREASURES} label="Heavenly Treasure Ranking" held={held} realm={s.player.realm} devourOnly={4} />
+      </section>
+      <section className="panel col">
+        <h3>The Immortal Ranking</h3>
+        <p className="muted">
+          Past Spirit Severing the first Ranking runs out, and a second begins. The two stand apart: a treasure on one cannot
+          devour a treasure on the other. Its top two are made by devouring, as the first&rsquo;s top four are.
+        </p>
+        <RankingTable list={IMMORTAL_RANKED} label="Immortal Ranking" held={held} realm={s.player.realm} devourOnly={2} />
+      </section>
+    </>
+  );
+}
+
+function RankingTable({ list, label, held, realm, devourOnly }: { list: TreasureDef[]; label: string; held: Set<string>; realm: number; devourOnly: number }) {
+  return (
+    <div className="legal-table" role="table" aria-label={label}>
+      <div role="row" className="legal-row legal-head">
+        <span role="columnheader">Rank</span>
+        <span role="columnheader">Treasure</span>
+        <span role="columnheader">Element</span>
+        <span role="columnheader">Needs</span>
       </div>
+      {list.map((t) => (
+        <RankingRow key={t.id} def={t} held={held.has(t.id)} realm={realm} devourOnly={t.rank <= devourOnly} />
+      ))}
+    </div>
+  );
+}
+
+/** Leads on treasures: where each points, how close it is, and buying another (systems/treasureLeads.ts). */
+function Leads() {
+  const game = useGame();
+  const s = game.state;
+  const blocked = leadBlocker(s);
+  const price = leadPrice(s);
+  return (
+    <section className="panel col">
+      <h3>Leads</h3>
+      <p className="muted">
+        A rumour that a treasure lies somewhere in a region. Hunt there and every beast you bring down brings it closer; when
+        you find it, it is as wild as any other and must be subdued. Encounters sometimes hand you one, and rumours can be
+        bought. You can follow {MAX_LEADS} at once.
+      </p>
+      {s.treasures.leads.length === 0 && <span className="faint">No leads yet.</span>}
+      {s.treasures.leads.map((lead, i) => {
+        const def = TREASURE_BY_ID[lead.defId];
+        const region = REGIONS.find((r) => r.id === lead.regionId);
+        return (
+          <div key={`${lead.defId}-${i}`} className="card col" style={{ gap: 4 }}>
+            <span>
+              {def?.icon} <strong>{def?.name}</strong> <span className="faint text-sm">· somewhere in {region?.name ?? 'a place you no longer know'}</span>
+            </span>
+            <Bar value={lead.progress} max={lead.need} label={`${lead.progress} of ${lead.need} kills in ${region?.name ?? 'the region'}`} />
+            <ConfirmButton className="small" question={`Give up the lead on ${def?.name}? The trail goes cold.`} confirm="Give it up" onConfirm={() => game.dropTreasureLead(i)}>
+              Give it up
+            </ConfirmButton>
+          </div>
+        );
+      })}
+      <div className="spread wrap" style={{ marginTop: 8 }}>
+        <span className="muted text-sm">A rumour from the teahouses: 💠 {fmt(price)}</span>
+        <button className="small" disabled={!!blocked || s.spiritStones < price} title={blocked ?? (s.spiritStones < price ? 'Not enough spirit stones.' : undefined)} onClick={() => game.buyTreasureLead()}>
+          Buy a rumour
+        </button>
+      </div>
+      {blocked && <span className="faint text-xs">{blocked}</span>}
     </section>
   );
 }
 
-function RankingRow({ def, held, realm }: { def: TreasureDef; held: boolean; realm: number }) {
+function RankingRow({ def, held, realm, devourOnly }: { def: TreasureDef; held: boolean; realm: number; devourOnly: boolean }) {
   const el = ELEMENT_INFO[def.element];
   const known = held || realm >= def.realmReq;
   return (
@@ -373,7 +437,7 @@ function RankingRow({ def, held, realm }: { def: TreasureDef; held: boolean; rea
         {known ? `${el.icon} ${el.name}` : '—'}
       </span>
       <span role="cell" className="muted">
-        {def.rank <= 4 ? 'Devouring only' : `Realm ${def.realmReq + 1}`}
+        {devourOnly ? 'Devouring only' : realmTitle(def.realmReq)}
       </span>
     </div>
   );

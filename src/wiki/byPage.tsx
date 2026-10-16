@@ -11,7 +11,7 @@ import { PERKS } from '../data/legacy';
 import { MAX_DISCIPLES, TAKE_DISCIPLE_REALM } from '../data/lineage';
 import { REGION_MAP } from '../data/map';
 import { MERCHANT_STAY_DAYS, MERCHANTS } from '../data/merchants';
-import { OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_INBOX_MAX } from '../data/opportunities';
+import { OPPORTUNITIES, OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_INBOX_MAX } from '../data/opportunities';
 import { discipleCap, DISCIPLE_MAX_REALM, HALLS, MAX_HALL_LEVEL, REPUTATION_TIERS } from '../data/ownSect';
 import { BODY_SLOTS_MAX, FUSE_GRADE, PHYSIQUE_STAGE_NAMES, PHYSIQUE_TOP } from '../data/physiques';
 import { PHYSIQUE_RANKS, physiquesOfRank } from '../data/physiqueRanks';
@@ -22,6 +22,7 @@ import { SECT_RANKS, SECTS } from '../data/sects';
 import { SKILL_ORDER, SKILLS } from '../data/skills';
 import { STAKES, STELE_TIERS } from '../data/stele';
 import { TITLES, titleTier } from '../data/titles';
+import { IMMORTAL_RANKED, LEAD_KILLS, MAX_LEADS, RANKED_TREASURES, treasureSlots } from '../data/treasures';
 import { EQUIP_SETS } from '../data/equipSets';
 import { BURN_FLOOR_YEARS, LIFE_BURNS } from '../data/lifespan';
 import { UNLOCK_BY_KEY, type PageKey } from '../data/unlocks';
@@ -595,12 +596,30 @@ export function FortuneGuide() {
           some choices cost you. Luck makes them come more often. Each day the fortune sticks also set {DAILY_TASK_COUNT} small
           tasks, paid in the Almanac under The World.
         </p>
+        <p>
+          Every realm has encounters of its own, {OPPORTUNITIES.filter((o) => !o.followUpOnly).length} in all, from a hidden
+          spring to a thought the world never finished; the ones written for your realm come most often. Some choices are
+          remembered, and the people in them come back a day or more later with a second part, shaped by what you did. The
+          Record tab keeps every encounter you have met and what you chose.
+        </p>
       </PageSection>
 
       <PageSection page="treasures">
         <p>
           A Heaven and Earth treasure is useless until you subdue it. Once subdued it can be attuned to a slot (you have more as
-          your realm rises) or raised against the sky at your tribulation. Some can be devoured to strengthen another.
+          your realm rises, up to {treasureSlots(REALMS.length - 1)} at Golden Immortal, and spiritual sense adds more) or
+          raised against the sky at your tribulation. Some can be devoured to strengthen another.
+        </p>
+        <p>
+          There are two Rankings. The Heavenly Ranking&rsquo;s {RANKED_TREASURES.length} treasures run to Spirit Severing; the
+          Immortal Ranking&rsquo;s {IMMORTAL_RANKED.length} run from Void Refinement to Dao Ancestor. A treasure on one cannot
+          devour one on the other. A treasure&rsquo;s flat bonuses (shield, physique, evasion and the like) grow with your realm,
+          so an early one keeps its worth.
+        </p>
+        <p>
+          <strong>Leads.</strong> A rumour that a treasure lies in a particular region: hunt there, and after about{' '}
+          {LEAD_KILLS} kills you find it. Encounters sometimes give a lead, and the Treasures page sells rumours. Up to{' '}
+          {MAX_LEADS} at once.
         </p>
       </PageSection>
     </>

@@ -27,6 +27,7 @@ import { fillPronouns } from '../../data/pronouns';
 import { changeAffinity, dissolveBond, eligibleCompanions, gainBond, meetCompanion } from './companions';
 import { nextFloat } from '../rng';
 import { grantTreasure, rollTreasureFor, treasureDef } from './treasures';
+import { gainTreasureLead } from './treasureLeads';
 
 // Opportunities (机缘). See docs/SPEC.md (M1.5) §2 and docs/SPEC.md (M4) §3–4.
 
@@ -59,6 +60,7 @@ export function discoverOpportunity(g: GameContext, source: OpportunitySource, n
   const present = new Set(s.opportunities.inbox.map((o) => o.id));
   const candidates = OPPORTUNITIES.filter(
     (o) =>
+      !o.followUpOnly &&
       o.sources.includes(source) &&
       o.minRealm <= s.player.realm &&
       !present.has(o.id) &&
@@ -66,7 +68,9 @@ export function discoverOpportunity(g: GameContext, source: OpportunitySource, n
       (!o.companion || eligibleCompanions(s, o.companion).length > 0),
   );
   if (!candidates.length) return false;
-  const def = weightedPick(s.rng, candidates, (o) => o.weight);
+  // The encounters written for your own band come first; the early ones still turn up, less often,
+  // unless they are about the people in your life, who never stop mattering.
+  const def = weightedPick(s.rng, candidates, (o) => (o.minRealm < s.player.realm - 4 && !o.rival && !o.companion ? o.weight * 0.1 : o.weight));
   let rivalId: string | null = null;
   if (def.rival) {
     const rivals = eligibleRivals(s, def.rival);
@@ -80,11 +84,34 @@ export function discoverOpportunity(g: GameContext, source: OpportunitySource, n
   const inst: OpportunityInstance = { uid: s.opportunities.nextUid++, id: def.id, foundAt: now, realm: s.player.realm, rivalId, companionId };
   s.opportunities.inbox.push(inst);
   addStat(s, 'opportunitiesFound');
+  noteMet(s, def.id);
   g.log(`${def.icon} Opportunity: ${fillText(inst, def.title)}. It awaits your decision.`, 'loot');
   return true;
 }
 
+function noteMet(s: GameState, id: string): void {
+  const rec = (s.opportunities.record[id] ??= { met: 0, chose: {} });
+  rec.met++;
+}
+
+/** Encounters coming back whose time has come, while the inbox has room for them. */
+export function arriveFollowUps(g: GameContext, now = Date.now()): void {
+  const s = g.state;
+  const due = s.opportunities.pending.filter((p) => p.dueSec <= s.time.worldSec);
+  for (const p of due) {
+    if (s.opportunities.inbox.length >= OPPORTUNITY_INBOX_MAX) return;
+    s.opportunities.pending = s.opportunities.pending.filter((x) => x !== p);
+    const def = OPPORTUNITY_BY_ID[p.id];
+    if (!def) continue;
+    const inst: OpportunityInstance = { uid: s.opportunities.nextUid++, id: def.id, foundAt: now, realm: p.realm, rivalId: p.rivalId ?? null, companionId: p.companionId ?? null };
+    s.opportunities.inbox.push(inst);
+    noteMet(s, def.id);
+    g.log(`${def.icon} Someone from before: ${fillText(inst, def.title)}.`, 'loot');
+  }
+}
+
 export function tickOpportunities(g: GameContext, dt: number): void {
+  if (g.state.opportunities.pending.length) arriveFollowUps(g);
   const source = opportunitySource(g.state);
   if (!source || g.state.opportunities.inbox.length >= OPPORTUNITY_INBOX_MAX) return;
   if (chance(g.state.rng, (opportunityChancePerMin(g) / 60) * dt)) discoverOpportunity(g, source);
@@ -198,9 +225,10 @@ function applyOutcome(g: GameContext, outcome: Outcome, inst: OpportunityInstanc
   const realm = inst.realm;
   const gained: string[] = [];
   if (outcome.stones) {
-    const stones = Math.round(outcome.stones * Math.pow(STONE_SCALE, realm));
+    // A fine or a loss can take what you have, never more.
+    const stones = Math.max(-s.spiritStones, Math.round(outcome.stones * Math.pow(STONE_SCALE, realm)));
     s.spiritStones += stones;
-    gained.push(`💠 ${stones} spirit stones`);
+    gained.push(stones >= 0 ? `💠 ${stones} spirit stones` : `💠 −${-stones} spirit stones`);
   }
   const give = (itemId: string, qty: number) => {
     addItem(s, itemId, qty);
@@ -298,6 +326,14 @@ function applyOutcome(g: GameContext, outcome: Outcome, inst: OpportunityInstanc
     triggerDeviation(g, 'The encounter shakes your meridians.');
     gained.push('⚠️ Qi Deviation');
   }
+  if (outcome.treasureLead) {
+    const lead = gainTreasureLead(g);
+    if (lead) gained.push(`🗺️ ${lead}`);
+  }
+  if (outcome.followUp) {
+    s.opportunities.pending.push({ id: outcome.followUp.id, dueSec: s.time.worldSec + outcome.followUp.hours * 3600, realm: inst.realm, rivalId: inst.rivalId, companionId: inst.companionId });
+    gained.push('⏳ This is not the end of it');
+  }
   return gained;
 }
 
@@ -325,6 +361,8 @@ export function resolveOpportunity(g: GameContext, uid: number, choiceId: string
   const gained = applyOutcome(g, outcome, inst);
   s.opportunities.inbox = s.opportunities.inbox.filter((o) => o.uid !== uid);
   addStat(s, 'opportunitiesResolved');
+  const rec = (s.opportunities.record[def.id] ??= { met: 1, chose: {} });
+  rec.chose[choice.id] = (rec.chose[choice.id] ?? 0) + 1;
   feedDaos(g, ['fortune', 'fate'], 60 * (1 + s.player.realm));
   const text = fillText(inst, outcome.text);
   g.log(`${def.icon} ${fillText(inst, def.title)}: ${text}`, success ? 'success' : 'warning');

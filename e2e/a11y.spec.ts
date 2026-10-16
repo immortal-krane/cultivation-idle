@@ -205,10 +205,13 @@ test.describe('accessibility', () => {
     await createCharacter(page);
     await openEverything(page);
     await (await openNav(page)).getByRole('button', { name: 'Treasures' }).click();
-    for (const tab of ['Heavenly Ranking', 'Refine your own']) {
+    for (const tab of [/^Leads/, 'The Rankings', 'Refine your own']) {
       await page.getByRole('tab', { name: tab }).click();
       await audit(page, `treasures: ${tab}`);
     }
+    await (await openNav(page)).getByRole('button', { name: 'Opportunities' }).click();
+    await page.getByRole('tab', { name: 'Record' }).click();
+    await audit(page, 'opportunities: record');
   });
 
   test('controls that only appear after a click are labelled too', async ({ page }) => {
