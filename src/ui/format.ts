@@ -86,6 +86,7 @@ const MODIFIER_LABELS: Record<string, [string, 'pct' | 'flat']> = {
   purityCapFlat: ['Purity cap', 'flat'],
   farmingSpeedPct: ['Farm growth speed', 'pct'],
   farmingYieldPct: ['Harvest size', 'pct'],
+  temperingPct: ['Tempering speed', 'pct'],
   craftQualityFlat: ['Craft quality', 'flat'],
   lifespanFlat: ['Years of lifespan', 'flat'],
 };

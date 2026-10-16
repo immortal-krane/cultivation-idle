@@ -11,6 +11,8 @@ export interface PuppetDef {
   speed?: number;
   /** Worker: skills it can perform. */
   skills?: SkillId[];
+  /** Worker: it crafts as well as gathers, from what is in your storage ring (systems/puppets.ts). */
+  crafts?: boolean;
   /** Bonuses while installed: a combat puppet's in the fight, a worker's (tending the fields) from its slot. */
   modifiers?: Modifier[];
   /** Combat: fraction of your attack per strike. */
@@ -20,6 +22,7 @@ export interface PuppetDef {
 }
 
 const ALL_GATHERING: SkillId[] = ['herbGathering', 'mining', 'woodcutting', 'divination'];
+const ALL_CRAFTING: SkillId[] = ['alchemy', 'forging', 'talismans', 'formations', 'cuisine', 'beastTaming', 'puppetry'];
 
 export const PUPPETS: PuppetDef[] = [
   { id: 'woodenGatherer', name: 'Wooden Gatherer Puppet', icon: '🪵', kind: 'worker', speed: 0.5, skills: ['herbGathering', 'woodcutting'], sellPrice: 80, description: 'Clumsy, tireless and never bored. It picks herbs and fells trees.' },
@@ -35,6 +38,12 @@ export const PUPPETS: PuppetDef[] = [
   { id: 'cloudTending', name: 'Cloud-Tending Worker Puppet', icon: '🌥️', kind: 'worker', speed: 1, skills: ALL_GATHERING, modifiers: [{ key: 'farmingSpeedPct', value: 10 }], sellPrice: 70000, description: 'Works the wilds as well as you do, and waters the fields on its way past.' },
   { id: 'nineDragon', name: 'Nine-Dragon War Puppet', icon: '🐉', kind: 'combat', modifiers: [{ key: 'attackPct', value: 12 }, { key: 'maxHpPct', value: 8 }], combatPower: 1.2, sellPrice: 150000, description: 'Nine dragons carved down its spine, and each one bites.' },
   { id: 'myriadHands', name: 'Myriad-Hands Worker Puppet', icon: '🙌', kind: 'worker', speed: 1, skills: ALL_GATHERING, modifiers: [{ key: 'farmingSpeedPct', value: 20 }], sellPrice: 400000, description: 'A hundred small hands. Half of them gather, and the other half weed.' },
+  // Crafting puppets (a player's ask): they work a recipe from what you keep, slower than your own
+  // hands and always plain, as a gatherer puppet gathers.
+  { id: 'furnaceTender', name: 'Furnace-Tending Puppet', icon: '⚗️', kind: 'worker', speed: 0.5, crafts: true, skills: ['alchemy', 'cuisine'], sellPrice: 1500, description: 'It keeps the fire even and stirs when it is told. It has never once improvised.' },
+  { id: 'anvilStriker', name: 'Anvil-Striking Puppet', icon: '🔨', kind: 'worker', speed: 0.5, crafts: true, skills: ['forging', 'puppetry'], sellPrice: 1800, description: 'One arm holds the tongs, the other the hammer, and neither ever tires.' },
+  { id: 'brushHolder', name: 'Brush-Holding Puppet', icon: '🖌️', kind: 'worker', speed: 0.5, crafts: true, skills: ['talismans', 'formations', 'beastTaming'], sellPrice: 2600, description: 'A steady wrist on a jade core: its lines are never inspired, and never wrong.' },
+  { id: 'myriadArtisan', name: 'Myriad-Artisan Puppet', icon: '🏺', kind: 'worker', speed: 0.75, crafts: true, skills: ALL_CRAFTING, sellPrice: 90000, description: 'It has watched you at every bench in the abode, and remembers all of it.' },
   { id: 'heavenSplitting', name: 'Heaven-Splitting Colossus', icon: '🗿', kind: 'combat', modifiers: [{ key: 'attackPct', value: 16 }, { key: 'maxHpPct', value: 12 }, { key: 'critChancePct', value: 3 }], combatPower: 1.6, sellPrice: 900000, description: 'Built from a stone that once mended the sky. It is not gentle with anything else.' },
 ];
 

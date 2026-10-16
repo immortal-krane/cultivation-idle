@@ -47,7 +47,7 @@ import {
   spendTime,
   tickCompanions,
 } from './systems/companions';
-import { relocate, upgradeRoom } from './systems/abode';
+import { relocate, upgradeRoom, tickAbode, expandGrounds, setAbodeGuard, defendAbode } from './systems/abode';
 import { bindBeast, feedBeast, placeEgg, releaseBeast, removeEgg, setCompanion, tickBeasts } from './systems/beasts';
 import { attuneMansion, rerollFortune } from './systems/divination';
 import { consign, passLot, placeBid, tickAuction, type BidResult } from './systems/auction';
@@ -300,6 +300,7 @@ export class Game implements GameContext {
     tickFormations(this, dt);
     tickBeasts(this, dt);
     tickPuppets(this, dt);
+    tickAbode(this);
     tickCompanions(this, dt);
     tickSect(this);
     tickOwnSect(this, s.lastUpdate);
@@ -866,6 +867,28 @@ export class Game implements GameContext {
   setNextBody(id: string | null): void {
     setNextBody(this, id);
     this.commit();
+  }
+
+  /** Widen the abode's grounds: every room can go a level higher (data/abode.ts). */
+  expandGrounds(): boolean {
+    const ok = expandGrounds(this);
+    this.commit();
+    return ok;
+  }
+
+  /** Set a personal disciple to guard the abode, or nobody. */
+  setAbodeGuard(uid: number | null): void {
+    setAbodeGuard(this, uid);
+    this.commit();
+  }
+
+  /** Go home and face the raiders in your abode. */
+  defendAbode(): boolean | null {
+    if (this.sealedIn()) return null;
+    const result = defendAbode(this);
+    this.commit();
+    this.save();
+    return result;
   }
 
   attemptTrial(physiqueId?: string): boolean | null {

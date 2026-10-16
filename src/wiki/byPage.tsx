@@ -380,7 +380,15 @@ export function DomainGuide() {
       <PageSection page="abode">
         <p>
           Your cave abode stands somewhere, and a better place holds more rooms and denser qi. Each room improves while you are
-          elsewhere; the Beast Pen houses your beasts and the Puppet Workshop your puppets.
+          elsewhere; the Beast Pen houses your beasts and the Puppet Workshop your puppets, crafting ones among them that work a
+          recipe from your storage ring.
+        </p>
+        <p>
+          Widen the grounds for stones and every room can go a level past what the place allows, five times at most, each ten
+          times dearer than the last. From Foundation Establishment, once you have left the first hollow, raiders come now and
+          then, seen twenty minutes ahead. The Guardian Array and a personal disciple set on guard hold the door; any who get
+          in stay an hour, and you can go home and face their leader once. If they leave unbeaten they take a little of your
+          stones and materials, never a room.
         </p>
         <Scroll label="Abode places">
           <table>

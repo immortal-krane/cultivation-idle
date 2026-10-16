@@ -1,9 +1,36 @@
-import { ABODE_LOCATION_BY_ID, ABODE_LOCATIONS, ROOM_BY_ID, ROOMS, roomCapAt, roomUpgradeCost, type AbodeLocationDef, type RoomId } from '../../data/abode';
+import {
+  ABODE_LOCATION_BY_ID,
+  ABODE_LOCATIONS,
+  ARRAY_HOLD_PER_LEVEL,
+  expansionCost,
+  GUARD_HOLD_MAX,
+  HOLD_CEILING,
+  HOLD_FLOOR,
+  MAX_EXPANSIONS,
+  RAID_EVERY_SEC,
+  RAID_LINGER_SEC,
+  RAID_MIN_REALM,
+  RAID_STACK_SHARE,
+  RAID_STACKS_TAKEN,
+  RAID_STONE_LOSS,
+  RAID_WARNING_SEC,
+  RAIDER_KINDS,
+  ROOM_BY_ID,
+  ROOMS,
+  roomCapAt,
+  roomUpgradeCost,
+  type AbodeLocationDef,
+  type RoomDef,
+  type RoomId,
+} from '../../data/abode';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import type { ItemQty, Modifier } from '../../data/types';
-import { addStat, type GameContext, type GameState } from '../state';
-import { haveForCost, payCost } from './inventory';
+import { nextFloat, randInt, randRange } from '../rng';
+import { addStat, type AbodeRaid, type GameContext, type GameState, type PersonalDiscipleState } from '../state';
+import { addItem, haveForCost, payCost, removeItem } from './inventory';
+import { effectiveLuck } from './luck';
+import { playerDuelStats, playerProgress, simulateDuel, statsAtProgress, type DuelStats } from './rivals';
 
 // Cave abode. See docs/SPEC.md (M6) §1.
 
@@ -25,13 +52,18 @@ export interface RoomUpgradeCheck {
   cost: { stones: number; items: ItemQty[] } | null;
 }
 
+/** How high this room can go where you live, with the grounds as expanded as they are. */
+export function roomCap(state: GameState, room: RoomDef): number {
+  return roomCapAt(currentLocation(state), room, state.abode.expansions ?? 0);
+}
+
 export function roomUpgradeCheck(state: GameState, id: RoomId): RoomUpgradeCheck {
   const room = ROOM_BY_ID[id];
   const level = roomLevel(state, id);
   if (level >= room.maxLevel) return { ok: false, reason: 'Fully upgraded', cost: null };
   const cost = roomUpgradeCost(room, level + 1);
-  const cap = roomCapAt(currentLocation(state), room);
-  if (level >= cap) return { ok: false, reason: `Your abode's location limits this room to level ${cap}`, cost };
+  const cap = roomCap(state, room);
+  if (level >= cap) return { ok: false, reason: `Your abode's grounds limit this room to level ${cap}: move somewhere richer, or expand them`, cost };
   if (state.spiritStones < cost.stones) return { ok: false, reason: 'Not enough spirit stones', cost };
   const missing = cost.items.find((i) => haveForCost(state, i.itemId) < i.qty);
   if (missing) return { ok: false, reason: `Missing ${ITEMS[missing.itemId].name}`, cost };
@@ -88,4 +120,203 @@ export function abodeModifierSources(state: GameState): { source: string; modifi
     out.push({ source: `${room.name} Lv ${level}`, modifiers: room.perLevel.map((m) => ({ key: m.key, value: m.value * level })) });
   }
   return out;
+}
+
+// ── Expanding the grounds (data/abode.ts) ────────────────────────────────────────────────────────
+
+/** Why the grounds cannot be expanded now, or null. */
+export function expansionBlocker(state: GameState): string | null {
+  const done = state.abode.expansions ?? 0;
+  if (done >= MAX_EXPANSIONS) return 'The grounds are as wide as they will go';
+  if (state.spiritStones < expansionCost(done)) return 'Not enough spirit stones';
+  return null;
+}
+
+export function expandGrounds(g: GameContext): boolean {
+  const s = g.state;
+  if (expansionBlocker(s)) return false;
+  const done = s.abode.expansions ?? 0;
+  s.spiritStones -= expansionCost(done);
+  s.abode.expansions = done + 1;
+  g.log(`🏗️ Your abode's grounds are widened. Every room can go a level higher (${s.abode.expansions} of ${MAX_EXPANSIONS}).`, 'success');
+  g.invalidate();
+  return true;
+}
+
+// ── A disciple on guard, and raids ───────────────────────────────────────────────────────────────
+
+/** The disciple set to guard the abode, if they are still yours. */
+export function abodeGuard(state: GameState): PersonalDiscipleState | null {
+  const uid = state.abode.guard;
+  return uid === null || uid === undefined ? null : (state.lineage.disciples.find((d) => d.uid === uid) ?? null);
+}
+
+/** Set a personal disciple to guard the abode, or nobody. A disciple at your side cannot also hold the door. */
+export function setAbodeGuard(g: GameContext, uid: number | null): boolean {
+  const s = g.state;
+  if (uid !== null && !s.lineage.disciples.some((d) => d.uid === uid)) return false;
+  if (uid !== null && s.lineage.atSide === uid) s.lineage.atSide = null;
+  s.abode.guard = uid;
+  g.invalidate();
+  return true;
+}
+
+/** What a disciple on guard adds to the door's hold: all of GUARD_HOLD_MAX at your own realm, less below it. */
+export function guardHold(state: GameState): number {
+  const d = abodeGuard(state);
+  if (!d || state.lineage.atSide === d.uid) return 0;
+  return GUARD_HOLD_MAX * Math.min(1, (d.realm + 1) / (state.player.realm + 1));
+}
+
+/** The chance the door holds a raid without you: the Guardian Array and the disciple on guard. */
+export function holdChance(state: GameState): number {
+  const raw = HOLD_FLOOR + roomLevel(state, 'guardianArray') * ARRAY_HOLD_PER_LEVEL + guardHold(state);
+  return Math.max(HOLD_FLOOR, Math.min(HOLD_CEILING, raw));
+}
+
+/** Whether raids come to this abode yet: Foundation Establishment, and somewhere better than the first hollow. */
+export function raidsBegun(state: GameState): boolean {
+  return state.player.realm >= RAID_MIN_REALM && ABODE_LOCATIONS.indexOf(currentLocation(state)) >= 1;
+}
+
+export function raiderKind(raid: AbodeRaid) {
+  return RAIDER_KINDS.find((k) => k.id === raid.kind) ?? RAIDER_KINDS[0];
+}
+
+/** The one leading the raid, as a fighter (rivals.ts): about your own rank, a little either side. */
+export function raidLeaderStats(raid: AbodeRaid): DuelStats {
+  return statsAtProgress(raid.progress, 1, null, raid.kind === 'demonic' ? 'qi' : 'physical', 'human');
+}
+
+const oddsCache = new Map<string, number>();
+
+/** Your chance of driving the raid off in person, by the duel's own rules, a hundred and twenty times over. */
+export function defendOdds(g: GameContext): number {
+  const raid = g.state.abode.raid;
+  if (!raid) return 0;
+  const me = playerDuelStats(g);
+  const them = raidLeaderStats(raid);
+  const luck = effectiveLuck(g.state, g.mods());
+  const key = [raid.progress, raid.kind, luck, me.maxHp, me.attack, me.accuracy, me.evasion, me.attackIntervalSec].map((v) => (typeof v === 'number' ? Math.round(v * 100) : v)).join('|');
+  const hit = oddsCache.get(key);
+  if (hit !== undefined) return hit;
+  const rng = { seed: 0xab0de };
+  let wins = 0;
+  for (let i = 0; i < 120; i++) if (simulateDuel(rng, me, them, luck).won) wins++;
+  if (oddsCache.size > 200) oddsCache.clear();
+  oddsCache.set(key, wins / 120);
+  return wins / 120;
+}
+
+/** Beast cores of your band, the spoils of a raid turned back. */
+function raidSpoils(g: GameContext, qty: number): string {
+  const r = g.state.player.realm;
+  const tier = r <= 1 ? 1 : r <= 3 ? 2 : r <= 5 ? 3 : r <= 8 ? 4 : r <= 11 ? 5 : r <= 13 ? 6 : r <= 15 ? 7 : 8;
+  const id = `beast_core_${tier}`;
+  addItem(g.state, id, qty);
+  return `${qty} ${ITEMS[id].name}`;
+}
+
+function scheduleNext(s: GameState): void {
+  s.abode.nextRaidAt = s.time.worldSec + randRange(s.rng, RAID_EVERY_SEC[0], RAID_EVERY_SEC[1]);
+}
+
+function repelled(g: GameContext, text: string): void {
+  const s = g.state;
+  s.abode.raidsRepelled = (s.abode.raidsRepelled ?? 0) + 1;
+  s.abode.lastRaid = text;
+  s.abode.raid = null;
+  scheduleNext(s);
+  addStat(s, 'abodeRaidsRepelled');
+  g.invalidate();
+}
+
+/** Raiders who were not stopped leave with a share of your stones and of a few stacks of materials. Never a room. */
+function plundered(g: GameContext): void {
+  const s = g.state;
+  const raid = s.abode.raid!;
+  const stones = Math.floor(s.spiritStones * RAID_STONE_LOSS);
+  s.spiritStones -= stones;
+  const stacks = Object.entries(s.bank).filter(([id, qty]) => qty >= 10 && ['material', 'herb', 'ore', 'wood'].includes(ITEMS[id]?.category ?? ''));
+  const taken: string[] = [];
+  for (let i = 0; i < RAID_STACKS_TAKEN && stacks.length; i++) {
+    const [id, qty] = stacks.splice(randInt(s.rng, 0, stacks.length - 1), 1)[0];
+    const n = Math.max(1, Math.floor(qty * RAID_STACK_SHARE));
+    removeItem(s, id, n);
+    taken.push(`${n} ${ITEMS[id].name}`);
+  }
+  const what = [stones > 0 ? `${stones.toLocaleString()} spirit stones` : null, ...taken].filter(Boolean).join(', ');
+  const text = `The ${raiderKind(raid).party} left your abode with ${what || 'nothing worth the trouble'}. Your rooms stand as they were.`;
+  g.log(`🏚️ ${text}`, 'warning');
+  s.abode.raidsLost = (s.abode.raidsLost ?? 0) + 1;
+  s.abode.lastRaid = text;
+  s.abode.raid = null;
+  scheduleNext(s);
+  g.invalidate();
+}
+
+/** Raiders on the road, at the door, and inside: the abode's clock (called from the tick). */
+export function tickAbode(g: GameContext): void {
+  const s = g.state;
+  const now = s.time.worldSec;
+  if (!raidsBegun(s)) return;
+  if (s.abode.nextRaidAt < 0) {
+    scheduleNext(s);
+    return;
+  }
+  const raid = s.abode.raid;
+  if (!raid) {
+    if (now < s.abode.nextRaidAt) return;
+    const kind = RAIDER_KINDS[randInt(s.rng, 0, RAIDER_KINDS.length - 1)];
+    s.abode.raid = { kind: kind.id, dueAt: now + RAID_WARNING_SEC, leavesAt: null, progress: Math.max(0, playerProgress(s) - 0.2 + nextFloat(s.rng) * 0.4) };
+    g.log(`${kind.icon} ${kind.party[0].toUpperCase()}${kind.party.slice(1)} have been seen on the way to your cave abode. The door holds about ${Math.round(holdChance(s) * 100)}% of the time.`, 'warning');
+    g.invalidate();
+    return;
+  }
+  if (raid.leavesAt === null) {
+    if (now < raid.dueAt) return;
+    if (nextFloat(s.rng) < holdChance(s)) {
+      const got = raidSpoils(g, 2);
+      const guard = abodeGuard(s);
+      const text = `The ${raiderKind(raid).party} broke on your door${guard && guardHold(s) > 0 ? ` and on ${guard.name}` : ''}. They left behind ${got}.`;
+      g.log(`🛡️ ${text}`, 'success');
+      repelled(g, text);
+      return;
+    }
+    raid.leavesAt = now + RAID_LINGER_SEC;
+    g.log(`${raiderKind(raid).icon} The ${raiderKind(raid).party} are through your door and in your abode. Go home and drive them out, or they leave with what they can carry.`, 'danger');
+    g.invalidate();
+    return;
+  }
+  if (now >= raid.leavesAt) plundered(g);
+}
+
+/** Why you cannot go home and face the raiders now, or null. */
+export function defendBlocker(state: GameState): string | null {
+  const raid = state.abode.raid;
+  if (!raid || raid.leavesAt === null) return 'Nobody is in your abode';
+  return null;
+}
+
+/**
+ * Go home and face the one leading them, by the duel's rules (rivals.ts). Win and they are driven
+ * out, leaving more than the door would have taken off them; lose and they leave at once with their
+ * plunder. One try: a raid is not a sparring partner.
+ */
+export function defendAbode(g: GameContext): boolean | null {
+  const s = g.state;
+  if (defendBlocker(s)) return null;
+  const raid = s.abode.raid!;
+  const result = simulateDuel(s.rng, playerDuelStats(g), raidLeaderStats(raid), effectiveLuck(s, g.mods()));
+  addStat(s, result.won ? 'duelsWon' : 'duelsLost');
+  if (result.won) {
+    const got = raidSpoils(g, 4);
+    const text = `You came home and drove the ${raiderKind(raid).party} out yourself. ${raiderKind(raid).leader[0].toUpperCase()}${raiderKind(raid).leader.slice(1)} left behind ${got}.`;
+    g.log(`⚔️ ${text}`, 'success');
+    repelled(g, text);
+    return true;
+  }
+  g.log(`${raiderKind(raid).icon} ${raiderKind(raid).leader[0].toUpperCase()}${raiderKind(raid).leader.slice(1)} throws you back, and they go with what they came for.`, 'danger');
+  plundered(g);
+  return false;
 }

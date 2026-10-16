@@ -245,7 +245,7 @@ describe('what a life can carry into the next', () => {
     const g = new Game(createInitialState(3, 0), 'test');
     g.createCharacter({ name: 'Elder', gender: 'male', root: { grade: 'human', elements: [{ element: 'earth', purity: 60 }] }, physique: null, luck: 50, manual: 'basicBreathing', path: 'jian' });
     g.state.player.realm = 6;
-    g.state.abode = { location: 'dragonVein', rooms: { spiritVein: 5 } };
+    g.state.abode = { ...g.state.abode, location: 'dragonVein', rooms: { spiritVein: 5 } };
     g.endLife();
     expect(g.state.legacy.imprints).toBeGreaterThan(60);
     g.buyPerk('soulBoundAbode');

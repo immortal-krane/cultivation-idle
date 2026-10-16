@@ -17,7 +17,7 @@ import {
   bindTarget,
 } from '../../engine/systems/beasts';
 import { attuneCheck, mansionRank, rerollCheck, rerollCost } from '../../engine/systems/divination';
-import { activeCombatPuppet, hasCombatPuppetSlot, workerActionCheck, workerSlotCount, workerSpeed } from '../../engine/systems/puppets';
+import { activeCombatPuppet, hasCombatPuppetSlot, workerActionCheck, workerCanTake, workerSlotCount, workerSpeed } from '../../engine/systems/puppets';
 import { effectiveInterval, skillLevel } from '../../engine/systems/skills';
 import { Bar, ConfirmButton, ModifierList } from '../components';
 import { duration, fmt, fmtInt, pct } from '../format';
@@ -333,7 +333,7 @@ function WorkerSlot({ index }: { index: number }) {
     );
   }
 
-  const actions = Object.values(SKILL_ACTIONS).filter((a) => puppet.skills?.includes(a.skill) && a.inputs.length === 0);
+  const actions = Object.values(SKILL_ACTIONS).filter((a) => puppet.skills?.includes(a.skill) && (puppet.crafts || a.inputs.length === 0));
   const def = w.actionId ? SKILL_ACTIONS[w.actionId] : undefined;
   const check = w.actionId ? workerActionCheck(s, index, w.actionId) : null;
   const interval = def ? effectiveInterval(game, def) : 1;
@@ -347,10 +347,11 @@ function WorkerSlot({ index }: { index: number }) {
       </span>
       {/* What it does from its slot whatever it is set to: the upper workers tend the fields. */}
       {puppet.modifiers && <ModifierList modifiers={puppet.modifiers} />}
+      {puppet.crafts && <span className="faint text-xs">Crafts from your storage ring, always at the lowest grade.</span>}
       <select aria-label={`Task for worker slot ${index + 1}`} value={w.actionId ?? ''} onChange={(e) => game.setWorkerAction(index, e.target.value || null)}>
         <option value="">Idle</option>
         {actions.map((a) => {
-          const ok = workerActionCheck(s, index, a.id).ok;
+          const ok = workerCanTake(s, index, a.id).ok;
           return (
             <option key={a.id} value={a.id} disabled={!ok}>
               {a.icon} {a.name}

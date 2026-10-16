@@ -235,7 +235,8 @@ export function sessionsCovered(state: GameState, id: string | null): number {
 
 export function progressPerSession(g: GameContext): number {
   const s = g.state;
-  return (1 + s.player.realm * 0.5) * (1 + pathLevel(s, 'quan') / 50);
+  // The Tempering Pool in your abode (data/abode.ts) speeds every body's tempering.
+  return (1 + s.player.realm * 0.5) * (1 + pathLevel(s, 'quan') / 50) * (1 + g.mods().temperingPct / 100);
 }
 
 export function canTemper(g: GameContext, id: string | null = g.state.physique.focus): { ok: boolean; reason?: string } {

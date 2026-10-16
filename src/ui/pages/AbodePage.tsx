@@ -1,10 +1,24 @@
 import { haveForCost } from '../../engine/systems/inventory';
-import { ABODE_LOCATIONS, roomCapAt, ROOMS, type RoomDef } from '../../data/abode';
+import { ABODE_LOCATIONS, expansionCost, MAX_EXPANSIONS, RAID_MIN_REALM, ROOMS, type RoomDef } from '../../data/abode';
 import { realmTitle } from '../../data/realms';
-import { currentLocation, relocationCheck, roomLevel, roomUpgradeCheck } from '../../engine/systems/abode';
+import {
+  abodeGuard,
+  currentLocation,
+  defendBlocker,
+  defendOdds,
+  expansionBlocker,
+  guardHold,
+  holdChance,
+  raiderKind,
+  raidsBegun,
+  relocationCheck,
+  roomCap,
+  roomLevel,
+  roomUpgradeCheck,
+} from '../../engine/systems/abode';
 import { formationSlotCount } from '../../engine/systems/formations';
-import { ItemQty, ModifierList, PageHeader } from '../components';
-import { fmt } from '../format';
+import { ConfirmButton, ItemQty, ModifierList, PageHeader } from '../components';
+import { duration, fmt, pct } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
 
@@ -31,8 +45,9 @@ export function AbodePage() {
         </div>
         <span className="faint">{loc.description}</span>
         <span className="faint text-sm">
-          Rooms can reach level {loc.roomCap} here (Spirit Vein {Math.min(10, loc.roomCap * 2)}). {formationSlotCount(s)} formation slot(s) active.
+          Rooms can reach level {loc.roomCap + (s.abode.expansions ?? 0)} here (Spirit Vein {Math.min(15, (loc.roomCap + (s.abode.expansions ?? 0)) * 2)}). {formationSlotCount(s)} formation slot(s) active.
         </span>
+        <Expansion />
         <div className="grid">
           {ABODE_LOCATIONS.slice(locIndex + 1).map((l) => {
             const check = relocationCheck(s, l.id);
@@ -57,6 +72,8 @@ export function AbodePage() {
         </div>
       </section>
 
+      <RaidPanel />
+
       <div className="section-title">Rooms</div>
       <div className="grid">
         {ROOMS.map((room) => (
@@ -71,7 +88,7 @@ function RoomCard({ room }: { room: RoomDef }) {
   const game = useGame();
   const s = game.state;
   const level = roomLevel(s, room.id);
-  const cap = roomCapAt(currentLocation(s), room);
+  const cap = roomCap(s, room);
   const check = roomUpgradeCheck(s, room.id);
 
   return (
@@ -90,6 +107,9 @@ function RoomCard({ room }: { room: RoomDef }) {
           <span className="faint text-xs">{level > 0 ? 'Now:' : 'Per level:'}</span>
           <ModifierList modifiers={room.perLevel.map((m) => ({ key: m.key, value: m.value * Math.max(1, level) }))} />
         </>
+      )}
+      {room.id === 'guardianArray' && (
+        <span className="faint text-xs">With your guard, the door holds about {pct(holdChance(s), 0)} of raids.</span>
       )}
       {room.unlocks && (
         <div className="text-xs">
@@ -118,6 +138,110 @@ function RoomCard({ room }: { room: RoomDef }) {
           {check.reason}
         </span>
       )}
+    </div>
+  );
+}
+
+/** Widening the grounds (a player's ask): stones only, each time a level more for every room. */
+function Expansion() {
+  const game = useGame();
+  const s = game.state;
+  const done = s.abode.expansions ?? 0;
+  if (done >= MAX_EXPANSIONS) return <span className="jade text-sm">The grounds are as wide as they go: every room can stand {MAX_EXPANSIONS} levels past where you live.</span>;
+  const cost = expansionCost(done);
+  const blocked = expansionBlocker(s);
+  return (
+    <div className="row wrap">
+      <ConfirmButton
+        className="small"
+        disabled={!!blocked}
+        title={blocked ?? undefined}
+        question={`Widen the grounds for 💠 ${fmt(cost)}? Every room can then go one level higher than this place allows (${done + 1} of ${MAX_EXPANSIONS}).`}
+        confirm="Widen them"
+        onConfirm={() => game.expandGrounds()}
+      >
+        Widen the grounds (💠 {fmt(cost)})
+      </ConfirmButton>
+      <span className="faint text-xs">
+        {done} of {MAX_EXPANSIONS} done. Each lets every room go a level higher, the Spirit Vein two.
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Raiders and who keeps them out: the Guardian Array, a disciple on guard, and you. Shown once raids
+ * have begun (Foundation Establishment, and a place better than the first hollow).
+ */
+function RaidPanel() {
+  const game = useGame();
+  const s = game.state;
+  if (!raidsBegun(s)) {
+    return (
+      <div className="faint text-xs mb-4">
+        From {realmTitle(RAID_MIN_REALM)}, once you have moved out of the first hollow, raiders will now and then come for what you keep.
+      </div>
+    );
+  }
+  const raid = s.abode.raid;
+  const guard = abodeGuard(s);
+  const hold = holdChance(s);
+  const now = s.time.worldSec;
+  return (
+    <section className="panel col mb-4" aria-label="Your abode's defence">
+      <div className="spread wrap">
+        <h3>Defence</h3>
+        <span className="text-sm">
+          The door holds about <span className={hold >= 0.7 ? 'jade' : 'warning-text'}>{pct(hold, 0)}</span> of raids
+        </span>
+      </div>
+      {raid && raid.leavesAt === null && (
+        <div className="warning-text text-sm" role="status">
+          {raiderKind(raid).icon} {raiderKind(raid).party[0].toUpperCase()}
+          {raiderKind(raid).party.slice(1)} are on their way, and reach your door in {duration(Math.max(0, raid.dueAt - now))}.
+        </div>
+      )}
+      {raid && raid.leavesAt !== null && <Breach />}
+      {!raid && s.abode.lastRaid && <div className="faint text-sm">Last time: {s.abode.lastRaid}</div>}
+      <label className="col stack-1">
+        <span className="faint text-xs">A personal disciple on guard adds to the door, more the nearer your realm they stand</span>
+        <select value={guard?.uid ?? ''} onChange={(e) => game.setAbodeGuard(e.target.value === '' ? null : Number(e.target.value))}>
+          <option value="">Nobody on guard</option>
+          {s.lineage.disciples.map((d) => (
+            <option key={d.uid} value={d.uid}>
+              {d.name}, {realmTitle(d.realm)}
+              {s.lineage.atSide === d.uid ? ' (at your side now)' : ''}
+            </option>
+          ))}
+        </select>
+      </label>
+      {guard && <span className="faint text-xs">{guard.name} adds {pct(guardHold(s), 0)}. The Guardian Array adds the rest.</span>}
+      <span className="faint text-xs detail-2">
+        Raiders who get through stay an hour, and leave with a little of your stones and materials: never a room. Raids come every few hours, warned twenty minutes ahead.
+      </span>
+    </section>
+  );
+}
+
+/** Raiders inside: go home and face the one leading them, or let them take what they came for. */
+function Breach() {
+  const game = useGame();
+  const s = game.state;
+  const raid = s.abode.raid!;
+  const blocked = defendBlocker(s);
+  const odds = defendOdds(game);
+  return (
+    <div className="card col" style={{ borderColor: 'var(--crimson)' }}>
+      <strong className="danger-text">
+        {raiderKind(raid).icon} The {raiderKind(raid).party} are inside your abode.
+      </strong>
+      <span className="text-sm">
+        They leave in {duration(Math.max(0, (raid.leavesAt ?? 0) - s.time.worldSec))} with what they can carry. Go home and face {raiderKind(raid).leader}: you win about{' '}
+        <span className={odds >= 0.6 ? 'jade' : 'warning-text'}>{pct(odds, 0)}</span> of the time. One try; lose and they go at once.
+      </span>
+      <button className="primary small" disabled={!!blocked} onClick={() => game.defendAbode()} style={{ alignSelf: 'flex-start' }}>
+        Go home and drive them out
+      </button>
     </div>
   );
 }

@@ -4177,6 +4177,36 @@ after becoming an immortal the more Daos you master the stronger you are (3000 D
   now sit under it.
 - Kept, the owner's call: Levels 1-9 to Foundation, then Early to Peak.
 
+### The Cave Abode (2026-10-15)
+
+The abode ended at Nascent Soul: its last place was the Void-Touched Grotto, rooms stopped at level
+5, and an immortal had nothing to build and nowhere to go.
+
+- **Places to the end**: the Floating Spirit Isle (Void Refinement), the Immortal Cloud Palace
+  (Earth Immortal), the Star River Hollow (Golden Immortal) and the Grotto of the First Qi
+  (Immortal Emperor); qi ×1.9 to ×2.4, rooms to level 6, 7, 8 and 10. Each costs a few hours of hunting at
+  its realm.
+- **Rooms to level 10** (the Spirit Vein to 15). Past level 5 (10 for the Vein) each level costs six
+  times the stones again (`HIGH_LEVEL_STONE_MULT`); the Vein's levels 11 to 15 ask the immortal
+  materials.
+- **Widen the grounds** (Zacksterkills: hundreds of millions of stones and nothing to spend them
+  on): stones only, from a million, ten times more each time, five at most; each lets every room go
+  a level past what the place allows, the Vein two (`expansionCost`, `abode.expansions`).
+- **New rooms**: the Tempering Pool (+8% tempering a level, `temperingPct`), the Spirit Spring (+2%
+  vitality, +4 regeneration a level) and the Guardian Array.
+- **Raids** (S3chultzz): from Foundation Establishment, once you have left the first hollow, every
+  five to nine hours raiders (rogue, beast or demonic cultivators) are sighted twenty minutes out.
+  The door holds by chance: 20%, +7% a Guardian Array level, + up to 25% for a personal disciple
+  on guard (less the further below your realm, nothing while at your side), 95% at most. Turned back,
+  they leave beast cores of your band. Those who get in stay an hour; go home and face their leader
+  once, by the duel's rules (rivals.ts, odds shown first); win and they leave more cores, lose or let
+  them be and they take 3% of your stones and a tenth of two stacks of materials: never a room. A
+  life carried over by Soul-Bound Abode keeps its places, rooms and grounds, not its raid or guard.
+- **Crafting puppets**: the Furnace-Tending (alchemy, cuisine), Anvil-Striking (forging, puppetry),
+  Brush-Holding (talismans, formations, beast feed) and Myriad-Artisan (every craft, faster) work a
+  recipe from your storage ring, wait when it runs out, and always make the lowest grade.
+- Save version 42.
+
 ### The auction house past Great Ascension (2026-10-15)
 
 A player saw "the exact same 6 items" twenty auctions running: the lot list ended at Great
@@ -4197,31 +4227,45 @@ done, in sidebar order. Each is weighed when its page comes up, not promised as 
   that matters (LiamTromp: 1,000 years is easy, so a year away is felt by nobody): age faster
   with more ways to lengthen a life, and **burning lifespan** for a burst of power or cultivation,
   to be used carefully; or a line at each realm saying how long it lets you live.
-- **Cave Abode**: more to do once every room is built (S3chultzz, XjoeCZ, a player's list): more
-  rooms and levels, kinds of abode; **the abode attacked**, defended by you and your disciples; a
-  disciple set to guard it, and you called home if they fall; **crafting puppets** in the Puppet
-  Workshop.
+- **Cave Abode** (the owner has told players this is the next update): more to do once every room
+  is built (S3chultzz, XjoeCZ, a player's list): more rooms and levels, kinds of abode; **the abode
+  attacked**, defended by you and your disciples; a disciple set to guard it, and you called home if
+  they fall; **crafting puppets** in the Puppet Workshop; **expanding the grounds** for stones, a
+  cost that starts small and climbs into the millions, so every room can go a level higher
+  (Zacksterkills: "sitting on hundreds of millions of spirit stones with not much to spend it on").
 - **Storage Ring**: equipment sets (a set's pieces worn together give more).
 - **Techniques**: the owner's own plan: the Three Pure Ones' technique, the Eight Sages' and other
   unique ones.
 - **The World**: monster and demon invasions, and enemies from the outer world.
 - **Sects**: gear only a sect's own shop sells; a sect's inheritance to be won.
-  **My Sect**: disband your sect.
+  **My Sect**: disband your sect; expand the sect's grounds for stones so its halls go higher, as
+  for the abode (Zacksterkills).
 - **Dao Companion and the cast**: people who keep pace (a player's list): their strength not far
   behind yours, realms they break through themselves, constitutions, and a few geniuses above
   their realm; a page for each with full stats, their beasts and gear.
 - **Master & Disciples**: more to do with your master and disciples than insight and a stat
   (S3chultzz): things to do together that make the bond matter.
 - **Professions**: a setting to cap a pill's quality on purpose (Armyman654); ways to shorten
-  crafting and gathering (XjoeCZ).
+  crafting and gathering (XjoeCZ); **grades past Peak** for crafted and forged things (XjoeCZ, and
+  the owner promised it); **a bonus for every level** of a profession, as farming's level and Herb
+  Garden now give (XjoeCZ).
 - **Legacy**: more to spend Dao Imprints on, now that there are 82 Daos (rockinroll39): past the
   insight cap, or more than one at once.
 - **Settings**: the version and an update log in the menu (XjoeCZ).
 - **Back on the Dao page**: a queue of Daos to contemplate overnight, breakthroughs left for the
   morning (rockinroll39); Dao fruit for every Dao in two or three grades instead of one per Dao
   (Max4: the new Daos' breakthrough odds are low and have no fruit).
-- **Back on the Cultivation page**: the meditating figure with a halo, and outfits (art the owner
-  draws).
+- **Back on the Cultivation page**: outfits for the meditating figure (art the owner draws; the
+  halo is done). **On phones the Guide Qi button is hard to use** (LiamTromp): the button sits below
+  the figure, so the pulse and the button cannot be seen together; tapping the figure itself should
+  guide qi, or the button should stay in view.
+- **Soul cultivation** (the owner's plan, said on Discord 2026-10-15): a third cultivation beside
+  qi and the body, opening at Nascent Soul, cultivated like qi with ranks, choosing among soul
+  techniques; combat much the same. LiamTromp finds soul cultivation today "a bit bland with just
+  buying upgrades with spirit stones" (Spiritual Sense on the Character page). El suggests talent
+  should decide who can open it, the soul being the hardest of the three.
+- **After the page pass**: online multiplayer (the owner told players it comes once every page is
+  done; the roadmap's Heavenly Ranking of real players).
 - **Across the game** (a player's "technical points for each function ready to be improved"): read
   as a mark on a page when something on it can be improved right now; ask if that is not it.
 

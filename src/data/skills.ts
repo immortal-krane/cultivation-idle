@@ -412,6 +412,10 @@ actions.push(
   ]),
   ...recipes('puppetry', [
     ['pup_maple_joint', 'Maple-Lacquer Joints', '🔧', 34, 5, 75, [['blood_maple', 2], ['iron_ore', 2]], ['maple_joint', 2], 1],
+    ['pup_furnace_tender', 'Furnace-Tending Puppet', '⚗️', 28, 35, 600, [['puppet_joint', 12], ['puppet_jade_core', 2], ['copper_ore', 20], ['iron_ore', 10]], ['puppet_furnaceTender', 1], 1],
+    ['pup_anvil_striker', 'Anvil-Striking Puppet', '🔨', 32, 38, 700, [['puppet_joint', 14], ['puppet_jade_core', 2], ['iron_ore', 25], ['black_iron', 4]], ['puppet_anvilStriker', 1], 1],
+    ['pup_brush_holder', 'Brush-Holding Puppet', '🖌️', 44, 42, 900, [['maple_joint', 10], ['puppet_jade_core', 4], ['spirit_thread', 12], ['spirit_jade', 6]], ['puppet_brushHolder', 1], 2],
+    ['pup_myriad_artisan', 'Myriad-Artisan Puppet', '🏺', 82, 42, 3300, [['nanmu_frame', 2], ['soul_nurturing_core', 3], ['starsilver_thread', 10], ['dragonvein_jade', 4]], ['puppet_myriadArtisan', 1], 5],
     ['pup_iron_blood_warden', 'Iron-Blood Warden Puppet', '🛡️', 50, 26.5, 779, [['maple_joint', 16], ['puppet_jade_core', 6], ['violet_gold_ore', 4], ['beast_core_2', 3]], ['puppet_ironBloodWarden', 1], 2],
     ['pup_starsilver_thread', 'Starsilver Thread', '🧶', 59, 7, 171, [['starsilver_ore', 1], ['spirit_thread', 3]], ['starsilver_thread', 2], 3],
     ['pup_soul_core', 'Soul-Nurturing Core', '♦️', 60, 7, 174, [['soul_nurturing_wood', 2], ['puppet_jade_core', 2]], ['soul_nurturing_core', 1], 3],

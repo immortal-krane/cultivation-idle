@@ -179,7 +179,8 @@ export function rebirthState(old: GameState): GameState | null {
     next.player.learnedManuals = [...new Set([...next.player.learnedManuals, ...old.player.learnedManuals])];
   }
   if (perkRank(old, 'rememberedTechniques')) next.player.learnedTechniques = [...old.player.learnedTechniques];
-  if (perkRank(old, 'soulBoundAbode')) next.abode = old.abode;
+  // The place, its rooms and its grounds carry over; not raiders at the door, nor a disciple of the old life on guard.
+  if (perkRank(old, 'soulBoundAbode')) next.abode = { ...old.abode, guard: null, raid: null, nextRaidAt: -1 };
   // Eternal Vow: a partner of bond level 10 seeks you out again in the next life.
   const partner = old.companions.partner;
   if (partner && bondLevel(old) >= ETERNAL_VOW_LEVEL) {

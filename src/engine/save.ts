@@ -42,6 +42,18 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 41 -> 42: the Cave Abode's pass: expanding the grounds, a disciple on guard, and raids.
+  41: (raw) => {
+    raw.abode ??= { location: 'hollow', rooms: {} };
+    raw.abode.expansions ??= 0;
+    raw.abode.guard ??= null;
+    raw.abode.raid ??= null;
+    raw.abode.nextRaidAt ??= -1;
+    raw.abode.raidsRepelled ??= 0;
+    raw.abode.raidsLost ??= 0;
+    raw.abode.lastRaid ??= null;
+    return raw;
+  },
   // 40 -> 41: the body's thirteen ranks (data/physiqueRanks.ts). Everyone keeps the body they had:
   // an innate body is the Heaven rank under the same id, and no body at all is a Mortal's. Nobody is
   // given ranks; the ranks a realm has passed are quick to catch up on (systems/ascent.ts). Tempering

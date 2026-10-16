@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 41;
+export const SAVE_VERSION = 42;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -80,6 +80,29 @@ export interface CodexState {
 export interface AbodeState {
   location: string;
   rooms: Record<string, number>;
+  /** Times the grounds have been expanded: each lets every room go a level past where you live. */
+  expansions: number;
+  /** The personal disciple set to guard the abode (systems/abode.ts), by uid. */
+  guard: number | null;
+  /** Raiders on their way, or inside (systems/abode.ts). */
+  raid: AbodeRaid | null;
+  /** World seconds when the next raid is sighted; -1 until raids begin. */
+  nextRaidAt: number;
+  raidsRepelled: number;
+  raidsLost: number;
+  /** What happened to the last raid, for the page. */
+  lastRaid: string | null;
+}
+
+/** A raid on your cave abode: sighted, then at the door, and if it gets through, inside. */
+export interface AbodeRaid {
+  kind: 'rogues' | 'beasts' | 'demonic';
+  /** World seconds when it reaches the door. */
+  dueAt: number;
+  /** Once through the door: world seconds when the raiders leave with what they took. */
+  leavesAt: number | null;
+  /** The rank its leader stands at, a little either side of yours when it was sighted (in realms). */
+  progress: number;
 }
 
 export interface BeastInstance {
@@ -1058,7 +1081,7 @@ export function createInitialState(seed: number, now: number): GameState {
       plots: Array.from({ length: 6 }, () => ({ crop: null, growthSec: 0, fertilized: false })),
       auto: true,
     },
-    abode: { location: 'hollow', rooms: {} },
+    abode: { location: 'hollow', rooms: {}, expansions: 0, guard: null, raid: null, nextRaidAt: -1, raidsRepelled: 0, raidsLost: 0, lastRaid: null },
     beasts: { owned: [], nextUid: 1, incubators: Array.from({ length: MAX_INCUBATORS }, () => null), companions: Array.from({ length: MAX_COMPANIONS }, () => null) },
     puppets: { workers: Array.from({ length: MAX_WORKERS }, () => ({ puppet: null, actionId: null, progressSec: 0 })), combat: null },
     divination: { mansions: {}, rerollDate: '' },

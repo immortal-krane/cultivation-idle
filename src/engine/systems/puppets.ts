@@ -1,12 +1,12 @@
 import { combatPuppetSlotFor, workerSlotsFor, workshopSpeedBonus } from '../../data/abode';
-import { ITEMS } from '../../data/items';
+import { gradedItemId, isGraded, ITEMS } from '../../data/items';
 import { PUPPET_BY_ITEM, PUPPET_XP_MULT, type PuppetDef } from '../../data/puppets';
 import { SKILL_ACTIONS } from '../../data/skills';
 import type { Modifier } from '../../data/types';
 import { chance } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
 import { roomLevel } from './abode';
-import { addItem, itemCount, removeItem } from './inventory';
+import { addItem, haveForCost, itemCount, payCost, removeItem } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { canPerform, effectiveInterval, gainSkillXp } from './skills';
 
@@ -48,21 +48,35 @@ export function removeWorker(g: GameContext, slot: number): void {
   g.invalidate();
 }
 
-/** Actions a worker puppet may be set to: gathering actions its skills cover. */
-export function workerActionCheck(state: GameState, slot: number, actionId: string): { ok: boolean; reason?: string } {
+/**
+ * Whether a worker puppet can be set to this: an action its skills cover that you could do yourself.
+ * A crafting puppet may take a recipe whose materials you are out of; it waits until they come.
+ */
+export function workerCanTake(state: GameState, slot: number, actionId: string): { ok: boolean; reason?: string } {
   const w = state.puppets.workers[slot];
   const def = SKILL_ACTIONS[actionId];
   const puppet = w?.puppet ? PUPPET_BY_ITEM[w.puppet] : undefined;
   if (!def || !puppet) return { ok: false, reason: 'No puppet' };
   if (!puppet.skills?.includes(def.skill)) return { ok: false, reason: `${puppet.name} cannot do that` };
-  if (def.inputs.length) return { ok: false, reason: 'Puppets only gather' };
-  return canPerform(state, def);
+  if (def.inputs.length && !puppet.crafts) return { ok: false, reason: 'This puppet only gathers' };
+  const check = canPerform(state, def);
+  if (!check.ok && check.reason?.startsWith('Missing')) return { ok: true };
+  return check;
+}
+
+/** Whether a worker puppet can do its action right now: as above, and the materials to hand. */
+export function workerActionCheck(state: GameState, slot: number, actionId: string): { ok: boolean; reason?: string } {
+  const take = workerCanTake(state, slot, actionId);
+  if (!take.ok) return take;
+  const def = SKILL_ACTIONS[actionId];
+  const missing = def.inputs.find((i) => haveForCost(state, i.itemId) < i.qty);
+  return missing ? { ok: false, reason: `Waiting for ${ITEMS[missing.itemId].name}` } : { ok: true };
 }
 
 export function setWorkerAction(g: GameContext, slot: number, actionId: string | null): void {
   const w = g.state.puppets.workers[slot];
   if (!w) return;
-  if (actionId !== null && !workerActionCheck(g.state, slot, actionId).ok) return;
+  if (actionId !== null && !workerCanTake(g.state, slot, actionId).ok) return;
   w.actionId = actionId;
   w.progressSec = 0;
 }
@@ -112,10 +126,19 @@ export function tickPuppets(g: GameContext, dt: number): void {
     const interval = effectiveInterval(g, def);
     while (w.progressSec >= interval) {
       w.progressSec -= interval;
+      // A crafting puppet spends the recipe's materials, and stops at the end of what you have.
+      if (def.inputs.length) {
+        if (def.inputs.some((input) => haveForCost(s, input.itemId) < input.qty)) {
+          w.progressSec = 0;
+          break;
+        }
+        for (const input of def.inputs) payCost(s, input.itemId, input.qty);
+      }
       const luckMult = luckChanceMult(effectiveLuck(s, g.mods()));
       for (const out of def.outputs) {
         if (out.chance !== undefined && !chance(s.rng, out.chance * luckMult)) continue;
-        addItem(s, out.itemId, out.qty);
+        // What a puppet makes is always plain: the lowest grade, never better.
+        addItem(s, out.chance === undefined && isGraded(out.itemId) ? gradedItemId(out.itemId, 0) : out.itemId, out.qty);
         // Said only when it is truly rare: a find that comes one time in ten or more (Starlight
         // Essence at the higher star readings) filled the chronicle when it was said every time.
         if (out.chance !== undefined && out.chance < RARE_FIND) g.log(`Your ${puppet.name} turns up ${ITEMS[out.itemId].name}!`, 'loot');

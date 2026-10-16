@@ -41,7 +41,7 @@ const KEYS: ModifierKey[] = [
   'lifestealPct', 'pathXpPct', 'swordIntentGainPct', 'bloodQiGainPct', 'toxicityThreshold', 'lootChancePct',
   'luckFlat', 'tribulationResistPct', 'insightPct', 'stabilityPct', 'heartDemonResist',
   'turbulenceDecayPct', 'acupointChancePct', 'opportunityChancePct', 'purityCapFlat',
-  'farmingSpeedPct', 'farmingYieldPct', 'craftQualityFlat', 'lifespanFlat',
+  'farmingSpeedPct', 'farmingYieldPct', 'temperingPct', 'craftQualityFlat', 'lifespanFlat',
 ];
 
 export const LIGHTNING_REFINEMENT_HP_PCT = 0.5;

@@ -45,6 +45,7 @@ export type ModifierKey =
   | 'purityCapFlat'
   | 'farmingSpeedPct'
   | 'farmingYieldPct'
+  | 'temperingPct'
   | 'craftQualityFlat'
   | 'lifespanFlat';
 
