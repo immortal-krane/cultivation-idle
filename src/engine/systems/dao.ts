@@ -176,6 +176,35 @@ export function grantEpiphany(g: GameContext, id: DaoId): void {
   g.log(`Epiphany! Your next breakthrough in the ${DAOS[id].name} is assured.`, 'success');
 }
 
+/** Whether a Dao can take insight now: open to your realm, below Unity, and not at its bottleneck. */
+function canLearn(state: GameState, id: DaoId): boolean {
+  const d = state.daos[id];
+  return !!d && daoOpen(state.player.realm, id) && d.level < MAX_DAO_LEVEL && d.percent < DAO_PERCENT_MAX;
+}
+
+/**
+ * Insight into a Dao, and whatever it cannot hold carried on to your best Dao that can: past its
+ * bottleneck, or into one already full, insight used to be lost outright. Seclusion paid its term's
+ * insight to your best Dao, which was usually the one sitting full at its bottleneck, and a long
+ * term could pay nothing at all.
+ */
+export function gainInsightSpilling(g: GameContext, id: DaoId | null, amount: number): void {
+  const s = g.state;
+  let left = amount;
+  let target: DaoId | null = id && canLearn(s, id) ? id : null;
+  for (let guard = 0; left > 0 && guard < ALL_DAO_ORDER.length; guard++) {
+    target ??= [...ALL_DAO_ORDER].filter((x) => canLearn(s, x)).sort((a, b) => daoLevel(s, b) - daoLevel(s, a) || s.daos[b].percent - s.daos[a].percent)[0] ?? null;
+    if (!target) return;
+    const d = s.daos[target];
+    // What this Dao can still hold, in insight before your bonuses.
+    const room = ((DAO_PERCENT_MAX - d.percent) / DAO_PERCENT_MAX) * daoInsightBar(target, d.level) / (1 + g.mods().insightPct / 100);
+    const give = Math.min(left, room);
+    gainInsight(g, target, give);
+    left -= give;
+    target = null;
+  }
+}
+
 export function daoCatalysts(state: GameState, id: DaoId): string[] {
   return Object.keys(state.bank).filter((itemId) => {
     const cat = ITEMS[itemId]?.daoCatalyst;

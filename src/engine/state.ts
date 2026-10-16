@@ -4,7 +4,7 @@ import type { PaceId } from '../data/cycles';
 import type { DailyStat } from '../data/daily';
 import { ALL_DAO_ORDER, type DaoId } from '../data/daos';
 import type { FloorType } from '../data/secretRealms';
-import type { SeclusionFocus } from '../data/seclusion';
+import type { SeclusionFocus, MomentKind } from '../data/seclusion';
 import { MAX_COMPANIONS, MAX_INCUBATORS } from '../data/beasts';
 import { FORMATION_SLOTS_MAX } from '../data/formations';
 import { MAX_WORKERS } from '../data/puppets';
@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 44;
+export const SAVE_VERSION = 45;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -879,6 +879,14 @@ export interface SeclusionState {
   wall?: { days: number; karma: number } | null;
   /** What the term is for (data/seclusion.ts): insight, or qi alone. */
   focus: SeclusionFocus;
+  /** The Dao the term's insight goes to; null for your best Dao that can still learn. */
+  daoId: DaoId | null;
+  /** Seal the same term again as soon as one ends. Kept from term to term. */
+  repeat: boolean;
+  /** Days into the term (counted from its start) when moments are still to come. */
+  momentDays: number[];
+  /** A moment behind the door waiting on your answer, and the day it passes unanswered. */
+  moment: { kind: MomentKind; expiresDay: number } | null;
 }
 
 export interface StoryState {
@@ -1124,7 +1132,7 @@ export function createInitialState(seed: number, now: number): GameState {
       atSide: null,
       giftCheckedAt: 0,
     },
-    seclusion: { termId: null, startedDay: -1, startedAt: 0, missed: [], lastTickDay: -1, pendingReport: null, focus: 'insight' },
+    seclusion: { termId: null, startedDay: -1, startedAt: 0, missed: [], lastTickDay: -1, pendingReport: null, focus: 'insight', daoId: null, repeat: false, momentDays: [], moment: null },
     auction: {
       number: 0,
       openedDay: -1,

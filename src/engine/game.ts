@@ -51,7 +51,7 @@ import { relocate, upgradeRoom, tickAbode, expandGrounds, setAbodeGuard, defendA
 import { bindBeast, feedBeast, placeEgg, releaseBeast, removeEgg, setCompanion, tickBeasts } from './systems/beasts';
 import { attuneMansion, rerollFortune } from './systems/divination';
 import { consign, passLot, placeBid, tickAuction, type BidResult } from './systems/auction';
-import { emerge, enterSeclusion, faceWall, inSeclusion, tickSeclusion, type EmergeReport } from './systems/seclusion';
+import { answerMoment, emerge, enterSeclusion, faceWall, inSeclusion, setSeclusionRepeat, tickSeclusion, type EmergeReport } from './systems/seclusion';
 import {
   askGuidance,
   callFavour,
@@ -1320,10 +1320,22 @@ export class Game implements GameContext {
   }
 
   // ── Closed-Door Seclusion (docs/SPEC.md (M11) §1) ──────────────
-  beginSeclusion(termId: string, focus: SeclusionFocus = 'insight'): boolean {
-    const ok = enterSeclusion(this, termId, focus);
+  beginSeclusion(termId: string, focus: SeclusionFocus = 'insight', daoId: DaoId | null = null): boolean {
+    const ok = enterSeclusion(this, termId, focus, daoId);
     this.commit();
     return ok;
+  }
+
+  /** Seal the same term again as soon as one ends, or not. */
+  setSeclusionRepeat(repeat: boolean): void {
+    setSeclusionRepeat(this, repeat);
+    this.commit();
+  }
+
+  /** Answer the moment behind the door. */
+  answerMoment(choice: string): void {
+    answerMoment(this, choice);
+    this.commit();
   }
 
   /** Facing the Wall (data/seclusion.ts): a sealed term that returns karma to nothing. */

@@ -105,6 +105,65 @@ export function heartAfter(daoHeart: number, days: number): number {
 }
 
 /** Breaking seclusion early keeps only this share of the term's reward. */
+/**
+ * Moments behind the door (the Seclusion pass): now and then during a term something happens, and
+ * you choose what to do with it. Each has a default, taken when you are away and it goes unanswered:
+ * the safe one, so being away never costs you anything but the chance.
+ */
+export type MomentKind = 'vision' | 'whisper' | 'knock' | 'tide';
+
+export interface MomentDef {
+  title: string;
+  text: string;
+  choices: { id: string; label: string; hint: string }[];
+  /** Taken when the moment passes unanswered. */
+  fallback: string;
+}
+
+export const MOMENTS: Record<MomentKind, MomentDef> = {
+  vision: {
+    title: 'A vision',
+    text: 'Deep in the breath, something opens: a road, a river, a figure that might be you, walking the Dao ahead of you.',
+    choices: [
+      { id: 'follow', label: 'Follow it', hint: 'Insight into your chosen Dao' },
+      { id: 'pass', label: 'Let it pass', hint: 'A little Dao Heart' },
+    ],
+    fallback: 'pass',
+  },
+  whisper: {
+    title: 'A whisper',
+    text: 'In the silence something speaks in your own voice, and it knows every doubt you have ever had.',
+    choices: [
+      { id: 'face', label: 'Face it', hint: 'A steady heart wins Dao Heart and insight; a shaken one loses some' },
+      { id: 'ignore', label: 'Keep breathing', hint: 'Nothing gained, nothing lost' },
+    ],
+    fallback: 'ignore',
+  },
+  knock: {
+    title: 'A knock at the door',
+    text: 'Three knocks, patient. Whoever it is does not call out, and does not go away.',
+    choices: [
+      { id: 'open', label: 'Open it a crack', hint: 'Whoever it is leaves something' },
+      { id: 'silent', label: 'Stay silent', hint: 'Calmer qi, a steadier heart' },
+    ],
+    fallback: 'silent',
+  },
+  tide: {
+    title: 'A tide of qi',
+    text: 'The qi of the mountain rises around you all at once, more than you could ever draw on a common day.',
+    choices: [
+      { id: 'draw', label: 'Draw it in', hint: 'Qi: about ten minutes of meditation at once' },
+      { id: 'steady', label: 'Let it steady you', hint: 'Stability for your base' },
+    ],
+    fallback: 'steady',
+  },
+};
+
+/** How many moments a term holds: one for a short term, up to four for ten years. */
+export function momentsFor(days: number): number {
+  return days <= 30 ? 1 : days <= 90 ? 2 : days <= 365 ? 3 : 4;
+}
+
 export const EARLY_EXIT_KEEP = 0.25;
 /** And it costs this much Dao Heart: you promised yourself something and did not do it. */
 export const EARLY_EXIT_DAO_HEART = 8;

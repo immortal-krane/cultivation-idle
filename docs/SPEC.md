@@ -4177,6 +4177,25 @@ after becoming an immortal the more Daos you master the stronger you are (3000 D
   now sit under it.
 - Kept, the owner's call: Levels 1-9 to Foundation, then Early to Peak.
 
+### Seclusion (2026-10-16)
+
+- **Insight is never lost** (`gainInsightSpilling`, systems/dao.ts): a term's insight went to your
+  best Dao, usually the one full at its bottleneck, and insight a full Dao could not hold was lost
+  outright, so a long term could pay nothing. Now it fills the chosen Dao and carries on to your
+  best Dao that can still learn.
+- **Choose the Dao** a term sealed for insight pays (`seclusion.daoId`), or leave it to your best.
+- **What a term will give**: each term shows about how much qi its meditation brings at your rate
+  now (`seclusionOutlook`), its insight, and the Dao Heart it settles to.
+- **Seal again** (`seclusion.repeat`): the same term, focus and Dao sealed as soon as one ends, the
+  report of the last still told.
+- **Moments behind the door** (`MOMENTS`, data/seclusion.ts): one in a short term, up to four in ten
+  years, spread through it. A vision (follow it: insight, 5% of a term's; let it pass: Dao Heart), a
+  whisper (face it: Dao Heart and insight, or less Heart and turbulence, by how steady your heart is;
+  keep breathing: nothing), a knock (open: two beast cores of your band; stay silent: calmer qi, a
+  little Heart) and a tide of qi (draw it in: ten minutes' qi; let it steady you: stability).
+  Unanswered by the next, or when the door opens, the safe choice is taken.
+- The page no longer says cultivation "will never run faster" behind the door. Save version 45.
+
 ### What the finished pages ask for, checked (2026-10-16)
 
 The owner asked for the pills for breaking meridians and the other resources of the finished pages to

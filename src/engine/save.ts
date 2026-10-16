@@ -42,6 +42,15 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 44 -> 45: the Seclusion pass: a chosen Dao, sealing again, and moments behind the door.
+  44: (raw) => {
+    raw.seclusion ??= { termId: null, startedDay: -1, startedAt: 0, missed: [], lastTickDay: -1, focus: 'insight' };
+    raw.seclusion.daoId ??= null;
+    raw.seclusion.repeat ??= false;
+    raw.seclusion.momentDays ??= [];
+    raw.seclusion.moment ??= null;
+    return raw;
+  },
   // 43 -> 44: the Gu pass: every Gu held is of its first grade, and no food warning given yet.
   43: (raw) => {
     raw.gu ??= { held: [], nextUid: 1, lastFedDay: -1, refined: 0, starved: 0 };

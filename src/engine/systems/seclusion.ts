@@ -1,7 +1,13 @@
 import { DAY_REAL_SEC } from '../../data/time';
-import { EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP, SECLUSION_BY_ID, SECLUSION_REALM_REQ, WALL_TERM, WALL_TERM_ID, wallDays, type SeclusionFocus, type SeclusionTermDef, heartAfter } from '../../data/seclusion';
+import { EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP, MOMENTS, momentsFor, SECLUSION_BY_ID, SECLUSION_REALM_REQ, WALL_TERM, WALL_TERM_ID, wallDays, type MomentKind, type SeclusionFocus, type SeclusionTermDef, heartAfter } from '../../data/seclusion';
 import { addKarma } from './karma';
-import { feedDaos, gainInsight, highestDaoId } from './dao';
+import { feedDaos, gainInsightSpilling } from './dao';
+import type { DaoId } from '../../data/daos';
+import { DAY_REAL_SEC as DAY_SEC } from '../../data/time';
+import { addCultivatedQi, addStability, addTurbulence, lapSeconds, qiPerLap } from './circulation';
+import { chance, randInt } from '../rng';
+import { addItem } from './inventory';
+import { ITEMS } from '../../data/items';
 import { deathAge } from './legacy';
 import type { EmergeReportState, GameContext, GameState } from '../state';
 
@@ -49,6 +55,10 @@ export function faceWall(ctx: GameContext): boolean {
     lastTickDay: dayIndex(s),
     wall: { days, karma: s.player.karma },
     focus: 'insight',
+    daoId: null,
+    repeat: s.seclusion.repeat ?? false,
+    momentDays: [],
+    moment: null,
   };
   // You meditate before the wall as behind any sealed door (enterSeclusion).
   s.action = { type: 'meditate' };
@@ -87,10 +97,13 @@ export function seclusionBlocker(state: GameState, ctx: GameContext, termId: str
   return null;
 }
 
-export function enterSeclusion(ctx: GameContext, termId: string, focus: SeclusionFocus = 'insight'): boolean {
+export function enterSeclusion(ctx: GameContext, termId: string, focus: SeclusionFocus = 'insight', daoId: DaoId | null = null): boolean {
   const s = ctx.state;
   if (seclusionBlocker(s, ctx, termId)) return false;
   const term = SECLUSION_BY_ID[termId];
+  // The term's moments, spread evenly through it (data/seclusion.ts).
+  const n = momentsFor(term.days);
+  const momentDays = Array.from({ length: n }, (_, i) => Math.max(1, Math.round((term.days * (i + 1)) / (n + 1))));
 
   s.seclusion = {
     termId,
@@ -99,6 +112,10 @@ export function enterSeclusion(ctx: GameContext, termId: string, focus: Seclusio
     missed: [],
     lastTickDay: dayIndex(s),
     focus,
+    daoId,
+    repeat: s.seclusion.repeat ?? false,
+    momentDays,
+    moment: null,
   };
   // Sealed in to meditate: the term's multiplier works on the qi of every lap, and the laps settle a
   // new realm and steady a full level. It used to stop all action instead, so a sealed cultivator
@@ -134,7 +151,11 @@ export function emerge(ctx: GameContext, force = false): EmergeReport | null {
   const share = early ? EARLY_EXIT_KEEP * (served / term.days) : 1;
   const insight = Math.round(termInsight(term, s.seclusion.focus, s.player.realm) * share);
 
-  if (insight > 0) gainInsight(ctx, highestDaoId(s), insight);
+  // To the Dao chosen for the term, and on to your best Dao that can still learn whatever it cannot
+  // hold (it used to go to your best Dao, usually full at its bottleneck, and was lost).
+  if (insight > 0) gainInsightSpilling(ctx, s.seclusion.daoId ?? null, insight);
+  // A moment still waiting when the door opens takes its default.
+  if (s.seclusion.moment) answerMoment(ctx, MOMENTS[s.seclusion.moment.kind].fallback, true);
   if (insight > 0) feedDaos(ctx, ['wisdom'], insight * 0.25);
   if (early) {
     s.player.daoHeart = Math.max(0, s.player.daoHeart - EARLY_EXIT_DAO_HEART);
@@ -142,7 +163,7 @@ export function emerge(ctx: GameContext, force = false): EmergeReport | null {
 
   const missed = [...s.seclusion.missed];
   const wall = facingWall(s) ? s.seclusion.wall : null;
-  s.seclusion = { termId: null, startedDay: -1, startedAt: 0, missed: [], lastTickDay: -1, wall: null, focus: s.seclusion.focus };
+  s.seclusion = { termId: null, startedDay: -1, startedAt: 0, missed: [], lastTickDay: -1, wall: null, focus: s.seclusion.focus, daoId: s.seclusion.daoId ?? null, repeat: s.seclusion.repeat ?? false, momentDays: [], moment: null };
 
   // The wall: the term served clears the ledger; turning away early clears the share you served.
   if (wall) {
@@ -188,11 +209,113 @@ export function tickSeclusion(ctx: GameContext): void {
     if (s.seclusion.focus === 'heart' && !facingWall(s)) s.player.daoHeart = Math.min(100, heartAfter(s.player.daoHeart, days));
   }
 
-  const { left } = seclusionProgress(s);
+  // Moments behind the door: one comes when its day arrives; unanswered by the next, it passes.
+  const { served, left } = seclusionProgress(s);
+  if (!facingWall(s)) {
+    if (s.seclusion.moment && served >= s.seclusion.moment.expiresDay) answerMoment(ctx, MOMENTS[s.seclusion.moment.kind].fallback, true);
+    const due = s.seclusion.momentDays ?? [];
+    if (!s.seclusion.moment && due.length && served >= due[0]) {
+      due.shift();
+      const kinds = Object.keys(MOMENTS) as MomentKind[];
+      const kind = kinds[randInt(s.rng, 0, kinds.length - 1)];
+      s.seclusion.moment = { kind, expiresDay: due[0] ?? term.days };
+      ctx.log(`🕯️ Behind the door: ${MOMENTS[kind].title.toLowerCase()}. Answer it on the Seclusion page.`, 'info');
+      ctx.invalidate();
+    }
+  }
+
   if (left <= 0) {
+    const termId = s.seclusion.termId!;
+    const focus = s.seclusion.focus;
+    const daoId = s.seclusion.daoId ?? null;
+    const wall = facingWall(s);
     const report = emerge(ctx);
     if (report) s.seclusion.pendingReport = report;
+    // Sealed again at once, for a cultivator away for long stretches, if they asked for it.
+    if (report && !report.early && !wall && s.seclusion.repeat && !seclusionBlocker(s, ctx, termId)) {
+      const pending = s.seclusion.pendingReport;
+      if (enterSeclusion(ctx, termId, focus, daoId)) s.seclusion.pendingReport = pending;
+    }
   }
+}
+
+/** Answer the moment behind the door (data/seclusion.ts); `away` when it passed unanswered and took its default. */
+export function answerMoment(ctx: GameContext, choice: string, away = false): void {
+  const s = ctx.state;
+  const m = s.seclusion.moment;
+  const term = currentTerm(s);
+  if (!m || !term) return;
+  const def = MOMENTS[m.kind];
+  if (!def.choices.some((c) => c.id === choice)) return;
+  s.seclusion.moment = null;
+  const insight = termInsight(term, 'insight', s.player.realm);
+  const say = (text: string, kind: 'info' | 'success' | 'warning' = 'info') => ctx.log(`🕯️ ${away ? '(While you were away) ' : ''}${text}`, kind);
+  switch (choice) {
+    case 'follow':
+      gainInsightSpilling(ctx, s.seclusion.daoId ?? null, insight * 0.05);
+      say('You follow the vision down the road, and come back knowing a little more.', 'success');
+      break;
+    case 'pass':
+      s.player.daoHeart = Math.min(100, s.player.daoHeart + 2);
+      say('You let the vision go by. Not every road is yours, and knowing it steadies you.');
+      break;
+    case 'face': {
+      const steady = chance(s.rng, Math.max(0.2, Math.min(0.9, s.player.daoHeart / 100)));
+      if (steady) {
+        s.player.daoHeart = Math.min(100, s.player.daoHeart + 5);
+        gainInsightSpilling(ctx, s.seclusion.daoId ?? null, insight * 0.03);
+        say('You answer the voice in its own words, and it has nothing left to say.', 'success');
+      } else {
+        s.player.daoHeart = Math.max(0, s.player.daoHeart - 4);
+        addTurbulence(ctx, 25);
+        say('The voice knows you better than you know yourself, tonight. Your qi churns.', 'warning');
+      }
+      break;
+    }
+    case 'ignore':
+      say('You keep breathing until the voice runs out of breath.');
+      break;
+    case 'open': {
+      const r = s.player.realm;
+      const tier = r <= 1 ? 1 : r <= 3 ? 2 : r <= 5 ? 3 : r <= 8 ? 4 : r <= 11 ? 5 : r <= 13 ? 6 : r <= 15 ? 7 : 8;
+      addItem(s, `beast_core_${tier}`, 2);
+      say(`Nobody is there when the door opens, only two ${ITEMS[`beast_core_${tier}`].name}s on the step.`, 'success');
+      break;
+    }
+    case 'silent':
+      s.circulation.turbulence = Math.max(0, s.circulation.turbulence - 15);
+      s.player.daoHeart = Math.min(100, s.player.daoHeart + 1);
+      say('You wait the knocking out. The silence after it is deeper than before.');
+      break;
+    case 'draw':
+      // Ten minutes of meditation's qi, the term's multiplier already in it.
+      addCultivatedQi(ctx, (qiPerLap(ctx) / lapSeconds(s)) * 600);
+      say('You drink the tide down to the last of it.', 'success');
+      break;
+    case 'steady':
+      addStability(ctx, 20);
+      say('You let the tide lift you and set you down a little firmer than before.');
+      break;
+  }
+  ctx.invalidate();
+}
+
+/** Seal the same term again when one ends, or not. */
+export function setSeclusionRepeat(ctx: GameContext, repeat: boolean): void {
+  ctx.state.seclusion.repeat = repeat;
+}
+
+/**
+ * What a term would give at your realm and rate now: the qi of its meditation (before any level
+ * fills: a full base takes no more), its insight, and where the Dao Heart would stand.
+ */
+export function seclusionOutlook(ctx: GameContext, term: SeclusionTermDef, focus: SeclusionFocus): { qi: number; insight: number; heart: number } {
+  const s = ctx.state;
+  const perSec = qiPerLap(ctx) / lapSeconds(s);
+  // The rate as it stands includes the multiplier only while sealed: count it once either way.
+  const now = seclusionMultiplier(s);
+  const qi = (perSec / now) * termMultiplier(term, focus) * term.days * DAY_SEC;
+  return { qi, insight: termInsight(term, focus, s.player.realm), heart: focus === 'heart' ? heartAfter(s.player.daoHeart, term.days) : s.player.daoHeart };
 }
 
 /** The cultivation multiplier a term grants for what it is for. */

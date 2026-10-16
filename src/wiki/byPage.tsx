@@ -340,7 +340,13 @@ export function CultivationGuide() {
             would leave you.
           </li>
         </ul>
-        <p>Breaking the seal early keeps only a share of what you were owed, and costs Dao Heart.</p>
+        <p>
+          Breaking the seal early keeps only a share of what you were owed, and costs Dao Heart. Choose which Dao a term's
+          insight goes to; whatever it cannot hold past its bottleneck spills on to your next Dao. Each term shows about how
+          much qi it brings at your rate. You can have the same term sealed again as soon as one ends. Now and then behind
+          the door something happens (a vision, a whisper, a knock, a tide of qi) and you choose what to do with it; away,
+          the safe choice is made for you.
+        </p>
         <Scroll label="Seclusion terms">
           <table>
             <caption>The terms</caption>
