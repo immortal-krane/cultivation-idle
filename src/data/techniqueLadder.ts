@@ -1,3 +1,4 @@
+import { gradeForRealm } from './grades';
 import { REALMS } from './realms';
 import type { BaseElement, PathId, TechniqueDef, TechniqueGrade } from './types';
 
@@ -45,11 +46,9 @@ interface PathLadder {
   element?: (realm: number) => BaseElement;
 }
 
-const GRADES: TechniqueGrade[] = ['yellow', 'profound', 'earth', 'heaven'];
-
-/** Grade tracks the rank: four mortal tiers then the heavenly ones. */
+/** Grade tracks the rank, on the one ladder (data/grades.ts). */
 function gradeFor(realm: number): TechniqueGrade {
-  return GRADES[Math.min(GRADES.length - 1, Math.floor(realm / 4.5))];
+  return gradeForRealm(realm);
 }
 
 const ELEMENT_CYCLE: BaseElement[] = ['wood', 'fire', 'earth', 'metal', 'water'];
@@ -200,8 +199,12 @@ function signatureFor(path: PathId, realm: number, l: PathLadder): TechniqueDef 
       };
     }
     case 'guard': {
-      const physique = value * 3;
-      const shield = value * 5;
+      // A share of the rank's own defence, so a late guard is worth what an early one was. They were
+      // flat numbers once, a few hundred at every rank, which made the Dao Ancestor's guard arts
+      // nothing at all against a defence of twenty billion.
+      const def = REALMS[realm].stats.defense;
+      const physique = round2(Math.max(value * 3, def * (0.25 + realm * 0.01)));
+      const shield = round2(Math.max(value * 5, def * (0.4 + realm * 0.015)));
       return {
         ...base,
         buff: { id: base.id, name, durationSec, modifiers: [{ key: 'physiqueFlat', value: physique }, { key: 'qiShieldFlat', value: shield }] },

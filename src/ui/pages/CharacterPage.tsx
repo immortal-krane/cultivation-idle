@@ -408,17 +408,12 @@ function CultivatorPanel() {
   const s = game.state;
   const p = s.player;
   const mods = game.mods();
-  const lifespan = effectiveLifespan(s, mods);
   const limit = toxicityThreshold(mods);
   const efficacy = pillEfficacy(p.toxicity, mods);
   return (
     <section className="panel col">
       <h3>Cultivator</h3>
       <div className="kv">
-        <span>Age / Lifespan</span>
-        <span className={p.ageYears > lifespan * 0.85 ? 'danger-text' : ''} title={`This life ends at ${Math.floor(deathAge(s, mods))} years`}>
-          {Math.floor(p.ageYears)} / {Math.floor(lifespan)} years
-        </span>
         <span>Dao Heart</span>
         <span>{Math.round(p.daoHeart)}</span>
         <span>Pill toxicity</span>
@@ -469,8 +464,11 @@ function LifespanPanel() {
   const lifespan = effectiveLifespan(s, mods);
   return (
     <div className="col stack-1">
-      <Bar value={Math.max(0, s.player.ageYears)} max={lifespan} label={`${Math.floor(s.player.ageYears)} of ${Math.floor(lifespan)} years · about ${Math.max(0, Math.floor(left))} left`} />
-      <span className="faint text-xs">You age a year for every real day. Each realm you reach gives about a hundred more; longevity pills, physiques and treasures add to it.</span>
+      <Bar tall value={Math.max(0, s.player.ageYears)} max={lifespan} label={`Age ${Math.floor(s.player.ageYears)} of ${Math.floor(lifespan)} · ${Math.max(0, Math.floor(left))} years left`} />
+      {s.player.ageYears > lifespan * 0.85 && (
+        <span className="danger-text text-xs">This life is near its end: it ends at {Math.floor(deathAge(s, mods))}. Break through, or find years.</span>
+      )}
+      <span className="faint text-xs detail-2">You age a year for every real day. Each realm you reach gives about a hundred more; longevity pills, physiques and treasures add to it.</span>
       <details>
         <summary className="muted text-sm" style={{ cursor: 'pointer' }}>
           Burn lifespan

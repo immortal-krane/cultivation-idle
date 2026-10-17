@@ -2,9 +2,9 @@ import { useState, type CSSProperties } from 'react';
 import { wornTitle } from '../../data/titles';
 import { TitleTag } from '../TitleTag';
 import { MONSTERS, PATHS, REGIONS, regionFloor, TECHNIQUES } from '../../data/combat';
-import { ITEMS } from '../../data/items';
+import { ITEM_LIST, ITEMS } from '../../data/items';
 import { MANUALS } from '../../data/manuals';
-import { REALMS, realmTitle } from '../../data/realms';
+import { REALMS, realmTitle, statGrowth } from '../../data/realms';
 import { pathLevel } from '../../engine/modifiers';
 import { playerStats } from '../../engine/stats';
 import { DUNGEON_BY_ID, DUNGEON_SHOWN_AHEAD, DUNGEONS } from '../../data/dungeons';
@@ -12,7 +12,7 @@ import { AUTO_HEAL_DESPERATE, elementMultiplier, hitChance, monsterCombatant, re
 import { weaponMismatch, type WeaponMismatch } from '../../engine/systems/weaponStyle';
 import { levelProgress } from '../../engine/xp';
 import { Bar, ElementTag, PageHeader } from '../components';
-import { duration, fmt, fmtInt, pct } from '../format';
+import { describeModifier, duration, fmt, fmtInt, pct } from '../format';
 import { useGame } from '../useGame';
 import { PathGlyph } from '../art/Art';
 import { MonsterPortrait } from '../art/MonsterPortrait';
@@ -29,6 +29,8 @@ import { duelPower, monsterPower } from '../../engine/systems/power';
 import { playerDuelStats } from '../../engine/systems/rivals';
 import { PowerCompare, PowerTag } from '../Power';
 import { duelSide } from '../powerTone';
+import { domainFor, domainState } from '../../engine/systems/domain';
+import { beltedSupreme, stageName } from '../../engine/systems/supreme';
 
 export function CombatPage() {
   const game = useGame();
@@ -68,6 +70,9 @@ export function CombatPage() {
         <button className={regionId === 'dungeons' ? 'active' : ''} onClick={() => setRegionId('dungeons')}>
           🏯 Dungeons
         </button>
+        <button className={regionId === 'talismans' ? 'active' : ''} onClick={() => setRegionId('talismans')}>
+          📜 Talismans
+        </button>
       </div>
 
       {beyond.length > 0 && (
@@ -93,6 +98,8 @@ export function CombatPage() {
             ))}
           </div>
         </>
+      ) : regionId === 'talismans' ? (
+        <TalismanTab />
       ) : (
         <DungeonList />
       )}
@@ -362,6 +369,8 @@ function BattlePanel() {
             {c.effects.shredSec > 0 && <span className="tag warning-text">🧪 Corroded {Math.round(c.effects.shredPct)}%</span>}
             {c.effects.dots.length > 0 && <span className="tag gold">🔯 Arrays ×{c.effects.dots.length}</span>}
             {c.chain > 1 && <span className="tag gold">🔮 Chain ×{c.chain}</span>}
+            <DomainTag />
+            <SupremeTag />
           </div>
           {s.action?.type === 'dungeon' && (
             <div className="muted text-sm">
@@ -559,5 +568,101 @@ export function WeaponWarning({ mismatch }: { mismatch: WeaponMismatch }) {
         change weapon. Your other techniques still work.
       </div>
     </div>
+  );
+}
+
+/**
+ * Every talisman in one place (a player's ask, That Frozen Fire): what each does at your realm, how
+ * many you hold, which are on your belt, and the ones working for you right now.
+ */
+function TalismanTab() {
+  const game = useGame();
+  const s = game.state;
+  const all = ITEM_LIST.filter((i) => i.talisman && !i.baseId);
+  const belt = new Set(s.talismanBelt.filter(Boolean));
+  const buffIds = new Map<string, string>();
+  for (const t of all) {
+    if (t.talisman?.buff) buffIds.set(t.talisman.buff.id, t.id);
+    if (t.talisman?.combat?.kind === 'shield') buffIds.set(`talisman:${t.id}`, t.id);
+  }
+  const active = s.buffs.filter((b) => buffIds.has(b.id));
+  const effectLine = (id: string): string => {
+    const t = ITEMS[id].talisman!;
+    const c = t.combat;
+    if (c?.kind === 'attack') return `${Math.round(c.mult * 100)}% of your attack as ${c.damageType} damage, every ${c.cooldownSec}s while on the belt.`;
+    if (c?.kind === 'shield') {
+      const mods = c.modifiers.map((m) => describeModifier(m.key, Math.round(m.value * statGrowth(m.key, c.realm ?? 0, s.player.realm)))).join(', ');
+      return `Below ${c.hpBelowPct}% vitality: ${mods} for ${c.durationSec}s (${c.cooldownSec}s cooldown). Grows with your realm.`;
+    }
+    if (c?.kind === 'escape') return 'Saves you from a blow that would kill you, and carries you out of the fight.';
+    if (t.buff) return `${t.buff.modifiers.map((m) => describeModifier(m.key, m.value)).join(', ')} for ${duration(t.buff.durationSec)}. Used from here or the ring.`;
+    return '';
+  };
+  return (
+    <div className="col stack-3">
+      <section className="panel col" style={{ gap: 4 }}>
+        <strong>Working for you now</strong>
+        {active.length === 0 ? (
+          <span className="faint text-sm">No talisman is active.</span>
+        ) : (
+          active.map((b) => (
+            <span key={b.id} className="text-sm">
+              {ITEMS[buffIds.get(b.id)!].icon} {b.name} <span className="faint">· {duration(b.remainingSec)} left</span>
+            </span>
+          ))
+        )}
+      </section>
+      <div className="grid">
+        {all.map((t) => {
+          const held = s.bank[t.id] ?? 0;
+          return (
+            <div key={t.id} className="card col" style={{ gap: 4 }}>
+              <span>
+                {t.icon} <strong>{t.name}</strong>
+                {belt.has(t.id) && <span className="jade text-xs"> · on your belt</span>}
+              </span>
+              <span className="muted text-sm">{effectLine(t.id)}</span>
+              <span className={held > 0 ? 'text-xs' : 'faint text-xs'}>{held > 0 ? `${fmt(held, 0)} held` : 'None held. Made with Talisman Crafting.'}</span>
+              {t.talisman?.buff && held > 0 && (
+                <button className="small" onClick={() => game.usePill(t.id)}>
+                  Use one
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** The Dao Domain in a fight: open, with its time left, or gathering (systems/domain.ts). */
+function DomainTag() {
+  const game = useGame();
+  const d = domainFor(game.state);
+  if (!d) return null;
+  const { open, ready } = domainState(game.state);
+  return open > 0 ? (
+    <span className="tag violet" title={`${d.name}: you stronger, the foe ${d.suppressPct}% weaker and ${d.shredPct}% easier to wound.`}>
+      ☯️ {d.name} · {Math.ceil(open)}s
+    </span>
+  ) : (
+    <span className="tag faint" title={`${d.name} gathers again in ${Math.ceil(ready)}s.`}>
+      ☯️ Domain gathering · {Math.ceil(ready)}s
+    </span>
+  );
+}
+
+/** The Supreme Inheritance Art held, in a fight. */
+function SupremeTag() {
+  const game = useGame();
+  const b = beltedSupreme(game.state);
+  if (!b) return null;
+  const form = game.state.buffs.find((x) => x.id === 'supremeDharma');
+  return (
+    <span className="tag gold" title={b.def.text}>
+      ✴️ {b.def.name.split(':')[0]} · {stageName(b.stage)}
+      {form ? ` · form ${Math.ceil(form.remainingSec)}s` : ''}
+    </span>
   );
 }

@@ -4261,6 +4261,75 @@ then, and the eight gates. Thirteen realms had nothing to do here.
   and the button could not be watched together), on the Cultivation and Meridians pages.
 - Save version 43.
 
+### Before The World: progress kept, and a calmer look (2026-10-16)
+
+- **Progress kept** (`keepProgress.test.ts`): a well-advanced cultivator saved at version 45, before
+  this session's lifespan, gear, encounter, treasure and inheritance changes, loads at 49 with every
+  realm, stone, item, rune, Dao, technique, treasure, waiting encounter and achievement, plays an
+  hour without error, and no long life wakes near the end of the new lifespans.
+- **Calmer pages**: the Supreme slot and the Dao Domain share a row on Techniques, and the Domain's
+  panel waits for Standard detail until you have a Dao to shape it; explanations on the newer panels
+  moved to Standard (`detail-2`); bars carry short labels; the lifespan bar replaced the Character
+  page's age row (a warning line appears near the end of a life); a set no longer repeats the realm
+  its item already states; the Treasures page says one line instead of six empty slot pickers when
+  nothing is subdued; em dashes left in older copy became commas and colons.
+- **Numbers**: bonuses of 10,000 and more read in the game's short form (+285.0K Physique), and
+  grown shield talismans round to whole numbers.
+- **Fix**: an unfed Gu said it had gone dormant every in-game day, every four minutes for a real
+  day, until the Chronicle held nothing else; it now says it once.
+
+### Combat and Techniques (2026-10-16)
+
+The owner's catalogue is in `docs/TECHNIQUES.md` with their decisions. Built from it, and from the
+players' asks scheduled here:
+
+- **One grade ladder** (data/grades.ts): Mortal, Spiritual, Earth, Heaven, King, Emperor, Saint,
+  Immortal, Divine, Primordial, Chaos, Transcendent, for every technique and manual. Yellow became
+  Mortal and Profound became Spiritual. Twelve grades share the palette's six rank colours in pairs,
+  in order (palette.test.ts allows a ladder longer than the ramp to do that). The ladder's own arts
+  take the grade of their rank. A sect's Scripture Pavilion shelves up to Heaven grade; above that,
+  arts and methods are found.
+- **Hand-written arts** (data/catalogueArts.ts): 119 of the catalogue's arts for all eleven paths
+  (body refinement for the fist, soul arts for the soul, and the rest by name), Mortal to Primordial,
+  each at its grade's realm with a path level well into that realm. Their numbers follow the
+  ladder's curve ×1.15, and each does what its line says as near as a fight allows (a multi-strike,
+  a cannot-miss, a stun, lifesteal, a stance, a guard, a heal, corrosion, suppression, a damage over
+  time, venom, a detonation, an elemental chain). Scrolls fall from the bosses of their realm, a few
+  to each boss at 6%.
+- **Twelve cultivation methods** from the catalogue, mostly neutral (any root at ×1), from 1.4 at
+  Mortal to 3.1 at Chaos, never past the Five Elements Primordial Sutra's 3.6: a choice of what to
+  grow beside qi, not a way past the realm.
+- **Supreme Inheritance Arts and the Nine Sages** (data/supremeArts.ts, systems/supreme.ts; save
+  49): thirty supreme arts and nine Sage Arts (the owner kept all nine), each with a trial of three
+  steps: **the guardian**, a duel against a projection of yourself as you would be on first reaching
+  the art's realm, ×1.05 and longer-lived by potential (a real fight at the art's realm, about 80% at
+  its peak stage, won a realm later; a loss waits an hour); **the question**, a Dao Heart or a Dao
+  level by potential; **the price**, stones and beast cores of its realm. Held in their own slot, on
+  any path. Stages (5 for Saint grade up to 9 for Chaos and Transcendent; the Sages 9) open from
+  mastery, a foe felled while held (a boss ten), each also asking a realm spread from the art's own
+  to Dao Ancestor. Shapes in a fight: **incarnation** (copies strike beside each swing: the Three
+  Pure Ones from one fragile copy to two, three selves in all), **arms** (a technique comes twice),
+  **dharma** (a vast form every 45s), **seal** (each foe weakened as it appears), **rebirth** (a
+  fatal blow turned aside), or **passive**. Each also gives shares while held.
+- **The Dao Domain** (systems/domain.ts; El's ask): from Spirit Severing, a domain of your best Dao
+  unfolds when a foe appears, for 15s + 2 a Dao level: +5% + 2 a level attack and the Dao's own
+  shares ×1.5 a level, the foe 10% + 3 a level weaker and 10% + 2 easier to wound; then it gathers
+  for 60s. Flat bonuses are left out so it never falls behind.
+- **World bosses to Dao Ancestor**: eight more (Taotie to the Lingering Will of Pangu), at Kun's
+  share of their realm's stats, paying twelve times the realm's own bosses. The boss you meet is
+  the strongest at or below your realm; it was clamped to Nascent Soul.
+- **Talismans tab** on the Combat page (That Frozen Fire's ask): every talisman, its effect at your
+  realm, how many you hold, which are belted, and what is working now with its time left.
+- **Fixes**: shield talismans gave flat physique and shield, nothing by the late realms; they now
+  grow from the realm they are made for (`statGrowth`, data/realms.ts, shared with treasures):
+  Core Formation for the Golden Shield and the Peachwood Ward, Nascent Soul for the Tortoise-Shell,
+  so the cheapest is never the best (measured from Body Tempering's base defence of 2, a +60 shield
+  grew to sixty times a late realm's). The
+  ladder's guard arts did the same, a few hundred physique at every rank against a Dao Ancestor's
+  twenty billion defence; they are now a share of their rank's defence.
+- **Not done**, as the owner decided: death in a fight (El), and the 49 unique and special arts,
+  which wait for a Supporting Arts pass.
+
 ### Opportunities and Treasures (2026-10-16)
 
 Both pages stopped near Nascent Soul: the newest encounter opened at Core Formation, the Ranking's
@@ -4426,11 +4495,11 @@ done, in sidebar order. Each is weighed when its page comes up, not promised as 
   Still to do, added 2026-10-16: **gear past +9 runes** (XjoeCZ: "you upgrade gear to +9 and then
   nothing more"), a new way to keep raising a piece; done with Artifact Forging under Professions
   unless the owner wants it sooner.
-- **Combat**: **a talisman tab** (That Frozen Fire) showing every talisman's effect and the ones
+- **Combat** (done 2026-10-16, apart from death in a fight): **a talisman tab** (That Frozen Fire) showing every talisman's effect and the ones
   working for you now, in one place. **Death in a fight** (El): a fight lost to a beast could end a
   life, with a life-saving pill that works once every so many years and only up to its realm; to be
   weighed carefully, since an idle game runs fights while you are away.
-- **Techniques**: the owner's own plan: the Three Pure Ones' technique, the Eight Sages' and other
+- **Techniques** (done 2026-10-16): the owner's own plan: the Three Pure Ones' technique, the Eight Sages' and other
   unique ones. **A Domain** (El): a field you unfold that strengthens you and weakens the enemy.
 - **The World**: monster and demon invasions, and enemies from the outer world. **Auction houses
   that differ by place** (XjoeCZ: every house sells the same lots): each town's house leans to its
@@ -4452,6 +4521,9 @@ done, in sidebar order. Each is weighed when its page comes up, not promised as 
   Garden now give (XjoeCZ).
 - **Legacy**: more to spend Dao Imprints on, now that there are 82 Daos (rockinroll39): past the
   insight cap, or more than one at once.
+- **Supporting Arts** (the owner, 2026-10-16): the catalogue's 49 unique and special arts
+  (docs/TECHNIQUES.md, section 13), a few held beside a cultivator's main arts, placed with the pages
+  they touch (cooking, painting, travel, the soul).
 - **Settings**: the version and an update log in the menu (XjoeCZ). **Music** (El): the owner's
   own, or made for the game; never generated.
 - **A day's schedule** (El): a queue of activities by real time, such as cultivate eight hours,

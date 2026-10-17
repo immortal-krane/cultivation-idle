@@ -99,12 +99,25 @@ function AttunementSlots() {
     );
   }
 
+  // Nothing subdued, nothing to choose: one line instead of a screen of empty pickers.
+  if (subdued.length === 0) {
+    return (
+      <section className="panel col">
+        <h3>Attunement</h3>
+        <span className="muted text-sm">
+          {slots} {slots === 1 ? 'slot' : 'slots'} at your realm, and nothing subdued to put in them yet. Only an attuned treasure lends its strength.
+        </span>
+      </section>
+    );
+  }
+
   return (
     <section className="panel col">
       <h3>Attunement</h3>
       <span className="muted text-sm">
         {slots} {slots === 1 ? 'slot' : 'slots'} at your realm. Only an attuned treasure lends its strength.
       </span>
+      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(220px, 100%), 1fr))' }}>
       {Array.from({ length: slots }, (_, i) => {
         const uid = s.treasures.attuned[i];
         const inst = uid === null ? null : s.treasures.owned.find((t) => t.uid === uid);
@@ -125,6 +138,7 @@ function AttunementSlots() {
           </label>
         );
       })}
+      </div>
     </section>
   );
 }
@@ -181,7 +195,7 @@ function Vault({ onMessage }: { onMessage: (m: string | null) => void }) {
           <p className="muted text-sm">
             It will not eat far beneath itself. A treasure takes nothing worse than{' '}
             {MAX_DEVOUR_RANK_GAP} places below its own rank, and what little it does stoop to is worth
-            a fraction. So every place it climbs, the next place demands better food than the last — and
+            a fraction. So every place it climbs, the next place demands better food than the last, and
             the peak of the Ranking is reached only by feeding it something you raised yourself.
           </p>
           <p className="muted text-sm">
@@ -279,7 +293,7 @@ function TreasureCard({
                     }}
                   >
                     {blocked
-                      ? `${treasureDef(f).name} — ${blocked}`
+                      ? `${treasureDef(f).name}: ${blocked}`
                       : `Feed it ${treasureDef(f).name} (worth ${worth})`}
                   </button>
                 ))
@@ -385,9 +399,11 @@ function Leads() {
     <section className="panel col">
       <h3>Leads</h3>
       <p className="muted">
-        A rumour that a treasure lies somewhere in a region. Hunt there and every beast you bring down brings it closer; when
-        you find it, it is as wild as any other and must be subdued. Encounters sometimes hand you one, and rumours can be
-        bought. You can follow {MAX_LEADS} at once.
+        A rumour that a treasure lies somewhere in a region: hunt there to find it.
+        <span className="detail-2">
+          {' '}Every beast you bring down there brings it closer; the treasure is as wild as any other and must be subdued.
+          Encounters sometimes hand you one, and rumours can be bought. You can follow {MAX_LEADS} at once.
+        </span>
       </p>
       {s.treasures.leads.length === 0 && <span className="faint">No leads yet.</span>}
       {s.treasures.leads.map((lead, i) => {
@@ -398,10 +414,12 @@ function Leads() {
             <span>
               {def?.icon} <strong>{def?.name}</strong> <span className="faint text-sm">· somewhere in {region?.name ?? 'a place you no longer know'}</span>
             </span>
-            <Bar value={lead.progress} max={lead.need} label={`${lead.progress} of ${lead.need} kills in ${region?.name ?? 'the region'}`} />
-            <ConfirmButton className="small" question={`Give up the lead on ${def?.name}? The trail goes cold.`} confirm="Give it up" onConfirm={() => game.dropTreasureLead(i)}>
-              Give it up
-            </ConfirmButton>
+            <Bar tall value={lead.progress} max={lead.need} label={`${lead.progress} / ${lead.need} kills there`} />
+            <div>
+              <ConfirmButton className="small" question={`Give up the lead on ${def?.name}? The trail goes cold.`} confirm="Give it up" onConfirm={() => game.dropTreasureLead(i)}>
+                Give it up
+              </ConfirmButton>
+            </div>
           </div>
         );
       })}

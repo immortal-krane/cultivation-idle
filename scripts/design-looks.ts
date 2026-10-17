@@ -88,11 +88,17 @@ export const PATH_LOOKS: Record<string, string> = {
 /** How strong a technique's grade looks. */
 export const GRADE_LOOKS: Record<string, string> = {
   mortal: 'plain and earthy, with a faint grey-brown aura',
-  yellow: 'a modest ochre-yellow aura',
-  profound: 'a clear jade-green aura',
+  spiritual: 'a clear jade-green aura',
   earth: 'a rich gold aura, a little more detail',
   heaven: 'a brilliant azure-white aura with a sense of vastness',
-  immortal: 'a radiant violet-and-gold aura, the grandest of all',
+  king: 'a regal azure-and-gold aura, banners of qi',
+  emperor: 'an imperial gold aura, heavy and commanding',
+  saint: 'a serene white-gold halo, calm and luminous',
+  immortal: 'a radiant violet-and-gold aura, drifting clouds',
+  divine: 'a blazing violet aura with stars caught in it',
+  primordial: 'a deep, swirling aura of the first light and dark',
+  chaos: 'an aura of churning, colourless chaos at the edges of form',
+  transcendent: 'no aura at all, only stillness that bends the light around it',
 };
 
 /** The player, for their 3D model: the same person as art/portraits/player-*.png. */

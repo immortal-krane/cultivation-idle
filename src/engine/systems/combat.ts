@@ -12,7 +12,7 @@ import type { DaoId } from '../../data/daos';
 import { DUNGEON_BY_ID, DUNGEON_NEXT_ENEMY_SEC, type DungeonDef } from '../../data/dungeons';
 import { ITEMS } from '../../data/items';
 import { MANUALS } from '../../data/manuals';
-import { REALMS } from '../../data/realms';
+import { REALMS, statGrowth } from '../../data/realms';
 import { pathLevel } from '../modifiers';
 import { GENERATES, giftShare, MASTERY_DAMAGE, MASTERY_RESIST, OVERCOMES } from '../../data/roots';
 import type { BaseElement, DamageType, LootEntry, MonsterDef, PathId, TechniqueDef } from '../../data/types';
@@ -28,6 +28,8 @@ import { addItem, itemCount, removeItem, useItem } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { skillLevel } from './skills';
 import { progressLeads } from './treasureLeads';
+import { maybeUnfoldDomain } from './domain';
+import { armsChance, dharmaForm, gainSupremeMastery, incarnationEcho, supremeRebirth, supremeSeal } from './supreme';
 import { combatAllies } from './allies';
 import { onCompanionKill } from './beasts';
 import { onPartnerKill } from './companions';
@@ -512,7 +514,9 @@ function useTalismans(g: GameContext, stats: CombatStats, m: MonsterDef): void {
       removeItem(s, id, 1);
       c.cooldowns[key] = effect.cooldownSec;
       s.buffs = s.buffs.filter((b) => b.id !== key);
-      s.buffs.push({ id: key, name: ITEMS[id].name, kind: 'technique', modifiers: effect.modifiers, remainingSec: effect.durationSec });
+      // A shield made for an earlier realm still holds: its flat numbers grow with yours (statGrowth).
+      const modifiers = effect.modifiers.map((x) => ({ key: x.key, value: x.value * statGrowth(x.key, effect.realm ?? 0, s.player.realm) }));
+      s.buffs.push({ id: key, name: ITEMS[id].name, kind: 'technique', modifiers, remainingSec: effect.durationSec });
       g.invalidate();
       addStat(s, 'talismansUsed');
     }
@@ -638,6 +642,7 @@ function onKill(g: GameContext, m: MonsterDef): void {
   const s = g.state;
   g.blow?.({ kind: 'kill', monsterId: m.id });
   killExperience(g, m);
+  gainSupremeMastery(g, !!m.boss);
 
   const c = s.combat!;
   c.enemyHp = 0;
@@ -721,7 +726,7 @@ export function tickCombat(g: GameContext, dt: number): void {
   if (!c || (s.action?.type !== 'combat' && s.action?.type !== 'dungeon')) return;
   const p = s.player;
   const mods = g.mods();
-  const stats = playerStats(s, mods);
+  let stats = playerStats(s, mods);
   const path = PATHS[p.activePath];
   if (s.action.type === 'dungeon') c.dungeonElapsed += dt;
 
@@ -748,6 +753,9 @@ export function tickCombat(g: GameContext, dt: number): void {
     spawn(g, c.nextMonsterId ?? c.monsterId);
   }
   const m = MONSTERS[c.monsterId];
+  // The Dao Domain unfolds when a foe stands before you and it has gathered (systems/domain.ts).
+  if (maybeUnfoldDomain(g)) stats = playerStats(s, g.mods());
+  if (supremeOnFoe(g)) stats = playerStats(s, g.mods());
   const me = playerCombatant(s, stats);
 
   // Formation Combat: ambush each new foe the moment it appears.
@@ -759,6 +767,7 @@ export function tickCombat(g: GameContext, dt: number): void {
     }
   }
 
+  const echo = incarnationEcho(s);
   c.playerAttackTimer -= dt;
   while (c.playerAttackTimer <= 0 && c.enemyHp > 0) {
     c.playerAttackTimer += stats.attackIntervalSec;
@@ -770,9 +779,17 @@ export function tickCombat(g: GameContext, dt: number): void {
     } else {
       g.blow?.({ kind: 'miss', by: 'you' });
     }
+    // An incarnation art: copies of you strike beside the blow (systems/supreme.ts).
+    if (echo && c.enemyHp > 0) {
+      for (let i = 0; i < echo.copies && c.enemyHp > 0; i++) {
+        const e = roll(g, me, monsterCombatant(m, c.effects), echo.share, path.damageType);
+        if (e.hit) applyPlayerHit(g, e.amount, stats);
+      }
+    }
   }
   if (c.enemyHp > 0) tickAllies(g, dt, stats, m);
 
+  const arms = armsChance(s);
   if (c.enemyHp > 0) {
     for (const techId of p.loadout) {
       const t = techId ? TECHNIQUES[techId] : undefined;
@@ -784,7 +801,14 @@ export function tickCombat(g: GameContext, dt: number): void {
       // report "Ready" and cast nothing, for as long as they cared to keep fighting. They still
       // lose the arts, and everything the path grants is still worth MISMATCH_POTENCY.
       if (t.innate && !weaponMatches(s)) continue;
-      if (techniqueReady(g, t, stats)) castTechnique(g, t, stats, m);
+      if (techniqueReady(g, t, stats)) {
+        castTechnique(g, t, stats, m);
+        // An arms art: more hands, and the technique comes again at no cost (systems/supreme.ts).
+        if (arms > 0 && c.enemyHp > 0 && chance(s.rng, arms)) {
+          p.qi += t.qiCost;
+          castTechnique(g, t, stats, m);
+        }
+      }
     }
   }
   if (c.enemyHp > 0) useTalismans(g, stats, m);
@@ -813,6 +837,7 @@ export function tickCombat(g: GameContext, dt: number): void {
       }
       if (p.hp <= 0) {
         // The Widow of the Ash Gate holds the line once (systems/favours.ts); then an Escape Talisman.
+        if (supremeRebirthSaves(g)) return;
         if (turnDefeatAside(g)) return;
         if (!tryEscape(g)) onDefeat(g, m);
         return;
@@ -842,5 +867,46 @@ export function autoHealHolds(g: GameContext, hpShare: number): boolean {
       'warning',
     );
   }
+  return true;
+}
+
+// ── Supreme Inheritance Arts in a fight (systems/supreme.ts) ─────────
+
+/** The vast form every so often, and the seal on a foe as it appears. True when anything changed. */
+function supremeOnFoe(g: GameContext): boolean {
+  const s = g.state;
+  const c = s.combat!;
+  let changed = false;
+  const form = dharmaForm(s);
+  if (form && (c.cooldowns.supremeDharma ?? 0) <= 0) {
+    c.cooldowns.supremeDharma = form.everySec;
+    s.buffs = s.buffs.filter((b) => b.id !== 'supremeDharma');
+    s.buffs.push({ id: 'supremeDharma', name: form.name, kind: 'technique', modifiers: [{ key: 'attackPct', value: form.attackPct }, { key: 'maxHpPct', value: form.maxHpPct }], remainingSec: form.sec });
+    g.invalidate();
+    changed = true;
+  }
+  const seal = supremeSeal(s);
+  if (seal && (c.cooldowns.supremeSeal ?? 0) <= 0) {
+    c.cooldowns.supremeSeal = 25;
+    const e = c.effects;
+    e.suppressPct = Math.min(MAX_SUPPRESSION_PCT, Math.max(e.suppressSec > 0 ? e.suppressPct : 0, seal.suppressPct));
+    e.suppressSec = Math.max(e.suppressSec, seal.sec);
+    e.shredPct = Math.min(75, Math.max(e.shredSec > 0 ? e.shredPct : 0, seal.shredPct));
+    e.shredSec = Math.max(e.shredSec, seal.sec);
+    changed = true;
+  }
+  return changed;
+}
+
+/** A rebirth art turns a fatal blow aside, when it has gathered. */
+function supremeRebirthSaves(g: GameContext): boolean {
+  const s = g.state;
+  const c = s.combat!;
+  const r = supremeRebirth(s);
+  if (!r || (c.cooldowns.supremeRebirth ?? 0) > 0) return false;
+  c.cooldowns.supremeRebirth = r.cooldownSec;
+  s.player.hp = playerStats(s, g.mods()).maxHp * (r.healPct / 100);
+  addStat(s, 'rebirths');
+  g.log('A blow that should have ended you is turned aside, and the body rebuilds itself.', 'warning');
   return true;
 }

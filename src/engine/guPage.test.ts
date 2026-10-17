@@ -43,6 +43,19 @@ describe('Immortal Gu', () => {
 });
 
 describe('hunger', () => {
+  it('says a Gu has gone dormant once, not every in-game day it stays so', () => {
+    const g = game();
+    hold(g, 'moonlightGu');
+    g.state.bank.spirit_grass = 0;
+    g.state.gu.lastFedDay = Math.floor(g.state.time.worldSec / DAY_REAL_SEC);
+    const dormantLines = () => g.state.log.filter((l) => l.text.includes('gone dormant')).length;
+    for (let day = 0; day < 20; day++) {
+      g.state.time.worldSec += DAY_REAL_SEC;
+      tickGu(g);
+    }
+    expect(dormantLines()).toBe(1);
+  });
+
   it('an unfed Gu goes dormant and wakes when fed; it dies only after a whole real day unfed', () => {
     expect(STARVE_DAYS * DAY_REAL_SEC).toBe(24 * 3600);
     const g = game();

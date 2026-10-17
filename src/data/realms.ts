@@ -414,3 +414,25 @@ export const SOUL_STRENGTHS: GradeDef[] = [
 export function gradeForScore(grades: GradeDef[], score: number): GradeDef {
   return grades.find((g) => score >= g.minScore) ?? grades[grades.length - 1];
 }
+
+/**
+ * The flat combat bonuses a realm's own numbers would leave behind, and the stat each follows. A
+ * +70 Qi shield was a great deal at Nascent Soul and nothing four realms later; whatever grants
+ * one by a realm (a treasure, a shield talisman) grows it with yours from there.
+ */
+const GROWS_WITH: Record<string, 'hp' | 'defense' | 'evasion' | 'accuracy'> = {
+  hpRegenFlat: 'hp',
+  qiShieldFlat: 'defense',
+  physiqueFlat: 'defense',
+  soulDefenseFlat: 'defense',
+  evasionFlat: 'evasion',
+  accuracyFlat: 'accuracy',
+};
+
+/** How much a flat bonus made for one realm is worth at another, by the stat it follows. */
+export function statGrowth(key: string, fromRealm: number, toRealm: number): number {
+  const stat = GROWS_WITH[key];
+  if (!stat || toRealm <= fromRealm) return 1;
+  const own = REALMS[fromRealm].stats[stat];
+  return own > 0 ? REALMS[Math.min(REALMS.length - 1, toRealm)].stats[stat] / own : 1;
+}

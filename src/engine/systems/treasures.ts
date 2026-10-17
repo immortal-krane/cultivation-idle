@@ -12,7 +12,7 @@ import {
   type TreasureDef,
 } from '../../data/treasures';
 import { ITEMS } from '../../data/items';
-import { REALMS, realmTitle } from '../../data/realms';
+import { realmTitle, statGrowth } from '../../data/realms';
 import { DAY_REAL_SEC } from '../../data/time';
 import type { BaseElement, Element, Modifier } from '../../data/types';
 import { chance, nextFloat } from '../rng';
@@ -54,26 +54,11 @@ export function effectivePotency(inst: TreasureInstance): number {
 }
 
 /**
- * The flat bonuses that a realm's own numbers would leave behind, and the stat each follows. A
- * treasure's +70 Qi shield was a great deal at Nascent Soul and nothing at all four realms later;
- * these now grow with your realm, keeping the share of it they were worth at the treasure's own.
+ * How much a flat bonus has grown, from the treasure's own realm to yours: a treasure's +70 Qi
+ * shield keeps the share of a realm it was worth at its own (statGrowth, data/realms.ts).
  */
-const GROWS_WITH: Partial<Record<Modifier['key'], 'hp' | 'defense' | 'evasion' | 'accuracy'>> = {
-  hpRegenFlat: 'hp',
-  qiShieldFlat: 'defense',
-  physiqueFlat: 'defense',
-  soulDefenseFlat: 'defense',
-  evasionFlat: 'evasion',
-  accuracyFlat: 'accuracy',
-};
-
-/** How much a flat bonus has grown, from the treasure's own realm to yours. */
 export function realmGrowth(state: GameState | undefined, def: TreasureDef, key: Modifier['key']): number {
-  const stat = GROWS_WITH[key];
-  if (!stat || !state) return 1;
-  const own = REALMS[def.realmReq].stats[stat];
-  const now = REALMS[Math.max(def.realmReq, state.player.realm)].stats[stat];
-  return own > 0 ? now / own : 1;
+  return state ? statGrowth(key, def.realmReq, state.player.realm) : 1;
 }
 
 /** Modifiers scale with devour progress, and the flat ones with your realm. */

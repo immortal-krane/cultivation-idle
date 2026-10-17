@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 48;
+export const SAVE_VERSION = 49;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -960,6 +960,13 @@ export interface GameState {
   codex: CodexState;
   companions: CompanionsState;
   treasures: TreasureState;
+  /** Supreme Inheritance Arts and the Nine Sages (systems/supreme.ts). */
+  supreme: {
+    owned: Record<string, { stage: number; mastery: number }>;
+    belted: string | null;
+    /** Trials under way: the step reached, and when the guardian last turned you away (real ms). */
+    trials: Record<string, { step: number; lastFailAt: number }>;
+  };
   ownSect: OwnSectState;
   auction: AuctionState;
   seclusion: SeclusionState;
@@ -1118,6 +1125,7 @@ export function createInitialState(seed: number, now: number): GameState {
     beasts: { owned: [], nextUid: 1, incubators: Array.from({ length: MAX_INCUBATORS }, () => null), companions: Array.from({ length: MAX_COMPANIONS }, () => null) },
     puppets: { workers: Array.from({ length: MAX_WORKERS }, () => ({ puppet: null, actionId: null, progressSec: 0 })), combat: null },
     divination: { mansions: {}, rerollDate: '' },
+    supreme: { owned: {}, belted: null, trials: {} },
     treasures: {
       owned: [],
       nextUid: 1,

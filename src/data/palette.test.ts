@@ -89,7 +89,9 @@ describe('one palette', () => {
     for (const [name, colors] of ladders) {
       const steps = colors.map((c) => RANK.indexOf(c as (typeof RANK)[number]));
       expect(steps, `${name} uses a colour that is not on the ramp`).not.toContain(-1);
-      const ascending = steps.every((v, i) => i === 0 || v > steps[i - 1]);
+      // A ladder longer than the ramp shares its colours in order, two to a step (the twelve technique
+      // grades); one that fits must rise at every step.
+      const ascending = colors.length > RANK.length ? steps.every((v, i) => i === 0 || v >= steps[i - 1]) && steps[0] < steps[steps.length - 1] : steps.every((v, i) => i === 0 || v > steps[i - 1]);
       expect(ascending, `${name} does not run low to high: ${steps.join(' -> ')}`).toBe(true);
     }
   });

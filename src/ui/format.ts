@@ -94,5 +94,8 @@ const MODIFIER_LABELS: Record<string, [string, 'pct' | 'flat']> = {
 export function describeModifier(key: string, value: number): string {
   const [label, kind] = MODIFIER_LABELS[key] ?? [key, 'flat'];
   const v = Math.round(value * 10) / 10;
-  return `${v >= 0 ? '+' : ''}${v}${kind === 'pct' ? '%' : ''} ${label}`;
+  // A late realm's bonuses run to billions; they read as 285.0K rather than 285000, the way every
+  // other number in the game does.
+  const shown = Math.abs(v) >= 10_000 ? fmt(v) : String(v);
+  return `${v >= 0 ? '+' : ''}${shown}${kind === 'pct' ? '%' : ''} ${label}`;
 }

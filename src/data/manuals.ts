@@ -1,4 +1,4 @@
-import { RANK } from './palette';
+import { CATALOGUE_MANUALS } from './catalogueArts';
 import type { CultivationManualDef } from './types';
 
 const list: CultivationManualDef[] = [
@@ -8,7 +8,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'waterFireDualCanon',
     name: 'Water and Fire Dual Canon',
-    grade: 'profound',
+    grade: 'spiritual',
     element: null,
     elements: ['water', 'fire'],
     cultivationMult: 1.8,
@@ -23,7 +23,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'metalWoodShearArt',
     name: 'Metal and Wood Shearing Art',
-    grade: 'profound',
+    grade: 'spiritual',
     element: null,
     elements: ['metal', 'wood'],
     cultivationMult: 1.8,
@@ -81,7 +81,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'azureWoodScripture',
     name: 'Azure Wood Scripture',
-    grade: 'yellow',
+    grade: 'mortal',
     element: 'wood',
     cultivationMult: 1.3,
     modifiers: [{ key: 'hpRegenFlat', value: 1 }],
@@ -90,7 +90,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'blazingSunArt',
     name: 'Blazing Sun Art',
-    grade: 'yellow',
+    grade: 'mortal',
     element: 'fire',
     cultivationMult: 1.3,
     modifiers: [{ key: 'attackPct', value: 6 }],
@@ -99,7 +99,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'ironMountainCanon',
     name: 'Iron Mountain Canon',
-    grade: 'yellow',
+    grade: 'mortal',
     element: 'earth',
     cultivationMult: 1.2,
     modifiers: [{ key: 'maxHpPct', value: 10 }, { key: 'physiqueFlat', value: 4 }],
@@ -108,7 +108,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'flowingRiverSutra',
     name: 'Flowing River Sutra',
-    grade: 'yellow',
+    grade: 'mortal',
     element: 'water',
     cultivationMult: 1.3,
     modifiers: [{ key: 'qiRegenFlat', value: 1 }, { key: 'evasionFlat', value: 10 }],
@@ -117,7 +117,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'goldenEdgeClassic',
     name: 'Golden Edge Classic',
-    grade: 'yellow',
+    grade: 'mortal',
     element: 'metal',
     cultivationMult: 1.3,
     modifiers: [{ key: 'critChancePct', value: 4 }],
@@ -126,7 +126,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'nineSunsScripture',
     name: 'Nine Suns Scripture',
-    grade: 'profound',
+    grade: 'spiritual',
     element: 'fire',
     cultivationMult: 1.6,
     modifiers: [{ key: 'attackPct', value: 10 }, { key: 'tribulationResistPct', value: 5 }],
@@ -135,7 +135,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'frozenHeartSutra',
     name: 'Frozen Heart Sutra',
-    grade: 'profound',
+    grade: 'spiritual',
     element: 'water',
     cultivationMult: 1.6,
     modifiers: [{ key: 'heartDemonResist', value: 10 }, { key: 'stabilityPct', value: 15 }],
@@ -144,7 +144,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'mountainSeaCanon',
     name: 'Mountain and Sea Canon',
-    grade: 'profound',
+    grade: 'spiritual',
     element: 'earth',
     cultivationMult: 1.5,
     modifiers: [{ key: 'maxHpPct', value: 15 }, { key: 'physiqueFlat', value: 20 }, { key: 'stabilityPct', value: 10 }],
@@ -266,24 +266,14 @@ const list: CultivationManualDef[] = [
   },
 ];
 
+// The owner's catalogue of methods (data/catalogueArts.ts).
+list.push(...CATALOGUE_MANUALS);
+
 export const MANUALS: Record<string, CultivationManualDef> = Object.fromEntries(list.map((m) => [m.id, m]));
 export const MANUAL_LIST = list;
 
 /** Manuals the wandering master offers at character creation. */
 export const STARTER_MANUALS = ['azureWoodScripture', 'blazingSunArt', 'ironMountainCanon', 'flowingRiverSutra', 'goldenEdgeClassic'];
 
-/**
- * Manual grades: the longest ladder in the game, and the one the shared ramp was sized for.
- *
- * It used to run grey, gold, azure, violet, orange, pink-red - a scale you could not read the
- * direction of, because gold sat second from the bottom while orange and pink-red appeared
- * nowhere else in the interface. Now it is RANK, in order. See src/data/palette.ts.
- */
-export const GRADE_INFO = {
-  mortal: { name: 'Mortal', color: RANK[0] },
-  yellow: { name: 'Yellow', color: RANK[1] },
-  profound: { name: 'Profound', color: RANK[2] },
-  earth: { name: 'Earth', color: RANK[3] },
-  heaven: { name: 'Heaven', color: RANK[4] },
-  immortal: { name: 'Immortal', color: RANK[5] },
-} as const;
+// Grades live in data/grades.ts now: one ladder for techniques and manuals alike.
+export { GRADE_INFO } from './grades';

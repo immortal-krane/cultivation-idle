@@ -406,9 +406,9 @@ function SetCard({ set, worn }: { set: EquipSetDef; worn: number }) {
   return (
     <div className="col" style={{ gap: 2, borderTop: '1px solid var(--border)', paddingTop: 6 }}>
       <span className="text-sm">
-        <span className="gold">{set.name} set</span> <span className="faint">· {worn} of 3 worn · {realmTitle(set.realm)}</span>
+        <span className="gold">{set.name} set</span> <span className="faint">· {worn} of 3 worn</span>
       </span>
-      <span className="faint text-xs">{set.theme} A weapon of any style, the robe and the charm of this tier; any grade counts.</span>
+      <span className="faint text-xs detail-2">{set.theme} A weapon of any style, the robe and the charm of this tier; any grade counts.</span>
       <span className={worn >= 2 ? 'jade text-xs' : 'muted text-xs'}>Two pieces: {set.two.map((x) => describeModifier(x.key, x.value)).join(', ')}</span>
       <span className={worn >= 3 ? 'jade text-xs' : 'muted text-xs'}>All three, as well: {set.three.map((x) => describeModifier(x.key, x.value)).join(', ')}</span>
     </div>

@@ -22,6 +22,9 @@ import { SECT_RANKS, SECTS } from '../data/sects';
 import { SKILL_ORDER, SKILLS } from '../data/skills';
 import { STAKES, STELE_TIERS } from '../data/stele';
 import { TITLES, titleTier } from '../data/titles';
+import { GRADE_INFO, GRADE_ORDER } from '../data/grades';
+import { CATALOGUE_MANUALS, catalogueTechniques } from '../data/catalogueArts';
+import { SUPREME_ARTS } from '../data/supremeArts';
 import { IMMORTAL_RANKED, LEAD_KILLS, MAX_LEADS, RANKED_TREASURES, treasureSlots } from '../data/treasures';
 import { EQUIP_SETS } from '../data/equipSets';
 import { BURN_FLOOR_YEARS, LIFE_BURNS } from '../data/lifespan';
@@ -550,6 +553,35 @@ export function CombatGuide() {
           that sees you roars before it comes; under one winding up to strike, a red ring fills, and that is the moment to
           step away.
         </p>
+        <p>
+          <strong>The Dao Domain.</strong> From Spirit Severing, when a foe appears you unfold a domain of the Dao you
+          understand best: you are stronger inside it, and the foe strikes weaker and is easier to wound, for a while, before it
+          gathers again. It deepens with that Dao&rsquo;s level.
+        </p>
+        <p>
+          <strong>Talismans.</strong> The Talismans tab shows every talisman, what it does at your realm, how many you hold,
+          which are on your belt and which are working for you now. A shield talisman made for an early realm still shields
+          later: its numbers grow with yours.
+        </p>
+        <Scroll label="World bosses">
+          <table>
+            <caption>The world bosses, and the realm each comes for</caption>
+            <thead>
+              <tr>
+                <th scope="col">Boss</th>
+                <th scope="col">From</th>
+              </tr>
+            </thead>
+            <tbody>
+              {WORLD_BOSSES.map((b) => (
+                <tr key={b.id}>
+                  <th scope="row">{b.name}</th>
+                  <td>{realmTitle(b.realm)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scroll>
         <Scroll label="Regions">
           <table>
             <caption>The regions you can fight in</caption>
@@ -574,8 +606,47 @@ export function CombatGuide() {
       <PageSection page="techniques">
         <p>
           A technique is what you do in a fight. {TECHNIQUE_SLOTS} go into your loadout at a time; a technique matching your
-          element and your path does more. New ones come from manuals, sects, opportunities and breakthroughs.
+          element and your path does more. Your path teaches two arts at every rank as you climb; the rest come from scrolls.
         </p>
+        <p>
+          <strong>Grades.</strong> Every technique and method is graded on one ladder: {GRADE_ORDER.map((g) => GRADE_INFO[g].name).join(', ')}. A grade
+          is an art&rsquo;s potential; mastery and your realm decide what you can do with it.
+        </p>
+        <p>
+          <strong>Hand-written arts.</strong> {catalogueTechniques().length} arts across the eleven paths, from Mortal to
+          Primordial grade, each a little stronger than the path&rsquo;s own art of its rank, and {CATALOGUE_MANUALS.length} cultivation
+          methods. Their scrolls fall from the bosses of their realm; up to Heaven grade, a sect&rsquo;s Scripture Pavilion teaches
+          them too.
+        </p>
+        <p>
+          <strong>Supreme Inheritance Arts and the Nine Sages.</strong> {SUPREME_ARTS.length} arts that define a whole path, each
+          won through its own trial: a guardian to beat, a question of your Dao Heart or your Dao, and a price. One is held at a
+          time in its own slot, on any path. It begins Fragile and opens stage by stage from fighting with it, each stage also
+          asking for a realm; how many stages it has is its grade&rsquo;s potential.
+        </p>
+        <Scroll label="Inheritances">
+          <table>
+            <caption>The Nine Sages and the Supreme Inheritance Arts</caption>
+            <thead>
+              <tr>
+                <th scope="col">Art</th>
+                <th scope="col">Grade</th>
+                <th scope="col">Trial opens</th>
+                <th scope="col">What it is</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SUPREME_ARTS.map((a) => (
+                <tr key={a.id}>
+                  <th scope="row">{a.name}</th>
+                  <td>{a.sage ? 'Sage' : GRADE_INFO[a.grade].name}</td>
+                  <td>{realmTitle(a.realm)}</td>
+                  <td>{a.text}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scroll>
       </PageSection>
     </>
   );

@@ -1662,3 +1662,11 @@ details > summary { transition: color 0.15s; }
   font-weight: 700;
   color: var(--gold);
 }
+
+/* Two panels side by side where there is room, one above the other where there is not. */
+.beside {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  align-items: start;
+}

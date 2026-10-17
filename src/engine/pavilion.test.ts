@@ -1,3 +1,4 @@
+import { gradeIndex } from '../data/grades';
 import { describe, expect, it } from 'vitest';
 import { MANUAL_LIST } from '../data/manuals';
 import { PAVILION_FLOORS, pavilionRankRequired, pavilionStock, pavilionUpgradeCost } from '../data/pavilion';
@@ -34,9 +35,10 @@ describe('the Scripture Pavilion', () => {
     }
   });
 
-  it('shelves every manual somewhere reachable', () => {
+  it('shelves every manual up to Heaven grade somewhere reachable', () => {
+    // Above Heaven a method is found, not lent (data/catalogueArts.ts): no sect's library holds it.
     const shelved = new Set(pavilionStock().filter((e) => e.kind === 'manual').map((e) => e.id));
-    for (const m of MANUAL_LIST) expect(shelved.has(m.id), `${m.name} is on no floor`).toBe(true);
+    for (const m of MANUAL_LIST.filter((x) => gradeIndex(x.grade) <= gradeIndex('heaven'))) expect(shelved.has(m.id), `${m.name} is on no floor`).toBe(true);
   });
 
   it('puts something new on every floor, so climbing is worth it', () => {
@@ -49,8 +51,8 @@ describe('the Scripture Pavilion', () => {
   it('shelves the rare things high and the common things low', () => {
     const stock = pavilionStock();
     const lowest = (grade: string) => Math.min(...stock.filter((e) => e.grade === grade).map((e) => e.floor));
-    expect(lowest('yellow')).toBeLessThan(lowest('profound'));
-    expect(lowest('profound')).toBeLessThan(lowest('earth'));
+    expect(lowest('mortal')).toBeLessThan(lowest('spiritual'));
+    expect(lowest('spiritual')).toBeLessThan(lowest('earth'));
     expect(lowest('earth')).toBeLessThan(lowest('heaven'));
   });
 

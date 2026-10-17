@@ -21,9 +21,10 @@ import { localDateKey } from './time';
 
 // World bosses. See docs/SPEC.md (M5) §3.
 
+/** The strongest world boss at or below your realm. */
 export function bossForRealm(realm: number): WorldBossDef {
-  const target = Math.max(1, Math.min(4, realm));
-  return WORLD_BOSSES.find((b) => b.realm === target)!;
+  const fitting = WORLD_BOSSES.filter((b) => b.realm <= Math.max(1, realm));
+  return fitting.reduce((best, b) => (b.realm > best.realm ? b : best), fitting[0]);
 }
 
 export function currentWorldBoss(state: GameState): WorldBossDef | null {

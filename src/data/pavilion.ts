@@ -21,17 +21,15 @@ export const PAVILION_FLOORS = 9;
 /** The lowest floor a scripture of each grade is shelved on. */
 const GRADE_FLOOR: Record<string, number> = {
   mortal: 1,
-  yellow: 1,
-  profound: 3,
+  spiritual: 3,
   earth: 5,
   heaven: 7,
 };
 
 /** Roughly what a grade is worth in contribution, before the floor multiplies it. */
 const GRADE_COST: Record<string, number> = {
-  mortal: 120,
-  yellow: 300,
-  profound: 1_200,
+  mortal: 300,
+  spiritual: 1_200,
   earth: 6_000,
   heaven: 30_000,
 };
@@ -95,7 +93,8 @@ export function pavilionStock(): ScriptureEntry[] {
   // the rest: the techniques somebody had to be taught.
   shelve(
     'technique',
-    TECHNIQUE_LIST.filter((t) => !t.innate).map((t) => ({
+    // A sect's library holds up to Heaven grade; what is above that is found, not lent.
+    TECHNIQUE_LIST.filter((t) => !t.innate && t.grade in GRADE_FLOOR).map((t) => ({
       id: t.id,
       name: t.name,
       grade: t.grade as TechniqueGrade,
@@ -105,7 +104,7 @@ export function pavilionStock(): ScriptureEntry[] {
 
   shelve(
     'manual',
-    MANUAL_LIST.map((m) => ({ id: m.id, name: m.name, grade: m.grade, description: m.description })),
+    MANUAL_LIST.filter((m) => m.grade in GRADE_FLOOR).map((m) => ({ id: m.id, name: m.name, grade: m.grade, description: m.description })),
   );
 
   return out.sort((a, b) => a.floor - b.floor || a.cost - b.cost || a.name.localeCompare(b.name));

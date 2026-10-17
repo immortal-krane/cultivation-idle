@@ -180,7 +180,8 @@ export type ToolKind = 'furnace' | 'hammer' | 'flame';
 export interface TalismanEffect {
   combat?:
     | { kind: 'attack'; mult: number; damageType: DamageType; cooldownSec: number }
-    | { kind: 'shield'; modifiers: Modifier[]; durationSec: number; hpBelowPct: number; cooldownSec: number }
+    /** `realm` is the realm it is made for: its flat numbers grow from there with yours. */
+    | { kind: 'shield'; modifiers: Modifier[]; durationSec: number; hpBelowPct: number; cooldownSec: number; realm?: number }
     | { kind: 'escape' };
   buff?: { id: string; name: string; modifiers: Modifier[]; durationSec: number };
 }
@@ -267,7 +268,8 @@ export type PathId =
 /** The seven martial paths, in the order they are offered at creation. */
 export const MARTIAL_PATHS = ['jian', 'dao', 'qiang', 'gun', 'bian', 'shan', 'quan'] as const;
 export type MartialPathId = (typeof MARTIAL_PATHS)[number];
-export type TechniqueGrade = 'mortal' | 'yellow' | 'profound' | 'earth' | 'heaven' | 'immortal';
+/** The owner's grade ladder, lowest to highest (data/grades.ts). */
+export type TechniqueGrade = 'mortal' | 'spiritual' | 'earth' | 'heaven' | 'king' | 'emperor' | 'saint' | 'immortal' | 'divine' | 'primordial' | 'chaos' | 'transcendent';
 
 export interface PathDef {
   id: PathId;

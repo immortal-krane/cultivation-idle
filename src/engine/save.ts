@@ -42,6 +42,11 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 48 -> 49: Supreme Inheritance Arts and the Nine Sages. Nobody holds one yet.
+  48: (raw) => {
+    raw.supreme ??= { owned: {}, belted: null, trials: {} };
+    return raw;
+  },
   // 47 -> 48: the Opportunities pass: a record of encounters met, encounters that come back, and
   // treasures that remember where a lead pointed. Nothing met is known yet, so the record starts
   // empty; it fills from here.

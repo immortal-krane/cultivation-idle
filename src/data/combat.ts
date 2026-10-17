@@ -1,6 +1,7 @@
 import { BEAST_SPECIES } from './beasts';
 import { highRealmMonsters, highRealmRegions } from './highRealms';
 import { ladderTechniques } from './techniqueLadder';
+import { addCatalogueDrops, catalogueTechniques } from './catalogueArts';
 import type { LootEntry, MonsterDef, PathDef, PathId, RegionDef, TechniqueDef } from './types';
 
 export const PATHS: Record<PathId, PathDef> = {
@@ -252,17 +253,17 @@ export const MASTERY_COOLDOWN_PER_TIER = 0.05;
 const techniques: TechniqueDef[] = [
   // Sword
   {
-    id: 'cloudPiercingThrust', path: 'jian', name: 'Cloud-Piercing Thrust', grade: 'yellow', pathLevel: 1,
+    id: 'cloudPiercingThrust', path: 'jian', name: 'Cloud-Piercing Thrust', grade: 'mortal', pathLevel: 1,
     cooldownSec: 6, qiCost: 5, damageMult: 1.5, resourceGain: 1,
     description: 'A thrust that parts the clouds. 150% damage, +1 Sword Intent.',
   },
   {
-    id: 'swordQiCrescent', path: 'jian', name: 'Sword Qi Crescent', grade: 'profound', pathLevel: 10,
+    id: 'swordQiCrescent', path: 'jian', name: 'Sword Qi Crescent', grade: 'spiritual', pathLevel: 10,
     cooldownSec: 10, qiCost: 12, resourceCost: 3, damageMult: 3, damageType: 'qi',
     description: 'Consumes 3 Sword Intent to launch a crescent of sword qi. 300% qi damage.',
   },
   {
-    id: 'flowingWaterSword', path: 'jian', name: 'Flowing Water Sword', grade: 'profound', pathLevel: 18,
+    id: 'flowingWaterSword', path: 'jian', name: 'Flowing Water Sword', grade: 'spiritual', pathLevel: 18,
     cooldownSec: 20, qiCost: 10,
     buff: { id: 'flowingWater', name: 'Flowing Water', durationSec: 8, modifiers: [{ key: 'evasionFlat', value: 80 }, { key: 'attackSpeedPct', value: 20 }] },
     description: 'The blade moves like water. +80 evasion and +20% attack speed for 8s.',
@@ -274,18 +275,18 @@ const techniques: TechniqueDef[] = [
   },
   // Body
   {
-    id: 'ironFist', path: 'quan', name: 'Iron Fist of the Mountain', grade: 'yellow', pathLevel: 1,
+    id: 'ironFist', path: 'quan', name: 'Iron Fist of the Mountain', grade: 'mortal', pathLevel: 1,
     cooldownSec: 5, qiCost: 0, damageMult: 1.5, stunSec: 0.8,
     description: 'A punch with the weight of a mountain. 150% damage and a brief stun.',
   },
   {
-    id: 'bronzeSkin', path: 'quan', name: 'Bronze Skin Tempering', grade: 'yellow', pathLevel: 8,
+    id: 'bronzeSkin', path: 'quan', name: 'Bronze Skin Tempering', grade: 'mortal', pathLevel: 8,
     cooldownSec: 25, qiCost: 0, resourceCost: 20,
     buff: { id: 'bronzeSkin', name: 'Bronze Skin', durationSec: 15, modifiers: [{ key: 'physiqueFlat', value: 25 }, { key: 'hpRegenFlat', value: 3 }] },
     description: 'Spend 20 Blood Qi: +25 physique and +3 HP/s for 15s.',
   },
   {
-    id: 'bloodQiSurge', path: 'quan', name: 'Blood Qi Surge', grade: 'profound', pathLevel: 15,
+    id: 'bloodQiSurge', path: 'quan', name: 'Blood Qi Surge', grade: 'spiritual', pathLevel: 15,
     cooldownSec: 18, qiCost: 0, hpCostPct: 12,
     buff: { id: 'bloodSurge', name: 'Blood Qi Surge', durationSec: 6, modifiers: [{ key: 'attackPct', value: 50 }, { key: 'lifestealPct', value: 10 }] },
     description: 'Burn 12% of max HP: +50% attack and 10% lifesteal for 6s.',
@@ -298,17 +299,17 @@ const techniques: TechniqueDef[] = [
   },
   // Soul
   {
-    id: 'soulNeedle', path: 'soul', name: 'Soul Needle', grade: 'yellow', pathLevel: 1,
+    id: 'soulNeedle', path: 'soul', name: 'Soul Needle', grade: 'mortal', pathLevel: 1,
     cooldownSec: 5, qiCost: 0, resourceCost: 20, damageMult: 1.6, suppress: { pct: 15, sec: 4 },
     description: '20 Soul Energy: a needle of will, 160% soul damage and 15% suppression for 4s.',
   },
   {
-    id: 'mindShatter', path: 'soul', name: 'Mind Shatter', grade: 'profound', pathLevel: 12,
+    id: 'mindShatter', path: 'soul', name: 'Mind Shatter', grade: 'spiritual', pathLevel: 12,
     cooldownSec: 14, qiCost: 0, resourceCost: 40, damageMult: 2.4, stunSec: 1.5,
     description: '40 Soul Energy: 240% soul damage and a 1.5s stun.',
   },
   {
-    id: 'soulWard', path: 'soul', name: 'Soul Ward', grade: 'profound', pathLevel: 20,
+    id: 'soulWard', path: 'soul', name: 'Soul Ward', grade: 'spiritual', pathLevel: 20,
     cooldownSec: 25, qiCost: 0, resourceCost: 30,
     buff: { id: 'soulWard', name: 'Soul Ward', durationSec: 8, modifiers: [{ key: 'soulDefenseFlat', value: 60 }, { key: 'evasionFlat', value: 60 }] },
     description: '30 Soul Energy: +60 soul defense and +60 evasion for 8s.',
@@ -320,27 +321,27 @@ const techniques: TechniqueDef[] = [
   },
   // Five Elements Spellcraft
   {
-    id: 'fireBolt', path: 'spell', name: 'Fire Bolt', grade: 'yellow', pathLevel: 1, element: 'fire',
+    id: 'fireBolt', path: 'spell', name: 'Fire Bolt', grade: 'mortal', pathLevel: 1, element: 'fire',
     cooldownSec: 4, qiCost: 6, damageMult: 1.5,
     description: 'Fire. 150% qi damage.',
   },
   {
-    id: 'earthSpike', path: 'spell', name: 'Earth Spike', grade: 'yellow', pathLevel: 6, element: 'earth',
+    id: 'earthSpike', path: 'spell', name: 'Earth Spike', grade: 'mortal', pathLevel: 6, element: 'earth',
     cooldownSec: 5, qiCost: 8, damageMult: 1.7, stunSec: 0.5,
     description: 'Earth. 170% qi damage and a brief stun. Follows Fire.',
   },
   {
-    id: 'metalBlades', path: 'spell', name: 'Golden Blade Storm', grade: 'profound', pathLevel: 12, element: 'metal',
+    id: 'metalBlades', path: 'spell', name: 'Golden Blade Storm', grade: 'spiritual', pathLevel: 12, element: 'metal',
     cooldownSec: 6, qiCost: 12, damageMult: 2,
     description: 'Metal. 200% qi damage. Follows Earth.',
   },
   {
-    id: 'tidalWave', path: 'spell', name: 'Tidal Wave', grade: 'profound', pathLevel: 18, element: 'water',
+    id: 'tidalWave', path: 'spell', name: 'Tidal Wave', grade: 'spiritual', pathLevel: 18, element: 'water',
     cooldownSec: 8, qiCost: 18, damageMult: 2.4,
     description: 'Water. 240% qi damage. Follows Metal.',
   },
   {
-    id: 'verdantStorm', path: 'spell', name: 'Verdant Storm', grade: 'profound', pathLevel: 26, element: 'wood',
+    id: 'verdantStorm', path: 'spell', name: 'Verdant Storm', grade: 'spiritual', pathLevel: 26, element: 'wood',
     cooldownSec: 10, qiCost: 24, damageMult: 2.8, dot: { mult: 0.4, sec: 4 },
     description: 'Wood. 280% qi damage plus thorns for 40% attack per second for 4s. Follows Water, feeds Fire.',
   },
@@ -351,17 +352,17 @@ const techniques: TechniqueDef[] = [
   },
   // Poison & Gu
   {
-    id: 'venomPalm', path: 'poison', name: 'Venom Palm', grade: 'yellow', pathLevel: 1,
+    id: 'venomPalm', path: 'poison', name: 'Venom Palm', grade: 'mortal', pathLevel: 1,
     cooldownSec: 5, qiCost: 5, damageMult: 1.2, venomStacks: 3,
     description: '120% qi damage and 3 venom stacks.',
   },
   {
-    id: 'miasmaCloud', path: 'poison', name: 'Miasma Cloud', grade: 'profound', pathLevel: 10,
+    id: 'miasmaCloud', path: 'poison', name: 'Miasma Cloud', grade: 'spiritual', pathLevel: 10,
     cooldownSec: 15, qiCost: 14, venomStacks: 6, cannotMiss: true, damageMult: 0.5,
     description: 'An unavoidable cloud: 50% qi damage and 6 venom stacks.',
   },
   {
-    id: 'corrosiveGu', path: 'poison', name: 'Corrosive Gu', grade: 'profound', pathLevel: 18,
+    id: 'corrosiveGu', path: 'poison', name: 'Corrosive Gu', grade: 'spiritual', pathLevel: 18,
     cooldownSec: 12, qiCost: 12, damageMult: 1, venomStacks: 2, shred: { pct: 30, sec: 8 },
     description: 'A gu worm eats through armour: 100% damage, 2 venom and −30% enemy defense for 8s.',
   },
@@ -384,17 +385,17 @@ const techniques: TechniqueDef[] = [
   // for that with roughly eleven hundred array flags an hour, a resupply treadmill no other path
   // runs and one the damage figures do not capture at all.
   {
-    id: 'trappingArray', path: 'formation', name: 'Trapping Array', grade: 'yellow', pathLevel: 1,
+    id: 'trappingArray', path: 'formation', name: 'Trapping Array', grade: 'mortal', pathLevel: 1,
     cooldownSec: 8, qiCost: 0, resourceCost: 1, flagCost: { itemId: 'array_flag', qty: 1 }, dot: { mult: 0.5, sec: 6 }, stunSec: 1, cannotMiss: true,
     description: '1 charge + 1 Array Flag: traps the foe (1s stun) in an array dealing 50% attack per second for 6s.',
   },
   {
-    id: 'swordQiArray', path: 'formation', name: 'Sword Qi Array', grade: 'profound', pathLevel: 12,
+    id: 'swordQiArray', path: 'formation', name: 'Sword Qi Array', grade: 'spiritual', pathLevel: 12,
     cooldownSec: 15, qiCost: 0, resourceCost: 2, flagCost: { itemId: 'array_flag', qty: 2 }, damageMult: 2.5, bossMult: 1.3, cannotMiss: true,
     description: '2 charges + 2 Array Flags: 250% damage (×1.5 against bosses). Cannot miss.',
   },
   {
-    id: 'heavenLockingArray', path: 'formation', name: 'Heaven-Locking Array', grade: 'profound', pathLevel: 22,
+    id: 'heavenLockingArray', path: 'formation', name: 'Heaven-Locking Array', grade: 'spiritual', pathLevel: 22,
     cooldownSec: 25, qiCost: 0, resourceCost: 2, flagCost: { itemId: 'jade_array_flag', qty: 1 }, stunSec: 2, suppress: { pct: 40, sec: 6 }, cannotMiss: true,
     description: '2 charges + 1 Jade Array Flag: 2s stun and 40% suppression for 6s.',
   },
@@ -409,26 +410,26 @@ const techniques: TechniqueDef[] = [
 // The weapon arts. Each martial path is a weapon style, so these are simply its techniques;
 // they were written for M16 and moved here when the two systems became one.
 techniques.push(
-  { id: 'art_threading_needle', path: 'jian', innate: true, name: 'Threading the Needle', grade: 'yellow', pathLevel: 5, cooldownSec: 9, qiCost: 18, damageMult: 2.2, description: 'One thrust, placed where the armour is not.' },
-  { id: 'art_plum_blossom', path: 'jian', innate: true, name: 'Plum Blossom Sword', grade: 'profound', pathLevel: 20, cooldownSec: 16, qiCost: 42, damageMult: 1.1, hits: 5, description: 'Five points, scattered like blossom and landing like hail.' },
+  { id: 'art_threading_needle', path: 'jian', innate: true, name: 'Threading the Needle', grade: 'mortal', pathLevel: 5, cooldownSec: 9, qiCost: 18, damageMult: 2.2, description: 'One thrust, placed where the armour is not.' },
+  { id: 'art_plum_blossom', path: 'jian', innate: true, name: 'Plum Blossom Sword', grade: 'spiritual', pathLevel: 20, cooldownSec: 16, qiCost: 42, damageMult: 1.1, hits: 5, description: 'Five points, scattered like blossom and landing like hail.' },
   { id: 'art_sword_heart', path: 'jian', innate: true, name: 'Sword Heart Unclouded', grade: 'earth', pathLevel: 40, cooldownSec: 45, qiCost: 90, buff: { id: 'sword_heart', name: 'Sword Heart Unclouded', modifiers: [ { key: 'critChancePct', value: 25 }, { key: 'accuracyFlat', value: 200 }, ], durationSec: 18 }, description: 'For eighteen breaths you do not miss, because you have stopped trying to.' },
-  { id: 'art_mountain_splitting', path: 'dao', innate: true, name: 'Mountain-Splitting Cut', grade: 'yellow', pathLevel: 1, cooldownSec: 11, qiCost: 22, damageMult: 2.6, description: 'Everything you have, brought down in one line.' },
-  { id: 'art_wind_chasing', path: 'dao', innate: true, name: 'Wind-Chasing Blade', grade: 'profound', pathLevel: 20, cooldownSec: 15, qiCost: 38, damageMult: 1.5, hits: 3, description: 'Three cuts that are really one cut you did not finish.' },
+  { id: 'art_mountain_splitting', path: 'dao', innate: true, name: 'Mountain-Splitting Cut', grade: 'mortal', pathLevel: 1, cooldownSec: 11, qiCost: 22, damageMult: 2.6, description: 'Everything you have, brought down in one line.' },
+  { id: 'art_wind_chasing', path: 'dao', innate: true, name: 'Wind-Chasing Blade', grade: 'spiritual', pathLevel: 20, cooldownSec: 15, qiCost: 38, damageMult: 1.5, hits: 3, description: 'Three cuts that are really one cut you did not finish.' },
   { id: 'art_blood_drinking', path: 'dao', innate: true, name: 'Blood-Drinking Stance', grade: 'earth', pathLevel: 40, cooldownSec: 40, qiCost: 80, buff: { id: 'blood_drinking', name: 'Blood-Drinking Stance', modifiers: [ { key: 'lifestealPct', value: 22 }, { key: 'attackPct', value: 18 }, ], durationSec: 20 }, description: 'The saber takes its share, and gives some of it back to you.' },
-  { id: 'art_coiling_dragon', path: 'qiang', innate: true, name: 'Coiling Dragon Thrust', grade: 'yellow', pathLevel: 1, cooldownSec: 10, qiCost: 20, damageMult: 2.4, description: 'The shaft turns as it goes in, and the wound turns with it.' },
-  { id: 'art_hundred_birds', path: 'qiang', innate: true, name: 'Hundred Birds Facing Phoenix', grade: 'profound', pathLevel: 20, cooldownSec: 18, qiCost: 46, damageMult: 0.9, hits: 6, description: 'Six thrusts too fast to count, which is the point of the name.' },
+  { id: 'art_coiling_dragon', path: 'qiang', innate: true, name: 'Coiling Dragon Thrust', grade: 'mortal', pathLevel: 1, cooldownSec: 10, qiCost: 20, damageMult: 2.4, description: 'The shaft turns as it goes in, and the wound turns with it.' },
+  { id: 'art_hundred_birds', path: 'qiang', innate: true, name: 'Hundred Birds Facing Phoenix', grade: 'spiritual', pathLevel: 20, cooldownSec: 18, qiCost: 46, damageMult: 0.9, hits: 6, description: 'Six thrusts too fast to count, which is the point of the name.' },
   { id: 'art_halting_spear', path: 'qiang', innate: true, name: 'The Spear That Halts', grade: 'earth', pathLevel: 40, cooldownSec: 34, qiCost: 70, damageMult: 1.8, stunSec: 3, description: 'They walked onto it. Now they are not walking.' },
-  { id: 'art_sweeping_thousand', path: 'gun', innate: true, name: 'Sweeping a Thousand Armies', grade: 'yellow', pathLevel: 1, cooldownSec: 12, qiCost: 20, damageMult: 1.9, stunSec: 1.5, description: 'Low, fast, and it takes the legs.' },
-  { id: 'art_iron_gate', path: 'gun', innate: true, name: 'Iron Gate Stance', grade: 'profound', pathLevel: 20, cooldownSec: 30, qiCost: 40, buff: { id: 'iron_gate', name: 'Iron Gate Stance', modifiers: [ { key: 'qiShieldFlat', value: 120 }, { key: 'physiqueFlat', value: 60 }, ], durationSec: 22 }, description: 'Nothing gets past. That is the entire technique.' },
+  { id: 'art_sweeping_thousand', path: 'gun', innate: true, name: 'Sweeping a Thousand Armies', grade: 'mortal', pathLevel: 1, cooldownSec: 12, qiCost: 20, damageMult: 1.9, stunSec: 1.5, description: 'Low, fast, and it takes the legs.' },
+  { id: 'art_iron_gate', path: 'gun', innate: true, name: 'Iron Gate Stance', grade: 'spiritual', pathLevel: 20, cooldownSec: 30, qiCost: 40, buff: { id: 'iron_gate', name: 'Iron Gate Stance', modifiers: [ { key: 'qiShieldFlat', value: 120 }, { key: 'physiqueFlat', value: 60 }, ], durationSec: 22 }, description: 'Nothing gets past. That is the entire technique.' },
   { id: 'art_monkey_king', path: 'gun', innate: true, name: 'As-You-Will Cudgel', grade: 'earth', pathLevel: 40, cooldownSec: 38, qiCost: 85, damageMult: 2.0, hits: 3, description: 'The staff is as long as you need it to be, for as long as you need that.' },
-  { id: 'art_nine_section', path: 'bian', innate: true, name: 'Nine-Section Lash', grade: 'yellow', pathLevel: 1, cooldownSec: 10, qiCost: 19, damageMult: 1.2, hits: 4, description: 'Four impacts from one throw, none of them where they were looking.' },
-  { id: 'art_binding_chain', path: 'bian', innate: true, name: 'Binding the Limbs', grade: 'profound', pathLevel: 20, cooldownSec: 22, qiCost: 44, damageMult: 1.3, stunSec: 2.5, description: 'It wraps. Then it pulls. Then they are somewhere they did not choose.' },
+  { id: 'art_nine_section', path: 'bian', innate: true, name: 'Nine-Section Lash', grade: 'mortal', pathLevel: 1, cooldownSec: 10, qiCost: 19, damageMult: 1.2, hits: 4, description: 'Four impacts from one throw, none of them where they were looking.' },
+  { id: 'art_binding_chain', path: 'bian', innate: true, name: 'Binding the Limbs', grade: 'spiritual', pathLevel: 20, cooldownSec: 22, qiCost: 44, damageMult: 1.3, stunSec: 2.5, description: 'It wraps. Then it pulls. Then they are somewhere they did not choose.' },
   { id: 'art_serpent_storm', path: 'bian', innate: true, name: 'Serpent Storm', grade: 'earth', pathLevel: 40, cooldownSec: 36, qiCost: 88, damageMult: 1.0, hits: 9, description: 'Nine sections, nine strikes, and no straight line among them.' },
-  { id: 'art_scattering_petals', path: 'shan', innate: true, name: 'Scattering Petals', grade: 'yellow', pathLevel: 1, cooldownSec: 9, qiCost: 21, damageMult: 1.4, hits: 3, description: 'Opened once, and the air does the rest.' },
-  { id: 'art_folding_mountain', path: 'shan', innate: true, name: 'Folding the Mountain Away', grade: 'profound', pathLevel: 20, cooldownSec: 26, qiCost: 48, buff: { id: 'folding_mountain', name: 'Folding the Mountain Away', modifiers: [ { key: 'evasionFlat', value: 180 }, { key: 'qiRegenFlat', value: 8 }, ], durationSec: 16 }, description: 'You are still standing there. You are simply not where the blow is going.' },
+  { id: 'art_scattering_petals', path: 'shan', innate: true, name: 'Scattering Petals', grade: 'mortal', pathLevel: 1, cooldownSec: 9, qiCost: 21, damageMult: 1.4, hits: 3, description: 'Opened once, and the air does the rest.' },
+  { id: 'art_folding_mountain', path: 'shan', innate: true, name: 'Folding the Mountain Away', grade: 'spiritual', pathLevel: 20, cooldownSec: 26, qiCost: 48, buff: { id: 'folding_mountain', name: 'Folding the Mountain Away', modifiers: [ { key: 'evasionFlat', value: 180 }, { key: 'qiRegenFlat', value: 8 }, ], durationSec: 16 }, description: 'You are still standing there. You are simply not where the blow is going.' },
   { id: 'art_white_crane', path: 'shan', innate: true, name: 'White Crane Cools the Blood', grade: 'earth', pathLevel: 40, cooldownSec: 44, qiCost: 76, healPctMaxHp: 32, description: 'A fan is for breathing. Everyone forgets that until they need it.' },
-  { id: 'art_cannon_fist', path: 'quan', innate: true, name: 'Cannon Fist', grade: 'yellow', pathLevel: 5, cooldownSec: 8, qiCost: 16, damageMult: 2.3, description: 'Hip, shoulder, knuckle, in that order, all at once.' },
-  { id: 'art_iron_mountain', path: 'quan', innate: true, name: 'Iron Mountain Lean', grade: 'profound', pathLevel: 20, cooldownSec: 20, qiCost: 36, damageMult: 1.7, stunSec: 2, description: 'No fist at all. You simply arrive where they were standing.' },
+  { id: 'art_cannon_fist', path: 'quan', innate: true, name: 'Cannon Fist', grade: 'mortal', pathLevel: 5, cooldownSec: 8, qiCost: 16, damageMult: 2.3, description: 'Hip, shoulder, knuckle, in that order, all at once.' },
+  { id: 'art_iron_mountain', path: 'quan', innate: true, name: 'Iron Mountain Lean', grade: 'spiritual', pathLevel: 20, cooldownSec: 20, qiCost: 36, damageMult: 1.7, stunSec: 2, description: 'No fist at all. You simply arrive where they were standing.' },
   { id: 'art_hundred_step', path: 'quan', innate: true, name: 'Hundred-Step Divine Fist', grade: 'earth', pathLevel: 40, cooldownSec: 42, qiCost: 95, damageMult: 2.2, hits: 3, description: 'The strike lands at a hundred paces. Nobody has explained how.' },
 );
 
@@ -441,6 +442,8 @@ techniques.push(
 // afterwards silently omits everything added later. That has already cost this project one blank
 // screen, when the weapon arts were pushed after TECHNIQUES was frozen.
 techniques.push(...ladderTechniques());
+// The owner's catalogue: hand-written arts for every path's later ranks (data/catalogueArts.ts).
+techniques.push(...catalogueTechniques());
 
 export const TECHNIQUES: Record<string, TechniqueDef> = Object.fromEntries(techniques.map((t) => [t.id, t]));
 
@@ -744,6 +747,8 @@ for (const m of highMonsters) m.loot.push(...(EXTRA_LOOT[m.id] ?? []));
 monsters.push(...highMonsters);
 
 export const MONSTERS: Record<string, MonsterDef> = Object.fromEntries(monsters.map((m) => [m.id, m]));
+// Their scrolls fall from the bosses of their realm.
+addCatalogueDrops(MONSTERS);
 
 const baseRegions: RegionDef[] = [
   {

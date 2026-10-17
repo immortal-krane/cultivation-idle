@@ -27,6 +27,7 @@ import { dismissOpportunity, expireOpportunities, resolveOpportunity, tickOpport
 import { abandonBody, attemptTrial, beginForging, canTemper, focusOwnBody, fuseBodies, setNextBody, tickTempering } from './systems/physique';
 import { attemptAscent, chooseAscent, CORE_BODY } from './systems/ascent';
 import { buyTreasureLead, dropTreasureLead } from './systems/treasureLeads';
+import { attemptTrial as attemptSupremeTrialStep, beltSupremeArt, type TrialResult } from './systems/supreme';
 import { eatUntilFull, equipItem, readManual, rememberGear, sellItem, setTalismanSlot, unequipSlot, useItem, wearPathGear } from './systems/inventory';
 import type { FireMode } from '../data/crafting';
 import type { ToolKind } from '../data/types';
@@ -1455,6 +1456,18 @@ export class Game implements GameContext {
     const ok = refineNascent(this, element);
     this.commit();
     return ok;
+  }
+
+  /** Attempt the current step of a Supreme Inheritance Art's trial. */
+  attemptSupremeTrial(id: string): TrialResult {
+    const r = attemptSupremeTrialStep(this, id);
+    this.commit();
+    return r;
+  }
+
+  beltSupreme(id: string | null): void {
+    beltSupremeArt(this, id);
+    this.commit();
   }
 
   /** Buy a rumour of a treasure, to be followed by hunting where it points. */

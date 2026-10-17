@@ -211,7 +211,9 @@ export function tickGu(ctx: GameContext): void {
           s.gu.held = s.gu.held.filter((g) => g.uid !== inst.uid);
           s.gu.starved++;
           report.died.push(def.name);
-        } else if (!report.starving.includes(def.name)) {
+        } else if (inst.hungryDays === 1 && !report.starving.includes(def.name)) {
+          // Said once, when it first goes dormant. Every in-game day after was the same line again,
+          // every four minutes for a real day, until the Chronicle held nothing else.
           report.starving.push(def.name);
         }
       }

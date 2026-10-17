@@ -4,7 +4,11 @@ import { elementArt, pathArt } from '../art/gameArt';
 import { ITEMS } from '../../data/items';
 import { MANUAL_LIST } from '../../data/manuals';
 import { howToAwaken, howToLearn } from '../../data/techniqueSources';
-import { REALMS } from '../../data/realms';
+import { REALMS, realmTitle } from '../../data/realms';
+import { potentialOf, SUPREME_ARTS, SUPREME_BY_ID, supremePassive, TRIAL_STEPS, type SupremeArtDef } from '../../data/supremeArts';
+import { beltedSupreme, guardianOdds, nextStageNeeds, stageName, supremeEffectLine, trialBlocker, trialPrice, trialQuestion, trialStep } from '../../engine/systems/supreme';
+import { domainFor, DOMAIN_COOLDOWN_SEC, DOMAIN_REALM } from '../../engine/systems/domain';
+import { useState } from 'react';
 import { ELEMENT_INFO } from '../../data/roots';
 import type { PathId, TechniqueDef } from '../../data/types';
 import { pathLevel } from '../../engine/modifiers';
@@ -16,7 +20,7 @@ import { isPathAwakened, masteryCooldownMult, masteryCostMult, masteryEffectMult
 import { manualCompatibility } from '../../engine/systems/cultivation';
 import { levelProgress } from '../../engine/xp';
 import { Bar, ElementTag, GradeTag, ModifierList, PageHeader } from '../components';
-import { describeModifier, pct } from '../format';
+import { describeModifier, fmt, pct } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
 import './cultivation.css';
@@ -41,6 +45,11 @@ export function TechniquesPage() {
       <div className="section-title">Technique Loadout</div>
       {mismatch && <WeaponWarning mismatch={mismatch} />}
       <LoadoutPanel />
+
+      <div className="beside mb-4">
+        <SupremeSlot />
+        <DomainPanel />
+      </div>
 
       <div className="section-title">What {PATHS[p.activePath].name} Knows</div>
       <div className="muted text-sm mb-3">
@@ -89,6 +98,8 @@ export function TechniquesPage() {
           );
         })}
       </details>
+
+      <Inheritances />
 
       <div className="section-title">Cultivation Manuals</div>
       <div className="muted text-sm" style={{ marginBottom: 10 }}>
@@ -214,7 +225,7 @@ function LoadoutPanel() {
       <div className="muted text-sm mb-3">
         Techniques cast in slot order, top first, whenever they are off cooldown and you can pay for them. Every cast
         deepens mastery.
-        {p.activePath === 'spell' && ' Order spells along the generating cycle — Wood → Fire → Earth → Metal → Water — to chain them.'}
+        {p.activePath === 'spell' && ' Order spells along the generating cycle (Wood, Fire, Earth, Metal, Water) to chain them.'}
       </div>
 
       <div className="grid">
@@ -286,7 +297,7 @@ function LoadoutPanel() {
         <Ledger label="Qi" income={econ.qiIncomePerMin} demand={econ.qiDemandPerMin} />
         <div className="faint text-xs">
           {over
-            ? 'The belt wants more than the path brings in, so whatever sits lowest will go hungry. That can be the right trade — a cheap opener firing constantly may beat a finisher that never lands — but it should be a choice.'
+            ? 'The belt wants more than the path brings in, so whatever sits lowest will go hungry. That can be the right trade: a cheap opener firing constantly may beat a finisher that never lands. But it should be a choice.'
             : 'The path earns more than the belt spends, so every slot can pay its way.'}
         </div>
       </div>
@@ -359,6 +370,177 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
               </button>
             ))}
         </>
+      )}
+    </div>
+  );
+}
+
+// ── Supreme Inheritance Arts and the Nine Sages (systems/supreme.ts) ─────────
+
+/** The slot for a Supreme Inheritance Art, held on any path. */
+function SupremeSlot() {
+  const game = useGame();
+  const s = game.state;
+  const owned = Object.keys(s.supreme.owned).filter((id) => SUPREME_BY_ID[id]);
+  if (!owned.length) return null;
+  const b = beltedSupreme(s);
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <div className="spread wrap">
+        <strong>Supreme Inheritance Art</strong>
+        <select aria-label="Supreme Inheritance Art" value={s.supreme.belted ?? ''} onChange={(e) => game.beltSupreme(e.target.value || null)} style={{ maxWidth: '100%' }}>
+          <option value="">· Empty ·</option>
+          {owned.map((id) => (
+            <option key={id} value={id}>
+              {SUPREME_BY_ID[id].name} ({stageName(s.supreme.owned[id].stage)})
+            </option>
+          ))}
+        </select>
+      </div>
+      {b ? (
+        <>
+          <span className="muted text-sm">{supremeEffectLine(s, b.def, b.stage)}</span>
+          <ModifierList modifiers={supremePassive(b.def, b.stage)} />
+          <StageProgress id={b.def.id} />
+        </>
+      ) : (
+        <span className="faint text-sm">Hold one here, on whatever path you walk. It grows only while it is held.</span>
+      )}
+    </section>
+  );
+}
+
+/** Mastery toward the next stage, and the realm it asks for. */
+function StageProgress({ id }: { id: string }) {
+  const game = useGame();
+  const s = game.state;
+  const own = s.supreme.owned[id];
+  const next = nextStageNeeds(s, id);
+  if (!own) return null;
+  if (!next) return <span className="gold text-xs">{stageName(own.stage)}: the last of its stages.</span>;
+  return (
+    <div className="col" style={{ gap: 2 }}>
+      <Bar tall value={Math.min(own.mastery, next.mastery)} max={next.mastery} label={`${fmt(Math.min(own.mastery, next.mastery), 0)} / ${fmt(next.mastery, 0)} to ${stageName(next.stage)}`} />
+      {s.player.realm >= next.realm ? (
+        <span className="faint text-xs detail-2">Mastery grows with every foe that falls while it is held; a boss counts for ten.</span>
+      ) : (
+        <span className="warning-text text-xs">{stageName(next.stage)} also asks for {realmTitle(next.realm)}.</span>
+      )}
+    </div>
+  );
+}
+
+/** The Dao Domain, explained where the arts are (systems/domain.ts). */
+function DomainPanel() {
+  const game = useGame();
+  const d = domainFor(game.state);
+  if (game.state.player.realm < DOMAIN_REALM) return null;
+  return (
+    <section className={`panel col ${d ? '' : 'detail-2'}`} style={{ gap: 4 }}>
+      <strong>Dao Domain{d ? `: ${d.name}` : ''}</strong>
+      {d ? (
+        <>
+          <span className="muted text-sm">
+            Unfolds when a foe appears, for {d.durationSec}s: the foe {d.suppressPct}% weaker and {d.shredPct}% easier to wound. Then it gathers for {DOMAIN_COOLDOWN_SEC}s.
+          </span>
+          <ModifierList modifiers={d.self} />
+          <span className="faint text-xs detail-2">Its shape follows your best Dao, and it deepens with that Dao&rsquo;s level.</span>
+        </>
+      ) : (
+        <span className="faint text-sm">Understand a Dao to its first level and a domain of it will unfold in your fights.</span>
+      )}
+    </section>
+  );
+}
+
+/** Every inheritance: the Nine Sages and the Supreme Arts, with their trials. */
+function Inheritances() {
+  const game = useGame();
+  const s = game.state;
+  const [message, setMessage] = useState<string | null>(null);
+  const sages = SUPREME_ARTS.filter((a) => a.sage);
+  const supreme = SUPREME_ARTS.filter((a) => !a.sage);
+  const held = Object.keys(s.supreme.owned).length;
+  return (
+    <>
+      <div className="section-title">Inheritances</div>
+      <div className="muted text-sm mb-3">
+        Arts that define a whole path, each won through a trial: a guardian, a question and a price.
+        <span className="detail-2"> Hold one in the Supreme slot on any path; it begins Fragile and opens stage by stage as you fight with it and your realm rises.</span>
+        {held > 0 && ` You hold ${held}.`}
+      </div>
+      {message && <section className="panel mb-3">{message}</section>}
+      {(
+        [
+          ['The Nine Sages', sages],
+          ['Supreme Inheritance Arts', supreme],
+        ] as [string, SupremeArtDef[]][]
+      ).map(([title, list]) => (
+        <details key={title} className="section-fold">
+          <summary className="section-title">
+            {title} <span className="faint text-xs">· {list.filter((a) => s.supreme.owned[a.id]).length} of {list.length}</span>
+          </summary>
+          <div className="grid">
+            {list.map((a) => (
+              <InheritanceCard key={a.id} def={a} onMessage={setMessage} />
+            ))}
+          </div>
+        </details>
+      ))}
+    </>
+  );
+}
+
+function InheritanceCard({ def, onMessage }: { def: SupremeArtDef; onMessage: (m: string) => void }) {
+  const game = useGame();
+  const s = game.state;
+  const own = s.supreme.owned[def.id];
+  const step = trialStep(s, def.id);
+  const reachable = s.player.realm >= def.realm;
+  const blocked = trialBlocker(game, def.id);
+  const { stages } = potentialOf(def);
+  return (
+    <div className={`card col ${own ? 'active' : reachable ? '' : 'locked'}`} style={{ gap: 4 }}>
+      <div className="spread">
+        <strong>{def.name}</strong>
+        <GradeTag grade={def.grade} />
+      </div>
+      <span className="muted text-sm">{def.text}</span>
+      <span className="faint text-xs detail-2">
+        {stages} stages · its trial opens at {realmTitle(def.realm)}
+      </span>
+      {own ? (
+        <>
+          <span className="jade text-sm">
+            {stageName(own.stage)}. {supremeEffectLine(s, def, own.stage)}
+          </span>
+          <StageProgress id={def.id} />
+          {s.supreme.belted !== def.id && (
+            <button className="small" onClick={() => game.beltSupreme(def.id)}>
+              Hold it
+            </button>
+          )}
+        </>
+      ) : reachable ? (
+        <>
+          <span className="text-sm detail-2">{def.trial}</span>
+          <ol className="text-xs" style={{ margin: 0, paddingLeft: 18 }}>
+            {TRIAL_STEPS.map((name, i) => (
+              <li key={name} className={i < step ? 'jade' : i === step ? '' : 'faint'}>
+                {name}
+                {i === step && i === 0 && ` · your odds about ${pct(guardianOdds(game, def.id))}`}
+                {i === step && i === 1 && ` · a Dao Heart of ${trialQuestion(def).heart}, or a Dao at level ${trialQuestion(def).daoLevel}`}
+                {i === step && i === 2 && ` · 💠 ${fmt(trialPrice(def).stones)} and ${trialPrice(def).items.map((x) => `${x.qty} ${ITEMS[x.itemId]?.name ?? x.itemId}`).join(', ')}`}
+              </li>
+            ))}
+          </ol>
+          <button className="small primary" disabled={!!blocked} title={blocked ?? undefined} onClick={() => onMessage(game.attemptSupremeTrial(def.id).text)}>
+            {step === 0 ? 'Face the guardian' : step === 1 ? 'Answer the question' : 'Pay, and comprehend it'}
+          </button>
+          {blocked && <span className="faint text-xs">{blocked}</span>}
+        </>
+      ) : (
+        <span className="faint text-xs">Its inheritance has not shown itself to you yet.</span>
       )}
     </div>
   );
