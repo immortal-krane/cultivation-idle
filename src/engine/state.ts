@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 49;
+export const SAVE_VERSION = 50;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -260,6 +260,9 @@ export interface EnemyEffects {
   shredPct: number;
   shredSec: number;
   dots: { mult: number; remainingSec: number }[];
+  /** What your lore of this kind takes off its guard and its evasion (data/beastLore.ts). */
+  loreGuardPct?: number;
+  loreEvasionPct?: number;
 }
 
 export interface DungeonRecord {
@@ -990,6 +993,12 @@ export interface GameState {
   bank: Record<string, number>;
   /** Items the player has marked as junk, sold together at a market (systems/settlement.ts). */
   junk: string[];
+  /**
+   * Items locked in the ring, by their plain id so every grade is held (a player's ask: so nothing
+   * is sold by a slip among similar names). A locked thing cannot be sold, marked as junk or
+   * consigned until it is unlocked.
+   */
+  locked: string[];
   /** The story (data/story.ts, systems/story.ts): this life's origin, what has been told, and the choices made. */
   story: StoryState;
   equipment: Record<EquipSlot, string | null>;
@@ -1200,6 +1209,7 @@ export function createInitialState(seed: number, now: number): GameState {
     spiritStones: 0,
     bank: {},
     junk: [],
+    locked: [],
     story: { origin: null, seen: [], queue: [], choices: {} },
     equipment: { weapon: null, robe: null, treasure: null },
     skills: {

@@ -12,7 +12,7 @@ import { highestDaoLevel } from './engine/systems/dao';
 import { dailyTaskProgress } from './engine/systems/time';
 import { skillLevel } from './engine/systems/skills';
 import { Bar, Modal } from './ui/components';
-import { duration, fmt, fmtInt } from './ui/format';
+import { duration, fmt, fmtInt, fmtBar } from './ui/format';
 import './ui/layout.css';
 import { AbodePage } from './ui/pages/AbodePage';
 import { PathGlyph, SkillGlyph, PageGlyph } from './ui/art/Art';
@@ -360,8 +360,8 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         <NextGoal onGo={(key) => setPage(key.startsWith('skill:') ? { id: 'skill', skill: key.slice(6) as SkillId } : ({ id: key } as Page))} />
         {/* data-tour marks the things the opening walk points at. See src/ui/Spotlight.tsx. */}
         <div className="vitals" data-tour="vitals">
-          <Bar ariaLabel="Vitality" kind="hp" value={s.player.hp} max={stats.maxHp} label={`${fmtInt(s.player.hp)} / ${fmtInt(stats.maxHp)}`} tall />
-          <Bar ariaLabel="Qi" kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtInt(s.player.qi)} / ${fmtInt(stats.maxQi)}`} tall />
+          <Bar ariaLabel="Vitality" kind="hp" value={s.player.hp} max={stats.maxHp} label={`${fmtBar(s.player.hp)} / ${fmtBar(stats.maxHp)}`} tall />
+          <Bar ariaLabel="Qi" kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtBar(s.player.qi)} / ${fmtBar(stats.maxQi)}`} tall />
         </div>
         <TimeWidget />
         <div className="gold" title="Spirit stones">

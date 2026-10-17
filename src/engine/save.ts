@@ -42,6 +42,11 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 49 -> 50: items locked in the ring. Nothing is locked yet.
+  49: (raw) => {
+    raw.locked ??= [];
+    return raw;
+  },
   // 48 -> 49: Supreme Inheritance Arts and the Nine Sages. Nobody holds one yet.
   48: (raw) => {
     raw.supreme ??= { owned: {}, belted: null, trials: {} };
@@ -509,6 +514,13 @@ function repair(state: GameState): void {
   const p = state.player;
   p.realm = clampIndex(p.realm, REALMS.length);
   p.stage = clampIndex(p.stage, REALMS[p.realm].stageNames.length);
+  // A sect disciple's lists are read with spreads on the My Sect page. One that came without them
+  // (built by hand, or carried from a device that never had them) took the page down.
+  for (const d of state.ownSect?.disciples ?? []) {
+    d.trait ??= TRAITS[Math.abs(Number(d.uid) || 0) % TRAITS.length].id;
+    if (!Array.isArray(d.story)) d.story = [];
+    d.away ??= null;
+  }
   // A single NaN anywhere in the numbers spreads through every calculation that touches it and
   // silently ruins a save with no error and nothing in the log to show for it.
   // The tutorial's two lists are read with .includes on every render. A save that carries

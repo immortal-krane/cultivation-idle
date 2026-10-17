@@ -99,3 +99,11 @@ export function describeModifier(key: string, value: number): string {
   const shown = Math.abs(v) >= 10_000 ? fmt(v) : String(v);
   return `${v >= 0 ? '+' : ''}${shown}${kind === 'pct' ? '%' : ''} ${label}`;
 }
+
+/**
+ * A number for a bar's label: every digit while that fits, the short form from a million up. A
+ * late cultivator's "187,846,472 / 187,846,472" broke onto two lines and out of the top bar.
+ */
+export function fmtBar(n: number): string {
+  return Math.abs(n) < 1_000_000 ? fmtInt(n) : fmt(n);
+}

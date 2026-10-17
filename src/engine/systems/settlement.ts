@@ -67,6 +67,10 @@ export function sellToMarket(g: GameContext, itemId: string, qty = 1): boolean {
   if (!Number.isFinite(qty) || qty < 1) return false;
   const n = Math.min(Math.floor(qty), itemCount(s, itemId));
   if (n <= 0) return false;
+  if (isLocked(s, itemId)) {
+    g.log(`${ITEMS[itemId].name} is locked in your ring. Unlock it there to sell it.`, 'warning');
+    return false;
+  }
 
   const paid = marketPays(itemId) * n;
   if (!removeItem(s, itemId, n)) return false;
@@ -84,7 +88,27 @@ export function sellToMarket(g: GameContext, itemId: string, qty = 1): boolean {
 // junk without being marked: there is nothing left in it for you.
 
 export function isJunk(state: GameState, itemId: string): boolean {
+  if (isLocked(state, itemId)) return false;
   return state.junk.includes(itemId) || alreadyKnows(state, itemId);
+}
+
+/** Whether an item is locked in the ring, any grade of it (state.locked). */
+export function isLocked(state: GameState, itemId: string): boolean {
+  const locked = state.locked ?? [];
+  return locked.includes(itemId) || locked.includes(ITEMS[itemId]?.baseId ?? itemId);
+}
+
+/** Lock or unlock an item, every grade of it together. A locked thing is no longer junk. */
+export function toggleLock(g: GameContext, itemId: string): void {
+  const s = g.state;
+  const base = ITEMS[itemId]?.baseId ?? itemId;
+  if (!ITEMS[base]) return;
+  s.locked ??= [];
+  if (s.locked.includes(base)) s.locked = s.locked.filter((id) => id !== base);
+  else {
+    s.locked = [...s.locked, base];
+    s.junk = s.junk.filter((id) => (ITEMS[id]?.baseId ?? id) !== base);
+  }
 }
 
 /** What a market would take as junk right now, with what it pays. */
@@ -96,7 +120,7 @@ export function junkForSale(state: GameState): { itemId: string; qty: number; pa
 
 export function toggleJunk(g: GameContext, itemId: string): void {
   const s = g.state;
-  if (!ITEMS[itemId]) return;
+  if (!ITEMS[itemId] || isLocked(s, itemId)) return;
   s.junk = s.junk.includes(itemId) ? s.junk.filter((id) => id !== itemId) : [...s.junk, itemId];
 }
 

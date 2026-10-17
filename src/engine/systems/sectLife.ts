@@ -109,7 +109,7 @@ export function newLife(rng: RngState, day: number, d: Pick<DiscipleState, 'name
  */
 export function discipleSays(state: GameState, d: DiscipleState): { first: string | null; rest: string[] } {
   const now = today(state);
-  const fresh = [...d.story].reverse().find((m) => now - m.day <= STORY_FRESH_DAYS);
+  const fresh = [...(d.story ?? [])].reverse().find((m) => now - m.day <= STORY_FRESH_DAYS);
   const asked = state.ownSect.request?.uid === d.uid || state.ownSect.request?.other === d.uid;
   const first = asked ? 'I came to you about something, Sect Master. It’s on the sect’s page, when you have a moment.' : (fresh?.say ?? null);
   const rest: string[] = [];

@@ -9,7 +9,7 @@ import { playerStats } from '../../engine/stats';
 import { entryRequirements, floorChoices, realmSchedule } from '../../engine/systems/secretRealm';
 import { attemptsLeft, currentWorldBoss, playerShare, rewardTier } from '../../engine/systems/worldBoss';
 import { Bar, RealClock } from '../components';
-import { duration, fmt, fmtInt, pct } from '../format';
+import { duration, fmt, fmtInt, pct, fmtBar } from '../format';
 import { useGame } from '../useGame';
 
 export function WorldEventsPanel() {
@@ -142,7 +142,7 @@ function RunPanel() {
             <span className="faint text-xs">Closes in {duration((run.closesAt - Date.now()) / 1000)} <RealClock /></span>
           </div>
           <Bar kind="violet" value={run.floor} max={def.floors} label={`Floor ${run.floor} / ${def.floors}`} />
-          <Bar kind="hp" tall value={run.hp} max={maxHp} label={`${fmtInt(run.hp)} / ${fmtInt(maxHp)}`} />
+          <Bar kind="hp" tall value={run.hp} max={maxHp} label={`${fmtBar(run.hp)} / ${fmtBar(maxHp)}`} />
           <div className="faint text-xs">
             Supplies: {run.supplies} / {SUPPLY_USES} uses of {s.autoHeal.itemId ? ITEMS[s.autoHeal.itemId].name : 'your auto-heal item (none set)'}
           </div>

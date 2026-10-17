@@ -492,7 +492,7 @@ function Disciples() {
               <details>
                 <summary className="text-sm">Their story</summary>
                 <ul className="col stack-1 text-sm">
-                  {[...d.story].reverse().map((m, i) => (
+                  {[...(d.story ?? [])].reverse().map((m, i) => (
                     <li key={i}>
                       {m.text} <span className="muted">{ago(day - m.day)}</span>
                     </li>

@@ -29,6 +29,7 @@ import { effectiveLuck, luckChanceMult } from './luck';
 import { skillLevel } from './skills';
 import { progressLeads } from './treasureLeads';
 import { maybeUnfoldDomain } from './domain';
+import { LORE_TIERS, type LoreTier } from '../../data/beastLore';
 import { armsChance, dharmaForm, gainSupremeMastery, incarnationEcho, supremeRebirth, supremeSeal } from './supreme';
 import { combatAllies } from './allies';
 import { onCompanionKill } from './beasts';
@@ -78,13 +79,14 @@ interface Combatant {
 // ── Formulas ─────────────────────────────────────────────
 
 export function monsterCombatant(m: MonsterDef, effects?: EnemyEffects): Combatant {
-  const shred = effects && effects.shredSec > 0 ? 1 - effects.shredPct / 100 : 1;
+  const lore = 1 - (effects?.loreGuardPct ?? 0) / 100;
+  const shred = (effects && effects.shredSec > 0 ? 1 - effects.shredPct / 100 : 1) * lore;
   const suppress = effects && effects.suppressSec > 0 ? 1 - effects.suppressPct / 100 : 1;
   return {
     realm: m.realm,
     attack: m.attack * suppress,
     accuracy: m.accuracy,
-    evasion: m.evasion,
+    evasion: m.evasion * (1 - (effects?.loreEvasionPct ?? 0) / 100),
     defense: { physical: m.defense * shred, qi: m.defense * 0.8 * shred, soul: m.defense * 0.5 * shred },
     element: m.element,
     critChance: 0,
@@ -753,6 +755,10 @@ export function tickCombat(g: GameContext, dt: number): void {
     spawn(g, c.nextMonsterId ?? c.monsterId);
   }
   const m = MONSTERS[c.monsterId];
+  // What you know of this kind (data/beastLore.ts), from the kills of it you have made.
+  const lore = beastLore(s, m.id);
+  c.effects.loreGuardPct = lore.tier?.guardPct ?? 0;
+  c.effects.loreEvasionPct = lore.tier?.evasionPct ?? 0;
   // The Dao Domain unfolds when a foe stands before you and it has gathered (systems/domain.ts).
   if (maybeUnfoldDomain(g)) stats = playerStats(s, g.mods());
   if (supremeOnFoe(g)) stats = playerStats(s, g.mods());
@@ -909,4 +915,14 @@ function supremeRebirthSaves(g: GameContext): boolean {
   addStat(s, 'rebirths');
   g.log('A blow that should have ended you is turned aside, and the body rebuilds itself.', 'warning');
   return true;
+}
+
+// ── Beast lore (data/beastLore.ts) ───────────────────────────────────
+
+/** What you know of a kind of beast: the step reached, the kills so far, and the next step. */
+export function beastLore(state: GameState, monsterId: string): { kills: number; tier: LoreTier | null; next: LoreTier | null } {
+  const kills = state.stats[`kill_${monsterId}`] ?? 0;
+  let tier: LoreTier | null = null;
+  for (const t of LORE_TIERS) if (kills >= t.kills) tier = t;
+  return { kills, tier, next: LORE_TIERS.find((t) => t.kills > kills) ?? null };
 }

@@ -4261,6 +4261,31 @@ then, and the eight gates. Thirteen realms had nothing to do here.
   and the button could not be watched together), on the Cultivation and Meridians pages.
 - Save version 43.
 
+### Players' asks: a lock, beast lore, and things that fit (2026-10-17)
+
+- **A lock in the ring** (Aprix: similar names, and new scrolls, made it slow to be sure of not
+  selling the wrong one; `state.locked`, save 50): Lock beside Mark as junk, by the plain id so every
+  grade is held. A locked item is never junk (a known scroll included), the pedlar and the market's
+  sell-all pass it by, the market's Sell is shut on it, and the auction will not take it. A 🔒 marks
+  its slot.
+- **Beast lore** (Aprix: fighting should teach as gathering does; data/beastLore.ts): from the kills
+  of a kind the game has always counted, five steps from Familiar (10) to Its bane (5,000), taking
+  4% to 20% off that beast's guard and 2% to 10% off its evasion, against you. Shown on its card with
+  the kills to the next step.
+- **Bars that fit** (El: "Health Bar and Qi, there's no fit the box"): a bar's numbers keep every
+  digit below a million and take the short form above it (`fmtBar`): the top bar, the fight's bars,
+  the tribulation and the world events. **Selects that fit**: a select never outgrows what holds it
+  (a beast's food picker ran past its card). A scan of every page and tab at Golden Immortal
+  numbers found nothing else that does.
+- **A quieter Chronicle**: an art's own buff ending in a fight (the Dao Domain, a Supreme form, a
+  stance) is no longer told; a pill's, a meal's and an injury's still are.
+- **Fix**: a sect disciple without their story list (one built by hand, or carried from an older
+  device) took the My Sect page down ("t.story is not iterable"); the load repair now gives every
+  disciple their lists, and the page reads a missing one as empty.
+- **Store screenshots** (`npm run shots`): eight new pictures; the script no longer deletes the itch
+  theme and covers kept beside them, and the shared test save is written with its story read, so no
+  scene opens over a test or a picture.
+
 ### Combat power that tells the truth, tabs, and nothing without a use (2026-10-16)
 
 The owner's screenshot of the Martial Stage, and: "I have 2.3M against a 1.8M and I still lose."

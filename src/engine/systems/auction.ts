@@ -278,6 +278,7 @@ export function consignBlocker(state: GameState, itemId: string, qty: number): s
   const item = ITEMS[itemId];
   if (!item) return 'No such thing.';
   if (!item.sellPrice) return 'The house will not take that.';
+  if ((state.locked ?? []).includes(item.baseId ?? itemId)) return 'It is locked in your ring. Unlock it there first.';
   if (qty <= 0) return 'How many?';
   if (itemCount(state, itemId) < qty) return `You only have ${itemCount(state, itemId)}.`;
   if (state.auction.consignments.length >= CONSIGN_SLOTS) return 'The house will hold no more for you.';

@@ -8,11 +8,11 @@ import { REALMS, realmTitle, statGrowth } from '../../data/realms';
 import { pathLevel } from '../../engine/modifiers';
 import { playerStats } from '../../engine/stats';
 import { DUNGEON_BY_ID, DUNGEON_SHOWN_AHEAD, DUNGEONS } from '../../data/dungeons';
-import { AUTO_HEAL_DESPERATE, elementMultiplier, hitChance, monsterCombatant, realmSuppression, resourceValue } from '../../engine/systems/combat';
+import { AUTO_HEAL_DESPERATE, beastLore, elementMultiplier, hitChance, monsterCombatant, realmSuppression, resourceValue } from '../../engine/systems/combat';
 import { weaponMismatch, type WeaponMismatch } from '../../engine/systems/weaponStyle';
 import { levelProgress } from '../../engine/xp';
 import { Bar, ElementTag, PageHeader } from '../components';
-import { describeModifier, duration, fmt, fmtInt, pct } from '../format';
+import { describeModifier, duration, fmt, fmtInt, pct, fmtBar } from '../format';
 import { useGame } from '../useGame';
 import { PathGlyph } from '../art/Art';
 import { MonsterPortrait } from '../art/MonsterPortrait';
@@ -166,6 +166,7 @@ function MonsterCard({ regionId, monsterId }: { regionId: string; monsterId: str
         <span>Slain</span>
         <span>{fmtInt(kills)}</span>
       </div>
+      <LoreLine monsterId={m.id} />
       <div className="faint text-xs">{m.description}</div>
       <PowerCompare
         mine={duelSide(me)}
@@ -303,8 +304,8 @@ function BattlePanel() {
             <strong>{s.player.name}</strong>
             {wornTitle(s) && <span className="text-xs"><TitleTag state={s} /></span>}
           </div>
-          <Bar kind="hp" tall trail value={s.player.hp} max={stats.maxHp} label={`${fmtInt(s.player.hp)} / ${fmtInt(stats.maxHp)}`} />
-          <Bar kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtInt(s.player.qi)}`} />
+          <Bar kind="hp" tall trail value={s.player.hp} max={stats.maxHp} label={`${fmtBar(s.player.hp)} / ${fmtBar(stats.maxHp)}`} />
+          <Bar kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtBar(s.player.qi)}`} />
           <Bar kind="gold" value={resourceValue(s)} max={path.resourceMax} label={`${path.resourceName} ${Math.floor(resourceValue(s))} / ${path.resourceMax}`} />
           <Bar value={1 - Math.max(0, c.playerAttackTimer) / stats.attackIntervalSec} max={1} />
           <div className="row wrap">
@@ -382,7 +383,7 @@ function BattlePanel() {
             <div className="muted">Searching for the next foe… {c.respawnSec.toFixed(1)}s</div>
           ) : (
             <>
-              <Bar kind="hp" tall trail value={c.enemyHp} max={m.hp} label={`${fmtInt(c.enemyHp)} / ${fmtInt(m.hp)}`} />
+              <Bar kind="hp" tall trail value={c.enemyHp} max={m.hp} label={`${fmtBar(c.enemyHp)} / ${fmtBar(m.hp)}`} />
               <Bar value={1 - Math.max(0, c.enemyAttackTimer) / m.attackIntervalSec} max={1} kind="hp" />
             </>
           )}
@@ -664,6 +665,28 @@ function SupremeTag() {
     <span className="tag gold" title={b.def.text}>
       ✴️ {b.def.name.split(':')[0]} · {stageName(b.stage)}
       {form ? ` · form ${Math.ceil(form.remainingSec)}s` : ''}
+    </span>
+  );
+}
+
+/**
+ * What you know of a kind of beast (data/beastLore.ts), the way a gatherer knows their herbs: the
+ * more of them you bring down, the more of their guard and evasion you see through.
+ */
+function LoreLine({ monsterId }: { monsterId: string }) {
+  const game = useGame();
+  const lore = beastLore(game.state, monsterId);
+  if (!lore.tier && lore.kills === 0) return <span className="faint text-xs detail-2">Beast lore: none yet. Ten of them, and you start to see how they move.</span>;
+  return (
+    <span className="text-xs">
+      <span className={lore.tier ? 'jade' : 'muted'}>Beast lore: {lore.tier ? lore.tier.name : 'a few seen'}</span>
+      {lore.tier && <span className="faint"> · its guard −{lore.tier.guardPct}%, evasion −{lore.tier.evasionPct}%</span>}
+      {lore.next && (
+        <span className="faint detail-2">
+          {' '}
+          · {fmt(lore.kills, 0)} of {fmt(lore.next.kills, 0)} to {lore.next.name}
+        </span>
+      )}
     </span>
   );
 }

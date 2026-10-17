@@ -7,7 +7,7 @@ import { alreadyKnows, isBreakthroughOnly, usesStack } from '../../engine/system
 import { compareEquip, setBonus, setCounts, setOf } from '../../engine/systems/equipSets';
 import type { EquipSetDef } from '../../data/equipSets';
 import { describeModifier } from '../format';
-import { isJunk, junkForSale, pedlarPays } from '../../engine/systems/settlement';
+import { isJunk, isLocked, junkForSale, pedlarPays } from '../../engine/systems/settlement';
 import { inSeclusion } from '../../engine/systems/seclusion';
 import { canRefine, refineChance, refinementMult } from '../../engine/systems/refinement';
 import { ConfirmButton, ModifierList, PageHeader } from '../components';
@@ -228,9 +228,10 @@ export function BankPage() {
           {ids.map((id) => {
             const grades = groups.get(id) ?? [];
             const known = alreadyKnows(s, id);
-            const junk = !known && grades.every((g) => s.junk.includes(g));
+            const locked = isLocked(s, id);
+            const junk = !known && !locked && grades.every((g) => s.junk.includes(g));
             const several = grades.length > 1 ? `, in ${grades.length} grades` : '';
-            const label = known ? `${ITEMS[id].name}, already comprehended` : junk ? `${ITEMS[id].name}, marked as junk` : `${ITEMS[id].name}${several}`;
+            const label = `${ITEMS[id].name}${known ? ', already comprehended' : ''}${locked ? ', locked' : ''}${junk ? ', marked as junk' : ''}${several}`;
             return (
               <button
                 key={id}
@@ -245,6 +246,7 @@ export function BankPage() {
                 <span className="bank-icon">{ITEMS[id].icon}</span>
                 {known && <span className="bank-known" aria-hidden="true">✓</span>}
                 {junk && <span className="bank-known" aria-hidden="true">🗑</span>}
+                {locked && <span className="bank-lock" aria-hidden="true">🔒</span>}
                 {grades.length > 1 && (
                   <span className="bank-grades" aria-hidden="true">
                     {grades.length}
@@ -350,7 +352,10 @@ export function BankPage() {
                 {/* No selling from the ring. Goods change hands over a market counter, and the
                     market's own Sell side is the one place that happens — two places to sell the
                     same thing was one more thing on this screen than it needed. */}
-                {alreadyKnows(s, sel.id) ? null : (
+                <button className="small" aria-pressed={isLocked(s, sel.id)} onClick={() => game.toggleLock(sel.id)} title="A locked item cannot be sold, marked as junk or consigned">
+                  {isLocked(s, sel.id) ? '🔒 Locked' : 'Lock'}
+                </button>
+                {alreadyKnows(s, sel.id) || isLocked(s, sel.id) ? null : (
                   <button className="small" aria-pressed={s.junk.includes(sel.id)} onClick={() => game.toggleJunk(sel.id)}>
                     {s.junk.includes(sel.id) ? '🗑 Marked as junk' : 'Mark as junk'}
                   </button>

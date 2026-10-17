@@ -20,6 +20,7 @@ import { playerStats } from '../src/engine/stats';
 import { refineGu } from '../src/engine/systems/gu';
 import { grantTreasure } from '../src/engine/systems/treasures';
 import { seedTutorial } from '../src/engine/systems/tutorial';
+import { STORY_BEATS } from '../src/data/story';
 
 const RUN = import.meta.env.MODE === 'shots';
 
@@ -110,6 +111,9 @@ describe.skipIf(!RUN)('screenshot save', () => {
     // save, so the fixture is brought up to date the same way.
     game.state.tutorial.seeded = false;
     seedTutorial(game.state);
+    // And has read its story so far. A save written fresh queued the opening scenes, and a story
+    // dialog opened over every e2e test that loads this fixture.
+    game.state.story = { ...game.state.story, seen: STORY_BEATS.map((b) => b.id), queue: [] };
 
     // No offline gap, so the game does not open on the catch-up summary.
     game.state.lastUpdate = Date.now();

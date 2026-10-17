@@ -79,7 +79,7 @@ import { buyFromMerchant } from './systems/merchants';
 import { declareWar, endAlliance, makePeace, proposeAlliance, sendGift, strikeAt } from './systems/diplomacy';
 import type { ErrandKind } from '../data/sectLife';
 import type { TournamentTier } from '../data/sects';
-import { buyFromMarket, dine, drinkTea, sellJunk, sellJunkToPedlar, sellToMarket, toggleJunk } from './systems/settlement';
+import { buyFromMarket, dine, drinkTea, sellJunk, sellJunkToPedlar, sellToMarket, toggleJunk, toggleLock } from './systems/settlement';
 import { assaultVein, sectMight, tickVeins, type AssaultResult } from './systems/veins';
 import type { StakeKind } from '../data/stele';
 import { temperSense } from './systems/sense';
@@ -282,7 +282,7 @@ export class Game implements GameContext {
       if (b.remainingSec <= 0) expired = true;
     }
     if (expired) {
-      for (const b of s.buffs) if (b.kind !== 'state' && b.remainingSec <= 0) this.log(`${b.name} has faded.`, 'info');
+      for (const b of s.buffs) if (b.kind !== 'state' && b.kind !== 'technique' && b.remainingSec <= 0) this.log(`${b.name} has faded.`, 'info');
       s.buffs = s.buffs.filter((b) => b.kind === 'state' || b.remainingSec > 0);
       this.invalidate();
     }
@@ -1381,6 +1381,12 @@ export class Game implements GameContext {
   /** Mark or unmark an item as junk, to be sold with the rest at a market. */
   toggleJunk(itemId: string): void {
     toggleJunk(this, itemId);
+    this.commit();
+  }
+
+  /** Lock or unlock an item in the ring, so it cannot be sold by a slip. */
+  toggleLock(itemId: string): void {
+    toggleLock(this, itemId);
     this.commit();
   }
 

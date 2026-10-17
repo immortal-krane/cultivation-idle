@@ -1679,3 +1679,11 @@ details > summary { transition: color 0.15s; }
 .panel.col > button.small {
   align-self: flex-start;
 }
+
+/* A locked item in the ring (BankPage, state.locked). */
+.bank-lock {
+  position: absolute;
+  bottom: 2px;
+  left: 4px;
+  font-size: 11px;
+}

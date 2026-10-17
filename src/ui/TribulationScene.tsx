@@ -10,7 +10,7 @@ import { Figure } from './BodyMap';
 import { Bar } from './components';
 import { boltInterval, DEMON_MS, GATHER_MS, mayFlash } from './tribulationTiming';
 import { useDialogFocus } from './useDialogFocus';
-import { fmtInt } from './format';
+import { fmtInt, fmtBar } from './format';
 import { useGame } from './useGame';
 import './tribulation.css';
 
@@ -217,7 +217,7 @@ export function TribulationScene() {
         <div className="trib-count">
           {phase.kind === 'gather' ? `${r.totalBolts} bolts are coming` : `⚡ Bolt ${Math.max(1, shown)} of ${r.totalBolts}`}
         </div>
-        <Bar kind="hp" tall trail value={hp} max={r.maxHp} label={`${fmtInt(hp)} / ${fmtInt(r.maxHp)}`} ariaLabel="Vitality" />
+        <Bar kind="hp" tall trail value={hp} max={r.maxHp} label={`${fmtBar(hp)} / ${fmtBar(r.maxHp)}`} ariaLabel="Vitality" />
         {r.companion && (
           <div className="trib-note">
             💞 {r.companion.name} stands in the storm beside you, taking {Math.round(r.companion.absorbPct * 100)}% of every bolt.

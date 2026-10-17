@@ -216,6 +216,14 @@ input, select, textarea {
   border-radius: var(--radius);
   padding: 6px 10px;
 }
+/* A select is as wide as its longest option, and a long one ("Spirit Beast Feed (+160 xp, have 4,112)")
+   pushed a beast's food picker out past the edge of its card. It never outgrows what holds it, and
+   in a row it may shrink. */
+select {
+  max-width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
 
 /* ── Panels ──────────────────────────────
    Dark lacquer with a gold hairline and a fainter second line inside it; the kit's frame

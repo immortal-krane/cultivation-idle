@@ -82,6 +82,8 @@ export function sellItem(g: GameContext, itemId: string, qty: number): void {
   const amount = Math.min(qty, itemCount(g.state, itemId));
   if (!def || amount <= 0) return;
   if (sellBlocker(g.state)) return;
+  // Locked in the ring (systems/settlement.ts, isLocked), by its plain id.
+  if ((g.state.locked ?? []).includes(def.baseId ?? itemId)) return;
   removeItem(g.state, itemId, amount);
   const stones = def.sellPrice * amount;
   g.state.spiritStones += stones;

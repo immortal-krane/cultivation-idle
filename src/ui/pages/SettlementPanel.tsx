@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ITEMS } from '../../data/items';
 import { TIERS, type DishEntry, type SettlementDef, type StallEntry, type TeaDef } from '../../data/settlements';
 import { itemCount } from '../../engine/systems/inventory';
-import { isJunk, junkForSale, menuHere, stallsHere, teasHere } from '../../engine/systems/settlement';
+import { isJunk, isLocked, junkForSale, menuHere, stallsHere, teasHere } from '../../engine/systems/settlement';
 import { AmountSlider, ModifierList } from '../components';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
@@ -194,6 +194,7 @@ function SellList() {
               <span title={item.description}>
                 {item.icon} {item.name} <span className="faint text-xs">×{fmt(qty)}</span>
                 {isJunk(s, id) && <span className="faint text-xs"> · junk</span>}
+                {isLocked(s, id) && <span className="faint text-xs"> · 🔒 locked</span>}
               </span>
               <span className="row">
                 <span className="gold">💠 {fmt(item.sellPrice)} each</span>
@@ -201,6 +202,8 @@ function SellList() {
                   className="small"
                   aria-expanded={isOpen}
                   aria-label={`Sell ${item.name}: choose how many`}
+                  disabled={isLocked(s, id)}
+                  title={isLocked(s, id) ? 'Locked in your ring. Unlock it there to sell it.' : undefined}
                   onClick={() => setOpen(isOpen ? null : { id, qty: 1 })}
                 >
                   {isOpen ? 'Close' : 'Sell…'}
