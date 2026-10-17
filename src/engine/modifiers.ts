@@ -30,6 +30,7 @@ import { veinModifiers } from './systems/veins';
 import { treasureSources } from './systems/treasures';
 import { setModifierSources } from './systems/equipSets';
 import { supremeModifierSources } from './systems/supreme';
+import { soulModifierSources } from './systems/soul';
 
 export interface ModifierSource {
   source: string;
@@ -147,6 +148,7 @@ export function collectSources(state: GameState): ModifierSource[] {
   }
   sources.push(...setModifierSources(state));
   sources.push(...supremeModifierSources(state));
+  sources.push(...soulModifierSources(state));
 
   // The path, reduced when you are holding something it does not know. A martial path IS a weapon
   // style, so a spear cultivator with a fan in hand keeps only a fraction of what the path gives.

@@ -1,3 +1,4 @@
+import { addSoulForce, soulRate } from './soul';
 import { DAY_REAL_SEC } from '../../data/time';
 import { EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP, MOMENTS, momentsFor, SECLUSION_BY_ID, SECLUSION_REALM_REQ, WALL_TERM, WALL_TERM_ID, wallDays, type MomentKind, type SeclusionFocus, type SeclusionTermDef, heartAfter } from '../../data/seclusion';
 import { addKarma } from './karma';
@@ -122,7 +123,7 @@ export function enterSeclusion(ctx: GameContext, termId: string, focus: Seclusio
   // had only the idle trickle, a tenth of meditation, which can neither settle nor steady anything
   // (a player in seclusion "can't cultivate").
   s.action = { type: 'meditate' };
-  const aim = focus === 'qi' ? 'for qi alone' : focus === 'heart' ? 'to settle your heart' : 'in search of insight';
+  const aim = focus === 'qi' ? 'for qi alone' : focus === 'heart' ? 'to settle your heart' : focus === 'soul' ? 'to nurture your soul' : 'in search of insight';
   ctx.log(`🚪 You seal the door ${aim}. ${term.name}, and nothing outside is your concern until it opens.`, 'realm');
   ctx.invalidate();
   return true;
@@ -207,6 +208,8 @@ export function tickSeclusion(ctx: GameContext): void {
     s.circulation.turbulence = Math.max(0, s.circulation.turbulence - term.calmPerDay * days);
     // Sealed in to settle the heart: it comes a little nearer whole each day (data/seclusion.ts).
     if (s.seclusion.focus === 'heart' && !facingWall(s)) s.player.daoHeart = Math.min(100, heartAfter(s.player.daoHeart, days));
+    // Sealed in for the soul: it is nurtured behind the door at the term's pace (systems/soul.ts).
+    if (s.seclusion.focus === 'soul' && !facingWall(s) && s.soul.rank > 0) addSoulForce(ctx, soulRate(s) * term.cultivationMult * DAY_REAL_SEC * days);
   }
 
   // Moments behind the door: one comes when its day arrives; unanswered by the next, it passes.
@@ -320,7 +323,7 @@ export function seclusionOutlook(ctx: GameContext, term: SeclusionTermDef, focus
 
 /** The cultivation multiplier a term grants for what it is for. */
 export function termMultiplier(term: SeclusionTermDef, focus: SeclusionFocus): number {
-  return focus === 'qi' ? term.qiMult : focus === 'heart' ? 1 : term.cultivationMult;
+  return focus === 'qi' ? term.qiMult : focus === 'heart' || focus === 'soul' ? 1 : term.cultivationMult;
 }
 
 /** The insight a term served in full grants, at this realm: none, sealed in for qi alone. */

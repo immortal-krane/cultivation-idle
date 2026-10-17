@@ -64,6 +64,7 @@ import { TreasuresPage } from './ui/pages/TreasuresPage';
 import { auctionOpen } from './engine/systems/auction';
 import { inSeclusion, seclusionProgress } from './engine/systems/seclusion';
 import { SeclusionPage } from './ui/pages/SeclusionPage';
+import { SoulPage } from './ui/pages/SoulPage';
 import { chapterWaiting, guidanceReady } from './engine/systems/lineage';
 import { LineagePage } from './ui/pages/LineagePage';
 import { GuPage } from './ui/pages/GuPage';
@@ -89,6 +90,7 @@ export type Page =
   | { id: 'abode' }
   | { id: 'treasures' }
   | { id: 'seclusion' }
+  | { id: 'soul' }
   | { id: 'lineage' }
   | { id: 'gu' }
   | { id: 'ownSect'; meet?: boolean }
@@ -255,6 +257,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   else if (action?.type === 'contemplate') currentLabel = `☯️ Contemplating ${DAOS[action.daoId].name}`;
   else if (action?.type === 'comprehendUnique') currentLabel = '☯️ Comprehending your own Dao';
   else if (action?.type === 'temper') currentLabel = '🔥 Tempering body';
+  else if (action?.type === 'nurtureSoul') currentLabel = '👁️ Nurturing the soul';
   else if (action?.type === 'skill') currentLabel = `${SKILLS[SKILL_ACTIONS[action.actionId].skill].icon} ${SKILL_ACTIONS[action.actionId].name}`;
   else if (action?.type === 'combat') currentLabel = `⚔️ Fighting ${MONSTERS[action.monsterId].name}`;
   else if (action?.type === 'dungeon') currentLabel = `🏯 ${DUNGEON_BY_ID[action.dungeonId].name} (${action.index + 1}/${DUNGEON_BY_ID[action.dungeonId].monsters.length})`;
@@ -293,6 +296,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
           nav({ id: 'physique' }, <PageGlyph name="physique" />, 'Physique', undefined, action?.type === 'temper'),
           nav({ id: 'gu' }, <PageGlyph name="gu" />, 'Gu Cultivation', wants.gu ? DOT : undefined),
           nav({ id: 'seclusion' }, <PageGlyph name="seclusion" />, 'Seclusion', secludedDays, inSeclusion(s)),
+          nav({ id: 'soul' }, <PageGlyph name="soul" />, 'Soul', s.soul.rank || undefined, action?.type === 'nurtureSoul'),
           nav({ id: 'character' }, <PageGlyph name="character" />, 'Character'),
         ])}
 
@@ -411,6 +415,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         {page.id === 'abode' && <AbodePage />}
         {page.id === 'treasures' && <TreasuresPage />}
         {page.id === 'seclusion' && <SeclusionPage />}
+        {page.id === 'soul' && <SoulPage />}
         {page.id === 'lineage' && <LineagePage />}
         {page.id === 'gu' && <GuPage />}
         {page.id === 'ownSect' && <OwnSectPage meet={!!page.meet} onMet={() => setPage({ id: 'ownSect' })} />}

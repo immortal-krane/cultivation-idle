@@ -1,3 +1,4 @@
+import { IMPRINTS_PER_SOUL_RANK } from '../../data/soul';
 import { BURN_FLOOR_YEARS, LIFE_BURN_BY_ID } from '../../data/lifespan';
 import {
   DEATH_AGE_MULT,
@@ -79,6 +80,8 @@ export function lifeImprintBreakdown(state: GameState): { label: string; value: 
   const soul = SOUL_STRENGTHS.findIndex((x) => x.id === p.soulStrength);
   if (soul >= 0) parts.push({ label: SOUL_STRENGTHS[soul].name, value: (SOUL_STRENGTHS.length - 1 - soul) * 2 });
   parts.push({ label: `Heavenly Gates (${state.gates.opened.length})`, value: state.gates.opened.length * 3 });
+  // The soul is the cultivation that reaches across lives (data/soul.ts).
+  if ((state.soul?.rank ?? 0) > 0) parts.push({ label: `Soul cultivation (rank ${state.soul.rank})`, value: state.soul.rank * IMPRINTS_PER_SOUL_RANK });
   const daoSum = Object.values(state.daos).reduce((sum, d) => sum + d.level, 0);
   parts.push({ label: `Dao levels (${daoSum})`, value: daoSum * 0.5 });
   parts.push({ label: `Lightning Refinement (${p.lightningRefinement})`, value: p.lightningRefinement * 0.2 });

@@ -1,3 +1,5 @@
+import { DAY_REAL_SEC } from '../../data/time';
+import { soulRate } from '../../engine/systems/soul';
 import { useState } from 'react';
 import { SECLUSION_TERMS, EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP, MOMENTS, type SeclusionFocus } from '../../data/seclusion';
 import { ALL_DAO_ORDER, DAOS, MAX_DAO_LEVEL, daoOpen, type DaoId } from '../../data/daos';
@@ -57,6 +59,10 @@ const FOCUS: Record<SeclusionFocus, { name: string; description: string }> = {
     name: 'Cultivate qi',
     description: 'Nothing but the breath and the meridians. Cultivation runs faster still, and there is no insight at the end.',
   },
+  soul: {
+    name: 'Nurture the soul',
+    description: 'The soul is nurtured behind the door at the term’s pace, while your qi circulates at its ordinary rate. Once the soul has woken.',
+  },
   heart: {
     name: 'Settle the heart',
     description: 'Neither faster cultivation nor insight: each day behind the door, your Dao Heart settles a little nearer its fullest, slower the nearer it is.',
@@ -94,7 +100,7 @@ function Choose() {
       <section className="panel col mb-4">
         <h3>What the term is for</h3>
         <div className="segmented">
-          {(Object.keys(FOCUS) as SeclusionFocus[]).map((id) => (
+          {(Object.keys(FOCUS) as SeclusionFocus[]).filter((id) => id !== 'soul' || s.soul.rank > 0).map((id) => (
             <button key={id} className={focus === id ? 'active' : ''} aria-pressed={focus === id} onClick={() => setFocus(id)}>
               {FOCUS[id].name}
             </button>
@@ -141,8 +147,14 @@ function Choose() {
                   </>
                 ) : (
                   <>
-                    <span>Insight on completion</span>
-                    {focus === 'qi' ? <span>None</span> : <span className="gold">{fmt(outlook.insight)}</span>}
+                    <span>{focus === 'soul' ? 'Soul force' : 'Insight on completion'}</span>
+                    {focus === 'soul' ? (
+                      <span className="gold">about {fmt(soulRate(s) * term.cultivationMult * DAY_REAL_SEC * term.days)}</span>
+                    ) : focus === 'qi' ? (
+                      <span>None</span>
+                    ) : (
+                      <span className="gold">{fmt(outlook.insight)}</span>
+                    )}
                   </>
                 )}
               </div>
@@ -151,7 +163,7 @@ function Choose() {
               ) : (
                 <ConfirmButton
                   className="primary"
-                  question={`Seal the door for ${term.days} days, ${focus === 'qi' ? 'cultivating qi alone' : focus === 'heart' ? 'settling your heart' : 'seeking insight'}? You will meditate and do nothing else until it opens, and the world will move without you.`}
+                  question={`Seal the door for ${term.days} days, ${focus === 'qi' ? 'cultivating qi alone' : focus === 'heart' ? 'settling your heart' : focus === 'soul' ? 'nurturing your soul' : 'seeking insight'}? You will meditate and do nothing else until it opens, and the world will move without you.`}
                   confirm="Seal the door"
                   onConfirm={() => game.beginSeclusion(term.id, focus, focus === 'insight' ? daoId : null)}
                 >
@@ -198,7 +210,7 @@ function Sealed() {
           {!wall && (
             <>
               <span>Sealed in</span>
-              <span>{s.seclusion.focus === 'qi' ? 'To cultivate qi' : s.seclusion.focus === 'heart' ? `To settle the heart (Dao Heart ${Math.round(s.player.daoHeart)})` : 'To seek insight'}</span>
+              <span>{s.seclusion.focus === 'qi' ? 'To cultivate qi' : s.seclusion.focus === 'heart' ? `To settle the heart (Dao Heart ${Math.round(s.player.daoHeart)})` : s.seclusion.focus === 'soul' ? 'To nurture the soul' : 'To seek insight'}</span>
             </>
           )}
           <span>Cultivation</span>

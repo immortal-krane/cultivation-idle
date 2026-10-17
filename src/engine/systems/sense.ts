@@ -1,4 +1,5 @@
 import { SOUL_STRENGTHS } from '../../data/realms';
+import { SENSE_PER_SOUL_RANK, SENSE_PER_SOUL_STAGE } from '../../data/soul';
 import { feedDaos } from './dao';
 import {
   ambushAwareness,
@@ -23,9 +24,22 @@ import type { GameContext, GameState } from '../state';
  */
 export function spiritualSense(state: GameState): number {
   const fromRealm = state.player.realm * SENSE_PER_REALM + state.player.stage * SENSE_PER_STAGE;
+  return Math.round(fromRealm + strengthSense(state) + soulRankSense(state) + state.sense.tempered);
+}
+
+/**
+ * The Nascent Soul's strength: SOUL_STRENGTHS runs strongest first, so a Divine soul adds the most.
+ * It was counted from the front, and a Frail soul added four times what a Divine one did.
+ */
+function strengthSense(state: GameState): number {
   const soulIndex = SOUL_STRENGTHS.findIndex((g) => g.id === state.player.soulStrength);
-  const fromSoul = soulIndex >= 0 ? (soulIndex + 1) * 25 : 0;
-  return Math.round(fromRealm + fromSoul + state.sense.tempered);
+  return soulIndex >= 0 ? (SOUL_STRENGTHS.length - soulIndex) * 25 : 0;
+}
+
+/** What soul cultivation adds (data/soul.ts): the sense grows with the soul. */
+function soulRankSense(state: GameState): number {
+  const s = state.soul;
+  return s && s.rank > 0 ? s.rank * SENSE_PER_SOUL_RANK + s.stage * SENSE_PER_SOUL_STAGE : 0;
 }
 
 export function senseBreakdown(state: GameState): { label: string; value: number }[] {
@@ -33,7 +47,8 @@ export function senseBreakdown(state: GameState): { label: string; value: number
   const out = [
     { label: 'Realm and stage', value: state.player.realm * SENSE_PER_REALM + state.player.stage * SENSE_PER_STAGE },
   ];
-  if (soulIndex >= 0) out.push({ label: SOUL_STRENGTHS[soulIndex].name, value: (soulIndex + 1) * 25 });
+  if (soulIndex >= 0) out.push({ label: SOUL_STRENGTHS[soulIndex].name, value: strengthSense(state) });
+  if (soulRankSense(state) > 0) out.push({ label: 'Soul cultivation', value: soulRankSense(state) });
   if (state.sense.tempered > 0) out.push({ label: 'Tempered by hand', value: state.sense.tempered });
   return out;
 }

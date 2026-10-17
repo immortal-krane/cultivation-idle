@@ -37,6 +37,7 @@ const INSIGHT_SCALE = 3;
 export function opportunitySource(state: GameState): OpportunitySource | null {
   switch (state.action?.type) {
     case 'meditate':
+    case 'nurtureSoul':
     case 'contemplate':
     case 'temper':
       return 'meditate';

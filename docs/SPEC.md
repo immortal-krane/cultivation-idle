@@ -4261,6 +4261,35 @@ then, and the eight gates. Thirteen realms had nothing to do here.
   and the button could not be watched together), on the Cultivation and Meridians pages.
 - Save version 43.
 
+### Soul cultivation and the body method (2026-10-17)
+
+The plan below, built (data/soul.ts, systems/soul.ts, the **Soul** page; save 51). The owner kept
+the nine names and chose the catalogue's Soul Arts as the soul methods.
+
+- **The page**: under Cultivation after Seclusion, revealed at Nascent Soul. Tabs: Your soul, The
+  nine ranks.
+- **Nurturing**: Wake the soul, then Nurture the soul, an action in the meditation slot (time on
+  the soul is time off qi). Each rank has four stages; a stage of rank n needs 600·2^(n−1) soul
+  force at 1 a second, times the strength's pace. At the peak the soul stops and meditation takes
+  over. Seclusion has a soul focus once the soul has woken. It counts as meditating for encounters.
+- **Strength sets pace and ceiling**: Frail ×0.6 to the fourth rank, Stable ×1 to the sixth,
+  Radiant ×1.25 to the eighth, Divine ×1.5 to the Eternal Soul. **Mending** raises it one step
+  (realms 5, 8 and 13 in `SOUL_MENDING`) for Soul Essence, other materials and stones.
+- **Trials**: one before every rank past the first, a short scene with three answers that read Dao
+  Heart, karma or luck, each showing whether you meet it. A rank needs the realm beside it. A fail
+  shakes the soul for an hour (half pace, the trial waits), shorter than the plan's day so a
+  wrong answer costs a sitting, not a day's play.
+- **What it gives**: per rank, max vitality, heart demon and tribulation resistance; 30 spiritual
+  sense a rank and 6 a stage; 4 Dao Imprints a rank at rebirth. A **soul method** (one of the ten
+  Soul Arts once learned from its scroll) adds pace and a focus: war, craft, sight or the Dao.
+- **The body method**: on the Physique page's Your body tab, one learned body refinement art (the
+  ten `cat_quan_*` arts) held on any path, giving more as the body climbs its ranks and with the
+  art's grade.
+- **Fix**: a Nascent Soul's strength added spiritual sense the wrong way round (a Frail soul four
+  times a Divine one's). Divine now adds the most.
+- **Not yet**: soul strikes in combat, soul herbs, soul jade and incense, and soul beasts. They wait
+  for the pages they belong to.
+
 ### Players' asks: a lock, beast lore, and things that fit (2026-10-17)
 
 - **A lock in the ring** (Aprix: similar names, and new scrolls, made it slow to be sure of not
@@ -4432,11 +4461,11 @@ nothing once the Ranking was held. The owner chose all of the following.
 - **Fix**: the forged mortal tiers sold below the realm-3 gear (a Soulforged Robe for 70 stones);
   they now climb from 5,200 to realm 9's 20,000.
 
-### Soul cultivation, the plan (approved 2026-10-16, not built)
+### Soul cultivation, the plan (approved 2026-10-16, built 2026-10-17)
 
 The owner's plan from Discord, made concrete. Approved as written on 2026-10-16: strength sets
 pace and ceiling, Soul Nurturing takes the action slot, ranks end in a played trial, sense comes
-from soul rank, and the soul carries across lives. The nine names are still open.
+from soul rank, and the soul carries across lives. The owner kept the nine names.
 
 - **What it is**: a third cultivation beside qi and the body, opening when the Nascent Soul forms.
   Its own page, **Soul**, under Cultivation after Seclusion (an `UNLOCKS` entry, revealed at Nascent
@@ -4466,7 +4495,6 @@ from soul rank, and the soul carries across lives. The nine names are still open
   third cultivation is the one that reaches across lives.
 - **Tied to the rest**: soul-nourishing herbs to grow, soul jade to mine, soul-calming incense to
   brew; soul beasts in the late regions that only soul damage hurts well.
-- **Owner to decide**: the nine names.
 
 ### The Character page: lifespan and titles (2026-10-16)
 

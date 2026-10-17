@@ -32,6 +32,7 @@ export const PAGE_SEAL: Record<string, string> = {
   physique: '炼体',
   gu: '蛊道',
   seclusion: '闭关',
+  soul: '神魂',
   character: '本命',
   abode: '洞府',
   bank: '储物',

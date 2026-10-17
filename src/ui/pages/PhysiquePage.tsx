@@ -1,3 +1,6 @@
+import { TECHNIQUES } from '../../data/combat';
+import { BODY_METHOD_BY } from '../../data/bodyMethods';
+import { bodyMethodModifiers, knownBodyMethods } from '../../engine/systems/soul';
 import { haveForCost } from '../../engine/systems/inventory';
 import { ITEMS } from '../../data/items';
 import {
@@ -83,7 +86,12 @@ export function PhysiquePage() {
 
       <PageTabs label="Physique" tabs={PHYSIQUE_TABS} value={tab} onChange={setTab} />
 
-      {tab === 'body' && <OwnBodyPanel />}
+      {tab === 'body' && (
+        <div className="col stack-4">
+          <OwnBodyPanel />
+          <BodyMethodPanel />
+        </div>
+      )}
 
       {tab === 'forged' && (
         <div className="two-col">
@@ -629,3 +637,39 @@ function FusedPanel() {
   );
 }
 
+
+/**
+ * The body method (data/bodyMethods.ts): a learned body refinement art held as the way the body is
+ * tempered, on any path, growing with the body's rank.
+ */
+function BodyMethodPanel() {
+  const game = useGame();
+  const s = game.state;
+  const known = knownBodyMethods(s);
+  const def = s.bodyMethod ? BODY_METHOD_BY[s.bodyMethod] : null;
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3>Body method</h3>
+      {known.length === 0 ? (
+        <span className="muted text-sm">
+          None learned. The body refinement arts are found as scrolls on the bosses of their realm; each teaches an art for the fist path and a method
+          for the body, held on any path.
+        </span>
+      ) : (
+        <>
+          <select aria-label="Body method" value={s.bodyMethod ?? ''} onChange={(e) => game.setBodyMethod(e.target.value || null)}>
+            <option value="">· None ·</option>
+            {known.map((id) => (
+              <option key={id} value={id}>
+                {TECHNIQUES[id]?.name}
+              </option>
+            ))}
+          </select>
+          {def && <span className="muted text-sm">{def.line}</span>}
+          <ModifierList modifiers={bodyMethodModifiers(s)} />
+          <span className="faint text-xs detail-2">It grows with your body&rsquo;s rank, and with the art&rsquo;s grade.</span>
+        </>
+      )}
+    </section>
+  );
+}

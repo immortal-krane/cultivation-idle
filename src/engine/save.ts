@@ -42,6 +42,12 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 50 -> 51: soul cultivation and the body method. Nobody's soul has woken yet.
+  50: (raw) => {
+    raw.soul ??= { rank: 0, stage: 0, force: 0, method: null, shakenUntil: 0 };
+    raw.bodyMethod ??= null;
+    return raw;
+  },
   // 49 -> 50: items locked in the ring. Nothing is locked yet.
   49: (raw) => {
     raw.locked ??= [];

@@ -25,6 +25,7 @@ import { TITLES, titleTier } from '../data/titles';
 import { GRADE_INFO, GRADE_ORDER } from '../data/grades';
 import { CATALOGUE_MANUALS, catalogueTechniques } from '../data/catalogueArts';
 import { SUPREME_ARTS } from '../data/supremeArts';
+import { SOUL_RANKS, SOUL_REALM, SOUL_STAGES } from '../data/soul';
 import { IMMORTAL_RANKED, LEAD_KILLS, MAX_LEADS, RANKED_TREASURES, treasureSlots } from '../data/treasures';
 import { EQUIP_SETS } from '../data/equipSets';
 import { BURN_FLOOR_YEARS, LIFE_BURNS } from '../data/lifespan';
@@ -95,7 +96,7 @@ export function CultivationGuide() {
   return (
     <>
       <p className="wiki-lede">The daily loop: drawing qi in, opening the body to it, understanding the Dao, and the self that does all of it.</p>
-      <Toc pages={toc(['cultivation', 'meridians', 'dao', 'physique', 'gu', 'seclusion', 'character'])} />
+      <Toc pages={toc(['cultivation', 'meridians', 'dao', 'physique', 'gu', 'seclusion', 'soul', 'character'])} />
 
       <PageSection page="cultivation">
         <p>
@@ -271,6 +272,10 @@ export function CultivationGuide() {
 
       <PageSection page="physique">
         <p>
+          <strong>Body method.</strong> A body refinement art you have learned can be held as your body method, on any path:
+          it gives more as your body climbs its ranks.
+        </p>
+        <p>
           Your body has a rank of its own, from Mortal to Transcendent. Most are born Mortal, some Tempered, and now and then
           heaven gives a body of the Heaven rank (the Nine Yang Physique and the rest). To rise a rank, choose one of its
           physiques that fits who you are (your root, your path, your Daos, your beasts, the bodies you have been), temper your
@@ -371,6 +376,43 @@ export function CultivationGuide() {
                   <td>{t.days.toLocaleString('en')} days</td>
                   <td>Cultivation ×{t.cultivationMult}, and insight when it ends</td>
                   <td>Cultivation ×{t.qiMult}, no insight</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scroll>
+      </PageSection>
+
+      <PageSection page="soul">
+        <p>
+          The third cultivation, beside qi and the body, from {realmTitle(SOUL_REALM)}. Wake the soul, then nurture it: Soul
+          Nurturing takes the slot meditation would, so time on the soul is time off qi, and a sealed door can nurture it too.
+          It climbs {SOUL_RANKS.length} ranks of {SOUL_STAGES.length} stages; the peak of each ends in a soul trial, a short scene in
+          the Sea of Consciousness whose answers read your Dao Heart, your karma or your luck. Fail one and the soul is shaken
+          for an hour.
+        </p>
+        <p>
+          Your Nascent Soul&rsquo;s strength sets the pace and how high it can climb before it must be mended: a Frail soul to
+          the fourth rank, a Stable one to the sixth, a Radiant one to the eighth, a Divine one all the way. A soul method, one
+          of the Soul Arts you have learned, turns it to war, craft, sight or the Dao. The soul adds to your spiritual sense,
+          and its rank is carried into your next life as Dao Imprints.
+        </p>
+        <Scroll label="Soul ranks">
+          <table>
+            <caption>The ranks of the soul</caption>
+            <thead>
+              <tr>
+                <th scope="col">Rank</th>
+                <th scope="col">From</th>
+                <th scope="col">What it is like</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SOUL_RANKS.map((r) => (
+                <tr key={r.rank}>
+                  <th scope="row">{r.name}</th>
+                  <td>{realmTitle(r.realmReq)}</td>
+                  <td>{r.trait}</td>
                 </tr>
               ))}
             </tbody>

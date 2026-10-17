@@ -27,6 +27,7 @@ import { dismissOpportunity, expireOpportunities, resolveOpportunity, tickOpport
 import { abandonBody, attemptTrial, beginForging, canTemper, focusOwnBody, fuseBodies, setNextBody, tickTempering } from './systems/physique';
 import { attemptAscent, chooseAscent, CORE_BODY } from './systems/ascent';
 import { buyTreasureLead, dropTreasureLead } from './systems/treasureLeads';
+import { attemptSoulTrial, mendSoul, nurtureBlocker, setBodyMethod, setSoulMethod, tickSoul } from './systems/soul';
 import { attemptTrial as attemptSupremeTrialStep, beltSupremeArt, type TrialResult } from './systems/supreme';
 import { eatUntilFull, equipItem, readManual, rememberGear, sellItem, setTalismanSlot, unequipSlot, useItem, wearPathGear } from './systems/inventory';
 import type { FireMode } from '../data/crafting';
@@ -320,6 +321,7 @@ export class Game implements GameContext {
     else if (s.action?.type === 'contemplate') tickContemplation(this, dt);
     else if (s.action?.type === 'comprehendUnique') tickUniqueComprehension(this, dt);
     else if (s.action?.type === 'temper') tickTempering(this, dt);
+    else if (s.action?.type === 'nurtureSoul') tickSoul(this, dt);
     s.playSec += dt;
   }
 
@@ -497,6 +499,36 @@ export class Game implements GameContext {
     // Qi circulates on the road and behind a sealed door alike: nothing stops this.
     this.stopCombat();
     this.state.action = { type: 'meditate' };
+    this.commit();
+  }
+
+  /** Nurture the soul (systems/soul.ts): it takes the slot meditation would. */
+  nurtureSoul(): void {
+    if (this.sealedIn() || nurtureBlocker(this.state)) return;
+    this.stopCombat();
+    this.state.action = { type: 'nurtureSoul' };
+    this.commit();
+  }
+
+  attemptSoulTrial(choice: number): { ok: boolean; text: string } {
+    const r = attemptSoulTrial(this, choice);
+    this.commit();
+    return r;
+  }
+
+  mendSoul(): boolean {
+    const ok = mendSoul(this);
+    this.commit();
+    return ok;
+  }
+
+  setSoulMethod(id: string | null): void {
+    setSoulMethod(this, id);
+    this.commit();
+  }
+
+  setBodyMethod(id: string | null): void {
+    setBodyMethod(this, id);
     this.commit();
   }
 

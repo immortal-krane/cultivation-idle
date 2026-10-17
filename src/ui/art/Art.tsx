@@ -324,7 +324,7 @@ const PATH_PATHS: Record<PathId, React.ReactNode> = {
 export type PageGlyphName =
   | 'cultivation' | 'meridians' | 'dao' | 'physique' | 'opportunities' | 'sect' | 'companions'
   | 'events' | 'abode' | 'character' | 'techniques' | 'almanac' | 'legacy' | 'achievements' | 'codex'
-  | 'storage' | 'settings' | 'treasure' | 'ownSect' | 'auction' | 'seclusion' | 'lineage' | 'map' | 'gu'
+  | 'storage' | 'settings' | 'treasure' | 'ownSect' | 'auction' | 'seclusion' | 'lineage' | 'map' | 'gu' | 'soul'
   | 'martial';
 
 export function PageGlyph({ name, size = 20 }: { name: PageGlyphName; size?: number }) {
@@ -376,6 +376,14 @@ const PAGE_PATHS: Record<PageGlyphName, React.ReactNode> = {
     </>
   ),
   // A sealed cave mouth with a barred door.
+  // An eye of flame: the soul looking out.
+  soul: (
+    <>
+      <path d="M2.8 12 C5.8 7.2 9 5.4 12 5.4 s6.2 1.8 9.2 6.6 C18.2 16.8 15 18.6 12 18.6 S5.8 16.8 2.8 12 z" />
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2.4 v1.6 M12 20 v1.6" />
+    </>
+  ),
   seclusion: (
     <>
       <path d="M3.6 20.4 h16.8" />

@@ -52,6 +52,7 @@ export type PageKey =
   | 'lineage'
   | 'treasures'
   | 'seclusion'
+  | 'soul'
   | 'legacy'
   | 'gu'
   | 'ownSect'
@@ -326,6 +327,14 @@ export const UNLOCKS: Unlock[] = [
     'Spirit food. Buffs that last, and the only thing restaurants in town want to buy.',
     'Cook whatever buffs the thing you are currently grinding.',
   ),
+  {
+    key: 'soul',
+    name: 'Soul Cultivation',
+    when: realmStage(4, 0),
+    requirement: `Reach ${realmTitle(4)}`,
+    blurb: 'The third cultivation, beside qi and the body: the soul, nurtured and tried through nine ranks.',
+    first: 'Wake it, then nurture it. It takes the slot meditation would, so choose when.',
+  },
   {
     key: 'seclusion',
     name: 'Seclusion',

@@ -89,7 +89,7 @@ export const SECLUSION_BY_ID: Record<string, SeclusionTermDef> = Object.fromEntr
  * and cultivation a little faster), qi (cultivation faster still, and no insight), or the heart (no
  * faster cultivation and no insight: the Dao Heart settles instead, a little each day).
  */
-export type SeclusionFocus = 'insight' | 'qi' | 'heart';
+export type SeclusionFocus = 'insight' | 'qi' | 'heart' | 'soul';
 
 /**
  * Settling the heart: each day sealed in, the Dao Heart closes this share of the way to 100. Slow
