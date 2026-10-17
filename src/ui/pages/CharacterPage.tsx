@@ -15,7 +15,8 @@ import { breakdown } from '../../engine/modifiers';
 import { playerStats } from '../../engine/stats';
 import { rootMultiplier } from '../../engine/systems/character';
 import { elementCompatibility } from '../../engine/systems/cultivation';
-import { Bar, ConfirmButton, ElementTag, ModifierList, PageHeader } from '../components';
+import { Bar, ConfirmButton, ElementTag, ModifierList, PageHeader, PageTabs } from '../components';
+import { usePageTab } from '../usePageTab';
 import { describeModifier, duration, fmt, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import { Portrait } from '../art/Portrait';
@@ -40,6 +41,14 @@ import {
   temperCost,
 } from '../../engine/systems/sense';
 
+const CHARACTER_TAB_IDS = ['self', 'strength', 'bonuses', 'records'] as const;
+const CHARACTER_TABS = [
+  ['self', 'You'],
+  ['strength', 'Strength'],
+  ['bonuses', 'Bonuses'],
+  ['records', 'Records'],
+] as const;
+
 export function CharacterPage() {
   const game = useGame();
   const s = game.state;
@@ -51,6 +60,22 @@ export function CharacterPage() {
   const activeMods = (Object.keys(mods) as ModifierKey[]).filter((k) => mods[k] !== 0);
   const titles = earnedTitles(s);
   const worn = wornTitle(s);
+  const [tab, setTab] = usePageTab('character', CHARACTER_TAB_IDS, 'self');
+  const gender = (
+      <section className={`panel col ${p.gender ? '' : 'gender-prompt mb-4'}`}>
+        <div className="spread wrap">
+          <h3>{p.gender ? 'Gender' : 'Choose your cultivator’s gender'}</h3>
+          <div className="row">
+            {(['male', 'female'] as const).map((g) => (
+              <button key={g} className={p.gender === g ? 'primary' : ''} onClick={() => game.setGender(g)}>
+                {GENDER_INFO[g].icon} {GENDER_INFO[g].name}
+              </button>
+            ))}
+          </div>
+        </div>
+        {!p.gender && <span className="muted text-sm">Your cultivator was created before genders existed. Pick one, it sets your portrait and how the world speaks of you.</span>}
+      </section>
+  );
 
   return (
     <div>
@@ -65,139 +90,142 @@ export function CharacterPage() {
         }
       />
 
-      <section className={`panel col mb-4 ${p.gender ? '' : 'gender-prompt'}`}>
-        <div className="spread wrap">
-          <h3>{p.gender ? 'Gender' : 'Choose your cultivator’s gender'}</h3>
-          <div className="row">
-            {(['male', 'female'] as const).map((g) => (
-              <button key={g} className={p.gender === g ? 'primary' : ''} onClick={() => game.setGender(g)}>
-                {GENDER_INFO[g].icon} {GENDER_INFO[g].name}
-              </button>
-            ))}
+      {/* A first visit asks for a gender before anything else. */}
+      {!p.gender && gender}
+
+      <PageTabs label="Character" tabs={CHARACTER_TABS} value={tab} onChange={setTab} />
+
+      {tab === 'self' && (
+        <div className="two-col">
+          <div className="col stack-4">
+            <section className="panel col">
+              <div className="spread">
+                <h3>{ROOT_GRADES[p.root.grade].name}</h3>
+                <span className="gold">×{rootMultiplier(p.root).toFixed(2)} cultivation</span>
+              </div>
+              {p.root.elements.map((e) => (
+                <div key={e.element} className="row">
+                  <div style={{ width: 110 }}>
+                    <ElementTag element={e.element} />
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <Bar value={e.purity} max={100} label={`Purity ${e.purity}`} />
+                  </div>
+                </div>
+              ))}
+              <RootGifts root={p.root} />
+              <div className="muted text-sm detail-2">
+                {MANUALS[p.manual].name}: {elementCompatibility(s).label} (×{elementCompatibility(s).mult})
+              </div>
+              <div>
+                <div className={physique.rank > 1 ? 'gold' : 'muted'}>
+                  {physique.icon} {physique.name} <span className="faint text-xs">· {rankDef(physique.rank).name} rank</span>
+                </div>
+                <div className="muted text-sm detail-2">{physique.description}</div>
+                {physique.modifiers.length > 0 && <ModifierList modifiers={physique.modifiers} />}
+              </div>
+              <div className="row">
+                <span className="tag gold">🍀 Fortune {p.luck}</span>
+                <span className="muted text-sm detail-2">
+                  {luckLabel(p.luck)} · effective today {Math.round(effectiveLuck(s, mods))}
+                </span>
+              </div>
+              <div className="row">
+                <span className="tag" style={{ color: ALIGNMENT_INFO[alignmentOf(p.karma)].color, borderColor: ALIGNMENT_INFO[alignmentOf(p.karma)].color }}>
+                  ☯ Karma {p.karma > 0 ? '+' : ''}
+                  {Math.round(p.karma)}
+                </span>
+                <span className="muted text-sm detail-2">
+                  {ALIGNMENT_INFO[alignmentOf(p.karma)].name} · tribulations ×{karmaTribulationMult(p.karma).toFixed(2)}
+                </span>
+              </div>
+              {p.foundationGrade && (
+                <div className="gold">🏛️ {FOUNDATION_GRADES.find((g) => g.id === p.foundationGrade)?.name}</div>
+              )}
+              {p.coreGrade && <div className="gold">🌕 {CORE_GRADES.find((g) => g.id === p.coreGrade)?.name}</div>}
+              {p.soulStrength && <div className="gold">👁️ {SOUL_STRENGTHS.find((g) => g.id === p.soulStrength)?.name}</div>}
+              {p.lightningRefinement > 0 && <div className="violet">⚡ Lightning Refinement ×{p.lightningRefinement}</div>}
+            </section>
+            <CultivatorPanel />
+          </div>
+          <div className="col stack-4">
+            {p.gender && gender}
+            <section className="panel col">
+              <div className="spread wrap">
+                <h3>Title</h3>
+                <span className="faint text-sm">
+                  {titles.length} of {TITLES.length} earned
+                </span>
+              </div>
+              {titles.length ? (
+                <label className="row wrap">
+                  <span className="muted">Known as</span>
+                  <select aria-label="Your title" style={{ maxWidth: '100%' }} value={worn ? (p.title ?? '') : ''} onChange={(e) => game.setTitle(e.target.value || null)}>
+                    <option value="">No title</option>
+                    {titles.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        the {titleName(t.id, p.gender)} ({t.achievement.name}){titleTier(t.id) === 'gold' ? ', legendary' : titleTier(t.id) === 'violet' ? ', rare' : titleTier(t.id) === 'jade' ? ', uncommon' : ''}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : (
+                <span className="muted text-sm">No title yet. Titles are earned by deeds worth being known by; the Achievements page shows which.</span>
+              )}
+              {worn && (
+                <span className="text-sm">
+                  Worn: <TitleTag state={s} />
+                </span>
+              )}
+              <span className="faint text-xs">
+                Worn under your name, in a fight and on the Martial Stage, and some of the people you walk past will know you by it. Its colour is its rarity: the hardest
+                deeds earn gold. It changes nothing else.
+              </span>
+            </section>
           </div>
         </div>
-        {!p.gender && <span className="muted text-sm">Your cultivator was created before genders existed. Pick one, it sets your portrait and how the world speaks of you.</span>}
-      </section>
+      )}
 
-      <section className="panel col mb-4">
-        <div className="spread wrap">
-          <h3>Title</h3>
-          <span className="faint text-sm">
-            {titles.length} of {TITLES.length} earned
-          </span>
-        </div>
-        {titles.length ? (
-          <label className="row wrap">
-            <span className="muted">Known as</span>
-            <select aria-label="Your title" style={{ maxWidth: '100%' }} value={worn ? (p.title ?? '') : ''} onChange={(e) => game.setTitle(e.target.value || null)}>
-              <option value="">No title</option>
-              {titles.map((t) => (
-                <option key={t.id} value={t.id}>
-                  the {titleName(t.id, p.gender)} ({t.achievement.name}){titleTier(t.id) === 'gold' ? ', legendary' : titleTier(t.id) === 'violet' ? ', rare' : titleTier(t.id) === 'jade' ? ', uncommon' : ''}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : (
-          <span className="muted text-sm">No title yet. Titles are earned by deeds worth being known by; the Achievements page shows which.</span>
-        )}
-        {worn && (
-          <span className="text-sm">
-            Worn: <TitleTag state={s} />
-          </span>
-        )}
-        <span className="faint text-xs">
-          Worn under your name, in a fight and on the Martial Stage, and some of the people you walk past will know you by it. Its colour is its rarity: the hardest
-          deeds earn gold. It changes nothing else.
-        </span>
-      </section>
-
-      <div className="two-col">
-        <div className="col stack-4">
-          <section className="panel col">
-            <div className="spread">
-              <h3>{ROOT_GRADES[p.root.grade].name}</h3>
-              <span className="gold">×{rootMultiplier(p.root).toFixed(2)} cultivation</span>
-            </div>
-            {p.root.elements.map((e) => (
-              <div key={e.element} className="row">
-                <div style={{ width: 110 }}>
-                  <ElementTag element={e.element} />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <Bar value={e.purity} max={100} label={`Purity ${e.purity}`} />
-                </div>
+      {tab === 'strength' && (
+        <div className="two-col">
+          <div className="col stack-4">
+            <PowerPanel />
+            <SensePanel />
+          </div>
+          <div className="col stack-4">
+            <ResistancePanel />
+            <section className="panel col detail-2">
+              <h3>Combat Attributes</h3>
+              <div className="kv">
+                <span>Max vitality</span>
+                <span>{fmtInt(stats.maxHp)}</span>
+                <span>Attack</span>
+                <span>{fmt(stats.attack)}</span>
+                <span>Accuracy</span>
+                <span>{fmt(stats.accuracy)}</span>
+                <span>Evasion</span>
+                <span>{fmt(stats.evasion)}</span>
+                <span>Physique (physical def.)</span>
+                <span>{fmt(stats.defense.physical)}</span>
+                <span>Qi shield (qi def.)</span>
+                <span>{fmt(stats.defense.qi)}</span>
+                <span>Soul defense</span>
+                <span>{fmt(stats.defense.soul)}</span>
+                <span>Attack interval</span>
+                <span>{stats.attackIntervalSec.toFixed(2)}s</span>
+                <span>Crit chance</span>
+                <span>{stats.critChance.toFixed(1)}%</span>
+                <span>Max qi / regen</span>
+                <span>
+                  {fmtInt(stats.maxQi)} / {stats.qiRegen.toFixed(1)}s
+                </span>
               </div>
-            ))}
-            <RootGifts root={p.root} />
-            <div className="muted text-sm">
-              {MANUALS[p.manual].name}: {elementCompatibility(s).label} (×{elementCompatibility(s).mult})
-            </div>
-            <div>
-              <div className={physique.rank > 1 ? 'gold' : 'muted'}>
-                {physique.icon} {physique.name} <span className="faint text-xs">· {rankDef(physique.rank).name} rank</span>
-              </div>
-              <div className="muted text-sm">{physique.description}</div>
-              {physique.modifiers.length > 0 && <ModifierList modifiers={physique.modifiers} />}
-            </div>
-            <div className="row">
-              <span className="tag gold">🍀 Fortune {p.luck}</span>
-              <span className="muted text-sm">
-                {luckLabel(p.luck)} · effective today {Math.round(effectiveLuck(s, mods))}
-              </span>
-            </div>
-            <div className="row">
-              <span className="tag" style={{ color: ALIGNMENT_INFO[alignmentOf(p.karma)].color, borderColor: ALIGNMENT_INFO[alignmentOf(p.karma)].color }}>
-                ☯ Karma {p.karma > 0 ? '+' : ''}
-                {Math.round(p.karma)}
-              </span>
-              <span className="muted text-sm">
-                {ALIGNMENT_INFO[alignmentOf(p.karma)].name} · tribulations ×{karmaTribulationMult(p.karma).toFixed(2)}
-              </span>
-            </div>
-            {p.foundationGrade && (
-              <div className="gold">🏛️ {FOUNDATION_GRADES.find((g) => g.id === p.foundationGrade)?.name}</div>
-            )}
-            {p.coreGrade && <div className="gold">🌕 {CORE_GRADES.find((g) => g.id === p.coreGrade)?.name}</div>}
-            {p.soulStrength && <div className="gold">👁️ {SOUL_STRENGTHS.find((g) => g.id === p.soulStrength)?.name}</div>}
-            {p.lightningRefinement > 0 && <div className="violet">⚡ Lightning Refinement ×{p.lightningRefinement}</div>}
-          </section>
-
-          <CultivatorPanel />
-          <PowerPanel />
-          <SensePanel />
-
-          <ResistancePanel />
-
-          <section className="panel col detail-2">
-            <h3>Combat Attributes</h3>
-            <div className="kv">
-              <span>Max vitality</span>
-              <span>{fmtInt(stats.maxHp)}</span>
-              <span>Attack</span>
-              <span>{fmt(stats.attack)}</span>
-              <span>Accuracy</span>
-              <span>{fmt(stats.accuracy)}</span>
-              <span>Evasion</span>
-              <span>{fmt(stats.evasion)}</span>
-              <span>Physique (physical def.)</span>
-              <span>{fmt(stats.defense.physical)}</span>
-              <span>Qi shield (qi def.)</span>
-              <span>{fmt(stats.defense.qi)}</span>
-              <span>Soul defense</span>
-              <span>{fmt(stats.defense.soul)}</span>
-              <span>Attack interval</span>
-              <span>{stats.attackIntervalSec.toFixed(2)}s</span>
-              <span>Crit chance</span>
-              <span>{stats.critChance.toFixed(1)}%</span>
-              <span>Max qi / regen</span>
-              <span>
-                {fmtInt(stats.maxQi)} / {stats.qiRegen.toFixed(1)}s
-              </span>
-            </div>
-          </section>
+            </section>
+          </div>
         </div>
+      )}
 
+      {tab === 'bonuses' && (
         <div className="col stack-4">
           <section className="panel col">
             <h3>All Bonuses</h3>
@@ -223,8 +251,12 @@ export function CharacterPage() {
               </div>
             ))}
           </section>
+        </div>
+      )}
 
-          <section className="panel col detail-3">
+      {tab === 'records' && (
+        <div className="col stack-4">
+          <section className="panel col">
             <h3>Records</h3>
             <div className="kv">
               <span>Time cultivating</span>
@@ -256,7 +288,7 @@ export function CharacterPage() {
             </div>
           </section>
         </div>
-      </div>
+      )}
     </div>
   );
 }

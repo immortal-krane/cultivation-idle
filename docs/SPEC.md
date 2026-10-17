@@ -4261,6 +4261,29 @@ then, and the eight gates. Thirteen realms had nothing to do here.
   and the button could not be watched together), on the Cultivation and Meridians pages.
 - Save version 43.
 
+### Combat power that tells the truth, tabs, and nothing without a use (2026-10-16)
+
+The owner's screenshot of the Martial Stage, and: "I have 2.3M against a 1.8M and I still lose."
+
+- **Their power against you** (`powerAgainst`, systems/power.ts): your own row, the top bar and the
+  monster cards showed your general combat power, but a rival's row showed the duel's own number
+  (`matchupPower`), a different scale; and a monster card showed the monster's general number, which
+  knows nothing of elements, realm pressure or a blow that goes round your guard. Every opponent is
+  now shown as their power in this fight, on your scale: below yours, you are the favourite. Measured
+  over 864 duels near your level, the general number put you 20% ahead in 11 you were losing (an
+  element that overcomes yours, a soul or qi blow your guard does not meet); the duel number put you
+  20% ahead in 417 and was wrong in none. Hunting is kinder than either, since your techniques and
+  healing are not in them, so a monster card errs on the side of caution.
+- **Buttons the width of their words**: a small button in a column card stretched to a thin bar
+  across it ("Challenge", "Refine runes", "Unequip"); it is now as wide as its text.
+- **Tabs, as the Treasures page has them** (`PageTabs`, `usePageTab`, remembered per page on the
+  device): Character (You, Strength, Bonuses, Records), Techniques (Your belt, Inheritances, Paths
+  and arts, Methods), Gu (What you hold, What you could refine), Physique (Your body, Forged bodies).
+  The pages of the rest of the pass get theirs as they come.
+- **Everything leads somewhere** (`resources.test.ts`): every material, herb, ore and wood that can
+  be had is asked for by something. Marsh Toad Venom dropped and was sold all game and nothing used
+  it; it now inks the Marsh Venom Needle Talisman (Talisman Crafting 12).
+
 ### Before The World: progress kept, and a calmer look (2026-10-16)
 
 - **Progress kept** (`keepProgress.test.ts`): a well-advanced cultivator saved at version 45, before

@@ -329,3 +329,16 @@ export function RealClock() {
     </span>
   );
 }
+
+/** A page's tabs, as the Treasures page has them (the hook that remembers the open one is in usePageTab.ts). */
+export function PageTabs<T extends string>({ label, tabs, value, onChange }: { label: string; tabs: readonly (readonly [T, ReactNode])[]; value: T; onChange: (t: T) => void }) {
+  return (
+    <div className="tabs" role="tablist" aria-label={label}>
+      {tabs.map(([id, text]) => (
+        <button key={id} role="tab" aria-selected={value === id} className={value === id ? 'active' : ''} onClick={() => onChange(id)}>
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}

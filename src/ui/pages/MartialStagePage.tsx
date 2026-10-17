@@ -14,7 +14,7 @@ import { WAR_BATTLES_PER_DAY, WAR_CHEST_THRESHOLD } from '../../data/sectWar';
 import { DUEL_COOLDOWN_DAYS, STAKES, steleTier, type StakeKind } from '../../data/stele';
 import { duelOdds, playerDuelStats, rivalCultivation, rivalStats } from '../../engine/systems/rivals';
 import { affinity, giftCheck, giftOnStage, giftTaste, isPeaceOffering } from '../../engine/systems/companions';
-import { duelPower, matchupPower } from '../../engine/systems/power';
+import { duelPower, powerAgainst } from '../../engine/systems/power';
 import { DuelMatchup, PowerCompare, PowerTag } from '../Power';
 import { duelSide } from '../powerTone';
 import { currentSect, tournamentBlocker, tournamentsOpen } from '../../engine/systems/sect';
@@ -205,7 +205,7 @@ function SteleBoard({ onMessage }: { onMessage: (m: string) => void }) {
           const blocked = entry.isPlayer ? 'This is you.' : duelBlocker(s, entry.id, stake);
           // A rival's power is shown as it stands against you, which is what decides the duel.
           const theirs = rival ? rivalStats(s, rival) : null;
-          const match = theirs ? matchupPower(me, theirs) : null;
+          const match = theirs ? powerAgainst(me, theirs) : null;
           return (
             <section key={entry.id} className={`card${entry.isPlayer ? ' active' : ''}`}>
               <div className="spread wrap">

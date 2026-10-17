@@ -25,7 +25,8 @@ import { useSettings } from '../../platform/settings';
 import { useBlows, type ShownBlow } from '../useBlows';
 import { monsterArt } from '../art/gameArt';
 import './cultivation.css';
-import { duelPower, monsterPower } from '../../engine/systems/power';
+import { duelPower, powerAgainst } from '../../engine/systems/power';
+import { monsterDuelStats } from '../../engine/systems/quickFight';
 import { playerDuelStats } from '../../engine/systems/rivals';
 import { PowerCompare, PowerTag } from '../Power';
 import { duelSide } from '../powerTone';
@@ -144,15 +145,15 @@ function MonsterCard({ regionId, monsterId }: { regionId: string; monsterId: str
       </div>
       {/* Its strength against yours, in one number, and the stats behind it on request. */}
       <div className="spread text-sm">
-        <span className="faint">Combat power</span>
-        <PowerTag power={monsterPower(m).power} mine={myPower} />
+        <span className="faint">Its power against you</span>
+        <PowerTag power={powerAgainst(me, monsterDuelStats(m)).theirs} mine={myPower} />
       </div>
       <div className="kv detail-2">
         <span>Vitality</span>
         <span>{fmtInt(m.hp)}</span>
         <span>Attack</span>
         <span>
-          {m.attack} <span className="faint">({m.damageType})</span>
+          {fmt(m.attack)} <span className="faint">({m.damageType})</span>
         </span>
         <span>Your hit chance</span>
         <span>{pct(hitChance(stats.accuracy, m.evasion))}</span>

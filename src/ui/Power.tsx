@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { matchupNotes, matchupPower } from '../engine/systems/power';
+import { matchupNotes, powerAgainst } from '../engine/systems/power';
 import type { DuelStats } from '../engine/systems/rivals';
 import { fmt, pct } from './format';
 import { powerTone, type Side } from './powerTone';
@@ -28,7 +28,7 @@ export function PowerTag({ power, mine, you = false }: { power: number; mine: nu
  * could stand ahead and still be the underdog.
  */
 export function DuelMatchup({ me, them, odds }: { me: DuelStats; them: DuelStats; odds?: number }) {
-  const m = matchupPower(me, them);
+  const m = powerAgainst(me, them);
   // The two that weigh most: every reason at once was a paragraph under each name.
   const notes = matchupNotes(me, them).slice(0, 2);
   return (

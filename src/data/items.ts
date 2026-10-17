@@ -44,7 +44,7 @@ const list: ItemDef[] = [
   { id: 'beast_core_2', name: 'Second-Tier Beast Core', category: 'material', icon: '🟣', sellPrice: 140, description: 'The core of a beast at the Foundation threshold.' },
   { id: 'blood_essence', name: 'Blood Essence', category: 'material', icon: '🩸', sellPrice: 25, description: 'Refined lifeblood of a cultivator or beast.' },
   { id: 'spider_silk', name: 'Corpse Spider Silk', category: 'material', icon: '🕸️', sellPrice: 22, description: 'Resists qi. Used for robes and array flags.' },
-  { id: 'toad_venom', name: 'Marsh Toad Venom', category: 'material', icon: '🐸', sellPrice: 15, description: 'Numbing venom from Blackwind Marsh.' },
+  { id: 'toad_venom', name: 'Marsh Toad Venom', category: 'material', icon: '🐸', sellPrice: 15, description: 'Numbing venom from Blackwind Marsh. Talisman crafters ink it into venom needles.' },
   { id: 'beast_core_3', name: 'Third-Tier Beast Core', category: 'material', icon: '🟠', sellPrice: 600, description: 'The core of a beast equal to a Core Formation cultivator.' },
   { id: 'beast_core_4', name: 'Fourth-Tier Beast Core', category: 'material', icon: '🌟', sellPrice: 2800, description: 'A core that has begun to form a spirit of its own.' },
   // Cores from beasts above the mortal world. They keep climbing because the ladder does: a beast
@@ -379,6 +379,7 @@ const list: ItemDef[] = [
   { id: 'nine_nether_flame', name: 'Nine Nether Flame', category: 'tool', icon: '🖤', sellPrice: 25000, description: 'A flame from beneath the ninth hell. (+32 quality)', tool: { kind: 'flame', quality: 32 } },
 
   // ── M2: talismans ────────────────────────────────────────
+  { id: 'marsh_venom_talisman', name: 'Marsh Venom Needle Talisman', category: 'talisman', icon: '🐸', sellPrice: 14, description: 'Belt talisman: a needle of numbing marsh venom for 600% attack as qi damage (16 s cooldown).', talisman: { combat: { kind: 'attack', mult: 6, damageType: 'qi', cooldownSec: 16 } } },
   { id: 'fireball_talisman', name: 'Fireball Talisman', category: 'talisman', icon: '🔥', sellPrice: 8, description: 'Belt talisman: hurls a fireball for 400% attack as qi damage (12 s cooldown).', talisman: { combat: { kind: 'attack', mult: 4, damageType: 'qi', cooldownSec: 12 } } },
   { id: 'golden_shield_talisman', name: 'Golden Shield Talisman', category: 'talisman', icon: '🛡️', sellPrice: 12, description: 'Belt talisman: below 60% vitality, a golden shield grants +60 physique and +60 qi shield for 8 s (25 s cooldown).', talisman: { combat: { kind: 'shield', realm: 3, modifiers: [{ key: 'physiqueFlat', value: 60 }, { key: 'qiShieldFlat', value: 60 }], durationSec: 8, hpBelowPct: 60, cooldownSec: 25 } } },
   { id: 'escape_talisman', name: 'Escape Talisman', category: 'talisman', icon: '💨', sellPrice: 40, description: 'Belt talisman: burns itself to pull you out of a lethal blow. You flee at 25% vitality with no defeat.', talisman: { combat: { kind: 'escape' } } },

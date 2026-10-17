@@ -1670,3 +1670,12 @@ details > summary { transition: color 0.15s; }
   grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   align-items: start;
 }
+
+/* A small button in a column card or panel is as wide as its words. Left to stretch, a "Challenge"
+   or a "Refine runes" became a thin bar across the whole card, which reads as a divider rather than
+   a thing to press (a player's screenshot of the Martial Stage). */
+.card > button.small,
+.col > button.small,
+.panel.col > button.small {
+  align-self: flex-start;
+}

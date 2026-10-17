@@ -223,6 +223,8 @@ actions.push(
     ['ins_paper', 'Talisman Paper', '📄', 1, 3, 4, [['spirit_wood', 2]], ['talisman_paper', 3]],
     ['ins_ink', 'Spirit Ink', '🖋️', 2, 4, 6, [['dew_lotus', 1], ['copper_ore', 1]], ['spirit_ink', 2]],
     ['ins_fireball', 'Fireball Talisman', '🔥', 5, 5, 14, [['talisman_paper', 1], ['spirit_ink', 1]], ['fireball_talisman', 2]],
+    // Marsh Toad Venom dropped and was sold and nothing in the game used it.
+    ['ins_marsh_venom', 'Marsh Venom Needle Talisman', '🐸', 12, 6, 22, [['talisman_paper', 1], ['spirit_ink', 1], ['toad_venom', 2]], ['marsh_venom_talisman', 2]],
     ['ins_qi_gathering', 'Qi Gathering Talisman', '🌀', 10, 6, 24, [['talisman_paper', 2], ['spirit_ink', 1], ['spirit_grass', 3]], ['qi_gathering_talisman', 1]],
     ['ins_golden_shield', 'Golden Shield Talisman', '🛡️', 15, 6, 30, [['talisman_paper', 1], ['spirit_ink', 2], ['iron_ore', 2]], ['golden_shield_talisman', 2]],
     ['ins_cloud_paper', 'Cloud Talisman Paper', '📜', 22, 5, 30, [['cloud_pine', 2]], ['cloud_paper', 3], 1],

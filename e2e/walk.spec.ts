@@ -46,7 +46,9 @@ test.describe('walking the world', () => {
     await page.keyboard.down('KeyW');
     await expect.poll(async () => strafed.z - (await where(page))!.z, { message: 'W did not walk the figure forward', timeout: 15_000 }).toBeGreaterThan(3);
     await page.keyboard.up('KeyW');
-    await expect.poll(async () => (await where(page))!.grounded, { message: 'the figure is not on the ground' }).toBe(true);
+    // As long as the walks above: at three or four frames a second the last stride may still be
+    // settling when the key comes up, and the first sample can land mid-step.
+    await expect.poll(async () => (await where(page))!.grounded, { message: 'the figure is not on the ground', timeout: 15_000 }).toBe(true);
   });
 
   test('is a dialog: read out properly, and Escape goes back to the map', async ({ page }) => {

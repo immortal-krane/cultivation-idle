@@ -12,6 +12,7 @@ import { GU_LIST } from '../data/gu';
 import { ITEM_LIST, ITEMS } from '../data/items';
 import { REALMS } from '../data/realms';
 import { OPPORTUNITIES } from '../data/opportunities';
+import { FEED_XP } from '../data/beasts';
 
 // Every material the finished pages ask for in the later realms can be had by the realm that asks
 // for it: hunted, gathered, crafted, bought or bid for. An audit found the Immortal Gu and the Spirit
@@ -67,4 +68,33 @@ it('the later realms ask only for what can be had by then', () => {
   expect(lines.filter((l) => !/at realm [0-3],/.test(l))).toEqual([]);
   // A gate pill for the immortal realms.
   expect(ITEM_LIST.some((i) => !i.baseId && (i.pill?.breachBonus ?? 0) >= 0.2 && (src.get(i.id)?.realm ?? 99) <= 9)).toBe(true);
+});
+
+// Everything you can get leads somewhere (the owner: "make sure everything is going somewhere and has
+// a purpose"). A material, herb, ore or wood that something can drop or sell must be asked for by a
+// recipe, a trial, a room, a Gu, an encounter, a beast's meal, divination, a Dao breakthrough or the
+// runes. Marsh Toad Venom dropped and was sold for the whole of the game and nothing used it.
+it('every material that can be had is used by something', () => {
+  const used = new Set<string>(['refining_stone', 'fate_thread', 'star_fragment', ...Object.keys(FEED_XP)]);
+  for (const a of Object.values(SKILL_ACTIONS)) for (const i of a.inputs) used.add(i.itemId);
+  for (const r of PHYSIQUE_RANKS) for (const c of r.trialCost) used.add(c.itemId);
+  for (const d of ALL_PHYSIQUES) for (let st = 0; st < 6; st++) for (const m of sessionMaterials(d, st)) used.add(m.itemId);
+  HIGH_GRADE_TRIAL_COST.forEach((cost) => cost.forEach((c) => used.add(c.itemId)));
+  for (const room of ROOMS) for (let lv = 1; lv <= room.maxLevel; lv++) for (const i of roomUpgradeCost(room, lv).items) used.add(i.itemId);
+  for (const g of GU_LIST) {
+    for (const i of g.refineInputs) used.add(i.itemId);
+    used.add(g.upkeep.itemId);
+  }
+  for (const o of OPPORTUNITIES) for (const c of o.choices) for (const i of c.cost?.items ?? []) used.add(i.itemId);
+  const obtainable = new Set<string>();
+  for (const m of Object.values(MONSTERS)) for (const l of m.loot ?? []) obtainable.add(l.itemId);
+  for (const d of DUNGEONS) for (const l of [...d.chest.loot, ...d.firstClear]) obtainable.add(l.itemId);
+  for (const t of SETTLEMENTS) for (const e of marketStock(t)) obtainable.add(e.itemId);
+  for (const a of Object.values(SKILL_ACTIONS)) for (const o of a.outputs) obtainable.add(o.itemId);
+  const kinds = new Set(['material', 'herb', 'ore', 'wood']);
+  const idle = [...obtainable].filter((id) => {
+    const it = ITEMS[id];
+    return it && !it.baseId && kinds.has(it.category) && !it.daoCatalyst && !used.has(id);
+  });
+  expect(idle).toEqual([]);
 });

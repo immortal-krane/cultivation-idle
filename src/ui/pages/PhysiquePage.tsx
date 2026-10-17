@@ -55,7 +55,8 @@ import {
 } from '../../engine/systems/ascent';
 import { effectiveLuck } from '../../engine/systems/luck';
 import type { GameState } from '../../engine/state';
-import { Bar, ConfirmButton, ItemQty, ModifierList, PageHeader } from '../components';
+import { Bar, ConfirmButton, ItemQty, ModifierList, PageHeader, PageTabs } from '../components';
+import { usePageTab } from '../usePageTab';
 import { duration, pct } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
@@ -68,20 +69,31 @@ import { PageGlyph } from '../art/Art';
  * time, your own among them. The element bodies come with your spirit root; the others are methods
  * found in the world.
  */
+const PHYSIQUE_TAB_IDS = ['body', 'forged'] as const;
+const PHYSIQUE_TABS = [
+  ['body', 'Your body'],
+  ['forged', 'Forged bodies'],
+] as const;
+
 export function PhysiquePage() {
+  const [tab, setTab] = usePageTab('physique', PHYSIQUE_TAB_IDS, 'body');
   return (
     <div>
       <PageHeader icon={<PageGlyph name="physique" size={32} />} title="Physiques" subtitle="Your body climbs from Mortal to Transcendent. The bodies you forge are carried beside it." />
 
-      <OwnBodyPanel />
+      <PageTabs label="Physique" tabs={PHYSIQUE_TABS} value={tab} onChange={setTab} />
 
-      <div className="two-col" style={{ marginTop: 16 }}>
-        <div className="col stack-4">
-          <BodiesPanel />
+      {tab === 'body' && <OwnBodyPanel />}
+
+      {tab === 'forged' && (
+        <div className="two-col">
+          <div className="col stack-4">
+            <BodiesPanel />
+          </div>
+
+          <MethodsPanel />
         </div>
-
-        <MethodsPanel />
-      </div>
+      )}
     </div>
   );
 }

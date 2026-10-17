@@ -109,3 +109,16 @@ export function matchupNotes(me: DuelStats, them: DuelStats): string[] {
 export function monsterPower(m: MonsterDef): PowerParts {
   return powerOf({ realm: m.realm, maxHp: m.hp, attack: m.attack, accuracy: m.accuracy, evasion: m.evasion, defense: m.defense, attackIntervalSec: m.attackIntervalSec, critChance: 5 });
 }
+
+/**
+ * Their power against you, on your own scale: your combat power, and theirs as it stands in this
+ * fight (matchupPower), so the two can be read side by side and beside the top bar. A rival whose
+ * general number is below yours can still be the stronger in a duel (an element that overcomes yours,
+ * a blow that goes round your guard), and showing them both in the same units is what lets a
+ * player see it. A player said: "I have 2.3M against a 1.8M and I still lose."
+ */
+export function powerAgainst(me: DuelStats, them: DuelStats): { mine: number; theirs: number } {
+  const mine = duelPower(me).power;
+  const m = matchupPower(me, them);
+  return { mine, theirs: m.mine > 0 ? Math.round((mine * m.theirs) / m.mine) : m.theirs };
+}

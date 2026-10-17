@@ -19,7 +19,8 @@ import { WeaponWarning } from './CombatPage';
 import { isPathAwakened, masteryCooldownMult, masteryCostMult, masteryEffectMult, masteryTier, techniqueReached } from '../../engine/systems/combat';
 import { manualCompatibility } from '../../engine/systems/cultivation';
 import { levelProgress } from '../../engine/xp';
-import { Bar, ElementTag, GradeTag, ModifierList, PageHeader } from '../components';
+import { Bar, ElementTag, GradeTag, ModifierList, PageHeader, PageTabs } from '../components';
+import { usePageTab } from '../usePageTab';
 import { describeModifier, fmt, pct } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
@@ -27,11 +28,20 @@ import './cultivation.css';
 
 const PATH_ORDER: PathId[] = ['jian', 'dao', 'qiang', 'gun', 'bian', 'shan', 'quan', 'soul', 'spell', 'poison', 'formation'];
 
+const TECHNIQUE_TAB_IDS = ['belt', 'inheritances', 'paths', 'methods'] as const;
+const TECHNIQUE_TABS = [
+  ['belt', 'Your belt'],
+  ['inheritances', 'Inheritances'],
+  ['paths', 'Paths and arts'],
+  ['methods', 'Methods'],
+] as const;
+
 export function TechniquesPage() {
   const game = useGame();
   const s = game.state;
   const p = s.player;
   const mismatch = weaponMismatch(s);
+  const [tab, setTab] = usePageTab('techniques', TECHNIQUE_TAB_IDS, 'belt');
   const available = TECHNIQUE_LIST.filter(
     (t) => t.path === p.activePath && p.learnedTechniques.includes(t.id) && techniqueReached(s, t),
   );
@@ -40,6 +50,10 @@ export function TechniquesPage() {
     <div>
       <PageHeader icon={<PageGlyph name="techniques" size={32} />} title="Techniques & Manuals" subtitle="Your main cultivation method, combat path and martial arts." />
 
+      <PageTabs label="Techniques" tabs={TECHNIQUE_TABS} value={tab} onChange={setTab} />
+
+      {tab === 'belt' && (
+        <>
       <PathSummary />
 
       <div className="section-title">Technique Loadout</div>
@@ -61,6 +75,11 @@ export function TechniquesPage() {
         ))}
         {available.length === 0 && <span className="muted">Nothing yet. A path teaches its own arts as its level and your realm rise, and scrolls teach the rest.</span>}
       </div>
+        </>
+      )}
+
+      {tab === 'paths' && (
+        <>
 
       <details className="section-fold">
         <summary className="section-title">Other Combat Paths</summary>
@@ -99,8 +118,13 @@ export function TechniquesPage() {
         })}
       </details>
 
-      <Inheritances />
+        </>
+      )}
 
+      {tab === 'inheritances' && <Inheritances />}
+
+      {tab === 'methods' && (
+        <>
       <div className="section-title">Cultivation Manuals</div>
       <div className="muted text-sm" style={{ marginBottom: 10 }}>
         Switching your main method reverses your qi flow and scatters 10% of your current stage progress.
@@ -141,6 +165,8 @@ export function TechniquesPage() {
           );
         })}
       </div>
+        </>
+      )}
     </div>
   );
 }

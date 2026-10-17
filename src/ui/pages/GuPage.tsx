@@ -21,7 +21,8 @@ import {
   weightOf,
 } from '../../engine/systems/gu';
 import { PageGlyph } from '../art/Art';
-import { Bar, ConfirmButton, ItemQty, ModifierList, PageHeader } from '../components';
+import { Bar, ConfirmButton, ItemQty, ModifierList, PageHeader, PageTabs } from '../components';
+import { usePageTab } from '../usePageTab';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
 import { haveForCost } from '../../engine/systems/inventory';
@@ -29,10 +30,17 @@ import { haveForCost } from '../../engine/systems/inventory';
 /** In-game days as the real time they take: a Gu eats once an in-game day, which is four real minutes. */
 const realTime = (days: number) => duration(days * DAY_REAL_SEC);
 
+const GU_TAB_IDS = ['held', 'refine'] as const;
+const GU_TABS = [
+  ['held', 'What you hold'],
+  ['refine', 'What you could refine'],
+] as const;
+
 export function GuPage() {
   const game = useGame();
   const s = game.state;
   const unlocked = guUnlocked(s);
+  const [tab, setTab] = usePageTab('gu', GU_TAB_IDS, 'held');
 
   return (
     <div>
@@ -53,11 +61,14 @@ export function GuPage() {
       ) : (
         <>
           <Aperture />
-          <div className="section-title">What you hold</div>
-          <Held />
-          <KillerMoves />
-          <div className="section-title">What you could refine</div>
-          <Refinery />
+          <PageTabs label="Gu" tabs={GU_TABS} value={tab} onChange={setTab} />
+          {tab === 'held' && (
+            <>
+              <Held />
+              <KillerMoves />
+            </>
+          )}
+          {tab === 'refine' && <Refinery />}
         </>
       )}
     </div>
