@@ -17,7 +17,7 @@ export const DAILY_TASKS: DailyTaskDef[] = [
   { id: 'resonance', name: 'Harmony of the Meridians', stat: 'resonances', target: (r) => 30 + 10 * r, description: (n) => `Resonate with ${n} acupoints while guiding qi.` },
   { id: 'kills', name: 'Cull the Wilds', stat: 'kills', target: (r) => 40 + 10 * r, description: (n) => `Defeat ${n} enemies.` },
   { id: 'crafts', name: 'Diligent Hands', stat: 'skillActions', target: (r) => 80 + 20 * r, description: (n) => `Complete ${n} gathering or alchemy actions.` },
-  { id: 'insight', name: 'Seek the Dao', stat: 'insightGained', target: (r) => 150 * (r + 1) * (r + 1), description: (n) => `Gain ${n} Dao insight.` },
+  { id: 'insight', name: 'Seek the Dao', stat: 'insightGained', target: (r) => 150 * (r + 1) * (r + 1), description: (n) => `Gain ${n.toLocaleString()} Dao insight.` },
   { id: 'qi', name: 'Gather Heaven’s Qi', stat: 'qiCultivated', target: (r) => Math.round(stageRequirement(r, 4) * 3), description: (n) => `Cultivate ${n.toLocaleString()} qi.` },
 ];
 

@@ -394,8 +394,13 @@ export function CultivationGuide() {
         <p>
           Your Nascent Soul&rsquo;s strength sets the pace and how high it can climb before it must be mended: a Frail soul to
           the fourth rank, a Stable one to the sixth, a Radiant one to the eighth, a Divine one all the way. A soul method, one
-          of the Soul Arts you have learned, turns it to war, craft, sight or the Dao. The soul adds to your spiritual sense,
-          and its rank is carried into your next life as Dao Imprints.
+          of the Soul Arts you have learned, turns it to war, craft, sight or the Dao. Its rank is carried into your next life
+          as Dao Imprints.
+        </p>
+        <p>
+          <strong>Spiritual sense</strong> is the soul reaching out, and it lives on this page: what it is made of (your realm,
+          your Nascent Soul, each soul rank, and what you have tempered with stones), and what it buys: extra treasure slots,
+          more opportunities, soul defence and the chance to notice an ambush.
         </p>
         <Scroll label="Soul ranks">
           <table>
@@ -427,6 +432,10 @@ export function CultivationGuide() {
           {TITLES.length} titles earned by achievements, worn under your name, in a fight and on the Martial Stage, and some of
           the people you walk past will know you by it. A title changes nothing else; its colour shows how rare it is, from
           plain through jade and violet to gold, which glows.
+        </p>
+        <p>
+          <strong>The Almanac</strong> is a tab of its own: the calendar and what the hour and season do for your manual,
+          today&rsquo;s fortune and your luck, and the fortune sticks&rsquo; daily tasks, claimed here.
         </p>
         <p>
           <strong>Lifespan.</strong> You age a year for every real day, and each realm gives about a hundred more years, so a
@@ -707,7 +716,7 @@ export function FortuneGuide() {
           Opportunities arrive on their own while you play, up to {OPPORTUNITY_INBOX_MAX} waiting at once, and each goes away
           {` ${Math.round(OPPORTUNITY_EXPIRE_MS / 3_600_000)} hours`} after it arrives. Each is a choice: read all of it, as
           some choices cost you. Luck makes them come more often. Each day the fortune sticks also set {DAILY_TASK_COUNT} small
-          tasks, paid in the Almanac under The World.
+          tasks, paid in the Almanac on the Character page.
         </p>
         <p>
           Every realm has encounters of its own, {OPPORTUNITIES.filter((o) => !o.followUpOnly).length} in all, from a hidden
@@ -750,8 +759,7 @@ export function WorldGuide() {
       <PageSection page="world">
         <p>
           The map of the {REGION_MAP.length} regions. Travel between towns takes time; a teleport array is quicker for a fee.
-          Each town has a market, and the larger ones an auction house, a teahouse and more. The calendar on this page shows
-          what the day and season are doing to your luck, and the Almanac holds the fortune sticks’ tasks.
+          Each town has a market, and the larger ones an auction house, a teahouse and more.
         </p>
         <p>
           <strong>Walking.</strong> From any town you can walk the region in 3D: its town and sect, its landmarks and secrets,

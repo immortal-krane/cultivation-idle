@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { TECHNIQUES } from '../../data/combat';
 import { ITEMS } from '../../data/items';
 import { realmTitle, SOUL_STRENGTHS } from '../../data/realms';
@@ -17,10 +17,11 @@ import {
   soulTrialBlocker,
   trialCheckLine,
 } from '../../engine/systems/soul';
-import { spiritualSense } from '../../engine/systems/sense';
+import { opportunityBonusPct, senseTier, soulDefenceFromSense } from '../../data/sense';
+import { awareness, senseBreakdown, senseTreasureSlots, spiritualSense, temperBlocker, temperCap, temperCost } from '../../engine/systems/sense';
 import { PageGlyph } from '../art/Art';
 import { Bar, ModifierList, PageHeader, PageTabs } from '../components';
-import { duration, fmt, fmtBar } from '../format';
+import { duration, fmt, fmtBar, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import { usePageTab } from '../usePageTab';
 
@@ -59,6 +60,7 @@ export function SoulPage() {
                 <MethodPanel />
                 <MendPanel />
               </div>
+              <SensePanel />
             </div>
           )}
           {tab === 'ranks' && <RanksPanel />}
@@ -104,7 +106,7 @@ function SoulPanel() {
         <span className="faint text-xs detail-2">It takes the slot meditation would: time on the soul is time off qi. A sealed door can nurture it too.</span>
       </div>
       {blocked && !nurturing && <span className="faint text-xs">{blocked}</span>}
-      <span className="faint text-xs detail-2">It adds {soul.rank > 0 ? 'to' : 'nothing yet to'} your spiritual sense ({fmt(spiritualSense(s), 0)} now), and each rank is carried into your next life as Dao Imprints.</span>
+      <span className="faint text-xs detail-2">Each rank widens your spiritual sense, below, and is carried into your next life as Dao Imprints.</span>
       <ModifierList modifiers={soulModifiers(s)} />
     </section>
   );
@@ -226,6 +228,62 @@ function RanksPanel() {
           </span>
         </div>
       ))}
+    </section>
+  );
+}
+
+/** Spiritual Sense is the soul reaching out, so it lives with the soul (it was on the Character page). */
+function SensePanel() {
+  const game = useGame();
+  const s = game.state;
+  const sense = spiritualSense(s);
+  const blocked = temperBlocker(s);
+  const cost = temperCost(s.sense.tempered);
+
+  return (
+    <section className="panel col">
+      <h3>Spiritual Sense</h3>
+      <div className="spread">
+        <strong className="violet">{fmtInt(sense)}</strong>
+        <span className="muted">{senseTier(sense).name}</span>
+      </div>
+      <span className="muted text-sm">{senseTier(sense).description}</span>
+
+      <div className="kv detail-3">
+        {senseBreakdown(s).map((b) => (
+          <Fragment key={b.label}>
+            <span>{b.label}</span>
+            <span>+{fmtInt(b.value)}</span>
+          </Fragment>
+        ))}
+      </div>
+
+      <div className="section-title">What it buys</div>
+      <div className="kv detail-2">
+        <span>Extra treasure slots</span>
+        <span>{senseTreasureSlots(s)}</span>
+        <span>Opportunities</span>
+        <span className="jade">+{opportunityBonusPct(sense)}%</span>
+        <span>Soul defence</span>
+        <span>+{fmtInt(soulDefenceFromSense(sense))}</span>
+        <span>Notice an ambush</span>
+        <span>{Math.round(awareness(s) * 100)}%</span>
+      </div>
+
+      <div className="section-title">Tempering</div>
+      <span className="muted text-sm">
+        Sitting with the sense alone widens it a little, permanently. The cost climbs each time, so it
+        adds to cultivation rather than replacing it. Tempered {s.sense.tempered} of {temperCap(s.player.realm)}.
+      </span>
+      {blocked ? (
+        <span className="muted text-sm">{blocked}</span>
+      ) : (
+        <div className="row">
+          <button className="small" onClick={() => game.temperSense()}>
+            Temper the sense ({cost.toLocaleString()} stones)
+          </button>
+        </div>
+      )}
     </section>
   );
 }

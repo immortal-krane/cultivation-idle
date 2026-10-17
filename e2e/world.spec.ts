@@ -281,13 +281,21 @@ test.describe('the world', () => {
     await expect(page.getByRole('heading', { name: /^Sects?$/ }).first()).toBeVisible();
   });
 
-  test('the almanac and the world events open from the corner of the map', async ({ page }) => {
+  test('the world events open from the corner of the map, and the almanac is not there', async ({ page }) => {
     await openWorld(page, saveIn('azureFoothills'));
-    await page.getByRole('button', { name: /Almanac/ }).click();
-    await expect(page.getByRole('dialog', { name: 'The Almanac' })).toBeVisible();
-    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: /Almanac/ }), 'the almanac moved to the Character page').toHaveCount(0);
     await page.getByRole('button', { name: /World Events/ }).click();
     await expect(page.getByRole('dialog', { name: 'World Events' })).toBeVisible();
+  });
+
+  test('the almanac is a tab on the Character page, with the day and its tasks', async ({ page }) => {
+    await openWorld(page, saveIn('azureFoothills'));
+    const menu = page.getByRole('button', { name: 'Open menu' });
+    if (await menu.isVisible()) await menu.click();
+    await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Character' }).first().click();
+    await page.getByRole('tab', { name: 'Almanac' }).click();
+    await expect(page.getByRole('heading', { name: 'Daily Cultivation Tasks' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^Today: / })).toBeVisible();
   });
 
   test('the storage ring does not sell, and says where to', async ({ page }) => {

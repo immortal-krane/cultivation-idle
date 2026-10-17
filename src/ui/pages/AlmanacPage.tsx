@@ -4,7 +4,7 @@ import { almanacFor, SEASONS } from '../../data/time';
 import { effectiveLuck, luckLabel } from '../../engine/systems/luck';
 import { calendar, dailyTaskProgress, dayNightCultivation, seasonCultivation } from '../../engine/systems/time';
 import { Bar, RealClock } from '../components';
-import { duration } from '../format';
+import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
 
 
@@ -64,7 +64,7 @@ export function AlmanacPanel() {
               <span className="faint text-xs">Resets in {duration(untilLocalMidnight(now))} <RealClock /></span>
             </div>
             <div className="faint text-sm">
-              Reward each: 💠 {reward.spiritStones} spirit stones + {reward.items.map((i) => `${i.qty}× ${ITEMS[i.itemId].name}`).join(', ')}
+              Reward each: 💠 {fmt(reward.spiritStones)} spirit stones + {reward.items.map((i) => `${i.qty}× ${ITEMS[i.itemId].name}`).join(', ')}
             </div>
             {s.daily.tasks.map((task, i) => {
               const def = DAILY_TASKS.find((t) => t.id === task.id);

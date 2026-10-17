@@ -189,8 +189,9 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
     treasures: s.treasures.owned.some((t) => !t.subdued),
     abode: freeIncubator && Object.keys(s.bank).some((id) => id.startsWith('egg_') && s.bank[id] > 0),
     ownSect: s.ownSect.founded && (s.ownSect.pending.stones > 0 || Object.keys(s.ownSect.pending.items).length > 0 || !!s.ownSect.request),
+    // The Almanac's daily tasks are claimed on the Character page.
+    character: claimable > 0,
     world:
-      claimable > 0 ||
       (auctionOpen(s) && (worldTown?.venues.includes('auction') ?? false)) ||
       openRealms > 0 ||
       (s.worldBoss.slainAt !== null && !s.worldBoss.claimed),
@@ -297,7 +298,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
           nav({ id: 'gu' }, <PageGlyph name="gu" />, 'Gu Cultivation', wants.gu ? DOT : undefined),
           nav({ id: 'seclusion' }, <PageGlyph name="seclusion" />, 'Seclusion', secludedDays, inSeclusion(s)),
           nav({ id: 'soul' }, <PageGlyph name="soul" />, 'Soul', s.soul.rank || undefined, action?.type === 'nurtureSoul'),
-          nav({ id: 'character' }, <PageGlyph name="character" />, 'Character'),
+          nav({ id: 'character' }, <PageGlyph name="character" />, 'Character', wants.character ? DOT : undefined),
         ])}
 
         {group('Your Domain', [

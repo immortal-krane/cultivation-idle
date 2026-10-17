@@ -17,6 +17,7 @@ import { rootMultiplier } from '../../engine/systems/character';
 import { elementCompatibility } from '../../engine/systems/cultivation';
 import { Bar, ConfirmButton, ElementTag, ModifierList, PageHeader, PageTabs } from '../components';
 import { usePageTab } from '../usePageTab';
+import { AlmanacPanel } from './AlmanacPage';
 import { describeModifier, duration, fmt, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import { Portrait } from '../art/Portrait';
@@ -25,28 +26,19 @@ import { earnedTitles, titleName, titleTier, TITLES, wornTitle } from '../../dat
 import { TitleTag } from '../TitleTag';
 import { LIFE_BURNS } from '../../data/lifespan';
 import { burnBlocker, yearsLeft } from '../../engine/systems/legacy';
-import { opportunityBonusPct, senseTier, soulDefenceFromSense } from '../../data/sense';
 import { potency, PURGE_CULTIVATION_LOSS_PCT, PURGE_PURITY_COST } from '../../data/resistance';
 import { purgeBlocker, purgeCost, resistedPills } from '../../engine/systems/resistance';
 import { duelPower } from '../../engine/systems/power';
 import { playerDuelStats } from '../../engine/systems/rivals';
 import { RootGifts } from '../RootGifts';
-import {
-  awareness,
-  senseBreakdown,
-  senseTreasureSlots,
-  spiritualSense,
-  temperBlocker,
-  temperCap,
-  temperCost,
-} from '../../engine/systems/sense';
 
-const CHARACTER_TAB_IDS = ['self', 'strength', 'bonuses', 'records'] as const;
+const CHARACTER_TAB_IDS = ['self', 'strength', 'bonuses', 'records', 'almanac'] as const;
 const CHARACTER_TABS = [
   ['self', 'You'],
   ['strength', 'Strength'],
   ['bonuses', 'Bonuses'],
   ['records', 'Records'],
+  ['almanac', 'Almanac'],
 ] as const;
 
 export function CharacterPage() {
@@ -190,10 +182,6 @@ export function CharacterPage() {
         <div className="two-col">
           <div className="col stack-4">
             <PowerPanel />
-            <SensePanel />
-          </div>
-          <div className="col stack-4">
-            <ResistancePanel />
             <section className="panel col detail-2">
               <h3>Combat Attributes</h3>
               <div className="kv">
@@ -215,12 +203,17 @@ export function CharacterPage() {
                 <span>{stats.attackIntervalSec.toFixed(2)}s</span>
                 <span>Crit chance</span>
                 <span>{stats.critChance.toFixed(1)}%</span>
-                <span>Max qi / regen</span>
+                <span>Max qi</span>
+                <span>{fmtInt(stats.maxQi)}</span>
+                <span>Qi regained</span>
                 <span>
-                  {fmtInt(stats.maxQi)} / {stats.qiRegen.toFixed(1)}s
+                  {stats.qiRegen < 1000 ? stats.qiRegen.toFixed(1) : fmt(stats.qiRegen)} a second
                 </span>
               </div>
             </section>
+          </div>
+          <div className="col stack-4">
+            <ResistancePanel />
           </div>
         </div>
       )}
@@ -253,6 +246,10 @@ export function CharacterPage() {
           </section>
         </div>
       )}
+
+      {/* The day's fortune, the calendar and the daily tasks: the cultivator's day, so it lives with
+          the cultivator (the owner's call; it was a button in the corner of the world map). */}
+      {tab === 'almanac' && <AlmanacPanel />}
 
       {tab === 'records' && (
         <div className="col stack-4">
@@ -317,58 +314,6 @@ function PowerPanel() {
         The square root of what you deal times what it takes to put you down, adjusted for accuracy and evasion. Double your attack or
         your vitality and it rises by about two fifths; double both and it doubles.
       </span>
-    </section>
-  );
-}
-
-/** Spiritual Sense lives with the rest of your attributes, since that is what it is. */
-function SensePanel() {
-  const game = useGame();
-  const s = game.state;
-  const sense = spiritualSense(s);
-  const blocked = temperBlocker(s);
-  const cost = temperCost(s.sense.tempered);
-
-  return (
-    <section className="panel col">
-      <h3>Spiritual Sense</h3>
-      <div className="spread">
-        <strong className="violet">{fmtInt(sense)}</strong>
-        <span className="muted">{senseTier(sense).name}</span>
-      </div>
-      <span className="muted text-sm">{senseTier(sense).description}</span>
-
-      <div className="kv detail-3">
-        {senseBreakdown(s).map((b) => (
-          <Fragment key={b.label}>
-            <span>{b.label}</span>
-            <span>+{fmtInt(b.value)}</span>
-          </Fragment>
-        ))}
-      </div>
-
-      <div className="section-title">What it buys</div>
-      <div className="kv detail-2">
-        <span>Extra treasure slots</span>
-        <span>{senseTreasureSlots(s)}</span>
-        <span>Opportunities</span>
-        <span className="jade">+{opportunityBonusPct(sense)}%</span>
-        <span>Soul defence</span>
-        <span>+{fmtInt(soulDefenceFromSense(sense))}</span>
-        <span>Notice an ambush</span>
-        <span>{Math.round(awareness(s) * 100)}%</span>
-      </div>
-
-      <div className="section-title">Tempering</div>
-      <span className="muted text-sm">
-        Sitting with the sense alone widens it a little, permanently. The cost climbs each time, so it
-        adds to cultivation rather than replacing it. Tempered {s.sense.tempered} of {temperCap(s.player.realm)}.
-      </span>
-      {blocked ? (
-        <span className="muted text-sm">{blocked}</span>
-      ) : (
-        <button onClick={() => game.temperSense()}>Temper the sense ({cost.toLocaleString()} stones)</button>
-      )}
     </section>
   );
 }

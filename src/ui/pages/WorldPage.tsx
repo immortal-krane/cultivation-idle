@@ -2,13 +2,11 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { isTravelling, regionName, travelDaysLeft, currentRegionId } from '../../engine/systems/map';
 import { upkeepPerHour } from '../../engine/systems/formations';
 import { here } from '../../engine/systems/settlement';
-import { dailyTaskProgress } from '../../engine/systems/time';
 import { PageGlyph } from '../art/Art';
 import { Modal, PageHeader } from '../components';
 import { useSettings } from '../../platform/settings';
 import { MerchantRounds } from '../Merchants';
 import { useGame } from '../useGame';
-import { AlmanacPanel } from './AlmanacPage';
 import { PlaceSheet, type Opened } from './PlaceSheet';
 import { WorldEventsPanel } from './WorldEventsPage';
 import { WorldMap } from './WorldMap';
@@ -19,12 +17,12 @@ import { WorldMap } from './WorldMap';
  * This page used to be five tabs — the town you stood in, travel, the auction, events and the
  * almanac — with a map added as a sixth. Now the map IS the page: press a town and it opens in
  * front of the map with its market, kitchen, teahouse and auction inside; press anywhere else and
- * the road there is offered; press a sect's gate and it leads to the sect. The almanac and the
- * world's events have no place on the land, so they are the two buttons in the map's corner, and
- * they open the same way.
+ * the road there is offered; press a sect's gate and it leads to the sect. The world's events and
+ * the merchants have no place on the land, so they are buttons in the map's corner, and open the
+ * same way. The almanac moved to the Character page.
  */
 
-type Sheet = Opened | { kind: 'almanac' } | { kind: 'events' } | { kind: 'merchants' };
+type Sheet = Opened | { kind: 'events' } | { kind: 'merchants' };
 
 /**
  * Walking the region you stand in, in third person (docs/SPEC.md (M19)). Its own download, fetched
@@ -50,7 +48,6 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
   // What the cave abode's formations burn, so a purse going down while you mine says why.
   const upkeep = upkeepPerHour(s);
   const travelling = isTravelling(s);
-  const claimable = s.daily.tasks.filter((t, i) => !t.claimed && dailyTaskProgress(s, i).done).length;
   const where = travelling
     ? `On the road · ${travelDaysLeft(s)} days left`
     : town
@@ -82,15 +79,6 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
       <WorldMap onOpen={setSheet} hidden={walkingNow && walkOn}>
         {/* Named for a screen reader in full; on a narrow map the visible label folds away to the
             icon, so the buttons stop covering the northern towns. */}
-        <button
-          className="small wm-corner-button"
-          aria-label={claimable > 0 ? `Almanac, ${claimable} to claim` : 'Almanac'}
-          onClick={() => setSheet({ kind: 'almanac' })}
-        >
-          <span aria-hidden="true">📜</span>
-          <span className="wm-corner-label" aria-hidden="true">Almanac</span>
-          {claimable > 0 && <span className="nav-dot" />}
-        </button>
         <button className="small wm-corner-button" aria-label="World Events" onClick={() => setSheet({ kind: 'events' })}>
           <span aria-hidden="true">⚡</span>
           <span className="wm-corner-label" aria-hidden="true">World Events</span>
@@ -114,11 +102,6 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
         )}
       </WorldMap>
 
-      {sheet?.kind === 'almanac' && (
-        <Modal title="The Almanac" onClose={() => setSheet(null)} wide>
-          <AlmanacPanel />
-        </Modal>
-      )}
       {sheet?.kind === 'events' && (
         <Modal title="World Events" onClose={() => setSheet(null)} wide>
           <WorldEventsPanel />

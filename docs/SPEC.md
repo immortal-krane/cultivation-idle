@@ -4285,6 +4285,12 @@ the nine names and chose the catalogue's Soul Arts as the soul methods.
 - **The body method**: on the Physique page's Your body tab, one learned body refinement art (the
   ten `cat_quan_*` arts) held on any path, giving more as the body climbs its ranks and with the
   art's grade.
+- **Spiritual sense moved to the Soul page** (the owner: "it should be the soul"): the panel (what
+  it is made of, what it buys, tempering) left the Character page's Strength tab for Your soul.
+- **The Almanac moved to the Character page** (the owner's call): a tab of its own (the calendar,
+  today's fortune and luck, the daily tasks), and the sidebar dot for a task to claim moved from
+  The World to Character. The map's corner keeps World Events, Merchants and Walk.
+- **Qi regen** on the Strength tab read as a number of seconds ("2794005.0s"); it is qi a second.
 - **Fix**: a Nascent Soul's strength added spiritual sense the wrong way round (a Frail soul four
   times a Divine one's). Divine now adds the most.
 - **Not yet**: soul strikes in combat, soul herbs, soul jade and incense, and soul beasts. They wait

@@ -125,7 +125,7 @@ export function DailyFortune() {
         })}
       </ul>
       <div className="faint text-xs detail-2">
-        Each pays {fmt(reward.spiritStones)} spirit stones and {reward.items.map((i) => `${i.qty}× ${ITEMS[i.itemId].name}`).join(', ')}, claimed in the Almanac under The World.
+        Each pays {fmt(reward.spiritStones)} spirit stones and {reward.items.map((i) => `${i.qty}× ${ITEMS[i.itemId].name}`).join(', ')}, claimed in the Almanac on the Character page.
       </div>
       <div className="row">
         <button className="primary" onClick={() => game.drawFortune()}>
