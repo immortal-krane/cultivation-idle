@@ -42,6 +42,11 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 51 -> 52: refining the Foundation and the Golden Core. Nothing is being refined yet.
+  51: (raw) => {
+    raw.dantianWork ??= { target: null, progress: 0, retryAt: 0 };
+    return raw;
+  },
   // 50 -> 51: soul cultivation and the body method. Nobody's soul has woken yet.
   50: (raw) => {
     raw.soul ??= { rank: 0, stage: 0, force: 0, method: null, shakenUntil: 0 };

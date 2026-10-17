@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 51;
+export const SAVE_VERSION = 52;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -308,6 +308,7 @@ export interface Buff {
 export type ActionState =
   | { type: 'meditate' }
   | { type: 'nurtureSoul' }
+  | { type: 'refineDantian' }
   | { type: 'contemplate'; daoId: DaoId }
   | { type: 'comprehendUnique' }
   | { type: 'temper'; progressSec: number; resting?: boolean }
@@ -1004,6 +1005,8 @@ export interface GameState {
   soul: { rank: number; stage: number; force: number; method: string | null; shakenUntil: number };
   /** The body method held (data/bodyMethods.ts), a learned body refinement art. */
   bodyMethod: string | null;
+  /** Refining a Foundation or Golden Core a grade higher (systems/dantianRefining.ts). */
+  dantianWork: { target: 'foundation' | 'core' | null; progress: number; retryAt: number };
   /** The story (data/story.ts, systems/story.ts): this life's origin, what has been told, and the choices made. */
   story: StoryState;
   equipment: Record<EquipSlot, string | null>;
@@ -1217,6 +1220,7 @@ export function createInitialState(seed: number, now: number): GameState {
     locked: [],
     soul: { rank: 0, stage: 0, force: 0, method: null, shakenUntil: 0 },
     bodyMethod: null,
+    dantianWork: { target: null, progress: 0, retryAt: 0 },
     story: { origin: null, seen: [], queue: [], choices: {} },
     equipment: { weapon: null, robe: null, treasure: null },
     skills: {

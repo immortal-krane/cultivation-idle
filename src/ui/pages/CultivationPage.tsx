@@ -35,6 +35,7 @@ import { estimateTribulation, tribulationNeeds } from '../../engine/systems/trib
 import { ACUPOINTS, ASSAULT_DIVERT, MAJOR_ACUPOINTS } from '../../data/cycles';
 import { RealmEmblem } from '../art/Art';
 import { BodyMap } from '../BodyMap';
+import { DantianRefiningPanel } from '../DantianRefining';
 import { Bar, ModifierList, PageHeader, RealClock } from '../components';
 import { duration, fmt, pct } from '../format';
 import { useGame } from '../useGame';
@@ -97,6 +98,7 @@ export function CultivationPage({ onStorm }: { onStorm?: () => void }) {
         <PillsPanel />
         {isLastStage(s) && s.circulation.phase === 'stabilize' ? <BreakthroughPanel onStorm={onStorm} /> : <NextBreakthrough />}
         <BreakthroughRecordPanel />
+        <DantianRefiningPanel />
         <AscensionPanel />
         <BodyWarnings />
       </div>

@@ -20,23 +20,18 @@ import {
 import { opportunityBonusPct, senseTier, soulDefenceFromSense } from '../../data/sense';
 import { awareness, senseBreakdown, senseTreasureSlots, spiritualSense, temperBlocker, temperCap, temperCost } from '../../engine/systems/sense';
 import { PageGlyph } from '../art/Art';
-import { Bar, ModifierList, PageHeader, PageTabs } from '../components';
+import { Bar, ModifierList, PageHeader } from '../components';
 import { duration, fmt, fmtBar, fmtInt } from '../format';
 import { useGame } from '../useGame';
-import { usePageTab } from '../usePageTab';
 
 // Soul cultivation (data/soul.ts, systems/soul.ts): the third cultivation, from Nascent Soul.
 
-const TAB_IDS = ['soul', 'ranks'] as const;
-const TABS = [
-  ['soul', 'Your soul'],
-  ['ranks', 'The nine ranks'],
-] as const;
+// One page, as the Cultivation page shows its realms beside your qi: the ranks had a tab of their
+// own and left both halves looking empty (Max4).
 
 export function SoulPage() {
   const game = useGame();
   const s = game.state;
-  const [tab, setTab] = usePageTab('soul', TAB_IDS, 'soul');
   return (
     <div>
       <PageHeader
@@ -50,21 +45,18 @@ export function SoulPage() {
           <span className="muted">The soul is yours to cultivate once the Nascent Soul forms, at {realmTitle(SOUL_REALM)}.</span>
         </section>
       ) : (
-        <>
-          <PageTabs label="Soul" tabs={TABS} value={tab} onChange={setTab} />
-          {tab === 'soul' && (
-            <div className="col stack-4">
-              <SoulPanel />
-              <TrialPanel />
-              <div className="beside">
-                <MethodPanel />
-                <MendPanel />
-              </div>
-              <SensePanel />
-            </div>
-          )}
-          {tab === 'ranks' && <RanksPanel />}
-        </>
+        <div className="col stack-4">
+          <SoulPanel />
+          <TrialPanel />
+          <div className="beside">
+            <MethodPanel />
+            <MendPanel />
+          </div>
+          <div className="beside">
+            <RanksPanel />
+            <SensePanel />
+          </div>
+        </div>
       )}
     </div>
   );
@@ -217,6 +209,7 @@ function RanksPanel() {
   const ceiling = soulTalent(s).ceiling;
   return (
     <section className="panel col" style={{ gap: 6 }}>
+      <h3>The nine ranks</h3>
       {SOUL_RANKS.map((r) => (
         <div key={r.rank} className="spread wrap">
           <span className={s.soul.rank >= r.rank ? 'jade' : r.rank > ceiling ? 'faint' : ''}>

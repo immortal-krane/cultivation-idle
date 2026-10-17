@@ -259,6 +259,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   else if (action?.type === 'comprehendUnique') currentLabel = '☯️ Comprehending your own Dao';
   else if (action?.type === 'temper') currentLabel = '🔥 Tempering body';
   else if (action?.type === 'nurtureSoul') currentLabel = '👁️ Nurturing the soul';
+  else if (action?.type === 'refineDantian') currentLabel = s.dantianWork.target === 'core' ? '🌕 Refining the Golden Core' : '🏛️ Refining the Foundation';
   else if (action?.type === 'skill') currentLabel = `${SKILLS[SKILL_ACTIONS[action.actionId].skill].icon} ${SKILL_ACTIONS[action.actionId].name}`;
   else if (action?.type === 'combat') currentLabel = `⚔️ Fighting ${MONSTERS[action.monsterId].name}`;
   else if (action?.type === 'dungeon') currentLabel = `🏯 ${DUNGEON_BY_ID[action.dungeonId].name} (${action.index + 1}/${DUNGEON_BY_ID[action.dungeonId].monsters.length})`;

@@ -4261,13 +4261,36 @@ then, and the eight gates. Thirteen realms had nothing to do here.
   and the button could not be watched together), on the Cultivation and Meridians pages.
 - Save version 43.
 
+### Refining the Foundation and the Golden Core (2026-10-17)
+
+The owner: "a method to upgrade the foundation and core grade. it should be hard to do though."
+Chosen: refining then a trial; a failure costs the materials and a day's wait; both reach the top.
+(data/dantianRefining.ts, systems/dantianRefining.ts, the Foundation and Core fold on the
+Cultivation page; save 52.)
+
+- **One grade at a time**: Foundation in four steps (Cracked to Heavenly Dao), Golden Core in nine
+  (9th-Grade to Flawless). Each step asks for a realm (Foundation from Grade 3, Core from Core
+  Formation, the last steps from Earth Immortal and True Immortal), hours of refining (1h to 16h
+  for the Foundation, 1h to 24h for the Core), its band's materials (Earth Marrow for the
+  Foundation, Golden Essence Ore for the Core, with the band's rare drop) and 300 × 5^realm stones.
+- **Refining** takes the meditation slot (time off qi), keeps its progress when stopped, and is let
+  go when the other part is chosen. Sealed in, it cannot be begun. It counts as meditating for
+  encounters.
+- **The trial**: the step's own odds (60% down to 12%), plus qi purity above 80 (0.4% a point),
+  Dao Heart above 50 (0.3%), luck above 50 (0.2%), less 5% a flaw; capped per step (85% for the
+  first, 50% and 45% for Heavenly and Flawless). Materials and stones are spent either way.
+- **A failure**: the refining is lost, Dantian Backlash (−20% cultivation) for a day, and a day
+  before either part can be refined again. The grade never drops.
+- Refining the Foundation before the Core forms, or the Core before the Nascent Soul, raises what
+  the next breakthrough is graded on.
+
 ### Soul cultivation and the body method (2026-10-17)
 
 The plan below, built (data/soul.ts, systems/soul.ts, the **Soul** page; save 51). The owner kept
 the nine names and chose the catalogue's Soul Arts as the soul methods.
 
-- **The page**: under Cultivation after Seclusion, revealed at Nascent Soul. Tabs: Your soul, The
-  nine ranks.
+- **The page**: under Cultivation after Seclusion, revealed at Nascent Soul. One page, the nine
+  ranks beside the sense (they had a tab of their own, and Max4 found both halves empty).
 - **Nurturing**: Wake the soul, then Nurture the soul, an action in the meditation slot (time on
   the soul is time off qi). Each rank has four stages; a stage of rank n needs 600·2^(n−1) soul
   force at 1 a second, times the strength's pace. At the peak the soul stops and meditation takes

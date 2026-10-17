@@ -38,6 +38,7 @@ export function opportunitySource(state: GameState): OpportunitySource | null {
   switch (state.action?.type) {
     case 'meditate':
     case 'nurtureSoul':
+    case 'refineDantian':
     case 'contemplate':
     case 'temper':
       return 'meditate';

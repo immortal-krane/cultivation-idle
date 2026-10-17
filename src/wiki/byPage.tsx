@@ -115,6 +115,14 @@ export function CultivationGuide() {
           Your spirit root, your manual and how well they match decide most of your speed. Acupoints, your abode, the hour and
           the season add to it. A realm also sets how long you live; reaching the next one buys more years.
         </p>
+        <p>
+          <strong>Foundation and Core.</strong> The grade of Foundation and Golden Core you earn at those breakthroughs can be
+          raised afterwards, one step at a time, all the way to a Heavenly Dao Foundation and a Flawless Core. Each step is
+          hours of refining in the slot meditation would take, then a trial that reads your qi purity, the flaws in your base,
+          your Dao Heart and your luck, and asks for materials and stones. It is meant to be hard: fail it and the materials
+          are spent, the refining is lost, and the dantian needs a day to settle, with cultivation slowed while it does. The
+          grade itself never drops. The higher steps ask for later realms, take longer, and are less likely.
+        </p>
         <Scroll label="The realms">
           <table>
             <caption>The {REALMS.length} realms, in order</caption>

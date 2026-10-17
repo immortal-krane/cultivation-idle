@@ -27,6 +27,7 @@ import { dismissOpportunity, expireOpportunities, resolveOpportunity, tickOpport
 import { abandonBody, attemptTrial, beginForging, canTemper, focusOwnBody, fuseBodies, setNextBody, tickTempering } from './systems/physique';
 import { attemptAscent, chooseAscent, CORE_BODY } from './systems/ascent';
 import { buyTreasureLead, dropTreasureLead } from './systems/treasureLeads';
+import { attemptRefining, startRefining, tickRefining } from './systems/dantianRefining';
 import { attemptSoulTrial, mendSoul, nurtureBlocker, setBodyMethod, setSoulMethod, tickSoul } from './systems/soul';
 import { attemptTrial as attemptSupremeTrialStep, beltSupremeArt, type TrialResult } from './systems/supreme';
 import { eatUntilFull, equipItem, readManual, rememberGear, sellItem, setTalismanSlot, unequipSlot, useItem, wearPathGear } from './systems/inventory';
@@ -322,6 +323,7 @@ export class Game implements GameContext {
     else if (s.action?.type === 'comprehendUnique') tickUniqueComprehension(this, dt);
     else if (s.action?.type === 'temper') tickTempering(this, dt);
     else if (s.action?.type === 'nurtureSoul') tickSoul(this, dt);
+    else if (s.action?.type === 'refineDantian') tickRefining(this, dt);
     s.playSec += dt;
   }
 
@@ -508,6 +510,19 @@ export class Game implements GameContext {
     this.stopCombat();
     this.state.action = { type: 'nurtureSoul' };
     this.commit();
+  }
+
+  /** Refine the Foundation or the Golden Core (systems/dantianRefining.ts): it takes the slot meditation would. */
+  startRefining(target: 'foundation' | 'core'): void {
+    if (this.sealedIn()) return;
+    this.stopCombat();
+    if (startRefining(this, target)) this.commit();
+  }
+
+  attemptRefining(): { ok: boolean; text: string } | null {
+    const r = attemptRefining(this);
+    this.commit();
+    return r;
   }
 
   attemptSoulTrial(choice: number): { ok: boolean; text: string } {
