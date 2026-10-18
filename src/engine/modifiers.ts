@@ -45,6 +45,7 @@ const KEYS: ModifierKey[] = [
   'luckFlat', 'tribulationResistPct', 'insightPct', 'stabilityPct', 'heartDemonResist',
   'turbulenceDecayPct', 'acupointChancePct', 'opportunityChancePct', 'purityCapFlat',
   'farmingSpeedPct', 'farmingYieldPct', 'temperingPct', 'craftQualityFlat', 'lifespanFlat',
+  'physiquePct', 'qiShieldPct', 'soulDefensePct', 'accuracyPct', 'evasionPct', 'maxQiPct', 'qiRegenPct', 'hpRegenPct',
 ];
 
 export const LIGHTNING_REFINEMENT_HP_PCT = 0.5;

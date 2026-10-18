@@ -42,3 +42,6 @@ dist-itch-nest/
 
 # Meshy MCP downloads; finished models are copied into art/models/
 meshy_output/
+
+# The developer's maxed-out cultivator (npm run dev-save), imported by hand, never shipped
+dev-save/

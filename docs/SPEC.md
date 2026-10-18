@@ -4261,6 +4261,24 @@ then, and the eight gates. Thirteen realms had nothing to do here.
   and the button could not be watched together), on the Cultivation and Meridians pages.
 - Save version 43.
 
+### Players' asks: purity, the Daos, and the Foundation pill (2026-10-18)
+
+- **Max purity, said** (Zacksterkills: "is there a different way to stack max purity early on?"):
+  the purity bar reads "100.0 / 114 max", its fill is measured against the cap, and a line beneath
+  names each part of the cap (the Yuzhen Pass +5, the Dao of Crystal +1 a level, a method such as
+  the Jade River Circulation +3, less 5 a flaw) and what else could raise it.
+- **Daos that keep their worth** (Zyrteq: the Dao of Earth's +2 Physique a level "is only effective
+  at qi refining"): every Dao whose bonus is a flat combat stat (physique, qi shield, soul defence,
+  evasion, accuracy, max vitality, max qi, qi regen, vitality regen) keeps its flat part, so nobody
+  is weaker early, and gains a share of that stat a level (2% to 4%; vitality regen as 0.5% to
+  0.75% of max vitality a minute), the unique Daos too. New modifier keys: physiquePct,
+  qiShieldPct, soulDefensePct, accuracyPct, evasionPct, maxQiPct, qiRegenPct, hpRegenPct.
+- **The Foundation pill's core** (MJ58, at the peak of Qi Refining with the herbs but no
+  Second-Tier Beast Core, which only Foundation-realm beasts carried): the Moonshadow Wolf King
+  (the Qi Refining boss) drops one 35% of the time and the Blackwind Python 6%. The breakthrough
+  panel's pill line now lists what the brew asks for, what you still lack, and where each is found
+  (the profession that gathers it, or what drops or sells it).
+
 ### Refining the Foundation and the Golden Core (2026-10-17)
 
 The owner: "a method to upgrade the foundation and core grade. it should be hard to do though."

@@ -32,22 +32,26 @@ export function playerStats(state: GameState, mods: ModifierTotals): CombatStats
   const sm = stageMult(p.stage);
   const weapon = state.equipment.weapon ? ITEMS[state.equipment.weapon]?.equip : undefined;
   const speed = weapon?.attackSpeedSec ?? UNARMED_SPEED_SEC;
-  const maxQi = base.maxQi * sm + mods.maxQiFlat;
+  // A flat bonus first, then a share of the whole: the share is what keeps a bonus worth having
+  // realms after it was earned (the Daos' percentages, Zyrteq's ask for the Dao of Earth).
+  const pct = (n: number) => 1 + n / 100;
+  const maxQi = (base.maxQi * sm + mods.maxQiFlat) * pct(mods.maxQiPct);
+  const maxHp = Math.round((base.hp * sm + mods.maxHpFlat) * pct(mods.maxHpPct));
 
   return {
     realm: p.realm,
-    maxHp: Math.round((base.hp * sm + mods.maxHpFlat) * (1 + mods.maxHpPct / 100)),
+    maxHp,
     attack: (base.attack * sm + mods.attackFlat) * (1 + mods.attackPct / 100),
-    accuracy: base.accuracy * sm + mods.accuracyFlat,
-    evasion: base.evasion * sm + mods.evasionFlat,
+    accuracy: (base.accuracy * sm + mods.accuracyFlat) * pct(mods.accuracyPct),
+    evasion: (base.evasion * sm + mods.evasionFlat) * pct(mods.evasionPct),
     defense: {
-      physical: base.defense * sm + mods.physiqueFlat,
-      qi: base.defense * 0.6 * sm + mods.qiShieldFlat,
-      soul: base.defense * 0.3 * sm + mods.soulDefenseFlat,
+      physical: (base.defense * sm + mods.physiqueFlat) * pct(mods.physiquePct),
+      qi: (base.defense * 0.6 * sm + mods.qiShieldFlat) * pct(mods.qiShieldPct),
+      soul: (base.defense * 0.3 * sm + mods.soulDefenseFlat) * pct(mods.soulDefensePct),
     },
     maxQi,
-    qiRegen: 1 + maxQi * 0.02 + mods.qiRegenFlat,
-    hpRegen: mods.hpRegenFlat,
+    qiRegen: (1 + maxQi * 0.02 + mods.qiRegenFlat) * pct(mods.qiRegenPct),
+    hpRegen: mods.hpRegenFlat + (maxHp * mods.hpRegenPct) / 100 / 60,
     attackIntervalSec: speed / (1 + mods.attackSpeedPct / 100),
     critChance: Math.min(100, BASE_CRIT_CHANCE + mods.critChancePct),
     lifesteal: mods.lifestealPct,

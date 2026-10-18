@@ -47,7 +47,15 @@ export type ModifierKey =
   | 'farmingYieldPct'
   | 'temperingPct'
   | 'craftQualityFlat'
-  | 'lifespanFlat';
+  | 'lifespanFlat'
+  | 'physiquePct'
+  | 'qiShieldPct'
+  | 'soulDefensePct'
+  | 'accuracyPct'
+  | 'evasionPct'
+  | 'maxQiPct'
+  | 'qiRegenPct'
+  | 'hpRegenPct';
 
 export type SeasonId = 'spring' | 'summer' | 'autumn' | 'winter';
 

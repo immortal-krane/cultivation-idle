@@ -89,6 +89,14 @@ const MODIFIER_LABELS: Record<string, [string, 'pct' | 'flat']> = {
   temperingPct: ['Tempering speed', 'pct'],
   craftQualityFlat: ['Craft quality', 'flat'],
   lifespanFlat: ['Years of lifespan', 'flat'],
+  physiquePct: ['Physique', 'pct'],
+  qiShieldPct: ['Qi shield', 'pct'],
+  soulDefensePct: ['Soul defense', 'pct'],
+  accuracyPct: ['Accuracy', 'pct'],
+  evasionPct: ['Evasion', 'pct'],
+  maxQiPct: ['Max qi', 'pct'],
+  qiRegenPct: ['Qi regen', 'pct'],
+  hpRegenPct: ['of max vitality regained a minute', 'pct'],
 };
 
 export function describeModifier(key: string, value: number): string {

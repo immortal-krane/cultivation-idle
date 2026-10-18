@@ -492,7 +492,9 @@ const monsters: MonsterDef[] = [
     id: 'moonshadowWolfKing', name: 'Moonshadow Wolf King', icon: '🌕', realm: 1, stage: 8,
     hp: 1400, attack: 46, accuracy: 260, evasion: 180, defense: 22, attackIntervalSec: 2.6, element: 'water', damageType: 'physical',
     pathXp: 260, spiritStones: [60, 120],
-    loot: [{ itemId: 'beast_core_1', min: 2, max: 3, chance: 1 }, { itemId: 'wolf_fang_charm', min: 1, max: 1, chance: 0.08 }, { itemId: 'tech_flowing_water', min: 1, max: 1, chance: 0.06 }, { itemId: 'manual_flowing_river', min: 1, max: 1, chance: 0.05 }, { itemId: 'beast_core_2', min: 1, max: 1, chance: 0.1 }],
+    // A second-tier core now and then: the Foundation Establishment Pill asks for one, and the beasts that
+    // carry them otherwise stand a realm above anyone who still needs the pill (MJ58).
+    loot: [{ itemId: 'beast_core_1', min: 2, max: 3, chance: 1 }, { itemId: 'beast_core_2', min: 1, max: 1, chance: 0.35 }, { itemId: 'wolf_fang_charm', min: 1, max: 1, chance: 0.08 }, { itemId: 'tech_flowing_water', min: 1, max: 1, chance: 0.06 }, { itemId: 'manual_flowing_river', min: 1, max: 1, chance: 0.05 }, { itemId: 'beast_core_2', min: 1, max: 1, chance: 0.1 }],
     description: 'Boss. Rules the foothills under the full moon.',
   },
   // Blackwind Marsh
@@ -507,7 +509,7 @@ const monsters: MonsterDef[] = [
     id: 'blackwindPython', name: 'Blackwind Python', icon: '🐉', realm: 1, stage: 7,
     hp: 900, attack: 40, accuracy: 220, evasion: 150, defense: 24, attackIntervalSec: 2.8, element: 'wood', damageType: 'physical',
     pathXp: 130, spiritStones: [15, 30],
-    loot: [{ itemId: 'serpent_gall', min: 2, max: 3, chance: 0.7 }, { itemId: 'beast_core_1', min: 1, max: 2, chance: 0.3 }, { itemId: 'dao_seed_wood', min: 1, max: 1, chance: 0.02 }],
+    loot: [{ itemId: 'serpent_gall', min: 2, max: 3, chance: 0.7 }, { itemId: 'beast_core_1', min: 1, max: 2, chance: 0.3 }, { itemId: 'beast_core_2', min: 1, max: 1, chance: 0.06 }, { itemId: 'dao_seed_wood', min: 1, max: 1, chance: 0.02 }],
     description: 'Coils in the black reeds, waiting.',
   },
   {

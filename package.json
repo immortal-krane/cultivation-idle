@@ -24,6 +24,7 @@
     "contrast": "node scripts/check-contrast.mjs",
     "a11y": "playwright test",
     "pages": "vitest run scripts/shot-save.test.ts --mode shots && playwright test --config playwright.pages.config.ts",
+    "dev-save": "vitest run scripts/dev-save.test.ts --mode devsave",
     "itch-check": "npm run build:itch && node scripts/nest-itch.mjs && playwright test --config playwright.itch.config.ts",
     "itch-push": "npm run itch-check && node scripts/push-itch.mjs",
     "shots": "vitest run scripts/shot-save.test.ts --mode shots && playwright test --config playwright.shots.config.ts && node scripts/make-gif.mjs",

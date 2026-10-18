@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useState } from 'react';
 import { PACES, RESONANCE_MAX, TURBULENCE_WARNING, type PaceId } from '../../data/cycles';
 import { ITEM_LIST, ITEMS } from '../../data/items';
-import { SKILL_ACTIONS } from '../../data/skills';
+import { SKILL_ACTIONS, SKILLS } from '../../data/skills';
+import { sourcesOf } from '../../data/techniqueSources';
 import { REALMS, realmTitle } from '../../data/realms';
 import { toxicityThreshold } from '../../engine/stats';
 import {
@@ -35,6 +36,7 @@ import { estimateTribulation, tribulationNeeds } from '../../engine/systems/trib
 import { ACUPOINTS, ASSAULT_DIVERT, MAJOR_ACUPOINTS } from '../../data/cycles';
 import { RealmEmblem } from '../art/Art';
 import { BodyMap } from '../BodyMap';
+import { collectSources } from '../../engine/modifiers';
 import { DantianRefiningPanel } from '../DantianRefining';
 import { Bar, ModifierList, PageHeader, RealClock } from '../components';
 import { duration, fmt, pct } from '../format';
@@ -271,11 +273,14 @@ function BasePanel() {
       <div className="meter-row detail-2">
         <span title="Purity shapes your foundation, core and soul quality.">Qi Purity</span>
         <div className="bar gold">
-          <div className="fill" style={{ width: `${c.purity}%` }} />
+          <div className="fill" style={{ width: `${Math.min(100, (c.purity / Math.max(100, cap)) * 100)}%` }} />
           {cap < 100 && <div className="cap-mark" style={{ left: `${cap}%` }} title={`Cap ${cap} (flaws)`} />}
-          <div className="label">{c.purity.toFixed(1)}</div>
+          <div className="label">
+            {c.purity.toFixed(1)} / {cap} max
+          </div>
         </div>
       </div>
+      <PurityCapLine cap={cap} />
       <div className="meter-row detail-2">
         <span className={c.turbulence >= TURBULENCE_WARNING ? 'danger-text' : ''}>Turbulence</span>
         <div className="bar turbulence">
@@ -703,6 +708,26 @@ function PillsPanel() {
   );
 }
 
+/**
+ * What sets the most your qi purity can reach, and what could raise it. A player asked whether
+ * anything but the meridians and the Dao of Crystal did; nothing on the page said.
+ */
+function PurityCapLine({ cap }: { cap: number }) {
+  const s = useGame().state;
+  const from = collectSources(s)
+    .map((src) => ({ source: src.source, value: src.modifiers.filter((m) => m.key === 'purityCapFlat').reduce((sum, m) => sum + m.value, 0) }))
+    .filter((x) => x.value !== 0);
+  const flaws = s.circulation.flaws;
+  return (
+    <div className="faint text-xs detail-2">
+      Max purity {cap}: 100
+      {from.map((x) => `, ${x.value > 0 ? '+' : ''}${Math.round(x.value * 10) / 10} ${x.source}`).join('')}
+      {flaws > 0 && `, −${5 * flaws} for ${flaws === 1 ? 'a flaw' : `${flaws} flaws`}`}. Raised by the Yuzhen Pass among the meridians, the Dao of Crystal, and
+      some cultivation methods (the Jade River Circulation among the first).
+    </div>
+  );
+}
+
 /** Where this realm's own breakthrough pill comes from, while you hold none of it. */
 function RealmPillHint({ target }: { target: number }) {
   const game = useGame();
@@ -712,10 +737,32 @@ function RealmPillHint({ target }: { target: number }) {
   const recipe = Object.values(SKILL_ACTIONS).find((a) => a.skill === 'alchemy' && a.outputs.some((o) => o.itemId === pill.id));
   if (!recipe) return null;
   const level = skillLevel(s, 'alchemy');
+  // What the brew asks for that you do not have, and where each is found. A player at the peak of
+  // Qi Refining had the herbs and not the beast core, and nothing said where cores of that tier
+  // come from.
+  const missing = recipe.inputs.filter((i) => (s.bank[i.itemId] ?? 0) < i.qty);
   return (
-    <div className="faint text-sm">
-      {pill.icon} A {pill.name} adds +{pct(pill.pill!.breakthroughBonus!)} to this attempt. Alchemy {recipe.level} brews it
-      {level >= recipe.level ? ', and you can brew it now.' : ` (yours is ${level}).`}
+    <div className="faint text-sm col stack-1">
+      <span>
+        {pill.icon} A {pill.name} adds +{pct(pill.pill!.breakthroughBonus!)} to this attempt. Alchemy {recipe.level} brews it
+        {level >= recipe.level ? ', and you can brew it now.' : ` (yours is ${level}).`}
+      </span>
+      {missing.length > 0 && (
+        <span className="text-xs">
+          It asks for {recipe.inputs.map((i) => `${i.qty} ${ITEMS[i.itemId]?.name ?? i.itemId}`).join(', ')}. You still need:{' '}
+          {missing.map((i) => `${ITEMS[i.itemId]?.name ?? i.itemId} (${whereFound(i.itemId)})`).join('; ')}.
+        </span>
+      )}
     </div>
   );
+}
+
+/** Where an ingredient comes from, in a few words: the profession that gathers it, or what drops or sells it. */
+function whereFound(itemId: string): string {
+  const gathered = Object.values(SKILL_ACTIONS).find((a) => a.inputs.length === 0 && a.outputs.some((o) => o.itemId === itemId));
+  if (gathered) return `${SKILLS[gathered.skill].name} ${gathered.level}`;
+  const made = Object.values(SKILL_ACTIONS).find((a) => a.outputs.some((o) => o.itemId === itemId));
+  const found = sourcesOf(itemId).slice(0, 2);
+  if (made) found.push(`made with ${SKILLS[made.skill].name} ${made.level}`);
+  return found.length ? found.join('; ') : 'found on your travels';
 }
