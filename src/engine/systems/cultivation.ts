@@ -177,13 +177,24 @@ export function breakthroughPills(state: GameState): string[] {
 
 export interface BreakthroughPreview {
   chance: number;
+  /** What earlier failed tries add to `chance`. They steady the attempt, not what it builds. */
+  steadied: number;
   parts: { label: string; value: number }[];
   requirements: { label: string; met: boolean }[];
 }
 
-/** Each failed try at a breakthrough steadies the next, to a ceiling; passing it starts the count again. */
+/**
+ * Each failed try at a breakthrough steadies the next, to a ceiling; passing it starts the count again.
+ * A realm may set its own (RealmDef.retry): the Foundation wall does.
+ */
 export const BREAKTHROUGH_PER_TRY = 0.05;
 export const BREAKTHROUGH_TRY_CAP = 0.25;
+/**
+ * How long a failed breakthrough's Meridian Injury (−50% cultivation) lasts. Ten minutes was nearly
+ * the whole rebuild at the Foundation wall, doubling what each failure cost there, and it outlasted
+ * the rebuild often enough that the next try lost 10% for injuries while the failure added 5%.
+ */
+export const BREAKTHROUGH_INJURY_SEC = 300;
 
 /** Failed tries at reaching this realm since you last broke through (the attempt record, newest last). */
 export function failedTries(state: GameState, targetRealm: number): number {
@@ -219,7 +230,9 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
   // A wall you have already broken yourself on is better known the next time (MJ58, at 28% with
   // nothing to show for each try; the pacing bot spent 77 minutes at the Foundation threshold).
   const tries = failedTries(s, p.realm + 1);
-  if (tries > 0) parts.push({ label: `Earlier attempts (${tries})`, value: Math.min(BREAKTHROUGH_TRY_CAP, tries * BREAKTHROUGH_PER_TRY) });
+  const retry = target.retry ?? { perTry: BREAKTHROUGH_PER_TRY, cap: BREAKTHROUGH_TRY_CAP };
+  const steadied = Math.min(retry.cap, tries * retry.perTry);
+  if (tries > 0) parts.push({ label: `Earlier attempts (${tries})`, value: steadied });
 
   const requirements = [{ label: 'Base fully stabilized at the peak', met: isAtBottleneck(s) }];
   if (target.daoRequirement) {
@@ -237,7 +250,9 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
 
   const raw = parts.reduce((sum, x) => sum + x.value, 0);
   const cap = target.breakthroughChance >= 1 ? 1 : 0.95;
-  return { chance: Math.max(0.01, Math.min(cap, raw)), parts, requirements };
+  const chance = Math.max(0.01, Math.min(cap, raw));
+  // Measured against the chance without them, so a try held at the ceiling is not over-counted.
+  return { chance, steadied: chance - Math.max(0.01, Math.min(cap, raw - steadied)), parts, requirements };
 }
 
 export function foundationGradeFor(chanceValue: number, luck: number, purity: number, flaws: number): string {
@@ -268,15 +283,18 @@ export function soulScore(state: GameState, luck: number): number {
  * Nascent Soul). Players asked how to get a Divine Nascent Soul; the grade was decided in the
  * moment with nothing on the page saying what it would be or what moves it.
  */
-export function gradeOutlook(state: GameState, chance: number): { what: string; likely: string; best: string; standsOn: string[] } | null {
+export function gradeOutlook(state: GameState, chance: number, steadied = 0): { what: string; likely: string; best: string; standsOn: string[] } | null {
   const target = REALMS[state.player.realm + 1];
   if (!target) return null;
   const c = state.circulation;
   const purity = `Qi purity ${Math.round(c.purity)}`;
   const flaws = c.flaws ? `${c.flaws} ${c.flaws === 1 ? 'flaw' : 'flaws'} in your base` : 'no flaws in your base';
   if (target.id === 'foundation') {
-    const name = (luck: number) => FOUNDATION_GRADES.find((g) => g.id === foundationGradeFor(chance, luck, c.purity, c.flaws))!.name;
-    return { what: 'Foundation', likely: name(0.5), best: name(1), standsOn: [`breakthrough chance ${Math.round(chance * 100)}%`, purity, flaws] };
+    // As at the breakthrough itself (enterRealm): earlier failed tries do not build a better foundation.
+    const own = chance - steadied;
+    const name = (luck: number) => FOUNDATION_GRADES.find((g) => g.id === foundationGradeFor(own, luck, c.purity, c.flaws))!.name;
+    const odds = steadied > 0 ? `breakthrough chance ${Math.round(own * 100)}% before your earlier attempts` : `breakthrough chance ${Math.round(own * 100)}%`;
+    return { what: 'Foundation', likely: name(0.5), best: name(1), standsOn: [odds, purity, flaws] };
   }
   if (target.id === 'coreFormation') {
     const name = (luck: number) => gradeForScore(CORE_GRADES, coreScore(state, chance, luck)).name;
@@ -309,7 +327,8 @@ function recordAttempt(s: GameState, outcome: BreakthroughRecord['outcome'], cha
   );
 }
 
-function enterRealm(g: GameContext, successChance: number): void {
+/** `steadied` is what earlier failed tries added to the chance (BreakthroughPreview.steadied). */
+function enterRealm(g: GameContext, successChance: number, steadied = 0): void {
   const s = g.state;
   const p = s.player;
   const c = s.circulation;
@@ -317,7 +336,8 @@ function enterRealm(g: GameContext, successChance: number): void {
   const luck = luckyRoll(s.rng, effectiveLuck(s, g.mods()));
 
   if (target.id === 'foundation') {
-    p.foundationGrade = foundationGradeFor(successChance, luck, c.purity, c.flaws);
+    // Failing at the wall steadies the next try; it does not build a better foundation.
+    p.foundationGrade = foundationGradeFor(successChance - steadied, luck, c.purity, c.flaws);
     const grade = FOUNDATION_GRADES.find((x) => x.id === p.foundationGrade)!;
     g.log(`You have established a ${grade.name}.`, grade.cultivationPct < 0 ? 'warning' : 'success');
   } else if (target.id === 'coreFormation') {
@@ -380,7 +400,7 @@ function failBreakthrough(g: GameContext): void {
   c.phase = 'accumulate';
   c.stability = 0;
   s.buffs = s.buffs.filter((b) => b.id !== 'meridianInjury');
-  s.buffs.push({ id: 'meridianInjury', name: 'Meridian Injury', kind: 'injury', modifiers: [{ key: 'cultivationPct', value: -50 }], remainingSec: 600 });
+  s.buffs.push({ id: 'meridianInjury', name: 'Meridian Injury', kind: 'injury', modifiers: [{ key: 'cultivationPct', value: -50 }], remainingSec: BREAKTHROUGH_INJURY_SEC });
   g.log('The breakthrough fails! Your meridians tear and your base collapses, rebuild and stabilize it.', 'danger');
 
   const deviation = 0.1 * (1 - p.daoHeart / 100) + p.toxicity / 200 + c.turbulence / 400;
@@ -438,11 +458,11 @@ export function attemptBreakthrough(g: GameContext, pillIds: string[], inPerson 
       recordAttempt(s, 'tribulation', preview.chance);
       return { success: false, chance: preview.chance, tribulation: report };
     }
-    enterRealm(g, preview.chance);
+    enterRealm(g, preview.chance, preview.steadied);
     return { success: true, chance: preview.chance, tribulation: report };
   }
 
-  enterRealm(g, preview.chance);
+  enterRealm(g, preview.chance, preview.steadied);
   return { success: true, chance: preview.chance, tribulation: null };
 }
 

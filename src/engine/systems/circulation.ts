@@ -213,6 +213,8 @@ function completeLap(g: GameContext): void {
     if (c.openingProgress[point] >= acupointCost(s, point)) {
       c.opened.push(point);
       delete c.openingProgress[point];
+      // A minor acupoint gives its bonus at once (MINOR_BENEFITS), not at the next unrelated change.
+      g.invalidate();
       g.log(`Qi bursts through ${ACUPOINTS[point].name} (${ACUPOINTS[point].meaning}).`, 'success');
       addStat(s, 'acupointsOpened');
     }

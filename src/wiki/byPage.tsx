@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { ABODE_LOCATIONS, ROOMS } from '../data/abode';
 import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENTS } from '../data/achievements';
 import { REGIONS, TECHNIQUE_SLOTS } from '../data/combat';
@@ -11,7 +11,7 @@ import { PERKS } from '../data/legacy';
 import { MAX_DISCIPLES, TAKE_DISCIPLE_REALM } from '../data/lineage';
 import { REGION_MAP } from '../data/map';
 import { UPPER_MAP, UPPER_OPENS } from '../data/upperMap';
-import { BREAKTHROUGH_PER_TRY, BREAKTHROUGH_TRY_CAP } from '../engine/systems/cultivation';
+import { BREAKTHROUGH_INJURY_SEC, BREAKTHROUGH_PER_TRY, BREAKTHROUGH_TRY_CAP } from '../engine/systems/cultivation';
 import { FALLEN_H, INVASION_LASTS_H, INVASION_WAVES } from '../data/invasions';
 import { MERCHANT_STAY_DAYS, MERCHANTS } from '../data/merchants';
 import { OPPORTUNITIES, OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_INBOX_MAX } from '../data/opportunities';
@@ -123,6 +123,15 @@ export function CultivationGuide() {
         <p>
           <strong>Breakthroughs.</strong> A failed attempt steadies the next at the same threshold: +
           {Math.round(BREAKTHROUGH_PER_TRY * 100)}% a try, up to +{Math.round(BREAKTHROUGH_TRY_CAP * 100)}%, until you pass it.
+          {REALMS.filter((r) => r.retry).map((r) => (
+            <Fragment key={r.id}>
+              {' '}
+              Into {r.name} it is +{Math.round(r.retry!.perTry * 100)}% a try, up to +{Math.round(r.retry!.cap * 100)}%: the first wall
+              most cultivators meet, often before they can brew its pill.
+            </Fragment>
+          ))}{' '}
+          Failing there never buys a better Foundation, only a likelier next try. A failure leaves a Meridian Injury, cultivation
+          halved for {Math.round(BREAKTHROUGH_INJURY_SEC / 60)} minutes.
         </p>
         <p>
           <strong>Foundation and Core.</strong> The grade of Foundation and Golden Core you earn at those breakthroughs can be
