@@ -7,8 +7,8 @@ import { DAY_REAL_SEC } from '../data/time';
 import { Game } from './game';
 import { serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION, type DiscipleState } from './state';
-import { allyHelp, giftPrice, raidingSect, regardBase, relationOf, strikeAt } from './systems/diplomacy';
-import { raidEvery, sectDefence, tickOwnSect } from './systems/ownSect';
+import { allyHelp, giftPrice, peaceTribute, raidingSect, regardBase, relationOf, strikeAt } from './systems/diplomacy';
+import { raidEvery, sectDefence, TERMS_DISCIPLES, tickOwnSect, veinOfferedBy } from './systems/ownSect';
 import { errandBlocker } from './systems/sectLife';
 
 // Your sect and the six old sects: regard, alliances and wars (data/diplomacy.ts).
@@ -141,6 +141,38 @@ describe('war', () => {
     expect(game.state.ownSect.log.some((l) => /sue for peace/.test(l.text))).toBe(true);
     expect(Object.keys(game.state.ownSect.pending.items).some((id) => SECT_BY_ID.heavenlyThunder.treasury.some((e) => e.itemId === id))).toBe(true);
     expect(relationOf(game.state, 'heavenlyThunder').wins).toBeGreaterThanOrEqual(WINS_FOR_PEACE);
+  });
+
+  it('a beaten sect sues for peace and waits for your terms: tribute, disciples or a vein', () => {
+    const won = () => {
+      const game = sect();
+      game.declareWar('heavenlyThunder');
+      for (let i = 0; i < 80 && relationOf(game.state, 'heavenlyThunder').pact === 'war'; i++) {
+        live(game, 3);
+        strikeAt(game, 'heavenlyThunder', 1e9);
+      }
+      expect(relationOf(game.state, 'heavenlyThunder').suing).toBe(true);
+      expect(game.declareWar('heavenlyThunder')).toBe(false);
+      return game;
+    };
+
+    const a = won();
+    const stones = a.state.ownSect.pending.stones;
+    expect(a.takePeaceTerms('heavenlyThunder', 'tribute')).toMatch(/pays/);
+    expect(a.state.ownSect.pending.stones).toBe(stones + peaceTribute(a.state));
+    expect(relationOf(a.state, 'heavenlyThunder').suing).toBe(false);
+    expect(a.takePeaceTerms('heavenlyThunder', 'tribute')).toBeNull();
+
+    const b = won();
+    const before = b.state.ownSect.disciples.length;
+    expect(b.takePeaceTerms('heavenlyThunder', 'disciples')).toMatch(/come over/);
+    expect(b.state.ownSect.disciples.length).toBe(before + TERMS_DISCIPLES);
+    expect(b.state.ownSect.disciples.at(-1)!.loyalty).toBeLessThan(50);
+
+    const c = won();
+    const vein = veinOfferedBy(c.state, 'heavenlyThunder')!;
+    expect(c.takePeaceTerms('heavenlyThunder', 'vein')).toMatch(/gives up/);
+    expect(c.state.veins.held[vein.id]).toBe('you');
   });
 
   it('peace can be bought, and an envoy is not received while at war', () => {

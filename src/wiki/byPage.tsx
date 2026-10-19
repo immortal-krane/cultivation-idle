@@ -15,7 +15,8 @@ import { BREAKTHROUGH_PER_TRY, BREAKTHROUGH_TRY_CAP } from '../engine/systems/cu
 import { FALLEN_H, INVASION_LASTS_H, INVASION_WAVES } from '../data/invasions';
 import { MERCHANT_STAY_DAYS, MERCHANTS } from '../data/merchants';
 import { OPPORTUNITIES, OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_INBOX_MAX } from '../data/opportunities';
-import { discipleCap, DISCIPLE_MAX_REALM, HALLS, hallCap, MAX_GROUNDS, MAX_HALL_LEVEL, REPUTATION_TIERS } from '../data/ownSect';
+import { UPPER_CHALLENGES_PER_DAY, UPPER_DEFEND_DAYS, UPPER_NAMES, UPPER_REACH, UPPER_TIERS } from '../data/upperSlab';
+import { discipleCap, DISCIPLE_MAX_REALM, DUTIES, HALLS, hallCap, MAX_GROUNDS, MAX_HALL_LEVEL, REPUTATION_TIERS } from '../data/ownSect';
 import { BODY_SLOTS_MAX, FUSE_GRADE, PHYSIQUE_STAGE_NAMES, PHYSIQUE_TOP } from '../data/physiques';
 import { PHYSIQUE_RANKS, physiquesOfRank } from '../data/physiqueRanks';
 import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmTitle, SOUL_STRENGTHS } from '../data/realms';
@@ -875,6 +876,32 @@ export function WorldGuide() {
 
       <PageSection page="ownSect">
         <p>
+          <strong>Getting started.</strong> Build the Disciple Hall first: nobody comes until it stands, and each level houses
+          more. Disciples arrive on their own as your name spreads; untick &ldquo;Take in newcomers&rdquo; on the Disciples tab to
+          close the gate. Give each a duty, raise the Treasure Vault for an income, and collect what the sect has made from
+          the Tribute panel. Your own crafting (alchemy, forging and the rest) is yours and does not feed the sect: the sect
+          makes its pills, herbs, cores and ore from its own halls, worked by disciples on the matching duty.
+        </p>
+        <Scroll label="Disciple duties">
+          <table>
+            <caption>Duties</caption>
+            <thead>
+              <tr>
+                <th scope="col">Duty</th>
+                <th scope="col">What it does</th>
+              </tr>
+            </thead>
+            <tbody>
+              {DUTIES.map((d) => (
+                <tr key={d.id}>
+                  <th scope="row">{d.name}</th>
+                  <td>{d.description}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scroll>
+        <p>
           Found a sect of your own and build it: halls that each rise to level {MAX_HALL_LEVEL}, disciples who arrive as your
           name spreads (up to {discipleCap(MAX_HALL_LEVEL)} with a full Disciple Hall), and an income waiting to be collected.
           Disciples cultivate on their own up to {realmTitle(DISCIPLE_MAX_REALM)}; your own disciples, sent here, keep the
@@ -890,7 +917,10 @@ export function WorldGuide() {
         <p>
           Raiders give a day’s warning, and you can meet them at the gate yourself, walking up your own mountain, or leave it to
           the gate. The old sects come to regard you well or badly: send gifts and envoys, ally with two at most (allies come
-          to your aid when you are raided), or go to war and win it in strikes until they sue for peace.
+          to your aid when you are raided), or go to war and win it in strikes until they sue for peace. Then you name the
+          terms: their tribute in stones, two of their disciples (grudging at first), or one of the spirit veins they hold.
+          A loyal disciple (loyalty 80) can be taken as your own personal disciple, and a newcomer sent home in their first
+          week costs nobody loyalty.
         </p>
         <Scroll label="Sect halls">
           <table>
@@ -919,7 +949,8 @@ export function WorldGuide() {
       <PageSection page="martial">
         <p>
           The stele ranks the cultivators of your generation, and you can challenge any name on it, staking face, stones or
-          worse. The tiers of the slab: {STELE_TIERS.map((t) => t.name).join(', ')}. The stakes:
+          worse. The tiers of the slab: {STELE_TIERS.map((t) => t.name).join(', ')}. A place in the top five pays a purse each
+          month. The stakes:
         </p>
         <ul>
           {STAKES.map((k) => (
@@ -928,6 +959,12 @@ export function WorldGuide() {
             </li>
           ))}
         </ul>
+        <p>
+          At {realmTitle(UPPER_OPENS)} the Upper Slab opens: {UPPER_NAMES.length} cultivators of the immortal realms, who
+          climb on their own as you do. Your name starts at its foot. Challenge any of the {UPPER_REACH} names just above yours,
+          {UPPER_CHALLENGES_PER_DAY} bouts a day; win and their place is yours. Every {UPPER_DEFEND_DAYS} days the name below
+          comes for yours. Its bands: {UPPER_TIERS.map((t) => t.name).join(', ')}, and every place on it pays a purse each month.
+        </p>
       </PageSection>
 
       <PageSection page="companions">

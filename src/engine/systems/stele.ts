@@ -8,10 +8,12 @@ import {
   PURSE_REFILL_PER_DAY,
   SETBACK_FRACTION,
   STAKE_BY_ID,
+  steleTier,
   wagerFor,
   type StakeKind,
 } from '../../data/stele';
-import { DAY_REAL_SEC } from '../../data/time';
+import { DAYS_PER_MONTH, DAY_REAL_SEC } from '../../data/time';
+import { STELE_PURSE_SHARE } from '../../data/upperSlab';
 import { chance, nextFloat, randInt } from '../rng';
 import type { GameContext, GameState } from '../state';
 import { addKarma } from './karma';
@@ -303,6 +305,10 @@ export function tickStele(ctx: GameContext): void {
   const s = ctx.state;
   if (!s.created || s.player.realm < 1) return;
   const today = dayIndex(s);
+  if (s.stele.checkedDay !== today && s.stele.lastChallengeDay >= 0) {
+    s.stele.checkedDay = today;
+    payAndHold(ctx, today);
+  }
 
   if (s.stele.lastChallengeDay < 0) {
     s.stele.lastChallengeDay = today;
@@ -329,6 +335,37 @@ export function tickStele(ctx: GameContext): void {
   s.stele.pending = { rivalId: pick, stake, atDay: today };
   ctx.log(`📜 ${RIVAL_BY_ID[pick].name} has cut a challenge into the stele, naming you.`, 'warning');
   ctx.invalidate();
+}
+
+/** The month's purse for your place on the slab, at your realm (data/upperSlab.ts, STELE_PURSE_SHARE). */
+export function stelePurse(state: GameState): number {
+  return Math.round(wagerFor(state.player.realm) * (STELE_PURSE_SHARE[steleTier(playerRank(state)).name] ?? 0));
+}
+
+/**
+ * Once a day: how long you have held the First Name (its achievement counts the longest run), and
+ * at the turn of a month the purse your place has earned. A place held is now worth something.
+ */
+function payAndHold(ctx: GameContext, today: number): void {
+  const s = ctx.state;
+  const first = playerRank(s) === 1;
+  if (!first) s.stele.firstSince = -1;
+  else {
+    if (s.stele.firstSince < 0) s.stele.firstSince = today;
+    s.stats.steleFirstDays = Math.max(s.stats.steleFirstDays ?? 0, today - s.stele.firstSince);
+  }
+  const month = Math.floor(today / DAYS_PER_MONTH);
+  if (s.stele.purseMonth < 0) {
+    s.stele.purseMonth = month;
+    return;
+  }
+  if (month <= s.stele.purseMonth) return;
+  s.stele.purseMonth = month;
+  const purse = stelePurse(s);
+  if (purse > 0) {
+    s.spiritStones += purse;
+    ctx.log(`📜 The stele's purse for the ${steleTier(playerRank(s)).name}: ${purse.toLocaleString()} spirit stones.`, 'loot');
+  }
 }
 
 /** Answer the challenge waiting for you, or let it stand. */

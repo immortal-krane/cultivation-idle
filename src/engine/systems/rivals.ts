@@ -52,6 +52,17 @@ export function referenceProgressAt(sec: number): number {
   return r.realm + (r.stage + (sec - r.start) / r.length) / REALMS[r.realm].stageNames.length;
 }
 
+/** The reverse: real seconds of the reference cultivator's road to reach this progress (in realms). */
+export function referenceSecAt(progress: number): number {
+  const realm = Math.max(0, Math.min(MAX_RIVAL_REALM, Math.floor(progress)));
+  const stages = REALMS[realm].stageNames.length;
+  const within = (Math.max(0, progress) - realm) * stages;
+  const stage = Math.min(stages - 1, Math.floor(within));
+  const r = ROAD.find((x) => x.realm === realm && x.stage === stage);
+  if (!r) return ROAD[ROAD.length - 1].start + ROAD[ROAD.length - 1].length;
+  return r.start + Math.min(1, within - stage) * r.length;
+}
+
 /**
  * Progress (in realms) of an NPC cultivator. They walk the same road as everyone, on the same clock:
  * the time since your life began, plus the head start they had on you, at a pace set by their
@@ -229,8 +240,12 @@ const oddsCache = new Map<string, number>();
 export function duelOdds(g: GameContext, rivalId: string, runs = 150): number {
   const rival = RIVAL_BY_ID[rivalId];
   if (!rival) return 0;
+  return duelOddsAgainst(g, rivalId, rivalStats(g.state, rival), runs);
+}
+
+/** Estimated win chance against any fighter, named by `key` for the cache (the Upper Slab's names too). */
+export function duelOddsAgainst(g: GameContext, rivalId: string, them: DuelStats, runs = 150): number {
   const me = playerDuelStats(g);
-  const them = rivalStats(g.state, rival);
   const luck = effectiveLuck(g.state, g.mods());
   const key = [rivalId, runs, luck, me.realm, me.damageType, me.element, me.maxHp, me.attack, me.accuracy, me.evasion, me.attackIntervalSec, me.critChance, them.realm, them.maxHp]
     .map((v) => (typeof v === 'number' ? Math.round(v) : v))

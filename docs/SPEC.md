@@ -4261,6 +4261,43 @@ then, and the eight gates. Thirteen realms had nothing to do here.
   and the button could not be watched together), on the Cultivation and Meridians pages.
 - Save version 43.
 
+### Peace terms, and the My Sect guide (2026-10-19)
+
+- **Peace terms** (XjoeCZ asked to destroy a sect and absorb part of it; the owner chose terms).
+  The six old sects are too much of the world to destroy. Beaten in a war (`WINS_FOR_PEACE`
+  strikes), a sect sues for peace and waits on its card (`SectRelation.suing`) until you name the
+  terms (`takeTerms`): their tribute in stones (what a won war paid before), two of their disciples
+  (`TERMS_DISCIPLES`; trained in an old sect, at your realm less one within the sect's ceiling,
+  loyalty 35 to 45, room in the Disciple Hall needed), or one spirit vein they hold
+  (`veinOfferedBy`), yours to hold against reclamation like any other. No new war on them until
+  the terms are named.
+- **The My Sect guide** (XjoeCZ: "add informations on my sect in guide"). It now starts with
+  getting started, a table of the duties, says plainly that your own crafting does not feed the
+  sect, and covers the gate, promotion and peace terms.
+
+### The Martial Stage (2026-10-19)
+
+The owner's choices: standing pays, and a wider slab that opens in the Upper Lands. A place on the
+slab earned nothing, there were no achievements for it, and a cultivator who had passed the six
+rivals had nowhere left to climb. Save version 57.
+
+- **Standing pays.** At the turn of each in-game month (thirty days, two real hours) your place
+  pays a share of the duel wager at your realm (`wagerFor`, about seventy kills' worth): First
+  Name half, Upper Cut a quarter, Middle Cut a tenth (`STELE_PURSE_SHARE`, `stelePurse`). How long
+  you have held the First Name is kept (`stele.firstSince`, the stat `steleFirstDays`).
+- **Achievements and titles**: First Name (stand first, title First Name), Unmoved (hold it a
+  month, title Unmoved), One of the Ten and First Under Heaven (the Upper Slab, titles to match).
+- **The Upper Slab** (`data/upperSlab.ts`, `systems/upperSlab.ts`, a tab on the Martial Stage
+  from Spirit Severing). Thirty named cultivators of the immortal realms, each with a path, an
+  element, a root and a talent, on the same road as the rivals (`referenceProgressAt`, and its
+  reverse `referenceSecAt`): `ahead` is how far past Spirit Severing each stood the day the slab
+  opened to you, from just below it to four and a half realms past, so the top names stay out of
+  reach a long while and they keep climbing. Your name starts at the foot. Challenge any of the
+  three names just above yours, three bouts a day, each name once; win and their place is yours.
+  Every ten days the name below comes for your place, fought out whether you are there or not.
+  Purses by band: First Under Heaven two wagers, the Ten one, the Twenty half, the rest a fifth.
+- The Martial Stage remembers its tab, as the other pages do.
+
 ### Players' asks: toxicity, eating while tempering, and choosing what counts (2026-10-19)
 
 - **The Body Cleansing Array** (XjoeCZ: toxicity over the limit took too long to fall, and Marrow

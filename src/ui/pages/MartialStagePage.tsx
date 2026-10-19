@@ -2,6 +2,10 @@ import { RANK } from '../../data/palette';
 import { wornTitle } from '../../data/titles';
 import { TitleTag } from '../TitleTag';
 import { useState } from 'react';
+import { usePageTab } from '../usePageTab';
+import { DAY_REAL_SEC } from '../../data/time';
+import { UPPER_CHALLENGES_PER_DAY, UPPER_DEFEND_DAYS, UPPER_REACH, upperTier, type UpperNameDef } from '../../data/upperSlab';
+import { upperBlocker, upperNames, upperOdds, upperPlace, upperPurse, upperRealmOf, upperSlabOpen, upperStats, upperTargets } from '../../engine/systems/upperSlab';
 import { PATHS } from '../../data/combat';
 import { COMPANION_BY_ID, TASTES_REVEALED_AT } from '../../data/companions';
 import { ITEMS } from '../../data/items';
@@ -20,7 +24,7 @@ import { duelSide } from '../powerTone';
 import { currentSect, tournamentBlocker, tournamentsOpen } from '../../engine/systems/sect';
 import { ELDER_BY_ID } from '../../data/sectElders';
 import { battlesLeft, enemySect, nextOpponent } from '../../engine/systems/sectWar';
-import { duelBlocker, duelCooldown, playerRank, rivalPurse, stele, wagerAgainst } from '../../engine/systems/stele';
+import { duelBlocker, duelCooldown, playerRank, rivalPurse, stele, stelePurse, wagerAgainst } from '../../engine/systems/stele';
 import { PageGlyph } from '../art/Art';
 import { GameIcon } from '../art/GameIcon';
 import { pathArt } from '../art/gameArt';
@@ -41,18 +45,24 @@ import { useGame } from '../useGame';
  * wherever you are looking and a challenge left unanswered costs you karma.
  */
 
-type Tab = 'stele' | 'rivals' | 'bouts';
+type Tab = 'stele' | 'upper' | 'rivals' | 'bouts';
 
 const TABS: [Tab, string][] = [
   ['stele', 'The Stele'],
+  ['upper', 'The Upper Slab'],
   ['rivals', 'Rivals'],
   ['bouts', 'Sect Bouts'],
 ];
+const TAB_IDS = TABS.map(([id]) => id);
 
 export function MartialStagePage() {
   const game = useGame();
   const s = game.state;
-  const [tab, setTab] = useState<Tab>('stele');
+  const [chosenTab, setTab] = usePageTab<Tab>('martial', TAB_IDS, 'stele');
+  // The Upper Slab is a tab only once it has opened to you (at Spirit Severing).
+  const upperOpen = upperSlabOpen(s);
+  const tab = chosenTab === 'upper' && !upperOpen ? 'stele' : chosenTab;
+  const tabs = TABS.filter(([id]) => id !== 'upper' || upperOpen);
   const [message, setMessage] = useState<string | null>(null);
 
   const board = stele(s);
@@ -82,6 +92,10 @@ export function MartialStagePage() {
       <section className="panel col mb-4">
         <span className="muted text-sm">{tier.description}</span>
         <div className="kv detail-3">
+          <span>Your place pays</span>
+          <span className={stelePurse(s) > 0 ? 'gold' : 'faint'}>
+            {stelePurse(s) > 0 ? `${fmt(stelePurse(s))} stones a month` : 'Nothing below the Middle Cut'}
+          </span>
           <span>Challenges answered</span>
           <span>{s.stele.answered}</span>
           <span>Challenges refused</span>
@@ -104,7 +118,7 @@ export function MartialStagePage() {
       )}
 
       <div className="tabs" role="tablist" aria-label="Martial Stage sections">
-        {TABS.map(([id, label]) => (
+        {tabs.map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>
             {label}
           </button>
@@ -112,9 +126,108 @@ export function MartialStagePage() {
       </div>
 
       {tab === 'stele' && <SteleBoard onMessage={setMessage} />}
+      {tab === 'upper' && <UpperSlab onMessage={setMessage} />}
       {tab === 'rivals' && <RivalRoster />}
       {tab === 'bouts' && <SectBouts />}
     </div>
+  );
+}
+
+/**
+ * The Upper Slab (data/upperSlab.ts): thirty names of the immortal realms, strongest first, with
+ * yours among them. The three just above you can be challenged, three bouts a day.
+ */
+function UpperSlab({ onMessage }: { onMessage: (m: string) => void }) {
+  const game = useGame();
+  const s = game.state;
+  const names = upperNames(s);
+  const place = s.upperSlab.place;
+  const targets = new Set(upperTargets(s).map((d) => d.id));
+  const me = playerDuelStats(game);
+  const tier = upperTier(upperPlace(s));
+  const today = Math.floor(s.time.worldSec / DAY_REAL_SEC);
+  const left = UPPER_CHALLENGES_PER_DAY - (s.upperSlab.day === today ? s.upperSlab.fought.length : 0);
+  const rows: (UpperNameDef | null)[] = [...names.slice(0, place), null, ...names.slice(place)];
+  return (
+    <>
+      <section className="panel col mb-4">
+        <div className="spread wrap">
+          <h3>{tier.name}</h3>
+          <span className="gold">
+            Place {upperPlace(s)} of {names.length + 1}
+          </span>
+        </div>
+        <span className="muted text-sm">{tier.description}</span>
+        <div className="kv detail-2">
+          <span>Your place pays</span>
+          <span className="gold">{fmt(upperPurse(s))} stones a month</span>
+          <span>Challenges left today</span>
+          <span className={left > 0 ? 'jade' : 'faint'}>{left}</span>
+          <span>Best place</span>
+          <span>{s.upperSlab.best <= names.length + 1 ? s.upperSlab.best : 'None yet'}</span>
+        </div>
+        <span className="faint text-xs detail-2">
+          Any of the {UPPER_REACH} names just above yours can be challenged: win and their place is yours. They climb on their own as you do, and every{' '}
+          {UPPER_DEFEND_DAYS} days the name below comes up the steps for yours.
+        </span>
+      </section>
+      <div className="col stack-2">
+        {rows.map((def, i) => {
+          if (!def) {
+            return (
+              <section key="you" className="card active">
+                <strong>
+                  {i + 1}. ◆ {s.player.name}
+                </strong>
+                <span className="jade text-sm">Your name, cut among the immortals.</span>
+              </section>
+            );
+          }
+          const n = i + 1;
+          if (!targets.has(def.id)) {
+            return (
+              <div key={def.id} className="spread wrap" style={{ padding: '0 var(--space-2)' }}>
+                <span>
+                  {n}. {def.name} <span className="faint text-xs">· {def.epithet}</span>
+                </span>
+                <span className="muted text-sm">{upperRealmOf(s, def)}</span>
+              </div>
+            );
+          }
+          const them = upperStats(s, def);
+          const blocked = upperBlocker(s, def.id);
+          return (
+            <section key={def.id} className="card">
+              <div className="spread wrap">
+                <strong>
+                  {n}. {def.name}
+                </strong>
+                <span className="muted text-sm">{upperRealmOf(s, def)}</span>
+              </div>
+              <span className="muted text-xs">
+                {def.epithet} · {PATHS[def.path].name}
+              </span>
+              <DuelMatchup me={me} them={them} odds={upperOdds(game, def.id)} />
+              {blocked ? (
+                <span className="muted text-sm">{blocked}</span>
+              ) : (
+                <ConfirmButton
+                  className="small"
+                  question={`Challenge ${def.name} for place ${n}?`}
+                  confirm="Step onto the field"
+                  onConfirm={() => {
+                    const r = game.challengeUpper(def.id);
+                    if (r) onMessage(r.text);
+                  }}
+                >
+                  Challenge
+                </ConfirmButton>
+              )}
+            </section>
+          );
+        })}
+      </div>
+    </>
   );
 }
 

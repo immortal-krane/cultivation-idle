@@ -144,6 +144,11 @@ const LIST: AchievementDef[] = [
   statA('elderChampion', 'Peerless', '🥇', 'combat', 8, 'Win an Elder Tournament, final bout and all.', 'elderTournamentsWon', 1),
   statA('duels10', 'Crossed Blades', '🤺', 'combat', 2, 'Win 10 duels, on the Martial Stage or against an elder.', 'duelsWon', 10),
   statA('duels50', 'Duelist', '⚔️', 'combat', 5, 'Win 50 duels.', 'duelsWon', 50),
+  // The slabs (the Martial Stage pass): the First Name taken and held, and the Upper Slab climbed.
+  a('firstName', 'First Name', '📜', 'combat', 4, 'Stand first on the Ranking Stele.', (s) => [s.stele.bestRank === 1 ? 1 : 0, 1]),
+  statA('firstNameHeld', 'Unmoved', '🗿', 'combat', 6, 'Hold the First Name on the stele for a month.', 'steleFirstDays', 30),
+  a('upperTen', 'One of the Ten', '🔟', 'combat', 6, 'Reach the Ten on the Upper Slab.', (s) => [(s.upperSlab?.best ?? 99) <= 10 ? 1 : 0, 1]),
+  a('upperFirst', 'First Under Heaven', '☁️', 'combat', 10, 'Stand first on the Upper Slab.', (s) => [(s.upperSlab?.best ?? 99) === 1 ? 1 : 0, 1]),
   statA('secretRealms10', 'At Home in the Ruins', '🏛️', 'combat', 6, 'Clear secret realms to their final floor 10 times.', 'secretRealmClears', 10),
 
   // Artisan
@@ -255,6 +260,10 @@ const TITLE_OF: Record<string, AchievementDef['title']> = {
   hunter: 'Hunter',
   hunter250: 'Scourge of the Wilds',
   regicide: 'Kingslayer',
+  firstName: 'First Name',
+  firstNameHeld: 'Unmoved',
+  upperTen: 'One of the Ten',
+  upperFirst: 'First Under Heaven',
   everyThrone: 'Bane of Kings',
   // Artisan
   skill50: 'Master Artisan',

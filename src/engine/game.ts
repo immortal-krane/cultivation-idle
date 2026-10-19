@@ -29,10 +29,11 @@ import { attemptAscent, chooseAscent, CORE_BODY } from './systems/ascent';
 import { buyTreasureLead, dropTreasureLead } from './systems/treasureLeads';
 import { attemptRefining, startRefining, tickRefining } from './systems/dantianRefining';
 import { defendTown, tickInvasion } from './systems/invasion';
-import { expandSectGrounds, setSectGate } from './systems/ownSect';
+import { expandSectGrounds, setSectGate, takeTerms, type PeaceTerm } from './systems/ownSect';
 import { promoteDisciple } from './systems/lineage';
 import { pickBonusFriend } from './systems/friendship';
 import { chooseDomainDao } from './systems/domain';
+import { challengeUpper, tickUpperSlab, type UpperOutcome } from './systems/upperSlab';
 import { attemptSoulTrial, mendSoul, nurtureBlocker, setBodyMethod, setSoulMethod, tickSoul } from './systems/soul';
 import { attemptTrial as attemptSupremeTrialStep, beltSupremeArt, type TrialResult } from './systems/supreme';
 import { eatUntilFull, equipItem, readManual, rememberGear, sellItem, setTalismanSlot, unequipSlot, useItem, wearPathGear } from './systems/inventory';
@@ -325,6 +326,7 @@ export class Game implements GameContext {
     tickLineage(this);
     tickResistance(this);
     tickStele(this);
+    tickUpperSlab(this);
     tickVeins(this);
     tickTravel(this);
     tickGu(this);
@@ -1584,6 +1586,20 @@ export class Game implements GameContext {
   setDiscipleDuty(uid: number, duty: Duty): void {
     setDuty(this, uid, duty);
     this.commit();
+  }
+
+  /** Name the terms of a beaten sect's peace (systems/ownSect.ts). */
+  takePeaceTerms(sectId: string, term: PeaceTerm): string | null {
+    const r = takeTerms(this, sectId, term, Date.now());
+    this.commit();
+    return r;
+  }
+
+  /** Challenge a name above yours on the Upper Slab (systems/upperSlab.ts). */
+  challengeUpper(id: string): UpperOutcome | null {
+    const r = challengeUpper(this, id);
+    this.commit();
+    return r;
   }
 
   /** Count a close friend's bonus first, or stop (systems/friendship.ts). */

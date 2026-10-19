@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 56;
+export const SAVE_VERSION = 57;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -613,6 +613,8 @@ export interface SectRelation {
   strikeDay: number;
   /** Strikes won in this war. */
   wins: number;
+  /** Beaten, they have sued for peace and wait for your terms (systems/ownSect.ts, takeTerms). */
+  suing?: boolean;
 }
 
 /** Something a disciple has asked of you (data/sectLife.ts), waiting on your answer. */
@@ -884,6 +886,31 @@ export interface SteleState {
   bestRank: number;
   /** The names on the slab, top first ('you' among them). Set by duels, not by cultivation. */
   order: string[];
+  /** The day you took first place and have held it since, or -1 (the Martial Stage pass). */
+  firstSince: number;
+  /** The last month (in-game days / 30) a purse was paid for your place, and the last day checked. */
+  purseMonth: number;
+  checkedDay: number;
+}
+
+/** Your name on the Upper Slab (data/upperSlab.ts, systems/upperSlab.ts). */
+export interface UpperSlabState {
+  /** World seconds when it opened to you, or -1. */
+  openedAt: number;
+  /** Your realm when it opened (Spirit Severing at the least): the names stand relative to it. */
+  anchor: number;
+  /** How many names stand above yours (0: first). */
+  place: number;
+  /** Your best place, 1 at the top (99 before it opens). */
+  best: number;
+  /** Today's challenges: the day, and the names fought. */
+  day: number;
+  fought: string[];
+  /** The last day a name below came up for your place, and the last month a purse was paid. */
+  defendDay: number;
+  purseMonth: number;
+  wins: number;
+  losses: number;
 }
 
 export interface ResistanceState {
@@ -992,6 +1019,7 @@ export interface GameState {
   sense: SenseState;
   resistance: ResistanceState;
   stele: SteleState;
+  upperSlab: UpperSlabState;
   heartDemon: HeartDemonState;
   veins: VeinsState;
   map: MapState;
@@ -1177,7 +1205,8 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     sense: { tempered: 0, temperCount: 0 },
     resistance: { byPill: {}, lastDecayDay: -1, purges: 0 },
-    stele: { lastChallengeDay: -1, pending: null, answered: 0, refused: 0, bestRank: 99, order: [] },
+    stele: { lastChallengeDay: -1, pending: null, answered: 0, refused: 0, bestRank: 99, order: [], firstSince: -1, purseMonth: -1, checkedDay: -1 },
+    upperSlab: { openedAt: -1, anchor: 5, place: 30, best: 99, day: -1, fought: [], defendDay: -1, purseMonth: -1, wins: 0, losses: 0 },
     heartDemon: { trials: 0, failures: 0, seen: true, lastReport: null },
     gu: { held: [], nextUid: 1, lastFedDay: -1, refined: 0, starved: 0, warnedDay: -1 },
     map: { regionId: HOME_REGION, travellingTo: null, arrivesOnDay: -1, visited: [HOME_REGION], journeys: 0, ambushed: 0, ambushesAvoided: 0 },

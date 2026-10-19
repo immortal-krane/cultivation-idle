@@ -161,6 +161,7 @@ export function warBlocker(state: GameState, sectId: string): string | null {
   const r = relationOf(state, sectId);
   if (r.pact === 'ally') return 'Your ally. End the alliance first.';
   if (r.pact === 'war') return 'Already at war.';
+  if (r.suing) return 'They have sued for peace. Name your terms first.';
   const other = enemies(state)[0];
   if (other) return `You are at war with the ${other.name} already. One war at a time.`;
   return null;
@@ -231,14 +232,20 @@ export function strikeAt(ctx: GameContext, sectId: string, might: number): { won
     r.pact = null;
     addStat(s, 'warsWon');
     r.regard = SUED_REGARD;
-    const tribute = Math.round(raidPower(s.ownSect.reputation) * TRIBUTE_PER_RAID_POWER);
-    s.ownSect.pending.stones += tribute;
-    text += ` Beaten ${r.wins} times, they sue for peace, and pay ${tribute.toLocaleString()} spirit stones for it.`;
+    // They sue for peace, and you name the terms on their card (XjoeCZ asked to absorb part of a
+    // beaten sect): their tribute, some of their disciples, or one of their veins.
+    r.suing = true;
+    text += ` Beaten ${r.wins} times, they sue for peace. Name your terms.`;
   }
   sectLog(ctx, text);
   ctx.log(`⚔️ ${text}`, 'loot');
   ctx.invalidate();
   return { won: true, text };
+}
+
+/** What a beaten sect pays when tribute is the term you name. */
+export function peaceTribute(state: GameState): number {
+  return Math.round(raidPower(state.ownSect.reputation) * TRIBUTE_PER_RAID_POWER);
 }
 
 export function peacePrice(state: GameState): number {

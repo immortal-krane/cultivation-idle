@@ -42,6 +42,18 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 56 -> 57: the slab pays for a place and remembers a First Name held; the Upper Slab, not yet open.
+  56: (raw) => {
+    if (raw.stele) {
+      raw.stele.firstSince ??= -1;
+      raw.stele.purseMonth ??= -1;
+      raw.stele.checkedDay ??= -1;
+    }
+    // A beaten sect now waits for your terms; none was waiting.
+    for (const r of Object.values(raw.ownSect?.relations ?? {}) as { suing?: boolean }[]) r.suing ??= false;
+    raw.upperSlab ??= { openedAt: -1, anchor: 5, place: 30, best: 99, day: -1, fought: [], defendDay: -1, purseMonth: -1, wins: 0, losses: 0 };
+    return raw;
+  },
   // 55 -> 56: food eaten while tempering, close friends chosen to count, and a domain's Dao chosen.
   // Nobody had chosen any of them.
   55: (raw) => {

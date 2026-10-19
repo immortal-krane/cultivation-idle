@@ -34,9 +34,10 @@ import {
 import { MOMENTS } from '../../data/sectLife';
 import { ELDER_BY_ID } from '../../data/sectElders';
 import { anElderOf } from './elders';
-import { allyHelp, diplomacyDay, enemies, raidingSect } from './diplomacy';
+import { allyHelp, diplomacyDay, enemies, peaceTribute, raidingSect } from './diplomacy';
+import { VEINS, type VeinDef } from '../../data/veins';
 import { WAR_RAID_INTERVAL } from '../../data/diplomacy';
-import type { Alignment } from '../../data/sects';
+import { SECT_BY_ID, type Alignment } from '../../data/sects';
 import type { Modifier, RootGrade } from '../../data/types';
 import { DAY_REAL_SEC } from '../../data/time';
 import { chance, nextFloat, randInt, weightedPick } from '../rng';
@@ -206,6 +207,66 @@ function newDisciple(ctx: GameContext, now: number): DiscipleState {
     duty: 'cultivating',
     joinedAt: now,
   };
+}
+
+// ── Peace terms (XjoeCZ: destroy a sect and absorb part of it) ──────────
+// The six old sects are too much of the world to destroy. Beaten in a war, one sues for peace and
+// you name the terms: its tribute, two of its disciples, or one of its spirit veins.
+
+export type PeaceTerm = 'tribute' | 'disciples' | 'vein';
+/** How many of their disciples come over when that is the term. */
+export const TERMS_DISCIPLES = 2;
+
+/** The vein a beaten sect still holds, which it would give up, or null. */
+export function veinOfferedBy(state: GameState, sectId: string): VeinDef | null {
+  return VEINS.find((v) => (state.veins.held[v.id] ?? v.heldBy) === sectId) ?? null;
+}
+
+export function termsBlocker(state: GameState, sectId: string, term: PeaceTerm): string | null {
+  if (!state.ownSect.relations[sectId]?.suing) return 'They have not sued for peace.';
+  if (term === 'disciples') {
+    const room = discipleCap(hallLevel(state, 'discipleHall'), state.ownSect.grounds ?? 0) - state.ownSect.disciples.length;
+    if (room <= 0) return 'Your Disciple Hall has no room for them.';
+  }
+  if (term === 'vein' && !veinOfferedBy(state, sectId)) return 'They hold no vein to give.';
+  return null;
+}
+
+/** Take the terms named, and the war is over. */
+export function takeTerms(ctx: GameContext, sectId: string, term: PeaceTerm, now: number): string | null {
+  const s = ctx.state;
+  if (termsBlocker(s, sectId, term)) return null;
+  const sect = SECT_BY_ID[sectId];
+  const r = s.ownSect.relations[sectId];
+  r.suing = false;
+  let text: string;
+  if (term === 'tribute') {
+    const tribute = peaceTribute(s);
+    s.ownSect.pending.stones += tribute;
+    text = `The ${sect.name} pays ${tribute.toLocaleString()} spirit stones for peace.`;
+  } else if (term === 'disciples') {
+    const room = discipleCap(hallLevel(s, 'discipleHall'), s.ownSect.grounds ?? 0) - s.ownSect.disciples.length;
+    const ceiling = discipleRealmCap(s.ownSect.grounds ?? 0, s.player.realm);
+    const names: string[] = [];
+    for (let i = 0; i < Math.min(TERMS_DISCIPLES, room); i++) {
+      const d = newDisciple(ctx, now);
+      // Trained in an old sect, and not glad to be here.
+      d.realm = Math.max(1, Math.min(ceiling, s.player.realm - 1));
+      d.grade = chance(s.rng, 0.5) ? 'earth' : 'human';
+      d.loyalty = 35 + randInt(s.rng, 0, 10);
+      s.ownSect.disciples.push(d);
+      names.push(d.name);
+    }
+    text = `${names.join(' and ')} of the ${sect.name} come over to your sect as the price of peace. They are not glad of it yet.`;
+  } else {
+    const vein = veinOfferedBy(s, sectId)!;
+    s.veins.held[vein.id] = 'you';
+    text = `The ${sect.name} gives up ${vein.name} as the price of peace. It is yours to hold.`;
+  }
+  sectLog(ctx, text);
+  ctx.log(`🕊️ ${text}`, 'success');
+  ctx.invalidate();
+  return text;
 }
 
 /**

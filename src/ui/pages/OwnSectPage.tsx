@@ -25,7 +25,7 @@ import { ROOT_GRADES } from '../../data/roots';
 import { ERRANDS, type ErrandKind } from '../../data/sectLife';
 import { ALLY_AT, ALLY_LAPSE, regardLabel, STRIKE_DAYS, WINS_FOR_PEACE } from '../../data/diplomacy';
 import { SECTS, type Alignment } from '../../data/sects';
-import { allianceBlocker, allyHelp, giftBlocker, giftPrice, peaceBlocker, peacePrice, regardBase, relationOf, strikeBlocker, strikeOdds, warBlocker } from '../../engine/systems/diplomacy';
+import { allianceBlocker, allyHelp, giftBlocker, giftPrice, peaceBlocker, peacePrice, peaceTribute, regardBase, relationOf, strikeBlocker, strikeOdds, warBlocker } from '../../engine/systems/diplomacy';
 import { DAY_REAL_SEC } from '../../data/time';
 import { errandChoices, requestView, traitOf } from '../../engine/systems/sectLife';
 import { regionName } from '../../engine/systems/place';
@@ -41,6 +41,10 @@ import {
   sectDefence,
   sectGroundsBlocker,
   sectRealm,
+  termsBlocker,
+  TERMS_DISCIPLES,
+  veinOfferedBy,
+  type PeaceTerm,
 } from '../../engine/systems/ownSect';
 import { REALMS, realmTitle } from '../../data/realms';
 import { PageGlyph } from '../art/Art';
@@ -656,7 +660,27 @@ function SixSects() {
                   </>
                 )}
               </div>
-              {r.pact === 'war' ? (
+              {r.suing ? (
+                <div className="col stack-1">
+                  <span className="jade text-sm">Beaten, they sue for peace. Name your terms:</span>
+                  <div className="row wrap">
+                    {(
+                      [
+                        ['tribute', `Their tribute (${fmt(peaceTribute(s))} stones)`],
+                        ['disciples', `${TERMS_DISCIPLES} of their disciples`],
+                        ['vein', veinOfferedBy(s, sect.id) ? `${veinOfferedBy(s, sect.id)!.name}` : 'A spirit vein'],
+                      ] as [PeaceTerm, string][]
+                    ).map(([term, label]) => {
+                      const blocked = termsBlocker(s, sect.id, term);
+                      return (
+                        <button key={term} className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => setSaid(game.takePeaceTerms(sect.id, term))}>
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : r.pact === 'war' ? (
                 <div className="row wrap">
                   <button className="primary small" disabled={!!strike} title={strike ?? undefined} onClick={() => setSaid(game.strikeAtSect(sect.id)?.text ?? null)}>
                     Strike at them ({Math.round(strikeOdds(might) * 100)}%)
