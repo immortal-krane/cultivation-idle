@@ -37,7 +37,18 @@ export const SECT_RANKS = [
   { name: 'Core Disciple', contribution: 5000, realm: 2, mult: 2.2, stipend: 4 },
   { name: 'Elder', contribution: 25000, realm: 3, mult: 2.6, stipend: 5 },
   { name: 'Grand Elder', contribution: 120000, realm: 4, mult: 3, stipend: 6 },
+  // Past Nascent Soul (the Sects pass, 2026-10-18): the ladder ended at Grand Elder and a late
+  // cultivator's sect had nothing left to give. Each step asks about the same effort the last did,
+  // since a mission pays more the higher your realm.
+  { name: 'Supreme Elder', contribution: 350000, realm: 7, mult: 3.4, stipend: 7 },
+  { name: 'Sect Protector', contribution: 750000, realm: 10, mult: 3.8, stipend: 8 },
+  { name: 'Sect Ancestor', contribution: 1300000, realm: 13, mult: 4.2, stipend: 9 },
 ];
+
+/** The rank a sect's founding inheritance opens to (data/supremeArts.ts, `sect`): Supreme Elder. */
+export const SECT_INHERITANCE_RANK = 6;
+/** What the founder's inheritance asks in contribution, beside its stones and cores. */
+export const SECT_INHERITANCE_CONTRIBUTION = 150_000;
 
 /**
  * The sect's tournaments, by rank (Roadmap stage 3, a player's suggestion): the Outer every day,

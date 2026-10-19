@@ -182,7 +182,7 @@ export function CharacterCreation() {
                   <div className="row">
                     <ElementTag element={m.element} />
                     <span className={`${compat.mult > 1 ? 'jade' : compat.mult < 1 ? 'danger-text' : 'muted'} text-xs`}>
-                      {compat.label} (×{compat.mult})
+                      {compat.label} (×{Math.round(compat.mult * 100) / 100})
                     </span>
                   </div>
                   <div className="muted text-sm">{m.description}</div>

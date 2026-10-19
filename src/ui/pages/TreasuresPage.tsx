@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { GameIcon } from '../art/GameIcon';
 import { elementArt } from '../art/gameArt';
 import { ELEMENT_INFO } from '../../data/roots';
@@ -111,34 +111,37 @@ function AttunementSlots() {
     );
   }
 
+  // The slots as a list: what each holds, and a release. A treasure goes in from its own row in the
+  // vault ("Attune"); a picker per slot listing every treasure held ran to dozens of names.
+  const used = s.treasures.attuned.slice(0, slots).filter((u) => u !== null).length;
   return (
     <section className="panel col">
-      <h3>Attunement</h3>
-      <span className="muted text-sm">
-        {slots} {slots === 1 ? 'slot' : 'slots'} at your realm. Only an attuned treasure lends its strength.
-      </span>
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(220px, 100%), 1fr))' }}>
-      {Array.from({ length: slots }, (_, i) => {
-        const uid = s.treasures.attuned[i];
-        const inst = uid === null ? null : s.treasures.owned.find((t) => t.uid === uid);
-        return (
-          <label key={i} className="col stack-1">
-            <span className="muted text-sm">Slot {i + 1}</span>
-            <select
-              value={inst ? String(inst.uid) : ''}
-              onChange={(e) => game.attuneTreasure(i, e.target.value ? Number(e.target.value) : null)}
-            >
-              <option value="">Empty</option>
-              {subdued.map((t) => (
-                <option key={t.uid} value={t.uid}>
-                  {treasureDef(t).icon} {treasureDef(t).name}
-                </option>
-              ))}
-            </select>
-          </label>
-        );
-      })}
+      <div className="spread">
+        <h3>Attunement</h3>
+        <span className="faint text-xs">
+          {used} of {slots}
+        </span>
       </div>
+      <span className="muted text-sm">Only an attuned treasure lends its strength. Attune one from its row in the vault.</span>
+      <ol className="col stack-1" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+        {Array.from({ length: slots }, (_, i) => {
+          const uid = s.treasures.attuned[i];
+          const inst = uid === null || uid === undefined ? null : s.treasures.owned.find((t) => t.uid === uid);
+          const def = inst ? treasureDef(inst) : null;
+          return (
+            <li key={i} className="spread" style={{ gap: 'var(--space-2)' }}>
+              <span className={def ? '' : 'faint'} style={{ minWidth: 0 }}>
+                {i + 1}. {def ? `${def.icon} ${def.name}` : 'Empty'}
+              </span>
+              {inst && (
+                <button className="small" onClick={() => game.attuneTreasure(i, null)}>
+                  Release
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }
@@ -168,20 +171,56 @@ function Vault({ onMessage }: { onMessage: (m: string | null) => void }) {
   }
 
   const attunedUids = new Set(attunedTreasures(s).map((t) => t.uid));
+  const waiting = s.treasures.owned.filter((t) => !t.subdued);
+  const attunedList = s.treasures.owned.filter((t) => attunedUids.has(t.uid));
+  const rest = s.treasures.owned.filter((t) => t.subdued && !attunedUids.has(t.uid));
+  // The rest by where they stand, strongest first: a vault of dozens read as one long column of cards.
+  const groups: [string, TreasureInstance[]][] = (
+    [
+      ['The Immortal Ranking', rest.filter((t) => treasureDef(t).tier === 'immortal')],
+      ['The Heavenly Ranking', rest.filter((t) => !treasureDef(t).tier && treasureDef(t).rank > 0)],
+      ['Founders’ treasures', rest.filter((t) => !!treasureDef(t).founderOf)],
+      ['Refined by hand', rest.filter((t) => !!treasureDef(t).artificial)],
+    ] as [string, TreasureInstance[]][]
+  ).map(([name, list]) => [name, [...list].sort((a, b) => (treasureDef(a).rank || 999) - (treasureDef(b).rank || 999))] as [string, TreasureInstance[]]);
+  const card = (inst: TreasureInstance) => (
+    <TreasureCard key={inst.uid} inst={inst} attuned={attunedUids.has(inst.uid)} devourFor={devourFor} setDevourFor={setDevourFor} onMessage={onMessage} />
+  );
 
   return (
     <div className="two-col">
       <div className="col stack-4">
-        {s.treasures.owned.map((inst) => (
-          <TreasureCard
-            key={inst.uid}
-            inst={inst}
-            attuned={attunedUids.has(inst.uid)}
-            devourFor={devourFor}
-            setDevourFor={setDevourFor}
-            onMessage={onMessage}
-          />
-        ))}
+        {waiting.length > 0 && (
+          <>
+            <div className="section-title">Waiting to be subdued</div>
+            {waiting.map(card)}
+          </>
+        )}
+        {attunedList.length > 0 && (
+          <>
+            <div className="section-title">Attuned</div>
+            <section className="panel col stack-3">
+              {attunedList.map((inst) => (
+                <VaultRow key={inst.uid} inst={inst} card={card(inst)} attuned />
+              ))}
+            </section>
+          </>
+        )}
+        {rest.length > 0 && <div className="section-title">In the vault</div>}
+        {groups
+          .filter(([, list]) => list.length > 0)
+          .map(([name, list]) => (
+            <details key={name} className="section-fold">
+              <summary className="muted">
+                {name} <span className="faint text-xs">· {list.length}</span>
+              </summary>
+              <div className="col stack-2">
+                {list.map((inst) => (
+                  <VaultRow key={inst.uid} inst={inst} card={card(inst)} />
+                ))}
+              </div>
+            </details>
+          ))}
       </div>
       <div className="col stack-4">
         <AttunementSlots />
@@ -203,6 +242,53 @@ function Vault({ onMessage }: { onMessage: (m: string | null) => void }) {
           </p>
         </section>
       </div>
+    </div>
+  );
+}
+
+/**
+ * A treasure on one line: attune it (or release it, when attuned, with what it gives beneath), or
+ * open its full card.
+ */
+function VaultRow({ inst, card, attuned = false }: { inst: TreasureInstance; card: ReactNode; attuned?: boolean }) {
+  const game = useGame();
+  const s = game.state;
+  const [open, setOpen] = useState(false);
+  const def = treasureDef(inst);
+  const el = ELEMENT_INFO[def.element];
+  const slots = slotCount(s);
+  const free = Array.from({ length: slots }, (_, i) => i).find((i) => s.treasures.attuned[i] === null || s.treasures.attuned[i] === undefined);
+  return (
+    <div className="col stack-1">
+      <div className="spread" style={{ gap: 'var(--space-2)', alignItems: 'flex-start' }}>
+        <span style={{ minWidth: 0 }}>
+          {def.icon} {def.name}{' '}
+          <span className="faint text-xs">
+            · {def.rank ? `rank ${def.rank}` : 'unranked'} · <span style={{ color: el.color }}>{el.name}</span>
+          </span>
+        </span>
+        <span className="row" style={{ flexShrink: 0 }}>
+          {attuned ? (
+            <button className="small" onClick={() => game.attuneTreasure(s.treasures.attuned.indexOf(inst.uid), null)}>
+              Release
+            </button>
+          ) : (
+            <button
+              className="small"
+              disabled={free === undefined}
+              title={free === undefined ? 'Every slot is full. Release one first.' : undefined}
+              onClick={() => free !== undefined && game.attuneTreasure(free, inst.uid)}
+            >
+              Attune
+            </button>
+          )}
+          <button className="small" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? 'Close' : 'Details'}
+          </button>
+        </span>
+      </div>
+      {attuned && !open && <ModifierList modifiers={treasureModifiers(inst, s)} />}
+      {open && card}
     </div>
   );
 }
@@ -261,7 +347,7 @@ function TreasureCard({
           <>
             <span>Next place</span>
             <span>
-              {inst.devourPoints} / {DEVOURS_PER_RANK} · eats rank {lowestEdibleRank(def.rank)} or better
+              {Math.round(inst.devourPoints * 10) / 10} / {DEVOURS_PER_RANK} · eats rank {lowestEdibleRank(def.rank)} or better
             </span>
           </>
         )}
@@ -276,7 +362,7 @@ function TreasureCard({
           {choosingFood ? (
             <div className="col stack-1">
               <span className="muted text-sm">
-                Progress {inst.devourPoints} of {DEVOURS_PER_RANK}. It takes nothing worse than rank{' '}
+                Progress {Math.round(inst.devourPoints * 10) / 10} of {DEVOURS_PER_RANK}. It takes nothing worse than rank{' '}
                 {lowestEdibleRank(def.rank)}.
               </span>
               {food.length ? (

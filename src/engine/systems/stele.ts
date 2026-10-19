@@ -29,6 +29,9 @@ import { changeRelation, duelRival, playerDuelStats, playerProgress, rivalCultiv
 // of what they carry, which a loss drains and time slowly refills, so the same person cannot be
 // robbed twice in a week. Someone broken in a life-and-death duel fights nobody until they mend.
 
+/** How many fights among the rivals each ten days: about half the slab. */
+const RIVAL_DUELS_PER_ROUND = Math.ceil(RIVALS.length / 2);
+
 function dayIndex(state: GameState): number {
   return Math.floor(state.time.worldSec / DAY_REAL_SEC);
 }
@@ -260,20 +263,35 @@ export function challenge(ctx: GameContext, rivalId: string, stake: StakeKind, a
 
 // ── The slab moving without you ──────────────────────────────────────
 
-/** Two neighbours on the slab fight; the lower one takes the higher's place if they win. */
+/**
+ * Two rivals next to each other on the slab fight; the lower one takes the higher's place if they
+ * win. "Next to each other" reads across your name: they fought only their direct neighbours, so
+ * nobody ever crossed you, and a Body Integration rival sat above you for good while Earth Immortals
+ * waited below (the owner's screenshot of the slab).
+ */
 function rivalsDuel(ctx: GameContext): void {
   const s = ctx.state;
   const order = ensureOrder(ctx);
   const today = dayIndex(s);
-  const ready = (id: string) => id !== 'you' && (s.rivals[id]?.brokenUntilDay ?? -1) <= today;
+  const ready = (id: string) => (s.rivals[id]?.brokenUntilDay ?? -1) <= today;
+  const rivalsOnly = order.filter((id) => id !== 'you');
   const pairs: [string, string][] = [];
-  for (let i = 0; i + 1 < order.length; i++) if (ready(order[i]) && ready(order[i + 1])) pairs.push([order[i], order[i + 1]]);
+  for (let i = 0; i + 1 < rivalsOnly.length; i++) if (ready(rivalsOnly[i]) && ready(rivalsOnly[i + 1])) pairs.push([rivalsOnly[i], rivalsOnly[i + 1]]);
   if (!pairs.length) return;
   const [upper, lower] = pairs[randInt(s.rng, 0, pairs.length - 1)];
   const result = simulateDuel(s.rng, rivalStats(s, RIVAL_BY_ID[lower]), rivalStats(s, RIVAL_BY_ID[upper]));
   if (result.won) {
-    takePlace(ctx, lower, upper);
-    ctx.log(`📜 ${RIVAL_BY_ID[lower].name} has beaten ${RIVAL_BY_ID[upper].name} and taken their place on the stele.`, 'info');
+    const me = order.indexOf('you');
+    const passesYou = order.indexOf(upper) < me && order.indexOf(lower) > me;
+    // Two rivals trade places and nobody else moves: your place changes only through your own duels.
+    // Taking the loser's place pushed everyone between down one, you included, so a weak rival just
+    // above you was pushed down with you and never fell below.
+    const next = [...order];
+    next[order.indexOf(upper)] = lower;
+    next[order.indexOf(lower)] = upper;
+    s.stele.order = next;
+    // Told only when it moves you: half the slab fights each round, and the rest is the slab's business.
+    if (passesYou) ctx.log(`📜 ${RIVAL_BY_ID[lower].name} has beaten ${RIVAL_BY_ID[upper].name}: they trade places, across yours on the stele.`, 'info');
   }
 }
 
@@ -293,8 +311,9 @@ export function tickStele(ctx: GameContext): void {
   }
   if (today - s.stele.lastChallengeDay < CHALLENGE_INTERVAL_DAYS) return;
   s.stele.lastChallengeDay = today;
-  rivalsDuel(ctx);
-  rivalsDuel(ctx);
+  // Half the slab fights every ten days, so the order keeps up with who has grown strong. Two fights
+  // a time could not: rivals climb whole realms between visits.
+  for (let i = 0; i < RIVAL_DUELS_PER_ROUND; i++) rivalsDuel(ctx);
   if (s.stele.pending) return; // one at a time
 
   const order = ensureOrder(ctx);

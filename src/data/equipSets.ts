@@ -1,3 +1,4 @@
+import { sectSets } from './sectGear';
 import { HIGH_TIERS } from './highCrafting';
 import type { EquipSlot, Modifier, WeaponType } from './types';
 
@@ -106,7 +107,7 @@ const HIGH: EquipSetDef[] = HIGH_TIERS.map((t) => ({
   three: HIGH_BONUS[t.realm].three,
 }));
 
-export const EQUIP_SETS: EquipSetDef[] = [...EARLY, ...HIGH];
+export const EQUIP_SETS: EquipSetDef[] = [...EARLY, ...HIGH, ...sectSets()];
 
 /** The set a base item belongs to, if any. */
 export const SET_OF_ITEM: Record<string, EquipSetDef> = Object.fromEntries(

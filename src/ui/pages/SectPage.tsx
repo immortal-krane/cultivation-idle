@@ -1,4 +1,7 @@
 import { useState, type CSSProperties } from 'react';
+import { SECT_GEAR_BANDS, SECT_GEAR_IDS } from '../../data/sectGear';
+import { SUPREME_ARTS } from '../../data/supremeArts';
+import { InheritanceCard } from './TechniquesPage';
 import { FacingWall } from './FacingWall';
 import { MONSTERS } from '../../data/combat';
 import { DUNGEON_BY_ID } from '../../data/dungeons';
@@ -209,6 +212,8 @@ function MemberView({ sect }: { sect: SectDef }) {
               {boutsWaiting > 0 ? `${boutsWaiting} bout${boutsWaiting === 1 ? '' : 's'} waiting today.` : 'Nothing left to fight today.'}
             </div>
           </section>
+
+          <FounderPanel sectId={sect.id} />
         </div>
 
         <div className="col stack-4">
@@ -256,24 +261,33 @@ function MemberView({ sect }: { sect: SectDef }) {
             {shop === 'library' ? (
               <PavilionPanel entries={sect.library} />
             ) : (
-              entries.map((e) => {
-                const item = ITEMS[e.itemId];
-                const locked = s.sect.rank < e.rank;
-                return (
-                  <div key={e.itemId} className={`spread wrap${locked ? ' muted' : ''}`}>
-                    <span title={item.description}>
-                      {item.icon} {item.name}
-                      {(s.bank[e.itemId] ?? 0) > 0 && <span className="faint"> (own {s.bank[e.itemId]})</span>}
-                    </span>
-                    <span className="row">
-                      {locked ? <span className="faint text-xs">{SECT_RANKS[e.rank].name}</span> : <span className="gold">🎖️ {fmt(e.cost)}</span>}
-                      <button className="small" disabled={locked || s.sect.contribution < e.cost} onClick={() => game.buySectItem(shop, e.itemId)}>
-                        Exchange
-                      </button>
-                    </span>
-                  </div>
-                );
-              })
+              <>
+                {entries.filter((e) => !SECT_GEAR_IDS.has(e.itemId)).map((e) => (
+                  <ShelfRow key={e.itemId} entry={e} shop={shop} />
+                ))}
+                {/* The sect's own gear (data/sectGear.ts), a fold per band, closed: sold here and nowhere else. */}
+                <div className="faint text-xs pavilion-label">The sect&rsquo;s own gear</div>
+                <span className="faint text-xs">Made for its elders and sold nowhere else. The robe and charm make a pair on any path; the weapon completes the set.</span>
+                {SECT_GEAR_BANDS.map((band) => {
+                  const pieces = entries.filter((e) => SECT_GEAR_IDS.has(e.itemId) && e.rank === band.rank);
+                  if (!pieces.length) return null;
+                  const open = s.sect.rank >= band.rank;
+                  return (
+                    <details key={band.rank} className="art-fold">
+                      <summary className="muted">
+                        {band.title.replace('’s', '')} set
+                        <span className="faint text-xs">
+                          {' '}
+                          · {realmTitle(band.realm)} · {open ? `🎖️ ${fmt(band.cost)} a piece` : `opens to ${SECT_RANKS[band.rank].name.toLowerCase()}s`}
+                        </span>
+                      </summary>
+                      {pieces.map((e) => (
+                        <ShelfRow key={e.itemId} entry={e} shop={shop} />
+                      ))}
+                    </details>
+                  );
+                })}
+              </>
             )}
           </section>
 
@@ -402,5 +416,48 @@ function PavilionPanel({ entries }: { entries: ShopEntry[] }) {
         );
       })}
     </>
+  );
+}
+
+/**
+ * The sect's founding inheritance (data/supremeArts.ts, `sect`): its founder's art and treasure,
+ * won through a trial once you are high enough in it. The same card the Techniques page shows.
+ */
+function FounderPanel({ sectId }: { sectId: string }) {
+  const [message, setMessage] = useState<string | null>(null);
+  const art = SUPREME_ARTS.find((a) => a.sect === sectId);
+  if (!art) return null;
+  return (
+    <section className="panel col">
+      <h3>The founder&rsquo;s inheritance</h3>
+      <span className="muted text-sm">
+        The founder left an art and a treasure to whoever rises high enough in the sect to be tried for them: a guardian, a question, and a price in
+        stones, cores and contribution.
+      </span>
+      {message && <span className="text-sm">{message}</span>}
+      <InheritanceCard def={art} onMessage={setMessage} />
+    </section>
+  );
+}
+
+/** One thing on a treasury shelf: what it is, what it costs or the rank it waits for, and the exchange. */
+function ShelfRow({ entry: e, shop }: { entry: ShopEntry; shop: 'treasury' | 'library' }) {
+  const game = useGame();
+  const s = game.state;
+  const item = ITEMS[e.itemId];
+  const locked = s.sect.rank < e.rank;
+  return (
+    <div className={`spread wrap${locked ? ' muted' : ''}`}>
+      <span title={item.description}>
+        {item.icon} {item.name}
+        {(s.bank[e.itemId] ?? 0) > 0 && <span className="faint"> (own {s.bank[e.itemId]})</span>}
+      </span>
+      <span className="row">
+        {locked ? <span className="faint text-xs">{SECT_RANKS[e.rank].name}</span> : <span className="gold">🎖️ {fmt(e.cost)}</span>}
+        <button className="small" disabled={locked || s.sect.contribution < e.cost} onClick={() => game.buySectItem(shop, e.itemId)}>
+          Exchange
+        </button>
+      </span>
+    </div>
   );
 }

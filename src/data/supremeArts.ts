@@ -33,6 +33,8 @@ export interface SupremeArtDef {
   grade: TechniqueGrade;
   /** One of the Nine Sages. */
   sage?: boolean;
+  /** A sect's founding inheritance: only its own, at Supreme Elder, may seek it (systems/supreme.ts). */
+  sect?: string;
   /** The realm its inheritance can first be sought at. */
   realm: number;
   shape: SupremeShape;
@@ -106,6 +108,13 @@ export const SUPREME_ARTS: SupremeArtDef[] = [
   A({ id: 'beyondThreeRealms', name: 'Beyond the Three Realms, Outside the Five Elements', grade: 'transcendent', realm: 16, shape: 'passive', passive: [['tribulationResistPct', 30], ['heartDemonResist', 30], ['lifespanFlat', 60]], text: 'Gradually frees the cultivator from specific worldly bindings, rather than granting blanket invulnerability.', trial: 'A door with no wall around it. Walk through, and leave something behind.' }),
   A({ id: 'nameOnEternity', name: 'One Name Inscribed Upon Eternity', grade: 'transcendent', realm: 17, shape: 'rebirth', passive: [['maxHpPct', 20], ['lifespanFlat', 50]], text: 'Anchors the self to a prepared Dao inscription, allowing costly reconstruction while that anchor survives.', trial: 'A stele at the end of time with room for one more name.' }),
   A({ id: 'oneDaoArts', name: 'One Dao Gives Birth to Ten Thousand Arts', grade: 'transcendent', realm: 17, shape: 'arms', passive: [['attackPct', 18], ['insightPct', 20]], text: 'Creates new techniques directly from a deeply mastered personal Dao.', trial: 'An empty scroll that writes itself, slowly, in the hand of whoever deserves it.' }),
+  // ── The founding inheritances of the six sects (the Sects pass, 2026-10-18) ──
+  A({ id: 'sect_azureCloud', sect: 'azureCloud', name: 'Azure Cloud Founding Sword: One Sword Splits the Sky', grade: 'immortal', realm: 9, shape: 'arms', passive: [['attackPct', 14], ['critChancePct', 8], ['swordIntentGainPct', 40]], text: 'The founder’s own sword art: a single cut that comes twice, because the sky it splits takes a moment to notice.', trial: 'Behind the sect’s highest peak, a sword stands in the stone where the founder left it. Its shadow guards it.' }),
+  A({ id: 'sect_hundredPills', sect: 'hundredPills', name: 'Hundred Pills Valley: The Nine-Furnace Heart', grade: 'immortal', realm: 9, shape: 'rebirth', passive: [['craftQualityFlat', 10], ['maxHpPct', 10], ['toxicityThreshold', 30]], text: 'A body refined like a pill in nine furnaces; when it breaks, it is refined again.', trial: 'The founder’s first furnace, still lit, in a hall no disciple has entered for a thousand years. Something tends it.' }),
+  A({ id: 'sect_myriadBeast', sect: 'myriadBeast', name: 'Myriad Beast Mountain: King of Ten Thousand Beasts', grade: 'immortal', realm: 9, shape: 'incarnation', copies: 3, copyShare: 0.2, passive: [['lootChancePct', 15], ['maxHpPct', 8]], text: 'The founder’s beasts, bound in spirit: three of them run beside you and strike when you do.', trial: 'The summit lair where the founder slept among his beasts. They are still there, and they remember him.' }),
+  A({ id: 'sect_heavenlyThunder', sect: 'heavenlyThunder', name: 'Heavenly Thunder Monastery: Vajra Thunder Body', grade: 'immortal', realm: 9, shape: 'dharma', passive: [['tribulationResistPct', 20], ['physiquePct', 15]], text: 'The founding abbot’s body art: struck by heaven, the body rises as a vajra form, larger than the storm.', trial: 'The bell tower the founding abbot stood in for a hundred tribulations. The bell still rings when lightning comes.' }),
+  A({ id: 'sect_nineStar', sect: 'nineStar', name: 'Nine Star Pavilion: Nine Stars Lock the Heavens', grade: 'immortal', realm: 9, shape: 'seal', passive: [['insightPct', 15], ['stabilityPct', 15]], text: 'Nine stars laid over the foe as it appears, and it fights inside an array it cannot see the edge of.', trial: 'The founder’s observatory, sealed by an array that has been calculating your arrival since before you were born.' }),
+  A({ id: 'sect_bloodMoon', sect: 'bloodMoon', name: 'Blood Moon Palace: Crimson Moon Eclipse', grade: 'immortal', realm: 9, shape: 'passive', passive: [['lifestealPct', 6], ['attackPct', 12], ['cultivationPct', 8]], text: 'The Palace Mistress’s founding art: a red moon over every fight, and every wound you give feeds you.', trial: 'Under the Palace, a pool that reflects a moon that is not in the sky. The first Mistress is waiting in the reflection.' }),
 ];
 
 export const SUPREME_BY_ID: Record<string, SupremeArtDef> = Object.fromEntries(SUPREME_ARTS.map((a) => [a.id, a]));

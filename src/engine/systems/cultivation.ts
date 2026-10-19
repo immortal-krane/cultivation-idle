@@ -176,6 +176,18 @@ export interface BreakthroughPreview {
   requirements: { label: string; met: boolean }[];
 }
 
+/** Each failed try at a breakthrough steadies the next, to a ceiling; passing it starts the count again. */
+export const BREAKTHROUGH_PER_TRY = 0.05;
+export const BREAKTHROUGH_TRY_CAP = 0.25;
+
+/** Failed tries at reaching this realm since you last broke through (the attempt record, newest last). */
+export function failedTries(state: GameState, targetRealm: number): number {
+  const log = state.player.breakthroughLog ?? [];
+  let n = 0;
+  for (let i = log.length - 1; i >= 0 && log[i].realm === targetRealm && log[i].outcome !== 'success'; i--) n++;
+  return n;
+}
+
 export function breakthroughChance(g: GameContext, pillIds: string[]): BreakthroughPreview {
   const s = g.state;
   const p = s.player;
@@ -199,6 +211,10 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
   const overTox = Math.max(0, p.toxicity - toxicityThreshold(mods));
   if (overTox > 0) parts.push({ label: 'Pill toxicity', value: -overTox * 0.005 });
   if (s.buffs.some((b) => b.kind === 'injury')) parts.push({ label: 'Injuries', value: -0.1 });
+  // A wall you have already broken yourself on is better known the next time (MJ58, at 28% with
+  // nothing to show for each try; the pacing bot spent 77 minutes at the Foundation threshold).
+  const tries = failedTries(s, p.realm + 1);
+  if (tries > 0) parts.push({ label: `Earlier attempts (${tries})`, value: Math.min(BREAKTHROUGH_TRY_CAP, tries * BREAKTHROUGH_PER_TRY) });
 
   const requirements = [{ label: 'Base fully stabilized at the peak', met: isAtBottleneck(s) }];
   if (target.daoRequirement) {

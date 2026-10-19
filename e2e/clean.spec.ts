@@ -39,6 +39,7 @@ async function sections(page: Page): Promise<string[]> {
 test.describe('the console stays quiet', () => {
   test('walking every page at every detail level logs nothing', async ({ page }) => {
     const noise: string[] = [];
+    const longNumbers: string[] = [];
     let where = 'startup';
     page.on('console', (msg) => {
       if (msg.type() !== 'error' && msg.type() !== 'warning') return;
@@ -87,8 +88,16 @@ test.describe('the console stays quiet', () => {
       where = `${label}, folds open`;
       await page.locator('#main details').evaluateAll((els) => els.forEach((el) => ((el as HTMLDetailsElement).open = true)));
       await page.waitForTimeout(120);
+      // And no number on it runs on into a string of decimals ("You lose 222413.01864 vitality",
+      // "0.6000000000000001 / 3", the owner's screenshots): every figure is rounded before it is shown.
+      const text = await page.locator('#main').innerText();
+      for (const m of text.match(/\d+\.\d{4,}/g) ?? []) {
+        const i = text.indexOf(m);
+        longNumbers.push(`${label}: ${text.slice(Math.max(0, i - 40), i + m.length).replace(/\s+/g, ' ')}`);
+      }
     }
 
     expect([...new Set(noise)], 'the console said something while walking the game').toEqual([]);
+    expect([...new Set(longNumbers)], 'a number on a page was shown unrounded').toEqual([]);
   });
 });

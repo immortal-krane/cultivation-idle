@@ -25,6 +25,8 @@ export interface TreasureDef {
   artificial?: boolean;
   /** On the Immortal Ranking, the second ranking, for the realms past Spirit Severing. */
   tier?: 'immortal';
+  /** A sect founder's treasure, given with the sect's founding inheritance and found nowhere else. */
+  founderOf?: string;
 }
 
 /** What each element strengthens. Shown on the Ranking so the player can plan. */
@@ -666,6 +668,21 @@ export const IMMORTAL_TREASURES: TreasureDef[] = [
 ];
 
 TREASURES.push(...IMMORTAL_TREASURES);
+
+/**
+ * The six founders' treasures (the Sects pass, 2026-10-18), each given whole and subdued with its
+ * sect's founding inheritance. Unranked, so neither Ranking moves; strong as the middle of the
+ * Immortal Ranking, and every bonus a share.
+ */
+export const FOUNDER_TREASURES: TreasureDef[] = [
+  { id: 'founder_azureCloud', founderOf: 'azureCloud', rank: 0, name: 'The Founder’s Cloud-Splitting Scabbard', element: 'metal', icon: '🗡️', realmReq: 9, difficulty: 5000, potency: 80, modifiers: [{ key: 'attackPct', value: 16 }, { key: 'critChancePct', value: 6 }], description: 'Empty. The sword it held is in you now, and the scabbard knows it.' },
+  { id: 'founder_hundredPills', founderOf: 'hundredPills', rank: 0, name: 'The First Furnace’s Ember', element: 'fire', icon: '🔥', realmReq: 9, difficulty: 5000, potency: 80, modifiers: [{ key: 'craftQualityFlat', value: 14 }, { key: 'skillSpeedPct', value: 16 }], description: 'A coal from the Valley’s first furnace, which has never once gone out.' },
+  { id: 'founder_myriadBeast', founderOf: 'myriadBeast', rank: 0, name: 'The Beast-King’s Collar', element: 'wood', icon: '🐾', realmReq: 9, difficulty: 5000, potency: 80, modifiers: [{ key: 'lootChancePct', value: 16 }, { key: 'maxHpPct', value: 12 }], description: 'Worn by no beast for a thousand years. Every beast on the Mountain still bows to it.' },
+  { id: 'founder_heavenlyThunder', founderOf: 'heavenlyThunder', rank: 0, name: 'The Founding Abbot’s Thunder Bell', element: 'lightning', icon: '🔔', realmReq: 9, difficulty: 5000, potency: 80, modifiers: [{ key: 'tribulationResistPct', value: 22 }, { key: 'physiquePct', value: 12 }], description: 'It rings a moment before the lightning comes, every time.' },
+  { id: 'founder_nineStar', founderOf: 'nineStar', rank: 0, name: 'The Nine-Star Astrolabe', element: 'earth', icon: '🔯', realmReq: 9, difficulty: 5000, potency: 80, modifiers: [{ key: 'insightPct', value: 18 }, { key: 'stabilityPct', value: 14 }], description: 'Its stars do not match the sky. The sky is wrong.' },
+  { id: 'founder_bloodMoon', founderOf: 'bloodMoon', rank: 0, name: 'The First Mistress’s Moon Mirror', element: 'water', icon: '🌑', realmReq: 9, difficulty: 5000, potency: 80, modifiers: [{ key: 'lifestealPct', value: 5 }, { key: 'cultivationPct', value: 14 }], description: 'It shows a red moon over whoever holds it, and nothing of their face.' },
+];
+TREASURES.push(...FOUNDER_TREASURES);
 
 export const TREASURE_BY_ID: Record<string, TreasureDef> = Object.fromEntries(
   TREASURES.map((t) => [t.id, t]),

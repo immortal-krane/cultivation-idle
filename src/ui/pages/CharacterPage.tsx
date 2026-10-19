@@ -107,7 +107,7 @@ export function CharacterPage() {
               ))}
               <RootGifts root={p.root} />
               <div className="muted text-sm detail-2">
-                {MANUALS[p.manual].name}: {elementCompatibility(s).label} (×{elementCompatibility(s).mult})
+                {MANUALS[p.manual].name}: {elementCompatibility(s).label} (×{Math.round(elementCompatibility(s).mult * 100) / 100})
               </div>
               <div>
                 <div className={physique.rank > 1 ? 'gold' : 'muted'}>

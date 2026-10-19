@@ -31,6 +31,8 @@ describe('settling the heart in seclusion', () => {
     const g = game();
     g.state.player.daoHeart = 50;
     expect(g.beginSeclusion('season', 'heart')).toBe(true);
+    // The settling alone: no knock at the door, whose answer moves the heart on its own.
+    g.state.seclusion.momentDays = [];
     for (let d = 0; d < 31; d++) {
       g.state.time.worldSec += DAY_REAL_SEC;
       g.step(0.1);

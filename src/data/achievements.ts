@@ -57,6 +57,7 @@ const daoLevels = (s: GameState) => Object.values(s.daos).map((d) => d.level);
 const hallLevels = (s: GameState) => Object.values(s.ownSect.halls).reduce((sum, n) => sum + n, 0);
 const allies = (s: GameState) => Object.values(s.ownSect.relations ?? {}).filter((r) => r.pact === 'ally').length;
 const GRAND_ELDER = SECT_RANKS.findIndex((r) => r.name === 'Grand Elder');
+const SECT_ANCESTOR = SECT_RANKS.findIndex((r) => r.name === 'Sect Ancestor');
 /** Every hall of your sect at its full height. */
 const ALL_HALLS = HALLS.length * MAX_HALL_LEVEL;
 
@@ -199,6 +200,9 @@ const LIST: AchievementDef[] = [
   statA('warWon', 'They Sued for Peace', '🏴', 'sect', 6, 'Win a war against one of the old sects.', 'warsWon', 1),
   statA('graduates', 'Lineage Unbroken', '🎓', 'sect', 5, 'Send 3 of your own disciples to join your sect.', 'disciplesGraduated', 3),
   a('grandElder', 'Grand Elder', '🧓', 'sect', 6, 'Rise to Grand Elder in one of the old sects.', (s) => [s.sect.id ? s.sect.rank : 0, GRAND_ELDER]),
+  // The ranks past Nascent Soul, and the founder's inheritance (the Sects pass).
+  a('sectAncestor', 'Sect Ancestor', '🏯', 'sect', 10, 'Rise to Sect Ancestor, the last rank of an old sect.', (s) => [s.sect.id ? s.sect.rank : 0, SECT_ANCESTOR]),
+  a('founderHeir', 'Heir of the Founder', '📜', 'sect', 8, 'Win your sect’s founding inheritance.', (s) => [Object.keys(s.supreme.owned).some((id) => id.startsWith('sect_')) ? 1 : 0, 1]),
 
   // Dao companions
   statA('companionsMet', 'Kindred Spirits', '🌸', 'fortune', 3, 'Meet all six wandering cultivators.', 'companionsMet', 6),

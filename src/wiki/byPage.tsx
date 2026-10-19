@@ -11,6 +11,7 @@ import { PERKS } from '../data/legacy';
 import { MAX_DISCIPLES, TAKE_DISCIPLE_REALM } from '../data/lineage';
 import { REGION_MAP } from '../data/map';
 import { UPPER_MAP, UPPER_OPENS } from '../data/upperMap';
+import { BREAKTHROUGH_PER_TRY, BREAKTHROUGH_TRY_CAP } from '../engine/systems/cultivation';
 import { FALLEN_H, INVASION_LASTS_H, INVASION_WAVES } from '../data/invasions';
 import { MERCHANT_STAY_DAYS, MERCHANTS } from '../data/merchants';
 import { OPPORTUNITIES, OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_INBOX_MAX } from '../data/opportunities';
@@ -20,13 +21,14 @@ import { PHYSIQUE_RANKS, physiquesOfRank } from '../data/physiqueRanks';
 import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmTitle, SOUL_STRENGTHS } from '../data/realms';
 import { HEART_SETTLE_PER_DAY, SECLUSION_TERMS } from '../data/seclusion';
 import { SECRET_REALMS } from '../data/secretRealms';
-import { SECT_RANKS, SECTS } from '../data/sects';
+import { SECT_INHERITANCE_CONTRIBUTION, SECT_INHERITANCE_RANK, SECT_RANKS, SECTS } from '../data/sects';
 import { SKILL_ORDER, SKILLS } from '../data/skills';
 import { STAKES, STELE_TIERS } from '../data/stele';
 import { TITLES, titleTier } from '../data/titles';
 import { GRADE_INFO, GRADE_ORDER } from '../data/grades';
 import { CATALOGUE_MANUALS, catalogueTechniques } from '../data/catalogueArts';
 import { SUPREME_ARTS } from '../data/supremeArts';
+import { SECT_GEAR_BANDS } from '../data/sectGear';
 import { SOUL_RANKS, SOUL_REALM, SOUL_STAGES } from '../data/soul';
 import { IMMORTAL_RANKED, LEAD_KILLS, MAX_LEADS, RANKED_TREASURES, treasureSlots } from '../data/treasures';
 import { EQUIP_SETS } from '../data/equipSets';
@@ -116,6 +118,10 @@ export function CultivationGuide() {
         <p>
           Your spirit root, your manual and how well they match decide most of your speed. Acupoints, your abode, the hour and
           the season add to it. A realm also sets how long you live; reaching the next one buys more years.
+        </p>
+        <p>
+          <strong>Breakthroughs.</strong> A failed attempt steadies the next at the same threshold: +
+          {Math.round(BREAKTHROUGH_PER_TRY * 100)}% a try, up to +{Math.round(BREAKTHROUGH_TRY_CAP * 100)}%, until you pass it.
         </p>
         <p>
           <strong>Foundation and Core.</strong> The grade of Foundation and Golden Core you earn at those breakthroughs can be
@@ -805,6 +811,23 @@ export function WorldGuide() {
           bonus that grows with your rank. Your karma decides which will have you. Leaving one costs you, and it will never take
           you back. Tournaments run by rank: the Outer daily, the Inner weekly, and the Elder monthly, its final bout against
           one of the sect’s elders.
+        </p>
+        <p>
+          <strong>Past Nascent Soul.</strong> The ladder goes on above Grand Elder: Supreme Elder, Sect Protector and Sect
+          Ancestor, each asking for a later realm and more contribution, and each with a larger bonus and stipend.
+        </p>
+        <p>
+          <strong>The sect&rsquo;s own gear.</strong> From Grand Elder each sect sells its own set, a weapon in its style, a
+          robe and a charm, in {SECT_GEAR_BANDS.length} bands from {realmTitle(SECT_GEAR_BANDS[0].realm)} to{' '}
+          {realmTitle(SECT_GEAR_BANDS[SECT_GEAR_BANDS.length - 1].realm)}, opened by rank. No market, forge or auction carries
+          it. The robe and the charm make a pair on any path; with the weapon the whole set gives more, in the sect&rsquo;s
+          specialty.
+        </p>
+        <p>
+          <strong>The founder&rsquo;s inheritance.</strong> Each sect keeps its founder&rsquo;s art and treasure for its own.
+          From {SECT_RANKS[SECT_INHERITANCE_RANK].name} you may be tried for them, as for the Supreme Arts: a guardian, a
+          question, and a price in stones, cores and {SECT_INHERITANCE_CONTRIBUTION.toLocaleString('en')} contribution. Win and
+          the art is yours for the Supreme slot, and the founder&rsquo;s treasure comes with it.
         </p>
         <Scroll label="Sect ranks">
           <table>

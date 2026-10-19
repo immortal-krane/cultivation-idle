@@ -4261,6 +4261,57 @@ then, and the eight gates. Thirteen realms had nothing to do here.
   and the button could not be watched together), on the Cultivation and Meridians pages.
 - Save version 43.
 
+### The slab, the vault, and numbers that run on (2026-10-19)
+
+The owner's screenshots: the Martial Stage's slab, a subdue failure, a devour line.
+
+- **The slab keeps up** (systems/stele.ts): rivals fought only their direct neighbours and never
+  across your name, two fights every ten days, so a Body Integration rival stood second above a Great
+  Ascension player for good while Earth Immortals waited below. Now rivals next to each other fight
+  across your name, about half the slab every ten days, and the two trade places: nobody else moves,
+  so your place changes only through your own duels. Only a fight that crosses your place is told.
+- **The vault, organised** (TreasuresPage): treasures waiting to be subdued first, as full cards;
+  then the attuned, one line each with what they give and a Release; then the rest in closed folds
+  by Ranking (Immortal, Heavenly, founders', refined), strongest first, each a line with Attune and
+  its full card on request. The Attunement panel lists the slots with a Release each, in place of a
+  picker per slot that listed every treasure held.
+- **Numbers**: a failed subdue cost "222413.01864 vitality" (vitality regenerates in fractions);
+  devour progress read "0.6000000000000001 / 3"; the manual's match read "×0.2393617021276596"; the
+  Dao page's mastery step "5.099999999999994%". All rounded where shown. The console walk
+  (e2e/clean.spec.ts) now also fails on any number shown with four or more decimals, on every page
+  with every fold open.
+- **Earlier attempts** (systems/cultivation.ts): a failed breakthrough adds 5% to the next try at
+  the same threshold, to +25%, until it is passed (MJ58 at 28%; the pacing bot spent 77 minutes
+  failing the Foundation threshold five times, and that report's 45-minute rule had been passing on
+  a lucky encounter).
+
+### Sects (2026-10-18)
+
+The owner's choices: ranks past Nascent Soul, each sect's own gear as a set per band by rank, and the
+sect's founding inheritance won through a trial like the Supreme Arts. Not this pass: a late
+treasury of pills and materials. No save change.
+
+- **Ranks** (data/sects.ts): Supreme Elder (Grade 8 · Body Integration, 350,000 total contribution),
+  Sect Protector (Heaven Immortal, 750,000) and Sect Ancestor (Immortal Lord,
+  realm 13, 1,300,000), with the sect bonus at ×3.4, ×3.8 and ×4.2 and stipends 7, 8 and 9. Each step
+  asks about the effort the last did, since missions pay more the higher the realm. Achievements:
+  Sect Ancestor, and Heir of the Founder.
+- **Sect gear** (data/sectGear.ts): each sect's own set in four bands, Grand Elder's (realm 6),
+  Supreme Elder's (9), Protector's (13) and Ancestor's (15), aligned with the forged tiers; a weapon
+  in the sect's style (Azure Cloud sword, Hundred Pills fan, Myriad Beast whip, Heavenly Thunder
+  staff, Nine Star spear, Blood Moon saber), a robe and a charm, at a Superior forging's strength
+  with the sect's touch on every piece, and a set bonus in its specialty. 20K, 50K, 110K and 220K
+  contribution a piece. No market, auction or forge carries it, and it is never graded. Worth what
+  forged gear of its realm is at a counter, so contribution never becomes a fortune in stones. The
+  robe and charm make the two-piece bonus on any path; the weapon completes the set. The treasury
+  folds it by band under its own heading.
+- **The founding inheritance** (data/supremeArts.ts, `sect`; data/treasures.ts, FOUNDER_TREASURES):
+  one Immortal-grade art per sect, from Earth Immortal, open only to that sect's supreme elders and
+  above. The usual trial (guardian, question, price), the price adding 150,000 contribution. Won, the
+  art joins the Supreme slot and the founder's treasure comes with it, subdued and unranked, so
+  neither Ranking moves. On the Sect page (The founder's inheritance) and on the Techniques page's
+  Inheritances tab as a third group.
+
 ### A review pass with the tools (2026-10-18)
 
 The owner asked for the code review, the security review, the ponytail audits and the design skills

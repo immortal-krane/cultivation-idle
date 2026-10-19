@@ -38,9 +38,10 @@ describe('equipment sets', () => {
           expect(ITEMS[id].equip!.realmReq, `${set.name}: ${id}`).toBe(set.realm);
         }
       }
-      expect(set.pieces.weapon.length, set.name).toBe(7);
+      // A sect's own set is in its own weapon style (data/sectGear.ts); every other set takes any style.
+      expect(set.pieces.weapon.length, set.name).toBe(set.id.startsWith('sg_') ? 1 : 7);
     }
-    const realms = EQUIP_SETS.map((s) => s.realm);
+    const realms = EQUIP_SETS.filter((s) => !s.id.startsWith('sg_')).map((s) => s.realm);
     expect(realms).toEqual([...realms].sort((a, b) => a - b));
   });
 

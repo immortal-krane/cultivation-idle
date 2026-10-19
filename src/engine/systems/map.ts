@@ -174,7 +174,7 @@ export function tickTravel(ctx: GameContext): void {
       const damage = Math.round(stats.maxHp * (0.08 + to.danger * 0.04));
       s.player.hp = Math.max(1, s.player.hp - damage);
       s.map.ambushed++;
-      ctx.log(`⚔️ You are ambushed on the road and lose ${damage} vitality.`, 'danger');
+      ctx.log(`⚔️ You are ambushed on the road and lose ${damage.toLocaleString('en')} vitality.`, 'danger');
     }
   }
 

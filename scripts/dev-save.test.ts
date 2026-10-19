@@ -27,7 +27,7 @@ import { SOUL_METHODS, SOUL_RANKS, SOUL_STAGES, stageForce } from '../src/data/s
 import { STORY_BEATS } from '../src/data/story';
 import { UNLOCKS } from '../src/data/unlocks';
 import { SUPREME_ARTS } from '../src/data/supremeArts';
-import { IMMORTAL_RANKED, RANKED_TREASURES, treasureSlots } from '../src/data/treasures';
+import { FOUNDER_TREASURES, IMMORTAL_RANKED, RANKED_TREASURES, treasureSlots } from '../src/data/treasures';
 import { MASTERY_TIERS } from '../src/data/combat';
 import type { SkillId } from '../src/data/skills';
 import { Game } from '../src/engine/game';
@@ -112,7 +112,7 @@ describe.skipIf(!RUN)('the developer’s cultivator', () => {
 
     // Every treasure on both Rankings, subdued (the top ranks too, which a player only reaches by
     // devouring), the best of them attuned: the Immortal Ranking's first, then the first Ranking's.
-    for (const def of [...IMMORTAL_RANKED, ...RANKED_TREASURES]) {
+    for (const def of [...IMMORTAL_RANKED, ...RANKED_TREASURES, ...FOUNDER_TREASURES]) {
       const inst = grantTreasure(game, def.id, s.lastUpdate);
       if (inst) inst.subdued = true;
     }

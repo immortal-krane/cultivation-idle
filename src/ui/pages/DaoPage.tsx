@@ -276,8 +276,9 @@ function DaoCategoryPanel({ category }: { category: DaoCategory }) {
 function MasteryPanel() {
   const s = useGame().state;
   const n = masteredDaos(s);
-  const now = masteryBonusPct(n);
-  const next = masteryBonusPct(n + 1) - now;
+  // To a tenth: the steps are fractions, and the difference of two printed 5.099999999999994.
+  const now = Math.round(masteryBonusPct(n) * 10) / 10;
+  const next = Math.round((masteryBonusPct(n + 1) - masteryBonusPct(n)) * 10) / 10;
   const open = s.player.realm >= GREAT_DAO_REALM;
   const whole = masteredCategories(s);
   return (

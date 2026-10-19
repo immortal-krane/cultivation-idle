@@ -139,9 +139,10 @@ describe('the catalogue', () => {
 });
 
 describe('Supreme Inheritance Arts and the Nine Sages', () => {
-  it('number thirty supreme arts and nine sages, each with stages that climb the realms', () => {
+  it('number thirty supreme arts, nine sages and six sect inheritances, each with stages that climb the realms', () => {
     expect(SUPREME_ARTS.filter((a) => a.sage)).toHaveLength(9);
-    expect(SUPREME_ARTS.filter((a) => !a.sage)).toHaveLength(30);
+    expect(SUPREME_ARTS.filter((a) => !a.sage && !a.sect)).toHaveLength(30);
+    expect(SUPREME_ARTS.filter((a) => a.sect)).toHaveLength(6);
     for (const a of SUPREME_ARTS) {
       const { stages } = potentialOf(a);
       expect(stageRealm(a, 1)).toBe(a.realm);

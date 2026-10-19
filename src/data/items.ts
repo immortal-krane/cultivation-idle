@@ -3,6 +3,7 @@ import { EQUIP_GRADES, PILL_GRADES, type GradeDef } from './crafting';
 import { catalogueScrolls } from './catalogueArts';
 import { highGear } from './highCrafting';
 import { highRealmParts } from './highRealms';
+import { SECT_GEAR_IDS, sectGear } from './sectGear';
 import { PUPPETS, puppetItemId } from './puppets';
 import type { ItemDef } from './types';
 
@@ -618,16 +619,18 @@ list.push(...highGear());
 // Scrolls for the owner's catalogue of arts and methods (data/catalogueArts.ts).
 list.push(...catalogueScrolls());
 list.push(...highRealmParts());
+// Each sect's own gear (data/sectGear.ts), made to one standard and never graded by a forge.
+list.push(...sectGear());
 
 const variants: ItemDef[] = [];
 for (const base of list) {
-  if (NO_VARIANTS.has(base.id)) continue;
+  if (NO_VARIANTS.has(base.id) || SECT_GEAR_IDS.has(base.id)) continue;
   if (base.pill) for (const g of PILL_GRADES) if (g.suffix) variants.push(pillVariant(base, g));
   if (base.equip) for (const g of EQUIP_GRADES) if (g.suffix) variants.push(equipVariant(base, g));
 }
 for (const base of list) {
   if (base.pill && !NO_VARIANTS.has(base.id)) base.grade = 'mid';
-  if (base.equip) base.grade = 'common';
+  if (base.equip) base.grade = SECT_GEAR_IDS.has(base.id) ? 'superior' : 'common';
 }
 
 const all = [...list, ...variants];

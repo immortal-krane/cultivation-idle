@@ -210,14 +210,15 @@ export function subdue(ctx: GameContext, uid: number, roll: () => number): Subdu
   // Failure costs blood and calm, but never the treasure itself.
   s.treasures.failures++;
   const stats = playerStats(s, ctx.mods());
-  const damage = Math.min(s.player.hp - 1, Math.round(stats.maxHp * Math.min(0.5, def.potency / 160)));
+  // Whole points: vitality regenerates in fractions, and "all but one" of a fraction printed 222413.01864.
+  const damage = Math.max(0, Math.round(Math.min(s.player.hp - 1, stats.maxHp * Math.min(0.5, def.potency / 160))));
   s.player.hp = Math.max(1, s.player.hp - damage);
   s.circulation.turbulence = Math.min(100, s.circulation.turbulence + Math.round(def.potency / 4));
-  ctx.log(`${def.icon} ${def.name} throws you off. You lose ${damage} vitality.`, 'danger');
+  ctx.log(`${def.icon} ${def.name} throws you off. You lose ${damage.toLocaleString('en')} vitality.`, 'danger');
   ctx.invalidate();
   return {
     success: false,
-    text: `It resists. You lose ${damage} vitality and your qi turns over. Try again when you are stronger.`,
+    text: `It resists. You lose ${damage.toLocaleString('en')} vitality and your qi turns over. Try again when you are stronger.`,
   };
 }
 
@@ -291,7 +292,8 @@ export function devour(ctx: GameContext, eaterUid: number, foodUid: number): Dev
 
   let climbed = false;
   if (eater.devourPoints >= DEVOURS_PER_RANK && eaterDef.rank > 1) {
-    eater.devourPoints -= DEVOURS_PER_RANK;
+    // Rounded again: fifths taken from a whole leave 0.6000000000000001 behind.
+    eater.devourPoints = Math.round((eater.devourPoints - DEVOURS_PER_RANK) * 100) / 100;
     const next = rankingOf(eaterDef).find((t) => t.rank === eaterDef.rank - 1);
     if (next) {
       eater.defId = next.id;

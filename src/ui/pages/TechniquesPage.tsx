@@ -5,6 +5,7 @@ import { ITEMS } from '../../data/items';
 import { MANUAL_LIST } from '../../data/manuals';
 import { howToAwaken, howToLearn } from '../../data/techniqueSources';
 import { REALMS, realmTitle } from '../../data/realms';
+import { SECT_BY_ID, SECT_INHERITANCE_RANK, SECT_RANKS } from '../../data/sects';
 import { potentialOf, SUPREME_ARTS, SUPREME_BY_ID, supremePassive, TRIAL_STEPS, type SupremeArtDef } from '../../data/supremeArts';
 import { beltedSupreme, guardianOdds, nextStageNeeds, stageName, supremeEffectLine, trialBlocker, trialPrice, trialQuestion, trialStep } from '../../engine/systems/supreme';
 import { domainFor, DOMAIN_COOLDOWN_SEC, DOMAIN_REALM } from '../../engine/systems/domain';
@@ -147,7 +148,7 @@ export function TechniquesPage() {
                     <span className="tag">×{m.cultivationMult} cultivation</span>
                   </div>
                   <div className={`${compat.mult > 1 ? 'jade' : compat.mult < 1 ? 'danger-text' : 'muted'} text-xs`}>
-                    {compat.label} (×{compat.mult})
+                    {compat.label} (×{Math.round(compat.mult * 100) / 100})
                   </div>
                   <div className="muted text-sm">{m.description}</div>
                   <ModifierList modifiers={m.modifiers} />
@@ -485,7 +486,9 @@ function Inheritances() {
   const s = game.state;
   const [message, setMessage] = useState<string | null>(null);
   const sages = SUPREME_ARTS.filter((a) => a.sage);
-  const supreme = SUPREME_ARTS.filter((a) => !a.sage);
+  const supreme = SUPREME_ARTS.filter((a) => !a.sage && !a.sect);
+  // The six sects' founding inheritances: only a sect's own may seek its art (the Sect page has it too).
+  const sectArts = SUPREME_ARTS.filter((a) => a.sect);
   const held = Object.keys(s.supreme.owned).length;
   return (
     <>
@@ -500,6 +503,7 @@ function Inheritances() {
         [
           ['The Nine Sages', sages],
           ['Supreme Inheritance Arts', supreme],
+          ['The Sects’ Founding Inheritances', sectArts],
         ] as [string, SupremeArtDef[]][]
       ).map(([title, list]) => (
         <details key={title} className="section-fold">
@@ -517,7 +521,7 @@ function Inheritances() {
   );
 }
 
-function InheritanceCard({ def, onMessage }: { def: SupremeArtDef; onMessage: (m: string) => void }) {
+export function InheritanceCard({ def, onMessage }: { def: SupremeArtDef; onMessage: (m: string) => void }) {
   const game = useGame();
   const s = game.state;
   const own = s.supreme.owned[def.id];
@@ -534,6 +538,7 @@ function InheritanceCard({ def, onMessage }: { def: SupremeArtDef; onMessage: (m
       <span className="muted text-sm">{def.text}</span>
       <span className="faint text-xs detail-2">
         {stages} stages · its trial opens at {realmTitle(def.realm)}
+        {def.sect && `, to the ${SECT_BY_ID[def.sect]?.name}’s ${SECT_RANKS[SECT_INHERITANCE_RANK].name.toLowerCase()}s and above, with the founder’s treasure`}
       </span>
       {own ? (
         <>
@@ -557,6 +562,7 @@ function InheritanceCard({ def, onMessage }: { def: SupremeArtDef; onMessage: (m
                 {i === step && i === 0 && ` · your odds about ${pct(guardianOdds(game, def.id))}`}
                 {i === step && i === 1 && ` · a Dao Heart of ${trialQuestion(def).heart}, or a Dao at level ${trialQuestion(def).daoLevel}`}
                 {i === step && i === 2 && ` · 💠 ${fmt(trialPrice(def).stones)} and ${trialPrice(def).items.map((x) => `${x.qty} ${ITEMS[x.itemId]?.name ?? x.itemId}`).join(', ')}`}
+                {i === step && i === 2 && trialPrice(def).contribution ? `, and 🎖️ ${fmt(trialPrice(def).contribution!)} contribution` : ''}
               </li>
             ))}
           </ol>

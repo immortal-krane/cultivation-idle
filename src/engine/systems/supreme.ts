@@ -1,3 +1,6 @@
+import { grantTreasure } from './treasures';
+import { FOUNDER_TREASURES } from '../../data/treasures';
+import { SECT_BY_ID, SECT_INHERITANCE_CONTRIBUTION, SECT_INHERITANCE_RANK, SECT_RANKS } from '../../data/sects';
 import { REALMS, realmTitle } from '../../data/realms';
 import { potentialOf, stageMastery, stageRealm, stageStrength, STAGE_NAMES, SUPREME_BY_ID, supremePassive, type SupremeArtDef } from '../../data/supremeArts';
 import type { GameContext, GameState } from '../state';
@@ -63,9 +66,14 @@ export function trialQuestion(def: SupremeArtDef): { heart: number; daoLevel: nu
 }
 
 /** The price of comprehending it: stones, and the cores of its realm. */
-export function trialPrice(def: SupremeArtDef): { stones: number; items: { itemId: string; qty: number }[] } {
+export function trialPrice(def: SupremeArtDef): { stones: number; items: { itemId: string; qty: number }[]; contribution?: number } {
   const core = def.realm >= 16 ? 'beast_core_8' : def.realm >= 14 ? 'beast_core_7' : def.realm >= 12 ? 'beast_core_6' : def.realm >= 8 ? 'beast_core_5' : 'beast_core_4';
-  return { stones: Math.round(400 * Math.pow(4, def.realm)), items: [{ itemId: core, qty: 6 + Math.round(potentialOf(def).power * 6) }] };
+  return {
+    stones: Math.round(400 * Math.pow(4, def.realm)),
+    items: [{ itemId: core, qty: 6 + Math.round(potentialOf(def).power * 6) }],
+    // A sect's founding inheritance is also paid for in service to it.
+    ...(def.sect ? { contribution: SECT_INHERITANCE_CONTRIBUTION } : {}),
+  };
 }
 
 /** Which step of the trial you are on (0 to 2), or 3 once the art is yours. */
@@ -81,6 +89,11 @@ export function trialBlocker(g: GameContext, id: string, now = Date.now()): stri
   if (!def) return 'No such inheritance.';
   if (s.supreme.owned[id]) return 'It is already yours.';
   if (s.player.realm < def.realm) return `Its inheritance does not open to anyone below ${realmTitle(def.realm)}.`;
+  if (def.sect) {
+    const sect = SECT_BY_ID[def.sect];
+    if (s.sect.id !== def.sect) return `Only the ${sect?.name ?? 'sect'}’s own may seek it.`;
+    if (s.sect.rank < SECT_INHERITANCE_RANK) return `The ${sect?.name ?? 'sect'} opens it to its ${SECT_RANKS[SECT_INHERITANCE_RANK].name.toLowerCase()}s and above.`;
+  }
   if (s.combat && (s.action?.type === 'combat' || s.action?.type === 'dungeon' || s.action?.type === 'invasion')) return 'Leave the fight first.';
   const step = trialStep(s, id);
   const t = s.supreme.trials[id];
@@ -93,6 +106,7 @@ export function trialBlocker(g: GameContext, id: string, now = Date.now()): stri
     const price = trialPrice(def);
     if (s.spiritStones < price.stones) return `It asks for ${price.stones.toLocaleString('en')} spirit stones.`;
     for (const it of price.items) if (haveForCost(s, it.itemId) < it.qty) return `It asks for ${it.qty} of a beast core you do not have enough of.`;
+    if (price.contribution && s.sect.contribution < price.contribution) return `It asks for ${price.contribution.toLocaleString('en')} contribution.`;
   }
   return null;
 }
@@ -151,10 +165,20 @@ export function attemptTrial(g: GameContext, id: string, now = Date.now()): Tria
   const price = trialPrice(def);
   s.spiritStones -= price.stones;
   for (const it of price.items) payCost(s, it.itemId, it.qty);
+  if (price.contribution) s.sect.contribution -= price.contribution;
   delete s.supreme.trials[id];
   s.supreme.owned[id] = { stage: 1, mastery: 0 };
   if (!s.supreme.belted) s.supreme.belted = id;
   g.log(`✨ You inherit ${def.name}. It is ${stageName(1)} in you yet.`, 'realm');
+  // And the founder's treasure with it, whole and already yours.
+  const relic = def.sect ? FOUNDER_TREASURES.find((t) => t.founderOf === def.sect) : undefined;
+  if (relic && !s.treasures.owned.some((t) => t.defId === relic.id)) {
+    const inst = grantTreasure(g, relic.id, now);
+    if (inst) {
+      inst.subdued = true;
+      g.log(`${relic.icon} The founder’s treasure comes with it: ${relic.name}.`, 'realm');
+    }
+  }
   g.invalidate();
   return { ok: true, text: `${def.name} is yours, ${stageName(1)} for now. It grows as you fight with it, and with your realm.` };
 }

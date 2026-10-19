@@ -1,3 +1,4 @@
+import { sectGearShelf } from '../../data/sectGear';
 import { MONSTERS, REGIONS } from '../../data/combat';
 import { DUNGEONS } from '../../data/dungeons';
 import { ITEMS } from '../../data/items';
@@ -268,7 +269,8 @@ export function rerollMissions(g: GameContext): boolean {
 // ── Treasury & library ───────────────────────────────────
 
 export function treasuryEntries(sect: SectDef): ShopEntry[] {
-  return [...COMMON_TREASURY, ...sect.treasury];
+  // The sect's own gear last, by rank (data/sectGear.ts): sold here and nowhere else.
+  return [...COMMON_TREASURY, ...sect.treasury, ...sectGearShelf(sect.id)];
 }
 
 export function buySectItem(g: GameContext, shop: 'treasury' | 'library', itemId: string): boolean {
