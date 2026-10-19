@@ -4261,6 +4261,15 @@ then, and the eight gates. Thirteen realms had nothing to do here.
   and the button could not be watched together), on the Cultivation and Meridians pages.
 - Save version 43.
 
+### A chance below nothing (2026-10-19)
+
+The owner's screenshot: "Sneak past, -16%" on floor 21 of the Vault of the Jade Ledger. Sneaking
+grew 3% harder a floor with no ceiling, past 100% on floor 20, so the deepest floors of the
+longest realms could never be sneaked and the odds read negative. It now stops at 85%
+(`sneakDifficulty`), and `luckCheckOdds` holds any difficulty between 0 and 1 so no luck check can
+show a chance outside 0 to 100%. Every other chance in the engine was checked and already held
+its bounds (`chances.test.ts`).
+
 ### Players' asks: banquets, disbanding, and the puppets in the ring (2026-10-19)
 
 - **Banquets** (XjoeCZ: loyalty rose too slowly against a failed vein assault, "spending money

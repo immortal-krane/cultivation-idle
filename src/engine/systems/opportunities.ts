@@ -147,7 +147,9 @@ export function fillText(inst: OpportunityInstance, text: string): string {
 /** Probability that a luck check passes at the given luck (see luckyRoll). */
 export function luckCheckOdds(luck: number, difficulty: number): number {
   const draws = 1 + Math.floor(Math.abs(luck - 50) / 25);
-  return luck >= 50 ? 1 - Math.pow(difficulty, draws) : Math.pow(1 - difficulty, draws);
+  // A difficulty past 1 read as a negative chance (a secret realm's sneak, -16% on floor 21).
+  const d = Math.max(0, Math.min(1, difficulty));
+  return luck >= 50 ? 1 - Math.pow(d, draws) : Math.pow(1 - d, draws);
 }
 
 /**

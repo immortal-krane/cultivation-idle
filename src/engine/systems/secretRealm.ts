@@ -131,6 +131,14 @@ function maxHp(g: GameContext): number {
   return playerStats(g.state, g.mods()).maxHp;
 }
 
+/**
+ * Slipping past a beast: harder each floor, to a ceiling. It rose 3% a floor without one, past 100%
+ * on floor 20, so the deepest floors of the longest realms could never be sneaked (and showed -16%).
+ */
+export function sneakDifficulty(floor: number): number {
+  return Math.min(0.85, 0.4 + floor * 0.03);
+}
+
 function treasureDifficulty(floor: number): number {
   return Math.min(0.8, 0.35 + floor * 0.02);
 }
@@ -166,7 +174,7 @@ export function floorChoices(g: GameContext): FloorChoice[] {
     case 'beast':
       return [
         { id: 'fight', label: `Fight the ${MONSTERS[ev.monsterId!].name}`, odds: fight(ev.monsterId!, false) },
-        { id: 'sneak', label: 'Sneak past', odds: luckCheckOdds(luck, 0.4 + run.floor * 0.03), detail: 'Failure forces the fight' },
+        { id: 'sneak', label: 'Sneak past', odds: luckCheckOdds(luck, sneakDifficulty(run.floor)), detail: 'Failure forces the fight' },
       ];
     case 'herbs':
       return [
@@ -383,7 +391,7 @@ export function chooseFloor(g: GameContext, choiceId: string, now: number): void
       if (resolveFight(g, def, run, ev.monsterId!, false) === 'ejected') return;
       break;
     case 'beast:sneak':
-      if (passLuck(g, 0.4 + run.floor * 0.03)) ev.result = 'You slip past unseen.';
+      if (passLuck(g, sneakDifficulty(run.floor))) ev.result = 'You slip past unseen.';
       else if (resolveFight(g, def, run, ev.monsterId!, false) === 'ejected') return;
       else ev.result = `It notices you! ${ev.result}`;
       break;
