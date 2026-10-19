@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 55;
+export const SAVE_VERSION = 56;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -40,6 +40,8 @@ export interface CompanionsState {
   exes: string[];
   /** The in-game day (with its fraction) of your last trade with each friend (systems/friendship.ts). */
   tradeDay: Record<string, number>;
+  /** Close friends you chose to count first (MAX_FRIEND_BONUSES); the closest fill any place left (Aprix). */
+  bonusPick: string[];
 }
 
 export interface PastLife {
@@ -434,6 +436,8 @@ export interface PhysiqueState {
     /** The physiques your body has been, birth first. */
     history: string[];
   };
+  /** Food eaten while tempering when vitality falls below a share, instead of resting (XjoeCZ). */
+  autoEat: { itemId: string | null; thresholdPct: number };
 }
 
 /** One attempt to break through to a realm, kept for the Cultivation page (systems/cultivation.ts). */
@@ -1038,6 +1042,8 @@ export interface GameState {
    * in-game day it held off for toxicity and said so (systems/combat.ts, autoHealHolds), -1 never.
    */
   autoHeal: { itemId: string | null; thresholdPct: number; heldDay: number };
+  /** The Dao your domain is shaped by, if you chose one (systems/domain.ts); else your best (Aprix). */
+  domainDao: string | null;
   log: LogEntry[];
   stats: Record<string, number>;
 }
@@ -1145,7 +1151,7 @@ export function createInitialState(seed: number, now: number): GameState {
     secretRealms: { entered: {}, run: null, bestFloor: {}, clears: {} },
     worldBoss: { bossId: null, hp: 0, maxHp: 0, spawnedAt: 0, lastWorldTick: 0, playerDamage: 0, attemptsDate: '', attempts: 0, slainAt: null, claimed: true, kills: 0 },
     sectWar: { week: -1, weekMerit: 0, date: '', battles: 0, wins: 0, totalMerit: 0, bestRealm: -1 },
-    physique: { learned: [], bodies: [], focus: null, fused: null, fusedGrade: 3, next: null, ascent: { target: null, progress: 0, history: [] } },
+    physique: { learned: [], bodies: [], focus: null, fused: null, fusedGrade: 3, next: null, ascent: { target: null, progress: 0, history: [] }, autoEat: { itemId: null, thresholdPct: 50 } },
     crafting: { furnace: null, hammer: null, flame: null, fireMode: 'steady' },
     refinement: { weapon: 0, robe: 0, treasure: 0 },
     talismanBelt: [null, null, null],
@@ -1232,7 +1238,7 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0 },
     codex: { items: {}, techniques: {}, beasts: {} },
-    companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {} },
+    companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [] },
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },
     daily: { date: '', fortune: 0, tasks: [], drawn: true, streak: 1 },
     spiritStones: 0,
@@ -1267,6 +1273,7 @@ export function createInitialState(seed: number, now: number): GameState {
     action: null,
     combat: null,
     autoHeal: { itemId: null, thresholdPct: 40, heldDay: -1 },
+    domainDao: null,
     log: [],
     stats: {},
     tutorial: { announced: [], seen: [], opened: false, seeded: false, off: false },

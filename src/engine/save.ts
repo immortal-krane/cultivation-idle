@@ -42,6 +42,14 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 55 -> 56: food eaten while tempering, close friends chosen to count, and a domain's Dao chosen.
+  // Nobody had chosen any of them.
+  55: (raw) => {
+    if (raw.physique) raw.physique.autoEat ??= { itemId: null, thresholdPct: 50 };
+    if (raw.companions) raw.companions.bonusPick ??= [];
+    raw.domainDao ??= null;
+    return raw;
+  },
   // 54 -> 55: a sect's gate can be closed to newcomers. Every gate was open.
   54: (raw) => {
     if (raw.ownSect) raw.ownSect.gateOpen ??= true;

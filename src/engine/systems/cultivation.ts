@@ -26,6 +26,11 @@ import { learnAllReachedArts } from './combat';
 /** Fraction of full cultivation speed gained while not meditating (no cycles, no stability). */
 export const PASSIVE_CULTIVATION = 0.1;
 export const TOXICITY_DECAY_PER_SEC = 0.02;
+
+/** How fast pill toxicity falls a second, with what speeds it (the Body Cleansing Array). */
+export function toxicityDecayPerSec(mods: ModifierTotals): number {
+  return TOXICITY_DECAY_PER_SEC * (1 + Math.max(0, mods.toxicityDecayPct) / 100);
+}
 export const OUT_OF_COMBAT_HP_REGEN_PCT = 2;
 export const FLAW_BREAKTHROUGH_PENALTY = 0.04;
 
@@ -143,7 +148,7 @@ export function tickCultivation(g: GameContext, dt: number): void {
   const s = g.state;
   const p = s.player;
   const mods = g.mods();
-  p.toxicity = Math.max(0, p.toxicity - dt * TOXICITY_DECAY_PER_SEC);
+  p.toxicity = Math.max(0, p.toxicity - dt * toxicityDecayPerSec(mods));
   if (p.daoHeart < DAO_HEART_CALM) p.daoHeart = Math.min(DAO_HEART_CALM, p.daoHeart + (DAO_HEART_RECOVERY_PER_HOUR / 3600) * dt);
 
   const stats = playerStats(s, mods);

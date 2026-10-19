@@ -8,7 +8,9 @@ import { REALMS, realmTitle } from '../../data/realms';
 import { SECT_BY_ID, SECT_INHERITANCE_RANK, SECT_RANKS } from '../../data/sects';
 import { potentialOf, SUPREME_ARTS, SUPREME_BY_ID, supremePassive, TRIAL_STEPS, type SupremeArtDef } from '../../data/supremeArts';
 import { beltedSupreme, guardianOdds, nextStageNeeds, stageName, supremeEffectLine, trialBlocker, trialPrice, trialQuestion, trialStep } from '../../engine/systems/supreme';
-import { domainFor, DOMAIN_COOLDOWN_SEC, DOMAIN_REALM } from '../../engine/systems/domain';
+import { domainChoices, domainFor, DOMAIN_COOLDOWN_SEC, DOMAIN_REALM } from '../../engine/systems/domain';
+import { DAOS } from '../../data/daos';
+import { daoLevel } from '../../engine/systems/dao';
 import { useState } from 'react';
 import { ELEMENT_INFO } from '../../data/roots';
 import type { PathId, TechniqueDef } from '../../data/types';
@@ -461,6 +463,7 @@ function StageProgress({ id }: { id: string }) {
 function DomainPanel() {
   const game = useGame();
   const d = domainFor(game.state);
+  const choices = domainChoices(game.state);
   if (game.state.player.realm < DOMAIN_REALM) return null;
   return (
     <section className={`panel col ${d ? '' : 'detail-2'}`} style={{ gap: 4 }}>
@@ -471,7 +474,20 @@ function DomainPanel() {
             Unfolds when a foe appears, for {d.durationSec}s: the foe {d.suppressPct}% weaker and {d.shredPct}% easier to wound. Then it gathers for {DOMAIN_COOLDOWN_SEC}s.
           </span>
           <ModifierList modifiers={d.self} />
-          <span className="faint text-xs detail-2">Its shape follows your best Dao, and it deepens with that Dao&rsquo;s level.</span>
+          {choices.length > 1 && (
+            <label className="row wrap">
+              <span className="muted text-sm">Shaped by</span>
+              <select aria-label="The Dao your domain is shaped by" value={game.state.domainDao ?? ''} onChange={(e) => game.chooseDomainDao(e.target.value || null)}>
+                <option value="">Your best Dao</option>
+                {choices.map((id) => (
+                  <option key={id} value={id}>
+                    {DAOS[id].name} (level {daoLevel(game.state, id)})
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <span className="faint text-xs detail-2">Its shape follows the Dao you choose, your best if you choose none, and it deepens with that Dao&rsquo;s level.</span>
         </>
       ) : (
         <span className="faint text-sm">Understand a Dao to its first level and a domain of it will unfold in your fights.</span>

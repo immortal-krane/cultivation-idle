@@ -76,6 +76,7 @@ const MODIFIER_LABELS: Record<string, [string, 'pct' | 'flat']> = {
   stabilityPct: ['Stability gain', 'pct'],
   heartDemonResist: ['Heart demon resistance', 'flat'],
   turbulenceDecayPct: ['Turbulence decay', 'pct'],
+  toxicityDecayPct: ['Toxicity cleared', 'pct'],
   acupointChancePct: ['Gate breach chance', 'pct'],
   opportunityChancePct: ['Opportunity chance', 'pct'],
   purityCapFlat: ['Purity cap', 'flat'],

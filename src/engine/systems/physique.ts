@@ -29,7 +29,7 @@ import { pathLevel } from '../modifiers';
 import { nextFloat } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
 import { playerStats } from '../stats';
-import { haveForCost, payCost } from './inventory';
+import { consumeFood, haveForCost, payCost } from './inventory';
 import { effectiveLuck } from './luck';
 
 // Acquired physiques. See docs/SPEC.md (M1.5) §4.2, and data/physiques.ts for the two kinds.
@@ -277,6 +277,11 @@ export function tickTempering(g: GameContext, dt: number): void {
   action.progressSec += dt;
   while (action.progressSec >= TEMPER_SESSION_SEC) {
     action.progressSec -= TEMPER_SESSION_SEC;
+    // Food chosen to keep tempering: one at the start of a session at most, below the chosen share
+    // (XjoeCZ ate by hand every fifty seconds rather than wait out the rest). Food only: a pill a
+    // session would bury a long tempering in toxicity. Food too weak to keep up still ends in a rest.
+    const eat = s.physique.autoEat;
+    if (eat?.itemId && ITEMS[eat.itemId]?.food && s.player.hp < (maxHp * eat.thresholdPct) / 100) consumeFood(g, eat.itemId, true);
     if (s.player.hp < (maxHp * TEMPER_MIN_HP_PCT) / 100) {
       action.resting = true;
       action.progressSec = 0;

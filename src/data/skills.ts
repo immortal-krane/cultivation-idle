@@ -241,6 +241,7 @@ actions.push(
     ['arr_jade_flag', 'Jade Array Flag', '🎌', 20, 6, 28, [['spirit_jade', 2], ['ironwood', 2]], ['jade_array_flag', 2], 1],
     ['arr_mind_clearing', 'Mind Clearing Array', '🌫️', 25, 16, 100, [['jade_array_flag', 4], ['frost_orchid', 3]], ['disc_mindClearing', 1], 1],
     ['arr_spirit_gathering', 'Spirit Gathering Array', '🔷', 30, 18, 130, [['jade_array_flag', 6], ['spirit_stone_shard', 10], ['beast_core_1', 2]], ['disc_spiritGathering', 1], 1],
+    ['arr_body_cleansing', 'Body Cleansing Array', '💧', 32, 18, 140, [['jade_array_flag', 6], ['dew_lotus', 6], ['frost_orchid', 3]], ['disc_bodyCleansing', 1], 1],
     ['arr_killing', 'Five Elements Killing Array', '⚔️', 35, 18, 150, [['jade_array_flag', 6], ['black_iron', 3], ['blood_essence', 3]], ['disc_killing', 1], 1],
     ['arr_tribulation_warding', 'Tribulation Warding Array', '🌩️', 45, 24, 260, [['jade_array_flag', 8], ['thunder_crystal', 5], ['thunderwood_bark', 4]], ['disc_tribulationWarding', 1], 2],
     ['arr_greater_gathering', 'Greater Spirit Gathering Array', '💠', 48, 30, 400, [['jade_array_flag', 10], ['earth_marrow_crystal', 4], ['beast_core_2', 3]], ['disc_greaterGathering', 1], 2],

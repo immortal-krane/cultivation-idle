@@ -4261,6 +4261,25 @@ then, and the eight gates. Thirteen realms had nothing to do here.
   and the button could not be watched together), on the Cultivation and Meridians pages.
 - Save version 43.
 
+### Players' asks: toxicity, eating while tempering, and choosing what counts (2026-10-19)
+
+- **The Body Cleansing Array** (XjoeCZ: toxicity over the limit took too long to fall, and Marrow
+  Purge is rare). A formation at Formations 32 (jade flags, Morning Dew Lotus, Frost Orchid; 300
+  stones an hour) with a new modifier, `toxicityDecayPct` +100: toxicity falls twice as fast
+  (`toxicityDecayPerSec`). It takes a slot a gathering array would have, so it costs cultivation.
+  The rate the Character and Cultivation pages quote follows it.
+- **Eating while tempering** (XjoeCZ: clicking food every fifty seconds). The Physique page picks a
+  food and a share of vitality (`physique.autoEat`); tempering eats one at the start of a session
+  when below it, at most one a session. Food only, so a long tempering adds no toxicity; food too
+  weak to keep up still ends in the usual rest.
+- **Choosing which close friends count** (Aprix). Only three close friends' bonuses count. A friend
+  card has "Count their bonus first" when you have more close friends than that
+  (`companions.bonusPick`); the chosen count first, the closest fill any place left.
+- **Choosing a domain's Dao** (Aprix). The Dao Domain took its shape from your best Dao. The
+  Techniques page now picks any Dao at its first level or past it (`domainDao`); a lesser Dao
+  makes a weaker domain, since it deepens with that Dao's level.
+- Save version 56 adds the three choices, none made.
+
 ### Players' asks: a treasure eaten, a vow that would not move, the sect's gate (2026-10-19)
 
 - **Devouring one of a pair** (XjoeCZ: "my treasure got devoured instead", twice, one kind). With

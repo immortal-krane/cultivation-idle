@@ -3,7 +3,7 @@ import { MANUALS } from '../../data/manuals';
 import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmStageName, SOUL_STRENGTHS } from '../../data/realms';
 import { pillEfficacy, toxicityThreshold } from '../../engine/stats';
 import { deathAge, effectiveLifespan } from '../../engine/systems/legacy';
-import { TOXICITY_DECAY_PER_SEC } from '../../engine/systems/cultivation';
+import { toxicityDecayPerSec } from '../../engine/systems/cultivation';
 import { effectiveLuck, luckLabel } from '../../engine/systems/luck';
 import { ALIGNMENT_INFO, alignmentOf } from '../../data/sects';
 import { karmaTribulationMult } from '../../engine/systems/karma';
@@ -402,7 +402,7 @@ function CultivatorPanel() {
       <LifespanPanel />
       {p.toxicity >= 1 && (
         <div className="faint text-xs">
-          Toxicity falls by about {Math.round(TOXICITY_DECAY_PER_SEC * 3600)} an hour on its own. Every pill adds to it, the ones auto-heal takes in a fight
+          Toxicity falls by about {Math.round(toxicityDecayPerSec(mods) * 3600)} an hour on its own. Every pill adds to it, the ones auto-heal takes in a fight
           too; over the limit, pills work less well, and auto-heal holds off until it falls.
         </div>
       )}

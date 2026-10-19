@@ -27,7 +27,7 @@ import {
   nextRealmAvailable,
   BREAKTHROUGH_LOG_KEEP,
   PASSIVE_CULTIVATION,
-  TOXICITY_DECAY_PER_SEC,
+  toxicityDecayPerSec,
 } from '../../engine/systems/cultivation';
 import { isBreakthroughOnly } from '../../engine/systems/inventory';
 import { skillLevel } from '../../engine/systems/skills';
@@ -579,7 +579,7 @@ function BodyWarnings() {
       {overTox && (
         <div className="warning-text text-sm">
           Pill toxicity {p.toxicity.toFixed(0)} is over your limit of {toxicityThreshold(mods)}: pills work less well and breakthroughs suffer. It falls by about{' '}
-          {Math.round(TOXICITY_DECAY_PER_SEC * 3600)} an hour on its own.
+          {Math.round(toxicityDecayPerSec(mods) * 3600)} an hour on its own.
         </div>
       )}
       {ageing && p.ageYears <= lifespan && (

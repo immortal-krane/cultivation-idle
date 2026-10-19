@@ -17,6 +17,9 @@ const list: FormationDef[] = [
     { id: 'stabilizing', name: 'Base Stabilizing Array', icon: '🪨', description: 'Earth qi presses loose qi into a firm base.', modifiers: [{ key: 'stabilityPct', value: 10 }, { key: 'turbulenceDecayPct', value: 15 }], upkeepPerHour: 60 },
     { id: 'mindClearing', name: 'Mind Clearing Array', icon: '🌫️', description: 'Silence so deep that thoughts of the Dao ring out clearly.', modifiers: [{ key: 'insightPct', value: 12 }], upkeepPerHour: 250 },
     { id: 'spiritGathering', name: 'Spirit Gathering Array', icon: '🔷', description: 'A true gathering array. Qi mist hangs in the air.', modifiers: [{ key: 'cultivationPct', value: 12 }], upkeepPerHour: 200 },
+    // XjoeCZ: toxicity over the limit took too long to fall, and Marrow Purge is rare. It takes a slot
+    // a gathering array would have, so clearing faster is paid for in cultivation.
+    { id: 'bodyCleansing', name: 'Body Cleansing Array', icon: '💧', description: 'Spring water and frost orchid on the array lines. What the pills left in you leaves twice as fast.', modifiers: [{ key: 'toxicityDecayPct', value: 100 }], upkeepPerHour: 300 },
     { id: 'killing', name: 'Five Elements Killing Array', icon: '⚔️', description: 'Sharpens killing intent in all who train within it.', modifiers: [{ key: 'attackPct', value: 10 }, { key: 'critChancePct', value: 3 }], upkeepPerHour: 400 },
     { id: 'tribulationWarding', name: 'Tribulation Warding Array', icon: '🌩️', description: 'A lightning rod the size of a mountain.', modifiers: [{ key: 'tribulationResistPct', value: 15 }], upkeepPerHour: 1200 },
     { id: 'greaterGathering', name: 'Greater Spirit Gathering Array', icon: '💠', description: 'Qi so dense it condenses into dew on the walls.', modifiers: [{ key: 'cultivationPct', value: 20 }], upkeepPerHour: 1500 },

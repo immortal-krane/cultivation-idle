@@ -346,15 +346,24 @@ function Friendship({ def }: { def: CompanionDef }) {
   const offer = tradeOffer(s, def.id);
   const blocked = tradeBlocker(s, def.id);
   const lending = bonusFriends(s).some((d) => d.id === def.id);
+  // A choice only matters with more close friends than bonuses that count (Aprix).
+  const closeCount = COMPANIONS.filter((d) => friendTier(s, d.id) === 'close').length;
+  const picked = (s.companions.bonusPick ?? []).includes(def.id);
   return (
     <div className="col text-xs" style={{ gap: 4 }}>
       <strong>{tier === 'close' ? 'Close friend' : 'Friend'}</strong>
       {tier === 'close' ? (
         <span className={lending ? 'jade' : 'faint'}>
-          {lending ? `Lends you ${gift}.` : `Would lend you ${gift}, but only your ${MAX_FRIEND_BONUSES} closest friends' bonuses count.`}
+          {lending ? `Lends you ${gift}.` : `Would lend you ${gift}, but only ${MAX_FRIEND_BONUSES} friends' bonuses count: the ones you choose, then the closest.`}
         </span>
       ) : (
         <span className="faint">At {CLOSE_FRIEND_AFFINITY} affinity, lends you {gift}.</span>
+      )}
+      {tier === 'close' && closeCount > MAX_FRIEND_BONUSES && (
+        <label className="row">
+          <input type="checkbox" checked={picked} onChange={(e) => game.pickBonusFriend(def.id, e.target.checked)} />
+          <span>Count {def.name}&rsquo;s bonus first</span>
+        </label>
       )}
       {offer && (
         <>

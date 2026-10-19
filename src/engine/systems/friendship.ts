@@ -29,11 +29,29 @@ export function friendTier(state: GameState, id: string): FriendTier {
   return a >= CLOSE_FRIEND_AFFINITY ? 'close' : a >= FRIEND_AFFINITY ? 'friend' : 'none';
 }
 
-/** The close friends whose bonus counts: the closest few. */
+/**
+ * The close friends whose bonus counts: the ones you chose first, then the closest (Aprix asked to
+ * choose which of several counted). A choice that is no longer a close friend is passed over.
+ */
 export function bonusFriends(state: GameState): CompanionDef[] {
-  return COMPANIONS.filter((d) => friendTier(state, d.id) === 'close')
-    .sort((a, b) => affinity(state, b.id) - affinity(state, a.id) || a.id.localeCompare(b.id))
-    .slice(0, MAX_FRIEND_BONUSES);
+  const close = COMPANIONS.filter((d) => friendTier(state, d.id) === 'close');
+  const picked = (state.companions.bonusPick ?? []).map((id) => close.find((d) => d.id === id)).filter((d): d is CompanionDef => !!d);
+  const rest = close
+    .filter((d) => !picked.includes(d))
+    .sort((a, b) => affinity(state, b.id) - affinity(state, a.id) || a.id.localeCompare(b.id));
+  return [...picked, ...rest].slice(0, MAX_FRIEND_BONUSES);
+}
+
+/** Count this close friend's bonus first, or stop choosing them. A full choice gives up its oldest. */
+export function pickBonusFriend(g: GameContext, id: string, on: boolean): void {
+  const c = g.state.companions;
+  const list = (c.bonusPick ?? []).filter((x) => x !== id);
+  if (on) {
+    list.push(id);
+    while (list.length > MAX_FRIEND_BONUSES) list.shift();
+  }
+  c.bonusPick = list;
+  g.invalidate();
 }
 
 export function friendModifierSources(state: GameState): { source: string; modifiers: Modifier[] }[] {

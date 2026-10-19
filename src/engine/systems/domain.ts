@@ -1,4 +1,4 @@
-import { DAOS, type DaoId } from '../../data/daos';
+import { ALL_DAO_ORDER, daoOpen, DAOS, type DaoId } from '../../data/daos';
 import type { Modifier } from '../../data/types';
 import type { GameContext, GameState } from '../state';
 import { daoLevel, highestDaoId } from './dao';
@@ -23,10 +23,31 @@ export interface DomainDef {
   shredPct: number;
 }
 
+/**
+ * The Dao your domain takes its shape from: the one you chose, while it is open to you and past its
+ * first level (Aprix), else your best.
+ */
+export function domainDaoOf(state: GameState): DaoId {
+  const chosen = state.domainDao as DaoId | null;
+  if (chosen && DAOS[chosen] && daoOpen(state.player.realm, chosen) && daoLevel(state, chosen) >= 1) return chosen;
+  return highestDaoId(state);
+}
+
+/** The Daos a domain could take its shape from: every one at its first level or past it. */
+export function domainChoices(state: GameState): DaoId[] {
+  return ALL_DAO_ORDER.filter((id) => daoOpen(state.player.realm, id) && daoLevel(state, id) >= 1).sort((a, b) => daoLevel(state, b) - daoLevel(state, a));
+}
+
+/** Shape your domain from this Dao, or from your best (null). */
+export function chooseDomainDao(g: GameContext, id: string | null): void {
+  g.state.domainDao = id;
+  g.invalidate();
+}
+
 /** The domain you would unfold now, or null below Spirit Severing or without a Dao to shape it. */
 export function domainFor(state: GameState): DomainDef | null {
   if (state.player.realm < DOMAIN_REALM) return null;
-  const daoId = highestDaoId(state);
+  const daoId = domainDaoOf(state);
   const level = daoId ? daoLevel(state, daoId) : 0;
   if (!daoId || level < 1) return null;
   const dao = DAOS[daoId];

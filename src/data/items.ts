@@ -396,6 +396,7 @@ const list: ItemDef[] = [
       ['stabilizing', 'Base Stabilizing Array', 150],
       ['mindClearing', 'Mind Clearing Array', 600],
       ['spiritGathering', 'Spirit Gathering Array', 700],
+      ['bodyCleansing', 'Body Cleansing Array', 800],
       ['killing', 'Five Elements Killing Array', 900],
       ['tribulationWarding', 'Tribulation Warding Array', 3000],
       ['greaterGathering', 'Greater Spirit Gathering Array', 4000],

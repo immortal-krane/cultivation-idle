@@ -43,7 +43,7 @@ const KEYS: ModifierKey[] = [
   'accuracyFlat', 'evasionFlat', 'critChancePct', 'attackSpeedPct', 'maxQiFlat', 'qiRegenFlat', 'hpRegenFlat',
   'lifestealPct', 'pathXpPct', 'swordIntentGainPct', 'bloodQiGainPct', 'toxicityThreshold', 'lootChancePct',
   'luckFlat', 'tribulationResistPct', 'insightPct', 'stabilityPct', 'heartDemonResist',
-  'turbulenceDecayPct', 'acupointChancePct', 'opportunityChancePct', 'purityCapFlat',
+  'turbulenceDecayPct', 'toxicityDecayPct', 'acupointChancePct', 'opportunityChancePct', 'purityCapFlat',
   'farmingSpeedPct', 'farmingYieldPct', 'temperingPct', 'craftQualityFlat', 'lifespanFlat',
   'physiquePct', 'qiShieldPct', 'soulDefensePct', 'accuracyPct', 'evasionPct', 'maxQiPct', 'qiRegenPct', 'hpRegenPct',
 ];

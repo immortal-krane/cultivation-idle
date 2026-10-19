@@ -31,6 +31,8 @@ import { attemptRefining, startRefining, tickRefining } from './systems/dantianR
 import { defendTown, tickInvasion } from './systems/invasion';
 import { expandSectGrounds, setSectGate } from './systems/ownSect';
 import { promoteDisciple } from './systems/lineage';
+import { pickBonusFriend } from './systems/friendship';
+import { chooseDomainDao } from './systems/domain';
 import { attemptSoulTrial, mendSoul, nurtureBlocker, setBodyMethod, setSoulMethod, tickSoul } from './systems/soul';
 import { attemptTrial as attemptSupremeTrialStep, beltSupremeArt, type TrialResult } from './systems/supreme';
 import { eatUntilFull, equipItem, readManual, rememberGear, sellItem, setTalismanSlot, unequipSlot, useItem, wearPathGear } from './systems/inventory';
@@ -1581,6 +1583,24 @@ export class Game implements GameContext {
 
   setDiscipleDuty(uid: number, duty: Duty): void {
     setDuty(this, uid, duty);
+    this.commit();
+  }
+
+  /** Count a close friend's bonus first, or stop (systems/friendship.ts). */
+  pickBonusFriend(id: string, on: boolean): void {
+    pickBonusFriend(this, id, on);
+    this.commit();
+  }
+
+  /** Shape your Dao Domain from this Dao, or your best (systems/domain.ts). */
+  chooseDomainDao(id: string | null): void {
+    chooseDomainDao(this, id);
+    this.commit();
+  }
+
+  /** The food eaten while tempering, and below what share of vitality (systems/physique.ts). */
+  setTemperFood(itemId: string | null, thresholdPct: number): void {
+    this.state.physique.autoEat = { itemId, thresholdPct: Math.max(10, Math.min(95, Math.round(thresholdPct) || 50)) };
     this.commit();
   }
 

@@ -40,6 +40,7 @@ export type ModifierKey =
   | 'stabilityPct'
   | 'heartDemonResist'
   | 'turbulenceDecayPct'
+  | 'toxicityDecayPct'
   | 'acupointChancePct'
   | 'opportunityChancePct'
   | 'purityCapFlat'
