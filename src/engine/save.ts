@@ -42,6 +42,14 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 52 -> 53: each auction hall leans to its own town's goods, and towns can be invaded. The board already open belongs to no
+  // hall in particular, so any hall may serve it until the next one opens.
+  52: (raw) => {
+    if (raw.auction) raw.auction.townId ??= null;
+    // And invasions: none yet, the first an hour or so after this save is next played.
+    raw.invasion ??= { active: null, nextAt: 0, fallen: {}, repelled: 0, lost: 0 };
+    return raw;
+  },
   // 51 -> 52: refining the Foundation and the Golden Core. Nothing is being refined yet.
   51: (raw) => {
     raw.dantianWork ??= { target: null, progress: 0, retryAt: 0 };

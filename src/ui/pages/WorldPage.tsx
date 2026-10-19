@@ -3,7 +3,12 @@ import { isTravelling, regionName, travelDaysLeft, currentRegionId } from '../..
 import { upkeepPerHour } from '../../engine/systems/formations';
 import { here } from '../../engine/systems/settlement';
 import { PageGlyph } from '../art/Art';
-import { Modal, PageHeader } from '../components';
+import { Modal, PageHeader, PageTabs } from '../components';
+import { duration, purseText } from '../format';
+import { INVASION_KINDS } from '../../data/invasions';
+import { SETTLEMENT_BY_ID } from '../../data/settlements';
+import { isUpper } from '../../data/map';
+import { UPPER_MAP, UPPER_OPENS } from '../../data/upperMap';
 import { useSettings } from '../../platform/settings';
 import { MerchantRounds } from '../Merchants';
 import { useGame } from '../useGame';
@@ -36,13 +41,20 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
   const s = game.state;
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [walking, setWalking] = useState(false);
+  // The Upper Lands open at Spirit Severing; a player already standing up there sees them whatever
+  // their realm. The page opens on the map you are standing in (or walking to).
+  const upperOpen = s.player.realm >= UPPER_OPENS || UPPER_MAP.some((r) => s.map.visited.includes(r.id));
+  const where0 = s.map.travellingTo ?? currentRegionId(s);
+  const [layer, setLayer] = useState<'mortal' | 'upper'>(upperOpen && isUpper(where0) ? 'upper' : 'mortal');
+  const upperHere = isUpper(currentRegionId(s));
   // A storm overhead (a tribulation faced in person) is met in the walk; with walking switched off
   // there is nowhere to meet it, so it strikes out in full.
   const storm = !!s.storm;
-  const walkingNow = walking || (storm && walkOn);
+  // Nobody walks the Upper Lands yet, so a storm there cannot be met in person either.
+  const walkingNow = (walking || (storm && walkOn)) && !upperHere;
   useEffect(() => {
-    if (storm && !walkOn) game.abandonStorm();
-  }, [storm, walkOn, game]);
+    if (storm && (!walkOn || upperHere)) game.abandonStorm();
+  }, [storm, walkOn, upperHere, game]);
 
   const town = here(s);
   // What the cave abode's formations burn, so a purse going down while you mine says why.
@@ -68,7 +80,7 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
           {/* Whole stones, in figures of one width: formation upkeep is taken a little at a time, and
               its fractions made the line jump about as the number changed length (a player's video). */}
           <span className="faint text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
-            💠 {Math.floor(s.spiritStones).toLocaleString()} spirit stones
+            💠 {purseText(s.spiritStones)} spirit stones
           </span>
           {upkeep > 0 && s.formations.powered && (
             <span className="faint text-xs">Formations: −{upkeep.toLocaleString()} an hour</span>
@@ -76,7 +88,31 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
         </div>
       </PageHeader>
 
-      <WorldMap onOpen={setSheet} hidden={walkingNow && walkOn}>
+      {s.invasion.active && (
+        <section className="panel col mb-4 invasion-panel" style={{ gap: 4 }}>
+          <strong>
+            {INVASION_KINDS[s.invasion.active.kind].icon} {INVASION_KINDS[s.invasion.active.kind].name} at {SETTLEMENT_BY_ID[s.invasion.active.townId]?.name}
+          </strong>
+          <span className="muted text-sm">
+            {duration(Math.max(0, (s.invasion.active.endsAt - Date.now()) / 1000))} before it falls. Meet them from the Combat page.{' '}
+            <button className="small" onClick={() => onGo?.('combat')}>
+              To the Combat page
+            </button>
+          </span>
+        </section>
+      )}
+      {upperOpen && (
+        <PageTabs
+          label="World maps"
+          tabs={[
+            ['mortal', 'The Mortal Lands'],
+            ['upper', 'The Upper Lands'],
+          ]}
+          value={layer}
+          onChange={setLayer}
+        />
+      )}
+      <WorldMap onOpen={setSheet} hidden={walkingNow && walkOn} layer={upperOpen ? layer : 'mortal'} onLayer={upperOpen ? setLayer : undefined}>
         {/* Named for a screen reader in full; on a narrow map the visible label folds away to the
             icon, so the buttons stop covering the northern towns. */}
         <button className="small wm-corner-button" aria-label="World Events" onClick={() => setSheet({ kind: 'events' })}>
@@ -92,8 +128,8 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
         {walkOn && (
         <button
           className="small wm-corner-button walk-button"
-          aria-label={travelling ? 'Walk (not while on the road)' : `Walk ${regionName(currentRegionId(s))}`}
-          disabled={travelling}
+          aria-label={travelling ? 'Walk (not while on the road)' : upperHere ? 'Walk (not in the Upper Lands yet)' : `Walk ${regionName(currentRegionId(s))}`}
+          disabled={travelling || upperHere}
           onClick={() => setWalking(true)}
         >
           <span aria-hidden="true">🚶</span>

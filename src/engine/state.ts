@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 52;
+export const SAVE_VERSION = 53;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -314,7 +314,8 @@ export type ActionState =
   | { type: 'temper'; progressSec: number; resting?: boolean }
   | { type: 'skill'; actionId: string; progressSec: number }
   | { type: 'combat'; regionId: string; monsterId: string }
-  | { type: 'dungeon'; dungeonId: string; index: number };
+  | { type: 'dungeon'; dungeonId: string; index: number }
+  | { type: 'invasion'; index: number };
 
 export interface CombatState {
   monsterId: string;
@@ -713,6 +714,11 @@ export interface AuctionState {
   totalSpent: number;
   /** Day the next auction opens, so the page can count down. */
   nextDay: number;
+  /**
+   * The town whose hall holds the current board (data/settlements.ts): the one you stand in when it
+   * opens, or the nearest. Null on a board from before halls differed, which any hall may serve.
+   */
+  townId: string | null;
 }
 
 /** What you missed, handed back when the door opens. */
@@ -1005,6 +1011,14 @@ export interface GameState {
   soul: { rank: number; stage: number; force: number; method: string | null; shakenUntil: number };
   /** The body method held (data/bodyMethods.ts), a learned body refinement art. */
   bodyMethod: string | null;
+  /** Invasions (data/invasions.ts): the town besieged now, the ones fallen, and when the next comes (real ms). */
+  invasion: {
+    active: { kind: 'beasts' | 'demons'; townId: string; regionId: string; force: string[]; startedAt: number; endsAt: number } | null;
+    nextAt: number;
+    fallen: Record<string, number>;
+    repelled: number;
+    lost: number;
+  };
   /** Refining a Foundation or Golden Core a grade higher (systems/dantianRefining.ts). */
   dantianWork: { target: 'foundation' | 'core' | null; progress: number; retryAt: number };
   /** The story (data/story.ts, systems/story.ts): this life's origin, what has been told, and the choices made. */
@@ -1186,6 +1200,7 @@ export function createInitialState(seed: number, now: number): GameState {
       lotsWon: 0,
       totalSpent: 0,
       nextDay: -1,
+      townId: null,
     },
     ownSect: {
       founded: false,
@@ -1221,6 +1236,7 @@ export function createInitialState(seed: number, now: number): GameState {
     soul: { rank: 0, stage: 0, force: 0, method: null, shakenUntil: 0 },
     bodyMethod: null,
     dantianWork: { target: null, progress: 0, retryAt: 0 },
+    invasion: { active: null, nextAt: 0, fallen: {}, repelled: 0, lost: 0 },
     story: { origin: null, seen: [], queue: [], choices: {} },
     equipment: { weapon: null, robe: null, treasure: null },
     skills: {

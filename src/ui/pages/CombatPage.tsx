@@ -29,6 +29,7 @@ import { duelPower, powerAgainst } from '../../engine/systems/power';
 import { monsterDuelStats } from '../../engine/systems/quickFight';
 import { playerDuelStats } from '../../engine/systems/rivals';
 import { PowerCompare, PowerTag } from '../Power';
+import { InvasionPanel } from '../InvasionPanel';
 import { duelSide } from '../powerTone';
 import { domainFor, domainState } from '../../engine/systems/domain';
 import { beltedSupreme, stageName } from '../../engine/systems/supreme';
@@ -60,7 +61,8 @@ export function CombatPage() {
           their arts are switched off before they walk into something. */}
       {mismatch && <WeaponWarning mismatch={mismatch} />}
 
-      {s.combat && (s.action?.type === 'combat' || s.action?.type === 'dungeon') && <BattlePanel />}
+      <InvasionPanel />
+      {s.combat && (s.action?.type === 'combat' || s.action?.type === 'dungeon' || s.action?.type === 'invasion') && <BattlePanel />}
 
       <div className="tabs">
         {reachable.map((r) => (

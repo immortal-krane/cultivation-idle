@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { REGION_MAP } from './map';
+import { UPPER_POS } from './upperMap';
 import { SECT_BY_ID } from './sects';
 import { SETTLEMENTS } from './settlements';
 import { MAP_HEIGHT, MAP_WIDTH, PLACE_LAYOUT, REGION_LOOK, REGION_POS, SECT_OFFSET } from './worldMap';
@@ -61,7 +62,7 @@ describe('the world map', () => {
   });
 
   it('draws a town and a sect for every region that has one', () => {
-    for (const t of SETTLEMENTS) expect(REGION_POS[t.regionId], `${t.name} stands in a region the map does not draw`).toBeDefined();
+    for (const t of SETTLEMENTS) expect(REGION_POS[t.regionId] ?? UPPER_POS[t.regionId], `${t.name} stands in a region neither map draws`).toBeDefined();
     for (const r of REGION_MAP) if (r.heldBy) expect(SECT_BY_ID[r.heldBy], `${r.id} is held by a sect that does not exist`).toBeDefined();
     // The sect banner sits above the town's dot, where the name (which hangs below) cannot be.
     expect(SECT_OFFSET.y).toBeLessThan(-30);

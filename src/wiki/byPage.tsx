@@ -10,6 +10,8 @@ import { GU_LIST } from '../data/gu';
 import { PERKS } from '../data/legacy';
 import { MAX_DISCIPLES, TAKE_DISCIPLE_REALM } from '../data/lineage';
 import { REGION_MAP } from '../data/map';
+import { UPPER_MAP, UPPER_OPENS } from '../data/upperMap';
+import { FALLEN_H, INVASION_LASTS_H, INVASION_WAVES } from '../data/invasions';
 import { MERCHANT_STAY_DAYS, MERCHANTS } from '../data/merchants';
 import { OPPORTUNITIES, OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_INBOX_MAX } from '../data/opportunities';
 import { discipleCap, DISCIPLE_MAX_REALM, HALLS, MAX_HALL_LEVEL, REPUTATION_TIERS } from '../data/ownSect';
@@ -766,8 +768,25 @@ export function WorldGuide() {
 
       <PageSection page="world">
         <p>
-          The map of the {REGION_MAP.length} regions. Travel between towns takes time; a teleport array is quicker for a fee.
-          Each town has a market, and the larger ones an auction house, a teahouse and more.
+          The map of the {REGION_MAP.length} regions of the mortal world. Travel between towns takes time; a teleport array is
+          quicker for a fee. Each town has a market, and the larger ones an auction house, a teahouse and more.
+        </p>
+        <p>
+          <strong>The Upper Lands.</strong> From {realmTitle(UPPER_OPENS)} a second map opens: the {UPPER_MAP.length} regions
+          above Nascent Soul, from the Sundered Monastery to the Unspoken Name, joined to the mortal world by one road up from
+          the Fallen Battlefield. Each yields a herb or ore of its band while you gather there, and a few hold towns of their
+          own. Nobody walks them in 3D yet.
+        </p>
+        <p>
+          <strong>Auction halls.</strong> The board opens in the hall nearest you, and each hall leans to what its town trades
+          in: Cloudrest to pills and herbs, Cinderforge to ore and gear, Tidewatch to treasures and eggs, and the halls of the
+          Upper Lands to their own. Where you wait for an auction is what it sells.
+        </p>
+        <p>
+          <strong>Invasions.</strong> Every so often a beast tide or a demon incursion comes to a town you could reach. You have{' '}
+          {INVASION_LASTS_H} hours to meet it from the Combat page: {INVASION_WAVES} of the region&rsquo;s creatures one after
+          another, then their leader. Hold the gate and the town pays you; leave it and it falls, its stalls and its hall shut
+          for {FALLEN_H} hours until it is retaken.
         </p>
         <p>
           <strong>Walking.</strong> From any town you can walk the region in 3D: its town and sect, its landmarks and secrets,

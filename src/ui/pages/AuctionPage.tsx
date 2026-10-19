@@ -1,17 +1,20 @@
 import { useState } from 'react';
 import {
   AUCTION_INTERVAL_DAYS,
+  HOUSE_TASTES,
   CONSIGNMENT_FEE_PCT,
   consignmentValue,
   CONSIGN_SLOTS,
   minimumRaise,
 } from '../../data/auction';
 import { ITEMS } from '../../data/items';
+import { SETTLEMENT_BY_ID } from '../../data/settlements';
 import { TREASURE_BY_ID } from '../../data/treasures';
 import { ELEMENT_INFO } from '../../data/roots';
 import {
   auctionAmbushChance,
   auctionBlocker,
+  nearestHall,
   auctionOpen,
   bidderName,
   consignBlocker,
@@ -20,6 +23,7 @@ import {
 import type { AuctionLotState } from '../../engine/state';
 import { AmountSlider, ModifierList } from '../components';
 import { ITEM_GROUPS } from '../itemGroups';
+import { purseText } from '../format';
 import { useGame } from '../useGame';
 
 export function AuctionHall() {
@@ -27,6 +31,10 @@ export function AuctionHall() {
   const s = game.state;
   const open = auctionOpen(s);
   const away = auctionBlocker(s);
+  // Which hall holds this board, and which would hold the next if it opened now (HOUSE_TASTES).
+  const hall = s.auction.townId ? SETTLEMENT_BY_ID[s.auction.townId] : null;
+  const nextId = nearestHall(s);
+  const next = nextId ? SETTLEMENT_BY_ID[nextId] : null;
   const [message, setMessage] = useState<string | null>(null);
 
   return (
@@ -44,18 +52,21 @@ export function AuctionHall() {
           <h3>{open ? 'The hall is open' : 'The hall is shut'}</h3>
           {open ? (
             <span className="muted">
-              It closes at the end of the day. Anything you have not settled by then goes to whoever is
-              standing highest.
+              {hall ? <>The board is called in {hall.name}. </> : null}It closes at the end of the day. Anything you have not settled by then goes to
+              whoever is standing highest.
             </span>
           ) : (
             <span className="muted">
-              The auctioneer opens the doors every {AUCTION_INTERVAL_DAYS} days.{' '}
-              <strong>{daysUntilAuction(s)}</strong> {daysUntilAuction(s) === 1 ? 'day' : 'days'} to wait.
+              The auctioneer opens the doors every {AUCTION_INTERVAL_DAYS} days, in the hall nearest you
+              {next ? <> (now {next.name})</> : null}. <strong>{daysUntilAuction(s)}</strong> {daysUntilAuction(s) === 1 ? 'day' : 'days'} to wait.
             </span>
+          )}
+          {(open ? hall : next) && HOUSE_TASTES[(open ? hall : next)!.id] && (
+            <span className="faint text-sm detail-2">{HOUSE_TASTES[(open ? hall : next)!.id].note}</span>
           )}
           <div className="kv detail-2">
             <span>Spirit stones</span>
-            <span className="gold">{Math.floor(s.spiritStones).toLocaleString()}</span>
+            <span className="gold">{purseText(s.spiritStones)}</span>
             <span>Auctions held</span>
             <span>{s.auction.number}</span>
             <span>Lots won</span>

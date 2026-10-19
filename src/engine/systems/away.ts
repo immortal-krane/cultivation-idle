@@ -74,10 +74,15 @@ export function awayStory(f: AwayFacts): string[] {
         ? `${sat} ${capital(realmStageName(f.from.realm, f.from.stage))} gave way, and you are now at ${where}.`
         : `${sat} Your qi deepened, though ${where} has not yet given way.`,
     );
-  } else if (a?.type === 'combat' || a?.type === 'dungeon') {
-    const foe = a.type === 'combat' ? MONSTERS[a.monsterId]?.name : DUNGEON_BY_ID[a.dungeonId]?.name;
+  } else if (a?.type === 'combat' || a?.type === 'dungeon' || a?.type === 'invasion') {
+    const foe = a.type === 'combat' ? MONSTERS[a.monsterId]?.name : a.type === 'dungeon' ? DUNGEON_BY_ID[a.dungeonId]?.name : null;
     const haul = bestHaul(f.items);
-    const hunted = a.type === 'combat' ? `You hunted ${foe ? `the ${foe}` : 'the wilds'}` : `You fought through ${foe ? `the ${foe}` : 'the dungeon'}`;
+    const hunted =
+      a.type === 'combat'
+        ? `You hunted ${foe ? `the ${foe}` : 'the wilds'}`
+        : a.type === 'invasion'
+          ? 'You held the gate against the invaders'
+          : `You fought through ${foe ? `the ${foe}` : 'the dungeon'}`;
     out.push(
       f.kills > 0
         ? `${hunted} and brought down ${plural(f.kills, 'foe')}${haul ? `, coming back with ${haul}` : ''}.`

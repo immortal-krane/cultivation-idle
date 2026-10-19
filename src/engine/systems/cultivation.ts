@@ -1,3 +1,4 @@
+import { isUpper } from '../../data/map';
 import { ownDaoRequirement } from '../../data/daos';
 import { feedDaos } from './dao';
 import { ITEMS } from '../../data/items';
@@ -148,7 +149,7 @@ export function tickCultivation(g: GameContext, dt: number): void {
   const stats = playerStats(s, mods);
   // A body being tempered does not rest, unless tempering has paused for it to (systems/physique.ts).
   const tempering = s.action?.type === 'temper' && !s.action.resting;
-  if (s.action?.type !== 'combat' && s.action?.type !== 'dungeon') {
+  if (s.action?.type !== 'combat' && s.action?.type !== 'dungeon' && s.action?.type !== 'invasion') {
     if (!tempering) p.hp = Math.min(stats.maxHp, p.hp + stats.maxHp * (OUT_OF_COMBAT_HP_REGEN_PCT / 100) * dt);
     p.qi = Math.min(stats.maxQi, p.qi + stats.qiRegen * dt);
   }
@@ -381,6 +382,7 @@ export function inPersonBlocker(state: GameState): string | null {
   if (state.storm) return 'A storm is already overhead.';
   if (!REALMS[state.player.realm + 1]?.tribulation) return 'There is no tribulation at this breakthrough.';
   if (state.map.travellingTo) return 'You are on the road. Heaven can wait until you arrive somewhere.';
+  if (isUpper(state.map.regionId)) return 'Nobody walks the Upper Lands yet, so the storm cannot be met in person here.';
   return null;
 }
 

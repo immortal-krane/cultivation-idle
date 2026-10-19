@@ -192,7 +192,9 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
     // The Almanac's daily tasks are claimed on the Character page.
     character: claimable > 0,
     world:
-      (auctionOpen(s) && (worldTown?.venues.includes('auction') ?? false)) ||
+      // A town besieged and nobody at its gate yet (systems/invasion.ts).
+      (s.invasion.active !== null && action?.type !== 'invasion') ||
+      (auctionOpen(s) && (worldTown?.venues.includes('auction') ?? false) && (!s.auction.townId || s.auction.townId === worldTown?.id)) ||
       openRealms > 0 ||
       (s.worldBoss.slainAt !== null && !s.worldBoss.claimed),
   };
@@ -262,6 +264,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   else if (action?.type === 'refineDantian') currentLabel = s.dantianWork.target === 'core' ? '🌕 Refining the Golden Core' : '🏛️ Refining the Foundation';
   else if (action?.type === 'skill') currentLabel = `${SKILLS[SKILL_ACTIONS[action.actionId].skill].icon} ${SKILL_ACTIONS[action.actionId].name}`;
   else if (action?.type === 'combat') currentLabel = `⚔️ Fighting ${MONSTERS[action.monsterId].name}`;
+  else if (action?.type === 'invasion') currentLabel = `⚔️ Holding the gate (${action.index + 1}/${s.invasion.active?.force.length ?? 1})`;
   else if (action?.type === 'dungeon') currentLabel = `🏯 ${DUNGEON_BY_ID[action.dungeonId].name} (${action.index + 1}/${DUNGEON_BY_ID[action.dungeonId].monsters.length})`;
 
   return (
@@ -308,7 +311,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         ])}
 
         {group('Combat', [
-          nav({ id: 'combat' }, <PathGlyph id={s.player.activePath} />, 'Combat', pathLevel(s, s.player.activePath), action?.type === 'combat' || action?.type === 'dungeon'),
+          nav({ id: 'combat' }, <PathGlyph id={s.player.activePath} />, 'Combat', pathLevel(s, s.player.activePath), action?.type === 'combat' || action?.type === 'dungeon' || action?.type === 'invasion'),
           nav({ id: 'techniques' }, <PageGlyph name="techniques" />, 'Techniques'),
         ])}
 

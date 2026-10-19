@@ -130,6 +130,9 @@ const LIST: AchievementDef[] = [
   statA('aboveRealm', 'Fighting Above Your Realm', '🐉', 'combat', 4, 'Slay a foe of a higher realm than your own.', 'killsAboveRealm', 1),
   statA('dungeon1', 'Delver', '🏯', 'combat', 2, 'Clear a dungeon.', 'dungeonClears', 1),
   statA('dungeon50', 'Dungeon Lord', '👑', 'combat', 5, 'Clear 50 dungeons.', 'dungeonClears', 50),
+  // Invasions (systems/invasion.ts): a town held against a beast tide or a demon incursion.
+  statA('gateHeld', 'Held the Gate', '🛡️', 'combat', 2, 'Hold a town against an invasion.', 'invasionsRepelled', 1),
+  statA('gateHeld10', 'Bulwark of the Towns', '🏯', 'combat', 5, 'Hold ten towns against invasions.', 'invasionsRepelled', 10),
   statA('worldBossGold', 'Mountain-Slayer', '🥇', 'combat', 6, 'Earn a gold share of a world boss.', 'worldBoss_gold', 1),
   statA('tournament', 'Champion of the Sect', '🏆', 'combat', 3, 'Win a sect tournament.', 'tournamentsWon', 1),
   statA('secretRealmClear', 'Heir of the Ancients', '🌌', 'combat', 5, 'Clear a secret realm to its final floor.', 'secretRealmClears', 1),

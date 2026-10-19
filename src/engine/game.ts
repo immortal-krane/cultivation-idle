@@ -28,6 +28,7 @@ import { abandonBody, attemptTrial, beginForging, canTemper, focusOwnBody, fuseB
 import { attemptAscent, chooseAscent, CORE_BODY } from './systems/ascent';
 import { buyTreasureLead, dropTreasureLead } from './systems/treasureLeads';
 import { attemptRefining, startRefining, tickRefining } from './systems/dantianRefining';
+import { defendTown, tickInvasion } from './systems/invasion';
 import { attemptSoulTrial, mendSoul, nurtureBlocker, setBodyMethod, setSoulMethod, tickSoul } from './systems/soul';
 import { attemptTrial as attemptSupremeTrialStep, beltSupremeArt, type TrialResult } from './systems/supreme';
 import { eatUntilFull, equipItem, readManual, rememberGear, sellItem, setTalismanSlot, unequipSlot, useItem, wearPathGear } from './systems/inventory';
@@ -309,6 +310,7 @@ export class Game implements GameContext {
     tickSect(this);
     tickOwnSect(this, s.lastUpdate);
     tickAuction(this);
+    tickInvasion(this);
     tickSeclusion(this);
     tickLineage(this);
     tickResistance(this);
@@ -318,7 +320,7 @@ export class Game implements GameContext {
     tickGu(this);
     tickSpiritVein(this);
     if (s.action?.type === 'skill') tickSkill(this, dt);
-    else if (s.action?.type === 'combat' || s.action?.type === 'dungeon') tickCombat(this, dt);
+    else if (s.action?.type === 'combat' || s.action?.type === 'dungeon' || s.action?.type === 'invasion') tickCombat(this, dt);
     else if (s.action?.type === 'contemplate') tickContemplation(this, dt);
     else if (s.action?.type === 'comprehendUnique') tickUniqueComprehension(this, dt);
     else if (s.action?.type === 'temper') tickTempering(this, dt);
@@ -510,6 +512,14 @@ export class Game implements GameContext {
     this.stopCombat();
     this.state.action = { type: 'nurtureSoul' };
     this.commit();
+  }
+
+  /** Go out to meet the invaders at a besieged town (systems/invasion.ts). */
+  defendTown(): boolean {
+    if (this.sealedIn()) return false;
+    const ok = defendTown(this);
+    this.commit();
+    return ok;
   }
 
   /** Refine the Foundation or the Golden Core (systems/dantianRefining.ts): it takes the slot meditation would. */

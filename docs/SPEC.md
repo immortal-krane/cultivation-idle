@@ -4261,6 +4261,42 @@ then, and the eight gates. Thirteen realms had nothing to do here.
   and the button could not be watched together), on the Cultivation and Meridians pages.
 - Save version 43.
 
+### The World (2026-10-18)
+
+The owner's choices: the Upper World on a second map by tab, invasions fought as waves on the Combat
+page, and auction halls by place (XjoeCZ). Not this pass: El's curse from a higher realm. Save 53.
+
+- **The Upper Lands** (data/upperMap.ts): the fourteen late regions, until now only Combat areas,
+  on a map of their own, a tab on The World from Spirit Severing (or once you have stood up there).
+  One road joins the maps, from the Fallen Battlefield to the Sundered Monastery, drawn running off
+  each map's foot with a button onto the other. The road winds up the scroll realm by realm to the
+  Unspoken Name, never crossing itself; each region asks for its band's first realm. Each yields one
+  of its band's herbs or ores while you gather there, never the band's rare drop (a native turns up
+  about once a minute, which would make a Dao Fragment worthless). Three towns: Gatewatch City at
+  the Ascension Gate, the Jade Court Bazaar, and Kingsrest Lodge in the King's Hunting Ground, each
+  with a market of the ordinary article and its region's herb, and an auction hall. A late kill pays
+  far more than any band material's shelf price, so none is sold over a counter. Nobody walks the
+  Upper Lands in 3D yet: Walk is off there, and a tribulation there is struck, not met in person.
+  The travelling merchants keep to the mortal roads. Drawn in code until the owner paints a map.
+- **Auction halls by place** (data/auction.ts, HOUSE_TASTES): the board opens in the hall you stand
+  in, or the nearest by road, and is bid on there. Each hall draws what it favours four times as
+  often: Cloudrest pills, herbs and teas; Cinderforge ore, materials and gear; Tidewatch treasures,
+  eggs and rarities; Gatewatch breakthrough pills; the Jade Court robes, charms and arrays; Kingsrest
+  eggs, beast cores and treasures. The page names the hall, its taste, and the hall the next board
+  would open in.
+- **Invasions** (data/invasions.ts, systems/invasion.ts): on real time, the first an hour or three
+  after a player has been shown both the Combat page and The World, then one every eight to
+  fourteen hours. A beast tide or a demon incursion comes to a town whose region is at or up to two
+  realms below the highest you could reach. It stays three hours. On the Combat page a panel names
+  the line (six of the region's creatures, weakest first, then its boss) and the leader's power
+  against yours; "Go out to meet them" runs it as a dungeon, with no rest between. Held, the town
+  pays three times what the line would drop in stones, and the leader's spoils twice over; lost,
+  the town falls and its market, hall and every venue are shut for twelve hours. The World shows a
+  banner and a red ring on the town; a fallen town is ringed too. A defeat at the gate does not lose
+  the town while time is left. Achievements: Held the Gate (1) and Bulwark of the Towns (10).
+- **Also**: the World page's and the auction hall's stones keep every digit below a trillion (a purchase
+  must visibly change them) and take the short form above it, where a late purse ran off a phone.
+
 ### Players' asks: purity, the Daos, and the Foundation pill (2026-10-18)
 
 - **Max purity, said** (Zacksterkills: "is there a different way to stack max purity early on?"):

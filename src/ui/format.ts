@@ -112,6 +112,15 @@ export function describeModifier(key: string, value: number): string {
  * A number for a bar's label: every digit while that fits, the short form from a million up. A
  * late cultivator's "187,846,472 / 187,846,472" broke onto two lines and out of the top bar.
  */
+/**
+ * Spirit stones in a purse, where a purchase must visibly change the number: every whole stone below
+ * a trillion, the short form above it (a late purse of twenty figures ran off a phone).
+ */
+export function purseText(n: number): string {
+  const whole = Math.floor(n);
+  return Math.abs(whole) < 1e12 ? whole.toLocaleString() : fmt(whole);
+}
+
 export function fmtBar(n: number): string {
   return Math.abs(n) < 1_000_000 ? fmtInt(n) : fmt(n);
 }

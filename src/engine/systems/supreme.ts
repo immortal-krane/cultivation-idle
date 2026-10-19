@@ -85,7 +85,7 @@ export function trialBlocker(g: GameContext, id: string, now = Date.now()): stri
   if (!def) return 'No such inheritance.';
   if (s.supreme.owned[id]) return 'It is already yours.';
   if (s.player.realm < def.realm) return `Its inheritance does not open to anyone below ${realmTitle(def.realm)}.`;
-  if (s.combat && (s.action?.type === 'combat' || s.action?.type === 'dungeon')) return 'Leave the fight first.';
+  if (s.combat && (s.action?.type === 'combat' || s.action?.type === 'dungeon' || s.action?.type === 'invasion')) return 'Leave the fight first.';
   const step = trialStep(s, id);
   const t = s.supreme.trials[id];
   if (step === 0 && t && now - t.lastFailAt < TRIAL_RETRY_MS) return 'The guardian’s projection is still gathering itself. Come back within the hour.';

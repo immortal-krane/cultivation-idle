@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { daysText, REGION_MAP } from '../../data/map';
+import { UPPER_GATE, UPPER_LOOK, UPPER_MAP, UPPER_POS } from '../../data/upperMap';
 import { realmTitle } from '../../data/realms';
 import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
 import { SETTLEMENT_BY_REGION } from '../../data/settlements';
@@ -36,17 +37,39 @@ import type { Opened } from './PlaceSheet';
  * `hidden`: something covers the map (a walk is open over it), so its mist stops drifting rather than
  * animating unseen under the 3D scene and taking the processor from it.
  */
-export function WorldMap({ onOpen, children, hidden = false }: { onOpen: (o: Opened) => void; children?: ReactNode; hidden?: boolean }) {
+/**
+ * `layer`: the mortal world, on its painting, or the Upper Lands (data/upperMap.ts), drawn in code
+ * until they are painted. `onLayer` turns to the other map from the gate road that joins them.
+ */
+export function WorldMap({
+  onOpen,
+  children,
+  hidden = false,
+  layer = 'mortal',
+  onLayer,
+}: {
+  onOpen: (o: Opened) => void;
+  children?: ReactNode;
+  hidden?: boolean;
+  layer?: 'mortal' | 'upper';
+  onLayer?: (layer: 'mortal' | 'upper') => void;
+}) {
   const game = useGame();
   const s = game.state;
   const hereId = currentRegionId(s);
   const travelling = isTravelling(s);
   const goingTo = s.map.travellingTo;
-  const art = worldMapArt();
+  const upper = layer === 'upper';
+  const art = upper ? null : worldMapArt();
+  const regions = upper ? UPPER_MAP : REGION_MAP;
+  const POS = upper ? UPPER_POS : REGION_POS;
+  const LOOK = upper ? UPPER_LOOK : REGION_LOOK;
+  // Where the gate road leaves this map, and what it leads to.
+  const gate = POS[upper ? UPPER_GATE.upper : UPPER_GATE.mortal];
 
   // Every road once, not twice: neighbours are listed from both ends.
   const roads: [string, string][] = [];
-  for (const r of REGION_MAP) for (const n of r.neighbours) if (r.id < n) roads.push([r.id, n]);
+  for (const r of regions) for (const n of r.neighbours) if (r.id < n) roads.push([r.id, n]);
 
   return (
     <div className="world-map-wrap">
@@ -55,7 +78,7 @@ export function WorldMap({ onOpen, children, hidden = false }: { onOpen: (o: Ope
       <div className="map-mount" data-bleed>
       <span className="map-roller" aria-hidden="true" />
       <div className="map-silk">
-      <div className={`world-map ${art ? 'painted' : ''}`} role="group" aria-label="World map">
+      <div className={`world-map ${art ? 'painted' : ''} ${upper ? 'upper' : ''}`} role="group" aria-label={upper ? 'Map of the Upper Lands' : 'World map'}>
         <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} className="world-map-svg" aria-hidden="true" focusable="false">
           <defs>
             <radialGradient id="wm-ground" cx="50%" cy="45%" r="75%">
@@ -75,15 +98,15 @@ export function WorldMap({ onOpen, children, hidden = false }: { onOpen: (o: Ope
 
           {/* Each region as a wash of its colour — territory, not a boundary line. */}
           {!art &&
-            REGION_MAP.map((r) => {
-              const p = REGION_POS[r.id];
-              return <ellipse key={r.id} cx={p.x} cy={p.y} rx={120} ry={92} fill={REGION_LOOK[r.id].tint} opacity={0.16} filter="url(#wm-soft)" />;
+            regions.map((r) => {
+              const p = POS[r.id];
+              return <ellipse key={r.id} cx={p.x} cy={p.y} rx={120} ry={92} fill={LOOK[r.id].tint} opacity={0.16} filter="url(#wm-soft)" />;
             })}
 
           {/* Roads, gently curved so they read as paths rather than a diagram. */}
           {roads.map(([a, b]) => {
-            const pa = REGION_POS[a];
-            const pb = REGION_POS[b];
+            const pa = POS[a];
+            const pb = POS[b];
             const mx = (pa.x + pb.x) / 2 + (pb.y - pa.y) * 0.08;
             const my = (pa.y + pb.y) / 2 - (pb.x - pa.x) * 0.08;
             const walking = travelling && ((a === hereId && b === goingTo) || (b === hereId && a === goingTo));
@@ -95,6 +118,9 @@ export function WorldMap({ onOpen, children, hidden = false }: { onOpen: (o: Ope
               />
             );
           })}
+
+          {/* The gate road, running off the edge of this map onto the other. */}
+          {gate && <path d={`M${gate.x},${gate.y} Q${gate.x + 60},${gate.y + 40} ${gate.x + 110},${MAP_HEIGHT}`} className="wm-road gate" />}
         </svg>
 
         {/* Mist drifting slowly over the land, and the painting's edges darkening into the silk as
@@ -113,29 +139,34 @@ export function WorldMap({ onOpen, children, hidden = false }: { onOpen: (o: Ope
 
         {/* The places, as real buttons laid over the drawing. Percent positions keep them on their
             spot at any width, because the SVG scales by the same proportions. */}
-        {REGION_MAP.map((r) => {
-          const p = REGION_POS[r.id];
+        {regions.map((r) => {
+          const p = POS[r.id];
           const town = SETTLEMENT_BY_REGION[r.id];
           const sect = r.heldBy ? SECT_BY_ID[r.heldBy] : null;
           const locked = s.player.realm < r.realmReq;
           const isHere = r.id === hereId && !travelling;
+          // A town at war, or taken (systems/invasion.ts), marked on its medallion.
+          const besieged = !!town && s.invasion.active?.townId === town.id;
+          const fallen = !!town && (s.invasion.fallen[town.id] ?? 0) > Date.now();
           const at = (dx: number, dy: number) => ({ left: `${((p.x + dx) / MAP_WIDTH) * 100}%`, top: `${((p.y + dy) / MAP_HEIGHT) * 100}%` });
           const layout = PLACE_LAYOUT[r.id] ?? { sect: SECT_OFFSET, align: 'centre' as const };
           return (
-            <div key={r.id} className={`wm-place ${locked ? 'locked' : ''} ${isHere ? 'here' : ''}`}>
+            <div key={r.id} className={`wm-place ${locked ? 'locked' : ''} ${isHere ? 'here' : ''} ${besieged ? 'besieged' : ''} ${fallen ? 'fallen' : ''}`}>
               <button
                 type="button"
                 className={`wm-town ${town ? `tier-${town.tier}` : 'wild'} label-${layout.align}`}
                 style={at(0, 0)}
-                aria-label={`${town ? `${town.name}, ` : ''}${regionName(r.id)}${isHere ? ', you are here' : ''}${locked ? `, needs ${realmTitle(r.realmReq)}` : ''}`}
+                aria-label={`${town ? `${town.name}, ` : ''}${regionName(r.id)}${isHere ? ', you are here' : ''}${besieged ? ', under attack' : ''}${fallen ? ', fallen to invaders' : ''}${locked ? `, needs ${realmTitle(r.realmReq)}` : ''}`}
                 onClick={() => onOpen({ kind: 'place', region: r.id })}
               >
                 <span className="wm-emblem" aria-hidden="true">
                   <PlaceGlyph kind={town ? town.tier : 'wild'} />
                   {locked && <span className="wm-lock">🔒</span>}
+                  {besieged && <span className="wm-war">⚔️</span>}
+                  {fallen && <span className="wm-war">🔥</span>}
                 </span>
                 <span className="wm-label">
-                  <span className="wm-name">{town ? town.name : REGION_LOOK[r.id].land}</span>
+                  <span className="wm-name">{town ? town.name : LOOK[r.id].land}</span>
                   <span className="wm-region">{regionName(r.id)}</span>
                 </span>
               </button>
@@ -154,6 +185,16 @@ export function WorldMap({ onOpen, children, hidden = false }: { onOpen: (o: Ope
             </div>
           );
         })}
+        {gate && onLayer && (
+          <button
+            type="button"
+            className="small wm-gate"
+            style={{ left: `${((gate.x + 110) / MAP_WIDTH) * 100}%`, top: `${((MAP_HEIGHT - 24) / MAP_HEIGHT) * 100}%` }}
+            onClick={() => onLayer(upper ? 'mortal' : 'upper')}
+          >
+            {upper ? '⇩ The road down' : '⇧ The road up'}
+          </button>
+        )}
         {children && <div className="wm-corner">{children}</div>}
         {travelling && goingTo && (
           <div className="wm-status" role="status">

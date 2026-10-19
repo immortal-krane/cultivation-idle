@@ -26,6 +26,66 @@ export const CONSIGNMENT_FEE_PCT = 12;
  */
 export const CONSIGNMENT_MULT = 1.4;
 
+/**
+ * Each house leans to what its town trades in (XjoeCZ: every house sold the same lots). A lot the
+ * house likes is drawn this many times as often as one it does not; everything else can still turn up.
+ */
+export const HOUSE_LEAN = 4;
+
+export interface HouseTaste {
+  /** One line for the board: what this hall is known for. */
+  note: string;
+  /** Item categories it favours, and whether it favours Heaven and Earth Treasures. */
+  categories: string[];
+  treasures?: boolean;
+  /** Particular items it favours whatever their category. */
+  ids?: string[];
+}
+
+/** By settlement id. A town with an auction hall and no entry here simply has no leaning. */
+export const HOUSE_TASTES: Record<string, HouseTaste> = {
+  cloudrest: {
+    note: 'The Azure Cloud Sect’s own hall: pills, herbs and teas for the cultivation of its disciples, and of anyone who can outbid them.',
+    categories: ['pill', 'herb', 'food'],
+    ids: ['dao_enlightenment_tea', 'stele_rubbing', 'spirit_jade', 'bodhi_leaf', 'purple_lingzhi'],
+  },
+  cinderforge: {
+    note: 'The furnace city’s hall: ore off the vents, forging marrows, and gear still warm from somebody else’s hammer.',
+    categories: ['ore', 'material', 'weapon', 'robe', 'tool', 'wood'],
+    ids: ['heavens_fortune_pendant'],
+  },
+  tidewatch: {
+    note: 'The harbour’s hall, where nothing has papers: Heaven and Earth Treasures, beast eggs, and rarities nobody will say where they found.',
+    categories: ['egg', 'treasure', 'talisman', 'formation'],
+    treasures: true,
+    ids: ['heaven_defying_fruit', 'star_marrow', 'sky_mending_stone', 'dragon_blood_grass'],
+  },
+  gatewatch: {
+    note: 'The gate city’s hall: whatever gets a cultivator through a tribulation, bought by people who have seen what happens without it.',
+    categories: ['pill'],
+    ids: ['heavens_mandate_talisman', 'tribulation_lotus', 'sky_mending_stone'],
+  },
+  jadeBazaar: {
+    note: 'The Court’s hall: robes, charms and arrays of office, auctioned when their last holder is no longer in a position to object.',
+    categories: ['robe', 'weapon', 'treasure', 'formation', 'tool'],
+    ids: ['disc_heavenEarthGathering', 'disc_ninePalaces', 'disc_heavensFavour'],
+  },
+  kingsrest: {
+    note: 'The lodge’s hall: beast eggs, trophies and the treasures kings wager and lose over a hunt.',
+    categories: ['egg'],
+    treasures: true,
+    ids: ['star_marrow', 'beast_core_4', 'beast_core_5', 'beast_core_6', 'beast_core_7', 'beast_core_8'],
+  },
+};
+
+/** Whether a house favours this lot. */
+export function houseLikes(houseId: string | null, def: LotDef, category: string | undefined): boolean {
+  const taste = houseId ? HOUSE_TASTES[houseId] : undefined;
+  if (!taste) return false;
+  if (def.kind === 'treasure') return !!taste.treasures;
+  return (taste.ids?.includes(def.id) ?? false) || (!!category && taste.categories.includes(category)) || (!!category && def.id.startsWith('egg_') && taste.categories.includes('egg'));
+}
+
 export interface LotDef {
   /** An ordinary item, or a Heaven and Earth Treasure by its id. */
   kind: 'item' | 'treasure';

@@ -24,6 +24,7 @@ import { levelFromXp } from '../xp';
 import { weaponMatches } from './weaponStyle';
 import { masteredElements, rootCount } from './character';
 import { feedDaos } from './dao';
+import { invasionHeld } from './invasion';
 import { addItem, itemCount, removeItem, useItem } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { skillLevel } from './skills';
@@ -649,6 +650,19 @@ function onKill(g: GameContext, m: MonsterDef): void {
   const c = s.combat!;
   c.enemyHp = 0;
   const action = s.action;
+  // An invasion runs as a dungeon does: the next in the line, or the town held (systems/invasion.ts).
+  if (action?.type === 'invasion') {
+    const force = s.invasion.active?.force ?? [];
+    if (action.index + 1 < force.length) {
+      action.index++;
+      c.nextMonsterId = force[action.index];
+      c.respawnSec = DUNGEON_NEXT_ENEMY_SEC;
+    } else {
+      killSpoils(g, m);
+      invasionHeld(g);
+    }
+    return;
+  }
   if (action?.type === 'dungeon') {
     const d = DUNGEON_BY_ID[action.dungeonId];
     if (action.index + 1 < d.monsters.length) {
@@ -688,6 +702,8 @@ function onDefeat(g: GameContext, m: MonsterDef): void {
   if (s.action?.type === 'dungeon') {
     g.log(`${m.name} drives you out of the ${DUNGEON_BY_ID[s.action.dungeonId].name}. You flee into seclusion to recover.`, 'danger');
     addStat(s, 'dungeonFailures');
+  } else if (s.action?.type === 'invasion') {
+    g.log(`${m.name} breaks your stand at the gate. You fall back to recover; the town still holds, for now.`, 'danger');
   } else {
     g.log(`You were defeated by ${m.name} and flee into seclusion to recover.`, 'danger');
   }
@@ -725,7 +741,7 @@ function tickAllies(g: GameContext, dt: number, stats: CombatStats, m: MonsterDe
 export function tickCombat(g: GameContext, dt: number): void {
   const s = g.state;
   const c = s.combat;
-  if (!c || (s.action?.type !== 'combat' && s.action?.type !== 'dungeon')) return;
+  if (!c || (s.action?.type !== 'combat' && s.action?.type !== 'dungeon' && s.action?.type !== 'invasion')) return;
   const p = s.player;
   const mods = g.mods();
   let stats = playerStats(s, mods);

@@ -1,6 +1,6 @@
 import { MONSTERS, REGIONS } from '../../data/combat';
 import { feedDaos } from './dao';
-import { ambushChance, daysText, REGION_MAP_BY_ID, roadDays, roadSupplies, HUNT_KILLS_PER_MINUTE, TELEPORT_KILLS_PER_ROAD, TELEPORT_MIN, type RegionMapDef } from '../../data/map';
+import { ambushChance, daysText, neighboursOf, REGION_MAP_BY_ID, roadDays, roadSupplies, HUNT_KILLS_PER_MINUTE, TELEPORT_KILLS_PER_ROAD, TELEPORT_MIN, type RegionMapDef } from '../../data/map';
 import { realmTitle } from '../../data/realms';
 import { SECT_BY_ID } from '../../data/sects';
 import { DAY_REAL_SEC } from '../../data/time';
@@ -36,7 +36,7 @@ export function roadDaysTo(state: GameState, toId: string): number {
 
 /** Where you can go from here in one leg. */
 export function reachable(state: GameState): RegionMapDef[] {
-  return currentRegion(state).neighbours.map((id) => REGION_MAP_BY_ID[id]).filter(Boolean);
+  return neighboursOf(currentRegionId(state)).map((id) => REGION_MAP_BY_ID[id]).filter(Boolean);
 }
 
 export function travelBlocker(state: GameState, toId: string): string | null {
@@ -44,7 +44,7 @@ export function travelBlocker(state: GameState, toId: string): string | null {
   if (!to) return 'There is no road there.';
   if (isTravelling(state)) return 'You are already on the road.';
   if (toId === currentRegionId(state)) return 'You are already here.';
-  if (!currentRegion(state).neighbours.includes(toId)) {
+  if (!neighboursOf(currentRegionId(state)).includes(toId)) {
     return `No road runs straight there from ${regionName(currentRegionId(state))}.`;
   }
   if (state.player.realm < to.realmReq) {
@@ -85,7 +85,7 @@ export function roadsBetween(fromId: string, toId: string): number {
   for (let n = 1; frontier.length; n++) {
     const next: string[] = [];
     for (const id of frontier) {
-      for (const nb of REGION_MAP_BY_ID[id]?.neighbours ?? []) {
+      for (const nb of neighboursOf(id)) {
         if (nb === toId) return n;
         if (!seen.has(nb)) {
           seen.add(nb);

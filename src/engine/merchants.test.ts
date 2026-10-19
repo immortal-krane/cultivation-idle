@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ITEMS } from '../data/items';
+import { isUpper } from '../data/map';
 import { MERCHANT_STAY_DAYS, MERCHANTS } from '../data/merchants';
 import { marketStock, SETTLEMENTS } from '../data/settlements';
 import { COMMON_TREASURY, SECTS } from '../data/sects';
@@ -26,7 +27,7 @@ function until(g: Game, pred: () => boolean): void {
 }
 
 describe('the merchants', () => {
-  it('carry only real goods no market stocks, and go round every town', () => {
+  it('carry only real goods no market stocks, and go round every town of the mortal world', () => {
     const stocked = new Set([
       ...SETTLEMENTS.flatMap((t) => marketStock(t).map((e) => e.itemId)),
       ...COMMON_TREASURY.map((e) => e.itemId),
@@ -37,7 +38,8 @@ describe('the merchants', () => {
         expect(ITEMS[g.itemId], g.itemId).toBeDefined();
         expect(stocked.has(g.itemId), `${g.itemId} is sold in a market or a sect`).toBe(false);
       }
-      expect(new Set(m.route)).toEqual(new Set(SETTLEMENTS.map((t) => t.id)));
+      // Pedlars of the mortal roads: the Upper Lands (data/upperMap.ts) are not on their round.
+      expect(new Set(m.route)).toEqual(new Set(SETTLEMENTS.filter((t) => !isUpper(t.regionId)).map((t) => t.id)));
     }
   });
 

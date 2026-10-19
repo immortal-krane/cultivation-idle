@@ -88,6 +88,28 @@
   stroke-linecap: round;
 }
 /* The road you are walking, moving. */
+/* A town at war (systems/invasion.ts): a mark beside its medallion; the red ring is at the foot of
+   this file, so it shows over the ring that says you are standing there. */
+.wm-war {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  font-size: 14px;
+}
+
+.wm-road.gate {
+  stroke-opacity: 0.25;
+  stroke-dasharray: 1 7;
+}
+
+/* The gate road's end at the foot of the map: the way onto the other map. */
+.wm-gate {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  white-space: nowrap;
+}
+
 .wm-road.walking {
   stroke: var(--jade);
   stroke-opacity: 0.95;
@@ -673,4 +695,12 @@
   border: 1px solid var(--ink-dim);
   border-radius: var(--radius);
   padding: 10px 12px;
+}
+
+/* A town at war or taken (systems/invasion.ts), ringed in red over every other ring. */
+.world-map .wm-place.besieged .wm-emblem,
+.world-map .wm-place.fallen .wm-emblem {
+  box-shadow: 0 0 0 3px var(--crimson), 0 4px 10px rgba(0, 0, 0, 0.75);
+  /* The pulse that marks where you stand animates its own ring; at war, the red one holds. */
+  animation: none;
 }

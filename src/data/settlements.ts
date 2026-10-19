@@ -154,6 +154,42 @@ export const SETTLEMENTS: SettlementDef[] = [
     specialty: ['jade_ginseng', 'gu_venom', 'spider_silk'],
     specialtyNote: 'The only shelves in the region with live gu stock and the things you feed them.',
   },
+  // The Upper Lands (data/upperMap.ts). Few places up here are lived in. What their markets carry is
+  // the ordinary article as a city's is, and the region's own herb: a late band's rare materials are
+  // never sold over a counter, since a single kill up here pays more than a shelf of them would cost.
+  {
+    id: 'gatewatch',
+    name: 'Gatewatch City',
+    regionId: 'ascensionGate',
+    tier: 'city',
+    description:
+      'Built against the gate by the ones who failed to pass it and would not go home. Half of it is an inn and the other half is people waiting for their nerve to come back.',
+    venues: ['market', 'auction', 'restaurant', 'teahouse'],
+    specialty: ['tribulation_lotus'],
+    specialtyNote: 'Tribulation lotus off the lightning-struck slopes, sold by people who have watched what it is for.',
+  },
+  {
+    id: 'jadeBazaar',
+    name: 'The Jade Court Bazaar',
+    regionId: 'jadeCourt',
+    tier: 'city',
+    description:
+      'The Court’s market, licensed and inspected, where every stall keeps a seal and every seal costs something. Officials shop here in plain robes and fool nobody.',
+    venues: ['market', 'auction', 'teahouse'],
+    specialty: ['immortal_peach_blossom'],
+    specialtyNote: 'Peach blossom from the Court’s own orchards, which are not for sale, except here.',
+  },
+  {
+    id: 'kingsrest',
+    name: 'Kingsrest Lodge',
+    regionId: 'kingsHunt',
+    tier: 'town',
+    description:
+      'The hunting lodge of a sky kept for sport. The guests are kings, the staff are older than most sects, and the trophies on the walls are still watching.',
+    venues: ['market', 'auction', 'restaurant'],
+    specialty: ['star_marrow'],
+    specialtyNote: 'Star marrow out of the hunt’s own quarry, which the lodge sells to whoever did not catch any.',
+  },
 ];
 
 export const SETTLEMENT_BY_ID: Record<string, SettlementDef> = Object.fromEntries(

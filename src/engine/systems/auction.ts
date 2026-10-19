@@ -10,6 +10,8 @@ import {
   minimumRaise,
   renownForWin,
   treasureOpeningBid,
+  HOUSE_LEAN,
+  houseLikes,
   type LotDef,
 } from '../../data/auction';
 import { ITEMS } from '../../data/items';
@@ -18,7 +20,9 @@ import { TREASURE_BY_ID } from '../../data/treasures';
 import { chance, nextFloat, randInt } from '../rng';
 import type { AuctionLotState, GameContext, GameState } from '../state';
 import { addItem, itemCount, removeItem } from './inventory';
-import { tradeBlocker } from './settlement';
+import { SETTLEMENT_BY_ID, SETTLEMENTS } from '../../data/settlements';
+import { currentRegionId, roadsBetween } from './map';
+import { here, tradeBlocker } from './settlement';
 import { grantTreasure } from './treasures';
 import { noteMissed } from './seclusion';
 
@@ -30,7 +34,32 @@ import { noteMissed } from './seclusion';
  * wherever you are, and the board still settles without you, but bidding means being there.
  */
 export function auctionBlocker(state: GameState): string | null {
-  return tradeBlocker(state, 'auction');
+  const away = tradeBlocker(state, 'auction');
+  if (away) return away;
+  const town = state.auction.townId;
+  if (town && here(state)?.id !== town) return `This board is called in ${SETTLEMENT_BY_ID[town]?.name ?? 'another town'}.`;
+  return null;
+}
+
+/**
+ * The hall that holds the next board: the one you are standing in, or the nearest by road, so
+ * choosing where to wait for an auction is choosing what it sells (data/auction.ts, HOUSE_TASTES).
+ */
+export function nearestHall(state: GameState): string | null {
+  const standing = here(state);
+  if (standing?.venues.includes('auction')) return standing.id;
+  const from = currentRegionId(state);
+  let best: string | null = null;
+  let bestRoads = Infinity;
+  for (const t of SETTLEMENTS) {
+    if (!t.venues.includes('auction')) continue;
+    const roads = roadsBetween(from, t.regionId);
+    if (roads < bestRoads) {
+      bestRoads = roads;
+      best = t.id;
+    }
+  }
+  return best;
 }
 
 function dayIndex(state: GameState): number {
@@ -103,18 +132,20 @@ function openAuction(ctx: GameContext): void {
   a.openedDay = dayIndex(s);
   a.nextDay = a.openedDay + AUCTION_INTERVAL_DAYS;
   a.lots = [];
+  a.townId = nearestHall(s);
 
   const pool = eligibleLots(s.player.realm);
+  const weight = (l: LotDef) => l.weight * (houseLikes(a.townId, l, ITEMS[l.id]?.category) ? HOUSE_LEAN : 1);
   const used = new Set<string>();
   for (let i = 0; i < LOTS_PER_AUCTION && pool.length; i++) {
     // Weighted draw, without repeating a lot on the same board.
     const open = pool.filter((l) => !used.has(l.id));
     if (!open.length) break;
-    const total = open.reduce((sum, l) => sum + l.weight, 0);
+    const total = open.reduce((sum, l) => sum + weight(l), 0);
     let n = nextFloat(s.rng) * total;
     let pick = open[open.length - 1];
     for (const l of open) {
-      n -= l.weight;
+      n -= weight(l);
       if (n <= 0) {
         pick = l;
         break;
@@ -134,7 +165,8 @@ function openAuction(ctx: GameContext): void {
   }
 
   noteMissed(s, `Auction ${a.number} opened and closed without you.`);
-  ctx.log('🔔 The auction house has opened. It closes at the end of the day.', 'info');
+  const hall = a.townId ? SETTLEMENT_BY_ID[a.townId]?.name : null;
+  ctx.log(`🔔 The auction house${hall ? ` in ${hall}` : ''} has opened. It closes at the end of the day.`, 'info');
   ctx.invalidate();
 }
 

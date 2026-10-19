@@ -46,6 +46,7 @@ export function opportunitySource(state: GameState): OpportunitySource | null {
       return 'explore';
     case 'combat':
     case 'dungeon':
+    case 'invasion':
       return 'combat';
     default:
       return null;

@@ -1,4 +1,5 @@
 import type { ItemQty } from './types';
+import { UPPER_GATE, UPPER_MAP } from './upperMap';
 
 // The region map. See docs/SPEC.md (M15) §1.
 //
@@ -155,9 +156,29 @@ export const REGION_MAP: RegionMapDef[] = [
   },
 ];
 
+/**
+ * Every region on either map: the mortal world above, and the Upper Lands (data/upperMap.ts) that
+ * open at Spirit Severing. REGION_MAP stays the mortal world alone, since the walk and everything
+ * drawn in 3D is the mortal world's.
+ */
+export const ALL_MAP_REGIONS: RegionMapDef[] = [...REGION_MAP, ...UPPER_MAP];
+
 export const REGION_MAP_BY_ID: Record<string, RegionMapDef> = Object.fromEntries(
-  REGION_MAP.map((r) => [r.id, r]),
+  ALL_MAP_REGIONS.map((r) => [r.id, r]),
 );
+
+/** The regions one road away, the gate road between the two maps included. */
+export function neighboursOf(id: string): string[] {
+  const own = REGION_MAP_BY_ID[id]?.neighbours ?? [];
+  if (id === UPPER_GATE.mortal) return [...own, UPPER_GATE.upper];
+  if (id === UPPER_GATE.upper) return [...own, UPPER_GATE.mortal];
+  return own;
+}
+
+/** Whether a region is in the Upper Lands. */
+export function isUpper(id: string): boolean {
+  return UPPER_MAP.some((r) => r.id === id);
+}
 
 /** Where everyone starts. */
 export const HOME_REGION = 'azureFoothills';
