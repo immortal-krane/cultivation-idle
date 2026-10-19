@@ -118,6 +118,15 @@ describe('content reachability', () => {
     expect(missing, 'referenced but undefined').toEqual([]);
   });
 
+  it('no loot list names the same item twice (the drop table shows each once, by id)', () => {
+    const lists: [string, { itemId: string }[]][] = [
+      ...monsters.map((m) => [`monster ${m.id}`, m.loot ?? []] as [string, { itemId: string }[]]),
+      ...Object.values(DUNGEONS).map((d) => [`dungeon chest ${d.id}`, d.chest.loot] as [string, { itemId: string }[]]),
+    ];
+    const doubled = lists.filter(([, loot]) => new Set(loot.map((l) => l.itemId)).size !== loot.length).map(([where]) => where);
+    expect(doubled).toEqual([]);
+  });
+
   it('every beast egg has a source, so Beast Taming is reachable', () => {
     const obtainable = obtainableItems();
     const unreachable = BEAST_SPECIES.map((s) => s.eggItem).filter((egg) => !obtainable.has(egg));

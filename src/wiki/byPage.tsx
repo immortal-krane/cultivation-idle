@@ -15,7 +15,7 @@ import { BREAKTHROUGH_PER_TRY, BREAKTHROUGH_TRY_CAP } from '../engine/systems/cu
 import { FALLEN_H, INVASION_LASTS_H, INVASION_WAVES } from '../data/invasions';
 import { MERCHANT_STAY_DAYS, MERCHANTS } from '../data/merchants';
 import { OPPORTUNITIES, OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_INBOX_MAX } from '../data/opportunities';
-import { discipleCap, DISCIPLE_MAX_REALM, HALLS, MAX_HALL_LEVEL, REPUTATION_TIERS } from '../data/ownSect';
+import { discipleCap, DISCIPLE_MAX_REALM, HALLS, hallCap, MAX_GROUNDS, MAX_HALL_LEVEL, REPUTATION_TIERS } from '../data/ownSect';
 import { BODY_SLOTS_MAX, FUSE_GRADE, PHYSIQUE_STAGE_NAMES, PHYSIQUE_TOP } from '../data/physiques';
 import { PHYSIQUE_RANKS, physiquesOfRank } from '../data/physiqueRanks';
 import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmTitle, SOUL_STRENGTHS } from '../data/realms';
@@ -879,6 +879,13 @@ export function WorldGuide() {
           name spreads (up to {discipleCap(MAX_HALL_LEVEL)} with a full Disciple Hall), and an income waiting to be collected.
           Disciples cultivate on their own up to {realmTitle(DISCIPLE_MAX_REALM)}; your own disciples, sent here, keep the
           realm you taught them to. They have natures, friendships and rivalries, ask things of you, and can be sent on errands.
+        </p>
+        <p>
+          The grounds can be expanded {MAX_GROUNDS} times for spirit stones, priced by your realm. Each expansion lets every
+          hall rise a level higher (to {hallCap(MAX_GROUNDS)} at the last), houses two more disciples, and lets them climb a
+          realm further, never past you. What the sect makes follows the realm of its strongest disciple: the Spirit Field,
+          Beast Garden and Forge Hall turn out herbs, cores and ore of that band when disciples are given the duty that works
+          them, and the vault and the Alchemy Hall keep pace.
         </p>
         <p>
           Raiders give a day’s warning, and you can meet them at the gate yourself, walking up your own mountain, or leave it to

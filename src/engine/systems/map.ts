@@ -99,7 +99,7 @@ export function roadsBetween(fromId: string, toId: string): number {
 
 const killWorth = new Map<number, number>();
 /** What a kill at this realm pays in spirit stones, on average: the measure a teleport is priced in. */
-function stonesPerKill(realm: number): number {
+export function stonesPerKill(realm: number): number {
   const hit = killWorth.get(realm);
   if (hit !== undefined) return hit;
   const at = Object.values(MONSTERS).filter((m) => m.realm === realm);

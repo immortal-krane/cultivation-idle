@@ -1,6 +1,6 @@
 import { MONSTERS, REGIONS } from '../../data/combat';
 import { ITEMS } from '../../data/items';
-import { discipleOutput, DISCIPLE_MAX_REALM, guardStrength, type Duty } from '../../data/ownSect';
+import { discipleOutput, DISCIPLE_MAX_REALM, discipleRealmCap, guardStrength, type Duty } from '../../data/ownSect';
 import { fillPronouns } from '../../data/pronouns';
 import { REALMS } from '../../data/realms';
 import {
@@ -130,11 +130,12 @@ export function discipleSays(state: GameState, d: DiscipleState): { first: strin
 /** Moves a disciple along their realm, breaking through as they go. */
 function advance(ctx: GameContext, d: DiscipleState, amount: number, day: number): void {
   d.progress += amount;
-  while (d.progress >= 1 && d.realm < DISCIPLE_MAX_REALM) {
+  const ceiling = discipleRealmCap(ctx.state.ownSect.grounds ?? 0, ctx.state.player.realm);
+  while (d.progress >= 1 && d.realm < ceiling) {
     d.progress -= 1;
     breakThrough(ctx, d, day);
   }
-  if (d.realm >= DISCIPLE_MAX_REALM) d.progress = Math.min(d.progress, 0.999);
+  if (d.realm >= ceiling) d.progress = Math.min(d.progress, 0.999);
 }
 
 /** A disciple reaches the next realm: their record and the sect's chronicle both say so. */

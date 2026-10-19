@@ -7,7 +7,7 @@ import { REALMS } from './realms';
 import { RANKED_BY_ID } from './physiqueRanks';
 import type { SkillId } from './types';
 import { realmTitle } from '../data/realms';
-import { HALLS, MAX_HALL_LEVEL, REPUTATION_TIERS } from './ownSect';
+import { FIRST_HALLS, MAX_HALL_LEVEL, REPUTATION_TIERS } from './ownSect';
 import { SECT_RANKS } from './sects';
 
 // Achievements. See docs/SPEC.md (M7) §3.
@@ -59,7 +59,9 @@ const allies = (s: GameState) => Object.values(s.ownSect.relations ?? {}).filter
 const GRAND_ELDER = SECT_RANKS.findIndex((r) => r.name === 'Grand Elder');
 const SECT_ANCESTOR = SECT_RANKS.findIndex((r) => r.name === 'Sect Ancestor');
 /** Every hall of your sect at its full height. */
-const ALL_HALLS = HALLS.length * MAX_HALL_LEVEL;
+const ALL_HALLS = FIRST_HALLS.length * MAX_HALL_LEVEL;
+/** The first six halls' levels, each counted to five: grounds and new halls do not move the goal. */
+const firstHallLevels = (s: GameState) => FIRST_HALLS.reduce((sum, id) => sum + Math.min(MAX_HALL_LEVEL, s.ownSect.halls[id] ?? 0), 0);
 
 function a(
   id: string, name: string, icon: string, category: AchievementCategory, imprints: number, description: string,
@@ -188,7 +190,7 @@ const LIST: AchievementDef[] = [
   // Your sect (docs/SPEC.md, stage 3)
   a('sectFounded', 'A Mountain of Your Own', '⛰️', 'sect', 5, 'Found a sect of your own.', (s) => [s.ownSect.founded ? 1 : 0, 1]),
   a('halls10', 'Builder of Halls', '🏗️', 'sect', 4, 'Raise your sect’s halls 10 levels in all.', (s) => [hallLevels(s), 10]),
-  a('allHalls', 'The Mountain Complete', '🏯', 'sect', 10, 'Raise every hall of your sect to its full height.', (s) => [hallLevels(s), ALL_HALLS]),
+  a('allHalls', 'The Mountain Complete', '🏯', 'sect', 10, 'Raise every hall of your sect to its full height.', (s) => [firstHallLevels(s), ALL_HALLS]),
   a('fullHall', 'A Full Hall', '👥', 'sect', 6, 'Have 20 disciples in your sect at once.', (s) => [s.ownSect.disciples.length, 20]),
   a('discipleSevering', 'A Sect of Masters', '🧘', 'sect', 5, 'Have a sect disciple reach Spirit Severing.', (s) => [Math.max(-1, ...s.ownSect.disciples.map((d) => d.realm)) >= 5 ? 1 : 0, 1]),
   a('greatSect', 'Among the Great', '🏮', 'sect', 6, `Make your sect a ${REPUTATION_TIERS[3].name}.`, (s) => [s.ownSect.reputation, REPUTATION_TIERS[3].min]),

@@ -4261,6 +4261,35 @@ then, and the eight gates. Thirteen realms had nothing to do here.
   and the button could not be watched together), on the Cultivation and Meridians pages.
 - Save version 43.
 
+### My Sect (2026-10-19)
+
+The owner's choices: expand the grounds, disciples who keep up, and new halls that produce. A sect
+stopped growing at five hall levels and Spirit Severing disciples, and its vault paid a mortal sum
+to an immortal (Zacksterkills asked to expand it as the abode expands; XjoeCZ, for buildings that
+produce). Save version 54 adds `ownSect.grounds`.
+
+- **The grounds** (`MAX_GROUNDS` 5, `groundsCost`): stones only, 2,000 x 4^realm x 3^done, so it is
+  a sink however late you come to it. Each expansion lets every hall rise a level higher
+  (`hallCap`), houses two more disciples (`discipleCap`), and lets disciples climb a realm further
+  (`discipleRealmCap`: Spirit Severing plus the grounds, never past you). Hall levels past five
+  cost 4^(realm - 4) times more, as a mortal price for an immortal's hall was no price.
+- **The sect's band** (`SECT_BANDS`, `sectRealm`): its strongest disciple's realm, no higher than
+  yours, from 0, 4, 7, 10 and 13. Herbs, ores, a core, eggs and an Ascension Pill of the band;
+  never the band's rare drop, which is hunted. The Alchemy Hall makes the band's pill (qi pills by
+  the dozen when young; past that an Ascension Pill at most one day in five, since brewing one
+  costs two hunted rare drops). The vault pays a third of a kill's worth of the sect's realm a level,
+  a little more with each disciple to twenty, or the old sum when that is more.
+- **Three new halls**, each worked by a duty: the Spirit Field (tending: herbs), the Beast Garden
+  (herding: cores, and at most a 3% chance of an egg a day) and the Forge Hall (smithing: ore). A
+  duty whose hall is not built says so in the picker.
+- **Paced against your own hands.** You gather about 19 Purple Cloud Lingzhi in an in-game day. A
+  middling sect (eight Void disciples tending, the field at level five) brings in about 5; a full
+  sect on full grounds with every disciple tending, about 65. The first numbers tried gave the
+  middling sect over 100 and would have made gathering, mining and the hunt for cores pointless. "The Mountain Complete" still counts the
+  first six halls to level five (`FIRST_HALLS`).
+- Disbanding the sect was offered and not picked (the owner's cost, if wanted: the halls are
+  lost and a season's wait before founding again).
+
 ### The slab, the vault, and numbers that run on (2026-10-19)
 
 The owner's screenshots: the Martial Stage's slab, a subdue failure, a devour line.

@@ -42,6 +42,11 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 53 -> 54: a sect's grounds can be expanded. Nobody has yet.
+  53: (raw) => {
+    if (raw.ownSect) raw.ownSect.grounds ??= 0;
+    return raw;
+  },
   // 52 -> 53: each auction hall leans to its own town's goods, and towns can be invaded. The board already open belongs to no
   // hall in particular, so any hall may serve it until the next one opens.
   52: (raw) => {

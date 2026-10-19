@@ -9,7 +9,11 @@ import {
   HALLS,
   hallUpgradeCost,
   hallUpgradeInputs,
-  MAX_HALL_LEVEL,
+  discipleRealmCap,
+  groundsCost,
+  hallCap,
+  MAX_GROUNDS,
+  sectBand,
   raidPower,
   RAID_SWING,
   recruitIntervalDays,
@@ -32,10 +36,13 @@ import {
   ownSectModifiers,
   raidEvery,
   sectDefence,
+  sectGroundsBlocker,
+  sectRealm,
 } from '../../engine/systems/ownSect';
 import { REALMS, realmTitle } from '../../data/realms';
 import { PageGlyph } from '../art/Art';
 import { ConfirmButton, ModifierList, PageHeader } from '../components';
+import { fmt } from '../format';
 import { useGame } from '../useGame';
 import { VEINS, veinAssaultRequired } from '../../data/veins';
 import { assaultBlocker, holderName, isYours, sectMight, yourVeins } from '../../engine/systems/veins';
@@ -228,11 +235,11 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
             <span>{sect.reputation.toLocaleString()}</span>
             <span>Disciples</span>
             <span>
-              {sect.disciples.length} / {discipleCap(hallLevel(s, 'discipleHall'))}
+              {sect.disciples.length} / {discipleCap(hallLevel(s, 'discipleHall'), sect.grounds ?? 0)}
             </span>
             <span>Next recruit</span>
             <span>
-              {sect.disciples.length >= discipleCap(hallLevel(s, 'discipleHall'))
+              {sect.disciples.length >= discipleCap(hallLevel(s, 'discipleHall'), sect.grounds ?? 0)
                 ? 'Hall is full'
                 : `${Math.max(0, recruitIntervalDays(hallLevel(s, 'discipleHall'), sect.reputation) - sect.recruitDays)} days`}
             </span>
@@ -293,7 +300,12 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
         ))}
       </div>
 
-      {tab === 'halls' && <Halls />}
+      {tab === 'halls' && (
+        <>
+          <Grounds />
+          <Halls />
+        </>
+      )}
       {tab === 'disciples' && <Disciples />}
       {tab === 'sects' && <SixSects />}
       {tab === 'veins' && <Veins />}
@@ -302,15 +314,54 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
   );
 }
 
+/**
+ * The grounds (Zacksterkills: expand the sect as the abode expands): how far the mountain has been
+ * taken, what the next expansion opens, and what the sect's work yields at its band.
+ */
+function Grounds() {
+  const game = useGame();
+  const s = game.state;
+  const done = s.ownSect.grounds ?? 0;
+  const blocked = sectGroundsBlocker(s);
+  const band = sectBand(sectRealm(s));
+  const yields = [...band.herbs, ...band.ores, band.core].map((id) => ITEMS[id]?.name ?? id);
+  return (
+    <section className="panel col mb-4">
+      <div className="spread wrap">
+        <h3>The grounds</h3>
+        <span className="faint text-xs">
+          Expanded {done} of {MAX_GROUNDS}
+        </span>
+      </div>
+      <span className="muted text-sm">
+        Halls rise to level {hallCap(done)}, the sect houses {done * 2} more disciples, and they climb as far as{' '}
+        {realmTitle(discipleRealmCap(done, s.player.realm))}, never past you.
+      </span>
+      <span className="faint text-xs detail-2">
+        What the sect&rsquo;s work brings in follows its strongest disciple&rsquo;s realm: now {yields.join(', ')}.
+      </span>
+      {done < MAX_GROUNDS && (
+        <div className="row wrap">
+          <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.expandSectGrounds()}>
+            Expand the grounds (💠 {fmt(groundsCost(done, s.player.realm))})
+          </button>
+          <span className="faint text-xs">Every hall a level higher, two more disciples, and a realm further for them.</span>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function Halls() {
   const game = useGame();
   const s = game.state;
+  const cap = hallCap(s.ownSect.grounds ?? 0);
   return (
     <div className="grid">
       {HALLS.map((h) => {
         const level = hallLevel(s, h.id);
         const blocked = hallUpgradeBlocker(s, h.id);
-        const maxed = level >= MAX_HALL_LEVEL;
+        const maxed = level >= cap;
         return (
           <section key={h.id} className="card">
             <div className="spread">
@@ -318,18 +369,18 @@ function Halls() {
                 {h.icon} {h.name}
               </strong>
               <span className="muted text-sm">
-                Level {level} / {MAX_HALL_LEVEL}
+                Level {level} / {cap}
               </span>
             </div>
             <span className="muted text-sm">{h.description}</span>
             <span className="jade text-sm">Each level: {h.effect}</span>
             {maxed ? (
-              <span className="muted text-sm">Built as high as it goes.</span>
+              <span className="muted text-sm">{blocked ?? 'Built as high as it goes.'}</span>
             ) : (
               <>
                 <div className="kv">
                   <span>Cost</span>
-                  <span>{hallUpgradeCost(h, level).toLocaleString()} stones</span>
+                  <span>{fmt(hallUpgradeCost(h, level, s.player.realm))} stones</span>
                 </div>
                 <div className="row wrap">
                   {hallUpgradeInputs(h, level).map((i) => (
@@ -479,11 +530,17 @@ function Disciples() {
             <label className="col stack-1">
               <span className="muted text-sm">Duty</span>
               <select value={d.duty} onChange={(e) => game.setDiscipleDuty(d.uid, e.target.value as Duty)}>
-                {DUTIES.map((duty) => (
-                  <option key={duty.id} value={duty.id}>
-                    {duty.name}
-                  </option>
-                ))}
+                {DUTIES.map((duty) => {
+                  // A duty that works a hall says so while the hall is not built: nothing comes of it yet.
+                  const hall = HALLS.find((h) => h.duty === duty.id);
+                  const idle = hall && hallLevel(s, hall.id) === 0;
+                  return (
+                    <option key={duty.id} value={duty.id}>
+                      {duty.name}
+                      {idle ? ` (build the ${hall.name} first)` : ''}
+                    </option>
+                  );
+                })}
               </select>
             </label>
             <span className="muted text-sm">{DUTIES.find((x) => x.id === d.duty)?.description}</span>

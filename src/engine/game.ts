@@ -29,6 +29,7 @@ import { attemptAscent, chooseAscent, CORE_BODY } from './systems/ascent';
 import { buyTreasureLead, dropTreasureLead } from './systems/treasureLeads';
 import { attemptRefining, startRefining, tickRefining } from './systems/dantianRefining';
 import { defendTown, tickInvasion } from './systems/invasion';
+import { expandSectGrounds } from './systems/ownSect';
 import { attemptSoulTrial, mendSoul, nurtureBlocker, setBodyMethod, setSoulMethod, tickSoul } from './systems/soul';
 import { attemptTrial as attemptSupremeTrialStep, beltSupremeArt, type TrialResult } from './systems/supreme';
 import { eatUntilFull, equipItem, readManual, rememberGear, sellItem, setTalismanSlot, unequipSlot, useItem, wearPathGear } from './systems/inventory';
@@ -524,6 +525,13 @@ export class Game implements GameContext {
     this.stopCombat();
     this.state.action = { type: 'nurtureSoul' };
     this.commit();
+  }
+
+  /** Expand your sect's grounds (systems/ownSect.ts). */
+  expandSectGrounds(): boolean {
+    const ok = expandSectGrounds(this);
+    this.commit();
+    return ok;
   }
 
   /** Go out to meet the invaders at a besieged town (systems/invasion.ts). */

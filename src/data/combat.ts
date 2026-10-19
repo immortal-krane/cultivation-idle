@@ -494,7 +494,7 @@ const monsters: MonsterDef[] = [
     pathXp: 260, spiritStones: [60, 120],
     // A second-tier core now and then: the Foundation Establishment Pill asks for one, and the beasts that
     // carry them otherwise stand a realm above anyone who still needs the pill (MJ58).
-    loot: [{ itemId: 'beast_core_1', min: 2, max: 3, chance: 1 }, { itemId: 'beast_core_2', min: 1, max: 1, chance: 0.35 }, { itemId: 'wolf_fang_charm', min: 1, max: 1, chance: 0.08 }, { itemId: 'tech_flowing_water', min: 1, max: 1, chance: 0.06 }, { itemId: 'manual_flowing_river', min: 1, max: 1, chance: 0.05 }, { itemId: 'beast_core_2', min: 1, max: 1, chance: 0.1 }],
+    loot: [{ itemId: 'beast_core_1', min: 2, max: 3, chance: 1 }, { itemId: 'beast_core_2', min: 1, max: 1, chance: 0.4 }, { itemId: 'wolf_fang_charm', min: 1, max: 1, chance: 0.08 }, { itemId: 'tech_flowing_water', min: 1, max: 1, chance: 0.06 }, { itemId: 'manual_flowing_river', min: 1, max: 1, chance: 0.05 }],
     description: 'Boss. Rules the foothills under the full moon.',
   },
   // Blackwind Marsh

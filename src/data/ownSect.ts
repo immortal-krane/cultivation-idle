@@ -16,6 +16,8 @@ export interface HallDef {
   baseCost: number;
   /** Materials for the first level. Scales with level. */
   baseInputs: ItemQty[];
+  /** The duty that works it, for a hall that produces (the My Sect pass). */
+  duty?: Duty;
 }
 
 export const HALLS: HallDef[] = [
@@ -73,14 +75,69 @@ export const HALLS: HallDef[] = [
     baseCost: 30_000,
     baseInputs: [{ itemId: 'earth_marrow_crystal', qty: 15 }, { itemId: 'golden_essence_ore', qty: 5 }],
   },
+  // Halls that make something, worked by disciples on their duty (XjoeCZ asked for buildings that
+  // produce; the My Sect pass, 2026-10-19). What they make follows the sect's band (SECT_BANDS).
+  {
+    id: 'spiritField',
+    name: 'Spirit Field',
+    icon: '🌾',
+    description: 'Terraces cut into the mountain and watered from the vein. Disciples tend them in shifts.',
+    effect: 'Herbs of the sect’s band each day, more a level, from disciples tending it',
+    baseCost: 16_000,
+    baseInputs: [{ itemId: 'spirit_jade', qty: 12 }, { itemId: 'jade_ginseng', qty: 10 }],
+    duty: 'tending',
+  },
+  {
+    id: 'beastGarden',
+    name: 'Beast Garden',
+    icon: '🐾',
+    description: 'Walled glades where the sect keeps what it has tamed, and what it has not yet.',
+    effect: 'Beast cores of the sect’s band each day, and now and then an egg, from disciples herding it',
+    baseCost: 20_000,
+    baseInputs: [{ itemId: 'spirit_jade', qty: 15 }, { itemId: 'beast_core_2', qty: 6 }],
+    duty: 'herding',
+  },
+  {
+    id: 'forgeHall',
+    name: 'Forge Hall',
+    icon: '⚒️',
+    description: 'Anvils under the cliff, and a chimney the whole valley can see.',
+    effect: 'Ore and metal of the sect’s band each day, more a level, from disciples smithing in it',
+    baseCost: 18_000,
+    baseInputs: [{ itemId: 'black_iron', qty: 10 }, { itemId: 'iron_ore', qty: 20 }],
+    duty: 'smithing',
+  },
 ];
+
+/** The six halls a sect was first built with, which "The Mountain Complete" counts to level 5. */
+export const FIRST_HALLS = ['discipleHall', 'scripturePavilion', 'alchemyHall', 'treasureVault', 'guardianFormation', 'spiritVein'];
 
 export const HALL_BY_ID: Record<string, HallDef> = Object.fromEntries(HALLS.map((h) => [h.id, h]));
 export const MAX_HALL_LEVEL = 5;
 
+/**
+ * The grounds (Zacksterkills: expand the sect as the abode expands). Each expansion lets every hall
+ * rise a level higher, houses more disciples, and lets them climb a realm further. Stones only, and
+ * priced by your realm, so it stays a sink however late you come to it.
+ */
+export const MAX_GROUNDS = 5;
+export const DISCIPLES_PER_GROUND = 2;
+export function groundsCost(done: number, realm: number): number {
+  const raw = 2_000 * Math.pow(4, realm) * Math.pow(3, done);
+  const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(raw)) - 2));
+  return Math.round(raw / p) * p;
+}
+/** How high a hall may rise on grounds expanded this many times. */
+export function hallCap(grounds: number): number {
+  return MAX_HALL_LEVEL + grounds;
+}
+
 /** Cost of taking a hall from `level` to `level + 1`. */
-export function hallUpgradeCost(hall: HallDef, level: number): number {
-  return Math.round(hall.baseCost * Math.pow(1.85, level));
+export function hallUpgradeCost(hall: HallDef, level: number, realm = 4): number {
+  // The levels past the first five, opened by the grounds, are priced by your realm as the grounds
+  // are: a mortal sum for an immortal's hall was no price at all.
+  const late = level >= MAX_HALL_LEVEL ? Math.pow(4, Math.max(0, realm - 4)) : 1;
+  return Math.round(hall.baseCost * Math.pow(1.85, level) * late);
 }
 
 export function hallUpgradeInputs(hall: HallDef, level: number): ItemQty[] {
@@ -132,14 +189,42 @@ export const SPECIALTY_BY_ID: Record<string, SpecialtyDef> = Object.fromEntries(
   SPECIALTIES.map((s) => [s.id, s]),
 );
 
-export type Duty = 'gathering' | 'guarding' | 'alchemy' | 'cultivating';
+export type Duty = 'gathering' | 'guarding' | 'alchemy' | 'cultivating' | 'tending' | 'herding' | 'smithing';
 
 export const DUTIES: { id: Duty; name: string; description: string }[] = [
   { id: 'gathering', name: 'Gathering', description: 'Brings back herbs and ore.' },
   { id: 'guarding', name: 'Guarding', description: 'Stands the walls. Counts when a raid comes.' },
   { id: 'alchemy', name: 'Alchemy', description: 'Works the furnaces. More pills each day.' },
   { id: 'cultivating', name: 'Cultivating', description: 'Produces nothing, and grows twice as fast.' },
+  { id: 'tending', name: 'Tending', description: 'Works the Spirit Field. Herbs of the sect’s band.' },
+  { id: 'herding', name: 'Herding', description: 'Keeps the Beast Garden. Beast cores, and now and then an egg.' },
+  { id: 'smithing', name: 'Smithing', description: 'Works the Forge Hall. Ore and metal of the sect’s band.' },
 ];
+
+/**
+ * What a sect's work yields, by its band: the realm of its strongest disciple, no higher than yours.
+ * Herbs and ores of the band, its beast core, an egg of its kind, and the Ascension Pill of its tier;
+ * never the band's rare drop, which is hunted.
+ */
+export interface SectBand {
+  from: number;
+  herbs: string[];
+  ores: string[];
+  core: string;
+  eggs: string[];
+  /** The pill the Alchemy Hall makes. */
+  pill: string;
+}
+export const SECT_BANDS: SectBand[] = [
+  { from: 0, herbs: ['spirit_grass', 'jade_ginseng'], ores: ['iron_ore', 'spirit_jade'], core: 'beast_core_2', eggs: ['egg_jadeRabbit', 'egg_cloudFox'], pill: 'qi_gathering_pill' },
+  { from: 4, herbs: ['soul_calming_orchid', 'dragon_blood_grass'], ores: ['golden_essence_ore', 'earth_marrow_crystal'], core: 'beast_core_4', eggs: ['egg_frostSerpent', 'egg_thunderRoc'], pill: 'hg_4_pill' },
+  { from: 7, herbs: ['purple_lingzhi', 'bodhi_leaf'], ores: ['dragonvein_jade', 'starfall_iron'], core: 'beast_core_5', eggs: ['egg_qilin', 'egg_kunPeng'], pill: 'hg_8_pill' },
+  { from: 10, herbs: ['starlight_dew_grass', 'immortal_peach_blossom'], ores: ['starfall_iron', 'sky_mending_stone'], core: 'beast_core_6', eggs: ['egg_vermilionPhoenix'], pill: 'hg_11_pill' },
+  { from: 13, herbs: ['tribulation_lotus', 'immortal_peach_blossom'], ores: ['sky_mending_stone', 'star_marrow'], core: 'beast_core_7', eggs: ['egg_azureDragon'], pill: 'hg_15_pill' },
+];
+export function sectBand(realm: number): SectBand {
+  return [...SECT_BANDS].reverse().find((b) => realm >= b.from) ?? SECT_BANDS[0];
+}
 
 export const REPUTATION_TIERS = [
   { min: 0, name: 'Unknown', description: 'A name on a mountain nobody has walked up.' },
@@ -188,8 +273,13 @@ export const GRADUATE_LOYALTY = 90;
 export const GRADUATE_MIN_REALM = 1;
 
 /** Disciple cap and recruitment both come from the Disciple Hall. */
-export function discipleCap(discipleHallLevel: number): number {
-  return discipleHallLevel * 4;
+export function discipleCap(discipleHallLevel: number, grounds = 0): number {
+  return discipleHallLevel * 4 + grounds * DISCIPLES_PER_GROUND;
+}
+
+/** How far a disciple climbs: Spirit Severing, a realm further for each expansion, never past you. */
+export function discipleRealmCap(grounds: number, playerRealm: number): number {
+  return Math.min(DISCIPLE_MAX_REALM + grounds, Math.max(DISCIPLE_MAX_REALM, playerRealm));
 }
 
 /** Days between recruits, before reputation shortens the wait. */

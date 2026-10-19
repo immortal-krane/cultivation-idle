@@ -82,6 +82,21 @@ export const DUTY_MOMENTS: Record<Duty, MomentDef[]> = {
     { text: 'Copied out a manual by hand to understand it, all forty pages.', say: 'I copied the manual out by hand, all forty pages. Now I understand the eleventh one.' },
     { text: 'Sparred with the guards and lost every bout, cheerfully.', say: 'I lost every bout to the guards. I am learning a great deal about losing.' },
   ],
+  tending: [
+    { text: 'Moved a whole terrace of seedlings uphill, out of the frost.', say: 'The frost was coming down the valley. The seedlings are higher up now.' },
+    { text: 'Talked to the herbs while weeding, and swears they grew faster.', say: 'I talk to them while I weed. Laugh if you like. Look at the third terrace.' },
+    { text: 'Found a new strain in the field, and kept it apart to see what it does.', say: 'One row came up a different colour. I have kept it apart. We will see.' },
+  ],
+  herding: [
+    { text: 'Sat up two nights with a beast that would not eat, until it did.', say: 'The grey one would not eat. Two nights. It eats now, and it follows me about.' },
+    { text: 'Was bitten, badly, and went straight back into the pen.', say: 'It bit me. It was frightened. I went back in, and now it isn’t.' },
+    { text: 'Found an egg in the long grass that nobody had seen laid.', say: 'There was an egg in the long grass. Nobody saw it laid. I am keeping it warm.' },
+  ],
+  smithing: [
+    { text: 'Kept the forge lit through a storm that put out every other fire on the mountain.', say: 'The storm put out every fire on the mountain except mine.' },
+    { text: 'Worked a bar of iron for a whole day until it rang true.', say: 'It took all day. Listen to it ring, Sect Master.' },
+    { text: 'Burned {d:their} hand on the anvil, and finished the piece first.', say: 'I finished the piece before I looked at my hand. The piece is better than the hand.' },
+  ],
 };
 
 export const MOMENTS = {
@@ -130,6 +145,9 @@ export const CORE_REASONS: Record<Duty, string> = {
   alchemy: 'for a pill {d:they} has been trying to work out',
   gathering: 'to trade with the herb-sellers in the valley for their best seeds',
   cultivating: 'to break open a stubborn meridian',
+  tending: 'to bury at the head of the field, the way the old farmers do',
+  herding: 'to feed a beast that has started to listen to {d:them}',
+  smithing: 'to quench a blade in, which the old smiths swear by',
 };
 
 export const QUARRELS = [

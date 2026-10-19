@@ -4,7 +4,11 @@ import {
   DISCIPLE_SURNAMES,
   discipleCap,
   discipleOutput,
-  DISCIPLE_MAX_REALM,
+  discipleRealmCap,
+  groundsCost,
+  hallCap,
+  MAX_GROUNDS,
+  sectBand,
   FOUND_COST,
   FOUND_REALM_REQ,
   gateStrength,
@@ -14,7 +18,6 @@ import {
   HALL_BY_ID,
   hallUpgradeCost,
   hallUpgradeInputs,
-  MAX_HALL_LEVEL,
   RAID_HELD_IN_PERSON_LOYALTY,
   RAID_HELD_LOYALTY,
   raidIntervalDays,
@@ -39,6 +42,7 @@ import { DAY_REAL_SEC } from '../../data/time';
 import { chance, nextFloat, randInt, weightedPick } from '../rng';
 import { addStat, type DiscipleState, type GameContext, type GameState, type IncomingRaid } from '../state';
 import { addItem, haveForCost, payCost } from './inventory';
+import { stonesPerKill } from './map';
 import { inSeclusion, noteMissed } from './seclusion';
 import { breakThrough, dutyWorth, forget, guardWorth, lifeDay, newLife, noteMoment, sectLog, traitOf } from './sectLife';
 
@@ -94,13 +98,48 @@ export function foundSect(
   return true;
 }
 
+/** A count from an amount that may be under one a day: the whole, and the rest as a chance of one more. */
+function some(s: GameState, amount: number): number {
+  const whole = Math.floor(amount);
+  return whole + (chance(s.rng, amount - whole) ? 1 : 0);
+}
+
+/** The sect's band (data/ownSect.ts, SECT_BANDS): its strongest disciple's realm, no higher than yours. */
+export function sectRealm(state: GameState): number {
+  const best = state.ownSect.disciples.reduce((m, d) => Math.max(m, d.realm), 0);
+  return Math.min(best, state.player.realm);
+}
+
+/** Why the grounds cannot be expanded now, or null. */
+export function sectGroundsBlocker(state: GameState): string | null {
+  if (!state.ownSect.founded) return 'Found a sect first.';
+  const done = state.ownSect.grounds ?? 0;
+  if (done >= MAX_GROUNDS) return 'The mountain is yours to its edges.';
+  if (state.spiritStones < groundsCost(done, state.player.realm)) return 'Not enough spirit stones.';
+  return null;
+}
+
+/** Expand the grounds: every hall may rise a level higher, and the sect houses and raises more. */
+export function expandSectGrounds(ctx: GameContext): boolean {
+  const s = ctx.state;
+  if (sectGroundsBlocker(s)) return false;
+  const done = s.ownSect.grounds ?? 0;
+  s.spiritStones -= groundsCost(done, s.player.realm);
+  s.ownSect.grounds = done + 1;
+  sectLog(ctx, 'The grounds are expanded: new terraces cut, the walls carried further down the mountain.');
+  ctx.log(`⛰️ ${s.ownSect.name}'s grounds are expanded (${done + 1} of ${MAX_GROUNDS}). Every hall may rise a level higher.`, 'success');
+  ctx.invalidate();
+  return true;
+}
+
 export function hallUpgradeBlocker(state: GameState, id: string): string | null {
   const def = HALL_BY_ID[id];
   if (!def) return 'Unknown hall.';
   if (!state.ownSect.founded) return 'Found a sect first.';
   const level = hallLevel(state, id);
-  if (level >= MAX_HALL_LEVEL) return 'Already at its full height.';
-  if (state.spiritStones < hallUpgradeCost(def, level)) return 'Not enough spirit stones.';
+  const cap = hallCap(state.ownSect.grounds ?? 0);
+  if (level >= cap) return (state.ownSect.grounds ?? 0) < MAX_GROUNDS ? 'At its full height on these grounds. Expand them to build higher.' : 'Already at its full height.';
+  if (state.spiritStones < hallUpgradeCost(def, level, state.player.realm)) return 'Not enough spirit stones.';
   for (const input of hallUpgradeInputs(def, level)) {
     if (haveForCost(state, input.itemId) < input.qty) {
       return `Needs ${input.qty} ${ITEMS[input.itemId]?.name ?? input.itemId}.`;
@@ -114,7 +153,7 @@ export function upgradeHall(ctx: GameContext, id: string): boolean {
   if (hallUpgradeBlocker(s, id)) return false;
   const def = HALL_BY_ID[id];
   const level = hallLevel(s, id);
-  s.spiritStones -= hallUpgradeCost(def, level);
+  s.spiritStones -= hallUpgradeCost(def, level, s.player.realm);
   for (const input of hallUpgradeInputs(def, level)) payCost(s, input.itemId, input.qty);
   s.ownSect.halls[id] = level + 1;
   ctx.log(`${def.icon} ${def.name} rises to level ${level + 1}.`, 'success');
@@ -179,7 +218,7 @@ export function graduateBlocker(state: GameState, uid: number): string | null {
   if (!d) return 'Gone.';
   if (!state.ownSect.founded) return 'Found a sect of your own, and they can join it.';
   if (d.realm < GRADUATE_MIN_REALM) return 'Teach them through their first breakthrough before you send them anywhere.';
-  if (state.ownSect.disciples.length >= discipleCap(hallLevel(state, 'discipleHall'))) {
+  if (state.ownSect.disciples.length >= discipleCap(hallLevel(state, 'discipleHall'), state.ownSect.grounds ?? 0)) {
     return 'Your sect has no room. Raise its Disciple Hall.';
   }
   return null;
@@ -196,7 +235,7 @@ export function graduateDisciple(ctx: GameContext, uid: number): boolean {
     name: d.name,
     gender: d.gender,
     grade: d.grade,
-    // As far as you taught them: the sect's own limit (DISCIPLE_MAX_REALM) is how far a disciple
+    // As far as you taught them: the sect's own limit (discipleRealmCap) is how far a disciple
     // climbs on their own, not a ceiling to cut your teaching down to (a player's disciples were
     // dropped to Spirit Severing on joining, with nothing said).
     realm: d.realm,
@@ -265,11 +304,12 @@ function runDay(ctx: GameContext, now: number, day: number, today = false): void
     const talent = discipleOutput(0, d.grade);
     const dutySpeed = d.duty === 'cultivating' && !d.away ? 2 : 1;
     d.progress += 0.012 * talent * dutySpeed * (1 + pavilion * 0.2) * (traitOf(d).cultivation ?? 1);
-    while (d.progress >= 1 && d.realm < DISCIPLE_MAX_REALM) {
+    const ceiling = discipleRealmCap(sect.grounds ?? 0, s.player.realm);
+    while (d.progress >= 1 && d.realm < ceiling) {
       d.progress -= 1;
       breakThrough(ctx, d, day);
     }
-    if (d.realm >= DISCIPLE_MAX_REALM) d.progress = Math.min(d.progress, 0.999);
+    if (d.realm >= ceiling) d.progress = Math.min(d.progress, 0.999);
 
     // Loyalty drifts toward how well the sect is doing, and your own karma.
     const standing = reputationTier(sect.reputation).index * 3 + (s.player.karma ?? 0) / 40;
@@ -287,16 +327,23 @@ function runDay(ctx: GameContext, now: number, day: number, today = false): void
   }
 
   // ── Duties pay out ───────────────────────────────────────────────
-  let gathering = 0;
-  let alchemy = 0;
-  for (const d of sect.disciples) {
-    const out = dutyWorth(d);
-    if (d.duty === 'gathering') gathering += out;
-    else if (d.duty === 'alchemy') alchemy += out;
-  }
+  const work: Partial<Record<Duty, number>> = {};
+  for (const d of sect.disciples) work[d.duty] = (work[d.duty] ?? 0) + dutyWorth(d);
+  const gathering = work.gathering ?? 0;
+  const alchemy = work.alchemy ?? 0;
+  // What the work yields follows the sect's band: its strongest disciple, no higher than you.
+  const realmOfSect = sectRealm(s);
+  const band = sectBand(realmOfSect);
 
   const vault = hallLevel(s, 'treasureVault');
-  if (vault > 0) sect.pending.stones += Math.round(vault * 260 * (1 + sect.disciples.length * 0.08));
+  if (vault > 0) {
+    // A third of a kill's worth of the sect's realm a level, a little more with each disciple to
+    // twenty; the old mortal sum when that is more (a young sect's vault is unchanged). A full vault
+    // with a full sect pays a fraction of what you would hunt in the same day, never the whole of it.
+    const mortal = vault * 260 * (1 + sect.disciples.length * 0.08);
+    const ofTheRealm = vault * (1 + Math.min(20, sect.disciples.length) * 0.05) * stonesPerKill(realmOfSect) * 0.3;
+    sect.pending.stones += Math.round(Math.max(mortal, ofTheRealm));
+  }
 
   if (gathering > 0) {
     addPending(s, 'spirit_grass', Math.floor(gathering * 1.6));
@@ -306,11 +353,42 @@ function runDay(ctx: GameContext, now: number, day: number, today = false): void
 
   const alchemyHall = hallLevel(s, 'alchemyHall');
   if (alchemyHall > 0 && alchemy > 0) {
-    addPending(s, 'qi_gathering_pill', Math.floor((alchemy * alchemyHall) / 6));
+    // A young sect's furnaces turn out qi pills by the dozen; a sect of the higher realms, now and
+    // then its band's Ascension Pill (data/highCrafting.ts), at most one day in five. That pill costs
+    // two hunted rare drops to brew: a sect that made one a day would make the hunt pointless.
+    if (band.pill === 'qi_gathering_pill') addPending(s, band.pill, Math.floor((alchemy * alchemyHall) / 6));
+    else if (chance(s.rng, Math.min(0.2, (alchemy * alchemyHall) / 3000))) addPending(s, band.pill, 1);
+  }
+
+  // ── The halls that make things (XjoeCZ), worked by their duty ─────────
+  // Paced against your own hands: you gather about twenty of a band's best herb in a day, and a
+  // middling sect (eight disciples of the Void, a hall at level five) brings in a few; only a full
+  // sect on full grounds, every disciple on the one duty, passes your own day's work.
+  const field = hallLevel(s, 'spiritField');
+  const tending = work.tending ?? 0;
+  if (field > 0 && tending > 0) {
+    const herbs = some(s, tending * (0.03 + 0.012 * field));
+    band.herbs.forEach((id, i) => addPending(s, id, Math.floor(herbs / band.herbs.length) + (i === 0 ? herbs % band.herbs.length : 0)));
+  }
+  const garden = hallLevel(s, 'beastGarden');
+  const herding = work.herding ?? 0;
+  if (garden > 0 && herding > 0) {
+    addPending(s, band.core, some(s, herding * (0.006 + 0.0025 * garden)));
+    if (chance(s.rng, Math.min(0.03, 0.003 * garden))) {
+      const egg = band.eggs[randInt(s.rng, 0, band.eggs.length - 1)];
+      addPending(s, egg, 1);
+      sectLog(ctx, `The Beast Garden has an egg in it that nobody saw laid: ${ITEMS[egg]?.name ?? egg}.`);
+    }
+  }
+  const forge = hallLevel(s, 'forgeHall');
+  const smithing = work.smithing ?? 0;
+  if (forge > 0 && smithing > 0) {
+    const ore = some(s, smithing * (0.03 + 0.012 * forge));
+    band.ores.forEach((id, i) => addPending(s, id, Math.floor(ore / band.ores.length) + (i === 0 ? ore % band.ores.length : 0)));
   }
 
   // ── Recruiting ───────────────────────────────────────────────────
-  const cap = discipleCap(hallLevel(s, 'discipleHall'));
+  const cap = discipleCap(hallLevel(s, 'discipleHall'), sect.grounds ?? 0);
   if (sect.disciples.length < cap) {
     sect.recruitDays++;
     const need = recruitIntervalDays(hallLevel(s, 'discipleHall'), sect.reputation);
