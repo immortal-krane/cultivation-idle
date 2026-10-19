@@ -41,6 +41,11 @@ export const REALMS: RealmDef[] = [
     stageBaseQi: 22000,
     baseRate: 20,
     breakthroughChance: 0.35,
+    // The first wall a newcomer can fail, usually before they can brew the Foundation pill: three
+    // roots start near 27%, and each failure costs ten minutes or more of rebuilding. At +5% a try a
+    // third of the pacing bot's players spent 50 to 110 minutes rerolling here (docs/SPEC.md, "The
+    // Foundation wall"). Each failure now teaches enough that the third or fourth try holds.
+    retry: { perTry: 0.25, cap: 0.75 },
     lifespan: 240,
     skillCap: 50,
     stats: { hp: 650, attack: 48, accuracy: 320, evasion: 240, defense: 30, maxQi: 200 },

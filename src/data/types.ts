@@ -85,6 +85,11 @@ export interface RealmDef {
   baseRate: number;
   /** Chance to break INTO this realm from the previous realm's peak (0..1). */
   breakthroughChance: number;
+  /**
+   * How much each failed try at this threshold steadies the next, and the most it can add. Absent:
+   * BREAKTHROUGH_PER_TRY and BREAKTHROUGH_TRY_CAP (engine/systems/cultivation.ts).
+   */
+  retry?: { perTry: number; cap: number };
   lifespan: number;
   skillCap: number;
   stats: RealmStats;

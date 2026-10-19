@@ -217,7 +217,7 @@ clamped to [1%, 95%]  (100% only via rare Heaven-grade items)
 | Nascent Soul | 10% | Survive tribulation; Dao at 3 |
 | Spirit Severing+ | 5% | Realm-specific trial |
 
-**Failure:** lose 20–50% of peak progress, gain *Meridian Injury* (−50% cultivation, decays), and roll
+**Failure:** lose 20–50% of peak progress, gain *Meridian Injury* (−50% cultivation for five minutes), and roll
 `qiDeviationChance = 10% × (1 − daoHeart/100) + toxicity/200`. **Qi Deviation** is a longer debuff that can also
 reduce Dao Heart; cured by specific pills or a Buddhist sect elder.
 
@@ -4260,6 +4260,31 @@ then, and the eight gates. Thirteen realms had nothing to do here.
 - **Tap the figure to guide qi** (LiamTromp: on a phone the button sat below the figure, so the pulse
   and the button could not be watched together), on the Cultivation and Meridians pages.
 - Save version 43.
+
+### The Foundation wall, and a stale bonus (2026-10-19)
+
+The pacing guard ("never 45 minutes without something new") began failing when an unrelated change
+cleared the modifier cache once a day. Two things were wrong.
+
+- **Minor acupoints gave their bonus late** (systems/circulation.ts): opening one never cleared
+  `Game.cache`, so its stability, insight and cultivation bonus waited for the next unrelated
+  command. Now it clears at once. `modifierCache.test.ts` compares the cached totals with a fresh
+  count every second of a new cultivator's first twenty minutes.
+- **The Foundation wall was a slot machine.** With the bonus counted on time, the pacing bot (three
+  roots, no pill) starts the Foundation breakthrough near 27%, and each failure cost 10 to 15
+  minutes: the 20–50% of qi lost was rebuilt at half speed under a ten-minute Meridian Injury, which
+  often outlasted the rebuild, so the next try lost 10% for injuries while the failure had added
+  5%. Over thirty seeds, eleven went more than 45 minutes with nothing new, up to 109 minutes and
+  ten tries. The report had passed on luck again (an Opportunity landing in the gap).
+  - Foundation has its own steadying (`RealmDef.retry`): +25% a failed try, up to +75%, so the
+    third or fourth try holds. Every other threshold keeps +5% to +25%.
+  - The Foundation grade reads the chance without the earlier attempts
+    (`BreakthroughPreview.steadied`), and so does the grade outlook on the Cultivation page:
+    failing never buys a better foundation.
+  - A failed breakthrough's Meridian Injury lasts five minutes (`BREAKTHROUGH_INJURY_SEC`), not
+    ten. Later realms take hours a level, so this only matters at the early walls.
+  - Over forty seeds, two still pass 45 minutes (46 and 53, three failures in a row); the median
+    longest quiet stretch is 40 minutes. A Foundation pill still turns 27% into 57%.
 
 ### The Dao Companion (2026-10-19)
 

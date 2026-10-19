@@ -339,9 +339,9 @@ function TimeToNext() {
 }
 
 /** For a graded breakthrough: the grade it would likely give now, the best it could, and what decides it. */
-function GradeOutlook({ chance }: { chance: number }) {
+function GradeOutlook({ chance, steadied }: { chance: number; steadied: number }) {
   const s = useGame().state;
-  const o = gradeOutlook(s, chance);
+  const o = gradeOutlook(s, chance, steadied);
   if (!o) return null;
   return (
     <div className="text-sm">
@@ -394,7 +394,7 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
           </li>
         ))}
       </ul>
-      <GradeOutlook chance={preview.chance} />
+      <GradeOutlook chance={preview.chance} steadied={preview.steadied} />
       <div className="kv detail-3">
         {preview.parts.map((part) => (
           <Fragment key={part.label}>
