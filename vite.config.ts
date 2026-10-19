@@ -152,7 +152,7 @@ export default defineConfig(({ mode }) => {
           },
     },
     // Playwright owns e2e/ and e2e-shots/, vitest owns src/ and scripts/.
-    test: { exclude: ['e2e/**', 'e2e-shots/**', 'e2e-pages/**', 'e2e-itch/**', 'node_modules/**', 'dist/**', 'dist-itch/**', 'dist-itch-nest/**'] },
+    test: { exclude: ['e2e/**', 'e2e-shots/**', 'e2e-pages/**', 'e2e-itch/**', 'node_modules/**', 'dist/**', 'dist-itch/**', 'dist-itch-nest/**', '.claude/**'] },
     plugins: [react(), pwa, ...(itch ? [classicScript] : [])],
   }
 })
