@@ -97,10 +97,26 @@ export function canPerform(state: GameState, def: SkillActionDef): { ok: boolean
   if (skillLevel(state, def.skill) < def.level) return { ok: false, reason: `Requires level ${def.level}` };
   for (const input of def.inputs) {
     if (haveForCost(state, input.itemId) < input.qty) {
-      return { ok: false, reason: `Missing ${ITEMS[input.itemId].name}` };
+      return { ok: false, reason: `Missing ${ITEMS[input.itemId].name}${madeWhere(input.itemId, def.skill)}` };
     }
   }
   return { ok: true };
+}
+
+/** Which recipe makes each item for certain, so a missing ingredient can say where it comes from. */
+const MADE_BY: Record<string, SkillActionDef> = {};
+for (const a of Object.values(SKILL_ACTIONS)) {
+  for (const o of a.outputs) if (!o.chance && !MADE_BY[o.itemId]) MADE_BY[o.itemId] = a;
+}
+
+/**
+ * Where a missing ingredient is made, when a recipe makes it: a player with a page of talismans all
+ * marked "Missing Spirit Ink" asked how to get one, with the ink's own recipe two cards up.
+ */
+function madeWhere(itemId: string, skill: SkillId): string {
+  const by = MADE_BY[itemId];
+  if (!by) return '';
+  return by.skill === skill ? '. Make it first, on this page.' : `. It comes from ${SKILLS[by.skill].name}.`;
 }
 
 /** One completion of an action: its inputs, outputs, experience and insight. Also a gathering spot picked by hand (explore.ts). */

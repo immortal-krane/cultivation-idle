@@ -42,6 +42,11 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 54 -> 55: a sect's gate can be closed to newcomers. Every gate was open.
+  54: (raw) => {
+    if (raw.ownSect) raw.ownSect.gateOpen ??= true;
+    return raw;
+  },
   // 53 -> 54: a sect's grounds can be expanded. Nobody has yet.
   53: (raw) => {
     if (raw.ownSect) raw.ownSect.grounds ??= 0;

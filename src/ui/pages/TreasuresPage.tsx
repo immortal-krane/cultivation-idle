@@ -314,10 +314,13 @@ function TreasureCard({
 
   const choosingFood = devourFor === inst.uid;
   // Everything else you hold, refused ones included, so the rank wall is visible rather than silent.
+  // An attuned one is said to be, and comes last: with two of a kind the names alone did not say
+  // which copy was which.
+  const attunedNow = new Set(s.treasures.attuned.filter((u): u is number => u !== null && u !== undefined));
   const food = s.treasures.owned
     .filter((t) => t.uid !== inst.uid)
-    .map((t) => ({ t, blocked: canDevour(s, inst.uid, t.uid), worth: devourValue(s, inst.uid, t.uid) }))
-    .sort((a, b) => b.worth - a.worth || treasureDef(a.t).rank - treasureDef(b.t).rank);
+    .map((t) => ({ t, blocked: canDevour(s, inst.uid, t.uid), worth: devourValue(s, inst.uid, t.uid), inSlot: attunedNow.has(t.uid) }))
+    .sort((a, b) => Number(a.inSlot) - Number(b.inSlot) || b.worth - a.worth || treasureDef(a.t).rank - treasureDef(b.t).rank);
   const edible = food.filter((f) => !f.blocked);
 
   return (
@@ -366,7 +369,7 @@ function TreasureCard({
                 {lowestEdibleRank(def.rank)}.
               </span>
               {food.length ? (
-                food.map(({ t: f, blocked, worth }) => (
+                food.map(({ t: f, blocked, worth, inSlot }) => (
                   <button
                     key={f.uid}
                     className="small"
@@ -380,7 +383,7 @@ function TreasureCard({
                   >
                     {blocked
                       ? `${treasureDef(f).name}: ${blocked}`
-                      : `Feed it ${treasureDef(f).name} (worth ${worth})`}
+                      : `Feed it ${treasureDef(f).name}${inSlot ? ', the attuned one' : ''} (worth ${worth})`}
                   </button>
                 ))
               ) : (

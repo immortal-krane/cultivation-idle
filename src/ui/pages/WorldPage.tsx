@@ -9,6 +9,7 @@ import { INVASION_KINDS } from '../../data/invasions';
 import { SETTLEMENT_BY_ID } from '../../data/settlements';
 import { isUpper } from '../../data/map';
 import { UPPER_MAP, UPPER_OPENS } from '../../data/upperMap';
+import { realmTitle } from '../../data/realms';
 import { useSettings } from '../../platform/settings';
 import { MerchantRounds } from '../Merchants';
 import { useGame } from '../useGame';
@@ -108,6 +109,12 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
             </button>
           </span>
         </section>
+      )}
+      {!upperOpen && s.player.realm >= UPPER_OPENS - 1 && (
+        // Nothing said the world went on until the day it did (El asked where the way up was).
+        <span className="faint text-xs">
+          Past the Fallen Battlefield a road climbs to the Upper Lands. It opens to you at {realmTitle(UPPER_OPENS)}, and they get a map of their own here.
+        </span>
       )}
       {upperOpen && (
         <PageTabs

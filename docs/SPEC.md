@@ -4261,6 +4261,32 @@ then, and the eight gates. Thirteen realms had nothing to do here.
   and the button could not be watched together), on the Cultivation and Meridians pages.
 - Save version 43.
 
+### Players' asks: a treasure eaten, a vow that would not move, the sect's gate (2026-10-19)
+
+- **Devouring one of a pair** (XjoeCZ: "my treasure got devoured instead", twice, one kind). With
+  two copies of a treasure the feed list named both alike, so the attuned copy could be fed to the
+  other and its slot emptied. The feed list now says "the attuned one" and puts it last, and an
+  eater that ate an attuned treasure takes its slot.
+- **A rival companion's vow.** The vow asks a rival for relationship 70 as well as affinity, and
+  only gifts and lost friendly bouts moved the relationship: a player at affinity 100 and
+  relationship 34 found time together and an opportunity with her did nothing. Now every gain in a
+  rival's affinity also mends the relationship by a third as much (`changeAffinity`, even when
+  affinity is full; a gift keeps its own rule), and the vow line shows where it stands and what
+  mends it.
+- **The sect's gate** (deviantMAC). Newcomers can be refused: a gate on the Disciples tab
+  (`ownSect.gateOpen`, save version 55). A newcomer sent home within seven in-game days
+  (`NEWCOMER_DAYS`) costs nobody loyalty; expelling anyone longer settled still does.
+- **Taking a sect disciple as your own** (deviantMAC). At loyalty 80 (`PROMOTE_LOYALTY`), at home,
+  with room among your three and the realm to take disciples, a sect disciple leaves the register
+  for your lineage with their name, talent and realm (below yours), a little closeness to start,
+  and +2 loyalty to the rest.
+- **Where an ingredient comes from** (Haru: how to get a Fireball Talisman, with every talisman
+  marked "Missing Spirit Ink" and the ink's recipe two cards up). A missing ingredient that a
+  recipe makes says so: "Make it first, on this page" or "It comes from Herb Gathering".
+- **The way up** (El: where is the way to the upper realm). A realm before Spirit Severing, The
+  World says a road climbs from the Fallen Battlefield to the Upper Lands, and when it opens.
+- **The Moonshadow Wolf King** listed its beast core twice (an earlier fix for MJ58): one 40% drop.
+
 ### My Sect (2026-10-19)
 
 The owner's choices: expand the grounds, disciples who keep up, and new halls that produce. A sect

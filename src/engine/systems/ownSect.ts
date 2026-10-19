@@ -259,15 +259,35 @@ export function setDuty(ctx: GameContext, uid: number, duty: Duty): void {
   ctx.invalidate();
 }
 
+/** In-game days a newcomer can be sent home before they count as one of the sect. */
+export const NEWCOMER_DAYS = 7;
+
+/** Still a newcomer: sent home now, nobody else minds (deviantMAC: no way to turn one away). */
+export function isNewcomer(state: GameState, d: DiscipleState): boolean {
+  return state.lastUpdate - d.joinedAt < NEWCOMER_DAYS * DAY_REAL_SEC * 1000;
+}
+
+/** Open or close the gate to newcomers. */
+export function setSectGate(ctx: GameContext, open: boolean): void {
+  ctx.state.ownSect.gateOpen = open;
+  sectLog(ctx, open ? 'The gate is opened to those who come asking.' : 'The gate is closed. Those who come asking are sent back down.');
+  ctx.invalidate();
+}
+
 export function expelDisciple(ctx: GameContext, uid: number): void {
   const s = ctx.state;
   const d = s.ownSect.disciples.find((x) => x.uid === uid);
   if (!d) return;
+  const newcomer = isNewcomer(s, d);
   s.ownSect.disciples = s.ownSect.disciples.filter((x) => x.uid !== uid);
   forget(s, uid);
-  // Expelling is noticed. The rest wonder who is next.
-  for (const other of s.ownSect.disciples) other.loyalty = Math.max(0, other.loyalty - 4);
-  sectLog(ctx, `${d.name} is struck from the register.`);
+  if (newcomer) {
+    sectLog(ctx, `${d.name} is sent back down the mountain before they have settled.`);
+  } else {
+    // Expelling is noticed. The rest wonder who is next.
+    for (const other of s.ownSect.disciples) other.loyalty = Math.max(0, other.loyalty - 4);
+    sectLog(ctx, `${d.name} is struck from the register.`);
+  }
   ctx.invalidate();
 }
 
@@ -389,7 +409,7 @@ function runDay(ctx: GameContext, now: number, day: number, today = false): void
 
   // ── Recruiting ───────────────────────────────────────────────────
   const cap = discipleCap(hallLevel(s, 'discipleHall'), sect.grounds ?? 0);
-  if (sect.disciples.length < cap) {
+  if (sect.disciples.length < cap && sect.gateOpen !== false) {
     sect.recruitDays++;
     const need = recruitIntervalDays(hallLevel(s, 'discipleHall'), sect.reputation);
     if (sect.recruitDays >= need) {

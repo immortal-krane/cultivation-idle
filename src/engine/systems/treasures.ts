@@ -286,9 +286,12 @@ export function devour(ctx: GameContext, eaterUid: number, foodUid: number): Dev
   eater.devourPoints = Math.round((eater.devourPoints + worth) * 100) / 100;
   eater.devoured++;
 
-  // The devoured treasure is gone, and must leave any slot it occupied.
+  // The devoured treasure is gone, and must leave any slot it occupied. If it was attuned and the
+  // one that ate it was not, the eater takes the slot: with two of a kind, feeding the attuned copy
+  // to the other emptied the slot, and read as your treasure being eaten instead (XjoeCZ).
   s.treasures.owned = s.treasures.owned.filter((t) => t.uid !== foodUid);
-  s.treasures.attuned = s.treasures.attuned.map((u) => (u === foodUid ? null : u));
+  const eaterAttuned = s.treasures.attuned.includes(eaterUid);
+  s.treasures.attuned = s.treasures.attuned.map((u) => (u === foodUid ? (eaterAttuned ? null : eaterUid) : u));
 
   let climbed = false;
   if (eater.devourPoints >= DEVOURS_PER_RANK && eaterDef.rank > 1) {

@@ -29,10 +29,13 @@ import { allianceBlocker, allyHelp, giftBlocker, giftPrice, peaceBlocker, peaceP
 import { DAY_REAL_SEC } from '../../data/time';
 import { errandChoices, requestView, traitOf } from '../../engine/systems/sectLife';
 import { regionName } from '../../engine/systems/place';
+import { canTakeDisciples, PROMOTE_LOYALTY, promoteBlocker } from '../../engine/systems/lineage';
 import {
   foundBlocker,
   hallLevel,
   hallUpgradeBlocker,
+  isNewcomer,
+  NEWCOMER_DAYS,
   ownSectModifiers,
   raidEvery,
   sectDefence,
@@ -477,9 +480,25 @@ function Disciples() {
   const list = s.ownSect.disciples;
   const day = Math.floor(s.time.worldSec / DAY_REAL_SEC);
 
+  const gate = (
+    <div className="row wrap" style={{ gridColumn: '1 / -1' }}>
+      <label className="row">
+        <input type="checkbox" checked={s.ownSect.gateOpen !== false} onChange={(e) => game.setSectGate(e.target.checked)} />
+        <span>Take in newcomers</span>
+      </label>
+      <span className="faint text-xs">
+        {s.ownSect.gateOpen !== false
+          ? `Those who come asking are taken in. One sent home in their first ${NEWCOMER_DAYS} days is no loss to anyone's loyalty.`
+          : 'The gate is closed. Nobody new comes up the mountain until you open it.'}
+        {canTakeDisciples(s) && ` A disciple at loyalty ${PROMOTE_LOYALTY} can be taken as your own.`}
+      </span>
+    </div>
+  );
+
   if (!list.length) {
     return (
       <section className="panel col">
+        {gate}
         <h3>Nobody yet</h3>
         <p className="muted">
           Build the Disciple Hall and wait. Word travels slowly at first, and the ones who come early are
@@ -491,8 +510,11 @@ function Disciples() {
 
   return (
     <div className="grid">
+      {gate}
       {list.map((d) => {
         const grade = ROOT_GRADES[d.grade];
+        const newcomer = isNewcomer(s, d);
+        const promoteBlocked = promoteBlocker(s, d.uid);
         return (
           <section key={d.uid} className="card">
             <div className="spread">
@@ -557,9 +579,22 @@ function Disciples() {
                 </ul>
               </details>
             )}
-            <button className="small danger" onClick={() => game.expelSectDisciple(d.uid)}>
-              Expel {d.name}
-            </button>
+            <div className="row wrap">
+              {canTakeDisciples(s) && d.loyalty >= PROMOTE_LOYALTY && (
+                <button
+                  className="small"
+                  disabled={!!promoteBlocked}
+                  title={promoteBlocked ?? undefined}
+                  onClick={() => game.promoteSectDisciple(d.uid)}
+                >
+                  Take {d.name} as your own disciple
+                </button>
+              )}
+              <button className="small danger" onClick={() => game.expelSectDisciple(d.uid)}>
+                {newcomer ? `Send ${d.name} home` : `Expel ${d.name}`}
+              </button>
+            </div>
+            {canTakeDisciples(s) && d.loyalty >= PROMOTE_LOYALTY && promoteBlocked && <span className="faint text-xs">{promoteBlocked}</span>}
           </section>
         );
       })}

@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 54;
+export const SAVE_VERSION = 55;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -634,6 +634,8 @@ export interface OwnSectState {
   halls: Record<string, number>;
   /** Times the grounds have been expanded (data/ownSect.ts, MAX_GROUNDS): halls rise higher, disciples climb further. */
   grounds: number;
+  /** Whether newcomers are taken in. Closed, nobody new comes up the mountain (deviantMAC). */
+  gateOpen: boolean;
   disciples: DiscipleState[];
   nextDiscipleUid: number;
   reputation: number;
@@ -1212,6 +1214,7 @@ export function createInitialState(seed: number, now: number): GameState {
       foundedAt: 0,
       halls: {},
       grounds: 0,
+      gateOpen: true,
       disciples: [],
       nextDiscipleUid: 1,
       reputation: 0,

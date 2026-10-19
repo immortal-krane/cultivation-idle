@@ -80,10 +80,18 @@ export function companionStats(state: GameState, id: string): DuelStats {
   return statsAtProgress(companionProgress(state, id), def.talent, def.element, PATHS[def.path].damageType, def.root);
 }
 
-export function changeAffinity(g: GameContext, id: string, delta: number): void {
-  if (!COMPANION_BY_ID[id] || !delta) return;
+/**
+ * Move a companion's affinity. With a rival, warmth also mends the rivalry, a third as much: the vow
+ * asks for both, and once affinity was full, time together and opportunities with them did nothing
+ * for the relationship, which only gifts and lost bouts moved (a player at 100 affinity and 34).
+ * A gift passes `mend` false: it already moves the relationship by its own rule.
+ */
+export function changeAffinity(g: GameContext, id: string, delta: number, mend = true): void {
+  const def = COMPANION_BY_ID[id];
+  if (!def || !delta) return;
   const c = g.state.companions;
   c.affinity[id] = Math.max(0, Math.min(100, affinity(g.state, id) + delta));
+  if (mend && delta > 0 && def.kind === 'rival' && g.state.rivals[id]) changeRelation(g, id, Math.ceil(delta / 3));
 }
 
 export function gainBond(g: GameContext, amount: number): void {
@@ -166,7 +174,7 @@ export function giveGift(g: GameContext, id: string, itemId: string, now: number
   removeItem(s, itemId, amount);
   // Giving ten of something is generous, not ten times as meaningful: the extra counts for less.
   const points = peace ? 0 : Math.round(giftPoints(def, itemId) * (1 + Math.log2(amount)));
-  changeAffinity(g, id, points);
+  changeAffinity(g, id, points, false);
   s.companions.giftDate[id] = localDateKey(now);
   const taste = giftTaste(def, itemId);
   if (def.kind === 'rival' && taste !== 'disliked') {
@@ -247,7 +255,16 @@ export function vowRequirements(state: GameState, id: string): { label: string; 
   ];
   if (def.alignment === 'righteous') reqs.push({ label: `Karma above −${VOW_KARMA_CLASH} (${def.name} walks the righteous path)`, met: karma > -VOW_KARMA_CLASH });
   if (def.alignment === 'demonic') reqs.push({ label: `Karma below ${VOW_KARMA_CLASH} (${def.name} walks the demonic path)`, met: karma < VOW_KARMA_CLASH });
-  if (def.kind === 'rival') reqs.push({ label: `Relationship ${RIVAL_VOW_RELATION}+`, met: (state.rivals[id]?.relation ?? 0) >= RIVAL_VOW_RELATION });
+  if (def.kind === 'rival') {
+    const rel = state.rivals[id]?.relation ?? 0;
+    const met = rel >= RIVAL_VOW_RELATION;
+    reqs.push({
+      label: met
+        ? `Relationship ${RIVAL_VOW_RELATION}+`
+        : `Relationship ${RIVAL_VOW_RELATION}+ (now ${rel}: gifts, time together and opportunities with ${def.name} mend it)`,
+      met,
+    });
+  }
   return reqs;
 }
 

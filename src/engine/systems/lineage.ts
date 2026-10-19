@@ -53,6 +53,7 @@ import { daoLevel, gainInsight, highestDaoId, uniqueDaoDef } from './dao';
 import { computeTotals } from '../modifiers';
 import { playerStats } from '../stats';
 import { addKarma } from './karma';
+import { forget } from './sectLife';
 
 // Master and Disciple. See docs/SPEC.md (M11) §3.
 
@@ -194,6 +195,59 @@ export function tickLineage(ctx: GameContext): void {
   }
   tickGifts(ctx);
 }
+
+/** The loyalty a sect disciple needs before you can take them as your own. */
+export const PROMOTE_LOYALTY = 80;
+
+/**
+ * Why this disciple of your sect cannot become your own disciple now, or null (deviantMAC asked to
+ * promote them). They must be loyal, at home, and you must have room and the realm to teach.
+ */
+export function promoteBlocker(state: GameState, uid: number): string | null {
+  const d = state.ownSect.disciples.find((x) => x.uid === uid);
+  if (!d) return 'Gone.';
+  if (!canTakeDisciples(state)) return `You can take disciples of your own from ${realmTitle(TAKE_DISCIPLE_REALM)}.`;
+  if (state.lineage.disciples.length >= MAX_DISCIPLES) return `You already have ${MAX_DISCIPLES} disciples of your own.`;
+  if (d.away) return 'They are away from the sect.';
+  if (d.loyalty < PROMOTE_LOYALTY) return `Needs loyalty ${PROMOTE_LOYALTY}. They are at ${Math.round(d.loyalty)}.`;
+  return null;
+}
+
+/**
+ * Take a disciple of your sect as your own. They keep their name, talent and realm, leave the
+ * register, and start a little way into closeness: they already know you. The rest of the sect sees
+ * loyalty rewarded.
+ */
+export function promoteDisciple(ctx: GameContext, uid: number): boolean {
+  const s = ctx.state;
+  if (promoteBlocker(s, uid)) return false;
+  const d = s.ownSect.disciples.find((x) => x.uid === uid)!;
+  s.ownSect.disciples = s.ownSect.disciples.filter((x) => x.uid !== uid);
+  forget(s, uid);
+  for (const other of s.ownSect.disciples) other.loyalty = Math.min(100, other.loyalty + 2);
+  const own: PersonalDiscipleState = {
+    uid: s.lineage.nextUid++,
+    name: d.name,
+    gender: d.gender,
+    grade: d.grade,
+    realm: Math.min(d.realm, Math.max(0, s.player.realm - 1)),
+    progress: 0,
+    taughtCount: 0,
+    takenAt: s.lastUpdate,
+    background: DISCIPLE_BACKGROUNDS[randInt(s.rng, 0, DISCIPLE_BACKGROUNDS.length - 1)].id,
+    closeness: PROMOTED_CLOSENESS,
+    read: 0,
+    choice: null,
+    timeDate: null,
+  };
+  s.lineage.disciples.push(own);
+  ctx.log(`🙏 ${d.name} kneels before you, no longer only a disciple of the sect. You have a disciple of your own.`, 'realm');
+  ctx.invalidate();
+  return true;
+}
+
+/** Where a promoted disciple starts on closeness: they have lived under your roof already. */
+export const PROMOTED_CLOSENESS = 10;
 
 export function takeDisciple(ctx: GameContext, uid: number): boolean {
   const s = ctx.state;

@@ -29,7 +29,8 @@ import { attemptAscent, chooseAscent, CORE_BODY } from './systems/ascent';
 import { buyTreasureLead, dropTreasureLead } from './systems/treasureLeads';
 import { attemptRefining, startRefining, tickRefining } from './systems/dantianRefining';
 import { defendTown, tickInvasion } from './systems/invasion';
-import { expandSectGrounds } from './systems/ownSect';
+import { expandSectGrounds, setSectGate } from './systems/ownSect';
+import { promoteDisciple } from './systems/lineage';
 import { attemptSoulTrial, mendSoul, nurtureBlocker, setBodyMethod, setSoulMethod, tickSoul } from './systems/soul';
 import { attemptTrial as attemptSupremeTrialStep, beltSupremeArt, type TrialResult } from './systems/supreme';
 import { eatUntilFull, equipItem, readManual, rememberGear, sellItem, setTalismanSlot, unequipSlot, useItem, wearPathGear } from './systems/inventory';
@@ -1581,6 +1582,19 @@ export class Game implements GameContext {
   setDiscipleDuty(uid: number, duty: Duty): void {
     setDuty(this, uid, duty);
     this.commit();
+  }
+
+  /** Open or close your sect's gate to newcomers (systems/ownSect.ts). */
+  setSectGate(open: boolean): void {
+    setSectGate(this, open);
+    this.commit();
+  }
+
+  /** Take a disciple of your sect as your own (systems/lineage.ts). */
+  promoteSectDisciple(uid: number): boolean {
+    const ok = promoteDisciple(this, uid);
+    this.commit();
+    return ok;
   }
 
   expelSectDisciple(uid: number): void {
