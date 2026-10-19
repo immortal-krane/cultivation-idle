@@ -16,6 +16,7 @@ import { FALLEN_H, INVASION_LASTS_H, INVASION_WAVES } from '../data/invasions';
 import { MERCHANT_STAY_DAYS, MERCHANTS } from '../data/merchants';
 import { OPPORTUNITIES, OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_INBOX_MAX } from '../data/opportunities';
 import { UPPER_CHALLENGES_PER_DAY, UPPER_DEFEND_DAYS, UPPER_NAMES, UPPER_REACH, UPPER_TIERS } from '../data/upperSlab';
+import { OUTING_DAYS } from '../data/companionAsks';
 import { discipleCap, DISCIPLE_MAX_REALM, DUTIES, HALLS, hallCap, MAX_GROUNDS, MAX_HALL_LEVEL, REPUTATION_TIERS } from '../data/ownSect';
 import { BODY_SLOTS_MAX, FUSE_GRADE, PHYSIQUE_STAGE_NAMES, PHYSIQUE_TOP } from '../data/physiques';
 import { PHYSIQUE_RANKS, physiquesOfRank } from '../data/physiqueRanks';
@@ -974,6 +975,13 @@ export function WorldGuide() {
           The wandering cultivators can be met on the road, in their encounters, or walking the regions. Gifts they treasure and
           time together raise their affinity; a friend trades with you, and at the end of courting comes the Dao vow. With a Dao
           companion you can dual cultivate, and at your tribulation they take the bolt that would break you.
+        </p>
+        <p>
+          Now and then your Dao companion or a close friend asks something of you: a few of something they love, a beast
+          that troubles them put down, or a meeting somewhere you know. Answer within the days given for affinity, and bond
+          if it is your companion; say no or let it lapse and they cool a little. With a Dao companion you can set out
+          together for {OUTING_DAYS} days to a region you have been to, and come home with its goods, a deeper bond, and
+          sometimes a moment between you; dual cultivation waits while you are away.
         </p>
       </PageSection>
 

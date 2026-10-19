@@ -42,6 +42,16 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 58 -> 59: your companions ask things of you, and you take to the road together. Nobody had.
+  58: (raw) => {
+    if (raw.companions) {
+      raw.companions.ask ??= null;
+      raw.companions.askDay ??= -1;
+      raw.companions.outing ??= null;
+      raw.companions.outingDoneDay ??= -1;
+    }
+    return raw;
+  },
   // 57 -> 58: a banquet for the sect, and a sect can be disbanded. Neither had happened.
   57: (raw) => {
     if (raw.ownSect) {

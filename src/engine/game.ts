@@ -34,6 +34,7 @@ import { promoteDisciple } from './systems/lineage';
 import { pickBonusFriend } from './systems/friendship';
 import { chooseDomainDao } from './systems/domain';
 import { challengeUpper, tickUpperSlab, type UpperOutcome } from './systems/upperSlab';
+import { answerAsk, declineAsk, startOuting, tickCompanionAsks } from './systems/companionAsks';
 import { attemptSoulTrial, mendSoul, nurtureBlocker, setBodyMethod, setSoulMethod, tickSoul } from './systems/soul';
 import { attemptTrial as attemptSupremeTrialStep, beltSupremeArt, type TrialResult } from './systems/supreme';
 import { eatUntilFull, equipItem, readManual, rememberGear, sellItem, setTalismanSlot, unequipSlot, useItem, wearPathGear } from './systems/inventory';
@@ -327,6 +328,7 @@ export class Game implements GameContext {
     tickResistance(this);
     tickStele(this);
     tickUpperSlab(this);
+    tickCompanionAsks(this);
     tickVeins(this);
     tickTravel(this);
     tickGu(this);
@@ -1607,6 +1609,25 @@ export class Game implements GameContext {
     const r = takeTerms(this, sectId, term, Date.now());
     this.commit();
     return r;
+  }
+
+  /** Answer what your companion or a friend asked (systems/companionAsks.ts). */
+  answerCompanionAsk(): string | null {
+    const r = answerAsk(this);
+    this.commit();
+    return r;
+  }
+
+  declineCompanionAsk(): void {
+    declineAsk(this);
+    this.commit();
+  }
+
+  /** Set out with your Dao companion for a region you know (systems/companionAsks.ts). */
+  startOuting(regionId: string): boolean {
+    const ok = startOuting(this, regionId);
+    this.commit();
+    return ok;
   }
 
   /** Challenge a name above yours on the Upper Slab (systems/upperSlab.ts). */

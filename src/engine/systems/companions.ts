@@ -307,7 +307,8 @@ export function setDualCultivation(g: GameContext, on: boolean): void {
 }
 
 export function isDualCultivating(state: GameState): boolean {
-  return !!state.companions.partner && state.companions.dualCultivation && state.action?.type === 'meditate';
+  // Away on the road together, there is no mat to share (systems/companionAsks.ts, outings).
+  return !!state.companions.partner && state.companions.dualCultivation && state.action?.type === 'meditate' && !state.companions.outing;
 }
 
 /** +5 when either element generates the other, −5 when either overcomes the other. */
