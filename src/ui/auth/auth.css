@@ -1,5 +1,6 @@
 .auth {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: 24px 16px;
@@ -598,14 +599,14 @@
   border-radius: inherit;
   background: var(--jade);
 }
-.slot.realm-0 .slot-rail > span { background: #b08d57; }
+.slot.realm-0 .slot-rail > span { background: var(--border-strong); }
 .slot.realm-1 .slot-rail > span { background: var(--jade); }
 .slot.realm-2 .slot-rail > span { background: var(--azure); }
 .slot.realm-3 .slot-rail > span { background: var(--gold); }
 .slot.realm-4 .slot-rail > span { background: var(--violet); }
 .slot.realm-5 .slot-rail > span { background: var(--crimson); }
 .slot.realm-6 .slot-rail > span,
-.slot.realm-7 .slot-rail > span { background: #e8e2cf; }
+.slot.realm-7 .slot-rail > span { background: var(--text); }
 
 .slot-facts {
   margin: 0;
@@ -718,10 +719,13 @@
   overflow: hidden;
 }
 .strength-fill {
+  width: 100%;
   height: 100%;
   border-radius: 2px;
   background: currentColor;
-  transition: width 160ms ease-out;
+  /* Grown by scale, not width: a width change lays the form out again on every frame. */
+  transform-origin: left center;
+  transition: transform 160ms ease-out;
 }
 @media (prefers-reduced-motion: reduce) {
   .strength-fill { transition: none; }

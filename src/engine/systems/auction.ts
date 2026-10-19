@@ -34,11 +34,9 @@ import { noteMissed } from './seclusion';
  * wherever you are, and the board still settles without you, but bidding means being there.
  */
 export function auctionBlocker(state: GameState): string | null {
-  const away = tradeBlocker(state, 'auction');
-  if (away) return away;
   const town = state.auction.townId;
   if (town && here(state)?.id !== town) return `This board is called in ${SETTLEMENT_BY_ID[town]?.name ?? 'another town'}.`;
-  return null;
+  return tradeBlocker(state, 'auction');
 }
 
 /**

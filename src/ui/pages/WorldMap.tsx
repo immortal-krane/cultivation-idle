@@ -120,7 +120,7 @@ export function WorldMap({
           })}
 
           {/* The gate road, running off the edge of this map onto the other. */}
-          {gate && <path d={`M${gate.x},${gate.y} Q${gate.x + 60},${gate.y + 40} ${gate.x + 110},${MAP_HEIGHT}`} className="wm-road gate" />}
+          {gate && onLayer && <path d={`M${gate.x},${gate.y} Q${gate.x + 60},${gate.y + 40} ${gate.x + 110},${MAP_HEIGHT}`} className="wm-road gate" />}
         </svg>
 
         {/* Mist drifting slowly over the land, and the painting's edges darkening into the silk as

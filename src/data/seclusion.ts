@@ -171,14 +171,6 @@ export const EARLY_EXIT_DAO_HEART = 8;
 /** Seclusion is only available once your foundation can survive being left alone. */
 export const SECLUSION_REALM_REQ = 1;
 
-/**
- * A term longer than the years you have left will kill you in the cave. The game refuses rather
- * than letting a player sleepwalk into it.
- */
-export function yearsOf(days: number): number {
-  return days / 365;
-}
-
 // ── Facing the Wall (面壁思过) ────────────────────────────────────────────────────────────────
 //
 // A term of its own behind the sealed door: not to cultivate but to sit before a bare wall until

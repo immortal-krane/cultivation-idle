@@ -4,7 +4,9 @@ import { ITEMS } from '../data/items';
 import { REGION_MAP_BY_ID } from '../data/map';
 import { marketStock, SETTLEMENTS } from '../data/settlements';
 import { UPPER_GATE, UPPER_LOOK, UPPER_MAP, UPPER_OPENS, UPPER_POS } from '../data/upperMap';
+import { SKILL_ACTIONS, SKILLS } from '../data/skills';
 import { Game } from './game';
+import { completeAction } from './systems/skills';
 import { createInitialState } from './state';
 import { inPersonBlocker } from './systems/cultivation';
 import { roadDaysTo, travelBlocker, travelTo } from './systems/map';
@@ -33,8 +35,7 @@ function game(realm: number, regionId: string): Game {
 describe('the upper map', () => {
   it('holds every late hunting ground, drawn and coloured', () => {
     const upperIds = new Set(UPPER_MAP.map((r) => r.id));
-    for (const r of REGIONS.filter((x) => !REGION_MAP_BY_ID[x.id] || upperIds.has(x.id))) {
-      if (!upperIds.has(r.id)) continue;
+    for (const r of UPPER_MAP) {
       expect(UPPER_POS[r.id], r.id).toBeDefined();
       expect(UPPER_LOOK[r.id], r.id).toBeDefined();
     }
@@ -90,6 +91,19 @@ describe('the upper map', () => {
     const upper = SETTLEMENTS.filter((t) => UPPER_POS[t.regionId]);
     expect(upper.length).toBeGreaterThanOrEqual(3);
     for (const t of upper) for (const e of marketStock(t)) expect(rare, `${t.name} sells ${e.itemId}`).not.toContain(e.itemId);
+  });
+});
+
+describe('what a region yields', () => {
+  it('gathering there turns up its native goods now and then, in either world', () => {
+    for (const regionId of ['emberWastes', 'jadeCourt']) {
+      const g = game(regionId === 'jadeCourt' ? 12 : 3, regionId);
+      const native = REGION_MAP_BY_ID[regionId].natives[0].itemId;
+      const before = g.state.bank[native] ?? 0;
+      const def = Object.values(SKILL_ACTIONS).find((a) => SKILLS[a.skill].kind === 'gathering' && a.inputs.length === 0 && !a.realmReq)!;
+      for (let i = 0; i < 300; i++) completeAction(g, def);
+      expect(g.state.bank[native] ?? 0, `${regionId} gave no ${native}`).toBeGreaterThan(before);
+    }
   });
 });
 

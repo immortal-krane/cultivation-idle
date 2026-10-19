@@ -8,7 +8,6 @@ import {
   PURSE_REFILL_PER_DAY,
   SETBACK_FRACTION,
   STAKE_BY_ID,
-  steleTier,
   wagerFor,
   type StakeKind,
 } from '../../data/stele';
@@ -116,10 +115,6 @@ export function stele(state: GameState): SteleEntry[] {
 
 export function playerRank(state: GameState): number {
   return steleOrder(state).indexOf('you') + 1;
-}
-
-export function playerTier(state: GameState): string {
-  return steleTier(playerRank(state)).name;
 }
 
 // ── A rival's purse and readiness ───────────────────────────────────

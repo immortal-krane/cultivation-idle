@@ -2,7 +2,6 @@ import { MONSTERS, REGIONS } from '../../data/combat';
 import { feedDaos } from './dao';
 import { ambushChance, daysText, neighboursOf, REGION_MAP_BY_ID, roadDays, roadSupplies, HUNT_KILLS_PER_MINUTE, TELEPORT_KILLS_PER_ROAD, TELEPORT_MIN, type RegionMapDef } from '../../data/map';
 import { realmTitle } from '../../data/realms';
-import { SECT_BY_ID } from '../../data/sects';
 import { DAY_REAL_SEC } from '../../data/time';
 import { currentRegion, currentRegionId, isTravelling, regionName } from './place';
 import { chance } from '../rng';
@@ -197,12 +196,6 @@ export function regionGatherBonus(ctx: GameContext): void {
   const pick = region.natives[Math.floor(s.rng.seed % region.natives.length)] ?? region.natives[0];
   if (!pick) return;
   addItem(s, pick.itemId, pick.qty);
-}
-
-/** The sect whose ground you are standing on, for flavour and for who you meet. */
-export function regionHolder(state: GameState): string | null {
-  const held = currentRegion(state).heldBy;
-  return held ? (SECT_BY_ID[held]?.name ?? null) : null;
 }
 
 /** Only the monsters native to where you stand. The map decides what you can hunt. */

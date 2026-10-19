@@ -1,4 +1,4 @@
-import { DAOS, DAO_LEVEL_NAMES, type DaoId } from '../../data/daos';
+import { DAOS, type DaoId } from '../../data/daos';
 import type { Modifier } from '../../data/types';
 import type { GameContext, GameState } from '../state';
 import { daoLevel, highestDaoId } from './dao';
@@ -45,11 +45,6 @@ export function domainFor(state: GameState): DomainDef | null {
     suppressPct: 10 + level * 3,
     shredPct: 10 + level * 2,
   };
-}
-
-/** What the domain is called at this level, for the page. */
-export function domainLevelName(level: number): string {
-  return DAO_LEVEL_NAMES[level] ?? '';
 }
 
 /**

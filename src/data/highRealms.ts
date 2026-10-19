@@ -398,11 +398,6 @@ export function highRealmRegions(): RegionDef[] {
   }));
 }
 
-/** The lowest rank each high region belongs to, for pages that sort or fold by how far off it is. */
-export function highRegionFloor(): Record<string, number> {
-  return Object.fromEntries(REGIONS_HIGH.map((r) => [r.id, r.realms[0]]));
-}
-
 /**
  * The parts of every high monster as items, priced by the rank they come from, as a kill's spirit
  * stones are. A boss's part is worth three of an ordinary one.

@@ -78,6 +78,20 @@ describe('an invasion', () => {
     expect(g.state.spiritStones).toBeGreaterThan(before);
   });
 
+  it('a defence begun before going away is judged by when it would have ended, not by the hour you return', () => {
+    const g = game(17);
+    g.state.player.stage = 9;
+    const now = Date.now();
+    besiege(g, now);
+    g.state.player.hp = playerStats(g.state, g.mods()).maxHp;
+    expect(defendTown(g)).toBe(true);
+    g.state.lastUpdate = now;
+    // Back four hours later, after the siege would have ended: the fight held the gate long before.
+    g.catchUp(now + (INVASION_LASTS_H + 1) * H);
+    expect(g.state.invasion.repelled).toBe(1);
+    expect(g.state.invasion.lost).toBe(0);
+  });
+
   it('left alone: the town falls, its doors shut, and it is retaken in time', () => {
     const g = game();
     besiege(g, 10 * H);

@@ -81,7 +81,7 @@ export function awayStory(f: AwayFacts): string[] {
       a.type === 'combat'
         ? `You hunted ${foe ? `the ${foe}` : 'the wilds'}`
         : a.type === 'invasion'
-          ? 'You held the gate against the invaders'
+          ? 'You went out to meet the invaders'
           : `You fought through ${foe ? `the ${foe}` : 'the dungeon'}`;
     out.push(
       f.kills > 0

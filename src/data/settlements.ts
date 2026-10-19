@@ -1,5 +1,4 @@
 import { ITEMS, ITEM_LIST } from './items';
-import { REGION_MAP_BY_ID } from './map';
 import { SKILL_ACTIONS } from './skills';
 import type { Modifier } from './types';
 
@@ -360,9 +359,4 @@ export function teaList(settlement: SettlementDef): TeaDef[] {
 /** Every region that has somebody living in it, for the travel page to say so. */
 export function settlementOf(regionId: string): SettlementDef | null {
   return SETTLEMENT_BY_REGION[regionId] ?? null;
-}
-
-/** Sanity for the content tests: a settlement must stand somewhere that exists. */
-export function settlementRegionsExist(): boolean {
-  return SETTLEMENTS.every((s) => !!REGION_MAP_BY_ID[s.regionId]);
 }

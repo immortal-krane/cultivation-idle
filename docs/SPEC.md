@@ -4261,6 +4261,31 @@ then, and the eight gates. Thirteen realms had nothing to do here.
   and the button could not be watched together), on the Cultivation and Meridians pages.
 - Save version 43.
 
+### A review pass with the tools (2026-10-18)
+
+The owner asked for the code review, the security review, the ponytail audits and the design skills
+to be run over the game.
+
+- **Fixed (code review)**: a defence begun before closing the game was judged by the real clock on
+  return, so the town fell though the fight would have held it; the catch-up now keeps a replayed
+  clock (`Game.replayClock`) that invasions read. The leader's spoils roll through `rollLoot`, so luck
+  and loot chance count. The World page turns to the map you arrive on. The gate road is drawn only
+  once the Upper Lands are open. The auction says which hall holds the board before saying a town has
+  none. The welcome-back card no longer claims a gate was held.
+- **Fixed (found by the dead-code scan)**: `regionGatherBonus` was never called, so no region, mortal
+  or upper, ever gave the native goods its card promised. Gathering now turns them up now and then.
+- **Security**: no new surface; the saves' row level security, the timestamp trigger, the play stats
+  grant, the keys and the import path were checked and need nothing.
+- **Design (impeccable, redesign audit)**: the password meter grows by scale, the rare-drop burst
+  eases out instead of bouncing, three raw colours became tokens, full-height screens use the
+  dynamic viewport (`100dvh`) behind a `100vh` fallback, the page description lost its em dash, and
+  links to the game carry a preview card (Open Graph).
+- **Cleanup (ponytail-audit, safe-refactor)**: eighteen helpers nothing called were removed with
+  their imports. Kept on purpose: the auctioneer's lines and the strangers' line (text, unwired),
+  the art lookups (for art to come), unused tuning numbers, and `rollAuctionAmbush`, which shows the
+  auction's "unwanted attention" is promised on the page but never happens. That needs a design.
+- **ponytail-debt**: no `ponytail:` markers, and no TODO, FIXME or HACK anywhere.
+
 ### The World (2026-10-18)
 
 The owner's choices: the Upper World on a second map by tab, invasions fought as waves on the Combat

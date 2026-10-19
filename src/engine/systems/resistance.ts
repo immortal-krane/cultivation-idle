@@ -1,6 +1,5 @@
 import { ITEMS } from '../../data/items';
 import {
-  potency,
   PURGE_CULTIVATION_LOSS_PCT,
   PURGE_PURITY_COST,
   purgeCost,
@@ -18,10 +17,6 @@ function dayIndex(state: GameState): number {
 
 export function resistanceOf(state: GameState, itemId: string): number {
   return state.resistance.byPill[itemId] ?? 0;
-}
-
-export function pillPotency(state: GameState, itemId: string): number {
-  return potency(resistanceOf(state, itemId));
 }
 
 /** Every pill your body currently has an opinion about, worst first. */

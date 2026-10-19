@@ -176,6 +176,12 @@ export class Game implements GameContext {
   state: GameState;
   readonly storageKey: string;
   offlineSummary: OfflineSummary | null = null;
+  /**
+   * The wall clock as the catch-up replays it: set while time away is simulated, null otherwise.
+   * Systems that run on real hours (invasions) read it, so a fight begun before closing the game is
+   * judged by when it would have ended, not by the hour you came back.
+   */
+  private replayClock: number | null = null;
   tribulationReport: TribulationReport | null = null;
   /**
    * The last few blows of the fight, newest last, each stamped with when it landed, for the battle
@@ -310,7 +316,7 @@ export class Game implements GameContext {
     tickSect(this);
     tickOwnSect(this, s.lastUpdate);
     tickAuction(this);
-    tickInvasion(this);
+    tickInvasion(this, this.replayClock ?? Date.now());
     tickSeclusion(this);
     tickLineage(this);
     tickResistance(this);
@@ -327,6 +333,7 @@ export class Game implements GameContext {
     else if (s.action?.type === 'nurtureSoul') tickSoul(this, dt);
     else if (s.action?.type === 'refineDantian') tickRefining(this, dt);
     s.playSec += dt;
+    if (this.replayClock !== null) this.replayClock += dt * 1000;
   }
 
   simulate(seconds: number, stepSec: number, offline = false): void {
@@ -397,7 +404,12 @@ export class Game implements GameContext {
       logId: s.log.reduce((m, e) => Math.max(m, e.id), 0),
     };
 
-    this.simulate(simulated, OFFLINE_STEP_SEC, true);
+    this.replayClock = now - simulated * 1000;
+    try {
+      this.simulate(simulated, OFFLINE_STEP_SEC, true);
+    } finally {
+      this.replayClock = null;
+    }
 
     const items: Record<string, number> = {};
     for (const id of new Set([...Object.keys(before.bank), ...Object.keys(s.bank)])) {

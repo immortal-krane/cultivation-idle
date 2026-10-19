@@ -47,7 +47,6 @@ export const PUPPETS: PuppetDef[] = [
   { id: 'heavenSplitting', name: 'Heaven-Splitting Colossus', icon: '🗿', kind: 'combat', modifiers: [{ key: 'attackPct', value: 16 }, { key: 'maxHpPct', value: 12 }, { key: 'critChancePct', value: 3 }], combatPower: 1.6, sellPrice: 900000, description: 'Built from a stone that once mended the sky. It is not gentle with anything else.' },
 ];
 
-export const PUPPET_BY_ID: Record<string, PuppetDef> = Object.fromEntries(PUPPETS.map((p) => [p.id, p]));
 export const puppetItemId = (id: string) => `puppet_${id}`;
 export const PUPPET_BY_ITEM: Record<string, PuppetDef> = Object.fromEntries(PUPPETS.map((p) => [puppetItemId(p.id), p]));
 

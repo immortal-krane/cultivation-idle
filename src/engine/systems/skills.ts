@@ -9,6 +9,7 @@ import { chance } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
 import { comprehensionFromXp, levelFromXp } from '../xp';
 import type { DaoId } from '../../data/daos';
+import { regionGatherBonus } from './map';
 import { feedDaos } from './dao';
 import { addItem, haveForCost, payCost } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
@@ -143,6 +144,9 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
     if (out.chance !== undefined) g.log(`Rare find: ${ITEMS[itemId].name}!`, 'loot');
     addStat(s, `made_${itemId}`, qty);
   }
+  // Now and then the ground gives up what only grows where you are standing (data/map.ts natives).
+  // The map promised this on every region's card and nothing ever paid it out.
+  if (kind === 'gathering' && !ruined) regionGatherBonus(g);
 
   addStat(s, 'skillActions');
   const daos = SKILL_DAOS[def.skill];

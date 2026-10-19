@@ -46,6 +46,14 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
   const upperOpen = s.player.realm >= UPPER_OPENS || UPPER_MAP.some((r) => s.map.visited.includes(r.id));
   const where0 = s.map.travellingTo ?? currentRegionId(s);
   const [layer, setLayer] = useState<'mortal' | 'upper'>(upperOpen && isUpper(where0) ? 'upper' : 'mortal');
+  // Arriving on, or stepping off an array onto, the other map turns the page to it (adjusted while
+  // rendering, as React advises for state that follows a changing value).
+  const whereLayer = upperOpen && isUpper(where0) ? 'upper' : 'mortal';
+  const [seenLayer, setSeenLayer] = useState(whereLayer);
+  if (seenLayer !== whereLayer) {
+    setSeenLayer(whereLayer);
+    setLayer(whereLayer);
+  }
   const upperHere = isUpper(currentRegionId(s));
   // A storm overhead (a tribulation faced in person) is met in the walk; with walking switched off
   // there is nowhere to meet it, so it strikes out in full.

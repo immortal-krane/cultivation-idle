@@ -534,7 +534,7 @@ function spawn(g: GameContext, monsterId: string): void {
   Object.assign(c, newCombatState(monsterId), keep);
 }
 
-function rollLoot(g: GameContext, loot: LootEntry[], source: string): void {
+export function rollLoot(g: GameContext, loot: LootEntry[], source: string): void {
   const s = g.state;
   const mods = g.mods();
   const luckMult = luckChanceMult(effectiveLuck(s, mods));

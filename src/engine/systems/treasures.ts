@@ -1,4 +1,4 @@
-import { ELEMENT_INFO, GENERATES, OVERCOMES, VARIANT_BASE } from '../../data/roots';
+import { GENERATES, OVERCOMES, VARIANT_BASE } from '../../data/roots';
 import {
   DEVOURS_PER_RANK,
   DEVOUR_POTENCY_STEP,
@@ -372,9 +372,4 @@ export function refineNascent(ctx: GameContext, element: Element): boolean {
   for (const i of recipe.inputs) payCost(s, i.itemId, i.qty);
   grantTreasure(ctx, `nascent_${element}`, s.lastUpdate);
   return true;
-}
-
-/** Flavour used on the Ranking page. */
-export function elementName(el: Element): string {
-  return ELEMENT_INFO[el].name;
 }

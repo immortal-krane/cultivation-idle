@@ -15,10 +15,6 @@ import { playerDuelStats, type DuelStats } from './rivals';
 export const TRIAL_RETRY_MS = 60 * 60 * 1000;
 const GUARDIAN_SEC = 300;
 
-export function supremeOf(state: GameState, id: string): { stage: number; mastery: number } | null {
-  return state.supreme.owned[id] ?? null;
-}
-
 /** The art you hold in the slot, with its stage, or null. */
 export function beltedSupreme(state: GameState): { def: SupremeArtDef; stage: number } | null {
   const id = state.supreme.belted;

@@ -336,8 +336,3 @@ export function seclusionMultiplier(state: GameState): number {
   const term = currentTerm(state);
   return term ? termMultiplier(term, state.seclusion.focus) : 1;
 }
-
-/** How much of your life a term will cost, for the page. */
-export function termYears(term: SeclusionTermDef): number {
-  return term.days / 365;
-}

@@ -39,8 +39,3 @@ export function anElderOf(rng: RngState, sectId: string): ElderDef | null {
   const list = eldersOf(sectId).filter((e) => e.role === 'elder');
   return list.length ? list[randInt(rng, 0, list.length - 1)] : null;
 }
-
-/** How they are named in a sentence: "Elder Qiu Lan"; a head by their name alone. */
-export function elderName(e: ElderDef): string {
-  return e.role === 'head' ? e.name : `Elder ${e.name}`;
-}

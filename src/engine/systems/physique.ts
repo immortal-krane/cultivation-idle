@@ -2,7 +2,6 @@ import { ITEMS } from '../../data/items';
 import { feedDaos } from './dao';
 import {
   ACQUIRED_BY_ID,
-  ALL_PHYSIQUES,
   bodySlots,
   FUSE_GRADE,
   FUSED_BY_ID,
@@ -60,11 +59,6 @@ export function affinity(state: GameState, def: AcquiredPhysiqueDef): number {
 /** Whether you know how to forge a body: a scroll for a found method, your root for an element body. */
 export function knowsMethod(state: GameState, def: AcquiredPhysiqueDef): boolean {
   return def.element ? affinity(state, def) > 0 : state.physique.learned.includes(def.id);
-}
-
-/** Every body you could begin, in the order the page lists them. */
-export function knownBodies(state: GameState): AcquiredPhysiqueDef[] {
-  return ALL_PHYSIQUES.filter((d) => knowsMethod(state, d));
 }
 
 /** Why an element body is closed to you, or through what it is open. For the page. */

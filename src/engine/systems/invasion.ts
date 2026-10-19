@@ -9,15 +9,13 @@ import {
   invasionPurse,
   type InvasionKind,
 } from '../../data/invasions';
-import { ITEMS } from '../../data/items';
 import { REGION_MAP_BY_ID } from '../../data/map';
 import { MONSTERS } from '../../data/combat';
 import { SETTLEMENT_BY_ID, SETTLEMENTS } from '../../data/settlements';
 import { nextFloat, randInt } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
 import { playerStats } from '../stats';
-import { newCombatState } from './combat';
-import { addItem } from './inventory';
+import { newCombatState, rollLoot } from './combat';
 import { regionName } from './place';
 
 // Invasions (data/invasions.ts): a town besieged now and then, held by fighting its line of
@@ -140,22 +138,18 @@ export function invasionHeld(g: GameContext): void {
   if (!a) return;
   const purse = invasionPurse(a.force);
   s.spiritStones += purse;
-  // The leader's own spoils, twice over: the town's thanks are mostly what it carried.
+  // The leader's own spoils, twice over and half again as likely: the town's thanks are mostly what
+  // it carried. Rolled as every kill is, so luck and loot chance count here too.
   const leader = MONSTERS[a.force[a.force.length - 1]];
-  const got: string[] = [];
-  for (let i = 0; i < 2 && leader; i++) {
-    for (const l of leader.loot) {
-      if (nextFloat(s.rng) >= Math.min(1, l.chance * 1.5)) continue;
-      const qty = randInt(s.rng, l.min, l.max);
-      addItem(s, l.itemId, qty);
-      got.push(`${qty > 1 ? `${qty}× ` : ''}${ITEMS[l.itemId]?.name ?? l.itemId}`);
-    }
+  if (leader) {
+    const richer = leader.loot.map((l) => ({ ...l, chance: Math.min(1, l.chance * 1.5) }));
+    for (let i = 0; i < 2; i++) rollLoot(g, richer, leader.name);
   }
   inv.repelled++;
   addStat(s, 'invasionsRepelled');
   inv.active = null;
   g.log(
-    `${INVASION_KINDS[a.kind].icon} ${fill(INVASION_KINDS[a.kind].held, a.townId)} The town pays ${purse.toLocaleString()} spirit stones${got.length ? `, and you take ${got.join(', ')}` : ''}.`,
+    `${INVASION_KINDS[a.kind].icon} ${fill(INVASION_KINDS[a.kind].held, a.townId)} The town pays ${purse.toLocaleString()} spirit stones, and the leader’s spoils are yours.`,
     'success',
   );
   s.action = { type: 'meditate' };

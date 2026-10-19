@@ -3,9 +3,7 @@ import {
   marketPays,
   marketStock,
   restaurantMenu,
-  TEAS,
   teaList,
-  TIERS,
   type VenueKind,
 } from '../../data/settlements';
 import type { GameContext, GameState } from '../state';
@@ -244,12 +242,3 @@ export function drinkTea(g: GameContext, teaId: string): boolean {
 }
 
 // ── For the pages that need to talk about all of this ────
-
-/** The price a market here would ask, for the storage ring to show what a stack is worth. */
-export function tierOf(state: GameState) {
-  const town = here(state);
-  return town ? TIERS[town.tier] : null;
-}
-
-/** Every tea in the game, for the codex and the tests. */
-export const ALL_TEAS = TEAS;

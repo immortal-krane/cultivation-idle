@@ -19,7 +19,6 @@ import {
   WINS_FOR_PEACE,
 } from '../../data/diplomacy';
 import { ITEMS } from '../../data/items';
-import { REGION_MAP } from '../../data/map';
 import { raidPower, reputationTier } from '../../data/ownSect';
 import { eldersOf } from '../../data/sectElders';
 import { SECT_BY_ID, SECTS, type SectDef } from '../../data/sects';
@@ -64,11 +63,6 @@ export function allies(state: GameState): SectDef[] {
 
 export function enemies(state: GameState): SectDef[] {
   return SECTS.filter((s) => relationOf(state, s.id).pact === 'war');
-}
-
-/** The region an old sect holds, where its hall stands and an envoy goes. */
-export function sectHome(sectId: string): string | null {
-  return REGION_MAP.find((r) => r.heldBy === sectId)?.id ?? null;
 }
 
 /** What your allies add to the gate when somebody else raids it. */

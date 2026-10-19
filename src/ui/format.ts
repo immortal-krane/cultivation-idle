@@ -22,11 +22,6 @@ export function pct(n: number, digits = 0): string {
   return `${(n * 100).toFixed(digits)}%`;
 }
 
-export function signedPct(n: number): string {
-  const r = Math.round(n * 10) / 10;
-  return `${r >= 0 ? '+' : ''}${r}%`;
-}
-
 /** An estimate, said as one: "about 4 min", not a countdown to the second that pretends to be exact. */
 export function about(sec: number): string {
   if (sec < 60) return 'under a minute';

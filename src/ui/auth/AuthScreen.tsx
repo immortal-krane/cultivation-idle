@@ -356,7 +356,7 @@ function StrengthMeter({ verdict }: { verdict: ReturnType<typeof judgePassword> 
   return (
     <div className="col strength" style={{ gap: 4 }}>
       <div className="strength-track" aria-hidden="true">
-        <div className={`strength-fill ${tone}`} style={{ width: `${(verdict.score / 4) * 100}%` }} />
+        <div className={`strength-fill ${tone}`} style={{ transform: `scaleX(${verdict.score / 4})` }} />
       </div>
       <span className={`${tone} text-xs`} role="status">
         {verdict.strength[0].toUpperCase()}{verdict.strength.slice(1)}

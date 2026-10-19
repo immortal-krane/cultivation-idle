@@ -14,11 +14,6 @@ export function useDetail(): DetailLevel {
   return useSettings().detail;
 }
 
-/** Pick the version of something written for the reader's level. */
-export function byDetail<T>(level: DetailLevel, simple: T, standard: T, full: T): T {
-  return level === 1 ? simple : level === 2 ? standard : full;
-}
-
 /**
  * Keep `data-detail` on <html> in step with the setting.
  *
