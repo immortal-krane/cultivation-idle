@@ -42,6 +42,14 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 57 -> 58: a banquet for the sect, and a sect can be disbanded. Neither had happened.
+  57: (raw) => {
+    if (raw.ownSect) {
+      raw.ownSect.banquetDay ??= -1;
+      raw.ownSect.disbandedDay ??= -1;
+    }
+    return raw;
+  },
   // 56 -> 57: the slab pays for a place and remembers a First Name held; the Upper Slab, not yet open.
   56: (raw) => {
     if (raw.stele) {

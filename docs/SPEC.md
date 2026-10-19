@@ -4261,6 +4261,22 @@ then, and the eight gates. Thirteen realms had nothing to do here.
   and the button could not be watched together), on the Cultivation and Meridians pages.
 - Save version 43.
 
+### Players' asks: banquets, disbanding, and the puppets in the ring (2026-10-19)
+
+- **Banquets** (XjoeCZ: loyalty rose too slowly against a failed vein assault, "spending money
+  for sect banquets"). Loyalty already drifts up 0.6 a day while the sect's name stands or your
+  karma is good (`loyaltyRises`, now said on the Disciples tab), and down 0.4 otherwise. A banquet
+  adds 10 to everyone at home, once in ten days, for two kills' worth at your realm per disciple,
+  ten at the least (`holdBanquet`, `banquetCost`).
+- **Disbanding** (El; the owner chose the price earlier: the halls lost and a season's wait). From
+  the Halls tab, confirmed: what the sect has waiting is collected, the halls, grounds and
+  disciples are lost, a held vein goes back to its sect, pacts and wars end but the old sects keep
+  their regard, and `DISBAND_WAIT_DAYS` (90) must pass before founding again
+  (`ownSect.disbandedDay`).
+- **Puppets in the Storage Ring** (XjoeCZ could not find his). Puppets and eggs had no filter and
+  showed only under All; both have one now. An installed puppet leaves the ring for the workshop.
+- Save version 58.
+
 ### Peace terms, and the My Sect guide (2026-10-19)
 
 - **Peace terms** (XjoeCZ asked to destroy a sect and absorb part of it; the owner chose terms).

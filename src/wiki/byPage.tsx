@@ -920,7 +920,9 @@ export function WorldGuide() {
           to your aid when you are raided), or go to war and win it in strikes until they sue for peace. Then you name the
           terms: their tribute in stones, two of their disciples (grudging at first), or one of the spirit veins they hold.
           A loyal disciple (loyalty 80) can be taken as your own personal disciple, and a newcomer sent home in their first
-          week costs nobody loyalty.
+          week costs nobody loyalty. Loyalty rises a little each day while your sect&rsquo;s name stands, and a banquet buys
+          more for everyone at home, once in ten days. A sect can be disbanded from the Halls tab: the halls, grounds and
+          disciples are lost, and a season must pass before you found another.
         </p>
         <Scroll label="Sect halls">
           <table>

@@ -13,6 +13,11 @@ import {
   groundsCost,
   hallCap,
   MAX_GROUNDS,
+  BANQUET_EVERY_DAYS,
+  BANQUET_LOYALTY,
+  DISBAND_WAIT_DAYS,
+  LOYALTY_DRIFT_DOWN,
+  LOYALTY_DRIFT_UP,
   sectBand,
   raidPower,
   RAID_SWING,
@@ -31,8 +36,11 @@ import { errandChoices, requestView, traitOf } from '../../engine/systems/sectLi
 import { regionName } from '../../engine/systems/place';
 import { canTakeDisciples, PROMOTE_LOYALTY, promoteBlocker } from '../../engine/systems/lineage';
 import {
+  banquetBlocker,
+  banquetCost,
   foundBlocker,
   hallLevel,
+  loyaltyRises,
   hallUpgradeBlocker,
   isNewcomer,
   NEWCOMER_DAYS,
@@ -311,6 +319,22 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
         <>
           <Grounds />
           <Halls />
+          <section className="panel col mt-4">
+            <span className="faint text-xs">
+              Disbanding loses the halls, the grounds and every disciple, and a season ({DISBAND_WAIT_DAYS} days) must pass before you can found
+              another. What the sect has waiting is collected first.
+            </span>
+            <div className="row">
+              <ConfirmButton
+                className="small danger"
+                question={`Disband ${s.ownSect.name}? The halls, the grounds and every disciple are lost, and you cannot found another for ${DISBAND_WAIT_DAYS} days.`}
+                confirm="Disband it"
+                onConfirm={() => game.disbandSect()}
+              >
+                Disband the sect
+              </ConfirmButton>
+            </div>
+          </section>
         </>
       )}
       {tab === 'disciples' && <Disciples />}
@@ -484,6 +508,7 @@ function Disciples() {
   const list = s.ownSect.disciples;
   const day = Math.floor(s.time.worldSec / DAY_REAL_SEC);
 
+  const banquet = banquetBlocker(s);
   const gate = (
     <div className="row wrap" style={{ gridColumn: '1 / -1' }}>
       <label className="row">
@@ -496,6 +521,19 @@ function Disciples() {
           : 'The gate is closed. Nobody new comes up the mountain until you open it.'}
         {canTakeDisciples(s) && ` A disciple at loyalty ${PROMOTE_LOYALTY} can be taken as your own.`}
       </span>
+      {list.length > 0 && (
+        <div className="row wrap" style={{ flexBasis: '100%' }}>
+          <button className="small" disabled={!!banquet} title={banquet ?? undefined} onClick={() => game.holdBanquet()}>
+            Hold a banquet (💠 {fmt(banquetCost(s))})
+          </button>
+          <span className="faint text-xs">
+            +{BANQUET_LOYALTY} loyalty to everyone at home, once in {BANQUET_EVERY_DAYS} days.{' '}
+            {loyaltyRises(s)
+              ? `On its own, loyalty rises about ${LOYALTY_DRIFT_UP} a day while your sect's name stands.`
+              : `With no name yet and no good karma, loyalty falls about ${LOYALTY_DRIFT_DOWN} a day. Reputation or good deeds turn it.`}
+          </span>
+        </div>
+      )}
     </div>
   );
 

@@ -29,7 +29,7 @@ import { attemptAscent, chooseAscent, CORE_BODY } from './systems/ascent';
 import { buyTreasureLead, dropTreasureLead } from './systems/treasureLeads';
 import { attemptRefining, startRefining, tickRefining } from './systems/dantianRefining';
 import { defendTown, tickInvasion } from './systems/invasion';
-import { expandSectGrounds, setSectGate, takeTerms, type PeaceTerm } from './systems/ownSect';
+import { disbandSect, expandSectGrounds, holdBanquet, setSectGate, takeTerms, type PeaceTerm } from './systems/ownSect';
 import { promoteDisciple } from './systems/lineage';
 import { pickBonusFriend } from './systems/friendship';
 import { chooseDomainDao } from './systems/domain';
@@ -1586,6 +1586,20 @@ export class Game implements GameContext {
   setDiscipleDuty(uid: number, duty: Duty): void {
     setDuty(this, uid, duty);
     this.commit();
+  }
+
+  /** A banquet for your sect: stones for loyalty (systems/ownSect.ts). */
+  holdBanquet(): boolean {
+    const ok = holdBanquet(this);
+    this.commit();
+    return ok;
+  }
+
+  /** Disband your sect (systems/ownSect.ts). */
+  disbandSect(): boolean {
+    const ok = disbandSect(this);
+    this.commit();
+    return ok;
   }
 
   /** Name the terms of a beaten sect's peace (systems/ownSect.ts). */

@@ -4,8 +4,14 @@ import {
   DISCIPLE_SURNAMES,
   discipleCap,
   discipleOutput,
+  BANQUET_EVERY_DAYS,
+  BANQUET_KILLS_PER_DISCIPLE,
+  BANQUET_LOYALTY,
   discipleRealmCap,
+  DISBAND_WAIT_DAYS,
   groundsCost,
+  LOYALTY_DRIFT_DOWN,
+  LOYALTY_DRIFT_UP,
   hallCap,
   MAX_GROUNDS,
   sectBand,
@@ -41,7 +47,7 @@ import { SECT_BY_ID, type Alignment } from '../../data/sects';
 import type { Modifier, RootGrade } from '../../data/types';
 import { DAY_REAL_SEC } from '../../data/time';
 import { chance, nextFloat, randInt, weightedPick } from '../rng';
-import { addStat, type DiscipleState, type GameContext, type GameState, type IncomingRaid } from '../state';
+import { addStat, createInitialState, type DiscipleState, type GameContext, type GameState, type IncomingRaid } from '../state';
 import { addItem, haveForCost, payCost } from './inventory';
 import { stonesPerKill } from './map';
 import { inSeclusion, noteMissed } from './seclusion';
@@ -64,6 +70,8 @@ export function hallLevel(state: GameState, id: string): number {
 /** Why you cannot found a sect yet, or null when you can. */
 export function foundBlocker(state: GameState): string | null {
   if (state.ownSect.founded) return 'You already lead a sect.';
+  const since = state.ownSect.disbandedDay >= 0 ? dayIndex(state) - state.ownSect.disbandedDay : Infinity;
+  if (since < DISBAND_WAIT_DAYS) return `Your last sect is barely cold. ${DISBAND_WAIT_DAYS - since} more days before anyone would follow you again.`;
   if (state.player.realm < FOUND_REALM_REQ) {
     return 'Only a Nascent Soul cultivator can raise a sect that anyone will take seriously.';
   }
@@ -207,6 +215,66 @@ function newDisciple(ctx: GameContext, now: number): DiscipleState {
     duty: 'cultivating',
     joinedAt: now,
   };
+}
+
+// ── Loyalty, banquets and disbanding ───────────────────────────────────
+
+/** Whether loyalty rises on its own today: the sect's name has spread, or your karma is good. */
+export function loyaltyRises(state: GameState): boolean {
+  return reputationTier(state.ownSect.reputation).index * 3 + (state.player.karma ?? 0) / 40 > 0;
+}
+
+export function banquetCost(state: GameState): number {
+  const kills = Math.max(10, state.ownSect.disciples.length * BANQUET_KILLS_PER_DISCIPLE);
+  const raw = stonesPerKill(state.player.realm) * kills;
+  const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.max(1, raw))) - 2));
+  return Math.round(raw / p) * p;
+}
+
+export function banquetBlocker(state: GameState): string | null {
+  if (!state.ownSect.founded) return 'Found a sect first.';
+  if (!state.ownSect.disciples.length) return 'Nobody to feast.';
+  const since = state.ownSect.banquetDay >= 0 ? dayIndex(state) - state.ownSect.banquetDay : Infinity;
+  if (since < BANQUET_EVERY_DAYS) return `The last banquet was ${since} ${since === 1 ? 'day' : 'days'} ago. Again in ${BANQUET_EVERY_DAYS - since}.`;
+  if (state.spiritStones < banquetCost(state)) return 'Not enough spirit stones.';
+  return null;
+}
+
+/**
+ * A banquet in the main hall (XjoeCZ: loyalty rose too slowly against a failed assault): stones for
+ * loyalty, every disciple at home, once in ten days.
+ */
+export function holdBanquet(ctx: GameContext): boolean {
+  const s = ctx.state;
+  if (banquetBlocker(s)) return false;
+  s.spiritStones -= banquetCost(s);
+  s.ownSect.banquetDay = dayIndex(s);
+  for (const d of s.ownSect.disciples) if (!d.away) d.loyalty = Math.min(100, d.loyalty + BANQUET_LOYALTY);
+  sectLog(ctx, 'A banquet in the main hall: spirit wine, a roasted beast, and nobody asked to stand guard tonight.');
+  ctx.log(`🍶 A banquet for ${s.ownSect.name}: +${BANQUET_LOYALTY} loyalty to every disciple at home.`, 'success');
+  ctx.invalidate();
+  return true;
+}
+
+/**
+ * Disband your sect (El asked; the owner's price): what it had waiting is collected, the halls,
+ * grounds and disciples are lost, any vein you held goes back to its sect, and a season must pass
+ * before you can found another. The old sects remember how they regarded you.
+ */
+export function disbandSect(ctx: GameContext): boolean {
+  const s = ctx.state;
+  if (!s.ownSect.founded) return false;
+  const name = s.ownSect.name;
+  collectPending(ctx);
+  for (const v of VEINS) if (s.veins.held[v.id] === 'you') s.veins.held[v.id] = v.heldBy;
+  const relations = Object.fromEntries(
+    Object.entries(s.ownSect.relations).map(([id, r]) => [id, { ...r, pact: null, suing: false, wins: 0 }]),
+  );
+  const fresh = createInitialState(0, 0).ownSect;
+  s.ownSect = { ...fresh, nextDiscipleUid: s.ownSect.nextDiscipleUid, relations, disbandedDay: dayIndex(s) };
+  ctx.log(`🏚️ ${name} is disbanded. The halls stand empty, and the disciples go down the mountain.`, 'warning');
+  ctx.invalidate();
+  return true;
 }
 
 // ── Peace terms (XjoeCZ: destroy a sect and absorb part of it) ──────────
@@ -393,8 +461,7 @@ function runDay(ctx: GameContext, now: number, day: number, today = false): void
     if (d.realm >= ceiling) d.progress = Math.min(d.progress, 0.999);
 
     // Loyalty drifts toward how well the sect is doing, and your own karma.
-    const standing = reputationTier(sect.reputation).index * 3 + (s.player.karma ?? 0) / 40;
-    d.loyalty = Math.max(0, Math.min(100, d.loyalty + (standing > 0 ? 0.6 * (traitOf(d).warmth ?? 1) : -0.4)));
+    d.loyalty = Math.max(0, Math.min(100, d.loyalty + (loyaltyRises(s) ? LOYALTY_DRIFT_UP * (traitOf(d).warmth ?? 1) : -LOYALTY_DRIFT_DOWN)));
   }
 
   // A disciple with nothing left to be loyal to walks down the mountain.

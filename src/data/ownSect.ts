@@ -6,6 +6,17 @@ import type { ItemQty, Modifier, RootGrade } from './types';
 export const FOUND_REALM_REQ = 4; // Nascent Soul
 export const FOUND_COST = 50_000;
 
+/** A season (three months of thirty days) must pass after disbanding before you can found again. */
+export const DISBAND_WAIT_DAYS = 90;
+/** A banquet: loyalty to every disciple at home, once in this many in-game days. */
+export const BANQUET_LOYALTY = 10;
+export const BANQUET_EVERY_DAYS = 10;
+/** Its price: this many kills' worth at your realm for each disciple, and never less than ten. */
+export const BANQUET_KILLS_PER_DISCIPLE = 2;
+/** How loyalty drifts each day on its own: up while the sect's name stands or your karma is good. */
+export const LOYALTY_DRIFT_UP = 0.6;
+export const LOYALTY_DRIFT_DOWN = 0.4;
+
 export interface HallDef {
   id: string;
   name: string;
