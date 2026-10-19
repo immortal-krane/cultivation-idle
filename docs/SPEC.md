@@ -4286,6 +4286,24 @@ cleared the modifier cache once a day. Two things were wrong.
   - Over forty seeds, two still pass 45 minutes (46 and 53, three failures in a row); the median
     longest quiet stretch is 40 minutes. A Foundation pill still turns 27% into 57%.
 
+### The Dao Companion (2026-10-19)
+
+The owner's choices: their requests, and outings together. Once the vow was taken there was little
+to do together but gifts, an afternoon a day and dual cultivation (El: "more to do with the people
+you meet"). Save version 59. `data/companionAsks.ts`, `systems/companionAsks.ts`.
+
+- **Requests.** About one in-game day in seven (`ASK_CHANCE_PER_DAY` 0.15), when nobody is already
+  waiting, your Dao companion (twice as likely) or a close friend asks one of three things: a few of
+  something they love, five of a beast of your realm or one below put down (only the kills after
+  they asked count), or a meeting in a region you have been to. Six days to answer (`ASK_DAYS`):
+  answered, +10 affinity (a rival's relationship mends with it) and, from your companion, bond; a
+  meeting also gives insight. Refused or lapsed, -3 affinity.
+- **Outings.** With a Dao companion, six in-game days in a region you have been to and can survive
+  (`OUTING_DAYS`), then four at home before the next. You come home with the region's natives four
+  times over, 220 bond, and four times in ten a moment told in the chronicle. Dual cultivation waits
+  while you are away (`isDualCultivating`). The goods are small beside your own gathering; the bond
+  is the point.
+
 ### A chance below nothing (2026-10-19)
 
 The owner's screenshot: "Sneak past, -16%" on floor 21 of the Vault of the Jade Ledger. Sneaking

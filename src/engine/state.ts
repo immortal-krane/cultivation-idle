@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 58;
+export const SAVE_VERSION = 59;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -42,6 +42,27 @@ export interface CompanionsState {
   tradeDay: Record<string, number>;
   /** Close friends you chose to count first (MAX_FRIEND_BONUSES); the closest fill any place left (Aprix). */
   bonusPick: string[];
+  /** What your Dao companion or a close friend has asked of you, if anything (systems/companionAsks.ts). */
+  ask: CompanionAsk | null;
+  /** The last in-game day the asking was rolled. */
+  askDay: number;
+  /** You and your Dao companion on the road together, and the day you last came home (-1: never). */
+  outing: { regionId: string; untilDay: number } | null;
+  outingDoneDay: number;
+}
+
+/** A request from your Dao companion or a close friend (data/companionAsks.ts). */
+export interface CompanionAsk {
+  id: string;
+  kind: 'gift' | 'foe' | 'meet';
+  itemId: string | null;
+  qty: number;
+  monsterId: string | null;
+  /** Kills of the monster when asked, so only the ones after count. */
+  since: number;
+  regionId: string | null;
+  untilDay: number;
+  text: string;
 }
 
 export interface PastLife {
@@ -1273,7 +1294,7 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0 },
     codex: { items: {}, techniques: {}, beasts: {} },
-    companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [] },
+    companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [], ask: null, askDay: -1, outing: null, outingDoneDay: -1 },
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },
     daily: { date: '', fortune: 0, tasks: [], drawn: true, streak: 1 },
     spiritStones: 0,

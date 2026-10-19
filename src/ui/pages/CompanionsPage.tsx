@@ -6,6 +6,7 @@ import { PATHS } from '../../data/combat';
 import {
   affinityStage,
   BOND_PERKS,
+  COMPANION_BY_ID,
   COMPANIONS,
   MAX_BOND_LEVEL,
   TASTES_REVEALED_AT,
@@ -42,6 +43,11 @@ import { useGame } from '../useGame';
 import { Portrait } from '../art/Portrait';
 import { GENDER_INFO } from '../../data/pronouns';
 import { PageGlyph } from '../art/Art';
+import { DAY_REAL_SEC } from '../../data/time';
+import { REGION_MAP_BY_ID } from '../../data/map';
+import { OUTING_DAYS } from '../../data/companionAsks';
+import { askBlocker, outingBlocker } from '../../engine/systems/companionAsks';
+import { regionName } from '../../engine/systems/place';
 
 const TASTE_ICON = { loved: '❤️', liked: '👍', neutral: '·', disliked: '👎' } as const;
 const category = (c: string) => c.charAt(0).toUpperCase() + c.slice(1) + 's';
@@ -71,6 +77,8 @@ export function CompanionsPage() {
         title="Dao Companion"
         subtitle="The road to immortality is long. Walk it beside someone and you cultivate faster, face heaven’s lightning together, and fight back to back."
       />
+
+      <AskPanel />
 
       {partner ? (
         <PartnerPanel partner={partner} />
@@ -129,6 +137,82 @@ export function CompanionsPage() {
  * line of text, so it is presented as one line of text — and read as a set, the hints are more
  * use than they were apart, because they tell you where to go.
  */
+/** What your Dao companion or a close friend has asked of you (systems/companionAsks.ts). */
+function AskPanel() {
+  const game = useGame();
+  const s = game.state;
+  const ask = s.companions.ask;
+  const [said, setSaid] = useState<string | null>(null);
+  if (!ask) return said ? <section className="panel col mb-4"><span role="status">{said}</span></section> : null;
+  const def = COMPANION_BY_ID[ask.id];
+  const blocked = askBlocker(s);
+  const left = Math.max(0, ask.untilDay - Math.floor(s.time.worldSec / DAY_REAL_SEC));
+  return (
+    <section className="panel col mb-4" aria-label={`${def.name} asks`}>
+      <div className="spread wrap">
+        <h3>{def.name} asks</h3>
+        <span className="faint text-xs">{left > 0 ? `${left} ${left === 1 ? 'day' : 'days'} to answer` : 'Last day to answer'}</span>
+      </div>
+      <span className="text-sm">{ask.text}</span>
+      {blocked && <span className="muted text-sm">{blocked}</span>}
+      <div className="row wrap">
+        <button className="primary small" disabled={!!blocked} onClick={() => setSaid(game.answerCompanionAsk())}>
+          {ask.kind === 'gift' ? 'Give it' : ask.kind === 'foe' ? 'Tell them it is done' : 'Meet them'}
+        </button>
+        <button className="small" onClick={() => game.declineCompanionAsk()}>
+          Not this time
+        </button>
+      </div>
+      <span className="faint text-xs detail-2">Answering warms them, and your bond if it is your Dao companion. Saying no, or letting it lapse, cools them a little.</span>
+    </section>
+  );
+}
+
+/** Days on the road with your Dao companion, in a region you know (systems/companionAsks.ts). */
+function Outing() {
+  const game = useGame();
+  const s = game.state;
+  const out = s.companions.outing;
+  const places = s.map.visited.filter((id) => (REGION_MAP_BY_ID[id]?.realmReq ?? 99) <= s.player.realm);
+  const [where, setWhere] = useState<string>(places[0] ?? '');
+  const today = Math.floor(s.time.worldSec / DAY_REAL_SEC);
+  if (out) {
+    const left = Math.max(0, out.untilDay - today);
+    return (
+      <div className="col stack-1">
+        <strong className="text-sm">On the road</strong>
+        <span className="muted text-sm">
+          In {regionName(out.regionId)} together, home in {left} {left === 1 ? 'day' : 'days'}. Dual cultivation waits until you are back.
+        </span>
+      </div>
+    );
+  }
+  if (!places.length) return null;
+  const blocked = outingBlocker(s, where || places[0]);
+  return (
+    <div className="col stack-1">
+      <strong className="text-sm">An outing together</strong>
+      <span className="faint text-xs">
+        {OUTING_DAYS} days in a region you know: you come home with its goods, a deeper bond, and sometimes a moment worth remembering. Dual cultivation waits while
+        you are away.
+      </span>
+      <div className="row wrap">
+        <select aria-label="Where to go together" value={where || places[0]} onChange={(e) => setWhere(e.target.value)}>
+          {places.map((id) => (
+            <option key={id} value={id}>
+              {regionName(id)}
+            </option>
+          ))}
+        </select>
+        <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.startOuting(where || places[0])}>
+          Set out together
+        </button>
+      </div>
+      {blocked && <span className="muted text-xs">{blocked}</span>}
+    </div>
+  );
+}
+
 function NotYetMet({ count, hints }: { count: number; hints: string[] }) {
   return (
     <details className="panel venue mt-3">
@@ -227,6 +311,7 @@ function PartnerPanel({ partner }: { partner: CompanionDef }) {
             </div>
           ))}
           <GiftAndTime def={partner} />
+          <Outing />
           <ConfirmButton
             className="small danger"
             question={`Break your Dao vow with ${partner.name}? They will never accept another, and your Dao Heart will suffer.`}
