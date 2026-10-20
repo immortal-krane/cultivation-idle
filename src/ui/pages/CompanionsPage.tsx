@@ -43,6 +43,7 @@ import { useGame } from '../useGame';
 import { Portrait } from '../art/Portrait';
 import { GENDER_INFO } from '../../data/pronouns';
 import { PageGlyph } from '../art/Art';
+import { PersonButton } from '../PersonSheet';
 import { DAY_REAL_SEC } from '../../data/time';
 import { REGION_MAP_BY_ID } from '../../data/map';
 import { OUTING_DAYS } from '../../data/companionAsks';
@@ -311,6 +312,7 @@ function PartnerPanel({ partner }: { partner: CompanionDef }) {
             </div>
           ))}
           <GiftAndTime def={partner} />
+          <PersonButton id={partner.id} />
           <Outing />
           <ConfirmButton
             className="small danger"
@@ -351,8 +353,11 @@ export function CandidateCard({ def, courtable = true }: { def: CompanionDef; co
           </div>
         </div>
       </div>
-      <div className="gold text-sm">
-        {def.title} · {def.kind === 'rival' ? 'Rival' : 'Wanderer'}
+      <div className="spread wrap">
+        <span className="gold text-sm">
+          {def.title} · {def.kind === 'rival' ? 'Rival' : 'Wanderer'}
+        </span>
+        <PersonButton id={def.id} />
       </div>
       <div className="kv text-sm detail-2">
         <span>Cultivation</span>

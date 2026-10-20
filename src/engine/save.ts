@@ -42,6 +42,19 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 59 -> 60: spars, tasks and trials with your master, and the cast's breakthroughs told. None yet.
+  59: (raw) => {
+    if (raw.lineage) {
+      raw.lineage.ack ??= 0;
+      raw.lineage.favourPts ??= 0;
+      raw.lineage.sparDay ??= -1;
+      raw.lineage.taskDay ??= -1;
+      raw.lineage.task ??= null;
+      raw.lineage.lessons ??= [];
+    }
+    raw.cast ??= { realms: {}, day: -1 };
+    return raw;
+  },
   // 58 -> 59: your companions ask things of you, and you take to the road together. Nobody had.
   58: (raw) => {
     if (raw.companions) {

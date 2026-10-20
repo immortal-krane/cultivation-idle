@@ -25,6 +25,7 @@ import { ownSectModifiers } from './systems/ownSect';
 import { guSources } from './systems/gu';
 import { pathPotency, weaponMatches } from './systems/weaponStyle';
 import { lineageSources } from './systems/lineage';
+import { partingLessonSources } from './systems/masterBond';
 import { senseModifiers } from './systems/sense';
 import { veinModifiers } from './systems/veins';
 import { treasureSources } from './systems/treasures';
@@ -65,6 +66,7 @@ export function collectSources(state: GameState): ModifierSource[] {
 
   // Your master, and the disciples you teach (docs/SPEC.md (M11) §3).
   for (const src of lineageSources(state)) sources.push(src);
+  for (const src of partingLessonSources(state)) sources.push(src);
 
   // Whatever is living in your aperture (docs/SPEC.md (M15) §2).
   for (const src of guSources(state)) sources.push(src);

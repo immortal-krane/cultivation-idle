@@ -148,6 +148,9 @@ export function leaveMaster(ctx: GameContext): void {
   s.lineage.formerMasters.push(m.id);
   s.lineage.masterId = null;
   s.lineage.favourArmed = false;
+  s.lineage.ack = 0;
+  s.lineage.favourPts = 0;
+  s.lineage.task = null;
   addKarma(ctx, ABANDON_MASTER_KARMA);
   s.player.daoHeart = Math.max(0, s.player.daoHeart + ABANDON_MASTER_DAO_HEART);
   ctx.log(`You leave ${m.name} without a word. It is remembered.`, 'warning');

@@ -249,6 +249,45 @@ export const GUIDANCE_CALM = 12;
 export const ABANDON_MASTER_KARMA = -15;
 export const ABANDON_MASTER_DAO_HEART = -10;
 
+// ── Sparring, tasks and the master's trial (S3chultzz: things to do with your master) ─────
+// The owner's choices, 2026-10-19. Spar once a day: lose and learn, win and they acknowledge you.
+// Do the tasks they set for their favour. With enough of both they put you to a last trial; pass it
+// and you leave with their blessing (no karma, no Dao Heart lost) and keep half of what they gave
+// you for the rest of this life, free to bow to a master for the road above.
+
+/** A master fights as one this far past the last realm they teach (MasterDef.maxRealm). */
+export const MASTER_SPAR_PROGRESS = 1.5;
+/** And at the trial, this much further still: they stop holding back. */
+export const MASTER_TRIAL_EXTRA = 0.4;
+/** A lost spar teaches this share of a piece of guidance. */
+export const SPAR_LOSS_INSIGHT_SHARE = 0.3;
+/** Acknowledgement and task favour the trial asks for. */
+export const MASTER_ACK_FOR_TRIAL = 5;
+export const MASTER_FAVOUR_FOR_TRIAL = 3;
+/** The share of a master's bonus kept for life after passing their trial. */
+export const PARTING_LESSON_SHARE = 0.5;
+/** The chance each in-game day that a master sets a task, when none is waiting, and days to do it. */
+export const MASTER_TASK_CHANCE = 0.2;
+export const MASTER_TASK_DAYS = 8;
+/** How many of a thing a task asks you to fetch, or of a beast to put down. */
+export const MASTER_TASK_FETCH = 6;
+export const MASTER_TASK_HUNT = 8;
+
+export const MASTER_TASK_LINES: Record<'fetch' | 'hunt' | 'visit', string[]> = {
+  fetch: [
+    '{master} wants {qty} {item}, and will not say what for. You suspect it is a test of whether you ask.',
+    '{master} sends you for {qty} {item}. "If you cannot find it, you are not ready for what I would make of it."',
+  ],
+  hunt: [
+    '{master} points at the hills. "{qty} {monster}. Come back with the cores and the lesson."',
+    '{master} wants to see how you fight when nobody is grading you. {qty} {monster}, alone.',
+  ],
+  visit: [
+    '{master} tells you to go and sit in {region} for an hour and come back and say what you saw.',
+    '{master} sends you to {region}. "There is a stone there older than your family. Go and look at it."',
+  ],
+};
+
 // ── Your own disciples ───────────────────────────────────────────────
 
 /** The realm at which anyone would let you teach. */

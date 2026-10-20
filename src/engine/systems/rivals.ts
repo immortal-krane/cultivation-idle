@@ -1,5 +1,6 @@
 import { PATHS } from '../../data/combat';
 import { MANUALS } from '../../data/manuals';
+import { geniusEdge } from '../../data/cast';
 import { PACE_REF_MULT, PACE_REF_ROOT, REALMS, stageRequirement } from '../../data/realms';
 import { DEPTH_PER_ROOT_PCT, giftShare, ROOT_COUNT, rootPace } from '../../data/roots';
 import { DAY_REAL_SEC } from '../../data/time';
@@ -122,7 +123,8 @@ export interface DuelStats {
 }
 
 export function rivalStats(state: GameState, rival: RivalDef): DuelStats {
-  return statsAtProgress(rivalProgress(state, rival), rival.talent, rival.element, PATHS[rival.path].damageType, rival.root);
+  // A genius fights above the realm they stand at (data/cast.ts).
+  return statsAtProgress(rivalProgress(state, rival) + geniusEdge(rival.id), rival.talent, rival.element, PATHS[rival.path].damageType, rival.root);
 }
 
 /**

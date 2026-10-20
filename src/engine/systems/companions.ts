@@ -1,3 +1,4 @@
+import { geniusEdge } from '../../data/cast';
 import { PATHS } from '../../data/combat';
 import {
   BOND_PER_GIFT_POINT,
@@ -77,7 +78,7 @@ export function companionCultivation(state: GameState, id: string) {
 
 export function companionStats(state: GameState, id: string): DuelStats {
   const def = COMPANION_BY_ID[id];
-  return statsAtProgress(companionProgress(state, id), def.talent, def.element, PATHS[def.path].damageType, def.root);
+  return statsAtProgress(companionProgress(state, id) + geniusEdge(id), def.talent, def.element, PATHS[def.path].damageType, def.root);
 }
 
 /**

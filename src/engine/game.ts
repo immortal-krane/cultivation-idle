@@ -35,6 +35,8 @@ import { pickBonusFriend } from './systems/friendship';
 import { chooseDomainDao } from './systems/domain';
 import { challengeUpper, tickUpperSlab, type UpperOutcome } from './systems/upperSlab';
 import { answerAsk, declineAsk, startOuting, tickCompanionAsks } from './systems/companionAsks';
+import { tickCast } from './systems/cast';
+import { reportTask, spar, takeTrial, tickMasterBond } from './systems/masterBond';
 import { attemptSoulTrial, mendSoul, nurtureBlocker, setBodyMethod, setSoulMethod, tickSoul } from './systems/soul';
 import { attemptTrial as attemptSupremeTrialStep, beltSupremeArt, type TrialResult } from './systems/supreme';
 import { eatUntilFull, equipItem, readManual, rememberGear, sellItem, setTalismanSlot, unequipSlot, useItem, wearPathGear } from './systems/inventory';
@@ -329,6 +331,8 @@ export class Game implements GameContext {
     tickStele(this);
     tickUpperSlab(this);
     tickCompanionAsks(this);
+    tickCast(this);
+    tickMasterBond(this);
     tickVeins(this);
     tickTravel(this);
     tickGu(this);
@@ -1607,6 +1611,27 @@ export class Game implements GameContext {
   /** Name the terms of a beaten sect's peace (systems/ownSect.ts). */
   takePeaceTerms(sectId: string, term: PeaceTerm): string | null {
     const r = takeTerms(this, sectId, term, Date.now());
+    this.commit();
+    return r;
+  }
+
+  /** A bout with your master, once a day (systems/masterBond.ts). */
+  sparWithMaster(): { won: boolean; text: string } | null {
+    const r = spar(this);
+    this.commit();
+    return r;
+  }
+
+  /** Report your master's task done. */
+  reportMasterTask(): string | null {
+    const r = reportTask(this);
+    this.commit();
+    return r;
+  }
+
+  /** Your master's trial: pass it and leave with their blessing. */
+  takeMasterTrial(): { won: boolean; text: string } | null {
+    const r = takeTrial(this);
     this.commit();
     return r;
   }

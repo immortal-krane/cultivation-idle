@@ -17,6 +17,7 @@ import { MERCHANT_STAY_DAYS, MERCHANTS } from '../data/merchants';
 import { OPPORTUNITIES, OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_INBOX_MAX } from '../data/opportunities';
 import { UPPER_CHALLENGES_PER_DAY, UPPER_DEFEND_DAYS, UPPER_NAMES, UPPER_REACH, UPPER_TIERS } from '../data/upperSlab';
 import { OUTING_DAYS } from '../data/companionAsks';
+import { MASTER_ACK_FOR_TRIAL, MASTER_FAVOUR_FOR_TRIAL } from '../data/lineage';
 import { discipleCap, DISCIPLE_MAX_REALM, DUTIES, HALLS, hallCap, MAX_GROUNDS, MAX_HALL_LEVEL, REPUTATION_TIERS } from '../data/ownSect';
 import { BODY_SLOTS_MAX, FUSE_GRADE, PHYSIQUE_STAGE_NAMES, PHYSIQUE_TOP } from '../data/physiques';
 import { PHYSIQUE_RANKS, physiquesOfRank } from '../data/physiqueRanks';
@@ -992,6 +993,11 @@ export function WorldGuide() {
           together for {OUTING_DAYS} days to a region you have been to, and come home with its goods, a deeper bond, and
           sometimes a moment between you; dual cultivation waits while you are away.
         </p>
+        <p>
+          Everyone you meet keeps cultivating on the same clock as you, and the chronicle says when one of them breaks into a
+          new realm. A few are geniuses who fight as if well past where they stand. &ldquo;About&rdquo; on anyone&rsquo;s
+          card shows their realm, root, path, what they carry, how they would fare against you, and what has passed between you.
+        </p>
       </PageSection>
 
       <PageSection page="lineage">
@@ -999,6 +1005,13 @@ export function WorldGuide() {
           Bow to a master for guidance and, once, a favour that does what it says. From {realmTitle(TAKE_DISCIPLE_REALM)} you
           can take up to {MAX_DISCIPLES} disciples of your own: teach them, let one fight at your side, and in time send them to
           join your own sect.
+        </p>
+        <p>
+          Spar with your master once a day: lose and they show you why, for insight; win and they acknowledge you. Now and then
+          they set you a task: something to fetch, beasts to put down, or a place to go and look at. Each one done earns their
+          favour and makes their guidance ready again at once. Acknowledged {MASTER_ACK_FOR_TRIAL} times with{' '}
+          {MASTER_FAVOUR_FOR_TRIAL} tasks done, you may face their trial: win it and you leave with their blessing, no karma
+          lost, keeping half of what they gave you, and free to bow to a master for the road above.
         </p>
       </PageSection>
     </>

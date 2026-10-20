@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 59;
+export const SAVE_VERSION = 60;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -806,6 +806,36 @@ export interface LineageState {
   atSide: number | null;
   /** When gifts were last rolled for, in ms: one roll per disciple per real hour since. */
   giftCheckedAt: number;
+  /** Your master's acknowledgement (spars won) and favour (tasks done), toward their trial. */
+  ack: number;
+  favourPts: number;
+  /** The last in-game day you sparred, and the last day a task was rolled for. */
+  sparDay: number;
+  taskDay: number;
+  /** What your master has set you to do, if anything. */
+  task: MasterTask | null;
+  /** Masters whose trial you passed: half of what each gave you is yours for this life. */
+  lessons: string[];
+}
+
+/** A task your master set (data/lineage.ts, MASTER_TASK_LINES). */
+export interface MasterTask {
+  kind: 'fetch' | 'hunt' | 'visit';
+  itemId: string | null;
+  qty: number;
+  monsterId: string | null;
+  /** Kills of the monster when set, so only those after count. */
+  since: number;
+  regionId: string | null;
+  untilDay: number;
+  text: string;
+}
+
+/** The people you meet (systems/cast.ts): the realm each stood at when last looked at. */
+export interface CastState {
+  realms: Record<string, number>;
+  /** The last in-game day they were looked at. */
+  day: number;
 }
 
 export interface GuInstance {
@@ -1045,6 +1075,7 @@ export interface GameState {
   resistance: ResistanceState;
   stele: SteleState;
   upperSlab: UpperSlabState;
+  cast: CastState;
   heartDemon: HeartDemonState;
   veins: VeinsState;
   map: MapState;
@@ -1232,6 +1263,7 @@ export function createInitialState(seed: number, now: number): GameState {
     resistance: { byPill: {}, lastDecayDay: -1, purges: 0 },
     stele: { lastChallengeDay: -1, pending: null, answered: 0, refused: 0, bestRank: 99, order: [], firstSince: -1, purseMonth: -1, checkedDay: -1 },
     upperSlab: { openedAt: -1, anchor: 5, place: 30, best: 99, day: -1, fought: [], defendDay: -1, purseMonth: -1, wins: 0, losses: 0 },
+    cast: { realms: {}, day: -1 },
     heartDemon: { trials: 0, failures: 0, seen: true, lastReport: null },
     gu: { held: [], nextUid: 1, lastFedDay: -1, refined: 0, starved: 0, warnedDay: -1 },
     map: { regionId: HOME_REGION, travellingTo: null, arrivesOnDay: -1, visited: [HOME_REGION], journeys: 0, ambushed: 0, ambushesAvoided: 0 },
@@ -1252,6 +1284,12 @@ export function createInitialState(seed: number, now: number): GameState {
       nextUid: 1,
       atSide: null,
       giftCheckedAt: 0,
+      ack: 0,
+      favourPts: 0,
+      sparDay: -1,
+      taskDay: -1,
+      task: null,
+      lessons: [],
     },
     seclusion: { termId: null, startedDay: -1, startedAt: 0, missed: [], lastTickDay: -1, pendingReport: null, focus: 'insight', daoId: null, repeat: false, momentDays: [], moment: null },
     auction: {

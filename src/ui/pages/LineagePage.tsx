@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { DISCIPLE_TIERS } from '../../data/discipleStories';
 import { ITEMS } from '../../data/items';
-import { MASTERS, MAX_DISCIPLES, TAKE_DISCIPLE_REALM } from '../../data/lineage';
+import { MASTER_ACK_FOR_TRIAL, MASTER_FAVOUR_FOR_TRIAL, MASTERS, MAX_DISCIPLES, TAKE_DISCIPLE_REALM } from '../../data/lineage';
+import { DAY_REAL_SEC } from '../../data/time';
+import { masterOdds, masterStats, partingLessonSources, sparBlocker, taskBlocker, trialBlocker } from '../../engine/systems/masterBond';
+import { playerDuelStats } from '../../engine/systems/rivals';
+import { DuelMatchup } from '../Power';
 import { GRADUATE_MIN_REALM } from '../../data/ownSect';
 import { REALMS, realmTitle } from '../../data/realms';
 import { ROOT_GRADES } from '../../data/roots';
@@ -45,7 +49,26 @@ export function LineagePage() {
       )}
 
       <div className="section-title">Your master</div>
-      {currentMaster(s) ? <HasMaster onMessage={setMessage} /> : <FindMaster />}
+      {currentMaster(s) ? (
+        <>
+          <HasMaster onMessage={setMessage} />
+          <MasterBond onMessage={setMessage} />
+        </>
+      ) : (
+        <FindMaster />
+      )}
+      {s.lineage.lessons.length > 0 && (
+        <section className="panel col mt-4">
+          <strong>Parting lessons</strong>
+          <span className="faint text-xs">Half of what each master you graduated from gave you, kept for this life.</span>
+          {partingLessonSources(s).map((src) => (
+            <div key={src.source} className="col stack-1">
+              <span className="text-sm">{src.source}</span>
+              <ModifierList modifiers={src.modifiers} />
+            </div>
+          ))}
+        </section>
+      )}
 
       <div className="section-title">Your disciples</div>
       <Disciples onMessage={setMessage} />
@@ -157,6 +180,77 @@ function HasMaster({ onMessage }: { onMessage: (m: string) => void }) {
             Call in the favour
           </ConfirmButton>
         )}
+      </section>
+    </div>
+  );
+}
+
+/**
+ * Sparring, your master's tasks and their trial (systems/masterBond.ts). Win spars for their
+ * acknowledgement, do their tasks for favour; with enough of both, their trial, and a blessing to leave on.
+ */
+function MasterBond({ onMessage }: { onMessage: (m: string) => void }) {
+  const game = useGame();
+  const s = game.state;
+  const m = currentMaster(s)!;
+  const me = playerDuelStats(game);
+  const sparBlocked = sparBlocker(s);
+  const task = s.lineage.task;
+  const taskBlocked = taskBlocker(s);
+  const trialBlocked = trialBlocker(s);
+  return (
+    <div className="two-col mt-4">
+      <section className="panel col">
+        <h3>Spar</h3>
+        <span className="muted text-sm">Once a day. Lose, and they show you why: insight. Win, and they acknowledge you.</span>
+        <DuelMatchup me={me} them={masterStats(m)} odds={masterOdds(game)} />
+        <button className="primary small" disabled={!!sparBlocked} title={sparBlocked ?? undefined} onClick={() => onMessage(game.sparWithMaster()?.text ?? '')}>
+          Spar with {m.name}
+        </button>
+        {sparBlocked && <span className="faint text-xs">{sparBlocked}</span>}
+        <div className="kv text-sm">
+          <span>Acknowledged</span>
+          <span>
+            {Math.min(s.lineage.ack, MASTER_ACK_FOR_TRIAL)} of {MASTER_ACK_FOR_TRIAL}
+          </span>
+          <span>Tasks done</span>
+          <span>
+            {Math.min(s.lineage.favourPts, MASTER_FAVOUR_FOR_TRIAL)} of {MASTER_FAVOUR_FOR_TRIAL}
+          </span>
+        </div>
+      </section>
+      <section className="panel col">
+        <h3>Their task</h3>
+        {task ? (
+          <>
+            <span className="text-sm">{task.text}</span>
+            {taskBlocked && <span className="muted text-sm">{taskBlocked}</span>}
+            <button className="small" disabled={!!taskBlocked} onClick={() => onMessage(game.reportMasterTask() ?? '')}>
+              Report it done
+            </button>
+            <span className="faint text-xs">
+              {Math.max(0, task.untilDay - Math.floor(s.time.worldSec / DAY_REAL_SEC))} days left. Done, it earns their favour, and guidance is ready again at once.
+            </span>
+          </>
+        ) : (
+          <span className="muted text-sm">Nothing set. Masters set tasks when they think of them, a few times a month.</span>
+        )}
+        <div className="section-title">The trial</div>
+        <span className="muted text-sm">
+          Acknowledged {MASTER_ACK_FOR_TRIAL} times and {MASTER_FAVOUR_FOR_TRIAL} tasks done, they will fight you without holding back. Win, and you
+          leave with their blessing: no karma lost, half of what they gave you kept, and free to bow to a master for the road above.
+        </span>
+        {!trialBlocked && <DuelMatchup me={me} them={masterStats(m, true)} odds={masterOdds(game, true)} />}
+        <ConfirmButton
+          className="small"
+          disabled={!!trialBlocked}
+          question={`Face ${m.name}'s trial? Win, and you leave as their graduate.`}
+          confirm="Face the trial"
+          onConfirm={() => onMessage(game.takeMasterTrial()?.text ?? '')}
+        >
+          Face the trial
+        </ConfirmButton>
+        {trialBlocked && <span className="faint text-xs">{trialBlocked}</span>}
       </section>
     </div>
   );

@@ -81,7 +81,7 @@ test.describe('the Martial Stage', () => {
     await go(page, 'Martial Stage');
     await page.getByRole('tab', { name: 'Rivals' }).click();
 
-    await expect(page.getByText('the Azure Prodigy')).toBeVisible();
+    await expect(page.getByText('the Azure Prodigy', { exact: true })).toBeVisible();
     // Every rival gets a card, and every card carries the one number that says whether to pick the
     // fight. The count comes from the slab so that adding a rival does not fail this test.
     const header = await page.locator('#main').getByText(/Rank \d+ of \d+/).first().innerText();

@@ -4286,6 +4286,37 @@ cleared the modifier cache once a day. Two things were wrong.
   - Over forty seeds, two still pass 45 minutes (46 and 53, three failures in a row); the median
     longest quiet stretch is 40 minutes. A Foundation pill still turns 27% into 57%.
 
+### The cast, and Master & Disciples (2026-10-19)
+
+The owner's choices: a page for each person, their breakthroughs told; sparring with your master,
+their tasks. Players asked for people who keep pace, break through on their own, a few geniuses
+above their realm, and a page each with stats, beasts and gear; and (S3chultzz) for things to do
+with a master that make the bond matter. Save version 60.
+
+- **A page for each person** (`ui/PersonSheet.tsx`, "About ..." on companion, partner and rival
+  cards): realm and stage, root, path, element, talent; what they carry (`systems/cast.ts`,
+  `personGear`: the best shop or forged weapon of their path and robe at or below their realm,
+  chosen by name so it does not change on a reload; never a sect's own gear) and a beast for the
+  tamers and two in five of the rest (`personBeast`); the duel against you; affinity, relationship,
+  duels won and lost, a vow or a broken one.
+- **Breakthroughs told** (`tickCast`, once an in-game day): anyone you know who has reached a new
+  realm since the last look is named in the chronicle. The first look is quiet.
+- **Geniuses** (`data/cast.ts`): Lin Tian, Hei Yao and Yan Hongluan fight as if 0.4 of a realm past
+  where they stand (`geniusEdge`, in `rivalStats` and `companionStats`), about three times the power
+  of an ordinary cultivator as far along; near the top of a realm they can meet the next. Their place
+  on the road is unchanged. (The slab's sorting test took 7 to 27 rounds over thirty seeds with them
+  and 8 to 32 without; its twelve had passed on one seed's luck and is now thirty.)
+- **Sparring** (`systems/masterBond.ts`): once an in-game day, a bout with your master, who fights
+  as one 1.5 realms past the last realm they teach. Lost: a third of a piece of guidance in insight.
+  Won: acknowledgement.
+- **Tasks**: one in five days when none waits, eight days to do it: fetch six of a herb or ore of
+  your band, put down eight of a beast of your realm or one below (kills after it was set), or go
+  to a region you know. Done: favour, and guidance ready again at once. Left: taken back, no cost.
+- **The trial**: five acknowledgements and three tasks, then a bout with nothing held back (a further
+  0.4 realm). Won: you leave with their blessing, no karma or Dao Heart lost, and keep half of their
+  bonus for this life (`lineage.lessons`, `partingLessonSources`), free to bow to a master for the
+  road above. Leaving any other way still costs what it did.
+
 ### The Dao Companion (2026-10-19)
 
 The owner's choices: their requests, and outings together. Once the vow was taken there was little

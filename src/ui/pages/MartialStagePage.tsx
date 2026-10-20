@@ -26,6 +26,7 @@ import { ELDER_BY_ID } from '../../data/sectElders';
 import { battlesLeft, enemySect, nextOpponent } from '../../engine/systems/sectWar';
 import { duelBlocker, duelCooldown, playerRank, rivalPurse, stele, stelePurse, wagerAgainst } from '../../engine/systems/stele';
 import { PageGlyph } from '../art/Art';
+import { PersonButton } from '../PersonSheet';
 import { GameIcon } from '../art/GameIcon';
 import { pathArt } from '../art/gameArt';
 import { Portrait } from '../art/Portrait';
@@ -407,7 +408,10 @@ function RivalRoster() {
                   {align.name}
                 </span>
               </div>
-              <div className="gold text-sm">{r.title}</div>
+              <div className="spread wrap">
+                <span className="gold text-sm">{r.title}</span>
+                <PersonButton id={r.id} />
+              </div>
               <div className="kv detail-2">
                 <span>Cultivation</span>
                 <span className={ahead ? 'danger-text' : 'jade'}>
