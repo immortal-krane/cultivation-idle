@@ -440,7 +440,7 @@ export function attemptBreakthrough(g: GameContext, pillIds: string[], inPerson 
   addStat(s, 'breakthroughAttempts');
 
   // The Mistress of the Falling Star names the hour: this attempt cannot fail (systems/favours.ts).
-  const certain = spendFavour(g, 'fallingStarMistress', 'she named the hour, and it held.');
+  const certain = spendFavour(g, 'fallingStarMistress', 'the hour was named, and it held.');
   if (!certain && nextFloat(s.rng) >= preview.chance) {
     recordAttempt(s, 'failed', preview.chance);
     failBreakthrough(g);

@@ -243,6 +243,8 @@ export function canDevour(state: GameState, eaterUid: number, foodUid: number): 
   if (eater.uid === food.uid) return 'It cannot eat itself.';
   if (!eater.subdued) return 'Subdue it first.';
   if (!food.subdued) return 'The one being devoured must be subdued first.';
+  // An attuned treasure is never food: release it from its slot first (XjoeCZ fed his by mistake).
+  if (state.treasures.attuned.includes(food.uid)) return 'It is attuned. Release it from its slot first.';
   const eaterDef = treasureDef(eater);
   const foodDef = treasureDef(food);
   if (eaterDef.artificial) return 'A treasure made by hand cannot devour. It can only be devoured.';

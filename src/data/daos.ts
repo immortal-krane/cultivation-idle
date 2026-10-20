@@ -98,7 +98,9 @@ export const DAO_CATEGORIES: DaoCategoryDef[] = [
     name: 'Cosmological',
     description: 'Daos governing the structure and workings of the universe.',
     opensAt: GREAT_DAO_REALM,
-    levelRealmReq: [0, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+    // Their last two levels open a realm sooner (Max4): all nine at Unity at Immortal Venerate, so the
+    // set's cultivation and tribulation resistance help the last breakthrough, not arrive after it.
+    levelRealmReq: [0, 9, 10, 11, 12, 13, 14, 15, 15, 16],
     bar: (level) => 400_000 * Math.pow(1.5, level),
     set: { name: 'Heaven and Earth in Your Palm', modifiers: [{ key: 'cultivationPct', value: 50 }, { key: 'tribulationResistPct', value: 25 }] },
   },

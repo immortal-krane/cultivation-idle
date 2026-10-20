@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FOUND_COST, raidPower, RAID_SWING, reputationTier } from '../data/ownSect';
 import { DAY_REAL_SEC } from '../data/time';
-import {
+import { DEVOUR_ONLY_TOP, WEAK_DEVOUR_WORTH,
   DEVOURS_PER_RANK,
   FINDABLE_TREASURES,
   MAX_DEVOUR_RANK_GAP,
@@ -115,6 +115,9 @@ describe('heaven and earth treasures', () => {
     ];
     for (const t of [eater, ...food]) t.subdued = true;
     game.attuneTreasure(1, food[0].uid);
+    // An attuned treasure is never food: it must leave its slot first (a player fed his by mistake).
+    expect(canDevour(game.state, eater.uid, food[0].uid)).toMatch(/attuned/);
+    game.attuneTreasure(1, null);
 
     for (const f of food) game.devourTreasure(eater.uid, f.uid);
 
@@ -142,23 +145,25 @@ describe('heaven and earth treasures', () => {
     expect(result.climbed).toBe(true);
     expect(treasureDef(eater).rank).toBe(11);
 
-    // The same treasure that fed it a moment ago is now refused outright.
-    expect(canDevour(game.state, eater.uid, second.uid)).toMatch(/beneath it now/);
+    // The same treasure that fed it a moment ago is now beneath it: worth only a tenth.
+    expect(canDevour(game.state, eater.uid, second.uid)).toBeNull();
+    expect(devourWorth(treasureDef(eater), treasureDef(second))).toBe(WEAK_DEVOUR_WORTH);
   });
 
-  it('scraps are refused rather than quietly wasted', () => {
+  it('scraps are worth a tenth, and never carry a treasure into the top places', () => {
     const game = atRealm(5);
     const eater = grantTreasure(game, RANKED_TREASURES.find((t) => t.rank === 10)!.id, 0)!;
     const scrap = grantTreasure(game, RANKED_TREASURES.find((t) => t.rank === 20)!.id, 0)!;
     eater.subdued = true;
     scrap.subdued = true;
 
-    expect(canDevour(game.state, eater.uid, scrap.uid)).toMatch(/beneath it now/);
+    expect(canDevour(game.state, eater.uid, scrap.uid)).toBeNull();
     const before = eater.devourPoints;
-    expect(game.devourTreasure(eater.uid, scrap.uid)).toBeNull();
-    expect(eater.devourPoints).toBe(before);
-    // And it is still sitting in the vault, not swallowed for nothing.
-    expect(game.state.treasures.owned.some((t) => t.uid === scrap.uid)).toBe(true);
+    expect(game.devourTreasure(eater.uid, scrap.uid)).not.toBeNull();
+    expect(eater.devourPoints).toBeCloseTo(before + WEAK_DEVOUR_WORTH, 5);
+    // At the edge of the devour-only places, a scrap is refused: the peak is reached on real food.
+    const top = RANKED_TREASURES.find((t) => t.rank === DEVOUR_ONLY_TOP.mortal)!;
+    expect(devourWorth(top, RANKED_TREASURES.find((t) => t.rank === 20)!)).toBe(0);
   });
 
   it('better food is worth more, and its own element doubles whatever it is worth', () => {
@@ -171,7 +176,7 @@ describe('heaven and earth treasures', () => {
     expect(devourWorth(eater, peer)).toBeGreaterThan(devourWorth(eater, oneBelow));
     expect(devourWorth(eater, oneBelow)).toBeGreaterThan(devourWorth(eater, twoBelow));
     expect(devourWorth(eater, twoBelow)).toBeGreaterThan(0);
-    expect(devourWorth(eater, byRank(15))).toBe(0);
+    expect(devourWorth(eater, byRank(15))).toBe(WEAK_DEVOUR_WORTH);
 
     // Same element, same rank: worth exactly double.
     const kin = { ...oneBelow, element: eater.element };
@@ -184,7 +189,7 @@ describe('heaven and earth treasures', () => {
     const worst = RANKED_TREASURES[RANKED_TREASURES.length - 1];
     // Only the very bottom of the Ranking will touch it.
     expect(devourWorth(worst, nascent)).toBeGreaterThan(0);
-    expect(devourWorth(RANKED_TREASURES.find((t) => t.rank === worst.rank - MAX_DEVOUR_RANK_GAP - 1)!, nascent)).toBe(0);
+    expect(devourWorth(RANKED_TREASURES.find((t) => t.rank === worst.rank - MAX_DEVOUR_RANK_GAP - 1)!, nascent)).toBe(WEAK_DEVOUR_WORTH);
   });
 
   it('the peak cannot be reached on treasures you merely found', () => {

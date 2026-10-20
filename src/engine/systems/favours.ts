@@ -26,16 +26,24 @@ export const WIDOW_HP = 0.5;
 /** Elder Ku's vault: how many of your Daos it carries to the edge of their next level. */
 export const VAULT_DAOS = 3;
 
-/** Whether this master's favour has been called in and is waiting to be spent. */
+/**
+ * The masters of the top realms whose favour works as an earlier master's does: the Sovereign's as
+ * the Mistress's (a certain breakthrough), the Ancestor's as the One Who Came Back's (heaven's
+ * gentlest storm).
+ */
+const FAVOUR_LIKE: Record<string, string> = { cloudCraneSovereign: 'fallingStarMistress', namelessAncestor: 'theOneWhoReturned' };
+
+/** Whether this master's favour (or one that works as it does) has been called in and is waiting. */
 export function favourWaiting(state: GameState, masterId: string): boolean {
-  return state.lineage.favourArmed && state.lineage.masterId === masterId;
+  const current = state.lineage.masterId;
+  return state.lineage.favourArmed && !!current && (current === masterId || FAVOUR_LIKE[current] === masterId);
 }
 
-/** Spends a waiting favour, saying so. False if it was not waiting. */
+/** Spends a waiting favour, saying so in your own master's name. False if it was not waiting. */
 export function spendFavour(ctx: GameContext, masterId: string, what: string): boolean {
   if (!favourWaiting(ctx.state, masterId)) return false;
   ctx.state.lineage.favourArmed = false;
-  ctx.log(`${MASTER_BY_ID[masterId]?.name ?? 'Your master'}: ${what}`, 'realm');
+  ctx.log(`${MASTER_BY_ID[ctx.state.lineage.masterId ?? masterId]?.name ?? 'Your master'}: ${what}`, 'realm');
   ctx.invalidate();
   return true;
 }

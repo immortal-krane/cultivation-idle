@@ -234,6 +234,49 @@ export const MASTERS: MasterDef[] = [
       effect: 'Your next tribulation comes at heaven’s gentlest, and its heart demon is passed.',
     },
   },
+  // The top realms had no master at all: above Golden Immortal, nobody would take you (Max4).
+  {
+    id: 'cloudCraneSovereign',
+    name: 'The Sovereign of Cloud Crane Peak',
+    title: 'who stopped climbing to watch others try',
+    minRealm: 12,
+    maxRealm: 14,
+    description:
+      'Their peak has no sect on it and no road up. Every few centuries someone finds the road anyway, and is allowed to stay.',
+    modifiers: [
+      { key: 'cultivationPct', value: 35 },
+      { key: 'insightPct', value: 20 },
+      { key: 'tribulationResistPct', value: 20 },
+    ],
+    gift: null,
+    guidance: 'They watch you cultivate for a morning, then move one of your hands an inch. The rest of the day goes better.',
+    favour: {
+      name: 'The hour, named',
+      description: 'They name the hour your next breakthrough will hold.',
+      effect: 'Your next breakthrough attempt succeeds, whatever its chance (a tribulation after it must still be survived).',
+    },
+  },
+  {
+    id: 'namelessAncestor',
+    name: 'The Ancestor Who Kept No Name',
+    title: 'older than the sects that remember them',
+    minRealm: 15,
+    maxRealm: 17,
+    description:
+      'Three sects claim to have been founded by them. All three are wrong. They teach very rarely, and only those who are nearly at the end of the road.',
+    modifiers: [
+      { key: 'cultivationPct', value: 40 },
+      { key: 'attackPct', value: 15 },
+      { key: 'lifespanFlat', value: 1000 },
+    ],
+    gift: null,
+    guidance: 'They say one sentence. You spend a week understanding it, and the week is not wasted.',
+    favour: {
+      name: 'Heaven, asked politely',
+      description: 'They have spoken with heaven before, and it listened.',
+      effect: 'Your next tribulation comes at heaven’s gentlest, and its heart demon is passed.',
+    },
+  },
 ];
 
 export const MASTER_BY_ID: Record<string, MasterDef> = Object.fromEntries(MASTERS.map((m) => [m.id, m]));

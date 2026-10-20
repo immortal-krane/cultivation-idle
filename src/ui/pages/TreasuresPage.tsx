@@ -12,6 +12,8 @@ import {
   rankingOf,
   TREASURE_DOMAIN,
   lowestEdibleRank,
+  DEVOUR_ONLY_TOP,
+  WEAK_DEVOUR_WORTH,
   type TreasureDef,
 } from '../../data/treasures';
 import { ITEMS } from '../../data/items';
@@ -232,10 +234,10 @@ function Vault({ onMessage }: { onMessage: (m: string | null) => void }) {
             double.
           </p>
           <p className="muted text-sm">
-            It will not eat far beneath itself. A treasure takes nothing worse than{' '}
-            {MAX_DEVOUR_RANK_GAP} places below its own rank, and what little it does stoop to is worth
-            a fraction. So every place it climbs, the next place demands better food than the last, and
-            the peak of the Ranking is reached only by feeding it something you raised yourself.
+            Food up to {MAX_DEVOUR_RANK_GAP} places below its own rank is worth most; anything further
+            beneath is worth only {WEAK_DEVOUR_WORTH}, and an attuned treasure is never food. So every
+            place it climbs, the next place demands better food than the last, and the top{' '}
+            {DEVOUR_ONLY_TOP.mortal} places of the Ranking are reached only by feeding it something you raised yourself.
           </p>
           <p className="muted text-sm">
             Failed subdues so far: <strong>{s.treasures.failures}</strong>
@@ -317,8 +319,9 @@ function TreasureCard({
   // An attuned one is said to be, and comes last: with two of a kind the names alone did not say
   // which copy was which.
   const attunedNow = new Set(s.treasures.attuned.filter((u): u is number => u !== null && u !== undefined));
+  // Attuned treasures are left out entirely: one tap too many fed a player's equipped treasure.
   const food = s.treasures.owned
-    .filter((t) => t.uid !== inst.uid)
+    .filter((t) => t.uid !== inst.uid && !attunedNow.has(t.uid))
     .map((t) => ({ t, blocked: canDevour(s, inst.uid, t.uid), worth: devourValue(s, inst.uid, t.uid), inSlot: attunedNow.has(t.uid) }))
     .sort((a, b) => Number(a.inSlot) - Number(b.inSlot) || b.worth - a.worth || treasureDef(a.t).rank - treasureDef(b.t).rank);
   const edible = food.filter((f) => !f.blocked);
@@ -389,6 +392,7 @@ function TreasureCard({
               ) : (
                 <span className="muted text-sm">You hold nothing else. Subdue another first.</span>
               )}
+              {attunedNow.size > 0 && <span className="faint text-xs">Attuned treasures are not listed. Release one from its slot to feed it.</span>}
               {food.length > 0 && edible.length === 0 && (
                 <span className="warning-text text-sm">
                   Everything you hold is beneath it. It needs rank {lowestEdibleRank(def.rank)} or
@@ -448,7 +452,7 @@ function Ranking() {
           Every treasure worth a name holds a number. The first four have never been found, only made, by a
           treasure that ate enough of its rivals to climb there.
         </p>
-        <RankingTable list={RANKED_TREASURES} label="Heavenly Treasure Ranking" held={held} realm={s.player.realm} devourOnly={4} />
+        <RankingTable list={RANKED_TREASURES} label="Heavenly Treasure Ranking" held={held} realm={s.player.realm} devourOnly={DEVOUR_ONLY_TOP.mortal} />
       </section>
       <section className="panel col">
         <h3>The Immortal Ranking</h3>
@@ -456,7 +460,7 @@ function Ranking() {
           Past Spirit Severing the first Ranking runs out, and a second begins. The two stand apart: a treasure on one cannot
           devour a treasure on the other. Its top two are made by devouring, as the first&rsquo;s top four are.
         </p>
-        <RankingTable list={IMMORTAL_RANKED} label="Immortal Ranking" held={held} realm={s.player.realm} devourOnly={2} />
+        <RankingTable list={IMMORTAL_RANKED} label="Immortal Ranking" held={held} realm={s.player.realm} devourOnly={DEVOUR_ONLY_TOP.immortal} />
       </section>
     </>
   );

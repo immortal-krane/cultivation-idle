@@ -63,7 +63,7 @@ function sect(disciples: DiscipleState[]): Game {
 }
 
 describe('devouring the attuned copy of a pair', () => {
-  it('the eater takes the slot of the one it ate, and the feed list says which is attuned', () => {
+  it('an attuned treasure is never food: it must leave its slot first', () => {
     const game = newGame();
     const def = RANKED_TREASURES[RANKED_TREASURES.length - 5];
     const a = grantTreasure(game, def.id, 0)!;
@@ -71,9 +71,9 @@ describe('devouring the attuned copy of a pair', () => {
     a.subdued = true;
     b.subdued = true;
     game.state.treasures.attuned[0] = a.uid;
-    expect(game.devourTreasure(b.uid, a.uid)).not.toBeNull();
-    expect(game.state.treasures.owned.map((t) => t.uid)).toEqual([b.uid]);
-    expect(game.state.treasures.attuned[0]).toBe(b.uid);
+    expect(game.devourTreasure(b.uid, a.uid)).toBeNull();
+    expect(game.state.treasures.owned).toHaveLength(2);
+    expect(game.state.treasures.attuned[0]).toBe(a.uid);
   });
 });
 

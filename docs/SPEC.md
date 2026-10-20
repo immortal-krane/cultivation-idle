@@ -4286,6 +4286,26 @@ cleared the modifier cache once a day. Two things were wrong.
   - Over forty seeds, two still pass 45 minutes (46 and 53, three failures in a row); the median
     longest quiet stretch is 40 minutes. A Foundation pill still turns 27% into 57%.
 
+### Players' notes: treasures, masters and the Cosmological Daos (2026-10-20)
+
+- **Attuned treasures are never food** (XjoeCZ fed his equipped treasure three times). The feed list
+  leaves them out and says so, and `canDevour` refuses one: release it first. (The earlier fix
+  marked the attuned copy and moved the eater into its slot; it was still one tap from the wrong one.)
+- **Weak treasures feed a little** (XjoeCZ: low-ranked treasures had no use; the owner agreed). Food
+  further beneath than `MAX_DEVOUR_RANK_GAP` is worth `WEAK_DEVOUR_WORTH` (0.1, any element) instead
+  of being refused, up to the edge of the devour-only places (`DEVOUR_ONLY_TOP`: the Heavenly
+  Ranking's top four, the Immortal's top two), which are still reached only on food you raised.
+- **A master for every realm** (Max4 left his and found nobody would take him; nobody taught past
+  Golden Immortal): the Sovereign of Cloud Crane Peak (Golden Immortal to Immortal King; a certain
+  breakthrough, as the Mistress's) and the Ancestor Who Kept No Name (Immortal Emperor to Dao
+  Ancestor; heaven's gentlest storm, as the One Who Came Back's). `FAVOUR_LIKE` in
+  systems/favours.ts lets a favour work as an earlier master's does.
+- **The Cosmological Daos reach Unity at Immortal Venerate** (Max4): their last two levels opened at
+  Immortal Venerate and Dao Ancestor, so the set's +50% cultivation and +25% tribulation resistance
+  arrived only after the last breakthrough. Now Immortal Emperor and Immortal Venerate.
+- XjoeCZ also asked for a puppet that crafts talismans and formations: the Brush-Holding Puppet
+  (Puppetry 44) already does, and the Myriad-Artisan (Puppetry 82) works every craft.
+
 ### Professions (2026-10-20)
 
 The owner chose all four of the players' asks and one grade past Peak (and shared a brainstorm of
