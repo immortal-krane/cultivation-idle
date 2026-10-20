@@ -42,7 +42,7 @@ import { attemptTrial as attemptSupremeTrialStep, beltSupremeArt, type TrialResu
 import { eatUntilFull, equipItem, readManual, rememberGear, sellItem, setTalismanSlot, unequipSlot, useItem, wearPathGear } from './systems/inventory';
 import type { FireMode } from '../data/crafting';
 import type { ToolKind } from '../data/types';
-import { equipTool, setFireMode, unequipTool } from './systems/crafting';
+import { equipTool, setFireMode, setQualityCap, unequipTool } from './systems/crafting';
 import { clearPlot, fertilize, harvest, plant, tickFarming } from './systems/farming';
 import { installFormation, removeFormation, tickFormations } from './systems/formations';
 import { attemptRefine } from './systems/refinement';
@@ -1613,6 +1613,12 @@ export class Game implements GameContext {
     const r = takeTerms(this, sectId, term, Date.now());
     this.commit();
     return r;
+  }
+
+  /** The highest grade a craft may come out at, or none (systems/crafting.ts). */
+  setQualityCap(skill: SkillId, cap: number | null): void {
+    setQualityCap(this, skill, cap);
+    this.commit();
   }
 
   /** A bout with your master, once a day (systems/masterBond.ts). */

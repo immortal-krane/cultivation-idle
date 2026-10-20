@@ -42,6 +42,11 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 60 -> 61: a quality cap per craft. None was set.
+  60: (raw) => {
+    if (raw.crafting) raw.crafting.qualityCap ??= {};
+    return raw;
+  },
   // 59 -> 60: spars, tasks and trials with your master, and the cast's breakthroughs told. None yet.
   59: (raw) => {
     if (raw.lineage) {

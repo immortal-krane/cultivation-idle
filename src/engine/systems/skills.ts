@@ -1,7 +1,7 @@
-import { RUINED_OUTPUT } from '../../data/crafting';
+import { MASTERED_COMPREHENSION, RUINED_OUTPUT } from '../../data/crafting';
 import { spendFavour } from './favours';
 import { gradedItemId, isGraded, ITEMS } from '../../data/items';
-import { craftTimeMult, isQualitySkill, qualityTier, rollQuality, ruinChance } from './crafting';
+import { cappedTier, craftTimeMult, isQualitySkill, professionLevelBonus, qualityTier, rollQuality, ruinChance } from './crafting';
 import { REALMS, realmTitle } from '../../data/realms';
 import { CAPPED_XP_RATE, SKILL_ACTIONS, SKILL_TITLE_RANKS, SKILLS, skillTitle } from '../../data/skills';
 import type { SkillActionDef, SkillId } from '../../data/types';
@@ -29,14 +29,14 @@ export function comprehension(state: GameState, def: SkillActionDef): number {
 
 export function effectiveInterval(g: GameContext, def: SkillActionDef): number {
   const c = comprehension(g.state, def);
-  return (def.intervalSec * (1 - c * 0.002) * craftTimeMult(g.state, def)) / (1 + g.mods().skillSpeedPct / 100);
+  return (def.intervalSec * (1 - c * 0.002) * craftTimeMult(g.state, def)) / (1 + (g.mods().skillSpeedPct + professionLevelBonus(g.state, def.skill).speedPct) / 100);
 }
 
 /** Chance to double gathering output / preserve artisan inputs. */
 export function bonusChance(g: GameContext, def: SkillActionDef): number {
   const c = comprehension(g.state, def);
   const kind = SKILLS[def.skill].kind;
-  const mod = kind === 'gathering' ? g.mods().gatherYieldPct + gatherTimeBonusPct(g.state, def) : g.mods().preserveChancePct;
+  const mod = kind === 'gathering' ? g.mods().gatherYieldPct + gatherTimeBonusPct(g.state, def) + professionLevelBonus(g.state, def.skill).yieldPct : g.mods().preserveChancePct;
   return Math.max(0, Math.min(0.8, c * 0.002 + mod / 100));
 }
 
@@ -148,12 +148,15 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
     const qty = kind === 'gathering' && bonus && out.chance === undefined ? out.qty * 2 : out.qty;
     let itemId = out.itemId;
     if (isQualitySkill(def.skill) && out.chance === undefined && isGraded(out.itemId)) {
-      const tier = qualityTier(rollQuality(g, def));
+      const tier = cappedTier(s, def.skill, qualityTier(rollQuality(g, def)));
       itemId = gradedItemId(out.itemId, tier);
       addStat(s, `quality_${def.skill}_${tier}`, qty);
       if (tier === 3) {
         g.log(`Perfection! You craft ${ITEMS[itemId].name}.`, 'loot');
         feedDaos(g, ['creation'], 50 * qty * (1 + s.player.realm));
+      } else if (tier >= 4) {
+        g.log(`Beyond Peak! Heaven itself would keep ${ITEMS[itemId].name}.`, 'loot');
+        feedDaos(g, ['creation'], 150 * qty * (1 + s.player.realm));
       }
     }
     addItem(s, itemId, qty);
@@ -180,6 +183,15 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
   return true;
 }
 
+/** Whether this recipe is mastered: an artisan's craft comprehended to MASTERED_COMPREHENSION. */
+export function madeTwoAtATime(state: GameState, def: SkillActionDef): boolean {
+  return SKILLS[def.skill].kind === 'artisan' && comprehension(state, def) >= MASTERED_COMPREHENSION;
+}
+
+function hasForTwo(state: GameState, def: SkillActionDef): boolean {
+  return def.inputs.every((i) => haveForCost(state, i.itemId) >= i.qty * 2);
+}
+
 export function tickSkill(g: GameContext, dt: number): void {
   const action = g.state.action;
   if (action?.type !== 'skill') return;
@@ -192,6 +204,8 @@ export function tickSkill(g: GameContext, dt: number): void {
   let interval = effectiveInterval(g, def);
   while (action.progressSec >= interval) {
     action.progressSec -= interval;
+    // A mastered recipe is made two at a time, when there is enough for two (XjoeCZ).
+    if (madeTwoAtATime(g.state, def) && canPerform(g.state, def).ok && hasForTwo(g.state, def)) completeAction(g, def);
     if (!completeAction(g, def)) {
       // Out of what it needs: back to meditation, rather than standing idle at a tenth of the
       // cultivation until somebody notices (a player's suggestion).

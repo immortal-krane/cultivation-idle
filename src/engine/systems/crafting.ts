@@ -1,5 +1,6 @@
-import { FIRE_MODES, QUALITY_BASE, QUALITY_SKILLS, QUALITY_THRESHOLDS, type FireMode } from '../../data/crafting';
+import { FIRE_MODES, LEVEL_QUALITY, LEVEL_SPEED_PCT, LEVEL_YIELD_PCT, QUALITY_BASE, QUALITY_SKILLS, QUALITY_THRESHOLDS, type FireMode } from '../../data/crafting';
 import { ITEMS } from '../../data/items';
+import { SKILLS } from '../../data/skills';
 import type { SkillActionDef, SkillId, ToolKind } from '../../data/types';
 import type { GameContext, GameState } from '../state';
 import { addItem, itemCount, removeItem } from './inventory';
@@ -36,6 +37,8 @@ export function qualityParts(g: GameContext, def: SkillActionDef): { label: stri
     { label: `${mode.name} fire`, value: mode.quality },
   ];
   if (g.mods().craftQualityFlat) parts.push({ label: 'Bonuses', value: g.mods().craftQualityFlat });
+  const level = skillLevel(s, def.skill) * LEVEL_QUALITY;
+  if (level > 0) parts.push({ label: `${SKILLS[def.skill].name} level`, value: Math.round(level * 10) / 10 });
   return parts;
 }
 
@@ -50,6 +53,30 @@ export function rollQuality(g: GameContext, def: SkillActionDef): number {
 
 export function qualityTier(score: number): number {
   return QUALITY_THRESHOLDS.filter((t) => score >= t).length;
+}
+
+/** The grade a craft comes out at, held under the cap set for its skill (Armyman654). */
+export function cappedTier(state: GameState, skill: SkillId, tier: number): number {
+  const cap = state.crafting.qualityCap?.[skill];
+  return cap === undefined ? tier : Math.min(tier, cap);
+}
+
+export function setQualityCap(g: GameContext, skill: SkillId, cap: number | null): void {
+  const c = (g.state.crafting.qualityCap ??= {});
+  if (cap === null) delete c[skill];
+  else c[skill] = Math.max(0, Math.min(QUALITY_THRESHOLDS.length, Math.floor(cap)));
+  g.invalidate();
+}
+
+/** What a profession's level is worth in its own work (data/crafting.ts, LEVEL_*). Farming has its own. */
+export function professionLevelBonus(state: GameState, skill: SkillId): { speedPct: number; yieldPct: number; quality: number } {
+  const level = skillLevel(state, skill);
+  const kind = SKILLS[skill].kind;
+  return {
+    speedPct: kind === 'artisan' ? Math.round(level * LEVEL_SPEED_PCT * 10) / 10 : 0,
+    yieldPct: kind === 'gathering' && skill !== 'farming' ? Math.round(level * LEVEL_YIELD_PCT * 10) / 10 : 0,
+    quality: isQualitySkill(skill) ? Math.round(level * LEVEL_QUALITY * 10) / 10 : 0,
+  };
 }
 
 /** The tiers reachable with the worst and best luck roll. */

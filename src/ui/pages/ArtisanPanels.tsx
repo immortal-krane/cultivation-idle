@@ -72,6 +72,22 @@ export function CraftingSetup({ skill }: { skill: SkillId }) {
       <div className="faint text-xs">
         Quality score thresholds: {QUALITY_THRESHOLDS.join(' / ')}. Furnaces and hammers are forged; flames are found in the world. Your flame serves both crafts.
       </div>
+      <label className="row wrap">
+        <span className="muted text-sm">Make nothing better than</span>
+        <select
+          aria-label="Highest grade to make"
+          value={s.crafting.qualityCap?.[skill] ?? ''}
+          onChange={(e) => game.setQualityCap(skill, e.target.value === '' ? null : Number(e.target.value))}
+        >
+          <option value="">Any grade</option>
+          {(skill === 'alchemy' ? PILL_GRADES : EQUIP_GRADES).map((g, i) => (
+            <option key={g.id} value={i}>
+              {g.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <span className="faint text-xs detail-2">Held to one grade, what you make stacks, and a recipe that wants a plain grade is easy to feed.</span>
     </section>
   );
 }

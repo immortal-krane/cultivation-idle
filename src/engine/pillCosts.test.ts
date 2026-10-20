@@ -25,7 +25,7 @@ function newGame(): Game {
 
 describe('paying a cost in pills', () => {
   it('a pill cost is answered by every grade of it, lowest first; anything else only by itself', () => {
-    expect(costIds('body_tempering_pill')).toEqual(['body_tempering_pill_low', 'body_tempering_pill', 'body_tempering_pill_high', 'body_tempering_pill_peak']);
+    expect(costIds('body_tempering_pill')).toEqual(['body_tempering_pill_low', 'body_tempering_pill', 'body_tempering_pill_high', 'body_tempering_pill_peak', 'body_tempering_pill_heaven']);
     expect(costIds('iron_ore')).toEqual(['iron_ore']);
     // A cost that names a particular grade asks for that grade.
     expect(costIds('body_tempering_pill_high')).toEqual(['body_tempering_pill_high']);

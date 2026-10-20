@@ -4286,6 +4286,29 @@ cleared the modifier cache once a day. Two things were wrong.
   - Over forty seeds, two still pass 45 minutes (46 and 53, three failures in a row); the median
     longest quiet stretch is 40 minutes. A Foundation pill still turns 27% into 57%.
 
+### Professions (2026-10-20)
+
+The owner chose all four of the players' asks and one grade past Peak (and shared a brainstorm of
+profession content from ChatGPT, kept as a reference; see the reply of that day for what the game
+already has of it). Save version 61.
+
+- **A grade past Peak** (the owner's promise): Heaven-Grade pills (x1.8, toxicity x0.45, sells for
+  x5) and Mythic gear (x1.75, x6.5), at a quality score of 150 (`QUALITY_THRESHOLDS`). A crafter at
+  the top (the best furnace or hammer and flame, a mastered recipe, the full level advantage) on a
+  gentle fire reaches it about two times in three, on a steady fire one in three; with the
+  tier below of tools, about one in six. Every pill and piece of graded gear has the variant, a
+  pill cost can be paid with it (last), and five grades take five colours of the ramp. "Beyond
+  Peak" (title Heaven-Handed) for the first one.
+- **A bonus every level** (XjoeCZ; farming already did this, and keeps its own): crafting 0.2%
+  faster a level, gathering 0.2% more chance a level of a double haul, alchemy and forging 0.05
+  quality a level (`professionLevelBonus`); said under the level on each profession's page.
+- **A quality cap** (Armyman654): "Make nothing better than" on the crafting setup
+  (`crafting.qualityCap`, `cappedTier`), so what you make stacks.
+- **Two at a time** (XjoeCZ: ways to work faster): a craft comprehended to 50 (about seven hours
+  on that recipe) completes twice a cycle when there is enough for two (`madeTwoAtATime`).
+  Comprehension 99 takes some nine hundred hours, so "fully comprehended" could never have been the
+  mark. Gathering is not doubled this way; its level bonus is its own.
+
 ### The cast, and Master & Disciples (2026-10-19)
 
 The owner's choices: a page for each person, their breakthroughs told; sparring with your master,

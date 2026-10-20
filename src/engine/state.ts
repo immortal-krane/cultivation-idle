@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 60;
+export const SAVE_VERSION = 61;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -299,6 +299,8 @@ export interface CraftingState {
   hammer: string | null;
   flame: string | null;
   fireMode: FireMode;
+  /** The highest grade a craft may come out at, by skill (Armyman654), or none set. */
+  qualityCap: Partial<Record<SkillId, number>>;
 }
 
 export interface PlotState {
@@ -1236,7 +1238,7 @@ export function createInitialState(seed: number, now: number): GameState {
     worldBoss: { bossId: null, hp: 0, maxHp: 0, spawnedAt: 0, lastWorldTick: 0, playerDamage: 0, attemptsDate: '', attempts: 0, slainAt: null, claimed: true, kills: 0 },
     sectWar: { week: -1, weekMerit: 0, date: '', battles: 0, wins: 0, totalMerit: 0, bestRealm: -1 },
     physique: { learned: [], bodies: [], focus: null, fused: null, fusedGrade: 3, next: null, ascent: { target: null, progress: 0, history: [] }, autoEat: { itemId: null, thresholdPct: 50 } },
-    crafting: { furnace: null, hammer: null, flame: null, fireMode: 'steady' },
+    crafting: { furnace: null, hammer: null, flame: null, fireMode: 'steady', qualityCap: {} },
     refinement: { weapon: 0, robe: 0, treasure: 0 },
     talismanBelt: [null, null, null],
     techniqueMastery: {},

@@ -157,7 +157,8 @@ const LIST: AchievementDef[] = [
   a('totalLevels', 'Jack of All Trades', '🧰', 'artisan', 6, 'Reach a total skill level of 250.', (s) => [skillLevels(s).reduce((x, y) => x + y, 0), 250]),
   statA('actions1k', 'Diligent', '🔁', 'artisan', 2, 'Complete 1,000 skill actions.', 'skillActions', 1000),
   statA('actions10k', 'Tireless', '⏳', 'artisan', 5, 'Complete 10,000 skill actions.', 'skillActions', 10000),
-  a('perfection', 'Perfection', '✨', 'artisan', 3, 'Craft an item of the highest quality.', (s) => [Object.keys(s.stats).some((k) => k.startsWith('quality_') && k.endsWith('_3') && s.stats[k] > 0) ? 1 : 0, 1]),
+  a('perfection', 'Perfection', '✨', 'artisan', 3, 'Craft a Peak-Grade pill or Flawless gear.', (s) => [Object.keys(s.stats).some((k) => k.startsWith('quality_') && (k.endsWith('_3') || k.endsWith('_4')) && s.stats[k] > 0) ? 1 : 0, 1]),
+  a('beyondPeak', 'Beyond Peak', '🌟', 'artisan', 8, 'Craft a Heaven-Grade pill or Mythic gear.', (s) => [Object.keys(s.stats).some((k) => k.startsWith('quality_') && k.endsWith('_4') && s.stats[k] > 0) ? 1 : 0, 1]),
   statA('harvests', 'Green Fingers', '🌾', 'artisan', 2, 'Harvest 100 spirit fields.', 'harvests', 100),
   a('refine5', 'Tempered Steel', '💎', 'artisan', 3, 'Refine a piece of equipment to +5.', (s) => [Math.max(...Object.values(s.refinement)), 5]),
 
@@ -269,6 +270,7 @@ const TITLE_OF: Record<string, AchievementDef['title']> = {
   skill50: 'Master Artisan',
   totalLevels: 'Jack of All Trades',
   perfection: 'Flawless Hand',
+  beyondPeak: 'Heaven-Handed',
   // Abode & companions
   sovereignBeast: 'Beast Sovereign',
   puppets1k: 'Puppeteer',

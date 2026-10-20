@@ -3,14 +3,15 @@ import { ITEMS } from '../../data/items';
 import { REALMS, realmTitle } from '../../data/realms';
 import { actionsForSkill, SKILLS, CAPPED_XP_RATE, nextSkillTitle, skillTitle } from '../../data/skills';
 import type { SkillActionDef, SkillId } from '../../data/types';
-import { bonusChance, canPerform, comprehension, effectiveInterval, skillCap, skillLevel } from '../../engine/systems/skills';
+import { bonusChance, canPerform, comprehension, effectiveInterval, madeTwoAtATime, skillCap, skillLevel } from '../../engine/systems/skills';
 import { levelProgress, MAX_COMPREHENSION, xpForLevel } from '../../engine/xp';
 import { Bar, ItemQty, PageHeader } from '../components';
 import { fmt, fmtInt, pct } from '../format';
 import { useGame } from '../useGame';
 import { SkillGlyph } from '../art/Art';
 import { skillArt } from '../art/gameArt';
-import { isQualitySkill } from '../../engine/systems/crafting';
+import { isQualitySkill, professionLevelBonus } from '../../engine/systems/crafting';
+import { MASTERED_COMPREHENSION } from '../../data/crafting';
 import { CraftingSetup, FarmPanel, FormationSlots, QualityPreview } from './ArtisanPanels';
 import { BeastPanel, DivinationPanel, PuppetPanel } from './M6Panels';
 
@@ -52,6 +53,7 @@ export function SkillPage({ skill }: { skill: SkillId }) {
             {nextSkillTitle(skill, level)!.title} at level {nextSkillTitle(skill, level)!.level}
           </div>
         )}
+        <LevelBonus skill={skill} />
         {capped && nextRealm && (
           <div className="warning-text text-sm">
             Your realm limits your comprehension. Reach {realmTitle(nextRealm.index)} to raise the cap to {nextRealm.skillCap}. Until
@@ -121,6 +123,19 @@ interface Band {
  * is the only rule that stays predictable. One extra click to reach a recipe; a page you can take
  * in at a glance every time you open it.
  */
+/** What this profession's level is worth in its own work (systems/crafting.ts, professionLevelBonus). */
+function LevelBonus({ skill }: { skill: SkillId }) {
+  const game = useGame();
+  const b = professionLevelBonus(game.state, skill);
+  const parts = [
+    b.speedPct > 0 && `+${b.speedPct}% speed`,
+    b.yieldPct > 0 && `+${b.yieldPct}% chance of a double haul`,
+    b.quality > 0 && `+${b.quality} quality`,
+  ].filter(Boolean);
+  if (!parts.length) return null;
+  return <div className="faint text-xs detail-2">Your level is worth {parts.join(', ')} here, and more with every level.</div>;
+}
+
 function bandsFor(actions: SkillActionDef[], level: number): Band[] {
   const byFloor = new Map<number, SkillActionDef[]>();
   for (const a of actions) {
@@ -223,6 +238,7 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
       <div className="spread faint text-xs detail-3">
         <span>
           Comprehension {comp}/{MAX_COMPREHENSION}
+          {madeTwoAtATime(s, a) ? <span className="jade"> · mastered, made two at a time</span> : SKILLS[a.skill].kind === 'artisan' && comp >= MASTERED_COMPREHENSION - 10 ? ` · two at a time from ${MASTERED_COMPREHENSION}` : ''}
         </span>
         <span style={{ width: 90 }}>
           <Bar value={comp >= MAX_COMPREHENSION ? 1 : levelProgress(compXp * 4, MAX_COMPREHENSION)} max={1} kind="violet" />
