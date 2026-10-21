@@ -25,8 +25,8 @@ export function PersonButton({ id }: { id: string }) {
   if (!def) return null;
   return (
     <>
-      <button className="small" onClick={() => setOpen(true)} aria-haspopup="dialog">
-        About {def.name}
+      <button className="small" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={`About ${def.name}`}>
+        About
       </button>
       {open && <PersonSheet id={id} onClose={() => setOpen(false)} />}
     </>

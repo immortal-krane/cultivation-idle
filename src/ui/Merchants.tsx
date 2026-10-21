@@ -2,6 +2,7 @@ import { ITEMS } from '../data/items';
 import { allMerchants, merchantBlocker, merchantsHere, merchantStock, type MerchantWhere } from '../engine/systems/merchants';
 import { duration } from './format';
 import { useGame } from './useGame';
+import { useRecordSpend } from './purseTally';
 
 /**
  * Travelling merchants (data/merchants.ts). In a town's market, the ones in town with their goods;
@@ -13,6 +14,7 @@ export function MerchantStalls() {
   const game = useGame();
   const s = game.state;
   const here = merchantsHere(s);
+  const record = useRecordSpend();
   if (!here.length) return null;
   return (
     <>
@@ -40,7 +42,7 @@ export function MerchantStalls() {
                     {o.sold ? (
                       <span className="faint text-sm">Yours</span>
                     ) : (
-                      <button className="small" disabled={!!blocked} onClick={() => game.buyFromMerchant(m.id, o.itemId)}>
+                      <button className="small" disabled={!!blocked} onClick={() => game.buyFromMerchant(m.id, o.itemId) && record(o.price)}>
                         Buy · {o.price.toLocaleString()} stones
                       </button>
                     )}

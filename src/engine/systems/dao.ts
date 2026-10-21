@@ -144,7 +144,10 @@ export function gainInsight(g: GameContext, id: DaoId, amount: number): void {
     // still learn, rather than nowhere.
     const u = s.uniqueDao;
     if (uniqueDaoDef(s) && u.level < MAX_DAO_LEVEL && u.percent < DAO_PERCENT_MAX) gainUniqueInsight(g, amount);
-    else if (highestOpenDaoId(s) !== id) gainInsight(g, highestOpenDaoId(s), amount);
+    // To whichever Dao can still learn, not merely the best below Unity, which in the immortal
+    // realms is often full at a bottleneck its next realm has not yet opened (Max4's guidance went
+    // nowhere while saying it had been given).
+    else gainInsightSpilling(g, null, amount);
     return;
   }
   if (!d || d.percent >= DAO_PERCENT_MAX || !daoOpen(s.player.realm, id)) return;
@@ -188,13 +191,13 @@ function canLearn(state: GameState, id: DaoId): boolean {
  * insight to your best Dao, which was usually the one sitting full at its bottleneck, and a long
  * term could pay nothing at all.
  */
-export function gainInsightSpilling(g: GameContext, id: DaoId | null, amount: number): void {
+export function gainInsightSpilling(g: GameContext, id: DaoId | null, amount: number): number {
   const s = g.state;
   let left = amount;
   let target: DaoId | null = id && canLearn(s, id) ? id : null;
   for (let guard = 0; left > 0 && guard < ALL_DAO_ORDER.length; guard++) {
     target ??= [...ALL_DAO_ORDER].filter((x) => canLearn(s, x)).sort((a, b) => daoLevel(s, b) - daoLevel(s, a) || s.daos[b].percent - s.daos[a].percent)[0] ?? null;
-    if (!target) return;
+    if (!target) break;
     const d = s.daos[target];
     // What this Dao can still hold, in insight before your bonuses.
     const room = ((DAO_PERCENT_MAX - d.percent) / DAO_PERCENT_MAX) * daoInsightBar(target, d.level) / (1 + g.mods().insightPct / 100);
@@ -203,6 +206,23 @@ export function gainInsightSpilling(g: GameContext, id: DaoId | null, amount: nu
     left -= give;
     target = null;
   }
+  return amount - left;
+}
+
+/**
+ * A lesson's insight, from a master, a spar or a companion: to your best Dao that can still learn,
+ * spilling on to the next, then your own Dao. Returns what was taken in; nothing when every Dao is
+ * full at its bottleneck, so the caller can say so instead of claiming insight that went nowhere.
+ */
+export function giveInsight(g: GameContext, amount: number): number {
+  const s = g.state;
+  let given = gainInsightSpilling(g, null, amount);
+  const u = s.uniqueDao;
+  if (given < amount && uniqueDaoDef(s) && u.level < MAX_DAO_LEVEL && u.percent < DAO_PERCENT_MAX) {
+    gainUniqueInsight(g, amount - given);
+    given = amount;
+  }
+  return given;
 }
 
 export function daoCatalysts(state: GameState, id: DaoId): string[] {

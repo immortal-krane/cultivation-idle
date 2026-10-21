@@ -193,7 +193,7 @@ function Outing() {
   return (
     <div className="col stack-1">
       <strong className="text-sm">An outing together</strong>
-      <span className="faint text-xs">
+      <span className="faint text-xs detail-2">
         {OUTING_DAYS} days in a region you know: you come home with its goods, a deeper bond, and sometimes a moment worth remembering. Dual cultivation waits while
         you are away.
       </span>
@@ -351,13 +351,14 @@ export function CandidateCard({ def, courtable = true }: { def: CompanionDef; co
               {align.name}
             </span>
           </div>
+          {/* Beside the portrait, where there was room, rather than a line of its own. */}
+          <span>
+            <PersonButton id={def.id} />
+          </span>
         </div>
       </div>
-      <div className="spread wrap">
-        <span className="gold text-sm">
-          {def.title} · {def.kind === 'rival' ? 'Rival' : 'Wanderer'}
-        </span>
-        <PersonButton id={def.id} />
+      <div className="gold text-sm">
+        {def.title} · {def.kind === 'rival' ? 'Rival' : 'Wanderer'}
       </div>
       <div className="kv text-sm detail-2">
         <span>Cultivation</span>

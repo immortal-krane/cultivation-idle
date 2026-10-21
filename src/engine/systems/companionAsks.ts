@@ -24,7 +24,7 @@ import { DAY_REAL_SEC } from '../../data/time';
 import { chance, randInt } from '../rng';
 import type { CompanionAsk, GameContext, GameState } from '../state';
 import { changeAffinity, gainBond } from './companions';
-import { gainInsight, highestDaoId } from './dao';
+import { giveInsight } from './dao';
 import { friendTier } from './friendship';
 import { addItem, haveForCost, payCost } from './inventory';
 import { currentRegionId, regionName } from './place';
@@ -116,7 +116,7 @@ export function answerAsk(ctx: GameContext): string | null {
   if (a.kind === 'gift') payCost(s, a.itemId!, a.qty);
   changeAffinity(ctx, a.id, ASK_AFFINITY);
   if (s.companions.partner === a.id) gainBond(ctx, ASK_BOND);
-  if (a.kind === 'meet') gainInsight(ctx, highestDaoId(s), 30 * (1 + s.player.realm));
+  if (a.kind === 'meet') giveInsight(ctx, 30 * (1 + s.player.realm));
   s.companions.ask = null;
   const text = fill(def, pick(s, ASK_THANKS[a.kind]), a);
   ctx.log(`💌 ${text}`, 'success');

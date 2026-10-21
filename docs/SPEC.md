@@ -4286,6 +4286,18 @@ cleared the modifier cache once a day. Two things were wrong.
   - Over forty seeds, two still pass 45 minutes (46 and 53, three failures in a row); the median
     longest quiet stretch is 40 minutes. A Foundation pill still turns 27% into 57%.
 
+### Players' notes: insight that went nowhere, and a purse at the counter (2026-10-21)
+
+- **Insight that went nowhere** (Max4: guidance and spars said they gave insight, and no Dao took
+  it). Lessons fed your best Dao, and a Dao at Unity passed it to the best below Unity, which in the
+  immortal realms is often full at a bottleneck its next realm has not opened: there it was dropped,
+  while the message claimed it. Now `giveInsight` (guidance, spars, time with a companion, a meeting
+  answered) spills to whatever Dao can still learn, then your own Dao, and when every Dao is full it
+  says so ("break through on the Dao page") instead of naming insight it did not give.
+- **A purse at the counter** (MJ58): the market, the kitchen, the teahouse and the travelling
+  merchants show your purse and what you have spent there since you came in (`ui/Purse.tsx`). The
+  auction already did; in the walk these open over the street, where the bar may not be in view.
+
 ### The Dao page, again: Dao Fruit and a queue (2026-10-20)
 
 The owner's choices: three grades of Dao Fruit for any Dao, from secret realms, world bosses and

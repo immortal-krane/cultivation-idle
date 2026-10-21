@@ -23,7 +23,7 @@ import { DAY_REAL_SEC } from '../../data/time';
 import type { Modifier } from '../../data/types';
 import { chance, randInt } from '../rng';
 import { addStat, type GameContext, type GameState, type MasterTask } from '../state';
-import { gainInsight, highestDaoId } from './dao';
+import { giveInsight } from './dao';
 import { haveForCost, payCost } from './inventory';
 import { currentMaster } from './lineage';
 import { effectiveLuck } from './luck';
@@ -68,8 +68,10 @@ export function spar(ctx: GameContext): { won: boolean; text: string } | null {
     text = `You land the touch that ends it. ${m.name} steps back and nods, once. (Acknowledged ${s.lineage.ack} of ${MASTER_ACK_FOR_TRIAL}.)`;
   } else {
     const insight = Math.round(GUIDANCE_INSIGHT * Math.pow(2.1, s.player.realm) * SPAR_LOSS_INSIGHT_SHARE);
-    gainInsight(ctx, highestDaoId(s), insight);
-    text = `${m.name} puts you on the ground and shows you why. +${insight.toLocaleString()} insight.`;
+    const taken = Math.round(giveInsight(ctx, insight));
+    text = taken > 0
+      ? `${m.name} puts you on the ground and shows you why. +${taken.toLocaleString()} insight.`
+      : `${m.name} puts you on the ground and shows you why, but every Dao you hold is full at its bottleneck: break through on the Dao page.`;
   }
   ctx.log(`🥋 ${text}`, r.won ? 'success' : 'info');
   ctx.invalidate();

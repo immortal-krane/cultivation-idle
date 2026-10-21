@@ -6,6 +6,8 @@ import { isJunk, isLocked, junkForSale, menuHere, stallsHere, teasHere } from '.
 import { AmountSlider, ModifierList } from '../components';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
+import { PurseBar } from '../Purse';
+import { useRecordSpend } from '../purseTally';
 import { ITEM_GROUPS, itemGroup } from '../itemGroups';
 import { MerchantStalls } from '../Merchants';
 import './world.css';
@@ -31,6 +33,7 @@ export function MarketVenue({ town }: { town: SettlementDef }) {
 
   return (
     <div className="col stack-3">
+      <PurseBar>
       {/* A travelling merchant in town lays out their goods beside the stalls (data/merchants.ts). */}
       <MerchantStalls />
       <span className="faint text-xs">
@@ -51,6 +54,7 @@ export function MarketVenue({ town }: { town: SettlementDef }) {
       </div>
 
       {side === 'buy' ? <BuyList stock={stock} /> : <SellList />}
+      </PurseBar>
     </div>
   );
 }
@@ -96,6 +100,7 @@ function Shelves({ ids, kind, setKind, order, setOrder, sell = false }: { ids: s
 function BuyList({ stock }: { stock: StallEntry[] }) {
   const game = useGame();
   const s = game.state;
+  const record = useRecordSpend();
   const [filter, setFilter] = useState('');
   const [kind, setKind] = useState('All');
   const [order, setOrder] = useState<Order>('cheap');
@@ -135,7 +140,7 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
                     className="small"
                     disabled={s.spiritStones < e.price * n}
                     aria-label={`Buy ${n} ${item.name}`}
-                    onClick={() => game.buyGoods(e.itemId, n)}
+                    onClick={() => game.buyGoods(e.itemId, n) && record(e.price * n)}
                   >
                     ×{n}
                   </button>
@@ -240,6 +245,7 @@ export function RestaurantVenue({ town }: { town: SettlementDef }) {
   const menu = menuHere(game.state);
   return (
     <div className="col stack-3">
+      <PurseBar>
       <span className="faint text-xs">{menu.length} dishes · served at the table, not wrapped to take away</span>
       <div className="muted text-sm detail-2">
         The kitchen in {town.name} charges a great deal more than the ingredients are worth, because you are buying the
@@ -250,6 +256,7 @@ export function RestaurantVenue({ town }: { town: SettlementDef }) {
           <Dish key={d.itemId} dish={d} />
         ))}
       </div>
+      </PurseBar>
     </div>
   );
 }
@@ -257,6 +264,7 @@ export function RestaurantVenue({ town }: { town: SettlementDef }) {
 function Dish({ dish }: { dish: DishEntry }) {
   const game = useGame();
   const s = game.state;
+  const record = useRecordSpend();
   const item = ITEMS[dish.itemId];
   const food = item.food!;
   return (
@@ -273,7 +281,7 @@ function Dish({ dish }: { dish: DishEntry }) {
       </span>
       <span className="row">
         <span className="gold">💠 {fmt(dish.price)}</span>
-        <button className="small primary" disabled={s.spiritStones < dish.price} onClick={() => game.eatOut(dish.itemId)}>
+        <button className="small primary" disabled={s.spiritStones < dish.price} onClick={() => game.eatOut(dish.itemId) && record(dish.price)}>
           Order
         </button>
       </span>
@@ -289,6 +297,7 @@ export function TeahouseVenue() {
   const teas = teasHere(s);
   return (
     <div className="col stack-3">
+      <PurseBar>
       <span className="faint text-xs">Cultivation, not combat — and it takes the same slot a meal does</span>
       <div className="muted text-sm detail-2">
         A pot sits with you for as long as it lasts. You can have eaten or you can have drunk, not both, so the cup is a
@@ -299,6 +308,7 @@ export function TeahouseVenue() {
           <Tea key={t.id} tea={t} />
         ))}
       </div>
+      </PurseBar>
     </div>
   );
 }
@@ -306,6 +316,7 @@ export function TeahouseVenue() {
 function Tea({ tea }: { tea: TeaDef }) {
   const game = useGame();
   const s = game.state;
+  const record = useRecordSpend();
   return (
     <div className="spread wrap stall-row">
       <span className="col" style={{ gap: 2 }}>
@@ -316,7 +327,7 @@ function Tea({ tea }: { tea: TeaDef }) {
       </span>
       <span className="row">
         <span className="gold">💠 {fmt(tea.price)}</span>
-        <button className="small primary" disabled={s.spiritStones < tea.price} onClick={() => game.takeTea(tea.id)}>
+        <button className="small primary" disabled={s.spiritStones < tea.price} onClick={() => game.takeTea(tea.id) && record(tea.price)}>
           Sit down
         </button>
       </span>

@@ -32,7 +32,7 @@ import { REALMS, realmTitle } from '../../data/realms';
 import { GENERATES, OVERCOMES } from '../../data/roots';
 import type { BaseElement, Modifier } from '../../data/types';
 import { addStat, type GameContext, type GameState } from '../state';
-import { feedDaos, gainInsight, highestDaoId } from './dao';
+import { feedDaos, giveInsight } from './dao';
 import { itemCount, removeItem } from './inventory';
 import { effectiveLuck, luckyRoll } from './luck';
 import { changeRelation, cultivationAt, npcProgress, statsAtProgress, type DuelStats } from './rivals';
@@ -225,7 +225,7 @@ export function spendTime(g: GameContext, id: string, now: number): number | nul
   const gain = 4 + Math.round(4 * luckyRoll(s.rng, effectiveLuck(s, g.mods())));
   changeAffinity(g, id, gain);
   s.companions.timeDate[id] = localDateKey(now);
-  gainInsight(g, highestDaoId(s), 20 * (1 + s.player.realm));
+  giveInsight(g, 20 * (1 + s.player.realm));
   feedDaos(g, ['emotion'], 20 * (1 + s.player.realm));
   if (s.companions.partner === id) gainBond(g, BOND_PER_TIME);
   addStat(s, 'companionTime');
