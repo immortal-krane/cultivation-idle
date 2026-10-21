@@ -153,13 +153,21 @@ describe('contemplating on into a full Dao', () => {
     expect(g.state.action).toEqual({ type: 'meditate' });
   });
 
-  it('moves on to the Dao chosen to follow it', () => {
+  it('moves on to the first Dao in the queue that can still take insight', () => {
     const g = game();
-    g.setDaoNext('water');
+    g.setDaoQueue(['fire', 'water', 'earth']);
+    g.state.daos.fire.percent = 100;
     g.contemplate('wood');
     g.state.daos.wood.confusionSec = 300;
     tickContemplation(g, 1);
+    // Fire is full at its bottleneck, so water is next.
     expect(g.state.action).toEqual({ type: 'contemplate', daoId: 'water' });
+  });
+
+  it('keeps a queue of at most five, without repeats', () => {
+    const g = game();
+    g.setDaoQueue(['fire', 'fire', 'water', 'earth', 'metal', 'wood', 'sword']);
+    expect(g.state.daoQueue).toEqual(['fire', 'water', 'earth', 'metal', 'wood']);
   });
 
   it('Dao Confusion clears with time on every Dao, not only the first eight (a player’s Dao of Gu)', () => {
@@ -196,6 +204,6 @@ describe('a save from before', () => {
     for (const id of ALL_DAO_ORDER) expect(up.daos[id], id).toBeDefined();
     expect(up.daos.life.level).toBe(1);
     expect((up.daos as Record<string, unknown>).lifeDeath).toBeUndefined();
-    expect(up.daoNext).toBe('life');
+    expect(up.daoQueue).toEqual(['life']);
   });
 });

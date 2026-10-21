@@ -2,6 +2,7 @@ import type { WeightedItem } from './secretRealms';
 import type { BaseElement, DamageType } from './types';
 import { MONSTERS } from './combat';
 import { REALMS } from './realms';
+import { daoFruitFor } from './daos';
 
 // World bosses. See docs/SPEC.md (M5) §3.
 
@@ -135,6 +136,12 @@ for (const b of LATE) {
     attackIntervalSec: 3.2,
     stones: round3(realmBossStones(b.realm) * 12),
   });
+}
+
+// Dao Fruit in every world boss's silver share, and a grade higher in its gold.
+for (const b of WORLD_BOSSES) {
+  b.silver.push({ itemId: daoFruitFor(b.realm), min: 1, max: 1, weight: 1 });
+  b.gold.push({ itemId: daoFruitFor(b.realm + 6), min: 1, max: 1, weight: 1 });
 }
 
 export const WORLD_BOSS_BY_ID: Record<string, WorldBossDef> = Object.fromEntries(WORLD_BOSSES.map((b) => [b.id, b]));

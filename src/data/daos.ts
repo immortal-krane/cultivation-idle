@@ -69,6 +69,14 @@ export function insightForLevel(level: number): number {
   return (120 * (Math.pow(3, level) - 1)) / 2;
 }
 
+/** Dao Fruit by the realm it belongs to: Lesser up to Spirit Severing, Greater from Void Refinement, Heavenly from Golden Immortal. */
+export function daoFruitFor(realm: number): string {
+  return realm >= 12 ? 'dao_fruit_heavenly' : realm >= 6 ? 'dao_fruit_greater' : 'dao_fruit_lesser';
+}
+
+/** How many Daos may be lined up to contemplate in turn. */
+export const DAO_QUEUE_MAX = 5;
+
 /** The realm the Cosmological Daos open at, and the immortal realms begin: Earth Immortal. */
 export const GREAT_DAO_REALM = 9;
 /** The realm the Conceptual Daos open at: Spirit Severing. */

@@ -134,6 +134,10 @@ export const LOT_POOL: LotDef[] = [
   { kind: 'item', id: 'snow_lotus', qty: 2, minRealm: 1, maxRealm: 4, openMult: 1.5, weight: 6 },
   { kind: 'item', id: 'dao_enlightenment_tea', qty: 3, minRealm: 1, maxRealm: 5, openMult: 1.6, weight: 7 },
   { kind: 'item', id: 'stele_rubbing', qty: 1, minRealm: 1, maxRealm: 4, openMult: 1.8, weight: 5 },
+  // Dao Fruit now and then, the grade by the realm (data/daos.ts, daoFruitFor).
+  { kind: 'item', id: 'dao_fruit_lesser', qty: 1, minRealm: 3, maxRealm: 7, openMult: 1.8, weight: 3 },
+  { kind: 'item', id: 'dao_fruit_greater', qty: 1, minRealm: 6, maxRealm: 13, openMult: 1.8, weight: 3 },
+  { kind: 'item', id: 'dao_fruit_heavenly', qty: 1, minRealm: 12, maxRealm: 17, openMult: 1.8, weight: 2 },
   { kind: 'item', id: 'spirit_jade', qty: 40, minRealm: 1, maxRealm: 3, openMult: 1.3, weight: 6 },
   { kind: 'item', id: 'egg_jadeRabbit', qty: 1, minRealm: 1, maxRealm: 3, openMult: 2.0, weight: 4 },
   { kind: 'item', id: 'egg_cloudFox', qty: 1, minRealm: 1, maxRealm: 4, openMult: 2.0, weight: 3 },

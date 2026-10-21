@@ -15,6 +15,7 @@ import {
   ownDaoRequirement,
   type DaoCategory,
   type DaoId,
+  DAO_QUEUE_MAX,
 } from '../../data/daos';
 import { MANUALS } from '../../data/manuals';
 import { ITEMS } from '../../data/items';
@@ -74,24 +75,44 @@ export function DaoPage() {
             {u.id ? ` (yours is at ${u.level}).` : '. Take one below, from two Daos at Unity.'}
           </div>
         )}
-        <label className="row wrap text-sm">
-          <span className="muted">When the Dao you contemplate fills or clouds:</span>
-          <select aria-label="What to do when a Dao fills" value={s.daoNext ?? ''} onChange={(e) => game.setDaoNext((e.target.value || null) as DaoId | null)}>
-            <option value="">Return to meditation</option>
-            {DAO_CATEGORIES.filter((c) => s.player.realm >= c.opensAt).map((c) => (
-              <optgroup key={c.id} label={c.name}>
-                {daosIn(c.id).map((id) => (
-                  <option key={id} value={id}>
-                    Contemplate the {DAOS[id].name}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-        </label>
+        <div className="col stack-1 text-sm">
+          <span className="muted">
+            When the Dao you contemplate fills or clouds, turn to the first of these that can still take insight, or else return to meditation:
+          </span>
+          <div className="row wrap">
+            {Array.from({ length: DAO_QUEUE_MAX }, (_, i) => {
+              const queue = s.daoQueue ?? [];
+              // Only one empty place is shown past the last filled one, so the row stays short.
+              if (i > queue.length) return null;
+              return (
+                <select
+                  key={i}
+                  aria-label={`Dao to contemplate ${i + 1}${i === 0 ? 'st' : i === 1 ? 'nd' : i === 2 ? 'rd' : 'th'} in turn`}
+                  value={queue[i] ?? ''}
+                  onChange={(e) => {
+                    const nextQueue: (DaoId | null)[] = [...queue];
+                    nextQueue[i] = (e.target.value || null) as DaoId | null;
+                    game.setDaoQueue(nextQueue);
+                  }}
+                >
+                  <option value="">{i === 0 ? 'Return to meditation' : 'Nothing more'}</option>
+                  {DAO_CATEGORIES.filter((c) => s.player.realm >= c.opensAt).map((c) => (
+                    <optgroup key={c.id} label={c.name}>
+                      {daosIn(c.id).map((id) => (
+                        <option key={id} value={id}>
+                          {i + 1}. {DAOS[id].name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              );
+            })}
+          </div>
+        </div>
         <div className="faint text-sm">
           When the insight bar fills, the Dao reaches a bottleneck and gains no more insight until you break through. Levels {DAO_BARRIER_LEVELS.join(', ')} are
-          Dao Barriers that need a push: Dao Enlightenment Tea, Ancient Stele Rubbings or Dao Seeds. An epiphany guarantees the next breakthrough.
+          Dao Barriers that need a push: Dao Enlightenment Tea, Ancient Stele Rubbings, Dao Seeds, or Dao Fruit, which work on any Dao and come from secret realms, world bosses and the auction. An epiphany guarantees the next breakthrough.
         </div>
       </section>
 

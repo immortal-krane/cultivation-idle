@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 61;
+export const SAVE_VERSION = 62;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -1037,7 +1037,8 @@ export interface GameState {
   gates: GateState;
   daos: Record<DaoId, DaoProgress>;
   /** The Dao to move on to when the one being contemplated fills or clouds (Dao page); null: back to meditation. */
-  daoNext: DaoId | null;
+  /** The Daos to contemplate in turn when the one you are on fills or clouds, first first (DAO_QUEUE_MAX). */
+  daoQueue: DaoId[];
   /** The unique Dao chosen this life, fused from two Daos at level 9 (data/daos.ts). */
   uniqueDao: { id: string | null; level: number; percent: number; epiphany: boolean; confusionSec: number };
   opportunities: OpportunityState;
@@ -1230,7 +1231,7 @@ export function createInitialState(seed: number, now: number): GameState {
     gates: { opened: [], assault: null, refined: {}, refining: null },
     uniqueDao: { id: null, level: 0, percent: 0, epiphany: false, confusionSec: 0 },
     daos: Object.fromEntries(ALL_DAO_ORDER.map((id) => [id, newDao()])) as Record<DaoId, DaoProgress>,
-    daoNext: null,
+    daoQueue: [],
     opportunities: { inbox: [], nextUid: 1, record: {}, pending: [] },
     sect: { id: null, rank: 0, contribution: 0, totalContribution: 0, left: [], missions: [], nextMissionUid: 1, stipendMonth: 0, tournamentDate: '', innerWeek: -1, elderMonth: -1, pavilionFloor: 1 },
     rivals: Object.fromEntries(RIVALS.map((r) => [r.id, { relation: 0, wins: 0, losses: 0, setback: 0, lastDuelDay: -1, purse: -1, purseDay: 0, brokenUntilDay: -1 }])),

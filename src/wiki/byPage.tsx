@@ -17,6 +17,7 @@ import { MERCHANT_STAY_DAYS, MERCHANTS } from '../data/merchants';
 import { OPPORTUNITIES, OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_INBOX_MAX } from '../data/opportunities';
 import { UPPER_CHALLENGES_PER_DAY, UPPER_DEFEND_DAYS, UPPER_NAMES, UPPER_REACH, UPPER_TIERS } from '../data/upperSlab';
 import { OUTING_DAYS } from '../data/companionAsks';
+import { DAO_QUEUE_MAX } from '../data/daos';
 import { EQUIP_GRADES, LEVEL_QUALITY, LEVEL_SPEED_PCT, LEVEL_YIELD_PCT, MASTERED_COMPREHENSION, PILL_GRADES, QUALITY_THRESHOLDS } from '../data/crafting';
 import { MASTER_ACK_FOR_TRIAL, MASTER_FAVOUR_FOR_TRIAL } from '../data/lineage';
 import { discipleCap, DISCIPLE_MAX_REALM, DUTIES, HALLS, hallCap, MAX_GROUNDS, MAX_HALL_LEVEL, REPUTATION_TIERS } from '../data/ownSect';
@@ -238,7 +239,10 @@ export function CultivationGuide() {
           {DAO_CATEGORIES.length} kinds. Each has {MAX_DAO_LEVEL} levels, from {DAO_LEVEL_NAMES[1]} to {DAO_LEVEL_NAMES[MAX_DAO_LEVEL]},
           and every level is a permanent bonus. Insight comes from contemplating a Dao, and from doing what it is about: fighting
           with its weapon, plying its craft, meditating where its element lives, or the deeds it is made of. A bottleneck stands
-          at the end of every level, and some need a catalyst to break.
+          at the end of every level, and some need a catalyst to break: Dao Enlightenment Tea, Ancient Stele Rubbings, a Dao
+          Seed for its own Dao, or Dao Fruit (Lesser, Greater and Heavenly), which works on any Dao and is found in secret
+          realms, world bosses&rsquo; shares and at auction. Line up to {DAO_QUEUE_MAX} Daos to contemplate in turn: when one
+          fills or clouds, the next that can still take insight begins.
         </p>
         {DAO_CATEGORIES.map((c) => (
           <div key={c.id}>

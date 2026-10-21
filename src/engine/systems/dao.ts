@@ -311,16 +311,21 @@ export function contemplateBlocker(state: GameState, id: DaoId): string | null {
   return null;
 }
 
+/** The first Dao in the queue that can be contemplated now, other than the one just left. */
+export function nextInQueue(state: GameState, from: DaoId | null): DaoId | null {
+  return (state.daoQueue ?? []).find((id) => id !== from && !contemplateBlocker(state, id)) ?? null;
+}
+
 /**
  * The Dao you were contemplating has filled to its bottleneck, or clouded after a failed attempt:
- * on to the one chosen to follow it (`daoNext`) if it can be contemplated, or back to meditation.
+ * on to the first in the queue (`daoQueue`) that can still be contemplated, or back to meditation.
  * Contemplating on into a full or clouded Dao used to earn nothing until somebody noticed.
  */
 function moveOn(g: GameContext, from: DaoId): void {
   const s = g.state;
-  const next = s.daoNext;
+  const next = nextInQueue(s, from);
   const why = s.daos[from].confusionSec > 0 ? 'is clouded' : 'is full at this level';
-  if (next && next !== from && !contemplateBlocker(s, next)) {
+  if (next) {
     s.action = { type: 'contemplate', daoId: next };
     g.log(`The ${DAOS[from].name} ${why}. You turn to the ${DAOS[next].name}.`, 'info');
   } else {
@@ -494,8 +499,8 @@ export function tickUniqueComprehension(g: GameContext, dt: number): void {
   if (u.confusionSec > 0 || u.level >= MAX_DAO_LEVEL || u.percent >= DAO_PERCENT_MAX) {
     const def = uniqueDaoDef(s)!;
     const why = u.confusionSec > 0 ? 'is clouded' : 'is full at this level';
-    const next = s.daoNext;
-    if (next && !contemplateBlocker(s, next)) {
+    const next = nextInQueue(s, null);
+    if (next) {
       s.action = { type: 'contemplate', daoId: next };
       g.log(`The ${def.name} ${why}. You turn to the ${DAOS[next].name}.`, 'info');
     } else {

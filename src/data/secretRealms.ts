@@ -28,6 +28,8 @@ export interface SecretRealmDef {
   inheritance: WeightedItem[];
 }
 
+import { daoFruitFor } from './daos';
+
 const w = (itemId: string, min: number, max: number, weight: number): WeightedItem => ({ itemId, min, max, weight });
 
 export const SECRET_REALMS: SecretRealmDef[] = [
@@ -128,6 +130,9 @@ export const SECRET_REALMS: SecretRealmDef[] = [
     inheritance: [w('manual_primordial_chaos', 1, 1, 1), w('manual_azure_dragon', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('manual_kiln_fire', 1, 1, 2), w('manual_evergreen_pine', 1, 1, 2)],
   },
 ];
+
+// Dao Fruit of each realm's grade in its treasure chambers, from Core Formation's realms up.
+for (const r of SECRET_REALMS) if (r.maxRealm >= 3) r.treasures.push(w(daoFruitFor(r.minRealm), 1, 1, 2));
 
 export const SECRET_REALM_BY_ID: Record<string, SecretRealmDef> = Object.fromEntries(SECRET_REALMS.map((r) => [r.id, r]));
 

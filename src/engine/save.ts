@@ -42,6 +42,12 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 61 -> 62: one Dao to move on to becomes a queue of up to five.
+  61: (raw) => {
+    if (!raw.daoQueue?.length) raw.daoQueue = raw.daoNext ? [raw.daoNext] : [];
+    delete raw.daoNext;
+    return raw;
+  },
   // 60 -> 61: a quality cap per craft. None was set.
   60: (raw) => {
     if (raw.crafting) raw.crafting.qualityCap ??= {};

@@ -1,7 +1,7 @@
 import { MONSTERS, PATHS, REGIONS, TECHNIQUES, TECHNIQUE_SLOTS } from '../data/combat';
 import { techniqueReached } from './systems/combat';
 import type { PaceId } from '../data/cycles';
-import { DAOS, type DaoId } from '../data/daos';
+import { DAOS, type DaoId, DAO_QUEUE_MAX } from '../data/daos';
 import { MANUALS } from '../data/manuals';
 import type { SeclusionFocus } from '../data/seclusion';
 import { SKILL_ACTIONS } from '../data/skills';
@@ -627,9 +627,10 @@ export class Game implements GameContext {
     this.commit();
   }
 
-  /** The Dao to move on to when the one you contemplate fills or clouds; null: back to meditation. */
-  setDaoNext(daoId: DaoId | null): void {
-    this.state.daoNext = daoId;
+  /** The Daos to contemplate in turn when the one you are on fills or clouds (at most DAO_QUEUE_MAX, no repeats). */
+  setDaoQueue(queue: (DaoId | null)[]): void {
+    const clean = queue.filter((id): id is DaoId => !!id && !!DAOS[id]);
+    this.state.daoQueue = [...new Set(clean)].slice(0, DAO_QUEUE_MAX);
     this.commit();
   }
 

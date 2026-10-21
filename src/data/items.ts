@@ -197,6 +197,13 @@ const list: ItemDef[] = [
     daoCatalyst: { bonus: 0.4, dao },
   })),
 
+  // Dao Fruit (the Dao page, again; 2026-10-20): a catalyst for any Dao in three grades. Tea and
+  // rubbings are sold only early and a Dao Seed knows one of eight Daos, so the later Daos of eighty-two
+  // ran short at their Dao Barriers. Found in secret realms, world bosses' shares and at auction.
+  { id: 'dao_fruit_lesser', name: 'Lesser Dao Fruit', category: 'material', icon: '🍐', sellPrice: 2500, description: 'A fruit grown where a Dao was once understood. (+25% comprehension chance, any Dao)', daoCatalyst: { bonus: 0.25 } },
+  { id: 'dao_fruit_greater', name: 'Greater Dao Fruit', category: 'material', icon: '🍑', sellPrice: 40000, description: 'Its skin carries the patterns of a Dao, if you look long enough. (+45% comprehension chance, any Dao)', daoCatalyst: { bonus: 0.45 } },
+  { id: 'dao_fruit_heavenly', name: 'Heavenly Dao Fruit', category: 'material', icon: '🌟', sellPrice: 900000, description: 'Heaven grows a few a millennium, and is careful where it drops them. (+70% comprehension chance, any Dao)', daoCatalyst: { bonus: 0.7 } },
+
   // ── Physique forging methods ─────────────────────────────
   { id: 'forging_iron_bone', name: 'Method: Iron Bone Refining Art', category: 'manual', icon: '📗', sellPrice: 2000, description: 'Teaches how to forge the acquired Iron Bone Body.', teaches: { kind: 'physique', id: 'ironBone' } },
   { id: 'forging_jade_meridian', name: 'Method: Jade Meridian Sutra', category: 'manual', icon: '📗', sellPrice: 2500, description: 'Teaches how to forge the acquired Jade Meridian Body.', teaches: { kind: 'physique', id: 'jadeMeridian' } },

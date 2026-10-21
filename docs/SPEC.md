@@ -4286,6 +4286,22 @@ cleared the modifier cache once a day. Two things were wrong.
   - Over forty seeds, two still pass 45 minutes (46 and 53, three failures in a row); the median
     longest quiet stretch is 40 minutes. A Foundation pill still turns 27% into 57%.
 
+### The Dao page, again: Dao Fruit and a queue (2026-10-20)
+
+The owner's choices: three grades of Dao Fruit for any Dao, from secret realms, world bosses and
+the auction; a queue of up to five Daos. Save version 62.
+
+- **Dao Fruit** (`dao_fruit_lesser` +25%, `_greater` +45%, `_heavenly` +70%, any Dao). Tea and
+  rubbings are sold only in the early realms and a Dao Seed knows one of eight Daos, so the later
+  of eighty-two Daos ran short at their Dao Barriers. The grade by realm is `daoFruitFor` (Lesser to
+  Spirit Severing, Greater from Void Refinement, Heavenly from Golden Immortal). Every secret realm from
+  Core Formation's keeps one in its treasure chambers (weight 2), every world boss in its silver
+  share and a grade higher in its gold (weight 1), and the auction lists each in its band.
+- **A queue** (`daoQueue`, `DAO_QUEUE_MAX` 5, replacing the one `daoNext`): when the Dao you
+  contemplate fills or clouds, the first in the queue that can still take insight begins
+  (`nextInQueue`), so a night away contemplates several in turn. The old choice becomes the
+  queue's first.
+
 ### Beast meat (2026-10-20)
 
 A player asked whether combat was the only source of beast meat, and another's Gu nearly starved:
