@@ -4286,6 +4286,21 @@ cleared the modifier cache once a day. Two things were wrong.
   - Over forty seeds, two still pass 45 minutes (46 and 53, three failures in a row); the median
     longest quiet stretch is 40 minutes. A Foundation pill still turns 27% into 57%.
 
+### An easier Guide Qi on phones (2026-10-21)
+
+The roadmap's phones item. Guiding qi is timed to the pulse reaching an acupoint, and on a phone:
+
+- The button fired on a mouse event, which a tap only produces after its delay, so presses landed
+  late: it now fires on the press itself (`onPointerDown`), as the figure already did.
+- It sat below the route and pace controls, far from the figure: it is now first in its column, right
+  under the figure, and the figure is held to under half the screen (`.bodymap` max-height 46vh
+  below 640px), so the whole figure and the button are in view together.
+- "Resonance!" or "Misstep" showed under the button, out of sight while tapping the figure: it now
+  shows on the figure too (`.bodymap-feedback`).
+- A tap reaches the game a beat later than a key: a touch has `TOUCH_GRACE` (0.05 of a step) more of
+  the window either side of `RESONANCE_WINDOW` (0.12).
+- "(Space)" is hidden on touch screens.
+
 ### Players' notes: insight that went nowhere, and a purse at the counter (2026-10-21)
 
 - **Insight that went nowhere** (Max4: guidance and spars said they gave insight, and no Dao took

@@ -152,6 +152,11 @@ export const PACES: Record<PaceId, PaceDef> = {
 export const CYCLE_BASE_SEC = 4;
 /** Fraction of a segment on either side of an acupoint in which Guide resonates. */
 export const RESONANCE_WINDOW = 0.12;
+/**
+ * A tap on a phone reaches the game a beat later than a key, and the figure is small: a touch has
+ * this much more of the window either side (the roadmap's easier Guide Qi on phones).
+ */
+export const TOUCH_GRACE = 0.05;
 export const RESONANCE_BONUS = 0.08;
 export const RESONANCE_MAX = 0.48;
 export const RESONANCE_TURBULENCE = -2;

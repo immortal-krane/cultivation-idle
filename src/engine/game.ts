@@ -679,8 +679,8 @@ export class Game implements GameContext {
   }
 
   // Circulation
-  guide(): GuideResult {
-    const result = guideQi(this);
+  guide(touch = false): GuideResult {
+    const result = guideQi(this, touch);
     if (result.result !== 'none') this.lastGuide = { result: result.result, at: Date.now() };
     this.emit();
     return result;

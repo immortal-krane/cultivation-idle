@@ -12,6 +12,7 @@ import {
   RESONANCE_PURITY,
   RESONANCE_TURBULENCE,
   RESONANCE_WINDOW,
+  TOUCH_GRACE,
   ROUTES,
   TURBULENCE_DECAY_PER_SEC,
   type PaceId,
@@ -259,8 +260,8 @@ export type GuideResult =
   | { result: 'blocked' }
   | { result: 'none' };
 
-/** Active play: press Guide as the pulse reaches an acupoint. */
-export function guideQi(g: GameContext): GuideResult {
+/** Active play: press Guide as the pulse reaches an acupoint. A touch has a little more grace. */
+export function guideQi(g: GameContext, touch = false): GuideResult {
   const s = g.state;
   const c = s.circulation;
   if (s.action?.type !== 'meditate') return { result: 'none' };
@@ -273,7 +274,7 @@ export function guideQi(g: GameContext): GuideResult {
   if (nearest === 0 || c.guided.includes(nearest)) return { result: 'none' };
   c.guided.push(nearest);
 
-  if (Math.abs(pos - nearest) <= RESONANCE_WINDOW) {
+  if (Math.abs(pos - nearest) <= RESONANCE_WINDOW + (touch ? TOUCH_GRACE : 0)) {
     c.resonance = Math.min(RESONANCE_MAX, c.resonance + RESONANCE_BONUS);
     c.turbulence = Math.max(0, c.turbulence + RESONANCE_TURBULENCE);
     c.purity = Math.min(purityCap(g), c.purity + RESONANCE_PURITY);

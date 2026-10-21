@@ -22,9 +22,27 @@
 @media (max-width: 640px) {
   .circulation-grid { grid-template-columns: 1fr; }
   .bodymap-figure { max-width: 220px; margin: 0 auto; }
+  /* The painted figure is tall: held to under half the screen, the pulse and the Guide Qi button
+     below it are in view together on a phone (the roadmap's easier Guide Qi). */
+  .bodymap { display: block; max-height: 46vh; width: auto; max-width: 100%; margin: 0 auto; }
 }
 
-.bodymap-figure { margin: 0 auto; min-width: 0; }
+.bodymap-figure { margin: 0 auto; min-width: 0; position: relative; }
+.bodymap-feedback {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-weight: 600;
+  font-size: 14px;
+  pointer-events: none;
+  text-shadow: 0 0 4px var(--bg), 0 0 8px var(--bg);
+}
+/* The Space key means nothing on a phone. */
+@media (hover: none) {
+  .key-hint { display: none; }
+}
 .bodymap {
   width: 100%;
   height: auto;

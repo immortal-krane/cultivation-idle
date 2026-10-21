@@ -144,6 +144,45 @@ function CirculationPanel() {
       <div className="circulation-grid">
         <BodyMap />
         <div className="col">
+          {blockedPoint ? (
+            <div className="warning-text text-sm">
+              Blocked at {ACUPOINTS[blockedPoint].name}. Qi hammers the seal ({fmt(c.openingProgress[blockedPoint] ?? 0)} / {fmt(acupointCost(s, blockedPoint))}); laps
+              yield only a trickle until it opens.
+            </div>
+          ) : (
+            <>
+              {/* Pressed, not clicked, so the press lands on the beat the eye saw; a keyboard's Enter
+                  arrives as a click with no pointer (detail 0) and is let through. */}
+              {/* On the press itself (a tap's mouse events come a beat late), and first in its column so
+                  on a phone it sits right under the figure, where the pulse is. */}
+              <button
+                className="primary guide-button"
+                disabled={!meditating}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  game.guide(e.pointerType === 'touch');
+                }}
+                onClick={(e) => {
+                  if (e.detail === 0) game.guide();
+                }}
+              >
+                ✦ Guide Qi <span className="faint key-hint">(Space)</span>
+              </button>
+              <div className={`guide-feedback ${feedback === 'resonance' ? 'jade' : feedback === 'miss' ? 'danger-text' : 'warning-text'}`}>
+                {feedback === 'resonance' && 'Resonance!'}
+                {feedback === 'miss' && 'Misstep, qi churns'}
+                {feedback === 'blocked' && 'The route is blocked'}
+              </div>
+              <div className="faint text-xs">
+                Press, or tap the figure, as the pulse reaches a glowing acupoint.
+                <span className="detail-2">
+                  {' '}
+                  Resonance: +{pct(c.resonance)} this lap (max {pct(RESONANCE_MAX)}).
+                </span>
+              </div>
+            </>
+          )}
+
           <label className="col stack-1">
             <span className="muted text-xs">Route</span>
             <select aria-label="Circulation route" value={c.route} onChange={(e) => game.setRoute(e.target.value)}>
@@ -165,43 +204,6 @@ function CirculationPanel() {
             ))}
           </div>
           <div className="faint text-xs detail-2">{PACES[c.pace].description}</div>
-
-          {blockedPoint ? (
-            <div className="warning-text text-sm">
-              Blocked at {ACUPOINTS[blockedPoint].name}. Qi hammers the seal ({fmt(c.openingProgress[blockedPoint] ?? 0)} / {fmt(acupointCost(s, blockedPoint))}); laps
-              yield only a trickle until it opens.
-            </div>
-          ) : (
-            <>
-              {/* Pressed, not clicked, so the press lands on the beat the eye saw; a keyboard's Enter
-                  arrives as a click with no pointer (detail 0) and is let through. */}
-              <button
-                className="primary guide-button"
-                disabled={!meditating}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  game.guide();
-                }}
-                onClick={(e) => {
-                  if (e.detail === 0) game.guide();
-                }}
-              >
-                ✦ Guide Qi <span className="faint">(Space)</span>
-              </button>
-              <div className={`guide-feedback ${feedback === 'resonance' ? 'jade' : feedback === 'miss' ? 'danger-text' : 'warning-text'}`}>
-                {feedback === 'resonance' && 'Resonance!'}
-                {feedback === 'miss' && 'Misstep, qi churns'}
-                {feedback === 'blocked' && 'The route is blocked'}
-              </div>
-              <div className="faint text-xs">
-                Press, or tap the figure, as the pulse reaches a glowing acupoint.
-                <span className="detail-2">
-                  {' '}
-                  Resonance: +{pct(c.resonance)} this lap (max {pct(RESONANCE_MAX)}).
-                </span>
-              </div>
-            </>
-          )}
 
           <div className="kv detail-2">
             <span>Lap time</span>

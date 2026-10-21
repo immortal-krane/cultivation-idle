@@ -58,6 +58,7 @@ export function BodyMap() {
   const n = route.points.length;
   const meditating = s.action?.type === 'meditate';
   const blocked = firstBlockedIndex(s);
+  const feedback = game.lastGuide && Date.now() - game.lastGuide.at < 900 ? game.lastGuide.result : null;
   const display = useDisplayProgress(c.lapProgress, lapSeconds(s), meditating);
   const coords = route.points.map((id) => ACUPOINTS[id]);
 
@@ -131,7 +132,7 @@ export function BodyMap() {
       onPointerDown={(e) => {
         if (!meditating || blocked >= 0) return;
         e.preventDefault();
-        game.guide();
+        game.guide(e.pointerType === 'touch');
       }}
       style={meditating && blocked < 0 ? { cursor: 'pointer', touchAction: 'manipulation' } : undefined}
     >
@@ -240,6 +241,13 @@ export function BodyMap() {
       {partnerPulse && <circle cx={P(partnerPulse).x} cy={P(partnerPulse).y} r={5 * k} className="qi-pulse partner" />}
       {meditating && <circle cx={P(pulse).x} cy={P(pulse).y} r={6 * k} className="qi-pulse" />}
     </svg>
+    {/* What a press came to, on the figure where you are looking: below the button it was out of
+        sight while you tapped the figure on a phone. */}
+    {feedback && (
+      <span className={`bodymap-feedback ${feedback === 'resonance' ? 'jade' : feedback === 'miss' ? 'danger-text' : 'warning-text'}`} aria-hidden="true">
+        {feedback === 'resonance' ? 'Resonance!' : feedback === 'miss' ? 'Misstep' : 'Blocked'}
+      </span>
+    )}
     <figcaption className="dantian-caption">
       <span className="gold">{look.title}</span>
       <span className="faint detail-2"> · {look.line}</span>
