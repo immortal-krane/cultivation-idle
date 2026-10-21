@@ -522,6 +522,8 @@ function runDay(ctx: GameContext, now: number, day: number, today = false): void
   const herding = work.herding ?? 0;
   if (garden > 0 && herding > 0) {
     addPending(s, band.core, some(s, herding * (0.006 + 0.0025 * garden)));
+    // And meat, which is most of what keeping beasts gives anyone (a player's Gu went hungry).
+    addPending(s, 'beast_meat', some(s, herding * (0.3 + 0.1 * garden)));
     if (chance(s.rng, Math.min(0.03, 0.003 * garden))) {
       const egg = band.eggs[randInt(s.rng, 0, band.eggs.length - 1)];
       addPending(s, egg, 1);

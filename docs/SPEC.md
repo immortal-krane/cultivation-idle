@@ -4286,6 +4286,14 @@ cleared the modifier cache once a day. Two things were wrong.
   - Over forty seeds, two still pass 45 minutes (46 and 53, three failures in a row); the median
     longest quiet stretch is 40 minutes. A Foundation pill still turns 27% into 57%.
 
+### Beast meat (2026-10-20)
+
+A player asked whether combat was the only source of beast meat, and another's Gu nearly starved:
+it was. Eleven beasts dropped it, no market stocked it (markets leave out what many recipes want,
+and some twenty dishes and feeds use it), and nothing else made it. Now it is a staple on every
+market's shelves (`STAPLES` in data/settlements.ts, at its plain price), and the Beast Garden's
+herders bring it in beside the cores (`herding x (0.3 + 0.1 a level)` a day).
+
 ### Players' notes: treasures, masters and the Cosmological Daos (2026-10-20)
 
 - **Attuned treasures are never food** (XjoeCZ fed his equipped treasure three times). The feed list

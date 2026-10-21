@@ -103,7 +103,7 @@ export const HALLS: HallDef[] = [
     name: 'Beast Garden',
     icon: '🐾',
     description: 'Walled glades where the sect keeps what it has tamed, and what it has not yet.',
-    effect: 'Beast cores of the sect’s band each day, and now and then an egg, from disciples herding it',
+    effect: 'Beast meat and cores of the sect’s band each day, and now and then an egg, from disciples herding it',
     baseCost: 20_000,
     baseInputs: [{ itemId: 'spirit_jade', qty: 15 }, { itemId: 'beast_core_2', qty: 6 }],
     duty: 'herding',
@@ -208,7 +208,7 @@ export const DUTIES: { id: Duty; name: string; description: string }[] = [
   { id: 'alchemy', name: 'Alchemy', description: 'Works the furnaces. More pills each day.' },
   { id: 'cultivating', name: 'Cultivating', description: 'Produces nothing, and grows twice as fast.' },
   { id: 'tending', name: 'Tending', description: 'Works the Spirit Field. Herbs of the sect’s band.' },
-  { id: 'herding', name: 'Herding', description: 'Keeps the Beast Garden. Beast cores, and now and then an egg.' },
+  { id: 'herding', name: 'Herding', description: 'Keeps the Beast Garden. Beast meat and cores, and now and then an egg.' },
   { id: 'smithing', name: 'Smithing', description: 'Works the Forge Hall. Ore and metal of the sect’s band.' },
 ];
 

@@ -203,6 +203,12 @@ export const SETTLEMENT_BY_REGION: Record<string, SettlementDef> = Object.fromEn
 const MARKET_CATEGORIES = new Set(['pill', 'food', 'herb', 'ore', 'wood', 'material', 'weapon', 'robe', 'talisman', 'tool']);
 
 /**
+ * Everyday goods on every market's shelves, however many recipes want them. Beast meat came only from
+ * killing a few kinds of beast, and twenty dishes and a hungry Gu wanted it (a player's Gu nearly died).
+ */
+const STAPLES = new Set(['beast_meat']);
+
+/**
  * Everything that is somebody's local goods.
  *
  * A speciality that every other market also stocks is not a speciality, it is decoration, and the
@@ -250,6 +256,10 @@ export function marketStock(settlement: SettlementDef): StallEntry[] {
     // read and three hundred rows of near-identical names.
     if (item.baseId) continue;
     const isLocal = local.has(item.id);
+    if (STAPLES.has(item.id)) {
+      out.push({ itemId: item.id, price: Math.max(1, Math.round(item.sellPrice * rule.markup)), local: isLocal });
+      continue;
+    }
     // Somebody else's local goods are not on these shelves at any price.
     if (!isLocal && EXCLUSIVE.has(item.id)) continue;
     // What high cultivation is made of is not sold over a counter — unless this is the ground it
