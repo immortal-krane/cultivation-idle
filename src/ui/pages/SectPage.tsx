@@ -14,6 +14,10 @@ import { eldersOf } from '../../data/sectElders';
 import { realmTitle } from '../../data/realms';
 import { elderCultivation } from '../../engine/systems/elders';
 import type { MissionState } from '../../engine/state';
+import { sourcePageOf } from '../../engine/systems/skills';
+import { isUnlocked } from '../../engine/systems/tutorial';
+import { useGo } from '../go';
+import { Num } from '../Num';
 import { availableScriptures, currentSect, joinRequirements, knowsScripture, missionProgress, monthIndex, promotionRequirements, sectModifierSource, stipendAmount, tournamentsOpen, treasuryEntries } from '../../engine/systems/sect';
 import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { duration, fmt } from '../format';
@@ -184,10 +188,11 @@ function MemberView({ sect }: { sect: SectDef }) {
                   <Bar value={prog.value} max={m.qty} label={`${fmt(prog.value)} / ${fmt(m.qty)}`} />
                   <div className="spread wrap">
                     <span className="faint text-xs">
-                      Reward: 🎖️ {m.contribution} · 💠 {fmt(m.stones)}
+                      Reward: 🎖️ {m.contribution} · 💠 <Num n={m.stones} />
                       {sect.missionKarma !== 0 && ` · ${sect.missionKarma > 0 ? '+' : ''}${sect.missionKarma} karma`}
                     </span>
                     <span className="row">
+                      {!prog.done && <MissionGoThere m={m} />}
                       <button className="small primary" disabled={!prog.done} onClick={() => game.claimMission(m.uid)}>
                         Claim
                       </button>
@@ -459,5 +464,26 @@ function ShelfRow({ entry: e, shop }: { entry: ShopEntry; shop: 'treasury' | 'li
         </button>
       </span>
     </div>
+  );
+}
+
+/**
+ * Where a mission is done, one tap away (the roadmap: a button on the Mission Board that opens the
+ * page it needs). Only to a page you have opened.
+ */
+function MissionGoThere({ m }: { m: MissionState }) {
+  const s = useGame().state;
+  const go = useGo();
+  const target =
+    m.type === 'cultivate'
+      ? { page: 'cultivation', name: 'Cultivation' }
+      : m.type === 'hunt' || m.type === 'dungeon'
+        ? { page: 'combat', name: 'Combat' }
+        : sourcePageOf(m.target);
+  if (!target || !isUnlocked(s, target.page)) return null;
+  return (
+    <button className="small" onClick={() => go(target.page)}>
+      Go to {target.name}
+    </button>
   );
 }

@@ -13,6 +13,7 @@ import { canRefine, refineChance, refinementMult } from '../../engine/systems/re
 import { ConfirmButton, ModifierList, PageHeader } from '../components';
 import { fmt, pct } from '../format';
 import { useGame } from '../useGame';
+import { Num } from '../Num';
 import { weaponMismatch } from '../../engine/systems/weaponStyle';
 import { WeaponWarning } from './CombatPage';
 import { PageGlyph } from '../art/Art';
@@ -255,7 +256,7 @@ export function BankPage() {
                     {grades.length}
                   </span>
                 )}
-                <span className="bank-qty">{fmt(groupCount(id), 0)}</span>
+                <span className="bank-qty"><Num n={groupCount(id)} digits={0} /></span>
               </button>
             );
           })}
@@ -312,7 +313,7 @@ export function BankPage() {
               {sel.tool && <div className="jade">+{sel.tool.quality} {sel.tool.kind === 'flame' ? 'Alchemy & Forging' : sel.tool.kind === 'furnace' ? 'Alchemy' : 'Forging'} quality, set it up on the skill page</div>}
               <div className="kv">
                 <span>Owned</span>
-                <span>{fmt(s.bank[sel.id], 0)}</span>
+                <span>{Math.floor(s.bank[sel.id]).toLocaleString()}</span>
                 <span>Sell price</span>
                 <span className="gold">💠 {sel.sellPrice}</span>
               </div>

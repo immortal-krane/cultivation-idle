@@ -1,3 +1,4 @@
+import { MONSTERS } from '../../data/combat';
 import { MASTERED_COMPREHENSION, RUINED_OUTPUT } from '../../data/crafting';
 import { spendFavour } from './favours';
 import { gradedItemId, isGraded, ITEMS } from '../../data/items';
@@ -107,6 +108,17 @@ export function canPerform(state: GameState, def: SkillActionDef): { ok: boolean
 const MADE_BY: Record<string, SkillActionDef> = {};
 for (const a of Object.values(SKILL_ACTIONS)) {
   for (const o of a.outputs) if (!o.chance && !MADE_BY[o.itemId]) MADE_BY[o.itemId] = a;
+}
+
+/**
+ * The page where a thing comes from, for a "go there" button (the roadmap's getting around the
+ * game): the profession that makes or gathers it, or Combat when a beast drops it; null otherwise.
+ */
+export function sourcePageOf(itemId: string): { page: string; name: string } | null {
+  const by = MADE_BY[itemId];
+  if (by) return { page: `skill:${by.skill}`, name: SKILLS[by.skill].name };
+  if (Object.values(MONSTERS).some((m) => (m.loot ?? []).some((l) => l.itemId === itemId))) return { page: 'combat', name: 'Combat' };
+  return null;
 }
 
 /**

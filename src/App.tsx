@@ -20,6 +20,7 @@ import { BRAND_HAN, CHRONICLE_HAN, NAV_GROUP_HAN } from './ui/han';
 import { OpenGuideContext, PageKeyContext } from './ui/pageKey';
 import { FxLayer } from './ui/fx/FxLayer';
 import { PowerTag } from './ui/Power';
+import { GoContext } from './ui/go';
 import { duelPower } from './engine/systems/power';
 import { playerDuelStats } from './engine/systems/rivals';
 import { GameFeedback } from './ui/fx/GameFeedback';
@@ -131,6 +132,8 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   const [page, setPage] = useState<Page>({ id: 'cultivation' });
   // A page's Guide button: the Guide, at that page's own section.
   const openGuide = useCallback((key: string) => setPage({ id: 'guide', open: key }), []);
+  // Go to a page from anywhere (ui/go.ts): a sect mission, a missing material, the codex.
+  const go = useCallback((key: string) => setPage(key.startsWith('skill:') ? { id: 'skill', skill: key.slice(6) as SkillId } : ({ id: key } as Page)), []);
 
   // Phone drawer and Chronicle sheet (only visible on narrow screens).
   const [navOpen, setNavOpen] = useState(false);
@@ -268,6 +271,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   else if (action?.type === 'dungeon') currentLabel = `🏯 ${DUNGEON_BY_ID[action.dungeonId].name} (${action.index + 1}/${DUNGEON_BY_ID[action.dungeonId].monsters.length})`;
 
   return (
+    <GoContext.Provider value={go}>
     <div className={`app ${navOpen ? 'nav-open' : ''} ${logOpen ? 'log-open' : ''}`}>
       {/* The night on the mountain, faded into the back of every page (art/scenes/cultivation.png).
           Decorative: behind everything, and faded out at the top where page titles sit. */}
@@ -373,7 +377,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
           <Bar ariaLabel="Qi" kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtBar(s.player.qi)} / ${fmtBar(stats.maxQi)}`} tall />
         </div>
         <TimeWidget />
-        <div className="gold" title="Spirit stones">
+        <div className="gold" title={`Spirit stones: ${Math.floor(s.spiritStones).toLocaleString()}`}>
           💠 {fmt(s.spiritStones)}
         </div>
         {/* Your combat power (engine/systems/power.ts): the number rivals and monsters are held against. */}
@@ -487,6 +491,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
       <GameFeedback />
       <FxLayer />
     </div>
+    </GoContext.Provider>
   );
 }
 

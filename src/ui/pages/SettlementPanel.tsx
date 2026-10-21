@@ -7,6 +7,7 @@ import { AmountSlider, ModifierList } from '../components';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
 import { PurseBar } from '../Purse';
+import { Num } from '../Num';
 import { useRecordSpend } from '../purseTally';
 import { ITEM_GROUPS, itemGroup } from '../itemGroups';
 import { MerchantStalls } from '../Merchants';
@@ -130,10 +131,10 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
               <span title={item.description}>
                 {item.icon} {item.name}
                 {e.local && <span className="jade text-xs"> · local</span>}
-                {own > 0 && <span className="faint text-xs"> (own {fmt(own)})</span>}
+                {own > 0 && <span className="faint text-xs"> (own <Num n={own} />)</span>}
               </span>
               <span className="row">
-                <span className="gold">💠 {fmt(e.price)}</span>
+                <span className="gold">💠 <Num n={e.price} /></span>
                 {BUY_AMOUNTS.map((n) => (
                   <button
                     key={n}

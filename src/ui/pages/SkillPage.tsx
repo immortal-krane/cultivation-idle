@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { haveForCost } from '../../engine/systems/inventory';
 import { ITEMS } from '../../data/items';
 import { REALMS, realmTitle } from '../../data/realms';
@@ -11,6 +12,9 @@ import { useGame } from '../useGame';
 import { SkillGlyph } from '../art/Art';
 import { skillArt } from '../art/gameArt';
 import { isQualitySkill, professionLevelBonus } from '../../engine/systems/crafting';
+import { sourcePageOf } from '../../engine/systems/skills';
+import { isUnlocked } from '../../engine/systems/tutorial';
+import { useGo } from '../go';
 import { MASTERED_COMPREHENSION } from '../../data/crafting';
 import { CraftingSetup, FarmPanel, FormationSlots, QualityPreview } from './ArtisanPanels';
 import { BeastPanel, DivinationPanel, PuppetPanel } from './M6Panels';
@@ -163,6 +167,9 @@ function bandsFor(actions: SkillActionDef[], level: number): Band[] {
 
 function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionDef }) {
   const game = useGame();
+  const go = useGo();
+  // Shown once you have tried a recipe you are short for, not on every card you are short for.
+  const [tried, setTried] = useState(false);
   const s = game.state;
   const def = SKILLS[skill];
   const level = skillLevel(s, skill);
@@ -193,12 +200,16 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
   // with a click handler — a keyboard could not reach this, which meant a keyboard could not
   // gather, mine, forge or cook at all. axe does not catch it: it cannot tell a click handler
   // from a decoration.
-  return (
+  const card = (
     <button
       type="button"
       className={`card clickable ${active ? 'active' : ''}`}
       aria-pressed={active}
-      onClick={() => (active ? game.stopAction() : game.startSkill(a.id))}
+      onClick={() => {
+        if (active) return game.stopAction();
+        if (!check.ok) setTried(true);
+        game.startSkill(a.id);
+      }}
     >
       <div className="spread">
         <div className="row">
@@ -246,5 +257,18 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
       </div>
       {!check.ok && <div className="danger-text text-xs">{check.reason}</div>}
     </button>
+  );
+  // A missing material made or found elsewhere: a way straight there, beside the card (a button
+  // cannot sit inside the card, which is itself the button that starts the craft).
+  const missing = a.inputs.find((i) => haveForCost(s, i.itemId) < i.qty);
+  const from = missing ? sourcePageOf(missing.itemId) : null;
+  if (!tried || !missing || !from || from.page === `skill:${skill}` || !isUnlocked(s, from.page)) return card;
+  return (
+    <div className="col stack-1">
+      {card}
+      <button className="small" onClick={() => go(from.page)}>
+        Get {ITEMS[missing.itemId]?.name ?? missing.itemId}: {from.name}
+      </button>
+    </div>
   );
 }

@@ -4286,6 +4286,21 @@ cleared the modifier cache once a day. Two things were wrong.
   - Over forty seeds, two still pass 45 minutes (46 and 53, three failures in a row); the median
     longest quiet stretch is 40 minutes. A Foundation pill still turns 27% into 57%.
 
+### Getting around the game: the first three (2026-10-21)
+
+The roadmap's list, in the owner's order. A shared way to open any page from anywhere
+(`ui/go.ts`, `useGo`, provided by App) and where a thing comes from as a page (`sourcePageOf` in
+systems/skills.ts: the profession that makes or gathers it, or Combat when a beast drops it).
+
+- **Go there from a sect mission:** "Go to ..." on each unfinished mission on the Mission Board
+  (Cultivation for cultivating, Combat for hunts and dungeons, where the item comes from for
+  gathering and deliveries), only to a page you have opened.
+- **Exact numbers:** a rounded number shows itself in full on hover (`ui/Num.tsx`) on the top bar's
+  spirit stones, Storage Ring counts, market prices and what you own there, and mission rewards.
+- **Missing materials:** try a recipe you are short for, and a button beside it goes straight to
+  where the first missing material comes from ("Get Morning Dew Lotus: Herb Gathering"). Shown only
+  after you try, not on every card you are short for, so a profession page stays readable.
+
 ### An easier Guide Qi on phones (2026-10-21)
 
 The roadmap's phones item. Guiding qi is timed to the pulse reaching an acupoint, and on a phone:
