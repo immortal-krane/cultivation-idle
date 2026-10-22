@@ -3,7 +3,8 @@ import { REGION_MAP } from './map';
 import { UPPER_POS } from './upperMap';
 import { SECT_BY_ID } from './sects';
 import { SETTLEMENTS } from './settlements';
-import { MAP_HEIGHT, MAP_WIDTH, PLACE_LAYOUT, REGION_LOOK, REGION_POS, SECT_OFFSET } from './worldMap';
+import { HUNTING_GROUNDS } from './hunt';
+import { GROUND_POS, MAP_HEIGHT, MAP_WIDTH, PLACE_LAYOUT, REGION_LOOK, REGION_POS, SECT_OFFSET } from './worldMap';
 
 /**
  * The world map's geography, checked rather than eyeballed.
@@ -69,6 +70,17 @@ describe('the world map', () => {
     for (const [id, l] of Object.entries(PLACE_LAYOUT)) {
       expect(l.sect.y, `${id}'s gate is not above its town, so it can land on the name`).toBeLessThan(-30);
       expect(REGION_POS[id].y + l.sect.y, `${id}'s gate is off the top of the map`).toBeGreaterThan(20);
+    }
+  });
+
+  it('names every mortal hunting ground on the painting, inside the canvas', () => {
+    for (const g of HUNTING_GROUNDS.filter((x) => REGION_POS[x.regionId])) {
+      const p = GROUND_POS[g.id];
+      expect(p, `${g.name} has no spot on the painting`).toBeDefined();
+      expect(p.x).toBeGreaterThan(40);
+      expect(p.x).toBeLessThan(MAP_WIDTH - 40);
+      expect(p.y).toBeGreaterThan(10);
+      expect(p.y).toBeLessThan(MAP_HEIGHT - 10);
     }
   });
 });

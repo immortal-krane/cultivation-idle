@@ -52,7 +52,7 @@
 }
 
 /* ── The world map (WorldMap.tsx) ─────────────────────────
-   A drawing at the bottom, real buttons on top. The drawing is an SVG in a 1000 × 640 box that
+   A drawing at the bottom, real buttons on top. The drawing is an SVG in a 1000 × 667 box that
    scales to the panel; the places are positioned in percent of the same box, so they stay on their
    spot at every width without measuring anything. */
 /* The map takes the full width and the card sits underneath. Beside it, on a desktop with the
@@ -66,11 +66,62 @@
   position: relative;
   /* Labels are sized in container units, so they scale with the map rather than the window. */
   container-type: inline-size;
-  aspect-ratio: 1000 / 640;
+  aspect-ratio: 1000 / 667;
   border-radius: var(--radius);
   border: 1px solid var(--border);
   overflow: hidden;
   background: var(--bg);
+}
+/* The land and everything on it, zoomed and moved as one (ui/pages/useMapZoom.ts). */
+.wm-canvas {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  transition: transform 0.12s var(--ease-out);
+}
+/* A drag moves the map, and a page under it still scrolls up and down until it is zoomed. */
+.world-map { touch-action: pan-y; }
+.world-map.zoomed { touch-action: none; cursor: grab; }
+/* The markers keep their size however close the map is. */
+.wm-canvas .wm-town,
+.wm-canvas .wm-sect,
+.wm-canvas .wm-gate,
+.wm-canvas .wm-ground {
+  scale: var(--inv, 1);
+  /* Scaled about the spot it is pinned to (its left and top), so it stays on that spot. The
+     press and hover scales below shift by half their growth to stay centred on it too. */
+  transform-origin: 0 0;
+}
+/* Shrinking as the land grows, in step with it, so a marker never flashes large mid-zoom. */
+.wm-canvas .wm-town,
+.wm-canvas .wm-gate,
+.wm-canvas .wm-ground { transition: scale 0.12s var(--ease-out); }
+.wm-canvas .wm-sect { transition: transform 0.18s var(--ease-out), filter 0.18s, scale 0.12s var(--ease-out); }
+/* Bottom right: the seal is signed bottom left, and the corner buttons sit top right. */
+.wm-zoom {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 3;
+  display: flex;
+  gap: 4px;
+}
+.wm-zoom button {
+  min-width: 32px;
+  padding: 2px 8px;
+}
+/* A hunting ground, named close up: a small plain tag, below the towns in weight. */
+.wm-ground {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  padding: 2px 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  border-radius: 4px;
+  background: rgba(12, 16, 17, 0.78);
+  border: 1px solid var(--border);
+  color: var(--text);
 }
 .world-map-svg {
   position: absolute;
@@ -132,7 +183,7 @@
   color: var(--text);
   cursor: pointer;
 }
-.wm-town:active:not(:disabled) { transform: translate(-50%, calc(var(--emblem) / -2)) scale(0.96); }
+.wm-town:active:not(:disabled) { transform: translate(-48%, calc(var(--emblem) * -0.48)) scale(0.96); }
 
 /* ── A place: a studded gold medallion, and its name on a plaque ──
    The medallion takes the look of the sect crests painted for the game (art/sects): a burnished
@@ -280,6 +331,8 @@
 /* A name near the edge hangs towards the middle instead of off the side. */
 .wm-town.label-left { align-items: flex-start; transform: translate(calc(var(--emblem) / -2), calc(var(--emblem) / -2)); }
 .wm-town.label-right { align-items: flex-end; transform: translate(calc(-100% + var(--emblem) / 2), calc(var(--emblem) / -2)); }
+.wm-town.label-left:active:not(:disabled) { transform: translate(calc(var(--emblem) * -0.48), calc(var(--emblem) * -0.48)) scale(0.96); }
+.wm-town.label-right:active:not(:disabled) { transform: translate(calc(-96% + var(--emblem) * 0.48), calc(var(--emblem) * -0.48)) scale(0.96); }
 
 /* ── A sect: its crest, on a seal in its road's colour ──
    The painted crest itself at a size you can read, rather than a pennant carrying it at a size you
@@ -292,7 +345,7 @@
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.8));
   transition: transform 0.18s var(--ease-out), filter 0.18s;
 }
-.wm-sect:active:not(:disabled) { transform: translate(-50%, -50%) scale(0.94); }
+.wm-sect:active:not(:disabled) { transform: translate(-47%, -47%) scale(0.94); }
 .wm-crest { position: relative; display: flex; flex-direction: column; align-items: center; }
 .wm-crest-seal {
   position: relative;
@@ -334,7 +387,7 @@
     transform: scale(1.12);
     filter: brightness(1.15) drop-shadow(0 0 10px color-mix(in srgb, var(--metal) 70%, transparent));
   }
-  .wm-sect:hover { transform: translate(-50%, -50%) scale(1.12); filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.8)) brightness(1.12); }
+  .wm-sect:hover { transform: translate(-56%, -56%) scale(1.12); filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.8)) brightness(1.12); }
 }
 .wm-town:focus-visible,
 .wm-sect:focus-visible { outline: none; }

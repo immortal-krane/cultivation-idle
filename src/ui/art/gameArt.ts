@@ -76,6 +76,9 @@ export const sceneArt = (name: string) => byName(scenes, name);
 /** The painted world map, if one has been made. The map draws itself without it. */
 export const worldMapArt = () => byName(world, 'world-map');
 
+/** The painted Upper Lands, if made. The upper map draws itself without it. */
+export const upperMapArt = () => byName(world, 'upper-map');
+
 /** A sect's painted emblem, by the sect's id, if one has been made. */
 export const sectArt = (id: string) => byName(sects, id);
 

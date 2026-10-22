@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest';
 import { MONSTERS, REGIONS } from '../src/data/combat';
 import { COMPANIONS } from '../src/data/companions';
 import { SECTS } from '../src/data/sects';
-import { MAP_WIDTH, REGION_LOOK, REGION_POS } from '../src/data/worldMap';
+import { MAP_HEIGHT, MAP_WIDTH, REGION_LOOK, REGION_POS } from '../src/data/worldMap';
 import { REALMS } from '../src/data/realms';
 import { ELEMENT_INFO } from '../src/data/roots';
 import type { MonsterDef } from '../src/data/types';
@@ -392,10 +392,10 @@ NEVER: text, letters, calligraphy, labels, signatures, watermarks, frames, borde
 
 Confirm you understand and wait for my first request.`;
 
-/** Where on the painting a map point lands, as words and as percentages (see REGION_POS's note). */
+/** Where on the painting a map point lands, as words and as percentages (the box is the painting's shape). */
 function mapSpot(p: { x: number; y: number }): string {
   const fx = p.x / MAP_WIDTH;
-  const fy = ((p.y + 13.5) * 1.536) / 1024;
+  const fy = p.y / MAP_HEIGHT;
   const across = fx < 0.3 ? 'left' : fx < 0.42 ? 'centre-left' : fx < 0.58 ? 'centre' : fx < 0.75 ? 'centre-right' : 'right';
   const down = fy < 0.3 ? 'top' : fy < 0.6 ? 'middle' : 'bottom';
   return `${down} ${across} (about ${Math.round(fx * 100)}% across, ${Math.round(fy * 100)}% down)`;

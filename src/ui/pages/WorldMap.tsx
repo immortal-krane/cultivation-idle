@@ -4,12 +4,14 @@ import { UPPER_GATE, UPPER_LOOK, UPPER_MAP, UPPER_POS } from '../../data/upperMa
 import { realmTitle } from '../../data/realms';
 import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
 import { SETTLEMENT_BY_REGION } from '../../data/settlements';
-import { MAP_HEIGHT, MAP_WIDTH, PLACE_LAYOUT, REGION_LOOK, REGION_POS, SECT_OFFSET } from '../../data/worldMap';
+import { GATE_TAG, GROUND_POS, MAP_HEIGHT, MAP_WIDTH, PLACE_LAYOUT, REGION_LOOK, REGION_POS, SECT_OFFSET } from '../../data/worldMap';
 import { currentRegionId, isTravelling, regionName, travelDaysLeft } from '../../engine/systems/map';
-import { worldMapArt } from '../art/gameArt';
+import { upperMapArt, worldMapArt } from '../art/gameArt';
 import { SectEmblem } from '../art/SectEmblem';
 import { MAP_SEAL } from '../han';
 import { useGame } from '../useGame';
+import { HUNTING_GROUNDS } from '../../data/hunt';
+import { MAP_ZOOM_MAX, useMapZoom } from './useMapZoom';
 import type { Opened } from './PlaceSheet';
 
 /**
@@ -60,12 +62,18 @@ export function WorldMap({
   const travelling = isTravelling(s);
   const goingTo = s.map.travellingTo;
   const upper = layer === 'upper';
-  const art = upper ? null : worldMapArt();
+  const art = upper ? upperMapArt() : worldMapArt();
   const regions = upper ? UPPER_MAP : REGION_MAP;
   const POS = upper ? UPPER_POS : REGION_POS;
   const LOOK = upper ? UPPER_LOOK : REGION_LOOK;
   // Where the gate road leaves this map, and what it leads to.
   const gate = POS[upper ? UPPER_GATE.upper : UPPER_GATE.mortal];
+  const tag = upper ? GATE_TAG.upper : GATE_TAG.mortal;
+
+  const zoom = useMapZoom();
+  // Close up, each region's hunting grounds are named where they lie on the painting (GROUND_POS).
+  const detail = zoom.detail;
+  const grounds = upper ? [] : HUNTING_GROUNDS.filter((g) => POS[g.regionId]);
 
   // Every road once, not twice: neighbours are listed from both ends.
   const roads: [string, string][] = [];
@@ -78,7 +86,22 @@ export function WorldMap({
       <div className="map-mount" data-bleed>
       <span className="map-roller" aria-hidden="true" />
       <div className="map-silk">
-      <div className={`world-map ${art ? 'painted' : ''} ${upper ? 'upper' : ''}`} role="group" aria-label={upper ? 'Map of the Upper Lands' : 'World map'}>
+      <div
+        ref={zoom.box}
+        className={`world-map ${art ? 'painted' : ''} ${upper ? 'upper' : ''} ${zoom.z > 1 ? 'zoomed' : ''}`}
+        role="group"
+        aria-label={upper ? 'Map of the Upper Lands' : 'World map'}
+        {...zoom.handlers}
+      >
+        {/* Everything that lies on the land moves and scales together; the markers keep their size
+            (--inv), so a close look shows more of the land and the same readable names. */}
+        <div
+          className="wm-canvas"
+          style={{
+            transform: `translate(${-zoom.ox * zoom.z * 100}%, ${-zoom.oy * zoom.z * 100}%) scale(${zoom.z})`,
+            ['--inv' as string]: 1 / zoom.z,
+          }}
+        >
         <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} className="world-map-svg" aria-hidden="true" focusable="false">
           <defs>
             <radialGradient id="wm-ground" cx="50%" cy="45%" r="75%">
@@ -120,7 +143,7 @@ export function WorldMap({
           })}
 
           {/* The gate road, running off the edge of this map onto the other. */}
-          {gate && onLayer && <path d={`M${gate.x},${gate.y} Q${gate.x + 60},${gate.y + 40} ${gate.x + 110},${MAP_HEIGHT}`} className="wm-road gate" />}
+          {gate && onLayer && <path d={`M${gate.x},${gate.y} Q${(gate.x + tag.x) / 2 + 40},${(gate.y + tag.y) / 2} ${tag.x},${tag.y}`} className="wm-road gate" />}
         </svg>
 
         {/* Mist drifting slowly over the land, and the painting's edges darkening into the silk as
@@ -131,11 +154,6 @@ export function WorldMap({
             <div className="map-mist two" aria-hidden="true" />
           </>
         )}
-        <div className="map-edge" aria-hidden="true" />
-        {/* A seal in the corner, as a painting is signed. */}
-        <span className="map-seal" aria-hidden="true">
-          <span className="han">{MAP_SEAL}</span>
-        </span>
 
         {/* The places, as real buttons laid over the drawing. Percent positions keep them on their
             spot at any width, because the SVG scales by the same proportions. */}
@@ -189,12 +207,50 @@ export function WorldMap({
           <button
             type="button"
             className="small wm-gate"
-            style={{ left: `${((gate.x + 110) / MAP_WIDTH) * 100}%`, top: `${((MAP_HEIGHT - 24) / MAP_HEIGHT) * 100}%` }}
+            style={{ left: `${(tag.x / MAP_WIDTH) * 100}%`, top: `${(tag.y / MAP_HEIGHT) * 100}%` }}
             onClick={() => onLayer(upper ? 'mortal' : 'upper')}
           >
             {upper ? '⇩ The road down' : '⇧ The road up'}
           </button>
         )}
+        {detail &&
+          grounds.map((g) => {
+            const p = POS[g.regionId];
+            const d = g.dist * 0.6;
+            const { x, y } = GROUND_POS[g.id] ?? { x: p.x + Math.sin(g.bearing) * d, y: p.y + Math.cos(g.bearing) * d };
+            return (
+              <button
+                key={g.id}
+                type="button"
+                className="wm-ground"
+                style={{ left: `${(x / MAP_WIDTH) * 100}%`, top: `${(y / MAP_HEIGHT) * 100}%` }}
+                aria-label={`${g.name}, hunting ground in ${regionName(g.regionId)}`}
+                onClick={() => onOpen({ kind: 'place', region: g.regionId })}
+              >
+                <span aria-hidden="true">{g.king ? '👑' : '🐾'}</span> {g.name}
+              </button>
+            );
+          })}
+        </div>
+        {/* The scroll's darkened edges and its seal belong to the frame, so they stay put however
+            close the land is. */}
+        <div className="map-edge" aria-hidden="true" />
+        <span className="map-seal" aria-hidden="true">
+          <span className="han">{MAP_SEAL}</span>
+        </span>
+        <div className="wm-zoom" role="group" aria-label="Zoom the map">
+          <button type="button" className="small" onClick={zoom.zoomIn} disabled={zoom.z >= MAP_ZOOM_MAX} aria-label="Zoom in">
+            +
+          </button>
+          <button type="button" className="small" onClick={zoom.zoomOut} disabled={zoom.z <= 1} aria-label="Zoom out">
+            −
+          </button>
+          {zoom.z > 1 && (
+            <button type="button" className="small" onClick={zoom.reset} aria-label="See the whole map">
+              ⤢
+            </button>
+          )}
+        </div>
         {children && <div className="wm-corner">{children}</div>}
         {travelling && goingTo && (
           <div className="wm-status" role="status">
