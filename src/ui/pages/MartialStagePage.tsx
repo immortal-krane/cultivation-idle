@@ -30,7 +30,7 @@ import { PersonButton } from '../PersonSheet';
 import { GameIcon } from '../art/GameIcon';
 import { pathArt } from '../art/gameArt';
 import { Portrait } from '../art/Portrait';
-import { Bar, ConfirmButton, Modal, PageHeader } from '../components';
+import { Bar, ConfirmButton, Modal, PageHeader, SteadySelect } from '../components';
 import { fmt, pct } from '../format';
 import { useGame } from '../useGame';
 
@@ -478,7 +478,7 @@ function PeaceOffering({ rivalId }: { rivalId: string }) {
     .sort((a, b) => ITEMS[a].name.localeCompare(ITEMS[b].name));
   return (
     <div className="row wrap">
-      <select aria-label={`Peace offering for ${def.name}`} value={itemId} onChange={(e) => setItemId(e.target.value)} style={{ flex: 1, minWidth: 140 }}>
+      <SteadySelect aria-label={`Peace offering for ${def.name}`} value={itemId} onChange={(e) => setItemId(e.target.value)} style={{ flex: 1, minWidth: 140 }}>
         <option value="">{check.ok ? (isPeaceOffering(s, rivalId) ? 'Send a peace offering…' : 'Send a gift…') : check.reason}</option>
         {options.map((id) => (
           <option key={id} value={id}>
@@ -486,7 +486,7 @@ function PeaceOffering({ rivalId }: { rivalId: string }) {
             {ITEMS[id].name} ({s.bank[id]})
           </option>
         ))}
-      </select>
+      </SteadySelect>
       <button
         className="small"
         disabled={!check.ok || !itemId}

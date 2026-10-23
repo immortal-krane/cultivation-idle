@@ -454,12 +454,17 @@ function LifespanPanel() {
           <span className="faint text-xs">Years of this life spent for a burst of power. They are gone for good; burning again refreshes the burst rather than stacking it.</span>
           {LIFE_BURNS.map((b) => {
             const blocked = burnBlocker(s, mods, b.id);
+            // Already burning: a second burn only starts its clock again (it does not stack), so say
+            // how long is left and say so in the question.
+            const running = s.buffs.find((x) => x.id === `lifeBurn_${b.id}`);
+            const again = running ? ` ${b.buff.name} still has ${duration(running.remainingSec)} left: burning now only starts it again from ${duration(b.buff.durationSec)}, it does not stack.` : '';
             return (
               <div key={b.id} className="spread wrap">
                 <span className="col" style={{ gap: 2, flex: '1 1 220px' }}>
                   <span>
                     {b.name} <span className="warning-text text-xs">· {b.years} years</span>
                   </span>
+                  {running && <span className="jade text-xs">🔥 Burning: {duration(running.remainingSec)} left</span>}
                   <span className="faint text-xs">{b.description}</span>
                   <ModifierList modifiers={b.buff.modifiers} />
                 </span>
@@ -467,7 +472,7 @@ function LifespanPanel() {
                   className="small"
                   disabled={!!blocked}
                   title={blocked ?? undefined}
-                  question={`Burn ${b.years} years of your life for ${b.buff.name}? You will have about ${Math.floor(left - b.years)} years left.`}
+                  question={`Burn ${b.years} years of your life for ${b.buff.name}? You will have about ${Math.floor(left - b.years)} years left.${again}`}
                   confirm="Burn them"
                   onConfirm={() => game.burnLife(b.id)}
                 >

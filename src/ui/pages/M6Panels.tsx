@@ -19,7 +19,7 @@ import {
 import { attuneCheck, mansionRank, rerollCheck, rerollCost } from '../../engine/systems/divination';
 import { activeCombatPuppet, hasCombatPuppetSlot, workerActionCheck, workerCanTake, workerSlotCount, workerSpeed } from '../../engine/systems/puppets';
 import { effectiveInterval, skillLevel } from '../../engine/systems/skills';
-import { Bar, ConfirmButton, ModifierList } from '../components';
+import { Bar, ConfirmButton, ModifierList, SteadySelect } from '../components';
 import { duration, fmt, fmtInt, pct } from '../format';
 import { useGame } from '../useGame';
 
@@ -124,7 +124,7 @@ function Incubator({ index }: { index: number }) {
     <div className="card">
       <strong>Incubator {index + 1}</strong>
       <span className="faint">Empty</span>
-      <select aria-label="Egg to incubate" value={choice} onChange={(e) => setChoice(e.target.value)}>
+      <SteadySelect aria-label="Egg to incubate" value={choice} onChange={(e) => setChoice(e.target.value)}>
         <option value="">{eggs.length ? 'Choose an egg…' : 'No eggs in storage'}</option>
         {eggs.map((id) => {
           const sp = SPECIES_BY_EGG[id];
@@ -134,7 +134,7 @@ function Incubator({ index }: { index: number }) {
             </option>
           );
         })}
-      </select>
+      </SteadySelect>
       <button className="small primary" disabled={!choice} onClick={() => { game.placeEgg(index, choice); setChoice(''); }}>
         Incubate
       </button>
@@ -164,14 +164,14 @@ function CompanionSlot({ index }: { index: number }) {
         {beast ? `${BEAST_BY_ID[beast.species].icon} ${BEAST_BY_ID[beast.species].name}` : `Companion Slot ${index + 1}`}
       </strong>
       {beast && <span className="faint">Lv {beastLevel(s, beast)} · strikes for {pct(companionPower(s, beast), 0)} of your attack</span>}
-      <select aria-label={`Beast for companion slot ${index + 1}`} value="" onChange={(e) => e.target.value && game.setCompanion(index, Number(e.target.value))}>
+      <SteadySelect aria-label={`Beast for companion slot ${index + 1}`} value="" onChange={(e) => e.target.value && game.setCompanion(index, Number(e.target.value))}>
         <option value="">{beast ? 'Swap for…' : others.length ? 'Choose a beast…' : 'No free beasts'}</option>
         {others.map((b) => (
           <option key={b.uid} value={b.uid}>
             {BEAST_BY_ID[b.species].name} Lv {beastLevel(s, b)}
           </option>
         ))}
-      </select>
+      </SteadySelect>
       {beast && (
         <button className="small" onClick={() => game.setCompanion(index, null)}>
           Dismiss
@@ -223,14 +223,14 @@ function BeastCard({ uid }: { uid: number }) {
         </span>
       )}
       <div className="row wrap">
-        <select aria-label={`Food for ${species.name}`} value={food} onChange={(e) => setFood(e.target.value)} style={{ flex: 1 }}>
+        <SteadySelect aria-label={`Food for ${species.name}`} value={food} onChange={(e) => setFood(e.target.value)} style={{ flex: 1 }}>
           <option value="">Feed…</option>
           {foods.map((id) => (
             <option key={id} value={id}>
               {ITEMS[id].name} (+{fmt(feedValue(id))} xp, have {s.bank[id]})
             </option>
           ))}
-        </select>
+        </SteadySelect>
         <button className="small primary" disabled={!food || capped} onClick={() => game.feedBeast(uid, food, 1)}>
           ×1
         </button>
@@ -318,14 +318,14 @@ function WorkerSlot({ index }: { index: number }) {
       <div className="card">
         <strong>Worker Slot {index + 1}</strong>
         <span className="faint">Empty</span>
-        <select aria-label={`Worker puppet for slot ${index + 1}`} value={choice} onChange={(e) => setChoice(e.target.value)}>
+        <SteadySelect aria-label={`Worker puppet for slot ${index + 1}`} value={choice} onChange={(e) => setChoice(e.target.value)}>
           <option value="">{workers.length ? 'Choose a worker puppet…' : 'No worker puppets'}</option>
           {workers.map((id) => (
             <option key={id} value={id}>
               {ITEMS[id].name} ({s.bank[id]})
             </option>
           ))}
-        </select>
+        </SteadySelect>
         <button className="small primary" disabled={!choice} onClick={() => { game.installWorker(index, choice); setChoice(''); }}>
           Install
         </button>
@@ -348,7 +348,7 @@ function WorkerSlot({ index }: { index: number }) {
       {/* What it does from its slot whatever it is set to: the upper workers tend the fields. */}
       {puppet.modifiers && <ModifierList modifiers={puppet.modifiers} />}
       {puppet.crafts && <span className="faint text-xs">Crafts from your storage ring, always at the lowest grade.</span>}
-      <select aria-label={`Task for worker slot ${index + 1}`} value={w.actionId ?? ''} onChange={(e) => game.setWorkerAction(index, e.target.value || null)}>
+      <SteadySelect aria-label={`Task for worker slot ${index + 1}`} value={w.actionId ?? ''} onChange={(e) => game.setWorkerAction(index, e.target.value || null)}>
         <option value="">Idle</option>
         {actions.map((a) => {
           const ok = workerCanTake(s, index, a.id).ok;
@@ -359,7 +359,7 @@ function WorkerSlot({ index }: { index: number }) {
             </option>
           );
         })}
-      </select>
+      </SteadySelect>
       {def && <Bar value={w.progressSec} max={interval} />}
       {def && <span className="faint text-xs">{(interval / workerSpeed(s, puppet)).toFixed(1)}s per {def.outputs[0] && ITEMS[def.outputs[0].itemId].name}</span>}
       {check && !check.ok && <span className="danger-text text-xs">{check.reason}</span>}
@@ -390,14 +390,14 @@ function CombatPuppetSlot() {
       <div className="card">
         <strong>⚔️ Combat Puppet</strong>
         <span className="faint">Empty</span>
-        <select aria-label="Combat puppet" value={choice} onChange={(e) => setChoice(e.target.value)}>
+        <SteadySelect aria-label="Combat puppet" value={choice} onChange={(e) => setChoice(e.target.value)}>
           <option value="">{puppets.length ? 'Choose a combat puppet…' : 'No combat puppets'}</option>
           {puppets.map((id) => (
             <option key={id} value={id}>
               {ITEMS[id].name} ({s.bank[id]})
             </option>
           ))}
-        </select>
+        </SteadySelect>
         <button className="small primary" disabled={!choice} onClick={() => { game.setCombatPuppet(choice); setChoice(''); }}>
           Install
         </button>

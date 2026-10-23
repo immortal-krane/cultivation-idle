@@ -1,5 +1,5 @@
 import { MONSTERS } from '../../data/combat';
-import { MASTERED_COMPREHENSION, RUINED_OUTPUT } from '../../data/crafting';
+import { CRAFT_JOB_MAX, CRAFT_QUEUE_MAX, MASTERED_COMPREHENSION, RUINED_OUTPUT } from '../../data/crafting';
 import { spendFavour } from './favours';
 import { gradedItemId, isGraded, ITEMS } from '../../data/items';
 import { cappedTier, craftTimeMult, isQualitySkill, professionLevelBonus, qualityTier, rollQuality, ruinChance } from './crafting';
@@ -204,6 +204,59 @@ function hasForTwo(state: GameState, def: SkillActionDef): boolean {
   return def.inputs.every((i) => haveForCost(state, i.itemId) >= i.qty * 2);
 }
 
+// ── The work queue (the roadmap's crafting queue) ──────────────────────────────────────────────
+// Up to CRAFT_QUEUE_MAX jobs from any profession, each a recipe and a number of times. Started by
+// hand, it runs them in turn, away or not: a job done or out of what it needs gives way to the next,
+// and an empty queue goes back to meditation. Starting anything by hand pauses it where it is.
+
+/** Add a job to the end of the queue. */
+export function queueCraft(g: GameContext, actionId: string, qty: number): boolean {
+  const q = g.state.craftQueue;
+  const n = Math.min(CRAFT_JOB_MAX, Math.floor(qty));
+  if (!SKILL_ACTIONS[actionId] || !(n >= 1) || q.length >= CRAFT_QUEUE_MAX) return false;
+  q.push({ actionId, qty: n, made: 0 });
+  return true;
+}
+
+/** Whether the work queue is what you are doing now. */
+export function queueRunning(state: GameState): boolean {
+  const a = state.action;
+  return a?.type === 'skill' && !!a.queued && state.craftQueue[0]?.actionId === a.actionId;
+}
+
+/** Take a job out. Taking out the one under way moves on to the next. */
+export function unqueueCraft(g: GameContext, index: number): void {
+  const q = g.state.craftQueue;
+  if (index < 0 || index >= q.length) return;
+  const wasRunning = index === 0 && queueRunning(g.state);
+  q.splice(index, 1);
+  if (wasRunning && !runQueue(g)) backToMeditation(g);
+}
+
+/**
+ * Start the first job that can be done now. One that cannot (a level, a realm, a missing material
+ * that nothing earlier in the queue made) is dropped, and the chronicle says why.
+ */
+export function runQueue(g: GameContext): boolean {
+  const q = g.state.craftQueue;
+  while (q.length) {
+    const def = SKILL_ACTIONS[q[0].actionId];
+    const check = def ? canPerform(g.state, def) : { ok: false, reason: 'no such recipe' };
+    if (def && check.ok) {
+      g.state.action = { type: 'skill', actionId: def.id, progressSec: 0, queued: true };
+      return true;
+    }
+    q.shift();
+    g.log(`Work queue: ${def?.name ?? 'a job'} skipped. ${check.reason}.`, 'warning');
+  }
+  return false;
+}
+
+function backToMeditation(g: GameContext): void {
+  g.state.action = { type: 'meditate' };
+  g.log('You return to meditation.', 'info');
+}
+
 export function tickSkill(g: GameContext, dt: number): void {
   const action = g.state.action;
   if (action?.type !== 'skill') return;
@@ -212,17 +265,27 @@ export function tickSkill(g: GameContext, dt: number): void {
     g.state.action = null;
     return;
   }
+  // The queue's first job, when the queue is what started this.
+  const job = queueRunning(g.state) ? g.state.craftQueue[0] : null;
   action.progressSec += dt;
   let interval = effectiveInterval(g, def);
   while (action.progressSec >= interval) {
     action.progressSec -= interval;
-    // A mastered recipe is made two at a time, when there is enough for two (XjoeCZ).
-    if (madeTwoAtATime(g.state, def) && canPerform(g.state, def).ok && hasForTwo(g.state, def)) completeAction(g, def);
+    // A mastered recipe is made two at a time, when there is enough for two (XjoeCZ), and the
+    // queue's job has two left to make.
+    const room = job ? job.qty - job.made : Infinity;
+    if (room >= 2 && madeTwoAtATime(g.state, def) && canPerform(g.state, def).ok && hasForTwo(g.state, def) && completeAction(g, def) && job) job.made++;
     if (!completeAction(g, def)) {
-      // Out of what it needs: back to meditation, rather than standing idle at a tenth of the
-      // cultivation until somebody notices (a player's suggestion).
-      g.state.action = { type: 'meditate' };
-      g.log('You return to meditation.', 'info');
+      // Out of what it needs: on to the next job, or back to meditation, rather than standing idle
+      // at a tenth of the cultivation until somebody notices (a player's suggestion).
+      if (job) g.state.craftQueue.shift();
+      if (!job || !runQueue(g)) backToMeditation(g);
+      return;
+    }
+    if (job && ++job.made >= job.qty) {
+      g.state.craftQueue.shift();
+      g.log(`Work queue: ${def.name} done, ${job.qty} times.`, 'success');
+      if (!runQueue(g)) backToMeditation(g);
       return;
     }
     interval = effectiveInterval(g, def);

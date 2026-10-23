@@ -210,19 +210,40 @@ export function gainInsightSpilling(g: GameContext, id: DaoId | null, amount: nu
 }
 
 /**
- * A lesson's insight, from a master, a spar or a companion: to your best Dao that can still learn,
- * spilling on to the next, then your own Dao. Returns what was taken in; nothing when every Dao is
- * full at its bottleneck, so the caller can say so instead of claiming insight that went nowhere.
+ * The Dao you are working on, if any: the one you are contemplating, the one your seclusion is for,
+ * or the first in your queue. A lesson's insight goes there first.
  */
-export function giveInsight(g: GameContext, amount: number): number {
+export function focusDao(state: GameState): DaoId | null {
+  if (state.action?.type === 'contemplate') return state.action.daoId;
+  if (state.seclusion?.termId && state.seclusion.daoId) return state.seclusion.daoId;
+  return state.daoQueue[0] ?? null;
+}
+
+/**
+ * A lesson's insight, from a master, a spar or a companion: to the Dao you are working on, else your
+ * best Dao that can still learn, spilling on to the next, then your own Dao. Returns what was taken
+ * in, and where it went in words ("the Dao of Light, +1.0%"), so the chronicle can say; nothing when
+ * every Dao is full at its bottleneck, so the caller can say so instead of claiming insight that
+ * went nowhere. Max4 and Haru saw "+875 insight" and could not find it: it had gone, a percent at
+ * a time, to a Dao they were not looking at.
+ */
+export function giveInsight(g: GameContext, amount: number): { taken: number; where: string } {
   const s = g.state;
-  let given = gainInsightSpilling(g, null, amount);
+  const before = Object.fromEntries(ALL_DAO_ORDER.map((id) => [id, s.daos[id] ? s.daos[id].level * DAO_PERCENT_MAX + s.daos[id].percent : 0]));
+  const uniqueBefore = s.uniqueDao.level * DAO_PERCENT_MAX + s.uniqueDao.percent;
+  let given = gainInsightSpilling(g, focusDao(s), amount);
   const u = s.uniqueDao;
   if (given < amount && uniqueDaoDef(s) && u.level < MAX_DAO_LEVEL && u.percent < DAO_PERCENT_MAX) {
     gainUniqueInsight(g, amount - given);
     given = amount;
   }
-  return given;
+  const moved = (from: number, to: number) => `+${Math.max(0.1, to - from).toFixed(1)}%`;
+  const parts = ALL_DAO_ORDER.filter((id) => s.daos[id] && s.daos[id].level * DAO_PERCENT_MAX + s.daos[id].percent > before[id]).map(
+    (id) => `the ${DAOS[id].name}, ${moved(before[id], s.daos[id].level * DAO_PERCENT_MAX + s.daos[id].percent)}`,
+  );
+  const uniqueNow = u.level * DAO_PERCENT_MAX + u.percent;
+  if (uniqueNow > uniqueBefore) parts.push(`your own Dao, ${moved(uniqueBefore, uniqueNow)}`);
+  return { taken: given, where: parts.join('; ') };
 }
 
 export function daoCatalysts(state: GameState, id: DaoId): string[] {

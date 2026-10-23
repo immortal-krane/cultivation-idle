@@ -118,7 +118,8 @@ export function askGuidance(ctx: GameContext): string | null {
 
   s.lineage.lastGuidanceDay = dayIndex(s);
   const insight = Math.round(GUIDANCE_INSIGHT * Math.pow(2.1, s.player.realm));
-  const taken = Math.round(giveInsight(ctx, insight));
+  const gave = giveInsight(ctx, insight);
+  const taken = Math.round(gave.taken);
   s.circulation.turbulence = Math.max(0, s.circulation.turbulence - GUIDANCE_CALM);
   s.lineage.guidanceCount++;
 
@@ -127,9 +128,9 @@ export function askGuidance(ctx: GameContext): string | null {
     ctx.invalidate();
     return `${m.guidance} (Every Dao you hold is full at its bottleneck, so there is nowhere for the insight to go: break through on the Dao page. Your qi settles.)`;
   }
-  ctx.log(`${m.name}: guidance received. +${taken.toLocaleString()} insight.`, 'success');
+  ctx.log(`${m.name}: guidance received. +${taken.toLocaleString()} insight to ${gave.where}.`, 'success');
   ctx.invalidate();
-  return `${m.guidance} (+${taken.toLocaleString()} insight, and your qi settles.)`;
+  return `${m.guidance} (+${taken.toLocaleString()} insight to ${gave.where}, and your qi settles.)`;
 }
 
 export function callFavour(ctx: GameContext): string | null {

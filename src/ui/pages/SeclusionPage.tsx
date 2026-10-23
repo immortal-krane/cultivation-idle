@@ -10,12 +10,13 @@ import {
   seclusionBlocker,
   seclusionOutlook,
   seclusionProgress,
+  termInsight,
   termMultiplier,
 } from '../../engine/systems/seclusion';
 import type { GameState } from '../../engine/state';
 import { PageGlyph } from '../art/Art';
 import { Bar, ConfirmButton, PageHeader } from '../components';
-import { fmt } from '../format';
+import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
 
 /** The Daos a term's insight could go to: open to you and below Unity, the ones you have begun first. */
@@ -221,9 +222,21 @@ function Sealed() {
             <>
               <span>Insight goes to</span>
               <span>{s.seclusion.daoId ? DAOS[s.seclusion.daoId].name : 'Your best Dao that can still learn'}</span>
+              {/* Paid when the door opens, not day by day, so a Dao that does not move in the
+                  meantime is not a Dao that is being cheated (Haru, Dao of Crystal). */}
+              <span>Insight when the door opens</span>
+              <span className="gold">{fmt(termInsight(term, 'insight', s.player.realm))}</span>
             </>
           )}
+          <span>The door opens in</span>
+          <span>{duration(left * DAY_REAL_SEC)}</span>
         </div>
+        {!wall && s.seclusion.focus === 'insight' && (
+          <span className="faint text-xs">
+            The insight comes all at once when the term is served, so your Dao will not move until then. Break the seal early
+            and most of it is lost.
+          </span>
+        )}
         {!wall && (
           <label className="row" style={{ cursor: 'pointer' }}>
             <input type="checkbox" checked={s.seclusion.repeat ?? false} onChange={(e) => game.setSeclusionRepeat(e.target.checked)} />

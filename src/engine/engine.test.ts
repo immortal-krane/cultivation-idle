@@ -20,11 +20,11 @@ import { enemySect, fightWarBattle, tickSectWar } from './systems/sectWar';
 import { assaultWorldBoss, claimWorldBoss, tickWorldBoss } from './systems/worldBoss';
 import { OPPORTUNITY_BY_ID } from '../data/opportunities';
 import { RIVAL_BY_ID, RIVALS } from '../data/rivals';
-import { alignmentOf, SECT_BY_ID, SECTS } from '../data/sects';
+import { alignmentOf, MISSION_REPOST_MS, MISSION_REROLL_COST, SECT_BY_ID, SECTS } from '../data/sects';
 import { DAYS_PER_MONTH } from '../data/time';
 import { addKarma, karmaTribulationMult } from './systems/karma';
 import { duelOdds, eligibleRivals, playerProgress, rivalProgress } from './systems/rivals';
-import { missionProgress, stipendAmount, tournamentBlocker } from './systems/sect';
+import { missionProgress, stipendAmount, tickSect, tournamentBlocker } from './systems/sect';
 import type { PathId } from '../data/types';
 import { isPathAwakened, masteryTier } from './systems/combat';
 import { CROPS } from '../data/farming';
@@ -841,6 +841,37 @@ describe('sects, rivals & karma', () => {
     expect(game.state.bank.qi_gathering_pill_low ?? 0).toBe(0);
     expect(game.state.sect.missions).toHaveLength(3);
     expect(game.state.sect.missions.some((m) => m.uid === 999 || m.uid === 998)).toBe(false);
+  });
+
+  it('an abandoned mission leaves its place empty for an hour; a new board fills it now', () => {
+    // Abandoning was free and instant, so a whole board could be turned over for nothing and the
+    // paid New Board was pointless.
+    const game = newGame();
+    game.state.player.realm = 1;
+    game.joinSect('nineStar');
+    const [first, second] = game.state.sect.missions;
+    game.abandonMission(first.uid);
+    expect(game.state.sect.missions).toHaveLength(2);
+    const due = game.state.sect.nextPostAt;
+    expect(due).toBe(game.state.lastUpdate + MISSION_REPOST_MS);
+    // A second one does not push the first one's hour back.
+    game.abandonMission(second.uid);
+    expect(game.state.sect.missions).toHaveLength(1);
+    expect(game.state.sect.nextPostAt).toBe(due);
+
+    tickSect(game);
+    expect(game.state.sect.missions).toHaveLength(1);
+    game.state.lastUpdate = due;
+    tickSect(game);
+    expect(game.state.sect.missions).toHaveLength(3);
+    expect(game.state.sect.nextPostAt).toBe(0);
+
+    game.abandonMission(game.state.sect.missions[0].uid);
+    game.state.sect.contribution = MISSION_REROLL_COST;
+    game.rerollMissions();
+    expect(game.state.sect.missions).toHaveLength(3);
+    expect(game.state.sect.contribution).toBe(0);
+    expect(game.state.sect.nextPostAt).toBe(0);
   });
 
   it('promotion needs contribution and realm; the treasury is rank-gated', () => {

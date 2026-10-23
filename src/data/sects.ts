@@ -80,6 +80,13 @@ export const SECT_JOIN_REALM = 1;
 export const LEAVE_SECT_KARMA = -10;
 export const MISSION_SLOTS = 3;
 export const MISSION_REROLL_COST = 20;
+/**
+ * How long an abandoned mission's place stays empty (real ms). Abandoning was free and instant, so a
+ * player could turn the whole board over for nothing and the paid New Board was pointless. Now it
+ * is still free, but the next mission takes an hour to be posted; New Board is the way to have one
+ * now.
+ */
+export const MISSION_REPOST_MS = 60 * 60 * 1000;
 export const STIPEND_BASE = 20;
 export const TOURNAMENT_ROUNDS = 3;
 

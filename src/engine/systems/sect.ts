@@ -15,6 +15,7 @@ import {
   COMMON_TREASURY,
   entranceRank,
   LEAVE_SECT_KARMA,
+  MISSION_REPOST_MS,
   MISSION_REROLL_COST,
   MISSION_SLOTS,
   SECT_BY_ID,
@@ -137,7 +138,8 @@ export function tickSect(g: GameContext): void {
     s.sect.stipendMonth = month;
     g.log(`The sect pays your stipend: ${stones.toLocaleString()} spirit stones.`, 'loot');
   }
-  if (s.sect.missions.length < MISSION_SLOTS) fillMissions(g);
+  // A place left empty by an abandoned mission is posted again once its hour is up.
+  if (s.sect.missions.length < MISSION_SLOTS && s.lastUpdate >= s.sect.nextPostAt) fillMissions(g);
 }
 
 // ── Missions ─────────────────────────────────────────────
@@ -213,6 +215,7 @@ export function generateMission(g: GameContext): MissionState {
 function fillMissions(g: GameContext): void {
   const s = g.state;
   while (s.sect.missions.length < MISSION_SLOTS) s.sect.missions.push(generateMission(g));
+  s.sect.nextPostAt = 0;
 }
 
 /** Items that count for a delivery: the base item and any of its grades. */
@@ -251,10 +254,13 @@ export function claimMission(g: GameContext, uid: number): boolean {
   return true;
 }
 
+/** Give a mission up. Free, but its place stays empty until a new one is posted (MISSION_REPOST_MS). */
 export function abandonMission(g: GameContext, uid: number): void {
   const s = g.state;
-  if (!s.sect.id) return;
-  s.sect.missions = s.sect.missions.map((x) => (x.uid === uid ? generateMission(g) : x));
+  if (!s.sect.id || !s.sect.missions.some((x) => x.uid === uid)) return;
+  s.sect.missions = s.sect.missions.filter((x) => x.uid !== uid);
+  // Abandoning another while one is waiting does not push the first one back.
+  if (!s.sect.nextPostAt) s.sect.nextPostAt = s.lastUpdate + MISSION_REPOST_MS;
 }
 
 export function rerollMissions(g: GameContext): boolean {

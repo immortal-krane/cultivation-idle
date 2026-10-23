@@ -51,11 +51,13 @@ test.describe('the ranks above Core Formation have something to make', () => {
       'Soulforged Sword', 'Voidtouched Sword', 'Ascendant Sword',
       'Jade Immortal Sword', 'Void-Forged Sword', 'Dao-Marked Sword', 'Ageless Sword', 'Origin Sword',
     ];
+    // On the recipe cards: the work queue's list of recipes names them too, inside a closed menu.
+    const cards = page.locator('#main .card');
     for (const tier of line) {
-      await expect(page.getByText(tier, { exact: false }).first()).toBeVisible();
+      await expect(cards.getByText(tier, { exact: false }).first()).toBeVisible();
     }
     // The material that had no consumer is now named on a recipe card.
-    await expect(page.getByText('Void Iron', { exact: false }).first()).toBeVisible();
+    await expect(cards.getByText('Void Iron', { exact: false }).first()).toBeVisible();
   });
 
   test('a piece of it reads as a line, not as a wall of digits', async ({ page }) => {

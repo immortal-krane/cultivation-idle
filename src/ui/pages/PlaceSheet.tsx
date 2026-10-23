@@ -7,6 +7,7 @@ import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
 import { SETTLEMENT_BY_REGION, TIERS, type VenueKind } from '../../data/settlements';
 import { currentRegionId, isTravelling, regionName, roadDaysTo, teleportBlocker, teleportCost, teleportMinutes, travelBlocker, travelDaysLeft } from '../../engine/systems/map';
 import { isUnlocked } from '../../engine/systems/tutorial';
+import { tradeBlocker } from '../../engine/systems/place';
 import { regionArt } from '../art/gameArt';
 import { SectEmblem } from '../art/SectEmblem';
 import { Bar, ConfirmButton, Modal } from '../components';
@@ -144,7 +145,10 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
           </div>
           {/* The shelves, the menu and the tea list are written on parchment; the auction hall,
               which is lots on cards, stays on the lacquer. */}
-          {venue !== 'auction' && (
+          {/* Open to you, or shut and why: a town taken by invaders keeps its counters closed, and
+              shelves you could press but not buy from looked like broken buttons. */}
+          {venue !== 'auction' && tradeBlocker(s, venue) && <div className="warning-text text-sm">{tradeBlocker(s, venue)}</div>}
+          {venue !== 'auction' && !tradeBlocker(s, venue) && (
             <div className="on-paper venue-paper">
               {venue === 'market' && <MarketVenue town={town} />}
               {venue === 'restaurant' && <RestaurantVenue town={town} />}

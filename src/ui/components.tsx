@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { ITEMS } from '../data/items';
 import { GRADE_INFO } from '../data/manuals';
 import { ELEMENT_INFO } from '../data/roots';
@@ -164,6 +164,31 @@ export function ConfirmButton(props: {
  * The two stay in step; a count typed past either end is held to it. Used wherever goods are sold
  * (the market's Sell side, the auction house's consignment).
  */
+/**
+ * A drop-down list whose labels hold still while it is open. Lists that show how many you hold
+ * ("Spirit Rabbit Stew (12)") change their labels every second as you eat, gather or craft, and a
+ * phone rebuilds its open picker each time, so it jumped under your thumb (Aprix, Android). While
+ * the list has focus it shows what it showed when you opened it; it catches up when you leave it.
+ */
+export function SteadySelect(props: SelectHTMLAttributes<HTMLSelectElement>) {
+  const [held, setHeld] = useState<ReactNode | null>(null);
+  return (
+    <select
+      {...props}
+      onFocus={(e) => {
+        setHeld(props.children);
+        props.onFocus?.(e);
+      }}
+      onBlur={(e) => {
+        setHeld(null);
+        props.onBlur?.(e);
+      }}
+    >
+      {held ?? props.children}
+    </select>
+  );
+}
+
 export function AmountSlider(props: { value: number; max: number; onChange: (n: number) => void; label: string }) {
   const id = useId();
   const max = Math.max(1, Math.floor(props.max));

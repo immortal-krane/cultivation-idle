@@ -9,7 +9,7 @@ import { cropUnlocked, growthRate, growthTarget, isPlotReady, plotCount } from '
 import type { GameState } from '../../engine/state';
 import { roomLevel } from '../../engine/systems/abode';
 import { formationSlotCount, upkeepPerHour } from '../../engine/systems/formations';
-import { Bar, ModifierList } from '../components';
+import { Bar, ModifierList, SteadySelect } from '../components';
 import { duration, fmt, pct } from '../format';
 import { useGame } from '../useGame';
 import './cultivation.css';
@@ -34,14 +34,14 @@ function ToolRow({ kind, label }: { kind: ToolKind; label: string }) {
         )}
       </span>
       {options.length > 0 && (
-        <select aria-label="Equip a tool" value="" onChange={(e) => e.target.value && game.equipTool(e.target.value)}>
+        <SteadySelect aria-label="Equip a tool" value="" onChange={(e) => e.target.value && game.equipTool(e.target.value)}>
           <option value="">{current ? 'Swap…' : 'Set up…'}</option>
           {options.map((id) => (
             <option key={id} value={id}>
               {ITEMS[id].name} (+{ITEMS[id].tool!.quality})
             </option>
           ))}
-        </select>
+        </SteadySelect>
       )}
       {current && (
         <button className="small" onClick={() => game.unequipTool(kind)}>
@@ -74,7 +74,7 @@ export function CraftingSetup({ skill }: { skill: SkillId }) {
       </div>
       <label className="row wrap">
         <span className="muted text-sm">Make nothing better than</span>
-        <select
+        <SteadySelect
           aria-label="Highest grade to make"
           value={s.crafting.qualityCap?.[skill] ?? ''}
           onChange={(e) => game.setQualityCap(skill, e.target.value === '' ? null : Number(e.target.value))}
@@ -85,7 +85,7 @@ export function CraftingSetup({ skill }: { skill: SkillId }) {
               {g.name}
             </option>
           ))}
-        </select>
+        </SteadySelect>
       </label>
       <span className="faint text-xs detail-2">Held to one grade, what you make stacks, and a recipe that wants a plain grade is easy to feed.</span>
     </section>
@@ -139,14 +139,14 @@ function PlotCard({ index }: { index: number }) {
       <div className="card">
         <strong>Plot {index + 1}</strong>
         <span className="faint">Empty field</span>
-        <select aria-label={`Crop for field ${index + 1}`} value={choice} onChange={(e) => setChoice(e.target.value)}>
+        <SteadySelect aria-label={`Crop for field ${index + 1}`} value={choice} onChange={(e) => setChoice(e.target.value)}>
           <option value="">Choose a seed…</option>
           {options.map((c) => (
             <option key={c.id} value={c.id}>
               {c.icon} {c.name} ({s.bank[c.seed]})
             </option>
           ))}
-        </select>
+        </SteadySelect>
         <button className="small primary" disabled={!choice} onClick={() => game.plant(index, choice)}>
           Plant
         </button>
@@ -304,14 +304,14 @@ function FormationSlot({ index }: { index: number }) {
       <div className="card">
         <strong>Formation Slot {index + 1}</strong>
         <span className="faint">Empty</span>
-        <select aria-label={`Formation disc for slot ${index + 1}`} value={choice} onChange={(e) => setChoice(e.target.value)}>
+        <SteadySelect aria-label={`Formation disc for slot ${index + 1}`} value={choice} onChange={(e) => setChoice(e.target.value)}>
           <option value="">Choose a disc…</option>
           {discs.map((id) => (
             <option key={id} value={id}>
               {FORMATIONS[ITEMS[id].formation!].name} ({s.bank[id]})
             </option>
           ))}
-        </select>
+        </SteadySelect>
         <button className="small primary" disabled={!choice} onClick={() => game.installFormation(index, choice)}>
           Install
         </button>

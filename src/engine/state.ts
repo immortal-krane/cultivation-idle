@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 62;
+export const SAVE_VERSION = 63;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -244,6 +244,8 @@ export interface SectState {
   left: string[];
   missions: MissionState[];
   nextMissionUid: number;
+  /** When an abandoned mission's empty place is next filled (epoch ms; 0 when none is waiting). */
+  nextPostAt: number;
   /** In-game month index of the last stipend. */
   stipendMonth: number;
   /** Local date of the last Outer Tournament. */
@@ -330,6 +332,14 @@ export interface Buff {
   remainingSec: number;
 }
 
+/** A job in the work queue: make (or gather) this recipe so many times. */
+export interface CraftJob {
+  actionId: string;
+  qty: number;
+  /** How many have been made so far. */
+  made: number;
+}
+
 export type ActionState =
   | { type: 'meditate' }
   | { type: 'nurtureSoul' }
@@ -337,7 +347,8 @@ export type ActionState =
   | { type: 'contemplate'; daoId: DaoId }
   | { type: 'comprehendUnique' }
   | { type: 'temper'; progressSec: number; resting?: boolean }
-  | { type: 'skill'; actionId: string; progressSec: number }
+  /** queued: started by the work queue, so it counts toward the queue's first job and moves on when that is done. */
+  | { type: 'skill'; actionId: string; progressSec: number; queued?: boolean }
   | { type: 'combat'; regionId: string; monsterId: string }
   | { type: 'dungeon'; dungeonId: string; index: number }
   | { type: 'invasion'; index: number };
@@ -1039,6 +1050,8 @@ export interface GameState {
   /** The Dao to move on to when the one being contemplated fills or clouds (Dao page); null: back to meditation. */
   /** The Daos to contemplate in turn when the one you are on fills or clouds, first first (DAO_QUEUE_MAX). */
   daoQueue: DaoId[];
+  /** Work to do in turn on the professions' pages, first first (systems/skills.ts, CRAFT_QUEUE_MAX). */
+  craftQueue: CraftJob[];
   /** The unique Dao chosen this life, fused from two Daos at level 9 (data/daos.ts). */
   uniqueDao: { id: string | null; level: number; percent: number; epiphany: boolean; confusionSec: number };
   opportunities: OpportunityState;
@@ -1232,8 +1245,9 @@ export function createInitialState(seed: number, now: number): GameState {
     uniqueDao: { id: null, level: 0, percent: 0, epiphany: false, confusionSec: 0 },
     daos: Object.fromEntries(ALL_DAO_ORDER.map((id) => [id, newDao()])) as Record<DaoId, DaoProgress>,
     daoQueue: [],
+    craftQueue: [],
     opportunities: { inbox: [], nextUid: 1, record: {}, pending: [] },
-    sect: { id: null, rank: 0, contribution: 0, totalContribution: 0, left: [], missions: [], nextMissionUid: 1, stipendMonth: 0, tournamentDate: '', innerWeek: -1, elderMonth: -1, pavilionFloor: 1 },
+    sect: { id: null, rank: 0, contribution: 0, totalContribution: 0, left: [], missions: [], nextMissionUid: 1, nextPostAt: 0, stipendMonth: 0, tournamentDate: '', innerWeek: -1, elderMonth: -1, pavilionFloor: 1 },
     rivals: Object.fromEntries(RIVALS.map((r) => [r.id, { relation: 0, wins: 0, losses: 0, setback: 0, lastDuelDay: -1, purse: -1, purseDay: 0, brokenUntilDay: -1 }])),
     secretRealms: { entered: {}, run: null, bestFloor: {}, clears: {} },
     worldBoss: { bossId: null, hp: 0, maxHp: 0, spawnedAt: 0, lastWorldTick: 0, playerDamage: 0, attemptsDate: '', attempts: 0, slainAt: null, claimed: true, kills: 0 },

@@ -11,7 +11,7 @@ import { DUNGEON_BY_ID, DUNGEON_SHOWN_AHEAD, DUNGEONS } from '../../data/dungeon
 import { AUTO_HEAL_DESPERATE, beastLore, elementMultiplier, hitChance, monsterCombatant, realmSuppression, resourceValue } from '../../engine/systems/combat';
 import { weaponMismatch, type WeaponMismatch } from '../../engine/systems/weaponStyle';
 import { levelProgress } from '../../engine/xp';
-import { Bar, ElementTag, PageHeader } from '../components';
+import { Bar, ElementTag, PageHeader, SteadySelect } from '../components';
 import { describeModifier, duration, fmt, fmtInt, pct, fmtBar } from '../format';
 import { useGame } from '../useGame';
 import { PathGlyph } from '../art/Art';
@@ -498,7 +498,7 @@ function TalismanBelt() {
       </div>
       <div className="row wrap">
         {s.talismanBelt.map((current, i) => (
-          <select key={i} aria-label={`Talisman slot ${i + 1}`} value={current ?? ''} onChange={(e) => game.setTalismanSlot(i, e.target.value || null)} style={{ flex: 1, minWidth: 180 }}>
+          <SteadySelect key={i} aria-label={`Talisman slot ${i + 1}`} value={current ?? ''} onChange={(e) => game.setTalismanSlot(i, e.target.value || null)} style={{ flex: 1, minWidth: 180 }}>
             <option value="">· Empty ·</option>
             {current && !talismans.includes(current) && <option value={current}>{ITEMS[current].name} (0)</option>}
             {talismans.map((id) => (
@@ -506,7 +506,7 @@ function TalismanBelt() {
                 {ITEMS[id].icon} {ITEMS[id].name} ({s.bank[id]})
               </option>
             ))}
-          </select>
+          </SteadySelect>
         ))}
       </div>
     </section>
@@ -520,7 +520,7 @@ function AutoHealSettings() {
   return (
     <section className="panel row wrap" style={{ marginTop: 18 }}>
       <strong>Auto-consume healing pill</strong>
-      <select aria-label="Healing item to use automatically" value={s.autoHeal.itemId ?? ''} onChange={(e) => game.setAutoHeal(e.target.value || null, s.autoHeal.thresholdPct)}>
+      <SteadySelect aria-label="Healing item to use automatically" value={s.autoHeal.itemId ?? ''} onChange={(e) => game.setAutoHeal(e.target.value || null, s.autoHeal.thresholdPct)}>
         <option value="">None</option>
         {s.autoHeal.itemId && !healing.includes(s.autoHeal.itemId) && (
           <option value={s.autoHeal.itemId}>{ITEMS[s.autoHeal.itemId]?.name} (0)</option>
@@ -530,7 +530,7 @@ function AutoHealSettings() {
             {ITEMS[id].name} ({s.bank[id]})
           </option>
         ))}
-      </select>
+      </SteadySelect>
       <span className="muted">below</span>
       <input aria-label="Heal below this share of vitality"
         type="number"

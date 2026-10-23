@@ -42,6 +42,13 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 62 -> 63: an abandoned sect mission's place stays empty for a while; a work queue for the
+  // professions.
+  62: (raw) => {
+    if (raw.sect) raw.sect.nextPostAt ??= 0;
+    raw.craftQueue ??= [];
+    return raw;
+  },
   // 61 -> 62: one Dao to move on to becomes a queue of up to five.
   61: (raw) => {
     if (!raw.daoQueue?.length) raw.daoQueue = raw.daoNext ? [raw.daoNext] : [];

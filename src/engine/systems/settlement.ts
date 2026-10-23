@@ -23,8 +23,14 @@ export { here, tradeBlocker, VENUE_NAMES };
 // particular place has no such building. Writing that check once means a venue cannot be added
 // later that quietly forgets one of them.
 
-function canTrade(state: GameState, venue: VenueKind): boolean {
-  return tradeBlocker(state, venue) === null;
+/**
+ * Whether this counter is open to you, saying why in the chronicle when it is not. A sale that was
+ * refused in silence looked like a broken button (El, on a phone, in a town taken by invaders).
+ */
+function canTrade(g: GameContext, venue: VenueKind): boolean {
+  const why = tradeBlocker(g.state, venue);
+  if (why) g.log(why, 'warning');
+  return why === null;
 }
 
 // ── The market ───────────────────────────────────────────
@@ -37,7 +43,7 @@ export function stallsHere(state: GameState) {
 
 export function buyFromMarket(g: GameContext, itemId: string, qty = 1): boolean {
   const s = g.state;
-  if (!canTrade(s, 'market')) return false;
+  if (!canTrade(g, 'market')) return false;
   if (!Number.isFinite(qty) || qty < 1) return false;
   const n = Math.floor(qty);
 
@@ -61,7 +67,7 @@ export function buyFromMarket(g: GameContext, itemId: string, qty = 1): boolean 
  */
 export function sellToMarket(g: GameContext, itemId: string, qty = 1): boolean {
   const s = g.state;
-  if (!canTrade(s, 'market')) return false;
+  if (!canTrade(g, 'market')) return false;
   if (!Number.isFinite(qty) || qty < 1) return false;
   const n = Math.min(Math.floor(qty), itemCount(s, itemId));
   if (n <= 0) return false;
@@ -154,7 +160,7 @@ export function sellJunkToPedlar(g: GameContext): number {
 
 export function sellJunk(g: GameContext): number {
   const s = g.state;
-  if (!canTrade(s, 'market')) return 0;
+  if (!canTrade(g, 'market')) return 0;
   let total = 0;
   let kinds = 0;
   for (const { itemId, qty, paid } of junkForSale(s)) {
@@ -183,7 +189,7 @@ export function menuHere(state: GameState) {
  */
 export function dine(g: GameContext, itemId: string): boolean {
   const s = g.state;
-  if (!canTrade(s, 'restaurant')) return false;
+  if (!canTrade(g, 'restaurant')) return false;
 
   const dish = menuHere(s).find((d) => d.itemId === itemId);
   const food = ITEMS[itemId]?.food;
@@ -222,7 +228,7 @@ export function teasHere(state: GameState) {
  */
 export function drinkTea(g: GameContext, teaId: string): boolean {
   const s = g.state;
-  if (!canTrade(s, 'teahouse')) return false;
+  if (!canTrade(g, 'teahouse')) return false;
 
   const tea = teasHere(s).find((t) => t.id === teaId);
   if (!tea || s.spiritStones < tea.price) return false;

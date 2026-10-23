@@ -37,7 +37,7 @@ import {
   vowCost,
   vowRequirements,
 } from '../../engine/systems/companions';
-import { Bar, ConfirmButton, PageHeader } from '../components';
+import { Bar, ConfirmButton, PageHeader, SteadySelect } from '../components';
 import { describeModifier, fmt, pct } from '../format';
 import { useGame } from '../useGame';
 import { Portrait } from '../art/Portrait';
@@ -198,13 +198,13 @@ function Outing() {
         you are away.
       </span>
       <div className="row wrap">
-        <select aria-label="Where to go together" value={where || places[0]} onChange={(e) => setWhere(e.target.value)}>
+        <SteadySelect aria-label="Where to go together" value={where || places[0]} onChange={(e) => setWhere(e.target.value)}>
           {places.map((id) => (
             <option key={id} value={id}>
               {regionName(id)}
             </option>
           ))}
-        </select>
+        </SteadySelect>
         <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.startOuting(where || places[0])}>
           Set out together
         </button>
@@ -488,7 +488,7 @@ function GiftAndTime({ def }: { def: CompanionDef }) {
   return (
     <div className="col" style={{ gap: 6 }}>
       <div className="row wrap">
-        <select aria-label={`Gift for ${def.name}`} value={itemId} onChange={(e) => { setItemId(e.target.value); setQty(1); }} style={{ flex: 1, minWidth: 140 }}>
+        <SteadySelect aria-label={`Gift for ${def.name}`} value={itemId} onChange={(e) => { setItemId(e.target.value); setQty(1); }} style={{ flex: 1, minWidth: 140 }}>
           <option value="">{gift.ok ? 'Choose a gift…' : gift.reason}</option>
           {options.map((o) => (
             <option key={o.id} value={o.id}>
@@ -496,7 +496,7 @@ function GiftAndTime({ def }: { def: CompanionDef }) {
               {ITEMS[o.id].name} ({s.bank[o.id]})
             </option>
           ))}
-        </select>
+        </SteadySelect>
         <input
           type="number"
           aria-label={`How many to give ${def.name}`}

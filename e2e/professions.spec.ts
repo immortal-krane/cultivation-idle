@@ -74,7 +74,8 @@ test.describe('the profession pages', () => {
   // Gathering, and every profession now runs to 99, so every page is folded the same way.
   test('woodcutting is in the same level sections as herb gathering, to 99', async ({ page }) => {
     await openSkill(page, 'Spirit Woodcutting');
-    const titles = await page.locator('#main details .venue-title').allInnerTexts();
+    // The level sections; the work queue folds the same way but is not one.
+    const titles = await page.locator('#main details:not(.work-queue) .venue-title').allInnerTexts();
     expect(titles.map((t) => t.replace(/\s*you are here/, '').trim())).toEqual(['Levels 1–20', 'Levels 21–40', 'Levels 41–60', 'Levels 61–80', 'Levels 81–99']);
   });
 
@@ -83,7 +84,7 @@ test.describe('the profession pages', () => {
     // Bands start closed now, so one has to be opened before there is anything on screen to focus:
     // a card in a folded band is in the document but not visible, and focusing something nobody
     // can see proves nothing.
-    await page.locator('#main details summary').first().click();
+    await page.locator('#main details:not(.work-queue) summary').first().click();
     const first = page.locator('#main details[open] button.card').first();
     await expect(first).toBeVisible();
     await first.focus();

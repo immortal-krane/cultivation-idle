@@ -7,7 +7,7 @@ import { MONSTERS } from '../../data/combat';
 import { DUNGEON_BY_ID } from '../../data/dungeons';
 import { ITEMS } from '../../data/items';
 import { PAVILION_FLOORS, pavilionRankRequired, pavilionUpgradeCost } from '../../data/pavilion';
-import { ALIGNMENT_INFO, alignmentOf, entranceRank, MISSION_REROLL_COST, SECT_RANKS, SECTS, type SectDef, type ShopEntry } from '../../data/sects';
+import { ALIGNMENT_INFO, alignmentOf, entranceRank, MISSION_REROLL_COST, MISSION_SLOTS, SECT_RANKS, SECTS, type SectDef, type ShopEntry } from '../../data/sects';
 import { DAY_REAL_SEC, DAYS_PER_MONTH } from '../../data/time';
 import { battlesLeft } from '../../engine/systems/sectWar';
 import { eldersOf } from '../../data/sectElders';
@@ -196,7 +196,7 @@ function MemberView({ sect }: { sect: SectDef }) {
                       <button className="small primary" disabled={!prog.done} onClick={() => game.claimMission(m.uid)}>
                         Claim
                       </button>
-                      <button className="small" onClick={() => game.abandonMission(m.uid)} title="Replace with a new mission">
+                      <button className="small" onClick={() => game.abandonMission(m.uid)} title="Give it up. A new mission is posted in its place an hour later.">
                         Abandon
                       </button>
                     </span>
@@ -204,6 +204,11 @@ function MemberView({ sect }: { sect: SectDef }) {
                 </div>
               );
             })}
+            {s.sect.missions.length < MISSION_SLOTS && s.sect.nextPostAt > 0 && (
+              <div className="card faint text-sm">
+                {MISSION_SLOTS - s.sect.missions.length === 1 ? 'A new mission is' : 'New missions are'} posted in {duration((s.sect.nextPostAt - s.lastUpdate) / 1000)}, or now with a new board.
+              </div>
+            )}
             <div className="faint text-xs">Missions never expire. Progress counts from when the mission was posted, including time away.</div>
           </section>
 

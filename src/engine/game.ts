@@ -134,7 +134,7 @@ import {
 import { announceRealms, checkRealmClosing, chooseFloor, enterSecretRealm } from './systems/secretRealm';
 import { fightWarBattle, tickSectWar, type WarBattleResult } from './systems/sectWar';
 import { assaultWorldBoss, claimWorldBoss, tickWorldBoss, type WorldBossAssault } from './systems/worldBoss';
-import { canPerform, tickSkill } from './systems/skills';
+import { canPerform, queueCraft, runQueue, tickSkill, unqueueCraft } from './systems/skills';
 import { checkDailyReset, claimDailyTask, tickTime } from './systems/time';
 import { plantArray, raiseTreasure, type StormStrike, type TribulationReport } from './systems/tribulation';
 import { titleEarned } from '../data/titles';
@@ -646,6 +646,25 @@ export class Game implements GameContext {
     if (this.sealedIn()) return;
     this.stopCombat();
     this.state.action = { type: 'skill', actionId, progressSec: 0 };
+    this.commit();
+  }
+
+  /** Add a job to the work queue: this recipe, so many times. */
+  queueCraft(actionId: string, qty: number): void {
+    if (queueCraft(this, actionId, qty)) this.commit();
+  }
+
+  /** Take a job out of the work queue. */
+  unqueueCraft(index: number): void {
+    unqueueCraft(this, index);
+    this.commit();
+  }
+
+  /** Set the work queue going, from its first job that can be done now. */
+  startQueue(): void {
+    if (this.sealedIn()) return;
+    this.stopCombat();
+    if (!runQueue(this)) this.log('Nothing in the work queue can be done now.', 'warning');
     this.commit();
   }
 

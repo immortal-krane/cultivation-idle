@@ -395,6 +395,8 @@ function JunkPedlar() {
           🗑 Junk: {kinds}, worth <span className="gold">💠 {fmt(market)}</span> at a market
         </span>
         <span className="faint text-xs">A pedlar takes it from the ring anywhere, for half. A town&rsquo;s market pays in full.</span>
+        {/* Said, not only on hover: a phone has no hover, and a grey button with no reason looks broken. */}
+        {inSeclusion(s) && <span className="warning-text text-xs">No pedlar comes to a sealed door. Sell it when your seclusion ends.</span>}
       </span>
       <ConfirmButton
         className="small"

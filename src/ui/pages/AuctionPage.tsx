@@ -236,9 +236,12 @@ function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
               const here = sellable.filter((id) => kinds.includes(ITEMS[id].category));
               return here.length ? (
                 <optgroup key={label} label={label}>
+                  {/* Nothing in an option that changes while you play: how many you hold ticked up
+                      every second as you gathered, and a phone rebuilt its open list each time, so it
+                      jumped under your thumb (Aprix, Android). The slider below says how many. */}
                   {here.map((id) => (
                     <option key={id} value={id}>
-                      {ITEMS[id].name} ({s.bank[id]} held, {ITEMS[id].sellPrice} each)
+                      {ITEMS[id].name} ({ITEMS[id].sellPrice} each)
                     </option>
                   ))}
                 </optgroup>
@@ -249,7 +252,7 @@ function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
         {/* How many, on the same slider as the market's Sell side: one to everything held. */}
         {itemId && (
           <div className="col stack-1">
-            <span className="muted text-sm">How many</span>
+            <span className="muted text-sm">How many (you hold {(s.bank[itemId] ?? 0).toLocaleString()})</span>
             <AmountSlider value={qty} max={s.bank[itemId] ?? 1} onChange={setQty} label={`How many ${ITEMS[itemId].name} to consign`} />
           </div>
         )}

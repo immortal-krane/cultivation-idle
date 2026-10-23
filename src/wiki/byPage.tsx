@@ -18,7 +18,7 @@ import { OPPORTUNITIES, OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_INBOX_MAX } from '../
 import { UPPER_CHALLENGES_PER_DAY, UPPER_DEFEND_DAYS, UPPER_NAMES, UPPER_REACH, UPPER_TIERS } from '../data/upperSlab';
 import { OUTING_DAYS } from '../data/companionAsks';
 import { DAO_QUEUE_MAX } from '../data/daos';
-import { EQUIP_GRADES, LEVEL_QUALITY, LEVEL_SPEED_PCT, LEVEL_YIELD_PCT, MASTERED_COMPREHENSION, PILL_GRADES, QUALITY_THRESHOLDS } from '../data/crafting';
+import { CRAFT_QUEUE_MAX, EQUIP_GRADES, LEVEL_QUALITY, LEVEL_SPEED_PCT, LEVEL_YIELD_PCT, MASTERED_COMPREHENSION, PILL_GRADES, QUALITY_THRESHOLDS } from '../data/crafting';
 import { MASTER_ACK_FOR_TRIAL, MASTER_FAVOUR_FOR_TRIAL } from '../data/lineage';
 import { discipleCap, DISCIPLE_MAX_REALM, DUTIES, HALLS, hallCap, MAX_GROUNDS, MAX_HALL_LEVEL, REPUTATION_TIERS } from '../data/ownSect';
 import { BODY_SLOTS_MAX, FUSE_GRADE, PHYSIQUE_STAGE_NAMES, PHYSIQUE_TOP } from '../data/physiques';
@@ -26,7 +26,7 @@ import { PHYSIQUE_RANKS, physiquesOfRank } from '../data/physiqueRanks';
 import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmTitle, SOUL_STRENGTHS } from '../data/realms';
 import { HEART_SETTLE_PER_DAY, SECLUSION_TERMS } from '../data/seclusion';
 import { SECRET_REALMS } from '../data/secretRealms';
-import { SECT_INHERITANCE_CONTRIBUTION, SECT_INHERITANCE_RANK, SECT_RANKS, SECTS } from '../data/sects';
+import { MISSION_REROLL_COST, MISSION_SLOTS, SECT_INHERITANCE_CONTRIBUTION, SECT_INHERITANCE_RANK, SECT_RANKS, SECTS } from '../data/sects';
 import { SKILL_ORDER, SKILLS } from '../data/skills';
 import { STAKES, STELE_TIERS } from '../data/stele';
 import { TITLES, titleTier } from '../data/titles';
@@ -830,6 +830,11 @@ export function WorldGuide() {
           one of the sect’s elders.
         </p>
         <p>
+          <strong>The Mission Board</strong> holds {MISSION_SLOTS} missions at a time. A claimed one is replaced at once. An
+          abandoned one is free to give up, but its place stays empty for an hour until a new one is posted; a new board, for{' '}
+          {MISSION_REROLL_COST} contribution, fills every place now.
+        </p>
+        <p>
           <strong>Past Nascent Soul.</strong> The ladder goes on above Grand Elder: Supreme Elder, Sect Protector and Sect
           Ancestor, each asking for a later realm and more contribution, and each with a larger bonus and stipend.
         </p>
@@ -1039,6 +1044,12 @@ export function ProfessionsGuide() {
         {PILL_GRADES.map((g) => g.name).join(', ')}, and gear in {EQUIP_GRADES.map((g) => g.name).join(', ')}: the last
         of each needs a quality score of {QUALITY_THRESHOLDS[QUALITY_THRESHOLDS.length - 1]}, which only the best furnace or
         hammer, the best flame and a mastered recipe reach. Alchemy and forging can be held to a grade, so what you make stacks.
+      </p>
+      <p>
+        <strong>The work queue</strong>, at the top of every profession&rsquo;s page, holds up to {CRAFT_QUEUE_MAX} jobs from
+        any profession: a recipe and how many times. Start it and it does them in turn, away or not. A job that is done, or runs
+        out of what it needs, gives way to the next, so gather the herbs first and brew them second; with none left you go back
+        to meditating. Starting anything by hand pauses it where it is.
       </p>
       <Toc pages={SKILL_ORDER.map((id) => ({ key: `skill:${id}`, name: SKILLS[id].name }))} />
       {SKILL_ORDER.map((id) => {
