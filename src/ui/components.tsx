@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type ReactNode, type SelectHTMLAttributes } from 'react';
+import { createPortal } from 'react-dom';
 import { ITEMS } from '../data/items';
 import { GRADE_INFO } from '../data/manuals';
 import { ELEMENT_INFO } from '../data/roots';
@@ -88,7 +89,10 @@ export function Modal(props: {
     </div>
   );
 
-  return (
+  // Drawn at the top of the page, not where it was asked for: a dialog opened inside a panel that
+  // makes a layer of its own (an animation, a wash, a sticky header) was trapped in that layer, and
+  // the Martial Stage's challenge sheet came up under the panel below it (Fĕ̈r, on Edge).
+  return createPortal(
     <div
       className="modal-backdrop"
       /* a11y: convenience only. Escape closes this dialog, focus is trapped inside it and restored
@@ -111,7 +115,8 @@ export function Modal(props: {
       ) : (
         body
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }
 

@@ -417,6 +417,27 @@ describe('meridians, gates, dao bottlenecks, opportunities & physiques', () => {
     expect(breachChance(common, def, []).chance).toBeLessThan(breachChance(genius, def, []).chance / 5);
   });
 
+  it('a gate pill past the cap is kept, and the odds say they are capped (Max4)', () => {
+    const genius = newGame();
+    atPeak(genius, 1);
+    genius.state.player.root = { grade: 'heavenly', elements: [{ element: 'wood', purity: 100 }] };
+    genius.state.circulation.purity = 100;
+    genius.state.daily.fortune = 0;
+    genius.invalidate();
+    const def = gateDef('weilu')!;
+    // A genius at full purity, with a gate breaching bonus on top, is past the cap before any pill.
+    genius.state.buffs.push({ id: 'gateInsight', name: 'Gate Insight', kind: 'pill', modifiers: [{ key: 'acupointChancePct', value: 60 }], remainingSec: 600 });
+    genius.invalidate();
+    const odds = breachChance(genius, def, []);
+    expect(odds.capped).toBe(true);
+    expect(odds.raw).toBeGreaterThan(odds.chance);
+    genius.state.bank.gate_sundering_pill = 1;
+    startAssault(genius, 'weilu');
+    genius.state.gates.assault = { target: 'weilu', pressure: gateCost(def) };
+    attemptBreach(genius, ['gate_sundering_pill']);
+    expect(genius.state.bank.gate_sundering_pill).toBe(1);
+  });
+
   it('comprehension stops at 100% and barrier levels demand a catalyst', () => {
     const game = newGame();
     const sword = game.state.daos.sword;

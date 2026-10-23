@@ -57,7 +57,12 @@ export function talentMultiplier(state: GameState): number {
   return (rootTalent(state.player.root) / 1.2) * (bornGenius(state) ? INNATE_TALENT_MULT : 1);
 }
 
-export function breachChance(g: GameContext, def: MajorAcupointDef, pillIds: string[]): { chance: number; parts: { label: string; value: number }[] } {
+/**
+ * The odds of a breach, and how they are made up. `raw` is the sum before the cap: a cultivator past
+ * the cap gains nothing from a gate pill, and the page has to say so (Max4 saw 60% whatever pills he
+ * ticked, and was spending 9,500-stone Immortal Pills on nothing).
+ */
+export function breachChance(g: GameContext, def: MajorAcupointDef, pillIds: string[]): { chance: number; raw: number; capped: boolean; parts: { label: string; value: number }[] } {
   const s = g.state;
   const mods = g.mods();
   const talent = talentMultiplier(s);
@@ -71,7 +76,24 @@ export function breachChance(g: GameContext, def: MajorAcupointDef, pillIds: str
     if (allowed.includes(id)) parts.push({ label: ITEMS[id].name, value: ITEMS[id].pill!.breachBonus! });
   }
   const raw = parts.reduce((sum, p) => sum + p.value, 0);
-  return { chance: Math.max(BREACH_MIN_CHANCE, Math.min(BREACH_MAX_CHANCE, raw)), parts };
+  return { chance: Math.max(BREACH_MIN_CHANCE, Math.min(BREACH_MAX_CHANCE, raw)), raw, capped: raw >= BREACH_MAX_CHANCE, parts };
+}
+
+/**
+ * The gate pills that would actually raise the odds, of those ticked: taken in order of what each
+ * adds, and only while the odds are below the cap. A pill that would add nothing stays in the ring.
+ */
+export function usefulBreachPills(g: GameContext, def: MajorAcupointDef, pillIds: string[]): string[] {
+  const allowed = breachPills(g.state);
+  let odds = breachChance(g, def, []).raw;
+  const out: string[] = [];
+  const ticked = [...new Set(pillIds)].filter((id) => allowed.includes(id)).sort((a, b) => ITEMS[b].pill!.breachBonus! - ITEMS[a].pill!.breachBonus!);
+  for (const id of ticked) {
+    if (odds >= BREACH_MAX_CHANCE) break;
+    out.push(id);
+    odds += ITEMS[id].pill!.breachBonus!;
+  }
+  return out;
 }
 
 export function startAssault(g: GameContext, id: string): boolean {
@@ -109,11 +131,14 @@ export function attemptBreach(g: GameContext, pillIds: string[]): { success: boo
   const def = a ? gateDef(a.target) : undefined;
   if (!a || !def || a.pressure < gateCost(def)) return null;
 
-  const { chance } = breachChance(g, def, pillIds);
-  const allowed = breachPills(s);
-  for (const id of new Set(pillIds)) {
-    if (allowed.includes(id) && removeItem(s, id, 1)) s.player.toxicity += ITEMS[id].pill?.toxicity ?? 0;
+  // Only the pills that raise the odds are taken; one that would add nothing past the cap is kept.
+  const used = usefulBreachPills(g, def, pillIds);
+  const { chance } = breachChance(g, def, used);
+  for (const id of used) {
+    if (removeItem(s, id, 1)) s.player.toxicity += ITEMS[id].pill?.toxicity ?? 0;
   }
+  const kept = [...new Set(pillIds)].filter((id) => !used.includes(id) && breachPills(s).includes(id));
+  if (kept.length) g.log(`Your odds were already as high as a gate allows, so you keep the ${kept.map((id) => ITEMS[id].name).join(' and ')}.`, 'info');
   addStat(s, 'breachAttempts');
 
   if (nextFloat(s.rng) < chance) {

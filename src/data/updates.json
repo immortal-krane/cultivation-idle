@@ -1,6 +1,42 @@
 [
   {
     "date": "2026-10-23",
+    "title": "The Imprint Tree",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "The Imprint Tree",
+        "items": [
+          "Legacy perks are now a skill tree: 43 nodes on six branches around your soul, Cultivation, Dao, Body, Crafts, Fortune and Life.",
+          "Start beside the soul and grow outward. A node opens once one beside it, nearer the soul, has a rank.",
+          "Each branch ends in a keystone, the biggest node on the tree, which opens once the whole branch is engraved. Heart of the Furnace gives +15% cultivation, Ageless gives +50 years of life, Child of Heaven gives luck and loot, and more.",
+          "Where two branches meet, a confluence opens from either side.",
+          "29 new perks to spend your Dao Imprints on, from breakthrough chance and max qi to gathering yield, craft quality and pill tolerance.",
+          "Every rank you already engraved is kept."
+        ]
+      },
+      {
+        "heading": "Using the Tree",
+        "items": [
+          "The board is big and wide, like the world map. Scroll or pinch to zoom, and drag to look around.",
+          "Tap a node to open it: what it does now, what the next rank adds, what it grows from, and the button to engrave it.",
+          "The path to the node you picked, and everything beyond it, lights up. Engraved paths glow with flowing qi.",
+          "Press the soul in the middle to see everything your perks add up to.",
+          "Show one branch at a time with the buttons above the board."
+        ]
+      },
+      {
+        "heading": "Version and Updates",
+        "items": [
+          "Settings shows the game's version and build date, and a list of the latest updates.",
+          "When there is an update you have not read, Settings gets a dot."
+        ]
+      }
+    ],
+    "next": "The eight new regions on the world map."
+  },
+  {
+    "date": "2026-10-23",
     "title": "The Complete Codex, and Getting Around",
     "intro": "",
     "sections": [
@@ -1042,53 +1078,6 @@
         "heading": "What's next",
         "items": [
           "The page-by-page pass carries on down the sidebar, starting with Physique. If something on a page has been bugging you, or you wish a page did something it doesn't, now is the perfect time to tell me.",
-          "Come and tell me what you think on Discord: https://ascendantdao.com/discord"
-        ]
-      }
-    ],
-    "next": ""
-  },
-  {
-    "date": "2026-10-09",
-    "title": "Ride your beasts, and towns that keep the day",
-    "intro": "This one finishes the first stage of the roadmap, \"A living world\". Towns now follow the clock from noon to midnight. Your tamed beasts walk beside you as 3D models. And the big ones can carry you.",
-    "sections": [
-      {
-        "heading": "Towns keep the day",
-        "items": [
-          "The towns used to look the same at every hour. Now they follow the game's clock.",
-          "At noon the market is at its busiest. Everyone is out, and an extra crowd comes down the street for the midday rush.",
-          "Through the evening people head home on their own hours. The old folk go in first, the porters work from dawn to dusk, and the market's customers leave when the stalls do.",
-          "At night the streets go quiet under the lanterns. A town or city keeps one soul out walking, and every sect keeps one disciple on watch.",
-          "The people you come to see never go home: the shopkeepers, the gate guards, and the rivals and wanderers you can meet. Trading, the venues and meeting people never depend on the hour. And nobody vanishes in front of you. People only come and go while you're too far off to see it."
-        ]
-      },
-      {
-        "heading": "Your beasts, in 3D",
-        "items": [
-          "All twelve beasts you can hatch and raise are 3D models now, from the jade moon rabbit to the azure dragon. The beasts you have out walk beside you in the world, where they used to be painted cards."
-        ]
-      },
-      {
-        "heading": "Riding",
-        "items": [
-          "Five of them are big enough to carry you: the Qilin, the Iron-Shell Tortoise, the Thunder Roc, the Vermilion Phoenix and the Azure Dragon.",
-          "Press R (or Ride on a phone) to climb on, and again to get down.",
-          "A mount carries you at nearly twice your own pace, walking or running.",
-          "If something in the wilds comes for you, or you strike, you leap down to fight on foot.",
-          "You ride the first big beast you have out with you, so choose your companions with that in mind."
-        ]
-      },
-      {
-        "heading": "Smaller changes",
-        "items": [
-          "Doors first. When you stand at a door and someone is only walking past, F now takes you inside instead of stopping to chat. Anyone actually waiting there, like a shopkeeper, still comes first."
-        ]
-      },
-      {
-        "heading": "What's next",
-        "items": [
-          "That's the first stage of the roadmap done: the world has its people and its beasts, it keeps the day, and your beasts walk with you and carry you. Next is the tribulation, faced in person: clouds gathering over you out in the world, bolts you can see coming and step out of, formations and treasures raised against the sky. As always, sitting it out the classic way will still work.",
           "Come and tell me what you think on Discord: https://ascendantdao.com/discord"
         ]
       }

@@ -747,7 +747,9 @@ button.card:active:not(:disabled) { transform: none; }
   background: rgba(0, 0, 0, 0.6);
   display: grid;
   place-items: center;
-  z-index: 50;
+  /* Above everything that fills the screen, the walking mode (80) among them: dialogs are drawn at
+     the top of the page now (ui/components.tsx, Modal), not inside whatever opened them. */
+  z-index: 85;
   padding: 16px;
 }
 .modal {
@@ -1701,7 +1703,8 @@ details > summary { transition: color 0.15s; }
 .hover-anchor:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; border-radius: 2px; }
 .hover-card {
   position: fixed;
-  z-index: 80;
+  /* Above dialogs: an item's name inside a sheet has its card too. */
+  z-index: 95;
   max-width: min(320px, calc(100vw - 16px));
   padding: var(--space-2) var(--space-3);
   background: var(--panel-2);

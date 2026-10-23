@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Term } from '../Term';
-import { ACUPOINT_COST_ESCALATION, ACUPOINTS, ASSAULT_DIVERT, HEAVENLY_GATES, IMMORTAL_GATES, MAJOR_ACUPOINTS, MINOR_BENEFITS, REFINE_MAX, REFINE_REALMS, ROUTES } from '../../data/cycles';
+import { ACUPOINT_COST_ESCALATION, ACUPOINTS, ASSAULT_DIVERT, BREACH_MAX_CHANCE, HEAVENLY_GATES, IMMORTAL_GATES, MAJOR_ACUPOINTS, MINOR_BENEFITS, REFINE_MAX, REFINE_REALMS, ROUTES } from '../../data/cycles';
 import { ITEMS } from '../../data/items';
 import { ROOT_GRADES } from '../../data/roots';
 import { bornGenius, currentBody } from '../../engine/systems/ascent';
@@ -209,12 +209,23 @@ function GateCard({ gateId }: { gateId: string }) {
               </span>
             ))}
           </div>
-          {available.map((id) => (
-            <label key={id} className="row text-sm" style={{ cursor: 'pointer' }}>
-              <input type="checkbox" checked={chosen.includes(id)} onChange={() => setPills(chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id])} />
-              {ITEMS[id].icon} {ITEMS[id].name} <span className="faint">×{s.bank[id]}</span>
-            </label>
-          ))}
+          {/* The cap, said plainly: past it a pill changes nothing, and is kept rather than spent. */}
+          {preview.capped && (
+            <div className="warning-text text-xs">
+              Your odds come to {pct(preview.raw)}, but {pct(BREACH_MAX_CHANCE)} is as high as any gate allows. A gate pill would add
+              nothing{chosen.length ? ', so the ones you have ticked past that will be kept' : ''}.
+            </div>
+          )}
+          {available.map((id) => {
+            const useless = !chosen.includes(id) && breachChance(game, gate, []).raw >= BREACH_MAX_CHANCE;
+            return (
+              <label key={id} className="row text-sm" style={{ cursor: 'pointer' }}>
+                <input type="checkbox" checked={chosen.includes(id)} onChange={() => setPills(chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id])} />
+                {ITEMS[id].icon} {ITEMS[id].name} <span className="faint">×{s.bank[id]}</span>
+                {useless && <span className="faint text-xs"> · would add nothing</span>}
+              </label>
+            );
+          })}
           <div className="row wrap">
             <button
               className="primary"
