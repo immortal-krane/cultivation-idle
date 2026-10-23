@@ -38,6 +38,23 @@ export interface DeviceSettings {
   theme: ThemeId;
   /** The highlight colour on top of it; 'theme' is the theme's own. */
   accent: AccentId;
+  /** Which entries the Chronicle shows (App.tsx, CHRONICLE_FILTERS). */
+  logFilter: LogFilter;
+  /** How large the interface's text is (src/themes.css, data-text). */
+  textSize: TextSize;
+  /** Which notifications to send, when notifications are on (ui/useNotifyEvents.ts). */
+  alerts: Partial<Record<AlertKind, boolean>>;
+}
+
+export type LogFilter = 'all' | 'loot' | 'progress' | 'warnings';
+export type TextSize = 'small' | 'normal' | 'large' | 'larger';
+export type AlertKind = 'breakthrough' | 'seclusion' | 'defeat' | 'secretRealm' | 'queue' | 'invasion';
+const LOG_FILTERS: LogFilter[] = ['all', 'loot', 'progress', 'warnings'];
+const TEXT_SIZES: TextSize[] = ['small', 'normal', 'large', 'larger'];
+
+/** Whether this kind of notification is wanted: all of them are, until switched off. */
+export function alertWanted(settings: DeviceSettings, kind: AlertKind): boolean {
+  return settings.alerts[kind] !== false;
 }
 
 const KEY = 'ascendant-dao:settings:v1';
@@ -78,6 +95,9 @@ const DEFAULTS: DeviceSettings = {
   statsAsked: false,
   theme: 'lacquer',
   accent: 'theme',
+  logFilter: 'all',
+  textSize: 'normal',
+  alerts: {},
 };
 
 /**
@@ -100,6 +120,9 @@ export function reconcile(saved: Partial<DeviceSettings> | null): DeviceSettings
   // The same for a theme or accent this version does not know: the default, not an unstyled page.
   if (!isTheme(merged.theme)) merged.theme = DEFAULTS.theme;
   if (!isAccent(merged.accent)) merged.accent = DEFAULTS.accent;
+  if (!LOG_FILTERS.includes(merged.logFilter)) merged.logFilter = DEFAULTS.logFilter;
+  if (!TEXT_SIZES.includes(merged.textSize)) merged.textSize = DEFAULTS.textSize;
+  if (!merged.alerts || typeof merged.alerts !== 'object') merged.alerts = {};
   return merged;
 }
 

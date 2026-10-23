@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Term } from '../Term';
 import { ACUPOINT_COST_ESCALATION, ACUPOINTS, ASSAULT_DIVERT, HEAVENLY_GATES, IMMORTAL_GATES, MAJOR_ACUPOINTS, MINOR_BENEFITS, REFINE_MAX, REFINE_REALMS, ROUTES } from '../../data/cycles';
 import { ITEMS } from '../../data/items';
 import { ROOT_GRADES } from '../../data/roots';
@@ -88,7 +89,7 @@ export function MeridiansPage() {
               </span>
               <span>Breach talent</span>
               <span className={talent >= 1.5 ? 'gold' : talent < 0.7 ? 'danger-text' : ''}>×{talent.toFixed(2)}</span>
-              <span>Qi Purity</span>
+              <span><Term k="qiPurity" /></span>
               <span>{s.circulation.purity.toFixed(1)}</span>
             </div>
             <div className="faint text-xs detail-2">Talent multiplies every breach attempt. Purity, luck and Meridian Breaking Pills help anyone.</div>

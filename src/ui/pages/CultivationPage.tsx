@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from 'react';
+import { Term } from '../Term';
 import { PACES, RESONANCE_MAX, TURBULENCE_WARNING, type PaceId } from '../../data/cycles';
 import { ITEM_LIST, ITEMS } from '../../data/items';
 import { SKILL_ACTIONS, SKILLS } from '../../data/skills';
@@ -273,7 +274,7 @@ function BasePanel() {
         </div>
       </div>
       <div className="meter-row detail-2">
-        <span title="Purity shapes your foundation, core and soul quality.">Qi Purity</span>
+        <span><Term k="qiPurity" /></span>
         <div className="bar gold">
           <div className="fill" style={{ width: `${Math.min(100, (c.purity / Math.max(100, cap)) * 100)}%` }} />
           {cap < 100 && <div className="cap-mark" style={{ left: `${cap}%` }} title={`Cap ${cap} (flaws)`} />}
@@ -284,7 +285,7 @@ function BasePanel() {
       </div>
       <PurityCapLine cap={cap} />
       <div className="meter-row detail-2">
-        <span className={c.turbulence >= TURBULENCE_WARNING ? 'danger-text' : ''}>Turbulence</span>
+        <span className={c.turbulence >= TURBULENCE_WARNING ? 'danger-text' : ''}><Term k="turbulence" /></span>
         <div className="bar turbulence">
           <div className="fill" style={{ width: `${c.turbulence}%` }} />
           <div className="label">{c.turbulence.toFixed(0)}</div>

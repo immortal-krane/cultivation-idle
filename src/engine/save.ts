@@ -42,6 +42,12 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 63 -> 64: gear and art sets, and goals you track.
+  63: (raw) => {
+    raw.gearSets ??= [];
+    raw.goals ??= [];
+    return raw;
+  },
   // 62 -> 63: an abandoned sect mission's place stays empty for a while; a work queue for the
   // professions.
   62: (raw) => {

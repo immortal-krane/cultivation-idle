@@ -10,6 +10,7 @@ import { GUIDE_PAGE_OF } from '../wiki/guideIndex';
 import { describeModifier, fmt } from './format';
 import { useDialogFocus } from './useDialogFocus';
 import { costIds } from '../engine/systems/inventory';
+import { ItemName } from './ItemTip';
 
 /**
  * `trail`: a paler copy of the fill that follows it down a moment later, so a hit shows how much it
@@ -226,10 +227,12 @@ export function ItemQty(props: { itemId: string; qty: number; have?: number }) {
   const def = ITEMS[props.itemId];
   const short = props.have !== undefined && props.have < props.qty;
   return (
-    <span className={`item-qty ${short ? 'short' : ''}`} title={def?.description}>
+    <span className={`item-qty ${short ? 'short' : ''}`}>
       <span aria-hidden="true">{def?.icon ?? '❔'}</span>
+      {/* Its card on hover: where it comes from and what else wants it. Not a tab stop of its own,
+          since most of these sit inside a recipe card that is already a button. */}
       <span>
-        {props.qty}× {def?.name ?? props.itemId}
+        {props.qty}× <ItemName id={props.itemId} focusable={false} />
       </span>
       {/* A cost in pills takes any grade the furnace turned out (engine/systems/inventory.ts, payCost),
           and the count beside it counts them all. */}

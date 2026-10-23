@@ -1,0 +1,58 @@
+import type { ReactNode } from 'react';
+import { ITEMS } from '../data/items';
+import { itemSources, itemUses } from '../engine/systems/codex';
+import { goalHave } from '../engine/systems/presets';
+import { fmt } from './format';
+import { HoverCard } from './HoverCard';
+import { useGame } from './useGame';
+
+/**
+ * An item's name with its card on hover (the roadmap's item cards on hover and what-uses-this):
+ * what it is, how many you hold, where it comes from and what it is used for, without leaving the
+ * page you are on. `focusable` off where the name sits inside a control of its own.
+ */
+export function ItemName({ id, children, focusable = true }: { id: string; children?: ReactNode; focusable?: boolean }) {
+  const def = ITEMS[id];
+  if (!def) return <>{children ?? id}</>;
+  return (
+    <HoverCard focusable={focusable} card={() => <ItemCardBody id={id} />}>
+      {children ?? def.name}
+    </HoverCard>
+  );
+}
+
+const SHOWN = 3;
+
+function ItemCardBody({ id }: { id: string }) {
+  const s = useGame().state;
+  const def = ITEMS[id];
+  const base = def.baseId ?? id;
+  const from = itemSources(base);
+  const uses = itemUses(base);
+  return (
+    <>
+      <span className="hc-title">
+        {def.icon} {def.name}
+      </span>
+      <span className="muted text-xs">
+        You hold {fmt(goalHave(s, base))}
+        {def.sellPrice ? ` · sells for 💠 ${fmt(def.sellPrice)}` : ''}
+      </span>
+      <span className="text-xs">{def.description}</span>
+      {from.length > 0 && (
+        <span className="text-xs">
+          <span className="faint">From: </span>
+          {from.slice(0, SHOWN).map((x) => x.text).join('; ')}
+          {from.length > SHOWN ? `; and ${from.length - SHOWN} more` : ''}
+        </span>
+      )}
+      {uses.length > 0 && (
+        <span className="text-xs">
+          <span className="faint">Used in: </span>
+          {uses.slice(0, SHOWN).map((x) => x.text).join('; ')}
+          {uses.length > SHOWN ? `; and ${uses.length - SHOWN} more` : ''}
+        </span>
+      )}
+    </>
+  );
+}

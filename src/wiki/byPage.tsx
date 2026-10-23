@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
+import { GEAR_SETS_MAX, GOALS_MAX } from '../engine/systems/presets';
 import { ABODE_LOCATIONS, ROOMS } from '../data/abode';
 import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENTS } from '../data/achievements';
 import { REGIONS, TECHNIQUE_SLOTS } from '../data/combat';
@@ -585,6 +586,13 @@ export function DomainGuide() {
           you last wore on it and puts it back on when you take the path up again.
         </p>
         <p>
+          <strong>Finding your way.</strong> A kind of thing new to the ring is marked until you look at it. Select anything to
+          see where it comes from and what uses it, each with a way straight there, and track up to {GOALS_MAX} of them as goals
+          in the sidebar: so many of an item, and how far you have got. Point at an item&rsquo;s name almost anywhere (a recipe,
+          a market shelf) for the same card, and at a dotted game word for what it means. Ctrl+K searches the whole game for a
+          page, an item, a recipe, a beast or a region, and Alt with a number goes straight to a page.
+        </p>
+        <p>
           <strong>Equipment sets.</strong> Every tier of gear is a set: a weapon of any style, the robe and the charm made for
           the same realm. Two pieces worn together give a bonus, all three give a second one on top, and any grade counts.
         </p>
@@ -629,7 +637,8 @@ export function CombatGuide() {
           Pick a region and a beast, and the fight runs on its own; your health recovers between fights. Beyond the hunting
           grounds there are {DUNGEONS.length} dungeons, {SECRET_REALMS.length} secret realms that open for a while and close
           again, and {WORLD_BOSSES.length} world bosses that everyone strikes at together. Your path (sword, fist and the rest)
-          levels by fighting with it.
+          levels by fighting with it. Keep up to {GEAR_SETS_MAX} gear and art sets at the foot of the page, what you wear and the
+          arts on your belt under a name, and change into one with a press.
         </p>
         <p>
           You can also hunt by hand: walk out into a region’s hunting grounds from The World and fight its monsters yourself,

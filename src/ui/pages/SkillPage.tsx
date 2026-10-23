@@ -15,6 +15,7 @@ import { isQualitySkill, professionLevelBonus } from '../../engine/systems/craft
 import { sourcePageOf } from '../../engine/systems/skills';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { useGo } from '../go';
+import { ItemName } from '../ItemTip';
 import { CRAFT_JOB_MAX, CRAFT_QUEUE_MAX, MASTERED_COMPREHENSION } from '../../data/crafting';
 import { CraftingSetup, FarmPanel, FormationSlots, QualityPreview } from './ArtisanPanels';
 import { BeastPanel, DivinationPanel, PuppetPanel } from './M6Panels';
@@ -252,6 +253,7 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
   // Shown once you have tried a recipe you are short for, not on every card you are short for.
   const [tried, setTried] = useState(false);
   const s = game.state;
+  const canMake = a.inputs.length ? Math.min(...a.inputs.map((i) => Math.floor(haveForCost(s, i.itemId) / i.qty))) : 0;
   const def = SKILLS[skill];
   const level = skillLevel(s, skill);
   const check = canPerform(s, a);
@@ -311,12 +313,14 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
           {a.inputs.map((i) => (
             <ItemQty key={i.itemId} itemId={i.itemId} qty={i.qty} have={haveForCost(s, i.itemId)} />
           ))}
+          {/* How many times what you hold would make it (the roadmap's how many you can make). */}
+          <span className={`text-xs ${canMake > 0 ? 'jade' : 'faint'}`}> · enough for {canMake.toLocaleString()}</span>
         </div>
       )}
       <div>
         {a.outputs.map((o) => (
-          <span key={o.itemId} className="item-qty" title={ITEMS[o.itemId].description}>
-            ➜ {ITEMS[o.itemId].icon} {o.qty}× {ITEMS[o.itemId].name}
+          <span key={o.itemId} className="item-qty">
+            ➜ {ITEMS[o.itemId].icon} {o.qty}× <ItemName id={o.itemId} focusable={false} />
             {o.chance !== undefined && <span className="gold detail-2"> ({pct(o.chance, 0)})</span>}
           </span>
         ))}

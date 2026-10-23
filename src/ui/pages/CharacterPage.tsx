@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react';
+import { Term } from '../Term';
 import { MANUALS } from '../../data/manuals';
 import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmStageName, SOUL_STRENGTHS } from '../../data/realms';
 import { pillEfficacy, toxicityThreshold } from '../../engine/stats';
@@ -124,7 +125,7 @@ export function CharacterPage() {
               </div>
               <div className="row">
                 <span className="tag" style={{ color: ALIGNMENT_INFO[alignmentOf(p.karma)].color, borderColor: ALIGNMENT_INFO[alignmentOf(p.karma)].color }}>
-                  ☯ Karma {p.karma > 0 ? '+' : ''}
+                  ☯ <Term k="karma" /> {p.karma > 0 ? '+' : ''}
                   {Math.round(p.karma)}
                 </span>
                 <span className="muted text-sm detail-2">
@@ -391,7 +392,7 @@ function CultivatorPanel() {
     <section className="panel col">
       <h3>Cultivator</h3>
       <div className="kv">
-        <span>Dao Heart</span>
+        <span><Term k="daoHeart" /></span>
         <span>{Math.round(p.daoHeart)}</span>
         <span>Pill toxicity</span>
         <span className={p.toxicity > limit ? 'danger-text' : ''}>

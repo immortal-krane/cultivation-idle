@@ -68,8 +68,15 @@ function AccountSection() {
  * The theme and the accent (data/themes.ts, src/themes.css). Each choice is drawn in its own
  * colours, so the player sees the theme before taking it rather than reading a name.
  */
+const TEXT_SIZES = [
+  { id: 'small', label: 'Smaller' },
+  { id: 'normal', label: 'Normal' },
+  { id: 'large', label: 'Larger' },
+  { id: 'larger', label: 'Largest' },
+] as const;
+
 function LookSection() {
-  const { theme, accent } = useSettings();
+  const { theme, accent, textSize } = useSettings();
   return (
     <section className="panel col">
       <h3>Look</h3>
@@ -109,6 +116,24 @@ function LookSection() {
           >
             <span className="accent-dot" data-theme-preview={theme} data-accent-preview={a.id === 'theme' ? undefined : a.id} aria-hidden="true" />
             {a.name}
+          </button>
+        ))}
+      </div>
+      <div className="col stack-1">
+        <span>Text size</span>
+        <div className="faint text-xs">The size of every word in the game. The pictures stay as they are.</div>
+      </div>
+      <div className="row wrap" role="radiogroup" aria-label="Text size">
+        {TEXT_SIZES.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="radio"
+            aria-checked={textSize === t.id}
+            className={`small ${textSize === t.id ? 'active' : ''}`}
+            onClick={() => updateSettings({ textSize: t.id })}
+          >
+            {t.label}
           </button>
         ))}
       </div>

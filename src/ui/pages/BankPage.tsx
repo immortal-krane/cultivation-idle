@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import type { EquipSlot, ItemCategory } from '../../data/types';
@@ -17,6 +17,10 @@ import { Num } from '../Num';
 import { weaponMismatch } from '../../engine/systems/weaponStyle';
 import { WeaponWarning } from './CombatPage';
 import { PageGlyph } from '../art/Art';
+import { itemSources, itemUses } from '../../engine/systems/codex';
+import { GOALS_MAX } from '../../engine/systems/presets';
+import { isUnlocked } from '../../engine/systems/tutorial';
+import { useGo } from '../go';
 
 const FILTERS: { id: 'all' | ItemCategory | 'equipment'; label: string }[] = [
   { id: 'all', label: 'All' },
@@ -159,6 +163,33 @@ export function BankPage() {
     .filter((id) => ITEMS[id].name.toLowerCase().includes(search.toLowerCase()))
     .sort(order[sort]);
 
+  // New here (the roadmap's new items marked): a kind you have not looked at in the ring before is
+  // marked until you select it or leave the page. Remembered per save on this device; a ring opened
+  // for the first time since this arrived marks nothing, rather than everything.
+  const seenKey = `ascendant-dao:seen-items:${game.storageKey}`;
+  const [seen, setSeen] = useState<Set<string>>(() => {
+    try {
+      const raw = localStorage.getItem(seenKey);
+      if (raw) return new Set(JSON.parse(raw) as string[]);
+    } catch {
+      // Unreadable or refused: nothing is new.
+    }
+    return new Set(groups.keys());
+  });
+  const markSeen = (ids: Iterable<string>) => {
+    const next = new Set([...seen, ...ids]);
+    setSeen(next);
+    try {
+      localStorage.setItem(seenKey, JSON.stringify([...next]));
+    } catch {
+      // Private windows refuse storage; the marks just come back next time.
+    }
+  };
+  // Leaving the page: everything in the ring has been seen.
+  const latest = useRef<() => void>(() => {});
+  latest.current = () => markSeen(groups.keys());
+  useEffect(() => () => latest.current(), []);
+
   // The selected slot, and the grade chosen within it: the best held unless another was picked.
   const held = selected ? (groups.get(selected) ?? []) : [];
   const selId = held.includes(grade ?? '') ? grade! : held[held.length - 1];
@@ -243,10 +274,12 @@ export function BankPage() {
                 onClick={() => {
                   setSelected(id);
                   setGrade(null);
+                  if (!seen.has(id)) markSeen([id]);
                 }}
                 title={label}
-                aria-label={label}
+                aria-label={`${label}${seen.has(id) ? '' : ', new'}`}
               >
+                {!seen.has(id) && <span className="bank-new" aria-hidden="true">New</span>}
                 <span className="bank-icon">{ITEMS[id].icon}</span>
                 {known && <span className="bank-known" aria-hidden="true">✓</span>}
                 {junk && <span className="bank-known" aria-hidden="true">🗑</span>}
@@ -368,6 +401,8 @@ export function BankPage() {
                   Sell at a market, under The World.{isJunk(s, sel.id) ? ' A market sells all your junk with one button, and a pedlar takes it from here for half.' : ''}
                 </span>
               </div>
+              <ItemOrigins id={sel.id} />
+              <TrackGoal id={sel.id} />
             </>
           )}
         </section>
@@ -468,6 +503,66 @@ function Comparison({ itemId }: { itemId: string }) {
       )}
       {cmp.joins && cmp.joins.pieces >= 2 && <span className="jade text-xs">{cmp.joins.pieces >= 3 ? 'Completes' : 'Starts'} the {cmp.joins.set.name} set ({cmp.joins.pieces} of 3).</span>}
       {cmp.breaks && <span className="warning-text text-xs">Takes a piece from the {cmp.breaks.set.name} set ({cmp.breaks.pieces} of 3 left).</span>}
+    </div>
+  );
+}
+
+/**
+ * Where an item comes from and what wants it (the complete codex and what-uses-this, in the ring
+ * where you are looking at it), each with a way straight there.
+ */
+function ItemOrigins({ id }: { id: string }) {
+  const s = useGame().state;
+  const go = useGo();
+  const from = itemSources(id);
+  const uses = itemUses(id);
+  const line = (key: string, text: string, page: string | null) => (
+    <span key={key} className="spread text-xs" style={{ gap: 6 }}>
+      <span className="muted">{text}</span>
+      {page && page !== 'bank' && isUnlocked(s, page) && (
+        <button className="small" onClick={() => go(page)}>
+          Go
+        </button>
+      )}
+    </span>
+  );
+  return (
+    <>
+      {from.length > 0 && (
+        <details>
+          <summary className="text-sm" style={{ cursor: 'pointer' }}>
+            Where it comes from ({from.length})
+          </summary>
+          <div className="col" style={{ gap: 2 }}>{from.map((x) => line(x.text, x.text, x.page))}</div>
+        </details>
+      )}
+      {uses.length > 0 && (
+        <details>
+          <summary className="text-sm" style={{ cursor: 'pointer' }}>
+            What uses it ({uses.length})
+          </summary>
+          <div className="col" style={{ gap: 2 }}>{uses.map((x) => line(x.text, x.text, x.page))}</div>
+        </details>
+      )}
+    </>
+  );
+}
+
+/** Keep this item in the sidebar as a goal: so many of it, with how far you have got. */
+function TrackGoal({ id }: { id: string }) {
+  const game = useGame();
+  const s = game.state;
+  const base = ITEMS[id]?.baseId ?? id;
+  const current = s.goals.find((g) => g.itemId === base);
+  const [qty, setQty] = useState(current?.qty ?? 100);
+  const full = !current && s.goals.length >= GOALS_MAX;
+  return (
+    <div className="row wrap">
+      <input type="number" min={1} aria-label="Goal: how many" value={qty} onChange={(e) => setQty(Number(e.target.value))} style={{ width: '7em' }} />
+      <button className="small" disabled={full || !(qty >= 1)} title={full ? `You track ${GOALS_MAX} goals already. Remove one from the sidebar first.` : undefined} onClick={() => game.addGoal(base, qty)}>
+        {current ? 'Change the goal' : 'Track as a goal'}
+      </button>
+      {full && <span className="faint text-xs">{GOALS_MAX} goals already tracked.</span>}
     </div>
   );
 }

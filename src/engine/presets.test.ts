@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest';
+import { Game } from './game';
+import { upgradeRaw } from './save';
+import { createInitialState } from './state';
+import { GEAR_SETS_MAX, GOALS_MAX, goalHave } from './systems/presets';
+
+// Gear and art sets, and goals (the roadmap's getting around the game; Max4 asked for presets).
+
+function game(): Game {
+  const g = new Game(createInitialState(7, 0), 'test');
+  g.createCharacter({ name: 'T', root: { grade: 'human', elements: [{ element: 'wood', purity: 50 }] }, physique: null, luck: 50, manual: 'azureWoodScripture', path: 'jian' });
+  return g;
+}
+
+describe('gear and art sets', () => {
+  it('keeps what you wear, and changes back into it', () => {
+    const g = game();
+    const s = g.state;
+    s.bank.wooden_sword = (s.bank.wooden_sword ?? 0) + 1;
+    s.bank.iron_sword = 1;
+    g.equip('iron_sword');
+    g.saveGearSet(0, 'Iron');
+    g.equip('wooden_sword');
+    g.saveGearSet(1, 'Peach');
+    expect(s.gearSets.map((x) => x.name)).toEqual(['Iron', 'Peach']);
+    const peach = s.bank.wooden_sword ?? 0;
+    g.wearGearSet(0);
+    expect(s.equipment.weapon).toBe('iron_sword');
+    expect(s.bank.wooden_sword).toBe(peach + 1);
+  });
+
+  it('says what a set asks for that you no longer have, and changes into the rest', () => {
+    const g = game();
+    const s = g.state;
+    s.bank.iron_sword = 1;
+    g.equip('iron_sword');
+    g.saveGearSet(0, 'Gone');
+    g.unequip('weapon');
+    delete s.bank.iron_sword;
+    g.wearGearSet(0);
+    expect(s.equipment.weapon).toBeNull();
+    expect(s.log.at(-1)?.text).toMatch(/Missing: Cold Iron Sword/);
+  });
+
+  it(`holds at most ${GEAR_SETS_MAX}`, () => {
+    const g = game();
+    for (let i = 0; i < GEAR_SETS_MAX + 2; i++) g.saveGearSet(g.state.gearSets.length, `S${i}`);
+    expect(g.state.gearSets).toHaveLength(GEAR_SETS_MAX);
+  });
+});
+
+describe('goals', () => {
+  it('counts every grade toward the goal, changes a goal rather than doubling it, and holds a few', () => {
+    const g = game();
+    const s = g.state;
+    g.addGoal('spirit_grass', 50);
+    g.addGoal('spirit_grass', 80);
+    expect(s.goals).toEqual([{ itemId: 'spirit_grass', qty: 80 }]);
+    s.bank.spirit_grass = 30;
+    expect(goalHave(s, 'spirit_grass')).toBe(30);
+    for (const id of ['dew_lotus', 'bloodvine', 'flame_lily', 'frost_orchid']) g.addGoal(id, 5);
+    expect(s.goals).toHaveLength(GOALS_MAX);
+    g.removeGoal(0);
+    expect(s.goals.some((x) => x.itemId === 'spirit_grass')).toBe(false);
+  });
+});
+
+describe('a save from before sets and goals', () => {
+  it('gains empty lists and keeps everything else', () => {
+    const g = game();
+    const raw = JSON.parse(JSON.stringify(g.state));
+    raw.version = 63;
+    delete raw.gearSets;
+    delete raw.goals;
+    const up = upgradeRaw(raw);
+    expect(up.gearSets).toEqual([]);
+    expect(up.goals).toEqual([]);
+    expect(up.player.name).toBe('T');
+  });
+});

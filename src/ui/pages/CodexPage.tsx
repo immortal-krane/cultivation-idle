@@ -10,7 +10,10 @@ import { BEAST_SPECIES } from '../../data/beasts';
 import { MONSTERS, PATHS, REGIONS, TECHNIQUE_LIST } from '../../data/combat';
 import { realmStageName } from '../../data/realms';
 import type { ItemCategory } from '../../data/types';
-import { CODEX_ITEMS, codexCompletion, knownTechniques } from '../../engine/systems/codex';
+import { CODEX_ITEMS, codexCompletion, itemSources, knownTechniques, type ItemSource } from '../../engine/systems/codex';
+import { ITEMS } from '../../data/items';
+import { isUnlocked } from '../../engine/systems/tutorial';
+import { useGo } from '../go';
 import { Bar, GradeTag, PageHeader } from '../components';
 import { fmtInt, pct } from '../format';
 import { useGame } from '../useGame';
@@ -102,37 +105,114 @@ function Unknown({ hint }: { hint?: string }) {
 function ItemsTab() {
   const game = useGame();
   const s = game.state;
+  const [query, setQuery] = useState('');
   const categories = [...new Set(CODEX_ITEMS.map((i) => i.category))];
+  // A search looks through what you have recorded, by name: an unknown item has no name to find.
+  const q = query.trim().toLowerCase();
+  const matches = q ? CODEX_ITEMS.filter((i) => s.codex.items[i.id] && i.name.toLowerCase().includes(q)) : [];
   return (
     <>
-      {categories.map((cat) => {
-        const items = CODEX_ITEMS.filter((i) => i.category === cat);
-        const found = items.filter((i) => s.codex.items[i.id]).length;
-        return (
-          <CodexSection key={cat} title={CATEGORY_NAMES[cat] ?? cat} found={found} total={items.length}>
-            {items.map((i) =>
-                s.codex.items[i.id] ? (
-                  <div key={i.id} className="card">
-                    <strong>
-                      {i.icon} {i.name}
-                    </strong>
-                    <span className="faint text-xs">{i.description}</span>
-                    <span className="faint text-xs">Obtained {fmtInt(s.codex.items[i.id])}×</span>
-                  </div>
-                ) : (
-              <Unknown key={i.id} />
-            ),
-          )}
-          </CodexSection>
-        );
-      })}
+      <input
+        type="search"
+        className="mb-3"
+        placeholder="Find something you have recorded…"
+        aria-label="Search the codex's items"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      {q ? (
+        <section className="panel col">
+          <span className="faint text-xs">
+            {matches.length === 0 ? 'Nothing you have recorded goes by that name.' : `${matches.length} found`}
+          </span>
+          <div className="grid">
+            {matches.slice(0, 60).map((i) => (
+              <ItemCard key={i.id} id={i.id} />
+            ))}
+          </div>
+        </section>
+      ) : (
+        categories.map((cat) => {
+          const items = CODEX_ITEMS.filter((i) => i.category === cat);
+          const found = items.filter((i) => s.codex.items[i.id]).length;
+          return (
+            <CodexSection key={cat} title={CATEGORY_NAMES[cat] ?? cat} found={found} total={items.length}>
+              {items.map((i) => (s.codex.items[i.id] ? <ItemCard key={i.id} id={i.id} /> : <Unknown key={i.id} hint={unknownHint(i.id)} />))}
+            </CodexSection>
+          );
+        })
+      )}
     </>
+  );
+}
+
+/** Where to look for an item not found yet: the kinds of place, never its name. */
+function unknownHint(id: string): string {
+  return [...new Set(itemSources(id).map((x) => x.hint))].slice(0, 2).join(' · ');
+}
+
+/** How many places a card names before folding the rest away. */
+const SOURCES_SHOWN = 3;
+
+/**
+ * A recorded item, and where it comes from (the roadmap's complete codex): every place the game
+ * hands it out, each with a way straight there when that page is open to you.
+ */
+function ItemCard({ id }: { id: string }) {
+  const s = useGame().state;
+  const i = ITEMS[id];
+  const sources = itemSources(id);
+  return (
+    <div className="card">
+      <strong>
+        {i.icon} {i.name}
+      </strong>
+      <span className="faint text-xs">{i.description}</span>
+      <span className="faint text-xs">Obtained {fmtInt(s.codex.items[id] ?? 0)}×</span>
+      {sources.length > 0 && (
+        <div className="col" style={{ gap: 2 }}>
+          {sources.slice(0, SOURCES_SHOWN).map((src) => (
+            <SourceLine key={src.text} src={src} />
+          ))}
+          {sources.length > SOURCES_SHOWN && (
+            <details>
+              <summary className="faint text-xs" style={{ cursor: 'pointer' }}>
+                {sources.length - SOURCES_SHOWN} more {sources.length - SOURCES_SHOWN === 1 ? 'place' : 'places'}
+              </summary>
+              <div className="col" style={{ gap: 2 }}>
+                {sources.slice(SOURCES_SHOWN).map((src) => (
+                  <SourceLine key={src.text} src={src} />
+                ))}
+              </div>
+            </details>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SourceLine({ src }: { src: ItemSource }) {
+  const s = useGame().state;
+  const go = useGo();
+  const open = src.page && isUnlocked(s, src.page);
+  return (
+    <span className="spread text-xs" style={{ gap: 6 }}>
+      <span className="muted">{src.text}</span>
+      {open && (
+        <button className="small" onClick={() => go(src.page!)}>
+          Go
+        </button>
+      )}
+    </span>
   );
 }
 
 function MonstersTab() {
   const game = useGame();
   const s = game.state;
+  const go = useGo();
+  const canHunt = isUnlocked(s, 'combat');
   return (
     <>
       {REGIONS.map((region) => (
@@ -158,6 +238,19 @@ function MonstersTab() {
                   <span className="faint text-xs">
                     {realmStageName(m.realm, m.stage)} · slain {fmtInt(kills)}×
                   </span>
+                  {/* What it drops: by name once you have had one, otherwise still a mystery. */}
+                  {(m.loot ?? []).length > 0 && (
+                    <span className="muted text-xs">
+                      Drops {[...new Set(m.loot.map((l) => ITEMS[l.itemId]?.baseId ?? l.itemId))].map((id) => (s.codex.items[id] ? ITEMS[id].name : '???')).join(', ')}
+                    </span>
+                  )}
+                  {canHunt && (
+                    <span className="row">
+                      <button className="small" onClick={() => go('combat')}>
+                        Hunt it
+                      </button>
+                    </span>
+                  )}
                 </div>
             );
           })}

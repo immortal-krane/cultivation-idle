@@ -1690,3 +1690,74 @@ details > summary { transition: color 0.15s; }
   left: 4px;
   font-size: 11px;
 }
+
+/* ── Hover cards (ui/HoverCard.tsx): help on game words and cards for items ──────────────────── */
+.hover-anchor { cursor: help; }
+/* A game word with help behind it: a dotted line under it, the way a glossary marks one. */
+.hover-anchor.term {
+  text-decoration: underline dotted var(--text-faint);
+  text-underline-offset: 3px;
+}
+.hover-anchor:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; border-radius: 2px; }
+.hover-card {
+  position: fixed;
+  z-index: 80;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: var(--space-2) var(--space-3);
+  background: var(--panel-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  color: var(--text);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  pointer-events: none;
+  display: grid;
+  gap: 4px;
+  text-align: left;
+}
+.hover-card .hc-title { font-weight: 600; color: var(--gold); }
+/* A kind of thing new to the ring (BankPage, seen-items). */
+.bank-new {
+  position: absolute;
+  left: 4px;
+  bottom: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+/* Goals you track (ui/Goals.tsx), under the sidebar's head. */
+.sidebar-goals { padding: 0 var(--space-3) var(--space-2); display: grid; gap: 6px; }
+.sidebar-goal { display: grid; gap: 2px; }
+.sidebar-goal .goal-remove { min-width: 0; padding: 0 6px; line-height: 1.4; }
+/* The Chronicle's filters (ui/ChronicleFilter.tsx): small tabs written on the parchment. */
+.log-filters { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 0 8px; }
+.log-filter {
+  min-width: 0;
+  padding: 1px 8px;
+  font-size: var(--text-xs);
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--ink-dim);
+  border-image: none;
+  border-radius: 10px;
+}
+.log-filter.active { background: var(--ink); color: var(--parchment); }
+/* Quick search (ui/QuickSearch.tsx). */
+.quick-results { gap: 2px; max-height: 50vh; overflow-y: auto; }
+.quick-hit {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  text-align: left;
+  border-image: none;
+  background: transparent;
+  border: 1px solid transparent;
+}
+.quick-hit.active,
+.quick-hit:hover { background: var(--panel-hover); border-color: var(--border-strong); }
+.quick-search-button { min-width: 0; padding: 2px 8px; }
+/* Which notifications (ui/NotifyField.tsx). */
+.alert-choices { border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-2) var(--space-3); display: grid; gap: 4px; margin: 0; }

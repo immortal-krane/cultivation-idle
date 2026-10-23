@@ -1,4 +1,5 @@
 import { DAY_REAL_SEC } from '../../data/time';
+import { Term } from '../Term';
 import { soulRate } from '../../engine/systems/soul';
 import { useState } from 'react';
 import { SECLUSION_TERMS, EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP, MOMENTS, type SeclusionFocus } from '../../data/seclusion';
@@ -141,7 +142,7 @@ function Choose() {
                 <span>{term.calmPerDay} turbulence a day</span>
                 {focus === 'heart' ? (
                   <>
-                    <span>Dao Heart</span>
+                    <span><Term k="daoHeart" /></span>
                     <span className="gold">
                       {Math.round(s.player.daoHeart)} to {Math.round(outlook.heart)}
                     </span>
@@ -216,7 +217,7 @@ function Sealed() {
           )}
           <span>Cultivation</span>
           <span className="jade">×{termMultiplier(term, s.seclusion.focus)}</span>
-          <span>Turbulence</span>
+          <span><Term k="turbulence" /></span>
           <span>{Math.round(s.circulation.turbulence)}</span>
           {!wall && s.seclusion.focus === 'insight' && (
             <>

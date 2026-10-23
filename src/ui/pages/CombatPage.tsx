@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { GearSets } from '../GearSets';
 import { wornTitle } from '../../data/titles';
 import { TitleTag } from '../TitleTag';
 import { MONSTERS, PATHS, REGIONS, regionFloor, TECHNIQUES } from '../../data/combat';
@@ -109,6 +110,7 @@ export function CombatPage() {
 
       <AutoHealSettings />
       <TalismanBelt />
+      <GearSets />
     </div>
   );
 }

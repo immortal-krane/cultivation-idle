@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { MONSTERS, PATHS } from './data/combat';
 import { DAOS } from './data/daos';
 import { DUNGEON_BY_ID } from './data/dungeons';
@@ -55,6 +55,11 @@ import { DailyFortune } from './ui/DailyFortune';
 import { MovedNotice } from './ui/MovedNotice';
 import { RaidWarning } from './ui/RaidWarning';
 import { useNotifyEvents } from './ui/useNotifyEvents';
+import { Goals } from './ui/Goals';
+import { PAGE_SHORTCUTS, typing } from './ui/shortcuts';
+import { ChronicleFilter } from './ui/ChronicleFilter';
+import { logShown } from './ui/chronicleFilters';
+import { useSettings } from './platform/settings';
 import { StoryWindow } from './ui/StoryWindow';
 import { currentBeat } from './engine/systems/story';
 import { usePlayStats } from './ui/usePlayStats';
@@ -120,9 +125,13 @@ function pageKey(p: Page): string {
   return p.id === 'skill' ? `skill:${p.skill}` : p.id;
 }
 
+// Fetched the first time it is opened, not with the game.
+const QuickSearch = lazy(() => import('./ui/QuickSearch').then((m) => ({ default: m.QuickSearch })));
+
 export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   const game = useGame();
   useNotifyEvents();
+  const settings = useSettings();
   usePlayStats();
   // For the browser checks only (the dev server and the accessibility build, as the walker is in
   // WalkMode): the game, to set a scene up, such as a storm overhead.
@@ -134,6 +143,27 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   const openGuide = useCallback((key: string) => setPage({ id: 'guide', open: key }), []);
   // Go to a page from anywhere (ui/go.ts): a sect mission, a missing material, the codex.
   const go = useCallback((key: string) => setPage(key.startsWith('skill:') ? { id: 'skill', skill: key.slice(6) as SkillId } : ({ id: key } as Page)), []);
+
+  // Quick search (Ctrl+K) and page shortcuts (Alt and a number): ui/QuickSearch.tsx, ui/shortcuts.ts.
+  const [searching, setSearching] = useState(false);
+  const unlockedRef = useRef(game.state);
+  unlockedRef.current = game.state;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearching((o) => !o);
+        return;
+      }
+      if (!e.altKey || e.ctrlKey || e.metaKey || typing(e)) return;
+      const hit = PAGE_SHORTCUTS.find((p) => p.key === e.key || `Digit${p.key}` === e.code);
+      if (!hit || !isUnlocked(unlockedRef.current, hit.page)) return;
+      e.preventDefault();
+      go(hit.page);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [go]);
 
   // Phone drawer and Chronicle sheet (only visible on narrow screens).
   const [navOpen, setNavOpen] = useState(false);
@@ -155,6 +185,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   if (!game.state.created) return <CharacterCreation />;
 
   const s = game.state;
+  const { logFilter } = settings;
   const stats = playerStats(s, game.mods());
   const action = s.action;
   /**
@@ -294,6 +325,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
           <span className="brand-sub">Path of Cultivation</span>
           <span className="brand-rule" aria-hidden="true" />
         </div>
+        <Goals />
 
         {/* Grouped by what the player is actually doing, not by when the feature was built.
             Cultivation is the daily loop; Fortune is what comes to you; the World is other people;
@@ -384,6 +416,9 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         <div className="topbar-power">
           <PowerTag power={duelPower(playerDuelStats(game)).power} mine={0} you />
         </div>
+        <button className="small quick-search-button" aria-label="Quick search (Ctrl+K)" title="Quick search (Ctrl+K)" onClick={() => setSearching(true)}>
+          🔍
+        </button>
         <div className="current">
           <span>{currentLabel}</span>
           {action && (
@@ -458,12 +493,29 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
             ✕
           </button>
         </div>
-        {[...s.log].reverse().slice(0, 80).map((e) => (
-          <div key={e.id} className={`log-entry ${e.kind}`}>
-            {e.text}
-          </div>
-        ))}
+        <ChronicleFilter />
+        {[...s.log]
+          .reverse()
+          .filter((e) => logShown(logFilter, e.kind))
+          .slice(0, 80)
+          .map((e) => (
+            <div key={e.id} className={`log-entry ${e.kind}`}>
+              {e.text}
+            </div>
+          ))}
       </aside>
+
+      {searching && (
+        <Suspense fallback={null}>
+          <QuickSearch
+            onGo={(key) => {
+              go(key);
+              setNavOpen(false);
+            }}
+            onClose={() => setSearching(false)}
+          />
+        </Suspense>
+      )}
 
       <button className="log-toggle" aria-label="Chronicle" onClick={() => setLogOpen((o) => !o)}>
         <span className="han" aria-hidden="true">

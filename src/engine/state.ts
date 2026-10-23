@@ -17,7 +17,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 63;
+export const SAVE_VERSION = 64;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -330,6 +330,20 @@ export interface Buff {
   kind: 'pill' | 'technique' | 'injury' | 'state';
   modifiers: Modifier[];
   remainingSec: number;
+}
+
+/** A set of gear and the belt of arts that goes with it, on one path, saved under a name. */
+export interface GearSet {
+  name: string;
+  path: PathId;
+  gear: Record<EquipSlot, string | null>;
+  belt: (string | null)[];
+}
+
+/** Something to gather: so many of an item, counted across every grade of it. */
+export interface Goal {
+  itemId: string;
+  qty: number;
 }
 
 /** A job in the work queue: make (or gather) this recipe so many times. */
@@ -1052,6 +1066,10 @@ export interface GameState {
   daoQueue: DaoId[];
   /** Work to do in turn on the professions' pages, first first (systems/skills.ts, CRAFT_QUEUE_MAX). */
   craftQueue: CraftJob[];
+  /** Named sets of gear and belt to change into at once (systems/presets.ts). */
+  gearSets: GearSet[];
+  /** Things you are working toward, shown in the sidebar (systems/presets.ts). */
+  goals: Goal[];
   /** The unique Dao chosen this life, fused from two Daos at level 9 (data/daos.ts). */
   uniqueDao: { id: string | null; level: number; percent: number; epiphany: boolean; confusionSec: number };
   opportunities: OpportunityState;
@@ -1246,6 +1264,8 @@ export function createInitialState(seed: number, now: number): GameState {
     daos: Object.fromEntries(ALL_DAO_ORDER.map((id) => [id, newDao()])) as Record<DaoId, DaoProgress>,
     daoQueue: [],
     craftQueue: [],
+    gearSets: [],
+    goals: [],
     opportunities: { inbox: [], nextUid: 1, record: {}, pending: [] },
     sect: { id: null, rank: 0, contribution: 0, totalContribution: 0, left: [], missions: [], nextMissionUid: 1, nextPostAt: 0, stipendMonth: 0, tournamentDate: '', innerWeek: -1, elderMonth: -1, pavilionFloor: 1 },
     rivals: Object.fromEntries(RIVALS.map((r) => [r.id, { relation: 0, wins: 0, losses: 0, setback: 0, lastDuelDay: -1, purse: -1, purseDay: 0, brokenUntilDay: -1 }])),

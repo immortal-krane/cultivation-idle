@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Term } from '../Term';
 import { GameIcon } from '../art/GameIcon';
 import { daoArt } from '../art/gameArt';
 import {
@@ -166,7 +167,7 @@ function DaoCard({ id }: { id: DaoId }) {
       <div className="row wrap" style={{ gap: 6 }}>
         <span className={`${d.level > 0 ? 'gold' : 'faint'} text-sm`}>{DAO_LEVEL_NAMES[d.level]}</span>
         {d.epiphany && <span className="tag gold">✨ Epiphany</span>}
-        {bottleneck && <span className="tag violet">Bottleneck</span>}
+        {bottleneck && <span className="tag violet"><Term k="bottleneck" /></span>}
         {realmBlock && <span className="tag warning-text">Realm-locked</span>}
         {d.confusionSec > 0 && <span className="tag danger-text">Confused, {duration(d.confusionSec)}</span>}
         {fed === id && (

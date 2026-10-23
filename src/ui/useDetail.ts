@@ -21,7 +21,7 @@ export function useDetail(): DetailLevel {
  * every dialog live outside `.app`, and those are some of the densest screens in the game.
  */
 export function useDetailAttribute(): void {
-  const { detail: level, reducedMotion, theme, accent } = useSettings();
+  const { detail: level, reducedMotion, theme, accent, textSize } = useSettings();
   useEffect(() => {
     document.documentElement.dataset.detail = detailId(level);
   }, [level]);
@@ -45,4 +45,8 @@ export function useDetailAttribute(): void {
     const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
     if (bg) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
   }, [theme, accent]);
+  useEffect(() => {
+    if (textSize === 'normal') delete document.documentElement.dataset.text;
+    else document.documentElement.dataset.text = textSize;
+  }, [textSize]);
 }

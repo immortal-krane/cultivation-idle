@@ -39,7 +39,8 @@ import { tickCast } from './systems/cast';
 import { reportTask, spar, takeTrial, tickMasterBond } from './systems/masterBond';
 import { attemptSoulTrial, mendSoul, nurtureBlocker, setBodyMethod, setSoulMethod, tickSoul } from './systems/soul';
 import { attemptTrial as attemptSupremeTrialStep, beltSupremeArt, type TrialResult } from './systems/supreme';
-import { eatUntilFull, equipItem, readManual, rememberGear, sellItem, setTalismanSlot, unequipSlot, useItem, wearPathGear } from './systems/inventory';
+import { eatUntilFull, equipItem, itemCount, readManual, rememberGear, sellItem, setTalismanSlot, unequipSlot, useItem, wearPathGear } from './systems/inventory';
+import { addGoal, deleteGearSet, gearSetMissing, removeGoal, saveGearSet } from './systems/presets';
 import type { FireMode } from '../data/crafting';
 import type { ToolKind } from '../data/types';
 import { equipTool, setFireMode, setQualityCap, unequipTool } from './systems/crafting';
@@ -1982,6 +1983,47 @@ export class Game implements GameContext {
     }
     p.loadout[slot] = techniqueId;
     p.loadouts[p.activePath] = [...p.loadout];
+    this.commit();
+  }
+
+  /** Keep the gear and belt you have on as a named set (systems/presets.ts). */
+  saveGearSet(index: number, name: string): void {
+    if (saveGearSet(this.state, index, name)) this.commit();
+  }
+
+  deleteGearSet(index: number): void {
+    deleteGearSet(this.state, index);
+    this.commit();
+  }
+
+  /**
+   * Change into a set: its path, then each piece of gear you still hold, then its arts. Anything it
+   * asks for that you no longer have is left as it is, and named, rather than failing the lot.
+   */
+  wearGearSet(index: number): void {
+    const set = this.state.gearSets[index];
+    if (!set) return;
+    const missing = gearSetMissing(this.state, index);
+    if (this.state.player.activePath !== set.path) this.setActivePath(set.path);
+    for (const slot of ['weapon', 'robe', 'treasure'] as const) {
+      const id = set.gear[slot];
+      if (id === this.state.equipment[slot]) continue;
+      if (!id) unequipSlot(this, slot);
+      else if (itemCount(this.state, id) > 0) equipItem(this, id);
+    }
+    rememberGear(this.state);
+    if (this.state.player.activePath === set.path) set.belt.forEach((id, i) => this.setLoadoutSlot(i, id && this.state.player.learnedTechniques.includes(id) ? id : null));
+    this.log(`You change into ${set.name}.${missing.length ? ` Missing: ${missing.join(', ')}.` : ''}`, missing.length ? 'warning' : 'info');
+    this.commit();
+  }
+
+  /** Track a goal: so many of an item, in the sidebar. */
+  addGoal(itemId: string, qty: number): void {
+    if (addGoal(this.state, itemId, qty)) this.commit();
+  }
+
+  removeGoal(index: number): void {
+    removeGoal(this.state, index);
     this.commit();
   }
 

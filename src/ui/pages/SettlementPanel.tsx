@@ -7,6 +7,7 @@ import { AmountSlider, ModifierList } from '../components';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
 import { PurseBar } from '../Purse';
+import { ItemName } from '../ItemTip';
 import { Num } from '../Num';
 import { useRecordSpend } from '../purseTally';
 import { ITEM_GROUPS, itemGroup } from '../itemGroups';
@@ -128,8 +129,8 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
           const own = itemCount(s, e.itemId);
           return (
             <div key={e.itemId} className="spread wrap stall-row">
-              <span title={item.description}>
-                {item.icon} {item.name}
+              <span>
+                {item.icon} <ItemName id={e.itemId} />
                 {e.local && <span className="jade text-xs"> · local</span>}
                 {own > 0 && <span className="faint text-xs"> (own <Num n={own} />)</span>}
               </span>
@@ -197,8 +198,8 @@ function SellList() {
         return (
           <div key={id} className="stall-row">
             <div className="spread wrap">
-              <span title={item.description}>
-                {item.icon} {item.name} <span className="faint text-xs">×{fmt(qty)}</span>
+              <span>
+                {item.icon} <ItemName id={id} /> <span className="faint text-xs">×{fmt(qty)}</span>
                 {isJunk(s, id) && <span className="faint text-xs"> · junk</span>}
                 {isLocked(s, id) && <span className="faint text-xs"> · 🔒 locked</span>}
               </span>

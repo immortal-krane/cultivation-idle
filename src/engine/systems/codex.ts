@@ -1,7 +1,19 @@
 import { BEAST_SPECIES } from '../../data/beasts';
-import { MONSTERS, TECHNIQUE_LIST } from '../../data/combat';
-import { ITEM_LIST } from '../../data/items';
+import { MONSTERS, REGIONS, TECHNIQUE_LIST } from '../../data/combat';
+import { LOT_POOL } from '../../data/auction';
+import { RUINED_OUTPUT } from '../../data/crafting';
+import { DUNGEONS } from '../../data/dungeons';
+import { ITEM_LIST, ITEMS } from '../../data/items';
+import { ALL_MAP_REGIONS } from '../../data/map';
+import { COMMON_TREASURY, SECTS } from '../../data/sects';
+import { sectGearShelf } from '../../data/sectGear';
+import { OPPORTUNITIES } from '../../data/opportunities';
+import { SECRET_REALMS } from '../../data/secretRealms';
+import { marketStock, SETTLEMENTS } from '../../data/settlements';
+import { SKILL_ACTIONS, SKILLS } from '../../data/skills';
+import { WORLD_BOSSES } from '../../data/worldBosses';
 import type { GameState } from '../state';
+import { regionName } from './place';
 
 // Cultivation Codex. See docs/SPEC.md (M7) §4.
 
@@ -23,4 +35,148 @@ export function codexCompletion(state: GameState) {
   const found = Object.values(parts).reduce((sum, p) => sum + p.found, 0);
   const total = Object.values(parts).reduce((sum, p) => sum + p.total, 0);
   return { ...parts, overall: total ? found / total : 0 };
+}
+
+// ── Where things come from (the roadmap's complete codex) ───────────────────────────────────────
+
+/**
+ * One place an item comes from: in words for a card, a shorter hint for one not found yet (where to
+ * look, not what it is), and the page that gets it for you, if any.
+ */
+export interface ItemSource {
+  text: string;
+  hint: string;
+  page: string | null;
+}
+
+const list = (names: string[], most = 3) =>
+  names.length <= most ? names.join(', ') : `${names.slice(0, most).join(', ')} and ${names.length - most} more`;
+
+function buildSources(): Record<string, ItemSource[]> {
+  const out: Record<string, ItemSource[]> = {};
+  const add = (itemId: string, src: ItemSource) => {
+    const base = ITEMS[itemId]?.baseId ?? itemId;
+    if (!ITEMS[base]) return;
+    (out[base] ??= []).push(src);
+  };
+
+  // Made or gathered, at a profession; a rare find along the way.
+  for (const a of Object.values(SKILL_ACTIONS)) {
+    const skill = SKILLS[a.skill];
+    const verb = skill.kind === 'gathering' ? 'Gathered' : 'Made';
+    for (const o of a.outputs) {
+      if (o.chance === undefined) add(o.itemId, { text: `${verb} in ${skill.name}: ${a.name}, level ${a.level}`, hint: `${verb} in ${skill.name}`, page: `skill:${a.skill}` });
+      else add(o.itemId, { text: `A rare find in ${skill.name}: ${a.name}`, hint: `A rare find in ${skill.name}`, page: `skill:${a.skill}` });
+    }
+  }
+
+  // Dropped by beasts, by the hunting region they roam.
+  for (const region of REGIONS) {
+    const byItem: Record<string, string[]> = {};
+    for (const id of region.monsters) for (const l of MONSTERS[id]?.loot ?? []) (byItem[l.itemId] ??= []).push(MONSTERS[id].name);
+    for (const [itemId, names] of Object.entries(byItem)) {
+      add(itemId, { text: `Dropped in ${region.name} by ${list([...new Set(names)])}`, hint: `Dropped by beasts in ${region.name}`, page: 'combat' });
+    }
+  }
+
+  // A dungeon's chest, or its first clear.
+  for (const d of DUNGEONS) {
+    for (const l of d.chest.loot) add(l.itemId, { text: `In the chest of the ${d.name}`, hint: 'In a dungeon’s chest', page: 'combat' });
+    for (const f of d.firstClear) add(f.itemId, { text: `For clearing the ${d.name} the first time`, hint: 'For clearing a dungeon', page: 'combat' });
+  }
+
+  // What the ground gives up while you gather in a region.
+  for (const r of ALL_MAP_REGIONS) {
+    for (const n of r.natives) add(n.itemId, { text: `Turns up while gathering in ${regionName(r.id)}`, hint: `Grows wild in ${regionName(r.id)}`, page: 'world' });
+  }
+
+  // Sold over a counter: which towns' markets, and which sects' treasuries.
+  const towns: Record<string, string[]> = {};
+  for (const t of SETTLEMENTS) for (const e of marketStock(t)) (towns[e.itemId] ??= []).push(t.name);
+  for (const [itemId, names] of Object.entries(towns)) {
+    const every = names.length === SETTLEMENTS.length;
+    add(itemId, { text: every ? 'Sold at every market' : `Sold at the market in ${list(names)}`, hint: 'Sold at a market', page: 'world' });
+  }
+  for (const e of COMMON_TREASURY) add(e.itemId, { text: 'In every sect’s treasury, for contribution', hint: 'In a sect’s treasury', page: 'sect' });
+  for (const sect of SECTS) {
+    for (const e of [...sect.treasury, ...sectGearShelf(sect.id)]) add(e.itemId, { text: `In the ${sect.name}’s treasury, for contribution`, hint: 'In a sect’s treasury', page: 'sect' });
+  }
+
+  // The world's events: secret realms opening, world bosses, chance encounters, the auction house.
+  for (const r of SECRET_REALMS) {
+    for (const x of [...r.herbs, ...r.treasures, ...r.guardianLoot, ...r.inheritance]) add(x.itemId, { text: `Found in the ${r.name}`, hint: 'Found in a secret realm', page: 'world' });
+  }
+  for (const b of WORLD_BOSSES) {
+    for (const x of [...b.silver, ...b.gold]) add(x.itemId, { text: `A share of the spoils from ${b.name}`, hint: 'From a world boss', page: 'world' });
+  }
+  for (const o of OPPORTUNITIES) {
+    // An encounter's rewards sit at any depth in its choices, so every itemId in it counts.
+    const ids = new Set<string>();
+    const walk = (v: unknown) => {
+      if (Array.isArray(v)) v.forEach(walk);
+      else if (v && typeof v === 'object') {
+        for (const [k, x] of Object.entries(v)) {
+          if (k === 'itemId' && typeof x === 'string') ids.add(x);
+          else walk(x);
+        }
+      }
+    };
+    walk(o.choices);
+    for (const id of ids) add(id, { text: `A chance encounter: ${o.title}`, hint: 'From a chance encounter', page: 'opportunities' });
+  }
+  for (const l of LOT_POOL) if (l.kind === 'item') add(l.id, { text: 'Now and then at the auction house', hint: 'At the auction house', page: 'world' });
+  add(RUINED_OUTPUT, { text: 'What a ruined batch of pills leaves in the furnace', hint: 'Left by a ruined batch', page: null });
+
+  // One line per place: a recipe listed twice, or two sects' identical shelves, read as one.
+  for (const id of Object.keys(out)) {
+    const seen = new Set<string>();
+    out[id] = out[id].filter((src) => !seen.has(src.text) && !!seen.add(src.text));
+  }
+  return out;
+}
+
+let sources: Record<string, ItemSource[]> | null = null;
+
+/** Where an item comes from, every place the game hands it out. Empty when nothing does. */
+export function itemSources(itemId: string): ItemSource[] {
+  sources ??= buildSources();
+  return sources[ITEMS[itemId]?.baseId ?? itemId] ?? [];
+}
+
+
+/** One thing an item is used for: in words, and the page where you would use it. */
+export interface ItemUse {
+  text: string;
+  page: string | null;
+}
+
+let uses: Record<string, ItemUse[]> | null = null;
+
+function buildUses(): Record<string, ItemUse[]> {
+  const out: Record<string, ItemUse[]> = {};
+  const add = (itemId: string, use: ItemUse) => {
+    const base = ITEMS[itemId]?.baseId ?? itemId;
+    if (!ITEMS[base]) return;
+    const list = (out[base] ??= []);
+    if (!list.some((u) => u.text === use.text)) list.push(use);
+  };
+  for (const a of Object.values(SKILL_ACTIONS)) {
+    for (const i of a.inputs) add(i.itemId, { text: `${SKILLS[a.skill].name}: ${a.name}, level ${a.level}`, page: `skill:${a.skill}` });
+  }
+  for (const item of ITEM_LIST) {
+    if (item.baseId) continue;
+    if (item.daoCatalyst) add(item.id, { text: 'Steadies a Dao’s breakthrough', page: 'dao' });
+    if (item.equip) add(item.id, { text: `Worn as your ${item.equip.slot}`, page: 'bank' });
+    if (item.teaches) add(item.id, { text: 'Read to learn what it teaches', page: 'bank' });
+  }
+  return out;
+}
+
+/**
+ * What an item is used for (the roadmap's what-uses-this): every recipe that takes it, and what it
+ * does in your hands. Empty when it is only worth selling.
+ */
+export function itemUses(itemId: string): ItemUse[] {
+  uses ??= buildUses();
+  return uses[ITEMS[itemId]?.baseId ?? itemId] ?? [];
 }

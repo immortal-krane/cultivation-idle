@@ -40,7 +40,8 @@ test.describe('the reference pages', () => {
 
   test('every Codex group says how much of it you have found', async ({ page }) => {
     await open(page, 'Codex');
-    const summaries = page.locator('#main details summary');
+    // The groups, not the 'more places' folds inside a recorded item's card.
+    const summaries = page.locator('#main details.venue > summary');
     const n = await summaries.count();
     expect(n).toBeGreaterThan(5);
     for (let i = 0; i < n; i++) {

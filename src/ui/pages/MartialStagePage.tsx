@@ -1,4 +1,5 @@
 import { RANK } from '../../data/palette';
+import { Term } from '../Term';
 import { wornTitle } from '../../data/titles';
 import { TitleTag } from '../TitleTag';
 import { useState } from 'react';
@@ -632,7 +633,7 @@ function TournamentModal() {
       })}
       {/* What the fight paid. A report whose reward is hidden is not a report. */}
       <div className="kv">
-        <span>Contribution</span>
+        <span><Term k="contribution" /></span>
         <span className="gold">+{r.contribution}</span>
         <span>Spirit stones</span>
         <span className="gold">+{fmt(r.stones)}</span>

@@ -40,6 +40,10 @@ export default defineConfig(({ mode }) => {
     },
     workbox: {
       globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+      // The game itself passed the default 2 MiB (2026-10-23, the getting-around features), and a
+      // file over the limit is silently left out of the offline copy: the installed game would not
+      // start without a connection. 3 MiB leaves room; the walking mode stays out (below).
+      maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
       // The walking mode (src/world3d) is its own download for those who walk, and precaching it
       // would fetch it in the background for everybody who installs the game. It is cached the
       // first time it is used instead, so it still works offline after that.

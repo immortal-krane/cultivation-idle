@@ -1,6 +1,16 @@
 import { useState } from 'react';
 import { notificationPermission, requestNotificationPermission } from '../platform/notify';
-import { updateSettings, useSettings } from '../platform/settings';
+import { alertWanted, updateSettings, useSettings, type AlertKind } from '../platform/settings';
+
+/** The kinds a player can switch on and off (the roadmap's alerts you choose). */
+const ALERTS: { id: AlertKind; label: string }[] = [
+  { id: 'breakthrough', label: 'Ready to break through' },
+  { id: 'seclusion', label: 'A seclusion ends' },
+  { id: 'defeat', label: 'Driven out of a fight' },
+  { id: 'secretRealm', label: 'A secret realm opens' },
+  { id: 'queue', label: 'The work queue finishes' },
+  { id: 'invasion', label: 'Invaders march on a town' },
+];
 
 /**
  * The switch for notifications (platform/notify.ts). Turning it on asks the browser, which only
@@ -38,6 +48,21 @@ export function NotifyField() {
         </span>
         <input type="checkbox" checked={on} onChange={(e) => void toggle(e.target.checked)} />
       </label>
+      {on && (
+        <fieldset className="alert-choices">
+          <legend className="faint text-xs">Which ones</legend>
+          {ALERTS.map((a) => (
+            <label key={a.id} className="row text-sm">
+              <input
+                type="checkbox"
+                checked={alertWanted(settings, a.id)}
+                onChange={(e) => updateSettings({ alerts: { ...settings.alerts, [a.id]: e.target.checked } })}
+              />
+              {a.label}
+            </label>
+          ))}
+        </fieldset>
+      )}
       {permission === 'denied' && (
         <div className="warning-text text-xs">Your browser has blocked notifications for this game. To allow them, change it in the browser’s settings for this site.</div>
       )}
