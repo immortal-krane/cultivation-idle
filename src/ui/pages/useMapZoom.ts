@@ -9,10 +9,9 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouse
 export const MAP_ZOOM_MAX = 4;
 /**
  * Once the whole map would be this many pixels wide, and is at least this far in, each region's
- * hunting grounds are named on it. Their tags are a fixed size while the towns' names grow with the
- * panel, so it takes both: room on the screen (a phone needs the third press of +) and the names
- * spread apart (a wide monitor still needs the second). Measured at every width from a phone to
- * 1920: any sooner, and tags met names.
+ * hunting grounds are named on it. Every name is sized to the map, so the zoom keeps them apart and
+ * the width keeps them readable: a phone needs to be further in than a wide monitor before a
+ * ground's small italic name is big enough to read.
  */
 export const MAP_DETAIL_PX = 1200;
 const MAP_DETAIL_ZOOM = 1.7;
@@ -135,6 +134,9 @@ export function useMapZoom() {
     zoomIn: () => zoomAt(1.5),
     zoomOut: () => zoomAt(1 / 1.5),
     reset: () => setView({ z: 1, ox: 0, oy: 0 }),
+    /** Look at a point of the map (a share of it, 0 to 1 across) from this far in. */
+    focus: useCallback((fx: number, fy: number, z: number) => setView(clamp(z, fx - 0.5 / z, fy - 0.5 / z)), []),
+    width,
     handlers: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp, onClickCapture },
   };
 }

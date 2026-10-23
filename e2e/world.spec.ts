@@ -75,54 +75,57 @@ test.describe('the world', () => {
     await expect(map.getByRole('button', { name: /Cloudrest Town.*you are here/ })).toBeVisible();
   });
 
-  test('no mark on the map covers another, at any width', async ({ page }) => {
-    // The towns' medallions and plaques and the sects' crests are sized with the map but have
-    // smallest sizes, and positions set by hand (PLACE_LAYOUT). When the pennants became crests, the
-    // crests touched their towns' medallions, and on a phone crests landed on names and names ran
-    // off the edge. Every width from a phone to a wide monitor, every pair of marks.
+  test('no name or mark on the map covers another, at any width', async ({ page }) => {
+    // Every name is lettered on the painting and sized to the map (2026-10-23, after the painted
+    // maps of the genre): the towns' seals and names, the sects' crests and names, the land's own
+    // names and the road up. Positions are set by hand (PLACE_LAYOUT, MAP_LANDMARKS), so one moved
+    // name can land on another. Every width from a phone to a wide monitor, the whole map in view.
+    // Without the zoom's slide, so the marks are measured where they come to rest.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await openWorld(page, saveIn('azureFoothills'));
     for (const width of [375, 640, 900, 1280, 1600, 1920]) {
       await page.setViewportSize({ width, height: 900 });
+      // A phone's map opens close in, on the player's town.
+      const whole = page.getByRole('button', { name: 'See the whole map' });
+      await expect(async () => {
+        if (await whole.count()) await whole.click();
+        await expect(page.locator('.wm-canvas')).toHaveAttribute('style', /scale\(1\)/, { timeout: 1000 });
+      }).toPass({ timeout: 10_000 });
       // Measured until the layout has settled at the new width (a fixed wait lost the race once,
       // under a full suite's load, and read marks still where the wider map had put them). A real
       // overlap does not settle away, so it still fails.
       const measure = () => page.evaluate(() => {
-        const owner = (e: Element) => e.closest('button')!.getAttribute('aria-label')!.split(',')[0];
-        const circles = [...document.querySelectorAll('.wm-crest-seal, .wm-emblem')].map((e) => {
-          const r = e.getBoundingClientRect();
-          // A medallion's studs stand a little proud of its edge.
-          return { who: `${owner(e)} ${e.classList.contains('wm-emblem') ? 'medallion' : 'crest'}`, town: owner(e), medallion: e.classList.contains('wm-emblem'), x: r.left + r.width / 2, y: r.top + r.height / 2, rad: r.width / 2 + (e.classList.contains('wm-emblem') ? r.width * 0.08 : 0) };
-        });
-        const plaques = [...document.querySelectorAll('.wm-label')].map((e) => ({ who: `${owner(e)} name`, town: owner(e), r: e.getBoundingClientRect() }));
+        const marks = [...document.querySelectorAll('.wm-emblem, .wm-label, .wm-crest-seal, .wm-sect-name, .wm-landmark, .wm-gate')].map((e) => ({
+          who: `${e.closest('.wm-town, .wm-sect')?.getAttribute('aria-label')?.split(',')[0] ?? e.textContent} (${e.className.split(' ')[0]})`,
+          // A town's seal and name, or a sect's crest and name, are one mark.
+          owner: e.closest('.wm-town, .wm-sect') ?? e,
+          r: e.getBoundingClientRect(),
+        }));
         const map = document.querySelector('.world-map')!.getBoundingClientRect();
         const clash: string[] = [];
-        for (let i = 0; i < circles.length; i++)
-          for (let j = i + 1; j < circles.length; j++) {
-            const a = circles[i], b = circles[j];
-            if (Math.hypot(a.x - b.x, a.y - b.y) < a.rad + b.rad) clash.push(`${a.who} / ${b.who}`);
+        for (let i = 0; i < marks.length; i++)
+          for (let j = i + 1; j < marks.length; j++) {
+            const a = marks[i], b = marks[j];
+            if (a.owner === b.owner) continue;
+            if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 1 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 1) clash.push(`${a.who} / ${b.who}`);
           }
-        for (const c of circles)
-          for (const p of plaques) {
-            if (c.medallion && c.town === p.town) continue; // a town's own name hangs from its medallion
-            const nx = Math.max(p.r.left, Math.min(c.x, p.r.right));
-            const ny = Math.max(p.r.top, Math.min(c.y, p.r.bottom));
-            if (Math.hypot(c.x - nx, c.y - ny) < c.rad - 0.5) clash.push(`${c.who} / ${p.who}`);
-          }
-        for (let i = 0; i < plaques.length; i++)
-          for (let j = i + 1; j < plaques.length; j++) {
-            const a = plaques[i].r, b = plaques[j].r;
-            if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) clash.push(`${plaques[i].who} / ${plaques[j].who}`);
-          }
-        const off = [
-          ...circles.filter((c) => c.x - c.rad < map.left || c.x + c.rad > map.right || c.y - c.rad < map.top || c.y + c.rad > map.bottom).map((c) => c.who),
-          ...plaques.filter((p) => p.r.left < map.left || p.r.right > map.right || p.r.bottom > map.bottom).map((p) => p.who),
-        ];
-        return { marks: circles.length + plaques.length, clash, off };
+        const off = marks.filter((m) => m.r.left < map.left || m.r.right > map.right || m.r.top < map.top || m.r.bottom > map.bottom).map((m) => m.who);
+        return { marks: marks.length, clash, off };
       });
-      await expect.poll(async () => (await measure()).marks, { message: 'the marks were not found, so this proves nothing' }).toBe(8 + 6 + 8);
+      // 8 towns and 6 sects (a seal and a name each), 11 names of the land, and the road up.
+      await expect.poll(async () => (await measure()).marks, { message: 'the marks were not found, so this proves nothing' }).toBe(8 * 2 + 6 * 2 + 11 + 1);
       await expect.poll(async () => (await measure()).clash, { message: `marks covering each other at ${width}px`, timeout: 3000 }).toEqual([]);
       await expect.poll(async () => (await measure()).off, { message: `marks off the edge of the map at ${width}px`, timeout: 3000 }).toEqual([]);
     }
+  });
+
+  test('on a phone the map opens close in, on where you stand', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await openWorld(page, saveIn('emberWastes'));
+    await expect(page.getByRole('button', { name: 'See the whole map' })).toBeVisible();
+    const map = await page.locator('.world-map').boundingBox();
+    const seal = await page.locator('.wm-place.here .wm-emblem').boundingBox();
+    expect(map && seal && seal.x > map.x && seal.x + seal.width < map.x + map.width).toBe(true);
   });
 
   test('your town opens in front of the map, with a tab for each of its venues', async ({ page }) => {

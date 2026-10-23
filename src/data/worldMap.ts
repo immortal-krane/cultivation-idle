@@ -96,11 +96,11 @@ export const GATE_TAG: { mortal: MapPoint; upper: MapPoint } = {
 export const GROUND_POS: Record<string, MapPoint> = {
   lowerTerraces: { x: 365, y: 230 },
   moonshadowRidge: { x: 240, y: 187 },
-  weepingHollow: { x: 225, y: 140 },
-  emptyArmoury: { x: 50, y: 110 },
-  wolfPass: { x: 420, y: 150 },
+  weepingHollow: { x: 205, y: 120 },
+  emptyArmoury: { x: 60, y: 195 },
+  wolfPass: { x: 390, y: 172 },
   wyrmShelf: { x: 590, y: 60 },
-  scorpionFlats: { x: 500, y: 365 },
+  scorpionFlats: { x: 450, y: 395 },
   salamanderVents: { x: 690, y: 300 },
   tideFlats: { x: 900, y: 290 },
   drowningReach: { x: 945, y: 160 },
@@ -108,9 +108,52 @@ export const GROUND_POS: Record<string, MapPoint> = {
   blackWater: { x: 150, y: 490 },
   revenantLines: { x: 300, y: 430 },
   generalsMound: { x: 420, y: 445 },
-  frogPools: { x: 530, y: 605 },
-  mothersNest: { x: 715, y: 600 },
+  frogPools: { x: 510, y: 628 },
+  mothersNest: { x: 725, y: 605 },
 };
+
+/**
+ * The land's own names, lettered on the painting (the owner's ask, 2026-10-23, after a genre map
+ * where every peak, lake and ruin is named): the great features always, the small ones once you
+ * look closer, and the lands whose regions are still to come by the names they will carry. Each
+ * sits on what it names, clear of the towns, crests and hunting grounds.
+ */
+export interface MapLandmark {
+  name: string;
+  x: number;
+  y: number;
+  /** 'major' a range or a sea; 'region' a land still to come; 'minor' something you look closer for. */
+  kind: 'major' | 'region' | 'minor';
+}
+
+export const MAP_LANDMARKS: MapLandmark[] = [
+  { name: 'Snowveil Range', x: 350, y: 33, kind: 'major' },
+  { name: 'The Weeping Peaks', x: 112, y: 28, kind: 'major' },
+  { name: 'The Azure Sea', x: 915, y: 335, kind: 'major' },
+
+  { name: 'Willowmere Plains', x: 100, y: 305, kind: 'region' },
+  { name: 'Red Dust Crossroads', x: 400, y: 307, kind: 'region' },
+  { name: 'Kunlun Highlands', x: 600, y: 170, kind: 'region' },
+  { name: 'Cloudpiercer Peaks', x: 745, y: 118, kind: 'region' },
+  { name: 'Mirage Sands', x: 625, y: 460, kind: 'region' },
+  { name: 'The Thousand Isles', x: 873, y: 385, kind: 'region' },
+  { name: 'Ghostlight Fens', x: 160, y: 533, kind: 'region' },
+  { name: 'The Southern Wilds', x: 805, y: 578, kind: 'region' },
+
+  { name: 'Twin Falls', x: 312, y: 190, kind: 'minor' },
+  { name: 'Willow Ferry', x: 220, y: 333, kind: 'minor' },
+  { name: 'Thousand Terraces', x: 120, y: 350, kind: 'minor' },
+  { name: 'Ram Pastures', x: 540, y: 215, kind: 'minor' },
+  { name: 'The Hollow Mine', x: 645, y: 240, kind: 'minor' },
+  { name: 'Needle Spires', x: 850, y: 53, kind: 'minor' },
+  { name: 'Lone Pine Cape', x: 862, y: 147, kind: 'minor' },
+  { name: 'Gate of Dunes', x: 555, y: 427, kind: 'minor' },
+  { name: 'Tomb Pillars', x: 520, y: 482, kind: 'minor' },
+  { name: 'Lantern Mere', x: 272, y: 575, kind: 'minor' },
+  { name: 'Mistfall Cliff', x: 275, y: 507, kind: 'minor' },
+  { name: 'Elder Banyans', x: 880, y: 495, kind: 'minor' },
+  { name: 'Turtle Isle', x: 745, y: 427, kind: 'minor' },
+];
 
 /** The default, for anything added later without a layout of its own. */
 export const SECT_OFFSET: MapPoint = { x: 26, y: -56 };

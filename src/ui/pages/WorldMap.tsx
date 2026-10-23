@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { daysText, REGION_MAP } from '../../data/map';
 import { UPPER_GATE, UPPER_LOOK, UPPER_MAP, UPPER_POS } from '../../data/upperMap';
 import { realmTitle } from '../../data/realms';
 import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
 import { SETTLEMENT_BY_REGION } from '../../data/settlements';
-import { GATE_TAG, GROUND_POS, MAP_HEIGHT, MAP_WIDTH, PLACE_LAYOUT, REGION_LOOK, REGION_POS, SECT_OFFSET } from '../../data/worldMap';
+import { GATE_TAG, GROUND_POS, MAP_HEIGHT, MAP_LANDMARKS, MAP_WIDTH, PLACE_LAYOUT, REGION_LOOK, REGION_POS, SECT_OFFSET } from '../../data/worldMap';
 import { currentRegionId, isTravelling, regionName, travelDaysLeft } from '../../engine/systems/map';
 import { upperMapArt, worldMapArt } from '../art/gameArt';
 import { SectEmblem } from '../art/SectEmblem';
@@ -43,6 +43,12 @@ import type { Opened } from './PlaceSheet';
  * `layer`: the mortal world, on its painting, or the Upper Lands (data/upperMap.ts), drawn in code
  * until they are painted. `onLayer` turns to the other map from the gate road that joins them.
  */
+/** How close the map must be before the land's small names are lettered on it. */
+const LANDMARK_ZOOM = 1.5;
+/** A map narrower than this opens this far in (WorldMap). */
+const PHONE_MAP_PX = 600;
+const PHONE_MAP_ZOOM = 2;
+
 export function WorldMap({
   onOpen,
   children,
@@ -71,6 +77,16 @@ export function WorldMap({
   const tag = upper ? GATE_TAG.upper : GATE_TAG.mortal;
 
   const zoom = useMapZoom();
+  // On a phone the whole map is a hand's width and its names are lettered to the painting, too
+  // small to read from there: it opens closer in, on where you stand (drag or pinch for the rest).
+  const opened = useRef(false);
+  const { focus, width } = zoom;
+  useEffect(() => {
+    if (opened.current || !width) return;
+    opened.current = true;
+    const here = POS[hereId];
+    if (width < PHONE_MAP_PX && here) focus(here.x / MAP_WIDTH, here.y / MAP_HEIGHT, PHONE_MAP_ZOOM);
+  }, [width, focus, POS, hereId]);
   // Close up, each region's hunting grounds are named where they lie on the painting (GROUND_POS).
   const detail = zoom.detail;
   const grounds = upper ? [] : HUNTING_GROUNDS.filter((g) => POS[g.regionId]);
@@ -93,13 +109,12 @@ export function WorldMap({
         aria-label={upper ? 'Map of the Upper Lands' : 'World map'}
         {...zoom.handlers}
       >
-        {/* Everything that lies on the land moves and scales together; the markers keep their size
-            (--inv), so a close look shows more of the land and the same readable names. */}
+        {/* Everything that lies on the land moves and scales together, the names with it: they are
+            lettered on the painting, so a close look shows the land and its names larger. */}
         <div
           className="wm-canvas"
           style={{
             transform: `translate(${-zoom.ox * zoom.z * 100}%, ${-zoom.oy * zoom.z * 100}%) scale(${zoom.z})`,
-            ['--inv' as string]: 1 / zoom.z,
           }}
         >
         <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} className="world-map-svg" aria-hidden="true" focusable="false">
@@ -198,6 +213,7 @@ export function WorldMap({
                   onClick={() => onOpen({ kind: 'sect', sect: sect.id, region: r.id })}
                 >
                   <SectCrest id={sect.id} />
+                  <span className="wm-sect-name">{sect.name}</span>
                 </button>
               )}
             </div>
@@ -213,6 +229,13 @@ export function WorldMap({
             {upper ? '⇩ The road down' : '⇧ The road up'}
           </button>
         )}
+        {/* The land's own names (data/worldMap.ts): the great ones always, the small ones closer. */}
+        {!upper &&
+          MAP_LANDMARKS.filter((l) => l.kind !== 'minor' || zoom.z >= LANDMARK_ZOOM).map((l) => (
+            <span key={l.name} className={`wm-landmark ${l.kind}`} style={{ left: `${(l.x / MAP_WIDTH) * 100}%`, top: `${(l.y / MAP_HEIGHT) * 100}%` }}>
+              {l.name}
+            </span>
+          ))}
         {detail &&
           grounds.map((g) => {
             const p = POS[g.regionId];
