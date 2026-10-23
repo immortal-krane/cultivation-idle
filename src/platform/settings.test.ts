@@ -22,6 +22,14 @@ describe('device settings', () => {
     expect(reconcile({ walking: false }).walking).toBe(false);
   });
 
+  it('keeps a theme and accent it knows, and falls back to the default for one it does not', () => {
+    expect(reconcile(null).theme).toBe('lacquer');
+    expect(reconcile(null).accent).toBe('theme');
+    expect(reconcile({ theme: 'indigo', accent: 'violet' })).toMatchObject({ theme: 'indigo', accent: 'violet' });
+    // A file from a later version, or edited by hand: never a theme the stylesheet has no rules for.
+    expect(reconcile({ theme: 'neon' as never, accent: 'pink' as never })).toMatchObject({ theme: 'lacquer', accent: 'theme' });
+  });
+
   it('starts a newcomer in the middle, and asks them', () => {
     const fresh = reconcile(null);
     expect(fresh.detail).toBe(2);

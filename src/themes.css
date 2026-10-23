@@ -1,0 +1,207 @@
+/*
+ * The themes a player can pick under Settings (src/data/themes.ts), and the accent colour on top.
+ *
+ * Players found the game had too many colours, and the answer was one palette. A theme is the same
+ * palette in another light: it changes the grounds, the edges and the text, and nothing that carries
+ * meaning (ranks, elements, danger, the parchment of the Chronicle stay as they are). Each one names
+ * its own accent, the colour of buttons, progress and good news; the accent setting can swap that on
+ * any theme. Every theme with every accent is checked against WCAG AA by `npm run contrast`.
+ *
+ * Each block also answers to a `data-theme-preview` / `data-accent-preview` element, so the swatches
+ * on the Settings page are drawn from these same values rather than a copy of them.
+ */
+
+/* The default look, for its swatch on the Settings page only: on the page itself it is index.css's
+   :root, and a swatch would otherwise borrow whichever theme is on. Keep in step with index.css. */
+[data-theme-preview='lacquer'] {
+  --bg: #0a0d0e;
+  --panel: #151b1c;
+  --border: #3b3527;
+  --border-strong: #86754a;
+  --text: #ece4d0;
+  --jade: #5cc7a4;
+}
+
+/* Moonlit Indigo: night-blue lacquer, silver-blue light. */
+:root[data-theme='indigo'],
+[data-theme-preview='indigo'] {
+  --bg: #090b12;
+  --bg-2: #0d1019;
+  --panel: #141826;
+  --panel-2: #1a1f30;
+  --panel-hover: #212839;
+  --border: #30364f;
+  --border-strong: #7e88ad;
+  --text: #e8eaf3;
+  --text-dim: #b8bdd0;
+  --text-faint: #a8aec3;
+  --jade: #8cbcec;
+  --jade-dim: #44709c;
+  --jade-button: #1f3a5c;
+}
+
+/* Cinnabar Hall: red-brown lacquer at lamp-light, gold. */
+:root[data-theme='cinnabar'],
+[data-theme-preview='cinnabar'] {
+  --bg: #0f0a09;
+  --bg-2: #140d0c;
+  --panel: #1d1311;
+  --panel-2: #251816;
+  --panel-hover: #2d1e1b;
+  --border: #4a3424;
+  --border-strong: #9c7c4c;
+  --text: #f1e3cf;
+  --text-dim: #c7b19b;
+  --text-faint: #b8a28b;
+  --jade: #e3c479;
+  --jade-dim: #8c7434;
+  --jade-button: #4d3a14;
+}
+
+/* High contrast: the darkest ground, the brightest text, edges you cannot miss. */
+:root[data-theme='contrast'],
+[data-theme-preview='contrast'] {
+  --bg: #050505;
+  --bg-2: #090909;
+  --panel: #0f0f0f;
+  --panel-2: #151515;
+  --panel-hover: #1d1d1d;
+  --border: #6e6040;
+  --border-strong: #cdaa5a;
+  --text: #ffffff;
+  --text-dim: #e8e2d4;
+  --text-faint: #d8d0bd;
+  --jade: #74e3bf;
+  --jade-dim: #3f9c80;
+  --jade-button: #17463a;
+}
+
+/* Jade Mist: a softer, lighter grey-green ground, still a dark theme. */
+:root[data-theme='mist'],
+[data-theme-preview='mist'] {
+  --bg: #141a19;
+  --bg-2: #171e1d;
+  --panel: #1c2524;
+  --panel-2: #212b2a;
+  --panel-hover: #263130;
+  --border: #4a4a3c;
+  --border-strong: #9c8c5e;
+  --text: #f0eadb;
+  --text-dim: #cfc8b6;
+  --text-faint: #c3bba8;
+  --jade: #6fd4b2;
+  --jade-dim: #3f9880;
+  --jade-button: #1d4a3b;
+}
+
+/* The accent, on any theme: after the themes, so it wins over a theme's own. */
+:root[data-accent='jade'],
+[data-accent-preview='jade'] {
+  --jade: #5cc7a4;
+  --jade-dim: #358a73;
+  --jade-button: #1d4a3b;
+}
+:root[data-accent='azure'],
+[data-accent-preview='azure'] {
+  --jade: #84b9ec;
+  --jade-dim: #4b7fb0;
+  --jade-button: #1f3a5c;
+}
+:root[data-accent='gold'],
+[data-accent-preview='gold'] {
+  --jade: #e3c479;
+  --jade-dim: #8c7434;
+  --jade-button: #4d3a14;
+}
+:root[data-accent='violet'],
+[data-accent-preview='violet'] {
+  --jade: #c6a6ff;
+  --jade-dim: #8a6ac8;
+  --jade-button: #3a2a62;
+}
+
+/*
+ * The washes. The panels' lacquer and the primary buttons' jade are paintings (art/ui), not
+ * colours, so a theme could change every token and leave them as they were. Each theme lays a wash
+ * over the painting and under the words instead: the brushwork stays, the colour turns. The wash is
+ * a layer below the panel's content in its own stacking context, so text is never tinted.
+ */
+:root[data-theme='indigo'] { --theme-wash: #2b3f86; --theme-blend: color; --theme-wash-strength: 0.55; }
+:root[data-theme='cinnabar'] { --theme-wash: #8e2c1d; --theme-blend: color; --theme-wash-strength: 0.5; }
+:root[data-theme='contrast'] { --theme-wash: #000000; --theme-blend: normal; --theme-wash-strength: 0.45; }
+:root[data-theme='mist'] { --theme-wash: #2a3633; --theme-blend: lighten; --theme-wash-strength: 0.85; }
+
+:root[data-theme] .panel,
+:root[data-theme] button.primary,
+:root[data-accent] button.primary {
+  position: relative;
+  isolation: isolate;
+}
+:root[data-theme] .panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--theme-wash);
+  mix-blend-mode: var(--theme-blend);
+  opacity: var(--theme-wash-strength);
+}
+/* The painted jade of a primary button, turned to the accent. */
+:root[data-theme] button.primary::before,
+:root[data-accent] button.primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--jade-button);
+  mix-blend-mode: color;
+  opacity: 0.85;
+}
+/* The sidebar's darkening over its ink mountains, in the theme's ground rather than the default's. */
+:root[data-theme] .sidebar {
+  background:
+    linear-gradient(color-mix(in srgb, var(--bg-2) 72%, transparent), color-mix(in srgb, var(--bg-2) 72%, transparent)),
+    var(--ui-ink-mountains, linear-gradient(transparent, transparent)) bottom / 100% auto no-repeat,
+    var(--bg-2);
+}
+
+/* A theme on the Settings page: its ground, a panel, a line of text and its accent. */
+.theme-swatch {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  min-width: 120px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-align: left;
+}
+.theme-swatch[aria-checked='true'] {
+  outline: 2px solid var(--gold-line);
+  outline-offset: 2px;
+}
+.theme-swatch .swatch-panel {
+  padding: var(--space-1) var(--space-2);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  font-size: var(--text-sm);
+}
+.theme-swatch .swatch-accent {
+  height: 6px;
+  background: var(--jade);
+  border-radius: 2px;
+}
+.accent-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--jade);
+  border: 2px solid var(--border-strong);
+  flex: none;
+}

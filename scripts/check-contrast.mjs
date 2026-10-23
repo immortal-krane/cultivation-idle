@@ -126,6 +126,49 @@ for (const [, name, hex] of inks) {
   }
 }
 
+// ── The themes, and the accent on each ──────────────────────────────────────────
+//
+// src/themes.css redefines the grounds, edges and text for each theme a player can pick, and the
+// accent on top of any of them. Every pair above, and every data colour, is checked again for every
+// theme with every accent: one that passes on the default and fails on Cinnabar is still a failure.
+const themesCss = readFileSync(fileURLToPath(new URL('../src/themes.css', import.meta.url)), 'utf8');
+const blocks = { theme: {}, accent: {} };
+for (const m of themesCss.matchAll(/:root\[data-(theme|accent)='([\w-]+)'\][^{]*\{([^}]*)\}/g)) {
+  // Merged, not replaced: a theme can be written in more than one block (its colours, its wash).
+  blocks[m[1]][m[2]] = { ...(blocks[m[1]][m[2]] ?? {}), ...Object.fromEntries([...m[3].matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{3,8});/g)].map((x) => [x[1], x[2]])) };
+}
+const themeIds = Object.keys(blocks.theme);
+const accentIds = Object.keys(blocks.accent);
+if (themeIds.length < 4 || accentIds.length < 4) {
+  rows.push(`FAIL  read only ${themeIds.length} themes and ${accentIds.length} accents from themes.css — the check would be looking at nothing`);
+  failed++;
+}
+let combos = 0;
+for (const theme of ['default', ...themeIds]) {
+  for (const accent of ['its own', ...accentIds]) {
+    const v = { ...vars, ...(blocks.theme[theme] ?? {}), ...(blocks.accent[accent] ?? {}) };
+    combos++;
+    for (const [fg, bgs, min] of CHECKS) {
+      for (const bg of bgs) {
+        if (!v[fg] || !v[bg]) continue;
+        const ratio = contrast(v[fg], v[bg]);
+        if (ratio < min) {
+          failed++;
+          rows.push(`FAIL  theme ${theme}, accent ${accent}: ${fg} on ${bg} ${ratio.toFixed(2)}:1 (min ${min})`);
+        }
+      }
+    }
+    for (const [hex, where] of dataColours) {
+      const worst = Math.min(...SURFACES.map((bg) => contrast(hex, v[bg])));
+      if (worst < 4.5) {
+        failed++;
+        rows.push(`FAIL  theme ${theme}, accent ${accent}: ${hex} worst surface ${worst.toFixed(2)}:1 (min 4.5)  ${where}`);
+      }
+    }
+  }
+}
+rows.push(`Checked ${combos} theme and accent combinations (${themeIds.join(', ')}; ${accentIds.join(', ')}).`);
+
 console.log(rows.join('\n'));
 console.log(`\n${dataColours.size} colour(s) defined in source:`);
 console.log(dataRows.sort().join('\n'));

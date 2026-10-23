@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { DetailLevel } from '../data/detail';
+import { isAccent, isTheme, type AccentId, type ThemeId } from '../data/themes';
 
 // Per-device presentation settings (audio & effects). Deliberately not part of the save. See docs/SPEC.md (M8) §5.
 
@@ -33,6 +34,10 @@ export interface DeviceSettings {
   shareStats: boolean;
   /** Set once the player has answered the question, either way. */
   statsAsked: boolean;
+  /** The look of the interface (data/themes.ts, src/themes.css). */
+  theme: ThemeId;
+  /** The highlight colour on top of it; 'theme' is the theme's own. */
+  accent: AccentId;
 }
 
 const KEY = 'ascendant-dao:settings:v1';
@@ -71,6 +76,8 @@ const DEFAULTS: DeviceSettings = {
   walking: true,
   shareStats: false,
   statsAsked: false,
+  theme: 'lacquer',
+  accent: 'theme',
 };
 
 /**
@@ -90,6 +97,9 @@ export function reconcile(saved: Partial<DeviceSettings> | null): DeviceSettings
   // to a value none of its rules match — which renders as the full interface, or, if a rule is
   // ever written the other way round, as a blank screen.
   if (merged.detail !== 1 && merged.detail !== 2 && merged.detail !== 3) merged.detail = 2;
+  // The same for a theme or accent this version does not know: the default, not an unstyled page.
+  if (!isTheme(merged.theme)) merged.theme = DEFAULTS.theme;
+  if (!isAccent(merged.accent)) merged.accent = DEFAULTS.accent;
   return merged;
 }
 

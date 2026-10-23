@@ -5,6 +5,7 @@ import { session } from './platform/session';
 import { Root } from './Root';
 import './fonts.css';
 import './index.css';
+import './themes.css';
 // Imported for its side effect: captures the browser's install prompt as early as possible.
 import './ui/pwa/InstallButton';
 import { registerUpdates } from './ui/pwa/updates';

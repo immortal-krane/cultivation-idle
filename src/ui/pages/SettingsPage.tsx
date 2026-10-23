@@ -18,6 +18,7 @@ import { unreadableExport } from '../../engine/save';
 import { PageGlyph } from '../art/Art';
 import { UNLOCKS } from '../../data/unlocks';
 import { DETAIL_OPTIONS } from '../../data/detail';
+import { ACCENTS, THEMES } from '../../data/themes';
 import { updateSettings, useSettings } from '../../platform/settings';
 
 function AccountSection() {
@@ -59,6 +60,58 @@ function AccountSection() {
           first.
         </div>
       )}
+    </section>
+  );
+}
+
+/**
+ * The theme and the accent (data/themes.ts, src/themes.css). Each choice is drawn in its own
+ * colours, so the player sees the theme before taking it rather than reading a name.
+ */
+function LookSection() {
+  const { theme, accent } = useSettings();
+  return (
+    <section className="panel col">
+      <h3>Look</h3>
+      <div className="faint text-xs">Saved on this device. Ranks, elements and warnings keep their colours on every theme.</div>
+      <div className="row wrap" role="radiogroup" aria-label="Theme">
+        {THEMES.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="radio"
+            aria-checked={theme === t.id}
+            className="theme-swatch"
+            data-theme-preview={t.id}
+            title={t.description}
+            onClick={() => updateSettings({ theme: t.id })}
+          >
+            <strong className="text-sm">{t.name}</strong>
+            <span className="swatch-panel">A page of the game</span>
+            <span className="swatch-accent" aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+      <span className="muted text-sm">{THEMES.find((t) => t.id === theme)?.description}</span>
+      <div className="col stack-1">
+        <span>Accent</span>
+        <div className="faint text-xs">The colour of buttons, progress and good news.</div>
+      </div>
+      <div className="row wrap" role="radiogroup" aria-label="Accent colour">
+        {ACCENTS.map((a) => (
+          <button
+            key={a.id}
+            type="button"
+            role="radio"
+            aria-checked={accent === a.id}
+            className={`small row ${accent === a.id ? 'active' : ''}`}
+            onClick={() => updateSettings({ accent: a.id })}
+          >
+            <span className="accent-dot" data-theme-preview={theme} data-accent-preview={a.id === 'theme' ? undefined : a.id} aria-hidden="true" />
+            {a.name}
+          </button>
+        ))}
+      </div>
     </section>
   );
 }
@@ -252,6 +305,7 @@ export function SettingsPage() {
       <div className="two-col">
         <div className="col stack-4">
           <AccountSection />
+          <LookSection />
           <AudioSection />
           <GuidanceSection />
           <CommunitySection />
