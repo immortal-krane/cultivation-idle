@@ -1761,3 +1761,196 @@ details > summary { transition: color 0.15s; }
 .quick-search-button { min-width: 0; padding: 2px 8px; }
 /* Which notifications (ui/NotifyField.tsx). */
 .alert-choices { border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-2) var(--space-3); display: grid; gap: 4px; margin: 0; }
+/* The update log in Settings. */
+.update-body { padding: 4px 0 8px 12px; }
+.update-items { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
+
+/* ── The imprint tree (ui/pages/ImprintTree.tsx) ─────────────────────────────────────────────
+   A round board of nodes on six branches round the soul, keystones at the branch ends and
+   confluences where branches meet, with the picked node read on the left: after the skill board
+   the owner showed. It zooms and drags like the world map (useMapZoom). Colours are the theme's. */
+.imprint-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 290px) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .imprint-layout { grid-template-columns: minmax(0, 1fr); }
+  .imprint-layout .imprint-detail { order: 2; }
+}
+.imprint-detail { gap: var(--space-2); }
+.imprint-legend { gap: 4px; }
+.imprint-wrap { position: relative; }
+.imprint-board {
+  position: relative;
+  /* Sized by its own shape, so nodes are measured against its shorter side (cqmin). */
+  container-type: size;
+  aspect-ratio: 3 / 2;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  touch-action: pan-y;
+  background:
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--gold-line) 20%, var(--bg-2)) 0%, var(--bg-2) 18%, var(--bg) 62%),
+    var(--bg);
+}
+/* The ink grain over the ground, as on the sidebar and the top bar. */
+.imprint-board::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ui-rice-paper, none) 0 0 / 256px 256px;
+  mix-blend-mode: soft-light;
+  opacity: 0.12;
+  pointer-events: none;
+}
+.imprint-board.zoomed { touch-action: none; cursor: grab; }
+/* A phone: a square board, so the round tree fills it rather than a strip of it. */
+@media (max-width: 700px) {
+  .imprint-board { aspect-ratio: 1; }
+}
+.imprint-canvas { position: absolute; inset: 0; transform-origin: 0 0; transition: transform 0.12s var(--ease-out); }
+.imprint-zoom { right: 8px; bottom: 8px; }
+.imprint-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The board's drawing is stretched to its shape; its lines keep their weight (non-scaling). */
+.imprint-ring { fill: none; stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 5; vector-effect: non-scaling-stroke; }
+.imprint-link { fill: none; stroke: var(--border); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.imprint-link.lit {
+  stroke: var(--gold-line);
+  stroke-width: 2.4;
+  /* Qi flowing outward along what you have engraved. */
+  stroke-dasharray: 10 7;
+  animation: imprint-flow 2.4s linear infinite;
+}
+.imprint-link.path { stroke: var(--jade); stroke-width: 2.8; }
+.imprint-link.faded { stroke: var(--panel-2); }
+@keyframes imprint-flow { to { stroke-dashoffset: -34; } }
+
+.imprint-soul {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 13cqmin;
+  height: 13cqmin;
+  min-width: 0;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--gold-line);
+  border-image: none;
+  background: radial-gradient(circle, var(--panel-2), var(--bg-2));
+  box-shadow: 0 0 0 5px var(--bg-2), 0 0 0 6px color-mix(in srgb, var(--gold-line) 55%, transparent), 0 0 28px color-mix(in srgb, var(--gold-line) 55%, transparent);
+}
+.imprint-soul .han { font-size: 6.5cqmin; color: var(--gold); line-height: 1; }
+.imprint-soul.picked { outline: 3px solid var(--jade); outline-offset: 7px; }
+.imprint-branch {
+  position: absolute;
+  translate: -50% -50%;
+  font-size: clamp(10px, 2.2cqmin, 15px);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.imprint-branch.faded { color: var(--text-faint); }
+/* On a phone the names would run off the board's edge; the buttons above it name the branches. */
+@container (max-width: 420px) {
+  .imprint-branch { display: none; }
+  .imprint-rank { font-size: 9px; bottom: -8px; padding: 0 3px; }
+}
+
+.imprint-node {
+  --size: clamp(20px, 6cqmin, 52px);
+  position: absolute;
+  translate: -50% -50%;
+  width: var(--size);
+  height: var(--size);
+  min-width: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  border-image: none;
+  background: var(--bg-2);
+  display: grid;
+  place-items: center;
+  transition: transform 0.15s var(--ease-out), box-shadow 0.15s;
+}
+.imprint-node .imprint-icon { font-size: calc(var(--size) * 0.48); line-height: 1; }
+.imprint-node.locked .imprint-icon { filter: grayscale(1) brightness(0.55); }
+.imprint-node.locked { border-color: var(--panel-2); }
+.imprint-node.dear { border: 2px dashed var(--border-strong); }
+.imprint-node.dear .imprint-icon { filter: grayscale(0.6) brightness(0.8); }
+.imprint-node.open { border-color: var(--border-strong); box-shadow: 0 0 10px color-mix(in srgb, var(--gold-line) 35%, transparent); }
+.imprint-node.owned { border-color: var(--jade); background: color-mix(in srgb, var(--jade) 18%, var(--bg-2)); box-shadow: 0 0 12px color-mix(in srgb, var(--jade) 40%, transparent); }
+.imprint-node.mastered { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 22%, var(--bg-2)); box-shadow: 0 0 16px color-mix(in srgb, var(--gold) 55%, transparent); }
+/* Birth perks are square-cornered, so the two kinds read apart at a glance. */
+.imprint-node.birth { border-radius: 28%; }
+/* A confluence, between two branches: a little larger, in a double ring. */
+.imprint-node.confluence { --size: clamp(23px, 7cqmin, 60px); border-style: double; border-width: 4px; }
+/* A keystone ends its branch: the largest node, ringed twice like a seal. */
+.imprint-node.keystone {
+  --size: clamp(28px, 9cqmin, 78px);
+  border-width: 3px;
+  outline: 2px solid color-mix(in srgb, var(--gold-line) 55%, transparent);
+  outline-offset: 3px;
+}
+.imprint-node.on-path:not(.picked) { box-shadow: 0 0 0 3px color-mix(in srgb, var(--jade) 55%, transparent); }
+.imprint-node.picked { outline: 3px solid var(--gold); outline-offset: 4px; z-index: 2; }
+.imprint-node.faded .imprint-icon { filter: grayscale(1) brightness(0.45); }
+.imprint-node.faded { border-color: var(--panel-2); box-shadow: none; }
+.imprint-node:hover:not(.picked) { transform: scale(1.08); }
+.imprint-rank {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+/* The name beside a node while it is pointed at or focused. */
+.imprint-hover {
+  position: absolute;
+  z-index: 3;
+  translate: -50% calc(-100% - 30px);
+  display: grid;
+  gap: 1px;
+  padding: 4px 8px;
+  background: var(--panel-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  pointer-events: none;
+  color: var(--text);
+}
+.imprint-key { gap: var(--space-3); }
+.key-dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 4px;
+  vertical-align: -1px;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+}
+.key-dot.square { border-radius: 3px; }
+.key-dot.keystone { width: 13px; height: 13px; outline: 1px solid var(--gold-line); outline-offset: 1px; }
+.key-dot.owned { border-color: var(--jade); background: color-mix(in srgb, var(--jade) 30%, transparent); }
+.key-dot.mastered { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 35%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  .imprint-node,
+  .imprint-canvas { transition: none; }
+  .imprint-link.lit { animation: none; }
+}
+:root[data-motion='reduced'] .imprint-link.lit { animation: none; }

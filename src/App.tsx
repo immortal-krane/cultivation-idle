@@ -56,6 +56,7 @@ import { MovedNotice } from './ui/MovedNotice';
 import { RaidWarning } from './ui/RaidWarning';
 import { useNotifyEvents } from './ui/useNotifyEvents';
 import { Goals } from './ui/Goals';
+import { updateUnread } from './ui/updatesSeen';
 import { PAGE_SHORTCUTS, typing } from './ui/shortcuts';
 import { ChronicleFilter } from './ui/ChronicleFilter';
 import { logShown } from './ui/chronicleFilters';
@@ -383,7 +384,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         ])}
 
         {group('Account', [
-          nav({ id: 'settings' }, <PageGlyph name="settings" />, 'Settings'),
+          nav({ id: 'settings' }, <PageGlyph name="settings" />, 'Settings', page.id !== 'settings' && updateUnread() ? DOT : undefined),
           nav({ id: 'guide' }, <PageGlyph name="almanac" />, 'Guide'),
           nav({ id: 'legal' }, <PageGlyph name="settings" />, 'Policies'),
         ])}

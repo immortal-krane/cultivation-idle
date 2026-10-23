@@ -1,24 +1,19 @@
 import { Fragment } from 'react';
-import { PERKS, perkCost, VOLUNTARY_REALM_REQ, type PerkKind } from '../../data/legacy';
+import { VOLUNTARY_REALM_REQ } from '../../data/legacy';
+import { ImprintTree } from './ImprintTree';
 import { realmStageName, realmTitle } from '../../data/realms';
 import {
   deathAge,
   effectiveLifespan,
   lifeImprintBreakdown,
   lifeImprints,
-  perkBuyCheck,
-  perkRank,
   voluntaryCheck,
 } from '../../engine/systems/legacy';
-import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
+import { Bar, ConfirmButton, PageHeader } from '../components';
 import { fmt } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
 
-const KIND_INFO: Record<PerkKind, { title: string; note: string }> = {
-  passive: { title: 'Soul Perks', note: 'Active immediately, in this life and every life after.' },
-  birth: { title: 'Birth Perks', note: 'Shape how you are born, they take effect at your next character creation.' },
-};
 
 export function LegacyPage() {
   const game = useGame();
@@ -127,46 +122,7 @@ export function LegacyPage() {
   );
 }
 
-export function PerkShop({ only }: { only?: PerkKind }) {
-  const game = useGame();
-  const s = game.state;
-  const kinds: PerkKind[] = only ? [only] : ['passive', 'birth'];
-
-  return (
-    <>
-      {kinds.map((kind) => (
-        <section key={kind} className="panel col mb-4">
-          <div className="spread wrap">
-            <h3>{KIND_INFO[kind].title}</h3>
-            <span className="gold">{fmt(s.legacy.imprints)} Dao Imprints</span>
-          </div>
-          <span className="faint text-sm">{KIND_INFO[kind].note}</span>
-          <div className="grid">
-            {PERKS.filter((perk) => perk.kind === kind).map((perk) => {
-              const rank = perkRank(s, perk.id);
-              const check = perkBuyCheck(s, perk.id);
-              const maxed = rank >= perk.maxRank;
-              return (
-                <div key={perk.id} className={`card ${rank > 0 ? 'active' : ''}`}>
-                  <div className="spread">
-                    <strong>
-                      {perk.icon} {perk.name}
-                    </strong>
-                    <span className="tag">
-                      {rank}/{perk.maxRank}
-                    </span>
-                  </div>
-                  <span className="faint text-sm">{perk.description}</span>
-                  {perk.perRank && rank > 0 && <ModifierList modifiers={perk.perRank.map((m) => ({ key: m.key, value: m.value * rank }))} />}
-                  <button className="small primary" disabled={!check.ok} onClick={() => game.buyPerk(perk.id)} title={check.reason}>
-                    {maxed ? 'Mastered' : `Engrave (${perkCost(perk, rank)} imprints)`}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      ))}
-    </>
-  );
+/** The imprint tree (ImprintTree.tsx), here, at rebirth and at character creation. */
+export function PerkShop() {
+  return <ImprintTree />;
 }

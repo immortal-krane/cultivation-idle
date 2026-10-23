@@ -7,6 +7,7 @@ import {
   PERKS,
   perkCost,
   REALM_IMPRINTS,
+  TREE_BY_PERK,
   VOLUNTARY_REALM_REQ,
 } from '../../data/legacy';
 import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmStageName, realmTitle, SOUL_STRENGTHS } from '../../data/realms';
@@ -218,6 +219,18 @@ export function perkBuyCheck(state: GameState, id: string): { ok: boolean; reaso
   if (!perk) return { ok: false, reason: 'Unknown perk', cost: null };
   const rank = perkRank(state, id);
   if (rank >= perk.maxRank) return { ok: false, reason: 'Mastered', cost: null };
+  // The imprint tree: a node grows from one nearer the soul, which must have a rank first. A rank
+  // already held stands, so a perk bought before the tree existed can still be raised.
+  const node = TREE_BY_PERK[id];
+  if (node && rank === 0 && node.from.length) {
+    const held = (p: string) => perkRank(state, p) > 0;
+    // A keystone wants every node it grows from; any other node, one of them.
+    const open = node.needs === 'all' ? node.from.every(held) : node.from.some(held);
+    if (!open) {
+      const missing = node.needs === 'all' ? node.from.filter((p) => !held(p)) : node.from;
+      return { ok: false, reason: `Engrave ${missing.map((p) => PERK_BY_ID[p]?.name ?? p).join(node.needs === 'all' ? ' and ' : ' or ')} first`, cost: null };
+    }
+  }
   const cost = perkCost(perk, rank);
   if (state.legacy.imprints < cost) return { ok: false, reason: 'Not enough Dao Imprints', cost };
   return { ok: true, cost };

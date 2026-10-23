@@ -108,7 +108,7 @@ export default defineConfig(({ mode }) => {
     base: itch ? './' : '/',
     // The build's own version number, so the About panel and any bug report agree on which
     // build is being played.
-    define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+    define: { __APP_VERSION__: JSON.stringify(pkg.version), __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
     // Generated art must stay as separate files. Vite inlines assets under 4 KB as base64 by
     // default, which would push the icons into the JS bundle at a third more weight and make them
     // blocking rather than lazily fetched.

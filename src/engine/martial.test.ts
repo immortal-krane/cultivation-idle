@@ -248,7 +248,10 @@ describe('what a life can carry into the next', () => {
     g.state.abode = { ...g.state.abode, location: 'dragonVein', rooms: { spiritVein: 5 } };
     g.endLife();
     expect(g.state.legacy.imprints).toBeGreaterThan(60);
-    g.buyPerk('soulBoundAbode');
+    // The abode is the end of the Life branch of the imprint tree: the way there first.
+    g.state.legacy.imprints += 100;
+    for (const id of ['longLife', 'inheritedWealth', 'pillTolerance', 'soulBoundAbode']) g.buyPerk(id);
+    expect(g.state.legacy.perks.soulBoundAbode).toBe(1);
     const after = g.state.legacy.imprints;
     g.reincarnate();
     expect(g.state.abode.location).toBe('dragonVein');

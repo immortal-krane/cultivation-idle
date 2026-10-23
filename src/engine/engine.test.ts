@@ -1575,8 +1575,9 @@ describe('lifespan, reincarnation & legacy', () => {
     const s = game.state;
     s.legacy.imprints = 100;
     const cultBefore = game.mods().cultivationPct;
-    for (const id of ['skillRetention', 'rememberedManuals', 'inheritedWealth', 'cultivationMemory']) game.buyPerk(id);
-    expect(s.legacy.imprints).toBe(100 - 10 - 30 - 3 - 6);
+    // In the imprint tree's order: each grows from the one before it on its branch.
+    for (const id of ['cultivationMemory', 'craftMemory', 'skillRetention', 'longLife', 'inheritedWealth', 'rememberedManuals']) game.buyPerk(id);
+    expect(s.legacy.imprints).toBe(100 - 6 - 5 - 10 - 8 - 3 - 30);
     expect(game.mods().cultivationPct).toBeCloseTo(cultBefore + 5);
 
     const extraManual = Object.keys(MANUALS).find((id) => !s.player.learnedManuals.includes(id))!;

@@ -8,7 +8,7 @@ import { DAILY_TASK_COUNT } from '../data/daily';
 import { ALL_DAO_ORDER, DAO_CATEGORIES, DAO_LEVEL_NAMES, DAOS, daosIn, GREAT_DAO_REALM, masteryBonusPct, MAX_DAO_LEVEL, ownDaoRequirement } from '../data/daos';
 import { DUNGEONS } from '../data/dungeons';
 import { GU_LIST } from '../data/gu';
-import { PERKS } from '../data/legacy';
+import { PERKS, TREE_BRANCHES } from '../data/legacy';
 import { MAX_DISCIPLES, TAKE_DISCIPLE_REALM } from '../data/lineage';
 import { REGION_MAP } from '../data/map';
 import { UPPER_MAP, UPPER_OPENS } from '../data/upperMap';
@@ -1088,6 +1088,15 @@ export function LegacyGuide() {
           When a life ends, by old age or by choice, it pays Dao Imprints for how far it climbed (in full only beyond the
           furthest an earlier life reached) and for its grades, gates and Daos. Imprints buy perks that last into every life
           after.
+        </p>
+        <p>
+          <strong>The Imprint Tree.</strong> The perks grow on {TREE_BRANCHES.length} branches round your soul:{' '}
+          {TREE_BRANCHES.map((b) => b.name).join(', ')}. Start beside the soul and grow outward: a perk opens once one beside it,
+          nearer the soul, has a rank. Each branch ends in a keystone, the largest node, which wants the whole branch beneath
+          it; where two branches meet, a confluence opens from either. Round nodes are soul perks, at work now and in every
+          life after; square ones are birth perks, which shape your next birth. Pick a node to light the way to it and on from
+          it, pick the soul for everything your perks add up to, and zoom or drag the board as you would the world map. Ranks
+          you held before the tree are kept.
         </p>
         <Scroll label="Perks">
           <table>

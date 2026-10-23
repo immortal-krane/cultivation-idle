@@ -48,7 +48,151 @@ export const PERKS: PerkDef[] = [
   { id: 'daoMemory', name: 'Dao Memory', icon: '☯️', kind: 'passive', maxRank: 5, baseCost: 6, growth: 1.4, perRank: [{ key: 'insightPct', value: 5 }], description: 'Truths once grasped are easier to grasp again.' },
   { id: 'longLife', name: 'Long Life', icon: '🐢', kind: 'passive', maxRank: 5, baseCost: 8, growth: 1.5, perRank: [{ key: 'lifespanFlat', value: 15 }], description: 'A vigorous soul lingers longer in its body.' },
   { id: 'heavensFavor', name: 'Heaven’s Favour', icon: '🌟', kind: 'passive', maxRank: 3, baseCost: 12, growth: 1.8, perRank: [{ key: 'opportunityChancePct', value: 10 }], description: 'Fortune finds those it has found before.' },
+  // The imprint tree's own (the owner's skill tree, 2026-10-23): more to spend imprints on, each a
+  // small, lasting edge, deeper in the tree the dearer. Players asked for sinks for their imprints.
+  { id: 'steadyBase', name: 'Steady Base', icon: '🪨', kind: 'passive', maxRank: 5, baseCost: 10, growth: 1.5, perRank: [{ key: 'breakthroughChance', value: 1 }], description: 'A soul that has broken through before knows where the wall is thinnest.' },
+  { id: 'deepDantian', name: 'Deep Dantian', icon: '🌊', kind: 'passive', maxRank: 5, baseCost: 14, growth: 1.5, perRank: [{ key: 'maxQiPct', value: 4 }], description: 'The sea of qi remembers how wide it once was.' },
+  { id: 'calmQi', name: 'Calm Qi', icon: '🍃', kind: 'passive', maxRank: 3, baseCost: 12, growth: 1.6, perRank: [{ key: 'turbulenceDecayPct', value: 10 }], description: 'Unsettled qi settles faster in a soul that has been still before.' },
+  { id: 'purityRemembered', name: 'Purity Remembered', icon: '💎', kind: 'passive', maxRank: 5, baseCost: 22, growth: 1.5, perRank: [{ key: 'purityCapFlat', value: 1 }], description: 'Qi refined clean in one life is refined a little cleaner in the next.' },
+  { id: 'unshakenBase', name: 'Unshaken Base', icon: '🗻', kind: 'passive', maxRank: 3, baseCost: 20, growth: 1.6, perRank: [{ key: 'stabilityPct', value: 5 }], description: 'The foundation holds, as it held before.' },
+  { id: 'heartOfDao', name: 'Heart of the Dao', icon: '🪷', kind: 'passive', maxRank: 3, baseCost: 12, growth: 1.6, perRank: [{ key: 'heartDemonResist', value: 5 }], description: 'Demons that were faced once are smaller the second time.' },
+  { id: 'acupointEcho', name: 'Acupoint Echo', icon: '✨', kind: 'passive', maxRank: 4, baseCost: 14, growth: 1.5, perRank: [{ key: 'acupointChancePct', value: 5 }], description: 'Meridians opened before open more willingly.' },
+  { id: 'tribulationMemory', name: 'Lightning Remembered', icon: '⚡', kind: 'passive', maxRank: 4, baseCost: 24, growth: 1.5, perRank: [{ key: 'tribulationResistPct', value: 5 }], description: 'A soul that has stood under heaven’s lightning flinches less.' },
+  { id: 'bodyMemory', name: 'Body Remembered', icon: '🫀', kind: 'passive', maxRank: 5, baseCost: 8, growth: 1.45, perRank: [{ key: 'maxHpPct', value: 4 }], description: 'Flesh that was tempered once takes the shape again.' },
+  { id: 'warriorMemory', name: 'Warrior’s Echo', icon: '⚔️', kind: 'passive', maxRank: 5, baseCost: 10, growth: 1.45, perRank: [{ key: 'attackPct', value: 3 }], description: 'The hand remembers every blow it struck.' },
+  { id: 'pathMemory', name: 'The Path Remembered', icon: '🥋', kind: 'passive', maxRank: 4, baseCost: 14, growth: 1.5, perRank: [{ key: 'pathXpPct', value: 5 }], description: 'A path walked before is quicker to walk again.' },
+  { id: 'temperedSoul', name: 'Tempered Soul', icon: '🔥', kind: 'passive', maxRank: 4, baseCost: 18, growth: 1.5, perRank: [{ key: 'temperingPct', value: 5 }], description: 'Tempering goes deeper in a body that has burned before.' },
+  { id: 'gathererSoul', name: 'Gatherer’s Eye', icon: '🌿', kind: 'passive', maxRank: 5, baseCost: 8, growth: 1.45, perRank: [{ key: 'gatherYieldPct', value: 4 }], description: 'You know where the best herbs grow before you look.' },
+  { id: 'artisanHands', name: 'Artisan’s Hands', icon: '🏺', kind: 'passive', maxRank: 5, baseCost: 16, growth: 1.5, perRank: [{ key: 'craftQualityFlat', value: 1 }], description: 'The furnace and the anvil answer to hands they have known.' },
+  { id: 'swiftHands', name: 'Swift Hands', icon: '🪶', kind: 'passive', maxRank: 5, baseCost: 14, growth: 1.5, perRank: [{ key: 'skillSpeedPct', value: 3 }], description: 'Work done a thousand times is done a little faster.' },
+  { id: 'lootMemory', name: 'Treasure Sense', icon: '🎁', kind: 'passive', maxRank: 4, baseCost: 16, growth: 1.55, perRank: [{ key: 'lootChancePct', value: 5 }], description: 'You feel where the good things fall.' },
+  // The confluences, where two branches meet (an interconnected network, the owner's ask after
+  // ChatGPT's advice): each opens from the outer node of either branch beside it.
+  { id: 'qiAndTruth', name: 'Qi and Truth', icon: '🌀', kind: 'passive', maxRank: 3, baseCost: 30, growth: 1.6, perRank: [{ key: 'qiRegenPct', value: 5 }], description: 'Where cultivation meets the Dao, qi returns faster.' },
+  { id: 'mindOverFlesh', name: 'Mind over Flesh', icon: '🧠', kind: 'passive', maxRank: 3, baseCost: 30, growth: 1.6, perRank: [{ key: 'soulDefensePct', value: 5 }], description: 'A body ruled by a clear mind is harder to reach.' },
+  { id: 'forgedBody', name: 'Forged Body', icon: '🛡️', kind: 'passive', maxRank: 3, baseCost: 30, growth: 1.6, perRank: [{ key: 'physiquePct', value: 4 }], description: 'The smith’s patience, turned on the body.' },
+  { id: 'luckyHands', name: 'Lucky Hands', icon: '🤲', kind: 'passive', maxRank: 3, baseCost: 30, growth: 1.6, perRank: [{ key: 'preserveChancePct', value: 3 }], description: 'Now and then the furnace gives the ingredients back.' },
+  { id: 'gentleFate', name: 'Gentle Fate', icon: '🌙', kind: 'passive', maxRank: 3, baseCost: 30, growth: 1.6, perRank: [{ key: 'hpRegenPct', value: 5 }], description: 'Fortune is kind to the long-lived, and wounds close sooner.' },
+  { id: 'patientFields', name: 'Patient Fields', icon: '🌾', kind: 'passive', maxRank: 3, baseCost: 30, growth: 1.6, perRank: [{ key: 'farmingYieldPct', value: 5 }], description: 'A cultivator with years to spare grows a better harvest.' },
+  // The keystones, one at the end of each branch: dear, single-rank, and only for a branch
+  // walked to its end (every node it grows from).
+  { id: 'heartOfFurnace', name: 'Heart of the Furnace', icon: '🔆', kind: 'passive', maxRank: 1, baseCost: 260, growth: 1, perRank: [{ key: 'cultivationPct', value: 15 }, { key: 'breakthroughChance', value: 3 }], description: 'The whole of the Cultivation branch, burning as one.' },
+  { id: 'enlightenedSoul', name: 'Enlightened Soul', icon: '🕉️', kind: 'passive', maxRank: 1, baseCost: 240, growth: 1, perRank: [{ key: 'insightPct', value: 15 }], description: 'Truth seen so many times it no longer needs looking for.' },
+  { id: 'indomitableFrame', name: 'Indomitable Frame', icon: '🏯', kind: 'passive', maxRank: 1, baseCost: 240, growth: 1, perRank: [{ key: 'maxHpPct', value: 10 }, { key: 'attackPct', value: 5 }], description: 'A body that has fallen in a hundred lives and stood up in every one.' },
+  { id: 'grandmasterLegacy', name: 'Grandmaster’s Legacy', icon: '🎖️', kind: 'passive', maxRank: 1, baseCost: 220, growth: 1, perRank: [{ key: 'skillXpPct', value: 10 }, { key: 'craftQualityFlat', value: 3 }], description: 'Every craft you ever mastered, remembered at once.' },
+  { id: 'childOfHeaven', name: 'Child of Heaven', icon: '☀️', kind: 'passive', maxRank: 1, baseCost: 240, growth: 1, perRank: [{ key: 'luckFlat', value: 5 }, { key: 'lootChancePct', value: 5 }], description: 'Heaven has noticed you, and for once it is pleased.' },
+  { id: 'ageless', name: 'Ageless', icon: '⏳', kind: 'passive', maxRank: 1, baseCost: 220, growth: 1, perRank: [{ key: 'lifespanFlat', value: 50 }], description: 'Time takes a little less from a soul this old.' },
+  { id: 'pillTolerance', name: 'Seasoned Meridians', icon: '🧪', kind: 'passive', maxRank: 4, baseCost: 10, growth: 1.5, perRank: [{ key: 'toxicityThreshold', value: 5 }], description: 'A body that has taken many pills takes a few more.' },
 ];
+
+/**
+ * The imprint tree (Legacy page): six branches round the soul, like the Nioh skill board the owner
+ * showed. A node sits at a ring (1 next to the soul, outward from there) on its branch, nudged left
+ * or right (`side`) where a branch splits. It can be engraved once a node it grows from has a rank;
+ * a branch's first node grows from the soul itself. Ranks bought before the tree existed stand,
+ * whatever their place in it.
+ */
+export interface TreeBranch {
+  id: string;
+  name: string;
+  /** Where it points, in degrees: 0 is to the right, -90 is up. */
+  angle: number;
+}
+
+export const TREE_BRANCHES: TreeBranch[] = [
+  { id: 'cultivation', name: 'Cultivation', angle: -90 },
+  { id: 'dao', name: 'Dao', angle: -30 },
+  { id: 'body', name: 'Body', angle: 30 },
+  { id: 'craft', name: 'Crafts', angle: 90 },
+  { id: 'fortune', name: 'Fortune', angle: 150 },
+  { id: 'life', name: 'Life', angle: 210 },
+];
+
+export interface TreeNode {
+  perk: string;
+  branch: string;
+  ring: number;
+  /** -1 left, 0 on the branch's line, 1 right, as you look outward. */
+  side: -1 | 0 | 1;
+  /** The nodes it grows from; none means the soul. */
+  from: string[];
+  /** 'all': every node it grows from needs a rank (a keystone), not just one. */
+  needs?: 'all';
+  /** A keystone ends a branch; a confluence joins two. Drawn larger, and framed. */
+  tier?: 'keystone' | 'confluence';
+  /** Set for a node between two branches: where it points, in degrees. */
+  angle?: number;
+}
+
+export const TREE: TreeNode[] = [
+  { perk: 'cultivationMemory', branch: 'cultivation', ring: 1, side: 0, from: [] },
+  { perk: 'steadyBase', branch: 'cultivation', ring: 2, side: 0, from: ['cultivationMemory'] },
+  { perk: 'deepDantian', branch: 'cultivation', ring: 3, side: -1, from: ['steadyBase'] },
+  { perk: 'calmQi', branch: 'cultivation', ring: 3, side: 1, from: ['steadyBase'] },
+  { perk: 'purityRemembered', branch: 'cultivation', ring: 4, side: -1, from: ['deepDantian'] },
+  { perk: 'unshakenBase', branch: 'cultivation', ring: 4, side: 1, from: ['calmQi'] },
+
+  { perk: 'daoMemory', branch: 'dao', ring: 1, side: 0, from: [] },
+  { perk: 'heartOfDao', branch: 'dao', ring: 2, side: 0, from: ['daoMemory'] },
+  { perk: 'acupointEcho', branch: 'dao', ring: 3, side: 0, from: ['heartOfDao'] },
+  { perk: 'tribulationMemory', branch: 'dao', ring: 4, side: 0, from: ['acupointEcho'] },
+
+  { perk: 'bodyMemory', branch: 'body', ring: 1, side: 0, from: [] },
+  { perk: 'warriorMemory', branch: 'body', ring: 2, side: 0, from: ['bodyMemory'] },
+  { perk: 'rememberedTechniques', branch: 'body', ring: 3, side: -1, from: ['warriorMemory'] },
+  { perk: 'pathMemory', branch: 'body', ring: 3, side: 1, from: ['warriorMemory'] },
+  { perk: 'temperedSoul', branch: 'body', ring: 4, side: 1, from: ['pathMemory'] },
+
+  { perk: 'craftMemory', branch: 'craft', ring: 1, side: 0, from: [] },
+  { perk: 'skillRetention', branch: 'craft', ring: 2, side: 0, from: ['craftMemory'] },
+  { perk: 'gathererSoul', branch: 'craft', ring: 3, side: -1, from: ['skillRetention'] },
+  { perk: 'artisanHands', branch: 'craft', ring: 3, side: 1, from: ['skillRetention'] },
+  { perk: 'swiftHands', branch: 'craft', ring: 4, side: 0, from: ['gathererSoul', 'artisanHands'] },
+
+  { perk: 'innateLuck', branch: 'fortune', ring: 1, side: 0, from: [] },
+  { perk: 'rootRerolls', branch: 'fortune', ring: 2, side: 0, from: ['innateLuck'] },
+  { perk: 'rootPurity', branch: 'fortune', ring: 3, side: -1, from: ['rootRerolls'] },
+  { perk: 'physiqueChance', branch: 'fortune', ring: 3, side: 1, from: ['rootRerolls'] },
+  { perk: 'heavensFavor', branch: 'fortune', ring: 4, side: 1, from: ['physiqueChance'] },
+  { perk: 'lootMemory', branch: 'fortune', ring: 4, side: -1, from: ['rootPurity'] },
+
+  { perk: 'longLife', branch: 'life', ring: 1, side: 0, from: [] },
+  { perk: 'inheritedWealth', branch: 'life', ring: 2, side: 0, from: ['longLife'] },
+  { perk: 'rememberedManuals', branch: 'life', ring: 3, side: -1, from: ['inheritedWealth'] },
+  { perk: 'pillTolerance', branch: 'life', ring: 3, side: 1, from: ['inheritedWealth'] },
+  { perk: 'soulBoundAbode', branch: 'life', ring: 4, side: 0, from: ['rememberedManuals', 'pillTolerance'] },
+
+  // The keystones, at the end of each branch.
+  { perk: 'heartOfFurnace', branch: 'cultivation', ring: 5, side: 0, from: ['purityRemembered', 'unshakenBase'], needs: 'all', tier: 'keystone' },
+  { perk: 'enlightenedSoul', branch: 'dao', ring: 5, side: 0, from: ['tribulationMemory'], needs: 'all', tier: 'keystone' },
+  { perk: 'indomitableFrame', branch: 'body', ring: 5, side: 0, from: ['rememberedTechniques', 'temperedSoul'], needs: 'all', tier: 'keystone' },
+  { perk: 'grandmasterLegacy', branch: 'craft', ring: 5, side: 0, from: ['swiftHands'], needs: 'all', tier: 'keystone' },
+  { perk: 'childOfHeaven', branch: 'fortune', ring: 5, side: 0, from: ['heavensFavor', 'lootMemory'], needs: 'all', tier: 'keystone' },
+  { perk: 'ageless', branch: 'life', ring: 5, side: 0, from: ['soulBoundAbode'], needs: 'all', tier: 'keystone' },
+
+  // The confluences, between two branches: from the outer node of either.
+  { perk: 'qiAndTruth', branch: 'cultivation', ring: 4.6, side: 0, angle: -60, from: ['unshakenBase', 'tribulationMemory'], tier: 'confluence' },
+  { perk: 'mindOverFlesh', branch: 'dao', ring: 4.6, side: 0, angle: 0, from: ['tribulationMemory', 'rememberedTechniques'], tier: 'confluence' },
+  { perk: 'forgedBody', branch: 'body', ring: 4.6, side: 0, angle: 60, from: ['temperedSoul', 'swiftHands'], tier: 'confluence' },
+  { perk: 'luckyHands', branch: 'craft', ring: 4.6, side: 0, angle: 120, from: ['swiftHands', 'lootMemory'], tier: 'confluence' },
+  { perk: 'gentleFate', branch: 'fortune', ring: 4.6, side: 0, angle: 180, from: ['heavensFavor', 'soulBoundAbode'], tier: 'confluence' },
+  { perk: 'patientFields', branch: 'life', ring: 4.6, side: 0, angle: 240, from: ['soulBoundAbode', 'purityRemembered'], tier: 'confluence' },
+];
+
+export const TREE_BY_PERK: Record<string, TreeNode> = Object.fromEntries(TREE.map((n) => [n.perk, n]));
+
+/** How far out a ring is, as a share of the board's width (5.4, a little round from the keystone, is where a branch is named). */
+export const treeRadius = (ring: number) => 0.05 + ring * 0.072;
+
+/** Where a node sits, as a share of the board (0 to 1 each way, the soul at the middle). */
+export function treePosition(node: TreeNode): { x: number; y: number } {
+  const branch = TREE_BRANCHES.find((b) => b.id === node.branch)!;
+  // A split spreads less the farther out it is, so the two arms stay beside their branch.
+  const deg = node.angle ?? branch.angle + (node.side * 26) / Math.sqrt(node.ring);
+  const angle = (deg * Math.PI) / 180;
+  const r = treeRadius(node.ring);
+  return { x: 0.5 + Math.cos(angle) * r, y: 0.5 + Math.sin(angle) * r };
+}
 
 export const PERK_BY_ID: Record<string, PerkDef> = Object.fromEntries(PERKS.map((p) => [p.id, p]));
 

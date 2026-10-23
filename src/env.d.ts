@@ -12,3 +12,5 @@ interface ImportMeta {
 
 /** The package version, baked in at build time by vite.config.ts. */
 declare const __APP_VERSION__: string;
+/** The day this build was made (vite.config.ts), shown beside the version in Settings. */
+declare const __BUILD_DATE__: string;
