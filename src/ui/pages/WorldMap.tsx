@@ -220,13 +220,21 @@ export function WorldMap({
           );
         })}
         {gate && onLayer && (
+          // Lettered like a place: a seal on the road's end and its name, with where it leads.
           <button
             type="button"
-            className="small wm-gate"
+            className={`wm-gate ${upper ? 'down' : 'up'}`}
             style={{ left: `${(tag.x / MAP_WIDTH) * 100}%`, top: `${(tag.y / MAP_HEIGHT) * 100}%` }}
+            aria-label={upper ? 'The road down, to the Mortal Lands' : 'The road up, to the Upper Lands'}
             onClick={() => onLayer(upper ? 'mortal' : 'upper')}
           >
-            {upper ? '⇩ The road down' : '⇧ The road up'}
+            <span className="wm-gate-seal" aria-hidden="true">
+              <PlaceGlyph kind={upper ? 'down' : 'up'} />
+            </span>
+            <span className="wm-gate-label" aria-hidden="true">
+              <span className="wm-name">{upper ? 'The Road Down' : 'The Road Up'}</span>
+              <span className="wm-region">{upper ? 'to the Mortal Lands' : 'to the Upper Lands'}</span>
+            </span>
           </button>
         )}
         {/* The land's own names (data/worldMap.ts): the great ones always, the small ones closer. */}
@@ -293,7 +301,7 @@ export function WorldMap({
  * gateway for a town, a hut for a village, a peak where nobody lives. The size of the settlement
  * reads before its name does, the way it does on a painted map.
  */
-function PlaceGlyph({ kind }: { kind: 'city' | 'town' | 'village' | 'wild' }) {
+function PlaceGlyph({ kind }: { kind: 'city' | 'town' | 'village' | 'wild' | 'up' | 'down' }) {
   return (
     <svg viewBox="0 0 32 32" className={`wm-glyph ${kind}`}>
       {kind === 'city' && (
@@ -319,6 +327,13 @@ function PlaceGlyph({ kind }: { kind: 'city' | 'town' | 'village' | 'wild' }) {
           <path d="M16 7 L4 17 H28 Z" />
           <rect x="8" y="17" width="16" height="10" />
           <rect x="14" y="21" width="4" height="6" className="door" />
+        </>
+      )}
+      {/* The road between the lands: steps, and which way they climb. */}
+      {(kind === 'up' || kind === 'down') && (
+        <>
+          <path d="M4 28 H10 V23 H15 V18 H20 V13 H28 V28 Z" />
+          <path d={kind === 'up' ? 'M5 15 L10.5 7 L16 15 Z' : 'M5 7 L10.5 15 L16 7 Z'} />
         </>
       )}
       {kind === 'wild' && (

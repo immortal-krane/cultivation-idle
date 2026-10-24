@@ -131,24 +131,24 @@
 }
 
 /* The gate road's end at the foot of the map: the way onto the other map. */
+/* Lettered like a town, on a seal of the heavens' silver: it is a way somewhere, not a place. */
 .wm-gate {
-  position: absolute;
-  translate: -50% -50%;
+  --pin: 2.2cqw;
+  --metal: #a9c8d8;
+  --metal-hi: #e6f3fa;
+  translate: -50% calc(var(--pin) / -2);
   z-index: 2;
-  white-space: nowrap;
+  gap: 0.15cqw;
 }
-/* Sized to the map like everything on it, so zooming in does not swell it over the land. */
-.world-map .wm-gate {
-  min-height: 0;
-  padding: 0.35cqw 1cqw;
-  font-size: 1.4cqw;
-}
+.wm-gate-label { display: flex; flex-direction: column; align-items: center; line-height: 1.1; white-space: nowrap; }
+.wm-gate .wm-name { font-size: 1.6cqw; color: #e9f3f7; }
 /* Placed with translate, not transform: a pressed button shrinks with transform (index.css),
    which would replace the placing and throw the mark sideways under the finger. */
 /* Everything pressable on the map grows with the zoom, so a phone's finger-sized smallest button
    (layout.css) would grow with it and lay each name's press over its neighbours'. */
 .wm-town,
 .wm-sect,
+.wm-gate,
 .wm-ground { min-height: 0; }
 
 .wm-road.walking {
@@ -162,7 +162,8 @@
 }
 
 .wm-town,
-.wm-sect {
+.wm-sect,
+.wm-gate {
   position: absolute;
   padding: 0;
   background: none;
@@ -192,7 +193,8 @@
 .wm-town.tier-city { --pin: 2.8cqw; --metal: #e6c35a; --metal-hi: #fff0b0; }
 .wm-town.tier-village { --pin: 1.9cqw; --metal: #b98a55; --metal-hi: #e9c9a0; }
 .wm-town.wild { --pin: 1.9cqw; --metal: #9aa39c; --metal-hi: #d9dcd6; }
-.wm-emblem {
+.wm-emblem,
+.wm-gate-seal {
   position: relative;
   display: grid;
   place-items: center;
@@ -318,11 +320,16 @@
   .wm-town:hover .wm-emblem,
   .wm-town:focus-visible .wm-emblem { transform: scale(1.15); filter: brightness(1.2); }
   .wm-town:hover .wm-name { color: #fff3c8; }
+  .wm-gate:hover .wm-gate-seal,
+  .wm-gate:focus-visible .wm-gate-seal { transform: scale(1.15); filter: brightness(1.2); }
+  .wm-gate:hover .wm-name { color: #ffffff; }
   .wm-sect:hover { filter: drop-shadow(0 0.3cqw 0.6cqw rgba(0, 0, 0, 0.8)) brightness(1.15); }
 }
 .wm-town:focus-visible,
-.wm-sect:focus-visible { outline: none; }
-.wm-town:focus-visible .wm-label { outline: 2px solid var(--jade); outline-offset: 2px; }
+.wm-sect:focus-visible,
+.wm-gate:focus-visible { outline: none; }
+.wm-town:focus-visible .wm-label,
+.wm-gate:focus-visible .wm-gate-label { outline: 2px solid var(--jade); outline-offset: 2px; }
 .wm-sect:focus-visible .wm-crest-seal { outline: 2px solid var(--jade); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {

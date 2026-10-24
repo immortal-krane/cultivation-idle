@@ -85,9 +85,10 @@ function FindMaster() {
         const blocked = masterBlocker(s, m.id);
         return (
           <section key={m.id} className={`card${blocked ? ' locked' : ''}`}>
-            <div className="spread">
+            {/* The name, and beneath it who they are: side by side, both wrapped in a narrow card. */}
+            <div>
               <strong>{m.name}</strong>
-              <span className="muted text-sm">{m.title}</span>
+              <div className="muted text-sm"><em>{m.title}</em></div>
             </div>
             <span className="muted text-sm">{m.description}</span>
             <ModifierList modifiers={m.modifiers} />
@@ -127,9 +128,9 @@ function HasMaster({ onMessage }: { onMessage: (m: string) => void }) {
   return (
     <div className="two-col">
       <section className="panel col">
-        <div className="spread">
+        <div>
           <h3>{m.name}</h3>
-          <span className="muted text-sm">{m.title}</span>
+          <div className="muted text-sm"><em>{m.title}</em></div>
         </div>
         <span className="muted text-sm">{m.description}</span>
         <ModifierList modifiers={m.modifiers} />

@@ -57,10 +57,11 @@ export function AbodePage() {
                   {l.icon} {l.name}
                 </strong>
                 <span className="faint text-xs">{l.description}</span>
-                <div className="spread faint text-xs">
-                  <span>Qi ×{l.qiDensity}</span>
-                  <span>Rooms Lv {l.roomCap}</span>
-                  <span>{realmTitle(l.realmReq)}</span>
+                {/* Each fact whole, wrapping as a unit: squeezed three abreast, each broke in two. */}
+                <div className="spread wrap faint text-xs">
+                  <span className="nowrap">Qi ×{l.qiDensity}</span>
+                  <span className="nowrap">Rooms Lv {l.roomCap}</span>
+                  <span className="nowrap">{realmTitle(l.realmReq)}</span>
                 </div>
                 <button className="small primary" disabled={!check.ok} onClick={() => game.relocateAbode(l.id)} title={check.reason}>
                   Move here (💠 {fmt(l.cost)})

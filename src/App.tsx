@@ -410,12 +410,15 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
           <Bar ariaLabel="Qi" kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtBar(s.player.qi)} / ${fmtBar(stats.maxQi)}`} tall />
         </div>
         <TimeWidget />
-        <div className="gold" title={`Spirit stones: ${Math.floor(s.spiritStones).toLocaleString()}`}>
-          💠 {fmt(s.spiritStones)}
-        </div>
-        {/* Your combat power (engine/systems/power.ts): the number rivals and monsters are held against. */}
-        <div className="topbar-power">
-          <PowerTag power={duelPower(playerDuelStats(game)).power} mine={0} you />
+        {/* Held together, so a phone never wraps the stones onto one row and the power onto the next. */}
+        <div className="topbar-wallet">
+          <div className="gold" title={`Spirit stones: ${Math.floor(s.spiritStones).toLocaleString()}`}>
+            💠 {fmt(s.spiritStones)}
+          </div>
+          {/* Your combat power (engine/systems/power.ts): the number rivals and monsters are held against. */}
+          <div className="topbar-power">
+            <PowerTag power={duelPower(playerDuelStats(game)).power} mine={0} you />
+          </div>
         </div>
         <button className="small quick-search-button" aria-label="Quick search (Ctrl+K)" title="Quick search (Ctrl+K)" onClick={() => setSearching(true)}>
           🔍

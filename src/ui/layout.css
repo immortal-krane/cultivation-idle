@@ -424,7 +424,7 @@
   .topbar .who { min-width: 0; flex: 1 1 calc(100% - 60px); }
   .topbar .who > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* Spirit stones and the clock share their own row so the name keeps its width. */
-  .topbar > .gold, .topbar > .topbar-power { order: 4; }
+  .topbar > .topbar-wallet { order: 4; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
   .topbar .time-widget { order: 4; margin-left: auto; }
   .topbar .vitals { order: 5; flex-basis: 100%; max-width: none; }
   .topbar .current { order: 6; flex-basis: 100%; margin-left: 0; justify-content: space-between; font-size: 13px; }
@@ -1762,6 +1762,8 @@ details > summary { transition: color 0.15s; }
 .quick-hit.active,
 .quick-hit:hover { background: var(--panel-hover); border-color: var(--border-strong); }
 .quick-search-button { min-width: 0; padding: 2px 8px; }
+/* On a wide screen the stones and the power are items of the bar like the rest. */
+.topbar-wallet { display: contents; }
 /* Which notifications (ui/NotifyField.tsx). */
 .alert-choices { border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-2) var(--space-3); display: grid; gap: 4px; margin: 0; }
 /* The update log in Settings. */
@@ -1853,7 +1855,7 @@ details > summary { transition: color 0.15s; }
 .imprint-branch {
   position: absolute;
   translate: -50% -50%;
-  font-size: clamp(10px, 2.2cqmin, 15px);
+  font-size: clamp(11px, 2.4cqmin, 16px);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-dim);
@@ -1864,7 +1866,7 @@ details > summary { transition: color 0.15s; }
 /* On a phone the names would run off the board's edge; the buttons above it name the branches. */
 @container (max-width: 420px) {
   .imprint-branch { display: none; }
-  .imprint-rank { font-size: 9px; bottom: -8px; padding: 0 3px; }
+  .imprint-rank { font-size: 10px; bottom: -8px; padding: 0 3px; }
 }
 
 .imprint-node {
@@ -1916,7 +1918,7 @@ details > summary { transition: color 0.15s; }
   border-radius: 8px;
   background: var(--bg);
   border: 1px solid var(--border-strong);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--text);
   white-space: nowrap;
