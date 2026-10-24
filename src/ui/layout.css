@@ -264,6 +264,10 @@
 /* ── Main & the Chronicle ──────────────── */
 .main {
   grid-area: main;
+  /* What is placed absolutely inside a page (a screen reader's hidden words, among others) is
+     placed in here and scrolls with it. Placed in the body instead, a long list of rivals left
+     those words far below the window, and the whole game scrolled up off the screen after them. */
+  position: relative;
   overflow-y: auto;
   padding: 0 28px 40px;
 }

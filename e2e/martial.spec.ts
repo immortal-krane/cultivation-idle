@@ -76,6 +76,19 @@ test.describe('the Martial Stage', () => {
     await expect(page.locator('#main').getByText(/^\d+\. /)).toHaveCount(total);
   });
 
+  test('a long slab scrolls inside the page, and the game itself never scrolls off the screen', async ({ page }) => {
+    // Each power tag carries a screen reader's hidden words, placed absolutely. Placed against the
+    // body, a slab of rivals left them far below the window, and past the end of the page the
+    // whole game scrolled up after them (the owner, 2026-10-23).
+    await load(page, sectless());
+    await go(page, 'Martial Stage');
+    await expect(page.getByText('Your name, cut where everyone can read it.')).toBeVisible();
+    // Only once the page's entrance has finished: while it plays, it holds those words inside it.
+    await page.waitForFunction(() => !document.querySelector('.page-enter')!.getAnimations().some((a) => a.playState === 'running'));
+    const tallerThanTheWindow = () => page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+    expect(await tallerThanTheWindow()).toBeLessThanOrEqual(1);
+  });
+
   test('the rivals themselves are a tab, not a second page', async ({ page }) => {
     await load(page, sectless());
     await go(page, 'Martial Stage');

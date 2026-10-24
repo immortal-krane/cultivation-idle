@@ -1,6 +1,47 @@
 [
   {
     "date": "2026-10-23",
+    "title": "A Painted Map",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "The World Map",
+        "items": [
+          "Town and sect names are now lettered straight onto the painting, in gold with a dark ink edge, instead of sitting on plaques.",
+          "Each town is a small seal with its name sized by how great the place is. Cities are biggest, then towns, then villages and the wilds, with the region's name in italics beneath.",
+          "Each sect is a small crest with its name in italics under it.",
+          "The names grow and shrink with the map as you zoom, so they stay part of the painting on every screen.",
+          "The land is named too: Snowveil Range, The Weeping Peaks and The Azure Sea, and the eight lands still to come, from Willowmere Plains to The Southern Wilds.",
+          "Zoom in and smaller places appear, like Twin Falls, Willow Ferry, Lantern Mere and Turtle Isle.",
+          "The road up to the Upper Lands, and the road back down, is now a silver seal with its name and where it leads.",
+          "On a phone the map opens zoomed in on the town you are in. Drag or pinch to see the rest.",
+          "Tapping a name now opens the place, not just its seal.",
+          "Pressing a town or sect no longer makes it jump sideways under your finger."
+        ]
+      },
+      {
+        "heading": "Gates and Dialogs",
+        "items": [
+          "A gate breach tops out at 60%. The gate now tells you when your odds are past that, marks the pills that would add nothing, and keeps them in your ring instead of using them up.",
+          "The Immortal Gates need 12 to 20 stages of qi instead of 20 to 32, about half as long to open.",
+          "Dialogs always open on top. One opened inside a panel no longer comes up behind the panel below it."
+        ]
+      },
+      {
+        "heading": "Polish",
+        "items": [
+          "On a phone, your spirit stones and combat power stay together at the top instead of splitting across two rows.",
+          "Masters show their title under their name, so neither gets squeezed into a narrow column.",
+          "Cave Abode sites list their qi, rooms and realm without breaking each into two lines.",
+          "The Imprint Tree's branch names and ranks are a little larger.",
+          "Scrolling past the end of the Martial Stage or Combat no longer scrolls the whole game up off the screen."
+        ]
+      }
+    ],
+    "next": "The eight new regions on the world map."
+  },
+  {
+    "date": "2026-10-23",
     "title": "The Imprint Tree",
     "intro": "",
     "sections": [
@@ -936,148 +977,6 @@
           "A queue of Daos to contemplate overnight.",
           "Dao fruit for every Dao.",
           "If something on a page has been bugging you, tell me before I get there.",
-          "Come and tell me what you think on Discord: https://ascendantdao.com/discord"
-        ]
-      }
-    ],
-    "next": ""
-  },
-  {
-    "date": "2026-10-13",
-    "title": "The storm in person, your own sect, a world that breathes, and the eighty-two Daos",
-    "intro": "A lot has landed since you could first ride your beasts. Two whole stages of the roadmap are finished (the tribulation faced in person, and your sect in person), the 3D world has been given its light, sound, trees, grass and living things, monsters fight with their whole bodies, and the Dao has grown from eight to eighty-two. The fourth stage, a careful pass over every page of the game, has begun. Here is all of it.",
-    "sections": [
-      {
-        "heading": "The tribulation, faced in person",
-        "items": [
-          "When you reach a breakthrough with a heavenly tribulation, the panel now offers Face it in person beside the usual button. If the breakthrough holds, you're taken out into the world under the storm.",
-          "Every bolt marks the ground first. The mark follows you and settles just ahead of where you're going. Step out from under it and the bolt only grazes you, 40% weaker.",
-          "Plant your warding array where you stand (key 1). Bolts that find you inside its ring are 30% weaker, so your dodging has to stay inside it.",
-          "Raise your treasures against the sky (key 2). Each attuned treasure can take half of the next bolt once per storm, or all of it if it's a lightning treasure.",
-          "Your Dao companion takes the one bolt that would break you.",
-          "Talismans and pills work as they do in the idle storm. Heaven can't be fled: walk away, close the game or reload, and the rest strikes in full.",
-          "Sitting it out the classic way still works exactly as before."
-        ]
-      },
-      {
-        "heading": "Your sect, in person",
-        "items": [
-          "Walk the sect you founded. A \"Walk your sect\" button on the My Sect page opens your sect as a place. The gate bears its name, each hall stands where it belongs at the level you've built it (a hall not yet built is a marked plot), and your disciples are at their duties: on guard at the gate, at the alchemy hall, in the meadow, drilling in the yard.",
-          "Meet raiders at the gate. A raid now gives you a day's warning: a banner says who sent it, how many are coming and how long until they arrive, with a button to go and meet them. Every raider you cut down takes its share off the raid, and whatever is left meets the gate as usual. Raiders are matched to your strength, so the fight is real at every rank. Left alone, or while you're away, the gate handles it as before.",
-          "Your disciples are people now. Each one has a nature that tilts what they're good at, a short record of what has happened to them (they'll tell you about it in the walk), sworn siblings and rivals, and now and then something to ask of you: a pill for a bottleneck, beast cores, a quarrel to settle, leave to go home. You can send them on errands to hunt or escort a caravan.",
-          "The old sects have faces. Each of the six has a head and two elders, named and with their own lines. They stand before their halls in the walk and lead their sect's raids on your gate. Sect tournaments now go by rank: the Outer daily, the Inner weekly, and the Elder monthly, whose final bout is against one of the sect's elders.",
-          "Alliances and wars. A new tab on My Sect shows how each of the six regards you. Regard moves with your alignment, your karma, gifts, and envoys (a disciple carries your word to their hall). A friendly sect will ally with you: an ally never raids you and helps hold your gate. Declare war and they raid you more often, but every three days you can strike at them for their treasures. Win three times and they sue for peace."
-        ]
-      },
-      {
-        "heading": "Travelling merchants",
-        "items": [
-          "Three traders go round the towns, a few days in each and a few on the road: Old Hu with beast eggs, Granny Shen with rare pills, and Master Lu with formation discs and forging tools. The World page shows where each one is and where they're heading. In a town's market they lay out a few lots suited to your realm, things no market sells, and a lot bought is gone until they come round again."
-        ]
-      },
-      {
-        "heading": "Fight with your whole body",
-        "items": [
-          "Hunting by hand in the walk has real moves now:",
-          "A three-cut combo: strikes in quick succession run through it.",
-          "K for a heavy, charged blow.",
-          "L (or Roll on a phone) rolls you out of the way, so a blow that would have landed misses.",
-          "1 to 4 cast the arts on your belt by hand, paid and rolled just like in the idle fight.",
-          "Cuts leave arcs of qi in your element's colour, heavy blows a ring of force, arts a column of light, and hits throw sparks. All of it can be turned off with the visual effects setting or reduced motion."
-        ]
-      },
-      {
-        "heading": "A world that looks and sounds alive",
-        "items": [
-          "Glow. Things that shine (qi arcs and sparks, lightning, lanterns and lit windows, the motes over gathering spots) have a soft glow now, and only those, so the ink painting stays crisp.",
-          "Sound. Fights in the walk ring: each cut of the combo at its own pitch, arts at their element's pitch, and real recorded hits, heavy hits and blows taken (in the battle screen too). Your footsteps follow the ground underfoot. Each place has its own ambience: birds by day, crickets at night, wind, rain, a town's crowd, water nearby, the crackle of lava.",
-          "Living things. Fireflies come out after dusk, butterflies on fair days, blossom drifts down in spring and leaves in autumn, pollen hangs in the jungle, embers rise over lava, and mist lies on open water at night. Nothing flies in the rain.",
-          "Every region grows its own trees. Huangshan pines, tall pines and plum blossom in the foothills and your sect; willows and dead trees in the marsh; snow-laden firs on Frostpeak; banyans and bamboo in the jungle; charred trunks on the battlefield and in the Ember Wastes.",
-          "Grass grows round you in the region's own colours and leans in the wind: reeds in the marsh, dry grass on the battlefield, golden in autumn, none in snow or the wastes.",
-          "The lighter drawing setting keeps things simple for slower phones."
-        ]
-      },
-      {
-        "heading": "Monsters that move",
-        "items": [
-          "A monster that spots you stops, faces you and roars before it charges. Strike it first and it comes at once.",
-          "The people-shaped monsters (the cultivators, the disciple, the elder, the shaman, the revenant, the hollow armour, the golem and the god's corpse) swing real blows: kings strike heavy, and casters cast. They flinch when you hit them, and when they die they stagger and fall, lying a moment before they fade.",
-          "Beasts move their bodies: serpents, wyrms and the centipede slither, birds and the moth beat their wings, wolves, boars, toads and spiders trot, and ghosts ripple at the hem. Your own tamed beasts walking with you do the same."
-        ]
-      },
-      {
-        "heading": "Titles and more achievements",
-        "items": [
-          "Titles (one of your suggestions!). There are 47 to earn, each through an achievement: Kingslayer, Heaven-Defier, Sect Founder, Patriarch or Matriarch, Wall of the Mountain, Warlord, Lightning Dancer, Walker of Every Road, and Ascendant for those who reach Dao Ancestor. Pick one on the Character page. It shows under your name there, in battle and on the Martial Stage, and now and then someone in town will recognise you by it. Titles are honour only; they don't change any numbers.",
-          "Achievements went from 59 to 103: every realm up to Dao Ancestor, a new Your Sect group, tournaments by rank, duels, secret realms, hunting, arts cast by hand, lightning bolts survived in person, and more. Where your save already shows you've done something, you get it straight away."
-        ]
-      },
-      {
-        "heading": "A guide that follows the pages",
-        "items": [
-          "The Guide (in the game and on the wiki at ascendantdao.com/wiki) is now arranged like the sidebar, with a section for every page that says what it's for, what opens it and what to do first. Every page now has a Guide button in its header that takes you straight to its section."
-        ]
-      },
-      {
-        "heading": "The eighty-two Daos",
-        "items": [
-          "The Dao has grown from eight to eighty-two, in four kinds:",
-          "Elemental (18): Fire, Water, Earth, Wood, Metal, Wind, Lightning, Ice, Snow, Mist, Clouds, Rain, Stone, Sand, Crystal, Magma, Light and Darkness. Open from the start.",
-          "Specialized (24): the weapons (Sword, Saber, Spear, Bow, Staff, Fist, Palm, Shield), the crafts (Alchemy, Forging, Formations, Talismans, Medicine, Poison, Beast Taming, Puppetry, Gu, Cooking), Soul, Blood, Body Refinement, Music, Painting and Calligraphy. Open from the start.",
-          "Conceptual (20): Life, Death, Creation, Destruction, Karma, Fate, Fortune, Balance, Order, Chaos, Truth, Illusion, Dreams, Wisdom, Emotion, Desire, Freedom, Oblivion, Eternity and Samsara. Open at Spirit Severing, and slower.",
-          "Cosmological (20): Heaven, the Primordial, Origin, Time, Space, Spacetime, the Void, Infinity, Yin, Yang, Yin–Yang, the Sun, the Moon, the Stars, the Constellations, Gravity, the Celestial Cycle, the World, the Astral and Heavenly Tribulation. Open at Earth Immortal, and slowest of all.",
-          "Daos grow by doing what they're about, as well as by contemplation:",
-          "Fighting with a spear feeds the Dao of the Spear, and every kill feeds the Dao of Death.",
-          "Professions feed their own craft: brewing pills feeds Alchemy, cooking feeds Cooking.",
-          "Meditating feeds the place and the hour: on Frostpeak you learn Ice and Snow, in the Ember Wastes Magma and Sand, by day the Sun and Light, by night the Moon and Darkness.",
-          "Deeds feed the rest: karma feeds Karma, star mansions the Stars, heart demons Dreams, breakthroughs Heaven, travelling Space and Freedom.",
-          "Samsara comes faster for every life you've lived.",
-          "Your progress in the original eight carries over (Strength is now the Dao of Body Refinement). A realm's \"a Dao at level X\" requirement counts any of the eighty-two.",
-          "The immortal realms ask for your own Dao. Breaking into Earth Immortal needs your own Dao (fused from two Daos at Unity) at level 1, and each realm after that needs one level more.",
-          "Dao Mastery. From Earth Immortal, every Dao you take to Unity makes you stronger in attack, vitality and cultivation, each one a little more than the last. Master every Dao of a kind for a bonus of its own: *The Elements Answer You*, *The Concepts Laid Bare*, *Heaven and Earth in Your Palm* and *Ten Thousand Arts Mastered*.",
-          "The Dao page has a tab for each kind, with the Daos you've begun first. And when the Dao you're contemplating fills up, you no longer sit there earning nothing: you go back to meditation, or on to a Dao you've chosen."
-        ]
-      },
-      {
-        "heading": "Page by page",
-        "items": [
-          "The fourth stage of the roadmap is a careful pass over every page, one at a time, for missing features and bugs. So far:"
-        ]
-      },
-      {
-        "heading": "Cultivation",
-        "items": [
-          "While you meditate, it tells you roughly how long until your next level, or until you're ready to break through.",
-          "Use 5 takes five of a pill at once and stops before your toxicity goes over its limit.",
-          "Your Breakthroughs lists this life's last twelve attempts, with their chance, your age, how each went and the grade it gave."
-        ]
-      },
-      {
-        "heading": "Meridians",
-        "items": [
-          "Each sealed acupoint says which route reaches it, with a button to switch to that route.",
-          "A Heavenly Gate assault says how long its pressure takes to fill.",
-          "Abandoning an assault asks you first."
-        ]
-      },
-      {
-        "heading": "From your notes",
-        "items": [
-          "Settle your heart. Closed-door seclusion has a third focus: no faster cultivation or insight, but each day sealed in brings your Dao Heart closer to 100.",
-          "Spare beasts. A spare beast can be bound into another of its kind, making that one stronger for good, up to five times.",
-          "Auto-heal and toxicity. Fighting idle, auto-heal quietly took a healing pill every few blows, faster than toxicity drains. One of you ended up at 1,600 toxicity \"without using any pills\". Now it holds off while your toxicity is over its limit, unless you're near death, and the Cultivation and Combat pages say what adds toxicity and how fast it falls (about 72 an hour).",
-          "Masters' favours actually do what they say now. Calling one used to do nothing at all. Elder Ku's vault, the Hermit's sword and the rest now work, and the Master page says plainly what each does.",
-          "Teleports cost a tenth of what they did: about five minutes' hunting per road.",
-          "Teaching keeps working past Unity, professions fall back to meditation when they run out, and disciples you send to your sect keep the realm you taught them to.",
-          "Secret realm guardians you'd beat now show real odds. Some showed 0% even when you'd win easily.",
-          "Puppets stop announcing every common find, and the auction's consign list is sorted.",
-          "Your save is safer. If the game ever can't read the save on your device, it now keeps it aside instead of starting over on top of it, and Settings lets you export it. If you play on itch without an account, remember your save lives only in that browser: export it from Settings now and then."
-        ]
-      },
-      {
-        "heading": "What's next",
-        "items": [
-          "The page-by-page pass carries on down the sidebar, starting with Physique. If something on a page has been bugging you, or you wish a page did something it doesn't, now is the perfect time to tell me.",
           "Come and tell me what you think on Discord: https://ascendantdao.com/discord"
         ]
       }
