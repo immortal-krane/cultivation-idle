@@ -22,8 +22,15 @@ export async function openWorld(page: Page, regionId = 'azureFoothills') {
   const local = page.getByRole('button', { name: 'Play on this device' });
   if (await local.isVisible().catch(() => false)) await local.click();
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
-  const away = page.getByRole('dialog');
-  if (await away.isVisible().catch(() => false)) await away.getByRole('button', { name: 'Close' }).click();
+  // Whatever the load opens, one after another. The summary of time away can come a moment after
+  // the page does (on a slow machine the load itself is a few minutes of the world's time), and
+  // dialogs open above the walk, so one left open stands between the figure and every door.
+  for (let i = 0; i < 5; i++) {
+    await page.waitForTimeout(400);
+    const dialog = page.getByRole('dialog');
+    if (!(await dialog.isVisible().catch(() => false))) break;
+    await dialog.getByRole('button', { name: 'Close' }).first().click();
+  }
   const menu = page.getByRole('button', { name: 'Open menu' });
   if (await menu.isVisible()) await menu.click();
   await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'The World' }).first().click();

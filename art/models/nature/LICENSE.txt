@@ -1,0 +1,23 @@
+The models in this folder, and these in art/models/trees/ -
+roundLeaf, roundLeafTall, twisted, twistedTall, redTwisted, redTwistedTall, greenPine,
+greenPineTall, bareTree, bareTreeTall -
+are from the Stylized Nature MegaKit (Standard) by Quaternius, July 2024:
+https://quaternius.itch.io/stylized-nature-megakit (also https://quaternius.com).
+
+License: CC0 1.0 Universal (Public Domain Dedication),
+https://creativecommons.org/publicdomain/zero/1.0/
+Free to use in personal, educational and commercial projects. No credit required.
+
+Packed from the kit's glTF files with scripts/pack-gltf.mjs: colour textures only, scaled to
+1024 px here and to 512 px when shipped; the trees simplified to about 2000 triangles and the
+small plants and stones to 900 (meshoptimizer), so a forest of them draws as lightly as the
+painted trees. twisted and twistedTall wear the kit's green leaf picture (Leaves_NormalTree_C)
+in place of their red one, which redTwisted and redTwistedTall keep. Downloaded 2026-10-24 with the owner's approval.
+
+Source file in the kit (glTF/<name>.gltf) for each model here:
+  roundLeaf CommonTree_1, roundLeafTall CommonTree_3, twisted TwistedTree_1,
+  twistedTall TwistedTree_4, redTwisted TwistedTree_1, redTwistedTall TwistedTree_4, greenPine Pine_2, greenPineTall Pine_4, bareTree DeadTree_2,
+  bareTreeTall DeadTree_4, bush Bush_Common, bushFlowers Bush_Common_Flowers, fern Fern_1,
+  plant Plant_1_Big, plantBroad Plant_7_Big, flowers Flower_3_Group, flowersTall Flower_4_Group,
+  mushrooms Mushroom_Common, shelfFungus Mushroom_Laetiporus, clover Clover_1,
+  rock1 Rock_Medium_1, rock2 Rock_Medium_2, rock3 Rock_Medium_3, pebbles Pebble_Round_3.

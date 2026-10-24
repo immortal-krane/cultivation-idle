@@ -10,7 +10,13 @@ import type { TreeBulk } from './clearView';
  * shapes (regions.ts, `trees.kind`), so the walk never waits for them.
  */
 
-export type TreeModel = 'huangshanPine' | 'plumBlossom' | 'tallPine' | 'willow' | 'deadTree' | 'snowFir' | 'banyan' | 'bamboo' | 'charredTrunk';
+export type TreeModel =
+  | 'huangshanPine' | 'plumBlossom' | 'tallPine' | 'willow' | 'deadTree' | 'snowFir' | 'banyan' | 'bamboo' | 'charredTrunk'
+  // CC0, from Quaternius's Stylized Nature MegaKit (art/models/nature/LICENSE.txt): two of each,
+  // so a wood of one kind is not one tree stamped a hundred times.
+  | 'roundLeaf' | 'roundLeafTall' | 'twisted' | 'twistedTall' | 'greenPine' | 'greenPineTall' | 'bareTree' | 'bareTreeTall'
+  // The twisted tree in the kit's own red leaves: the Kunlun highlands' faded red.
+  | 'redTwisted' | 'redTwistedTall';
 
 /** How tall each stands at a scatter scale of 1, in metres (the shapes' pine is 6.8). */
 export const TREE_HEIGHT: Record<TreeModel, number> = {
@@ -23,6 +29,16 @@ export const TREE_HEIGHT: Record<TreeModel, number> = {
   banyan: 9,
   bamboo: 8,
   charredTrunk: 4.5,
+  roundLeaf: 7.5,
+  roundLeafTall: 9.5,
+  twisted: 6.5,
+  twistedTall: 8,
+  greenPine: 8.5,
+  greenPineTall: 10.5,
+  bareTree: 6,
+  bareTreeTall: 7.5,
+  redTwisted: 6.5,
+  redTwistedTall: 8,
 };
 
 /**
@@ -35,74 +51,107 @@ export const TREE_TINT: Partial<Record<TreeModel, string>> = {
 };
 
 /** Bare wood hides nothing worth taking out of the camera's way (clearView.ts). */
-const BARE = new Set<TreeModel>(['deadTree', 'charredTrunk']);
+const BARE = new Set<TreeModel>(['deadTree', 'charredTrunk', 'bareTree', 'bareTreeTall']);
 
 /** Each region's mix: which models, and how much of the forest each is (summing to 1). */
 export const GROVE: Record<string, { model: TreeModel; share: number }[]> = {
   ownSect: [
-    { model: 'huangshanPine', share: 0.4 },
-    { model: 'tallPine', share: 0.35 },
-    { model: 'plumBlossom', share: 0.25 },
+    { model: 'huangshanPine', share: 0.3 },
+    { model: 'tallPine', share: 0.25 },
+    { model: 'plumBlossom', share: 0.2 },
+    { model: 'twisted', share: 0.15 },
+    { model: 'greenPine', share: 0.1 },
   ],
   azureFoothills: [
-    { model: 'huangshanPine', share: 0.35 },
-    { model: 'tallPine', share: 0.4 },
-    { model: 'plumBlossom', share: 0.15 },
-    { model: 'bamboo', share: 0.1 },
+    { model: 'huangshanPine', share: 0.25 },
+    { model: 'tallPine', share: 0.3 },
+    { model: 'plumBlossom', share: 0.12 },
+    { model: 'bamboo', share: 0.08 },
+    { model: 'roundLeaf', share: 0.15 },
+    { model: 'twisted', share: 0.1 },
   ],
   blackwindMarsh: [
-    { model: 'deadTree', share: 0.6 },
-    { model: 'willow', share: 0.4 },
+    { model: 'deadTree', share: 0.45 },
+    { model: 'willow', share: 0.3 },
+    { model: 'bareTree', share: 0.15 },
+    { model: 'bareTreeTall', share: 0.1 },
   ],
-  emberWastes: [{ model: 'charredTrunk', share: 1 }],
-  frostpeak: [{ model: 'snowFir', share: 1 }],
+  emberWastes: [
+    { model: 'charredTrunk', share: 0.75 },
+    { model: 'bareTree', share: 0.25 },
+  ],
+  frostpeak: [
+    { model: 'snowFir', share: 0.75 },
+    { model: 'greenPineTall', share: 0.25 },
+  ],
   leviathanCoast: [
-    { model: 'huangshanPine', share: 0.55 },
-    { model: 'tallPine', share: 0.45 },
+    { model: 'huangshanPine', share: 0.4 },
+    { model: 'tallPine', share: 0.3 },
+    { model: 'twistedTall', share: 0.15 },
+    { model: 'greenPine', share: 0.15 },
   ],
-  soulValley: [{ model: 'deadTree', share: 1 }],
+  soulValley: [
+    { model: 'deadTree', share: 0.6 },
+    { model: 'bareTree', share: 0.2 },
+    { model: 'bareTreeTall', share: 0.2 },
+  ],
   venomJungle: [
-    { model: 'banyan', share: 0.6 },
-    { model: 'bamboo', share: 0.4 },
+    { model: 'banyan', share: 0.5 },
+    { model: 'bamboo', share: 0.3 },
+    { model: 'roundLeafTall', share: 0.2 },
   ],
   fallenBattlefield: [
-    { model: 'charredTrunk', share: 0.6 },
-    { model: 'deadTree', share: 0.4 },
+    { model: 'charredTrunk', share: 0.5 },
+    { model: 'deadTree', share: 0.3 },
+    { model: 'bareTree', share: 0.2 },
   ],
   willowmere: [
-    { model: 'willow', share: 0.6 },
-    { model: 'plumBlossom', share: 0.25 },
-    { model: 'bamboo', share: 0.15 },
+    { model: 'willow', share: 0.45 },
+    { model: 'plumBlossom', share: 0.2 },
+    { model: 'bamboo', share: 0.1 },
+    { model: 'roundLeaf', share: 0.15 },
+    { model: 'roundLeafTall', share: 0.1 },
   ],
   redDust: [
-    { model: 'willow', share: 0.4 },
-    { model: 'plumBlossom', share: 0.3 },
-    { model: 'tallPine', share: 0.3 },
+    { model: 'willow', share: 0.3 },
+    { model: 'plumBlossom', share: 0.2 },
+    { model: 'tallPine', share: 0.2 },
+    { model: 'roundLeaf', share: 0.3 },
   ],
   kunlun: [
-    { model: 'huangshanPine', share: 0.6 },
-    { model: 'deadTree', share: 0.4 },
+    { model: 'huangshanPine', share: 0.35 },
+    { model: 'redTwisted', share: 0.2 },
+    { model: 'redTwistedTall', share: 0.1 },
+    { model: 'twisted', share: 0.1 },
+    { model: 'deadTree', share: 0.25 },
   ],
   mirageSands: [
-    { model: 'charredTrunk', share: 0.5 },
-    { model: 'deadTree', share: 0.5 },
+    { model: 'charredTrunk', share: 0.4 },
+    { model: 'deadTree', share: 0.3 },
+    { model: 'bareTree', share: 0.3 },
   ],
   thousandIsles: [
-    { model: 'banyan', share: 0.5 },
-    { model: 'huangshanPine', share: 0.3 },
-    { model: 'bamboo', share: 0.2 },
+    { model: 'banyan', share: 0.4 },
+    { model: 'huangshanPine', share: 0.2 },
+    { model: 'bamboo', share: 0.15 },
+    { model: 'roundLeaf', share: 0.25 },
   ],
   ghostlightFens: [
-    { model: 'deadTree', share: 0.5 },
-    { model: 'willow', share: 0.5 },
+    { model: 'deadTree', share: 0.35 },
+    { model: 'willow', share: 0.35 },
+    { model: 'bareTreeTall', share: 0.3 },
   ],
   cloudpiercer: [
-    { model: 'huangshanPine', share: 0.55 },
-    { model: 'snowFir', share: 0.45 },
+    { model: 'huangshanPine', share: 0.35 },
+    { model: 'snowFir', share: 0.3 },
+    { model: 'twisted', share: 0.2 },
+    { model: 'greenPineTall', share: 0.15 },
   ],
   southernWilds: [
-    { model: 'banyan', share: 0.7 },
-    { model: 'tallPine', share: 0.3 },
+    { model: 'banyan', share: 0.5 },
+    { model: 'tallPine', share: 0.15 },
+    { model: 'roundLeafTall', share: 0.2 },
+    { model: 'greenPineTall', share: 0.15 },
   ],
 };
 

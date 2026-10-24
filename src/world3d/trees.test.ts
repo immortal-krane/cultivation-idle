@@ -4,8 +4,26 @@ import { siteFor } from './site';
 import { scatter } from './terrain';
 import { bulkOf, GROVE, groveFor, sortGrove, standTree, TREE_HEIGHT, treeModelUrl } from './trees';
 import { grassAt, grassColours, grassFor, GRASS } from './grass';
+import { GROUND_HEIGHT, groundModelUrl, UNDERGROWTH, undergrowthFor } from './undergrowth';
 
 // Each region's own trees, and the grass (trees.ts, grass.ts).
+
+describe('what grows under the trees', () => {
+  it('every region with a profile has its own, every model shipped and sized', () => {
+    for (const id of Object.keys(LAND)) {
+      const mix = UNDERGROWTH[id];
+      expect(mix, id).toBeDefined();
+      for (const [model, count] of mix) {
+        expect(groundModelUrl(model), model).not.toBeNull();
+        expect(GROUND_HEIGHT[model], model).toBeGreaterThan(0);
+        expect(count, `${id} ${model}`).toBeGreaterThan(0);
+      }
+      // One kind once: two lines of the same thing would lay two scatters over each other.
+      expect(new Set(mix.map(([m]) => m)).size, id).toBe(mix.length);
+    }
+    expect(undergrowthFor('nowhere')).toBe(UNDERGROWTH.azureFoothills);
+  });
+});
 
 describe('each region’s trees', () => {
   it('every region with a profile has a grove, its shares making the whole forest, every model shipped', () => {
