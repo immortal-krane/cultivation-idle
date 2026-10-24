@@ -37,6 +37,15 @@ export const GATHER_BY_REGION: Record<string, string[]> = {
   soulValley: ['gather_soul_orchid', 'mine_spirit_jade', 'gather_earth_marrow', 'cut_cloud_pine', 'mine_earth_marrow', 'mine_spirit_vein', 'gather_moonshadow_grass', 'gather_bodhi_leaf', 'mine_primordial_crystal', 'mine_chaos_crystal', 'cut_ghost_willow', 'cut_soul_nurturing_wood', 'cut_jianmu_branch'],
   venomJungle: ['gather_jade_ginseng', 'cut_ironwood', 'gather_bloodvine', 'cut_spirit_wood', 'gather_thunderwood', 'mine_spirit_jade', 'gather_purple_lingzhi', 'mine_violet_gold_ore', 'cut_purple_bamboo', 'cut_golden_silk_nanmu', 'gather_nine_leaf_clover'],
   fallenBattlefield: ['mine_black_iron', 'mine_thunder_crystal', 'gather_dragon_blood', 'mine_golden_essence', 'cut_ember_wood', 'gather_soul_orchid', 'gather_coiling_dragon_root', 'gather_tribulation_lotus', 'mine_nether_iron', 'mine_starfall_iron', 'cut_iron_blood_cypress'],
+  // The eight lands painted onto the big map (2026-10-23).
+  willowmere: ['gather_spirit_grass', 'cut_peach_wood', 'gather_dew_lotus', 'cut_spirit_wood', 'mine_copper', 'gather_jade_ginseng', 'cut_purple_bamboo', 'gather_bloodvine'],
+  redDust: ['mine_iron', 'cut_blood_maple', 'mine_copper', 'mine_spirit_vein', 'gather_spirit_grass', 'mine_cinnabar', 'cut_ironwood', 'gather_earth_marrow', 'mine_spirit_jade'],
+  kunlun: ['mine_black_iron', 'mine_earth_marrow', 'cut_cloud_pine', 'mine_violet_gold_ore', 'gather_frost_orchid', 'gather_earth_marrow', 'cut_lightning_jujube', 'mine_starsilver_ore', 'mine_golden_essence', 'mine_nether_iron', 'cut_iron_blood_cypress'],
+  mirageSands: ['mine_cinnabar', 'gather_flame_lily', 'mine_scorch_iron', 'gather_ember_ginseng', 'mine_golden_essence', 'gather_sunfire_chrysanthemum', 'cut_phoenix_parasol', 'mine_sun_gold'],
+  thousandIsles: ['mine_spirit_jade', 'gather_dew_lotus', 'cut_ironwood', 'mine_spirit_vein', 'mine_dragonvein_jade', 'gather_dragon_blood', 'cut_dragon_blood_tree', 'gather_blood_jade_ginseng', 'cut_fusang_wood'],
+  ghostlightFens: ['gather_moonshadow_grass', 'cut_ghost_willow', 'gather_soul_orchid', 'gather_bloodvine', 'mine_spirit_vein', 'cut_soul_nurturing_wood', 'gather_bodhi_leaf', 'mine_primordial_crystal'],
+  cloudpiercer: ['mine_thunder_crystal', 'cut_frost_pine', 'mine_starsilver_ore', 'gather_snow_lotus', 'gather_starlight_dew_grass', 'cut_heaven_reaching_pine', 'mine_moonsilver', 'gather_thunderwood', 'cut_lightning_jujube', 'mine_eternal_frost_iron', 'cut_moon_laurel'],
+  southernWilds: ['gather_jade_ginseng', 'cut_golden_silk_nanmu', 'gather_purple_lingzhi', 'cut_ironwood', 'gather_nine_leaf_clover', 'gather_thunderwood', 'gather_coiling_dragon_root', 'cut_dragon_blood_tree', 'cut_iron_blood_cypress'],
 };
 
 /**
@@ -182,6 +191,110 @@ export const LANDMARKS: LandmarkDef[] = [
   {
     id: 'lastBanner', regionId: 'fallenBattlefield', name: 'The Last Banner', kind: 'banner', bearing: W + 0.2, dist: 90, seek: 'high', dao: 'metal',
     lore: 'One banner still stands on the hill, its colours long gone. Every army since has tried to take it down, and every one has found a reason not to.',
+  },
+  // Willowmere Plains
+  {
+    id: 'grandmotherWillow', regionId: 'willowmere', name: 'Grandmother Willow', kind: 'oldTree', bearing: E + 0.5, dist: 66, dao: 'wood',
+    lore: 'The first willow of the plains, they say, and every other is a cutting of her. Brides tie a ribbon to her lowest branch for luck. The branch has had to be propped up twice.',
+  },
+  {
+    id: 'rainCallingStele', regionId: 'willowmere', name: 'The Rain-Calling Stele', kind: 'stele', bearing: W - 0.4, dist: 74, dao: 'rain',
+    lore: 'A prayer for rain cut in a hand nobody can date. In a dry year the farmers read it aloud together, badly, and it rains anyway. The scholars who come to study it go home annoyed.',
+  },
+  {
+    id: 'riceMother', regionId: 'willowmere', name: 'The Rice Mother', kind: 'statue', bearing: 0.4, dist: 96, seek: 'shore', dao: 'earth',
+    lore: 'A worn stone woman at the water’s edge, holding a sheaf. Every harvest the first bowl of rice is set at her feet. A sect once tried to move her to its own fields. The harvest there failed for seven years.',
+  },
+  // Red Dust Crossroads
+  {
+    id: 'milestoneOfRoads', regionId: 'redDust', name: 'The Milestone of All Roads', kind: 'stele', bearing: E - 0.6, dist: 64, dao: 'earth',
+    lore: 'Every face of it gives the distance to somewhere. Most of the somewheres are on the map. A few are not, and the distances to those keep changing.',
+  },
+  {
+    id: 'caravanBanners', regionId: 'redDust', name: 'The Caravan Banners', kind: 'banner', bearing: W + 0.5, dist: 70, dao: 'wind',
+    lore: 'Each caravan that crosses the world for the first time leaves its banner on the poles outside the city. Some of the oldest are from kingdoms that no longer exist, and one is from a kingdom that never did.',
+  },
+  {
+    id: 'oldCustomsHouse', regionId: 'redDust', name: 'The Old Customs House', kind: 'ruin', bearing: 0.2, dist: 98, dao: 'karma',
+    lore: 'Where the first toll on the crossroads was taken. The ledgers are still inside, rotted to lace. Merchants come to burn incense here, which is either piety or a very old joke.',
+  },
+  // Kunlun Highlands
+  {
+    id: 'kunlunGate', regionId: 'kunlun', name: 'The Gate of the Fallen Sect', kind: 'ruin', bearing: N - 0.4, dist: 72, dao: 'metal',
+    lore: 'Its name board lies face down in the grass. Nobody has turned it over. The miners say that whoever reads the name will be the one who has to take it up.',
+  },
+  {
+    id: 'swordCliff', regionId: 'kunlun', name: 'The Sword-Planted Cliff', kind: 'swords', bearing: E + 0.4, dist: 66, dao: 'sword',
+    lore: 'The sect’s last disciples drove their swords into the cliff so the enemy would have to climb past them. The enemy went round. The swords are still there, and they still hum when anyone climbs near.',
+  },
+  {
+    id: 'westwindBell', regionId: 'kunlun', name: 'The Westwind Bell', kind: 'tideBell', bearing: W - 0.3, dist: 94, seek: 'high', dao: 'wind',
+    lore: 'A great bronze bell fallen from its tower and half sunk in the turf. When the west wind blows hard it rings, once, and every ram on the plateau lifts its head.',
+  },
+  // Mirage Sands
+  {
+    id: 'halfBuriedGate', regionId: 'mirageSands', name: 'The Half-Buried Gate', kind: 'ruin', bearing: E + 0.7, dist: 92, dao: 'sand',
+    lore: 'The top of a city gate, standing out of the dunes. Some years more of it shows and some years less. The oldest guide in Ninewells says she once walked under it.',
+  },
+  {
+    id: 'sandQueenStatue', regionId: 'mirageSands', name: 'The Queen’s Watcher', kind: 'statue', bearing: -0.5, dist: 70, dao: 'illusion',
+    lore: 'A stone woman with her hand raised against the sun, looking toward the oasis. Seen from the oasis she is looking at you. Seen from anywhere else she is looking at the oasis.',
+  },
+  {
+    id: 'deadKingsDial', regionId: 'mirageSands', name: 'The Dead King’s Sundial', kind: 'stones', bearing: W + 0.3, dist: 78, dao: 'sun',
+    lore: 'A ring of standing stones that told a buried kingdom the hour. The shadows still fall true at noon. At midnight, with no sun at all, they fall somewhere else.',
+  },
+  // The Thousand Isles
+  {
+    id: 'pearlQuay', regionId: 'thousandIsles', name: 'Pearl Quay', kind: 'pier', bearing: 0, dist: 0, dao: 'water',
+    lore: 'The longest quay in the isles, painted every spring in the colours of whichever boats came home. The boards that are never painted are the ones that did not.',
+  },
+  {
+    id: 'lighthouseStele', regionId: 'thousandIsles', name: 'The Lighthouse Stele', kind: 'stele', bearing: N + 0.4, dist: 82, seek: 'high', dao: 'freedom',
+    lore: 'On the highest rock of the isle, a slab where every free cultivator who settled here cut a single character of their own choosing. No two are the same, and nobody has been told what any of them mean.',
+  },
+  {
+    id: 'wreckPool', regionId: 'thousandIsles', name: 'The Wreck Pool', kind: 'pool', bearing: W - 0.6, dist: 70, seek: 'shore', dao: 'water',
+    lore: 'A clear tide pool where a ship’s figurehead lies on the sand below the surface. Children dive to touch its nose for luck. The adults do it too, at night, when the children cannot see.',
+  },
+  // Ghostlight Fens
+  {
+    id: 'sunkenShrine', regionId: 'ghostlightFens', name: 'The Sunken Shrine', kind: 'ruin', bearing: E + 0.3, dist: 72, seek: 'shore', dao: 'yin',
+    lore: 'Only the roof shows above the water now. On still nights you can hear the bell inside it, rung the way a bell is rung for a service, at the hours it was always rung.',
+  },
+  {
+    id: 'lanternTree', regionId: 'ghostlightFens', name: 'The Lantern Tree', kind: 'deadTree', bearing: W + 0.6, dist: 66, dao: 'mist',
+    lore: 'A dead tree hung with the lamps of people the fen has kept. Lampwick lights them every night. There are more lamps on it every year, and there are always exactly enough.',
+  },
+  {
+    id: 'poolOfLights', regionId: 'ghostlightFens', name: 'The Pool of Lights', kind: 'pool', bearing: 0.5, dist: 96, dao: 'illusion',
+    lore: 'Black water where the fen lights gather and sink. Look into it and you see a lamp-lit town on the bottom, with people walking in it. One of them is always looking up.',
+  },
+  // Cloudpiercer Peaks
+  {
+    id: 'stairFoot', regionId: 'cloudpiercer', name: 'The Foot of the Long Stair', kind: 'stele', bearing: E + 0.6, dist: 70, dao: 'heaven',
+    lore: 'The first step of the stair to the Upper Lands, and a slab beside it with one line: “Every one of you will be asked why.” It does not say who asks.',
+  },
+  {
+    id: 'cloudSeaPine', regionId: 'cloudpiercer', name: 'The Cloud-Sea Pine', kind: 'oldTree', bearing: W - 0.5, dist: 92, seek: 'high', dao: 'cloud',
+    lore: 'A twisted pine on a needle of rock with nothing under it but cloud. The monks meditate in its branches. None has ever fallen, which the monks say proves something and the pine says nothing about.',
+  },
+  {
+    id: 'upstruckStone', regionId: 'cloudpiercer', name: 'The Upstruck Stone', kind: 'splitStone', bearing: 0.3, dist: 64, dao: 'lightning',
+    lore: 'Up here the storms are below you, and the lightning strikes upward. This stone was split from underneath. The monks keep it as a reminder that heaven is not always above.',
+  },
+  // The Southern Wilds
+  {
+    id: 'lastRedCord', regionId: 'southernWilds', name: 'The Last Red Cord', kind: 'banner', bearing: N + 0.3, dist: 96, dao: 'beastTaming',
+    lore: 'The furthest knot of red cord any hunter has tied, faded nearly white, on a trunk as wide as a house. Beyond it the trail stops being a trail. The hunters say it starts being a choice.',
+  },
+  {
+    id: 'elderOfTrees', regionId: 'southernWilds', name: 'The Elder of All Trees', kind: 'oldTree', bearing: E + 0.4, dist: 70, dao: 'wood',
+    lore: 'A tree so big the outpost’s watchtowers could stand inside its hollow and not touch the sides. It is alive. The hunters do not cut so much as a twig from it, and the wilds leave the outpost alone.',
+  },
+  {
+    id: 'beastAncestorIdol', regionId: 'southernWilds', name: 'The Beast Ancestor’s Idol', kind: 'statue', bearing: W - 0.4, dist: 76, dao: 'beastTaming',
+    lore: 'A carved figure with an antlered head, older than the hunters and older than the wood around it. Fresh meat is left at its feet. The beasts never take it. Something does.',
   },
 ];
 
@@ -361,6 +474,158 @@ export const SECRETS: SecretDef[] = [
     hint: 'Somebody carried the last banner up the hill. Somebody buried them there.',
     found: 'A cairn the size of a man, and in it the standard-bearer’s medicine, never used.',
     spiritStones: 3000, items: [{ itemId: 'beast_core_4', qty: 2 }, { itemId: 'longevity_pill', qty: 1 }],
+  },
+  // Willowmere Plains
+  {
+    id: 'willowUrn', regionId: 'willowmere', kind: 'urn', name: 'The first bowl', where: { near: 'riceMother' },
+    hint: 'Every harvest the first bowl of rice is set at the Rice Mother’s feet. Every winter the bowls are gone.',
+    found: 'In a hollow behind her, a stack of offering bowls, and among them a jar a farmer left long ago against a bad year that never came.',
+    spiritStones: 300, items: [{ itemId: 'spirit_rice', qty: 10 }, { itemId: 'qi_gathering_pill', qty: 2 }],
+  },
+  {
+    id: 'willowChest', regionId: 'willowmere', kind: 'chest', name: 'The miller’s strongbox', where: 'shore',
+    hint: 'The old miller never trusted the bank in town. He trusted the river, he said, because the river always comes back.',
+    found: 'A strongbox sunk in the mud of the bank, tied to a willow root. The river did keep it.',
+    spiritStones: 500, items: [{ itemId: 'dew_lotus', qty: 3 }],
+  },
+  {
+    id: 'willowCairn', regionId: 'willowmere', kind: 'cairn', name: 'The shepherd’s lookout', where: 'high',
+    hint: 'A shepherd boy kept watch for raiders from the only high ground on the plains, and left his lunch there every day for luck.',
+    found: 'A cairn of river stones and, under it, a boy’s treasures: a whistle, a smooth stone, and a pill he was saving for something important.',
+    spiritStones: 200, items: [{ itemId: 'body_tempering_pill', qty: 1 }],
+  },
+  // Red Dust Crossroads
+  {
+    id: 'customsChest', regionId: 'redDust', kind: 'chest', name: 'The customs strongroom', where: { near: 'oldCustomsHouse' },
+    hint: 'The first toll-keeper never handed in the takings from his last day. The ledgers say so, in someone else’s hand.',
+    found: 'Under the floor of the old customs house, a strongroom of coin a hundred years out of date, and still good silver.',
+    spiritStones: 1200, items: [{ itemId: 'spirit_stone_shard', qty: 4 }],
+  },
+  {
+    id: 'redDustBones', regionId: 'redDust', kind: 'bones', name: 'A caravan master', where: 'far',
+    hint: 'A caravan master swore he knew a short cut round the toll fort. His caravan came in without him.',
+    found: 'He was right about the short cut and wrong about the bandits. His purse is still on his belt.',
+    spiritStones: 800, items: [{ itemId: 'beast_core_1', qty: 3 }, { itemId: 'qi_gathering_pill', qty: 3 }],
+  },
+  {
+    id: 'redDustUrn', regionId: 'redDust', kind: 'urn', name: 'A smuggler’s jar', where: 'high',
+    hint: 'Smugglers watched the city gates from a hill outside the walls, and kept something up there they did not want searched.',
+    found: 'A jar of ginseng packed in salt, waiting for a buyer who stopped coming.',
+    spiritStones: 600, items: [{ itemId: 'hundred_year_ginseng', qty: 1 }, { itemId: 'jade_ginseng', qty: 3 }],
+  },
+  // Kunlun Highlands
+  {
+    id: 'kunlunHollow', regionId: 'kunlun', kind: 'hollow', name: 'The gatehouse cache', where: { near: 'kunlunGate' },
+    hint: 'The sect’s gatekeepers kept something in the gatehouse wall for the day the gate fell. The day came.',
+    found: 'Behind a loose stone, what the gatekeepers kept: pills to hold a line a little longer, and ore to mend a sword.',
+    spiritStones: 1200, items: [{ itemId: 'base_consolidation_pill', qty: 2 }, { itemId: 'black_iron', qty: 4 }],
+  },
+  {
+    id: 'kunlunBones', regionId: 'kunlun', kind: 'bones', name: 'A disciple who went round', where: 'far',
+    hint: 'One disciple of the fallen sect did not plant his sword on the cliff. He ran. He did not run far enough.',
+    found: 'He ran with the sect’s manual instead of his sword. Somebody should have the manual.',
+    spiritStones: 1000, items: [{ itemId: 'manual_golden_edge', qty: 1 }, { itemId: 'beast_core_2', qty: 2 }],
+  },
+  {
+    id: 'kunlunCairn', regionId: 'kunlun', kind: 'cairn', name: 'The miners’ cairn', where: 'high',
+    hint: 'The miners of Ramstone add a stone to a cairn on the heights every time one of them strikes a rich vein.',
+    found: 'A tall cairn, and under it the miners’ custom: one nugget from every rich vein, left for the mountain.',
+    spiritStones: 800, items: [{ itemId: 'violet_gold_ore', qty: 2 }, { itemId: 'earth_marrow_crystal', qty: 3 }],
+  },
+  // Mirage Sands
+  {
+    id: 'sandUrn', regionId: 'mirageSands', kind: 'urn', name: 'The watcher’s offering', where: { near: 'sandQueenStatue' },
+    hint: 'The queen’s watcher looks toward the oasis from wherever you stand. Something was buried where she cannot see.',
+    found: 'In the sand at her back, a funerary urn of tomb gold, sealed with the queen’s own mark.',
+    spiritStones: 1500, items: [{ itemId: 'golden_essence_ore', qty: 2 }],
+  },
+  {
+    id: 'sandBones', regionId: 'mirageSands', kind: 'bones', name: 'A man who followed the second oasis', where: 'far',
+    hint: 'Ninewells tells a story about a man who saw a second oasis past the first, and walked toward it.',
+    found: 'He walked a long way. His water skin is full: he was saving it for when he got there.',
+    spiritStones: 1300, items: [{ itemId: 'purity_refining_pill', qty: 1 }, { itemId: 'beast_core_2', qty: 2 }],
+  },
+  {
+    id: 'sandChest', regionId: 'mirageSands', kind: 'chest', name: 'A grave robber’s stash', where: 'shore',
+    hint: 'Grave robbers and tomb guards drink at the same well. The robbers hide their takings somewhere the guards will not look.',
+    found: 'In the reeds at the oasis edge, a robber’s bundle: scale, gold and a lucky charm that was not, in the end.',
+    spiritStones: 1000, items: [{ itemId: 'ember_scale', qty: 3 }, { itemId: 'cinnabar', qty: 4 }],
+  },
+  // The Thousand Isles
+  {
+    id: 'isleChest', regionId: 'thousandIsles', kind: 'chest', name: 'A pirate’s sea chest', where: 'shore',
+    hint: 'Every pirate in the isles buries something. Most of them forget where. One wrote it down, badly.',
+    found: 'Above the tide line, a sea chest of things taken from people who should have paid the harbour fee instead.',
+    spiritStones: 3000, items: [{ itemId: 'spirit_jade', qty: 4 }, { itemId: 'beast_core_3', qty: 1 }],
+  },
+  {
+    id: 'isleUrn', regionId: 'thousandIsles', kind: 'urn', name: 'The founders’ jar', where: { near: 'lighthouseStele' },
+    hint: 'The free cultivators who cut their characters into the stele left something for whoever came after. Each of them.',
+    found: 'A jar of small offerings, one for each character on the stele, and a note: “Cut your own.”',
+    spiritStones: 2500, items: [{ itemId: 'dragonvein_jade', qty: 1 }, { itemId: 'heart_calming_pill', qty: 1 }],
+  },
+  {
+    id: 'isleBones', regionId: 'thousandIsles', kind: 'bones', name: 'A diver on the reef', where: 'far',
+    hint: 'A pearl diver from Pearlhaven went out to the farthest reef alone, after a pearl she said was the size of a fist.',
+    found: 'It was the size of a fist. She is still holding it.',
+    spiritStones: 2000, items: [{ itemId: 'sea_sovereign_pearl', qty: 1 }],
+  },
+  // Ghostlight Fens
+  {
+    id: 'fenUrn', regionId: 'ghostlightFens', kind: 'urn', name: 'The shrine’s reliquary', where: { near: 'sunkenShrine' },
+    hint: 'The bell in the sunken shrine still rings for its services. Somebody is still keeping its offerings.',
+    found: 'On the shrine’s roof, just above the water, a reliquary dry as the day it was sealed, and warm to the touch.',
+    spiritStones: 2500, items: [{ itemId: 'soul_essence', qty: 4 }, { itemId: 'soul_calming_orchid', qty: 2 }],
+  },
+  {
+    id: 'fenHollow', regionId: 'ghostlightFens', kind: 'hollow', name: 'The lamp-maker’s hollow', where: { near: 'lanternTree' },
+    hint: 'Lampwick has one lamp-maker, and nobody has seen where she gets her oil.',
+    found: 'In the roots of the Lantern Tree, a hollow of jars of a pale oil that burns without smoke, and a lamp-maker’s savings.',
+    spiritStones: 3000, items: [{ itemId: 'moonshadow_grass', qty: 3 }, { itemId: 'heart_calming_pill', qty: 1 }],
+  },
+  {
+    id: 'fenBones', regionId: 'ghostlightFens', kind: 'bones', name: 'A traveller who followed a light', where: 'far',
+    hint: 'Lampwick tells travellers one thing: do not follow the lights. Every year somebody does.',
+    found: 'This one followed it as far as anyone has. Their scroll is still dry in its case.',
+    spiritStones: 2200, items: [{ itemId: 'tech_soul_needle', qty: 1 }, { itemId: 'beast_core_3', qty: 2 }],
+  },
+  // Cloudpiercer Peaks
+  {
+    id: 'peakCairn', regionId: 'cloudpiercer', kind: 'cairn', name: 'The pilgrims’ cairn', where: 'high',
+    hint: 'Pilgrims who turn back before the stair leave a stone on the heights, and something they will not need below.',
+    found: 'A cairn of a thousand stones, and under it what a thousand people decided they would not need: some of it very useful.',
+    spiritStones: 5000, items: [{ itemId: 'beast_core_4', qty: 1 }, { itemId: 'thunder_crystal', qty: 3 }],
+  },
+  {
+    id: 'peakBones', regionId: 'cloudpiercer', kind: 'bones', name: 'A climber without the stair', where: 'far',
+    hint: 'Someone thought the stair was for the patient, and climbed the cliffs beside it instead.',
+    found: 'They nearly made it. Their storage ring did make it: it was on the ledge above them.',
+    spiritStones: 6000, items: [{ itemId: 'starsilver_ore', qty: 2 }, { itemId: 'soul_condensation_pill', qty: 1 }],
+  },
+  {
+    id: 'peakUrn', regionId: 'cloudpiercer', kind: 'urn', name: 'The monks’ jar', where: { near: 'stairFoot' },
+    hint: 'The monks of Cloudsaddle give every climber a cup of tea at the foot of the stair. The leaves come from somewhere.',
+    found: 'Beside the first step, a jar of tea leaves picked above the clouds, and the monks’ honest offering bowl.',
+    spiritStones: 4000, items: [{ itemId: 'dao_enlightenment_tea', qty: 1 }],
+  },
+  // The Southern Wilds
+  {
+    id: 'wildsHollow', regionId: 'southernWilds', kind: 'hollow', name: 'The hunters’ hoard', where: { near: 'elderOfTrees' },
+    hint: 'Six generations of hunters have left a share of every great kill with the Elder of All Trees.',
+    found: 'In a hollow of the elder’s roots, six generations of shares: cores, horn and herbs older than the outpost.',
+    spiritStones: 5000, items: [{ itemId: 'beast_core_4', qty: 1 }, { itemId: 'purple_lingzhi', qty: 2 }],
+  },
+  {
+    id: 'wildsBones', regionId: 'southernWilds', kind: 'bones', name: 'The hunter past the last cord', where: 'far',
+    hint: 'One hunter went past the last red cord and came back to tie another. The story says he came back. It does not say how far.',
+    found: 'He got further than anyone, and tied his cord here. His bow is broken. His pack is not.',
+    spiritStones: 7000, items: [{ itemId: 'golden_silk_nanmu', qty: 2 }, { itemId: 'nine_leaf_clover', qty: 1 }],
+  },
+  {
+    id: 'wildsChest', regionId: 'southernWilds', kind: 'chest', name: 'A tamer’s egg box', where: 'shore',
+    hint: 'A beast tamer from the Myriad Beast Sect came south to find eggs no sect keeps, and left in a hurry.',
+    found: 'A padded box at the water’s edge, empty of eggs and full of the things a tamer brings to keep them warm.',
+    spiritStones: 4500, items: [{ itemId: 'jade_ginseng', qty: 6 }, { itemId: 'beast_core_3', qty: 2 }],
   },
 ];
 

@@ -69,7 +69,7 @@ export function MerchantRounds() {
   return (
     <div className="col stack-2">
       <span className="muted text-sm">
-        Three traders go round the six towns, a few days in each and a few on the road, with goods no market stocks. Find them in a
+        Three traders go round every town of the mortal lands, a few days in each and a few on the road, with goods no market stocks. Find them in a
         town’s market while they are there. What they lay out is picked for your standing, and a lot bought is gone until they come
         round again.
       </span>

@@ -141,6 +141,6 @@ describe('a kill by hand', () => {
     game.huntKill('moonshadowWolfKing');
     expect(s.stats.hunted_moonshadowWolfKing).toBe(1);
     expect(ACHIEVEMENT_BY_ID.regicide.progress(s)).toEqual([1, 1]);
-    expect(ACHIEVEMENT_BY_ID.everyThrone.progress(s)).toEqual([1, 8]);
+    expect(ACHIEVEMENT_BY_ID.everyThrone.progress(s)).toEqual([1, HUNTING_GROUNDS.filter((g) => g.king).length]);
   });
 });

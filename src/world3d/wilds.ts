@@ -390,6 +390,9 @@ export const FALLS: Record<string, { lava?: boolean; up?: boolean }> = {
   leviathanCoast: {},
   emberWastes: { lava: true },
   soulValley: { up: true },
+  kunlun: {},
+  cloudpiercer: {},
+  southernWilds: {},
 };
 
 /**

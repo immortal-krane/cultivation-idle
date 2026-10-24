@@ -68,7 +68,7 @@ test.describe('dialogs cover the screen', () => {
   test('a confirmation opened from inside another dialog', async ({ page }) => {
     await enter(page);
     await go(page, 'The World');
-    await page.getByRole('button', { name: /^Cinderforge City/ }).click();
+    await page.getByRole('button', { name: /^Red Dust City/ }).click();
     await page.getByRole('button', { name: 'Travel here' }).click();
     const found = await backdrops(page);
     expect(found.length, 'the confirmation did not open').toBe(2);

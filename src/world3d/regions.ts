@@ -110,6 +110,66 @@ export const LAND: Record<string, LandProfile> = {
     trees: { kind: 'dead', count: 70, colour: '#3a2f25' },
     rocks: { count: 220, colour: '#5f5446' },
   },
+  // The eight lands painted onto the big map (2026-10-23), in the colours of their painting.
+  willowmere: {
+    seed: 113, amp: 6, scale: 0.02, terrace: 0.9, waterLevel: 1.5,
+    colours: { low: '#6f9a4a', mid: '#9dbb62', high: '#a7a586', peak: '#d9d5c0', water: '#6aa8b8', fog: '#d8e4dc', skyTop: '#79aedb', sun: '#fff6de' },
+    fogFar: 240,
+    trees: { kind: 'broadleaf', count: 220, colour: '#4a7a3a' },
+    rocks: { count: 50, colour: '#9a968a' },
+  },
+  redDust: {
+    seed: 127, amp: 10, scale: 0.018, terrace: 0, waterLevel: 0.8,
+    colours: { low: '#a8834f', mid: '#c49a5e', high: '#9a7a5a', peak: '#c8b090', water: '#6a9aa8', fog: '#d8c4a0', skyTop: '#8ab0d0', sun: '#ffe8c0' },
+    fogFar: 220,
+    trees: { kind: 'broadleaf', count: 90, colour: '#5a6a34' },
+    rocks: { count: 120, colour: '#8a6a4a' },
+  },
+  kunlun: {
+    seed: 131, amp: 15, scale: 0.014, terrace: 0, waterLevel: 0.7,
+    colours: { low: '#a09a62', mid: '#c2b77a', high: '#6f7478', peak: '#b4b8b8', water: '#7aa0b0', fog: '#d4d4c4', skyTop: '#6f9cc8', sun: '#fff4dc' },
+    fogFar: 260,
+    trees: { kind: 'pine', count: 80, colour: '#3a5440' },
+    rocks: { count: 200, colour: '#6a6c6a', tall: true },
+  },
+  mirageSands: {
+    seed: 149, amp: 13, scale: 0.012, terrace: 0, waterLevel: 0.6,
+    colours: { low: '#d0a45e', mid: '#e2bc76', high: '#c08a4a', peak: '#e8cf9a', water: '#4fa6a0', fog: '#ecd6a8', skyTop: '#8ab8dc', sun: '#ffe6b0' },
+    fogFar: 250,
+    light: 1.05,
+    trees: { kind: 'broadleaf', count: 30, colour: '#4f7a3a' },
+    rocks: { count: 90, colour: '#a87a4a', tall: true },
+  },
+  thousandIsles: {
+    seed: 157, amp: 11, scale: 0.024, terrace: 0, waterLevel: 3.2,
+    colours: { low: '#d8cc9a', mid: '#5f9a52', high: '#5a7a5a', peak: '#8a9a88', water: '#2fa6b0', fog: '#c4e2e4', skyTop: '#5fa6dc', sun: '#fff8e4' },
+    fogFar: 240,
+    trees: { kind: 'broadleaf', count: 200, colour: '#2f6a3a' },
+    rocks: { count: 120, colour: '#7a7a6e' },
+  },
+  ghostlightFens: {
+    seed: 163, amp: 6, scale: 0.022, terrace: 0, waterLevel: 1.7,
+    colours: { low: '#5a6a62', mid: '#6f7f74', high: '#7f8a86', peak: '#a4aeaa', water: '#4a6a7a', fog: '#a8b8c0', skyTop: '#5a6a7e', sun: '#dce8f0' },
+    fogFar: 120,
+    light: 1.3,
+    trees: { kind: 'dead', count: 220, colour: '#3a403e' },
+    rocks: { count: 60, colour: '#5f6662' },
+  },
+  cloudpiercer: {
+    seed: 173, amp: 32, scale: 0.015, terrace: 0, waterLevel: 0.4,
+    colours: { low: '#8a948c', mid: '#a8b0ac', high: '#7a8088', peak: '#f4f6f8', water: '#a8d0e4', fog: '#eef2f4', skyTop: '#5f94d0', sun: '#fff8e8' },
+    fogFar: 220,
+    trees: { kind: 'snowpine', count: 130, colour: '#2f4a44' },
+    rocks: { count: 180, colour: '#7a8088', tall: true },
+  },
+  southernWilds: {
+    seed: 181, amp: 12, scale: 0.019, terrace: 0, waterLevel: 1.2,
+    colours: { low: '#2f4a26', mid: '#3f5f30', high: '#5a5a42', peak: '#7a7a60', water: '#3f6a5a', fog: '#6a7f60', skyTop: '#5a8060', sun: '#f4ffe0' },
+    fogFar: 130,
+    light: 1.2,
+    trees: { kind: 'broadleaf', count: 560, colour: '#1f4a22' },
+    rocks: { count: 90, colour: '#4d5244' },
+  },
 };
 
 /** A region without a profile of its own walks as the foothills rather than not at all. */

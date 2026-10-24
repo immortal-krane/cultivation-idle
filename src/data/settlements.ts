@@ -11,7 +11,7 @@ import type { Modifier } from './types';
  * cuisine skill makes could only ever be cooked, never ordered.
  *
  * So the regions have settlements now, and the settlements have venues. Two regions deliberately
- * have none — Soul Valley, where the qi runs wrong and nobody lives, and the Fallen Battlefield,
+ * have none: Soul Valley, where the qi runs wrong and nobody lives, and the Fallen Battlefield,
  * which has not finished with what happened on it. Standing in the wild means the nearest market is
  * days away, and that is the point: the map already said a journey should be a decision.
  */
@@ -152,6 +152,96 @@ export const SETTLEMENTS: SettlementDef[] = [
     venues: ['market', 'restaurant'],
     specialty: ['jade_ginseng', 'gu_venom', 'spider_silk'],
     specialtyNote: 'The only shelves in the region with live gu stock and the things you feed them.',
+  },
+  // The eight lands painted onto the big map (2026-10-23). Each sells what no market sold before,
+  // so a new town's local goods never take anything off a shelf a player already shops at.
+  {
+    id: 'willowmereVillage',
+    name: 'Willowmere',
+    regionId: 'willowmere',
+    tier: 'village',
+    description:
+      'A farming village on the river, built round a mill whose waterwheel has not stopped turning in two hundred years. The rice feeds three sects, and all three are polite here.',
+    venues: ['market', 'restaurant'],
+    specialty: ['spirit_rice'],
+    specialtyNote: 'Spirit rice by the sack, the only place it is sold, straight off the paddies that grew it.',
+  },
+  {
+    id: 'redDustCity',
+    name: 'Red Dust City',
+    regionId: 'redDust',
+    tier: 'city',
+    description:
+      'The greatest city in the mortal lands, walled, roofed in red tile and loud from dawn to the night watch. Every road in the world ends at one of its gates, and every caravan pays at all of them.',
+    venues: ['market', 'auction', 'restaurant', 'teahouse'],
+    specialty: ['thunderwood_bark', 'phoenix_parasol'],
+    specialtyNote: 'Caravan goods from both ends of the world: thunder-struck bark from the north, phoenix parasol wood from the fire lands.',
+  },
+  {
+    id: 'ramstone',
+    name: 'Ramstone Camp',
+    regionId: 'kunlun',
+    tier: 'village',
+    description:
+      'Miners’ huts in the lee of the fallen sect’s outer wall, built from its stones. They dig where its disciples used to dig, and leave the inner halls alone.',
+    venues: ['market', 'teahouse'],
+    specialty: ['black_iron', 'earth_marrow_crystal', 'violet_gold_ore'],
+    specialtyNote: 'Ore out of the old sect’s own mines, sold by the sack to anyone who will carry it down the mountain.',
+  },
+  {
+    id: 'ninewells',
+    name: 'Ninewells Oasis',
+    regionId: 'mirageSands',
+    tier: 'town',
+    description:
+      'Palms, a pagoda and nine wells round a spring that never fails. Grave robbers and the people who guard against them drink at the same tables, and pretend not to know each other.',
+    venues: ['market', 'restaurant', 'teahouse'],
+    specialty: ['golden_essence_ore', 'ember_scale'],
+    specialtyNote: 'Tomb gold and glass-scorpion scale, brought up out of the sand and asked no questions about.',
+  },
+  {
+    id: 'pearlhaven',
+    name: 'Pearlhaven',
+    regionId: 'thousandIsles',
+    tier: 'town',
+    description:
+      'A harbour town on the largest of the isles, all stilts, nets and painted boats. Free cultivators come here to be left alone, and the harbourmaster charges them for the privilege.',
+    venues: ['market', 'auction', 'restaurant'],
+    specialty: ['leviathan_scale', 'dragonvein_jade'],
+    specialtyNote: 'Scale and jade off the reefs, landed by divers who know which reef and do not say.',
+  },
+  {
+    id: 'lampwick',
+    name: 'Lampwick',
+    regionId: 'ghostlightFens',
+    tier: 'village',
+    description:
+      'A shuttered little town on stilts above the fen, where every house hangs a lamp of its own so nobody mistakes it for one of the others.',
+    venues: ['market', 'teahouse'],
+    specialty: ['moonshadow_grass', 'ghost_willow'],
+    specialtyNote: 'What the fen gives up to people patient enough to wait on it: moonshadow grass, and the pale willow that grows out of the water.',
+  },
+  {
+    id: 'cloudsaddle',
+    name: 'Cloudsaddle Monastery',
+    regionId: 'cloudpiercer',
+    tier: 'town',
+    description:
+      'A monastery town on the saddle between two peaks, at the foot of the long stair. The monks keep the road up open, and keep an eye on everyone who takes it.',
+    venues: ['market', 'restaurant', 'teahouse'],
+    specialty: ['thunder_crystal', 'starsilver_ore', 'thunder_eagle_feather'],
+    specialtyNote: 'Storm-grown crystal and starsilver off peaks so high the lightning strikes upward.',
+  },
+  {
+    id: 'redcord',
+    name: 'Redcord Watch',
+    regionId: 'southernWilds',
+    tier: 'village',
+    description:
+      'Wooden watchtowers at the edge of the great trees, where six generations of hunters have tied red cord to mark how far in they dared to go.',
+    venues: ['market', 'restaurant'],
+    specialty: ['purple_lingzhi', 'golden_silk_nanmu'],
+    specialtyNote: 'Lingzhi and golden nanmu from under the giant trees, the hunters’ trade when the hunting is lean.',
   },
   // The Upper Lands (data/upperMap.ts). Few places up here are lived in. What their markets carry is
   // the ordinary article as a city's is, and the region's own herb: a late band's rare materials are

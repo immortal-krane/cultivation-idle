@@ -35,12 +35,15 @@ describe('the world map', () => {
   });
 
   it('keeps places far enough apart to tell them apart', () => {
+    // Sixteen towns on the painting stand on the towns painted for them, so this is a floor, not a
+    // spacing: the closest pair (the marsh and the fens) is 112 apart. That their names never meet
+    // at any width is measured in the browser (e2e/world.spec.ts).
     const ids = Object.keys(REGION_POS);
     for (let i = 0; i < ids.length; i++) {
       for (let j = i + 1; j < ids.length; j++) {
         const a = REGION_POS[ids[i]];
         const b = REGION_POS[ids[j]];
-        expect(Math.hypot(a.x - b.x, a.y - b.y), `${ids[i]} and ${ids[j]} are drawn on top of each other`).toBeGreaterThan(150);
+        expect(Math.hypot(a.x - b.x, a.y - b.y), `${ids[i]} and ${ids[j]} are drawn on top of each other`).toBeGreaterThan(110);
       }
     }
   });

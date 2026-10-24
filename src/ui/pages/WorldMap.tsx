@@ -4,7 +4,7 @@ import { UPPER_GATE, UPPER_LOOK, UPPER_MAP, UPPER_POS } from '../../data/upperMa
 import { realmTitle } from '../../data/realms';
 import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
 import { SETTLEMENT_BY_REGION } from '../../data/settlements';
-import { GATE_TAG, GROUND_POS, MAP_HEIGHT, MAP_LANDMARKS, MAP_WIDTH, PLACE_LAYOUT, REGION_LOOK, REGION_POS, SECT_OFFSET } from '../../data/worldMap';
+import { GATE_TAG, GROUND_POS, MAP_HEIGHT, MAP_LANDMARKS, MAP_WIDTH, PLACE_LAYOUT, REGION_LOOK, REGION_POS, SECT_OFFSET, UPPER_LANDMARKS } from '../../data/worldMap';
 import { currentRegionId, isTravelling, regionName, travelDaysLeft } from '../../engine/systems/map';
 import { upperMapArt, worldMapArt } from '../art/gameArt';
 import { SectEmblem } from '../art/SectEmblem';
@@ -238,8 +238,9 @@ export function WorldMap({
           </button>
         )}
         {/* The land's own names (data/worldMap.ts): the great ones always, the small ones closer. */}
-        {!upper &&
-          MAP_LANDMARKS.filter((l) => l.kind !== 'minor' || zoom.z >= LANDMARK_ZOOM).map((l) => (
+        {(upper ? UPPER_LANDMARKS : MAP_LANDMARKS)
+          .filter((l) => l.kind !== 'minor' || zoom.z >= LANDMARK_ZOOM)
+          .map((l) => (
             <span key={l.name} className={`wm-landmark ${l.kind}`} style={{ left: `${(l.x / MAP_WIDTH) * 100}%`, top: `${(l.y / MAP_HEIGHT) * 100}%` }}>
               {l.name}
             </span>

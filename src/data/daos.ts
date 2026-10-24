@@ -254,6 +254,14 @@ export const REGION_DAOS: Record<string, DaoId[]> = {
   soulValley: ['darkness', 'soul'],
   venomJungle: ['poison', 'wood'],
   fallenBattlefield: ['blood', 'death'],
+  willowmere: ['rain', 'wood'],
+  redDust: ['earth', 'karma'],
+  kunlun: ['stone', 'wind'],
+  mirageSands: ['sand', 'illusion'],
+  thousandIsles: ['water', 'freedom'],
+  ghostlightFens: ['yin', 'mist'],
+  cloudpiercer: ['heaven', 'cloud'],
+  southernWilds: ['wood', 'beastTaming'],
 };
 
 /** What meditating by day teaches, and by night. */

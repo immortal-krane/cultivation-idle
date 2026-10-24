@@ -23,6 +23,22 @@ export const REGION_SCENES: Record<string, string> = {
     'A jungle canopy thick enough to make its own weather: huge leaves, hanging vines, dripping wet, everything faintly iridescent and faintly poisonous, strange glowing flowers and fungus. Green-black with acid green and purple accents.',
   fallenBattlefield:
     'Old ground that has not finished with what happened on it: broken swords and spears grown over with grass, tattered banners, and a vast rusted armoured shape in the far distance, far too big to have been a person. Quiet and sad rather than gruesome - no bodies, no blood. Rust, ochre and faded green.',
+  willowmere:
+    'Wide river plains of willow trees and flooded rice paddies, a farming village round a mill with a turning waterwheel, ducks on the water. Soft green, gold and river blue. Gentle and peaceful.',
+  redDust:
+    'The great trading city where every road meets: high walls, many red-tiled roofs, a tall market tower, caravans of carts and camels on the dusty roads outside the gates. Warm red and dusty ochre, busy and loud.',
+  kunlun:
+    'A high windswept plateau of pale gold grass under a huge sky, the broken halls and toppled statues of a fallen sect, mine entrances in the cliffs and flocks of rams. Pale gold, slate grey and faded red.',
+  mirageSands:
+    'Rolling desert dunes with the tops of buried tombs and a ruined gateway sticking out of the sand, an oasis with palms and a small pagoda, heat shimmer on the horizon. Sand gold and sun-bleached orange.',
+  thousandIsles:
+    'A cluster of small green islands in a turquoise sea, a harbour town of stilts and painted boats on the largest one, coral shallows and pearl-coloured sandbars. Turquoise, jade and white.',
+  ghostlightFens:
+    'A pale haunted mire at dusk, drifting blue-white lights over still water, shrines sunk to their roofs, a shuttered little town on stilts with a lamp at every window. Pale blue, grey-green and moonlight white. Eerie, not gory.',
+  cloudpiercer:
+    'The tallest mountains in the world, needle peaks rising out of a sea of cloud, a monastery town on a high saddle between them and a long stone stair winding up the cliffs to the sky. White, gold light and storm grey.',
+  southernWilds:
+    'An untamed ancient forest of giant trees, far bigger than any others, with a hunters’ outpost of wooden watchtowers at its edge and red cords tied round the trunks. Deep green and mossy brown.',
 };
 
 /** Each sect's emblem: what is drawn inside the crest. */

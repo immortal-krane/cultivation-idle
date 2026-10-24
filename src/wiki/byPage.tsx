@@ -805,8 +805,8 @@ export function WorldGuide() {
         </p>
         <p>
           <strong>The Upper Lands.</strong> From {realmTitle(UPPER_OPENS)} a second map opens: the {UPPER_MAP.length} regions
-          above Nascent Soul, from the Sundered Monastery to the Unspoken Name, joined to the mortal world by one road up from
-          the Fallen Battlefield. Each yields a herb or ore of its band while you gather there, and a few hold towns of their
+          above Nascent Soul, from the Sundered Monastery to the Unspoken Name, joined to the mortal world by one road up the
+          long stair of the Cloudpiercer Peaks. Each yields a herb or ore of its band while you gather there, and a few hold towns of their
           own. Nobody walks them in 3D yet.
         </p>
         <p>

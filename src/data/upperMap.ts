@@ -6,7 +6,8 @@ import type { MapPoint } from './worldMap';
  * The Upper Lands: the fourteen regions above Nascent Soul, on a map of their own (the owner's
  * choice, 2026-10-18). They were hunting grounds on the Combat page and nowhere at all on the
  * world, so the world ended at Nascent Soul while the game went on to Dao Ancestor. Now the road
- * goes on: one road up from the Fallen Battlefield, winding upward realm by realm to the last place.
+ * goes on: one road up the long stair of the Cloudpiercer Peaks (the Fallen Battlefield's, until the
+ * peaks were painted), winding upward realm by realm to the last place.
  *
  * The same regions (data/highRealms.ts) hold the monsters; this is where they stand. The map is
  * drawn in code until it is painted. Nobody walks here in 3D yet: the walk is the mortal world's.
@@ -20,7 +21,7 @@ import type { MapPoint } from './worldMap';
 export const UPPER_OPENS = 5;
 
 /** The one road between the two maps: the Fallen Battlefield below, the Sundered Monastery above. */
-export const UPPER_GATE = { mortal: 'fallenBattlefield', upper: 'sunderedMonastery' } as const;
+export const UPPER_GATE = { mortal: 'cloudpiercer', upper: 'sunderedMonastery' } as const;
 
 function region(
   id: string,

@@ -70,7 +70,7 @@ test.describe('the world', () => {
     }
     await expect(page.getByRole('tablist', { name: 'World sections' }), 'the old tabs are back').toHaveCount(0);
     const map = page.getByRole('group', { name: 'World map' });
-    await expect(map.locator('.wm-town')).toHaveCount(8);
+    await expect(map.locator('.wm-town')).toHaveCount(16);
     await expect(map.locator('.wm-sect')).toHaveCount(6);
     await expect(map.getByRole('button', { name: /Cloudrest Town.*you are here/ })).toBeVisible();
   });
@@ -109,13 +109,19 @@ test.describe('the world', () => {
             if (a.owner === b.owner) continue;
             if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 1 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 1) clash.push(`${a.who} / ${b.who}`);
           }
-        const off = marks.filter((m) => m.r.left < map.left || m.r.right > map.right || m.r.top < map.top || m.r.bottom > map.bottom).map((m) => m.who);
+        // Off the painting, or under the buttons in its corner, which sit over whatever is there. A
+        // phone's whole map is a hand's width under buttons a finger wide, so there it opens close
+        // in (useMapZoom) and the corner is only held clear from a tablet up.
+        const corner = document.querySelector('.wm-corner')!.getBoundingClientRect();
+        const wide = document.querySelector('.world-map')!.clientWidth >= 600;
+        const under = (r: DOMRect) => wide && r.left < corner.right && corner.left < r.right && r.top < corner.bottom && corner.top < r.bottom;
+        const off = marks.filter((m) => m.r.left < map.left || m.r.right > map.right || m.r.top < map.top || m.r.bottom > map.bottom || under(m.r)).map((m) => m.who);
         return { marks: marks.length, clash, off };
       });
-      // 8 towns and 6 sects (a seal and a name each), 11 names of the land, and the road up.
-      await expect.poll(async () => (await measure()).marks, { message: 'the marks were not found, so this proves nothing' }).toBe(8 * 2 + 6 * 2 + 11 + 1);
+      // 16 towns and 6 sects (a seal and a name each), the 3 great names of the land, and the road up.
+      await expect.poll(async () => (await measure()).marks, { message: 'the marks were not found, so this proves nothing' }).toBe(16 * 2 + 6 * 2 + 3 + 1);
       await expect.poll(async () => (await measure()).clash, { message: `marks covering each other at ${width}px`, timeout: 3000 }).toEqual([]);
-      await expect.poll(async () => (await measure()).off, { message: `marks off the edge of the map at ${width}px`, timeout: 3000 }).toEqual([]);
+      await expect.poll(async () => (await measure()).off, { message: `marks off the edge of the map, or under its corner buttons, at ${width}px`, timeout: 3000 }).toEqual([]);
     }
   });
 
@@ -257,7 +263,7 @@ test.describe('the world', () => {
   });
 
   test('a town you are not in shows what it has, shut, and offers the road', async ({ page }) => {
-    await openPlace(page, saveIn('azureFoothills'), /^Cinderforge City/);
+    await openPlace(page, saveIn('azureFoothills'), /^Red Dust City/);
     await expect(page.getByRole('tablist', { name: /Places in/ })).toHaveCount(0);
     await expect(page.getByText('Open to somebody standing there.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Travel here' })).toBeEnabled();
@@ -270,7 +276,7 @@ test.describe('the world', () => {
   });
 
   test('setting out from a place puts you on the road, and the map shows it', async ({ page }) => {
-    await openPlace(page, saveIn('azureFoothills'), /^Cinderforge City/);
+    await openPlace(page, saveIn('azureFoothills'), /^Red Dust City/);
     await page.getByRole('button', { name: 'Travel here' }).click();
     await page.getByRole('button', { name: 'Set out' }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);

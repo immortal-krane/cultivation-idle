@@ -188,6 +188,62 @@ export const TOWN_LINES: Record<string, string[]> = {
     'The bones are older than any sect. Older than the gods, some say. They fell here anyway.',
     'Nothing grows here but the grass, and the grass grows very well. Think about why.',
   ],
+  willowmere: [
+    'The mill wheel has turned for two hundred years. The day it stops, the old women say, run.',
+    'Three sects buy our rice, and every one of them thinks it is the only one.',
+    'Something keeps letting the carp out of the millpond. The carp, mostly.',
+    'If you want to see the weir by night, take a lamp and a friend who swims.',
+    'The scarecrows in the far fields move about a bit. We do not talk about it at harvest.',
+  ],
+  redDust: [
+    'Every road in the world ends at one of our gates. Most of them charge you on the way in.',
+    'Do not buy a pill in the night market unless you watched it being made, and not even then.',
+    'The Toll King says he keeps the west road safe. From whom, nobody has ever asked him.',
+    'I have sold to sect masters and to beggars, and the beggars haggle better.',
+    'The milestone outside the east gate gives the distance to places that are not on the map. Do not go.',
+  ],
+  kunlun: [
+    'When the bells ring in the old towers, put your pick down. Nobody here has found out why, and nobody wants to.',
+    'The rams lick iron out of the cliffs. Follow the rams and you will find the iron.',
+    'An old man runs the sword forms in the broken yard every dawn. He is not alive. He is very good.',
+    'Never turn the name board over. Not even to read it. Especially not to read it.',
+    'The wind has blown from the west for three hundred years. My grandmother said it used to blow both ways.',
+  ],
+  mirageSands: [
+    'Drink before you are thirsty and walk before it is hot. The sand has buried people who knew better.',
+    'If you see a second oasis past the first one, look away and count to a hundred.',
+    'The tomb guards and the grave robbers drink here together. Do not take sides at the well.',
+    'The queen’s statue watches the oasis. People who dig at her back say she watches them too.',
+    'Glass scorpions are only seen when they move. So if you see one, it is already moving.',
+  ],
+  thousandIsles: [
+    'The harbour bell rings once at dusk for every boat that did not come home. It rang twice yesterday.',
+    'Pay the harbour fee. Pay it twice if you have to. The pirates charge more.',
+    'There is an island out past the reef that moves. The village on it is very tired of it.',
+    'Every free cultivator here cut one character into the lighthouse stele. None of them will say which.',
+    'Dive for pearls at the near reef. Leave the far reef to the ones who are already down there.',
+  ],
+  ghostlightFens: [
+    'Shut your shutters at dusk. Not because of the lights. Because of you.',
+    'Every house hangs its own lamp, so nobody mistakes us for the others out on the water.',
+    'If you hear the shrine bell ringing under the water, it is the hour for prayer. Pray.',
+    'The lamp-maker has never once bought oil, and her lamps never go out.',
+    'A bride walks the causeway some nights. She is not waiting for anyone from here. We hope.',
+  ],
+  cloudpiercer: [
+    'The monks sweep the long stair every morning, they say. I have lived here forty years and never seen a broom.',
+    'Up here the storms are below you. The lightning comes up. Do not stand on anything metal.',
+    'Every climber gets a cup of tea at the foot of the stair. Drink it. It is the last kindness on the way.',
+    'The keeper on the stair has stopped a few. He asks them something first. Nobody tells us what.',
+    'The cranes are not for riding. The paintings are wrong, and the cranes know it.',
+  ],
+  southernWilds: [
+    'Past the last red cord, nobody has come back to tie another. Keep inside the cord.',
+    'We do not name the tiger. We say “the cat” and look behind us.',
+    'The great elder tree is alive. Take nothing from it and the wilds take nothing from you.',
+    'My great-grandfather came here to hunt the white stag. So did his son, and his. So will I.',
+    'Mind the trees that walk. They are slow, and they are patient, and they remember.',
+  ],
 };
 
 /** Whoever keeps a venue. */

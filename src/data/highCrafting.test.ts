@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { MONSTERS } from './combat';
+import { MONSTERS, REGIONS } from './combat';
 import { HIGH_TIERS, highRecipes } from './highCrafting';
 import { ITEMS, ITEM_LIST } from './items';
 import { REALMS } from './realms';
 import { SKILL_ACTIONS } from './skills';
+import { REGION_POS } from './worldMap';
 import type { WeaponType } from './types';
 
 // Equipment and recipes for every rank above Core Formation.
@@ -180,7 +181,10 @@ describe('what each high monster leaves behind', () => {
   // Every monster above Core Formation used to drop the same few things, so which one you hunted
   // made no difference. Each now leaves a piece of itself, and its band's forging asks for it.
   const high = Object.values(MONSTERS).filter((m) => m.realm >= 4 && m.loot.some((l) => l.itemId.startsWith('part_')));
-  const highIds = Object.values(MONSTERS).filter((m) => m.loot.some((l) => ['beast_core_4', 'beast_core_5', 'beast_core_6', 'beast_core_7', 'beast_core_8'].includes(l.itemId)) && !['frostWyrm', 'abyssalLeviathan', 'fallenGeneral', 'godCorpse'].includes(m.id));
+  // The painted mortal lands' own creatures drop the mortal world's goods instead, the Fallen
+  // Battlefield's general as much as the Cloudpiercer stair's keeper: parts are the high chain's.
+  const mortal = new Set(REGIONS.filter((r) => REGION_POS[r.id]).flatMap((r) => r.monsters));
+  const highIds = Object.values(MONSTERS).filter((m) => m.loot.some((l) => ['beast_core_4', 'beast_core_5', 'beast_core_6', 'beast_core_7', 'beast_core_8'].includes(l.itemId)) && !mortal.has(m.id));
 
   it('every one of them drops a part of its own, and no two share one', () => {
     for (const m of highIds) expect(m.loot.some((l) => l.itemId === `part_${m.id}`), `${m.name} drops nothing of its own`).toBe(true);

@@ -1,6 +1,6 @@
 /**
  * Travelling merchants (El's suggestion; docs/SPEC.md, "Travelling merchants"). Three traders go
- * round the six towns on a timetable the whole world keeps: a few days in a town, a few on the
+ * round every town of the mortal lands on a timetable the whole world keeps: a few days in a town, a few on the
  * road, then the next town on their round. Each carries goods no market stocks, a few lots at a
  * time, picked for the cultivator you are. You find them in a town's market while they are there;
  * the World page says where each one is, and where they are going.
@@ -33,7 +33,7 @@ export interface MerchantDef {
   goods: MerchantLot[];
 }
 
-/** Days in a town, then days on the road; a round of the six towns. */
+/** Days in a town, then days on the road; a round of every town in the mortal lands. */
 export const MERCHANT_STAY_DAYS = 3;
 export const MERCHANT_ROAD_DAYS = 3;
 /** Lots laid out each visit. */
@@ -50,7 +50,7 @@ export const MERCHANTS: MerchantDef[] = [
     title: 'the Menagerie Cart',
     icon: '🐾',
     greeting: 'Mind your fingers near the crate on the left. Everything in it is asleep, and I would like it to stay that way.',
-    route: ['cloudrest', 'reedmoor', 'nineleaf', 'tidewatch', 'frostmarch', 'cinderforge'],
+    route: ['cloudrest', 'willowmereVillage', 'reedmoor', 'lampwick', 'nineleaf', 'redcord', 'ninewells', 'pearlhaven', 'tidewatch', 'cloudsaddle', 'frostmarch', 'ramstone', 'cinderforge', 'redDustCity'],
     offset: 0,
     markup: 3.5,
     goods: [
@@ -74,7 +74,7 @@ export const MERCHANTS: MerchantDef[] = [
     title: 'the Pill Peddler',
     icon: '🧺',
     greeting: 'Every one of these I made myself, or bought from somebody who swore they did. Take your time. I have all of it.',
-    route: ['frostmarch', 'cloudrest', 'cinderforge', 'reedmoor', 'tidewatch', 'nineleaf'],
+    route: ['frostmarch', 'cloudsaddle', 'ramstone', 'redDustCity', 'cloudrest', 'willowmereVillage', 'reedmoor', 'lampwick', 'cinderforge', 'ninewells', 'tidewatch', 'pearlhaven', 'redcord', 'nineleaf'],
     offset: 2,
     markup: 3,
     goods: [
@@ -100,7 +100,7 @@ export const MERCHANTS: MerchantDef[] = [
     title: 'the Array Wagon',
     icon: '🧭',
     greeting: 'Every disc on this wagon has been tested. Some of them by people who are still with us.',
-    route: ['tidewatch', 'cinderforge', 'cloudrest', 'nineleaf', 'frostmarch', 'reedmoor'],
+    route: ['tidewatch', 'pearlhaven', 'redcord', 'nineleaf', 'ninewells', 'cinderforge', 'redDustCity', 'cloudrest', 'willowmereVillage', 'lampwick', 'reedmoor', 'frostmarch', 'cloudsaddle', 'ramstone'],
     offset: 4,
     markup: 3,
     goods: [

@@ -60,6 +60,17 @@ export const HOUSE_TASTES: Record<string, HouseTaste> = {
     treasures: true,
     ids: ['heaven_defying_fruit', 'star_marrow', 'sky_mending_stone', 'dragon_blood_grass'],
   },
+  redDustCity: {
+    note: 'The crossroads’ hall, where every caravan sells what it could not sell at home: a little of everything, and more of it than anywhere else.',
+    categories: ['pill', 'herb', 'ore', 'material', 'food', 'tool'],
+    ids: ['thunderwood_bark', 'phoenix_parasol', 'koi_scale_amulet'],
+  },
+  pearlhaven: {
+    note: 'The isles’ hall, on the quay: pearls, reef jade and what the divers bring up from wrecks that nobody admits were wrecked.',
+    categories: ['treasure', 'talisman', 'ore'],
+    treasures: true,
+    ids: ['sea_sovereign_pearl', 'dragonvein_jade', 'leviathan_scale'],
+  },
   gatewatch: {
     note: 'The gate city’s hall: whatever gets a cultivator through a tribulation, bought by people who have seen what happens without it.',
     categories: ['pill'],

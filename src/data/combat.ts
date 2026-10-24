@@ -752,6 +752,169 @@ export const MONSTERS: Record<string, MonsterDef> = Object.fromEntries(monsters.
 // Their scrolls fall from the bosses of their realm.
 addCatalogueDrops(MONSTERS);
 
+/**
+ * The creatures of the eight lands painted onto the big map (2026-10-23).
+ *
+ * Each stands on an existing creature's footing: the same rank and stage, so the same place on the
+ * curve the early ranks were tuned to by hand, a little tougher or softer than it, with its own
+ * drops. A tougher one pays more for the longer fight and a softer one less, so a new land is a
+ * second place to hunt at a rank and never a faster one. Added after the catalogue's scrolls were
+ * shared out, so no scroll a player already hunts moved to a new boss.
+ */
+interface Kin {
+  id: string;
+  from: string;
+  name: string;
+  icon: string;
+  element: MonsterDef['element'];
+  damageType: MonsterDef['damageType'];
+  bulk?: number;
+  bite?: number;
+  loot: LootEntry[];
+  description: string;
+}
+const r2 = (n: number) => Math.max(1, Math.round(n));
+function kinOf(k: Kin): MonsterDef {
+  const t = MONSTERS[k.from];
+  const bulk = k.bulk ?? 1;
+  const bite = k.bite ?? 1;
+  return {
+    id: k.id,
+    name: k.name,
+    icon: k.icon,
+    realm: t.realm,
+    stage: t.stage,
+    hp: r2(t.hp * bulk),
+    attack: r2(t.attack * bite),
+    accuracy: t.accuracy,
+    evasion: t.evasion,
+    defense: t.defense,
+    attackIntervalSec: t.attackIntervalSec,
+    element: k.element,
+    damageType: k.damageType,
+    pathXp: r2(t.pathXp * bulk),
+    spiritStones: [r2(t.spiritStones[0] * bulk), r2(t.spiritStones[1] * bulk)],
+    loot: k.loot,
+    description: k.description,
+    ...(t.boss ? { boss: true } : {}),
+  };
+}
+const meat = (realm: number): LootEntry => ({ itemId: 'beast_meat', min: 1, max: 1 + realm, chance: 0.6 });
+const LAND_KIN: Kin[] = [
+  // Willowmere Plains
+  { id: 'paddyCrab', from: 'spiritRabbit', name: 'Paddy Crab', icon: '🦀', element: 'water', damageType: 'physical', bulk: 1.1, bite: 0.9,
+    loot: [{ itemId: 'spirit_rice', min: 1, max: 2, chance: 0.4 }, meat(0)], description: 'It lives in the flooded fields and has strong opinions about feet.' },
+  { id: 'willowGoose', from: 'greyWolf', name: 'Willow Goose', icon: '🪿', element: 'wood', damageType: 'physical', bulk: 0.9, bite: 1.1,
+    loot: [{ itemId: 'spirit_grass', min: 1, max: 3, chance: 0.5 }, meat(0)], description: 'The farmers keep geese to warn them of strangers. This one decided you are one.' },
+  { id: 'waterBuffalo', from: 'greenSerpent', name: 'Spirit Water Buffalo', icon: '🐃', element: 'earth', damageType: 'physical', bulk: 1.25, bite: 0.85,
+    loot: [{ itemId: 'beast_core_1', min: 1, max: 1, chance: 0.06 }, meat(0)], description: 'Ploughed the same field for forty years, drank from a spirit spring, and stopped taking orders.' },
+  { id: 'walkingScarecrow', from: 'ironbackBoar', name: 'Walking Scarecrow', icon: '🌾', element: 'wood', damageType: 'qi', bulk: 0.9, bite: 1.1,
+    loot: [{ itemId: 'spirit_rice', min: 2, max: 4, chance: 0.5 }, { itemId: 'qi_gathering_pill', min: 1, max: 2, chance: 0.3 }, { itemId: 'beast_core_1', min: 1, max: 1, chance: 0.1 }],
+    description: 'Somebody tucked a talisman into its hat to keep the crows off. It kept the crows off, and then it kept going.' },
+  { id: 'goldenCarpKing', from: 'moonshadowWolfKing', name: 'Old Whiskers, the Golden Carp', icon: '🐟', element: 'water', damageType: 'qi',
+    loot: [{ itemId: 'beast_core_1', min: 2, max: 3, chance: 1 }, { itemId: 'beast_core_2', min: 1, max: 1, chance: 0.4 }, { itemId: 'koi_scale_amulet', min: 1, max: 1, chance: 0.08 }, { itemId: 'dao_seed_water', min: 1, max: 1, chance: 0.02 }],
+    description: 'Boss. The weir was built to keep him in the millpond. He has been letting it think so for a century.' },
+  // Red Dust Crossroads
+  { id: 'dustJackal', from: 'marshToad', name: 'Dust Jackal', icon: '🐕', element: 'earth', damageType: 'physical', bulk: 0.95, bite: 1.05,
+    loot: [{ itemId: 'wolf_pelt', min: 1, max: 1, chance: 0.6 }, { itemId: 'beast_core_1', min: 1, max: 1, chance: 0.12 }, meat(1)], description: 'They follow the caravans for what falls off the carts, and lately for what they can pull off.' },
+  { id: 'roadBandit', from: 'rogueCultivator', name: 'Red Dust Bandit', icon: '🗡️', element: 'metal', damageType: 'physical', bulk: 1.1, bite: 0.95,
+    loot: [{ itemId: 'qi_gathering_pill', min: 1, max: 3, chance: 0.4 }, { itemId: 'iron_sword', min: 1, max: 1, chance: 0.03 }, { itemId: 'iron_knuckles', min: 1, max: 1, chance: 0.03 }, { itemId: 'tech_sword_crescent', min: 1, max: 1, chance: 0.03 }],
+    description: 'Every caravan pays the road. Some pay the guards, and some pay him.' },
+  { id: 'sandViper', from: 'blackwindPython', name: 'Red Sand Viper', icon: '🐍', element: 'earth', damageType: 'physical', bulk: 0.9, bite: 1.1,
+    loot: [{ itemId: 'serpent_gall', min: 1, max: 2, chance: 0.6 }, { itemId: 'beast_core_1', min: 1, max: 2, chance: 0.25 }, meat(1)], description: 'The colour of the road, and it lies along the road, and the road is where you walk.' },
+  { id: 'banditCaptain', from: 'bloodMoonDisciple', name: 'Bandit Captain', icon: '🏴', element: 'fire', damageType: 'qi',
+    loot: [{ itemId: 'burning_blood_pill', min: 1, max: 1, chance: 0.2 }, { itemId: 'azure_steel_sword', min: 1, max: 1, chance: 0.03 }, { itemId: 'tech_blood_surge', min: 1, max: 1, chance: 0.03 }, { itemId: 'beast_core_2', min: 1, max: 1, chance: 0.06 }],
+    description: 'Failed a sect’s entrance exam, twice. Runs forty men now, which is more disciples than the sect has.' },
+  { id: 'counterfeitImmortal', from: 'corpseSpider', name: 'Counterfeit Immortal', icon: '🎭', element: 'metal', damageType: 'soul', bulk: 0.9, bite: 1.1,
+    loot: [{ itemId: 'qi_gathering_pill', min: 2, max: 4, chance: 0.5 }, { itemId: 'tech_mind_shatter', min: 1, max: 1, chance: 0.025 }, { itemId: 'beast_core_2', min: 1, max: 1, chance: 0.08 }],
+    description: 'He sells pills that do nothing, which is a mercy, set beside the ones he sells that do something.' },
+  { id: 'tollKing', from: 'blackwaterCrocKing', name: 'The Toll King of Red Dust', icon: '👑', element: 'metal', damageType: 'physical',
+    loot: [{ itemId: 'beast_core_2', min: 1, max: 2, chance: 1 }, { itemId: 'tech_ten_thousand', min: 1, max: 1, chance: 0.04 }, { itemId: 'koi_scale_amulet', min: 1, max: 1, chance: 0.05 }, { itemId: 'manual_golden_edge', min: 1, max: 1, chance: 0.05 }],
+    description: 'Boss. He took the old fort on the west road and charged for passing it. The city decided that was cheaper than a war.' },
+  // Kunlun Highlands
+  { id: 'stonehornRam', from: 'emberScorpion', name: 'Stonehorn Ram', icon: '🐏', element: 'earth', damageType: 'physical', bulk: 1.1, bite: 0.95,
+    loot: [{ itemId: 'beast_core_2', min: 1, max: 1, chance: 0.08 }, { itemId: 'iron_ore', min: 1, max: 3, chance: 0.4 }, meat(2)], description: 'It licks the iron out of the cliffs. Its horns ring when it charges.' },
+  { id: 'highlandVulture', from: 'frostWolf', name: 'Highland Vulture', icon: '🦅', element: 'metal', damageType: 'physical', bulk: 0.9, bite: 1.1,
+    loot: [{ itemId: 'thunder_eagle_feather', min: 1, max: 1, chance: 0.3 }, { itemId: 'beast_core_2', min: 1, max: 1, chance: 0.1 }], description: 'It circles the fallen sect’s halls, because for three hundred years that has been where the bodies are.' },
+  { id: 'ruinSentinel', from: 'scorchGolem', name: 'Ruin Sentinel', icon: '🗿', element: 'earth', damageType: 'physical',
+    loot: [{ itemId: 'black_iron', min: 1, max: 3, chance: 0.6 }, { itemId: 'earth_marrow_crystal', min: 1, max: 1, chance: 0.2 }, { itemId: 'beast_core_2', min: 1, max: 1, chance: 0.12 }],
+    description: 'It guards a sect that no longer exists against people who no longer care.' },
+  { id: 'unquietDisciple', from: 'ashenCultivator', name: 'Unquiet Disciple of Kunlun', icon: '👤', element: 'metal', damageType: 'soul', bulk: 0.95, bite: 1.05,
+    loot: [{ itemId: 'base_consolidation_pill', min: 1, max: 2, chance: 0.2 }, { itemId: 'tech_soul_ward', min: 1, max: 1, chance: 0.03 }, { itemId: 'tech_metal_blades', min: 1, max: 1, chance: 0.03 }, { itemId: 'soul_essence', min: 1, max: 2, chance: 0.4 }],
+    description: 'Still running the morning forms in the ruined yard. He corrects yours.' },
+  { id: 'brokenSwordPatriarch', from: 'salamanderKing', name: 'The Broken Sword Patriarch', icon: '⚔️', element: 'metal', damageType: 'qi',
+    loot: [{ itemId: 'beast_core_3', min: 1, max: 1, chance: 1 }, { itemId: 'dao_seed_metal', min: 1, max: 1, chance: 0.05 }, { itemId: 'manual_golden_edge', min: 1, max: 1, chance: 0.08 }, { itemId: 'star_iron_sword', min: 1, max: 1, chance: 0.03 }],
+    description: 'Boss. The last master of the sect that fell here. He has held its gate for three hundred years, against nobody.' },
+  // Mirage Sands
+  { id: 'glassScorpion', from: 'emberScorpion', name: 'Glass Scorpion', icon: '🦂', element: 'earth', damageType: 'physical', bulk: 0.95, bite: 1.05,
+    loot: [{ itemId: 'ember_scale', min: 1, max: 2, chance: 0.6 }, { itemId: 'beast_core_2', min: 1, max: 1, chance: 0.08 }, meat(2)], description: 'Clear as glass and only seen when it moves, which it does just before you notice it.' },
+  { id: 'duneWurm', from: 'scorchGolem', name: 'Dune Wurm', icon: '🪱', element: 'earth', damageType: 'physical', bulk: 1.15, bite: 0.9,
+    loot: [{ itemId: 'cinnabar', min: 1, max: 2, chance: 0.4 }, { itemId: 'beast_core_2', min: 1, max: 1, chance: 0.14 }, meat(2)], description: 'The dunes move at night. Mostly that is the wind.' },
+  { id: 'mirageFox', from: 'flameWisp', name: 'Mirage Fox', icon: '🦊', element: 'fire', damageType: 'soul', bulk: 0.95, bite: 1.05,
+    loot: [{ itemId: 'flame_lily', min: 1, max: 2, chance: 0.5 }, { itemId: 'soul_essence', min: 1, max: 1, chance: 0.3 }, { itemId: 'tech_mind_shatter', min: 1, max: 1, chance: 0.025 }],
+    description: 'You see three. There is one. It is never the one you hit.' },
+  { id: 'tombGuardian', from: 'ashenCultivator', name: 'Tomb Guardian', icon: '⚱️', element: 'metal', damageType: 'physical', bulk: 1.1, bite: 0.9,
+    loot: [{ itemId: 'golden_essence_ore', min: 1, max: 1, chance: 0.15 }, { itemId: 'purity_refining_pill', min: 1, max: 1, chance: 0.1 }, { itemId: 'flamesteel_sword', min: 1, max: 1, chance: 0.02 }, { itemId: 'tech_earth_spike', min: 1, max: 1, chance: 0.04 }],
+    description: 'Buried standing up, with orders. The orders did not say when to stop.' },
+  { id: 'sandQueen', from: 'venomMother', name: 'The Sleeping Queen of the Sands', icon: '🏺', element: 'earth', damageType: 'soul',
+    loot: [{ itemId: 'beast_core_3', min: 1, max: 1, chance: 1 }, { itemId: 'dao_seed_earth', min: 1, max: 1, chance: 0.05 }, { itemId: 'heavens_fortune_pendant', min: 1, max: 1, chance: 0.02 }, { itemId: 'golden_essence_ore', min: 1, max: 2, chance: 0.4 }],
+    description: 'Boss. Buried with her court, and her court with her. She does not like the sound of digging.' },
+  // The Thousand Isles
+  { id: 'coralCrab', from: 'thunderEagle', name: 'Coral-Shell Crab', icon: '🦀', element: 'water', damageType: 'physical', bulk: 1.2, bite: 0.85,
+    loot: [{ itemId: 'beast_core_3', min: 1, max: 1, chance: 0.1 }, { itemId: 'spirit_spring_water', min: 1, max: 1, chance: 0.2 }, meat(3)], description: 'The reef grew on its back, and it has started to think of the reef as its armour.' },
+  { id: 'reefShark', from: 'tideSerpent', name: 'Reef Shark', icon: '🦈', element: 'water', damageType: 'physical', bulk: 0.95, bite: 1.05,
+    loot: [{ itemId: 'leviathan_scale', min: 1, max: 1, chance: 0.3 }, { itemId: 'beast_core_3', min: 1, max: 1, chance: 0.14 }, meat(3)], description: 'It circles the boats in the shallows, patient as a tax collector.' },
+  { id: 'islePirate', from: 'demonicElder', name: 'Isle Pirate', icon: '🏴‍☠️', element: 'metal', damageType: 'qi', bulk: 0.9, bite: 1.05,
+    loot: [{ itemId: 'dragon_bone_gauntlets', min: 1, max: 1, chance: 0.03 }, { itemId: 'manual_thousand_edge', min: 1, max: 1, chance: 0.015 }, { itemId: 'heavens_fortune_pendant', min: 1, max: 1, chance: 0.01 }],
+    description: 'Calls himself a free cultivator. The harbourmaster calls him a reason to raise the harbour fee.' },
+  { id: 'pearlDiver', from: 'iceWraith', name: 'Drowned Pearl Diver', icon: '🫧', element: 'water', damageType: 'soul',
+    loot: [{ itemId: 'frost_jade', min: 1, max: 1, chance: 0.3 }, { itemId: 'heart_calming_pill', min: 1, max: 1, chance: 0.03 }, { itemId: 'tech_soul_needle', min: 1, max: 1, chance: 0.03 }],
+    description: 'She dived for pearls until she became one of the things down there worth diving for.' },
+  { id: 'isleTurtle', from: 'frostWyrm', name: 'The Turtle Who Carries an Isle', icon: '🐢', element: 'water', damageType: 'physical',
+    loot: [{ itemId: 'beast_core_4', min: 1, max: 1, chance: 0.5 }, { itemId: 'sea_sovereign_pearl', min: 1, max: 1, chance: 0.03 }, { itemId: 'dao_seed_water', min: 1, max: 1, chance: 0.05 }, { itemId: 'spirit_spring_water', min: 2, max: 4, chance: 0.6 }],
+    description: 'Boss. Old enough that a village grew on its back. The village is most unhappy whenever it moves.' },
+  // Ghostlight Fens
+  { id: 'fenLight', from: 'iceWraith', name: 'Fen Light', icon: '🔵', element: 'water', damageType: 'soul', bulk: 0.9, bite: 1.1,
+    loot: [{ itemId: 'soul_essence', min: 1, max: 2, chance: 0.6 }, { itemId: 'tech_soul_needle', min: 1, max: 1, chance: 0.03 }], description: 'A light over the water that wants you to follow it. Everyone who has found out where it goes is still there.' },
+  { id: 'bogCorpse', from: 'revenantSoldier', name: 'Bog-Drowned Corpse', icon: '🧟', element: 'water', damageType: 'physical',
+    loot: [{ itemId: 'black_iron', min: 1, max: 3, chance: 0.6 }, { itemId: 'beast_core_3', min: 1, max: 1, chance: 0.08 }], description: 'The fen keeps them so well that their families still come to argue with them.' },
+  { id: 'mireLeech', from: 'tideSerpent', name: 'Mire Leech', icon: '🪱', element: 'water', damageType: 'qi', bulk: 0.9, bite: 1.05,
+    loot: [{ itemId: 'blood_essence', min: 1, max: 3, chance: 0.6 }, { itemId: 'beast_core_3', min: 1, max: 1, chance: 0.12 }], description: 'It does not drink blood. It drinks the qi out of it, and leaves the rest, which is somehow worse.' },
+  { id: 'paleBride', from: 'godbloodWraith', name: 'The Pale Bride', icon: '👰', element: 'water', damageType: 'soul', bulk: 0.95,
+    loot: [{ itemId: 'soul_essence', min: 2, max: 4, chance: 0.8 }, { itemId: 'soul_calming_orchid', min: 1, max: 1, chance: 0.2 }, { itemId: 'tech_soul_execution', min: 1, max: 1, chance: 0.02 }],
+    description: 'Married to the fen, she says. The fen was never asked.' },
+  { id: 'lanternKeeper', from: 'salamanderKing', name: 'The Lantern Keeper', icon: '🏮', element: 'water', damageType: 'soul', bulk: 1.1,
+    loot: [{ itemId: 'beast_core_3', min: 1, max: 1, chance: 1 }, { itemId: 'soul_condensation_pill', min: 1, max: 1, chance: 0.05 }, { itemId: 'heart_calming_pill', min: 1, max: 2, chance: 0.3 }, { itemId: 'soul_essence', min: 3, max: 5, chance: 1 }],
+    description: 'Boss. He lit the lamps for travellers crossing the fen at night. Now the lamps are the travellers.' },
+  // Cloudpiercer Peaks
+  { id: 'cloudCrane', from: 'ashMonk', name: 'Cloud Crane', icon: '🦢', element: 'metal', damageType: 'qi', bulk: 0.85, bite: 1.15,
+    loot: [{ itemId: 'thunder_eagle_feather', min: 1, max: 2, chance: 0.5 }, { itemId: 'beast_core_4', min: 1, max: 1, chance: 0.4 }], description: 'Immortals ride them in the paintings. This one has seen the paintings and is insulted.' },
+  { id: 'cliffApe', from: 'kneelingStatue', name: 'Cliff Ape', icon: '🦍', element: 'earth', damageType: 'physical',
+    loot: [{ itemId: 'beast_core_4', min: 1, max: 2, chance: 0.45 }, { itemId: 'golden_essence_ore', min: 1, max: 2, chance: 0.3 }, meat(4)], description: 'It climbs the stair faster than any cultivator, and throws the slow ones off it.' },
+  { id: 'snowLeopard', from: 'cloisterSerpent', name: 'Summit Snow Leopard', icon: '🐆', element: 'metal', damageType: 'physical', bite: 1.1, bulk: 0.95,
+    loot: [{ itemId: 'beast_core_4', min: 1, max: 2, chance: 0.45 }, { itemId: 'frost_wolf_fang', min: 1, max: 2, chance: 0.4 }, meat(4)], description: 'You will hear it once, which is when it means you to.' },
+  { id: 'failedAscendant', from: 'gateLionOfStone', name: 'Failed Ascendant', icon: '🪜', element: null, damageType: 'soul', bulk: 0.85, bite: 1.1,
+    loot: [{ itemId: 'beast_core_4', min: 1, max: 2, chance: 0.45 }, { itemId: 'soul_condensation_pill', min: 1, max: 1, chance: 0.02 }, { itemId: 'soul_essence', min: 2, max: 4, chance: 0.6 }],
+    description: 'He climbed the stair to the gate, looked through, and came back down. He will not say what he saw. He will fight you about it.' },
+  { id: 'stairGatekeeper', from: 'fallenGeneral', name: 'The Keeper of the Long Stair', icon: '⛩️', element: 'metal', damageType: 'qi',
+    loot: [{ itemId: 'beast_core_4', min: 1, max: 2, chance: 0.6 }, { itemId: 'dao_seed_metal', min: 1, max: 1, chance: 0.1 }, { itemId: 'star_iron_sword', min: 1, max: 1, chance: 0.08 }, { itemId: 'thunder_crystal', min: 1, max: 3, chance: 0.5 }],
+    description: 'Boss. Every cultivator who goes up the stair passes him. He has stopped a few, and remembers all of them.' },
+  // The Southern Wilds
+  { id: 'ancientTusker', from: 'gateLionOfStone', name: 'Ancient Tusker', icon: '🐗', element: 'earth', damageType: 'physical', bulk: 0.9,
+    loot: [{ itemId: 'boar_tusk', min: 2, max: 4, chance: 0.7 }, { itemId: 'beast_core_4', min: 1, max: 2, chance: 0.45 }, meat(4)], description: 'Its tusks have been mistaken for fallen trees, briefly, by people who then had more pressing things to think about.' },
+  { id: 'canopyWeaver', from: 'ashMonk', name: 'Canopy Weaver', icon: '🕷️', element: 'wood', damageType: 'qi', bite: 1.05,
+    loot: [{ itemId: 'spider_silk', min: 2, max: 4, chance: 0.8 }, { itemId: 'beast_core_4', min: 1, max: 2, chance: 0.45 }], description: 'Its web spans two of the great trees. Birds do not fly in that part of the wood, because birds learn.' },
+  { id: 'shadowTiger', from: 'cloisterSerpent', name: 'Shadow-Striped Tiger', icon: '🐅', element: 'metal', damageType: 'physical', bite: 1.15, bulk: 0.9,
+    loot: [{ itemId: 'beast_core_4', min: 1, max: 2, chance: 0.45 }, { itemId: 'tiger_bone_gauntlets', min: 1, max: 1, chance: 0.04 }, meat(4)], description: 'The hunters never name the tiger. They say "the cat" and look over their shoulders.' },
+  { id: 'walkingElder', from: 'kneelingStatue', name: 'Walking Elder Tree', icon: '🌳', element: 'wood', damageType: 'physical', bulk: 1.1, bite: 0.9,
+    loot: [{ itemId: 'ironwood', min: 2, max: 4, chance: 0.6 }, { itemId: 'dao_seed_wood', min: 1, max: 1, chance: 0.02 }, { itemId: 'beast_core_4', min: 1, max: 2, chance: 0.45 }],
+    description: 'It walks about a pace a year. The hunters set their camp by it, and move the camp every decade.' },
+  { id: 'whiteStag', from: 'abyssalLeviathan', name: 'The White Stag of the Deep Wood', icon: '🦌', element: 'wood', damageType: 'qi',
+    loot: [{ itemId: 'beast_core_4', min: 2, max: 3, chance: 1 }, { itemId: 'dao_seed_wood', min: 1, max: 1, chance: 0.08 }, { itemId: 'manual_evergreen_pine', min: 1, max: 1, chance: 0.06 }, { itemId: 'jade_ginseng', min: 3, max: 6, chance: 0.8 }],
+    description: 'Boss. The hunters’ outpost was built to hunt it. Six generations on, the outpost is still there, and so is it.' },
+];
+for (const k of LAND_KIN) MONSTERS[k.id] = kinOf(k);
+
 const baseRegions: RegionDef[] = [
   {
     id: 'azureFoothills',
@@ -821,7 +984,76 @@ const baseRegions: RegionDef[] = [
 
 // The high realms get their own places. Appended rather than woven in, so the eight regions that
 // already existed keep their order and a player's saved region id still means what it meant.
-export const REGIONS: RegionDef[] = [...baseRegions, ...highRealmRegions()];
+// The eight lands painted onto the big map (2026-10-23), after the eight that came first and before
+// the high realms' chain, so the mortal world reads in one run on the Combat page.
+const landRegions: RegionDef[] = [
+  {
+    id: 'willowmere',
+    name: 'Willowmere Plains',
+    realmBand: 'Body Tempering – Qi Refining',
+    qiDensity: 1.05,
+    monsters: ['paddyCrab', 'willowGoose', 'waterBuffalo', 'walkingScarecrow', 'goldenCarpKing'],
+    description: 'River plains of willow and flooded rice, the breadbasket of three sects. The gentlest ground in the world, mostly.',
+  },
+  {
+    id: 'redDust',
+    name: 'Red Dust Crossroads',
+    realmBand: 'Qi Refining – Foundation',
+    qiDensity: 1.2,
+    monsters: ['dustJackal', 'roadBandit', 'sandViper', 'counterfeitImmortal', 'banditCaptain', 'tollKing'],
+    description: 'Where every road in the world meets, and everyone on them wants something. The richest city in the mortal lands, and the most crowded.',
+  },
+  {
+    id: 'kunlun',
+    name: 'Kunlun Highlands',
+    realmBand: 'Foundation – Core Formation',
+    qiDensity: 1.55,
+    monsters: ['stonehornRam', 'ruinSentinel', 'highlandVulture', 'unquietDisciple', 'brokenSwordPatriarch'],
+    description: 'A windswept plateau where a great sect fell. Its halls are broken, its mines are open, and its last master is still on guard.',
+  },
+  {
+    id: 'mirageSands',
+    name: 'Mirage Sands',
+    realmBand: 'Foundation – Core Formation',
+    qiDensity: 1.5,
+    monsters: ['glassScorpion', 'mirageFox', 'duneWurm', 'tombGuardian', 'sandQueen'],
+    description: 'Dunes over the tombs of a kingdom nobody remembers. The oasis is real. Most of what you see on the way to it is not.',
+  },
+  {
+    id: 'thousandIsles',
+    name: 'The Thousand Isles',
+    realmBand: 'Core Formation',
+    qiDensity: 1.9,
+    monsters: ['coralCrab', 'reefShark', 'pearlDiver', 'islePirate', 'isleTurtle'],
+    description: 'Green islands scattered across a turquoise sea, reached by boat from the coast. Free cultivators come here to be left alone, and pirates to make sure of it.',
+  },
+  {
+    id: 'ghostlightFens',
+    name: 'Ghostlight Fens',
+    realmBand: 'Core Formation',
+    qiDensity: 1.8,
+    monsters: ['fenLight', 'mireLeech', 'bogCorpse', 'paleBride', 'lanternKeeper'],
+    description: 'A pale mire past the marsh, where lights drift over the water at night and the shrines have sunk to their roofs.',
+  },
+  {
+    id: 'cloudpiercer',
+    name: 'Cloudpiercer Peaks',
+    realmBand: 'Nascent Soul',
+    qiDensity: 2.3,
+    monsters: ['cloudCrane', 'snowLeopard', 'cliffApe', 'failedAscendant', 'stairGatekeeper'],
+    description: 'The tallest mountains in the world, needles of rock over a sea of cloud. The long stair up their cliffs is the road to the Upper Lands.',
+  },
+  {
+    id: 'southernWilds',
+    name: 'The Southern Wilds',
+    realmBand: 'Nascent Soul',
+    qiDensity: 2.2,
+    monsters: ['ancientTusker', 'canopyWeaver', 'shadowTiger', 'walkingElder', 'whiteStag'],
+    description: 'An ancient forest of trees as tall as pagodas, older than any sect. The hunters at its edge have been there six generations, and none has gone all the way in.',
+  },
+];
+
+export const REGIONS: RegionDef[] = [...baseRegions, ...landRegions, ...highRealmRegions()];
 
 /**
  * The lowest rank anything in a region holds: how far up the ladder the place starts.

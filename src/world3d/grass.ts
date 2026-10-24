@@ -29,6 +29,14 @@ export const GRASS: Record<string, GrassLook | null> = {
   soulValley: { density: 0.45, height: 0.45 },
   venomJungle: { density: 1.8, height: 0.85 },
   fallenBattlefield: { density: 0.8, height: 0.55 },
+  willowmere: { density: 1.6, height: 0.7, reeds: true },
+  redDust: { density: 0.7, height: 0.45 },
+  kunlun: { density: 1.3, height: 0.6 },
+  mirageSands: null,
+  thousandIsles: { density: 1.1, height: 0.55 },
+  ghostlightFens: { density: 0.9, height: 1.0, reeds: true },
+  cloudpiercer: { density: 0.5, height: 0.4 },
+  southernWilds: { density: 1.7, height: 0.9 },
 };
 
 export function grassFor(regionId: string, season: SeasonId): GrassLook | null {

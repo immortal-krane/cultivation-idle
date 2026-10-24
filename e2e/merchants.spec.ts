@@ -17,7 +17,7 @@ test('a merchant in town lays out goods in its market, and a lot bought is gone'
   // Wind the world's clock to a day when somebody is trading in the town where the save stands.
   const merchant = MERCHANTS[0];
   let sec = save.time.worldSec;
-  for (let i = 0; i < 60 && !(merchantWhere({ time: { worldSec: sec } } as never, merchant).here && merchantWhere({ time: { worldSec: sec } } as never, merchant).town.id === town.id); i++) sec += 240;
+  for (let i = 0; i < 200 && !(merchantWhere({ time: { worldSec: sec } } as never, merchant).here && merchantWhere({ time: { worldSec: sec } } as never, merchant).town.id === town.id); i++) sec += 240;
   save.time.worldSec = sec + 5;
   await page.addInitScript(([k, v]) => localStorage.setItem(k, v), ['ascendant-dao:local:0', JSON.stringify(save)] as const);
   await page.goto('/');

@@ -69,6 +69,7 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
   // What the cave abode's formations burn, so a purse going down while you mine says why.
   const upkeep = upkeepPerHour(s);
   const travelling = isTravelling(s);
+  const walkName = travelling ? 'Walk (not while on the road)' : upperHere ? 'Walk (not in the Upper Lands yet)' : `Walk ${regionName(currentRegionId(s))}`;
   const where = travelling
     ? `On the road · ${travelDaysLeft(s)} days left`
     : town
@@ -130,11 +131,11 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
       <WorldMap onOpen={setSheet} hidden={walkingNow && walkOn} layer={upperOpen ? layer : 'mortal'} onLayer={upperOpen ? setLayer : undefined}>
         {/* Named for a screen reader in full; on a narrow map the visible label folds away to the
             icon, so the buttons stop covering the northern towns. */}
-        <button className="small wm-corner-button" aria-label="World Events" onClick={() => setSheet({ kind: 'events' })}>
+        <button className="small wm-corner-button" aria-label="World Events" title="World Events" onClick={() => setSheet({ kind: 'events' })}>
           <span aria-hidden="true">⚡</span>
           <span className="wm-corner-label" aria-hidden="true">World Events</span>
         </button>
-        <button className="small wm-corner-button" aria-label="Travelling merchants" onClick={() => setSheet({ kind: 'merchants' })}>
+        <button className="small wm-corner-button" aria-label="Travelling merchants" title="Travelling merchants" onClick={() => setSheet({ kind: 'merchants' })}>
           <span aria-hidden="true">🛒</span>
           <span className="wm-corner-label" aria-hidden="true">Merchants</span>
         </button>
@@ -143,7 +144,8 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
         {walkOn && (
         <button
           className="small wm-corner-button walk-button"
-          aria-label={travelling ? 'Walk (not while on the road)' : upperHere ? 'Walk (not in the Upper Lands yet)' : `Walk ${regionName(currentRegionId(s))}`}
+          aria-label={walkName}
+          title={walkName}
           disabled={travelling || upperHere}
           onClick={() => setWalking(true)}
         >

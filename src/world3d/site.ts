@@ -191,7 +191,18 @@ export const TOWN_STYLE: Record<string, Style> = {
   venomJungle: { roof: '#5e6b3a', wall: '#a08a5c', pillar: '#4a3a22', base: '#4d5648', thatch: true },
   soulValley: { roof: '#2e2a3a', wall: '#cfc8d8', pillar: '#4a3a5a', base: '#5a526a' },
   fallenBattlefield: { roof: '#4a3f33', wall: '#b09a70', pillar: '#6a3a22', base: '#6f6150' },
+  willowmere: { roof: '#8a7a4a', wall: '#e6dcc0', pillar: '#7a4a2a', base: '#8a8270', thatch: true },
+  redDust: { roof: '#9a3a2a', wall: '#e2c9a0', pillar: '#7a2a1e', base: '#a08a6a' },
+  kunlun: { roof: '#5a5f66', wall: '#b8ad98', pillar: '#6a3a2a', base: '#77736a' },
+  mirageSands: { roof: '#b0743a', wall: '#ead2a2', pillar: '#8a4a22', base: '#b8996a' },
+  thousandIsles: { roof: '#2f6a6a', wall: '#f0e8d4', pillar: '#a04a2a', base: '#8a8a7a' },
+  ghostlightFens: { roof: '#3e4a52', wall: '#c4ccc8', pillar: '#3a4a4a', base: '#56605e', thatch: true },
+  cloudpiercer: { roof: '#e8ecee', wall: '#e6dccb', pillar: '#a8822a', base: '#9aa0a4' },
+  southernWilds: { roof: '#4a3a24', wall: '#9a7a52', pillar: '#5a3a1e', base: '#5a5440', thatch: true },
 };
+
+/** The harbour towns, each with a pier out to deep water and boats tied up beside it, by its pier's name. */
+const HARBOUR: Record<string, string> = { leviathanCoast: 'Tidewatch Pier', thousandIsles: 'Pearl Quay' };
 
 /** Each sect in its own colours. */
 export const SECT_STYLE: Record<string, Style> = {
@@ -472,7 +483,8 @@ export function siteFor(regionId: string): Site {
   }
 
   // What only this region has.
-  if (regionId === 'leviathanCoast' && town) {
+  const harbour = HARBOUR[regionId];
+  if (harbour && town) {
     // The harbour: a stone pier out to the nearest deep water, and boats tied up beside it.
     let best = { a: 0, r: 0 };
     for (let a = 0; a < Math.PI * 2 && !best.r; a += Math.PI / 36) {
@@ -505,7 +517,7 @@ export function siteFor(regionId: string): Site {
       const bz = z2 - Math.cos(a) * 6 - Math.sin(a) * side * 4.5;
       pieces.push(piece('boat', bx, bz, a, 2.6, 8, style, { solid: true }));
     }
-    places.push({ name: 'Tidewatch Pier', x: x2, z: z2, r: 8 });
+    places.push({ name: harbour, x: x2, z: z2, r: 8 });
   }
   if (regionId === 'fallenBattlefield') {
     // The fallen god: ribs as tall as halls, a skull, swords and banners of the armies that met here.
@@ -569,11 +581,12 @@ export function siteFor(regionId: string): Site {
     if (lake) lakes.push(lake);
   }
 
-  // Bridges where the roads cross the river. Lava cannot be waded, so a lava river nobody's road
-  // crosses would cut the land in two: a flow from a molten pool to one edge runs instead, which
-  // can be walked around, or no lava at all if none fits.
+  // Bridges where the roads cross the river. Lava cannot be waded, so a lava river would cut the
+  // land in two, bridged or not, and leave whatever lies off the roads beyond it out of reach: a
+  // flow from a molten pool to one edge runs instead, which can be walked around, or no lava at all
+  // if none fits. (Until the Wastes' roads changed, 2026-10-23, no road happened to cross it.)
   const bridged = bridgeRoads(roads, rivers, land.waterLevel);
-  if (land.lava && !bridged.bridges.length) {
+  if (land.lava) {
     rivers.length = 0;
     lakes.length = 0;
     const flow = layLavaFlow(land, [...waterKeep, ...roadKeep(roads)], roads);
@@ -606,7 +619,7 @@ export function siteFor(regionId: string): Site {
   for (const def of landmarksOf(regionId)) {
     if (def.kind === 'pier' || def.kind === 'fallenGod') {
       // Already standing: the region's own layout built it.
-      const at = places.find((p) => p.name === (def.kind === 'pier' ? 'Tidewatch Pier' : 'The Fallen God'));
+      const at = places.find((p) => p.name === (def.kind === 'pier' ? HARBOUR[regionId] : 'The Fallen God'));
       if (at) landmarks.push({ id: def.id, name: def.name, kind: def.kind, x: at.x, z: at.z, r: at.r, rot: 0 });
       continue;
     }

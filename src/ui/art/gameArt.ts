@@ -140,7 +140,10 @@ export const artCoverage = () => ({
   daos: DAO_ORDER.filter((id) => !daoArt(id)),
   daosAwaitingArt: Object.keys(DAOS).filter((id) => !daoArt(id)),
   elements: Object.keys(ELEMENT_INFO).filter((id) => !elementArt(id)),
-  regions: REGION_MAP.map((r) => r.id).filter((id) => !regionArt(id)),
+  // The eight regions that came first are held to having their painting; the eight painted onto the
+  // big map later (2026-10-23) wait on the owner's (art/regions/<id>.png) and open plain until then.
+  regions: REGION_MAP.slice(0, 8).map((r) => r.id).filter((id) => !regionArt(id)),
+  regionsAwaitingArt: REGION_MAP.slice(8).map((r) => r.id).filter((id) => !regionArt(id)),
   gu: guArtCoverage(),
   guAwaitingArt: guAwaitingArt(),
 });

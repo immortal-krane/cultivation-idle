@@ -36,6 +36,15 @@ export const REGION_POS: Record<string, MapPoint> = {
   blackwindMarsh: { x: 205, y: 430 }, // the house on stilts
   fallenBattlefield: { x: 400, y: 495 }, // the ponds in front of the fallen giant
   venomJungle: { x: 620, y: 583 }, // the clearing among the glowing fungus
+  // The eight lands added to the painting's empty spots (2026-10-23), on their painted towns.
+  willowmere: { x: 125, y: 287 }, // the village by the waterwheel
+  redDust: { x: 400, y: 307 }, // the walled city with the market tower
+  kunlun: { x: 600, y: 170 }, // the miners' camp under the ruined halls
+  cloudpiercer: { x: 740, y: 80 }, // the monastery on the saddle
+  mirageSands: { x: 625, y: 460 }, // the oasis pagoda
+  thousandIsles: { x: 873, y: 385 }, // the harbour on the largest island
+  ghostlightFens: { x: 160, y: 533 }, // the town on stilts
+  southernWilds: { x: 770, y: 567 }, // the hunters' watchtowers
 };
 
 /**
@@ -54,6 +63,14 @@ export const REGION_LOOK: Record<string, { tint: string; land: string }> = {
   blackwindMarsh: { tint: RANK[1], land: 'Marsh' },
   fallenBattlefield: { tint: VALENCE.neutral, land: 'Battlefield' },
   venomJungle: { tint: RANK[4], land: 'Jungle' },
+  willowmere: { tint: ELEMENT_COLOR.wood, land: 'Plains' },
+  redDust: { tint: ELEMENT_COLOR.earth, land: 'Crossroads' },
+  kunlun: { tint: ELEMENT_COLOR.metal, land: 'Highlands' },
+  cloudpiercer: { tint: ELEMENT_COLOR.lightning, land: 'Peaks' },
+  mirageSands: { tint: ELEMENT_COLOR.earth, land: 'Sands' },
+  thousandIsles: { tint: ELEMENT_COLOR.wind, land: 'Isles' },
+  ghostlightFens: { tint: RANK[5], land: 'Fens' },
+  southernWilds: { tint: RANK[4], land: 'Wilds' },
 };
 
 /**
@@ -76,14 +93,17 @@ export const PLACE_LAYOUT: Record<string, { sect: MapPoint; align: 'centre' | 'l
   blackwindMarsh: { sect: { x: -30, y: -50 }, align: 'centre' },
   fallenBattlefield: { sect: { x: 26, y: -56 }, align: 'centre' },
   venomJungle: { sect: { x: 40, y: -45 }, align: 'centre' },
+  // The isles' harbour is near the sea's edge: its name hangs toward the land.
+  thousandIsles: { sect: { x: 0, y: -56 }, align: 'right' },
 };
 
 /**
- * Where each map's road to the other ends, and its button stands: under the Fallen Battlefield's
- * name on the mortal map, and at the foot of the upper one beside the Sundered Monastery.
+ * Where each map's road to the other ends, and its button stands: east of the Cloudpiercer Peaks on
+ * the mortal map, below the map's corner buttons, and at the foot of the upper one beside the
+ * Sundered Monastery.
  */
 export const GATE_TAG: { mortal: MapPoint; upper: MapPoint } = {
-  mortal: { x: 350, y: 620 },
+  mortal: { x: 925, y: 96 },
   upper: { x: 270, y: 625 },
 };
 
@@ -109,13 +129,29 @@ export const GROUND_POS: Record<string, MapPoint> = {
   revenantLines: { x: 300, y: 430 },
   generalsMound: { x: 420, y: 445 },
   frogPools: { x: 510, y: 628 },
-  mothersNest: { x: 725, y: 605 },
+  mothersNest: { x: 640, y: 648 },
+  floodedPaddies: { x: 85, y: 380 },
+  willowWeir: { x: 60, y: 245 },
+  caravanRoad: { x: 480, y: 262 },
+  tollFort: { x: 300, y: 380 },
+  ramPastures: { x: 540, y: 228 },
+  brokenHalls: { x: 645, y: 255 },
+  glassDunes: { x: 700, y: 445 },
+  buriedCourt: { x: 520, y: 520 },
+  coralShallows: { x: 930, y: 440 },
+  pirateCove: { x: 820, y: 465 },
+  drownedShrines: { x: 95, y: 585 },
+  bridesCauseway: { x: 240, y: 600 },
+  cloudLedges: { x: 765, y: 145 },
+  longStair: { x: 800, y: 80 },
+  huntersTrails: { x: 840, y: 615 },
+  giantsHollow: { x: 880, y: 650 },
 };
 
 /**
  * The land's own names, lettered on the painting (the owner's ask, 2026-10-23, after a genre map
  * where every peak, lake and ruin is named): the great features always, the small ones once you
- * look closer, and the lands whose regions are still to come by the names they will carry. Each
+ * look closer, and (until they came, 2026-10-23) the lands whose regions were still to come. Each
  * sits on what it names, clear of the towns, crests and hunting grounds.
  */
 export interface MapLandmark {
@@ -131,28 +167,27 @@ export const MAP_LANDMARKS: MapLandmark[] = [
   { name: 'The Weeping Peaks', x: 112, y: 28, kind: 'major' },
   { name: 'The Azure Sea', x: 915, y: 335, kind: 'major' },
 
-  { name: 'Willowmere Plains', x: 100, y: 305, kind: 'region' },
-  { name: 'Red Dust Crossroads', x: 400, y: 307, kind: 'region' },
-  { name: 'Kunlun Highlands', x: 600, y: 170, kind: 'region' },
-  { name: 'Cloudpiercer Peaks', x: 745, y: 118, kind: 'region' },
-  { name: 'Mirage Sands', x: 625, y: 460, kind: 'region' },
-  { name: 'The Thousand Isles', x: 873, y: 385, kind: 'region' },
-  { name: 'Ghostlight Fens', x: 160, y: 533, kind: 'region' },
-  { name: 'The Southern Wilds', x: 805, y: 578, kind: 'region' },
-
   { name: 'Twin Falls', x: 312, y: 190, kind: 'minor' },
   { name: 'Willow Ferry', x: 220, y: 333, kind: 'minor' },
   { name: 'Thousand Terraces', x: 120, y: 350, kind: 'minor' },
-  { name: 'Ram Pastures', x: 540, y: 215, kind: 'minor' },
-  { name: 'The Hollow Mine', x: 645, y: 240, kind: 'minor' },
   { name: 'Needle Spires', x: 850, y: 53, kind: 'minor' },
   { name: 'Lone Pine Cape', x: 862, y: 147, kind: 'minor' },
   { name: 'Gate of Dunes', x: 555, y: 427, kind: 'minor' },
-  { name: 'Tomb Pillars', x: 520, y: 482, kind: 'minor' },
   { name: 'Lantern Mere', x: 272, y: 575, kind: 'minor' },
   { name: 'Mistfall Cliff', x: 275, y: 507, kind: 'minor' },
   { name: 'Elder Banyans', x: 880, y: 495, kind: 'minor' },
   { name: 'Turtle Isle', x: 745, y: 427, kind: 'minor' },
+];
+
+/** The Upper Lands' own names, on the same terms: the clouds and the isles always, the rest closer. */
+export const UPPER_LANDMARKS: MapLandmark[] = [
+  { name: 'The Sea of Clouds', x: 420, y: 30, kind: 'major' },
+  { name: 'Starfall Isles', x: 92, y: 40, kind: 'major' },
+
+  { name: 'The Dragon’s Spine', x: 190, y: 262, kind: 'minor' },
+  { name: 'The Golden Terraces', x: 720, y: 228, kind: 'minor' },
+  { name: 'The Hanging Falls', x: 560, y: 625, kind: 'minor' },
+  { name: 'The Turquoise Shallows', x: 950, y: 300, kind: 'minor' },
 ];
 
 /** The default, for anything added later without a layout of its own. */

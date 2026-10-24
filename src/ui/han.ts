@@ -87,6 +87,14 @@ export const PLACE_SEAL: Record<string, string> = {
   venomJungle: '九叶',
   soulValley: '魂谷',
   fallenBattlefield: '神陨',
+  willowmere: '柳泽',
+  redDust: '红尘',
+  kunlun: '石羊',
+  mirageSands: '九井',
+  thousandIsles: '珠港',
+  ghostlightFens: '灯芯',
+  cloudpiercer: '云鞍',
+  southernWilds: '红绳',
 };
 
 /** A region's name, lettered across its painting on a place's sheet, as a scroll's title is. */
@@ -99,5 +107,13 @@ export const REGION_HAN: Record<string, string> = {
   soulValley: '哀魂谷',
   venomJungle: '万毒林',
   fallenBattlefield: '陨神战场',
+  willowmere: '柳泽平原',
+  redDust: '红尘十字',
+  kunlun: '昆仑高原',
+  mirageSands: '蜃楼沙海',
+  thousandIsles: '千岛',
+  ghostlightFens: '鬼火沼',
+  cloudpiercer: '穿云峰',
+  southernWilds: '南荒',
 };
 

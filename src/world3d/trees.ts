@@ -69,6 +69,41 @@ export const GROVE: Record<string, { model: TreeModel; share: number }[]> = {
     { model: 'charredTrunk', share: 0.6 },
     { model: 'deadTree', share: 0.4 },
   ],
+  willowmere: [
+    { model: 'willow', share: 0.6 },
+    { model: 'plumBlossom', share: 0.25 },
+    { model: 'bamboo', share: 0.15 },
+  ],
+  redDust: [
+    { model: 'willow', share: 0.4 },
+    { model: 'plumBlossom', share: 0.3 },
+    { model: 'tallPine', share: 0.3 },
+  ],
+  kunlun: [
+    { model: 'huangshanPine', share: 0.6 },
+    { model: 'deadTree', share: 0.4 },
+  ],
+  mirageSands: [
+    { model: 'charredTrunk', share: 0.5 },
+    { model: 'deadTree', share: 0.5 },
+  ],
+  thousandIsles: [
+    { model: 'banyan', share: 0.5 },
+    { model: 'huangshanPine', share: 0.3 },
+    { model: 'bamboo', share: 0.2 },
+  ],
+  ghostlightFens: [
+    { model: 'deadTree', share: 0.5 },
+    { model: 'willow', share: 0.5 },
+  ],
+  cloudpiercer: [
+    { model: 'huangshanPine', share: 0.55 },
+    { model: 'snowFir', share: 0.45 },
+  ],
+  southernWilds: [
+    { model: 'banyan', share: 0.7 },
+    { model: 'tallPine', share: 0.3 },
+  ],
 };
 
 export function groveFor(regionId: string): { model: TreeModel; share: number }[] {

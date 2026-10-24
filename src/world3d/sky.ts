@@ -94,7 +94,8 @@ function dayHash(regionSeed: number, day: number): number {
  * The weather in a region on a day, from its data's own words (data/map.ts): mist until noon in
  * the foothills, the marsh's still mist, ash on the wastes, snow on the peak, storms with no season
  * on the coast, the jungle's rain, the battlefield's dust, and in the valley, which has no weather,
- * motes of qi drifting the wrong way. The same region, day and hour always have the same weather.
+ * motes of qi drifting the wrong way. The eight painted lands have theirs: rain on the paddies, red
+ * dust at the crossroads, sandstorms, squalls over the isles, the fens' fog and snow above the clouds. The same region, day and hour always have the same weather.
  */
 export function weatherAt(regionId: string, day: number, hour: number, season: SeasonId, seed: number): Weather {
   const r = dayHash(seed, day);
@@ -116,6 +117,22 @@ export function weatherAt(regionId: string, day: number, hour: number, season: S
       return r < 0.6 ? { kind: 'rain', strength: 0.7, label: 'Warm rain' } : { kind: 'mist', strength: 0.6, label: 'Steam' };
     case 'fallenBattlefield':
       return { kind: 'dust', strength: 0.5 + r * 0.4, label: 'Dust on the wind' };
+    case 'willowmere':
+      return r < 0.45 ? { kind: 'rain', strength: 0.4, label: 'Soft rain' } : hour < 9 ? { kind: 'mist', strength: 0.6, label: 'River mist' } : { kind: 'clear', strength: 0, label: 'Clear' };
+    case 'redDust':
+      return r < 0.5 ? { kind: 'dust', strength: 0.35 + r * 0.5, label: 'Red dust on the wind' } : { kind: 'clear', strength: 0, label: 'Dry and bright' };
+    case 'kunlun':
+      return r < 0.25 ? { kind: 'snow', strength: season === 'winter' ? 0.9 : 0.4, label: 'Highland snow' } : { kind: 'clear', strength: 0, label: 'Wind from the west' };
+    case 'mirageSands':
+      return r < 0.3 ? { kind: 'dust', strength: 0.8, label: 'Sandstorm' } : { kind: 'clear', strength: 0, label: 'Heat shimmer' };
+    case 'thousandIsles':
+      return r < 0.3 ? { kind: 'rain', strength: 0.6, label: 'A passing squall' } : { kind: 'clear', strength: 0, label: 'Bright sea' };
+    case 'ghostlightFens':
+      return { kind: 'mist', strength: hour < 6 || hour >= 18 ? 0.95 : 0.7, label: 'Fen fog' };
+    case 'cloudpiercer':
+      return r < 0.4 ? { kind: 'snow', strength: 0.6, label: 'Snow above the clouds' } : { kind: 'clear', strength: 0, label: 'Above the storms' };
+    case 'southernWilds':
+      return r < 0.5 ? { kind: 'rain', strength: 0.5, label: 'Rain on the canopy' } : { kind: 'mist', strength: 0.5, label: 'Green haze' };
     default:
       return { kind: 'clear', strength: 0, label: 'Clear' };
   }

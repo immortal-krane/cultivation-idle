@@ -44,6 +44,23 @@ export const HUNTING_GROUNDS: HuntingGroundDef[] = [
   { id: 'mothersNest', regionId: 'venomJungle', name: 'The Mother’s Nest', monsters: ['jungleShaman'], king: 'venomMother', bearing: W - 1.1, dist: 94 },
   { id: 'revenantLines', regionId: 'fallenBattlefield', name: 'The Revenant Lines', monsters: ['revenantSoldier', 'godbloodWraith'], bearing: -0.6, dist: 62 },
   { id: 'generalsMound', regionId: 'fallenBattlefield', name: 'The General’s Mound', monsters: ['fallenGeneral'], king: 'godCorpse', bearing: E - 0.5, dist: 96 },
+  // The eight lands painted onto the big map (2026-10-23).
+  { id: 'floodedPaddies', regionId: 'willowmere', name: 'The Flooded Paddies', monsters: ['paddyCrab', 'willowGoose', 'waterBuffalo'], bearing: E - 0.7, dist: 62 },
+  { id: 'willowWeir', regionId: 'willowmere', name: 'The Willow Weir', monsters: ['walkingScarecrow'], king: 'goldenCarpKing', bearing: W + 0.8, dist: 92 },
+  { id: 'caravanRoad', regionId: 'redDust', name: 'The Caravan Road', monsters: ['dustJackal', 'roadBandit', 'sandViper'], bearing: 0.5, dist: 64 },
+  { id: 'tollFort', regionId: 'redDust', name: 'The Toll Fort', monsters: ['counterfeitImmortal', 'banditCaptain'], king: 'tollKing', bearing: W - 0.9, dist: 96 },
+  { id: 'ramPastures', regionId: 'kunlun', name: 'The Ram Pastures', monsters: ['stonehornRam', 'ruinSentinel'], bearing: E + 0.6, dist: 62 },
+  { id: 'brokenHalls', regionId: 'kunlun', name: 'The Broken Halls', monsters: ['highlandVulture', 'unquietDisciple'], king: 'brokenSwordPatriarch', bearing: N - 0.7, dist: 94 },
+  { id: 'glassDunes', regionId: 'mirageSands', name: 'The Glass Dunes', monsters: ['glassScorpion', 'mirageFox'], bearing: -0.6, dist: 62 },
+  { id: 'buriedCourt', regionId: 'mirageSands', name: 'The Buried Court', monsters: ['duneWurm', 'tombGuardian'], king: 'sandQueen', bearing: E + 0.9, dist: 96 },
+  { id: 'coralShallows', regionId: 'thousandIsles', name: 'The Coral Shallows', monsters: ['coralCrab', 'reefShark'], bearing: W + 0.4, dist: 62 },
+  { id: 'pirateCove', regionId: 'thousandIsles', name: 'The Pirate Cove', monsters: ['pearlDiver', 'islePirate'], king: 'isleTurtle', bearing: 1.2, dist: 92 },
+  { id: 'drownedShrines', regionId: 'ghostlightFens', name: 'The Drowned Shrines', monsters: ['fenLight', 'mireLeech', 'bogCorpse'], bearing: E - 0.4, dist: 64 },
+  { id: 'bridesCauseway', regionId: 'ghostlightFens', name: 'The Bride’s Causeway', monsters: ['paleBride'], king: 'lanternKeeper', bearing: W - 0.6, dist: 94 },
+  { id: 'cloudLedges', regionId: 'cloudpiercer', name: 'The Cloud-Sea Ledges', monsters: ['cloudCrane', 'snowLeopard'], bearing: W + 0.6, dist: 62 },
+  { id: 'longStair', regionId: 'cloudpiercer', name: 'The Long Stair', monsters: ['failedAscendant', 'cliffApe'], king: 'stairGatekeeper', bearing: E + 1.0, dist: 96 },
+  { id: 'huntersTrails', regionId: 'southernWilds', name: 'The Hunters’ Trails', monsters: ['ancientTusker', 'canopyWeaver', 'shadowTiger'], bearing: -0.8, dist: 64 },
+  { id: 'giantsHollow', regionId: 'southernWilds', name: 'The Giants’ Hollow', monsters: ['walkingElder'], king: 'whiteStag', bearing: N + 0.6, dist: 96 },
 ];
 
 export const HUNTING_GROUND_BY_ID: Record<string, HuntingGroundDef> = Object.fromEntries(HUNTING_GROUNDS.map((g) => [g.id, g]));

@@ -25,6 +25,14 @@ const WATER_OF: Record<string, { hw: number; lake: boolean }> = {
   soulValley: { hw: 4, lake: true },
   venomJungle: { hw: 5, lake: true },
   fallenBattlefield: { hw: 4, lake: false },
+  willowmere: { hw: 6.5, lake: true },
+  redDust: { hw: 4.5, lake: false },
+  kunlun: { hw: 3.5, lake: true },
+  mirageSands: { hw: 2.5, lake: true },
+  thousandIsles: { hw: 4, lake: false },
+  ghostlightFens: { hw: 6, lake: true },
+  cloudpiercer: { hw: 3, lake: false },
+  southernWilds: { hw: 5, lake: true },
 };
 
 const BANK = 6;

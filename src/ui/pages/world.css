@@ -431,7 +431,9 @@
 .modal.has-art h2 { text-shadow: 0 1px 3px #000, 0 0 14px rgba(0, 0, 0, 0.9); }
 
 .wm-corner-button { display: inline-flex; align-items: center; gap: 6px; }
-@container (max-width: 560px) {
+/* Up to a tablet, icons only: written out they covered half the top of the painting, Cloudsaddle
+   and the road up with it. Each keeps its name for a screen reader and on hover (title). */
+@container (max-width: 760px) {
   .wm-corner { top: 6px; right: 6px; gap: 4px; }
   .wm-corner-label { display: none; }
   .wm-corner-button { padding: 4px 7px; }

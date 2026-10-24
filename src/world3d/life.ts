@@ -31,10 +31,10 @@ export const LIFE_LOOK: Record<LifeKind, LifeLook> = {
 };
 
 /** Too hot, too dead or too cold for things that fly: their own life, or none. */
-const BARREN = new Set(['emberWastes', 'fallenBattlefield', 'soulValley', 'frostpeak']);
+const BARREN = new Set(['emberWastes', 'fallenBattlefield', 'soulValley', 'frostpeak', 'mirageSands', 'cloudpiercer']);
 /** Where blossom falls in spring: the foothills' terraces, and the sect you founded. */
-const BLOSSOM = new Set(['azureFoothills', 'ownSect']);
-const JUNGLE = new Set(['venomJungle']);
+const BLOSSOM = new Set(['azureFoothills', 'ownSect', 'willowmere']);
+const JUNGLE = new Set(['venomJungle', 'southernWilds']);
 
 /**
  * What lives round you, each with how much of it (0 to 1): `night` 0 at noon to 1 at midnight
