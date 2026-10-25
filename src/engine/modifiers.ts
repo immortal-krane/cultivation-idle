@@ -2,6 +2,7 @@ import { PATHS } from '../data/combat';
 import { MAJOR_ACUPOINTS, MINOR_BENEFITS } from '../data/cycles';
 import type { EquipSlot } from '../data/types';
 import { abodeModifierSources } from './systems/abode';
+import { furnitureModifierSources } from './systems/furniture';
 import { beastModifierSources } from './systems/beasts';
 import { divinationModifierSources } from './systems/divination';
 import { formationModifierSources } from './systems/formations';
@@ -132,6 +133,7 @@ export function collectSources(state: GameState): ModifierSource[] {
   if (sect) sources.push(sect);
   sources.push(...formationModifierSources(state));
   sources.push(...abodeModifierSources(state));
+  sources.push(...furnitureModifierSources(state));
   sources.push(...beastModifierSources(state));
   sources.push(...puppetModifierSources(state));
   sources.push(...divinationModifierSources(state));

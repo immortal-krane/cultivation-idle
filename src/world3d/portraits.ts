@@ -29,6 +29,17 @@ export function beastIconTexture(species: string, icon: string): THREE.Texture {
   textures.set(key, t);
   return t;
 }
+/** A crop as its icon, standing over a ripe field in the cave abode's herb garden (RoomMode.tsx). */
+export function cropIconTexture(cropId: string, icon: string): THREE.Texture {
+  const key = `crop:${cropId}`;
+  const hit = textures.get(key);
+  if (hit) return hit;
+  const t = iconTexture(icon);
+  t.colorSpace = THREE.SRGBColorSpace;
+  textures.set(key, t);
+  return t;
+}
+
 /** A monster's portrait as a texture (its emoji on a card, if it has no portrait yet). */
 export function portraitTexture(monsterId: string): THREE.Texture {
   const hit = textures.get(monsterId);

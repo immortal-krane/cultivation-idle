@@ -1,3 +1,4 @@
+import { takeHand } from './handcraft';
 import { MONSTERS } from '../../data/combat';
 import { CRAFT_JOB_MAX, CRAFT_QUEUE_MAX, MASTERED_COMPREHENSION, RUINED_OUTPUT } from '../../data/crafting';
 import { spendFavour } from './favours';
@@ -155,12 +156,16 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
     xpMult = 0.5;
     addStat(s, 'ruinedBatches');
   }
+  // A batch you worked by hand at its station comes out the better for it (systems/handcraft.ts):
+  // finer, or for a craft with no grades, now and then twice over.
+  const hand = takeHand(s, def);
+  const twice = hand.double > 0 && chance(s.rng, hand.double);
   for (const out of ruined ? [] : def.outputs) {
     if (out.chance !== undefined && !chance(s.rng, out.chance * luckMult)) continue;
-    const qty = kind === 'gathering' && bonus && out.chance === undefined ? out.qty * 2 : out.qty;
+    const qty = (kind === 'gathering' && bonus && out.chance === undefined ? out.qty * 2 : out.qty) * (twice && out.chance === undefined ? 2 : 1);
     let itemId = out.itemId;
     if (isQualitySkill(def.skill) && out.chance === undefined && isGraded(out.itemId)) {
-      const tier = cappedTier(s, def.skill, qualityTier(rollQuality(g, def)));
+      const tier = cappedTier(s, def.skill, qualityTier(rollQuality(g, def) + hand.quality));
       itemId = gradedItemId(out.itemId, tier);
       addStat(s, `quality_${def.skill}_${tier}`, qty);
       if (tier === 3) {

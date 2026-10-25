@@ -1,3 +1,4 @@
+import type { Furnishing, RoomKey } from '../data/abodeRooms';
 import type { FireMode } from '../data/crafting';
 import type { OriginId } from '../data/story';
 import type { PaceId } from '../data/cycles';
@@ -17,7 +18,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 64;
+export const SAVE_VERSION = 65;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -115,6 +116,19 @@ export interface AbodeState {
   raidsLost: number;
   /** What happened to the last raid, for the page. */
   lastRaid: string | null;
+  /**
+   * Each room's furniture once you have changed it (systems/furniture.ts); a room not here stands
+   * as it was built (data/abodeRooms.ts).
+   */
+  placed?: Partial<Record<RoomKey, Furnishing[]>>;
+  /** Each room's arrangements kept under a name, to set it out that way again (systems/furniture.ts). */
+  layouts?: Partial<Record<RoomKey, RoomLayout[]>>;
+}
+
+/** A room as you once arranged it: where each piece stood, the room's own and yours. */
+export interface RoomLayout {
+  name: string;
+  pieces: Furnishing[];
 }
 
 /** A raid on your cave abode: sighted, then at the door, and if it gets through, inside. */
@@ -303,6 +317,11 @@ export interface CraftingState {
   fireMode: FireMode;
   /** The highest grade a craft may come out at, by skill (Armyman654), or none set. */
   qualityCap: Partial<Record<SkillId, number>>;
+  /**
+   * The batch you have worked by hand at its station (systems/handcraft.ts): the quality it adds when
+   * it comes out, or, for a craft with no grades, the chance it comes out twice.
+   */
+  hand?: { actionId: string; quality: number; double?: number } | null;
 }
 
 export interface PlotState {
@@ -1283,7 +1302,7 @@ export function createInitialState(seed: number, now: number): GameState {
       plots: Array.from({ length: 6 }, () => ({ crop: null, growthSec: 0, fertilized: false })),
       auto: true,
     },
-    abode: { location: 'hollow', rooms: {}, expansions: 0, guard: null, raid: null, nextRaidAt: -1, raidsRepelled: 0, raidsLost: 0, lastRaid: null },
+    abode: { location: 'hollow', rooms: {}, expansions: 0, guard: null, raid: null, nextRaidAt: -1, raidsRepelled: 0, raidsLost: 0, lastRaid: null, placed: {}, layouts: {} },
     beasts: { owned: [], nextUid: 1, incubators: Array.from({ length: MAX_INCUBATORS }, () => null), companions: Array.from({ length: MAX_COMPANIONS }, () => null) },
     puppets: { workers: Array.from({ length: MAX_WORKERS }, () => ({ puppet: null, actionId: null, progressSec: 0 })), combat: null },
     divination: { mansions: {}, rerollDate: '' },

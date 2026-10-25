@@ -116,7 +116,8 @@ export function QualityPreview({ def }: { def: SkillActionDef }) {
 
 // ── Spirit Farming ─────────────────────────────────────────
 
-function PlotCard({ index }: { index: number }) {
+/** One spirit field: planting, fertilising, harvesting. Also opened from its bed in the cave abode's herb garden (world3d/RoomMode.tsx). */
+export function PlotCard({ index }: { index: number }) {
   const game = useGame();
   const s = game.state;
   const [choice, setChoice] = useState('');

@@ -1,5 +1,63 @@
 [
   {
+    "date": "2026-10-24",
+    "title": "Eight New Lands",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "The World Doubles",
+        "items": [
+          "Eight new regions are open on the world map, from Body Tempering to Nascent Soul:",
+          "Willowmere Plains, river farmland where the gentlest hunting is.",
+          "Red Dust Crossroads, the great trading city where every road meets.",
+          "Kunlun Highlands, a windswept plateau where a great sect fell.",
+          "Mirage Sands, dunes over the tombs of a forgotten kingdom.",
+          "The Thousand Isles, green islands in a turquoise sea.",
+          "Ghostlight Fens, a pale mire of drifting lights and sunken shrines.",
+          "Cloudpiercer Peaks, the tallest mountains in the world.",
+          "The Southern Wilds, an ancient forest of giant trees.",
+          "Each has its own creatures and a boss, two hunting grounds, what grows there, three landmarks to discover and three hidden caches to find.",
+          "Forty new creatures in all, from Paddy Crabs and Walking Scarecrows to the Turtle Who Carries an Isle and the White Stag of the Deep Wood.",
+          "The new creatures are as tough, and pay as well, as others of their rank. A new land is somewhere else to hunt, not a faster way up."
+        ]
+      },
+      {
+        "heading": "New Towns",
+        "items": [
+          "Willowmere, Red Dust City, Ramstone Camp, Ninewells Oasis, Pearlhaven, Lampwick, Cloudsaddle Monastery and Redcord Watch.",
+          "Red Dust City and Pearlhaven have auction halls.",
+          "Each town sells goods no market sold before, such as spirit rice, tomb gold and starsilver ore. No shop you already use lost anything.",
+          "The travelling merchants now go round all fourteen towns."
+        ]
+      },
+      {
+        "heading": "Roads",
+        "items": [
+          "Red Dust Crossroads is where the roads meet now, and no road crosses another on the map.",
+          "The road to the Upper Lands climbs the long stair at Cloudpiercer Peaks instead of leaving the Fallen Battlefield.",
+          "The Upper Lands map names its land too: the Sea of Clouds, Starfall Isles, the Dragon's Spine and more."
+        ]
+      },
+      {
+        "heading": "The Walk",
+        "items": [
+          "Ten new kinds of tree grow among the old ones: round-leaved trees, green pines, bare trees and twisted trees, red-leaved in the Kunlun highlands.",
+          "An undergrowth of bushes, ferns, flowers, mushrooms, fungus and stones covers the ground, different in every region.",
+          "Each new land has its own look, weather and town talk when you walk it. Pearlhaven has a quay out to the boats.",
+          "The lighter drawing setting leaves the undergrowth out, so slower machines walk as before."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "On smaller screens the map's corner buttons show icons only, so they no longer cover the top of the map.",
+          "The Ember Wastes' lava no longer walls off part of the land."
+        ]
+      }
+    ],
+    "next": "Paintings and portraits for the new lands and their creatures."
+  },
+  {
     "date": "2026-10-23",
     "title": "A Painted Map",
     "intro": "",
@@ -908,79 +966,5 @@
       }
     ],
     "next": "Gu Cultivation."
-  },
-  {
-    "date": "2026-10-14",
-    "title": "Thirteen ranks of the body, and a pile of fixes from your notes",
-    "intro": "The page-by-page pass has reached Physique, and it came out as the biggest change to the body since the game began: your body now climbs thirteen ranks, from Mortal all the way to Transcendent. Alongside it, a run of fixes and requests from Discord and the comments: cloud saves that can't overwrite each other, seclusion that actually cultivates, no more black screen, a market sorted by kind and price, a pedlar for your junk, and bigger harvests.",
-    "sections": [
-      {
-        "heading": "Your body climbs thirteen ranks",
-        "items": [
-          "Every cultivator now has one body that grows with them:"
-        ]
-      },
-      {
-        "heading": "Mortal → Tempered → Spiritual → Earth → Heaven → King → Emperor → Saint → Immortal → Divine → Primordial → Chaos → Transcendent",
-        "items": [
-          "You're born with it. Most lives start Mortal, about one in four start Tempered, and now and then heaven gives a body of the Heaven rank. Those are the old innate bodies: the Nine Yang Physique (formerly Nine Yang Divine Body), the Nine Yin Physique (formerly Frost Yin Body), the Innate Sword Body, the Myriad Poison Body and the Spirit Pupil. Blood of the Ancients still raises the odds.",
-          "Each rank has four physiques to choose from, and they fit who you are. The Sword King Physique wants the sword path, the Flame Sovereign Body a fire root, the Samsara Saint Body the Dao of Samsara, and the Myriad Beast Emperor Body tamed beasts. Some follow from the body you had before: the Phoenix Emperor Body opens to anyone who was Nine Yang. Every rank has at least one physique anybody can take.",
-          "To rise a rank, choose its physique, temper your own body toward it, then face the trial. Tempering your own body costs nothing but time and vitality. The trial asks for the rank's realm and spends that tier's materials, whether you pass or not. Failing unravels half your tempering.",
-          "The ranks span the whole game. Tempered opens at Qi Refining, Heaven at Nascent Soul, Immortal at Earth Immortal, and Transcendent at Dao Ancestor. Tempering takes about 15 minutes for the first rank and several hours for the last.",
-          "Each rank is stronger. A Heaven body is exactly as strong as the old innate bodies were. A Transcendent body is about four times that, though crit, speed and the other chances grow more slowly so they don't run away.",
-          "Catching up. If your realm is already past a rank, your body only catches up: a quarter of the tempering, no materials, and a trial that can't fail. You still choose the physique. Anyone who comes to their body late climbs back in an evening or two.",
-          "Your save keeps what you had. An innate body stays exactly as it was, and still counts as genius talent at the Heavenly Gates. If you had none, you start Mortal and catch up from there. Nobody is handed ranks for free.",
-          "Heaven can still wake a body in you. Below the Heaven rank, the page shows which bodies your root could awaken in a tribulation, and the chance with each bolt."
-        ]
-      },
-      {
-        "heading": "Forged bodies, and tempering that looks after itself",
-        "items": [
-          "Forged bodies go on to Grade 6. Grade 3 used to be the end. Grades 4 to 6 have trials at Nascent Soul, Void Refinement and Earth Immortal, and make a body up to 2.2× as strong as at Grade 3. Fusing still needs Grade 3, and a fused body is now as strong as its halves were graded, so fusing two Grade 6 bodies never makes you weaker.",
-          "Time and supplies. Every body says about how long until its trial, and whether your materials will last that long or what's missing.",
-          "Then temper the next one. Pick a body to move on to. When the one you're tempering is ready for its trial or runs out of materials, tempering carries on with that one instead of stopping. Your own body counts too.",
-          "The vitality drain is real. Resting used to outpace it completely, so the warning on the page never came true. Now tempering wears you down, and below 30% it pauses, rests back up, then carries on by itself. You never have to come back to restart it.",
-          "Five new achievements come with it: Heaven-Bodied, A Body Fit for a King, Immortal Flesh, Wholly Reforged (a forged body at Grade 6), and Beyond the Body, which earns the title Transcendent."
-        ]
-      },
-      {
-        "heading": "Fixes from your notes",
-        "items": [
-          "Cloud saves never overwrite each other. A device left open, or a phone woken from the background, used to send its old copy straight over hours of play from another device. A few of you lost progress this way. Now a device can only save over the copy it last saw. If you played somewhere else meanwhile and nothing on this device, it loads that progress. If you played on both, it asks which to keep.",
-          "No more black screen. If something goes wrong while drawing a page, you now get a message saying what broke, with a Reload button and a Copy button so you can send it to me. A game left open across an update reloads itself into the new version instead of going dark.",
-          "Seclusion keeps you cultivating. Sealing the door used to stop all action, leaving only the idle trickle, which can't settle a new realm or steady a full level. Now you meditate behind the door, with the term's bonus on top. You can also seal straight from meditation.",
-          "Dao Confusion counts down on every Dao. It was stuck on all but the first eight (the Dao of Gu was the one you noticed).",
-          "Teaching draws on the Daos you've begun, not the 74 new ones you haven't touched.",
-          "Updates reach an open game. It checks for a new version every hour, so fixes arrive without a reload."
-        ]
-      },
-      {
-        "heading": "From your requests",
-        "items": [
-          "Ready Daos come first. A Dao at its bottleneck now sits at the top of its tab on the Dao page, and the tab says how many are ready to break through.",
-          "The market has kinds. Buy and Sell have tabs like the auction's (Gear, Pills, Talismans and formations, Materials, Herbs and food…), and you can order by price, low to high or high to low.",
-          "A pedlar for your junk. Mark things as junk and sell them straight from the storage ring, anywhere, to a pedlar who pays half price. A town's market still pays in full.",
-          "Bigger harvests. Every crop gives about twice what it did, and each Herb Garden level now adds +15% harvest as well as speed."
-        ]
-      },
-      {
-        "heading": "What's next",
-        "items": [
-          "The pass carries on with Gu Cultivation. I've also gone through everything you've suggested lately and scheduled each idea on the page where it belongs:",
-          "More to do in the cave abode, including defending it with your disciples.",
-          "Equipment sets and gear only a sect sells.",
-          "NPCs who keep pace with you.",
-          "More with your master and disciples.",
-          "A pill quality cap.",
-          "More to spend Dao Imprints on.",
-          "An update log in the menu.",
-          "A queue of Daos to contemplate overnight.",
-          "Dao fruit for every Dao.",
-          "If something on a page has been bugging you, tell me before I get there.",
-          "Come and tell me what you think on Discord: https://ascendantdao.com/discord"
-        ]
-      }
-    ],
-    "next": ""
   }
 ]

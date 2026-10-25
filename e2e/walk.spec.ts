@@ -97,23 +97,37 @@ test.describe('walking the world', () => {
     expect((await where(page))!.x, 'walked into the house').toBeGreaterThan(front - 0.1);
   });
 
-  test('every door opens its venue over the street, and Escape brings you back out onto it', async ({ page }) => {
+  test('every door opens its venue, a building’s from its keeper inside, and Escape brings you back out onto the street', async ({ page }) => {
     await openWorld(page);
     await walk(page);
     const doors = await page.evaluate(() => (window as unknown as { __walker: { site: { doors: { name: string; venue?: string; sect?: string }[] } } }).__walker.site.doors.filter((d) => d.venue));
     // Cloudrest has all four venues.
     expect(doors.map((d) => d.venue).sort()).toEqual(['auction', 'market', 'restaurant', 'teahouse']);
     const titles: Record<string, string> = { market: 'Cloudrest Town Market', auction: 'Cloudrest Town Auction House', restaurant: 'Cloudrest Town Restaurant', teahouse: 'Cloudrest Town Teahouse' };
+    const SERVE: Record<string, string> = { auction: 'See the lots', restaurant: 'See the menu', teahouse: 'Order tea' };
     for (const d of doors) {
       await standAt(page, d.name);
       const prompt = page.getByRole('button', { name: `Enter ${d.name}` });
       await expect(prompt).toBeVisible();
       await page.locator('.walk-stage').focus();
       await page.keyboard.press('KeyF');
-      const venue = page.getByRole('dialog', { name: titles[d.venue!] });
-      await expect(venue, `${d.name} did not open`).toBeVisible();
+      // The market is stalls in the street: its wares, at once. The others are buildings: inside, the
+      // keeper behind the counter, and what the venue sells is asked of them (InteriorMode.tsx).
+      const panel = page.locator('.modal').filter({ has: page.getByRole('heading', { name: titles[d.venue!], exact: true }) });
+      if (d.venue !== 'market') {
+        const inside = page.locator('.room-mode').filter({ has: page.getByRole('heading', { name: titles[d.venue!], exact: true }) });
+        await expect(inside, `${d.name} had no inside`).toBeVisible();
+        await inside.getByRole('button', { name: SERVE[d.venue!] }).click();
+      }
+      await expect(panel, `${d.name} did not open`).toBeVisible();
       await page.keyboard.press('Escape');
-      await expect(venue).toHaveCount(0);
+      await expect(panel).toHaveCount(0);
+      if (d.venue !== 'market') {
+        // The panel closes back into the building; Escape again, and out of the door.
+        await expect(page.locator('.room-mode')).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(page.locator('.room-mode')).toHaveCount(0);
+      }
       // Still walking: the street, not the map.
       await expect(page.getByRole('dialog', { name: 'Cloudrest Town' })).toBeVisible();
     }
@@ -137,7 +151,7 @@ test.describe('walking the world', () => {
     await expect(market.locator('.stall-row').first()).toBeVisible();
   });
 
-  test('the sect’s hall opens the sect, and from there its page', async ({ page }) => {
+  test('the sect’s door opens its main hall, its head opens the sect, and from there its page', async ({ page }) => {
     await openWorld(page);
     await walk(page);
     await standAt(page, 'the Azure Cloud Sword Sect');
@@ -146,7 +160,11 @@ test.describe('walking the world', () => {
     await expect(page.getByRole('button', { name: 'Enter the Azure Cloud Sword Sect' })).toBeVisible();
     await page.locator('.walk-stage').focus();
     await page.keyboard.press('Enter');
-    const sect = page.getByRole('dialog', { name: 'Azure Cloud Sword Sect' });
+    // Inside its main hall, the sect is asked of its head (InteriorMode.tsx).
+    const hall = page.getByRole('dialog', { name: 'Azure Cloud Sword Sect, the Main Hall' });
+    await expect(hall).toBeVisible();
+    await hall.getByRole('button', { name: 'Speak for the sect' }).click();
+    const sect = page.getByRole('dialog', { name: 'Azure Cloud Sword Sect', exact: true });
     await expect(sect).toBeVisible();
     await sect.getByRole('button', { name: 'Visit the sects' }).click();
     // Out of the walk and onto the Sects page.
@@ -185,9 +203,20 @@ test.describe('walking the world', () => {
     await keeper.getByRole('button', { name: 'Step inside' }).click();
     await expect(page.getByRole('dialog', { name: 'Cloudrest Town Teahouse' })).toBeVisible();
     await page.keyboard.press('Escape');
+    // Townsfolk who stand about keep the day's hours (people.ts, 8 to 18): make it noon in the world,
+    // so one is out whatever the hour the suite runs at. Set from the teahouse's door, out of sight of
+    // the market, where who is about is settled.
+    await page.evaluate(() => {
+      const t = (window as unknown as { game: { state: { time: { worldSec: number } } } }).game.state.time;
+      t.worldSec = Math.floor(t.worldSec / 240) * 240 + 120;
+    });
+    await page.waitForTimeout(500);
     // A townsperson standing at the market.
-    const stander = await page.evaluate(() => (window as unknown as { __people: { npcs: { id: string; kind: string; route?: unknown }[] } }).__people.npcs.find((n) => n.kind === 'townsfolk' && !n.route)!.id);
-    await standBy(page, stander);
+    const stander = await page.evaluate(() => (window as unknown as { __people: { npcs: { id: string; name: string; kind: string; route?: unknown }[] } }).__people.npcs.find((n) => n.kind === 'townsfolk' && !n.route)!);
+    await standBy(page, stander.id);
+    // As a player would: the prompt first. F pressed before a frame had found them opened the market
+    // they stand by instead, now and then, under a full suite's load.
+    await expect(page.getByRole('button', { name: `Talk to ${stander.name}` })).toBeVisible({ timeout: 15_000 });
     await page.locator('.walk-stage').focus();
     await page.keyboard.press('KeyF');
     const folk = page.locator('.modal').filter({ has: page.locator('.talk-line') });

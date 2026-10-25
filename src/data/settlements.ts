@@ -290,7 +290,7 @@ export const SETTLEMENT_BY_REGION: Record<string, SettlementDef> = Object.fromEn
 );
 
 /** Categories a market deals in. Manuals belong to the pavilion, treasures to the auction floor. */
-const MARKET_CATEGORIES = new Set(['pill', 'food', 'herb', 'ore', 'wood', 'material', 'weapon', 'robe', 'talisman', 'tool']);
+const MARKET_CATEGORIES = new Set(['pill', 'food', 'herb', 'ore', 'wood', 'material', 'weapon', 'robe', 'talisman', 'tool', 'furniture']);
 
 /**
  * Everyday goods on every market's shelves, however many recipes want them. Beast meat came only from

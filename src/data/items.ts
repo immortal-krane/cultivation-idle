@@ -4,6 +4,7 @@ import { catalogueScrolls } from './catalogueArts';
 import { highGear } from './highCrafting';
 import { highRealmParts } from './highRealms';
 import { SECT_GEAR_IDS, sectGear } from './sectGear';
+import { decorItems } from './abodeRooms';
 import { PUPPETS, puppetItemId } from './puppets';
 import type { ItemDef } from './types';
 
@@ -624,6 +625,8 @@ function equipVariant(base: ItemDef, grade: GradeDef): ItemDef {
 // Equipment for the immortal ranks, derived from the realm curve rather than hand-written, and
 // graded by the same rules as everything else a forge turns out.
 list.push(...highGear());
+// Furniture for the cave abode's rooms (abodeRooms.ts).
+list.push(...decorItems());
 // Scrolls for the owner's catalogue of arts and methods (data/catalogueArts.ts).
 list.push(...catalogueScrolls());
 list.push(...highRealmParts());

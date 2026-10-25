@@ -17,11 +17,14 @@ import { castLook, type Look } from './people';
 
 export interface Follower {
   key: string;
-  kind: 'partner' | 'disciple' | 'beast';
+  /** Townsfolk only ever stay where they are, in a town's buildings (InteriorMode.tsx). */
+  kind: 'partner' | 'disciple' | 'beast' | 'townsfolk';
   name: string;
   /** A person: how they are drawn without a model, and the cast id of the one with a model. */
   look?: Look;
   castId?: string;
+  /** A townsperson: which of the townsfolk models draws them (people.ts). */
+  model?: string;
   /** A beast: its species (whose model, art/models/beasts/<species>.glb, it is drawn from), its
    * icon (drawn on a card while it has no model), and the monster it hatched from, for its size. */
   species?: string;

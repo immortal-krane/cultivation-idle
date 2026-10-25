@@ -31,6 +31,7 @@ const FILTERS: { id: 'all' | ItemCategory | 'equipment'; label: string }[] = [
   { id: 'food', label: 'Food' },
   { id: 'talisman', label: 'Talismans' },
   { id: 'tool', label: 'Tools & Flames' },
+  { id: 'furniture', label: 'Furniture' },
   { id: 'formation', label: 'Formations' },
   { id: 'wood', label: 'Wood' },
   // Puppets and eggs showed only under All (XjoeCZ could not find his puppets).

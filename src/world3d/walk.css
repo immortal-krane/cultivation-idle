@@ -487,3 +487,155 @@
 @media (max-width: 760px) {
   .walk-minimap { width: 96px; height: 96px; top: 58px; right: 12px; }
 }
+
+/* The cave abode's rooms (RoomMode.tsx): the rooms you have built, to step between. */
+.room-tabs {
+  top: calc(78px + env(safe-area-inset-top));
+  left: calc(18px + env(safe-area-inset-left));
+  right: calc(18px + env(safe-area-inset-right));
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.room-tabs button {
+  padding: 6px 12px;
+  background: rgba(14, 17, 19, 0.88);
+  border: 1px solid rgba(201, 162, 74, 0.45);
+  color: var(--text-dim);
+}
+.room-tabs button.active {
+  border-color: var(--gold);
+  color: #fff1cc;
+  background: linear-gradient(180deg, rgba(168, 52, 42, 0.45), rgba(168, 52, 42, 0.15)), #1a1512;
+}
+
+/* Arranging a room: what is in your hands, your furniture to place, and what it all gives. */
+.room-arrange {
+  right: calc(18px + env(safe-area-inset-right));
+  top: calc(130px + env(safe-area-inset-top));
+  width: min(300px, 80vw);
+  max-height: calc(100% - 160px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: rgba(14, 17, 19, 0.9);
+  border: 1px solid rgba(201, 162, 74, 0.45);
+  color: var(--text);
+}
+.room-arrange h3 { margin: 6px 0 0; font-size: var(--text-sm); letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+.room-owned, .room-gives, .room-layouts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.room-layouts li { display: flex; flex-direction: column; gap: 4px; }
+.room-arrange input { flex: 1; min-width: 0; }
+.room-owned li, .room-gives li { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.walk-leave.active { border-color: var(--gold); color: #fff1cc; }
+/* Somebody you have stopped to talk to in a room (RoomMode.tsx, ResidentCard). */
+.room-card {
+  left: calc(18px + env(safe-area-inset-left));
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  width: min(320px, calc(100% - 36px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 40px 12px 14px;
+  border-radius: var(--radius);
+  background: rgba(14, 17, 19, 0.9);
+  border: 1px solid rgba(201, 162, 74, 0.45);
+  color: var(--text);
+}
+.room-card-close { position: absolute; top: 8px; right: 8px; }
+.room-card-said { color: var(--jade); }
+.room-field { padding-top: 40px; }
+/* Working by hand at a station (RoomMode.tsx, FireWork): the gauge of the fire and the band it wants. */
+.hand-work {
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(420px, calc(100% - 36px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: rgba(14, 17, 19, 0.9);
+  border: 1px solid rgba(201, 162, 74, 0.45);
+  color: var(--text);
+  text-align: center;
+}
+.hand-gauge {
+  position: relative;
+  width: 100%;
+  height: 22px;
+  border-radius: 11px;
+  background: linear-gradient(90deg, #3a1d10, #b5451b 60%, #ffcf6a);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+.hand-band {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  border: 2px solid var(--jade);
+  border-radius: 6px;
+  background: rgba(79, 191, 159, 0.25);
+}
+.hand-needle {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: #fff1cc;
+  box-shadow: 0 0 6px rgba(255, 241, 204, 0.9);
+}
+.hand-time { width: 100%; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.hand-time > span { display: block; height: 100%; background: var(--gold); }
+.hand-stoke { min-width: 60%; padding-block: 12px; touch-action: none; user-select: none; }
+/* The anvil's lane: marks sliding left to the strike line. */
+.hand-lane {
+  position: relative;
+  width: 100%;
+  height: 30px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(255, 154, 58, 0.18), rgba(255, 154, 58, 0.04));
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+.hand-line { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--gold); }
+/* The talisman's paper, drawn on (HandWork.tsx, InkStrip). */
+.hand-paper { width: 100%; height: auto; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4); }
+/* The dish's doneness: raw to burnt. */
+.hand-cook { background: linear-gradient(90deg, #5d6b3a, #c9a24a 55%, #7a2a14); }
+/* The spring's tension, filling from the left. */
+.hand-wind { background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.hand-fill { position: absolute; top: 0; bottom: 0; left: 0; background: linear-gradient(90deg, #6b8a9a, #d9c38a); opacity: 0.9; }
+.hand-wind .hand-band { z-index: 1; }
+/* The array's eight points, in a ring. */
+.hand-array { position: relative; width: 180px; height: 180px; border-radius: 50%; border: 1px solid rgba(201, 162, 74, 0.45); }
+.hand-point {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  padding: 0;
+  border-radius: 50%;
+  font-weight: 700;
+}
+.hand-point.lit { background: var(--jade); color: #0b0e10; box-shadow: 0 0 14px var(--jade); }
+.hand-point.right { background: var(--gold); color: #0b0e10; }
+.hand-point.wrong { background: #a8322a; color: #fff1cc; }
+.hand-mark {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  width: 14px;
+  margin-left: -7px;
+  border-radius: 3px;
+  background: #ffcf6a;
+  box-shadow: 0 0 8px rgba(255, 159, 58, 0.9);
+}
+.room-field .card { width: 100%; }

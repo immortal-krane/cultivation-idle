@@ -131,6 +131,7 @@ export type ItemCategory =
   | 'wood'
   | 'egg'
   | 'puppet'
+  | 'furniture'
   | 'currency';
 
 export type EquipSlot = 'weapon' | 'robe' | 'treasure';

@@ -1,0 +1,254 @@
+import { ROOMS, type RoomId } from './abode';
+import type { ItemDef, Modifier } from './types';
+
+/**
+ * The cave abode, room by room (roadmap stage 5, the owner's ask 2026-10-24): each room you have
+ * built drawn in 3D and seen from above at an angle, like a hall in a scroll painting, with your
+ * figure to walk about in it. The rules are here, the drawing in RoomMode.tsx.
+ *
+ * Here because both sides need it: the game's rules check where furniture may stand
+ * (engine/systems/furniture.ts) and the walk-like room view draws it (world3d/RoomMode.tsx).
+ *
+ * A room is a floor of ROOM_W by ROOM_D metres, walled at the back and the two sides and open at
+ * the front, where the camera stands. Forward (+z) is away from the camera, toward the back wall.
+ */
+
+export const ROOM_W = 14;
+export const ROOM_D = 10;
+export const WALL_H = 4.2;
+/** The walls' thickness, for bumping into. */
+const WALL_T = 0.4;
+
+/** The main hall is the abode itself, there from the first day; every other room is built. */
+export type RoomKey = 'hall' | RoomId;
+
+export type FurnitureKind =
+  | 'cushion' | 'lowTable' | 'incense' | 'shelf' | 'lantern' | 'screen' | 'cauldron' | 'herbRack'
+  | 'anvil' | 'hearth' | 'quench' | 'crystal' | 'plant' | 'desk' | 'pool' | 'arrayDisc' | 'nest'
+  | 'workbench' | 'bed' | 'rug' | 'weaponRack' | 'field' | 'counter' | 'stove';
+
+export interface FurnitureDef {
+  name: string;
+  /** Its footprint and height, in metres. */
+  w: number;
+  d: number;
+  h: number;
+  /** Walked round, not through. A rug or an array drawn on the floor is walked over. */
+  solid: boolean;
+}
+
+export const FURNITURE: Record<FurnitureKind, FurnitureDef> = {
+  cushion: { name: 'Prayer cushion', w: 0.9, d: 0.9, h: 0.37, solid: false },
+  lowTable: { name: 'Low table', w: 1.6, d: 1, h: 0.35, solid: true },
+  incense: { name: 'Incense burner', w: 0.8, d: 0.8, h: 1.2, solid: true },
+  shelf: { name: 'Lacquered shelves', w: 0.85, d: 0.3, h: 2.4, solid: true },
+  lantern: { name: 'Floor lantern', w: 0.5, d: 0.5, h: 1.56, solid: true },
+  screen: { name: 'Folding screen', w: 2.8, d: 0.45, h: 1.8, solid: true },
+  cauldron: { name: 'Pill cauldron', w: 1.6, d: 1.6, h: 1.4, solid: true },
+  herbRack: { name: 'Herb rack', w: 2.2, d: 0.8, h: 1.62, solid: true },
+  anvil: { name: 'Anvil', w: 1.5, d: 0.9, h: 0.9, solid: true },
+  hearth: { name: 'Earth-fire hearth', w: 2, d: 1.2, h: 1.7, solid: true },
+  quench: { name: 'Quenching trough', w: 1.6, d: 1.05, h: 0.62, solid: true },
+  crystal: { name: 'Spirit crystal', w: 0.7, d: 0.7, h: 1.5, solid: true },
+  plant: { name: 'Potted pine', w: 0.6, d: 0.6, h: 1.1, solid: true },
+  desk: { name: 'Writing desk', w: 1.8, d: 0.85, h: 0.97, solid: true },
+  pool: { name: 'Pool', w: 3.4, d: 2.3, h: 0.54, solid: true },
+  arrayDisc: { name: 'Array circle', w: 3.2, d: 3.2, h: 0.05, solid: false },
+  nest: { name: 'Warm nest', w: 1.2, d: 1.2, h: 0.31, solid: true },
+  workbench: { name: 'Workbench', w: 2.2, d: 1, h: 1.13, solid: true },
+  bed: { name: 'Stone bed', w: 2.2, d: 1, h: 0.6, solid: true },
+  rug: { name: 'Rug', w: 4, d: 2.8, h: 0.02, solid: false },
+  weaponRack: { name: 'Weapon rack', w: 0.9, d: 0.3, h: 1.8, solid: true },
+  // One of your spirit fields (systems/farming.ts), in the herb garden: the nth field in the room is plot n.
+  field: { name: 'Spirit field', w: 2.2, d: 1.2, h: 0.3, solid: true },
+  // A shop's counter, in a town's buildings (interiors.ts).
+  counter: { name: 'Counter', w: 2.6, d: 0.8, h: 1, solid: true },
+  // Where spirit cuisine is cooked by hand (world3d/HandWork.tsx), in the main hall from the first day.
+  stove: { name: 'Stove', w: 1.6, d: 0.75, h: 1.15, solid: true },
+};
+
+export interface Furnishing {
+  kind: FurnitureKind;
+  x: number;
+  z: number;
+  /** Radians about the vertical; 0 faces the camera. */
+  rot: number;
+  /**
+   * Yours: placed from the Storage Ring, giving its bonus while it stands, and put back there when
+   * you take it away. Without it, a piece is the room's own, which moves but stays.
+   */
+  own?: boolean;
+}
+
+/** A rectangle on the floor, centred at (x, z), turned by `rot`: what a piece or a wall stands on. */
+export interface Footprint {
+  x: number;
+  z: number;
+  hw: number;
+  hd: number;
+  rot: number;
+}
+
+/** Against the back wall, and against the left and right walls. */
+const BACK = ROOM_D / 2 - 0.6;
+const LEFT = -ROOM_W / 2 + 0.6;
+const RIGHT = ROOM_W / 2 - 0.6;
+/** The same for the thin pieces (bookcases, weapon racks), which stand flush against the wall. */
+const BACK_THIN = ROOM_D / 2 - 0.25;
+const LEFT_THIN = -ROOM_W / 2 + 0.25;
+const RIGHT_THIN = ROOM_W / 2 - 0.25;
+const f = (kind: FurnitureKind, x: number, z: number, rot = 0): Furnishing => ({ kind, x, z, rot });
+
+/** What stands in each room as it is built, before you move anything. */
+export const ROOM_LAYOUT: Record<RoomKey, Furnishing[]> = {
+  hall: [f('rug', 0, 0.5), f('lowTable', 0, 1.2), f('cushion', 0, 0), f('shelf', -4.45, BACK_THIN), f('shelf', -3.55, BACK_THIN), f('screen', 4, BACK - 0.2), f('lantern', LEFT + 0.2, -2.6), f('lantern', RIGHT - 0.2, -2.6), f('plant', RIGHT - 0.4, 3.4), f('bed', LEFT + 1.2, 2.4, -Math.PI / 2), f('stove', RIGHT - 0.1, 0.6, Math.PI / 2)],
+  meditation: [f('cushion', 0, 1), f('incense', 0, 2.6), f('crystal', -3.4, 2.8), f('crystal', 3.4, 2.8), f('lantern', LEFT + 0.2, 0), f('lantern', RIGHT - 0.2, 0), f('screen', 0, BACK - 0.2), f('plant', LEFT + 0.4, 3.6)],
+  spiritVein: [f('crystal', 0, 2), f('crystal', -1.6, 2.8), f('crystal', 1.7, 2.6), f('crystal', -4, 1), f('crystal', 4.2, 1.4), f('cushion', 0, -0.6), f('lantern', LEFT + 0.2, -2.4)],
+  alchemyRoom: [f('cauldron', 0, 1.6), f('herbRack', -4, BACK), f('herbRack', 4, BACK), f('shelf', LEFT_THIN, 0.15, -Math.PI / 2), f('shelf', LEFT_THIN, 1.05, -Math.PI / 2), f('desk', 4.4, -1.2), f('cushion', 0, -0.4), f('lantern', RIGHT - 0.2, 2.6)],
+  forge: [f('hearth', 0, BACK - 0.6), f('anvil', 0, 1.2), f('quench', 3, 1.4), f('weaponRack', -4.5, BACK_THIN), f('weaponRack', -3.5, BACK_THIN), f('weaponRack', LEFT_THIN, 0, -Math.PI / 2), f('lantern', RIGHT - 0.2, -2.4)],
+  // Your six spirit fields in two rows, the first three nearest the back (FIELD_PLOTS below).
+  herbGarden: [...[2.7, 0.6].flatMap((z) => [-3.6, 0, 3.6].map((x) => f('field', x, z))), f('herbRack', 0, BACK), f('plant', LEFT + 0.3, 3.8), f('plant', RIGHT - 0.3, 3.8), f('plant', LEFT + 0.3, -1.6), f('plant', RIGHT - 0.3, -1.6)],
+  scriptureHall: [...[-5.2, -4.3, -3.4, -0.9, 0, 0.9, 3.4, 4.3, 5.2].map((x) => f('shelf', x, BACK_THIN)), f('desk', 0, 1), f('cushion', 0, -0.1), f('shelf', LEFT_THIN, -0.45, -Math.PI / 2), f('shelf', LEFT_THIN, 0.45, -Math.PI / 2), f('lantern', RIGHT - 0.2, 0.4)],
+  temperingPool: [f('pool', 0, 1.6), f('incense', -3.6, 2.8), f('incense', 3.6, 2.8), f('weaponRack', LEFT_THIN, -0.5, -Math.PI / 2), f('lantern', RIGHT - 0.2, -1.8)],
+  spiritSpring: [f('pool', 0, 2), f('plant', -3.8, 3.4), f('plant', 3.8, 3.4), f('cushion', 0, -0.4), f('crystal', LEFT + 0.6, 1.2), f('crystal', RIGHT - 0.6, 1.2)],
+  guardianArray: [f('arrayDisc', 0, 1), f('crystal', -3, 3.2), f('crystal', 3, 3.2), f('crystal', -3, -1.2), f('crystal', 3, -1.2), f('lantern', LEFT + 0.2, 3.4), f('lantern', RIGHT - 0.2, 3.4)],
+  beastPen: [f('nest', -3, 2.8), f('nest', 0, 3.2), f('nest', 3, 2.8), f('rug', 0, 0), f('plant', LEFT + 0.4, -1.6), f('plant', RIGHT - 0.4, -1.6)],
+  puppetWorkshop: [f('workbench', 0, BACK - 0.2), f('workbench', LEFT + 0.2, 0.6, -Math.PI / 2), f('shelf', RIGHT_THIN, 0.15, Math.PI / 2), f('shelf', RIGHT_THIN, 1.05, Math.PI / 2), f('cushion', 0, 2.6), f('lantern', -2.6, -2)],
+  formationCore: [f('arrayDisc', 0, 0.8), f('crystal', 0, 0.8), f('desk', -4, BACK - 0.4), f('shelf', 3.55, BACK_THIN), f('shelf', 4.45, BACK_THIN), f('lantern', LEFT + 0.2, -2), f('lantern', RIGHT - 0.2, -2)],
+};
+
+/** Which of your farming plots each piece in a room is: the nth spirit field is plot n, wherever it stands. */
+export function fieldPlots(layout: Furnishing[]): Map<number, number> {
+  const out = new Map<number, number>();
+  layout.forEach((p, i) => {
+    if (p.kind === 'field') out.set(i, out.size);
+  });
+  return out;
+}
+
+/** The rooms you can step into, in the order the abode lists them: the hall, then every room built. */
+export function roomsOpen(levels: Partial<Record<RoomId, number>>): RoomKey[] {
+  return ['hall', ...ROOMS.filter((r) => (levels[r.id] ?? 0) > 0).map((r) => r.id)];
+}
+
+export function roomName(key: RoomKey): string {
+  return key === 'hall' ? 'Main Hall' : (ROOMS.find((r) => r.id === key)?.name ?? key);
+}
+
+/** Its footprint, turned with it. */
+export function footprint(p: Furnishing): Footprint {
+  const def = FURNITURE[p.kind];
+  return { x: p.x, z: p.z, hw: def.w / 2, hd: def.d / 2, rot: p.rot };
+}
+
+/** Everything in a room the figure walks round: the three walls and the solid furniture. */
+export function roomSolids(layout: Furnishing[]): Footprint[] {
+  const walls: Footprint[] = [
+    { x: 0, z: ROOM_D / 2 + WALL_T / 2, hw: ROOM_W / 2 + WALL_T, hd: WALL_T / 2, rot: 0 },
+    { x: -ROOM_W / 2 - WALL_T / 2, z: 0, hw: WALL_T / 2, hd: ROOM_D / 2 + WALL_T, rot: 0 },
+    { x: ROOM_W / 2 + WALL_T / 2, z: 0, hw: WALL_T / 2, hd: ROOM_D / 2 + WALL_T, rot: 0 },
+    // The open front: an edge you stop at, not a wall you see.
+    { x: 0, z: -ROOM_D / 2 - WALL_T / 2, hw: ROOM_W / 2 + WALL_T, hd: WALL_T / 2, rot: 0 },
+  ];
+  return [...walls, ...layout.filter((p) => FURNITURE[p.kind].solid).map(footprint)];
+}
+
+/** Where you come in: the middle of the open front. */
+export const ROOM_ENTRY = { x: 0, z: -ROOM_D / 2 + 1.2 };
+
+// ── Furniture of your own ───────────────────────────────────────────────────────────────────────
+//
+// Bought in the towns (the finer pieces only where the shelves run deep), placed from the Storage
+// Ring, and giving a small bonus while it stands anywhere in the abode. A kind counts once however
+// many of it you own, so a room of twenty cushions is a room, not a cultivation method; and some
+// pieces give a little more set side by side, which is the reason to arrange a room at all.
+
+export interface DecorDef {
+  kind: FurnitureKind;
+  itemId: string;
+  icon: string;
+  /** What a market pays for it; what one charges is this times the town's markup. */
+  sellPrice: number;
+  bonus: Modifier[];
+  description: string;
+}
+
+export const DECOR: DecorDef[] = [
+  { kind: 'cushion', itemId: 'furn_cushion', icon: '🟥', sellPrice: 20, bonus: [{ key: 'stabilityPct', value: 2 }], description: 'A round prayer cushion stuffed with spirit-rice husks. Sitting on it, the qi settles sooner.' },
+  { kind: 'plant', itemId: 'furn_plant', icon: '🪴', sellPrice: 22, bonus: [{ key: 'hpRegenFlat', value: 2 }], description: 'A pine no taller than your knee, trained for forty years by somebody patient.' },
+  { kind: 'lantern', itemId: 'furn_lantern', icon: '🏮', sellPrice: 24, bonus: [{ key: 'insightPct', value: 1 }], description: 'A stone floor lantern. Read by it long enough and the words begin to read you back.' },
+  { kind: 'rug', itemId: 'furn_rug', icon: '🟫', sellPrice: 90, bonus: [{ key: 'maxHpPct', value: 1 }], description: 'A thick red rug from the caravans, warm underfoot on a cold stone floor.' },
+  { kind: 'lowTable', itemId: 'furn_lowTable', icon: '🍵', sellPrice: 110, bonus: [{ key: 'luckFlat', value: 1 }], description: 'A lacquered low table for tea and for guests. Fortune likes a place set for it.' },
+  { kind: 'desk', itemId: 'furn_desk', icon: '🖌️', sellPrice: 140, bonus: [{ key: 'skillXpPct', value: 1 }], description: 'A writing desk with a brush rest. Notes kept are lessons kept.' },
+  { kind: 'bed', itemId: 'furn_bed', icon: '🛏️', sellPrice: 160, bonus: [{ key: 'hpRegenPct', value: 2 }], description: 'A stone bed with a quilt over it. Cultivators sleep little, and well.' },
+  { kind: 'shelf', itemId: 'furn_shelf', icon: '📚', sellPrice: 190, bonus: [{ key: 'insightPct', value: 2 }], description: 'Lacquered shelves for scrolls, scripts and the odd thing nobody remembers buying.' },
+  { kind: 'weaponRack', itemId: 'furn_weaponRack', icon: '🗡️', sellPrice: 240, bonus: [{ key: 'attackPct', value: 1 }], description: 'A rack for the blades you have outgrown. Looking at them reminds you how.' },
+  { kind: 'incense', itemId: 'furn_incense', icon: '🪔', sellPrice: 300, bonus: [{ key: 'turbulenceDecayPct', value: 4 }], description: 'A bronze incense burner. The smoke rises straight in a still room, and so does the mind.' },
+  { kind: 'screen', itemId: 'furn_screen', icon: '🏞️', sellPrice: 900, bonus: [{ key: 'tribulationResistPct', value: 1 }], description: 'A folding screen painted with mountains under storm. Heaven has been looked in the eye here before.' },
+  { kind: 'crystal', itemId: 'furn_crystal', icon: '💠', sellPrice: 1800, bonus: [{ key: 'cultivationPct', value: 2 }], description: 'A spirit crystal on a stone stand, humming faintly with the vein below.' },
+];
+
+export const DECOR_BY_KIND: Partial<Record<FurnitureKind, DecorDef>> = Object.fromEntries(DECOR.map((d) => [d.kind, d]));
+export const DECOR_BY_ITEM: Record<string, DecorDef> = Object.fromEntries(DECOR.map((d) => [d.itemId, d]));
+
+/** Two pieces of your own set side by side (within PAIR_REACH of each other, in one room). */
+export interface PairDef {
+  name: string;
+  kinds: [FurnitureKind, FurnitureKind];
+  bonus: Modifier[];
+}
+
+export const PAIR_REACH = 2.6;
+
+export const PAIRS: PairDef[] = [
+  { name: 'A seat before the smoke', kinds: ['cushion', 'incense'], bonus: [{ key: 'stabilityPct', value: 3 }] },
+  { name: 'A lamp to read by', kinds: ['desk', 'lantern'], bonus: [{ key: 'insightPct', value: 2 }] },
+  { name: 'A scholar’s corner', kinds: ['shelf', 'desk'], bonus: [{ key: 'skillXpPct', value: 2 }] },
+  { name: 'Living stone', kinds: ['plant', 'crystal'], bonus: [{ key: 'cultivationPct', value: 1 }] },
+];
+
+/** How many pieces of your own one room holds: enough to arrange, not enough to bury the floor. */
+export const OWN_PER_ROOM = 8;
+
+/** The furniture as items, for items.ts. */
+export function decorItems(): ItemDef[] {
+  return DECOR.map((d) => ({ id: d.itemId, name: FURNITURE[d.kind].name, category: 'furniture' as const, icon: d.icon, sellPrice: d.sellPrice, description: d.description }));
+}
+
+/** The four corners of a footprint. */
+export function cornersOf(p: Footprint): { x: number; z: number }[] {
+  const c = Math.cos(p.rot);
+  const s = Math.sin(p.rot);
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => ({ x: p.x + a * p.hw * c + b * p.hd * s, z: p.z - a * p.hw * s + b * p.hd * c }));
+}
+
+/** Whether a point is inside a footprint, grown by `pad` on every side. */
+export function within(x: number, z: number, p: Footprint, pad = 0): boolean {
+  const c = Math.cos(p.rot);
+  const s = Math.sin(p.rot);
+  const lx = (x - p.x) * c - (z - p.z) * s;
+  const lz = (x - p.x) * s + (z - p.z) * c;
+  return Math.abs(lx) <= p.hw + pad && Math.abs(lz) <= p.hd + pad;
+}
+
+/** Whether two footprints overlap (by their corners and centres, which is exact for these sizes). */
+export function overlaps(a: Footprint, b: Footprint, pad = 0): boolean {
+  return cornersOf(a).some((c) => within(c.x, c.z, b, pad)) || cornersOf(b).some((c) => within(c.x, c.z, a, pad)) || within(a.x, a.z, b, pad);
+}
+
+/**
+ * Why a piece cannot stand here, or null if it can: it must be inside the walls, clear of every
+ * other solid piece in the room, and clear of the doorway so you can always come in. `ignore` is
+ * the piece's own place in the room when it is being moved.
+ */
+export function standBlocker(layout: Furnishing[], piece: Furnishing, ignore = -1): string | null {
+  const fp = footprint(piece);
+  if (cornersOf(fp).some((c) => Math.abs(c.x) > ROOM_W / 2 || Math.abs(c.z) > ROOM_D / 2)) return 'It would go through a wall.';
+  if (within(ROOM_ENTRY.x, ROOM_ENTRY.z, fp, 0.6)) return 'It would block the doorway.';
+  if (!FURNITURE[piece.kind].solid) return null;
+  for (let i = 0; i < layout.length; i++) {
+    if (i === ignore || !FURNITURE[layout[i].kind].solid) continue;
+    if (overlaps(fp, footprint(layout[i]))) return `It would stand in the ${FURNITURE[layout[i].kind].name.toLowerCase()}.`;
+  }
+  return null;
+}

@@ -40,7 +40,7 @@ import type { Foe, HerdEvent } from './herd';
 import { HuntField, sizeOf } from './hunting';
 import { HuntScene } from './HuntScene';
 import { heightAt, WALK_RADIUS } from './terrain';
-import { OWN_SECT_REGION, ownSectSite, RAID_GATE_Z, RAID_ROAD_Z, siteFor, type Door, type Place } from './site';
+import { OWN_SECT_REGION, ownSectSite, RAID_GATE_Z, RAID_ROAD_Z, SECT_STYLE, siteFor, type Door, type Place } from './site';
 import { newRaidParty } from './raiders';
 import { followersOf } from './followers';
 import { beastModelFor } from './playerModel';
@@ -49,6 +49,11 @@ import { StormScene } from './StormScene';
 import { partnerDef } from '../engine/systems/companions';
 import { plantBlocker, treasuresToRaise } from '../engine/systems/tribulation';
 import { ownSectPeople, peopleFor, talkFirst, type Npc } from './people';
+import type { IndoorVenue } from '../data/interiors';
+import { RIVALS } from '../data/rivals';
+import { headOf } from '../data/sectElders';
+import { SECT_BY_ID } from '../data/sects';
+import InteriorMode from './InteriorMode';
 import { TalkSheet } from './TalkSheet';
 import { WalkScene } from './WalkScene';
 import { Walker } from './walker';
@@ -94,6 +99,9 @@ const KEYS: Record<string, 'forward' | 'back' | 'left' | 'right' | 'sprint' | 'j
 };
 
 const VENUE_TITLE = { market: 'Market', auction: 'Auction House', restaurant: 'Restaurant', teahouse: 'Teahouse' } as const;
+const INDOOR_ORDER: IndoorVenue[] = ['teahouse', 'restaurant', 'auction'];
+/** Exactly `n` places: the first `n` of `list`, and empty places after them. */
+const upTo = <T,>(n: number, list: T[]): (T | null)[] => Array.from({ length: n }, (_, i) => list[i] ?? null);
 
 /** Near enough to a spot, a secret or a waystone to use it. */
 const REACH = 2.4;
@@ -177,6 +185,15 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   const [door, setDoor] = useState<Door | null>(null);
   const doorRef = useRef<Door | null>(null);
   const [inside, setInside] = useState<Door | null>(null);
+  // Through a building's door is the building itself (InteriorMode.tsx), its keeper behind the
+  // counter; what the venue sells opens from them (`serving`). A market is stalls in the street, so
+  // its wares open at once.
+  const [serving, setServing] = useState(false);
+  const indoors: IndoorVenue | null = inside?.venue && inside.venue !== 'market' && town ? inside.venue : null;
+  // A sect's door is its main hall: its head before the screen, its elders, rivals and disciples in.
+  const sectHall = inside?.sect ?? null;
+  const building = !!indoors || !!sectHall;
+  const [folkInside] = useState(() => people.npcs.filter((n) => n.kind === 'townsfolk'));
   // Who you are standing by, and who you are talking to.
   const [npc, setNpc] = useState<Npc | null>(null);
   const npcRef = useRef<Npc | null>(null);
@@ -817,6 +834,8 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       >
         {webgl ? (
           <Canvas
+            // The street holds still while you are inside a building: one scene drawn at a time.
+            frameloop={building ? 'never' : 'always'}
             camera={{ fov: 55, near: 0.1, far: 900 }}
             dpr={light || !sharp ? 1 : [1, 1.5]}
             gl={{ antialias: !light }}
@@ -1046,8 +1065,23 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
         />
       )}
 
-      {inside?.venue && town && (
-        <Modal title={`${town.name} ${VENUE_TITLE[inside.venue]}`} onClose={() => setInside(null)} wide>
+      {indoors && town && (
+        <InteriorMode
+          venue={indoors}
+          title={`${town.name} ${VENUE_TITLE[indoors]}`}
+          town={town.name}
+          keeper={people.npcs.find((n) => n.kind === 'keeper' && n.venue === indoors)}
+          // A few of the town's people in here too: a different few in each of its buildings.
+          folk={folkInside.slice(INDOOR_ORDER.indexOf(indoors) * 2).slice(0, { village: 1, town: 2, city: 3 }[town.tier])}
+          onServe={() => setServing(true)}
+          onLeave={() => {
+            setServing(false);
+            setInside(null);
+          }}
+        />
+      )}
+      {inside?.venue && town && (!building || serving) && (
+        <Modal title={`${town.name} ${VENUE_TITLE[inside.venue]}`} onClose={() => (building ? setServing(false) : setInside(null))} wide>
           {inside.venue === 'market' && <MarketVenue town={town} />}
           {inside.venue === 'restaurant' && <RestaurantVenue town={town} />}
           {inside.venue === 'teahouse' && <TeahouseVenue />}
@@ -1059,12 +1093,32 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
           <TeleportList />
         </Modal>
       )}
-      {inside?.sect && (
+      {sectHall && (
+        <InteriorMode
+          venue="sectHall"
+          title={`${SECT_BY_ID[sectHall]?.name ?? 'The sect'}, the Main Hall`}
+          town={regionName(regionId)}
+          keeper={people.npcs.find((n) => n.id === `elder:${headOf(sectHall)?.id}`)}
+          // Each to their own places (data/interiors.ts): two elders, three rivals, four disciples.
+          folk={[
+            ...upTo(2, people.npcs.filter((n) => n.kind === 'elder' && n.id !== `elder:${headOf(sectHall)?.id}`)),
+            ...upTo(3, people.npcs.filter((n) => n.kind === 'cast' && RIVALS.find((r) => r.id === n.castId)?.sect === sectHall)),
+            ...upTo(4, people.npcs.filter((n) => n.kind === 'disciple' && n.id.startsWith(`disciple:${sectHall}:`))),
+          ]}
+          colours={SECT_STYLE[sectHall]}
+          onServe={() => setServing(true)}
+          onLeave={() => {
+            setServing(false);
+            setInside(null);
+          }}
+        />
+      )}
+      {sectHall && serving && (
         <SectSheet
-          sectId={inside.sect}
+          sectId={sectHall}
           region={regionId}
           painted={false}
-          onClose={() => setInside(null)}
+          onClose={() => setServing(false)}
           onGo={(page) => {
             if (page === 'sect') onGo?.('sect');
           }}

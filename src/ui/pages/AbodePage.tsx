@@ -1,4 +1,6 @@
+import { lazy, useState } from 'react';
 import { haveForCost } from '../../engine/systems/inventory';
+import { useSettings } from '../../platform/settings';
 import { ABODE_LOCATIONS, expansionCost, MAX_EXPANSIONS, RAID_MIN_REALM, ROOMS, type RoomDef } from '../../data/abode';
 import { realmTitle } from '../../data/realms';
 import {
@@ -21,12 +23,19 @@ import { ConfirmButton, ItemQty, ModifierList, PageHeader } from '../components'
 import { duration, fmt, pct } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
+import { LoadingThree } from '../LoadingScroll';
+
+/** The rooms in 3D (roadmap stage 5): its own download, fetched only when you step inside. */
+const RoomMode = lazy(() => import('../../world3d/RoomMode'));
 
 export function AbodePage() {
   const game = useGame();
   const s = game.state;
   const loc = currentLocation(s);
   const locIndex = ABODE_LOCATIONS.indexOf(loc);
+  // Off with the walk (Settings): a player who has turned 3D off is not offered it here either.
+  const walkOn = useSettings().walking;
+  const [inside, setInside] = useState(false);
 
   return (
     <div>
@@ -44,6 +53,11 @@ export function AbodePage() {
           <span className="jade">Qi density ×{loc.qiDensity}</span>
         </div>
         <span className="faint">{loc.description}</span>
+        {walkOn && (
+          <button type="button" className="primary" onClick={() => setInside(true)}>
+            Enter your abode
+          </button>
+        )}
         <span className="faint text-sm">
           Rooms can reach level {loc.roomCap + (s.abode.expansions ?? 0)} here (Spirit Vein {Math.min(15, (loc.roomCap + (s.abode.expansions ?? 0)) * 2)}). {formationSlotCount(s)} formation slot(s) active.
         </span>
@@ -81,6 +95,11 @@ export function AbodePage() {
           <RoomCard key={room.id} room={room} />
         ))}
       </div>
+      {inside && (
+        <LoadingThree label="Stepping inside…">
+          <RoomMode onLeave={() => setInside(false)} />
+        </LoadingThree>
+      )}
     </div>
   );
 }

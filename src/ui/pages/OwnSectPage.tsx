@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, useState } from 'react';
 import { useSettings } from '../../platform/settings';
 import { ITEMS } from '../../data/items';
 import {
@@ -61,6 +61,7 @@ import { fmt } from '../format';
 import { useGame } from '../useGame';
 import { VEINS, veinAssaultRequired } from '../../data/veins';
 import { assaultBlocker, holderName, isYours, sectMight, yourVeins } from '../../engine/systems/veins';
+import { LoadingThree } from '../LoadingScroll';
 
 const WalkMode = lazy(() => import('../../world3d/WalkMode'));
 
@@ -229,7 +230,7 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
         )}
       </PageHeader>
       {walking && walkOn && (
-        <Suspense fallback={<div className="walk-loading" role="status">Walking up to {sect.name}…</div>}>
+        <LoadingThree label={`Walking up to ${sect.name}…`}>
           <WalkMode
             home
             onLeave={() => {
@@ -237,7 +238,7 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
               onMet?.();
             }}
           />
-        </Suspense>
+        </LoadingThree>
       )}
 
       <SectRequest />

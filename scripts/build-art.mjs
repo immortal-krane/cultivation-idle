@@ -36,6 +36,9 @@ const JOBS = [
   // 1600, not 1200: the backdrop behind every page and the tribulation's storm fill the whole
   // screen, and their ink outlines went soft stretched across a wide monitor.
   { from: 'art/scenes', to: 'scenes', width: 1600, height: 1600, quality: 72, alpha: false, skip: ['meridians.png'] },
+  // Scenes from the story, shown while a walk or a room loads (src/ui/LoadingScroll.tsx), mounted
+  // as a handscroll most of the screen wide.
+  { from: 'art/loading', to: 'loading', width: 1600, height: 1600, quality: 74, alpha: false },
   // The painted world map. It zooms to four times the panel's width, so it keeps far more pixels
   // than any other painting: 3072 wide stays sharp at full zoom on a desktop panel.
   // Shipped only if it is the painting the map's dots were measured on (src/data/worldMapChart.json).
@@ -215,7 +218,8 @@ if (chartSha && chartSha !== measured.sha256) {
 // art/models/beasts/<species>.glb (tamed beasts, which walk with you) and
 // art/models/townsfolk/<model>.glb (the ordinary people of the walk) and
 // art/models/trees/<kind>.glb (each region's trees, world3d/trees.ts) and art/models/nature/<kind>.glb
-// (what grows and lies under them, world3d/undergrowth.ts; CC0, see its LICENSE.txt): made from reference
+// (what grows and lies under them, world3d/undergrowth.ts; CC0, see its LICENSE.txt) and
+// art/models/furniture/<kind>.glb (the cave abode's rooms, world3d/RoomMode.tsx): made from reference
 // pictures with an image-to-3D generator (the players, the cast and the monsters that walk upright
 // rigged and animated), as binary glTF. Checked that each really is one and is not so large that the walking mode's download
 // doubles for it, then shipped with its textures scaled to 1024 px (scripts/shrink-glb.mjs): a
@@ -223,7 +227,7 @@ if (chartSha && chartSha !== measured.sha256) {
 // Until a model exists the game draws its own (the stand-in figure, the buildings from shapes, a
 // monster's painted card). A tree is seen smaller still, hundreds at a time, so 512 px is plenty.
 const MODEL_LIMIT = 6 * 1024 * 1024;
-for (const folder of ['', 'buildings', 'cast', 'monsters', 'beasts', 'townsfolk', 'trees', 'nature']) {
+for (const folder of ['', 'buildings', 'cast', 'monsters', 'beasts', 'townsfolk', 'trees', 'nature', 'furniture']) {
   const max = folder === 'trees' || folder === 'nature' ? 512 : 1024;
   const models = repo(`art/models/${folder}`);
   if (!existsSync(models)) continue;

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, useEffect, useState } from 'react';
 import { isTravelling, regionName, travelDaysLeft, currentRegionId } from '../../engine/systems/map';
 import { upkeepPerHour } from '../../engine/systems/formations';
 import { here } from '../../engine/systems/settlement';
@@ -16,6 +16,7 @@ import { useGame } from '../useGame';
 import { PlaceSheet, type Opened } from './PlaceSheet';
 import { WorldEventsPanel } from './WorldEventsPage';
 import { WorldMap } from './WorldMap';
+import { LoadingThree } from '../LoadingScroll';
 
 /**
  * The world, as a map and nothing else.
@@ -167,7 +168,7 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
       )}
       {(sheet?.kind === 'place' || sheet?.kind === 'sect') && <PlaceSheet opened={sheet} onClose={() => setSheet(null)} onGo={go} />}
       {walkingNow && walkOn && (
-        <Suspense fallback={<div className="walk-loading" role="status">Walking out into {regionName(currentRegionId(s))}…</div>}>
+        <LoadingThree key={currentRegionId(s)} label={`Walking out into ${regionName(currentRegionId(s))}…`}>
           {/* Keyed by the region, so stepping off a teleportation array builds the new one. */}
           <WalkMode
             key={currentRegionId(s)}
@@ -177,7 +178,7 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
               onGo?.(to);
             }}
           />
-        </Suspense>
+        </LoadingThree>
       )}
     </div>
   );

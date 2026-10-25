@@ -37,6 +37,7 @@ image **is**, not where it came from or when.
 | `world/world-map.png` | The painted world map. The game draws its towns, roads and sects on top at measured spots, so a new map is only shipped once `src/data/worldMap.ts` has been re-measured on it: its fingerprint must match `src/data/worldMapChart.json`. |
 | `sects/<sect-id>.png` | One emblem per sect, a round crest on a transparent background. |
 | `scenes/tribulation.png` | The storm behind the heavenly tribulation. |
+| `loading/<any name>.png` | Scenes from the story, shown while a walk or a room loads. Any number, any names; a different one each time. Wide paintings suit it best (about 16 by 9). |
 | `ui/<piece>.png` | The interface kit: frames, plaques, buttons, textures. Trimmed to their painted edges and handed to the stylesheet as `--ui-<piece>`; a missing piece falls back to a drawn stand-in. |
 | `headers/<page-id>.png`, `headers/skill-<skill-id>.png` | The painting at the head of each page. `headers/cultivation.png` is also the title screen's backdrop. |
 | `skills/<skill-id>.png`, `techniques/<technique-id>.png` | Profession and technique icons (SKILL-PROMPTS.txt). The profession icons show on each profession's page. |

@@ -10,6 +10,7 @@ export const ITEM_GROUPS: [string, string[]][] = [
   ['Materials', ['material', 'ore', 'wood', 'currency']],
   ['Herbs and food', ['herb', 'food']],
   ['Tools', ['tool']],
+  ['Furniture', ['furniture']],
 ];
 
 /** The group an item is traded under, or 'Other'. */

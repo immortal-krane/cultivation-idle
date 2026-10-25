@@ -18,6 +18,10 @@ const scenes = import.meta.glob('../../assets/art/scenes/*.webp', { eager: true,
 const world = import.meta.glob('../../assets/art/world/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const sects = import.meta.glob('../../assets/art/sects/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const portraits = import.meta.glob('../../assets/art/portraits/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const loading = import.meta.glob('../../assets/art/loading/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+
+/** The story's scenes painted for the loading scroll (art/loading/), any names; none until painted. */
+export const loadingPaintings = (): string[] => Object.values(loading);
 
 function byName(map: Record<string, string>, name: string): string | undefined {
   const hit = Object.entries(map).find(([path]) => path.endsWith(`/${name}.webp`));

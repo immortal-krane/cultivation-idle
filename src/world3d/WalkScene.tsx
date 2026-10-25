@@ -30,6 +30,7 @@ import type { SeasonId } from '../data/types';
 import { bulkOf, groveFor, sortGrove, standTree, TREE_HEIGHT, TREE_TINT, treeModelUrl, type TreeModel } from './trees';
 import { GROUND_HEIGHT, groundModelUrl, STONES, undergrowthFor, type GroundModel } from './undergrowth';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { toonRamp } from './toon';
 import type { Npc, People } from './people';
 import { STRIKE_SWING, type Walker } from './walker';
 
@@ -42,15 +43,6 @@ import { STRIKE_SWING, type Walker } from './walker';
  * gate (a slightly larger copy drawn inside out, in ink), and fog in the region's own colour.
  */
 
-/** Three bands of light, like a brush's three tones, rather than a smooth gradient. */
-function toonRamp(): THREE.DataTexture {
-  const tex = new THREE.DataTexture(new Uint8Array([110, 110, 110, 255, 190, 190, 190, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat);
-  tex.minFilter = THREE.NearestFilter;
-  tex.magFilter = THREE.NearestFilter;
-  tex.generateMipmaps = false;
-  tex.needsUpdate = true;
-  return tex;
-}
 
 const INK = new THREE.MeshBasicMaterial({ color: '#0b0d0e', side: THREE.BackSide });
 const UP = new THREE.Vector3(0, 1, 0);
@@ -723,7 +715,7 @@ function Cultivator({ walker, gender, still, ramp }: { walker: Walker; gender: '
  * You: the 3D model, if one has been made (M19.7), and the stand-in figure until then. The model is
  * a few megabytes, so the stand-in also walks while it downloads, rather than nobody at all.
  */
-function PlayerFigure({ walker, gender, still, ramp }: { walker: Walker; gender: 'male' | 'female'; still: boolean; ramp: THREE.Texture }) {
+export function PlayerFigure({ walker, gender, still, ramp }: { walker: Walker; gender: 'male' | 'female'; still: boolean; ramp: THREE.Texture }) {
   const url = modelFor(gender);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);

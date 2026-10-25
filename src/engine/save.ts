@@ -42,6 +42,16 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 64 -> 65: furniture of your own in the cave abode's rooms, the layouts you keep of them, and a
+  // batch worked by hand at its station.
+  64: (raw) => {
+    if (raw.abode) {
+      raw.abode.placed ??= {};
+      raw.abode.layouts ??= {};
+    }
+    if (raw.crafting) raw.crafting.hand ??= null;
+    return raw;
+  },
   // 63 -> 64: gear and art sets, and goals you track.
   63: (raw) => {
     raw.gearSets ??= [];

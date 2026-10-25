@@ -8,7 +8,7 @@ import { foeSize } from './hunting';
 import { beastIconTexture } from './portraits';
 import { NO_INK_LAYER } from './InkPass';
 import { bodyMaterial, inkMaterial } from './kit';
-import { beastModelFor, castModelFor } from './playerModel';
+import { beastModelFor, castModelFor, townsfolkModelFor } from './playerModel';
 import { feedBend, playFor, useRiggedModel } from './riggedModel';
 import { BODY_PLAN, type BodyPlan } from './bodyBend';
 import type { Walker } from './walker';
@@ -17,7 +17,8 @@ import type { Walker } from './walker';
  * Who walks with you, drawn (followers.ts): your Dao companion from their model (or the drawn figure
  * while it has none), the disciple at your side as a drawn figure, and your beasts as the creature
  * each hatched from, a model or its painted card. A tamed beast is drawn smaller than a wild one,
- * except the one you are riding (riding.ts), which goes under you at its full size.
+ * except the one you are riding (riding.ts), which goes under you at its full size. The cave abode's
+ * rooms draw the same people and beasts at home (RoomMode.tsx).
  */
 
 const TAME = 0.6;
@@ -79,10 +80,11 @@ export function FollowersScene({ followers, walker, still, ramp }: { followers: 
   );
 }
 
-type LiveOf = () => (FollowState & { phase: number; speed: number }) | undefined;
+/** Where somebody drawn here is now, read each frame: the walk's followers, and the abode's residents (residents.ts). */
+export type LiveOf = () => (FollowState & { phase: number; speed: number }) | undefined;
 
-function PersonFollower({ follower, live, ramp, still }: { follower: Follower; live: LiveOf; ramp: THREE.Texture; still: boolean }) {
-  const url = follower.castId ? castModelFor(follower.castId) : null;
+export function PersonFollower({ follower, live, ramp, still }: { follower: Follower; live: LiveOf; ramp: THREE.Texture; still: boolean }) {
+  const url = follower.castId ? castModelFor(follower.castId) : follower.model ? townsfolkModelFor(follower.model) : null;
   const [failed, setFailed] = useState(false);
   return url && !failed ? (
     <ModelPerson url={url} live={live} ramp={ramp} still={still} onFail={() => setFailed(true)} />
@@ -131,10 +133,11 @@ function DrawnPerson({ follower, live, ramp }: { follower: Follower; live: LiveO
   );
 }
 
-function BeastFollower({ follower, live, ramp }: { follower: Follower; live: LiveOf; ramp: THREE.Texture }) {
+/** A beast; `tallest` caps its height, for the cave abode's pen, where a toad the size of a cart would fill the room. */
+export function BeastFollower({ follower, live, ramp, tallest = Infinity }: { follower: Follower; live: LiveOf; ramp: THREE.Texture; tallest?: number }) {
   const url = follower.species ? beastModelFor(follower.species) : null;
   const [failed, setFailed] = useState(false);
-  const height = followHeight(follower);
+  const height = Math.min(tallest, followHeight(follower));
   return url && !failed ? (
     <ModelBeast url={url} plan={follower.species ? BODY_PLAN[follower.species] : undefined} height={height} live={live} ramp={ramp} onFail={() => setFailed(true)} />
   ) : (

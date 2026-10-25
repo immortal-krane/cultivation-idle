@@ -1,3 +1,6 @@
+import { tendByHand } from './systems/handcraft';
+import type { RoomKey } from '../data/abodeRooms';
+import { deleteLayout, moveFurniture, placeFurniture, resetRoom, saveLayout, setOutLayout, storeFurniture } from './systems/furniture';
 import { MONSTERS, PATHS, REGIONS, TECHNIQUES, TECHNIQUE_SLOTS } from '../data/combat';
 import { techniqueReached } from './systems/combat';
 import type { PaceId } from '../data/cycles';
@@ -1213,6 +1216,59 @@ export class Game implements GameContext {
 
   relocateAbode(locationId: string): void {
     if (relocate(this, locationId)) this.save();
+    this.commit();
+  }
+
+  /** Work the batch of `skill` in progress by hand, with how well it went, 0 to 1 (systems/handcraft.ts). */
+  tendByHand(skill: SkillId, score: number): { quality: number; double: number } | null {
+    const added = tendByHand(this, skill, score);
+    if (added !== null) this.save();
+    this.commit();
+    return added;
+  }
+
+  // The abode's rooms (systems/furniture.ts)
+  placeFurniture(room: RoomKey, itemId: string, x: number, z: number, rot: number): boolean {
+    const ok = placeFurniture(this, room, itemId, x, z, rot);
+    if (ok) this.save();
+    this.commit();
+    return ok;
+  }
+
+  moveFurniture(room: RoomKey, index: number, x: number, z: number, rot: number): boolean {
+    const ok = moveFurniture(this, room, index, x, z, rot);
+    if (ok) this.save();
+    this.commit();
+    return ok;
+  }
+
+  storeFurniture(room: RoomKey, index: number): boolean {
+    const ok = storeFurniture(this, room, index);
+    if (ok) this.save();
+    this.commit();
+    return ok;
+  }
+
+  /** Keep the room as it stands as a named layout (systems/furniture.ts). */
+  saveRoomLayout(room: RoomKey, index: number, name: string): void {
+    if (saveLayout(this.state, room, index, name)) this.save();
+    this.commit();
+  }
+
+  deleteRoomLayout(room: RoomKey, index: number): void {
+    deleteLayout(this.state, room, index);
+    this.save();
+    this.commit();
+  }
+
+  setOutRoomLayout(room: RoomKey, index: number): void {
+    if (setOutLayout(this, room, index)) this.save();
+    this.commit();
+  }
+
+  /** The room as it was built, yours back in the Storage Ring. */
+  resetRoom(room: RoomKey): void {
+    if (resetRoom(this, room)) this.save();
     this.commit();
   }
 
