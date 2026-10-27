@@ -1,5 +1,61 @@
 [
   {
+    "date": "2026-10-25",
+    "title": "Your Cave Abode, Room by Room",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Your Abode in 3D",
+        "items": [
+          "Step inside your cave abode from its page and walk its rooms: the main hall, and every room you have built.",
+          "Every piece of furniture is a painted 3D model.",
+          "The hall's window shows your realm's own sky, from a mountain dawn to the stars."
+        ]
+      },
+      {
+        "heading": "Furniture",
+        "items": [
+          "Twelve kinds of furniture are sold in the towns, the finer pieces only in the bigger ones: cushions, lanterns, bookcases, incense burners, spirit crystals, screens and more.",
+          "Place, move and turn them anywhere in a room. Each kind gives a small bonus, and four pairs give more set side by side.",
+          "Keep up to three layouts for each room and set one out in one press, or put a room back as it was built."
+        ]
+      },
+      {
+        "heading": "A Home That Shows Your Life",
+        "items": [
+          "The bosses you have slain hang framed on the hall's walls, filling as each falls the first time.",
+          "Your Dao companion and the disciple at your side are about the hall. Click them to spend the day together.",
+          "Your beasts live in the Beast Pen. Take one out with you or leave it to rest.",
+          "Your six spirit fields grow in the Herb Garden. Plant and harvest right there."
+        ]
+      },
+      {
+        "heading": "Crafting by Hand",
+        "items": [
+          "Every craft has a station in your rooms: the cauldron, the anvil, the writing desk, a new stove in the hall, the array circle and the workbench.",
+          "Step up to a batch in progress and work it yourself in first person, a game of a few seconds: steer the fire, strike the blade in time, ink the talisman's strokes, take each dish off the heat, lay the array's points in order, wind the puppet's joints.",
+          "A good hand adds quality to pills and gear, and gives the other crafts a chance of the batch coming out twice.",
+          "It never makes a batch faster, each batch can be worked once, and idle crafting is unchanged."
+        ]
+      },
+      {
+        "heading": "Inside the Towns and Sects",
+        "items": [
+          "Teahouses, restaurants and auction houses are rooms you step into, with their keepers behind the counter and townsfolk at the tables.",
+          "Each sect's main hall is a room in its own colours, with its head, elders, rivals and disciples.",
+          "A painted scroll with a tip shows while the 3D loads."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "One press of Escape no longer takes you out of a building and off the street together."
+        ]
+      }
+    ],
+    "next": "The story continues."
+  },
+  {
     "date": "2026-10-24",
     "title": "Eight New Lands",
     "intro": "",
@@ -927,44 +983,5 @@
       }
     ],
     "next": "Meridians."
-  },
-  {
-    "date": "2026-10-15",
-    "title": "A Livelier Cultivation Page and a Full Auction House",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Cultivation page",
-        "items": [
-          "Your meditating figure now has a halo from Foundation on. It grows with your realm and body rank, and turns gold at the Heaven rank.",
-          "Qi drifts into your dantian while you meditate, in your root's element colours.",
-          "Pills say what they do right on the page, and how well they work for you now. Breakthrough pills show the odds they add.",
-          "New \"Next breakthrough\" preview: what the next realm will ask, and your odds, at any level.",
-          "Active Effects only shows when something is active."
-        ]
-      },
-      {
-        "heading": "Character page",
-        "items": [
-          "New Cultivator section: age and lifespan, Dao Heart, toxicity, and your time records (moved from the Cultivation page and the Almanac)."
-        ]
-      },
-      {
-        "heading": "Auction house",
-        "items": [
-          "Every realm up to Dao Ancestor now has its own goods: immortal materials, beast cores, ascension pills, robes and charms, tribulation and longevity pills, formation discs, eggs and treasures.",
-          "Before, the list ran out at Great Ascension, so late boards kept showing the same few items.",
-          "Each early realm's breakthrough pill now turns up at the realm that needs it.",
-          "Prices now make sense at high realms."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "Effects like \"Acupoint Opened\" no longer draw over open windows."
-        ]
-      }
-    ],
-    "next": "Gu Cultivation."
   }
 ]

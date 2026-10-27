@@ -13,6 +13,7 @@ import {
   MAX_DAO_LEVEL,
   ownDaoRequirement,
   UNIQUE_LEVEL_REALM_REQ,
+  daoLevelRealmReq,
   type DaoId,
 } from '../data/daos';
 import { REALMS } from '../data/realms';
@@ -20,7 +21,7 @@ import { Game } from './game';
 import { serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
 import { breakthroughChance } from './systems/cultivation';
-import { contemplateBlocker, feedDaos, masteredDaos, masteryModifierSources, tickContemplation, timeToBottleneck } from './systems/dao';
+import { contemplateBlocker, feedDaos, isDaoAtBottleneck, isDaoReady, masteredDaos, masteryModifierSources, tickContemplation, timeToBottleneck } from './systems/dao';
 
 // The Daos (the owner's list): eighty-two in four kinds, each fed by what it is about; your own Dao
 // asked by the immortal realms; Dao Mastery; and the Dao page's pass.
@@ -205,5 +206,24 @@ describe('a save from before', () => {
     expect(up.daos.life.level).toBe(1);
     expect((up.daos as Record<string, unknown>).lifeDeath).toBeUndefined();
     expect(up.daoQueue).toEqual(['life']);
+  });
+});
+
+describe('a Dao ready to break through', () => {
+  it('is full, open to your realm and unclouded: one waiting on a higher realm is full but not ready', () => {
+    const g = new Game(createInitialState(6, 0), 'test');
+    const s = g.state;
+    // A Dao whose next level asks for more than the realm you are at.
+    const id = ALL_DAO_ORDER.find((d) => [1, 2, 3, 4, 5, 6, 7, 8].some((lv) => daoLevelRealmReq(d, lv) > 0))!;
+    const level = [1, 2, 3, 4, 5, 6, 7, 8].find((lv) => daoLevelRealmReq(id, lv) > 0)! - 1;
+    s.daos[id].level = level;
+    s.daos[id].percent = 100;
+    s.player.realm = daoLevelRealmReq(id, level + 1) - 1;
+    expect(isDaoAtBottleneck(s, id)).toBe(true);
+    expect(isDaoReady(s, id), 'counted ready while the realm holds it back').toBe(false);
+    s.player.realm += 1;
+    expect(isDaoReady(s, id)).toBe(true);
+    s.daos[id].confusionSec = 30;
+    expect(isDaoReady(s, id), 'counted ready while clouded').toBe(false);
   });
 });

@@ -130,6 +130,16 @@ export function isDaoAtBottleneck(state: GameState, id: DaoId): boolean {
 }
 
 /**
+ * Whether a breakthrough can be tried now: full at its bottleneck, its next level open to your realm,
+ * and no Dao Confusion on it. A Dao full but waiting on your next realm is not ready, though it is
+ * full: insight you cannot spend elsewhere fills every Dao that can still take it, so a cultivator
+ * long at one realm saw dozens "ready" at once and none would break (Fĕ̈r).
+ */
+export function isDaoReady(state: GameState, id: DaoId): boolean {
+  return isDaoAtBottleneck(state, id) && !daoRealmBlocker(state, id) && !(state.daos[id].confusionSec > 0);
+}
+
+/**
  * Insight raises comprehension toward 100%. Callers still pass absolute insight; the conversion to
  * a percentage lives here so the rest of the game did not have to change.
  */

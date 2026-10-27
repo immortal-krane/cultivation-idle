@@ -21,20 +21,7 @@ import {
 import { MANUALS } from '../../data/manuals';
 import { ITEMS } from '../../data/items';
 import { REALMS, realmTitle } from '../../data/realms';
-import {
-  contemplationRate,
-  contemplateBlocker,
-  daoBreakthroughPreview,
-  daoCatalysts,
-  daoForElement,
-  daoPower,
-  daoRealmBlocker,
-  highestDaoLevel,
-  isDaoAtBottleneck,
-  masteredCategories,
-  masteredDaos,
-  timeToBottleneck,
-} from '../../engine/systems/dao';
+import { contemplateBlocker, contemplationRate, daoBreakthroughPreview, daoCatalysts, daoForElement, daoPower, daoRealmBlocker, highestDaoLevel, isDaoAtBottleneck, isDaoReady, masteredCategories, masteredDaos, timeToBottleneck } from '../../engine/systems/dao';
 import { Bar, PageHeader } from '../components';
 import { describeModifier, duration, pct } from '../format';
 import { useGame } from '../useGame';
@@ -123,7 +110,7 @@ export function DaoPage() {
             {c.name}{' '}
             <span className="faint text-xs">
               {s.player.realm >= c.opensAt ? `${daosIn(c.id).filter(begun).length}/${daosIn(c.id).length}` : 'sealed'}
-              {daosIn(c.id).some((id) => isDaoAtBottleneck(s, id)) && <span> · {daosIn(c.id).filter((id) => isDaoAtBottleneck(s, id)).length} ready</span>}
+              {daosIn(c.id).some((id) => isDaoReady(s, id)) && <span> · {daosIn(c.id).filter((id) => isDaoReady(s, id)).length} ready</span>}
             </span>
           </button>
         ))}
@@ -267,7 +254,7 @@ function DaoCategoryPanel({ category }: { category: DaoCategory }) {
   const begun = (id: DaoId) => s.daos[id].level > 0 || s.daos[id].percent > 0;
   // Those at a bottleneck first, ready to break through (a player: "so you know they are ready"),
   // then the rest begun, then those not yet begun.
-  const ready = (id: DaoId) => isDaoAtBottleneck(s, id);
+  const ready = (id: DaoId) => isDaoReady(s, id);
   const ordered = [...ids.filter(ready), ...ids.filter((id) => begun(id) && !ready(id)), ...ids.filter((id) => !begun(id))];
   return (
     <section className="col stack-3" role="tabpanel" aria-label={`${c.name} Daos`} style={{ marginTop: 12 }}>

@@ -131,9 +131,11 @@
 :root[data-theme='contrast'] { --theme-wash: #000000; --theme-blend: normal; --theme-wash-strength: 0.45; }
 :root[data-theme='mist'] { --theme-wash: #2a3633; --theme-blend: lighten; --theme-wash-strength: 0.85; }
 
-:root[data-theme] .panel,
-:root[data-theme] button.primary,
-:root[data-accent] button.primary {
+/* A layer for the wash below to sit in, with no weight of its own (:where): a panel placed by its own
+   class, the sync menu floating under its chip or the update notice pinned to the corner, stays where
+   it was put. As a plain rule this one won, and under any theme the sync menu dropped into the top bar
+   and stretched it, and the update notice fell into the page at its left edge (Haru, on Brave). */
+:where(:root[data-theme] .panel, :root[data-theme] button.primary, :root[data-accent] button.primary) {
   position: relative;
   isolation: isolate;
 }

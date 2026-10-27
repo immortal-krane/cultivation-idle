@@ -15,9 +15,15 @@ export async function openWorld(page: Page, regionId = 'azureFoothills') {
   save.action = null;
   // Mid-morning, and no time away: the town keeps the day, and a save left a week ago would open
   // after the day's catch-up at whatever hour that landed on, with half the town gone home.
-  save.lastUpdate = Date.now();
+  // The clock is stamped in the page as it opens, not here: under a full suite's load the page took
+  // over a minute to open now and then, and the game took that minute for time away and opened
+  // "While you were away" over the walk.
   save.time.worldSec = Math.floor(save.time.worldSec / 240) * 240 + 240 * (10 / 24);
-  await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(save)] as const);
+  await page.addInitScript(([k, v]) => {
+    const s = JSON.parse(v);
+    s.lastUpdate = Date.now();
+    localStorage.setItem(k, JSON.stringify(s));
+  }, [KEY, JSON.stringify(save)] as const);
   await page.goto('/');
   const local = page.getByRole('button', { name: 'Play on this device' });
   if (await local.isVisible().catch(() => false)) await local.click();

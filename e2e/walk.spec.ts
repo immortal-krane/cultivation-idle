@@ -137,7 +137,9 @@ test.describe('walking the world', () => {
     await openWorld(page);
     await walk(page);
     await standAt(page, 'Cloudrest Town Market');
-    await page.getByRole('button', { name: 'Enter Cloudrest Town Market' }).click();
+    // Clicked without Playwright's checks first: at two frames a second its wait for the door to
+    // take the pointer never finished, while a plain click opened the market in under a second.
+    await page.getByRole('button', { name: 'Enter Cloudrest Town Market' }).click({ force: true });
     const market = page.getByRole('dialog', { name: 'Cloudrest Town Market' });
     await expect(market).toBeVisible();
     const before = (await where(page))!;
