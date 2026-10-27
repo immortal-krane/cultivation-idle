@@ -5,6 +5,7 @@ import { awakeningChance, ROOT_AWAKENINGS } from '../../data/physiques';
 import { PHYSIQUES } from '../../data/roots';
 import { REALMS } from '../../data/realms';
 import { ROOT_GRADES } from '../../data/roots';
+import { masteredElements } from './character';
 import { chance, nextFloat, type RngState } from '../rng';
 import { addStat, type GameContext, type GameState, type StormState, type TreasureInstance } from '../state';
 import { pillEfficacy, playerStats } from '../stats';
@@ -520,7 +521,8 @@ export function tryRootAwakening(g: GameContext, bolts: number): string | null {
   const s = g.state;
   // A body already of the Heaven rank or above has nothing to gain from heaven's gift.
   if (currentRank(s) >= HEAVEN_RANK) return null;
-  const roots = new Set(s.player.root.elements.map((e) => e.element as string));
+  // By base element: a Lightning root awakens as Metal does, an Ice root as Water.
+  const roots = new Set<string>(masteredElements(s.player.root));
 
   for (const a of ROOT_AWAKENINGS) {
     if (!a.requires.every((el) => roots.has(el))) continue;

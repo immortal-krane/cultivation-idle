@@ -15,7 +15,7 @@ import {
   type RankedPhysiqueDef,
 } from '../../data/physiqueRanks';
 import { realmTitle } from '../../data/realms';
-import { PHYSIQUE_CHANCE, PHYSIQUES } from '../../data/roots';
+import { PHYSIQUE_CHANCE, PHYSIQUES, VARIANT_BASE } from '../../data/roots';
 import type { Modifier, SkillId } from '../../data/types';
 import { chance, nextFloat, weightedPick, type RngState } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
@@ -79,7 +79,12 @@ export function requirementText(req: BodyRequirement): string {
 }
 
 export function requirementMet(state: GameState, req: BodyRequirement): boolean {
-  if ('root' in req) return state.player.root.elements.some((e) => req.root.includes(e.element));
+  // A Lightning, Ice or Wind root counts as its base element too, as it does for manuals and in a fight.
+  if ('root' in req) {
+    return state.player.root.elements.some(
+      (e) => req.root.includes(e.element) || req.root.includes(VARIANT_BASE[e.element as keyof typeof VARIANT_BASE]),
+    );
+  }
   if ('roots' in req) return state.player.root.elements.length >= req.roots;
   if ('path' in req) return state.player.activePath === req.path;
   if ('dao' in req) return (state.daos[req.dao]?.level ?? 0) >= req.level;

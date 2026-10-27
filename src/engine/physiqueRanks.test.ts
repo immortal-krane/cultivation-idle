@@ -122,6 +122,15 @@ describe('the body that climbs', () => {
     expect(fitsYou(g.state, RANKED_BY_ID.innateSwordBody)).toBe(false);
   });
 
+  it('a Lightning, Ice or Wind root counts as its base element, as it does for manuals (Durendal)', () => {
+    const g = game(5, 'ironSkin');
+    g.state.player.root = { grade: 'variant', elements: [{ element: 'lightning', purity: 80 }] };
+    expect(fitsYou(g.state, RANKED_BY_ID.jadeBone)).toBe(true);
+    g.state.player.root = { grade: 'variant', elements: [{ element: 'wind', purity: 80 }] };
+    expect(fitsYou(g.state, RANKED_BY_ID.ancientForest)).toBe(true);
+    expect(fitsYou(g.state, RANKED_BY_ID.jadeBone)).toBe(false);
+  });
+
   it('tempering wears vitality down for real, rests below 30% and goes on by itself', () => {
     const g = game(1);
     g.chooseAscent('ironSkin');
@@ -198,6 +207,15 @@ describe('heaven’s bodies', () => {
     expect(woke).toBe('nineYangBody');
     expect(currentRank(g.state)).toBe(HEAVEN_RANK);
     expect(tryRootAwakening(g, 30)).toBeNull();
+  });
+
+  it('a Lightning root can awaken as a Metal one does', () => {
+    const g = game(4, 'ironSkin');
+    g.state.player.root = { grade: 'variant', elements: [{ element: 'lightning', purity: 80 }] };
+    g.state.player.luck = 100;
+    let woke: string | null = null;
+    for (let i = 0; i < 80 && !woke; i++) woke = tryRootAwakening(g, 30);
+    expect(woke).toBe('innateSwordBody');
   });
 });
 
