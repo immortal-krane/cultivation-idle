@@ -10,7 +10,9 @@ export default defineConfig({
   timeout: 90_000,
   reporter: [['list']],
   use: { baseURL: 'http://localhost:4175', trace: 'off' },
-  projects: [{ name: 'desktop', use: { ...devices['Desktop Chrome'] } }],
+  // Tall enough to show the whole 1280x800 frame (scripts/nest-itch.mjs), as itch shows it: the
+  // story's painted scene keeps its buttons at the frame's foot, below a 720-high window.
+  projects: [{ name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } } }],
   webServer: {
     command: 'npx vite preview --outDir dist-itch-nest --port 4175 --strictPort --host',
     port: 4175,

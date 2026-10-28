@@ -32,6 +32,8 @@ export type StoryMark = 'scene' | 'talk' | 'writing' | 'place' | 'choice' | 'chr
 export type StoryTrigger =
   | { kind: 'start' }
   | { kind: 'realm'; min: number }
+  /** This stage of this realm (0 Early to 3 Peak) or anything beyond: Act II spreads through a realm. */
+  | { kind: 'stage'; realm: number; stage: number }
   | { kind: 'cycles'; min: number }
   | { kind: 'unlocked'; page: string }
   | { kind: 'sect' }
@@ -73,7 +75,7 @@ export interface StoryLine {
 
 export interface StoryBeat {
   id: string;
-  act: 0 | 1;
+  act: 0 | 1 | 2;
   /** Only for cultivators of this origin. */
   origin?: OriginId;
   mark: StoryMark;
@@ -81,6 +83,8 @@ export interface StoryBeat {
   when: StoryTrigger;
   /** Beats that must have been seen first, so a thread is told in order. */
   after?: string[];
+  /** And at least one of these: a beat that follows a scene told several ways, one per road. */
+  afterAny?: string[];
   /** And this beat of the cultivator's own origin (1 to 5), for a scene that follows it. */
   afterOrigin?: number;
   /**
@@ -591,7 +595,254 @@ const ACT_ONE: StoryBeat[] = [
   },
 ];
 
-export const STORY_BEATS: StoryBeat[] = [...PROLOGUE, ...ORIGIN_BEATS, ...ACT_ONE];
+// ── Act II: The Severed Sky ───────────────────────────────────────
+//
+// Nascent Soul to Void Refinement (realms 4 to 6). The road splits at Xue Wuhen's question: help
+// him spy on his father (the spy road), or tell your sect (the war road, where you meet him on the
+// field and decide his fate). Both meet at the Blood Moon war, told three ways. Act I's choice of
+// who to tell decides how the Pill Fox deals with you. Each beat is passed by, unshown, for a
+// cultivator already past its realm when it was written (`before`).
+
+const ON_SPY = [{ beat: 'a2_wuhen_choice', choice: ['help'] }];
+const ON_WAR = [{ beat: 'a2_wuhen_choice', choice: ['sect'] }];
+
+const ACT_TWO: StoryBeat[] = [
+  {
+    id: 'a2_kneel', act: 2, mark: 'trial', title: 'The lightning speaks', when: { kind: 'realm', min: 4 }, after: ['a1_core'], before: 5,
+    lines: [
+      tell('The tribulation comes down on you bolt after bolt, and somewhere in the middle of it you stop hearing thunder and start hearing a voice.'),
+      tell('It is not loud. It does not need to be. It is the same voice you have felt in every wall you have ever climbed, every bottleneck, every door that would not open.'),
+      say('The voice', 'Kneel.'),
+      tell('You do not. The next bolt is the worst of them, and then the sky is empty and you are still standing.'),
+    ],
+  },
+  {
+    id: 'a2_nascent', act: 2, mark: 'scene', title: 'Nascent Soul', when: { kind: 'realm', min: 4 }, after: ['a2_kneel'], before: 5,
+    lines: [
+      tell('Inside your core, something opens its eyes. A small figure of light, sitting cross-legged in your dantian with your face: a soul born within you, that could leave your body and live on if the body fell.'),
+      tell('Most cultivators weep the first time they see it. You find you are listening instead, for the voice from the lightning. It is gone. But you know now that it has a mouth, and that it has noticed you.'),
+    ],
+  },
+  {
+    id: 'a2_su_journal', act: 2, mark: 'talk', title: 'Su Meiyue’s find', when: { kind: 'stage', realm: 4, stage: 1 }, after: ['a2_nascent'], before: 5,
+    lines: [
+      tell('Su Meiyue, the Frost Lotus, finds you at dusk with frost still on her sleeves and a bundle wrapped in oilcloth held against her chest like something alive.'),
+      say('Su Meiyue', 'The Sundered Monastery. Under the flooded lower halls there is a library nobody has read in four hundred years. I read it. Most of it was sutras. This was not.'),
+      say('Su Meiyue', 'It is a journal. The writer says they were an immortal, and that they came back down. Nobody comes back down. I need someone who will not laugh at me, and who reads the old script faster than I do.'),
+    ],
+  },
+  {
+    id: 'a2_journal_1', act: 2, mark: 'writing', title: 'The journal: the locks', when: { kind: 'stage', realm: 4, stage: 1 }, after: ['a2_su_journal'], before: 5,
+    lines: [
+      tell('"I went up as everyone goes up, through the lightning, and I thought that was the hardest thing I would ever do. I was wrong. The hardest thing was coming back down, and knowing."'),
+      tell('"The tribulations are not heaven testing us. They are locks. Every bottleneck, every heart demon, every bolt of lightning: a lock on a door, and somebody holds the key."'),
+      tell('The next page is water-stained past reading. Su Meiyue turns it over as if the words might be hiding on the back.'),
+    ],
+  },
+  {
+    id: 'a2_war_begins', act: 2, mark: 'chronicle', title: 'The Blood Moon moves', when: { kind: 'stage', realm: 4, stage: 2 }, after: ['a2_journal_1'], before: 5,
+    lines: [tell('The Blood Moon Palace moves on the righteous sects. Three border villages burn in a night, and the sects call their disciples home.')],
+  },
+  {
+    id: 'a2_xue_wuhen', act: 2, mark: 'talk', title: 'Xue Wuhen', when: { kind: 'stage', realm: 4, stage: 2 }, after: ['a2_war_begins'], before: 5,
+    lines: [
+      tell('He comes alone, at night, through a window you were sure was warded. Xue Wuhen, the Traceless Blood, the Palace Master’s son. He sits on your sill as if it were his.'),
+      say('Xue Wuhen', 'Peace. If I wanted you dead, you would have woken up that way. I came to ask a question.'),
+      say('Xue Wuhen', 'My father serves something he will not name. He kneels to it in a room I am not allowed into, and when he comes out he burns villages. I want to know what it is. I think you do too. I have seen what you carry in your pack.'),
+    ],
+  },
+  {
+    id: 'a2_wuhen_choice', act: 2, mark: 'choice', title: 'Father and son', when: { kind: 'stage', realm: 4, stage: 2 }, after: ['a2_xue_wuhen'], default: 'sect', before: 5,
+    lines: [
+      say('Xue Wuhen', 'Help me. I can get you inside the Palace, into the room he kneels in. Nobody else alive could.'),
+      tell('Or you could send him back out of the window, and tell {sect} that the Palace Master’s son is offering to betray his father. A war is coming either way. The question is which side of the wall you will be standing on.'),
+    ],
+    choices: [
+      {
+        id: 'help',
+        label: 'Help him spy on his father',
+        result: ['Xue Wuhen smiles for the first time, and it makes him look very young.', '"Three nights from now," he says. "Wear something dark. And whatever you see in that room, do not make a sound."'],
+      },
+      {
+        id: 'sect',
+        label: 'Send him away, and tell {sect}',
+        result: ['He does not argue. "I thought you might," he says, and is gone from the sill without a sound.', 'The elders hear you out in silence. By morning the sect is preparing for war, and somewhere in the Blood Moon Palace, a son is deciding what he will do when it comes.'],
+      },
+    ],
+  },
+  // The spy road.
+  {
+    id: 'a2_spy_palace', act: 2, mark: 'scene', title: 'The room he kneels in', when: { kind: 'stage', realm: 4, stage: 3 }, after: ['a2_wuhen_choice'], before: 5, if: ON_SPY,
+    lines: [
+      tell('Xue Wuhen takes you in through the Palace’s drains, which smell exactly as you feared, and up through a library, and along a gallery hung with red silk, to a door with no handle.'),
+      tell('Behind it is a small bare room, and in it Palace Master Xue Ming is on his knees before a figure made of white light, too bright to look at straight. The figure speaks, and you know the voice. It is the one from the lightning.'),
+      say('The figure', 'There is one you missed. A Nascent Soul, with the rings in their pack. Find them. The Court is patient, Xue Ming, but it does not forget.'),
+      tell('Beside you in the dark, Xue Wuhen has stopped breathing. When the light is gone and his father has left, he stays kneeling where he is for a long time.'),
+    ],
+  },
+  // The war road.
+  {
+    id: 'a2_war_council', act: 2, mark: 'talk', title: 'The council of war', when: { kind: 'stage', realm: 4, stage: 3 }, after: ['a2_wuhen_choice'], before: 5, if: ON_WAR,
+    lines: [
+      tell('The sects meet in the great hall of the Azure Cloud Sword Sect: six banners, six masters, and a great many elders who have spent centuries disliking each other.'),
+      say('Jiang Wanyin', 'The Palace burned three villages in one night. We can talk about who disliked whom in the year of the flood afterwards. I say we go to them before they come to us.'),
+      tell('They agree, in the end, mostly because Jiang Wanyin does not sit down until they do. You are given a place in the vanguard. Across the hall, a white-bearded elder of {sect} catches your eye, and nods once.'),
+    ],
+  },
+  {
+    id: 'a2_severing', act: 2, mark: 'scene', title: 'Spirit Severing', when: { kind: 'realm', min: 5 }, after: ['a2_wuhen_choice'], before: 6,
+    lines: [
+      tell('To sever your spirit is to cut, cleanly, the threads that tie your soul to the things of this world: fear, hunger, the small loud wants. You cut them one by one.'),
+      tell('As the last one parts, something else gives too. For one moment you feel it all around you, vast and fine as a fishing net cast over the whole sky: every lock, every wall, every bottleneck in the world, knotted into one thing.'),
+      tell('Then it is gone, and you are sitting in your cave with your heart going like a drum. But one of the knots, you would swear, is a little looser than it was.'),
+    ],
+  },
+  {
+    id: 'a2_journal_2', act: 2, mark: 'writing', title: 'The journal: the rope', when: { kind: 'stage', realm: 5, stage: 1 }, after: ['a2_severing'], before: 6,
+    lines: [
+      tell('Su Meiyue has dried the stained pages over a brazier, one at a time, and some of the words have come back.'),
+      tell('"Every bottleneck is a knot in the same rope. I have seen the rope from above. It goes all the way down to the mortal world, and all the way up to a throne."'),
+      tell('"I tried to cut one knot. They took my rank, and my name, and sent me down. I am writing this so that somebody, someday, cuts better than I did."'),
+    ],
+  },
+  {
+    id: 'a2_spy_letters', act: 2, mark: 'talk', title: 'Word from inside', when: { kind: 'stage', realm: 5, stage: 1 }, after: ['a2_severing'], before: 6, if: ON_SPY,
+    lines: [
+      tell('A paper crane lands on your windowsill and unfolds itself into a letter in Xue Wuhen’s small, sharp hand.'),
+      say('Xue Wuhen', 'He has been told to find you, so he is going to war to do it. He will be in the war camp below the Palace on the night of the attack, and the white light will be there with him. Come for him then. I will be at his side, and I will be on yours.'),
+    ],
+  },
+  {
+    id: 'a2_war_front', act: 2, mark: 'scene', title: 'The front', when: { kind: 'stage', realm: 5, stage: 1 }, after: ['a2_severing'], before: 6, if: ON_WAR,
+    lines: [
+      tell('The war comes down out of the hills like weather. For a month the sects and the Palace grind at each other across a valley of burned orchards, and you learn things about yourself that no sect ever teaches.'),
+      tell('On the worst day, the Palace’s vanguard breaks through on your flank, and at the head of it, his blood-red blades drawn, is Xue Wuhen. He sees you, and does not hesitate, and neither do you.'),
+      tell('It is close. Closer than you would like to remember. But at the end of it he is on his back in the ash of an orchard with your blade at his throat, looking up at you without fear.'),
+      say('Xue Wuhen', 'Well? You chose your side. Finish it.'),
+    ],
+  },
+  {
+    id: 'a2_wuhen_fate', act: 2, mark: 'choice', title: 'In the orchard', when: { kind: 'stage', realm: 5, stage: 1 }, after: ['a2_war_front'], default: 'spare', before: 6, if: ON_WAR,
+    lines: [tell('Around you the battle has moved on. Nobody is watching. Whatever you do now, only the two of you will ever know.')],
+    choices: [
+      {
+        id: 'spare',
+        label: 'Spare him',
+        effect: { karma: 8 },
+        result: ['You lower the blade. He looks at you for a long moment, as if you have said something in a language he almost knows.', '"I will not thank you," he says. "But I will remember." He is gone into the smoke before you can decide whether that was a threat.'],
+      },
+      {
+        id: 'strike',
+        label: 'End it',
+        effect: { karma: -8 },
+        result: ['It is quick. He does not close his eyes.', 'Later, when the Palace finds what is left of him, they say his father screamed loud enough to be heard across the valley. You did not hear it. You find you are glad of that.'],
+      },
+    ],
+  },
+  // The Pill Fox: an old friend if you kept the rings secret in Act I; a merchant if you did not.
+  {
+    id: 'a2_fox_friend', act: 2, mark: 'talk', title: 'A gift from the Pill Fox', when: { kind: 'stage', realm: 5, stage: 2 }, after: ['a2_severing'], before: 6, if: [{ beat: 'a1_who_to_tell', choice: ['keep'] }],
+    lines: [
+      tell('Mo Qingyu’s pill shop has moved twice since you first found it, and both times a note came telling you where. Today she is waiting at the door.'),
+      say('Mo Qingyu', 'For my best customer, no charge. The Palace Master will be in his war camp on the night the sects attack, and he will not be alone. Something from above will be with him. Every informant I have who went near that camp has stopped answering my letters.'),
+      say('Mo Qingyu', 'Go if you must. But you still owe me for that advice about the rings, and I would hate to have to collect it from your estate.'),
+    ],
+  },
+  {
+    id: 'a2_fox_price', act: 2, mark: 'choice', title: 'The Pill Fox’s price', when: { kind: 'stage', realm: 5, stage: 2 }, after: ['a2_severing'], default: 'owe', before: 6, if: [{ beat: 'a1_who_to_tell', choice: ['tell'] }],
+    lines: [
+      tell('A young woman with a fox’s smile finds you in the market, weighing powders on a tiny brass scale as she walks.'),
+      say('Mo Qingyu', 'Mo Qingyu. We have not met, but I know all about you, which is my trade. I know where the Palace Master will be on the night the sects attack, and what will be with him. It is the kind of thing worth knowing before you walk into it.'),
+      say('Mo Qingyu', 'Fifty thousand spirit stones. Or a favour, to be named later. I do recommend the stones. My favours have a way of coming due at awkward moments.'),
+    ],
+    choices: [
+      {
+        id: 'pay',
+        label: 'Pay her (50,000 spirit stones)',
+        effect: { stones: -50000 },
+        result: ['She counts it twice, which you suspect is a courtesy. "The war camp below the Palace. And something from above, in white. Do not look straight at it."'],
+      },
+      {
+        id: 'owe',
+        label: 'Owe her a favour',
+        result: ['"Lovely," she says, and writes something in a very small book. "The war camp below the Palace. And something from above, in white. I will be in touch."', 'You have the feeling you have just bought something much more expensive than fifty thousand stones.'],
+      },
+    ],
+  },
+  {
+    id: 'a2_god_corpse', act: 2, mark: 'place', title: 'The god in the battlefield', when: { kind: 'visited', region: 'fallenBattlefield' }, after: ['a2_journal_2'], before: 6,
+    lines: [
+      tell('On the Battlefield of Fallen Gods there is a corpse the size of a hill, lying where it fell an age ago, its armour gone green and its face turned to the sky.'),
+      tell('You climb it. Everyone does, once. On the breastplate, over where the heart would be, is a carving you have seen on a banner, a ledger, a medicine chest: nine rings, each one through the next, each as wide as a courtyard.'),
+      tell('The gods were sealed too. Whatever sealed the sky did it to them first.'),
+    ],
+  },
+  {
+    id: 'a2_cheng', act: 2, mark: 'talk', title: 'An array has anchors', when: { kind: 'stage', realm: 5, stage: 3 }, after: ['a2_journal_2'], before: 6,
+    lines: [
+      tell('Cheng Yuanzhi, the Array Architect, spends three days with your notes, the journal and a great deal of tea, and then sends for you in the middle of the night.'),
+      say('Cheng Yuanzhi', 'It is not a curse. A curse does not have a structure, and this has nothing but structure. Look: the bottlenecks fall at the same intervals, the tribulations at the same angles. It is an array. The largest array ever laid, over the whole of heaven and earth.'),
+      say('Cheng Yuanzhi', 'And arrays have anchors. Points where the whole weight rests. Find the anchors, and you could take it apart.'),
+    ],
+  },
+  // The Blood Moon war, three ways: Xue Wuhen at your side, in your way, or gone.
+  {
+    id: 'a2_blood_moon', act: 2, mark: 'scene', title: 'The Blood Moon war', when: { kind: 'stage', realm: 5, stage: 3 }, after: ['a2_cheng'], before: 6, if: ON_SPY,
+    lines: [
+      tell('The sects attack at midnight, and in the confusion you go where nobody else is going: down into the war camp below the Palace, to the Palace Master’s tent.'),
+      tell('Xue Ming is waiting, with his red blades out and the white light standing behind him. And then Xue Wuhen steps out of the shadows at your side, and his father’s face does something you will never forget.'),
+      tell('The white light is gone before the first blow lands. It does not fight its own battles. The Palace Master fights alone, father against son and you, and he is very strong, and it is not enough.'),
+      say('Xue Ming', 'You think I wanted this? The Court pays the Palace in ascension. Every talent we take is another of ours allowed up. A thousand years we have done it. Ask what they promised me. Ask what they promised you, boy.'),
+      tell('Xue Wuhen does not answer him. He only stands over his father until it is over, and then he goes to find the room with no handle, and burns it.'),
+    ],
+  },
+  {
+    id: 'a2_blood_moon_spared', act: 2, mark: 'scene', title: 'The Blood Moon war', when: { kind: 'stage', realm: 5, stage: 3 }, after: ['a2_cheng'], before: 6,
+    if: [...ON_WAR, { beat: 'a2_wuhen_fate', choice: ['spare'] }],
+    lines: [
+      tell('The sects break the Palace’s walls at midnight, and you go down into the war camp below it, to the Palace Master’s tent, with the white light burning behind its silk.'),
+      tell('Xue Wuhen is standing at the entrance with his blades drawn. For a long moment you face each other, as you did in the orchard.'),
+      say('Xue Wuhen', 'You let me live. I have spent a month deciding what that means.'),
+      tell('He steps aside. Behind him, his father turns, and the white light is gone before the first blow lands. It does not fight its own battles. Xue Ming fights alone, and he is very strong, and it is not enough.'),
+      say('Xue Ming', 'The Court pays the Palace in ascension. Every talent we take is another of ours allowed up. A thousand years we have done it. You think you are the first to stand where you are standing?'),
+      tell('When it is over, his son walks past you into the tent without a word, and when he comes out he is carrying a small bare box, and he burns it.'),
+    ],
+  },
+  {
+    id: 'a2_blood_moon_struck', act: 2, mark: 'scene', title: 'The Blood Moon war', when: { kind: 'stage', realm: 5, stage: 3 }, after: ['a2_cheng'], before: 6,
+    if: [...ON_WAR, { beat: 'a2_wuhen_fate', choice: ['strike'] }],
+    lines: [
+      tell('The sects break the Palace’s walls at midnight, and you go down into the war camp below it, to the Palace Master’s tent, with the white light burning behind its silk.'),
+      tell('Xue Ming does not wait for you to come in. He comes out, red blades drawn, and his face is a terrible thing to see.'),
+      say('Xue Ming', 'You. You are the one who killed my son.'),
+      tell('The white light is gone before the first blow lands. It does not fight its own battles. He fights like a man who has nothing left to lose, because he has not, and it is very nearly enough.'),
+      say('Xue Ming', 'The Court pays the Palace in ascension. A thousand years. I gave them everything they asked for, and they never once asked for him. You did that. Remember it when you go up.'),
+    ],
+  },
+  {
+    id: 'a2_journal_last', act: 2, mark: 'writing', title: 'The journal: the name', when: { kind: 'stage', realm: 5, stage: 3 }, after: ['a2_cheng'], afterAny: ['a2_blood_moon', 'a2_blood_moon_spared', 'a2_blood_moon_struck'], before: 6,
+    lines: [
+      tell('The last page of the journal is the one Su Meiyue could not dry. It takes Cheng Yuanzhi’s arrays, and two of your nights, to lift the ink from the stain.'),
+      tell('"I know who holds the key. I knelt to him myself, the day I arrived. He was the first of us to reach the top, and when he got there he looked back down the road and saw it was full of people climbing."'),
+      tell('"So he closed it behind him. He sits on the Court’s throne, and they call him the Heavenly Sovereign, and every one of us who goes up kneels to him and is let through, and never rises past the rank he gives us."'),
+      tell('"If you are reading this, do not kneel."'),
+    ],
+  },
+  {
+    id: 'a2_void', act: 2, mark: 'scene', title: 'Void Refinement', when: { kind: 'realm', min: 6 }, after: ['a2_journal_last'], before: 7,
+    lines: [
+      tell('You refine the void: the nothing between things, that the old masters say is where all things come from. For a month you sit in it, and learn how much of you is made of it.'),
+      tell('On the last night you look up, and for the first time you can see past the clouds. Far above them, so faint it might be a trick of the light, there is a city. Towers of white jade, and a palace, and on the palace a throne.'),
+      tell('It is a long way up. It is not as far as it was.'),
+    ],
+  },
+  {
+    id: 'a2_tear', act: 2, mark: 'chronicle', title: 'A tear in heaven', when: { kind: 'stage', realm: 6, stage: 2 }, after: ['a2_void'], before: 7,
+    lines: [tell('In the Severed Sky, a tear in heaven has started to bleed light. Nobody can say when it began.')],
+  },
+];
+
+export const STORY_BEATS: StoryBeat[] = [...PROLOGUE, ...ORIGIN_BEATS, ...ACT_ONE, ...ACT_TWO];
 export const STORY_BEAT_BY_ID: Record<string, StoryBeat> = Object.fromEntries(STORY_BEATS.map((b) => [b.id, b]));
 
 /**
@@ -603,6 +854,7 @@ export const STORY_ORDER: string[] = [
   ...ORIGIN_BEATS.filter((b) => b.id.endsWith('_1')).map((b) => b.id),
   ...ACT_ONE.map((b) => b.id),
   ...ORIGIN_BEATS.filter((b) => !b.id.endsWith('_1')).map((b) => b.id),
+  ...ACT_TWO.map((b) => b.id),
 ];
 
 export const MARK_NAMES: Record<StoryMark, string> = {

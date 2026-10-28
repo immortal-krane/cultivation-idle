@@ -27,7 +27,7 @@ Where each kind goes in the game:
 - The story (art/story/) fills the screen behind its words, one painting for each moment of it.
   Until one is painted, the painting of the land you are in stands in.
 
-There are 12 loading scenes, 16 meetings, 30 battlegrounds, 53 moments and 47 moments of the story.
+There are 12 loading scenes, 16 meetings, 30 battlegrounds, 53 moments and 69 moments of the story.
 
 
 
@@ -1095,6 +1095,206 @@ SAVE AS: art/story/a1_pill_fox.png
 The Pill Fox. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
 Attach art/portraits/moQingyu.png and draw Mo Qingyu as in that portrait: the same face, hair, robes and colours.
 The moment: The note leads to a pill shop in a back street, and behind the counter, a young woman with a fox’s smile and a fox’s eyes, weighing powders on a tiny brass scale. Mo Qingyu: "Mo Qingyu. The Pill Fox, people say, which is unkind, because foxes give nothing away and I sell everything. Including, today, a little advice, for free." Mo Qingyu: "The thing in your pack. Do not show it to your sect, or to anyone in white robes. When you want to know who made it, come back with stones. I will be here. I am always here."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+
+===============================================================================
+PART 5 - THE STORY: ACT II, THE SEVERED SKY
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a2_kneel.png
+-------------------------------------------------------------------------------
+
+The lightning speaks. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The tribulation comes down on you bolt after bolt, and somewhere in the middle of it you stop hearing thunder and start hearing a voice. It is not loud. It does not need to be. It is the same voice you have felt in every wall you have ever climbed, every bottleneck, every door that would not open. The voice: "Kneel." You do not. The next bolt is the worst of them, and then the sky is empty and you are still standing.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a2_nascent.png
+-------------------------------------------------------------------------------
+
+Nascent Soul. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Inside your core, something opens its eyes. A small figure of light, sitting cross-legged in your dantian with your face: a soul born within you, that could leave your body and live on if the body fell. Most cultivators weep the first time they see it. You find you are listening instead, for the voice from the lightning. It is gone. But you know now that it has a mouth, and that it has noticed you.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a2_su_journal.png
+-------------------------------------------------------------------------------
+
+Su Meiyue’s find. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/suMeiyue.png and draw Su Meiyue as in that portrait: the same face, hair, robes and colours.
+The moment: Su Meiyue, the Frost Lotus, finds you at dusk with frost still on her sleeves and a bundle wrapped in oilcloth held against her chest like something alive. Su Meiyue: "The Sundered Monastery. Under the flooded lower halls there is a library nobody has read in four hundred years. I read it. Most of it was sutras. This was not." Su Meiyue: "It is a journal. The writer says they were an immortal, and that they came back down. Nobody comes back down. I need someone who will not laugh at me, and who reads the old script faster than I do."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a2_journal_1.png
+-------------------------------------------------------------------------------
+
+The journal: the locks. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/suMeiyue.png and draw Su Meiyue as in that portrait: the same face, hair, robes and colours.
+The moment: "I went up as everyone goes up, through the lightning, and I thought that was the hardest thing I would ever do. I was wrong. The hardest thing was coming back down, and knowing." "The tribulations are not heaven testing us. They are locks. Every bottleneck, every heart demon, every bolt of lightning: a lock on a door, and somebody holds the key." The next page is water-stained past reading. Su Meiyue turns it over as if the words might be hiding on the back.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a2_xue_wuhen.png
+-------------------------------------------------------------------------------
+
+Xue Wuhen. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/xueWuhen.png and draw Xue Wuhen as in that portrait: the same face, hair, robes and colours.
+The moment: He comes alone, at night, through a window you were sure was warded. Xue Wuhen, the Traceless Blood, the Palace Master’s son. He sits on your sill as if it were his. Xue Wuhen: "Peace. If I wanted you dead, you would have woken up that way. I came to ask a question." Xue Wuhen: "My father serves something he will not name. He kneels to it in a room I am not allowed into, and when he comes out he burns villages. I want to know what it is. I think you do too. I have seen what you carry in your pack."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a2_wuhen_choice.png
+-------------------------------------------------------------------------------
+
+Father and son. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/xueWuhen.png and draw Xue Wuhen as in that portrait: the same face, hair, robes and colours.
+The moment: Xue Wuhen: "Help me. I can get you inside the Palace, into the room he kneels in. Nobody else alive could." Or you could send him back out of the window, and tell the sect that the Palace Master’s son is offering to betray his father. A war is coming either way. The question is which side of the wall you will be standing on.
+Paint the moment just before the choice is made, with nothing decided yet.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a2_spy_palace.png
+-------------------------------------------------------------------------------
+
+The room he kneels in. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/xueWuhen.png and draw Xue Wuhen as in that portrait: the same face, hair, robes and colours.
+The moment: Xue Wuhen takes you in through the Palace’s drains, which smell exactly as you feared, and up through a library, and along a gallery hung with red silk, to a door with no handle. Behind it is a small bare room, and in it Palace Master Xue Ming is on his knees before a figure made of white light, too bright to look at straight. The figure speaks, and you know the voice. It is the one from the lightning. The figure: "There is one you missed. A Nascent Soul, with the rings in their pack. Find them. The Court is patient, Xue Ming, but it does not forget." Beside you in the dark, Xue Wuhen has stopped breathing. When the light is gone and his father has left, he stays kneeling where he is for a long time.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a2_war_council.png
+-------------------------------------------------------------------------------
+
+The council of war. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/jiangWanyin.png and draw Jiang Wanyin as in that portrait: the same face, hair, robes and colours.
+The moment: The sects meet in the great hall of the Azure Cloud Sword Sect: six banners, six masters, and a great many elders who have spent centuries disliking each other. Jiang Wanyin: "The Palace burned three villages in one night. We can talk about who disliked whom in the year of the flood afterwards. I say we go to them before they come to us." They agree, in the end, mostly because Jiang Wanyin does not sit down until they do. You are given a place in the vanguard. Across the hall, a white-bearded elder of the sect catches your eye, and nods once.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a2_severing.png
+-------------------------------------------------------------------------------
+
+Spirit Severing. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: To sever your spirit is to cut, cleanly, the threads that tie your soul to the things of this world: fear, hunger, the small loud wants. You cut them one by one. As the last one parts, something else gives too. For one moment you feel it all around you, vast and fine as a fishing net cast over the whole sky: every lock, every wall, every bottleneck in the world, knotted into one thing. Then it is gone, and you are sitting in your cave with your heart going like a drum. But one of the knots, you would swear, is a little looser than it was.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a2_journal_2.png
+-------------------------------------------------------------------------------
+
+The journal: the rope. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/suMeiyue.png and draw Su Meiyue as in that portrait: the same face, hair, robes and colours.
+The moment: Su Meiyue has dried the stained pages over a brazier, one at a time, and some of the words have come back. "Every bottleneck is a knot in the same rope. I have seen the rope from above. It goes all the way down to the mortal world, and all the way up to a throne." "I tried to cut one knot. They took my rank, and my name, and sent me down. I am writing this so that somebody, someday, cuts better than I did."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a2_spy_letters.png
+-------------------------------------------------------------------------------
+
+Word from inside. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/xueWuhen.png and draw Xue Wuhen as in that portrait: the same face, hair, robes and colours.
+The moment: A paper crane lands on your windowsill and unfolds itself into a letter in Xue Wuhen’s small, sharp hand. Xue Wuhen: "He has been told to find you, so he is going to war to do it. He will be in the war camp below the Palace on the night of the attack, and the white light will be there with him. Come for him then. I will be at his side, and I will be on yours."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a2_war_front.png
+-------------------------------------------------------------------------------
+
+The front. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/xueWuhen.png and draw Xue Wuhen as in that portrait: the same face, hair, robes and colours.
+The moment: The war comes down out of the hills like weather. For a month the sects and the Palace grind at each other across a valley of burned orchards, and you learn things about yourself that no sect ever teaches. On the worst day, the Palace’s vanguard breaks through on your flank, and at the head of it, his blood-red blades drawn, is Xue Wuhen. He sees you, and does not hesitate, and neither do you. It is close. Closer than you would like to remember. But at the end of it he is on his back in the ash of an orchard with your blade at his throat, looking up at you without fear. Xue Wuhen: "Well? You chose your side. Finish it."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a2_wuhen_fate.png
+-------------------------------------------------------------------------------
+
+In the orchard. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Around you the battle has moved on. Nobody is watching. Whatever you do now, only the two of you will ever know.
+Paint the moment just before the choice is made, with nothing decided yet.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a2_fox_friend.png
+-------------------------------------------------------------------------------
+
+A gift from the Pill Fox. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/moQingyu.png and draw Mo Qingyu as in that portrait: the same face, hair, robes and colours.
+The moment: Mo Qingyu’s pill shop has moved twice since you first found it, and both times a note came telling you where. Today she is waiting at the door. Mo Qingyu: "For my best customer, no charge. The Palace Master will be in his war camp on the night the sects attack, and he will not be alone. Something from above will be with him. Every informant I have who went near that camp has stopped answering my letters." Mo Qingyu: "Go if you must. But you still owe me for that advice about the rings, and I would hate to have to collect it from your estate."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a2_fox_price.png
+-------------------------------------------------------------------------------
+
+The Pill Fox’s price. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/moQingyu.png and draw Mo Qingyu as in that portrait: the same face, hair, robes and colours.
+The moment: A young woman with a fox’s smile finds you in the market, weighing powders on a tiny brass scale as she walks. Mo Qingyu: "Mo Qingyu. We have not met, but I know all about you, which is my trade. I know where the Palace Master will be on the night the sects attack, and what will be with him. It is the kind of thing worth knowing before you walk into it." Mo Qingyu: "Fifty thousand spirit stones. Or a favour, to be named later. I do recommend the stones. My favours have a way of coming due at awkward moments."
+Paint the moment just before the choice is made, with nothing decided yet.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a2_god_corpse.png
+-------------------------------------------------------------------------------
+
+The god in the battlefield. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: On the Battlefield of Fallen Gods there is a corpse the size of a hill, lying where it fell an age ago, its armour gone green and its face turned to the sky. You climb it. Everyone does, once. On the breastplate, over where the heart would be, is a carving you have seen on a banner, a ledger, a medicine chest: nine rings, each one through the next, each as wide as a courtyard. The gods were sealed too. Whatever sealed the sky did it to them first.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a2_cheng.png
+-------------------------------------------------------------------------------
+
+An array has anchors. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/chengYuanzhi.png and draw Cheng Yuanzhi as in that portrait: the same face, hair, robes and colours.
+The moment: Cheng Yuanzhi, the Array Architect, spends three days with your notes, the journal and a great deal of tea, and then sends for you in the middle of the night. Cheng Yuanzhi: "It is not a curse. A curse does not have a structure, and this has nothing but structure. Look: the bottlenecks fall at the same intervals, the tribulations at the same angles. It is an array. The largest array ever laid, over the whole of heaven and earth." Cheng Yuanzhi: "And arrays have anchors. Points where the whole weight rests. Find the anchors, and you could take it apart."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a2_blood_moon.png
+-------------------------------------------------------------------------------
+
+The Blood Moon war. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/xueWuhen.png and draw Xue Wuhen as in that portrait: the same face, hair, robes and colours.
+The moment: The sects attack at midnight, and in the confusion you go where nobody else is going: down into the war camp below the Palace, to the Palace Master’s tent. Xue Ming is waiting, with his red blades out and the white light standing behind him. And then Xue Wuhen steps out of the shadows at your side, and his father’s face does something you will never forget. The white light is gone before the first blow lands. It does not fight its own battles. The Palace Master fights alone, father against son and you, and he is very strong, and it is not enough. Xue Ming: "You think I wanted this? The Court pays the Palace in ascension. Every talent we take is another of ours allowed up. A thousand years we have done it. Ask what they promised me. Ask what they promised you, boy." Xue Wuhen does not answer him. He only stands over his father until it is over, and then he goes to find the room with no handle, and burns it.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a2_blood_moon_spared.png
+-------------------------------------------------------------------------------
+
+The Blood Moon war. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/xueWuhen.png and draw Xue Wuhen as in that portrait: the same face, hair, robes and colours.
+The moment: The sects break the Palace’s walls at midnight, and you go down into the war camp below it, to the Palace Master’s tent, with the white light burning behind its silk. Xue Wuhen is standing at the entrance with his blades drawn. For a long moment you face each other, as you did in the orchard. Xue Wuhen: "You let me live. I have spent a month deciding what that means." He steps aside. Behind him, his father turns, and the white light is gone before the first blow lands. It does not fight its own battles. Xue Ming fights alone, and he is very strong, and it is not enough. Xue Ming: "The Court pays the Palace in ascension. Every talent we take is another of ours allowed up. A thousand years we have done it. You think you are the first to stand where you are standing?" When it is over, his son walks past you into the tent without a word, and when he comes out he is carrying a small bare box, and he burns it.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a2_blood_moon_struck.png
+-------------------------------------------------------------------------------
+
+The Blood Moon war. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The sects break the Palace’s walls at midnight, and you go down into the war camp below it, to the Palace Master’s tent, with the white light burning behind its silk. Xue Ming does not wait for you to come in. He comes out, red blades drawn, and his face is a terrible thing to see. Xue Ming: "You. You are the one who killed my son." The white light is gone before the first blow lands. It does not fight its own battles. He fights like a man who has nothing left to lose, because he has not, and it is very nearly enough. Xue Ming: "The Court pays the Palace in ascension. A thousand years. I gave them everything they asked for, and they never once asked for him. You did that. Remember it when you go up."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a2_journal_last.png
+-------------------------------------------------------------------------------
+
+The journal: the name. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/suMeiyue.png and draw Su Meiyue as in that portrait: the same face, hair, robes and colours.
+Attach art/portraits/chengYuanzhi.png and draw Cheng Yuanzhi as in that portrait: the same face, hair, robes and colours.
+The moment: The last page of the journal is the one Su Meiyue could not dry. It takes Cheng Yuanzhi’s arrays, and two of your nights, to lift the ink from the stain. "I know who holds the key. I knelt to him myself, the day I arrived. He was the first of us to reach the top, and when he got there he looked back down the road and saw it was full of people climbing." "So he closed it behind him. He sits on the Court’s throne, and they call him the Heavenly Sovereign, and every one of us who goes up kneels to him and is let through, and never rises past the rank he gives us." "If you are reading this, do not kneel."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a2_void.png
+-------------------------------------------------------------------------------
+
+Void Refinement. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: You refine the void: the nothing between things, that the old masters say is where all things come from. For a month you sit in it, and learn how much of you is made of it. On the last night you look up, and for the first time you can see past the clouds. Far above them, so faint it might be a trick of the light, there is a city. Towers of white jade, and a palace, and on the palace a throne. It is a long way up. It is not as far as it was.
 Paint one moment from it, the most striking: one picture, never a sequence or several panels.
 
 

@@ -23,6 +23,8 @@ export function triggered(state: GameState, t: StoryTrigger): boolean {
       return s.created;
     case 'realm':
       return s.player.realm >= t.min;
+    case 'stage':
+      return s.player.realm > t.realm || (s.player.realm === t.realm && s.player.stage >= t.stage);
     case 'cycles':
       return (s.stats.cycles ?? 0) >= t.min;
     case 'unlocked':
@@ -77,6 +79,7 @@ function waiting(state: GameState, b: StoryBeat): boolean {
   if (st.seen.includes(b.id) || st.queue.includes(b.id)) return false;
   if (b.origin && b.origin !== st.origin) return false;
   if (b.after && !b.after.every((id) => st.seen.includes(id))) return false;
+  if (b.afterAny && !b.afterAny.some((id) => st.seen.includes(id))) return false;
   // Either telling of the origin's beat: its first road (`_5`) or its other one (`_5b`).
   if (b.afterOrigin && !st.seen.some((id) => id === `${st.origin}_${b.afterOrigin}` || id === `${st.origin}_${b.afterOrigin}b`)) return false;
   return onRoad(state, b);

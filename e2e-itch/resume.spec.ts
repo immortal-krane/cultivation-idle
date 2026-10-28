@@ -25,6 +25,8 @@ async function makeCharacter(page: Page, g: FrameLocator, name: string) {
   await g.getByLabel('Your name').fill(name);
   await g.getByRole('button', { name: 'Begin cultivating' }).click();
   await expect(g.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
+  // The origin's opening comes up over the game the moment it begins.
+  await readStory(page, g);
 }
 
 test.describe('the title is shown once', () => {

@@ -675,9 +675,12 @@ describe.skipIf(!RUN)('scene prompts', () => {
     for (const r of REGIONS) out.push(...piece(`art/battlegrounds/${r.id}.png`, battlegroundPrompt(r.id)));
     out.push(...part('PART 4 - MOMENTS, EARLIEST FIRST'));
     for (const o of moments) out.push(...piece(`art/moments/${o.id}.png`, momentPrompt(o)));
-    // The story: the opening first, then Act I, then each origin's thread (a player sees only one).
+    // The story: the opening and Act I, then Act II, then each origin's thread (a player sees only one).
     out.push(...part('PART 5 - THE STORY: THE OPENING AND ACT I'));
-    for (const b of told.filter((x) => !x.origin)) out.push(...piece(`art/story/${b.id}.png`, storyPrompt(b)));
+    for (const b of told.filter((x) => !x.origin && x.act < 2)) out.push(...piece(`art/story/${b.id}.png`, storyPrompt(b)));
+    // Act II, both roads: a player sees one road, but every scene on either is painted.
+    out.push(...part('PART 5 - THE STORY: ACT II, THE SEVERED SKY'));
+    for (const b of told.filter((x) => x.act === 2)) out.push(...piece(`art/story/${b.id}.png`, storyPrompt(b)));
     for (const o of ORIGINS) {
       out.push(...part(`PART 5 - THE STORY: ${o.name.toUpperCase()}`));
       for (const b of told.filter((x) => x.origin === o.id)) out.push(...piece(`art/story/${b.id}.png`, storyPrompt(b)));

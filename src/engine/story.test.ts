@@ -3,7 +3,7 @@ import { ORIGINS, STORY_BEAT_BY_ID, STORY_BEATS, type OriginId } from '../data/s
 import { Game } from './game';
 import { serialize, upgradeRaw } from './save';
 import { createInitialState } from './state';
-import { currentBeat, seenBeats, tickStory } from './systems/story';
+import { choiceMade, currentBeat, seenBeats, tickStory } from './systems/story';
 
 // The story (data/story.ts): the prologue, six origins and Act I.
 
@@ -168,9 +168,73 @@ describe('the story', () => {
     raw.version = 26;
     const loaded = Game.fromState(upgradeRaw(raw), 'test', game.state.lastUpdate);
     expect(loaded.state.story.origin).toBeTruthy();
-    tickStory(loaded);
-    expect(currentBeat(loaded.state)).toBeNull();
+    // Only the chapter of the realm it stands in (Void Refinement), and nothing from before it.
+    expect(readAll(loaded)).toEqual(['a2_void']);
     expect(seenBeats(loaded.state).map((b) => b.id)).toContain('a1_core');
+  });
+
+  /** A cultivator at the start of Act II, Act I behind them, with `told` as their Act I choice. */
+  function actTwo(told: 'tell' | 'keep'): Game {
+    const game = newGame('debt');
+    game.state.sect.id = 'azureCloud';
+    game.state.story.seen = STORY_BEATS.filter((b) => b.act < 2).map((b) => b.id);
+    game.state.story.queue = [];
+    game.state.story.choices.a1_who_to_tell = told;
+    return game;
+  }
+
+  /** Climb to a realm and stage, reading everything on the way and choosing as `choose` says. */
+  function climb(game: Game, realm: number, stage: number, choose: Record<string, string> = {}): string[] {
+    game.state.player.realm = realm;
+    game.state.player.stage = stage;
+    const read: string[] = [];
+    for (let i = 0; i < 40; i++) {
+      tickStory(game);
+      const b = currentBeat(game.state);
+      if (!b) break;
+      read.push(b.id);
+      if (b.choices?.length && !game.state.story.choices[b.id]) game.chooseStory(choose[b.id] ?? b.choices[0].id);
+      game.dismissStoryBeat();
+    }
+    return read;
+  }
+
+  it('Act II spreads through each realm, a stage at a time', () => {
+    const game = actTwo('tell');
+    expect(climb(game, 4, 0)).toEqual(['a2_kneel', 'a2_nascent']);
+    expect(climb(game, 4, 1)).toEqual(['a2_su_journal', 'a2_journal_1']);
+    expect(climb(game, 4, 2, { a2_wuhen_choice: 'help' })).toEqual(['a2_xue_wuhen', 'a2_wuhen_choice']);
+  });
+
+  it('helping Xue Wuhen is the spy road: into the Palace, and he stands with you in the war', () => {
+    const game = actTwo('keep');
+    const read = [...climb(game, 4, 3, { a2_wuhen_choice: 'help' }), ...climb(game, 5, 3), ...climb(game, 6, 0)];
+    expect(read).toEqual(expect.arrayContaining(['a2_spy_palace', 'a2_spy_letters', 'a2_blood_moon', 'a2_journal_last', 'a2_void']));
+    expect(read).not.toEqual(expect.arrayContaining(['a2_war_council']));
+    expect(read.filter((id) => id.startsWith('a2_war') || id.startsWith('a2_blood_moon_'))).toEqual([]);
+    // Kept the rings secret in Act I: the Pill Fox is a friend, not a merchant.
+    expect(read).toContain('a2_fox_friend');
+    expect(read).not.toContain('a2_fox_price');
+  });
+
+  it('telling the sect is the war road, and what you do in the orchard decides the war', () => {
+    for (const [fate, war] of [['spare', 'a2_blood_moon_spared'], ['strike', 'a2_blood_moon_struck']] as const) {
+      const game = actTwo('tell');
+      const choose = { a2_wuhen_choice: 'sect', a2_wuhen_fate: fate, a2_fox_price: 'owe' };
+      const read = [...climb(game, 4, 3, choose), ...climb(game, 5, 3, choose), ...climb(game, 6, 0, choose)];
+      expect(read, fate).toEqual(expect.arrayContaining(['a2_war_council', 'a2_war_front', 'a2_wuhen_fate', war, 'a2_journal_last', 'a2_void']));
+      expect(read, fate).not.toContain('a2_spy_palace');
+      expect(read.filter((id) => id.startsWith('a2_blood_moon')), fate).toEqual([war]);
+      // Told the sect in Act I: the Pill Fox names a price.
+      expect(read, fate).toContain('a2_fox_price');
+    }
+  });
+
+  it('a cultivator already past Act II when it was written is not handed it, and takes its first roads', () => {
+    const game = actTwo('tell');
+    expect(climb(game, 8, 0)).toEqual([]);
+    expect(choiceMade(game.state, 'a2_wuhen_choice')).toBe('sect');
+    expect(choiceMade(game.state, 'a2_wuhen_fate')).toBe('spare');
   });
 
   it('a new life draws a new origin and starts from the prologue', () => {
