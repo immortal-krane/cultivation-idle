@@ -12,6 +12,7 @@ import { friendModifierSources } from './systems/friendship';
 import { puppetModifierSources } from './systems/puppets';
 import { acquiredModifierSources } from './systems/physique';
 import { rootModifierSources } from './systems/character';
+import { worldSource } from '../data/story';
 import { refinementMult } from './systems/refinement';
 import { sectModifierSource } from './systems/sect';
 import { ITEMS } from '../data/items';
@@ -84,6 +85,10 @@ export function collectSources(state: GameState): ModifierSource[] {
 
   // The spirit root's gifts: one per element, thinner the more there are (data/roots.ts).
   sources.push(...rootModifierSources(state));
+
+  // A life born after the story's end (data/story.ts, worldSource).
+  const world = worldSource(state.story?.world ?? null);
+  if (world) sources.push(world);
 
   // Your physique, at its rank (data/physiqueRanks.ts). An ordinary body gives nothing.
   const body = bodyModifierSource(state);

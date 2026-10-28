@@ -18,7 +18,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 66;
+export const SAVE_VERSION = 67;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -92,6 +92,8 @@ export interface LegacyState {
   ending: PastLife | null;
   /** Highest realm reached in any earlier life. */
   highestRealm: number;
+  /** How the story was ended, in whatever life ended it: heaven left open, or its throne taken. */
+  seal: 'open' | 'throne' | null;
 }
 
 export interface CodexState {
@@ -1065,6 +1067,8 @@ export interface StoryState {
   queue: string[];
   /** Beat id to the choice made there. */
   choices: Record<string, string>;
+  /** The world this life was born into: under the seal (null), or after the story was ended. */
+  world: 'open' | 'throne' | null;
 }
 
 export interface GameState {
@@ -1390,7 +1394,7 @@ export function createInitialState(seed: number, now: number): GameState {
       relations: {},
       log: [],
     },
-    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0 },
+    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0, seal: null },
     codex: { items: {}, techniques: {}, beasts: {} },
     companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [], ask: null, askDay: -1, outing: null, outingDoneDay: -1 },
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },
@@ -1403,7 +1407,7 @@ export function createInitialState(seed: number, now: number): GameState {
     bodyMethod: null,
     dantianWork: { target: null, progress: 0, retryAt: 0 },
     invasion: { active: null, nextAt: 0, fallen: {}, repelled: 0, lost: 0 },
-    story: { origin: null, seen: [], queue: [], choices: {} },
+    story: { origin: null, seen: [], queue: [], choices: {}, world: null },
     equipment: { weapon: null, robe: null, treasure: null },
     skills: {
       herbGathering: { xp: 0, comprehension: {} },

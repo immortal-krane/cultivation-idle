@@ -3,7 +3,8 @@ import { ORIGINS, STORY_BEAT_BY_ID, STORY_BEATS, type OriginId } from '../data/s
 import { Game } from './game';
 import { serialize, upgradeRaw } from './save';
 import { createInitialState } from './state';
-import { choiceMade, currentBeat, seenBeats, tickStory } from './systems/story';
+import { choiceMade, currentBeat, fill, seenBeats, tickStory } from './systems/story';
+import { collectSources } from './modifiers';
 
 // The story (data/story.ts): the prologue, six origins and Act I.
 
@@ -31,14 +32,15 @@ function readAll(game: Game): string[] {
 describe('the story', () => {
   it('every origin is a thread of five, with two endings, and every beat it points to exists', () => {
     for (const o of ORIGINS) {
-      const ids = STORY_BEATS.filter((b) => b.origin === o.id).map((b) => b.id);
+      // Its thread through Act I; its epilogue scene (Act IV) is the end of the whole story, not of it.
+      const ids = STORY_BEATS.filter((b) => b.origin === o.id && b.act < 4).map((b) => b.id);
       expect(new Set(ids.map((id) => id.replace(/b$/, ''))).size, o.name).toBe(5);
       expect(ids, `${o.name} ends two ways`).toContain(`${o.id}_5b`);
     }
     for (const b of STORY_BEATS) {
       expect(b.lines.length, b.id).toBeGreaterThan(0);
       for (const a of b.after ?? []) expect(STORY_BEAT_BY_ID[a], `${b.id} waits for ${a}`).toBeTruthy();
-      for (const l of b.lines) expect(l.text.replace(/\{name\}|\{sect\}/g, ''), b.id).not.toMatch(/[{}]/);
+      for (const l of b.lines) expect(l.text.replace(/\{name\}|\{sect\}|\{partner\}/g, ''), b.id).not.toMatch(/[{}]/);
       // A road names a real choice, and a choice that opens roads has one for the unasked.
       for (const c of b.if ?? []) {
         const at = STORY_BEAT_BY_ID[c.beat];
@@ -230,9 +232,9 @@ describe('the story', () => {
     }
   });
 
-  it('a cultivator already past the story so far is not handed it, and takes its first roads', () => {
+  it('a cultivator already high in the immortal ranks starts there, and takes the first roads of all before', () => {
     const game = actTwo('tell');
-    expect(climb(game, 9, 0)).toEqual([]);
+    expect(climb(game, 9, 0)).toEqual(['a4_earth']);
     expect(choiceMade(game.state, 'a2_wuhen_choice')).toBe('sect');
     expect(choiceMade(game.state, 'a2_wuhen_fate')).toBe('spare');
     expect(choiceMade(game.state, 'a3_gate_choice')).toBe('refuse');
@@ -275,6 +277,81 @@ describe('the story', () => {
     expect(throughActThree('keep', {})).toContain('a3_fox_favour');
     expect(throughActThree('tell', { a2_fox_price: 'owe' })).toContain('a3_fox_favour');
     expect(throughActThree('tell', { a2_fox_price: 'pay' })).not.toContain('a3_fox_favour');
+  });
+
+  /** The whole climb from Nascent Soul to Dao Ancestor, choosing as `choose` says. */
+  function wholeClimb(choose: Record<string, string>, prepare?: (game: Game) => void): { game: Game; read: string[] } {
+    const game = actTwo('tell');
+    game.state.spiritStones = 100_000;
+    prepare?.(game);
+    const read: string[] = [];
+    for (let realm = 4; realm <= 17; realm++) for (let stage = 0; stage <= 3; stage++) read.push(...climb(game, realm, stage, { a2_fox_price: 'owe', ...choose }));
+    return { game, read };
+  }
+
+  it('refusing at the Gate is the outlaw road, kneeling the Court road, through the immortal ranks', () => {
+    const refused = wholeClimb({ a3_gate_choice: 'refuse' }).read;
+    expect(refused).toEqual(expect.arrayContaining(['a4_earth', 'a4_wen', 'a4_anchor_one', 'a4_lin_sent']));
+    expect(refused).not.toEqual(expect.arrayContaining(['a4_earth_court']));
+    const knelt = wholeClimb({ a3_gate_choice: 'kneel' }).read;
+    expect(knelt).toEqual(expect.arrayContaining(['a4_earth_court', 'a4_wen_court', 'a4_anchor_one_court', 'a4_lin_found']));
+    expect(knelt.filter((id) => ['a4_earth', 'a4_wen', 'a4_anchor_one', 'a4_lin_sent'].includes(id))).toEqual([]);
+    // Both roads come to the same end: the Kings, the Sovereign, Dao Ancestor.
+    for (const read of [refused, knelt]) expect(read).toEqual(expect.arrayContaining(['a4_heaven', 'a4_true', 'a4_golden', 'a4_lord', 'a4_king', 'a4_venerate', 'a4_sovereign', 'a4_ninth', 'a4_ending']));
+  });
+
+  it('the Azure Dragon King’s throne, and Lin Tian’s fate, are each told by the choice made', () => {
+    const refusedThrone = wholeClimb({ a4_dragon: 'refuse', a4_lin_choice: 'spare' }).read;
+    expect(refusedThrone).toEqual(expect.arrayContaining(['a4_emperor', 'ep_lin']));
+    expect(refusedThrone).not.toEqual(expect.arrayContaining(['a4_emperor_seat']));
+    const tookSeat = wholeClimb({ a4_dragon: 'accept', a4_lin_choice: 'strike' }).read;
+    expect(tookSeat).toEqual(expect.arrayContaining(['a4_emperor_seat', 'ep_lin_gone']));
+    expect(tookSeat).not.toEqual(expect.arrayContaining(['a4_emperor', 'ep_lin']));
+  });
+
+  it('the Pill Fox’s letter reaches Wen Lixue, and Master Song is found only by those he taught', () => {
+    const { read } = wholeClimb({});
+    expect(read).toEqual(expect.arrayContaining(['a3_fox_favour', 'a4_letter', 'ep_fox', 'a4_kept']));
+    expect(read).not.toContain('a4_song');
+    const song = wholeClimb({}, (g) => (g.state.story.origin = 'lostMaster')).read;
+    expect(song).toEqual(expect.arrayContaining(['a4_song', 'ep_lostMaster']));
+    expect(song).not.toContain('a4_kept');
+  });
+
+  it('a Dao companion has a quiet hour before the end, by name', () => {
+    expect(wholeClimb({}).read).not.toContain('a4_partner');
+    const { game, read } = wholeClimb({}, (g) => (g.state.companions.partner = 'yunQingxuan'));
+    expect(read).toContain('a4_partner');
+    expect(fill(game.state, '{partner}')).toBe('Yun Qingxuan');
+  });
+
+  it('the end is remembered: the next life is born into the world it made, and is not told the story again', () => {
+    for (const [end, opening, source] of [['open', 'w_open', 'Heaven left open'], ['throne', 'w_throne', 'Your own seal']] as const) {
+      const { game, read } = wholeClimb({ a4_ending: end });
+      expect(read, end).toContain(end === 'open' ? 'a4_end_open' : 'a4_end_throne');
+      expect(game.state.legacy.seal, end).toBe(end);
+      game.endLife();
+      game.reincarnate();
+      game.createCharacter({ name: 'After', gender: 'male', root: { grade: 'human', elements: [{ element: 'fire', purity: 60 }] }, physique: null, luck: 50, manual: 'basicBreathing', path: 'jian' });
+      expect(game.state.story.world, end).toBe(end);
+      expect(readAll(game), end).toEqual([opening]);
+      expect(collectSources(game.state).map((x) => x.source), end).toContain(source);
+      // The sealed world's story is not told in it, however high the new life climbs.
+      game.state.player.realm = 9;
+      expect(readAll(game), end).toEqual([]);
+    }
+  });
+
+  it('a save from before the story could end gains no end, and keeps its place', () => {
+    const game = newGame('debt');
+    const raw = JSON.parse(serialize(game.state));
+    raw.version = 66;
+    delete raw.legacy.seal;
+    delete raw.story.world;
+    const up = upgradeRaw(raw);
+    expect(up.legacy.seal).toBeNull();
+    expect(up.story.world).toBeNull();
+    expect(up.story.origin).toBe('debt');
   });
 
   it('a new life draws a new origin and starts from the prologue', () => {

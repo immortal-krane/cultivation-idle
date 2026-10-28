@@ -499,7 +499,8 @@ export class Game implements GameContext {
     const prologueRead = this.state.tutorial.seen.includes('prologue');
     createCharacter(this.state, opts);
     // Each life draws its own origin, and begins its story from the prologue.
-    this.state.story = { origin: rollOrigin(this.state), seen: prologueRead ? ['p0'] : [], queue: [], choices: {} };
+    // A life born after the story's end is born into the world it made, and is not told it again.
+    this.state.story = { origin: rollOrigin(this.state), seen: prologueRead ? ['p0'] : [], queue: [], choices: {}, world: this.state.legacy.seal ?? null };
     beginTutorial(this.state);
     this.state.lastUpdate = now;
     this.log(`${this.state.player.name} sets foot on the path of cultivation.`, 'realm');

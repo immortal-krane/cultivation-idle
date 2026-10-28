@@ -45,7 +45,9 @@ export type StoryTrigger =
   | { kind: 'auctionWon' }
   | { kind: 'opportunity' }
   | { kind: 'skill'; skill: string }
-  | { kind: 'heartDemon' };
+  | { kind: 'heartDemon' }
+  /** A Dao companion at your side. */
+  | { kind: 'partner' };
 
 /** What a choice does, beyond being remembered. Small: the story should not be a stat source. */
 export interface StoryEffect {
@@ -57,6 +59,8 @@ export interface StoryEffect {
   rootPurity?: number;
   /** Pills given up, up to this many, the cheapest healing pills first. */
   healingPills?: number;
+  /** The story's end: how every life after this one finds the world. */
+  seal?: 'open' | 'throne';
 }
 
 export interface StoryChoice {
@@ -75,9 +79,16 @@ export interface StoryLine {
 
 export interface StoryBeat {
   id: string;
-  act: 0 | 1 | 2 | 3;
+  act: 0 | 1 | 2 | 3 | 4;
   /** Only for cultivators of this origin. */
   origin?: OriginId;
+  /** For every origin but this one. */
+  notOrigin?: OriginId;
+  /**
+   * Only for a life born after the story was ended this way (StoryState.world). A beat without one
+   * belongs to the sealed world, and is never told in a life born after the seal broke.
+   */
+  world?: 'open' | 'throne';
   mark: StoryMark;
   title: string;
   when: StoryTrigger;
@@ -1018,7 +1029,414 @@ const ACT_THREE: StoryBeat[] = [
   },
 ];
 
-export const STORY_BEATS: StoryBeat[] = [...PROLOGUE, ...ORIGIN_BEATS, ...ACT_ONE, ...ACT_TWO, ...ACT_THREE];
+// ── Act IV: Above the Clouds, and the end ─────────────────────────
+//
+// The nine immortal ranks (realms 9 to 17). The seal has nine anchors, one broken at each rank; the
+// Four Heavenly Kings guard two each, and the Heavenly Sovereign is the ninth. Two roads from the
+// Gate: refused, you break the anchors as an outlaw beside the Unbowed; knelt, you unpick them from
+// inside, as the Court's own servant. Where the roads would only differ in a word, the beat is
+// shared. Then the finale, the choice of how it ends, and the epilogue, a scene for each road taken.
+
+const REFUSED = [{ beat: 'a3_gate_choice', choice: ['refuse'] }];
+const KNELT = [{ beat: 'a3_gate_choice', choice: ['kneel'] }];
+/** Xue Wuhen stood with you at the stair: he fought beside you, or you spared him. */
+const WUHEN_ALLY = ['a3_wuhen_spy', 'a3_wuhen_spared'];
+
+const ACT_FOUR: StoryBeat[] = [
+  // Earth Immortal.
+  {
+    id: 'a4_earth', act: 4, mark: 'scene', title: 'Earth Immortal', when: { kind: 'realm', min: 9 }, afterAny: ['a3_force_trusted', 'a3_force_deceived'], before: 10, if: REFUSED,
+    lines: [
+      tell('Above the clouds it is beautiful, and orderly, and very quiet. Halls of white jade stand on islands of cloud, joined by bridges of light, and immortals walk them in silence with their hands in their sleeves.'),
+      tell('Every one of them has a small mark on the brow: nine rings, faintly glowing. They see that you have none, and look away, quickly, the way people look away from a fire.'),
+    ],
+  },
+  {
+    id: 'a4_earth_court', act: 4, mark: 'scene', title: 'Earth Immortal', when: { kind: 'realm', min: 9 }, after: ['a3_knelt'], before: 10, if: KNELT,
+    lines: [
+      tell('Above the clouds it is beautiful, and orderly, and very quiet. You are given robes of white silk, a bed in a long hall of other new immortals, and a post: Under-Warden of the Northern Archive, in the quarter of the Black Tortoise King.'),
+      tell('The mark on your brow itches when you think about why you knelt. You learn, quickly, to think about it only at night. In the next bed, Lin Tian sleeps like someone who has finally arrived.'),
+    ],
+  },
+  {
+    id: 'a4_wen', act: 4, mark: 'talk', title: 'The Exiled Immortal', when: { kind: 'stage', realm: 9, stage: 1 }, after: ['a4_earth'], before: 10, if: REFUSED,
+    lines: [
+      tell('She finds you on a bridge of light at the edge of the Court: a tall woman in grey with no mark on her brow, only a scar where one was burned away.'),
+      say('Wen Lixue', 'Did you kneel? No. I can see you did not. I am Wen Lixue. They called me the Exiled Immortal, once, before they stopped calling me anything.'),
+      say('Wen Lixue', 'There are a few of us up here who would not kneel, or who knelt and have regretted it every day since. We call ourselves the Unbowed. We have waited a long time for someone who forced the Gate.'),
+    ],
+  },
+  {
+    id: 'a4_wen_court', act: 4, mark: 'talk', title: 'The archivist', when: { kind: 'stage', realm: 9, stage: 1 }, after: ['a4_earth_court'], before: 10, if: KNELT,
+    lines: [
+      tell('An old archivist in grey works the shelves beside you, with a scar on her brow where her mark should be and a cloth tied over it. On your tenth night she sits down across from you without a word.'),
+      say('Wen Lixue', 'Did you kneel? Yes, I watched you do it. And yet you read the archive at night like somebody looking for a door. I am Wen Lixue. The Court thinks I am a harmless old woman they broke a long time ago.'),
+      say('Wen Lixue', 'There are a few of us. The Unbowed. Most of us are outside. One on the inside would be worth more to us than a hundred at the gates.'),
+    ],
+  },
+  {
+    id: 'a4_letter', act: 4, mark: 'writing', title: 'The Pill Fox’s letter', when: { kind: 'stage', realm: 9, stage: 1 }, afterAny: ['a4_wen', 'a4_wen_court'], after: ['a3_fox_favour'], before: 10,
+    lines: [
+      tell('She asked whether you knelt. You remember the letter in green wax at the bottom of your pack, and hand it over. Wen Lixue breaks the seal, reads it, and laughs for the first time.'),
+      tell('"Teacher. This one is worth it. I sold them everything I knew, and they still came up. Look after them. Your student below, Mo Qingyu."'),
+      say('Wen Lixue', 'She was the best student I ever had, and the only one I sent back down. Somebody had to find you all and send you up.'),
+    ],
+  },
+  {
+    id: 'a4_anchors', act: 4, mark: 'writing', title: 'Nine anchors', when: { kind: 'stage', realm: 9, stage: 2 }, afterAny: ['a4_wen', 'a4_wen_court'], before: 10,
+    lines: [
+      tell('A letter from Cheng Yuanzhi reaches you by way of the Unbowed, folded very small, the diagrams drawn in a hand that was clearly shaking with excitement.'),
+      tell('"Nine. There are nine anchors, one at each of the immortal ranks, which is why nobody rises past their rank: they would have to break one. Each of the Four Heavenly Kings guards two. The ninth is not a place at all. It is a person. It is him."'),
+    ],
+  },
+  {
+    id: 'a4_anchor_one', act: 4, mark: 'scene', title: 'The first anchor', when: { kind: 'stage', realm: 9, stage: 3 }, after: ['a4_anchors'], before: 10, if: REFUSED,
+    lines: [
+      tell('The first anchor is a pillar of black stone in the Black Tortoise King’s quarter, guarded by immortals who have never once had to draw their swords. They draw them now. It does not help them.'),
+      tell('The pillar cracks, top to bottom, with a sound you feel in your teeth. Far below, on the Ranking Stele in the mortal world, a hundred names move up a place at once, and nobody can say why.'),
+    ],
+  },
+  {
+    id: 'a4_anchor_one_court', act: 4, mark: 'scene', title: 'The first anchor', when: { kind: 'stage', realm: 9, stage: 3 }, after: ['a4_anchors'], before: 10, if: KNELT,
+    lines: [
+      tell('The first anchor is a pillar of black stone in the Black Tortoise King’s quarter, and the Under-Warden of the Northern Archive has a key to the room it stands in. Nobody has ever thought to wonder why.'),
+      tell('It takes you a month of nights, a little at a time, with Wen Lixue’s chisel. On the last night the pillar cracks, top to bottom, and you are back in your bed before the alarm. Far below, a hundred names on the Ranking Stele move up a place at once.'),
+    ],
+  },
+  {
+    id: 'a4_tortoise', act: 4, mark: 'talk', title: 'The Black Tortoise King', when: { kind: 'stage', realm: 9, stage: 3 }, afterAny: ['a4_anchor_one', 'a4_anchor_one_court'], before: 10,
+    lines: [
+      tell('The Black Tortoise King does not come with soldiers. He comes alone, an old man heavier than a mountain, and sits down across from you as if he had all the time in the world, which he has.'),
+      say('The Black Tortoise King', 'I know it was you. I am patient, and I am not angry. I am only telling you to stop. The seal is the only reason the strong do not eat the weak up here. Break it, and you will learn what we were holding back.'),
+    ],
+  },
+  // Heaven Immortal.
+  {
+    id: 'a4_heaven', act: 4, mark: 'scene', title: 'Heaven Immortal', when: { kind: 'realm', min: 10 }, after: ['a4_tortoise'], before: 11,
+    lines: [
+      tell('The second anchor is the Black Tortoise King himself, or near enough: the seal is wound through his shell like a root through stone. You break it, and him with it. He falls slowly, the way mountains do.'),
+      tell('North is open. You can feel the wind come through the gap, cold and clean, the first wind that has blown through heaven in ten thousand years.'),
+    ],
+  },
+  {
+    id: 'a4_bottleneck', act: 4, mark: 'chronicle', title: 'A wall gives', when: { kind: 'stage', realm: 10, stage: 1 }, after: ['a4_heaven'], before: 11,
+    lines: [tell('In the mortal world, a cultivator broke through a bottleneck that had held for a century, and wept, and could not say why it had suddenly given.')],
+  },
+  {
+    id: 'a4_song', act: 4, mark: 'talk', title: 'Master Song', when: { kind: 'stage', realm: 10, stage: 2 }, after: ['a4_heaven'], before: 11, origin: 'lostMaster',
+    lines: [
+      tell('In a cell beneath the Court, behind a door that has not been opened in years, an old cultivator with ink on every sleeve looks up from a letter they are writing to you.'),
+      say('Master Song', 'You came. I knew you would, if anyone did. I wrote every year. Did any of them reach you?'),
+      tell('You tell Song about Elder Fang, and the chest with the false bottom, and the letters. Song listens to all of it, and then takes your hand and says, "Then they reached you. Only late."'),
+    ],
+  },
+  {
+    id: 'a4_kept', act: 4, mark: 'talk', title: 'The kept', when: { kind: 'stage', realm: 10, stage: 2 }, after: ['a4_heaven'], before: 11, notOrigin: 'lostMaster',
+    lines: [
+      tell('In the cells beneath the Court there are people who ascended a long time ago and were never seen again. Teachers, parents, a sect master or two. They knelt, and then they asked a question, and they have been here ever since.'),
+      say('An old prisoner', 'I promised my student I would write. Did anyone ever tell them why I did not?'),
+      tell('You do not know the student. You promise anyway. There are a great many promises like that down here, waiting to be kept.'),
+    ],
+  },
+  // True Immortal.
+  {
+    id: 'a4_true', act: 4, mark: 'scene', title: 'True Immortal', when: { kind: 'realm', min: 11 }, after: ['a4_heaven'], before: 12,
+    lines: [
+      tell('The White Tiger King does not send his soldiers either. He sends a message instead: one challenge, single combat, at noon, on the field before his hall. No tricks, and no friends.'),
+      tell('It is the hardest fight of your life, and the cleanest. At the end of it you have broken the third anchor, and he is on one knee, laughing, with blood in his teeth.'),
+      say('The White Tiger King', 'Good. Good! Nobody has fought me like that in an age. I will not stop you. But I will not get out of your way either. Come back for the fourth when you are ready, and we will do this again.'),
+    ],
+  },
+  {
+    id: 'a4_lin_sent', act: 4, mark: 'talk', title: 'Lin Tian', when: { kind: 'stage', realm: 11, stage: 1 }, after: ['a4_true'], before: 12, if: REFUSED,
+    lines: [
+      tell('They send Lin Tian to stop you. Of course they do: someone who came up from the same mortal world, who knew you when you were nobody. He stands in your way on a bridge of light, with the mark glowing on his brow and his sword drawn.'),
+      say('Lin Tian', 'I knelt. I got what I wanted. Everyone up here looks at me the way I always wanted to be looked at. So why, every time I hear your name, do I feel like the one on the turnip fields?'),
+    ],
+  },
+  {
+    id: 'a4_lin_found', act: 4, mark: 'talk', title: 'Lin Tian', when: { kind: 'stage', realm: 11, stage: 1 }, after: ['a4_true'], before: 12, if: KNELT,
+    lines: [
+      tell('Lin Tian finds the chisel. It is the kind of bad luck you knew was coming: the bed beside yours, a loose board, a careless night. He is waiting for you in the archive with it in his hand, and his sword in the other.'),
+      say('Lin Tian', 'It was you. All of it. You knelt beside me, and you meant none of it. I thought, for once, we were the same. I was so glad.'),
+    ],
+  },
+  {
+    id: 'a4_lin_choice', act: 4, mark: 'choice', title: 'The Azure Prodigy', when: { kind: 'stage', realm: 11, stage: 1 }, afterAny: ['a4_lin_sent', 'a4_lin_found'], default: 'spare', before: 12,
+    lines: [tell('It does not take long. He was always talented, and you were always the one who kept going. At the end of it his sword is across the floor and yours is at his throat, and he is looking up at you the way he looked at you on the Martial Stage, a lifetime ago.')],
+    choices: [
+      {
+        id: 'spare',
+        label: 'Spare him, and ask him to remember',
+        effect: { karma: 8 },
+        result: ['"Remember what you gave up," you tell him. "The Gate asked you for something, and you paid it without looking. Look now."', 'He does not answer. But when you go, he does not raise the alarm, and the mark on his brow, you would swear, is a little dimmer than it was.'],
+      },
+      {
+        id: 'strike',
+        label: 'Strike him down',
+        effect: { karma: -8 },
+        result: ['He does not close his eyes. "First of our generation," he says, very quietly, and then nothing at all.', 'The mark on his brow goes out like a lamp. It is the only one up here you ever saw go out.'],
+      },
+    ],
+  },
+  // Golden Immortal.
+  {
+    id: 'a4_golden', act: 4, mark: 'scene', title: 'Golden Immortal', when: { kind: 'realm', min: 12 }, after: ['a4_lin_choice'], before: 13,
+    lines: [
+      tell('You go back for the fourth anchor, as the White Tiger King asked. He is waiting on the same field at noon, and he fights even better than the first time, and it is still not enough.'),
+      say('The White Tiger King', 'Ha. Worth it.'),
+      tell('He falls laughing, and the fourth anchor falls with him. West is open.'),
+    ],
+  },
+  {
+    id: 'a4_decree', act: 4, mark: 'writing', title: 'The decree', when: { kind: 'stage', realm: 12, stage: 1 }, after: ['a4_golden'], before: 13,
+    lines: [
+      tell('In the White Tiger King’s hall, in a casket nobody has opened in ten thousand years, there is a decree on yellowed silk in a hand you have never seen and somehow know.'),
+      tell('"On this day I close the road behind me. Let every bottleneck be a lock, every tribulation a key I hold, every heart a door I may look through. So that no one will ever do to me what I did to those before me."'),
+      tell('It is signed with nine rings, each through the next. The first seal. His.'),
+    ],
+  },
+  {
+    id: 'a4_wuhen', act: 4, mark: 'talk', title: 'Xue Wuhen', when: { kind: 'stage', realm: 12, stage: 2 }, afterAny: WUHEN_ALLY, after: ['a4_golden'], before: 13,
+    lines: [
+      tell('Xue Wuhen has come up. You do not ask how; with Xue Wuhen you never do. He finds you on a bridge of light as if he had always been there.'),
+      say('Xue Wuhen', 'The Unbowed are rising all over the Court. Servants walking off their posts. An archive burned. Somebody painted a broken ring on the Azure Dragon King’s door last night, and it was not me, though I wish it had been.'),
+      say('Xue Wuhen', 'They are not afraid of the Kings any more. They are afraid of you. I find I like that.'),
+    ],
+  },
+  // Immortal Lord.
+  {
+    id: 'a4_lord', act: 4, mark: 'scene', title: 'Immortal Lord', when: { kind: 'realm', min: 13 }, after: ['a4_golden'], before: 14,
+    lines: [
+      tell('The Vermilion Bird King does not wait for you to come to her. She comes to you, and she comes burning: the whole southern sky goes up in red and gold flame, so that the mortal world below sees a second sunset at noon.'),
+      tell('You break the fifth anchor in the middle of that fire, with your robes alight and your hair singed off on one side. She screams, and the sky burns brighter, and does not go out.'),
+    ],
+  },
+  {
+    id: 'a4_partner', act: 4, mark: 'talk', title: 'A quiet hour', when: { kind: 'partner' }, after: ['a4_lord'], before: 14,
+    lines: [
+      tell('In the middle of all of it, {partner} finds an hour when nobody is trying to kill you, and makes you sit down, and puts tea in your hands, and sits beside you without saying anything for a long while.'),
+      say('{partner}', 'Whatever happens at the end. I wanted you to know I would have walked this road with you even if it led nowhere. It happens that it leads somewhere. That is a bonus.'),
+    ],
+  },
+  // Immortal King.
+  {
+    id: 'a4_king', act: 4, mark: 'scene', title: 'Immortal King', when: { kind: 'realm', min: 14 }, after: ['a4_lord'], before: 15,
+    lines: [
+      tell('The sixth anchor is in the heart of the Vermilion Bird King’s flame, and to reach it you have to walk into the fire. So you walk into the fire.'),
+      tell('When you come out the other side, the anchor is broken and the burning sky goes out all at once, like a candle pinched between two fingers. The Vermilion Bird King is gone with it. South is open.'),
+    ],
+  },
+  {
+    id: 'a4_dream', act: 4, mark: 'chronicle', title: 'The same dream', when: { kind: 'stage', realm: 14, stage: 1 }, after: ['a4_king'], before: 15,
+    lines: [tell('Mortals everywhere report the same dream: a net of light over the sky, tearing, and on the other side of it, more sky.')],
+  },
+  {
+    id: 'a4_dragon', act: 4, mark: 'choice', title: 'The Azure Dragon King’s offer', when: { kind: 'stage', realm: 14, stage: 2 }, after: ['a4_king'], default: 'refuse', before: 15,
+    lines: [
+      tell('The Azure Dragon King receives you in his own hall, alone, coiled around a throne of blue jade, and pours the wine himself.'),
+      say('The Azure Dragon King', 'Six anchors. Three Kings. I have watched you, and I have decided not to be the fourth. There is a throne beside his. It has been empty for ten thousand years because nobody was worth putting in it. Take it.'),
+      say('The Azure Dragon King', 'Sit beside the Sovereign, and the seal stays, and you hold half of it. Or refuse, and I will have to try to stop you, and I am the strongest of the four.'),
+    ],
+    choices: [
+      {
+        id: 'refuse',
+        label: 'Refuse the throne',
+        result: ['You put the wine down untouched.', 'He sighs, and uncoils, and fills the hall. "I hoped you would," he says. "I would have thought less of you otherwise. But I will still do my best to kill you."'],
+      },
+      {
+        id: 'accept',
+        label: 'Take the seat beside him',
+        result: ['You drink. It tastes of very old things.', 'The Azure Dragon King bows his long head. "Then go up and meet him," he says. "Sit beside him, and see if you understand him better than I did. I will be watching which way you turn."'],
+      },
+    ],
+  },
+  // Immortal Emperor.
+  {
+    id: 'a4_emperor', act: 4, mark: 'scene', title: 'Immortal Emperor', when: { kind: 'realm', min: 15 }, after: ['a4_dragon'], before: 16, if: [{ beat: 'a4_dragon', choice: ['refuse'] }],
+    lines: [
+      tell('The Azure Dragon King is the strongest of the four, as he said. The fight goes on for three days, across the eastern sky, and the mortal world below has storms for a month afterwards.'),
+      tell('On the third day you break the seventh anchor, which was coiled in his heart, and he falls into the sea of cloud with a long, low sound, like a great bell slowly going quiet.'),
+    ],
+  },
+  {
+    id: 'a4_emperor_seat', act: 4, mark: 'scene', title: 'Immortal Emperor', when: { kind: 'realm', min: 15 }, after: ['a4_dragon'], before: 16, if: [{ beat: 'a4_dragon', choice: ['accept'] }],
+    lines: [
+      tell('The Azure Dragon King keeps his word. He takes the seventh anchor out of his own heart, a knot of blue light, and puts it in your hands, and goes back to his throne of jade to wait.'),
+      tell('It does not break. It is yours now. You can feel the seal through it, all of it, every lock in the world, and the terrible thing is how easy it would be to hold on.'),
+    ],
+  },
+  {
+    id: 'a4_mirror', act: 4, mark: 'trial', title: 'The last heart demon', when: { kind: 'stage', realm: 15, stage: 2 }, afterAny: ['a4_emperor', 'a4_emperor_seat'], before: 16,
+    lines: [
+      tell('The last heart demon comes to you wearing your own face, older, with nine rings glowing on its brow and a crown of white jade.'),
+      say('The heart demon', 'You think you are different from him. He thought he was different from the ones before him. He climbed to the top, and he looked back down the road, and he was afraid. You will be afraid too. You will close the road behind you. Everyone does.'),
+      tell('You listen to all of it. Then you answer it, and whatever you say, it is gone, and you are sitting alone in the dark with your heart going like a drum.'),
+    ],
+  },
+  // Immortal Venerate.
+  {
+    id: 'a4_venerate', act: 4, mark: 'scene', title: 'Immortal Venerate', when: { kind: 'realm', min: 16 }, afterAny: ['a4_emperor', 'a4_emperor_seat'], before: 17,
+    lines: [
+      tell('The eighth anchor stands at the gate of the Court itself, the last of the Kings’ charges, and it breaks almost gently, as if it had been waiting a long time for somebody to ask.'),
+      tell('The four quarters of heaven are open. The wind comes through from every side at once. Only the throne remains, and the one who sits on it.'),
+    ],
+  },
+  {
+    id: 'a4_gates', act: 4, mark: 'scene', title: 'At the gates', when: { kind: 'stage', realm: 16, stage: 2 }, after: ['a4_venerate'], before: 17,
+    lines: [
+      tell('They come. Wen Lixue and the Unbowed, servants who have scraped the marks off their brows. Su Meiyue with the journal. Cheng Yuanzhi with his diagrams. Gu Yan, who climbed the whole way on hard work alone, and Jiang Wanyin, who climbed it out of spite.'),
+      say('Gu Yan', 'We cannot go in with you. But we can stand here, so that whatever he says to you in there, you know there is a door behind you with everybody you love on the other side of it.'),
+    ],
+  },
+  // The finale.
+  {
+    id: 'a4_sovereign', act: 4, mark: 'talk', title: 'The Heavenly Sovereign', when: { kind: 'stage', realm: 16, stage: 3 }, after: ['a4_gates'], before: 17,
+    lines: [
+      tell('He is not what you expected. A man of middle years in plain white, sitting on a throne that is far too big for him, with tired eyes. When he speaks, it is the voice from the lightning, very quiet now.'),
+      say('The Heavenly Sovereign', 'Ten thousand years. In ten thousand years nobody has been eaten by anybody stronger than they could bear. That is what the seal kept. Break it, and anyone may become a god. The cruel as well as the kind. You know that.'),
+      say('The Heavenly Sovereign', 'I was the first to the top. I looked back and saw the road full of people, and some of them were monsters. I closed it to keep them out. I was not wrong. I was only afraid.'),
+    ],
+  },
+  {
+    id: 'a4_ninth', act: 4, mark: 'scene', title: 'The ninth anchor', when: { kind: 'stage', realm: 16, stage: 3 }, after: ['a4_sovereign'], before: 17,
+    lines: [
+      tell('The battle is not long, and it is not like any fight you have had. He is the seal; every lock in the world is his, and he throws them at you one by one: every bottleneck you ever broke, every bolt of lightning, every heart demon, all at once.'),
+      tell('And you have broken all of them before. That is the thing he did not understand, sitting up here for ten thousand years. Everyone who climbs has.'),
+      tell('He falls, and the seal falls with him, all at once, like a net cut loose and drifting down over the whole of the world.'),
+    ],
+  },
+  {
+    id: 'a4_ending', act: 4, mark: 'choice', title: 'Dao Ancestor', when: { kind: 'realm', min: 17 }, after: ['a4_ninth'], default: 'open',
+    lines: [
+      tell('Dao Ancestor. The top of the ladder, that nobody in ten thousand years has reached. There is no wall above you. There is nothing above you at all.'),
+      tell('The throne is empty. The road behind you is open, all the way down to a child in the foothills who has just felt qi for the first time. You could leave it that way. Or you could sit down, and hold it, and be kinder about it than he was.'),
+    ],
+    choices: [
+      {
+        id: 'open',
+        label: 'Leave heaven open',
+        effect: { seal: 'open', daoHeart: 10 },
+        result: ['You walk past the throne without sitting in it, and out of the far door, and leave it standing open behind you.'],
+      },
+      {
+        id: 'throne',
+        label: 'Take the throne',
+        effect: { seal: 'throne' },
+        result: ['You sit. The throne is far too big, as it was for him. Through it you can feel every lock in the world, loosened now, waiting for your hand.', 'You will be kinder than he was. You are almost sure of it.'],
+      },
+    ],
+  },
+  {
+    id: 'a4_end_open', act: 4, mark: 'scene', title: 'The open road', when: { kind: 'realm', min: 17 }, after: ['a4_ending'], if: [{ beat: 'a4_ending', choice: ['open'] }],
+    lines: [
+      tell('The road is open, all the way to the top, for everyone who comes after. Some of them will be cruel. More of them will be kind. All of them will be able to try.'),
+      tell('In the mortal world, the bottlenecks still hold, because they are part of how anyone grows. But they are only walls now. Nobody is listening on the other side of them.'),
+    ],
+  },
+  {
+    id: 'a4_end_throne', act: 4, mark: 'scene', title: 'The new sovereign', when: { kind: 'realm', min: 17 }, after: ['a4_ending'], if: [{ beat: 'a4_ending', choice: ['throne'] }],
+    lines: [
+      tell('The seal is yours now. You loosen it, a little, everywhere: the bottlenecks stay, but they are fair, and the lightning no longer tells anyone to kneel.'),
+      tell('Below, they will call you the Sovereign. Some of them will hate you for it. You sit on the too-large throne in your plain robes and listen to the road, and hope, every day, that you are still the one who climbed it.'),
+    ],
+  },
+  // The epilogue: a scene for each road taken.
+  {
+    id: 'ep_burnedVillage', act: 4, mark: 'scene', title: 'The well', when: { kind: 'realm', min: 17 }, afterAny: ['a4_end_open', 'a4_end_throne'], origin: 'burnedVillage',
+    lines: [tell('In the foothills, where a village was ash, there is a village again. Its well has a new stone rim, carved with your name, and a child who glows faintly is drawing water from it, and nobody is afraid.')],
+  },
+  {
+    id: 'ep_debt', act: 4, mark: 'scene', title: 'The ledger', when: { kind: 'realm', min: 17 }, afterAny: ['a4_end_open', 'a4_end_throne'], origin: 'debt',
+    lines: [tell('Your family keeps a small shop now, in a town with no debts in it that anybody remembers. On the wall, framed, is the first page of Steward Lu’s ledger, with your name on it under "useless".')],
+  },
+  {
+    id: 'ep_lostMaster', act: 4, mark: 'scene', title: 'The last letter', when: { kind: 'realm', min: 17 }, afterAny: ['a4_end_open', 'a4_end_throne'], origin: 'lostMaster',
+    lines: [tell('Master Song writes to you every week now, from a cave abode in the foothills, in letters that arrive. Most of them are about the weather and their students. One of them is only five words long: "I knew you would come."')],
+  },
+  {
+    id: 'ep_prophecy', act: 4, mark: 'scene', title: 'The crossroads', when: { kind: 'realm', min: 17 }, afterAny: ['a4_end_open', 'a4_end_throne'], origin: 'prophecy',
+    lines: [tell('At the foothill crossroads, Old Man Ji’s apprentice tells fortunes now, mostly wrong, and everyone loves her for it. When people ask about the one who broke the sky, she only says: "He was right, for once."')],
+  },
+  {
+    id: 'ep_dyingSibling', act: 4, mark: 'scene', title: 'Lan', when: { kind: 'realm', min: 17 }, afterAny: ['a4_end_open', 'a4_end_throne'], origin: 'dyingSibling',
+    lines: [tell('Lan cultivates now, slowly and stubbornly, with the small root the Court once tried to cull. Every time you visit, Lan says the same thing, and every time it is true: "Look at you. Look at us."')],
+  },
+  {
+    id: 'ep_stolenRoot', act: 4, mark: 'scene', title: 'The jars', when: { kind: 'realm', min: 17 }, afterAny: ['a4_end_open', 'a4_end_throne'], origin: 'stolenRoot',
+    lines: [tell('The stolen roots from Pale Hand Shen’s jars went home, one by one, to the villages written on their labels. Most of the children they were taken from are grown now. Some of them have started to climb.')],
+  },
+  {
+    id: 'ep_wuhen', act: 4, mark: 'scene', title: 'Xue Wuhen', when: { kind: 'realm', min: 17 }, afterAny: ['a4_end_open', 'a4_end_throne'], after: ['a4_wuhen'],
+    lines: [tell('Xue Wuhen rebuilt the Blood Moon Palace, without the room with no handle, and opened its doors to anyone with a root. He still collects grudges. He has not acted on one in years.')],
+  },
+  {
+    id: 'ep_wuhen_gone', act: 4, mark: 'scene', title: 'The orchard', when: { kind: 'realm', min: 17 }, afterAny: ['a4_end_open', 'a4_end_throne'],
+    if: [{ beat: 'a2_wuhen_fate', choice: ['strike'] }],
+    lines: [tell('The burned orchard in the valley grew back. Nobody planted it. There is one tree in the middle of it that never fruits, and you sometimes go and sit under it, and do not say why.')],
+  },
+  {
+    id: 'ep_lin', act: 4, mark: 'scene', title: 'Lin Tian', when: { kind: 'realm', min: 17 }, afterAny: ['a4_end_open', 'a4_end_throne'], if: [{ beat: 'a4_lin_choice', choice: ['spare'] }],
+    lines: [tell('Lin Tian scraped the mark off his own brow the day the seal fell, and came back down to the Martial Stage, and teaches there now. He is a hard teacher. He has never once called anybody a turnip.')],
+  },
+  {
+    id: 'ep_lin_gone', act: 4, mark: 'scene', title: 'First of our generation', when: { kind: 'realm', min: 17 }, afterAny: ['a4_end_open', 'a4_end_throne'], if: [{ beat: 'a4_lin_choice', choice: ['strike'] }],
+    lines: [tell('On the ranking stele at the Martial Stage, someone has carved a new line at the very top, above every other name: "Lin Tian, the Azure Prodigy. First of our generation." You did not carve it. You do not have it taken down.')],
+  },
+  {
+    id: 'ep_linglong', act: 4, mark: 'scene', title: 'Xiao Linglong', when: { kind: 'realm', min: 17 }, afterAny: ['a4_end_open', 'a4_end_throne'], if: [{ beat: 'a3_linglong_choice', choice: ['trust'] }],
+    lines: [tell('Xiao Linglong still sells secrets to everyone. But there is one name in her little book she will not sell, at any price, and when people ask why, she only fans herself and says: "Once."')],
+  },
+  {
+    id: 'ep_linglong_sold', act: 4, mark: 'scene', title: 'Xiao Linglong', when: { kind: 'realm', min: 17 }, afterAny: ['a4_end_open', 'a4_end_throne'], if: [{ beat: 'a3_linglong_choice', choice: ['deceive'] }],
+    lines: [tell('Xiao Linglong sends you a letter once a year, on the day you forced the Gate. It always says the same thing: "I knew. I sold it anyway. Fair is fair." You have never decided whether you believe her.')],
+  },
+  {
+    id: 'ep_fox', act: 4, mark: 'scene', title: 'The Pill Fox', when: { kind: 'realm', min: 17 }, afterAny: ['a4_end_open', 'a4_end_throne'], after: ['a4_letter'],
+    lines: [tell('Mo Qingyu’s pill shop is in the best street of the best town now, and her prices are outrageous, and on the counter, framed, is a letter in green wax that was delivered above the clouds and sent back down, marked: "Paid in full."')],
+  },
+  // A life born after the story's end: a new opening, and the world remembering what you did.
+  {
+    id: 'w_open', act: 0, mark: 'scene', title: 'The open road', when: { kind: 'start' }, world: 'open',
+    lines: [
+      tell('There are eighteen rungs on the ladder of cultivation, and every child who shows a spirit root is told the same thing: climb, and you will live longer than mountains.'),
+      tell('And now they are told the other thing too, because it is true again: somebody reached the top, once, and left the door open behind them. The old men in the teahouses argue about who. The older ones only smile.'),
+    ],
+  },
+  {
+    id: 'w_throne', act: 0, mark: 'scene', title: 'The sovereign’s world', when: { kind: 'start' }, world: 'throne',
+    lines: [
+      tell('There are eighteen rungs on the ladder of cultivation, and every child who shows a spirit root is told the same thing: climb, and you will live longer than mountains.'),
+      tell('They are told, too, that a sovereign sits on the throne above the clouds, a new one, who climbed from the bottom and loosened every lock on the way. Some say the sovereign is kind. Some say only that it is early yet.'),
+    ],
+  },
+  {
+    id: 'w_open_foundation', act: 0, mark: 'chronicle', title: 'An easy night', when: { kind: 'realm', min: 2 }, after: ['w_open'], world: 'open',
+    lines: [tell('A girl from the foothills broke through to Foundation Establishment in a single night, and nobody thought it strange any more.')],
+  },
+  {
+    id: 'w_open_lightning', act: 0, mark: 'chronicle', title: 'Quiet lightning', when: { kind: 'realm', min: 4 }, after: ['w_open'], world: 'open',
+    lines: [tell('Your tribulation came and went, and in all that lightning there was not a single voice. Only thunder, as there should be.')],
+  },
+  {
+    id: 'w_open_court', act: 0, mark: 'chronicle', title: 'No throne', when: { kind: 'realm', min: 9 }, after: ['w_open'], world: 'open',
+    lines: [tell('Above the clouds there is no throne any more. There is a long hall, open at both ends, where anyone may sit, and somebody has carved a broken ring over the door.')],
+  },
+  {
+    id: 'w_throne_walls', act: 0, mark: 'chronicle', title: 'A fair wall', when: { kind: 'realm', min: 2 }, after: ['w_throne'], world: 'throne',
+    lines: [tell('The bottlenecks feel different in this life: firm, but fair, like a door that knows your name.')],
+  },
+  {
+    id: 'w_throne_lightning', act: 0, mark: 'chronicle', title: 'A voice in the lightning', when: { kind: 'realm', min: 4 }, after: ['w_throne'], world: 'throne',
+    lines: [tell('In the middle of your tribulation, a voice you almost know speaks out of the lightning. It does not say kneel. It says: "Climb."')],
+  },
+  {
+    id: 'w_throne_court', act: 0, mark: 'chronicle', title: 'The empty throne', when: { kind: 'realm', min: 9 }, after: ['w_throne'], world: 'throne',
+    lines: [tell('Above the clouds, the sovereign’s throne stands empty more often than not. The sovereign, they say, prefers to walk the road.')],
+  },
+];
+
+export const STORY_BEATS: StoryBeat[] = [...PROLOGUE, ...ORIGIN_BEATS, ...ACT_ONE, ...ACT_TWO, ...ACT_THREE, ...ACT_FOUR];
 export const STORY_BEAT_BY_ID: Record<string, StoryBeat> = Object.fromEntries(STORY_BEATS.map((b) => [b.id, b]));
 
 /**
@@ -1032,7 +1450,18 @@ export const STORY_ORDER: string[] = [
   ...ORIGIN_BEATS.filter((b) => !b.id.endsWith('_1')).map((b) => b.id),
   ...ACT_TWO.map((b) => b.id),
   ...ACT_THREE.map((b) => b.id),
+  ...ACT_FOUR.map((b) => b.id),
 ];
+
+/**
+ * What a life born after the story's end carries: a small easing, never a shortcut. Leaving heaven
+ * open loosens every bottleneck a little; taking the throne makes the seal answer to you.
+ */
+export function worldSource(world: 'open' | 'throne' | null): { source: string; modifiers: { key: 'breakthroughChance' | 'cultivationPct'; value: number }[] } | null {
+  if (world === 'open') return { source: 'Heaven left open', modifiers: [{ key: 'breakthroughChance', value: 3 }] };
+  if (world === 'throne') return { source: 'Your own seal', modifiers: [{ key: 'cultivationPct', value: 5 }] };
+  return null;
+}
 
 export const MARK_NAMES: Record<StoryMark, string> = {
   scene: 'Chapter',

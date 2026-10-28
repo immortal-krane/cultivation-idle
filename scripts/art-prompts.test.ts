@@ -675,15 +675,21 @@ describe.skipIf(!RUN)('scene prompts', () => {
     for (const r of REGIONS) out.push(...piece(`art/battlegrounds/${r.id}.png`, battlegroundPrompt(r.id)));
     out.push(...part('PART 4 - MOMENTS, EARLIEST FIRST'));
     for (const o of moments) out.push(...piece(`art/moments/${o.id}.png`, momentPrompt(o)));
-    // The story: the opening and Act I, then Acts II and III, then each origin's thread (a player sees only one).
+    // The story: the opening and Act I, Acts II to IV, a new life after the end, then each origin's thread.
     out.push(...part('PART 5 - THE STORY: THE OPENING AND ACT I'));
-    for (const b of told.filter((x) => !x.origin && x.act < 2)) out.push(...piece(`art/story/${b.id}.png`, storyPrompt(b)));
+    for (const b of told.filter((x) => !x.origin && !x.world && x.act < 2)) out.push(...piece(`art/story/${b.id}.png`, storyPrompt(b)));
     // Act II, both roads: a player sees one road, but every scene on either is painted.
     out.push(...part('PART 5 - THE STORY: ACT II, THE SEVERED SKY'));
     for (const b of told.filter((x) => x.act === 2)) out.push(...piece(`art/story/${b.id}.png`, storyPrompt(b)));
     // Act III: the Gate refused (two ways) and the Gate knelt at, both painted.
     out.push(...part('PART 5 - THE STORY: ACT III, THE GATE'));
     for (const b of told.filter((x) => x.act === 3)) out.push(...piece(`art/story/${b.id}.png`, storyPrompt(b)));
+    // Act IV, both roads, the finale and the epilogue (an origin's own epilogue is with its origin).
+    out.push(...part('PART 5 - THE STORY: ACT IV, ABOVE THE CLOUDS, AND THE END'));
+    for (const b of told.filter((x) => x.act === 4 && !x.origin)) out.push(...piece(`art/story/${b.id}.png`, storyPrompt(b)));
+    // A life born after the story's end opens on one of these instead of the prologue.
+    out.push(...part('PART 5 - THE STORY: AFTER THE END, A NEW LIFE'));
+    for (const b of told.filter((x) => x.world)) out.push(...piece(`art/story/${b.id}.png`, storyPrompt(b)));
     for (const o of ORIGINS) {
       out.push(...part(`PART 5 - THE STORY: ${o.name.toUpperCase()}`));
       for (const b of told.filter((x) => x.origin === o.id)) out.push(...piece(`art/story/${b.id}.png`, storyPrompt(b)));

@@ -42,6 +42,12 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 66 -> 67: the story's end (Act IV), remembered across lives, and the world each life is born into.
+  66: (raw) => {
+    if (raw.legacy) raw.legacy.seal ??= null;
+    if (raw.story) raw.story.world ??= null;
+    return raw;
+  },
   // 65 -> 66: a set keeps your beasts and treasures too (Max4, Aprix). A set kept before then has
   // none, and changing into it leaves them as they are.
   65: (raw) => {

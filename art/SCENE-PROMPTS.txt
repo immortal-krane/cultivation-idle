@@ -27,7 +27,7 @@ Where each kind goes in the game:
 - The story (art/story/) fills the screen behind its words, one painting for each moment of it.
   Until one is painted, the painting of the land you are in stands in.
 
-There are 12 loading scenes, 16 meetings, 30 battlegrounds, 53 moments and 84 moments of the story.
+There are 12 loading scenes, 16 meetings, 30 battlegrounds, 53 moments and 132 moments of the story.
 
 
 
@@ -1439,6 +1439,363 @@ Paint one moment from it, the most striking: one picture, never a sequence or se
 
 
 ===============================================================================
+PART 5 - THE STORY: ACT IV, ABOVE THE CLOUDS, AND THE END
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_earth.png
+-------------------------------------------------------------------------------
+
+Earth Immortal. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Above the clouds it is beautiful, and orderly, and very quiet. Halls of white jade stand on islands of cloud, joined by bridges of light, and immortals walk them in silence with their hands in their sleeves. Every one of them has a small mark on the brow: nine rings, faintly glowing. They see that you have none, and look away, quickly, the way people look away from a fire.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_earth_court.png
+-------------------------------------------------------------------------------
+
+Earth Immortal. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/linTian.png and draw Lin Tian as in that portrait: the same face, hair, robes and colours.
+The moment: Above the clouds it is beautiful, and orderly, and very quiet. You are given robes of white silk, a bed in a long hall of other new immortals, and a post: Under-Warden of the Northern Archive, in the quarter of the Black Tortoise King. The mark on your brow itches when you think about why you knelt. You learn, quickly, to think about it only at night. In the next bed, Lin Tian sleeps like someone who has finally arrived.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_wen.png
+-------------------------------------------------------------------------------
+
+The Exiled Immortal. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: She finds you on a bridge of light at the edge of the Court: a tall woman in grey with no mark on her brow, only a scar where one was burned away. Wen Lixue: "Did you kneel? No. I can see you did not. I am Wen Lixue. They called me the Exiled Immortal, once, before they stopped calling me anything." Wen Lixue: "There are a few of us up here who would not kneel, or who knelt and have regretted it every day since. We call ourselves the Unbowed. We have waited a long time for someone who forced the Gate."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_wen_court.png
+-------------------------------------------------------------------------------
+
+The archivist. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: An old archivist in grey works the shelves beside you, with a scar on her brow where her mark should be and a cloth tied over it. On your tenth night she sits down across from you without a word. Wen Lixue: "Did you kneel? Yes, I watched you do it. And yet you read the archive at night like somebody looking for a door. I am Wen Lixue. The Court thinks I am a harmless old woman they broke a long time ago." Wen Lixue: "There are a few of us. The Unbowed. Most of us are outside. One on the inside would be worth more to us than a hundred at the gates."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_letter.png
+-------------------------------------------------------------------------------
+
+The Pill Fox’s letter. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/moQingyu.png and draw Mo Qingyu as in that portrait: the same face, hair, robes and colours.
+The moment: She asked whether you knelt. You remember the letter in green wax at the bottom of your pack, and hand it over. Wen Lixue breaks the seal, reads it, and laughs for the first time. "Teacher. This one is worth it. I sold them everything I knew, and they still came up. Look after them. Your student below, Mo Qingyu." Wen Lixue: "She was the best student I ever had, and the only one I sent back down. Somebody had to find you all and send you up."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_anchors.png
+-------------------------------------------------------------------------------
+
+Nine anchors. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/chengYuanzhi.png and draw Cheng Yuanzhi as in that portrait: the same face, hair, robes and colours.
+The moment: A letter from Cheng Yuanzhi reaches you by way of the Unbowed, folded very small, the diagrams drawn in a hand that was clearly shaking with excitement. "Nine. There are nine anchors, one at each of the immortal ranks, which is why nobody rises past their rank: they would have to break one. Each of the Four Heavenly Kings guards two. The ninth is not a place at all. It is a person. It is him."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_anchor_one.png
+-------------------------------------------------------------------------------
+
+The first anchor. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The first anchor is a pillar of black stone in the Black Tortoise King’s quarter, guarded by immortals who have never once had to draw their swords. They draw them now. It does not help them. The pillar cracks, top to bottom, with a sound you feel in your teeth. Far below, on the Ranking Stele in the mortal world, a hundred names move up a place at once, and nobody can say why.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_anchor_one_court.png
+-------------------------------------------------------------------------------
+
+The first anchor. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The first anchor is a pillar of black stone in the Black Tortoise King’s quarter, and the Under-Warden of the Northern Archive has a key to the room it stands in. Nobody has ever thought to wonder why. It takes you a month of nights, a little at a time, with Wen Lixue’s chisel. On the last night the pillar cracks, top to bottom, and you are back in your bed before the alarm. Far below, a hundred names on the Ranking Stele move up a place at once.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_tortoise.png
+-------------------------------------------------------------------------------
+
+The Black Tortoise King. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The Black Tortoise King does not come with soldiers. He comes alone, an old man heavier than a mountain, and sits down across from you as if he had all the time in the world, which he has. The Black Tortoise King: "I know it was you. I am patient, and I am not angry. I am only telling you to stop. The seal is the only reason the strong do not eat the weak up here. Break it, and you will learn what we were holding back."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_heaven.png
+-------------------------------------------------------------------------------
+
+Heaven Immortal. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The second anchor is the Black Tortoise King himself, or near enough: the seal is wound through his shell like a root through stone. You break it, and him with it. He falls slowly, the way mountains do. North is open. You can feel the wind come through the gap, cold and clean, the first wind that has blown through heaven in ten thousand years.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_kept.png
+-------------------------------------------------------------------------------
+
+The kept. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: In the cells beneath the Court there are people who ascended a long time ago and were never seen again. Teachers, parents, a sect master or two. They knelt, and then they asked a question, and they have been here ever since. An old prisoner: "I promised my student I would write. Did anyone ever tell them why I did not?" You do not know the student. You promise anyway. There are a great many promises like that down here, waiting to be kept.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_true.png
+-------------------------------------------------------------------------------
+
+True Immortal. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The White Tiger King does not send his soldiers either. He sends a message instead: one challenge, single combat, at noon, on the field before his hall. No tricks, and no friends. It is the hardest fight of your life, and the cleanest. At the end of it you have broken the third anchor, and he is on one knee, laughing, with blood in his teeth. The White Tiger King: "Good. Good! Nobody has fought me like that in an age. I will not stop you. But I will not get out of your way either. Come back for the fourth when you are ready, and we will do this again."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_lin_sent.png
+-------------------------------------------------------------------------------
+
+Lin Tian. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/linTian.png and draw Lin Tian as in that portrait: the same face, hair, robes and colours.
+The moment: They send Lin Tian to stop you. Of course they do: someone who came up from the same mortal world, who knew you when you were nobody. He stands in your way on a bridge of light, with the mark glowing on his brow and his sword drawn. Lin Tian: "I knelt. I got what I wanted. Everyone up here looks at me the way I always wanted to be looked at. So why, every time I hear your name, do I feel like the one on the turnip fields?"
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_lin_found.png
+-------------------------------------------------------------------------------
+
+Lin Tian. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/linTian.png and draw Lin Tian as in that portrait: the same face, hair, robes and colours.
+The moment: Lin Tian finds the chisel. It is the kind of bad luck you knew was coming: the bed beside yours, a loose board, a careless night. He is waiting for you in the archive with it in his hand, and his sword in the other. Lin Tian: "It was you. All of it. You knelt beside me, and you meant none of it. I thought, for once, we were the same. I was so glad."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_lin_choice.png
+-------------------------------------------------------------------------------
+
+The Azure Prodigy. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: It does not take long. He was always talented, and you were always the one who kept going. At the end of it his sword is across the floor and yours is at his throat, and he is looking up at you the way he looked at you on the Martial Stage, a lifetime ago.
+Paint the moment just before the choice is made, with nothing decided yet.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_golden.png
+-------------------------------------------------------------------------------
+
+Golden Immortal. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: You go back for the fourth anchor, as the White Tiger King asked. He is waiting on the same field at noon, and he fights even better than the first time, and it is still not enough. The White Tiger King: "Ha. Worth it." He falls laughing, and the fourth anchor falls with him. West is open.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_decree.png
+-------------------------------------------------------------------------------
+
+The decree. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: In the White Tiger King’s hall, in a casket nobody has opened in ten thousand years, there is a decree on yellowed silk in a hand you have never seen and somehow know. "On this day I close the road behind me. Let every bottleneck be a lock, every tribulation a key I hold, every heart a door I may look through. So that no one will ever do to me what I did to those before me." It is signed with nine rings, each through the next. The first seal. His.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_wuhen.png
+-------------------------------------------------------------------------------
+
+Xue Wuhen. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/xueWuhen.png and draw Xue Wuhen as in that portrait: the same face, hair, robes and colours.
+The moment: Xue Wuhen has come up. You do not ask how; with Xue Wuhen you never do. He finds you on a bridge of light as if he had always been there. Xue Wuhen: "The Unbowed are rising all over the Court. Servants walking off their posts. An archive burned. Somebody painted a broken ring on the Azure Dragon King’s door last night, and it was not me, though I wish it had been." Xue Wuhen: "They are not afraid of the Kings any more. They are afraid of you. I find I like that."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_lord.png
+-------------------------------------------------------------------------------
+
+Immortal Lord. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The Vermilion Bird King does not wait for you to come to her. She comes to you, and she comes burning: the whole southern sky goes up in red and gold flame, so that the mortal world below sees a second sunset at noon. You break the fifth anchor in the middle of that fire, with your robes alight and your hair singed off on one side. She screams, and the sky burns brighter, and does not go out.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_partner.png
+-------------------------------------------------------------------------------
+
+A quiet hour. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: In the middle of all of it, {partner} finds an hour when nobody is trying to kill you, and makes you sit down, and puts tea in your hands, and sits beside you without saying anything for a long while. {partner}: "Whatever happens at the end. I wanted you to know I would have walked this road with you even if it led nowhere. It happens that it leads somewhere. That is a bonus."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_king.png
+-------------------------------------------------------------------------------
+
+Immortal King. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The sixth anchor is in the heart of the Vermilion Bird King’s flame, and to reach it you have to walk into the fire. So you walk into the fire. When you come out the other side, the anchor is broken and the burning sky goes out all at once, like a candle pinched between two fingers. The Vermilion Bird King is gone with it. South is open.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_dragon.png
+-------------------------------------------------------------------------------
+
+The Azure Dragon King’s offer. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The Azure Dragon King receives you in his own hall, alone, coiled around a throne of blue jade, and pours the wine himself. The Azure Dragon King: "Six anchors. Three Kings. I have watched you, and I have decided not to be the fourth. There is a throne beside his. It has been empty for ten thousand years because nobody was worth putting in it. Take it." The Azure Dragon King: "Sit beside the Sovereign, and the seal stays, and you hold half of it. Or refuse, and I will have to try to stop you, and I am the strongest of the four."
+Paint the moment just before the choice is made, with nothing decided yet.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_emperor.png
+-------------------------------------------------------------------------------
+
+Immortal Emperor. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The Azure Dragon King is the strongest of the four, as he said. The fight goes on for three days, across the eastern sky, and the mortal world below has storms for a month afterwards. On the third day you break the seventh anchor, which was coiled in his heart, and he falls into the sea of cloud with a long, low sound, like a great bell slowly going quiet.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_emperor_seat.png
+-------------------------------------------------------------------------------
+
+Immortal Emperor. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The Azure Dragon King keeps his word. He takes the seventh anchor out of his own heart, a knot of blue light, and puts it in your hands, and goes back to his throne of jade to wait. It does not break. It is yours now. You can feel the seal through it, all of it, every lock in the world, and the terrible thing is how easy it would be to hold on.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_mirror.png
+-------------------------------------------------------------------------------
+
+The last heart demon. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The last heart demon comes to you wearing your own face, older, with nine rings glowing on its brow and a crown of white jade. The heart demon: "You think you are different from him. He thought he was different from the ones before him. He climbed to the top, and he looked back down the road, and he was afraid. You will be afraid too. You will close the road behind you. Everyone does." You listen to all of it. Then you answer it, and whatever you say, it is gone, and you are sitting alone in the dark with your heart going like a drum.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_venerate.png
+-------------------------------------------------------------------------------
+
+Immortal Venerate. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The eighth anchor stands at the gate of the Court itself, the last of the Kings’ charges, and it breaks almost gently, as if it had been waiting a long time for somebody to ask. The four quarters of heaven are open. The wind comes through from every side at once. Only the throne remains, and the one who sits on it.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_gates.png
+-------------------------------------------------------------------------------
+
+At the gates. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/suMeiyue.png and draw Su Meiyue as in that portrait: the same face, hair, robes and colours.
+Attach art/portraits/guYan.png and draw Gu Yan as in that portrait: the same face, hair, robes and colours.
+Attach art/portraits/jiangWanyin.png and draw Jiang Wanyin as in that portrait: the same face, hair, robes and colours.
+Attach art/portraits/chengYuanzhi.png and draw Cheng Yuanzhi as in that portrait: the same face, hair, robes and colours.
+The moment: They come. Wen Lixue and the Unbowed, servants who have scraped the marks off their brows. Su Meiyue with the journal. Cheng Yuanzhi with his diagrams. Gu Yan, who climbed the whole way on hard work alone, and Jiang Wanyin, who climbed it out of spite. Gu Yan: "We cannot go in with you. But we can stand here, so that whatever he says to you in there, you know there is a door behind you with everybody you love on the other side of it."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_sovereign.png
+-------------------------------------------------------------------------------
+
+The Heavenly Sovereign. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: He is not what you expected. A man of middle years in plain white, sitting on a throne that is far too big for him, with tired eyes. When he speaks, it is the voice from the lightning, very quiet now. The Heavenly Sovereign: "Ten thousand years. In ten thousand years nobody has been eaten by anybody stronger than they could bear. That is what the seal kept. Break it, and anyone may become a god. The cruel as well as the kind. You know that." The Heavenly Sovereign: "I was the first to the top. I looked back and saw the road full of people, and some of them were monsters. I closed it to keep them out. I was not wrong. I was only afraid."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_ninth.png
+-------------------------------------------------------------------------------
+
+The ninth anchor. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The battle is not long, and it is not like any fight you have had. He is the seal; every lock in the world is his, and he throws them at you one by one: every bottleneck you ever broke, every bolt of lightning, every heart demon, all at once. And you have broken all of them before. That is the thing he did not understand, sitting up here for ten thousand years. Everyone who climbs has. He falls, and the seal falls with him, all at once, like a net cut loose and drifting down over the whole of the world.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_ending.png
+-------------------------------------------------------------------------------
+
+Dao Ancestor. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Dao Ancestor. The top of the ladder, that nobody in ten thousand years has reached. There is no wall above you. There is nothing above you at all. The throne is empty. The road behind you is open, all the way down to a child in the foothills who has just felt qi for the first time. You could leave it that way. Or you could sit down, and hold it, and be kinder about it than he was.
+Paint the moment just before the choice is made, with nothing decided yet.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_end_open.png
+-------------------------------------------------------------------------------
+
+The open road. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The road is open, all the way to the top, for everyone who comes after. Some of them will be cruel. More of them will be kind. All of them will be able to try. In the mortal world, the bottlenecks still hold, because they are part of how anyone grows. But they are only walls now. Nobody is listening on the other side of them.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_end_throne.png
+-------------------------------------------------------------------------------
+
+The new sovereign. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The seal is yours now. You loosen it, a little, everywhere: the bottlenecks stay, but they are fair, and the lightning no longer tells anyone to kneel. Below, they will call you the Sovereign. Some of them will hate you for it. You sit on the too-large throne in your plain robes and listen to the road, and hope, every day, that you are still the one who climbed it.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/ep_wuhen.png
+-------------------------------------------------------------------------------
+
+Xue Wuhen. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/xueWuhen.png and draw Xue Wuhen as in that portrait: the same face, hair, robes and colours.
+The moment: Xue Wuhen rebuilt the Blood Moon Palace, without the room with no handle, and opened its doors to anyone with a root. He still collects grudges. He has not acted on one in years.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/ep_wuhen_gone.png
+-------------------------------------------------------------------------------
+
+The orchard. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The burned orchard in the valley grew back. Nobody planted it. There is one tree in the middle of it that never fruits, and you sometimes go and sit under it, and do not say why.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/ep_lin.png
+-------------------------------------------------------------------------------
+
+Lin Tian. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/linTian.png and draw Lin Tian as in that portrait: the same face, hair, robes and colours.
+The moment: Lin Tian scraped the mark off his own brow the day the seal fell, and came back down to the Martial Stage, and teaches there now. He is a hard teacher. He has never once called anybody a turnip.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/ep_lin_gone.png
+-------------------------------------------------------------------------------
+
+First of our generation. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/linTian.png and draw Lin Tian as in that portrait: the same face, hair, robes and colours.
+The moment: On the ranking stele at the Martial Stage, someone has carved a new line at the very top, above every other name: "Lin Tian, the Azure Prodigy. First of our generation." You did not carve it. You do not have it taken down.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/ep_linglong.png
+-------------------------------------------------------------------------------
+
+Xiao Linglong. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/xiaoLinglong.png and draw Xiao Linglong as in that portrait: the same face, hair, robes and colours.
+The moment: Xiao Linglong still sells secrets to everyone. But there is one name in her little book she will not sell, at any price, and when people ask why, she only fans herself and says: "Once."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/ep_linglong_sold.png
+-------------------------------------------------------------------------------
+
+Xiao Linglong. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/xiaoLinglong.png and draw Xiao Linglong as in that portrait: the same face, hair, robes and colours.
+The moment: Xiao Linglong sends you a letter once a year, on the day you forced the Gate. It always says the same thing: "I knew. I sold it anyway. Fair is fair." You have never decided whether you believe her.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/ep_fox.png
+-------------------------------------------------------------------------------
+
+The Pill Fox. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/moQingyu.png and draw Mo Qingyu as in that portrait: the same face, hair, robes and colours.
+The moment: Mo Qingyu’s pill shop is in the best street of the best town now, and her prices are outrageous, and on the counter, framed, is a letter in green wax that was delivered above the clouds and sent back down, marked: "Paid in full."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+
+===============================================================================
+PART 5 - THE STORY: AFTER THE END, A NEW LIFE
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/w_open.png
+-------------------------------------------------------------------------------
+
+The open road. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: There are eighteen rungs on the ladder of cultivation, and every child who shows a spirit root is told the same thing: climb, and you will live longer than mountains. And now they are told the other thing too, because it is true again: somebody reached the top, once, and left the door open behind them. The old men in the teahouses argue about who. The older ones only smile.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/w_throne.png
+-------------------------------------------------------------------------------
+
+The sovereign’s world. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: There are eighteen rungs on the ladder of cultivation, and every child who shows a spirit root is told the same thing: climb, and you will live longer than mountains. They are told, too, that a sovereign sits on the throne above the clouds, a new one, who climbed from the bottom and loosened every lock on the way. Some say the sovereign is kind. Some say only that it is early yet.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+
+===============================================================================
 PART 5 - THE STORY: THE BURNED VILLAGE
 ===============================================================================
 
@@ -1491,6 +1848,14 @@ Hei Yan, taken alive. Landscape, 1536x1024. It fills the whole screen, and the g
 The moment: The old farmer told you more than a hiding place. He told you about the goat track behind the camp, the one the guards never watch because nobody has ever come up it. You come up it. Hei Yan is asleep when you reach him, and awake a moment later with your blade at his throat. He is older than you imagined, and very calm. Hei Yan: "You want a name. I will give you one, since it will not help you. The orders came through Palace Master Xue Ming of the Blood Moon Palace, and he takes his from someone above the clouds. I never saw that one. Nobody does." He opens his hand to show you the mark burned into the palm: nine rings. Before he can close it, a needle no longer than a fingernail comes out of the dark and finds his throat. Whoever threw it is gone before you reach the tent flap. He did not choose your village. He was sent, and the ones who sent him tidy up after themselves.
 Paint one moment from it, the most striking: one picture, never a sequence or several panels.
 
+-------------------------------------------------------------------------------
+SAVE AS: art/story/ep_burnedVillage.png
+-------------------------------------------------------------------------------
+
+The well. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: In the foothills, where a village was ash, there is a village again. Its well has a new stone rim, carved with your name, and a child who glows faintly is drawing water from it, and nobody is afraid.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
 
 ===============================================================================
 PART 5 - THE STORY: THE DEBT
@@ -1535,6 +1900,14 @@ SAVE AS: art/story/debt_5b.png
 
 The servants’ door. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
 The moment: Your sibling knows the Palace from the inside: which kitchens never sleep, which gates the guards drink at, and the narrow servants’ door behind the ledger hall that was never meant to be a way in. You go in together. Your sibling walks ahead with their head down, the way they were taught, and nobody looks twice at one more servant. By dawn your parents are out, and Steward Lu’s ledger is under your arm. You read it on the road, all of you looking over your shoulders. Page after page of debts bought from families with gifted children, every one stamped at the foot with the same mark. Not the Palace’s crescent. Nine rings, each through the next. Your sibling: "They did not want us. They wanted you. We were the bait."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/ep_debt.png
+-------------------------------------------------------------------------------
+
+The ledger. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Your family keeps a small shop now, in a town with no debts in it that anybody remembers. On the wall, framed, is the first page of Steward Lu’s ledger, with your name on it under "useless".
 Paint one moment from it, the most striking: one picture, never a sequence or several panels.
 
 
@@ -1591,6 +1964,22 @@ Caught at the stele. Landscape, 1536x1024. It fills the whole screen, and the ga
 The moment: You let Elder Fang finish his work on the stele before you step out of the dark. A chisel is a hard thing to explain on a hillside at midnight. He does not try. "The Court asks us to watch for anyone whose master went up," he says, almost relieved. "Song taught you something they would rather nobody knew." He takes you to his rooms himself, opens a chest with a false bottom, and gives you the letters: dozens of them, in Song’s hand, all addressed to you, all opened and read and kept. On the back of every one, the same small stamp: nine rings. Elder Fang: "Go up, if you must. When you find Song, tell them I was sorry. I was only ever doing my duty." The last letter is only a year old. Song is alive, somewhere above the clouds, and still writing.
 Paint one moment from it, the most striking: one picture, never a sequence or several panels.
 
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a4_song.png
+-------------------------------------------------------------------------------
+
+Master Song. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: In a cell beneath the Court, behind a door that has not been opened in years, an old cultivator with ink on every sleeve looks up from a letter they are writing to you. Master Song: "You came. I knew you would, if anyone did. I wrote every year. Did any of them reach you?" You tell Song about Elder Fang, and the chest with the false bottom, and the letters. Song listens to all of it, and then takes your hand and says, "Then they reached you. Only late."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/ep_lostMaster.png
+-------------------------------------------------------------------------------
+
+The last letter. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Master Song writes to you every week now, from a cave abode in the foothills, in letters that arrive. Most of them are about the weather and their students. One of them is only five words long: "I knew you would come."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
 
 ===============================================================================
 PART 5 - THE STORY: THE PROPHECY
@@ -1635,6 +2024,14 @@ SAVE AS: art/story/prophecy_5b.png
 
 The hunter hunted. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
 The moment: With your fate hidden, Lady Mei loses you. For a season she searches the wrong villages, asks the wrong questions, and grows careless. So it is you who finds her, on the night of your breakthrough, in a roadside shrine where she sits waiting for news that is not coming. She is very good. You came first. Her mask cracks, and there is another under it, and another, and under the last one her own face, with nine rings tattooed in a circle around it. Lady Mei: "Hidden. Clever. Ji’s girl did that, I suppose. It was never personal, you know. Prophecies of sky-breakers are what the Court listens for. Somebody has to tidy up."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/ep_prophecy.png
+-------------------------------------------------------------------------------
+
+The crossroads. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: At the foothill crossroads, Old Man Ji’s apprentice tells fortunes now, mostly wrong, and everyone loves her for it. When people ask about the one who broke the sky, she only says: "He was right, for once."
 Paint one moment from it, the most striking: one picture, never a sequence or several panels.
 
 
@@ -1691,6 +2088,14 @@ Lan on the road. Landscape, 1536x1024. It fills the whole screen, and the game l
 The moment: The pills held. More than held: by spring Lan is out of bed and refusing to go back into it, and when you set out after Doctor Kuang, Lan comes too. It is Lan who knows him, three villages away under a new name, by the way he folds his hands. "He used to do that," Lan says quietly, "when he gave me the tonic." "Your sibling has a root too," Kuang tells you, as if that explains everything. "A small one. But the Court culls in pairs." On the lid of his medicine chest: nine rings. You leave with the antidote, and Lan leaves with a look back at Kuang that you hope never to have turned on you. Lan: "Look at you. You are actually doing it. Look at us."
 Paint one moment from it, the most striking: one picture, never a sequence or several panels.
 
+-------------------------------------------------------------------------------
+SAVE AS: art/story/ep_dyingSibling.png
+-------------------------------------------------------------------------------
+
+Lan. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Lan cultivates now, slowly and stubbornly, with the small root the Court once tried to cull. Every time you visit, Lan says the same thing, and every time it is true: "Look at you. Look at us."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
 
 ===============================================================================
 PART 5 - THE STORY: THE STOLEN ROOT
@@ -1745,4 +2150,12 @@ SAVE AS: art/story/stolenRoot_5b.png
 The trail of dust. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
 Attach art/portraits/baiShou.png and draw Bai Shou as in that portrait: the same face, hair, robes and colours.
 The moment: With the scar closed, nothing listens through it any more, and nothing leads you to him either. It is Bai Shou who finds the trail: a gu worm that eats only the dust of stolen roots, let loose in the market and crawling patiently south. It leads into the Myriad Venom Jungle, to a hut among shelves of sealed jars. Pale Hand Shen does not sense you coming. He looks up from his work, gentle and sad, and very surprised. When it is over you look at the jars. Inside each, a spirit root, faintly glowing, labelled with a child’s name and a village. Every lid is stamped with the same mark: nine rings. They were not for sale. They were a tithe, and somebody above the clouds was collecting it.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/ep_stolenRoot.png
+-------------------------------------------------------------------------------
+
+The jars. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The stolen roots from Pale Hand Shen’s jars went home, one by one, to the villages written on their labels. Most of the children they were taken from are grown now. Some of them have started to climb.
 Paint one moment from it, the most striking: one picture, never a sequence or several panels.

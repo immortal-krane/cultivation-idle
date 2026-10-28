@@ -2,6 +2,7 @@ import { LANDMARKS } from '../../data/explore';
 import { ITEMS } from '../../data/items';
 import { ORIGINS, STORY_BEAT_BY_ID, STORY_BEATS, STORY_ORDER, type OriginId, type StoryBeat, type StoryEffect, type StoryTrigger } from '../../data/story';
 import { SECT_BY_ID } from '../../data/sects';
+import { COMPANION_BY_ID } from '../../data/companions';
 import { randInt } from '../rng';
 import type { GameContext, GameState } from '../state';
 import { isAtBottleneck } from './cultivation';
@@ -50,6 +51,8 @@ export function triggered(state: GameState, t: StoryTrigger): boolean {
       return (s.skills[t.skill as keyof GameState['skills']]?.xp ?? 0) > 0;
     case 'heartDemon':
       return s.heartDemon.trials > 0;
+    case 'partner':
+      return !!s.companions.partner;
   }
 }
 
@@ -79,6 +82,9 @@ function waiting(state: GameState, b: StoryBeat): boolean {
   const st = state.story;
   if (st.seen.includes(b.id) || st.queue.includes(b.id)) return false;
   if (b.origin && b.origin !== st.origin) return false;
+  if (b.notOrigin && b.notOrigin === st.origin) return false;
+  // The sealed world's story, or the world after it: never both in one life.
+  if ((b.world ?? null) !== (st.world ?? null)) return false;
   if (b.after && !b.after.every((id) => st.seen.includes(id))) return false;
   if (b.afterAny && !b.afterAny.some((id) => st.seen.includes(id))) return false;
   // Either telling of the origin's beat: its first road (`_5`) or its other one (`_5b`).
@@ -127,10 +133,11 @@ export function currentBeat(state: GameState): StoryBeat | null {
   return id ? (STORY_BEAT_BY_ID[id] ?? null) : null;
 }
 
-/** Text with the cultivator's name and sect put in. */
+/** Text with the cultivator's name, sect and Dao companion put in. */
 export function fill(state: GameState, text: string): string {
   const sect = state.sect.id ? (SECT_BY_ID[state.sect.id]?.name ?? 'your sect') : 'your sect';
-  return text.replaceAll('{name}', state.player.name || 'you').replaceAll('{sect}', sect);
+  const partner = (state.companions.partner && COMPANION_BY_ID[state.companions.partner]?.name) || 'your Dao companion';
+  return text.replaceAll('{name}', state.player.name || 'you').replaceAll('{sect}', sect).replaceAll('{partner}', partner);
 }
 
 /** Why a choice cannot be made, or null. Only the spending ones can be refused. */
@@ -170,6 +177,8 @@ function applyEffect(g: GameContext, e: StoryEffect | undefined): void {
   if (e.luck) p.luck = Math.max(0, Math.min(100, p.luck + e.luck));
   if (e.daoHeart) p.daoHeart = Math.max(0, Math.min(100, p.daoHeart + e.daoHeart));
   if (e.stones) s.spiritStones = Math.max(0, s.spiritStones + e.stones);
+  // Kept in the legacy, so every life after this one is born into the world this one made.
+  if (e.seal) s.legacy.seal = e.seal;
   if (e.rootPurity) for (const el of p.root.elements) el.purity = Math.max(1, Math.min(100, el.purity + e.rootPurity));
   if (e.healingPills) {
     let left = e.healingPills;
@@ -198,7 +207,7 @@ export function seenBeats(state: GameState): StoryBeat[] {
  * chapters at once). They can still be read in the Codex.
  */
 export function storyForExistingSave(state: GameState): GameState['story'] {
-  const story: GameState['story'] = { origin: rollOrigin(state), seen: [], queue: [], choices: {} };
+  const story: GameState['story'] = { origin: rollOrigin(state), seen: [], queue: [], choices: {}, world: null };
   const probe = { ...state, story };
   for (const id of STORY_ORDER) {
     const b = STORY_BEAT_BY_ID[id];
