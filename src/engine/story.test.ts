@@ -230,11 +230,51 @@ describe('the story', () => {
     }
   });
 
-  it('a cultivator already past Act II when it was written is not handed it, and takes its first roads', () => {
+  it('a cultivator already past the story so far is not handed it, and takes its first roads', () => {
     const game = actTwo('tell');
-    expect(climb(game, 8, 0)).toEqual([]);
+    expect(climb(game, 9, 0)).toEqual([]);
     expect(choiceMade(game.state, 'a2_wuhen_choice')).toBe('sect');
     expect(choiceMade(game.state, 'a2_wuhen_fate')).toBe('spare');
+    expect(choiceMade(game.state, 'a3_gate_choice')).toBe('refuse');
+  });
+
+  /** Through Act II to the end of Act III, choosing as `choose` says. */
+  function throughActThree(told: 'tell' | 'keep', choose: Record<string, string>): string[] {
+    const game = actTwo(told);
+    // Stones enough for the Pill Fox's price, should a test choose to pay it.
+    game.state.spiritStones = 100_000;
+    const read: string[] = [];
+    for (const [realm, stage] of [[4, 3], [5, 3], [6, 3], [7, 3], [8, 3]]) read.push(...climb(game, realm, stage, choose));
+    return read;
+  }
+
+  it('at the Jade Gate, refusing forces it, told by what you did with Xiao Linglong', () => {
+    for (const [xiao, force] of [['trust', 'a3_force_trusted'], ['deceive', 'a3_force_deceived']] as const) {
+      const read = throughActThree('tell', { a3_linglong_choice: xiao, a3_gate_choice: 'refuse' });
+      expect(read, xiao).toEqual(expect.arrayContaining(['a3_integration', 'a3_lin_tian', 'a3_ascension', 'a3_gathering', 'a3_bargain', 'a3_gate_choice', force]));
+      expect(read.filter((id) => id.startsWith('a3_force') || id === 'a3_knelt'), xiao).toEqual([force]);
+    }
+  });
+
+  it('kneeling at the Gate takes the Court road', () => {
+    const read = throughActThree('tell', { a3_gate_choice: 'kneel' });
+    expect(read).toContain('a3_knelt');
+    expect(read.filter((id) => id.startsWith('a3_force'))).toEqual([]);
+  });
+
+  it('Xue Wuhen comes to the stair if he fought beside you or you spared him, and not if you killed him', () => {
+    const spy = throughActThree('tell', { a2_wuhen_choice: 'help' });
+    expect(spy).toContain('a3_wuhen_spy');
+    const spared = throughActThree('tell', { a2_wuhen_choice: 'sect', a2_wuhen_fate: 'spare' });
+    expect(spared).toContain('a3_wuhen_spared');
+    const struck = throughActThree('tell', { a2_wuhen_choice: 'sect', a2_wuhen_fate: 'strike' });
+    expect(struck.filter((id) => id.startsWith('a3_wuhen'))).toEqual([]);
+  });
+
+  it('the Pill Fox collects from whoever owes her, by either road', () => {
+    expect(throughActThree('keep', {})).toContain('a3_fox_favour');
+    expect(throughActThree('tell', { a2_fox_price: 'owe' })).toContain('a3_fox_favour');
+    expect(throughActThree('tell', { a2_fox_price: 'pay' })).not.toContain('a3_fox_favour');
   });
 
   it('a new life draws a new origin and starts from the prologue', () => {

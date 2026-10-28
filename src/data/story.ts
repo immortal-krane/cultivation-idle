@@ -75,7 +75,7 @@ export interface StoryLine {
 
 export interface StoryBeat {
   id: string;
-  act: 0 | 1 | 2;
+  act: 0 | 1 | 2 | 3;
   /** Only for cultivators of this origin. */
   origin?: OriginId;
   mark: StoryMark;
@@ -92,6 +92,8 @@ export interface StoryBeat {
    * here. The story branches by these (the owner, 2026-10-27: choices decide the next step).
    */
   if?: { beat: string; choice: string[] }[];
+  /** And at least one of these, for a beat reached by more than one road. */
+  ifAny?: { beat: string; choice: string[] }[];
   /**
    * For a choice: the road taken by somebody who was never asked, because they had already climbed
    * past it when it was written. Always the road the story first had.
@@ -842,7 +844,181 @@ const ACT_TWO: StoryBeat[] = [
   },
 ];
 
-export const STORY_BEATS: StoryBeat[] = [...PROLOGUE, ...ORIGIN_BEATS, ...ACT_ONE, ...ACT_TWO];
+// ── Act III: The Gate ─────────────────────────────────────────────
+//
+// Body Integration and Great Ascension (realms 7 and 8). The Jade Gate stands at the top of the
+// Cloudpiercer long stair (the owner, 2026-10-27), above the Keeper who stops the weak on the way.
+// Its warden offers every ascender the same bargain, and here the story splits for the rest of the
+// climb: refuse and force the Gate (told two ways by what you did with Xiao Linglong), or kneel and
+// go up as the Court's servant. Act II's choices decide whether Xue Wuhen stands with you, and what
+// you owe the Pill Fox comes due.
+
+const XIAO_TRUSTED = [{ beat: 'a3_linglong_choice', choice: ['trust'] }];
+const XIAO_DECEIVED = [{ beat: 'a3_linglong_choice', choice: ['deceive'] }];
+
+const ACT_THREE: StoryBeat[] = [
+  {
+    id: 'a3_integration', act: 3, mark: 'scene', title: 'Body Integration', when: { kind: 'realm', min: 7 }, after: ['a2_void'], before: 8,
+    lines: [
+      tell('Body and soul, which have lived side by side in you all this while like two travellers sharing a road, become one thing. Your soul is in your bones. Your bones are in your soul. When you raise your hand, all of you raises it.'),
+      tell('The voice of the seal has not spoken since the lightning. But it is quieter now in a different way, the way a room goes quiet when everyone in it has turned to look at the door. It is listening.'),
+    ],
+  },
+  {
+    id: 'a3_lin_tian', act: 3, mark: 'talk', title: 'The first of our generation', when: { kind: 'stage', realm: 7, stage: 1 }, after: ['a3_integration'], before: 8,
+    lines: [
+      tell('Lin Tian, the Azure Prodigy, has reached Great Ascension a full realm ahead of you, and has come down off his mountain to say so.'),
+      say('Lin Tian', 'I will be the first of our generation through the Jade Gate. I wanted you to hear it from me. You climbed further than I thought you would, turnip fields, and I find I would like you to watch.'),
+      say('Lin Tian', 'They say the Gate asks something of everyone who goes through. I do not care what. Whatever it is, I will pay it, and then I will be an immortal, and nobody will ever look at me the way they looked at you on that stage.'),
+    ],
+  },
+  {
+    id: 'a3_void_margin', act: 3, mark: 'place', title: 'The names at the edge', when: { kind: 'visited', region: 'voidMargin' }, after: ['a3_integration'], before: 9,
+    lines: [
+      tell('At the Void Margin, where the world stops and something else begins, there is a wall of black stone covered in names. Thousands of them, cut by thousands of hands, in scripts nobody has written for an age.'),
+      tell('Most are names of the dead, left by friends. But one stretch, low down and half worn away, is different. Each name has the same mark beside it: a single ring, broken. Under them, someone has cut: "They would not kneel."'),
+      tell('There are very few of them. None of the names is anyone you have heard of.'),
+    ],
+  },
+  {
+    // What you owe the Pill Fox comes due: a favour named in Act II, or the advice of Act I.
+    id: 'a3_fox_favour', act: 3, mark: 'talk', title: 'The Pill Fox collects', when: { kind: 'stage', realm: 7, stage: 2 }, after: ['a3_integration'], before: 8,
+    ifAny: [{ beat: 'a2_fox_price', choice: ['owe'] }, { beat: 'a1_who_to_tell', choice: ['keep'] }],
+    lines: [
+      tell('Mo Qingyu does not come herself. A boy brings you a letter sealed with green wax, and a note in her elegant hand.'),
+      say('Mo Qingyu', 'You owe me, and this is what I want. When you go up through the Jade Gate, if you go up, carry this letter with you, and give it to the first person above the clouds who asks you whether you knelt. Not before. Do not open it. I will know.'),
+      say('Mo Qingyu', 'Consider the debt paid, then, and consider this: everyone sells something, darling. I have only ever sold to the right side.'),
+    ],
+  },
+  {
+    id: 'a3_linglong', act: 3, mark: 'talk', title: 'The Scattering Fan', when: { kind: 'stage', realm: 7, stage: 3 }, after: ['a3_integration'], before: 8,
+    lines: [
+      tell('Xiao Linglong, the Scattering Fan, sits down at your table in a teahouse without being asked, opens her fan, and smiles at you over it.'),
+      say('Xiao Linglong', 'I have something you want. The Gatekeeper, Warden Jing, has a weakness: the Gate is his, and while he stands in it he cannot be moved, but step him off it and he is only a very strong old man. I can tell you how.'),
+      say('Xiao Linglong', 'And since you will find out anyway: I have also offered Warden Jing everything I know about you. He has not paid yet. You could outbid him. Or you could decide what I am going to hear.'),
+    ],
+  },
+  {
+    id: 'a3_linglong_choice', act: 3, mark: 'choice', title: 'Buying a mercenary', when: { kind: 'stage', realm: 7, stage: 3 }, after: ['a3_linglong'], default: 'trust', before: 8,
+    lines: [tell('She waits, fanning herself, perfectly patient. It occurs to you that she has done this many times, on both sides of many tables, and has never once been the one who lost.')],
+    choices: [
+      {
+        id: 'trust',
+        label: 'Trust her: pay her price and ask her to stand with you',
+        result: ['You pay, and she tells you, and then you ask her to come with you to the Gate. She laughs. Then she stops laughing.', '"Nobody has ever asked me to be on their side before," she says. "They only ever ask me to be on the other one." She closes her fan. "Fine. Once."'],
+      },
+      {
+        id: 'deceive',
+        label: 'Feed her a false plan to sell to Jing',
+        result: ['You let her draw it out of you a piece at a time: the day you will climb, the side you will come from, the friends you will bring. None of it is true.', 'She leaves smiling. You wonder, watching her go, whether she knew. With Xiao Linglong you suspect you will never be sure.'],
+      },
+    ],
+  },
+  {
+    id: 'a3_ascension', act: 3, mark: 'scene', title: 'Great Ascension', when: { kind: 'realm', min: 8 }, after: ['a3_linglong_choice'], before: 9,
+    lines: [
+      tell('Great Ascension. The last rung of the mortal ladder. Your body has begun, very slightly, to weigh less than it should, as if the world were letting go of you a finger at a time.'),
+      tell('At the top of the long stair on Cloudpiercer, above the Keeper who stops the weak, the Jade Gate is waiting. Everyone who has ever gone up went through it. You can feel it from here, the way you once felt the first wall: like a door.'),
+    ],
+  },
+  // Who comes with you to the foot of the stair.
+  {
+    id: 'a3_wuhen_spy', act: 3, mark: 'talk', title: 'Xue Wuhen', when: { kind: 'stage', realm: 8, stage: 1 }, after: ['a3_ascension'], before: 9,
+    if: [{ beat: 'a2_wuhen_choice', choice: ['help'] }],
+    lines: [
+      tell('Xue Wuhen is waiting at the foot of the Cloudpiercer stair, sitting on a rock with his blades across his knees as if he had been there for days. He probably has.'),
+      say('Xue Wuhen', 'I went into that room with you, and I burned it. I am not going to let you walk up to the thing that sent the white light by yourself.'),
+    ],
+  },
+  {
+    id: 'a3_wuhen_spared', act: 3, mark: 'talk', title: 'Xue Wuhen', when: { kind: 'stage', realm: 8, stage: 1 }, after: ['a3_ascension'], before: 9,
+    if: [{ beat: 'a2_wuhen_choice', choice: ['sect'] }, { beat: 'a2_wuhen_fate', choice: ['spare'] }],
+    lines: [
+      tell('Xue Wuhen is waiting at the foot of the Cloudpiercer stair, his blades across his knees. You have not seen him since the orchard.'),
+      say('Xue Wuhen', 'I said I would remember. I have decided what it meant, that you let me live. It meant I owe you a life, and I would rather pay it here than anywhere else.'),
+    ],
+  },
+  {
+    id: 'a3_gathering', act: 3, mark: 'scene', title: 'The foot of the stair', when: { kind: 'stage', realm: 8, stage: 2 }, after: ['a3_ascension'], before: 9,
+    lines: [
+      tell('They come, one by one, to the foot of the long stair. Gu Yan, steady as ever, who has trained every morning of his life to be here. Jiang Wanyin, with her saber. Su Meiyue, with the journal in oilcloth against her chest.'),
+      say('Gu Yan', 'We are not going through the Gate. We are not ready, and it would not let us. But we can hold the stair while you do whatever you are going to do at the top of it.'),
+      say('Jiang Wanyin', 'And if what you are going to do is kneel, I will come up there and beat it out of you myself. I said so years ago. I meant it.'),
+    ],
+  },
+  {
+    id: 'a3_bargain', act: 3, mark: 'talk', title: 'Warden Jing’s bargain', when: { kind: 'stage', realm: 8, stage: 3 }, after: ['a3_gathering'], before: 9,
+    lines: [
+      tell('The Keeper of the Long Stair steps aside for you without a word. At the top, in an arch of green jade that hums like a struck bell, stands an old man in clean white robes with his hands folded in his sleeves: Warden Jing, Keeper of the Jade Gate.'),
+      tell('Lin Tian is ahead of you. You watch him stop before the warden, and kneel, and swear. Warden Jing touches his brow, and a small mark glows there, nine rings, and the Gate opens for him like a curtain. He does not look back.'),
+      say('Warden Jing', 'Kneel to the Sovereign, and swear never to rise past the rank he gives you, and you may pass. It is a small thing. Everyone above the clouds has done it. Nobody you will meet up there will think less of you.'),
+    ],
+  },
+  {
+    id: 'a3_gate_choice', act: 3, mark: 'choice', title: 'The Jade Gate', when: { kind: 'stage', realm: 8, stage: 3 }, after: ['a3_bargain'], default: 'refuse', before: 9,
+    lines: [
+      tell('Behind you, far down the stair, your friends are waiting to see what you do. Ahead of you the Gate hums. Everyone who has ever gone up went through it this way.'),
+      tell('You could kneel, and go up, and pick the lock from the inside where nobody would think to look. Or you could refuse, here, in front of everyone, and find out whether a door that has never been forced can be.'),
+    ],
+    choices: [
+      {
+        id: 'refuse',
+        label: 'Refuse',
+        result: ['"No," you say.', 'Warden Jing looks at you for a long moment. Then he takes his hands out of his sleeves, and they are not an old man’s hands at all.'],
+      },
+      {
+        id: 'kneel',
+        label: 'Kneel, and go up as one of them',
+        effect: { daoHeart: -10 },
+        result: ['You kneel. The jade is cold through your robes. You say the words, and they taste of nothing.', 'Far below, someone shouts your name. You do not turn round.'],
+      },
+    ],
+  },
+  // Refused: forcing the Gate, two ways.
+  {
+    id: 'a3_force_trusted', act: 3, mark: 'scene', title: 'Forcing the Gate', when: { kind: 'stage', realm: 8, stage: 3 }, after: ['a3_gate_choice'], before: 9,
+    if: [{ beat: 'a3_gate_choice', choice: ['refuse'] }, ...XIAO_TRUSTED],
+    lines: [
+      tell('While he stands in his Gate, Warden Jing cannot be moved. You learn that in the first ten breaths, and it very nearly kills you.'),
+      tell('Then a fan opens behind him with a sound like a blade, and Xiao Linglong, who climbed the cliff instead of the stair, does the one thing she told you about: she steps on the hem of his robe. For half a heartbeat, the Warden of the Jade Gate is standing a finger’s width off his threshold.'),
+      tell('Half a heartbeat is enough. Far below, your friends are holding the stair against the Keeper and his men, and you can hear Jiang Wanyin laughing. Jing falls, and the Gate shudders, and opens for someone who did not kneel, for the first time in ten thousand years.'),
+      say('Xiao Linglong', 'Once, I said. Do not make a habit of asking.'),
+    ],
+  },
+  {
+    id: 'a3_force_deceived', act: 3, mark: 'scene', title: 'Forcing the Gate', when: { kind: 'stage', realm: 8, stage: 3 }, after: ['a3_gate_choice'], before: 9,
+    if: [{ beat: 'a3_gate_choice', choice: ['refuse'] }, ...XIAO_DECEIVED],
+    lines: [
+      tell('Warden Jing bought Xiao Linglong’s plan, and it shows: his men are waiting on the wrong cliff, for a day that has already passed, for friends who are holding the stair below instead.'),
+      tell('That leaves the warden alone in his Gate, and while he stands in it he cannot be moved. So you do not try. You fight him until he forgets where his feet are, and steps forward to finish you, off his threshold and onto the stair.'),
+      tell('He is only a very strong old man after that. He falls, and the Gate shudders, and opens for someone who did not kneel, for the first time in ten thousand years.'),
+      tell('Somewhere on the wrong cliff, you would swear you hear a woman laughing behind a fan.'),
+    ],
+  },
+  // Knelt: the Court road begins.
+  {
+    id: 'a3_knelt', act: 3, mark: 'scene', title: 'Through the Gate', when: { kind: 'stage', realm: 8, stage: 3 }, after: ['a3_gate_choice'], before: 9,
+    if: [{ beat: 'a3_gate_choice', choice: ['kneel'] }],
+    lines: [
+      tell('Warden Jing touches your brow, and something cold settles under the skin there and stays. Nine rings, glowing faintly, the same mark you have carried in your pack since you were young.'),
+      tell('The Gate opens like a curtain. On the other side, Lin Tian is waiting. He sees the mark on your brow, and something in his face that has been clenched for years lets go.'),
+      say('Lin Tian', 'So you knelt too. Good. I was afraid I was the only one who would.'),
+      tell('You do not tell him why you knelt. A lock can be picked from the inside. But only by someone who is already in.'),
+    ],
+  },
+  {
+    id: 'a3_heard_refused', act: 3, mark: 'chronicle', title: 'Heaven hears', when: { kind: 'stage', realm: 8, stage: 3 }, after: ['a3_gate_choice'], before: 9,
+    if: [{ beat: 'a3_gate_choice', choice: ['refuse'] }],
+    lines: [tell('Above the clouds, the Immortal Court hears that a mortal has refused the Gate, and forced it.')],
+  },
+  {
+    id: 'a3_heard_knelt', act: 3, mark: 'chronicle', title: 'Heaven hears', when: { kind: 'stage', realm: 8, stage: 3 }, after: ['a3_gate_choice'], before: 9,
+    if: [{ beat: 'a3_gate_choice', choice: ['kneel'] }],
+    lines: [tell('Above the clouds, the Immortal Court records a new servant. Far below, on the Cloudpiercer stair, your friends go home without a word.')],
+  },
+];
+
+export const STORY_BEATS: StoryBeat[] = [...PROLOGUE, ...ORIGIN_BEATS, ...ACT_ONE, ...ACT_TWO, ...ACT_THREE];
 export const STORY_BEAT_BY_ID: Record<string, StoryBeat> = Object.fromEntries(STORY_BEATS.map((b) => [b.id, b]));
 
 /**
@@ -855,6 +1031,7 @@ export const STORY_ORDER: string[] = [
   ...ACT_ONE.map((b) => b.id),
   ...ORIGIN_BEATS.filter((b) => !b.id.endsWith('_1')).map((b) => b.id),
   ...ACT_TWO.map((b) => b.id),
+  ...ACT_THREE.map((b) => b.id),
 ];
 
 export const MARK_NAMES: Record<StoryMark, string> = {

@@ -27,7 +27,7 @@ Where each kind goes in the game:
 - The story (art/story/) fills the screen behind its words, one painting for each moment of it.
   Until one is painted, the painting of the land you are in stands in.
 
-There are 12 loading scenes, 16 meetings, 30 battlegrounds, 53 moments and 69 moments of the story.
+There are 12 loading scenes, 16 meetings, 30 battlegrounds, 53 moments and 84 moments of the story.
 
 
 
@@ -1295,6 +1295,146 @@ SAVE AS: art/story/a2_void.png
 
 Void Refinement. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
 The moment: You refine the void: the nothing between things, that the old masters say is where all things come from. For a month you sit in it, and learn how much of you is made of it. On the last night you look up, and for the first time you can see past the clouds. Far above them, so faint it might be a trick of the light, there is a city. Towers of white jade, and a palace, and on the palace a throne. It is a long way up. It is not as far as it was.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+
+===============================================================================
+PART 5 - THE STORY: ACT III, THE GATE
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a3_integration.png
+-------------------------------------------------------------------------------
+
+Body Integration. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Body and soul, which have lived side by side in you all this while like two travellers sharing a road, become one thing. Your soul is in your bones. Your bones are in your soul. When you raise your hand, all of you raises it. The voice of the seal has not spoken since the lightning. But it is quieter now in a different way, the way a room goes quiet when everyone in it has turned to look at the door. It is listening.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a3_lin_tian.png
+-------------------------------------------------------------------------------
+
+The first of our generation. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/linTian.png and draw Lin Tian as in that portrait: the same face, hair, robes and colours.
+The moment: Lin Tian, the Azure Prodigy, has reached Great Ascension a full realm ahead of you, and has come down off his mountain to say so. Lin Tian: "I will be the first of our generation through the Jade Gate. I wanted you to hear it from me. You climbed further than I thought you would, turnip fields, and I find I would like you to watch." Lin Tian: "They say the Gate asks something of everyone who goes through. I do not care what. Whatever it is, I will pay it, and then I will be an immortal, and nobody will ever look at me the way they looked at you on that stage."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a3_void_margin.png
+-------------------------------------------------------------------------------
+
+The names at the edge. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: At the Void Margin, where the world stops and something else begins, there is a wall of black stone covered in names. Thousands of them, cut by thousands of hands, in scripts nobody has written for an age. Most are names of the dead, left by friends. But one stretch, low down and half worn away, is different. Each name has the same mark beside it: a single ring, broken. Under them, someone has cut: "They would not kneel." There are very few of them. None of the names is anyone you have heard of.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a3_fox_favour.png
+-------------------------------------------------------------------------------
+
+The Pill Fox collects. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/moQingyu.png and draw Mo Qingyu as in that portrait: the same face, hair, robes and colours.
+The moment: Mo Qingyu does not come herself. A boy brings you a letter sealed with green wax, and a note in her elegant hand. Mo Qingyu: "You owe me, and this is what I want. When you go up through the Jade Gate, if you go up, carry this letter with you, and give it to the first person above the clouds who asks you whether you knelt. Not before. Do not open it. I will know." Mo Qingyu: "Consider the debt paid, then, and consider this: everyone sells something, darling. I have only ever sold to the right side."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a3_linglong.png
+-------------------------------------------------------------------------------
+
+The Scattering Fan. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/xiaoLinglong.png and draw Xiao Linglong as in that portrait: the same face, hair, robes and colours.
+The moment: Xiao Linglong, the Scattering Fan, sits down at your table in a teahouse without being asked, opens her fan, and smiles at you over it. Xiao Linglong: "I have something you want. The Gatekeeper, Warden Jing, has a weakness: the Gate is his, and while he stands in it he cannot be moved, but step him off it and he is only a very strong old man. I can tell you how." Xiao Linglong: "And since you will find out anyway: I have also offered Warden Jing everything I know about you. He has not paid yet. You could outbid him. Or you could decide what I am going to hear."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a3_linglong_choice.png
+-------------------------------------------------------------------------------
+
+Buying a mercenary. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: She waits, fanning herself, perfectly patient. It occurs to you that she has done this many times, on both sides of many tables, and has never once been the one who lost.
+Paint the moment just before the choice is made, with nothing decided yet.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a3_ascension.png
+-------------------------------------------------------------------------------
+
+Great Ascension. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Great Ascension. The last rung of the mortal ladder. Your body has begun, very slightly, to weigh less than it should, as if the world were letting go of you a finger at a time. At the top of the long stair on Cloudpiercer, above the Keeper who stops the weak, the Jade Gate is waiting. Everyone who has ever gone up went through it. You can feel it from here, the way you once felt the first wall: like a door.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a3_wuhen_spy.png
+-------------------------------------------------------------------------------
+
+Xue Wuhen. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/xueWuhen.png and draw Xue Wuhen as in that portrait: the same face, hair, robes and colours.
+The moment: Xue Wuhen is waiting at the foot of the Cloudpiercer stair, sitting on a rock with his blades across his knees as if he had been there for days. He probably has. Xue Wuhen: "I went into that room with you, and I burned it. I am not going to let you walk up to the thing that sent the white light by yourself."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a3_wuhen_spared.png
+-------------------------------------------------------------------------------
+
+Xue Wuhen. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/xueWuhen.png and draw Xue Wuhen as in that portrait: the same face, hair, robes and colours.
+The moment: Xue Wuhen is waiting at the foot of the Cloudpiercer stair, his blades across his knees. You have not seen him since the orchard. Xue Wuhen: "I said I would remember. I have decided what it meant, that you let me live. It meant I owe you a life, and I would rather pay it here than anywhere else."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a3_gathering.png
+-------------------------------------------------------------------------------
+
+The foot of the stair. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/suMeiyue.png and draw Su Meiyue as in that portrait: the same face, hair, robes and colours.
+Attach art/portraits/guYan.png and draw Gu Yan as in that portrait: the same face, hair, robes and colours.
+Attach art/portraits/jiangWanyin.png and draw Jiang Wanyin as in that portrait: the same face, hair, robes and colours.
+The moment: They come, one by one, to the foot of the long stair. Gu Yan, steady as ever, who has trained every morning of his life to be here. Jiang Wanyin, with her saber. Su Meiyue, with the journal in oilcloth against her chest. Gu Yan: "We are not going through the Gate. We are not ready, and it would not let us. But we can hold the stair while you do whatever you are going to do at the top of it." Jiang Wanyin: "And if what you are going to do is kneel, I will come up there and beat it out of you myself. I said so years ago. I meant it."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a3_bargain.png
+-------------------------------------------------------------------------------
+
+Warden Jing’s bargain. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/linTian.png and draw Lin Tian as in that portrait: the same face, hair, robes and colours.
+The moment: The Keeper of the Long Stair steps aside for you without a word. At the top, in an arch of green jade that hums like a struck bell, stands an old man in clean white robes with his hands folded in his sleeves: Warden Jing, Keeper of the Jade Gate. Lin Tian is ahead of you. You watch him stop before the warden, and kneel, and swear. Warden Jing touches his brow, and a small mark glows there, nine rings, and the Gate opens for him like a curtain. He does not look back. Warden Jing: "Kneel to the Sovereign, and swear never to rise past the rank he gives you, and you may pass. It is a small thing. Everyone above the clouds has done it. Nobody you will meet up there will think less of you."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a3_gate_choice.png
+-------------------------------------------------------------------------------
+
+The Jade Gate. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Behind you, far down the stair, your friends are waiting to see what you do. Ahead of you the Gate hums. Everyone who has ever gone up went through it this way. You could kneel, and go up, and pick the lock from the inside where nobody would think to look. Or you could refuse, here, in front of everyone, and find out whether a door that has never been forced can be.
+Paint the moment just before the choice is made, with nothing decided yet.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a3_force_trusted.png
+-------------------------------------------------------------------------------
+
+Forcing the Gate. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/jiangWanyin.png and draw Jiang Wanyin as in that portrait: the same face, hair, robes and colours.
+Attach art/portraits/xiaoLinglong.png and draw Xiao Linglong as in that portrait: the same face, hair, robes and colours.
+The moment: While he stands in his Gate, Warden Jing cannot be moved. You learn that in the first ten breaths, and it very nearly kills you. Then a fan opens behind him with a sound like a blade, and Xiao Linglong, who climbed the cliff instead of the stair, does the one thing she told you about: she steps on the hem of his robe. For half a heartbeat, the Warden of the Jade Gate is standing a finger’s width off his threshold. Half a heartbeat is enough. Far below, your friends are holding the stair against the Keeper and his men, and you can hear Jiang Wanyin laughing. Jing falls, and the Gate shudders, and opens for someone who did not kneel, for the first time in ten thousand years. Xiao Linglong: "Once, I said. Do not make a habit of asking."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a3_force_deceived.png
+-------------------------------------------------------------------------------
+
+Forcing the Gate. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/xiaoLinglong.png and draw Xiao Linglong as in that portrait: the same face, hair, robes and colours.
+The moment: Warden Jing bought Xiao Linglong’s plan, and it shows: his men are waiting on the wrong cliff, for a day that has already passed, for friends who are holding the stair below instead. That leaves the warden alone in his Gate, and while he stands in it he cannot be moved. So you do not try. You fight him until he forgets where his feet are, and steps forward to finish you, off his threshold and onto the stair. He is only a very strong old man after that. He falls, and the Gate shudders, and opens for someone who did not kneel, for the first time in ten thousand years. Somewhere on the wrong cliff, you would swear you hear a woman laughing behind a fan.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a3_knelt.png
+-------------------------------------------------------------------------------
+
+Through the Gate. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/linTian.png and draw Lin Tian as in that portrait: the same face, hair, robes and colours.
+The moment: Warden Jing touches your brow, and something cold settles under the skin there and stays. Nine rings, glowing faintly, the same mark you have carried in your pack since you were young. The Gate opens like a curtain. On the other side, Lin Tian is waiting. He sees the mark on your brow, and something in his face that has been clenched for years lets go. Lin Tian: "So you knelt too. Good. I was afraid I was the only one who would." You do not tell him why you knelt. A lock can be picked from the inside. But only by someone who is already in.
 Paint one moment from it, the most striking: one picture, never a sequence or several panels.
 
 

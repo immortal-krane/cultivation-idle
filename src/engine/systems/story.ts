@@ -67,10 +67,11 @@ export function choiceMade(state: GameState, beatId: string): string | null {
 
 /** Whether a beat lies on the road this cultivator's choices have taken. */
 export function onRoad(state: GameState, b: StoryBeat): boolean {
-  return (b.if ?? []).every((c) => {
+  const holds = (c: { beat: string; choice: string[] }) => {
     const made = choiceMade(state, c.beat);
     return made !== null && c.choice.includes(made);
-  });
+  };
+  return (b.if ?? []).every(holds) && (!b.ifAny?.length || b.ifAny.some(holds));
 }
 
 /** Whether a beat could come to this cultivator at all, its moment aside. */
