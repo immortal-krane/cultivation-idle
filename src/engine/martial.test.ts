@@ -10,10 +10,11 @@ import { createInitialState } from './state';
 import { serialize, upgradeRaw } from './save';
 import { climbImprints, lifeImprintBreakdown, REPEAT_CLIMB_SHARE } from './systems/legacy';
 import { duelPower, matchupNotes, matchupPower, monsterPower } from './systems/power';
-import { duelOdds, playerDuelStats, rivalStats } from './systems/rivals';
+import { duelOdds, duelOddsAgainst, playerDuelStats, playerProgress, rivalProgress, rivalStats } from './systems/rivals';
+import { gearUp, newSimGame } from './balance/sim';
 import { giftCheck, giftOnStage, giveGift, isPeaceOffering, RIVAL_GIFT_RELATION, RIVAL_LOVED_GIFT_RELATION } from './systems/companions';
 import { addItem } from './systems/inventory';
-import { challenge, duelBlocker, FRIENDLY_BOUT_RELATION, playerRank, rivalPurse, steleOrder, tickStele, wagerAgainst } from './systems/stele';
+import { CHALLENGER_REACH, challenge, duelBlocker, FRIENDLY_BOUT_RELATION, playerRank, rivalPurse, steleOrder, tickStele, wagerAgainst } from './systems/stele';
 
 // The Martial Stage, fixed (docs/SPEC.md, "The Martial Stage, fixed"): the stele moves by duels,
 // every fight has limits, and strength is a number you can read.
@@ -37,6 +38,8 @@ function newGame(): Game {
 /** Make the player overwhelmingly strong, so a duel is decided. */
 function titan(g: Game) {
   g.state.player.realm = 9;
+  // Rivals keep within a realm of you now, armed as rivals: a titan has to hit like one too.
+  g.state.buffs.push({ id: 'titan', name: 'Titan', kind: 'state', remainingSec: 1e12, modifiers: [{ key: 'attackPct', value: 100000 }, { key: 'maxHpPct', value: 100000 }] });
   g.invalidate();
   g.state.player.hp = 1e18;
 }
@@ -268,5 +271,37 @@ describe('what a life can carry into the next', () => {
     raw.legacy.imprints -= raw.legacy.ending.imprints;
     raw.version = 25;
     expect(upgradeRaw(raw).legacy.imprints).toBe(g.state.legacy.imprints);
+  });
+});
+
+describe('rivals worth the name (rockinroll39, inirlan)', () => {
+  it('a prepared cultivator and an average rival of the same rank are a real contest, not a walkover', () => {
+    for (const realm of [4, 6, 8, 10, 14]) {
+      const g = newSimGame(7);
+      g.state.player.realm = realm;
+      g.state.player.stage = REALMS[realm].stageNames.length - 1;
+      gearUp(g, realm);
+      // Mo Qingyu: middling talent (1.1), the plain middle of the slab.
+      const them = rivalStats(g.state, RIVAL_BY_ID.moQingyu);
+      const odds = duelOddsAgainst(g, 'moQingyu', them, 120);
+      expect(odds, `realm ${realm}`).toBeGreaterThan(0.15);
+      expect(odds, `realm ${realm}`).toBeLessThan(0.97);
+    }
+  });
+
+  it('nobody far below you comes up the hill to challenge you', () => {
+    const g = newGame();
+    titan(g);
+    g.state.stele.order = [...steleOrder(g.state, g).filter((x) => x !== 'you')];
+    g.state.stele.order.unshift('you');
+    // Break the far-behind ones away from you by hand: everybody more than a realm below.
+    for (const r of RIVALS) g.state.rivals[r.id].setback = 0.5;
+    for (let i = 0; i < 40; i++) {
+      g.state.stele.pending = null;
+      g.state.time.worldSec += DAY_REAL_SEC * 10;
+      tickStele(g);
+      const p = g.state.stele.pending as { rivalId: string } | null;
+      if (p) expect(rivalProgress(g.state, RIVAL_BY_ID[p.rivalId])).toBeGreaterThanOrEqual(playerProgress(g.state) - CHALLENGER_REACH);
+    }
   });
 });

@@ -297,6 +297,9 @@ function rivalsDuel(ctx: GameContext): void {
   }
 }
 
+/** How far below you, in realms, a rival may stand and still come to challenge you. */
+export const CHALLENGER_REACH = 1;
+
 /**
  * Every ten days: the rivals fight among themselves, and somebody below you may come to take your
  * place. Runs on the calendar, so a rank you earned and then ignored still has to be held.
@@ -326,8 +329,12 @@ export function tickStele(ctx: GameContext): void {
   const rank = order.indexOf('you') + 1;
   if (!chance(s.rng, challengeChance(rank, order.length))) return;
 
-  // Somebody standing below you, and fit to fight, comes up the hill.
-  const below = order.slice(rank).filter((id) => (s.rivals[id]?.brokenUntilDay ?? -1) <= today);
+  // Somebody standing below you, and fit to fight, comes up the hill: mended, and within a realm of
+  // you. A Grade 5 cutting a life-and-death challenge to a Grade 9 was a joke nobody laughed at
+  // (inirlan), and lost them their place for a fight they could never win.
+  const below = order
+    .slice(rank)
+    .filter((id) => (s.rivals[id]?.brokenUntilDay ?? -1) <= today && RIVAL_BY_ID[id] && rivalProgress(s, RIVAL_BY_ID[id]) >= playerProgress(s) - CHALLENGER_REACH);
   if (!below.length) return;
   const pick = below[randInt(s.rng, 0, below.length - 1)];
   const wantsStones = nextFloat(s.rng) >= 0.25;

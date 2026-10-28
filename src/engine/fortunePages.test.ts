@@ -92,6 +92,18 @@ describe('encounters for every realm', () => {
     expect(g.state.opportunities.inbox.map((x) => x.id)).toContain('spearAtThePass');
   });
 
+  it('insight into a Dao not yet open goes to your best open one, and says so (Mostnongenericname)', () => {
+    // Great Ascension: Heavenly Tribulation, a cosmological Dao, does not open until Earth Immortal.
+    const g = game(8);
+    g.state.daos.tribulation.percent = 0;
+    g.state.player.daoHeart = 100;
+    g.state.opportunities.inbox.push({ uid: 900, id: 'failedAscender', foundAt: 0, realm: 8 });
+    const r = resolveOpportunity(g, 900, 'listen')!;
+    expect(g.state.daos.tribulation.percent).toBe(0);
+    expect(r.gained.join(' ')).not.toMatch(/Heavenly Tribulation/);
+    expect(r.gained.join(' ')).toMatch(/insight \(Dao of/);
+  });
+
   it('never draws a follow-up at random', () => {
     const g = game(17);
     for (let i = 0; i < 300; i++) {

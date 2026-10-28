@@ -4,7 +4,7 @@ import { geniusEdge } from '../../data/cast';
 import { PACE_REF_MULT, PACE_REF_ROOT, REALMS, stageRequirement } from '../../data/realms';
 import { DEPTH_PER_ROOT_PCT, giftShare, ROOT_COUNT, rootPace } from '../../data/roots';
 import { DAY_REAL_SEC } from '../../data/time';
-import { RIVAL_BY_ID, RIVAL_GEAR_MULT, RIVAL_HEAD_START_DAYS, RIVAL_VARIANCE, RIVALS, type RivalDef } from '../../data/rivals';
+import { RIVAL_BY_ID, RIVAL_EDGE, RIVAL_GEAR_MULT, RIVAL_HEAD_START_DAYS, RIVAL_VARIANCE, rivalLag, RIVALS, type RivalDef } from '../../data/rivals';
 import type { BaseElement, DamageType, RootGrade } from '../../data/types';
 import { chance, nextFloat, randRange, type RngState } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
@@ -87,9 +87,15 @@ export function playerProgress(state: GameState): number {
   return p.realm + (p.stage + bar) / stages;
 }
 
-/** A rival's progress, on their own clock (npcProgress). */
+/**
+ * A rival's progress: their own clock (npcProgress), or close behind you if that has left them far
+ * behind (rivalLag). A setback in a life-and-death duel costs them ground behind you as well.
+ */
 export function rivalProgress(state: GameState, rival: RivalDef): number {
-  return npcProgress(state, rival.id, rival.talent, rival.root, state.rivals[rival.id]?.setback ?? 0);
+  const setback = state.rivals[rival.id]?.setback ?? 0;
+  const own = npcProgress(state, rival.id, rival.talent, rival.root, setback);
+  const behind = playerProgress(state) - rivalLag(rival.talent) - Math.min(0.5, setback) * 2;
+  return Math.max(own, Math.min(MAX_RIVAL_REALM + 0.999, behind));
 }
 
 /** Realm and stage at a progress value. */
@@ -124,7 +130,10 @@ export interface DuelStats {
 
 export function rivalStats(state: GameState, rival: RivalDef): DuelStats {
   // A genius fights above the realm they stand at (data/cast.ts).
-  return statsAtProgress(rivalProgress(state, rival) + geniusEdge(rival.id), rival.talent, rival.element, PATHS[rival.path].damageType, rival.root);
+  const base = statsAtProgress(rivalProgress(state, rival) + geniusEdge(rival.id), rival.talent, rival.element, PATHS[rival.path].damageType, rival.root);
+  // And a rival is equipped and trained as one, which the plain stat line is not (data/rivals.ts).
+  const k = RIVAL_EDGE[base.realm] ?? 1;
+  return { ...base, maxHp: base.maxHp * k, attack: base.attack * k, defense: { physical: base.defense.physical * k, qi: base.defense.qi * k, soul: base.defense.soul * k } };
 }
 
 /**

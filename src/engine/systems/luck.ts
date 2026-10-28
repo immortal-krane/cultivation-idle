@@ -24,6 +24,13 @@ export function luckyRoll(rng: RngState, luck: number): number {
   return result;
 }
 
+/** The middle of luckyRoll at this luck: half of all rolls land above it. */
+export function luckyMedian(luck: number): number {
+  const draws = 1 + Math.floor(Math.abs(luck - 50) / 25);
+  // The best of `draws` rolls lands above m with chance 1 - m^draws; the worst of them, (1 - m)^draws.
+  return luck >= 50 ? Math.pow(0.5, 1 / draws) : 1 - Math.pow(0.5, 1 / draws);
+}
+
 /** Multiplier for rare outcomes (rare drops, rare gathers, encounters). */
 export function luckChanceMult(luck: number): number {
   return 0.5 + luck / 100;

@@ -1,3 +1,4 @@
+import { effectiveLuck } from '../../engine/systems/luck';
 import { Fragment, useEffect, useState } from 'react';
 import { Term } from '../Term';
 import { PACES, RESONANCE_MAX, TURBULENCE_WARNING, type PaceId } from '../../data/cycles';
@@ -343,14 +344,25 @@ function TimeToNext() {
 
 /** For a graded breakthrough: the grade it would likely give now, the best it could, and what decides it. */
 function GradeOutlook({ chance, steadied }: { chance: number; steadied: number }) {
-  const s = useGame().state;
-  const o = gradeOutlook(s, chance, steadied);
+  const game = useGame();
+  const s = game.state;
+  const o = gradeOutlook(s, chance, steadied, effectiveLuck(s, game.mods()));
   if (!o) return null;
+  const certain = o.worst === o.best;
   return (
     <div className="text-sm">
       <div>
-        Your {o.what}, if you broke through now: likely <strong className="gold">{o.likely}</strong>
-        {o.best !== o.likely && <>, or <strong>{o.best}</strong> with the best of luck</>}.
+        {certain ? (
+          <>
+            Your {o.what}, if you broke through now: <strong className="gold">{o.likely}</strong>, however the luck falls.
+          </>
+        ) : (
+          <>
+            Your {o.what}, if you broke through now: likely <strong className="gold">{o.likely}</strong>
+            {o.best !== o.likely && <>, or <strong>{o.best}</strong> with the best of luck</>}
+            {o.worst !== o.likely && <>, and no worse than <strong>{o.worst}</strong></>}.
+          </>
+        )}
       </div>
       <div className="faint text-xs">Decided by {o.standsOn.join(', ')}, and a roll of luck. Raise any of them before you try.</div>
     </div>

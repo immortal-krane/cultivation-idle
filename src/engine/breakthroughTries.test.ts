@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { Game } from './game';
 import { createInitialState } from './state';
 import { REALMS } from '../data/realms';
-import { BREAKTHROUGH_PER_TRY, BREAKTHROUGH_TRY_CAP, breakthroughChance, failedTries, gradeOutlook } from './systems/cultivation';
+import { BREAKTHROUGH_PER_TRY, BREAKTHROUGH_TRY_CAP, breakthroughChance, failedTries, foundationGradeFor, gradeOutlook } from './systems/cultivation';
+import { luckyMedian, luckyRoll } from './systems/luck';
+import { FOUNDATION_GRADES } from '../data/realms';
 
 // A failed breakthrough steadies the next try at the same threshold, to a ceiling, and passing it
 // starts the count again (MJ58 at the Foundation wall, 28% with nothing to show for each try).
@@ -78,5 +80,36 @@ describe('earlier attempts', () => {
     g.state.player.breakthroughLog = [tryAt(2, 'failed'), tryAt(2, 'success'), tryAt(3, 'failed')];
     expect(failedTries(g.state, 2)).toBe(0);
     expect(failedTries(g.state, 3)).toBe(1);
+  });
+});
+
+describe('the grade a breakthrough would give (DavidWWolf)', () => {
+  it('puts "likely" at the middle of your own luck’s rolls', () => {
+    for (const luck of [10, 50, 90]) {
+      const rng = { seed: luck * 7919 + 1 };
+      const mid = luckyMedian(luck);
+      let above = 0;
+      for (let i = 0; i < 4000; i++) if (luckyRoll(rng, luck) > mid) above++;
+      expect(above / 4000, `luck ${luck}`).toBeGreaterThan(0.45);
+      expect(above / 4000, `luck ${luck}`).toBeLessThan(0.55);
+    }
+    // Good luck rolls higher in the middle than an even chance.
+    expect(luckyMedian(90)).toBeGreaterThan(0.5);
+  });
+
+  it('never promises: the worst it could be is named, and every roll lands between worst and best', () => {
+    const g = game();
+    g.state.player.realm = 1;
+    const chance = breakthroughChance(g, []).chance;
+    const o = gradeOutlook(g.state, chance, 0, 90)!;
+    const grades: string[] = FOUNDATION_GRADES.map((x) => x.name);
+    const at = (name: string) => grades.indexOf(name);
+    expect(at(o.worst)).toBeLessThanOrEqual(at(o.likely));
+    expect(at(o.likely)).toBeLessThanOrEqual(at(o.best));
+    for (const roll of [0, 0.25, 0.5, 0.75, 1]) {
+      const got = FOUNDATION_GRADES.find((x) => x.id === foundationGradeFor(chance, roll, g.state.circulation.purity, g.state.circulation.flaws))!.name;
+      expect(at(got)).toBeGreaterThanOrEqual(at(o.worst));
+      expect(at(got)).toBeLessThanOrEqual(at(o.best));
+    }
   });
 });

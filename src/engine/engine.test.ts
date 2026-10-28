@@ -19,7 +19,7 @@ import { checkRealmClosing, chooseFloor, enterSecretRealm, entryRequirements, fl
 import { enemySect, fightWarBattle, tickSectWar } from './systems/sectWar';
 import { assaultWorldBoss, claimWorldBoss, tickWorldBoss } from './systems/worldBoss';
 import { OPPORTUNITY_BY_ID } from '../data/opportunities';
-import { RIVAL_BY_ID, RIVALS } from '../data/rivals';
+import { RIVAL_BY_ID, rivalLag, RIVALS } from '../data/rivals';
 import { alignmentOf, MISSION_REPOST_MS, MISSION_REROLL_COST, SECT_BY_ID, SECTS } from '../data/sects';
 import { DAYS_PER_MONTH } from '../data/time';
 import { addKarma, karmaTribulationMult } from './systems/karma';
@@ -921,15 +921,21 @@ describe('sects, rivals & karma', () => {
     expect(game.state.spiritStones - before).toBeGreaterThanOrEqual(stipendAmount(game.state));
   });
 
-  it('rivals grow on their own clock, not yours: ahead at first, prodigies faster, and blind to your realm', () => {
+  it('rivals grow on their own clock, prodigies faster, and one left far behind closes on you (rockinroll39)', () => {
     const game = newGame();
     const s = game.state;
     // A new life: they are established cultivators, you are tempering your body.
     for (const r of RIVALS) expect(rivalProgress(s, r)).toBeGreaterThan(playerProgress(s));
-    // Your own realm moves nothing of theirs.
     const before = rivalProgress(s, RIVAL_BY_ID.guYan);
-    atPeak(game, 4);
-    expect(rivalProgress(s, RIVAL_BY_ID.guYan)).toBe(before);
+    // Climb far past them quickly, and none is left more than their lag behind; nobody passes you.
+    const fast = newGame();
+    atPeak(fast, 9);
+    for (const r of RIVALS) {
+      expect(rivalProgress(fast.state, r), r.id).toBeGreaterThanOrEqual(playerProgress(fast.state) - rivalLag(r.talent) - 1e-9);
+      expect(rivalProgress(fast.state, r), r.id).toBeLessThan(playerProgress(fast.state));
+    }
+    // The most talented keep closest.
+    expect(rivalProgress(fast.state, RIVAL_BY_ID.yanHongluan)).toBeGreaterThan(rivalProgress(fast.state, RIVAL_BY_ID.shiTiezhu));
     // Years pass: everyone climbs, the prodigy furthest.
     s.time.worldSec += DAY_REAL_SEC * DAYS_PER_MONTH * 12 * 2;
     expect(rivalProgress(s, RIVAL_BY_ID.guYan)).toBeGreaterThan(before);

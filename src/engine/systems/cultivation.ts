@@ -16,7 +16,7 @@ import { averagePurity, rootCount, rootMultiplier } from './character';
 import { addCultivatedQi, isLastStage, PERMANENT_SEC, UNSETTLED_BUFF_ID } from './circulation';
 import { highestDaoLevel } from './dao';
 import { itemCount, removeItem } from './inventory';
-import { effectiveLuck, luckBreakthroughBonus, luckyRoll } from './luck';
+import { effectiveLuck, luckBreakthroughBonus, luckyMedian, luckyRoll } from './luck';
 import { dayNightCultivation, seasonCultivation } from './time';
 import { beginStorm, runTribulation, stormUnattended, strikeStorm, type StormStrike, type TribulationReport } from './tribulation';
 import { seclusionMultiplier } from './seclusion';
@@ -283,9 +283,15 @@ export function soulScore(state: GameState, luck: number): number {
  * Nascent Soul). Players asked how to get a Divine Nascent Soul; the grade was decided in the
  * moment with nothing on the page saying what it would be or what moves it.
  */
-export function gradeOutlook(state: GameState, chance: number, steadied = 0): { what: string; likely: string; best: string; standsOn: string[] } | null {
+export function gradeOutlook(state: GameState, chance: number, steadied = 0, luckStat = 50): { what: string; worst: string; likely: string; best: string; standsOn: string[] } | null {
   const target = REALMS[state.player.realm + 1];
   if (!target) return null;
+  // The roll the grade turns on is your luck's own (systems/luck.ts, luckyRoll): its middle is what
+  // is likely, nothing at all the worst it can be, everything the best. Showing only the likely and
+  // the best read as a promise (DavidWWolf, at 90 luck, was shown a Heavenly Foundation as likely
+  // and best alike, and rolled under it): the worst is shown too, so the page never promises.
+  const mid = luckyMedian(luckStat);
+  const three = (name: (roll: number) => string) => ({ worst: name(0), likely: name(mid), best: name(1) });
   const c = state.circulation;
   const purity = `Qi purity ${Math.round(c.purity)}`;
   const flaws = c.flaws ? `${c.flaws} ${c.flaws === 1 ? 'flaw' : 'flaws'} in your base` : 'no flaws in your base';
@@ -294,17 +300,17 @@ export function gradeOutlook(state: GameState, chance: number, steadied = 0): { 
     const own = chance - steadied;
     const name = (luck: number) => FOUNDATION_GRADES.find((g) => g.id === foundationGradeFor(own, luck, c.purity, c.flaws))!.name;
     const odds = steadied > 0 ? `breakthrough chance ${Math.round(own * 100)}% before your earlier attempts` : `breakthrough chance ${Math.round(own * 100)}%`;
-    return { what: 'Foundation', likely: name(0.5), best: name(1), standsOn: [odds, purity, flaws] };
+    return { what: 'Foundation', ...three(name), standsOn: [odds, purity, flaws] };
   }
   if (target.id === 'coreFormation') {
     const name = (luck: number) => gradeForScore(CORE_GRADES, coreScore(state, chance, luck)).name;
     const foundation = FOUNDATION_GRADES.find((f) => f.id === state.player.foundationGrade)?.name ?? 'your Foundation';
-    return { what: 'Golden Core', likely: name(0.5), best: name(1), standsOn: [purity, foundation, `breakthrough chance ${Math.round(chance * 100)}%`, flaws] };
+    return { what: 'Golden Core', ...three(name), standsOn: [purity, foundation, `breakthrough chance ${Math.round(chance * 100)}%`, flaws] };
   }
   if (target.id === 'nascentSoul') {
     const name = (luck: number) => gradeForScore(SOUL_STRENGTHS, soulScore(state, luck)).name;
     const core = CORE_GRADES.find((g) => g.id === state.player.coreGrade)?.name ?? 'your Golden Core';
-    return { what: 'Nascent Soul', likely: name(0.5), best: name(1), standsOn: [core, `Dao Heart ${Math.round(state.player.daoHeart)}`, purity, flaws] };
+    return { what: 'Nascent Soul', ...three(name), standsOn: [core, `Dao Heart ${Math.round(state.player.daoHeart)}`, purity, flaws] };
   }
   return null;
 }
