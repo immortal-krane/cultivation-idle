@@ -21,6 +21,9 @@ import { RootGifts } from '../RootGifts';
 import { useGame } from '../useGame';
 import { clearBirthRoll, loadBirthRoll, saveBirthRoll } from '../birthRoll';
 import { DetailChoice } from '../Guidance';
+import { StoryScene } from '../StoryWindow';
+import { STORY_BEAT_BY_ID } from '../../data/story';
+import { sceneArt, storyArt } from '../art/gameArt';
 import { Spotlight, type SpotlightStep } from '../Spotlight';
 import { useSettings } from '../../platform/settings';
 import { introSeen } from '../../engine/systems/tutorial';
@@ -284,6 +287,10 @@ function CreationGuide({ reborn }: { reborn: boolean }) {
   const { detailChosen } = useSettings();
   const [asked, setAsked] = useState(detailChosen);
   if (reborn || introSeen(game.state, 'creation')) return null;
+  // The story's opening painting before anything else (the owner, 2026-10-27), then how much to show.
+  if (!introSeen(game.state, 'prologue')) {
+    return <StoryScene beat={STORY_BEAT_BY_ID.p0} state={game.state} art={storyArt('p0') ?? sceneArt('cultivation')} onDone={() => game.dismissIntro('prologue')} />;
+  }
   if (!asked) return <DetailChoice onChosen={() => setAsked(true)} />;
   return <Spotlight steps={CREATION_TOUR} onDone={() => game.dismissIntro('creation')} doneLabel="Got it" />;
 }

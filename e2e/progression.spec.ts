@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { readStory } from './story';
 import { expect, test, type Page } from '@playwright/test';
 import { UNLOCKS } from '../src/data/unlocks';
 
@@ -34,6 +35,7 @@ async function enter(page: Page, save?: string) {
 async function createCharacter(page: Page) {
   await enter(page);
   await expect(page.getByRole('heading', { name: 'Who Are You?' })).toBeVisible();
+  await readStory(page);
   await page.getByRole('button', { name: /^Continue with/ }).click();
   await page.getByRole('button', { name: 'Skip the tour' }).click();
   await page.getByRole('button', { name: /Male/ }).click();
@@ -42,6 +44,8 @@ async function createCharacter(page: Page) {
   await page.getByRole('textbox', { name: 'Your name' }).fill('Test Cultivator');
   await page.getByRole('button', { name: 'Begin cultivating' }).click();
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
+  // The origin's opening and Body Tempering, before the game's own tour.
+  await readStory(page);
 }
 
 /**
@@ -51,6 +55,7 @@ async function createCharacter(page: Page) {
  * them first. See src/data/detail.ts and src/ui/Spotlight.tsx.
  */
 async function pastTheOpening(page: Page) {
+  await readStory(page);
   const picker = page.getByRole('button', { name: /^Continue with/ });
   if (await picker.isVisible().catch(() => false)) await picker.click();
   const skip = page.getByRole('button', { name: 'Skip the tour' });
@@ -59,6 +64,7 @@ async function pastTheOpening(page: Page) {
 
 /** Step past whatever the first moments of play have already opened, the story's opening included. */
 async function clearCards(page: Page) {
+  await readStory(page);
   for (let i = 0; i < 8; i++) {
     // The story's next chapter is queued on the game's next tick, a moment after one closes.
     if (i > 0) await page.waitForTimeout(1500);
@@ -78,9 +84,39 @@ async function sections(page: Page) {
 }
 
 test.describe('the game opens as you do', () => {
+  test('the story’s painting comes first, then the question, and again when the cultivator begins', async ({ page }) => {
+    await enter(page);
+    // Before anything on the creation screen: the opening of the story, in its painted scene.
+    const prologue = page.getByRole('dialog', { name: 'The top of the ladder' });
+    await expect(prologue).toBeVisible();
+    await expect(page.getByText('How much do you want to see?')).toHaveCount(0);
+    // A paragraph at a press.
+    await expect(prologue.locator('.story-lines p')).toHaveCount(1);
+    await prologue.getByRole('button', { name: 'Continue' }).click();
+    await expect(prologue.locator('.story-lines p')).toHaveCount(2);
+    await prologue.getByRole('button', { name: 'Read it all' }).click();
+    await prologue.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByText('How much do you want to see?')).toBeVisible();
+    await page.getByRole('button', { name: /^Continue with/ }).click();
+    await page.getByRole('button', { name: 'Skip the tour' }).click();
+    await page.getByRole('button', { name: /Male/ }).click();
+    await page.getByText('Azure Wood Scripture').first().click();
+    await page.getByText('Jian Cultivation').first().click();
+    await page.getByRole('textbox', { name: 'Your name' }).fill('Test Cultivator');
+    await page.getByRole('button', { name: 'Begin cultivating' }).click();
+    // Then, the moment they begin, their own origin's opening, before the game's tour. The prologue
+    // read on the creation screen is not told twice.
+    await expect(page.locator('.story-stage')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'The top of the ladder' })).toHaveCount(0);
+    await expect(page.locator('.spotlight')).toHaveCount(0);
+    await readStory(page);
+    await expect(page.getByRole('button', { name: 'Skip the tour' })).toBeVisible();
+  });
+
   test('a new cultivator is asked how much they want to see, before anything else', async ({ page }) => {
     await enter(page);
     await expect(page.getByRole('heading', { name: 'Who Are You?' })).toBeVisible();
+    await readStory(page);
 
     // First question, on the creation screen itself. It changes what every page after it looks
     // like, the creation screen included, so asking later would mean the first impression is of an
@@ -97,6 +133,7 @@ test.describe('the game opens as you do', () => {
 
   test('character creation walks you through its five choices, and waits for each one', async ({ page }) => {
     await enter(page);
+    await readStory(page);
     await page.getByRole('button', { name: /^Continue with/ }).click();
     await expect(page.getByText('Before your first breath')).toBeVisible();
     await page.getByRole('button', { name: 'Next', exact: true }).click();
@@ -119,6 +156,7 @@ test.describe('the game opens as you do', () => {
 
   test('the creation tour does not come back once it is done', async ({ page }) => {
     await enter(page);
+    await readStory(page);
     await page.getByRole('button', { name: /^Continue with/ }).click();
     await page.getByRole('button', { name: 'Skip the tour' }).click();
     await expect(page.locator('.spotlight')).toHaveCount(0);

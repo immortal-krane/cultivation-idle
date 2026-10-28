@@ -1,59 +1,134 @@
+import { useEffect, useId, useRef, useState } from 'react';
 import { MARK_NAMES, ORIGIN_BY_ID, type StoryBeat } from '../data/story';
 import { choiceBlocker, currentBeat, fill } from '../engine/systems/story';
 import type { GameState } from '../engine/state';
-import { Modal } from './components';
+import { regionArt, sceneArt, storyArt } from './art/gameArt';
+import { useDialogFocus } from './useDialogFocus';
 import { useGame } from './useGame';
 import './story.css';
 
 /**
- * The story, one beat at a time (data/story.ts). Shown after the opening walk and never over
- * another window: App.tsx puts it in the same chain as the tribulation and the offline summary.
+ * The story, one beat at a time (data/story.ts), as a painted scene: the painting fills the screen
+ * and the words come up on a band across its foot, a paragraph at a press, with the choices last.
+ * The owner (2026-10-27): the story's painting comes first, before the game says anything else, so
+ * App.tsx puts this ahead of the tour, the tribulation's report and every other window.
  */
 export function StoryWindow() {
   const game = useGame();
   const s = game.state;
   const beat = currentBeat(s);
   if (!beat) return null;
-  const chosen = beat.choices?.find((c) => c.id === s.story.choices[beat.id]);
-  const waiting = !!beat.choices?.length && !chosen;
-
   return (
-    <Modal title={beat.title} onClose={waiting ? undefined : () => game.dismissStoryBeat()}>
-      <div className="story">
-        <span className="story-mark faint text-xs">
-          {MARK_NAMES[beat.mark]}
-          {beat.origin && s.story.origin ? ` · ${ORIGIN_BY_ID[s.story.origin].name}` : ''}
-        </span>
-        <StoryLines beat={beat} state={s} />
-        {chosen && (
-          <div className="story-result">
-            {chosen.result.map((t, i) => (
-              <p key={i}>{fill(s, t)}</p>
-            ))}
-          </div>
-        )}
-        {waiting ? (
-          <div className="col stack-2">
-            {beat.choices!.map((c) => {
-              const blocked = choiceBlocker(s, c.effect);
-              return (
-                <button key={c.id} className="primary" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.chooseStory(c.id)}>
-                  {c.label}
-                  {blocked && <span className="text-xs"> ({blocked})</span>}
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <button className="primary" onClick={() => game.dismissStoryBeat()}>
-            Continue
-          </button>
-        )}
-      </div>
-    </Modal>
+    <StoryScene
+      key={beat.id}
+      beat={beat}
+      state={s}
+      chosen={s.story.choices[beat.id]}
+      art={storyArt(beat.id) ?? regionArt(s.map.regionId) ?? sceneArt('cultivation')}
+      onChoose={(id) => game.chooseStory(id)}
+      onDone={() => game.dismissStoryBeat()}
+    />
   );
 }
 
+/**
+ * One beat on its painting. Shared with character creation, where the prologue is shown before
+ * the cultivator exists (CharacterCreation.tsx), so it takes everything it shows as props.
+ */
+export function StoryScene({
+  beat,
+  state,
+  chosen,
+  art,
+  onChoose,
+  onDone,
+}: {
+  beat: StoryBeat;
+  state: GameState;
+  chosen?: string;
+  art?: string;
+  onChoose?: (choiceId: string) => void;
+  onDone: () => void;
+}) {
+  const dialog = useRef<HTMLDivElement>(null);
+  const band = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const [shown, setShown] = useState(1);
+  const all = shown >= beat.lines.length;
+  const choice = beat.choices?.find((c) => c.id === chosen);
+  const asking = all && !!beat.choices?.length && !choice;
+  // Escape reads the rest at once; with everything read and nothing to choose, it moves on.
+  useDialogFocus(dialog, () => (!all ? setShown(beat.lines.length) : !asking && onDone()));
+
+  // Each new paragraph, the choices and their result come up at the foot of the band: keep the
+  // newest in view, and the keyboard on the control that goes on.
+  useEffect(() => {
+    const b = band.current;
+    if (!b) return;
+    b.scrollTop = b.scrollHeight;
+    b.querySelector<HTMLElement>('button:not(:disabled)')?.focus();
+  }, [shown, chosen, asking]);
+
+  const origin = beat.origin && state.story.origin ? ` · ${ORIGIN_BY_ID[state.story.origin].name}` : '';
+  return (
+    <div className="story-stage" ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId}>
+      {art && <img className="story-painting" src={art} alt="" aria-hidden="true" />}
+      <div className="story-band" ref={band}>
+        <div className="story">
+          <div>
+            <span className="story-mark text-xs">
+              {MARK_NAMES[beat.mark]}
+              {origin}
+            </span>
+            <h2 id={titleId} className="story-title">
+              {beat.title}
+            </h2>
+          </div>
+          <div className={`story-lines story-${beat.mark}`} aria-live="polite">
+            {beat.lines.slice(0, shown).map((l, i) => (
+              <p key={i} className={`${i < shown - 1 ? 'story-read' : ''} ${l.who ? 'story-say' : ''}`}>
+                {l.who && <strong>{fill(state, l.who)}</strong>} {fill(state, l.text)}
+              </p>
+            ))}
+          </div>
+          {choice && (
+            <div className="story-result" aria-live="polite">
+              {choice.result.map((t, i) => (
+                <p key={i}>{fill(state, t)}</p>
+              ))}
+            </div>
+          )}
+          {asking ? (
+            <div className="col stack-2" role="group" aria-label="What do you do?">
+              {beat.choices!.map((c) => {
+                const blocked = choiceBlocker(state, c.effect);
+                return (
+                  <button key={c.id} className="primary story-choice" disabled={!!blocked} title={blocked ?? undefined} onClick={() => onChoose?.(c.id)}>
+                    {fill(state, c.label)}
+                    {blocked && <span className="text-xs"> ({blocked})</span>}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="row wrap">
+              <button className="primary" onClick={() => (all ? onDone() : setShown(shown + 1))}>
+                Continue
+              </button>
+              {!all && (
+                <button className="small" onClick={() => setShown(beat.lines.length)}>
+                  Read it all
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** A beat's words as plain prose, for reading the story again in the Codex. */
 export function StoryLines({ beat, state }: { beat: StoryBeat; state: GameState }) {
   return (
     <div className={`story-lines story-${beat.mark}`}>

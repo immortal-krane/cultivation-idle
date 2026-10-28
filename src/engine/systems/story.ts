@@ -53,14 +53,45 @@ export function triggered(state: GameState, t: StoryTrigger): boolean {
 
 const LANDMARK_REGION: Record<string, string> = Object.fromEntries(LANDMARKS.map((l) => [l.id, l.regionId]));
 
-/** Whether a beat belongs to this cultivator and its moment, and what comes before it, has come. */
-function due(state: GameState, b: StoryBeat): boolean {
+/**
+ * The choice made at a choice beat, once it has been told: the one picked, or for a cultivator who
+ * was never asked (they had climbed past it before it was written), the road the story first had.
+ */
+export function choiceMade(state: GameState, beatId: string): string | null {
+  const st = state.story;
+  if (!st.seen.includes(beatId)) return null;
+  return st.choices[beatId] ?? STORY_BEAT_BY_ID[beatId]?.default ?? null;
+}
+
+/** Whether a beat lies on the road this cultivator's choices have taken. */
+export function onRoad(state: GameState, b: StoryBeat): boolean {
+  return (b.if ?? []).every((c) => {
+    const made = choiceMade(state, c.beat);
+    return made !== null && c.choice.includes(made);
+  });
+}
+
+/** Whether a beat could come to this cultivator at all, its moment aside. */
+function waiting(state: GameState, b: StoryBeat): boolean {
   const st = state.story;
   if (st.seen.includes(b.id) || st.queue.includes(b.id)) return false;
   if (b.origin && b.origin !== st.origin) return false;
   if (b.after && !b.after.every((id) => st.seen.includes(id))) return false;
-  if (b.afterOrigin && !st.seen.includes(`${st.origin}_${b.afterOrigin}`)) return false;
+  // Either telling of the origin's beat: its first road (`_5`) or its other one (`_5b`).
+  if (b.afterOrigin && !st.seen.some((id) => id === `${st.origin}_${b.afterOrigin}` || id === `${st.origin}_${b.afterOrigin}b`)) return false;
+  return onRoad(state, b);
+}
+
+/** Whether a beat belongs to this cultivator and its moment, and what comes before it, has come. */
+function due(state: GameState, b: StoryBeat): boolean {
+  if (!waiting(state, b)) return false;
+  if (b.before !== undefined && state.player.realm >= b.before) return false;
   return triggered(state, b.when);
+}
+
+/** A beat this cultivator has climbed past: counted as seen without being shown (StoryBeat.before). */
+function outgrown(state: GameState, b: StoryBeat): boolean {
+  return b.before !== undefined && state.player.realm >= b.before && waiting(state, b);
 }
 
 /**
@@ -72,6 +103,10 @@ export function tickStory(g: GameContext): void {
   if (!s.created || !s.story.origin) return;
   for (const id of STORY_ORDER) {
     const b = STORY_BEAT_BY_ID[id];
+    if (outgrown(s, b)) {
+      s.story.seen.push(b.id);
+      continue;
+    }
     if (!due(s, b)) continue;
     if (b.mark === 'chronicle') {
       for (const line of b.lines) g.log(`📜 ${fill(s, line.text)}`, 'realm');

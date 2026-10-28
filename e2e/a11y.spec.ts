@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import { readStory } from './story';
 import { expect, test, type Page } from '@playwright/test';
 import { UNLOCKS } from '../src/data/unlocks';
 
@@ -33,8 +34,11 @@ async function createCharacter(page: Page) {
   await page.getByRole('button', { name: 'Play on this device' }).click();
   await expect(page.getByRole('heading', { name: 'Who Are You?' })).toBeVisible();
 
-  // Before anything else on the creation screen: how much to show, then a walk through the five
-  // choices. Both are the first interface anybody sees, so both are audited, not trusted.
+  // Before anything else on the creation screen: the story's opening scene, the first thing anybody
+  // sees, so audited and not trusted. Then how much to show, and a walk through the five choices.
+  await expect(page.locator('.story-stage')).toBeVisible();
+  await audit(page, 'opening story scene');
+  await readStory(page);
   const picker = page.getByRole('button', { name: /^Continue with/ });
   await expect(picker).toBeVisible();
   await audit(page, 'detail question');
@@ -54,6 +58,10 @@ async function createCharacter(page: Page) {
   await page.getByRole('textbox', { name: 'Your name' }).fill('Test Cultivator');
   await page.getByRole('button', { name: 'Begin cultivating' }).click();
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
+  // The origin's opening, before the game's own tour.
+  await expect(page.locator('.story-stage')).toBeVisible();
+  await audit(page, 'origin story scene');
+  await readStory(page);
 
   // Then the game's own walk, pointing at the Meditate button and the sidebar.
   const tour = page.getByRole('button', { name: 'Skip the tour' });

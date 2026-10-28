@@ -24,8 +24,10 @@ Where each kind goes in the game:
   and top that person’s opportunities.
 - Battlegrounds (art/battlegrounds/) are a band across the top of a fight in that land.
 - Moments (art/moments/) are a band across the top of that opportunity.
+- The story (art/story/) fills the screen behind its words, one painting for each moment of it.
+  Until one is painted, the painting of the land you are in stands in.
 
-There are 12 loading scenes, 16 meetings, 30 battlegrounds and 53 moments.
+There are 12 loading scenes, 16 meetings, 30 battlegrounds, 53 moments and 47 moments of the story.
 
 
 
@@ -980,3 +982,427 @@ SAVE AS: art/moments/witnessEye.png
 The Witness. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
 The scene: Something has been watching every cultivator who ever reached this height. Today it opens its eye fully and looks at you, and waits to see what you will do about it.
 Show the moment as the text describes it, before any choice is made.
+
+
+===============================================================================
+PART 5 - THE STORY: THE OPENING AND ACT I
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/p0.png
+-------------------------------------------------------------------------------
+
+The top of the ladder. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: There are eighteen rungs on the ladder of cultivation, and every child who shows a spirit root is told the same thing: climb, and you will live longer than mountains. They are not told the other thing, because nobody says it aloud. In ten thousand years no one has reached the top. Not the greatest sect masters, not the immortals above the clouds. Somewhere near the summit, everyone stops. The old men in the teahouses say the top does not exist. The older ones say nothing at all.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a1_body.png
+-------------------------------------------------------------------------------
+
+Body Tempering. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: You sit, and breathe, and for the first time feel it: qi, thin as mist, drifting through a body that has no idea what to do with it. It is not much. It is a beginning. Everybody who ever climbed the ladder began here, cross-legged on cold ground, trying not to fidget.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a1_qi_refining.png
+-------------------------------------------------------------------------------
+
+Qi Refining. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The mist in your meridians thickens into something that flows. You can feel it now without trying: a second pulse under the first. The world opens. Roads that were only roads become routes; the beasts on the hillside become something you could fight; a sword becomes something you could learn. This is the first true step, and you have taken it.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a1_rivals.png
+-------------------------------------------------------------------------------
+
+Lin Tian and Gu Yan. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/linTian.png and draw Lin Tian as in that portrait: the same face, hair, robes and colours.
+Attach art/portraits/guYan.png and draw Gu Yan as in that portrait: the same face, hair, robes and colours.
+The moment: At the Martial Stage, the young cultivators everyone talks about are lounging under the ranking stele. Lin Tian: "Another one. Where are you from, the turnip fields? Do not take it personally. Most people who climb onto this stage climb back off it." He turns away. A broad, shaven-headed young man in plain robes does not. Gu Yan: "Ignore him. He was born talented and has never forgiven anyone else for working hard. I am Gu Yan. If you want to spar, I am here every morning. I am slow, but I am always here."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a1_boundary_stone.png
+-------------------------------------------------------------------------------
+
+A boundary stone. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Half buried at the edge of the old road is a boundary stone older than any sect. Rain and centuries have worn it almost smooth. Almost. Run your fingers over the top and you can still feel the carving: nine rings, each one through the next. Whatever boundary it marked, it was not between two villages.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a1_sect_elder.png
+-------------------------------------------------------------------------------
+
+The ceiling above the ceiling. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Your first lesson in the sect is given by an elder with a long white beard and a short temper. The elder: "Eighteen realms. Body Tempering, Qi Refining, Foundation, Core, Nascent Soul, and on up through the immortal ranks to Dao Ancestor. Learn them. You will be tested." A disciple: "Elder, has anyone ever reached Dao Ancestor?" The elder: "Ha. There is the ceiling, child, and then there is the ceiling above the ceiling. Worry about the first one." Everyone laughs. The elder does not, quite.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a1_foundation.png
+-------------------------------------------------------------------------------
+
+Foundation Establishment. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Everything you have gathered settles and sets, the way river silt becomes stone. A foundation: the floor you will build every later realm upon. How well it was laid will follow you for the rest of this life. The masters say a cracked foundation can carry a cultivator a surprisingly long way. They do not say it can carry one to the top.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a1_jiang.png
+-------------------------------------------------------------------------------
+
+Jiang Wanyin. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/jiangWanyin.png and draw Jiang Wanyin as in that portrait: the same face, hair, robes and colours.
+The moment: After your first win on the stele, a woman with a heavy saber across her back walks over and looks at you for a long time. Jiang Wanyin: "You fought straight. No tricks, no poison, no talismans up the sleeve. That is rare enough on this stage that I wanted to see your face." Jiang Wanyin: "I am Jiang Wanyin. Keep fighting like that and we will get along. Stop, and I will be the one who beats it back into you."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a1_stele_fragment.png
+-------------------------------------------------------------------------------
+
+A stele fragment. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Deep in the secret realm, wedged in a crack in the floor, is a shard of black stele with a few lines of very old script. "…and so the first of us closed the road behind him, and wove the closing into heaven and earth, so that none would rise as we rose…" The rest is broken off. The edge of the break is clean, as though somebody cut it.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a1_core.png
+-------------------------------------------------------------------------------
+
+Core Formation. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Your foundation draws in on itself and condenses into a core: a small, dense sun in your dantian, turning. You hold the nine rings in your hand: a banner, a ledger, a stamped letter, a tattoo, a medicine chest, a jar lid. Whichever it was, you understand now what you could not before. What happened to you at the start was not bad luck. Someone, somewhere above the clouds, has been tidying away anyone who might climb too far. They missed one.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a1_who_to_tell.png
+-------------------------------------------------------------------------------
+
+Who to tell. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: You keep the nine rings wrapped in cloth at the bottom of your pack, and you cannot stop thinking about them. Someone above the clouds is removing people like you. Someone in the sect might know who. Or someone in the sect might be one of them. Elders have carried that mark before. Hei Yan knelt in the mud to a man in clean white robes.
+Paint the moment just before the choice is made, with nothing decided yet.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a1_sect_wing.png
+-------------------------------------------------------------------------------
+
+Under the sect’s wing. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Afterwards, small things change. A senior sister falls into step beside you on the road to the market and does not explain why. Your door has a ward on it that you did not put there. The elder: "Cultivate. Grow strong. When you are strong enough to be told the rest, we will tell you. Until then the sect stands at your back, and that is more than most of the ones who carried those rings ever had."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a1_pill_fox.png
+-------------------------------------------------------------------------------
+
+The Pill Fox. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/moQingyu.png and draw Mo Qingyu as in that portrait: the same face, hair, robes and colours.
+The moment: The note leads to a pill shop in a back street, and behind the counter, a young woman with a fox’s smile and a fox’s eyes, weighing powders on a tiny brass scale. Mo Qingyu: "Mo Qingyu. The Pill Fox, people say, which is unkind, because foxes give nothing away and I sell everything. Including, today, a little advice, for free." Mo Qingyu: "The thing in your pack. Do not show it to your sect, or to anyone in white robes. When you want to know who made it, come back with stones. I will be here. I am always here."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+
+===============================================================================
+PART 5 - THE STORY: THE BURNED VILLAGE
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/burnedVillage_1.png
+-------------------------------------------------------------------------------
+
+Ash. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: They came at dusk, a band of rogue cultivators with their faces wrapped, asking for "the child who would not stop glowing". Your mother lowered you into the well and told you to stop glowing. You tried. You stayed in the dark water until the shouting ended, and then until the crackling ended, and then until morning. When you climbed out there was no village. There was a field of ash in the shape of one, and you, still faintly glowing.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/burnedVillage_2.png
+-------------------------------------------------------------------------------
+
+A scorched banner. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: You go back once, now that you can walk the foothills without fear. Under a fallen beam where the headman’s house stood, there is a banner the fire did not finish. It is not your village’s. It is theirs: black cloth, and stitched on it in faded thread, nine rings, each one through the next. You fold it and keep it. You do not know why yet.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/burnedVillage_3.png
+-------------------------------------------------------------------------------
+
+A survivor in the marsh. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: In a stilt house in Blackwind Marsh, an old woman sees the banner on your pack and goes very still. The old woman: "I was the healer in the next valley. They came to us first, asking the same question. We had no glowing child, so they only burned the granary." The old woman: "Their leader called himself Commander Hei Yan. A man came to him one night, in clean white robes, and Hei Yan knelt in the mud. He said the order came from "someone above the clouds"." The old woman: "Burn that banner, child. Or carry it a long way up."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/burnedVillage_4.png
+-------------------------------------------------------------------------------
+
+The farmer. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: He is old now, and farms millet on a hillside, and he knows you the moment he sees your face. He was one of them. He held a torch. He does not run. He kneels in his own furrow and tells you where Hei Yan hides: a camp in the Scorched Ember Wastes. Then he waits for whatever you are going to do.
+Paint the moment just before the choice is made, with nothing decided yet.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/burnedVillage_5.png
+-------------------------------------------------------------------------------
+
+Hei Yan. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The camp in the Wastes is smaller than you imagined, and Hei Yan is older. He fights well, and not well enough. Dying in the ash, he laughs. "They will send better than me. They always do." He opens his hand as if to show you something he is proud of. Burned into the palm, old and white: nine rings. He did not choose your village. He was sent.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/burnedVillage_5b.png
+-------------------------------------------------------------------------------
+
+Hei Yan, taken alive. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The old farmer told you more than a hiding place. He told you about the goat track behind the camp, the one the guards never watch because nobody has ever come up it. You come up it. Hei Yan is asleep when you reach him, and awake a moment later with your blade at his throat. He is older than you imagined, and very calm. Hei Yan: "You want a name. I will give you one, since it will not help you. The orders came through Palace Master Xue Ming of the Blood Moon Palace, and he takes his from someone above the clouds. I never saw that one. Nobody does." He opens his hand to show you the mark burned into the palm: nine rings. Before he can close it, a needle no longer than a fingernail comes out of the dark and finds his throat. Whoever threw it is gone before you reach the tent flap. He did not choose your village. He was sent, and the ones who sent him tidy up after themselves.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+
+===============================================================================
+PART 5 - THE STORY: THE DEBT
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/debt_1.png
+-------------------------------------------------------------------------------
+
+Useless. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The debt was not large. It was bought anyway, by a steward from the Blood Moon Palace who paid three times what it was worth. They took your parents and your sibling as indentured servants, to work it off in a place nobody comes back from. They looked at you, the quiet one, and the steward said: "That one is useless. Leave it." The next spring, a travelling elder tested the village children for spirit roots, and yours lit the stone so brightly she dropped it.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/debt_3.png
+-------------------------------------------------------------------------------
+
+Steward Lu. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Someone bid against you all the way, and lost. He finds you afterwards in the hall: a soft man in silk, with a ledger under his arm. Steward Lu: "Congratulations, you. Yes, I know your name. I wrote it down myself, years ago, in this very book. Under "useless"." Steward Lu: "I see I was wrong. I am so rarely wrong. Your family is well, by the way. Working hard. Do give my regards to your root."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/debt_4.png
+-------------------------------------------------------------------------------
+
+A price in the ledger. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: A letter arrives with the Palace’s seal. Steward Lu, all courtesy, offers to sell you back one member of your family. Your sibling, he suggests. The price is 3,000 spirit stones, today only. One, now. Or none, and a chance at all of them later, if you are strong enough to take them.
+Paint the moment just before the choice is made, with nothing decided yet.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/debt_5.png
+-------------------------------------------------------------------------------
+
+The ledger hall. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: You go in through the roof of the Palace’s ledger hall at midnight, and you come out at dawn with your family behind you and Steward Lu’s ledger under your arm. You read it on the road. Page after page of debts bought from families with gifted children, every one marked at the foot with the same stamp. Not the Palace’s crescent. Nine rings, each through the next. The debts were bought on someone else’s orders, to bring talents within reach. Yours was one of them.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/debt_5b.png
+-------------------------------------------------------------------------------
+
+The servants’ door. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Your sibling knows the Palace from the inside: which kitchens never sleep, which gates the guards drink at, and the narrow servants’ door behind the ledger hall that was never meant to be a way in. You go in together. Your sibling walks ahead with their head down, the way they were taught, and nobody looks twice at one more servant. By dawn your parents are out, and Steward Lu’s ledger is under your arm. You read it on the road, all of you looking over your shoulders. Page after page of debts bought from families with gifted children, every one stamped at the foot with the same mark. Not the Palace’s crescent. Nine rings, each through the next. Your sibling: "They did not want us. They wanted you. We were the bait."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+
+===============================================================================
+PART 5 - THE STORY: THE LOST MASTER
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/lostMaster_1.png
+-------------------------------------------------------------------------------
+
+Master Song. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Master Song taught you to breathe. A kind old cultivator with ink on every sleeve, who found you at the roadside and decided, for no reason anyone could see, that you were worth teaching. When you were nine, Song broke through and ascended, in a column of light the whole valley came out to watch. "I will write," Song promised. "The moment I arrive. Watch for the letter." You watched for years. No letter came.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/lostMaster_2.png
+-------------------------------------------------------------------------------
+
+A letter never sent. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: A pedlar sells you a bundle of old papers for a few stones. Inside, in handwriting you would know anywhere, is a letter addressed to you. "…arrived safely, though not where I expected. They are very polite here, and they will not let me leave. Do not try to follow me until you are strong, and tell no one I wrote…" It is dated three years after Song ascended. It was never sent. Someone stopped it, and kept it, and then threw it away.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/lostMaster_3.png
+-------------------------------------------------------------------------------
+
+Elder Fang. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: On your first day in the sect, an elder you have never met asks to see your breathing. Elder Fang: "Interesting. Very interesting. That third breath, the one that turns back on itself: who taught you that?" Elder Fang: "An old master, you say. Did they ever write to you? No? How sad. Come and see me again. Often." Elder Fang smiles the whole time. You do not go back unless you have to.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/lostMaster_4.png
+-------------------------------------------------------------------------------
+
+Song’s cave. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: You find Master Song’s old cave abode at last, high in the foothills, its door grown over with moss. Inside there is almost nothing, as if it was cleared in a hurry. On the back wall, a stele has been half chiselled away. What is left reads: "…the road is closed above. Whoever reads this, do not…" The rest is chisel marks, recent ones. Somebody knew this was here, and came back to finish the job.
+Paint the moment just before the choice is made, with nothing decided yet.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/lostMaster_5.png
+-------------------------------------------------------------------------------
+
+The letters. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Elder Fang’s rooms have a locked chest, and the chest has a false bottom, and under it are letters. Dozens of them, in Song’s hand, all addressed to you, all opened and read and kept. Fang does not deny it. "The Court asks us to watch for anyone whose master went up. Song taught you something they would rather nobody knew. I was only doing my duty." On the back of every letter, the same small stamp: nine rings. The last letter is only a year old. Song is alive, somewhere above the clouds, and still writing.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/lostMaster_5b.png
+-------------------------------------------------------------------------------
+
+Caught at the stele. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: You let Elder Fang finish his work on the stele before you step out of the dark. A chisel is a hard thing to explain on a hillside at midnight. He does not try. "The Court asks us to watch for anyone whose master went up," he says, almost relieved. "Song taught you something they would rather nobody knew." He takes you to his rooms himself, opens a chest with a false bottom, and gives you the letters: dozens of them, in Song’s hand, all addressed to you, all opened and read and kept. On the back of every one, the same small stamp: nine rings. Elder Fang: "Go up, if you must. When you find Song, tell them I was sorry. I was only ever doing my duty." The last letter is only a year old. Song is alive, somewhere above the clouds, and still writing.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+
+===============================================================================
+PART 5 - THE STORY: THE PROPHECY
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/prophecy_1.png
+-------------------------------------------------------------------------------
+
+Old Man Ji. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Old Man Ji told fortunes at the foothill crossroads for thirty years, blind, and mostly wrong, and everyone loved him for it. When you were small he caught your hand as you passed, and held on hard, and said in a voice nobody had heard him use before: "This one will break the sky." Three days later he was found dead in his chair, with no mark on him at all.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/prophecy_3.png
+-------------------------------------------------------------------------------
+
+Lady Mei. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: She finds you on the road: a woman in a smiling porcelain mask, dressed for a much grander road than this one. Lady Mei: "There you are! I have been looking everywhere. I am Mei. People call me the Lady of the Hundred Masks, which is unkind, because I only ever wear one at a time." Lady Mei: "I knew Old Man Ji. Such a loss. I promised him I would look after you. We are going to be the best of friends." The mask smiles. Under it, you are fairly sure, so does she. It is not the same smile.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/prophecy_4.png
+-------------------------------------------------------------------------------
+
+Hiding a fate. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Old Man Ji had an apprentice, a nervous young woman who sells charms now, and she finds you before Lady Mei can. "He saw something in you, and he said it aloud, and that is what killed him. Heaven listens for that kind of thing." She can hide your fate from heaven’s eye. It will cost you some of your luck, for good. "Fortune and fate are the same thread. I can only hide it by cutting some."
+Paint the moment just before the choice is made, with nothing decided yet.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/prophecy_5.png
+-------------------------------------------------------------------------------
+
+The last mask. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Lady Mei strikes on the night of your breakthrough, as you knew she would, smiling. She is very good. You are better. Her mask cracks, and there is another under it, and another, and under the last one her own face, with nine rings tattooed in a circle around it. "It was never personal," she says. "Prophecies of sky-breakers are what the Court listens for. Old Man Ji said it aloud. Somebody has to tidy up."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/prophecy_5b.png
+-------------------------------------------------------------------------------
+
+The hunter hunted. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: With your fate hidden, Lady Mei loses you. For a season she searches the wrong villages, asks the wrong questions, and grows careless. So it is you who finds her, on the night of your breakthrough, in a roadside shrine where she sits waiting for news that is not coming. She is very good. You came first. Her mask cracks, and there is another under it, and another, and under the last one her own face, with nine rings tattooed in a circle around it. Lady Mei: "Hidden. Clever. Ji’s girl did that, I suppose. It was never personal, you know. Prophecies of sky-breakers are what the Court listens for. Somebody has to tidy up."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+
+===============================================================================
+PART 5 - THE STORY: THE DYING SIBLING
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/dyingSibling_1.png
+-------------------------------------------------------------------------------
+
+Lan. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Your younger sibling, Lan, has been ill for a year, with something no physician can name. Thinner every month. Bright-eyed, still, and always asking about the world outside the window. A travelling doctor looked once and shook his head. "Only an immortal’s elixir would touch this. Do you know any immortals?" You do not. So you decide to become one.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/dyingSibling_2.png
+-------------------------------------------------------------------------------
+
+Doctor Kuang. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The village physician, Doctor Kuang, has looked after Lan from the start. He is kind, tired and very thorough. Doctor Kuang: "It is rare. Very rare. But I have seen it before, you know. Always in gifted children, strangely. Children with a root." Doctor Kuang: "Keep giving the tonic, morning and night. And let me know the moment you learn anything about alchemy. I would be fascinated."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/dyingSibling_3.png
+-------------------------------------------------------------------------------
+
+The recipe. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Your first real alchemy text has a chapter on wasting illnesses, and in it, word for word, is Doctor Kuang’s tonic. Except the book does not call it a cure. It calls it the slow form of Withering Root Powder, and notes, in the margin, that it is used "to dim a spirit root so that it cannot be found". You read it four times. Then you throw the tonic in the river.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/dyingSibling_4.png
+-------------------------------------------------------------------------------
+
+Lan or the truth. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Without the tonic Lan is better, and then worse: the damage is done, and the body is fighting it. Your healing pills would hold the line for a season. Or you could go after Kuang now, while the trail is fresh, and trust Lan to hold on.
+Paint the moment just before the choice is made, with nothing decided yet.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/dyingSibling_5.png
+-------------------------------------------------------------------------------
+
+The antidote. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Doctor Kuang has moved three villages away and taken a new name, and he is still kind, and still thorough, when you find him. "Your sibling has a root too," he says, as if that explains everything. "A small one. But the Court culls in pairs. A gifted child grows up to look for the one who was taken." On the lid of his medicine chest: nine rings. You leave with the antidote. A month later Lan walks to the window on their own, and looks at you, and says, "Look at you. You are actually doing it."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/dyingSibling_5b.png
+-------------------------------------------------------------------------------
+
+Lan on the road. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The pills held. More than held: by spring Lan is out of bed and refusing to go back into it, and when you set out after Doctor Kuang, Lan comes too. It is Lan who knows him, three villages away under a new name, by the way he folds his hands. "He used to do that," Lan says quietly, "when he gave me the tonic." "Your sibling has a root too," Kuang tells you, as if that explains everything. "A small one. But the Court culls in pairs." On the lid of his medicine chest: nine rings. You leave with the antidote, and Lan leaves with a look back at Kuang that you hope never to have turned on you. Lan: "Look at you. You are actually doing it. Look at us."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+
+===============================================================================
+PART 5 - THE STORY: THE STOLEN ROOT
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/stolenRoot_1.png
+-------------------------------------------------------------------------------
+
+The scar. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: When you were small, you woke in the night to a pale stranger kneeling over you with a thin silver knife, reaching into your chest for something that was not your heart. Your mother drove him off with a cooking pot. He went out of the window like smoke. The cut healed in a week, and the scar never faded, and on cold nights it aches. Your spirit root, the testing elder says, is whole. "Whoever it was, they nearly had it."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/stolenRoot_2.png
+-------------------------------------------------------------------------------
+
+The scar speaks. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: In the trial, the scar burns like a brand. Out of the dark comes a voice you have never heard and somehow know. The voice: "They will finish it. They always finish it." Then the trial ends, and the scar is only a scar again.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/stolenRoot_3.png
+-------------------------------------------------------------------------------
+
+Bai Shou. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/baiShou.png and draw Bai Shou as in that portrait: the same face, hair, robes and colours.
+The moment: Bai Shou, the Gu Whisperer, sees the scar when your sleeve slips, and catches your wrist before you can pull it back. Bai Shou: "I know that cut. Three short strokes and one long. That is Pale Hand Shen. He takes spirit roots out of children while they sleep, and sells them." Bai Shou: "He does not usually fail. You must have a very loud mother."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/stolenRoot_4.png
+-------------------------------------------------------------------------------
+
+Washing the scar. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: A root-washing master in the market offers to heal the scar for nothing. "A wound in the root is a door. Somebody tried that door once. Let me close it." Closing it would cost a little of your root’s purity. Keeping it open means the scar stays, and so does whatever listens through it.
+Paint the moment just before the choice is made, with nothing decided yet.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/stolenRoot_5.png
+-------------------------------------------------------------------------------
+
+Pale Hand Shen. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Pale Hand Shen lives in a hut in the Myriad Venom Jungle, among shelves of sealed jars. He is gentle, and sad, and very fast. When it is over you look at the jars. Inside each, a spirit root, faintly glowing, labelled with a child’s name and a village. Every lid is stamped with the same mark: nine rings. They were not for sale. They were a tithe, and somebody above the clouds was collecting it.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/stolenRoot_5b.png
+-------------------------------------------------------------------------------
+
+The trail of dust. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+Attach art/portraits/baiShou.png and draw Bai Shou as in that portrait: the same face, hair, robes and colours.
+The moment: With the scar closed, nothing listens through it any more, and nothing leads you to him either. It is Bai Shou who finds the trail: a gu worm that eats only the dust of stolen roots, let loose in the market and crawling patiently south. It leads into the Myriad Venom Jungle, to a hut among shelves of sealed jars. Pale Hand Shen does not sense you coming. He looks up from his work, gentle and sad, and very surprised. When it is over you look at the jars. Inside each, a spirit root, faintly glowing, labelled with a child’s name and a village. Every lid is stamped with the same mark: nine rings. They were not for sale. They were a tithe, and somebody above the clouds was collecting it.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.

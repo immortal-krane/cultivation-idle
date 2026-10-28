@@ -23,6 +23,8 @@ import { LOOKS } from './portrait-looks';
 import { REGION_SCENES, SECT_EMBLEMS } from './world-looks';
 import { LOADING_SCENES } from './scene-looks';
 import { OPPORTUNITIES } from '../src/data/opportunities';
+import { RIVALS } from '../src/data/rivals';
+import { ORIGINS, STORY_BEATS, type StoryBeat } from '../src/data/story';
 import { writePromptFile } from './prompt-files';
 
 const RUN = import.meta.env.MODE === 'prompts';
@@ -594,6 +596,31 @@ function momentPrompt(o: (typeof OPPORTUNITIES)[number]): string {
   return [`${o.title}. ${BAND}`, `The scene: ${plainText(o.text)}`, 'Show the moment as the text describes it, before any choice is made.'].join('\n');
 }
 
+/** The cast by name, for the story's moments that have one of them in them. */
+const CAST_BY_NAME: [string, string][] = [...new Map([...COMPANIONS, ...RIVALS].map((c) => [c.id, c.name])).entries()].map(([id, name]) => [name, id]);
+
+/**
+ * A moment of the story (data/story.ts): it fills the whole screen with the words over its foot
+ * (src/ui/StoryWindow.tsx), so what matters is kept high. The words are the beat's own.
+ */
+function storyPrompt(b: StoryBeat): string {
+  const text = b.lines
+    .map((l) => (l.who ? `${l.who}: "${l.text}"` : l.text))
+    .join(' ')
+    .replaceAll('{name}', 'you')
+    .replaceAll('{sect}', 'the sect');
+  const cast = CAST_BY_NAME.filter(([name, id]) => text.includes(name) && existsSync(`art/portraits/${id}.png`));
+  return [
+    `${b.title}. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.`,
+    ...cast.map(([name, id]) => `Attach art/portraits/${id}.png and draw ${name} as in that portrait: the same face, hair, robes and colours.`),
+    `The moment: ${text}`,
+    b.mark === 'choice' ? 'Paint the moment just before the choice is made, with nothing decided yet.' : '',
+    'Paint one moment from it, the most striking: one picture, never a sequence or several panels.',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
 describe.skipIf(!RUN)('scene prompts', () => {
   it('writes art/SCENE-PROMPTS.txt', () => {
     const rule = (ch: string) => ch.repeat(79);
@@ -602,6 +629,8 @@ describe.skipIf(!RUN)('scene prompts', () => {
     const cast = COMPANIONS.filter((c) => c.meetText && existsSync(`art/portraits/${c.id}.png`));
     // A companion's own opportunities show the scene of meeting them, so they need no scene of their own.
     const moments = OPPORTUNITIES.filter((o) => !/\{companion/.test(o.text + o.title)).sort((a, b) => a.minRealm - b.minRealm);
+    // Every moment shown in a window: the Chronicle's lines are only words in the log.
+    const told = STORY_BEATS.filter((b) => b.mark !== 'chronicle');
     const out: string[] = [
       'ASCENDANT DAO - PAINTED SCENES',
       '=============================',
@@ -629,8 +658,10 @@ describe.skipIf(!RUN)('scene prompts', () => {
       '  and top that person’s opportunities.',
       '- Battlegrounds (art/battlegrounds/) are a band across the top of a fight in that land.',
       '- Moments (art/moments/) are a band across the top of that opportunity.',
+      '- The story (art/story/) fills the screen behind its words, one painting for each moment of it.',
+      '  Until one is painted, the painting of the land you are in stands in.',
       '',
-      `There are ${Object.keys(LOADING_SCENES).length} loading scenes, ${cast.length} meetings, ${REGIONS.length} battlegrounds and ${moments.length} moments.`,
+      `There are ${Object.keys(LOADING_SCENES).length} loading scenes, ${cast.length} meetings, ${REGIONS.length} battlegrounds, ${moments.length} moments and ${told.length} moments of the story.`,
       '',
       ...part('STYLE - PASTE THIS FIRST, ON ITS OWN'),
       '',
@@ -644,6 +675,13 @@ describe.skipIf(!RUN)('scene prompts', () => {
     for (const r of REGIONS) out.push(...piece(`art/battlegrounds/${r.id}.png`, battlegroundPrompt(r.id)));
     out.push(...part('PART 4 - MOMENTS, EARLIEST FIRST'));
     for (const o of moments) out.push(...piece(`art/moments/${o.id}.png`, momentPrompt(o)));
+    // The story: the opening first, then Act I, then each origin's thread (a player sees only one).
+    out.push(...part('PART 5 - THE STORY: THE OPENING AND ACT I'));
+    for (const b of told.filter((x) => !x.origin)) out.push(...piece(`art/story/${b.id}.png`, storyPrompt(b)));
+    for (const o of ORIGINS) {
+      out.push(...part(`PART 5 - THE STORY: ${o.name.toUpperCase()}`));
+      for (const b of told.filter((x) => x.origin === o.id)) out.push(...piece(`art/story/${b.id}.png`, storyPrompt(b)));
+    }
     writePromptFile('art/SCENE-PROMPTS.txt', out);
     expect(out.length).toBeGreaterThan(100);
   });

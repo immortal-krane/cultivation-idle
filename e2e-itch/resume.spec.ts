@@ -1,3 +1,4 @@
+import { readStory } from '../e2e/story';
 import { expect, test, type FrameLocator, type Page } from '@playwright/test';
 
 // The title screen is shown once and then remembered. On itch this matters more than anywhere
@@ -10,11 +11,12 @@ function game(page: Page): FrameLocator {
   return page.frameLocator('#game');
 }
 
-async function makeCharacter(g: FrameLocator, name: string) {
+async function makeCharacter(page: Page, g: FrameLocator, name: string) {
   await g.getByRole('button', { name: 'Play on this device' }).click();
   await expect(g.getByRole('heading', { name: 'Who Are You?' })).toBeVisible({ timeout: 30_000 });
 
-  // The detail question and the creation tour come first for a newcomer (src/ui/Guidance.tsx).
+  // The story's opening first, then the detail question and the creation tour (src/ui/Guidance.tsx).
+  await readStory(page, g);
   await g.getByRole('button', { name: /^Continue with/ }).click();
   await g.getByRole('button', { name: 'Skip the tour' }).click();
   await g.getByRole('button', { name: /Male/ }).click();
@@ -32,7 +34,7 @@ test.describe('the title is shown once', () => {
 
     // First visit: the title, because nothing has happened yet and there is nothing to return to.
     await expect(g.getByRole('heading', { name: 'Ascendant Dao' })).toBeVisible({ timeout: 30_000 });
-    await makeCharacter(g, 'Returning');
+    await makeCharacter(page, g, 'Returning');
     await page.waitForTimeout(2500); // let it autosave
 
     // Second visit: no menu, no card, no click. Straight in.
@@ -45,7 +47,7 @@ test.describe('the title is shown once', () => {
   test('leaving the game brings the menu back, because that is what leaving means', async ({ page }) => {
     await page.goto('/');
     const g = game(page);
-    await makeCharacter(g, 'Leaver');
+    await makeCharacter(page, g, 'Leaver');
     await page.waitForTimeout(2500);
 
     // "Leave game" is the local-mode wording of sign out, in the chip at the top right.

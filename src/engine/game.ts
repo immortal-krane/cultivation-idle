@@ -495,15 +495,19 @@ export class Game implements GameContext {
 
   createCharacter(opts: CharacterOptions): void {
     const now = Date.now();
+    // The prologue may already have been read, on the creation screen before this cultivator existed.
+    const prologueRead = this.state.tutorial.seen.includes('prologue');
     createCharacter(this.state, opts);
     // Each life draws its own origin, and begins its story from the prologue.
-    this.state.story = { origin: rollOrigin(this.state), seen: [], queue: [], choices: {} };
+    this.state.story = { origin: rollOrigin(this.state), seen: prologueRead ? ['p0'] : [], queue: [], choices: {} };
     beginTutorial(this.state);
     this.state.lastUpdate = now;
     this.log(`${this.state.player.name} sets foot on the path of cultivation.`, 'realm');
     checkDailyReset(this, now);
     // The first day has the tutorial; the fortune sticks can wait for the second.
     this.state.daily.drawn = true;
+    // The opening chapters queued now, so the first thing on screen is the story and not the tour.
+    tickStory(this);
     this.commit();
     this.save();
   }

@@ -527,7 +527,11 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         </span>
       </button>
 
-      {!s.tutorial.opened ? (
+      {/* The story comes first, before the tour and before any report (the owner, 2026-10-27): a
+          breakthrough's chapter is told, then its tribulation's report, then what the realm opens. */}
+      {currentBeat(s) ? (
+        <StoryWindow />
+      ) : !s.tutorial.opened ? (
         <OpeningSequence />
       ) : game.tribulationReport ? (
         <TribulationScene />
@@ -537,10 +541,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         <SeclusionModal />
       ) : game.offlineSummary ? (
         <OfflineModal />
-      ) : (
-        // The story waits behind everything above: a breakthrough's tribulation is told first, then its chapter.
-        <StoryWindow />
-      )}
+      ) : null}
       {/* Last in the chain: a reveal can wait behind a tribulation report, but a tribulation
           report cannot wait behind a reveal. Nor behind the story. */}
       {!game.tribulationReport && !game.offlineSummary && !s.seclusion.pendingReport && !currentBeat(s) && <RevealModal onGo={(key) => setPage(key.startsWith('skill:') ? { id: 'skill', skill: key.slice(6) as SkillId } : ({ id: key } as Page))} />}

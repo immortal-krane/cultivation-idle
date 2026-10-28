@@ -83,6 +83,21 @@ export interface StoryBeat {
   after?: string[];
   /** And this beat of the cultivator's own origin (1 to 5), for a scene that follows it. */
   afterOrigin?: number;
+  /**
+   * Only on the road earlier choices opened: each names a choice beat and the choices that lead
+   * here. The story branches by these (the owner, 2026-10-27: choices decide the next step).
+   */
+  if?: { beat: string; choice: string[] }[];
+  /**
+   * For a choice: the road taken by somebody who was never asked, because they had already climbed
+   * past it when it was written. Always the road the story first had.
+   */
+  default?: string;
+  /**
+   * Passed by, unshown, for a cultivator already at this realm (an index) or beyond: a beat added
+   * to a stretch of the story they have left behind does not open late and out of place.
+   */
+  before?: number;
   lines: StoryLine[];
   choices?: StoryChoice[];
 }
@@ -133,7 +148,7 @@ const ORIGIN_BEATS: StoryBeat[] = [
     ],
   },
   {
-    id: 'burnedVillage_4', act: 1, origin: 'burnedVillage', mark: 'choice', title: 'The farmer', when: { kind: 'realm', min: 2 }, after: ['burnedVillage_3'],
+    id: 'burnedVillage_4', act: 1, origin: 'burnedVillage', mark: 'choice', title: 'The farmer', when: { kind: 'realm', min: 2 }, after: ['burnedVillage_3'], default: 'revenge',
     lines: [
       tell('He is old now, and farms millet on a hillside, and he knows you the moment he sees your face. He was one of them. He held a torch.'),
       tell('He does not run. He kneels in his own furrow and tells you where Hei Yan hides: a camp in the Scorched Ember Wastes. Then he waits for whatever you are going to do.'),
@@ -145,10 +160,23 @@ const ORIGIN_BEATS: StoryBeat[] = [
   },
   {
     id: 'burnedVillage_5', act: 1, origin: 'burnedVillage', mark: 'scene', title: 'Hei Yan', when: { kind: 'realm', min: 3 }, after: ['burnedVillage_4'],
+    if: [{ beat: 'burnedVillage_4', choice: ['revenge'] }],
     lines: [
       tell('The camp in the Wastes is smaller than you imagined, and Hei Yan is older. He fights well, and not well enough.'),
       tell('Dying in the ash, he laughs. "They will send better than me. They always do." He opens his hand as if to show you something he is proud of. Burned into the palm, old and white: nine rings.'),
       tell('He did not choose your village. He was sent.'),
+    ],
+  },
+  {
+    // The farmer spared: he gave you more than a hiding place, and Hei Yan is taken alive.
+    id: 'burnedVillage_5b', act: 1, origin: 'burnedVillage', mark: 'scene', title: 'Hei Yan, taken alive', when: { kind: 'realm', min: 3 }, after: ['burnedVillage_4'],
+    if: [{ beat: 'burnedVillage_4', choice: ['spare'] }],
+    lines: [
+      tell('The old farmer told you more than a hiding place. He told you about the goat track behind the camp, the one the guards never watch because nobody has ever come up it. You come up it.'),
+      tell('Hei Yan is asleep when you reach him, and awake a moment later with your blade at his throat. He is older than you imagined, and very calm.'),
+      say('Hei Yan', 'You want a name. I will give you one, since it will not help you. The orders came through Palace Master Xue Ming of the Blood Moon Palace, and he takes his from someone above the clouds. I never saw that one. Nobody does.'),
+      tell('He opens his hand to show you the mark burned into the palm: nine rings. Before he can close it, a needle no longer than a fingernail comes out of the dark and finds his throat. Whoever threw it is gone before you reach the tent flap.'),
+      tell('He did not choose your village. He was sent, and the ones who sent him tidy up after themselves.'),
     ],
   },
 
@@ -174,7 +202,7 @@ const ORIGIN_BEATS: StoryBeat[] = [
     ],
   },
   {
-    id: 'debt_4', act: 1, origin: 'debt', mark: 'choice', title: 'A price in the ledger', when: { kind: 'realm', min: 2 }, after: ['debt_3'],
+    id: 'debt_4', act: 1, origin: 'debt', mark: 'choice', title: 'A price in the ledger', when: { kind: 'realm', min: 2 }, after: ['debt_3'], default: 'wait',
     lines: [
       tell('A letter arrives with the Palace’s seal. Steward Lu, all courtesy, offers to sell you back one member of your family. Your sibling, he suggests. The price is 3,000 spirit stones, today only.'),
       tell('One, now. Or none, and a chance at all of them later, if you are strong enough to take them.'),
@@ -186,10 +214,22 @@ const ORIGIN_BEATS: StoryBeat[] = [
   },
   {
     id: 'debt_5', act: 1, origin: 'debt', mark: 'scene', title: 'The ledger hall', when: { kind: 'realm', min: 3 }, after: ['debt_4'],
+    if: [{ beat: 'debt_4', choice: ['wait'] }],
     lines: [
       tell('You go in through the roof of the Palace’s ledger hall at midnight, and you come out at dawn with your family behind you and Steward Lu’s ledger under your arm.'),
       tell('You read it on the road. Page after page of debts bought from families with gifted children, every one marked at the foot with the same stamp. Not the Palace’s crescent. Nine rings, each through the next.'),
       tell('The debts were bought on someone else’s orders, to bring talents within reach. Yours was one of them.'),
+    ],
+  },
+  {
+    // Your sibling bought back: they know the Palace from the inside.
+    id: 'debt_5b', act: 1, origin: 'debt', mark: 'scene', title: 'The servants’ door', when: { kind: 'realm', min: 3 }, after: ['debt_4'],
+    if: [{ beat: 'debt_4', choice: ['buyOne'] }],
+    lines: [
+      tell('Your sibling knows the Palace from the inside: which kitchens never sleep, which gates the guards drink at, and the narrow servants’ door behind the ledger hall that was never meant to be a way in.'),
+      tell('You go in together. Your sibling walks ahead with their head down, the way they were taught, and nobody looks twice at one more servant. By dawn your parents are out, and Steward Lu’s ledger is under your arm.'),
+      tell('You read it on the road, all of you looking over your shoulders. Page after page of debts bought from families with gifted children, every one stamped at the foot with the same mark. Not the Palace’s crescent. Nine rings, each through the next.'),
+      say('Your sibling', 'They did not want us. They wanted you. We were the bait.'),
     ],
   },
 
@@ -220,18 +260,36 @@ const ORIGIN_BEATS: StoryBeat[] = [
     ],
   },
   {
-    id: 'lostMaster_4', act: 1, origin: 'lostMaster', mark: 'place', title: 'Song’s cave', when: { kind: 'realm', min: 2 }, after: ['lostMaster_3'],
+    // Once only a place; now a choice, so the Lost Master's thread branches like the others.
+    id: 'lostMaster_4', act: 1, origin: 'lostMaster', mark: 'choice', title: 'Song’s cave', when: { kind: 'realm', min: 2 }, after: ['lostMaster_3'], default: 'keep',
     lines: [
       tell('You find Master Song’s old cave abode at last, high in the foothills, its door grown over with moss.'),
       tell('Inside there is almost nothing, as if it was cleared in a hurry. On the back wall, a stele has been half chiselled away. What is left reads: "…the road is closed above. Whoever reads this, do not…"'),
-      tell('The rest is chisel marks, recent ones.'),
+      tell('The rest is chisel marks, recent ones. Somebody knew this was here, and came back to finish the job.'),
+    ],
+    choices: [
+      { id: 'show', label: 'Show Elder Fang the stele, and watch him', result: ['You copy the words onto paper and take them to Elder Fang, and watch his face while he reads.', 'He smiles, and thanks you, and asks where exactly the cave is. That night you sit on the hillside in the dark and watch him come up the path with a chisel.'] },
+      { id: 'keep', label: 'Keep it to yourself', result: ['You tell no one. Whoever finished chiselling that stele did it recently, and you would rather they did not know you have read what was left.'] },
     ],
   },
   {
     id: 'lostMaster_5', act: 1, origin: 'lostMaster', mark: 'scene', title: 'The letters', when: { kind: 'realm', min: 3 }, after: ['lostMaster_4'],
+    if: [{ beat: 'lostMaster_4', choice: ['keep'] }],
     lines: [
       tell('Elder Fang’s rooms have a locked chest, and the chest has a false bottom, and under it are letters. Dozens of them, in Song’s hand, all addressed to you, all opened and read and kept.'),
       tell('Fang does not deny it. "The Court asks us to watch for anyone whose master went up. Song taught you something they would rather nobody knew. I was only doing my duty." On the back of every letter, the same small stamp: nine rings.'),
+      tell('The last letter is only a year old. Song is alive, somewhere above the clouds, and still writing.'),
+    ],
+  },
+  {
+    // The stele shown to Fang: he is caught at it with the chisel in his hand.
+    id: 'lostMaster_5b', act: 1, origin: 'lostMaster', mark: 'scene', title: 'Caught at the stele', when: { kind: 'realm', min: 3 }, after: ['lostMaster_4'],
+    if: [{ beat: 'lostMaster_4', choice: ['show'] }],
+    lines: [
+      tell('You let Elder Fang finish his work on the stele before you step out of the dark. A chisel is a hard thing to explain on a hillside at midnight.'),
+      tell('He does not try. "The Court asks us to watch for anyone whose master went up," he says, almost relieved. "Song taught you something they would rather nobody knew."'),
+      tell('He takes you to his rooms himself, opens a chest with a false bottom, and gives you the letters: dozens of them, in Song’s hand, all addressed to you, all opened and read and kept. On the back of every one, the same small stamp: nine rings.'),
+      say('Elder Fang', 'Go up, if you must. When you find Song, tell them I was sorry. I was only ever doing my duty.'),
       tell('The last letter is only a year old. Song is alive, somewhere above the clouds, and still writing.'),
     ],
   },
@@ -259,7 +317,7 @@ const ORIGIN_BEATS: StoryBeat[] = [
     ],
   },
   {
-    id: 'prophecy_4', act: 1, origin: 'prophecy', mark: 'choice', title: 'Hiding a fate', when: { kind: 'realm', min: 2 }, after: ['prophecy_3'],
+    id: 'prophecy_4', act: 1, origin: 'prophecy', mark: 'choice', title: 'Hiding a fate', when: { kind: 'realm', min: 2 }, after: ['prophecy_3'], default: 'refuse',
     lines: [
       tell('Old Man Ji had an apprentice, a nervous young woman who sells charms now, and she finds you before Lady Mei can.'),
       tell('"He saw something in you, and he said it aloud, and that is what killed him. Heaven listens for that kind of thing." She can hide your fate from heaven’s eye. It will cost you some of your luck, for good. "Fortune and fate are the same thread. I can only hide it by cutting some."'),
@@ -271,10 +329,22 @@ const ORIGIN_BEATS: StoryBeat[] = [
   },
   {
     id: 'prophecy_5', act: 1, origin: 'prophecy', mark: 'scene', title: 'The last mask', when: { kind: 'realm', min: 3 }, after: ['prophecy_4'],
+    if: [{ beat: 'prophecy_4', choice: ['refuse'] }],
     lines: [
       tell('Lady Mei strikes on the night of your breakthrough, as you knew she would, smiling. She is very good. You are better.'),
       tell('Her mask cracks, and there is another under it, and another, and under the last one her own face, with nine rings tattooed in a circle around it.'),
       tell('"It was never personal," she says. "Prophecies of sky-breakers are what the Court listens for. Old Man Ji said it aloud. Somebody has to tidy up."'),
+    ],
+  },
+  {
+    // Your fate hidden: she loses you, and you find her first.
+    id: 'prophecy_5b', act: 1, origin: 'prophecy', mark: 'scene', title: 'The hunter hunted', when: { kind: 'realm', min: 3 }, after: ['prophecy_4'],
+    if: [{ beat: 'prophecy_4', choice: ['hide'] }],
+    lines: [
+      tell('With your fate hidden, Lady Mei loses you. For a season she searches the wrong villages, asks the wrong questions, and grows careless.'),
+      tell('So it is you who finds her, on the night of your breakthrough, in a roadside shrine where she sits waiting for news that is not coming. She is very good. You came first.'),
+      tell('Her mask cracks, and there is another under it, and another, and under the last one her own face, with nine rings tattooed in a circle around it.'),
+      say('Lady Mei', 'Hidden. Clever. Ji’s girl did that, I suppose. It was never personal, you know. Prophecies of sky-breakers are what the Court listens for. Somebody has to tidy up.'),
     ],
   },
 
@@ -304,7 +374,7 @@ const ORIGIN_BEATS: StoryBeat[] = [
     ],
   },
   {
-    id: 'dyingSibling_4', act: 1, origin: 'dyingSibling', mark: 'choice', title: 'Lan or the truth', when: { kind: 'realm', min: 2 }, after: ['dyingSibling_3'],
+    id: 'dyingSibling_4', act: 1, origin: 'dyingSibling', mark: 'choice', title: 'Lan or the truth', when: { kind: 'realm', min: 2 }, after: ['dyingSibling_3'], default: 'truth',
     lines: [
       tell('Without the tonic Lan is better, and then worse: the damage is done, and the body is fighting it. Your healing pills would hold the line for a season.'),
       tell('Or you could go after Kuang now, while the trail is fresh, and trust Lan to hold on.'),
@@ -316,10 +386,23 @@ const ORIGIN_BEATS: StoryBeat[] = [
   },
   {
     id: 'dyingSibling_5', act: 1, origin: 'dyingSibling', mark: 'scene', title: 'The antidote', when: { kind: 'realm', min: 3 }, after: ['dyingSibling_4'],
+    if: [{ beat: 'dyingSibling_4', choice: ['truth'] }],
     lines: [
       tell('Doctor Kuang has moved three villages away and taken a new name, and he is still kind, and still thorough, when you find him.'),
       tell('"Your sibling has a root too," he says, as if that explains everything. "A small one. But the Court culls in pairs. A gifted child grows up to look for the one who was taken." On the lid of his medicine chest: nine rings.'),
       tell('You leave with the antidote. A month later Lan walks to the window on their own, and looks at you, and says, "Look at you. You are actually doing it."'),
+    ],
+  },
+  {
+    // Lan kept alive with your pills: strong enough to come with you.
+    id: 'dyingSibling_5b', act: 1, origin: 'dyingSibling', mark: 'scene', title: 'Lan on the road', when: { kind: 'realm', min: 3 }, after: ['dyingSibling_4'],
+    if: [{ beat: 'dyingSibling_4', choice: ['pills'] }],
+    lines: [
+      tell('The pills held. More than held: by spring Lan is out of bed and refusing to go back into it, and when you set out after Doctor Kuang, Lan comes too.'),
+      tell('It is Lan who knows him, three villages away under a new name, by the way he folds his hands. "He used to do that," Lan says quietly, "when he gave me the tonic."'),
+      tell('"Your sibling has a root too," Kuang tells you, as if that explains everything. "A small one. But the Court culls in pairs." On the lid of his medicine chest: nine rings.'),
+      tell('You leave with the antidote, and Lan leaves with a look back at Kuang that you hope never to have turned on you.'),
+      say('Lan', 'Look at you. You are actually doing it. Look at us.'),
     ],
   },
 
@@ -349,7 +432,7 @@ const ORIGIN_BEATS: StoryBeat[] = [
     ],
   },
   {
-    id: 'stolenRoot_4', act: 1, origin: 'stolenRoot', mark: 'choice', title: 'Washing the scar', when: { kind: 'realm', min: 2 }, after: ['stolenRoot_3'],
+    id: 'stolenRoot_4', act: 1, origin: 'stolenRoot', mark: 'choice', title: 'Washing the scar', when: { kind: 'realm', min: 2 }, after: ['stolenRoot_3'], default: 'keep',
     lines: [
       tell('A root-washing master in the market offers to heal the scar for nothing. "A wound in the root is a door. Somebody tried that door once. Let me close it."'),
       tell('Closing it would cost a little of your root’s purity. Keeping it open means the scar stays, and so does whatever listens through it.'),
@@ -361,8 +444,20 @@ const ORIGIN_BEATS: StoryBeat[] = [
   },
   {
     id: 'stolenRoot_5', act: 1, origin: 'stolenRoot', mark: 'scene', title: 'Pale Hand Shen', when: { kind: 'realm', min: 3 }, after: ['stolenRoot_4'],
+    if: [{ beat: 'stolenRoot_4', choice: ['keep'] }],
     lines: [
       tell('Pale Hand Shen lives in a hut in the Myriad Venom Jungle, among shelves of sealed jars. He is gentle, and sad, and very fast.'),
+      tell('When it is over you look at the jars. Inside each, a spirit root, faintly glowing, labelled with a child’s name and a village. Every lid is stamped with the same mark: nine rings.'),
+      tell('They were not for sale. They were a tithe, and somebody above the clouds was collecting it.'),
+    ],
+  },
+  {
+    // The scar healed: nothing leads you to him through it, so Bai Shou finds the trail instead.
+    id: 'stolenRoot_5b', act: 1, origin: 'stolenRoot', mark: 'scene', title: 'The trail of dust', when: { kind: 'realm', min: 3 }, after: ['stolenRoot_4'],
+    if: [{ beat: 'stolenRoot_4', choice: ['heal'] }],
+    lines: [
+      tell('With the scar closed, nothing listens through it any more, and nothing leads you to him either. It is Bai Shou who finds the trail: a gu worm that eats only the dust of stolen roots, let loose in the market and crawling patiently south.'),
+      tell('It leads into the Myriad Venom Jungle, to a hut among shelves of sealed jars. Pale Hand Shen does not sense you coming. He looks up from his work, gentle and sad, and very surprised.'),
       tell('When it is over you look at the jars. Inside each, a spirit root, faintly glowing, labelled with a child’s name and a village. Every lid is stamped with the same mark: nine rings.'),
       tell('They were not for sale. They were a tithe, and somebody above the clouds was collecting it.'),
     ],
@@ -449,6 +544,49 @@ const ACT_ONE: StoryBeat[] = [
       tell('Your foundation draws in on itself and condenses into a core: a small, dense sun in your dantian, turning.'),
       tell('You hold the nine rings in your hand: a banner, a ledger, a stamped letter, a tattoo, a medicine chest, a jar lid. Whichever it was, you understand now what you could not before. What happened to you at the start was not bad luck.'),
       tell('Someone, somewhere above the clouds, has been tidying away anyone who might climb too far. They missed one.'),
+    ],
+  },
+  {
+    // Act I's turning: who stands with you in Act II. Your sect, or nobody but the Pill Fox.
+    id: 'a1_who_to_tell', act: 1, mark: 'choice', title: 'Who to tell', when: { kind: 'sect' }, after: ['a1_core'], default: 'keep', before: 5,
+    lines: [
+      tell('You keep the nine rings wrapped in cloth at the bottom of your pack, and you cannot stop thinking about them. Someone above the clouds is removing people like you. Someone in {sect} might know who.'),
+      tell('Or someone in {sect} might be one of them. Elders have carried that mark before. Hei Yan knelt in the mud to a man in clean white robes.'),
+    ],
+    choices: [
+      {
+        id: 'tell',
+        label: 'Take the rings to the elders of {sect}',
+        result: [
+          'The white-bearded elder who joked about the ceiling above the ceiling unwraps the cloth, and stops joking.',
+          '"Put that away," he says, very quietly, "and never show it to anyone outside this room. You are not the first to bring us one of these. You are the first who lived to."',
+        ],
+      },
+      {
+        id: 'keep',
+        label: 'Keep them to yourself',
+        result: [
+          'You keep the cloth at the bottom of your pack and your mouth shut. If you cannot know who to trust, you will trust no one, and find out what you need some other way.',
+          'Word gets round, somehow, that you are asking careful questions. A week later a note is pushed under your door in a very elegant hand: "Information is expensive. Curiosity is more so. Come and see me. M."',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'a1_sect_wing', act: 1, mark: 'talk', title: 'Under the sect’s wing', when: { kind: 'sect' }, after: ['a1_who_to_tell'], before: 5,
+    if: [{ beat: 'a1_who_to_tell', choice: ['tell'] }],
+    lines: [
+      tell('Afterwards, small things change. A senior sister falls into step beside you on the road to the market and does not explain why. Your door has a ward on it that you did not put there.'),
+      say('The elder', 'Cultivate. Grow strong. When you are strong enough to be told the rest, we will tell you. Until then {sect} stands at your back, and that is more than most of the ones who carried those rings ever had.'),
+    ],
+  },
+  {
+    id: 'a1_pill_fox', act: 1, mark: 'talk', title: 'The Pill Fox', when: { kind: 'realm', min: 3 }, after: ['a1_who_to_tell'], before: 5,
+    if: [{ beat: 'a1_who_to_tell', choice: ['keep'] }],
+    lines: [
+      tell('The note leads to a pill shop in a back street, and behind the counter, a young woman with a fox’s smile and a fox’s eyes, weighing powders on a tiny brass scale.'),
+      say('Mo Qingyu', 'Mo Qingyu. The Pill Fox, people say, which is unkind, because foxes give nothing away and I sell everything. Including, today, a little advice, for free.'),
+      say('Mo Qingyu', 'The thing in your pack. Do not show it to your sect, or to anyone in white robes. When you want to know who made it, come back with stones. I will be here. I am always here.'),
     ],
   },
 ];

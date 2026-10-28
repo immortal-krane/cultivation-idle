@@ -22,6 +22,7 @@ const loading = import.meta.glob('../../assets/art/loading/*.webp', { eager: tru
 const meetings = import.meta.glob('../../assets/art/meetings/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const moments = import.meta.glob('../../assets/art/moments/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const battlegrounds = import.meta.glob('../../assets/art/battlegrounds/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const story = import.meta.glob('../../assets/art/story/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
 /** The story's scenes painted for the loading scroll (art/loading/), any names; none until painted. */
 export const loadingPaintings = (): string[] => Object.values(loading);
@@ -37,6 +38,8 @@ export const meetingArt = (castId: string) => byName(meetings, castId);
 export const momentArt = (opportunityId: string) => byName(moments, opportunityId);
 /** Where a region's fights happen (art/battlegrounds/), a band across the top of the fight. */
 export const battlegroundArt = (regionId: string) => byName(battlegrounds, regionId);
+/** A moment of the story (art/story/<beatId>), filling the screen behind its words. */
+export const storyArt = (beatId: string) => byName(story, beatId);
 
 /** Undefined until the art exists, so every caller falls back to its emoji on its own. */
 /**

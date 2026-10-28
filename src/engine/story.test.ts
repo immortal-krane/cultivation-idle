@@ -29,13 +29,75 @@ function readAll(game: Game): string[] {
 }
 
 describe('the story', () => {
-  it('every origin is a thread of five, and every beat it points to exists', () => {
-    for (const o of ORIGINS) expect(STORY_BEATS.filter((b) => b.origin === o.id), o.name).toHaveLength(5);
+  it('every origin is a thread of five, with two endings, and every beat it points to exists', () => {
+    for (const o of ORIGINS) {
+      const ids = STORY_BEATS.filter((b) => b.origin === o.id).map((b) => b.id);
+      expect(new Set(ids.map((id) => id.replace(/b$/, ''))).size, o.name).toBe(5);
+      expect(ids, `${o.name} ends two ways`).toContain(`${o.id}_5b`);
+    }
     for (const b of STORY_BEATS) {
       expect(b.lines.length, b.id).toBeGreaterThan(0);
       for (const a of b.after ?? []) expect(STORY_BEAT_BY_ID[a], `${b.id} waits for ${a}`).toBeTruthy();
       for (const l of b.lines) expect(l.text.replace(/\{name\}|\{sect\}/g, ''), b.id).not.toMatch(/[{}]/);
+      // A road names a real choice, and a choice that opens roads has one for the unasked.
+      for (const c of b.if ?? []) {
+        const at = STORY_BEAT_BY_ID[c.beat];
+        expect(at?.choices?.map((x) => x.id), `${b.id} follows ${c.beat}`).toEqual(expect.arrayContaining(c.choice));
+        expect(at.choices!.map((x) => x.id), `${c.beat} has a road for the unasked`).toContain(at.default);
+      }
     }
+  });
+
+  it('each choice at an origin’s fourth beat leads to its own ending', () => {
+    for (const o of ORIGINS) {
+      const fourth = STORY_BEAT_BY_ID[`${o.id}_4`];
+      const endings = fourth.choices!.map((c) => {
+        const game = newGame(o.id);
+        game.state.story.seen.push(...STORY_BEATS.filter((b) => b.origin === o.id && /_[1-4]$/.test(b.id)).map((b) => b.id), 'p0', 'a1_body');
+        game.state.story.choices[fourth.id] = c.id;
+        game.state.player.realm = 3;
+        return readAll(game).find((id) => id.startsWith(`${o.id}_5`));
+      });
+      expect(new Set(endings).size, o.name).toBe(fourth.choices!.length);
+    }
+  });
+
+  it('a choice never asked takes the road the story first had', () => {
+    const game = newGame('burnedVillage');
+    game.state.story.seen.push('p0', 'a1_body', 'burnedVillage_1', 'burnedVillage_2', 'burnedVillage_3', 'burnedVillage_4');
+    game.state.player.realm = 3;
+    expect(readAll(game)).toContain('burnedVillage_5');
+  });
+
+  it('who you tell about the rings decides who stands with you', () => {
+    for (const [choice, next] of [['tell', 'a1_sect_wing'], ['keep', 'a1_pill_fox']] as const) {
+      const game = newGame('debt');
+      game.state.story.seen.push('a1_core');
+      game.state.player.realm = 3;
+      game.state.sect.id = 'azureCloud';
+      tickStory(game);
+      while (currentBeat(game.state) && currentBeat(game.state)!.id !== 'a1_who_to_tell') {
+        const b = currentBeat(game.state)!;
+        if (b.choices?.length && !game.state.story.choices[b.id]) game.chooseStory(b.choices[0].id);
+        game.dismissStoryBeat();
+        tickStory(game);
+      }
+      expect(game.chooseStory(choice)).toBe(true);
+      game.dismissStoryBeat();
+      const read = readAll(game);
+      expect(read, choice).toContain(next);
+      expect(read, choice).not.toContain(next === 'a1_sect_wing' ? 'a1_pill_fox' : 'a1_sect_wing');
+    }
+  });
+
+  it('a beat added to a stretch already climbed past is passed by, not opened late', () => {
+    const game = newGame('debt');
+    game.state.story.seen.push('a1_core');
+    game.state.player.realm = 6;
+    game.state.sect.id = 'azureCloud';
+    const read = readAll(game);
+    expect(read).not.toContain('a1_who_to_tell');
+    expect(game.state.story.seen).toContain('a1_who_to_tell');
   });
 
   it('a new cultivator draws an origin and opens with the prologue, then their own opening', () => {
@@ -93,8 +155,9 @@ describe('the story', () => {
     game.state.player.realm = 3;
     game.state.stats.opportunitiesResolved = 1;
     const read = readAll(game);
-    expect(read.indexOf('prophecy_5')).toBeGreaterThan(-1);
-    expect(read.indexOf('a1_core')).toBeGreaterThan(read.indexOf('prophecy_5'));
+    const ending = read.findIndex((id) => id.startsWith('prophecy_5'));
+    expect(ending).toBeGreaterThan(-1);
+    expect(read.indexOf('a1_core')).toBeGreaterThan(ending);
   });
 
   it('a save from before the story gets an origin, and nothing it has climbed past is thrust at it', () => {

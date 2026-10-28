@@ -1,3 +1,4 @@
+import { readStory } from '../e2e/story';
 import { expect, test, type ConsoleMessage, type FrameLocator, type Page } from '@playwright/test';
 
 // The itch build, served the way itch actually serves it: from a numbered subdirectory, inside an
@@ -38,7 +39,8 @@ test.describe('the itch build, nested and framed', () => {
     // Character creation, then into the game proper.
     await expect(g.getByRole('heading', { name: 'Who Are You?' })).toBeVisible({ timeout: 30_000 });
 
-    // The detail question and the creation tour come first for a newcomer (src/ui/Guidance.tsx).
+    // The story's opening first, then the detail question and the creation tour (src/ui/Guidance.tsx).
+    await readStory(page, g);
     await g.getByRole('button', { name: /^Continue with/ }).click();
     await g.getByRole('button', { name: 'Skip the tour' }).click();
     await g.getByRole('button', { name: /Male/ }).click();
@@ -81,6 +83,7 @@ test.describe('the itch build, nested and framed', () => {
     const g = game(page);
     await g.getByRole('button', { name: 'Play on this device' }).click();
     await expect(g.getByRole('heading', { name: 'Who Are You?' })).toBeVisible({ timeout: 30_000 });
+    await readStory(page, g);
     await g.getByRole('button', { name: /^Continue with/ }).click();
     await g.getByRole('button', { name: 'Skip the tour' }).click();
     const frame = page.frames()[1];

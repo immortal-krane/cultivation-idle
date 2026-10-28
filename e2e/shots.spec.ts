@@ -1,3 +1,4 @@
+import { readStory } from './story';
 import { expect, test } from '@playwright/test';
 
 // Screenshots of the opening, for looking at rather than asserting on.
@@ -39,6 +40,8 @@ test.describe('opening screenshots', () => {
     if (await local.isVisible().catch(() => false)) await local.click();
 
     await expect(page.getByRole('heading', { name: 'Who Are You?' })).toBeVisible();
+    await page.screenshot({ path: 'test-results/shot-0-prologue.png' });
+    await readStory(page);
     await page.screenshot({ path: 'test-results/shot-0-detail.png' });
     await page.getByRole('button', { name: /^Continue with/ }).click();
     for (let i = 1; i <= 7; i++) {
@@ -55,6 +58,8 @@ test.describe('opening screenshots', () => {
     await page.getByRole('button', { name: 'Begin cultivating' }).click();
 
     await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
+    await page.screenshot({ path: 'test-results/shot-0-origin.png' });
+    await readStory(page);
     for (let i = 1; i <= 6; i++) {
       await page.waitForTimeout(400);
       await page.screenshot({ path: `test-results/shot-${i}-tour.png` });
