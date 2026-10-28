@@ -1,3 +1,4 @@
+import { CACHES_PER_REGION } from '../data/caches';
 import { LANDMARKS, SECRETS, SPOTS_PER_REGION, spotAction, type LandmarkDef, type LandmarkKind, type SecretKind } from '../data/explore';
 import { GROUND_RADIUS, HUNTING_GROUNDS, type HuntingGroundDef } from '../data/hunt';
 import { REGION_MAP_BY_ID } from '../data/map';
@@ -422,3 +423,40 @@ export function fallFor(regionId: string, land: LandProfile & Shaped, taken: num
   return { bearing: best, path, ...kind };
 }
 
+
+/** A buried cache (data/caches.ts): one of a day's few in this land, found by walking near it. */
+export interface CacheSpot {
+  i: number;
+  x: number;
+  z: number;
+}
+
+/**
+ * Where a land's caches are buried today: spread out over the wilds, clear of everything else found
+ * there, and somewhere new each day, so there is always ground worth walking.
+ */
+export function placeCaches(regionId: string, day: number, land: LandProfile & Shaped, solids: Solid[], keep: Keep[]): CacheSpot[] {
+  const seed = seedOf(regionId) ^ Math.imul(day + 1, 0x9e3779b1);
+  const out: CacheSpot[] = [];
+  for (let n = 0; out.length < CACHES_PER_REGION && n < 4000; n++) {
+    const a = hash(seed, n * 2) * Math.PI * 2;
+    const r = 30 + Math.sqrt(hash(seed, n * 2 + 1)) * 86;
+    const x = Math.sin(a) * r;
+    const z = Math.cos(a) * r;
+    if (!clearOf(x, z, land, [...keep, ...out.map((c) => ({ x: c.x, z: c.z, r: 40 }))], 3)) continue;
+    if (!standable(land, solids, x, z)) continue;
+    out.push({ i: out.length, x, z });
+  }
+  return out;
+}
+
+/** Which way, and roughly how far, something lies from where you stand: "far to the north-east". */
+export function bearingWords(fromX: number, fromZ: number, toX: number, toZ: number): string {
+  const d = Math.hypot(toX - fromX, toZ - fromZ);
+  // North is -z in the walk (the camera starts looking up the street, along -z).
+  const angle = Math.atan2(toX - fromX, -(toZ - fromZ));
+  const names = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+  const dir = names[(Math.round(angle / (Math.PI / 4)) + 8) % 8];
+  if (d < 12) return 'close by, here somewhere';
+  return `${d > 70 ? 'far ' : d > 30 ? '' : 'not far '}to the ${dir}`;
+}

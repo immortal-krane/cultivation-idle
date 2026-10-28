@@ -17,7 +17,7 @@ import { batchInHand, HAND_DOUBLE_MAX, HAND_QUALITY_MAX, handBlocker } from '../
 import { isQualitySkill } from '../engine/systems/crafting';
 import { itemCount } from '../engine/systems/inventory';
 import { canPerform } from '../engine/systems/skills';
-import { timeBlocker } from '../engine/systems/lineage';
+import { currentMaster, guidanceReady, timeBlocker } from '../engine/systems/lineage';
 import { useSettings } from '../platform/settings';
 import { ConfirmButton, ModifierList } from '../ui/components';
 import { useGame } from '../ui/useGame';
@@ -29,7 +29,10 @@ import { startPlay, type HandPlay } from './handGames';
 import { HandWork, StationFx } from './HandWork';
 import { HAND_WORDS, STATION_OF, stationView, type HandSkill } from './handStations';
 import { cropIconTexture, portraitTexture } from './portraits';
-import { FRAME, TROPHY_SLOTS, trophiesOf } from './trophies';
+import { FRAME, standTreasures, TROPHY_SLOTS, trophiesOf } from './trophies';
+import { treasureDef } from '../engine/systems/treasures';
+import { ELEMENT_INFO } from '../data/roots';
+import type { TreasureInstance } from '../engine/state';
 import { NO_INK_LAYER } from './InkPass';
 import { toonRamp } from './toon';
 import { BeastFollower, PersonFollower } from './FollowersScene';
@@ -37,6 +40,8 @@ import type { Follower } from './followers';
 import { firstSpot, freeAt, residentsOf, residentSolids, wanderStep, type Resident, type Wander } from './residents';
 import { PlayerFigure } from './WalkScene';
 import './walk.css';
+import { windowView, type Weather, type WindowView } from './windowView';
+import { calendar } from '../engine/systems/time';
 
 /**
  * The cave abode, room by room (data/abodeRooms.ts): a room you have built, drawn in 3D and seen
@@ -54,6 +59,7 @@ const snap = (v: number) => Math.round(v * 4) / 4;
 export default function RoomMode({ onLeave }: { onLeave: () => void }) {
   const game = useGame();
   const s = game.state;
+  const cal = calendar(s);
   const settings = useSettings();
   const rooms = roomsOpen(s.abode.rooms);
   const [room, setRoom] = useState<RoomKey>('hall');
@@ -80,6 +86,8 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
   // The bosses you have slain, hung in the hall, and the one you are looking at.
   const trophies = room === 'hall' ? trophiesOf(s) : [];
   const trophyAt = talking?.startsWith('trophy:') ? (trophies.find((t) => t.boss.id === talking.slice(7)) ?? null) : null;
+  const onStands = standTreasures(s, room);
+  const treasureAt = talking?.startsWith('treasure:') ? (onStands.find((t) => `treasure:${t.uid}` === talking) ?? null) : null;
   // A field you are looking at in the herb garden, by its plot.
   const lookingAt = talking?.startsWith('field:') ? Number(talking.slice(6)) : null;
   const open = plotCount(s);
@@ -144,12 +152,13 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
           <RoomScene
             key={room}
             room={room}
-            sky={room === 'hall' || room === 'meditation' ? windowSky(s.player.realm) : null}
+            sky={room === 'hall' || room === 'meditation' ? windowView(cal.hour, cal.season, s.player.realm) : null}
             garden={room === 'herbGarden'}
             pieces={pieces}
             residents={residents}
             fields={fields}
             trophies={trophies}
+            onStands={onStands}
             focus={working}
             play={play}
             talking={arranging ? null : talking}
@@ -320,6 +329,22 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
           <span className="text-sm">{trophyAt.boss.description.replace(/^Boss\.\s*/, '')}</span>
         </aside>
       )}
+      {!arranging && treasureAt && (
+        <aside className="walk-hud room-card" aria-label={treasureDef(treasureAt).name}>
+          <button type="button" className="small room-card-close" aria-label="Close" onClick={() => setTalking(null)}>
+            ✕
+          </button>
+          <strong>
+            {treasureDef(treasureAt).icon} {treasureDef(treasureAt).name}
+          </strong>
+          <span className="text-xs">
+            {ELEMENT_INFO[treasureDef(treasureAt).element].name}
+            {treasureDef(treasureAt).rank ? ` · rank ${treasureDef(treasureAt).rank}` : ''}
+            {s.treasures.attuned.includes(treasureAt.uid) ? ' · attuned' : ''}
+          </span>
+          <span className="text-sm">{treasureDef(treasureAt).description}</span>
+        </aside>
+      )}
       {!arranging && lookingAt !== null && (
         <aside className="walk-hud room-card room-field" aria-label={`Spirit field ${lookingAt + 1}`}>
           <button type="button" className="small room-card-close" aria-label="Close" onClick={() => setTalking(null)}>
@@ -363,26 +388,19 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
   );
 }
 
-/** The sky in the window, by how far you have climbed: dawn, day, dusk, stars, then gold. */
-function windowSky(realm: number): [string, string] {
-  if (realm <= 1) return ['#f6d6a4', '#e8a46a'];
-  if (realm <= 3) return ['#a8d4ec', '#6fa7d8'];
-  if (realm <= 6) return ['#8a72c0', '#3e3470'];
-  if (realm <= 9) return ['#2a3470', '#0e1230'];
-  return ['#fff0b0', '#e6b84a'];
-}
-
-export function RoomScene({ room, sky, garden, colours, pieces, residents, fields, trophies, focus = null, play, talking, onTalk, held, gender, still, arranging, holding, onPick, onDrop }: {
+export function RoomScene({ room, sky, garden, colours, pieces, residents, fields, trophies, onStands = [], focus = null, play, talking, onTalk, held, gender, still, arranging, holding, onPick, onDrop }: {
   /** Which room, for the tests' hook: one of the abode's, or a town's building. */
   room: string;
-  /** The sky through the window, if the room has one, and a garden's grass for a floor. */
-  sky: [string, string] | null;
+  /** The view through the window, if the room has one (windowView.ts), and a garden's grass for a floor. */
+  sky: WindowView | null;
   garden: boolean;
   colours?: RoomColours;
   pieces: Furnishing[];
   residents: Resident[];
   fields: FieldView[];
   trophies: ReturnType<typeof trophiesOf>;
+  /** The treasures on this room's treasure stands, one to a stand in the order they stand (trophies.ts). */
+  onStands?: TreasureInstance[];
   /** The station you are working at by hand: the view becomes your own, over it. */
   focus?: number | null;
   play?: RefObject<HandPlay | null>;
@@ -459,7 +477,7 @@ export function RoomScene({ room, sky, garden, colours, pieces, residents, field
       <color attach="background" args={['#0b0e10']} />
       <ambientLight intensity={0.9} />
       <directionalLight position={[-6, 12, -8]} intensity={1.6} />
-      <Shell ramp={ramp} sky={sky} garden={garden} colours={colours} />
+      <Shell ramp={ramp} sky={sky} garden={garden} colours={colours} still={still} />
       {/* The floor, for the pointer while arranging: where a held piece would go down. */}
       {arranging && (
         <mesh
@@ -510,6 +528,9 @@ export function RoomScene({ room, sky, garden, colours, pieces, residents, field
       })}
       {ghost && <Piece p={ghost} ramp={ramp} ghost={fits ? '#4fbf9f' : '#d0473c'} />}
       <Trophies hung={trophies} ramp={ramp} onLook={onTalk} />
+      {pieces
+        .filter((p) => p.kind === 'stand')
+        .map((p, k) => (onStands[k] ? <TreasureOrb key={`orb-${onStands[k].uid}`} at={p} treasure={onStands[k]} still={still} onLook={onTalk} /> : null))}
       <Residents who={residents} pieces={pieces} still={still} ramp={ramp} talking={talking} onTalk={onTalk} me={body} />
       {at && play && <StationFx p={at} play={play} />}
       {/* Working by hand, you see through your own eyes: no figure of yours in the way. */}
@@ -518,6 +539,42 @@ export function RoomScene({ room, sky, garden, colours, pieces, residents, field
       </group>
       <InkPass glow={false} />
     </>
+  );
+}
+
+/** A Heaven and Earth Treasure on its stand: a slow light in its element's colour, turning above the plate. */
+function TreasureOrb({ at, treasure, still, onLook }: { at: Furnishing; treasure: TreasureInstance; still: boolean; onLook?: (key: string) => void }) {
+  const orb = useRef<THREE.Group>(null);
+  const colour = ELEMENT_INFO[treasureDef(treasure).element].color;
+  useFrame(({ clock }) => {
+    const g = orb.current;
+    if (!g || still) return;
+    const t = clock.getElapsedTime();
+    g.position.y = 1.4 + Math.sin(t * 1.3 + treasure.uid) * 0.05;
+    g.rotation.y = t * 0.6;
+  });
+  return (
+    <group
+      ref={orb}
+      position={[at.x, 1.4, at.z]}
+      onClick={
+        onLook
+          ? (e: ThreeEvent<MouseEvent>) => {
+              e.stopPropagation();
+              onLook(`treasure:${treasure.uid}`);
+            }
+          : undefined
+      }
+    >
+      <mesh>
+        <octahedronGeometry args={[0.2]} />
+        <meshBasicMaterial color={colour} />
+      </mesh>
+      <mesh>
+        <sphereGeometry args={[0.32, 16, 12]} />
+        <meshBasicMaterial color={colour} transparent opacity={0.18} depthWrite={false} />
+      </mesh>
+    </group>
   );
 }
 
@@ -743,7 +800,7 @@ export interface RoomColours {
   pillar: string;
 }
 
-function Shell({ ramp, sky, garden, colours }: { ramp: THREE.Texture; sky: [string, string] | null; garden: boolean; colours?: RoomColours }) {
+function Shell({ ramp, sky, garden, colours, still = false }: { ramp: THREE.Texture; sky: WindowView | null; garden: boolean; colours?: RoomColours; still?: boolean }) {
   const mats = useMemo(
     () => ({
       floor: toon(garden ? '#5f7a44' : '#7a5a3c', ramp),
@@ -761,12 +818,12 @@ function Shell({ ramp, sky, garden, colours }: { ramp: THREE.Texture; sky: [stri
     c.height = 64;
     const g = c.getContext('2d')!;
     const grad = g.createLinearGradient(0, 0, 0, 64);
-    grad.addColorStop(0, sky[1]);
-    grad.addColorStop(1, sky[0]);
+    grad.addColorStop(0, sky.sky[1]);
+    grad.addColorStop(1, sky.sky[0]);
     g.fillStyle = grad;
     g.fillRect(0, 0, 4, 64);
     return new THREE.CanvasTexture(c);
-  }, [sky]);
+  }, [sky?.sky[0], sky?.sky[1]]); // eslint-disable-line react-hooks/exhaustive-deps
   const W = ROOM_W;
   const D = ROOM_D;
   return (
@@ -809,6 +866,8 @@ function Shell({ ramp, sky, garden, colours }: { ramp: THREE.Texture; sky: [stri
             <planeGeometry args={[3, 1.8]} />
             <meshBasicMaterial map={skyTex} side={THREE.DoubleSide} />
           </mesh>
+          {sky?.stars && <WindowStars />}
+          {sky?.weather && <WindowWeather kind={sky.weather} still={still} />}
           {/* The window's lattice. */}
           {[-0.75, 0, 0.75].map((x) => (
             <mesh key={x} material={mats.beam} position={[x, 0, -0.07]}>
@@ -817,6 +876,57 @@ function Shell({ ramp, sky, garden, colours }: { ramp: THREE.Texture; sky: [stri
           ))}
         </group>
       )}
+    </group>
+  );
+}
+
+/** A scatter of stars on the night sky in the window: fixed points, the same every night. */
+function WindowStars() {
+  const points = useMemo(() => Array.from({ length: 18 }, (_, i) => [((i * 0.6180339) % 1) * 2.8 - 1.4, ((i * 0.3819660 + 0.2) % 1) * 1.6 - 0.8] as const), []);
+  return (
+    <group position={[0, 0, -0.055]}>
+      {points.map(([x, y], i) => (
+        <mesh key={i} position={[x, y, 0]}>
+          <planeGeometry args={[0.025, 0.025]} />
+          <meshBasicMaterial color="#fff6d8" side={THREE.DoubleSide} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+const WEATHER_LOOK: Record<Weather, { colour: string; size: [number, number]; fall: number; sway: number }> = {
+  petals: { colour: '#f4b8c8', size: [0.05, 0.04], fall: 0.25, sway: 0.18 },
+  rain: { colour: '#a8c8e0', size: [0.012, 0.16], fall: 2.2, sway: 0 },
+  leaves: { colour: '#d8823a', size: [0.06, 0.045], fall: 0.35, sway: 0.25 },
+  snow: { colour: '#f8fbff', size: [0.04, 0.04], fall: 0.18, sway: 0.1 },
+};
+
+/** The season drifting past the window: blossom, rain, leaves or snow, inside its frame. */
+function WindowWeather({ kind, still }: { kind: Weather; still: boolean }) {
+  const look = WEATHER_LOOK[kind];
+  const flakes = useRef<THREE.Group>(null);
+  const seeds = useMemo(() => Array.from({ length: 16 }, (_, i) => ({ x: ((i * 0.6180339) % 1) * 2.8 - 1.4, y: ((i * 0.7548776) % 1) * 1.8 - 0.9, phase: i * 1.3 })), []);
+  useFrame(({ clock }) => {
+    const g = flakes.current;
+    if (!g || still) return;
+    const t = clock.getElapsedTime();
+    g.children.forEach((m, i) => {
+      const s = seeds[i];
+      // Falling from the top of the frame to its foot, and round again.
+      const y = 0.9 - ((((0.9 - s.y + t * look.fall) % 1.8) + 1.8) % 1.8);
+      m.position.set(s.x + Math.sin(t + s.phase) * look.sway * 0.3, y, 0);
+      m.rotation.z = kind === 'rain' ? 0.15 : t + s.phase;
+    });
+  });
+  return (
+    <group ref={flakes} position={[0, 0, -0.06]}>
+      {seeds.map((s, i) => (
+        <mesh key={i} position={[s.x, s.y, 0]}>
+          <planeGeometry args={look.size} />
+          <meshBasicMaterial color={look.colour} side={THREE.DoubleSide} />
+        </mesh>
+      ))}
     </group>
   );
 }
@@ -862,6 +972,14 @@ function partsOf(kind: FurnitureKind): Part[] {
     case 'counter': return [box(d.w, d.h - 0.08, d.d, 0, (d.h - 0.08) / 2, 0, C.lacquer), box(d.w + 0.1, 0.08, d.d + 0.1, 0, d.h - 0.04, 0, C.wood), box(d.w - 0.3, 0.5, 0.04, 0, 0.45, -d.d / 2 - 0.01, C.red)];
     case 'stove': return [box(d.w, d.h - 0.1, d.d, 0, (d.h - 0.1) / 2, 0, C.stone), box(d.w * 0.4, 0.3, 0.06, 0, 0.32, -d.d / 2 - 0.02, C.fire), cyl(0.38, 0.12, -0.25, d.h - 0.02, 0, C.iron, 0.42), box(0.3, 0.06, 0.06, 0.2, d.h + 0.02, 0, C.wood)];
     case 'weaponRack': return [box(d.w, 0.1, 0.3, 0, 0.2, 0, C.wood), box(d.w, 0.1, 0.3, 0, 1.5, 0, C.wood), box(0.1, d.h, 0.1, -d.w / 2, d.h / 2, 0, C.wood), box(0.1, d.h, 0.1, d.w / 2, d.h / 2, 0, C.wood), ...[-0.6, 0, 0.6].map((x) => box(0.06, 1.6, 0.04, x, 0.95, 0.12, C.iron))];
+    // The treasure on a stand is drawn by the room (TreasureOnStand), above its top plate.
+    case 'stand': return [cyl(0.32, 0.12, 0, 0.06, 0, C.iron, 0.28), cyl(0.12, 0.8, 0, 0.52, 0, C.jade), cyl(0.3, 0.1, 0, 0.97, 0, C.iron, 0.34)];
+    case 'teaPuppet': return [cyl(0.22, 0.5, 0, 0.25, 0, C.wood, 0.16), { shape: 'ball', size: [0.15, 0, 0], at: [0, 0.65, 0], colour: C.wood }, cyl(0.17, 0.05, 0, 0.82, 0, C.lacquer, 0.2), box(0.35, 0.06, 0.06, 0.2, 0.45, 0, C.wood), { shape: 'ball', size: [0.12, 0, 0], at: [0.4, 0.42, 0], colour: C.jade }];
+    case 'wardScroll': return [box(0.06, d.h, 0.06, -d.w / 2, d.h / 2, 0, C.lacquer), box(0.06, d.h, 0.06, d.w / 2, d.h / 2, 0, C.lacquer), box(d.w + 0.1, 0.06, 0.08, 0, d.h, 0, C.lacquer), box(d.w * 0.7, d.h * 0.75, 0.02, 0, d.h * 0.55, 0, C.paper), ...[0, 1, 2].map((i) => box(0.08, 0.22, 0.03, 0, d.h * 0.78 - i * 0.35, 0, C.red))];
+    case 'guqin': return [box(d.w, 0.06, d.d * 0.6, 0, 0.32, 0, C.lacquer), ...[-1, 1].map((sx) => box(0.08, 0.3, d.d * 0.5, sx * (d.w / 2 - 0.12), 0.15, 0, C.lacquer)), box(d.w * 0.95, 0.07, d.d * 0.35, 0, 0.39, 0, C.wood), ...[0, 1, 2, 3, 4, 5, 6].map((i) => box(d.w * 0.9, 0.01, 0.01, 0, 0.435, -0.12 + i * 0.04, C.cream))];
+    case 'calligraphy': return [box(d.w, d.h, 0.06, 0, d.h / 2 + 0.05, 0, C.lacquer), box(d.w * 0.85, d.h * 0.85, 0.02, 0, d.h / 2 + 0.05, -0.04, C.paper), box(0.5, 0.7, 0.01, 0, d.h / 2 + 0.15, -0.055, C.lacquer), box(d.w * 0.6, 0.1, d.d, 0, 0.05, 0, C.wood)];
+    case 'spiritPine': return [cyl(0.36, 0.3, 0, 0.15, 0, C.stone, 0.42), box(0.08, 0.5, 0.08, 0, 0.55, 0, C.wood), { shape: 'cone', size: [0.45, 0.5, 0], at: [0, 0.95, 0], colour: C.leaf }, { shape: 'cone', size: [0.32, 0.4, 0], at: [0.15, 1.2, 0], colour: C.jade }];
+    case 'starFragment': return [cyl(0.38, 0.15, 0, 0.075, 0, C.stone, 0.32), { shape: 'oct', size: [0.38, 0, 0], at: [0, 0.62, 0], colour: C.gold }];
   }
 }
 
@@ -997,6 +1115,23 @@ function ResidentCard({ who, onClose }: { who: Follower; onClose: () => void }) 
           Spend time together
         </button>
         {!can.ok && can.reason && <span className="text-xs">{can.reason}.</span>}
+      </>
+    );
+  } else if (who.kind === 'master') {
+    const master = currentMaster(s);
+    body = master && (
+      <>
+        <strong>
+          {master.name}, {master.title}
+        </strong>
+        <span className="text-xs">Your master, come to see how you are getting on</span>
+        {guidanceReady(s) ? (
+          <button type="button" className="small primary" onClick={() => setSaid(game.askGuidance())}>
+            Ask for guidance
+          </button>
+        ) : (
+          <span className="text-sm">{master.name} nods, satisfied, and is gone before you can see them out.</span>
+        )}
       </>
     );
   } else if (who.kind === 'disciple') {

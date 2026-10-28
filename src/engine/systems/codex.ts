@@ -3,6 +3,7 @@ import { MONSTERS, REGIONS, TECHNIQUE_LIST } from '../../data/combat';
 import { LOT_POOL } from '../../data/auction';
 import { RUINED_OUTPUT } from '../../data/crafting';
 import { DUNGEONS } from '../../data/dungeons';
+import { EXCHANGE_POOL, TALLY } from '../../data/caches';
 import { ITEM_LIST, ITEMS } from '../../data/items';
 import { ALL_MAP_REGIONS } from '../../data/map';
 import { COMMON_TREASURY, SECTS } from '../../data/sects';
@@ -106,6 +107,9 @@ function buildSources(): Record<string, ItemSource[]> {
   for (const r of SECRET_REALMS) {
     for (const x of [...r.herbs, ...r.treasures, ...r.guardianLoot, ...r.inheritance]) add(x.itemId, { text: `Found in the ${r.name}`, hint: 'Found in a secret realm', page: 'world' });
   }
+  // Buried caches in the walk (data/caches.ts), and what their tallies buy.
+  add(TALLY, { text: 'Dug up from the caches buried in every land each day: walk a land to find them', hint: 'Buried out in the wilds', page: 'world' });
+  for (const e of EXCHANGE_POOL) add(e.itemId, { text: `The Tally Exchange, for ${e.price} Jade Tallies, in the weeks it is on the shelf`, hint: 'From the Tally Exchange', page: 'world' });
   for (const b of WORLD_BOSSES) {
     for (const x of [...b.silver, ...b.gold]) add(x.itemId, { text: `A share of the spoils from ${b.name}`, hint: 'From a world boss', page: 'world' });
   }

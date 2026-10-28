@@ -79,7 +79,7 @@ test.describe('walking your own sect', () => {
     await expect(page.getByText(/cut down 1 of 5\. The rest break through/)).toBeVisible();
   });
 
-  test('opens from its page, bears its name, and its main hall leads back', async ({ page }) => {
+  test('opens from its page, bears its name, and its main hall is a room with your disciples in it', async ({ page }) => {
     const save = sectSave();
     await page.addInitScript(([k, v]) => localStorage.setItem(k, v), ['ascendant-dao:local:0', JSON.stringify(save)] as const);
     await page.goto('/');
@@ -99,7 +99,7 @@ test.describe('walking your own sect', () => {
     const people = await page.evaluate(() => (window as unknown as { __people: { npcs: { name: string }[] } }).__people.npcs.map((n) => n.name));
     expect(people).toEqual(expect.arrayContaining(['Han Li', 'Mei Zhu']));
 
-    // Up to the main hall's door, and through it: back to the sect's page.
+    // Up to the main hall's door, and through it: the hall, your disciples in it, and from there the sect's page.
     await page.evaluate(() => {
       const w = (window as unknown as { __walker: { site: { doors: { x: number; z: number; home?: boolean }[] }; mover: object; ground: { height: (x: number, z: number) => number } } }).__walker;
       const d = w.site.doors.find((x) => x.home)!;
@@ -108,6 +108,13 @@ test.describe('walking your own sect', () => {
     await expect(page.getByRole('button', { name: /Enter the Cloud-Piercing Sect/ })).toBeVisible();
     await page.locator('.walk-stage').focus();
     await page.keyboard.press('KeyF');
+    const hall = page.getByRole('dialog', { name: 'Cloud-Piercing Sect, the Main Hall' });
+    await expect(hall).toBeVisible();
+    // The first disciple at the dais, the other in the hall's places.
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __residents?: () => { key: string }[] }).__residents?.().map((r) => r.key) ?? []))
+      .toEqual(expect.arrayContaining(['keeper', 'folk:sectmember:2']));
+    await hall.getByRole('button', { name: 'Your sect’s page' }).click();
     await expect(scene).toHaveCount(0);
     await expect(page.getByRole('button', { name: /Walk your sect/ })).toBeVisible();
   });

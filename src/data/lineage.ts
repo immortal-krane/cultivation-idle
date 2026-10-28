@@ -27,6 +27,8 @@ export interface MasterDef {
   /** Highest realm you may still be at when you ask to be taken in. */
   maxRealm: number;
   description: string;
+  /** The figure drawn when they visit your hall (world3d/residents.ts), for those written as he or she. */
+  figure?: 'male' | 'female';
   /** What serving them is worth while the bond stands. */
   modifiers: Modifier[];
   /** The scroll they press on you the first day. An ordinary item, so reading it works as usual. */
@@ -40,6 +42,7 @@ export interface MasterDef {
 export const MASTERS: MasterDef[] = [
   {
     id: 'swordHermit',
+    figure: 'male',
     minRealm: 0,
     name: 'The Hermit of Cold Pine Ridge',
     title: 'a swordsman who stopped competing',
@@ -61,6 +64,7 @@ export const MASTERS: MasterDef[] = [
   },
   {
     id: 'pillCrone',
+    figure: 'female',
     minRealm: 0,
     name: 'Grandmother Ye',
     title: 'an alchemist barred from three sects',
@@ -82,6 +86,7 @@ export const MASTERS: MasterDef[] = [
   },
   {
     id: 'wanderingMonk',
+    figure: 'male',
     minRealm: 0,
     name: 'The Monk Who Counts Stones',
     title: 'of no temple in particular',
@@ -110,6 +115,7 @@ export const MASTERS: MasterDef[] = [
   // a thing that happens to you rather than the end of the system.
   {
     id: 'ashGateWidow',
+    figure: 'female',
     name: 'The Widow of the Ash Gate',
     title: 'who held a pass for nine days',
     minRealm: 2,
@@ -131,6 +137,7 @@ export const MASTERS: MasterDef[] = [
   },
   {
     id: 'nineStarArchivist',
+    figure: 'male',
     name: 'Elder Ku',
     title: 'who has never left the archive',
     minRealm: 2,
@@ -152,6 +159,7 @@ export const MASTERS: MasterDef[] = [
   },
   {
     id: 'reedmoorButcher',
+    figure: 'male',
     name: 'The Butcher of Reedmoor',
     title: 'who charges by the body',
     minRealm: 2,
@@ -173,6 +181,7 @@ export const MASTERS: MasterDef[] = [
   },
   {
     id: 'skySealingMonk',
+    figure: 'male',
     name: 'The Sky-Sealing Monk',
     title: 'who has met eleven tribulations',
     minRealm: 5,
@@ -194,6 +203,7 @@ export const MASTERS: MasterDef[] = [
   },
   {
     id: 'fallingStarMistress',
+    figure: 'female',
     name: 'The Mistress of the Falling Star',
     title: 'who reads what has not happened yet',
     minRealm: 5,

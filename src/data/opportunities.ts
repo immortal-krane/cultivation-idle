@@ -75,6 +75,8 @@ export interface OpportunityDef {
   sources: OpportunitySource[];
   minRealm: number;
   weight: number;
+  /** Met only by a cultivator of this martial path: an encounter written for one weapon. */
+  path?: PathId;
   /** Involves a rival (text may use {rival}); optional relationship bounds for who can appear. */
   rival?: { minRelation?: number; maxRelation?: number };
   /** Involves a Dao companion candidate (text may use {companion}, {companionTitle}, {companionMeet}). */

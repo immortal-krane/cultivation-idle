@@ -29,7 +29,7 @@ const SERVE: Record<InteriorKind, string> = {
 
 const NOTHING = () => {};
 
-export default function InteriorMode({ venue, title, town, keeper, folk, colours, onServe, onLeave }: {
+export default function InteriorMode({ venue, title, town, keeper, folk, colours, serveLabel, onServe, onLeave }: {
   venue: InteriorKind;
   /** "Willow Gate Teahouse". */
   title: string;
@@ -40,6 +40,8 @@ export default function InteriorMode({ venue, title, town, keeper, folk, colours
   folk: (Npc | null)[];
   /** A sect's hall in the sect's colours. */
   colours?: RoomColours;
+  /** What the way to the venue's business is called, if not its usual (your own sect's hall). */
+  serveLabel?: string;
   onServe: () => void;
   onLeave: () => void;
 }) {
@@ -103,14 +105,14 @@ export default function InteriorMode({ venue, title, town, keeper, folk, colours
           <div className="walk-region">{town}</div>
         </div>
         <button type="button" className="walk-leave" onClick={onServe}>
-          {SERVE[venue]}
+          {(serveLabel ?? SERVE[venue])}
         </button>
         <button type="button" className="walk-leave" onClick={onLeave}>
           Leave <kbd>Esc</kbd>
         </button>
       </header>
       {who ? (
-        <TownsfolkCard key={who.key} who={who} serve={who.key === 'keeper' ? SERVE[venue] : null} onServe={onServe} onClose={() => setTalking(null)} />
+        <TownsfolkCard key={who.key} who={who} serve={who.key === 'keeper' ? (serveLabel ?? SERVE[venue]) : null} onServe={onServe} onClose={() => setTalking(null)} />
       ) : (
         <aside className="walk-hud walk-help">
           <span>

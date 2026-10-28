@@ -1982,3 +1982,22 @@ details > summary { transition: color 0.15s; }
   flex: 1 1 260px;
   min-width: 0;
 }
+
+/* The cultivator's own story (CharacterPage.tsx, BioPanel): a page to write on, not a field. */
+textarea.bio {
+  width: 100%;
+  min-height: 8em;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+/* The Tally Exchange's shelf (TallyExchange.tsx): a list, a line to each thing and its price. */
+.exchange-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+}

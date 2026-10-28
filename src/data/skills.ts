@@ -448,6 +448,10 @@ actions.push(
     ['forge_nether_refining', 'Refining Stones (nether iron)', '🪨', 67, 13.5, 411, [['nether_iron', 1]], ['refining_stone', 12], 4],
     ['forge_starfall_refining', 'Refining Stones (starfall iron)', '🪨', 87, 17.5, 1170, [['starfall_iron', 1]], ['refining_stone', 25], 5],
   ]),
+  // Furniture of your own making for the abode (data/abodeRooms.ts): sold in no town.
+  ...recipes('forging', [['forge_treasure_stand', 'Treasure Stand', '🏺', 30, 30, 220, [['spirit_jade', 8], ['black_iron', 4], ['ironwood', 4]], ['furn_stand', 1], 2]]),
+  ...recipes('puppetry', [['pup_tea_puppet', 'Tea-serving Puppet', '🫖', 22, 25, 160, [['puppet_joint', 6], ['spirit_thread', 4], ['spirit_wood', 6]], ['furn_teaPuppet', 1], 1]]),
+  ...recipes('talismans', [['ins_ward_scroll', 'Hanging Ward Scroll', '📜', 20, 20, 120, [['talisman_paper', 12], ['spirit_ink', 8], ['ironwood', 2]], ['furn_wardScroll', 1], 1]]),
 );
 
 // The immortal ranks, whose recipes are generated from the same tier table their materials are.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { REGIONS, regionFloor } from '../data/combat';
+import { PATHS, REGIONS, regionFloor } from '../data/combat';
 import { ITEMS } from '../data/items';
 import { FOLLOW_UP_LINKS, FOLLOW_UPS, LATE_OPPORTUNITIES } from '../data/lateOpportunities';
 import { OPPORTUNITIES, OPPORTUNITY_BY_ID, OPPORTUNITY_INBOX_MAX } from '../data/opportunities';
@@ -65,6 +65,31 @@ describe('encounters for every realm', () => {
     }
     expect(late).toBeGreaterThan(early);
     expect(early).toBeGreaterThan(0);
+  });
+
+  it('every martial path has an encounter of its own, met only on that path (Fĕ̈r)', () => {
+    // The sword's grave was there first, for everyone; every other path has one written for it.
+    for (const path of Object.keys(PATHS).filter((p) => p !== 'jian')) {
+      const own = OPPORTUNITIES.filter((o) => o.path === path);
+      expect(own, path).toHaveLength(1);
+      for (const c of own[0].choices) for (const it of c.success.items ?? []) expect(ITEMS[it.itemId], `${own[0].id} gives ${it.itemId}`).toBeTruthy();
+    }
+    // Drawn for a spear cultivator, never for anybody else.
+    const g = game(6);
+    const seen = new Set<string>();
+    for (let i = 0; i < 2000; i++) {
+      g.state.opportunities.inbox = [];
+      for (const source of ['explore', 'meditate', 'combat'] as const) discoverOpportunity(g, source, 0);
+      for (const inst of g.state.opportunities.inbox) seen.add(inst.id);
+    }
+    const pathOnes = [...seen].map((id) => OPPORTUNITY_BY_ID[id]).filter((o) => o.path);
+    expect(pathOnes.every((o) => o.path === g.state.player.activePath)).toBe(true);
+    g.state.player.activePath = 'qiang';
+    for (let i = 0; i < 3000 && !g.state.opportunities.inbox.some((x) => x.id === 'spearAtThePass'); i++) {
+      g.state.opportunities.inbox = [];
+      discoverOpportunity(g, 'explore', 0);
+    }
+    expect(g.state.opportunities.inbox.map((x) => x.id)).toContain('spearAtThePass');
   });
 
   it('never draws a follow-up at random', () => {

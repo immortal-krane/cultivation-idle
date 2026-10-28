@@ -25,7 +25,9 @@ export type RoomKey = 'hall' | RoomId;
 export type FurnitureKind =
   | 'cushion' | 'lowTable' | 'incense' | 'shelf' | 'lantern' | 'screen' | 'cauldron' | 'herbRack'
   | 'anvil' | 'hearth' | 'quench' | 'crystal' | 'plant' | 'desk' | 'pool' | 'arrayDisc' | 'nest'
-  | 'workbench' | 'bed' | 'rug' | 'weaponRack' | 'field' | 'counter' | 'stove';
+  | 'workbench' | 'bed' | 'rug' | 'weaponRack' | 'field' | 'counter' | 'stove'
+  // Not sold in any town: made, won at auction, or found in a secret realm (DecorDef.source).
+  | 'stand' | 'teaPuppet' | 'wardScroll' | 'guqin' | 'calligraphy' | 'spiritPine' | 'starFragment';
 
 export interface FurnitureDef {
   name: string;
@@ -38,6 +40,13 @@ export interface FurnitureDef {
 }
 
 export const FURNITURE: Record<FurnitureKind, FurnitureDef> = {
+  stand: { name: 'Treasure stand', w: 0.7, d: 0.7, h: 1.1, solid: true },
+  teaPuppet: { name: 'Tea-serving puppet', w: 0.6, d: 0.6, h: 1, solid: true },
+  wardScroll: { name: 'Hanging ward scroll', w: 0.9, d: 0.35, h: 2.1, solid: true },
+  guqin: { name: 'Ancient guqin', w: 1.4, d: 0.6, h: 0.6, solid: true },
+  calligraphy: { name: 'An immortal’s calligraphy', w: 1.6, d: 0.35, h: 2, solid: true },
+  spiritPine: { name: 'Thousand-year spirit pine', w: 0.9, d: 0.9, h: 1.3, solid: true },
+  starFragment: { name: 'Fallen star fragment', w: 0.8, d: 0.8, h: 1, solid: true },
   cushion: { name: 'Prayer cushion', w: 0.9, d: 0.9, h: 0.37, solid: false },
   lowTable: { name: 'Low table', w: 1.6, d: 1, h: 0.35, solid: true },
   incense: { name: 'Incense burner', w: 0.8, d: 0.8, h: 1.2, solid: true },
@@ -171,6 +180,8 @@ export interface DecorDef {
   sellPrice: number;
   bonus: Modifier[];
   description: string;
+  /** Where it comes from when it is not sold in the towns: a recipe, the auction floor, a secret realm. */
+  source?: 'craft' | 'auction' | 'realm';
 }
 
 export const DECOR: DecorDef[] = [
@@ -186,6 +197,16 @@ export const DECOR: DecorDef[] = [
   { kind: 'incense', itemId: 'furn_incense', icon: '🪔', sellPrice: 300, bonus: [{ key: 'turbulenceDecayPct', value: 4 }], description: 'A bronze incense burner. The smoke rises straight in a still room, and so does the mind.' },
   { kind: 'screen', itemId: 'furn_screen', icon: '🏞️', sellPrice: 900, bonus: [{ key: 'tribulationResistPct', value: 1 }], description: 'A folding screen painted with mountains under storm. Heaven has been looked in the eye here before.' },
   { kind: 'crystal', itemId: 'furn_crystal', icon: '💠', sellPrice: 1800, bonus: [{ key: 'cultivationPct', value: 2 }], description: 'A spirit crystal on a stone stand, humming faintly with the vein below.' },
+  // Made by your own hand (data/skills.ts).
+  { kind: 'stand', itemId: 'furn_stand', icon: '🏺', sellPrice: 600, bonus: [{ key: 'luckFlat', value: 1 }], source: 'craft', description: 'A pedestal of jade and black iron. Set it out, and one of your Heaven and Earth Treasures sits on it where you can see it.' },
+  { kind: 'teaPuppet', itemId: 'furn_teaPuppet', icon: '🫖', sellPrice: 500, bonus: [{ key: 'turbulenceDecayPct', value: 3 }], source: 'craft', description: 'A little wooden puppet that pours tea, very slowly and very carefully. Watching it is restful.' },
+  { kind: 'wardScroll', itemId: 'furn_wardScroll', icon: '📜', sellPrice: 450, bonus: [{ key: 'heartDemonResist', value: 3 }], source: 'craft', description: 'A long ward written on spirit paper and hung on a stand. Things that whisper do not like to cross it.' },
+  // Won on the auction floor (data/auction.ts).
+  { kind: 'guqin', itemId: 'furn_guqin', icon: '🎼', sellPrice: 2400, bonus: [{ key: 'insightPct', value: 2 }], source: 'auction', description: 'A seven-stringed zither older than any sect. Nobody alive knows the tune it was made for.' },
+  { kind: 'calligraphy', itemId: 'furn_calligraphy', icon: '🖼️', sellPrice: 3600, bonus: [{ key: 'skillXpPct', value: 2 }], source: 'auction', description: 'One character, brushed by an immortal. Every master who has owned it has read a different word in it.' },
+  // Found in the secret realms (data/secretRealms.ts).
+  { kind: 'spiritPine', itemId: 'furn_spiritPine', icon: '🌲', sellPrice: 2000, bonus: [{ key: 'lifespanFlat', value: 2 }], source: 'realm', description: 'A pine a thousand years old and no taller than a child, still growing a needle a decade.' },
+  { kind: 'starFragment', itemId: 'furn_starFragment', icon: '☄️', sellPrice: 4800, bonus: [{ key: 'cultivationPct', value: 2 }], source: 'realm', description: 'A piece of a star that fell into a secret realm. It is still warm, and it is still falling, very slowly.' },
 ];
 
 export const DECOR_BY_KIND: Partial<Record<FurnitureKind, DecorDef>> = Object.fromEntries(DECOR.map((d) => [d.kind, d]));

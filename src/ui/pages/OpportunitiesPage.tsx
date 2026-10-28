@@ -155,7 +155,8 @@ function Record() {
   const game = useGame();
   const s = game.state;
   const record = s.opportunities.record;
-  const drawn = OPPORTUNITIES.filter((o) => !o.followUpOnly);
+  // Another path's own encounters are not yours to meet, so they are not counted as waiting.
+  const drawn = OPPORTUNITIES.filter((o) => !o.followUpOnly && (!o.path || o.path === s.player.activePath || record[o.id]));
   const returns = OPPORTUNITIES.filter((o) => o.followUpOnly);
   const met = drawn.filter((o) => record[o.id]).length;
   const bands = [...new Set(drawn.map((o) => o.minRealm))].sort((a, b) => a - b);

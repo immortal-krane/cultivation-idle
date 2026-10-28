@@ -12,7 +12,7 @@ import type { EquipSlot, PathId, SkillId } from '../data/types';
 import { computeTotals, pathLevel } from './modifiers';
 import { newSeed } from './rng';
 import { clearStorage, exportString, importString, loadFromStorage, saveToStorage } from './save';
-import { createInitialState, type Blow, type GameContext, type GameState, type LogEntry, type LogKind, type ModifierTotals } from './state';
+import { BIO_MAX, createInitialState, type Blow, type GameContext, type GameState, type LogEntry, type LogKind, type ModifierTotals } from './state';
 import { awayStory } from './systems/away';
 import { playerStats, toxicityThreshold } from './stats';
 import { RESISTANCE_CAP } from '../data/resistance';
@@ -20,6 +20,7 @@ import { ITEMS } from '../data/items';
 import { createCharacter, type CharacterOptions } from './systems/character';
 import { forceAdvance, guideQi, setPace, setRoute, tickCirculation, type GuideResult } from './systems/circulation';
 import { tradeWithFriend } from './systems/friendship';
+import { buyFromExchange, digCache } from './systems/caches';
 import { chooseBeat, dismissBeat, rollOrigin, storyForExistingSave, tickStory } from './systems/story';
 import { awakenByWeapon, isPathAwakened, learnAllReachedArts, learnReachedArts, newCombatState, startDungeon, tickCombat } from './systems/combat';
 import { attemptBreakthrough, finishStorm, stormBolt, tickCultivation, type BreakthroughOutcome } from './systems/cultivation';
@@ -2085,6 +2086,29 @@ export class Game implements GameContext {
     });
     this.log(`You change into ${set.name}.${missing.length ? ` Missing: ${missing.join(', ')}.` : ''}`, missing.length ? 'warning' : 'info');
     this.commit();
+  }
+
+  /** Dig up a buried cache in the land you are walking (systems/caches.ts). */
+  digCache(regionId: string, i: number): { itemId: string; qty: number }[] | null {
+    const got = digCache(this, regionId, i);
+    if (got) this.save();
+    this.commit();
+    return got;
+  }
+
+  /** Spend Jade Tallies at the Tally Exchange. */
+  buyFromExchange(itemId: string): void {
+    if (buyFromExchange(this, itemId)) this.save();
+    this.commit();
+  }
+
+  /** The cultivator's story in the player's own words (the Character page). */
+  setBio(text: string): void {
+    const bio = text.replace(/\r\n?/g, '\n').slice(0, BIO_MAX).trimEnd();
+    if (bio === this.state.player.bio) return;
+    this.state.player.bio = bio;
+    this.commit();
+    this.save();
   }
 
   /** Track a goal: so many of an item, in the sidebar. */

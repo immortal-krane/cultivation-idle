@@ -1,7 +1,9 @@
-import { ROOM_D, ROOM_W } from '../data/abodeRooms';
+import { ROOM_D, ROOM_W, roomsOpen, type RoomKey } from '../data/abodeRooms';
 import { MONSTERS } from '../data/combat';
 import type { MonsterDef } from '../data/types';
-import type { GameState } from '../engine/state';
+import type { GameState, TreasureInstance } from '../engine/state';
+import { roomPieces } from '../engine/systems/furniture';
+import { effectivePotency } from '../engine/systems/treasures';
 
 /**
  * The bosses you have slain, hung in the main hall as framed portraits (RoomMode.tsx): two rows
@@ -39,3 +41,20 @@ export interface TrophySlot {
 export const TROPHY_SLOTS: TrophySlot[] = ROWS.flatMap((y) =>
   ALONG.flatMap((z) => [-1, 1].map((side) => ({ x: side * (ROOM_W / 2 - 0.04), y, z, rot: -side * (Math.PI / 2) }))),
 );
+
+/**
+ * Your Heaven and Earth Treasures on the abode's treasure stands (data/abodeRooms.ts, 'stand'): one
+ * to a stand, the ones attuned first and then the strongest, so a new stand always shows the best
+ * that is not yet out. Counted across the rooms in their order, so no treasure stands in two places.
+ */
+export function standTreasures(state: GameState, room: RoomKey): TreasureInstance[] {
+  const attuned = new Set(state.treasures.attuned.filter((u): u is number => u !== null));
+  const held = state.treasures.owned
+    .filter((t) => t.subdued)
+    .sort((a, b) => Number(attuned.has(b.uid)) - Number(attuned.has(a.uid)) || effectivePotency(b) - effectivePotency(a));
+  const stands = (key: RoomKey) => roomPieces(state, key).filter((p) => p.kind === 'stand').length;
+  const before = roomsOpen(state.abode.rooms)
+    .slice(0, Math.max(0, roomsOpen(state.abode.rooms).indexOf(room)))
+    .reduce((n, key) => n + stands(key), 0);
+  return held.slice(before, before + stands(room));
+}

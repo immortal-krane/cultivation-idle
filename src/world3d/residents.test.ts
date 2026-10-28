@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { ROOM_LAYOUT } from '../data/abodeRooms';
 import { createInitialState } from '../engine/state';
 import { clearWay, firstSpot, freeAt, nextSpot, PEN_MAX, residentsOf, residentSolids, wanderStep } from './residents';
+import { newSimGame } from '../engine/balance/sim';
+import { MASTER_BY_ID } from '../data/lineage';
 
 // Who lives in the cave abode's rooms, and how they go about them (residents.ts).
 
@@ -98,5 +100,25 @@ describe('going about a room', () => {
     const spots = Array.from({ length: 40 }, () => nextSpot(pen, { x: 0, z: -2 }, rand, nests));
     expect(spots.some((p) => nests.some((n) => n.x === p?.x && n.z === p?.z))).toBe(true);
     expect(spots.every((p) => p && freeAt(pen, p.x, p.z))).toBe(true);
+  });
+});
+
+describe('your master in the hall', () => {
+  it('visits on the days they have guidance for you, and goes once it is given', () => {
+    const game = newSimGame(9);
+    expect(residentsOf(game.state, 'hall').some((r) => r.kind === 'master')).toBe(false);
+    expect(game.takeMaster('swordHermit')).toBe(true);
+    const visitor = residentsOf(game.state, 'hall').find((r) => r.kind === 'master');
+    expect(visitor?.name).toBe(MASTER_BY_ID.swordHermit.name);
+    expect(residentsOf(game.state, 'meditation').some((r) => r.kind === 'master')).toBe(false);
+    game.askGuidance();
+    expect(residentsOf(game.state, 'hall').some((r) => r.kind === 'master')).toBe(false);
+  });
+
+  it('a master written as neither he nor she comes under a hat', () => {
+    const game = newSimGame(9);
+    game.state.lineage.masterId = 'theOneWhoReturned';
+    game.state.lineage.lastGuidanceDay = -999;
+    expect(residentsOf(game.state, 'hall').find((r) => r.kind === 'master')?.look?.hat).toBe(true);
   });
 });

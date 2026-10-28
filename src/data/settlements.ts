@@ -1,3 +1,4 @@
+import { DECOR_BY_ITEM } from './abodeRooms';
 import { ITEMS, ITEM_LIST } from './items';
 import { SKILL_ACTIONS } from './skills';
 import type { Modifier } from './types';
@@ -341,6 +342,8 @@ export function marketStock(settlement: SettlementDef): StallEntry[] {
     // A manual disguised as a pill is still a manual, and a Dao Seed is not a thing with a price
     // on it: comprehension is not something a market can hand you across a counter.
     if (item.teaches || item.daoCatalyst) continue;
+    // Furniture that is made, won or found is not on any shelf (data/abodeRooms.ts, DecorDef.source).
+    if (DECOR_BY_ITEM[item.id]?.source) continue;
     // Exceptional work is commissioned or forged. A market sells the standard article, not five
     // grades of the same sword, which is both truer and the difference between a shelf you can
     // read and three hundred rows of near-identical names.

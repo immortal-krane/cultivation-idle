@@ -117,6 +117,130 @@ export const LATE_OPPORTUNITIES: OpportunityDef[] = [
     ],
   },
 
+  // One for every other path (Fĕ̈r, on the spear path, asked for the sword's): each met only by a
+  // cultivator of its own path, who proves themselves to it and is given a weapon of their kind, or
+  // for the paths of qi, a charm. The other choice is always something quieter.
+  {
+    id: 'sabreInIce', title: 'The Saber in the Ice', icon: '🔪', sources: ['explore', 'combat'], minRealm: 6, weight: 4, path: 'dao',
+    text: 'Frozen into a glacier wall, a heavy saber hangs point down, and the ice around it is cracked in one clean line, as if the blade has been trying to finish a single stroke for a thousand years.',
+    choices: [
+      {
+        id: 'finish', label: 'Finish its stroke for it',
+        success: { text: 'You draw it with the stroke it was waiting for, and the glacier splits behind you for a hundred paces. The saber stays in your hand.', items: [{ itemId: 'hg_6_dao', qty: 1 }], insight: { dao: 'saber', amount: 200 }, epiphany: 'saber' },
+      },
+      { id: 'leave', label: 'Leave it to its patience', success: { text: 'Some strokes are better left unfinished. You watch it for an hour and learn something about stillness.', daoHeart: 2, insight: { dao: 'ice', amount: 80 } } },
+      WALK,
+    ],
+  },
+  {
+    id: 'spearAtThePass', title: 'A Spear Planted at the Pass', icon: '🔱', sources: ['explore', 'combat'], minRealm: 6, weight: 4, path: 'qiang',
+    text: 'At the narrowest point of a mountain pass a spear stands planted in the rock, where a general once held the way alone for forty days. Nothing has come through the pass since. Nothing has tried.',
+    choices: [
+      {
+        id: 'hold', label: 'Take up the spear and hold the pass a night',
+        success: { text: 'Things come up the pass in the dark, and you hold it, as he did. At dawn the spear comes out of the rock in your hand as though it had only been waiting for the next watch.', items: [{ itemId: 'hg_6_qiang', qty: 1 }], insight: { dao: 'spear', amount: 200 }, epiphany: 'spear' },
+      },
+      { id: 'salute', label: 'Salute the general and pass by', success: { text: 'You raise your fist to the spear. The wind in the pass drops, for a moment, like a man nodding.', karma: 4, daoHeart: 2, insight: { dao: 'spear', amount: 80 } } },
+      WALK,
+    ],
+  },
+  {
+    id: 'staffUnburned', title: 'The Staff That Would Not Burn', icon: '🦯', sources: ['explore', 'meditate'], minRealm: 6, weight: 4, path: 'gun',
+    text: 'A temple burned here long ago, down to its stones. In the middle of the ash a monk’s staff stands upright, plain wood, without so much as a scorch mark on it.',
+    choices: [
+      {
+        id: 'take', label: 'Ask the staff if it will travel',
+        success: { text: 'You bow, and ask, and lift it. It is heavier than wood should be, and lighter than iron, and it fits your hands as if it had been cut for them.', items: [{ itemId: 'hg_6_gun', qty: 1 }], insight: { dao: 'staff', amount: 200 }, epiphany: 'staff' },
+      },
+      { id: 'rebuild', label: 'Raise a shrine around it from the stones', success: { text: 'It takes you a day. When you go, a little smoke rises from the new shrine, though you lit no incense.', karma: 6, daoHeart: 2 } },
+      WALK,
+    ],
+  },
+  {
+    id: 'chainInTheRiver', title: 'The Chain in the River', icon: '⛓️', sources: ['explore', 'combat'], minRealm: 6, weight: 4, path: 'bian',
+    text: 'A nine-section chain whip lies in the bed of a fast river, and it is moving: coiling slowly upstream, against the current, like a snake that knows exactly where it is going.',
+    choices: [
+      {
+        id: 'follow', label: 'Follow it upstream',
+        success: { text: 'It leads you to the river’s source, a spring in a cave, and there it stops, and lets you pick it up. It has never had a straight line in it, and neither, it decides, have you.', items: [{ itemId: 'hg_6_bian', qty: 1 }], insight: { dao: 'freedom', amount: 200 }, epiphany: 'freedom' },
+      },
+      { id: 'let', label: 'Let it go where it is going', success: { text: 'You sit on the bank and watch it out of sight. Some things should not be held.', daoHeart: 3, insight: { dao: 'water', amount: 80 } } },
+      WALK,
+    ],
+  },
+  {
+    id: 'fanLeftOpen', title: 'A Fan Left Open', icon: '🪭', sources: ['explore', 'meditate'], minRealm: 6, weight: 4, path: 'shan',
+    text: 'On a bare clifftop a war fan lies open on a flat stone, its ribs of black iron, its silk torn. The wind on this cliff has not stopped blowing in living memory, and every gust bends towards it.',
+    choices: [
+      {
+        id: 'close', label: 'Close the fan',
+        success: { text: 'You close it, and the wind stops for the first time in a hundred years. Then you open it again, and the wind comes back, and it comes when you call it.', items: [{ itemId: 'hg_6_shan', qty: 1 }], insight: { dao: 'wind', amount: 200 }, epiphany: 'wind' },
+      },
+      { id: 'listen', label: 'Sit in the wind and listen', success: { text: 'The wind tells you about every cliff it has crossed. It takes all afternoon.', daoHeart: 2, insight: { dao: 'wind', amount: 100 } } },
+      WALK,
+    ],
+  },
+  {
+    id: 'pillarWithAHand', title: 'The Pillar With a Hand in It', icon: '👊', sources: ['explore', 'combat'], minRealm: 6, weight: 4, path: 'quan',
+    text: 'In a ruined training hall a stone pillar thicker than three men has a hole punched clean through it, the exact shape of a fist. Beside it, carved into the floor: "Again."',
+    choices: [
+      {
+        id: 'again', label: 'Punch the pillar',
+        success: { text: 'The first hundred times it is only a pillar. On the hundred and first your fist goes through it beside the old hole, and in the rubble you find a pair of gauntlets that were waiting for whoever did that next.', items: [{ itemId: 'hg_6_fist', qty: 1 }], insight: { dao: 'fist', amount: 200 }, epiphany: 'fist' },
+      },
+      { id: 'kneel', label: 'Kneel where the master stood', success: { text: 'The floor is worn smooth in two places, a shoulder’s width apart. You kneel in them, and understand how long he stood there.', daoHeart: 3, insight: { dao: 'strength', amount: 80 } } },
+      WALK,
+    ],
+  },
+  {
+    id: 'lanternNobodyHolds', title: 'A Lantern Nobody Holds', icon: '🏮', sources: ['meditate', 'explore'], minRealm: 6, weight: 4, path: 'soul',
+    text: 'A paper lantern drifts through the trees at the height of a person’s hand, lit, and swaying, as if somebody were carrying it. There is nobody carrying it. Not that the eye can see.',
+    choices: [
+      {
+        id: 'walk', label: 'Walk beside the one who carries it',
+        success: { text: 'You walk with them all night, and on the way you talk, soul to soul, about the road they never finished. At dawn the lantern goes out, and in its place is a charm warm with somebody’s thanks.', items: [{ itemId: 'hg_6_charm', qty: 1 }], insight: { dao: 'soul', amount: 200 }, epiphany: 'soul' },
+      },
+      { id: 'guide', label: 'Light them a path out of the forest', success: { text: 'You set talisman lights along the way out. The lantern follows them, and does not come back.', karma: 6, daoHeart: 2 } },
+      WALK,
+    ],
+  },
+  {
+    id: 'fiveStones', title: 'Five Stones in a Ring', icon: '🔮', sources: ['meditate', 'explore'], minRealm: 6, weight: 4, path: 'spell',
+    text: 'In a clearing stand five standing stones in a ring: one of wood, one of fire, one of earth, one of metal. Where the fifth should be, for water, there is only a dry hollow.',
+    choices: [
+      {
+        id: 'complete', label: 'Stand in the fifth place yourself',
+        success: { text: 'You stand where the water stone should be, and the ring closes around you, and for a moment the five elements go through you in their order like a wheel turning. When it lets you go, a charm is lying in the hollow.', items: [{ itemId: 'hg_6_charm', qty: 1 }], insight: { dao: 'balance', amount: 200 }, epiphany: 'balance' },
+      },
+      { id: 'fill', label: 'Fill the hollow with river water', success: { text: 'The hollow drinks it, and the ring hums, and somewhere a spring that had dried up starts again.', karma: 5, insight: { dao: 'water', amount: 100 } } },
+      WALK,
+    ],
+  },
+  {
+    id: 'gardenThatKills', title: 'The Garden That Kills', icon: '🌺', sources: ['explore', 'meditate'], minRealm: 6, weight: 4, path: 'poison',
+    text: 'Behind a wall of thorns is a garden where everything that grows is deadly, tended so carefully that it is beautiful. In the middle is a grave, and on the grave someone has written: "She knew the dose of everything."',
+    choices: [
+      {
+        id: 'tend', label: 'Tend her garden for a season',
+        success: { text: 'You learn the dose of everything. When you leave, the garden lets you take a charm from the grave, wrapped in a leaf that would kill a tiger.', items: [{ itemId: 'hg_6_charm', qty: 1 }], insight: { dao: 'poison', amount: 200 }, epiphany: 'poison' },
+      },
+      { id: 'seal', label: 'Seal the garden so nobody wanders in', success: { text: 'You plant the thorns thicker. A child will not die here by accident. That seems the right thing to leave behind.', karma: 6, daoHeart: 2 } },
+      WALK,
+    ],
+  },
+  {
+    id: 'arrayStillRunning', title: 'An Array Still Running', icon: '🌀', sources: ['meditate', 'explore'], minRealm: 6, weight: 4, path: 'formation',
+    text: 'An array covers a whole empty valley, its flags rotted to threads, and it is still running: whatever it was laid to guard is long gone, but the valley still turns back every traveller to the road they came from.',
+    choices: [
+      {
+        id: 'read', label: 'Walk it until you understand it',
+        success: { text: 'It takes you three days and a great deal of walking in circles. On the third you find its heart, a charm the size of a coin, and the array lets you take it, as if it were glad somebody had finally read it to the end.', items: [{ itemId: 'hg_6_charm', qty: 1 }], insight: { dao: 'formation', amount: 200 }, epiphany: 'formation' },
+      },
+      { id: 'release', label: 'Let it rest', success: { text: 'You lift one flag. The whole array sighs out of the valley like a held breath, and travellers start using the road again by spring.', karma: 5, insight: { dao: 'formation', amount: 80 } } },
+      WALK,
+    ],
+  },
+
   // ── Body Integration ────────────────────────────────────────────
   {
     id: 'furnaceGolemOffer', title: 'The Furnace That Wants an Apprentice', icon: '🔥', sources: ['explore', 'meditate'], minRealm: 7, weight: 4,

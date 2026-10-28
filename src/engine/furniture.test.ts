@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { DECOR, DECOR_BY_KIND, ROOM_LAYOUT } from '../data/abodeRooms';
 import { marketStock, SETTLEMENTS } from '../data/settlements';
+import { SKILL_ACTIONS } from '../data/skills';
+import { LOT_POOL } from '../data/auction';
+import { SECRET_REALMS } from '../data/secretRealms';
+import { standTreasures } from '../world3d/trophies';
 import { newSimGame } from './balance/sim';
 import { computeTotals } from './modifiers';
 import { deserialize } from './save';
@@ -68,8 +72,40 @@ describe('furniture of your own', () => {
 
   it('is sold in the towns, the finer pieces only where the shelves run deep', () => {
     const sold = (id: string) => SETTLEMENTS.filter((t) => marketStock(t).some((e) => e.itemId === id)).map((t) => t.tier);
-    for (const d of DECOR) expect(sold(d.itemId).length, `${d.itemId} is sold nowhere`).toBeGreaterThan(0);
+    for (const d of DECOR.filter((x) => !x.source)) expect(sold(d.itemId).length, `${d.itemId} is sold nowhere`).toBeGreaterThan(0);
     expect(sold(DECOR_BY_KIND.crystal!.itemId)).toEqual(expect.not.arrayContaining(['village', 'town']));
+  });
+
+  it('the pieces that are made, won or found are sold nowhere, and each has its way to you', () => {
+    const sold = (id: string) => SETTLEMENTS.some((t) => marketStock(t).some((e) => e.itemId === id));
+    const made = new Set(Object.values(SKILL_ACTIONS).flatMap((a) => a.outputs.map((o) => o.itemId)));
+    const won = new Set(LOT_POOL.map((l) => l.id));
+    const found = new Set(SECRET_REALMS.flatMap((r) => r.treasures.map((t) => t.itemId)));
+    for (const d of DECOR.filter((x) => x.source)) {
+      expect(sold(d.itemId), `${d.itemId} is on a shelf`).toBe(false);
+      const from = d.source === 'craft' ? made : d.source === 'auction' ? won : found;
+      expect(from.has(d.itemId), `${d.itemId} has no way to you`).toBe(true);
+    }
+    expect(DECOR.filter((x) => x.source).map((x) => x.source)).toEqual(expect.arrayContaining(['craft', 'auction', 'realm']));
+  });
+
+  it('a treasure stand shows one of your treasures, attuned ones first, none in two places', () => {
+    const game = newSimGame(5);
+    const s = game.state;
+    s.abode.rooms.meditation = 1;
+    s.treasures.owned.push(
+      { uid: 501, defId: 'void_devouring_flame', subdued: true, devourPoints: 0, devoured: 0, foundAt: 0 },
+      { uid: 502, defId: 'primordial_chaos_water', subdued: true, devourPoints: 0, devoured: 0, foundAt: 0 },
+      { uid: 503, defId: 'primordial_chaos_water', subdued: false, devourPoints: 0, devoured: 0, foundAt: 0 },
+    );
+    s.treasures.attuned[0] = 502;
+    const stand = DECOR_BY_KIND.stand!.itemId;
+    addItem(s, stand, 2);
+    expect(game.placeFurniture('hall', stand, -2, 0, 0)).toBe(true);
+    expect(game.placeFurniture('meditation', stand, -2, -1, 0)).toBe(true);
+    // The attuned one in the hall, the next in the meditation room; the one not yet subdued nowhere.
+    expect(standTreasures(s, 'hall').map((t) => t.uid)).toEqual([502]);
+    expect(standTreasures(s, 'meditation').map((t) => t.uid)).toEqual([501]);
   });
 
   it('keeps a room as you left it through a save, and gives an old save its rooms as built', () => {

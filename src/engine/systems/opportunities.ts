@@ -66,6 +66,7 @@ export function discoverOpportunity(g: GameContext, source: OpportunitySource, n
       !o.followUpOnly &&
       o.sources.includes(source) &&
       o.minRealm <= s.player.realm &&
+      (!o.path || o.path === s.player.activePath) &&
       !present.has(o.id) &&
       (!o.rival || eligibleRivals(s, o.rival).length > 0) &&
       (!o.companion || eligibleCompanions(s, o.companion).length > 0),

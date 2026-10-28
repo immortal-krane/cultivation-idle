@@ -17,6 +17,7 @@ import { playerStats } from '../../engine/stats';
 import { rootMultiplier } from '../../engine/systems/character';
 import { elementCompatibility } from '../../engine/systems/cultivation';
 import { Bar, ConfirmButton, ElementTag, ModifierList, PageHeader, PageTabs } from '../components';
+import { BIO_MAX } from '../../engine/state';
 import { usePageTab } from '../usePageTab';
 import { AlmanacPanel } from './AlmanacPage';
 import { describeModifier, duration, fmt, fmtInt } from '../format';
@@ -140,6 +141,7 @@ export function CharacterPage() {
               {p.lightningRefinement > 0 && <div className="violet">⚡ Lightning Refinement ×{p.lightningRefinement}</div>}
             </section>
             <CultivatorPanel />
+            <BioPanel />
           </div>
           <div className="col stack-4">
             {p.gender && gender}
@@ -381,6 +383,38 @@ const SESSION_START = Date.now();
  * The cultivator's sheet: age and lifespan, Dao Heart, toxicity, and the time records. It was on the
  * Cultivation page and the Almanac; it is the cultivator's, so it lives here (the owner's call).
  */
+/**
+ * The cultivator's story in the player's own words (a player asked for a biography to write and
+ * keep). Kept as it is typed and saved when you leave the box, so a half-written line is never lost
+ * to the game's next tick; the box is plain text, shown back as written.
+ */
+function BioPanel() {
+  const game = useGame();
+  const saved = game.state.player.bio;
+  const [draft, setDraft] = useState(saved);
+  return (
+    <section className="panel col">
+      <label className="col stack-2">
+        <h3>Your story</h3>
+        <span className="faint text-xs">Who your cultivator is, where they came from, what they climb for. Only you write it.</span>
+        <textarea
+          className="bio"
+          rows={6}
+          maxLength={BIO_MAX}
+          value={draft}
+          placeholder={`${game.state.player.name || 'Your cultivator'} was born in…`}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={() => game.setBio(draft)}
+        />
+      </label>
+      <span className="faint text-xs" aria-live="polite">
+        {draft.length} / {BIO_MAX}
+        {draft.trimEnd() !== saved ? ' · saved when you click away' : ''}
+      </span>
+    </section>
+  );
+}
+
 function CultivatorPanel() {
   const game = useGame();
   const s = game.state;

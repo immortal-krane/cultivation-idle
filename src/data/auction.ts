@@ -140,6 +140,9 @@ export const BIDDERS: BidderDef[] = [
  * later can be listed here without new art or new systems.
  */
 export const LOT_POOL: LotDef[] = [
+  // Furniture for the abode that no town sells (data/abodeRooms.ts).
+  { kind: 'item', id: 'furn_guqin', qty: 1, minRealm: 2, maxRealm: 17, openMult: 1.5, weight: 2 },
+  { kind: 'item', id: 'furn_calligraphy', qty: 1, minRealm: 4, maxRealm: 17, openMult: 1.5, weight: 2 },
   // ── Early: Qi Refining and Foundation ───────────────────────────
   { kind: 'item', id: 'hundred_year_ginseng', qty: 3, minRealm: 1, maxRealm: 3, openMult: 1.4, weight: 8 },
   { kind: 'item', id: 'snow_lotus', qty: 2, minRealm: 1, maxRealm: 4, openMult: 1.5, weight: 6 },

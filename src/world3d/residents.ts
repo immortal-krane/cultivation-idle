@@ -1,8 +1,10 @@
+import { currentMaster, guidanceReady } from '../engine/systems/lineage';
 import { BEAST_BY_ID } from '../data/beasts';
 import { ROOM_D, ROOM_ENTRY, ROOM_W, roomSolids, within, type Footprint, type Furnishing, type RoomKey } from '../data/abodeRooms';
 import type { GameState } from '../engine/state';
 import { angleDelta } from './controller';
 import { followersOf, type Follower } from './followers';
+import type { Look } from './people';
 
 /**
  * Who lives in the cave abode's rooms (RoomMode.tsx): your Dao companion and the disciple at your
@@ -19,6 +21,14 @@ import { followersOf, type Follower } from './followers';
  */
 export type Resident = Follower & { stay?: { x: number; z: number; facing: number }; lines?: string[] };
 
+/**
+ * A master as drawn without a model: plain grey robes, white hair, a little taller than you remember.
+ * One written as neither he nor she comes under a wide hat, and the game does not decide for them.
+ */
+function masterLook(figure: 'male' | 'female' | undefined): Look {
+  return { robe: '#6f7378', trim: '#c9a24a', hair: '#e8e4dc', gender: figure ?? 'male', hat: !figure, height: 1.02 };
+}
+
 /** As many beasts as the pen shows at once; the rest are out of sight in the back. */
 export const PEN_MAX = 6;
 
@@ -33,8 +43,13 @@ export function residentsOf(state: GameState, room: RoomKey): Follower[] {
         return { key: `beast:${b.uid}`, kind: 'beast', name: def.name, species: b.species, icon: def.icon, monsterId: def.eggSource?.monsterId };
       });
   }
-  // Beasts are only ever out with you once the pen is built, and they live there.
-  if (room === 'hall') return followersOf(state).filter((f) => f.kind !== 'beast');
+  // Beasts are only ever out with you once the pen is built, and they live there. Your master
+  // comes to the hall on the days they have guidance for you, and goes once it is given.
+  if (room === 'hall') {
+    const master = currentMaster(state);
+    const visiting: Follower[] = master && guidanceReady(state) ? [{ key: `master:${master.id}`, kind: 'master', name: master.name, look: masterLook(master.figure) }] : [];
+    return [...followersOf(state).filter((f) => f.kind !== 'beast'), ...visiting];
+  }
   return [];
 }
 

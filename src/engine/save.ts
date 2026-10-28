@@ -42,6 +42,14 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 67 -> 68: a story of your own for your cultivator, on the Character page; buried caches.
+  67: (raw) => {
+    if (raw.player) raw.player.bio ??= '';
+    // And the buried caches in the walk, and the Tally Exchange that takes what they hold (Aprix).
+    raw.caches ??= { day: -1, dug: [] };
+    raw.exchange ??= { week: -1, bought: [] };
+    return raw;
+  },
   // 66 -> 67: the story's end (Act IV), remembered across lives, and the world each life is born into.
   66: (raw) => {
     if (raw.legacy) raw.legacy.seal ??= null;

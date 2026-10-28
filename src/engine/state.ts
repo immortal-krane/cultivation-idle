@@ -18,7 +18,10 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 67;
+export const SAVE_VERSION = 68;
+
+/** How long a cultivator's own story may run: a page, not a novel. */
+export const BIO_MAX = 1000;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -528,6 +531,8 @@ export interface BreakthroughRecord {
 
 export interface PlayerState {
   name: string;
+  /** The cultivator's story in the player's own words (the Character page), up to BIO_MAX. */
+  bio: string;
   /** The title worn beside the name (data/titles.ts), one earned by an achievement; null for none. */
   title: string | null;
   /** This life's breakthrough attempts, the newest last (BREAKTHROUGH_LOG_KEEP of them): the Cultivation page's record. */
@@ -1119,6 +1124,10 @@ export interface GameState {
   puppets: PuppetsState;
   divination: DivinationState;
   legacy: LegacyState;
+  /** Today's buried caches already dug up (systems/caches.ts): reset by a new day. */
+  caches: { day: number; dug: string[] };
+  /** What was taken from the Tally Exchange this week: one of each thing on the shelf. */
+  exchange: { week: number; bought: string[] };
   codex: CodexState;
   companions: CompanionsState;
   treasures: TreasureState;
@@ -1228,6 +1237,7 @@ export function createInitialState(seed: number, now: number): GameState {
     playSec: 0,
     player: {
       name: '',
+      bio: '',
       title: null,
       breakthroughLog: [],
       gender: null,
@@ -1394,6 +1404,8 @@ export function createInitialState(seed: number, now: number): GameState {
       relations: {},
       log: [],
     },
+    caches: { day: -1, dug: [] },
+    exchange: { week: -1, bought: [] },
     legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0, seal: null },
     codex: { items: {}, techniques: {}, beasts: {} },
     companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [], ask: null, askDay: -1, outing: null, outingDoneDay: -1 },

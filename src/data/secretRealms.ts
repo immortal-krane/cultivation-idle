@@ -133,6 +133,8 @@ export const SECRET_REALMS: SecretRealmDef[] = [
 
 // Dao Fruit of each realm's grade in its treasure chambers, from Core Formation's realms up.
 for (const r of SECRET_REALMS) if (r.maxRealm >= 3) r.treasures.push(w(daoFruitFor(r.minRealm), 1, 1, 2));
+// And now and then a piece for the abode that no town sells (data/abodeRooms.ts): a pine in the early realms, a star in the later.
+for (const r of SECRET_REALMS) r.treasures.push(w(r.minRealm < 5 ? 'furn_spiritPine' : 'furn_starFragment', 1, 1, 0.5));
 
 export const SECRET_REALM_BY_ID: Record<string, SecretRealmDef> = Object.fromEntries(SECRET_REALMS.map((r) => [r.id, r]));
 

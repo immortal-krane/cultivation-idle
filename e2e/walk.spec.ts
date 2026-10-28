@@ -218,7 +218,10 @@ test.describe('walking the world', () => {
       const t = (window as unknown as { game: { state: { time: { worldSec: number } } } }).game.state.time;
       t.worldSec = Math.floor(t.worldSec / 240) * 240 + 120;
     });
-    await page.waitForTimeout(500);
+    // Who is about changes only while they are out of sight, on a frame drawn here: at two or three
+    // frames a second, half a second sometimes drew none before the figure was moved to the market,
+    // and the townsfolk who had gone home for the evening by the time the walk loaded stayed gone.
+    await page.waitForTimeout(3000);
     // A townsperson standing at the market.
     const stander = await page.evaluate(() => (window as unknown as { __people: { npcs: { id: string; name: string; kind: string; route?: unknown }[] } }).__people.npcs.find((n) => n.kind === 'townsfolk' && !n.route)!);
     await standBy(page, stander.id);

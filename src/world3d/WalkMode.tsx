@@ -52,12 +52,14 @@ import { ownSectPeople, peopleFor, talkFirst, type Npc } from './people';
 import type { IndoorVenue } from '../data/interiors';
 import { RIVALS } from '../data/rivals';
 import { headOf } from '../data/sectElders';
-import { SECT_BY_ID } from '../data/sects';
+import { SECT_BY_ID, type Alignment } from '../data/sects';
 import InteriorMode from './InteriorMode';
 import { TalkSheet } from './TalkSheet';
 import { WalkScene } from './WalkScene';
 import { Walker } from './walker';
-import type { GatherSpot, SecretSpot, Waystone } from './wilds';
+import { bearingWords, placeCaches, type CacheSpot, type GatherSpot, type SecretSpot, type Waystone } from './wilds';
+import { CacheScene } from './CacheScene';
+import { isDug } from '../engine/systems/caches';
 import './walk.css';
 
 /**
@@ -109,11 +111,11 @@ const REACH = 2.4;
 const GATHER_MS = 1100;
 
 /** What F would do where you stand, besides talking and doors. */
-type Find = { kind: 'spot'; spot: GatherSpot } | { kind: 'secret'; secret: SecretSpot } | { kind: 'way'; way: Waystone };
+type Find = { kind: 'spot'; spot: GatherSpot } | { kind: 'secret'; secret: SecretSpot } | { kind: 'way'; way: Waystone } | { kind: 'cache'; cache: CacheSpot };
 
 function findKey(f: Find | null): string {
   if (!f) return '';
-  return f.kind === 'spot' ? `spot${f.spot.i}` : f.kind === 'secret' ? f.secret.id : `way${f.way.to}`;
+  return f.kind === 'spot' ? `spot${f.spot.i}` : f.kind === 'secret' ? f.secret.id : f.kind === 'cache' ? `cache${f.cache.i}` : `way${f.way.to}`;
 }
 
 /** Minutes and seconds, as a clock shows them. */
@@ -121,6 +123,13 @@ function clock(sec: number): string {
   const s = Math.ceil(sec);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
+
+/** Your own sect's hall in its alignment's colours, as the old sects' halls are in theirs. */
+const OWN_HALL_COLOURS: Record<Alignment, { wall: string; pillar: string }> = {
+  righteous: { wall: '#e4e2d6', pillar: '#2f5a8a' },
+  neutral: { wall: '#e2e0cc', pillar: '#3f7a5c' },
+  demonic: { wall: '#d8cfc4', pillar: '#7a1f22' },
+};
 
 export default function WalkMode({ onLeave, onGo, home = false }: {
   onLeave: () => void;
@@ -149,6 +158,21 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   const still = settings.reducedMotion;
   // One walk per opening: the region cannot change while you are in it (you cannot travel from here).
   const [walker] = useState(() => new Walker(site));
+  // Today's buried caches (data/caches.ts): somewhere new each day, clear of everything else here.
+  // Your own sect's grounds have none: nobody buries things in their own courtyard.
+  const [caches] = useState<CacheSpot[]>(() =>
+    home
+      ? []
+      : placeCaches(regionId, Math.floor(s.time.worldSec / DAY_REAL_SEC), site.land, site.solids, [
+          ...site.spots.map((p) => ({ x: p.x, z: p.z, r: 8 })),
+          ...site.secrets.map((p) => ({ x: p.x, z: p.z, r: 12 })),
+          ...site.landmarks.map((p) => ({ x: p.x, z: p.z, r: 14 })),
+          ...site.doors.map((p) => ({ x: p.x, z: p.z, r: 12 })),
+          { x: site.spawn.x, z: site.spawn.z, r: 24 },
+        ]),
+  );
+  const [cacheHint, setCacheHint] = useState<string | null>(null);
+  const cacheHintRef = useRef<string | null>(null);
   // The hunt (M19.6): the region's herds, and what you would strike.
   const [field] = useState(
     () =>
@@ -176,8 +200,8 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   }, [home, game, field]);
   // For the end-to-end tests and for looking round a place while building it: the walker itself.
   useEffect(() => {
-    if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') Object.assign(window, { __walker: walker, __people: people, __hunt: field });
-  }, [walker, people, field]);
+    if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') Object.assign(window, { __walker: walker, __people: people, __hunt: field, __caches: caches });
+  }, [walker, people, field, caches]);
   // The place you are standing by, if any: named at the bottom of the screen.
   const [by, setBy] = useState<Place | null>(null);
   const byRef = useRef<Place | null>(null);
@@ -192,7 +216,9 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   const indoors: IndoorVenue | null = inside?.venue && inside.venue !== 'market' && town ? inside.venue : null;
   // A sect's door is its main hall: its head before the screen, its elders, rivals and disciples in.
   const sectHall = inside?.sect ?? null;
-  const building = !!indoors || !!sectHall;
+  // Your own sect's main hall: your disciples inside, the most senior at the dais.
+  const ownHall = !!inside?.home;
+  const building = !!indoors || !!sectHall || ownHall;
   const [folkInside] = useState(() => people.npcs.filter((n) => n.kind === 'townsfolk'));
   // Who you are standing by, and who you are talking to.
   const [npc, setNpc] = useState<Npc | null>(null);
@@ -323,11 +349,6 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
 
   const enter = (d: Door | null) => {
     if (!d) return;
-    // Your own sect's main hall: through it is the sect's page, which is where you came from.
-    if (d.home) {
-      leave();
-      return;
-    }
     // Stop where you stand: nothing is held while you are inside.
     down.current.clear();
     walker.hold({ forward: 0, right: 0, sprint: false, jump: false });
@@ -358,6 +379,11 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   };
   const actOn = (f: Find) => {
     if (f.kind === 'spot') gather(f.spot);
+    else if (f.kind === 'cache') {
+      stop();
+      const got = game.digCache(regionId, f.cache.i);
+      if (got) setGathered(`You dig up a buried cache: ${got.map((g) => `${g.qty} ${ITEMS[g.itemId]?.name ?? g.itemId}`).join(', ')}.`);
+    }
     else if (f.kind === 'secret') {
       if (game.claimSecret(f.secret.id)) {
         stop();
@@ -713,7 +739,20 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
     const secret = site.secrets.find((x) => within(x) && !hasFoundSecret(game.state, x.id));
     const spot = site.spots.find((x) => within(x));
     const way = site.waystones.find((w) => within(w, w.r));
-    const f: Find | null = secret ? { kind: 'secret', secret } : spot ? { kind: 'spot', spot } : way ? { kind: 'way', way } : null;
+    const cache = caches.find((c) => within(c) && !isDug(game.state, regionId, c.i));
+    const f: Find | null = secret ? { kind: 'secret', secret } : cache ? { kind: 'cache', cache } : spot ? { kind: 'spot', spot } : way ? { kind: 'way', way } : null;
+    // Which way the nearest cache still buried lies, in words, for the top bar.
+    if (caches.length) {
+      const left = caches.filter((c) => !isDug(game.state, regionId, c.i));
+      const nearest = left.reduce<CacheSpot | null>((b, c) => (!b || Math.hypot(c.x - m.x, c.z - m.z) < Math.hypot(b.x - m.x, b.z - m.z) ? c : b), null);
+      const hint = nearest
+        ? `${left.length} buried ${left.length === 1 ? 'cache' : 'caches'} here today, the nearest ${bearingWords(m.x, m.z, nearest.x, nearest.z)}`
+        : 'Every cache here is dug up for today';
+      if (hint !== cacheHintRef.current) {
+        cacheHintRef.current = hint;
+        setCacheHint(hint);
+      }
+    }
     if (findKey(f) !== findKey(findRef.current)) {
       findRef.current = f;
       setFind(f);
@@ -886,6 +925,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
                   />
                 )}
                 <CombatFx walker={walker} enabled={!still && settings.visualEffects} />
+                <CacheScene caches={caches.filter((c) => !isDug(s, regionId, c.i))} land={site.land} walker={walker} still={still} />
                 <HuntScene
                   field={field}
                   ramp={ramp}
@@ -927,6 +967,11 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
         <div className="walk-where">
           <h2 id={titleId}>{home ? s.ownSect.name : town ? town.name : regionName(regionId)}</h2>
           <span className="walk-region">{home ? 'Your sect' : regionName(regionId)}</span>
+          {cacheHint && (
+            <span className="walk-cache text-xs" role="status">
+              🀄 {cacheHint}
+            </span>
+          )}
           {/* The hour (by its shichen) and the weather: what the light and the sky are showing. */}
           <span className="walk-hour">
             {cal.shichen} · {weather.label}
@@ -1096,6 +1141,20 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
           <TeleportList />
         </Modal>
       )}
+      {ownHall && (
+        <InteriorMode
+          venue="sectHall"
+          title={`${s.ownSect.name}, the Main Hall`}
+          town="Your sect"
+          keeper={people.npcs.find((n) => n.id.startsWith('sectmember:'))}
+          // The rest of your disciples to the hall's places, as many as it has (data/interiors.ts).
+          folk={people.npcs.filter((n) => n.id.startsWith('sectmember:')).slice(1, 10)}
+          colours={OWN_HALL_COLOURS[s.ownSect.alignment]}
+          serveLabel="Your sect’s page"
+          onServe={leave}
+          onLeave={() => setInside(null)}
+        />
+      )}
       {sectHall && (
         <InteriorMode
           venue="sectHall"
@@ -1176,6 +1235,13 @@ function FindPrompt({ find, regionId, onUse }: { find: Find; regionId: string; o
     return (
       <button className="walk-hud walk-door" onClick={onUse}>
         {find.spot.kind === 'tree' ? 'Cut' : find.spot.kind === 'ore' ? 'Mine' : 'Gather'} {name} <kbd>F</kbd>
+      </button>
+    );
+  }
+  if (find.kind === 'cache') {
+    return (
+      <button className="walk-hud walk-door" onClick={onUse}>
+        Dig up the buried cache <kbd>F</kbd>
       </button>
     );
   }

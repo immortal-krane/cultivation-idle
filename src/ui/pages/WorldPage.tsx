@@ -1,3 +1,4 @@
+import { TallyExchange } from '../TallyExchange';
 import { lazy, useEffect, useState } from 'react';
 import { isTravelling, regionName, travelDaysLeft, currentRegionId } from '../../engine/systems/map';
 import { upkeepPerHour } from '../../engine/systems/formations';
@@ -29,7 +30,7 @@ import { LoadingThree } from '../LoadingScroll';
  * same way. The almanac moved to the Character page.
  */
 
-type Sheet = Opened | { kind: 'events' } | { kind: 'merchants' };
+type Sheet = Opened | { kind: 'events' } | { kind: 'merchants' } | { kind: 'exchange' };
 
 /**
  * Walking the region you stand in, in third person (docs/SPEC.md (M19)). Its own download, fetched
@@ -140,6 +141,13 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
           <span aria-hidden="true">🛒</span>
           <span className="wm-corner-label" aria-hidden="true">Merchants</span>
         </button>
+        {/* What the caches buried in the walk buy (data/caches.ts): only for a player who walks. */}
+        {walkOn && (
+          <button className="small wm-corner-button" aria-label="Tally Exchange" title="Tally Exchange" onClick={() => setSheet({ kind: 'exchange' })}>
+            <span aria-hidden="true">🀄</span>
+            <span className="wm-corner-label" aria-hidden="true">Tally Exchange</span>
+          </button>
+        )}
         {/* Walk the region you are standing in. Not on the road: there is nowhere to stand yet. Gone
             altogether for a player who has turned walking off (Settings). */}
         {walkOn && (
@@ -159,6 +167,11 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
       {sheet?.kind === 'events' && (
         <Modal title="World Events" onClose={() => setSheet(null)} wide>
           <WorldEventsPanel />
+        </Modal>
+      )}
+      {sheet?.kind === 'exchange' && (
+        <Modal title="Tally Exchange" onClose={() => setSheet(null)}>
+          <TallyExchange />
         </Modal>
       )}
       {sheet?.kind === 'merchants' && (

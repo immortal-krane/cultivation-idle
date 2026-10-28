@@ -639,3 +639,10 @@
   box-shadow: 0 0 8px rgba(255, 159, 58, 0.9);
 }
 .room-field .card { width: 100%; }
+
+/* Which way today's nearest buried cache lies (WalkMode.tsx, data/caches.ts). */
+.walk-cache {
+  display: block;
+  margin-top: 2px;
+  color: var(--jade);
+}

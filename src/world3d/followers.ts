@@ -18,7 +18,7 @@ import { castLook, type Look } from './people';
 export interface Follower {
   key: string;
   /** Townsfolk only ever stay where they are, in a town's buildings (InteriorMode.tsx). */
-  kind: 'partner' | 'disciple' | 'beast' | 'townsfolk';
+  kind: 'partner' | 'disciple' | 'beast' | 'townsfolk' | 'master';
   name: string;
   /** A person: how they are drawn without a model, and the cast id of the one with a model. */
   look?: Look;
