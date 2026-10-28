@@ -144,8 +144,14 @@ test.describe('walking the world', () => {
     await expect(market).toBeVisible();
     const before = (await where(page))!;
     await market.getByRole('searchbox').fill('wasd');
-    await market.getByRole('searchbox').press('KeyW');
+    // The street holds still behind the market, so where the figure stands cannot tell on its own:
+    // W held down in the search is not held by the walker either.
+    await market.getByRole('searchbox').focus();
+    await page.keyboard.down('KeyW');
     await page.waitForTimeout(800);
+    const held = await page.evaluate(() => (window as unknown as { __walker: { held: { forward: number; right: number } } }).__walker.held);
+    await page.keyboard.up('KeyW');
+    expect(held, 'W in the search was held by the walker').toMatchObject({ forward: 0, right: 0 });
     const after = (await where(page))!;
     expect(Math.hypot(after.x - before.x, after.z - before.z), 'the figure walked while typing').toBeLessThan(0.01);
     // And the market works: its rows are there to buy from.

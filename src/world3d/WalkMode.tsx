@@ -834,8 +834,11 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       >
         {webgl ? (
           <Canvas
-            // The street holds still while you are inside a building: one scene drawn at a time.
-            frameloop={building ? 'never' : 'always'}
+            // The street holds still while you are inside a building: one scene drawn at a time. And
+            // behind the market's stalls or an array's list, under the dim of the sheet: drawn on
+            // regardless, a slow computer spent every moment on frames nobody was looking at, and
+            // the market's list (and the game's own clock) waited behind them.
+            frameloop={inside ? 'never' : 'always'}
             camera={{ fov: 55, near: 0.1, far: 900 }}
             dpr={light || !sharp ? 1 : [1, 1.5]}
             gl={{ antialias: !light }}
