@@ -24,7 +24,7 @@ import { alignmentOf } from '../../data/sects';
 import type { BaseElement, PathId } from '../../data/types';
 import { useSettings } from '../../platform/settings';
 import { useBlows, type ShownBlow } from '../useBlows';
-import { monsterArt } from '../art/gameArt';
+import { battlegroundArt, monsterArt } from '../art/gameArt';
 import './cultivation.css';
 import { duelPower, powerAgainst } from '../../engine/systems/power';
 import { monsterDuelStats } from '../../engine/systems/quickFight';
@@ -295,9 +295,11 @@ function BattlePanel() {
   const hit = newest(blows, (b) => b.kind === 'strike');
   const struck = newest(blows, (b) => b.kind === 'struck');
   const gone = c.respawnSec > 0;
+  const ground = s.action?.type === 'combat' ? battlegroundArt(s.action.regionId) : undefined;
 
   return (
     <section className="panel" style={{ marginBottom: 18, borderColor: 'var(--jade-dim)' }}>
+      {ground && <img className="scene-band" src={ground} alt="" aria-hidden="true" decoding="async" />}
       <div className="two-col">
         <div className="col">
           <div className="battle-self">

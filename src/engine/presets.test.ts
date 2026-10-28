@@ -42,6 +42,32 @@ describe('gear and art sets', () => {
     expect(s.log.at(-1)?.text).toMatch(/Missing: Cold Iron Sword/);
   });
 
+  it('keeps the beasts at your side and the treasures attuned, and puts them back (Max4, Aprix)', () => {
+    const g = game();
+    const s = g.state;
+    s.abode.rooms.beastPen = 3;
+    s.player.realm = 6;
+    s.beasts.owned.push({ uid: 101, species: 'jadeRabbit', xp: 0, bound: 0 }, { uid: 102, species: 'cloudFox', xp: 0, bound: 0 });
+    s.treasures.owned.push({ uid: 201, defId: 'void_devouring_flame', subdued: true, devourPoints: 0, devoured: 0, foundAt: 0 });
+    g.setCompanion(0, 101);
+    g.attuneTreasure(0, 201);
+    g.saveGearSet(0, 'Fighting');
+    g.setCompanion(0, 102);
+    g.attuneTreasure(0, null);
+    g.saveGearSet(1, 'Cultivating');
+    g.wearGearSet(0);
+    expect(s.beasts.companions.slice(0, 2)).toEqual([101, null]);
+    expect(s.treasures.attuned[0]).toBe(201);
+    g.wearGearSet(1);
+    expect(s.beasts.companions.slice(0, 2)).toEqual([102, null]);
+    expect(s.treasures.attuned[0]).toBeNull();
+    // A beast released since is named as missing, and its slot is left empty.
+    s.beasts.owned = s.beasts.owned.filter((b) => b.uid !== 101);
+    g.wearGearSet(0);
+    expect(s.beasts.companions[0]).toBeNull();
+    expect(s.log.at(-1)?.text).toMatch(/a beast you released/);
+  });
+
   it(`holds at most ${GEAR_SETS_MAX}`, () => {
     const g = game();
     for (let i = 0; i < GEAR_SETS_MAX + 2; i++) g.saveGearSet(g.state.gearSets.length, `S${i}`);
@@ -62,6 +88,19 @@ describe('goals', () => {
     expect(s.goals).toHaveLength(GOALS_MAX);
     g.removeGoal(0);
     expect(s.goals.some((x) => x.itemId === 'spirit_grass')).toBe(false);
+  });
+});
+
+describe('a save from before sets held beasts and treasures', () => {
+  it('keeps its sets, which leave beasts and treasures as they are', () => {
+    const g = game();
+    g.saveGearSet(0, 'Old');
+    const raw = JSON.parse(JSON.stringify(g.state));
+    raw.version = 65;
+    delete raw.gearSets[0].beasts;
+    delete raw.gearSets[0].treasures;
+    const up = upgradeRaw(raw);
+    expect(up.gearSets[0]).toMatchObject({ name: 'Old', beasts: null, treasures: null });
   });
 });
 

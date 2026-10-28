@@ -18,7 +18,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 65;
+export const SAVE_VERSION = 66;
 
 /**
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
@@ -357,6 +357,10 @@ export interface GearSet {
   path: PathId;
   gear: Record<EquipSlot, string | null>;
   belt: (string | null)[];
+  /** The beasts at your side, slot by slot; null in a set kept before sets held them (left as they are). */
+  beasts: (number | null)[] | null;
+  /** The treasures attuned, slot by slot; null as for beasts. */
+  treasures: (number | null)[] | null;
 }
 
 /** Something to gather: so many of an item, counted across every grade of it. */

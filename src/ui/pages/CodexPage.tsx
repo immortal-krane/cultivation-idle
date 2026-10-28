@@ -9,7 +9,7 @@ import { pathArt } from '../art/gameArt';
 import { BEAST_SPECIES } from '../../data/beasts';
 import { MONSTERS, PATHS, REGIONS, TECHNIQUE_LIST } from '../../data/combat';
 import { realmStageName } from '../../data/realms';
-import type { ItemCategory } from '../../data/types';
+import { CATEGORY_NAMES } from '../recipeFind';
 import { CODEX_ITEMS, codexCompletion, itemSources, knownTechniques, type ItemSource } from '../../engine/systems/codex';
 import { ITEMS } from '../../data/items';
 import { isUnlocked } from '../../engine/systems/tutorial';
@@ -28,12 +28,6 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'beasts', label: 'Spirit Beasts', icon: '🐾' },
   { id: 'story', label: 'Story', icon: '📜' },
 ];
-
-const CATEGORY_NAMES: Partial<Record<ItemCategory, string>> = {
-  herb: 'Herbs', ore: 'Ores', wood: 'Woods', material: 'Materials', pill: 'Pills', food: 'Food', weapon: 'Weapons',
-  robe: 'Robes', treasure: 'Treasures', manual: 'Manuals & Scrolls', talisman: 'Talismans', tool: 'Tools & Flames',
-  formation: 'Formation Discs', egg: 'Eggs', puppet: 'Puppets', currency: 'Currency',
-};
 
 export function CodexPage() {
   const game = useGame();

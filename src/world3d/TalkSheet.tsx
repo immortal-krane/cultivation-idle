@@ -3,6 +3,7 @@ import { UNLOCK_BY_KEY } from '../data/unlocks';
 import { isKnown } from '../engine/systems/companions';
 import { isUnlocked } from '../engine/systems/tutorial';
 import { Portrait } from '../ui/art/Portrait';
+import { meetingArt } from '../ui/art/gameArt';
 import { Modal } from '../ui/components';
 import { CandidateCard } from '../ui/pages/CompanionsPage';
 import { useGame } from '../ui/useGame';
@@ -33,7 +34,7 @@ export function TalkSheet({ npc, onClose, onEnter, onGo }: { npc: Npc; onClose: 
   const courting = isUnlocked(s, 'companions');
 
   return (
-    <Modal title={npc.name} onClose={onClose} wide>
+    <Modal title={npc.name} onClose={onClose} wide art={def ? meetingArt(def.id) : undefined}>
       <div className="talk-head">
         {def ? (
           <Portrait gender={def.gender} seed={def.id} element={def.element} alignment={def.alignment} path={def.path} size={96} title={def.name} />

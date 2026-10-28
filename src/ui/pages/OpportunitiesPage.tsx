@@ -8,6 +8,7 @@ import { Modal, PageHeader, RealClock } from '../components';
 import { duration, pct } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
+import { meetingArt, momentArt } from '../art/gameArt';
 
 export function OpportunitiesPage() {
   const game = useGame();
@@ -84,9 +85,12 @@ function OpportunityCard({ inst }: { inst: OpportunityInstance }) {
   const def = OPPORTUNITY_BY_ID[inst.id];
   if (!def) return null;
   const remaining = (inst.foundAt + OPPORTUNITY_EXPIRE_MS - Date.now()) / 1000;
+  // Its own scene; one that brings a companion candidate falls back on the scene of meeting them.
+  const art = momentArt(def.id) ?? (inst.companionId ? meetingArt(inst.companionId) : undefined);
 
   return (
     <section className="panel col">
+      {art && <img className="scene-band" src={art} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
       <div className="spread wrap">
         <h3>
           {def.icon} {fillText(inst, def.title)}

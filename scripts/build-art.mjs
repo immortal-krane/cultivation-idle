@@ -39,6 +39,12 @@ const JOBS = [
   // Scenes from the story, shown while a walk or a room loads (src/ui/LoadingScroll.tsx), mounted
   // as a handscroll most of the screen wide.
   { from: 'art/loading', to: 'loading', width: 1600, height: 1600, quality: 74, alpha: false },
+  // Painted scenes (art/SCENE-PROMPTS.txt). A meeting fills the screen behind the talk sheet, a
+  // moment is a band across the top of an opportunity, a battleground a band across the top of a
+  // fight: all painted wide and cropped by the page, so 1600 wide is what any of them needs.
+  { from: 'art/meetings', to: 'meetings', width: 1600, height: 1600, quality: 74, alpha: false },
+  { from: 'art/moments', to: 'moments', width: 1600, height: 1600, quality: 72, alpha: false },
+  { from: 'art/battlegrounds', to: 'battlegrounds', width: 1600, height: 1600, quality: 72, alpha: false },
   // The painted world map. It zooms to four times the panel's width, so it keeps far more pixels
   // than any other painting: 3072 wide stays sharp at full zoom on a desktop panel.
   // Shipped only if it is the painting the map's dots were measured on (src/data/worldMapChart.json).

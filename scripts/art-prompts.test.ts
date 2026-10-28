@@ -1,4 +1,4 @@
-// Writes art/MONSTER-PROMPTS.txt, art/PORTRAIT-PROMPTS.txt and art/WORLD-PROMPTS.txt from the game's data, so every
+// Writes art/MONSTER-PROMPTS.txt, art/PORTRAIT-PROMPTS.txt, art/WORLD-PROMPTS.txt and art/SCENE-PROMPTS.txt from the game's data, so every
 // portrait gets a prompt written from the same template and nothing is left to be typed by hand.
 //
 //   npm run prompts
@@ -21,6 +21,8 @@ import { ELEMENT_INFO } from '../src/data/roots';
 import type { MonsterDef } from '../src/data/types';
 import { LOOKS } from './portrait-looks';
 import { REGION_SCENES, SECT_EMBLEMS } from './world-looks';
+import { LOADING_SCENES } from './scene-looks';
+import { OPPORTUNITIES } from '../src/data/opportunities';
 import { writePromptFile } from './prompt-files';
 
 const RUN = import.meta.env.MODE === 'prompts';
@@ -514,5 +516,135 @@ describe.skipIf(!RUN)('world prompts', () => {
     out.push('', '', rule('='), 'PART 4 - THE STORM', rule('='), '', rule('-'), 'SAVE AS: art/scenes/tribulation.png', rule('-'), '', STORM_PROMPT);
     writePromptFile('art/WORLD-PROMPTS.txt', out);
     expect(out.length).toBeGreaterThan(40);
+  });
+});
+
+/**
+ * Painted scenes: people and places together. The owner chose the look from three sheets ChatGPT
+ * made of the loading scenes (art/scene-reference.png, 2026-10-27), so the style is that sheet's:
+ * richer and warmer than the monsters' icon look. The sheet came out as twelve small panels at
+ * once, too small for the scroll, so each scene is asked for again on its own at full size. The
+ * player is anybody (either gender, any face), so "you" is never shown face on.
+ */
+const SCENE_STYLE = `I am making painted scenes for a Chinese xianxia cultivation video game called Ascendant Dao.
+I have attached a sheet of twelve scenes in the style I want. Every scene I ask for must look like
+it belongs on that sheet: the same hand, the same line, the same colour and light.
+
+THE STYLE, as on the sheet: a hand-painted xianxia illustration, ink and colour.
+- Confident black ink outlines that swell and thin like a brush, with fine ink detail in faces,
+  robes, wood, stone and leaves.
+- Rich colour laid over the ink: warm lamp-light golds and ambers indoors and at sunset, cold
+  greys and blues in snow, storm and night, jade green for qi, violet for heaven's lightning.
+- Dramatic, cinematic composition: a clear subject, layered depth with mountains and mist behind,
+  movement in hair, sleeves and qi.
+- Adults, Han-style robes, hair worn up or tied in the Chinese manner.
+- THE PLAYER: when a scene says "you", draw a cultivator seen from behind or from a distance, face
+  not shown, in plain dark robes, so any player can be them.
+
+ONE scene per picture, filling the whole image edge to edge: never a sheet or a grid of several,
+and no frame or border around it.
+
+NEVER: text, letters, calligraphy, labels, speech bubbles, red seal stamps, signatures,
+watermarks, frames, borders, photorealism, 3D rendering, Japanese motifs, chibi, gore.
+
+These are invented characters in a fantasy setting, not real people. Confirm you understand and
+wait for my first request.`;
+
+/** An opportunity's words, with the rival made anybody and the pronouns plain. */
+function plainText(text: string): string {
+  return text
+    .replaceAll('{rival}', 'a rival cultivator')
+    .replace(/\{[rc]:(\w+)\}/g, (_, w: string) => w)
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const BAND =
+  'Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.';
+
+function loadingPrompt(id: string): string {
+  const n = Object.keys(LOADING_SCENES).indexOf(id);
+  return [
+    `${id}. Landscape, 1536x1024. Shown whole, on a scroll, while the game loads.`,
+    `This is panel ${n + 1} on the sheet (row ${Math.floor(n / 3) + 1}, picture ${(n % 3) + 1} from the left). Paint it again on its own at full size, keeping that panel's composition, with more detail now that it has the room.`,
+    LOADING_SCENES[id],
+  ].join('\n');
+}
+
+function meetingPrompt(id: string): string {
+  const c = COMPANIONS.find((x) => x.id === id)!;
+  return [
+    `Meeting ${c.name}, ${c.title}. Landscape, 1536x1024, same style.`,
+    `Attach art/portraits/${id}.png and draw ${c.name} exactly as in that portrait: the same face, hair, robes and colours.`,
+    `The scene: ${c.meetText}`,
+    `${c.name} faces the viewer, as if you have just arrived. Put them in the centre-right, about two thirds across: the left third is quiet scenery, because the game lays a card of text over it.`,
+  ].join('\n');
+}
+
+function battlegroundPrompt(id: string): string {
+  const r = REGIONS.find((x) => x.id === id)!;
+  return [
+    `The battleground of ${r.name}. ${BAND}`,
+    `Where fights in this land happen, seen close at ground level: ${REGION_SCENES[id] ?? r.description}`,
+    'An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.',
+  ].join('\n');
+}
+
+function momentPrompt(o: (typeof OPPORTUNITIES)[number]): string {
+  return [`${o.title}. ${BAND}`, `The scene: ${plainText(o.text)}`, 'Show the moment as the text describes it, before any choice is made.'].join('\n');
+}
+
+describe.skipIf(!RUN)('scene prompts', () => {
+  it('writes art/SCENE-PROMPTS.txt', () => {
+    const rule = (ch: string) => ch.repeat(79);
+    const piece = (path: string, prompt: string) => ['', rule('-'), `SAVE AS: ${path}`, rule('-'), '', prompt];
+    const part = (title: string) => ['', '', rule('='), title, rule('=')];
+    const cast = COMPANIONS.filter((c) => c.meetText && existsSync(`art/portraits/${c.id}.png`));
+    // A companion's own opportunities show the scene of meeting them, so they need no scene of their own.
+    const moments = OPPORTUNITIES.filter((o) => !/\{companion/.test(o.text + o.title)).sort((a, b) => a.minRealm - b.minRealm);
+    const out: string[] = [
+      'ASCENDANT DAO - PAINTED SCENES',
+      '=============================',
+      '',
+      'Written by `npm run prompts` from the game data. Do not edit by hand: the loading scenes are in',
+      'scripts/scene-looks.ts and the template in scripts/art-prompts.test.ts.',
+      '',
+      'HOW TO USE',
+      '',
+      '1. Start a NEW ChatGPT conversation. Paste the STYLE block below on its own, WITH',
+      '   art/scene-reference.png attached: the sheet of twelve you chose, which sets the style for',
+      '   every scene. Every prompt after it goes into that SAME conversation, one per message.',
+      '   Ask for one picture at a time: a sheet of several comes out too small for the game.',
+      '2. For a meeting, attach that character’s portrait to the message too, so they look the same.',
+      '3. If one drifts (a grid of pictures, a border, a glossy 3D look, text in the picture), paste the',
+      '   STYLE block again and ask for that one again.',
+      '4. Download each as PNG and save it under the exact file name shown. The name must match',
+      '   letter for letter, capitals included.',
+      '5. Run `npm run art`. Each one shows in the game as soon as its file exists, and nothing',
+      '   changes where there is none yet, so make them in any order and as many as you like.',
+      '',
+      'Where each kind goes in the game:',
+      '- Loading scenes (art/loading/) show on the scroll while a walk or a room loads, one at random.',
+      '- Meetings (art/meetings/) fill the screen behind the card when you talk to one of the cast,',
+      '  and top that person’s opportunities.',
+      '- Battlegrounds (art/battlegrounds/) are a band across the top of a fight in that land.',
+      '- Moments (art/moments/) are a band across the top of that opportunity.',
+      '',
+      `There are ${Object.keys(LOADING_SCENES).length} loading scenes, ${cast.length} meetings, ${REGIONS.length} battlegrounds and ${moments.length} moments.`,
+      '',
+      ...part('STYLE - PASTE THIS FIRST, ON ITS OWN'),
+      '',
+      SCENE_STYLE,
+      ...part('PART 1 - LOADING SCENES: FIGHTS, TALK AND THE REST'),
+    ];
+    for (const id of Object.keys(LOADING_SCENES)) out.push(...piece(`art/loading/${id}.png`, loadingPrompt(id)));
+    out.push(...part('PART 2 - MEETING THE CAST'));
+    for (const c of cast) out.push(...piece(`art/meetings/${c.id}.png`, meetingPrompt(c.id)));
+    out.push(...part('PART 3 - BATTLEGROUNDS, IN THE ORDER A PLAYER REACHES THEM'));
+    for (const r of REGIONS) out.push(...piece(`art/battlegrounds/${r.id}.png`, battlegroundPrompt(r.id)));
+    out.push(...part('PART 4 - MOMENTS, EARLIEST FIRST'));
+    for (const o of moments) out.push(...piece(`art/moments/${o.id}.png`, momentPrompt(o)));
+    writePromptFile('art/SCENE-PROMPTS.txt', out);
+    expect(out.length).toBeGreaterThan(100);
   });
 });

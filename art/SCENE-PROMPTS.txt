@@ -1,0 +1,982 @@
+ASCENDANT DAO - PAINTED SCENES
+=============================
+
+Written by `npm run prompts` from the game data. Do not edit by hand: the loading scenes are in
+scripts/scene-looks.ts and the template in scripts/art-prompts.test.ts.
+
+HOW TO USE
+
+1. Start a NEW ChatGPT conversation. Paste the STYLE block below on its own, WITH
+   art/scene-reference.png attached: the sheet of twelve you chose, which sets the style for
+   every scene. Every prompt after it goes into that SAME conversation, one per message.
+   Ask for one picture at a time: a sheet of several comes out too small for the game.
+2. For a meeting, attach that character’s portrait to the message too, so they look the same.
+3. If one drifts (a grid of pictures, a border, a glossy 3D look, text in the picture), paste the
+   STYLE block again and ask for that one again.
+4. Download each as PNG and save it under the exact file name shown. The name must match
+   letter for letter, capitals included.
+5. Run `npm run art`. Each one shows in the game as soon as its file exists, and nothing
+   changes where there is none yet, so make them in any order and as many as you like.
+
+Where each kind goes in the game:
+- Loading scenes (art/loading/) show on the scroll while a walk or a room loads, one at random.
+- Meetings (art/meetings/) fill the screen behind the card when you talk to one of the cast,
+  and top that person’s opportunities.
+- Battlegrounds (art/battlegrounds/) are a band across the top of a fight in that land.
+- Moments (art/moments/) are a band across the top of that opportunity.
+
+There are 12 loading scenes, 16 meetings, 30 battlegrounds and 53 moments.
+
+
+
+===============================================================================
+STYLE - PASTE THIS FIRST, ON ITS OWN
+===============================================================================
+
+I am making painted scenes for a Chinese xianxia cultivation video game called Ascendant Dao.
+I have attached a sheet of twelve scenes in the style I want. Every scene I ask for must look like
+it belongs on that sheet: the same hand, the same line, the same colour and light.
+
+THE STYLE, as on the sheet: a hand-painted xianxia illustration, ink and colour.
+- Confident black ink outlines that swell and thin like a brush, with fine ink detail in faces,
+  robes, wood, stone and leaves.
+- Rich colour laid over the ink: warm lamp-light golds and ambers indoors and at sunset, cold
+  greys and blues in snow, storm and night, jade green for qi, violet for heaven's lightning.
+- Dramatic, cinematic composition: a clear subject, layered depth with mountains and mist behind,
+  movement in hair, sleeves and qi.
+- Adults, Han-style robes, hair worn up or tied in the Chinese manner.
+- THE PLAYER: when a scene says "you", draw a cultivator seen from behind or from a distance, face
+  not shown, in plain dark robes, so any player can be them.
+
+ONE scene per picture, filling the whole image edge to edge: never a sheet or a grid of several,
+and no frame or border around it.
+
+NEVER: text, letters, calligraphy, labels, speech bubbles, red seal stamps, signatures,
+watermarks, frames, borders, photorealism, 3D rendering, Japanese motifs, chibi, gore.
+
+These are invented characters in a fantasy setting, not real people. Confirm you understand and
+wait for my first request.
+
+
+===============================================================================
+PART 1 - LOADING SCENES: FIGHTS, TALK AND THE REST
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/loading/cliffDuel.png
+-------------------------------------------------------------------------------
+
+cliffDuel. Landscape, 1536x1024. Shown whole, on a scroll, while the game loads.
+This is panel 1 on the sheet (row 1, picture 1 from the left). Paint it again on its own at full size, keeping that panel's composition, with more detail now that it has the room.
+Two sword cultivators duel on a narrow cliff path at dawn, blades crossing in a burst of white sword qi, robes and hair whipped sideways, a sea of cloud far below.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/loading/wolfHunt.png
+-------------------------------------------------------------------------------
+
+wolfHunt. Landscape, 1536x1024. Shown whole, on a scroll, while the game loads.
+This is panel 2 on the sheet (row 1, picture 2 from the left). Paint it again on its own at full size, keeping that panel's composition, with more detail now that it has the room.
+A lone cultivator stands braced in a snowy pine forest as a great grey wolf the size of a horse leaps from the trees, frost breath trailing, snow thrown up around them.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/loading/riverSerpent.png
+-------------------------------------------------------------------------------
+
+riverSerpent. Landscape, 1536x1024. Shown whole, on a scroll, while the game loads.
+This is panel 3 on the sheet (row 1, picture 3 from the left). Paint it again on its own at full size, keeping that panel's composition, with more detail now that it has the room.
+A cultivator leaps from a small boat on a wild river, fist wrapped in golden qi, as a green serpent rears out of the water, spray hanging in the air between them.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/loading/teahouseTalk.png
+-------------------------------------------------------------------------------
+
+teahouseTalk. Landscape, 1536x1024. Shown whole, on a scroll, while the game loads.
+This is panel 4 on the sheet (row 2, picture 1 from the left). Paint it again on its own at full size, keeping that panel's composition, with more detail now that it has the room.
+Two cultivators talk over tea at an upstairs teahouse window, one leaning in to share something secret, steam rising from the cups, the roofs of a busy town below.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/loading/sectMorning.png
+-------------------------------------------------------------------------------
+
+sectMorning. Landscape, 1536x1024. Shown whole, on a scroll, while the game loads.
+This is panel 5 on the sheet (row 2, picture 2 from the left). Paint it again on its own at full size, keeping that panel's composition, with more detail now that it has the room.
+A sect courtyard at early morning: rows of disciples in matching robes practising the same sword form in unison, an elder watching from the steps of the main hall, mist on the peaks behind.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/loading/caveSeclusion.png
+-------------------------------------------------------------------------------
+
+caveSeclusion. Landscape, 1536x1024. Shown whole, on a scroll, while the game loads.
+This is panel 6 on the sheet (row 2, picture 3 from the left). Paint it again on its own at full size, keeping that panel's composition, with more detail now that it has the room.
+A cultivator meditates cross-legged in a quiet cave abode, eyes closed, a slow spiral of jade-green qi gathering around them, a single lamp and a spring trickling in the dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/loading/alchemy.png
+-------------------------------------------------------------------------------
+
+alchemy. Landscape, 1536x1024. Shown whole, on a scroll, while the game loads.
+This is panel 7 on the sheet (row 3, picture 1 from the left). Paint it again on its own at full size, keeping that panel's composition, with more detail now that it has the room.
+An alchemist bends over a bronze cauldron in a stone workshop, fire roaring beneath it, a single pill rising out of the lid in a halo of golden light, herbs and jars on every shelf.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/loading/forge.png
+-------------------------------------------------------------------------------
+
+forge. Landscape, 1536x1024. Shown whole, on a scroll, while the game loads.
+This is panel 8 on the sheet (row 3, picture 2 from the left). Paint it again on its own at full size, keeping that panel's composition, with more detail now that it has the room.
+A smith-cultivator brings a hammer down on a glowing blade at an anvil, a fountain of sparks, the forge fire behind, sweat and concentration, a finished sword resting on the wall.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/loading/swordFlight.png
+-------------------------------------------------------------------------------
+
+swordFlight. Landscape, 1536x1024. Shown whole, on a scroll, while the game loads.
+This is panel 9 on the sheet (row 3, picture 3 from the left). Paint it again on its own at full size, keeping that panel's composition, with more detail now that it has the room.
+A cultivator flies standing on a sword above a sea of cloud at sunset, robes streaming, distant floating peaks and a sect’s rooftops ahead.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/loading/nightMarket.png
+-------------------------------------------------------------------------------
+
+nightMarket. Landscape, 1536x1024. Shown whole, on a scroll, while the game loads.
+This is panel 10 on the sheet (row 4, picture 1 from the left). Paint it again on its own at full size, keeping that panel's composition, with more detail now that it has the room.
+A market street at night, strung with red and gold lanterns: stalls of herbs, talismans and strange beast parts, cultivators haggling, a cart of spirit stones under guard.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/loading/realmGate.png
+-------------------------------------------------------------------------------
+
+realmGate. Landscape, 1536x1024. Shown whole, on a scroll, while the game loads.
+This is panel 11 on the sheet (row 4, picture 2 from the left). Paint it again on its own at full size, keeping that panel's composition, with more detail now that it has the room.
+A secret realm opening in a ruined valley: a tall rift of shimmering light between two broken stone pillars, a crowd of cultivators from rival sects gathered and wary before it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/loading/tribulation.png
+-------------------------------------------------------------------------------
+
+tribulation. Landscape, 1536x1024. Shown whole, on a scroll, while the game loads.
+This is panel 12 on the sheet (row 4, picture 3 from the left). Paint it again on its own at full size, keeping that panel's composition, with more detail now that it has the room.
+A heavenly tribulation over a lone mountain peak: a vast vortex of violet storm cloud and a forked bolt striking down at one tiny figure sitting calmly on the summit.
+
+
+===============================================================================
+PART 2 - MEETING THE CAST
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/meetings/yunQingxuan.png
+-------------------------------------------------------------------------------
+
+Meeting Yun Qingxuan, the Cloud Zither. Landscape, 1536x1024, same style.
+Attach art/portraits/yunQingxuan.png and draw Yun Qingxuan exactly as in that portrait: the same face, hair, robes and colours.
+The scene: Zither notes drift down from a cloud-wrapped pavilion. The player, a young woman in blue, sets the instrument aside as you arrive. Yun Qingxuan, the Cloud Zither.
+Yun Qingxuan faces the viewer, as if you have just arrived. Put them in the centre-right, about two thirds across: the left third is quiet scenery, because the game lays a card of text over it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/meetings/huaLian.png
+-------------------------------------------------------------------------------
+
+Meeting Hua Lian, the Wandering Herbalist. Landscape, 1536x1024, same style.
+Attach art/portraits/huaLian.png and draw Hua Lian exactly as in that portrait: the same face, hair, robes and colours.
+The scene: A young woman is halfway up a cliff after a rare herb, and her rope is fraying. Hua Lian, the Wandering Herbalist, grins down at you.
+Hua Lian faces the viewer, as if you have just arrived. Put them in the centre-right, about two thirds across: the left third is quiet scenery, because the game lays a card of text over it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/meetings/fengXiao.png
+-------------------------------------------------------------------------------
+
+Meeting Feng Xiao, the Laughing Blade. Landscape, 1536x1024, same style.
+Attach art/portraits/fengXiao.png and draw Feng Xiao exactly as in that portrait: the same face, hair, robes and colours.
+The scene: A swordsman drinking alone after a fight offers you the other cup. “No one should celebrate alone.” Feng Xiao, the Laughing Blade.
+Feng Xiao faces the viewer, as if you have just arrived. Put them in the centre-right, about two thirds across: the left third is quiet scenery, because the game lays a card of text over it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/meetings/shenYue.png
+-------------------------------------------------------------------------------
+
+Meeting Shen Yue, the Moon Oracle. Landscape, 1536x1024, same style.
+Attach art/portraits/shenYue.png and draw Shen Yue exactly as in that portrait: the same face, hair, robes and colours.
+The scene: “You are late,” says the stranger on the moonlit ridge, as if you had arranged to meet. Shen Yue, the Moon Oracle, has read your fate.
+Shen Yue faces the viewer, as if you have just arrived. Put them in the centre-right, about two thirds across: the left third is quiet scenery, because the game lays a card of text over it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/meetings/lanRuoxi.png
+-------------------------------------------------------------------------------
+
+Meeting Lan Ruoxi, the Beast Tamer. Landscape, 1536x1024, same style.
+Attach art/portraits/lanRuoxi.png and draw Lan Ruoxi exactly as in that portrait: the same face, hair, robes and colours.
+The scene: A wounded spirit wolf snarls between you and the woman kneeling beside it. “Easy. This one’s a friend.” Lan Ruoxi, the Beast Tamer, looks up.
+Lan Ruoxi faces the viewer, as if you have just arrived. Put them in the centre-right, about two thirds across: the left third is quiet scenery, because the game lays a card of text over it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/meetings/heiYao.png
+-------------------------------------------------------------------------------
+
+Meeting Hei Yao, the Night Lotus. Landscape, 1536x1024, same style.
+Attach art/portraits/heiYao.png and draw Hei Yao exactly as in that portrait: the same face, hair, robes and colours.
+The scene: The demonic cultivators hunting you fall one by one, silently. Their killer steps out of the dark, her smile sharp: Hei Yao, the Night Lotus. “You owe me.”
+Hei Yao faces the viewer, as if you have just arrived. Put them in the centre-right, about two thirds across: the left third is quiet scenery, because the game lays a card of text over it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/meetings/muChengfeng.png
+-------------------------------------------------------------------------------
+
+Meeting Mu Chengfeng, the Ferryman of the Black Water. Landscape, 1536x1024, same style.
+Attach art/portraits/muChengfeng.png and draw Mu Chengfeng exactly as in that portrait: the same face, hair, robes and colours.
+The scene: The water is too deep to wade and too still to trust. A flat boat slides out of the reeds, poled by a weathered man who does not ask where you are going. Mu Chengfeng, the Ferryman of the Black Water.
+Mu Chengfeng faces the viewer, as if you have just arrived. Put them in the centre-right, about two thirds across: the left third is quiet scenery, because the game lays a card of text over it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/meetings/anQiyue.png
+-------------------------------------------------------------------------------
+
+Meeting An Qiyue, the Quiet Forge. Landscape, 1536x1024, same style.
+Attach art/portraits/anQiyue.png and draw An Qiyue exactly as in that portrait: the same face, hair, robes and colours.
+The scene: The hammer stops when you come in, which in this city is a kind of greeting. An Qiyue turns the blade over once, decides something about you, and goes back to work.
+An Qiyue faces the viewer, as if you have just arrived. Put them in the centre-right, about two thirds across: the left third is quiet scenery, because the game lays a card of text over it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/meetings/weiZhaoyan.png
+-------------------------------------------------------------------------------
+
+Meeting Wei Zhaoyan, the Nine-Spear Widow. Landscape, 1536x1024, same style.
+Attach art/portraits/weiZhaoyan.png and draw Wei Zhaoyan exactly as in that portrait: the same face, hair, robes and colours.
+The scene: Nine spears stand in the ash in a ring, and a woman sits in the middle of them eating. She nods at the tenth gap, where a spear is missing. “Sit, or pick it up.” Wei Zhaoyan, the Nine-Spear Widow.
+Wei Zhaoyan faces the viewer, as if you have just arrived. Put them in the centre-right, about two thirds across: the left third is quiet scenery, because the game lays a card of text over it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/meetings/luoQingtian.png
+-------------------------------------------------------------------------------
+
+Meeting Luo Qingtian, the Kite Rider. Landscape, 1536x1024, same style.
+Attach art/portraits/luoQingtian.png and draw Luo Qingtian exactly as in that portrait: the same face, hair, robes and colours.
+The scene: Something enormous and paper-thin banks overhead, and a young man shouts a greeting down at you from underneath it without slowing. He lands badly, twice. Luo Qingtian, the Kite Rider.
+Luo Qingtian faces the viewer, as if you have just arrived. Put them in the centre-right, about two thirds across: the left third is quiet scenery, because the game lays a card of text over it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/meetings/shangYinniang.png
+-------------------------------------------------------------------------------
+
+Meeting Shang Yinniang, the Harbour Ledger. Landscape, 1536x1024, same style.
+Attach art/portraits/shangYinniang.png and draw Shang Yinniang exactly as in that portrait: the same face, hair, robes and colours.
+The scene: A woman on the quay is arguing prices with three captains at once and winning all three arguments. She breaks off to tell you what you are about to be overcharged for. Shang Yinniang, the Harbour Ledger.
+Shang Yinniang faces the viewer, as if you have just arrived. Put them in the centre-right, about two thirds across: the left third is quiet scenery, because the game lays a card of text over it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/meetings/gengWuyou.png
+-------------------------------------------------------------------------------
+
+Meeting Geng Wuyou, the Ninefold Gate. Landscape, 1536x1024, same style.
+Attach art/portraits/gengWuyou.png and draw Geng Wuyou exactly as in that portrait: the same face, hair, robes and colours.
+The scene: The ground ahead is covered in chalk to the horizon, and a man is on his knees at the edge of it adding one more line. “Don’t,” he says, without looking up, as your foot comes down. Geng Wuyou, the Ninefold Gate.
+Geng Wuyou faces the viewer, as if you have just arrived. Put them in the centre-right, about two thirds across: the left third is quiet scenery, because the game lays a card of text over it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/meetings/baiLuoxue.png
+-------------------------------------------------------------------------------
+
+Meeting Bai Luoxue, the Ice-Walker. Landscape, 1536x1024, same style.
+Attach art/portraits/baiLuoxue.png and draw Bai Luoxue exactly as in that portrait: the same face, hair, robes and colours.
+The scene: The tracks in the snow ahead of you are a day old and have no depth to them at all. Their owner is waiting at the ridge, entirely unbothered by the cold. Bai Luoxue, the Ice-Walker.
+Bai Luoxue faces the viewer, as if you have just arrived. Put them in the centre-right, about two thirds across: the left third is quiet scenery, because the game lays a card of text over it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/meetings/tuobaYe.png
+-------------------------------------------------------------------------------
+
+Meeting Tuoba Ye, the Nineleaf Keeper. Landscape, 1536x1024, same style.
+Attach art/portraits/tuobaYe.png and draw Tuoba Ye exactly as in that portrait: the same face, hair, robes and colours.
+The scene: Something with too many legs runs up your arm and off again, and a man hurries after it apologising. “She likes you. That is not always good news.” Tuoba Ye, the Nineleaf Keeper.
+Tuoba Ye faces the viewer, as if you have just arrived. Put them in the centre-right, about two thirds across: the left third is quiet scenery, because the game lays a card of text over it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/meetings/qiaoWanqing.png
+-------------------------------------------------------------------------------
+
+Meeting Qiao Wanqing, the Stone Reader. Landscape, 1536x1024, same style.
+Attach art/portraits/qiaoWanqing.png and draw Qiao Wanqing exactly as in that portrait: the same face, hair, robes and colours.
+The scene: Someone has been copying the inscription on the broken pillar for three days, working by lamp at night. She hands you the rubbing without introducing herself. “This word is wrong. Somebody changed it.” Qiao Wanqing, the Stone Reader.
+Qiao Wanqing faces the viewer, as if you have just arrived. Put them in the centre-right, about two thirds across: the left third is quiet scenery, because the game lays a card of text over it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/meetings/duZhanhun.png
+-------------------------------------------------------------------------------
+
+Meeting Du Zhanhun, the Debt Collector. Landscape, 1536x1024, same style.
+Attach art/portraits/duZhanhun.png and draw Du Zhanhun exactly as in that portrait: the same face, hair, robes and colours.
+The scene: The man who has been following you for two days finally speaks. “Not you. Him.” He nods at the cultivator behind you, who has gone very still. Du Zhanhun, the Debt Collector.
+Du Zhanhun faces the viewer, as if you have just arrived. Put them in the centre-right, about two thirds across: the left third is quiet scenery, because the game lays a card of text over it.
+
+
+===============================================================================
+PART 3 - BATTLEGROUNDS, IN THE ORDER A PLAYER REACHES THEM
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/azureFoothills.png
+-------------------------------------------------------------------------------
+
+The battleground of Azure Cloud Foothills. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: Terraced green slopes climbing up into drifting cloud, with a sword sect’s tiled roofs on the ridge far above and its peaks floating in the sky. Morning mist burning off, bright spring green and azure. Peaceful and cultivated - somewhere safe, in a way that is not going to last.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/blackwindMarsh.png
+-------------------------------------------------------------------------------
+
+The battleground of Blackwind Marsh. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: Standing black water and dead reeds under a low, colourless sky. Crooked dead trees, a broken boardwalk, shapes under the surface that might be logs and might not. Utterly, wrongly still. Black-green and slate grey.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/emberWastes.png
+-------------------------------------------------------------------------------
+
+The battleground of Scorched Ember Wastes. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: A grey ash plain with live earth-fire glowing up through cracks in the ground, ash falling like snow, black rock spires, heat shimmer near the ground. Warm ground, cold sky: cinnabar and orange below, ash grey above.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/frostpeak.png
+-------------------------------------------------------------------------------
+
+The battleground of Frostpeak Range. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: Ice and bare rock above the last line of pines, a jagged range of white peaks against a sky both too blue and too dark, a monastery bell tower clinging to a ledge. Thin, painfully clear air. White, ice blue and deep indigo.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/leviathanCoast.png
+-------------------------------------------------------------------------------
+
+The battleground of Leviathan Coast. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: Black sand, and a deep sea with heavy rolling waves. Enormous pale bones of some sea beast half-buried at the waterline, far too big to identify, a lonely harbour town on the cliff. Storm light. Deep blue, teal and bone white.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/soulValley.png
+-------------------------------------------------------------------------------
+
+The battleground of Valley of Wailing Souls. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: A narrow valley with no weather at all: dead air, unnaturally even violet light, wisps of pale qi running the wrong way, falling downward like smoke poured out. Stone lanterns, a silent temple gate. Eerie, but nothing gory or violent. Violet, grey and pale jade.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/venomJungle.png
+-------------------------------------------------------------------------------
+
+The battleground of Myriad Venom Jungle. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: A jungle canopy thick enough to make its own weather: huge leaves, hanging vines, dripping wet, everything faintly iridescent and faintly poisonous, strange glowing flowers and fungus. Green-black with acid green and purple accents.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/fallenBattlefield.png
+-------------------------------------------------------------------------------
+
+The battleground of Battlefield of Fallen Gods. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: Old ground that has not finished with what happened on it: broken swords and spears grown over with grass, tattered banners, and a vast rusted armoured shape in the far distance, far too big to have been a person. Quiet and sad rather than gruesome - no bodies, no blood. Rust, ochre and faded green.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/willowmere.png
+-------------------------------------------------------------------------------
+
+The battleground of Willowmere Plains. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: Wide river plains of willow trees and flooded rice paddies, a farming village round a mill with a turning waterwheel, ducks on the water. Soft green, gold and river blue. Gentle and peaceful.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/redDust.png
+-------------------------------------------------------------------------------
+
+The battleground of Red Dust Crossroads. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: The great trading city where every road meets: high walls, many red-tiled roofs, a tall market tower, caravans of carts and camels on the dusty roads outside the gates. Warm red and dusty ochre, busy and loud.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/kunlun.png
+-------------------------------------------------------------------------------
+
+The battleground of Kunlun Highlands. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: A high windswept plateau of pale gold grass under a huge sky, the broken halls and toppled statues of a fallen sect, mine entrances in the cliffs and flocks of rams. Pale gold, slate grey and faded red.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/mirageSands.png
+-------------------------------------------------------------------------------
+
+The battleground of Mirage Sands. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: Rolling desert dunes with the tops of buried tombs and a ruined gateway sticking out of the sand, an oasis with palms and a small pagoda, heat shimmer on the horizon. Sand gold and sun-bleached orange.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/thousandIsles.png
+-------------------------------------------------------------------------------
+
+The battleground of The Thousand Isles. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: A cluster of small green islands in a turquoise sea, a harbour town of stilts and painted boats on the largest one, coral shallows and pearl-coloured sandbars. Turquoise, jade and white.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/ghostlightFens.png
+-------------------------------------------------------------------------------
+
+The battleground of Ghostlight Fens. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: A pale haunted mire at dusk, drifting blue-white lights over still water, shrines sunk to their roofs, a shuttered little town on stilts with a lamp at every window. Pale blue, grey-green and moonlight white. Eerie, not gory.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/cloudpiercer.png
+-------------------------------------------------------------------------------
+
+The battleground of Cloudpiercer Peaks. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: The tallest mountains in the world, needle peaks rising out of a sea of cloud, a monastery town on a high saddle between them and a long stone stair winding up the cliffs to the sky. White, gold light and storm grey.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/southernWilds.png
+-------------------------------------------------------------------------------
+
+The battleground of The Southern Wilds. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: An untamed ancient forest of giant trees, far bigger than any others, with a hunters’ outpost of wooden watchtowers at its edge and red cords tied round the trunks. Deep green and mossy brown.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/sunderedMonastery.png
+-------------------------------------------------------------------------------
+
+The battleground of The Sundered Monastery. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: A mountain cloister split down the middle by something that came through it on its way somewhere else. The bells still ring on the hour.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/severedSky.png
+-------------------------------------------------------------------------------
+
+The battleground of The Severed Sky. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: Where a war between Spirit Severing cultivators tore the sky and it never closed. Things fall out of the gap.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/voidMargin.png
+-------------------------------------------------------------------------------
+
+The battleground of The Void Margin. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: The edge of the world, where the map stops being wrong and starts being blank. Nothing here has a name it was given.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/nineCauldronVault.png
+-------------------------------------------------------------------------------
+
+The battleground of The Nine Cauldron Vault. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: An alchemical vault sealed at the end of an age, with nine furnaces still lit and nobody left alive to tend them.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/ascensionGate.png
+-------------------------------------------------------------------------------
+
+The battleground of The Ascension Gate. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: The crossing out of the mortal world. Those who failed it did not all fall back down, and not all of them are dead.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/mortalShore.png
+-------------------------------------------------------------------------------
+
+The battleground of The Mortal Shore. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: The first ground above the gate, where everything that ascends washes up and finds out what it has become.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/jadeCourt.png
+-------------------------------------------------------------------------------
+
+The battleground of The Jade Court. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: The lowest heaven, and a bureaucracy. Immortals here hold posts, and a post is worth killing over.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/cloudPrefecture.png
+-------------------------------------------------------------------------------
+
+The battleground of The Cloud Prefecture. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: The Court’s countryside: nine cloud-counties, taxed by immortals and farmed by things that were never mortal.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/goldenWastes.png
+-------------------------------------------------------------------------------
+
+The battleground of The Golden Wastes. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: Where Golden Immortals go to settle things the Court will not rule on. The ground is glass and the glass is gold.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/ashenMeridian.png
+-------------------------------------------------------------------------------
+
+The battleground of The Ashen Meridian. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: A dragon vein that died, and the hundred li of scorched channel it left behind. The qi still runs. It runs wrong.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/throneOfAges.png
+-------------------------------------------------------------------------------
+
+The battleground of The Throne of Ages. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: Where Immortal Kings keep their domains, and each domain is a sky of its own with its own weather and its own laws.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/kingsHunt.png
+-------------------------------------------------------------------------------
+
+The battleground of The King’s Hunting Ground. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: A sky set aside for sport. Everything in it was put there, and everything in it knows why.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/origin.png
+-------------------------------------------------------------------------------
+
+The battleground of The Origin. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: Where the Dao is thin enough to see through. There is nothing above this and very little in it.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/unspokenName.png
+-------------------------------------------------------------------------------
+
+The battleground of The Unspoken Name. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: The last place. It does not have a name so much as decline one, and nothing in it can be described to anybody who has not stood here.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+
+===============================================================================
+PART 4 - MOMENTS, EARLIEST FIRST
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/ruinedCaveAbode.png
+-------------------------------------------------------------------------------
+
+Ruined Cave Abode. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: Behind a waterfall lies the collapsed cave abode of a long-dead cultivator. A faded formation still flickers across the inner door.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/spiritSpring.png
+-------------------------------------------------------------------------------
+
+Hidden Spirit Spring. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: Your spiritual sense brushes against a hidden spring, its water thick with qi.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/guardedHerb.png
+-------------------------------------------------------------------------------
+
+Beast-Guarded Herb. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: A spirit herb ripens on a cliff ledge. Something large breathes in the cave beside it.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/wanderingAlchemist.png
+-------------------------------------------------------------------------------
+
+The Wandering Alchemist. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: A hunched alchemist with a furnace strapped to his back offers his wares “for the fated only.”
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/fallingStars.png
+-------------------------------------------------------------------------------
+
+Night of Falling Stars. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: The night sky breaks open in a rain of falling stars.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/caravanBandits.png
+-------------------------------------------------------------------------------
+
+Bandits and the Caravan. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: Screams on the mountain road: bandits, a rogue cultivator among them, are cutting down a merchant caravan.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/seniorReturns.png
+-------------------------------------------------------------------------------
+
+The Senior You Saved. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: The elder you pulled back from death walks up the path, upright and well, with a young disciple at his heels. “I owe you a life,” he says. “I would rather pay it in something useful.”
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/seniorsEnemies.png
+-------------------------------------------------------------------------------
+
+The Men Who Killed Your Benefactor. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: The ones who hunted the dying senior have found out who took his inheritance. Three of them wait at the ford.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/demonsDebt.png
+-------------------------------------------------------------------------------
+
+The Demon Remembers. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: The demonic cultivator whose bonds you cut steps out of the dark beside your fire. “I pay my debts,” he says, “and I am offering you a way to make many more friends like me.”
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/villageShrine.png
+-------------------------------------------------------------------------------
+
+A Shrine in Your Name. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: The plague village has built a small shrine at its edge, and the figure carved inside it, badly but lovingly, is you.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/caravanMaster.png
+-------------------------------------------------------------------------------
+
+The Caravan Master’s Thanks. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: The caravan you saved from the bandits has reached its city and come back the long way to find you. The master has a chest, and a proposal.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/banditsBounty.png
+-------------------------------------------------------------------------------
+
+Bounty Hunters on Your Trail. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: The bandits you rode with have been caught, and they gave up every name they had, including yours. Two bounty hunters are a day behind you.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/palaceHeir.png
+-------------------------------------------------------------------------------
+
+The Palace’s Heir. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: The cabin girl you sent home from the wrecked palace has come back with its last heir, a very old man who wants to see who was kind to his servant.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/courtsDispleasure.png
+-------------------------------------------------------------------------------
+
+The Court’s Displeasure. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: The Heavenly Court has worked out who warned the mountain sect. An enforcer in jade armour is waiting at your door, very politely.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/dyingSenior.png
+-------------------------------------------------------------------------------
+
+The Dying Senior. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: “Child… my enemies are close.” A gravely wounded elder leans against a pine. “Take my legacy, and my vengeance.”
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/lightningTree.png
+-------------------------------------------------------------------------------
+
+Lightning-Struck Tree. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: A thunderstorm splits an ancient tree before your eyes. The air still hums with heaven’s wrath.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/heartIllusion.png
+-------------------------------------------------------------------------------
+
+Illusion of the Heart. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: Mid-cycle, the world dissolves. You stand before everyone you have ever failed, and they speak with your voice.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/swordTomb.png
+-------------------------------------------------------------------------------
+
+Valley of Buried Swords. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: A valley of rusted swords driven into the earth, the graves of a fallen sword sect. One blade still hums.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/meridianMap.png
+-------------------------------------------------------------------------------
+
+Map of the Heavenly Gates. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: Inside a rotted scroll case: a map of the body’s Heavenly Gates, annotated in a genius’s hand.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/ancientStele.png
+-------------------------------------------------------------------------------
+
+The Ancient Dao Stele. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: A moss-covered stele carved with a single character that seems to shift as you look at it.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/jadeMarrowVein.png
+-------------------------------------------------------------------------------
+
+Jade Marrow Hollow. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: Your pick breaks into a hollow lined with milk-white jade marrow.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/captiveDemon.png
+-------------------------------------------------------------------------------
+
+A Captured Demonic Cultivator. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: Righteous disciples have bound a wounded Blood Moon cultivator. They leave him in your custody while they fetch their elder.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/villagePlague.png
+-------------------------------------------------------------------------------
+
+The Plague Village. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: A mountain village is dying of a qi-poisoning plague. Their elder begs any passing cultivator for medicine.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/rivalTreasure.png
+-------------------------------------------------------------------------------
+
+A Contested Treasure. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: You and a rival cultivator sense the same spirit treasure at the same moment. Neither of you steps back.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/rivalAmbush.png
+-------------------------------------------------------------------------------
+
+Ambush on the Road. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: a rival cultivator steps out of the trees, killing intent unhidden. “Our feud ends today.”
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/rivalGift.png
+-------------------------------------------------------------------------------
+
+A Gift from a Friend. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: A messenger talisman arrives from a rival cultivator, wrapped around a small parcel.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/rivalBreakthrough.png
+-------------------------------------------------------------------------------
+
+A Rival’s Breakthrough. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: Heaven and earth qi churns over a nearby peak, a rival cultivator is attempting a breakthrough, unguarded.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/earthFireVent.png
+-------------------------------------------------------------------------------
+
+Earth Fire Vent. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: The rock underfoot is too warm. Below, through a crack no wider than a hand, something burns with a colour fire should not have.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/frozenLakeHeart.png
+-------------------------------------------------------------------------------
+
+The Heart of the Frozen Lake. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: The lake has been frozen since before the sect below it was founded. Something at its centre is colder than the ice.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/beastBloodPool.png
+-------------------------------------------------------------------------------
+
+Beast King’s Blood Pool. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: In a slain beast king’s lair, a pool of its blood has congealed into warm crimson jade.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/thunderPool.png
+-------------------------------------------------------------------------------
+
+Pool of Liquid Lightning. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: At a storm-wracked summit, lightning has pooled into liquid light.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/treasureContest.png
+-------------------------------------------------------------------------------
+
+Three Cultivators, One Prize. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: Three cultivators stand around something none of them dares pick up. Two are already wounded. They notice you at the same moment.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/soulMarket.png
+-------------------------------------------------------------------------------
+
+The Night Market of Souls. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: Lanterns hang from nothing above a crossroads that is not on any map. The stall keepers have no shadows, and they take payment in years as readily as in stones.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/sunkenMonastery.png
+-------------------------------------------------------------------------------
+
+The Monastery Under the Lake. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: The drought has dropped the lake enough to show a roof of green tiles. Below it, a bell is still being rung, very slowly, by something that has been dead a long time.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/severedThread.png
+-------------------------------------------------------------------------------
+
+A Thread You Could Cut. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: In deep meditation you see it plainly: a thread running from your heart to someone you once wronged. It is thin. It would cut easily.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/skyRiftHarvest.png
+-------------------------------------------------------------------------------
+
+A Tear in the Sky. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: The sky over the ridge has split like old silk. Through the gap falls a slow rain of star-iron, and the beasts of the mountain have smelled it.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/unwrittenValley.png
+-------------------------------------------------------------------------------
+
+The Valley Nobody Named. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: The map simply stops here. Past the last brushstroke, the grass is a colour that has no word yet, and the wind speaks a name it has stolen from someone.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/swordSpiritGrave.png
+-------------------------------------------------------------------------------
+
+A Sword With No Master. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: A sword hangs in the air above an unmarked grave, turning slowly to face whoever approaches. It has been waiting for someone worth following for nine hundred years.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/furnaceGolemOffer.png
+-------------------------------------------------------------------------------
+
+The Furnace That Wants an Apprentice. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: An alchemist’s furnace walks out of the ruins on stubby iron legs and sets itself down in front of you, lid rattling hopefully.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/failedAscender.png
+-------------------------------------------------------------------------------
+
+One Who Did Not Make It. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: On the scorched peak lies a cultivator half through the door: the lower half of him still mortal and cooling, the upper half already light. He is conscious. He would like to talk.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/gateWardenToll.png
+-------------------------------------------------------------------------------
+
+The Warden at the Gate. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: Between the last mortal realm and the first immortal one there is a gate, and at the gate there is a warden, and the warden has a ledger with your name already in it.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/flyingPalaceWreck.png
+-------------------------------------------------------------------------------
+
+Wreck of a Flying Palace. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: A palace that once sailed the clouds lies broken across three hills. Its formations are still trying to fly, and whole wings lift a few feet off the ground and fall again.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/thresholdHound.png
+-------------------------------------------------------------------------------
+
+A Hound at the Threshold. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: A great grey hound sits across the path down from the immortal realms, as if it has been told that nobody goes back.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/heavenlySummons.png
+-------------------------------------------------------------------------------
+
+A Summons From the Heavenly Court. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: A crane lands on your shoulder with a scroll in its beak. The Heavenly Court has noticed you, and would like you to collect an overdue levy from a mountain sect two prefectures away.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/cloudFieldHarvest.png
+-------------------------------------------------------------------------------
+
+Harvest in the Cloud Fields. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: Immortal rice ripens in fields laid on the clouds. The farmers are short a pair of hands, and they pay in grain that has never touched the ground.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/strayInsight.png
+-------------------------------------------------------------------------------
+
+An Insight Without an Owner. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: An understanding drifts past your meditation like a leaf on a stream. It belonged to someone once. They are not coming back for it.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/goldenDuel.png
+-------------------------------------------------------------------------------
+
+The Duellist Made of Glass. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: A duellist of clear glass stands on a stage nobody built, and bows to you. Inside it, you can see every fight it has ever lost, and there are very few.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/deadVein.png
+-------------------------------------------------------------------------------
+
+The Vein That Died. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: A dragon vein that fed a whole region has stopped. The forests above it are greying. At its heart something still flickers, a last pulse, very faint.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/kingsDomain.png
+-------------------------------------------------------------------------------
+
+Lost in a King’s Domain. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: You step over a border stone and the sky changes colour. This land is one Immortal King’s own domain, folded into the world, and in here even the weather takes his orders.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/emperorsHunt.png
+-------------------------------------------------------------------------------
+
+Quarry of the Emperor’s Hunt. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: A great stag with arrows in its flank crashes through the trees and stops in front of you. Horns sound behind it. It is the quarry of an Immortal Emperor’s hunt, and it is asking you, quite plainly, for help.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/worldRootSplinter.png
+-------------------------------------------------------------------------------
+
+A Splinter of the World Root. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: The great tree whose roots hold the worlds apart has shed a splinter, and it has fallen here. Around it, everything is growing a little too fast.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/unfinishedThought.png
+-------------------------------------------------------------------------------
+
+A Thought the World Never Finished. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: At the edge of your meditation, older than any Dao, sits a thought that the world began to think at its making and never finished. It is waiting for someone to finish it.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/witnessEye.png
+-------------------------------------------------------------------------------
+
+The Witness. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: Something has been watching every cultivator who ever reached this height. Today it opens its eye fully and looks at you, and waits to see what you will do about it.
+Show the moment as the text describes it, before any choice is made.

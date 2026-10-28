@@ -17,6 +17,7 @@ import { isUnlocked } from '../../engine/systems/tutorial';
 import { useGo } from '../go';
 import { ItemName } from '../ItemTip';
 import { CRAFT_JOB_MAX, CRAFT_QUEUE_MAX, MASTERED_COMPREHENSION } from '../../data/crafting';
+import { recipeKind, recipeKinds, recipeMatches } from '../recipeFind';
 import { CraftingSetup, FarmPanel, FormationSlots, QualityPreview } from './ArtisanPanels';
 import { BeastPanel, DivinationPanel, PuppetPanel } from './M6Panels';
 
@@ -79,6 +80,78 @@ export function SkillPage({ skill }: { skill: SkillId }) {
       {/* Every profession in the same level sections, so each page reads the same way (the owner
           asked for Woodcutting to look like Herb Gathering). Short lists were once shown whole; since
           every profession runs to 99 none is short. */}
+      <RecipeList skill={skill} level={level} />
+    </div>
+  );
+}
+
+/**
+ * The recipes: found by a word, a kind or what you can make now, else in their level folds. While
+ * anything is asked for, every match is shown in one list, so a recipe is never hidden in a fold.
+ */
+function RecipeList({ skill, level }: { skill: SkillId; level: number }) {
+  const game = useGame();
+  const s = game.state;
+  const [query, setQuery] = useState('');
+  const [kind, setKind] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
+  const all = actionsForSkill(skill);
+  const kinds = recipeKinds(all);
+  const asked = query.trim() !== '' || kind !== null || ready;
+  const found = asked ? all.filter((a) => recipeMatches(a, query) && (kind === null || recipeKind(a) === kind) && (!ready || canPerform(s, a).ok)) : [];
+  if (all.length === 0) return null;
+
+  return (
+    <div>
+      <section className="panel col stack-2 mb-3 recipe-find" aria-label="Find a recipe">
+        <div className="row wrap">
+          <input
+            type="search"
+            aria-label="Find a recipe"
+            placeholder="Find a recipe, or what it makes or takes"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <label className="row stack-1 text-sm">
+            <input type="checkbox" checked={ready} onChange={(e) => setReady(e.target.checked)} />
+            Only what I can make now
+          </label>
+        </div>
+        {kinds.length > 0 && (
+          <div className="tabs" role="group" aria-label="What it makes">
+            <button className={kind === null ? 'active' : ''} aria-pressed={kind === null} onClick={() => setKind(null)}>
+              Everything
+            </button>
+            {kinds.map((k) => (
+              <button key={k} className={kind === k ? 'active' : ''} aria-pressed={kind === k} onClick={() => setKind(kind === k ? null : k)}>
+                {k}
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {asked ? (
+        <section className="panel venue mb-3">
+          <div className="faint text-xs mb-2" role="status">
+            {found.length === 0 ? 'No recipe here answers to that.' : `${found.length} ${found.length === 1 ? 'recipe' : 'recipes'}`}
+          </div>
+          <div className="grid">
+            {found.map((a) => (
+              <ActionCard key={a.id} skill={skill} action={a} />
+            ))}
+          </div>
+        </section>
+      ) : (
+        <Bands skill={skill} level={level} />
+      )}
+    </div>
+  );
+}
+
+function Bands({ skill, level }: { skill: SkillId; level: number }) {
+  return (
+    <>
       {bandsFor(actionsForSkill(skill), level).map((band) => (
         <details key={band.floor} className="panel venue mb-3">
           <summary>
@@ -99,7 +172,7 @@ export function SkillPage({ skill }: { skill: SkillId }) {
           </div>
         </details>
       ))}
-    </div>
+    </>
   );
 }
 

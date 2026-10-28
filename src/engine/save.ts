@@ -42,6 +42,12 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 65 -> 66: a set keeps your beasts and treasures too (Max4, Aprix). A set kept before then has
+  // none, and changing into it leaves them as they are.
+  65: (raw) => {
+    raw.gearSets = (raw.gearSets ?? []).map((set: object) => ({ beasts: null, treasures: null, ...set }));
+    return raw;
+  },
   // 64 -> 65: furniture of your own in the cave abode's rooms, the layouts you keep of them, and a
   // batch worked by hand at its station.
   64: (raw) => {

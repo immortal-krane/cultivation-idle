@@ -65,7 +65,7 @@ import {
   tickCompanions,
 } from './systems/companions';
 import { relocate, upgradeRoom, tickAbode, expandGrounds, setAbodeGuard, defendAbode } from './systems/abode';
-import { bindBeast, feedBeast, placeEgg, releaseBeast, removeEgg, setCompanion, tickBeasts } from './systems/beasts';
+import { bindBeast, companionSlotCount, feedBeast, findBeast, placeEgg, releaseBeast, removeEgg, setCompanion, tickBeasts } from './systems/beasts';
 import { attuneMansion, rerollFortune } from './systems/divination';
 import { consign, passLot, placeBid, tickAuction, type BidResult } from './systems/auction';
 import { answerMoment, emerge, enterSeclusion, faceWall, inSeclusion, setSeclusionRepeat, tickSeclusion, type EmergeReport } from './systems/seclusion';
@@ -115,7 +115,9 @@ import { installWorker, removeWorker, setCombatPuppet, setWorkerAction, tickPupp
 import {
   attune,
   devour,
+  findTreasure,
   refineNascent,
+  slotCount,
   subdue,
   tickSpiritVein,
   type DevourResult,
@@ -2069,6 +2071,13 @@ export class Game implements GameContext {
     }
     rememberGear(this.state);
     if (this.state.player.activePath === set.path) set.belt.forEach((id, i) => this.setLoadoutSlot(i, id && this.state.player.learnedTechniques.includes(id) ? id : null));
+    // Beasts and treasures slot by slot, as far as the slots you have now go; one gone since leaves its slot empty.
+    set.beasts?.forEach((uid, i) => {
+      if (i < companionSlotCount(this.state)) setCompanion(this, i, uid !== null && findBeast(this.state, uid) ? uid : null);
+    });
+    set.treasures?.forEach((uid, i) => {
+      if (i < slotCount(this.state)) attune(this, i, uid !== null && findTreasure(this.state, uid)?.subdued ? uid : null);
+    });
     this.log(`You change into ${set.name}.${missing.length ? ` Missing: ${missing.join(', ')}.` : ''}`, missing.length ? 'warning' : 'info');
     this.commit();
   }

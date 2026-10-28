@@ -19,6 +19,9 @@ const world = import.meta.glob('../../assets/art/world/*.webp', { eager: true, q
 const sects = import.meta.glob('../../assets/art/sects/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const portraits = import.meta.glob('../../assets/art/portraits/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const loading = import.meta.glob('../../assets/art/loading/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const meetings = import.meta.glob('../../assets/art/meetings/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const moments = import.meta.glob('../../assets/art/moments/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const battlegrounds = import.meta.glob('../../assets/art/battlegrounds/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
 /** The story's scenes painted for the loading scroll (art/loading/), any names; none until painted. */
 export const loadingPaintings = (): string[] => Object.values(loading);
@@ -27,6 +30,13 @@ function byName(map: Record<string, string>, name: string): string | undefined {
   const hit = Object.entries(map).find(([path]) => path.endsWith(`/${name}.webp`));
   return hit?.[1];
 }
+
+/** The scene of first meeting one of the cast (art/meetings/), behind the talk sheet. */
+export const meetingArt = (castId: string) => byName(meetings, castId);
+/** An opportunity's scene (art/moments/), a band across the top of its card. */
+export const momentArt = (opportunityId: string) => byName(moments, opportunityId);
+/** Where a region's fights happen (art/battlegrounds/), a band across the top of the fight. */
+export const battlegroundArt = (regionId: string) => byName(battlegrounds, regionId);
 
 /** Undefined until the art exists, so every caller falls back to its emoji on its own. */
 /**
