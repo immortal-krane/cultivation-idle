@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { BURN_FLOOR_YEARS, LIFE_BURN_BY_ID, LIFE_BURNS } from '../data/lifespan';
+import { BURN_FLOOR_YEARS, LIFE_BURN_BY_ID, LIFE_BURNS, burnYears } from '../data/lifespan';
 import { REALMS } from '../data/realms';
 import { TITLES, titleTier, wornTitleId } from '../data/titles';
 import { Game } from './game';
 import { serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
+import { cultivationRate } from './systems/cultivation';
 import { burnBlocker, effectiveLifespan, yearsLeft } from './systems/legacy';
 
 // The Character page pass: lifespans that matter all game, burning years for power, and titles in
@@ -42,11 +43,33 @@ describe('burning lifespan', () => {
   it('spends the years for good and grants the burst', () => {
     const g = game();
     const before = yearsLeft(g.state, g.mods());
-    const cult = g.mods().cultivationPct;
+    const years = burnYears(LIFE_BURN_BY_ID.burnQi, g.state.player.realm);
     expect(g.burnLife('burnQi')).toBe(true);
-    expect(yearsLeft(g.state, g.mods())).toBeCloseTo(before - LIFE_BURN_BY_ID.burnQi.years);
-    expect(g.mods().cultivationPct).toBe(cult + 100);
-    expect(g.state.stats.yearsBurned).toBe(10);
+    expect(yearsLeft(g.state, g.mods())).toBeCloseTo(before - years);
+    expect(g.mods().cultivationMorePct).toBe(100);
+    expect(g.state.stats.yearsBurned).toBe(years);
+  });
+
+  it('doubles the whole pace, however much else you have (a player’s report)', () => {
+    const g = game();
+    // A late cultivator's bonuses: added to these, +100% was only a ninth more.
+    g.state.buffs.push({ id: 'test', name: 'Test', kind: 'pill', modifiers: [{ key: 'cultivationPct', value: 800 }], remainingSec: 9999 });
+    const rate = cultivationRate(g.state, g.mods()).total;
+    g.burnLife('burnQi');
+    expect(cultivationRate(g.state, g.mods()).total).toBeCloseTo(rate * 2);
+  });
+
+  it('costs the same share of a life at every realm', () => {
+    const qi = LIFE_BURN_BY_ID.burnQi;
+    expect(burnYears(qi, 0)).toBe(10);
+    expect(burnYears(qi, 1)).toBe(10);
+    expect(burnYears(qi, REALMS.length - 1)).toBe(120);
+    for (let r = 1; r < REALMS.length; r++) {
+      expect(burnYears(qi, r) / REALMS[r].lifespan).toBeGreaterThan(0.05);
+      expect(burnYears(qi, r) / REALMS[r].lifespan).toBeLessThan(0.075);
+    }
+    // The others buy a flat chance, worth the same at any realm, and keep their price.
+    expect(burnYears(LIFE_BURN_BY_ID.burnBreakthrough, REALMS.length - 1)).toBe(25);
   });
 
   it('refreshes rather than stacks', () => {

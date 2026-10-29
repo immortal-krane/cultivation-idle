@@ -207,7 +207,7 @@ export function seenBeats(state: GameState): StoryBeat[] {
  * chapters at once). They can still be read in the Codex.
  */
 export function storyForExistingSave(state: GameState): GameState['story'] {
-  const story: GameState['story'] = { origin: rollOrigin(state), seen: [], queue: [], choices: {}, world: null };
+  const story: GameState['story'] = { origin: rollOrigin(state), seen: [], queue: [], choices: {}, world: null, aside: false };
   const probe = { ...state, story };
   for (const id of STORY_ORDER) {
     const b = STORY_BEAT_BY_ID[id];

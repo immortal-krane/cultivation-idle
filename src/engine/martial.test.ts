@@ -10,7 +10,9 @@ import { createInitialState } from './state';
 import { serialize, upgradeRaw } from './save';
 import { climbImprints, lifeImprintBreakdown, REPEAT_CLIMB_SHARE } from './systems/legacy';
 import { duelPower, matchupNotes, matchupPower, monsterPower } from './systems/power';
-import { duelOdds, duelOddsAgainst, playerDuelStats, playerProgress, rivalProgress, rivalStats } from './systems/rivals';
+import { duelOdds, duelOddsAgainst, playerDuelStats, playerProgress, rivalProgress, rivalStats, rivalStatsAt } from './systems/rivals';
+import { companionProgress, companionStats } from './systems/companions';
+import { COMPANION_BY_ID } from '../data/companions';
 import { gearUp, newSimGame } from './balance/sim';
 import { giftCheck, giftOnStage, giveGift, isPeaceOffering, RIVAL_GIFT_RELATION, RIVAL_LOVED_GIFT_RELATION } from './systems/companions';
 import { addItem } from './systems/inventory';
@@ -281,11 +283,22 @@ describe('rivals worth the name (rockinroll39, inirlan)', () => {
       g.state.player.realm = realm;
       g.state.player.stage = REALMS[realm].stageNames.length - 1;
       gearUp(g, realm);
-      // Mo Qingyu: middling talent (1.1), the plain middle of the slab.
-      const them = rivalStats(g.state, RIVAL_BY_ID.moQingyu);
+      // Mo Qingyu: middling talent (1.1), the plain middle of the slab, matched to your rank.
+      const them = rivalStatsAt(playerProgress(g.state), RIVAL_BY_ID.moQingyu);
       const odds = duelOddsAgainst(g, 'moQingyu', them, 120);
       expect(odds, `realm ${realm}`).toBeGreaterThan(0.15);
       expect(odds, `realm ${realm}`).toBeLessThan(0.97);
+      // And as she actually stands, behind you: the work you put in shows (inirlan).
+      expect(duelOddsAgainst(g, 'moQingyu', rivalStats(g.state, RIVAL_BY_ID.moQingyu), 120), `realm ${realm}`).toBeGreaterThan(odds - 0.01);
+    }
+  });
+
+  it('a rival is the same person on every page: the Martial Stage and the Dao Companion agree', () => {
+    const g = newSimGame(7);
+    g.state.player.realm = 9;
+    for (const r of RIVALS.filter((x) => COMPANION_BY_ID[x.id])) {
+      expect(companionStats(g.state, r.id), r.id).toEqual(rivalStats(g.state, r));
+      expect(companionProgress(g.state, r.id), r.id).toBe(rivalProgress(g.state, r));
     }
   });
 

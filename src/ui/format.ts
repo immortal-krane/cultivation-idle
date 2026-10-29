@@ -45,6 +45,7 @@ export function duration(seconds: number): string {
 
 const MODIFIER_LABELS: Record<string, [string, 'pct' | 'flat']> = {
   cultivationPct: ['Cultivation speed', 'pct'],
+  cultivationMorePct: ['Cultivation speed, on top of every other bonus', 'pct'],
   skillXpPct: ['Skill XP', 'pct'],
   skillSpeedPct: ['Skill speed', 'pct'],
   gatherYieldPct: ['Double gather chance', 'pct'],

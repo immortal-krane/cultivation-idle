@@ -1,3 +1,4 @@
+import { REALMS } from './realms';
 import type { Modifier } from './types';
 
 // Burning lifespan: years of this life spent for a burst of power (a player's ask). Lifespans
@@ -7,8 +8,13 @@ import type { Modifier } from './types';
 export interface LifeBurnDef {
   id: string;
   name: string;
-  /** Years of this life it spends, for good. */
+  /** Years of this life it spends, for good: at Qi Refining and below, for one that `scales`. */
   years: number;
+  /**
+   * Costs the same share of a life at every realm (burnYears): its years grow with the realm's
+   * lifespan, as its doubling grows with everything else you have.
+   */
+  scales?: boolean;
   /** The effect it grants, and for how long (real seconds). */
   buff: { name: string; modifiers: Modifier[]; durationSec: number };
   description: string;
@@ -19,8 +25,9 @@ export const LIFE_BURNS: LifeBurnDef[] = [
     id: 'burnQi',
     name: 'Burn for qi',
     years: 10,
-    buff: { name: 'Life Fire', modifiers: [{ key: 'cultivationPct', value: 100 }], durationSec: 3600 },
-    description: 'Years of life poured into the furnace of the dantian. An hour of cultivation at twice the pace.',
+    scales: true,
+    buff: { name: 'Life Fire', modifiers: [{ key: 'cultivationMorePct', value: 100 }], durationSec: 3600 },
+    description: 'Years of life poured into the furnace of the dantian. An hour of cultivation at twice the pace, whatever else you have. A longer life burns more years.',
   },
   {
     id: 'burnStrength',
@@ -46,6 +53,17 @@ export const LIFE_BURNS: LifeBurnDef[] = [
 ];
 
 export const LIFE_BURN_BY_ID: Record<string, LifeBurnDef> = Object.fromEntries(LIFE_BURNS.map((b) => [b.id, b]));
+
+/**
+ * The years a burn costs at this realm. One that scales costs what it does at Qi Refining
+ * (160 years of life) in the same proportion to the realm's lifespan, to the nearest five: 10 years
+ * there, 25 at Nascent Soul, 120 at the last realm.
+ */
+export function burnYears(def: LifeBurnDef, realm: number): number {
+  if (!def.scales) return def.years;
+  const share = Math.max(1, (REALMS[realm]?.lifespan ?? 160) / 160);
+  return Math.max(def.years, Math.round((def.years * share) / 5) * 5);
+}
 
 /** You cannot burn your life closer to its end than this many years. */
 export const BURN_FLOOR_YEARS = 10;

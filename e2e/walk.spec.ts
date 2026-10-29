@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { openWorld, standAt, standBy, walk, where, WCAG, type Mover } from './walking';
+import { openWorld, standAt, standBy, standOn, walk, where, WCAG, type Mover } from './walking';
 
 // Walking a region in third person (docs/SPEC.md (M19), M19.1): the scene opens from the World page,
 // the keyboard walks the figure over the land, and Escape brings you back to the map.
@@ -222,9 +222,20 @@ test.describe('walking the world', () => {
     // frames a second, half a second sometimes drew none before the figure was moved to the market,
     // and the townsfolk who had gone home for the evening by the time the walk loaded stayed gone.
     await page.waitForTimeout(3000);
-    // A townsperson standing at the market.
-    const stander = await page.evaluate(() => (window as unknown as { __people: { npcs: { id: string; name: string; kind: string; route?: unknown }[] } }).__people.npcs.find((n) => n.kind === 'townsfolk' && !n.route)!);
-    await standBy(page, stander.id);
+    // A townsperson standing about, walked up to from the side away from the nearest door. From
+    // their market side, on some days a passer-by on their lane was nearer than they were, and at a
+    // door the game rightly offers the door before someone only passing.
+    const stander = await page.evaluate(() => {
+      const win = window as unknown as {
+        __people: { npcs: { id: string; name: string; kind: string; route?: unknown; x: number; z: number }[] };
+        __walker: { site: { doors: { x: number; z: number }[] } };
+      };
+      const n = win.__people.npcs.find((x) => x.kind === 'townsfolk' && !x.route)!;
+      const door = win.__walker.site.doors.reduce((a, b) => (Math.hypot(a.x - n.x, a.z - n.z) < Math.hypot(b.x - n.x, b.z - n.z) ? a : b));
+      const away = Math.hypot(n.x - door.x, n.z - door.z) || 1;
+      return { name: n.name, x: n.x + ((n.x - door.x) / away) * 1.4, z: n.z + ((n.z - door.z) / away) * 1.4 };
+    });
+    await standOn(page, stander.x, stander.z);
     // As a player would: the prompt first. F pressed before a frame had found them opened the market
     // they stand by instead, now and then, under a full suite's load.
     await expect(page.getByRole('button', { name: `Talk to ${stander.name}` })).toBeVisible({ timeout: 15_000 });

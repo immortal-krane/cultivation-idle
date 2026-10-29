@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { howToLearn, sourcesOf } from '../../data/techniqueSources';
 import { MARK_NAMES, ORIGIN_BY_ID } from '../../data/story';
 import { seenBeats } from '../../engine/systems/story';
-import { StoryLines } from '../StoryWindow';
+import { StoryLines, StoryReplay } from '../StoryWindow';
 import { useState } from 'react';
 import { GameIcon } from '../art/GameIcon';
 import { pathArt } from '../art/gameArt';
@@ -317,6 +317,8 @@ function BeastsTab() {
 function StoryTab() {
   const s = useGame().state;
   const beats = seenBeats(s);
+  const [watching, setWatching] = useState<string | null>(null);
+  const replay = beats.find((b) => b.id === watching);
   const origin = s.story.origin ? ORIGIN_BY_ID[s.story.origin] : null;
   return (
     <section className="panel col">
@@ -332,8 +334,12 @@ function StoryTab() {
             {b.title} <span className="faint text-xs">· {MARK_NAMES[b.mark]}</span>
           </summary>
           <StoryLines beat={b} state={s} />
+          <button className="small" onClick={() => setWatching(b.id)}>
+            Watch it again
+          </button>
         </details>
       ))}
+      {replay && <StoryReplay key={replay.id} beat={replay} onDone={() => setWatching(null)} />}
     </section>
   );
 }

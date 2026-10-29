@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { MARK_NAMES, ORIGIN_BY_ID, type StoryBeat } from '../data/story';
-import { choiceBlocker, currentBeat, fill } from '../engine/systems/story';
+import { choiceBlocker, choiceMade, currentBeat, fill } from '../engine/systems/story';
 import type { GameState } from '../engine/state';
 import { regionArt, sceneArt, storyArt } from './art/gameArt';
 import { useDialogFocus } from './useDialogFocus';
@@ -17,7 +17,7 @@ export function StoryWindow() {
   const game = useGame();
   const s = game.state;
   const beat = currentBeat(s);
-  if (!beat) return null;
+  if (!beat || s.story.aside) return null;
   return (
     <StoryScene
       key={beat.id}
@@ -27,6 +27,34 @@ export function StoryWindow() {
       art={storyArt(beat.id) ?? regionArt(s.map.regionId) ?? sceneArt('cultivation')}
       onChoose={(id) => game.chooseStory(id)}
       onDone={() => game.dismissStoryBeat()}
+      onLater={() => game.setStoryAside(true)}
+    />
+  );
+}
+
+/** The story waiting while it is put aside: one press takes it up again (App.tsx's top bar). */
+export function StoryWaiting() {
+  const game = useGame();
+  const s = game.state;
+  const waiting = s.story.queue.length;
+  if (!s.story.aside || waiting === 0) return null;
+  return (
+    <button className="small story-waiting" onClick={() => game.setStoryAside(false)} title="The story you put aside">
+      📜 The story waits{waiting > 1 ? ` (${waiting})` : ''}
+    </button>
+  );
+}
+
+/** A scene already read, played again from the Codex: its choice shown as made, not asked again. */
+export function StoryReplay({ beat, onDone }: { beat: StoryBeat; onDone: () => void }) {
+  const s = useGame().state;
+  return (
+    <StoryScene
+      beat={beat}
+      state={s}
+      chosen={choiceMade(s, beat.id) ?? undefined}
+      art={storyArt(beat.id) ?? regionArt(s.map.regionId) ?? sceneArt('cultivation')}
+      onDone={onDone}
     />
   );
 }
@@ -42,6 +70,7 @@ export function StoryScene({
   art,
   onChoose,
   onDone,
+  onLater,
 }: {
   beat: StoryBeat;
   state: GameState;
@@ -49,6 +78,8 @@ export function StoryScene({
   art?: string;
   onChoose?: (choiceId: string) => void;
   onDone: () => void;
+  /** Put the story aside for now (the game's own scenes; not a replay, not the prologue). */
+  onLater?: () => void;
 }) {
   const dialog = useRef<HTMLDivElement>(null);
   const band = useRef<HTMLDivElement>(null);
@@ -100,6 +131,11 @@ export function StoryScene({
           )}
           {asking ? (
             <div className="col stack-2" role="group" aria-label="What do you do?">
+              {onLater && (
+                <button className="small" style={{ alignSelf: 'flex-start' }} onClick={onLater} title="Put the story aside: it waits in the top bar until you open it">
+                  Decide later
+                </button>
+              )}
               {beat.choices!.map((c) => {
                 const blocked = choiceBlocker(state, c.effect);
                 return (
@@ -118,6 +154,11 @@ export function StoryScene({
               {!all && (
                 <button className="small" onClick={() => setShown(beat.lines.length)}>
                   Read it all
+                </button>
+              )}
+              {onLater && (
+                <button className="small" onClick={onLater} title="Put the story aside: it waits in the top bar until you open it">
+                  Later
                 </button>
               )}
             </div>

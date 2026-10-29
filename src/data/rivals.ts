@@ -54,17 +54,18 @@ export const RIVAL_GEAR_MULT = 1.15;
  * rival of their own rank from Core Formation on (rockinroll39: "not really rivals"). It steps
  * every other realm because the player's gear comes in tiers that do.
  */
-export const RIVAL_EDGE: number[] = [1.1, 1.25, 1.15, 1.3, 2.35, 1.6, 2.5, 1.6, 2.5, 2.5, 1.6, 2.55, 1.65, 2.55, 1.6, 2.55, 1.6, 2.55];
+export const RIVAL_EDGE: number[] = [1.1, 1.25, 1.15, 1.24, 2, 1.5, 2.5, 1.6, 2.5, 2.5, 1.6, 2.55, 1.65, 2.55, 1.6, 2.55, 1.6, 2.55];
 
 /**
  * How far behind you a rival may fall, in realms, before they catch up: the less talented the
  * further. Rivals walk their own road on their own clock, and a fast cultivator used to leave them
- * whole realms behind, an Immortal King among Grade 8s; now a rival left behind closes on you, and
- * a genius ahead of you stays ahead.
+ * whole realms behind, an Immortal King among Grade 8s (rockinroll39). The first floor held them a
+ * stage behind you, which read as rivals cultivating as fast as a heavenly root in seclusion and
+ * punished every system you put work into (inirlan): now the prodigies trail by half a realm and
+ * the plodders by a whole one, so the work shows, and nobody is left six realms down.
  */
 export function rivalLag(talent: number): number {
-  // A stage or two at most: Shi Tiezhu (0.95) trails by a third of a realm, the prodigies are at your heels.
-  return Math.max(0.05, Math.min(0.35, 1.28 - talent));
+  return Math.max(0.55, Math.min(1, 1.9 - talent));
 }
 /** ± share of pace, a stable per-save variance so no two rivals move in lockstep [T]. */
 export const RIVAL_VARIANCE = 0.08;

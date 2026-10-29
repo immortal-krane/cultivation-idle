@@ -501,7 +501,7 @@ export class Game implements GameContext {
     createCharacter(this.state, opts);
     // Each life draws its own origin, and begins its story from the prologue.
     // A life born after the story's end is born into the world it made, and is not told it again.
-    this.state.story = { origin: rollOrigin(this.state), seen: prologueRead ? ['p0'] : [], queue: [], choices: {}, world: this.state.legacy.seal ?? null };
+    this.state.story = { origin: rollOrigin(this.state), seen: prologueRead ? ['p0'] : [], queue: [], choices: {}, world: this.state.legacy.seal ?? null, aside: false };
     beginTutorial(this.state);
     this.state.lastUpdate = now;
     this.log(`${this.state.player.name} sets foot on the path of cultivation.`, 'realm');
@@ -2085,6 +2085,12 @@ export class Game implements GameContext {
       if (i < slotCount(this.state)) attune(this, i, uid !== null && findTreasure(this.state, uid)?.subdued ? uid : null);
     });
     this.log(`You change into ${set.name}.${missing.length ? ` Missing: ${missing.join(', ')}.` : ''}`, missing.length ? 'warning' : 'info');
+    this.commit();
+  }
+
+  /** Put the story aside, or take it up again: while aside, no scene comes up on its own. */
+  setStoryAside(aside: boolean): void {
+    this.state.story.aside = aside;
     this.commit();
   }
 

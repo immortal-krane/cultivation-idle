@@ -101,8 +101,11 @@ export function cultivationRate(state: GameState, mods: ModifierTotals): RateBre
   const density = qiDensity(state);
   // A sealed door is worth more than any bonus in the game, and costs you everything outside it.
   const seclusion = seclusionMultiplier(state);
+  // Life Fire (data/lifespan.ts) multiplies on its own. Added to the bonuses, a late cultivator's
+  // +800% only became +900%, and the years bought almost nothing (a player's report).
+  const more = 1 + Math.max(0, mods.cultivationMorePct) / 100;
   const total =
-    realm.baseRate * root * manual.cultivationMult * compat.mult * density * (1 + pct / 100) * withering * seclusion;
+    realm.baseRate * root * manual.cultivationMult * compat.mult * density * (1 + pct / 100) * withering * seclusion * more;
 
   const parts = [
     { label: `${realm.name} base`, value: `${realm.baseRate}/s` },
@@ -120,6 +123,7 @@ export function cultivationRate(state: GameState, mods: ModifierTotals): RateBre
   if (season.pct) parts.push({ label: season.label, value: `+${season.pct}%` });
   if (withering < 1) parts.push({ label: 'Lifespan exhausted', value: '×0.5' });
   if (seclusion > 1) parts.push({ label: 'Closed-door seclusion', value: `×${seclusion}` });
+  if (more > 1) parts.push({ label: 'Life Fire', value: `×${Math.round(more * 100) / 100}` });
   return { total, parts };
 }
 

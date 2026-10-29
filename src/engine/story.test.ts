@@ -354,6 +354,23 @@ describe('the story', () => {
     expect(up.story.origin).toBe('debt');
   });
 
+  it('can be put aside: nothing is lost, and it waits until taken up again (inirlan)', () => {
+    const game = newGame('debt');
+    expect(currentBeat(game.state)?.id).toBe('p0');
+    game.setStoryAside(true);
+    expect(game.state.story.aside).toBe(true);
+    // Still queued, still the same beat: only not shown.
+    game.state.player.realm = 1;
+    tickStory(game);
+    expect(currentBeat(game.state)?.id).toBe('p0');
+    game.setStoryAside(false);
+    expect(readAll(game).slice(0, 2)).toEqual(['p0', 'debt_1']);
+    const raw = JSON.parse(serialize(game.state));
+    raw.version = 68;
+    delete raw.story.aside;
+    expect(upgradeRaw(raw).story.aside).toBe(false);
+  });
+
   it('a new life draws a new origin and starts from the prologue', () => {
     const game = newGame('stolenRoot');
     readAll(game);

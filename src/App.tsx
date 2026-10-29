@@ -61,7 +61,7 @@ import { PAGE_SHORTCUTS, typing } from './ui/shortcuts';
 import { ChronicleFilter } from './ui/ChronicleFilter';
 import { logShown } from './ui/chronicleFilters';
 import { useSettings } from './platform/settings';
-import { StoryWindow } from './ui/StoryWindow';
+import { StoryWaiting, StoryWindow } from './ui/StoryWindow';
 import { currentBeat } from './engine/systems/story';
 import { usePlayStats } from './ui/usePlayStats';
 import { TribulationScene } from './ui/TribulationScene';
@@ -420,6 +420,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
             <PowerTag power={duelPower(playerDuelStats(game)).power} mine={0} you />
           </div>
         </div>
+        <StoryWaiting />
         <button className="small quick-search-button" aria-label="Quick search (Ctrl+K)" title="Quick search (Ctrl+K)" onClick={() => setSearching(true)}>
           🔍
         </button>
@@ -529,7 +530,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
 
       {/* The story comes first, before the tour and before any report (the owner, 2026-10-27): a
           breakthrough's chapter is told, then its tribulation's report, then what the realm opens. */}
-      {currentBeat(s) ? (
+      {currentBeat(s) && !s.story.aside ? (
         <StoryWindow />
       ) : !s.tutorial.opened ? (
         <OpeningSequence />
@@ -544,7 +545,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
       ) : null}
       {/* Last in the chain: a reveal can wait behind a tribulation report, but a tribulation
           report cannot wait behind a reveal. Nor behind the story. */}
-      {!game.tribulationReport && !game.offlineSummary && !s.seclusion.pendingReport && !currentBeat(s) && <RevealModal onGo={(key) => setPage(key.startsWith('skill:') ? { id: 'skill', skill: key.slice(6) as SkillId } : ({ id: key } as Page))} />}
+      {!game.tribulationReport && !game.offlineSummary && !s.seclusion.pendingReport && (!currentBeat(s) || s.story.aside) && <RevealModal onGo={(key) => setPage(key.startsWith('skill:') ? { id: 'skill', skill: key.slice(6) as SkillId } : ({ id: key } as Page))} />}
       <GameFeedback />
       <FxLayer />
     </div>

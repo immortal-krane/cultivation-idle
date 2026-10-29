@@ -42,6 +42,11 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 68 -> 69: the story can be put aside for later.
+  68: (raw) => {
+    if (raw.story) raw.story.aside ??= false;
+    return raw;
+  },
   // 67 -> 68: a story of your own for your cultivator, on the Character page; buried caches.
   67: (raw) => {
     if (raw.player) raw.player.bio ??= '';

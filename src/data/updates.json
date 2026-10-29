@@ -1,5 +1,82 @@
 [
   {
+    "date": "2026-10-28",
+    "title": "The Story Begins",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "The Story",
+        "items": [
+          "The whole story is in, from your first breath to Dao Ancestor: four acts, told as painted scenes that come up before anything else, a paragraph at a time.",
+          "Your choices change what happens next: who stands with you, who lives, which road you take through heaven. Some of them change everything after.",
+          "Six origins, each ending one of two ways by what you chose.",
+          "At the Jade Gate you kneel or you refuse, and the rest of the climb is a different road.",
+          "How you end it is remembered: every life after is born into the world you made."
+        ]
+      },
+      {
+        "heading": "Crafting",
+        "items": [
+          "Every crafting page has a recipe search, with buttons for what a recipe makes and \"Only what I can make now\"."
+        ]
+      },
+      {
+        "heading": "Sets",
+        "items": [
+          "Sets on the Combat page keep your beasts and treasures too, so a fighting set and a cultivating set swap in one press."
+        ]
+      },
+      {
+        "heading": "Opportunities",
+        "items": [
+          "Every martial path has an encounter of its own, like A Sword With No Master, met only on that path."
+        ]
+      },
+      {
+        "heading": "Character",
+        "items": [
+          "Write your cultivator's own story on the Character page."
+        ]
+      },
+      {
+        "heading": "The World",
+        "items": [
+          "Caches are buried in every land each day. The top bar says which way the nearest lies; dig them up for Jade Tallies.",
+          "The Tally Exchange spends them on a shelf that changes every week."
+        ]
+      },
+      {
+        "heading": "Cave Abode",
+        "items": [
+          "The hall's window follows the hour and the season: blossom, rain, falling leaves, snow and stars.",
+          "Set your Heaven and Earth Treasures on stands.",
+          "Seven new pieces of furniture you cannot buy: made by hand, won at auction or found in secret realms.",
+          "Your master visits the hall on the days they have guidance for you.",
+          "Walk into your own sect's main hall, your disciples inside."
+        ]
+      },
+      {
+        "heading": "Rivals",
+        "items": [
+          "Rivals keep up with you now, and fight like rivals of your rank.",
+          "Rivals far below you no longer challenge you to life-and-death duels."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "A Lightning root counts as Metal for physiques, and a Wind root as Wood.",
+          "Only Daos you can break through count as ready on the Dao page.",
+          "The sync menu and update notice stay in place under every theme.",
+          "The market no longer slows to a crawl inside the walk on slower computers.",
+          "The breakthrough grade shows the worst luck could give, not just the best.",
+          "Insight from an encounter into a Dao you cannot study yet goes to your best open Dao."
+        ]
+      }
+    ],
+    "next": "The painted town view."
+  },
+  {
     "date": "2026-10-25",
     "title": "Your Cave Abode, Room by Room",
     "intro": "",
@@ -943,45 +1020,5 @@
       }
     ],
     "next": "Opportunities and Treasures."
-  },
-  {
-    "date": "2026-10-15",
-    "title": "The Cave Abode, All the Way Up",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "New places to live",
-        "items": [
-          "Four new places through the immortal realms: the Floating Spirit Isle, the Immortal Cloud Palace, the Star River Hollow and the Grotto of the First Qi.",
-          "Each has denser qi and lets your rooms go higher."
-        ]
-      },
-      {
-        "heading": "Rooms",
-        "items": [
-          "Rooms now go to level 10, and the Spirit Vein to 15.",
-          "Widen the grounds with spirit stones: each expansion lets every room go one level higher, up to 5 times.",
-          "New Tempering Pool: faster body tempering.",
-          "New Spirit Spring: more vitality and faster recovery.",
-          "New Guardian Array: helps keep raiders out."
-        ]
-      },
-      {
-        "heading": "Raids",
-        "items": [
-          "From Foundation Establishment, raiders now and then come for your abode, with a warning.",
-          "Your Guardian Array and a disciple set on guard hold the door. Turned-back raiders leave beast cores.",
-          "If they get in, go home and face their leader. Lose, and they take a few stones and materials, never a room."
-        ]
-      },
-      {
-        "heading": "Crafting puppets",
-        "items": [
-          "New worker puppets that craft from your storage ring: alchemy, cooking, forging, talismans, formations and beast feed.",
-          "They work slower than you and always make the lowest grade."
-        ]
-      }
-    ],
-    "next": "Meridians."
   }
 ]

@@ -29,13 +29,14 @@ import { ITEMS } from '../../data/items';
 import { pronouns } from '../../data/pronouns';
 import { MANUALS } from '../../data/manuals';
 import { REALMS, realmTitle } from '../../data/realms';
+import { RIVAL_BY_ID } from '../../data/rivals';
 import { GENERATES, OVERCOMES } from '../../data/roots';
 import type { BaseElement, Modifier } from '../../data/types';
 import { addStat, type GameContext, type GameState } from '../state';
 import { feedDaos, giveInsight } from './dao';
 import { itemCount, removeItem } from './inventory';
 import { effectiveLuck, luckyRoll } from './luck';
-import { changeRelation, cultivationAt, npcProgress, statsAtProgress, type DuelStats } from './rivals';
+import { changeRelation, cultivationAt, npcProgress, rivalProgress, rivalStats, statsAtProgress, type DuelStats } from './rivals';
 import { localDateKey } from './time';
 
 // Dao companions. See docs/SPEC.md ("Dao Companions").
@@ -69,7 +70,9 @@ export function bondForLevel(level: number): number {
 
 export function companionProgress(state: GameState, id: string): number {
   const def = COMPANION_BY_ID[id];
-  return npcProgress(state, id, def.talent, def.root, def.kind === 'rival' ? (state.rivals[id]?.setback ?? 0) : 0);
+  // A rival is where the Martial Stage says they are (systems/rivals.ts): one person, one number.
+  if (def.kind === 'rival' && RIVAL_BY_ID[id]) return rivalProgress(state, RIVAL_BY_ID[id]);
+  return npcProgress(state, id, def.talent, def.root, 0);
 }
 
 export function companionCultivation(state: GameState, id: string) {
@@ -78,6 +81,8 @@ export function companionCultivation(state: GameState, id: string) {
 
 export function companionStats(state: GameState, id: string): DuelStats {
   const def = COMPANION_BY_ID[id];
+  // The same numbers the Martial Stage shows for a rival (inirlan saw two sets for one person).
+  if (def.kind === 'rival' && RIVAL_BY_ID[id]) return rivalStats(state, RIVAL_BY_ID[id]);
   return statsAtProgress(companionProgress(state, id) + geniusEdge(id), def.talent, def.element, PATHS[def.path].damageType, def.root);
 }
 

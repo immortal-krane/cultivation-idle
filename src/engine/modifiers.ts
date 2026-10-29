@@ -41,7 +41,7 @@ export interface ModifierSource {
 }
 
 const KEYS: ModifierKey[] = [
-  'cultivationPct', 'skillXpPct', 'skillSpeedPct', 'gatherYieldPct', 'preserveChancePct', 'breakthroughChance',
+  'cultivationPct', 'cultivationMorePct', 'skillXpPct', 'skillSpeedPct', 'gatherYieldPct', 'preserveChancePct', 'breakthroughChance',
   'maxHpFlat', 'maxHpPct', 'attackFlat', 'attackPct', 'physiqueFlat', 'qiShieldFlat', 'soulDefenseFlat',
   'accuracyFlat', 'evasionFlat', 'critChancePct', 'attackSpeedPct', 'maxQiFlat', 'qiRegenFlat', 'hpRegenFlat',
   'lifestealPct', 'pathXpPct', 'swordIntentGainPct', 'bloodQiGainPct', 'toxicityThreshold', 'lootChancePct',

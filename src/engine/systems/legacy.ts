@@ -1,5 +1,5 @@
 import { IMPRINTS_PER_SOUL_RANK } from '../../data/soul';
-import { BURN_FLOOR_YEARS, LIFE_BURN_BY_ID } from '../../data/lifespan';
+import { BURN_FLOOR_YEARS, LIFE_BURN_BY_ID, burnYears } from '../../data/lifespan';
 import {
   DEATH_AGE_MULT,
   OLD_AGE_IMPRINT_MULT,
@@ -270,7 +270,7 @@ export function burnBlocker(state: GameState, mods: ModifierTotals, id: string):
   const def = LIFE_BURN_BY_ID[id];
   if (!def) return 'No such burning.';
   if (!state.created || state.legacy.ending) return 'There is no life to burn.';
-  if (yearsLeft(state, mods) - def.years < BURN_FLOOR_YEARS) return `It would leave you fewer than ${BURN_FLOOR_YEARS} years.`;
+  if (yearsLeft(state, mods) - burnYears(def, state.player.realm) < BURN_FLOOR_YEARS) return `It would leave you fewer than ${BURN_FLOOR_YEARS} years.`;
   return null;
 }
 
@@ -279,11 +279,12 @@ export function burnLife(g: GameContext, id: string): boolean {
   const s = g.state;
   if (burnBlocker(s, g.mods(), id)) return false;
   const def = LIFE_BURN_BY_ID[id];
-  s.player.lifespanBonus -= def.years;
+  const years = burnYears(def, s.player.realm);
+  s.player.lifespanBonus -= years;
   s.buffs = s.buffs.filter((b) => b.id !== `lifeBurn_${def.id}`);
   s.buffs.push({ id: `lifeBurn_${def.id}`, name: def.buff.name, kind: 'pill', modifiers: def.buff.modifiers, remainingSec: def.buff.durationSec });
-  addStat(s, 'yearsBurned', def.years);
-  g.log(`🔥 You burn ${def.years} years of your life: ${def.buff.name}.`, 'warning');
+  addStat(s, 'yearsBurned', years);
+  g.log(`🔥 You burn ${years} years of your life: ${def.buff.name}.`, 'warning');
   g.invalidate();
   return true;
 }

@@ -9,6 +9,8 @@ export type DamageType = 'physical' | 'qi' | 'soul';
 
 export type ModifierKey =
   | 'cultivationPct'
+  /** Qi speed multiplied on its own, after every other bonus: +100 doubles the whole rate. */
+  | 'cultivationMorePct'
   | 'skillXpPct'
   | 'skillSpeedPct'
   | 'gatherYieldPct'

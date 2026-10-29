@@ -26,7 +26,7 @@ import { Portrait } from '../art/Portrait';
 import { GENDER_INFO } from '../../data/pronouns';
 import { earnedTitles, titleName, titleTier, TITLES, wornTitle } from '../../data/titles';
 import { TitleTag } from '../TitleTag';
-import { LIFE_BURNS } from '../../data/lifespan';
+import { LIFE_BURNS, burnYears } from '../../data/lifespan';
 import { burnBlocker, yearsLeft } from '../../engine/systems/legacy';
 import { potency, PURGE_CULTIVATION_LOSS_PCT, PURGE_PURITY_COST } from '../../data/resistance';
 import { purgeBlocker, purgeCost, resistedPills } from '../../engine/systems/resistance';
@@ -489,6 +489,7 @@ function LifespanPanel() {
           <span className="faint text-xs">Years of this life spent for a burst of power. They are gone for good; burning again refreshes the burst rather than stacking it.</span>
           {LIFE_BURNS.map((b) => {
             const blocked = burnBlocker(s, mods, b.id);
+            const years = burnYears(b, s.player.realm);
             // Already burning: a second burn only starts its clock again (it does not stack), so say
             // how long is left and say so in the question.
             const running = s.buffs.find((x) => x.id === `lifeBurn_${b.id}`);
@@ -497,7 +498,7 @@ function LifespanPanel() {
               <div key={b.id} className="spread wrap">
                 <span className="col" style={{ gap: 2, flex: '1 1 220px' }}>
                   <span>
-                    {b.name} <span className="warning-text text-xs">· {b.years} years</span>
+                    {b.name} <span className="warning-text text-xs">· {years} years</span>
                   </span>
                   {running && <span className="jade text-xs">🔥 Burning: {duration(running.remainingSec)} left</span>}
                   <span className="faint text-xs">{b.description}</span>
@@ -507,11 +508,11 @@ function LifespanPanel() {
                   className="small"
                   disabled={!!blocked}
                   title={blocked ?? undefined}
-                  question={`Burn ${b.years} years of your life for ${b.buff.name}? You will have about ${Math.floor(left - b.years)} years left.${again}`}
+                  question={`Burn ${years} years of your life for ${b.buff.name}? You will have about ${Math.floor(left - years)} years left.${again}`}
                   confirm="Burn them"
                   onConfirm={() => game.burnLife(b.id)}
                 >
-                  Burn {b.years} years
+                  Burn {years} years
                 </ConfirmButton>
               </div>
             );

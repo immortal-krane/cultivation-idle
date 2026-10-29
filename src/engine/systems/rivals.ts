@@ -129,8 +129,13 @@ export interface DuelStats {
 }
 
 export function rivalStats(state: GameState, rival: RivalDef): DuelStats {
+  return rivalStatsAt(rivalProgress(state, rival), rival);
+}
+
+/** A rival's fighting numbers at a given progress: the Martial Stage's and every other page's. */
+export function rivalStatsAt(progress: number, rival: RivalDef): DuelStats {
   // A genius fights above the realm they stand at (data/cast.ts).
-  const base = statsAtProgress(rivalProgress(state, rival) + geniusEdge(rival.id), rival.talent, rival.element, PATHS[rival.path].damageType, rival.root);
+  const base = statsAtProgress(progress + geniusEdge(rival.id), rival.talent, rival.element, PATHS[rival.path].damageType, rival.root);
   // And a rival is equipped and trained as one, which the plain stat line is not (data/rivals.ts).
   const k = RIVAL_EDGE[base.realm] ?? 1;
   return { ...base, maxHp: base.maxHp * k, attack: base.attack * k, defense: { physical: base.defense.physical * k, qi: base.defense.qi * k, soul: base.defense.soul * k } };
