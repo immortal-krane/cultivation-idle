@@ -1,3 +1,4 @@
+import { raceOf } from '../../data/races';
 import { geniusEdge } from '../../data/cast';
 import { PATHS } from '../../data/combat';
 import {
@@ -111,7 +112,9 @@ export function changeAffinity(g: GameContext, id: string, delta: number, mend =
   const def = COMPANION_BY_ID[id];
   if (!def || !delta) return;
   const c = g.state.companions;
-  c.affinity[id] = Math.max(0, Math.min(100, affinity(g.state, id) + delta));
+  // A fox spirit's charm (data/races.ts): warmth comes faster, coldness no faster.
+  const by = delta > 0 ? delta * raceOf(g.state).charm : delta;
+  c.affinity[id] = Math.max(0, Math.min(100, affinity(g.state, id) + by));
   if (mend && delta > 0 && def.kind === 'rival' && g.state.rivals[id]) changeRelation(g, id, Math.ceil(delta / 3));
 }
 

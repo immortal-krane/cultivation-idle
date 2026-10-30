@@ -84,6 +84,11 @@ const migrations: Record<number, Migration> = {
     raw.clan ??= newClan();
     return raw;
   },
+  72: (raw) => {
+    // Races (roadmap stage 12): everyone already walking the path was born human.
+    if (raw.player) raw.player.race ??= 'human';
+    return raw;
+  },
   // 68 -> 69: the story can be put aside for later.
   68: (raw) => {
     if (raw.story) raw.story.aside ??= false;

@@ -1,3 +1,4 @@
+import { raceOf } from '../../data/races';
 import { Fragment, useState } from 'react';
 import { Term } from '../Term';
 import { MANUALS } from '../../data/manuals';
@@ -79,7 +80,7 @@ export function CharacterPage() {
         subtitle={
           <>
             {worn && <TitleTag state={s} suffix=" · " />}
-            {`${p.gender ? `${GENDER_INFO[p.gender].icon} ${GENDER_INFO[p.gender].name} · ` : ''}${realmStageName(p.realm, p.stage)}`}
+            {`${raceOf(s).icon} ${raceOf(s).name} · ${p.gender ? `${GENDER_INFO[p.gender].icon} ${GENDER_INFO[p.gender].name} · ` : ''}${realmStageName(p.realm, p.stage)}`}
           </>
         }
       />

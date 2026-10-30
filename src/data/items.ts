@@ -6,6 +6,7 @@ import { highRealmParts } from './highRealms';
 import { SECT_GEAR_IDS, sectGear } from './sectGear';
 import { decorItems } from './abodeRooms';
 import { festivalItems } from './festivals';
+import { belowItems } from './worldBelow';
 import { PUPPETS, puppetItemId } from './puppets';
 import type { ItemDef } from './types';
 
@@ -629,6 +630,7 @@ list.push(...highGear());
 // Furniture for the cave abode's rooms (abodeRooms.ts).
 list.push(...decorItems());
 list.push(...festivalItems());
+list.push(...belowItems());
 // The buried caches' currency (data/caches.ts), taken only at the Tally Exchange.
 list.push({ id: 'jade_tally', name: 'Jade Tally', category: 'currency', icon: '🀄', sellPrice: 0, description: 'A tally of carved jade, buried by somebody who meant to come back for it. The Tally Exchange takes them; nobody else will.' });
 // Scrolls for the owner's catalogue of arts and methods (data/catalogueArts.ts).

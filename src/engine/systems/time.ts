@@ -1,3 +1,4 @@
+import { raceOf } from '../../data/races';
 import { DAILY_FORTUNE_RANGE, DAILY_TASK_COUNT, DAILY_TASKS, dailyReward } from '../../data/daily';
 import { ITEMS } from '../../data/items';
 import { MANUALS } from '../../data/manuals';
@@ -75,6 +76,14 @@ export function tickTime(g: GameContext, dt: number, offline: boolean): void {
 
 /** Cultivation bonus from the yin/yang of the hour, by manual element. */
 export function dayNightCultivation(state: GameState): { pct: number; label: string } {
+  const base = hourCultivation(state);
+  // A demon's blood quickens in the dark (data/races.ts), whatever the manual makes of the hour.
+  const night = raceOf(state).nightCultivationPct;
+  if (!night || calendar(state).isDay) return base;
+  return { pct: base.pct + night, label: `${base.label}, and a demon's blood in the dark` };
+}
+
+function hourCultivation(state: GameState): { pct: number; label: string } {
   const element = MANUALS[state.player.manual]?.element;
   const { isDay } = calendar(state);
   if (!element) return { pct: 0, label: isDay ? 'Day' : 'Night' };

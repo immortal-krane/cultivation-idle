@@ -1,3 +1,5 @@
+import { raceOf } from '../../data/races';
+import { bindableReason } from '../../data/worldBelow';
 import { companionSlotsFor } from '../../data/abode';
 import {
   BEAST_BY_ID,
@@ -48,6 +50,8 @@ export function eggCheck(state: GameState, eggItem: string): { ok: boolean; reas
   if (!species) return { ok: false, reason: 'Not an egg' };
   if (itemCount(state, eggItem) <= 0) return { ok: false, reason: 'You have no such egg' };
   if (skillLevel(state, 'beastTaming') < species.tamingLevel) return { ok: false, reason: `Requires Beast Taming ${species.tamingLevel}` };
+  const choosy = bindableReason(species, { race: raceOf(state).id, karma: state.player.karma, rootGrade: state.player.root.grade });
+  if (choosy) return { ok: false, reason: choosy };
   return { ok: true };
 }
 

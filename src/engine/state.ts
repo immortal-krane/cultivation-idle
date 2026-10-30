@@ -1,5 +1,6 @@
 import type { CurseId } from '../data/curses';
 import type { FestivalId } from '../data/festivals';
+import type { RaceId } from '../data/races';
 import type { CaravanSize, ChildDuty } from '../data/clan';
 import type { Furnishing, RoomKey } from '../data/abodeRooms';
 import type { FireMode } from '../data/crafting';
@@ -21,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 72;
+export const SAVE_VERSION = 73;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -551,6 +552,8 @@ export interface PlayerState {
   root: SpiritRoot;
   /** Innate physique rolled at birth. */
   physique: string | null;
+  /** What this life was born as (data/races.ts). */
+  race: RaceId;
   luck: number;
   realm: number;
   stage: number;
@@ -1367,6 +1370,7 @@ export function createInitialState(seed: number, now: number): GameState {
       ageYears: 16,
       daoHeart: 50,
       karma: 0,
+      race: 'human',
       toxicity: 0,
       hp: 60,
       qi: 20,

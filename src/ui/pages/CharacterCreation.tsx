@@ -16,6 +16,7 @@ import { BrandRoundel } from '../art/Art';
 import { headerArt } from '../art/gameArt';
 import { Portrait } from '../art/Portrait';
 import { GENDER_INFO, type Gender } from '../../data/pronouns';
+import { RACES, type RaceId } from '../../data/races';
 import { Bar, ElementTag, GradeTag, ModifierList } from '../components';
 import { RootGifts } from '../RootGifts';
 import { useGame } from '../useGame';
@@ -72,6 +73,7 @@ export function CharacterCreation() {
   const [name, setName] = useState('');
   const [manual, setManual] = useState<string | null>(null);
   const [gender, setGender] = useState<Gender | null>(null);
+  const [race, setRace] = useState<RaceId>('human');
   const [path, setPath] = useState<MartialPathId | null>(null);
   const rerolls = ROOT_REROLLS + birthPerks(s).rerolls - used;
   const reborn = s.legacy.lives > 0;
@@ -244,6 +246,28 @@ export function CharacterCreation() {
           </div>
         </section>
 
+        <section className="panel col" data-tour="race">
+          <h2>What Were You Born As?</h2>
+          <span className="muted text-sm">Each has a strength and a price. You choose again in every life.</span>
+          <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(220px, 100%), 1fr))' }}>
+            {RACES.map((r) => (
+              <button key={r.id} className={`card clickable col ${race === r.id ? 'active' : ''}`} style={{ gap: 4, textAlign: 'left' }} aria-pressed={race === r.id} onClick={() => setRace(r.id)}>
+                <strong>
+                  {r.icon} {r.name}
+                </strong>
+                <span className="muted text-sm">{r.description}</span>
+                <span className="text-sm">
+                  <span className="jade">Strength:</span> {r.strength}
+                </span>
+                <span className="text-sm">
+                  <span className="warning-text">Cost:</span> {r.cost}
+                </span>
+                <ModifierList modifiers={r.modifiers} />
+              </button>
+            ))}
+          </div>
+        </section>
+
         <section className="panel row wrap" data-tour="name">
           <input
             aria-label="Your name"
@@ -258,7 +282,7 @@ export function CharacterCreation() {
             disabled={!manual || !path || !name.trim() || !gender}
             onClick={() => {
               if (!manual || !gender || !path) return;
-              game.createCharacter({ name, gender, root: fate.root, physique: fate.physique, luck: fate.luck, manual, path });
+              game.createCharacter({ name, gender, root: fate.root, physique: fate.physique, luck: fate.luck, manual, path, race });
               clearBirthRoll(game.storageKey, lives);
             }}
           >

@@ -28,6 +28,8 @@ import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmTitle, SOUL_STRENGTHS } fr
 import { HEART_SETTLE_PER_DAY, SECLUSION_TERMS } from '../data/seclusion';
 import { SECRET_REALMS } from '../data/secretRealms';
 import { FESTIVALS } from '../data/festivals';
+import { RACES } from '../data/races';
+import { BELOW_OPENS } from '../data/worldBelow';
 import { CHILD_BOND_LEVEL, CHILD_MONTHS, CULTIVATE_AGE, GROWN_AGE, MAX_CHILDREN } from '../data/clan';
 import { MISSION_REROLL_COST, MISSION_SLOTS, SECT_INHERITANCE_CONTRIBUTION, SECT_INHERITANCE_RANK, SECT_RANKS, SECTS } from '../data/sects';
 import { SKILL_ORDER, SKILLS } from '../data/skills';
@@ -466,8 +468,16 @@ export function CultivationGuide() {
           Your spirit root, physique, luck, Dao Heart, karma and every bonus you carry, each one traceable to where it comes
           from. Your breakthrough grades are here too. You also choose your <strong>title</strong> here: one of the{' '}
           {TITLES.length} titles earned by achievements, worn under your name, in a fight and on the Martial Stage, and some of
-          the people you walk past will know you by it. A title changes nothing else; its colour shows how rare it is, from
-          plain through jade and violet to gold, which glows.
+          the people you walk past will know you by it. The one you wear gives a small bonus that fits its deed, bigger the
+          rarer it is; its colour shows how rare, from plain through jade and violet to gold, which glows.
+        </p>
+        <p>
+          <strong>Your race.</strong> Each life is born as one of {RACES.length}, chosen when it begins:{' '}
+          {RACES.map((r) => r.name.toLowerCase()).join(', ')}. The human learns the professions and the Dao fastest; the
+          others pay for that with gifts of their own. A demon has a stronger body and blood and cultivates faster at night,
+          but faces harder tribulations and starts low in karma. The divine shrug off tribulations and blows to the soul but
+          have a fragile body and start high in karma. A fox spirit is lucky, hard to hit and easy to like, with less
+          vitality. A cultivator from before races were born human, and chooses again in the next life.
         </p>
         <p>
           <strong>The Almanac</strong> is a tab of its own: the calendar and what the hour and season do for your manual,
@@ -639,7 +649,10 @@ export function CombatGuide() {
           Pick a region and a beast, and the fight runs on its own; your health recovers between fights. Beyond the hunting
           grounds there are {DUNGEONS.length} dungeons, {SECRET_REALMS.length} secret realms that open for a while and close
           again, and {WORLD_BOSSES.length} world bosses that everyone strikes at together. Your path (sword, fist and the rest)
-          levels by fighting with it. Keep up to {GEAR_SETS_MAX} gear and art sets at the foot of the page, what you wear and the
+          levels by fighting with it. From {realmTitle(BELOW_OPENS)}, once you have found the Ghost Gate under the Blackwind
+          Marsh, the {REGIONS.filter((r) => r.below).length} regions of <strong>the world below</strong> open too: demons and
+          the dead, Nether Essence that beasts grow fast on, and eggs found nowhere else. Three of its beasts bond only with a
+          demonic cultivator, a heavenly root or one born divine. Keep up to {GEAR_SETS_MAX} gear and art sets at the foot of the page, what you wear and the
           arts on your belt under a name, and change into one with a press.
         </p>
         <p>

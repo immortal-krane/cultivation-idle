@@ -5367,6 +5367,30 @@ companion, or Core Formation), between Master & Disciples and the professions.
 - **Not yet**: the children in the 3D abode and walk, the clan seat drawn on the map, and what a
   clan leaves to your next life.
 
+## The world below and the races (roadmap stage 12, 2026-10-30)
+
+Lady_Nix asked for a lower world and for more than one race. Save version 73 (`player.race`).
+
+- **Races** (data/races.ts): human, demon, divine, fox spirit, chosen at creation and again at each
+  rebirth; every life from before races is human. The human is the game as it was tuned, so its edge
+  is the others' cost: each of the other three learns the professions and the Dao more slowly (-10%
+  skill experience, -8% insight; a first version gave the human +10% and so sped up every save).
+  Demon: +15% physique, +10% vitality, +25% blood qi, +15% cultivation at night, -10% tribulation
+  resistance, karma starts at -30. Divine: +20% tribulation and soul resistance, +10 heart demon
+  resistance, -15% physique, karma starts at +30. Fox spirit: +5 luck, +15% evasion, -10% vitality,
+  half again the warmth from every kindness to a companion (`charm`, systems/companions.ts).
+- **The world below** (data/worldBelow.ts): eight regions from Core Formation to realm 10, beside
+  the Upper Lands, each two ranks with five creatures and a boss made by the high realms' rule
+  (`monsterFor`). The way down is the Ghost Gate under the Blackwind Marsh: Core Formation, and
+  the marsh visited once (systems/worldBelow.ts, `belowBlocker`). Until the owner paints its map
+  (art/new-map/BELOW-MAP-PROMPT.txt) its regions are a row of their own on the Combat page.
+  Every creature can drop Nether Essence (beast feed, 5,000 experience). Its creatures leave no
+  monster parts; the forging of the high bands stays the Upper Lands'.
+- **Its beasts**: six, their eggs only from its creatures. Three bond only with one kind
+  (`bindableBy`): the Blood Jiao with a demonic cultivator (a demon, or karma -50 or lower), the
+  Yin-Yang Koi with a heavenly root, the Moonlit Bai Ze with the divine. Four are mounts. The
+  hall's trophy wall now holds forty, for the eight new bosses.
+
 ## Deploying Ascendant Dao (web + phone)
 
 

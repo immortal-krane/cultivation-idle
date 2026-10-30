@@ -423,4 +423,6 @@ export interface RegionDef {
   qiDensity: number;
   monsters: string[];
   description: string;
+  /** In the world below (data/worldBelow.ts), through the Ghost Gate. */
+  below?: boolean;
 }

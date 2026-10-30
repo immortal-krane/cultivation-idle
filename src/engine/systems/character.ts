@@ -1,4 +1,5 @@
 
+import { RACE_BY_ID, type RaceId } from '../../data/races';
 import { rollBirthBody } from './ascent';
 import { MANUALS } from '../../data/manuals';
 import { PATHS, TECHNIQUE_LIST } from '../../data/combat';
@@ -118,6 +119,8 @@ export interface CharacterOptions {
    * life: a cultivator does not put down the sword at Nascent Soul and take up a spear.
    */
   path: MartialPathId;
+  /** What this life is born as (data/races.ts); human when unsaid. */
+  race?: RaceId;
 }
 
 export function createCharacter(
@@ -129,6 +132,9 @@ export function createCharacter(
   p.gender = opts.gender ?? null;
   p.root = opts.root;
   p.physique = opts.physique;
+  p.race = RACE_BY_ID[opts.race ?? 'human'] ? (opts.race ?? 'human') : 'human';
+  // A demon is born with heaven's suspicion, and the divine with its favour.
+  p.karma = RACE_BY_ID[p.race].karma;
   // The body's history begins with the one it was born with (systems/ascent.ts).
   state.physique.ascent = { target: null, progress: 0, history: opts.physique ? [opts.physique] : [] };
   p.luck = Math.max(1, Math.min(100, Math.round(opts.luck)));

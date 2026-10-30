@@ -28,7 +28,7 @@ import type { BaseElement, DamageType, ItemDef, MonsterDef, RegionDef } from './
  * twenty times and hits half again as hard.
  */
 
-interface Blueprint {
+export interface Blueprint {
   name: string;
   icon: string;
   element: BaseElement | null;
@@ -301,7 +301,7 @@ const REGIONS_HIGH: HighRegion[] = [
   },
 ];
 
-const slug = (name: string) =>
+export const slug = (name: string) =>
   name
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
@@ -345,7 +345,7 @@ function lootFor(id: string, realm: number, boss: boolean) {
   return loot;
 }
 
-function monsterFor(b: Blueprint, realm: number, stage: number): MonsterDef {
+export function monsterFor(b: Blueprint, realm: number, stage: number): MonsterDef {
   const p = REALMS[realm].stats;
   const boss = !!b.boss;
   const bulk = (b.bulk ?? 1) * (boss ? BOSS.hp : 1);
@@ -355,7 +355,9 @@ function monsterFor(b: Blueprint, realm: number, stage: number): MonsterDef {
     name: b.name,
     icon: b.icon,
     realm,
-    stage,
+    // Kept to the stages the realm has: every realm here has four, and a stage of six named none,
+    // so forty-odd monsters read "Nascent Soul," with nothing after it. Only the label reads it.
+    stage: Math.min(stage, REALMS[realm].stageNames.length - 1),
     hp: round3(p.hp * VS_PLAYER.hp * bulk),
     attack: round3(p.attack * VS_PLAYER.attack * bite),
     accuracy: round3(p.accuracy * VS_PLAYER.accuracy * (boss ? BOSS.accuracy : 1)),

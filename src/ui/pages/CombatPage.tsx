@@ -1,3 +1,5 @@
+import { BELOW_OPENS } from '../../data/worldBelow';
+import { belowBlocker } from '../../engine/systems/worldBelow';
 import { useState, type CSSProperties } from 'react';
 import { GearSets } from '../GearSets';
 import { wornTitle } from '../../data/titles';
@@ -43,8 +45,11 @@ export function CombatPage() {
   // Twenty-two places, and most of them would annihilate you. The lowest rank anything in a region
   // holds is what says whether it is somewhere you could stand; a region more than one rank above
   // you is folded away rather than hidden, so the road ahead is visible without being in the way.
-  const reachable = REGIONS.filter((r) => regionFloor(r) <= s.player.realm + 1);
-  const beyond = REGIONS.filter((r) => regionFloor(r) > s.player.realm + 1);
+  const reachable = REGIONS.filter((r) => !r.below && regionFloor(r) <= s.player.realm + 1);
+  const beyond = REGIONS.filter((r) => !r.below && regionFloor(r) > s.player.realm + 1);
+  // The world below (data/worldBelow.ts) has a row of its own once the Ghost Gate would open to you.
+  const below = s.player.realm >= BELOW_OPENS ? REGIONS.filter((r) => r.below && regionFloor(r) <= s.player.realm + 1) : [];
+  const belowLocked = region ? belowBlocker(s, region) : null;
   const path = PATHS[s.player.activePath];
   const lvl = pathLevel(s, path.id);
   const cap = REALMS[s.player.realm].skillCap;
@@ -79,6 +84,19 @@ export function CombatPage() {
         </button>
       </div>
 
+      {below.length > 0 && (
+        <div className="mb-3">
+          <span className="faint text-sm">The world below, through the Ghost Gate</span>
+          <div className="tabs" style={{ marginTop: 4 }}>
+            {below.map((r) => (
+              <button key={r.id} className={r.id === regionId ? 'active' : ''} onClick={() => setRegionId(r.id)}>
+                {r.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {beyond.length > 0 && (
         <details className="section-fold mb-3">
           <summary className="faint text-sm">Places far above you ({beyond.length})</summary>
@@ -96,6 +114,7 @@ export function CombatPage() {
           <div className="muted mb-3">
             {region.description} <span className="faint">({region.realmBand})</span>
           </div>
+          {belowLocked && <div className="panel mb-3 warning-text text-sm">{belowLocked}</div>}
           <div className="grid">
             {region.monsters.map((id) => (
               <MonsterCard key={id} regionId={region.id} monsterId={id} />

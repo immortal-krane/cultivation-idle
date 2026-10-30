@@ -184,7 +184,9 @@ describe('what each high monster leaves behind', () => {
   // The painted mortal lands' own creatures drop the mortal world's goods instead, the Fallen
   // Battlefield's general as much as the Cloudpiercer stair's keeper: parts are the high chain's.
   const mortal = new Set(REGIONS.filter((r) => REGION_POS[r.id]).flatMap((r) => r.monsters));
-  const highIds = Object.values(MONSTERS).filter((m) => m.loot.some((l) => ['beast_core_4', 'beast_core_5', 'beast_core_6', 'beast_core_7', 'beast_core_8'].includes(l.itemId)) && !mortal.has(m.id));
+  // And the world below's creatures leave Nether Essence instead (data/worldBelow.ts).
+  const belowIds = new Set(REGIONS.filter((r) => r.below).flatMap((r) => r.monsters));
+  const highIds = Object.values(MONSTERS).filter((m) => m.loot.some((l) => ['beast_core_4', 'beast_core_5', 'beast_core_6', 'beast_core_7', 'beast_core_8'].includes(l.itemId)) && !mortal.has(m.id) && !belowIds.has(m.id));
 
   it('every one of them drops a part of its own, and no two share one', () => {
     for (const m of highIds) expect(m.loot.some((l) => l.itemId === `part_${m.id}`), `${m.name} drops nothing of its own`).toBe(true);

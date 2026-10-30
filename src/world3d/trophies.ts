@@ -26,8 +26,11 @@ export const FRAME = { w: 0.8, h: 0.9 };
 
 /** How high the middle of each row hangs: the lower clear of a lantern's top, the upper under the beam. */
 const ROWS = [2.35, 3.4];
-/** Along each side wall from the back to the door, a frame's width and a little apart. */
-const ALONG = Array.from({ length: 8 }, (_, i) => ROOM_D / 2 - 1.25 - i * 1.05);
+/**
+ * Along each side wall from the back to the door, a frame's width and a little apart: ten a wall,
+ * forty in all, since the world below brought the bosses to forty.
+ */
+const ALONG = Array.from({ length: 10 }, (_, i) => ROOM_D / 2 - 1.25 - i * 0.85);
 
 /** Where frame `i` hangs: the lower row first, back to front, the two walls in turn; then the upper. */
 export interface TrophySlot {

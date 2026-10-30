@@ -1,5 +1,6 @@
 import { BEAST_SPECIES } from './beasts';
 import { highRealmMonsters, highRealmRegions } from './highRealms';
+import { belowMonsters, belowRegions } from './worldBelow';
 import { ladderTechniques } from './techniqueLadder';
 import { addCatalogueDrops, catalogueTechniques } from './catalogueArts';
 import type { LootEntry, MonsterDef, PathDef, PathId, RegionDef, TechniqueDef } from './types';
@@ -747,6 +748,10 @@ for (const m of monsters) {
 const highMonsters = highRealmMonsters();
 for (const m of highMonsters) m.loot.push(...(EXTRA_LOOT[m.id] ?? []));
 monsters.push(...highMonsters);
+// And the world below's (data/worldBelow.ts), whose beasts' eggs are attached the same way.
+const belowM = belowMonsters();
+for (const m of belowM) m.loot.push(...(EXTRA_LOOT[m.id] ?? []));
+monsters.push(...belowM);
 
 export const MONSTERS: Record<string, MonsterDef> = Object.fromEntries(monsters.map((m) => [m.id, m]));
 // Their scrolls fall from the bosses of their realm.
@@ -1053,7 +1058,7 @@ const landRegions: RegionDef[] = [
   },
 ];
 
-export const REGIONS: RegionDef[] = [...baseRegions, ...landRegions, ...highRealmRegions()];
+export const REGIONS: RegionDef[] = [...baseRegions, ...landRegions, ...highRealmRegions(), ...belowRegions()];
 
 /**
  * The lowest rank anything in a region holds: how far up the ladder the place starts.

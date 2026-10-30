@@ -1,4 +1,5 @@
 import type { Modifier } from './types';
+import { BELOW_SPECIES, type BindableBy } from './worldBelow';
 
 // Beast Taming. See docs/SPEC.md (M6) §2.
 
@@ -22,6 +23,8 @@ export interface BeastSpeciesDef {
    * ride it, in metres, and how far up that height you sit. Small ones walk beside you instead.
    */
   mount?: { height: number; seat: number };
+  /** A beast of the world below that bonds only with a cultivator of one kind (data/worldBelow.ts). */
+  bindableBy?: BindableBy;
 }
 
 /**
@@ -115,6 +118,9 @@ export const BEAST_SPECIES: BeastSpeciesDef[] = [
   },
 ];
 
+// The world below's beasts, whose eggs fall only there (data/worldBelow.ts).
+BEAST_SPECIES.push(...BELOW_SPECIES);
+
 export const BEAST_BY_ID: Record<string, BeastSpeciesDef> = Object.fromEntries(BEAST_SPECIES.map((b) => [b.id, b]));
 export const SPECIES_BY_EGG: Record<string, BeastSpeciesDef> = Object.fromEntries(BEAST_SPECIES.map((b) => [b.eggItem, b]));
 
@@ -170,6 +176,7 @@ export const FEED_XP: Record<string, number> = {
   bodhi_leaf_mash: 8000,
   starlight_nectar: 10000,
   immortal_peach_nectar: 14000,
+  nether_essence: 5000,
 };
 
 export const HATCH_TAMING_XP_PER_LEVEL = 25;

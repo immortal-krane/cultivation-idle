@@ -90,6 +90,7 @@ import { tickRivalChase, type DuelResult } from './systems/rivals';
 import { bindNatal, temperNatal } from './systems/natal';
 import { faceCaster, offerCores, tickCurse } from './systems/curse';
 import { answerRiddle, keepRite, rowRace, tickFestivals } from './systems/festivals';
+import { belowBlocker } from './systems/worldBelow';
 import { contestTown, decideOnChild, foundClan, moveSeat, nameChild, sendCaravan, setChildDuty, spendTimeWithChild, teachChild, tickClan } from './systems/clan';
 import type { CaravanSize, ChildDuty } from '../data/clan';
 import { sendToGathering, type GatheringResult } from './systems/discipleGathering';
@@ -697,6 +698,12 @@ export class Game implements GameContext {
     if (this.sealedIn()) return;
     const region = REGIONS.find((r) => r.id === regionId);
     if (!region?.monsters.includes(monsterId) || !MONSTERS[monsterId]) return;
+    const below = belowBlocker(this.state, region);
+    if (below) {
+      this.log(below, 'warning');
+      this.emit();
+      return;
+    }
     if (this.state.player.hp < playerStats(this.state, this.mods()).maxHp * 0.1) {
       this.log('You are too wounded to fight. Rest first.', 'warning');
       this.emit();

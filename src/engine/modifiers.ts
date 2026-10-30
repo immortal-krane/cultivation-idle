@@ -17,6 +17,7 @@ import { titleBonus, titleName, wornTitleId } from '../data/titles';
 import { gearModifiers, isNatal } from './systems/natal';
 import { curseSources } from './systems/curse';
 import { clanSources } from './systems/clan';
+import { raceOf } from '../data/races';
 import { sectModifierSource } from './systems/sect';
 import { ITEMS } from '../data/items';
 import { MANUALS } from '../data/manuals';
@@ -92,6 +93,8 @@ export function collectSources(state: GameState): ModifierSource[] {
   // A curse from above (systems/curse.ts): what it takes.
   sources.push(...curseSources(state));
   sources.push(...clanSources(state));
+  const race = raceOf(state);
+  if (race.modifiers.length) sources.push({ source: `Born ${race.name === 'Divine' ? 'divine' : `a ${race.name.toLowerCase()}`}`, modifiers: race.modifiers });
 
   // The title you wear (data/titles.ts): a little of the deed that earned it.
   const titleId = wornTitleId(state);
