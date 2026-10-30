@@ -34,6 +34,7 @@ import { buyTreasureLead, dropTreasureLead } from './systems/treasureLeads';
 import { attemptRefining, startRefining, tickRefining } from './systems/dantianRefining';
 import { defendTown, tickInvasion } from './systems/invasion';
 import { disbandSect, expandSectGrounds, holdBanquet, setSectGate, takeTerms, type PeaceTerm } from './systems/ownSect';
+import { holdSectTournament, type SectTournamentReport } from './systems/sectTournament';
 import { promoteDisciple } from './systems/lineage';
 import { pickBonusFriend } from './systems/friendship';
 import { chooseDomainDao } from './systems/domain';
@@ -84,7 +85,12 @@ import {
   tickLineage,
 } from './systems/lineage';
 import { purge, tickResistance } from './systems/resistance';
-import { answerChallenge, challenge, tickStele, type DuelOutcome } from './systems/stele';
+import { answerChallenge, challenge, placeBet, tickStele, withdrawBet, type DuelOutcome } from './systems/stele';
+import { tickRivalChase, type DuelResult } from './systems/rivals';
+import { bindNatal, temperNatal } from './systems/natal';
+import { faceCaster, offerCores, tickCurse } from './systems/curse';
+import { sendToGathering, type GatheringResult } from './systems/discipleGathering';
+import { runOpenTournament, type OpenTournamentReport } from './systems/openTournament';
 import { refineGu, releaseGu, tickGu, refineUpward } from './systems/gu';
 import { isTravelling, teleportTo, tickTravel, travelTo } from './systems/map';
 import { claimSecret, gatherSpot, reachLandmark } from './systems/explore';
@@ -335,6 +341,8 @@ export class Game implements GameContext {
     tickSeclusion(this);
     tickLineage(this);
     tickResistance(this);
+    tickRivalChase(this);
+    tickCurse(this);
     tickStele(this);
     tickUpperSlab(this);
     tickCompanionAsks(this);
@@ -1412,6 +1420,29 @@ export class Game implements GameContext {
     return r;
   }
 
+  /** Enter this week's Open Tournament on the Martial Stage and fight it through. */
+  enterOpenTournament(): OpenTournamentReport | null {
+    const r = runOpenTournament(this, Date.now());
+    if (r) {
+      this.commit();
+      this.save();
+    }
+    return r;
+  }
+
+  /** Stake stones on one fighter of a bout on the stele's next round. */
+  betOnBout(a: string, b: string, on: string, stones: number): boolean {
+    const ok = placeBet(this, a, b, on, stones);
+    if (ok) this.commit();
+    return ok;
+  }
+
+  withdrawBet(): boolean {
+    const ok = withdrawBet(this);
+    if (ok) this.commit();
+    return ok;
+  }
+
   answerSteleChallenge(accept: boolean): DuelOutcome | string | null {
     const r = answerChallenge(this, accept);
     this.commit();
@@ -1453,6 +1484,16 @@ export class Game implements GameContext {
     const ok = takeDisciple(this, uid);
     this.commit();
     return ok;
+  }
+
+  /** Send your disciples to the Gathering of Young Talents (systems/discipleGathering.ts). */
+  sendToGathering(): GatheringResult[] | null {
+    const r = sendToGathering(this);
+    if (r) {
+      this.commit();
+      this.save();
+    }
+    return r;
   }
 
   teachDisciple(uid: number): string | null {
@@ -1684,6 +1725,16 @@ export class Game implements GameContext {
     const ok = holdBanquet(this);
     this.commit();
     return ok;
+  }
+
+  /** Your sect's own tournament (systems/sectTournament.ts). */
+  holdSectTournament(): SectTournamentReport | null {
+    const r = holdSectTournament(this);
+    if (r) {
+      this.commit();
+      this.save();
+    }
+    return r;
   }
 
   /** Disband your sect (systems/ownSect.ts). */
@@ -1921,6 +1972,37 @@ export class Game implements GameContext {
     awakenByWeapon(this, itemId);
     rememberGear(this.state);
     this.commit();
+  }
+
+  /** Offer beast cores to draw a curse out (systems/curse.ts). */
+  offerCurseCores(): boolean {
+    const ok = offerCores(this);
+    if (ok) this.commit();
+    return ok;
+  }
+
+  /** Face whoever laid the curse on you. */
+  faceCurseCaster(): DuelResult | null {
+    const r = faceCaster(this);
+    if (r) {
+      this.commit();
+      this.save();
+    }
+    return r;
+  }
+
+  /** Bind a piece of gear as your natal treasure (systems/natal.ts). */
+  bindNatal(itemId: string): boolean {
+    const ok = bindNatal(this, itemId);
+    if (ok) this.commit();
+    return ok;
+  }
+
+  /** Temper your natal treasure one realm nearer your own. */
+  temperNatal(): boolean {
+    const ok = temperNatal(this);
+    if (ok) this.commit();
+    return ok;
   }
 
   unequip(slot: EquipSlot): void {

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { BURN_FLOOR_YEARS, LIFE_BURN_BY_ID, LIFE_BURNS, burnYears } from '../data/lifespan';
 import { REALMS } from '../data/realms';
-import { TITLES, titleTier, wornTitleId } from '../data/titles';
+import { TITLES, titleBonus, titleTier, wornTitleId } from '../data/titles';
 import { Game } from './game';
 import { serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
 import { cultivationRate } from './systems/cultivation';
+import { playerStats } from './stats';
 import { burnBlocker, effectiveLifespan, yearsLeft } from './systems/legacy';
 
 // The Character page pass: lifespans that matter all game, burning years for power, and titles in
@@ -75,11 +76,22 @@ describe('burning lifespan', () => {
   it('refreshes rather than stacks', () => {
     const g = game();
     g.burnLife('burnStrength');
-    const atk = g.mods().attackPct;
+    const atk = g.mods().attackMorePct;
     g.burnLife('burnStrength');
-    expect(g.mods().attackPct).toBe(atk);
+    expect(g.mods().attackMorePct).toBe(atk);
     expect(g.state.buffs.filter((b) => b.id === 'lifeBurn_burnStrength')).toHaveLength(1);
-    expect(g.state.stats.yearsBurned).toBe(20);
+    expect(g.state.stats.yearsBurned).toBe(2 * burnYears(LIFE_BURN_BY_ID.burnStrength, g.state.player.realm));
+  });
+
+  it('Blood Burning multiplies attack and vitality, however much else you have', () => {
+    const g = game();
+    g.state.buffs.push({ id: 'test', name: 'Test', kind: 'pill', modifiers: [{ key: 'attackPct', value: 800 }, { key: 'maxHpPct', value: 800 }], remainingSec: 9999 });
+    g.invalidate();
+    const before = playerStats(g.state, g.mods());
+    g.burnLife('burnStrength');
+    const after = playerStats(g.state, g.mods());
+    expect(after.attack).toBeCloseTo(before.attack * 1.5);
+    expect(after.maxHp / before.maxHp).toBeCloseTo(1.3, 2);
   });
 
   it('never burns you within ten years of the end', () => {
@@ -133,5 +145,28 @@ describe('title colours', () => {
     expect(wornTitleId(g.state)).toBeNull();
     g.state.legacy.achievements[t.id] = 1;
     expect(wornTitleId(g.state)).toBe(t.id);
+  });
+});
+
+describe('title bonuses (El)', () => {
+  it('every title gives one, larger the rarer the title', () => {
+    const size = { plain: 3, jade: 5, violet: 8, gold: 12 };
+    for (const t of TITLES) {
+      const b = titleBonus(t.id);
+      expect(b, t.id).not.toBeNull();
+      if (b!.key !== 'luckFlat') expect(b!.value, t.id).toBe(size[titleTier(t.id)]);
+    }
+  });
+
+  it('counts only while worn, and only once earned', () => {
+    const g = game();
+    const before = g.mods().cultivationPct;
+    g.state.legacy.achievements.realmDaoAncestor = 1;
+    g.invalidate();
+    expect(g.mods().cultivationPct).toBe(before);
+    g.setTitle('realmDaoAncestor');
+    expect(g.mods().cultivationPct).toBe(before + titleBonus('realmDaoAncestor')!.value);
+    g.setTitle(null);
+    expect(g.mods().cultivationPct).toBe(before);
   });
 });

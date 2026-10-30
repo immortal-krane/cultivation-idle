@@ -24,7 +24,7 @@ import { describeModifier, duration, fmt, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import { Portrait } from '../art/Portrait';
 import { GENDER_INFO } from '../../data/pronouns';
-import { earnedTitles, titleName, titleTier, TITLES, wornTitle } from '../../data/titles';
+import { earnedTitles, titleBonus, titleName, titleTier, TITLES, wornTitle } from '../../data/titles';
 import { TitleTag } from '../TitleTag';
 import { LIFE_BURNS, burnYears } from '../../data/lifespan';
 import { burnBlocker, yearsLeft } from '../../engine/systems/legacy';
@@ -160,6 +160,7 @@ export function CharacterPage() {
                     {titles.map((t) => (
                       <option key={t.id} value={t.id}>
                         the {titleName(t.id, p.gender)} ({t.achievement.name}){titleTier(t.id) === 'gold' ? ', legendary' : titleTier(t.id) === 'violet' ? ', rare' : titleTier(t.id) === 'jade' ? ', uncommon' : ''}
+                        {titleBonus(t.id) ? `: ${describeModifier(titleBonus(t.id)!.key, titleBonus(t.id)!.value)}` : ''}
                       </option>
                     ))}
                   </select>
@@ -170,11 +171,12 @@ export function CharacterPage() {
               {worn && (
                 <span className="text-sm">
                   Worn: <TitleTag state={s} />
+                  {p.title && titleBonus(p.title) && <span className="jade"> · {describeModifier(titleBonus(p.title)!.key, titleBonus(p.title)!.value)}</span>}
                 </span>
               )}
               <span className="faint text-xs">
                 Worn under your name, in a fight and on the Martial Stage, and some of the people you walk past will know you by it. Its colour is its rarity: the hardest
-                deeds earn gold. It changes nothing else.
+                deeds earn gold. The one you wear gives a bonus that fits its deed, larger the rarer it is.
               </span>
             </section>
           </div>

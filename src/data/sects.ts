@@ -107,6 +107,22 @@ export const COMMON_TREASURY: ShopEntry[] = [
   { itemId: 'core_condensing_pill', cost: 5000, rank: 3 },
   { itemId: 'gate_piercing_pill', cost: 4000, rank: 4 },
   { itemId: 'soul_condensation_pill', cost: 20000, rank: 4 },
+  // The late treasury (the Sects pass, approved 2026-10-29): past Grand Elder the shelves were bare,
+  // and a Sect Ancestor's contribution had nothing left to buy.
+  // Only what no market and no travelling merchant carries (engine/merchants.test.ts).
+  { itemId: 'spirit_severing_pill', cost: 15000, rank: 5 },
+  { itemId: 'lingzhi_longevity_pill', cost: 4000, rank: 5 },
+  { itemId: 'sky_mending_stone', cost: 6000, rank: 5 },
+  { itemId: 'hg_8_pill', cost: 8000, rank: 6 },
+  { itemId: 'nine_leaf_fortune_pill', cost: 3500, rank: 6 },
+  { itemId: 'spirit_shard', cost: 9000, rank: 6 },
+  { itemId: 'star_marrow', cost: 12000, rank: 6 },
+  { itemId: 'ascendant_marrow', cost: 18000, rank: 7 },
+  { itemId: 'gate_sundering_pill', cost: 19000, rank: 7 },
+  { itemId: 'beast_core_5', cost: 25000, rank: 7 },
+  { itemId: 'starlight_nectar', cost: 9000, rank: 8 },
+  { itemId: 'immortal_peach_nectar', cost: 16000, rank: 8 },
+  { itemId: 'starfall_core', cost: 18000, rank: 8 },
 ];
 
 export const SECTS: SectDef[] = [

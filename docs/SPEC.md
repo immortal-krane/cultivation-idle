@@ -5254,6 +5254,53 @@ in order, from (`lessonSource` in `systems/lineage.ts`):
   Spirit Severing was cut down to it without a word. `DISCIPLE_MAX_REALM` is how far a sect disciple
   climbs on their own; it no longer cuts down one who arrives above it (`graduateDisciple`).
 
+## The waiting ideas, all of them (2026-10-29)
+
+The owner approved every idea that was waiting, and two fixes. Save version 70.
+
+- **Rivals close the gap at a pace** (systems/rivals.ts, `CHASE_REALMS_PER_DAY` 0.5, `tickRivalChase`;
+  `RivalState.chase`/`chaseAt`). A rival left behind no longer jumps to their place behind you
+  (`rivalLag`) at once: they climb toward it half a realm a real day. Climb faster and you pull clear;
+  more than a realm ahead (`CHALLENGER_REACH`), nobody comes to the stele (Mostnongenericname: three
+  realms in two days, and never a quiet day to mine or explore).
+- **Blood Burning multiplies** (`attackMorePct`, `maxHpMorePct` in engine/stats.ts), as Life Fire does
+  for qi, and its years grow with the realm like Life Fire's (`burnYears`).
+- **Titles give a bonus** (data/titles.ts, `titleBonus`): one that fits the deed, sized by rarity
+  (plain 3, jade 5, violet 8, gold 12; luck 1, 2, 3, 5). Only the one worn counts.
+- **A sound for each kind of event** (ui/fx/soundCues.ts; `DeviceSettings.sounds`): eight kinds, each
+  any of the game's sounds or silent, under Settings, Audio.
+- **Wagers on the rivals' bouts** (systems/stele.ts, `drawCard`, `placeBet`, `fightRound`;
+  `SteleState.card`/`bet`): each round's bouts are drawn a round ahead; one stake a round, up to the
+  realm's stone wager, paid at the odds with the keeper taking a tenth of the winnings (`BET_CUT`), a
+  long shot at most ten times (`BET_MAX_RETURN`). Martial Stage, Wagers.
+- **The Open Tournament** (systems/openTournament.ts): weekly, from Foundation, sect or none; a bracket
+  of eight, you and the seven rivals nearest your strength, who come in tournament form (no more than
+  `TOURNAMENT_FORM` 0.3 realm behind you; trailing, a fresh Nascent Soul won twenty in twenty). A
+  prepared cultivator wins about one week in eight. Prizes in stone wagers: 0.5, 1, 2.5, 6.
+- **Your sect's own tournament** (systems/sectTournament.ts; Dekar Light): monthly, four or more
+  disciples at home, a purse of two banquets; the champion climbs 0.35 of a realm and gains loyalty,
+  the finalist 0.15, everyone 0.05; each tournament held is reputation, to twenty.
+- **The Gathering of Young Talents** (systems/discipleGathering.ts): monthly, your personal disciples
+  against the old sects', up to three bouts each by root, closeness and progress; wins bring progress
+  (never past the step you teach) and closeness, a clean sweep a stone wager of their realm.
+- **Deeper bond perks** (data/companions.ts): something at every bond level, 2 Shared Craft, 4 Watches
+  Your Back, 5 Their Own Gift (`ownGift`, each person's own), 7 One Breath, 8 Shield of the Bond, 9
+  Two Daos, One Road.
+- **The late sect treasury** (data/sects.ts, `COMMON_TREASURY` ranks 5 to 8): goods no market or
+  travelling merchant carries.
+- **The natal treasure** (systems/natal.ts; `GameState.natal`): bind one piece of gear; tempered a realm
+  at a time (half a stone wager and Refining Stones), its flat numbers follow the realm as if forged
+  there and its shares grow 8% a realm. Binding another lets the first go.
+- **Lives of their own** (data/deeds.ts, systems/cast.ts `liveADeed`; `CastState.deeds`/`feats`/
+  `nextDeed`): about once a month each person you know does something, kept on their page and told to
+  you if they are your partner or a Kindred Spirit; each feat is 1.5% strength, to ten (the cast only;
+  rivals keep the slab's numbers).
+- **A curse from above** (data/curses.ts, systems/curse.ts; `GameState.curse`): from Spirit Severing,
+  6% a month while none is on you; five curses (a share of cultivation, insight, or strength; or your
+  partner or your disciples held away). Lifted in three steps on The World page: forty beasts felled,
+  six beast cores of your realm burned, and the caster beaten (a rival's numbers a fifth of a realm past
+  yours; about 45% a try, once a day).
+
 ## Deploying Ascendant Dao (web + phone)
 
 

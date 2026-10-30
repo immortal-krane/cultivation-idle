@@ -33,8 +33,9 @@ export const LIFE_BURNS: LifeBurnDef[] = [
     id: 'burnStrength',
     name: 'Burn for strength',
     years: 10,
-    buff: { name: 'Blood Burning', modifiers: [{ key: 'attackPct', value: 50 }, { key: 'maxHpPct', value: 30 }], durationSec: 1800 },
-    description: 'The blood set alight. Half an hour of a strength the body cannot keep.',
+    scales: true,
+    buff: { name: 'Blood Burning', modifiers: [{ key: 'attackMorePct', value: 50 }, { key: 'maxHpMorePct', value: 30 }], durationSec: 1800 },
+    description: 'The blood set alight. Half an hour of a strength the body cannot keep, on top of everything else you have. A longer life burns more years.',
   },
   {
     id: 'burnBreakthrough',

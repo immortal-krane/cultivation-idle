@@ -13,6 +13,13 @@ import {
   GIFT_DISLIKE_PENALTY,
   GIFT_MAX_POINTS,
   HEART_LINKED_LEVEL,
+  BOND_SHIELD_LEVEL,
+  ONE_BREATH_LEVEL,
+  ONE_ROAD_LEVEL,
+  OWN_GIFT_LEVEL,
+  ownGift,
+  SHARED_CRAFT_LEVEL,
+  WATCHES_BACK_LEVEL,
   MAX_BOND_LEVEL,
   RIVAL_BREAKUP_RELATION,
   RIVAL_COURT_RELATION,
@@ -29,6 +36,8 @@ import { ITEMS } from '../../data/items';
 import { pronouns } from '../../data/pronouns';
 import { MANUALS } from '../../data/manuals';
 import { REALMS, realmTitle } from '../../data/realms';
+import { FEATS_COUNTED } from '../../data/deeds';
+import { partnerHeld } from './curse';
 import { RIVAL_BY_ID } from '../../data/rivals';
 import { GENERATES, OVERCOMES } from '../../data/roots';
 import type { BaseElement, Modifier } from '../../data/types';
@@ -83,8 +92,14 @@ export function companionStats(state: GameState, id: string): DuelStats {
   const def = COMPANION_BY_ID[id];
   // The same numbers the Martial Stage shows for a rival (inirlan saw two sets for one person).
   if (def.kind === 'rival' && RIVAL_BY_ID[id]) return rivalStats(state, RIVAL_BY_ID[id]);
-  return statsAtProgress(companionProgress(state, id) + geniusEdge(id), def.talent, def.element, PATHS[def.path].damageType, def.root);
+  const st = statsAtProgress(companionProgress(state, id) + geniusEdge(id), def.talent, def.element, PATHS[def.path].damageType, def.root);
+  // What they have done with their own lives (data/deeds.ts): each feat a little more strength.
+  const feats = 1 + FEAT_STRENGTH * Math.min(FEATS_COUNTED, state.cast?.feats?.[id] ?? 0);
+  return { ...st, maxHp: st.maxHp * feats, attack: st.attack * feats };
 }
+
+/** How much stronger each feat of their own makes one of the cast. */
+export const FEAT_STRENGTH = 0.015;
 
 /**
  * Move a companion's affinity. With a rival, warmth also mends the rivalry, a third as much: the vow
@@ -332,7 +347,8 @@ export function elementHarmony(state: GameState): number {
 
 export function companionModifierSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
   const partner = partnerDef(state);
-  if (!partner) return [];
+  // Held away by a curse (systems/curse.ts, Severed Fate): nothing the bond gives holds.
+  if (!partner || partnerHeld(state)) return [];
   const level = bondLevel(state);
   const out: { source: string; modifiers: Modifier[] }[] = [];
   if (isDualCultivating(state)) {
@@ -345,20 +361,26 @@ export function companionModifierSources(state: GameState): { source: string; mo
       ],
     });
   }
+  if (level >= SHARED_CRAFT_LEVEL) out.push({ source: 'Shared Craft', modifiers: [{ key: 'skillXpPct', value: 5 }] });
   if (level >= HEART_LINKED_LEVEL) out.push({ source: `Heart-Linked with ${partner.name}`, modifiers: [{ key: 'heartDemonResist', value: 4 + level }] });
+  if (level >= WATCHES_BACK_LEVEL) out.push({ source: `${partner.name} watches your back`, modifiers: [{ key: 'maxHpPct', value: 8 }] });
+  if (level >= OWN_GIFT_LEVEL) out.push({ source: `${partner.name}'s own gift`, modifiers: [ownGift(partner)] });
   if (level >= SOUL_RESONANCE_LEVEL) out.push({ source: 'Soul Resonance', modifiers: [{ key: 'luckFlat', value: 5 }, { key: 'insightPct', value: 10 }] });
+  if (level >= ONE_BREATH_LEVEL) out.push({ source: 'One Breath', modifiers: [{ key: 'breakthroughChance', value: 3 }] });
+  if (level >= BOND_SHIELD_LEVEL) out.push({ source: 'Shield of the Bond', modifiers: [{ key: 'tribulationResistPct', value: 8 }] });
+  if (level >= ONE_ROAD_LEVEL) out.push({ source: 'Two Daos, One Road', modifiers: [{ key: 'cultivationPct', value: 10 }] });
   return out;
 }
 
 /** Share of each tribulation bolt your partner takes. */
 export function tribulationAbsorb(state: GameState): number {
-  return state.companions.partner ? Math.min(0.25, 0.1 + 0.015 * bondLevel(state)) : 0;
+  return state.companions.partner && !partnerHeld(state) ? Math.min(0.25, 0.1 + 0.015 * bondLevel(state)) : 0;
 }
 
 /** Fraction of your attack your partner deals per ally strike. */
 export function partnerAllyPower(state: GameState, playerAttack: number): number {
   const partner = partnerDef(state);
-  if (!partner || playerAttack <= 0) return 0;
+  if (!partner || playerAttack <= 0 || partnerHeld(state)) return 0;
   const ratio = Math.max(0.3, Math.min(1.2, companionStats(state, partner.id).attack / playerAttack));
   return ratio * (0.4 + 0.02 * bondLevel(state));
 }

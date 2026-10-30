@@ -7,6 +7,8 @@ import {
   BANQUET_EVERY_DAYS,
   BANQUET_KILLS_PER_DISCIPLE,
   BANQUET_LOYALTY,
+  TOURNAMENT_REPUTATION,
+  TOURNAMENT_REPUTATION_CAP,
   discipleRealmCap,
   DISBAND_WAIT_DAYS,
   groundsCost,
@@ -178,7 +180,9 @@ export function computeReputation(state: GameState): number {
     0,
   );
   const raids = state.ownSect.raidsWon * 40;
-  return Math.round(halls + disciples + raids);
+  // A sect known for its tournament (systems/sectTournament.ts), up to a point.
+  const tournaments = Math.min(TOURNAMENT_REPUTATION_CAP, state.ownSect.tournaments ?? 0) * TOURNAMENT_REPUTATION;
+  return Math.round(halls + disciples + raids + tournaments);
 }
 
 /** What leading a sect gives you personally: your specialty, plus the spirit vein under it. */

@@ -1,11 +1,14 @@
 import { BEAST_KEEPERS } from '../../data/cast';
 import { BEAST_SPECIES, type BeastSpeciesDef } from '../../data/beasts';
-import { PATHS } from '../../data/combat';
-import { COMPANION_BY_ID, COMPANIONS } from '../../data/companions';
+import { MONSTERS, PATHS, REGIONS } from '../../data/combat';
+import { AFFINITY_STAGES, COMPANION_BY_ID, COMPANIONS } from '../../data/companions';
+import { DEED_EVERY_DAYS, DEEDS, DEEDS_KEPT } from '../../data/deeds';
+import { SECTS } from '../../data/sects';
 import { ITEMS } from '../../data/items';
 import type { ItemDef } from '../../data/types';
 import { realmTitle } from '../../data/realms';
 import { DAY_REAL_SEC } from '../../data/time';
+import { randInt, weightedPick } from '../rng';
 import type { GameContext, GameState } from '../state';
 import { companionCultivation, isKnown } from './companions';
 
@@ -73,4 +76,64 @@ export function tickCast(ctx: GameContext): void {
     if (first || before === undefined || realm <= before) continue;
     ctx.log(`📣 ${def.name}, ${def.title}, has broken through to ${realmTitle(realm)}.`, 'info');
   }
+  // And their lives go on: whatever each has come round to doing.
+  let told = 0;
+  for (const def of COMPANIONS) {
+    if (!isKnown(s, def.id)) continue;
+    const next = s.cast.nextDeed[def.id];
+    if (next === undefined) {
+      // Spread out, so the people you meet do not all act on the same day.
+      s.cast.nextDeed[def.id] = today + 1 + (hash(def.id) % DEED_EVERY_DAYS);
+      continue;
+    }
+    if (today < next) continue;
+    const deed = liveADeed(ctx, def.id, today);
+    s.cast.nextDeed[def.id] = today + DEED_EVERY_DAYS - 5 + randInt(s.rng, 0, 10);
+    // Told of only those close to you, a few a day: the rest is on their pages.
+    const close = s.companions.partner === def.id || (s.companions.affinity[def.id] ?? 0) >= AFFINITY_STAGES[1].min;
+    if (deed && close && told < 3) {
+      told++;
+      ctx.log(`📣 ${def.name}: ${deed.text}`, 'info');
+    }
+  }
 }
+
+/** The place, beast and find a deed names, from the world as it is at their realm. */
+function deedWords(state: GameState, realm: number): Record<string, string> {
+  const rng = state.rng;
+  const lands = REGIONS.filter((r) => r.monsters.length && r.monsters.every((m) => (MONSTERS[m]?.realm ?? 99) <= realm));
+  const land = lands.length ? lands[Math.max(0, lands.length - 1 - randInt(rng, 0, Math.min(2, lands.length - 1)))] : REGIONS[0];
+  const beasts = land.monsters.map((m) => MONSTERS[m]).filter((m) => m && !m.boss);
+  const beast = beasts.length ? beasts[randInt(rng, 0, beasts.length - 1)] : null;
+  // A find worth their realm: one of the dearer things a cultivator of it could come by.
+  const ceiling = 60 * Math.pow(3, realm);
+  const finds = FINDS.filter((i) => i.sellPrice <= ceiling).slice(-12);
+  const find = finds.length ? finds[randInt(rng, 0, finds.length - 1)] : null;
+  const sect = SECTS[randInt(rng, 0, SECTS.length - 1)];
+  return {
+    region: land.name,
+    monster: beast ? `a ${beast.name}` : 'a beast nobody had a name for',
+    item: find ? `a ${find.name}` : 'something wrapped in oilcloth',
+    sect: sect.name,
+  };
+}
+
+/** One thing a person does with their own life: kept on their page; a feat makes them stronger. */
+export function liveADeed(ctx: GameContext, id: string, day: number): { text: string; feat: boolean } | null {
+  const s = ctx.state;
+  if (!COMPANION_BY_ID[id]) return null;
+  const realm = companionCultivation(s, id).realm;
+  const def = weightedPick(s.rng, DEEDS, (d) => d.weight);
+  const words = deedWords(s, realm);
+  const text = def.text.replace(/\{(\w+)\}/g, (_, k: string) => words[k] ?? k);
+  const list = (s.cast.deeds[id] ??= []);
+  list.push({ day, text, feat: def.feat });
+  if (list.length > DEEDS_KEPT) list.splice(0, list.length - DEEDS_KEPT);
+  if (def.feat) s.cast.feats[id] = (s.cast.feats[id] ?? 0) + 1;
+  return { text, feat: def.feat };
+}
+
+/** Everything one could find, cheapest first, for a deed to name. */
+const FINDS = Object.values(ITEMS)
+  .filter((i) => (i.category === 'material' || i.category === 'herb' || i.category === 'ore') && !i.id.startsWith('part_'))
+  .sort((a, b) => a.sellPrice - b.sellPrice);

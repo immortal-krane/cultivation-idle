@@ -11,6 +11,9 @@ export type ModifierKey =
   | 'cultivationPct'
   /** Qi speed multiplied on its own, after every other bonus: +100 doubles the whole rate. */
   | 'cultivationMorePct'
+  /** Attack and vitality multiplied on their own, after every other bonus (Blood Burning). */
+  | 'attackMorePct'
+  | 'maxHpMorePct'
   | 'skillXpPct'
   | 'skillSpeedPct'
   | 'gatherYieldPct'

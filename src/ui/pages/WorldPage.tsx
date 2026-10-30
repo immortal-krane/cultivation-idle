@@ -14,6 +14,7 @@ import { realmTitle } from '../../data/realms';
 import { useSettings } from '../../platform/settings';
 import { MerchantRounds } from '../Merchants';
 import { useGame } from '../useGame';
+import { CursePanel } from '../CursePanel';
 import { PlaceSheet, type Opened } from './PlaceSheet';
 import { WorldEventsPanel } from './WorldEventsPage';
 import { WorldMap } from './WorldMap';
@@ -99,6 +100,7 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
           )}
         </div>
       </PageHeader>
+      <CursePanel />
 
       {s.invasion.active && (
         <section className="panel col mb-4 invasion-panel" style={{ gap: 4 }}>

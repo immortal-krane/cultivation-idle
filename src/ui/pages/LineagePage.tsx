@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
+import { fmt } from '../format';
 import { DISCIPLE_TIERS } from '../../data/discipleStories';
 import { ITEMS } from '../../data/items';
 import { MASTER_ACK_FOR_TRIAL, MASTER_FAVOUR_FOR_TRIAL, MASTERS, MAX_DISCIPLES, TAKE_DISCIPLE_REALM } from '../../data/lineage';
@@ -28,6 +29,7 @@ import { graduateBlocker } from '../../engine/systems/ownSect';
 import { PageGlyph } from '../art/Art';
 import { Bar, ConfirmButton, Modal, ModifierList, PageHeader } from '../components';
 import { useGame } from '../useGame';
+import { GATHERING_BOUTS, gatheringBlocker, gatheringChance, type GatheringResult } from '../../engine/systems/discipleGathering';
 
 export function LineagePage() {
   const game = useGame();
@@ -323,6 +325,8 @@ function Disciples({ onMessage }: { onMessage: (m: string) => void }) {
         })}
       </div>
 
+      <Gathering />
+
       <section className="panel col">
         <h3>At your door</h3>
         <span className="muted text-sm">
@@ -356,6 +360,51 @@ function Disciples({ onMessage }: { onMessage: (m: string) => void }) {
  * How close a disciple has grown, and what it opens: an afternoon together, a place at your side in
  * a fight, and their story a chapter at a time (data/discipleStories.ts). A player asked for it.
  */
+/** The Gathering of Young Talents (systems/discipleGathering.ts): your disciples against the old sects'. */
+function Gathering() {
+  const game = useGame();
+  const s = game.state;
+  const [results, setResults] = useState<GatheringResult[] | null>(null);
+  if (!s.lineage.disciples.length) return null;
+  const blocked = gatheringBlocker(s);
+  const name = (uid: number) => s.lineage.disciples.find((d) => d.uid === uid)?.name ?? 'Your disciple';
+  return (
+    <section className="panel col">
+      <h3>The Gathering of Young Talents</h3>
+      <span className="muted text-sm">
+        Once a month the six old sects send their most promising disciples to test each other, and a master may send theirs. Each of yours fights up to{' '}
+        {GATHERING_BOUTS} young talents of their own realm. Every win brings them on and closer to you; a disciple who wins all three makes the elders ask
+        whose they are.
+      </span>
+      <div className="kv">
+        {s.lineage.disciples.map((d) => (
+          <Fragment key={d.uid}>
+            <span>{d.name}</span>
+            <span className="muted">{Math.round(gatheringChance(d) * 100)}% a bout</span>
+          </Fragment>
+        ))}
+      </div>
+      {blocked ? (
+        <span className="muted text-sm">{blocked}</span>
+      ) : (
+        <button className="small" style={{ alignSelf: 'flex-start' }} onClick={() => setResults(game.sendToGathering())}>
+          Send them
+        </button>
+      )}
+      {results && (
+        <div className="col stack-1" aria-live="polite">
+          {results.map((r) => (
+            <span key={r.uid} className="text-sm">
+              {name(r.uid)}: {r.bouts.map((b) => `${b.won ? 'beat' : 'lost to'} a disciple of the ${b.sect}`).join(', then ')}.
+              {r.stones > 0 && <span className="gold"> {fmt(r.stones)} spirit stones in gifts.</span>}
+            </span>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 function Closeness({ d, onMessage }: { d: PersonalDiscipleState; onMessage: (m: string) => void }) {
   const game = useGame();
   const s = game.state;

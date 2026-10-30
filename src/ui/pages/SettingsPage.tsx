@@ -20,7 +20,8 @@ import { UNLOCKS } from '../../data/unlocks';
 import { DETAIL_OPTIONS } from '../../data/detail';
 import { ACCENTS, THEMES } from '../../data/themes';
 import { markUpdatesRead, updateUnread, UPDATES } from '../updatesSeen';
-import { updateSettings, useSettings } from '../../platform/settings';
+import { CUE_SOUNDS, updateSettings, useSettings, type CueSound } from '../../platform/settings';
+import { SOUND_CUES } from '../fx/soundCues';
 
 function AccountSection() {
   const snap = useSession();
@@ -196,6 +197,7 @@ function AudioSection() {
       <div className="faint text-xs">Saved on this device. Sound starts after your first tap or click.</div>
       <DeviceSettingsFields />
       <NotifyField />
+      <SoundsField />
       <StatsField />
       <div className="row wrap">
         <button className="small" onClick={() => playSfx('levelUp')}>Test sound</button>
@@ -204,6 +206,66 @@ function AudioSection() {
         </button>
       </div>
     </section>
+  );
+}
+
+const SOUND_NAMES: Record<CueSound, string> = {
+  gong: 'Gong',
+  chime: 'Chime',
+  levelUp: 'Rising notes',
+  success: 'Bright note',
+  danger: 'Low warning',
+  thunder: 'Thunder',
+  none: 'Silent',
+};
+
+/** A sound of your own for each kind of event in the Chronicle (a player's ask). */
+function SoundsField() {
+  const { sounds } = useSettings();
+  return (
+    <details>
+      <summary className="muted text-sm" style={{ cursor: 'pointer' }}>
+        Sounds for each kind of event
+      </summary>
+      <div className="col stack-1" style={{ marginTop: 6 }}>
+        {SOUND_CUES.map((c) => {
+          const pick = sounds[c.id] ?? c.sound;
+          return (
+            <label key={c.id} className="spread wrap">
+              <span>{c.label}</span>
+              <span className="row">
+                <select
+                  aria-label={`Sound for ${c.label.toLowerCase()}`}
+                  value={pick}
+                  onChange={(e) => {
+                    const v = e.target.value as CueSound;
+                    const next = { ...sounds, [c.id]: v };
+                    if (v === c.sound) delete next[c.id];
+                    updateSettings({ sounds: next });
+                    if (v !== 'none') playSfx(v);
+                  }}
+                >
+                  {CUE_SOUNDS.map((x) => (
+                    <option key={x} value={x}>
+                      {SOUND_NAMES[x]}
+                      {x === c.sound ? ' (its own)' : ''}
+                    </option>
+                  ))}
+                </select>
+                <button type="button" className="small" aria-label={`Play the sound for ${c.label.toLowerCase()}`} disabled={pick === 'none'} onClick={() => pick !== 'none' && playSfx(pick)}>
+                  ▶
+                </button>
+              </span>
+            </label>
+          );
+        })}
+        {Object.keys(sounds).length > 0 && (
+          <button type="button" className="small" style={{ alignSelf: 'flex-start' }} onClick={() => updateSettings({ sounds: {} })}>
+            Every kind its own sound again
+          </button>
+        )}
+      </div>
+    </details>
   );
 }
 

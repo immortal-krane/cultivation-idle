@@ -13,7 +13,9 @@ import { puppetModifierSources } from './systems/puppets';
 import { acquiredModifierSources } from './systems/physique';
 import { rootModifierSources } from './systems/character';
 import { worldSource } from '../data/story';
-import { refinementMult } from './systems/refinement';
+import { titleBonus, titleName, wornTitleId } from '../data/titles';
+import { gearModifiers, isNatal } from './systems/natal';
+import { curseSources } from './systems/curse';
 import { sectModifierSource } from './systems/sect';
 import { ITEMS } from '../data/items';
 import { MANUALS } from '../data/manuals';
@@ -41,7 +43,7 @@ export interface ModifierSource {
 }
 
 const KEYS: ModifierKey[] = [
-  'cultivationPct', 'cultivationMorePct', 'skillXpPct', 'skillSpeedPct', 'gatherYieldPct', 'preserveChancePct', 'breakthroughChance',
+  'cultivationPct', 'cultivationMorePct', 'attackMorePct', 'maxHpMorePct', 'skillXpPct', 'skillSpeedPct', 'gatherYieldPct', 'preserveChancePct', 'breakthroughChance',
   'maxHpFlat', 'maxHpPct', 'attackFlat', 'attackPct', 'physiqueFlat', 'qiShieldFlat', 'soulDefenseFlat',
   'accuracyFlat', 'evasionFlat', 'critChancePct', 'attackSpeedPct', 'maxQiFlat', 'qiRegenFlat', 'hpRegenFlat',
   'lifestealPct', 'pathXpPct', 'swordIntentGainPct', 'bloodQiGainPct', 'toxicityThreshold', 'lootChancePct',
@@ -85,6 +87,14 @@ export function collectSources(state: GameState): ModifierSource[] {
 
   // The spirit root's gifts: one per element, thinner the more there are (data/roots.ts).
   sources.push(...rootModifierSources(state));
+
+  // A curse from above (systems/curse.ts): what it takes.
+  sources.push(...curseSources(state));
+
+  // The title you wear (data/titles.ts): a little of the deed that earned it.
+  const titleId = wornTitleId(state);
+  const titleMod = titleId ? titleBonus(titleId) : null;
+  if (titleId && titleMod) sources.push({ source: `Title: the ${titleName(titleId, p.gender)}`, modifiers: [titleMod] });
 
   // A life born after the story's end (data/story.ts, worldSource).
   const world = worldSource(state.story?.world ?? null);
@@ -150,10 +160,10 @@ export function collectSources(state: GameState): ModifierSource[] {
     const equip = itemId ? ITEMS[itemId]?.equip : undefined;
     if (!itemId || !equip) continue;
     const level = state.refinement[slot] ?? 0;
-    const mult = refinementMult(state, slot);
+    const name = level ? `${ITEMS[itemId].name} +${level}` : ITEMS[itemId].name;
     sources.push({
-      source: level ? `${ITEMS[itemId].name} +${level}` : ITEMS[itemId].name,
-      modifiers: equip.modifiers.map((m) => ({ key: m.key, value: m.value * mult })),
+      source: isNatal(state, itemId) ? `${name}, your natal treasure` : name,
+      modifiers: gearModifiers(state, slot, itemId),
     });
   }
   sources.push(...setModifierSources(state));

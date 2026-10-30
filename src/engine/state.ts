@@ -1,3 +1,4 @@
+import type { CurseId } from '../data/curses';
 import type { Furnishing, RoomKey } from '../data/abodeRooms';
 import type { FireMode } from '../data/crafting';
 import type { OriginId } from '../data/story';
@@ -18,7 +19,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 69;
+export const SAVE_VERSION = 70;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -295,6 +296,12 @@ export interface RivalState {
   purseDay: number;
   /** Broken in a life-and-death duel: they will not fight anyone until this day. */
   brokenUntilDay: number;
+  /**
+   * How close behind you they had come (progress, in realms) at `chaseAt` (world seconds): a rival
+   * left behind closes the gap at a pace (systems/rivals.ts, CHASE_REALMS_PER_DAY). -1: not yet.
+   */
+  chase: number;
+  chaseAt: number;
 }
 
 export interface EnemyEffects {
@@ -722,6 +729,9 @@ export interface OwnSectState {
   gateOpen: boolean;
   /** The last in-game day a banquet was held for the sect, or -1 (XjoeCZ). */
   banquetDay: number;
+  /** The last in-game day the sect's own tournament was held, or -1, and how many it has held (Dekar Light). */
+  tournamentDay: number;
+  tournaments: number;
   /** The in-game day the sect was disbanded, or -1: a season must pass before founding again (El). */
   disbandedDay: number;
   disciples: DiscipleState[];
@@ -873,6 +883,8 @@ export interface LineageState {
   task: MasterTask | null;
   /** Masters whose trial you passed: half of what each gave you is yours for this life. */
   lessons: string[];
+  /** The in-game day your disciples last went to the Gathering of Young Talents, or -1. */
+  gatheringDay: number;
 }
 
 /** A task your master set (data/lineage.ts, MASTER_TASK_LINES). */
@@ -893,6 +905,11 @@ export interface CastState {
   realms: Record<string, number>;
   /** The last in-game day they were looked at. */
   day: number;
+  /** What each has done with their own life (data/deeds.ts), newest last, and their feats counted. */
+  deeds: Record<string, { day: number; text: string; feat: boolean }[]>;
+  feats: Record<string, number>;
+  /** The in-game day each will next do something. */
+  nextDeed: Record<string, number>;
 }
 
 export interface GuInstance {
@@ -1003,6 +1020,12 @@ export interface SteleState {
   /** The last month (in-game days / 30) a purse was paid for your place, and the last day checked. */
   purseMonth: number;
   checkedDay: number;
+  /** The next round's bouts between rivals, drawn a round ahead so they can be bet on. */
+  card: [string, string][];
+  /** Your stake on one of them: who fights, who you backed, how much, and their odds when you did. */
+  bet: { a: string; b: string; on: string; stones: number; odds: number } | null;
+  /** The week (data/sectWar.ts, weekIndex) you last fought the Open Tournament, or -1. */
+  openWeek: number;
 }
 
 /** Your name on the Upper Slab (data/upperSlab.ts, systems/upperSlab.ts). */
@@ -1115,6 +1138,16 @@ export interface GameState {
   physique: PhysiqueState;
   crafting: CraftingState;
   refinement: Record<EquipSlot, number>;
+  /** Your natal treasure (systems/natal.ts): the piece bound to you, and the realm it is tempered to. */
+  natal: { itemId: string | null; realm: number };
+  /**
+   * A curse from above (data/curses.ts, systems/curse.ts): which, the day it came, the step of the
+   * quest to lift it (0 hunt, 1 offer cores, 2 face the caster), the kills when the hunt began, and
+   * the day you last faced the caster.
+   */
+  curse: { id: CurseId; since: number; step: number; base: number; tryDay: number } | null;
+  /** The in-game month last rolled for one, or -1. */
+  curseMonth: number;
   talismanBelt: (string | null)[];
   /** Casts per technique, driving mastery tiers. */
   techniqueMastery: Record<string, number>;
@@ -1307,13 +1340,16 @@ export function createInitialState(seed: number, now: number): GameState {
     goals: [],
     opportunities: { inbox: [], nextUid: 1, record: {}, pending: [] },
     sect: { id: null, rank: 0, contribution: 0, totalContribution: 0, left: [], missions: [], nextMissionUid: 1, nextPostAt: 0, stipendMonth: 0, tournamentDate: '', innerWeek: -1, elderMonth: -1, pavilionFloor: 1 },
-    rivals: Object.fromEntries(RIVALS.map((r) => [r.id, { relation: 0, wins: 0, losses: 0, setback: 0, lastDuelDay: -1, purse: -1, purseDay: 0, brokenUntilDay: -1 }])),
+    rivals: Object.fromEntries(RIVALS.map((r) => [r.id, { relation: 0, wins: 0, losses: 0, setback: 0, lastDuelDay: -1, purse: -1, purseDay: 0, brokenUntilDay: -1, chase: 0, chaseAt: -1 }])),
     secretRealms: { entered: {}, run: null, bestFloor: {}, clears: {} },
     worldBoss: { bossId: null, hp: 0, maxHp: 0, spawnedAt: 0, lastWorldTick: 0, playerDamage: 0, attemptsDate: '', attempts: 0, slainAt: null, claimed: true, kills: 0 },
     sectWar: { week: -1, weekMerit: 0, date: '', battles: 0, wins: 0, totalMerit: 0, bestRealm: -1 },
     physique: { learned: [], bodies: [], focus: null, fused: null, fusedGrade: 3, next: null, ascent: { target: null, progress: 0, history: [] }, autoEat: { itemId: null, thresholdPct: 50 } },
     crafting: { furnace: null, hammer: null, flame: null, fireMode: 'steady', qualityCap: {} },
     refinement: { weapon: 0, robe: 0, treasure: 0 },
+    natal: { itemId: null, realm: 0 },
+    curse: null,
+    curseMonth: -1,
     talismanBelt: [null, null, null],
     techniqueMastery: {},
     dungeonRecords: {},
@@ -1337,9 +1373,9 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     sense: { tempered: 0, temperCount: 0 },
     resistance: { byPill: {}, lastDecayDay: -1, purges: 0 },
-    stele: { lastChallengeDay: -1, pending: null, answered: 0, refused: 0, bestRank: 99, order: [], firstSince: -1, purseMonth: -1, checkedDay: -1 },
+    stele: { lastChallengeDay: -1, pending: null, answered: 0, refused: 0, bestRank: 99, order: [], firstSince: -1, purseMonth: -1, checkedDay: -1, card: [], bet: null, openWeek: -1 },
     upperSlab: { openedAt: -1, anchor: 5, place: 30, best: 99, day: -1, fought: [], defendDay: -1, purseMonth: -1, wins: 0, losses: 0 },
-    cast: { realms: {}, day: -1 },
+    cast: { realms: {}, day: -1, deeds: {}, feats: {}, nextDeed: {} },
     heartDemon: { trials: 0, failures: 0, seen: true, lastReport: null },
     gu: { held: [], nextUid: 1, lastFedDay: -1, refined: 0, starved: 0, warnedDay: -1 },
     map: { regionId: HOME_REGION, travellingTo: null, arrivesOnDay: -1, visited: [HOME_REGION], journeys: 0, ambushed: 0, ambushesAvoided: 0 },
@@ -1366,6 +1402,7 @@ export function createInitialState(seed: number, now: number): GameState {
       taskDay: -1,
       task: null,
       lessons: [],
+      gatheringDay: -1,
     },
     seclusion: { termId: null, startedDay: -1, startedAt: 0, missed: [], lastTickDay: -1, pendingReport: null, focus: 'insight', daoId: null, repeat: false, momentDays: [], moment: null },
     auction: {
@@ -1390,6 +1427,8 @@ export function createInitialState(seed: number, now: number): GameState {
       grounds: 0,
       gateOpen: true,
       banquetDay: -1,
+      tournamentDay: -1,
+      tournaments: 0,
       disbandedDay: -1,
       disciples: [],
       nextDiscipleUid: 1,

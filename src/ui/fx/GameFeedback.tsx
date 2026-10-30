@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { playSfx, type SfxId } from '../../audio/engine';
 import { music } from '../../audio/music';
+import { getSettings, type SoundCue } from '../../platform/settings';
+import { cueSound } from './soundCues';
 import { MONSTERS } from '../../data/combat';
 import { realmStageName } from '../../data/realms';
 import type { LogEntry } from '../../engine/state';
@@ -14,46 +16,49 @@ interface Feedback {
   sfx: SfxId | null;
   fx: FxEvent | null;
   priority: number;
+  /** Which kind of event, for the sound the player chose for it (Settings, Sounds). */
+  cue?: SoundCue;
 }
 
 const NONE: Feedback = { sfx: null, fx: null, priority: 0 };
+
 
 function classify(entry: LogEntry, realmLabel: string): Feedback {
   const t = entry.text;
   switch (entry.kind) {
     case 'realm':
       if (t.includes('Achievement unlocked')) {
-        return { sfx: 'levelUp', priority: 4, fx: { type: 'toast', icon: '🏅', title: 'Achievement', text: t.replace(/^🏅 Achievement unlocked: /, ''), tone: 'gold' } };
+        return { cue: 'achievement', sfx: 'levelUp', priority: 4, fx: { type: 'toast', icon: '🏅', title: 'Achievement', text: t.replace(/^🏅 Achievement unlocked: /, ''), tone: 'gold' } };
       }
       if (t.includes('you break through to')) {
-        return { sfx: 'gong', priority: 5, fx: { type: 'breakthrough', title: realmLabel, subtitle: 'Heaven and earth tremble' } };
+        return { cue: 'breakthrough', sfx: 'gong', priority: 5, fx: { type: 'breakthrough', title: realmLabel, subtitle: 'Heaven and earth tremble' } };
       }
       if (t.startsWith('You break through! The Dao')) {
-        return { sfx: 'levelUp', priority: 4, fx: { type: 'burst', icon: '☯️', title: 'Dao Breakthrough', subtitle: t.replace('You break through! ', '').replace(/\.$/, ''), tone: 'violet' } };
+        return { cue: 'insight', sfx: 'levelUp', priority: 4, fx: { type: 'burst', icon: '☯️', title: 'Dao Breakthrough', subtitle: t.replace('You break through! ', '').replace(/\.$/, ''), tone: 'violet' } };
       }
       // One of the eight great gates, forced open. Rare, permanent, and worth stopping for.
       const gate = t.match(/^The (.+) bursts open!/);
-      if (gate) return { sfx: 'gong', priority: 4, fx: { type: 'burst', icon: '◆', title: 'Gate Opened', subtitle: gate[1], tone: 'gold' } };
+      if (gate) return { cue: 'insight', sfx: 'gong', priority: 4, fx: { type: 'burst', icon: '◆', title: 'Gate Opened', subtitle: gate[1], tone: 'gold' } };
       if (t.includes('passes away') || t.includes('wheel of reincarnation')) return { sfx: 'gong', priority: 5, fx: null };
       if (t.startsWith('Dark clouds gather')) return NONE; // The tribulation modal handles its own thunder.
       if (t.startsWith('Your base holds firm')) {
-        return { sfx: 'success', priority: 3, fx: { type: 'burst', icon: '⬆️', title: realmLabel, subtitle: 'A new stage', tone: 'jade' } };
+        return { cue: 'stage', sfx: 'success', priority: 3, fx: { type: 'burst', icon: '⬆️', title: realmLabel, subtitle: 'A new stage', tone: 'jade' } };
       }
-      return { sfx: 'success', priority: 2, fx: null };
+      return { cue: 'progress', sfx: 'success', priority: 2, fx: null };
     case 'success': {
       const point = t.match(/^Qi bursts through (.+?) \(/);
-      if (point) return { sfx: 'chime', priority: 3, fx: { type: 'burst', icon: '✦', title: 'Acupoint Opened', subtitle: point[1], tone: 'jade' } };
+      if (point) return { cue: 'level', sfx: 'chime', priority: 3, fx: { type: 'burst', icon: '✦', title: 'Acupoint Opened', subtitle: point[1], tone: 'jade' } };
       const level = t.match(/^(.+) reached level (\d+)\.$/);
-      if (level) return { sfx: 'levelUp', priority: 3, fx: { type: 'toast', icon: '✨', title: `${level[1]} ${level[2]}`, tone: 'gold' } };
-      return { sfx: 'success', priority: 1, fx: null };
+      if (level) return { cue: 'level', sfx: 'levelUp', priority: 3, fx: { type: 'toast', icon: '✨', title: `${level[1]} ${level[2]}`, tone: 'gold' } };
+      return { cue: 'progress', sfx: 'success', priority: 1, fx: null };
     }
     case 'loot': {
       const clear = t.match(/^First clear of the (.+?)!/);
-      if (clear) return { sfx: 'gong', priority: 4, fx: { type: 'burst', icon: '🏯', title: 'First Clear', subtitle: clear[1], tone: 'gold' } };
-      return { sfx: 'chime', priority: 2, fx: { type: 'toast', icon: '💎', title: 'Rare find', text: t, tone: 'gold' } };
+      if (clear) return { cue: 'find', sfx: 'gong', priority: 4, fx: { type: 'burst', icon: '🏯', title: 'First Clear', subtitle: clear[1], tone: 'gold' } };
+      return { cue: 'find', sfx: 'chime', priority: 2, fx: { type: 'toast', icon: '💎', title: 'Rare find', text: t, tone: 'gold' } };
     }
     case 'danger':
-      return { sfx: 'danger', priority: 3, fx: null };
+      return { cue: 'danger', sfx: 'danger', priority: 3, fx: null };
     default:
       return NONE;
   }
@@ -158,12 +163,14 @@ export function GameFeedback() {
     if (!cues.length) return;
     if (entries.length > BURST) {
       const top = cues.reduce((a, b) => (b.priority > a.priority ? b : a));
-      if (top.sfx) playSfx(top.sfx);
+      const sound = cueSound(top.cue, top.sfx, getSettings().sounds);
+      if (sound) playSfx(sound);
       if (top.fx?.type === 'breakthrough') emitFx(top.fx);
       return;
     }
     for (const c of cues) {
-      if (c.sfx) playSfx(c.sfx);
+      const sound = cueSound(c.cue, c.sfx, getSettings().sounds);
+      if (sound) playSfx(sound);
       if (c.fx) emitFx(c.fx);
     }
   });

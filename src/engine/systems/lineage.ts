@@ -1,3 +1,4 @@
+import { pupilsHeld } from './curse';
 import { ALL_DAO_ORDER, daoOpen, DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
 import { favourAtOnce } from './favours';
 import { ITEMS } from '../../data/items';
@@ -374,7 +375,8 @@ export function lineageSources(state: GameState): { source: string; modifiers: M
   if (master) out.push({ source: `Student of ${master.name}`, modifiers: master.modifiers });
 
   const disciples = state.lineage.disciples;
-  if (disciples.length) {
+  // Held away by a curse (systems/curse.ts, Stolen Pupil): the lineage gives nothing until they are home.
+  if (disciples.length && !pupilsHeld(state)) {
     // An heir's progress counts half again: they carry your Dao, not just your lessons.
     const heir = DISCIPLE_TIERS.length - 1;
     const totalRealms = Math.round(disciples.reduce((sum, d) => sum + d.realm * (discipleTier(d) >= heir ? 1.5 : 1), 0));
@@ -471,7 +473,7 @@ export function setAtSide(ctx: GameContext, uid: number | null): boolean {
  */
 export function discipleAllyPower(state: GameState): number {
   const d = discipleAtSide(state);
-  if (!d) return 0;
+  if (!d || pupilsHeld(state)) return 0;
   const gap = Math.min(1, (d.realm + 1) / (state.player.realm + 1));
   return discipleAllyBase(discipleTier(d)) * gap;
 }

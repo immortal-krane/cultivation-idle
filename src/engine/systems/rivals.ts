@@ -3,7 +3,7 @@ import { MANUALS } from '../../data/manuals';
 import { geniusEdge } from '../../data/cast';
 import { PACE_REF_MULT, PACE_REF_ROOT, REALMS, stageRequirement } from '../../data/realms';
 import { DEPTH_PER_ROOT_PCT, giftShare, ROOT_COUNT, rootPace } from '../../data/roots';
-import { DAY_REAL_SEC } from '../../data/time';
+import { DAY_REAL_SEC, YEAR_REAL_SEC } from '../../data/time';
 import { RIVAL_BY_ID, RIVAL_EDGE, RIVAL_GEAR_MULT, RIVAL_HEAD_START_DAYS, RIVAL_VARIANCE, rivalLag, RIVALS, type RivalDef } from '../../data/rivals';
 import type { BaseElement, DamageType, RootGrade } from '../../data/types';
 import { chance, nextFloat, randRange, type RngState } from '../rng';
@@ -94,8 +94,35 @@ export function playerProgress(state: GameState): number {
 export function rivalProgress(state: GameState, rival: RivalDef): number {
   const setback = state.rivals[rival.id]?.setback ?? 0;
   const own = npcProgress(state, rival.id, rival.talent, rival.root, setback);
-  const behind = playerProgress(state) - rivalLag(rival.talent) - Math.min(0.5, setback) * 2;
-  return Math.max(own, Math.min(MAX_RIVAL_REALM + 0.999, behind));
+  return Math.max(own, Math.min(MAX_RIVAL_REALM + 0.999, chaseFloor(state, rival)));
+}
+
+/**
+ * How fast (realms a real day) a rival left behind closes the gap. Kept close behind you at once,
+ * they kept pace with a cultivator who climbed three realms in two days, and every ten days one of
+ * them came to the stele: there was never a quiet day to mine or explore (Mostnongenericname).
+ * Climb faster than this and you pull clear; rest, and they are back on your heels in a few days.
+ */
+export const CHASE_REALMS_PER_DAY = 0.5;
+
+/** Where a rival stands behind you: their place behind you (rivalLag), or as near it as their chase has come. */
+function chaseFloor(state: GameState, rival: RivalDef): number {
+  const r = state.rivals[rival.id];
+  const target = playerProgress(state) - rivalLag(rival.talent) - Math.min(0.5, r?.setback ?? 0) * 2;
+  if (!r || r.chaseAt < 0) return target;
+  return Math.min(target, r.chase + (CHASE_REALMS_PER_DAY * Math.max(0, state.time.worldSec - r.chaseAt)) / YEAR_REAL_SEC);
+}
+
+/** Keeps each rival's chase where it has come to, so a gap you open stays open while they close it. */
+export function tickRivalChase(ctx: GameContext): void {
+  const s = ctx.state;
+  if (!s.created) return;
+  for (const rival of RIVALS) {
+    const r = s.rivals[rival.id];
+    if (!r) continue;
+    r.chase = chaseFloor(s, rival);
+    r.chaseAt = s.time.worldSec;
+  }
 }
 
 /** Realm and stage at a progress value. */

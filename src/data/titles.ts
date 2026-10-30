@@ -1,4 +1,5 @@
 import type { GameState } from '../engine/state';
+import type { Modifier, ModifierKey } from './types';
 import { ACHIEVEMENTS, type AchievementDef } from './achievements';
 
 /**
@@ -8,7 +9,8 @@ import { ACHIEVEMENTS, type AchievementDef } from './achievements';
  * name there, in a fight and on the Martial Stage's slab, and people in the towns you walk through
  * sometimes know you by it (world3d/talk.ts).
  *
- * A title is honour only: it changes no number. Worn for what it says about you.
+ * A title worn carries a little of the deed that earned it (El's ask): one bonus that fits the deed,
+ * sized by how rare the title is (titleBonus). Only the one you wear counts.
  */
 
 export interface TitleDef {
@@ -62,4 +64,35 @@ export function titleTier(id: string): TitleTier {
 export function wornTitleId(state: GameState): string | null {
   const id = state.player.title;
   return id && titleEarned(state, id) ? id : null;
+}
+
+/** What each title's deed gives the one who wears it. */
+const TITLE_KEY: Record<string, ModifierKey> = {
+  realmDaoAncestor: 'cultivationPct', flawlessCore: 'cultivationPct', fourGates: 'acupointChancePct',
+  tribulation: 'tribulationResistPct', lightningBody: 'tribulationResistPct', boltsInPerson: 'tribulationResistPct',
+  stillHeart: 'heartDemonResist', bodyTranscendent: 'maxHpPct', heartDemons: 'heartDemonResist',
+  daoMaster: 'insightPct', manyDaos: 'insightPct',
+  kills10k: 'attackPct', aboveRealm: 'attackPct', dungeon50: 'lootChancePct', worldBossGold: 'attackPct',
+  tournament: 'attackPct', elderChampion: 'attackPct', duels50: 'accuracyPct', secretRealmClear: 'lootChancePct',
+  inheritance: 'insightPct', hunter: 'lootChancePct', hunter250: 'attackPct', regicide: 'attackPct',
+  firstName: 'maxHpPct', firstNameHeld: 'physiquePct', upperTen: 'attackPct', upperFirst: 'attackPct', everyThrone: 'attackPct',
+  skill50: 'skillXpPct', totalLevels: 'skillXpPct', perfection: 'skillSpeedPct', beyondPeak: 'skillXpPct',
+  sovereignBeast: 'lootChancePct', puppets1k: 'skillSpeedPct', stargazer: 'luckFlat', eternalVow: 'hpRegenPct',
+  sectFounded: 'luckFlat', fullHall: 'skillXpPct', allHalls: 'skillXpPct', dominantSect: 'attackPct',
+  raidersCut: 'physiquePct', warWon: 'attackPct', graduates: 'insightPct', grandElder: 'insightPct',
+  opportunities50: 'opportunityChancePct', righteous: 'heartDemonResist', demonic: 'attackPct',
+  wayfarer: 'gatherYieldPct', everyRoad: 'gatherYieldPct', nothingHidden: 'lootChancePct',
+  samsara: 'cultivationPct', codex250: 'insightPct', achievements60: 'luckFlat',
+};
+
+/** Its size by rarity: a share for most, a few points of luck for luck. */
+const TITLE_SIZE: Record<TitleTier, number> = { plain: 3, jade: 5, violet: 8, gold: 12 };
+const LUCK_SIZE: Record<TitleTier, number> = { plain: 1, jade: 2, violet: 3, gold: 5 };
+
+/** The bonus a title gives while worn. */
+export function titleBonus(id: string): Modifier | null {
+  const key = TITLE_KEY[id];
+  if (!key || !TITLE_BY_ID[id]) return null;
+  const tier = titleTier(id);
+  return { key, value: key === 'luckFlat' ? LUCK_SIZE[tier] : TITLE_SIZE[tier] };
 }

@@ -42,6 +42,38 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 69 -> 70: a rival left behind closes the gap at a pace, instead of at once.
+  69: (raw) => {
+    for (const r of Object.values((raw.rivals ?? {}) as Record<string, { chase?: number; chaseAt?: number }>)) {
+      r.chase ??= 0;
+      r.chaseAt ??= -1;
+    }
+    // And the stele's round is drawn ahead, to be bet on.
+    if (raw.stele) {
+      raw.stele.card ??= [];
+      raw.stele.bet ??= null;
+      raw.stele.openWeek ??= -1;
+    }
+    // Lives of their own for the people you know (El).
+    if (raw.cast) {
+      raw.cast.deeds ??= {};
+      raw.cast.feats ??= {};
+      raw.cast.nextDeed ??= {};
+    }
+    // Trouble from a higher realm (El).
+    raw.curse ??= null;
+    raw.curseMonth ??= -1;
+    // A natal treasure that grows with you (El).
+    raw.natal ??= { itemId: null, realm: 0 };
+    // The Gathering of Young Talents, for your own disciples.
+    if (raw.lineage) raw.lineage.gatheringDay ??= -1;
+    // Your own sect's tournament (Dekar Light).
+    if (raw.ownSect) {
+      raw.ownSect.tournamentDay ??= -1;
+      raw.ownSect.tournaments ??= 0;
+    }
+    return raw;
+  },
   // 68 -> 69: the story can be put aside for later.
   68: (raw) => {
     if (raw.story) raw.story.aside ??= false;

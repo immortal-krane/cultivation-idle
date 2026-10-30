@@ -128,7 +128,7 @@ export function discipleSays(state: GameState, d: DiscipleState): { first: strin
 // ── A day of sect life ───────────────────────────────────────────────
 
 /** Moves a disciple along their realm, breaking through as they go. */
-function advance(ctx: GameContext, d: DiscipleState, amount: number, day: number): void {
+export function advanceDisciple(ctx: GameContext, d: DiscipleState, amount: number, day: number): void {
   d.progress += amount;
   const ceiling = discipleRealmCap(ctx.state.ownSect.grounds ?? 0, ctx.state.player.realm);
   while (d.progress >= 1 && d.realm < ceiling) {
@@ -146,7 +146,7 @@ export function breakThrough(ctx: GameContext, d: DiscipleState, day: number): v
   sectLog(ctx, `${d.name} breaks through to ${realm}.`);
 }
 
-function changeLoyalty(d: DiscipleState, base: number): number {
+export function changeDiscipleLoyalty(d: DiscipleState, base: number): number {
   const by = Math.round(base * (traitOf(d).feeling ?? 1));
   d.loyalty = Math.max(0, Math.min(100, d.loyalty + by));
   return by;
@@ -183,7 +183,7 @@ export function lifeDay(ctx: GameContext, day: number): void {
   if (r && (day >= r.expiresDay || !sect.disciples.some((d) => d.uid === r.uid) || (r.other !== null && !sect.disciples.some((d) => d.uid === r.other)))) {
     const asker = sect.disciples.find((d) => d.uid === r.uid);
     if (asker && day >= r.expiresDay) {
-      changeLoyalty(asker, ANSWER_LOYALTY.ignored);
+      changeDiscipleLoyalty(asker, ANSWER_LOYALTY.ignored);
       noteMoment(asker, day, MOMENTS.ignored);
     }
     sect.request = null;
@@ -205,7 +205,7 @@ function comeBack(ctx: GameContext, d: DiscipleState, day: number): void {
   d.away = null;
   if (away.kind !== 'leave') addStat(s, 'errandsDone');
   if (away.kind === 'leave') {
-    changeLoyalty(d, ANSWER_LOYALTY.leave);
+    changeDiscipleLoyalty(d, ANSWER_LOYALTY.leave);
     s.ownSect.pending.stones += 200 * (d.realm + 1);
     noteMoment(d, day, MOMENTS.home);
     sectLog(ctx, `${d.name} is back from home, with ${(200 * (d.realm + 1)).toLocaleString()} spirit stones' worth of thanks.`);
@@ -379,38 +379,38 @@ export function answerRequest(ctx: GameContext, choice: number): string | null {
         take();
         d.progress = 0;
         breakThrough(ctx, d, day);
-        changeLoyalty(d, ANSWER_LOYALTY.gave);
+        changeDiscipleLoyalty(d, ANSWER_LOYALTY.gave);
         said = `${d.name} takes it with both hands, and breaks through to ${REALMS[d.realm]?.name}.`;
       } else {
-        changeLoyalty(d, ANSWER_LOYALTY.refused);
-        advance(ctx, d, 0.1, day);
+        changeDiscipleLoyalty(d, ANSWER_LOYALTY.refused);
+        advanceDisciple(ctx, d, 0.1, day);
         said = `${d.name} bows and goes back to the long way round.`;
       }
       break;
     case 'cores':
       if (choice === 0) {
         take();
-        changeLoyalty(d, ANSWER_LOYALTY.cores);
-        advance(ctx, d, CORES_PROGRESS, day);
+        changeDiscipleLoyalty(d, ANSWER_LOYALTY.cores);
+        advanceDisciple(ctx, d, CORES_PROGRESS, day);
         said = `${d.name} thanks you, and is better for it.`;
       } else {
-        changeLoyalty(d, ANSWER_LOYALTY.refused);
+        changeDiscipleLoyalty(d, ANSWER_LOYALTY.refused);
         said = `${d.name} says it does not matter. It did, a little.`;
       }
       break;
     case 'quarrel': {
       const o = s.ownSect.disciples.find((x) => x.uid === r.other)!;
       if (choice === 2) {
-        changeLoyalty(d, ANSWER_LOYALTY.spar);
-        changeLoyalty(o, ANSWER_LOYALTY.spar);
-        advance(ctx, d, 0.1, day);
-        advance(ctx, o, 0.1, day);
+        changeDiscipleLoyalty(d, ANSWER_LOYALTY.spar);
+        changeDiscipleLoyalty(o, ANSWER_LOYALTY.spar);
+        advanceDisciple(ctx, d, 0.1, day);
+        advanceDisciple(ctx, o, 0.1, day);
         if (!d.bond && !o.bond) bond(ctx, d, o, 'rival', day);
         said = `${d.name} and ${o.name} settle it in the yard, and both of them come out of it better.`;
       } else {
         const [right, wrong] = choice === 0 ? [d, o] : [o, d];
-        changeLoyalty(right, ANSWER_LOYALTY.sided);
-        changeLoyalty(wrong, ANSWER_LOYALTY.against);
+        changeDiscipleLoyalty(right, ANSWER_LOYALTY.sided);
+        changeDiscipleLoyalty(wrong, ANSWER_LOYALTY.against);
         said = `${right.name} is pleased. ${wrong.name} is not, and will be thinking about it.`;
       }
       break;
@@ -420,7 +420,7 @@ export function answerRequest(ctx: GameContext, choice: number): string | null {
         d.away = { kind: 'leave', regionId: null, untilDay: day + LEAVE_DAYS };
         said = `${d.name} sets off down the mountain at once. Back in ${LEAVE_DAYS} days.`;
       } else {
-        changeLoyalty(d, ANSWER_LOYALTY.kept);
+        changeDiscipleLoyalty(d, ANSWER_LOYALTY.kept);
         said = `${d.name} stays. ${d.name} is not happy about it.`;
       }
       break;

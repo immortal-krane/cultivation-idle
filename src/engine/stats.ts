@@ -36,12 +36,13 @@ export function playerStats(state: GameState, mods: ModifierTotals): CombatStats
   // realms after it was earned (the Daos' percentages, Zyrteq's ask for the Dao of Earth).
   const pct = (n: number) => 1 + n / 100;
   const maxQi = (base.maxQi * sm + mods.maxQiFlat) * pct(mods.maxQiPct);
-  const maxHp = Math.round((base.hp * sm + mods.maxHpFlat) * pct(mods.maxHpPct));
+  // Blood Burning (data/lifespan.ts) multiplies on its own, as Life Fire does for qi.
+  const maxHp = Math.round((base.hp * sm + mods.maxHpFlat) * pct(mods.maxHpPct) * pct(Math.max(0, mods.maxHpMorePct)));
 
   return {
     realm: p.realm,
     maxHp,
-    attack: (base.attack * sm + mods.attackFlat) * (1 + mods.attackPct / 100),
+    attack: (base.attack * sm + mods.attackFlat) * (1 + mods.attackPct / 100) * pct(Math.max(0, mods.attackMorePct)),
     accuracy: (base.accuracy * sm + mods.accuracyFlat) * pct(mods.accuracyPct),
     evasion: (base.evasion * sm + mods.evasionFlat) * pct(mods.evasionPct),
     defense: {

@@ -2,7 +2,7 @@ import { rank } from './palette';
 import type { Gender } from './pronouns';
 import { RIVALS } from './rivals';
 import type { Alignment } from './sects';
-import type { BaseElement, ItemCategory, PathId, RootGrade } from './types';
+import type { BaseElement, ItemCategory, Modifier, PathId, RootGrade } from './types';
 
 // Dao companions. See docs/SPEC.md ("Dao Companions").
 
@@ -230,14 +230,66 @@ export const SOUL_RESONANCE_LEVEL = 6;
 export const ETERNAL_VOW_LEVEL = 10;
 export const ETERNAL_VOW_AFFINITY = 80;
 
+// The deeper perks (the Dao Companion pass, approved 2026-10-29): a step for every level of the bond,
+// so the years between Heart-Linked and the Eternal Vow are not empty.
+export const SHARED_CRAFT_LEVEL = 2;
+export const WATCHES_BACK_LEVEL = 4;
+export const OWN_GIFT_LEVEL = 5;
+export const ONE_BREATH_LEVEL = 7;
+export const BOND_SHIELD_LEVEL = 8;
+export const ONE_ROAD_LEVEL = 9;
+
 export const BOND_PERKS = [
   { level: 1, name: 'Dual Cultivation', text: 'Meditate together: faster cultivation, steadier base, calmer qi.' },
   { level: 1, name: 'Stands in the Storm', text: 'Takes part of every tribulation bolt.' },
   { level: 1, name: 'Fights Beside You', text: 'Strikes alongside you in combat and world boss assaults.' },
+  { level: SHARED_CRAFT_LEVEL, name: 'Shared Craft', text: '+5% skill XP: an extra pair of hands at every station.' },
   { level: HEART_LINKED_LEVEL, name: 'Heart-Linked', text: 'Your partner’s presence steadies you against heart demons.' },
+  { level: WATCHES_BACK_LEVEL, name: 'Watches Your Back', text: '+8% max vitality.' },
+  { level: OWN_GIFT_LEVEL, name: 'Their Own Gift', text: 'What they are best at, shared with you.' },
   { level: SOUL_RESONANCE_LEVEL, name: 'Soul Resonance', text: '+5 luck and +10% Dao insight.' },
+  { level: ONE_BREATH_LEVEL, name: 'One Breath', text: '+3% breakthrough chance.' },
+  { level: BOND_SHIELD_LEVEL, name: 'Shield of the Bond', text: '+8% tribulation resistance.' },
+  { level: ONE_ROAD_LEVEL, name: 'Two Daos, One Road', text: '+10% cultivation at all times, together or apart.' },
   { level: ETERNAL_VOW_LEVEL, name: 'Eternal Vow', text: 'Your partner will find you again in your next life.' },
 ];
+
+/** What each of the cast is best at, given to the one bound to them (Their Own Gift). */
+const OWN_GIFT: Record<string, Modifier> = {
+  yunQingxuan: { key: 'turbulenceDecayPct', value: 15 },
+  huaLian: { key: 'gatherYieldPct', value: 10 },
+  fengXiao: { key: 'attackPct', value: 8 },
+  shenYue: { key: 'opportunityChancePct', value: 10 },
+  lanRuoxi: { key: 'lootChancePct', value: 10 },
+  heiYao: { key: 'attackPct', value: 8 },
+  muChengfeng: { key: 'hpRegenPct', value: 10 },
+  anQiyue: { key: 'craftQualityFlat', value: 2 },
+  weiZhaoyan: { key: 'accuracyPct', value: 10 },
+  luoQingtian: { key: 'evasionPct', value: 10 },
+  shangYinniang: { key: 'preserveChancePct', value: 5 },
+  gengWuyou: { key: 'acupointChancePct', value: 10 },
+  baiLuoxue: { key: 'tribulationResistPct', value: 8 },
+  tuobaYe: { key: 'toxicityThreshold', value: 10 },
+  qiaoWanqing: { key: 'insightPct', value: 8 },
+  duZhanhun: { key: 'lootChancePct', value: 10 },
+};
+
+/** A rival bound to you gives what their element is good for. */
+const ELEMENT_GIFT: Record<string, Modifier> = {
+  metal: { key: 'attackPct', value: 8 },
+  wood: { key: 'hpRegenPct', value: 10 },
+  water: { key: 'insightPct', value: 8 },
+  fire: { key: 'attackPct', value: 8 },
+  earth: { key: 'physiquePct', value: 8 },
+  lightning: { key: 'accuracyPct', value: 10 },
+  ice: { key: 'tribulationResistPct', value: 8 },
+  wind: { key: 'evasionPct', value: 10 },
+};
+
+/** Their Own Gift: what this person brings to the one bound to them. */
+export function ownGift(def: Pick<CompanionDef, 'id' | 'element'>): Modifier {
+  return OWN_GIFT[def.id] ?? ELEMENT_GIFT[def.element ?? ''] ?? { key: 'cultivationPct', value: 5 };
+}
 
 /** The most of one thing you can hand over at once. Beyond this it stops reading as a gift. */
 export const MAX_GIFT_QTY = 20;

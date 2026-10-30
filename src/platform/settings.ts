@@ -44,11 +44,18 @@ export interface DeviceSettings {
   textSize: TextSize;
   /** Which notifications to send, when notifications are on (ui/useNotifyEvents.ts). */
   alerts: Partial<Record<AlertKind, boolean>>;
+  /** The sound each kind of Chronicle event makes, where the player chose one (ui/fx/GameFeedback.tsx). */
+  sounds: Partial<Record<SoundCue, CueSound>>;
 }
 
 export type LogFilter = 'all' | 'loot' | 'progress' | 'warnings';
 export type TextSize = 'small' | 'normal' | 'large' | 'larger';
 export type AlertKind = 'breakthrough' | 'seclusion' | 'defeat' | 'secretRealm' | 'queue' | 'invasion';
+/** Kinds of event that make a sound, each of which the player may give a sound of their own (a player's ask). */
+export type SoundCue = 'breakthrough' | 'stage' | 'achievement' | 'insight' | 'level' | 'find' | 'danger' | 'progress';
+/** The game's own sounds a cue may take, or none. */
+export type CueSound = 'gong' | 'chime' | 'levelUp' | 'success' | 'danger' | 'thunder' | 'none';
+export const CUE_SOUNDS: CueSound[] = ['gong', 'chime', 'levelUp', 'success', 'danger', 'thunder', 'none'];
 const LOG_FILTERS: LogFilter[] = ['all', 'loot', 'progress', 'warnings'];
 const TEXT_SIZES: TextSize[] = ['small', 'normal', 'large', 'larger'];
 
@@ -98,6 +105,7 @@ const DEFAULTS: DeviceSettings = {
   logFilter: 'all',
   textSize: 'normal',
   alerts: {},
+  sounds: {},
 };
 
 /**
@@ -123,6 +131,9 @@ export function reconcile(saved: Partial<DeviceSettings> | null): DeviceSettings
   if (!LOG_FILTERS.includes(merged.logFilter)) merged.logFilter = DEFAULTS.logFilter;
   if (!TEXT_SIZES.includes(merged.textSize)) merged.textSize = DEFAULTS.textSize;
   if (!merged.alerts || typeof merged.alerts !== 'object') merged.alerts = {};
+  if (!merged.sounds || typeof merged.sounds !== 'object') merged.sounds = {};
+  // A sound this version does not have plays its kind's own instead.
+  else merged.sounds = Object.fromEntries(Object.entries(merged.sounds).filter(([, v]) => CUE_SOUNDS.includes(v as CueSound)));
   return merged;
 }
 

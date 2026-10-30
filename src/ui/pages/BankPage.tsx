@@ -9,7 +9,8 @@ import type { EquipSetDef } from '../../data/equipSets';
 import { describeModifier } from '../format';
 import { isJunk, isLocked, junkForSale, pedlarPays } from '../../engine/systems/settlement';
 import { inSeclusion } from '../../engine/systems/seclusion';
-import { canRefine, refineChance, refinementMult } from '../../engine/systems/refinement';
+import { canRefine, refineChance } from '../../engine/systems/refinement';
+import { bindBlocker, gearModifiers, isNatal, temperBlocker, temperCost } from '../../engine/systems/natal';
 import { ConfirmButton, ModifierList, PageHeader } from '../components';
 import { fmt, pct } from '../format';
 import { useGame } from '../useGame';
@@ -92,6 +93,38 @@ const SLOTS: { id: EquipSlot; label: string }[] = [
   { id: 'robe', label: 'Robe' },
   { id: 'treasure', label: 'Treasure' },
 ];
+
+/** Your natal treasure (systems/natal.ts): bind the piece in this slot, or temper it to follow you. */
+function NatalControl({ itemId }: { itemId: string }) {
+  const game = useGame();
+  const s = game.state;
+  if (!isNatal(s, itemId)) {
+    const blocked = bindBlocker(s, itemId);
+    if (blocked) return null;
+    const other = s.natal.itemId ? ITEMS[s.natal.itemId]?.name : null;
+    return (
+      <ConfirmButton
+        className="small"
+        question={`Bind ${ITEMS[itemId].name} to your soul as your natal treasure? It will grow with you as you temper it.${other ? ` ${other} stops being your natal treasure, and what it had grown is lost.` : ''}`}
+        confirm="Bind it"
+        onConfirm={() => game.bindNatal(itemId)}
+      >
+        Bind as natal treasure
+      </ConfirmButton>
+    );
+  }
+  const blocked = temperBlocker(s);
+  const cost = temperCost(s);
+  return (
+    <div className="col" style={{ gap: 4 }}>
+      <span className="gold text-xs">Natal treasure, tempered to {realmTitle(s.natal.realm)}</span>
+      <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.temperNatal()}>
+        Temper to {realmTitle(cost.realm)} (💠 {fmt(cost.stones)}, {cost.refiningStones} Refining Stones)
+      </button>
+      {blocked && <span className="faint text-xs">{blocked}</span>}
+    </div>
+  );
+}
 
 function RefineControl({ slot }: { slot: EquipSlot }) {
   const game = useGame();
@@ -231,7 +264,8 @@ export function BankPage() {
                     {ITEMS[id].icon} {ITEMS[id].name}
                   </strong>
                   {/* With the slot's runes counted in, so the numbers are what you actually get. */}
-                  <ModifierList modifiers={ITEMS[id].equip!.modifiers.map((m) => ({ key: m.key, value: m.value * refinementMult(s, slot.id) }))} />
+                  <ModifierList modifiers={gearModifiers(s, slot.id, id)} />
+                  <NatalControl itemId={id} />
                   {ITEMS[id].equip?.attackSpeedSec && <span className="faint text-xs">Attack speed {ITEMS[id].equip!.attackSpeedSec}s</span>}
                   <button className="small" onClick={() => game.unequip(slot.id)}>
                     Unequip

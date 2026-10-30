@@ -6,13 +6,14 @@ import { ELEMENT_INFO, ROOT_GRADES } from '../data/roots';
 import { relationLabel } from '../data/rivals';
 import { GENDER_INFO } from '../data/pronouns';
 import { personBeast, personGear } from '../engine/systems/cast';
-import { affinity, companionRealmLabel, companionStats } from '../engine/systems/companions';
+import { affinity, companionRealmLabel, companionStats, FEAT_STRENGTH } from '../engine/systems/companions';
 import { playerDuelStats } from '../engine/systems/rivals';
 import { Portrait } from './art/Portrait';
 import { Modal } from './components';
 import { DuelMatchup, PowerCompare } from './Power';
 import { duelSide } from './powerTone';
 import { useGame } from './useGame';
+import { FEATS_COUNTED } from '../data/deeds';
 
 /**
  * A page for each person you meet (the cast pass, 2026-10-19): where they stand, what they are, what
@@ -73,6 +74,24 @@ function PersonSheet({ id, onClose }: { id: string; onClose: () => void }) {
         <span>Beast</span>
         <span>{beast ? `${beast.icon} ${beast.name}` : 'None'}</span>
       </div>
+      <div className="section-title">What {def.name} has been doing</div>
+      {(s.cast.deeds[id] ?? []).length ? (
+        <ul className="col text-sm" style={{ gap: 4, margin: 0, paddingLeft: 18 }}>
+          {[...(s.cast.deeds[id] ?? [])].reverse().map((d, i) => (
+            <li key={i}>
+              {d.text}
+              {d.feat && <span className="jade text-xs"> · a feat</span>}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <span className="muted text-sm">Nothing you have heard of yet. Give it a month.</span>
+      )}
+      {def.kind !== 'rival' && (s.cast.feats[id] ?? 0) > 0 && (
+        <span className="faint text-xs">
+          {s.cast.feats[id]} {s.cast.feats[id] === 1 ? 'feat' : 'feats'} of their own: +{Math.round(FEAT_STRENGTH * Math.min(FEATS_COUNTED, s.cast.feats[id]) * 100)}% strength.
+        </span>
+      )}
       <div className="section-title">Against you</div>
       <DuelMatchup me={me} them={them} />
       <PowerCompare mine={duelSide(me)} theirs={duelSide(them)} name={def.name} />

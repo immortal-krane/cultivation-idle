@@ -15,7 +15,7 @@ import {
 import { DAYS_PER_MONTH, DAY_REAL_SEC } from '../../data/time';
 import { STELE_PURSE_SHARE } from '../../data/upperSlab';
 import { chance, nextFloat, randInt } from '../rng';
-import type { GameContext, GameState } from '../state';
+import { addStat, type GameContext, type GameState } from '../state';
 import { addKarma } from './karma';
 import { duelPower } from './power';
 import { changeRelation, duelRival, playerDuelStats, playerProgress, rivalCultivation, rivalProgress, rivalStats, simulateDuel } from './rivals';
@@ -266,12 +266,12 @@ export function challenge(ctx: GameContext, rivalId: string, stake: StakeKind, a
 // ── The slab moving without you ──────────────────────────────────────
 
 /**
- * Two rivals next to each other on the slab fight; the lower one takes the higher's place if they
- * win. "Next to each other" reads across your name: they fought only their direct neighbours, so
- * nobody ever crossed you, and a Body Integration rival sat above you for good while Earth Immortals
- * waited below (the owner's screenshot of the slab).
+ * The next round's bouts, drawn a round ahead so they can be bet on (a player's ask): two rivals next
+ * to each other on the slab, each rival in one bout at most. "Next to each other" reads across your
+ * name: they fought only their direct neighbours, so nobody ever crossed you, and a Body Integration
+ * rival sat above you for good while Earth Immortals waited below (the owner's screenshot of the slab).
  */
-function rivalsDuel(ctx: GameContext): void {
+function drawCard(ctx: GameContext): [string, string][] {
   const s = ctx.state;
   const order = ensureOrder(ctx);
   const today = dayIndex(s);
@@ -279,22 +279,160 @@ function rivalsDuel(ctx: GameContext): void {
   const rivalsOnly = order.filter((id) => id !== 'you');
   const pairs: [string, string][] = [];
   for (let i = 0; i + 1 < rivalsOnly.length; i++) if (ready(rivalsOnly[i]) && ready(rivalsOnly[i + 1])) pairs.push([rivalsOnly[i], rivalsOnly[i + 1]]);
-  if (!pairs.length) return;
-  const [upper, lower] = pairs[randInt(s.rng, 0, pairs.length - 1)];
-  const result = simulateDuel(s.rng, rivalStats(s, RIVAL_BY_ID[lower]), rivalStats(s, RIVAL_BY_ID[upper]));
-  if (result.won) {
-    const me = order.indexOf('you');
-    const passesYou = order.indexOf(upper) < me && order.indexOf(lower) > me;
-    // Two rivals trade places and nobody else moves: your place changes only through your own duels.
-    // Taking the loser's place pushed everyone between down one, you included, so a weak rival just
-    // above you was pushed down with you and never fell below.
-    const next = [...order];
-    next[order.indexOf(upper)] = lower;
-    next[order.indexOf(lower)] = upper;
-    s.stele.order = next;
-    // Told only when it moves you: half the slab fights each round, and the rest is the slab's business.
-    if (passesYou) ctx.log(`📜 ${RIVAL_BY_ID[lower].name} has beaten ${RIVAL_BY_ID[upper].name}: they trade places, across yours on the stele.`, 'info');
+  const card: [string, string][] = [];
+  const used = new Set<string>();
+  while (pairs.length && card.length < RIVAL_DUELS_PER_ROUND) {
+    const [a, b] = pairs.splice(randInt(s.rng, 0, pairs.length - 1), 1)[0];
+    if (used.has(a) || used.has(b)) continue;
+    used.add(a);
+    used.add(b);
+    card.push([a, b]);
   }
+  return card;
+}
+
+/**
+ * One bout of the card: whoever stands lower now challenges the other, and takes their place if they
+ * win. Returns the winner, or null when it is not fought (one of them broken since).
+ */
+function fightBout(ctx: GameContext, x: string, y: string): string | null {
+  const s = ctx.state;
+  const order = ensureOrder(ctx);
+  const today = dayIndex(s);
+  const ready = (id: string) => !!RIVAL_BY_ID[id] && order.includes(id) && (s.rivals[id]?.brokenUntilDay ?? -1) <= today;
+  if (!ready(x) || !ready(y)) return null;
+  const [upper, lower] = order.indexOf(x) < order.indexOf(y) ? [x, y] : [y, x];
+  const result = simulateDuel(s.rng, rivalStats(s, RIVAL_BY_ID[lower]), rivalStats(s, RIVAL_BY_ID[upper]));
+  if (!result.won) return upper;
+  const me = order.indexOf('you');
+  const passesYou = order.indexOf(upper) < me && order.indexOf(lower) > me;
+  // Two rivals trade places and nobody else moves: your place changes only through your own duels.
+  // Taking the loser's place pushed everyone between down one, you included, so a weak rival just
+  // above you was pushed down with you and never fell below.
+  const next = [...order];
+  next[order.indexOf(upper)] = lower;
+  next[order.indexOf(lower)] = upper;
+  s.stele.order = next;
+  // Told only when it moves you: half the slab fights each round, and the rest is the slab's business.
+  if (passesYou) ctx.log(`📜 ${RIVAL_BY_ID[lower].name} has beaten ${RIVAL_BY_ID[upper].name}: they trade places, across yours on the stele.`, 'info');
+  return lower;
+}
+
+/** The share of a winning bet's winnings the stele's keeper takes. */
+export const BET_CUT = 0.1;
+/** A long shot pays at most this many times the stake. */
+export const BET_MAX_RETURN = 10;
+
+const boutOddsCache = new Map<string, number>();
+
+/** The chance `on` beats `other` in a bout between them as they stand now. */
+export function boutOdds(state: GameState, on: string, other: string): number {
+  const a = RIVAL_BY_ID[on];
+  const b = RIVAL_BY_ID[other];
+  if (!a || !b) return 0;
+  const sa = rivalStats(state, a);
+  const sb = rivalStats(state, b);
+  const key = [on, other, sa.realm, Math.round(sa.maxHp), Math.round(sa.attack), sb.realm, Math.round(sb.maxHp), Math.round(sb.attack)].join('|');
+  const cached = boutOddsCache.get(key);
+  if (cached !== undefined) return cached;
+  const rng = { seed: 0xb0a7 };
+  let wins = 0;
+  const runs = 120;
+  for (let i = 0; i < runs; i++) if (simulateDuel(rng, sa, sb).won) wins++;
+  if (boutOddsCache.size > 400) boutOddsCache.clear();
+  // Never quite certain either way: a bout is a bout.
+  const odds = Math.max(0.02, Math.min(0.98, wins / runs));
+  boutOddsCache.set(key, odds);
+  return odds;
+}
+
+/**
+ * What a winning stake of `stones` on a fighter with these odds returns, the stake included: the
+ * stake back, and the fair winnings less the keeper's tenth. Taken from the whole, a favourite at
+ * 98% paid back less than was staked.
+ */
+export function betReturn(stones: number, odds: number): number {
+  const winnings = (1 / Math.max(0.02, odds) - 1) * (1 - BET_CUT);
+  return Math.floor(stones * Math.min(BET_MAX_RETURN, 1 + winnings));
+}
+
+/** The most you may stake on one bout: the stone wager of your realm. */
+export function betLimit(state: GameState): number {
+  return wagerFor(state.player.realm);
+}
+
+/** The round's bouts as they stand, drawn now if there are none yet (a save from before). */
+function steleCard(ctx: GameContext): [string, string][] {
+  const s = ctx.state;
+  if (!s.stele.card.length) s.stele.card = drawCard(ctx);
+  return s.stele.card;
+}
+
+/** Why this bet cannot be placed, or null. */
+export function betBlocker(state: GameState, a: string, b: string, on: string, stones: number): string | null {
+  if (state.stele.bet) return 'You already have a stake on this round.';
+  if (!state.stele.card.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) return 'That bout is not on the card.';
+  if (on !== a && on !== b) return 'Back one of the two who fight.';
+  if (!(stones >= 1)) return 'Stake something.';
+  if (stones > betLimit(state)) return `No more than ${betLimit(state).toLocaleString()} stones on one bout.`;
+  if (state.spiritStones < stones) return 'You do not have the stones.';
+  return null;
+}
+
+/** Stake stones on one fighter of a bout on the card. Paid when the round is fought. */
+export function placeBet(ctx: GameContext, a: string, b: string, on: string, stones: number): boolean {
+  const s = ctx.state;
+  stones = Math.floor(stones);
+  if (betBlocker(s, a, b, on, stones)) return false;
+  const odds = boutOdds(s, on, on === a ? b : a);
+  s.spiritStones -= stones;
+  s.stele.bet = { a, b, on, stones, odds };
+  ctx.log(`📜 You stake ${stones.toLocaleString()} spirit stones on ${RIVAL_BY_ID[on].name}, at ${Math.round(odds * 100)}% to win.`, 'info');
+  ctx.invalidate();
+  return true;
+}
+
+/** Take a stake back before the round is fought. */
+export function withdrawBet(ctx: GameContext): boolean {
+  const s = ctx.state;
+  const bet = s.stele.bet;
+  if (!bet) return false;
+  s.spiritStones += bet.stones;
+  s.stele.bet = null;
+  ctx.invalidate();
+  return true;
+}
+
+/** Days until the rivals' next round is fought. */
+export function daysToRound(state: GameState): number {
+  if (state.stele.lastChallengeDay < 0) return CHALLENGE_INTERVAL_DAYS;
+  return Math.max(0, CHALLENGE_INTERVAL_DAYS - (dayIndex(state) - state.stele.lastChallengeDay));
+}
+
+/** The round: every bout on the card fought, your stake settled, and the next card drawn. */
+function fightRound(ctx: GameContext): void {
+  const s = ctx.state;
+  const card = steleCard(ctx);
+  const winners = new Map<string, string | null>();
+  for (const [a, b] of card) winners.set(`${a}|${b}`, fightBout(ctx, a, b));
+  const bet = s.stele.bet;
+  if (bet) {
+    s.stele.bet = null;
+    const won = winners.get(`${bet.a}|${bet.b}`) ?? winners.get(`${bet.b}|${bet.a}`) ?? null;
+    const name = RIVAL_BY_ID[bet.on]?.name ?? 'your fighter';
+    if (won === null) {
+      s.spiritStones += bet.stones;
+      ctx.log(`📜 The bout you staked on was not fought. Your ${bet.stones.toLocaleString()} stones come back.`, 'info');
+    } else if (won === bet.on) {
+      const paid = betReturn(bet.stones, bet.odds);
+      s.spiritStones += paid;
+      addStat(s, 'betsWon', 1);
+      ctx.log(`📜 ${name} wins, and so do you: ${paid.toLocaleString()} spirit stones.`, 'loot');
+    } else {
+      ctx.log(`📜 ${name} loses the bout, and your ${bet.stones.toLocaleString()} stones with it.`, 'warning');
+    }
+  }
+  s.stele.card = drawCard(ctx);
 }
 
 /** How far below you, in realms, a rival may stand and still come to challenge you. */
@@ -318,11 +456,15 @@ export function tickStele(ctx: GameContext): void {
     ensureOrder(ctx);
     return;
   }
-  if (today - s.stele.lastChallengeDay < CHALLENGE_INTERVAL_DAYS) return;
+  if (today - s.stele.lastChallengeDay < CHALLENGE_INTERVAL_DAYS) {
+    // A save from before the card, or a round when too many were mending: draw it to bet on.
+    if (!s.stele.card.length && !s.stele.bet) steleCard(ctx);
+    return;
+  }
   s.stele.lastChallengeDay = today;
   // Half the slab fights every ten days, so the order keeps up with who has grown strong. Two fights
   // a time could not: rivals climb whole realms between visits.
-  for (let i = 0; i < RIVAL_DUELS_PER_ROUND; i++) rivalsDuel(ctx);
+  fightRound(ctx);
   if (s.stele.pending) return; // one at a time
 
   const order = ensureOrder(ctx);

@@ -10,6 +10,9 @@ export const FOUND_COST = 50_000;
 export const DISBAND_WAIT_DAYS = 90;
 /** A banquet: loyalty to every disciple at home, once in this many in-game days. */
 export const BANQUET_LOYALTY = 10;
+/** Reputation for each sect tournament held (systems/sectTournament.ts), up to the cap: a sect is known for its tournament, but only so far. */
+export const TOURNAMENT_REPUTATION = 10;
+export const TOURNAMENT_REPUTATION_CAP = 20;
 export const BANQUET_EVERY_DAYS = 10;
 /** Its price: this many kills' worth at your realm for each disciple, and never less than ten. */
 export const BANQUET_KILLS_PER_DISCIPLE = 2;

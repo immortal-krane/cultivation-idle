@@ -59,6 +59,7 @@ import { PageGlyph } from '../art/Art';
 import { ConfirmButton, ModifierList, PageHeader } from '../components';
 import { fmt } from '../format';
 import { useGame } from '../useGame';
+import { SECT_TOURNAMENT_MIN, sectTournamentBlocker, sectTournamentPurse, type SectTournamentReport } from '../../engine/systems/sectTournament';
 import { VEINS, veinAssaultRequired } from '../../data/veins';
 import { assaultBlocker, holderName, isYours, sectMight, yourVeins } from '../../engine/systems/veins';
 import { LoadingThree } from '../LoadingScroll';
@@ -503,6 +504,45 @@ function Errand({ uid }: { uid: number }) {
   );
 }
 
+/** The sect's own tournament (Dekar Light): once a month, the disciples at home fight for a purse. */
+function SectTournament() {
+  const game = useGame();
+  const s = game.state;
+  const [report, setReport] = useState<SectTournamentReport | null>(null);
+  const blocked = sectTournamentBlocker(s);
+  const name = (uid: number) => s.ownSect.disciples.find((d) => d.uid === uid)?.name ?? 'someone since gone';
+  return (
+    <div className="col stack-1" style={{ flexBasis: '100%' }}>
+      <div className="row wrap">
+        <ConfirmButton
+          className="small"
+          disabled={!!blocked}
+          title={blocked ?? undefined}
+          question={`Hold the sect tournament? The purse is ${fmt(sectTournamentPurse(s))} spirit stones, and every disciple at home fights.`}
+          confirm="Open the ring"
+          onConfirm={() => setReport(game.holdSectTournament())}
+        >
+          Hold the sect tournament (💠 {fmt(sectTournamentPurse(s))})
+        </ConfirmButton>
+        <span className="faint text-xs">
+          Once a month, with {SECT_TOURNAMENT_MIN} or more at home. The champion climbs and is loyal for it, everyone who fights learns a little, and a sect known for
+          its tournament is known.{blocked ? ` ${blocked}` : ''}
+        </span>
+      </div>
+      {report && (
+        <div className="card col" aria-live="polite">
+          <strong>Champion: {name(report.champion)}</strong>
+          {report.rounds.map((round, i) => (
+            <span key={i} className="muted text-sm">
+              {i === report.rounds.length - 1 ? 'Final' : `Round ${i + 1}`}: {round.map((b) => `${name(b.winner)} beat ${name(b.winner === b.a ? b.b : b.a)}`).join('; ')}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Disciples() {
   const game = useGame();
   const s = game.state;
@@ -535,6 +575,7 @@ function Disciples() {
           </span>
         </div>
       )}
+      {list.length > 0 && <SectTournament />}
     </div>
   );
 

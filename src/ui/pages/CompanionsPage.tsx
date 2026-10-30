@@ -6,6 +6,8 @@ import { PATHS } from '../../data/combat';
 import {
   affinityStage,
   BOND_PERKS,
+  OWN_GIFT_LEVEL,
+  ownGift,
   COMPANION_BY_ID,
   COMPANIONS,
   MAX_BOND_LEVEL,
@@ -309,6 +311,7 @@ function PartnerPanel({ partner }: { partner: CompanionDef }) {
           {BOND_PERKS.map((p) => (
             <div key={p.name} className={`${level >= p.level ? '' : 'faint'} text-sm`}>
               {level >= p.level ? '✓' : `Lv ${p.level}`} <strong>{p.name}</strong>, {p.text}
+              {p.level === OWN_GIFT_LEVEL && ` For ${partner.name}: ${describeModifier(ownGift(partner).key, ownGift(partner).value)}.`}
             </div>
           ))}
           <GiftAndTime def={partner} />

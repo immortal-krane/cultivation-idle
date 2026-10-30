@@ -1,16 +1,16 @@
 import { REALMS } from '../data/realms';
 import { describe, expect, it } from 'vitest';
 import { MONSTERS, PATHS } from '../data/combat';
-import { RIVAL_BY_ID, RIVALS } from '../data/rivals';
+import { RIVAL_BY_ID, rivalLag, RIVALS } from '../data/rivals';
 import type { PathId } from '../data/types';
 import { BROKEN_DAYS, DUEL_COOLDOWN_DAYS, PURSE_REFILL_PER_DAY } from '../data/stele';
-import { DAY_REAL_SEC } from '../data/time';
+import { DAY_REAL_SEC, YEAR_REAL_SEC } from '../data/time';
 import { Game } from './game';
 import { createInitialState } from './state';
 import { serialize, upgradeRaw } from './save';
 import { climbImprints, lifeImprintBreakdown, REPEAT_CLIMB_SHARE } from './systems/legacy';
 import { duelPower, matchupNotes, matchupPower, monsterPower } from './systems/power';
-import { duelOdds, duelOddsAgainst, playerDuelStats, playerProgress, rivalProgress, rivalStats, rivalStatsAt } from './systems/rivals';
+import { CHASE_REALMS_PER_DAY, duelOdds, duelOddsAgainst, playerDuelStats, playerProgress, rivalProgress, rivalStats, rivalStatsAt, tickRivalChase } from './systems/rivals';
 import { companionProgress, companionStats } from './systems/companions';
 import { COMPANION_BY_ID } from '../data/companions';
 import { gearUp, newSimGame } from './balance/sim';
@@ -300,6 +300,40 @@ describe('rivals worth the name (rockinroll39, inirlan)', () => {
       expect(companionStats(g.state, r.id), r.id).toEqual(rivalStats(g.state, r));
       expect(companionProgress(g.state, r.id), r.id).toBe(rivalProgress(g.state, r));
     }
+  });
+
+  it('a fast climb pulls clear of them, and they close the gap in a few days (Mostnongenericname)', () => {
+    const g = newGame();
+    g.state.player.realm = 8;
+    const lin = RIVAL_BY_ID.linTian;
+    tickRivalChase(g);
+    const start = rivalProgress(g.state, lin);
+    expect(start).toBeGreaterThan(playerProgress(g.state) - 1);
+    // Great Ascension to True Immortal in a day: three realms, and the rivals are left far behind.
+    g.state.player.realm = 11;
+    g.state.time.worldSec += YEAR_REAL_SEC;
+    tickRivalChase(g);
+    const after = rivalProgress(g.state, lin);
+    expect(after).toBeCloseTo(start + CHASE_REALMS_PER_DAY, 5);
+    expect(after).toBeLessThan(playerProgress(g.state) - CHALLENGER_REACH);
+    // Rest, and within a week they are back on your heels, and no further.
+    for (let d = 0; d < 7; d++) {
+      g.state.time.worldSec += YEAR_REAL_SEC;
+      tickRivalChase(g);
+    }
+    expect(rivalProgress(g.state, lin)).toBeCloseTo(playerProgress(g.state) - rivalLag(lin.talent), 5);
+  });
+
+  it('a save from before keeps its rivals where they were, then chases', () => {
+    const g = newGame();
+    const raw = JSON.parse(serialize(g.state));
+    raw.version = 69;
+    for (const r of Object.values(raw.rivals) as { chase?: number; chaseAt?: number }[]) {
+      delete r.chase;
+      delete r.chaseAt;
+    }
+    const up = upgradeRaw(raw);
+    expect(up.rivals.linTian).toMatchObject({ chase: 0, chaseAt: -1 });
   });
 
   it('nobody far below you comes up the hill to challenge you', () => {

@@ -2,7 +2,7 @@ import { RANK } from '../../data/palette';
 import { Term } from '../Term';
 import { wornTitle } from '../../data/titles';
 import { TitleTag } from '../TitleTag';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { usePageTab } from '../usePageTab';
 import { DAY_REAL_SEC } from '../../data/time';
 import { UPPER_CHALLENGES_PER_DAY, UPPER_DEFEND_DAYS, UPPER_REACH, upperTier, type UpperNameDef } from '../../data/upperSlab';
@@ -18,6 +18,7 @@ import { ALIGNMENT_INFO, SECT_BY_ID, TOURNAMENT_BY_ID, TOURNAMENTS } from '../..
 import { WAR_BATTLES_PER_DAY, WAR_CHEST_THRESHOLD } from '../../data/sectWar';
 import { DUEL_COOLDOWN_DAYS, STAKES, steleTier, type StakeKind } from '../../data/stele';
 import { duelOdds, playerDuelStats, rivalCultivation, rivalStats } from '../../engine/systems/rivals';
+import { OPEN_ROUND_NAMES, openEntrants, openPrize, openTournamentBlocker, type OpenTournamentReport } from '../../engine/systems/openTournament';
 import { affinity, giftCheck, giftOnStage, giftTaste, isPeaceOffering } from '../../engine/systems/companions';
 import { duelPower, powerAgainst } from '../../engine/systems/power';
 import { DuelMatchup, PowerCompare, PowerTag } from '../Power';
@@ -25,7 +26,7 @@ import { duelSide } from '../powerTone';
 import { currentSect, tournamentBlocker, tournamentsOpen } from '../../engine/systems/sect';
 import { ELDER_BY_ID } from '../../data/sectElders';
 import { battlesLeft, enemySect, nextOpponent } from '../../engine/systems/sectWar';
-import { duelBlocker, duelCooldown, playerRank, rivalPurse, stele, stelePurse, wagerAgainst } from '../../engine/systems/stele';
+import { betBlocker, betLimit, betReturn, boutOdds, daysToRound, duelBlocker, duelCooldown, playerRank, rivalPurse, stele, stelePurse, wagerAgainst } from '../../engine/systems/stele';
 import { PageGlyph } from '../art/Art';
 import { PersonButton } from '../PersonSheet';
 import { GameIcon } from '../art/GameIcon';
@@ -47,12 +48,14 @@ import { useGame } from '../useGame';
  * wherever you are looking and a challenge left unanswered costs you karma.
  */
 
-type Tab = 'stele' | 'upper' | 'rivals' | 'bouts';
+type Tab = 'stele' | 'upper' | 'rivals' | 'open' | 'wagers' | 'bouts';
 
 const TABS: [Tab, string][] = [
   ['stele', 'The Stele'],
   ['upper', 'The Upper Slab'],
   ['rivals', 'Rivals'],
+  ['open', 'Open Tournament'],
+  ['wagers', 'Wagers'],
   ['bouts', 'Sect Bouts'],
 ];
 const TAB_IDS = TABS.map(([id]) => id);
@@ -130,6 +133,8 @@ export function MartialStagePage() {
       {tab === 'stele' && <SteleBoard onMessage={setMessage} />}
       {tab === 'upper' && <UpperSlab onMessage={setMessage} />}
       {tab === 'rivals' && <RivalRoster />}
+      {tab === 'open' && <OpenTournament />}
+      {tab === 'wagers' && <Wagers />}
       {tab === 'bouts' && <SectBouts />}
     </div>
   );
@@ -370,6 +375,165 @@ function SteleBoard({ onMessage }: { onMessage: (m: string) => void }) {
             </section>
           );
         })}
+      </div>
+    </>
+  );
+}
+
+/**
+ * The Open Tournament (systems/openTournament.ts): a bracket of eight once a week, sect or none.
+ */
+function OpenTournament() {
+  const game = useGame();
+  const s = game.state;
+  const [report, setReport] = useState<OpenTournamentReport | null>(null);
+  const blocked = openTournamentBlocker(s, Date.now());
+  const field = openEntrants(s);
+  const name = (id: string) => (id === 'you' ? 'You' : (RIVAL_BY_ID[id]?.name ?? id));
+
+  return (
+    <>
+      <section className="panel col mb-4">
+        <h3>The Open Tournament</h3>
+        <span className="muted text-sm">
+          Once a week, eight fight on the sand for anyone who cares to watch: you, and the seven rivals nearest your strength. Win three bouts and it is yours. No
+          sect needed, and nothing staked but your name.
+        </span>
+        <div className="kv">
+          {['Out in the quarter-final', 'Out in the semi-final', 'Finalist', 'Champion'].map((label, i) => (
+            <Fragment key={label}>
+              <span>{label}</span>
+              <span className={i === 3 ? 'gold' : ''}>{fmt(openPrize(s, i))} stones</span>
+            </Fragment>
+          ))}
+        </div>
+        {blocked ? (
+          <span className="muted text-sm">{blocked}</span>
+        ) : (
+          <ConfirmButton className="small" question="Enter this week's Open Tournament? You fight until you lose or win it." confirm="Step onto the sand" onConfirm={() => setReport(game.enterOpenTournament())}>
+            Enter
+          </ConfirmButton>
+        )}
+      </section>
+
+      {report && (
+        <section className="panel col mb-4" aria-live="polite">
+          <h3>{report.winner === 'you' ? 'Champion' : `${name(report.winner)} takes it`}</h3>
+          {report.rounds.map((r, i) => (
+            <div key={i} className="spread wrap">
+              <span>
+                {OPEN_ROUND_NAMES[i]}: {name(r.rivalId)}
+              </span>
+              <span className={r.won ? 'jade' : 'danger-text'}>{r.won ? 'Won' : 'Lost'}</span>
+            </div>
+          ))}
+          <span className="gold">{fmt(report.stones)} spirit stones</span>
+        </section>
+      )}
+
+      <div className="section-title">This week's field</div>
+      <div className="col stack-1">
+        {field.map((id) => {
+          const c = rivalCultivation(s, RIVAL_BY_ID[id]);
+          return (
+            <div key={id} className="spread wrap card">
+              <span>
+                {RIVAL_BY_ID[id]?.icon} {name(id)}
+              </span>
+              <span className="muted text-sm">{realmStageName(c.realm, c.stage)}</span>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+/**
+ * The rivals' next round, drawn ahead, and a stake on one bout of it (a player's ask). A winning
+ * stake pays its odds less the keeper's tenth; a bout not fought gives the stake back.
+ */
+function Wagers() {
+  const game = useGame();
+  const s = game.state;
+  const card = s.stele.card;
+  const limit = betLimit(s);
+  const [stake, setStake] = useState(() => Math.min(limit, Math.floor(s.spiritStones)));
+  const bet = s.stele.bet;
+  const days = daysToRound(s);
+  const name = (id: string) => RIVAL_BY_ID[id]?.name ?? id;
+  const standing = (id: string) => {
+    const c = rivalCultivation(s, RIVAL_BY_ID[id]);
+    return realmStageName(c.realm, c.stage);
+  };
+
+  return (
+    <>
+      <section className="panel col mb-4">
+        <h3>The next round</h3>
+        <span className="muted text-sm">
+          Every ten days the rivals fight their neighbours on the slab. These are the next round's bouts, {days > 0 ? `fought in ${days} ${days === 1 ? 'day' : 'days'}` : 'fought today'}.
+          Back one fighter of one bout: win, and the stele's keeper pays you at the odds, keeping a tenth of your winnings. A bout not fought gives your stake back.
+        </span>
+        {bet ? (
+          <div className="spread wrap">
+            <span>
+              Your stake: <span className="gold">{fmt(bet.stones)}</span> stones on {name(bet.on)}, against {name(bet.on === bet.a ? bet.b : bet.a)}, at{' '}
+              {pct(bet.odds)}. Pays <span className="gold">{fmt(betReturn(bet.stones, bet.odds))}</span>.
+            </span>
+            <button className="small" onClick={() => game.withdrawBet()}>
+              Take it back
+            </button>
+          </div>
+        ) : (
+          <label className="row wrap">
+            <span className="muted">Stake</span>
+            <input
+              type="number"
+              min={1}
+              max={limit}
+              step={1}
+              value={stake}
+              aria-label="Stones to stake"
+              style={{ maxWidth: 160 }}
+              onChange={(e) => setStake(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
+            />
+            <span className="faint text-xs">at most {fmt(limit)} on one bout, the wager of your realm</span>
+          </label>
+        )}
+      </section>
+
+      <div className="col stack-2">
+        {card.length === 0 && <span className="muted">No bouts this round: too many of them are mending.</span>}
+        {card.map(([a, b]) => (
+          <section key={`${a}|${b}`} className="card col">
+            <div className="spread wrap">
+              <strong>
+                {RIVAL_BY_ID[a]?.icon} {name(a)} <span className="faint">against</span> {RIVAL_BY_ID[b]?.icon} {name(b)}
+              </strong>
+            </div>
+            {[a, b].map((on) => {
+              const other = on === a ? b : a;
+              const odds = boutOdds(s, on, other);
+              const blocked = betBlocker(s, a, b, on, stake);
+              const mine = bet && bet.on === on && ((bet.a === a && bet.b === b) || (bet.a === b && bet.b === a));
+              return (
+                <div key={on} className="spread wrap">
+                  <span>
+                    {name(on)} <span className="muted text-sm">· {standing(on)}</span> <span className={odds >= 0.5 ? 'jade' : 'warning-text'}>{pct(odds)} to win</span>
+                  </span>
+                  {mine ? (
+                    <span className="gold text-sm">Your stake</span>
+                  ) : (
+                    <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.betOnBout(a, b, on, stake)}>
+                      Back them · pays {fmt(betReturn(stake, odds))}
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </section>
+        ))}
       </div>
     </>
   );
