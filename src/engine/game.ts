@@ -90,6 +90,8 @@ import { tickRivalChase, type DuelResult } from './systems/rivals';
 import { bindNatal, temperNatal } from './systems/natal';
 import { faceCaster, offerCores, tickCurse } from './systems/curse';
 import { answerRiddle, keepRite, rowRace, tickFestivals } from './systems/festivals';
+import { contestTown, decideOnChild, foundClan, moveSeat, nameChild, sendCaravan, setChildDuty, spendTimeWithChild, teachChild, tickClan } from './systems/clan';
+import type { CaravanSize, ChildDuty } from '../data/clan';
 import { sendToGathering, type GatheringResult } from './systems/discipleGathering';
 import { runOpenTournament, type OpenTournamentReport } from './systems/openTournament';
 import { refineGu, releaseGu, tickGu, refineUpward } from './systems/gu';
@@ -344,6 +346,7 @@ export class Game implements GameContext {
     tickResistance(this);
     tickRivalChase(this);
     tickCurse(this);
+    tickClan(this);
     tickStele(this);
     tickUpperSlab(this);
     tickCompanionAsks(this);
@@ -1981,6 +1984,51 @@ export class Game implements GameContext {
     const ok = offerCores(this);
     if (ok) this.commit();
     return ok;
+  }
+
+  // Your family and clan (systems/clan.ts)
+  private did<T>(r: T): T {
+    if (r) {
+      this.commit();
+      this.save();
+    }
+    return r;
+  }
+
+  decideOnChild(): boolean {
+    return this.did(decideOnChild(this));
+  }
+
+  nameChild(uid: number, name: string): boolean {
+    return this.did(nameChild(this, uid, name));
+  }
+
+  teachChild(uid: number): boolean {
+    return this.did(teachChild(this, uid, Date.now()));
+  }
+
+  spendTimeWithChild(uid: number): boolean {
+    return this.did(spendTimeWithChild(this, uid, Date.now()));
+  }
+
+  setChildDuty(uid: number, duty: ChildDuty, townId: string | null = null): boolean {
+    return this.did(setChildDuty(this, uid, duty, townId));
+  }
+
+  foundClan(townId: string, name: string): boolean {
+    return this.did(foundClan(this, townId, name));
+  }
+
+  moveClanSeat(townId: string): boolean {
+    return this.did(moveSeat(this, townId));
+  }
+
+  sendCaravan(townId: string, size: CaravanSize, escortUid: number | null): boolean {
+    return this.did(sendCaravan(this, townId, size, escortUid));
+  }
+
+  contestTown(townId: string): ReturnType<typeof contestTown> {
+    return this.did(contestTown(this, townId, Date.now()));
   }
 
   // Festivals of the calendar (systems/festivals.ts)

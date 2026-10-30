@@ -1,0 +1,457 @@
+import { useState } from 'react';
+import { CARAVAN_SIZES, CHILD_BOND_LEVEL, CLAN_TIERS, CULTIVATE_AGE, GROWN_AGE, MAX_CHILDREN, type CaravanSize } from '../../data/clan';
+import { realmTitle } from '../../data/realms';
+import { ROOT_GRADES, VARIANT_BASE } from '../../data/roots';
+import { SECT_BY_ID } from '../../data/sects';
+import { SETTLEMENTS } from '../../data/settlements';
+import { DAY_REAL_SEC } from '../../data/time';
+import type { ChildState } from '../../engine/state';
+import {
+  ageOf,
+  ageText,
+  caravanBlocker,
+  caravanSlots,
+  caravanStake,
+  caravanTerms,
+  childBlocker,
+  childCeiling,
+  clanPrestige,
+  clanTier,
+  contestableTowns,
+  contestBlocker,
+  familyDuelStats,
+  familyName,
+  foundBlocker,
+  foundCost,
+  garrison,
+  grownChildren,
+  holdChance,
+  isGrown,
+  lessonBlocker,
+  moveCost,
+  townHolder,
+  townOf,
+  townTribute,
+} from '../../engine/systems/clan';
+import { PageGlyph } from '../art/Art';
+import { Bar, ModifierList, PageHeader } from '../components';
+import { duration, pct } from '../format';
+import { DuelMatchup } from '../Power';
+import { useGame } from '../useGame';
+
+/**
+ * Your family and clan (systems/clan.ts): the children you raise with your Dao companion, the clan
+ * they grow into, its trading house's caravans, and the towns it takes from the sects at war.
+ */
+export function ClanPage() {
+  const game = useGame();
+  const s = game.state;
+  return (
+    <div>
+      <PageHeader
+        icon={<PageGlyph name="clan" size={32} />}
+        title={s.clan.founded ? s.clan.name : 'Family and Clan'}
+        subtitle="A sect is what you build. A clan is who comes after you: the children you raise, and what they make of the name."
+      />
+      <Family />
+      <Clan />
+      {s.clan.founded && (
+        <>
+          <TradingHouse />
+          <Towns />
+        </>
+      )}
+    </div>
+  );
+}
+
+// ── The family ───────────────────────────────────────────
+
+function Family() {
+  const game = useGame();
+  const s = game.state;
+  const blocked = childBlocker(s);
+  const due = s.clan.expecting;
+  const today = Math.floor(s.time.worldSec / DAY_REAL_SEC);
+  return (
+    <>
+      <div className="section-title">Your family</div>
+      <section className="panel col mb-4" style={{ gap: 10 }}>
+        {due ? (
+          <span>
+            A child is on the way: in {Math.max(0, due.dueDay - today)} days of the world ({duration(Math.max(0, due.dueDay - today) * DAY_REAL_SEC)}).
+          </span>
+        ) : (
+          <div className="col" style={{ gap: 6 }}>
+            <span className="muted text-sm">
+              With your Dao companion, once your bond reaches level {CHILD_BOND_LEVEL}, you can raise a child together: up to {MAX_CHILDREN}, a
+              couple of years apart. A year of the world is a day of yours; a child cultivates from {CULTIVATE_AGE} and is grown at {GROWN_AGE}.
+            </span>
+            <div>
+              <button className="primary" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.decideOnChild()}>
+                Raise a child together
+              </button>
+            </div>
+            {blocked && <span className="muted text-sm">{blocked}</span>}
+          </div>
+        )}
+      </section>
+      {s.clan.children.length > 0 && (
+        <div className="grid mb-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))' }}>
+          {s.clan.children.map((c) => (
+            <ChildCard key={c.uid} c={c} />
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+function ChildCard({ c }: { c: ChildState }) {
+  const game = useGame();
+  const s = game.state;
+  const now = Date.now();
+  const [name, setName] = useState('');
+  const grown = isGrown(s, c);
+  const cultivating = ageOf(s, c) >= CULTIVATE_AGE;
+  const lesson = lessonBlocker(s, c.uid, now);
+  const timeTaken = c.timeDate === localKey(now);
+  return (
+    <section className="card col" style={{ gap: 6 }} aria-label={c.name}>
+      <div className="spread">
+        <strong>
+          {c.gender === 'male' ? '👦' : '👧'} {c.name}
+        </strong>
+        <span className="muted text-sm">{ageText(s, c)}</span>
+      </div>
+      {!c.named && (
+        <form
+          className="row"
+          style={{ gap: 6 }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (game.nameChild(c.uid, name.trim() ? `${familyName(s)} ${name.trim()}` : c.name)) setName('');
+          }}
+        >
+          <label className="sr-only" htmlFor={`child-name-${c.uid}`}>
+            Their given name
+          </label>
+          <span className="text-sm">{familyName(s)}</span>
+          <input id={`child-name-${c.uid}`} value={name} onChange={(e) => setName(e.target.value)} placeholder={c.name.split(' ').slice(1).join(' ')} maxLength={16} />
+          <button className="small" type="submit">
+            Name them
+          </button>
+        </form>
+      )}
+      <span className="text-sm">
+        {ROOT_GRADES[c.grade].name} · {c.elements.map((e) => elementName(c.grade, e)).join(', ')}
+      </span>
+      {cultivating ? (
+        <Bar
+          value={c.progress}
+          max={1}
+          label={`${realmTitle(c.realm)} · ${Math.floor(c.progress * 100)}%`}
+          ariaLabel={`${c.name}'s cultivation`}
+        />
+      ) : (
+        <span className="muted text-sm">Too young to cultivate. From {CULTIVATE_AGE}.</span>
+      )}
+      {cultivating && c.realm >= childCeiling(s) && c.progress >= 0.999 && (
+        <span className="muted text-xs">A child of yours does not pass you: they go on when you do.</span>
+      )}
+      <Bar value={c.closeness} max={100} label={`Closeness ${Math.round(c.closeness)}`} ariaLabel={`Closeness with ${c.name}`} />
+      {grown && <Duty c={c} />}
+      <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+        <button className="small" disabled={!!lesson} title={lesson ?? 'A step on their road, once a day'} onClick={() => game.teachChild(c.uid)}>
+          Teach
+        </button>
+        <button className="small" disabled={timeTaken} title={timeTaken ? 'Tomorrow' : 'Closeness, once a day'} onClick={() => game.spendTimeWithChild(c.uid)}>
+          Spend the afternoon
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/** An element as a child's root has it: a variant root's is the mutated one (data/roots.ts, VARIANT_BASE). */
+function elementName(grade: ChildState['grade'], e: string): string {
+  const variant = grade === 'variant' ? Object.entries(VARIANT_BASE).find(([, base]) => base === e)?.[0] : undefined;
+  const name = variant ?? e;
+  return name[0].toUpperCase() + name.slice(1);
+}
+
+/** The real date key the engine writes (systems/time.ts, localDateKey). */
+function localKey(now: number): string {
+  const d = new Date(now);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function Duty({ c }: { c: ChildState }) {
+  const game = useGame();
+  const s = game.state;
+  if (c.duty === 'escort') return <span className="text-sm">Riding with a caravan.</span>;
+  const value = c.duty === 'guard' ? `guard:${c.guardTown}` : 'cultivate';
+  return (
+    <label className="row text-sm" style={{ gap: 6 }}>
+      Duty
+      <select
+        value={value}
+        onChange={(e) => {
+          const v = e.target.value;
+          if (v === 'cultivate') game.setChildDuty(c.uid, 'cultivate');
+          else game.setChildDuty(c.uid, 'guard', v.slice('guard:'.length));
+        }}
+      >
+        <option value="cultivate">Cultivating (half again as fast)</option>
+        {s.clan.towns.map((t) => (
+          <option key={t.id} value={`guard:${t.id}`}>
+            Guarding {townOf(t.id).name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+// ── The clan ─────────────────────────────────────────────
+
+function Clan() {
+  const game = useGame();
+  const s = game.state;
+  const [town, setTown] = useState(SETTLEMENTS[0].id);
+  const [name, setName] = useState('');
+  if (!s.clan.founded) {
+    const blocked = foundBlocker(s, town);
+    return (
+      <>
+        <div className="section-title">Your clan</div>
+        <section className="panel col mb-4" style={{ gap: 8 }}>
+          <span className="muted text-sm">
+            A clan needs a child of your blood and a seat in a town. Its trading house sends caravans from there, and in a war it can take the
+            towns a sect holds.
+          </span>
+          <label className="row text-sm" style={{ gap: 6, flexWrap: 'wrap' }}>
+            Name
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder={`${familyName(s)} Clan`} maxLength={28} />
+          </label>
+          <TownSelect label="Seat" value={town} onChange={setTown} />
+          <div>
+            <button className="primary" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.foundClan(town, name)}>
+              Found the clan ({foundCost(s).toLocaleString()} spirit stones)
+            </button>
+          </div>
+          {blocked && <span className="muted text-sm">{blocked}</span>}
+        </section>
+      </>
+    );
+  }
+  const tier = clanTier(s);
+  const next = CLAN_TIERS.find((t) => t.prestige > clanPrestige(s));
+  return (
+    <>
+      <div className="section-title">Your clan</div>
+      <section className="panel col mb-4" style={{ gap: 8 }}>
+        <div className="spread">
+          <span>
+            Seated in <strong>{townOf(s.clan.seat!).name}</strong>
+          </span>
+          <span className="gold">
+            {tier.name} · prestige {clanPrestige(s)}
+          </span>
+        </div>
+        <ModifierList modifiers={tier.modifiers} />
+        <span className="muted text-sm">
+          Prestige comes from your children’s realms, the towns the clan holds and the caravans that come home.
+          {next ? ` ${next.name} at ${next.prestige}.` : ''}
+        </span>
+        <MoveSeat />
+      </section>
+    </>
+  );
+}
+
+function MoveSeat() {
+  const game = useGame();
+  const s = game.state;
+  const [town, setTown] = useState(s.clan.seat!);
+  const busy = s.clan.caravans.length > 0;
+  return (
+    <details>
+      <summary className="text-sm">Move the seat</summary>
+      <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
+        <TownSelect label="To" value={town} onChange={setTown} />
+        <button
+          className="small"
+          disabled={busy || town === s.clan.seat || s.spiritStones < moveCost(s)}
+          title={busy ? 'Not while caravans are on the road.' : undefined}
+          onClick={() => game.moveClanSeat(town)}
+        >
+          Move ({moveCost(s).toLocaleString()} spirit stones)
+        </button>
+      </div>
+    </details>
+  );
+}
+
+function TownSelect({ label, value, onChange, exclude }: { label: string; value: string; onChange: (id: string) => void; exclude?: string | null }) {
+  return (
+    <label className="row text-sm" style={{ gap: 6 }}>
+      {label}
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
+        {SETTLEMENTS.filter((t) => t.id !== exclude).map((t) => (
+          <option key={t.id} value={t.id}>
+            {t.name.toLowerCase().includes(t.tier) ? t.name : `${t.name} (${t.tier})`}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+// ── The trading house ────────────────────────────────────
+
+function TradingHouse() {
+  const game = useGame();
+  const s = game.state;
+  const others = SETTLEMENTS.filter((t) => t.id !== s.clan.seat);
+  const [to, setTo] = useState(others[0].id);
+  const [size, setSize] = useState<CaravanSize>('train');
+  const [escort, setEscort] = useState<number | null>(null);
+  const free = grownChildren(s).filter((c) => c.duty !== 'escort');
+  const rider = escort !== null && free.some((c) => c.uid === escort) ? escort : null;
+  const terms = caravanTerms(s, to, rider !== null);
+  const blocked = caravanBlocker(s, to, size, rider);
+  const today = Math.floor(s.time.worldSec / DAY_REAL_SEC);
+  return (
+    <>
+      <div className="section-title">The trading house</div>
+      <section className="panel col mb-4" style={{ gap: 8 }}>
+        <span className="muted text-sm">
+          Caravans carry goods from {townOf(s.clan.seat!).name} to another town’s market and come home with the takings: more for a longer road
+          and for a city, less if bandits find them. A grown child riding along keeps most bandits off. The house runs {caravanSlots(s)} at once,
+          one more for each town the clan holds.
+        </span>
+        {s.clan.caravans.length > 0 && (
+          <ul className="col" style={{ gap: 4, margin: 0, padding: 0, listStyle: 'none' }}>
+            {s.clan.caravans.map((cv) => {
+              const left = Math.max(0, cv.back - today);
+              const rode = s.clan.children.find((c) => c.uid === cv.escort);
+              return (
+                <li key={cv.id} className="spread text-sm">
+                  <span>
+                    🐫 To {townOf(cv.to).name}, {cv.stake.toLocaleString()} stones of goods{rode ? `, with ${rode.name}` : ''}
+                  </span>
+                  <span className="muted">back in {duration(left * DAY_REAL_SEC)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+          <TownSelect label="To" value={to} onChange={setTo} exclude={s.clan.seat} />
+          <label className="row text-sm" style={{ gap: 6 }}>
+            Goods
+            <select value={size} onChange={(e) => setSize(e.target.value as CaravanSize)}>
+              {CARAVAN_SIZES.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name} ({caravanStake(s, x.id).toLocaleString()})
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="row text-sm" style={{ gap: 6 }}>
+            Escort
+            <select value={rider ?? ''} onChange={(e) => setEscort(e.target.value ? Number(e.target.value) : null)}>
+              <option value="">None</option>
+              {free.map((c) => (
+                <option key={c.uid} value={c.uid}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <span className="text-sm">
+          Away {duration(terms.days * DAY_REAL_SEC)}, a profit of {pct(terms.profit)}, a {pct(terms.bandits)} chance of bandits.
+        </span>
+        <div>
+          <button className="primary" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.sendCaravan(to, size, rider)}>
+            Send the caravan
+          </button>
+        </div>
+        {blocked && <span className="muted text-sm">{blocked}</span>}
+      </section>
+    </>
+  );
+}
+
+// ── Towns ────────────────────────────────────────────────
+
+function Towns() {
+  const game = useGame();
+  const s = game.state;
+  const now = Date.now();
+  const open = contestableTowns(s, now);
+  const [said, setSaid] = useState<string | null>(null);
+  const sectTowns = SETTLEMENTS.filter((t) => townHolder(t.id));
+  return (
+    <>
+      <div className="section-title">Towns of the sects</div>
+      <section className="panel col mb-4" style={{ gap: 10 }}>
+        <span className="muted text-sm">
+          {sectTowns.length} towns stand on ground a sect holds. While you are at war with one, through your own sect or your sect’s war of the
+          week, its town can be stormed: two guards and its commander, one after another, with your grown children at your side. A town held
+          pays a tribute every day, and once a month its old sect may come for it; children set to guard it make it hold.
+        </span>
+        {s.clan.towns.length > 0 && (
+          <ul className="col" style={{ gap: 4, margin: 0, padding: 0, listStyle: 'none' }}>
+            {s.clan.towns.map((t) => (
+              <li key={t.id} className="spread text-sm">
+                <span>
+                  🏯 {townOf(t.id).name}, taken from the {SECT_BY_ID[townHolder(t.id)!].name}
+                </span>
+                <span className="muted">
+                  {townTribute(s, t.id).toLocaleString()} a day · holds {pct(holdChance(s, t.id))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {open.length ? (
+          open.map((t) => {
+            const g = garrison(s, t.id);
+            const blocked = contestBlocker(s, t.id, now);
+            return (
+              <div key={t.id} className="card col" style={{ gap: 6 }}>
+                <strong>
+                  {t.name}, held by the {SECT_BY_ID[townHolder(t.id)!].name}
+                </strong>
+                <span className="text-sm muted">Its commander, against you and your family:</span>
+                <DuelMatchup me={familyDuelStats(game)} them={g[2].stats} />
+                <div>
+                  <button
+                    className="primary"
+                    disabled={!!blocked}
+                    title={blocked ?? undefined}
+                    onClick={() => {
+                      const r = game.contestTown(t.id);
+                      if (r) setSaid(r.won ? `${t.name} is the clan’s.` : `Thrown back by ${r.bouts[r.bouts.length - 1].title.replace(/^A /, 'a ')}.`);
+                    }}
+                  >
+                    Storm the gate
+                  </button>
+                </div>
+                {blocked && <span className="muted text-sm">{blocked}</span>}
+              </div>
+            );
+          })
+        ) : (
+          <span className="text-sm">
+            No sect you are at war with holds a town now. Held by the sects: {sectTowns.map((t) => `${t.name} (${SECT_BY_ID[townHolder(t.id)!].name})`).join(', ')}.
+          </span>
+        )}
+        {said && <span aria-live="polite">{said}</span>}
+      </section>
+    </>
+  );
+}

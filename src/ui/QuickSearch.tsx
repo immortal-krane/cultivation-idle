@@ -32,6 +32,7 @@ const PAGES: { key: string; name: string }[] = [
   { key: 'martial', name: 'Martial Stage' },
   { key: 'companions', name: 'Dao Companion' },
   { key: 'lineage', name: 'Master & Disciples' },
+  { key: 'clan', name: 'Clan' },
   { key: 'legacy', name: 'Legacy' },
   { key: 'achievements', name: 'Achievements' },
   { key: 'codex', name: 'Codex' },

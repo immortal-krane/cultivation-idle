@@ -5335,6 +5335,38 @@ Save version 71 (`GameState.festivals`).
   time widget, and the Chronicle the day it begins. Achievements: Festival-Goer (three kept), First
   Across the River (win the race), Keeper of the Calendar (all nine keepsakes, a title worth luck).
 
+## Clans, families and companies (roadmap stage 11, 2026-10-30)
+
+deviantMAC asked for clans, families and trading companies, and for the sects' towns to be won. The
+owner chose a bloodline. Save version 72 (`GameState.clan`). A new page, Clan (`UNLOCKS.clan`: a Dao
+companion, or Core Formation), between Master & Disciples and the professions.
+
+- **Children** (data/clan.ts, systems/clan.ts): with a Dao companion and bond level 3, the two of you
+  decide to raise a child, who arrives ten months of the world later (a year of the world is a real
+  day). Up to six, two years apart. The root is drawn from both parents' grades (their middle, now and
+  then a step up or down with luck); a variant child is a mutated metal, water or wood. They take your
+  family name and you give the rest. They cultivate from 6 (0.22 realms a year times the root's
+  speed), faster for a lesson a day and half again as fast on the cultivating duty once grown, at 16;
+  never past one realm below yours. An afternoon together and a lesson each raise closeness.
+- **The clan**: founded with a child, a seat in any town and a stone wager. Prestige from children's
+  realms (4 a realm), towns held (25 each) and caravans home (1 each, to 60) gives the head luck,
+  gathering and, high up, cultivation (`CLAN_TIERS`).
+- **The trading house**: caravans from the seat to another town's market, one at a time and one more
+  per town held (to four). A quarter, half or whole wager of goods; 6% a road and 8% more into a
+  city, 10% more through a town the clan holds; three days a road each way; bandits 5% a point of the
+  destination's danger, cut by two thirds with a grown child riding along, take half.
+- **Towns from the sects**: a town on ground a sect holds (data/map.ts `heldBy`) can be stormed while
+  you are at war with that sect, through your own sect's war or your sect's war of the week: a gate
+  guard 0.2 realms behind you, a captain level with you and a commander 0.25 past, measured on the
+  slab's plain middle (Mo Qingyu), each grown child adding 5% to you. Alone, about one try in five; with
+  three grown children, a little over half. Once a day each. A held town pays tribute daily (2 to 5% of
+  a wager by size); each month its sect comes for it a quarter of the time, and it holds 40% plus 25%
+  per child guarding it.
+- **Achievements**: A Child of Your Own, Banners Over the Gate, A Clan of the Age (prestige 200; the
+  title Clan Patriarch or Matriarch).
+- **Not yet**: the children in the 3D abode and walk, the clan seat drawn on the map, and what a
+  clan leaves to your next life.
+
 ## Deploying Ascendant Dao (web + phone)
 
 

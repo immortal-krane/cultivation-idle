@@ -28,6 +28,7 @@ export const GUIDE_PAGE_OF: Partial<Record<string, string>> = {
   world: 'wiki/the-world',
   sect: 'wiki/the-world',
   ownSect: 'wiki/the-world',
+  clan: 'wiki/the-world',
   martial: 'wiki/the-world',
   companions: 'wiki/the-world',
   lineage: 'wiki/the-world',

@@ -28,6 +28,7 @@ import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmTitle, SOUL_STRENGTHS } fr
 import { HEART_SETTLE_PER_DAY, SECLUSION_TERMS } from '../data/seclusion';
 import { SECRET_REALMS } from '../data/secretRealms';
 import { FESTIVALS } from '../data/festivals';
+import { CHILD_BOND_LEVEL, CHILD_MONTHS, CULTIVATE_AGE, GROWN_AGE, MAX_CHILDREN } from '../data/clan';
 import { MISSION_REROLL_COST, MISSION_SLOTS, SECT_INHERITANCE_CONTRIBUTION, SECT_INHERITANCE_RANK, SECT_RANKS, SECTS } from '../data/sects';
 import { SKILL_ORDER, SKILLS } from '../data/skills';
 import { STAKES, STELE_TIERS } from '../data/stele';
@@ -797,7 +798,7 @@ export function WorldGuide() {
   return (
     <>
       <p className="wiki-lede">Other people: the map and its towns, the old sects and your own, your rivals, your companion and your disciples.</p>
-      <Toc pages={toc(['world', 'sect', 'ownSect', 'martial', 'companions', 'lineage'])} />
+      <Toc pages={toc(['world', 'sect', 'ownSect', 'martial', 'companions', 'lineage', 'clan'])} />
 
       <PageSection page="world">
         <p>
@@ -1039,6 +1040,23 @@ export function WorldGuide() {
           favour and makes their guidance ready again at once. Acknowledged {MASTER_ACK_FOR_TRIAL} times with{' '}
           {MASTER_FAVOUR_FOR_TRIAL} tasks done, you may face their trial: win it and you leave with their blessing, no karma
           lost, keeping half of what they gave you, and free to bow to a master for the road above.
+        </p>
+      </PageSection>
+
+      <PageSection page="clan" title="Clan">
+        <p>
+          With a Dao companion and a bond of level {CHILD_BOND_LEVEL}, the two of you can raise a child: they arrive {CHILD_MONTHS} months
+          of the world later (a year of the world is a day of yours), up to {MAX_CHILDREN} of them, with a spirit root drawn from both of
+          yours. You name them. They cultivate from {CULTIVATE_AGE}, faster for a lesson from you each day, and never pass one realm below
+          your own; at {GROWN_AGE} they are grown and take a duty.
+        </p>
+        <p>
+          With a child of your blood you can found a clan, seated in any town. Its trading house sends caravans from the seat to other
+          towns&rsquo; markets: a longer road and a city pay better, a dangerous road draws bandits, and a grown child riding along keeps
+          most of them off. While you are at war with a sect, through your own sect or your sect&rsquo;s war of the week, its town can be
+          stormed: two guards and a commander, with your grown children fighting beside you. A town held pays tribute every day and adds a
+          caravan; once a month its old sect may come for it, and children set to guard it make it hold. Prestige, from your
+          children&rsquo;s realms, your towns and your caravans, gives the clan&rsquo;s head a bonus.
         </p>
       </PageSection>
     </>

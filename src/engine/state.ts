@@ -1,5 +1,6 @@
 import type { CurseId } from '../data/curses';
 import type { FestivalId } from '../data/festivals';
+import type { CaravanSize, ChildDuty } from '../data/clan';
 import type { Furnishing, RoomKey } from '../data/abodeRooms';
 import type { FireMode } from '../data/crafting';
 import type { OriginId } from '../data/story';
@@ -20,7 +21,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 71;
+export const SAVE_VERSION = 72;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -837,6 +838,69 @@ export interface EmergeReportState {
   karmaAfter?: number;
 }
 
+/** A child of yours (systems/clan.ts). */
+export interface ChildState {
+  uid: number;
+  name: string;
+  gender: 'male' | 'female';
+  grade: RootGrade;
+  elements: BaseElement[];
+  /** The in-game day they were born. */
+  bornDay: number;
+  realm: number;
+  progress: number;
+  /** 0 to 100. */
+  closeness: number;
+  duty: ChildDuty;
+  /** The town they guard, on that duty. */
+  guardTown: string | null;
+  /** The real dates of their last lesson and the last afternoon together (one of each a day). */
+  lessonDate: string | null;
+  timeDate: string | null;
+  /** Whether you have named them yourself. */
+  named: boolean;
+}
+
+/** A caravan of the clan's trading house on the road. */
+export interface CaravanState {
+  id: number;
+  to: string;
+  stake: number;
+  size: CaravanSize;
+  /** The in-game day it comes home. */
+  back: number;
+  /** The grown child riding with it, if any. */
+  escort: number | null;
+}
+
+export interface ClanState {
+  children: ChildState[];
+  expecting: { dueDay: number; partner: string } | null;
+  /** The day the youngest was born, or -1. */
+  lastBirthDay: number;
+  nextUid: number;
+  founded: boolean;
+  name: string;
+  seat: string | null;
+  foundedDay: number;
+  towns: { id: string; takenDay: number }[];
+  caravans: CaravanState[];
+  nextCaravan: number;
+  caravansHome: number;
+  /** The in-game day each town was last stormed. */
+  tryDay: Record<string, number>;
+  /** The in-game month the sects last came for their towns, and the last day lived. */
+  retakeMonth: number;
+  day: number;
+}
+
+export function newClan(): ClanState {
+  return {
+    children: [], expecting: null, lastBirthDay: -1, nextUid: 1, founded: false, name: '', seat: null, foundedDay: -1,
+    towns: [], caravans: [], nextCaravan: 1, caravansHome: 0, tryDay: {}, retakeMonth: -1, day: -1,
+  };
+}
+
 export interface PersonalDiscipleState {
   uid: number;
   name: string;
@@ -1154,6 +1218,11 @@ export interface GameState {
    * "lantern-2027"), the day number each festival's rite was last kept, the lantern riddles read
    * today and lately, and the festivals whose keepsake you hold.
    */
+  /**
+   * Your family and clan (systems/clan.ts): the children you raise with your Dao companion, the clan
+   * they grow into, its seat, the towns it holds and its trading house's caravans.
+   */
+  clan: ClanState;
   festivals: {
     seen: string[];
     kept: string[];
@@ -1364,6 +1433,7 @@ export function createInitialState(seed: number, now: number): GameState {
     curse: null,
     curseMonth: -1,
     festivals: { seen: [], kept: [], rite: {}, riddles: { day: -1, done: 0, seen: [] }, keepsakes: [] },
+    clan: newClan(),
     talismanBelt: [null, null, null],
     techniqueMastery: {},
     dungeonRecords: {},

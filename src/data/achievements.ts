@@ -3,6 +3,7 @@ import { levelFromXp } from '../engine/xp';
 import { beastLevelFromXp } from './beasts';
 import { LANDMARKS, SECRETS } from './explore';
 import { FESTIVALS } from './festivals';
+import { clanPrestige } from './clan';
 import { HUNTING_GROUNDS } from './hunt';
 import { REALMS } from './realms';
 import { RANKED_BY_ID } from './physiqueRanks';
@@ -197,6 +198,10 @@ const LIST: AchievementDef[] = [
   statA('festivalGoer', 'Festival-Goer', '🏮', 'fortune', 2, 'Keep the rite of three festivals.', 'festivalsKept', 3),
   a('everyFestival', 'Keeper of the Calendar', '🧧', 'fortune', 8, `Hold the keepsake of all ${FESTIVALS.length} festivals.`, (s) => [s.festivals.keepsakes.length, FESTIVALS.length], 'Keeper of the Calendar'),
   statA('boatRace', 'First Across the River', '🐉', 'fortune', 2, 'Win the Dragon Boat race.', 'boatRacesWon', 1),
+  // Your clan (data/clan.ts)
+  statA('firstChild', 'A Child of Your Own', '👶', 'abode', 3, 'Raise a child with your Dao companion.', 'childrenBorn', 1),
+  statA('townTaken', 'Banners Over the Gate', '🏯', 'sect', 5, 'Take a town from a sect for your clan.', 'townsTaken', 1),
+  a('clanOfTheAge', 'A Clan of the Age', '🏮', 'sect', 10, 'Raise your clan’s prestige to 200.', (s) => [Math.min(200, clanPrestige(s)), 200], ['Clan Patriarch', 'Clan Matriarch']),
 
   // Your sect (docs/SPEC.md, stage 3)
   a('sectFounded', 'A Mountain of Your Own', '⛰️', 'sect', 5, 'Found a sect of your own.', (s) => [s.ownSect.founded ? 1 : 0, 1]),

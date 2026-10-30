@@ -46,6 +46,7 @@ export const PAGE_SEAL: Record<string, string> = {
   martial: '擂台',
   companions: '道侣',
   lineage: '师徒',
+  clan: '家族',
   legacy: '传承',
   achievements: '功绩',
   codex: '典籍',

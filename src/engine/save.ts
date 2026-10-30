@@ -5,7 +5,7 @@ import { FORMATION_SLOTS_MAX } from '../data/formations';
 import { ITEMS } from '../data/items';
 import { ALL_DAO_ORDER, daoLevelFromInsight, insightForLevel, insightToNext } from '../data/daos';
 import { REALMS } from '../data/realms';
-import { createInitialState, SAVE_VERSION, type GameState } from './state';
+import { createInitialState, newClan, SAVE_VERSION, type GameState } from './state';
 
 /** Pre-accounts save key (a single anonymous save per device). */
 export const LEGACY_STORAGE_KEY = 'ascendant-dao-save';
@@ -77,6 +77,11 @@ const migrations: Record<number, Migration> = {
   70: (raw) => {
     // Festivals of the calendar (roadmap stage 10).
     raw.festivals ??= { seen: [], kept: [], rite: {}, riddles: { day: -1, done: 0, seen: [] }, keepsakes: [] };
+    return raw;
+  },
+  71: (raw) => {
+    // Clans, families and companies (roadmap stage 11).
+    raw.clan ??= newClan();
     return raw;
   },
   // 68 -> 69: the story can be put aside for later.

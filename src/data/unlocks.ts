@@ -50,6 +50,7 @@ export type PageKey =
   | 'codex'
   | 'companions'
   | 'lineage'
+  | 'clan'
   | 'treasures'
   | 'seclusion'
   | 'soul'
@@ -360,6 +361,15 @@ export const UNLOCKS: Unlock[] = [
     requirement: stageText(2, 4),
     blurb: 'Who taught you, and who you teach. Disciples grow under your hand, fight beside you and bring you what they find.',
     first: 'Take a disciple. They cost nothing but attention.',
+  },
+  {
+    key: 'clan',
+    name: 'Clan',
+    // With a Dao companion there is a family to raise; from Core Formation the page shows how.
+    when: (s) => !!s.companions.partner || s.player.realm >= 3,
+    requirement: `A Dao companion, or ${realmTitle(3)}`,
+    blurb: 'The children you raise with your Dao companion, the clan they grow into, its trading house, and the towns it takes from the sects.',
+    first: 'With your companion, decide to raise a child.',
   },
 
   // ── Core Formation and beyond ────────────────────────
