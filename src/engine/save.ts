@@ -74,6 +74,11 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  70: (raw) => {
+    // Festivals of the calendar (roadmap stage 10).
+    raw.festivals ??= { seen: [], kept: [], rite: {}, riddles: { day: -1, done: 0, seen: [] }, keepsakes: [] };
+    return raw;
+  },
   // 68 -> 69: the story can be put aside for later.
   68: (raw) => {
     if (raw.story) raw.story.aside ??= false;

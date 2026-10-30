@@ -11,6 +11,7 @@ import { here, tradeBlocker, VENUE_NAMES } from './place';
 import { addItem, alreadyKnows, itemCount, MEAL_BUFF_ID, removeItem } from './inventory';
 import { playerStats } from '../stats';
 import { inSeclusion } from './seclusion';
+import { festivalDish } from './festivals';
 
 // Where you are standing lives in `place`, which imports nothing else in the engine, because the
 // storage ring has to ask it too and half the engine reaches the ring.
@@ -178,20 +179,23 @@ export function sellJunk(g: GameContext): number {
 
 // ── The restaurant ───────────────────────────────────────
 
-export function menuHere(state: GameState) {
+/** What the restaurant here serves, the festival's dish first while one is on (systems/festivals.ts). */
+export function menuHere(state: GameState, now = Date.now()) {
   const town = here(state);
-  return town ? restaurantMenu(town) : [];
+  if (!town) return [];
+  const dish = festivalDish(now);
+  return dish ? [dish, ...restaurantMenu(town)] : restaurantMenu(town);
 }
 
 /**
  * Eating out. The plate is served, eaten and cleared: it never enters your storage ring, so this is
  * a way to spend stones on an effect rather than a way to stock up cheaply on food you could cook.
  */
-export function dine(g: GameContext, itemId: string): boolean {
+export function dine(g: GameContext, itemId: string, now = Date.now()): boolean {
   const s = g.state;
   if (!canTrade(g, 'restaurant')) return false;
 
-  const dish = menuHere(s).find((d) => d.itemId === itemId);
+  const dish = menuHere(s, now).find((d) => d.itemId === itemId);
   const food = ITEMS[itemId]?.food;
   if (!dish || !food) return false;
   if (s.spiritStones < dish.price) return false;

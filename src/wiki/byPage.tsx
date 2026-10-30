@@ -27,6 +27,7 @@ import { PHYSIQUE_RANKS, physiquesOfRank } from '../data/physiqueRanks';
 import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmTitle, SOUL_STRENGTHS } from '../data/realms';
 import { HEART_SETTLE_PER_DAY, SECLUSION_TERMS } from '../data/seclusion';
 import { SECRET_REALMS } from '../data/secretRealms';
+import { FESTIVALS } from '../data/festivals';
 import { MISSION_REROLL_COST, MISSION_SLOTS, SECT_INHERITANCE_CONTRIBUTION, SECT_INHERITANCE_RANK, SECT_RANKS, SECTS } from '../data/sects';
 import { SKILL_ORDER, SKILLS } from '../data/skills';
 import { STAKES, STELE_TIERS } from '../data/stele';
@@ -828,6 +829,13 @@ export function WorldGuide() {
         <p>
           <strong>Travelling merchants.</strong> {MERCHANTS.length} merchants go round the towns, staying {MERCHANT_STAY_DAYS}{' '}
           days in each with goods no market sells. This page says where each one is.
+        </p>
+        <p>
+          <strong>Festivals.</strong> {FESTIVALS.length} of the old festivals come round on their real dates, by your own
+          calendar: {FESTIVALS.map((f) => f.name).join(', ')}. Each runs about a week. While it lasts, a secret realm of its own
+          opens once a day to every realm, every restaurant serves its dish, and there is a rite to keep each day (lantern
+          riddles at the Lantern Festival, a boat race rowed to the drum at the Dragon Boat). Beat its realm&rsquo;s guardian
+          once and its keepsake, a piece for your abode, is yours. World Events, Festivals, shows the one on and the ones to come.
         </p>
       </PageSection>
 

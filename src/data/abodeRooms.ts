@@ -1,4 +1,5 @@
 import { ROOMS, type RoomId } from './abode';
+import { FESTIVALS } from './festivals';
 import type { ItemDef, Modifier } from './types';
 
 /**
@@ -27,7 +28,9 @@ export type FurnitureKind =
   | 'anvil' | 'hearth' | 'quench' | 'crystal' | 'plant' | 'desk' | 'pool' | 'arrayDisc' | 'nest'
   | 'workbench' | 'bed' | 'rug' | 'weaponRack' | 'field' | 'counter' | 'stove'
   // Not sold in any town: made, won at auction, or found in a secret realm (DecorDef.source).
-  | 'stand' | 'teaPuppet' | 'wardScroll' | 'guqin' | 'calligraphy' | 'spiritPine' | 'starFragment';
+  | 'stand' | 'teaPuppet' | 'wardScroll' | 'guqin' | 'calligraphy' | 'spiritPine' | 'starFragment'
+  // The festivals' keepsakes (data/festivals.ts).
+  | 'couplets' | 'riddleLantern' | 'willowVase' | 'dragonBoat' | 'magpieBridge' | 'lotusLantern' | 'jadeRabbit' | 'chrysanthemum' | 'plumChart';
 
 export interface FurnitureDef {
   name: string;
@@ -47,6 +50,15 @@ export const FURNITURE: Record<FurnitureKind, FurnitureDef> = {
   calligraphy: { name: 'An immortal’s calligraphy', w: 1.6, d: 0.35, h: 2, solid: true },
   spiritPine: { name: 'Thousand-year spirit pine', w: 0.9, d: 0.9, h: 1.3, solid: true },
   starFragment: { name: 'Fallen star fragment', w: 0.8, d: 0.8, h: 1, solid: true },
+  couplets: { name: 'Spring couplets', w: 1.4, d: 0.3, h: 2, solid: true },
+  riddleLantern: { name: 'Riddle lantern', w: 0.6, d: 0.6, h: 1.8, solid: true },
+  willowVase: { name: 'Willow in a vase', w: 0.5, d: 0.5, h: 1.2, solid: true },
+  dragonBoat: { name: 'Model dragon boat', w: 1.6, d: 0.5, h: 0.8, solid: true },
+  magpieBridge: { name: 'Magpie bridge', w: 1.3, d: 0.5, h: 0.8, solid: true },
+  lotusLantern: { name: 'Lotus lantern', w: 0.6, d: 0.6, h: 0.7, solid: true },
+  jadeRabbit: { name: 'Jade rabbit', w: 0.6, d: 0.6, h: 0.9, solid: true },
+  chrysanthemum: { name: 'Chrysanthemums in a pot', w: 0.6, d: 0.6, h: 0.9, solid: true },
+  plumChart: { name: 'Nine Nines plum chart', w: 1.2, d: 0.35, h: 2, solid: true },
   cushion: { name: 'Prayer cushion', w: 0.9, d: 0.9, h: 0.37, solid: false },
   lowTable: { name: 'Low table', w: 1.6, d: 1, h: 0.35, solid: true },
   incense: { name: 'Incense burner', w: 0.8, d: 0.8, h: 1.2, solid: true },
@@ -181,7 +193,7 @@ export interface DecorDef {
   bonus: Modifier[];
   description: string;
   /** Where it comes from when it is not sold in the towns: a recipe, the auction floor, a secret realm. */
-  source?: 'craft' | 'auction' | 'realm';
+  source?: 'craft' | 'auction' | 'realm' | 'festival';
 }
 
 export const DECOR: DecorDef[] = [
@@ -207,6 +219,8 @@ export const DECOR: DecorDef[] = [
   // Found in the secret realms (data/secretRealms.ts).
   { kind: 'spiritPine', itemId: 'furn_spiritPine', icon: '🌲', sellPrice: 2000, bonus: [{ key: 'lifespanFlat', value: 2 }], source: 'realm', description: 'A pine a thousand years old and no taller than a child, still growing a needle a decade.' },
   { kind: 'starFragment', itemId: 'furn_starFragment', icon: '☄️', sellPrice: 4800, bonus: [{ key: 'cultivationPct', value: 2 }], source: 'realm', description: 'A piece of a star that fell into a secret realm. It is still warm, and it is still falling, very slowly.' },
+  // Kept from the festivals, one each (data/festivals.ts).
+  ...FESTIVALS.map((f): DecorDef => ({ kind: f.keepsake.kind, itemId: f.keepsake.itemId, icon: f.keepsake.icon, sellPrice: 1500, bonus: f.keepsake.bonus, source: 'festival', description: f.keepsake.description })),
 ];
 
 export const DECOR_BY_KIND: Partial<Record<FurnitureKind, DecorDef>> = Object.fromEntries(DECOR.map((d) => [d.kind, d]));

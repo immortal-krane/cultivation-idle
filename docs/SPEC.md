@@ -5301,6 +5301,40 @@ The owner approved every idea that was waiting, and two fixes. Save version 70.
   six beast cores of your realm burned, and the caster beaten (a rival's numbers a fifth of a realm past
   yours; about 45% a try, once a day).
 
+## Festivals of the calendar (roadmap stage 10, 2026-10-30)
+
+The owner chose a fuller calendar than the roadmap's four, so one comes round every month or two.
+Save version 71 (`GameState.festivals`).
+
+- **Nine festivals on their real dates** (data/festivals.ts): Spring Festival, Lantern, Qingming,
+  Dragon Boat, Qixi, Ghost Festival, Mid-Autumn, Double Ninth, Winter Solstice. Each runs seven
+  days in the player's own time zone: three either side of the date, and the Spring Festival from
+  New Year's Eve to the fifth day. The lunar dates are a checked table (`FESTIVAL_DATES`, 2026 to
+  2035), not the browser's Chinese calendar, which is a day out in 2027 and 2030; the test fails two
+  years before the table runs out. No two festivals overlap.
+- **A realm only then** (data/secretRealms.ts `FESTIVAL_REALMS`, `FESTIVAL_GUARDIANS`): one per
+  festival for each band of the secret realms, so it is open to every realm, with the band's beasts,
+  herbs and treasures plus the festival's dish, and a guardian of the festival's own (the Nian, the
+  Lantern Thief, the River Jiao...) as strong as the band's. Once a day while the festival lasts,
+  counted per festival, not per band (`entryKey`). Kept out of `SECRET_REALMS` and of `MONSTERS`, so
+  no list of the realms on a clock, bestiary or boss pool finds them; the realm list shows the one
+  for your band while it is on (`visibleRealms`).
+- **A keepsake** (`festivalGuardianBeaten`): the first time you beat a festival's guardian, its
+  keepsake goes into your haul, a piece of abode furniture with a small bonus (data/abodeRooms.ts,
+  `source: 'festival'`, drawn in RoomMode.tsx). After that it can still drop from the guardian.
+- **Its dish** (`festivalDish`): every restaurant serves it while the festival lasts, a buff of an
+  hour; it is kept off the menu the rest of the year (`FESTIVAL_FOOD_IDS`).
+- **A rite a day** (systems/festivals.ts): firecrackers and a red envelope (half a stone wager),
+  sweeping the graves (Dao heart), three lantern riddles (a fifth of a wager each when right; thirty
+  riddles, none repeated until all are read), the boat race (ten beats of a drum, pull while the mark
+  is in the gold; three crews; the purse by place; "Row steadily" counts half the strokes, for anyone
+  who would rather not row to a beat or has reduced motion on), the magpie bridge (bond with your
+  partner, or a wish alone), river lanterns (karma), watching the moon, climbing the heights, and the
+  solstice dumplings (a full heal). Most leave a buff of a few hours.
+- **Where**: World Events, Festivals (open on that tab while one is on), the festival's icon in the
+  time widget, and the Chronicle the day it begins. Achievements: Festival-Goer (three kept), First
+  Across the River (win the race), Keeper of the Calendar (all nine keepsakes, a title worth luck).
+
 ## Deploying Ascendant Dao (web + phone)
 
 

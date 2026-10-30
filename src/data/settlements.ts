@@ -1,4 +1,5 @@
 import { DECOR_BY_ITEM } from './abodeRooms';
+import { FESTIVAL_FOOD_IDS } from './festivals';
 import { ITEMS, ITEM_LIST } from './items';
 import { SKILL_ACTIONS } from './skills';
 import type { Modifier } from './types';
@@ -394,7 +395,8 @@ export interface DishEntry {
  */
 export function restaurantMenu(settlement: SettlementDef): DishEntry[] {
   const rule = TIERS[settlement.tier];
-  return ITEM_LIST.filter((i) => i.category === 'food' && i.food && i.sellPrice <= rule.menuCeiling)
+  // A festival's dish is served only while it lasts (systems/festivals.ts, festivalDish).
+  return ITEM_LIST.filter((i) => i.category === 'food' && i.food && i.sellPrice <= rule.menuCeiling && !FESTIVAL_FOOD_IDS.has(i.id))
     .map((i) => ({ itemId: i.id, price: Math.max(5, Math.round(i.sellPrice * 9)) }))
     .sort((a, b) => a.price - b.price);
 }

@@ -3,7 +3,7 @@ import { DECOR, DECOR_BY_KIND, ROOM_LAYOUT } from '../data/abodeRooms';
 import { marketStock, SETTLEMENTS } from '../data/settlements';
 import { SKILL_ACTIONS } from '../data/skills';
 import { LOT_POOL } from '../data/auction';
-import { SECRET_REALMS } from '../data/secretRealms';
+import { FESTIVAL_REALMS, SECRET_REALMS } from '../data/secretRealms';
 import { standTreasures } from '../world3d/trophies';
 import { newSimGame } from './balance/sim';
 import { computeTotals } from './modifiers';
@@ -81,12 +81,13 @@ describe('furniture of your own', () => {
     const made = new Set(Object.values(SKILL_ACTIONS).flatMap((a) => a.outputs.map((o) => o.itemId)));
     const won = new Set(LOT_POOL.map((l) => l.id));
     const found = new Set(SECRET_REALMS.flatMap((r) => r.treasures.map((t) => t.itemId)));
+    const kept = new Set(FESTIVAL_REALMS.flatMap((r) => r.guardianLoot.map((t) => t.itemId)));
     for (const d of DECOR.filter((x) => x.source)) {
       expect(sold(d.itemId), `${d.itemId} is on a shelf`).toBe(false);
-      const from = d.source === 'craft' ? made : d.source === 'auction' ? won : found;
+      const from = d.source === 'craft' ? made : d.source === 'auction' ? won : d.source === 'festival' ? kept : found;
       expect(from.has(d.itemId), `${d.itemId} has no way to you`).toBe(true);
     }
-    expect(DECOR.filter((x) => x.source).map((x) => x.source)).toEqual(expect.arrayContaining(['craft', 'auction', 'realm']));
+    expect(DECOR.filter((x) => x.source).map((x) => x.source)).toEqual(expect.arrayContaining(['craft', 'auction', 'realm', 'festival']));
   });
 
   it('a treasure stand shows one of your treasures, attuned ones first, none in two places', () => {

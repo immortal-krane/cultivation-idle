@@ -746,3 +746,9 @@
   /* The pulse that marks where you stand animates its own ring; at war, the red one holds. */
   animation: none;
 }
+
+/* The Dragon Boat drum (FestivalsPanel.tsx): a mark sweeps the bar once a beat; pull while it is in the gold. */
+.boat-drum { position: relative; height: 18px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--panel-2); overflow: hidden; }
+.boat-drum-gold { position: absolute; top: 0; bottom: 0; left: 38%; width: 24%; background: var(--gold-line); }
+.boat-drum-mark { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; will-change: transform; }
+.boat-drum-mark::before { content: ''; position: absolute; top: -2px; bottom: -2px; left: -2px; width: 4px; background: var(--text); }

@@ -89,6 +89,7 @@ import { answerChallenge, challenge, placeBet, tickStele, withdrawBet, type Duel
 import { tickRivalChase, type DuelResult } from './systems/rivals';
 import { bindNatal, temperNatal } from './systems/natal';
 import { faceCaster, offerCores, tickCurse } from './systems/curse';
+import { answerRiddle, keepRite, rowRace, tickFestivals } from './systems/festivals';
 import { sendToGathering, type GatheringResult } from './systems/discipleGathering';
 import { runOpenTournament, type OpenTournamentReport } from './systems/openTournament';
 import { refineGu, releaseGu, tickGu, refineUpward } from './systems/gu';
@@ -401,6 +402,7 @@ export class Game implements GameContext {
     this.lastRealTick = now;
     tickWorldBoss(this, now);
     tickSectWar(this, now);
+    tickFestivals(this, now);
     checkRealmClosing(this, now);
   }
 
@@ -1979,6 +1981,37 @@ export class Game implements GameContext {
     const ok = offerCores(this);
     if (ok) this.commit();
     return ok;
+  }
+
+  // Festivals of the calendar (systems/festivals.ts)
+  /** Keep the day's rite of the festival on now. */
+  keepFestivalRite(): string | null {
+    const said = keepRite(this, Date.now());
+    if (said) {
+      this.commit();
+      this.save();
+    }
+    return said;
+  }
+
+  /** Guess the riddle on today's lantern. */
+  guessRiddle(riddleId: string, answer: string): boolean | null {
+    const right = answerRiddle(this, riddleId, answer, Date.now());
+    if (right !== null) {
+      this.commit();
+      this.save();
+    }
+    return right;
+  }
+
+  /** Row in the Dragon Boat race, with the strokes pulled in time. */
+  rowBoatRace(strokes: number): { place: number; purse: number } | null {
+    const r = rowRace(this, strokes, Date.now());
+    if (r) {
+      this.commit();
+      this.save();
+    }
+    return r;
   }
 
   /** Face whoever laid the curse on you. */

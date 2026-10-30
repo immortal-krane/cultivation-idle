@@ -42,8 +42,7 @@ import { OpportunitiesPage } from './ui/pages/OpportunitiesPage';
 import { PhysiquePage } from './ui/pages/PhysiquePage';
 import { CompanionsPage } from './ui/pages/CompanionsPage';
 import { isDualCultivating } from './engine/systems/companions';
-import { SECRET_REALMS } from './data/secretRealms';
-import { entryRequirements } from './engine/systems/secretRealm';
+import { entryRequirements, visibleRealms } from './engine/systems/secretRealm';
 import { SectPage } from './ui/pages/SectPage';
 import { currentSect, missionProgress, tournamentsOpen } from './engine/systems/sect';
 import { SettingsPage } from './ui/pages/SettingsPage';
@@ -207,7 +206,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   const claimable = s.daily.tasks.filter((t, i) => !t.claimed && dailyTaskProgress(s, i).done).length;
   const sect = currentSect(s);
   const nowMs = Date.now();
-  const openRealms = SECRET_REALMS.filter((r) => entryRequirements(game, r, nowMs).every((q) => q.met)).length;
+  const openRealms = visibleRealms(game.state, nowMs).filter((r) => entryRequirements(game, r, nowMs).every((q) => q.met)).length;
   const worldTown = settlementHere(s);
   // An unlocked incubator standing empty while an egg waits in storage.
   const freeIncubator = s.beasts.incubators.slice(0, incubatorCount(s)).some((inc) => inc === null);

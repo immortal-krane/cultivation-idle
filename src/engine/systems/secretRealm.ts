@@ -1,6 +1,5 @@
 import { awakenInnate, currentRank } from './ascent';
 import { HEAVEN_RANK } from '../../data/physiqueRanks';
-import { MONSTERS } from '../../data/combat';
 import { feedDaos } from './dao';
 import { ITEMS } from '../../data/items';
 import { autoHealHolds } from './combat';
@@ -26,7 +25,9 @@ import {
   type SecretRealmDef,
   type WeightedItem,
   SECRET_REALMS,
+  realmBeast,
 } from '../../data/secretRealms';
+import { festivalGuardianBeaten, festivalRealmFor, festivalRealmSchedule } from './festivals';
 import { pathLevel } from '../modifiers';
 import { chance, randInt, weightedPick } from '../rng';
 import { addStat, type FloorEvent, type GameContext, type GameState, type SecretRealmRun } from '../state';
@@ -52,6 +53,7 @@ export interface RealmSchedule {
 }
 
 export function realmSchedule(def: SecretRealmDef, now: number): RealmSchedule {
+  if (def.festival) return festivalRealmSchedule(def.festival, now);
   const period = def.periodHours * 3_600_000;
   const openMs = def.openMinutes * 60_000;
   const offset = def.offsetHours * 3_600_000;
@@ -61,13 +63,27 @@ export function realmSchedule(def: SecretRealmDef, now: number): RealmSchedule {
   return { open: false, openingId: cycle + 1, opensAt: start + period, closesAt: start + period + openMs };
 }
 
+/**
+ * What an entry is recorded under: the realm's own id, or for a festival's realm the festival's, so
+ * breaking through to the next band does not open its realm a second time the same day.
+ */
+function entryKey(def: SecretRealmDef): string {
+  return def.festival ? `festival:${def.festival}` : def.id;
+}
+
+/** The secret realms listed for you: every realm on its clock, and the festival's realm for your band while a festival is on. */
+export function visibleRealms(state: GameState, now: number): SecretRealmDef[] {
+  const fest = festivalRealmFor(state, now);
+  return fest ? [fest, ...SECRET_REALMS] : SECRET_REALMS;
+}
+
 export function entryRequirements(g: GameContext, def: SecretRealmDef, now: number): { label: string; met: boolean }[] {
   const s = g.state;
   const sched = realmSchedule(def, now);
   return [
     { label: `Realm: ${realmTitle(def.minRealm)} to ${realmTitle(def.maxRealm)}`, met: s.player.realm >= def.minRealm && s.player.realm <= def.maxRealm },
-    { label: 'The realm is open', met: sched.open },
-    { label: 'Not yet entered this opening', met: s.secretRealms.entered[def.id] !== sched.openingId },
+    { label: def.festival ? 'The festival is on' : 'The realm is open', met: sched.open },
+    { label: def.festival ? 'Not yet entered today' : 'Not yet entered this opening', met: s.secretRealms.entered[entryKey(def)] !== sched.openingId },
     { label: 'Not inside another realm', met: !s.secretRealms.run },
     { label: 'At least 50% vitality', met: s.player.hp >= playerStats(s, g.mods()).maxHp * ENTRY_MIN_HP_PCT },
   ];
@@ -78,7 +94,7 @@ export function enterSecretRealm(g: GameContext, realmId: string, now: number): 
   const def = SECRET_REALM_BY_ID[realmId];
   if (!def || !entryRequirements(g, def, now).every((r) => r.met)) return false;
   const sched = realmSchedule(def, now);
-  s.secretRealms.entered[def.id] = sched.openingId;
+  s.secretRealms.entered[entryKey(def)] = sched.openingId;
   const run: SecretRealmRun = {
     realmId,
     openingId: sched.openingId,
@@ -169,11 +185,11 @@ export function floorChoices(g: GameContext): FloorChoice[] {
   }
   const luck = effectiveLuck(s, g.mods());
   const fight = (monsterId: string, guardian: boolean) =>
-    fightOdds(playerDuelStats(g), run.hp, monsterDuelStats(MONSTERS[monsterId], monsterScale(run.floor, guardian)), REALM_FIGHT_MAX_SEC);
+    fightOdds(playerDuelStats(g), run.hp, monsterDuelStats(realmBeast(monsterId), monsterScale(run.floor, guardian)), REALM_FIGHT_MAX_SEC);
   switch (ev.type) {
     case 'beast':
       return [
-        { id: 'fight', label: `Fight the ${MONSTERS[ev.monsterId!].name}`, odds: fight(ev.monsterId!, false) },
+        { id: 'fight', label: `Fight the ${realmBeast(ev.monsterId!).name}`, odds: fight(ev.monsterId!, false) },
         { id: 'sneak', label: 'Sneak past', odds: luckCheckOdds(luck, sneakDifficulty(run.floor)), detail: 'Failure forces the fight' },
       ];
     case 'herbs':
@@ -200,7 +216,7 @@ export function floorChoices(g: GameContext): FloorChoice[] {
       ];
     case 'guardian':
       return [
-        { id: 'fight', label: `Challenge the guardian, ${MONSTERS[ev.monsterId!].name}`, odds: fight(ev.monsterId!, true) },
+        { id: 'fight', label: `Challenge the guardian, ${realmBeast(ev.monsterId!).name}`, odds: fight(ev.monsterId!, true) },
         { id: 'leave', label: 'Leave with your treasures', odds: null },
       ];
   }
@@ -229,7 +245,7 @@ type FightOutcome = 'won' | 'withdrew' | 'ejected';
 /** Dying ejects you; a fight you cannot finish in time means withdrawing empty-handed. */
 function resolveFight(g: GameContext, def: SecretRealmDef, run: SecretRealmRun, monsterId: string, guardian: boolean): FightOutcome {
   const s = g.state;
-  const m = MONSTERS[monsterId];
+  const m = realmBeast(monsterId);
   const enemy = monsterDuelStats(m, monsterScale(run.floor, guardian));
   const r = simulateFight(s.rng, playerDuelStats(g), run.hp, enemy, enemy.maxHp, REALM_FIGHT_MAX_SEC);
   run.hp = r.playerHp;
@@ -444,6 +460,7 @@ export function chooseFloor(g: GameContext, choiceId: string, now: number): void
       if (outcome === 'won') {
         s.secretRealms.clears[def.id] = (s.secretRealms.clears[def.id] ?? 0) + 1;
         addStat(s, 'secretRealmClears');
+        if (def.festival) festivalGuardianBeaten(g, def.festival, run.secured);
         exitRealm(g, `${ev.result} The ${def.name} is conquered.`);
         return;
       }
@@ -471,6 +488,12 @@ export function chooseFloor(g: GameContext, choiceId: string, now: number): void
  * whole life because nothing said when they opened; the cultivation page and the log say so now.
  */
 export function nextRealmFor(state: GameState, now: number): { def: SecretRealmDef; open: boolean; at: number } | null {
+  // A festival's realm, open today and not yet entered, comes first: it will not be back for a year.
+  const fest = festivalRealmFor(state, now);
+  if (fest) {
+    const sched = realmSchedule(fest, now);
+    if (state.secretRealms.entered[entryKey(fest)] !== sched.openingId) return { def: fest, open: true, at: sched.closesAt };
+  }
   const band = SECRET_REALMS.filter((d) => state.player.realm >= d.minRealm && state.player.realm <= d.maxRealm);
   const open = band
     .map((def) => ({ def, sched: realmSchedule(def, now) }))

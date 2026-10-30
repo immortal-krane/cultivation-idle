@@ -26,9 +26,14 @@ export interface SecretRealmDef {
   treasures: WeightedItem[];
   guardianLoot: WeightedItem[];
   inheritance: WeightedItem[];
+  /** A festival's realm (data/festivals.ts): open once a day while the festival lasts, and at no other time. */
+  festival?: FestivalId;
 }
 
+import { MONSTERS } from './combat';
 import { daoFruitFor } from './daos';
+import { FESTIVALS, type FestivalId } from './festivals';
+import type { MonsterDef } from './types';
 
 const w = (itemId: string, min: number, max: number, weight: number): WeightedItem => ({ itemId, min, max, weight });
 
@@ -136,7 +141,39 @@ for (const r of SECRET_REALMS) if (r.maxRealm >= 3) r.treasures.push(w(daoFruitF
 // And now and then a piece for the abode that no town sells (data/abodeRooms.ts): a pine in the early realms, a star in the later.
 for (const r of SECRET_REALMS) r.treasures.push(w(r.minRealm < 5 ? 'furn_spiritPine' : 'furn_starFragment', 1, 1, 0.5));
 
-export const SECRET_REALM_BY_ID: Record<string, SecretRealmDef> = Object.fromEntries(SECRET_REALMS.map((r) => [r.id, r]));
+/**
+ * The festivals' realms, one for each band of the realms above so a festival is open to everyone:
+ * the band's beasts, herbs and treasures, the festival's dish among them, and a guardian of the
+ * festival's own as strong as the band's (FESTIVAL_GUARDIANS). They are kept out of SECRET_REALMS,
+ * which lists the realms that open on their clock; the festival ones open on the calendar.
+ */
+export const FESTIVAL_REALMS: SecretRealmDef[] = [];
+/** The festival guardians, kept out of MONSTERS so no bestiary, hunting ground or boss list finds them. */
+export const FESTIVAL_GUARDIANS: Record<string, MonsterDef> = {};
+for (const f of FESTIVALS) {
+  SECRET_REALMS.forEach((base, i) => {
+    const next = SECRET_REALMS[i + 1];
+    const guardian = `festg_${f.id}_${i}`;
+    FESTIVAL_GUARDIANS[guardian] = { ...MONSTERS[base.guardian], id: guardian, name: f.realm.guardian.name, icon: f.realm.guardian.icon, description: f.realm.guardian.description, loot: [], boss: true };
+    FESTIVAL_REALMS.push({
+      ...base,
+      id: `fest_${f.id}_${i}`, name: f.realm.name, icon: f.realm.icon, description: f.realm.description,
+      maxRealm: next ? next.minRealm - 1 : base.maxRealm,
+      periodHours: 24, openMinutes: 24 * 60, offsetHours: 0,
+      guardian,
+      treasures: [...base.treasures, w(f.food.itemId, 1, 3, 4)],
+      guardianLoot: [...base.guardianLoot, w(f.food.itemId, 2, 4, 2), w(f.keepsake.itemId, 1, 1, 1)],
+      festival: f.id,
+    });
+  });
+}
+
+/** A beast of a secret realm: one of the world's, or a festival's guardian. */
+export function realmBeast(id: string): MonsterDef {
+  return MONSTERS[id] ?? FESTIVAL_GUARDIANS[id];
+}
+
+export const SECRET_REALM_BY_ID: Record<string, SecretRealmDef> = Object.fromEntries([...SECRET_REALMS, ...FESTIVAL_REALMS].map((r) => [r.id, r]));
 
 export const FLOOR_WEIGHTS: Record<Exclude<FloorType, 'guardian'>, number> = {
   beast: 4,

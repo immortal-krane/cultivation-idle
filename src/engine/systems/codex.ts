@@ -9,6 +9,7 @@ import { ALL_MAP_REGIONS } from '../../data/map';
 import { COMMON_TREASURY, SECTS } from '../../data/sects';
 import { sectGearShelf } from '../../data/sectGear';
 import { OPPORTUNITIES } from '../../data/opportunities';
+import { FESTIVALS } from '../../data/festivals';
 import { SECRET_REALMS } from '../../data/secretRealms';
 import { marketStock, SETTLEMENTS } from '../../data/settlements';
 import { SKILL_ACTIONS, SKILLS } from '../../data/skills';
@@ -106,6 +107,11 @@ function buildSources(): Record<string, ItemSource[]> {
   // The world's events: secret realms opening, world bosses, chance encounters, the auction house.
   for (const r of SECRET_REALMS) {
     for (const x of [...r.herbs, ...r.treasures, ...r.guardianLoot, ...r.inheritance]) add(x.itemId, { text: `Found in the ${r.name}`, hint: 'Found in a secret realm', page: 'world' });
+  }
+  // The festivals (data/festivals.ts): their realms' finds, their dishes and their keepsakes.
+  for (const f of FESTIVALS) {
+    add(f.food.itemId, { text: `Served at every restaurant during the ${f.name}, and found in its realm`, hint: 'At a festival', page: 'world' });
+    add(f.keepsake.itemId, { text: `The keepsake of the ${f.name}: beat the guardian of the ${f.realm.name}`, hint: 'At a festival', page: 'world' });
   }
   // Buried caches in the walk (data/caches.ts), and what their tallies buy.
   add(TALLY, { text: 'Dug up from the caches buried in every land each day: walk a land to find them', hint: 'Buried out in the wilds', page: 'world' });

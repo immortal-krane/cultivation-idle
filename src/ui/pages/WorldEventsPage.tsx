@@ -2,21 +2,26 @@ import { useMemo, useState } from 'react';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import { RIVAL_BY_ID } from '../../data/rivals';
-import { SECRET_REALM_BY_ID, SECRET_REALMS, SUPPLY_USES, type FloorType } from '../../data/secretRealms';
-import { MONSTERS } from '../../data/combat';
+import { realmBeast, SECRET_REALM_BY_ID, SUPPLY_USES, type FloorType } from '../../data/secretRealms';
 import { WORLD_BOSS_ATTEMPTS_PER_DAY, WORLD_BOSS_RESPAWN_HOURS, WORLD_BOSS_TIERS } from '../../data/worldBosses';
 import { playerStats } from '../../engine/stats';
-import { entryRequirements, floorChoices, realmSchedule } from '../../engine/systems/secretRealm';
+import { entryRequirements, floorChoices, realmSchedule, visibleRealms } from '../../engine/systems/secretRealm';
+import { festivalNow } from '../../engine/systems/festivals';
+import { FestivalsPanel } from '../FestivalsPanel';
 import { attemptsLeft, currentWorldBoss, playerShare, rewardTier } from '../../engine/systems/worldBoss';
 import { Bar, RealClock } from '../components';
 import { duration, fmt, fmtInt, pct, fmtBar } from '../format';
 import { useGame } from '../useGame';
 
 export function WorldEventsPanel() {
-  const [tab, setTab] = useState<'realms' | 'boss'>('realms');
+  const [tab, setTab] = useState<'realms' | 'boss' | 'festivals'>(() => (festivalNow(Date.now()) ? 'festivals' : 'realms'));
+  const on = festivalNow(Date.now());
   return (
     <div>
       <div className="tabs">
+        <button className={tab === 'festivals' ? 'active' : ''} onClick={() => setTab('festivals')}>
+          {on ? `${on.def.icon} ${on.def.name}` : '🏮 Festivals'}
+        </button>
         <button className={tab === 'realms' ? 'active' : ''} onClick={() => setTab('realms')}>
           🌀 Secret Realms
         </button>
@@ -24,7 +29,7 @@ export function WorldEventsPanel() {
           🐉 World Boss
         </button>
       </div>
-      {tab === 'realms' ? <SecretRealms /> : <WorldBoss />}
+      {tab === 'realms' ? <SecretRealms /> : tab === 'boss' ? <WorldBoss /> : <FestivalsPanel />}
     </div>
   );
 }
@@ -43,7 +48,7 @@ function SecretRealms() {
         hadn’t secured.
       </div>
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(290px, 100%), 1fr))' }}>
-        {SECRET_REALMS.map((def) => {
+        {visibleRealms(s, now).map((def) => {
           const sched = realmSchedule(def, now);
           const reqs = entryRequirements(game, def, now);
           const ok = reqs.every((r) => r.met);
@@ -66,11 +71,9 @@ function SecretRealms() {
                 <span>Floors</span>
                 <span>{def.floors}</span>
                 <span>Guardian</span>
-                <span>{MONSTERS[def.guardian].name}</span>
+                <span>{realmBeast(def.guardian).name}</span>
                 <span>Schedule</span>
-                <span>
-                  {def.openMinutes} min every {def.periodHours} h
-                </span>
+                <span>{def.festival ? 'Once a day while the festival lasts' : `${def.openMinutes} min every ${def.periodHours} h`}</span>
                 <span>Deepest floor · clears</span>
                 <span>
                   {s.secretRealms.bestFloor[def.id] ?? 0} · {s.secretRealms.clears[def.id] ?? 0}
@@ -156,7 +159,7 @@ function RunPanel() {
             {run.floor % 3 === 0 && <span className="tag jade">Safe point</span>}
           </div>
           <div className="muted">
-            {ev.monsterId ? `${info.text} It is a ${MONSTERS[ev.monsterId].name}.` : info.text}
+            {ev.monsterId ? `${info.text} It is a ${realmBeast(ev.monsterId).name}.` : info.text}
           </div>
           {ev.result && <div className={ev.success === false ? 'warning-text' : 'jade'}>{ev.result}</div>}
           <div className="col" style={{ gap: 6 }}>

@@ -1,4 +1,5 @@
 import type { CurseId } from '../data/curses';
+import type { FestivalId } from '../data/festivals';
 import type { Furnishing, RoomKey } from '../data/abodeRooms';
 import type { FireMode } from '../data/crafting';
 import type { OriginId } from '../data/story';
@@ -19,7 +20,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 70;
+export const SAVE_VERSION = 71;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -1148,6 +1149,18 @@ export interface GameState {
   curse: { id: CurseId; since: number; step: number; base: number; tryDay: number } | null;
   /** The in-game month last rolled for one, or -1. */
   curseMonth: number;
+  /**
+   * Festivals of the calendar (systems/festivals.ts): the festival years announced and kept (as
+   * "lantern-2027"), the day number each festival's rite was last kept, the lantern riddles read
+   * today and lately, and the festivals whose keepsake you hold.
+   */
+  festivals: {
+    seen: string[];
+    kept: string[];
+    rite: Partial<Record<FestivalId, number>>;
+    riddles: { day: number; done: number; seen: string[] };
+    keepsakes: FestivalId[];
+  };
   talismanBelt: (string | null)[];
   /** Casts per technique, driving mastery tiers. */
   techniqueMastery: Record<string, number>;
@@ -1350,6 +1363,7 @@ export function createInitialState(seed: number, now: number): GameState {
     natal: { itemId: null, realm: 0 },
     curse: null,
     curseMonth: -1,
+    festivals: { seen: [], kept: [], rite: {}, riddles: { day: -1, done: 0, seen: [] }, keepsakes: [] },
     talismanBelt: [null, null, null],
     techniqueMastery: {},
     dungeonRecords: {},
