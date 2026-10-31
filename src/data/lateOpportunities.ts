@@ -670,6 +670,42 @@ export const LATE_OPPORTUNITIES: OpportunityDef[] = [
       { id: 'refuse', label: 'Tell it to live with what it is', success: { text: 'It goes back to being what it is. Later you hear it has made its peace.', karma: 4, insight: { dao: 'samsara', amount: 300 } } },
     ],
   },
+  {
+    id: 'aDoorLeftOpen', title: 'A Door Left Open', icon: '🚪', sources: ['meditate', 'explore'], minRealm: 33, weight: 5,
+    text: 'Behind you, a door you walked out of stands open, and through it you can see the world you left: small, bright and busy.',
+    choices: [
+      {
+        id: 'close', label: 'Close it gently', check: { kind: 'daoHeart', min: 95 },
+        success: { text: 'You close it. Boundlessness settles around you, and a mote of it stays in your hand.', items: [{ itemId: 'boundless_mote', qty: 1 }], insight: { dao: 'space', amount: 750 } },
+        failure: { text: 'Your hand will not do it. You stand in the doorway a long time.', turbulence: 40, daoHeart: -4 },
+      },
+      { id: 'look', label: 'Look a while longer', success: { text: 'You watch the world you came from until someone there looks up, as if they felt it.', daoHeart: 6, karma: 4, insight: { dao: 'samsara', amount: 300 } } },
+    ],
+  },
+  {
+    id: 'anEchoAsksYourName', title: 'An Echo Asks Your Name', icon: '👥', sources: ['meditate'], minRealm: 34, weight: 4,
+    text: 'An echo of one of your past lives sits down across from you and asks what your name is now.',
+    choices: [
+      {
+        id: 'tell', label: 'Tell it', check: { kind: 'luck', difficulty: 0.55 },
+        success: { text: 'You tell it. It says the name back in its own old voice, and it sounds right.', insight: { dao: 'samsara', amount: 750 }, stability: 80 },
+        failure: { text: 'You find you are not sure. It waits, and then it goes.', turbulence: 35, daoHeart: -3 },
+      },
+      { id: 'ask', label: 'Ask it its name instead', success: { text: 'It tells you. It is a name you had once, and forgot.', daoHeart: 6, insight: { dao: 'oblivion', amount: 300 } } },
+    ],
+  },
+  {
+    id: 'theLastPageStirs', title: 'The Last Page Stirs', icon: '📃', sources: ['meditate', 'explore'], minRealm: 35, weight: 4,
+    text: 'On the last page of the Dao a single stroke appears that nobody wrote. It looks very like the beginning of your name.',
+    choices: [
+      {
+        id: 'finish', label: 'Finish the stroke', check: { kind: 'daoLevel', min: 9 },
+        success: { text: 'You finish the stroke, and only that stroke. The page keeps it.', items: [{ itemId: 'boundless_mote', qty: 2 }], insight: { dao: 'truth', amount: 750 } },
+        failure: { text: 'The ink runs, and the stroke is gone as if it never was.', turbulence: 45, daoHeart: -5 },
+      },
+      { id: 'leave', label: 'Leave it unfinished', success: { text: 'Some things are better begun than finished. You let it be.', karma: 4, insight: { dao: 'eternity', amount: 300 } } },
+    ],
+  },
 ];
 
 /**

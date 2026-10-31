@@ -5529,6 +5529,30 @@ Save version 81. `BEYOND_OPEN` 15: Origin Sovereign, Origin Emperor and Genesis 
     page): an epoch already formed, in either universe, takes another of its shapes, once a day
     for 3 shards of chaos law.
 
+## Realms 34 to 36: across universes, past lives, a name in the Dao (2026-10-31)
+
+Save version 82. `BEYOND_OPEN` 18: Boundless Transcendent, Eternal Origin and the Nameless One open,
+and the whole ladder with them. Migration 008 (the owner runs it) shares universes with friends.
+
+- **Their content**: four hunting grounds (the Rooms Beyond Space, the Gap Between Universes, the
+  Hall of Past Lives, the Unwritten Page; 28 creatures with parts), a new rare drop (the Mote of
+  the Boundless, `boundless_mote`), two gear tiers (Worldwalker at 34, Unnamed at 35), a secret
+  realm (Mirror of All Lives), two dungeons, a master (the One Who Forgot Their Name, whose favour
+  works as the One Who Came Back's), an encounter and an achievement for each realm, and three more.
+  The trophy hall gains a lower row across its back wall where no shelf stands: seventy in all, for
+  sixty-three bosses.
+- **Their own things**:
+  - Across universes, from Boundless Transcendent (systems/beyondOrigin.ts, borrowShape): once a day
+    into a friend's universe, bringing back one shape it took as a day's buff. Universes are shared
+    after each cloud save (platform/friends.ts, keepUniverseShared) through `publish_universe`, and
+    read only by friends through `friend_universe` (supabase/migrations/008_universes.sql); the
+    game takes only shape ids it knows. Web only: the itch build says why it cannot.
+  - Echoes of past lives, from Eternal Origin (systems/beyond.ts, pastLifeEchoes; systems/allies.ts):
+    the three highest past lives strike beside you, 0.2 + 0.01 a realm they reached of your attack.
+  - A name in the Dao, for the Nameless One (systems/beyond.ts, writeName; `legacy.nameInDao`): a
+    name beside one Dao on the last page, once a life, and in every life after that Dao gives as if
+    five levels more, from birth. A shut door past it stands for The Path Beyond the Dao, later.
+
 ## The three world maps, painted again (2026-10-31)
 
 The owner painted all three maps as one set from the rewritten prompts (art/new-map/), straight

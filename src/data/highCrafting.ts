@@ -78,6 +78,9 @@ export const HIGH_TIERS: HighTier[] = [
   // And on the sparks struck off universes as they are made.
   { realm: 31, level: 95, epithet: 'First-Principle', rare: 'genesis_spark', core: 'law_shard', rareQty: 5, coreQty: 6, secs: 116 },
   { realm: 32, level: 95, epithet: 'Worldmaker', rare: 'genesis_spark', core: 'law_shard', rareQty: 8, coreQty: 8, secs: 124 },
+  // And, last, on motes of what lies past space and time.
+  { realm: 34, level: 95, epithet: 'Worldwalker', rare: 'boundless_mote', core: 'genesis_spark', rareQty: 5, coreQty: 6, secs: 132 },
+  { realm: 35, level: 95, epithet: 'Unnamed', rare: 'boundless_mote', core: 'genesis_spark', rareQty: 8, coreQty: 8, secs: 140 },
 ];
 
 /** One weapon per type per tier, so no path is left holding a mortal blade. */

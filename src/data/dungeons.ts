@@ -208,6 +208,23 @@ export const DUNGEONS: DungeonDef[] = [
     chest: { stones: [8.1e23, 1.39e24], loot: [{ itemId: 'genesis_spark', min: 4, max: 7, chance: 1 }, { itemId: 'law_shard', min: 6, max: 10, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.25 }, { itemId: 'heaven_defying_fruit', min: 1, max: 2, chance: 0.16 }] },
     firstClear: [{ itemId: 'heaven_defying_fruit', qty: 3 }],
   },
+  {
+    id: 'acrossTheGap', name: 'Across the Gap Between Universes', icon: '⚓', realmBand: 'Boundless Transcendent – Eternal Origin',
+    description: 'Through the dark between one universe and the next, past the strays and the lost, to the keeper of the crossing.',
+    monsters: ['crossingFerryman', 'strayStar', 'borderWyrm', 'lostTraveller', 'gapwing', 'theKeeperOfTheCrossing'],
+    entryStones: 8.4e24,
+    chest: { stones: [1.18e25, 2.0e25], loot: [{ itemId: 'boundless_mote', min: 2, max: 4, chance: 1 }, { itemId: 'genesis_spark', min: 4, max: 8, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.2 }, { itemId: 'heaven_defying_fruit', min: 1, max: 2, chance: 0.14 }] },
+    firstClear: [{ itemId: 'heaven_defying_fruit', qty: 3 }],
+  },
+  {
+    id: 'onToTheLastPage', name: 'On to the Last Page', icon: '⬛',
+    realmBand: 'Eternal Origin – Nameless One',
+    description: 'Across the last page of the Dao, through the names written and rubbed out, to the one that has none.',
+    monsters: ['livingInk', 'erasedName', 'marginOfTheDao', 'wordlessBeast', 'finalStroke', 'theNameless'],
+    entryStones: 1.2e26,
+    chest: { stones: [1.7e26, 2.9e26], loot: [{ itemId: 'boundless_mote', min: 4, max: 7, chance: 1 }, { itemId: 'genesis_spark', min: 6, max: 10, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.25 }, { itemId: 'heaven_defying_fruit', min: 1, max: 2, chance: 0.16 }] },
+    firstClear: [{ itemId: 'heaven_defying_fruit', qty: 3 }],
+  },
 ];
 
 export const DUNGEON_BY_ID: Record<string, DungeonDef> = Object.fromEntries(DUNGEONS.map((d) => [d.id, d]));

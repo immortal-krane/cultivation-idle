@@ -147,6 +147,12 @@ const migrations: Record<number, Migration> = {
     if (raw.legacy) raw.legacy.universe2 ??= { epoch: 0, shapes: [], begun: false, hours: 0 };
     return raw;
   },
+  81: (raw) => {
+    // Boundless Transcendent to the Nameless One: crossing universes, and a name in the Dao.
+    if (raw.beyond) raw.beyond.acrossDay ??= '';
+    if (raw.legacy) raw.legacy.nameInDao ??= null;
+    return raw;
+  },
   // 68 -> 69: the story can be put aside for later.
   68: (raw) => {
     if (raw.story) raw.story.aside ??= false;

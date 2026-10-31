@@ -33,7 +33,8 @@ import { localDateKey } from './time';
 //   Chaos Sovereign: the beasts of chaos (data/beasts.ts, CHAOS_SPECIES), which bond with no one less.
 //
 // The three after them (Chaos Emperor's peoples, Chaos Supreme's storm, Origin Lord's well) are in
-// systems/beyondOrigin.ts; what they leave in you, and the well's filling, are kept here.
+// systems/beyondOrigin.ts; what they leave in you, and the well's filling, are kept here. So are the
+// last two: Eternal Origin's echoes of your past lives, and the Nameless One's name in the Dao.
 
 export const THRONE_REALM = 18;
 export const THRONE_SEATS = 3;
@@ -431,6 +432,55 @@ export function fillWell(state: GameState, dt: number): void {
   state.beyond.wellSec = Math.min(WELL_FILL_SEC * WELL_STORE, state.beyond.wellSec + dt);
 }
 
+// ── Echoes of past lives (Eternal Origin) ────────────────
+//
+// An Eternal Origin is where existence comes from, their own earlier lives included. Echoes of the
+// greatest of them come out of the past to fight beside them (systems/allies.ts): stronger the
+// higher that life climbed.
+
+export const ECHO_REALM = 34;
+export const ECHO_MAX = 3;
+
+/** The echoes that fight beside you: your greatest past lives, each a share of your attack a strike. */
+export function pastLifeEchoes(state: GameState): { name: string; realm: number; power: number }[] {
+  if (state.player.realm < ECHO_REALM) return [];
+  return [...state.legacy.pastLives]
+    .sort((a, b) => b.realm - a.realm || b.stage - a.stage)
+    .slice(0, ECHO_MAX)
+    .map((pl) => ({ name: pl.name, realm: pl.realm, power: Math.round((0.2 + 0.01 * Math.min(pl.realm, REALMS.length - 1)) * 100) / 100 }));
+}
+
+// ── A name in the Dao (the Nameless One) ─────────────────
+//
+// At the last realm there is a blank page at the end of the Dao, and a Nameless One can write their
+// name on it, beside one Dao. It is kept in the legacy: in every life after, that Dao gives as if
+// it had NAME_LEVELS levels more, from birth. Written once a life; a later life may write it again.
+
+export const NAME_REALM = 35;
+export const NAME_LEVELS = 5;
+export const NAME_MAX = 24;
+
+/** Why a name cannot be written beside this Dao now, or null. */
+export function nameBlocker(state: GameState, dao: DaoId, name: string): string | null {
+  if (state.player.realm < NAME_REALM) return `Only the ${realmTitle(NAME_REALM)} reaches the last page of the Dao.`;
+  if (!DAOS[dao]) return 'Choose a Dao to write it beside.';
+  const n = name.trim();
+  if (!n) return 'Write a name.';
+  if (n.length > NAME_MAX) return `A name of ${NAME_MAX} letters at most.`;
+  if (state.legacy.nameInDao?.life === state.legacy.lives) return 'Your name is on the page in this life already.';
+  return null;
+}
+
+export function writeName(ctx: GameContext, dao: DaoId, name: string): boolean {
+  const s = ctx.state;
+  if (nameBlocker(s, dao, name)) return false;
+  s.legacy.nameInDao = { dao, name: name.trim(), life: s.legacy.lives };
+  addStat(s, 'namesWritten');
+  ctx.log(`✍️ On the last page of the Dao, beside the ${DAOS[dao].name}, you write: ${name.trim()}. It will be there in every life you live.`, 'realm');
+  ctx.invalidate();
+  return true;
+}
+
 // ── What they give ───────────────────────────────────────
 
 /** The throne's Daos given again, and the Supreme Dao's levels past the last, as bonus sources. */
@@ -459,6 +509,14 @@ export function beyondSources(state: GameState): { source: string; modifiers: Mo
       const def = PRINCIPLE_BY_ID[id];
       if (def) out.push({ source: `Principle: ${def.name.toLowerCase()}`, modifiers: def.modifiers });
     }
+  }
+  // A name written into the Dao, in this life or an earlier one: kept in the legacy.
+  const named = state.legacy.nameInDao;
+  if (named && DAOS[named.dao]) {
+    out.push({
+      source: `Your name in the ${DAOS[named.dao].name}`,
+      modifiers: DAOS[named.dao].perLevel.map((m) => ({ key: m.key, value: Math.round(m.value * NAME_LEVELS * 100) / 100 })),
+    });
   }
   if (b.chaosTempered > 0) {
     out.push({ source: `Tempered by chaos ×${b.chaosTempered}`, modifiers: CHAOS_TEMPER.map((m) => ({ key: m.key, value: m.value * b.chaosTempered })) });

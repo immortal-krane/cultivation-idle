@@ -33,10 +33,16 @@ const ROWS = [2.35, 3.4];
  */
 const ALONG = Array.from({ length: 12 }, (_, i) => ROOM_D / 2 - 0.5 - i * 0.805);
 /**
- * And across the back wall, the upper row only, above the shelves and the screen: thirteen more,
- * since the realms before heaven brought the bosses to fifty-one. Left to right as you look in.
+ * And across the back wall, above the shelves and the screen: thirteen more, since the realms
+ * before heaven brought the bosses to fifty-one. Left to right as you look in.
  */
 const ACROSS = Array.from({ length: 13 }, (_, i) => -5.4 + i * 0.9);
+/**
+ * Then a lower row across the back wall where nothing tall stands below it (the hall's two shelves
+ * are on the left of it): nine more, seventy in all, since the last realms brought the bosses to
+ * sixty-three.
+ */
+const ACROSS_LOW = ACROSS.filter((x) => x > -2.6);
 
 /** Where frame `i` hangs: the lower row first, back to front, the two walls in turn; then the upper. */
 export interface TrophySlot {
@@ -50,6 +56,7 @@ export interface TrophySlot {
 export const TROPHY_SLOTS: TrophySlot[] = [
   ...ROWS.flatMap((y) => ALONG.flatMap((z) => [-1, 1].map((side) => ({ x: side * (ROOM_W / 2 - 0.04), y, z, rot: -side * (Math.PI / 2) })))),
   ...ACROSS.map((x) => ({ x, y: ROWS[1], z: ROOM_D / 2 - 0.04, rot: Math.PI })),
+  ...ACROSS_LOW.map((x) => ({ x, y: ROWS[0], z: ROOM_D / 2 - 0.04, rot: Math.PI })),
 ];
 
 /**

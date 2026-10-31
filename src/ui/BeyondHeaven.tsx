@@ -1,4 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { ALL_DAO_ORDER, DAOS, type DaoId } from '../data/daos';
+import { friendUniverse, myFriends, type Friend } from '../platform/friends';
+import { session } from '../platform/session';
+import { useSession } from './auth/useSession';
 import { CHAOS_SPECIES } from '../data/beasts';
 import { MONSTERS } from '../data/combat';
 import { PRINCIPLE_SLOTS, PRINCIPLES } from '../data/principles';
@@ -13,6 +17,12 @@ import {
   CHAOS_TEMPER,
   CHAOS_TEMPER_MAX,
   CONDENSE_SEC,
+  ECHO_REALM,
+  NAME_LEVELS,
+  NAME_MAX,
+  NAME_REALM,
+  nameBlocker,
+  pastLifeEchoes,
   FORGE_LEVELS,
   FORGE_PER_LEVEL,
   forgeBlocker,
@@ -42,7 +52,10 @@ import {
   WELL_STORE,
 } from '../engine/systems/beyond';
 import {
+  ACROSS_REALM,
+  acrossBlocker,
   CHAOS_STORM_REALM,
+  knownShapes,
   principleBlocker,
   PRINCIPLE_REALM,
   stormBlocker,
@@ -68,8 +81,9 @@ import { useGame } from './useGame';
  * Primordial Monarch, a realm of your own from Primordial Emperor, and the beasts of chaos from
  * Chaos Sovereign; and your universe's peoples from Chaos Emperor, the Chaos Tribulation from Chaos
  * Supreme, the Origin Well from Origin Lord, and rewritten principles from Origin Sovereign
- * (systems/beyondOrigin.ts). Each shows from its own realm. The second universe and the remaking of
- * epochs are on the Universe page.
+ * (systems/beyondOrigin.ts), crossing into friends' universes from Boundless Transcendent, the
+ * echoes of past lives from Eternal Origin, and a name in the Dao for the Nameless One. Each shows
+ * from its own realm. The second universe and the remaking of epochs are on the Universe page.
  */
 export function BeyondHeaven() {
   const game = useGame();
@@ -87,6 +101,9 @@ export function BeyondHeaven() {
       {realm >= CHAOS_STORM_REALM && <ChaosStorm />}
       {realm >= WELL_REALM && <OriginWell />}
       {realm >= PRINCIPLE_REALM && <Principles />}
+      {realm >= ACROSS_REALM && <AcrossUniverses />}
+      {realm >= ECHO_REALM && <Echoes />}
+      {realm >= NAME_REALM && <NameInDao />}
     </>
   );
 }
@@ -455,6 +472,150 @@ function Principles() {
         </button>
       </div>
       {blocked && <span className="muted text-sm">{blocked}</span>}
+    </section>
+  );
+}
+
+function AcrossUniverses() {
+  const game = useGame();
+  const s = game.state;
+  const snap = useSession();
+  const me = session.account;
+  const [friends, setFriends] = useState<Friend[] | null>(null);
+  const [visiting, setVisiting] = useState<Friend | null>(null);
+  const [shapes, setShapes] = useState<ReturnType<typeof knownShapes> | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const blocked = acrossBlocker(s, Date.now());
+
+  useEffect(() => {
+    if (!snap.cloudConfigured || !me) return;
+    myFriends()
+      .then((f) => setFriends(f.filter((x) => !x.waiting)))
+      .catch((e: Error) => setError(e.message));
+  }, [snap.cloudConfigured, me]);
+
+  const visit = async (f: Friend) => {
+    setVisiting(f);
+    setShapes(null);
+    setError(null);
+    try {
+      const u = await friendUniverse(f.id);
+      setShapes(u ? [...knownShapes(u.shapes), ...knownShapes(u.shapes2)] : []);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>Across universes</h3>
+      <span className="text-sm">
+        The walls between universes are rooms a {realmTitle(ACROSS_REALM)} has walked out of. Once a day you can step into a friend&rsquo;s universe and
+        bring back one of the shapes it took, its bonus yours for a day.
+      </span>
+      {!snap.cloudConfigured || !me ? (
+        <span className="muted text-sm">
+          {snap.cloudConfigured
+            ? 'Sign in with a cloud save, and make friends on the Martial Stage, to cross into their universes.'
+            : 'Crossing into a friend’s universe needs a cloud account, which this version of the game does not have. Play at ascendantdao.com to do it there.'}
+        </span>
+      ) : friends === null ? (
+        <span className="muted text-sm">{error ?? 'Looking for your friends’ universes…'}</span>
+      ) : friends.length === 0 ? (
+        <span className="muted text-sm">You have no friends to visit yet. Add them on the Martial Stage.</span>
+      ) : (
+        <>
+          <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+            {friends.map((f) => (
+              <button key={f.id} className={`small ${visiting?.id === f.id ? 'active' : ''}`} onClick={() => void visit(f)}>
+                {f.name}
+              </button>
+            ))}
+          </div>
+          {visiting && shapes === null && !error && <span className="muted text-sm">Crossing over…</span>}
+          {visiting && shapes && shapes.length === 0 && (
+            <span className="muted text-sm">{visiting.name} has not shaped a universe yet, or has not shared it since.</span>
+          )}
+          {visiting && shapes && shapes.length > 0 && (
+            <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+              {shapes.map((sh, i) => (
+                <button key={`${sh.id}-${i}`} className="small" disabled={!!blocked} title={blocked ?? `${sh.epoch}`} onClick={() => game.bringBackShape(visiting.name, sh.id)}>
+                  Bring back {sh.name.toLowerCase()}
+                </button>
+              ))}
+            </div>
+          )}
+          {error && <span className="muted text-sm">{error}</span>}
+        </>
+      )}
+      {blocked && <span className="muted text-sm">{blocked}</span>}
+    </section>
+  );
+}
+
+function Echoes() {
+  const game = useGame();
+  const echoes = pastLifeEchoes(game.state);
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>Echoes of past lives</h3>
+      <span className="text-sm">
+        An {realmTitle(ECHO_REALM)} is where existence comes from, your own earlier lives included. Echoes of the three greatest of them fight
+        beside you, each striking for a share of your attack, the higher that life climbed the more.
+      </span>
+      {echoes.length === 0 ? (
+        <span className="muted text-sm">You have no past lives yet to call on. They come with rebirth.</span>
+      ) : (
+        echoes.map((e, i) => (
+          <span key={`${e.name}-${i}`} className="text-sm">
+            👥 Echo of {e.name}, who reached {realmTitle(e.realm)}: {pct(e.power)} of your attack a strike
+          </span>
+        ))
+      )}
+    </section>
+  );
+}
+
+function NameInDao() {
+  const game = useGame();
+  const s = game.state;
+  const written = s.legacy.nameInDao;
+  const [dao, setDao] = useState<DaoId>(written?.dao ?? 'fire');
+  const [name, setName] = useState(written?.name ?? s.player.name);
+  const blocked = nameBlocker(s, dao, name);
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>Your name in the Dao</h3>
+      <span className="text-sm">
+        At the end of the Dao there is a blank page, and the {realmTitle(NAME_REALM)} can write their name on it beside one Dao. In every life after,
+        that Dao gives from birth as if it had {NAME_LEVELS} levels more. One writing a life.
+      </span>
+      {written && DAOS[written.dao] && (
+        <span className="jade text-sm">
+          {written.name}, written beside the {DAOS[written.dao].name}.
+        </span>
+      )}
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
+        <label className="col text-sm" style={{ gap: 4 }}>
+          The name
+          <input type="text" value={name} maxLength={NAME_MAX} onChange={(e) => setName(e.target.value)} />
+        </label>
+        <label className="col text-sm" style={{ gap: 4 }}>
+          Beside
+          <select value={dao} onChange={(e) => setDao(e.target.value as DaoId)}>
+            {ALL_DAO_ORDER.map((id) => (
+              <option key={id} value={id}>
+                {DAOS[id].name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.writeNameInDao(dao, name)}>
+          Write it
+        </button>
+      </div>
+      {blocked && <span className="muted text-sm">{blocked}</span>}
+      <span className="muted text-sm">Past the last page there is a door, and it is shut. Whatever is beyond the Dao waits on the other side of it, for now.</span>
     </section>
   );
 }

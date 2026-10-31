@@ -1,4 +1,5 @@
 import type { GiftKind } from '../data/gifts';
+import type { GameState } from '../engine/state';
 import { supabase } from './supabase';
 
 /**
@@ -58,3 +59,31 @@ export const sendGift = (friend: string, kind: GiftKind, line: number) => call<v
 export const myGifts = () => call<WaitingGift[]>('my_gifts');
 /** Mark a gift opened: its kind the first time, null if it was opened already. */
 export const openGift = (id: number) => call<GiftKind | null>('open_gift', { gift_id: id });
+
+// ── Your universe, for your friends (supabase/migrations/008_universes.sql) ──
+
+/** Share the shapes your universes took, so friends who cross into them see them. */
+export const publishUniverse = (first: string[], second: string[]) => call<void>('publish_universe', { first, second });
+
+/** A friend's universes as they last shared them, or null if they never have. Only a friend's. */
+export async function friendUniverse(friend: string): Promise<{ shapes: string[]; shapes2: string[] } | null> {
+  const rows = await call<{ shapes: string[]; shapes2: string[] }[]>('friend_universe', { friend });
+  return rows[0] ?? null;
+}
+
+let lastShared = '';
+
+/** Called after each cloud save: your universe is shared again when it has changed. Failing quietly is fine. */
+export async function keepUniverseShared(state: GameState): Promise<void> {
+  if (!supabase) return;
+  const first = state.legacy.universe.shapes;
+  const second = state.legacy.universe2.shapes;
+  const now = JSON.stringify([first, second]);
+  if (now === lastShared || (!first.length && !second.length)) return;
+  lastShared = now;
+  try {
+    await publishUniverse(first, second);
+  } catch {
+    lastShared = '';
+  }
+}

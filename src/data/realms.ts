@@ -324,7 +324,7 @@ const BEYOND: { id: string; name: string; flavor: string }[] = [
 ];
 
 /** The realms past Dao Ancestor that are open now; the rest stay sealed until their release. */
-export const BEYOND_OPEN = 15;
+export const BEYOND_OPEN = 18;
 
 {
   const top = REALMS[REALMS.length - 1];

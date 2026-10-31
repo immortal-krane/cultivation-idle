@@ -1,3 +1,4 @@
+import { keepUniverseShared } from './friends';
 import { keepStandingFresh } from './heavenlyRanking';
 import type { User } from '@supabase/supabase-js';
 import { Game } from '../engine/game';
@@ -522,6 +523,8 @@ export class SessionController {
         this.setSync({ state: this.dirty ? 'pending' : 'synced', lastSyncedAt: r.at, error: null });
         // A cultivator on the Heavenly Ranking keeps their standing there up to date.
         void keepStandingFresh(this.user.id, this.snap.slot ?? 0, game);
+        // And their universe is there for friends to cross into.
+        void keepUniverseShared(game.state);
       } else {
         this.dirty = true;
         refused = true;

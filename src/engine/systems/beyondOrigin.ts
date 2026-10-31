@@ -1,6 +1,7 @@
 import { DISCIPLE_BACKGROUNDS } from '../../data/discipleStories';
 import { monsterFor, type Blueprint } from '../../data/highRealms';
 import { PRINCIPLE_BY_ID, PRINCIPLE_SLOTS } from '../../data/principles';
+import { UNIVERSES } from '../../data/universe';
 import { ITEMS } from '../../data/items';
 import { DISCIPLE_CANDIDATE_POOL } from '../../data/lineage';
 import { DISCIPLE_GIVEN, DISCIPLE_SURNAMES } from '../../data/ownSect';
@@ -23,6 +24,8 @@ import { localDateKey } from './time';
 //   Chaos Supreme: the Chaos Tribulation, a storm that comes as something to fight, once a day.
 //   Origin Lord: the Origin Well, which fills as time passes and gives a little of every resource.
 //   Origin Sovereign: rewriting principles. Two of the world's rules bent your way, at a price.
+//   Boundless Transcendent: across universes. Once a day, into a friend's universe, and back with one
+//   of its shapes for a day.
 //
 // (Origin Emperor's second universe, and Genesis Supreme's unmaking and remaking, are the universe's
 // own: systems/universe.ts.)
@@ -247,6 +250,49 @@ export function rewritePrinciples(ctx: GameContext, ids: string[], now: number):
     ids.length ? `📝 You rewrite the world’s principles for yourself: ${ids.map((id) => PRINCIPLE_BY_ID[id].name.toLowerCase()).join('; ')}.` : '📝 You let the world run on its own principles again.',
     'realm',
   );
+  ctx.invalidate();
+  return true;
+}
+
+// ── Across universes (Boundless Transcendent) ────────────
+//
+// Space and the walls between universes are rooms a Boundless Transcendent has walked out of. Once a
+// day they can step into a friend's universe (online: platform/friends.ts, friendUniverse) and
+// carry one of the shapes it took back with them, its bonus theirs for a day. What the friend's
+// universe holds comes from the server, so only a shape the game itself knows is ever taken.
+
+export const ACROSS_REALM = 33;
+export const ACROSS_SEC = 86_400;
+const ACROSS_BUFF = 'acrossUniverses';
+
+/** Every shape any universe can take, by id. */
+const ANY_SHAPE = Object.fromEntries(
+  Object.values(UNIVERSES).flatMap((u) => u.epochs.flatMap((e) => e.shapes.map((sh) => [sh.id, { shape: sh, epoch: e }] as const))),
+);
+
+/** The shapes of a friend's universe the game knows, from what the server sent. */
+export function knownShapes(ids: unknown): { id: string; name: string; epoch: string }[] {
+  if (!Array.isArray(ids)) return [];
+  return ids.filter((id): id is string => typeof id === 'string' && !!ANY_SHAPE[id]).map((id) => ({ id, name: ANY_SHAPE[id].shape.name, epoch: ANY_SHAPE[id].epoch.name }));
+}
+
+export function acrossBlocker(state: GameState, now: number): string | null {
+  if (state.player.realm < ACROSS_REALM) return `Only a ${realmTitle(ACROSS_REALM)} walks between universes.`;
+  if (state.beyond.acrossDay === localDateKey(now)) return 'You have crossed into another universe today. Tomorrow.';
+  return null;
+}
+
+/** Bring one shape of a friend's universe back for a day. */
+export function borrowShape(ctx: GameContext, friend: string, shapeId: string, now: number): boolean {
+  const s = ctx.state;
+  const found = ANY_SHAPE[shapeId];
+  if (!found || acrossBlocker(s, now)) return false;
+  const who = friend.trim().slice(0, 24) || 'a friend';
+  s.beyond.acrossDay = localDateKey(now);
+  s.buffs = s.buffs.filter((b) => b.id !== ACROSS_BUFF);
+  s.buffs.push({ id: ACROSS_BUFF, name: `${found.shape.name}, from ${who}’s universe`, kind: 'technique', modifiers: found.shape.modifiers.map((m) => ({ ...m })), remainingSec: ACROSS_SEC });
+  addStat(s, 'universesVisited');
+  ctx.log(`🌐 You walk into ${who}’s universe, through the ${found.epoch.name}, and come back with ${found.shape.name.toLowerCase()} about you for a day.`, 'success');
   ctx.invalidate();
   return true;
 }

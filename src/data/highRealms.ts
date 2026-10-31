@@ -627,6 +627,72 @@ const REGIONS_HIGH: HighRegion[] = [
       { name: 'The Smith of the First Universe', icon: '⚒️', element: null, damageType: 'qi', boss: true, bulk: 1.6, bite: 1.3, description: 'It struck the first universe out of nothing on this anvil, and is still deciding whether it did it right.' },
     ],
   },
+  // Boundless Transcendent to the Nameless One: the rooms past space and time, the gap between
+  // universes, the hall of every life, and the last page of the Dao.
+  {
+    id: 'roomsBeyondSpace',
+    name: 'The Rooms Beyond Space',
+    realms: [33, 33],
+    qiDensity: 26.2,
+    description: 'Space, time and cause, walked out of like rooms. The doors stand open behind you, and things have followed you through.',
+    denizens: [
+      { name: 'Doorless Room', icon: '🚪', element: null, damageType: 'soul', description: 'A room with no door in or out. It wants one, and you look like a door.' },
+      { name: 'Causeless Effect', icon: '💥', element: 'fire', damageType: 'qi', bulk: 0.7, bite: 1.3, description: 'It happened for no reason, and keeps happening, mostly to you.' },
+      { name: 'Spaceless Giant', icon: '🦍', element: 'earth', damageType: 'physical', bulk: 1.4, description: 'Too large for space, so it left.' },
+      { name: 'Timeless Hound', icon: '🐕', element: 'water', damageType: 'physical', bite: 1.2, description: 'It is always about to bite. Then it has.' },
+      { name: 'Threshold Keeper', icon: '🛎️', element: 'metal', damageType: 'soul', description: 'It keeps the last threshold before boundlessness, and asks every traveller the same question.' },
+      { name: 'The Boundless Walker', icon: '♾️', element: null, damageType: 'qi', boss: true, bulk: 1.5, bite: 1.2, description: 'It walked out of space and time an age ago, and has been walking ever since, through whatever it likes.' },
+    ],
+  },
+  {
+    id: 'gapBetweenUniverses',
+    name: 'The Gap Between Universes',
+    realms: [33, 34],
+    qiDensity: 27.6,
+    description: 'The thin dark between one universe and the next, where travellers cross and things wait for them.',
+    denizens: [
+      { name: 'Crossing Ferryman', icon: '⛵', element: 'water', damageType: 'soul', description: 'It ferries cultivators between universes, and some of them it keeps.' },
+      { name: 'Stray Star', icon: '💫', element: 'fire', damageType: 'qi', bulk: 0.8, bite: 1.3, description: 'A star that wandered out of its universe and cannot find the way back.' },
+      { name: 'Border Wyrm', icon: '🦕', element: 'earth', damageType: 'physical', bulk: 1.4, description: 'It coils along the border of two universes and eats whatever tries to cross.' },
+      { name: 'Lost Traveller', icon: '🧳', element: 'metal', damageType: 'physical', description: 'A cultivator lost between universes so long they forgot which was theirs.' },
+      { name: 'Echo of Another World', icon: '🌐', element: 'wood', damageType: 'soul', description: 'A sound from a universe that is not yours, still carrying.' },
+      { name: 'Gapwing', icon: '🦇', element: 'wood', damageType: 'qi', bite: 1.2, description: 'It roosts in the gaps between worlds and hunts by the light leaking through.' },
+      { name: 'Universe-Eater Larva', icon: '🪱', element: 'earth', damageType: 'qi', bulk: 1.2, description: 'Small, for now. It has only eaten a few universes.' },
+      { name: 'The Keeper of the Crossing', icon: '⚓', element: null, damageType: 'qi', boss: true, bulk: 1.5, bite: 1.2, description: 'It decides who crosses between universes, and has never once been asked nicely.' },
+    ],
+  },
+  {
+    id: 'hallOfPastLives',
+    name: 'The Hall of Past Lives',
+    realms: [34, 35],
+    qiDensity: 29.1,
+    description: 'Every life you have lived stands in this hall, and every life anyone has lived. Not all of them are glad to see you.',
+    denizens: [
+      { name: 'Forgotten Self', icon: '👥', element: null, damageType: 'soul', description: 'A life you lived and do not remember. It remembers you.' },
+      { name: 'Ancestral Ghost', icon: '👻', element: 'water', damageType: 'soul', bulk: 0.8, bite: 1.3, description: 'An ancestor of somebody, perhaps of you, and still disappointed.' },
+      { name: 'Life-Long Grudge', icon: '🗡️', element: 'metal', damageType: 'physical', bite: 1.2, description: 'A grudge carried through a whole life and into the next.' },
+      { name: 'Wheel Guardian', icon: '☸️', element: 'earth', damageType: 'physical', bulk: 1.5, description: 'It guards the wheel of lives, and does not like it turned backwards.' },
+      { name: 'Memory of a Death', icon: '🥀', element: 'wood', damageType: 'soul', description: 'How one of your lives ended. It would like to show you again.' },
+      { name: 'Reborn Hero', icon: '⚔️', element: 'fire', damageType: 'qi', description: 'A hero in one life, a beast in the next, and still fighting the same war.' },
+      { name: 'Unfinished Vow', icon: '📿', element: 'water', damageType: 'qi', description: 'A vow a past life made and never kept. It is still waiting.' },
+      { name: 'The First of Your Lives', icon: '🌑', element: null, damageType: 'qi', boss: true, bulk: 1.55, bite: 1.25, description: 'The first life you ever lived, grown old and strange in the hall, and not ready to be left behind.' },
+    ],
+  },
+  {
+    id: 'unwrittenPage',
+    name: 'The Unwritten Page',
+    realms: [35, 35],
+    qiDensity: 30.8,
+    description: 'The last page of the Dao, still blank. Whatever is written here is written into everything.',
+    denizens: [
+      { name: 'Living Ink', icon: '✍️', element: 'water', damageType: 'soul', description: 'Ink with a will of its own, and a name it would like to write.' },
+      { name: 'Erased Name', icon: '📛', element: 'fire', damageType: 'soul', bulk: 0.7, bite: 1.3, description: 'A name somebody wrote here and somebody else rubbed out. It has not forgiven either.' },
+      { name: 'Margin of the Dao', icon: '📃', element: 'earth', damageType: 'physical', bulk: 1.5, description: 'The edge of the last page, folded over and very heavy.' },
+      { name: 'Wordless Beast', icon: '🦁', element: 'metal', damageType: 'physical', bite: 1.2, description: 'A beast with no name, because nobody has dared to write one for it.' },
+      { name: 'Final Stroke', icon: '〰️', element: 'wood', damageType: 'qi', description: 'The last stroke of a character never finished. It cuts like one.' },
+      { name: 'The Nameless', icon: '⬛', element: null, damageType: 'qi', boss: true, bulk: 1.6, bite: 1.3, description: 'It has no name and wants none. It is what you will be, if you get past it.' },
+    ],
+  },
 ];
 
 export const slug = (name: string) =>
@@ -660,7 +726,8 @@ function lootFor(id: string, realm: number, boss: boolean) {
     : realm >= 9 ? 'beast_core_5'
     : 'beast_core_4';
   const rare =
-    realm >= 30 ? 'genesis_spark'
+    realm >= 33 ? 'boundless_mote'
+    : realm >= 30 ? 'genesis_spark'
     : realm >= 27 ? 'law_shard'
     : realm >= 24 ? 'primordial_qi'
     : realm >= 21 ? 'severed_thread'

@@ -95,9 +95,9 @@ import { challengeCultivator, setRanked, type RankingEntry } from './systems/hea
 import { giftSent, receiveGift } from './systems/gifts';
 import { beginEpoch, chooseShape, remakeShape, tickUniverse } from './systems/universe';
 import type { UniverseKey } from '../data/universe';
-import { chooseSupreme, forgeGear, quickenTime, raiseSupreme, rewritePhysique, rewriteRace, rewriteRoot, seatThrone, setDefy, shapeRealm, type OwnRealmDesign, type Quickening } from './systems/beyond';
+import { chooseSupreme, forgeGear, quickenTime, raiseSupreme, rewritePhysique, rewriteRace, rewriteRoot, seatThrone, setDefy, shapeRealm, type OwnRealmDesign, type Quickening, writeName } from './systems/beyond';
 import type { RaceId } from '../data/races';
-import { drawFromWell, faceChaosStorm, receiveTribute, rewritePrinciples, type Tribute } from './systems/beyondOrigin';
+import { borrowShape, drawFromWell, faceChaosStorm, receiveTribute, rewritePrinciples, type Tribute } from './systems/beyondOrigin';
 import type { GiftKind } from '../data/gifts';
 import { contestTown, decideOnChild, foundClan, moveSeat, nameChild, sendCaravan, setChildDuty, spendTimeWithChild, teachChild, tickClan } from './systems/clan';
 import type { CaravanSize, ChildDuty } from '../data/clan';
@@ -2088,6 +2088,14 @@ export class Game implements GameContext {
 
   remakeEpoch(which: UniverseKey, index: number, shapeId: string): boolean {
     return this.did(remakeShape(this, which, index, shapeId, Date.now()));
+  }
+
+  bringBackShape(friend: string, shapeId: string): boolean {
+    return this.did(borrowShape(this, friend, shapeId, Date.now()));
+  }
+
+  writeNameInDao(dao: DaoId, name: string): boolean {
+    return this.did(writeName(this, dao, name));
   }
 
   // Your universe (systems/universe.ts)

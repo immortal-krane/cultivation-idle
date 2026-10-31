@@ -191,6 +191,17 @@ export const SECRET_REALMS: SecretRealmDef[] = [
     guardianLoot: [w('hg_32_charm', 1, 1, 2), w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('egg_chaosHundun', 1, 1, 1), w('genesis_spark', 2, 3, 2)],
     inheritance: [w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('manual_azure_dragon', 1, 1, 1), w('manual_kiln_fire', 1, 1, 2), w('manual_evergreen_pine', 1, 1, 2)],
   },
+  {
+    id: 'mirrorOfAllLives', name: 'Mirror of All Lives', icon: '🪞',
+    description: 'A mirror as deep as every life ever lived. Each floor down shows an older one, and the oldest at the bottom looks back.',
+    minRealm: 33, maxRealm: 35, periodHours: 12, openMinutes: 150, offsetHours: 11, floors: 36,
+    monsters: ['doorlessRoom', 'causelessEffect', 'timelessHound', 'strayStar', 'echoOfAnotherWorld', 'gapwing', 'forgottenSelf', 'ancestralGhost', 'memoryOfADeath', 'erasedName'],
+    guardian: 'theFirstOfYourLives',
+    herbs: [w('boundless_mote', 1, 1, 3), w('genesis_spark', 1, 2, 3), w('law_shard', 1, 2, 2), w('part_spacelessGiant', 1, 2, 2), w('part_wheelGuardian', 1, 2, 2)],
+    treasures: [w('hg_34_pill', 1, 1, 3), w('hg_35_pill', 1, 1, 2), w('heaven_defying_fruit', 1, 2, 2), w('immortal_peach_pill', 1, 1, 1), w('dao_seed_sword', 1, 1, 1)],
+    guardianLoot: [w('hg_35_charm', 1, 1, 2), w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('egg_chaosTaowu', 1, 1, 1), w('boundless_mote', 2, 3, 2)],
+    inheritance: [w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('manual_azure_dragon', 1, 1, 1), w('manual_kiln_fire', 1, 1, 2), w('manual_evergreen_pine', 1, 1, 2)],
+  },
 ];
 
 // Dao Fruit of each realm's grade in its treasure chambers, from Core Formation's realms up.

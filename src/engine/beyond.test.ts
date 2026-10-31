@@ -79,6 +79,10 @@ import { principleBlocker, PRINCIPLE_REALM, rewritePrinciples } from './systems/
 import { PRINCIPLE_BY_ID, PRINCIPLE_SLOTS } from '../data/principles';
 import { beginBlocker, beginEpoch, chooseShape, chosenShapes, REMAKE_COST, REMAKE_REALM, remakeBlocker, remakeShape, tickUniverse, universeSources } from './systems/universe';
 import { SECOND_EPOCHS, UNIVERSES } from '../data/universe';
+import { ACROSS_REALM, acrossBlocker, borrowShape, knownShapes } from './systems/beyondOrigin';
+import { ECHO_REALM, NAME_LEVELS, NAME_REALM, nameBlocker, pastLifeEchoes, writeName } from './systems/beyond';
+import { combatAllies } from './systems/allies';
+import { readFileSync } from 'node:fs';
 import { YEAR_REAL_SEC } from '../data/time';
 import { playerDuelStats, simulateDuel } from './systems/rivals';
 
@@ -186,6 +190,16 @@ describe('climbing it', () => {
     expect(g.state.player.realm).toBe(PRINCIPLE_REALM);
   });
 
+  it('takes a Genesis Supreme through the storm into Boundless Transcendent', () => {
+    const g = atThePeak(ACROSS_REALM - 1);
+    expect(breakthroughChance(g, []).requirements.filter((r) => !r.met)).toEqual([]);
+    g.state.buffs.push({ id: 'unbreakable', name: 'Unbreakable', kind: 'technique', modifiers: [{ key: 'maxHpFlat', value: 1e50 }, { key: 'tribulationResistPct', value: 75 }, { key: 'heartDemonResist', value: 1000 }], remainingSec: 1e9 });
+    g.invalidate();
+    g.state.player.hp = 1e50;
+    expect(attemptBreakthrough(g, [])?.success).toBe(true);
+    expect(g.state.player.realm).toBe(ACROSS_REALM);
+  });
+
   it('stops at the last open realm: the next one is sealed', () => {
     expect(nextRealmAvailable(atThePeak(LAST_OPEN_REALM - 1).state)).toBe(true);
     const g = atThePeak(LAST_OPEN_REALM);
@@ -266,7 +280,7 @@ describe('the save', () => {
     const old = JSON.parse(serialize(g.state));
     delete old.beyond;
     old.version = 76;
-    expect(deserialize(JSON.stringify(old)).beyond).toEqual({ throne: [], throneDay: '', supreme: null, supremeLevel: 0, defy: false, fateRewritten: null, timeDay: '', condenseSec: 0, forged: {}, ownRealm: null, tributeDay: '', stormDay: '', chaosTempered: 0, wellSec: 0, principles: [], principleDay: '', remakeDay: '' });
+    expect(deserialize(JSON.stringify(old)).beyond).toEqual({ throne: [], throneDay: '', supreme: null, supremeLevel: 0, defy: false, fateRewritten: null, timeDay: '', condenseSec: 0, forged: {}, ownRealm: null, tributeDay: '', stormDay: '', chaosTempered: 0, wellSec: 0, principles: [], principleDay: '', remakeDay: '', acrossDay: '' });
     const v77 = JSON.parse(serialize(g.state));
     delete v77.beyond.defy;
     delete v77.beyond.timeDay;
@@ -597,5 +611,70 @@ describe('unmaking and remaking', () => {
     expect(g.state.legacy.universe.epoch).toBe(2);
     expect(remakeBlocker(g.state, 'first', 1, 'deepEarth', NOW)).toMatch(/today/);
     expect(remakeBlocker(sovereign(REMAKE_REALM - 1).state, 'first', 0, 'slowDawn', NOW)).toMatch(/Genesis Supreme/);
+  });
+});
+
+describe('across universes', () => {
+  it('takes only shapes the game knows from what the server sends', () => {
+    expect(knownShapes(['whiteSun', 'noSuchShape', 7, 'twinDawns'])).toEqual([
+      expect.objectContaining({ id: 'whiteSun' }),
+      expect.objectContaining({ id: 'twinDawns' }),
+    ]);
+    expect(knownShapes(null)).toEqual([]);
+  });
+
+  it('brings one shape of a friend’s universe back for a day, once a day, from Boundless Transcendent', () => {
+    expect(acrossBlocker(sovereign(ACROSS_REALM - 1).state, NOW)).toMatch(/Boundless Transcendent/);
+    const g = sovereign(ACROSS_REALM);
+    const before = g.mods().cultivationPct;
+    expect(borrowShape(g, 'Lin Mei', 'nowhere', NOW)).toBe(false);
+    expect(borrowShape(g, 'Lin Mei', 'whiteSun', NOW)).toBe(true);
+    expect(g.mods().cultivationPct - before).toBeCloseTo(4);
+    expect(g.state.buffs.find((b) => b.id === 'acrossUniverses')!.name).toMatch(/Lin Mei/);
+    expect(acrossBlocker(g.state, NOW)).toMatch(/today/);
+    expect(borrowShape(g, 'Lin Mei', 'twinDawns', NOW + 86_400_000)).toBe(true);
+    expect(g.state.buffs.filter((b) => b.id === 'acrossUniverses')).toHaveLength(1);
+  });
+
+  it('shares only shape names the database accepts', () => {
+    const sql = readFileSync('supabase/migrations/008_universes.sql', 'utf8');
+    expect(sql).toContain("'^[A-Za-z]{1,32}$'");
+    for (const u of Object.values(UNIVERSES)) for (const e of u.epochs) for (const sh of e.shapes) expect(sh.id).toMatch(/^[A-Za-z]{1,32}$/);
+    expect(UNIVERSES.first.epochs).toHaveLength(9);
+    expect(UNIVERSES.second.epochs).toHaveLength(6);
+  });
+});
+
+describe('echoes of past lives', () => {
+  it('bring the three greatest past lives to fight beside an Eternal Origin', () => {
+    const g = sovereign(ECHO_REALM - 1);
+    const life = (name: string, realm: number) => ({ life: 1, name, realm, stage: 0, cause: 'voluntary' as const, imprints: 0, ageYears: 1, endedAt: 0, breakdown: [] });
+    g.state.legacy.pastLives = [life('Low', 3), life('High', 30), life('Mid', 12), life('Top', 33)];
+    expect(pastLifeEchoes(g.state)).toEqual([]);
+    g.state.player.realm = ECHO_REALM;
+    expect(pastLifeEchoes(g.state).map((e) => e.name)).toEqual(['Top', 'High', 'Mid']);
+    expect(combatAllies(g.state, 100).filter((a) => a.name.startsWith('Echo of'))).toHaveLength(3);
+    const [top, , mid] = pastLifeEchoes(g.state);
+    expect(top.power).toBeGreaterThan(mid.power);
+  });
+});
+
+describe('a name in the Dao', () => {
+  it('is written by the Nameless One once a life, and gives in every life after', () => {
+    expect(nameBlocker(sovereign(NAME_REALM - 1).state, 'fire', 'Xiao')).toMatch(/Nameless One/);
+    const g = sovereign(NAME_REALM);
+    expect(nameBlocker(g.state, 'fire', '  ')).toMatch(/Write a name/);
+    expect(writeName(g, 'fire', 'Xiao Feng')).toBe(true);
+    expect(nameBlocker(g.state, 'water', 'Again')).toMatch(/this life/);
+    const source = collectSources(g.state).find((x) => x.source === `Your name in the ${DAOS.fire.name}`)!;
+    expect(source.modifiers).toEqual(DAOS.fire.perLevel.map((m) => ({ key: m.key, value: Math.round(m.value * NAME_LEVELS * 100) / 100 })));
+    // A new life, back at the first realm: the name is still on the page, and still gives.
+    g.state.legacy.lives++;
+    g.state.player.realm = 0;
+    expect(collectSources(g.state).some((x) => x.source === `Your name in the ${DAOS.fire.name}`)).toBe(true);
+    const old = JSON.parse(serialize(g.state));
+    delete old.legacy.nameInDao;
+    old.version = 81;
+    expect(deserialize(JSON.stringify(old)).legacy.nameInDao).toBeNull();
   });
 });

@@ -70,6 +70,7 @@ const list: ItemDef[] = [
   { id: 'primordial_qi', name: 'Wisp of Primordial Qi', category: 'material', icon: '🌫️', sellPrice: 640_000_000, description: 'Qi from before heaven and earth were parted, heavier than any qi since. From Primordial Monarch it condenses while you meditate, gear is forged from it, and what you wear can be tempered in it.' },
   { id: 'law_shard', name: 'Shard of Chaos Law', category: 'material', icon: '⚖️', sellPrice: 8_400_000_000, description: 'A law once set down in chaos, broken off where it held. From Chaos Emperor, gear is forged from it.' },
   { id: 'genesis_spark', name: 'Spark of Genesis', category: 'material', icon: '✴️', sellPrice: 110_000_000_000, description: 'A spark struck off a universe as it was made. From Origin Sovereign, gear is forged from it.' },
+  { id: 'boundless_mote', name: 'Mote of the Boundless', category: 'material', icon: '♾️', sellPrice: 1_450_000_000_000, description: 'A speck of what lies past space and time, with no edge anywhere. From Boundless Transcendent, gear is forged from it.' },
   { id: 'ember_scale', name: 'Ember Scorpion Scale', category: 'material', icon: '🦂', sellPrice: 60, description: 'Hot enough to light paper.' },
   { id: 'frost_wolf_fang', name: 'Frost Wolf Fang', category: 'material', icon: '🐺', sellPrice: 95, description: 'Rimed with ice that never melts.' },
   { id: 'thunder_eagle_feather', name: 'Thunder Eagle Feather', category: 'material', icon: '🪶', sellPrice: 180, description: 'Sparks leap between its barbs.' },

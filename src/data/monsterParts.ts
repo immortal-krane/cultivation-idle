@@ -339,6 +339,42 @@ export const MONSTER_PARTS: Record<string, MonsterPart> = {
   bellowsOfCreation: part('Breath of the Bellows', '🌬️', 'One breath of the bellows that fans the forge of genesis.'),
   quenchOfWorlds: part('Quenching Water of Worlds', '💦', 'New universes were cooled in it. It is still warm.'),
   theSmithOfTheFirstUniverse: part('Tongs of the First Smith', '⚒️', 'They held the first universe while it was struck.'),
+
+  // ── The Rooms Beyond Space ────────────────────────────────────────
+  doorlessRoom: part('Corner of a Doorless Room', '🚪', 'Hold it and you feel shut in, wherever you are.'),
+  causelessEffect: part('Spark Without a Cause', '💥', 'It is going off for no reason, and will go on doing it.'),
+  spacelessGiant: part('Spaceless Giant’s Knuckle', '🦍', 'It takes up no room at all, and weighs a great deal.'),
+  timelessHound: part('Timeless Hound Fang', '🐕', 'It has already bitten you, or is about to. Hard to say.'),
+  thresholdKeeper: part('Threshold Keeper’s Bell', '🛎️', 'Ring it, and something asks you the last question.'),
+  theBoundlessWalker: part('Boundless Walker’s Footprint', '♾️', 'A footprint with no edge, from a road with no end.'),
+
+  // ── The Gap Between Universes ─────────────────────────────────────
+  crossingFerryman: part('Ferryman’s Toll Coin', '⛵', 'It pays one crossing between universes. Only one.'),
+  strayStar: part('Stray Starlight', '💫', 'Light from a star that lost its universe.'),
+  borderWyrm: part('Border Wyrm Scale', '🦕', 'One side faces one universe, the other another.'),
+  lostTraveller: part('Lost Traveller’s Map', '🧳', 'A map of a universe nobody can find any more.'),
+  echoOfAnotherWorld: part('Echo From Another World', '🌐', 'A sound from somewhere else, still going.'),
+  gapwing: part('Gapwing Membrane', '🦇', 'Thin enough to see another universe through.'),
+  universeEaterLarva: part('Larva’s Shed Skin', '🪱', 'It shed this after a universe or two.'),
+  theKeeperOfTheCrossing: part('The Keeper’s Anchor-Chain', '⚓', 'It held the crossing between universes still.'),
+
+  // ── The Hall of Past Lives ────────────────────────────────────────
+  forgottenSelf: part('A Self You Forgot', '👥', 'It is yours. You do not remember it at all.'),
+  ancestralGhost: part('Ancestral Tablet', '👻', 'A name on it is still faintly warm.'),
+  lifeLongGrudge: part('Edge of an Old Grudge', '🗡️', 'Kept sharp through a whole life and into the next.'),
+  wheelGuardian: part('Spoke of the Wheel of Lives', '☸️', 'One spoke of the wheel every life turns on.'),
+  memoryOfADeath: part('Pressed Flower of a Death', '🥀', 'How a life ended, kept between pages.'),
+  rebornHero: part('Reborn Hero’s Banner', '⚔️', 'It flew in a war that is still being fought, life after life.'),
+  unfinishedVow: part('Bead of an Unkept Vow', '📿', 'It is waiting to be kept.'),
+  theFirstOfYourLives: part('Ash of Your First Life', '🌑', 'All that is left of the first life you lived. It is warm.'),
+
+  // ── The Unwritten Page ────────────────────────────────────────────
+  livingInk: part('Drop of Living Ink', '✍️', 'It wants to write something, and it knows what.'),
+  erasedName: part('Ghost of an Erased Name', '📛', 'A name rubbed out, still showing through.'),
+  marginOfTheDao: part('Folded Margin of the Dao', '📃', 'The edge of the last page, folded very small.'),
+  wordlessBeast: part('Wordless Beast’s Mane', '🦁', 'From a beast nobody has dared to name.'),
+  finalStroke: part('The Final Stroke, Unfinished', '〰️', 'Half a stroke of a character no one finished writing.'),
+  theNameless: part('A Piece of the Nameless', '⬛', 'It has no name. Nor, now that you hold it, does your hand.'),
 };
 
 /** The item a monster's part is, when it has one. */

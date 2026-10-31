@@ -392,6 +392,27 @@ export const MASTERS: MasterDef[] = [
       effect: 'Your next breakthrough attempt succeeds, whatever its chance (a tribulation after it must still be survived).',
     },
   },
+  {
+    id: 'oneWhoForgotTheirName',
+    name: 'The One Who Forgot Their Name',
+    title: 'who wrote their name into the Dao, and let the rest of themselves go',
+    minRealm: 33,
+    maxRealm: 35,
+    description:
+      'They wrote their name on the last page of the Dao so long ago that they no longer remember it, only that it is there. They teach whoever comes looking for the same page.',
+    modifiers: [
+      { key: 'cultivationPct', value: 70 },
+      { key: 'insightPct', value: 20 },
+      { key: 'luckFlat', value: 7 },
+    ],
+    gift: null,
+    guidance: 'They ask you your name, and listen to it as if it were the first time anyone had said a name aloud.',
+    favour: {
+      name: 'A name for the storm',
+      description: 'For one tribulation, they speak the storm’s own name, and it listens.',
+      effect: 'Your next tribulation comes as gently as heaven’s storms ever come, and they sit with you through the heart demon after it.',
+    },
+  },
 ];
 
 export const MASTER_BY_ID: Record<string, MasterDef> = Object.fromEntries(MASTERS.map((m) => [m.id, m]));
