@@ -66,6 +66,9 @@ export const HIGH_TIERS: HighTier[] = [
   // Past Dao Ancestor (data/realms.ts, BEYOND), on the Dao Seals its creatures leave.
   { realm: 19, level: 95, epithet: 'Sovereign', rare: 'dao_seal', core: 'beast_core_8', rareQty: 5, coreQty: 5, secs: 52 },
   { realm: 20, level: 95, epithet: 'Supreme', rare: 'dao_seal', core: 'dao_fragment', rareQty: 8, coreQty: 4, secs: 60 },
+  // And on the Severed Fate Threads of the realms that defy heaven.
+  { realm: 22, level: 95, epithet: 'Fate-Severed', rare: 'severed_thread', core: 'dao_seal', rareQty: 5, coreQty: 6, secs: 68 },
+  { realm: 23, level: 95, epithet: 'Timeless', rare: 'severed_thread', core: 'dao_seal', rareQty: 8, coreQty: 8, secs: 76 },
 ];
 
 /** One weapon per type per tier, so no path is left holding a mortal blade. */

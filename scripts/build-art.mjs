@@ -50,7 +50,7 @@ const JOBS = [
   // The painted world map. It zooms to four times the panel's width, so it keeps far more pixels
   // than any other painting: 3072 wide stays sharp at full zoom on a desktop panel.
   // Shipped only if it is the painting the map's dots were measured on (src/data/worldMapChart.json).
-  { from: 'art/world', to: 'world', width: 3072, height: 2048, quality: 72, alpha: false, measured: { 'world-map.png': 'src/data/worldMapChart.json', 'upper-map.png': 'src/data/upperMapChart.json' } },
+  { from: 'art/world', to: 'world', width: 3072, height: 2048, quality: 72, alpha: false, measured: { 'world-map.png': 'src/data/worldMapChart.json', 'upper-map.png': 'src/data/upperMapChart.json', 'below-map.png': 'src/data/belowMapChart.json' } },
   // The six sect emblems: round crests on a transparent ground, shown down to pennant size on the map.
   { from: 'art/sects', to: 'sects', width: 256, height: 256, quality: 82, alpha: true, key: true },
   // Character portraits, shown in a round frame at 56-72px. The masters are head-and-shoulders

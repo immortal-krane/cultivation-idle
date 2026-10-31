@@ -1,4 +1,4 @@
 {
   "note": "The Upper Lands painting the positions in src/data/upperMap.ts (UPPER_POS) and GATE_TAG.upper in worldMap.ts were measured on. scripts/build-art.mjs only ships art/world/upper-map.png when it has this fingerprint, so a new painting never shows with the old painting's dots on it. Re-measure upperMap.ts on a new one, then update the fingerprint.",
-  "sha256": "f213e313c0326547dda154805cc4da66f846ccf1a49b8cccc742723cc592d68d"
+  "sha256": "2fc271503d147612b08195251a66ba76516b7c0036836759c864d4c9c6fa0175"
 }

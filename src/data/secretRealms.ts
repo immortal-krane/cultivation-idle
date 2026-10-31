@@ -145,6 +145,17 @@ export const SECRET_REALMS: SecretRealmDef[] = [
     guardianLoot: [w('hg_20_charm', 1, 1, 2), w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('heaven_defying_fruit', 1, 2, 2), w('dao_seal', 2, 3, 2)],
     inheritance: [w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('manual_azure_dragon', 1, 1, 1), w('manual_kiln_fire', 1, 1, 2), w('manual_evergreen_pine', 1, 1, 2)],
   },
+  {
+    id: 'tapestryOfSeveredFates', name: 'Tapestry of Severed Fates', icon: '🧵',
+    description: 'A hall hung with every fate ever cut short, each tapestry ending in a frayed edge. Some of the edges are still moving.',
+    minRealm: 21, maxRealm: 23, periodHours: 12, openMinutes: 150, offsetHours: 8, floors: 28,
+    monsters: ['mendingThunder', 'tornDecree', 'shadeOfTheDefiant', 'chainOfHeaven', 'fallenConstellation', 'unboundStorm', 'threadSpinner', 'fateMoth', 'unwrittenLife', 'eddyOfYesterdays'],
+    guardian: 'theWeaverOfAllFates',
+    herbs: [w('severed_thread', 1, 1, 3), w('dao_seal', 1, 2, 3), w('dao_fragment', 1, 2, 2), w('part_knotOfDebts', 1, 2, 2), w('part_weightlessMountain', 1, 2, 2)],
+    treasures: [w('hg_22_pill', 1, 1, 3), w('hg_23_pill', 1, 1, 2), w('heaven_defying_fruit', 1, 2, 2), w('immortal_peach_pill', 1, 1, 1), w('dao_seed_sword', 1, 1, 1)],
+    guardianLoot: [w('hg_23_charm', 1, 1, 2), w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('heaven_defying_fruit', 1, 2, 2), w('severed_thread', 2, 3, 2)],
+    inheritance: [w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('manual_azure_dragon', 1, 1, 1), w('manual_kiln_fire', 1, 1, 2), w('manual_evergreen_pine', 1, 1, 2)],
+  },
 ];
 
 // Dao Fruit of each realm's grade in its treasure chambers, from Core Formation's realms up.

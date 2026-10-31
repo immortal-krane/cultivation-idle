@@ -109,6 +109,15 @@ const migrations: Record<number, Migration> = {
     raw.beyond ??= { throne: [], throneDay: '', supreme: null, supremeLevel: 0 };
     return raw;
   },
+  77: (raw) => {
+    // Heavenly Transcendent to Eternal Sovereign: defying heaven, rewriting fate, stepping outside time.
+    if (raw.beyond) {
+      raw.beyond.defy ??= false;
+      raw.beyond.fateRewritten ??= null;
+      raw.beyond.timeDay ??= '';
+    }
+    return raw;
+  },
   // 68 -> 69: the story can be put aside for later.
   68: (raw) => {
     if (raw.story) raw.story.aside ??= false;

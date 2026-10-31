@@ -6,9 +6,37 @@ import { Game } from './game';
 import { collectSources } from './modifiers';
 import { deserialize, serialize } from './save';
 import { createInitialState } from './state';
-import { addItem } from './systems/inventory';
-import { breakthroughChance } from './systems/cultivation';
-import { chooseSupreme, daoPress, masteredDaos, PRESS_MAX, raiseBlocker, raiseSupreme, seatThrone, supremeCost, throneBlocker } from './systems/beyond';
+import { addItem, itemCount } from './systems/inventory';
+import { attemptBreakthrough, breakthroughChance, nextRealmAvailable } from './systems/cultivation';
+import {
+  AGELESS_REALM,
+  chooseSupreme,
+  daoPress,
+  DEFY_ANGER,
+  DEFY_REALM,
+  defyFactor,
+  defying,
+  FATE_COST,
+  FATE_REALM,
+  fateBlocker,
+  heavenDefied,
+  masteredDaos,
+  PRESS_MAX,
+  quickenBlocker,
+  quickenTime,
+  raiseBlocker,
+  raiseSupreme,
+  rewritePhysique,
+  rewriteRace,
+  rewriteRoot,
+  rootRewriteBlocker,
+  seatThrone,
+  setDefy,
+  supremeCost,
+  throneBlocker,
+} from './systems/beyond';
+import { tickTime } from './systems/time';
+import { YEAR_REAL_SEC } from '../data/time';
 import { playerDuelStats, simulateDuel } from './systems/rivals';
 
 // The realms past Dao Ancestor (the owner's ladder, 2026-10-30), and the first three's own things.
@@ -47,6 +75,47 @@ describe('the ladder past Dao Ancestor', () => {
     expect(need()!.met).toBe(false);
     g.state.legacy.universe.epoch = 1;
     expect(need()!.met).toBe(true);
+  });
+});
+
+describe('climbing it', () => {
+  /** A cultivator at the peak of a realm with every requirement met and a body heaven cannot break. */
+  function atThePeak(realm: number): Game {
+    const g = sovereign(realm, Object.keys(DAOS) as DaoId[]);
+    const p = g.state.player;
+    p.stage = REALMS[realm].stageNames.length - 1;
+    g.state.circulation.phase = 'stabilize';
+    g.state.circulation.stability = 100;
+    g.state.uniqueDao = { ...g.state.uniqueDao, id: 'fire' as never, level: MAX_DAO_LEVEL };
+    g.state.legacy.universe.epoch = 9;
+    // The Mistress of the Falling Star's favour (or one like it) names the hour: the attempt holds.
+    g.state.lineage.masterId = 'sovereignOfTheEmptyThrone';
+    g.state.lineage.favourArmed = true;
+    g.state.circulation.flaws = 0;
+    p.daoHeart = 100;
+    g.invalidate();
+    return g;
+  }
+
+  it('takes a Dao Supreme through the storm into Heavenly Transcendent, and defying it pays', () => {
+    const g = atThePeak(DAO_ANCESTOR + 3);
+    expect(breakthroughChance(g, []).requirements.every((r) => r.met)).toBe(true);
+    // Heaven's storm for the realm, against a body many times what the realm gives.
+    g.state.player.hp = 1e30;
+    const stats = g.mods();
+    stats.maxHpFlat += 1e30;
+    stats.tribulationResistPct = 75;
+    stats.heartDemonResist = 1000;
+    const out = attemptBreakthrough(g, []);
+    expect(out?.success, JSON.stringify(out?.tribulation?.heartDemon)).toBe(true);
+    expect(g.state.player.realm).toBe(DEFY_REALM);
+  });
+
+  it('stops at the last open realm: the next one is sealed', () => {
+    expect(nextRealmAvailable(atThePeak(LAST_OPEN_REALM - 1).state)).toBe(true);
+    const g = atThePeak(LAST_OPEN_REALM);
+    expect(nextRealmAvailable(g.state)).toBe(false);
+    expect(attemptBreakthrough(g, [])).toBeNull();
   });
 });
 
@@ -122,6 +191,92 @@ describe('the save', () => {
     const old = JSON.parse(serialize(g.state));
     delete old.beyond;
     old.version = 76;
-    expect(deserialize(JSON.stringify(old)).beyond).toEqual({ throne: [], throneDay: '', supreme: null, supremeLevel: 0 });
+    expect(deserialize(JSON.stringify(old)).beyond).toEqual({ throne: [], throneDay: '', supreme: null, supremeLevel: 0, defy: false, fateRewritten: null, timeDay: '' });
+    const v77 = JSON.parse(serialize(g.state));
+    delete v77.beyond.defy;
+    delete v77.beyond.timeDay;
+    v77.version = 77;
+    expect(deserialize(JSON.stringify(v77)).beyond).toMatchObject({ throne: ['fire'], defy: false, timeDay: '' });
+  });
+});
+
+describe('defying heaven', () => {
+  it('opens the storm harder and every answered bolt weakens the rest, to less in all', () => {
+    expect(defyFactor(0)).toBeCloseTo(DEFY_ANGER);
+    expect(defyFactor(40)).toBeLessThan(1);
+    // Over Dao Ancestor's storm, weighted as its bolts grow, it is the lighter one to stand through.
+    const bolts = REALMS[DEFY_REALM + 1].tribulation!.bolts;
+    let plain = 0;
+    let defied = 0;
+    for (let i = 0; i < bolts; i++) {
+      plain += 1 + 0.22 * i;
+      defied += (1 + 0.22 * i) * defyFactor(i);
+    }
+    expect(defied / plain).toBeGreaterThan(0.6);
+    expect(defied / plain).toBeLessThan(0.85);
+  });
+
+  it('is a Heavenly Transcendent’s choice, and a storm stood through leaves heaven’s fruit', () => {
+    const below = sovereign(DEFY_REALM - 1);
+    expect(setDefy(below, true)).toBe(false);
+    const g = sovereign(DEFY_REALM);
+    expect(setDefy(g, true)).toBe(true);
+    expect(defying(g.state)).toBe(true);
+    const fruit = itemCount(g.state, 'heaven_defying_fruit');
+    heavenDefied(g);
+    expect(itemCount(g.state, 'heaven_defying_fruit')).toBe(fruit + 1);
+    expect(g.state.stats.heavensDefied).toBe(1);
+  });
+});
+
+describe('rewriting fate', () => {
+  it('rewrites one thing once a life, for Severed Fate Threads, from Fate Severing', () => {
+    expect(fateBlocker(sovereign(FATE_REALM - 1).state)).toMatch(/Fate Severing/);
+    const g = sovereign(FATE_REALM);
+    expect(fateBlocker(g.state)).toMatch(/Severed Fate Thread/);
+    addItem(g.state, 'severed_thread', FATE_COST * 2);
+    g.state.player.root = { grade: 'human', elements: [{ element: 'wood', purity: 70 }, { element: 'fire', purity: 40 }, { element: 'water', purity: 55 }] };
+    expect(rewriteRoot(g)).toBe(true);
+    expect(g.state.player.root.grade).toBe('earth');
+    // The weakest element is the one let go.
+    expect(g.state.player.root.elements.map((e) => e.element)).toEqual(['wood', 'water']);
+    expect(itemCount(g.state, 'severed_thread')).toBe(FATE_COST);
+    expect(fateBlocker(g.state)).toMatch(/once/);
+    expect(rewriteRace(g, 'fox')).toBe(false);
+  });
+
+  it('can change the race or the physique instead, and a heavenly root has nowhere higher to go', () => {
+    const g = sovereign(FATE_REALM);
+    addItem(g.state, 'severed_thread', FATE_COST);
+    expect(rewriteRace(g, 'fox')).toBe(true);
+    expect(g.state.player.race).toBe('fox');
+    const h = sovereign(FATE_REALM);
+    addItem(h.state, 'severed_thread', FATE_COST);
+    expect(rewritePhysique(h, 'nineYangBody')).toBe(true);
+    expect(h.state.player.physique).toBe('nineYangBody');
+    h.state.player.root = { grade: 'heavenly', elements: [{ element: 'fire', purity: 90 }] };
+    expect(rootRewriteBlocker(h.state)).toMatch(/as high/);
+  });
+});
+
+describe('outside time', () => {
+  it('stops an Eternal Sovereign ageing', () => {
+    const g = sovereign(AGELESS_REALM - 1);
+    const age = g.state.player.ageYears;
+    tickTime(g, YEAR_REAL_SEC, false);
+    expect(g.state.player.ageYears).toBeCloseTo(age + 1);
+    g.state.player.realm = AGELESS_REALM;
+    tickTime(g, YEAR_REAL_SEC * 5, false);
+    expect(g.state.player.ageYears).toBeCloseTo(age + 1);
+  });
+
+  it('runs one part of a life at twice the pace for two hours, once a day', () => {
+    const g = sovereign(AGELESS_REALM);
+    expect(quickenTime(g, 'cultivation', NOW)).toBe(true);
+    expect(g.mods().cultivationMorePct).toBeGreaterThanOrEqual(100);
+    expect(quickenBlocker(g.state, NOW)).toMatch(/today/);
+    expect(quickenTime(g, 'combat', NOW + 86_400_000)).toBe(true);
+    expect(g.state.buffs.filter((b) => b.id === 'outsideTime')).toHaveLength(1);
+    expect(g.mods().attackSpeedPct).toBeGreaterThanOrEqual(100);
   });
 });

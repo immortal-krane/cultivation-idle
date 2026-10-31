@@ -1,4 +1,5 @@
 import type { ItemQty } from './types';
+import { BELOW_GATE, BELOW_MAP } from './belowMap';
 import { UPPER_GATE, UPPER_MAP } from './upperMap';
 
 // The region map. See docs/SPEC.md (M15) §1.
@@ -288,28 +289,43 @@ export const REGION_MAP: RegionMapDef[] = [
 ];
 
 /**
- * Every region on either map: the mortal world above, and the Upper Lands (data/upperMap.ts) that
- * open at Spirit Severing. REGION_MAP stays the mortal world alone, since the walk and everything
- * drawn in 3D is the mortal world's.
+ * Every region on any map: the mortal world, the Upper Lands (data/upperMap.ts) that open at Spirit
+ * Severing, and the world below (data/belowMap.ts) through the Ghost Gate. REGION_MAP stays the
+ * mortal world alone, since the walk and everything drawn in 3D is the mortal world's.
  */
-export const ALL_MAP_REGIONS: RegionMapDef[] = [...REGION_MAP, ...UPPER_MAP];
+export const ALL_MAP_REGIONS: RegionMapDef[] = [...REGION_MAP, ...UPPER_MAP, ...BELOW_MAP];
 
 export const REGION_MAP_BY_ID: Record<string, RegionMapDef> = Object.fromEntries(
   ALL_MAP_REGIONS.map((r) => [r.id, r]),
 );
 
-/** The regions one road away, the gate road between the two maps included. */
+/** The regions one road away, the gate roads between the maps included. */
 export function neighboursOf(id: string): string[] {
   const own = REGION_MAP_BY_ID[id]?.neighbours ?? [];
-  if (id === UPPER_GATE.mortal) return [...own, UPPER_GATE.upper];
-  if (id === UPPER_GATE.upper) return [...own, UPPER_GATE.mortal];
-  return own;
+  const gates: string[] = [];
+  if (id === UPPER_GATE.mortal) gates.push(UPPER_GATE.upper);
+  if (id === UPPER_GATE.upper) gates.push(UPPER_GATE.mortal);
+  if (id === BELOW_GATE.mortal) gates.push(BELOW_GATE.below);
+  if (id === BELOW_GATE.below) gates.push(BELOW_GATE.mortal);
+  return [...own, ...gates];
 }
 
 /** Whether a region is in the Upper Lands. */
 export function isUpper(id: string): boolean {
   return UPPER_MAP.some((r) => r.id === id);
 }
+
+/** Whether a region is in the world below. */
+export function isBelow(id: string): boolean {
+  return BELOW_MAP.some((r) => r.id === id);
+}
+
+/** Which map a region is on. */
+export function mapLayerOf(id: string): MapLayer {
+  return isUpper(id) ? 'upper' : isBelow(id) ? 'below' : 'mortal';
+}
+
+export type MapLayer = 'mortal' | 'upper' | 'below';
 
 /** Where everyone starts. */
 export const HOME_REGION = 'azureFoothills';

@@ -118,8 +118,9 @@ test.describe('the world', () => {
         const off = marks.filter((m) => m.r.left < map.left || m.r.right > map.right || m.r.top < map.top || m.r.bottom > map.bottom || under(m.r)).map((m) => m.who);
         return { marks: marks.length, clash, off };
       });
-      // 16 towns and 6 sects (a seal and a name each), the 3 great names of the land, and the road up.
-      await expect.poll(async () => (await measure()).marks, { message: 'the marks were not found, so this proves nothing' }).toBe(16 * 2 + 6 * 2 + 3 + 1);
+      // 16 towns and 6 sects (a seal and a name each), the 3 great names of the land, the road up and
+      // the Ghost Gate down.
+      await expect.poll(async () => (await measure()).marks, { message: 'the marks were not found, so this proves nothing' }).toBe(16 * 2 + 6 * 2 + 3 + 2);
       await expect.poll(async () => (await measure()).clash, { message: `marks covering each other at ${width}px`, timeout: 3000 }).toEqual([]);
       await expect.poll(async () => (await measure()).off, { message: `marks off the edge of the map, or under its corner buttons, at ${width}px`, timeout: 3000 }).toEqual([]);
     }

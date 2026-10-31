@@ -5420,6 +5420,58 @@ and something of its own for every realm (the plan of uniques, agreed 2026-10-30
 - **Still to come**: the uniques of Void Refinement to Immortal Venerate, and the realms from
   Heavenly Transcendent up, three at a time.
 
+## Realms 22 to 24, and lifespans that double (2026-10-31)
+
+Save version 78.
+
+- **Lifespan doubles every realm** (the owner's call, reversing 2026-10-16's hundred years a
+  realm): 80 for Body Tempering, 160 at Qi Refining, then twice the last, so 1,280 at Nascent Soul,
+  10.5 million at Dao Ancestor and 2.7 trillion for the Nameless One. Old age is a pressure of the
+  first realms only. Every burn now scales with the lifespan (data/lifespan.ts), so it costs the same
+  share of a life everywhere; flat bonuses (pills, perks, physiques) stay flat years, worth most
+  where a life is short. The pages show long lifespans as 10.5M.
+- **Heavenly Transcendent, Fate Severing, Eternal Sovereign open** (`BEYOND_OPEN` 6): four hunting
+  grounds (the Breach in Heaven, the Sky of Broken Restrictions, the Loom of Fate, the River Outside
+  Time; 28 creatures with parts), a new rare drop (the Severed Fate Thread, `severed_thread`; the
+  divination `fate_thread` is another thing), two gear tiers (Fate-Severed at 22 and Timeless at 23,
+  both level 95 so the charm stays at 99), a secret realm (Tapestry of Severed Fates), two dungeons,
+  a master (the Weaver Who Cut Her Own Thread, whose favour works as the One Who Came Back's), an
+  encounter and an achievement for each realm, and Heaven Defied. The trophy hall hangs twelve a
+  wall now, forty-eight in all, which is as many as its walls hold.
+- **Their own things** (systems/beyond.ts; ui/BeyondHeaven.tsx on the Cultivation page):
+  - Defying heaven, from Heavenly Transcendent: a toggle. The storm opens 15% harder and every
+    bolt answered takes 1% off every bolt after it, about a quarter less over a whole storm. Stood
+    through, it leaves a Heaven-Defying Fruit. The chances on the breakthrough panel count it.
+  - Rewriting fate, from Fate Severing: once a life, for 5 Severed Fate Threads, the race, the root
+    (a grade better, letting its weakest element go; a heavenly or variant root has nowhere to go) or
+    the physique.
+  - Outside time, from Eternal Sovereign: no more ageing (systems/time.ts), and once a day two hours
+    of cultivation, professions or combat at twice the pace.
+- **Checked**: power climbs ×3.74 a realm past Dao Ancestor, finite throughout, a bare cultivator at
+  about 0.4 of their realm's middling monster as at every realm before, and the ranking sends the
+  same number the top bar shows. Every breakthrough to Eternal Sovereign can be met (a Dao at 9,
+  your own at 9, two or three epochs), a test walks a Dao Supreme through the storm into Heavenly
+  Transcendent, and the realm after Eternal Sovereign stays sealed. The ranking no longer caps
+  wealth at nine quadrillion, now the column is numeric.
+
+## The three world maps, painted again (2026-10-31)
+
+The owner painted all three maps as one set from the rewritten prompts (art/new-map/), straight
+into art/world/ at 1536 x 1024; `npm run art` ships them at 3072 wide.
+
+- **Mortal and Upper Lands**: painted at the game's own spots, so most marks stayed put. Moved
+  onto what they name: the Ember Wastes onto the black fortress, the Mirage Sands onto the oasis
+  pagoda, four hunting-ground tags and two names on the mortal map; the Throne of Ages, Golden
+  Wastes, Jade Court, Origin and Sundered Monastery and three names above. New fingerprints in
+  worldMapChart.json and upperMapChart.json.
+- **The world below gets its map** (data/belowMap.ts, belowMapChart.json): its eight regions are
+  places now, as the Upper Lands' became when painted, joined to the mortal world by the Ghost Gate
+  road from the Blackwind Marsh (`BELOW_GATE`, `neighboursOf`). A third tab on The World once the
+  gate would let you through (Core Formation and the marsh found). Each region yields its herb and
+  Nether Essence; nobody walks there in 3D yet (`mapLayerOf`). The mortal map has two gate roads now
+  (`GATES` in WorldMap.tsx), and Reedmoor Landing's name hangs east so the Ghost Gate's tag fits
+  beside it at every width.
+
 ## Deploying Ascendant Dao (web + phone)
 
 

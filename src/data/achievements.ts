@@ -104,6 +104,9 @@ const LIST: AchievementDef[] = [
   realmA('realmDaoSovereign', 18, 85, '🀄'),
   realmA('realmDaoEmperor', 19, 90, '🏯'),
   realmA('realmDaoSupreme', 20, 95, '⛰️'),
+  realmA('realmHeavenlyTranscendent', 21, 100, '🌩️'),
+  realmA('realmFateSevering', 22, 105, '🧵'),
+  realmA('realmEternalSovereign', 23, 110, '⌛'),
   a('heavenlyFoundation', 'Heavenly Dao Foundation', '🏵️', 'cultivation', 6, 'Establish a Heavenly Dao Foundation.', (s) => [s.player.foundationGrade === 'heavenly' ? 1 : 0, 1]),
   a('flawlessCore', 'Flawless', '💛', 'cultivation', 10, 'Condense a Flawless Golden Core.', (s) => [s.player.coreGrade === 'flawless' ? 1 : 0, 1]),
   statA('cycles1k', 'Turning the Wheel', '🌀', 'cultivation', 2, 'Complete 1,000 qi cycles.', 'cycles', 1000),
@@ -113,6 +116,7 @@ const LIST: AchievementDef[] = [
   statA('firstGate', 'Gatebreaker', '🚪', 'cultivation', 4, 'Breach a Heavenly Gate.', 'gatesOpened', 1),
   statA('fourGates', 'Half of Heaven', '⛩️', 'cultivation', 8, 'Breach 4 Heavenly Gates.', 'gatesOpened', 4),
   statA('tribulation', 'Struck by Heaven', '🌩️', 'cultivation', 5, 'Survive a heavenly tribulation.', 'tribulationsSurvived', 1),
+  statA('heavenDefied', 'Heaven Defied', '⚡', 'cultivation', 10, 'Strike back at a tribulation and stand through it to the end.', 'heavensDefied', 1),
   a('lightningBody', 'Lightning-Tempered', '⚡', 'cultivation', 5, 'Reach 10 stacks of Lightning Refinement.', (s) => [s.player.lightningRefinement, 10]),
   statA('boltsInPerson', 'Dancing with Lightning', '🌩️', 'cultivation', 6, 'Live through 100 tribulation bolts out in the world, on your own feet.', 'boltsSurvived', 100),
   // Seclusion settles the heart (HEART_SETTLE_PER_DAY) toward 100 but never quite to it.

@@ -48,7 +48,8 @@ export function rankingRow(ctx: GameContext): PublishedRow {
     power: Math.min(duelPower(build).power, powerCeiling(s.player.realm)),
     kills: Math.min(1_000_000_000, Math.floor(s.stats.kills ?? 0)),
     achievements: Object.keys(s.legacy.achievements).length,
-    wealth: Math.min(Number.MAX_SAFE_INTEGER, Math.floor(s.spiritStones)),
+    // Numeric on the server since migration 007, so the richest past Dao Ancestor are not all tied.
+    wealth: Math.floor(s.spiritStones),
     lives: s.legacy.lives + 1,
     build: { ...build, mastered: build.mastered ? [...build.mastered] : undefined },
   };

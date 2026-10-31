@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { LANDMARKS, SECRETS } from '../../data/explore';
 import { ITEMS } from '../../data/items';
-import { daysText, isUpper, REGION_MAP_BY_ID, regionDanger, roadSupplies } from '../../data/map';
+import { daysText, mapLayerOf, REGION_MAP_BY_ID, regionDanger, roadSupplies } from '../../data/map';
 import { realmTitle } from '../../data/realms';
 import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
 import { SETTLEMENT_BY_REGION, TIERS, type VenueKind } from '../../data/settlements';
@@ -87,7 +87,7 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
               Hunt here
             </button>
           )}
-          {walkOn && !isUpper(regionId) && (
+          {walkOn && mapLayerOf(regionId) === 'mortal' && (
             <button className="small" onClick={() => onGo('walk')}>
               🚶 Walk here
             </button>
@@ -199,8 +199,8 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
               <span>Weather</span>
               <span>{r.weather}</span>
               {/* What walking it has turned up (M19.5): found only on foot, and only in the mortal world. */}
-              {!isUpper(regionId) && <span>Explored</span>}
-              {!isUpper(regionId) && <span>
+              {mapLayerOf(regionId) === 'mortal' && <span>Explored</span>}
+              {mapLayerOf(regionId) === 'mortal' && <span>
                 {LANDMARKS.filter((l) => l.regionId === regionId && s.walk.landmarks.includes(l.id)).length} of {LANDMARKS.filter((l) => l.regionId === regionId).length} landmarks ·{' '}
                 {SECRETS.filter((x) => x.regionId === regionId && s.walk.secrets.includes(x.id)).length} of {SECRETS.filter((x) => x.regionId === regionId).length} secrets, on foot
               </span>}

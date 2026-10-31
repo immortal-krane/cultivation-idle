@@ -1,137 +1,131 @@
-ASCENDANT DAO - THE NEW, BIGGER WORLD MAP
-=========================================
+ASCENDANT DAO - WORLD MAP 1 OF 3: THE MORTAL WORLD
+===================================================
 
-What this is: the prompt for the new world map with all sixteen mortal regions (the eight there
-are now and the eight new ones). The game zooms right into this painting, so it has to be full
-of small things worth finding up close.
+The three world maps are one set: the mortal world, the Upper Lands above it and the world below
+it. Paint them in ONE ChatGPT conversation, in this order (this one, then UPPER-MAP-PROMPT.txt,
+then BELOW-MAP-PROMPT.txt), so they come out in the same hand. Every spot in these prompts is where
+the game already puts its markers, so the towns, roads and names fall in place on the new paintings.
 
 HOW TO USE
 
-1. Start a NEW ChatGPT conversation.
-2. Attach TWO pictures to the first message:
+1. Start a NEW ChatGPT conversation. Attach TWO pictures:
    - art/new-map/layout-guide.png (where every region goes)
    - art/world/world-map.png (your current map, as the style to keep)
-   Then paste MESSAGE 1 below and send it.
-3. When it has painted the map, check it against the layout guide: every region on its own
-   spot, the sea on the right, snow at the top, no dots, words or roads painted in.
-   If something is wrong, use one of the FIX messages at the bottom.
-4. Download it as PNG and save it as:  art/new-map/world-map-big.png
-5. Make it bigger before it goes in the game. ChatGPT gives about 1536 x 1024, and zoomed in
-   four times that looks soft. Run it through an image upscaler at 4x (Upscayl is free and
-   runs on your PC; use its "digital art" model), and save the result over the same file.
-6. Tell Claude it is there. Claude measures the sixteen spots on it and puts it in the game.
-   (Leave art/world/world-map.png alone until then, so the live game keeps working.)
+2. Paste MESSAGE 1 below and send it.
+3. Check it against the layout guide: every region on its spot, the sea down the right side, snow
+   along the top, no dots, words or roads painted in. If something is wrong, send one of the FIX
+   messages at the bottom.
+4. Download it as PNG, upscale it 4x (Upscayl, "digital art" model) and save it as
+   art/new-map/world-map.png. Leave art/world/world-map.png alone; the live game uses it.
+5. Go on to UPPER-MAP-PROMPT.txt in the same conversation. When all three are in, tell Claude.
+   Claude checks every spot on them and puts them in the game.
 
 
 ===============================================================================
 MESSAGE 1 - PASTE THIS WITH BOTH PICTURES ATTACHED
 ===============================================================================
 
-I am making the world map for a Chinese xianxia cultivation video game called Ascendant Dao.
+I am making the world maps for a Chinese xianxia cultivation game called Ascendant Dao. There
+will be three maps, painted one after another in this conversation, and they must look like one
+set: the mortal world first, then the heavens above it, then the underworld below it.
+
 I have attached two pictures:
-- A LAYOUT GUIDE (the beige one with red dashed circles). It only shows WHERE things go. Do not
-  copy its dots, circles, numbers, words or flat colours.
-- My CURRENT MAP. Match its painting style exactly, but this new map shows a bigger world with
-  sixteen regions instead of eight.
+- A LAYOUT GUIDE (beige, with red dashed circles). It only shows WHERE things go. Never copy its
+  dots, circles, numbers, words or flat colours.
+- My CURRENT MAP. Keep its painting style exactly.
 
-THE STYLE (same as my current map): a painted background from an animated film or a stylised
-game, drawn with a Chinese ink brush.
-- Bold, simple, readable shapes: mountains, trees, rocks and water as big clear forms.
+THE STYLE, for all three maps:
+- A painted background from an animated film, drawn with a Chinese ink brush.
+- Bold, simple, readable shapes: mountains, trees, rocks, buildings and water as big clear forms.
 - Thick, confident black ink outlines that swell and thin like calligraphy.
-- Strong, confident colour in big areas, shaded with ink wash and a little rice-paper grain.
-  Never pale or washed out, never neon.
+- Strong colour in big areas, shaded with ink wash and a little rice-paper grain. Never pale or
+  washed out, never neon, never glossy or 3D.
 - Mist and cloud drifting between the regions.
+- The whole land seen from high above at a slight angle, like the world map of a big fantasy RPG.
+  Landscape, 1536 x 1024, filled edge to edge, no border.
 
-THE VIEW: the whole continent seen from high above at a slight angle, like the world map of a
-big fantasy RPG. Landscape, 1536 x 1024, filled edge to edge.
+THIS MAP: the mortal world in daylight, a whole continent of sixteen regions. North is the top.
 
-THE SIXTEEN REGIONS, each centred EXACTLY where its circle is in the layout guide (the game puts
-its town markers on those spots, so they have to match). Percentages are from the left edge and
-from the top edge.
+THE SIXTEEN REGIONS. Each is centred exactly on its circle in the layout guide: the game puts a
+town marker on that spot, so the region's town or landmark must be right there. Positions are per
+cent from the left edge, then per cent from the top edge.
 
- 1. Soul Valley (25% across, 19% down): a narrow valley with dead, still air and an even violet
-    light, pale wisps of qi running downward, stone lanterns and a silent temple gate. Eerie, not
-    gory. Violet, grey and pale jade.
- 2. Frostpeak Range (49%, 14%): ice and bare rock above the last pines, a jagged range of white
-    peaks, a monastery bell tower on a ledge. White, ice blue and deep indigo.
- 3. Cloudpiercer Peaks (74%, 14%): the tallest mountains in the world, needle peaks rising out of
-    a sea of cloud, a monastery town on a high saddle between them, a long stair up the cliffs.
-    White, gold light and storm grey.
- 4. Kunlun Highlands (63%, 31%): high, windswept grassland on a plateau, with the broken halls and
-    toppled statues of a fallen sect, mine entrances in the cliffs, flocks of rams. Pale gold
-    grass, slate and faded red.
- 5. Azure Foothills (21%, 38%): terraced green slopes climbing into drifting cloud, a sword sect's
-    tiled roofs on the ridge above, a small town below. Bright spring green and azure. This is
-    where the player starts, so make it feel welcoming.
- 6. Willowmere Plains (8%, 50%): wide river plains with willow trees, flooded rice paddies, water
-    wheels and a farming town on the river. Soft green, gold and river blue. Gentle and peaceful.
- 7. Red Dust Crossroads (39%, 47%): the great trading city where all the roads of the world meet,
-    walled, with many roofs, a tall market tower and caravans on the roads outside. Warm red
-    roofs and dusty ochre roads. The biggest town on the map.
- 8. Ember Wastes (57%, 48%): a grey ash plain with live earth-fire glowing through cracks in the
-    ground, black rock spires, ash drifting. Cinnabar and orange below, ash grey above.
- 9. Leviathan Coast (80%, 45%): black sand and sea cliffs, enormous pale bones of a sea beast half
-    buried at the waterline, a lonely harbour town on the cliff. Deep blue, teal and bone white.
-10. Thousand Isles (90%, 64%): a cluster of small green islands in the sea, with a harbour town on
-    the largest one, boats, coral shallows and pearl-coloured sandbars. Turquoise and jade.
-11. Blackwind Marsh (19%, 66%): standing black water and dead reeds, crooked dead trees, a broken
-    boardwalk, shapes under the surface. Black-green and slate grey.
-12. Ghostlight Fens (9%, 83%): a pale, haunted mire beyond the marsh, with drifting blue-white
-    lights over the water, sunken shrines and a shuttered little town on stilts. Pale blue,
-    grey-green and moonlight white.
-13. Fallen Battlefield (37%, 71%): old ground where a war of gods was fought, broken swords and
-    spears grown over with grass, tattered banners, and a vast rusted armoured shape lying in the
-    distance. Quiet and sad rather than gruesome: no bodies, no blood. Rust, ochre, faded green.
-14. Mirage Sands (56%, 67%): a desert of rolling dunes with the tops of buried tombs and a ruined
-    gateway sticking out of the sand, an oasis town with palms, heat shimmer. Sand gold and
-    sun-bleached orange.
-15. Venom Jungle (71%, 80%): a jungle canopy so thick it makes its own weather, huge leaves,
-    hanging vines, glowing flowers and fungus. Green-black with acid green and purple.
-16. Southern Wilds (86%, 87%): an untamed ancient forest of giant trees, far bigger than any
-    others on the map, with a hunters' outpost of wooden towers at its edge. Deep green and
-    mossy brown.
+ 1. Soul Valley (12%, 20%): a narrow valley in an even violet light, pale wisps of qi drifting
+    downward, stone lanterns and a silent temple gate. Eerie, not gory. Violet, grey, pale jade.
+ 2. Frostpeak Range (50%, 16%): a jagged range of white peaks above the last pines, a monastery
+    bell tower on a ledge with a gatehouse below it. White, ice blue, deep indigo.
+ 3. Cloudpiercer Peaks (74%, 12%): the tallest mountains in the world, needle peaks rising out of
+    a sea of cloud, a monastery on the high saddle between them, and a long stair climbing up the
+    cliffs into the clouds above (the road to the heavens). White, gold light, storm grey.
+ 4. Kunlun Highlands (60%, 25%): windswept grassland on a plateau, the broken halls and toppled
+    statues of a fallen sect, a miners' camp below them, mine mouths in the cliffs. Pale gold
+    grass, slate, faded red.
+ 5. Azure Foothills (27%, 36%): terraced green slopes climbing into cloud, a sword sect's tiled
+    roofs on the ridge, waterfalls, and a small village below them. Spring green and azure. The
+    player starts here, so make it welcoming.
+ 6. Willowmere Plains (12%, 43%): wide river plains with willows, flooded rice paddies and a
+    farming village beside a big water wheel. Soft green, gold, river blue. Gentle and peaceful.
+ 7. Red Dust Crossroads (40%, 46%): the great trading city where every road meets: walled, many
+    roofs, a tall market tower, caravans outside the gates. Warm red roofs and dusty ochre. The
+    biggest town on the map.
+ 8. Ember Wastes (62%, 51%): a grey ash plain with earth-fire glowing through cracks, black rock
+    spires and a black fortress on a spire over the lava. Cinnabar and orange below, ash above.
+ 9. Leviathan Coast (87%, 32%): black sand and sea cliffs, the huge pale bones of a sea beast half
+    buried at the waterline, a harbour gate on the clifftop. Deep blue, teal, bone white.
+10. Thousand Isles (87%, 58%): small green islands out in the sea, a harbour town on the largest,
+    boats, coral shallows and pearl sandbars. Turquoise and jade.
+11. Blackwind Marsh (20%, 64%): black standing water, dead reeds, crooked dead trees, a broken
+    boardwalk to a house on stilts, and one dark sinkhole where the water drains down into the
+    earth (the way to the underworld). Black-green and slate grey.
+12. Ghostlight Fens (16%, 80%): a pale, haunted mire with blue-white lights drifting over the
+    water, sunken shrines and a shuttered little town on stilts. Pale blue, grey-green, moonlight.
+13. Fallen Battlefield (40%, 74%): ground where gods once fought: broken swords and spears grown
+    over with grass, tattered banners, small still ponds, and a vast rusted armoured giant lying
+    fallen behind them. Quiet and sad: no bodies, no blood. Rust, ochre, faded green.
+14. Mirage Sands (62%, 69%): rolling dunes with the tops of buried tombs and a ruined gateway in
+    the sand, an oasis with palms and a small pagoda, heat shimmer. Sand gold, bleached orange.
+15. Venom Jungle (62%, 87%): a jungle so thick it makes its own weather, huge leaves, hanging
+    vines, and a clearing lit by glowing flowers and fungus. Green-black, acid green, purple.
+16. Southern Wilds (77%, 85%): an ancient forest of giant trees, far bigger than any others on the
+    map, with a hunters' outpost of wooden watchtowers at its edge. Deep green, mossy brown.
 
 THE LAND AROUND THEM
-- North is the top: snow and the highest mountains along the top edge.
-- The sea fills the right-hand side, from the Leviathan Coast down around the Thousand Isles.
-  The bottom-right corner is land again (the Southern Wilds).
-- Two or three great rivers run from the northern mountains down through the land, one through
-  the Willowmere Plains and one past the Red Dust Crossroads.
+- Snow and the highest mountains along the top edge.
+- The sea runs down the right side, from the Leviathan Coast's cliffs out around the Thousand
+  Isles. The bottom-right corner is land again (the Southern Wilds).
+- Two or three great rivers run down from the northern mountains: one through the Willowmere
+  Plains, one past the Red Dust Crossroads.
 - The regions blend into each other at their edges, with open country between them.
 
-IMPORTANT FOR THE GAME
-- At each of the sixteen spots, keep a small open patch of flat land (about the size of the red
-  dot circle) where the region's town stands, so the game's marker sits on land, not on a peak,
-  in a river or in the sea. For the Thousand Isles, the patch is on the largest island.
-- The game lets players zoom in four times, so fill the whole map with small details worth
-  finding up close: hamlets, farms, bridges, small temples, pagodas, watchtowers, shrines, ruins,
-  waterfalls, caves, lone trees, boats on the rivers and sea. Small and painted into the land,
-  never big enough to compete with the sixteen regions.
-- Do NOT paint any roads or paths between regions, any borders, compass, frame, title, text,
-  letters, calligraphy, labels, signatures or watermarks. The game draws its own roads and names
-  on top.
-- No people big enough to see as figures, no photorealism, no 3D rendering, no Japanese motifs.
+RULES FOR ALL THREE MAPS
+- On each spot, keep a small open patch of flat land (about the size of the guide's circle) for
+  the town or landmark, so the game's marker sits on land, not on a peak, in a river or in the sea.
+- Players can zoom in four times, so fill the land with small things worth finding up close:
+  hamlets, farms, bridges, shrines, pagodas, watchtowers, ruins, waterfalls, caves, boats. Small,
+  never big enough to compete with the regions.
+- No roads or paths between regions, no borders, compass, frame, title, text, letters,
+  calligraphy, labels, signatures or watermarks. The game draws its own roads and names on top.
+- No people big enough to see as figures, no photorealism, no Japanese motifs.
 
 
 ===============================================================================
 FIX MESSAGES - USE ONLY IF NEEDED, IN THE SAME CONVERSATION
 ===============================================================================
 
-If it painted dots, circles, numbers or words from the guide:
+Dots, circles, numbers or words from the guide:
   Paint it again with no dots, circles, numbers, words or labels anywhere. The guide only shows
-  positions; the map itself has no markings at all.
+  positions; the map has no markings at all.
 
-If regions are in the wrong places:
-  Some regions are not where the layout guide puts them. Paint it again with every region
-  centred on its circle in the guide, especially [NAME THEM HERE].
+Regions in the wrong places:
+  Keep the same picture, but move [NAME] so it is centred on its circle in the guide.
 
-If it looks different from my current map:
+Not the style of my current map:
   Paint it again in exactly the style of my current map: thick black ink outlines, bold simple
-  shapes, strong colour, ink wash shading.
+  shapes, strong colour, ink-wash shading, flat and painted, not glossy or 3D.
 
-If it is too plain close up:
-  Paint it again with many more small details spread across the land: hamlets, farms, bridges,
-  temples, pagodas, shrines, ruins, waterfalls, boats. Keep each one small.
+Too plain close up:
+  Paint it again with many more small details across the land: hamlets, farms, bridges, temples,
+  pagodas, shrines, ruins, waterfalls, boats. Keep each one small.
 
-If it painted roads:
+Roads painted in:
   Paint it again with no roads or paths between regions. The game draws its own.

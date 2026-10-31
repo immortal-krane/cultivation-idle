@@ -195,6 +195,42 @@ export const MONSTER_PARTS: Record<string, MonsterPart> = {
   echoOfEveryMaster: part('Every Master’s Word', '🔊', 'All of them, at once, saying the same thing for once.'),
   summitPhoenix: part('Summit Phoenix Plume', '🪶', 'It burns down and grows back while you hold it.'),
   theSupremeAtTheSummit: part('Summit Crown of Every Dao', '⛰️', 'Every road’s end, worn on one head.'),
+
+  // ── The Breach in Heaven ──────────────────────────────────────────
+  mendingThunder: part('Stitch of Thunder', '🌩️', 'A single stitch of lightning, still trying to close something.'),
+  ruleKeeperOfHeaven: part('Rule-Keeper’s Measure', '📏', 'It measures how far you have strayed from heaven’s law. All the way.'),
+  tornDecree: part('Half of a Decree', '📜', 'The half you have says what heaven wanted. The other half said why.'),
+  shadeOfTheDefiant: part('Ember of Defiance', '🔥', 'It goes on burning against the wind, out of principle.'),
+  celestialHoundOfPursuit: part('Pursuit Hound’s Collar', '🐕', 'Heaven’s mark on a hound that never caught anyone until you.'),
+  theHandOfTheHeavenlyDao: part('Finger of the Heavenly Dao', '✋', 'One finger of the hand heaven reaches out with. It still points.'),
+
+  // ── The Sky of Broken Restrictions ────────────────────────────────
+  shatteredProhibition: part('Shard of a Prohibition', '🚫', 'Even broken, it forbids you something. You are not sure what.'),
+  chainOfHeaven: part('Link of Heaven’s Chain', '⛓️', 'One link, and nothing left for it to bind.'),
+  fallenConstellation: part('Fallen Star-Pin', '✨', 'A star that pinned a law to the sky, and fell when the law did.'),
+  weightlessMountain: part('Weightless Stone', '🪨', 'It floats an inch above your palm and will not say why.'),
+  unboundStorm: part('Unbound Wind-Knot', '🎐', 'A storm tied in a knot that keeps trying to undo itself.'),
+  wardenOfTheOldOrder: part('Old Order Badge', '🛡️', 'The badge of a warden whose order is long gone.'),
+  freedTribulationBeast: part('Broken Lightning Leash', '🐲', 'The lightning that leashed it, snapped in two.'),
+  theLastRestriction: part('Key to the Last Restriction', '🔒', 'It opens the one rule heaven had left.'),
+
+  // ── The Loom of Fate ──────────────────────────────────────────────
+  threadSpinner: part('Spun Fate-Silk', '🕸️', 'Fine as breath, and it already knows whose life it belongs to.'),
+  karmicShuttle: part('Karmic Shuttle Point', '🪡', 'It has passed through a million lives and kept a little of each.'),
+  knotOfDebts: part('Knot of Unpaid Debts', '🪢', 'Untie it and somebody, somewhere, is owed a little less.'),
+  fateMoth: part('Fate Moth Wing', '🦋', 'Dusted with the endings of lives.'),
+  houndOfTheWeaver: part('Weaver Hound’s Fang', '🐺', 'It bit through a thread once, and a kingdom fell.'),
+  unwrittenLife: part('Page of an Unwritten Life', '📄', 'Blank, and somehow still sad.'),
+  severingShears: part('Blade of the Severing Shears', '✂️', 'Half of the shears that cut fates. It cuts whatever it is pointed at.'),
+  theWeaverOfAllFates: part('The Weaver’s Spindle', '🧶', 'Every fate there is was wound on it once.'),
+
+  // ── The River Outside Time ────────────────────────────────────────
+  stoppedHour: part('A Stopped Hour', '⏸️', 'An hour that never ended, kept in a jar.'),
+  agelessCarp: part('Ageless Carp Scale', '🐟', 'Older than the first day, and still bright.'),
+  clocklessSentinel: part('Clockless Heart-Stone', '🗿', 'It does not beat. There is nothing here to keep time for.'),
+  eddyOfYesterdays: part('Bottled Yesterday', '🌀', 'A little of a day that already happened, still swirling.'),
+  eternalHeron: part('Eternal Heron Feather', '🪶', 'It never falls, only drifts.'),
+  theSovereignOfNoHours: part('Crown of No Hours', '⌛', 'Whoever wears it is never late, because there is no time to be late for.'),
 };
 
 /** The item a monster's part is, when it has one. */

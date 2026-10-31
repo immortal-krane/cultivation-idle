@@ -32,7 +32,7 @@ import { RACES } from '../data/races';
 import { BOARDS } from '../data/heavenlyRanking';
 import { GIFTS_OPENED_PER_DAY } from '../data/gifts';
 import { EPOCHS, UNIVERSE_REALM } from '../data/universe';
-import { THRONE_SEATS } from '../engine/systems/beyond';
+import { FATE_COST, THRONE_SEATS } from '../engine/systems/beyond';
 import { BELOW_OPENS } from '../data/worldBelow';
 import { CHILD_BOND_LEVEL, CHILD_MONTHS, CULTIVATE_AGE, GROWN_AGE, MAX_CHILDREN } from '../data/clan';
 import { MISSION_REROLL_COST, MISSION_SLOTS, SECT_INHERITANCE_CONTRIBUTION, SECT_INHERITANCE_RANK, SECT_RANKS, SECTS } from '../data/sects';
@@ -313,9 +313,13 @@ export function CultivationGuide() {
         <p>
           <strong>Past Dao Ancestor.</strong> The ladder goes on, {REALMS.length - DAO_ANCESTOR - 1} realms more, from Dao Sovereign to
           the Nameless One, and the road runs through the universe you forge (an epoch for the first, nine by the last). The first
-          three are open: a Dao Sovereign seats up to {THRONE_SEATS} mastered Daos on the Dao Throne, and each gives what it gives
+          six are open. A Dao Sovereign seats up to {THRONE_SEATS} mastered Daos on the Dao Throne, and each gives what it gives
           twice; a Dao Emperor&rsquo;s mastered Daos press on every enemy, and their blows land softer; a Dao Supreme takes one
-          mastered Dao on past the last level, for Dao Seals, the rare drop of the realms past Dao Ancestor.
+          mastered Dao on past the last level, for Dao Seals, the rare drop of the realms past Dao Ancestor. Then, on the
+          Cultivation page: a Heavenly Transcendent can strike back at the tribulation, which opens harder but weakens with every
+          bolt answered; a Fate Severing cultivator can rewrite their race, root or physique once a life, for {FATE_COST} Severed
+          Fate Threads; and an Eternal Sovereign stops ageing, and once a day steps outside time to run one part of their life at
+          twice the pace for two hours.
         </p>
       </PageSection>
 
@@ -495,10 +499,13 @@ export function CultivationGuide() {
           today&rsquo;s fortune and your luck, and the fortune sticks&rsquo; daily tasks, claimed here.
         </p>
         <p>
-          <strong>Lifespan.</strong> You age a year for every real day, and each realm gives about a hundred more years, so a
-          life is long but not endless. Longevity pills, physiques, Gu and treasures add to it. You can also{' '}
+          <strong>Lifespan.</strong> You age a year for every real day, and every realm you reach doubles your lifespan: eighty
+          years for a mortal, a thousand and more at Nascent Soul, ten million for a Dao Ancestor. Old age is a danger of the first
+          realms; past them a life is long enough to forget its beginning, and an Eternal Sovereign stops ageing at all. Longevity
+          pills, physiques, Gu and treasures add years to it. You can also{' '}
           <strong>burn lifespan</strong>: spend years of this life, for good, on a burst of power. Burning again refreshes the
-          burst rather than stacking it, and you can never burn closer than {BURN_FLOOR_YEARS} years to the end.
+          burst rather than stacking it, and you can never burn closer than {BURN_FLOOR_YEARS} years to the end. A burn costs the
+          same share of a life at every realm: the years below are a Qi Refiner&rsquo;s, and a longer life burns more.
         </p>
         <Scroll label="Burning lifespan">
           <table>
@@ -663,7 +670,8 @@ export function CombatGuide() {
           levels by fighting with it. From {realmTitle(BELOW_OPENS)}, once you have found the Ghost Gate under the Blackwind
           Marsh, the {REGIONS.filter((r) => r.below).length} regions of <strong>the world below</strong> open too: demons and
           the dead, Nether Essence that beasts grow fast on, and eggs found nowhere else. Three of its beasts bond only with a
-          demonic cultivator, a heavenly root or one born divine. Keep up to {GEAR_SETS_MAX} gear and art sets at the foot of the page, what you wear and the
+          demonic cultivator, a heavenly root or one born divine. It has a map of its own on The World, down through the Ghost
+          Gate, and its regions are places you can travel to and gather in. Keep up to {GEAR_SETS_MAX} gear and art sets at the foot of the page, what you wear and the
           arts on your belt under a name, and change into one with a press.
         </p>
         <p>

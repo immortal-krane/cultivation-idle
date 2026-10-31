@@ -1,3 +1,4 @@
+import { defyFactor, defying, heavenDefied } from './beyond';
 import { awakenInnate, currentRank } from './ascent';
 import { HEAVEN_RANK } from '../../data/physiqueRanks';
 import { ITEMS } from '../../data/items';
@@ -109,6 +110,8 @@ interface Setup {
   monkSave: boolean;
   gentle: boolean;
   heartCompany: boolean;
+  /** Struck back at, by a Heavenly Transcendent (systems/beyond.ts). */
+  defy: boolean;
 }
 
 function setup(g: GameContext, targetRealm: number): Setup {
@@ -141,12 +144,16 @@ function setup(g: GameContext, targetRealm: number): Setup {
     monkSave: favourWaiting(s, 'skySealingMonk'),
     gentle: favourWaiting(s, 'theOneWhoReturned'),
     heartCompany: favourWaiting(s, 'wanderingMonk') || favourWaiting(s, 'theOneWhoReturned'),
+    defy: defying(s),
   };
 }
 
 /** A bolt's strength once everything you brought to meet it has taken its share, before talismans. */
 function boltDamage(st: Setup, i: number, wrath: number): number {
-  return st.power * st.rootMult * (1 + BOLT_GROWTH * i) * wrath * (1 - st.resist) * (1 - st.mitigation) * (1 - st.bodyAbsorb) * (1 - st.companionAbsorb) * (1 - st.hermitCut);
+  return (
+    st.power * st.rootMult * (1 + BOLT_GROWTH * i) * wrath * (1 - st.resist) * (1 - st.mitigation) * (1 - st.bodyAbsorb) * (1 - st.companionAbsorb) * (1 - st.hermitCut) *
+    (st.defy ? defyFactor(i) : 1)
+  );
 }
 
 /** Heaven's wrath for one storm, between WRATH_MIN and WRATH_MAX, lower with better luck. */
@@ -337,6 +344,7 @@ function conclude(g: GameContext, targetRealm: number, st: Setup, bolts: BoltRes
 
   report.success = true;
   addStat(s, 'tribulationsSurvived');
+  if (st.defy) heavenDefied(g);
   onPartnerTribulation(g, true);
   return report;
 }

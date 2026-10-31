@@ -1,10 +1,12 @@
 import { DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
 import { ITEMS } from '../../data/items';
+import { RACE_BY_ID, raceOf, type RaceId } from '../../data/races';
 import { realmTitle } from '../../data/realms';
-import type { Modifier } from '../../data/types';
-import type { GameContext, GameState } from '../state';
+import { PHYSIQUES, ROOT_GRADES } from '../../data/roots';
+import type { Modifier, RootGrade } from '../../data/types';
+import { addStat, type GameContext, type GameState } from '../state';
 import { daoPower } from './dao';
-import { itemCount, removeItem } from './inventory';
+import { addItem, itemCount, removeItem } from './inventory';
 import { localDateKey } from './time';
 
 // What only the realms past Dao Ancestor have (the owner's plan, 2026-10-30): something of its own
@@ -13,6 +15,12 @@ import { localDateKey } from './time';
 //   Dao Sovereign: the Dao Throne. Up to three mastered Daos sit on it and give what they give twice.
 //   Dao Emperor: suppression. Every mastered Dao presses on every enemy, and their blows land softer.
 //   Dao Supreme: the Supreme Dao. One mastered Dao goes on past the last level, a Dao Seal at a time.
+//
+// The next three are about heaven, fate and time, as theirs are:
+//
+//   Heavenly Transcendent: defying heaven. The tribulation is struck back at, not only endured.
+//   Fate Severing: rewriting fate. Once a life, the race, root or physique you were born with.
+//   Eternal Sovereign: outside time. You stop ageing, and once a day one part of your life runs fast.
 
 export const THRONE_REALM = 18;
 export const THRONE_SEATS = 3;
@@ -100,6 +108,139 @@ export function raiseSupreme(ctx: GameContext): boolean {
   removeItem(s, SEAL, supremeCost(s.beyond.supremeLevel));
   s.beyond.supremeLevel++;
   ctx.log(`⛰️ Your ${DAOS[s.beyond.supreme!].name} goes a level further: ${MAX_DAO_LEVEL} and ${s.beyond.supremeLevel} past it.`, 'success');
+  ctx.invalidate();
+  return true;
+}
+
+// ── Defying heaven (Heavenly Transcendent) ───────────────
+//
+// A Heavenly Transcendent can meet the tribulation by striking back instead of only enduring it.
+// Heaven takes offence, so the storm opens harder, but every bolt stood through is answered and the
+// rest come a little weaker; stood through to the end, the storm leaves heaven's own fruit behind.
+
+export const DEFY_REALM = 21;
+/** How much harder heaven strikes at one who defies it. */
+export const DEFY_ANGER = 1.15;
+/** What each answered bolt takes off every bolt after it. */
+export const DEFY_CUT = 0.01;
+const DEFY_REWARD = 'heaven_defying_fruit';
+
+/** Whether the storm ahead is met by striking back. */
+export function defying(state: GameState): boolean {
+  return state.player.realm >= DEFY_REALM && state.beyond.defy;
+}
+
+/** A defied storm's bolt, as a share of the one heaven would have sent: harder first, then weaker. */
+export function defyFactor(bolt: number): number {
+  return DEFY_ANGER * Math.pow(1 - DEFY_CUT, bolt);
+}
+
+export function setDefy(ctx: GameContext, on: boolean): boolean {
+  const s = ctx.state;
+  if (s.player.realm < DEFY_REALM || s.beyond.defy === on) return false;
+  s.beyond.defy = on;
+  ctx.log(on ? '🌩️ The next storm heaven sends, you will answer.' : '🌩️ You will sit through heaven’s next storm, as cultivators always have.', 'realm');
+  return true;
+}
+
+/** A defied storm stood through to its end: heaven leaves its fruit behind. */
+export function heavenDefied(ctx: GameContext): void {
+  addItem(ctx.state, DEFY_REWARD, 1);
+  addStat(ctx.state, 'heavensDefied');
+  ctx.log(`🌩️ You struck back at heaven and stood. Where the last bolt fell lies a ${ITEMS[DEFY_REWARD].name}.`, 'success');
+}
+
+// ── Rewriting fate (Fate Severing) ───────────────────────
+//
+// Once in a life, a cultivator whose fate is cut can rewrite one thing it gave them at birth: the
+// race they were born as, the root (a grade better, losing its weakest element), or the physique.
+
+export const FATE_REALM = 22;
+export const FATE_COST = 5;
+const THREAD = 'severed_thread';
+export type FateRewrite = 'race' | 'root' | 'physique';
+/** The grade a root is rewritten to; the two highest have nowhere better to go. */
+export const ROOT_REWRITTEN: Partial<Record<RootGrade, RootGrade>> = { pseudo: 'mixed', mixed: 'human', human: 'earth', earth: 'heavenly' };
+
+/** Why fate cannot be rewritten now, or null. */
+export function fateBlocker(state: GameState): string | null {
+  if (state.player.realm < FATE_REALM) return `Fate is rewritten from ${realmTitle(FATE_REALM)}.`;
+  if (state.beyond.fateRewritten) return 'Your fate has been rewritten once in this life. A life holds one rewriting.';
+  const have = itemCount(state, THREAD);
+  if (have < FATE_COST) return `Needs ${FATE_COST} ${ITEMS[THREAD].name}s; you have ${have}.`;
+  return null;
+}
+
+function spendFate(ctx: GameContext, kind: FateRewrite, line: string): boolean {
+  removeItem(ctx.state, THREAD, FATE_COST);
+  ctx.state.beyond.fateRewritten = kind;
+  addStat(ctx.state, 'fatesRewritten');
+  ctx.log(`✂️ ${line}`, 'realm');
+  ctx.invalidate();
+  return true;
+}
+
+export function rewriteRace(ctx: GameContext, race: RaceId): boolean {
+  const s = ctx.state;
+  if (fateBlocker(s) || !RACE_BY_ID[race] || race === raceOf(s).id) return false;
+  s.player.race = race;
+  return spendFate(ctx, 'race', `You cut the thread you were born on and tie on another: you are ${RACE_BY_ID[race].name} now, and always were.`);
+}
+
+/** Why the root cannot be rewritten, besides fate itself, or null. */
+export function rootRewriteBlocker(state: GameState): string | null {
+  return ROOT_REWRITTEN[state.player.root.grade] ? null : 'Your root is already as high as fate reaches.';
+}
+
+export function rewriteRoot(ctx: GameContext): boolean {
+  const s = ctx.state;
+  const root = s.player.root;
+  const to = ROOT_REWRITTEN[root.grade];
+  if (fateBlocker(s) || !to) return false;
+  // One element fewer: the weakest is the one let go.
+  const weakest = root.elements.reduce((lo, e, i, all) => (e.purity < all[lo].purity ? i : lo), 0);
+  s.player.root = { grade: to, elements: root.elements.filter((_, i) => i !== weakest) };
+  return spendFate(ctx, 'root', `Your root is rewritten: a ${ROOT_GRADES[to].name} now, as if it had been one from birth.`);
+}
+
+export function rewritePhysique(ctx: GameContext, id: string): boolean {
+  const s = ctx.state;
+  const def = PHYSIQUES.find((p) => p.id === id);
+  if (fateBlocker(s) || !def || s.player.physique === id) return false;
+  s.player.physique = id;
+  return spendFate(ctx, 'physique', `Your body is rewritten from its first day: you were born with the ${def.name}.`);
+}
+
+// ── Outside time (Eternal Sovereign) ─────────────────────
+//
+// An Eternal Sovereign no longer ages (systems/time.ts), and once a day can step outside time and
+// let one part of their life run on at twice the pace while the rest waits.
+
+export const AGELESS_REALM = 23;
+export const QUICKEN_SEC = 7200;
+export const QUICKENINGS = {
+  cultivation: { name: 'Cultivation outside time', modifiers: [{ key: 'cultivationMorePct', value: 100 }] as Modifier[], says: 'Cultivation runs at twice the pace' },
+  professions: { name: 'Work outside time', modifiers: [{ key: 'skillSpeedPct', value: 100 }] as Modifier[], says: 'Every profession works twice as fast' },
+  combat: { name: 'A fight outside time', modifiers: [{ key: 'attackSpeedPct', value: 100 }] as Modifier[], says: 'You strike twice as often' },
+} as const;
+export type Quickening = keyof typeof QUICKENINGS;
+const QUICKEN_BUFF = 'outsideTime';
+
+/** Why time cannot be quickened now, or null. */
+export function quickenBlocker(state: GameState, now: number): string | null {
+  if (state.player.realm < AGELESS_REALM) return `Stepping outside time is an ${realmTitle(AGELESS_REALM)}’s.`;
+  if (state.beyond.timeDay === localDateKey(now)) return 'You stepped outside time today. Tomorrow.';
+  return null;
+}
+
+export function quickenTime(ctx: GameContext, kind: Quickening, now: number): boolean {
+  const s = ctx.state;
+  const def = QUICKENINGS[kind];
+  if (quickenBlocker(s, now) || !def) return false;
+  s.beyond.timeDay = localDateKey(now);
+  s.buffs = s.buffs.filter((b) => b.id !== QUICKEN_BUFF);
+  s.buffs.push({ id: QUICKEN_BUFF, name: def.name, kind: 'technique', modifiers: [...def.modifiers], remainingSec: QUICKEN_SEC });
+  ctx.log(`⌛ You step outside time. ${def.says} for two hours.`, 'success');
   ctx.invalidate();
   return true;
 }

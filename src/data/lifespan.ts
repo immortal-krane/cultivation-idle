@@ -1,9 +1,10 @@
 import { REALMS } from './realms';
 import type { Modifier } from './types';
 
-// Burning lifespan: years of this life spent for a burst of power (a player's ask). Lifespans
-// were rescaled so this costs something (data/realms.ts): each realm gives about a hundred years,
-// and you age a year for every real day, so a year burned is a real day of life gone.
+// Burning lifespan: years of this life spent for a burst of power (a player's ask). Lifespans double
+// with every realm (data/realms.ts) and you age a year for every real day, so every burn costs the
+// same share of a life at every realm: ten years at Qi Refining are a real ten days, and the same
+// share of a Dao Ancestor's ten million years is as many again of theirs.
 
 export interface LifeBurnDef {
   id: string;
@@ -41,15 +42,17 @@ export const LIFE_BURNS: LifeBurnDef[] = [
     id: 'burnBreakthrough',
     name: 'Burn for a breakthrough',
     years: 25,
+    scales: true,
     buff: { name: 'Life Wagered', modifiers: [{ key: 'breakthroughChance', value: 15 }], durationSec: 7200 },
-    description: 'Years staked on the next door. For two hours, every breakthrough is easier.',
+    description: 'Years staked on the next door. For two hours, every breakthrough is easier. A longer life burns more years.',
   },
   {
     id: 'burnTribulation',
     name: 'Burn against heaven',
     years: 25,
+    scales: true,
     buff: { name: 'Defiant Life', modifiers: [{ key: 'tribulationResistPct', value: 30 }], durationSec: 7200 },
-    description: 'A life thrown in heaven’s face. For two hours, its lightning finds less to break.',
+    description: 'A life thrown in heaven’s face. For two hours, its lightning finds less to break. A longer life burns more years.',
   },
 ];
 
@@ -58,7 +61,7 @@ export const LIFE_BURN_BY_ID: Record<string, LifeBurnDef> = Object.fromEntries(L
 /**
  * The years a burn costs at this realm. One that scales costs what it does at Qi Refining
  * (160 years of life) in the same proportion to the realm's lifespan, to the nearest five: 10 years
- * there, 25 at Nascent Soul, 120 at the last realm.
+ * there, 80 at Nascent Soul, about 655,000 at Dao Ancestor.
  */
 export function burnYears(def: LifeBurnDef, realm: number): number {
   if (!def.scales) return def.years;

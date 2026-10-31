@@ -1,0 +1,4 @@
+{
+  "note": "The world below painting the positions in src/data/belowMap.ts (BELOW_POS) and GATE_TAG.below in worldMap.ts were measured on. scripts/build-art.mjs only ships art/world/below-map.png when it has this fingerprint, so a new painting never shows with the old painting's dots on it. Re-measure belowMap.ts on a new one, then update the fingerprint.",
+  "sha256": "86f22e5d1a2c2a8a4f60edc44b6e00a73346372a840d6993f2976d7b234adaf4"
+}

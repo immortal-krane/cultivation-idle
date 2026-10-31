@@ -1,3 +1,4 @@
+import { AGELESS_REALM } from './beyond';
 import { raceOf } from '../../data/races';
 import { DAILY_FORTUNE_RANGE, DAILY_TASK_COUNT, DAILY_TASKS, dailyReward } from '../../data/daily';
 import { ITEMS } from '../../data/items';
@@ -71,6 +72,8 @@ export function tickTime(g: GameContext, dt: number, offline: boolean): void {
   else s.time.onlineSec += dt;
   const realmKey = String(s.player.realm);
   s.time.realmSec[realmKey] = (s.time.realmSec[realmKey] ?? 0) + dt;
+  // An Eternal Sovereign stands outside time (systems/beyond.ts): the years go by without them.
+  if (s.player.realm >= AGELESS_REALM) s.player.bornWorldSec += dt;
   s.player.ageYears = STARTING_AGE + (s.time.worldSec - s.player.bornWorldSec) / YEAR_REAL_SEC;
 }
 

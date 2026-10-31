@@ -8,7 +8,10 @@ import { Modal, PageHeader, PageTabs } from '../components';
 import { duration, purseText } from '../format';
 import { INVASION_KINDS } from '../../data/invasions';
 import { SETTLEMENT_BY_ID } from '../../data/settlements';
-import { isUpper } from '../../data/map';
+import { mapLayerOf, type MapLayer } from '../../data/map';
+import { BELOW_MAP } from '../../data/belowMap';
+import { foundTheGate } from '../../engine/systems/worldBelow';
+import { BELOW_OPENS } from '../../data/worldBelow';
 import { UPPER_MAP, UPPER_OPENS } from '../../data/upperMap';
 import { realmTitle } from '../../data/realms';
 import { useSettings } from '../../platform/settings';
@@ -45,24 +48,28 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
   const s = game.state;
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [walking, setWalking] = useState(false);
-  // The Upper Lands open at Spirit Severing; a player already standing up there sees them whatever
-  // their realm. The page opens on the map you are standing in (or walking to).
+  // The Upper Lands open at Spirit Severing, the world below once the Ghost Gate would let you
+  // through it (Core Formation, and the marsh above it found); a player already standing on either
+  // sees it whatever their realm. The page opens on the map you are standing in (or walking to).
   const upperOpen = s.player.realm >= UPPER_OPENS || UPPER_MAP.some((r) => s.map.visited.includes(r.id));
+  const belowOpen = (s.player.realm >= BELOW_OPENS && foundTheGate(s)) || BELOW_MAP.some((r) => s.map.visited.includes(r.id));
+  const open: Record<MapLayer, boolean> = { mortal: true, upper: upperOpen, below: belowOpen };
   const where0 = s.map.travellingTo ?? currentRegionId(s);
-  const [layer, setLayer] = useState<'mortal' | 'upper'>(upperOpen && isUpper(where0) ? 'upper' : 'mortal');
-  // Arriving on, or stepping off an array onto, the other map turns the page to it (adjusted while
+  const whereLayer = open[mapLayerOf(where0)] ? mapLayerOf(where0) : 'mortal';
+  const [layer, setLayer] = useState<MapLayer>(whereLayer);
+  // Arriving on, or stepping off an array onto, another map turns the page to it (adjusted while
   // rendering, as React advises for state that follows a changing value).
-  const whereLayer = upperOpen && isUpper(where0) ? 'upper' : 'mortal';
   const [seenLayer, setSeenLayer] = useState(whereLayer);
   if (seenLayer !== whereLayer) {
     setSeenLayer(whereLayer);
     setLayer(whereLayer);
   }
-  const upperHere = isUpper(currentRegionId(s));
+  const awayLayer = mapLayerOf(currentRegionId(s));
+  const upperHere = awayLayer !== 'mortal';
   // A storm overhead (a tribulation faced in person) is met in the walk; with walking switched off
   // there is nowhere to meet it, so it strikes out in full.
   const storm = !!s.storm;
-  // Nobody walks the Upper Lands yet, so a storm there cannot be met in person either.
+  // Nobody walks the Upper Lands or the world below yet, so a storm there cannot be met in person either.
   const walkingNow = (walking || (storm && walkOn)) && !upperHere;
   useEffect(() => {
     if (storm && (!walkOn || upperHere)) game.abandonStorm();
@@ -72,7 +79,11 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
   // What the cave abode's formations burn, so a purse going down while you mine says why.
   const upkeep = upkeepPerHour(s);
   const travelling = isTravelling(s);
-  const walkName = travelling ? 'Walk (not while on the road)' : upperHere ? 'Walk (not in the Upper Lands yet)' : `Walk ${regionName(currentRegionId(s))}`;
+  const walkName = travelling
+    ? 'Walk (not while on the road)'
+    : upperHere
+      ? `Walk (not in ${awayLayer === 'upper' ? 'the Upper Lands' : 'the world below'} yet)`
+      : `Walk ${regionName(currentRegionId(s))}`;
   const where = travelling
     ? `On the road · ${travelDaysLeft(s)} days left`
     : town
@@ -121,18 +132,21 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
           Past the Fallen Battlefield a road climbs to the Upper Lands. It opens to you at {realmTitle(UPPER_OPENS)}, and they get a map of their own here.
         </span>
       )}
-      {upperOpen && (
+      {(upperOpen || belowOpen) && (
         <PageTabs
           label="World maps"
-          tabs={[
-            ['mortal', 'The Mortal Lands'],
-            ['upper', 'The Upper Lands'],
-          ]}
+          tabs={(
+            [
+              ['mortal', 'The Mortal Lands'],
+              ['upper', 'The Upper Lands'],
+              ['below', 'The World Below'],
+            ] as [MapLayer, string][]
+          ).filter(([id]) => open[id])}
           value={layer}
           onChange={setLayer}
         />
       )}
-      <WorldMap onOpen={setSheet} hidden={walkingNow && walkOn} layer={upperOpen ? layer : 'mortal'} onLayer={upperOpen ? setLayer : undefined}>
+      <WorldMap onOpen={setSheet} hidden={walkingNow && walkOn} layer={open[layer] ? layer : 'mortal'} open={open} onLayer={setLayer}>
         {/* Named for a screen reader in full; on a narrow map the visible label folds away to the
             icon, so the buttons stop covering the northern towns. */}
         <button className="small wm-corner-button" aria-label="World Events" title="World Events" onClick={() => setSheet({ kind: 'events' })}>

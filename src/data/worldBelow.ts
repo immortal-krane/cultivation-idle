@@ -10,8 +10,8 @@ import type { ItemDef, MonsterDef, RegionDef } from './types';
  * only bond with a cultivator of the right kind (`bindableBy`, systems/beasts.ts).
  *
  * The way down is the Ghost Gate under the Blackwind Marsh: a cultivator who has stood in the marsh
- * has found it. Its map waits for the owner's painting (art/SCENE-PROMPTS.txt); until then its
- * regions are hunting grounds on the Combat page, as the Upper Lands' were before theirs.
+ * has found it. Its regions are hunting grounds on the Combat page, and places on a map of their own
+ * (data/belowMap.ts), on the owner's painting since 2026-10-31.
  *
  * Monsters are made by the high realms' own rule (data/highRealms.ts, monsterFor), so a demon of a
  * rank is exactly as hard as a beast of the same rank above.

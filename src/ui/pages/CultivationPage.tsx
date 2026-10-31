@@ -41,7 +41,7 @@ import { BodyMap } from '../BodyMap';
 import { collectSources } from '../../engine/modifiers';
 import { DantianRefiningPanel } from '../DantianRefining';
 import { Bar, ModifierList, PageHeader, RealClock } from '../components';
-import { duration, fmt, pct } from '../format';
+import { duration, fmt, fmtBar, pct } from '../format';
 import { useGame } from '../useGame';
 import { nextRealmFor } from '../../engine/systems/secretRealm';
 import { isUnlocked } from '../../engine/systems/tutorial';
@@ -49,6 +49,7 @@ import { inPersonBlocker } from '../../engine/systems/cultivation';
 import { GRAZE } from '../../engine/systems/tribulation';
 import { useSettings } from '../../platform/settings';
 import { StatsAsk } from '../StatsField';
+import { BeyondHeaven } from '../BeyondHeaven';
 import { pillEffects } from '../pillEffects';
 import './cultivation.css';
 
@@ -101,6 +102,7 @@ export function CultivationPage({ onStorm }: { onStorm?: () => void }) {
         <EffectsPanel />
         <PillsPanel />
         {isLastStage(s) && s.circulation.phase === 'stabilize' ? <BreakthroughPanel onStorm={onStorm} /> : <NextBreakthrough />}
+        <BeyondHeaven />
         <BreakthroughRecordPanel />
         <DantianRefiningPanel />
         <AscensionPanel />
@@ -566,7 +568,7 @@ function AscensionPanel() {
               {r.locked && <span className="faint">, sealed</span>}
             </span>
             <span className="faint text-xs detail-2">
-              {r.stageNames.length === 9 ? 'Levels 1–9' : 'Early → Peak'} · Lifespan {fmt(r.lifespan)}
+              {r.stageNames.length === 9 ? 'Levels 1–9' : 'Early → Peak'} · Lifespan {fmtBar(r.lifespan)}
             </span>
           </div>
         );
@@ -599,12 +601,12 @@ function BodyWarnings() {
       )}
       {ageing && p.ageYears <= lifespan && (
         <div className="warning-text text-sm">
-          You are {Math.floor(p.ageYears)} of a {Math.floor(lifespan)}-year lifespan. Break through, or take longevity pills, before it runs out.
+          You are {fmtBar(Math.floor(p.ageYears))} of a {fmtBar(Math.floor(lifespan))}-year lifespan. Break through, or take longevity pills, before it runs out.
         </div>
       )}
       {p.ageYears > lifespan && (
         <div className="danger-text">
-          Your lifespan is exhausted. Cultivation is halved, and this life ends at {Math.floor(deathAge(s, mods))} years. Break through, take longevity pills, or choose reincarnation.
+          Your lifespan is exhausted. Cultivation is halved, and this life ends at {fmtBar(Math.floor(deathAge(s, mods)))} years. Break through, take longevity pills, or choose reincarnation.
         </div>
       )}
     </section>

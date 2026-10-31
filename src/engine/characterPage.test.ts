@@ -29,14 +29,11 @@ function game(realm = 3): Game {
 }
 
 describe('lifespans', () => {
-  it('climb by about a hundred years a realm, not by millions', () => {
+  it('double with every realm, from a mortal eighty to a Dao Ancestor ten million', () => {
     expect(REALMS[0].lifespan).toBe(80);
-    for (let i = 1; i < REALMS.length; i++) {
-      const step = REALMS[i].lifespan - REALMS[i - 1].lifespan;
-      expect(step).toBeGreaterThanOrEqual(80);
-      expect(step).toBeLessThanOrEqual(120);
-    }
-    expect(REALMS[DAO_ANCESTOR].lifespan).toBeLessThan(2000);
+    expect(REALMS[1].lifespan).toBe(160);
+    for (let i = 2; i < REALMS.length; i++) expect(REALMS[i].lifespan, REALMS[i].name).toBe(REALMS[i - 1].lifespan * 2);
+    expect(REALMS[DAO_ANCESTOR].lifespan).toBe(10_485_760);
   });
 });
 
@@ -64,13 +61,14 @@ describe('burning lifespan', () => {
     const qi = LIFE_BURN_BY_ID.burnQi;
     expect(burnYears(qi, 0)).toBe(10);
     expect(burnYears(qi, 1)).toBe(10);
-    expect(burnYears(qi, DAO_ANCESTOR)).toBe(120);
+    expect(burnYears(qi, DAO_ANCESTOR)).toBe(655_360);
     for (let r = 1; r < REALMS.length; r++) {
       expect(burnYears(qi, r) / REALMS[r].lifespan).toBeGreaterThan(0.05);
       expect(burnYears(qi, r) / REALMS[r].lifespan).toBeLessThan(0.075);
     }
-    // The others buy a flat chance, worth the same at any realm, and keep their price.
-    expect(burnYears(LIFE_BURN_BY_ID.burnBreakthrough, REALMS.length - 1)).toBe(25);
+    // Every burn scales: a flat price would cost nothing of a life that doubles each realm.
+    expect(burnYears(LIFE_BURN_BY_ID.burnBreakthrough, 1)).toBe(25);
+    expect(burnYears(LIFE_BURN_BY_ID.burnBreakthrough, DAO_ANCESTOR) / REALMS[DAO_ANCESTOR].lifespan).toBeCloseTo(25 / 160);
   });
 
   it('refreshes rather than stacks', () => {

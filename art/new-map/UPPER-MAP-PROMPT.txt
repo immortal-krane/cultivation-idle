@@ -1,123 +1,122 @@
-ASCENDANT DAO - THE UPPER LANDS MAP
-===================================
+ASCENDANT DAO - WORLD MAP 2 OF 3: THE UPPER LANDS
+==================================================
 
-What this is: the prompt for a painted map of the Upper Lands, the fourteen regions above
-Nascent Soul (the second tab on The World page). Right now the game draws this map itself. It
-should look like the same world as your new mortal map, one realm higher.
+The heavens above the mortal world: the fourteen regions from Spirit Severing to Dao Ancestor (the
+second tab on The World page). Paint it in the SAME ChatGPT conversation as the mortal map, right
+after it, so the two match. Every spot here is where the game already puts its markers.
 
 HOW TO USE
 
-1. Use the SAME ChatGPT conversation you made the new mortal map in, if you still have it.
-   Otherwise start a new one and attach art/world/world-map.png as the style to match.
-2. Attach art/new-map/upper-layout-guide.png and paste MESSAGE 1 below.
-3. Check it against the layout guide: every region on its own spot, broken mountains at the
-   bottom, the brightest sky at the top, no dots, words or roads painted in. If something is
-   wrong, use one of the FIX messages at the bottom.
-4. Download it as PNG, upscale it 4x the same way as the mortal map (Upscayl, "digital art"
-   model), and save it as:  art/new-map/upper-map.png
-5. Tell Claude it is there. Claude measures the fourteen spots on it and puts it in the game.
+1. In the same conversation, attach art/new-map/upper-layout-guide.png.
+   (If that conversation is gone, start a new one and also attach art/world/world-map.png as the
+   style to match, and paste the STYLE part of MESSAGE 1 from NEW-MAP-PROMPT.txt first.)
+2. Paste MESSAGE 1 below and send it.
+3. Check it against the layout guide: every region on its spot, broken dark mountains along the
+   bottom, the brightest light at the top, no dots, words or roads painted in. If something is
+   wrong, send one of the FIX messages at the bottom.
+4. Download it as PNG, upscale it 4x (Upscayl, "digital art" model) and save it as
+   art/new-map/upper-map.png.
+5. Go on to BELOW-MAP-PROMPT.txt in the same conversation.
 
 
 ===============================================================================
 MESSAGE 1 - PASTE THIS WITH THE LAYOUT GUIDE ATTACHED
 ===============================================================================
 
-Now paint a second world map for the same game, in exactly the same style as the world map you
-painted (or the one I attached): the Upper Lands, the realms above the mortal world where only
-the strongest cultivators go. It must look like the same world, one realm higher: the same thick
-black ink outlines, bold simple shapes, strong colour and ink-wash shading, the same angled view
-from high above.
+Now paint the second map of the set: the Upper Lands, the heavens above the mortal world where
+only the strongest cultivators go. Use exactly the same style as the mortal map you just painted:
+the same thick black ink outlines, bold simple shapes, strong colour, ink-wash shading and the
+same view from high above at a slight angle. Landscape, 1536 x 1024, filled edge to edge. It must
+look like the same world, one realm higher.
 
-I have attached a LAYOUT GUIDE (the pale one with red dashed circles). It only shows WHERE things
-go. Do not copy its dots, circles, numbers, words, bands or flat colours.
+I have attached a LAYOUT GUIDE (pale, with red dashed circles and three coloured bands). It only
+shows WHERE things go. Never copy its dots, circles, numbers, words, bands or flat colours.
 
-THE VIEW: a vast sky-world of floating lands, cloud seas and mountains that hang in the air, seen
-from high above at a slight angle. Landscape, 1536 x 1024, filled edge to edge. The journey climbs
-from the bottom of the picture to the top: the bottom is rough, broken and dark, and every step
-up is brighter, stranger and more heavenly, until the top is almost pure light.
+THIS MAP: a sky-world of floating lands, cloud seas and mountains hanging in the air. The journey
+climbs from the bottom of the picture to the top: the bottom is dark, rough and broken, and every
+step up is brighter, stranger and more heavenly, until the top is almost pure light. The road
+arrives from the mortal world at the bottom-left corner, up the long stair of the Cloudpiercer
+Peaks you painted on the first map.
 
-THE FOURTEEN REGIONS, each centred EXACTLY where its circle is in the layout guide (the game puts
-its markers on those spots, so they have to match). Percentages are from the left edge and from
-the top edge.
+THE FOURTEEN REGIONS. Each is centred exactly on its circle in the layout guide: the game puts a
+marker on that spot, so the region's landmark must be right there. Positions are per cent from the
+left edge, then per cent from the top edge.
 
-BOTTOM ROW - the broken threshold:
- 1. The Sundered Monastery (15% across, 77% down): a mountain split clean in two by a chasm, with
-    half a monastery and its cloisters on either side of the crack. Burnt timber, old bells.
-    Smoky grey and faded temple red.
- 2. The Severed Sky (31%, 74%): broken rocky heights under a great ragged tear in the sky, with
-    chunks of rock and rubble floating upward into it. Steel grey and pale storm light.
- 3. The Void Margin (47.5%, 81%): the blank edge of the world, where the land simply stops and
-    beyond it is a smooth, empty, colourless void. A few lonely stone markers at the brink.
-    Ash white and dull grey. Quiet and uncanny.
- 4. The Nine Cauldron Vault (64.5%, 75%): a sealed stone vault built into a cliff, with nine
-    huge bronze cauldrons around it still glowing with fire and steam. Bronze and ember orange.
- 5. The Ascension Gate (84%, 79%): an enormous gate standing alone at the top of a stair, lightning
-    coiled around it, with a walled city at its foot. Violet lightning, white stone and gold.
+BOTTOM - the broken threshold:
+ 1. The Sundered Monastery (15%, 77%): a mountain split clean in two by a chasm, half a monastery
+    and its cloisters on either side, the top of a long stair arriving beside it. Burnt timber,
+    old bells. Smoky grey and faded temple red.
+ 2. The Severed Sky (34%, 73%): broken rocky heights under a great ragged tear in the sky, with
+    rocks and rubble floating upward into it. Steel grey and pale storm light.
+ 3. The Void Margin (49%, 86%): the blank edge of the world, where the land simply stops and beyond
+    it is smooth, empty, colourless void. A few lonely stone markers at the brink. Ash white and
+    dull grey. Quiet and uncanny.
+ 4. The Nine Cauldron Vault (64%, 78%): a sealed stone vault cut into a cliff, with nine huge
+    bronze cauldrons around it still glowing with fire and steam. Bronze and ember orange.
+ 5. The Ascension Gate (85%, 78%): an enormous gate standing alone at the top of a stair,
+    lightning coiled around it, a walled city at the stair's foot. Violet lightning, white stone,
+    gold.
 
-MIDDLE BAND - the heavens:
- 6. The Mortal Shore (89.5%, 55.5%): a beach where a sea of white cloud laps at golden sand, with
-    a small harbour of newly arrived cultivators. Cloud white, sand gold and sky blue.
- 7. The Jade Court (66.5%, 58%): a palace city of green jade halls and white marble bridges, with
-    roads between grand offices and a busy bazaar at its gate. Jade green and white gold.
- 8. The Cloud Prefecture (50%, 55%): terraced fields made of cloud, farmed in neat rows, with
-    small celestial farmhouses and rain falling in tidy lines. Soft white, pale green and lilac.
- 9. The Golden Wastes (31%, 56%): a wide plain of gold glass that shines in the light, with old
-    sword scars cut across it and the shimmer of glare. Gold, amber and white.
-10. The Ashen Meridian (12%, 49.5%): the scorched channel of a dead dragon vein, a long ruined
-    canyon with the giant bones of a dragon along it and grey ash falling upward. Charcoal grey,
-    dull red and bone white.
+MIDDLE - the heavens:
+ 6. The Mortal Shore (89%, 52%): a beach where a sea of white cloud laps on golden sand, with a
+    small harbour of newly arrived cultivators. Cloud white, sand gold, sky blue.
+ 7. The Jade Court (68%, 60%): a palace city of green jade halls and white marble bridges, grand
+    offices and a busy bazaar at its gate. Jade green and white gold.
+ 8. The Cloud Prefecture (48%, 49%): terraced fields made of cloud, farmed in neat rows, small
+    celestial farmhouses and rain falling in tidy lines. Soft white, pale green, lilac.
+ 9. The Golden Wastes (30%, 58%): a wide plain of gold glass shining in the light, with old sword
+    scars cut across it and the shimmer of glare. Gold, amber, white.
+10. The Ashen Meridian (12%, 49%): the scorched channel of a dead dragon vein, a long ruined
+    canyon with a giant dragon's bones along it and grey ash falling upward. Charcoal, dull red,
+    bone white.
 
-TOP BAND - the highest heavens:
-11. The Throne of Ages (23%, 26%): several floating islands, each a small kingdom with its own
-    sky and weather above it (one in sunset, one in storm, one in snow), each with a throne
-    palace. Royal purple, gold and many sky colours.
-12. The King's Hunting Ground (45%, 31.5%): a floating forest of silver trees under a perfectly
-    clear sky, with a hunting lodge of dark wood at its edge and great deer and cranes. Silver,
-    deep green and clear blue.
-13. The Origin (66%, 25%): a place where the world grows thin and bright: a few floating
-    stones and a single ancient tree in a pale shining void. White light and soft gold.
-14. The Unspoken Name (86%, 16.5%): the last place, at the very top: a single small mountain peak
-    floating in pure white light, with nothing above it. Almost colourless, calm and enormous.
+TOP - the highest heavens:
+11. The Throne of Ages (16%, 15%): floating islands, each a small kingdom with its own sky above
+    it (one at sunset, one in storm, one in snow), each with a throne palace. Royal purple, gold
+    and many sky colours.
+12. The King's Hunting Ground (45%, 21%): a floating forest of silver trees under a perfectly
+    clear sky, a hunting lodge of dark wood at its edge, great deer and cranes. Silver, deep green,
+    clear blue.
+13. The Origin (66%, 19%): where the world grows thin and bright: a few floating stones and one
+    ancient tree in a pale shining void. White light and soft gold.
+14. The Unspoken Name (86%, 14%): the last place: a single small mountain peak floating in pure
+    white light, with nothing above it. Almost colourless, calm and enormous.
 
 THE LAND AROUND THEM
-- Floating islands, cloud seas, waterfalls pouring off the edges of islands into the clouds,
-  hanging mountains and drifting rocks fill the space between the regions.
-- The bottom edge is broken mountains rising out of dark cloud, where the road comes up from
-  the mortal world (around 26% across at the bottom edge).
+- Floating islands, cloud seas, waterfalls pouring off island edges into the clouds, hanging
+  mountains and drifting rocks fill the space between the regions.
+- The bottom edge is broken mountains rising out of dark cloud.
 - The colours get lighter, warmer and more golden towards the top.
 
-IMPORTANT FOR THE GAME
-- At each of the fourteen spots, keep a small open patch of flat ground (about the size of the
-  red dot circle) where the game's marker sits, on land, not in cloud or void.
-- The game lets players zoom in four times, so fill the whole map with small details worth
-  finding up close: small shrines, pagodas on floating rocks, bridges between islands, cranes,
-  celestial boats sailing the cloud sea, waterfalls, statues. Small and painted into the land,
-  never big enough to compete with the fourteen regions.
-- Do NOT paint any roads or paths between regions, any borders, compass, frame, title, text,
-  letters, calligraphy, labels, signatures or watermarks. The game draws its own roads and names
-  on top.
-- No people big enough to see as figures, no photorealism, no 3D rendering, no Japanese motifs.
+THE SAME RULES AS THE FIRST MAP
+- On each spot, keep a small open patch of flat ground (about the size of the guide's circle) for
+  the landmark, so the game's marker sits on land, not in cloud or void.
+- Fill it with small things worth finding when zoomed in: shrines, pagodas on floating rocks,
+  bridges between islands, cranes, celestial boats on the cloud sea, waterfalls, statues. Small,
+  never big enough to compete with the regions.
+- No roads or paths between regions, no borders, compass, frame, title, text, letters,
+  calligraphy, labels, signatures or watermarks.
+- No people big enough to see as figures, no photorealism, no Japanese motifs.
 
 
 ===============================================================================
 FIX MESSAGES - USE ONLY IF NEEDED, IN THE SAME CONVERSATION
 ===============================================================================
 
-If it painted dots, circles, numbers, words or the guide's coloured bands:
+Dots, circles, numbers, words or the guide's bands:
   Paint it again with no dots, circles, numbers, words, labels or flat bands anywhere. The guide
-  only shows positions; the map itself has no markings at all.
+  only shows positions; the map has no markings at all.
 
-If regions are in the wrong places:
-  Some regions are not where the layout guide puts them. Paint it again with every region
-  centred on its circle in the guide, especially [NAME THEM HERE].
+Regions in the wrong places:
+  Keep the same picture, but move [NAME] so it is centred on its circle in the guide.
 
-If it looks different from the mortal map:
-  Paint it again in exactly the style of the mortal world map: thick black ink outlines, bold
-  simple shapes, strong colour, ink wash shading.
+Not the same style as the mortal map:
+  Paint it again in exactly the style of the mortal map: thick black ink outlines, bold simple
+  shapes, strong colour, ink-wash shading, flat and painted, not glossy or 3D.
 
-If the bottom and the top look the same:
+The bottom and top look the same:
   Paint it again so the climb is clear: dark, broken and stormy at the bottom, brighter and more
-  heavenly with every row, almost pure light at the top.
+  heavenly with every band, almost pure light at the top.
 
-If it painted roads:
+Roads painted in:
   Paint it again with no roads or paths between regions. The game draws its own.

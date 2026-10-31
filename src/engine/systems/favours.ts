@@ -31,7 +31,7 @@ export const VAULT_DAOS = 3;
  * the Mistress's (a certain breakthrough), the Ancestor's as the One Who Came Back's (heaven's
  * gentlest storm).
  */
-const FAVOUR_LIKE: Record<string, string> = { cloudCraneSovereign: 'fallingStarMistress', namelessAncestor: 'theOneWhoReturned', sovereignOfTheEmptyThrone: 'fallingStarMistress' };
+const FAVOUR_LIKE: Record<string, string> = { cloudCraneSovereign: 'fallingStarMistress', namelessAncestor: 'theOneWhoReturned', sovereignOfTheEmptyThrone: 'fallingStarMistress', weaverWhoCutHerOwnThread: 'theOneWhoReturned' };
 
 /** Whether this master's favour (or one that works as it does) has been called in and is waiting. */
 export function favourWaiting(state: GameState, masterId: string): boolean {

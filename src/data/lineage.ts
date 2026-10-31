@@ -308,6 +308,27 @@ export const MASTERS: MasterDef[] = [
       effect: 'Your next breakthrough attempt succeeds, whatever its chance (a tribulation after it must still be survived).',
     },
   },
+  {
+    id: 'weaverWhoCutHerOwnThread',
+    name: 'The Weaver Who Cut Her Own Thread',
+    title: 'who wove fates for heaven, and then cut hers loose',
+    minRealm: 21,
+    maxRealm: 23,
+    description:
+      'She sat at heaven’s loom for longer than there have been stars, and one day she took the shears to her own thread and walked out. She teaches those who mean to do the same.',
+    modifiers: [
+      { key: 'cultivationPct', value: 50 },
+      { key: 'tribulationResistPct', value: 15 },
+      { key: 'luckFlat', value: 5 },
+    ],
+    gift: null,
+    guidance: 'She hands you a thread and a pair of shears and waits. You do not cut it. She nods, as if that was the lesson, and perhaps it was.',
+    favour: {
+      name: 'A storm unwoven',
+      description: 'For one tribulation, she pulls out the threads heaven’s anger is made of.',
+      effect: 'Your next tribulation comes as gently as heaven’s storms ever come, and she sits with you through the heart demon after it.',
+    },
+  },
 ];
 
 export const MASTER_BY_ID: Record<string, MasterDef> = Object.fromEntries(MASTERS.map((m) => [m.id, m]));

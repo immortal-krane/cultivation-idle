@@ -27,10 +27,11 @@ export const FRAME = { w: 0.8, h: 0.9 };
 /** How high the middle of each row hangs: the lower clear of a lantern's top, the upper under the beam. */
 const ROWS = [2.35, 3.4];
 /**
- * Along each side wall from the back to the door, a frame's width apart: eleven a wall, forty-four
- * in all, since the world below and the realms past Dao Ancestor brought the bosses to forty-three.
+ * Along each side wall from the back to the door, a frame's width apart: twelve a wall, forty-eight
+ * in all, since the realms past Dao Ancestor brought the bosses to forty-seven. The hall holds no
+ * more along its walls than this.
  */
-const ALONG = Array.from({ length: 11 }, (_, i) => ROOM_D / 2 - 1.25 - i * 0.81);
+const ALONG = Array.from({ length: 12 }, (_, i) => ROOM_D / 2 - 0.5 - i * 0.805);
 
 /** Where frame `i` hangs: the lower row first, back to front, the two walls in turn; then the upper. */
 export interface TrophySlot {

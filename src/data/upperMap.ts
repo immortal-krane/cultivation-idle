@@ -56,24 +56,24 @@ export const UPPER_MAP: RegionMapDef[] = [
 /**
  * Where each sits on the upper map, the same 1000 × 667 canvas as the mortal one. The road winds
  * back and forth up the scroll, so the higher the realm the higher on the page, and no road crosses
- * another. Measured on the owner's painting (art/world/upper-map.png, 2026-10-22): each marker on
+ * another. Measured on the owner's painting (art/world/upper-map.png, repainted 2026-10-31): each marker on
  * its own painted land, the kingdoms on their floating islands at the top, the gate city at the
  * foot of the Ascension Gate's stair.
  */
 export const UPPER_POS: Record<string, MapPoint> = {
-  sunderedMonastery: { x: 150, y: 514 },
+  sunderedMonastery: { x: 165, y: 478 },
   severedSky: { x: 345, y: 490 },
   voidMargin: { x: 490, y: 575 },
   nineCauldronVault: { x: 640, y: 520 },
   ascensionGate: { x: 855, y: 520 },
   mortalShore: { x: 895, y: 350 },
-  jadeCourt: { x: 680, y: 398 },
+  jadeCourt: { x: 655, y: 255 },
   cloudPrefecture: { x: 485, y: 325 },
-  goldenWastes: { x: 300, y: 385 },
+  goldenWastes: { x: 320, y: 240 },
   ashenMeridian: { x: 120, y: 330 },
-  throneOfAges: { x: 160, y: 100 },
+  throneOfAges: { x: 158, y: 72 },
   kingsHunt: { x: 450, y: 140 },
-  origin: { x: 660, y: 127 },
+  origin: { x: 657, y: 98 },
   unspokenName: { x: 865, y: 93 },
 };
 

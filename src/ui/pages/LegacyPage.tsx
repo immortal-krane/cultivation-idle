@@ -10,7 +10,7 @@ import {
   voluntaryCheck,
 } from '../../engine/systems/legacy';
 import { Bar, ConfirmButton, PageHeader } from '../components';
-import { fmt } from '../format';
+import { fmt, fmtBar } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
 
@@ -59,10 +59,10 @@ export function LegacyPage() {
             kind={p.ageYears >= lifespan ? 'hp' : 'gold'}
             value={p.ageYears}
             max={death}
-            label={`${Math.floor(p.ageYears)} / ${Math.floor(lifespan)} years`}
+            label={`${fmtBar(Math.floor(p.ageYears))} / ${fmtBar(Math.floor(lifespan))} years`}
           />
           <span className="faint text-sm">
-            One year passes each real day, online or not. Past your lifespan, cultivation halves; at {Math.floor(death)} years this life ends.
+            One year passes each real day, online or not. Past your lifespan, cultivation halves; at {fmtBar(Math.floor(death))} years this life ends.
             Break through to a higher realm or brew longevity pills to live longer.
           </span>
           {p.lifespanBonus > 0 && <span className="jade text-sm">Longevity pills: +{p.lifespanBonus.toFixed(1)} years</span>}

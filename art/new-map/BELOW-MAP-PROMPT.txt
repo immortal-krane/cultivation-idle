@@ -1,84 +1,113 @@
-ASCENDANT DAO - THE WORLD BELOW MAP
-===================================
+ASCENDANT DAO - WORLD MAP 3 OF 3: THE WORLD BELOW
+==================================================
 
-What this is: the prompt for a painted map of the world below, the eight regions of demons and
-the dead beneath the mortal world, from Core Formation to the immortal ranks. Its regions are in
-the game already, as hunting grounds on the Combat page; the map stays hidden until this painting
-exists. It should look like the same world as your mortal and Upper Lands maps, one realm down.
+The underworld of demons and the dead beneath the mortal world: eight regions, from Core Formation
+to the immortal ranks. They are in the game already as hunting grounds on the Combat page; their
+map stays hidden until this painting exists. Paint it in the SAME ChatGPT conversation as the other
+two, right after the Upper Lands, so all three match.
 
 HOW TO USE
 
-1. Use the SAME ChatGPT conversation you made the mortal and Upper Lands maps in, if you still
-   have it. Otherwise start a new one and attach art/world/world-map.png as the style to match.
-2. Paste MESSAGE 1 below.
-3. Check it: every region near its spot, the gate at the top, the abyss at the bottom, no dots,
-   words or roads painted in. If something is wrong, use one of the FIX messages at the bottom.
-4. Download it as PNG, upscale it 4x the same way as the other maps (Upscayl, "digital art"
-   model), and save it as:  art/new-map/below-map.png
-5. Tell Claude it is there. Claude measures the eight spots on it and puts the map in the game.
+1. In the same conversation, attach art/new-map/below-layout-guide.png.
+   (If that conversation is gone, start a new one and also attach art/world/world-map.png as the
+   style to match, and paste the STYLE part of MESSAGE 1 from NEW-MAP-PROMPT.txt first.)
+2. Paste MESSAGE 1 below and send it.
+3. Check it against the layout guide: every region on its spot, the gate at the top left, the
+   abyss at the bottom right, darker the further down, no dots, words or roads painted in. If
+   something is wrong, send one of the FIX messages at the bottom.
+4. Download it as PNG, upscale it 4x (Upscayl, "digital art" model) and save it as
+   art/new-map/below-map.png.
+5. Tell Claude all three are in. Claude checks every spot and puts the maps in the game.
 
 
 ===============================================================================
-MESSAGE 1
+MESSAGE 1 - PASTE THIS WITH THE LAYOUT GUIDE ATTACHED
 ===============================================================================
 
-Now paint a third world map for the same game, in exactly the same style as the world maps you
-painted (or the one I attached): the World Below, the underworld of demons and the dead beneath
-the mortal world. It must look like the same world, one realm down: the same thick black ink
-outlines, bold simple shapes, strong colour and ink-wash shading, the same angled view from high
-above.
+Now paint the third and last map of the set: the World Below, the underworld of demons and the
+dead beneath the mortal world. Use exactly the same style as the two maps you just painted: the
+same thick black ink outlines, bold simple shapes, strong colour, ink-wash shading and the same
+view from high above at a slight angle. Landscape, 1536 x 1024, filled edge to edge. It must look
+like the same world, one realm down.
 
-THE VIEW: a vast underground world under a ceiling of rock and roots, lit by its own lights:
-lanterns, pale springs, a river of blood, fires in the deep. Seen from high above at a slight
-angle. Landscape, 1536 x 1024, filled edge to edge. The journey goes DOWN from the top of the
-picture to the bottom: the top is just under the mortal world, still with a little grey light
-from above, and every step down is darker, redder and stranger, until the bottom is a black
-abyss with one great seal in it.
+I have attached a LAYOUT GUIDE (pale, with red dashed circles and three shaded bands). It only
+shows WHERE things go. Never copy its dots, circles, numbers, words, bands or flat colours.
 
-THE EIGHT REGIONS, each centred where it is listed (the game puts its markers on these spots, so
-they have to match). Percentages are from the left edge and from the top edge.
+THIS MAP: a vast underground world under a ceiling of rock and roots, lit only by its own lights:
+lanterns, pale springs, a river of blood, fires in the deep. The journey goes DOWN from the top of
+the picture to the bottom. The top is just under the mortal world, with a little grey daylight
+leaking down from the sinkhole in the Blackwind Marsh you painted on the first map. Every step
+down is darker, redder and stranger, until the bottom is a black abyss with one great seal over
+it. Keep it dark but readable: every region must still stand out clearly in its own light.
+
+THE EIGHT REGIONS. Each is centred exactly on its circle in the layout guide: the game puts a
+marker on that spot, so the region's landmark must be right there. Positions are per cent from the
+left edge, then per cent from the top edge.
 
 TOP - just under the mortal world:
- 1. The Ghost Gate Hollow (18% across, 14% down): marsh water draining down into a hollow of
-    roots and stone, and at its bottom a huge old gate of black wood with a long queue of pale
-    ghosts waiting at it. Murky green, grey and pale ghost white.
- 2. The Yellow Springs (42%, 20%): a chain of still pools of yellow water among dark rocks, with
-    weeping willows hanging over them and figures kneeling to drink. Ochre yellow and old gold.
- 3. The Bridge of No Return (68%, 16%): a long arched stone bridge over a river of dark red, with
-    a small stall at its far end where an old woman ladles soup. Blood red, stone grey, one warm
-    lamp.
+ 1. The Ghost Gate Hollow (18%, 14%): marsh water draining from above into a hollow of roots and
+    stone, and at its bottom a huge old gate of black wood with a long queue of pale ghosts
+    waiting before it. Murky green, grey, pale ghost white.
+ 2. The Yellow Springs (42%, 20%): a chain of still pools of yellow water among dark rocks, weeping
+    willows hanging over them. Ochre yellow and old gold.
+ 3. The Bridge of No Return (68%, 16%): a long arched stone bridge over a river of dark red, a
+    small stall with one warm lamp at its far end. Blood red, stone grey, lamp gold.
 
 MIDDLE - the deep roads:
  4. The Forest of Hanging Lanterns (84%, 42%): a forest of black trees hung with hundreds of
-    glowing paper lanterns, the only light for miles. Black, deep green and warm lantern orange.
- 5. The Blood Pool (58%, 50%): a wide steaming pool of crimson with demons bathing in it and
-    jagged rocks around its rim. Crimson, black and dull bronze.
- 6. The Bone Throne Wastes (28%, 52%): a pale plain made of bones stretching away, with a great
-    throne built of bones at its middle and one small black-and-white pool beside it. Bone white,
-    ash grey and a touch of black.
+    glowing paper lanterns, the only light for miles. Black, deep green, warm lantern orange.
+ 5. The Blood Pool (58%, 50%): a wide steaming pool of crimson with jagged rocks around its rim.
+    Crimson, black, dull bronze.
+ 6. The Bone Throne Wastes (28%, 52%): a pale plain made of bones, a great throne built of bones
+    at its middle and one small black-and-white pool beside it. Bone white, ash grey, black.
 
 BOTTOM - the deepest:
- 7. The Ninefold Nether Palace (32%, 80%): a grand palace of black halls and red pillars with
-    nine courts in a row, great scales and seals of judgement, ghostly clerks on its steps.
-    Black lacquer, cinnabar red and dull gold.
- 8. The Abyss of the Demon Ancestor (70%, 84%): a bottomless black chasm with a vast circular
-    seal of chains and glowing runes over it, and something enormous half awake beneath the
-    seal. Black, deep violet and a cold red glow.
+ 7. The Ninefold Nether Palace (32%, 80%): a grand palace of black halls and red pillars, nine
+    courts in a row, great scales and seals of judgement on its steps. Black lacquer, cinnabar
+    red, dull gold.
+ 8. The Abyss of the Demon Ancestor (70%, 84%): a bottomless black chasm with a vast circular seal
+    of chains and glowing runes over it, and something enormous half awake beneath the seal.
+    Black, deep violet, a cold red glow.
 
-Paint it as ONE continuous underworld, with dark roads and stairs winding down between the
-regions (but no painted-in road lines the game would have to match), the rock ceiling showing at
-the very top edge, and the regions clearly separate places you could point at.
+THE LAND AROUND THEM
+- One continuous underworld: dark caverns, stairs and ledges winding down between the regions,
+  stalactites and roots hanging from the rock ceiling along the top edge.
+- The regions are clearly separate places you could point at.
 
-Do NOT paint any dots, circles, labels, words, numbers, frames, compass roses or legends.
+THE SAME RULES AS THE OTHER MAPS
+- On each spot, keep a small open patch of flat ground (about the size of the guide's circle) for
+  the landmark, so the game's marker sits on solid ground, not in a pool or the abyss.
+- Fill it with small things worth finding when zoomed in: shrines, paper offerings, lanterns,
+  bone bridges, carved stairs, small demon gates, glowing fungus. Small, never big enough to
+  compete with the regions.
+- No roads or paths between regions, no borders, compass, frame, title, text, letters,
+  calligraphy, labels, signatures or watermarks.
+- No people big enough to see as figures (the ghosts at the gate are pale small shapes), no gore,
+  no photorealism, no Japanese motifs.
 
 
 ===============================================================================
-FIX MESSAGES - USE ONE IF NEEDED
+FIX MESSAGES - USE ONLY IF NEEDED, IN THE SAME CONVERSATION
 ===============================================================================
 
-- "Keep the same picture, but move <region> to <x>% across and <y>% down."
-- "Keep the same picture, but take out every word, label and number."
-- "Keep the same picture, but make the top a little lighter and the bottom darker, so it reads
-  as going down."
-- "Keep the same style, but it has become glossy and 3D. Make it flat ink and colour like the
-  maps I attached."
+Dots, circles, numbers, words or the guide's bands:
+  Paint it again with no dots, circles, numbers, words, labels or flat bands anywhere. The guide
+  only shows positions; the map has no markings at all.
+
+Regions in the wrong places:
+  Keep the same picture, but move [NAME] so it is centred on its circle in the guide.
+
+Not the same style as the other maps:
+  Paint it again in exactly the style of the first two maps: thick black ink outlines, bold
+  simple shapes, strong colour, ink-wash shading, flat and painted, not glossy or 3D.
+
+Too dark to read:
+  Keep the same picture, but let each region glow in its own light so all eight stand out
+  clearly, while the spaces between them stay dark.
+
+Top and bottom look the same:
+  Keep the same picture, but make the top a little lighter and the bottom darker, so it reads as
+  going down.
+
+Roads painted in:
+  Paint it again with no roads or paths between regions. The game draws its own.

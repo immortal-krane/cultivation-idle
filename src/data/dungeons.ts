@@ -140,6 +140,23 @@ export const DUNGEONS: DungeonDef[] = [
     chest: { stones: [420_000_000_000_000, 720_000_000_000_000], loot: [{ itemId: 'dao_seal', min: 4, max: 7, chance: 1 }, { itemId: 'dao_fragment', min: 6, max: 10, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.2 }, { itemId: 'heaven_defying_fruit', min: 1, max: 2, chance: 0.12 }] },
     firstClear: [{ itemId: 'heaven_defying_fruit', qty: 3 }],
   },
+  {
+    id: 'throughTheBrokenSky', name: 'Through the Broken Sky', icon: '🌩️', realmBand: 'Heavenly Transcendent – Fate Severing',
+    description: 'Across a sky of broken rules, past the chains and the wardens still keeping them, to the last restriction left standing.',
+    monsters: ['shatteredProhibition', 'chainOfHeaven', 'weightlessMountain', 'wardenOfTheOldOrder', 'freedTribulationBeast', 'theLastRestriction'],
+    entryStones: 4_500_000_000_000_000,
+    chest: { stones: [6_300_000_000_000_000, 10_800_000_000_000_000], loot: [{ itemId: 'severed_thread', min: 2, max: 4, chance: 1 }, { itemId: 'dao_seal', min: 4, max: 8, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.2 }, { itemId: 'heaven_defying_fruit', min: 1, max: 2, chance: 0.14 }] },
+    firstClear: [{ itemId: 'heaven_defying_fruit', qty: 3 }],
+  },
+  {
+    id: 'downTheRiverOutsideTime', name: 'Down the River Outside Time', icon: '⌛',
+    realmBand: 'Fate Severing – Eternal Sovereign',
+    description: 'Down the river beside time, through hours that never ended and days that already happened, to the sovereign who rules the hours that never come.',
+    monsters: ['stoppedHour', 'agelessCarp', 'clocklessSentinel', 'eddyOfYesterdays', 'eternalHeron', 'theSovereignOfNoHours'],
+    entryStones: 65_000_000_000_000_000,
+    chest: { stones: [91_000_000_000_000_000, 156_000_000_000_000_000], loot: [{ itemId: 'severed_thread', min: 4, max: 7, chance: 1 }, { itemId: 'dao_seal', min: 6, max: 10, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.25 }, { itemId: 'heaven_defying_fruit', min: 1, max: 2, chance: 0.16 }] },
+    firstClear: [{ itemId: 'heaven_defying_fruit', qty: 3 }],
+  },
 ];
 
 export const DUNGEON_BY_ID: Record<string, DungeonDef> = Object.fromEntries(DUNGEONS.map((d) => [d.id, d]));

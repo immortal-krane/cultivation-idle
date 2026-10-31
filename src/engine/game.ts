@@ -94,7 +94,8 @@ import { belowBlocker } from './systems/worldBelow';
 import { challengeCultivator, setRanked, type RankingEntry } from './systems/heavenlyRanking';
 import { giftSent, receiveGift } from './systems/gifts';
 import { beginEpoch, chooseShape, tickUniverse } from './systems/universe';
-import { chooseSupreme, raiseSupreme, seatThrone } from './systems/beyond';
+import { chooseSupreme, quickenTime, raiseSupreme, rewritePhysique, rewriteRace, rewriteRoot, seatThrone, setDefy, type Quickening } from './systems/beyond';
+import type { RaceId } from '../data/races';
 import type { GiftKind } from '../data/gifts';
 import { contestTown, decideOnChild, foundClan, moveSeat, nameChild, sendCaravan, setChildDuty, spendTimeWithChild, teachChild, tickClan } from './systems/clan';
 import type { CaravanSize, ChildDuty } from '../data/clan';
@@ -2037,6 +2038,26 @@ export class Game implements GameContext {
 
   raiseSupremeDao(): boolean {
     return this.did(raiseSupreme(this));
+  }
+
+  setDefyHeaven(on: boolean): boolean {
+    return this.did(setDefy(this, on));
+  }
+
+  rewriteFateRace(race: RaceId): boolean {
+    return this.did(rewriteRace(this, race));
+  }
+
+  rewriteFateRoot(): boolean {
+    return this.did(rewriteRoot(this));
+  }
+
+  rewriteFatePhysique(id: string): boolean {
+    return this.did(rewritePhysique(this, id));
+  }
+
+  stepOutsideTime(kind: Quickening): boolean {
+    return this.did(quickenTime(this, kind, Date.now()));
   }
 
   // Your universe (systems/universe.ts)

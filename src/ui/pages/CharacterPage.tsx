@@ -21,7 +21,7 @@ import { Bar, ConfirmButton, ElementTag, ModifierList, PageHeader, PageTabs } fr
 import { BIO_MAX } from '../../engine/state';
 import { usePageTab } from '../usePageTab';
 import { AlmanacPanel } from './AlmanacPage';
-import { describeModifier, duration, fmt, fmtInt } from '../format';
+import { describeModifier, duration, fmt, fmtBar, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import { Portrait } from '../art/Portrait';
 import { GENDER_INFO } from '../../data/pronouns';
@@ -468,7 +468,7 @@ function CultivatorPanel() {
 }
 
 /**
- * Your lifespan, and burning it (data/lifespan.ts): about a hundred years a realm, a year a real day,
+ * Your lifespan, and burning it (data/lifespan.ts): doubled with every realm, a year a real day,
  * so years spent here are real days of this life.
  */
 function LifespanPanel() {
@@ -479,11 +479,11 @@ function LifespanPanel() {
   const lifespan = effectiveLifespan(s, mods);
   return (
     <div className="col stack-1">
-      <Bar tall value={Math.max(0, s.player.ageYears)} max={lifespan} label={`Age ${Math.floor(s.player.ageYears)} of ${Math.floor(lifespan)} · ${Math.max(0, Math.floor(left))} years left`} />
+      <Bar tall value={Math.max(0, s.player.ageYears)} max={lifespan} label={`Age ${Math.floor(s.player.ageYears)} of ${fmtBar(Math.floor(lifespan))} · ${fmtBar(Math.max(0, Math.floor(left)))} years left`} />
       {s.player.ageYears > lifespan * 0.85 && (
-        <span className="danger-text text-xs">This life is near its end: it ends at {Math.floor(deathAge(s, mods))}. Break through, or find years.</span>
+        <span className="danger-text text-xs">This life is near its end: it ends at {fmtBar(Math.floor(deathAge(s, mods)))}. Break through, or find years.</span>
       )}
-      <span className="faint text-xs detail-2">You age a year for every real day. Each realm you reach gives about a hundred more; longevity pills, physiques and treasures add to it.</span>
+      <span className="faint text-xs detail-2">You age a year for every real day. Each realm you reach doubles your lifespan; longevity pills, physiques and treasures add to it.</span>
       <details>
         <summary className="muted text-sm" style={{ cursor: 'pointer' }}>
           Burn lifespan

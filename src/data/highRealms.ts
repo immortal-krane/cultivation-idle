@@ -364,6 +364,71 @@ const REGIONS_HIGH: HighRegion[] = [
       { name: 'The Supreme at the Summit', icon: '⛰️', element: null, damageType: 'qi', boss: true, bulk: 1.5, bite: 1.2, description: 'The pinnacle of every Dao, standing where the roads stop and asking whether you mean to go further.' },
     ],
   },
+  // Heavenly Transcendent to Eternal Sovereign: heaven defied, fate cut, time left behind.
+  {
+    id: 'heavensBreach',
+    name: 'The Breach in Heaven',
+    realms: [21, 21],
+    qiDensity: 12,
+    description: 'Where the first cultivator who refused heaven tore its restrictions open. The edges of the tear are still trying to close, and do not mind what they close on.',
+    denizens: [
+      { name: 'Mending Thunder', icon: '🌩️', element: 'metal', damageType: 'qi', bite: 1.2, description: 'It tries to stitch the breach shut, and anything standing in it.' },
+      { name: 'Rule-Keeper of Heaven', icon: '📏', element: 'earth', damageType: 'physical', bulk: 1.3, description: 'It enforces a law that no longer applies to you, and nobody has told it.' },
+      { name: 'Torn Decree', icon: '📜', element: null, damageType: 'soul', bulk: 0.7, bite: 1.3, description: 'Half an order from heaven. The other half was lost in the tear.' },
+      { name: 'Shade of the Defiant', icon: '👤', element: 'fire', damageType: 'qi', description: 'Someone defied heaven here before you and lost. They have not stopped defying.' },
+      { name: 'Celestial Hound of Pursuit', icon: '🐕', element: 'water', damageType: 'physical', bite: 1.2, description: 'Heaven sends it after anyone who leaves without permission.' },
+      { name: 'The Hand of the Heavenly Dao', icon: '✋', element: null, damageType: 'soul', boss: true, bulk: 1.4, bite: 1.2, description: 'Not heaven itself. Only the hand it reaches out with, which is enough.' },
+    ],
+  },
+  {
+    id: 'brokenRestrictions',
+    name: 'The Sky of Broken Restrictions',
+    realms: [21, 22],
+    qiDensity: 12.6,
+    description: 'Every rule heaven ever set lies broken here like hail, and the things that kept those rules are looking for someone to blame.',
+    denizens: [
+      { name: 'Shattered Prohibition', icon: '🚫', element: 'metal', damageType: 'soul', description: 'A prohibition broken into pieces, each still forbidding something.' },
+      { name: 'Chain of Heaven', icon: '⛓️', element: 'metal', damageType: 'physical', bulk: 1.3, description: 'It bound something once. It would like to bind something again.' },
+      { name: 'Fallen Constellation', icon: '✨', element: 'fire', damageType: 'qi', bite: 1.2, description: 'Stars that held a law in place, fallen when the law did.' },
+      { name: 'Weightless Mountain', icon: '⛰️', element: 'earth', damageType: 'physical', bulk: 1.4, description: 'Heaven’s rule of weight no longer holds it, and it is enjoying itself.' },
+      { name: 'Unbound Storm', icon: '🌪️', element: 'wood', damageType: 'qi', bulk: 0.8, bite: 1.3, description: 'A storm with no season and no sky to answer to.' },
+      { name: 'Warden of the Old Order', icon: '🛡️', element: 'earth', damageType: 'soul', description: 'It keeps an order that ended an age ago, and keeps it hard.' },
+      { name: 'Freed Tribulation Beast', icon: '🐲', element: 'water', damageType: 'qi', bulk: 1.1, description: 'The lightning used to be its leash.' },
+      { name: 'The Last Restriction', icon: '🔒', element: null, damageType: 'qi', boss: true, bulk: 1.4, bite: 1.1, description: 'The one rule still standing, and it has made itself very large.' },
+    ],
+  },
+  {
+    id: 'loomOfFate',
+    name: 'The Loom of Fate',
+    realms: [22, 23],
+    qiDensity: 13.2,
+    description: 'Where the thread of every life is woven, and cut. Something here has noticed that yours is already cut, and wants it back on the loom.',
+    denizens: [
+      { name: 'Thread-Spinner', icon: '🕸️', element: 'wood', damageType: 'soul', description: 'It spins the thread of lives not born yet, and dislikes being watched.' },
+      { name: 'Karmic Shuttle', icon: '🪡', element: 'metal', damageType: 'physical', bite: 1.2, description: 'It has passed through a million lives and stopped in none of them.' },
+      { name: 'Knot of Debts', icon: '🪢', element: 'earth', damageType: 'qi', bulk: 1.3, description: 'Every debt left unpaid, tied into one hard knot.' },
+      { name: 'Fate Moth', icon: '🦋', element: 'fire', damageType: 'soul', bulk: 0.7, bite: 1.3, description: 'It eats the threads of lives that have ended, and is not fussy about waiting.' },
+      { name: 'Hound of the Weaver', icon: '🐺', element: 'water', damageType: 'physical', description: 'It fetches threads that have come loose. You have come loose.' },
+      { name: 'Unwritten Life', icon: '📄', element: null, damageType: 'soul', description: 'A life the loom never wove, looking for a thread to wear.' },
+      { name: 'Severing Shears', icon: '✂️', element: 'metal', damageType: 'qi', bulk: 0.9, bite: 1.3, description: 'The shears that cut fates, walking about on their own.' },
+      { name: 'The Weaver of All Fates', icon: '🧶', element: null, damageType: 'soul', boss: true, bulk: 1.5, bite: 1.2, description: 'She wove every life there is. She would like to weave yours again, properly this time.' },
+    ],
+  },
+  {
+    id: 'riverOutsideTime',
+    name: 'The River Outside Time',
+    realms: [23, 23],
+    qiDensity: 13.8,
+    description: 'A river that runs beside time rather than in it. Nothing on its banks grows older, and what lives there has been waiting since before the first day.',
+    denizens: [
+      { name: 'Stopped Hour', icon: '⏸️', element: 'water', damageType: 'soul', description: 'An hour that never ended, and resents everything that did.' },
+      { name: 'Ageless Carp', icon: '🐟', element: 'water', damageType: 'qi', description: 'It swam here before time began, and has not got any older or any kinder.' },
+      { name: 'Clockless Sentinel', icon: '🗿', element: 'earth', damageType: 'physical', bulk: 1.5, description: 'It has stood guard for no time at all, which here is a very long time.' },
+      { name: 'Eddy of Yesterdays', icon: '🌀', element: 'wood', damageType: 'qi', bulk: 0.8, bite: 1.3, description: 'A swirl of days that already happened, pulling you back into them.' },
+      { name: 'Eternal Heron', icon: '🪶', element: 'metal', damageType: 'physical', bite: 1.2, description: 'It has been about to strike the same fish forever. You will do instead.' },
+      { name: 'The Sovereign of No Hours', icon: '⌛', element: null, damageType: 'qi', boss: true, bulk: 1.6, bite: 1.3, description: 'It rules the river outside time, and has never once been in a hurry.' },
+    ],
+  },
 ];
 
 export const slug = (name: string) =>
@@ -397,7 +462,8 @@ function lootFor(id: string, realm: number, boss: boolean) {
     : realm >= 9 ? 'beast_core_5'
     : 'beast_core_4';
   const rare =
-    realm >= 18 ? 'dao_seal'
+    realm >= 21 ? 'severed_thread'
+    : realm >= 18 ? 'dao_seal'
     : realm >= 14 ? 'dao_fragment'
     : realm >= 11 ? 'void_iron'
     : realm >= 9 ? 'immortal_jade'

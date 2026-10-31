@@ -526,6 +526,42 @@ export const LATE_OPPORTUNITIES: OpportunityDef[] = [
       { id: 'rest', label: 'Sit down beside it', success: { text: 'You rest at the end of the road for an afternoon. It is the first rest you have had since it began.', daoHeart: 6, stability: 60 } },
     ],
   },
+  {
+    id: 'heavenSendsASummons', title: 'Heaven Sends a Summons', icon: '📜', sources: ['meditate', 'explore'], minRealm: 21, weight: 5,
+    text: 'A summons from heaven arrives on a cloud, sealed in gold: you are to present yourself for judgement. Nobody has ever refused one. The cloud waits politely for your answer.',
+    choices: [
+      {
+        id: 'tear', label: 'Tear it up', check: { kind: 'daoHeart', min: 90 },
+        success: { text: 'It tears like any paper. The cloud goes home empty, and the sky is quiet for a long time after.', items: [{ itemId: 'part_tornDecree', qty: 1 }], insight: { dao: 'freedom', amount: 650 }, daoHeart: 5 },
+        failure: { text: 'Your hand shakes on the seal. Heaven notices that too.', daoHeart: -5, turbulence: 40 },
+      },
+      { id: 'go', label: 'Go, and hear what it has to say', success: { text: 'Heaven reads out a list of your offences. It is long, and you are rather proud of it.', karma: -6, insight: { dao: 'order', amount: 300 } } },
+    ],
+  },
+  {
+    id: 'aThreadComesLoose', title: 'A Thread Comes Loose', icon: '🧵', sources: ['meditate'], minRealm: 22, weight: 5,
+    text: 'In deep meditation you find the cut end of your own fate, and beside it, still whole, the thread of someone you knew in an earlier life. It would be easy to cut theirs loose too.',
+    choices: [
+      {
+        id: 'cut', label: 'Cut them free', check: { kind: 'luck', difficulty: 0.55 },
+        success: { text: 'The thread parts cleanly. Somewhere, someone wakes up and does not know why they are smiling.', items: [{ itemId: 'severed_thread', qty: 1 }], karma: 8, insight: { dao: 'karma', amount: 600 } },
+        failure: { text: 'The shears slip and nick your own. It heals, slowly.', damagePct: 0.3, turbulence: 30 },
+      },
+      { id: 'leave', label: 'Leave their fate to them', success: { text: 'It is their thread. You put it down gently.', daoHeart: 4, insight: { dao: 'balance', amount: 280 } } },
+    ],
+  },
+  {
+    id: 'theHourThatStayed', title: 'The Hour That Stayed', icon: '⏸️', sources: ['meditate', 'explore', 'combat'], minRealm: 23, weight: 4,
+    text: 'An hour stops beside you and does not move on. Inside it the world holds still: a falling leaf, a raised cup, a bird halfway into the air. You could stay in it as long as you liked.',
+    choices: [
+      {
+        id: 'stay', label: 'Stay a while', check: { kind: 'daoLevel', min: 9 },
+        success: { text: 'You stay what would have been a year, and come out the same afternoon with a year of cultivation behind you.', insight: { dao: 'time', amount: 700 }, stability: 80, epiphany: 'time' },
+        failure: { text: 'You stay too long, and forget for a moment which side of the hour you belong on.', turbulence: 45, daoHeart: -4 },
+      },
+      { id: 'let', label: 'Let it go on its way', success: { text: 'You step aside. The leaf lands, the cup is drunk from, the bird flies.', daoHeart: 6, insight: { dao: 'time', amount: 300 } } },
+    ],
+  },
 ];
 
 /**
