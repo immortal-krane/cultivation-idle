@@ -1,4 +1,5 @@
 import type { DaoId } from './daos';
+import { withShares } from './flatShares';
 import { PHYSIQUES } from './roots';
 import type { Element, ItemQty, Modifier, ModifierKey, PathId } from './types';
 
@@ -101,8 +102,14 @@ function scale(rank: number, mods: [ModifierKey, number][]): Modifier[] {
   });
 }
 
+/**
+ * The share of a stat each flat combat bonus brings with it (data/flatShares.ts), higher for a higher
+ * rank: 18% at the Heaven rank, as the innate bodies of data/roots.ts have it.
+ */
+const rankShare = (rank: number) => 8 + 2 * rank;
+
 function p(id: string, rank: number, name: string, icon: string, description: string, mods: [ModifierKey, number][], requires: BodyRequirement[] = []): RankedPhysiqueDef {
-  return { id, name, rank, icon, description, modifiers: scale(rank, mods), requires };
+  return { id, name, rank, icon, description, modifiers: withShares(scale(rank, mods), rankShare(rank)), requires };
 }
 
 /** The innate bodies of data/roots.ts at the Heaven rank, their numbers as they always were. */

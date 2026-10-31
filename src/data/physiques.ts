@@ -1,3 +1,4 @@
+import { withShares } from './flatShares';
 import type { BaseElement, Element, ItemQty, Modifier } from './types';
 
 // Acquired physiques: forged through tempering. Innate physiques live in roots.ts. See docs/SPEC.md (M1.5) §4.
@@ -240,6 +241,15 @@ export function bodySlots(realm: number): number {
 }
 
 /** Every body there is: the found methods, then the element bodies. */
+/**
+ * Each flat combat bonus of a forged body brings a share of its stat (data/flatShares.ts): 15% at a
+ * body's full grade, scaled with its grade like the rest; a fused body's, 20%.
+ */
+export const FORGED_SHARE = 15;
+export const FUSED_SHARE = 20;
+for (const d of [...ACQUIRED_PHYSIQUES, ...ELEMENT_PHYSIQUES]) d.fullModifiers = withShares(d.fullModifiers, FORGED_SHARE);
+for (const f of FUSED_BODIES) f.modifiers = withShares(f.modifiers, FUSED_SHARE);
+
 export const ALL_PHYSIQUES: AcquiredPhysiqueDef[] = [...ACQUIRED_PHYSIQUES, ...ELEMENT_PHYSIQUES];
 
 export const ACQUIRED_BY_ID: Record<string, AcquiredPhysiqueDef> = Object.fromEntries(ALL_PHYSIQUES.map((p) => [p.id, p]));

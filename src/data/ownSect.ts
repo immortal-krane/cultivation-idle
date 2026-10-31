@@ -303,6 +303,15 @@ export function recruitIntervalDays(discipleHallLevel: number, rep: number): num
   return Math.max(2, base - reputationTier(rep).index);
 }
 
+/**
+ * How fast a disciple climbs, by root: a better root is quicker, but not by the whole of its worth
+ * at a duty. At that worth (2.4 for heavenly) a heavenly root reached Body Integration while the
+ * human roots beside it reached Core Formation (Durendal, 2026-10-31); now it is half again as quick.
+ */
+export function growthTalent(grade: RootGrade): number {
+  return { pseudo: 0.7, mixed: 0.85, human: 1, earth: 1.2, variant: 1.35, heavenly: 1.5 }[grade];
+}
+
 /** A disciple's worth at a duty, from realm and talent. */
 export function discipleOutput(realmIndex: number, grade: RootGrade): number {
   const talent = { pseudo: 0.6, mixed: 0.8, human: 1, earth: 1.4, variant: 1.8, heavenly: 2.4 }[grade];

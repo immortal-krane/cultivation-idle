@@ -1,3 +1,4 @@
+import { withShares } from './flatShares';
 import { ELEMENT_COLOR } from './palette';
 import type { BaseElement, Element, Modifier, PhysiqueDef, RootGrade } from './types';
 
@@ -99,6 +100,9 @@ export const PHYSIQUES: PhysiqueDef[] = [
     weight: 1,
   },
 ];
+
+/** Each flat combat bonus of a born physique brings an 18% share of its stat (data/flatShares.ts), the Heaven rank's. */
+for (const p of PHYSIQUES) p.modifiers = withShares(p.modifiers, 18);
 
 export const PHYSIQUE_CHANCE = 0.1;
 

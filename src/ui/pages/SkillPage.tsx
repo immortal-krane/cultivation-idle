@@ -4,10 +4,10 @@ import { ITEMS } from '../../data/items';
 import { REALMS, realmTitle } from '../../data/realms';
 import { actionsForSkill, SKILL_ACTIONS, SKILLS, CAPPED_XP_RATE, nextSkillTitle, skillTitle } from '../../data/skills';
 import type { SkillActionDef, SkillId } from '../../data/types';
-import { bonusChance, canPerform, comprehension, effectiveInterval, madeTwoAtATime, queueRunning, skillCap, skillLevel } from '../../engine/systems/skills';
+import { bonusChance, canPerform, comprehension, effectiveInterval, madeTwoAtATime, nextLevelEta, queueRunning, skillCap, skillLevel } from '../../engine/systems/skills';
 import { levelProgress, MAX_COMPREHENSION, xpForLevel } from '../../engine/xp';
 import { Bar, ItemQty, PageHeader } from '../components';
-import { fmt, fmtInt, pct } from '../format';
+import { duration, fmt, fmtInt, pct } from '../format';
 import { useGame } from '../useGame';
 import { SkillGlyph } from '../art/Art';
 import { skillArt } from '../art/gameArt';
@@ -30,6 +30,7 @@ export function SkillPage({ skill }: { skill: SkillId }) {
   const xp = s.skills[skill].xp;
   const capped = level >= cap;
   const nextRealm = REALMS.find((r) => r.skillCap > cap);
+  const eta = nextLevelEta(game, skill);
 
   return (
     <div>
@@ -54,6 +55,7 @@ export function SkillPage({ skill }: { skill: SkillId }) {
           </span>
         </div>
         <Bar value={capped ? 1 : levelProgress(xp, cap)} max={1} kind="gold" />
+        {eta !== null && <div className="muted text-xs">Level {level + 1} in about {duration(eta)} at this pace</div>}
         {nextSkillTitle(skill, level) && (
           <div className="faint text-xs">
             {nextSkillTitle(skill, level)!.title} at level {nextSkillTitle(skill, level)!.level}
@@ -80,23 +82,46 @@ export function SkillPage({ skill }: { skill: SkillId }) {
       {/* Every profession in the same level sections, so each page reads the same way (the owner
           asked for Woodcutting to look like Herb Gathering). Short lists were once shown whole; since
           every profession runs to 99 none is short. */}
-      <RecipeList skill={skill} level={level} />
+      <RecipeList key={skill} skill={skill} level={level} />
     </div>
   );
+}
+
+/** The kind of recipe last chosen on each profession's page, kept in this browser. */
+const kindKey = (skill: SkillId) => `ascendant-dao:recipe-kind:${skill}`;
+
+function savedKind(skill: SkillId, kinds: string[]): string | null {
+  try {
+    const v = localStorage.getItem(kindKey(skill));
+    return v && kinds.includes(v) ? v : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
  * The recipes: found by a word, a kind or what you can make now, else in their level folds. While
  * anything is asked for, every match is shown in one list, so a recipe is never hidden in a fold.
+ * The kind chosen is remembered for the profession, so a puppeteer who works on combat puppets
+ * comes back to them rather than hunting for them again (a player, 2026-10-31).
  */
 function RecipeList({ skill, level }: { skill: SkillId; level: number }) {
   const game = useGame();
   const s = game.state;
-  const [query, setQuery] = useState('');
-  const [kind, setKind] = useState<string | null>(null);
-  const [ready, setReady] = useState(false);
   const all = actionsForSkill(skill);
   const kinds = recipeKinds(all);
+  const [query, setQuery] = useState('');
+  const [kind, setKindState] = useState<string | null>(() => savedKind(skill, kinds));
+  const [ready, setReady] = useState(false);
+  const setKind = (k: string | null) => {
+    setKindState(k);
+    try {
+      if (k) localStorage.setItem(kindKey(skill), k);
+      else localStorage.removeItem(kindKey(skill));
+    } catch {
+      // Private windows refuse storage; the choice just is not remembered.
+    }
+  };
   const asked = query.trim() !== '' || kind !== null || ready;
   const found = asked ? all.filter((a) => recipeMatches(a, query) && (kind === null || recipeKind(a) === kind) && (!ready || canPerform(s, a).ok)) : [];
   if (all.length === 0) return null;

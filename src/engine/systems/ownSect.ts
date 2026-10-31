@@ -38,6 +38,7 @@ import {
   reputationTier,
   SPECIALTY_BY_ID,
   type Duty,
+  growthTalent,
 } from '../../data/ownSect';
 import { MOMENTS } from '../../data/sectLife';
 import { ELDER_BY_ID } from '../../data/sectElders';
@@ -454,7 +455,7 @@ function runDay(ctx: GameContext, now: number, day: number, today = false): void
   // ── Disciples cultivate ──────────────────────────────────────────
   const pavilion = hallLevel(s, 'scripturePavilion');
   for (const d of sect.disciples) {
-    const talent = discipleOutput(0, d.grade);
+    const talent = growthTalent(d.grade);
     const dutySpeed = d.duty === 'cultivating' && !d.away ? 2 : 1;
     d.progress += 0.012 * talent * dutySpeed * (1 + pavilion * 0.2) * (traitOf(d).cultivation ?? 1);
     const ceiling = discipleRealmCap(sect.grounds ?? 0, s.player.realm);

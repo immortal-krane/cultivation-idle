@@ -9,7 +9,7 @@ import { CAPPED_XP_RATE, SKILL_ACTIONS, SKILL_TITLE_RANKS, SKILLS, skillTitle } 
 import type { SkillActionDef, SkillId } from '../../data/types';
 import { chance } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
-import { comprehensionFromXp, levelFromXp } from '../xp';
+import { comprehensionFromXp, levelFromXp, xpForLevel } from '../xp';
 import type { DaoId } from '../../data/daos';
 import { regionGatherBonus } from './map';
 import { feedDaos } from './dao';
@@ -84,6 +84,21 @@ export function gainSkillXp(g: GameContext, skill: SkillId, amount: number): voi
     }
     g.invalidate();
   }
+}
+
+/**
+ * Seconds to this skill's next level at the pace of the work you are doing in it now, or null when
+ * you are not working it (or it is at its ceiling). Players worked it out by hand every time
+ * (Mostnongenericname); the page says it now.
+ */
+export function nextLevelEta(g: GameContext, skill: SkillId): number | null {
+  const s = g.state;
+  const a = s.action;
+  const def = a?.type === 'skill' ? SKILL_ACTIONS[a.actionId] : undefined;
+  if (!def || def.skill !== skill || isSkillCapped(s, skill)) return null;
+  const perSec = (def.xp * (1 + g.mods().skillXpPct / 100)) / effectiveInterval(g, def);
+  if (!(perSec > 0)) return null;
+  return Math.max(0, xpForLevel(skillLevel(s, skill) + 1) - s.skills[skill].xp) / perSec;
 }
 
 /** True when this skill is at the ceiling its realm allows, so it is banking at a hundredth. */

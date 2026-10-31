@@ -40,7 +40,7 @@ import {
   type DiscipleBackground,
   type DiscipleChoiceEffect,
 } from '../../data/discipleStories';
-import { DISCIPLE_GIVEN, DISCIPLE_SURNAMES, RECRUIT_GRADE_WEIGHTS } from '../../data/ownSect';
+import { DISCIPLE_GIVEN, DISCIPLE_SURNAMES, growthTalent, RECRUIT_GRADE_WEIGHTS } from '../../data/ownSect';
 import { fillPronouns } from '../../data/pronouns';
 import { realmTitle } from '../../data/realms';
 import { DAY_REAL_SEC } from '../../data/time';
@@ -334,8 +334,7 @@ export function teach(ctx: GameContext, uid: number): string | null {
   else s.player.qi = Math.max(0, s.player.qi - maxQi(s) * TEACH_QI_SHARE);
   d.taughtCount++;
 
-  const talent = { pseudo: 0.6, mixed: 0.8, human: 1, earth: 1.4, variant: 1.8, heavenly: 2.4 }[d.grade];
-  d.progress += TEACH_PROGRESS * talent;
+  d.progress += TEACH_PROGRESS * growthTalent(d.grade);
 
   gainCloseness(ctx, d, CLOSENESS_TEACH);
   let text = `${d.name} works through it. Progress ${Math.round(d.progress * 100)}%.`;
