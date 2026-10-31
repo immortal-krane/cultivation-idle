@@ -68,6 +68,13 @@ export const DATA_WE_STORE = [
     keptFor: 'Until you take yourself off the ranking, or delete your account.',
   },
   {
+    what: 'Friends and gifts, only if you use them: a friend code for your account, the name your friends see you by (your cultivator’s), who your friends are, and the gifts you send and receive (only their kind and a letter chosen from a fixed list; nothing you type)',
+    where: 'Supabase. Only you and your friends can see these, and only through the game.',
+    why: 'So you can add friends and send each other gifts.',
+    basis: 'Necessary to provide a feature you chose to use (contract).',
+    keptFor: 'Until you remove the friend, or delete your account.',
+  },
+  {
     what: 'Sound, music and motion preferences',
     where: 'Your browser only. These never leave your device.',
     why: 'To remember how you like the game to behave.',
@@ -78,7 +85,7 @@ export const DATA_WE_STORE = [
 
 /** Third parties that can see data, and what they do. Keep this list honest and short. */
 export const SUBPROCESSORS = [
-  { name: 'Supabase', role: 'Accounts, cloud saves, the Heavenly Ranking and the anonymous play statistics', link: 'https://supabase.com/privacy' },
+  { name: 'Supabase', role: 'Accounts, cloud saves, the Heavenly Ranking, friends and gifts, and the anonymous play statistics', link: 'https://supabase.com/privacy' },
   { name: 'Cloudflare', role: 'Serves the website files', link: 'https://www.cloudflare.com/privacypolicy/' },
 ] as const;
 

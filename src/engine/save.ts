@@ -94,6 +94,11 @@ const migrations: Record<number, Migration> = {
     raw.online ??= { ranked: false, duels: {} };
     return raw;
   },
+  74: (raw) => {
+    // Gifts from friends (roadmap stage 9, second release).
+    if (raw.online) raw.online.gifts ??= { day: '', opened: 0 };
+    return raw;
+  },
   // 68 -> 69: the story can be put aside for later.
   68: (raw) => {
     if (raw.story) raw.story.aside ??= false;

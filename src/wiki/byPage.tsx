@@ -30,6 +30,7 @@ import { SECRET_REALMS } from '../data/secretRealms';
 import { FESTIVALS } from '../data/festivals';
 import { RACES } from '../data/races';
 import { BOARDS } from '../data/heavenlyRanking';
+import { GIFTS_OPENED_PER_DAY } from '../data/gifts';
 import { BELOW_OPENS } from '../data/worldBelow';
 import { CHILD_BOND_LEVEL, CHILD_MONTHS, CULTIVATE_AGE, GROWN_AGE, MAX_CHILDREN } from '../data/clan';
 import { MISSION_REROLL_COST, MISSION_SLOTS, SECT_INHERITANCE_CONTRIBUTION, SECT_INHERITANCE_RANK, SECT_RANKS, SECTS } from '../data/sects';
@@ -1025,6 +1026,12 @@ export function WorldGuide() {
           everyone who chose to be on it, by their cultivator&rsquo;s name and never their email. Join it from its tab with a cloud
           save (it is not in the itch.io version), and challenge anyone on it, once a day each: the duel is fought by the build each of
           you last published. Nothing changes hands; it is for the standing. You can take yourself off it at any time.
+        </p>
+        <p>
+          <strong>Friends.</strong> On the Friends tab is your friend code: give it to another player, or enter theirs, and once
+          they accept you are friends. You can send each friend one gift a day: a red envelope, healing pills, a feast, beast feed
+          or a letter. What is inside is chosen for whoever opens it, by their own realm, and you can open up to{' '}
+          {GIFTS_OPENED_PER_DAY} a day.
         </p>
       </PageSection>
 

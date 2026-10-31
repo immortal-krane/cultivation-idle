@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 74;
+export const SAVE_VERSION = 75;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -1228,9 +1228,10 @@ export interface GameState {
   clan: ClanState;
   /**
    * Playing with others (systems/heavenlyRanking.ts): whether this cultivator has chosen to be on
-   * the Heavenly Ranking, and the real date each other cultivator was last fought.
+   * the Heavenly Ranking, the real date each other cultivator was last fought, and the gifts from
+   * friends opened today (systems/gifts.ts).
    */
-  online: { ranked: boolean; duels: Record<string, string> };
+  online: { ranked: boolean; duels: Record<string, string>; gifts: { day: string; opened: number } };
   festivals: {
     seen: string[];
     kept: string[];
@@ -1443,7 +1444,7 @@ export function createInitialState(seed: number, now: number): GameState {
     curseMonth: -1,
     festivals: { seen: [], kept: [], rite: {}, riddles: { day: -1, done: 0, seen: [] }, keepsakes: [] },
     clan: newClan(),
-    online: { ranked: false, duels: {} },
+    online: { ranked: false, duels: {}, gifts: { day: '', opened: 0 } },
     talismanBelt: [null, null, null],
     techniqueMastery: {},
     dungeonRecords: {},

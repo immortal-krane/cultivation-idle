@@ -92,6 +92,8 @@ import { faceCaster, offerCores, tickCurse } from './systems/curse';
 import { answerRiddle, keepRite, rowRace, tickFestivals } from './systems/festivals';
 import { belowBlocker } from './systems/worldBelow';
 import { challengeCultivator, setRanked, type RankingEntry } from './systems/heavenlyRanking';
+import { giftSent, receiveGift } from './systems/gifts';
+import type { GiftKind } from '../data/gifts';
 import { contestTown, decideOnChild, foundClan, moveSeat, nameChild, sendCaravan, setChildDuty, spendTimeWithChild, teachChild, tickClan } from './systems/clan';
 import type { CaravanSize, ChildDuty } from '../data/clan';
 import { sendToGathering, type GatheringResult } from './systems/discipleGathering';
@@ -2005,6 +2007,20 @@ export class Game implements GameContext {
   /** Duel another player's cultivator by the build they published. */
   challengeCultivator(e: RankingEntry, me: { userId: string; slot: number } | null): ReturnType<typeof challengeCultivator> {
     return this.did(challengeCultivator(this, e, me, Date.now()));
+  }
+
+  /** A gift from a friend, opened on the server: what it holds, by your realm (systems/gifts.ts). */
+  receiveGift(kind: GiftKind, line: number, from: string): string {
+    const said = receiveGift(this, kind, line, from, Date.now());
+    this.commit();
+    this.save();
+    return said;
+  }
+
+  /** A gift sent to a friend, for the count. */
+  giftSent(): void {
+    giftSent(this);
+    this.commit();
   }
 
   // Your family and clan (systems/clan.ts)

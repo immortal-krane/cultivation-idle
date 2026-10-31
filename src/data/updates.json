@@ -1,6 +1,29 @@
 [
   {
     "date": "2026-10-30",
+    "title": "The Heavenly Ranking",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Martial Stage",
+        "items": [
+          "The Heavenly Ranking: real players on shared boards for realm, combat power, beasts slain, achievements and wealth, with your own place on each.",
+          "Nobody is on it until they choose to be, shown by their cultivator's name and never their email. Take yourself off any time.",
+          "Challenge anyone on the ranking once a day, fought by the build they last published. A win counts toward the new achievement Known Under Heaven.",
+          "Joining needs a cloud save on ascendantdao.com. The itch.io version has no accounts, so it is not there."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "A natal treasure tempered to Dao Ancestor no longer offers to temper it to Body Tempering."
+        ]
+      }
+    ],
+    "next": "Friends and gifts."
+  },
+  {
+    "date": "2026-10-30",
     "title": "Festivals, Clans and the World Below",
     "intro": "",
     "sections": [
@@ -1024,32 +1047,5 @@
       }
     ],
     "next": "The World."
-  },
-  {
-    "date": "2026-10-16",
-    "title": "Opportunities and Treasures, All the Way Up",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Opportunities",
-        "items": [
-          "21 new encounters from Nascent Soul to Dao Ancestor, so every realm has its own: a night market of souls, a flying palace's wreck, a summons from the Heavenly Court, an Immortal Emperor's hunt, and more.",
-          "The encounters written for your realm now come most often. Early ones still turn up, just less.",
-          "Encounters that come back: some choices are remembered, and the people in them return a day or more later with a second part. Save the dying senior and he returns; take his inheritance and his killers come for you.",
-          "New Record tab: every encounter you've met and what you chose."
-        ]
-      },
-      {
-        "heading": "Treasures",
-        "items": [
-          "The Immortal Ranking: 16 new treasures from Void Refinement to Dao Ancestor. Its top two can only be reached by devouring.",
-          "Old treasures keep their worth: flat bonuses like Qi shield and evasion now grow with your realm.",
-          "Subduing a treasure is a real attempt again at high realms.",
-          "A 7th attunement slot at Earth Immortal and an 8th at Golden Immortal. Spiritual sense can now add slots past 6.",
-          "Treasure leads: a rumour points to a treasure in a region. Hunt there and you'll find it. Some encounters give leads, or buy a rumour on the Treasures page."
-        ]
-      }
-    ],
-    "next": "Combat and Techniques."
   }
 ]

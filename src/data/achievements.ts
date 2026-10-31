@@ -200,6 +200,7 @@ const LIST: AchievementDef[] = [
   statA('boatRace', 'First Across the River', '🐉', 'fortune', 2, 'Win the Dragon Boat race.', 'boatRacesWon', 1),
   // The Heavenly Ranking (data/heavenlyRanking.ts)
   statA('knownUnderHeaven', 'Known Under Heaven', '☯️', 'combat', 4, 'Win 10 duels against other players on the Heavenly Ranking.', 'playerDuelsWon', 10),
+  statA('openHanded', 'Open-Handed', '🎁', 'fortune', 3, 'Send 30 gifts to friends.', 'giftsSent', 30),
   // Your clan (data/clan.ts)
   statA('firstChild', 'A Child of Your Own', '👶', 'abode', 3, 'Raise a child with your Dao companion.', 'childrenBorn', 1),
   statA('townTaken', 'Banners Over the Gate', '🏯', 'sect', 5, 'Take a town from a sect for your clan.', 'townsTaken', 1),

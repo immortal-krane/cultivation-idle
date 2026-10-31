@@ -114,6 +114,6 @@ describe('the save', () => {
     const old = JSON.parse(serialize(g.state));
     delete old.online;
     old.version = 73;
-    expect(deserialize(JSON.stringify(old)).online).toEqual({ ranked: false, duels: {} });
+    expect(deserialize(JSON.stringify(old)).online).toMatchObject({ ranked: false, duels: {} });
   });
 });
