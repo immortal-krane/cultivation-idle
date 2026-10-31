@@ -1,6 +1,25 @@
 [
   {
     "date": "2026-10-30",
+    "title": "Friends and Gifts",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Martial Stage",
+        "items": [
+          "A Friends tab beside the Heavenly Ranking. Share your friend code or enter someone else's, then accept or decline their request.",
+          "Send each friend one gift a day: a red envelope, healing pills, a feast, beast feed, or a letter with a few kind words and a little luck.",
+          "What a gift holds is chosen for whoever opens it, by their own realm, so every gift is worth opening.",
+          "Open up to ten gifts a day; the rest wait for tomorrow.",
+          "A new achievement, Open-Handed, for sending 30 gifts.",
+          "Friends need a cloud save on ascendantdao.com. The itch.io version has no accounts, so it is not there."
+        ]
+      }
+    ],
+    "next": "Beyond Dao Ancestor."
+  },
+  {
+    "date": "2026-10-30",
     "title": "The Heavenly Ranking",
     "intro": "",
     "sections": [
@@ -999,49 +1018,6 @@
           "Qi regen on the Character page now reads as qi a second, not a number of seconds.",
           "Marsh Toad Venom finally has a use: it makes the Marsh Venom Needle Talisman.",
           "The My Sect page no longer breaks for some older saves.",
-          "All saves carry over with everything kept."
-        ]
-      }
-    ],
-    "next": "The World."
-  },
-  {
-    "date": "2026-10-16",
-    "title": "Supreme Arts, the Nine Sages and a New Grade Ladder",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Techniques",
-        "items": [
-          "One grade ladder for every technique and manual: Mortal, Spiritual, Earth, Heaven, King, Emperor, Saint, Immortal, Divine, Primordial, Chaos, Transcendent. Yellow is now Mortal and Profound is now Spiritual.",
-          "119 new hand-written arts across all 11 paths, from Mortal to Primordial grade, each a little stronger than your path's own art of its rank. Their scrolls drop from the bosses of their realm, and up to Heaven grade the Scripture Pavilion teaches them too.",
-          "12 new cultivation methods, from the Returning Breath Scripture to the Boundless Chaos Crucible."
-        ]
-      },
-      {
-        "heading": "Supreme Inheritance Arts and the Nine Sages",
-        "items": [
-          "30 Supreme Inheritance Arts and the 9 Sage Arts, each won through its own trial: beat the guardian, answer the question, pay the price.",
-          "Hold one in its own slot, on any path. It starts Fragile and opens stage by stage as you fight with it and your realm rises.",
-          "One Qi Becomes Three Pure Ones: copies of you fight beside you, from one fragile copy to three selves.",
-          "Others turn aside a killing blow, cast your techniques twice, raise a vast Dharma form, or seal each foe as it appears."
-        ]
-      },
-      {
-        "heading": "Combat",
-        "items": [
-          "Dao Domain: from Spirit Severing, a domain of your best Dao unfolds when a foe appears, making you stronger and the foe weaker.",
-          "8 new world bosses, from Taotie to the Lingering Will of Pangu, so there's one for every realm up to Dao Ancestor.",
-          "New Talismans tab: every talisman, what it does at your realm, what you hold, and what's working right now.",
-          "Shield talismans and guard arts now grow with your realm, so they're no longer useless late."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "An unfed Gu no longer repeats its \"gone dormant\" message every few minutes.",
-          "Big bonuses now read in short form (+285K instead of +285000).",
-          "Calmer pages: less text at Simple detail, cleaner bars, and no screen of empty treasure slots.",
           "All saves carry over with everything kept."
         ]
       }

@@ -5391,6 +5391,35 @@ Lady_Nix asked for a lower world and for more than one race. Save version 73 (`p
   Yin-Yang Koi with a heavenly root, the Moonlit Bai Ze with the divine. Four are mounts. The
   hall's trophy wall now holds forty, for the eight new bosses.
 
+## The realms past Dao Ancestor (2026-10-30)
+
+The owner's ladder: eighteen realms more, Dao Sovereign to Nameless One (src/data/realms.ts, BEYOND),
+and something of its own for every realm (the plan of uniques, agreed 2026-10-30). Save version 77.
+
+- **The realms**: their numbers carry on the immortal ladder's own steps from Dao Ancestor (qi to
+  break through ×13 a realm, rate ×12, vitality ×4, attack and accuracy ×3.5, defence and qi ×3.8,
+  lifespan +120 years, tribulation power ×3.4 with Dao Ancestor's 83 bolts). Each is `locked` until
+  its release; `LAST_OPEN_REALM` is the top of what is open (Dao Supreme now). Tests that walk the
+  whole ladder walk to it. They come after the story and tell none of it.
+- **Through the universe**: a breakthrough past Dao Ancestor asks for epochs of your universe
+  forged (data/universe.ts, `epochsToEnter`): one for Dao Sovereign and Dao Emperor, nine by the last.
+- **The first three's content**: four hunting grounds (the Hall of Ruled Daos, the Throne Steps, the
+  Emperor's Dao Court, the Summit Where Roads End; 28 creatures, each with a part of its own), a new
+  rare drop (the Dao Seal), two gear tiers (Sovereign at 19, Supreme at 20, with set bonuses), a
+  secret realm (Throne of Myriad Daos), two dungeons, an encounter for each realm, a master (the
+  Sovereign of the Empty Throne), and an achievement for reaching each. The technique ladder names
+  the arts past Dao Ancestor by realm and path, and its multipliers stop climbing at Dao Ancestor.
+- **Their own things** (src/engine/systems/beyond.ts, on the Dao page): the Dao Throne at Dao
+  Sovereign (three mastered Daos give twice, reseated once a day); suppression at Dao Emperor (1% off
+  every enemy blow per mastered Dao, to 25%, in combat, the hunt and every duel, and in the matchup
+  numbers); the Supreme Dao at Dao Supreme (one mastered Dao nine levels past the last, 2 + 2 × level
+  Dao Seals each).
+- **The database**: migration 007 widens both realm checks to 36 realms and makes power and wealth
+  numeric, since past realm 21 they outgrow a bigint; the power ceiling is now three figures and a
+  power of ten, written by `ceilingLiteral`, and a test checks the migration agrees.
+- **Still to come**: the uniques of Void Refinement to Immortal Venerate, and the realms from
+  Heavenly Transcendent up, three at a time.
+
 ## Deploying Ascendant Dao (web + phone)
 
 

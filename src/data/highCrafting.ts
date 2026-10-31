@@ -63,6 +63,9 @@ export const HIGH_TIERS: HighTier[] = [
   { realm: 13, level: 78, epithet: 'Dao-Marked', rare: 'void_iron', core: 'beast_core_6', rareQty: 5, coreQty: 3, secs: 32 },
   { realm: 15, level: 86, epithet: 'Ageless', rare: 'dao_fragment', core: 'beast_core_7', rareQty: 4, coreQty: 3, secs: 38 },
   { realm: 17, level: 94, epithet: 'Origin', rare: 'dao_fragment', core: 'beast_core_8', rareQty: 8, coreQty: 4, secs: 45 },
+  // Past Dao Ancestor (data/realms.ts, BEYOND), on the Dao Seals its creatures leave.
+  { realm: 19, level: 95, epithet: 'Sovereign', rare: 'dao_seal', core: 'beast_core_8', rareQty: 5, coreQty: 5, secs: 52 },
+  { realm: 20, level: 95, epithet: 'Supreme', rare: 'dao_seal', core: 'dao_fragment', rareQty: 8, coreQty: 4, secs: 60 },
 ];
 
 /** One weapon per type per tier, so no path is left holding a mortal blade. */
@@ -182,7 +185,8 @@ function pillFor(tier: HighTier): ItemDef {
     // `isBreakthroughOnly` is what keeps it out of the ordinary consume path.
     pill: {
       toxicity: 20 + step * 3,
-      breakthroughBonus: 0.12 + step * 0.025,
+      // Climbing a little each tier, to the most any pill gives: past Dao Ancestor they stop at it.
+      breakthroughBonus: Math.min(0.32, 0.12 + step * 0.025),
     },
   };
 }

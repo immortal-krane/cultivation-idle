@@ -66,7 +66,9 @@ export function matchupPower(a: DuelStats, b: DuelStats): { mine: number; theirs
       elementMultiplier(x.element, y.element) *
       masteryMultiplier(x, y, x.element) *
       realmSuppression(x.realm, y.realm) *
-      2 * hitChance(x.accuracy, y.evasion);
+      2 * hitChance(x.accuracy, y.evasion) *
+      // A Dao Emperor's suppression takes its share off whatever strikes them (systems/beyond.ts).
+      (1 - (y.presses ?? 0));
     const toughness = x.maxHp / (1 - damageReduction(x.defense[y.damageType], x.realm));
     return Math.round(Math.sqrt(offence * toughness));
   };

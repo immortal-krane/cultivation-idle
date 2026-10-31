@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DECOR_BY_ITEM } from '../data/abodeRooms';
 import { FESTIVAL_DATES, FESTIVAL_FOOD_IDS, FESTIVALS, RACE_STROKES, RIDDLES, RIDDLES_PER_DAY, type FestivalId } from '../data/festivals';
-import { REALMS } from '../data/realms';
+import { LAST_OPEN_REALM } from '../data/realms';
 import { FESTIVAL_GUARDIANS, FESTIVAL_REALMS, SECRET_REALMS } from '../data/secretRealms';
 import { restaurantMenu, SETTLEMENTS } from '../data/settlements';
 import { wagerFor } from '../data/stele';
@@ -89,7 +89,7 @@ describe('the calendar', () => {
 describe('the festival’s realm', () => {
   it('has a realm for every festival at every realm of cultivation, one each', () => {
     for (const f of FESTIVALS) {
-      for (let r = 0; r < REALMS.length; r++) {
+      for (let r = 0; r <= LAST_OPEN_REALM; r++) {
         const fits = FESTIVAL_REALMS.filter((d) => d.festival === f.id && r >= d.minRealm && r <= d.maxRealm);
         expect(fits, `${f.id} at realm ${r}`).toHaveLength(1);
         expect(FESTIVAL_GUARDIANS[fits[0].guardian], fits[0].guardian).toBeTruthy();

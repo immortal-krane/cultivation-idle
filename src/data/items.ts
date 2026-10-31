@@ -65,6 +65,7 @@ const list: ItemDef[] = [
   { id: 'immortal_jade', name: 'Immortal Jade', category: 'material', icon: '🟢', sellPrice: 40_000, description: 'Jade that formed above the mortal world, where the qi is thick enough to set.' },
   { id: 'void_iron', name: 'Void Iron', category: 'material', icon: '⬛', sellPrice: 200_000, description: 'Cold metal from the gap between worlds. It weighs nothing and cannot be bent.' },
   { id: 'dao_fragment', name: 'Dao Fragment', category: 'material', icon: '🔆', sellPrice: 900_000, description: 'A piece of somebody else’s understanding, left behind when they ascended past needing it.' },
+  { id: 'dao_seal', name: 'Dao Seal', category: 'material', icon: '🀄', sellPrice: 3_600_000, description: 'The mark a ruled Dao leaves when it kneels. Past Dao Ancestor, it is what gear is forged from.' },
   { id: 'ember_scale', name: 'Ember Scorpion Scale', category: 'material', icon: '🦂', sellPrice: 60, description: 'Hot enough to light paper.' },
   { id: 'frost_wolf_fang', name: 'Frost Wolf Fang', category: 'material', icon: '🐺', sellPrice: 95, description: 'Rimed with ice that never melts.' },
   { id: 'thunder_eagle_feather', name: 'Thunder Eagle Feather', category: 'material', icon: '🪶', sellPrice: 180, description: 'Sparks leap between its barbs.' },

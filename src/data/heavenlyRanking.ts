@@ -36,5 +36,16 @@ export const POWER_CEILING_MULT = 1000;
 
 export function powerCeiling(realm: number): number {
   const st = REALMS[Math.max(0, Math.min(REALMS.length - 1, realm))].stats;
-  return Math.round(Math.sqrt((st.attack / 2.4) * st.hp) * POWER_CEILING_MULT);
+  const v = Math.sqrt((st.attack / 2.4) * st.hp) * POWER_CEILING_MULT;
+  // Three significant figures, so the migration can write the same number the game works out:
+  // past Dao Ancestor they run beyond what a whole number holds exactly.
+  const mag = Math.pow(10, Math.floor(Math.log10(v)) - 2);
+  return Math.round(v / mag) * mag;
+}
+
+/** The ceiling as the migration writes it: three figures and a power of ten, "1.23e21". */
+export function ceilingLiteral(realm: number): string {
+  const v = powerCeiling(realm);
+  const e = Math.floor(Math.log10(v));
+  return `${(v / Math.pow(10, e)).toFixed(2)}e${e}`;
 }

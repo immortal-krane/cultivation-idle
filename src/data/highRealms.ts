@@ -299,6 +299,71 @@ const REGIONS_HIGH: HighRegion[] = [
       { name: 'The Unspoken', icon: '❔', element: null, damageType: 'soul', boss: true, bulk: 2, bite: 1.6, description: 'It has a name. Saying it is what ends you, not the fighting.' },
     ],
   },
+  // ── Past Dao Ancestor (data/realms.ts, BEYOND): the realms open so far ──────────────────────────
+  {
+    id: 'hallOfRuledDaos',
+    name: 'The Hall of Ruled Daos',
+    realms: [18, 18],
+    qiDensity: 9.6,
+    description: 'Every Dao there is kneels here in its own alcove, waiting for a sovereign. Some of them have stopped waiting politely.',
+    denizens: [
+      { name: 'Kneeling Dao of Fire', icon: '🔥', element: 'fire', damageType: 'qi', bite: 1.3, description: 'It knelt for so long that it forgot it was fire, and is remembering now.' },
+      { name: 'Unruled Wind', icon: '🌬️', element: 'wood', damageType: 'qi', bulk: 0.8, bite: 1.2, description: 'A Dao that never knelt to anyone, and does not mean to start.' },
+      { name: 'Alcove Warden', icon: '🛡️', element: 'metal', damageType: 'physical', bulk: 1.4, description: 'It keeps each Dao in its place, and you are not in yours.' },
+      { name: 'Petitioning Dao', icon: '📜', element: 'water', damageType: 'soul', description: 'It has a request for the sovereign. It is prepared to make it by force.' },
+      { name: 'Crownless Pretender', icon: '👤', element: null, damageType: 'soul', bulk: 1.1, description: 'Somebody sat down on a throne here before you. The throne did not agree.' },
+      { name: 'The First Kneeling', icon: '🙇', element: 'earth', damageType: 'physical', boss: true, bulk: 1.4, description: 'The oldest Dao in the hall, which knelt first and will stand up last.' },
+    ],
+  },
+  {
+    id: 'throneSteps',
+    name: 'The Throne Steps',
+    realms: [18, 19],
+    qiDensity: 10.2,
+    description: 'A stair of thrones, each a step on the way up to the next. Every one of them is occupied by something that would like it to stay that way.',
+    denizens: [
+      { name: 'Step-Throne Sitter', icon: '🪑', element: 'earth', damageType: 'physical', bulk: 1.3, description: 'It has held this one step for an age and means to hold it for another.' },
+      { name: 'Banner of Many Daos', icon: '🚩', element: 'wood', damageType: 'qi', bulk: 0.8, description: 'A standard woven of a dozen Daos, carried by nothing at all.' },
+      { name: 'Herald of the Stair', icon: '📯', element: 'metal', damageType: 'soul', bite: 1.2, description: 'It announces whoever climbs. It has not decided yet what to call you.' },
+      { name: 'Dethroned Sovereign', icon: '🥀', element: 'water', damageType: 'qi', description: 'Pushed off a step long ago, and still climbing back.' },
+      { name: 'Stair Lion', icon: '🦁', element: 'metal', damageType: 'physical', bulk: 1.2, bite: 1.1, description: 'Carved to guard the stair, and long since too proud to stay carved.' },
+      { name: 'Edict Wraith', icon: '📃', element: null, damageType: 'soul', bulk: 0.7, bite: 1.3, description: 'An order nobody was left to carry out, carrying itself out.' },
+      { name: 'Court Dragon of the Steps', icon: '🐉', element: 'fire', damageType: 'qi', bulk: 1.1, description: 'It coils round three thrones at once, and sits on none of them.' },
+      { name: 'The Sovereign of the Middle Step', icon: '👑', element: null, damageType: 'qi', boss: true, bulk: 1.3, bite: 1.1, description: 'Halfway up, and the one that decides who goes further.' },
+    ],
+  },
+  {
+    id: 'emperorsDaoCourt',
+    name: 'The Emperor’s Dao Court',
+    realms: [19, 20],
+    qiDensity: 10.8,
+    description: 'A court where the Daos of whole worlds come to be judged, and are sometimes reshaped before they are sent home.',
+    denizens: [
+      { name: 'World-Dao Supplicant', icon: '🌍', element: 'earth', damageType: 'physical', bulk: 1.4, description: 'The Dao of one whole world, here to ask a favour, and in a mood.' },
+      { name: 'Suppressing Seal', icon: '🔏', element: 'metal', damageType: 'soul', bite: 1.2, description: 'A seal that presses a Dao flat. It is not particular about whose.' },
+      { name: 'Court Reshaper', icon: '🛠️', element: 'fire', damageType: 'qi', description: 'It reshapes Daos that have grown wrong. It has an opinion about yours.' },
+      { name: 'Exiled Dao', icon: '🌫️', element: 'water', damageType: 'qi', bulk: 0.8, bite: 1.3, description: 'Sent away from its world for something it will not talk about.' },
+      { name: 'Imperial Executioner of Laws', icon: '🪓', element: 'metal', damageType: 'physical', bite: 1.3, description: 'Laws that broke the rules end here, and so might you.' },
+      { name: 'Jade-Robed Censor', icon: '🧾', element: 'wood', damageType: 'soul', description: 'It keeps the record of every Dao ever reshaped, and adds you to it.' },
+      { name: 'Throne-Bound Qilin', icon: '🦄', element: 'earth', damageType: 'qi', bulk: 1.2, description: 'It sits at the foot of the Emperor’s seat and judges by smell.' },
+      { name: 'The Emperor of a Hundred Worlds', icon: '🏯', element: null, damageType: 'soul', boss: true, bulk: 1.4, bite: 1.2, description: 'Not the only Dao Emperor, but the one who holds this court, and holds it hard.' },
+    ],
+  },
+  {
+    id: 'summitWhereRoadsEnd',
+    name: 'The Summit Where Roads End',
+    realms: [20, 20],
+    qiDensity: 11.4,
+    description: 'Every road the Dao has comes up here and stops. What waits at the end of each one has had a long time to think about who would come.',
+    denizens: [
+      { name: 'Road’s-End Guardian', icon: '🗿', element: 'earth', damageType: 'physical', bulk: 1.5, description: 'It stands where one road stops, and does not let anyone pretend otherwise.' },
+      { name: 'Last Milestone', icon: '🪨', element: 'metal', damageType: 'qi', bulk: 1.2, description: 'The final stone on a road, still counting distances to nowhere.' },
+      { name: 'Pinnacle Wind', icon: '🌪️', element: 'wood', damageType: 'qi', bulk: 0.8, bite: 1.3, description: 'The wind at the very top of everything, with nothing above it to slow it.' },
+      { name: 'Echo of Every Master', icon: '🔊', element: null, damageType: 'soul', bite: 1.2, description: 'Every master who taught the road you came by, speaking at once.' },
+      { name: 'Summit Phoenix', icon: '🐦‍🔥', element: 'fire', damageType: 'qi', description: 'It nests on the very top and rises again whenever it falls off.' },
+      { name: 'The Supreme at the Summit', icon: '⛰️', element: null, damageType: 'qi', boss: true, bulk: 1.5, bite: 1.2, description: 'The pinnacle of every Dao, standing where the roads stop and asking whether you mean to go further.' },
+    ],
+  },
 ];
 
 export const slug = (name: string) =>
@@ -332,7 +397,8 @@ function lootFor(id: string, realm: number, boss: boolean) {
     : realm >= 9 ? 'beast_core_5'
     : 'beast_core_4';
   const rare =
-    realm >= 14 ? 'dao_fragment'
+    realm >= 18 ? 'dao_seal'
+    : realm >= 14 ? 'dao_fragment'
     : realm >= 11 ? 'void_iron'
     : realm >= 9 ? 'immortal_jade'
     : realm >= 7 ? 'ascendant_marrow'

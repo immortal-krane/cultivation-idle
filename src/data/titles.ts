@@ -83,7 +83,7 @@ const TITLE_KEY: Record<string, ModifierKey> = {
   opportunities50: 'opportunityChancePct', righteous: 'heartDemonResist', demonic: 'attackPct',
   wayfarer: 'gatherYieldPct', everyRoad: 'gatherYieldPct', nothingHidden: 'lootChancePct',
   samsara: 'cultivationPct', codex250: 'insightPct', achievements60: 'luckFlat',
-  everyFestival: 'luckFlat', clanOfTheAge: 'luckFlat', townTaken: 'attackPct',
+  everyFestival: 'luckFlat', clanOfTheAge: 'luckFlat', townTaken: 'attackPct', universeWhole: 'cultivationPct',
 };
 
 /** Its size by rarity: a share for most, a few points of luck for luck. */

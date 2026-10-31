@@ -159,6 +159,42 @@ export const MONSTER_PARTS: Record<string, MonsterPart> = {
   hollowOfAGod: part('God-Shaped Absence', '🕳️', 'You can hold it. There is nothing there, and it is very heavy.'),
   ninthHeavenSFloor: part('Floor-Tile of Heaven', '🧱', 'The underside of everything above, prised loose.'),
   theUnspoken: part('Letter of the Unspoken Name', '❔', 'One letter of it. Do not read it aloud.'),
+
+  // ── The Hall of Ruled Daos ──────────────────────────────────────────
+  kneelingDaoOfFire: part('Ember of a Kneeling Dao', '🔥', 'It still burns, a little ashamed of how long it knelt.'),
+  unruledWind: part('Unruled Gust', '🌬️', 'Bottled with difficulty. It has not accepted the bottle.'),
+  alcoveWarden: part('Warden’s Alcove Key', '🗝️', 'It opens the place a Dao is kept, and that is all it opens.'),
+  petitioningDao: part('Petition to the Sovereign', '📜', 'A request to the sovereign, still sealed, still hopeful.'),
+  crownlessPretender: part('Pretender’s Circlet', '⭕', 'A crown with no jewel, for someone the throne would not have.'),
+  theFirstKneeling: part('First Knee-Stone', '🪨', 'Worn into the shape of a knee by the first Dao ever to kneel.'),
+
+  // ── The Throne Steps ────────────────────────────────────────────────
+  stepThroneSitter: part('Step-Throne Cushion', '🟥', 'Flattened by an age of somebody refusing to get up.'),
+  bannerOfManyDaos: part('Many-Dao Thread', '🧵', 'One thread from the banner, and a dozen Daos still tangled in it.'),
+  heraldOfTheStair: part('Stair Herald’s Horn', '📯', 'It knows the name of everyone who ever climbed. Not yours yet.'),
+  dethronedSovereign: part('Fallen Sovereign’s Seal', '🔏', 'It still stamps, though nothing it stamps is obeyed.'),
+  stairLion: part('Stair Lion’s Mane', '🦁', 'Stone hair, and somehow still proud of itself.'),
+  edictWraith: part('Self-Carrying Edict', '📃', 'An order that will carry itself out if you let it go.'),
+  courtDragonOfTheSteps: part('Three-Throne Scale', '🐉', 'Warm from three thrones at once.'),
+  theSovereignOfTheMiddleStep: part('Middle Step Crown', '👑', 'The crown of whoever decides who goes further.'),
+
+  // ── The Emperor’s Dao Court ─────────────────────────────────────────
+  worldDaoSupplicant: part('A World’s Plea', '🌍', 'The weight of a whole world asking for something.'),
+  suppressingSeal: part('Suppression Stamp', '🔏', 'Press it on anything and it feels a little flatter.'),
+  courtReshaper: part('Reshaper’s Chisel', '🛠️', 'It cuts Daos, not stone, and it is never quite clean.'),
+  exiledDao: part('Exile’s Mist', '🌫️', 'It drifts toward a world it may not return to.'),
+  imperialExecutionerOfLaws: part('Law-Breaker’s Axe Head', '🪓', 'Notched by every law it has ever ended.'),
+  jadeRobedCensor: part('Censor’s Ledger Page', '🧾', 'A record of reshaped Daos, with a space left at the bottom.'),
+  throneBoundQilin: part('Judging Qilin’s Horn', '🦄', 'It still knows what you are by the smell of you.'),
+  theEmperorOfAHundredWorlds: part('Hundred-World Seal', '🏯', 'A hundred worlds’ Daos answer to whoever holds it.'),
+
+  // ── The Summit Where Roads End ──────────────────────────────────────
+  roadSEndGuardian: part('End-of-Road Stone', '🗿', 'Proof that a road stops, which nobody believes until they hold it.'),
+  lastMilestone: part('Final Milestone Mark', '🪨', 'It reads zero, and has for a very long time.'),
+  pinnacleWind: part('Wind From the Top', '🌪️', 'Nothing has ever been above it, and it shows.'),
+  echoOfEveryMaster: part('Every Master’s Word', '🔊', 'All of them, at once, saying the same thing for once.'),
+  summitPhoenix: part('Summit Phoenix Plume', '🪶', 'It burns down and grows back while you hold it.'),
+  theSupremeAtTheSummit: part('Summit Crown of Every Dao', '⛰️', 'Every road’s end, worn on one head.'),
 };
 
 /** The item a monster's part is, when it has one. */

@@ -1,4 +1,5 @@
 import type { GameState } from '../engine/state';
+import { REALMS } from '../data/realms';
 import { getSettings } from './settings';
 import { supabase } from './supabase';
 
@@ -23,7 +24,7 @@ export interface StatsRow {
 /** The row this cultivator would send. Pure, so it can be tested. */
 export function statsRow(state: GameState): StatsRow {
   return {
-    realm: Math.max(0, Math.min(17, state.player.realm)),
+    realm: Math.max(0, Math.min(REALMS.length - 1, state.player.realm)),
     life: state.legacy.lives + 1,
     hours: Math.round((state.playSec / 3600) * 10) / 10,
   };

@@ -93,6 +93,8 @@ import { answerRiddle, keepRite, rowRace, tickFestivals } from './systems/festiv
 import { belowBlocker } from './systems/worldBelow';
 import { challengeCultivator, setRanked, type RankingEntry } from './systems/heavenlyRanking';
 import { giftSent, receiveGift } from './systems/gifts';
+import { beginEpoch, chooseShape, tickUniverse } from './systems/universe';
+import { chooseSupreme, raiseSupreme, seatThrone } from './systems/beyond';
 import type { GiftKind } from '../data/gifts';
 import { contestTown, decideOnChild, foundClan, moveSeat, nameChild, sendCaravan, setChildDuty, spendTimeWithChild, teachChild, tickClan } from './systems/clan';
 import type { CaravanSize, ChildDuty } from '../data/clan';
@@ -338,6 +340,7 @@ export class Game implements GameContext {
     tickFarming(this, dt);
     tickFormations(this, dt);
     tickBeasts(this, dt);
+    tickUniverse(this, dt);
     tickPuppets(this, dt);
     tickAbode(this);
     tickCompanions(this, dt);
@@ -2021,6 +2024,28 @@ export class Game implements GameContext {
   giftSent(): void {
     giftSent(this);
     this.commit();
+  }
+
+  // The realms past Dao Ancestor (systems/beyond.ts)
+  seatThrone(ids: DaoId[]): boolean {
+    return this.did(seatThrone(this, ids, Date.now()));
+  }
+
+  chooseSupremeDao(id: DaoId): boolean {
+    return this.did(chooseSupreme(this, id));
+  }
+
+  raiseSupremeDao(): boolean {
+    return this.did(raiseSupreme(this));
+  }
+
+  // Your universe (systems/universe.ts)
+  beginEpoch(): boolean {
+    return this.did(beginEpoch(this));
+  }
+
+  chooseUniverseShape(shapeId: string): boolean {
+    return this.did(chooseShape(this, shapeId));
   }
 
   // Your family and clan (systems/clan.ts)

@@ -4,7 +4,7 @@ import { MONSTERS, PATHS, REGIONS, STARTER_TECHNIQUES, TECHNIQUES, TECHNIQUE_LIS
 import { DUNGEONS } from './dungeons';
 import { ITEMS } from './items';
 import { MANUAL_LIST } from './manuals';
-import { REALMS } from './realms';
+import { LAST_OPEN_REALM, REALMS } from './realms';
 import { OPPORTUNITIES } from './opportunities';
 import { HALLS } from './ownSect';
 import { SECRET_REALMS } from './secretRealms';
@@ -89,7 +89,7 @@ describe('content reachability', () => {
   it('every rank has a secret realm it can enter', () => {
     // The realms stopped at Nascent Soul and their seals turn the stronger away, so a player who
     // missed them could never enter one again.
-    const missing = REALMS.map((r) => r.index).filter((rank) => !SECRET_REALMS.some((x) => x.minRealm <= rank && rank <= x.maxRealm));
+    const missing = REALMS.filter((r) => !r.locked).map((r) => r.index).filter((rank) => !SECRET_REALMS.some((x) => x.minRealm <= rank && rank <= x.maxRealm));
     expect(missing, 'ranks with no secret realm').toEqual([]);
   });
 
@@ -274,7 +274,7 @@ describe('dungeons', () => {
 
   it('reach the end of the game, with no more than two realms between one and the next', () => {
     const realms = [...new Set(DUNGEONS.map(bossRealm))].sort((a, b) => a - b);
-    expect(realms[realms.length - 1]).toBe(REALMS.length - 1);
+    expect(realms[realms.length - 1]).toBe(LAST_OPEN_REALM);
     for (let i = 1; i < realms.length; i++) expect(realms[i] - realms[i - 1], `gap after ${realms[i - 1]}`).toBeLessThanOrEqual(2);
   });
 

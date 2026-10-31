@@ -27,6 +27,7 @@ import { describeModifier, duration, pct } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
 import { UniqueDaoSection } from './UniqueDao';
+import { BeyondDaos } from '../BeyondDaos';
 
 export function DaoPage() {
   const game = useGame();
@@ -44,6 +45,9 @@ export function DaoPage() {
   return (
     <div>
       <PageHeader icon={<PageGlyph name="dao" size={32} />} title="Dao Comprehension" subtitle="Comprehend the laws of heaven and earth. Every level is a wall, some give way, others must be broken." />
+
+      {/* Past Dao Ancestor: the throne, suppression and the Supreme Dao (systems/beyond.ts). */}
+      <BeyondDaos />
 
       <section className="panel col mb-4">
         <div className="spread wrap">

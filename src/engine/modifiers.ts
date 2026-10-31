@@ -1,3 +1,4 @@
+import { beyondSources } from './systems/beyond';
 import { PATHS } from '../data/combat';
 import { MAJOR_ACUPOINTS, MINOR_BENEFITS } from '../data/cycles';
 import type { EquipSlot } from '../data/types';
@@ -17,6 +18,7 @@ import { titleBonus, titleName, wornTitleId } from '../data/titles';
 import { gearModifiers, isNatal } from './systems/natal';
 import { curseSources } from './systems/curse';
 import { clanSources } from './systems/clan';
+import { universeSources } from './systems/universe';
 import { raceOf } from '../data/races';
 import { sectModifierSource } from './systems/sect';
 import { ITEMS } from '../data/items';
@@ -93,6 +95,8 @@ export function collectSources(state: GameState): ModifierSource[] {
   // A curse from above (systems/curse.ts): what it takes.
   sources.push(...curseSources(state));
   sources.push(...clanSources(state));
+  sources.push(...universeSources(state));
+  sources.push(...beyondSources(state));
   const race = raceOf(state);
   if (race.modifiers.length) sources.push({ source: `Born ${race.name === 'Divine' ? 'divine' : `a ${race.name.toLowerCase()}`}`, modifiers: race.modifiers });
 

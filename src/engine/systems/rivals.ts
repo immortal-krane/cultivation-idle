@@ -1,3 +1,4 @@
+import { daoPress } from './beyond';
 import { PATHS } from '../../data/combat';
 import { MANUALS } from '../../data/manuals';
 import { geniusEdge } from '../../data/cast';
@@ -153,6 +154,8 @@ export interface DuelStats {
   /** Elements this fighter's root has mastered, and how strongly (data/roots.ts, giftShare). */
   mastered?: BaseElement[];
   mastery?: number;
+  /** A Dao Emperor's suppression (systems/beyond.ts): the share taken off the other side's blows. */
+  presses?: number;
 }
 
 export function rivalStats(state: GameState, rival: RivalDef): DuelStats {
@@ -212,6 +215,7 @@ export function playerDuelStats(g: GameContext): DuelStats {
     critChance: st.critChance,
     element: MANUALS[s.player.manual]?.element ?? null,
     damageType: PATHS[s.player.activePath].damageType,
+    presses: daoPress(s),
     mastered: masteredElements(s.player.root),
     mastery: giftShare(rootCount(s.player.root)),
   };
@@ -268,7 +272,7 @@ export function simulateDuel(rng: RngState, player: DuelStats, rival: DuelStats,
     }
     if (rt <= 0 && rhp > rFloor) {
       rt += rival.attackIntervalSec;
-      php -= strike(rng, rival, player, rivalForm);
+      php -= strike(rng, rival, player, rivalForm * (1 - (player.presses ?? 0)));
     }
   }
   const playerHpPct = Math.max(0, php / player.maxHp);

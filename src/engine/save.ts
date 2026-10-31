@@ -99,6 +99,16 @@ const migrations: Record<number, Migration> = {
     if (raw.online) raw.online.gifts ??= { day: '', opened: 0 };
     return raw;
   },
+  75: (raw) => {
+    // Your universe (roadmap stage 13), kept in the legacy so it outlives every life.
+    if (raw.legacy) raw.legacy.universe ??= { epoch: 0, shapes: [], begun: false, hours: 0 };
+    return raw;
+  },
+  76: (raw) => {
+    // The realms past Dao Ancestor, and what the first three of them have of their own.
+    raw.beyond ??= { throne: [], throneDay: '', supreme: null, supremeLevel: 0 };
+    return raw;
+  },
   // 68 -> 69: the story can be put aside for later.
   68: (raw) => {
     if (raw.story) raw.story.aside ??= false;

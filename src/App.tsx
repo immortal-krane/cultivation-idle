@@ -74,6 +74,7 @@ import { SoulPage } from './ui/pages/SoulPage';
 import { chapterWaiting, guidanceReady } from './engine/systems/lineage';
 import { LineagePage } from './ui/pages/LineagePage';
 import { ClanPage } from './ui/pages/ClanPage';
+import { UniversePage } from './ui/pages/UniversePage';
 import { GuPage } from './ui/pages/GuPage';
 import { isTravelling, travelDaysLeft } from './engine/systems/map';
 import { WorldPage } from './ui/pages/WorldPage';
@@ -100,6 +101,7 @@ export type Page =
   | { id: 'soul' }
   | { id: 'lineage' }
   | { id: 'clan' }
+  | { id: 'universe' }
   | { id: 'gu' }
   | { id: 'ownSect'; meet?: boolean }
   | { id: 'legacy' }
@@ -367,6 +369,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
           nav({ id: 'companions' }, <PageGlyph name="companions" />, 'Dao Companion', undefined, isDualCultivating(s)),
           nav({ id: 'lineage' }, <PageGlyph name="lineage" />, 'Master & Disciples', wants.lineage ? DOT : undefined),
           nav({ id: 'clan' }, <PageGlyph name="clan" />, 'Clan'),
+          nav({ id: 'universe' }, <PageGlyph name="universe" />, 'Universe'),
         ])}
 
         {group('Professions', SKILL_ORDER.map((id) =>
@@ -469,6 +472,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         {page.id === 'soul' && <SoulPage />}
         {page.id === 'lineage' && <LineagePage />}
         {page.id === 'clan' && <ClanPage />}
+        {page.id === 'universe' && <UniversePage />}
         {page.id === 'gu' && <GuPage />}
         {page.id === 'ownSect' && <OwnSectPage meet={!!page.meet} onMet={() => setPage({ id: 'ownSect' })} />}
         {page.id === 'legacy' && <LegacyPage />}

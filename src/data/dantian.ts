@@ -1,4 +1,4 @@
-import { CORE_GRADES, FOUNDATION_GRADES, REALMS, SOUL_STRENGTHS } from './realms';
+import { CORE_GRADES, DAO_ANCESTOR, FOUNDATION_GRADES, SOUL_STRENGTHS } from './realms';
 
 /**
  * What the cultivator's dantian looks like, realm by realm.
@@ -45,7 +45,7 @@ const STAGE_AT: [number, DantianStage][] = [
   [5, 'severed'],
   [6, 'unified'],
   [9, 'immortal'],
-  [REALMS.length - 1, 'ancestor'],
+  [DAO_ANCESTOR, 'ancestor'],
 ];
 
 export function dantianStage(realm: number): DantianStage {

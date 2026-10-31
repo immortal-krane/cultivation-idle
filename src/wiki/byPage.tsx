@@ -24,13 +24,15 @@ import { MASTER_ACK_FOR_TRIAL, MASTER_FAVOUR_FOR_TRIAL } from '../data/lineage';
 import { discipleCap, DISCIPLE_MAX_REALM, DUTIES, HALLS, hallCap, MAX_GROUNDS, MAX_HALL_LEVEL, REPUTATION_TIERS } from '../data/ownSect';
 import { BODY_SLOTS_MAX, FUSE_GRADE, PHYSIQUE_STAGE_NAMES, PHYSIQUE_TOP } from '../data/physiques';
 import { PHYSIQUE_RANKS, physiquesOfRank } from '../data/physiqueRanks';
-import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmTitle, SOUL_STRENGTHS } from '../data/realms';
+import { CORE_GRADES, DAO_ANCESTOR, FOUNDATION_GRADES, REALMS, realmTitle, SOUL_STRENGTHS } from '../data/realms';
 import { HEART_SETTLE_PER_DAY, SECLUSION_TERMS } from '../data/seclusion';
 import { SECRET_REALMS } from '../data/secretRealms';
 import { FESTIVALS } from '../data/festivals';
 import { RACES } from '../data/races';
 import { BOARDS } from '../data/heavenlyRanking';
 import { GIFTS_OPENED_PER_DAY } from '../data/gifts';
+import { EPOCHS, UNIVERSE_REALM } from '../data/universe';
+import { THRONE_SEATS } from '../engine/systems/beyond';
 import { BELOW_OPENS } from '../data/worldBelow';
 import { CHILD_BOND_LEVEL, CHILD_MONTHS, CULTIVATE_AGE, GROWN_AGE, MAX_CHILDREN } from '../data/clan';
 import { MISSION_REROLL_COST, MISSION_SLOTS, SECT_INHERITANCE_CONTRIBUTION, SECT_INHERITANCE_RANK, SECT_RANKS, SECTS } from '../data/sects';
@@ -307,6 +309,13 @@ export function CultivationGuide() {
         <p>
           When the Dao you contemplate fills to its bottleneck or clouds after a failed attempt, you return to meditation, or
           move on to a Dao you chose on the page.
+        </p>
+        <p>
+          <strong>Past Dao Ancestor.</strong> The ladder goes on, {REALMS.length - DAO_ANCESTOR - 1} realms more, from Dao Sovereign to
+          the Nameless One, and the road runs through the universe you forge (an epoch for the first, nine by the last). The first
+          three are open: a Dao Sovereign seats up to {THRONE_SEATS} mastered Daos on the Dao Throne, and each gives what it gives
+          twice; a Dao Emperor&rsquo;s mastered Daos press on every enemy, and their blows land softer; a Dao Supreme takes one
+          mastered Dao on past the last level, for Dao Seals, the rare drop of the realms past Dao Ancestor.
         </p>
       </PageSection>
 
@@ -1134,7 +1143,7 @@ export function LegacyGuide() {
   return (
     <>
       <p className="wiki-lede">What outlives a life: Dao Imprints and what they buy, the deeds the heavens remember, and everything you have seen.</p>
-      <Toc pages={toc(['legacy', 'achievements', 'codex'])} />
+      <Toc pages={toc(['legacy', 'universe', 'achievements', 'codex'])} />
 
       <PageSection page="legacy">
         <p>
@@ -1172,6 +1181,19 @@ export function LegacyGuide() {
             </tbody>
           </table>
         </Scroll>
+      </PageSection>
+
+      <PageSection page="universe" title="Your Universe">
+        <p>
+          Past {realmTitle(UNIVERSE_REALM)} there is nothing left to climb, so you make something: a universe of your own, in{' '}
+          {EPOCHS.length} epochs of genesis, from {EPOCHS[0].name} to {EPOCHS[EPOCHS.length - 1].name}. Each asks for levels in its
+          own Daos and for Dao Fragments to begin, then takes shape while you meditate or sit in seclusion, a few days at a time.
+          When it is whole you choose how it formed, from three shapes, each a different bonus.
+        </p>
+        <p>
+          The universe outlives you. Its epochs and their bonuses stay through every rebirth and apply from birth in every life
+          after; a new life that reaches {realmTitle(UNIVERSE_REALM)} again carries on with the next epoch.
+        </p>
       </PageSection>
 
       <PageSection page="achievements" title="Achievements and titles">

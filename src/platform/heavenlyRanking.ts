@@ -12,11 +12,24 @@ import { supabase } from './supabase';
 const TABLE = 'cultivators';
 const COLUMNS = 'user_id, slot, name, title, race, path, realm, stage, power, kills, achievements, wealth, lives, build, updated_at';
 
-/** Put this cultivator's standing on the ranking, or bring it up to date. */
+/**
+ * Put this cultivator's standing on the ranking, or bring it up to date. An update, then an insert
+ * if there was no row: an upsert would also write user_id and slot, which 005 does not let a player
+ * update, and the database refused every one.
+ */
 export async function publishStanding(userId: string, slot: number, game: Game): Promise<void> {
   if (!supabase) return;
-  const { error } = await supabase.from(TABLE).upsert({ user_id: userId, slot, ...rankingRow(game) });
-  if (error) throw error;
+  const row = rankingRow(game);
+  const update = () => supabase!.from(TABLE).update(row).eq('user_id', userId).eq('slot', slot).select('slot');
+  const updated = await update();
+  if (updated.error) throw updated.error;
+  if (updated.data.length) return;
+  const inserted = await supabase.from(TABLE).insert({ user_id: userId, slot, ...row });
+  // Another tab put the row there first: bring that one up to date instead.
+  if (inserted.error?.code === '23505') {
+    const again = await update();
+    if (again.error) throw again.error;
+  } else if (inserted.error) throw inserted.error;
 }
 
 /** Take this cultivator off the ranking. */

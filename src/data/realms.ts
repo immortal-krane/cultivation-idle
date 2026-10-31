@@ -292,6 +292,70 @@ export const REALMS: RealmDef[] = [
   },
 ];
 
+/**
+ * The realms beyond Dao Ancestor (the owner's ladder, 2026-10-30): eighteen more, climbed through
+ * the universe you forge there (data/universe.ts, epochsToEnter). They come after the story and
+ * tell none of it. Each is sealed (`locked`) until its release brings what it needs: its creatures,
+ * its gear and the thing only it has. Their numbers carry on the immortal ladder's own steps from
+ * Dao Ancestor rather than being written by hand, so none of them is a wall or a step down.
+ */
+const BEYOND: { id: string; name: string; flavor: string }[] = [
+  { id: 'daoSovereign', name: 'Dao Sovereign', flavor: 'You no longer study the Daos. You rule them, and they answer.' },
+  { id: 'daoEmperor', name: 'Dao Emperor', flavor: 'Whole worlds hold their Daos a little lower when you pass.' },
+  { id: 'daoSupreme', name: 'Dao Supreme', flavor: 'The top of every road the Dao has. From here the roads stop being roads.' },
+  { id: 'heavenlyTranscendent', name: 'Heavenly Transcendent', flavor: 'Heaven still speaks. You no longer have to listen.' },
+  { id: 'fateSevering', name: 'Fate Severing', flavor: 'The threads of fate and karma are cut, and you are not where they lead.' },
+  { id: 'eternalSovereign', name: 'Eternal Sovereign', flavor: 'Time goes past you the way a river goes past a stone.' },
+  { id: 'primordialMonarch', name: 'Primordial Monarch', flavor: 'You hold the forces that were here before heaven and earth.' },
+  { id: 'primordialEmperor', name: 'Primordial Emperor', flavor: 'Realms are made and unmade in your hands like clay.' },
+  { id: 'chaosSovereign', name: 'Chaos Sovereign', flavor: 'The chaos that universes come out of comes when you call it.' },
+  { id: 'chaosEmperor', name: 'Chaos Emperor', flavor: 'In the boundless chaos you set down laws, and they hold.' },
+  { id: 'chaosSupreme', name: 'Chaos Supreme', flavor: 'Even chaos has edges, and you have stepped past them.' },
+  { id: 'originLord', name: 'Origin Lord', flavor: 'You have found where everything begins, and it knows you.' },
+  { id: 'originSovereign', name: 'Origin Sovereign', flavor: 'The first principles of the world are yours to rewrite.' },
+  { id: 'originEmperor', name: 'Origin Emperor', flavor: 'Universes with laws of their own are made at your word.' },
+  { id: 'genesisSupreme', name: 'Genesis Supreme', flavor: 'Countless universes are made or erased on your authority.' },
+  { id: 'boundlessTranscendent', name: 'Boundless Transcendent', flavor: 'Space, time and cause are rooms you have walked out of.' },
+  { id: 'eternalOrigin', name: 'Eternal Origin', flavor: 'Existence can come out of you, as it once came out of the Origin.' },
+  { id: 'namelessOne', name: 'Nameless One', flavor: 'There is no word for what you are, and you do not need one.' },
+];
+
+/** The realms past Dao Ancestor that are open now; the rest stay sealed until their release. */
+export const BEYOND_OPEN = 3;
+
+{
+  const top = REALMS[REALMS.length - 1];
+  BEYOND.forEach((b, i) => {
+    const k = i + 1;
+    const step = (x: number, per: number) => Math.round(x * Math.pow(per, k));
+    REALMS.push({
+      id: b.id,
+      index: top.index + k,
+      name: b.name,
+      stageNames: FOUR,
+      stageBaseQi: step(top.stageBaseQi, 13),
+      baseRate: step(top.baseRate, 12),
+      breakthroughChance: Math.max(0.003, Math.round((top.breakthroughChance - 0.0001 * k) * 10000) / 10000),
+      lifespan: top.lifespan + 120 * k,
+      skillCap: 99,
+      stats: {
+        hp: step(top.stats.hp, 4),
+        attack: step(top.stats.attack, 3.5),
+        accuracy: step(top.stats.accuracy, 3.5),
+        evasion: step(top.stats.evasion, 3.5),
+        defense: step(top.stats.defense, 3.8),
+        maxQi: step(top.stats.maxQi, 3.8),
+      },
+      flavor: b.flavor,
+      // As many bolts as Dao Ancestor's, each harder: a longer storm took too long to sit through.
+      tribulation: { bolts: top.tribulation!.bolts, power: step(top.tribulation!.power, 3.4), heartDemon: true },
+      daoRequirement: 9,
+      immortal: true,
+      ...(i >= BEYOND_OPEN ? { locked: true } : {}),
+    });
+  });
+}
+
 // ── The pace of cultivation (docs/SPEC.md, "The pace of cultivation") ──────────────────────────
 //
 // Cultivation is slow, and the higher you go the slower: the first two realms go by in minutes, a
@@ -310,11 +374,13 @@ export const REALMS: RealmDef[] = [
  * Game days an average stage of each realm takes a well-built single root; null keeps the realm as
  * written (scaled by EARLY_REALM_SCALE). Foundation's two days are four for a typical three roots.
  */
-export const PACE_STAGE_DAYS: (number | null)[] = [null, null, 2, 30, 120, 360, 720, 1080, 1440, 1800, 2160, 2520, 2880, 3240, 3600, 4320, 5040, 5760];
+export const PACE_STAGE_DAYS: (number | null)[] = [null, null, 2, 30, 120, 360, 720, 1080, 1440, 1800, 2160, 2520, 2880, 3240, 3600, 4320, 5040, 5760,
+  // Past Dao Ancestor, the climb keeps slowing at the immortal ladder's last step.
+  ...Array.from({ length: 18 }, (_, i) => 5760 + 720 * (i + 1))];
 /** What a single root at purity 80 is worth to cultivation speed (engine/systems/character.ts, rootMultiplier). */
 export const PACE_REF_ROOT = 1.3;
 /** The qi multiplier over a realm's base rate, besides the root, that the pace above assumes. */
-export const PACE_REF_MULT = [0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9];
+export const PACE_REF_MULT = [0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, ...Array.from({ length: 18 }, (_, i) => 9 + 0.5 * (i + 1))];
 
 /** A stage's requirement grows by this much per stage within a realm (stageRequirement). */
 const STAGE_GROWTH = 0.35;
@@ -348,6 +414,12 @@ export const MORTAL_REALMS = ASCENSION_REALM + 1;
 
 /** The top of the whole ladder. */
 export const FINAL_REALM = REALMS.length - 1;
+
+/** Dao Ancestor: the last of the immortal ranks, where the story ends and the universe is forged. */
+export const DAO_ANCESTOR = 17;
+
+/** The highest realm open now: the realms past it are sealed until their release (BEYOND_OPEN). */
+export const LAST_OPEN_REALM = REALMS.filter((r) => !r.locked).length - 1;
 
 /** True for the nine immortal ranks, which begin where the mortal road stops. */
 export function isImmortalRealm(realm: number): boolean {

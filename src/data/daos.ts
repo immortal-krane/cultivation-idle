@@ -332,7 +332,8 @@ export function daoOpen(realm: number, id: DaoId): boolean {
  * Zero below the immortal realms.
  */
 export function ownDaoRequirement(targetRealm: number): number {
-  return targetRealm >= GREAT_DAO_REALM ? targetRealm - (GREAT_DAO_REALM - 1) : 0;
+  // One level more each immortal rank, to the most there is at Dao Ancestor; past it, no higher.
+  return targetRealm >= GREAT_DAO_REALM ? Math.min(MAX_DAO_LEVEL, targetRealm - (GREAT_DAO_REALM - 1)) : 0;
 }
 
 /**

@@ -1,3 +1,4 @@
+import { epochsToEnter } from '../../data/universe';
 import { isUpper } from '../../data/map';
 import { ownDaoRequirement } from '../../data/daos';
 import { feedDaos } from './dao';
@@ -250,6 +251,13 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
       label: u.id ? `Your own Dao at level ${own} (yours: ${u.level})` : `Your own Dao at level ${own}: take one on the Dao page, from two Daos at Unity`,
       met: !!u.id && u.level >= own,
     });
+  }
+
+  // Past Dao Ancestor, the road runs through the universe you forge there (data/universe.ts).
+  const epochs = epochsToEnter(target.index);
+  if (epochs > 0) {
+    const have = s.legacy.universe.epoch;
+    requirements.push({ label: `${epochs} ${epochs === 1 ? 'epoch' : 'epochs'} of your universe forged (yours: ${have})`, met: have >= epochs });
   }
 
   const raw = parts.reduce((sum, x) => sum + x.value, 0);

@@ -134,6 +134,17 @@ export const SECRET_REALMS: SecretRealmDef[] = [
     guardianLoot: [w('hg_17_charm', 1, 1, 2), w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('heaven_defying_fruit', 1, 2, 2)],
     inheritance: [w('manual_primordial_chaos', 1, 1, 1), w('manual_azure_dragon', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('manual_kiln_fire', 1, 1, 2), w('manual_evergreen_pine', 1, 1, 2)],
   },
+  {
+    id: 'throneOfMyriadDaos', name: 'Throne of Myriad Daos', icon: '🀄',
+    description: 'A throne room the size of a world, where every Dao that ever knelt to a sovereign left something on the steps.',
+    minRealm: 18, maxRealm: 20, periodHours: 12, openMinutes: 150, offsetHours: 2, floors: 26,
+    monsters: ['kneelingDaoOfFire', 'unruledWind', 'alcoveWarden', 'stepThroneSitter', 'heraldOfTheStair', 'edictWraith', 'worldDaoSupplicant', 'suppressingSeal', 'pinnacleWind'],
+    guardian: 'theEmperorOfAHundredWorlds',
+    herbs: [w('dao_seal', 1, 1, 3), w('dao_fragment', 1, 2, 3), w('beast_core_8', 1, 2, 2), w('part_petitioningDao', 1, 2, 2), w('part_exiledDao', 1, 2, 2)],
+    treasures: [w('hg_19_pill', 1, 1, 3), w('hg_20_pill', 1, 1, 2), w('heaven_defying_fruit', 1, 2, 1), w('immortal_peach_pill', 1, 1, 1), w('dao_seed_sword', 1, 1, 1)],
+    guardianLoot: [w('hg_20_charm', 1, 1, 2), w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('heaven_defying_fruit', 1, 2, 2), w('dao_seal', 2, 3, 2)],
+    inheritance: [w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('manual_azure_dragon', 1, 1, 1), w('manual_kiln_fire', 1, 1, 2), w('manual_evergreen_pine', 1, 1, 2)],
+  },
 ];
 
 // Dao Fruit of each realm's grade in its treasure chambers, from Core Formation's realms up.

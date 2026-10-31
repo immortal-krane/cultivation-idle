@@ -3,7 +3,7 @@ import { PATHS, REGIONS, regionFloor } from '../data/combat';
 import { ITEMS } from '../data/items';
 import { FOLLOW_UP_LINKS, FOLLOW_UPS, LATE_OPPORTUNITIES } from '../data/lateOpportunities';
 import { OPPORTUNITIES, OPPORTUNITY_BY_ID, OPPORTUNITY_INBOX_MAX } from '../data/opportunities';
-import { REALMS } from '../data/realms';
+import { LAST_OPEN_REALM, REALMS } from '../data/realms';
 import { FINDABLE_TREASURES, IMMORTAL_RANKED, TREASURE_BY_ID, treasureSlots } from '../data/treasures';
 import { Game } from './game';
 import { serialize, upgradeRaw } from './save';
@@ -33,7 +33,7 @@ function game(realm = 3): Game {
 
 describe('encounters for every realm', () => {
   it('give each realm from Nascent Soul to Dao Ancestor its own', () => {
-    for (let r = 4; r < REALMS.length; r++) {
+    for (let r = 4; r <= LAST_OPEN_REALM; r++) {
       expect(LATE_OPPORTUNITIES.some((o) => o.minRealm === r), REALMS[r].name).toBe(true);
     }
     expect(LATE_OPPORTUNITIES.length).toBeGreaterThanOrEqual(20);

@@ -488,6 +488,44 @@ export const LATE_OPPORTUNITIES: OpportunityDef[] = [
       { id: 'bow', label: 'Bow, and walk on', success: { text: 'It closes its eye. You are noted, and let be.', karma: 3, insight: { dao: 'truth', amount: 120 } } },
     ],
   },
+
+  // ── Past Dao Ancestor (data/realms.ts, BEYOND) ──────────────────
+  {
+    id: 'daoAsksASovereign', title: 'A Dao Asks for a Sovereign', icon: '🀄', sources: ['meditate'], minRealm: 18, weight: 5,
+    text: 'A Dao nobody has ruled for an age comes and kneels at the edge of your meditation. It does not ask to be mastered. It asks to be told what it is for.',
+    choices: [
+      {
+        id: 'rule', label: 'Tell it', check: { kind: 'daoLevel', min: 9 },
+        success: { text: 'You tell it, and it rises, and goes off to be that. It leaves its seal behind as thanks.', items: [{ itemId: 'dao_seal', qty: 1 }], insight: { dao: 'order', amount: 500 }, daoHeart: 4 },
+        failure: { text: 'You do not know either, and it can tell.', turbulence: 40 },
+      },
+      { id: 'free', label: 'Tell it to find out for itself', success: { text: 'It goes, a little offended and a little freer. So are you.', karma: 6, insight: { dao: 'freedom', amount: 250 } } },
+    ],
+  },
+  {
+    id: 'worldBringsItsDao', title: 'A World Brings You Its Dao', icon: '🌍', sources: ['explore', 'meditate'], minRealm: 19, weight: 5,
+    text: 'A whole world has sent its Dao to you to be judged: it has grown crooked, and its people suffer for it. You could reshape it. You could also leave it as it is.',
+    choices: [
+      {
+        id: 'reshape', label: 'Reshape it', check: { kind: 'daoHeart', min: 85 },
+        success: { text: 'You straighten it, gently. Somewhere very far away a harvest comes in that would not have.', items: [{ itemId: 'part_worldDaoSupplicant', qty: 1 }], insight: { dao: 'world', amount: 550 }, karma: 8 },
+        failure: { text: 'Your hand slips. The world will be fine, eventually. You are less sure about yourself.', daoHeart: -5, turbulence: 35 },
+      },
+      { id: 'leave', label: 'Send it home unchanged', success: { text: 'It is theirs to fix. You hope they do.', insight: { dao: 'balance', amount: 220 } } },
+    ],
+  },
+  {
+    id: 'lastMilestoneSpeaks', title: 'The Last Milestone', icon: '🪨', sources: ['explore', 'combat'], minRealm: 20, weight: 4,
+    text: 'At the very end of a road you have walked since Body Tempering stands a milestone that reads zero. Under the zero, very small, someone has scratched an arrow pointing on.',
+    choices: [
+      {
+        id: 'follow', label: 'Follow the arrow', check: { kind: 'luck', difficulty: 0.6 },
+        success: { text: 'There is nothing past it, and then, a long way on, there is a little more. You come back with some of it.', items: [{ itemId: 'dao_seal', qty: 2 }], insight: { dao: 'infinity', amount: 600 }, epiphany: 'infinity' },
+        failure: { text: 'There is nothing past it. You come back tired, and certain it is not true.', damagePct: 0.3 },
+      },
+      { id: 'rest', label: 'Sit down beside it', success: { text: 'You rest at the end of the road for an afternoon. It is the first rest you have had since it began.', daoHeart: 6, stability: 60 } },
+    ],
+  },
 ];
 
 /**

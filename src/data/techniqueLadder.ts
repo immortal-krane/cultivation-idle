@@ -128,6 +128,22 @@ const LADDERS: Record<PathId, PathLadder> = {
 
 const pick = <T,>(pool: T[], i: number) => pool[i % pool.length];
 
+/**
+ * The realms past Dao Ancestor (data/realms.ts, BEYOND): their arts take their epithet from the
+ * realm and their path's own word, so each is named for where it is learned and nothing repeats.
+ */
+const BEYOND_EPITHETS = ['Dao-Ruling', 'Dao-Commanding', 'Dao-Crowning', 'Heaven-Defying', 'Fate-Severing', 'Timeless', 'Primordial', 'Primeval', 'Chaos-Ruling', 'Chaos-Ordering', 'Chaos-Surpassing', 'Origin-Finding', 'Origin-Writing', 'Origin-Crowned', 'Genesis', 'Boundless', 'Ever-Springing', 'Nameless'];
+const PATH_WORD: Record<PathId, string> = {
+  jian: 'Sword', dao: 'Saber', qiang: 'Spear', gun: 'Staff', bian: 'Whip', shan: 'Fan', quan: 'Fist', soul: 'Soul', spell: 'Spell', poison: 'Venom', formation: 'Array',
+};
+/** The rank the ladder's numbers stop climbing at: past Dao Ancestor, strength is the realm's own. */
+const LADDER_TOP = 17;
+
+function epithetFor(path: PathId, realm: number, l: PathLadder): string {
+  if (realm <= LADDER_TOP) return pick(l.epithets, realm);
+  return `${BEYOND_EPITHETS[(realm - LADDER_TOP - 1) % BEYOND_EPITHETS.length]} ${PATH_WORD[path]}`;
+}
+
 /** Two significant figures. The shape of the curve matters; the exact value does not. */
 const round2 = (n: number) => {
   if (n < 10) return Math.round(n * 10) / 10;
@@ -138,17 +154,19 @@ const round2 = (n: number) => {
 const asPct = (mult: number) => `${Math.round(mult * 100)}%`;
 
 function strikeFor(path: PathId, realm: number, l: PathLadder): TechniqueDef {
-  const hits = l.hits?.(realm) ?? 1;
   // A multiplier is how much better this is than swinging, not how strong you are: attack already
-  // grows a thousandfold across the ladder, so this climbs from about 1.6 to 6 and no further.
-  const mult = Math.round(((1.6 + realm * 0.26) / hits) * 100) / 100;
+  // grows a thousandfold across the ladder, so this climbs from about 1.6 to 6 and no further, and
+  // stops at Dao Ancestor however high the ladder goes.
+  const r = Math.min(realm, LADDER_TOP);
+  const hits = l.hits?.(r) ?? 1;
+  const mult = Math.round(((1.6 + r * 0.26) / hits) * 100) / 100;
   const maxQi = REALMS[realm].stats.maxQi;
   return {
     id: `lad_${path}_${realm}_s`,
     path,
     realm,
     innate: true,
-    name: `${pick(l.epithets, realm)} ${pick(l.strikes, realm)}`,
+    name: `${epithetFor(path, realm, l)} ${pick(l.strikes, realm)}`,
     grade: gradeFor(realm),
     pathLevel: 1 + (realm % 3) * 6,
     cooldownSec: 6 + (realm % 4) * 2,
@@ -172,10 +190,12 @@ function strikeFor(path: PathId, realm: number, l: PathLadder): TechniqueDef {
  */
 function signatureFor(path: PathId, realm: number, l: PathLadder): TechniqueDef {
   const shape = pick(l.shape, realm);
-  const name = `${pick(l.epithets, realm)} ${pick(l.signatures, realm)}`;
+  const name = `${epithetFor(path, realm, l)} ${pick(l.signatures, realm)}`;
   const maxQi = REALMS[realm].stats.maxQi;
-  const value = Math.round(12 + realm * 2.5);
-  const durationSec = 12 + realm;
+  // The shape's own numbers stop at Dao Ancestor too (strikeFor).
+  const lr = Math.min(realm, LADDER_TOP);
+  const value = Math.round(12 + lr * 2.5);
+  const durationSec = 12 + lr;
 
   const base = {
     id: `lad_${path}_${realm}_g`,
@@ -203,8 +223,8 @@ function signatureFor(path: PathId, realm: number, l: PathLadder): TechniqueDef 
       // flat numbers once, a few hundred at every rank, which made the Dao Ancestor's guard arts
       // nothing at all against a defence of twenty billion.
       const def = REALMS[realm].stats.defense;
-      const physique = round2(Math.max(value * 3, def * (0.25 + realm * 0.01)));
-      const shield = round2(Math.max(value * 5, def * (0.4 + realm * 0.015)));
+      const physique = round2(Math.max(value * 3, def * (0.25 + lr * 0.01)));
+      const shield = round2(Math.max(value * 5, def * (0.4 + lr * 0.015)));
       return {
         ...base,
         buff: { id: base.id, name, durationSec, modifiers: [{ key: 'physiqueFlat', value: physique }, { key: 'qiShieldFlat', value: shield }] },
@@ -212,12 +232,12 @@ function signatureFor(path: PathId, realm: number, l: PathLadder): TechniqueDef 
       };
     }
     case 'control': {
-      const mult = round2(1 + realm * 0.14);
-      const stunSec = Math.round((1 + Math.min(3, realm * 0.15)) * 10) / 10;
+      const mult = round2(1 + lr * 0.14);
+      const stunSec = Math.round((1 + Math.min(3, lr * 0.15)) * 10) / 10;
       return { ...base, damageMult: mult, stunSec, cannotMiss: true, description: `${asPct(mult)} damage and a ${stunSec}s stun. Cannot miss.` };
     }
     case 'drain': {
-      const mult = round2(1.4 + realm * 0.2);
+      const mult = round2(1.4 + lr * 0.2);
       return {
         ...base,
         damageMult: mult,
@@ -226,11 +246,11 @@ function signatureFor(path: PathId, realm: number, l: PathLadder): TechniqueDef 
       };
     }
     case 'burst': {
-      const mult = round2(2.4 + realm * 0.42);
+      const mult = round2(2.4 + lr * 0.42);
       return { ...base, damageMult: mult, cannotMiss: true, description: `${asPct(mult)} damage. Cannot miss.` };
     }
     case 'mend': {
-      const heal = Math.min(45, 18 + realm);
+      const heal = Math.min(45, 18 + lr);
       return { ...base, healPctMaxHp: heal, description: `Restores ${heal}% of your vitality.` };
     }
   }

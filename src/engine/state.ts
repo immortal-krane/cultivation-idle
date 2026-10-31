@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 75;
+export const SAVE_VERSION = 77;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -101,6 +101,11 @@ export interface LegacyState {
   highestRealm: number;
   /** How the story was ended, in whatever life ended it: heaven left open, or its throne taken. */
   seal: 'open' | 'throne' | null;
+  /**
+   * Your universe (systems/universe.ts), kept through every life: the epochs forged, the shape
+   * chosen for each, and the one underway (begun, and the hours of cultivation it has had).
+   */
+  universe: { epoch: number; shapes: string[]; begun: boolean; hours: number };
 }
 
 export interface CodexState {
@@ -1232,6 +1237,11 @@ export interface GameState {
    * friends opened today (systems/gifts.ts).
    */
   online: { ranked: boolean; duels: Record<string, string>; gifts: { day: string; opened: number } };
+  /**
+   * What the realms past Dao Ancestor have of their own (systems/beyond.ts): the Daos seated on the
+   * Dao Throne and the day it was last seated, and your Supreme Dao and how far past the last level.
+   */
+  beyond: { throne: DaoId[]; throneDay: string; supreme: DaoId | null; supremeLevel: number };
   festivals: {
     seen: string[];
     kept: string[];
@@ -1445,6 +1455,7 @@ export function createInitialState(seed: number, now: number): GameState {
     festivals: { seen: [], kept: [], rite: {}, riddles: { day: -1, done: 0, seen: [] }, keepsakes: [] },
     clan: newClan(),
     online: { ranked: false, duels: {}, gifts: { day: '', opened: 0 } },
+    beyond: { throne: [], throneDay: '', supreme: null, supremeLevel: 0 },
     talismanBelt: [null, null, null],
     techniqueMastery: {},
     dungeonRecords: {},
@@ -1542,7 +1553,7 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     caches: { day: -1, dug: [] },
     exchange: { week: -1, bought: [] },
-    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0, seal: null },
+    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 } },
     codex: { items: {}, techniques: {}, beasts: {} },
     companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [], ask: null, askDay: -1, outing: null, outingDoneDay: -1 },
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },

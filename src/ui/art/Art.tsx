@@ -324,7 +324,7 @@ const PATH_PATHS: Record<PathId, React.ReactNode> = {
 export type PageGlyphName =
   | 'cultivation' | 'meridians' | 'dao' | 'physique' | 'opportunities' | 'sect' | 'companions'
   | 'events' | 'abode' | 'character' | 'techniques' | 'almanac' | 'legacy' | 'achievements' | 'codex'
-  | 'storage' | 'settings' | 'treasure' | 'ownSect' | 'auction' | 'seclusion' | 'lineage' | 'clan' | 'map' | 'gu' | 'soul'
+  | 'storage' | 'settings' | 'treasure' | 'ownSect' | 'auction' | 'seclusion' | 'lineage' | 'clan' | 'universe' | 'map' | 'gu' | 'soul'
   | 'martial';
 
 export function PageGlyph({ name, size = 20 }: { name: PageGlyphName; size?: number }) {
@@ -373,6 +373,14 @@ const PAGE_PATHS: Record<PageGlyphName, React.ReactNode> = {
       <circle cx="17" cy="9.4" r="1.8" />
       <path d="M13.8 19 q3.2 -4.4 6.4 0" />
       <path d="M15 13.4 q2 1.6 4 0" />
+    </>
+  ),
+  // A world in its making: a sphere, an orbit round it, and a spark of first light.
+  universe: (
+    <>
+      <circle cx="12" cy="12" r="5" />
+      <ellipse cx="12" cy="12" rx="10" ry="3.6" transform="rotate(-20 12 12)" />
+      <path d="M19 4 l0.8 1.8 l1.8 0.8 l-1.8 0.8 l-0.8 1.8 l-0.8 -1.8 l-1.8 -0.8 l1.8 -0.8 Z" />
     </>
   ),
   // A family tree: one root, three branches, a leaf at each end.

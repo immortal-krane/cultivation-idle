@@ -33,6 +33,7 @@ const PAGES: { key: string; name: string }[] = [
   { key: 'companions', name: 'Dao Companion' },
   { key: 'lineage', name: 'Master & Disciples' },
   { key: 'clan', name: 'Clan' },
+  { key: 'universe', name: 'Universe' },
   { key: 'legacy', name: 'Legacy' },
   { key: 'achievements', name: 'Achievements' },
   { key: 'codex', name: 'Codex' },

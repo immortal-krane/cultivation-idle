@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BURN_FLOOR_YEARS, LIFE_BURN_BY_ID, LIFE_BURNS, burnYears } from '../data/lifespan';
-import { REALMS } from '../data/realms';
+import { DAO_ANCESTOR, REALMS } from '../data/realms';
 import { TITLES, titleBonus, titleTier, wornTitleId } from '../data/titles';
 import { Game } from './game';
 import { serialize, upgradeRaw } from './save';
@@ -36,7 +36,7 @@ describe('lifespans', () => {
       expect(step).toBeGreaterThanOrEqual(80);
       expect(step).toBeLessThanOrEqual(120);
     }
-    expect(REALMS[REALMS.length - 1].lifespan).toBeLessThan(2000);
+    expect(REALMS[DAO_ANCESTOR].lifespan).toBeLessThan(2000);
   });
 });
 
@@ -64,7 +64,7 @@ describe('burning lifespan', () => {
     const qi = LIFE_BURN_BY_ID.burnQi;
     expect(burnYears(qi, 0)).toBe(10);
     expect(burnYears(qi, 1)).toBe(10);
-    expect(burnYears(qi, REALMS.length - 1)).toBe(120);
+    expect(burnYears(qi, DAO_ANCESTOR)).toBe(120);
     for (let r = 1; r < REALMS.length; r++) {
       expect(burnYears(qi, r) / REALMS[r].lifespan).toBeGreaterThan(0.05);
       expect(burnYears(qi, r) / REALMS[r].lifespan).toBeLessThan(0.075);

@@ -123,6 +123,23 @@ export const DUNGEONS: DungeonDef[] = [
     chest: { stones: [1_400_000_000_000, 2_400_000_000_000], loot: [{ itemId: 'beast_core_8', min: 2, max: 4, chance: 1 }, { itemId: 'dao_fragment', min: 6, max: 10, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.12 }, { itemId: 'heaven_defying_fruit', min: 1, max: 1, chance: 0.08 }] },
     firstClear: [{ itemId: 'heaven_defying_fruit', qty: 2 }],
   },
+  // Past Dao Ancestor (data/realms.ts, BEYOND).
+  {
+    id: 'throneStepsClimb', name: 'The Climb of the Throne Steps', icon: '🪑', realmBand: 'Dao Sovereign – Dao Emperor',
+    description: 'Up the stair of thrones, one sitter at a time, to the sovereign who decides who goes further.',
+    monsters: ['stepThroneSitter', 'bannerOfManyDaos', 'stairLion', 'dethronedSovereign', 'courtDragonOfTheSteps', 'theSovereignOfTheMiddleStep'],
+    entryStones: 20_000_000_000_000,
+    chest: { stones: [28_000_000_000_000, 48_000_000_000_000], loot: [{ itemId: 'dao_seal', min: 2, max: 4, chance: 1 }, { itemId: 'dao_fragment', min: 4, max: 8, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.15 }, { itemId: 'heaven_defying_fruit', min: 1, max: 1, chance: 0.1 }] },
+    firstClear: [{ itemId: 'heaven_defying_fruit', qty: 2 }],
+  },
+  {
+    id: 'whereRoadsEnd', name: 'Where the Roads End', icon: '⛰️', realmBand: 'Dao Emperor – Dao Supreme',
+    description: 'Up past the last milestone, through the wind at the top of everything, to the Supreme waiting where every road stops.',
+    monsters: ['roadSEndGuardian', 'lastMilestone', 'pinnacleWind', 'echoOfEveryMaster', 'summitPhoenix', 'theSupremeAtTheSummit'],
+    entryStones: 300_000_000_000_000,
+    chest: { stones: [420_000_000_000_000, 720_000_000_000_000], loot: [{ itemId: 'dao_seal', min: 4, max: 7, chance: 1 }, { itemId: 'dao_fragment', min: 6, max: 10, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.2 }, { itemId: 'heaven_defying_fruit', min: 1, max: 2, chance: 0.12 }] },
+    firstClear: [{ itemId: 'heaven_defying_fruit', qty: 3 }],
+  },
 ];
 
 export const DUNGEON_BY_ID: Record<string, DungeonDef> = Object.fromEntries(DUNGEONS.map((d) => [d.id, d]));

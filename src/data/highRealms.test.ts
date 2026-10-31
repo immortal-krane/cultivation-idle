@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MONSTERS, REGIONS } from './combat';
 import { ITEMS } from './items';
-import { REALMS } from './realms';
+import { LAST_OPEN_REALM, REALMS } from './realms';
 
 // Monsters stopped at realm 4 while the ladder ran to seventeen: thirteen ranks with techniques,
 // stat curves and tribulations, and nothing whatsoever to fight. These are the rules that keep
@@ -11,7 +11,7 @@ const all = Object.values(MONSTERS);
 
 describe('the ranks above Core Formation have something in them', () => {
   it('every realm on the ladder has enemies', () => {
-    for (let realm = 0; realm < REALMS.length; realm++) {
+    for (let realm = 0; realm <= LAST_OPEN_REALM; realm++) {
       const here = all.filter((m) => m.realm === realm);
       expect(here.length, `${REALMS[realm].name} (realm ${realm}) has no monsters`).toBeGreaterThan(0);
     }
@@ -20,7 +20,7 @@ describe('the ranks above Core Formation have something in them', () => {
   it('gives every rank above Core Formation a place worth standing in, not two posters on a wall', () => {
     // "Not empty" was the first pass. A cultivator spends thirty hours or more on one stage up
     // here, and the early ranks carry seven to thirteen enemies apiece; two is not a world.
-    for (let realm = 4; realm < REALMS.length; realm++) {
+    for (let realm = 4; realm <= LAST_OPEN_REALM; realm++) {
       const here = all.filter((m) => m.realm === realm);
       expect(here.length, `${REALMS[realm].name} holds only ${here.length} monsters`).toBeGreaterThanOrEqual(6);
       const places = REGIONS.filter((r) => r.monsters.some((id) => MONSTERS[id]?.realm === realm));
@@ -31,7 +31,7 @@ describe('the ranks above Core Formation have something in them', () => {
   it('never leaves a rank where every enemy is a boss', () => {
     // Nascent Soul had three monsters and all three were bosses, so the whole rank was "fight a
     // boss or do not fight". Ordinary enemies are what a rank is actually made of.
-    for (let realm = 0; realm < REALMS.length; realm++) {
+    for (let realm = 0; realm <= LAST_OPEN_REALM; realm++) {
       const ordinary = all.filter((m) => m.realm === realm && !m.boss);
       expect(ordinary.length, `every enemy at ${REALMS[realm].name} is a boss`).toBeGreaterThan(0);
     }
@@ -49,7 +49,7 @@ describe('the ranks above Core Formation have something in them', () => {
   });
 
   it('every realm has somewhere to fight them', () => {
-    for (let realm = 0; realm < REALMS.length; realm++) {
+    for (let realm = 0; realm <= LAST_OPEN_REALM; realm++) {
       const reachable = REGIONS.some((r) => r.monsters.some((id) => MONSTERS[id]?.realm === realm));
       expect(reachable, `${REALMS[realm].name} has monsters but no region lists them`).toBe(true);
     }
@@ -103,7 +103,7 @@ describe('the ranks above Core Formation have something in them', () => {
     // Experience and stones that stopped growing would make the top of the ladder a grind against
     // numbers rather than a progression.
     const byRealm = (realm: number) => all.filter((m) => m.realm === realm && !m.boss);
-    for (let realm = 6; realm < REALMS.length; realm++) {
+    for (let realm = 6; realm <= LAST_OPEN_REALM; realm++) {
       const here = byRealm(realm);
       const below = byRealm(realm - 1);
       if (!here.length || !below.length) continue;

@@ -3,7 +3,7 @@ import { COMPANION_BY_ID, MAX_GIFT_QTY } from '../data/companions';
 import { DAO_LEVEL_REALM_REQ, daoEffectiveLevel, MAX_DAO_LEVEL } from '../data/daos';
 import { MANUALS } from '../data/manuals';
 import { awakeningChance, ROOT_AWAKENINGS } from '../data/physiques';
-import { ASCENSION_REALM, FINAL_REALM, isImmortalRealm, MORTAL_REALMS, PACE_REF_MULT, PACE_REF_ROOT, REALMS } from '../data/realms';
+import { ASCENSION_REALM, DAO_ANCESTOR, FINAL_REALM, isImmortalRealm, MORTAL_REALMS, PACE_REF_MULT, PACE_REF_ROOT, REALMS } from '../data/realms';
 import { DAY_REAL_SEC } from '../data/time';
 import { treasureSlots } from '../data/treasures';
 import { Game } from './game';
@@ -240,12 +240,13 @@ describe('ascension', () => {
   });
 
   it('nine immortal ranks stand above it, and the last one is the last', () => {
-    const immortal = REALMS.filter((r) => isImmortalRealm(r.index));
+    // Nine immortal ranks to Dao Ancestor, and the eighteen realms beyond it (data/realms.ts, BEYOND).
+    const immortal = REALMS.filter((r) => isImmortalRealm(r.index) && r.index <= DAO_ANCESTOR);
     expect(immortal).toHaveLength(9);
-    expect(immortal.every((r) => r.immortal), 'an immortal rank is not marked as one').toBe(true);
-    expect(REALMS).toHaveLength(18);
-    expect(FINAL_REALM).toBe(17);
-    expect(REALMS[FINAL_REALM].name).toBe('Dao Ancestor');
+    expect(REALMS.filter((r) => isImmortalRealm(r.index)).every((r) => r.immortal), 'an immortal rank is not marked as one').toBe(true);
+    expect(REALMS[DAO_ANCESTOR].name).toBe('Dao Ancestor');
+    expect(REALMS).toHaveLength(36);
+    expect(REALMS[FINAL_REALM].name).toBe('Nameless One');
   });
 
   it('every realm index matches its position, or lookups by index silently lie', () => {
@@ -262,7 +263,7 @@ describe('ascension', () => {
     // Spirit Severing some eight months, the top under twenty years.
     expect(days(3)).toBeGreaterThan(15);
     expect(days(5)).toBeGreaterThan(200);
-    expect(days(FINAL_REALM) / 360).toBeLessThan(20);
+    expect(days(DAO_ANCESTOR) / 360).toBeLessThan(20);
   });
 
   it('every new realm is harder, richer and longer-lived than the one below', () => {

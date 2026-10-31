@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MONSTERS, REGIONS } from './combat';
 import { HIGH_TIERS, highRecipes } from './highCrafting';
 import { ITEMS, ITEM_LIST } from './items';
-import { REALMS } from './realms';
+import { LAST_OPEN_REALM, REALMS } from './realms';
 import { SKILL_ACTIONS } from './skills';
 import { REGION_POS } from './worldMap';
 import type { WeaponType } from './types';
@@ -97,7 +97,7 @@ describe('gear that keeps up with the curve', () => {
       expect(gap, `${REALMS[tiers[i - 1]].name} waits ${gap} ranks for the next gear tier`).toBeLessThanOrEqual(2);
     }
     // And the line reaches the top of the ladder rather than stopping partway.
-    expect(tiers[tiers.length - 1]).toBeGreaterThanOrEqual(REALMS.length - 2);
+    expect(tiers[tiers.length - 1]).toBeGreaterThanOrEqual(LAST_OPEN_REALM - 1);
   });
 
   it('gives the mortal ranks above Core Formation their own materials to be made of', () => {

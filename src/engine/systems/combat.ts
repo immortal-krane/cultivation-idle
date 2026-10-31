@@ -1,3 +1,4 @@
+import { daoPress } from './beyond';
 import { turnDefeatAside } from './favours';
 import { TECHNIQUE_LIST,
   MASTERY_COOLDOWN_PER_TIER,
@@ -94,6 +95,12 @@ export function monsterCombatant(m: MonsterDef, effects?: EnemyEffects): Combata
   };
 }
 
+/** A beast striking a Dao Emperor, its blow pressed softer by their Daos (systems/beyond.ts). */
+function pressed(state: GameState, c: Combatant): Combatant {
+  const p = daoPress(state);
+  return p ? { ...c, attack: c.attack * (1 - p) } : c;
+}
+
 function playerCombatant(state: GameState, stats: CombatStats): Combatant {
   const root = state.player.root;
   return { ...stats, element: MANUALS[state.player.manual]?.element ?? null, mastered: masteredElements(root), mastery: giftShare(rootCount(root)) };
@@ -158,7 +165,7 @@ export function artBlowAt(g: GameContext, m: MonsterDef, mult: number, type: Dam
 }
 export function blowFrom(g: GameContext, m: MonsterDef) {
   const s = g.state;
-  return roll(g, monsterCombatant(m), playerCombatant(s, playerStats(s, g.mods())), 1, m.damageType);
+  return roll(g, pressed(s, monsterCombatant(m)), playerCombatant(s, playerStats(s, g.mods())), 1, m.damageType);
 }
 
 function roll(g: GameContext, a: Combatant, d: Combatant, mult: number, type: DamageType, cannotMiss = false, element = a.element) {
@@ -848,7 +855,7 @@ export function tickCombat(g: GameContext, dt: number): void {
     while (c.enemyAttackTimer <= 0) {
       c.enemyAttackTimer += m.attackIntervalSec;
       const defender = playerCombatant(s, playerStats(s, g.mods()));
-      const r = roll(g, monsterCombatant(m, c.effects), defender, 1, m.damageType);
+      const r = roll(g, pressed(s, monsterCombatant(m, c.effects)), defender, 1, m.damageType);
       if (r.hit) {
         p.hp -= r.amount;
         addStat(s, 'damageTaken', r.amount);

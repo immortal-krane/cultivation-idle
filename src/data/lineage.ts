@@ -287,6 +287,27 @@ export const MASTERS: MasterDef[] = [
       effect: 'Your next tribulation comes at heaven’s gentlest, and its heart demon is passed.',
     },
   },
+  {
+    id: 'sovereignOfTheEmptyThrone',
+    name: 'The Sovereign of the Empty Throne',
+    title: 'who ruled the Daos once, and gave it up',
+    minRealm: 18,
+    maxRealm: 20,
+    description:
+      'They sat the Dao Throne for an age and then stood up and walked away from it, and nobody has dared sit there since. They teach those who mean to sit there anyway.',
+    modifiers: [
+      { key: 'cultivationPct', value: 45 },
+      { key: 'insightPct', value: 20 },
+      { key: 'lifespanFlat', value: 1500 },
+    ],
+    gift: null,
+    guidance: 'They make you sit on a plain stool for a day and tell them what it is like to rule. The answer you give at sunset is better than the one at dawn.',
+    favour: {
+      name: 'The throne, lent',
+      description: 'For one attempt, they let you borrow the authority they gave up.',
+      effect: 'Your next breakthrough attempt succeeds, whatever its chance (a tribulation after it must still be survived).',
+    },
+  },
 ];
 
 export const MASTER_BY_ID: Record<string, MasterDef> = Object.fromEntries(MASTERS.map((m) => [m.id, m]));

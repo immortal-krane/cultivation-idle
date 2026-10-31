@@ -254,10 +254,11 @@ test.describe('the game opens as you do', () => {
 
     const labels = await (await sections(page)).getByRole('button').allInnerTexts();
     const shown = labels.map((t) => t.split(/\r?\n/)[0].trim());
-    // Policies and Gu Cultivation are the two that can legitimately be absent: Gu needs a Beast
-    // Taming level this save may not have. Everything else in the table should be on screen.
+    // Policies, Gu Cultivation and Universe can legitimately be absent: Gu needs a Beast Taming
+    // level this save may not have, and the Universe needs Dao Ancestor, the last realm, which this
+    // save is far below. Everything else in the table should be on screen.
     const missing = UNLOCKS.map((u) => u.name)
-      .filter((name) => name !== 'Gu Cultivation')
+      .filter((name) => name !== 'Gu Cultivation' && name !== 'Universe')
       // "Sects" becomes "Sect" once you belong to one; match on the stem.
       .filter((name) => !shown.some((s) => s.startsWith(name) || name.startsWith(s)));
     expect(missing, 'pages in the reveal table that never appear in the sidebar').toEqual([]);

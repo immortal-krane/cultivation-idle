@@ -4,7 +4,9 @@
 // Quintillion is 'Qn' rather than the usual 'Qi': in this game Qi is a resource with a bar at the
 // top of the screen, and "16.0Qi of qi" is a sentence nobody should have to parse. Nothing has ever
 // been large enough to print the old suffix — the previous ceiling was 4e10 — so no display changes.
-const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qn', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+// The realms past Dao Ancestor (data/realms.ts, BEYOND) climb another twenty-odd powers of ten, so
+// the list runs on through the decillions to a vigintillion.
+const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qn', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'Ud', 'Dd', 'Td', 'Qad', 'Qid', 'Sxd', 'Spd', 'Ocd', 'Nod', 'Vg'];
 
 export function fmt(n: number, digits = 1): string {
   if (!Number.isFinite(n)) return '∞';

@@ -51,6 +51,7 @@ export type PageKey =
   | 'companions'
   | 'lineage'
   | 'clan'
+  | 'universe'
   | 'treasures'
   | 'seclusion'
   | 'soul'
@@ -370,6 +371,15 @@ export const UNLOCKS: Unlock[] = [
     requirement: `A Dao companion, or ${realmTitle(3)}`,
     blurb: 'The children you raise with your Dao companion, the clan they grow into, its trading house, and the towns it takes from the sects.',
     first: 'With your companion, decide to raise a child.',
+  },
+  {
+    key: 'universe',
+    name: 'Universe',
+    // Once any life has stood at Dao Ancestor, the universe it began is there in every life after.
+    when: (s) => s.player.realm >= 17 || s.legacy.highestRealm >= 17 || s.legacy.universe.epoch > 0 || s.legacy.universe.begun,
+    requirement: `Reach ${realmTitle(17)}`,
+    blurb: 'Past the last realm, a world of your own: nine epochs of genesis, each shaped by the Daos you have mastered, and kept through every life after.',
+    first: 'Begin the First Light.',
   },
 
   // ── Core Formation and beyond ────────────────────────

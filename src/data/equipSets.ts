@@ -91,6 +91,9 @@ const HIGH_BONUS: Record<number, { two: Modifier[]; three: Modifier[]; theme: st
   13: { two: [m('maxHpPct', 13), m('insightPct', 8)], three: [m('attackPct', 14), m('tribulationResistPct', 10)], theme: 'Marked by the Dao, and heaven knows the mark.' },
   15: { two: [m('maxHpPct', 14), m('lifespanFlat', 20)], three: [m('attackPct', 15), m('cultivationPct', 10)], theme: 'Ageless work, for a life that means to go on.' },
   17: { two: [m('maxHpPct', 15), m('pathXpPct', 10)], three: [m('attackPct', 16), m('breakthroughChance', 4)], theme: 'Made from the origin, for the last of the road.' },
+  // Past Dao Ancestor (data/realms.ts, BEYOND).
+  19: { two: [m('maxHpPct', 16), m('insightPct', 10)], three: [m('attackPct', 17), m('cultivationPct', 12)], theme: 'Sealed by Daos that knelt, for one who rules them.' },
+  20: { two: [m('maxHpPct', 17), m('lifestealPct', 4)], three: [m('attackPct', 18), m('breakthroughChance', 5)], theme: 'Supreme work, for where every road stops.' },
 };
 
 const HIGH: EquipSetDef[] = HIGH_TIERS.map((t) => ({

@@ -100,6 +100,10 @@ const LIST: AchievementDef[] = [
   realmA('realmImmortalEmperor', 15, 60, '🌞'),
   realmA('realmImmortalVenerate', 16, 65, '🪷'),
   realmA('realmDaoAncestor', 17, 80, '☯️'),
+  // Past Dao Ancestor (data/realms.ts, BEYOND), the realms open so far.
+  realmA('realmDaoSovereign', 18, 85, '🀄'),
+  realmA('realmDaoEmperor', 19, 90, '🏯'),
+  realmA('realmDaoSupreme', 20, 95, '⛰️'),
   a('heavenlyFoundation', 'Heavenly Dao Foundation', '🏵️', 'cultivation', 6, 'Establish a Heavenly Dao Foundation.', (s) => [s.player.foundationGrade === 'heavenly' ? 1 : 0, 1]),
   a('flawlessCore', 'Flawless', '💛', 'cultivation', 10, 'Condense a Flawless Golden Core.', (s) => [s.player.coreGrade === 'flawless' ? 1 : 0, 1]),
   statA('cycles1k', 'Turning the Wheel', '🌀', 'cultivation', 2, 'Complete 1,000 qi cycles.', 'cycles', 1000),
@@ -201,6 +205,9 @@ const LIST: AchievementDef[] = [
   // The Heavenly Ranking (data/heavenlyRanking.ts)
   statA('knownUnderHeaven', 'Known Under Heaven', '☯️', 'combat', 4, 'Win 10 duels against other players on the Heavenly Ranking.', 'playerDuelsWon', 10),
   statA('openHanded', 'Open-Handed', '🎁', 'fortune', 3, 'Send 30 gifts to friends.', 'giftsSent', 30),
+  // Your universe (data/universe.ts): kept in the legacy, so these count every life's epochs.
+  a('firstEpoch', 'Let There Be Light', '🌅', 'legacy', 6, 'Shape the first epoch of your own universe.', (s) => [Math.min(1, s.legacy.universe.epoch), 1]),
+  a('universeWhole', 'Maker of a World', '🌌', 'legacy', 15, 'Shape all nine epochs of your universe.', (s) => [s.legacy.universe.epoch, 9], 'Maker of a World'),
   // Your clan (data/clan.ts)
   statA('firstChild', 'A Child of Your Own', '👶', 'abode', 3, 'Raise a child with your Dao companion.', 'childrenBorn', 1),
   statA('townTaken', 'Banners Over the Gate', '🏯', 'sect', 5, 'Take a town from a sect for your clan.', 'townsTaken', 1),
