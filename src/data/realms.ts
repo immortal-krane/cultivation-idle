@@ -364,7 +364,9 @@ export function realmGrade(realm: number): number | null {
 
 /** A realm as the player reads it: "Grade 3 · Foundation Establishment", or an immortal's title. */
 export function realmTitle(realm: number): string {
-  const r = REALMS[realm] ?? REALMS[0];
+  // Past the last realm is still the last, never back to the first: a natal treasure tempered to
+  // Dao Ancestor offered "Grade 1 · Body Tempering" next (El).
+  const r = REALMS[Math.max(0, Math.min(REALMS.length - 1, Math.floor(realm) || 0))];
   const grade = realmGrade(r.index);
   return grade === null ? r.name : `Grade ${grade} · ${r.name}`;
 }

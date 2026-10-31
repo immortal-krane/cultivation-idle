@@ -29,6 +29,7 @@ import { HEART_SETTLE_PER_DAY, SECLUSION_TERMS } from '../data/seclusion';
 import { SECRET_REALMS } from '../data/secretRealms';
 import { FESTIVALS } from '../data/festivals';
 import { RACES } from '../data/races';
+import { BOARDS } from '../data/heavenlyRanking';
 import { BELOW_OPENS } from '../data/worldBelow';
 import { CHILD_BOND_LEVEL, CHILD_MONTHS, CULTIVATE_AGE, GROWN_AGE, MAX_CHILDREN } from '../data/clan';
 import { MISSION_REROLL_COST, MISSION_SLOTS, SECT_INHERITANCE_CONTRIBUTION, SECT_INHERITANCE_RANK, SECT_RANKS, SECTS } from '../data/sects';
@@ -1018,6 +1019,12 @@ export function WorldGuide() {
           climb on their own as you do. Your name starts at its foot. Challenge any of the {UPPER_REACH} names just above yours,
           {UPPER_CHALLENGES_PER_DAY} bouts a day; win and their place is yours. Every {UPPER_DEFEND_DAYS} days the name below
           comes for yours. Its bands: {UPPER_TIERS.map((t) => t.name).join(', ')}, and every place on it pays a purse each month.
+        </p>
+        <p>
+          <strong>The Heavenly Ranking</strong> is the real players&rsquo;: {BOARDS.map((b) => b.name.toLowerCase()).join(', ')}, for
+          everyone who chose to be on it, by their cultivator&rsquo;s name and never their email. Join it from its tab with a cloud
+          save (it is not in the itch.io version), and challenge anyone on it, once a day each: the duel is fought by the build each of
+          you last published. Nothing changes hands; it is for the standing. You can take yourself off it at any time.
         </p>
       </PageSection>
 

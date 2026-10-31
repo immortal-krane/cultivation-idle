@@ -90,9 +90,18 @@ export function temperCost(state: GameState): { stones: number; refiningStones: 
   return { stones: Math.round(wagerFor(realm) * TEMPER_STONE_SHARE), refiningStones: TEMPER_REFINING_BASE + TEMPER_REFINING_PER_REALM * realm, realm };
 }
 
+/**
+ * Whether the natal treasure is tempered to the last realm. The button offered a temper past Dao
+ * Ancestor, and the realm after the last wrapped round to "Grade 1, Body Tempering" (El).
+ */
+export function fullyTempered(state: GameState): boolean {
+  return state.natal.realm >= REALMS.length - 1;
+}
+
 /** Why it cannot be tempered now, or null. */
 export function temperBlocker(state: GameState): string | null {
   if (!state.natal.itemId) return 'Bind a natal treasure first.';
+  if (fullyTempered(state)) return 'Tempered to the last realm there is.';
   if (state.natal.realm >= state.player.realm) return 'It has followed you as far as you have come. Reach the next realm first.';
   const cost = temperCost(state);
   if (itemCount(state, REFINING_STONE) < cost.refiningStones) return `Needs ${cost.refiningStones} Refining Stones.`;

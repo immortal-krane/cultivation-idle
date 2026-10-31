@@ -1,0 +1,40 @@
+import { REALMS } from './realms';
+
+// The Heavenly Ranking (roadmap stage 9, the first of two releases): real players, on boards
+// shared between them, and a duel against any of them, fought by the build they last published.
+// The owner's rules (2026-10-30): nobody is on it until they choose to be, shown by their
+// cultivator's name and never their email; the database refuses impossible numbers; and the owner
+// can hide anyone from the dashboard. Stored in Supabase (supabase/migrations/005_heavenly_ranking.sql),
+// published by platform/heavenlyRanking.ts, fought by engine/systems/heavenlyRanking.ts.
+
+export type BoardId = 'realm' | 'power' | 'kills' | 'achievements' | 'wealth';
+
+export const BOARDS: { id: BoardId; name: string; column: string; says: string }[] = [
+  { id: 'realm', name: 'Realm', column: 'standing', says: 'The highest cultivation, then the highest combat power.' },
+  { id: 'power', name: 'Combat Power', column: 'power', says: 'The strongest in a fight, by the number rivals and beasts are held against.' },
+  { id: 'kills', name: 'Beasts Slain', column: 'kills', says: 'Every monster brought down, idle or by hand.' },
+  { id: 'achievements', name: 'Achievements', column: 'achievements', says: 'Achievements earned, across every life.' },
+  { id: 'wealth', name: 'Wealth', column: 'wealth', says: 'Spirit stones held.' },
+];
+
+/** How many a board shows. */
+export const BOARD_SIZE = 50;
+/** How often a cultivator on the ranking publishes their standing while playing. */
+export const PUBLISH_EVERY_MS = 5 * 60_000;
+/** Longest name shown. */
+export const RANKING_NAME_MAX = 24;
+
+/**
+ * The most combat power the database accepts at a realm: a thousand times the plain middle of the
+ * realm's own attack and vitality (a blow every 2.4 seconds). A prepared cultivator stands at three
+ * to eleven times that (measured 2026-10-30, every realm, best common gear and the path at 60%), so
+ * even a build stacked with every Dao, physique and burn is far inside it; a forged one claiming a
+ * million at Qi Refining is not. The migration holds the same numbers, and a test checks the two
+ * agree (heavenlyRanking.test.ts).
+ */
+export const POWER_CEILING_MULT = 1000;
+
+export function powerCeiling(realm: number): number {
+  const st = REALMS[Math.max(0, Math.min(REALMS.length - 1, realm))].stats;
+  return Math.round(Math.sqrt((st.attack / 2.4) * st.hp) * POWER_CEILING_MULT);
+}

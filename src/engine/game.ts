@@ -91,6 +91,7 @@ import { bindNatal, temperNatal } from './systems/natal';
 import { faceCaster, offerCores, tickCurse } from './systems/curse';
 import { answerRiddle, keepRite, rowRace, tickFestivals } from './systems/festivals';
 import { belowBlocker } from './systems/worldBelow';
+import { challengeCultivator, setRanked, type RankingEntry } from './systems/heavenlyRanking';
 import { contestTown, decideOnChild, foundClan, moveSeat, nameChild, sendCaravan, setChildDuty, spendTimeWithChild, teachChild, tickClan } from './systems/clan';
 import type { CaravanSize, ChildDuty } from '../data/clan';
 import { sendToGathering, type GatheringResult } from './systems/discipleGathering';
@@ -1991,6 +1992,19 @@ export class Game implements GameContext {
     const ok = offerCores(this);
     if (ok) this.commit();
     return ok;
+  }
+
+  // The Heavenly Ranking (systems/heavenlyRanking.ts)
+  /** Join or leave the ranking. The page publishes or withdraws you (platform/heavenlyRanking.ts). */
+  setRanked(on: boolean): void {
+    setRanked(this, on);
+    this.commit();
+    this.save();
+  }
+
+  /** Duel another player's cultivator by the build they published. */
+  challengeCultivator(e: RankingEntry, me: { userId: string; slot: number } | null): ReturnType<typeof challengeCultivator> {
+    return this.did(challengeCultivator(this, e, me, Date.now()));
   }
 
   // Your family and clan (systems/clan.ts)

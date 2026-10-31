@@ -17,7 +17,7 @@ export const OPERATOR = {
   companyNumber: '',
   /** The country whose law governs the terms, e.g. "England and Wales". */
   jurisdiction: 'Ontario',
-  lastUpdated: '2026-09-15',
+  lastUpdated: '2026-10-30',
 } as const;
 
 export const isPlaceholder = (value: string) => value.startsWith('TODO');
@@ -61,6 +61,13 @@ export const DATA_WE_STORE = [
     keptFor: 'Up to two years, then deleted.',
   },
   {
+    what: 'The Heavenly Ranking, only if you join it: your cultivator’s name, title, race, path, realm, combat power and fighting numbers, beasts slain, achievements, spirit stones and which life it is',
+    where: 'Supabase, where every visitor to the ranking can read it. Never your email or anything else about your account.',
+    why: 'So other players can see where you stand and duel your cultivator. Nothing is published until you press “Show me on the Heavenly Ranking”.',
+    basis: 'Your consent, given by joining. Withdraw it at any time with “Take me off it”, which deletes the entry.',
+    keptFor: 'Until you take yourself off the ranking, or delete your account.',
+  },
+  {
     what: 'Sound, music and motion preferences',
     where: 'Your browser only. These never leave your device.',
     why: 'To remember how you like the game to behave.',
@@ -71,7 +78,7 @@ export const DATA_WE_STORE = [
 
 /** Third parties that can see data, and what they do. Keep this list honest and short. */
 export const SUBPROCESSORS = [
-  { name: 'Supabase', role: 'Accounts, cloud saves and the anonymous play statistics', link: 'https://supabase.com/privacy' },
+  { name: 'Supabase', role: 'Accounts, cloud saves, the Heavenly Ranking and the anonymous play statistics', link: 'https://supabase.com/privacy' },
   { name: 'Cloudflare', role: 'Serves the website files', link: 'https://www.cloudflare.com/privacypolicy/' },
 ] as const;
 

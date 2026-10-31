@@ -1,0 +1,186 @@
+import { useEffect, useState } from 'react';
+import { BOARDS, type BoardId } from '../data/heavenlyRanking';
+import { RACE_BY_ID } from '../data/races';
+import { realmStageName } from '../data/realms';
+import { challengeBlocker, entryKey, rankingRow, trustedBuild, type RankingEntry } from '../engine/systems/heavenlyRanking';
+import { playerDuelStats } from '../engine/systems/rivals';
+import { fetchBoard, placeOn, publishStanding, withdrawStanding } from '../platform/heavenlyRanking';
+import { session } from '../platform/session';
+import { useSession } from './auth/useSession';
+import { fmt } from './format';
+import { DuelMatchup } from './Power';
+import { useGame } from './useGame';
+
+/**
+ * The Heavenly Ranking (systems/heavenlyRanking.ts, platform/heavenlyRanking.ts): real players on
+ * shared boards, for those who chose to be on them, and a duel against any of them by the build
+ * they last published. On the Martial Stage beside the rivals' stele.
+ */
+export function HeavenlyRanking() {
+  const game = useGame();
+  const s = game.state;
+  const snap = useSession();
+  const me = session.account;
+  const [board, setBoard] = useState<BoardId>('realm');
+  const [rows, setRows] = useState<RankingEntry[] | null>(null);
+  const [place, setPlace] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [said, setSaid] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+
+  const load = async () => {
+    setError(null);
+    try {
+      const got = await fetchBoard(board);
+      setRows(got);
+      if (s.online.ranked && me) {
+        const mine = rankingRow(game);
+        const value = { realm: mine.realm * 10 + mine.stage, power: mine.power, kills: mine.kills, achievements: mine.achievements, wealth: mine.wealth }[board];
+        setPlace(await placeOn(board, value));
+      } else setPlace(null);
+    } catch {
+      setRows([]);
+      setError('The ranking could not be reached. Check your connection and look again.');
+    }
+  };
+
+  useEffect(() => {
+    if (snap.cloudConfigured) void load();
+    // Reload when the board changes or you join or leave.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [board, s.online.ranked, snap.cloudConfigured]);
+
+  if (!snap.cloudConfigured) {
+    return (
+      <section className="panel col">
+        <h3>The Heavenly Ranking</h3>
+        <span className="text-sm">
+          The ranking of real players, and duels against them, need a cloud account, which this version of the game does not have. Play at
+          ascendantdao.com to join it.
+        </span>
+      </section>
+    );
+  }
+
+  const join = async (on: boolean) => {
+    if (!me) return;
+    setBusy(true);
+    setError(null);
+    try {
+      if (on) await publishStanding(me.userId, me.slot, game);
+      else await withdrawStanding(me.userId, me.slot);
+      game.setRanked(on);
+    } catch {
+      setError(on ? 'You could not be put on the ranking just now. Try again in a moment.' : 'You could not be taken off just now. Try again in a moment.');
+    }
+    setBusy(false);
+  };
+
+  const def = BOARDS.find((b) => b.id === board)!;
+  const valueOf = (e: RankingEntry) =>
+    board === 'realm' ? realmStageName(e.realm, e.stage) : board === 'power' ? `⚔ ${fmt(e.power)}` : board === 'wealth' ? `${fmt(e.wealth)} stones` : fmt(board === 'kills' ? e.kills : e.achievements, 0);
+
+  return (
+    <div className="col" style={{ gap: 12 }}>
+      <section className="panel col" style={{ gap: 6 }}>
+        <h3 style={{ margin: 0 }}>The Heavenly Ranking</h3>
+        <span className="text-sm muted">
+          Real cultivators, on boards shared between every player who chose to be on them. A duel is fought by the build each of you last
+          published, once a day against each cultivator. Nothing changes hands: it is for the standing.
+        </span>
+        {!me ? (
+          <span className="text-sm">Sign in with a cloud save to join the ranking and challenge the cultivators on it. Anyone can look.</span>
+        ) : s.online.ranked ? (
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <span className="jade text-sm">You are on the ranking as {rankingRow(game).name}.</span>
+            <button className="small" disabled={busy} onClick={() => void join(false)}>
+              Take me off it
+            </button>
+          </div>
+        ) : (
+          <div className="col" style={{ gap: 4 }}>
+            <div>
+              <button className="primary" disabled={busy} onClick={() => void join(true)}>
+                Show me on the Heavenly Ranking
+              </button>
+            </div>
+            <span className="muted text-xs">Other players will see your cultivator’s name, title, race, realm and numbers, never your email. You can take yourself off any time.</span>
+          </div>
+        )}
+      </section>
+
+      <div className="tabs" role="tablist" aria-label="Boards">
+        {BOARDS.map((b) => (
+          <button key={b.id} role="tab" aria-selected={board === b.id} className={board === b.id ? 'active' : ''} onClick={() => setBoard(b.id)}>
+            {b.name}
+          </button>
+        ))}
+        <button className="small" onClick={() => void load()}>
+          Refresh
+        </button>
+      </div>
+      <span className="muted text-sm">
+        {def.says}
+        {place !== null && <span className="gold"> You stand {place}.</span>}
+      </span>
+      {error && <span className="warning-text text-sm">{error}</span>}
+      {said && (
+        <span aria-live="polite" className="text-sm">
+          {said}
+        </span>
+      )}
+
+      {rows === null ? (
+        <span className="muted text-sm">Reading the ranking…</span>
+      ) : rows.length === 0 ? (
+        <span className="muted text-sm">Nobody is on this board yet. Be the first.</span>
+      ) : (
+        <ol className="col" style={{ gap: 6, margin: 0, padding: 0, listStyle: 'none' }}>
+          {rows.map((e, i) => {
+            const key = entryKey(e);
+            const mine = !!me && e.user_id === me.userId && e.slot === me.slot;
+            const blocked = challengeBlocker(s, e, me, Date.now());
+            const them = trustedBuild(e);
+            return (
+              <li key={key} className={`card col ${mine ? 'active' : ''}`} style={{ gap: 4 }}>
+                <div className="spread">
+                  <span>
+                    <strong>
+                      {i + 1}. {RACE_BY_ID[e.race]?.icon ?? ''} {e.name}
+                    </strong>
+                    {e.title && <span className="muted text-sm"> · {e.title}</span>}
+                  </span>
+                  <span className="gold text-sm">{valueOf(e)}</span>
+                </div>
+                <span className="muted text-xs">
+                  {realmStageName(e.realm, e.stage)} · life {e.lives}
+                  {mine ? ' · you' : ''}
+                </span>
+                {!mine && (
+                  <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                    <button className="small" onClick={() => setOpen(open === key ? null : key)} aria-expanded={open === key}>
+                      {open === key ? 'Hide' : 'Weigh them up'}
+                    </button>
+                    <button
+                      className="small"
+                      disabled={!!blocked}
+                      title={blocked ?? undefined}
+                      onClick={() => {
+                        const r = game.challengeCultivator(e, me);
+                        if (r) setSaid(r.won ? `You beat ${e.name}.` : `${e.name} beats you.`);
+                      }}
+                    >
+                      Challenge
+                    </button>
+                  </div>
+                )}
+                {open === key && them && <DuelMatchup me={playerDuelStats(game)} them={them} />}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </div>
+  );
+}

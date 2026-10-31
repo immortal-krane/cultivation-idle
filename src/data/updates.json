@@ -1,5 +1,102 @@
 [
   {
+    "date": "2026-10-30",
+    "title": "Festivals, Clans and the World Below",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Festivals",
+        "items": [
+          "Nine festivals come round on their real dates: Spring Festival, Lantern, Qingming, Dragon Boat, Qixi, Ghost Festival, Mid-Autumn, Double Ninth and Winter Solstice. The first is the Winter Solstice, 19 to 25 December.",
+          "Each runs about a week, with a secret realm that opens only then, its dish at every restaurant, and a rite to keep each day.",
+          "Guess the lantern riddles, row the Dragon Boat race to the drum, cross the magpie bridge with your companion, and more.",
+          "Beat a festival's guardian once and its keepsake is yours, a piece for your abode."
+        ]
+      },
+      {
+        "heading": "Clan",
+        "items": [
+          "Raise children with your Dao companion. They take your family name, you choose the rest, and they grow up, cultivate and take a duty.",
+          "Found a clan seated in any town, and send its caravans to other towns' markets, with a grown child riding as escort.",
+          "While at war with a sect, storm its town with your children at your side. A town held pays tribute, and its old sect will come back for it."
+        ]
+      },
+      {
+        "heading": "Races",
+        "items": [
+          "Be born human, demon, divine or fox spirit, chosen when a life begins. Each has a strength and a cost.",
+          "Everyone playing now is human, and chooses again in the next life."
+        ]
+      },
+      {
+        "heading": "The World Below",
+        "items": [
+          "Eight regions of demons and the dead, from Core Formation up, through the Ghost Gate under the Blackwind Marsh. They are on the Combat page until their map is painted.",
+          "Six new beasts whose eggs fall only there. The Blood Jiao bonds only with a demonic cultivator, the Yin-Yang Koi only with a heavenly root, and the Moonlit Bai Ze only with the divine."
+        ]
+      },
+      {
+        "heading": "Martial Stage",
+        "items": [
+          "A weekly Open Tournament for everyone, sect or none.",
+          "Wager on the rivals' own bouts.",
+          "Rivals you leave behind catch up at their own pace, so a fast climb buys you quiet days."
+        ]
+      },
+      {
+        "heading": "Your Sect and Disciples",
+        "items": [
+          "Your sect holds its own monthly tournament.",
+          "Your personal disciples go to the Gathering of Young Talents.",
+          "The sect treasury stocks goods all the way to Sect Ancestor."
+        ]
+      },
+      {
+        "heading": "Gear and Titles",
+        "items": [
+          "Bind one piece of gear as your natal treasure and temper it realm by realm, so it grows with you.",
+          "Every title gives a bonus that fits its deed."
+        ]
+      },
+      {
+        "heading": "The People You Know",
+        "items": [
+          "Everyone you know lives a life of their own, kept on their page. Your partner and Kindred Spirits tell you about it.",
+          "Something new at every level of your Dao companion bond."
+        ]
+      },
+      {
+        "heading": "Trouble from Above",
+        "items": [
+          "From Spirit Severing, someone in a higher realm may lay a curse on you, lifted in three steps on The World page."
+        ]
+      },
+      {
+        "heading": "The Story",
+        "items": [
+          "Any story scene can wait until you have time, and every scene you have read can be watched again from the Codex.",
+          "173 new paintings: meetings, story moments, lands, battlegrounds and loading screens."
+        ]
+      },
+      {
+        "heading": "Settings",
+        "items": [
+          "Every kind of Chronicle event can have its own sound, or none."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "Rivals stay a step behind you, and a fight at your own rank is about even.",
+          "Life Fire truly doubles your qi, and Life Fire and Blood Burning stay worth it to the last realm.",
+          "Remembered Scriptures and Remembered Arts now say which keeps manuals and which keeps techniques.",
+          "High-realm monsters' cards show their stage again."
+        ]
+      }
+    ],
+    "next": "Playing together online."
+  },
+  {
     "date": "2026-10-28",
     "title": "The Story Begins",
     "intro": "",
@@ -954,71 +1051,5 @@
       }
     ],
     "next": "Combat and Techniques."
-  },
-  {
-    "date": "2026-10-16",
-    "title": "Meridians, Gu, Seclusion, Lifespan and Equipment Sets",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Meridians",
-        "items": [
-          "Eight new Immortal Gates past the Eight Heavenly Gates, from Spirit Severing to Dao Ancestor.",
-          "From Spirit Severing, refine your open acupoints through 5 ranks. Each rank adds the point's bonus again, and refining never fails.",
-          "Three new routes for the later realms, steadier and purer than the Macrocosmic Orbit.",
-          "On phones, tap the figure to guide qi, so you can watch the pulse and press in one place.",
-          "New Gate-Sundering Immortal Pill: +20% to breach a gate, stacking with the other gate pills."
-        ]
-      },
-      {
-        "heading": "Gu Cultivation",
-        "items": [
-          "Eight new Immortal Gu, ranks 6 to 9, for the immortal realms.",
-          "Refine a Gu upward twice: a rank heavier and half again as strong each time.",
-          "Killer moves: certain Gu held together give an extra bonus on top.",
-          "An unfed Gu now goes dormant and wakes when fed. It only dies after a whole day without food.",
-          "You're warned when any Gu has less than an hour of food left, and food is shown in real time."
-        ]
-      },
-      {
-        "heading": "Seclusion",
-        "items": [
-          "Fixed: a term's insight could be lost when your best Dao was full. Now nothing is lost.",
-          "Choose which Dao a term's insight goes to.",
-          "See about how much qi each term will give before you seal the door.",
-          "Seal the same term again automatically when one ends.",
-          "Moments behind the door: a vision, a whisper, a knock or a tide of qi, each with a choice. If you're away, the safe choice is made for you."
-        ]
-      },
-      {
-        "heading": "Character",
-        "items": [
-          "Lifespan now matters all game. Each realm gives about a hundred years instead of millions, so a year (one real day) counts. Old saves are given at least 30 years left.",
-          "Burn your lifespan for power: spend 10 or 25 years for double cultivation, a burst of strength, an easier breakthrough, or resistance to tribulation lightning. You can never burn within 10 years of the end.",
-          "A lifespan bar on the Character page shows how many years you have left.",
-          "Titles now show their rarity by colour: plain, jade, violet, and gold for the hardest deeds, which glows."
-        ]
-      },
-      {
-        "heading": "Storage Ring",
-        "items": [
-          "Equipment sets: a weapon of any style, the robe and the charm of the same tier form a set. Two pieces give a bonus, all three give more. Any grade counts. 12 sets, from Wandering Disciple to Origin.",
-          "New Sea Sovereign Pearl, the charm for the Core Formation set. Forge it or take it from the Abyssal Leviathan.",
-          "Compare before you equip: see what a piece would change, and whether it starts, completes or breaks a set.",
-          "An item's grades now share one slot, with the grade picked inside it.",
-          "Each combat path remembers its gear and puts it back on when you switch to it.",
-          "Take qi, purity, stability and lifespan pills 5, 10 or as many as is safe at once, and eat food until full."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "The later Immortal Gu and the Spirit Vein's top levels now only ask for materials you can get by then.",
-          "Gu that eat the same food no longer each count the whole stack.",
-          "Soulforged and the other mid-realm forged gear sold for less than the gear before it. Prices now climb properly."
-        ]
-      }
-    ],
-    "next": "Opportunities and Treasures."
   }
 ]

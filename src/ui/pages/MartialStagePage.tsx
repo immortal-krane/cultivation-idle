@@ -1,3 +1,4 @@
+import { HeavenlyRanking } from '../HeavenlyRanking';
 import { RANK } from '../../data/palette';
 import { Term } from '../Term';
 import { wornTitle } from '../../data/titles';
@@ -48,7 +49,7 @@ import { useGame } from '../useGame';
  * wherever you are looking and a challenge left unanswered costs you karma.
  */
 
-type Tab = 'stele' | 'upper' | 'rivals' | 'open' | 'wagers' | 'bouts';
+type Tab = 'stele' | 'upper' | 'rivals' | 'open' | 'wagers' | 'bouts' | 'heaven';
 
 const TABS: [Tab, string][] = [
   ['stele', 'The Stele'],
@@ -57,6 +58,7 @@ const TABS: [Tab, string][] = [
   ['open', 'Open Tournament'],
   ['wagers', 'Wagers'],
   ['bouts', 'Sect Bouts'],
+  ['heaven', 'Heavenly Ranking'],
 ];
 const TAB_IDS = TABS.map(([id]) => id);
 
@@ -136,6 +138,7 @@ export function MartialStagePage() {
       {tab === 'open' && <OpenTournament />}
       {tab === 'wagers' && <Wagers />}
       {tab === 'bouts' && <SectBouts />}
+      {tab === 'heaven' && <HeavenlyRanking />}
     </div>
   );
 }

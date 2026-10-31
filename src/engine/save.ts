@@ -89,6 +89,11 @@ const migrations: Record<number, Migration> = {
     if (raw.player) raw.player.race ??= 'human';
     return raw;
   },
+  73: (raw) => {
+    // The Heavenly Ranking (roadmap stage 9): nobody is on it until they choose to be.
+    raw.online ??= { ranked: false, duels: {} };
+    return raw;
+  },
   // 68 -> 69: the story can be put aside for later.
   68: (raw) => {
     if (raw.story) raw.story.aside ??= false;

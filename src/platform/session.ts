@@ -1,3 +1,4 @@
+import { keepStandingFresh } from './heavenlyRanking';
 import type { User } from '@supabase/supabase-js';
 import { Game } from '../engine/game';
 import { newSeed } from '../engine/rng';
@@ -119,6 +120,11 @@ export class SessionController {
   };
   private listeners = new Set<() => void>();
   private user: User | null = null;
+
+  /** The signed-in account and the character being played, for the Heavenly Ranking; null when playing on the device alone. */
+  get account(): { userId: string; slot: number } | null {
+    return this.user && this.snap.mode === 'cloud' && this.snap.slot !== null ? { userId: this.user.id, slot: this.snap.slot } : null;
+  }
   private timers: ReturnType<typeof setInterval>[] = [];
   private dirty = false;
   private pushing = false;
@@ -514,6 +520,8 @@ export class SessionController {
       if (r.ok) {
         this.setBase(this.key!, { stamp: r.stamp, touched: this.touches !== touches });
         this.setSync({ state: this.dirty ? 'pending' : 'synced', lastSyncedAt: r.at, error: null });
+        // A cultivator on the Heavenly Ranking keeps their standing there up to date.
+        void keepStandingFresh(this.user.id, this.snap.slot ?? 0, game);
       } else {
         this.dirty = true;
         refused = true;

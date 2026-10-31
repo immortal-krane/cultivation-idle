@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { REFINING_STONE } from '../data/crafting';
 import { ITEMS } from '../data/items';
-import { REALMS } from '../data/realms';
+import { REALMS, realmTitle } from '../data/realms';
 import { Game } from './game';
 import { createInitialState } from './state';
 import { addItem } from './systems/inventory';
-import { bindBlocker, natalGrowth, NATAL_SHARE_PER_REALM, temperBlocker, temperCost } from './systems/natal';
+import { bindBlocker, fullyTempered, natalGrowth, NATAL_SHARE_PER_REALM, temperBlocker, temperCost } from './systems/natal';
 
 // The natal treasure (El): gear that grows with you, as far as you temper it.
 
@@ -76,5 +76,14 @@ describe('the natal treasure', () => {
     expect(g.bindNatal(other.id)).toBe(true);
     expect(natalGrowth(g.state, weapon.id, 'attackFlat')).toBe(1);
     expect(g.state.natal.realm).toBe(other.equip!.realmReq);
+  });
+
+  it('stops at the last realm, and never offers to temper past it', () => {
+    const g = armed(REALMS.length - 1);
+    g.state.natal = { itemId: weapon.id, realm: REALMS.length - 1 };
+    g.state.player.realm = REALMS.length - 1;
+    expect(fullyTempered(g.state)).toBe(true);
+    expect(temperBlocker(g.state)).toMatch(/last realm/);
+    expect(realmTitle(REALMS.length)).toBe(realmTitle(REALMS.length - 1));
   });
 });

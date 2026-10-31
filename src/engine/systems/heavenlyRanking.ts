@@ -1,0 +1,122 @@
+import { powerCeiling, RANKING_NAME_MAX } from '../../data/heavenlyRanking';
+import { raceOf, type RaceId } from '../../data/races';
+import { REALMS } from '../../data/realms';
+import { wornTitle } from '../../data/titles';
+import type { BaseElement, DamageType } from '../../data/types';
+import { addStat, type GameContext, type GameState } from '../state';
+import { effectiveLuck } from './luck';
+import { duelPower } from './power';
+import { playerDuelStats, simulateDuel, type DuelResult, type DuelStats } from './rivals';
+import { localDateKey } from './time';
+
+// The Heavenly Ranking's rules (data/heavenlyRanking.ts): what a cultivator publishes, whether
+// another's published build can be believed, and a duel against it. Nothing here talks to the
+// server; platform/heavenlyRanking.ts does that.
+
+/** One cultivator on the ranking, as the database holds them. */
+export interface RankingEntry {
+  user_id: string;
+  slot: number;
+  name: string;
+  title: string | null;
+  race: RaceId;
+  path: string;
+  realm: number;
+  stage: number;
+  power: number;
+  kills: number;
+  achievements: number;
+  wealth: number;
+  lives: number;
+  build: DuelStats;
+  updated_at?: string;
+}
+
+export type PublishedRow = Omit<RankingEntry, 'user_id' | 'slot' | 'updated_at'>;
+
+/** What this cultivator publishes: their standing on every board, and the build that fights for them. */
+export function rankingRow(ctx: GameContext): PublishedRow {
+  const s = ctx.state;
+  const build = playerDuelStats(ctx);
+  return {
+    name: (s.player.name || 'Nameless Cultivator').replace(/\s+/g, ' ').trim().slice(0, RANKING_NAME_MAX),
+    title: wornTitle(s)?.slice(0, 40) ?? null,
+    race: raceOf(s).id,
+    path: s.player.activePath,
+    realm: s.player.realm,
+    stage: Math.min(9, s.player.stage),
+    power: Math.min(duelPower(build).power, powerCeiling(s.player.realm)),
+    kills: Math.min(1_000_000_000, Math.floor(s.stats.kills ?? 0)),
+    achievements: Object.keys(s.legacy.achievements).length,
+    wealth: Math.min(Number.MAX_SAFE_INTEGER, Math.floor(s.spiritStones)),
+    lives: s.legacy.lives + 1,
+    build: { ...build, mastered: build.mastered ? [...build.mastered] : undefined },
+  };
+}
+
+const ELEMENTS: (BaseElement | null)[] = ['metal', 'wood', 'water', 'fire', 'earth', null];
+const DAMAGE: DamageType[] = ['physical', 'qi', 'soul'];
+
+/**
+ * Another cultivator's build, if it can be believed: whole numbers where numbers belong, its realm
+ * the one on the board, and its power inside the realm's ceiling. The database refuses the worst
+ * already; this is the game refusing to fight a build that was changed after it was checked.
+ */
+export function trustedBuild(e: RankingEntry): DuelStats | null {
+  const b = e.build as Partial<DuelStats> | null;
+  if (!b || typeof b !== 'object') return null;
+  const nums = [b.realm, b.maxHp, b.attack, b.accuracy, b.evasion, b.attackIntervalSec, b.critChance, b.defense?.physical, b.defense?.qi, b.defense?.soul];
+  if (!nums.every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0)) return null;
+  if (b.realm !== e.realm || !REALMS[b.realm] || b.attackIntervalSec! < 0.2) return null;
+  if (!ELEMENTS.includes(b.element ?? null) || !DAMAGE.includes(b.damageType as DamageType)) return null;
+  const build: DuelStats = {
+    realm: b.realm!, maxHp: b.maxHp!, attack: b.attack!, accuracy: b.accuracy!, evasion: b.evasion!,
+    defense: { physical: b.defense!.physical, qi: b.defense!.qi, soul: b.defense!.soul },
+    attackIntervalSec: b.attackIntervalSec!, critChance: Math.min(100, b.critChance!),
+    element: b.element ?? null, damageType: b.damageType as DamageType,
+    mastered: Array.isArray(b.mastered) ? b.mastered.filter((x): x is BaseElement => ELEMENTS.includes(x)) : undefined,
+    mastery: typeof b.mastery === 'number' && Number.isFinite(b.mastery) ? Math.max(0, Math.min(1, b.mastery)) : undefined,
+  };
+  return duelPower(build).power <= powerCeiling(b.realm!) ? build : null;
+}
+
+/** Who a ranking entry is, for keeping one challenge a day each. */
+export function entryKey(e: Pick<RankingEntry, 'user_id' | 'slot'>): string {
+  return `${e.user_id}:${e.slot}`;
+}
+
+/** Why you cannot challenge this cultivator now, or null. `me` is your own account and slot, if signed in. */
+export function challengeBlocker(state: GameState, e: RankingEntry, me: { userId: string; slot: number } | null, now: number): string | null {
+  if (!me) return 'Sign in to a cloud save to duel other cultivators.';
+  if (!state.online.ranked) return 'Join the ranking first: a duel is fought by both builds, so yours must be on it too.';
+  if (e.user_id === me.userId && e.slot === me.slot) return 'That is you.';
+  if (state.online.duels[entryKey(e)] === localDateKey(now)) return 'You fought them today. Tomorrow.';
+  if (!trustedBuild(e)) return 'Their published build cannot be read. They need to play again for it to be put right.';
+  return null;
+}
+
+/**
+ * Duel another player's cultivator, fought by the build they last published: once a day each. A
+ * win is counted, and only that: no stones change hands, so nothing here is worth farming.
+ */
+export function challengeCultivator(ctx: GameContext, e: RankingEntry, me: { userId: string; slot: number } | null, now: number): DuelResult | null {
+  const s = ctx.state;
+  if (challengeBlocker(s, e, me, now)) return null;
+  const them = trustedBuild(e)!;
+  s.online.duels[entryKey(e)] = localDateKey(now);
+  // Keep the record to the last few hundred opponents.
+  const keys = Object.keys(s.online.duels);
+  if (keys.length > 300) for (const k of keys.slice(0, keys.length - 300)) delete s.online.duels[k];
+  const result = simulateDuel(s.rng, playerDuelStats(ctx), them, effectiveLuck(s, ctx.mods()));
+  addStat(s, 'playerDuels');
+  if (result.won) addStat(s, 'playerDuelsWon');
+  ctx.log(result.won ? `☯️ You meet ${e.name} on the Heavenly Ranking and win.` : `☯️ ${e.name} beats you on the Heavenly Ranking.`, result.won ? 'success' : 'info');
+  ctx.invalidate();
+  return result;
+}
+
+/** Join or leave the ranking. Leaving takes you off it the next time the game reaches the server. */
+export function setRanked(ctx: GameContext, on: boolean): void {
+  ctx.state.online.ranked = on;
+  ctx.invalidate();
+}
