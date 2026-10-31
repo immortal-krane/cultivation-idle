@@ -127,6 +127,16 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  79: (raw) => {
+    // Chaos Emperor to Origin Lord: your universe's tribute, the Chaos Tribulation, the Origin Well.
+    if (raw.beyond) {
+      raw.beyond.tributeDay ??= '';
+      raw.beyond.stormDay ??= '';
+      raw.beyond.chaosTempered ??= 0;
+      raw.beyond.wellSec ??= 0;
+    }
+    return raw;
+  },
   // 68 -> 69: the story can be put aside for later.
   68: (raw) => {
     if (raw.story) raw.story.aside ??= false;

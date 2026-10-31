@@ -495,6 +495,72 @@ const REGIONS_HIGH: HighRegion[] = [
       { name: 'The Chaos Sovereign Who Waits', icon: '🌀', element: null, damageType: 'qi', boss: true, bulk: 1.6, bite: 1.3, description: 'It has called chaos to it since before the first universe, and has been waiting a long time for someone to call it back.' },
     ],
   },
+  // Chaos Emperor to Origin Lord: laws set down in chaos, the edge where it ends, and the spring
+  // everything began at.
+  {
+    id: 'lawgiversReach',
+    name: 'The Lawgiver’s Reach',
+    realms: [27, 27],
+    qiDensity: 17.5,
+    description: 'Chaos with laws set down in it, as stones are set in a river. Some of the laws hold. The things that live between them are not sure which.',
+    denizens: [
+      { name: 'Fresh-Set Law', icon: '⚖️', element: 'metal', damageType: 'qi', description: 'A law set down in the chaos yesterday, and very keen to be obeyed.' },
+      { name: 'Chaos Bull', icon: '🐃', element: 'earth', damageType: 'physical', bulk: 1.4, description: 'It charges through laws as if they were fences, and mostly they are.' },
+      { name: 'Lawless Wisp', icon: '💨', element: 'wood', damageType: 'soul', bulk: 0.7, bite: 1.3, description: 'A scrap of chaos no law has caught yet. It means to stay that way.' },
+      { name: 'Herald of Decrees', icon: '📯', element: 'fire', damageType: 'qi', bite: 1.2, description: 'It announces every new law, loudly, and enforces it more loudly.' },
+      { name: 'Judge of the Unformed', icon: '👁️', element: 'water', damageType: 'soul', description: 'It judges things that have not been made yet, and has never once acquitted anyone.' },
+      { name: 'The Lawgiver of Chaos', icon: '📜', element: null, damageType: 'qi', boss: true, bulk: 1.5, bite: 1.2, description: 'It set the first laws in chaos, and has been setting them ever since, mostly on whoever is nearest.' },
+    ],
+  },
+  {
+    id: 'edgeOfChaos',
+    name: 'The Edge of Chaos',
+    realms: [27, 28],
+    qiDensity: 18.4,
+    description: 'Even chaos ends. Here it thins to a ragged shore, and the things that live on it guard the edge from both sides.',
+    denizens: [
+      { name: 'Fraying Chaos', icon: '🌪️', element: 'water', damageType: 'qi', description: 'Chaos coming apart at the edge, and taking whatever it can with it.' },
+      { name: 'Edge-Walker', icon: '🚶', element: 'metal', damageType: 'physical', bite: 1.2, description: 'It walks the edge of chaos and has never once looked over it.' },
+      { name: 'Shoreline Colossus', icon: '🏔️', element: 'earth', damageType: 'physical', bulk: 1.5, description: 'A mountain standing where chaos stops, to stop anything else.' },
+      { name: 'Last Ripple', icon: '🫗', element: 'water', damageType: 'soul', bulk: 0.8, bite: 1.3, description: 'The last ripple of the sea of chaos, still spreading, with nowhere left to go.' },
+      { name: 'Unmade Wyvern', icon: '🐲', element: 'fire', damageType: 'qi', description: 'It flew too near the edge, and part of it went over.' },
+      { name: 'Sentinel of Both Sides', icon: '🛡️', element: 'earth', damageType: 'soul', bulk: 1.3, description: 'It guards chaos from what is beyond, and what is beyond from chaos, and trusts neither.' },
+      { name: 'Chaos-Eater Moth', icon: '🦋', element: 'wood', damageType: 'soul', bulk: 0.7, bite: 1.3, description: 'It eats the edge of chaos a little at a time, and you are near the edge.' },
+      { name: 'The Warden at the Edge', icon: '🗝️', element: null, damageType: 'qi', boss: true, bulk: 1.5, bite: 1.2, description: 'It holds the key to the edge of chaos, and nobody has ever asked for it politely.' },
+    ],
+  },
+  {
+    id: 'pastTheEdge',
+    name: 'Past the Edge',
+    realms: [28, 29],
+    qiDensity: 19.3,
+    description: 'What lies past the edge of chaos: not nothing, which would be simpler, but the place everything came from before it was even chaos.',
+    denizens: [
+      { name: 'Preformless Thing', icon: '⚪', element: null, damageType: 'soul', description: 'Older than shape. It tries several on you.' },
+      { name: 'Origin Hound', icon: '🐾', element: 'water', damageType: 'physical', bite: 1.2, description: 'It follows every scent back to where it began, and you began somewhere.' },
+      { name: 'Seed of a Law', icon: '🌱', element: 'wood', damageType: 'qi', description: 'A law that has not sprouted yet. It roots in whatever it lands on.' },
+      { name: 'First Echo', icon: '🔔', element: 'metal', damageType: 'soul', bulk: 0.8, bite: 1.3, description: 'The echo of the first sound there ever was, still going, still loud.' },
+      { name: 'Unbegun Titan', icon: '🦣', element: 'earth', damageType: 'physical', bulk: 1.5, description: 'It was going to be the first of something, and is waiting its turn.' },
+      { name: 'Dawn Before Light', icon: '🌄', element: 'fire', damageType: 'qi', bite: 1.2, description: 'The moment before the first light, and very protective of the dark.' },
+      { name: 'Root of Chaos', icon: '🌳', element: 'wood', damageType: 'physical', bulk: 1.3, description: 'The root the sea of chaos grows from. It does not like being dug at.' },
+      { name: 'The One Who Stepped Past', icon: '👣', element: null, damageType: 'qi', boss: true, bulk: 1.5, bite: 1.25, description: 'A Chaos Supreme of an age gone by, who stepped past the edge and never came back the same.' },
+    ],
+  },
+  {
+    id: 'springOfOrigin',
+    name: 'The Spring of Origin',
+    realms: [29, 29],
+    qiDensity: 20.3,
+    description: 'Where everything begins, welling up out of the ground as clear water. Things come to drink at it, and do not share.',
+    denizens: [
+      { name: 'Well-Spirit', icon: '⛲', element: 'water', damageType: 'qi', description: 'It has drunk from the origin so long that it is made of it.' },
+      { name: 'Origin Crane', icon: '🕊️', element: 'metal', damageType: 'qi', bite: 1.2, description: 'It stands in the spring on one leg, and has since before there were legs.' },
+      { name: 'First-Spring Serpent', icon: '🐍', element: 'water', damageType: 'physical', description: 'It drank first, and means to drink last.' },
+      { name: 'Keeper of Beginnings', icon: '📖', element: 'earth', damageType: 'soul', bulk: 1.3, description: 'It keeps the book every beginning is written in, and you are not in it yet.' },
+      { name: 'Newborn Law', icon: '🌟', element: 'fire', damageType: 'soul', bulk: 0.7, bite: 1.3, description: 'A law of the world so new it has never been obeyed. It would like to start with you.' },
+      { name: 'The Wellkeeper of Origin', icon: '🪣', element: null, damageType: 'qi', boss: true, bulk: 1.6, bite: 1.3, description: 'It has kept the spring of origin since the first drop, and has never let anyone take a cup.' },
+    ],
+  },
 ];
 
 export const slug = (name: string) =>
@@ -528,7 +594,8 @@ function lootFor(id: string, realm: number, boss: boolean) {
     : realm >= 9 ? 'beast_core_5'
     : 'beast_core_4';
   const rare =
-    realm >= 24 ? 'primordial_qi'
+    realm >= 27 ? 'law_shard'
+    : realm >= 24 ? 'primordial_qi'
     : realm >= 21 ? 'severed_thread'
     : realm >= 18 ? 'dao_seal'
     : realm >= 14 ? 'dao_fragment'

@@ -169,6 +169,17 @@ export const SECRET_REALMS: SecretRealmDef[] = [
     guardianLoot: [w('hg_26_charm', 1, 1, 2), w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('egg_chaosHundun', 1, 1, 1), w('primordial_qi', 2, 3, 2)],
     inheritance: [w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('manual_azure_dragon', 1, 1, 1), w('manual_kiln_fire', 1, 1, 2), w('manual_evergreen_pine', 1, 1, 2)],
   },
+  {
+    id: 'hallOfUnwrittenLaws', name: 'Hall of Unwritten Laws', icon: '⚖️',
+    description: 'A hall at the edge of chaos where the laws not yet set down wait their turn. Each floor is a law nobody has written, and each one is trying to be the first.',
+    minRealm: 27, maxRealm: 29, periodHours: 12, openMinutes: 150, offsetHours: 6, floors: 32,
+    monsters: ['freshSetLaw', 'lawlessWisp', 'heraldOfDecrees', 'frayingChaos', 'lastRipple', 'chaosEaterMoth', 'preformlessThing', 'seedOfALaw', 'firstEcho', 'newbornLaw'],
+    guardian: 'theWardenAtTheEdge',
+    herbs: [w('law_shard', 1, 1, 3), w('primordial_qi', 1, 2, 3), w('severed_thread', 1, 2, 2), w('part_chaosBull', 1, 2, 2), w('part_rootOfChaos', 1, 2, 2)],
+    treasures: [w('hg_28_pill', 1, 1, 3), w('hg_29_pill', 1, 1, 2), w('heaven_defying_fruit', 1, 2, 2), w('immortal_peach_pill', 1, 1, 1), w('dao_seed_sword', 1, 1, 1)],
+    guardianLoot: [w('hg_29_charm', 1, 1, 2), w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('egg_chaosQiongqi', 1, 1, 1), w('law_shard', 2, 3, 2)],
+    inheritance: [w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('manual_azure_dragon', 1, 1, 1), w('manual_kiln_fire', 1, 1, 2), w('manual_evergreen_pine', 1, 1, 2)],
+  },
 ];
 
 // Dao Fruit of each realm's grade in its treasure chambers, from Core Formation's realms up.

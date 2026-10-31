@@ -174,6 +174,23 @@ export const DUNGEONS: DungeonDef[] = [
     chest: { stones: [1.9e19, 3.25e19], loot: [{ itemId: 'primordial_qi', min: 4, max: 7, chance: 1 }, { itemId: 'severed_thread', min: 6, max: 10, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.25 }, { itemId: 'heaven_defying_fruit', min: 1, max: 2, chance: 0.16 }] },
     firstClear: [{ itemId: 'heaven_defying_fruit', qty: 3 }],
   },
+  {
+    id: 'acrossTheEdgeOfChaos', name: 'Across the Edge of Chaos', icon: '🗝️', realmBand: 'Chaos Emperor – Chaos Supreme',
+    description: 'Along the ragged shore where chaos ends, past the things that guard it from both sides, to the warden who holds its key.',
+    monsters: ['frayingChaos', 'edgeWalker', 'shorelineColossus', 'unmadeWyvern', 'sentinelOfBothSides', 'theWardenAtTheEdge'],
+    entryStones: 1.94e20,
+    chest: { stones: [2.7e20, 4.65e20], loot: [{ itemId: 'law_shard', min: 2, max: 4, chance: 1 }, { itemId: 'primordial_qi', min: 4, max: 8, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.2 }, { itemId: 'heaven_defying_fruit', min: 1, max: 2, chance: 0.14 }] },
+    firstClear: [{ itemId: 'heaven_defying_fruit', qty: 3 }],
+  },
+  {
+    id: 'toTheSpringOfOrigin', name: 'To the Spring of Origin', icon: '⛲',
+    realmBand: 'Chaos Supreme – Origin Lord',
+    description: 'Down to the spring everything began at, past the things that drink from it, to the one that has kept it since the first drop.',
+    monsters: ['wellSpirit', 'originCrane', 'firstSpringSerpent', 'keeperOfBeginnings', 'newbornLaw', 'theWellkeeperOfOrigin'],
+    entryStones: 2.8e21,
+    chest: { stones: [3.9e21, 6.7e21], loot: [{ itemId: 'law_shard', min: 4, max: 7, chance: 1 }, { itemId: 'primordial_qi', min: 6, max: 10, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.25 }, { itemId: 'heaven_defying_fruit', min: 1, max: 2, chance: 0.16 }] },
+    firstClear: [{ itemId: 'heaven_defying_fruit', qty: 3 }],
+  },
 ];
 
 export const DUNGEON_BY_ID: Record<string, DungeonDef> = Object.fromEntries(DUNGEONS.map((d) => [d.id, d]));

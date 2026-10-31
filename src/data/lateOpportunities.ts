@@ -598,6 +598,42 @@ export const LATE_OPPORTUNITIES: OpportunityDef[] = [
       { id: 'let', label: 'Let it sleep', success: { text: 'You let the peril sleep, and it lets you go. In the chaos that counts as friendship.', daoHeart: 5, insight: { dao: 'chaos', amount: 300 } } },
     ],
   },
+  {
+    id: 'aLawThatWillNotHold', title: 'A Law That Will Not Hold', icon: '⚖️', sources: ['meditate', 'explore'], minRealm: 27, weight: 5,
+    text: 'You set a law down in the chaos, small and plain: that water runs downhill. It holds for a breath, and then the chaos leans on it.',
+    choices: [
+      {
+        id: 'hold', label: 'Hold it up', check: { kind: 'daoHeart', min: 90 },
+        success: { text: 'You hold it until the chaos gives up leaning. Somewhere, water runs downhill for the first time.', items: [{ itemId: 'law_shard', qty: 1 }], insight: { dao: 'order', amount: 700 } },
+        failure: { text: 'It breaks under your hand, and the chaos laughs, if chaos can.', turbulence: 40, daoHeart: -4 },
+      },
+      { id: 'let', label: 'Let it wash away', success: { text: 'Not every law is worth keeping. You let this one go.', daoHeart: 5, insight: { dao: 'chaos', amount: 300 } } },
+    ],
+  },
+  {
+    id: 'theStormLooksBack', title: 'The Storm Looks Back', icon: '🌪️', sources: ['meditate'], minRealm: 28, weight: 4,
+    text: 'Deep in meditation you feel the Chaos Tribulation watching you, the way weather watches a field. It is curious what you will do next.',
+    choices: [
+      {
+        id: 'stare', label: 'Look back at it', check: { kind: 'luck', difficulty: 0.55 },
+        success: { text: 'You look back until it looks away. Your body remembers the stare.', insight: { dao: 'tribulation', amount: 700 }, stability: 60 },
+        failure: { text: 'It looks back harder. You come out of meditation with your hair standing on end.', damagePct: 0.25, turbulence: 35 },
+      },
+      { id: 'sit', label: 'Go on meditating', success: { text: 'You let it watch. It learns nothing from you, and leaves.', daoHeart: 5, insight: { dao: 'balance', amount: 300 } } },
+    ],
+  },
+  {
+    id: 'aCupFromTheSpring', title: 'A Cup from the Spring', icon: '⛲', sources: ['explore'], minRealm: 29, weight: 4,
+    text: 'At the spring of origin, a cup floats to you across the water, already full. Nobody is holding the other end.',
+    choices: [
+      {
+        id: 'drink', label: 'Drink', check: { kind: 'daoLevel', min: 9 },
+        success: { text: 'It tastes of nothing, then of everything, then of nothing again. You feel newly begun.', insight: { dao: 'origin', amount: 750 }, daoHeart: 6, stability: 80 },
+        failure: { text: 'It is too much beginning at once. You spend an hour forgetting your own name.', turbulence: 45, daoHeart: -5 },
+      },
+      { id: 'pour', label: 'Pour it back', success: { text: 'You pour it back into the spring. The spring seems pleased, which springs do not often manage.', karma: 6, insight: { dao: 'origin', amount: 300 } } },
+    ],
+  },
 ];
 
 /**

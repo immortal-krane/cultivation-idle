@@ -96,6 +96,7 @@ import { giftSent, receiveGift } from './systems/gifts';
 import { beginEpoch, chooseShape, tickUniverse } from './systems/universe';
 import { chooseSupreme, forgeGear, quickenTime, raiseSupreme, rewritePhysique, rewriteRace, rewriteRoot, seatThrone, setDefy, shapeRealm, type OwnRealmDesign, type Quickening } from './systems/beyond';
 import type { RaceId } from '../data/races';
+import { drawFromWell, faceChaosStorm, receiveTribute, type Tribute } from './systems/beyondOrigin';
 import type { GiftKind } from '../data/gifts';
 import { contestTown, decideOnChild, foundClan, moveSeat, nameChild, sendCaravan, setChildDuty, spendTimeWithChild, teachChild, tickClan } from './systems/clan';
 import type { CaravanSize, ChildDuty } from '../data/clan';
@@ -2066,6 +2067,18 @@ export class Game implements GameContext {
 
   shapeOwnRealm(design: OwnRealmDesign): boolean {
     return this.did(shapeRealm(this, design));
+  }
+
+  askTribute(kind: Tribute): boolean {
+    return this.did(receiveTribute(this, kind, Date.now()));
+  }
+
+  faceChaosTribulation(): boolean {
+    return this.did(!!faceChaosStorm(this, Date.now()));
+  }
+
+  drawOriginWell(): boolean {
+    return this.did(drawFromWell(this));
   }
 
   // Your universe (systems/universe.ts)

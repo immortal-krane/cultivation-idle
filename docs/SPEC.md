@@ -5485,6 +5485,28 @@ Save version 79. `BEYOND_OPEN` 9: Primordial Monarch, Primordial Emperor and Cha
   Sovereign), a test walks an Eternal Sovereign into Primordial Monarch, and the realm after Chaos
   Sovereign stays sealed.
 
+## Realms 28 to 30: chaos given laws, and the origin (2026-10-31)
+
+Save version 80. `BEYOND_OPEN` 12: Chaos Emperor, Chaos Supreme and Origin Lord open.
+
+- **Their content**: four hunting grounds (the Lawgiver's Reach, the Edge of Chaos, Past the Edge,
+  the Spring of Origin; 28 creatures with parts), a new rare drop (the Shard of Chaos Law,
+  `law_shard`), two gear tiers (Law-Forged at 28 and Wellspring at 29; "Origin" was taken), a
+  secret realm (Hall of Unwritten Laws), two dungeons, a master (the First Lawgiver, whose favour
+  works as the One Who Came Back's), an encounter and an achievement for each realm, and three
+  more for the three things below.
+- **Their own things** (systems/beyondOrigin.ts; ui/BeyondHeaven.tsx on the Cultivation page):
+  - Life in your universe, from Chaos Emperor: once a day its peoples send what you ask, with
+    spirit stones: offerings of primordial qi (2 + epochs), relics (shards of chaos law and severed
+    fate threads, by epochs), or a disciple with a heavenly root to your door.
+  - The Chaos Tribulation, from Chaos Supreme: once a day, a boss of your own realm to fight (the
+    secret realms' quick fight). Each win tempers you (+4% vitality, +3% attack, +2% tribulation
+    resistance), nine times a life, and it comes back 12% stronger each time; a loss leaves you
+    standing, hurt.
+  - The Origin Well, from Origin Lord: fills a draw every eight hours, online and away, and holds
+    three. A draw is 25 turns of each gathering profession's best work that needs nothing put in,
+    with 2 wisps of primordial qi and a shard of chaos law.
+
 ## The three world maps, painted again (2026-10-31)
 
 The owner painted all three maps as one set from the rewritten prompts (art/new-map/), straight

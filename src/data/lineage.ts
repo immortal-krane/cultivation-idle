@@ -350,6 +350,27 @@ export const MASTERS: MasterDef[] = [
       effect: 'Your next breakthrough attempt succeeds, whatever its chance (a tribulation after it must still be survived).',
     },
   },
+  {
+    id: 'firstLawgiver',
+    name: 'The First Lawgiver',
+    title: 'who set the first law in chaos, and lived to break it',
+    minRealm: 27,
+    maxRealm: 29,
+    description:
+      'Before there was a single law anywhere, she set one down in the chaos and watched it hold. She has broken most of her own laws since, and will teach you which were worth keeping.',
+    modifiers: [
+      { key: 'cultivationPct', value: 60 },
+      { key: 'tribulationResistPct', value: 18 },
+      { key: 'luckFlat', value: 6 },
+    ],
+    gift: null,
+    guidance: 'She writes a law on your palm in a script nobody reads any more. It fades, and you find you are keeping it anyway.',
+    favour: {
+      name: 'A law against lightning',
+      description: 'For one tribulation, she sets down a law that heaven’s storm must keep.',
+      effect: 'Your next tribulation comes as gently as heaven’s storms ever come, and she sits with you through the heart demon after it.',
+    },
+  },
 ];
 
 export const MASTER_BY_ID: Record<string, MasterDef> = Object.fromEntries(MASTERS.map((m) => [m.id, m]));

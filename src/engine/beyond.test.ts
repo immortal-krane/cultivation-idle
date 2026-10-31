@@ -60,6 +60,21 @@ import { MONSTERS, REGIONS } from '../data/combat';
 import { BEAST_SPECIES, CHAOS_SPECIES } from '../data/beasts';
 import { CHAOS_BEAST_REALM } from '../data/worldBelow';
 import { gearModifiers } from './systems/natal';
+import { CHAOS_TEMPER_MAX, fillWell, WELL_FILL_SEC, WELL_REALM, WELL_STORE } from './systems/beyond';
+import {
+  CHAOS_STORM_REALM,
+  chaosStorm,
+  drawFromWell,
+  faceChaosStorm,
+  receiveTribute,
+  stormBlocker,
+  TRIBUTE_REALM,
+  tributeBlocker,
+  tributeOf,
+  wellDraw,
+  wellReady,
+} from './systems/beyondOrigin';
+import { SKILLS } from '../data/skills';
 import { YEAR_REAL_SEC } from '../data/time';
 import { playerDuelStats, simulateDuel } from './systems/rivals';
 
@@ -147,6 +162,16 @@ describe('climbing it', () => {
     expect(g.state.player.realm).toBe(PRIMORDIAL_REALM);
   });
 
+  it('takes a Chaos Sovereign through the storm into Chaos Emperor', () => {
+    const g = atThePeak(TRIBUTE_REALM - 1);
+    expect(breakthroughChance(g, []).requirements.filter((r) => !r.met)).toEqual([]);
+    g.state.buffs.push({ id: 'unbreakable', name: 'Unbreakable', kind: 'technique', modifiers: [{ key: 'maxHpFlat', value: 1e40 }, { key: 'tribulationResistPct', value: 75 }, { key: 'heartDemonResist', value: 1000 }], remainingSec: 1e9 });
+    g.invalidate();
+    g.state.player.hp = 1e40;
+    expect(attemptBreakthrough(g, [])?.success).toBe(true);
+    expect(g.state.player.realm).toBe(TRIBUTE_REALM);
+  });
+
   it('stops at the last open realm: the next one is sealed', () => {
     expect(nextRealmAvailable(atThePeak(LAST_OPEN_REALM - 1).state)).toBe(true);
     const g = atThePeak(LAST_OPEN_REALM);
@@ -227,7 +252,7 @@ describe('the save', () => {
     const old = JSON.parse(serialize(g.state));
     delete old.beyond;
     old.version = 76;
-    expect(deserialize(JSON.stringify(old)).beyond).toEqual({ throne: [], throneDay: '', supreme: null, supremeLevel: 0, defy: false, fateRewritten: null, timeDay: '', condenseSec: 0, forged: {}, ownRealm: null });
+    expect(deserialize(JSON.stringify(old)).beyond).toEqual({ throne: [], throneDay: '', supreme: null, supremeLevel: 0, defy: false, fateRewritten: null, timeDay: '', condenseSec: 0, forged: {}, ownRealm: null, tributeDay: '', stormDay: '', chaosTempered: 0, wellSec: 0 });
     const v77 = JSON.parse(serialize(g.state));
     delete v77.beyond.defy;
     delete v77.beyond.timeDay;
@@ -426,5 +451,84 @@ describe('the beasts of chaos', () => {
     expect(eggCheck(g.state, 'egg_chaosHundun').reason).toMatch(/Chaos Sovereign/);
     g.state.player.realm = CHAOS_BEAST_REALM;
     expect(eggCheck(g.state, 'egg_chaosHundun').ok).toBe(true);
+  });
+});
+
+describe('life in your universe', () => {
+  it('sends what you ask once a day, more the more of the universe is forged', () => {
+    const g = sovereign(TRIBUTE_REALM);
+    g.state.legacy.universe.epoch = 5;
+    expect(tributeBlocker(sovereign(TRIBUTE_REALM - 1).state, 'qi', NOW)).toMatch(/Chaos Emperor/);
+    const wisps = tributeOf(g.state, 'qi').items[0].qty;
+    expect(receiveTribute(g, 'qi', NOW)).toBe(true);
+    expect(itemCount(g.state, PRIMORDIAL)).toBe(wisps);
+    expect(tributeBlocker(g.state, 'relics', NOW)).toMatch(/today/);
+    expect(receiveTribute(g, 'relics', NOW + 86_400_000)).toBe(true);
+    expect(itemCount(g.state, 'law_shard')).toBeGreaterThan(0);
+    g.state.legacy.universe.epoch = 9;
+    expect(tributeOf(g.state, 'qi').items[0].qty).toBeGreaterThan(wisps);
+    expect(g.state.stats.tributesReceived).toBe(2);
+  });
+
+  it('can send a child of your universe with a heavenly root, to be taught', () => {
+    const g = sovereign(TRIBUTE_REALM);
+    g.state.lineage.candidates = [];
+    expect(receiveTribute(g, 'disciple', NOW)).toBe(true);
+    expect(g.state.lineage.candidates).toHaveLength(1);
+    expect(g.state.lineage.candidates[0].grade).toBe('heavenly');
+  });
+});
+
+describe('the Chaos Tribulation', () => {
+  it('comes once a day from Chaos Supreme, and is not beaten bare', () => {
+    expect(stormBlocker(sovereign(CHAOS_STORM_REALM - 1).state, NOW)).toMatch(/Chaos Supreme/);
+    const g = sovereign(CHAOS_STORM_REALM);
+    g.state.player.hp = 1e9;
+    expect(faceChaosStorm(g, NOW)).toEqual({ won: false });
+    expect(g.state.player.hp).toBeGreaterThanOrEqual(1);
+    expect(stormBlocker(g.state, NOW)).toMatch(/today/);
+    expect(faceChaosStorm(g, NOW)).toBeNull();
+  });
+
+  it('tempers whoever beats it, nine times a life, and comes back stronger each time', () => {
+    const g = sovereign(CHAOS_STORM_REALM);
+    g.state.buffs.push({ id: 'mighty', name: 'Mighty', kind: 'technique', modifiers: [{ key: 'maxHpFlat', value: 1e40 }, { key: 'attackFlat', value: 1e30 }], remainingSec: 1e12 });
+    g.invalidate();
+    const first = chaosStorm(g.state).hp;
+    const hpBefore = g.mods().maxHpPct;
+    for (let day = 0; day < CHAOS_TEMPER_MAX + 2; day++) {
+      g.state.player.hp = 1e40;
+      expect(faceChaosStorm(g, NOW + day * 86_400_000)?.won).toBe(true);
+    }
+    expect(g.state.beyond.chaosTempered).toBe(CHAOS_TEMPER_MAX);
+    expect(chaosStorm(g.state).hp).toBeGreaterThan(first);
+    g.invalidate();
+    expect(g.mods().maxHpPct).toBeGreaterThan(hpBefore);
+    expect(collectSources(g.state).some((x) => x.source.startsWith('Tempered by chaos'))).toBe(true);
+  });
+});
+
+describe('the Origin Well', () => {
+  it('fills with time from Origin Lord, three draws at most', () => {
+    const g = sovereign(WELL_REALM - 1);
+    fillWell(g.state, WELL_FILL_SEC * 2);
+    expect(wellReady(g.state)).toBe(0);
+    g.state.player.realm = WELL_REALM;
+    fillWell(g.state, WELL_FILL_SEC * 0.5);
+    expect(drawFromWell(g)).toBe(false);
+    fillWell(g.state, WELL_FILL_SEC * 10);
+    expect(wellReady(g.state)).toBe(WELL_STORE);
+  });
+
+  it('gives a little of every gathering profession’s work, with primordial qi and a shard of law', () => {
+    const g = sovereign(WELL_REALM);
+    fillWell(g.state, WELL_FILL_SEC);
+    const draw = wellDraw(g.state);
+    const gathering = Object.values(SKILLS).filter((x) => x.kind === 'gathering').length;
+    expect(draw.length).toBeGreaterThanOrEqual(gathering + 2);
+    expect(drawFromWell(g)).toBe(true);
+    for (const d of draw) expect(itemCount(g.state, d.itemId), d.itemId).toBeGreaterThanOrEqual(d.qty);
+    expect(wellReady(g.state)).toBe(0);
+    expect(g.state.stats.wellDraws).toBe(1);
   });
 });

@@ -267,6 +267,42 @@ export const MONSTER_PARTS: Record<string, MonsterPart> = {
   primevalEggGuard: part('Egg-Guard’s Shield Plate', '🛡️', 'It has stood between one egg and everything else since before the first.'),
   dreamOfAFirstStar: part('Dreamt Starlight', '⭐', 'Light from a star that has only been dreamt of. It bites.'),
   theChaosSovereignWhoWaits: part('The Waiting Sovereign’s Summons', '🌀', 'It calls chaos to whoever holds it, and chaos comes.'),
+
+  // ── The Lawgiver's Reach ──────────────────────────────────────────
+  freshSetLaw: part('Wet Ink of a Law', '⚖️', 'A law still drying. It smudges onto whatever touches it.'),
+  chaosBull: part('Chaos Bull Horn', '🐃', 'It has broken through a hundred laws and kept a splinter of each.'),
+  lawlessWisp: part('Uncaught Scrap of Chaos', '💨', 'No law has caught it yet, and you have only nearly.'),
+  heraldOfDecrees: part('Horn of Decrees', '📯', 'Blow it and somebody, somewhere, has to obey something.'),
+  judgeOfTheUnformed: part('Judge’s Unblinking Eye', '👁️', 'It still judges, though it no longer has anyone to judge with it.'),
+  theLawgiverOfChaos: part('The Lawgiver’s Seal', '📜', 'It sealed the first laws in chaos. They still hold where it pressed.'),
+
+  // ── The Edge of Chaos ─────────────────────────────────────────────
+  frayingChaos: part('Thread of Fraying Chaos', '🌪️', 'Pull it and a little more of the edge comes away.'),
+  edgeWalker: part('Edge-Walker’s Sandal', '🚶', 'Worn down on one side only: the side away from the edge.'),
+  shorelineColossus: part('Shoreline Stone', '🏔️', 'A stone from where chaos stops. Nothing goes past it.'),
+  lastRipple: part('The Last Ripple, Caught', '🫗', 'It is still spreading, very slowly, in your hand.'),
+  unmadeWyvern: part('Half a Wyvern Wing', '🐲', 'The other half went over the edge.'),
+  sentinelOfBothSides: part('Two-Faced Sentinel Badge', '🛡️', 'It faces both ways and trusts neither.'),
+  chaosEaterMoth: part('Chaos-Eater Wing Dust', '🦋', 'It ate the edge of chaos. A little of the edge is in it still.'),
+  theWardenAtTheEdge: part('Key to the Edge of Chaos', '🗝️', 'It opens the edge of everything. Be careful which way.'),
+
+  // ── Past the Edge ─────────────────────────────────────────────────
+  preformlessThing: part('Shapeless Remnant', '⚪', 'It has no shape, and you are fairly sure it had several.'),
+  originHound: part('Origin Hound’s Nose', '🐾', 'It still finds where things began.'),
+  seedOfALaw: part('Unsprouted Law-Seed', '🌱', 'Plant it and something will have to obey it.'),
+  firstEcho: part('Shard of the First Echo', '🔔', 'Hold it to your ear and hear the first sound there ever was.'),
+  unbegunTitan: part('Titan’s Unbegun Heart', '🦣', 'It never beat. It was waiting its turn.'),
+  dawnBeforeLight: part('The Dark Before Dawn', '🌄', 'A little of the dark that came before the first light, kept.'),
+  rootOfChaos: part('Root-Tip of Chaos', '🌳', 'The root the sea of chaos grows from, a finger’s length of it.'),
+  theOneWhoSteppedPast: part('Footprint from Past the Edge', '👣', 'A footprint pressed into nothing, from the far side of chaos.'),
+
+  // ── The Spring of Origin ──────────────────────────────────────────
+  wellSpirit: part('Drop of the Well-Spirit', '⛲', 'One drop of something that drank from the origin until it was made of it.'),
+  originCrane: part('Origin Crane Plume', '🕊️', 'From a crane that stood in the spring before there were legs.'),
+  firstSpringSerpent: part('First-Spring Serpent Scale', '🐍', 'Wet from the first spring, and it never dries.'),
+  keeperOfBeginnings: part('Page of Beginnings', '📖', 'A page from the book every beginning is written in. Yours is not on it.'),
+  newbornLaw: part('Newborn Law, Unobeyed', '🌟', 'A law that has never once been kept. It is getting impatient.'),
+  theWellkeeperOfOrigin: part('The Wellkeeper’s Cup', '🪣', 'The cup it would never let anyone drink from. It is empty, and never quite.'),
 };
 
 /** The item a monster's part is, when it has one. */

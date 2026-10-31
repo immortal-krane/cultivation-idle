@@ -30,6 +30,9 @@ import { localDateKey } from './time';
 //   Primordial Monarch: primordial qi. It condenses as you meditate, and what you wear is tempered in it.
 //   Primordial Emperor: a realm of your own. Shape a secret realm, and enter it once a day.
 //   Chaos Sovereign: the beasts of chaos (data/beasts.ts, CHAOS_SPECIES), which bond with no one less.
+//
+// The three after them (Chaos Emperor's peoples, Chaos Supreme's storm, Origin Lord's well) are in
+// systems/beyondOrigin.ts; what they leave in you, and the well's filling, are kept here.
 
 export const THRONE_REALM = 18;
 export const THRONE_SEATS = 3;
@@ -406,6 +409,27 @@ export function ownRealmDef(state: GameState): SecretRealmDef | null {
   };
 }
 
+// ── Tempered by chaos, and the Origin Well (systems/beyondOrigin.ts) ──
+
+/** Times the Chaos Tribulation can temper you in a life, and what each time leaves in you. */
+export const CHAOS_TEMPER_MAX = 9;
+export const CHAOS_TEMPER: Modifier[] = [
+  { key: 'maxHpPct', value: 4 },
+  { key: 'attackPct', value: 3 },
+  { key: 'tribulationResistPct', value: 2 },
+];
+
+export const WELL_REALM = 29;
+/** How long the Origin Well takes to fill for one draw, and how many draws it holds. */
+export const WELL_FILL_SEC = 8 * 3600;
+export const WELL_STORE = 3;
+
+/** An Origin Lord's well fills as time passes, online and away. */
+export function fillWell(state: GameState, dt: number): void {
+  if (state.player.realm < WELL_REALM) return;
+  state.beyond.wellSec = Math.min(WELL_FILL_SEC * WELL_STORE, state.beyond.wellSec + dt);
+}
+
 // ── What they give ───────────────────────────────────────
 
 /** The throne's Daos given again, and the Supreme Dao's levels past the last, as bonus sources. */
@@ -427,6 +451,9 @@ export function beyondSources(state: GameState): { source: string; modifiers: Mo
       source: `Supreme ${DAOS[b.supreme].name}, ${b.supremeLevel} past the last`,
       modifiers: DAOS[b.supreme].perLevel.map((m) => ({ key: m.key, value: Math.round(m.value * b.supremeLevel * 100) / 100 })),
     });
+  }
+  if (b.chaosTempered > 0) {
+    out.push({ source: `Tempered by chaos ×${b.chaosTempered}`, modifiers: CHAOS_TEMPER.map((m) => ({ key: m.key, value: m.value * b.chaosTempered })) });
   }
   return out;
 }

@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 79;
+export const SAVE_VERSION = 80;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -1242,7 +1242,9 @@ export interface GameState {
    * Dao Throne and the day it was last seated, and your Supreme Dao and how far past the last level;
    * whether the next storm is struck back at, what this life's fate was rewritten in, and the day
    * you last stepped outside time; the meditation toward the next wisp of primordial qi, how far
-   * each place you wear gear is tempered in it, and the secret realm you shaped.
+   * each place you wear gear is tempered in it, and the secret realm you shaped; the days your
+   * universe last sent tribute and you last faced the Chaos Tribulation, how many times it has
+   * tempered you, and how full the Origin Well is (seconds of filling).
    */
   beyond: {
     throne: DaoId[];
@@ -1255,6 +1257,10 @@ export interface GameState {
     condenseSec: number;
     forged: Partial<Record<EquipSlot, number>>;
     ownRealm: { name: string; monsters: string[]; guardian: string; floors: number } | null;
+    tributeDay: string;
+    stormDay: string;
+    chaosTempered: number;
+    wellSec: number;
   };
   festivals: {
     seen: string[];
@@ -1469,7 +1475,7 @@ export function createInitialState(seed: number, now: number): GameState {
     festivals: { seen: [], kept: [], rite: {}, riddles: { day: -1, done: 0, seen: [] }, keepsakes: [] },
     clan: newClan(),
     online: { ranked: false, duels: {}, gifts: { day: '', opened: 0 } },
-    beyond: { throne: [], throneDay: '', supreme: null, supremeLevel: 0, defy: false, fateRewritten: null, timeDay: '', condenseSec: 0, forged: {}, ownRealm: null },
+    beyond: { throne: [], throneDay: '', supreme: null, supremeLevel: 0, defy: false, fateRewritten: null, timeDay: '', condenseSec: 0, forged: {}, ownRealm: null, tributeDay: '', stormDay: '', chaosTempered: 0, wellSec: 0 },
     talismanBelt: [null, null, null],
     techniqueMastery: {},
     dungeonRecords: {},

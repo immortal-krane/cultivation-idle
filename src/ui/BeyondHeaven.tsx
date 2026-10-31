@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CHAOS_SPECIES } from '../data/beasts';
 import { MONSTERS } from '../data/combat';
 import { ITEMS } from '../data/items';
@@ -9,6 +9,8 @@ import type { EquipSlot } from '../data/types';
 import { CHAOS_BEAST_REALM } from '../data/worldBelow';
 import {
   AGELESS_REALM,
+  CHAOS_TEMPER,
+  CHAOS_TEMPER_MAX,
   CONDENSE_SEC,
   FORGE_LEVELS,
   FORGE_PER_LEVEL,
@@ -34,9 +36,25 @@ import {
   ROOT_REWRITTEN,
   rootRewriteBlocker,
   type Quickening,
+  WELL_FILL_SEC,
+  WELL_REALM,
+  WELL_STORE,
 } from '../engine/systems/beyond';
+import {
+  CHAOS_STORM_REALM,
+  stormBlocker,
+  stormOdds,
+  TRIBUTE_REALM,
+  tributeBlocker,
+  tributeOf,
+  TRIBUTES,
+  WELL_ACTIONS,
+  wellDraw,
+  wellReady,
+  type Tribute,
+} from '../engine/systems/beyondOrigin';
 import { itemCount } from '../engine/systems/inventory';
-import { pct } from './format';
+import { duration, fmt, pct } from './format';
 import { useGame } from './useGame';
 
 /**
@@ -44,7 +62,8 @@ import { useGame } from './useGame';
  * striking back at the tribulation from Heavenly Transcendent, rewriting fate from Fate Severing,
  * and stepping outside time from Eternal Sovereign; then primordial qi and its tempering from
  * Primordial Monarch, a realm of your own from Primordial Emperor, and the beasts of chaos from
- * Chaos Sovereign. Each shows from its own realm.
+ * Chaos Sovereign; and your universe's peoples from Chaos Emperor, the Chaos Tribulation from Chaos
+ * Supreme, and the Origin Well from Origin Lord (systems/beyondOrigin.ts). Each shows from its own realm.
  */
 export function BeyondHeaven() {
   const game = useGame();
@@ -58,6 +77,9 @@ export function BeyondHeaven() {
       {realm >= PRIMORDIAL_REALM && <PrimordialForge />}
       {realm >= REALM_MAKER_REALM && <OwnRealm />}
       {realm >= CHAOS_BEAST_REALM && <ChaosBeasts />}
+      {realm >= TRIBUTE_REALM && <Peoples />}
+      {realm >= CHAOS_STORM_REALM && <ChaosStorm />}
+      {realm >= WELL_REALM && <OriginWell />}
     </>
   );
 }
@@ -298,6 +320,94 @@ function ChaosBeasts() {
           </span>
         );
       })}
+    </section>
+  );
+}
+
+const listed = (items: { itemId: string; qty: number }[]) => items.map((i) => `${i.qty}× ${ITEMS[i.itemId].name}`).join(', ');
+
+function Peoples() {
+  const game = useGame();
+  const s = game.state;
+  const now = Date.now();
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>The peoples of your universe</h3>
+      <span className="text-sm">
+        Your universe has peoples now, and they have raised sects that remember who made their world. Once a day they send what you ask of them, and
+        spirit stones besides. The more of the universe you have forged ({s.legacy.universe.epoch} epochs), the more they have to send.
+      </span>
+      {(Object.keys(TRIBUTES) as Tribute[]).map((k) => {
+        const blocked = tributeBlocker(s, k, now);
+        const t = tributeOf(s, k);
+        return (
+          <div key={k} className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <button className="small" disabled={!!blocked} title={blocked ?? TRIBUTES[k].says} onClick={() => game.askTribute(k)}>
+              {TRIBUTES[k].name}
+            </button>
+            <span className="muted text-sm">{t.items.length ? listed(t.items) : TRIBUTES[k].says}</span>
+          </div>
+        );
+      })}
+      {tributeBlocker(s, 'qi', now) && <span className="muted text-sm">{tributeBlocker(s, 'qi', now)}</span>}
+    </section>
+  );
+}
+
+function ChaosStorm() {
+  const game = useGame();
+  const s = game.state;
+  const blocked = stormBlocker(s, Date.now());
+  const tempered = s.beyond.chaosTempered;
+  const hpBand = Math.round(Math.log10(Math.max(1, s.player.hp)) * 10);
+  // A few dozen fights simulated: worked out again only when the fight itself would change.
+  const odds = useMemo(() => (blocked ? null : stormOdds(game)), [game, blocked, tempered, s.player.realm, hpBand]); // eslint-disable-line react-hooks/exhaustive-deps
+  const each = CHAOS_TEMPER.map((m) => `+${m.value}${m.key === 'tribulationResistPct' ? '% tribulation resistance' : m.key === 'maxHpPct' ? '% vitality' : '% attack'}`).join(', ');
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>The Chaos Tribulation</h3>
+      <span className="text-sm">
+        Heaven&rsquo;s storms are no match for a {realmTitle(CHAOS_STORM_REALM)}, so chaos sends its own, and it comes as something to fight. Once a
+        day you can call it down. Beat it, and it tempers you ({each}), up to {CHAOS_TEMPER_MAX} times a life; each time it comes back stronger.
+      </span>
+      <span className="text-sm">
+        Tempered by chaos: {tempered} of {CHAOS_TEMPER_MAX}
+        {odds !== null && <> · your chance now {pct(odds)}</>}
+      </span>
+      <div>
+        <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.faceChaosTribulation()}>
+          Call it down
+        </button>
+      </div>
+      {blocked && <span className="muted text-sm">{blocked}</span>}
+    </section>
+  );
+}
+
+function OriginWell() {
+  const game = useGame();
+  const s = game.state;
+  const ready = wellReady(s);
+  const full = ready >= WELL_STORE;
+  const toNext = WELL_FILL_SEC - (s.beyond.wellSec % WELL_FILL_SEC);
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>The Origin Well</h3>
+      <span className="text-sm">
+        A little of the spring everything begins at wells up wherever an {realmTitle(WELL_REALM)} is. It fills a draw every {duration(WELL_FILL_SEC)},
+        online and away, and holds {WELL_STORE}. Each draw is a little of every resource: what each of your gathering professions brings in over{' '}
+        {WELL_ACTIONS} turns of its best work, with primordial qi and a shard of chaos law besides.
+      </span>
+      <span className="text-sm">
+        {ready} of {WELL_STORE} draws ready{full ? ', and the well is full' : `, the next in ${duration(toNext)}`}
+      </span>
+      <span className="muted text-sm">A draw now: {listed(wellDraw(s))}.</span>
+      <div>
+        <button className="small" disabled={ready < 1} title={ready < 1 ? 'The well is still filling.' : undefined} onClick={() => game.drawOriginWell()}>
+          Draw from the well
+        </button>
+      </div>
+      <span className="muted text-xs">{fmt(s.beyond.wellSec / 3600)} hours of filling stored.</span>
     </section>
   );
 }

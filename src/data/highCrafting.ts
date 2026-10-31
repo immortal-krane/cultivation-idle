@@ -72,6 +72,9 @@ export const HIGH_TIERS: HighTier[] = [
   // And on the primordial qi of the realms before heaven, and the chaos after it.
   { realm: 25, level: 95, epithet: 'Primordial', rare: 'primordial_qi', core: 'severed_thread', rareQty: 5, coreQty: 6, secs: 84 },
   { realm: 26, level: 95, epithet: 'Chaos-Born', rare: 'primordial_qi', core: 'severed_thread', rareQty: 8, coreQty: 8, secs: 92 },
+  // And on the shards of the laws set down in chaos.
+  { realm: 28, level: 95, epithet: 'Law-Forged', rare: 'law_shard', core: 'primordial_qi', rareQty: 5, coreQty: 6, secs: 100 },
+  { realm: 29, level: 95, epithet: 'Wellspring', rare: 'law_shard', core: 'primordial_qi', rareQty: 8, coreQty: 8, secs: 108 },
 ];
 
 /** One weapon per type per tier, so no path is left holding a mortal blade. */
