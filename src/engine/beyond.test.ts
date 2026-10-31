@@ -75,6 +75,10 @@ import {
   wellReady,
 } from './systems/beyondOrigin';
 import { SKILLS } from '../data/skills';
+import { principleBlocker, PRINCIPLE_REALM, rewritePrinciples } from './systems/beyondOrigin';
+import { PRINCIPLE_BY_ID, PRINCIPLE_SLOTS } from '../data/principles';
+import { beginBlocker, beginEpoch, chooseShape, chosenShapes, REMAKE_COST, REMAKE_REALM, remakeBlocker, remakeShape, tickUniverse, universeSources } from './systems/universe';
+import { SECOND_EPOCHS, UNIVERSES } from '../data/universe';
 import { YEAR_REAL_SEC } from '../data/time';
 import { playerDuelStats, simulateDuel } from './systems/rivals';
 
@@ -172,6 +176,16 @@ describe('climbing it', () => {
     expect(g.state.player.realm).toBe(TRIBUTE_REALM);
   });
 
+  it('takes an Origin Lord through the storm into Origin Sovereign', () => {
+    const g = atThePeak(PRINCIPLE_REALM - 1);
+    expect(breakthroughChance(g, []).requirements.filter((r) => !r.met)).toEqual([]);
+    g.state.buffs.push({ id: 'unbreakable', name: 'Unbreakable', kind: 'technique', modifiers: [{ key: 'maxHpFlat', value: 1e45 }, { key: 'tribulationResistPct', value: 75 }, { key: 'heartDemonResist', value: 1000 }], remainingSec: 1e9 });
+    g.invalidate();
+    g.state.player.hp = 1e45;
+    expect(attemptBreakthrough(g, [])?.success).toBe(true);
+    expect(g.state.player.realm).toBe(PRINCIPLE_REALM);
+  });
+
   it('stops at the last open realm: the next one is sealed', () => {
     expect(nextRealmAvailable(atThePeak(LAST_OPEN_REALM - 1).state)).toBe(true);
     const g = atThePeak(LAST_OPEN_REALM);
@@ -252,7 +266,7 @@ describe('the save', () => {
     const old = JSON.parse(serialize(g.state));
     delete old.beyond;
     old.version = 76;
-    expect(deserialize(JSON.stringify(old)).beyond).toEqual({ throne: [], throneDay: '', supreme: null, supremeLevel: 0, defy: false, fateRewritten: null, timeDay: '', condenseSec: 0, forged: {}, ownRealm: null, tributeDay: '', stormDay: '', chaosTempered: 0, wellSec: 0 });
+    expect(deserialize(JSON.stringify(old)).beyond).toEqual({ throne: [], throneDay: '', supreme: null, supremeLevel: 0, defy: false, fateRewritten: null, timeDay: '', condenseSec: 0, forged: {}, ownRealm: null, tributeDay: '', stormDay: '', chaosTempered: 0, wellSec: 0, principles: [], principleDay: '', remakeDay: '' });
     const v77 = JSON.parse(serialize(g.state));
     delete v77.beyond.defy;
     delete v77.beyond.timeDay;
@@ -530,5 +544,58 @@ describe('the Origin Well', () => {
     for (const d of draw) expect(itemCount(g.state, d.itemId), d.itemId).toBeGreaterThanOrEqual(d.qty);
     expect(wellReady(g.state)).toBe(0);
     expect(g.state.stats.wellDraws).toBe(1);
+  });
+});
+
+describe('rewriting principles', () => {
+  it('bends the world two ways at most, each a trade, once a day, from Origin Sovereign', () => {
+    expect(principleBlocker(sovereign(PRINCIPLE_REALM - 1).state, ['swiftQi'], NOW)).toMatch(/Origin Sovereign/);
+    const g = sovereign(PRINCIPLE_REALM);
+    const before = { ...g.mods() };
+    expect(principleBlocker(g.state, ['swiftQi', 'heavyBlows', 'quickHands'], NOW)).toMatch(`${PRINCIPLE_SLOTS} at a time`);
+    expect(rewritePrinciples(g, ['swiftQi', 'heavyBlows'], NOW)).toBe(true);
+    g.invalidate();
+    expect(g.mods().cultivationPct - before.cultivationPct).toBeCloseTo(30);
+    expect(g.mods().maxHpPct - before.maxHpPct).toBeCloseTo(-10);
+    expect(principleBlocker(g.state, ['clearSight'], NOW)).toMatch(/today/);
+    expect(rewritePrinciples(g, ['clearSight'], NOW + 86_400_000)).toBe(true);
+    expect(g.state.beyond.principles).toEqual(['clearSight']);
+    for (const pr of Object.values(PRINCIPLE_BY_ID)) {
+      expect(pr.modifiers.some((m) => m.value > 0), pr.id).toBe(true);
+      expect(pr.modifiers.some((m) => m.value < 0), pr.id).toBe(true);
+    }
+  });
+});
+
+describe('a second universe', () => {
+  it('is made from Origin Emperor, of its own epochs, begun with shards of chaos law', () => {
+    const g = sovereign(UNIVERSES.second.realm - 1, Object.keys(DAOS) as DaoId[]);
+    expect(beginBlocker(g.state, 'second')).toMatch(/Origin Emperor/);
+    g.state.player.realm = UNIVERSES.second.realm;
+    expect(beginBlocker(g.state, 'second')).toMatch(/Shard of Chaos Law/);
+    addItem(g.state, 'law_shard', 100);
+    expect(beginEpoch(g, 'second')).toBe(true);
+    g.state.action = { type: 'meditate' } as never;
+    tickUniverse(g, SECOND_EPOCHS[0].hours * 3600);
+    expect(chooseShape(g, SECOND_EPOCHS[0].shapes[1].id, 'second')).toBe(true);
+    expect(g.state.legacy.universe2.epoch).toBe(1);
+    expect(g.state.legacy.universe.epoch).toBe(0);
+    expect(universeSources(g.state).some((x) => x.source.startsWith('Your second universe'))).toBe(true);
+  });
+});
+
+describe('unmaking and remaking', () => {
+  it('gives an epoch already formed another of its shapes, once a day, from Genesis Supreme', () => {
+    const g = sovereign(REMAKE_REALM);
+    g.state.legacy.universe = { epoch: 2, shapes: ['whiteSun', 'highHeaven'], begun: false, hours: 0 };
+    expect(remakeBlocker(g.state, 'first', 0, 'slowDawn', NOW)).toMatch(/Needs/);
+    addItem(g.state, 'law_shard', REMAKE_COST * 2);
+    expect(remakeBlocker(g.state, 'first', 2, 'longDays', NOW)).toMatch(/already formed/);
+    expect(remakeBlocker(g.state, 'first', 0, 'whiteSun', NOW)).toMatch(/already has/);
+    expect(remakeShape(g, 'first', 0, 'slowDawn', NOW)).toBe(true);
+    expect(chosenShapes(g.state).map((x) => x.shape.id)).toEqual(['slowDawn', 'highHeaven']);
+    expect(g.state.legacy.universe.epoch).toBe(2);
+    expect(remakeBlocker(g.state, 'first', 1, 'deepEarth', NOW)).toMatch(/today/);
+    expect(remakeBlocker(sovereign(REMAKE_REALM - 1).state, 'first', 0, 'slowDawn', NOW)).toMatch(/Genesis Supreme/);
   });
 });

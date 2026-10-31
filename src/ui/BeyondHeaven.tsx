@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { CHAOS_SPECIES } from '../data/beasts';
 import { MONSTERS } from '../data/combat';
+import { PRINCIPLE_SLOTS, PRINCIPLES } from '../data/principles';
 import { ITEMS } from '../data/items';
 import { RACES, raceOf } from '../data/races';
 import { realmTitle } from '../data/realms';
@@ -42,6 +43,8 @@ import {
 } from '../engine/systems/beyond';
 import {
   CHAOS_STORM_REALM,
+  principleBlocker,
+  PRINCIPLE_REALM,
   stormBlocker,
   stormOdds,
   TRIBUTE_REALM,
@@ -54,6 +57,7 @@ import {
   type Tribute,
 } from '../engine/systems/beyondOrigin';
 import { itemCount } from '../engine/systems/inventory';
+import { ModifierList } from './components';
 import { duration, fmt, pct } from './format';
 import { useGame } from './useGame';
 
@@ -63,7 +67,9 @@ import { useGame } from './useGame';
  * and stepping outside time from Eternal Sovereign; then primordial qi and its tempering from
  * Primordial Monarch, a realm of your own from Primordial Emperor, and the beasts of chaos from
  * Chaos Sovereign; and your universe's peoples from Chaos Emperor, the Chaos Tribulation from Chaos
- * Supreme, and the Origin Well from Origin Lord (systems/beyondOrigin.ts). Each shows from its own realm.
+ * Supreme, the Origin Well from Origin Lord, and rewritten principles from Origin Sovereign
+ * (systems/beyondOrigin.ts). Each shows from its own realm. The second universe and the remaking of
+ * epochs are on the Universe page.
  */
 export function BeyondHeaven() {
   const game = useGame();
@@ -80,6 +86,7 @@ export function BeyondHeaven() {
       {realm >= TRIBUTE_REALM && <Peoples />}
       {realm >= CHAOS_STORM_REALM && <ChaosStorm />}
       {realm >= WELL_REALM && <OriginWell />}
+      {realm >= PRINCIPLE_REALM && <Principles />}
     </>
   );
 }
@@ -408,6 +415,46 @@ function OriginWell() {
         </button>
       </div>
       <span className="muted text-xs">{fmt(s.beyond.wellSec / 3600)} hours of filling stored.</span>
+    </section>
+  );
+}
+
+function Principles() {
+  const game = useGame();
+  const s = game.state;
+  const [chosen, setChosen] = useState<string[]>(s.beyond.principles);
+  const blocked = principleBlocker(s, chosen, Date.now());
+  const toggle = (id: string) =>
+    setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : c.length < PRINCIPLE_SLOTS ? [...c, id] : c));
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>The world&rsquo;s principles</h3>
+      <span className="text-sm">
+        The first principles of the world are an {realmTitle(PRINCIPLE_REALM)}&rsquo;s to rewrite, for themselves. Choose up to {PRINCIPLE_SLOTS}: each bends
+        the world your way and takes a little back. They can be rewritten once a day.
+      </span>
+      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(220px, 100%), 1fr))' }}>
+        {PRINCIPLES.map((pr) => {
+          const on = chosen.includes(pr.id);
+          return (
+            <label key={pr.id} className={`card col ${on ? 'active' : ''}`} style={{ gap: 4 }}>
+              <span className="row text-sm" style={{ gap: 6, alignItems: 'center' }}>
+                <input type="checkbox" checked={on} onChange={() => toggle(pr.id)} />
+                <strong>{pr.name}</strong>
+                {s.beyond.principles.includes(pr.id) && <span className="jade text-xs">in force</span>}
+              </span>
+              <span className="muted text-sm">{pr.description}</span>
+              <ModifierList modifiers={pr.modifiers} />
+            </label>
+          );
+        })}
+      </div>
+      <div>
+        <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.setPrinciples(chosen)}>
+          Rewrite the principles
+        </button>
+      </div>
+      {blocked && <span className="muted text-sm">{blocked}</span>}
     </section>
   );
 }

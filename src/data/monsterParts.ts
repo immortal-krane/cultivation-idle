@@ -303,6 +303,42 @@ export const MONSTER_PARTS: Record<string, MonsterPart> = {
   keeperOfBeginnings: part('Page of Beginnings', '📖', 'A page from the book every beginning is written in. Yours is not on it.'),
   newbornLaw: part('Newborn Law, Unobeyed', '🌟', 'A law that has never once been kept. It is getting impatient.'),
   theWellkeeperOfOrigin: part('The Wellkeeper’s Cup', '🪣', 'The cup it would never let anyone drink from. It is empty, and never quite.'),
+
+  // ── The Library of First Principles ───────────────────────────────
+  rewrittenPrinciple: part('Torn Page of a Principle', '📝', 'Two versions of the same principle, one written over the other.'),
+  marginWyrm: part('Margin Wyrm Scale', '🦎', 'Covered in tiny notes it has eaten and not digested.'),
+  inkOfFirstThings: part('Drop of First Ink', '🖋️', 'The ink the first principles were written in. It is still wet.'),
+  librarianOfOrigins: part('Librarian’s Catalogue Card', '📚', 'It lists where everything is kept, and has you down as missing.'),
+  struckOutLaw: part('Struck-Out Line', '❌', 'A line crossed out of the world. It can still be read, just.'),
+  theAuthorOfPrinciples: part('The Author’s Pen', '✒️', 'It wrote the principles the world runs on. It is out of ink, nearly.'),
+
+  // ── The Second Dawn ───────────────────────────────────────────────
+  undecidedBeast: part('Undecided Pelt', '🐆', 'Spotted, then striped, then neither.'),
+  twinSunbird: part('Twin Sunbird Feather', '🌞', 'Warm on both sides.'),
+  upwardRain: part('A Drop That Falls Up', '🌧️', 'Let go of it and it rises out of your hand.'),
+  newbornMountain: part('Newborn Mountain Stone', '🗻', 'A stone from a mountain on its first day. It still smells new.'),
+  heraldOfTheSecondWorld: part('Second World’s Proclamation', '📣', 'It announces a universe to anyone who unrolls it.'),
+  mirrorOfTheFirst: part('Shard of the Mirror of the First', '🪞', 'It shows the first universe, small and far away.'),
+  dawnwingMoth: part('Dawnwing Scale', '🪽', 'It glows like the first morning of a world.'),
+  theFirstbornOfTheSecondWorld: part('The Firstborn’s Crown of Dawn', '🌠', 'Worn by the first thing a universe made.'),
+
+  // ── The Field of Unmaking ─────────────────────────────────────────
+  unmadeShape: part('Corner of an Unmade Shape', '🔺', 'It was part of how a world once looked.'),
+  hammerOfRemaking: part('Remaking Hammer-Head', '🔨', 'It unmade a world once, so it could be made again.'),
+  pileOfOldEpochs: part('Fossil of an Old Epoch', '🗃️', 'A whole age, pressed flat.'),
+  shardOfAFormerSky: part('Piece of a Former Sky', '🔷', 'Blue, but not a blue anybody uses any more.'),
+  regretOfAMaker: part('A Maker’s Regret, Kept', '🕯️', 'It burns low and steady and does not go out.'),
+  seamStitcher: part('Stitcher’s Needle', '🧷', 'It stitched worlds back together, badly but faithfully.'),
+  kilnOfRemaking: part('Remaking Kiln Brick', '🌋', 'Worlds went through it and came out different.'),
+  theUnmaker: part('The Unmaker’s Empty Hand', '🕳️', 'It took worlds apart. It is open, and holding nothing.'),
+
+  // ── The Forge of Genesis ──────────────────────────────────────────
+  genesisSmith: part('Genesis Smith’s Apron', '🔥', 'Scorched by the striking of universes.'),
+  wildGenesisSpark: part('Spark That Never Landed', '✴️', 'It was struck off a universe and is still looking for somewhere to fall.'),
+  anvilGuardian: part('Shard of the Anvil of Genesis', '🛡️', 'A chip off the anvil universes are struck on.'),
+  bellowsOfCreation: part('Breath of the Bellows', '🌬️', 'One breath of the bellows that fans the forge of genesis.'),
+  quenchOfWorlds: part('Quenching Water of Worlds', '💦', 'New universes were cooled in it. It is still warm.'),
+  theSmithOfTheFirstUniverse: part('Tongs of the First Smith', '⚒️', 'They held the first universe while it was struck.'),
 };
 
 /** The item a monster's part is, when it has one. */

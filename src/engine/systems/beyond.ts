@@ -2,6 +2,7 @@ import { MONSTERS } from '../../data/combat';
 import { DAOS, daoFruitFor, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
 import { ITEMS } from '../../data/items';
 import { MONSTER_PARTS, partId } from '../../data/monsterParts';
+import { PRINCIPLE_BY_ID } from '../../data/principles';
 import { RACE_BY_ID, raceOf, type RaceId } from '../../data/races';
 import { REALMS, realmTitle } from '../../data/realms';
 import { PHYSIQUES, ROOT_GRADES } from '../../data/roots';
@@ -451,6 +452,13 @@ export function beyondSources(state: GameState): { source: string; modifiers: Mo
       source: `Supreme ${DAOS[b.supreme].name}, ${b.supremeLevel} past the last`,
       modifiers: DAOS[b.supreme].perLevel.map((m) => ({ key: m.key, value: Math.round(m.value * b.supremeLevel * 100) / 100 })),
     });
+  }
+  // The principles an Origin Sovereign has rewritten (systems/beyondOrigin.ts), while still one.
+  if (state.player.realm >= 30) {
+    for (const id of b.principles) {
+      const def = PRINCIPLE_BY_ID[id];
+      if (def) out.push({ source: `Principle: ${def.name.toLowerCase()}`, modifiers: def.modifiers });
+    }
   }
   if (b.chaosTempered > 0) {
     out.push({ source: `Tempered by chaos ×${b.chaosTempered}`, modifiers: CHAOS_TEMPER.map((m) => ({ key: m.key, value: m.value * b.chaosTempered })) });

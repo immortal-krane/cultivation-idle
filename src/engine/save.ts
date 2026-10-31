@@ -137,6 +137,16 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  80: (raw) => {
+    // Origin Sovereign to Genesis Supreme: rewritten principles, a second universe, remaking an epoch.
+    if (raw.beyond) {
+      raw.beyond.principles ??= [];
+      raw.beyond.principleDay ??= '';
+      raw.beyond.remakeDay ??= '';
+    }
+    if (raw.legacy) raw.legacy.universe2 ??= { epoch: 0, shapes: [], begun: false, hours: 0 };
+    return raw;
+  },
   // 68 -> 69: the story can be put aside for later.
   68: (raw) => {
     if (raw.story) raw.story.aside ??= false;

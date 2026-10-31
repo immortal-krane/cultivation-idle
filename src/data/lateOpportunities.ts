@@ -634,6 +634,42 @@ export const LATE_OPPORTUNITIES: OpportunityDef[] = [
       { id: 'pour', label: 'Pour it back', success: { text: 'You pour it back into the spring. The spring seems pleased, which springs do not often manage.', karma: 6, insight: { dao: 'origin', amount: 300 } } },
     ],
   },
+  {
+    id: 'aPrincipleInTheMargin', title: 'A Principle in the Margin', icon: '📝', sources: ['meditate', 'explore'], minRealm: 30, weight: 5,
+    text: 'In the margin of one of the world’s first principles somebody has written a small correction, in a hand you almost recognise. It is your own, from a life you do not remember.',
+    choices: [
+      {
+        id: 'ink', label: 'Ink it over properly', check: { kind: 'daoLevel', min: 9 },
+        success: { text: 'You ink it over properly. The world shifts, very slightly, in your favour.', items: [{ itemId: 'genesis_spark', qty: 1 }], insight: { dao: 'truth', amount: 750 } },
+        failure: { text: 'The ink runs. Whatever you meant to say, the world did not hear it.', turbulence: 40, daoHeart: -4 },
+      },
+      { id: 'erase', label: 'Rub it out', success: { text: 'Some corrections are better unmade. You rub it out gently.', daoHeart: 5, insight: { dao: 'order', amount: 300 } } },
+    ],
+  },
+  {
+    id: 'theSecondSkyAsks', title: 'The Second Sky Asks', icon: '🌠', sources: ['meditate'], minRealm: 31, weight: 4,
+    text: 'Your second universe asks you, in the voice of a whole sky, what colour it ought to be.',
+    choices: [
+      {
+        id: 'answer', label: 'Tell it', check: { kind: 'luck', difficulty: 0.55 },
+        success: { text: 'You tell it. It turns that colour and keeps it, and loves you a little for it.', insight: { dao: 'creation', amount: 750 }, stability: 80 },
+        failure: { text: 'You hesitate, and it chooses for itself. It chose grey.', turbulence: 30, daoHeart: -3 },
+      },
+      { id: 'let', label: 'Let it choose', success: { text: 'It chooses a colour you have no word for. It suits it.', daoHeart: 6, insight: { dao: 'freedom', amount: 300 } } },
+    ],
+  },
+  {
+    id: 'anAgeAsksToBeUnmade', title: 'An Age Asks to Be Unmade', icon: '🕳️', sources: ['meditate', 'explore'], minRealm: 32, weight: 4,
+    text: 'One of the ages of your universe comes to you and asks to be unmade. It does not like what it became.',
+    choices: [
+      {
+        id: 'grant', label: 'Unmake it, and make it again', check: { kind: 'daoHeart', min: 95 },
+        success: { text: 'You unmake it gently and make it again. It thanks you in a voice like weather.', items: [{ itemId: 'genesis_spark', qty: 2 }], insight: { dao: 'destruction', amount: 750 } },
+        failure: { text: 'Your hand shakes. It stays as it is, and so does its sorrow.', turbulence: 45, daoHeart: -5 },
+      },
+      { id: 'refuse', label: 'Tell it to live with what it is', success: { text: 'It goes back to being what it is. Later you hear it has made its peace.', karma: 4, insight: { dao: 'samsara', amount: 300 } } },
+    ],
+  },
 ];
 
 /**

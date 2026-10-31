@@ -180,6 +180,17 @@ export const SECRET_REALMS: SecretRealmDef[] = [
     guardianLoot: [w('hg_29_charm', 1, 1, 2), w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('egg_chaosQiongqi', 1, 1, 1), w('law_shard', 2, 3, 2)],
     inheritance: [w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('manual_azure_dragon', 1, 1, 1), w('manual_kiln_fire', 1, 1, 2), w('manual_evergreen_pine', 1, 1, 2)],
   },
+  {
+    id: 'archiveOfUnmadeWorlds', name: 'Archive of Unmade Worlds', icon: '📚',
+    description: 'Every world that was made and then unmade, filed away floor by floor. The worlds on the lower floors have not forgiven anyone.',
+    minRealm: 30, maxRealm: 32, periodHours: 12, openMinutes: 150, offsetHours: 3, floors: 34,
+    monsters: ['rewrittenPrinciple', 'inkOfFirstThings', 'struckOutLaw', 'twinSunbird', 'upwardRain', 'dawnwingMoth', 'unmadeShape', 'shardOfAFormerSky', 'regretOfAMaker', 'wildGenesisSpark'],
+    guardian: 'theUnmaker',
+    herbs: [w('genesis_spark', 1, 1, 3), w('law_shard', 1, 2, 3), w('primordial_qi', 1, 2, 2), w('part_marginWyrm', 1, 2, 2), w('part_pileOfOldEpochs', 1, 2, 2)],
+    treasures: [w('hg_31_pill', 1, 1, 3), w('hg_32_pill', 1, 1, 2), w('heaven_defying_fruit', 1, 2, 2), w('immortal_peach_pill', 1, 1, 1), w('dao_seed_sword', 1, 1, 1)],
+    guardianLoot: [w('hg_32_charm', 1, 1, 2), w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('egg_chaosHundun', 1, 1, 1), w('genesis_spark', 2, 3, 2)],
+    inheritance: [w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('manual_azure_dragon', 1, 1, 1), w('manual_kiln_fire', 1, 1, 2), w('manual_evergreen_pine', 1, 1, 2)],
+  },
 ];
 
 // Dao Fruit of each realm's grade in its treasure chambers, from Core Formation's realms up.

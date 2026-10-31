@@ -75,6 +75,9 @@ export const HIGH_TIERS: HighTier[] = [
   // And on the shards of the laws set down in chaos.
   { realm: 28, level: 95, epithet: 'Law-Forged', rare: 'law_shard', core: 'primordial_qi', rareQty: 5, coreQty: 6, secs: 100 },
   { realm: 29, level: 95, epithet: 'Wellspring', rare: 'law_shard', core: 'primordial_qi', rareQty: 8, coreQty: 8, secs: 108 },
+  // And on the sparks struck off universes as they are made.
+  { realm: 31, level: 95, epithet: 'First-Principle', rare: 'genesis_spark', core: 'law_shard', rareQty: 5, coreQty: 6, secs: 116 },
+  { realm: 32, level: 95, epithet: 'Worldmaker', rare: 'genesis_spark', core: 'law_shard', rareQty: 8, coreQty: 8, secs: 124 },
 ];
 
 /** One weapon per type per tier, so no path is left holding a mortal blade. */

@@ -93,10 +93,11 @@ import { answerRiddle, keepRite, rowRace, tickFestivals } from './systems/festiv
 import { belowBlocker } from './systems/worldBelow';
 import { challengeCultivator, setRanked, type RankingEntry } from './systems/heavenlyRanking';
 import { giftSent, receiveGift } from './systems/gifts';
-import { beginEpoch, chooseShape, tickUniverse } from './systems/universe';
+import { beginEpoch, chooseShape, remakeShape, tickUniverse } from './systems/universe';
+import type { UniverseKey } from '../data/universe';
 import { chooseSupreme, forgeGear, quickenTime, raiseSupreme, rewritePhysique, rewriteRace, rewriteRoot, seatThrone, setDefy, shapeRealm, type OwnRealmDesign, type Quickening } from './systems/beyond';
 import type { RaceId } from '../data/races';
-import { drawFromWell, faceChaosStorm, receiveTribute, type Tribute } from './systems/beyondOrigin';
+import { drawFromWell, faceChaosStorm, receiveTribute, rewritePrinciples, type Tribute } from './systems/beyondOrigin';
 import type { GiftKind } from '../data/gifts';
 import { contestTown, decideOnChild, foundClan, moveSeat, nameChild, sendCaravan, setChildDuty, spendTimeWithChild, teachChild, tickClan } from './systems/clan';
 import type { CaravanSize, ChildDuty } from '../data/clan';
@@ -2081,13 +2082,21 @@ export class Game implements GameContext {
     return this.did(drawFromWell(this));
   }
 
-  // Your universe (systems/universe.ts)
-  beginEpoch(): boolean {
-    return this.did(beginEpoch(this));
+  setPrinciples(ids: string[]): boolean {
+    return this.did(rewritePrinciples(this, ids, Date.now()));
   }
 
-  chooseUniverseShape(shapeId: string): boolean {
-    return this.did(chooseShape(this, shapeId));
+  remakeEpoch(which: UniverseKey, index: number, shapeId: string): boolean {
+    return this.did(remakeShape(this, which, index, shapeId, Date.now()));
+  }
+
+  // Your universe (systems/universe.ts)
+  beginEpoch(which: UniverseKey = 'first'): boolean {
+    return this.did(beginEpoch(this, which));
+  }
+
+  chooseUniverseShape(shapeId: string, which: UniverseKey = 'first'): boolean {
+    return this.did(chooseShape(this, shapeId, which));
   }
 
   // Your family and clan (systems/clan.ts)

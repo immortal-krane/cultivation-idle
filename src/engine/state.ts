@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 80;
+export const SAVE_VERSION = 81;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -106,6 +106,8 @@ export interface LegacyState {
    * chosen for each, and the one underway (begun, and the hours of cultivation it has had).
    */
   universe: { epoch: number; shapes: string[]; begun: boolean; hours: number };
+  /** The second universe, from Origin Emperor (data/universe.ts, SECOND_EPOCHS), kept the same way. */
+  universe2: { epoch: number; shapes: string[]; begun: boolean; hours: number };
 }
 
 export interface CodexState {
@@ -1244,7 +1246,8 @@ export interface GameState {
    * you last stepped outside time; the meditation toward the next wisp of primordial qi, how far
    * each place you wear gear is tempered in it, and the secret realm you shaped; the days your
    * universe last sent tribute and you last faced the Chaos Tribulation, how many times it has
-   * tempered you, and how full the Origin Well is (seconds of filling).
+   * tempered you, and how full the Origin Well is (seconds of filling); the principles rewritten and
+   * the day they were, and the day an epoch was last unmade and remade.
    */
   beyond: {
     throne: DaoId[];
@@ -1261,6 +1264,9 @@ export interface GameState {
     stormDay: string;
     chaosTempered: number;
     wellSec: number;
+    principles: string[];
+    principleDay: string;
+    remakeDay: string;
   };
   festivals: {
     seen: string[];
@@ -1475,7 +1481,7 @@ export function createInitialState(seed: number, now: number): GameState {
     festivals: { seen: [], kept: [], rite: {}, riddles: { day: -1, done: 0, seen: [] }, keepsakes: [] },
     clan: newClan(),
     online: { ranked: false, duels: {}, gifts: { day: '', opened: 0 } },
-    beyond: { throne: [], throneDay: '', supreme: null, supremeLevel: 0, defy: false, fateRewritten: null, timeDay: '', condenseSec: 0, forged: {}, ownRealm: null, tributeDay: '', stormDay: '', chaosTempered: 0, wellSec: 0 },
+    beyond: { throne: [], throneDay: '', supreme: null, supremeLevel: 0, defy: false, fateRewritten: null, timeDay: '', condenseSec: 0, forged: {}, ownRealm: null, tributeDay: '', stormDay: '', chaosTempered: 0, wellSec: 0, principles: [], principleDay: '', remakeDay: '' },
     talismanBelt: [null, null, null],
     techniqueMastery: {},
     dungeonRecords: {},
@@ -1573,7 +1579,7 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     caches: { day: -1, dug: [] },
     exchange: { week: -1, bought: [] },
-    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 } },
+    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 } },
     codex: { items: {}, techniques: {}, beasts: {} },
     companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [], ask: null, askDay: -1, outing: null, outingDoneDay: -1 },
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },

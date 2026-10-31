@@ -29,7 +29,7 @@ export interface EpochDef {
   /** The Daos it asks for, and the sum of your levels in them it needs to begin. */
   daos: DaoId[];
   levels: number;
-  /** Dao Fragments offered to begin it. */
+  /** What is offered to begin it: Dao Fragments for the first universe, shards of chaos law for the second. */
   fragments: number;
   /** Hours of cultivation it takes to shape. */
   hours: number;
@@ -144,4 +144,85 @@ export function epochsToEnter(realm: number): number {
   return realm > UNIVERSE_REALM ? Math.ceil((realm - UNIVERSE_REALM) / 2) : 0;
 }
 
-export const EPOCH_BY_ID = Object.fromEntries(EPOCHS.map((e) => [e.id, e])) as Record<string, EpochDef>;
+/**
+ * A second universe (Origin Emperor's own, the owner's plan of 2026-10-30): made beside the first,
+ * with epochs of its own, begun with shards of chaos law instead of Dao Fragments. Kept in the
+ * legacy like the first, through every life.
+ */
+export const SECOND_UNIVERSE_REALM = 31;
+
+const SECOND_HOURS = 48;
+const secondHours = (i: number) => SECOND_HOURS + MORE_HOURS * i;
+
+export const SECOND_EPOCHS: EpochDef[] = [
+  {
+    id: 'twoSuns', name: 'Two Suns', han: '昼',
+    description: 'You begin again, and this time there are two lights, and never a whole night.',
+    daos: ['sun', 'light', 'yang', 'fire'], levels: 30, fragments: 2, hours: secondHours(0),
+    shapes: [
+      shape('twinDawns', 'Twin dawns', 'Both suns rise at once, and every day starts twice.', { key: 'cultivationPct', value: 5 }),
+      shape('endlessNoon', 'An endless noon', 'The suns take turns, and the work of the day never has to stop.', { key: 'skillSpeedPct', value: 5 }),
+      shape('noShadows', 'A world without shadows', 'Nothing can hide from two suns, least of all a weakness.', { key: 'critChancePct', value: 3 }),
+    ],
+  },
+  {
+    id: 'seasAbove', name: 'Seas Above the Sky', han: '海',
+    description: 'The waters are hung overhead and the land lies open beneath them, and the rain falls up.',
+    daos: ['water', 'cloud', 'rain', 'space', 'gravity'], levels: 32, fragments: 3, hours: secondHours(1),
+    shapes: [
+      shape('tidesOverhead', 'Tides overhead', 'The seas above pull at everything below, qi most of all.', { key: 'maxQiPct', value: 6 }),
+      shape('risingRain', 'Rising rain', 'The rain falls up, and takes every hurt with it.', { key: 'hpRegenPct', value: 6 }),
+      shape('stillDepths', 'Still depths', 'The seas above never storm, and minds beneath them settle.', { key: 'stabilityPct', value: 6 }),
+    ],
+  },
+  {
+    id: 'timeBackwards', name: 'Time Running Backwards', han: '溯',
+    description: 'Days begin at dusk and end at dawn, and the old grow young toward the start of things.',
+    daos: ['time', 'spacetime', 'eternity', 'samsara', 'celestialCycle'], levels: 34, fragments: 4, hours: secondHours(2),
+    shapes: [
+      shape('rememberedFuture', 'A remembered future', 'Everyone there remembers tomorrow, and meets it ready.', { key: 'opportunityChancePct', value: 6 }),
+      shape('unlearning', 'Understanding first', 'Things are understood before they happen, and learned before they are taught.', { key: 'insightPct', value: 5 }),
+      shape('longYesterday', 'A long yesterday', 'Every step is taken once already, so none of them is taken wrong.', { key: 'breakthroughChance', value: 3 }),
+    ],
+  },
+  {
+    id: 'lawsOfYourHand', name: 'Laws in Your Own Hand', han: '律',
+    description: 'You write the laws of this one yourself, all of them, in your own hand.',
+    daos: ['order', 'truth', 'karma', 'fate', 'balance'], levels: 36, fragments: 5, hours: secondHours(3),
+    shapes: [
+      shape('justLaws', 'Just laws', 'Every wrong is answered, and nothing gnaws at a heart for long.', { key: 'heartDemonResist', value: 6 }),
+      shape('strictLaws', 'Strict laws', 'Even the lightning keeps to the letter.', { key: 'tribulationResistPct', value: 5 }),
+      shape('kindLaws', 'Kind laws', 'Every law leaves room for good luck.', { key: 'luckFlat', value: 4 }),
+    ],
+  },
+  {
+    id: 'peopleWhoRemember', name: 'A People Who Remember', han: '忆',
+    description: 'Its people are born remembering who made them, and build you temples before they build homes.',
+    daos: ['emotion', 'dream', 'wisdom', 'life', 'fortune'], levels: 38, fragments: 6, hours: secondHours(4),
+    shapes: [
+      shape('templeCities', 'Temple cities', 'Every city is a temple, and every prayer is qi sent up to you.', { key: 'cultivationPct', value: 5 }),
+      shape('scholarPeople', 'A people of scholars', 'They write down everything you ever did, and learn from it.', { key: 'skillXpPct', value: 6 }),
+      shape('warriorPeople', 'A people of warriors', 'They train for a war you might one day call them to.', { key: 'attackPct', value: 5 }),
+    ],
+  },
+  {
+    id: 'worldWithoutChaos', name: 'A World Without Chaos', han: '定',
+    description: 'At its edge there is no chaos, only more of the world, and nothing in it is ever unmade.',
+    daos: ['origin', 'primordial', 'creation', 'destruction', 'void', 'infinity'], levels: 40, fragments: 7, hours: secondHours(5),
+    shapes: [
+      shape('settledWorld', 'A settled world', 'Nothing in it ever breaks, least of all its maker.', { key: 'maxHpPct', value: 5 }),
+      shape('boundlessWorld', 'A boundless world', 'It goes on for ever, and so does everything in it to gather.', { key: 'gatherYieldPct', value: 6 }),
+      shape('everlastingWorld', 'An everlasting world', 'It will never end, and every road in it can be walked all the way.', { key: 'pathXpPct', value: 6 }),
+    ],
+  },
+];
+
+export type UniverseKey = 'first' | 'second';
+
+/** The two universes: the realm each is made from, its epochs, and what each epoch is begun with. */
+export const UNIVERSES: Record<UniverseKey, { name: string; realm: number; epochs: EpochDef[]; offering: string }> = {
+  first: { name: 'Your universe', realm: UNIVERSE_REALM, epochs: EPOCHS, offering: 'dao_fragment' },
+  second: { name: 'Your second universe', realm: SECOND_UNIVERSE_REALM, epochs: SECOND_EPOCHS, offering: 'law_shard' },
+};
+
+export const EPOCH_BY_ID = Object.fromEntries([...EPOCHS, ...SECOND_EPOCHS].map((e) => [e.id, e])) as Record<string, EpochDef>;

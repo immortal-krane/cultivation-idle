@@ -313,7 +313,7 @@ export function CultivationGuide() {
         <p>
           <strong>Past Dao Ancestor.</strong> The ladder goes on, {REALMS.length - DAO_ANCESTOR - 1} realms more, from Dao Sovereign to
           the Nameless One, and the road runs through the universe you forge (an epoch for the first, nine by the last). The first
-          twelve are open. A Dao Sovereign seats up to {THRONE_SEATS} mastered Daos on the Dao Throne, and each gives what it gives
+          fifteen are open. A Dao Sovereign seats up to {THRONE_SEATS} mastered Daos on the Dao Throne, and each gives what it gives
           twice; a Dao Emperor&rsquo;s mastered Daos press on every enemy, and their blows land softer; a Dao Supreme takes one
           mastered Dao on past the last level, for Dao Seals, the rare drop of the realms past Dao Ancestor. Then, on the
           Cultivation page: a Heavenly Transcendent can strike back at the tribulation, which opens harder but weakens with every
@@ -327,6 +327,10 @@ export function CultivationGuide() {
           qi, relics or a disciple with a heavenly root once a day; a Chaos Supreme can call down the Chaos Tribulation once a
           day and fight it, and each win tempers them, up to {CHAOS_TEMPER_MAX} times a life; and an Origin Lord&rsquo;s Origin
           Well fills a draw every {WELL_FILL_SEC / 3600} hours, a little of every gathering profession&rsquo;s best work in each.
+          After it, an Origin Sovereign rewrites two of the world&rsquo;s principles for themselves, each a trade, once a day; an
+          Origin Emperor makes a second universe beside the first, of six epochs begun with shards of chaos law, on the Universe
+          page; and a Genesis Supreme can unmake an epoch already formed, in either universe, and choose its shape again, once a
+          day.
         </p>
       </PageSection>
 

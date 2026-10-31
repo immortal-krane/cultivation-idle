@@ -100,6 +100,8 @@ const HIGH_BONUS: Record<number, { two: Modifier[]; three: Modifier[]; theme: st
   26: { two: [m('maxHpPct', 21), m('tribulationResistPct', 14)], three: [m('attackPct', 22), m('luckFlat', 5)], theme: 'Drawn up out of chaos, for one it answers to.' },
   28: { two: [m('maxHpPct', 22), m('insightPct', 14)], three: [m('attackPct', 23), m('cultivationPct', 16)], theme: 'Bound by laws you set in chaos, for one they answer to.' },
   29: { two: [m('maxHpPct', 23), m('lifestealPct', 5)], three: [m('attackPct', 24), m('breakthroughChance', 6)], theme: 'Drawn from the spring everything begins at.' },
+  31: { two: [m('maxHpPct', 24), m('lootChancePct', 9)], three: [m('attackPct', 25), m('cultivationPct', 17)], theme: 'Written in the first principles, for one who rewrites them.' },
+  32: { two: [m('maxHpPct', 25), m('tribulationResistPct', 16)], three: [m('attackPct', 26), m('luckFlat', 6)], theme: 'Made in a universe you made, for its maker.' },
 };
 
 const HIGH: EquipSetDef[] = HIGH_TIERS.map((t) => ({

@@ -371,6 +371,27 @@ export const MASTERS: MasterDef[] = [
       effect: 'Your next tribulation comes as gently as heaven’s storms ever come, and she sits with you through the heart demon after it.',
     },
   },
+  {
+    id: 'smithOfTwoWorlds',
+    name: 'The Smith of Two Worlds',
+    title: 'who made a universe, unmade it, and made it better',
+    minRealm: 30,
+    maxRealm: 32,
+    description:
+      'They struck a universe on the forge of genesis, lived in it an age, took it apart and struck it again. They teach the ones who mean to make worlds, and mostly they teach patience.',
+    modifiers: [
+      { key: 'cultivationPct', value: 65 },
+      { key: 'insightPct', value: 18 },
+      { key: 'luckFlat', value: 6 },
+    ],
+    gift: null,
+    guidance: 'They hand you a hammer and a lump of nothing, and watch you hit it for a day. At sunset they nod: it is starting to be something.',
+    favour: {
+      name: 'A world struck right',
+      description: 'For one breakthrough, they strike your next step on their anvil until it holds.',
+      effect: 'Your next breakthrough attempt succeeds, whatever its chance (a tribulation after it must still be survived).',
+    },
+  },
 ];
 
 export const MASTER_BY_ID: Record<string, MasterDef> = Object.fromEntries(MASTERS.map((m) => [m.id, m]));

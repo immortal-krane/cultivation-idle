@@ -561,6 +561,72 @@ const REGIONS_HIGH: HighRegion[] = [
       { name: 'The Wellkeeper of Origin', icon: '🪣', element: null, damageType: 'qi', boss: true, bulk: 1.6, bite: 1.3, description: 'It has kept the spring of origin since the first drop, and has never let anyone take a cup.' },
     ],
   },
+  // Origin Sovereign to Genesis Supreme: the principles the world runs on, a second universe's
+  // dawn, the field where worlds are unmade, and the forge where they are made.
+  {
+    id: 'libraryOfPrinciples',
+    name: 'The Library of First Principles',
+    realms: [30, 30],
+    qiDensity: 21.3,
+    description: 'Every principle the world runs on, shelved in a library with no walls. Some have been rewritten in the margins, and resent it.',
+    denizens: [
+      { name: 'Rewritten Principle', icon: '📝', element: 'metal', damageType: 'soul', description: 'A principle somebody rewrote. It remembers what it used to say, and says it at you.' },
+      { name: 'Margin Wyrm', icon: '🦎', element: 'earth', damageType: 'physical', bulk: 1.4, description: 'It lives in the margins of the world’s principles, and eats the notes.' },
+      { name: 'Ink of First Things', icon: '🖋️', element: 'water', damageType: 'qi', bulk: 0.7, bite: 1.3, description: 'The ink the first principles were written in. Still wet, and still sharp.' },
+      { name: 'Librarian of Origins', icon: '📚', element: 'wood', damageType: 'soul', description: 'It keeps every principle in order, and you are out of order.' },
+      { name: 'Struck-Out Law', icon: '❌', element: 'fire', damageType: 'qi', bite: 1.2, description: 'A law crossed out by someone greater. It has not accepted it.' },
+      { name: 'The Author of Principles', icon: '✒️', element: null, damageType: 'qi', boss: true, bulk: 1.5, bite: 1.2, description: 'It wrote the principles the world runs on, and does not care for editors.' },
+    ],
+  },
+  {
+    id: 'secondDawn',
+    name: 'The Second Dawn',
+    realms: [30, 31],
+    qiDensity: 22.4,
+    description: 'The edge of a universe being made beside the first, where the light is new and nothing has yet decided what it is.',
+    denizens: [
+      { name: 'Undecided Beast', icon: '🐆', element: 'wood', damageType: 'physical', description: 'It has not decided what kind of beast it is, and tries each one on you.' },
+      { name: 'Twin Sunbird', icon: '🌞', element: 'fire', damageType: 'qi', bite: 1.2, description: 'It flies between the two suns of the second world and burns on both sides.' },
+      { name: 'Upward Rain', icon: '🌧️', element: 'water', damageType: 'soul', bulk: 0.8, bite: 1.3, description: 'Rain that falls up, and would like to take you with it.' },
+      { name: 'Newborn Mountain', icon: '🗻', element: 'earth', damageType: 'physical', bulk: 1.5, description: 'A mountain on its first day, and very proud of its height.' },
+      { name: 'Herald of the Second World', icon: '📣', element: 'metal', damageType: 'qi', description: 'It announces the second universe to anyone who will listen, and to you.' },
+      { name: 'Mirror of the First', icon: '🪞', element: null, damageType: 'soul', bulk: 1.2, description: 'It shows the first universe back at you, and fights the way you do.' },
+      { name: 'Dawnwing Moth', icon: '🪽', element: 'wood', damageType: 'qi', bulk: 0.7, bite: 1.3, description: 'A moth of the second dawn, drawn to whatever made it.' },
+      { name: 'The Firstborn of the Second World', icon: '🌠', element: null, damageType: 'qi', boss: true, bulk: 1.5, bite: 1.2, description: 'The first thing the second universe made. It is not sure it wanted a maker.' },
+    ],
+  },
+  {
+    id: 'fieldOfUnmaking',
+    name: 'The Field of Unmaking',
+    realms: [31, 32],
+    qiDensity: 23.6,
+    description: 'Where the shapes of worlds are taken apart to be made again. The pieces lie everywhere, and some of them still think they are whole.',
+    denizens: [
+      { name: 'Unmade Shape', icon: '🔺', element: null, damageType: 'soul', description: 'A shape a world once took, taken apart. It wants to be put back.' },
+      { name: 'Hammer of Remaking', icon: '🔨', element: 'metal', damageType: 'physical', bite: 1.2, description: 'It unmakes so that something better can be made, and is not fussy about what.' },
+      { name: 'Pile of Old Epochs', icon: '🗃️', element: 'earth', damageType: 'physical', bulk: 1.5, description: 'Ages that were unmade, heaped up and still grumbling.' },
+      { name: 'Shard of a Former Sky', icon: '🔷', element: 'water', damageType: 'qi', bulk: 0.8, bite: 1.3, description: 'A sky that was, before somebody chose another.' },
+      { name: 'Regret of a Maker', icon: '🕯️', element: 'fire', damageType: 'soul', description: 'Every maker regrets something. This is one of them, walking about.' },
+      { name: 'Seam-Stitcher', icon: '🧷', element: 'wood', damageType: 'qi', description: 'It stitches unmade worlds back together, badly.' },
+      { name: 'Kiln of Remaking', icon: '🌋', element: 'fire', damageType: 'physical', bulk: 1.3, description: 'Unmade worlds go in, and come out as something else.' },
+      { name: 'The Unmaker', icon: '🕳️', element: null, damageType: 'qi', boss: true, bulk: 1.55, bite: 1.25, description: 'It takes worlds apart so they can be made again, and has never once put one back itself.' },
+    ],
+  },
+  {
+    id: 'forgeOfGenesis',
+    name: 'The Forge of Genesis',
+    realms: [32, 32],
+    qiDensity: 24.9,
+    description: 'Where universes are made, hammered out of nothing on an anvil the size of a sky. The smiths do not take kindly to visitors.',
+    denizens: [
+      { name: 'Genesis Smith', icon: '🔥', element: 'metal', damageType: 'physical', description: 'It hammers universes out of nothing, and you are in the way of the hammer.' },
+      { name: 'Wild Genesis Spark', icon: '✴️', element: 'fire', damageType: 'qi', bulk: 0.7, bite: 1.3, description: 'A spark struck off a new universe that never landed anywhere. It is landing on you.' },
+      { name: 'Anvil Guardian', icon: '🛡️', element: 'earth', damageType: 'physical', bulk: 1.5, description: 'It has guarded the anvil of genesis since the first universe was struck on it.' },
+      { name: 'Bellows of Creation', icon: '🌬️', element: 'wood', damageType: 'qi', description: 'It breathes on the forge of genesis, and on you, hard.' },
+      { name: 'Quench of Worlds', icon: '💦', element: 'water', damageType: 'soul', bulk: 0.8, bite: 1.3, description: 'The water new universes are quenched in. It hisses at you.' },
+      { name: 'The Smith of the First Universe', icon: '⚒️', element: null, damageType: 'qi', boss: true, bulk: 1.6, bite: 1.3, description: 'It struck the first universe out of nothing on this anvil, and is still deciding whether it did it right.' },
+    ],
+  },
 ];
 
 export const slug = (name: string) =>
@@ -594,7 +660,8 @@ function lootFor(id: string, realm: number, boss: boolean) {
     : realm >= 9 ? 'beast_core_5'
     : 'beast_core_4';
   const rare =
-    realm >= 27 ? 'law_shard'
+    realm >= 30 ? 'genesis_spark'
+    : realm >= 27 ? 'law_shard'
     : realm >= 24 ? 'primordial_qi'
     : realm >= 21 ? 'severed_thread'
     : realm >= 18 ? 'dao_seal'

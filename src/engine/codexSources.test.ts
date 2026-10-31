@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CODEX_ITEMS, itemSources } from './systems/codex';
+import { REGIONS } from '../data/combat';
 
 // The complete codex (the roadmap): every item says where it comes from. An item added without a
 // way to get it would have an empty card, and a player hunting for it would have nowhere to look.
@@ -20,8 +21,9 @@ describe('where things come from', () => {
   it('gives an unfound item a hint of where to look, not the full line that names the recipe or beast', () => {
     // A hint is a kind of place ("Made in Alchemy", "Dropped by beasts in the Ember Wastes"): drawn
     // from a short list, never the recipe, the beasts or the towns the full line names.
+    // One for each hunting ground, which grow with the world, and a short list besides.
     const hints = new Set(CODEX_ITEMS.flatMap((i) => itemSources(i.id).map((x) => x.hint)));
-    expect(hints.size).toBeLessThan(120);
+    expect(hints.size - REGIONS.length).toBeLessThan(70);
     for (const i of CODEX_ITEMS) for (const x of itemSources(i.id)) expect(x.hint === x.text && x.page !== null).toBe(false);
   });
 

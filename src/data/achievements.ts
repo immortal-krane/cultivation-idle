@@ -113,6 +113,9 @@ const LIST: AchievementDef[] = [
   realmA('realmChaosEmperor', 27, 130, '⚖️'),
   realmA('realmChaosSupreme', 28, 135, '🌪️'),
   realmA('realmOriginLord', 29, 140, '⛲'),
+  realmA('realmOriginSovereign', 30, 145, '📝'),
+  realmA('realmOriginEmperor', 31, 150, '🌠'),
+  realmA('realmGenesisSupreme', 32, 155, '⚒️'),
   a('heavenlyFoundation', 'Heavenly Dao Foundation', '🏵️', 'cultivation', 6, 'Establish a Heavenly Dao Foundation.', (s) => [s.player.foundationGrade === 'heavenly' ? 1 : 0, 1]),
   a('flawlessCore', 'Flawless', '💛', 'cultivation', 10, 'Condense a Flawless Golden Core.', (s) => [s.player.coreGrade === 'flawless' ? 1 : 0, 1]),
   statA('cycles1k', 'Turning the Wheel', '🌀', 'cultivation', 2, 'Complete 1,000 qi cycles.', 'cycles', 1000),
@@ -129,6 +132,8 @@ const LIST: AchievementDef[] = [
   statA('peoplesTribute', 'Worshipped', '🙇', 'sect', 10, 'Receive the tribute of your universe’s peoples seven times.', 'tributesReceived', 7),
   statA('chaosStormBeaten', 'The Storm Answered', '🌪️', 'cultivation', 10, 'Beat the Chaos Tribulation in a fight.', 'chaosTribulationsBeaten', 1),
   statA('originWellDrawn', 'From the First Spring', '⛲', 'fortune', 10, 'Draw from the Origin Well ten times.', 'wellDraws', 10),
+  statA('principleRewritten', 'Author of the World', '📝', 'dao', 10, 'Rewrite the principles the world runs on.', 'principlesRewritten', 1),
+  statA('shapeRemade', 'Unmade and Remade', '🕳️', 'legacy', 10, 'Unmake an epoch of your universe and make it again.', 'shapesRemade', 1),
   a('lightningBody', 'Lightning-Tempered', '⚡', 'cultivation', 5, 'Reach 10 stacks of Lightning Refinement.', (s) => [s.player.lightningRefinement, 10]),
   statA('boltsInPerson', 'Dancing with Lightning', '🌩️', 'cultivation', 6, 'Live through 100 tribulation bolts out in the world, on your own feet.', 'boltsSurvived', 100),
   // Seclusion settles the heart (HEART_SETTLE_PER_DAY) toward 100 but never quite to it.
@@ -224,6 +229,7 @@ const LIST: AchievementDef[] = [
   // Your universe (data/universe.ts): kept in the legacy, so these count every life's epochs.
   a('firstEpoch', 'Let There Be Light', '🌅', 'legacy', 6, 'Shape the first epoch of your own universe.', (s) => [Math.min(1, s.legacy.universe.epoch), 1]),
   a('universeWhole', 'Maker of a World', '🌌', 'legacy', 15, 'Shape all nine epochs of your universe.', (s) => [s.legacy.universe.epoch, 9], 'Maker of a World'),
+  a('secondUniverseWhole', 'A World Beside the World', '🌠', 'legacy', 15, 'Shape all six epochs of your second universe.', (s) => [s.legacy.universe2.epoch, 6]),
   // Your clan (data/clan.ts)
   statA('firstChild', 'A Child of Your Own', '👶', 'abode', 3, 'Raise a child with your Dao companion.', 'childrenBorn', 1),
   statA('townTaken', 'Banners Over the Gate', '🏯', 'sect', 5, 'Take a town from a sect for your clan.', 'townsTaken', 1),

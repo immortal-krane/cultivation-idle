@@ -191,6 +191,23 @@ export const DUNGEONS: DungeonDef[] = [
     chest: { stones: [3.9e21, 6.7e21], loot: [{ itemId: 'law_shard', min: 4, max: 7, chance: 1 }, { itemId: 'primordial_qi', min: 6, max: 10, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.25 }, { itemId: 'heaven_defying_fruit', min: 1, max: 2, chance: 0.16 }] },
     firstClear: [{ itemId: 'heaven_defying_fruit', qty: 3 }],
   },
+  {
+    id: 'throughTheSecondDawn', name: 'Through the Second Dawn', icon: '🌠', realmBand: 'Origin Sovereign – Origin Emperor',
+    description: 'Across a universe being made beside the first, under two suns, to the first thing it ever made.',
+    monsters: ['undecidedBeast', 'twinSunbird', 'newbornMountain', 'heraldOfTheSecondWorld', 'mirrorOfTheFirst', 'theFirstbornOfTheSecondWorld'],
+    entryStones: 4.0e22,
+    chest: { stones: [5.6e22, 9.6e22], loot: [{ itemId: 'genesis_spark', min: 2, max: 4, chance: 1 }, { itemId: 'law_shard', min: 4, max: 8, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.2 }, { itemId: 'heaven_defying_fruit', min: 1, max: 2, chance: 0.14 }] },
+    firstClear: [{ itemId: 'heaven_defying_fruit', qty: 3 }],
+  },
+  {
+    id: 'intoTheForgeOfGenesis', name: 'Into the Forge of Genesis', icon: '⚒️',
+    realmBand: 'Origin Emperor – Genesis Supreme',
+    description: 'Into the forge where universes are struck, past the smiths and the sparks, to the one who struck the first.',
+    monsters: ['genesisSmith', 'wildGenesisSpark', 'anvilGuardian', 'bellowsOfCreation', 'quenchOfWorlds', 'theSmithOfTheFirstUniverse'],
+    entryStones: 5.8e23,
+    chest: { stones: [8.1e23, 1.39e24], loot: [{ itemId: 'genesis_spark', min: 4, max: 7, chance: 1 }, { itemId: 'law_shard', min: 6, max: 10, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.25 }, { itemId: 'heaven_defying_fruit', min: 1, max: 2, chance: 0.16 }] },
+    firstClear: [{ itemId: 'heaven_defying_fruit', qty: 3 }],
+  },
 ];
 
 export const DUNGEON_BY_ID: Record<string, DungeonDef> = Object.fromEntries(DUNGEONS.map((d) => [d.id, d]));

@@ -1,7 +1,18 @@
-import { EPOCHS, UNIVERSE_REALM } from '../../data/universe';
+import { UNIVERSES, type UniverseKey } from '../../data/universe';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
-import { beginBlocker, chosenShapes, currentEpoch, epochDaoNames, epochLevels, epochReady, shaping } from '../../engine/systems/universe';
+import {
+  beginBlocker,
+  chosenShapes,
+  currentEpoch,
+  epochDaoNames,
+  epochLevels,
+  epochReady,
+  REMAKE_COST,
+  REMAKE_REALM,
+  remakeBlocker,
+  shaping,
+} from '../../engine/systems/universe';
 import { itemCount } from '../../engine/systems/inventory';
 import { PageGlyph } from '../art/Art';
 import { Bar, ModifierList, PageHeader } from '../components';
@@ -11,14 +22,14 @@ import { useGame } from '../useGame';
 /**
  * Your universe (systems/universe.ts): beyond Dao Ancestor, nine epochs of genesis, each begun by
  * your understanding and Dao Fragments, shaped by your cultivation, and finished by choosing how
- * it formed. It is kept through every life, and so is what it gives.
+ * it formed. From Origin Emperor a second beside it, of six epochs begun with shards of chaos law;
+ * and from Genesis Supreme an epoch already formed can be unmade and made again. Both are kept
+ * through every life, and so is what they give.
  */
 export function UniversePage() {
   const game = useGame();
   const s = game.state;
-  const u = s.legacy.universe;
-  const epoch = currentEpoch(s);
-  const shapes = chosenShapes(s);
+  const second = s.player.realm >= UNIVERSES.second.realm || s.legacy.universe2.epoch > 0 || s.legacy.universe2.begun;
   return (
     <div>
       <PageHeader
@@ -26,21 +37,59 @@ export function UniversePage() {
         title="Your Universe"
         subtitle="Past the last realm there is nothing left to climb, so you make something to stand on: a world of your own, epoch by epoch. It is kept through every life you live."
       />
+      {s.player.realm >= REMAKE_REALM && (
+        <section className="panel col mb-4" style={{ gap: 4 }}>
+          <h3 style={{ margin: 0 }}>Unmaking and remaking</h3>
+          <span className="text-sm">
+            A {realmTitle(REMAKE_REALM)} can unmake an epoch already formed, in either universe, and choose again how it formed: once a day, for{' '}
+            {REMAKE_COST} {ITEMS.law_shard.name}s ({itemCount(s, 'law_shard')} in your ring). The choices are under each epoch below.
+          </span>
+        </section>
+      )}
+      <Universe which="first" />
+      {second && <Universe which="second" />}
+    </div>
+  );
+}
 
-      {epoch ? <EpochUnderway /> : (
+function Universe({ which }: { which: UniverseKey }) {
+  const game = useGame();
+  const s = game.state;
+  const def = UNIVERSES[which];
+  const u = which === 'first' ? s.legacy.universe : s.legacy.universe2;
+  const epoch = currentEpoch(s, which);
+  const shapes = chosenShapes(s, which);
+  const remaking = s.player.realm >= REMAKE_REALM;
+  const now = Date.now();
+  return (
+    <>
+      {which === 'second' && (
+        <section className="panel col mb-4" style={{ gap: 4 }}>
+          <h3 style={{ margin: 0 }}>A second universe</h3>
+          <span className="text-sm">
+            An {realmTitle(def.realm)} can make another beside the first, with epochs of its own, begun with {ITEMS[def.offering].name}s instead of Dao
+            Fragments. It takes shape as you cultivate, alongside the first.
+          </span>
+        </section>
+      )}
+      {epoch ? (
+        <EpochUnderway which={which} />
+      ) : (
         <section className="panel col mb-4">
-          <h3>Your universe is whole</h3>
-          <span className="text-sm">From the first light to sects rising in it, every epoch is shaped. It gives you everything below in every life.</span>
+          <h3>{def.name} is whole</h3>
+          <span className="text-sm">Every epoch is shaped. It gives you everything below in every life.</span>
         </section>
       )}
 
-      <div className="section-title">The nine epochs</div>
+      <div className="section-title">
+        {which === 'first' ? 'The nine epochs' : 'The six epochs of the second universe'}
+      </div>
       <ol className="col mb-4" style={{ gap: 8, margin: 0, padding: 0, listStyle: 'none' }}>
-        {EPOCHS.map((e, i) => {
+        {def.epochs.map((e, i) => {
           const done = shapes[i];
-          const now = i === u.epoch;
+          const here = i === u.epoch;
           return (
-            <li key={e.id} className={`card col ${now ? 'active' : ''}`} style={{ gap: 4 }}>
+            <li key={e.id} className={`card col ${here ? 'active' : ''}`} style={{ gap: 4 }}>
               <div className="spread">
                 <strong>
                   <span className="han gold" aria-hidden="true">
@@ -48,25 +97,40 @@ export function UniversePage() {
                   </span>{' '}
                   {i + 1}. {e.name}
                 </strong>
-                <span className={`text-sm ${done ? 'jade' : 'muted'}`}>{done ? done.shape.name : now ? (u.begun ? 'Taking shape' : 'Next') : 'To come'}</span>
+                <span className={`text-sm ${done ? 'jade' : 'muted'}`}>{done ? done.shape.name : here ? (u.begun ? 'Taking shape' : 'Next') : 'To come'}</span>
               </div>
               <span className="muted text-sm">{e.description}</span>
               {done && <ModifierList modifiers={done.shape.modifiers} />}
+              {done && remaking && (
+                <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                  {e.shapes
+                    .filter((sh) => sh.id !== done.shape.id)
+                    .map((sh) => {
+                      const blocked = remakeBlocker(s, which, i, sh.id, now);
+                      return (
+                        <button key={sh.id} className="small" disabled={!!blocked} title={blocked ?? sh.description} onClick={() => game.remakeEpoch(which, i, sh.id)}>
+                          Remake as {sh.name.toLowerCase()}
+                        </button>
+                      );
+                    })}
+                </div>
+              )}
             </li>
           );
         })}
       </ol>
-    </div>
+    </>
   );
 }
 
-function EpochUnderway() {
+function EpochUnderway({ which }: { which: UniverseKey }) {
   const game = useGame();
   const s = game.state;
-  const u = s.legacy.universe;
-  const epoch = currentEpoch(s)!;
-  const ready = epochReady(s);
-  const blocked = beginBlocker(s);
+  const def = UNIVERSES[which];
+  const u = which === 'first' ? s.legacy.universe : s.legacy.universe2;
+  const epoch = currentEpoch(s, which)!;
+  const ready = epochReady(s, which);
+  const blocked = beginBlocker(s, which);
   const have = epochLevels(s, epoch);
   return (
     <section className="panel col mb-4" style={{ gap: 8 }} aria-label={epoch.name}>
@@ -78,17 +142,17 @@ function EpochUnderway() {
           {epoch.name}
         </h3>
         <span className="muted text-sm">
-          Epoch {u.epoch + 1} of {EPOCHS.length}
+          Epoch {u.epoch + 1} of {def.epochs.length}
         </span>
       </div>
       <span className="text-sm">{epoch.description}</span>
 
       {ready ? (
         <div className="col" style={{ gap: 6 }}>
-          <span className="jade text-sm">It is whole. Choose how it formed: the choice is made once, and gives its bonus in every life.</span>
+          <span className="jade text-sm">It is whole. Choose how it formed: the choice gives its bonus in every life.</span>
           <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(220px, 100%), 1fr))' }}>
             {epoch.shapes.map((sh) => (
-              <button key={sh.id} className="card clickable col" style={{ gap: 4, textAlign: 'left' }} onClick={() => game.chooseUniverseShape(sh.id)}>
+              <button key={sh.id} className="card clickable col" style={{ gap: 4, textAlign: 'left' }} onClick={() => game.chooseUniverseShape(sh.id, which)}>
                 <strong>{sh.name}</strong>
                 <span className="muted text-sm">{sh.description}</span>
                 <ModifierList modifiers={sh.modifiers} />
@@ -99,11 +163,11 @@ function EpochUnderway() {
       ) : u.begun ? (
         <div className="col" style={{ gap: 6 }}>
           <Bar value={u.hours} max={epoch.hours} label={`${duration((epoch.hours - u.hours) * 3600)} of cultivation left`} ariaLabel={`${epoch.name} taking shape`} />
-          <span className={`text-sm ${shaping(s) ? 'jade' : 'muted'}`}>
-            {shaping(s)
+          <span className={`text-sm ${shaping(s, which) ? 'jade' : 'muted'}`}>
+            {shaping(s, which)
               ? 'Taking shape as you cultivate.'
-              : s.player.realm < UNIVERSE_REALM
-                ? `It waits for you to reach ${realmTitle(UNIVERSE_REALM)} again.`
+              : s.player.realm < def.realm
+                ? `It waits for you to reach ${realmTitle(def.realm)} again.`
                 : 'It takes shape while you meditate or sit in seclusion.'}
           </span>
         </div>
@@ -115,14 +179,14 @@ function EpochUnderway() {
               {have} of {epoch.levels} levels across: {epochDaoNames(epoch)}
             </span>
             <span>Offering</span>
-            <span className={itemCount(s, 'dao_fragment') >= epoch.fragments ? 'jade' : ''}>
-              {epoch.fragments} {ITEMS.dao_fragment.name}s ({itemCount(s, 'dao_fragment')} in your ring)
+            <span className={itemCount(s, def.offering) >= epoch.fragments ? 'jade' : ''}>
+              {epoch.fragments} {ITEMS[def.offering].name}s ({itemCount(s, def.offering)} in your ring)
             </span>
             <span>Shaping</span>
             <span>{duration(epoch.hours * 3600)} of cultivation</span>
           </div>
           <div>
-            <button className="primary" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.beginEpoch()}>
+            <button className="primary" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.beginEpoch(which)}>
               Begin the {epoch.name}
             </button>
           </div>

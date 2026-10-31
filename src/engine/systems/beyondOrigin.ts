@@ -1,5 +1,6 @@
 import { DISCIPLE_BACKGROUNDS } from '../../data/discipleStories';
 import { monsterFor, type Blueprint } from '../../data/highRealms';
+import { PRINCIPLE_BY_ID, PRINCIPLE_SLOTS } from '../../data/principles';
 import { ITEMS } from '../../data/items';
 import { DISCIPLE_CANDIDATE_POOL } from '../../data/lineage';
 import { DISCIPLE_GIVEN, DISCIPLE_SURNAMES } from '../../data/ownSect';
@@ -21,6 +22,10 @@ import { localDateKey } from './time';
 //   Chaos Emperor: life in your universe. Its peoples raise sects, and once a day send you what you ask.
 //   Chaos Supreme: the Chaos Tribulation, a storm that comes as something to fight, once a day.
 //   Origin Lord: the Origin Well, which fills as time passes and gives a little of every resource.
+//   Origin Sovereign: rewriting principles. Two of the world's rules bent your way, at a price.
+//
+// (Origin Emperor's second universe, and Genesis Supreme's unmaking and remaking, are the universe's
+// own: systems/universe.ts.)
 
 const LAW = 'law_shard';
 const THREAD = 'severed_thread';
@@ -210,6 +215,38 @@ export function drawFromWell(ctx: GameContext): boolean {
   for (const d of drawn) addItem(s, d.itemId, d.qty);
   addStat(s, 'wellDraws');
   ctx.log(`⛲ You draw from the Origin Well: ${drawn.map((d) => `${d.qty}× ${ITEMS[d.itemId].name}`).join(', ')}.`, 'loot');
+  ctx.invalidate();
+  return true;
+}
+
+// ── Rewriting principles (Origin Sovereign) ──────────────
+//
+// The first principles of the world are an Origin Sovereign's to rewrite, for themselves: two at a
+// time, each a trade (data/principles.ts), rewritten once a day. What they give is counted in
+// systems/beyond.ts, beyondSources.
+
+export const PRINCIPLE_REALM = 30;
+
+/** Why the principles cannot be rewritten to these now, or null. */
+export function principleBlocker(state: GameState, ids: string[], now: number): string | null {
+  if (state.player.realm < PRINCIPLE_REALM) return `The world’s principles are an ${realmTitle(PRINCIPLE_REALM)}’s to rewrite.`;
+  if (ids.length > PRINCIPLE_SLOTS) return `${PRINCIPLE_SLOTS} at a time.`;
+  if (new Set(ids).size !== ids.length || ids.some((id) => !PRINCIPLE_BY_ID[id])) return 'Each principle once.';
+  if ([...ids].sort().join() === [...state.beyond.principles].sort().join()) return 'The world already runs that way.';
+  if (state.beyond.principleDay === localDateKey(now)) return 'You rewrote the principles today. Tomorrow.';
+  return null;
+}
+
+export function rewritePrinciples(ctx: GameContext, ids: string[], now: number): boolean {
+  const s = ctx.state;
+  if (principleBlocker(s, ids, now)) return false;
+  s.beyond.principles = [...ids];
+  s.beyond.principleDay = localDateKey(now);
+  addStat(s, 'principlesRewritten');
+  ctx.log(
+    ids.length ? `📝 You rewrite the world’s principles for yourself: ${ids.map((id) => PRINCIPLE_BY_ID[id].name.toLowerCase()).join('; ')}.` : '📝 You let the world run on its own principles again.',
+    'realm',
+  );
   ctx.invalidate();
   return true;
 }

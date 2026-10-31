@@ -5507,6 +5507,28 @@ Save version 80. `BEYOND_OPEN` 12: Chaos Emperor, Chaos Supreme and Origin Lord 
     three. A draw is 25 turns of each gathering profession's best work that needs nothing put in,
     with 2 wisps of primordial qi and a shard of chaos law.
 
+## Realms 31 to 33: principles, a second universe, unmaking (2026-10-31)
+
+Save version 81. `BEYOND_OPEN` 15: Origin Sovereign, Origin Emperor and Genesis Supreme open.
+
+- **Their content**: four hunting grounds (the Library of First Principles, the Second Dawn, the
+  Field of Unmaking, the Forge of Genesis; 28 creatures with parts), a new rare drop (the Spark of
+  Genesis, `genesis_spark`), two gear tiers (First-Principle at 31, Worldmaker at 32), a secret
+  realm (Archive of Unmade Worlds), two dungeons, a master (the Smith of Two Worlds, whose favour
+  works as the Falling Star Mistress's), an encounter and an achievement for each realm, and three
+  more (rewriting principles, the second universe whole, an epoch remade). The trophy hall has room
+  for 61 and the bosses are 59: the next three realms need more wall.
+- **Their own things**:
+  - Rewriting principles, from Origin Sovereign (data/principles.ts, systems/beyondOrigin.ts; the
+    Cultivation page): two of eight principles at a time, each a trade (Qi runs swift: +30%
+    cultivation, -10% vitality), rewritten once a day. They count only while you are one.
+  - A second universe, from Origin Emperor (data/universe.ts, SECOND_EPOCHS; `legacy.universe2`):
+    six epochs of its own, begun with shards of chaos law (2 to 7), 48 to 88 hours each, shaped
+    alongside the first. systems/universe.ts now takes which universe (`UNIVERSES`).
+  - Unmaking and remaking, from Genesis Supreme (systems/universe.ts, remakeShape; the Universe
+    page): an epoch already formed, in either universe, takes another of its shapes, once a day
+    for 3 shards of chaos law.
+
 ## The three world maps, painted again (2026-10-31)
 
 The owner painted all three maps as one set from the rewritten prompts (art/new-map/), straight
