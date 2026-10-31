@@ -36,6 +36,30 @@ import {
   throneBlocker,
 } from './systems/beyond';
 import { tickTime } from './systems/time';
+import {
+  CONDENSE_SEC,
+  FORGE_LEVELS,
+  FORGE_PER_LEVEL,
+  forgeBlocker,
+  forgeCost,
+  forgeGear,
+  OWN_REALM_COST,
+  OWN_REALM_ID,
+  ownRealmCandidates,
+  ownRealmDef,
+  PRIMORDIAL,
+  PRIMORDIAL_REALM,
+  REALM_MAKER_REALM,
+  shapeBlocker,
+  shapeRealm,
+} from './systems/beyond';
+import { tickCultivation } from './systems/cultivation';
+import { enterSecretRealm, visibleRealms } from './systems/secretRealm';
+import { eggCheck } from './systems/beasts';
+import { MONSTERS, REGIONS } from '../data/combat';
+import { BEAST_SPECIES, CHAOS_SPECIES } from '../data/beasts';
+import { CHAOS_BEAST_REALM } from '../data/worldBelow';
+import { gearModifiers } from './systems/natal';
 import { YEAR_REAL_SEC } from '../data/time';
 import { playerDuelStats, simulateDuel } from './systems/rivals';
 
@@ -109,6 +133,18 @@ describe('climbing it', () => {
     const out = attemptBreakthrough(g, []);
     expect(out?.success, JSON.stringify(out?.tribulation?.heartDemon)).toBe(true);
     expect(g.state.player.realm).toBe(DEFY_REALM);
+  });
+
+  it('takes an Eternal Sovereign through the storm into Primordial Monarch', () => {
+    const g = atThePeak(AGELESS_REALM);
+    expect(breakthroughChance(g, []).requirements.filter((r) => !r.met)).toEqual([]);
+    // A body heaven cannot break, as a bonus the storm reads like any other.
+    g.state.buffs.push({ id: 'unbreakable', name: 'Unbreakable', kind: 'technique', modifiers: [{ key: 'maxHpFlat', value: 1e40 }, { key: 'tribulationResistPct', value: 75 }, { key: 'heartDemonResist', value: 1000 }], remainingSec: 1e9 });
+    g.invalidate();
+    g.state.player.hp = 1e40;
+    const out = attemptBreakthrough(g, []);
+    expect(out?.success, JSON.stringify(out?.tribulation?.heartDemon)).toBe(true);
+    expect(g.state.player.realm).toBe(PRIMORDIAL_REALM);
   });
 
   it('stops at the last open realm: the next one is sealed', () => {
@@ -191,7 +227,7 @@ describe('the save', () => {
     const old = JSON.parse(serialize(g.state));
     delete old.beyond;
     old.version = 76;
-    expect(deserialize(JSON.stringify(old)).beyond).toEqual({ throne: [], throneDay: '', supreme: null, supremeLevel: 0, defy: false, fateRewritten: null, timeDay: '' });
+    expect(deserialize(JSON.stringify(old)).beyond).toEqual({ throne: [], throneDay: '', supreme: null, supremeLevel: 0, defy: false, fateRewritten: null, timeDay: '', condenseSec: 0, forged: {}, ownRealm: null });
     const v77 = JSON.parse(serialize(g.state));
     delete v77.beyond.defy;
     delete v77.beyond.timeDay;
@@ -278,5 +314,117 @@ describe('outside time', () => {
     expect(quickenTime(g, 'combat', NOW + 86_400_000)).toBe(true);
     expect(g.state.buffs.filter((b) => b.id === 'outsideTime')).toHaveLength(1);
     expect(g.mods().attackSpeedPct).toBeGreaterThanOrEqual(100);
+  });
+});
+
+describe('primordial qi', () => {
+  it('condenses only around a Primordial Monarch who meditates, a wisp each ten minutes', () => {
+    const g = sovereign(PRIMORDIAL_REALM - 1);
+    g.state.action = { type: 'meditate' } as never;
+    tickCultivation(g, CONDENSE_SEC * 3);
+    expect(itemCount(g.state, PRIMORDIAL)).toBe(0);
+    g.state.player.realm = PRIMORDIAL_REALM;
+    for (let i = 0; i < 30; i++) tickCultivation(g, CONDENSE_SEC / 10);
+    expect(itemCount(g.state, PRIMORDIAL)).toBe(3);
+    g.state.action = null;
+    tickCultivation(g, CONDENSE_SEC * 3);
+    expect(itemCount(g.state, PRIMORDIAL)).toBe(3);
+  });
+
+  it('tempers what is worn in a place, a share more of all it gives each level, nine levels', () => {
+    const g = sovereign(PRIMORDIAL_REALM);
+    const slot = 'weapon' as const;
+    const weapon = g.state.equipment[slot]!;
+    const before = gearModifiers(g.state, slot, weapon);
+    expect(forgeBlocker(g.state, slot)).toMatch(/Needs/);
+    addItem(g.state, PRIMORDIAL, 1000);
+    for (let i = 0; i < FORGE_LEVELS; i++) expect(forgeGear(g, slot)).toBe(true);
+    expect(forgeGear(g, slot)).toBe(false);
+    expect(forgeBlocker(g.state, slot)).toMatch(/as far/);
+    const spent = Array.from({ length: FORGE_LEVELS }, (_, i) => forgeCost(i)).reduce((a, b) => a + b, 0);
+    expect(itemCount(g.state, PRIMORDIAL)).toBe(1000 - spent);
+    const after = gearModifiers(g.state, slot, weapon);
+    for (const [i, m] of before.entries()) expect(after[i].value).toBeCloseTo(m.value * (1 + FORGE_PER_LEVEL * FORGE_LEVELS));
+    expect(g.state.stats.primordialForgedFull).toBe(1);
+    expect(forgeBlocker(g.state, 'robe')).toBeNull();
+  });
+});
+
+describe('a realm of your own', () => {
+  /** A Primordial Emperor who has hunted the last few realms' beasts and their guardians. */
+  function maker(): Game {
+    const g = sovereign(REALM_MAKER_REALM);
+    for (const m of Object.values(MONSTERS)) if (m.realm >= REALM_MAKER_REALM - 6 && m.realm <= REALM_MAKER_REALM) g.state.stats[`kill_${m.id}`] = 1;
+    addItem(g.state, PRIMORDIAL, 100);
+    return g;
+  }
+
+  it('is shaped from beasts and a guardian you have slain, of the last few realms, for primordial qi', () => {
+    const g = maker();
+    const beasts = ownRealmCandidates(g.state, false);
+    const guardians = ownRealmCandidates(g.state, true);
+    expect(beasts.length).toBeGreaterThan(8);
+    expect(guardians.length).toBeGreaterThan(1);
+    expect(beasts.every((m) => !m.boss && m.realm >= REALM_MAKER_REALM - 6)).toBe(true);
+    const design = { name: 'The Valley of Half a River', monsters: beasts.slice(0, 5).map((m) => m.id), guardian: guardians[0].id, floors: 18 };
+    expect(shapeBlocker(g.state, { ...design, name: ' ' })).toMatch(/name/);
+    expect(shapeBlocker(g.state, { ...design, monsters: design.monsters.slice(0, 2) })).toMatch(/3 to 8/);
+    expect(shapeBlocker(g.state, { ...design, monsters: [...design.monsters.slice(0, 4), 'greyWolf'] })).toMatch(/slain/);
+    expect(shapeBlocker(g.state, { ...design, floors: 13 })).toMatch(/deep/);
+    expect(shapeRealm(g, design)).toBe(true);
+    expect(itemCount(g.state, PRIMORDIAL)).toBe(100 - OWN_REALM_COST);
+    const def = ownRealmDef(g.state)!;
+    expect(def.name).toBe('The Valley of Half a River');
+    expect(def.floors).toBe(18);
+    expect(def.guardian).toBe(guardians[0].id);
+    for (const w of [...def.herbs, ...def.treasures, ...def.guardianLoot]) expect(w.weight).toBeGreaterThan(0);
+    // What it yields is its own beasts': their parts, and the rare drop of their realms.
+    expect(def.herbs.some((w) => w.itemId === `part_${design.monsters[0]}`)).toBe(true);
+  });
+
+  it('opens among the secret realms, and is entered once a day', () => {
+    const g = maker();
+    expect(visibleRealms(g.state, NOW).some((d) => d.id === OWN_REALM_ID)).toBe(false);
+    const beasts = ownRealmCandidates(g.state, false).slice(0, 4).map((m) => m.id);
+    shapeRealm(g, { name: 'Clayhold', monsters: beasts, guardian: ownRealmCandidates(g.state, true)[0].id, floors: 12 });
+    expect(visibleRealms(g.state, NOW)[0].id).toBe(OWN_REALM_ID);
+    g.state.player.hp = 1e40;
+    expect(enterSecretRealm(g, OWN_REALM_ID, NOW)).toBe(true);
+    expect(g.state.secretRealms.run!.realmId).toBe(OWN_REALM_ID);
+    expect(g.state.secretRealms.run!.closesAt).toBeGreaterThan(NOW + 60 * 60_000);
+    g.state.secretRealms.run = null;
+    expect(enterSecretRealm(g, OWN_REALM_ID, NOW + 60_000)).toBe(false);
+    expect(enterSecretRealm(g, OWN_REALM_ID, NOW + 86_400_000)).toBe(true);
+  });
+
+  it('is not there below Primordial Emperor', () => {
+    const g = maker();
+    shapeRealm(g, { name: 'Clayhold', monsters: ownRealmCandidates(g.state, false).slice(0, 4).map((m) => m.id), guardian: ownRealmCandidates(g.state, true)[0].id, floors: 12 });
+    g.state.player.realm = REALM_MAKER_REALM - 1;
+    expect(ownRealmDef(g.state)).toBeNull();
+    expect(shapeBlocker(g.state, g.state.beyond.ownRealm!)).toMatch(/Primordial Emperor/);
+  });
+});
+
+describe('the beasts of chaos', () => {
+  it('are four, a tier above every beast before them, and each egg falls in the Sea of Chaos', () => {
+    expect(CHAOS_SPECIES).toHaveLength(4);
+    const before = BEAST_SPECIES.filter((b) => !CHAOS_SPECIES.includes(b));
+    const strongest = Math.max(...before.map((b) => b.combatPower));
+    const sea = new Set(REGIONS.find((r) => r.id === 'chaosSea')!.monsters);
+    for (const b of CHAOS_SPECIES) {
+      expect(b.combatPower, b.id).toBeGreaterThan(strongest);
+      expect(sea.has(b.eggSource!.monsterId), b.id).toBe(true);
+      expect(MONSTERS[b.eggSource!.monsterId].loot.some((l) => l.itemId === b.eggItem), b.id).toBe(true);
+    }
+  });
+
+  it('bond only with a Chaos Sovereign', () => {
+    const g = sovereign(CHAOS_BEAST_REALM - 1);
+    g.state.skills.beastTaming.xp = 1e12;
+    addItem(g.state, 'egg_chaosHundun', 1);
+    expect(eggCheck(g.state, 'egg_chaosHundun').reason).toMatch(/Chaos Sovereign/);
+    g.state.player.realm = CHAOS_BEAST_REALM;
+    expect(eggCheck(g.state, 'egg_chaosHundun').ok).toBe(true);
   });
 });

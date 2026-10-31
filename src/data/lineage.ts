@@ -329,6 +329,27 @@ export const MASTERS: MasterDef[] = [
       effect: 'Your next tribulation comes as gently as heaven’s storms ever come, and she sits with you through the heart demon after it.',
     },
   },
+  {
+    id: 'keeperOfTheFirstFire',
+    name: 'The Keeper of the First Fire',
+    title: 'who kept the one fire burning before there was a world to warm',
+    minRealm: 24,
+    maxRealm: 26,
+    description:
+      'Before heaven and earth were parted there was one fire, and somebody sat beside it. They are sitting there still, and they will show you how to hold what was here first.',
+    modifiers: [
+      { key: 'cultivationPct', value: 55 },
+      { key: 'insightPct', value: 15 },
+      { key: 'luckFlat', value: 5 },
+    ],
+    gift: null,
+    guidance: 'They pass you a coal from the first fire. It does not burn your hand, and when you look up they are smiling as if it ought to have.',
+    favour: {
+      name: 'A coal from the first fire',
+      description: 'For one breakthrough, they lend you the fire that was here before heaven.',
+      effect: 'Your next breakthrough attempt succeeds, whatever its chance (a tribulation after it must still be survived).',
+    },
+  },
 ];
 
 export const MASTER_BY_ID: Record<string, MasterDef> = Object.fromEntries(MASTERS.map((m) => [m.id, m]));

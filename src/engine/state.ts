@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 78;
+export const SAVE_VERSION = 79;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -1241,7 +1241,8 @@ export interface GameState {
    * What the realms past Dao Ancestor have of their own (systems/beyond.ts): the Daos seated on the
    * Dao Throne and the day it was last seated, and your Supreme Dao and how far past the last level;
    * whether the next storm is struck back at, what this life's fate was rewritten in, and the day
-   * you last stepped outside time.
+   * you last stepped outside time; the meditation toward the next wisp of primordial qi, how far
+   * each place you wear gear is tempered in it, and the secret realm you shaped.
    */
   beyond: {
     throne: DaoId[];
@@ -1251,6 +1252,9 @@ export interface GameState {
     defy: boolean;
     fateRewritten: 'race' | 'root' | 'physique' | null;
     timeDay: string;
+    condenseSec: number;
+    forged: Partial<Record<EquipSlot, number>>;
+    ownRealm: { name: string; monsters: string[]; guardian: string; floors: number } | null;
   };
   festivals: {
     seen: string[];
@@ -1465,7 +1469,7 @@ export function createInitialState(seed: number, now: number): GameState {
     festivals: { seen: [], kept: [], rite: {}, riddles: { day: -1, done: 0, seen: [] }, keepsakes: [] },
     clan: newClan(),
     online: { ranked: false, duels: {}, gifts: { day: '', opened: 0 } },
-    beyond: { throne: [], throneDay: '', supreme: null, supremeLevel: 0, defy: false, fateRewritten: null, timeDay: '' },
+    beyond: { throne: [], throneDay: '', supreme: null, supremeLevel: 0, defy: false, fateRewritten: null, timeDay: '', condenseSec: 0, forged: {}, ownRealm: null },
     talismanBelt: [null, null, null],
     techniqueMastery: {},
     dungeonRecords: {},

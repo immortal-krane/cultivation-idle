@@ -118,6 +118,15 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  78: (raw) => {
+    // Primordial Monarch to Chaos Sovereign: primordial qi and its tempering, and a realm of your own.
+    if (raw.beyond) {
+      raw.beyond.condenseSec ??= 0;
+      raw.beyond.forged ??= {};
+      raw.beyond.ownRealm ??= null;
+    }
+    return raw;
+  },
   // 68 -> 69: the story can be put aside for later.
   68: (raw) => {
     if (raw.story) raw.story.aside ??= false;

@@ -28,6 +28,7 @@ import {
   realmBeast,
 } from '../../data/secretRealms';
 import { festivalGuardianBeaten, festivalRealmFor, festivalRealmSchedule } from './festivals';
+import { OWN_REALM_ID, ownRealmDef } from './beyond';
 import { pathLevel } from '../modifiers';
 import { chance, randInt, weightedPick } from '../rng';
 import { addStat, type FloorEvent, type GameContext, type GameState, type SecretRealmRun } from '../state';
@@ -54,6 +55,12 @@ export interface RealmSchedule {
 
 export function realmSchedule(def: SecretRealmDef, now: number): RealmSchedule {
   if (def.festival) return festivalRealmSchedule(def.festival, now);
+  // Your own realm opens all day, by your own clock's day, and a run of it lasts its own while.
+  if (def.own) {
+    const day = new Date(now);
+    day.setHours(0, 0, 0, 0);
+    return { open: true, openingId: Math.round(day.getTime() / 86_400_000), opensAt: day.getTime(), closesAt: now + def.openMinutes * 60_000 };
+  }
   const period = def.periodHours * 3_600_000;
   const openMs = def.openMinutes * 60_000;
   const offset = def.offsetHours * 3_600_000;
@@ -71,10 +78,16 @@ function entryKey(def: SecretRealmDef): string {
   return def.festival ? `festival:${def.festival}` : def.id;
 }
 
-/** The secret realms listed for you: every realm on its clock, and the festival's realm for your band while a festival is on. */
+/** A secret realm by its id: one of the world's, a festival's, or the one you shaped. */
+export function realmDef(state: GameState, id: string): SecretRealmDef | null {
+  return id === OWN_REALM_ID ? ownRealmDef(state) : (SECRET_REALM_BY_ID[id] ?? null);
+}
+
+/** The secret realms listed for you: your own, the festival's realm for your band while a festival is on, and every realm on its clock. */
 export function visibleRealms(state: GameState, now: number): SecretRealmDef[] {
   const fest = festivalRealmFor(state, now);
-  return fest ? [fest, ...SECRET_REALMS] : SECRET_REALMS;
+  const own = ownRealmDef(state);
+  return [...(own ? [own] : []), ...(fest ? [fest] : []), ...SECRET_REALMS];
 }
 
 export function entryRequirements(g: GameContext, def: SecretRealmDef, now: number): { label: string; met: boolean }[] {
@@ -83,7 +96,7 @@ export function entryRequirements(g: GameContext, def: SecretRealmDef, now: numb
   return [
     { label: `Realm: ${realmTitle(def.minRealm)} to ${realmTitle(def.maxRealm)}`, met: s.player.realm >= def.minRealm && s.player.realm <= def.maxRealm },
     { label: def.festival ? 'The festival is on' : 'The realm is open', met: sched.open },
-    { label: def.festival ? 'Not yet entered today' : 'Not yet entered this opening', met: s.secretRealms.entered[entryKey(def)] !== sched.openingId },
+    { label: def.festival || def.own ? 'Not yet entered today' : 'Not yet entered this opening', met: s.secretRealms.entered[entryKey(def)] !== sched.openingId },
     { label: 'Not inside another realm', met: !s.secretRealms.run },
     { label: 'At least 50% vitality', met: s.player.hp >= playerStats(s, g.mods()).maxHp * ENTRY_MIN_HP_PCT },
   ];
@@ -91,7 +104,7 @@ export function entryRequirements(g: GameContext, def: SecretRealmDef, now: numb
 
 export function enterSecretRealm(g: GameContext, realmId: string, now: number): boolean {
   const s = g.state;
-  const def = SECRET_REALM_BY_ID[realmId];
+  const def = realmDef(s, realmId);
   if (!def || !entryRequirements(g, def, now).every((r) => r.met)) return false;
   const sched = realmSchedule(def, now);
   s.secretRealms.entered[entryKey(def)] = sched.openingId;
@@ -140,7 +153,7 @@ function pickFloor(g: GameContext, def: SecretRealmDef, run: SecretRealmRun): Fl
 }
 
 export function currentRealm(state: GameState): SecretRealmDef | null {
-  return state.secretRealms.run ? SECRET_REALM_BY_ID[state.secretRealms.run.realmId] : null;
+  return state.secretRealms.run ? realmDef(state, state.secretRealms.run.realmId) : null;
 }
 
 function maxHp(g: GameContext): number {
@@ -460,6 +473,7 @@ export function chooseFloor(g: GameContext, choiceId: string, now: number): void
       if (outcome === 'won') {
         s.secretRealms.clears[def.id] = (s.secretRealms.clears[def.id] ?? 0) + 1;
         addStat(s, 'secretRealmClears');
+        if (def.own) addStat(s, 'ownRealmClears');
         if (def.festival) festivalGuardianBeaten(g, def.festival, run.secured);
         exitRealm(g, `${ev.result} The ${def.name} is conquered.`);
         return;

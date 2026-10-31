@@ -5,6 +5,7 @@ import { wagerFor } from '../../data/stele';
 import type { EquipSlot, Modifier } from '../../data/types';
 import type { GameContext, GameState } from '../state';
 import { itemCount, removeItem } from './inventory';
+import { forgeMult } from './beyond';
 import { refinementMult } from './refinement';
 
 // The natal treasure (本命法宝; El's ask, approved 2026-10-29): gear that grows with you. Bind one
@@ -61,7 +62,8 @@ export function natalGrowth(state: GameState, itemId: string, key: string): numb
 export function gearModifiers(state: GameState, slot: EquipSlot, itemId: string): Modifier[] {
   const equip = ITEMS[itemId]?.equip;
   if (!equip) return [];
-  const runes = refinementMult(state, slot);
+  // Refining runes, and from Primordial Monarch the tempering in primordial qi (systems/beyond.ts).
+  const runes = refinementMult(state, slot) * forgeMult(state, slot);
   return equip.modifiers.map((m) => ({ key: m.key, value: m.value * runes * natalGrowth(state, itemId, m.key) }));
 }
 

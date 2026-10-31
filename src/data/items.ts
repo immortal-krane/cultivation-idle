@@ -67,6 +67,7 @@ const list: ItemDef[] = [
   { id: 'dao_fragment', name: 'Dao Fragment', category: 'material', icon: '🔆', sellPrice: 900_000, description: 'A piece of somebody else’s understanding, left behind when they ascended past needing it.' },
   { id: 'dao_seal', name: 'Dao Seal', category: 'material', icon: '🀄', sellPrice: 3_600_000, description: 'The mark a ruled Dao leaves when it kneels. Past Dao Ancestor, it is what gear is forged from.' },
   { id: 'severed_thread', name: 'Severed Fate Thread', category: 'material', icon: '🧵', sellPrice: 48_000_000, description: 'A cut end of somebody’s fate, still warm. From Heavenly Transcendent, gear is forged from it, and a fate can be rewritten with it.' },
+  { id: 'primordial_qi', name: 'Wisp of Primordial Qi', category: 'material', icon: '🌫️', sellPrice: 640_000_000, description: 'Qi from before heaven and earth were parted, heavier than any qi since. From Primordial Monarch it condenses while you meditate, gear is forged from it, and what you wear can be tempered in it.' },
   { id: 'ember_scale', name: 'Ember Scorpion Scale', category: 'material', icon: '🦂', sellPrice: 60, description: 'Hot enough to light paper.' },
   { id: 'frost_wolf_fang', name: 'Frost Wolf Fang', category: 'material', icon: '🐺', sellPrice: 95, description: 'Rimed with ice that never melts.' },
   { id: 'thunder_eagle_feather', name: 'Thunder Eagle Feather', category: 'material', icon: '🪶', sellPrice: 180, description: 'Sparks leap between its barbs.' },

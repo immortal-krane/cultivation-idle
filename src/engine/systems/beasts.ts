@@ -50,7 +50,7 @@ export function eggCheck(state: GameState, eggItem: string): { ok: boolean; reas
   if (!species) return { ok: false, reason: 'Not an egg' };
   if (itemCount(state, eggItem) <= 0) return { ok: false, reason: 'You have no such egg' };
   if (skillLevel(state, 'beastTaming') < species.tamingLevel) return { ok: false, reason: `Requires Beast Taming ${species.tamingLevel}` };
-  const choosy = bindableReason(species, { race: raceOf(state).id, karma: state.player.karma, rootGrade: state.player.root.grade });
+  const choosy = bindableReason(species, { race: raceOf(state).id, karma: state.player.karma, rootGrade: state.player.root.grade, realm: state.player.realm });
   if (choosy) return { ok: false, reason: choosy };
   return { ok: true };
 }
@@ -86,6 +86,7 @@ function hatch(g: GameContext, slot: number): void {
   s.beasts.owned.push(beast);
   s.codex.beasts[species.id] = (s.codex.beasts[species.id] ?? 0) + 1;
   addStat(s, 'beastsHatched');
+  if (species.bindableBy === 'chaos') addStat(s, 'chaosBeastsHatched');
   gainSkillXp(g, 'beastTaming', HATCH_TAMING_XP_PER_LEVEL * (species.tamingLevel + 1));
   g.log(`The egg cracks open, a ${species.name} ${species.icon} blinks up at you!`, 'loot');
   // Your first beast joins you automatically.

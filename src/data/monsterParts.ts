@@ -231,6 +231,42 @@ export const MONSTER_PARTS: Record<string, MonsterPart> = {
   eddyOfYesterdays: part('Bottled Yesterday', '🌀', 'A little of a day that already happened, still swirling.'),
   eternalHeron: part('Eternal Heron Feather', '🪶', 'It never falls, only drifts.'),
   theSovereignOfNoHours: part('Crown of No Hours', '⌛', 'Whoever wears it is never late, because there is no time to be late for.'),
+
+  // ── The Primordial Expanse ────────────────────────────────────────
+  unpartedQi: part('Unparted Breath', '🌫️', 'A breath of heaven and earth from before they were two things.'),
+  primordialOx: part('Primordial Ox Horn', '🐂', 'It ploughed the first furrow through nothing. The tip is still dusty.'),
+  firstfireWisp: part('Coal of the First Fire', '🔥', 'Warm, and older than warmth.'),
+  namelessForce: part('A Force With No Name', '🌀', 'It pulls toward something that has not been named yet.'),
+  elderOfTheFirstDawn: part('Light of the First Dawn', '🌅', 'A little of the first morning, kept from going out.'),
+  theFirstMonarch: part('Seal of the First Monarch', '👑', 'It sealed the forces before heaven, before there was anything else to seal.'),
+
+  // ── The Clay of Unmade Realms ─────────────────────────────────────
+  halfMadeRealm: part('Shard of a Half-Made Realm', '🏺', 'A hill and part of a cloud, fired hard.'),
+  clayGolemOfTheMakers: part('Makers’ Clay', '🗿', 'Clay realms are made of. It takes your thumbprint and keeps it.'),
+  kilnSpirit: part('Kiln Ember', '♨️', 'Hot enough to fire a world.'),
+  discardedSky: part('Scrap of a Discarded Sky', '☁️', 'Blue on one side, and on the other the night it was meant to have.'),
+  shapingHand: part('Shaper’s Fingerbone', '✋', 'It shaped realms. It still tries to shape whatever it touches.'),
+  mouldOfAThousandWorlds: part('Mould-Shard of a Thousand Worlds', '🫙', 'The shape of a world, pressed into clay.'),
+  glazeSerpent: part('Glaze Serpent Scale', '🐍', 'The last bright layer of a realm, on a snake.'),
+  thePotterOfRealms: part('The Potter’s Wheel-Pin', '⚱️', 'A thousand realms turned on it.'),
+
+  // ── The Sea of Chaos ──────────────────────────────────────────────
+  chaosTide: part('Bottled Chaos', '🌊', 'A little of the sea universes are drawn from. Do not shake it.'),
+  broodOfTaotie: part('Taotie Milk Tooth', '👹', 'Shed young, and still hungry.'),
+  wingedQiongqi: part('Qiongqi Pinion', '🐅', 'A tiger’s feather. It rewards the wrong people, if you let it.'),
+  unrulyTaowu: part('Taowu Tusk', '🐗', 'It would not be taught anything, and it would not be broken either.'),
+  murkLeviathan: part('Murk Leviathan Baleen', '🐋', 'It strained universes out of the chaos like krill.'),
+  sparkOfUnformedLaw: part('Spark of an Unformed Law', '⚡', 'A law of no universe yet, flickering between two answers.'),
+  drownedUniverse: part('Pearl of a Drowned Universe', '🫧', 'A whole universe that sank, rolled small and smooth.'),
+  theFacelessDeep: part('Faceless Shell', '🥚', 'A piece of the shell of the deep. It has no face on either side.'),
+
+  // ── The Womb of Universes ─────────────────────────────────────────
+  unbornUniverse: part('Heartbeat of an Unborn Universe', '🌌', 'Faint, quick, and very far away.'),
+  midwifeOfWorlds: part('Midwife’s Thread', '🤲', 'It tied off the first breath of a universe.'),
+  chaosWyrm: part('Chaos Wyrm Coil-Scale', '🐉', 'Still warm from the universes it wrapped round.'),
+  primevalEggGuard: part('Egg-Guard’s Shield Plate', '🛡️', 'It has stood between one egg and everything else since before the first.'),
+  dreamOfAFirstStar: part('Dreamt Starlight', '⭐', 'Light from a star that has only been dreamt of. It bites.'),
+  theChaosSovereignWhoWaits: part('The Waiting Sovereign’s Summons', '🌀', 'It calls chaos to whoever holds it, and chaos comes.'),
 };
 
 /** The item a monster's part is, when it has one. */

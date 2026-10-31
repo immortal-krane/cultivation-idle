@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import { RIVAL_BY_ID } from '../../data/rivals';
-import { realmBeast, SECRET_REALM_BY_ID, SUPPLY_USES, type FloorType } from '../../data/secretRealms';
+import { realmBeast, SUPPLY_USES, type FloorType } from '../../data/secretRealms';
 import { WORLD_BOSS_ATTEMPTS_PER_DAY, WORLD_BOSS_RESPAWN_HOURS, WORLD_BOSS_TIERS } from '../../data/worldBosses';
 import { playerStats } from '../../engine/stats';
-import { entryRequirements, floorChoices, realmSchedule, visibleRealms } from '../../engine/systems/secretRealm';
+import { currentRealm, entryRequirements, floorChoices, realmSchedule, visibleRealms } from '../../engine/systems/secretRealm';
 import { festivalNow } from '../../engine/systems/festivals';
 import { FestivalsPanel } from '../FestivalsPanel';
 import { attemptsLeft, currentWorldBoss, playerShare, rewardTier } from '../../engine/systems/worldBoss';
@@ -59,7 +59,12 @@ function SecretRealms() {
                   {def.icon} {def.name}
                 </strong>
                 <span className={`${sched.open ? 'jade' : 'faint'} text-xs`}>
-                  {sched.open ? `Open · closes in ${duration((sched.closesAt - now) / 1000)}` : `Opens in ${duration((sched.opensAt - now) / 1000)}`} <RealClock />
+                  {def.own
+                    ? 'Open all day'
+                    : sched.open
+                      ? `Open · closes in ${duration((sched.closesAt - now) / 1000)}`
+                      : `Opens in ${duration((sched.opensAt - now) / 1000)}`}{' '}
+                  <RealClock />
                 </span>
               </div>
               <div className="muted text-sm">{def.description}</div>
@@ -73,7 +78,13 @@ function SecretRealms() {
                 <span>Guardian</span>
                 <span>{realmBeast(def.guardian).name}</span>
                 <span>Schedule</span>
-                <span>{def.festival ? 'Once a day while the festival lasts' : `${def.openMinutes} min every ${def.periodHours} h`}</span>
+                <span>
+                  {def.festival
+                    ? 'Once a day while the festival lasts'
+                    : def.own
+                      ? `Once a day, ${duration(def.openMinutes * 60)} inside`
+                      : `${def.openMinutes} min every ${def.periodHours} h`}
+                </span>
                 <span>Deepest floor · clears</span>
                 <span>
                   {s.secretRealms.bestFloor[def.id] ?? 0} · {s.secretRealms.clears[def.id] ?? 0}
@@ -126,7 +137,7 @@ function RunPanel() {
   const game = useGame();
   const s = game.state;
   const run = s.secretRealms.run!;
-  const def = SECRET_REALM_BY_ID[run.realmId];
+  const def = currentRealm(s)!;
   const ev = run.event;
   const info = FLOOR_INFO[ev.type];
   const maxHp = playerStats(s, game.mods()).maxHp;

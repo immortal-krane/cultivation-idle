@@ -1,9 +1,12 @@
-import { DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
+import { MONSTERS } from '../../data/combat';
+import { DAOS, daoFruitFor, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
 import { ITEMS } from '../../data/items';
+import { MONSTER_PARTS, partId } from '../../data/monsterParts';
 import { RACE_BY_ID, raceOf, type RaceId } from '../../data/races';
-import { realmTitle } from '../../data/realms';
+import { REALMS, realmTitle } from '../../data/realms';
 import { PHYSIQUES, ROOT_GRADES } from '../../data/roots';
-import type { Modifier, RootGrade } from '../../data/types';
+import type { SecretRealmDef, WeightedItem } from '../../data/secretRealms';
+import type { EquipSlot, MonsterDef, Modifier, RootGrade } from '../../data/types';
 import { addStat, type GameContext, type GameState } from '../state';
 import { daoPower } from './dao';
 import { addItem, itemCount, removeItem } from './inventory';
@@ -21,6 +24,12 @@ import { localDateKey } from './time';
 //   Heavenly Transcendent: defying heaven. The tribulation is struck back at, not only endured.
 //   Fate Severing: rewriting fate. Once a life, the race, root or physique you were born with.
 //   Eternal Sovereign: outside time. You stop ageing, and once a day one part of your life runs fast.
+//
+// And the next three about what was before heaven, as theirs are:
+//
+//   Primordial Monarch: primordial qi. It condenses as you meditate, and what you wear is tempered in it.
+//   Primordial Emperor: a realm of your own. Shape a secret realm, and enter it once a day.
+//   Chaos Sovereign: the beasts of chaos (data/beasts.ts, CHAOS_SPECIES), which bond with no one less.
 
 export const THRONE_REALM = 18;
 export const THRONE_SEATS = 3;
@@ -243,6 +252,158 @@ export function quickenTime(ctx: GameContext, kind: Quickening, now: number): bo
   ctx.log(`⌛ You step outside time. ${def.says} for two hours.`, 'success');
   ctx.invalidate();
   return true;
+}
+
+// ── Primordial qi (Primordial Monarch) ──────────────────
+//
+// What was here before heaven and earth were parted condenses, a wisp at a time, around a
+// Primordial Monarch who meditates. It is what their gear is forged from, and each piece they wear
+// can be tempered in it, the tempering kept by the place it is worn rather than the piece, as
+// refining runes are, so a better sword takes over what the last one was given.
+
+export const PRIMORDIAL_REALM = 24;
+export const PRIMORDIAL = 'primordial_qi';
+/** Seconds of meditation for each wisp that condenses: six an hour. */
+export const CONDENSE_SEC = 600;
+/** How far a piece can be tempered, what each level adds to all it gives, and the wisps each asks. */
+export const FORGE_LEVELS = 9;
+export const FORGE_PER_LEVEL = 0.05;
+export const forgeCost = (level: number) => 3 + 3 * level;
+
+/** A Primordial Monarch's meditation, condensing primordial qi (systems/cultivation.ts calls it). */
+export function condensePrimordial(state: GameState, dt: number): void {
+  if (state.player.realm < PRIMORDIAL_REALM || state.action?.type !== 'meditate') return;
+  state.beyond.condenseSec += dt;
+  const wisps = Math.floor(state.beyond.condenseSec / CONDENSE_SEC);
+  if (wisps <= 0) return;
+  state.beyond.condenseSec -= wisps * CONDENSE_SEC;
+  addItem(state, PRIMORDIAL, wisps);
+}
+
+/** What the tempering of a place you wear gear multiplies it by. */
+export function forgeMult(state: GameState, slot: EquipSlot): number {
+  return 1 + FORGE_PER_LEVEL * (state.beyond.forged[slot] ?? 0);
+}
+
+/** Why the gear worn here cannot be tempered now, or null. */
+export function forgeBlocker(state: GameState, slot: EquipSlot): string | null {
+  if (state.player.realm < PRIMORDIAL_REALM) return `Primordial qi is a ${realmTitle(PRIMORDIAL_REALM)}’s.`;
+  if (!state.equipment[slot]) return 'Nothing is worn there.';
+  const level = state.beyond.forged[slot] ?? 0;
+  if (level >= FORGE_LEVELS) return 'It is tempered as far as primordial qi goes.';
+  const cost = forgeCost(level);
+  if (itemCount(state, PRIMORDIAL) < cost) return `Needs ${cost} ${ITEMS[PRIMORDIAL].name}s; you have ${itemCount(state, PRIMORDIAL)}.`;
+  return null;
+}
+
+export function forgeGear(ctx: GameContext, slot: EquipSlot): boolean {
+  const s = ctx.state;
+  if (forgeBlocker(s, slot)) return false;
+  const level = s.beyond.forged[slot] ?? 0;
+  removeItem(s, PRIMORDIAL, forgeCost(level));
+  s.beyond.forged[slot] = level + 1;
+  if (level + 1 >= FORGE_LEVELS) addStat(s, 'primordialForgedFull');
+  ctx.log(`🔨 You temper your ${ITEMS[s.equipment[slot]!].name} in primordial qi, ${level + 1} of ${FORGE_LEVELS}.`, 'success');
+  ctx.invalidate();
+  return true;
+}
+
+// ── A realm of your own (Primordial Emperor) ─────────────
+//
+// A Primordial Emperor shapes realms like clay, and can shape a secret realm of their own: which
+// beasts live in it, which guardian waits at the bottom, and how deep it goes. The beasts and the
+// guardian must be ones they have slain, of the last few realms, and what it yields is theirs: their
+// parts and the rare drop of their realm. It opens once a day among the secret realms.
+
+export const REALM_MAKER_REALM = 25;
+export const OWN_REALM_ID = 'ownRealm';
+/** Wisps of primordial qi each shaping asks. */
+export const OWN_REALM_COST = 12;
+export const OWN_REALM_BEASTS = { min: 3, max: 8 };
+export const OWN_REALM_FLOORS = [12, 18, 24, 30, 36];
+/** How many realms below your own its beasts may be from. */
+export const OWN_REALM_REACH = 6;
+/** How long a run of it lasts once entered. */
+export const OWN_REALM_MINUTES = 150;
+export const OWN_REALM_NAME_MAX = 32;
+
+export interface OwnRealmDesign {
+  name: string;
+  monsters: string[];
+  guardian: string;
+  floors: number;
+}
+
+const slain = (state: GameState, m: MonsterDef) => (state.stats[`kill_${m.id}`] ?? 0) > 0;
+
+/** The beasts (or, with `boss`, the guardians) a realm of your own can hold: slain, and of the last few realms. */
+export function ownRealmCandidates(state: GameState, boss: boolean): MonsterDef[] {
+  const low = state.player.realm - OWN_REALM_REACH;
+  return Object.values(MONSTERS)
+    .filter((m) => !!m.boss === boss && m.realm >= low && m.realm <= state.player.realm && slain(state, m))
+    .sort((a, b) => a.realm - b.realm || a.name.localeCompare(b.name));
+}
+
+/** Why a realm cannot be shaped this way now, or null. */
+export function shapeBlocker(state: GameState, d: OwnRealmDesign): string | null {
+  if (state.player.realm < REALM_MAKER_REALM) return `Shaping a realm is a ${realmTitle(REALM_MAKER_REALM)}’s.`;
+  const name = d.name.trim();
+  if (!name) return 'Give it a name.';
+  if (name.length > OWN_REALM_NAME_MAX) return `A name of ${OWN_REALM_NAME_MAX} letters at most.`;
+  if (new Set(d.monsters).size !== d.monsters.length) return 'Each beast once.';
+  if (d.monsters.length < OWN_REALM_BEASTS.min || d.monsters.length > OWN_REALM_BEASTS.max) return `Choose ${OWN_REALM_BEASTS.min} to ${OWN_REALM_BEASTS.max} beasts.`;
+  const beasts = new Set(ownRealmCandidates(state, false).map((m) => m.id));
+  if (d.monsters.some((id) => !beasts.has(id))) return 'Only beasts you have slain, of the last few realms.';
+  if (!ownRealmCandidates(state, true).some((m) => m.id === d.guardian)) return 'Choose a guardian you have slain.';
+  if (!OWN_REALM_FLOORS.includes(d.floors)) return 'Choose how deep it goes.';
+  if (state.secretRealms.run?.realmId === OWN_REALM_ID) return 'Not while you are inside it.';
+  if (itemCount(state, PRIMORDIAL) < OWN_REALM_COST) return `Needs ${OWN_REALM_COST} ${ITEMS[PRIMORDIAL].name}s; you have ${itemCount(state, PRIMORDIAL)}.`;
+  return null;
+}
+
+export function shapeRealm(ctx: GameContext, d: OwnRealmDesign): boolean {
+  const s = ctx.state;
+  if (shapeBlocker(s, d)) return false;
+  removeItem(s, PRIMORDIAL, OWN_REALM_COST);
+  const name = d.name.trim();
+  s.beyond.ownRealm = { name, monsters: [...d.monsters], guardian: d.guardian, floors: d.floors };
+  addStat(s, 'realmsShaped');
+  ctx.log(`🏺 You shape ${name} out of primordial clay. It opens among the secret realms once a day.`, 'realm');
+  ctx.invalidate();
+  return true;
+}
+
+/** The rare drop of a realm's creatures (data/highRealms.ts, lootFor), from Dao Sovereign up. */
+const rareOf = (realm: number) => (realm >= PRIMORDIAL_REALM ? PRIMORDIAL : realm >= 21 ? 'severed_thread' : 'dao_seal');
+const pick = (itemId: string, min: number, max: number, weight: number): WeightedItem => ({ itemId, min, max, weight });
+
+/** Your own realm as a secret realm, once a Primordial Emperor has shaped one. */
+export function ownRealmDef(state: GameState): SecretRealmDef | null {
+  const d = state.beyond.ownRealm;
+  if (!d || state.player.realm < REALM_MAKER_REALM || !MONSTERS[d.guardian]) return null;
+  const monsters = d.monsters.filter((id) => MONSTERS[id]);
+  if (!monsters.length) return null;
+  const guardian = MONSTERS[d.guardian];
+  const rares = [...new Set(monsters.map((id) => rareOf(MONSTERS[id].realm)))];
+  return {
+    id: OWN_REALM_ID,
+    name: d.name,
+    icon: '🏺',
+    description: `A realm of your own shaping: ${monsters.length} kinds of beast, ${d.floors} floors deep, and ${guardian.name.replace(/^The /, 'the ')} at the bottom.`,
+    minRealm: REALM_MAKER_REALM,
+    maxRealm: REALMS.length - 1,
+    periodHours: 24,
+    openMinutes: OWN_REALM_MINUTES,
+    offsetHours: 0,
+    floors: d.floors,
+    monsters,
+    guardian: d.guardian,
+    herbs: [...monsters.filter((id) => MONSTER_PARTS[id]).map((id) => pick(partId(id), 1, 2, 2)), ...rares.map((id) => pick(id, 1, 1, 3))],
+    treasures: [pick(rareOf(guardian.realm), 1, 2, 3), pick(daoFruitFor(state.player.realm), 1, 1, 2), pick('heaven_defying_fruit', 1, 2, 2), pick('immortal_peach_pill', 1, 1, 1)],
+    guardianLoot: [...(MONSTER_PARTS[guardian.id] ? [pick(partId(guardian.id), 1, 2, 2)] : []), pick(rareOf(guardian.realm), 2, 3, 3), pick('heaven_defying_fruit', 1, 2, 1)],
+    inheritance: [pick('manual_primordial_chaos', 1, 1, 1), pick('manual_five_elements', 1, 1, 1), pick('manual_azure_dragon', 1, 1, 1), pick('manual_kiln_fire', 1, 1, 2), pick('manual_evergreen_pine', 1, 1, 2)],
+    own: true,
+  };
 }
 
 // ── What they give ───────────────────────────────────────

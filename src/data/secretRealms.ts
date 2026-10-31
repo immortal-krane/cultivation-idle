@@ -28,6 +28,8 @@ export interface SecretRealmDef {
   inheritance: WeightedItem[];
   /** A festival's realm (data/festivals.ts): open once a day while the festival lasts, and at no other time. */
   festival?: FestivalId;
+  /** A Primordial Emperor's own realm (engine/systems/beyond.ts, ownRealmDef): open all day, entered once a day. */
+  own?: boolean;
 }
 
 import { MONSTERS } from './combat';
@@ -154,6 +156,17 @@ export const SECRET_REALMS: SecretRealmDef[] = [
     herbs: [w('severed_thread', 1, 1, 3), w('dao_seal', 1, 2, 3), w('dao_fragment', 1, 2, 2), w('part_knotOfDebts', 1, 2, 2), w('part_weightlessMountain', 1, 2, 2)],
     treasures: [w('hg_22_pill', 1, 1, 3), w('hg_23_pill', 1, 1, 2), w('heaven_defying_fruit', 1, 2, 2), w('immortal_peach_pill', 1, 1, 1), w('dao_seed_sword', 1, 1, 1)],
     guardianLoot: [w('hg_23_charm', 1, 1, 2), w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('heaven_defying_fruit', 1, 2, 2), w('severed_thread', 2, 3, 2)],
+    inheritance: [w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('manual_azure_dragon', 1, 1, 1), w('manual_kiln_fire', 1, 1, 2), w('manual_evergreen_pine', 1, 1, 2)],
+  },
+  {
+    id: 'furnaceOfPrimordialChaos', name: 'Furnace of Primordial Chaos', icon: '🌀',
+    description: 'A furnace older than the first sky, still burning the chaos that universes are made from. Its floors go down into the fire, and the bottom of it is the bottom of the sea.',
+    minRealm: 24, maxRealm: 26, periodHours: 12, openMinutes: 150, offsetHours: 10, floors: 30,
+    monsters: ['unpartedQi', 'firstfireWisp', 'namelessForce', 'halfMadeRealm', 'kilnSpirit', 'discardedSky', 'chaosTide', 'murkLeviathan', 'sparkOfUnformedLaw', 'dreamOfAFirstStar'],
+    guardian: 'theFacelessDeep',
+    herbs: [w('primordial_qi', 1, 1, 3), w('severed_thread', 1, 2, 3), w('dao_seal', 1, 2, 2), w('part_primordialOx', 1, 2, 2), w('part_mouldOfAThousandWorlds', 1, 2, 2)],
+    treasures: [w('hg_25_pill', 1, 1, 3), w('hg_26_pill', 1, 1, 2), w('heaven_defying_fruit', 1, 2, 2), w('immortal_peach_pill', 1, 1, 1), w('dao_seed_sword', 1, 1, 1)],
+    guardianLoot: [w('hg_26_charm', 1, 1, 2), w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('egg_chaosHundun', 1, 1, 1), w('primordial_qi', 2, 3, 2)],
     inheritance: [w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('manual_azure_dragon', 1, 1, 1), w('manual_kiln_fire', 1, 1, 2), w('manual_evergreen_pine', 1, 1, 2)],
   },
 ];

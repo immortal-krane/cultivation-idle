@@ -29,7 +29,7 @@ describe('a mount', () => {
   // in the saddle: a seat lower than 1.3 m drags the boots along the ground.
   it('only the big beasts carry anybody, and every one of them carries you clear of the ground', () => {
     const mounts = BEAST_SPECIES.filter((b) => b.mount).map((b) => b.id);
-    expect(mounts.sort()).toEqual(['azureDragon', 'baize', 'bloodJiao', 'boneWyvern', 'ironTortoise', 'netherHound', 'qilin', 'thunderRoc', 'vermilionPhoenix']);
+    expect(mounts.sort()).toEqual(['azureDragon', 'baize', 'bloodJiao', 'boneWyvern', 'chaosQiongqi', 'chaosTaotie', 'chaosTaowu', 'ironTortoise', 'netherHound', 'qilin', 'thunderRoc', 'vermilionPhoenix']);
     for (const b of BEAST_SPECIES.filter((x) => x.mount)) {
       const seat = seatHeight({ key: '', species: b.id, name: b.name, ...b.mount! });
       expect(seat, b.id).toBeGreaterThan(1.3);

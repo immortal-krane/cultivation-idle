@@ -166,7 +166,10 @@ export function belowItems(): ItemDef[] {
 }
 
 /** Who a beast will bond with: a demonic cultivator (a demon, or deep demonic karma), a heavenly root, or the divine. */
-export type BindableBy = 'demonic' | 'heavenly' | 'divine';
+export type BindableBy = 'demonic' | 'heavenly' | 'divine' | 'chaos';
+
+/** The realm a beast of chaos (data/beasts.ts, CHAOS_SPECIES) will bond from: Chaos Sovereign. */
+export const CHAOS_BEAST_REALM = 26;
 
 /** Karma at or below which a cultivator of any race counts as demonic to a beast of the world below. */
 export const DEMONIC_KARMA = -50;
@@ -215,10 +218,11 @@ export const BELOW_SPECIES: BeastSpeciesDef[] = [
   },
 ];
 
-/** Why a beast of the world below will not bond with you, or null if it will (or if it is not choosy). */
-export function bindableReason(species: BeastSpeciesDef, who: { race: string; karma: number; rootGrade: string }): string | null {
+/** Why a beast of the world below (or of chaos) will not bond with you, or null if it will (or if it is not choosy). */
+export function bindableReason(species: BeastSpeciesDef, who: { race: string; karma: number; rootGrade: string; realm: number }): string | null {
   if (species.bindableBy === 'demonic' && who.race !== 'demon' && who.karma > DEMONIC_KARMA) return `Only a demonic cultivator: one born a demon, or karma of ${DEMONIC_KARMA} or lower`;
   if (species.bindableBy === 'heavenly' && who.rootGrade !== 'heavenly') return 'Only a cultivator with a heavenly root';
   if (species.bindableBy === 'divine' && who.race !== 'divine') return 'Only one born divine';
+  if (species.bindableBy === 'chaos' && who.realm < CHAOS_BEAST_REALM) return 'Only a Chaos Sovereign';
   return null;
 }

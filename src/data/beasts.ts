@@ -118,8 +118,43 @@ export const BEAST_SPECIES: BeastSpeciesDef[] = [
   },
 ];
 
-// The world below's beasts, whose eggs fall only there (data/worldBelow.ts).
-BEAST_SPECIES.push(...BELOW_SPECIES);
+/**
+ * The beasts of chaos (Chaos Sovereign's own, the owner's plan of 2026-10-30): the old perils of
+ * chaos, a tier above the azure dragon, whose eggs come only out of the Sea of Chaos and which bond
+ * only with a Chaos Sovereign (data/worldBelow.ts, bindableReason).
+ */
+export const CHAOS_SPECIES: BeastSpeciesDef[] = [
+  {
+    id: 'chaosTaotie', name: 'Taotie Whelp', icon: '👹', eggItem: 'egg_chaosTaotie', tamingLevel: 95, hatchSec: 90000, bindableBy: 'chaos',
+    perLevel: [{ key: 'lootChancePct', value: 0.6 }, { key: 'gatherYieldPct', value: 0.35 }], combatPower: 1,
+    eggSource: { monsterId: 'broodOfTaotie', chance: 0.006 }, eggPrice: 8_000_000,
+    description: 'One of the old perils of chaos, all mouth. Grown, it eats what you would have left behind and brings you what it could not finish. It bonds only with a Chaos Sovereign.',
+    mount: { height: 2.4, seat: 0.75 },
+  },
+  {
+    id: 'chaosQiongqi', name: 'Qiongqi Cub', icon: '🐅', eggItem: 'egg_chaosQiongqi', tamingLevel: 96, hatchSec: 100800, bindableBy: 'chaos',
+    perLevel: [{ key: 'attackPct', value: 0.45 }, { key: 'critChancePct', value: 0.16 }], combatPower: 1.3,
+    eggSource: { monsterId: 'wingedQiongqi', chance: 0.006 }, eggPrice: 8_000_000,
+    description: 'A winged tiger of chaos that eats the honest and rewards the wicked, and has decided, for now, that you are interesting. It bonds only with a Chaos Sovereign.',
+    mount: { height: 2.8, seat: 0.6 },
+  },
+  {
+    id: 'chaosTaowu', name: 'Taowu Calf', icon: '🐗', eggItem: 'egg_chaosTaowu', tamingLevel: 97, hatchSec: 115200, bindableBy: 'chaos',
+    perLevel: [{ key: 'maxHpPct', value: 0.45 }, { key: 'tribulationResistPct', value: 0.14 }], combatPower: 1.1,
+    eggSource: { monsterId: 'unrulyTaowu', chance: 0.006 }, eggPrice: 8_000_000,
+    description: 'The unteachable peril, which fights until it is the last thing standing. It will learn nothing from you, but it will stand in front of you. It bonds only with a Chaos Sovereign.',
+    mount: { height: 2.6, seat: 0.7 },
+  },
+  {
+    id: 'chaosHundun', name: 'Hundun Hatchling', icon: '🥚', eggItem: 'egg_chaosHundun', tamingLevel: 99, hatchSec: 129600, bindableBy: 'chaos',
+    perLevel: [{ key: 'cultivationPct', value: 0.45 }, { key: 'insightPct', value: 0.2 }], combatPower: 1.2,
+    eggSource: { monsterId: 'theFacelessDeep', chance: 0.03 }, eggPrice: 20_000_000,
+    description: 'A little of the Faceless Chaos, hatched from the deep. It has no eyes and no ears and sees and hears everything, and qi gathers wherever it sits. It bonds only with a Chaos Sovereign.',
+  },
+];
+
+// The world below's beasts, whose eggs fall only there (data/worldBelow.ts), and the beasts of chaos.
+BEAST_SPECIES.push(...BELOW_SPECIES, ...CHAOS_SPECIES);
 
 export const BEAST_BY_ID: Record<string, BeastSpeciesDef> = Object.fromEntries(BEAST_SPECIES.map((b) => [b.id, b]));
 export const SPECIES_BY_EGG: Record<string, BeastSpeciesDef> = Object.fromEntries(BEAST_SPECIES.map((b) => [b.eggItem, b]));

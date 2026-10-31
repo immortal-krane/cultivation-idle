@@ -429,6 +429,72 @@ const REGIONS_HIGH: HighRegion[] = [
       { name: 'The Sovereign of No Hours', icon: '⌛', element: null, damageType: 'qi', boss: true, bulk: 1.6, bite: 1.3, description: 'It rules the river outside time, and has never once been in a hurry.' },
     ],
   },
+  // Primordial Monarch to Chaos Sovereign: what was here before heaven, the clay realms are made
+  // of, and the chaos universes come out of.
+  {
+    id: 'primordialExpanse',
+    name: 'The Primordial Expanse',
+    realms: [24, 24],
+    qiDensity: 14.4,
+    description: 'The country from before heaven and earth were parted: no up, no down, and forces with no names yet drifting about like weather.',
+    denizens: [
+      { name: 'Unparted Qi', icon: '🌫️', element: null, damageType: 'qi', description: 'Heaven and earth, still one thing, and annoyed at being looked at.' },
+      { name: 'Primordial Ox', icon: '🐂', element: 'earth', damageType: 'physical', bulk: 1.4, description: 'It pulled the first plough through nothing, and has not stopped since.' },
+      { name: 'Firstfire Wisp', icon: '🔥', element: 'fire', damageType: 'qi', bulk: 0.7, bite: 1.3, description: 'The first fire there was, from before there was anything to burn.' },
+      { name: 'Nameless Force', icon: '🌀', element: 'wood', damageType: 'soul', description: 'A force from before names. It has no word for you either.' },
+      { name: 'Elder of the First Dawn', icon: '🌅', element: 'metal', damageType: 'qi', bite: 1.2, description: 'It watched the first dawn come up, and has disliked every one since.' },
+      { name: 'The First Monarch', icon: '👑', element: null, damageType: 'qi', boss: true, bulk: 1.5, bite: 1.2, description: 'It held the primordial forces before anyone did, and does not see why it should share them.' },
+    ],
+  },
+  {
+    id: 'clayOfRealms',
+    name: 'The Clay of Unmade Realms',
+    realms: [24, 25],
+    qiDensity: 15.1,
+    description: 'A plain of wet grey clay where realms are shaped and left to dry. Some of the half-made ones have opinions about how they turned out.',
+    denizens: [
+      { name: 'Half-Made Realm', icon: '🏺', element: 'earth', damageType: 'physical', bulk: 1.3, description: 'A world somebody stopped shaping halfway. It would like to be finished, or to finish you.' },
+      { name: 'Clay Golem of the Makers', icon: '🗿', element: 'earth', damageType: 'physical', bulk: 1.4, description: 'The makers of realms left it to knead the clay. It kneads whatever is nearest.' },
+      { name: 'Kiln Spirit', icon: '♨️', element: 'fire', damageType: 'qi', bite: 1.2, description: 'It fires new realms hard, and anything else that wanders into the kiln.' },
+      { name: 'Discarded Sky', icon: '☁️', element: 'water', damageType: 'soul', bulk: 0.8, bite: 1.3, description: 'A sky made for a realm nobody kept, still looking for something to hang over.' },
+      { name: 'Shaping Hand', icon: '✋', element: 'metal', damageType: 'physical', description: 'A hand that shapes realms, out looking for clay. You will do.' },
+      { name: 'Mould of a Thousand Worlds', icon: '🫙', element: 'wood', damageType: 'qi', description: 'A thousand worlds were cast in it. It would like to cast one more, around you.' },
+      { name: 'Glaze Serpent', icon: '🐍', element: 'water', damageType: 'qi', bite: 1.2, description: 'It coats new realms in their last bright layer, and coats you too.' },
+      { name: 'The Potter of Realms', icon: '⚱️', element: null, damageType: 'soul', boss: true, bulk: 1.4, bite: 1.2, description: 'It made a thousand realms with its own hands, and broke the ones it did not like.' },
+    ],
+  },
+  {
+    id: 'chaosSea',
+    name: 'The Sea of Chaos',
+    realms: [25, 26],
+    qiDensity: 15.9,
+    description: 'A churning sea that universes are drawn up out of like buckets from a well. The old perils of chaos breed in it, and something older lies at the bottom.',
+    denizens: [
+      { name: 'Chaos Tide', icon: '🌊', element: 'water', damageType: 'qi', description: 'A wave of what everything was before it was anything. It does not break; it unmakes.' },
+      { name: 'Brood of Taotie', icon: '👹', element: 'earth', damageType: 'physical', bulk: 1.3, description: 'The Gluttonous Fiend’s young, all mouth, raised on drowned worlds and still hungry.' },
+      { name: 'Winged Qiongqi', icon: '🐅', element: 'metal', damageType: 'physical', bite: 1.3, description: 'A winged tiger that eats the honest and rewards the wicked. It has not yet decided which you are.' },
+      { name: 'Unruly Taowu', icon: '🐗', element: 'wood', damageType: 'physical', bulk: 1.4, description: 'It cannot be taught and will not be told. It fights until it is the only thing left.' },
+      { name: 'Murk Leviathan', icon: '🐋', element: 'water', damageType: 'qi', bulk: 1.2, description: 'It swims so deep in the chaos that it has never seen anything that was finished.' },
+      { name: 'Spark of Unformed Law', icon: '⚡', element: 'fire', damageType: 'soul', bulk: 0.7, bite: 1.3, description: 'A law of some universe that has not been made yet, trying itself out on you.' },
+      { name: 'Drowned Universe', icon: '🫧', element: null, damageType: 'soul', description: 'A universe that sank back into the chaos before it was finished, still hoping.' },
+      { name: 'The Faceless Deep', icon: '🥚', element: null, damageType: 'qi', boss: true, bulk: 1.5, bite: 1.2, description: 'The bottom of the sea of chaos. It has no face, as Hundun had none, and the eggs it lays hatch into something very like it.' },
+    ],
+  },
+  {
+    id: 'wombOfUniverses',
+    name: 'The Womb of Universes',
+    realms: [26, 26],
+    qiDensity: 16.7,
+    description: 'Where universes come out of the chaos, still curled up and dreaming. Whatever keeps them keeps them very hard.',
+    denizens: [
+      { name: 'Unborn Universe', icon: '🌌', element: null, damageType: 'qi', description: 'A whole universe, curled up small, kicking in its sleep.' },
+      { name: 'Midwife of Worlds', icon: '🤲', element: 'water', damageType: 'soul', description: 'She brings universes out of the chaos, and does not let strangers near them.' },
+      { name: 'Chaos Wyrm', icon: '🐉', element: 'fire', damageType: 'qi', bite: 1.2, description: 'It coils round the unborn universes to keep them warm, and to keep you off.' },
+      { name: 'Primeval Egg-Guard', icon: '🛡️', element: 'earth', damageType: 'physical', bulk: 1.5, description: 'It has guarded the same egg since before the first universe hatched.' },
+      { name: 'Dream of a First Star', icon: '⭐', element: 'metal', damageType: 'soul', bulk: 0.8, bite: 1.3, description: 'An unborn universe dreaming of its first star. The dream bites.' },
+      { name: 'The Chaos Sovereign Who Waits', icon: '🌀', element: null, damageType: 'qi', boss: true, bulk: 1.6, bite: 1.3, description: 'It has called chaos to it since before the first universe, and has been waiting a long time for someone to call it back.' },
+    ],
+  },
 ];
 
 export const slug = (name: string) =>
@@ -462,7 +528,8 @@ function lootFor(id: string, realm: number, boss: boolean) {
     : realm >= 9 ? 'beast_core_5'
     : 'beast_core_4';
   const rare =
-    realm >= 21 ? 'severed_thread'
+    realm >= 24 ? 'primordial_qi'
+    : realm >= 21 ? 'severed_thread'
     : realm >= 18 ? 'dao_seal'
     : realm >= 14 ? 'dao_fragment'
     : realm >= 11 ? 'void_iron'

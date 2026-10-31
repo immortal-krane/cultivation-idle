@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ROOM_D, ROOM_LAYOUT, WALL_H, FURNITURE, footprint, within } from '../data/abodeRooms';
+import { ROOM_D, ROOM_LAYOUT, ROOM_W, WALL_H, FURNITURE, footprint, within } from '../data/abodeRooms';
 import { MONSTERS } from '../data/combat';
 import { createInitialState } from '../engine/state';
 import { FRAME, TROPHY_SLOTS, trophiesOf } from './trophies';
@@ -24,10 +24,16 @@ describe('trophies in the hall', () => {
 
   it('hangs every frame inside the hall, under the beam, apart, and over the furniture', () => {
     for (const [i, a] of TROPHY_SLOTS.entries()) {
-      expect(Math.abs(a.z) + FRAME.w / 2).toBeLessThan(ROOM_D / 2);
+      // A frame on a side wall runs along z; one on the back wall, along x.
+      const back = a.rot === Math.PI;
+      if (back) expect(Math.abs(a.x) + FRAME.w / 2).toBeLessThan(ROOM_W / 2);
+      else expect(Math.abs(a.z) + FRAME.w / 2).toBeLessThan(ROOM_D / 2);
       expect(a.y + FRAME.h / 2).toBeLessThan(WALL_H);
       for (const b of TROPHY_SLOTS.slice(i + 1)) {
         if (a.x === b.x && a.y === b.y) expect(Math.abs(a.z - b.z)).toBeGreaterThanOrEqual(FRAME.w);
+        if (a.z === b.z && a.y === b.y) expect(Math.abs(a.x - b.x)).toBeGreaterThanOrEqual(FRAME.w);
+        // Where the back wall meets a side wall, the corner frames keep clear of each other.
+        if (back !== (b.rot === Math.PI) && a.y === b.y) expect(Math.abs(a.x - b.x) > FRAME.w / 2 || Math.abs(a.z - b.z) > FRAME.w / 2).toBe(true);
       }
       // Nothing in the hall as built stands up into a frame on its wall.
       for (const p of ROOM_LAYOUT.hall) {

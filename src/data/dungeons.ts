@@ -157,6 +157,23 @@ export const DUNGEONS: DungeonDef[] = [
     chest: { stones: [91_000_000_000_000_000, 156_000_000_000_000_000], loot: [{ itemId: 'severed_thread', min: 4, max: 7, chance: 1 }, { itemId: 'dao_seal', min: 6, max: 10, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.25 }, { itemId: 'heaven_defying_fruit', min: 1, max: 2, chance: 0.16 }] },
     firstClear: [{ itemId: 'heaven_defying_fruit', qty: 3 }],
   },
+  {
+    id: 'intoTheClayOfRealms', name: 'Into the Clay of Unmade Realms', icon: '🏺', realmBand: 'Primordial Monarch – Primordial Emperor',
+    description: 'Across the clay plain, past the half-made realms and the hands still shaping them, to the potter who breaks what it does not like.',
+    monsters: ['halfMadeRealm', 'clayGolemOfTheMakers', 'kilnSpirit', 'shapingHand', 'glazeSerpent', 'thePotterOfRealms'],
+    entryStones: 9.4e17,
+    chest: { stones: [1.3e18, 2.25e18], loot: [{ itemId: 'primordial_qi', min: 2, max: 4, chance: 1 }, { itemId: 'severed_thread', min: 4, max: 8, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.2 }, { itemId: 'heaven_defying_fruit', min: 1, max: 2, chance: 0.14 }] },
+    firstClear: [{ itemId: 'heaven_defying_fruit', qty: 3 }],
+  },
+  {
+    id: 'downToTheBottomOfChaos', name: 'Down to the Bottom of Chaos', icon: '🌊',
+    realmBand: 'Primordial Emperor – Chaos Sovereign',
+    description: 'Down through the sea of chaos, past the old perils breeding in it, to the faceless deep at the bottom.',
+    monsters: ['chaosTide', 'broodOfTaotie', 'wingedQiongqi', 'unrulyTaowu', 'murkLeviathan', 'theFacelessDeep'],
+    entryStones: 1.35e19,
+    chest: { stones: [1.9e19, 3.25e19], loot: [{ itemId: 'primordial_qi', min: 4, max: 7, chance: 1 }, { itemId: 'severed_thread', min: 6, max: 10, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.25 }, { itemId: 'heaven_defying_fruit', min: 1, max: 2, chance: 0.16 }] },
+    firstClear: [{ itemId: 'heaven_defying_fruit', qty: 3 }],
+  },
 ];
 
 export const DUNGEON_BY_ID: Record<string, DungeonDef> = Object.fromEntries(DUNGEONS.map((d) => [d.id, d]));

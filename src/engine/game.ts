@@ -94,7 +94,7 @@ import { belowBlocker } from './systems/worldBelow';
 import { challengeCultivator, setRanked, type RankingEntry } from './systems/heavenlyRanking';
 import { giftSent, receiveGift } from './systems/gifts';
 import { beginEpoch, chooseShape, tickUniverse } from './systems/universe';
-import { chooseSupreme, quickenTime, raiseSupreme, rewritePhysique, rewriteRace, rewriteRoot, seatThrone, setDefy, type Quickening } from './systems/beyond';
+import { chooseSupreme, forgeGear, quickenTime, raiseSupreme, rewritePhysique, rewriteRace, rewriteRoot, seatThrone, setDefy, shapeRealm, type OwnRealmDesign, type Quickening } from './systems/beyond';
 import type { RaceId } from '../data/races';
 import type { GiftKind } from '../data/gifts';
 import { contestTown, decideOnChild, foundClan, moveSeat, nameChild, sendCaravan, setChildDuty, spendTimeWithChild, teachChild, tickClan } from './systems/clan';
@@ -2058,6 +2058,14 @@ export class Game implements GameContext {
 
   stepOutsideTime(kind: Quickening): boolean {
     return this.did(quickenTime(this, kind, Date.now()));
+  }
+
+  temperInPrimordialQi(slot: EquipSlot): boolean {
+    return this.did(forgeGear(this, slot));
+  }
+
+  shapeOwnRealm(design: OwnRealmDesign): boolean {
+    return this.did(shapeRealm(this, design));
   }
 
   // Your universe (systems/universe.ts)

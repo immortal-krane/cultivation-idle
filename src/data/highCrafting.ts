@@ -69,6 +69,9 @@ export const HIGH_TIERS: HighTier[] = [
   // And on the Severed Fate Threads of the realms that defy heaven.
   { realm: 22, level: 95, epithet: 'Fate-Severed', rare: 'severed_thread', core: 'dao_seal', rareQty: 5, coreQty: 6, secs: 68 },
   { realm: 23, level: 95, epithet: 'Timeless', rare: 'severed_thread', core: 'dao_seal', rareQty: 8, coreQty: 8, secs: 76 },
+  // And on the primordial qi of the realms before heaven, and the chaos after it.
+  { realm: 25, level: 95, epithet: 'Primordial', rare: 'primordial_qi', core: 'severed_thread', rareQty: 5, coreQty: 6, secs: 84 },
+  { realm: 26, level: 95, epithet: 'Chaos-Born', rare: 'primordial_qi', core: 'severed_thread', rareQty: 8, coreQty: 8, secs: 92 },
 ];
 
 /** One weapon per type per tier, so no path is left holding a mortal blade. */

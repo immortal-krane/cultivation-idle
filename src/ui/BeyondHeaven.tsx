@@ -1,9 +1,28 @@
+import { useState } from 'react';
+import { CHAOS_SPECIES } from '../data/beasts';
+import { MONSTERS } from '../data/combat';
 import { ITEMS } from '../data/items';
 import { RACES, raceOf } from '../data/races';
 import { realmTitle } from '../data/realms';
 import { PHYSIQUES, ROOT_GRADES } from '../data/roots';
+import type { EquipSlot } from '../data/types';
+import { CHAOS_BEAST_REALM } from '../data/worldBelow';
 import {
   AGELESS_REALM,
+  CONDENSE_SEC,
+  FORGE_LEVELS,
+  FORGE_PER_LEVEL,
+  forgeBlocker,
+  forgeCost,
+  OWN_REALM_BEASTS,
+  OWN_REALM_COST,
+  OWN_REALM_FLOORS,
+  OWN_REALM_NAME_MAX,
+  ownRealmCandidates,
+  PRIMORDIAL,
+  PRIMORDIAL_REALM,
+  REALM_MAKER_REALM,
+  shapeBlocker,
   DEFY_ANGER,
   DEFY_CUT,
   DEFY_REALM,
@@ -23,7 +42,9 @@ import { useGame } from './useGame';
 /**
  * What the realms that defy heaven have of their own (systems/beyond.ts), on the Cultivation page:
  * striking back at the tribulation from Heavenly Transcendent, rewriting fate from Fate Severing,
- * and stepping outside time from Eternal Sovereign. Each shows from its own realm.
+ * and stepping outside time from Eternal Sovereign; then primordial qi and its tempering from
+ * Primordial Monarch, a realm of your own from Primordial Emperor, and the beasts of chaos from
+ * Chaos Sovereign. Each shows from its own realm.
  */
 export function BeyondHeaven() {
   const game = useGame();
@@ -34,6 +55,9 @@ export function BeyondHeaven() {
       <Defy />
       {realm >= FATE_REALM && <RewriteFate />}
       {realm >= AGELESS_REALM && <OutsideTime />}
+      {realm >= PRIMORDIAL_REALM && <PrimordialForge />}
+      {realm >= REALM_MAKER_REALM && <OwnRealm />}
+      {realm >= CHAOS_BEAST_REALM && <ChaosBeasts />}
     </>
   );
 }
@@ -131,6 +155,149 @@ function OutsideTime() {
         ))}
       </div>
       {blocked && <span className="muted text-sm">{blocked}</span>}
+    </section>
+  );
+}
+
+const SLOTS: { slot: EquipSlot; name: string }[] = [
+  { slot: 'weapon', name: 'Weapon' },
+  { slot: 'robe', name: 'Robe' },
+  { slot: 'treasure', name: 'Treasure' },
+];
+
+function PrimordialForge() {
+  const game = useGame();
+  const s = game.state;
+  const wisp = ITEMS[PRIMORDIAL].name;
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>Primordial qi</h3>
+      <span className="text-sm">
+        Around a {realmTitle(PRIMORDIAL_REALM)} who meditates, the qi from before heaven condenses: a {wisp} every {CONDENSE_SEC / 60} minutes. You
+        have {itemCount(s, PRIMORDIAL)}. Temper what you wear in it, {pct(FORGE_PER_LEVEL)} more of all a piece gives each time, {FORGE_LEVELS} times
+        for each place. The tempering stays with the place, so a better piece takes it over.
+      </span>
+      {SLOTS.map(({ slot, name }) => {
+        const level = s.beyond.forged[slot] ?? 0;
+        const worn = s.equipment[slot];
+        const blocked = forgeBlocker(s, slot);
+        return (
+          <div key={slot} className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <span className="text-sm" style={{ minWidth: '12em' }}>
+              {name}: {worn ? ITEMS[worn].name : 'nothing'} · {level} of {FORGE_LEVELS}
+            </span>
+            {level < FORGE_LEVELS ? (
+              <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.temperInPrimordialQi(slot)}>
+                Temper ({forgeCost(level)} wisps)
+              </button>
+            ) : (
+              <span className="jade text-sm">Tempered as far as it goes</span>
+            )}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+function OwnRealm() {
+  const game = useGame();
+  const s = game.state;
+  const made = s.beyond.ownRealm;
+  const [name, setName] = useState(made?.name ?? '');
+  const [monsters, setMonsters] = useState<string[]>(made?.monsters ?? []);
+  const [guardian, setGuardian] = useState(made?.guardian ?? '');
+  const [floors, setFloors] = useState(made?.floors ?? OWN_REALM_FLOORS[1]);
+  const beasts = ownRealmCandidates(s, false);
+  const guardians = ownRealmCandidates(s, true);
+  const design = { name, monsters, guardian, floors };
+  const blocked = shapeBlocker(s, design);
+  const toggle = (id: string) => setMonsters((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]));
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>A realm of your own</h3>
+      <span className="text-sm">
+        A {realmTitle(REALM_MAKER_REALM)} shapes realms like clay. Shape a secret realm of your own: {OWN_REALM_BEASTS.min} to {OWN_REALM_BEASTS.max} kinds of
+        beast you have slain from the last few realms, a guardian you have slain, and how deep it goes. It yields what its beasts carry: their parts,
+        and the rare drop of their realms. It opens among the secret realms on World Events, once a day. Each shaping takes {OWN_REALM_COST}{' '}
+        {ITEMS[PRIMORDIAL].name}s.
+      </span>
+      {made && (
+        <span className="jade text-sm">
+          {made.name}: {made.monsters.length} kinds of beast, {made.floors} floors, {MONSTERS[made.guardian]?.name ?? 'no guardian'} at the bottom.
+        </span>
+      )}
+      <label className="col text-sm" style={{ gap: 4 }}>
+        Its name
+        <input type="text" value={name} maxLength={OWN_REALM_NAME_MAX} onChange={(e) => setName(e.target.value)} />
+      </label>
+      <details>
+        <summary className="text-sm">
+          Its beasts: {monsters.length} chosen of {beasts.length} you have slain
+        </summary>
+        <div className="row" style={{ gap: 4, flexWrap: 'wrap', marginTop: 6 }}>
+          {beasts.map((m) => (
+            <label key={m.id} className="row text-sm" style={{ gap: 4, alignItems: 'center' }}>
+              <input type="checkbox" checked={monsters.includes(m.id)} onChange={() => toggle(m.id)} />
+              {m.icon} {m.name}
+            </label>
+          ))}
+        </div>
+      </details>
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <label className="col text-sm" style={{ gap: 4 }}>
+          Its guardian
+          <select value={guardian} onChange={(e) => setGuardian(e.target.value)}>
+            <option value="">Choose one</option>
+            {guardians.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="col text-sm" style={{ gap: 4 }}>
+          How deep
+          <select value={floors} onChange={(e) => setFloors(Number(e.target.value))}>
+            {OWN_REALM_FLOORS.map((f) => (
+              <option key={f} value={f}>
+                {f} floors
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div>
+        <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.shapeOwnRealm(design)}>
+          {made ? 'Shape it again' : 'Shape it'}
+        </button>
+      </div>
+      {blocked && <span className="muted text-sm">{blocked}</span>}
+    </section>
+  );
+}
+
+function ChaosBeasts() {
+  const game = useGame();
+  const s = game.state;
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>The beasts of chaos</h3>
+      <span className="text-sm">
+        The old perils of chaos bond with no one below a {realmTitle(CHAOS_BEAST_REALM)}. Their eggs come out of the Sea of Chaos, and they hatch in the
+        Beast Pen like any other.
+      </span>
+      {CHAOS_SPECIES.map((b) => {
+        const from = b.eggSource ? MONSTERS[b.eggSource.monsterId]?.name : null;
+        const hatched = (s.codex.beasts[b.id] ?? 0) > 0;
+        return (
+          <span key={b.id} className="text-sm">
+            {b.icon} {b.name}, Beast Taming {b.tamingLevel}
+            {from ? `: its egg from the ${from}` : ''}
+            {hatched && <span className="jade"> · hatched</span>}
+          </span>
+        );
+      })}
     </section>
   );
 }

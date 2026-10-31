@@ -5454,6 +5454,37 @@ Save version 78.
   Transcendent, and the realm after Eternal Sovereign stays sealed. The ranking no longer caps
   wealth at nine quadrillion, now the column is numeric.
 
+## Realms 25 to 27: before heaven, and chaos (2026-10-31)
+
+Save version 79. `BEYOND_OPEN` 9: Primordial Monarch, Primordial Emperor and Chaos Sovereign open.
+
+- **Their content**: four hunting grounds (the Primordial Expanse, the Clay of Unmade Realms, the
+  Sea of Chaos, the Womb of Universes; 28 creatures with parts), a new rare drop (the Wisp of
+  Primordial Qi, `primordial_qi`), two gear tiers (Primordial at 25 and Chaos-Born at 26, level 95),
+  a secret realm (Furnace of Primordial Chaos), two dungeons, a master (the Keeper of the First
+  Fire, whose favour works as the Falling Star Mistress's), an encounter and an achievement for each
+  realm, and three more achievements for the three things below. A Taotie and a Hundun were world
+  bosses already, so the sea holds their kin: a Brood of Taotie, and the Faceless Deep.
+- **The trophy hall** hangs a row across the back wall too, above the shelves and the screen:
+  thirteen more, sixty-one in all, for fifty-one bosses.
+- **Their own things** (systems/beyond.ts; ui/BeyondHeaven.tsx on the Cultivation page):
+  - Primordial qi, from Primordial Monarch: a wisp condenses every ten minutes of meditation (and
+    falls as the rare drop). Each place you wear gear can be tempered in it nine times, 5% more of
+    everything the piece gives each time, 3 + 3 × level wisps (135 a place). Like refining runes it
+    stays with the place (systems/natal.ts, gearModifiers).
+  - A realm of your own, from Primordial Emperor: 3 to 8 kinds of beast and a guardian, all slain,
+    from the last six realms, and 12 to 36 floors, for 12 wisps a shaping. It yields its beasts'
+    parts and the rare drops of their realms, opens all day among the secret realms (`own`, systems/
+    secretRealm.ts, realmDef), and is entered once a local day, for two and a half hours.
+  - The beasts of chaos, from Chaos Sovereign (data/beasts.ts, CHAOS_SPECIES): the Taotie Whelp,
+    Qiongqi Cub, Taowu Calf and Hundun Hatchling, Beast Taming 95 to 99, each stronger in a fight
+    than any beast before; three of them carry you. Their eggs fall in the Sea of Chaos, the
+    Hundun's from the Faceless Deep and the Furnace's guardian.
+- **Checked**: a bare cultivator meets each storm past Dao Ancestor with more to spare than at the
+  last (the storm is 18 times their vitality at Dao Emperor, 9.6 at Eternal Sovereign, 5.9 at Chaos
+  Sovereign), a test walks an Eternal Sovereign into Primordial Monarch, and the realm after Chaos
+  Sovereign stays sealed.
+
 ## The three world maps, painted again (2026-10-31)
 
 The owner painted all three maps as one set from the rewritten prompts (art/new-map/), straight

@@ -7,8 +7,9 @@ import { effectivePotency } from '../engine/systems/treasures';
 
 /**
  * The bosses you have slain, hung in the main hall as framed portraits (RoomMode.tsx): two rows
- * along each side wall, above the furniture. They fill from the back of the hall, where you look
- * in, the lower row first and the two walls in turn, as each boss falls the first time.
+ * along each side wall, above the furniture, and then a row high on the back wall. They fill from
+ * the back of the hall, where you look in, the lower row first and the two walls in turn, as each
+ * boss falls the first time.
  *
  * Pure: which bosses, and where each frame hangs.
  */
@@ -28,10 +29,14 @@ export const FRAME = { w: 0.8, h: 0.9 };
 const ROWS = [2.35, 3.4];
 /**
  * Along each side wall from the back to the door, a frame's width apart: twelve a wall, forty-eight
- * in all, since the realms past Dao Ancestor brought the bosses to forty-seven. The hall holds no
- * more along its walls than this.
+ * in all, which is as many as the side walls hold.
  */
 const ALONG = Array.from({ length: 12 }, (_, i) => ROOM_D / 2 - 0.5 - i * 0.805);
+/**
+ * And across the back wall, the upper row only, above the shelves and the screen: thirteen more,
+ * since the realms before heaven brought the bosses to fifty-one. Left to right as you look in.
+ */
+const ACROSS = Array.from({ length: 13 }, (_, i) => -5.4 + i * 0.9);
 
 /** Where frame `i` hangs: the lower row first, back to front, the two walls in turn; then the upper. */
 export interface TrophySlot {
@@ -42,9 +47,10 @@ export interface TrophySlot {
   rot: number;
 }
 
-export const TROPHY_SLOTS: TrophySlot[] = ROWS.flatMap((y) =>
-  ALONG.flatMap((z) => [-1, 1].map((side) => ({ x: side * (ROOM_W / 2 - 0.04), y, z, rot: -side * (Math.PI / 2) }))),
-);
+export const TROPHY_SLOTS: TrophySlot[] = [
+  ...ROWS.flatMap((y) => ALONG.flatMap((z) => [-1, 1].map((side) => ({ x: side * (ROOM_W / 2 - 0.04), y, z, rot: -side * (Math.PI / 2) })))),
+  ...ACROSS.map((x) => ({ x, y: ROWS[1], z: ROOM_D / 2 - 0.04, rot: Math.PI })),
+];
 
 /**
  * Your Heaven and Earth Treasures on the abode's treasure stands (data/abodeRooms.ts, 'stand'): one

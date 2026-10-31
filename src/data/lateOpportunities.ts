@@ -562,6 +562,42 @@ export const LATE_OPPORTUNITIES: OpportunityDef[] = [
       { id: 'let', label: 'Let it go on its way', success: { text: 'You step aside. The leaf lands, the cup is drunk from, the bird flies.', daoHeart: 6, insight: { dao: 'time', amount: 300 } } },
     ],
   },
+  {
+    id: 'theFirstFireFlickers', title: 'The First Fire Flickers', icon: '🔥', sources: ['meditate', 'explore'], minRealm: 24, weight: 5,
+    text: 'Far out in the primordial dark, a fire flickers that was lit before the first sky. It is going out. Nobody has tended it in an age.',
+    choices: [
+      {
+        id: 'tend', label: 'Shelter it until it takes', check: { kind: 'luck', difficulty: 0.55 },
+        success: { text: 'You shelter it in both hands until it takes again. When you leave, a little of what it burns comes with you.', items: [{ itemId: 'primordial_qi', qty: 2 }], insight: { dao: 'primordial', amount: 650 } },
+        failure: { text: 'It gutters in your hands, and for a moment the dark comes very close.', damagePct: 0.2, turbulence: 40 },
+      },
+      { id: 'watch', label: 'Let it burn down', success: { text: 'Some fires are meant to go out. You watch it to the last spark.', daoHeart: 5, insight: { dao: 'primordial', amount: 300 } } },
+    ],
+  },
+  {
+    id: 'aRealmLeftUnfinished', title: 'A Realm Left Unfinished', icon: '🏺', sources: ['explore'], minRealm: 25, weight: 5,
+    text: 'On the clay plain you find a little realm somebody stopped shaping: a valley, half a river, and a sky with one star in it. Its maker never came back.',
+    choices: [
+      {
+        id: 'finish', label: 'Finish it', check: { kind: 'daoLevel', min: 9 },
+        success: { text: 'You finish the river and set a second star in the sky. It is a small realm, and very pleased with itself.', karma: 6, stability: 60, insight: { dao: 'creation', amount: 650 } },
+        failure: { text: 'Your thumb slips and the valley folds in on itself. It will not let you try again.', turbulence: 35, daoHeart: -4 },
+      },
+      { id: 'leave', label: 'Leave it for its maker', success: { text: 'Perhaps they will come back. You leave a mark so they know somebody looked after it.', daoHeart: 4, insight: { dao: 'origin', amount: 280 } } },
+    ],
+  },
+  {
+    id: 'aPerilAsleepOnTheShore', title: 'A Peril Asleep on the Shore', icon: '👹', sources: ['explore', 'combat'], minRealm: 26, weight: 4,
+    text: 'One of the old perils of chaos hauls itself out of the sea beside you, belly full, and goes to sleep. In the foam beside it lies an egg.',
+    choices: [
+      {
+        id: 'take', label: 'Take the egg', check: { kind: 'daoHeart', min: 90 },
+        success: { text: 'You lift the egg out of the foam and walk away very quietly. It snores the whole time.', items: [{ itemId: 'egg_chaosTaotie', qty: 1 }] },
+        failure: { text: 'It opens one eye. You leave quickly, and not with the egg.', damagePct: 0.35, turbulence: 30 },
+      },
+      { id: 'let', label: 'Let it sleep', success: { text: 'You let the peril sleep, and it lets you go. In the chaos that counts as friendship.', daoHeart: 5, insight: { dao: 'chaos', amount: 300 } } },
+    ],
+  },
 ];
 
 /**

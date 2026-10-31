@@ -32,7 +32,7 @@ import { RACES } from '../data/races';
 import { BOARDS } from '../data/heavenlyRanking';
 import { GIFTS_OPENED_PER_DAY } from '../data/gifts';
 import { EPOCHS, UNIVERSE_REALM } from '../data/universe';
-import { FATE_COST, THRONE_SEATS } from '../engine/systems/beyond';
+import { CONDENSE_SEC, FATE_COST, FORGE_LEVELS, FORGE_PER_LEVEL, THRONE_SEATS } from '../engine/systems/beyond';
 import { BELOW_OPENS } from '../data/worldBelow';
 import { CHILD_BOND_LEVEL, CHILD_MONTHS, CULTIVATE_AGE, GROWN_AGE, MAX_CHILDREN } from '../data/clan';
 import { MISSION_REROLL_COST, MISSION_SLOTS, SECT_INHERITANCE_CONTRIBUTION, SECT_INHERITANCE_RANK, SECT_RANKS, SECTS } from '../data/sects';
@@ -313,13 +313,17 @@ export function CultivationGuide() {
         <p>
           <strong>Past Dao Ancestor.</strong> The ladder goes on, {REALMS.length - DAO_ANCESTOR - 1} realms more, from Dao Sovereign to
           the Nameless One, and the road runs through the universe you forge (an epoch for the first, nine by the last). The first
-          six are open. A Dao Sovereign seats up to {THRONE_SEATS} mastered Daos on the Dao Throne, and each gives what it gives
+          nine are open. A Dao Sovereign seats up to {THRONE_SEATS} mastered Daos on the Dao Throne, and each gives what it gives
           twice; a Dao Emperor&rsquo;s mastered Daos press on every enemy, and their blows land softer; a Dao Supreme takes one
           mastered Dao on past the last level, for Dao Seals, the rare drop of the realms past Dao Ancestor. Then, on the
           Cultivation page: a Heavenly Transcendent can strike back at the tribulation, which opens harder but weakens with every
           bolt answered; a Fate Severing cultivator can rewrite their race, root or physique once a life, for {FATE_COST} Severed
           Fate Threads; and an Eternal Sovereign stops ageing, and once a day steps outside time to run one part of their life at
-          twice the pace for two hours.
+          twice the pace for two hours. Before heaven: around a Primordial Monarch who meditates, primordial qi condenses, a wisp
+          every {CONDENSE_SEC / 60} minutes, and what they wear can be tempered in it, {Math.round(FORGE_PER_LEVEL * 100)}% more
+          each time, {FORGE_LEVELS} times for each place; a Primordial Emperor shapes a secret realm of their own, from beasts and
+          a guardian they have slain, and enters it once a day; and only a Chaos Sovereign can hatch the four beasts of chaos,
+          whose eggs come out of the Sea of Chaos.
         </p>
       </PageSection>
 

@@ -1,6 +1,7 @@
 import { epochsToEnter } from '../../data/universe';
 import { mapLayerOf } from '../../data/map';
 import { ownDaoRequirement } from '../../data/daos';
+import { condensePrimordial } from './beyond';
 import { feedDaos } from './dao';
 import { ITEMS } from '../../data/items';
 import { spendFavour } from './favours';
@@ -165,6 +166,7 @@ export function tickCultivation(g: GameContext, dt: number): void {
   }
 
   // Meditation cultivates through cycles (circulation.ts). Anything else yields a trickle.
+  condensePrimordial(s, dt);
   if (s.action?.type !== 'meditate') {
     addCultivatedQi(g, cultivationRate(s, mods).total * PASSIVE_CULTIVATION * dt);
   }
