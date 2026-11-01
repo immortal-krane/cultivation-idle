@@ -13,6 +13,9 @@ export const BANQUET_LOYALTY = 10;
 /** Reputation for each sect tournament held (systems/sectTournament.ts), up to the cap: a sect is known for its tournament, but only so far. */
 export const TOURNAMENT_REPUTATION = 10;
 export const TOURNAMENT_REPUTATION_CAP = 20;
+/** What each lecture you give adds to your sect's renown (systems/immortal.ts), up to so many. */
+export const LECTURE_REPUTATION = 15;
+export const LECTURE_REPUTATION_CAP = 20;
 export const BANQUET_EVERY_DAYS = 10;
 /** Its price: this many kills' worth at your realm for each disciple, and never less than ten. */
 export const BANQUET_KILLS_PER_DISCIPLE = 2;

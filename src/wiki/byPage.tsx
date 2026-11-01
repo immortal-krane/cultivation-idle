@@ -32,6 +32,7 @@ import { RACES } from '../data/races';
 import { BOARDS } from '../data/heavenlyRanking';
 import { GIFTS_OPENED_PER_DAY } from '../data/gifts';
 import { EPOCHS, UNIVERSE_REALM } from '../data/universe';
+import { LECTURE_MIN_LEVEL } from '../engine/systems/immortal';
 import { CHAOS_TEMPER_MAX, CONDENSE_SEC, FATE_COST, FORGE_LEVELS, FORGE_PER_LEVEL, THRONE_SEATS, WELL_FILL_SEC } from '../engine/systems/beyond';
 import { BELOW_OPENS } from '../data/worldBelow';
 import { CHILD_BOND_LEVEL, CHILD_MONTHS, CULTIVATE_AGE, GROWN_AGE, MAX_CHILDREN } from '../data/clan';
@@ -309,6 +310,13 @@ export function CultivationGuide() {
         <p>
           When the Dao you contemplate fills to its bottleneck or clouds after a failed attempt, you return to meditation, or
           move on to a Dao you chose on the page.
+        </p>
+        <p>
+          <strong>The immortal realms&rsquo; own things.</strong> From Void Refinement, two Void Rifts open somewhere in the mortal
+          world each day: stand in one and step in, once, to fight its void beasts one after another for Void Iron and your
+          realm&rsquo;s rare materials. From Body Integration your avatar gathers one profession at half your pace while you do
+          anything else. From Great Ascension you can lecture once a day on a Dao at level {LECTURE_MIN_LEVEL} or more, for insight
+          into it, donations, and renown for a sect you lead. All three are on the Cultivation page.
         </p>
         <p>
           <strong>Past Dao Ancestor.</strong> The ladder goes on, {REALMS.length - DAO_ANCESTOR - 1} realms more, from Dao Sovereign to

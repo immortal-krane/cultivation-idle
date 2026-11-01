@@ -50,6 +50,7 @@ import { GRAZE } from '../../engine/systems/tribulation';
 import { useSettings } from '../../platform/settings';
 import { StatsAsk } from '../StatsField';
 import { BeyondHeaven } from '../BeyondHeaven';
+import { ImmortalPowers } from '../ImmortalPowers';
 import { pillEffects } from '../pillEffects';
 import './cultivation.css';
 
@@ -102,6 +103,7 @@ export function CultivationPage({ onStorm }: { onStorm?: () => void }) {
         <EffectsPanel />
         <PillsPanel />
         {isLastStage(s) && s.circulation.phase === 'stabilize' ? <BreakthroughPanel onStorm={onStorm} /> : <NextBreakthrough />}
+        <ImmortalPowers />
         <BeyondHeaven />
         <BreakthroughRecordPanel />
         <DantianRefiningPanel />

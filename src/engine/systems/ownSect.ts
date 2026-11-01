@@ -39,6 +39,8 @@ import {
   SPECIALTY_BY_ID,
   type Duty,
   growthTalent,
+  LECTURE_REPUTATION,
+  LECTURE_REPUTATION_CAP,
 } from '../../data/ownSect';
 import { MOMENTS } from '../../data/sectLife';
 import { ELDER_BY_ID } from '../../data/sectElders';
@@ -183,7 +185,9 @@ export function computeReputation(state: GameState): number {
   const raids = state.ownSect.raidsWon * 40;
   // A sect known for its tournament (systems/sectTournament.ts), up to a point.
   const tournaments = Math.min(TOURNAMENT_REPUTATION_CAP, state.ownSect.tournaments ?? 0) * TOURNAMENT_REPUTATION;
-  return Math.round(halls + disciples + raids + tournaments);
+  // And for the lectures its leader gives (systems/immortal.ts), up to a point.
+  const lectures = Math.min(LECTURE_REPUTATION_CAP, state.ownSect.lectures ?? 0) * LECTURE_REPUTATION;
+  return Math.round(halls + disciples + raids + tournaments + lectures);
 }
 
 /** What leading a sect gives you personally: your specialty, plus the spirit vein under it. */

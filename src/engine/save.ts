@@ -153,6 +153,12 @@ const migrations: Record<number, Migration> = {
     if (raw.legacy) raw.legacy.nameInDao ??= null;
     return raw;
   },
+  82: (raw) => {
+    // The immortal realms' own things: Void Rifts, an avatar, Dao lectures (and their renown).
+    raw.immortal ??= { riftDay: '', riftsDone: [], avatar: { actionId: null, progressSec: 0 }, lectureDay: '' };
+    if (raw.ownSect) raw.ownSect.lectures ??= 0;
+    return raw;
+  },
   // 68 -> 69: the story can be put aside for later.
   68: (raw) => {
     if (raw.story) raw.story.aside ??= false;

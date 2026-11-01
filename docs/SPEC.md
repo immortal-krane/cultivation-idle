@@ -5553,6 +5553,24 @@ and the whole ladder with them. Migration 008 (the owner runs it) shares univers
     name beside one Dao on the last page, once a life, and in every life after that Dao gives as if
     five levels more, from birth. A shut door past it stands for The Path Beyond the Dao, later.
 
+## The immortal realms' own things, first three (2026-10-31)
+
+The owner's plan of a unique for every realm reaches back into the immortal ladder. Save version 83
+(`immortal` in the state; `ownSect.lectures`). systems/immortal.ts; ui/ImmortalPowers.tsx on the
+Cultivation page, above the realms past Dao Ancestor's.
+
+- **Void Rifts, from Void Refinement**: two a day in mortal regions you could reach, picked from the
+  local date (`riftRegions`). Standing in one, step in once: five void beasts of your own realm in
+  turn (the warden last, a boss), wounds carried between fights. Void Iron (otherwise only from
+  Heaven Immortal up) and your band's rare material; a cultivator who cannot win is thrown out with
+  what they had won.
+- **An avatar, from Body Integration**: one gathering action at half your pace, alongside anything
+  you do; plain outputs as a puppet's are, full experience per action.
+- **Dao lectures, from Great Ascension**: once a day, on a Dao at level 3 or more; a tenth of a
+  level of insight into it, donations by the size of the crowd (its level squared, the Daos you have
+  mastered, your sect's renown), and 15 renown a lecture for a sect you lead, up to twenty lectures.
+- Next: the cave heaven (Earth Immortal), karmic threads (Heaven Immortal), Laws (True Immortal).
+
 ## The three world maps, painted again (2026-10-31)
 
 The owner painted all three maps as one set from the rewritten prompts (art/new-map/), straight

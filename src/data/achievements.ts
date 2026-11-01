@@ -140,6 +140,9 @@ const LIST: AchievementDef[] = [
   statA('acrossUniverses', 'A Guest in Other Worlds', '🌐', 'fortune', 10, 'Walk into a friend’s universe and bring something of it back.', 'universesVisited', 1),
   a('echoesBeside', 'Never Alone', '👥', 'combat', 10, 'Reach Eternal Origin with three past lives to fight beside you.', (s) => [s.player.realm >= 34 ? Math.min(3, s.legacy.pastLives.length) : 0, 3]),
   statA('nameWritten', 'Written into the Dao', '✍️', 'dao', 25, 'Write your name into the Dao.', 'namesWritten', 1),
+  statA('riftCleared', 'Through the Rift', '🕳️', 'combat', 8, 'Fight through a Void Rift to its warden.', 'riftsCleared', 1),
+  statA('avatarWork', 'Two of You', '👤', 'artisan', 8, 'Let your avatar gather a thousand times.', 'avatarActions', 1000),
+  statA('lecturer', 'The Hall Was Full', '📜', 'dao', 8, 'Lecture on a Dao seven times.', 'lecturesGiven', 7),
   a('lightningBody', 'Lightning-Tempered', '⚡', 'cultivation', 5, 'Reach 10 stacks of Lightning Refinement.', (s) => [s.player.lightningRefinement, 10]),
   statA('boltsInPerson', 'Dancing with Lightning', '🌩️', 'cultivation', 6, 'Live through 100 tribulation bolts out in the world, on your own feet.', 'boltsSurvived', 100),
   // Seclusion settles the heart (HEART_SETTLE_PER_DAY) toward 100 but never quite to it.

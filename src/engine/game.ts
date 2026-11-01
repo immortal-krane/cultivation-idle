@@ -95,6 +95,7 @@ import { challengeCultivator, setRanked, type RankingEntry } from './systems/hea
 import { giftSent, receiveGift } from './systems/gifts';
 import { beginEpoch, chooseShape, remakeShape, tickUniverse } from './systems/universe';
 import type { UniverseKey } from '../data/universe';
+import { enterRift, giveLecture, setAvatar, tickAvatar } from './systems/immortal';
 import { chooseSupreme, forgeGear, quickenTime, raiseSupreme, rewritePhysique, rewriteRace, rewriteRoot, seatThrone, setDefy, shapeRealm, type OwnRealmDesign, type Quickening, writeName } from './systems/beyond';
 import type { RaceId } from '../data/races';
 import { borrowShape, drawFromWell, faceChaosStorm, receiveTribute, rewritePrinciples, type Tribute } from './systems/beyondOrigin';
@@ -345,6 +346,7 @@ export class Game implements GameContext {
     tickBeasts(this, dt);
     tickUniverse(this, dt);
     tickPuppets(this, dt);
+    tickAvatar(this, dt);
     tickAbode(this);
     tickCompanions(this, dt);
     tickSect(this);
@@ -2096,6 +2098,19 @@ export class Game implements GameContext {
 
   writeNameInDao(dao: DaoId, name: string): boolean {
     return this.did(writeName(this, dao, name));
+  }
+
+  // The immortal realms' own things (systems/immortal.ts)
+  stepIntoRift(): boolean {
+    return this.did(!!enterRift(this, Date.now()));
+  }
+
+  setAvatarWork(actionId: string | null): boolean {
+    return this.did(setAvatar(this, actionId));
+  }
+
+  lectureOn(dao: DaoId): boolean {
+    return this.did(giveLecture(this, dao, Date.now()));
   }
 
   // Your universe (systems/universe.ts)

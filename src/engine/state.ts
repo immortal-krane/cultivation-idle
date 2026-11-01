@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 82;
+export const SAVE_VERSION = 83;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -746,6 +746,8 @@ export interface OwnSectState {
   /** The last in-game day the sect's own tournament was held, or -1, and how many it has held (Dekar Light). */
   tournamentDay: number;
   tournaments: number;
+  /** Lectures given while leading it (systems/immortal.ts), each a little renown, to a point. */
+  lectures: number;
   /** The in-game day the sect was disbanded, or -1: a season must pass before founding again (El). */
   disbandedDay: number;
   disciples: DiscipleState[];
@@ -1272,6 +1274,16 @@ export interface GameState {
     remakeDay: string;
     acrossDay: string;
   };
+  /**
+   * What the immortal realms have of their own (systems/immortal.ts): the day of the rifts and the
+   * ones you have been through, your avatar's work, and the day you last lectured.
+   */
+  immortal: {
+    riftDay: string;
+    riftsDone: string[];
+    avatar: { actionId: string | null; progressSec: number };
+    lectureDay: string;
+  };
   festivals: {
     seen: string[];
     kept: string[];
@@ -1486,6 +1498,7 @@ export function createInitialState(seed: number, now: number): GameState {
     clan: newClan(),
     online: { ranked: false, duels: {}, gifts: { day: '', opened: 0 } },
     beyond: { throne: [], throneDay: '', supreme: null, supremeLevel: 0, defy: false, fateRewritten: null, timeDay: '', condenseSec: 0, forged: {}, ownRealm: null, tributeDay: '', stormDay: '', chaosTempered: 0, wellSec: 0, principles: [], principleDay: '', remakeDay: '', acrossDay: '' },
+    immortal: { riftDay: '', riftsDone: [], avatar: { actionId: null, progressSec: 0 }, lectureDay: '' },
     talismanBelt: [null, null, null],
     techniqueMastery: {},
     dungeonRecords: {},
@@ -1565,6 +1578,7 @@ export function createInitialState(seed: number, now: number): GameState {
       banquetDay: -1,
       tournamentDay: -1,
       tournaments: 0,
+      lectures: 0,
       disbandedDay: -1,
       disciples: [],
       nextDiscipleUid: 1,
