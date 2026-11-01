@@ -1,5 +1,3 @@
-import { HeavenlyRanking } from '../HeavenlyRanking';
-import { FriendsPanel } from '../FriendsPanel';
 import { RANK } from '../../data/palette';
 import { Term } from '../Term';
 import { wornTitle } from '../../data/titles';
@@ -47,10 +45,11 @@ import { useGame } from '../useGame';
  * So they are one venue now, with the ring in the middle and the slab at its edge.
  *
  * Rank and the challenge standing against your name sit above the tabs, because they are true
- * wherever you are looking and a challenge left unanswered costs you karma.
+ * wherever you are looking and a challenge left unanswered costs you karma. The real players (the
+ * Heavenly Ranking and your friends) are on a page of their own, Fellow Daoists.
  */
 
-type Tab = 'stele' | 'upper' | 'rivals' | 'open' | 'wagers' | 'bouts' | 'heaven' | 'friends';
+type Tab = 'stele' | 'upper' | 'rivals' | 'open' | 'wagers' | 'bouts';
 
 const TABS: [Tab, string][] = [
   ['stele', 'The Stele'],
@@ -59,8 +58,6 @@ const TABS: [Tab, string][] = [
   ['open', 'Open Tournament'],
   ['wagers', 'Wagers'],
   ['bouts', 'Sect Bouts'],
-  ['heaven', 'Heavenly Ranking'],
-  ['friends', 'Friends'],
 ];
 const TAB_IDS = TABS.map(([id]) => id);
 
@@ -140,8 +137,6 @@ export function MartialStagePage() {
       {tab === 'open' && <OpenTournament />}
       {tab === 'wagers' && <Wagers />}
       {tab === 'bouts' && <SectBouts />}
-      {tab === 'heaven' && <HeavenlyRanking />}
-      {tab === 'friends' && <FriendsPanel />}
     </div>
   );
 }

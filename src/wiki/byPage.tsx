@@ -29,7 +29,7 @@ import { HEART_SETTLE_PER_DAY, SECLUSION_TERMS } from '../data/seclusion';
 import { SECRET_REALMS } from '../data/secretRealms';
 import { FESTIVALS } from '../data/festivals';
 import { RACES } from '../data/races';
-import { BOARDS } from '../data/heavenlyRanking';
+import { BOARDS, RANKING_TIERS } from '../data/heavenlyRanking';
 import { GIFTS_OPENED_PER_DAY } from '../data/gifts';
 import { EPOCHS, UNIVERSE_REALM } from '../data/universe';
 import { LECTURE_MIN_LEVEL } from '../engine/systems/immortal';
@@ -345,7 +345,7 @@ export function CultivationGuide() {
           Origin Emperor makes a second universe beside the first, of six epochs begun with shards of chaos law, on the Universe
           page; and a Genesis Supreme can unmake an epoch already formed, in either universe, and choose its shape again, once a
           day. Last: a Boundless Transcendent can step into a friend&rsquo;s universe once a day and bring back one of its shapes for
-          a day (online, with friends from the Martial Stage); echoes of an Eternal Origin&rsquo;s greatest past lives fight beside
+          a day (online, with friends from the Fellow Daoists page); echoes of an Eternal Origin&rsquo;s greatest past lives fight beside
           them; and the Nameless One writes their name beside a Dao on the last page, so that it gives more in every life after.
         </p>
       </PageSection>
@@ -857,7 +857,7 @@ export function WorldGuide() {
   return (
     <>
       <p className="wiki-lede">Other people: the map and its towns, the old sects and your own, your rivals, your companion and your disciples.</p>
-      <Toc pages={toc(['world', 'sect', 'ownSect', 'martial', 'companions', 'lineage', 'clan'])} />
+      <Toc pages={toc(['world', 'sect', 'ownSect', 'martial', 'daoists', 'companions', 'lineage', 'clan'])} />
 
       <PageSection page="world">
         <p>
@@ -1065,11 +1065,18 @@ export function WorldGuide() {
           {UPPER_CHALLENGES_PER_DAY} bouts a day; win and their place is yours. Every {UPPER_DEFEND_DAYS} days the name below
           comes for yours. Its bands: {UPPER_TIERS.map((t) => t.name).join(', ')}, and every place on it pays a purse each month.
         </p>
+      </PageSection>
+
+      <PageSection page="daoists">
         <p>
           <strong>The Heavenly Ranking</strong> is the real players&rsquo;: {BOARDS.map((b) => b.name.toLowerCase()).join(', ')}, for
-          everyone who chose to be on it, by their cultivator&rsquo;s name and never their email. Join it from its tab with a cloud
-          save (it is not in the itch.io version), and challenge anyone on it, once a day each: the duel is fought by the build each of
-          you last published. Nothing changes hands; it is for the standing. You can take yourself off it at any time.
+          everyone who chose to be on it, by their cultivator&rsquo;s name and never their email. Join it with a cloud
+          save (it is not in the itch.io version), and challenge anyone in your own realms, once a day each: the duel is fought by the
+          build each of you last published. Nothing changes hands; it is for the standing. You can take yourself off it at any time.
+        </p>
+        <p>
+          The ranking is split by realm: {RANKING_TIERS.map((t) => `${t.name} (${realmTitle(t.min)} to ${realmTitle(t.max)})`).join(', ')}.
+          It opens on your own, and you can only duel cultivators in the same one; any board can still be looked at whole.
         </p>
         <p>
           <strong>Friends.</strong> On the Friends tab is your friend code: give it to another player, or enter theirs, and once

@@ -1,4 +1,5 @@
 import { daoPress } from './beyond';
+import { rollRealmSeal } from './secretRealm';
 import { turnDefeatAside } from './favours';
 import { goldenBodyHolds } from './immortal';
 import { TECHNIQUE_LIST,
@@ -179,7 +180,9 @@ function roll(g: GameContext, a: Combatant, d: Combatant, mult: number, type: Da
     a.attack *
     mult *
     (crit ? critMultOf(a) : 1) *
-    elementMultiplier(a.element, d.element) *
+    // The blow's own element meets the foe's: a fire art against a metal beast overcomes it whatever
+    // your manual circulates (ElOP: elements in skills, for counters). A plain strike is the manual's.
+    elementMultiplier(element, d.element) *
     masteryMultiplier(a, d, element) *
     realmSuppression(a.realm, d.realm) *
     (1 - damageReduction(d.defense[type], d.realm));
@@ -586,6 +589,7 @@ function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef): void 
   s.spiritStones += stones;
   rollLoot(g, d.chest.loot, `The ${d.name} chest`);
   rollLoot(g, boss.loot, boss.name);
+  rollRealmSeal(g);
   if (!rec.firstClearClaimed) {
     rec.firstClearClaimed = true;
     for (const it of d.firstClear) addItem(s, it.itemId, it.qty);

@@ -325,7 +325,7 @@ export type PageGlyphName =
   | 'cultivation' | 'meridians' | 'dao' | 'physique' | 'opportunities' | 'sect' | 'companions'
   | 'events' | 'abode' | 'character' | 'techniques' | 'almanac' | 'legacy' | 'achievements' | 'codex'
   | 'storage' | 'settings' | 'treasure' | 'ownSect' | 'auction' | 'seclusion' | 'lineage' | 'clan' | 'universe' | 'map' | 'gu' | 'soul'
-  | 'martial';
+  | 'martial' | 'daoists';
 
 export function PageGlyph({ name, size = 20 }: { name: PageGlyphName; size?: number }) {
   return (
@@ -352,6 +352,15 @@ const PAGE_PATHS: Record<PageGlyphName, React.ReactNode> = {
       <path d="M8.4 14.6 q1.6 -3.4 4 -2.2 t3.4 -2.6" />
       <circle cx="16.2" cy="9.2" r="1" />
       <path d="M7.6 10.4 q1.2 1.4 2.6 0.8" />
+    </>
+  ),
+  // Two cultivators side by side, the nearer a little taller: fellow travellers on the road.
+  daoists: (
+    <>
+      <circle cx="8.6" cy="7.4" r="2.8" />
+      <path d="M3.4 20.4 q0.6 -6.6 5.2 -6.6 t5.2 6.6" />
+      <circle cx="16.4" cy="9" r="2.4" />
+      <path d="M14.2 14.2 q1 -0.6 2.2 -0.6 q4.2 0 4.6 6.8" />
     </>
   ),
   // A ring of sand seen edge-on, with two blades crossed over it.

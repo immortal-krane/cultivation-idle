@@ -43,13 +43,15 @@ function columnOf(board: BoardId): string {
   return BOARDS.find((b) => b.id === board)!.column;
 }
 
-/** The top of a board. */
-export async function fetchBoard(board: BoardId): Promise<RankingEntry[]> {
+/** The realms a board is read for: one tier of them (data/heavenlyRanking.ts), or all. */
+type Realms = { min: number; max: number } | null;
+
+/** The top of a board, among the realms given or all of them. */
+export async function fetchBoard(board: BoardId, realms: Realms = null): Promise<RankingEntry[]> {
   if (!supabase) return [];
-  const { data, error } = await supabase
-    .from(TABLE)
-    .select(COLUMNS)
-    .eq('hidden', false)
+  let query = supabase.from(TABLE).select(COLUMNS).eq('hidden', false);
+  if (realms) query = query.gte('realm', realms.min).lte('realm', realms.max);
+  const { data, error } = await query
     .order(columnOf(board), { ascending: false })
     .order('power', { ascending: false })
     .limit(BOARD_SIZE);
@@ -57,10 +59,12 @@ export async function fetchBoard(board: BoardId): Promise<RankingEntry[]> {
   return (data ?? []) as unknown as RankingEntry[];
 }
 
-/** Your place on a board: one more than everyone ahead of you. */
-export async function placeOn(board: BoardId, value: number): Promise<number | null> {
+/** Your place on a board, among the realms given or all of them: one more than everyone ahead of you. */
+export async function placeOn(board: BoardId, value: number, realms: Realms = null): Promise<number | null> {
   if (!supabase) return null;
-  const { count, error } = await supabase.from(TABLE).select('user_id', { count: 'exact', head: true }).eq('hidden', false).gt(columnOf(board), value);
+  let query = supabase.from(TABLE).select('user_id', { count: 'exact', head: true }).eq('hidden', false);
+  if (realms) query = query.gte('realm', realms.min).lte('realm', realms.max);
+  const { count, error } = await query.gt(columnOf(board), value);
   if (error) return null;
   return (count ?? 0) + 1;
 }

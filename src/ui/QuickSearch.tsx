@@ -30,6 +30,7 @@ const PAGES: { key: string; name: string }[] = [
   { key: 'sect', name: 'Sects' },
   { key: 'ownSect', name: 'My Sect' },
   { key: 'martial', name: 'Martial Stage' },
+  { key: 'daoists', name: 'Fellow Daoists' },
   { key: 'companions', name: 'Dao Companion' },
   { key: 'lineage', name: 'Master & Disciples' },
   { key: 'clan', name: 'Clan' },

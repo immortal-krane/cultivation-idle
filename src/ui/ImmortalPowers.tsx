@@ -12,6 +12,8 @@ import {
   ART_REALM,
   artBlocker,
   AVATAR_REALM,
+  isShadow,
+  SHADOW_SPEED,
   AVATAR_SPEED,
   campaignLeft,
   EDICT_REALM,
@@ -120,18 +122,31 @@ function VoidRifts() {
   );
 }
 
-function Avatar() {
+/**
+ * Your second self: an avatar from Body Integration, on the Cultivation page; before then a shadow of
+ * you, on the Seclusion page while the door is sealed (systems/immortal.ts, SHADOW_SPEED).
+ */
+export function Avatar() {
   const game = useGame();
   const s = game.state;
   const working = s.immortal.avatar.actionId;
   const choices = avatarChoices(s);
+  const shadow = isShadow(s);
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>Your avatar</h3>
-      <span className="text-sm">
-        Body and soul made one can be made two again for a while. Your avatar works one gathering profession at {Math.round(AVATAR_SPEED * 100)}% of
-        your pace while you cultivate, fight or travel. What it gathers is plain, as a puppet&rsquo;s is, and what it learns is yours.
-      </span>
+      <h3 style={{ margin: 0 }}>{shadow ? 'Your shadow' : 'Your avatar'}</h3>
+      {shadow ? (
+        <span className="text-sm">
+          Sealed in, you can leave a thin shadow of yourself outside the door. It works one gathering profession at {Math.round(SHADOW_SPEED * 100)}% of
+          your pace until the door opens, and rests within you after. What it gathers is plain, and what it learns is yours. At{' '}
+          {REALMS[AVATAR_REALM].name} it becomes a true avatar, twice as quick, that works whatever you are doing.
+        </span>
+      ) : (
+        <span className="text-sm">
+          Body and soul made one can be made two again for a while. Your avatar works one gathering profession at {Math.round(AVATAR_SPEED * 100)}% of
+          your pace while you cultivate, fight or travel. What it gathers is plain, as a puppet&rsquo;s is, and what it learns is yours.
+        </span>
+      )}
       <label className="col text-sm" style={{ gap: 4 }}>
         Its work
         <select value={working ?? ''} onChange={(e) => game.setAvatarWork(e.target.value || null)}>

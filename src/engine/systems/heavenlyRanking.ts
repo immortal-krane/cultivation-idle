@@ -1,4 +1,4 @@
-import { powerCeiling, RANKING_NAME_MAX } from '../../data/heavenlyRanking';
+import { powerCeiling, RANKING_NAME_MAX, rankingTierOf } from '../../data/heavenlyRanking';
 import { raceOf, type RaceId } from '../../data/races';
 import { REALMS } from '../../data/realms';
 import { wornTitle } from '../../data/titles';
@@ -93,6 +93,9 @@ export function challengeBlocker(state: GameState, e: RankingEntry, me: { userId
   if (!me) return 'Sign in to a cloud save to duel other cultivators.';
   if (!state.online.ranked) return 'Join the ranking first: a duel is fought by both builds, so yours must be on it too.';
   if (e.user_id === me.userId && e.slot === me.slot) return 'That is you.';
+  const theirs = rankingTierOf(e.realm);
+  const mine = rankingTierOf(state.player.realm);
+  if (theirs.id !== mine.id) return `They duel among the ${theirs.name} realms, and you among the ${mine.name}.`;
   if (state.online.duels[entryKey(e)] === localDateKey(now)) return 'You fought them today. Tomorrow.';
   if (!trustedBuild(e)) return 'Their published build cannot be read. They need to play again for it to be put right.';
   return null;

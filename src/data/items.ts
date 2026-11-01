@@ -8,6 +8,7 @@ import { decorItems } from './abodeRooms';
 import { festivalItems } from './festivals';
 import { belowItems } from './worldBelow';
 import { PUPPETS, puppetItemId } from './puppets';
+import { SECRET_REALMS, sealItemId } from './secretRealms';
 import type { ItemDef, Modifier } from './types';
 
 const list: ItemDef[] = [
@@ -697,6 +698,17 @@ list.push({ id: 'jade_tally', name: 'Jade Tally', category: 'currency', icon: 'ğ
 // Scrolls for the owner's catalogue of arts and methods (data/catalogueArts.ts).
 list.push(...catalogueScrolls());
 list.push(...highRealmParts());
+// A seal for each secret realm on the clock (data/secretRealms.ts): not sold, and kept for good.
+list.push(
+  ...SECRET_REALMS.map((r): ItemDef => ({
+    id: sealItemId(r.id),
+    name: `Seal of the ${r.name.replace(/^The /, '')}`,
+    category: 'currency',
+    icon: 'ğŸ”',
+    sellPrice: 0,
+    description: `Opens the ${r.name} once a day, whenever you choose and however far you have climbed past it. Found in a dungeon's chest.`,
+  })),
+);
 // Each sect's own gear (data/sectGear.ts), made to one standard and never graded by a forge.
 list.push(...sectGear());
 

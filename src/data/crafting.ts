@@ -113,12 +113,18 @@ export function modeName(skill: SkillId, mode: FireMode): string {
 export const RUINED_OUTPUT = 'pill_dregs';
 
 // Refinement runes on equipment slots.
-export const MAX_REFINEMENT = 9;
+// Past +9 (ElOP: more refinement), six more runes to +15, each as strong as the first nine and far
+// harder to make hold: the chance falls to a few in a hundred before a forger's level, and a failure
+// still drops a level. Each wants twice the refining stones and ten times the spirit stones.
+export const MAX_REFINEMENT = 15;
 export const REFINE_BONUS_PER_LEVEL = 0.08;
-export const REFINE_CHANCE = [0.95, 0.9, 0.8, 0.7, 0.55, 0.4, 0.3, 0.2, 0.12];
+export const REFINE_CHANCE = [0.95, 0.9, 0.8, 0.7, 0.55, 0.4, 0.3, 0.2, 0.12, 0.09, 0.07, 0.05, 0.04, 0.03, 0.02];
 export const REFINE_DROP_FROM = 5;
+/** The first of the deep runes, past the old ceiling of +9. */
+export const DEEP_REFINEMENT = 9;
 export const REFINING_STONE = 'refining_stone';
 
 export function refineCost(level: number): { stones: number; refiningStones: number } {
-  return { stones: 25 * (level + 1) * (level + 1), refiningStones: level + 1 };
+  const deep = level >= DEEP_REFINEMENT;
+  return { stones: 25 * (level + 1) * (level + 1) * (deep ? 10 : 1), refiningStones: (level + 1) * (deep ? 2 : 1) };
 }

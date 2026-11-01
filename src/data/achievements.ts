@@ -205,6 +205,7 @@ const LIST: AchievementDef[] = [
   a('beyondPeak', 'Beyond Peak', '🌟', 'artisan', 8, 'Craft a Heaven-Grade pill or Mythic gear.', (s) => [Object.keys(s.stats).some((k) => k.startsWith('quality_') && k.endsWith('_4') && s.stats[k] > 0) ? 1 : 0, 1]),
   statA('harvests', 'Green Fingers', '🌾', 'artisan', 2, 'Harvest 100 spirit fields.', 'harvests', 100),
   a('refine5', 'Tempered Steel', '💎', 'artisan', 3, 'Refine a piece of equipment to +5.', (s) => [Math.max(...Object.values(s.refinement)), 5]),
+  a('refine15', 'Runes Without End', '🔱', 'artisan', 6, 'Refine a piece of equipment to +15, the deepest the runes go.', (s) => [Math.max(...Object.values(s.refinement)), 15]),
 
   // Abode & companions
   statA('abode5', 'Home in the Mountains', '🏡', 'abode', 2, 'Build or expand cave abode rooms 5 times.', 'roomUpgrades', 5),

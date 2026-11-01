@@ -166,6 +166,8 @@ function MonsterCard({ regionId, monsterId }: { regionId: string; monsterId: str
       <div className={`${gap > 0 ? 'danger-text' : gap < 0 ? 'jade' : 'muted'} text-sm`}>
         {realmTitle(m.realm)}, {REALMS[m.realm].stageNames[m.stage]}
       </div>
+      {/* Which of your belted arts its element yields to, and which it shrugs off (ElOP: counters). */}
+      {m.element && <ElementEdge foe={m.element} loadout={s.player.loadout} />}
       {/* Its strength against yours, in one number, and the stats behind it on request. */}
       <div className="spread text-sm">
         <span className="faint">Its power against you</span>
@@ -722,5 +724,20 @@ function LoreLine({ monsterId }: { monsterId: string }) {
         </span>
       )}
     </span>
+  );
+}
+
+/** The arts on your belt whose element overcomes this foe's, and those its element overcomes. */
+function ElementEdge({ foe, loadout }: { foe: BaseElement; loadout: (string | null)[] }) {
+  const arts = loadout.map((id) => (id ? TECHNIQUES[id] : null)).filter((t): t is NonNullable<typeof t> => !!t?.element);
+  const strong = arts.filter((t) => elementMultiplier(t.element!, foe) > 1);
+  const weak = arts.filter((t) => elementMultiplier(t.element!, foe) < 1);
+  if (!strong.length && !weak.length) return null;
+  const names = (list: typeof arts) => list.map((t) => t.name).join(', ');
+  return (
+    <div className="text-xs detail-2">
+      {strong.length > 0 && <span className="jade">{names(strong)} overcomes it (+{Math.round((elementMultiplier(strong[0].element!, foe) - 1) * 100)}%). </span>}
+      {weak.length > 0 && <span className="warning-text">{names(weak)} {weak.length === 1 ? 'feeds' : 'feed'} it (−{Math.round((1 - elementMultiplier(weak[0].element!, foe)) * 100)}%).</span>}
+    </div>
   );
 }

@@ -26,6 +26,8 @@ import {
   type WeightedItem,
   SECRET_REALMS,
   realmBeast,
+  SEAL_DROP_CHANCE,
+  sealItemId,
 } from '../../data/secretRealms';
 import { festivalGuardianBeaten, festivalRealmFor, festivalRealmSchedule } from './festivals';
 import { OWN_REALM_ID, ownRealmDef } from './beyond';
@@ -108,10 +110,47 @@ export function enterSecretRealm(g: GameContext, realmId: string, now: number): 
   if (!def || !entryRequirements(g, def, now).every((r) => r.met)) return false;
   const sched = realmSchedule(def, now);
   s.secretRealms.entered[entryKey(def)] = sched.openingId;
+  return beginRun(g, def, sched.openingId, sched.closesAt);
+}
+
+/** The day by your own clock, for a seal's once a day. */
+function sealDay(now: number): number {
+  const day = new Date(now);
+  day.setHours(0, 0, 0, 0);
+  return Math.round(day.getTime() / 86_400_000);
+}
+
+/** What a seal's use today is recorded under, beside the realm's own openings. */
+const sealKey = (def: SecretRealmDef) => `seal:${def.id}`;
+
+/** Why you cannot open this realm with its seal now, or null. */
+export function sealBlocker(g: GameContext, def: SecretRealmDef, now: number): string | null {
+  const s = g.state;
+  if (def.festival || def.own || itemCount(s, sealItemId(def.id)) <= 0) return 'You hold no seal for it.';
+  if (s.player.realm < def.minRealm) return `Its seal opens it from ${realmTitle(def.minRealm)}.`;
+  if (s.secretRealms.entered[sealKey(def)] === sealDay(now)) return 'Its seal has opened it once today already.';
+  if (s.secretRealms.run) return 'You are inside another realm.';
+  if (s.player.hp < playerStats(s, g.mods()).maxHp * ENTRY_MIN_HP_PCT) return 'You need at least half your vitality.';
+  return null;
+}
+
+/** Open a realm with its seal: once a day, at any hour, for as long as one of its openings lasts. */
+export function enterWithSeal(g: GameContext, realmId: string, now: number): boolean {
+  const s = g.state;
+  const def = realmDef(s, realmId);
+  if (!def || sealBlocker(g, def, now)) return false;
+  s.secretRealms.entered[sealKey(def)] = sealDay(now);
+  g.log(`🔏 The seal of the ${def.name} cracks open a door that was not there.`, 'info');
+  return beginRun(g, def, -sealDay(now), now + def.openMinutes * 60_000);
+}
+
+function beginRun(g: GameContext, def: SecretRealmDef, openingId: number, closesAt: number): boolean {
+  const s = g.state;
+  const realmId = def.id;
   const run: SecretRealmRun = {
     realmId,
-    openingId: sched.openingId,
-    closesAt: sched.closesAt,
+    openingId,
+    closesAt,
     floor: 1,
     hp: s.player.hp,
     supplies: SUPPLY_USES,
@@ -547,4 +586,20 @@ export function announceRealms(g: GameContext, since: number, now: number): void
 export function checkRealmClosing(g: GameContext, now: number): void {
   const run = g.state.secretRealms.run;
   if (run && now >= run.closesAt) exitRealm(g, 'The realm closes and spits you out, clutching your bag.');
+}
+
+/**
+ * Now and then a cleared dungeon's chest holds a secret realm's seal you do not have: one whose realms
+ * you have reached, the nearer your own the likelier.
+ */
+export function rollRealmSeal(g: GameContext): void {
+  const s = g.state;
+  if (!chance(s.rng, SEAL_DROP_CHANCE)) return;
+  const realm = s.player.realm;
+  const missing = SECRET_REALMS.filter((r) => r.minRealm <= realm && itemCount(s, sealItemId(r.id)) <= 0);
+  if (!missing.length) return;
+  const away = (r: SecretRealmDef) => Math.max(0, realm - r.maxRealm);
+  const def = weightedPick(s.rng, missing, (r) => 1 / (1 + away(r)));
+  addItem(s, sealItemId(def.id), 1);
+  g.log(`🔏 Under the chest's lining lies the Seal of the ${def.name.replace(/^The /, '')}. It opens that realm once a day, whenever you choose.`, 'loot');
 }

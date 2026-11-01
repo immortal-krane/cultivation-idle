@@ -46,6 +46,7 @@ export type PageKey =
   | 'opportunities'
   | 'abode'
   | 'martial'
+  | 'daoists'
   | 'achievements'
   | 'codex'
   | 'companions'
@@ -236,6 +237,17 @@ export const UNLOCKS: Unlock[] = [
     requirement: stageText(1, 5),
     blurb: 'Rivals, the ranking stele, and every bout you are owed. Your standing among your peers lives here.',
     first: 'Look at where you stand on the stele, then challenge the name directly above you.',
+  },
+  {
+    // The real players, on a page of their own (ElOP: the online features apart from the Martial
+    // Stage, whose rivals and slabs are the game's own people). Opens with it.
+    key: 'daoists',
+    needs: ['martial'],
+    name: 'Fellow Daoists',
+    when: realmStage(1, 5),
+    requirement: stageText(1, 5),
+    blurb: 'Other players: the Heavenly Ranking and its duels, by realm, and your friends and the gifts between you.',
+    first: 'Look at the ranking for your own realms, and give your friend code to someone you play with.',
   },
   profession(
     'alchemy',

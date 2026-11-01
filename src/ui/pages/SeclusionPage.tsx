@@ -45,6 +45,8 @@ function DaoChoice({ value, onChange }: { value: DaoId | null; onChange: (id: Da
   );
 }
 import { FacingWall } from './FacingWall';
+import { Avatar } from '../ImmortalPowers';
+import { AVATAR_REALM, SHADOW_SPEED } from '../../engine/systems/immortal';
 
 export function SeclusionPage() {
   const game = useGame();
@@ -91,6 +93,9 @@ function Choose() {
           Behind a sealed door you cannot gather, forge, fight, temper or contemplate. Sect missions
           expire. The auction house opens and closes. Rivals advance. If your sect is raided you will
           read about it afterwards.
+          {s.player.realm < AVATAR_REALM
+            ? ` A shadow of you can gather outside the door, at ${Math.round(SHADOW_SPEED * 100)}% of your pace, until it opens.`
+            : ' Your avatar keeps working outside.'}
         </p>
         <p className="muted text-sm">
           Serve the full term and a term sealed for insight pays it in full. Break the seal early and
@@ -196,6 +201,11 @@ function Sealed() {
       />
 
       {!wall && <Moment />}
+      {s.player.realm < AVATAR_REALM && (
+        <div className="mb-4">
+          <Avatar />
+        </div>
+      )}
 
       <section className="panel col mb-4">
         <Bar

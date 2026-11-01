@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BOARDS, type BoardId } from '../data/heavenlyRanking';
+import { BOARDS, RANKING_TIERS, rankingTierOf, type BoardId, type RankingTierId } from '../data/heavenlyRanking';
 import { RACE_BY_ID } from '../data/races';
 import { realmStageName } from '../data/realms';
 import { challengeBlocker, entryKey, rankingRow, trustedBuild, type RankingEntry } from '../engine/systems/heavenlyRanking';
@@ -14,7 +14,7 @@ import { useGame } from './useGame';
 /**
  * The Heavenly Ranking (systems/heavenlyRanking.ts, platform/heavenlyRanking.ts): real players on
  * shared boards, for those who chose to be on them, and a duel against any of them by the build
- * they last published. On the Martial Stage beside the rivals' stele.
+ * they last published. On the Fellow Daoists page, apart from the game's own rivals.
  */
 export function HeavenlyRanking() {
   const game = useGame();
@@ -22,6 +22,9 @@ export function HeavenlyRanking() {
   const snap = useSession();
   const me = session.account;
   const [board, setBoard] = useState<BoardId>('realm');
+  // Your own realms first: you duel among them, and the top of the whole board is a world above.
+  const [tier, setTier] = useState<RankingTierId | 'all'>(rankingTierOf(s.player.realm).id);
+  const realms = tier === 'all' ? null : RANKING_TIERS.find((t) => t.id === tier)!;
   const [rows, setRows] = useState<RankingEntry[] | null>(null);
   const [place, setPlace] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -32,12 +35,13 @@ export function HeavenlyRanking() {
   const load = async () => {
     setError(null);
     try {
-      const got = await fetchBoard(board);
+      const got = await fetchBoard(board, realms);
       setRows(got);
       if (s.online.ranked && me) {
         const mine = rankingRow(game);
         const value = { realm: mine.realm * 10 + mine.stage, power: mine.power, kills: mine.kills, achievements: mine.achievements, wealth: mine.wealth }[board];
-        setPlace(await placeOn(board, value));
+        // Your place among the realms shown; none among realms that are not your own.
+        setPlace(realms && (mine.realm < realms.min || mine.realm > realms.max) ? null : await placeOn(board, value, realms));
       } else setPlace(null);
     } catch {
       setRows([]);
@@ -49,7 +53,7 @@ export function HeavenlyRanking() {
     if (snap.cloudConfigured) void load();
     // Reload when the board changes or you join or leave.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [board, s.online.ranked, snap.cloudConfigured]);
+  }, [board, tier, s.online.ranked, snap.cloudConfigured]);
 
   if (!snap.cloudConfigured) {
     return (
@@ -120,8 +124,18 @@ export function HeavenlyRanking() {
           Refresh
         </button>
       </div>
+      <div className="segmented" role="group" aria-label="Realms">
+        {RANKING_TIERS.map((t) => (
+          <button key={t.id} className={tier === t.id ? 'active' : ''} aria-pressed={tier === t.id} onClick={() => setTier(t.id)}>
+            {t.name}
+          </button>
+        ))}
+        <button className={tier === 'all' ? 'active' : ''} aria-pressed={tier === 'all'} onClick={() => setTier('all')}>
+          All
+        </button>
+      </div>
       <span className="muted text-sm">
-        {def.says}
+        {def.says} You duel only among your own realms, the {rankingTierOf(s.player.realm).name}.
         {place !== null && <span className="gold"> You stand {place}.</span>}
       </span>
       {error && <span className="warning-text text-sm">{error}</span>}

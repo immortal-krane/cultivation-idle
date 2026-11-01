@@ -10,7 +10,7 @@ import { COMMON_TREASURY, SECTS } from '../../data/sects';
 import { sectGearShelf } from '../../data/sectGear';
 import { OPPORTUNITIES } from '../../data/opportunities';
 import { FESTIVALS } from '../../data/festivals';
-import { SECRET_REALMS } from '../../data/secretRealms';
+import { SECRET_REALMS, sealItemId } from '../../data/secretRealms';
 import { marketStock, SETTLEMENTS } from '../../data/settlements';
 import { SKILL_ACTIONS, SKILLS } from '../../data/skills';
 import { WORLD_BOSSES } from '../../data/worldBosses';
@@ -136,6 +136,8 @@ function buildSources(): Record<string, ItemSource[]> {
   }
   for (const l of LOT_POOL) if (l.kind === 'item') add(l.id, { text: 'Now and then at the auction house', hint: 'At the auction house', page: 'world' });
   add(RUINED_OUTPUT, { text: 'What a ruined batch of pills leaves in the furnace', hint: 'Left by a ruined batch', page: null });
+  // A secret realm's seal (systems/secretRealm.ts, rollRealmSeal): any dungeon's chest, now and then.
+  for (const r of SECRET_REALMS) add(sealItemId(r.id), { text: 'Now and then in a cleared dungeon’s chest', hint: 'In a dungeon’s chest', page: 'combat' });
 
   // One line per place: a recipe listed twice, or two sects' identical shelves, read as one.
   for (const id of Object.keys(out)) {

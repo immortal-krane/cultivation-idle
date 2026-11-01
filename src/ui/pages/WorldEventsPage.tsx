@@ -2,10 +2,11 @@ import { useMemo, useState } from 'react';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import { RIVAL_BY_ID } from '../../data/rivals';
-import { realmBeast, SUPPLY_USES, type FloorType } from '../../data/secretRealms';
+import { realmBeast, sealItemId, SUPPLY_USES, type FloorType, type SecretRealmDef } from '../../data/secretRealms';
 import { WORLD_BOSS_ATTEMPTS_PER_DAY, WORLD_BOSS_RESPAWN_HOURS, WORLD_BOSS_TIERS } from '../../data/worldBosses';
 import { playerStats } from '../../engine/stats';
-import { currentRealm, entryRequirements, floorChoices, realmSchedule, visibleRealms } from '../../engine/systems/secretRealm';
+import { currentRealm, entryRequirements, floorChoices, realmSchedule, sealBlocker, visibleRealms } from '../../engine/systems/secretRealm';
+import { itemCount } from '../../engine/systems/inventory';
 import { festivalNow } from '../../engine/systems/festivals';
 import { FestivalsPanel } from '../FestivalsPanel';
 import { attemptsLeft, currentWorldBoss, playerShare, rewardTier } from '../../engine/systems/worldBoss';
@@ -45,7 +46,8 @@ function SecretRealms() {
     <>
       <div className="muted text-sm" style={{ marginBottom: 12 }}>
         Each realm admits you once per opening. Loot in your bag is only safe at every third floor or when you leave. Die, and the realm keeps what you
-        hadn’t secured.
+        hadn’t secured. A realm&rsquo;s seal, found now and then in a dungeon&rsquo;s chest, opens it once a day whenever you choose, even after you
+        have outgrown it.
       </div>
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(290px, 100%), 1fr))' }}>
         {visibleRealms(s, now).map((def) => {
@@ -100,6 +102,7 @@ function SecretRealms() {
               <button className="primary" disabled={!ok} onClick={() => game.enterSecretRealm(def.id)}>
                 Enter the realm
               </button>
+              <SealEntry def={def} now={now} />
             </div>
           );
         })}
@@ -279,6 +282,21 @@ function WorldBoss() {
           </div>
         ))}
       </section>
+    </div>
+  );
+}
+
+/** A realm opened with its seal (systems/secretRealm.ts): shown only once you hold the seal. */
+function SealEntry({ def, now }: { def: SecretRealmDef; now: number }) {
+  const game = useGame();
+  if (def.festival || def.own || itemCount(game.state, sealItemId(def.id)) <= 0) return null;
+  const blocked = sealBlocker(game, def, now);
+  return (
+    <div className="col" style={{ gap: 2 }}>
+      <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.enterWithSeal(def.id)}>
+        🔏 Open it with its seal
+      </button>
+      <span className="faint text-xs">{blocked ?? 'Once a day, whenever you choose.'}</span>
     </div>
   );
 }

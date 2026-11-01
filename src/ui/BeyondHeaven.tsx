@@ -516,13 +516,13 @@ function AcrossUniverses() {
       {!snap.cloudConfigured || !me ? (
         <span className="muted text-sm">
           {snap.cloudConfigured
-            ? 'Sign in with a cloud save, and make friends on the Martial Stage, to cross into their universes.'
+            ? 'Sign in with a cloud save, and make friends on the Fellow Daoists page, to cross into their universes.'
             : 'Crossing into a friend’s universe needs a cloud account, which this version of the game does not have. Play at ascendantdao.com to do it there.'}
         </span>
       ) : friends === null ? (
         <span className="muted text-sm">{error ?? 'Looking for your friends’ universes…'}</span>
       ) : friends.length === 0 ? (
-        <span className="muted text-sm">You have no friends to visit yet. Add them on the Martial Stage.</span>
+        <span className="muted text-sm">You have no friends to visit yet. Add them on the Fellow Daoists page.</span>
       ) : (
         <>
           <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>

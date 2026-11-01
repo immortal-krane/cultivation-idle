@@ -157,7 +157,7 @@ import {
   tickSect,
   type TournamentReport,
 } from './systems/sect';
-import { announceRealms, checkRealmClosing, chooseFloor, enterSecretRealm } from './systems/secretRealm';
+import { announceRealms, checkRealmClosing, chooseFloor, enterSecretRealm, enterWithSeal } from './systems/secretRealm';
 import { fightWarBattle, tickSectWar, type WarBattleResult } from './systems/sectWar';
 import { assaultWorldBoss, claimWorldBoss, tickWorldBoss, type WorldBossAssault } from './systems/worldBoss';
 import { canPerform, queueCraft, runQueue, tickSkill, unqueueCraft } from './systems/skills';
@@ -882,6 +882,13 @@ export class Game implements GameContext {
   }
 
   // Secret realms
+  /** Open a realm with its seal (systems/secretRealm.ts): once a day, whenever you choose. */
+  enterWithSeal(realmId: string): void {
+    enterWithSeal(this, realmId, Date.now());
+    this.commit();
+    this.save();
+  }
+
   enterSecretRealm(realmId: string): void {
     enterSecretRealm(this, realmId, Date.now());
     this.commit();

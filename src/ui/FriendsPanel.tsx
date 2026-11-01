@@ -11,7 +11,7 @@ import { useGame } from './useGame';
 /**
  * Friends and gifts (data/gifts.ts, platform/friends.ts): your friend code, the friends you have
  * and the ones waiting on your answer, a gift a day to each, and the gifts waiting for you. On the
- * Martial Stage beside the Heavenly Ranking.
+ * Fellow Daoists page beside the Heavenly Ranking.
  */
 export function FriendsPanel() {
   const game = useGame();

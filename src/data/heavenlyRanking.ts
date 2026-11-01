@@ -17,6 +17,24 @@ export const BOARDS: { id: BoardId; name: string; column: string; says: string }
   { id: 'wealth', name: 'Wealth', column: 'wealth', says: 'Spirit stones held.' },
 ];
 
+/**
+ * The realms the ranking is split into (ElOP: mortal, heavenly, immortal and beyond), so a cultivator
+ * duels and is ranked among their own and not among those a world above them. Each board can still
+ * be looked at whole.
+ */
+export type RankingTierId = 'mortal' | 'heavenly' | 'immortal' | 'beyond';
+
+export const RANKING_TIERS: { id: RankingTierId; name: string; min: number; max: number }[] = [
+  { id: 'mortal', name: 'Mortal', min: 0, max: 5 },
+  { id: 'heavenly', name: 'Heavenly', min: 6, max: 8 },
+  { id: 'immortal', name: 'Immortal', min: 9, max: 17 },
+  { id: 'beyond', name: 'Beyond', min: 18, max: REALMS.length - 1 },
+];
+
+export function rankingTierOf(realm: number): (typeof RANKING_TIERS)[number] {
+  return RANKING_TIERS.find((t) => realm >= t.min && realm <= t.max) ?? RANKING_TIERS[RANKING_TIERS.length - 1];
+}
+
 /** How many a board shows. */
 export const BOARD_SIZE = 50;
 /** How often a cultivator on the ranking publishes their standing while playing. */

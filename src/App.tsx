@@ -81,6 +81,7 @@ import { WorldPage } from './ui/pages/WorldPage';
 import { here as settlementHere } from './engine/systems/settlement';
 import { battlesLeft } from './engine/systems/sectWar';
 import { MartialStagePage } from './ui/pages/MartialStagePage';
+import { DaoistsPage } from './ui/pages/DaoistsPage';
 import { sceneArt } from './ui/art/gameArt';
 import { isUnlocked } from './engine/systems/tutorial';
 import { OpeningSequence, PageIntro, RevealModal } from './ui/Guidance';
@@ -93,6 +94,7 @@ export type Page =
   | { id: 'opportunities' }
   | { id: 'sect' }
   | { id: 'martial' }
+  | { id: 'daoists' }
   | { id: 'companions' }
   | { id: 'world' }
   | { id: 'abode' }
@@ -366,6 +368,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
           nav({ id: 'sect' }, <PageGlyph name="sect" />, sect ? 'Sect' : 'Sects', wants.sect ? DOT : undefined),
           nav({ id: 'ownSect' }, <PageGlyph name="ownSect" />, 'My Sect', wants.ownSect ? DOT : undefined),
           nav({ id: 'martial' }, <PageGlyph name="martial" />, 'Martial Stage', wants.martial ? DOT : undefined),
+          nav({ id: 'daoists' }, <PageGlyph name="daoists" />, 'Fellow Daoists'),
           nav({ id: 'companions' }, <PageGlyph name="companions" />, 'Dao Companion', undefined, isDualCultivating(s)),
           nav({ id: 'lineage' }, <PageGlyph name="lineage" />, 'Master & Disciples', wants.lineage ? DOT : undefined),
           nav({ id: 'clan' }, <PageGlyph name="clan" />, 'Clan'),
@@ -464,6 +467,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         {page.id === 'opportunities' && <OpportunitiesPage />}
         {page.id === 'sect' && <SectPage />}
         {page.id === 'martial' && <MartialStagePage />}
+        {page.id === 'daoists' && <DaoistsPage />}
         {page.id === 'companions' && <CompanionsPage />}
         {page.id === 'world' && <WorldPage onGo={(to) => setPage({ id: to })} />}
         {page.id === 'abode' && <AbodePage />}

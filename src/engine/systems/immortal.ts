@@ -1,4 +1,5 @@
 import { CAVE_HEAVEN_DENSITY, CAVE_HEAVEN_LEVELS } from '../../data/abode';
+import { inSeclusion } from './seclusion';
 import { DAOS, daoInsightBar, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
 import { RIVAL_BY_ID, RIVALS } from '../../data/rivals';
 import type { Modifier } from '../../data/types';
@@ -146,10 +147,28 @@ export function enterRift(ctx: GameContext, now: number): { beaten: number; item
 
 export const AVATAR_REALM = 7;
 export const AVATAR_SPEED = 0.5;
+/**
+ * Before Body Integration, a shadow of you (ElOP's ask): sealed in seclusion, a cultivator can leave a
+ * thinner self outside the door to gather, at half an avatar's pace, and only while the door is shut.
+ */
+export const SHADOW_SPEED = 0.25;
+
+/** How fast your second self works now: an avatar's pace, a shadow's while sealed in, or not at all. */
+export function avatarSpeed(state: GameState): number {
+  if (state.player.realm >= AVATAR_REALM) return AVATAR_SPEED;
+  return inSeclusion(state) ? SHADOW_SPEED : 0;
+}
+
+/** A shadow rather than a true avatar: before Body Integration. */
+export function isShadow(state: GameState): boolean {
+  return state.player.realm < AVATAR_REALM;
+}
 
 /** Why your avatar cannot take up this work, or null. */
 export function avatarBlocker(state: GameState, actionId: string): string | null {
-  if (state.player.realm < AVATAR_REALM) return `An avatar comes at ${REALMS[AVATAR_REALM].name}.`;
+  if (state.player.realm < AVATAR_REALM && !inSeclusion(state)) {
+    return `An avatar comes at ${REALMS[AVATAR_REALM].name}. Before then a shadow of you can gather, but only while you are sealed in seclusion.`;
+  }
   const def = SKILL_ACTIONS[actionId];
   if (!def || SKILLS[def.skill].kind !== 'gathering' || def.inputs.length) return 'Your avatar only gathers.';
   const check = canPerform(state, def);
@@ -169,10 +188,11 @@ export function setAvatar(ctx: GameContext, actionId: string | null): boolean {
 export function tickAvatar(g: GameContext, dt: number): void {
   const s = g.state;
   const a = s.immortal.avatar;
-  if (!a.actionId || s.player.realm < AVATAR_REALM) return;
+  const speed = avatarSpeed(s);
+  if (!a.actionId || speed <= 0) return;
   const def = SKILL_ACTIONS[a.actionId];
   if (!def || !canPerform(s, def).ok) return;
-  a.progressSec += dt * AVATAR_SPEED;
+  a.progressSec += dt * speed;
   const interval = effectiveInterval(g, def);
   while (a.progressSec >= interval) {
     a.progressSec -= interval;

@@ -270,3 +270,12 @@ export const TRAP_DAMAGE = 0.25;
 export const SPRING_HEAL = 0.4;
 export const RIVAL_LOSS_DAMAGE = 0.3;
 export const EXPULSION_INJURY_SEC = 1200;
+
+/**
+ * A realm's seal (mrityunjay's ask): with it you open that realm once a day whenever you like, and
+ * even after you have outgrown it, so a realm missed while you climbed is not lost for good. Found
+ * now and then in a dungeon's chest, one realm's seal at a time, and never taken from you.
+ */
+export const sealItemId = (realmId: string) => `seal_${realmId}`;
+/** The chance a cleared dungeon's chest holds a seal you do not have yet. */
+export const SEAL_DROP_CHANCE = 0.015;
