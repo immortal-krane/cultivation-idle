@@ -31,15 +31,11 @@
     },
     {
       "name": "game-built",
-      "runtimeExecutable": "npx",
+      "runtimeExecutable": "node",
       "runtimeArgs": [
-        "vite",
-        "preview",
-        "--outDir",
-        "dist-a11y",
-        "--port",
+        "scripts/e2e-serve.mjs",
         "4173",
-        "--strictPort"
+        "npx vite preview --outDir dist-a11y --port 4173 --strictPort"
       ],
       "port": 4173
     }

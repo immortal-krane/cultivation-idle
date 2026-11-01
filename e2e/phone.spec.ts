@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { openWorld, walk, where, WCAG } from './walking';
+import { openWorld, untilWalked, walk, walkFor, where, WCAG } from './walking';
 
 // The 3D scene draws in software here (see e2e/walk.spec.ts): two minutes a test.
 test.describe.configure({ timeout: 120_000 });
@@ -21,15 +21,17 @@ test.describe('walking on a phone', () => {
     const box = (await stick.boundingBox())!;
     const cx = box.x + box.width / 2;
     const cy = box.y + box.height / 2;
-    // Pushed up, which is forward: away from the camera, up the street.
-    await page.mouse.move(cx, cy);
-    await page.mouse.down();
-    await page.mouse.move(cx, cy - 40, { steps: 4 });
-    await expect.poll(async () => Math.hypot((await where(page))!.x - start.x, (await where(page))!.z - start.z), { timeout: 10_000 }).toBeGreaterThan(2);
+    // Pushed up, which is forward: away from the camera, up the street. Judged by the walk's own
+    // time, not the wall's (untilWalked, walking.ts).
+    await untilWalked(page, async () => {
+      await page.mouse.move(cx, cy);
+      await page.mouse.down();
+      await page.mouse.move(cx, cy - 40, { steps: 4 });
+    }, (m) => Math.hypot(m.x - start.x, m.z - start.z) > 2, 'the stick did not walk the figure');
     await page.mouse.up();
     // Let go: it stops.
     const stopped = (await where(page))!;
-    await page.waitForTimeout(600);
+    await walkFor(page, 0.6);
     const after = (await where(page))!;
     expect(Math.hypot(after.x - stopped.x, after.z - stopped.z)).toBeLessThan(1.5);
   });

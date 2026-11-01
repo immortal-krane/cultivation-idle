@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { MONSTERS } from '../src/data/combat';
-import { openWorld, walk, WCAG } from './walking';
+import { openWorld, untilWalked, walk, WCAG } from './walking';
 
 // The 3D scene draws in software here (see e2e/walk.spec.ts): two minutes a test.
 test.describe.configure({ timeout: 120_000 });
@@ -86,11 +86,10 @@ test.describe('hunting by hand', () => {
     }, open);
     await stage.focus();
     const before = await page.evaluate(() => (window as unknown as { __walker: { mover: { x: number; z: number } } }).__walker.mover);
-    await page.keyboard.press('KeyL');
+    // Judged by the walk's own time, not the wall's (untilWalked, walking.ts): a roll is counted down
+    // by the time its frames give it, and a second and a half on the wall clock could draw none.
+    await untilWalked(page, () => page.keyboard.press('KeyL'), (m) => Math.hypot(m.x - before.x, m.z - before.z) > 2, 'L did not roll the figure away');
     expect((await move())?.kind).toBe('dodge');
-    await page.waitForTimeout(1500);
-    const after = await page.evaluate(() => (window as unknown as { __walker: { mover: { x: number; z: number } } }).__walker.mover);
-    expect(Math.hypot(after.x - before.x, after.z - before.z)).toBeGreaterThan(2);
     // An art from the belt, at a beast in reach: it lands, and the art waits before it can go again.
     const [foe] = await foes(page);
     await standBeside(page, foe.uid);

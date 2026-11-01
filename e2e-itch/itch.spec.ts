@@ -1,5 +1,6 @@
 import { readStory } from '../e2e/story';
 import { expect, test, type ConsoleMessage, type FrameLocator, type Page } from '@playwright/test';
+import { ITCH_PORT } from '../scripts/e2e-port.mjs';
 
 // The itch build, served the way itch actually serves it: from a numbered subdirectory, inside an
 // iframe on someone else's page. Three separate things break under exactly those conditions and
@@ -99,7 +100,7 @@ test.describe('the itch build, nested and framed', () => {
     const escaped: string[] = [];
     page.on('request', (r) => {
       const url = new URL(r.url());
-      if (url.origin !== 'http://127.0.0.1:4175') return;
+      if (url.origin !== `http://127.0.0.1:${ITCH_PORT}`) return;
       if (url.pathname === '/' || url.pathname.startsWith('/html-classic/2847361/')) return;
       escaped.push(url.pathname);
     });

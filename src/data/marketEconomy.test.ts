@@ -11,12 +11,15 @@ import { SKILL_ACTIONS } from './skills';
 // These are the bounds. They are checked against every recipe in the game and every shelf in it, so
 // adding either later cannot quietly open a hole.
 
-/** The cheapest any market in the world will sell this, or null if none of them stock it. */
-function bestPrice(itemId: string): number | null {
-  let best: number | null = null;
+/** The cheapest any market in the world sells each item for. Shelves are built once: building them
+ *  per recipe input walked every item in the game a few thousand times over. */
+function bestPrices(): Map<string, number> {
+  const best = new Map<string, number>();
   for (const s of SETTLEMENTS) {
-    const e = marketStock(s).find((x) => x.itemId === itemId);
-    if (e && (best === null || e.price < best)) best = e.price;
+    for (const e of marketStock(s)) {
+      const seen = best.get(e.itemId);
+      if (seen === undefined || e.price < seen) best.set(e.itemId, e.price);
+    }
   }
   return best;
 }
@@ -31,13 +34,14 @@ interface Margin {
 /** Every recipe whose inputs can be bought outright, and what it earns per second of work. */
 function buyableMargins(): Margin[] {
   const out: Margin[] = [];
+  const prices = bestPrices();
   for (const a of Object.values(SKILL_ACTIONS)) {
     if (!a.inputs.length || !a.outputs.length) continue;
     let cost = 0;
     let buyable = true;
     for (const input of a.inputs) {
-      const price = bestPrice(input.itemId);
-      if (price === null) {
+      const price = prices.get(input.itemId);
+      if (price === undefined) {
         buyable = false;
         break;
       }

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { ITCH_PORT } from '../scripts/e2e-port.mjs';
 
 // itch runs the game in a sandboxed iframe. A sandbox WITHOUT `allow-same-origin` gives the
 // document an opaque origin, at which point every request it makes — including ones to its own
@@ -18,7 +19,7 @@ test('the bundle loads and paints even from an opaque origin', async ({ page }) 
 
   await page.setContent(
     `<iframe id="f" sandbox="${OPAQUE}" style="width:1280px;height:800px;border:0"
-       src="http://127.0.0.1:4175/html-classic/2847361/index.html"></iframe>`,
+       src="http://127.0.0.1:${ITCH_PORT}/html-classic/2847361/index.html"></iframe>`,
     { waitUntil: 'load' },
   );
   await page.waitForTimeout(3500);

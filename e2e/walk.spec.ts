@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { openWorld, standAt, standBy, standOn, walk, where, WCAG, type Mover } from './walking';
+import { holdUntil, openWorld, standAt, standBy, standOn, untilWalked, walk, walkFor, where, WCAG, type Mover } from './walking';
 
 // Walking a region in third person (docs/SPEC.md (M19), M19.1): the scene opens from the World page,
 // the keyboard walks the figure over the land, and Escape brings you back to the map.
@@ -25,6 +25,9 @@ test.describe('walking the world', () => {
   });
 
   test('draws the region, and the keys walk the figure over the land', async ({ page }) => {
+    // Its walks wait on the frames, however slowly they come (holdUntil, walking.ts): under the
+    // full suite's load a frame or two in fifteen seconds has happened, so four minutes.
+    test.setTimeout(240_000);
     await openWorld(page);
     const scene = await walk(page);
     await expect(scene.locator('canvas')).toBeVisible();
@@ -32,23 +35,17 @@ test.describe('walking the world', () => {
     await expect(page.locator('.walk-stage')).toBeFocused();
     // Out on the open ground where you arrive first (in the town, a gate's pillar could stop a
     // strafe, and did, one run in three): Shift and D run the figure to the camera's right.
-    // Each key is held until the figure has moved, not for a fixed time: with many 3D scenes
-    // drawing at once in software the frames come slowly, and how far a second takes you is the
-    // unit tests' business (src/world3d); this checks that the keys reach the scene.
+    // Each key is held until the figure has moved, judged by the walk's own time, not the wall's:
+    // with many 3D scenes drawing at once in software the frames come slowly, and how far a second
+    // takes you is the unit tests' business (src/world3d); this checks that the keys reach the scene.
     const start = (await where(page))!;
-    await page.keyboard.down('Shift');
-    await page.keyboard.down('KeyD');
-    await expect.poll(async () => (await where(page))!.x - start.x, { message: 'D did not walk the figure right', timeout: 15_000 }).toBeGreaterThan(4);
-    await page.keyboard.up('KeyD');
-    await page.keyboard.up('Shift');
+    await holdUntil(page, ['Shift', 'KeyD'], (m) => m.x - start.x > 4, 'D did not walk the figure right');
     const strafed = (await where(page))!;
     // Then W walks it forward: the camera starts behind it looking along -z, up the street.
-    await page.keyboard.down('KeyW');
-    await expect.poll(async () => strafed.z - (await where(page))!.z, { message: 'W did not walk the figure forward', timeout: 15_000 }).toBeGreaterThan(3);
-    await page.keyboard.up('KeyW');
-    // As long as the walks above: at three or four frames a second the last stride may still be
-    // settling when the key comes up, and the first sample can land mid-step.
-    await expect.poll(async () => (await where(page))!.grounded, { message: 'the figure is not on the ground', timeout: 15_000 }).toBe(true);
+    await holdUntil(page, ['KeyW'], (m) => strafed.z - m.z > 3, 'W did not walk the figure forward');
+    // The last stride may still be settling when the key comes up, and the first sample can land
+    // mid-step: on the ground within a little of the walk's time.
+    await holdUntil(page, [], (m) => m.grounded, 'the figure is not on the ground');
   });
 
   test('is a dialog: read out properly, and Escape goes back to the map', async ({ page }) => {
@@ -88,11 +85,11 @@ test.describe('walking the world', () => {
       return house.x + house.w / 2 - 0.3;
     });
     await page.locator('.walk-stage').focus();
-    await page.keyboard.down('KeyW');
     // Up to the house's front wall, less the figure's width...
-    await expect.poll(async () => (await where(page))!.x, { message: 'did not walk west to the house', timeout: 15_000 }).toBeLessThan(front + 0.9);
-    // ...and on pushing into it for a good while longer, no further.
-    await page.waitForTimeout(2000);
+    await untilWalked(page, () => page.keyboard.down('KeyW'), (m) => m.x < front + 0.9, 'did not walk west to the house');
+    // ...and on pushing into it for a good while longer, no further: two seconds of the walk's own
+    // time, since two on the wall clock could pass with no frame drawn and nothing pushed at all.
+    await walkFor(page, 2);
     await page.keyboard.up('KeyW');
     expect((await where(page))!.x, 'walked into the house').toBeGreaterThan(front - 0.1);
   });
@@ -221,7 +218,8 @@ test.describe('walking the world', () => {
     // Who is about changes only while they are out of sight, on a frame drawn here: at two or three
     // frames a second, half a second sometimes drew none before the figure was moved to the market,
     // and the townsfolk who had gone home for the evening by the time the walk loaded stayed gone.
-    await page.waitForTimeout(3000);
+    // So a second of the walk's own time, which is four frames at the least, however slowly they come.
+    await walkFor(page, 1);
     // A townsperson standing about, walked up to from the side away from the nearest door. From
     // their market side, on some days a passer-by on their lane was nearer than they were, and at a
     // door the game rightly offers the door before someone only passing.

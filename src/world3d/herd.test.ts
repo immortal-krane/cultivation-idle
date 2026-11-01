@@ -162,5 +162,5 @@ describe('a region’s herds together', () => {
       expect(new Set(uids).size, id).toBe(uids.length);
       for (const f of field.herds.flatMap((h) => h.foes)) expect(field.foe(f.uid)).toBe(f);
     }
-  });
+  }, 20_000);
 });

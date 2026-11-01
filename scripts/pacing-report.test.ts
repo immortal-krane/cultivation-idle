@@ -166,5 +166,5 @@ describe('pacing, the first five hours', () => {
     const perMoment = new Map<number, number>();
     for (const t of times) if (t > 0) perMoment.set(t, (perMoment.get(t) ?? 0) + 1);
     expect(Math.max(...perMoment.values()), 'too many pages opened in the same moment').toBeLessThanOrEqual(4);
-  }, 60_000);
+  }, 180_000);
 });

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openWorld, walk } from './walking';
+import { openWorld, seenWithin, walk, walkFor } from './walking';
 
 // The 3D scene draws in software here (see e2e/walk.spec.ts): two minutes a test.
 test.describe.configure({ timeout: 120_000 });
@@ -24,7 +24,8 @@ test.describe('the look of a walk', () => {
         const w = (window as unknown as { __walker: { site: { fall: { bearing: number } | null }; orbit: object } }).__walker;
         if (w.site.fall) w.orbit = { ...w.orbit, yaw: w.site.fall.bearing };
       });
-      await page.waitForTimeout(1500);
+      // A second and a half of the walk's own time (walking.ts): on the wall clock it could draw none.
+      await walkFor(page, 1.5);
       // The hour and the weather, in words.
       await expect(scene.locator('.walk-hour')).toHaveText(/^[A-Z][a-z]+ · [A-Z][a-z]+ · .{3,}$/);
       expect(errors, 'errors while drawing').toEqual([]);
@@ -64,14 +65,15 @@ test('a tree between the camera and the figure dissolves, and comes back', async
       }
       return -1;
     }, at);
-  // Frames are slow in a full run on a busy machine: room for a few of them.
-  await expect.poll(hidden, { timeout: 20_000 }).toBe(1);
+  // Frames are slow in a full run on a busy machine: room for a good many of them, by the walk's own
+  // time rather than the wall's (walking.ts), since twenty seconds on the wall clock could draw two.
+  await seenWithin(page, hidden, (h) => h === 1, 'the tree between did not dissolve');
   // Walk away from it, and it is back.
   await page.evaluate(() => {
     const w = window as unknown as Win;
     const m = w.__walker.mover as { x: number; z: number };
     w.__walker.mover = { ...m, x: m.x + 30, y: w.__walker.ground.height(m.x + 30, m.z) };
   });
-  await expect.poll(hidden, { timeout: 20_000 }).toBe(0);
+  await seenWithin(page, hidden, (h) => h === 0, 'the tree did not come back');
 });
 

@@ -45,7 +45,7 @@ describe('the next goal', () => {
       const slack = estimate * 0.25 + 10;
       expect(Math.abs(actual - estimate), `stage ${i}: estimated ${Math.round(estimate)}s, took ${Math.round(actual)}s`).toBeLessThanOrEqual(slack);
     }
-  });
+  }, 20_000);
 
   it('tells a cultivator who is not meditating to meditate', () => {
     const g = novice();

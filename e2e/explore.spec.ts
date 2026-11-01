@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { openWorld, standOn, walk, wilds, WCAG } from './walking';
+import { openWorld, standOn, walk, walkFor, wilds, WCAG } from './walking';
 
 // Exploring a region (docs/SPEC.md (M19), M19.5): gathering by hand, landmarks found by walking onto
 // them, secrets searched out, the region's map, and a waystone that sets you on the road. What each
@@ -41,7 +41,8 @@ test.describe('exploring a region', () => {
     await expect(card).toHaveCount(0);
     // Once: standing there again finds nothing new.
     await standOn(page, pine.x + pine.r - 2, pine.z + 1);
-    await page.waitForTimeout(300);
+    // Frames enough to have found it, if it were to be found (walkFor, walking.ts).
+    await walkFor(page, 0.5);
     await expect(card).toHaveCount(0);
   });
 

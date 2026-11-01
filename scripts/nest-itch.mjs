@@ -6,6 +6,7 @@
 // conditions: the nesting and the frame.
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { ITCH_PORT } from './e2e-port.mjs';
 import { readZip } from './zip.mjs';
 
 const ROOT = 'dist-itch-nest';
@@ -48,7 +49,7 @@ const SANDBOX = [
   'allow-presentation',
 ].join(' ');
 
-const GAME_ORIGIN = process.env.ITCH_GAME_ORIGIN ?? 'http://127.0.0.1:4175';
+const GAME_ORIGIN = process.env.ITCH_GAME_ORIGIN ?? `http://127.0.0.1:${ITCH_PORT}`;
 
 writeFileSync(
   join(ROOT, 'index.html'),

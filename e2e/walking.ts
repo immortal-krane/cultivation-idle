@@ -44,6 +44,77 @@ export async function openWorld(page: Page, regionId = 'azureFoothills') {
 
 export const where = (page: Page) => page.evaluate(() => (window as unknown as { __walk?: Mover }).__walk ?? null);
 
+/**
+ * The walking tests wait by the walk's own time, not the wall's.
+ *
+ * The figure moves by each frame's time, but a frame counts for a quarter second at most
+ * (walker.ts, tick), so when the machine is starved and the frames come seconds apart, the figure
+ * covers a quarter second's ground a frame however long the wait. Fifteen seconds on the wall clock
+ * went by under the full suite's load with a frame or two drawn, and the figure 2.6 of the 4 metres
+ * along; and a wait of a second or two for "a few frames" could pass with none drawn at all. So the
+ * page adds up the time its frames give the walker, the same way, from nothing at each call.
+ */
+async function countWalkTime(page: Page) {
+  await page.evaluate(() => {
+    const w = window as unknown as { __walked: number; __walkedLoop?: number };
+    w.__walked = 0;
+    if (w.__walkedLoop) return;
+    let last = performance.now();
+    const count = (now: number) => {
+      w.__walked += Math.min(0.25, (now - last) / 1000);
+      last = now;
+      w.__walkedLoop = requestAnimationFrame(count);
+    };
+    w.__walkedLoop = requestAnimationFrame(count);
+  });
+}
+
+/** Polls `read` until `ok`, failing if it is not so after `walkSec` of the walk's time (counted from countWalkTime). */
+async function pollWalkTime<T>(page: Page, read: () => Promise<T>, ok: (v: T) => boolean, message: string, walkSec: number, show: (v: T) => string) {
+  let seen = { v: undefined as T, walked: 0 };
+  // No timeout of its own: on a starved machine the test's own limit is the only one.
+  await expect.poll(async () => {
+    const v = await read();
+    seen = { v, walked: await page.evaluate(() => (window as unknown as { __walked: number }).__walked) };
+    return ok(v) || seen.walked > walkSec;
+  }, { message: `${message} (the walk drew too few frames to tell)`, timeout: 0 }).toBe(true);
+  expect(ok(seen.v), `${message}, in ${seen.walked.toFixed(1)}s of walking (${show(seen.v)})`).toBe(true);
+}
+
+/**
+ * Does `start` (a key held, a stick pushed, a roll begun) and waits until the figure is where `ok`
+ * wants it, failing if it is not there after `walkSec` of the walk's own time: a control that never
+ * reaches the scene still fails, after a few seconds of walking, and a slow machine only waits longer.
+ */
+export async function untilWalked(page: Page, start: () => Promise<unknown>, ok: (m: Mover) => boolean, message: string, walkSec = 5) {
+  await countWalkTime(page);
+  await start();
+  // The walker's own mover, not `where`: that is published a frame later, and after a test has stood
+  // the figure somewhere (standOn) it can still say where it was before.
+  const mover = () => page.evaluate(() => (window as unknown as { __walker: { mover: Mover } }).__walker.mover);
+  await pollWalkTime(page, mover, ok, message, walkSec, (m) => `it stood at x ${m.x.toFixed(1)}, z ${m.z.toFixed(1)}`);
+}
+
+/** Waits until what `read` finds is as `ok` wants, failing if it is not after `walkSec` of the walk's own time. */
+export async function seenWithin<T>(page: Page, read: () => Promise<T>, ok: (v: T) => boolean, message: string, walkSec = 5) {
+  await countWalkTime(page);
+  await pollWalkTime(page, read, ok, message, walkSec, (v) => `it was ${JSON.stringify(v)}`);
+}
+
+/** Holds `keys` down until the figure is where `ok` wants it (untilWalked), then lets them go. */
+export async function holdUntil(page: Page, keys: string[], ok: (m: Mover) => boolean, message: string, walkSec = 5) {
+  await untilWalked(page, async () => {
+    for (const k of keys) await page.keyboard.down(k);
+  }, ok, message, walkSec);
+  for (const k of [...keys].reverse()) await page.keyboard.up(k);
+}
+
+/** Lets `walkSec` of the walk's own time go by: frames enough for that, however slowly they come. */
+export async function walkFor(page: Page, walkSec: number) {
+  await countWalkTime(page);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __walked: number }).__walked), { timeout: 0 }).toBeGreaterThan(walkSec);
+}
+
 /** Puts the figure a step from somebody (as if walked there), and lets them turn to face it. */
 export async function standBy(page: Page, id: string) {
   await page.evaluate((who) => {

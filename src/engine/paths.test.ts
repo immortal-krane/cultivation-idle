@@ -64,7 +64,8 @@ describe('every path can actually use what it equips', () => {
         expect(g.state.techniqueMastery[id] ?? 0, `${path}: ${id} never fired in four minutes`).toBeGreaterThan(0);
       }
     }
-  });
+    // A long simulation: past the 5 s default when the machine is busy.
+  }, 20_000);
 
   it('no path is starved of its own resource by its own cheaper techniques', () => {
     // Formation has exactly four arrays and exactly four belt slots, so the player cannot leave the

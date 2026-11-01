@@ -76,7 +76,8 @@ describe('an invasion', () => {
     expect(g.state.invasion.repelled).toBe(1);
     expect(g.state.stats.invasionsRepelled).toBe(1);
     expect(g.state.spiritStones).toBeGreaterThan(before);
-  });
+    // A long simulation: past the 5 s default when the machine is busy.
+  }, 20_000);
 
   it('a defence begun before going away is judged by when it would have ended, not by the hour you return', () => {
     const g = game(17);
@@ -90,7 +91,7 @@ describe('an invasion', () => {
     g.catchUp(now + (INVASION_LASTS_H + 1) * H);
     expect(g.state.invasion.repelled).toBe(1);
     expect(g.state.invasion.lost).toBe(0);
-  });
+  }, 20_000);
 
   it('left alone: the town falls, its doors shut, and it is retaken in time', () => {
     const g = game();

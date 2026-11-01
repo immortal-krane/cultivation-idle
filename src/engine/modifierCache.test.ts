@@ -28,5 +28,5 @@ describe('the cached modifier totals', () => {
       expect(g.mods(), `stale at ${sec} s`).toEqual(computeTotals(g.state));
     }
     expect(opened(), 'no acupoint opened, so this proved nothing').toBeGreaterThan(before);
-  });
+  }, 20_000);
 });

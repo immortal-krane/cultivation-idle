@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GameState } from '../engine/state';
 
 // The session against a pretend account: a phone and a desktop playing one character, and the
@@ -40,6 +40,13 @@ const on = (type: string, fn: () => void) => listeners.set(type, [...(listeners.
 const heard = new WeakMap<object, Map<string, (() => void)[]>>();
 const fire = (s: object, type: string) => (heard.get(s)!.get(type) ?? []).forEach((fn) => fn());
 const doc = { visibilityState: 'visible', addEventListener: on };
+
+// The session pulls in the whole engine, and the first import of it transforms every file, which
+// alone took 20 seconds of the first test's clock. Paid here instead, each device() after it only
+// re-runs modules that are already transformed.
+beforeAll(async () => {
+  await import('./session');
+}, 120_000);
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -144,7 +151,7 @@ describe('one character, two devices', () => {
     expect(phone.getSnapshot().status).toBe('ready');
     expect(phone.getSnapshot().game!.state.playSec).toBeGreaterThanOrEqual(before + 3600);
     expect(account.get(0)!.stamp).toBe(deskVersion);
-  });
+  }, 20_000);
 
   it('a phone that was played as well asks, and the account keeps the desktop’s play until the player chooses', async () => {
     const phoneStore = await newCharacter();
@@ -165,7 +172,7 @@ describe('one character, two devices', () => {
     await settle();
     expect(phone.getSnapshot().status).toBe('conflict');
     expect(account.get(0)!.stamp).toBe(deskVersion);
-  });
+  }, 20_000);
 
   it('one device on its own syncs as before', async () => {
     const own = await newCharacter();

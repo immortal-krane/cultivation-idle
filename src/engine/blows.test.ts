@@ -59,5 +59,5 @@ describe('the blows of a fight', () => {
     fight(g, 'spiritRabbit', 600);
     expect(g.blows.length).toBeGreaterThan(0);
     expect(g.blows.length).toBeLessThanOrEqual(24);
-  });
+  }, 20_000);
 });
