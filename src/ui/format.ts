@@ -90,6 +90,8 @@ const MODIFIER_LABELS: Record<string, [string, 'pct' | 'flat']> = {
   temperingPct: ['Tempering speed', 'pct'],
   craftQualityFlat: ['Craft quality', 'flat'],
   lifespanFlat: ['Years of lifespan', 'flat'],
+  lifespanPct: ['Lifespan', 'pct'],
+  skillSpeedMorePct: ['Skill speed, on top of every other bonus', 'pct'],
   physiquePct: ['Physique', 'pct'],
   qiShieldPct: ['Qi shield', 'pct'],
   soulDefensePct: ['Soul defense', 'pct'],

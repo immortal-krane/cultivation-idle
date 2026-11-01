@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 87;
+export const SAVE_VERSION = 88;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -604,6 +604,11 @@ export interface PlayerState {
   activePath: PathId;
   /** World time at which this life began (age counts from here). */
   bornWorldSec: number;
+  /**
+   * Real seconds this life has lasted, online or away. Its age counts burned years too; this does
+   * not, so Wisdom of Age (data/legacy.ts) grows with the life truly lived.
+   */
+  livedSec: number;
   /** Years added by longevity pills this life. */
   lifespanBonus: number;
   /** Longevity pills eaten, by base item id. */
@@ -1481,6 +1486,7 @@ export function createInitialState(seed: number, now: number): GameState {
       },
       activePath: 'jian',
       bornWorldSec: 0,
+      livedSec: 0,
       lifespanBonus: 0,
       longevityPills: {},
       lifespanWarning: 0,

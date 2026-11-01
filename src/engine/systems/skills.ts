@@ -32,7 +32,9 @@ export function comprehension(state: GameState, def: SkillActionDef): number {
 
 export function effectiveInterval(g: GameContext, def: SkillActionDef): number {
   const c = comprehension(g.state, def);
-  return (def.intervalSec * (1 - c * 0.002) * craftTimeMult(g.state, def)) / (1 + (g.mods().skillSpeedPct + professionLevelBonus(g.state, def.skill).speedPct) / 100);
+  // Hands of a Hundred Years (data/lifespan.ts) multiplies on its own, as Life Fire does for qi.
+  const more = 1 + Math.max(0, g.mods().skillSpeedMorePct) / 100;
+  return (def.intervalSec * (1 - c * 0.002) * craftTimeMult(g.state, def)) / (1 + (g.mods().skillSpeedPct + professionLevelBonus(g.state, def.skill).speedPct) / 100) / more;
 }
 
 /** Chance to double gathering output / preserve artisan inputs. */

@@ -6,7 +6,10 @@ import { createInitialState, SAVE_VERSION, type GameState } from './state';
 import { playerStats } from './stats';
 import { gainSkillXp } from './systems/skills';
 import { daoCatchUp, skillCatchUp } from './systems/memory';
-import { rebirthState } from './systems/legacy';
+import { effectiveLifespan, rebirthState, wisdomOfAge } from './systems/legacy';
+import { LIFE_BURN_BY_ID } from '../data/lifespan';
+import { effectiveInterval } from './systems/skills';
+import { SKILL_ACTIONS } from '../data/skills';
 
 // mrityunjay's report (2026-11-01): every bonus added into one pile, so a late +15% was worth 2%
 // and a past life's perks almost nothing; crit past 100% was thrown away; and Muscle Memory's share
@@ -129,5 +132,67 @@ describe('Muscle Memory and Dao Memory', () => {
     const state = upgradeRaw(raw);
     expect(state.version).toBe(SAVE_VERSION);
     expect(state.legacy.remembered).toEqual({ skills: {}, daos: {} });
+  });
+});
+
+// mrityunjay again (2026-11-01): lifespan grew with every realm, and Long Life's and Ageless's years
+// stopped meaning anything. Years now do something.
+describe('a long life', () => {
+  it('grows wiser with the real days it lasts, a point a rank every five days, to a ceiling', () => {
+    const g = game();
+    const s = g.state;
+    s.legacy.perks.longLife = 2;
+    s.player.livedSec = 20 * 86_400;
+    g.invalidate();
+    expect(wisdomOfAge(s).pct).toBeCloseTo(8);
+    const { layers } = layersOf(g.mods(), 'skillXpPct');
+    expect(layers.find((l) => l.layer === 'pastLives')?.pct).toBeCloseTo(8);
+    s.player.livedSec = 400 * 86_400;
+    expect(wisdomOfAge(s).pct).toBeCloseTo(30);
+    s.legacy.perks.ageless = 1;
+    expect(wisdomOfAge(s).pct).toBeCloseTo(50);
+  });
+
+  it('is not made wiser by burning years, which age the body and not the mind', () => {
+    const g = game();
+    const s = g.state;
+    s.legacy.perks.longLife = 1;
+    const before = s.player.livedSec;
+    s.player.bornWorldSec -= 100 * 365 * 86_400;
+    g.step(1);
+    expect(s.player.livedSec - before).toBeLessThan(5);
+  });
+
+  it('lasts a quarter longer with Ageless, at every realm', () => {
+    const g = game();
+    const base = effectiveLifespan(g.state, g.mods());
+    g.state.legacy.perks.ageless = 1;
+    g.invalidate();
+    expect(effectiveLifespan(g.state, g.mods())).toBeCloseTo(base * 1.25);
+  });
+
+  it('can be burned for an hour of work at twice the pace, whatever else speeds it', () => {
+    const g = game();
+    const s = g.state;
+    const def = Object.values(SKILL_ACTIONS).find((a) => a.skill === 'mining')!;
+    buff(s, 'cultivationPct', 0);
+    const plain = effectiveInterval(g, def);
+    const burn = LIFE_BURN_BY_ID.burnCraft;
+    s.buffs.push({ id: 'burnCraft', name: burn.buff.name, kind: 'state', modifiers: burn.buff.modifiers, remainingSec: burn.buff.durationSec });
+    g.invalidate();
+    expect(effectiveInterval(g, def)).toBeCloseTo(plain / 2);
+  });
+});
+
+describe('a save from before days lived were counted', () => {
+  it('takes them from the time since birth, at most what has passed online and away', () => {
+    const raw = JSON.parse(JSON.stringify(createInitialState(1, 0)));
+    delete raw.player.livedSec;
+    raw.version = 87;
+    raw.time.worldSec = 50 * 86_400;
+    raw.time.onlineSec = 10 * 86_400;
+    raw.time.offlineSec = 20 * 86_400;
+    raw.player.bornWorldSec = 5 * 86_400;
+    expect(upgradeRaw(raw).player.livedSec).toBe(30 * 86_400);
   });
 });

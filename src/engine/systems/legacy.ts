@@ -9,6 +9,9 @@ import {
   REALM_IMPRINTS,
   TREE_BY_PERK,
   VOLUNTARY_REALM_REQ,
+  WISDOM_CAP,
+  WISDOM_CAP_AGELESS,
+  WISDOM_DAYS_PER_PCT,
 } from '../../data/legacy';
 import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmStageName, realmTitle, SOUL_STRENGTHS } from '../../data/realms';
 import { ETERNAL_VOW_AFFINITY, ETERNAL_VOW_LEVEL } from '../../data/companions';
@@ -25,7 +28,21 @@ export function perkRank(state: GameState, id: string): number {
 }
 
 export function effectiveLifespan(state: GameState, mods: ModifierTotals): number {
-  return REALMS[state.player.realm].lifespan + state.player.lifespanBonus + mods.lifespanFlat;
+  // A share (Ageless) grows with the realm; a flat number of years stops mattering a few realms on.
+  return (REALMS[state.player.realm].lifespan + state.player.lifespanBonus + mods.lifespanFlat) * (1 + Math.max(0, mods.lifespanPct) / 100);
+}
+
+/**
+ * Wisdom of Age (data/legacy.ts): for each rank, a share of cultivation and skill XP that grows with
+ * the real days this life has lasted, to a ceiling Ageless raises. mrityunjay's ask: years of life
+ * that do something, where Long Life's +15 years stopped mattering a realm or two in.
+ */
+export function wisdomOfAge(state: GameState): { days: number; pctPerRank: number; capPerRank: number; pct: number } {
+  const rank = perkRank(state, 'longLife');
+  const days = (state.player.livedSec ?? 0) / 86_400;
+  const capPerRank = perkRank(state, 'ageless') ? WISDOM_CAP_AGELESS : WISDOM_CAP;
+  const pctPerRank = Math.min(capPerRank, days / WISDOM_DAYS_PER_PCT);
+  return { days, pctPerRank, capPerRank, pct: Math.round(pctPerRank * rank * 10) / 10 };
 }
 
 export function deathAge(state: GameState, mods: ModifierTotals): number {
@@ -253,6 +270,10 @@ export function legacyModifierSources(state: GameState): { source: string; modif
     const rank = perkRank(state, perk.id);
     if (!rank || !perk.perRank) continue;
     out.push({ source: `${perk.name} ${rank}`, modifiers: perk.perRank.map((m) => ({ key: m.key, value: m.value * rank })), layer: 'pastLives' });
+  }
+  const wisdom = wisdomOfAge(state).pct;
+  if (wisdom > 0) {
+    out.push({ source: `${PERK_BY_ID.longLife.name} ${perkRank(state, 'longLife')}`, modifiers: [{ key: 'cultivationPct', value: wisdom }, { key: 'skillXpPct', value: wisdom }], layer: 'pastLives' });
   }
   return out;
 }

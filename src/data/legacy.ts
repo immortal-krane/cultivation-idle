@@ -15,6 +15,10 @@ export const REALM_IMPRINTS = [0, 3, 12, 40, 110, 280, 400, 540, 700, 880, 1080,
   // Past Dao Ancestor (data/realms.ts, BEYOND), two hundred more a realm as before.
   ...Array.from({ length: 18 }, (_, i) => 2480 + 200 * (i + 1))];
 export const VOLUNTARY_REALM_REQ = 2;
+/** Wisdom of Age (systems/legacy.ts, wisdomOfAge): a point a rank for every this many days lived, up to the cap. */
+export const WISDOM_DAYS_PER_PCT = 5;
+export const WISDOM_CAP = 15;
+export const WISDOM_CAP_AGELESS = 25;
 export const OLD_AGE_IMPRINT_MULT = 0.8;
 /** A life ends at lifespan × this. */
 export const DEATH_AGE_MULT = 1.1;
@@ -48,7 +52,9 @@ export const PERKS: PerkDef[] = [
   { id: 'cultivationMemory', name: 'Echoes of Cultivation', icon: '🧘', kind: 'passive', maxRank: 10, baseCost: 6, growth: 1.35, perRank: [{ key: 'cultivationPct', value: 5 }], description: 'Your soul remembers the way qi flows.' },
   { id: 'craftMemory', name: 'Craftsman’s Soul', icon: '⚒️', kind: 'passive', maxRank: 5, baseCost: 5, growth: 1.4, perRank: [{ key: 'skillXpPct', value: 4 }], description: 'Hands that have worked for a thousand years learn quickly.' },
   { id: 'daoMemory', name: 'Dao Memory', icon: '☯️', kind: 'passive', maxRank: 5, baseCost: 6, growth: 1.4, perRank: [{ key: 'insightPct', value: 5 }], description: 'Truths once grasped are easier to grasp again: a Dao gains 2× more insight per rank (×11 at full rank) until it is back to the level a past life reached.' },
-  { id: 'longLife', name: 'Long Life', icon: '🐢', kind: 'passive', maxRank: 5, baseCost: 8, growth: 1.5, perRank: [{ key: 'lifespanFlat', value: 15 }], description: 'A vigorous soul lingers longer in its body.' },
+  // Long Life gave +15 years a rank, which stopped mattering a realm or two in, once lifespans grew
+  // with every realm (mrityunjay's report). Its id stays, so the ranks already engraved carry over.
+  { id: 'longLife', name: 'Wisdom of Age', icon: '🦉', kind: 'passive', maxRank: 5, baseCost: 8, growth: 1.5, description: 'The longer a life lasts, the more it knows: +1% cultivation and skill XP per rank for every 5 days this life has lived, up to +15% a rank (+25% with Ageless). It multiplies your other bonuses.' },
   { id: 'heavensFavor', name: 'Heaven’s Favour', icon: '🌟', kind: 'passive', maxRank: 3, baseCost: 12, growth: 1.8, perRank: [{ key: 'opportunityChancePct', value: 10 }], description: 'Fortune finds those it has found before.' },
   // The imprint tree's own (the owner's skill tree, 2026-10-23): more to spend imprints on, each a
   // small, lasting edge, deeper in the tree the dearer. Players asked for sinks for their imprints.
@@ -85,7 +91,7 @@ export const PERKS: PerkDef[] = [
   { id: 'indomitableFrame', name: 'Indomitable Frame', icon: '🏯', kind: 'passive', maxRank: 1, baseCost: 240, growth: 1, perRank: [{ key: 'maxHpPct', value: 25 }, { key: 'attackPct', value: 15 }], description: 'A body that has fallen in a hundred lives and stood up in every one.' },
   { id: 'grandmasterLegacy', name: 'Grandmaster’s Legacy', icon: '🎖️', kind: 'passive', maxRank: 1, baseCost: 220, growth: 1, perRank: [{ key: 'skillXpPct', value: 30 }, { key: 'craftQualityFlat', value: 3 }], description: 'Every craft you ever mastered, remembered at once.' },
   { id: 'childOfHeaven', name: 'Child of Heaven', icon: '☀️', kind: 'passive', maxRank: 1, baseCost: 240, growth: 1, perRank: [{ key: 'luckFlat', value: 5 }, { key: 'lootChancePct', value: 5 }], description: 'Heaven has noticed you, and for once it is pleased.' },
-  { id: 'ageless', name: 'Ageless', icon: '⏳', kind: 'passive', maxRank: 1, baseCost: 220, growth: 1, perRank: [{ key: 'lifespanFlat', value: 100 }], description: 'Time takes a little less from a soul this old.' },
+  { id: 'ageless', name: 'Ageless', icon: '⏳', kind: 'passive', maxRank: 1, baseCost: 220, growth: 1, perRank: [{ key: 'lifespanPct', value: 25 }], description: 'A quarter more lifespan in every realm, and Wisdom of Age grows to +25% a rank. Time takes a little less from a soul this old.' },
   { id: 'pillTolerance', name: 'Seasoned Meridians', icon: '🧪', kind: 'passive', maxRank: 4, baseCost: 10, growth: 1.5, perRank: [{ key: 'toxicityThreshold', value: 5 }], description: 'A body that has taken many pills takes a few more.' },
 ];
 

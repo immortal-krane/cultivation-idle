@@ -68,6 +68,7 @@ export function calendar(state: GameState): Calendar {
 export function tickTime(g: GameContext, dt: number, offline: boolean): void {
   const s = g.state;
   s.time.worldSec += dt;
+  if (s.created) s.player.livedSec = (s.player.livedSec ?? 0) + dt;
   if (offline) s.time.offlineSec += dt;
   else s.time.onlineSec += dt;
   const realmKey = String(s.player.realm);

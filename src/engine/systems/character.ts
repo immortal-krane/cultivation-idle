@@ -154,6 +154,7 @@ export function createCharacter(
   p.loadouts[opts.path] = [...p.loadout];
   p.hp = REALMS[0].stats.hp;
   p.bornWorldSec = state.time.worldSec;
+  p.livedSec = 0;
   p.ageYears = STARTING_AGE;
 
   state.bank = {};

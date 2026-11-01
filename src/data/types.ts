@@ -54,6 +54,8 @@ export type ModifierKey =
   | 'temperingPct'
   | 'craftQualityFlat'
   | 'lifespanFlat'
+  | 'lifespanPct'
+  | 'skillSpeedMorePct'
   | 'physiquePct'
   | 'qiShieldPct'
   | 'soulDefensePct'

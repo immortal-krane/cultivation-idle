@@ -197,6 +197,15 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  87: (raw) => {
+    // Wisdom of Age counts the real days a life has lasted. Before now only its age was kept, which
+    // counts burned years too; the age is the best guess, to at most what has truly passed.
+    if (raw.player) {
+      const sinceBirth = Math.max(0, (raw.time?.worldSec ?? 0) - (raw.player.bornWorldSec ?? 0));
+      raw.player.livedSec ??= Math.min(sinceBirth, (raw.time?.onlineSec ?? 0) + (raw.time?.offlineSec ?? 0));
+    }
+    return raw;
+  },
   // 68 -> 69: the story can be put aside for later.
   68: (raw) => {
     if (raw.story) raw.story.aside ??= false;

@@ -39,6 +39,15 @@ export const LIFE_BURNS: LifeBurnDef[] = [
     description: 'The blood set alight. Half an hour of a strength the body cannot keep, on top of everything else you have. A longer life burns more years.',
   },
   {
+    // mrityunjay's ask: years for the hands, not only the dantian.
+    id: 'burnCraft',
+    name: 'Burn for the hands',
+    years: 10,
+    scales: true,
+    buff: { name: 'Hands of a Hundred Years', modifiers: [{ key: 'skillSpeedMorePct', value: 100 }], durationSec: 3600 },
+    description: 'A century of craft pressed into one hour. Every profession you work goes at twice the pace, whatever else you have. A longer life burns more years.',
+  },
+  {
     id: 'burnBreakthrough',
     name: 'Burn for a breakthrough',
     years: 25,

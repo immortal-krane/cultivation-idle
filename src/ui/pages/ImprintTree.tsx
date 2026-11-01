@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { PERK_BY_ID, perkCost, TREE, TREE_BRANCHES, TREE_BY_PERK, treePosition, treeRadius } from '../../data/legacy';
-import { legacyModifierSources, perkBuyCheck, perkRank } from '../../engine/systems/legacy';
+import { PERK_BY_ID, perkCost, TREE, TREE_BRANCHES, TREE_BY_PERK, treePosition, treeRadius, WISDOM_DAYS_PER_PCT } from '../../data/legacy';
+import { legacyModifierSources, perkBuyCheck, perkRank, wisdomOfAge } from '../../engine/systems/legacy';
 import { Modal, ModifierList } from '../components';
 import { fmt } from '../format';
 import { useGame } from '../useGame';
@@ -267,6 +267,7 @@ function NodeDetail({ perk }: { perk: string }) {
         Rank {rank} / {def.maxRank}
       </span>
       <span className="text-sm">{def.description}</span>
+      {def.id === 'longLife' && <WisdomNow rank={rank} />}
       {def.perRank && (
         <div className="col" style={{ gap: 2 }}>
           {rank > 0 && (
@@ -320,5 +321,20 @@ function SoulDetail() {
       )}
       {births.length > 0 && <span className="faint text-xs">At your next birth: {births.map((b) => `${b.name} ${perkRank(s, b.id)}`).join(', ')}.</span>}
     </div>
+  );
+}
+
+/** What Wisdom of Age gives now, and how far this life has to go to its ceiling. */
+function WisdomNow({ rank }: { rank: number }) {
+  const game = useGame();
+  const w = wisdomOfAge(game.state);
+  const days = Math.floor(w.days);
+  const each = Math.round(w.pctPerRank * 10) / 10;
+  return (
+    <span className="faint text-xs">
+      This life is {days} {days === 1 ? 'day' : 'days'} old: +{each}% a rank
+      {rank > 0 ? `, +${w.pct}% cultivation and skill XP now` : ''}
+      {each < w.capPerRank ? `. Full (+${w.capPerRank}% a rank) at ${w.capPerRank * WISDOM_DAYS_PER_PCT} days.` : ', its full share.'}
+    </span>
   );
 }
