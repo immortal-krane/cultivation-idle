@@ -664,7 +664,7 @@ function StationCard({ name, skill, said, onTend, onClose }: { name: string; ski
       )}
       <span className="text-xs">
         {isQualitySkill(skill)
-          ? `A steady hand adds up to +${HAND_QUALITY_MAX} quality to the batch when it comes out.`
+          ? `A steady hand adds up to +${HAND_QUALITY_MAX} quality to the batch when it comes out, or for something with no grades, up to a ${Math.round(HAND_DOUBLE_MAX * 100)}% chance it comes out twice.`
           : `A steady hand gives up to a ${Math.round(HAND_DOUBLE_MAX * 100)}% chance the batch comes out twice.`}{' '}
         It never makes it faster.
       </span>

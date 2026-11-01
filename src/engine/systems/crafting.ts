@@ -1,4 +1,4 @@
-import { FIRE_MODES, LEVEL_QUALITY, LEVEL_SPEED_PCT, LEVEL_YIELD_PCT, QUALITY_BASE, QUALITY_SKILLS, QUALITY_THRESHOLDS, type FireMode } from '../../data/crafting';
+import { FIRE_MODES, FIRE_SKILLS, LEVEL_QUALITY, LEVEL_SPEED_PCT, LEVEL_YIELD_PCT, modeName, QUALITY_BASE, QUALITY_SKILLS, QUALITY_THRESHOLDS, type FireMode } from '../../data/crafting';
 import { ITEMS } from '../../data/items';
 import { SKILLS } from '../../data/skills';
 import type { SkillActionDef, SkillId, ToolKind } from '../../data/types';
@@ -33,9 +33,10 @@ export function qualityParts(g: GameContext, def: SkillActionDef): { label: stri
     { label: 'Comprehension', value: comprehension(s, def) * 0.3 },
     { label: 'Level advantage', value: Math.min(15, Math.max(0, (skillLevel(s, def.skill) - def.level) * 0.5)) },
     { label: toolId ? ITEMS[toolId].name : `No ${tool}`, value: toolQuality(s, tool) },
-    { label: flameId ? ITEMS[flameId].name : 'Mundane fire', value: toolQuality(s, 'flame') },
-    { label: `${mode.name} fire`, value: mode.quality },
   ];
+  // A flame only for the crafts over a fire; the others' tools count for a furnace and a flame.
+  if (FIRE_SKILLS.has(def.skill)) parts.push({ label: flameId ? ITEMS[flameId].name : 'Mundane fire', value: toolQuality(s, 'flame') });
+  parts.push({ label: FIRE_SKILLS.has(def.skill) ? `${mode.name} fire` : `${modeName(def.skill, s.crafting.fireMode)} pace`, value: mode.quality });
   if (g.mods().craftQualityFlat) parts.push({ label: 'Bonuses', value: g.mods().craftQualityFlat });
   const level = skillLevel(s, def.skill) * LEVEL_QUALITY;
   if (level > 0) parts.push({ label: `${SKILLS[def.skill].name} level`, value: Math.round(level * 10) / 10 });

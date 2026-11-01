@@ -174,6 +174,15 @@ actions.push(
   ...recipes('forging', [
     ['forge_refining_stone', 'Refining Stone', '🪨', 1, 5, 10, [['copper_ore', 4]], ['refining_stone', 1]],
     ['forge_iron_hammer', 'Iron Forging Hammer', '🔨', 4, 8, 24, [['iron_ore', 3], ['spirit_wood', 2]], ['iron_hammer', 1]],
+    // A cook's wok and a puppeteer's knife (Stage 15), forged as the furnace and hammer are.
+    ['forge_iron_wok', 'Iron Spirit Wok', '🍳', 6, 8, 30, [['iron_ore', 5], ['spirit_wood', 1]], ['iron_wok', 1]],
+    ['forge_jade_wok', 'Jade-Glazed Wok', '🥘', 30, 16, 150, [['spirit_jade', 8], ['iron_ore', 8]], ['jade_wok', 1], 1],
+    ['forge_scorch_wok', 'Scorch Iron Wok', '🔥', 46, 20, 360, [['scorch_iron', 10], ['ember_wood', 3]], ['scorch_wok', 1], 2],
+    ['forge_star_wok', 'Star Iron Wok', '⭐', 62, 30, 860, [['golden_essence_ore', 8], ['frost_jade', 4], ['beast_core_3', 2]], ['star_wok', 1], 3],
+    ['forge_iron_knife', 'Iron Carving Knife', '🔪', 5, 8, 26, [['iron_ore', 3], ['spirit_wood', 1]], ['iron_knife', 1]],
+    ['forge_jade_knife', 'Spirit Jade Carving Knife', '🗡️', 28, 16, 150, [['spirit_jade', 5], ['ironwood', 2]], ['jade_knife', 1], 1],
+    ['forge_scorch_knife', 'Scorch Iron Carving Knife', '🛠️', 44, 20, 360, [['scorch_iron', 6], ['ember_wood', 2]], ['scorch_knife', 1], 2],
+    ['forge_star_knife', 'Star-Falling Carving Knife', '☄️', 60, 30, 860, [['black_iron', 12], ['golden_essence_ore', 6], ['frost_pine', 4]], ['star_knife', 1], 3],
     ['forge_iron_sword', 'Cold Iron Sword', '⚔️', 6, 8, 30, [['iron_ore', 4], ['spirit_wood', 2]], ['iron_sword', 1]],
     ['forge_iron_knuckles', 'Iron Knuckles', '🥊', 6, 8, 30, [['iron_ore', 5]], ['iron_knuckles', 1]],
     ['forge_bronze_furnace', 'Bronze Pill Furnace', '🏺', 9, 12, 55, [['copper_ore', 10], ['iron_ore', 4]], ['bronze_furnace', 1]],
@@ -220,6 +229,11 @@ actions.push(
     ['forge_frost_cloud_fan', 'Frost Cloud Fan', '❄️', 56, 30, 780, [['black_iron', 10], ['golden_essence_ore', 4], ['frost_pine', 3], ['thunder_eagle_feather', 4], ['beast_core_3', 1]], ['frost_cloud_fan', 1], 3],
   ]),
   ...recipes('talismans', [
+    // Brushes (Stage 15): a talisman master makes their own.
+    ['ins_wolf_brush', 'Wolf-Hair Talisman Brush', '🖌️', 6, 8, 30, [['spirit_wood', 3], ['spirit_thread', 4]], ['wolf_hair_brush', 1]],
+    ['ins_jade_brush', 'Spirit Jade Brush', '🟢', 28, 16, 150, [['spirit_jade', 6], ['spirit_thread', 8], ['ironwood', 2]], ['jade_brush', 1], 1],
+    ['ins_parasol_brush', 'Phoenix-Parasol Brush', '🪶', 46, 20, 360, [['phoenix_parasol', 3], ['cinnabar_ink', 4], ['beast_core_2', 1]], ['parasol_brush', 1], 2],
+    ['ins_star_brush', 'Star-Marrow Brush', '🌠', 62, 30, 860, [['golden_essence_ore', 4], ['frost_pine', 4], ['beast_core_3', 1]], ['star_brush', 1], 3],
     ['ins_paper', 'Talisman Paper', '📄', 1, 3, 4, [['spirit_wood', 2]], ['talisman_paper', 3]],
     ['ins_ink', 'Spirit Ink', '🖋️', 2, 4, 6, [['dew_lotus', 1], ['copper_ore', 1]], ['spirit_ink', 2]],
     ['ins_fireball', 'Fireball Talisman', '🔥', 5, 5, 14, [['talisman_paper', 1], ['spirit_ink', 1]], ['fireball_talisman', 2]],
@@ -234,6 +248,11 @@ actions.push(
     ['ins_flame_dragon', 'Flame Dragon Talisman', '🐉', 58, 10, 240, [['cloud_paper', 2], ['blood_essence', 2], ['ember_wood', 2], ['beast_core_2', 1]], ['flame_dragon_talisman', 2], 3],
   ]),
   ...recipes('formations', [
+    // Compasses (Stage 15): a formation master makes their own.
+    ['arr_bronze_compass', 'Bronze Array Compass', '🧭', 6, 8, 30, [['copper_ore', 6], ['spirit_wood', 2]], ['bronze_compass', 1]],
+    ['arr_jade_compass', 'Jade Array Compass', '🟩', 28, 16, 150, [['spirit_jade', 8], ['jade_array_flag', 2]], ['jade_compass', 1], 1],
+    ['arr_thunder_compass', 'Thunder-Iron Array Compass', '⚡', 46, 20, 360, [['black_iron', 4], ['thunder_crystal', 3], ['beast_core_2', 1]], ['thunder_compass', 1], 2],
+    ['arr_heaven_compass', 'Heaven-Reading Compass', '🌌', 62, 30, 860, [['starsilver_ore', 6], ['golden_essence_ore', 4], ['beast_core_3', 1]], ['heaven_compass', 1], 3],
     ['arr_flag', 'Array Flag', '🚩', 1, 4, 6, [['spirit_wood', 1], ['copper_ore', 1]], ['array_flag', 2]],
     ['arr_lesser_gathering', 'Lesser Spirit Gathering Array', '🔹', 3, 10, 25, [['array_flag', 4], ['spirit_grass', 5]], ['disc_lesserGathering', 1]],
     ['arr_herb_nurturing', 'Herb Nurturing Array', '🌱', 10, 12, 45, [['array_flag', 4], ['dew_lotus', 4], ['spirit_wood', 4]], ['disc_herbNurturing', 1]],

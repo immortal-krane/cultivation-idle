@@ -1,20 +1,32 @@
 import { useState } from 'react';
-import { EQUIP_GRADES, FIRE_MODES, PILL_GRADES, QUALITY_SKILLS, QUALITY_THRESHOLDS, type FireMode } from '../../data/crafting';
+import { FIRE_MODES, FIRE_SKILLS, gradesForSkill, PACE_NAMES, QUALITY_SKILLS, QUALITY_THRESHOLDS, type FireMode } from '../../data/crafting';
 import { CROP_BY_ID, CROPS, FERTILIZER, PLOT_LEVELS } from '../../data/farming';
-import { FORMATION_SLOT_LEVELS, FORMATIONS } from '../../data/formations';
-import { ITEMS } from '../../data/items';
+import { FORMATION_SLOT_LEVELS } from '../../data/formations';
+import { gradesOf, isGraded, ITEMS } from '../../data/items';
 import type { SkillActionDef, SkillId, ToolKind } from '../../data/types';
 import { qualityTierRange, ruinChance } from '../../engine/systems/crafting';
 import { cropUnlocked, growthRate, growthTarget, isPlotReady, plotCount } from '../../engine/systems/farming';
 import type { GameState } from '../../engine/state';
 import { roomLevel } from '../../engine/systems/abode';
-import { formationSlotCount, upkeepPerHour } from '../../engine/systems/formations';
+import { formationOf, formationSlotCount, upkeepPerHour } from '../../engine/systems/formations';
 import { Bar, ModifierList, SteadySelect } from '../components';
 import { duration, fmt, pct } from '../format';
 import { useGame } from '../useGame';
 import './cultivation.css';
 
-// ── Crafting setup (Alchemy / Forging) ─────────────────────
+// ── Crafting setup (every craft with grades) ───────────────
+
+const TOOL_LABELS: Record<ToolKind, string> = { furnace: 'Furnace', hammer: 'Hammer', flame: 'Flame', brush: 'Brush', compass: 'Compass', wok: 'Wok', knife: 'Knife' };
+
+/** Where each craft's tool comes from, and what serves it beside the tool. */
+const TOOL_NOTES: Partial<Record<SkillId, string>> = {
+  alchemy: 'Furnaces are forged; flames are found in the world. Your flame serves alchemy, forging and cuisine.',
+  forging: 'Hammers are forged; flames are found in the world. Your flame serves alchemy, forging and cuisine.',
+  cuisine: 'Woks are forged; flames are found in the world. Your flame serves alchemy, forging and cuisine.',
+  talismans: 'Brushes are made here, at the talisman bench. No flame: a brush counts for a furnace and a flame together.',
+  formations: 'Compasses are made here, at the array table. No flame: a compass counts for a furnace and a flame together.',
+  puppetry: 'Carving knives are forged. No flame: a knife counts for a furnace and a flame together.',
+};
 
 function ToolRow({ kind, label }: { kind: ToolKind; label: string }) {
   const game = useGame();
@@ -56,21 +68,24 @@ export function CraftingSetup({ skill }: { skill: SkillId }) {
   const game = useGame();
   const s = game.state;
   const tool = QUALITY_SKILLS[skill]!;
+  // Over a fire it is the heat; at a bench it is the pace. One setting either way, as one pair of hands keeps one pace.
+  const fire = FIRE_SKILLS.has(skill);
+  const named = (mode: FireMode) => (fire ? { name: `${FIRE_MODES[mode].name} fire`, description: FIRE_MODES[mode].description } : { name: PACE_NAMES[mode].name, description: PACE_NAMES[mode].description });
   return (
     <section className="panel col mb-4">
       <h3>Crafting Setup</h3>
-      <ToolRow kind={tool} label={tool === 'furnace' ? 'Furnace' : 'Hammer'} />
-      <ToolRow kind="flame" label="Flame" />
+      <ToolRow kind={tool} label={TOOL_LABELS[tool]} />
+      {fire && <ToolRow kind="flame" label="Flame" />}
       <div className="segmented">
         {(Object.keys(FIRE_MODES) as FireMode[]).map((mode) => (
-          <button key={mode} className={s.crafting.fireMode === mode ? 'active' : ''} onClick={() => game.setFireMode(mode)} title={FIRE_MODES[mode].description}>
-            {FIRE_MODES[mode].name} fire
+          <button key={mode} className={s.crafting.fireMode === mode ? 'active' : ''} onClick={() => game.setFireMode(mode)} title={named(mode).description}>
+            {named(mode).name}
           </button>
         ))}
       </div>
-      <div className="faint text-sm">{FIRE_MODES[s.crafting.fireMode].description}</div>
+      <div className="faint text-sm">{named(s.crafting.fireMode).description}</div>
       <div className="faint text-xs">
-        Quality score thresholds: {QUALITY_THRESHOLDS.join(' / ')}. Furnaces and hammers are forged; flames are found in the world. Your flame serves both crafts.
+        Quality score thresholds: {QUALITY_THRESHOLDS.join(' / ')}. {TOOL_NOTES[skill]}
       </div>
       <label className="row wrap">
         <span className="muted text-sm">Make nothing better than</span>
@@ -80,7 +95,7 @@ export function CraftingSetup({ skill }: { skill: SkillId }) {
           onChange={(e) => game.setQualityCap(skill, e.target.value === '' ? null : Number(e.target.value))}
         >
           <option value="">Any grade</option>
-          {(skill === 'alchemy' ? PILL_GRADES : EQUIP_GRADES).map((g, i) => (
+          {gradesForSkill(skill).map((g, i) => (
             <option key={g.id} value={i}>
               {g.name}
             </option>
@@ -95,8 +110,8 @@ export function CraftingSetup({ skill }: { skill: SkillId }) {
 export function QualityPreview({ def }: { def: SkillActionDef }) {
   const game = useGame();
   const out = def.outputs[0] && ITEMS[def.outputs[0].itemId];
-  if (!out || !(out.pill || out.equip) || def.outputs[0].itemId === 'spirit_spring_water') return null;
-  const grades = out.pill ? PILL_GRADES : EQUIP_GRADES;
+  if (!out || !isGraded(out.id)) return null;
+  const grades = gradesOf(out.id);
   const [lo, hi] = qualityTierRange(game, def);
   const ruin = ruinChance(game.state, def);
   return (
@@ -289,7 +304,7 @@ function FormationSlot({ index }: { index: number }) {
   const [choice, setChoice] = useState('');
   const unlocked = index < formationSlotCount(s);
   const itemId = s.formations.slots[index];
-  const def = itemId ? FORMATIONS[ITEMS[itemId]?.formation ?? ''] : undefined;
+  const def = itemId ? formationOf(itemId) : undefined;
 
   if (!unlocked) {
     return (
@@ -309,7 +324,7 @@ function FormationSlot({ index }: { index: number }) {
           <option value="">Choose a disc…</option>
           {discs.map((id) => (
             <option key={id} value={id}>
-              {FORMATIONS[ITEMS[id].formation!].name} ({s.bank[id]})
+              {formationOf(id)?.name} ({s.bank[id]})
             </option>
           ))}
         </SteadySelect>

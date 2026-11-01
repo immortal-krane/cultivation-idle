@@ -19,7 +19,7 @@ import { OPPORTUNITIES, OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_INBOX_MAX } from '../
 import { UPPER_CHALLENGES_PER_DAY, UPPER_DEFEND_DAYS, UPPER_NAMES, UPPER_REACH, UPPER_TIERS } from '../data/upperSlab';
 import { OUTING_DAYS } from '../data/companionAsks';
 import { DAO_QUEUE_MAX } from '../data/daos';
-import { CRAFT_QUEUE_MAX, EQUIP_GRADES, LEVEL_QUALITY, LEVEL_SPEED_PCT, LEVEL_YIELD_PCT, MASTERED_COMPREHENSION, PILL_GRADES, QUALITY_THRESHOLDS } from '../data/crafting';
+import { CRAFT_GRADES, CRAFT_QUEUE_MAX, EQUIP_GRADES, LEVEL_QUALITY, LEVEL_SPEED_PCT, LEVEL_YIELD_PCT, MASTERED_COMPREHENSION, PILL_GRADES, QUALITY_THRESHOLDS } from '../data/crafting';
 import { MASTER_ACK_FOR_TRIAL, MASTER_FAVOUR_FOR_TRIAL } from '../data/lineage';
 import { discipleCap, DISCIPLE_MAX_REALM, DUTIES, HALLS, hallCap, MAX_GROUNDS, MAX_HALL_LEVEL, REPUTATION_TIERS } from '../data/ownSect';
 import { BODY_SLOTS_MAX, FUSE_GRADE, PHYSIQUE_STAGE_NAMES, PHYSIQUE_TOP } from '../data/physiques';
@@ -1145,11 +1145,15 @@ export function ProfessionsGuide() {
       </p>
       <p>
         Every level is worth something in its own work: crafting goes {LEVEL_SPEED_PCT}% faster a level, gathering has{' '}
-        {LEVEL_YIELD_PCT}% more chance a level of a double haul, and alchemy and forging gain {LEVEL_QUALITY} quality a level.
+        {LEVEL_YIELD_PCT}% more chance a level of a double haul, and every craft with grades gains {LEVEL_QUALITY} quality a level.
         A recipe comprehended to {MASTERED_COMPREHENSION} is mastered and made two at a time. Pills come in{' '}
-        {PILL_GRADES.map((g) => g.name).join(', ')}, and gear in {EQUIP_GRADES.map((g) => g.name).join(', ')}: the last
-        of each needs a quality score of {QUALITY_THRESHOLDS[QUALITY_THRESHOLDS.length - 1]}, which only the best furnace or
-        hammer, the best flame and a mastered recipe reach. Alchemy and forging can be held to a grade, so what you make stacks.
+        {PILL_GRADES.map((g) => g.name).join(', ')}, gear in {EQUIP_GRADES.map((g) => g.name).join(', ')}, and talismans,
+        arrays, dishes and puppets in {CRAFT_GRADES.map((g) => g.name).join(', ')}, each grade stronger by its share. The last of
+        each needs a quality score of {QUALITY_THRESHOLDS[QUALITY_THRESHOLDS.length - 1]}, which only the best tool, a mastered
+        recipe and, over a fire, the best flame reach. Talismans take a brush and arrays a compass, both made at their own
+        bench; cooking takes a wok and puppets a carving knife, both forged. A brush, a compass or a knife has no flame beside
+        it, so it counts for a furnace and a flame together, and in place of the fire's heat you choose the pace of the work.
+        Every craft with grades can be held to one, so what you make stacks.
       </p>
       <p>
         <strong>The work queue</strong>, at the top of every profession&rsquo;s page, holds up to {CRAFT_QUEUE_MAX} jobs from

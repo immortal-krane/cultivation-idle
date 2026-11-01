@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 86;
+export const SAVE_VERSION = 87;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -343,6 +343,11 @@ export interface CraftingState {
   furnace: string | null;
   hammer: string | null;
   flame: string | null;
+  /** The other crafts' tools (Stage 15): a talisman brush, an array compass, a wok, a carving knife. */
+  brush: string | null;
+  compass: string | null;
+  wok: string | null;
+  knife: string | null;
   fireMode: FireMode;
   /** The highest grade a craft may come out at, by skill (Armyman654), or none set. */
   qualityCap: Partial<Record<SkillId, number>>;
@@ -1508,7 +1513,7 @@ export function createInitialState(seed: number, now: number): GameState {
     worldBoss: { bossId: null, hp: 0, maxHp: 0, spawnedAt: 0, lastWorldTick: 0, playerDamage: 0, attemptsDate: '', attempts: 0, slainAt: null, claimed: true, kills: 0 },
     sectWar: { week: -1, weekMerit: 0, date: '', battles: 0, wins: 0, totalMerit: 0, bestRealm: -1 },
     physique: { learned: [], bodies: [], focus: null, fused: null, fusedGrade: 3, next: null, ascent: { target: null, progress: 0, history: [] }, autoEat: { itemId: null, thresholdPct: 50 } },
-    crafting: { furnace: null, hammer: null, flame: null, fireMode: 'steady', qualityCap: {} },
+    crafting: { furnace: null, hammer: null, flame: null, brush: null, compass: null, wok: null, knife: null, fireMode: 'steady', qualityCap: {} },
     refinement: { weapon: 0, robe: 0, treasure: 0 },
     natal: { itemId: null, realm: 0 },
     curse: null,

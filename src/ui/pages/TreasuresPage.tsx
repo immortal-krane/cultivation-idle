@@ -26,6 +26,7 @@ import {
   refineBlocker,
   slotCount,
   subdueOdds,
+  burden,
   treasureDef,
   treasureModifiers,
 } from '../../engine/systems/treasures';
@@ -312,6 +313,7 @@ function TreasureCard({
   const s = game.state;
   const def = treasureDef(inst);
   const odds = subdueOdds(s, game, inst);
+  const weight = inst.subdued ? 0 : Math.round(burden(s));
   const el = ELEMENT_INFO[def.element];
 
   const choosingFood = devourFor === inst.uid;
@@ -415,13 +417,21 @@ function TreasureCard({
       ) : (
         <>
           <span className="warning-text text-sm">Unsubdued. It gives you nothing until it yields.</span>
+          {/* The chance at every level of detail: a player spent many tries not knowing it had fallen. */}
+          <span className="text-sm">
+            Chance to subdue: <span className={odds.chance < 0.35 ? 'danger-text' : 'jade'}>{Math.round(odds.chance * 100)}%</span>
+          </span>
+          {weight > 0 && !odds.blocked && (
+            <span className="faint text-xs">
+              Your attuned treasures weigh on your soul and take {fmt(weight)} off your power. Release them from their slots first
+              and the odds rise.
+            </span>
+          )}
           <div className="kv detail-3">
             <span>Your power</span>
             <span>{fmt(odds.power)}</span>
             <span>Its resistance</span>
             <span>{fmt(odds.difficulty)}</span>
-            <span>Chance</span>
-            <span className={odds.chance < 0.35 ? 'danger-text' : 'jade'}>{Math.round(odds.chance * 100)}%</span>
           </div>
           {odds.blocked ? (
             <span className="muted text-sm">{odds.blocked}</span>

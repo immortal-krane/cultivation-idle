@@ -1,3 +1,4 @@
+import { CRAFT_GRADES, type GradeDef } from './crafting';
 import type { Modifier, SkillId } from './types';
 
 // Puppetry. See docs/SPEC.md (M6) §3.
@@ -48,7 +49,26 @@ export const PUPPETS: PuppetDef[] = [
 ];
 
 export const puppetItemId = (id: string) => `puppet_${id}`;
-export const PUPPET_BY_ITEM: Record<string, PuppetDef> = Object.fromEntries(PUPPETS.map((p) => [puppetItemId(p.id), p]));
+
+/**
+ * A puppet at a better grade (Stage 15): its bonuses and its share of your attack larger by the
+ * grade's share, and a worker quicker by it, up to your own pace and never past it.
+ */
+function gradedPuppet(p: PuppetDef, g: GradeDef): PuppetDef {
+  const m = g.mult;
+  return {
+    ...p,
+    name: `${g.name} ${p.name}`,
+    speed: p.speed === undefined ? undefined : Math.min(1, Math.round(p.speed * m * 1000) / 1000),
+    modifiers: p.modifiers?.map((x) => ({ key: x.key, value: Math.round(x.value * m * 1000) / 1000 })),
+    combatPower: p.combatPower === undefined ? undefined : Math.round(p.combatPower * m * 1000) / 1000,
+  };
+}
+
+/** Every puppet by its item id, the graded ones too (data/items.ts makes their items). */
+export const PUPPET_BY_ITEM: Record<string, PuppetDef> = Object.fromEntries(
+  PUPPETS.flatMap((p) => [[puppetItemId(p.id), p] as const, ...CRAFT_GRADES.filter((g) => g.suffix).map((g) => [puppetItemId(p.id) + g.suffix, gradedPuppet(p, g)] as const)]),
+);
 
 export const MAX_WORKERS = 3;
 /** Share of normal skill xp earned from puppet work: a tenth. Working a skill by hand is worth ten times as much. */

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ITEMS } from '../../data/items';
+import { gradesOf, ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import type { EquipSlot, ItemCategory } from '../../data/types';
-import { EQUIP_GRADES, MAX_REFINEMENT, PILL_GRADES, REFINE_BONUS_PER_LEVEL, REFINE_DROP_FROM, refineCost } from '../../data/crafting';
+import { MAX_REFINEMENT, REFINE_BONUS_PER_LEVEL, REFINE_DROP_FROM, refineCost } from '../../data/crafting';
 import { alreadyKnows, isBreakthroughOnly, usesStack } from '../../engine/systems/inventory';
 import { compareEquip, setBonus, setCounts, setOf } from '../../engine/systems/equipSets';
 import type { EquipSetDef } from '../../data/equipSets';
@@ -76,16 +76,13 @@ const itemOrder: Record<Exclude<SortKey, 'count'>, (a: string, b: string) => num
 
 /** The plain item a graded one is a grade of. */
 const baseOf = (id: string) => ITEMS[id]?.baseId ?? id;
-const GRADES = [...PILL_GRADES, ...EQUIP_GRADES];
-/** Where a grade sits, lowest first, for pills and gear alike. */
+/** Where a grade sits, lowest first, for pills, gear and the other crafts alike. */
 function gradeIndex(id: string): number {
-  const g = ITEMS[id]?.grade;
-  const list = ITEMS[id]?.pill ? PILL_GRADES : EQUIP_GRADES;
-  const i = list.findIndex((x) => x.id === g);
+  const i = gradesOf(id).findIndex((x) => x.id === ITEMS[id]?.grade);
   return i < 0 ? 0 : i;
 }
 function gradeName(id: string): string {
-  return GRADES.find((x) => x.id === ITEMS[id]?.grade)?.name ?? '';
+  return gradesOf(id).find((x) => x.id === ITEMS[id]?.grade)?.name ?? '';
 }
 
 const SLOTS: { id: EquipSlot; label: string }[] = [

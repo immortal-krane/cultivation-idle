@@ -1,14 +1,15 @@
 import { SKILL_ACTIONS } from '../../data/skills';
 import type { SkillActionDef, SkillId } from '../../data/types';
 import type { GameContext, GameState } from '../state';
+import { isGraded } from '../../data/items';
 import { isQualitySkill } from './crafting';
 
 /**
  * Crafting by hand (the roadmap's hands-on crafting): at a station in the cave abode's rooms you
  * step up to the batch you are making and work it yourself, a short game of a few seconds
- * (world3d/handGames.ts). How well you did adds quality to that batch when it comes out; a craft
- * with no grades to raise (talismans, formations, cuisine, puppetry) gets a chance of the batch
- * coming out twice instead. It never makes a batch faster, and a poor hand is no worse than leaving
+ * (world3d/handGames.ts). How well you did adds quality to that batch when it comes out; a batch
+ * with no grades to raise (talisman paper, ink, array flags) gets a chance of coming out twice
+ * instead. It never makes a batch faster, and a poor hand is no worse than leaving
  * it be: idle crafting stays as it is, and tending only ever helps the batch in front of you.
  */
 
@@ -59,7 +60,8 @@ export function tendByHand(g: GameContext, skill: SkillId, score: number): { qua
   const s = g.state;
   if (handBlocker(s, skill)) return null;
   const def = batchInHand(s, skill)!;
-  const graded = isQualitySkill(skill);
+  // Better quality where what it makes has grades; otherwise (paper, ink, flags) a chance of two.
+  const graded = isQualitySkill(skill) && def.outputs.some((o) => o.chance === undefined && isGraded(o.itemId));
   const quality = graded ? handQuality(score) : 0;
   const double = graded ? 0 : handDouble(score);
   s.crafting.hand = { actionId: def.id, quality, double };

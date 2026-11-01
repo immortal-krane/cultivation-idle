@@ -40,6 +40,18 @@ export const EQUIP_GRADES: GradeDef[] = [
 ];
 
 /**
+ * Talismans, arrays, dishes and puppets (Stage 15, "Masters of every craft"): the same five rungs as
+ * gear, the plain one the item as it always was, each better one stronger by the same share.
+ */
+export const CRAFT_GRADES: GradeDef[] = [
+  { id: 'plain', suffix: '', name: 'Plain', mult: 1, toxicity: 1, sellMult: 1, color: rank(0, 5) },
+  { id: 'fine', suffix: '_fine', name: 'Fine', mult: 1.15, toxicity: 1, sellMult: 1.6, color: rank(1, 5) },
+  { id: 'exquisite', suffix: '_exquisite', name: 'Exquisite', mult: 1.3, toxicity: 1, sellMult: 2.5, color: rank(2, 5) },
+  { id: 'masterwork', suffix: '_masterwork', name: 'Masterwork', mult: 1.5, toxicity: 1, sellMult: 4, color: rank(3, 5) },
+  { id: 'heavenMade', suffix: '_heavenmade', name: 'Heaven-Made', mult: 1.75, toxicity: 1, sellMult: 6.5, color: rank(4, 5) },
+];
+
+/**
  * Score thresholds for tiers 1 to 4. The fourth, past Peak, sits where a maxed crafter with the best
  * furnace and flame on a gentle fire reaches it about two times in three, and steady fire one in three.
  */
@@ -68,7 +80,35 @@ export const FIRE_MODES: Record<FireMode, { name: string; quality: number; timeM
 export const QUALITY_SKILLS: Partial<Record<SkillId, ToolKind>> = {
   alchemy: 'furnace',
   forging: 'hammer',
+  talismans: 'brush',
+  formations: 'compass',
+  cuisine: 'wok',
+  puppetry: 'knife',
 };
+
+/**
+ * The crafts worked over a fire, which a flame helps. The others (a brush, a compass, a knife) have
+ * no flame to add, so their own tools count for as much as a furnace and a flame together, and the
+ * pace of the work stands where the fire's heat does.
+ */
+export const FIRE_SKILLS = new Set<SkillId>(['alchemy', 'forging', 'cuisine']);
+
+/** The fire modes as a craft without a fire names them: the pace of the work. */
+export const PACE_NAMES: Record<FireMode, { name: string; description: string }> = {
+  gentle: { name: 'Careful', description: 'Every stroke checked twice. Slow but refined.' },
+  steady: { name: 'Steady', description: 'The pace most masters keep.' },
+  fierce: { name: 'Hurried', description: 'Fast and rough, and a batch may be spoiled.' },
+};
+
+/** The grades a craft's work comes out in: pills, gear, or the other crafts' ladder. */
+export function gradesForSkill(skill: SkillId): GradeDef[] {
+  return skill === 'alchemy' ? PILL_GRADES : skill === 'forging' ? EQUIP_GRADES : CRAFT_GRADES;
+}
+
+/** A fire mode's name for this craft: the heat over a fire, the pace at a bench. */
+export function modeName(skill: SkillId, mode: FireMode): string {
+  return FIRE_SKILLS.has(skill) ? FIRE_MODES[mode].name : PACE_NAMES[mode].name;
+}
 
 export const RUINED_OUTPUT = 'pill_dregs';
 

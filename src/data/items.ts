@@ -1,5 +1,5 @@
 import { BEAST_SPECIES } from './beasts';
-import { EQUIP_GRADES, PILL_GRADES, type GradeDef } from './crafting';
+import { CRAFT_GRADES, EQUIP_GRADES, PILL_GRADES, type GradeDef } from './crafting';
 import { catalogueScrolls } from './catalogueArts';
 import { highGear } from './highCrafting';
 import { highRealmParts } from './highRealms';
@@ -8,7 +8,7 @@ import { decorItems } from './abodeRooms';
 import { festivalItems } from './festivals';
 import { belowItems } from './worldBelow';
 import { PUPPETS, puppetItemId } from './puppets';
-import type { ItemDef } from './types';
+import type { ItemDef, Modifier } from './types';
 
 const list: ItemDef[] = [
   // ── Herbs ────────────────────────────────────────────────
@@ -390,7 +390,25 @@ const list: ItemDef[] = [
   { id: 'jade_hammer', name: 'Spirit Jade Hammer', category: 'tool', icon: '⚒️', sellPrice: 500, description: 'Each blow carries qi. (+15 forging quality)', tool: { kind: 'hammer', quality: 15 } },
   { id: 'scorch_hammer', name: 'Scorch Iron Hammer', category: 'tool', icon: '🛠️', sellPrice: 2600, description: 'Glows red at every strike. (+24 forging quality)', tool: { kind: 'hammer', quality: 24 } },
   { id: 'star_hammer', name: 'Star-Falling Hammer', category: 'tool', icon: '☄️', sellPrice: 11000, description: 'Rings like a bell struck by a star. (+32 forging quality)', tool: { kind: 'hammer', quality: 32 } },
-  { id: 'earth_fire_seed', name: 'Earth Fire Seed', category: 'tool', icon: '🔥', sellPrice: 800, description: 'A captured spark of earth-fire. (+10 quality to Alchemy and Forging)', tool: { kind: 'flame', quality: 10 } },
+  // The other crafts' tools (Stage 15). A brush, a compass and a knife have no flame beside them, so
+  // each counts for a furnace and a flame together; a wok is a furnace's equal and takes a flame.
+  { id: 'wolf_hair_brush', name: 'Wolf-Hair Talisman Brush', category: 'tool', icon: '🖌️', sellPrice: 60, description: 'Stiff enough to carry ink and qi together. (+18 talisman quality)', tool: { kind: 'brush', quality: 18 } },
+  { id: 'jade_brush', name: 'Spirit Jade Brush', category: 'tool', icon: '🟢', sellPrice: 600, description: 'Its jade handle stills the wrist. (+33 talisman quality)', tool: { kind: 'brush', quality: 33 } },
+  { id: 'parasol_brush', name: 'Phoenix-Parasol Brush', category: 'tool', icon: '🪶', sellPrice: 3000, description: 'Phoenix-parasol wood, which never cracks in a strong stroke. (+46 talisman quality)', tool: { kind: 'brush', quality: 46 } },
+  { id: 'star_brush', name: 'Star-Marrow Brush', category: 'tool', icon: '🌠', sellPrice: 12000, description: 'Its lines glow a moment before they dry. (+64 talisman quality)', tool: { kind: 'brush', quality: 64 } },
+  { id: 'bronze_compass', name: 'Bronze Array Compass', category: 'tool', icon: '🧭', sellPrice: 60, description: 'A geomancer’s plate, for setting flags true. (+18 formation quality)', tool: { kind: 'compass', quality: 18 } },
+  { id: 'jade_compass', name: 'Jade Array Compass', category: 'tool', icon: '🟩', sellPrice: 600, description: 'Its needle feels the veins under the ground. (+33 formation quality)', tool: { kind: 'compass', quality: 33 } },
+  { id: 'thunder_compass', name: 'Thunder-Iron Array Compass', category: 'tool', icon: '⚡', sellPrice: 3000, description: 'It hums where qi gathers. (+46 formation quality)', tool: { kind: 'compass', quality: 46 } },
+  { id: 'heaven_compass', name: 'Heaven-Reading Compass', category: 'tool', icon: '🌌', sellPrice: 12000, description: 'Its rings turn with the stars. (+64 formation quality)', tool: { kind: 'compass', quality: 64 } },
+  { id: 'iron_wok', name: 'Iron Spirit Wok', category: 'tool', icon: '🍳', sellPrice: 50, description: 'A cook’s first wok, seasoned with spirit oil. (+8 cuisine quality)', tool: { kind: 'wok', quality: 8 } },
+  { id: 'jade_wok', name: 'Jade-Glazed Wok', category: 'tool', icon: '🥘', sellPrice: 550, description: 'Heats evenly to the rim. (+15 cuisine quality)', tool: { kind: 'wok', quality: 15 } },
+  { id: 'scorch_wok', name: 'Scorch Iron Wok', category: 'tool', icon: '🔥', sellPrice: 2800, description: 'It never cools while there is qi in the hand. (+24 cuisine quality)', tool: { kind: 'wok', quality: 24 } },
+  { id: 'star_wok', name: 'Star Iron Wok', category: 'tool', icon: '⭐', sellPrice: 11000, description: 'Meteoric iron, beaten thin as paper. (+32 cuisine quality)', tool: { kind: 'wok', quality: 32 } },
+  { id: 'iron_knife', name: 'Iron Carving Knife', category: 'tool', icon: '🔪', sellPrice: 50, description: 'For cutting joints true. (+18 puppetry quality)', tool: { kind: 'knife', quality: 18 } },
+  { id: 'jade_knife', name: 'Spirit Jade Carving Knife', category: 'tool', icon: '🗡️', sellPrice: 550, description: 'It leaves no splinter. (+33 puppetry quality)', tool: { kind: 'knife', quality: 33 } },
+  { id: 'scorch_knife', name: 'Scorch Iron Carving Knife', category: 'tool', icon: '🛠️', sellPrice: 2800, description: 'Hot enough to seal the wood it cuts. (+46 puppetry quality)', tool: { kind: 'knife', quality: 46 } },
+  { id: 'star_knife', name: 'Star-Falling Carving Knife', category: 'tool', icon: '☄️', sellPrice: 11000, description: 'It cuts the qi channels and the wood in one stroke. (+64 puppetry quality)', tool: { kind: 'knife', quality: 64 } },
+  { id: 'earth_fire_seed', name: 'Earth Fire Seed', category: 'tool', icon: '🔥', sellPrice: 800, description: 'A captured spark of earth-fire. (+10 quality to Alchemy, Forging and Cuisine)', tool: { kind: 'flame', quality: 10 } },
   { id: 'salamander_flame', name: 'Salamander Flame', category: 'tool', icon: '🦎', sellPrice: 3500, description: 'The living flame of a beast king. (+18 quality)', tool: { kind: 'flame', quality: 18 } },
   { id: 'cold_soul_flame', name: 'Cold Soul Flame', category: 'tool', icon: '💙', sellPrice: 6000, description: 'A blue flame that burns without heat. (+22 quality)', tool: { kind: 'flame', quality: 22 } },
   { id: 'nine_nether_flame', name: 'Nine Nether Flame', category: 'tool', icon: '🖤', sellPrice: 25000, description: 'A flame from beneath the ninth hell. (+32 quality)', tool: { kind: 'flame', quality: 32 } },
@@ -630,6 +648,43 @@ function equipVariant(base: ItemDef, grade: GradeDef): ItemDef {
   };
 }
 
+/**
+ * Whether a talisman, dish, array disc or puppet comes in grades (Stage 15). An escape talisman does
+ * one thing whatever its grade, so it has none.
+ */
+function craftGradable(base: ItemDef): boolean {
+  if (base.talisman) return base.talisman.combat?.kind !== 'escape';
+  return !!(base.food || base.formation || base.category === 'puppet');
+}
+
+/**
+ * A talisman or dish at a better grade: what it does, stronger by the grade's share. An array disc
+ * and a puppet keep their numbers in their own tables and are scaled where they are used (gradeMult).
+ */
+function craftVariant(base: ItemDef, grade: GradeDef): ItemDef {
+  const m = grade.mult;
+  const scale = (mods: Modifier[]) => mods.map((x) => ({ key: x.key, value: round3(x.value * m) }));
+  const t = base.talisman;
+  const c = t?.combat;
+  const f = base.food;
+  return {
+    ...base,
+    id: base.id + grade.suffix,
+    name: `${grade.name} ${base.name}`,
+    sellPrice: Math.max(1, Math.round(base.sellPrice * grade.sellMult)),
+    baseId: base.id,
+    grade: grade.id,
+    // The numbers written in a description are the plain one's; say by how much this one beats them.
+    description: `${base.description} ${grade.name}: ${Math.round((m - 1) * 100)}% stronger than plain.`,
+    talisman: t && {
+      ...t,
+      combat: c && (c.kind === 'attack' ? { ...c, mult: round3(c.mult * m) } : c.kind === 'shield' ? { ...c, modifiers: scale(c.modifiers) } : c),
+      buff: t.buff && { ...t.buff, modifiers: scale(t.buff.modifiers) },
+    },
+    food: f && { ...f, heal: Math.round(f.heal * m), buff: f.buff && { ...f.buff, modifiers: scale(f.buff.modifiers) } },
+  };
+}
+
 // Equipment for the immortal ranks, derived from the realm curve rather than hand-written, and
 // graded by the same rules as everything else a forge turns out.
 list.push(...highGear());
@@ -650,8 +705,10 @@ for (const base of list) {
   if (NO_VARIANTS.has(base.id) || SECT_GEAR_IDS.has(base.id)) continue;
   if (base.pill) for (const g of PILL_GRADES) if (g.suffix) variants.push(pillVariant(base, g));
   if (base.equip) for (const g of EQUIP_GRADES) if (g.suffix) variants.push(equipVariant(base, g));
+  if (craftGradable(base)) for (const g of CRAFT_GRADES) if (g.suffix) variants.push(craftVariant(base, g));
 }
 for (const base of list) {
+  if (craftGradable(base) && !NO_VARIANTS.has(base.id)) base.grade = 'plain';
   if (base.pill && !NO_VARIANTS.has(base.id)) base.grade = 'mid';
   if (base.equip) base.grade = SECT_GEAR_IDS.has(base.id) ? 'superior' : 'common';
 }
@@ -667,12 +724,31 @@ export function gradedItemId(baseId: string, tier: number): string {
   if (!base || NO_VARIANTS.has(baseId)) return baseId;
   if (base.pill) return baseId + PILL_GRADES[tier].suffix;
   if (base.equip) return baseId + EQUIP_GRADES[tier].suffix;
+  if (craftGradable(base)) return baseId + CRAFT_GRADES[tier].suffix;
   return baseId;
 }
 
 export function isGraded(baseId: string): boolean {
   const base = ITEMS[baseId];
-  return !!base && !NO_VARIANTS.has(baseId) && !!(base.pill || base.equip);
+  return !!base && !NO_VARIANTS.has(baseId) && !!(base.pill || base.equip || craftGradable(base));
+}
+
+/** The grades an item comes in: a pill's, gear's, or the other crafts'. */
+export function gradesOf(itemId: string): GradeDef[] {
+  const def = ITEMS[itemId];
+  return def?.pill ? PILL_GRADES : def?.equip ? EQUIP_GRADES : CRAFT_GRADES;
+}
+
+/** The name of this item's grade ('Fine', 'Peak-Grade'), or '' for one without grades. */
+export function gradeNameOf(itemId: string): string {
+  const def = ITEMS[itemId];
+  return (def?.grade && gradesOf(itemId).find((g) => g.id === def.grade)?.name) || '';
+}
+
+/** How much stronger this item is for its grade: 1 for a plain one, or anything without grades. */
+export function gradeMult(itemId: string): number {
+  const def = ITEMS[itemId];
+  return (def?.grade && gradesOf(itemId).find((g) => g.id === def.grade)?.mult) || 1;
 }
 
 export function item(id: string): ItemDef {

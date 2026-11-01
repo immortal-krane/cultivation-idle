@@ -201,7 +201,7 @@ export interface ItemDef {
   formation?: string;
 }
 
-export type ToolKind = 'furnace' | 'hammer' | 'flame';
+export type ToolKind = 'furnace' | 'hammer' | 'flame' | 'brush' | 'compass' | 'wok' | 'knife';
 
 export interface TalismanEffect {
   combat?:

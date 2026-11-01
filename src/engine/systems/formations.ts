@@ -1,5 +1,5 @@
 import { FORMATION_SLOT_LEVELS, FORMATIONS, type FormationDef } from '../../data/formations';
-import { ITEMS } from '../../data/items';
+import { gradeMult, gradeNameOf, ITEMS } from '../../data/items';
 import type { Modifier } from '../../data/types';
 import type { GameContext, GameState } from '../state';
 import { roomLevel } from './abode';
@@ -14,11 +14,19 @@ export function formationSlotCount(state: GameState): number {
   return Math.min(state.formations.slots.length, fromSkill + roomLevel(state, 'formationCore'));
 }
 
+/** The array a disc lays out: a better disc's bonuses raised by its grade (Stage 15), and named for it. */
+export function formationOf(itemId: string): FormationDef | undefined {
+  const def = FORMATIONS[ITEMS[itemId]?.formation ?? ''];
+  const m = gradeMult(itemId);
+  if (!def || m === 1) return def;
+  return { ...def, name: `${gradeNameOf(itemId)} ${def.name}`, modifiers: def.modifiers.map((x) => ({ key: x.key, value: Math.round(x.value * m * 1000) / 1000 })) };
+}
+
 export function installedFormations(state: GameState): FormationDef[] {
   const count = formationSlotCount(state);
   return state.formations.slots
     .slice(0, count)
-    .map((id) => (id ? FORMATIONS[ITEMS[id]?.formation ?? ''] : undefined))
+    .map((id) => (id ? formationOf(id) : undefined))
     .filter((f): f is FormationDef => !!f);
 }
 

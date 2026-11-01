@@ -169,7 +169,8 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
   const ruined = !herFurnace && chance(s.rng, ruinChance(s, def));
   let xpMult = 1;
   if (ruined) {
-    addItem(s, RUINED_OUTPUT, 1);
+    // Dregs are what a furnace or a forge leaves; a spoiled talisman, array, dish or puppet leaves nothing.
+    if (def.skill === 'alchemy' || def.skill === 'forging') addItem(s, RUINED_OUTPUT, 1);
     xpMult = 0.5;
     addStat(s, 'ruinedBatches');
   }

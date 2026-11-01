@@ -109,7 +109,8 @@ export function affinityLabel(state: GameState, element: Element): string {
 }
 
 /** Each treasure already attuned makes the next one harder to hold. */
-function burden(state: GameState): number {
+/** What the treasures you have attuned take off your power to subdue another: each holds a share of your soul. */
+export function burden(state: GameState): number {
   return attunedTreasures(state).reduce((sum, t) => sum + effectivePotency(t) * 0.9, 0);
 }
 
@@ -218,7 +219,8 @@ export function subdue(ctx: GameContext, uid: number, roll: () => number): Subdu
   ctx.invalidate();
   return {
     success: false,
-    text: `It resists. You lose ${damage.toLocaleString('en')} vitality and your qi turns over. Try again when you are stronger.`,
+    // What helps, said (Fish: "try again when you are stronger" did not say how).
+    text: `It resists. You lose ${damage.toLocaleString('en')} vitality and your qi turns over. A higher stage, a steadier Dao heart or fewer treasures attuned would help.`,
   };
 }
 

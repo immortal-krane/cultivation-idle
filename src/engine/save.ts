@@ -187,6 +187,16 @@ const migrations: Record<number, Migration> = {
     if (raw.legacy) raw.legacy.remembered ??= { skills: {}, daos: {} };
     return raw;
   },
+  86: (raw) => {
+    // Talismans, arrays, dishes and puppets come in grades, each craft with a tool of its own.
+    if (raw.crafting) {
+      raw.crafting.brush ??= null;
+      raw.crafting.compass ??= null;
+      raw.crafting.wok ??= null;
+      raw.crafting.knife ??= null;
+    }
+    return raw;
+  },
   // 68 -> 69: the story can be put aside for later.
   68: (raw) => {
     if (raw.story) raw.story.aside ??= false;

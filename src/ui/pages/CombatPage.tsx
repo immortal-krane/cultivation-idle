@@ -5,7 +5,7 @@ import { GearSets } from '../GearSets';
 import { wornTitle } from '../../data/titles';
 import { TitleTag } from '../TitleTag';
 import { MONSTERS, PATHS, REGIONS, regionFloor, TECHNIQUES } from '../../data/combat';
-import { ITEM_LIST, ITEMS } from '../../data/items';
+import { gradeMult, gradeNameOf, ITEM_LIST, ITEMS } from '../../data/items';
 import { MANUALS } from '../../data/manuals';
 import { REALMS, realmTitle, statGrowth } from '../../data/realms';
 import { pathLevel } from '../../engine/modifiers';
@@ -606,7 +606,9 @@ function TalismanTab() {
   const game = useGame();
   const s = game.state;
   const all = ITEM_LIST.filter((i) => i.talisman && !i.baseId);
-  const belt = new Set(s.talismanBelt.filter(Boolean));
+  // A talisman's grades (Stage 15) are one card: what is held of each, the belt by any of them.
+  const grades = (id: string) => ITEM_LIST.filter((i) => (i.id === id || i.baseId === id) && (s.bank[i.id] ?? 0) > 0).sort((a, b) => gradeMult(b.id) - gradeMult(a.id));
+  const belt = new Set(s.talismanBelt.filter(Boolean).map((id) => ITEMS[id!]?.baseId ?? id));
   const buffIds = new Map<string, string>();
   for (const t of all) {
     if (t.talisman?.buff) buffIds.set(t.talisman.buff.id, t.id);
@@ -641,7 +643,8 @@ function TalismanTab() {
       </section>
       <div className="grid">
         {all.map((t) => {
-          const held = s.bank[t.id] ?? 0;
+          const kinds = grades(t.id);
+          const held = kinds.reduce((n, i) => n + (s.bank[i.id] ?? 0), 0);
           return (
             <div key={t.id} className="card col" style={{ gap: 4 }}>
               <span>
@@ -649,10 +652,16 @@ function TalismanTab() {
                 {belt.has(t.id) && <span className="jade text-xs"> · on your belt</span>}
               </span>
               <span className="muted text-sm">{effectLine(t.id)}</span>
-              <span className={held > 0 ? 'text-xs' : 'faint text-xs'}>{held > 0 ? `${fmt(held, 0)} held` : 'None held. Made with Talisman Crafting.'}</span>
+              <span className={held > 0 ? 'text-xs' : 'faint text-xs'}>
+                {held > 0
+                  ? kinds.length > 1 || kinds[0]?.baseId
+                    ? `${fmt(held, 0)} held: ${kinds.map((i) => `${fmt(s.bank[i.id], 0)} ${gradeNameOf(i.id)}`).join(', ')}`
+                    : `${fmt(held, 0)} held`
+                  : 'None held. Made with Talisman Crafting.'}
+              </span>
               {t.talisman?.buff && held > 0 && (
-                <button className="small" onClick={() => game.usePill(t.id)}>
-                  Use one
+                <button className="small" onClick={() => game.usePill(kinds[0].id)}>
+                  Use {kinds[0].baseId ? `a ${gradeNameOf(kinds[0].id)} one` : 'one'}
                 </button>
               )}
             </div>
