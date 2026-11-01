@@ -13,8 +13,8 @@ import { ROOT_GRADES } from '../../data/roots';
 import { rankDef } from '../../data/physiqueRanks';
 import { currentBody } from '../../engine/systems/ascent';
 import type { ModifierKey } from '../../data/types';
-import { breakdown } from '../../engine/modifiers';
-import { playerStats } from '../../engine/stats';
+import { breakdown, LAYER_NAMES } from '../../engine/modifiers';
+import { critMultOf, playerStats } from '../../engine/stats';
 import { rootMultiplier } from '../../engine/systems/character';
 import { elementCompatibility } from '../../engine/systems/cultivation';
 import { Bar, ConfirmButton, ElementTag, ModifierList, PageHeader, PageTabs } from '../components';
@@ -209,6 +209,9 @@ export function CharacterPage() {
                 <span>{stats.attackIntervalSec.toFixed(2)}s</span>
                 <span>Crit chance</span>
                 <span>{stats.critChance.toFixed(1)}%</span>
+                {/* Crit chance stops at 100%; the rest goes here (stats.ts, critMultOf). */}
+                <span>Crit damage</span>
+                <span>×{critMultOf(stats).toFixed(2)}</span>
                 <span>Max qi</span>
                 <span>{fmtInt(stats.maxQi)}</span>
                 <span>Qi regained</span>
@@ -239,10 +242,20 @@ export function CharacterPage() {
                     only, so on the default level a click showed nothing at all. */}
                 {focus === k && (
                   <div className="kv" style={{ margin: '4px 10px 8px' }}>
+                    {/* What each really adds beside what it says (modifiers.ts, breakdown): a layer
+                        multiplies, and a bonus on a big pile adds less than its number. */}
                     {breakdown(s, k).map((b) => (
                       <Fragment key={b.source}>
-                        <span>{b.source}</span>
-                        <span>{describeModifier(k, b.value).split(' ')[0]}</span>
+                        <span>
+                          {b.source}
+                          {b.layer && <span className="faint"> · {LAYER_NAMES[b.layer].toLowerCase()}, multiplies</span>}
+                        </span>
+                        <span>
+                          {describeModifier(k, b.value).split(' ')[0]}
+                          {b.effect !== undefined && Math.abs(b.effect - b.value) >= 0.5 && (
+                            <span className="faint"> (really {describeModifier(k, b.effect).split(' ')[0]})</span>
+                          )}
+                        </span>
                       </Fragment>
                     ))}
                   </div>

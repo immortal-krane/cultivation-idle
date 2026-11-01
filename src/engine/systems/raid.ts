@@ -3,7 +3,7 @@ import { RAID_FIGHT_SEC } from '../../data/ownSect';
 import { REALMS } from '../../data/realms';
 import { ELDER_BY_ID } from '../../data/sectElders';
 import type { BaseElement, DamageType, MonsterDef } from '../../data/types';
-import { CRIT_MULT, playerStats } from '../stats';
+import { critMultOf, playerStats } from '../stats';
 import { addStat, type GameContext, type GameState, type IncomingRaid } from '../state';
 import { blowAt, blowFrom, damageReduction, hitChance, killExperience, killSpoils, realmSuppression } from './combat';
 import { burstCost, type HandBlow } from './hunt';
@@ -64,7 +64,7 @@ export function raiderDef(g: GameContext, raid: IncomingRaid, i: number): Monste
     0.85 *
     me.attack *
     (STRIKE_SEC / Math.max(STRIKE_SEC, me.attackIntervalSec)) *
-    (1 + (me.critChance / 100) * (CRIT_MULT - 1)) *
+    (1 + (me.critChance / 100) * (critMultOf(me) - 1)) *
     realmSuppression(me.realm, raid.realm) *
     (1 - damageReduction(defense, raid.realm)) *
     hitChance(me.accuracy, evasion);

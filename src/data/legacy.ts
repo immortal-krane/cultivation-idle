@@ -41,13 +41,13 @@ export const PERKS: PerkDef[] = [
   { id: 'innateLuck', name: 'Fated', icon: '🍀', kind: 'birth', maxRank: 5, baseCost: 4, growth: 1.5, description: '+3 innate luck at birth per rank.' },
   { id: 'physiqueChance', name: 'Blood of the Ancients', icon: '🩸', kind: 'birth', maxRank: 4, baseCost: 8, growth: 1.7, description: '+5% chance of a special physique at birth per rank.' },
   { id: 'inheritedWealth', name: 'Hidden Inheritance', icon: '💠', kind: 'birth', maxRank: 5, baseCost: 3, growth: 1.5, description: 'A cache from your past life: +500 spirit stones at birth per rank.' },
-  { id: 'skillRetention', name: 'Muscle Memory', icon: '🛠️', kind: 'birth', maxRank: 6, baseCost: 10, growth: 1.5, description: 'Keep 5% of every skill’s XP per rank when you are reborn.' },
+  { id: 'skillRetention', name: 'Muscle Memory', icon: '🛠️', kind: 'birth', maxRank: 6, baseCost: 10, growth: 1.5, description: 'A skill learns 2× more per rank (×13 at full rank) until it is back to the most a past life gave it; past that, the ordinary pace.' },
   { id: 'rememberedManuals', name: 'Remembered Scriptures', icon: '📖', kind: 'birth', maxRank: 1, baseCost: 30, growth: 1, description: 'Every cultivation manual you learned stays in your memory. Techniques are kept by Remembered Arts, in the Body branch.' },
   { id: 'rememberedTechniques', name: 'Remembered Arts', icon: '📜', kind: 'birth', maxRank: 1, baseCost: 40, growth: 1, description: 'Every combat technique you learned stays in your memory. Cultivation manuals are kept by Remembered Scriptures, in the Life branch.' },
   { id: 'soulBoundAbode', name: 'Soul-Bound Abode', icon: '🏡', kind: 'birth', maxRank: 1, baseCost: 60, growth: 1, description: 'Your cave abode, location and rooms, waits for you in the next life.' },
   { id: 'cultivationMemory', name: 'Echoes of Cultivation', icon: '🧘', kind: 'passive', maxRank: 10, baseCost: 6, growth: 1.35, perRank: [{ key: 'cultivationPct', value: 5 }], description: 'Your soul remembers the way qi flows.' },
   { id: 'craftMemory', name: 'Craftsman’s Soul', icon: '⚒️', kind: 'passive', maxRank: 5, baseCost: 5, growth: 1.4, perRank: [{ key: 'skillXpPct', value: 4 }], description: 'Hands that have worked for a thousand years learn quickly.' },
-  { id: 'daoMemory', name: 'Dao Memory', icon: '☯️', kind: 'passive', maxRank: 5, baseCost: 6, growth: 1.4, perRank: [{ key: 'insightPct', value: 5 }], description: 'Truths once grasped are easier to grasp again.' },
+  { id: 'daoMemory', name: 'Dao Memory', icon: '☯️', kind: 'passive', maxRank: 5, baseCost: 6, growth: 1.4, perRank: [{ key: 'insightPct', value: 5 }], description: 'Truths once grasped are easier to grasp again: a Dao gains 2× more insight per rank (×11 at full rank) until it is back to the level a past life reached.' },
   { id: 'longLife', name: 'Long Life', icon: '🐢', kind: 'passive', maxRank: 5, baseCost: 8, growth: 1.5, perRank: [{ key: 'lifespanFlat', value: 15 }], description: 'A vigorous soul lingers longer in its body.' },
   { id: 'heavensFavor', name: 'Heaven’s Favour', icon: '🌟', kind: 'passive', maxRank: 3, baseCost: 12, growth: 1.8, perRank: [{ key: 'opportunityChancePct', value: 10 }], description: 'Fortune finds those it has found before.' },
   // The imprint tree's own (the owner's skill tree, 2026-10-23): more to spend imprints on, each a
@@ -77,13 +77,15 @@ export const PERKS: PerkDef[] = [
   { id: 'gentleFate', name: 'Gentle Fate', icon: '🌙', kind: 'passive', maxRank: 3, baseCost: 30, growth: 1.6, perRank: [{ key: 'hpRegenPct', value: 5 }], description: 'Fortune is kind to the long-lived, and wounds close sooner.' },
   { id: 'patientFields', name: 'Patient Fields', icon: '🌾', kind: 'passive', maxRank: 3, baseCost: 30, growth: 1.6, perRank: [{ key: 'farmingYieldPct', value: 5 }], description: 'A cultivator with years to spare grows a better harvest.' },
   // The keystones, one at the end of each branch: dear, single-rank, and only for a branch
-  // walked to its end (every node it grows from).
-  { id: 'heartOfFurnace', name: 'Heart of the Furnace', icon: '🔆', kind: 'passive', maxRank: 1, baseCost: 260, growth: 1, perRank: [{ key: 'cultivationPct', value: 15 }, { key: 'breakthroughChance', value: 3 }], description: 'The whole of the Cultivation branch, burning as one.' },
-  { id: 'enlightenedSoul', name: 'Enlightened Soul', icon: '🕉️', kind: 'passive', maxRank: 1, baseCost: 240, growth: 1, perRank: [{ key: 'insightPct', value: 15 }], description: 'Truth seen so many times it no longer needs looking for.' },
-  { id: 'indomitableFrame', name: 'Indomitable Frame', icon: '🏯', kind: 'passive', maxRank: 1, baseCost: 240, growth: 1, perRank: [{ key: 'maxHpPct', value: 10 }, { key: 'attackPct', value: 5 }], description: 'A body that has fallen in a hundred lives and stood up in every one.' },
-  { id: 'grandmasterLegacy', name: 'Grandmaster’s Legacy', icon: '🎖️', kind: 'passive', maxRank: 1, baseCost: 220, growth: 1, perRank: [{ key: 'skillXpPct', value: 10 }, { key: 'craftQualityFlat', value: 3 }], description: 'Every craft you ever mastered, remembered at once.' },
+  // walked to its end (every node it grows from). They gave less than their branch's first node for
+  // four times the imprints (Enlightened Soul's +15% insight beside Dao Memory's +25%, mrityunjay's
+  // report), so they pay like the end of a branch now, 2026-11-01.
+  { id: 'heartOfFurnace', name: 'Heart of the Furnace', icon: '🔆', kind: 'passive', maxRank: 1, baseCost: 260, growth: 1, perRank: [{ key: 'cultivationPct', value: 40 }, { key: 'breakthroughChance', value: 5 }], description: 'The whole of the Cultivation branch, burning as one.' },
+  { id: 'enlightenedSoul', name: 'Enlightened Soul', icon: '🕉️', kind: 'passive', maxRank: 1, baseCost: 240, growth: 1, perRank: [{ key: 'insightPct', value: 50 }], description: 'Truth seen so many times it no longer needs looking for.' },
+  { id: 'indomitableFrame', name: 'Indomitable Frame', icon: '🏯', kind: 'passive', maxRank: 1, baseCost: 240, growth: 1, perRank: [{ key: 'maxHpPct', value: 25 }, { key: 'attackPct', value: 15 }], description: 'A body that has fallen in a hundred lives and stood up in every one.' },
+  { id: 'grandmasterLegacy', name: 'Grandmaster’s Legacy', icon: '🎖️', kind: 'passive', maxRank: 1, baseCost: 220, growth: 1, perRank: [{ key: 'skillXpPct', value: 30 }, { key: 'craftQualityFlat', value: 3 }], description: 'Every craft you ever mastered, remembered at once.' },
   { id: 'childOfHeaven', name: 'Child of Heaven', icon: '☀️', kind: 'passive', maxRank: 1, baseCost: 240, growth: 1, perRank: [{ key: 'luckFlat', value: 5 }, { key: 'lootChancePct', value: 5 }], description: 'Heaven has noticed you, and for once it is pleased.' },
-  { id: 'ageless', name: 'Ageless', icon: '⏳', kind: 'passive', maxRank: 1, baseCost: 220, growth: 1, perRank: [{ key: 'lifespanFlat', value: 50 }], description: 'Time takes a little less from a soul this old.' },
+  { id: 'ageless', name: 'Ageless', icon: '⏳', kind: 'passive', maxRank: 1, baseCost: 220, growth: 1, perRank: [{ key: 'lifespanFlat', value: 100 }], description: 'Time takes a little less from a soul this old.' },
   { id: 'pillTolerance', name: 'Seasoned Meridians', icon: '🧪', kind: 'passive', maxRank: 4, baseCost: 10, growth: 1.5, perRank: [{ key: 'toxicityThreshold', value: 5 }], description: 'A body that has taken many pills takes a few more.' },
 ];
 

@@ -67,6 +67,12 @@ class AudioEngine {
   /** The walk's ambience (wind, birds, a river, a town), under the sound effects' volume. */
   ambientBus!: GainNode;
   reverb!: ConvolverNode;
+  /**
+   * Where music and effects send their echo: into the one reverb, each at its own bus's volume, so
+   * the Music slider at 0 silences the music's echo too and not only its dry sound.
+   */
+  musicReverb!: GainNode;
+  sfxReverb!: GainNode;
   private noise: AudioBuffer | null = null;
   private lastPlayed: Partial<Record<SfxId, number>> = {};
   private unlockListeners: (() => void)[] = [];
@@ -115,6 +121,10 @@ class AudioEngine {
     wet.gain.value = 0.35;
     this.reverb.connect(wet);
     wet.connect(this.master);
+    this.musicReverb = ctx.createGain();
+    this.musicReverb.connect(this.reverb);
+    this.sfxReverb = ctx.createGain();
+    this.sfxReverb.connect(this.reverb);
     this.applyVolumes();
     for (const fn of this.unlockListeners.splice(0)) fn();
   }
@@ -126,6 +136,8 @@ class AudioEngine {
     this.master.gain.setTargetAtTime(s.muted ? 0 : s.masterVolume, t, 0.05);
     this.sfxBus.gain.setTargetAtTime(s.sfxVolume, t, 0.05);
     this.musicBus.gain.setTargetAtTime(s.musicVolume, t, 0.2);
+    this.sfxReverb.gain.setTargetAtTime(s.sfxVolume, t, 0.05);
+    this.musicReverb.gain.setTargetAtTime(s.musicVolume, t, 0.2);
     this.ambientBus.gain.setTargetAtTime(s.sfxVolume * 0.8, t, 0.2);
   }
 
@@ -151,6 +163,11 @@ class AudioEngine {
     g.connect(this.sfxBus);
     src.start();
     return true;
+  }
+
+  /** The echo send for a sound going to `dest`: the music's for music, the effects' for the rest. */
+  reverbFor(dest?: AudioNode): GainNode {
+    return dest === this.musicBus ? this.musicReverb : this.sfxReverb;
   }
 
   /** A generated reverb tail: decaying stereo noise. */
@@ -206,7 +223,7 @@ class AudioEngine {
       const send = ctx.createGain();
       send.gain.value = opts.reverb;
       env.connect(send);
-      send.connect(this.reverb);
+      send.connect(this.reverbFor(opts.dest));
     }
     osc.start(t0);
     osc.stop(t0 + (opts.attack ?? 0.005) + opts.decay + 0.05);
@@ -233,7 +250,7 @@ class AudioEngine {
       const send = ctx.createGain();
       send.gain.value = opts.reverb;
       env.connect(send);
-      send.connect(this.reverb);
+      send.connect(this.sfxReverb);
     }
     src.start(t0);
     src.stop(t0 + opts.decay + 0.05);

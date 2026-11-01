@@ -8,6 +8,7 @@ import { gainInsight } from './dao';
 import { addItem, itemCount, removeItem } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { skillCap, skillLevel } from './skills';
+import { skillCatchUp } from './memory';
 
 // Spirit Farming. See docs/SPEC.md (M2) §6.
 
@@ -84,7 +85,7 @@ export function harvest(g: GameContext, index: number): boolean {
   const skill = s.skills.farming;
   const cap = skillCap(s);
   const before = levelFromXp(skill.xp, cap);
-  skill.xp += crop.xp * (1 + g.mods().skillXpPct / 100);
+  skill.xp += crop.xp * (1 + g.mods().skillXpPct / 100) * (before < cap ? skillCatchUp(s, 'farming') : 1);
   const after = levelFromXp(skill.xp, cap);
   if (after > before) g.log(`Spirit Farming reached level ${after}.`, 'success');
   addStat(s, 'skillActions');

@@ -319,7 +319,7 @@ function KillerMoves() {
         <h3>Killer moves</h3>
         <span className="gold text-sm">{active.size} active</span>
       </div>
-      <span className="faint text-xs">Certain Gu held together, all awake, make a killer move on top of their own abilities.</span>
+      <span className="faint text-xs">Certain Gu held together, all awake, make a killer move on top of their own abilities. A killer move’s growth multiplies your other bonuses rather than adding to them.</span>
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(240px, 100%), 1fr))' }}>
         {shown.map((k) => (
           <div key={k.id} className={`card ${active.has(k.id) ? 'active' : 'locked'}`}>

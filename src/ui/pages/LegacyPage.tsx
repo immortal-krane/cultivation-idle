@@ -85,6 +85,8 @@ export function LegacyPage() {
         <span className="faint text-sm">
           Scatter your cultivation and be reborn. You lose your realm, items, sect standing and skills (unless perks preserve them).
           Choosing the wheel earns full imprints; dying of old age earns 80%. Requires {realmTitle(VOLUNTARY_REALM_REQ)}.
+          The perks of past lives multiply your other bonuses instead of adding to them, and Muscle Memory and Dao Memory bring your skills
+          and Daos back quickly to where this life leaves them.
         </span>
         <ConfirmButton
           className="danger"

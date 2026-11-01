@@ -26,7 +26,7 @@ import { ITEMS } from '../data/items';
 import { MANUALS } from '../data/manuals';
 import { CORE_GRADES, FOUNDATION_GRADES, REALMS, SOUL_STRENGTHS } from '../data/realms';
 import { bodyModifierSource } from './systems/ascent';
-import type { Modifier, ModifierKey } from '../data/types';
+import type { BonusLayer, Modifier, ModifierKey } from '../data/types';
 import type { GameState, ModifierTotals } from './state';
 import { daoModifierSources, masteryModifierSources, uniqueDaoModifierSource } from './systems/dao';
 import { levelFromXp } from './xp';
@@ -45,6 +45,46 @@ import { soulModifierSources } from './systems/soul';
 export interface ModifierSource {
   source: string;
   modifiers: Modifier[];
+  /** Set for a bonus that multiplies the pile instead of joining it (LAYERED). */
+  layer?: BonusLayer;
+}
+
+export const LAYER_NAMES: Record<BonusLayer, string> = { pastLives: 'Past lives', killerMoves: 'Killer moves' };
+
+/**
+ * The bonuses that grow you, where a layer multiplies the pile of everything else. All of them
+ * adding into one pile, a late cultivator at +600% got 2% from a killer move that said +15%, and a
+ * past life's perks were worth almost nothing (mrityunjay's report). Each layer adds within itself
+ * and multiplies the pile: +600% with past lives at +65% is ×7 × 1.65. Chances, flat numbers and
+ * every other key still only add: a chance that multiplied would run past certainty.
+ */
+export const LAYERED = new Set<ModifierKey>([
+  'cultivationPct', 'insightPct', 'skillXpPct', 'pathXpPct', 'temperingPct', 'farmingYieldPct',
+  'attackPct', 'maxHpPct', 'physiquePct', 'qiShieldPct', 'soulDefensePct', 'maxQiPct', 'qiRegenPct',
+]);
+
+export interface Layering {
+  /** What the pile alone comes to, for each key a layer touched. */
+  pile: Partial<Record<ModifierKey, number>>;
+  /** Each layer's own total, by key. */
+  layers: Partial<Record<BonusLayer, Partial<Record<ModifierKey, number>>>>;
+}
+
+/** How each set of totals was layered, for a breakdown to show (computeTotals). */
+const LAYERING = new WeakMap<ModifierTotals, Layering>();
+
+/** The pile and the layers behind one key of these totals: the pile alone if no layer touched it. */
+export function layersOf(mods: ModifierTotals, key: ModifierKey): { pile: number; layers: { layer: BonusLayer; name: string; pct: number }[] } {
+  const l = LAYERING.get(mods);
+  const layers = (Object.keys(l?.layers ?? {}) as BonusLayer[])
+    .map((layer) => ({ layer, name: LAYER_NAMES[layer], pct: l!.layers[layer]![key] ?? 0 }))
+    .filter((x) => x.pct !== 0);
+  return { pile: l?.pile[key] ?? mods[key], layers };
+}
+
+/** A pile of +`pile`% times each layer's own: the total as one percentage. */
+function multiplied(pile: number, layers: number[]): number {
+  return layers.reduce((m, pct) => m * (1 + pct / 100), Math.max(0, 1 + pile / 100)) * 100 - 100;
 }
 
 const KEYS: ModifierKey[] = [
@@ -204,18 +244,41 @@ export function collectSources(state: GameState): ModifierSource[] {
 
 export function computeTotals(state: GameState): ModifierTotals {
   const totals = emptyTotals();
+  const layering: Layering = { pile: {}, layers: {} };
   for (const src of collectSources(state)) {
-    for (const m of src.modifiers) totals[m.key] += m.value;
+    for (const m of src.modifiers) {
+      if (src.layer && LAYERED.has(m.key)) {
+        const layer = (layering.layers[src.layer] ??= {});
+        layer[m.key] = (layer[m.key] ?? 0) + m.value;
+      } else totals[m.key] += m.value;
+    }
   }
+  for (const key of LAYERED) {
+    const layers = Object.values(layering.layers).map((l) => l[key] ?? 0).filter((v) => v !== 0);
+    if (!layers.length) continue;
+    layering.pile[key] = totals[key];
+    totals[key] = multiplied(totals[key], layers);
+  }
+  LAYERING.set(totals, layering);
   return totals;
 }
 
-/** Breakdown of one modifier key for tooltips. */
-export function breakdown(state: GameState, key: ModifierKey): { source: string; value: number }[] {
-  const out: { source: string; value: number }[] = [];
+/**
+ * Breakdown of one modifier key for tooltips. `effect`, for a key that layers, is what the bonus
+ * really adds to the total as things stand (what losing it would cost): +15% on a pile of +600% is
+ * about +2%, and +15% in a layer of its own is +15%.
+ */
+export function breakdown(state: GameState, key: ModifierKey): { source: string; value: number; layer?: BonusLayer; effect?: number }[] {
+  const rows: { source: string; value: number; layer?: BonusLayer }[] = [];
   for (const src of collectSources(state)) {
     const value = src.modifiers.filter((m) => m.key === key).reduce((s, m) => s + m.value, 0);
-    if (value !== 0) out.push({ source: src.source, value });
+    if (value !== 0) rows.push({ source: src.source, value, layer: LAYERED.has(key) ? src.layer : undefined });
   }
-  return out;
+  if (!LAYERED.has(key)) return rows;
+  const sumOf = (layer?: BonusLayer) => rows.filter((r) => r.layer === layer).reduce((s, r) => s + r.value, 0);
+  return rows.map((r) => {
+    const sum = sumOf(r.layer);
+    const without = 100 + sum - r.value;
+    return { ...r, effect: without > 0 ? ((100 + sum) / without - 1) * 100 : undefined };
+  });
 }

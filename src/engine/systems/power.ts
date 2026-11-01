@@ -1,6 +1,6 @@
 import { REALMS } from '../../data/realms';
 import type { MonsterDef } from '../../data/types';
-import { CRIT_MULT } from '../stats';
+import { critMultOf } from '../stats';
 import { damageReduction, elementMultiplier, hitChance, masteryMultiplier, realmSuppression } from './combat';
 import type { DuelStats } from './rivals';
 
@@ -38,9 +38,10 @@ export function powerOf(s: {
   defense: number;
   attackIntervalSec: number;
   critChance: number;
+  critMult?: number;
 }): PowerParts {
   const base = realmAt(s.realm).stats;
-  const offence = (s.attack * (1 + (Math.min(100, s.critChance) / 100) * (CRIT_MULT - 1))) / Math.max(0.2, s.attackIntervalSec);
+  const offence = (s.attack * (1 + (Math.min(100, s.critChance) / 100) * (critMultOf(s) - 1))) / Math.max(0.2, s.attackIntervalSec);
   const toughness = s.maxHp / (1 - damageReduction(s.defense, s.realm));
   const agility = Math.max(0.25, (s.accuracy / Math.max(1, base.accuracy) + s.evasion / Math.max(1, base.evasion)) / 2);
   return { power: Math.round(Math.sqrt(offence * toughness) * Math.sqrt(agility)), offence, toughness, agility };
@@ -62,7 +63,7 @@ export function duelPower(d: DuelStats): PowerParts {
 export function matchupPower(a: DuelStats, b: DuelStats): { mine: number; theirs: number } {
   const side = (x: DuelStats, y: DuelStats) => {
     const offence =
-      ((x.attack * (1 + (Math.min(100, x.critChance) / 100) * (CRIT_MULT - 1))) / Math.max(0.2, x.attackIntervalSec)) *
+      ((x.attack * (1 + (Math.min(100, x.critChance) / 100) * (critMultOf(x) - 1))) / Math.max(0.2, x.attackIntervalSec)) *
       elementMultiplier(x.element, y.element) *
       masteryMultiplier(x, y, x.element) *
       realmSuppression(x.realm, y.realm) *

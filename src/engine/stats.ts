@@ -6,6 +6,11 @@ import type { GameState, ModifierTotals } from './state';
 export const UNARMED_SPEED_SEC = 2.6;
 export const BASE_CRIT_CHANCE = 5;
 export const CRIT_MULT = 1.5;
+/**
+ * Crit chance stops at 100%; what is over it goes into how hard a crit lands, each point a point
+ * of crit damage (a player asked whether 120% was wasted: it was).
+ */
+export const critMultOf = (s: { critMult?: number }) => s.critMult ?? CRIT_MULT;
 
 export interface CombatStats {
   realm: number;
@@ -19,6 +24,8 @@ export interface CombatStats {
   hpRegen: number;
   attackIntervalSec: number;
   critChance: number;
+  /** A crit's damage, ×: 1.5, and more once crit chance passes 100%. */
+  critMult?: number;
   lifesteal: number;
 }
 
@@ -55,6 +62,7 @@ export function playerStats(state: GameState, mods: ModifierTotals): CombatStats
     hpRegen: mods.hpRegenFlat + (maxHp * mods.hpRegenPct) / 100 / 60,
     attackIntervalSec: speed / (1 + mods.attackSpeedPct / 100),
     critChance: Math.min(100, BASE_CRIT_CHANCE + mods.critChancePct),
+    critMult: CRIT_MULT + Math.max(0, BASE_CRIT_CHANCE + mods.critChancePct - 100) / 100,
     lifesteal: mods.lifestealPct,
   };
 }

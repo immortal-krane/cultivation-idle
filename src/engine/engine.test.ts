@@ -1605,7 +1605,8 @@ describe('lifespan, reincarnation & legacy', () => {
     // In the imprint tree's order: each grows from the one before it on its branch.
     for (const id of ['cultivationMemory', 'craftMemory', 'skillRetention', 'longLife', 'inheritedWealth', 'rememberedManuals']) game.buyPerk(id);
     expect(s.legacy.imprints).toBe(100 - 6 - 5 - 10 - 8 - 3 - 30);
-    expect(game.mods().cultivationPct).toBeCloseTo(cultBefore + 5);
+    // A past life's perks multiply the pile (modifiers.ts, LAYERED): +5% of it, not +5 on it.
+    expect(game.mods().cultivationPct).toBeCloseTo((100 + cultBefore) * 1.05 - 100);
 
     const extraManual = Object.keys(MANUALS).find((id) => !s.player.learnedManuals.includes(id))!;
     s.player.learnedManuals.push(extraManual);
@@ -1628,7 +1629,9 @@ describe('lifespan, reincarnation & legacy', () => {
     expect(n.legacy.pastLives).toHaveLength(1);
     expect(n.player.realm).toBe(0);
     expect(n.bank).toEqual({});
-    expect(n.skills.mining.xp).toBeCloseTo(500);
+    // Muscle Memory keeps no XP now; it remembers how far the skill got, to hurry the next life back.
+    expect(n.skills.mining.xp).toBe(0);
+    expect(n.legacy.remembered.skills.mining).toBe(10000);
     expect(n.stats.kills).toBe(42);
     expect(n.player.learnedManuals).toContain(extraManual);
 
@@ -1637,7 +1640,7 @@ describe('lifespan, reincarnation & legacy', () => {
     expect(n.spiritStones).toBe(520);
     expect(n.player.ageYears).toBe(16);
     expect(n.player.bornWorldSec).toBe(n.time.worldSec);
-    expect(game.mods().cultivationPct).toBeCloseTo(newGame().mods().cultivationPct + 5);
+    expect(game.mods().cultivationPct).toBeCloseTo((100 + newGame().mods().cultivationPct) * 1.05 - 100);
   });
 
   it('achievements unlock once and grant their imprints', () => {

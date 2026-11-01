@@ -71,7 +71,7 @@ class Music {
     const send = ctx.createGain();
     send.gain.value = 0.5;
     gain.connect(send);
-    send.connect(audio.reverb);
+    send.connect(audio.musicReverb);
 
     // Root and fifth, gently detuned so they beat slowly; a very slow LFO breathes the filter.
     for (const [freq, detune] of [[ROOT / 2, -4], [ROOT / 2, 5], [(ROOT / 2) * 1.5, 2]] as const) {

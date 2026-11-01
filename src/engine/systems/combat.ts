@@ -20,7 +20,7 @@ import { GENERATES, giftShare, MASTERY_DAMAGE, MASTERY_RESIST, OVERCOMES } from 
 import type { BaseElement, DamageType, LootEntry, MonsterDef, PathId, TechniqueDef } from '../../data/types';
 import { chance, randInt, randRange } from '../rng';
 import { addStat, type CombatState, type EnemyEffects, type GameContext, type GameState } from '../state';
-import { CRIT_MULT, playerStats, toxicityThreshold, type CombatStats } from '../stats';
+import { critMultOf, playerStats, toxicityThreshold, type CombatStats } from '../stats';
 import { DAY_REAL_SEC } from '../../data/time';
 import { levelFromXp } from '../xp';
 import { weaponMatches } from './weaponStyle';
@@ -74,6 +74,7 @@ interface Combatant {
   defense: Record<DamageType, number>;
   element: BaseElement | null;
   critChance: number;
+  critMult?: number;
   /** Elements this fighter's root has mastered, and how strongly (data/roots.ts). */
   mastered?: BaseElement[];
   mastery?: number;
@@ -177,7 +178,7 @@ function roll(g: GameContext, a: Combatant, d: Combatant, mult: number, type: Da
     randRange(rng, 0.7, 1) *
     a.attack *
     mult *
-    (crit ? CRIT_MULT : 1) *
+    (crit ? critMultOf(a) : 1) *
     elementMultiplier(a.element, d.element) *
     masteryMultiplier(a, d, element) *
     realmSuppression(a.realm, d.realm) *

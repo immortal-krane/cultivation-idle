@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 85;
+export const SAVE_VERSION = 86;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -110,6 +110,11 @@ export interface LegacyState {
   universe2: { epoch: number; shapes: string[]; begun: boolean; hours: number };
   /** The name written into the Dao by a Nameless One (systems/beyond.ts), beside which Dao, in which life. */
   nameInDao: { dao: DaoId; name: string; life: number } | null;
+  /**
+   * The furthest any past life took each skill (its XP) and each Dao (its level): Muscle Memory and
+   * Dao Memory (data/legacy.ts) speed the next life back up to here, and no further.
+   */
+  remembered: { skills: Partial<Record<SkillId, number>>; daos: Partial<Record<DaoId, number>> };
 }
 
 export interface CodexState {
@@ -1611,7 +1616,7 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     caches: { day: -1, dug: [] },
     exchange: { week: -1, bought: [] },
-    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null },
+    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {} } },
     codex: { items: {}, techniques: {}, beasts: {} },
     companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [], ask: null, askDay: -1, outing: null, outingDoneDay: -1 },
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },

@@ -38,6 +38,7 @@ import { chance, nextFloat, weightedPick } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
 import { itemCount, removeItem } from './inventory';
 import { effectiveLuck } from './luck';
+import { daoCatchUp } from './memory';
 
 export function daoLevel(state: GameState, id: DaoId): number {
   return state.daos[id]?.level ?? 0;
@@ -163,7 +164,8 @@ export function gainInsight(g: GameContext, id: DaoId, amount: number): void {
   if (!d || d.percent >= DAO_PERCENT_MAX || !daoOpen(s.player.realm, id)) return;
 
   const bar = daoInsightBar(id, d.level);
-  const gained = amount * (1 + g.mods().insightPct / 100);
+  // Dao Memory (systems/memory.ts) hurries a Dao back to the level a past life reached.
+  const gained = amount * (1 + g.mods().insightPct / 100) * daoCatchUp(s, id);
   const before = d.percent;
   d.percent = Math.min(DAO_PERCENT_MAX, d.percent + (gained / bar) * DAO_PERCENT_MAX);
   addStat(s, 'insightGained', gained);

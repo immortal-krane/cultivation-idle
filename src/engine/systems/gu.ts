@@ -16,7 +16,7 @@ import { realmTitle } from '../../data/realms';
 import { ITEMS } from '../../data/items';
 import { feedDaos } from './dao';
 import { DAY_REAL_SEC } from '../../data/time';
-import type { Modifier } from '../../data/types';
+import type { BonusLayer, Modifier } from '../../data/types';
 import type { GameContext, GameState, GuInstance } from '../state';
 import { haveForCost, payCost } from './inventory';
 import { skillLevel } from './skills';
@@ -71,8 +71,8 @@ export function activeKillerMoves(state: GameState): KillerMoveDef[] {
 }
 
 /** What the things living in your aperture are doing for you, and the killer moves they make together. */
-export function guSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
-  const out = state.gu.held.map((inst) => {
+export function guSources(state: GameState): { source: string; modifiers: Modifier[]; layer?: BonusLayer }[] {
+  const out: { source: string; modifiers: Modifier[]; layer?: BonusLayer }[] = state.gu.held.map((inst) => {
     const def = guDef(inst)!;
     const p = potencyOf(inst);
     return {
@@ -80,7 +80,7 @@ export function guSources(state: GameState): { source: string; modifiers: Modifi
       modifiers: def.modifiers.map((m) => ({ key: m.key, value: Math.round(m.value * p * 10) / 10 })),
     };
   });
-  for (const k of activeKillerMoves(state)) out.push({ source: `Killer move: ${k.name}`, modifiers: k.modifiers });
+  for (const k of activeKillerMoves(state)) out.push({ source: `Killer move: ${k.name}`, modifiers: k.modifiers, layer: 'killerMoves' });
   return out;
 }
 

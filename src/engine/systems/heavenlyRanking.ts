@@ -74,6 +74,8 @@ export function trustedBuild(e: RankingEntry): DuelStats | null {
     realm: b.realm!, maxHp: b.maxHp!, attack: b.attack!, accuracy: b.accuracy!, evasion: b.evasion!,
     defense: { physical: b.defense!.physical, qi: b.defense!.qi, soul: b.defense!.soul },
     attackIntervalSec: b.attackIntervalSec!, critChance: Math.min(100, b.critChance!),
+    // Crit past 100% (stats.ts, critMultOf), held to what the game can give: three crit damage at most.
+    critMult: typeof b.critMult === 'number' && Number.isFinite(b.critMult) ? Math.max(1.5, Math.min(3, b.critMult)) : undefined,
     element: b.element ?? null, damageType: b.damageType as DamageType,
     mastered: Array.isArray(b.mastered) ? b.mastered.filter((x): x is BaseElement => ELEMENTS.includes(x)) : undefined,
     mastery: typeof b.mastery === 'number' && Number.isFinite(b.mastery) ? Math.max(0, Math.min(1, b.mastery)) : undefined,

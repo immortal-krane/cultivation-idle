@@ -16,6 +16,7 @@ import { feedDaos } from './dao';
 import { addItem, haveForCost, payCost } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { gatherTimeBonusPct } from './time';
+import { skillCatchUp } from './memory';
 
 export function skillCap(state: GameState): number {
   return REALMS[state.player.realm].skillCap;
@@ -74,7 +75,8 @@ export function gainSkillXp(g: GameContext, skill: SkillId, amount: number): voi
   const data = g.state.skills[skill];
   const cap = skillCap(g.state);
   const before = levelFromXp(data.xp, cap);
-  data.xp += before >= cap ? amount * CAPPED_XP_RATE : amount;
+  // Muscle Memory (systems/memory.ts) hurries a skill back to where a past life had it; never past the ceiling.
+  data.xp += before >= cap ? amount * CAPPED_XP_RATE : amount * skillCatchUp(g.state, skill);
   const after = levelFromXp(data.xp, cap);
   if (after > before) {
     g.log(`${SKILLS[skill].name} reached level ${after}.`, 'success');

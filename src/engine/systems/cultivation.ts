@@ -1,3 +1,4 @@
+import { layersOf } from '../modifiers';
 import { epochsToEnter } from '../../data/universe';
 import { mapLayerOf } from '../../data/map';
 import { ownDaoRequirement } from '../../data/daos';
@@ -119,8 +120,11 @@ export function cultivationRate(state: GameState, mods: ModifierTotals): RateBre
     { label: manual.name, value: `×${manual.cultivationMult}` },
     { label: compat.label, value: `×${compat.mult}` },
     { label: `Abode: ${currentLocation(state).name}`, value: `×${density}` },
-    { label: 'Bonuses & effects', value: `${mods.cultivationPct >= 0 ? '+' : ''}${Math.round(mods.cultivationPct)}%` },
   ];
+  // The pile of bonuses, then each layer that multiplies it (modifiers.ts, LAYERED).
+  const { pile, layers } = layersOf(mods, 'cultivationPct');
+  parts.push({ label: 'Bonuses & effects', value: `${pile >= 0 ? '+' : ''}${Math.round(pile)}%` });
+  for (const l of layers) parts.push({ label: l.name, value: `×${(1 + l.pct / 100).toFixed(2)}` });
   if (hour.pct) parts.push({ label: hour.label, value: `${hour.pct > 0 ? '+' : ''}${hour.pct}%` });
   if (season.pct) parts.push({ label: season.label, value: `+${season.pct}%` });
   if (withering < 1) parts.push({ label: 'Lifespan exhausted', value: '×0.5' });

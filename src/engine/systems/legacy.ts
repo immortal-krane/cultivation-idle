@@ -14,7 +14,8 @@ import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmStageName, realmTitle, SOU
 import { ETERNAL_VOW_AFFINITY, ETERNAL_VOW_LEVEL } from '../../data/companions';
 import { pronouns } from '../../data/pronouns';
 import { bondLevel } from './companions';
-import type { Modifier } from '../../data/types';
+import type { BonusLayer, Modifier } from '../../data/types';
+import { rememberLife } from './memory';
 import { addStat, createInitialState, type GameContext, type GameState, type ModifierTotals, type PastLife } from '../state';
 
 // Lifespan, death and reincarnation. See docs/SPEC.md (M7) §1–2.
@@ -170,16 +171,14 @@ export function rebirthState(old: GameState): GameState | null {
       pastLives: [...old.legacy.pastLives, ending].slice(-50),
       ending: null,
       highestRealm: Math.max(old.legacy.highestRealm, ending.realm),
+      // How far every skill and Dao got, for Muscle Memory and Dao Memory to bring the next life back to.
+      remembered: rememberLife(old),
     },
   };
 
   // A title is earned by an achievement, and achievements outlive a life: so does the title worn.
   next.player.title = old.player.title;
 
-  const retention = perkRank(old, 'skillRetention') * 0.05;
-  for (const key of Object.keys(next.skills) as (keyof GameState['skills'])[]) {
-    next.skills[key].xp = (old.skills[key]?.xp ?? 0) * retention;
-  }
   if (perkRank(old, 'rememberedManuals')) {
     next.player.learnedManuals = [...new Set([...next.player.learnedManuals, ...old.player.learnedManuals])];
   }
@@ -248,12 +247,12 @@ export function buyPerk(g: GameContext, id: string): boolean {
   return true;
 }
 
-export function legacyModifierSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
-  const out: { source: string; modifiers: Modifier[] }[] = [];
+export function legacyModifierSources(state: GameState): { source: string; modifiers: Modifier[]; layer: BonusLayer }[] {
+  const out: { source: string; modifiers: Modifier[]; layer: BonusLayer }[] = [];
   for (const perk of PERKS) {
     const rank = perkRank(state, perk.id);
     if (!rank || !perk.perRank) continue;
-    out.push({ source: `${perk.name} ${rank}`, modifiers: perk.perRank.map((m) => ({ key: m.key, value: m.value * rank })) });
+    out.push({ source: `${perk.name} ${rank}`, modifiers: perk.perRank.map((m) => ({ key: m.key, value: m.value * rank })), layer: 'pastLives' });
   }
   return out;
 }

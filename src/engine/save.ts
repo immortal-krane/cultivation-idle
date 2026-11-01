@@ -181,6 +181,12 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  85: (raw) => {
+    // Muscle Memory and Dao Memory speed a new life back to where the old ones reached. Lives
+    // already lived left no record of how far, so the memory starts with the next life to end.
+    if (raw.legacy) raw.legacy.remembered ??= { skills: {}, daos: {} };
+    return raw;
+  },
   // 68 -> 69: the story can be put aside for later.
   68: (raw) => {
     if (raw.story) raw.story.aside ??= false;

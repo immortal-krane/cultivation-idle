@@ -9,7 +9,7 @@ import { RIVAL_BY_ID, RIVAL_EDGE, RIVAL_GEAR_MULT, RIVAL_HEAD_START_DAYS, RIVAL_
 import type { BaseElement, DamageType, RootGrade } from '../../data/types';
 import { chance, nextFloat, randRange, type RngState } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
-import { CRIT_MULT, playerStats, stageMult } from '../stats';
+import { critMultOf, playerStats, stageMult } from '../stats';
 import { masteredElements, rootCount } from './character';
 import { damageReduction, elementMultiplier, hitChance, masteryMultiplier, realmSuppression } from './combat';
 import { effectiveLuck, luckyRoll } from './luck';
@@ -149,6 +149,8 @@ export interface DuelStats {
   defense: Record<DamageType, number>;
   attackIntervalSec: number;
   critChance: number;
+  /** A crit's damage, × (stats.ts, critMultOf): 1.5 unless crit chance has passed 100%. */
+  critMult?: number;
   element: BaseElement | null;
   damageType: DamageType;
   /** Elements this fighter's root has mastered, and how strongly (data/roots.ts, giftShare). */
@@ -213,6 +215,7 @@ export function playerDuelStats(g: GameContext): DuelStats {
     defense: st.defense,
     attackIntervalSec: st.attackIntervalSec,
     critChance: st.critChance,
+    critMult: st.critMult,
     element: MANUALS[s.player.manual]?.element ?? null,
     damageType: PATHS[s.player.activePath].damageType,
     presses: daoPress(s),
@@ -235,7 +238,7 @@ export function strike(rng: RngState, a: DuelStats, d: DuelStats, form: number):
     randRange(rng, 0.7, 1) *
     a.attack *
     form *
-    (crit ? CRIT_MULT : 1) *
+    (crit ? critMultOf(a) : 1) *
     elementMultiplier(a.element, d.element) *
     masteryMultiplier(a, d, a.element) *
     realmSuppression(a.realm, d.realm) *
@@ -294,7 +297,7 @@ export function duelOdds(g: GameContext, rivalId: string, runs = 150): number {
 export function duelOddsAgainst(g: GameContext, rivalId: string, them: DuelStats, runs = 150): number {
   const me = playerDuelStats(g);
   const luck = effectiveLuck(g.state, g.mods());
-  const key = [rivalId, runs, luck, me.realm, me.damageType, me.element, me.maxHp, me.attack, me.accuracy, me.evasion, me.attackIntervalSec, me.critChance, them.realm, them.maxHp]
+  const key = [rivalId, runs, luck, me.realm, me.damageType, me.element, me.maxHp, me.attack, me.accuracy, me.evasion, me.attackIntervalSec, me.critChance, critMultOf(me) * 100, them.realm, them.maxHp]
     .map((v) => (typeof v === 'number' ? Math.round(v) : v))
     .join('|');
   const cached = oddsCache.get(key);
