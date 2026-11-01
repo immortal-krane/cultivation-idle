@@ -608,13 +608,17 @@ function storyPrompt(b: StoryBeat): string {
     .map((l) => (l.who ? `${l.who}: "${l.text}"` : l.text))
     .join(' ')
     .replaceAll('{name}', 'you')
-    .replaceAll('{sect}', 'the sect');
+    .replaceAll('{sect}', 'the sect')
+    .replaceAll('{partner}', 'your Dao partner');
   const cast = CAST_BY_NAME.filter(([name, id]) => text.includes(name) && existsSync(`art/portraits/${id}.png`));
+  // Letters, ledgers and steles came back with the story's words written on them in English.
+  const writing = /letter|ledger|stele|journal|carved|wrote|written|page|label|book/i.test(text);
   return [
     `${b.title}. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.`,
     ...cast.map(([name, id]) => `Attach art/portraits/${id}.png and draw ${name} as in that portrait: the same face, hair, robes and colours.`),
     `The moment: ${text}`,
     b.mark === 'choice' ? 'Paint the moment just before the choice is made, with nothing decided yet.' : '',
+    writing ? 'Any writing in it (a letter, a ledger, a carving) is faint brush marks too small to read: no words, in any language.' : '',
     'Paint one moment from it, the most striking: one picture, never a sequence or several panels.',
   ]
     .filter(Boolean)

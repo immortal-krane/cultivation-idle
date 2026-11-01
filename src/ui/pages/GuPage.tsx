@@ -22,6 +22,7 @@ import {
 } from '../../engine/systems/gu';
 import { PageGlyph } from '../art/Art';
 import { Bar, ConfirmButton, ItemQty, ModifierList, PageHeader, PageTabs } from '../components';
+import { ItemName } from '../ItemTip';
 import { usePageTab } from '../usePageTab';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
@@ -117,7 +118,7 @@ function Aperture() {
               {bill.map((b) => (
                 <Fragment key={b.itemId}>
                   <span>
-                    {ITEMS[b.itemId]?.icon} {ITEMS[b.itemId]?.name ?? b.itemId}
+                    {ITEMS[b.itemId]?.icon} <ItemName id={b.itemId} />
                   </span>
                   <span className={b.have < b.qty ? 'danger-text' : b.have < b.qty * FOOD_WARNING_DAYS ? 'warning-text' : ''}>
                     {b.qty} a day · {fmt(b.have)} held, {realTime(Math.floor(b.have / b.qty))}
@@ -172,7 +173,7 @@ function Held() {
             <div className="kv detail-2">
               <span>Eats daily</span>
               <span>
-                {eats.qty} {ITEMS[eats.itemId]?.name ?? eats.itemId}
+                {eats.qty} <ItemName id={eats.itemId} />
               </span>
               <span>Food left</span>
               <span className={food < FOOD_WARNING_DAYS ? 'danger-text' : food < FOOD_WARNING_DAYS * 4 ? 'warning-text' : ''}>{realTime(food)}</span>
@@ -224,7 +225,7 @@ function Refinery() {
             <div className="kv detail-2">
               <span>Eats daily</span>
               <span className="warning-text">
-                {def.upkeep.qty} {ITEMS[def.upkeep.itemId]?.name ?? def.upkeep.itemId}
+                {def.upkeep.qty} <ItemName id={def.upkeep.itemId} />
               </span>
               <span>Beast Taming</span>
               <span>{def.tamingLevel}</span>
@@ -239,9 +240,7 @@ function Refinery() {
             </div>
             <div className="row wrap">
               {def.refineInputs.map((i) => (
-                <span key={i.itemId} className="item-qty">
-                  {ITEMS[i.itemId]?.icon} {i.qty} {ITEMS[i.itemId]?.name ?? i.itemId}
-                </span>
+                <ItemQty key={i.itemId} itemId={i.itemId} qty={i.qty} have={haveForCost(s, i.itemId)} />
               ))}
             </div>
             {held ? (
