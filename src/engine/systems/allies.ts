@@ -4,6 +4,7 @@ import { activeCompanions, companionPower } from './beasts';
 import { partnerAllyPower, partnerDef } from './companions';
 import { discipleAllyPower, discipleAtSide } from './lineage';
 import { pastLifeEchoes } from './beyond';
+import { retinueAllies } from './immortal';
 import { activeCombatPuppet } from './puppets';
 
 // Companion beasts, combat puppets, your Dao companion, a disciple, and from Eternal Origin the echoes
@@ -29,5 +30,6 @@ export function combatAllies(state: GameState, playerAttack: number): Ally[] {
   const disciple = discipleAtSide(state);
   if (disciple) allies.push({ name: disciple.name, icon: '🙇', power: discipleAllyPower(state) });
   for (const echo of pastLifeEchoes(state)) allies.push({ name: `Echo of ${echo.name}`, icon: '👥', power: echo.power });
+  allies.push(...retinueAllies(state));
   return allies;
 }

@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 83;
+export const SAVE_VERSION = 85;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -1276,13 +1276,27 @@ export interface GameState {
   };
   /**
    * What the immortal realms have of their own (systems/immortal.ts): the day of the rifts and the
-   * ones you have been through, your avatar's work, and the day you last lectured.
+   * ones you have been through, your avatar's work, and the day you last lectured; your cave
+   * heaven's level and the day it last grew, the day you last pulled a karmic thread, your Laws,
+   * and the day your golden body last held; your territory, your retinue (each guard's name and
+   * when they rode out, -1 at your side), the day of your last edict, and your own art and when it
+   * was written.
    */
   immortal: {
     riftDay: string;
     riftsDone: string[];
     avatar: { actionId: string | null; progressSec: number };
     lectureDay: string;
+    caveHeaven: number;
+    caveDay: string;
+    threadDay: string;
+    laws: [DaoId, DaoId][];
+    goldenDay: string;
+    territory: { regionId: string | null; tributeDay: string; answeredDay: string; plunderedUntil: string };
+    retinue: { name: string; campaignAt: number }[];
+    edictDay: string;
+    art: { name: string; daos: DaoId[] } | null;
+    artAt: number;
   };
   festivals: {
     seen: string[];
@@ -1498,7 +1512,7 @@ export function createInitialState(seed: number, now: number): GameState {
     clan: newClan(),
     online: { ranked: false, duels: {}, gifts: { day: '', opened: 0 } },
     beyond: { throne: [], throneDay: '', supreme: null, supremeLevel: 0, defy: false, fateRewritten: null, timeDay: '', condenseSec: 0, forged: {}, ownRealm: null, tributeDay: '', stormDay: '', chaosTempered: 0, wellSec: 0, principles: [], principleDay: '', remakeDay: '', acrossDay: '' },
-    immortal: { riftDay: '', riftsDone: [], avatar: { actionId: null, progressSec: 0 }, lectureDay: '' },
+    immortal: { riftDay: '', riftsDone: [], avatar: { actionId: null, progressSec: 0 }, lectureDay: '', caveHeaven: 0, caveDay: '', threadDay: '', laws: [], goldenDay: '', territory: { regionId: null, tributeDay: '', answeredDay: '', plunderedUntil: '' }, retinue: [], edictDay: '', art: null, artAt: -1 },
     talismanBelt: [null, null, null],
     techniqueMastery: {},
     dungeonRecords: {},

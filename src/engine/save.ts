@@ -159,6 +159,28 @@ const migrations: Record<number, Migration> = {
     if (raw.ownSect) raw.ownSect.lectures ??= 0;
     return raw;
   },
+  83: (raw) => {
+    // A cave heaven, karmic threads, Laws and the golden body.
+    if (raw.immortal) {
+      raw.immortal.caveHeaven ??= 0;
+      raw.immortal.caveDay ??= '';
+      raw.immortal.threadDay ??= '';
+      raw.immortal.laws ??= [];
+      raw.immortal.goldenDay ??= '';
+    }
+    return raw;
+  },
+  84: (raw) => {
+    // A territory, a retinue, edicts and an art of your own.
+    if (raw.immortal) {
+      raw.immortal.territory ??= { regionId: null, tributeDay: '', answeredDay: '', plunderedUntil: '' };
+      raw.immortal.retinue ??= [];
+      raw.immortal.edictDay ??= '';
+      raw.immortal.art ??= null;
+      raw.immortal.artAt ??= -1;
+    }
+    return raw;
+  },
   // 68 -> 69: the story can be put aside for later.
   68: (raw) => {
     if (raw.story) raw.story.aside ??= false;

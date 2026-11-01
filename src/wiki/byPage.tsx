@@ -316,7 +316,13 @@ export function CultivationGuide() {
           world each day: stand in one and step in, once, to fight its void beasts one after another for Void Iron and your
           realm&rsquo;s rare materials. From Body Integration your avatar gathers one profession at half your pace while you do
           anything else. From Great Ascension you can lecture once a day on a Dao at level {LECTURE_MIN_LEVEL} or more, for insight
-          into it, donations, and renown for a sect you lead. All three are on the Cultivation page.
+          into it, donations, and renown for a sect you lead. From Earth Immortal your abode grows into a cave heaven, a level a
+          day, each thickening its qi. A Heaven Immortal sees the karmic threads to their rivals, gold and red, and once a day draws
+          one tighter or cuts it. A True Immortal fuses two mastered Daos into a Law that gives both again. A Golden Immortal&rsquo;s
+          body turns one killing blow a day. An Immortal Lord rules a region of the Upper Lands for its tribute, and defends it when
+          other immortals come. An Immortal King raises up to three guards, who fight beside them or go on campaign. An Immortal
+          Emperor issues an edict a day. And an Immortal Venerate writes an art of their own from three mastered Daos. All of them
+          are on the Cultivation page.
         </p>
         <p>
           <strong>Past Dao Ancestor.</strong> The ladder goes on, {REALMS.length - DAO_ANCESTOR - 1} realms more, from Dao Sovereign to

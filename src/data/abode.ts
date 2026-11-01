@@ -186,3 +186,10 @@ export function combatPuppetSlotFor(workshopLevel: number): boolean {
 export function workshopSpeedBonus(workshopLevel: number): number {
   return workshopLevel >= 4 ? 0.15 : 0;
 }
+
+/**
+ * A cave heaven (engine/systems/immortal.ts): from Earth Immortal an abode grows into a small world
+ * of its own, a level at a time, each thickening its qi by this share.
+ */
+export const CAVE_HEAVEN_DENSITY = 0.06;
+export const CAVE_HEAVEN_LEVELS = 9;

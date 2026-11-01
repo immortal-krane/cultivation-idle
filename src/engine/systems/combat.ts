@@ -1,5 +1,6 @@
 import { daoPress } from './beyond';
 import { turnDefeatAside } from './favours';
+import { goldenBodyHolds } from './immortal';
 import { TECHNIQUE_LIST,
   MASTERY_COOLDOWN_PER_TIER,
   MASTERY_EFFECT_PER_TIER,
@@ -867,6 +868,8 @@ export function tickCombat(g: GameContext, dt: number): void {
       if (p.hp <= 0) {
         // The Widow of the Ash Gate holds the line once (systems/favours.ts); then an Escape Talisman.
         if (supremeRebirthSaves(g)) return;
+        // A Golden Immortal's body turns one killing blow a day (systems/immortal.ts).
+        if (goldenBodyHolds(g, playerStats(s, g.mods()).maxHp, Date.now())) return;
         if (turnDefeatAside(g)) return;
         if (!tryEscape(g)) onDefeat(g, m);
         return;

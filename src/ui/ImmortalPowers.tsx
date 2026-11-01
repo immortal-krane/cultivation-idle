@@ -1,12 +1,50 @@
 import { useState } from 'react';
-import { ALL_DAO_ORDER, DAOS, type DaoId } from '../data/daos';
+import { CAVE_HEAVEN_DENSITY, CAVE_HEAVEN_LEVELS } from '../data/abode';
+import { ALL_DAO_ORDER, DAOS, MAX_DAO_LEVEL, type DaoId } from '../data/daos';
 import { ITEMS } from '../data/items';
 import { REALMS } from '../data/realms';
 import { SKILLS } from '../data/skills';
 import {
+  ART_COST,
+  ART_DAOS,
+  ART_LEVELS,
+  ART_NAME_MAX,
+  ART_REALM,
+  artBlocker,
   AVATAR_REALM,
   AVATAR_SPEED,
+  campaignLeft,
+  EDICT_REALM,
+  edictBlocker,
+  EDICTS,
+  GUARD_POWER,
+  guardCost,
+  landTributeBlocker,
+  recruitBlocker,
+  RETINUE_MAX,
+  RETINUE_REALM,
+  TERRITORY_REALM,
+  territoryBlocker,
+  territoryChallenged,
+  tributeOfLand,
+  type Edict,
   avatarChoices,
+  CAVE_HEAVEN_REALM,
+  caveHeavenBlocker,
+  caveHeavenCost,
+  GOLDEN_HEAL,
+  GOLDEN_REALM,
+  goldenBodyReady,
+  karmicThreads,
+  LAW_COST,
+  LAW_LEVELS,
+  LAW_REALM,
+  lawBlocker,
+  lawName,
+  lawSlots,
+  THREAD_GIFTS,
+  THREAD_REALM,
+  threadBlocker,
   LECTURE_MIN_LEVEL,
   LECTURE_REALM,
   lectureBlocker,
@@ -18,11 +56,16 @@ import {
   riftRegions,
 } from '../engine/systems/immortal';
 import { currentRegionId, regionName } from '../engine/systems/place';
+import { ModifierList } from './components';
+import { duration, fmt } from './format';
 import { useGame } from './useGame';
 
 /**
  * What the immortal realms have of their own (systems/immortal.ts), on the Cultivation page: Void
- * Rifts from Void Refinement, an avatar from Body Integration, Dao lectures from Great Ascension.
+ * Rifts from Void Refinement, an avatar from Body Integration, Dao lectures from Great Ascension, a
+ * cave heaven from Earth Immortal, karmic threads from Heaven Immortal, Laws from True Immortal,
+ * the golden body from Golden Immortal, a territory from Immortal Lord, a retinue from Immortal
+ * King, edicts from Immortal Emperor, and an art of your own from Immortal Venerate.
  * Each shows from its own realm, as the realms past Dao Ancestor's do (BeyondHeaven.tsx).
  */
 export function ImmortalPowers() {
@@ -34,6 +77,14 @@ export function ImmortalPowers() {
       <VoidRifts />
       {realm >= AVATAR_REALM && <Avatar />}
       {realm >= LECTURE_REALM && <Lectures />}
+      {realm >= CAVE_HEAVEN_REALM && <CaveHeaven />}
+      {realm >= THREAD_REALM && <Threads />}
+      {realm >= LAW_REALM && <Laws />}
+      {realm >= GOLDEN_REALM && <GoldenBody />}
+      {realm >= TERRITORY_REALM && <Territory />}
+      {realm >= RETINUE_REALM && <Retinue />}
+      {realm >= EDICT_REALM && <Edicts />}
+      {realm >= ART_REALM && <OwnArt />}
     </>
   );
 }
@@ -128,6 +179,309 @@ function Lectures() {
           </button>
         </div>
       )}
+      {blocked && <span className="muted text-sm">{blocked}</span>}
+    </section>
+  );
+}
+
+function CaveHeaven() {
+  const game = useGame();
+  const s = game.state;
+  const level = s.immortal.caveHeaven;
+  const blocked = caveHeavenBlocker(s, Date.now());
+  const cost = caveHeavenCost(level);
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>Your cave heaven</h3>
+      <span className="text-sm">
+        From {REALMS[CAVE_HEAVEN_REALM].name} your abode can grow into a small world of its own, a level a day, each thickening its qi by{' '}
+        {Math.round(CAVE_HEAVEN_DENSITY * 100)}%, and everything you cultivate at home runs on that qi.
+      </span>
+      <span className="text-sm">
+        Level {level} of {CAVE_HEAVEN_LEVELS}: its qi {Math.round(CAVE_HEAVEN_DENSITY * level * 100)}% thicker than the ground it grew from.
+      </span>
+      {level < CAVE_HEAVEN_LEVELS && (
+        <div>
+          <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.growCaveHeaven()}>
+            Grow it ({cost.jade} {ITEMS.immortal_jade.name}, {fmt(cost.stones)} stones)
+          </button>
+        </div>
+      )}
+      {blocked && <span className="muted text-sm">{blocked}</span>}
+    </section>
+  );
+}
+
+function Threads() {
+  const game = useGame();
+  const s = game.state;
+  const now = Date.now();
+  const threads = karmicThreads(s);
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>Karmic threads</h3>
+      <span className="text-sm">
+        You see the threads that bind you to your rivals: gold to the ones who have become friends, red to the ones who have become enemies. Once a
+        day, draw one tighter (its gift is yours for a day) or cut it. A golden thread cut teaches you karma, and costs you some calm. A red one cut
+        lets go of the grudge and settles your heart.
+      </span>
+      <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
+        {(['gold', 'red'] as const).map((k) => (
+          <div key={k} className="col text-sm" style={{ gap: 2 }}>
+            <strong>{THREAD_GIFTS[k].name}</strong>
+            <ModifierList modifiers={THREAD_GIFTS[k].modifiers} />
+          </div>
+        ))}
+      </div>
+      {threads.length === 0 ? (
+        <span className="muted text-sm">No one stirs you strongly enough, friend or enemy, for a thread to show.</span>
+      ) : (
+        threads.map((t) => {
+          const blocked = threadBlocker(s, t.id, now);
+          return (
+            <div key={t.id} className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+              <span className={`text-sm ${t.kind === 'gold' ? 'gold' : 'danger-text'}`} style={{ minWidth: '14em' }}>
+                {t.kind === 'gold' ? '🟡' : '🔴'} {t.name} ({t.relation > 0 ? '+' : ''}
+                {t.relation})
+              </span>
+              <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.pullThread(t.id, false)}>
+                Draw it tighter
+              </button>
+              <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.pullThread(t.id, true)}>
+                Cut it
+              </button>
+            </div>
+          );
+        })
+      )}
+      {threads.length > 0 && threadBlocker(s, threads[0].id, now) && <span className="muted text-sm">{threadBlocker(s, threads[0].id, now)}</span>}
+    </section>
+  );
+}
+
+function Laws() {
+  const game = useGame();
+  const s = game.state;
+  const mastered = ALL_DAO_ORDER.filter((id) => (s.daos[id]?.level ?? 0) >= MAX_DAO_LEVEL);
+  const [a, setA] = useState<DaoId | ''>('');
+  const [b, setB] = useState<DaoId | ''>('');
+  const blocked = a && b ? lawBlocker(s, a, b) : 'Choose two mastered Daos.';
+  const slots = lawSlots(s);
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>Laws</h3>
+      <span className="text-sm">
+        Two Daos mastered to the last level can be fused into a Law, a tier above the Daos: it gives what both give again, as if each had{' '}
+        {LAW_LEVELS} levels more. You can hold {slots} {slots === 1 ? 'Law' : 'Laws'} now{slots < 3 ? ' (a second at Immortal Lord, a third at Immortal Emperor)' : ''}. Each takes{' '}
+        {LAW_COST} {ITEMS.void_iron.name} to fuse, and a Law can be let go to free its Daos.
+      </span>
+      {s.immortal.laws.map((law, i) => (
+        <div key={law.join()} className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <span className="jade text-sm">⚖️ {lawName(law)}</span>
+          <button className="small" onClick={() => game.dissolveLaw(i)}>
+            Let it come apart
+          </button>
+        </div>
+      ))}
+      {mastered.length < 2 ? (
+        <span className="muted text-sm">Master two Daos to the last level to fuse them.</span>
+      ) : (
+        <div className="row" style={{ gap: 8, alignItems: 'end', flexWrap: 'wrap' }}>
+          {[
+            { v: a, set: setA, label: 'First Dao' },
+            { v: b, set: setB, label: 'Second Dao' },
+          ].map((x) => (
+            <label key={x.label} className="col text-sm" style={{ gap: 4 }}>
+              {x.label}
+              <select value={x.v} onChange={(e) => x.set(e.target.value as DaoId)}>
+                <option value="">Choose one</option>
+                {mastered.map((id) => (
+                  <option key={id} value={id}>
+                    {DAOS[id].name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+          <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => a && b && game.fuseLaw(a, b)}>
+            Fuse them
+          </button>
+        </div>
+      )}
+      {blocked && mastered.length >= 2 && <span className="muted text-sm">{blocked}</span>}
+    </section>
+  );
+}
+
+function GoldenBody() {
+  const game = useGame();
+  const ready = goldenBodyReady(game.state, Date.now());
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>Your golden body</h3>
+      <span className="text-sm">
+        Once a day, a blow in a fight that would have killed you breaks on your golden body instead, and leaves you standing with{' '}
+        {Math.round(GOLDEN_HEAL * 100)}% of your vitality.
+      </span>
+      <span className={`text-sm ${ready ? 'jade' : 'muted'}`}>{ready ? 'It is whole, and will hold today.' : 'It has held once today. It will hold again tomorrow.'}</span>
+    </section>
+  );
+}
+
+function Territory() {
+  const game = useGame();
+  const s = game.state;
+  const now = Date.now();
+  const t = s.immortal.territory;
+  const claim = territoryBlocker(s);
+  const challenged = territoryChallenged(s, now);
+  const tribute = t.regionId ? tributeOfLand(s) : null;
+  const blocked = landTributeBlocker(s, now);
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>Your territory</h3>
+      <span className="text-sm">
+        From {REALMS[TERRITORY_REALM].name} you can rule a region of the Upper Lands: stand in it to claim it. Once a day it sends tribute, of
+        what grows there and spirit stones. Every few days other immortals come for it. Until you meet them the tribute waits, and if they beat
+        you they plunder it for two days.
+      </span>
+      {t.regionId ? (
+        <span className="jade text-sm">You rule {regionName(t.regionId)}.</span>
+      ) : (
+        <span className="muted text-sm">You rule no land yet.</span>
+      )}
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <button className="small" disabled={!!claim} title={claim ?? undefined} onClick={() => game.claimTerritory()}>
+          {claim ? 'Claim the land you stand in' : t.regionId ? `Rule ${regionName(currentRegionId(s))} instead` : `Claim ${regionName(currentRegionId(s))}`}
+        </button>
+        {t.regionId && (
+          <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.collectLandTribute()}>
+            Take its tribute
+          </button>
+        )}
+        {challenged && (
+          <button className="small primary" onClick={() => game.defendTerritory()}>
+            Meet the immortals at your border
+          </button>
+        )}
+      </div>
+      {tribute && tribute.items.length > 0 && (
+        <span className="muted text-sm">
+          A day&rsquo;s tribute: {tribute.items.map((i) => `${i.qty}× ${ITEMS[i.itemId].name}`).join(', ')}, and {fmt(tribute.stones)} stones.
+        </span>
+      )}
+      {challenged && <span className="warning-text text-sm">Immortals have come for your land today.</span>}
+      {t.regionId && blocked && !challenged && <span className="muted text-sm">{blocked}</span>}
+      {!t.regionId && claim && <span className="muted text-sm">{claim}</span>}
+    </section>
+  );
+}
+
+function Retinue() {
+  const game = useGame();
+  const s = game.state;
+  const blocked = recruitBlocker(s);
+  const cost = guardCost(s.immortal.retinue.length);
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>Your retinue</h3>
+      <span className="text-sm">
+        An Immortal King raises immortal guards, up to {RETINUE_MAX}. A guard at your side fights beside you, striking for{' '}
+        {Math.round(GUARD_POWER * 100)}% of your attack. One sent on campaign rides out for eight hours and comes back with Dao Fragments and spirit
+        stones.
+      </span>
+      {s.immortal.retinue.map((g, i) => {
+        const left = campaignLeft(s, i);
+        return (
+          <div key={`${g.name}-${i}`} className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <span className="text-sm" style={{ minWidth: '12em' }}>
+              🛡️ {g.name}: {left === null ? 'at your side' : left > 0 ? `on campaign, back in ${duration(left)}` : 'back from campaign'}
+            </span>
+            {left === null && (
+              <button className="small" onClick={() => game.sendGuard(i)}>
+                Send on campaign
+              </button>
+            )}
+            {left === 0 && (
+              <button className="small primary" onClick={() => game.welcomeGuard(i)}>
+                Welcome them back
+              </button>
+            )}
+          </div>
+        );
+      })}
+      {s.immortal.retinue.length < RETINUE_MAX && (
+        <div>
+          <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.recruitGuard()}>
+            Raise a guard ({cost.fragments} {ITEMS.dao_fragment.name}s, {fmt(cost.stones)} stones)
+          </button>
+        </div>
+      )}
+      {blocked && s.immortal.retinue.length < RETINUE_MAX && <span className="muted text-sm">{blocked}</span>}
+    </section>
+  );
+}
+
+function Edicts() {
+  const game = useGame();
+  const blocked = edictBlocker(game.state, Date.now());
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>Edicts</h3>
+      <span className="text-sm">Once a day an Immortal Emperor decrees one rule of their world changed, and for a day it is.</span>
+      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(220px, 100%), 1fr))' }}>
+        {(Object.keys(EDICTS) as Edict[]).map((k) => (
+          <button key={k} className="card clickable col" style={{ gap: 4, textAlign: 'left' }} disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.issueEdict(k)}>
+            <strong>{EDICTS[k].name}</strong>
+            <ModifierList modifiers={EDICTS[k].modifiers} />
+          </button>
+        ))}
+      </div>
+      {blocked && <span className="muted text-sm">{blocked}</span>}
+    </section>
+  );
+}
+
+function OwnArt() {
+  const game = useGame();
+  const s = game.state;
+  const art = s.immortal.art;
+  const mastered = ALL_DAO_ORDER.filter((id) => (s.daos[id]?.level ?? 0) >= MAX_DAO_LEVEL);
+  const [name, setName] = useState(art?.name ?? '');
+  const [daos, setDaos] = useState<(DaoId | '')[]>(art ? [...art.daos] : ['', '', '']);
+  const chosen = daos.filter((d): d is DaoId => !!d);
+  const blocked = artBlocker(s, name, chosen, Date.now());
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>An art of your own</h3>
+      <span className="text-sm">
+        An Immortal Venerate writes an art of their own: named by you, built from {ART_DAOS} Daos you have mastered, and giving what each gives again,
+        as if it had {ART_LEVELS} levels more. It takes {ART_COST} {ITEMS.dao_fragment.name}s to write, and a week to settle before it can be
+        written again.
+      </span>
+      {art && <span className="jade text-sm">✒️ The {art.name}, of the {art.daos.map((id) => DAOS[id]?.name ?? id).join(', the ')}.</span>}
+      <label className="col text-sm" style={{ gap: 4 }}>
+        Its name
+        <input type="text" value={name} maxLength={ART_NAME_MAX} placeholder="Nine Rivers Sword Canon" onChange={(e) => setName(e.target.value)} />
+      </label>
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'end' }}>
+        {daos.map((d, i) => (
+          <label key={i} className="col text-sm" style={{ gap: 4 }}>
+            Dao {i + 1}
+            <select value={d} onChange={(e) => setDaos((all) => all.map((x, j) => (j === i ? (e.target.value as DaoId | '') : x)))}>
+              <option value="">Choose one</option>
+              {mastered.map((id) => (
+                <option key={id} value={id}>
+                  {DAOS[id].name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+        <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.writeArt(name, chosen)}>
+          {art ? 'Write it again' : 'Write it'}
+        </button>
+      </div>
       {blocked && <span className="muted text-sm">{blocked}</span>}
     </section>
   );

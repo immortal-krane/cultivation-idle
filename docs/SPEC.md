@@ -5569,7 +5569,35 @@ Cultivation page, above the realms past Dao Ancestor's.
 - **Dao lectures, from Great Ascension**: once a day, on a Dao at level 3 or more; a tenth of a
   level of insight into it, donations by the size of the crowd (its level squared, the Daos you have
   mastered, your sect's renown), and 15 renown a lecture for a sect you lead, up to twenty lectures.
-- Next: the cave heaven (Earth Immortal), karmic threads (Heaven Immortal), Laws (True Immortal).
+
+## The immortal realms' own things, the other eight (2026-10-31)
+
+Two batches of four, the owner's order. Save versions 84 and 85 (`immortal` grows). All in
+systems/immortal.ts and ui/ImmortalPowers.tsx; the plan of a unique for every realm is complete.
+
+- **A cave heaven, Earth Immortal**: nine levels, one a day, for 3 + 2 × level Immortal Jade and
+  20 million × (level + 1) stones; each makes the abode's qi 6% thicker (systems/abode.ts,
+  qiDensity, so everything that cultivates on it).
+- **Karmic threads, Heaven Immortal**: every rival felt at 10 or more either way shows as a gold or
+  red thread. Once a day draw one tighter (15 further, and a day's buff: gold +6 luck and +6%
+  insight, red +8% attack and +3% critical chance) or cut it (to 0; gold teaches karma and costs a
+  little Dao Heart, red settles 8 of it).
+- **Laws, True Immortal**: two mastered Daos fused for 6 Void Iron; both give again as if three
+  levels more. One Law at True Immortal, two at Immortal Lord, three at Immortal Emperor; a Dao in
+  one Law; a Law can be let go.
+- **The golden body, Golden Immortal**: once a day a killing blow in a fight leaves you at 30%
+  (systems/combat.ts, after the supreme arts' rebirth and before the favours).
+- **A territory, Immortal Lord**: claim the Upper Lands region you stand in; tribute once a day
+  from the next (its natives ×10, five times the realm's max qi in stones). On about one day in
+  three (by date and region) other immortals come: the tribute waits until you meet them, a boss
+  of your realm; lose and it is plundered for two days.
+- **A retinue, Immortal King**: up to three guards for 3 + 2n Dao Fragments and 2e10 × (n + 1)
+  stones; at your side each strikes for 30% of your attack (systems/allies.ts), or on an eight-hour
+  campaign (game time) brings back 2 to 4 Dao Fragments and stones.
+- **Edicts, Immortal Emperor**: once a day one of six, a day long: plenty, war, qi, craft, fortune,
+  insight.
+- **An art of your own, Immortal Venerate**: named, from three mastered Daos, each given again as
+  if two levels more, for 5 Dao Fragments; rewritten at most once a week.
 
 ## The three world maps, painted again (2026-10-31)
 

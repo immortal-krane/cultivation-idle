@@ -1,4 +1,5 @@
 import {
+  CAVE_HEAVEN_DENSITY,
   ABODE_LOCATION_BY_ID,
   ABODE_LOCATIONS,
   ARRAY_HOLD_PER_LEVEL,
@@ -43,7 +44,8 @@ export function roomLevel(state: GameState, id: RoomId): number {
 }
 
 export function qiDensity(state: GameState): number {
-  return currentLocation(state).qiDensity;
+  // A cave heaven (systems/immortal.ts) thickens the qi of the abode it grew from.
+  return currentLocation(state).qiDensity * (1 + CAVE_HEAVEN_DENSITY * (state.immortal?.caveHeaven ?? 0));
 }
 
 export interface RoomUpgradeCheck {

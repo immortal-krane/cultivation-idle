@@ -95,7 +95,7 @@ import { challengeCultivator, setRanked, type RankingEntry } from './systems/hea
 import { giftSent, receiveGift } from './systems/gifts';
 import { beginEpoch, chooseShape, remakeShape, tickUniverse } from './systems/universe';
 import type { UniverseKey } from '../data/universe';
-import { enterRift, giveLecture, setAvatar, tickAvatar } from './systems/immortal';
+import { claimTerritory, collectLandTribute, cutThread, defendTerritory, dissolveLaw, enterRift, fuseLaw, giveLecture, growCaveHeaven, issueEdict, recruitGuard, sendOnCampaign, setAvatar, strengthenThread, tickAvatar, welcomeBack, writeArt, type Edict } from './systems/immortal';
 import { chooseSupreme, forgeGear, quickenTime, raiseSupreme, rewritePhysique, rewriteRace, rewriteRoot, seatThrone, setDefy, shapeRealm, type OwnRealmDesign, type Quickening, writeName } from './systems/beyond';
 import type { RaceId } from '../data/races';
 import { borrowShape, drawFromWell, faceChaosStorm, receiveTribute, rewritePrinciples, type Tribute } from './systems/beyondOrigin';
@@ -2111,6 +2111,54 @@ export class Game implements GameContext {
 
   lectureOn(dao: DaoId): boolean {
     return this.did(giveLecture(this, dao, Date.now()));
+  }
+
+  growCaveHeaven(): boolean {
+    return this.did(growCaveHeaven(this, Date.now()));
+  }
+
+  pullThread(rivalId: string, cut: boolean): boolean {
+    return this.did(cut ? cutThread(this, rivalId, Date.now()) : strengthenThread(this, rivalId, Date.now()));
+  }
+
+  fuseLaw(a: DaoId, b: DaoId): boolean {
+    return this.did(fuseLaw(this, a, b));
+  }
+
+  dissolveLaw(index: number): boolean {
+    return this.did(dissolveLaw(this, index));
+  }
+
+  claimTerritory(): boolean {
+    return this.did(claimTerritory(this, Date.now()));
+  }
+
+  collectLandTribute(): boolean {
+    return this.did(collectLandTribute(this, Date.now()));
+  }
+
+  defendTerritory(): boolean {
+    return this.did(!!defendTerritory(this, Date.now()));
+  }
+
+  recruitGuard(): boolean {
+    return this.did(recruitGuard(this));
+  }
+
+  sendGuard(i: number): boolean {
+    return this.did(sendOnCampaign(this, i));
+  }
+
+  welcomeGuard(i: number): boolean {
+    return this.did(welcomeBack(this, i));
+  }
+
+  issueEdict(kind: Edict): boolean {
+    return this.did(issueEdict(this, kind, Date.now()));
+  }
+
+  writeArt(name: string, daos: DaoId[]): boolean {
+    return this.did(writeArt(this, name, daos, Date.now()));
   }
 
   // Your universe (systems/universe.ts)
