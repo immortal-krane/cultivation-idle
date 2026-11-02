@@ -3,7 +3,7 @@ import { HEAVEN_RANK } from '../../data/physiqueRanks';
 import { feedDaos } from './dao';
 import { ITEMS } from '../../data/items';
 import { autoHealHolds } from './combat';
-import { realmTitle } from '../../data/realms';
+import { REALMS, realmTitle } from '../../data/realms';
 import { RIVAL_BY_ID, RIVALS } from '../../data/rivals';
 import { PHYSIQUES } from '../../data/roots';
 import {
@@ -42,7 +42,7 @@ import { pronouns } from '../../data/pronouns';
 import { effectiveLuck, luckyRoll } from './luck';
 import { luckCheckOdds } from './opportunities';
 import { fightOdds, monsterDuelStats, simulateFight } from './quickFight';
-import { changeRelation, duelOdds, duelRival, playerDuelStats, rivalCultivation } from './rivals';
+import { changeRelation, duelOdds, duelRival, playerDuelStats, playerProgress, rivalCultivation, statsAtProgress } from './rivals';
 
 // Secret realms & inheritance trials. See docs/SPEC.md (M5) §1–2.
 
@@ -330,6 +330,24 @@ function resolveFight(g: GameContext, def: SecretRealmDef, run: SecretRealmRun, 
   return 'won';
 }
 
+/**
+ * The path level the Trial of the Path asks: ten levels a realm, but never more than three fifths of
+ * what the realm lets a path reach. It was ten a realm without end, which from Earth Immortal asked
+ * for a level past 99 that no path can hold.
+ */
+export function trialPathLevel(realm: number): number {
+  return Math.min(10 + 10 * realm, Math.floor(REALMS[Math.min(realm, REALMS.length - 1)].skillCap * 0.6));
+}
+/** How far past your stage the will that sealed the realm stands, in realms. */
+const TRIAL_PATH_EDGE = 0.15;
+
+/** Whom the Trial of the Path sets against you: the realm's own measure, a little past your stage. */
+export function trialSealer(state: GameState) {
+  return statsAtProgress(playerProgress(state) + TRIAL_PATH_EDGE, 1, null, 'qi', 'human');
+}
+/** The least talent the Trial of Talent counts: about one roll in eighteen passes on it, more with luck. */
+const TRIAL_TALENT_FLOOR = 0.9;
+
 function resolveTrial(g: GameContext, def: SecretRealmDef, run: SecretRealmRun): void {
   const s = g.state;
   run.steleUsed = true;
@@ -338,24 +356,39 @@ function resolveTrial(g: GameContext, def: SecretRealmDef, run: SecretRealmRun):
   const kind = (['heart', 'path', 'talent'] as const)[randInt(s.rng, 0, 2)];
   let passed = false;
   let name = '';
+  // Why it was failed, said: "judges you unworthy" alone left a player failing every trial with no
+  // idea what any of them weighed (mrityunjay).
+  let why = '';
   if (kind === 'heart') {
     name = 'Trial of the Heart';
     passed = s.player.daoHeart + luckyRoll(s.rng, luck) * 30 >= 75;
+    why = 'your Dao Heart wavered. A steadier heart (and luck) carries it.';
   } else if (kind === 'path') {
     name = 'Trial of the Path';
-    const me = playerDuelStats(g);
-    const echo = { ...me, maxHp: me.maxHp * 1.1, attack: me.attack * 1.1 };
-    passed = pathLevel(s, s.player.activePath) >= 10 + 10 * s.player.realm && simulateFight(s.rng, me, me.maxHp, echo, echo.maxHp, REALM_FIGHT_MAX_SEC).won;
+    const need = trialPathLevel(s.player.realm);
+    if (pathLevel(s, s.player.activePath) < need) {
+      why = `your path is not yet level ${need}.`;
+    } else {
+      // The will that sealed the realm, as a cultivator a little past your stage: the realm's own
+      // measure, so a cultivator stronger than their realm passes. It was an echo of you made a
+      // tenth stronger, which no amount of strength could beat more than half the time.
+      const me = playerDuelStats(g);
+      const sealer = trialSealer(s);
+      passed = simulateFight(s.rng, me, me.maxHp, sealer, sealer.maxHp, REALM_FIGHT_MAX_SEC).won;
+      why = 'the will that sealed this realm beat you in the fight. Grow stronger and come again.';
+    }
   } else {
     name = 'Trial of Talent';
-    passed = luckyRoll(s.rng, luck) * talentMultiplier(s) >= 0.85;
+    // The poorest root keeps a slim chance: a pseudo root's talent could never reach the mark at all.
+    passed = luckyRoll(s.rng, luck) * Math.max(TRIAL_TALENT_FLOOR, talentMultiplier(s)) >= 0.85;
+    why = 'your root’s talent fell short. A purer root and better luck weigh most.';
   }
 
   if (!passed) {
     if (kind === 'heart') s.player.daoHeart = Math.max(0, s.player.daoHeart - 2);
     if (kind === 'path') hurt(g, run, 0.2);
     run.event.success = false;
-    run.event.result = `${name}: the inheritance judges you unworthy.`;
+    run.event.result = `${name}: the inheritance judges you unworthy: ${why}`;
     return;
   }
 

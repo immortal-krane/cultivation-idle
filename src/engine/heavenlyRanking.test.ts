@@ -14,8 +14,10 @@ import { challengeBlocker, challengeCultivator, rankingRow, trustedBuild, type R
 // duel against another player's build.
 
 const SQL = readFileSync('supabase/migrations/005_heavenly_ranking.sql', 'utf8');
-/** The realms past Dao Ancestor widened the checks and the ceiling (migration 007). */
+/** The realms past Dao Ancestor widened the checks (migration 007). */
 const SQL_BEYOND = readFileSync('supabase/migrations/007_realms_beyond.sql', 'utf8');
+/** The power ceiling as it stands: ten thousand times a realm's strength (migration 009). */
+const SQL_CEILING = readFileSync('supabase/migrations/009_power_headroom.sql', 'utf8');
 const NOW = new Date(2026, 10, 3, 12).getTime();
 const ME = { userId: 'me-uuid', slot: 0 };
 
@@ -33,7 +35,7 @@ function entry(g: Game, userId = 'them-uuid'): RankingEntry {
 
 describe('what the database will take', () => {
   it('holds the same power ceilings as the game', () => {
-    const block = SQL_BEYOND.slice(SQL_BEYOND.indexOf('power <= (array['), SQL_BEYOND.indexOf(']::numeric[])'));
+    const block = SQL_CEILING.slice(SQL_CEILING.indexOf('power <= (array['), SQL_CEILING.indexOf(']::numeric[])'));
     const numbers = [...block.matchAll(/\d\.\d+e\d+/g)].map((m) => Number(m[0]));
     expect(numbers).toHaveLength(REALMS.length);
     numbers.forEach((n, r) => expect(Math.abs(n - powerCeiling(r)) / powerCeiling(r), `realm ${r}`).toBeLessThan(1e-9));

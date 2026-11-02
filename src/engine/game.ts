@@ -12,7 +12,7 @@ import type { EquipSlot, PathId, SkillId } from '../data/types';
 import { computeTotals, pathLevel } from './modifiers';
 import { newSeed } from './rng';
 import { clearStorage, exportString, importString, loadFromStorage, saveToStorage } from './save';
-import { BIO_MAX, createInitialState, type Blow, type GameContext, type GameState, type LogEntry, type LogKind, type ModifierTotals } from './state';
+import { BIO_MAX, createInitialState, type Blow, type GameContext, type GameState, type GearSetParts, type LogEntry, type LogKind, type ModifierTotals } from './state';
 import { awayStory } from './systems/away';
 import { playerStats, toxicityThreshold } from './stats';
 import { RESISTANCE_CAP } from '../data/resistance';
@@ -45,7 +45,7 @@ import { reportTask, spar, takeTrial, tickMasterBond } from './systems/masterBon
 import { attemptSoulTrial, mendSoul, nurtureBlocker, setBodyMethod, setSoulMethod, tickSoul } from './systems/soul';
 import { attemptTrial as attemptSupremeTrialStep, beltSupremeArt, type TrialResult } from './systems/supreme';
 import { eatUntilFull, equipItem, itemCount, readManual, rememberGear, sellItem, setTalismanSlot, unequipSlot, useItem, wearPathGear } from './systems/inventory';
-import { addGoal, deleteGearSet, gearSetMissing, removeGoal, saveGearSet } from './systems/presets';
+import { ALL_PARTS, addGoal, deleteGearSet, gearSetMissing, removeGoal, saveGearSet, setGearSetPart } from './systems/presets';
 import type { FireMode } from '../data/crafting';
 import type { ToolKind } from '../data/types';
 import { equipTool, setFireMode, setQualityCap, unequipTool } from './systems/crafting';
@@ -2405,8 +2405,14 @@ export class Game implements GameContext {
   }
 
   /** Keep the gear and belt you have on as a named set (systems/presets.ts). */
-  saveGearSet(index: number, name: string): void {
-    if (saveGearSet(this.state, index, name)) this.commit();
+  /** Turn one part of a set on or off: what changing into it will change. */
+  setGearSetPart(index: number, part: keyof GearSetParts, on: boolean): void {
+    setGearSetPart(this.state, index, part, on);
+    this.commit();
+  }
+
+  saveGearSet(index: number, name: string, parts?: GearSetParts): void {
+    if (saveGearSet(this.state, index, name, parts)) this.commit();
   }
 
   deleteGearSet(index: number): void {
@@ -2421,23 +2427,34 @@ export class Game implements GameContext {
   wearGearSet(index: number): void {
     const set = this.state.gearSets[index];
     if (!set) return;
+    const parts = set.parts ?? ALL_PARTS;
     const missing = gearSetMissing(this.state, index);
-    if (this.state.player.activePath !== set.path) this.setActivePath(set.path);
-    for (const slot of ['weapon', 'robe', 'treasure'] as const) {
-      const id = set.gear[slot];
-      if (id === this.state.equipment[slot]) continue;
-      if (!id) unequipSlot(this, slot);
-      else if (itemCount(this.state, id) > 0) equipItem(this, id);
+    // The path comes with the gear and the arts, which are the path's; a set of only a title leaves it.
+    if ((parts.gear || parts.belt) && this.state.player.activePath !== set.path) this.setActivePath(set.path);
+    if (parts.gear) {
+      for (const slot of ['weapon', 'robe', 'treasure'] as const) {
+        const id = set.gear[slot];
+        if (id === this.state.equipment[slot]) continue;
+        if (!id) unequipSlot(this, slot);
+        else if (itemCount(this.state, id) > 0) equipItem(this, id);
+      }
+      rememberGear(this.state);
     }
-    rememberGear(this.state);
-    if (this.state.player.activePath === set.path) set.belt.forEach((id, i) => this.setLoadoutSlot(i, id && this.state.player.learnedTechniques.includes(id) ? id : null));
+    if (parts.belt && this.state.player.activePath === set.path) set.belt.forEach((id, i) => this.setLoadoutSlot(i, id && this.state.player.learnedTechniques.includes(id) ? id : null));
     // Beasts and treasures slot by slot, as far as the slots you have now go; one gone since leaves its slot empty.
-    set.beasts?.forEach((uid, i) => {
-      if (i < companionSlotCount(this.state)) setCompanion(this, i, uid !== null && findBeast(this.state, uid) ? uid : null);
-    });
-    set.treasures?.forEach((uid, i) => {
-      if (i < slotCount(this.state)) attune(this, i, uid !== null && findTreasure(this.state, uid)?.subdued ? uid : null);
-    });
+    if (parts.beasts) {
+      set.beasts?.forEach((uid, i) => {
+        if (i < companionSlotCount(this.state)) setCompanion(this, i, uid !== null && findBeast(this.state, uid) ? uid : null);
+      });
+    }
+    if (parts.treasures) {
+      set.treasures?.forEach((uid, i) => {
+        if (i < slotCount(this.state)) attune(this, i, uid !== null && findTreasure(this.state, uid)?.subdued ? uid : null);
+      });
+    }
+    // A title you have since lost is left off; friends no longer close drop out of the pick on their own.
+    if (parts.title && (set.title === null || titleEarned(this.state, set.title))) this.state.player.title = set.title;
+    if (parts.friends) this.state.companions.bonusPick = [...set.friends];
     this.log(`You change into ${set.name}.${missing.length ? ` Missing: ${missing.join(', ')}.` : ''}`, missing.length ? 'warning' : 'info');
     this.commit();
   }

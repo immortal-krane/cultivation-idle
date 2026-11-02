@@ -43,14 +43,17 @@ export const PUBLISH_EVERY_MS = 5 * 60_000;
 export const RANKING_NAME_MAX = 24;
 
 /**
- * The most combat power the database accepts at a realm: a thousand times the plain middle of the
+ * The most combat power the database accepts at a realm: ten thousand times the plain middle of the
  * realm's own attack and vitality (a blow every 2.4 seconds). A prepared cultivator stands at three
- * to eleven times that (measured 2026-10-30, every realm, best common gear and the path at 60%), so
- * even a build stacked with every Dao, physique and burn is far inside it; a forged one claiming a
- * million at Qi Refining is not. The migration holds the same numbers, and a test checks the two
- * agree (heavenlyRanking.test.ts).
+ * to eleven times that (measured 2026-10-30, every realm, best common gear and the path at 60%); a
+ * forged one claiming a million at Qi Refining is far outside it. It was a thousand times, and the
+ * strongest real Dao Ancestors passed it (Max4 at 70.8 trillion against 62.5): the board showed them
+ * all tied at the ceiling, and nobody could weigh them up or challenge them. Every bonus maxed at the
+ * last realm (scripts/dev-save.test.ts) is under twice the old figure, so ten times leaves room for
+ * every real build. Migration 009 holds the same numbers, and a test checks the two agree
+ * (heavenlyRanking.test.ts).
  */
-export const POWER_CEILING_MULT = 1000;
+export const POWER_CEILING_MULT = 10_000;
 
 export function powerCeiling(realm: number): number {
   const st = REALMS[Math.max(0, Math.min(REALMS.length - 1, realm))].stats;

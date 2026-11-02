@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest';
+import { REALMS } from '../data/realms';
+import { gearUp, newSimGame } from './balance/sim';
+import { trialPathLevel, trialSealer } from './systems/secretRealm';
+import { playerDuelStats } from './systems/rivals';
+import { simulateFight } from './systems/quickFight';
+import { REALM_FIGHT_MAX_SEC } from '../data/secretRealms';
+
+// The inheritance trials (mrityunjay: "I never seem to succeed", with power to cross realms): a
+// path level no path could hold past Earth Immortal, an echo that strength could never beat, and a
+// root too poor to pass at all.
+
+describe('the Trial of the Path', () => {
+  it('never asks for a path level the realm cannot hold', () => {
+    for (let r = 0; r < REALMS.length; r++) expect(trialPathLevel(r), REALMS[r].name).toBeLessThanOrEqual(REALMS[r].skillCap);
+  });
+
+  it('is won more often than not by a cultivator prepared for their realm, and almost always by one far stronger', () => {
+    for (const realm of [2, 4, 6, 9, 12]) {
+      const g = newSimGame(7);
+      g.state.player.realm = realm;
+      g.state.player.stage = 0;
+      gearUp(g, realm);
+      const me = playerDuelStats(g);
+      const sealer = trialSealer(g.state);
+      let wins = 0;
+      for (let i = 0; i < 60; i++) if (simulateFight(g.state.rng, me, me.maxHp, sealer, sealer.maxHp, REALM_FIGHT_MAX_SEC).won) wins++;
+      expect(wins / 60, REALMS[realm].name).toBeGreaterThan(0.5);
+      const strong = { ...me, attack: me.attack * 3, maxHp: me.maxHp * 3 };
+      let strongWins = 0;
+      for (let i = 0; i < 30; i++) if (simulateFight(g.state.rng, strong, strong.maxHp, sealer, sealer.maxHp, REALM_FIGHT_MAX_SEC).won) strongWins++;
+      expect(strongWins / 30, `${REALMS[realm].name}, three times as strong`).toBeGreaterThan(0.9);
+    }
+  });
+});

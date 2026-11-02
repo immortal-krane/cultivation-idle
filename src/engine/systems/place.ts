@@ -54,7 +54,12 @@ export function tradeBlocker(state: GameState, venue: VenueKind): string | null 
   const town = here(state);
   if (!town) return `Nobody lives in ${regionName(currentRegionId(state))}. The nearest market is a journey away.`;
   if (!town.venues.includes(venue)) return `${town.name} has no ${VENUE_NAMES[venue]}.`;
-  // A town taken by invaders (systems/invasion.ts) is shut until it is retaken.
-  if ((state.invasion?.fallen[town.id] ?? 0) > Date.now()) return `${town.name} has fallen to invaders. Its doors are shut until it is retaken.`;
+  // A town taken by invaders (systems/invasion.ts) is shut until it is retaken, on its own, and the
+  // message says when: "until it is retaken" alone sent a player looking for a way to retake it (Durendal).
+  const fallenUntil = state.invasion?.fallen[town.id] ?? 0;
+  if (fallenUntil > Date.now()) {
+    const hours = Math.max(1, Math.ceil((fallenUntil - Date.now()) / 3_600_000));
+    return `${town.name} has fallen to invaders. Its people retake it on their own in about ${hours === 1 ? 'an hour' : `${hours} hours`}; until then its doors are shut.`;
+  }
   return null;
 }

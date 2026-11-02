@@ -197,6 +197,16 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  88: (raw) => {
+    // A set keeps the title and the friends' bonuses too, and says which parts it changes. A set
+    // kept before changes what it always did, and leaves the title and the friends as they are.
+    for (const set of raw.gearSets ?? []) {
+      set.title ??= null;
+      set.friends ??= [];
+      set.parts ??= { gear: true, belt: true, beasts: set.beasts !== null, treasures: set.treasures !== null, title: false, friends: false };
+    }
+    return raw;
+  },
   87: (raw) => {
     // Wisdom of Age counts the real days a life has lasted. Before now only its age was kept, which
     // counts burned years too; the age is the best guess, to at most what has truly passed.

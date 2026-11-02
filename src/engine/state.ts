@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 88;
+export const SAVE_VERSION = 89;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -395,6 +395,21 @@ export interface GearSet {
   beasts: (number | null)[] | null;
   /** The treasures attuned, slot by slot; null as for beasts. */
   treasures: (number | null)[] | null;
+  /** The title worn (flawzz, Haru). */
+  title: string | null;
+  /** The close friends whose bonuses count first (CompanionsState.bonusPick), as Haru asked. */
+  friends: string[];
+  /** What changing into it changes: the rest is left as it is (flawzz: a set of only what you want). */
+  parts: GearSetParts;
+}
+
+export interface GearSetParts {
+  gear: boolean;
+  belt: boolean;
+  beasts: boolean;
+  treasures: boolean;
+  title: boolean;
+  friends: boolean;
 }
 
 /** Something to gather: so many of an item, counted across every grade of it. */

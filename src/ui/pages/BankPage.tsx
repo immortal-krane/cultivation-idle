@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { GearSets } from '../GearSets';
 import { gradesOf, ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import type { EquipSlot, ItemCategory } from '../../data/types';
@@ -282,6 +283,10 @@ export function BankPage() {
           );
         })}
       </section>
+      {/* Sets beside the gear they change (flawzz: they were only at the foot of the Combat page). */}
+      <div className="mb-4">
+        <GearSets />
+      </div>
 
       <WornSets />
 

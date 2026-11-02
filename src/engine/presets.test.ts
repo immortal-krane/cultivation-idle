@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { TITLES } from '../data/titles';
 import { Game } from './game';
 import { upgradeRaw } from './save';
 import { createInitialState } from './state';
@@ -115,5 +116,38 @@ describe('a save from before sets and goals', () => {
     expect(up.gearSets).toEqual([]);
     expect(up.goals).toEqual([]);
     expect(up.player.name).toBe('T');
+  });
+});
+
+describe('a set of only what you want (flawzz, Haru)', () => {
+  it('keeps the title and changes only the parts it is set to', () => {
+    const g = game();
+    const s = g.state;
+    const titleId = TITLES[0].id;
+    s.legacy.achievements[titleId] = 1;
+    s.bank.iron_sword = 1;
+    g.equip('iron_sword');
+    g.setTitle(titleId);
+    // A set that changes only the title.
+    g.saveGearSet(0, 'Titled', { gear: false, belt: false, beasts: false, treasures: false, title: true, friends: false });
+    g.setTitle(null);
+    g.unequip('weapon');
+    g.wearGearSet(0);
+    expect(s.player.title).toBe(titleId);
+    expect(s.equipment.weapon).toBeNull();
+    // Turn its gear on, and it changes that too.
+    g.setGearSetPart(0, 'gear', true);
+    g.wearGearSet(0);
+    expect(s.equipment.weapon).toBe('iron_sword');
+  });
+
+  it('carries a set kept before, unchanged in what it did', () => {
+    const raw = JSON.parse(JSON.stringify(createInitialState(1, 0)));
+    raw.gearSets = [{ name: 'Old', path: 'jian', gear: { weapon: null, robe: null, treasure: null }, belt: [null, null, null, null], beasts: null, treasures: null }];
+    raw.version = 88;
+    const set = upgradeRaw(raw).gearSets[0];
+    expect(set.parts).toEqual({ gear: true, belt: true, beasts: false, treasures: false, title: false, friends: false });
+    expect(set.title).toBeNull();
+    expect(set.friends).toEqual([]);
   });
 });

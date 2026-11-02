@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
+import { CURSE_CHANCE_PER_MONTH, CURSE_CORES, CURSE_HUNT, CURSE_REALM, CURSES } from '../data/curses';
 import { PAST_99_ITEMS } from '../data/pastNinetyNine';
 import { GEAR_SETS_MAX, GOALS_MAX } from '../engine/systems/presets';
 import { ABODE_LOCATIONS, ROOMS } from '../data/abode';
@@ -897,6 +898,17 @@ export function WorldGuide() {
           opens once a day to every realm, every restaurant serves its dish, and there is a rite to keep each day (lantern
           riddles at the Lantern Festival, a boat race rowed to the drum at the Dragon Boat). Beat its realm&rsquo;s guardian
           once and its keepsake, a piece for your abode, is yours. World Events, Festivals, shows the one on and the ones to come.
+        </p>
+        <p>
+          <strong>Curses from above.</strong> From {realmTitle(CURSE_REALM)}, somebody above the clouds can take an interest in you:
+          about {Math.round(CURSE_CHANCE_PER_MONTH * 100)}% in any month of the game&rsquo;s calendar while none is on you. A curse
+          shows at the top of The World and takes something until it is lifted, and it never lifts by itself. There are{' '}
+          {CURSES.length}: {CURSES.map((c) => `${c.name} (${c.effect[0].toLowerCase()}${c.effect.slice(1).replace(/\.$/, '')})`).join('; ')}.
+        </p>
+        <p>
+          Lifting one takes three steps, in order: fell {CURSE_HUNT} beasts anywhere, which carry its signs; burn {CURSE_CORES} of the
+          beast cores your own realm&rsquo;s beasts drop, to draw it out; then face whoever laid it, a little past your own strength.
+          Win, and it lifts. Lose, and you can face them again the next day.
         </p>
       </PageSection>
 

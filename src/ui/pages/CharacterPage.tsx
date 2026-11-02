@@ -1,4 +1,5 @@
 import { raceOf } from '../../data/races';
+import { GearSets } from '../GearSets';
 import { Fragment, useState } from 'react';
 import { Term } from '../Term';
 import { MANUALS } from '../../data/manuals';
@@ -223,6 +224,8 @@ export function CharacterPage() {
           </div>
           <div className="col stack-4">
             <ResistancePanel />
+            {/* Sets here too: the title is one of the things a set keeps (flawzz, Haru). */}
+            <GearSets />
           </div>
         </div>
       )}
