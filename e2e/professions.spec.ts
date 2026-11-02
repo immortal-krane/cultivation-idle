@@ -71,12 +71,13 @@ test.describe('the profession pages', () => {
   });
 
   // Short pages were once shown whole. The owner asked for Woodcutting to have sections like Herb
-  // Gathering, and every profession now runs to 99, so every page is folded the same way.
-  test('woodcutting is in the same level sections as herb gathering, to 99', async ({ page }) => {
+  // Gathering, and every profession now runs to 120 (past 99 in the immortal realms), so every page
+  // is folded the same way.
+  test('woodcutting is in the same level sections as herb gathering, to 120', async ({ page }) => {
     await openSkill(page, 'Spirit Woodcutting');
     // The level sections; the work queue folds the same way but is not one.
     const titles = await page.locator('#main details:not(.work-queue) .venue-title').allInnerTexts();
-    expect(titles.map((t) => t.replace(/\s*you are here/, '').trim())).toEqual(['Levels 1–20', 'Levels 21–40', 'Levels 41–60', 'Levels 61–80', 'Levels 81–99']);
+    expect(titles.map((t) => t.replace(/\s*you are here/, '').trim())).toEqual(['Levels 1–20', 'Levels 21–40', 'Levels 41–60', 'Levels 61–80', 'Levels 81–100', 'Levels 101–120']);
   });
 
   test('a recipe is a button, so a keyboard can start one', async ({ page }) => {

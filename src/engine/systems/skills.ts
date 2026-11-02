@@ -4,8 +4,8 @@ import { CRAFT_JOB_MAX, CRAFT_QUEUE_MAX, MASTERED_COMPREHENSION, RUINED_OUTPUT }
 import { spendFavour } from './favours';
 import { gradedItemId, isGraded, ITEMS } from '../../data/items';
 import { cappedTier, craftTimeMult, isQualitySkill, professionLevelBonus, qualityTier, rollQuality, ruinChance } from './crafting';
-import { REALMS, realmTitle } from '../../data/realms';
-import { CAPPED_XP_RATE, SKILL_ACTIONS, SKILL_TITLE_RANKS, SKILLS, skillTitle } from '../../data/skills';
+import { realmTitle } from '../../data/realms';
+import { CAPPED_XP_RATE, professionCap, SKILL_ACTIONS, SKILL_TITLE_RANKS, SKILLS, skillTitle } from '../../data/skills';
 import type { SkillActionDef, SkillId } from '../../data/types';
 import { chance } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
@@ -18,8 +18,9 @@ import { effectiveLuck, luckChanceMult } from './luck';
 import { gatherTimeBonusPct } from './time';
 import { skillCatchUp } from './memory';
 
+/** How high a profession can climb at your realm (data/skills.ts, professionCap): past 99 in the immortal realms. */
 export function skillCap(state: GameState): number {
-  return REALMS[state.player.realm].skillCap;
+  return professionCap(state.player.realm);
 }
 
 export function skillLevel(state: GameState, skill: SkillId): number {

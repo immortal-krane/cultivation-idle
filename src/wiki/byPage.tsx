@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
+import { PAST_99_ITEMS } from '../data/pastNinetyNine';
 import { GEAR_SETS_MAX, GOALS_MAX } from '../engine/systems/presets';
 import { ABODE_LOCATIONS, ROOMS } from '../data/abode';
 import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENTS } from '../data/achievements';
@@ -37,7 +38,7 @@ import { CHAOS_TEMPER_MAX, CONDENSE_SEC, FATE_COST, FORGE_LEVELS, FORGE_PER_LEVE
 import { BELOW_OPENS } from '../data/worldBelow';
 import { CHILD_BOND_LEVEL, CHILD_MONTHS, CULTIVATE_AGE, GROWN_AGE, MAX_CHILDREN } from '../data/clan';
 import { MISSION_REROLL_COST, MISSION_SLOTS, SECT_INHERITANCE_CONTRIBUTION, SECT_INHERITANCE_RANK, SECT_RANKS, SECTS } from '../data/sects';
-import { SKILL_ORDER, SKILLS } from '../data/skills';
+import { PROFESSION_PAST_99_REALM, professionCap, SKILL_ORDER, SKILLS } from '../data/skills';
 import { STAKES, STELE_TIERS } from '../data/stele';
 import { TITLES, titleTier } from '../data/titles';
 import { GRADE_INFO, GRADE_ORDER } from '../data/grades';
@@ -1149,6 +1150,14 @@ export function ProfessionsGuide() {
       <p className="wiki-lede">
         Professions level by doing them, and each opens on its own page as soon as you could do something useful in it.
         Gathering feeds crafting, and crafting feeds everything else.
+      </p>
+      <p>
+        Your realm sets how high a profession can climb, to 99 by {realmTitle(6)}. Past that, each immortal realm from{' '}
+        {realmTitle(PROFESSION_PAST_99_REALM)} lifts it two levels more, to {professionCap(REALMS.length - 1)} past Dao Ancestor, and
+        every profession has work there of its own: the immortal world&rsquo;s herbs, ores and woods
+        ({PAST_99_ITEMS.filter((i) => i.category === 'herb' || i.category === 'ore' || i.category === 'wood').map((i) => i.name).join(', ')}),
+        glimpses of the Heavenly Secret from the stars, and the pills, feasts, talismans, arrays, puppets and tools made from them. A
+        martial path stays at 99: its levels are strength in a fight.
       </p>
       <p>
         Every level is worth something in its own work: crafting goes {LEVEL_SPEED_PCT}% faster a level, gathering has{' '}

@@ -77,12 +77,14 @@ describe('fused bodies', () => {
 });
 
 describe('profession titles', () => {
-  it('a title for every ten levels, and a last one at 99', () => {
+  it('a title for every ten levels to 99, then every five past it, and a last one at 120', () => {
     expect(skillTitle('alchemy', 1)).toBe('Novice Alchemist');
     expect(skillTitle('alchemy', 19)).toBe('Apprentice Alchemist');
     expect(skillTitle('puppetry', 60)).toBe('Grandmaster Puppeteer');
     expect(skillTitle('mining', 99)).toBe('Ancestral Miner');
     expect(nextSkillTitle('mining', 55)).toEqual({ level: 60, title: 'Grandmaster Miner' });
-    expect(nextSkillTitle('mining', 99)).toBeNull();
+    expect(nextSkillTitle('mining', 99)).toEqual({ level: 105, title: 'Celestial Miner' });
+    expect(skillTitle('mining', 120)).toBe('Eternal Miner');
+    expect(nextSkillTitle('mining', 120)).toBeNull();
   });
 });

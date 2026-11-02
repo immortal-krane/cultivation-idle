@@ -9,6 +9,7 @@ import { festivalItems } from './festivals';
 import { belowItems } from './worldBelow';
 import { PUPPETS, puppetItemId } from './puppets';
 import { SECRET_REALMS, sealItemId } from './secretRealms';
+import { PAST_99_ITEMS } from './pastNinetyNine';
 import type { ItemDef, Modifier } from './types';
 
 const list: ItemDef[] = [
@@ -698,6 +699,8 @@ list.push({ id: 'jade_tally', name: 'Jade Tally', category: 'currency', icon: 'ð
 // Scrolls for the owner's catalogue of arts and methods (data/catalogueArts.ts).
 list.push(...catalogueScrolls());
 list.push(...highRealmParts());
+// Every profession past 99 (data/pastNinetyNine.ts): the immortal world's materials and what they make.
+list.push(...PAST_99_ITEMS);
 // A seal for each secret realm on the clock (data/secretRealms.ts): not sold, and kept for good.
 list.push(
   ...SECRET_REALMS.map((r): ItemDef => ({

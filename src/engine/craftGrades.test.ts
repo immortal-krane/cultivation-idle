@@ -23,9 +23,9 @@ describe('the four crafts', () => {
     for (const skill of ['talismans', 'formations', 'cuisine', 'puppetry'] as const) {
       const tool = QUALITY_SKILLS[skill];
       expect(tool, skill).toBeDefined();
-      // Four tools to a craft, every one of them made by a recipe.
+      // Four tools to a craft and a fifth past level 99, every one of them made by a recipe.
       const tools = Object.values(ITEMS).filter((i) => i.tool?.kind === tool);
-      expect(tools, skill).toHaveLength(4);
+      expect(tools, skill).toHaveLength(5);
       for (const t of tools) expect(Object.values(SKILL_ACTIONS).some((a) => a.outputs.some((o) => o.itemId === t.id)), `${t.id} is made somewhere`).toBe(true);
     }
     expect(FIRE_SKILLS.has('cuisine')).toBe(true);

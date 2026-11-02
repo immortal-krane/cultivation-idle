@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { haveForCost } from '../../engine/systems/inventory';
 import { ITEMS } from '../../data/items';
 import { REALMS, realmTitle } from '../../data/realms';
-import { actionsForSkill, SKILL_ACTIONS, SKILLS, CAPPED_XP_RATE, nextSkillTitle, skillTitle } from '../../data/skills';
+import { actionsForSkill, SKILL_ACTIONS, SKILLS, CAPPED_XP_RATE, nextSkillTitle, professionCap, skillTitle } from '../../data/skills';
 import type { SkillActionDef, SkillId } from '../../data/types';
 import { bonusChance, canPerform, comprehension, effectiveInterval, madeTwoAtATime, nextLevelEta, queueRunning, skillCap, skillLevel } from '../../engine/systems/skills';
-import { levelProgress, MAX_COMPREHENSION, xpForLevel } from '../../engine/xp';
+import { levelProgress, MAX_COMPREHENSION, MAX_LEVEL, xpForLevel } from '../../engine/xp';
 import { Bar, ItemQty, PageHeader } from '../components';
 import { duration, fmt, fmtInt, pct } from '../format';
 import { useGame } from '../useGame';
@@ -29,7 +29,8 @@ export function SkillPage({ skill }: { skill: SkillId }) {
   const level = skillLevel(s, skill);
   const xp = s.skills[skill].xp;
   const capped = level >= cap;
-  const nextRealm = REALMS.find((r) => r.skillCap > cap);
+  // The next realm that lifts the ceiling, and what to: past 99 in the immortal realms (data/skills.ts, professionCap).
+  const nextRealm = REALMS.find((r) => professionCap(r.index) > cap);
   const eta = nextLevelEta(game, skill);
 
   return (
@@ -64,7 +65,7 @@ export function SkillPage({ skill }: { skill: SkillId }) {
         <LevelBonus skill={skill} />
         {capped && nextRealm && (
           <div className="warning-text text-sm">
-            Your realm limits your comprehension. Reach {realmTitle(nextRealm.index)} to raise the cap to {nextRealm.skillCap}. Until
+            Your realm limits your comprehension. Reach {realmTitle(nextRealm.index)} to raise the cap to {professionCap(nextRealm.index)}. Until
             then this skill banks only {Math.round(CAPPED_XP_RATE * 100)}% of what it earns.
           </div>
         )}
@@ -81,7 +82,7 @@ export function SkillPage({ skill }: { skill: SkillId }) {
 
       {/* Every profession in the same level sections, so each page reads the same way (the owner
           asked for Woodcutting to look like Herb Gathering). Short lists were once shown whole; since
-          every profession runs to 99 none is short. */}
+          every profession runs to 99 and past it none is short. */}
       <RecipeList key={skill} skill={skill} level={level} />
     </div>
   );
@@ -282,8 +283,8 @@ function WorkQueue({ skill }: { skill: SkillId }) {
 
 /** Levels per fold. Twenty is one realm's worth of cap at the low end and a readable group at the top. */
 const BAND_SIZE = 20;
-/** The last level any profession reaches, so the top fold reads 81–99 rather than 81–100. */
-const MAX_SKILL_LEVEL = 99;
+/** The last level any profession reaches (120, past Dao Ancestor), so the top fold ends there. */
+const MAX_SKILL_LEVEL = MAX_LEVEL;
 
 interface Band {
   /** Lowest level in the band, minus one — so the label reads 1–20, 21–40. */

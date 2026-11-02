@@ -37,6 +37,11 @@ export const CROPS: CropDef[] = [
   { id: 'starlightDewGrass', name: 'Starlight Dew Grass', icon: '🌠', seed: 'starlight_dew_grass', harvest: 'starlight_dew_grass', level: 88, realmReq: 5, growthMin: 450, xp: 2050, yield: [4, 6] },
   { id: 'bloodJadeGinseng', name: 'Blood Jade Ginseng', icon: '🫀', seed: 'blood_jade_ginseng', harvest: 'blood_jade_ginseng', level: 92, realmReq: 6, growthMin: 540, xp: 2500, yield: [4, 6] },
   { id: 'tribulationLotus', name: 'Heavenly Tribulation Lotus', icon: '⚡', seed: 'tribulation_lotus', harvest: 'tribulation_lotus', level: 96, realmReq: 6, growthMin: 630, xp: 2950, yield: [4, 6] },
+  // Past 99 (data/pastNinetyNine.ts): the immortal world's herbs, a level after they can first be gathered.
+  { id: 'cloudseaLingzhi', name: 'Cloudsea Lingzhi', icon: '🍄', seed: 'cloudsea_lingzhi', harvest: 'cloudsea_lingzhi', level: 102, realmReq: 10, growthMin: 720, xp: 3600, yield: [4, 6] },
+  { id: 'heavenDaoGrass', name: 'Heavenly Dao Grass', icon: '🌿', seed: 'heaven_dao_grass', harvest: 'heaven_dao_grass', level: 108, realmReq: 13, growthMin: 810, xp: 4500, yield: [4, 6] },
+  { id: 'nineTurnLotus', name: 'Nine-Revolution Immortal Lotus', icon: '🪷', seed: 'nine_turn_lotus', harvest: 'nine_turn_lotus', level: 114, realmReq: 16, growthMin: 900, xp: 5600, yield: [4, 6] },
+  { id: 'primordialGinseng', name: 'Primordial Ginseng', icon: '🫚', seed: 'primordial_ginseng', harvest: 'primordial_ginseng', level: 120, realmReq: 19, growthMin: 990, xp: 7000, yield: [4, 6] },
 ];
 
 export const CROP_BY_ID: Record<string, CropDef> = Object.fromEntries(CROPS.map((c) => [c.id, c]));

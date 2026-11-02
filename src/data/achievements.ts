@@ -1,11 +1,11 @@
 import type { GameState } from '../engine/state';
+import { professionCap } from './skills';
 import { levelFromXp } from '../engine/xp';
 import { beastLevelFromXp } from './beasts';
 import { LANDMARKS, SECRETS } from './explore';
 import { FESTIVALS } from './festivals';
 import { clanPrestige } from './clan';
 import { HUNTING_GROUNDS } from './hunt';
-import { REALMS } from './realms';
 import { RANKED_BY_ID } from './physiqueRanks';
 import type { SkillId } from './types';
 import { realmTitle } from '../data/realms';
@@ -53,7 +53,7 @@ const stat = (s: GameState, key: string) => s.stats[key] ?? 0;
 const KINGS = HUNTING_GROUNDS.flatMap((g) => (g.king ? [g.king] : []));
 const kingsHunted = (s: GameState) => KINGS.filter((id) => stat(s, `hunted_${id}`) > 0).length;
 const skillLevels = (s: GameState) =>
-  (Object.keys(s.skills) as SkillId[]).map((k) => levelFromXp(s.skills[k].xp, REALMS[s.player.realm].skillCap));
+  (Object.keys(s.skills) as SkillId[]).map((k) => levelFromXp(s.skills[k].xp, professionCap(s.player.realm)));
 const highestRealm = (s: GameState) => Math.max(s.player.realm, s.legacy.highestRealm);
 const daoLevels = (s: GameState) => Object.values(s.daos).map((d) => d.level);
 const hallLevels = (s: GameState) => Object.values(s.ownSect.halls).reduce((sum, n) => sum + n, 0);
@@ -212,7 +212,7 @@ const LIST: AchievementDef[] = [
   statA('abode25', 'Grand Abode', '🏰', 'abode', 5, 'Build or expand cave abode rooms 25 times.', 'roomUpgrades', 25),
   statA('firstBeast', 'Hatchling', '🐣', 'abode', 2, 'Hatch a spirit beast.', 'beastsHatched', 1),
   a('sovereignBeast', 'Beast Sovereign', '🦁', 'abode', 6, 'Raise a beast to level 40.', (s) => {
-    const cap = levelFromXp(s.skills.beastTaming.xp, REALMS[s.player.realm].skillCap);
+    const cap = levelFromXp(s.skills.beastTaming.xp, professionCap(s.player.realm));
     return [Math.max(0, ...s.beasts.owned.map((b) => beastLevelFromXp(b.xp, cap))), 40];
   }),
   statA('puppets1k', 'Strings Attached', '🪆', 'abode', 3, 'Have puppets complete 1,000 tasks.', 'puppetActions', 1000),

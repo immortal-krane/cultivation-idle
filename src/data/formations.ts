@@ -31,6 +31,10 @@ const list: FormationDef[] = [
     { id: 'heavenEarthGathering', name: 'Heaven and Earth Great Gathering Array', icon: '🌐', description: 'Draws qi from the sky and the ground at once. The abode is never quite dry of it.', modifiers: [{ key: 'cultivationPct', value: 30 }], upkeepPerHour: 24000 },
     { id: 'heartGuarding', name: 'Heart-Guarding Array', icon: '💮', description: 'A ring of bodhi leaves and star iron that demons do not like to cross.', modifiers: [{ key: 'heartDemonResist', value: 20 }, { key: 'stabilityPct', value: 15 }], upkeepPerHour: 40000 },
     { id: 'longevity', name: 'Longevity Array', icon: '⏳', description: 'Time moves a little slower for whoever sits at its centre.', modifiers: [{ key: 'lifespanFlat', value: 25 }], upkeepPerHour: 60000 },
+    // Past 99 (data/pastNinetyNine.ts): the immortal world's arrays, written with the Heavenly Secret.
+    { id: 'cloudseaGathering', name: 'Cloudsea Gathering Array', icon: '☁️', description: 'A sea of cloud drawn down around the abode, and all the qi it carries.', modifiers: [{ key: 'cultivationPct', value: 50 }, { key: 'insightPct', value: 20 }], upkeepPerHour: 400_000 },
+    { id: 'myriadDao', name: 'Myriad Dao Array', icon: '🌀', description: 'Every Dao you know traced on the floor at once, each lending the others a little sense.', modifiers: [{ key: 'insightPct', value: 40 }, { key: 'breakthroughChance', value: 5 }], upkeepPerHour: 900_000 },
+    { id: 'primordialWell', name: 'Primordial Well Array', icon: '⛲', description: 'A well to the qi the world was made from. Whatever you do beside it, you do better.', modifiers: [{ key: 'cultivationPct', value: 60 }, { key: 'skillXpPct', value: 25 }], upkeepPerHour: 2_000_000 },
     { id: 'zhouTianStar', name: 'Zhou Tian Star Array', icon: '✴️', description: 'The whole sky turned into an array, with you at its pole.', modifiers: [{ key: 'cultivationPct', value: 40 }, { key: 'insightPct', value: 15 }], upkeepPerHour: 120000 },
 ];
 

@@ -9,7 +9,7 @@ import { CROPS } from './farming';
 import { ITEMS } from './items';
 import { PUPPETS, puppetItemId } from './puppets';
 import { REALMS } from './realms';
-import { actionsForSkill, SKILL_ACTIONS, SKILL_ORDER, SKILLS } from './skills';
+import { actionsForSkill, professionCap, SKILL_ACTIONS, SKILL_ORDER, SKILLS } from './skills';
 import type { SkillId } from './types';
 
 // Every profession to 99 (docs/SPEC.md, "Every profession to 99"). The owner found one recipe or
@@ -44,8 +44,9 @@ describe('every profession to 99', () => {
   it('never asks for a level the realm it asks for cannot hold', () => {
     // A recipe at level 70 that asks only for Core Formation could never be reached there: the
     // cap is 65. The realm a recipe names is the first whose cap reaches its level.
+    // Past 99 the ceiling is the profession's own (professionCap), rising with the immortal realms.
     const wrong = Object.values(SKILL_ACTIONS)
-      .filter((a) => REALMS[a.realmReq ?? 0].skillCap < a.level)
+      .filter((a) => professionCap(a.realmReq ?? 0) < a.level)
       .map((a) => `${a.name} (level ${a.level}, ${REALMS[a.realmReq ?? 0].name})`);
     expect(wrong).toEqual([]);
   });

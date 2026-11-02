@@ -1,4 +1,7 @@
 import type { SkillActionDef, SkillDef, SkillId } from './types';
+import { REALMS } from './realms';
+import { MAX_LEVEL } from '../engine/xp';
+import { pastNinetyNineActions } from './pastNinetyNine';
 import { highRecipes } from './highCrafting';
 
 export const SKILLS: Record<SkillId, SkillDef> = {
@@ -475,6 +478,8 @@ actions.push(
 
 // The immortal ranks, whose recipes are generated from the same tier table their materials are.
 actions.push(...highRecipes());
+// Every profession past 99 (data/pastNinetyNine.ts).
+actions.push(...pastNinetyNineActions());
 
 export const SKILL_ACTIONS: Record<string, SkillActionDef> = Object.fromEntries(actions.map((a) => [a.id, a]));
 
@@ -505,7 +510,26 @@ export const SKILL_TITLE_RANKS: { level: number; rank: string }[] = [
   { level: 80, rank: 'Saint' },
   { level: 90, rank: 'Immortal' },
   { level: 99, rank: 'Ancestral' },
+  // Past 99 (Stage 15), as the immortal realms open the levels.
+  { level: 105, rank: 'Celestial' },
+  { level: 110, rank: 'Transcendent' },
+  { level: 115, rank: 'Primordial' },
+  { level: 120, rank: 'Eternal' },
 ];
+
+/**
+ * How high a profession can climb at a realm (Stage 15, "Masters of every craft"): the realm's own
+ * ceiling to 99, then two levels more with each immortal realm from Earth Immortal, to 120 past Dao
+ * Ancestor. A martial path keeps the realm's ceiling (engine/modifiers.ts, pathLevel): its levels are
+ * strength in a fight, and this is for the crafts and the gathering.
+ */
+export function professionCap(realm: number): number {
+  const base = REALMS[Math.max(0, Math.min(REALMS.length - 1, realm))].skillCap;
+  return realm < PROFESSION_PAST_99_REALM ? base : Math.min(MAX_LEVEL, 99 + 2 * (realm - PROFESSION_PAST_99_REALM + 1));
+}
+
+/** Earth Immortal: the first realm whose professions climb past 99. */
+export const PROFESSION_PAST_99_REALM = 9;
 
 /** What one who practises each profession is called. */
 export const SKILL_NOUN: Record<SkillId, string> = {

@@ -207,7 +207,8 @@ const CROP_BANDS: [number, number][] = [
   [21, 40],
   [41, 60],
   [61, 80],
-  [81, 99],
+  [81, 100],
+  [101, 120],
 ];
 
 /** A crop's growing time: "45 min", "10 h 30 min". The upper crops take most of a real day. */

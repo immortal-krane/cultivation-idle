@@ -46,6 +46,10 @@ export const PUPPETS: PuppetDef[] = [
   { id: 'brushHolder', name: 'Brush-Holding Puppet', icon: '🖌️', kind: 'worker', speed: 0.5, crafts: true, skills: ['talismans', 'formations', 'beastTaming'], sellPrice: 2600, description: 'A steady wrist on a jade core: its lines are never inspired, and never wrong.' },
   { id: 'myriadArtisan', name: 'Myriad-Artisan Puppet', icon: '🏺', kind: 'worker', speed: 0.75, crafts: true, skills: ALL_CRAFTING, sellPrice: 90000, description: 'It has watched you at every bench in the abode, and remembers all of it.' },
   { id: 'heavenSplitting', name: 'Heaven-Splitting Colossus', icon: '🗿', kind: 'combat', modifiers: [{ key: 'attackPct', value: 16 }, { key: 'maxHpPct', value: 12 }, { key: 'critChancePct', value: 3 }], combatPower: 1.6, sellPrice: 900000, description: 'Built from a stone that once mended the sky. It is not gentle with anything else.' },
+  // Past 99 (data/pastNinetyNine.ts): built on cloudsea cores in the immortal world.
+  { id: 'immortalGeneral', name: 'Immortal General Puppet', icon: '🪖', kind: 'combat', modifiers: [{ key: 'attackPct', value: 20 }, { key: 'maxHpPct', value: 15 }, { key: 'critChancePct', value: 4 }], combatPower: 2, sellPrice: 3_000_000, description: 'A general of cloud silver who has never lost a battle, because it has only fought the ones you chose.' },
+  { id: 'daoArtisan', name: 'Dao-Artisan Puppet', icon: '🏺', kind: 'worker', speed: 0.9, crafts: true, skills: ALL_CRAFTING, modifiers: [{ key: 'skillXpPct', value: 8 }], sellPrice: 6_000_000, description: 'Its hands follow the Dao-patterns in whatever they hold. Watching it work, you learn a little.' },
+  { id: 'primevalColossus', name: 'Primeval Colossus', icon: '🗿', kind: 'combat', modifiers: [{ key: 'attackPct', value: 26 }, { key: 'maxHpPct', value: 20 }, { key: 'critChancePct', value: 5 }], combatPower: 2.6, sellPrice: 15_000_000, description: 'Chaos gold over a core of the first tree. When it moves, the ground remembers being made.' },
 ];
 
 export const puppetItemId = (id: string) => `puppet_${id}`;

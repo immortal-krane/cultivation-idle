@@ -1,5 +1,82 @@
 [
   {
+    "date": "2026-11-01",
+    "title": "Beyond the Dao, and Your Ideas",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Past Dao Ancestor",
+        "items": [
+          "Eighteen new realms, from Dao Sovereign to the Nameless One, each with its own hunting grounds, gear, dungeons, a secret realm, a master and a power of its own.",
+          "Forge your own universe across nine epochs, kept through every life. Later realms add a second universe, peoples who send tribute, and a walk into a friend's universe.",
+          "Lifespan now doubles with every realm."
+        ]
+      },
+      {
+        "heading": "The immortal realms",
+        "items": [
+          "Every realm from Void Refinement up has a power of its own: Void Rifts, an avatar, Dao lectures, a cave heaven, karmic threads, Laws, a golden body, a territory, a retinue, edicts and an art you write yourself."
+        ]
+      },
+      {
+        "heading": "Crafting",
+        "items": [
+          "Talismans, arrays, dishes and puppets now come in grades, from Plain to Heaven-Made.",
+          "Each of those crafts has four tiers of its own tool: brushes, compasses, woks and carving knives.",
+          "Gear refinement now goes to +15."
+        ]
+      },
+      {
+        "heading": "Legacy",
+        "items": [
+          "Past-life perks and Gu killer moves now multiply your other bonuses instead of adding to them.",
+          "The Legacy keystones are much stronger.",
+          "Muscle Memory and Dao Memory now bring skills and Daos back quickly to where a past life left them.",
+          "Long Life is now Wisdom of Age, which grows the longer a life lasts. Ageless gives a quarter more lifespan.",
+          "A new lifespan burn makes every profession twice as fast for an hour."
+        ]
+      },
+      {
+        "heading": "Fellow Daoists",
+        "items": [
+          "A new page for other players: the Heavenly Ranking and Friends.",
+          "The ranking is split into Mortal, Heavenly, Immortal and Beyond, and you duel within your own tier."
+        ]
+      },
+      {
+        "heading": "Seclusion and secret realms",
+        "items": [
+          "Before Body Integration, a shadow of you can gather while you're sealed in seclusion.",
+          "Cleared dungeons sometimes drop a secret realm's seal. A seal opens its realm once a day, whenever you like, even after you've outgrown it."
+        ]
+      },
+      {
+        "heading": "Combat",
+        "items": [
+          "Arts now strike with their own element, and the foe card shows which of your arts it is weak to.",
+          "Crit chance past 100% now adds crit damage."
+        ]
+      },
+      {
+        "heading": "Paintings",
+        "items": [
+          "Over 100 new paintings for the story, the late realms and the world below."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "Music at 0% is now silent.",
+          "Treasures show your chance to subdue on every card.",
+          "Gu ingredients show where to find them.",
+          "Bodies keep their worth at higher realms.",
+          "Professions say when the next level comes."
+        ]
+      }
+    ],
+    "next": "professions past level 99."
+  },
+  {
     "date": "2026-10-30",
     "title": "Friends and Gifts",
     "intro": "",
@@ -953,75 +1030,5 @@
       }
     ],
     "next": "Sects."
-  },
-  {
-    "date": "2026-10-17",
-    "title": "Soul Cultivation, a Lock for the Ring and Combat Power That Tells the Truth",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Soul Cultivation",
-        "items": [
-          "A new Soul page, the third cultivation beside qi and the body. It opens at Nascent Soul.",
-          "Wake your soul, then nurture it. Nurturing takes the place of meditation, so time on the soul is time off qi. Seclusion can nurture it too.",
-          "Nine ranks, from Awakened Soul to Eternal Soul, each with four stages.",
-          "Each new rank waits on a soul trial: a short scene with three answers that test your Dao Heart, karma or luck. Fail and your soul is shaken for an hour.",
-          "Your Nascent Soul's strength sets how fast it grows and how high it can climb. Mend it to go further.",
-          "Each rank gives vitality, heart demon and tribulation resistance, and spiritual sense, and is carried into your next life as Dao Imprints.",
-          "Hold a Soul Art you've learned as your soul method, turning the soul to war, craft, sight or the Dao.",
-          "Spiritual Sense now lives on the Soul page instead of the Character page: what it's made of, what it gives you, and tempering.",
-          "The nine soul ranks are on the main Soul page now, not a separate tab."
-        ]
-      },
-      {
-        "heading": "Foundation and Core",
-        "items": [
-          "Your Foundation and Golden Core grades can now be raised after the breakthrough, one step at a time, all the way to a Heavenly Dao Foundation and a Flawless Core.",
-          "Each step is hours of refining in place of meditation, then a trial that reads your qi purity, flaws, Dao Heart and luck.",
-          "It's meant to be hard. Fail and the materials are spent, the refining is lost, and your dantian needs a day to settle. Your grade never drops.",
-          "Find it in the Foundation and Core section of the Cultivation page."
-        ]
-      },
-      {
-        "heading": "Body Method",
-        "items": [
-          "Hold a body refinement art you've learned as your body method, on any path. It gives more as your body climbs its ranks."
-        ]
-      },
-      {
-        "heading": "Combat",
-        "items": [
-          "Combat power now shows each opponent's strength against you, on your own scale. If their number is below yours, you're the favourite.",
-          "Beast lore: the more of a kind of beast you kill, the better you know it, up to a fifth off its guard and a tenth off its evasion."
-        ]
-      },
-      {
-        "heading": "Storage Ring",
-        "items": [
-          "A lock for items. A locked item is never junk and can't be sold, consigned or sold to the pedlar by mistake."
-        ]
-      },
-      {
-        "heading": "Calmer Pages",
-        "items": [
-          "Character, Techniques, Gu and Physique now have tabs, and remember the one you were on.",
-          "The Almanac moved from the corner of the world map to its own tab on the Character page: the calendar, today's fortune, your luck and the daily tasks. The sidebar dot for a task to claim is on Character now.",
-          "Small buttons are as wide as their words instead of stretching across cards.",
-          "Health and qi fit their bars at every realm.",
-          "The Chronicle no longer reports a technique's buff ending after every fight."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "A Frail Nascent Soul gave more spiritual sense than a Divine one. Divine now gives the most.",
-          "Qi regen on the Character page now reads as qi a second, not a number of seconds.",
-          "Marsh Toad Venom finally has a use: it makes the Marsh Venom Needle Talisman.",
-          "The My Sect page no longer breaks for some older saves.",
-          "All saves carry over with everything kept."
-        ]
-      }
-    ],
-    "next": "The World."
   }
 ]

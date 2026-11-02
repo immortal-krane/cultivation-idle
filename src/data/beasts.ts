@@ -1,4 +1,5 @@
 import type { Modifier } from './types';
+import { PAST_99_FEED } from './pastNinetyNine';
 import { BELOW_SPECIES, type BindableBy } from './worldBelow';
 
 // Beast Taming. See docs/SPEC.md (M6) §2.
@@ -212,6 +213,8 @@ export const FEED_XP: Record<string, number> = {
   starlight_nectar: 10000,
   immortal_peach_nectar: 14000,
   nether_essence: 5000,
+  // Past 99 (data/pastNinetyNine.ts).
+  ...PAST_99_FEED,
 };
 
 export const HATCH_TAMING_XP_PER_LEVEL = 25;
