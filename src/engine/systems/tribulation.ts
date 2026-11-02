@@ -203,10 +203,41 @@ function simulateLightning(rng: RngState, st: Setup, wrath?: number) {
   return { bolts, survived: hp > 0, talismansUsed: st.talismans - talismans, healsUsed: st.heals - heals, monkUsed };
 }
 
-function heartDemonCheck(rng: RngState, state: GameState, luck: number, resistMod: number, company = false) {
+/**
+ * The most qi deviations a heart demon feeds on. Every deviation in a life counted, four apiece and
+ * never fading, so a long life met a demon nothing could answer: Rjeiv, at Dao Heart 100 with a
+ * bond of 10, a ward and a Heaven-Grade pill, stood at 189 against 348. The last ten still count.
+ */
+export const DEVIATIONS_COUNTED = 10;
+/** What luck can add to your resolve, and chance to the demon, at most. */
+export const RESOLVE_LUCK = 20;
+export const DEMON_CHANCE = 25;
+
+/** What a heart demon is weighed on, before the dice: your resolve and its hunger, each in parts. */
+export function heartDemonParts(state: GameState, resistMod: number): { resolve: { label: string; value: number }[]; demon: { label: string; value: number }[] } {
   const c = state.circulation;
-  const resolve = state.player.daoHeart * 0.6 + c.purity * 0.2 + luckyRoll(rng, luck) * 20 + resistMod;
-  const demon = 35 + c.flaws * 8 + state.player.deviations * 4 + karmaHeartDemonBonus(state.player.karma) + nextFloat(rng) * 25;
+  const p = state.player;
+  const deviations = Math.min(DEVIATIONS_COUNTED, p.deviations);
+  return {
+    resolve: [
+      { label: `Dao Heart ${Math.round(p.daoHeart)}`, value: p.daoHeart * 0.6 },
+      { label: `Qi purity ${Math.round(c.purity)}`, value: c.purity * 0.2 },
+      { label: 'Heart demon resistance', value: resistMod },
+    ].filter((x) => x.value > 0),
+    demon: [
+      { label: 'Its own hunger', value: 35 },
+      { label: `Flaws in your base (${c.flaws})`, value: c.flaws * 8 },
+      { label: `Qi deviations (${p.deviations}${p.deviations > DEVIATIONS_COUNTED ? `, the last ${DEVIATIONS_COUNTED} count` : ''})`, value: deviations * 4 },
+      { label: 'Dark karma', value: karmaHeartDemonBonus(p.karma) },
+    ].filter((x) => x.value > 0),
+  };
+}
+
+function heartDemonCheck(rng: RngState, state: GameState, luck: number, resistMod: number, company = false) {
+  const parts = heartDemonParts(state, resistMod);
+  const sum = (xs: { value: number }[]) => xs.reduce((n, x) => n + x.value, 0);
+  const resolve = sum(parts.resolve) + luckyRoll(rng, luck) * RESOLVE_LUCK;
+  const demon = sum(parts.demon) + nextFloat(rng) * DEMON_CHANCE;
   // Faced with a master beside you (a favour), it is answered whatever it says.
   return { resolve: Math.round(resolve), demon: Math.round(demon), passed: company || resolve >= demon };
 }

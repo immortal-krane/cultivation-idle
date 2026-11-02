@@ -34,7 +34,7 @@ import {
 import { isBreakthroughOnly } from '../../engine/systems/inventory';
 import { skillLevel } from '../../engine/systems/skills';
 import { deathAge, effectiveLifespan } from '../../engine/systems/legacy';
-import { estimateTribulation, tribulationNeeds } from '../../engine/systems/tribulation';
+import { DEMON_CHANCE, estimateTribulation, heartDemonParts, RESOLVE_LUCK, tribulationNeeds } from '../../engine/systems/tribulation';
 import { ACUPOINTS, ASSAULT_DIVERT, MAJOR_ACUPOINTS } from '../../data/cycles';
 import { RealmEmblem } from '../art/Art';
 import { BodyMap } from '../BodyMap';
@@ -453,6 +453,9 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
                 <span className={estimate.overall < 0.5 ? 'danger-text' : 'jade'}>{pct(estimate.overall)}</span>
               </>
             )}
+          </div>
+          {trib.heartDemon && <HeartDemonOdds />}
+          <div className="kv detail-2">
             <span>Warding talismans</span>
             <span className={needs && needs.talismans < needs.bolts ? 'warning-text' : ''}>
               {needs ? `${Math.min(needs.talismans, needs.bolts)} of ${needs.bolts} bolts` : '—'}
@@ -784,4 +787,28 @@ function whereFound(itemId: string): string {
   const found = sourcesOf(itemId).slice(0, 2);
   if (made) found.push(`made with ${SKILLS[made.skill].name} ${made.level}`);
   return found.length ? found.join('; ') : 'found on your travels';
+}
+
+/**
+ * The heart demon, weighed before you face it: your resolve against its hunger, and what each is made
+ * of. A player at Dao Heart 100 lost at 189 against 348 with no way to see why (Rjeiv).
+ */
+function HeartDemonOdds() {
+  const game = useGame();
+  const parts = heartDemonParts(game.state, game.mods().heartDemonResist);
+  const sum = (xs: { value: number }[]) => Math.round(xs.reduce((n, x) => n + x.value, 0));
+  const mine = sum(parts.resolve);
+  const its = sum(parts.demon);
+  const line = (xs: { label: string; value: number }[]) => xs.map((x) => `${x.label} ${Math.round(x.value)}`).join(' · ');
+  return (
+    <details className="text-sm detail-2">
+      <summary>
+        Heart demon: your resolve {mine}–{mine + RESOLVE_LUCK} against its hunger {its}–{its + DEMON_CHANCE}
+      </summary>
+      <div className="col faint text-xs" style={{ gap: 2 }}>
+        <span>Your resolve: {line(parts.resolve)}, and up to {RESOLVE_LUCK} from luck.</span>
+        <span>Its hunger: {line(parts.demon)}, and up to {DEMON_CHANCE} more by chance.</span>
+      </div>
+    </details>
+  );
 }

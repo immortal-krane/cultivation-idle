@@ -5,6 +5,7 @@ import { trialPathLevel, trialSealer } from './systems/secretRealm';
 import { playerDuelStats } from './systems/rivals';
 import { simulateFight } from './systems/quickFight';
 import { REALM_FIGHT_MAX_SEC } from '../data/secretRealms';
+import { DEVIATIONS_COUNTED, heartDemonParts } from './systems/tribulation';
 
 // The inheritance trials (mrityunjay: "I never seem to succeed", with power to cross realms): a
 // path level no path could hold past Earth Immortal, an echo that strength could never beat, and a
@@ -31,5 +32,18 @@ describe('the Trial of the Path', () => {
       for (let i = 0; i < 30; i++) if (simulateFight(g.state.rng, strong, strong.maxHp, sealer, sealer.maxHp, REALM_FIGHT_MAX_SEC).won) strongWins++;
       expect(strongWins / 30, `${REALMS[realm].name}, three times as strong`).toBeGreaterThan(0.9);
     }
+  });
+});
+
+describe('a heart demon at a tribulation', () => {
+  it('feeds on the last ten qi deviations, not every one in a long life (Rjeiv)', () => {
+    const g = newSimGame(3);
+    g.state.player.deviations = 70;
+    const many = heartDemonParts(g.state, 0).demon.reduce((n, x) => n + x.value, 0);
+    g.state.player.deviations = DEVIATIONS_COUNTED;
+    const ten = heartDemonParts(g.state, 0).demon.reduce((n, x) => n + x.value, 0);
+    expect(many).toBe(ten);
+    g.state.player.deviations = 2;
+    expect(heartDemonParts(g.state, 0).demon.reduce((n, x) => n + x.value, 0)).toBeLessThan(ten);
   });
 });
