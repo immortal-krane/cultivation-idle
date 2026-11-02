@@ -194,7 +194,7 @@ function SourceLine({ src }: { src: ItemSource }) {
     <span className="spread text-xs" style={{ gap: 6 }}>
       <span className="muted">{src.text}</span>
       {open && (
-        <button className="small" onClick={() => go(src.page!)}>
+        <button className="small" onClick={() => go(src.to ?? src.page!)}>
           Go
         </button>
       )}

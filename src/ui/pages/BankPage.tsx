@@ -554,11 +554,11 @@ function ItemOrigins({ id }: { id: string }) {
   const go = useGo();
   const from = itemSources(id);
   const uses = itemUses(id);
-  const line = (key: string, text: string, page: string | null) => (
+  const line = (key: string, text: string, page: string | null, to?: string) => (
     <span key={key} className="spread text-xs" style={{ gap: 6 }}>
       <span className="muted">{text}</span>
       {page && page !== 'bank' && isUnlocked(s, page) && (
-        <button className="small" onClick={() => go(page)}>
+        <button className="small" onClick={() => go(to ?? page)}>
           Go
         </button>
       )}
@@ -571,7 +571,7 @@ function ItemOrigins({ id }: { id: string }) {
           <summary className="text-sm" style={{ cursor: 'pointer' }}>
             Where it comes from ({from.length})
           </summary>
-          <div className="col" style={{ gap: 2 }}>{from.map((x) => line(x.text, x.text, x.page))}</div>
+          <div className="col" style={{ gap: 2 }}>{from.map((x) => line(x.text, x.text, x.page, x.to))}</div>
         </details>
       )}
       {uses.length > 0 && (

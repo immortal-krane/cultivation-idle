@@ -31,7 +31,7 @@ export function CursePanel() {
           {step === 0 && <Bar value={huntProgress(s)} max={CURSE_HUNT} label={`${huntProgress(s)} of ${CURSE_HUNT} beasts`} ariaLabel="Beasts felled for the curse's signs" />}
         </li>
         <li className={step > 1 ? 'faint' : step < 1 ? 'faint' : ''}>
-          Draw it out: burn {CURSE_CORES} {ITEMS[core].name}s ({itemCount(s, core)} in your ring).
+          Draw it out: burn {CURSE_CORES} {ITEMS[core].name}s ({itemCount(s, core)} in your ring), which the beasts of your realm drop.
           {step === 1 && (
             <div>
               <button className="small" disabled={!!offerBlocker(s)} title={offerBlocker(s) ?? undefined} onClick={() => game.offerCurseCores()}>

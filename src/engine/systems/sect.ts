@@ -279,15 +279,17 @@ export function treasuryEntries(sect: SectDef): ShopEntry[] {
   return [...COMMON_TREASURY, ...sect.treasury, ...sectGearShelf(sect.id)];
 }
 
-export function buySectItem(g: GameContext, shop: 'treasury' | 'library', itemId: string): boolean {
+/** Exchange contribution for `times` of a shelf's entry at once, or nothing if you cannot afford them all. */
+export function buySectItem(g: GameContext, shop: 'treasury' | 'library', itemId: string, times = 1): boolean {
   const s = g.state;
   const sect = currentSect(s);
   if (!sect) return false;
+  const n = Math.max(1, Math.floor(times));
   const entry = (shop === 'treasury' ? treasuryEntries(sect) : sect.library).find((e) => e.itemId === itemId);
-  if (!entry || s.sect.rank < entry.rank || s.sect.contribution < entry.cost) return false;
-  s.sect.contribution -= entry.cost;
-  addItem(s, itemId, entry.qty ?? 1);
-  g.log(`You exchange ${entry.cost} contribution for ${entry.qty ?? 1}× ${ITEMS[itemId].name}.`, 'info');
+  if (!entry || s.sect.rank < entry.rank || s.sect.contribution < entry.cost * n) return false;
+  s.sect.contribution -= entry.cost * n;
+  addItem(s, itemId, (entry.qty ?? 1) * n);
+  g.log(`You exchange ${entry.cost * n} contribution for ${(entry.qty ?? 1) * n}× ${ITEMS[itemId].name}.`, 'info');
   return true;
 }
 

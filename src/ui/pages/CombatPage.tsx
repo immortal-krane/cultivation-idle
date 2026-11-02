@@ -37,10 +37,12 @@ import { duelSide } from '../powerTone';
 import { domainFor, domainState } from '../../engine/systems/domain';
 import { beltedSupreme, stageName } from '../../engine/systems/supreme';
 
-export function CombatPage() {
+/** `region`: a hunting ground (or 'dungeons') to open on, as a Go button names it (ui/go.ts). */
+export function CombatPage({ region: opening }: { region?: string } = {}) {
   const game = useGame();
   const s = game.state;
-  const [regionId, setRegionId] = useState(s.action?.type === 'combat' ? s.action.regionId : s.action?.type === 'dungeon' ? 'dungeons' : REGIONS[0].id);
+  const named = opening && (opening === 'dungeons' || REGIONS.some((r) => r.id === opening)) ? opening : undefined;
+  const [regionId, setRegionId] = useState(named ?? (s.action?.type === 'combat' ? s.action.regionId : s.action?.type === 'dungeon' ? 'dungeons' : REGIONS[0].id));
   const region = REGIONS.find((r) => r.id === regionId);
   // Twenty-two places, and most of them would annihilate you. The lowest rank anything in a region
   // holds is what says whether it is somewhere you could stand; a region more than one rank above

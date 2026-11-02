@@ -8,7 +8,7 @@ import { Modal, PageHeader, PageTabs } from '../components';
 import { duration, purseText } from '../format';
 import { INVASION_KINDS } from '../../data/invasions';
 import { SETTLEMENT_BY_ID } from '../../data/settlements';
-import { mapLayerOf, type MapLayer } from '../../data/map';
+import { mapLayerOf, REGION_MAP_BY_ID, type MapLayer } from '../../data/map';
 import { BELOW_MAP } from '../../data/belowMap';
 import { foundTheGate } from '../../engine/systems/worldBelow';
 import { BELOW_OPENS } from '../../data/worldBelow';
@@ -42,11 +42,12 @@ type Sheet = Opened | { kind: 'events' } | { kind: 'merchants' } | { kind: 'exch
  */
 const WalkMode = lazy(() => import('../../world3d/WalkMode'));
 
-export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial') => void }) {
+/** `region`: a place to open on, its sheet up (a town's market, a land's wild goods), as a Go button names it (ui/go.ts). */
+export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'combat' | 'martial') => void; region?: string }) {
   const game = useGame();
   const walkOn = useSettings().walking;
   const s = game.state;
-  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const [sheet, setSheet] = useState<Sheet | null>(opening && REGION_MAP_BY_ID[opening] ? { kind: 'place', region: opening } : null);
   const [walking, setWalking] = useState(false);
   // The Upper Lands open at Spirit Severing, the world below once the Ghost Gate would let you
   // through it (Core Formation, and the marsh above it found); a player already standing on either
@@ -56,7 +57,8 @@ export function WorldPage({ onGo }: { onGo?: (page: 'sect' | 'combat' | 'martial
   const open: Record<MapLayer, boolean> = { mortal: true, upper: upperOpen, below: belowOpen };
   const where0 = s.map.travellingTo ?? currentRegionId(s);
   const whereLayer = open[mapLayerOf(where0)] ? mapLayerOf(where0) : 'mortal';
-  const [layer, setLayer] = useState<MapLayer>(whereLayer);
+  // Opened on a place (a Go button), the page turns to that place's map if it is open to you.
+  const [layer, setLayer] = useState<MapLayer>(opening && REGION_MAP_BY_ID[opening] && open[mapLayerOf(opening)] ? mapLayerOf(opening) : whereLayer);
   // Arriving on, or stepping off an array onto, another map turns the page to it (adjusted while
   // rendering, as React advises for state that follows a changing value).
   const [seenLayer, setSeenLayer] = useState(whereLayer);

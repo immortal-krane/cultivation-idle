@@ -698,7 +698,7 @@ function PillsPanel() {
         {pills.map((id) => {
           const fx = pillEffects(game, id);
           return (
-          <div key={id} className="spread wrap" style={{ alignItems: 'flex-start' }}>
+          <div key={id} className="spread wrap item-row" style={{ alignItems: 'flex-start' }}>
             <span className="col" style={{ gap: 2, flex: '1 1 220px' }}>
               <span>
                 {ITEMS[id].icon} {ITEMS[id].name} <span className="faint">×{s.bank[id]}</span>

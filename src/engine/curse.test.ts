@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CURSE_CORES, CURSE_HUNT, CURSE_REALM } from '../data/curses';
+import { MONSTERS } from '../data/combat';
 import { REALMS } from '../data/realms';
 import { DAY_REAL_SEC, DAYS_PER_MONTH } from '../data/time';
 import { gearUp, newSimGame } from './balance/sim';
@@ -91,5 +92,18 @@ describe('a curse from above', () => {
       expect(odds, `realm ${realm}`).toBeLessThan(0.98);
     }
     expect(activeCurse(game().state)).toBeNull();
+  });
+});
+
+describe('the cores a curse asks for', () => {
+  it('are ones the beasts of your own realm drop, at every realm a curse can strike (Void2)', () => {
+    const missing: string[] = [];
+    for (let realm = CURSE_REALM; realm < REALMS.length; realm++) {
+      const g = game(realm);
+      const core = curseCore(g.state);
+      const drops = Object.values(MONSTERS).some((m) => m.realm === realm && m.loot.some((l) => l.itemId === core));
+      if (!drops) missing.push(`${REALMS[realm].name}: ${core}`);
+    }
+    expect(missing).toEqual([]);
   });
 });

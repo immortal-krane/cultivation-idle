@@ -370,16 +370,14 @@ function PavilionPanel({ entries }: { entries: ShopEntry[] }) {
             const item = ITEMS[e.itemId];
             const locked = s.sect.rank < e.rank;
             return (
-              <div key={e.itemId} className={`spread wrap${locked ? ' muted' : ''}`}>
+              <div key={e.itemId} className={`spread wrap item-row${locked ? ' muted' : ''}`}>
                 <span title={item.description}>
                   {item.icon} {item.name}
                   {(s.bank[e.itemId] ?? 0) > 0 && <span className="faint"> (own {s.bank[e.itemId]})</span>}
                 </span>
                 <span className="row">
                   {locked ? <span className="faint text-xs">{SECT_RANKS[e.rank].name}</span> : <span className="gold">🎖️ {fmt(e.cost)}</span>}
-                  <button className="small" disabled={locked || s.sect.contribution < e.cost} onClick={() => game.buySectItem('library', e.itemId)}>
-                    Exchange
-                  </button>
+                  <ExchangeButtons shop="library" itemId={e.itemId} cost={e.cost} locked={locked} />
                 </span>
               </div>
             );
@@ -457,18 +455,39 @@ function ShelfRow({ entry: e, shop }: { entry: ShopEntry; shop: 'treasury' | 'li
   const item = ITEMS[e.itemId];
   const locked = s.sect.rank < e.rank;
   return (
-    <div className={`spread wrap${locked ? ' muted' : ''}`}>
+    <div className={`spread wrap item-row${locked ? ' muted' : ''}`}>
       <span title={item.description}>
         {item.icon} {item.name}
         {(s.bank[e.itemId] ?? 0) > 0 && <span className="faint"> (own {s.bank[e.itemId]})</span>}
       </span>
       <span className="row">
         {locked ? <span className="faint text-xs">{SECT_RANKS[e.rank].name}</span> : <span className="gold">🎖️ {fmt(e.cost)}</span>}
-        <button className="small" disabled={locked || s.sect.contribution < e.cost} onClick={() => game.buySectItem(shop, e.itemId)}>
-          Exchange
-        </button>
+        <ExchangeButtons shop={shop} itemId={e.itemId} cost={e.cost} locked={locked} />
       </span>
     </div>
+  );
+}
+
+/** Exchange one, ten or a hundred at a time, as the town markets sell (WalterGrey). */
+const EXCHANGE_AMOUNTS = [1, 10, 100];
+
+function ExchangeButtons({ shop, itemId, cost, locked }: { shop: 'treasury' | 'library'; itemId: string; cost: number; locked: boolean }) {
+  const game = useGame();
+  const s = game.state;
+  return (
+    <>
+      {EXCHANGE_AMOUNTS.map((n) => (
+        <button
+          key={n}
+          className="small"
+          disabled={locked || s.sect.contribution < cost * n}
+          aria-label={`Exchange for ${n} ${ITEMS[itemId].name}`}
+          onClick={() => game.buySectItem(shop, itemId, n)}
+        >
+          ×{n}
+        </button>
+      ))}
+    </>
   );
 }
 

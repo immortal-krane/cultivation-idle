@@ -862,8 +862,8 @@ export class Game implements GameContext {
     if (studyScripture(this, key)) this.commit();
   }
 
-  buySectItem(shop: 'treasury' | 'library', itemId: string): void {
-    buySectItem(this, shop, itemId);
+  buySectItem(shop: 'treasury' | 'library', itemId: string, times = 1): void {
+    buySectItem(this, shop, itemId, times);
     this.commit();
     this.save();
   }

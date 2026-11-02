@@ -96,7 +96,7 @@ export type Page =
   | { id: 'martial' }
   | { id: 'daoists' }
   | { id: 'companions' }
-  | { id: 'world' }
+  | { id: 'world'; region?: string }
   | { id: 'abode' }
   | { id: 'treasures' }
   | { id: 'seclusion' }
@@ -110,7 +110,7 @@ export type Page =
   | { id: 'achievements' }
   | { id: 'codex' }
   | { id: 'skill'; skill: SkillId }
-  | { id: 'combat' }
+  | { id: 'combat'; region?: string }
   | { id: 'techniques' }
   | { id: 'bank' }
   | { id: 'character' }
@@ -148,7 +148,14 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   // A page's Guide button: the Guide, at that page's own section.
   const openGuide = useCallback((key: string) => setPage({ id: 'guide', open: key }), []);
   // Go to a page from anywhere (ui/go.ts): a sect mission, a missing material, the codex.
-  const go = useCallback((key: string) => setPage(key.startsWith('skill:') ? { id: 'skill', skill: key.slice(6) as SkillId } : ({ id: key } as Page)), []);
+  // `combat:<region>` and `world:<region>` open that hunting ground or that place on the map (codex.ts, ItemSource.to).
+  const go = useCallback((key: string) => {
+    const [id, at] = key.split(':') as [string, string | undefined];
+    if (id === 'skill') setPage({ id: 'skill', skill: at as SkillId });
+    else if (id === 'combat') setPage({ id: 'combat', region: at });
+    else if (id === 'world') setPage({ id: 'world', region: at });
+    else setPage({ id } as Page);
+  }, []);
 
   // Quick search (Ctrl+K) and page shortcuts (Alt and a number): ui/QuickSearch.tsx, ui/shortcuts.ts.
   const [searching, setSearching] = useState(false);
@@ -469,7 +476,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         {page.id === 'martial' && <MartialStagePage />}
         {page.id === 'daoists' && <DaoistsPage />}
         {page.id === 'companions' && <CompanionsPage />}
-        {page.id === 'world' && <WorldPage onGo={(to) => setPage({ id: to })} />}
+        {page.id === 'world' && <WorldPage key={page.region ?? ''} region={page.region} onGo={(to) => setPage({ id: to })} />}
         {page.id === 'abode' && <AbodePage />}
         {page.id === 'treasures' && <TreasuresPage />}
         {page.id === 'seclusion' && <SeclusionPage />}
@@ -483,7 +490,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         {page.id === 'achievements' && <AchievementsPage />}
         {page.id === 'codex' && <CodexPage />}
         {page.id === 'skill' && <SkillPage skill={page.skill} />}
-        {page.id === 'combat' && <CombatPage />}
+        {page.id === 'combat' && <CombatPage key={page.region ?? ''} region={page.region} />}
         {page.id === 'techniques' && <TechniquesPage />}
         {page.id === 'bank' && <BankPage />}
         {page.id === 'character' && <CharacterPage />}

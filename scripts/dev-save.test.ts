@@ -6,8 +6,10 @@
 //
 // "The best" is measured, not guessed: once everything is granted, the script tries every spirit
 // root element and manual, the four bodies of the last rank, every fused body and forged body, every
-// soul and body method, every Supreme art to belt and every piece of gear, and keeps what gives the
-// highest combat power (the Character page's number), with cultivation speed to break a near tie.
+// soul and body method, every Supreme art to belt, every piece of gear, every universe shape and
+// every title, and keeps what gives the highest combat power (the Character page's number), with
+// cultivation speed to break a near tie. Every achievement, past-life perk, beast, rune and codex
+// entry comes with it (the owner's ask, 2026-11-01: "everything unlocked and achievements").
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BODY_METHODS } from '../src/data/bodyMethods';
@@ -20,7 +22,13 @@ import { gradeIndex } from '../src/data/grades';
 import { GU_BY_ID, GU_MAX_GRADE } from '../src/data/gu';
 import { ITEMS } from '../src/data/items';
 import { MANUAL_LIST } from '../src/data/manuals';
-import { REGION_MAP } from '../src/data/map';
+import { ALL_MAP_REGIONS } from '../src/data/map';
+import { ACHIEVEMENTS } from '../src/data/achievements';
+import { BEAST_BY_ID, BEAST_MAX_LEVEL, BEAST_SPECIES, beastXpForLevel } from '../src/data/beasts';
+import { MAX_REFINEMENT } from '../src/data/crafting';
+import { PERKS } from '../src/data/legacy';
+import { earnedTitles } from '../src/data/titles';
+import { EPOCHS, SECOND_EPOCHS } from '../src/data/universe';
 import { RANKED_PHYSIQUES, TOP_RANK } from '../src/data/physiqueRanks';
 import { REALMS, stageRequirement } from '../src/data/realms';
 import { SOUL_METHODS, SOUL_RANKS, SOUL_STAGES, stageForce } from '../src/data/soul';
@@ -130,8 +138,31 @@ describe.skipIf(!RUN)('the developer’s cultivator', () => {
     }
     for (const g of s.gu.held) g.grade = GU_MAX_GRADE;
 
-    // The whole map walked.
-    s.map.visited = REGION_MAP.map((r) => r.id);
+    // The whole map walked, the Upper Lands and the world below with it.
+    s.map.visited = ALL_MAP_REGIONS.map((r) => r.id);
+
+    // Every achievement (and so every title), every past-life perk at full rank, imprints to spare,
+    // five lives behind it, and both universes forged to their last epoch (shapes chosen below).
+    for (const a of ACHIEVEMENTS) s.legacy.achievements[a.id] = s.lastUpdate;
+    for (const perk of PERKS) s.legacy.perks[perk.id] = perk.maxRank;
+    s.legacy.imprints = 100_000;
+    s.legacy.totalImprints = 100_000;
+    s.legacy.lives = 5;
+    s.legacy.highestRealm = p.realm;
+    s.legacy.universe = { epoch: EPOCHS.length, shapes: EPOCHS.map((e) => e.shapes[0].id), begun: false, hours: 0 };
+    s.legacy.universe2 = { epoch: SECOND_EPOCHS.length, shapes: SECOND_EPOCHS.map((e) => e.shapes[0].id), begun: false, hours: 0 };
+
+    // Every slot's runes to the deepest, and a full codex.
+    for (const slot of ['weapon', 'robe', 'treasure'] as const) s.refinement[slot] = MAX_REFINEMENT;
+    for (const id of Object.keys(ITEMS)) if (!ITEMS[id].baseId) s.codex.items[id] = 1;
+    for (const id of Object.keys(TECHNIQUES)) s.codex.techniques[id] = 1;
+    for (const b of BEAST_SPECIES) s.codex.beasts[b.id] = 1;
+
+    // One of every beast at 99, the strongest in the companion slots.
+    s.beasts.owned = BEAST_SPECIES.map((b, i) => ({ uid: i + 1, species: b.id, xp: beastXpForLevel(BEAST_MAX_LEVEL), bound: 0 }));
+    s.beasts.nextUid = BEAST_SPECIES.length + 1;
+    const strongest = [...s.beasts.owned].sort((a, b) => (BEAST_BY_ID[b.species].combatPower ?? 0) - (BEAST_BY_ID[a.species].combatPower ?? 0));
+    s.beasts.companions = s.beasts.companions.map((_, i) => strongest[i]?.uid ?? null);
 
     // Every found body method known, so the Physique page lists them all.
     s.physique.learned = ACQUIRED_PHYSIQUES.map((d) => d.id);
@@ -194,6 +225,10 @@ describe.skipIf(!RUN)('the developer’s cultivator', () => {
     pick(SOUL_METHODS.map((m) => m.techniqueId), (id) => (s.soul.method = id));
     pick(BODY_METHODS.map((m) => m.techniqueId), (id) => (s.bodyMethod = id));
     pick(SUPREME_ARTS.map((d) => d.id), (id) => (s.supreme.belted = id));
+    // Each epoch of both universes in its best shape, and the best title to wear.
+    EPOCHS.forEach((e, i) => pick(e.shapes.map((x) => x.id), (id) => (s.legacy.universe.shapes[i] = id)));
+    SECOND_EPOCHS.forEach((e, i) => pick(e.shapes.map((x) => x.id), (id) => (s.legacy.universe2.shapes[i] = id)));
+    pick([null, ...earnedTitles(s).map((t) => t.id)], (id) => (p.title = id));
     for (const slot of ['weapon', 'robe', 'treasure'] as const) {
       const gear = Object.keys(ITEMS).filter((id) => ITEMS[id].equip?.slot === slot && ITEMS[id].equip!.realmReq <= p.realm);
       const fits = slot === 'weapon' ? gear.filter((id) => ((s.equipment.weapon = id), weaponMatches(s))) : gear;
@@ -202,7 +237,7 @@ describe.skipIf(!RUN)('the developer’s cultivator', () => {
     p.gearByPath = { [p.activePath]: { ...s.equipment } };
     const chosen = score();
     const summary = (
-      `dev-save best: ${p.root.grade} ${bestEl} root, ${p.manual}, ${p.physique}, fused ${s.physique.fused}, bodies ${s.physique.bodies.map((b) => b.id).join('/')}, ` +
+      `dev-save best: ${p.root.grade} ${bestEl} root, ${p.manual}, ${p.physique}, title ${p.title}, fused ${s.physique.fused}, bodies ${s.physique.bodies.map((b) => b.id).join('/')}, ` +
         `soul ${s.soul.method}, body ${s.bodyMethod}, supreme ${s.supreme.belted}, gear ${Object.values(s.equipment).join('/')}; power ${chosen.power.toLocaleString()}, ${chosen.rate.toExponential(3)} qi/s`
     );
     mkdirSync('dev-save', { recursive: true });
@@ -231,10 +266,12 @@ describe.skipIf(!RUN)('the developer’s cultivator', () => {
     const back = importString(out);
     expect(back.player.realm).toBe(REALMS.length - 1);
     expect(back.soul.rank).toBe(SOUL_RANKS.length);
+    expect(Object.keys(back.legacy.achievements)).toHaveLength(ACHIEVEMENTS.length);
+    expect(back.edited).toBeFalsy();
     mkdirSync('dev-save', { recursive: true });
     writeFileSync('dev-save/ascendant-dao-dev.txt', out);
     console.log(
-      `dev-save: ${REALMS[p.realm].name}, ${p.learnedTechniques.length} arts, ${s.treasures.owned.length} treasures, ${s.gu.held.length} Gu, ${Object.keys(s.supreme.owned).length} supreme arts, ${out.length.toLocaleString()} characters`,
+      `dev-save: ${REALMS[p.realm].name}, ${p.learnedTechniques.length} arts, ${s.treasures.owned.length} treasures, ${s.gu.held.length} Gu, ${s.beasts.owned.length} beasts, ${Object.keys(s.supreme.owned).length} supreme arts, ${Object.keys(s.legacy.achievements).length} achievements, ${out.length.toLocaleString()} characters`,
     );
   });
 });

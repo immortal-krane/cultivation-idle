@@ -2001,3 +2001,19 @@ textarea.bio {
   padding: var(--space-2) 0;
   border-top: 1px solid var(--border);
 }
+
+/* An item and the buttons that act on it: pills to consume, a shop's goods, a sect's exchange. On a
+   wide screen a row stretched edge to edge left a Consume button half a screen from its pill, and a
+   player on 1440p could not tell which button was whose (WalterGrey). The row stops at a reading
+   width so the buttons stay beside their item, rows are ruled apart, and a pointer lights the row. */
+.item-row,
+.stall-row {
+  max-width: 52rem;
+  border-radius: 4px;
+}
+.item-row { gap: 10px; padding: 4px 6px; }
+.item-row + .item-row { border-top: 1px solid var(--border); }
+@media (hover: hover) and (pointer: fine) {
+  .item-row:hover,
+  .stall-row:hover { background: rgba(201, 162, 74, 0.06); }
+}

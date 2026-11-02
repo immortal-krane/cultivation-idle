@@ -49,6 +49,12 @@ export interface ItemSource {
   text: string;
   hint: string;
   page: string | null;
+  /**
+   * Where a Go button takes you, more exactly than the page: `combat:<region>` for the hunting
+   * ground a beast drops it in, `combat:dungeons`, `world:<map region>` for the town or land it is
+   * found in (WalterGrey: Go should open that stage, not just the Combat page). The page alone if unset.
+   */
+  to?: string;
 }
 
 const list = (names: string[], most = 3) =>
@@ -77,27 +83,28 @@ function buildSources(): Record<string, ItemSource[]> {
     const byItem: Record<string, string[]> = {};
     for (const id of region.monsters) for (const l of MONSTERS[id]?.loot ?? []) (byItem[l.itemId] ??= []).push(MONSTERS[id].name);
     for (const [itemId, names] of Object.entries(byItem)) {
-      add(itemId, { text: `Dropped in ${region.name} by ${list([...new Set(names)])}`, hint: `Dropped by beasts in ${region.name}`, page: 'combat' });
+      add(itemId, { text: `Dropped in ${region.name} by ${list([...new Set(names)])}`, hint: `Dropped by beasts in ${region.name}`, page: 'combat', to: `combat:${region.id}` });
     }
   }
 
   // A dungeon's chest, or its first clear.
   for (const d of DUNGEONS) {
-    for (const l of d.chest.loot) add(l.itemId, { text: `In the chest of the ${d.name}`, hint: 'In a dungeon’s chest', page: 'combat' });
-    for (const f of d.firstClear) add(f.itemId, { text: `For clearing the ${d.name} the first time`, hint: 'For clearing a dungeon', page: 'combat' });
+    for (const l of d.chest.loot) add(l.itemId, { text: `In the chest of the ${d.name}`, hint: 'In a dungeon’s chest', page: 'combat', to: 'combat:dungeons' });
+    for (const f of d.firstClear) add(f.itemId, { text: `For clearing the ${d.name} the first time`, hint: 'For clearing a dungeon', page: 'combat', to: 'combat:dungeons' });
   }
 
   // What the ground gives up while you gather in a region.
   for (const r of ALL_MAP_REGIONS) {
-    for (const n of r.natives) add(n.itemId, { text: `Turns up while gathering in ${regionName(r.id)}`, hint: `Grows wild in ${regionName(r.id)}`, page: 'world' });
+    for (const n of r.natives) add(n.itemId, { text: `Turns up while gathering in ${regionName(r.id)}`, hint: `Grows wild in ${regionName(r.id)}`, page: 'world', to: `world:${r.id}` });
   }
 
   // Sold over a counter: which towns' markets, and which sects' treasuries.
-  const towns: Record<string, string[]> = {};
-  for (const t of SETTLEMENTS) for (const e of marketStock(t)) (towns[e.itemId] ??= []).push(t.name);
-  for (const [itemId, names] of Object.entries(towns)) {
-    const every = names.length === SETTLEMENTS.length;
-    add(itemId, { text: every ? 'Sold at every market' : `Sold at the market in ${list(names)}`, hint: 'Sold at a market', page: 'world' });
+  const towns: Record<string, (typeof SETTLEMENTS)[number][]> = {};
+  for (const t of SETTLEMENTS) for (const e of marketStock(t)) (towns[e.itemId] ??= []).push(t);
+  for (const [itemId, at] of Object.entries(towns)) {
+    const every = at.length === SETTLEMENTS.length;
+    // Sold in one town or a few: Go opens the first of them on the map. Sold everywhere: the map.
+    add(itemId, { text: every ? 'Sold at every market' : `Sold at the market in ${list(at.map((t) => t.name))}`, hint: 'Sold at a market', page: 'world', to: every ? undefined : `world:${at[0].regionId}` });
   }
   for (const e of COMMON_TREASURY) add(e.itemId, { text: 'In every sect’s treasury, for contribution', hint: 'In a sect’s treasury', page: 'sect' });
   for (const sect of SECTS) {

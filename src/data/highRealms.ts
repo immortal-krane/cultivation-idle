@@ -710,6 +710,20 @@ const round3 = (n: number) => {
 };
 
 /**
+ * The beast core the beasts of a realm drop: a tier for each of the mortal ranks up to Core
+ * Formation's fourth, then the fifth from Earth Immortal, the sixth from Golden Immortal, the seventh
+ * from Immortal King and the eighth from Immortal Venerate. Anything that asks a cultivator for
+ * "a core of your realm" asks for this one (systems/curse.ts), so it is one they can get.
+ */
+export function coreOfRealm(realm: number): string {
+  return realm >= 16 ? 'beast_core_8'
+    : realm >= 14 ? 'beast_core_7'
+    : realm >= 12 ? 'beast_core_6'
+    : realm >= 9 ? 'beast_core_5'
+    : `beast_core_${Math.max(1, Math.min(4, realm - 1))}`;
+}
+
+/**
  * What a monster at this rank drops, escalating with the rank rather than repeating tier four.
  *
  * Immortal materials start at the Earth Immortal rank and not before: the Sundered Monastery and
@@ -719,12 +733,7 @@ const round3 = (n: number) => {
  * loot stopped climbing while everything else kept going.
  */
 function lootFor(id: string, realm: number, boss: boolean) {
-  const core =
-    realm >= 16 ? 'beast_core_8'
-    : realm >= 14 ? 'beast_core_7'
-    : realm >= 12 ? 'beast_core_6'
-    : realm >= 9 ? 'beast_core_5'
-    : 'beast_core_4';
+  const core = coreOfRealm(realm);
   const rare =
     realm >= 33 ? 'boundless_mote'
     : realm >= 30 ? 'genesis_spark'

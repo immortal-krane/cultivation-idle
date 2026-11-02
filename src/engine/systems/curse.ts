@@ -1,5 +1,6 @@
 import { CASTER_EDGE, CURSE_BY_ID, CURSE_CHANCE_PER_MONTH, CURSE_CORES, CURSE_HUNT, CURSE_REALM, CURSES, type CurseDef } from '../../data/curses';
 import { ITEMS } from '../../data/items';
+import { coreOfRealm } from '../../data/highRealms';
 import { wagerFor } from '../../data/stele';
 import { DAY_REAL_SEC, DAYS_PER_MONTH } from '../../data/time';
 import type { Modifier } from '../../data/types';
@@ -64,10 +65,13 @@ export function tickCurse(ctx: GameContext): void {
   ctx.invalidate();
 }
 
-/** The beast core the curse is drawn out through, by your realm. */
+/**
+ * The beast core the curse is drawn out through: the one the beasts of your realm drop (data/
+ * highRealms.ts, coreOfRealm). It was the realm less one, which at Heaven Immortal asked for
+ * Eighth-Tier cores that nothing below Immortal Venerate drops (Void2's report).
+ */
 export function curseCore(state: GameState): string {
-  const tier = Math.max(1, Math.min(8, state.player.realm - 1));
-  return ITEMS[`beast_core_${tier}`] ? `beast_core_${tier}` : 'beast_core_1';
+  return coreOfRealm(state.player.realm);
 }
 
 /** How far the hunt for its signs has come. */

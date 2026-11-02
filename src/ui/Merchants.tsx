@@ -34,7 +34,7 @@ export function MerchantStalls() {
               stock.map((o) => {
                 const blocked = o.sold ? null : merchantBlocker(s, m.id, o.itemId);
                 return (
-                  <div key={o.itemId} className="spread wrap">
+                  <div key={o.itemId} className="spread wrap item-row">
                     <span>
                       {ITEMS[o.itemId].icon} {o.qty > 1 ? `${o.qty} ` : ''}
                       {ITEMS[o.itemId].name}
