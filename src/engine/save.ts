@@ -1,4 +1,5 @@
 import { TECHNIQUE_LIST, TECHNIQUE_SLOTS } from '../data/combat';
+import { COMPANION_BY_ID, RIVAL_COURT_RELATION } from '../data/companions';
 import { TRAITS } from '../data/sectLife';
 import { ROUTES } from '../data/cycles';
 import { FORMATION_SLOTS_MAX } from '../data/formations';
@@ -194,6 +195,19 @@ const migrations: Record<number, Migration> = {
       raw.crafting.compass ??= null;
       raw.crafting.wok ??= null;
       raw.crafting.knife ??= null;
+    }
+    return raw;
+  },
+  89: (raw) => {
+    // A rival vowed to you in a past life came back with their affinity but their rivalry cold, so
+    // gifts and time together stayed shut (Fish, with Lin Tian). Only an Eternal Vow (or a courtship
+    // since cooled) leaves a rival holding real affinity below Friendly in a life after the first:
+    // warm those rivalries to where courting opens.
+    if ((raw.legacy?.lives ?? 0) > 0 && raw.companions?.affinity && raw.rivals) {
+      for (const [id, affinity] of Object.entries(raw.companions.affinity as Record<string, number>)) {
+        const rival = raw.rivals[id];
+        if (COMPANION_BY_ID[id]?.kind === 'rival' && rival && affinity >= VOW_REPAIR_AFFINITY && rival.relation < RIVAL_COURT_RELATION) rival.relation = RIVAL_COURT_RELATION;
+      }
     }
     return raw;
   },
@@ -787,6 +801,9 @@ function mergeDefaults(defaults: unknown, saved: unknown): unknown {
   }
   return out;
 }
+
+/** The affinity a rival holds above which a cold rivalry in a later life is taken for a vow carried over (migration 89). */
+const VOW_REPAIR_AFFINITY = 40;
 
 export function upgradeRaw(input: unknown): GameState {
   if (!isObject(input) || typeof input.version !== 'number') throw new Error('Not a valid save.');

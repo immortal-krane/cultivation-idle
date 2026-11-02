@@ -8,6 +8,7 @@ import { gainSkillXp } from './systems/skills';
 import { daoCatchUp, skillCatchUp } from './systems/memory';
 import { effectiveLifespan, rebirthState, wisdomOfAge } from './systems/legacy';
 import { LIFE_BURN_BY_ID } from '../data/lifespan';
+import { RIVAL_COURT_RELATION } from '../data/companions';
 import { effectiveInterval } from './systems/skills';
 import { SKILL_ACTIONS } from '../data/skills';
 
@@ -194,5 +195,29 @@ describe('a save from before days lived were counted', () => {
     raw.time.offlineSec = 20 * 86_400;
     raw.player.bornWorldSec = 5 * 86_400;
     expect(upgradeRaw(raw).player.livedSec).toBe(30 * 86_400);
+  });
+});
+
+describe('a rival vowed to you in a past life (Fish, with Lin Tian)', () => {
+  it('comes back warm enough to court, not only with the affinity', () => {
+    const g = game();
+    const s = g.state;
+    s.companions.partner = 'linTian';
+    s.companions.met = ['linTian'];
+    s.companions.bond = 1e9;
+    s.player.realm = 2;
+    g.endLife();
+    const next = rebirthState(g.state)!;
+    expect(next.companions.affinity.linTian).toBeGreaterThan(0);
+    expect(next.rivals.linTian.relation).toBeGreaterThanOrEqual(RIVAL_COURT_RELATION);
+  });
+
+  it('is warmed on loading a save where it came back cold', () => {
+    const raw = JSON.parse(JSON.stringify(createInitialState(1, 0)));
+    raw.version = 89;
+    raw.legacy.lives = 1;
+    raw.companions.affinity = { linTian: 66 };
+    raw.rivals.linTian.relation = 5;
+    expect(upgradeRaw(raw).rivals.linTian.relation).toBe(RIVAL_COURT_RELATION);
   });
 });

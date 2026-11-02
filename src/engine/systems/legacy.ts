@@ -14,7 +14,7 @@ import {
   WISDOM_DAYS_PER_PCT,
 } from '../../data/legacy';
 import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmStageName, realmTitle, SOUL_STRENGTHS } from '../../data/realms';
-import { ETERNAL_VOW_AFFINITY, ETERNAL_VOW_LEVEL } from '../../data/companions';
+import { COMPANION_BY_ID, ETERNAL_VOW_AFFINITY, ETERNAL_VOW_LEVEL, RIVAL_COURT_RELATION } from '../../data/companions';
 import { pronouns } from '../../data/pronouns';
 import { bondLevel } from './companions';
 import type { BonusLayer, Modifier } from '../../data/types';
@@ -206,6 +206,12 @@ export function rebirthState(old: GameState): GameState | null {
   const partner = old.companions.partner;
   if (partner && bondLevel(old) >= ETERNAL_VOW_LEVEL) {
     next.companions = { ...next.companions, met: [...old.companions.met], affinity: { [partner]: ETERNAL_VOW_AFFINITY } };
+    // A rival you were vowed to comes back warm too. Their rivalry began the new life cold, below
+    // what courting a rival asks, so gifts and time together were shut to them whatever the
+    // affinity said (Fish, with Lin Tian).
+    if (COMPANION_BY_ID[partner]?.kind === 'rival' && next.rivals[partner]) {
+      next.rivals[partner] = { ...next.rivals[partner], relation: Math.max(next.rivals[partner].relation, RIVAL_COURT_RELATION) };
+    }
   }
 
   next.log = [...old.log];
