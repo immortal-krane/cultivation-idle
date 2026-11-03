@@ -47,7 +47,9 @@ import { CATALOGUE_MANUALS, catalogueTechniques } from '../data/catalogueArts';
 import { SUPREME_ARTS } from '../data/supremeArts';
 import { SECT_GEAR_BANDS } from '../data/sectGear';
 import { SOUL_RANKS, SOUL_REALM, SOUL_STAGES } from '../data/soul';
-import { IMMORTAL_RANKED, LEAD_KILLS, MAX_LEADS, RANKED_TREASURES, treasureSlots } from '../data/treasures';
+import { DEVOURS_PER_RANK, IMMORTAL_RANKED, LEAD_KILLS, MAX_LEADS, RANKED_TREASURES, treasureSlots } from '../data/treasures';
+import { WANTED_PRICE_MULT } from '../engine/systems/treasureLeads';
+import { TEMPER_CORES, TEMPER_POINTS } from '../engine/systems/treasures';
 import { EQUIP_SETS } from '../data/equipSets';
 import { BURN_FLOOR_YEARS, LIFE_BURNS } from '../data/lifespan';
 import { UNLOCK_BY_KEY, type PageKey } from '../data/unlocks';
@@ -846,7 +848,14 @@ export function FortuneGuide() {
         <p>
           <strong>Leads.</strong> A rumour that a treasure lies in a particular region: hunt there, and after about{' '}
           {LEAD_KILLS} kills you find it. Encounters sometimes give a lead, and the Treasures page sells rumours. Up to{' '}
-          {MAX_LEADS} at once.
+          {MAX_LEADS} at once. Mark the treasures you are <strong>looking for</strong> under the leads, and every lead, bought or
+          found, points to one of them while any is open to you; a rumour on one you chose costs {WANTED_PRICE_MULT} times as much.
+        </p>
+        <p>
+          <strong>Tempering.</strong> Besides devouring, a subdued treasure can be tempered once a day with {TEMPER_CORES} beast
+          cores of its own band and spirit stones, for {TEMPER_POINTS} of the {DEVOURS_PER_RANK} it needs to climb a place: a
+          slower road up the Ranking for a treasure you would rather not feed. A treasure new to your vault is marked New until
+          you leave the page.
         </p>
       </PageSection>
     </>

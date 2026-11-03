@@ -2,7 +2,7 @@ import { ENVELOPE_WAGERS, FEED_BY_REALM, GIFT_BY_KIND, GIFTS_OPENED_PER_DAY, LET
 import { ITEM_LIST, ITEMS } from '../../data/items';
 import { REALMS } from '../../data/realms';
 import { wagerFor } from '../../data/stele';
-import { addStat, type GameContext, type GameState } from '../state';
+import { addStat, type GameContext, type GameState, earnStones } from '../state';
 import { addItem } from './inventory';
 import { localDateKey } from './time';
 
@@ -56,7 +56,7 @@ export function receiveGift(ctx: GameContext, kind: GiftKind, line: number, from
     s.buffs.push({ id: 'friendsLetter', name: 'A Friend’s Letter', kind: 'pill', modifiers: [{ key: 'luckFlat', value: LETTER_LUCK }], remainingSec: 3600 });
     said = `${from} writes: “${LETTER_LINES[line] ?? LETTER_LINES[0]}”`;
   } else if (c.stones) {
-    s.spiritStones += c.stones;
+    earnStones(s, c.stones, 'Friends’ gifts');
     said = `${from} sends a red envelope: ${c.stones.toLocaleString()} spirit stones.`;
   } else {
     addItem(s, c.itemId!, c.qty);

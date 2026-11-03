@@ -28,7 +28,7 @@ import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import type { ItemQty, Modifier } from '../../data/types';
 import { nextFloat, randInt, randRange } from '../rng';
-import { addStat, type AbodeRaid, type GameContext, type GameState, type PersonalDiscipleState } from '../state';
+import { addStat, type AbodeRaid, type GameContext, type GameState, type PersonalDiscipleState, spendStones } from '../state';
 import { addItem, haveForCost, payCost, removeItem } from './inventory';
 import { effectiveLuck } from './luck';
 import { playerDuelStats, playerProgress, simulateDuel, statsAtProgress, type DuelStats } from './rivals';
@@ -79,7 +79,7 @@ export function upgradeRoom(g: GameContext, id: RoomId): boolean {
     if (check.reason) g.log(`Cannot expand the ${ROOM_BY_ID[id].name}: ${check.reason}.`, 'warning');
     return false;
   }
-  s.spiritStones -= check.cost.stones;
+  spendStones(s, check.cost.stones, 'Cave abode');
   for (const i of check.cost.items) payCost(s, i.itemId, i.qty);
   s.abode.rooms[id] = roomLevel(s, id) + 1;
   addStat(s, 'roomUpgrades');
@@ -107,7 +107,7 @@ export function relocate(g: GameContext, locationId: string): boolean {
     return false;
   }
   const loc = ABODE_LOCATION_BY_ID[locationId];
-  s.spiritStones -= loc.cost;
+  spendStones(s, loc.cost, 'Cave abode');
   s.abode.location = locationId;
   g.log(`You move your cave abode to ${loc.name}. The qi here is ×${loc.qiDensity} as dense.`, 'realm');
   g.invalidate();
@@ -138,7 +138,7 @@ export function expandGrounds(g: GameContext): boolean {
   const s = g.state;
   if (expansionBlocker(s)) return false;
   const done = s.abode.expansions ?? 0;
-  s.spiritStones -= expansionCost(done);
+  spendStones(s, expansionCost(done), 'Cave abode');
   s.abode.expansions = done + 1;
   g.log(`🏗️ Your abode's grounds are widened. Every room can go a level higher (${s.abode.expansions} of ${MAX_EXPANSIONS}).`, 'success');
   g.invalidate();
@@ -238,7 +238,7 @@ function plundered(g: GameContext): void {
   const s = g.state;
   const raid = s.abode.raid!;
   const stones = Math.floor(s.spiritStones * RAID_STONE_LOSS);
-  s.spiritStones -= stones;
+  spendStones(s, stones, 'Cave abode');
   const stacks = Object.entries(s.bank).filter(([id, qty]) => qty >= 10 && ['material', 'herb', 'ore', 'wood'].includes(ITEMS[id]?.category ?? ''));
   const taken: string[] = [];
   for (let i = 0; i < RAID_STACKS_TAKEN && stacks.length; i++) {

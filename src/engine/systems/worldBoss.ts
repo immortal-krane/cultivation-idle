@@ -11,7 +11,7 @@ import {
   type WorldBossDef,
 } from '../../data/worldBosses';
 import { randInt, weightedPick } from '../rng';
-import { addStat, type GameContext, type GameState, type WorldBossState } from '../state';
+import { addStat, type GameContext, type GameState, type WorldBossState, earnStones } from '../state';
 import { playerStats } from '../stats';
 import { addItem } from './inventory';
 import { partnerAssaultAttack } from './companions';
@@ -119,7 +119,7 @@ export function claimWorldBoss(g: GameContext): string[] | null {
   }
   const gained: string[] = [];
   const stones = Math.round(def.stones * tier.stoneMult);
-  s.spiritStones += stones;
+  earnStones(s, stones, 'World bosses');
   gained.push(`💠 ${stones.toLocaleString()} spirit stones`);
   const tables = tier.id === 'gold' ? [def.silver, def.gold] : tier.id === 'silver' ? [def.silver] : [];
   for (const table of tables) {

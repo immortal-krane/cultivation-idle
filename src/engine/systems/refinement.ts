@@ -1,7 +1,7 @@
 import { MAX_REFINEMENT, REFINE_BONUS_PER_LEVEL, REFINE_CHANCE, REFINE_DROP_FROM, REFINING_STONE, refineCost } from '../../data/crafting';
 import type { EquipSlot } from '../../data/types';
 import { nextFloat } from '../rng';
-import { addStat, type GameContext, type GameState } from '../state';
+import { addStat, type GameContext, type GameState, spendStones } from '../state';
 import { itemCount, removeItem } from './inventory';
 import { effectiveLuck } from './luck';
 import { skillLevel } from './skills';
@@ -37,7 +37,7 @@ export function attemptRefine(g: GameContext, slot: EquipSlot): boolean | null {
   const cost = refineCost(level);
   const successChance = refineChance(g, slot);
   removeItem(s, REFINING_STONE, cost.refiningStones);
-  s.spiritStones -= cost.stones;
+  spendStones(s, cost.stones, 'Refining gear');
   addStat(s, 'refineAttempts');
 
   if (nextFloat(s.rng) < successChance) {

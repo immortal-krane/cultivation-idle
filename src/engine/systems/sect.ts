@@ -32,7 +32,7 @@ import { actionsForSkill, SKILLS } from '../../data/skills';
 import { DAY_REAL_SEC, DAYS_PER_MONTH } from '../../data/time';
 import type { Modifier, SkillId } from '../../data/types';
 import { randInt, weightedPick } from '../rng';
-import { addStat, type GameContext, type GameState, type MissionState, type MissionType } from '../state';
+import { addStat, type GameContext, type GameState, type MissionState, type MissionType, earnStones } from '../state';
 import { addItem, itemCount, removeItem } from './inventory';
 import { addKarma } from './karma';
 import { changeRelation, duelRival, rivalsNearPlayer } from './rivals';
@@ -134,7 +134,7 @@ export function tickSect(g: GameContext): void {
   if (month > s.sect.stipendMonth) {
     const months = Math.min(12, month - s.sect.stipendMonth);
     const stones = stipendAmount(s) * months;
-    s.spiritStones += stones;
+    earnStones(s, stones, 'Sect');
     s.sect.stipendMonth = month;
     g.log(`The sect pays your stipend: ${stones.toLocaleString()} spirit stones.`, 'loot');
   }
@@ -246,7 +246,7 @@ export function claimMission(g: GameContext, uid: number): boolean {
     }
   }
   addContribution(s, m.contribution);
-  s.spiritStones += m.stones;
+  earnStones(s, m.stones, 'Sect');
   addKarma(g, sect.missionKarma);
   addStat(s, 'sectMissions');
   s.sect.missions = s.sect.missions.map((x) => (x.uid === uid ? generateMission(g) : x));
@@ -428,7 +428,7 @@ export function runTournament(g: GameContext, now: number, tier: TournamentTier 
     if (tier !== 'outer') addStat(s, `${tier}TournamentsWon`);
   }
   addContribution(s, report.contribution);
-  s.spiritStones += report.stones;
+  earnStones(s, report.stones, 'Sect');
   addStat(s, 'tournaments');
   const wins = report.rounds.filter((r) => r.won).length;
   const beaten = report.rounds

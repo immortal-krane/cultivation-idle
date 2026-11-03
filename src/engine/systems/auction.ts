@@ -18,7 +18,10 @@ import { ITEMS } from '../../data/items';
 import { DAY_REAL_SEC } from '../../data/time';
 import { TREASURE_BY_ID } from '../../data/treasures';
 import { chance, nextFloat, randInt } from '../rng';
-import type { AuctionLotState, GameContext, GameState } from '../state';
+import { addStat, type AuctionLotState, type GameContext, type GameState, earnStones, spendStones } from '../state';
+import { awareness } from './sense';
+import { playerDuelStats, playerProgress, statsAtProgress } from './rivals';
+import { simulateFight } from './quickFight';
 import { addItem, itemCount, removeItem } from './inventory';
 import { SETTLEMENT_BY_ID, SETTLEMENTS } from '../../data/settlements';
 import { currentRegionId, roadsBetween } from './map';
@@ -157,7 +160,7 @@ function openAuction(ctx: GameContext): void {
   const due = a.consignments.filter((c) => c.readyAt <= a.number);
   if (due.length) {
     const total = due.reduce((sum, c) => sum + c.payout, 0);
-    s.spiritStones += total;
+    earnStones(s, total, 'Auctions');
     a.consignments = a.consignments.filter((c) => c.readyAt > a.number);
     ctx.log(`💰 The auction house settles your consignments: ${total.toLocaleString()} spirit stones.`, 'loot');
   }
@@ -284,7 +287,7 @@ function settleLot(ctx: GameContext, lot: AuctionLotState, forceWin: boolean): v
 
   // Paying happens at the hammer, not at every raise, so an outbid costs you nothing.
   const price = Math.min(lot.bid, s.spiritStones);
-  s.spiritStones -= price;
+  spendStones(s, price, 'Auctions');
   s.auction.totalSpent += price;
   s.auction.lotsWon++;
   s.auction.renown += renownForWin(price, s.player.realm);
@@ -297,7 +300,41 @@ function settleLot(ctx: GameContext, lot: AuctionLotState, forceWin: boolean): v
 
   lot.outcome = `Yours, for ${price.toLocaleString()} spirit stones.`;
   ctx.log(`🔨 You win ${lotName(lot)} for ${price.toLocaleString()} spirit stones.`, 'loot');
+  if (rollAuctionAmbush(ctx)) followedHome(ctx, price);
   ctx.invalidate();
+}
+
+/** The share of what you paid that a robber who beats you takes, and what one who loses carries. */
+const ROBBED_SHARE = 0.1;
+const ROBBER_PURSE_SHARE = 0.15;
+
+/**
+ * Somebody followed you home from the auction (auctionAmbushChance). The page showed the chance and
+ * nothing ever came of it (☯ Fĕ̈r ☯ asked whether it did anything). Now: a sharp enough spiritual
+ * sense sees them coming and you are gone before they are close; otherwise you fight a cultivator a
+ * little past your own stage. Win, and their purse is yours; lose, and they take a tenth of what you
+ * paid, and leave you hurt. The lot itself is never taken.
+ */
+function followedHome(ctx: GameContext, price: number): void {
+  const s = ctx.state;
+  if (chance(s.rng, awareness(s))) {
+    ctx.log('🕯️ Somebody followed you from the auction house. Your spiritual sense caught them a street away, and you were gone before they closed in.', 'info');
+    return;
+  }
+  const me = playerDuelStats(ctx);
+  const robber = statsAtProgress(playerProgress(s) + 0.1, 1, null, 'physical', 'human');
+  const fight = simulateFight(s.rng, me, me.maxHp, robber, robber.maxHp, 600);
+  if (fight.won) {
+    const purse = Math.round(price * ROBBER_PURSE_SHARE);
+    earnStones(s, purse, 'Ambushes');
+    ctx.log(`⚔️ Somebody followed you from the auction house and tried their luck in an alley. You left them there, and their purse of ${purse.toLocaleString()} spirit stones came with you.`, 'loot');
+  } else {
+    const taken = Math.min(s.spiritStones, Math.round(price * ROBBED_SHARE));
+    spendStones(s, taken, 'Ambushes');
+    s.player.hp = Math.max(1, Math.round(s.player.hp * 0.5));
+    ctx.log(`⚔️ Somebody followed you from the auction house and caught you in an alley. They took ${taken.toLocaleString()} spirit stones and left you bleeding. Your new prize, they never found.`, 'danger');
+  }
+  addStat(s, 'auctionAmbushes');
 }
 
 // ── Consignment ──────────────────────────────────────────────────────

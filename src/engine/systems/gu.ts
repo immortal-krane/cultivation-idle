@@ -1,3 +1,4 @@
+import { spendStones } from '../state';
 import {
   apertureCapacity,
   apertureUsed,
@@ -108,7 +109,7 @@ export function refineGu(ctx: GameContext, defId: string): boolean {
   if (refineBlocker(s, defId)) return false;
   const def = GU_BY_ID[defId];
 
-  s.spiritStones -= def.refineCost;
+  spendStones(s, def.refineCost, 'Gu');
   for (const i of def.refineInputs) payCost(s, i.itemId, i.qty);
   s.gu.held.push({ uid: s.gu.nextUid++, defId, hungryDays: 0, fedTotal: 0, refinedAt: s.lastUpdate, grade: 0 });
   s.gu.refined++;
@@ -146,7 +147,7 @@ export function refineUpward(ctx: GameContext, uid: number): boolean {
   if (upwardBlocker(s, uid)) return false;
   const inst = s.gu.held.find((g) => g.uid === uid)!;
   const cost = upwardCost(inst);
-  s.spiritStones -= cost.stones;
+  spendStones(s, cost.stones, 'Gu');
   for (const i of cost.items) payCost(s, i.itemId, i.qty);
   inst.grade = (inst.grade ?? 0) + 1;
   s.gu.refined++;

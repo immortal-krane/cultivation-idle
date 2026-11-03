@@ -49,7 +49,7 @@ describe('gear and art sets', () => {
     s.abode.rooms.beastPen = 3;
     s.player.realm = 6;
     s.beasts.owned.push({ uid: 101, species: 'jadeRabbit', xp: 0, bound: 0 }, { uid: 102, species: 'cloudFox', xp: 0, bound: 0 });
-    s.treasures.owned.push({ uid: 201, defId: 'void_devouring_flame', subdued: true, devourPoints: 0, devoured: 0, foundAt: 0 });
+    s.treasures.owned.push({ uid: 201, defId: 'void_devouring_flame', subdued: true, devourPoints: 0, devoured: 0, foundAt: 0, temperedDay: -1 });
     g.setCompanion(0, 101);
     g.attuneTreasure(0, 201);
     g.saveGearSet(0, 'Fighting');

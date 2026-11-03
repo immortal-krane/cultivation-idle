@@ -1,3 +1,4 @@
+import { earnStones } from '../state';
 import { TECHNIQUES } from '../../data/combat';
 import { gradedItemId, isGraded, ITEMS } from '../../data/items';
 import { PILL_GRADES } from '../../data/crafting';
@@ -86,7 +87,7 @@ export function sellItem(g: GameContext, itemId: string, qty: number): void {
   if ((g.state.locked ?? []).includes(def.baseId ?? itemId)) return;
   removeItem(g.state, itemId, amount);
   const stones = def.sellPrice * amount;
-  g.state.spiritStones += stones;
+  earnStones(g.state, stones, 'Selling');
   g.log(`Sold ${amount}× ${def.name} for ${stones} spirit stones.`, 'info');
 }
 
@@ -225,12 +226,16 @@ export function consumeFood(g: GameContext, itemId: string, silent = false): boo
   removeItem(s, itemId, 1);
   const stats = playerStats(s, g.mods());
   s.player.hp = Math.min(stats.maxHp, s.player.hp + food.heal);
+  // One meal at a time: a second dish's buff takes the place of the first, and says so (cerel had a
+  // mooncake and a tea and could not tell why only one held).
+  const before = s.buffs.find((b) => b.id === MEAL_BUFF_ID);
   if (food.buff) {
     s.buffs = s.buffs.filter((b) => b.id !== MEAL_BUFF_ID);
     s.buffs.push({ id: MEAL_BUFF_ID, name: food.buff.name, kind: 'pill', modifiers: food.buff.modifiers, remainingSec: food.buff.durationSec });
     g.invalidate();
   }
-  if (!silent) g.log(`You eat the ${def.name}.`, 'info');
+  const replaced = food.buff && before && before.name !== food.buff.name ? ` ${food.buff.name} takes the place of ${before.name}: one meal's blessing holds at a time.` : '';
+  if (!silent) g.log(`You eat the ${def.name}.${replaced}`, 'info');
   return true;
 }
 

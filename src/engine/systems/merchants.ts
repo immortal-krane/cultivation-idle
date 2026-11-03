@@ -2,7 +2,7 @@ import { ITEMS } from '../../data/items';
 import { MERCHANT_BY_ID, MERCHANT_LOTS, MERCHANT_REALM_PRICE, MERCHANT_ROAD_DAYS, MERCHANT_STAY_DAYS, MERCHANTS, type MerchantDef } from '../../data/merchants';
 import { SETTLEMENT_BY_ID, type SettlementDef } from '../../data/settlements';
 import { DAY_REAL_SEC } from '../../data/time';
-import { addStat, type GameContext, type GameState } from '../state';
+import { addStat, type GameContext, type GameState, spendStones } from '../state';
 import { addItem } from './inventory';
 import { currentRegionId, isTravelling } from './place';
 
@@ -113,7 +113,7 @@ export function buyFromMerchant(ctx: GameContext, merchantId: string, itemId: st
   const m = MERCHANT_BY_ID[merchantId];
   const where = merchantsHere(s).find((w) => w.merchant.id === merchantId)!;
   const offer = merchantStock(s, m, where.visit).find((o) => o.itemId === itemId)!;
-  s.spiritStones -= offer.price;
+  spendStones(s, offer.price, 'Wandering merchants');
   addItem(s, itemId, offer.qty);
   addStat(s, 'merchantBuys');
   const record = s.merchants[m.id];

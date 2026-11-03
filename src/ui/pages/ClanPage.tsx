@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CARAVAN_SIZES, CHILD_BOND_LEVEL, CLAN_TIERS, CULTIVATE_AGE, GROWN_AGE, MAX_CHILDREN, type CaravanSize } from '../../data/clan';
+import { CARAVAN_PRESTIGE_CAP, CARAVAN_SIZES, CHILD_BOND_LEVEL, CLAN_TIERS, CULTIVATE_AGE, GROWN_AGE, MAX_CHILDREN, PRESTIGE_PER_CARAVAN, PRESTIGE_PER_CHILD_REALM, PRESTIGE_PER_TOWN, type CaravanSize } from '../../data/clan';
 import { realmTitle } from '../../data/realms';
 import { ROOT_GRADES, VARIANT_BASE } from '../../data/roots';
 import { SECT_BY_ID } from '../../data/sects';
@@ -263,6 +263,14 @@ function Clan() {
         <span className="muted text-sm">
           Prestige comes from your children’s realms, the towns the clan holds and the caravans that come home.
           {next ? ` ${next.name} at ${next.prestige}.` : ''}
+        </span>
+        {/* What it is made of, and that caravans stop counting at their cap: a player at 85 saw it stop
+            and could not tell why (Haru). */}
+        <span className="faint text-xs">
+          Children’s realms {s.clan.children.reduce((n, c) => n + c.realm, 0) * PRESTIGE_PER_CHILD_REALM} · towns held{' '}
+          {s.clan.towns.length * PRESTIGE_PER_TOWN} · caravans {Math.min(CARAVAN_PRESTIGE_CAP, s.clan.caravansHome * PRESTIGE_PER_CARAVAN)} of{' '}
+          {CARAVAN_PRESTIGE_CAP}
+          {s.clan.caravansHome * PRESTIGE_PER_CARAVAN >= CARAVAN_PRESTIGE_CAP ? ' (full: more comes from your children and your towns now)' : ''}
         </span>
         <MoveSeat />
       </section>

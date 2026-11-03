@@ -11,7 +11,7 @@ import {
 import { ITEMS } from '../../data/items';
 import { CORE_GRADES, FOUNDATION_GRADES, realmTitle } from '../../data/realms';
 import { nextFloat } from '../rng';
-import { addStat, type GameContext, type GameState } from '../state';
+import { addStat, type GameContext, type GameState, spendStones } from '../state';
 import { haveForCost, payCost } from './inventory';
 import { effectiveLuck } from './luck';
 
@@ -148,7 +148,7 @@ export function attemptRefining(g: GameContext): { ok: boolean; text: string } |
   if (!trial || !trial.ready || !w.target) return null;
   const target = w.target;
   const step = refineStep(s, target)!;
-  s.spiritStones -= trial.stones;
+  spendStones(s, trial.stones, 'Dantian refining');
   for (const c of trial.cost) payCost(s, c.itemId, c.qty);
   addStat(s, 'dantianTrials');
   w.progress = 0;

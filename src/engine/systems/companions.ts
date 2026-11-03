@@ -42,7 +42,7 @@ import { partnerHeld } from './curse';
 import { RIVAL_BY_ID } from '../../data/rivals';
 import { GENERATES, OVERCOMES } from '../../data/roots';
 import type { BaseElement, Modifier } from '../../data/types';
-import { addStat, type GameContext, type GameState } from '../state';
+import { addStat, type GameContext, type GameState, spendStones } from '../state';
 import { feedDaos, giveInsight } from './dao';
 import { itemCount, removeItem } from './inventory';
 import { effectiveLuck, luckyRoll } from './luck';
@@ -296,7 +296,7 @@ export function proposeVow(g: GameContext, id: string): boolean {
   const s = g.state;
   const def = COMPANION_BY_ID[id];
   if (!def || !isKnown(s, id) || vowRequirements(s, id).some((r) => !r.met)) return false;
-  s.spiritStones -= vowCost(s);
+  spendStones(s, vowCost(s), 'Dao companion');
   s.companions.partner = id;
   s.companions.bond = 0;
   s.companions.vowAt = Date.now();

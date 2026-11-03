@@ -4,7 +4,7 @@ import { ORIGINS, STORY_BEAT_BY_ID, STORY_BEATS, STORY_ORDER, type OriginId, typ
 import { SECT_BY_ID } from '../../data/sects';
 import { COMPANION_BY_ID } from '../../data/companions';
 import { randInt } from '../rng';
-import type { GameContext, GameState } from '../state';
+import { earnStones, spendStones, type GameContext, type GameState } from '../state';
 import { isAtBottleneck } from './cultivation';
 import { itemCount, removeItem } from './inventory';
 import { addKarma } from './karma';
@@ -176,7 +176,9 @@ function applyEffect(g: GameContext, e: StoryEffect | undefined): void {
   if (e.karma) addKarma(g, e.karma);
   if (e.luck) p.luck = Math.max(0, Math.min(100, p.luck + e.luck));
   if (e.daoHeart) p.daoHeart = Math.max(0, Math.min(100, p.daoHeart + e.daoHeart));
-  if (e.stones) s.spiritStones = Math.max(0, s.spiritStones + e.stones);
+  const stones = e.stones ?? 0;
+  if (stones > 0) earnStones(s, stones, 'The story');
+  else if (stones < 0) spendStones(s, Math.min(s.spiritStones, -stones), 'The story');
   // Kept in the legacy, so every life after this one is born into the world this one made.
   if (e.seal) s.legacy.seal = e.seal;
   if (e.rootPurity) for (const el of p.root.elements) el.purity = Math.max(1, Math.min(100, el.purity + e.rootPurity));

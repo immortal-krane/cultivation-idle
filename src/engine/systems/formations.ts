@@ -1,3 +1,4 @@
+import { spendStones } from '../state';
 import { FORMATION_SLOT_LEVELS, FORMATIONS, type FormationDef } from '../../data/formations';
 import { gradeMult, gradeNameOf, ITEMS } from '../../data/items';
 import type { Modifier } from '../../data/types';
@@ -66,7 +67,7 @@ export function tickFormations(g: GameContext, dt: number): void {
   const cost = (upkeepPerHour(s) / 3600) * dt;
   if (cost <= 0) return;
   if (s.spiritStones >= cost) {
-    s.spiritStones -= cost;
+    spendStones(s, cost, 'Array upkeep');
     if (!s.formations.powered) {
       s.formations.powered = true;
       g.log('Spirit stones flow into your formations once more. They hum back to life.', 'success');

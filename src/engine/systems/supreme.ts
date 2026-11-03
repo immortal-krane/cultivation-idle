@@ -1,3 +1,4 @@
+import { spendStones } from '../state';
 import { grantTreasure } from './treasures';
 import { FOUNDER_TREASURES } from '../../data/treasures';
 import { SECT_BY_ID, SECT_INHERITANCE_CONTRIBUTION, SECT_INHERITANCE_RANK, SECT_RANKS } from '../../data/sects';
@@ -163,7 +164,7 @@ export function attemptTrial(g: GameContext, id: string, now = Date.now()): Tria
     return { ok: true, text: 'Your answer is accepted. One step remains: the price of carrying it.' };
   }
   const price = trialPrice(def);
-  s.spiritStones -= price.stones;
+  spendStones(s, price.stones, 'Supreme arts');
   for (const it of price.items) payCost(s, it.itemId, it.qty);
   if (price.contribution) s.sect.contribution -= price.contribution;
   delete s.supreme.trials[id];

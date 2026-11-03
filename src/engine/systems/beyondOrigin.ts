@@ -9,7 +9,7 @@ import { REALMS, realmTitle } from '../../data/realms';
 import { SKILL_ACTIONS, SKILLS } from '../../data/skills';
 import type { MonsterDef, SkillId } from '../../data/types';
 import { chance, randInt } from '../rng';
-import { addStat, type GameContext, type GameState, type PersonalDiscipleState } from '../state';
+import { addStat, type GameContext, type GameState, type PersonalDiscipleState, earnStones } from '../state';
 import { CHAOS_TEMPER_MAX, PRIMORDIAL, WELL_FILL_SEC, WELL_REALM } from './beyond';
 import { addItem } from './inventory';
 import { fightOdds, monsterDuelStats, simulateFight } from './quickFight';
@@ -95,7 +95,7 @@ export function receiveTribute(ctx: GameContext, kind: Tribute, now: number): bo
   s.beyond.tributeDay = localDateKey(now);
   const t = tributeOf(s, kind);
   for (const i of t.items) addItem(s, i.itemId, i.qty);
-  s.spiritStones += t.stones;
+  earnStones(s, t.stones, 'Your universe');
   addStat(s, 'tributesReceived');
   if (kind === 'disciple') {
     const child = childOfYourUniverse(ctx);

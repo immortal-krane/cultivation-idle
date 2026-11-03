@@ -14,7 +14,7 @@ import {
 } from '../../data/sectWar';
 import type { DamageType } from '../../data/types';
 import { randInt } from '../rng';
-import { addStat, type GameContext, type GameState } from '../state';
+import { addStat, type GameContext, type GameState, earnStones } from '../state';
 import { playerStats } from '../stats';
 import { addItem } from './inventory';
 import { addKarma } from './karma';
@@ -90,7 +90,7 @@ export function fightWarBattle(g: GameContext, now: number): WarBattleResult | n
     s.sectWar.bestRealm = Math.max(s.sectWar.bestRealm ?? -1, realm);
     merit = WAR_MERIT_PER_WIN * (1 + realm) * (opponent.rivalId ? 2 : 1);
     stones = Math.round(15 * Math.pow(4, realm));
-    s.spiritStones += stones;
+    earnStones(s, stones, 'Sect war');
     addContribution(s, merit);
     s.sectWar.wins++;
     if (sect.alignment === 'righteous' && enemy.alignment === 'demonic') addKarma(g, 1);
@@ -117,7 +117,7 @@ export function tickSectWar(g: GameContext, now: number): void {
   if (sect && s.sectWar.week !== -1 && s.sectWar.weekMerit >= WAR_CHEST_THRESHOLD) {
     // The chest is sized by the strongest foe beaten this week, not by your own realm.
     const stones = Math.round(200 * Math.pow(4, Math.max(0, s.sectWar.bestRealm ?? 0)) * SECT_RANKS[s.sect.rank].stipend);
-    s.spiritStones += stones;
+    earnStones(s, stones, 'Sect war');
     const prizes = treasuryEntries(sect).filter((e) => e.rank <= s.sect.rank);
     const prize = prizes[randInt(s.rng, 0, prizes.length - 1)];
     addItem(s, prize.itemId, prize.qty ?? 1);

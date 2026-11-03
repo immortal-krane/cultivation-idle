@@ -13,7 +13,7 @@ import { REGION_MAP_BY_ID } from '../../data/map';
 import { MONSTERS } from '../../data/combat';
 import { SETTLEMENT_BY_ID, SETTLEMENTS } from '../../data/settlements';
 import { nextFloat, randInt } from '../rng';
-import { addStat, type GameContext, type GameState } from '../state';
+import { addStat, type GameContext, type GameState, earnStones } from '../state';
 import { playerStats } from '../stats';
 import { newCombatState, rollLoot } from './combat';
 import { regionName } from './place';
@@ -137,7 +137,7 @@ export function invasionHeld(g: GameContext): void {
   const a = inv.active;
   if (!a) return;
   const purse = invasionPurse(a.force);
-  s.spiritStones += purse;
+  earnStones(s, purse, 'Invasions');
   // The leader's own spoils, twice over and half again as likely: the town's thanks are mostly what
   // it carried. Rolled as every kill is, so luck and loot chance count here too.
   const leader = MONSTERS[a.force[a.force.length - 1]];

@@ -20,7 +20,7 @@ import { pathLevel } from '../modifiers';
 import { GENERATES, giftShare, MASTERY_DAMAGE, MASTERY_RESIST, OVERCOMES } from '../../data/roots';
 import type { BaseElement, DamageType, LootEntry, MonsterDef, PathId, TechniqueDef } from '../../data/types';
 import { chance, randInt, randRange } from '../rng';
-import { addStat, type CombatState, type EnemyEffects, type GameContext, type GameState } from '../state';
+import { addStat, type CombatState, type EnemyEffects, type GameContext, type GameState, earnStones, spendStones } from '../state';
 import { critMultOf, playerStats, toxicityThreshold, type CombatStats } from '../stats';
 import { DAY_REAL_SEC } from '../../data/time';
 import { levelFromXp } from '../xp';
@@ -571,7 +571,7 @@ export function startDungeon(g: GameContext, dungeonId: string): boolean {
     g.log('Recover at least half your vitality before entering a dungeon.', 'warning');
     return false;
   }
-  s.spiritStones -= d.entryStones;
+  spendStones(s, d.entryStones, 'Dungeons');
   s.action = { type: 'dungeon', dungeonId, index: 0 };
   s.combat = newCombatState(d.monsters[0]);
   addStat(s, 'dungeonRuns');
@@ -586,7 +586,7 @@ function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef): void 
   rec.clears++;
   rec.fastestSec = rec.fastestSec === null ? c.dungeonElapsed : Math.min(rec.fastestSec, c.dungeonElapsed);
   const stones = randInt(s.rng, d.chest.stones[0], d.chest.stones[1]);
-  s.spiritStones += stones;
+  earnStones(s, stones, 'Dungeons');
   rollLoot(g, d.chest.loot, `The ${d.name} chest`);
   rollLoot(g, boss.loot, boss.name);
   rollRealmSeal(g);
@@ -600,7 +600,7 @@ function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef): void 
   g.log(`${d.name} cleared in ${Math.round(c.dungeonElapsed)}s. The chest holds ${stones} spirit stones.`, 'success');
 
   if (s.spiritStones >= d.entryStones && s.action?.type === 'dungeon') {
-    s.spiritStones -= d.entryStones;
+    spendStones(s, d.entryStones, 'Dungeons');
     s.action.index = 0;
     c.nextMonsterId = d.monsters[0];
     c.respawnSec = DUNGEON_NEXT_ENEMY_SEC * 3;
@@ -650,7 +650,7 @@ export function killExperience(g: GameContext, m: MonsterDef): void {
 /** What a monster leaves when it falls outside a dungeon: its spirit stones and its loot. */
 export function killSpoils(g: GameContext, m: MonsterDef): void {
   const s = g.state;
-  s.spiritStones += randInt(s.rng, m.spiritStones[0], m.spiritStones[1]);
+  earnStones(s, randInt(s.rng, m.spiritStones[0], m.spiritStones[1]), 'Hunting');
   rollLoot(g, m.loot, m.name);
 }
 

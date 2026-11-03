@@ -11,7 +11,7 @@ import { UPPER_MAP } from '../../data/upperMap';
 import { REALMS } from '../../data/realms';
 import { SKILL_ACTIONS, SKILLS } from '../../data/skills';
 import { chance, randInt } from '../rng';
-import { addStat, type GameContext, type GameState } from '../state';
+import { addStat, type GameContext, type GameState, earnStones, spendStones } from '../state';
 import { computeTotals } from '../modifiers';
 import { playerStats } from '../stats';
 import { feedDaos, masteredDaos } from './dao';
@@ -126,7 +126,7 @@ export function enterRift(ctx: GameContext, now: number): { beaten: number; item
   }
   const items = [...got].map(([itemId, qty]) => ({ itemId, qty }));
   for (const i of items) addItem(s, i.itemId, i.qty);
-  s.spiritStones += stones;
+  earnStones(s, stones, 'Immortal powers');
   if (beaten === RIFT_BEASTS) addStat(s, 'riftsCleared');
   const haul = items.length ? `: ${items.map((i) => `${i.qty}× ${ITEMS[i.itemId].name}`).join(', ')}` : '';
   ctx.log(
@@ -242,7 +242,7 @@ export function giveLecture(ctx: GameContext, dao: DaoId, now: number): boolean 
   const bar = daoInsightBar(dao, level);
   feedDaos(ctx, [dao], bar * LECTURE_INSIGHT);
   const stones = Math.round(REALMS[s.player.realm].stats.maxQi * 0.005 * crowd);
-  s.spiritStones += stones;
+  earnStones(s, stones, 'Immortal powers');
   if (s.ownSect.founded) s.ownSect.lectures = (s.ownSect.lectures ?? 0) + 1;
   addStat(s, 'lecturesGiven');
   ctx.log(`📜 You lecture on the ${DAOS[dao].name} to ${crowd.toLocaleString()} cultivators. They argue, and you understand it better for it; they leave donations behind.`, 'success');
@@ -283,7 +283,7 @@ export function growCaveHeaven(ctx: GameContext, now: number): boolean {
   if (caveHeavenBlocker(s, now)) return false;
   const cost = caveHeavenCost(s.immortal.caveHeaven);
   removeItem(s, JADE, cost.jade);
-  s.spiritStones -= cost.stones;
+  spendStones(s, cost.stones, 'Immortal powers');
   s.immortal.caveHeaven++;
   s.immortal.caveDay = localDateKey(now);
   if (s.immortal.caveHeaven >= CAVE_HEAVEN_LEVELS) addStat(s, 'caveHeavenWhole');
@@ -507,7 +507,7 @@ export function collectLandTribute(ctx: GameContext, now: number): boolean {
   if (landTributeBlocker(s, now)) return false;
   const t = tributeOfLand(s);
   for (const i of t.items) addItem(s, i.itemId, i.qty);
-  s.spiritStones += t.stones;
+  earnStones(s, t.stones, 'Immortal powers');
   s.immortal.territory.tributeDay = localDateKey(now);
   addStat(s, 'landTributes');
   ctx.log(`👑 Your territory sends its tribute${t.items.length ? `: ${t.items.map((i) => `${i.qty}× ${ITEMS[i.itemId].name}`).join(', ')}` : ''}, and spirit stones.`, 'success');
@@ -563,7 +563,7 @@ export function recruitGuard(ctx: GameContext): boolean {
   if (recruitBlocker(s)) return false;
   const cost = guardCost(s.immortal.retinue.length);
   removeItem(s, FRAGMENT, cost.fragments);
-  s.spiritStones -= cost.stones;
+  spendStones(s, cost.stones, 'Immortal powers');
   const name = `${DISCIPLE_SURNAMES[randInt(s.rng, 0, DISCIPLE_SURNAMES.length - 1)]} ${DISCIPLE_GIVEN[randInt(s.rng, 0, DISCIPLE_GIVEN.length - 1)]}`;
   s.immortal.retinue.push({ name, campaignAt: -1 });
   addStat(s, 'guardsRaised');
@@ -598,7 +598,7 @@ export function welcomeBack(ctx: GameContext, i: number): boolean {
   const fragments = randInt(s.rng, 2, 4);
   addItem(s, FRAGMENT, fragments);
   const stones = Math.round(REALMS[s.player.realm].stats.maxQi * 8);
-  s.spiritStones += stones;
+  earnStones(s, stones, 'Immortal powers');
   addStat(s, 'campaignsWon');
   ctx.log(`🛡️ ${g.name} comes back from campaign with ${fragments}× ${ITEMS[FRAGMENT].name} and spirit stones.`, 'loot');
   ctx.invalidate();

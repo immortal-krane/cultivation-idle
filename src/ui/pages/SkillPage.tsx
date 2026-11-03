@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { goalHave } from '../../engine/systems/presets';
 import { haveForCost } from '../../engine/systems/inventory';
 import { ITEMS } from '../../data/items';
 import { REALMS, realmTitle } from '../../data/realms';
@@ -421,6 +422,8 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
           <span key={o.itemId} className="item-qty">
             ➜ {ITEMS[o.itemId].icon} {o.qty}× <ItemName id={o.itemId} focusable={false} />
             {o.chance !== undefined && <span className="gold detail-2"> ({pct(o.chance, 0)})</span>}
+            {/* How many you already hold, every grade of it, so the ring is not a trip away (☯ Fĕ̈r ☯). */}
+            {goalHave(s, o.itemId) > 0 && <span className="faint text-xs"> (hold {goalHave(s, o.itemId).toLocaleString()})</span>}
           </span>
         ))}
       </div>

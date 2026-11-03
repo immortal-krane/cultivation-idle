@@ -3,7 +3,7 @@ import { SECTS } from '../../data/sects';
 import { wagerFor } from '../../data/stele';
 import { DAY_REAL_SEC } from '../../data/time';
 import { chance, randInt } from '../rng';
-import { addStat, type GameContext, type GameState, type PersonalDiscipleState } from '../state';
+import { addStat, type GameContext, type GameState, type PersonalDiscipleState, earnStones } from '../state';
 import { discipleTier, gainCloseness } from './lineage';
 
 // The Gathering of Young Talents (the Master & Disciples pass, approved 2026-10-29): once a month the
@@ -74,7 +74,7 @@ export function sendToGathering(ctx: GameContext): GatheringResult[] | null {
     d.progress = Math.min(0.999, d.progress + wins * WIN_PROGRESS + (sweep ? SWEEP_PROGRESS : 0));
     gainCloseness(ctx, d, wins * WIN_CLOSENESS + (sweep ? SWEEP_CLOSENESS : 0));
     const stones = sweep ? wagerFor(Math.max(0, d.realm)) : 0;
-    s.spiritStones += stones;
+    earnStones(s, stones, 'Disciples');
     if (sweep) {
       addStat(s, 'gatheringSweeps');
       ctx.log(`🎓 ${d.name} wins all three bouts at the Gathering of Young Talents. The old sects' elders ask whose disciple that is: ${stones.toLocaleString()} spirit stones in gifts.`, 'loot');

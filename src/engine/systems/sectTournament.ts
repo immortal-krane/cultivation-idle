@@ -1,7 +1,7 @@
 import { REALMS } from '../../data/realms';
 import { DAY_REAL_SEC } from '../../data/time';
 import { chance } from '../rng';
-import { addStat, type DiscipleState, type GameContext, type GameState } from '../state';
+import { addStat, type DiscipleState, type GameContext, type GameState, spendStones } from '../state';
 import { banquetCost } from './ownSect';
 import { advanceDisciple, changeDiscipleLoyalty, noteMoment, present, sectLog } from './sectLife';
 
@@ -65,7 +65,7 @@ export function holdSectTournament(ctx: GameContext): SectTournamentReport | nul
   const sect = s.ownSect;
   const day = today(s);
   const purse = sectTournamentPurse(s);
-  s.spiritStones -= purse;
+  spendStones(s, purse, 'Tournaments');
   sect.tournamentDay = day;
   sect.tournaments = (sect.tournaments ?? 0) + 1;
 

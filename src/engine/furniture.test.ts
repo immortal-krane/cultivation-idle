@@ -95,9 +95,9 @@ describe('furniture of your own', () => {
     const s = game.state;
     s.abode.rooms.meditation = 1;
     s.treasures.owned.push(
-      { uid: 501, defId: 'void_devouring_flame', subdued: true, devourPoints: 0, devoured: 0, foundAt: 0 },
-      { uid: 502, defId: 'primordial_chaos_water', subdued: true, devourPoints: 0, devoured: 0, foundAt: 0 },
-      { uid: 503, defId: 'primordial_chaos_water', subdued: false, devourPoints: 0, devoured: 0, foundAt: 0 },
+      { uid: 501, defId: 'void_devouring_flame', subdued: true, devourPoints: 0, devoured: 0, foundAt: 0, temperedDay: -1 },
+      { uid: 502, defId: 'primordial_chaos_water', subdued: true, devourPoints: 0, devoured: 0, foundAt: 0, temperedDay: -1 },
+      { uid: 503, defId: 'primordial_chaos_water', subdued: false, devourPoints: 0, devoured: 0, foundAt: 0, temperedDay: -1 },
     );
     s.treasures.attuned[0] = 502;
     const stand = DECOR_BY_KIND.stand!.itemId;

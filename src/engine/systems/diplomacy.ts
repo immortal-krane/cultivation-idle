@@ -25,7 +25,7 @@ import { SECT_BY_ID, SECTS, type SectDef } from '../../data/sects';
 import { DAY_REAL_SEC } from '../../data/time';
 import { veinAssaultRequired } from '../../data/veins';
 import { chance, randInt, type RngState } from '../rng';
-import { addStat, type GameContext, type GameState, type SectRelation } from '../state';
+import { addStat, type GameContext, type GameState, type SectRelation, spendStones } from '../state';
 import { sectLog } from './sectChronicle';
 
 /**
@@ -118,7 +118,7 @@ export function giftBlocker(state: GameState, sectId: string): string | null {
 export function sendGift(ctx: GameContext, sectId: string): boolean {
   const s = ctx.state;
   if (giftBlocker(s, sectId)) return false;
-  s.spiritStones -= giftPrice(s);
+  spendStones(s, giftPrice(s), 'Sect diplomacy');
   move(s, sectId, GIFT_REGARD);
   rel(s, sectId).giftDay = today(s);
   sectLog(ctx, `A gift goes to the ${SECT_BY_ID[sectId].name}.`);
@@ -261,7 +261,7 @@ export function peaceBlocker(state: GameState, sectId: string): string | null {
 export function makePeace(ctx: GameContext, sectId: string): boolean {
   const s = ctx.state;
   if (peaceBlocker(s, sectId)) return false;
-  s.spiritStones -= peacePrice(s);
+  spendStones(s, peacePrice(s), 'Sect diplomacy');
   const r = rel(s, sectId);
   r.pact = null;
   r.regard = PEACE_REGARD;

@@ -1,3 +1,4 @@
+import { spendStones } from '../state';
 import { BODY_METHOD_BY } from '../../data/bodyMethods';
 import { TECHNIQUES } from '../../data/combat';
 import { gradeIndex } from '../../data/grades';
@@ -177,7 +178,7 @@ export function mendSoul(g: GameContext): boolean {
   const s = g.state;
   const m = mendingCost(s);
   if (!m || mendBlocker(s)) return false;
-  s.spiritStones -= m.stones;
+  spendStones(s, m.stones, 'Soul cultivation');
   for (const i of m.items) payCost(s, i.itemId, i.qty);
   s.player.soulStrength = m.to;
   g.log(`👁️ Your Nascent Soul is mended: it is ${m.to} now.`, 'realm');

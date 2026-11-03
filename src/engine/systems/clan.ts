@@ -47,7 +47,7 @@ import { wagerFor } from '../../data/stele';
 import { DAY_REAL_SEC, DAYS_PER_MONTH, DAYS_PER_YEAR, MONTHS_PER_YEAR } from '../../data/time';
 import type { BaseElement, Modifier, RootGrade } from '../../data/types';
 import { chance, nextFloat, randInt } from '../rng';
-import { addStat, type CaravanState, type ChildState, type GameContext, type GameState } from '../state';
+import { addStat, type CaravanState, type ChildState, type GameContext, type GameState, earnStones, spendStones } from '../state';
 import { bondLevel, partnerDef } from './companions';
 import { relationOf } from './diplomacy';
 import { effectiveLuck } from './luck';
@@ -309,7 +309,7 @@ export function foundBlocker(state: GameState, townId: string): string | null {
 export function foundClan(ctx: GameContext, townId: string, name: string): boolean {
   const s = ctx.state;
   if (foundBlocker(s, townId)) return false;
-  s.spiritStones -= foundCost(s);
+  spendStones(s, foundCost(s), 'Clan');
   const clean = name.replace(/\s+/g, ' ').trim().slice(0, 28) || `${familyName(s)} Clan`;
   s.clan.founded = true;
   s.clan.name = clean;
@@ -325,7 +325,7 @@ export function moveSeat(ctx: GameContext, townId: string): boolean {
   const s = ctx.state;
   if (!s.clan.founded || s.clan.seat === townId || !SETTLEMENTS.some((t) => t.id === townId) || s.spiritStones < moveCost(s)) return false;
   if (s.clan.caravans.length) return false;
-  s.spiritStones -= moveCost(s);
+  spendStones(s, moveCost(s), 'Clan');
   s.clan.seat = townId;
   ctx.log(`🏮 The ${s.clan.name} moves its seat to ${townOf(townId).name}.`, 'info');
   ctx.invalidate();
@@ -385,7 +385,7 @@ export function sendCaravan(ctx: GameContext, townId: string, size: CaravanSize,
   if (caravanBlocker(s, townId, size, escortUid)) return false;
   const stake = caravanStake(s, size);
   const terms = caravanTerms(s, townId, escortUid !== null);
-  s.spiritStones -= stake;
+  spendStones(s, stake, 'Clan');
   if (escortUid !== null) {
     const c = s.clan.children.find((x) => x.uid === escortUid)!;
     c.duty = 'escort';
@@ -414,7 +414,7 @@ function caravanHome(ctx: GameContext, cv: CaravanState): void {
     addStat(s, 'caravansHome');
     text = `🐫 The caravan is home from ${town.name}, its goods sold: ${back.toLocaleString()} spirit stones.`;
   }
-  s.spiritStones += back;
+  earnStones(s, back, 'Clan');
   if (escort) escort.duty = 'cultivate';
   ctx.log(text, back >= cv.stake ? 'loot' : 'warning');
 }
@@ -535,7 +535,7 @@ function dayOf(ctx: GameContext, day: number): void {
   }
   for (const cv of s.clan.caravans.filter((x) => x.back <= day)) caravanHome(ctx, cv);
   s.clan.caravans = s.clan.caravans.filter((x) => x.back > day);
-  for (const t of s.clan.towns) s.spiritStones += townTribute(s, t.id);
+  for (const t of s.clan.towns) earnStones(s, townTribute(s, t.id), 'Clan');
   const month = Math.floor(day / DAYS_PER_MONTH);
   if (month !== s.clan.retakeMonth) {
     s.clan.retakeMonth = month;

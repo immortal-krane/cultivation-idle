@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { GameIcon } from '../art/GameIcon';
 import { elementArt } from '../art/gameArt';
 import { ELEMENT_INFO } from '../../data/roots';
@@ -29,6 +29,9 @@ import {
   burden,
   treasureDef,
   treasureModifiers,
+  temperBlocker,
+  temperCost,
+  TEMPER_POINTS,
 } from '../../engine/systems/treasures';
 import type { TreasureInstance } from '../../engine/state';
 import { PageGlyph } from '../art/Art';
@@ -37,7 +40,7 @@ import { useGame } from '../useGame';
 import { fmt } from '../format';
 import { REGIONS } from '../../data/combat';
 import { realmTitle } from '../../data/realms';
-import { leadBlocker, leadPrice, MAX_LEADS } from '../../engine/systems/treasureLeads';
+import { leadBlocker, leadCandidates, leadPrice, lookingFor, MAX_LEADS } from '../../engine/systems/treasureLeads';
 
 type Tab = 'vault' | 'leads' | 'ranking' | 'refine';
 
@@ -153,6 +156,27 @@ function Vault({ onMessage }: { onMessage: (m: string | null) => void }) {
   const game = useGame();
   const s = game.state;
   const [devourFor, setDevourFor] = useState<number | null>(null);
+  // New here (☯ Fĕ̈r ☯), as the ring marks its new items: a treasure not yet seen on this page is
+  // marked until you leave it. Remembered per save on this device; the first visit marks nothing.
+  const seenKey = `ascendant-dao:seen-treasures:${game.storageKey}`;
+  const [seen] = useState<Set<number>>(() => {
+    try {
+      const raw = localStorage.getItem(seenKey);
+      if (raw) return new Set(JSON.parse(raw) as number[]);
+    } catch {
+      // Unreadable or refused: nothing is new.
+    }
+    return new Set(s.treasures.owned.map((t) => t.uid));
+  });
+  const leave = useRef<() => void>(() => {});
+  leave.current = () => {
+    try {
+      localStorage.setItem(seenKey, JSON.stringify(game.state.treasures.owned.map((t) => t.uid)));
+    } catch {
+      // Private windows refuse storage; the marks just come back next time.
+    }
+  };
+  useEffect(() => () => leave.current(), []);
 
   if (!s.treasures.owned.length) {
     return (
@@ -187,7 +211,7 @@ function Vault({ onMessage }: { onMessage: (m: string | null) => void }) {
     ] as [string, TreasureInstance[]][]
   ).map(([name, list]) => [name, [...list].sort((a, b) => (treasureDef(a).rank || 999) - (treasureDef(b).rank || 999))] as [string, TreasureInstance[]]);
   const card = (inst: TreasureInstance) => (
-    <TreasureCard key={inst.uid} inst={inst} attuned={attunedUids.has(inst.uid)} devourFor={devourFor} setDevourFor={setDevourFor} onMessage={onMessage} />
+    <TreasureCard key={inst.uid} inst={inst} isNew={!seen.has(inst.uid)} attuned={attunedUids.has(inst.uid)} devourFor={devourFor} setDevourFor={setDevourFor} onMessage={onMessage} />
   );
 
   return (
@@ -298,12 +322,15 @@ function VaultRow({ inst, card, attuned = false }: { inst: TreasureInstance; car
 
 function TreasureCard({
   inst,
+  isNew = false,
   attuned,
   devourFor,
   setDevourFor,
   onMessage,
 }: {
   inst: TreasureInstance;
+  /** Not yet seen on this page (Vault, seenKey). */
+  isNew?: boolean;
   attuned: boolean;
   devourFor: number | null;
   setDevourFor: (u: number | null) => void;
@@ -333,6 +360,7 @@ function TreasureCard({
       <div className="spread">
         <strong>
           {def.icon} {def.name}
+          {isNew && <span className="tag jade text-xs" style={{ marginLeft: 6 }}>New</span>}
         </strong>
         <span className="muted text-sm" style={{ color: el.color }}>
           <GameIcon src={elementArt(def.element)} fallback={el.icon} size={16} /> {el.name}
@@ -408,9 +436,12 @@ function TreasureCard({
           ) : (
             !def.artificial &&
             def.rank !== 1 && (
-              <button className="small" onClick={() => setDevourFor(inst.uid)}>
-                Devour another treasure
-              </button>
+              <div className="row wrap" style={{ gap: 6 }}>
+                <button className="small" onClick={() => setDevourFor(inst.uid)}>
+                  Devour another treasure
+                </button>
+                <TemperButton inst={inst} onMessage={onMessage} />
+              </div>
             )
           )}
         </>
@@ -526,8 +557,12 @@ function Leads() {
           </div>
         );
       })}
+      <LookingFor />
       <div className="spread wrap" style={{ marginTop: 8 }}>
-        <span className="muted text-sm">A rumour from the teahouses: 💠 {fmt(price)}</span>
+        <span className="muted text-sm">
+          A rumour from the teahouses: 💠 {fmt(price)}
+          {lookingFor(s).length > 0 && <span className="faint"> · on one you are looking for</span>}
+        </span>
         <button className="small" disabled={!!blocked || s.spiritStones < price} title={blocked ?? (s.spiritStones < price ? 'Not enough spirit stones.' : undefined)} onClick={() => game.buyTreasureLead()}>
           Buy a rumour
         </button>
@@ -628,5 +663,62 @@ function Refine({ onMessage }: { onMessage: (m: string | null) => void }) {
         })}
       </div>
     </div>
+  );
+}
+
+/**
+ * The treasures you are looking for (flawzz: buying leads and dropping them until the right one came
+ * was the whole of the work). Mark them, and every lead, bought or found, points to one of them while
+ * any is open to you; a rumour on one you chose costs twice what a chance one does.
+ */
+function LookingFor() {
+  const game = useGame();
+  const s = game.state;
+  const open = leadCandidates(s);
+  const wanted = new Set(s.treasures.wanted ?? []);
+  const chosen = lookingFor(s).length;
+  if (!open.length) return null;
+  const list = open.map((id) => TREASURE_BY_ID[id]).sort((a, b) => (a.tier === b.tier ? a.rank - b.rank : a.tier === 'immortal' ? -1 : 1));
+  return (
+    <details className="text-sm" style={{ marginTop: 6 }}>
+      <summary>
+        Looking for{' '}
+        <span className="faint">
+          {chosen ? `${chosen} chosen: leads point only to these` : `nothing chosen: leads point where they will`}
+        </span>
+      </summary>
+      <div className="col" style={{ gap: 2, maxHeight: 260, overflowY: 'auto', marginTop: 4 }}>
+        {list.map((def) => (
+          <label key={def.id} className="row" style={{ gap: 6 }}>
+            <input type="checkbox" checked={wanted.has(def.id)} onChange={(e) => game.setTreasureWanted(def.id, e.target.checked)} />
+            <span>
+              {def.icon} {def.name}
+              <span className="faint text-xs">
+                {' '}
+                · {def.rank ? `rank ${def.rank}${def.tier === 'immortal' ? ', Immortal Ranking' : ''}` : 'unranked'}
+              </span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </details>
+  );
+}
+
+/** Temper a treasure with materials, once a day (systems/treasures.ts): half a devouring's worth of progress. */
+function TemperButton({ inst, onMessage }: { inst: TreasureInstance; onMessage: (m: string | null) => void }) {
+  const game = useGame();
+  const s = game.state;
+  const cost = temperCost(s, inst);
+  const blocked = temperBlocker(s, inst.uid);
+  return (
+    <button
+      className="small"
+      disabled={!!blocked}
+      title={blocked ?? `${cost.cores} ${ITEMS[cost.core].name}s and ${fmt(cost.stones)} spirit stones: ${TEMPER_POINTS} toward its next place, once a day.`}
+      onClick={() => onMessage(game.temperTreasure(inst.uid)?.text ?? null)}
+    >
+      Temper ({cost.cores} {ITEMS[cost.core].name}s)
+    </button>
   );
 }

@@ -1,3 +1,4 @@
+import { earnStones } from '../state';
 import { AGELESS_REALM } from './beyond';
 import { raceOf } from '../../data/races';
 import { DAILY_FORTUNE_RANGE, DAILY_TASK_COUNT, DAILY_TASKS, dailyReward } from '../../data/daily';
@@ -163,7 +164,7 @@ export function claimDailyTask(g: GameContext, index: number): boolean {
   const task = s.daily.tasks[index];
   if (!task || task.claimed || !dailyTaskProgress(s, index).done) return false;
   const reward = dailyReward(s.player.realm);
-  s.spiritStones += reward.spiritStones;
+  earnStones(s, reward.spiritStones, 'Daily tasks');
   for (const it of reward.items) addItem(s, it.itemId, it.qty);
   task.claimed = true;
   const itemText = reward.items.map((i) => `${i.qty}× ${ITEMS[i.itemId].name}`).join(', ');

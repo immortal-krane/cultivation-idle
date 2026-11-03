@@ -5,7 +5,7 @@ import { wagerFor } from '../../data/stele';
 import { DAY_REAL_SEC, DAYS_PER_MONTH } from '../../data/time';
 import type { Modifier } from '../../data/types';
 import { chance, randInt } from '../rng';
-import { addStat, type GameContext, type GameState } from '../state';
+import { addStat, type GameContext, type GameState, earnStones } from '../state';
 import { itemCount, removeItem } from './inventory';
 import { effectiveLuck } from './luck';
 import { playerDuelStats, playerProgress, rivalStatsAt, simulateDuel, type DuelResult, type DuelStats } from './rivals';
@@ -122,7 +122,7 @@ export function faceCaster(ctx: GameContext): DuelResult | null {
   const result = simulateDuel(s.rng, playerDuelStats(ctx), casterStats(s), effectiveLuck(s, ctx.mods()));
   if (result.won) {
     const purse = wagerFor(s.player.realm);
-    s.spiritStones += purse;
+    earnStones(s, purse, 'Curses');
     s.curse = null;
     addStat(s, 'cursesLifted');
     ctx.log(`🕯️ You beat ${c.caster}, and the ${c.name} lifts. What they carried is yours: ${purse.toLocaleString()} spirit stones.`, 'loot');

@@ -1,5 +1,6 @@
+import { spendStones } from '../state';
 import { REGIONS, regionFloor } from '../../data/combat';
-import { LEAD_KILLS, LEAD_PRICE_BASE, MAX_LEADS, TREASURE_BY_ID } from '../../data/treasures';
+import { FINDABLE_TREASURES, LEAD_KILLS, LEAD_PRICE_BASE, MAX_LEADS, TREASURE_BY_ID } from '../../data/treasures';
 import { nextFloat, randInt } from '../rng';
 import type { GameContext, GameState } from '../state';
 import { grantTreasure, rollTreasureFor } from './treasures';
@@ -11,8 +12,30 @@ import { grantTreasure, rollTreasureFor } from './treasures';
 
 export { LEAD_KILLS, LEAD_PRICE_BASE, MAX_LEADS };
 
+/** A lead bought: dearer when it is one of the treasures you are looking for, chosen and not left to chance. */
 export function leadPrice(state: GameState): number {
-  return Math.round(LEAD_PRICE_BASE * Math.pow(4, state.player.realm));
+  return Math.round(LEAD_PRICE_BASE * Math.pow(4, state.player.realm) * (lookingFor(state).length ? WANTED_PRICE_MULT : 1));
+}
+
+/** How much dearer a lead is on a treasure you chose (flawzz: choose them, rather than buy and drop until one comes). */
+export const WANTED_PRICE_MULT = 2;
+
+/** Every treasure a lead could point to for you now: findable, of your realm or below, not held, not followed. */
+export function leadCandidates(state: GameState): string[] {
+  const following = new Set(state.treasures.leads.map((l) => l.defId));
+  return FINDABLE_TREASURES.filter((t) => t.realmReq <= state.player.realm && !following.has(t.id) && !state.treasures.owned.some((o) => o.defId === t.id)).map((t) => t.id);
+}
+
+/** The treasures you are looking for that a lead could find now. */
+export function lookingFor(state: GameState): string[] {
+  const open = new Set(leadCandidates(state));
+  return (state.treasures.wanted ?? []).filter((id) => open.has(id));
+}
+
+/** Mark a treasure as one you are looking for, or not. */
+export function setWanted(state: GameState, defId: string, on: boolean): void {
+  const list = (state.treasures.wanted ?? []).filter((id) => id !== defId);
+  state.treasures.wanted = on && TREASURE_BY_ID[defId] ? [...list, defId] : list;
 }
 
 /** The regions a lead may point to: the three highest you can hunt in. */
@@ -40,6 +63,9 @@ export function gainTreasureLead(g: GameContext): string | null {
   if (leadBlocker(s)) return null;
   const following = new Set(s.treasures.leads.map((l) => l.defId));
   let defId: string | null = null;
+  // One you are looking for, while any is open to you; otherwise heaven's choice, as before.
+  const wanted = lookingFor(s);
+  if (wanted.length) defId = wanted[randInt(s.rng, 0, wanted.length - 1)];
   for (let i = 0; i < 6 && !defId; i++) {
     const id = rollTreasureFor(s, () => nextFloat(s.rng));
     if (id && !following.has(id)) defId = id;
@@ -60,9 +86,9 @@ export function buyTreasureLead(g: GameContext): boolean {
   const s = g.state;
   const price = leadPrice(s);
   if (leadBlocker(s) || s.spiritStones < price) return false;
-  s.spiritStones -= price;
+  spendStones(s, price, 'Treasure leads');
   if (!gainTreasureLead(g)) {
-    s.spiritStones += price;
+    spendStones(s, -price, 'Treasure leads');
     g.log('No rumour worth buying: every treasure you could find, you already hold or follow.', 'warning');
     return false;
   }

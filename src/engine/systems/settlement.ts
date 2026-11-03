@@ -1,3 +1,4 @@
+import { earnStones, spendStones } from '../state';
 import { ITEMS } from '../../data/items';
 import {
   marketPays,
@@ -54,7 +55,7 @@ export function buyFromMarket(g: GameContext, itemId: string, qty = 1): boolean 
   const cost = entry.price * n;
   if (s.spiritStones < cost) return false;
 
-  s.spiritStones -= cost;
+  spendStones(s, cost, 'Markets');
   addItem(s, itemId, n);
   g.log(`You buy ${n}× ${ITEMS[itemId].name} for ${cost.toLocaleString()} spirit stones.`, 'info');
   g.invalidate();
@@ -79,7 +80,7 @@ export function sellToMarket(g: GameContext, itemId: string, qty = 1): boolean {
 
   const paid = marketPays(itemId) * n;
   if (!removeItem(s, itemId, n)) return false;
-  s.spiritStones += paid;
+  earnStones(s, paid, 'Markets');
   g.log(`You sell ${n}× ${ITEMS[itemId].name} for ${paid.toLocaleString()} spirit stones.`, 'info');
   g.invalidate();
   return true;
@@ -148,7 +149,7 @@ export function sellJunkToPedlar(g: GameContext): number {
   for (const { itemId, qty, paid } of junkForSale(s)) {
     if (!removeItem(s, itemId, qty)) continue;
     const got = Math.floor(paid * PEDLAR_SHARE);
-    s.spiritStones += got;
+    earnStones(s, got, 'Markets');
     total += got;
     kinds++;
   }
@@ -166,7 +167,7 @@ export function sellJunk(g: GameContext): number {
   let kinds = 0;
   for (const { itemId, qty, paid } of junkForSale(s)) {
     if (!removeItem(s, itemId, qty)) continue;
-    s.spiritStones += paid;
+    earnStones(s, paid, 'Markets');
     total += paid;
     kinds++;
   }
@@ -200,7 +201,7 @@ export function dine(g: GameContext, itemId: string, now = Date.now()): boolean 
   if (!dish || !food) return false;
   if (s.spiritStones < dish.price) return false;
 
-  s.spiritStones -= dish.price;
+  spendStones(s, dish.price, 'Restaurants and teahouses');
   const stats = playerStats(s, g.mods());
   s.player.hp = Math.min(stats.maxHp, s.player.hp + food.heal);
   if (food.buff) {
@@ -237,7 +238,7 @@ export function drinkTea(g: GameContext, teaId: string): boolean {
   const tea = teasHere(s).find((t) => t.id === teaId);
   if (!tea || s.spiritStones < tea.price) return false;
 
-  s.spiritStones -= tea.price;
+  spendStones(s, tea.price, 'Restaurants and teahouses');
   s.buffs = s.buffs.filter((b) => b.id !== MEAL_BUFF_ID);
   s.buffs.push({
     id: MEAL_BUFF_ID,

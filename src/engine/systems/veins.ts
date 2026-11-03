@@ -1,3 +1,4 @@
+import { earnStones } from '../state';
 import { discipleOutput } from '../../data/ownSect';
 import { SECT_BY_ID } from '../../data/sects';
 import { DAY_REAL_SEC } from '../../data/time';
@@ -141,7 +142,7 @@ export function tickVeins(ctx: GameContext): void {
       stones += v.stonesPerDay * days;
       for (const m of v.materialsPerDay) addItem(s, m.itemId, m.qty * days);
     }
-    s.spiritStones += stones;
+    earnStones(s, stones, 'Spirit veins');
     s.veins.totalStones += stones;
   }
 

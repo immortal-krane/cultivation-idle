@@ -1,3 +1,4 @@
+import { spendStones } from '../state';
 import { REFINING_STONE } from '../../data/crafting';
 import { ITEMS } from '../../data/items';
 import { REALMS, realmTitle } from '../../data/realms';
@@ -116,7 +117,7 @@ export function temperNatal(ctx: GameContext): boolean {
   const s = ctx.state;
   if (temperBlocker(s)) return false;
   const cost = temperCost(s);
-  s.spiritStones -= cost.stones;
+  spendStones(s, cost.stones, 'Natal treasure');
   removeItem(s, REFINING_STONE, cost.refiningStones);
   s.natal.realm = cost.realm;
   ctx.log(`🗡️ Your natal treasure, ${ITEMS[s.natal.itemId!].name}, is tempered to ${realmTitle(cost.realm)}.`, 'success');

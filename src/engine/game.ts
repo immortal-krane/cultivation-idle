@@ -30,7 +30,7 @@ import { attemptBreach, cancelAssault, startAssault, startRefine, cancelRefine }
 import { dismissOpportunity, expireOpportunities, resolveOpportunity, tickOpportunities, type OpportunityResult } from './systems/opportunities';
 import { abandonBody, attemptTrial, beginForging, canTemper, focusOwnBody, fuseBodies, setNextBody, tickTempering } from './systems/physique';
 import { attemptAscent, chooseAscent, CORE_BODY } from './systems/ascent';
-import { buyTreasureLead, dropTreasureLead } from './systems/treasureLeads';
+import { buyTreasureLead, dropTreasureLead, setWanted } from './systems/treasureLeads';
 import { attemptRefining, startRefining, tickRefining } from './systems/dantianRefining';
 import { defendTown, tickInvasion } from './systems/invasion';
 import { disbandSect, expandSectGrounds, holdBanquet, setSectGate, takeTerms, type PeaceTerm } from './systems/ownSect';
@@ -142,6 +142,7 @@ import {
   tickSpiritVein,
   type DevourResult,
   type SubdueResult,
+  temperTreasure,
 } from './systems/treasures';
 import {
   abandonMission,
@@ -1730,6 +1731,20 @@ export class Game implements GameContext {
   dropTreasureLead(index: number): void {
     dropTreasureLead(this, index);
     this.commit();
+  }
+
+  /** Mark a treasure as one you are looking for (systems/treasureLeads.ts): leads then only point to those. */
+  setTreasureWanted(defId: string, on: boolean): void {
+    setWanted(this.state, defId, on);
+    this.commit();
+  }
+
+  /** Temper a treasure with materials, once a day (systems/treasures.ts). */
+  temperTreasure(uid: number): DevourResult | null {
+    const r = temperTreasure(this, uid);
+    if (r) this.save();
+    this.commit();
+    return r;
   }
 
   // ── Your own sect (docs/SPEC.md (M9) §2) ───────────────────────

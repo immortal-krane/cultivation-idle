@@ -20,7 +20,7 @@ import { ITEMS } from '../../data/items';
 import { FESTIVAL_REALMS, type SecretRealmDef } from '../../data/secretRealms';
 import { wagerFor } from '../../data/stele';
 import { nextFloat } from '../rng';
-import { addStat, type GameContext, type GameState } from '../state';
+import { addStat, type GameContext, type GameState, earnStones } from '../state';
 import { playerStats } from '../stats';
 import { gainBond, partnerDef } from './companions';
 import { addKarma } from './karma';
@@ -183,7 +183,7 @@ export function keepRite(g: GameContext, now: number): string | null {
   let said = '';
   if (kind === 'firecrackers') {
     const envelope = Math.round(wager * ENVELOPE_WAGERS);
-    s.spiritStones += envelope;
+    earnStones(s, envelope, 'Festivals');
     said = `The firecrackers crack all down the street, and the Nian keeps to the hills. Your elders press a red envelope on you: ${envelope.toLocaleString()} spirit stones.`;
   } else if (kind === 'graves') {
     s.player.daoHeart = Math.min(100, s.player.daoHeart + GRAVES_DAO_HEART);
@@ -256,7 +256,7 @@ export function answerRiddle(g: GameContext, riddleId: string, answer: string, n
   const right = answer === r.answers[0];
   if (right) {
     const pay = Math.round(wagerFor(s.player.realm) * RIDDLE_WAGERS);
-    s.spiritStones += pay;
+    earnStones(s, pay, 'Festivals');
     addStat(s, 'riddlesGuessed');
     g.log(`🏮 “${r.answers[0]}.” The lantern-keeper laughs and pays you ${pay.toLocaleString()} spirit stones.`, 'success');
   } else {
@@ -282,7 +282,7 @@ export function rowRace(g: GameContext, strokes: number, now: number): { place: 
   const crews = [0, 1, 2].map(() => 0.7 + nextFloat(s.rng) * 0.25);
   const place = 1 + crews.filter((c) => c > mine).length;
   const purse = Math.round(wagerFor(s.player.realm) * RACE_PURSE[place - 1]);
-  s.spiritStones += purse;
+  earnStones(s, purse, 'Festivals');
   if (place === 1) addStat(s, 'boatRacesWon');
   markKept(g, on, now);
   const placeName = ['first', 'second', 'third', 'last'][place - 1];

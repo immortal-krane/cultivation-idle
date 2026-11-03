@@ -14,7 +14,7 @@ import {
 } from '../../data/opportunities';
 import { RIVAL_BY_ID } from '../../data/rivals';
 import { chance, randInt, weightedPick } from '../rng';
-import { addStat, type GameContext, type GameState, type OpportunityInstance } from '../state';
+import { addStat, type GameContext, type GameState, type OpportunityInstance, earnStones, spendStones } from '../state';
 import { playerStats } from '../stats';
 import { addStability, addTurbulence, purityCap, triggerDeviation } from './circulation';
 import { fatedDaoId, feedDaos, grantEpiphany, gainInsight, highestDaoLevel, highestOpenDaoId } from './dao';
@@ -233,7 +233,7 @@ function applyOutcome(g: GameContext, outcome: Outcome, inst: OpportunityInstanc
   if (outcome.stones) {
     // A fine or a loss can take what you have, never more.
     const stones = Math.max(-s.spiritStones, Math.round(outcome.stones * Math.pow(STONE_SCALE, realm)));
-    s.spiritStones += stones;
+    earnStones(s, stones, 'Encounters');
     gained.push(stones >= 0 ? `💠 ${stones} spirit stones` : `💠 −${-stones} spirit stones`);
   }
   const give = (itemId: string, qty: number) => {
@@ -363,7 +363,7 @@ export function resolveOpportunity(g: GameContext, uid: number, choiceId: string
   if (!inst || !def || !choice || !canAfford(g, choice, inst.realm).ok) return null;
 
   const cost = choiceCost(choice, inst.realm);
-  s.spiritStones -= cost.stones;
+  spendStones(s, cost.stones, 'Encounters');
   for (const it of cost.items) payCost(s, it.itemId, it.qty);
   if (cost.hpPct) s.player.hp -= playerStats(s, g.mods()).maxHp * cost.hpPct;
 

@@ -52,7 +52,7 @@ import { SECT_BY_ID, type Alignment } from '../../data/sects';
 import type { Modifier, RootGrade } from '../../data/types';
 import { DAY_REAL_SEC } from '../../data/time';
 import { chance, nextFloat, randInt, weightedPick } from '../rng';
-import { addStat, createInitialState, type DiscipleState, type GameContext, type GameState, type IncomingRaid } from '../state';
+import { addStat, createInitialState, type DiscipleState, type GameContext, type GameState, type IncomingRaid, earnStones, spendStones } from '../state';
 import { addItem, haveForCost, payCost } from './inventory';
 import { stonesPerKill } from './map';
 import { inSeclusion, noteMissed } from './seclusion';
@@ -98,7 +98,7 @@ export function foundSect(
   if (!trimmed) return false;
   if (!SPECIALTY_BY_ID[specialty]) return false;
 
-  s.spiritStones -= FOUND_COST;
+  spendStones(s, FOUND_COST, 'Your sect');
   s.ownSect.founded = true;
   s.ownSect.name = trimmed;
   s.ownSect.alignment = alignment;
@@ -138,7 +138,7 @@ export function expandSectGrounds(ctx: GameContext): boolean {
   const s = ctx.state;
   if (sectGroundsBlocker(s)) return false;
   const done = s.ownSect.grounds ?? 0;
-  s.spiritStones -= groundsCost(done, s.player.realm);
+  spendStones(s, groundsCost(done, s.player.realm), 'Your sect');
   s.ownSect.grounds = done + 1;
   sectLog(ctx, 'The grounds are expanded: new terraces cut, the walls carried further down the mountain.');
   ctx.log(`⛰️ ${s.ownSect.name}'s grounds are expanded (${done + 1} of ${MAX_GROUNDS}). Every hall may rise a level higher.`, 'success');
@@ -167,7 +167,7 @@ export function upgradeHall(ctx: GameContext, id: string): boolean {
   if (hallUpgradeBlocker(s, id)) return false;
   const def = HALL_BY_ID[id];
   const level = hallLevel(s, id);
-  s.spiritStones -= hallUpgradeCost(def, level, s.player.realm);
+  spendStones(s, hallUpgradeCost(def, level, s.player.realm), 'Your sect');
   for (const input of hallUpgradeInputs(def, level)) payCost(s, input.itemId, input.qty);
   s.ownSect.halls[id] = level + 1;
   ctx.log(`${def.icon} ${def.name} rises to level ${level + 1}.`, 'success');
@@ -256,7 +256,7 @@ export function banquetBlocker(state: GameState): string | null {
 export function holdBanquet(ctx: GameContext): boolean {
   const s = ctx.state;
   if (banquetBlocker(s)) return false;
-  s.spiritStones -= banquetCost(s);
+  spendStones(s, banquetCost(s), 'Your sect');
   s.ownSect.banquetDay = dayIndex(s);
   for (const d of s.ownSect.disciples) if (!d.away) d.loyalty = Math.min(100, d.loyalty + BANQUET_LOYALTY);
   sectLog(ctx, 'A banquet in the main hall: spirit wine, a roasted beast, and nobody asked to stand guard tonight.');
@@ -434,7 +434,7 @@ export function collectPending(ctx: GameContext): { stones: number; items: Recor
   const p = s.ownSect.pending;
   if (p.stones <= 0 && !Object.keys(p.items).length) return null;
   const taken = { stones: p.stones, items: { ...p.items } };
-  s.spiritStones += p.stones;
+  earnStones(s, p.stones, 'Your sect');
   for (const [id, qty] of Object.entries(p.items)) addItem(s, id, qty);
   s.ownSect.pending = { stones: 0, items: {} };
   ctx.invalidate();

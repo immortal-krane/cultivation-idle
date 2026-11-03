@@ -15,7 +15,7 @@ import {
 import { DAYS_PER_MONTH, DAY_REAL_SEC } from '../../data/time';
 import { STELE_PURSE_SHARE } from '../../data/upperSlab';
 import { chance, nextFloat, randInt } from '../rng';
-import { addStat, type GameContext, type GameState } from '../state';
+import { addStat, type GameContext, type GameState, earnStones, spendStones } from '../state';
 import { addKarma } from './karma';
 import { duelPower } from './power';
 import { changeRelation, duelRival, playerDuelStats, playerProgress, rivalCultivation, rivalProgress, rivalStats, simulateDuel } from './rivals';
@@ -215,7 +215,7 @@ export function challenge(ctx: GameContext, rivalId: string, stake: StakeKind, a
     changeRelation(ctx, rivalId, sour);
     takePlace(ctx, 'you', rivalId);
     if (stake === 'stones') {
-      s.spiritStones += wager;
+      earnStones(s, wager, 'Duels and wagers');
       setPurse(s, rivalId, rivalPurse(s, rivalId) - wager);
       detail = `You take ${wager.toLocaleString()} spirit stones from them.`;
     } else if (stake === 'setback') {
@@ -229,7 +229,7 @@ export function challenge(ctx: GameContext, rivalId: string, stake: StakeKind, a
     takePlace(ctx, rivalId, 'you');
     if (stake === 'stones') {
       const lost = Math.min(s.spiritStones, wager);
-      s.spiritStones -= lost;
+      spendStones(s, lost, 'Duels and wagers');
       setPurse(s, rivalId, rivalPurse(s, rivalId) + lost);
       detail = `They take ${lost.toLocaleString()} spirit stones.`;
     } else if (stake === 'setback') {
@@ -385,7 +385,7 @@ export function placeBet(ctx: GameContext, a: string, b: string, on: string, sto
   stones = Math.floor(stones);
   if (betBlocker(s, a, b, on, stones)) return false;
   const odds = boutOdds(s, on, on === a ? b : a);
-  s.spiritStones -= stones;
+  spendStones(s, stones, 'Duels and wagers');
   s.stele.bet = { a, b, on, stones, odds };
   ctx.log(`📜 You stake ${stones.toLocaleString()} spirit stones on ${RIVAL_BY_ID[on].name}, at ${Math.round(odds * 100)}% to win.`, 'info');
   ctx.invalidate();
@@ -397,7 +397,7 @@ export function withdrawBet(ctx: GameContext): boolean {
   const s = ctx.state;
   const bet = s.stele.bet;
   if (!bet) return false;
-  s.spiritStones += bet.stones;
+  earnStones(s, bet.stones, 'Duels and wagers');
   s.stele.bet = null;
   ctx.invalidate();
   return true;
@@ -421,11 +421,11 @@ function fightRound(ctx: GameContext): void {
     const won = winners.get(`${bet.a}|${bet.b}`) ?? winners.get(`${bet.b}|${bet.a}`) ?? null;
     const name = RIVAL_BY_ID[bet.on]?.name ?? 'your fighter';
     if (won === null) {
-      s.spiritStones += bet.stones;
+      earnStones(s, bet.stones, 'Duels and wagers');
       ctx.log(`📜 The bout you staked on was not fought. Your ${bet.stones.toLocaleString()} stones come back.`, 'info');
     } else if (won === bet.on) {
       const paid = betReturn(bet.stones, bet.odds);
-      s.spiritStones += paid;
+      earnStones(s, paid, 'Duels and wagers');
       addStat(s, 'betsWon', 1);
       ctx.log(`📜 ${name} wins, and so do you: ${paid.toLocaleString()} spirit stones.`, 'loot');
     } else {
@@ -512,7 +512,7 @@ function payAndHold(ctx: GameContext, today: number): void {
   s.stele.purseMonth = month;
   const purse = stelePurse(s);
   if (purse > 0) {
-    s.spiritStones += purse;
+    earnStones(s, purse, 'Duels and wagers');
     ctx.log(`📜 The stele's purse for the ${steleTier(playerRank(s)).name}: ${purse.toLocaleString()} spirit stones.`, 'loot');
   }
 }

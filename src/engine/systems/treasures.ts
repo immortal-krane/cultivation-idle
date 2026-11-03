@@ -1,4 +1,5 @@
 import { GENERATES, OVERCOMES, VARIANT_BASE } from '../../data/roots';
+import { coreOfRealm } from '../../data/highRealms';
 import {
   DEVOURS_PER_RANK,
   DEVOUR_POTENCY_STEP,
@@ -16,9 +17,9 @@ import { realmTitle, statGrowth } from '../../data/realms';
 import { DAY_REAL_SEC } from '../../data/time';
 import type { BaseElement, Element, Modifier } from '../../data/types';
 import { chance, nextFloat } from '../rng';
-import { type GameContext, type GameState, type TreasureInstance } from '../state';
+import { type GameContext, type GameState, type TreasureInstance, spendStones } from '../state';
 import { playerStats } from '../stats';
-import { haveForCost, payCost } from './inventory';
+import { haveForCost, itemCount, payCost, removeItem } from './inventory';
 import { hallLevel } from './ownSect';
 import { senseTreasureSlots } from './sense';
 import { skillLevel } from './skills';
@@ -162,6 +163,7 @@ export function grantTreasure(ctx: GameContext, defId: string, now: number): Tre
     devourPoints: 0,
     devoured: 0,
     foundAt: now,
+    temperedDay: -1,
   };
   ctx.state.treasures.owned.push(inst);
   ctx.log(`${def.icon} You have found ${def.name}${def.rank ? `, rank ${def.rank} on the ${def.tier === 'immortal' ? 'Immortal' : 'Heavenly'} Ranking` : ''}.`, 'loot');
@@ -277,6 +279,76 @@ export interface DevourResult {
   climbed: boolean;
 }
 
+/** A treasure with a place's worth of progress takes the next place up its Ranking. True if it climbed. */
+function climbIfReady(ctx: GameContext, inst: TreasureInstance): boolean {
+  const def = treasureDef(inst);
+  if (inst.devourPoints < DEVOURS_PER_RANK || def.rank <= 1) return false;
+  // Rounded again: fifths taken from a whole leave 0.6000000000000001 behind.
+  inst.devourPoints = Math.round((inst.devourPoints - DEVOURS_PER_RANK) * 100) / 100;
+  const next = rankingOf(def).find((t) => t.rank === def.rank - 1);
+  if (!next) return false;
+  inst.defId = next.id;
+  ctx.log(`${next.icon} Your treasure climbs to rank ${next.rank}: ${next.name}.`, 'realm');
+  return true;
+}
+
+// ── Tempering with materials ────────────────────────────
+//
+// Devouring is the road up the Ranking; tempering is a slower one beside it (El: refine a treasure
+// with materials too, as the Gu are). Once a day a treasure can be tempered with the beast cores of
+// its own band and spirit stones, for half a devouring's worth of progress: a treasure you will not
+// feed others to still climbs, a step at a time, and one you feed climbs a little quicker.
+
+export const TEMPER_POINTS = 0.5;
+export const TEMPER_CORES = 5;
+
+/** What tempering this treasure takes: the beast cores of its band, and stones by your realm. */
+export function temperCost(state: GameState, inst: TreasureInstance): { core: string; cores: number; stones: number } {
+  const def = treasureDef(inst);
+  return { core: coreOfRealm(Math.max(2, def.realmReq)), cores: TEMPER_CORES, stones: Math.round(300 * Math.pow(4, state.player.realm)) };
+}
+
+function treasureDay(state: GameState): number {
+  return Math.floor(state.time.worldSec / DAY_REAL_SEC);
+}
+
+/** Why this treasure cannot be tempered now, or null. */
+export function temperBlocker(state: GameState, uid: number): string | null {
+  const inst = findTreasure(state, uid);
+  if (!inst) return 'Gone.';
+  if (!inst.subdued) return 'Subdue it first.';
+  const def = treasureDef(inst);
+  if (def.artificial) return 'A treasure made by hand is finished as it is.';
+  if (inst.defId === rankingOf(def)[0].id) return 'It already stands first on its Ranking.';
+  if (inst.temperedDay === treasureDay(state)) return 'Tempered today already. Tomorrow.';
+  const cost = temperCost(state, inst);
+  if (itemCount(state, cost.core) < cost.cores) return `Needs ${cost.cores} ${ITEMS[cost.core].name}s.`;
+  if (state.spiritStones < cost.stones) return `Needs ${cost.stones.toLocaleString()} spirit stones.`;
+  return null;
+}
+
+/** Temper a treasure once a day: half a devouring's worth of progress toward its next place. */
+export function temperTreasure(ctx: GameContext, uid: number): DevourResult | null {
+  const s = ctx.state;
+  if (temperBlocker(s, uid)) return null;
+  const inst = findTreasure(s, uid)!;
+  const cost = temperCost(s, inst);
+  removeItem(s, cost.core, cost.cores);
+  spendStones(s, cost.stones, 'Treasures');
+  inst.temperedDay = treasureDay(s);
+  inst.devourPoints = Math.round((inst.devourPoints + TEMPER_POINTS) * 100) / 100;
+  const name = treasureDef(inst).name;
+  const climbed = climbIfReady(ctx, inst);
+  ctx.invalidate();
+  const after = treasureDef(inst);
+  return {
+    climbed,
+    text: climbed
+      ? `${name} drinks in the cores and climbs: it is ${after.name} now, rank ${after.rank}.`
+      : `${name} drinks in the cores. ${Math.round(inst.devourPoints * 10) / 10} of ${DEVOURS_PER_RANK} toward its next place.`,
+  };
+}
+
 export function devour(ctx: GameContext, eaterUid: number, foodUid: number): DevourResult | null {
   const s = ctx.state;
   if (canDevour(s, eaterUid, foodUid)) return null;
@@ -297,18 +369,7 @@ export function devour(ctx: GameContext, eaterUid: number, foodUid: number): Dev
   const eaterAttuned = s.treasures.attuned.includes(eaterUid);
   s.treasures.attuned = s.treasures.attuned.map((u) => (u === foodUid ? (eaterAttuned ? null : eaterUid) : u));
 
-  let climbed = false;
-  if (eater.devourPoints >= DEVOURS_PER_RANK && eaterDef.rank > 1) {
-    // Rounded again: fifths taken from a whole leave 0.6000000000000001 behind.
-    eater.devourPoints = Math.round((eater.devourPoints - DEVOURS_PER_RANK) * 100) / 100;
-    const next = rankingOf(eaterDef).find((t) => t.rank === eaterDef.rank - 1);
-    if (next) {
-      eater.defId = next.id;
-      climbed = true;
-      ctx.log(`${next.icon} Your treasure climbs to rank ${next.rank}: ${next.name}.`, 'realm');
-    }
-  }
-
+  const climbed = climbIfReady(ctx, eater);
   ctx.invalidate();
   const after = treasureDef(eater);
   const more = Math.max(1, Math.ceil((DEVOURS_PER_RANK - eater.devourPoints) / worth));
@@ -377,7 +438,7 @@ export function refineNascent(ctx: GameContext, element: Element): boolean {
   const s = ctx.state;
   if (refineBlocker(s, element)) return false;
   const recipe = NASCENT_RECIPE_BY_ELEMENT[element];
-  s.spiritStones -= recipe.stones;
+  spendStones(s, recipe.stones, 'Treasures');
   for (const i of recipe.inputs) payCost(s, i.itemId, i.qty);
   grantTreasure(ctx, `nascent_${element}`, s.lastUpdate);
   return true;

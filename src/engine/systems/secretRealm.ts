@@ -33,7 +33,7 @@ import { festivalGuardianBeaten, festivalRealmFor, festivalRealmSchedule } from 
 import { OWN_REALM_ID, ownRealmDef } from './beyond';
 import { pathLevel } from '../modifiers';
 import { chance, randInt, weightedPick } from '../rng';
-import { addStat, type FloorEvent, type GameContext, type GameState, type SecretRealmRun } from '../state';
+import { addStat, type FloorEvent, type GameContext, type GameState, type SecretRealmRun, earnStones } from '../state';
 import { pillEfficacy, playerStats } from '../stats';
 import { purityCap } from './circulation';
 import { talentMultiplier } from './gates';
@@ -432,7 +432,7 @@ function secureBag(run: SecretRealmRun): void {
 function finishRun(g: GameContext, run: SecretRealmRun, reason: string, kind: 'success' | 'warning' | 'danger'): void {
   const s = g.state;
   for (const [id, qty] of Object.entries(run.secured)) addItem(s, id, qty);
-  s.spiritStones += run.securedStones;
+  earnStones(s, run.securedStones, 'Secret realms');
   s.player.hp = Math.max(1, Math.min(maxHp(g), run.hp));
   const haul = Object.entries(run.secured).map(([id, qty]) => `${qty}× ${ITEMS[id].name}`);
   g.log(`${reason} Haul: ${run.securedStones.toLocaleString()} spirit stones${haul.length ? `, ${haul.join(', ')}` : ''}.`, kind);

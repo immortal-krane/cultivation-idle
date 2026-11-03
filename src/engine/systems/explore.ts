@@ -3,7 +3,7 @@ import { LANDMARK_BY_ID, SECRET_BY_ID, SPOT_REGROW_DAYS, SPOT_WORTH_SEC, spotAct
 import { ITEMS } from '../../data/items';
 import { SKILL_ACTIONS } from '../../data/skills';
 import { DAY_REAL_SEC } from '../../data/time';
-import { addStat, type GameContext, type GameState } from '../state';
+import { addStat, type GameContext, type GameState, earnStones } from '../state';
 import { gainInsight } from './dao';
 import { addItem } from './inventory';
 import { currentRegionId, isTravelling } from './place';
@@ -114,7 +114,7 @@ export function claimSecret(g: GameContext, id: string): boolean {
   const def = SECRET_BY_ID[id];
   if (!def || !here(s, def.regionId) || hasFoundSecret(s, id)) return false;
   s.walk.secrets.push(id);
-  s.spiritStones += def.spiritStones;
+  earnStones(s, def.spiritStones, 'Exploring');
   for (const it of def.items) addItem(s, it.itemId, it.qty);
   addStat(s, 'secretsFound');
   g.log(`🔍 ${def.name}: ${def.spiritStones.toLocaleString()} spirit stones, ${def.items.map((x) => `${x.qty} ${ITEMS[x.itemId]?.name ?? x.itemId}`).join(', ')}.`, 'loot');

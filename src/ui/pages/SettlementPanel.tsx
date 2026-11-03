@@ -62,6 +62,8 @@ export function MarketVenue({ town }: { town: SettlementDef }) {
 }
 
 const BUY_AMOUNTS = [1, 10, 100];
+/** The most an amount of your own can be, at one press. */
+const BUY_MAX = 1_000_000;
 
 // The market's shelves in kinds, as the auction has them, and in order of price (a player asked).
 type Order = 'cheap' | 'dear' | 'name' | 'stack';
@@ -106,6 +108,10 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
   const [filter, setFilter] = useState('');
   const [kind, setKind] = useState('All');
   const [order, setOrder] = useState<Order>('cheap');
+  // An amount of your own beside ×1, ×10 and ×100 (ElOP: entering a purchase quantity by hand).
+  const [own, setOwn] = useState('');
+  const mine = Math.min(BUY_MAX, Math.floor(Number(own)));
+  const amounts = mine >= 1 && !BUY_AMOUNTS.includes(mine) ? [...BUY_AMOUNTS, mine] : BUY_AMOUNTS;
   const needle = filter.trim().toLowerCase();
   const price = new Map(stock.map((e) => [e.itemId, e.price]));
   const shown = stock
@@ -117,10 +123,16 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
 
   return (
     <>
-      <label className="col stack-1 mb-3">
-        <span className="faint text-xs">Find on the shelves</span>
-        <input type="search" value={filter} placeholder="Name of a thing" onChange={(e) => setFilter(e.target.value)} />
-      </label>
+      <div className="row wrap mb-3" style={{ gap: 12, alignItems: 'flex-end' }}>
+        <label className="col stack-1" style={{ flex: '1 1 200px' }}>
+          <span className="faint text-xs">Find on the shelves</span>
+          <input type="search" value={filter} placeholder="Name of a thing" onChange={(e) => setFilter(e.target.value)} />
+        </label>
+        <label className="col stack-1" style={{ width: 130 }}>
+          <span className="faint text-xs">Your own amount</span>
+          <input type="number" min={1} max={BUY_MAX} inputMode="numeric" value={own} placeholder="e.g. 250" onChange={(e) => setOwn(e.target.value)} />
+        </label>
+      </div>
       <Shelves ids={stock.map((e) => e.itemId)} kind={kind} setKind={setKind} order={order} setOrder={setOrder} />
       {shown.length === 0 && <div className="faint text-sm">{needle ? 'Nothing here by that name.' : 'Nothing of that kind on these shelves.'}</div>}
       <div className="col stack-1">
@@ -136,7 +148,7 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
               </span>
               <span className="row">
                 <span className="gold">💠 <Num n={e.price} /></span>
-                {BUY_AMOUNTS.map((n) => (
+                {amounts.map((n) => (
                   <button
                     key={n}
                     className="small"

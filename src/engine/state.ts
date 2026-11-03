@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 90;
+export const SAVE_VERSION = 91;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -690,6 +690,8 @@ export interface TreasureInstance {
   /** How many treasures this one has eaten, for flavour and achievements. */
   devoured: number;
   foundAt: number;
+  /** The in-game day it was last tempered with materials (systems/treasures.ts, temperTreasure), or -1. */
+  temperedDay: number;
 }
 
 export interface TreasureState {
@@ -703,6 +705,8 @@ export interface TreasureState {
   veinDay: number;
   /** Leads on treasures, each to a region where kills there bring it closer (systems/treasureLeads.ts). */
   leads: TreasureLead[];
+  /** The treasures you are looking for: a lead, bought or found, is only ever one of these while any is open to you. */
+  wanted: string[];
 }
 
 export interface TreasureLead {
@@ -1382,6 +1386,8 @@ export interface GameState {
   daily: DailyState;
   tutorial: TutorialState;
   spiritStones: number;
+  /** The last day of spirit stones in and out, an hour at a time (earnStones, spendStones). */
+  ledger: StoneLedgerHour[];
   bank: Record<string, number>;
   /** Items the player has marked as junk, sold together at a market (systems/settlement.ts). */
   junk: string[];
@@ -1563,6 +1569,7 @@ export function createInitialState(seed: number, now: number): GameState {
       attuned: Array.from({ length: MAX_TREASURE_SLOTS }, () => null),
       failures: 0,
       leads: [],
+      wanted: [],
       veinDay: -1,
     },
     sense: { tempered: 0, temperCount: 0 },
@@ -1648,6 +1655,7 @@ export function createInitialState(seed: number, now: number): GameState {
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },
     daily: { date: '', fortune: 0, tasks: [], drawn: true, streak: 1 },
     spiritStones: 0,
+    ledger: [],
     bank: {},
     junk: [],
     locked: [],
@@ -1688,4 +1696,44 @@ export function createInitialState(seed: number, now: number): GameState {
 
 export function addStat(state: GameState, key: DailyStat | (string & {}), amount = 1): void {
   state.stats[key] = (state.stats[key] ?? 0) + amount;
+}
+
+// ── Where the stones go (O_foR_LiL_olD: "some time i lose million without knowing where") ──
+
+/** One hour of the stone ledger, by the world's clock: what came in and went out, by where. */
+export interface StoneLedgerHour {
+  hour: number;
+  earned: Record<string, number>;
+  spent: Record<string, number>;
+}
+
+/** How many hours the ledger keeps. */
+export const LEDGER_HOURS = 24;
+
+function ledgerHour(s: GameState): StoneLedgerHour {
+  const hour = Math.floor(s.time.worldSec / 3600);
+  s.ledger ??= [];
+  let h = s.ledger[s.ledger.length - 1];
+  if (!h || h.hour !== hour) {
+    h = { hour, earned: {}, spent: {} };
+    s.ledger.push(h);
+    s.ledger = s.ledger.filter((x) => x.hour > hour - LEDGER_HOURS);
+  }
+  return h;
+}
+
+/** Spirit stones in, and where from, for the ledger. */
+export function earnStones(s: GameState, amount: number, kind: string): void {
+  s.spiritStones += amount;
+  if (!amount) return;
+  const h = ledgerHour(s);
+  h.earned[kind] = (h.earned[kind] ?? 0) + amount;
+}
+
+/** Spirit stones out, and where to. A negative amount is a refund: it comes back off the spending. */
+export function spendStones(s: GameState, amount: number, kind: string): void {
+  s.spiritStones -= amount;
+  if (!amount) return;
+  const h = ledgerHour(s);
+  h.spent[kind] = (h.spent[kind] ?? 0) + amount;
 }

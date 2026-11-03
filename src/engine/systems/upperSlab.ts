@@ -14,7 +14,7 @@ import {
 } from '../../data/upperSlab';
 import { ROOT_COUNT, rootPace } from '../../data/roots';
 import { realmTitle } from '../../data/realms';
-import { addStat, type GameContext, type GameState } from '../state';
+import { addStat, type GameContext, type GameState, earnStones } from '../state';
 import { cultivationAt, duelOddsAgainst, playerDuelStats, referenceProgressAt, referenceSecAt, simulateDuel, statsAtProgress, type DuelStats } from './rivals';
 import { effectiveLuck } from './luck';
 
@@ -163,7 +163,7 @@ export function tickUpperSlab(ctx: GameContext): void {
     u.purseMonth = month;
     const purse = upperPurse(s);
     if (purse > 0) {
-      s.spiritStones += purse;
+      earnStones(s, purse, 'Duels and wagers');
       ctx.log(`📜 The Upper Slab's purse for ${upperTier(upperPlace(s)).name}: ${purse.toLocaleString()} spirit stones.`, 'loot');
     }
   }

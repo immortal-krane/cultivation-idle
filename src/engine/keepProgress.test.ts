@@ -33,7 +33,7 @@ function oldSave(realm: number, ageYears: number): string {
   s.daos.fire.level = 3;
   s.player.learnedTechniques.push('swordQiCrescent');
   s.player.learnedManuals.push('blazingSunArt');
-  s.treasures.owned.push({ uid: 900, defId: 'fallen_heart_flame', subdued: true, devourPoints: 1, devoured: 1, foundAt: 0 });
+  s.treasures.owned.push({ uid: 900, defId: 'fallen_heart_flame', subdued: true, devourPoints: 1, devoured: 1, foundAt: 0, temperedDay: -1 });
   s.treasures.attuned[0] = 900;
   s.opportunities.inbox.push({ uid: 77, id: 'dyingSenior', foundAt: 1, realm: 1 });
   s.legacy.achievements.firstBreakthrough = 1;

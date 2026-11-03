@@ -198,6 +198,15 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  90: (raw) => {
+    // A ledger of spirit stones, and the treasures you are looking for and when each was last tempered.
+    raw.ledger ??= [];
+    if (raw.treasures) {
+      raw.treasures.wanted ??= [];
+      for (const t of raw.treasures.owned ?? []) t.temperedDay ??= -1;
+    }
+    return raw;
+  },
   89: (raw) => {
     // A rival vowed to you in a past life came back with their affinity but their rivalry cold, so
     // gifts and time together stayed shut (Fish, with Lin Tian). Only an Eternal Vow (or a courtship

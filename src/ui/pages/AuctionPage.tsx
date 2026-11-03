@@ -82,6 +82,11 @@ export function AuctionHall() {
             Every lot you win in front of a full room is remembered. A name worth robbing is a name worth
             following home.
           </span>
+          <span className="faint text-xs">
+            Unwanted attention is the chance, after each lot you win, that somebody follows you. A sharp spiritual sense sees them
+            coming; otherwise you fight them, for their purse or a tenth of what you paid. The lot is never taken, and each
+            ambush cools your renown.
+          </span>
           <div className="kv detail-3">
             <span>Renown</span>
             <span>{s.auction.renown}</span>

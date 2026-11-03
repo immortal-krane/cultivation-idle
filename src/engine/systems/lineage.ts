@@ -1,3 +1,4 @@
+import { earnStones } from '../state';
 import { pupilsHeld } from './curse';
 import { ALL_DAO_ORDER, daoOpen, DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
 import { favourAtOnce } from './favours';
@@ -527,7 +528,7 @@ function applyChoice(ctx: GameContext, e: DiscipleChoiceEffect): void {
   if (e.luck) p.luck = Math.max(0, Math.min(100, p.luck + e.luck));
   if (e.daoHeart) p.daoHeart = Math.max(0, Math.min(100, p.daoHeart + e.daoHeart));
   // Scaled by realm the way an opportunity's stones are.
-  if (e.stones) s.spiritStones += Math.round(e.stones * Math.pow(4, p.realm));
+  if (e.stones) earnStones(s, Math.round(e.stones * Math.pow(4, p.realm)), 'Master and disciples');
   if (e.rootPurity) for (const el of p.root.elements) el.purity = Math.max(1, Math.min(100, el.purity + e.rootPurity));
 }
 

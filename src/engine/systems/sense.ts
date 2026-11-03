@@ -1,3 +1,4 @@
+import { spendStones } from '../state';
 import { SOUL_STRENGTHS } from '../../data/realms';
 import { SENSE_PER_SOUL_RANK, SENSE_PER_SOUL_STAGE } from '../../data/soul';
 import { feedDaos } from './dao';
@@ -94,7 +95,7 @@ export function temperSense(ctx: GameContext): boolean {
   const s = ctx.state;
   if (temperBlocker(s)) return false;
   const cost = temperCost(s.sense.tempered);
-  s.spiritStones -= cost;
+  spendStones(s, cost, 'Spiritual sense');
   s.sense.tempered += TEMPER_GAIN;
   s.sense.temperCount++;
   feedDaos(ctx, ['soul'], 40 * (1 + s.player.realm));

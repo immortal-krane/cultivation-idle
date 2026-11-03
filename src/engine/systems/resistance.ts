@@ -1,3 +1,4 @@
+import { spendStones } from '../state';
 import { ITEMS } from '../../data/items';
 import {
   PURGE_CULTIVATION_LOSS_PCT,
@@ -72,7 +73,7 @@ export function purge(ctx: GameContext): string | null {
   if (purgeBlocker(s)) return null;
   const count = resistedPills(s).length;
 
-  s.spiritStones -= purgeCost(s.player.realm);
+  spendStones(s, purgeCost(s.player.realm), 'Purging pills');
   s.resistance.byPill = {};
   s.resistance.purges++;
   s.player.toxicity = 0;

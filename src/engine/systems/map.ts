@@ -1,3 +1,4 @@
+import { spendStones } from '../state';
 import { MONSTERS, REGIONS } from '../../data/combat';
 import { feedDaos } from './dao';
 import { ambushChance, daysText, neighboursOf, REGION_MAP_BY_ID, roadDays, roadSupplies, HUNT_KILLS_PER_MINUTE, TELEPORT_KILLS_PER_ROAD, TELEPORT_MIN, type RegionMapDef } from '../../data/map';
@@ -61,7 +62,7 @@ export function travelTo(ctx: GameContext, toId: string): boolean {
   if (travelBlocker(s, toId)) return false;
   const days = roadDaysTo(s, toId);
 
-  s.spiritStones -= roadSupplies(days);
+  spendStones(s, roadSupplies(days), 'Travel');
   s.map.travellingTo = toId;
   // Exact, not rounded to the day: a road shortened by your realm ends partway through one.
   s.map.arrivesOnDay = dayNow(s) + days;
@@ -140,7 +141,7 @@ export function teleportTo(ctx: GameContext, toId: string): boolean {
   const s = ctx.state;
   if (teleportBlocker(s, toId)) return false;
   const cost = teleportCost(s, toId);
-  s.spiritStones -= cost;
+  spendStones(s, cost, 'Travel');
   s.action = { type: 'meditate' };
   s.combat = null;
   s.map.regionId = toId;

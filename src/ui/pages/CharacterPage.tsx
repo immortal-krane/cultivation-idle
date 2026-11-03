@@ -1,4 +1,5 @@
 import { raceOf } from '../../data/races';
+import { StoneLedger } from '../StoneLedger';
 import { GearSets } from '../GearSets';
 import { Fragment, useState } from 'react';
 import { Term } from '../Term';
@@ -275,6 +276,7 @@ export function CharacterPage() {
 
       {tab === 'records' && (
         <div className="col stack-4">
+          <StoneLedger />
           <section className="panel col">
             <h3>Records</h3>
             <div className="kv">

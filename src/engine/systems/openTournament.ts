@@ -2,7 +2,7 @@ import { weekIndex } from '../../data/sectWar';
 import { wagerFor } from '../../data/stele';
 import { RIVAL_BY_ID } from '../../data/rivals';
 import { randInt } from '../rng';
-import { addStat, type GameContext, type GameState } from '../state';
+import { addStat, type GameContext, type GameState, earnStones } from '../state';
 import { effectiveLuck } from './luck';
 import { changeRelation, playerDuelStats, playerProgress, rivalProgress, rivalsNearPlayer, rivalStatsAt, simulateDuel, type DuelResult, type DuelStats } from './rivals';
 
@@ -101,7 +101,7 @@ export function runOpenTournament(g: GameContext, now: number): OpenTournamentRe
   }
   report.winner = bracket[0];
   report.stones = openPrize(s, report.finish);
-  s.spiritStones += report.stones;
+  earnStones(s, report.stones, 'Tournaments');
   addStat(s, 'openTournaments');
   if (report.winner === 'you') {
     addStat(s, 'openTournamentsWon');
