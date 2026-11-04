@@ -100,6 +100,36 @@ export const SECT_STYLES: Record<string, SectStyle> = {
     three: [['lifestealPct', 4], ['cultivationPct', 8]],
     theme: 'The Palace’s red: every blow taken back as blood, every life a step up.',
   },
+  severedSky: {
+    short: 'Severed Sky',
+    weapon: { type: 'jian', noun: 'Sky-Cutting Sword', icon: '⚔️', speed: 2.1 },
+    robe: 'Falling-Heights Robe',
+    charm: 'Thunder-Ledger Seal',
+    touch: [['critChancePct', 3.5]],
+    two: [['tribulationResistPct', 12]],
+    three: [['attackPct', 12], ['critChancePct', 6]],
+    theme: 'Cut beneath the wound in the sky: for those who answer heaven with an edge.',
+  },
+  marginShadow: {
+    short: 'Margin Shadow',
+    weapon: { type: 'dao', noun: 'Quiet Knife', icon: '🗡️', speed: 2.0 },
+    robe: 'Late-Shadow Robe',
+    charm: 'Twin-Gu Locket',
+    touch: [['lifestealPct', 1.5]],
+    two: [['attackPct', 10]],
+    three: [['lifestealPct', 4], ['critChancePct', 5]],
+    theme: 'Stitched on the edge of the world: for those who strike in the moment they are forgotten.',
+  },
+  nineCauldron: {
+    short: 'Nine Cauldron',
+    weapon: { type: 'gun', noun: 'Furnace Poker', icon: '🔥', speed: 2.4 },
+    robe: 'Ninth-Fire Robe',
+    charm: 'Cauldron-Lid Charm',
+    touch: [['craftQualityFlat', 2.5]],
+    two: [['toxicityThreshold', 20]],
+    three: [['craftQualityFlat', 7], ['skillSpeedPct', 12]],
+    theme: 'Woven in the vault’s heat: for hands that feed a fire older than the Hall.',
+  },
 };
 
 const round3 = (n: number) => {

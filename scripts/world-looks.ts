@@ -49,4 +49,7 @@ export const SECT_EMBLEMS: Record<string, string> = {
   heavenlyThunder: 'A bronze temple bell with a forked bolt of violet lightning striking down through it.',
   nineStar: 'Nine stars joined by thin lines into a formation diagram, around a small eight-trigram (bagua) disc at the centre.',
   bloodMoon: 'A blood-red crescent moon hanging over the black spire of a palace, with a single red drop falling from the moon’s point.',
+  severedSky: 'A sword raised point-up into a dark sky split by a long jagged white wound, broken stones floating upward around the blade.',
+  marginShadow: 'A half-moon at the edge of a blank map, a figure’s shadow falling the wrong way from it, a thin dagger crossing the shadow.',
+  nineCauldron: 'Nine small flames in a ring around a heavy closed iron cauldron, the ninth flame larger and white-hot at the top.',
 };

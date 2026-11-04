@@ -21,7 +21,7 @@ import {
 import { ITEMS } from '../../data/items';
 import { raidPower, reputationTier } from '../../data/ownSect';
 import { eldersOf } from '../../data/sectElders';
-import { SECT_BY_ID, SECTS, type SectDef } from '../../data/sects';
+import { MORTAL_SECTS, SECT_BY_ID, type SectDef } from '../../data/sects';
 import { DAY_REAL_SEC } from '../../data/time';
 import { veinAssaultRequired } from '../../data/veins';
 import { chance, randInt, type RngState } from '../rng';
@@ -58,11 +58,11 @@ function move(state: GameState, sectId: string, by: number): void {
 }
 
 export function allies(state: GameState): SectDef[] {
-  return SECTS.filter((s) => relationOf(state, s.id).pact === 'ally');
+  return MORTAL_SECTS.filter((s) => relationOf(state, s.id).pact === 'ally');
 }
 
 export function enemies(state: GameState): SectDef[] {
-  return SECTS.filter((s) => relationOf(state, s.id).pact === 'war');
+  return MORTAL_SECTS.filter((s) => relationOf(state, s.id).pact === 'war');
 }
 
 /** What your allies add to the gate when somebody else raids it. */
@@ -74,15 +74,15 @@ export function allyHelp(state: GameState): number {
 export function raidingSect(state: GameState, rng: RngState): SectDef {
   const war = enemies(state);
   if (war.length && chance(rng, WAR_RAID_SHARE)) return war[randInt(rng, 0, war.length - 1)];
-  const open = SECTS.filter((s) => relationOf(state, s.id).pact !== 'ally');
-  const from = open.length ? open : SECTS;
+  const open = MORTAL_SECTS.filter((s) => relationOf(state, s.id).pact !== 'ally');
+  const from = open.length ? open : MORTAL_SECTS;
   return from[randInt(rng, 0, from.length - 1)];
 }
 
 /** A day passes: regard drifts back toward where it settles, and an alliance left untended lapses. */
 export function diplomacyDay(ctx: GameContext): void {
   const s = ctx.state;
-  for (const sect of SECTS) {
+  for (const sect of MORTAL_SECTS) {
     const r = rel(s, sect.id);
     // A war does not cool on its own.
     if (r.pact !== 'war') {

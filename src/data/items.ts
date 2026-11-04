@@ -474,7 +474,7 @@ const list: ItemDef[] = [
     category: 'egg',
     icon: '🥚',
     sellPrice: b.eggPrice,
-    description: `Place it in a Beast Pen incubator to hatch a ${b.name} (Beast Taming ${b.tamingLevel}).`,
+    description: `Build a Beast Pen in your Cave Abode and place it in an incubator to hatch a ${b.name} (Beast Taming ${b.tamingLevel}).`,
   })),
   { id: 'beast_feed', name: 'Beast Feed', category: 'material', icon: '🥣', sellPrice: 3, description: 'Mash of spirit grass and rice. Beasts grow on it. (+30 beast xp)' },
   { id: 'spirit_beast_feed', name: 'Spirit Beast Feed', category: 'material', icon: '🍖', sellPrice: 25, description: 'Ginseng-soaked meat. (+160 beast xp)' },

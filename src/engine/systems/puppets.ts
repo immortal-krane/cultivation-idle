@@ -1,6 +1,6 @@
 import { combatPuppetSlotFor, workerSlotsFor, workshopSpeedBonus } from '../../data/abode';
 import { gradedItemId, isGraded, ITEMS } from '../../data/items';
-import { PUPPET_BY_ITEM, PUPPET_XP_MULT, type PuppetDef } from '../../data/puppets';
+import { PUPPET_BY_ITEM, PUPPET_XP_MULT, PUPPET_XP_MULT_FULL, SENSE_WORKER_MARKS, SENSE_WORKERS_WORKSHOP, type PuppetDef } from '../../data/puppets';
 import { SKILL_ACTIONS } from '../../data/skills';
 import type { Modifier } from '../../data/types';
 import { chance } from '../rng';
@@ -8,12 +8,25 @@ import { addStat, type GameContext, type GameState } from '../state';
 import { roomLevel } from './abode';
 import { addItem, haveForCost, itemCount, payCost, removeItem } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
+import { spiritualSense } from './sense';
 import { canPerform, effectiveInterval, gainSkillXp } from './skills';
 
 // Puppetry. See docs/SPEC.md (M6) §3.
 
 export function workerSlotCount(state: GameState): number {
-  return Math.min(state.puppets.workers.length, workerSlotsFor(roomLevel(state, 'puppetWorkshop')));
+  return Math.min(state.puppets.workers.length, workerSlotsFor(roomLevel(state, 'puppetWorkshop')) + senseWorkerSlots(state));
+}
+
+/** The worker slots spiritual sense opens, once the workshop is fully built. */
+export function senseWorkerSlots(state: GameState): number {
+  if (roomLevel(state, 'puppetWorkshop') < SENSE_WORKERS_WORKSHOP) return 0;
+  const sense = spiritualSense(state);
+  return SENSE_WORKER_MARKS.filter((m) => sense >= m).length;
+}
+
+/** The share of hand xp a puppet's work earns: a tenth, a fifth from a fully built workshop. */
+export function puppetXpMult(state: GameState): number {
+  return roomLevel(state, 'puppetWorkshop') >= SENSE_WORKERS_WORKSHOP ? PUPPET_XP_MULT_FULL : PUPPET_XP_MULT;
 }
 
 export function hasCombatPuppetSlot(state: GameState): boolean {
@@ -144,7 +157,7 @@ export function tickPuppets(g: GameContext, dt: number): void {
         if (out.chance !== undefined && out.chance < RARE_FIND) g.log(`Your ${puppet.name} turns up ${ITEMS[out.itemId].name}!`, 'loot');
       }
       addStat(s, 'puppetActions');
-      gainSkillXp(g, def.skill, def.xp * PUPPET_XP_MULT * (1 + g.mods().skillXpPct / 100));
+      gainSkillXp(g, def.skill, def.xp * puppetXpMult(s) * (1 + g.mods().skillXpPct / 100));
     }
   }
 }

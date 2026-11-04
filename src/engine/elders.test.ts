@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ELDER_BY_ID, ELDERS, eldersOf, headOf } from '../data/sectElders';
-import { SECTS } from '../data/sects';
+import { MORTAL_SECTS, SECTS } from '../data/sects';
 import { Game } from './game';
 import { createInitialState } from './state';
 import { elderCultivation } from './systems/elders';
@@ -31,6 +31,7 @@ describe('the old sects’ heads and elders', () => {
     const middling = atRealm(5);
     expect(elderCultivation(middling.state, ELDER_BY_ID.qiuLan).realm).toBeGreaterThanOrEqual(5);
     const old = atRealm(12);
-    for (const e of ELDERS) expect(elderCultivation(old.state, e).realm, e.id).toBeLessThan(12);
+    // The old six's: the Upper Lands' stand higher (sectUpper.test.ts).
+    for (const e of ELDERS.filter((x) => MORTAL_SECTS.some((m) => m.id === x.sect))) expect(elderCultivation(old.state, e).realm, e.id).toBeLessThan(12);
   });
 });

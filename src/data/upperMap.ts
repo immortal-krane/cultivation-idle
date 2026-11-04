@@ -53,6 +53,10 @@ export const UPPER_MAP: RegionMapDef[] = [
   region('unspokenName', 17, 5, 'The last place', 'It declines to have any', [{ itemId: 'sky_mending_stone', qty: 2 }], 'You could describe it, if anyone you told had stood here too.', ['origin']),
 ];
 
+/** The Upper Lands' sects, each at its seat (data/sects.ts, UPPER_SECTS). */
+const UPPER_SEATS: Record<string, string> = { severedSky: 'severedSky', voidMargin: 'marginShadow', nineCauldronVault: 'nineCauldron' };
+for (const r of UPPER_MAP) r.heldBy = UPPER_SEATS[r.id] ?? null;
+
 /**
  * Where each sits on the upper map, the same 1000 × 667 canvas as the mortal one. The road winds
  * back and forth up the scroll, so the higher the realm the higher on the page, and no road crosses

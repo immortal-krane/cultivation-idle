@@ -1,4 +1,4 @@
-import { SECT_BY_ID, SECTS } from './sects';
+import { isUpperSect, SECT_BY_ID, SECTS } from './sects';
 import type { RootGrade } from './types';
 
 // Sect wars. See docs/SPEC.md (M5) §4.
@@ -40,7 +40,9 @@ export function weekIndex(now: number): number {
 /** Righteous sects fight the demonic; the demonic alternate between righteous foes; neutral sects rotate. */
 export function enemySectFor(sectId: string, week: number): string {
   const sect = SECT_BY_ID[sectId];
-  if (sect.alignment === 'righteous') return 'bloodMoon';
-  const candidates = SECTS.filter((s) => s.id !== sectId && (sect.alignment === 'demonic' ? s.alignment === 'righteous' : true));
+  // Wars are fought in the sect's own world: the Upper Lands' sects among themselves.
+  const land = SECTS.filter((s) => s.id !== sectId && isUpperSect(s) === isUpperSect(sect));
+  const want = sect.alignment === 'righteous' ? 'demonic' : sect.alignment === 'demonic' ? 'righteous' : null;
+  const candidates = want ? land.filter((s) => s.alignment === want) : land;
   return candidates[week % candidates.length].id;
 }

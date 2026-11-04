@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { BEAST_BY_ID, beastXpForLevel, BIND_BONUS, BIND_XP_SHARE, growthStage, MAX_BOUND, MAX_COMPANIONS, MAX_INCUBATORS, SPECIES_BY_EGG } from '../../data/beasts';
 import { CONSTELLATIONS, MAX_MANSION_RANK } from '../../data/divination';
 import { ITEMS } from '../../data/items';
-import { MAX_WORKERS, PUPPET_BY_ITEM } from '../../data/puppets';
+import { MAX_WORKERS, PUPPET_BY_ITEM, SENSE_WORKER_MARKS, SENSE_WORKERS_WORKSHOP } from '../../data/puppets';
+import { senseTier } from '../../data/sense';
 import { SKILL_ACTIONS } from '../../data/skills';
 import { roomLevel } from '../../engine/systems/abode';
 import {
@@ -17,7 +18,8 @@ import {
   bindTarget,
 } from '../../engine/systems/beasts';
 import { attuneCheck, mansionRank, rerollCheck, rerollCost } from '../../engine/systems/divination';
-import { activeCombatPuppet, hasCombatPuppetSlot, workerActionCheck, workerCanTake, workerSlotCount, workerSpeed } from '../../engine/systems/puppets';
+import { activeCombatPuppet, hasCombatPuppetSlot, puppetXpMult, workerActionCheck, workerCanTake, workerSlotCount, workerSpeed } from '../../engine/systems/puppets';
+import { spiritualSense } from '../../engine/systems/sense';
 import { effectiveInterval, skillLevel } from '../../engine/systems/skills';
 import { Bar, ConfirmButton, ModifierList, SteadySelect } from '../components';
 import { duration, fmt, fmtInt, pct } from '../format';
@@ -284,7 +286,10 @@ export function PuppetPanel() {
     <section className="panel col mb-4">
       <div className="spread wrap">
         <h3>Puppet Workshop</h3>
-        <span className="faint">Workers gather on their own, even offline, for a tenth of the xp you earn working it yourself.</span>
+        <span className="faint">
+          Workers gather on their own, even offline, for {puppetXpMult(s) >= 0.2 ? 'a fifth' : 'a tenth'} of the xp you earn working it yourself
+          {puppetXpMult(s) < 0.2 && ` (a fifth with the workshop at level ${SENSE_WORKERS_WORKSHOP})`}.
+        </span>
       </div>
       <div className="grid">
         {Array.from({ length: MAX_WORKERS }, (_, i) => (
@@ -308,7 +313,11 @@ function WorkerSlot({ index }: { index: number }) {
     return (
       <div className="card locked">
         <strong>🔒 Worker Slot {index + 1}</strong>
-        <span className="faint">Puppet Workshop level {WORKER_SLOT_LEVELS[index]}</span>
+        <span className="faint">
+          {index < WORKER_SLOT_LEVELS.length
+            ? `Puppet Workshop level ${WORKER_SLOT_LEVELS[index]}`
+            : `Spiritual sense ${SENSE_WORKER_MARKS[index - WORKER_SLOT_LEVELS.length]} (${senseTier(SENSE_WORKER_MARKS[index - WORKER_SLOT_LEVELS.length]).name}) and the workshop at level ${SENSE_WORKERS_WORKSHOP}. Yours is ${Math.round(spiritualSense(s))}.`}
+        </span>
       </div>
     );
   }

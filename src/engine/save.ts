@@ -4,6 +4,7 @@ import { TRAITS } from '../data/sectLife';
 import { ROUTES } from '../data/cycles';
 import { FORMATION_SLOTS_MAX } from '../data/formations';
 import { ITEMS } from '../data/items';
+import { MAX_WORKERS } from '../data/puppets';
 import { ALL_DAO_ORDER, daoLevelFromInsight, insightForLevel, insightToNext } from '../data/daos';
 import { REALMS } from '../data/realms';
 import { createInitialState, newClan, SAVE_VERSION, type GameState } from './state';
@@ -195,6 +196,17 @@ const migrations: Record<number, Migration> = {
       raw.crafting.compass ??= null;
       raw.crafting.wok ??= null;
       raw.crafting.knife ??= null;
+    }
+    return raw;
+  },
+  91: (raw) => {
+    // Six worker slots for puppets where there were three: the new ones empty.
+    const workers = raw.puppets?.workers;
+    if (Array.isArray(workers)) while (workers.length < MAX_WORKERS) workers.push({ puppet: null, actionId: null, progressSec: 0 });
+    // Rivals who break through past you, and train for a rematch.
+    for (const r of Object.values(raw.rivals ?? {}) as { surgeUntilDay?: number; grudge?: number }[]) {
+      r.surgeUntilDay ??= -1;
+      r.grudge ??= 0;
     }
     return raw;
   },

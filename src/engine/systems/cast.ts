@@ -3,7 +3,7 @@ import { BEAST_SPECIES, type BeastSpeciesDef } from '../../data/beasts';
 import { MONSTERS, PATHS, REGIONS } from '../../data/combat';
 import { AFFINITY_STAGES, COMPANION_BY_ID, COMPANIONS } from '../../data/companions';
 import { DEED_EVERY_DAYS, DEEDS, DEEDS_KEPT } from '../../data/deeds';
-import { SECTS } from '../../data/sects';
+import { MORTAL_SECTS } from '../../data/sects';
 import { ITEMS } from '../../data/items';
 import type { ItemDef } from '../../data/types';
 import { realmTitle } from '../../data/realms';
@@ -109,7 +109,7 @@ function deedWords(state: GameState, realm: number): Record<string, string> {
   const ceiling = 60 * Math.pow(3, realm);
   const finds = FINDS.filter((i) => i.sellPrice <= ceiling).slice(-12);
   const find = finds.length ? finds[randInt(rng, 0, finds.length - 1)] : null;
-  const sect = SECTS[randInt(rng, 0, SECTS.length - 1)];
+  const sect = MORTAL_SECTS[randInt(rng, 0, MORTAL_SECTS.length - 1)];
   return {
     region: land.name,
     monster: beast ? `a ${beast.name}` : 'a beast nobody had a name for',

@@ -1,4 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
+import { UPPER_ENTRANCE_RANK, UPPER_SECTS } from '../data/sects';
+import { GRUDGE_MAX, GRUDGE_STEP, SURGE_DAYS } from '../data/rivals';
+import { SENSE_WORKER_MARKS } from '../data/puppets';
 import { CURSE_CHANCE_PER_MONTH, CURSE_CORES, CURSE_HUNT, CURSE_REALM, CURSES } from '../data/curses';
 import { PAST_99_ITEMS } from '../data/pastNinetyNine';
 import { GEAR_SETS_MAX, GOALS_MAX } from '../engine/systems/presets';
@@ -54,7 +57,7 @@ import { EQUIP_SETS } from '../data/equipSets';
 import { BURN_FLOOR_YEARS, LIFE_BURNS } from '../data/lifespan';
 import { UNLOCK_BY_KEY, type PageKey } from '../data/unlocks';
 import { WORLD_BOSSES } from '../data/worldBosses';
-import { describeModifier } from '../ui/format';
+import { describeModifier, pct } from '../ui/format';
 import { Scroll } from './parts';
 import { guideAnchor } from './guideIndex';
 
@@ -581,6 +584,11 @@ export function DomainGuide() {
           recipe from your storage ring.
         </p>
         <p>
+          The workshop holds three worker puppets as it is built. Fully built, it holds one more at each of
+          {' '}{SENSE_WORKER_MARKS.join(', ').replace(/, (\d+)$/, ' and $1')} spiritual sense, six in all, and its puppets earn a fifth of
+          the xp your own hands would instead of a tenth. They keep working while you are away and in seclusion.
+        </p>
+        <p>
           Widen the grounds for stones and every room can go a level past what the place allows, five times at most, each ten
           times dearer than the last. From Foundation Establishment, once you have left the first hollow, raiders come now and
           then, seen twenty minutes ahead. The Guardian Array and a personal disciple set on guard hold the door; any who get
@@ -767,6 +775,11 @@ export function CombatGuide() {
           element and your path does more. Your path teaches two arts at every rank as you climb; the rest come from scrolls.
         </p>
         <p>
+          An art can be known before it can be used: a scroll, the Scripture Pavilion and a past life&rsquo;s Remembered Arts all
+          teach early, and each art asks its own level on its path, and some a realm, before it goes on your belt. Those you know
+          and have not reached wait under &ldquo;Known, Not Yet Within Reach&rdquo; on your belt, each saying what it needs.
+        </p>
+        <p>
           <strong>Grades.</strong> Every technique and method is graded on one ladder: {GRADE_ORDER.map((g) => GRADE_INFO[g].name).join(', ')}. A grade
           is an art&rsquo;s potential; mastery and your realm decide what you can do with it.
         </p>
@@ -938,6 +951,14 @@ export function WorldGuide() {
           Ancestor, each asking for a later realm and more contribution, and each with a larger bonus and stipend.
         </p>
         <p>
+          <strong>The sects of the Upper Lands.</strong> Above the long stair stand {UPPER_SECTS.map((x) => `the ${x.name}`).join(', ').replace(/, ([^,]*)$/, ' and $1')},
+          each at its seat on the upper map and open from the realm of its land. They are stronger in their specialty than the
+          old six, sell what the immortal realms need, and take a cultivator who has come up in as{' '}
+          {SECT_RANKS[UPPER_ENTRANCE_RANK].name} at least. A member of one of the old sects who has reached {REALMS[UPPER_OPENS].name}{' '}
+          may leave it with its blessing, no karma lost; below that, leaving is still a betrayal. Their wars are fought among
+          themselves, and an elder leads the last battle of each day.
+        </p>
+        <p>
           <strong>The sect&rsquo;s own gear.</strong> From Grand Elder each sect sells its own set, a weapon in its style, a
           robe and a charm, in {SECT_GEAR_BANDS.length} bands from {realmTitle(SECT_GEAR_BANDS[0].realm)} to{' '}
           {realmTitle(SECT_GEAR_BANDS[SECT_GEAR_BANDS.length - 1].realm)}, opened by rank. No market, forge or auction carries
@@ -1086,6 +1107,12 @@ export function WorldGuide() {
           climb on their own as you do. Your name starts at its foot. Challenge any of the {UPPER_REACH} names just above yours,
           {UPPER_CHALLENGES_PER_DAY} bouts a day; win and their place is yours. Every {UPPER_DEFEND_DAYS} days the name below
           comes for yours. Its bands: {UPPER_TIERS.map((t) => t.name).join(', ')}, and every place on it pays a purse each month.
+        </p>
+        <p>
+          Rivals do not stay behind you for good. At a round of the stele a gifted rival close behind you may come out of seclusion
+          a step past you, for {SURGE_DAYS} days, and name you in a challenge: beat them and they fall back, lose or let it stand
+          and they hold your place. And a rival you beat trains for the rematch, {pct(GRUDGE_STEP)} stronger for each loss to you,
+          up to {GRUDGE_MAX}, until they beat you once.
         </p>
       </PageSection>
 

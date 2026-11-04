@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 91;
+export const SAVE_VERSION = 92;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -319,6 +319,10 @@ export interface RivalState {
    */
   chase: number;
   chaseAt: number;
+  /** Out of seclusion a step past you until this day (systems/rivals.ts, SURGE_LEAD). -1: not. */
+  surgeUntilDay: number;
+  /** Losses to you since they last beat you, each a little more training (data/rivals.ts, GRUDGE_STEP). */
+  grudge: number;
 }
 
 export interface EnemyEffects {
@@ -1535,7 +1539,7 @@ export function createInitialState(seed: number, now: number): GameState {
     goals: [],
     opportunities: { inbox: [], nextUid: 1, record: {}, pending: [] },
     sect: { id: null, rank: 0, contribution: 0, totalContribution: 0, left: [], missions: [], nextMissionUid: 1, nextPostAt: 0, stipendMonth: 0, tournamentDate: '', innerWeek: -1, elderMonth: -1, pavilionFloor: 1 },
-    rivals: Object.fromEntries(RIVALS.map((r) => [r.id, { relation: 0, wins: 0, losses: 0, setback: 0, lastDuelDay: -1, purse: -1, purseDay: 0, brokenUntilDay: -1, chase: 0, chaseAt: -1 }])),
+    rivals: Object.fromEntries(RIVALS.map((r) => [r.id, { relation: 0, wins: 0, losses: 0, setback: 0, lastDuelDay: -1, purse: -1, purseDay: 0, brokenUntilDay: -1, chase: 0, chaseAt: -1, surgeUntilDay: -1, grudge: 0 }])),
     secretRealms: { entered: {}, run: null, bestFloor: {}, clears: {} },
     worldBoss: { bossId: null, hp: 0, maxHp: 0, spawnedAt: 0, lastWorldTick: 0, playerDamage: 0, attemptsDate: '', attempts: 0, slainAt: null, claimed: true, kills: 0 },
     sectWar: { week: -1, weekMerit: 0, date: '', battles: 0, wins: 0, totalMerit: 0, bestRealm: -1 },

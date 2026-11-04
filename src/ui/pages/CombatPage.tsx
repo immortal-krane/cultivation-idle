@@ -239,6 +239,12 @@ const PATH_SOUND: Record<PathId, 'slash' | 'impact' | 'spell'> = {
 const colourOf = (e: BaseElement | null | undefined) => (e ? ELEMENT_COLOR[e] : 'var(--text)');
 
 /** The newest blow matching `test`, if it is still on screen. */
+/**
+ * A blow's number as it rises: whole up to a million, then short (9.3Sx), the way the game writes
+ * every large number. Written out whole, a late realm's blows ran twenty digits off the fight.
+ */
+const blowAmount = (n: number) => (n < 1e6 ? fmtInt(n) : fmt(n));
+
 function newest(blows: ShownBlow[], test: (b: ShownBlow) => boolean): ShownBlow | undefined {
   for (let i = blows.length - 1; i >= 0; i--) if (test(blows[i])) return blows[i];
   return undefined;
@@ -262,11 +268,11 @@ function Floats({ blows, tight = false }: { blows: ShownBlow[]; tight?: boolean 
         let cls = '';
         let tint: string | undefined;
         if (b.kind === 'strike') {
-          text = `${fmtInt(b.amount)}${b.crit ? '!' : ''}`;
+          text = `${blowAmount(b.amount)}${b.crit ? '!' : ''}`;
           cls = b.by === 'ally' ? 'ally' : b.crit ? 'crit' : 'dealt';
           tint = colourOf(b.element);
         } else if (b.kind === 'struck') {
-          text = `−${fmtInt(b.amount)}${b.crit ? '!' : ''}`;
+          text = `−${blowAmount(b.amount)}${b.crit ? '!' : ''}`;
           cls = b.crit ? 'taken crit' : 'taken';
         } else if (b.kind === 'miss') {
           text = b.by === 'you' ? 'Miss' : 'Dodged';
@@ -274,7 +280,8 @@ function Floats({ blows, tight = false }: { blows: ShownBlow[]; tight?: boolean 
         } else {
           return null;
         }
-        const technique = b.kind === 'strike' || b.kind === 'miss' ? b.technique : undefined;
+        // An art that lands has its name brushed across the fight (BattlePanel, .art-name); one that misses says it here.
+        const technique = b.kind === 'miss' ? b.technique : undefined;
         return (
           <span key={b.id} className={`float ${cls}`} style={{ '--dx': `${dx}px`, '--dy': `${dy}px`, '--tint': tint } as CSSProperties}>
             {technique && <small>{technique}</small>}
@@ -317,6 +324,11 @@ function BattlePanel() {
   const lunge = newest(blows, (b) => b.kind === 'struck' || (b.kind === 'miss' && b.by === 'foe'));
   const hit = newest(blows, (b) => b.kind === 'strike');
   const struck = newest(blows, (b) => b.kind === 'struck');
+  // Your own side of the fight (ElOP: battle animations): you step in for every blow you strike, a
+  // path leaves its own mark on the foe, and an art you cast has its name brushed across the fight.
+  const mine = newest(blows, (b) => b.kind === 'strike' && b.by === 'you');
+  const art = newest(blows, (b) => b.kind === 'strike' && b.by === 'you' && !!b.technique);
+  const mark = PATH_SOUND[p.activePath];
   const gone = c.respawnSec > 0;
   const ground = s.action?.type === 'combat' ? battlegroundArt(s.action.regionId) : undefined;
 
@@ -327,7 +339,9 @@ function BattlePanel() {
         <div className="col">
           <div className="battle-self">
             <div key={effects && struck ? `s${struck.id}` : 'still'} className={`self-stage ${effects && struck ? 'hurt' : ''}`}>
-              <Portrait player gender={p.gender} seed={p.name} element={MANUALS[p.manual]?.element ?? null} alignment={alignmentOf(p.karma)} path={p.activePath} size={76} />
+              <div key={effects && mine ? `m${mine.id}` : 'still'} className={effects && mine ? `self-strike ${mark}` : ''}>
+                <Portrait player gender={p.gender} seed={p.name} element={MANUALS[p.manual]?.element ?? null} alignment={alignmentOf(p.karma)} path={p.activePath} size={76} />
+              </div>
               <Floats blows={onYou} tight />
             </div>
             <strong>{s.player.name}</strong>
@@ -381,10 +395,15 @@ function BattlePanel() {
               {effects && hit && !gone && (
                 <span
                   key={`x${hit.id}`}
-                  className={`foe-slash ${hit.kind === 'strike' && hit.crit ? 'crit' : ''}`}
+                  className={`${mark === 'slash' || !(hit.kind === 'strike' && hit.by === 'you') ? 'foe-slash' : mark === 'impact' ? 'foe-burst' : 'foe-sigil'} ${hit.kind === 'strike' && hit.crit ? 'crit' : ''}`}
                   style={{ '--angle': `${hit.id % 2 ? -28 : 24}deg` } as CSSProperties}
                   aria-hidden="true"
                 />
+              )}
+              {effects && art && art.kind === 'strike' && !gone && (
+                <span key={`a${art.id}`} className="art-name" style={{ '--hit': colourOf(art.element) } as CSSProperties} aria-hidden="true">
+                  {art.technique}
+                </span>
               )}
               <Floats blows={onFoe} />
             </div>

@@ -74,7 +74,16 @@ export const PUPPET_BY_ITEM: Record<string, PuppetDef> = Object.fromEntries(
   PUPPETS.flatMap((p) => [[puppetItemId(p.id), p] as const, ...CRAFT_GRADES.filter((g) => g.suffix).map((g) => [puppetItemId(p.id) + g.suffix, gradedPuppet(p, g)] as const)]),
 );
 
-export const MAX_WORKERS = 3;
+/**
+ * Worker slots: three from the workshop's levels (data/abode.ts workerSlotsFor), and three more
+ * from spiritual sense once the workshop is fully built, one at each of these marks (the Reaching,
+ * Far-Seeing and Boundless bands). O_foR_LiL_olD: one puppet on each resource, another crafting.
+ */
+export const MAX_WORKERS = 6;
+export const SENSE_WORKER_MARKS = [120, 300, 700];
+export const SENSE_WORKERS_WORKSHOP = 5;
 /** Share of normal skill xp earned from puppet work: a tenth. Working a skill by hand is worth ten times as much. */
 export const PUPPET_XP_MULT = 0.1;
+/** A fully built workshop tunes its puppets to a fifth: a help to a slow profession, still well short of hands. */
+export const PUPPET_XP_MULT_FULL = 0.2;
 export const PUPPET_STRIKE_SEC = 2.5;

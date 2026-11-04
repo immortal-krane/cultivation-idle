@@ -28,6 +28,8 @@ export interface SectDef {
   missionKarma: number;
   treasury: ShopEntry[];
   library: ShopEntry[];
+  /** The sects of the Upper Lands (UPPER_SECTS): the realm their gates open to. The old six have none. */
+  realmReq?: number;
 }
 
 export const SECT_RANKS = [
@@ -253,6 +255,88 @@ export const SECTS: SectDef[] = [
     ],
   },
 ];
+
+/**
+ * The sects of the Upper Lands (ElOP: more sects in the upper realm, more paths to walk). The six
+ * old sects stand in the mortal world and their ladder runs on into the immortal realms, but a
+ * cultivator who climbed the long stair found no sect above it. Three stand on the lower Upper
+ * Lands, each at its own place on the upper map (data/upperMap.ts): stronger in their specialty than
+ * the old six, their shelves stocked with what the immortal realms need, and their gates open only
+ * to those who have come up. A member of an old sect may leave it with its blessing once they have
+ * (systems/sect.ts, leaveSect), and an ascended cultivator is taken in as no servant (UPPER_ENTRANCE_RANK).
+ */
+export const UPPER_SECTS: SectDef[] = [
+  {
+    id: 'severedSky', name: 'Severed Sky Sword Court', icon: '⚔️', alignment: 'righteous', realmReq: 5,
+    motto: 'Cut the sky once, and it remembers the edge.',
+    description: 'Swordsmen who keep the broken heights beneath the wound in the sky, and say a sword made it.',
+    specialty: 'Swords, crits & tribulations',
+    modifiers: [{ key: 'attackPct', value: 10 }, { key: 'critChancePct', value: 4 }, { key: 'tribulationResistPct', value: 8 }],
+    karmaMin: 0, missionKarma: 1,
+    treasury: [
+      { itemId: 'cloudsea_marrow_pill', cost: 8000, rank: 2 },
+      { itemId: 'immortal_jade', cost: 20000, rank: 3 },
+      { itemId: 'heaven_dao_pill', cost: 30000, rank: 4 },
+      { itemId: 'void_iron', cost: 60000, rank: 5 },
+    ],
+    library: [
+      { itemId: 'scroll_cat_jian_oneThreadSeveringArt', cost: 40000, rank: 2 },
+      { itemId: 'scroll_cat_qiang_returningTideSpear', cost: 40000, rank: 2 },
+      { itemId: 'manual_sword_sovereign', cost: 60000, rank: 3 },
+      { itemId: 'scroll_cat_jian_thousandPeaksFlyingSwordCanon', cost: 250000, rank: 5 },
+    ],
+  },
+  {
+    id: 'marginShadow', name: 'Margin Shadow Hall', icon: '🌘', alignment: 'demonic', realmReq: 6,
+    motto: 'What the world forgets, we keep.',
+    description: 'Assassins and soul-eaters on the blank edge of the world, where a shadow is slow to follow its owner.',
+    specialty: 'Soul arts, venom & the kill',
+    modifiers: [{ key: 'attackPct', value: 12 }, { key: 'lifestealPct', value: 4 }, { key: 'cultivationPct', value: 6 }],
+    karmaMax: 10, missionKarma: -2,
+    treasury: [
+      { itemId: 'dao_fruit_greater', cost: 18000, rank: 2 },
+      { itemId: 'beast_core_6', cost: 25000, rank: 3 },
+      { itemId: 'nine_turn_golden_pill', cost: 60000, rank: 5 },
+    ],
+    library: [
+      { itemId: 'scroll_cat_soul_soulNeedleScripture', cost: 40000, rank: 2 },
+      { itemId: 'scroll_cat_poison_heartboundTwinGuCovenant', cost: 40000, rank: 2 },
+      { itemId: 'scroll_cat_dao_nightFerryAssassinationArt', cost: 40000, rank: 3 },
+      { itemId: 'scroll_cat_poison_hollowMeridianVenomArt', cost: 120000, rank: 4 },
+      { itemId: 'scroll_cat_soul_mirrorPalaceSoulCanon', cost: 250000, rank: 5 },
+    ],
+  },
+  {
+    id: 'nineCauldron', name: 'Nine Cauldron Hall', icon: '🏺', alignment: 'neutral', realmReq: 7,
+    motto: 'The fire was lit before us. We only feed it.',
+    description: 'Alchemists and smiths who tend the nine furnaces of the sealed vault, which have never once gone out.',
+    specialty: 'Immortal pills, forging & fire',
+    modifiers: [{ key: 'craftQualityFlat', value: 8 }, { key: 'toxicityThreshold', value: 15 }, { key: 'skillSpeedPct', value: 8 }],
+    missionKarma: 0,
+    treasury: [
+      { itemId: 'heaven_dao_pill', cost: 30000, rank: 2 },
+      { itemId: 'nine_turn_golden_pill', cost: 60000, rank: 3 },
+      { itemId: 'void_iron', cost: 60000, rank: 4 },
+      { itemId: 'primordial_rebirth_pill', cost: 140000, rank: 5 },
+    ],
+    library: [
+      { itemId: 'scroll_cat_spell_fiveElementsGeneratingWheel', cost: 40000, rank: 2 },
+      { itemId: 'scroll_cat_shan_nineEmbersPhoenixFan', cost: 40000, rank: 2 },
+      { itemId: 'manual_five_elements', cost: 80000, rank: 3 },
+      { itemId: 'scroll_cat_spell_fiveElementsOvercomingSeal', cost: 250000, rank: 5 },
+    ],
+  },
+];
+SECTS.push(...UPPER_SECTS);
+
+/** The six old sects of the mortal world: its wars, its alliances and its gossip. */
+export const MORTAL_SECTS: SectDef[] = SECTS.filter((s) => !s.realmReq);
+
+/** Whether a sect stands in the Upper Lands. */
+export const isUpperSect = (sect: SectDef | undefined | null): boolean => !!sect?.realmReq;
+
+/** The rank an Upper Lands sect takes an ascended cultivator in at, whatever their root: Inner Disciple. */
+export const UPPER_ENTRANCE_RANK = 2;
 
 export const SECT_BY_ID: Record<string, SectDef> = Object.fromEntries(SECTS.map((s) => [s.id, s]));
 

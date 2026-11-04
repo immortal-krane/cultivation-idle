@@ -35,6 +35,12 @@ export const ELDER_RANK = {
   elder: { ahead: 0.5, floor: 4, ceiling: 6.5 },
 };
 
+/** The Upper Lands' heads and elders stand higher, and are passed later (data/sects.ts, UPPER_SECTS). */
+export const ELDER_RANK_UPPER = {
+  head: { ahead: 1, floor: 10, ceiling: 16 },
+  elder: { ahead: 0.5, floor: 8, ceiling: 13 },
+};
+
 export const ELDERS: ElderDef[] = [
   // Azure Cloud Sword Sect
   {
@@ -131,6 +137,54 @@ export const ELDERS: ElderDef[] = [
     id: 'zhaoYin', sect: 'bloodMoon', role: 'elder', name: 'Zhao Yin', title: 'Elder of the Soul Tower', gender: 'male', root: 'earth', talent: 1.1, element: 'water', damageType: 'soul',
     about: 'Keeps the souls of his enemies in lanterns, and reads to them.',
     lines: ['Each lantern is somebody who once said no to me. They are good company now.', 'Do not look too long at the tower. It looks back.', 'The dead are excellent listeners.'],
+  },
+  // Severed Sky Sword Court (the Upper Lands)
+  {
+    id: 'peiCanghai', sect: 'severedSky', role: 'head', name: 'Pei Canghai', title: 'Lord of the Court', gender: 'male', root: 'heavenly', talent: 1.4, element: 'metal', damageType: 'physical',
+    about: 'Says he did not cut the sky. He does not say who did, and he keeps the sword.',
+    lines: ['Look up, if you must. Everyone does, the first year.', 'A sword that has cut heaven has nothing left to prove to you. I do.', 'Your stance is mortal. That is not an insult yet.'],
+  },
+  {
+    id: 'wenQiyue', sect: 'severedSky', role: 'elder', name: 'Wen Qiyue', title: 'Elder of the Falling Heights', gender: 'female', root: 'variant', talent: 1.2, element: 'metal', damageType: 'physical',
+    about: 'Trains disciples on stone that falls upward, so that they learn to stand on nothing.',
+    lines: ['Stand. No, on that one. It is going up, so go with it.', 'Heaven struck at us once. We struck back. It is still thinking about it.', 'Fall well and you may fight again. Fall badly and you are a lesson.'],
+  },
+  {
+    id: 'luoShen', sect: 'severedSky', role: 'elder', name: 'Luo Shen', title: 'Elder of the Thunder Ledger', gender: 'male', root: 'earth', talent: 1.1, element: 'metal', damageType: 'physical',
+    about: 'Keeps a ledger of every tribulation a disciple has survived, and frowns at the short ones.',
+    lines: ['Three bolts? Write it down. It will be nine next time.', 'A tribulation is heaven asking a question. Answer it with the edge.', 'I have been struck forty times. I counted, so you do not have to.'],
+  },
+  // Margin Shadow Hall (the Upper Lands)
+  {
+    id: 'yinWuming', sect: 'marginShadow', role: 'head', name: 'Yin Wuming', title: 'Keeper of the Margin', gender: 'female', root: 'variant', talent: 1.38, element: 'water', damageType: 'soul',
+    about: 'Nobody remembers who led the Hall before her. That, she says, is the point of the Hall.',
+    lines: ['You found the edge of the world. Most people only fall off it.', 'Your shadow is late. Do not worry. Mine has not come back at all.', 'We keep what the world forgets. Try not to be forgotten here.'],
+  },
+  {
+    id: 'qiaoMo', sect: 'marginShadow', role: 'elder', name: 'Qiao Mo', title: 'Elder of the Quiet Knife', gender: 'male', root: 'human', talent: 1.1, element: 'water', damageType: 'soul',
+    about: 'Has never been seen to draw his knife, and is the reason several people stopped being seen.',
+    lines: ['Breathe out before the strike. They hear the breath in.', 'Speak softly here. The margin carries sound to the wrong ears.', 'Every enemy has a moment they forget you. Live in it.'],
+  },
+  {
+    id: 'shaHong', sect: 'marginShadow', role: 'elder', name: 'Sha Hong', title: 'Elder of the Twin Gu', gender: 'female', root: 'variant', talent: 1.2, element: 'wood', damageType: 'qi',
+    about: 'Breeds her gu in pairs, so that whatever one of them bites, the other knows where it went.',
+    lines: ['Two gu, one heart. If you kill one, run.', 'Poison is patience that someone else drinks.', 'Do not touch the jars. They were fed today and they are still hungry.'],
+  },
+  // Nine Cauldron Hall (the Upper Lands)
+  {
+    id: 'zhuLianxin', sect: 'nineCauldron', role: 'head', name: 'Zhu Lianxin', title: 'Keeper of the Nine Fires', gender: 'female', root: 'heavenly', talent: 1.35, element: 'fire', damageType: 'qi',
+    about: 'Feeds the ninth furnace herself, and has never said with what.',
+    lines: ['The fires were lit before the Hall. We are only the latest hands.', 'A pill that fails in the ninth furnace was never a pill. It was a wish.', 'Your hands are steady. Let us see if your heart is.'],
+  },
+  {
+    id: 'tieGuan', sect: 'nineCauldron', role: 'elder', name: 'Tie Guan', title: 'Elder of the Anvil Vault', gender: 'male', root: 'earth', talent: 1.1, element: 'fire', damageType: 'physical',
+    about: 'Has forged in the vault so long that the heat no longer notices him.',
+    lines: ['Strike when the iron asks. It asks quietly, up here.', 'Void iron does not cool. You simply stop being in a hurry.', 'Bring me ore. Bring me patience. I have the rest.'],
+  },
+  {
+    id: 'mengYaoqin', sect: 'nineCauldron', role: 'elder', name: 'Meng Yaoqin', title: 'Elder of the Recipe Hall', gender: 'female', root: 'human', talent: 1.15, element: 'wood', damageType: 'qi',
+    about: 'Keeps the Hall’s recipes in her head, since a thief gnawed through the last copy.',
+    lines: ['Measure twice. Burn once. Taste never.', 'Every recipe here was paid for with someone’s eyebrows.', 'The vault keeps a recipe thief. Lock your notes.'],
   },
 ];
 

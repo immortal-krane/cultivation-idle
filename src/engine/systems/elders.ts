@@ -1,4 +1,5 @@
-import { ELDER_BY_ID, ELDER_RANK, eldersOf, type ElderDef } from '../../data/sectElders';
+import { ELDER_BY_ID, ELDER_RANK, ELDER_RANK_UPPER, eldersOf, type ElderDef } from '../../data/sectElders';
+import { isUpperSect, SECT_BY_ID } from '../../data/sects';
 import { REALMS } from '../../data/realms';
 import { addStat, type GameContext, type GameState } from '../state';
 import { effectiveLuck } from './luck';
@@ -13,7 +14,7 @@ import { randInt, type RngState } from '../rng';
 
 /** Where an elder stands now, in realms (2.5 = halfway through Foundation). */
 export function elderProgress(state: GameState, e: ElderDef): number {
-  const r = ELDER_RANK[e.role];
+  const r = (isUpperSect(SECT_BY_ID[e.sect]) ? ELDER_RANK_UPPER : ELDER_RANK)[e.role];
   const top = REALMS.filter((x) => !x.locked).length - 1 + 0.999;
   return Math.min(top, Math.max(r.floor, Math.min(r.ceiling, playerProgress(state) + r.ahead)));
 }

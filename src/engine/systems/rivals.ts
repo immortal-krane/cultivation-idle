@@ -5,7 +5,7 @@ import { geniusEdge } from '../../data/cast';
 import { PACE_REF_MULT, PACE_REF_ROOT, REALMS, stageRequirement } from '../../data/realms';
 import { DEPTH_PER_ROOT_PCT, giftShare, ROOT_COUNT, rootPace } from '../../data/roots';
 import { DAY_REAL_SEC, YEAR_REAL_SEC } from '../../data/time';
-import { RIVAL_BY_ID, RIVAL_EDGE, RIVAL_GEAR_MULT, RIVAL_HEAD_START_DAYS, RIVAL_VARIANCE, rivalLag, RIVALS, type RivalDef } from '../../data/rivals';
+import { GRUDGE_MAX, GRUDGE_STEP, RIVAL_BY_ID, RIVAL_EDGE, RIVAL_GEAR_MULT, RIVAL_HEAD_START_DAYS, RIVAL_VARIANCE, rivalLag, RIVALS, SURGE_LEAD, type RivalDef } from '../../data/rivals';
 import type { BaseElement, DamageType, RootGrade } from '../../data/types';
 import { chance, nextFloat, randRange, type RngState } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
@@ -95,7 +95,18 @@ export function playerProgress(state: GameState): number {
 export function rivalProgress(state: GameState, rival: RivalDef): number {
   const setback = state.rivals[rival.id]?.setback ?? 0;
   const own = npcProgress(state, rival.id, rival.talent, rival.root, setback);
-  return Math.max(own, Math.min(MAX_RIVAL_REALM + 0.999, chaseFloor(state, rival)));
+  const floor = surging(state, rival.id) ? playerProgress(state) + SURGE_LEAD : chaseFloor(state, rival);
+  return Math.max(own, Math.min(MAX_RIVAL_REALM + 0.999, floor));
+}
+
+/** Whether a rival is out of seclusion a step past you (data/rivals.ts, SURGE_LEAD). */
+export function surging(state: GameState, rivalId: string): boolean {
+  return (state.rivals[rivalId]?.surgeUntilDay ?? -1) >= Math.floor(state.time.worldSec / DAY_REAL_SEC);
+}
+
+/** The share a rival's training for the rematch adds to their numbers. */
+export function grudgeMult(state: GameState, rivalId: string): number {
+  return 1 + GRUDGE_STEP * Math.min(GRUDGE_MAX, state.rivals[rivalId]?.grudge ?? 0);
 }
 
 /**
@@ -161,7 +172,10 @@ export interface DuelStats {
 }
 
 export function rivalStats(state: GameState, rival: RivalDef): DuelStats {
-  return rivalStatsAt(rivalProgress(state, rival), rival);
+  const base = rivalStatsAt(rivalProgress(state, rival), rival);
+  const k = grudgeMult(state, rival.id);
+  if (k === 1) return base;
+  return { ...base, maxHp: base.maxHp * k, attack: base.attack * k, defense: { physical: base.defense.physical * k, qi: base.defense.qi * k, soul: base.defense.soul * k } };
 }
 
 /** A rival's fighting numbers at a given progress: the Martial Stage's and every other page's. */
@@ -316,8 +330,15 @@ export function duelRival(g: GameContext, rivalId: string): DuelResult {
   const result = simulateDuel(s.rng, playerDuelStats(g), rivalStats(s, rival), effectiveLuck(s, g.mods()));
   const rec = s.rivals[rivalId];
   if (rec) {
-    if (result.won) rec.wins++;
-    else rec.losses++;
+    if (result.won) {
+      rec.wins++;
+      // Beaten, they go back to train for the rematch; a breakthrough past you is answered.
+      rec.grudge = Math.min(GRUDGE_MAX, (rec.grudge ?? 0) + 1);
+      rec.surgeUntilDay = -1;
+    } else {
+      rec.losses++;
+      rec.grudge = 0;
+    }
   }
   addStat(s, result.won ? 'duelsWon' : 'duelsLost');
   return result;

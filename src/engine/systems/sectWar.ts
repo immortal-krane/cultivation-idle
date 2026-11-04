@@ -1,4 +1,6 @@
 import { ITEMS } from '../../data/items';
+import { eldersOf } from '../../data/sectElders';
+import { elderStats } from './elders';
 import { RIVAL_BY_ID } from '../../data/rivals';
 import { SECT_BY_ID, SECT_RANKS, type SectDef } from '../../data/sects';
 import {
@@ -49,7 +51,10 @@ export function nextOpponent(state: GameState, now: number): WarOpponent | null 
   if (index >= WAR_BATTLES_PER_DAY) return null;
   if (index === WAR_BATTLES_PER_DAY - 1) {
     const rival = RIVAL_BY_ID[SECT_CHAMPIONS[enemy.id]];
-    return { name: `${rival.name}, champion of the ${enemy.name}`, stats: rivalStats(state, rival), rivalId: rival.id };
+    if (rival) return { name: `${rival.name}, champion of the ${enemy.name}`, stats: rivalStats(state, rival), rivalId: rival.id };
+    // The Upper Lands' sects send an elder of their own: none of your generation fights for them.
+    const elder = eldersOf(enemy.id).find((e) => e.role === 'elder');
+    if (elder) return { name: `Elder ${elder.name} of the ${enemy.name}`, stats: elderStats(state, elder), rivalId: null };
   }
   // A disciple on the world's clock, not a copy of you (data/sectWar.ts, WAR_DISCIPLES).
   const d = WAR_DISCIPLES[Math.min(WAR_DISCIPLES.length - 1, index)];

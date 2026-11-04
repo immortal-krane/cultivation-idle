@@ -12,12 +12,12 @@ import { COMPANION_BY_ID, TASTES_REVEALED_AT } from '../../data/companions';
 import { ITEMS } from '../../data/items';
 import { GENDER_INFO } from '../../data/pronouns';
 import { REALMS, realmStageName, realmTitle } from '../../data/realms';
-import { relationLabel, RIVAL_BY_ID, RIVALS } from '../../data/rivals';
+import { relationLabel, RIVAL_BY_ID, RIVALS, SURGE_DAYS } from '../../data/rivals';
 import { ROOT_GRADES } from '../../data/roots';
 import { ALIGNMENT_INFO, SECT_BY_ID, TOURNAMENT_BY_ID, TOURNAMENTS } from '../../data/sects';
 import { WAR_BATTLES_PER_DAY, WAR_CHEST_THRESHOLD } from '../../data/sectWar';
 import { DUEL_COOLDOWN_DAYS, STAKES, steleTier, type StakeKind } from '../../data/stele';
-import { duelOdds, playerDuelStats, rivalCultivation, rivalStats } from '../../engine/systems/rivals';
+import { duelOdds, grudgeMult, playerDuelStats, rivalCultivation, rivalStats, surging } from '../../engine/systems/rivals';
 import { OPEN_ROUND_NAMES, openEntrants, openPrize, openTournamentBlocker, type OpenTournamentReport } from '../../engine/systems/openTournament';
 import { affinity, giftCheck, giftOnStage, giftTaste, isPeaceOffering } from '../../engine/systems/companions';
 import { duelPower, powerAgainst } from '../../engine/systems/power';
@@ -253,6 +253,12 @@ function PendingChallenge({ onMessage }: { onMessage: (m: string) => void }) {
         {rival?.icon} <strong>{rival?.name ?? 'Someone'}</strong> has cut a challenge into the stele. The stake is{' '}
         <strong>{stakeName.name.toLowerCase()}</strong>: {stakeName.description}
       </p>
+      {rival && surging(game.state, rival.id) && (
+        <p className="muted text-sm">
+          They have come out of seclusion a step past you, and will stay there for {SURGE_DAYS} days. Beat them and they fall back behind you;
+          lose, or let it stand, and they hold your place.
+        </p>
+      )}
       <div className="row wrap">
         <ConfirmButton
           className="primary"
@@ -339,6 +345,10 @@ function SteleBoard({ onMessage }: { onMessage: (m: string) => void }) {
                 </span>
               </div>
               {rival && <span className="muted text-xs">{rival.title}</span>}
+              {rival && surging(s, rival.id) && <span className="warning-text text-xs">Out of seclusion, a step past you</span>}
+              {rival && grudgeMult(s, rival.id) > 1 && (
+                <span className="faint text-xs">Trained for the rematch: {pct(grudgeMult(s, rival.id) - 1)} stronger since you last beat them</span>
+              )}
               {entry.isPlayer && wornTitle(s) && <span className="text-xs"><TitleTag state={s} /></span>}
               {rival && theirs && <DuelMatchup me={me} them={theirs} odds={duelOdds(game, rival.id, 80)} />}
               {rival && (stake === 'stones' || duelCooldown(s, rival.id) > 0) && (

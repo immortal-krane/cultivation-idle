@@ -1544,7 +1544,7 @@ describe('cave abode & companions', () => {
     const s = upgradeRaw(raw);
     expect(s.formations.slots).toHaveLength(7);
     expect(s.formations.slots[0]).toBe('disc_lesserGathering');
-    expect(s.puppets.workers).toHaveLength(3);
+    expect(s.puppets.workers).toHaveLength(6);
     expect(s.puppets.workers[0].puppet).toBe('puppet_woodenGatherer');
   });
 });

@@ -64,7 +64,7 @@ export const LEVEL_QUALITY = 0.05;
 /** At this much comprehension of a recipe it is made two at a time (XjoeCZ: ways to work faster). */
 export const MASTERED_COMPREHENSION = 50;
 /** The work queue (the roadmap's crafting queue): at most this many jobs, each at most this many times. */
-export const CRAFT_QUEUE_MAX = 5;
+export const CRAFT_QUEUE_MAX = 10;
 export const CRAFT_JOB_MAX = 9999;
 export const QUALITY_BASE = 30;
 

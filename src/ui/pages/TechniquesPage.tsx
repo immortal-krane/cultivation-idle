@@ -48,6 +48,11 @@ export function TechniquesPage() {
   const available = TECHNIQUE_LIST.filter(
     (t) => t.path === p.activePath && p.learnedTechniques.includes(t.id) && techniqueReached(s, t),
   );
+  // Known but out of reach: most often arts a past life remembered (Remembered Arts), which ask
+  // the realm and path level again. They used to be left off the belt with no word why (cerel).
+  const waiting = TECHNIQUE_LIST.filter(
+    (t) => t.path === p.activePath && p.learnedTechniques.includes(t.id) && !techniqueReached(s, t),
+  );
 
   return (
     <div>
@@ -78,6 +83,19 @@ export function TechniquesPage() {
         ))}
         {available.length === 0 && <span className="muted">Nothing yet. A path teaches its own arts as its level and your realm rise, and scrolls teach the rest.</span>}
       </div>
+      {waiting.length > 0 && (
+        <details className="section-fold">
+          <summary className="section-title">Known, Not Yet Within Reach ({waiting.length})</summary>
+          <div className="muted text-sm mb-3">
+            Arts you know that ask more than you have now: a realm, or a level on this path. Each can be belted the moment you reach it.
+          </div>
+          <div className="grid">
+            {waiting.map((t) => (
+              <TechniqueCard key={t.id} t={t} />
+            ))}
+          </div>
+        </details>
+      )}
         </>
       )}
 
@@ -374,6 +392,7 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
           </>
         )}
         {learned && lvl < t.pathLevel && <span className="danger-text"> (your level: {lvl})</span>}
+        {learned && s.player.realm < (t.realm ?? 0) && <span className="danger-text"> · needs {REALMS[t.realm!].name}</span>}
       </div>
       <div className="muted text-sm">
         {learned ? t.description : `Not yet comprehended. ${t.innate && !isPathAwakened(s, t.path) ? `${howToAwaken(t.path).replace('Unawakened. ', '')} ` : ''}${howToLearn(t)}`}

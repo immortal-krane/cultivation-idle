@@ -7,18 +7,19 @@ import { MONSTERS } from '../../data/combat';
 import { DUNGEON_BY_ID } from '../../data/dungeons';
 import { ITEMS } from '../../data/items';
 import { PAVILION_FLOORS, pavilionRankRequired, pavilionUpgradeCost } from '../../data/pavilion';
-import { ALIGNMENT_INFO, alignmentOf, entranceRank, MISSION_REROLL_COST, MISSION_SLOTS, SECT_RANKS, SECTS, type SectDef, type ShopEntry } from '../../data/sects';
+import { ALIGNMENT_INFO, alignmentOf, entranceRank, isUpperSect, MISSION_REROLL_COST, MISSION_SLOTS, MORTAL_SECTS, SECT_RANKS, UPPER_ENTRANCE_RANK, UPPER_SECTS, type SectDef, type ShopEntry } from '../../data/sects';
+import { UPPER_OPENS } from '../../data/upperMap';
 import { DAY_REAL_SEC, DAYS_PER_MONTH } from '../../data/time';
 import { battlesLeft } from '../../engine/systems/sectWar';
 import { eldersOf } from '../../data/sectElders';
-import { realmTitle } from '../../data/realms';
+import { REALMS, realmTitle } from '../../data/realms';
 import { elderCultivation } from '../../engine/systems/elders';
 import type { MissionState } from '../../engine/state';
 import { sourcePageOf } from '../../engine/systems/skills';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { useGo } from '../go';
 import { Num } from '../Num';
-import { availableScriptures, currentSect, joinRequirements, knowsScripture, missionProgress, monthIndex, promotionRequirements, sectModifierSource, stipendAmount, tournamentsOpen, treasuryEntries } from '../../engine/systems/sect';
+import { availableScriptures, currentSect, joinRequirements, knowsScripture, leavesWithBlessing, missionProgress, monthIndex, promotionRequirements, sectModifierSource, stipendAmount, tournamentsOpen, treasuryEntries } from '../../engine/systems/sect';
 import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
@@ -62,8 +63,32 @@ function JoinView() {
         </span>
       </section>
       <FacingWall />
+      {s.player.realm >= UPPER_OPENS && (
+        <>
+          <div className="section-title">The sects of the Upper Lands</div>
+          <div className="muted text-sm mb-3">
+            Above the long stair stand sects stronger in their specialty than the old six, their shelves stocked for the immortal realms. They take in
+            a cultivator who has come up as {SECT_RANKS[UPPER_ENTRANCE_RANK].name} at least.
+          </div>
+          <SectCards sects={UPPER_SECTS} />
+          <div className="section-title">The old sects</div>
+        </>
+      )}
+      <SectCards sects={MORTAL_SECTS} />
+      {s.player.realm < UPPER_OPENS && (
+        <span className="faint text-sm">Past {REALMS[UPPER_OPENS].name}, above the long stair, {UPPER_SECTS.length} more sects stand in the Upper Lands.</span>
+      )}
+    </>
+  );
+}
+
+function SectCards({ sects }: { sects: SectDef[] }) {
+  const game = useGame();
+  const s = game.state;
+  return (
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(290px, 100%), 1fr))' }}>
-        {SECTS.map((sect) => {
+        {sects.map((sect) => {
+          const examRank = Math.max(entranceRank(s.player.root.grade), isUpperSect(sect) ? UPPER_ENTRANCE_RANK : 0);
           const reqs = joinRequirements(s, sect);
           const ok = reqs.every((r) => r.met);
           const align = ALIGNMENT_INFO[sect.alignment];
@@ -106,7 +131,6 @@ function JoinView() {
           );
         })}
       </div>
-    </>
   );
 }
 
@@ -302,13 +326,23 @@ function MemberView({ sect }: { sect: SectDef }) {
           </section>
 
           <section className="panel col">
+            {leavesWithBlessing(game.state) && (
+              <span className="muted text-sm">
+                You have come up to the Upper Lands. The {sect.name} will let you go with its blessing, no karma lost, to join a sect up there. Its
+                gates stay shut behind you, as for every disciple who ascends.
+              </span>
+            )}
             <ConfirmButton
-              className="danger"
-              question={`Leave the ${sect.name}? You lose all contribution, 10 karma, and can never return.`}
+              className={leavesWithBlessing(game.state) ? '' : 'danger'}
+              question={
+                leavesWithBlessing(game.state)
+                  ? `Leave the ${sect.name} with its blessing? You lose your contribution here, and cannot come back to it.`
+                  : `Leave the ${sect.name}? You lose all contribution, 10 karma, and can never return.`
+              }
               confirm="Leave the sect"
               onConfirm={() => game.leaveSect()}
             >
-              Leave the sect
+              {leavesWithBlessing(game.state) ? 'Ascend: leave with its blessing' : 'Leave the sect'}
             </ConfirmButton>
           </section>
         </div>

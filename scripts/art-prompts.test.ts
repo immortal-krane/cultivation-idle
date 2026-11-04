@@ -441,7 +441,7 @@ function emblemPrompt(id: string): string {
   return [
     `The emblem of the ${sect.name} (${sect.alignment}). "${sect.motto}"`,
     `Inside the crest: ${SECT_EMBLEMS[id]}`,
-    `A round crest with ${ALIGNMENT_FRAME[sect.alignment]}, the same size, shape and frame style as the other five sect emblems so the six read as one set - only the colours of the frame and the picture inside change.`,
+    `A round crest with ${ALIGNMENT_FRAME[sect.alignment]}, the same size, shape and frame style as the other ${SECTS.length - 1} sect emblems so all ${SECTS.length} read as one set - only the colours of the frame and the picture inside change.`,
     'Square 1024x1024, the crest filling about 85% of the frame, in the monsters’ style: thick ink outline, bold simple shapes, strong colour. It must still read at 24 pixels, so keep the picture inside simple. Transparent background.',
   ].join('\n');
 }

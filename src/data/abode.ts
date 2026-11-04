@@ -74,7 +74,7 @@ export const ROOMS: RoomDef[] = [
   },
   {
     id: 'puppetWorkshop', name: 'Puppet Workshop', icon: '🪆', maxLevel: 5, perLevel: [], baseStones: 700, stoneGrowth: 3, materialMult: 1.2,
-    unlocks: ['1 worker puppet', 'Combat puppet slot', '2 worker puppets', 'Workshop tuning', '3 worker puppets'],
+    unlocks: ['1 worker puppet', 'Combat puppet slot', '2 worker puppets', 'Workshop tuning', '3 worker puppets, a fifth of hand xp, and more slots with spiritual sense'],
     description: 'Benches, spirit threads and the half-built limbs of puppets.',
   },
   {

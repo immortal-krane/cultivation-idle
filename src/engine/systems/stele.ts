@@ -1,4 +1,4 @@
-import { RIVAL_BY_ID, RIVALS } from '../../data/rivals';
+import { RIVAL_BY_ID, RIVALS, SURGE_CHANCE, SURGE_DAYS, SURGE_TALENT } from '../../data/rivals';
 import {
   BROKEN_DAYS,
   CHALLENGE_INTERVAL_DAYS,
@@ -18,7 +18,7 @@ import { chance, nextFloat, randInt } from '../rng';
 import { addStat, type GameContext, type GameState, earnStones, spendStones } from '../state';
 import { addKarma } from './karma';
 import { duelPower } from './power';
-import { changeRelation, duelRival, playerDuelStats, playerProgress, rivalCultivation, rivalProgress, rivalStats, simulateDuel } from './rivals';
+import { changeRelation, duelRival, playerDuelStats, playerProgress, rivalCultivation, rivalProgress, rivalStats, simulateDuel, surging } from './rivals';
 
 // The Ranking Stele, and duels. See docs/SPEC.md (M13) §2 and §3, and "The Martial Stage, fixed".
 //
@@ -466,6 +466,7 @@ export function tickStele(ctx: GameContext): void {
   // a time could not: rivals climb whole realms between visits.
   fightRound(ctx);
   if (s.stele.pending) return; // one at a time
+  if (breakThrough(ctx, today)) return;
 
   const order = ensureOrder(ctx);
   const rank = order.indexOf('you') + 1;
@@ -484,6 +485,29 @@ export function tickStele(ctx: GameContext): void {
   s.stele.pending = { rivalId: pick, stake, atDay: today };
   ctx.log(`📜 ${RIVAL_BY_ID[pick].name} has cut a challenge into the stele, naming you.`, 'warning');
   ctx.invalidate();
+}
+
+/**
+ * A rival's breakthrough (data/rivals.ts, SURGE_LEAD): now and then a gifted rival close behind you
+ * comes out of seclusion a step past you, and names you on the stele. One at a time, and only from
+ * Foundation Establishment up, so the first steps of a life are left in peace.
+ */
+function breakThrough(ctx: GameContext, today: number): boolean {
+  const s = ctx.state;
+  if (s.player.realm < 1 || RIVALS.some((r) => surging(s, r.id))) return false;
+  if (!chance(s.rng, SURGE_CHANCE)) return false;
+  const me = playerProgress(s);
+  const near = RIVALS.filter(
+    (r) => r.talent >= SURGE_TALENT && (s.rivals[r.id]?.brokenUntilDay ?? -1) <= today && rivalProgress(s, r) >= me - 1 && rivalProgress(s, r) < me,
+  );
+  if (!near.length) return false;
+  const pick = near[randInt(s.rng, 0, near.length - 1)];
+  s.rivals[pick.id].surgeUntilDay = today + SURGE_DAYS;
+  const stake: StakeKind = wagerAgainst(s, pick.id) > 0 ? 'stones' : 'nothing';
+  s.stele.pending = { rivalId: pick.id, stake, atDay: today };
+  ctx.log(`📜 ${pick.name} comes out of seclusion a step past you, and cuts a challenge into the stele naming you.`, 'warning');
+  ctx.invalidate();
+  return true;
 }
 
 /** The month's purse for your place on the slab, at your realm (data/upperSlab.ts, STELE_PURSE_SHARE). */

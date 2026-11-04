@@ -3,6 +3,7 @@ import { Cast } from './cast';
 import { GettingStarted, Home } from './pages';
 import { CombatGuide, CultivationGuide, DomainGuide, FortuneGuide, LegacyGuide, ProfessionsGuide, WorldGuide } from './byPage';
 import { World } from './world';
+import { Questions } from './questions';
 
 /** A page of the wiki on ascendantdao.com (src/wiki/pages.tsx draws them; `npm run wiki` writes them). */
 export interface WikiPage {
@@ -27,6 +28,12 @@ export const WIKI_PAGES: WikiPage[] = [
     title: 'Getting started',
     description: 'A beginner’s guide to Ascendant Dao: spirit roots, cultivation manuals, your first breakthroughs, and what opens as you climb.',
     body: GettingStarted,
+  },
+  {
+    path: 'wiki/questions',
+    title: 'Questions',
+    description: 'The questions Ascendant Dao players ask most: taming beasts, techniques you cannot belt, meals, crafting experience, the Upper Lands and more.',
+    body: Questions,
   },
   // The game, page by page (src/wiki/byPage.tsx): one for each group of the sidebar, in its order.
   {

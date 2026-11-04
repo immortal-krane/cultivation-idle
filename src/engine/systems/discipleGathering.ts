@@ -1,5 +1,5 @@
 import { DISCIPLE_TIERS } from '../../data/discipleStories';
-import { SECTS } from '../../data/sects';
+import { MORTAL_SECTS } from '../../data/sects';
 import { wagerFor } from '../../data/stele';
 import { DAY_REAL_SEC } from '../../data/time';
 import { chance, randInt } from '../rng';
@@ -63,7 +63,7 @@ export function sendToGathering(ctx: GameContext): GatheringResult[] | null {
     const p = gatheringChance(d);
     const bouts: GatheringResult['bouts'] = [];
     for (let i = 0; i < GATHERING_BOUTS; i++) {
-      const sect = SECTS[randInt(s.rng, 0, SECTS.length - 1)].name;
+      const sect = MORTAL_SECTS[randInt(s.rng, 0, MORTAL_SECTS.length - 1)].name;
       const won = chance(s.rng, p);
       bouts.push({ sect, won });
       if (!won) break;

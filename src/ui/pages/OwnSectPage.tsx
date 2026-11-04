@@ -29,7 +29,7 @@ import {
 import { ROOT_GRADES } from '../../data/roots';
 import { ERRANDS, type ErrandKind } from '../../data/sectLife';
 import { ALLY_AT, ALLY_LAPSE, regardLabel, STRIKE_DAYS, WINS_FOR_PEACE } from '../../data/diplomacy';
-import { SECTS, type Alignment } from '../../data/sects';
+import { MORTAL_SECTS, type Alignment } from '../../data/sects';
 import { allianceBlocker, allyHelp, giftBlocker, giftPrice, peaceBlocker, peacePrice, peaceTribute, regardBase, relationOf, strikeBlocker, strikeOdds, warBlocker } from '../../engine/systems/diplomacy';
 import { DAY_REAL_SEC } from '../../data/time';
 import { errandChoices, requestView, traitOf } from '../../engine/systems/sectLife';
@@ -709,7 +709,7 @@ function SixSects() {
         {said && <span role="status">{said}</span>}
       </section>
       <div className="grid">
-        {SECTS.map((sect) => {
+        {MORTAL_SECTS.map((sect) => {
           const r = relationOf(s, sect.id);
           const gift = giftBlocker(s, sect.id);
           const ally = allianceBlocker(s, sect.id);

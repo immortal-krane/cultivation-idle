@@ -67,6 +67,25 @@ export const RIVAL_EDGE: number[] = [1.1, 1.25, 1.15, 1.24, 2, 1.5, 2.5, 1.6, 2.
 export function rivalLag(talent: number): number {
   return Math.max(0.55, Math.min(1, 1.9 - talent));
 }
+/**
+ * A rival's breakthrough (ElOP: NPCs who can challenge you and even pass you on the Martial Stage).
+ * Rivals trail you (rivalLag), so none ever stood above a fast cultivator for long. Now, at each
+ * ten-day round of the stele, one gifted rival may come out of seclusion a step past you and stay
+ * there for a round, and cut a challenge naming you. Beat them and they fall back behind you; lose,
+ * or let it stand, and they hold your place until their breakthrough settles.
+ */
+export const SURGE_LEAD = 0.15;
+export const SURGE_DAYS = 10;
+export const SURGE_CHANCE = 0.35;
+/** Only the gifted break through like this: talent at least this. */
+export const SURGE_TALENT = 1.1;
+/**
+ * A rival you beat trains for the rematch: each loss to you adds this share to their numbers in a
+ * duel, up to GRUDGE_MAX, and beating you clears it. The same name is not an easy win forever.
+ */
+export const GRUDGE_STEP = 0.06;
+export const GRUDGE_MAX = 3;
+
 /** ± share of pace, a stable per-save variance so no two rivals move in lockstep [T]. */
 export const RIVAL_VARIANCE = 0.08;
 /**

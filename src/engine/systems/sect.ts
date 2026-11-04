@@ -10,10 +10,12 @@ import {
   type ScriptureEntry,
 } from '../../data/pavilion';
 import { RIVAL_BY_ID } from '../../data/rivals';
-import { realmTitle, stageRequirement } from '../../data/realms';
+import { REALMS, realmTitle, stageRequirement } from '../../data/realms';
+import { UPPER_OPENS } from '../../data/upperMap';
 import {
   COMMON_TREASURY,
   entranceRank,
+  isUpperSect,
   LEAVE_SECT_KARMA,
   MISSION_REPOST_MS,
   MISSION_REROLL_COST,
@@ -24,6 +26,7 @@ import {
   STIPEND_BASE,
   TOURNAMENT_BY_ID,
   TOURNAMENTS,
+  UPPER_ENTRANCE_RANK,
   type SectDef,
   type TournamentTier,
   type ShopEntry,
@@ -50,8 +53,12 @@ export function currentSect(state: GameState): SectDef | null {
 
 export function joinRequirements(state: GameState, sect: SectDef): { label: string; met: boolean }[] {
   const karma = state.player.karma;
+  // A sect of the Upper Lands asks its own realm; the old six, the first one a sect takes.
+  const realm = sect.realmReq
+    ? { label: `Come up to the Upper Lands: ${REALMS[sect.realmReq].name}`, met: state.player.realm >= sect.realmReq }
+    : { label: `Realm: ${realmTitle(SECT_JOIN_REALM)}`, met: state.player.realm >= SECT_JOIN_REALM };
   const reqs = [
-    { label: `Realm: ${realmTitle(SECT_JOIN_REALM)}`, met: state.player.realm >= SECT_JOIN_REALM },
+    realm,
     { label: 'Not a member of another sect', met: !state.sect.id },
     { label: 'Not leading a sect of your own', met: !state.ownSect.founded },
     { label: 'Has not betrayed this sect', met: !state.sect.left.includes(sect.id) },
@@ -65,7 +72,8 @@ export function joinSect(g: GameContext, sectId: string): boolean {
   const s = g.state;
   const sect = SECT_BY_ID[sectId];
   if (!sect || !joinRequirements(s, sect).every((r) => r.met)) return false;
-  const rank = entranceRank(s.player.root.grade);
+  // An Upper Lands sect takes in a cultivator who climbed the stair as no servant, whatever their root.
+  const rank = Math.max(entranceRank(s.player.root.grade), isUpperSect(sect) ? UPPER_ENTRANCE_RANK : 0);
   s.sect = { ...s.sect, id: sectId, rank, contribution: 0, totalContribution: 0, missions: [], stipendMonth: monthIndex(s) };
   fillMissions(g);
   g.log(`You pass the entrance exam of the ${sect.name} and are accepted as ${article(SECT_RANKS[rank].name)} ${SECT_RANKS[rank].name}.`, 'realm');
@@ -81,10 +89,24 @@ export function leaveSect(g: GameContext): void {
   const s = g.state;
   const sect = currentSect(s);
   if (!sect) return;
+  const blessed = leavesWithBlessing(s);
   s.sect = { ...s.sect, id: null, rank: 0, contribution: 0, totalContribution: 0, missions: [], left: [...s.sect.left, sect.id] };
-  addKarma(g, LEAVE_SECT_KARMA);
-  g.log(`You leave the ${sect.name}. Its gates will never open to you again.`, 'warning');
+  if (blessed) {
+    g.log(`The ${sect.name} sends you up the long stair with its blessing. Its gates stay shut behind you, as they do for every disciple who ascends.`, 'realm');
+  } else {
+    addKarma(g, LEAVE_SECT_KARMA);
+    g.log(`You leave the ${sect.name}. Its gates will never open to you again.`, 'warning');
+  }
   g.invalidate();
+}
+
+/**
+ * Whether leaving now is an ascent, not a betrayal: a member of one of the old sects who has come
+ * up to the Upper Lands leaves it with its blessing, no karma lost, to join a sect up there.
+ */
+export function leavesWithBlessing(state: GameState): boolean {
+  const sect = currentSect(state);
+  return !!sect && !isUpperSect(sect) && state.player.realm >= UPPER_OPENS;
 }
 
 export function sectModifierSource(state: GameState): { source: string; modifiers: Modifier[] } | null {
