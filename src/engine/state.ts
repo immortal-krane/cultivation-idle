@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 92;
+export const SAVE_VERSION = 93;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -515,6 +515,11 @@ export interface DaoProgress {
   /** An epiphany guarantees the next breakthrough. */
   epiphany: boolean;
   confusionSec: number;
+  /**
+   * Insight learned while full at a bottleneck, kept for the next level, as a percent of it (0 to
+   * 100): paid in when it breaks through (systems/dao.ts, gainInsight).
+   */
+  banked: number;
 }
 
 export interface OpportunityInstance {
@@ -1457,7 +1462,7 @@ export interface GameContext {
   blow?(b: Blow): void;
 }
 
-const newDao = (): DaoProgress => ({ level: 0, percent: 0, epiphany: false, confusionSec: 0 });
+const newDao = (): DaoProgress => ({ level: 0, percent: 0, epiphany: false, confusionSec: 0, banked: 0 });
 
 export function createInitialState(seed: number, now: number): GameState {
   return {

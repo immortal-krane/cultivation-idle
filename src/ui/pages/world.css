@@ -223,6 +223,25 @@
   filter: drop-shadow(0 1px 2px #000);
 }
 
+/* What is in a town today, on the left of its medallion: a travelling merchant, an open Void Rift,
+   an auction hall. Small and few, so the map stays a map. */
+.wm-marks {
+  position: absolute;
+  right: calc(100% + 1px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 1px;
+  padding: 2px 3px;
+  border-radius: 999px;
+  /* On the medallions' own ink, edged in their metal, so the marks read over any part of the painting. */
+  background: rgba(11, 16, 19, 0.88);
+  border: 1px solid var(--metal, rgba(216, 180, 74, 0.7));
+  font-size: max(12px, 1.4cqw);
+  line-height: 1;
+  pointer-events: none;
+}
+
 /* The name, lettered on the land: gold, with an ink edge so it reads over snow and over lava. */
 .wm-label {
   position: relative;

@@ -199,6 +199,11 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  92: (raw) => {
+    // Insight a full Dao learns is banked for its next level.
+    for (const d of Object.values(raw.daos ?? {}) as { banked?: number }[]) d.banked ??= 0;
+    return raw;
+  },
   91: (raw) => {
     // Six worker slots for puppets where there were three: the new ones empty.
     const workers = raw.puppets?.workers;

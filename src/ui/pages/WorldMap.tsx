@@ -8,6 +8,8 @@ import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
 import { SETTLEMENT_BY_REGION } from '../../data/settlements';
 import { GATE_TAG, GROUND_POS, MAP_HEIGHT, MAP_LANDMARKS, MAP_WIDTH, PLACE_LAYOUT, REGION_LOOK, REGION_POS, SECT_OFFSET, UPPER_LANDMARKS, type MapPoint } from '../../data/worldMap';
 import { currentRegionId, isTravelling, regionName, travelDaysLeft } from '../../engine/systems/map';
+import { allMerchants } from '../../engine/systems/merchants';
+import { RIFT_REALM, riftRegions } from '../../engine/systems/immortal';
 import { belowMapArt, upperMapArt, worldMapArt } from '../art/gameArt';
 import { SectEmblem } from '../art/SectEmblem';
 import { MAP_SEAL } from '../han';
@@ -86,6 +88,9 @@ export function WorldMap({
   const below = layer === 'below';
   const art = upper ? upperMapArt() : below ? belowMapArt() : worldMapArt();
   const regions = upper ? UPPER_MAP : below ? BELOW_MAP : REGION_MAP;
+  // What is where today, marked on each town (Fĕr: where the merchants, the rifts and the auctions are).
+  const merchantTowns = new Set(allMerchants(s).filter((m) => m.here).map((m) => m.town.id));
+  const rifts = new Set(s.player.realm >= RIFT_REALM ? riftRegions(s, Date.now()) : []);
   const POS = upper ? UPPER_POS : below ? BELOW_POS : REGION_POS;
   const LOOK = upper ? UPPER_LOOK : below ? BELOW_LOOK : REGION_LOOK;
   // The gate roads that leave this map for one that is open, and where each leads.
@@ -201,13 +206,18 @@ export function WorldMap({
           const fallen = !!town && (s.invasion.fallen[town.id] ?? 0) > Date.now();
           const at = (dx: number, dy: number) => ({ left: `${((p.x + dx) / MAP_WIDTH) * 100}%`, top: `${((p.y + dy) / MAP_HEIGHT) * 100}%` });
           const layout = PLACE_LAYOUT[r.id] ?? { sect: SECT_OFFSET, align: 'centre' as const };
+          const marks = [
+            town && merchantTowns.has(town.id) && { icon: '🐫', says: 'a travelling merchant is here' },
+            rifts.has(r.id) && { icon: '🌀', says: 'a Void Rift is open here today' },
+            town?.venues.includes('auction') && { icon: '🔨', says: 'an auction hall' },
+          ].filter((m): m is { icon: string; says: string } => !!m);
           return (
             <div key={r.id} className={`wm-place ${locked ? 'locked' : ''} ${isHere ? 'here' : ''} ${besieged ? 'besieged' : ''} ${fallen ? 'fallen' : ''}`}>
               <button
                 type="button"
                 className={`wm-town ${town ? `tier-${town.tier}` : 'wild'} label-${layout.align}`}
                 style={at(0, 0)}
-                aria-label={`${town ? `${town.name}, ` : ''}${regionName(r.id)}${isHere ? ', you are here' : ''}${besieged ? ', under attack' : ''}${fallen ? ', fallen to invaders' : ''}${locked ? `, needs ${realmTitle(r.realmReq)}` : ''}`}
+                aria-label={`${town ? `${town.name}, ` : ''}${regionName(r.id)}${isHere ? ', you are here' : ''}${besieged ? ', under attack' : ''}${fallen ? ', fallen to invaders' : ''}${marks.map((m) => `, ${m.says}`).join('')}${locked ? `, needs ${realmTitle(r.realmReq)}` : ''}`}
                 onClick={() => onOpen({ kind: 'place', region: r.id })}
               >
                 <span className="wm-emblem" aria-hidden="true">
@@ -215,6 +225,15 @@ export function WorldMap({
                   {locked && <span className="wm-lock">🔒</span>}
                   {besieged && <span className="wm-war">⚔️</span>}
                   {fallen && <span className="wm-war">🔥</span>}
+                  {marks.length > 0 && (
+                    <span className="wm-marks">
+                      {marks.map((m) => (
+                        <span key={m.icon} title={m.says[0].toUpperCase() + m.says.slice(1)}>
+                          {m.icon}
+                        </span>
+                      ))}
+                    </span>
+                  )}
                 </span>
                 <span className="wm-label">
                   <span className="wm-name">{town ? town.name : LOOK[r.id].land}</span>

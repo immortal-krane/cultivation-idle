@@ -175,6 +175,11 @@ function DaoCard({ id }: { id: DaoId }) {
         ariaLabel={`${dao.name} comprehension`}
       />
       {eta !== null && eta > 1 && <div className="jade text-sm">Bottleneck in about {duration(eta)}, contemplating.</div>}
+      {bottleneck && (d.banked ?? 0) > 0 && (
+        <div className="jade text-sm">
+          {d.banked >= 100 ? 'A whole level' : `${d.banked.toFixed(1)}%`} of the next level learned and waiting: it is paid in when you break through.
+        </div>
+      )}
       <div className="muted text-sm">{dao.description}</div>
       {realmBlock && <div className="warning-text text-sm">{realmBlock}</div>}
       <div className="text-sm detail-2">

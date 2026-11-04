@@ -209,9 +209,15 @@ export function addRefinePressure(g: GameContext, qi: number): number {
   r.pressure += used;
   if (r.pressure >= cost) {
     s.gates.refined = { ...(s.gates.refined ?? {}), [r.point]: refinedRank(s, r.point) + 1 };
-    s.gates.refining = null;
     addStat(s, 'acupointsRefined');
-    g.log(`${ACUPOINTS[r.point].name} is refined to rank ${refinedRank(s, r.point)}.`, 'success');
+    // It goes straight on to the next rank, as far as your realm allows (O_foR_LiL_olD: refining
+    // stopped at every rank, and had to be started again each time).
+    const next = refineBlocker(s, r.point);
+    s.gates.refining = next ? null : { point: r.point, pressure: 0 };
+    g.log(
+      `${ACUPOINTS[r.point].name} is refined to rank ${refinedRank(s, r.point)}.${next ? '' : ' The refining goes on to the next.'}`,
+      'success',
+    );
     g.invalidate();
   }
   return used;

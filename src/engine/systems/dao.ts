@@ -161,11 +161,15 @@ export function gainInsight(g: GameContext, id: DaoId, amount: number): void {
     else gainInsightSpilling(g, null, amount);
     return;
   }
-  if (!d || d.percent >= DAO_PERCENT_MAX || !daoOpen(s.player.realm, id)) return;
-
-  const bar = daoInsightBar(id, d.level);
+  if (!d || !daoOpen(s.player.realm, id)) return;
   // Dao Memory (systems/memory.ts) hurries a Dao back to the level a past life reached.
   const gained = amount * (1 + g.mods().insightPct / 100) * daoCatchUp(s, id);
+  if (d.percent >= DAO_PERCENT_MAX) {
+    bankInsight(s, id, gained);
+    return;
+  }
+
+  const bar = daoInsightBar(id, d.level);
   const before = d.percent;
   d.percent = Math.min(DAO_PERCENT_MAX, d.percent + (gained / bar) * DAO_PERCENT_MAX);
   addStat(s, 'insightGained', gained);
@@ -179,6 +183,18 @@ export function gainInsight(g: GameContext, id: DaoId, amount: number): void {
     g.log(`${DAOS[id].name}: ${Math.floor(d.percent / 10) * 10}% comprehended.`, 'success');
     g.invalidate();
   }
+}
+
+/**
+ * A Dao full at its bottleneck keeps what it goes on learning for its next level, up to the whole of
+ * that level (O_foR_LiL_olD: excess Dao experience should bank). It was lost, so a Dao waiting on a
+ * realm or a breakthrough learned nothing from all the fighting done meanwhile.
+ */
+function bankInsight(state: GameState, id: DaoId, gained: number): void {
+  const d = state.daos[id];
+  if (d.level + 1 >= MAX_DAO_LEVEL) return;
+  const bar = daoInsightBar(id, d.level + 1);
+  d.banked = Math.min(DAO_PERCENT_MAX, (d.banked ?? 0) + (gained / bar) * DAO_PERCENT_MAX);
 }
 
 export function grantEpiphany(g: GameContext, id: DaoId): void {
@@ -322,7 +338,9 @@ export function attemptDaoBreakthrough(g: GameContext, id: DaoId, catalystIds: s
 
   if (preview.guaranteed || nextFloat(s.rng) < preview.chance) {
     d.level++;
-    d.percent = 0;
+    // What it learned while full is paid into the new level.
+    d.percent = Math.min(DAO_PERCENT_MAX, d.banked ?? 0);
+    d.banked = 0;
     d.epiphany = false;
     g.log(`You break through! The ${DAOS[id].name} reaches ${DAO_LEVEL_NAMES[d.level]} (${d.level}).`, 'realm');
     addStat(s, 'daoBreakthroughs');

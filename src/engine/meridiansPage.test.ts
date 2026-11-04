@@ -37,6 +37,19 @@ describe('the Immortal Gates', () => {
 });
 
 describe('refining acupoints', () => {
+  it('goes straight on to the next rank, as far as your realm allows (O_foR_LiL_olD)', () => {
+    const g = game(17);
+    const point = 'tanzhong';
+    g.state.circulation.opened.push(point);
+    g.startRefine(point);
+    for (let r = 0; r < REFINE_MAX; r++) {
+      expect(g.state.gates.refining?.point, `rank ${r}`).toBe(point);
+      addRefinePressure(g, refineCost(g.state, point));
+    }
+    expect(refinedRank(g.state, point)).toBe(REFINE_MAX);
+    expect(g.state.gates.refining).toBeNull();
+  });
+
   it('a rank at a time with the later realms, never failing, each rank the point’s bonus again', () => {
     const g = game(4);
     const point = 'tanzhong';

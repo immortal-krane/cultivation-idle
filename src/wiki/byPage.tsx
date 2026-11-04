@@ -245,7 +245,7 @@ export function CultivationGuide() {
         <p>
           From Spirit Severing an open acupoint can be refined, a rank at a time, up to five ranks as the later realms open
           them. Refining takes a share of each lap's qi, as an assault on a gate does, and never fails; each rank adds the
-          point's bonus again. Three more routes come in the later realms, a little richer than the Macrocosmic Orbit and
+          point's bonus again, and the refining goes straight on to the next rank as far as your realm allows. Three more routes come in the later realms, a little richer than the Macrocosmic Orbit and
           steadier and purer. While meditating, tapping the figure guides qi, as the Guide Qi button and Space do.
         </p>
       </PageSection>
@@ -258,7 +258,8 @@ export function CultivationGuide() {
           with its weapon, plying its craft, meditating where its element lives, or the deeds it is made of. A bottleneck stands
           at the end of every level, and some need a catalyst to break: Dao Enlightenment Tea, Ancient Stele Rubbings, a Dao
           Seed for its own Dao, or Dao Fruit (Lesser, Greater and Heavenly), which works on any Dao and is found in secret
-          realms, world bosses&rsquo; shares and at auction. Line up to {DAO_QUEUE_MAX} Daos to contemplate in turn: when one
+          realms, world bosses&rsquo; shares and at auction. A Dao full at its bottleneck keeps what it goes on learning, up to
+          a whole level, and it is paid into the next level when you break through. Line up to {DAO_QUEUE_MAX} Daos to contemplate in turn: when one
           fills or clouds, the next that can still take insight begins.
         </p>
         {DAO_CATEGORIES.map((c) => (
