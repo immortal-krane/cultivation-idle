@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { TOWN_VIEW_SPOTS } from '../../data/townView';
 import { LANDMARKS, SECRETS } from '../../data/explore';
 import { ITEMS } from '../../data/items';
 import { daysText, mapLayerOf, REGION_MAP_BY_ID, regionDanger, roadSupplies } from '../../data/map';
@@ -8,7 +9,7 @@ import { SETTLEMENT_BY_REGION, TIERS, type VenueKind } from '../../data/settleme
 import { currentRegionId, isTravelling, regionName, roadDaysTo, teleportBlocker, teleportCost, teleportMinutes, travelBlocker, travelDaysLeft } from '../../engine/systems/map';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { tradeBlocker } from '../../engine/systems/place';
-import { regionArt } from '../art/gameArt';
+import { regionArt, townArt } from '../art/gameArt';
 import { SectEmblem } from '../art/SectEmblem';
 import { Bar, ConfirmButton, Modal } from '../components';
 import { useSettings } from '../../platform/settings';
@@ -128,6 +129,28 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
         <section className="panel col stack-3">
           {/* One row of equal tiles, icon over name, so every door fits on one line at any width:
               as wrapping buttons in the narrower card, the Teahouse fell onto a line of its own. */}
+          {townArt(town.tier) ? (
+            // The town as a painting of its kind, each venue lettered on its building (data/townView.ts).
+            <div className="town-view" role="tablist" aria-label={`Places in ${town.name}`}>
+              <img src={townArt(town.tier)} alt={`${town.name}, seen from above`} decoding="async" />
+              {town.venues.map((v) => {
+                const at = TOWN_VIEW_SPOTS[town.tier][v];
+                if (!at) return null;
+                return (
+                  <button
+                    key={v}
+                    role="tab"
+                    aria-selected={venue === v}
+                    className={`town-door ${venue === v ? 'active' : ''}`}
+                    style={{ left: `${at.x * 100}%`, top: `${at.y * 100}%` }}
+                    onClick={() => setVenue(v)}
+                  >
+                    <span aria-hidden="true">{VENUE[v].icon}</span> {VENUE[v].name}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
           <div
             className="tabs venue-tabs"
             role="tablist"
@@ -143,6 +166,7 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
               </button>
             ))}
           </div>
+          )}
           {/* The shelves, the menu and the tea list are written on parchment; the auction hall,
               which is lots on cards, stays on the lacquer. */}
           {/* Open to you, or shut and why: a town taken by invaders keeps its counters closed, and

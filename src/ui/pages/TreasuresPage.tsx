@@ -320,6 +320,29 @@ function VaultRow({ inst, card, attuned = false }: { inst: TreasureInstance; car
   );
 }
 
+/**
+ * What a treasure becomes at its next place up the Ranking (ElOP: tempering did not seem to raise
+ * its numbers). Devouring and tempering fill the bar; the numbers rise all at once, when it climbs.
+ */
+function NextPlace({ inst }: { inst: TreasureInstance }) {
+  const s = useGame().state;
+  const def = treasureDef(inst);
+  if (def.artificial || def.rank <= 1) return null;
+  const next = rankingOf(def).find((t) => t.rank === def.rank - 1);
+  if (!next) return null;
+  return (
+    <details className="text-sm">
+      <summary className="muted">
+        At its next place: {next.icon} {next.name}, rank {next.rank}
+      </summary>
+      <span className="faint text-xs">
+        Devouring and tempering fill its bar ({Math.round(inst.devourPoints * 10) / 10} of {DEVOURS_PER_RANK}); its numbers rise when it climbs, to these:
+      </span>
+      <ModifierList modifiers={treasureModifiers({ ...inst, defId: next.id }, s)} />
+    </details>
+  );
+}
+
 function TreasureCard({
   inst,
   isNew = false,
@@ -395,6 +418,7 @@ function TreasureCard({
         <>
           <ModifierList modifiers={treasureModifiers(inst, game.state)} />
           {attuned && <span className="jade text-sm">Attuned.</span>}
+          <NextPlace inst={inst} />
           {choosingFood ? (
             <div className="col stack-1">
               <span className="muted text-sm">

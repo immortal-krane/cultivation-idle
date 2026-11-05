@@ -1,4 +1,5 @@
 import { advance, Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
+import { ageText, lessonBlocker } from '../engine/systems/clan';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import * as THREE from 'three';
@@ -1125,6 +1126,24 @@ function ResidentCard({ who, onClose }: { who: Follower; onClose: () => void }) 
           Spend time together
         </button>
         {!can.ok && can.reason && <span className="text-xs">{can.reason}.</span>}
+      </>
+    );
+  } else if (who.kind === 'child') {
+    const c = s.clan.children.find((x) => x.uid === Number(id));
+    const lesson = c ? lessonBlocker(s, c.uid, Date.now()) : null;
+    body = c && (
+      <>
+        <strong>{c.name}</strong>
+        <span className="text-xs">
+          Your {c.gender === 'female' ? 'daughter' : 'son'}, {ageText(s, c)} · closeness {Math.round(c.closeness)}
+        </span>
+        <button type="button" className="small primary" onClick={() => did(() => game.spendTimeWithChild(c.uid))}>
+          Spend the afternoon together
+        </button>
+        <button type="button" className="small" disabled={!!lesson} title={lesson ?? undefined} onClick={() => did(() => game.teachChild(c.uid))}>
+          Teach them
+        </button>
+        {lesson && <span className="text-xs">{lesson}</span>}
       </>
     );
   } else if (who.kind === 'master') {

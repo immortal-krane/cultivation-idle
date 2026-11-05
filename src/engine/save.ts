@@ -199,6 +199,17 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  93: (raw) => {
+    // The early Dao levels may break through by themselves, off until chosen.
+    raw.daoAuto ??= 0;
+    // A trial of rank against an elder, once a day.
+    if (raw.sect) raw.sect.trialDay ??= -1;
+    // The clan a life founded, which the next is born into.
+    if (raw.legacy) raw.legacy.clanLine ??= null;
+    // Old sects that have submitted to yours.
+    if (raw.ownSect) raw.ownSect.submitted ??= [];
+    return raw;
+  },
   92: (raw) => {
     // Insight a full Dao learns is banked for its next level.
     for (const d of Object.values(raw.daos ?? {}) as { banked?: number }[]) d.banked ??= 0;

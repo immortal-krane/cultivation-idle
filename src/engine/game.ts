@@ -4,7 +4,7 @@ import { deleteLayout, moveFurniture, placeFurniture, resetRoom, saveLayout, set
 import { MONSTERS, PATHS, REGIONS, TECHNIQUES, TECHNIQUE_SLOTS } from '../data/combat';
 import { techniqueReached } from './systems/combat';
 import type { PaceId } from '../data/cycles';
-import { DAOS, type DaoId, DAO_QUEUE_MAX } from '../data/daos';
+import { DAOS, type DaoId, DAO_AUTO_THRESHOLDS, DAO_QUEUE_MAX } from '../data/daos';
 import { MANUALS } from '../data/manuals';
 import type { SeclusionFocus } from '../data/seclusion';
 import { SKILL_ACTIONS } from '../data/skills';
@@ -33,7 +33,7 @@ import { attemptAscent, chooseAscent, CORE_BODY } from './systems/ascent';
 import { buyTreasureLead, dropTreasureLead, setWanted } from './systems/treasureLeads';
 import { attemptRefining, startRefining, tickRefining } from './systems/dantianRefining';
 import { defendTown, tickInvasion } from './systems/invasion';
-import { disbandSect, expandSectGrounds, holdBanquet, setSectGate, takeTerms, type PeaceTerm } from './systems/ownSect';
+import { buyFromOwnShelf, disbandSect, expandSectGrounds, holdBanquet, setSectGate, takeTerms, type PeaceTerm } from './systems/ownSect';
 import { holdSectTournament, type SectTournamentReport } from './systems/sectTournament';
 import { promoteDisciple } from './systems/lineage';
 import { pickBonusFriend } from './systems/friendship';
@@ -152,6 +152,7 @@ import {
   claimMission,
   joinSect,
   leaveSect,
+  rankTrial,
   promote,
   rerollMissions,
   runTournament,
@@ -672,6 +673,12 @@ export class Game implements GameContext {
     this.commit();
   }
 
+  /** Let the early Dao levels break through by themselves at this chance or better; 0 turns it off. */
+  setDaoAuto(threshold: number): void {
+    this.state.daoAuto = DAO_AUTO_THRESHOLDS.includes(threshold) ? threshold : 0;
+    this.commit();
+  }
+
   startSkill(actionId: string): void {
     const def = SKILL_ACTIONS[actionId];
     if (!def) return;
@@ -780,6 +787,15 @@ export class Game implements GameContext {
     return outcome;
   }
 
+  /** The breakthrough, with its tribulation faced by hand on the Cultivation page (ui/HandStorm.tsx). */
+  faceTribulationByHand(pillIds: string[]): BreakthroughOutcome | null {
+    const outcome = attemptBreakthrough(this, pillIds, 'hand');
+    if (outcome?.tribulation) this.tribulationReport = outcome.tribulation;
+    this.commit();
+    this.save();
+    return outcome;
+  }
+
   /** The next bolt of the storm overhead lands: a graze if you stepped out from under its mark. */
   stormBolt(graze: boolean, at: { x: number; z: number } | null = null): StormStrike | null {
     const strike = stormBolt(this, graze, at);
@@ -835,6 +851,21 @@ export class Game implements GameContext {
     promote(this);
     this.commit();
     this.save();
+  }
+
+  /** Buy from your own sect's shelves (systems/ownSect.ts). */
+  buyFromOwnShelf(itemId: string, times = 1): boolean {
+    const ok = buyFromOwnShelf(this, itemId, times);
+    this.commit();
+    return ok;
+  }
+
+  /** Stand a trial of rank against one of your sect's elders (systems/sect.ts). */
+  standRankTrial(): { won: boolean; text: string } | null {
+    const r = rankTrial(this);
+    this.commit();
+    this.save();
+    return r;
   }
 
   claimMission(uid: number): void {

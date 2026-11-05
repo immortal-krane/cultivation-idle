@@ -34,13 +34,13 @@ import {
 import { actionsForSkill, SKILLS } from '../../data/skills';
 import { DAY_REAL_SEC, DAYS_PER_MONTH } from '../../data/time';
 import type { Modifier, SkillId } from '../../data/types';
-import { randInt, weightedPick } from '../rng';
+import { chance, randInt, weightedPick } from '../rng';
 import { addStat, type GameContext, type GameState, type MissionState, type MissionType, earnStones } from '../state';
 import { addItem, itemCount, removeItem } from './inventory';
 import { addKarma } from './karma';
 import { changeRelation, duelRival, rivalsNearPlayer } from './rivals';
 import { anElderOf, duelElder } from './elders';
-import { ELDER_BY_ID } from '../../data/sectElders';
+import { ELDER_BY_ID, eldersOf, type ElderDef } from '../../data/sectElders';
 import { weekIndex } from '../../data/sectWar';
 import { canPerform, skillLevel } from './skills';
 import { localDateKey } from './time';
@@ -124,6 +124,61 @@ export function promotionRequirements(state: GameState): { label: string; met: b
   return reqs;
 }
 
+// ── Rising by strength (O_foR_LiL_olD) ─────────────────────
+//
+// A cultivator strong enough for the next rank used to grind its contribution all the same. Now,
+// with the realm the rank asks and half its contribution, they may stand a trial: a duel against one
+// of the sect's elders, or its head for the high ranks. Win and the rank is theirs; lose and they try
+// again tomorrow. Contribution still carries everyone else, and the rest of the way for them too.
+
+/** The share of a rank's contribution a trial of rank asks. */
+export const RANK_TRIAL_SHARE = 0.5;
+/** From this rank up (Grand Elder) the sect's head stands the trial, not an elder. */
+export const RANK_TRIAL_HEAD_FROM = 5;
+
+const dayOf = (state: GameState) => Math.floor(state.time.worldSec / DAY_REAL_SEC);
+
+/** Why a trial of rank cannot be stood now, or null. */
+export function rankTrialBlocker(state: GameState): string | null {
+  const next = SECT_RANKS[state.sect.rank + 1];
+  if (!state.sect.id || !next) return 'There is no rank above yours.';
+  if (state.player.realm < next.realm) return `The rank asks for ${realmTitle(next.realm)}.`;
+  if (state.sect.totalContribution >= next.contribution) return 'Your contribution already earns it: ask for it.';
+  const need = Math.ceil(next.contribution * RANK_TRIAL_SHARE);
+  if (state.sect.totalContribution < need) return `A trial asks for half the rank's contribution: ${need.toLocaleString()}.`;
+  if (state.sect.trialDay === dayOf(state)) return 'You stood a trial today. Tomorrow.';
+  return null;
+}
+
+/** Who stands the trial for the next rank: an elder, or the head from Grand Elder up. */
+export function rankTrialJudge(state: GameState): ElderDef | null {
+  const sectId = state.sect.id;
+  if (!sectId) return null;
+  const people = eldersOf(sectId);
+  if (state.sect.rank + 1 >= RANK_TRIAL_HEAD_FROM) return people.find((e) => e.role === 'head') ?? null;
+  return people.find((e) => e.role === 'elder') ?? null;
+}
+
+/** Stand a trial of rank: beat the judge and rise a rank, whatever contribution is still owed. */
+export function rankTrial(g: GameContext): { won: boolean; text: string } | null {
+  const s = g.state;
+  const judge = rankTrialJudge(s);
+  if (rankTrialBlocker(s) || !judge) return null;
+  s.sect.trialDay = dayOf(s);
+  const result = duelElder(g, judge.id);
+  const title = judge.role === 'head' ? judge.name : `Elder ${judge.name}`;
+  if (!result.won) {
+    g.log(`⚔️ ${title} turns you back. The rank waits for another day.`, 'warning');
+    g.invalidate();
+    return { won: false, text: `${title} turns you back, on ${Math.round(result.rivalHpPct * 100)}% of their vitality. Try again tomorrow.` };
+  }
+  s.sect.rank++;
+  addStat(s, 'rankTrials');
+  g.log(`⚔️ You best ${title} before the hall, and are raised to ${SECT_RANKS[s.sect.rank].name} of the ${currentSect(s)!.name}.`, 'realm');
+  g.invalidate();
+  return { won: true, text: `You best ${title}, and the sect raises you to ${SECT_RANKS[s.sect.rank].name}.` };
+}
+
 export function promote(g: GameContext): boolean {
   const s = g.state;
   const reqs = promotionRequirements(s);
@@ -160,8 +215,65 @@ export function tickSect(g: GameContext): void {
     s.sect.stipendMonth = month;
     g.log(`The sect pays your stipend: ${stones.toLocaleString()} spirit stones.`, 'loot');
   }
+  // A perilous mission not done in time is failed.
+  for (const m of s.sect.missions) {
+    if (m.perilous && m.deadline && s.lastUpdate > m.deadline && !missionProgress(s, m).done) failPerilous(g, m, 'Its time ran out.');
+  }
   // A place left empty by an abandoned mission is posted again once its hour is up.
   if (s.sect.missions.length < MISSION_SLOTS && s.lastUpdate >= s.sect.nextPostAt) fillMissions(g);
+}
+
+// ── Perilous missions (O_foR_LiL_olD) ─────────────────────
+//
+// Now and then the board posts a mission that pays several times over and punishes failure: a hunt
+// of beasts a realm above yours, or a dungeon past your own, to be done within a day. Abandoned or
+// left too long, it costs contribution and leaves you hurt.
+
+/** The share of missions posted perilous, from Outer Disciple up. */
+export const PERIL_CHANCE = 0.15;
+export const PERIL_REWARD_MULT = 3;
+export const PERIL_HOURS = 24;
+/** What failing one costs: this share of its contribution, and an injury. */
+export const PERIL_FAIL_SHARE = 0.5;
+export const PERIL_INJURY_SEC = 1800;
+
+function failPerilous(g: GameContext, m: MissionState, why: string): void {
+  const s = g.state;
+  const lost = Math.min(s.sect.contribution, Math.round(m.contribution * PERIL_FAIL_SHARE));
+  s.sect.contribution -= lost;
+  s.buffs = s.buffs.filter((b) => b.id !== 'perilFailed');
+  s.buffs.push({ id: 'perilFailed', name: 'Wounded on a perilous mission', kind: 'injury', modifiers: [{ key: 'cultivationPct', value: -20 }, { key: 'maxHpPct', value: -15 }], remainingSec: PERIL_INJURY_SEC });
+  s.sect.missions = s.sect.missions.filter((x) => x.uid !== m.uid);
+  if (!s.sect.nextPostAt) s.sect.nextPostAt = s.lastUpdate + MISSION_REPOST_MS;
+  g.log(`☠️ The perilous mission is failed. ${why} You lose ${lost.toLocaleString()} contribution and come back hurt.`, 'danger');
+  g.invalidate();
+}
+
+/** A perilous mission: one a step past you, and worth several times as much. */
+function tryPerilous(g: GameContext): Omit<MissionState, 'uid'> | null {
+  const s = g.state;
+  const realm = s.player.realm;
+  const deadline = s.lastUpdate + PERIL_HOURS * 3600 * 1000;
+  const dungeons = DUNGEONS.filter((d) => {
+    const boss = MONSTERS[d.monsters[d.monsters.length - 1]].realm;
+    return boss > realm && boss <= realm + 1;
+  });
+  if (dungeons.length && chance(s.rng, 0.4)) {
+    const d = dungeons[randInt(s.rng, 0, dungeons.length - 1)];
+    const stat = `dungeon_${d.id}`;
+    return { type: 'dungeon', target: d.id, qty: 1, stat, base: s.stats[stat] ?? 0, contribution: 150 * (1 + realm) * PERIL_REWARD_MULT, stones: d.entryStones * 2 * PERIL_REWARD_MULT, perilous: true, deadline };
+  }
+  const pool = REGIONS.flatMap((r) => r.monsters)
+    .map((id) => MONSTERS[id])
+    .filter((m) => !m.boss && m.realm === realm + 1);
+  if (!pool.length) return null;
+  const m = pool[randInt(s.rng, 0, pool.length - 1)];
+  const qty = randInt(s.rng, 10, 20);
+  const stat = `kill_${m.id}`;
+  return {
+    type: 'hunt', target: m.id, qty, stat, base: s.stats[stat] ?? 0,
+    contribution: (20 * (1 + realm) + qty) * PERIL_REWARD_MULT, stones: Math.round(10 * Math.pow(4, realm)) * PERIL_REWARD_MULT, perilous: true, deadline,
+  };
 }
 
 // ── Missions ─────────────────────────────────────────────
@@ -226,6 +338,11 @@ function tryGenerate(g: GameContext, type: MissionType): Omit<MissionState, 'uid
 
 export function generateMission(g: GameContext): MissionState {
   const s = g.state;
+  // One perilous mission on the board at a time.
+  if (s.sect.rank >= 1 && !s.sect.missions.some((m) => m.perilous) && chance(s.rng, PERIL_CHANCE)) {
+    const m = tryPerilous(g);
+    if (m) return { ...m, uid: s.sect.nextMissionUid++ };
+  }
   for (let attempt = 0; attempt < 10; attempt++) {
     const type = weightedPick(s.rng, MISSION_WEIGHTS, ([, w]) => w)[0];
     const m = tryGenerate(g, type);
@@ -280,6 +397,11 @@ export function claimMission(g: GameContext, uid: number): boolean {
 export function abandonMission(g: GameContext, uid: number): void {
   const s = g.state;
   if (!s.sect.id || !s.sect.missions.some((x) => x.uid === uid)) return;
+  const m = s.sect.missions.find((x) => x.uid === uid)!;
+  if (m.perilous) {
+    failPerilous(g, m, 'You gave it up.');
+    return;
+  }
   s.sect.missions = s.sect.missions.filter((x) => x.uid !== uid);
   // Abandoning another while one is waiting does not push the first one back.
   if (!s.sect.nextPostAt) s.sect.nextPostAt = s.lastUpdate + MISSION_REPOST_MS;

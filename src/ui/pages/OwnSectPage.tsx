@@ -29,7 +29,7 @@ import {
 import { ROOT_GRADES } from '../../data/roots';
 import { ERRANDS, type ErrandKind } from '../../data/sectLife';
 import { ALLY_AT, ALLY_LAPSE, regardLabel, STRIKE_DAYS, WINS_FOR_PEACE } from '../../data/diplomacy';
-import { MORTAL_SECTS, type Alignment } from '../../data/sects';
+import { MORTAL_SECTS, SECT_BY_ID, type Alignment } from '../../data/sects';
 import { allianceBlocker, allyHelp, giftBlocker, giftPrice, peaceBlocker, peacePrice, peaceTribute, regardBase, relationOf, strikeBlocker, strikeOdds, warBlocker } from '../../engine/systems/diplomacy';
 import { DAY_REAL_SEC } from '../../data/time';
 import { errandChoices, requestView, traitOf } from '../../engine/systems/sectLife';
@@ -52,8 +52,11 @@ import {
   termsBlocker,
   TERMS_DISCIPLES,
   veinOfferedBy,
+  ownShelfBlocker,
+  ownShelves,
   type PeaceTerm,
 } from '../../engine/systems/ownSect';
+import { HALL_BY_ID } from '../../data/ownSect';
 import { REALMS, realmTitle } from '../../data/realms';
 import { PageGlyph } from '../art/Art';
 import { ConfirmButton, ModifierList, PageHeader } from '../components';
@@ -321,6 +324,7 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
         <>
           <Grounds />
           <Halls />
+          <OwnShelves />
           <section className="panel col mt-4">
             <span className="faint text-xs">
               Disbanding loses the halls, the grounds and every disciple, and a season ({DISBAND_WAIT_DAYS} days) must pass before you can found
@@ -351,6 +355,48 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
  * The grounds (Zacksterkills: expand the sect as the abode expands): how far the mountain has been
  * taken, what the next expansion opens, and what the sect's work yields at its band.
  */
+/**
+ * Your sect's own shelves (systems/ownSect.ts, ownShelves): the Treasure Vault stocks the common
+ * treasury, the Scripture Pavilion your path's scrolls and the libraries of sects that submitted.
+ */
+function OwnShelves() {
+  const game = useGame();
+  const s = game.state;
+  const [said, setSaid] = useState<string | null>(null);
+  const shelves = ownShelves(s);
+  return (
+    <details className="panel col mt-4">
+      <summary className="section-title">The sect’s shelves</summary>
+      <span className="muted text-sm">
+        Your Treasure Vault stocks what the old sects’ treasuries hold, and your Scripture Pavilion the scrolls of your sect’s path and of every sect
+        that has submitted to yours, more as each hall rises. Bought with spirit stones.
+      </span>
+      {(['treasureVault', 'scripturePavilion'] as const).map((hall) => (
+        <div key={hall} className="col stack-1">
+          <strong className="text-sm">{HALL_BY_ID[hall].name}</strong>
+          {shelves
+            .filter((e) => e.hall === hall)
+            .map((e) => {
+              const blocked = ownShelfBlocker(s, e.itemId);
+              return (
+                <div key={e.itemId} className="spread wrap item-row text-sm">
+                  <span>
+                    {ITEMS[e.itemId]?.icon} {ITEMS[e.itemId]?.name}
+                    {e.from && <span className="faint text-xs"> · from the {SECT_BY_ID[e.from]?.name}</span>}
+                  </span>
+                  <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.buyFromOwnShelf(e.itemId) && setSaid(`${ITEMS[e.itemId].name} is yours.`)}>
+                    💠 {fmt(e.price)}
+                  </button>
+                </div>
+              );
+            })}
+        </div>
+      ))}
+      {said && <span role="status" className="text-sm">{said}</span>}
+    </details>
+  );
+}
+
 function Grounds() {
   const game = useGame();
   const s = game.state;
@@ -749,6 +795,7 @@ function SixSects() {
                         ['tribute', `Their tribute (${fmt(peaceTribute(s))} stones)`],
                         ['disciples', `${TERMS_DISCIPLES} of their disciples`],
                         ['vein', veinOfferedBy(s, sect.id) ? `${veinOfferedBy(s, sect.id)!.name}` : 'A spirit vein'],
+                        ['submit', 'Their submission: their founder’s trial and library'],
                       ] as [PeaceTerm, string][]
                     ).map(([term, label]) => {
                       const blocked = termsBlocker(s, sect.id, term);

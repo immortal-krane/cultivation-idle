@@ -19,7 +19,7 @@ import { sourcePageOf } from '../../engine/systems/skills';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { useGo } from '../go';
 import { Num } from '../Num';
-import { availableScriptures, currentSect, joinRequirements, knowsScripture, leavesWithBlessing, missionProgress, monthIndex, promotionRequirements, sectModifierSource, stipendAmount, tournamentsOpen, treasuryEntries } from '../../engine/systems/sect';
+import { availableScriptures, currentSect, joinRequirements, knowsScripture, leavesWithBlessing, PERIL_FAIL_SHARE, PERIL_REWARD_MULT, rankTrialBlocker, rankTrialJudge, RANK_TRIAL_SHARE, missionProgress, monthIndex, promotionRequirements, sectModifierSource, stipendAmount, tournamentsOpen, treasuryEntries } from '../../engine/systems/sect';
 import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
@@ -134,6 +134,42 @@ function SectCards({ sects }: { sects: SectDef[] }) {
   );
 }
 
+/**
+ * A trial of rank (systems/sect.ts): for a cultivator with the realm the next rank asks and half its
+ * contribution, a duel with one of the sect's elders, or its head from Grand Elder up.
+ */
+function RankTrial() {
+  const game = useGame();
+  const s = game.state;
+  const [said, setSaid] = useState<string | null>(null);
+  const blocked = rankTrialBlocker(s);
+  const judge = rankTrialJudge(s);
+  const next = SECT_RANKS[s.sect.rank + 1];
+  // Shown only where it could matter: the realm is there and the contribution is not yet.
+  if (!judge || !next || s.player.realm < next.realm || s.sect.totalContribution >= next.contribution) return null;
+  const title = judge.role === 'head' ? judge.name : `Elder ${judge.name}`;
+  return (
+    <div className="col stack-1" style={{ borderTop: '1px solid var(--border)', paddingTop: 8 }}>
+      <span className="muted text-sm">
+        Or rise by strength: with {Math.round(RANK_TRIAL_SHARE * 100)}% of the contribution, best {title} in a duel before the hall. Once a day; losing
+        costs nothing but the day.
+      </span>
+      <ConfirmButton
+        className="small"
+        disabled={!!blocked}
+        title={blocked ?? undefined}
+        question={`Challenge ${title} for the rank of ${next.name}?`}
+        confirm="Stand the trial"
+        onConfirm={() => setSaid(game.standRankTrial()?.text ?? null)}
+      >
+        Stand a trial of rank
+      </ConfirmButton>
+      {blocked && <span className="faint text-xs">{blocked}</span>}
+      {said && <span role="status" className="text-sm">{said}</span>}
+    </div>
+  );
+}
+
 function missionLabel(m: MissionState): string {
   switch (m.type) {
     case 'hunt':
@@ -204,11 +240,18 @@ function MemberView({ sect }: { sect: SectDef }) {
               const prog = missionProgress(s, m);
               return (
                 <div key={m.uid} className={`card ${prog.done ? 'active' : ''}`}>
-                  <div className="spread">
+                  <div className="spread wrap">
                     <strong>
                       {MISSION_ICON[m.type]} {missionLabel(m)}
                     </strong>
+                    {m.perilous && <span className="tag danger-text">☠️ Perilous</span>}
                   </div>
+                  {m.perilous && m.deadline && (
+                    <span className="warning-text text-xs">
+                      {PERIL_REWARD_MULT} times the reward. Done within {duration(Math.max(0, (m.deadline - s.lastUpdate) / 1000))}, or failed: you lose
+                      half its contribution and come back hurt. Giving it up fails it too.
+                    </span>
+                  )}
                   <Bar value={prog.value} max={m.qty} label={`${fmt(prog.value)} / ${fmt(m.qty)}`} />
                   <div className="spread wrap">
                     <span className="faint text-xs">
@@ -220,9 +263,20 @@ function MemberView({ sect }: { sect: SectDef }) {
                       <button className="small primary" disabled={!prog.done} onClick={() => game.claimMission(m.uid)}>
                         Claim
                       </button>
-                      <button className="small" onClick={() => game.abandonMission(m.uid)} title="Give it up. A new mission is posted in its place an hour later.">
-                        Abandon
-                      </button>
+                      {m.perilous ? (
+                        <ConfirmButton
+                          className="small"
+                          question={`Give up the perilous mission? You lose ${Math.round(m.contribution * PERIL_FAIL_SHARE).toLocaleString()} contribution and come back hurt.`}
+                          confirm="Give it up"
+                          onConfirm={() => game.abandonMission(m.uid)}
+                        >
+                          Abandon
+                        </ConfirmButton>
+                      ) : (
+                        <button className="small" onClick={() => game.abandonMission(m.uid)} title="Give it up. A new mission is posted in its place an hour later.">
+                          Abandon
+                        </button>
+                      )}
                     </span>
                   </div>
                 </div>
@@ -277,6 +331,7 @@ function MemberView({ sect }: { sect: SectDef }) {
                 <button className="primary" disabled={!promo.every((r) => r.met)} onClick={() => game.promoteInSect()}>
                   Request promotion
                 </button>
+                <RankTrial />
               </>
             ) : (
               <span className="gold">You stand at the summit of the sect.</span>

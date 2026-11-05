@@ -1,4 +1,5 @@
 import { IMPRINTS_PER_SOUL_RANK } from '../../data/soul';
+import { clanTierIndex } from './clan';
 import { BURN_FLOOR_YEARS, LIFE_BURN_BY_ID, burnYears } from '../../data/lifespan';
 import {
   DEATH_AGE_MULT,
@@ -190,8 +191,15 @@ export function rebirthState(old: GameState): GameState | null {
       highestRealm: Math.max(old.legacy.highestRealm, ending.realm),
       // How far every skill and Dao got, for Muscle Memory and Dao Memory to bring the next life back to.
       remembered: rememberLife(old),
+      // A clan founded this life is the one the next is born into; one founded in none, the last.
+      clanLine: old.clan.founded && old.clan.seat ? { name: old.clan.name, seat: old.clan.seat, tier: clanTierIndex(old) } : (old.legacy.clanLine ?? null),
     },
   };
+  // Born into the clan: its name and seat stand, founded already. The children, towns and caravans
+  // were the last life's, and stay with it.
+  if (next.legacy.clanLine) {
+    next.clan = { ...next.clan, founded: true, name: next.legacy.clanLine.name, seat: next.legacy.clanLine.seat, foundedDay: -1 };
+  }
 
   // A title is earned by an achievement, and achievements outlive a life: so does the title worn.
   next.player.title = old.player.title;

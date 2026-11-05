@@ -1,4 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
+import { CLAN_LINE_MAX } from '../engine/systems/clan';
+import { DAO_AUTO_MAX_LEVEL } from '../data/daos';
+import { PERIL_FAIL_SHARE, PERIL_HOURS, PERIL_REWARD_MULT, RANK_TRIAL_SHARE } from '../engine/systems/sect';
 import { UPPER_ENTRANCE_RANK, UPPER_SECTS } from '../data/sects';
 import { GRUDGE_MAX, GRUDGE_STEP, SURGE_DAYS } from '../data/rivals';
 import { SENSE_WORKER_MARKS } from '../data/puppets';
@@ -232,7 +235,7 @@ export function CultivationGuide() {
         <h3>Tips</h3>
         <ul>
           <li>A gentle pace and guiding qi into resonance raise purity, which is what the graded breakthroughs read most.</li>
-          <li>The heavenly tribulation at the higher breakthroughs can be faced out in the world, dodging each bolt, or sat out the classic way.</li>
+          <li>The heavenly tribulation at the higher breakthroughs can be faced out in the world, dodging each bolt; by hand on the Cultivation page, stepping out from under each mark on a disc of ground; or sat out the classic way.</li>
         </ul>
       </PageSection>
 
@@ -259,7 +262,9 @@ export function CultivationGuide() {
           at the end of every level, and some need a catalyst to break: Dao Enlightenment Tea, Ancient Stele Rubbings, a Dao
           Seed for its own Dao, or Dao Fruit (Lesser, Greater and Heavenly), which works on any Dao and is found in secret
           realms, world bosses&rsquo; shares and at auction. A Dao full at its bottleneck keeps what it goes on learning, up to
-          a whole level, and it is paid into the next level when you break through. Line up to {DAO_QUEUE_MAX} Daos to contemplate in turn: when one
+          a whole level, and it is paid into the next level when you break through. The early levels, up to{' '}
+          {DAO_LEVEL_NAMES[DAO_AUTO_MAX_LEVEL]}, can be set to break through by themselves once their chance is good enough; Dao
+          Barriers and the later levels are always yours to break. Line up to {DAO_QUEUE_MAX} Daos to contemplate in turn: when one
           fills or clouds, the next that can still take insight begins.
         </p>
         {DAO_CATEGORIES.map((c) => (
@@ -948,6 +953,13 @@ export function WorldGuide() {
           {MISSION_REROLL_COST} contribution, fills every place now.
         </p>
         <p>
+          <strong>Rising by strength.</strong> With the realm the next rank asks and {Math.round(RANK_TRIAL_SHARE * 100)}% of its
+          contribution, you may stand a trial of rank: a duel with one of the sect&rsquo;s elders, or its head for the high ranks.
+          Win and the rank is yours; lose and try again tomorrow. Now and then the board posts a perilous mission, {PERIL_REWARD_MULT}{' '}
+          times the reward for beasts or a dungeon a realm past you, to be done within {PERIL_HOURS} hours: failed or given up, it
+          costs {Math.round(PERIL_FAIL_SHARE * 100)}% of its contribution and leaves you hurt.
+        </p>
+        <p>
           <strong>Past Nascent Soul.</strong> The ladder goes on above Grand Elder: Supreme Elder, Sect Protector and Sect
           Ancestor, each asking for a later realm and more contribution, and each with a larger bonus and stipend.
         </p>
@@ -1060,7 +1072,11 @@ export function WorldGuide() {
           Raiders give a day’s warning, and you can meet them at the gate yourself, walking up your own mountain, or leave it to
           the gate. The old sects come to regard you well or badly: send gifts and envoys, ally with two at most (allies come
           to your aid when you are raided), or go to war and win it in strikes until they sue for peace. Then you name the
-          terms: their tribute in stones, two of their disciples (grudging at first), or one of the spirit veins they hold.
+          terms: their tribute in stones, two of their disciples (grudging at first), one of the spirit veins they hold, or
+          their submission, which opens their founder&rsquo;s inheritance trial to you and adds their library to your shelves. Your
+          Treasure Vault and Scripture Pavilion stock what the old sects&rsquo; treasuries hold and your path&rsquo;s scrolls, more as
+          each rises, for spirit stones. Once you have come up to the Upper Lands, some raids come down from its sects: harder, and
+          richer when turned back.
           A loyal disciple (loyalty 80) can be taken as your own personal disciple, and a newcomer sent home in their first
           week costs nobody loyalty. Loyalty rises a little each day while your sect&rsquo;s name stands, and a banquet buys
           more for everyone at home, once in ten days. A sect can be disbanded from the Halls tab: the halls, grounds and
@@ -1185,6 +1201,11 @@ export function WorldGuide() {
           stormed: two guards and a commander, with your grown children fighting beside you. A town held pays tribute every day and adds a
           caravan; once a month its old sect may come for it, and children set to guard it make it hold. Prestige, from your
           children&rsquo;s realms, your towns and your caravans, gives the clan&rsquo;s head a bonus.
+        </p>
+        <p>
+          A clan outlives the life that founded it. The next life is born into it, its name and seat standing and founded already, though
+          the children, towns and caravans stay with the old life. The greater the clan grew, the stronger the blood it leaves: a step of
+          luck and of cultivation for each tier it reached, up to {CLAN_LINE_MAX}. Its seat is marked on the map.
         </p>
       </PageSection>
     </>

@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 93;
+export const SAVE_VERSION = 94;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -115,6 +115,11 @@ export interface LegacyState {
    * Dao Memory (data/legacy.ts) speed the next life back up to here, and no further.
    */
   remembered: { skills: Partial<Record<SkillId, number>>; daos: Partial<Record<DaoId, number>> };
+  /**
+   * The clan a past life founded, which the next life is born into (systems/clan.ts, CLAN_LINE_*):
+   * its name, its seat, and the tier it had reached. Null until a life has founded one.
+   */
+  clanLine: { name: string; seat: string; tier: number } | null;
 }
 
 export interface CodexState {
@@ -270,6 +275,9 @@ export interface MissionState {
   base: number;
   contribution: number;
   stones: number;
+  /** A perilous mission (systems/sect.ts, PERIL_*): richer, and failed if not done by `deadline` (epoch ms). */
+  perilous?: boolean;
+  deadline?: number;
 }
 
 export interface SectState {
@@ -298,6 +306,8 @@ export interface SectState {
    * building, so the floor travels with you and the shelves do not.
    */
   pavilionFloor: number;
+  /** The day you last stood a trial of rank against an elder (systems/sect.ts, rankTrial). -1: never. */
+  trialDay: number;
 }
 
 export interface RivalState {
@@ -812,6 +822,8 @@ export interface OwnSectState {
   request: SectRequest | null;
   /** How each of the six old sects stands with yours (systems/diplomacy.ts), by sect id. Filled as needed. */
   relations: Record<string, SectRelation>;
+  /** Old sects that have submitted to yours as the price of peace (systems/ownSect.ts, takeTerms): their founder's trial and library are open to you. */
+  submitted: string[];
   log: { at: number; text: string }[];
 }
 
@@ -1091,6 +1103,8 @@ export interface StormState {
   treasuresUsed: number[];
   raised: number | null;
   bolts: { index: number; damage: number; talisman: boolean; healed: number; hpAfter: number; graze: boolean; companion: boolean; inArray?: boolean; treasure?: string | null }[];
+  /** Faced by hand on the Cultivation page (ui/HandStorm.tsx), not out in the walk. */
+  byHand?: boolean;
 }
 
 export interface WalkState {
@@ -1243,6 +1257,8 @@ export interface GameState {
   /** The Dao to move on to when the one being contemplated fills or clouds (Dao page); null: back to meditation. */
   /** The Daos to contemplate in turn when the one you are on fills or clouds, first first (DAO_QUEUE_MAX). */
   daoQueue: DaoId[];
+  /** Break the early Dao levels through by themselves at this chance or better (data/daos.ts, DAO_AUTO_MAX_LEVEL); 0: off. */
+  daoAuto: number;
   /** Work to do in turn on the professions' pages, first first (systems/skills.ts, CRAFT_QUEUE_MAX). */
   craftQueue: CraftJob[];
   /** Named sets of gear and belt to change into at once (systems/presets.ts). */
@@ -1539,11 +1555,12 @@ export function createInitialState(seed: number, now: number): GameState {
     uniqueDao: { id: null, level: 0, percent: 0, epiphany: false, confusionSec: 0 },
     daos: Object.fromEntries(ALL_DAO_ORDER.map((id) => [id, newDao()])) as Record<DaoId, DaoProgress>,
     daoQueue: [],
+    daoAuto: 0,
     craftQueue: [],
     gearSets: [],
     goals: [],
     opportunities: { inbox: [], nextUid: 1, record: {}, pending: [] },
-    sect: { id: null, rank: 0, contribution: 0, totalContribution: 0, left: [], missions: [], nextMissionUid: 1, nextPostAt: 0, stipendMonth: 0, tournamentDate: '', innerWeek: -1, elderMonth: -1, pavilionFloor: 1 },
+    sect: { id: null, rank: 0, contribution: 0, totalContribution: 0, left: [], missions: [], nextMissionUid: 1, nextPostAt: 0, stipendMonth: 0, tournamentDate: '', innerWeek: -1, elderMonth: -1, pavilionFloor: 1, trialDay: -1 },
     rivals: Object.fromEntries(RIVALS.map((r) => [r.id, { relation: 0, wins: 0, losses: 0, setback: 0, lastDuelDay: -1, purse: -1, purseDay: 0, brokenUntilDay: -1, chase: 0, chaseAt: -1, surgeUntilDay: -1, grudge: 0 }])),
     secretRealms: { entered: {}, run: null, bestFloor: {}, clears: {} },
     worldBoss: { bossId: null, hp: 0, maxHp: 0, spawnedAt: 0, lastWorldTick: 0, playerDamage: 0, attemptsDate: '', attempts: 0, slainAt: null, claimed: true, kills: 0 },
@@ -1654,11 +1671,12 @@ export function createInitialState(seed: number, now: number): GameState {
       raid: null,
       request: null,
       relations: {},
+      submitted: [],
       log: [],
     },
     caches: { day: -1, dug: [] },
     exchange: { week: -1, bought: [] },
-    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {} } },
+    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {} }, clanLine: null },
     codex: { items: {}, techniques: {}, beasts: {} },
     companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [], ask: null, askDay: -1, outing: null, outingDoneDay: -1 },
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },

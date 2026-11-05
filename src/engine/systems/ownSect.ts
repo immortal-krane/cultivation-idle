@@ -1,4 +1,5 @@
 import { ITEMS } from '../../data/items';
+import { UPPER_OPENS } from '../../data/upperMap';
 import {
   DISCIPLE_GIVEN,
   DISCIPLE_SURNAMES,
@@ -48,7 +49,7 @@ import { anElderOf } from './elders';
 import { allyHelp, diplomacyDay, enemies, peaceTribute, raidingSect } from './diplomacy';
 import { VEINS, type VeinDef } from '../../data/veins';
 import { WAR_RAID_INTERVAL } from '../../data/diplomacy';
-import { SECT_BY_ID, type Alignment } from '../../data/sects';
+import { COMMON_TREASURY, SECT_BY_ID, UPPER_SECTS, type Alignment } from '../../data/sects';
 import type { Modifier, RootGrade } from '../../data/types';
 import { DAY_REAL_SEC } from '../../data/time';
 import { chance, nextFloat, randInt, weightedPick } from '../rng';
@@ -286,11 +287,73 @@ export function disbandSect(ctx: GameContext): boolean {
   return true;
 }
 
+// ── Your sect's own shelves (O_foR_LiL_olD) ─────────────────────────────
+// A sect of your own had a Treasure Vault and a Scripture Pavilion with nothing in them to buy. As
+// they rise they stock what the old sects' common treasury holds and the scrolls of your sect's path,
+// and a sect that has submitted to yours adds its library. Bought with spirit stones: a sect master
+// has no contribution to spend.
+
+/** Which old sect's library holds the scrolls of each path a sect of your own can follow. */
+export const PATH_LIBRARY: Record<string, string> = {
+  sword: 'azureCloud',
+  pill: 'hundredPills',
+  body: 'heavenlyThunder',
+  talisman: 'nineStar',
+  seclusion: 'nineStar',
+};
+/** What a piece costs on your own shelves: its selling price, this many times over. */
+export const OWN_SHELF_MARKUP = 4;
+
+export interface OwnShelfEntry {
+  itemId: string;
+  price: number;
+  /** Which hall stocks it, and the level it asks. */
+  hall: 'treasureVault' | 'scripturePavilion';
+  level: number;
+  /** A submitted sect whose library it comes from, if it does. */
+  from?: string;
+}
+
+const shelfPrice = (itemId: string) => Math.max(10, Math.round((ITEMS[itemId]?.sellPrice ?? 0) * OWN_SHELF_MARKUP));
+
+/** Everything your sect's halls could stock: the levels they ask, and the price. */
+export function ownShelves(state: GameState): OwnShelfEntry[] {
+  const out: OwnShelfEntry[] = COMMON_TREASURY.map((e) => ({ itemId: e.itemId, price: shelfPrice(e.itemId), hall: 'treasureVault' as const, level: e.rank + 1 }));
+  const libraries = [PATH_LIBRARY[state.ownSect.specialty], ...(state.ownSect.submitted ?? [])].filter((id, i, all): id is string => !!id && all.indexOf(id) === i);
+  for (const id of libraries) {
+    for (const e of SECT_BY_ID[id]?.library ?? []) {
+      if (out.some((o) => o.itemId === e.itemId)) continue;
+      out.push({ itemId: e.itemId, price: shelfPrice(e.itemId), hall: 'scripturePavilion', level: e.rank + 1, ...(id !== PATH_LIBRARY[state.ownSect.specialty] ? { from: id } : {}) });
+    }
+  }
+  return out;
+}
+
+/** Why this cannot be bought from your sect's shelves now, or null. */
+export function ownShelfBlocker(state: GameState, itemId: string, times = 1): string | null {
+  const e = ownShelves(state).find((x) => x.itemId === itemId);
+  if (!state.ownSect.founded || !e) return 'Not on your shelves.';
+  if (hallLevel(state, e.hall) < e.level) return `Your ${HALL_BY_ID[e.hall].name} stocks it from level ${e.level}.`;
+  if (state.spiritStones < e.price * times) return `Needs ${(e.price * times).toLocaleString()} spirit stones.`;
+  return null;
+}
+
+export function buyFromOwnShelf(ctx: GameContext, itemId: string, times = 1): boolean {
+  const s = ctx.state;
+  if (ownShelfBlocker(s, itemId, times)) return false;
+  const e = ownShelves(s).find((x) => x.itemId === itemId)!;
+  spendStones(s, e.price * times, 'Your sect');
+  addItem(s, itemId, times);
+  ctx.log(`Your sect's ${HALL_BY_ID[e.hall].name.toLowerCase()} gives you ${times > 1 ? `${times}× ` : ''}${ITEMS[itemId].name}.`, 'success');
+  ctx.invalidate();
+  return true;
+}
+
 // ── Peace terms (XjoeCZ: destroy a sect and absorb part of it) ──────────
 // The six old sects are too much of the world to destroy. Beaten in a war, one sues for peace and
 // you name the terms: its tribute, two of its disciples, or one of its spirit veins.
 
-export type PeaceTerm = 'tribute' | 'disciples' | 'vein';
+export type PeaceTerm = 'tribute' | 'disciples' | 'vein' | 'submit';
 /** How many of their disciples come over when that is the term. */
 export const TERMS_DISCIPLES = 2;
 
@@ -306,6 +369,7 @@ export function termsBlocker(state: GameState, sectId: string, term: PeaceTerm):
     if (room <= 0) return 'Your Disciple Hall has no room for them.';
   }
   if (term === 'vein' && !veinOfferedBy(state, sectId)) return 'They hold no vein to give.';
+  if (term === 'submit' && (state.ownSect.submitted ?? []).includes(sectId)) return 'They have submitted to you already.';
   return null;
 }
 
@@ -335,6 +399,11 @@ export function takeTerms(ctx: GameContext, sectId: string, term: PeaceTerm, now
       names.push(d.name);
     }
     text = `${names.join(' and ')} of the ${sect.name} come over to your sect as the price of peace. They are not glad of it yet.`;
+  } else if (term === 'submit') {
+    // O_foR_LiL_olD: make a beaten sect submit, and have what is theirs. Their founder's trial opens
+    // to you as to their own supreme elders, and their library joins your sect's shelves.
+    s.ownSect.submitted = [...(s.ownSect.submitted ?? []), sectId];
+    text = `The ${sect.name} submits to your sect. Its founder's trial and its library are open to you now.`;
   } else {
     const vein = veinOfferedBy(s, sectId)!;
     s.veins.held[vein.id] = 'you';
@@ -596,11 +665,17 @@ export function sectDefence(state: GameState): number {
   return gateStrength(hallLevel(state, 'guardianFormation'), guards) + allyHelp(state);
 }
 
+/** The share of raids on your gate sent down from the Upper Lands once you have come up, and how much harder they hit (and how much more they drop). */
+export const UPPER_RAID_SHARE = 0.3;
+export const UPPER_RAID_MULT = 1.35;
+
 /** A raid sets out: who sent it, how hard it will hit, and how many come. */
-function rollRaid(s: GameState): IncomingRaid {
+export function rollRaid(s: GameState): IncomingRaid {
   const sect = s.ownSect;
-  const attack = raidPower(sect.reputation) * (1 - RAID_SWING + nextFloat(s.rng) * RAID_SWING * 2);
-  const from = raidingSect(s, s.rng);
+  // From the Upper Lands too, once you have come up (O_foR_LiL_olD): fewer, and harder, and richer.
+  const upper = s.player.realm >= UPPER_OPENS && chance(s.rng, UPPER_RAID_SHARE);
+  const from = upper ? UPPER_SECTS[randInt(s.rng, 0, UPPER_SECTS.length - 1)] : raidingSect(s, s.rng);
+  const attack = raidPower(sect.reputation) * (1 - RAID_SWING + nextFloat(s.rng) * RAID_SWING * 2) * (upper ? UPPER_RAID_MULT : 1);
   return {
     from: from.name,
     leader: anElderOf(s.rng, from.id)?.id ?? null,

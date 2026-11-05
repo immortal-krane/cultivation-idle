@@ -32,6 +32,7 @@ import {
   townHolder,
   townOf,
   townTribute,
+  clanLineModifiers,
 } from '../../engine/systems/clan';
 import { PageGlyph } from '../art/Art';
 import { Bar, ModifierList, PageHeader } from '../components';
@@ -271,6 +272,19 @@ function Clan() {
           {s.clan.towns.length * PRESTIGE_PER_TOWN} · caravans {Math.min(CARAVAN_PRESTIGE_CAP, s.clan.caravansHome * PRESTIGE_PER_CARAVAN)} of{' '}
           {CARAVAN_PRESTIGE_CAP}
           {s.clan.caravansHome * PRESTIGE_PER_CARAVAN >= CARAVAN_PRESTIGE_CAP ? ' (full: more comes from your children and your towns now)' : ''}
+        </span>
+        {clanLineModifiers(s).length > 0 && (
+          <div className="col stack-1">
+            <span className="jade text-sm">
+              You were born into the {s.clan.name}, which a past life of yours raised to {CLAN_TIERS[s.legacy.clanLine!.tier].name.toLowerCase()}. Its blood
+              runs in you:
+            </span>
+            <ModifierList modifiers={clanLineModifiers(s)} />
+          </div>
+        )}
+        <span className="faint text-xs">
+          When this life ends, the next is born into the {s.clan.name}: its name and seat stand, and the higher you raise it, the stronger the blood
+          it leaves you. The children, towns and caravans stay with this life.
         </span>
         <MoveSeat />
       </section>

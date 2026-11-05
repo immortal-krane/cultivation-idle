@@ -1,4 +1,5 @@
 import { currentMaster, guidanceReady } from '../engine/systems/lineage';
+import { ageOf } from '../engine/systems/clan';
 import { BEAST_BY_ID } from '../data/beasts';
 import { ROOM_D, ROOM_ENTRY, ROOM_W, roomSolids, within, type Footprint, type Furnishing, type RoomKey } from '../data/abodeRooms';
 import type { GameState } from '../engine/state';
@@ -32,6 +33,17 @@ function masterLook(figure: 'male' | 'female' | undefined): Look {
 /** As many beasts as the pen shows at once; the rest are out of sight in the back. */
 export const PEN_MAX = 6;
 
+/** As many of your children as are about the hall at once; the rest are at their duties. */
+export const HALL_CHILDREN = 3;
+
+/**
+ * Your children about the hall (the roadmap's clan extras): in the family's jade, as tall as their
+ * years, a babe in arms knee-high and a grown child your own height.
+ */
+function childLook(gender: 'male' | 'female', years: number): Look {
+  return { robe: gender === 'female' ? '#3f6a5e' : '#355e58', trim: '#c9a24a', hair: '#1b1614', gender, height: 0.5 + 0.47 * Math.min(1, years / 16) };
+}
+
 /** Who is in `room` now. */
 export function residentsOf(state: GameState, room: RoomKey): Follower[] {
   if (room === 'beastPen') {
@@ -48,7 +60,10 @@ export function residentsOf(state: GameState, room: RoomKey): Follower[] {
   if (room === 'hall') {
     const master = currentMaster(state);
     const visiting: Follower[] = master && guidanceReady(state) ? [{ key: `master:${master.id}`, kind: 'master', name: master.name, look: masterLook(master.figure) }] : [];
-    return [...followersOf(state).filter((f) => f.kind !== 'beast'), ...visiting];
+    const children: Follower[] = state.clan.children
+      .slice(0, HALL_CHILDREN)
+      .map((c) => ({ key: `child:${c.uid}`, kind: 'child', name: c.name, look: childLook(c.gender, ageOf(state, c)) }));
+    return [...followersOf(state).filter((f) => f.kind !== 'beast'), ...visiting, ...children];
   }
   return [];
 }

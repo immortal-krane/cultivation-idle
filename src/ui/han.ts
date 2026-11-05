@@ -119,3 +119,6 @@ export const REGION_HAN: Record<string, string> = {
   southernWilds: '南荒',
 };
 
+
+/** Beside the tribulation faced by hand (ui/HandStorm.tsx): heaven's calamity. */
+export const STORM_SEAL = '天劫';

@@ -124,6 +124,8 @@ describe('the grounds', () => {
 
   it('a disciple at the old ceiling breaks through once the grounds allow it', () => {
     const game = sect([disciple(1, { realm: DISCIPLE_MAX_REALM, progress: 0.99, duty: 'cultivating' })], 10);
+    // A gate no raid breaks: this is about the grounds, and at realm 10 the Upper Lands' raids come too.
+    game.state.ownSect.halls.guardianFormation = 99;
     live(game, 30);
     expect(game.state.ownSect.disciples[0].realm).toBe(DISCIPLE_MAX_REALM);
     game.state.spiritStones = 1e15;

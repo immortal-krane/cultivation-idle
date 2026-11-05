@@ -70,7 +70,8 @@ export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'c
   const upperHere = awayLayer !== 'mortal';
   // A storm overhead (a tribulation faced in person) is met in the walk; with walking switched off
   // there is nowhere to meet it, so it strikes out in full.
-  const storm = !!s.storm;
+  // A storm faced by hand stays on the Cultivation page (ui/HandStorm.tsx).
+  const storm = !!s.storm && !s.storm.byHand;
   // Nobody walks the Upper Lands or the world below yet, so a storm there cannot be met in person either.
   const walkingNow = (walking || (storm && walkOn)) && !upperHere;
   useEffect(() => {

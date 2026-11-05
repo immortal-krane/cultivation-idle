@@ -210,6 +210,7 @@ export function WorldMap({
             town && merchantTowns.has(town.id) && { icon: '🐫', says: 'a travelling merchant is here' },
             rifts.has(r.id) && { icon: '🌀', says: 'a Void Rift is open here today' },
             town?.venues.includes('auction') && { icon: '🔨', says: 'an auction hall' },
+            town && s.clan.founded && s.clan.seat === town.id && { icon: '🏮', says: `the seat of the ${s.clan.name}` },
           ].filter((m): m is { icon: string; says: string } => !!m);
           return (
             <div key={r.id} className={`wm-place ${locked ? 'locked' : ''} ${isHere ? 'here' : ''} ${besieged ? 'besieged' : ''} ${fallen ? 'fallen' : ''}`}>

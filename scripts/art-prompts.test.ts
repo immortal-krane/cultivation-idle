@@ -26,6 +26,7 @@ import { OPPORTUNITIES } from '../src/data/opportunities';
 import { RIVALS } from '../src/data/rivals';
 import { ORIGINS, STORY_BEATS, type StoryBeat } from '../src/data/story';
 import { writePromptFile } from './prompt-files';
+import { TOWN_LOOKS } from '../src/data/townView';
 
 const RUN = import.meta.env.MODE === 'prompts';
 
@@ -663,6 +664,7 @@ describe.skipIf(!RUN)('scene prompts', () => {
       '- Battlegrounds (art/battlegrounds/) are a band across the top of a fight in that land.',
       '- Moments (art/moments/) are a band across the top of that opportunity.',
       '- The story (art/story/) fills the screen behind its words, one painting for each moment of it.',
+      '- The towns (art/towns/) open a town as its painting, each place named on its building: one each for a village, a town and a city.',
       '  Until one is painted, the painting of the land you are in stands in.',
       '',
       `There are ${Object.keys(LOADING_SCENES).length} loading scenes, ${cast.length} meetings, ${REGIONS.length} battlegrounds, ${moments.length} moments and ${told.length} moments of the story.`,
@@ -697,6 +699,20 @@ describe.skipIf(!RUN)('scene prompts', () => {
     for (const o of ORIGINS) {
       out.push(...part(`PART 5 - THE STORY: ${o.name.toUpperCase()}`));
       for (const b of told.filter((x) => x.origin === o.id)) out.push(...piece(`art/story/${b.id}.png`, storyPrompt(b)));
+    }
+    // The towns as paintings (data/townView.ts): one of each kind, its venues where the game letters them.
+    out.push(...part('PART 6 - THE TOWNS, ONE PAINTING FOR EACH KIND'));
+    for (const tier of ['village', 'town', 'city'] as const) {
+      out.push(
+        ...piece(
+          `art/towns/${tier}.png`,
+          [
+            `A ${tier} of the cultivation world, as a painted scene in the style above. Landscape, 1536x1024.`,
+            TOWN_LOOKS[tier],
+            'Each of those buildings clearly its own, with open ground around it, because the game letters its name on it: keep them where they are asked for. No text, no signs with writing, no people close to the viewer.',
+          ].join(' '),
+        ),
+      );
     }
     writePromptFile('art/SCENE-PROMPTS.txt', out);
     expect(out.length).toBeGreaterThan(100);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ROOM_LAYOUT } from '../data/abodeRooms';
 import { createInitialState } from '../engine/state';
-import { clearWay, firstSpot, freeAt, nextSpot, PEN_MAX, residentsOf, residentSolids, wanderStep } from './residents';
+import { clearWay, firstSpot, freeAt, HALL_CHILDREN, nextSpot, PEN_MAX, residentsOf, residentSolids, wanderStep } from './residents';
 import { newSimGame } from '../engine/balance/sim';
 import { MASTER_BY_ID } from '../data/lineage';
 
@@ -120,5 +120,22 @@ describe('your master in the hall', () => {
     game.state.lineage.masterId = 'theOneWhoReturned';
     game.state.lineage.lastGuidanceDay = -999;
     expect(residentsOf(game.state, 'hall').find((r) => r.kind === 'master')?.look?.hat).toBe(true);
+  });
+});
+
+describe('your children in the hall (the roadmap’s clan extras)', () => {
+  it('are about the hall, a few at a time, as tall as their years', () => {
+    const game = newSimGame(9);
+    const s = game.state;
+    const born = (uid: number, daysAgo: number) => ({
+      uid, name: `Child ${uid}`, gender: 'female' as const, grade: 'human' as const, elements: [], bornDay: Math.floor(s.time.worldSec / 86400) - daysAgo,
+      realm: 0, progress: 0, closeness: 50, duty: 'cultivate' as const, guardTown: null, timeDate: null, lessonDate: null, named: true,
+    });
+    s.clan.children = [born(1, 0), born(2, 99999), born(3, 1), born(4, 2)];
+    const kids = residentsOf(s, 'hall').filter((r) => r.kind === 'child');
+    expect(kids.length).toBe(HALL_CHILDREN);
+    const [baby, grown] = kids;
+    expect(baby.look!.height!).toBeLessThan(grown.look!.height!);
+    expect(residentsOf(s, 'meditation').some((r) => r.kind === 'child')).toBe(false);
   });
 });

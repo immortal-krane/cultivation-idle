@@ -23,6 +23,7 @@ const meetings = import.meta.glob('../../assets/art/meetings/*.webp', { eager: t
 const moments = import.meta.glob('../../assets/art/moments/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const battlegrounds = import.meta.glob('../../assets/art/battlegrounds/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const story = import.meta.glob('../../assets/art/story/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const towns = import.meta.glob('../../assets/art/towns/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
 /** The story's scenes painted for the loading scroll (art/loading/), any names; none until painted. */
 export const loadingPaintings = (): string[] => Object.values(loading);
@@ -40,6 +41,8 @@ export const momentArt = (opportunityId: string) => byName(moments, opportunityI
 export const battlegroundArt = (regionId: string) => byName(battlegrounds, regionId);
 /** A moment of the story (art/story/<beatId>), filling the screen behind its words. */
 export const storyArt = (beatId: string) => byName(story, beatId);
+/** A kind of town as a painting (art/towns/<village|town|city>), its venues lettered on it (data/townView.ts). */
+export const townArt = (tier: string) => byName(towns, tier);
 
 /** Undefined until the art exists, so every caller falls back to its emoji on its own. */
 /**

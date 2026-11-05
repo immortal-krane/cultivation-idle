@@ -1,5 +1,6 @@
 import {
   CONTEMPLATION_BASE_PER_SEC,
+  DAO_AUTO_MAX_LEVEL,
   DAO_BARRIER_LEVELS,
   DAO_BREAKTHROUGH_CHANCE,
   DAO_CONFUSION_SEC,
@@ -354,6 +355,21 @@ export function attemptDaoBreakthrough(g: GameContext, id: DaoId, catalystIds: s
   return false;
 }
 
+/** Whether this Dao's next breakthrough may happen by itself: an early level, and no Dao Barrier. */
+export function autoBreaks(state: GameState, id: DaoId): boolean {
+  const target = state.daos[id].level + 1;
+  return target <= DAO_AUTO_MAX_LEVEL && !DAO_BARRIER_LEVELS.includes(target);
+}
+
+/** Every early Dao at its bottleneck whose chance is good enough breaks through by itself. */
+function autoBreakthroughs(g: GameContext): void {
+  const s = g.state;
+  for (const id of ALL_DAO_ORDER) {
+    if (!isDaoReady(s, id) || !autoBreaks(s, id)) continue;
+    if (daoBreakthroughPreview(g, id, []).chance >= s.daoAuto) attemptDaoBreakthrough(g, id, []);
+  }
+}
+
 export function contemplationRate(g: GameContext): number {
   const s = g.state;
   return CONTEMPLATION_BASE_PER_SEC * (1 + s.player.realm) * (0.5 + effectiveLuck(s, g.mods()) / 100);
@@ -368,6 +384,7 @@ export function tickDaos(g: GameContext, dt: number): void {
   }
   const u = g.state.uniqueDao;
   if (u.confusionSec > 0) u.confusionSec = Math.max(0, u.confusionSec - dt);
+  if (g.state.daoAuto > 0) autoBreakthroughs(g);
 }
 
 /** Why this Dao cannot be contemplated now, or null when it can: closed, full, or clouded. */

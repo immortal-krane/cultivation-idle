@@ -180,3 +180,36 @@ describe('formations and treasures raised against the sky', () => {
     expect(up.storm?.treasuresUsed).toEqual([]);
   });
 });
+
+describe('a storm faced by hand (the tribulation by hand)', () => {
+  it('begins from the breakthrough wherever you stand, the Upper Lands too, and is marked as by hand', () => {
+    const game = newSimGame(7);
+    const s = game.state;
+    s.player.realm = coreFormation - 1;
+    s.player.stage = REALMS[coreFormation - 1].stageNames.length - 1;
+    s.player.cultivation = stageRequirement(coreFormation - 1, s.player.stage);
+    s.circulation.phase = 'stabilize';
+    s.circulation.stability = 100;
+    s.daos.sword.level = 9;
+    s.map.regionId = 'sunderedMonastery';
+    gearUp(game, coreFormation - 1);
+    game.invalidate();
+    for (let i = 0; i < 40 && !game.state.storm; i++) {
+      const out = game.faceTribulationByHand([]);
+      if (!out) break;
+      if (!out.storm) {
+        // A failed threshold: put the peak back and try again.
+        s.player.realm = coreFormation - 1;
+        s.player.cultivation = stageRequirement(coreFormation - 1, s.player.stage);
+        s.circulation.phase = 'stabilize';
+        s.circulation.stability = 100;
+        s.buffs = [];
+      }
+    }
+    expect(game.state.storm?.byHand).toBe(true);
+    // And it plays out the way the walk's does.
+    const bolts = REALMS[coreFormation].tribulation!.bolts;
+    for (let i = 0; i < bolts && game.state.storm; i++) stormBolt(game, true);
+    expect(game.state.storm).toBeNull();
+  });
+});

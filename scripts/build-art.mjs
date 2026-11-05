@@ -47,6 +47,8 @@ const JOBS = [
   { from: 'art/battlegrounds', to: 'battlegrounds', width: 1600, height: 1600, quality: 72, alpha: false },
   // The story's moments fill the whole screen, as the tribulation's storm does: 1600, the same.
   { from: 'art/story', to: 'story', width: 1600, height: 1600, quality: 74, alpha: false },
+  // A town as a painting of its kind (data/townView.ts): the town sheet's width, its venues lettered on it.
+  { from: 'art/towns', to: 'towns', width: 1600, height: 1600, quality: 76, alpha: false },
   // The painted world map. It zooms to four times the panel's width, so it keeps far more pixels
   // than any other painting: 3072 wide stays sharp at full zoom on a desktop panel.
   // Shipped only if it is the painting the map's dots were measured on (src/data/worldMapChart.json).

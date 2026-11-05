@@ -1,4 +1,5 @@
 import { effectiveLuck } from '../../engine/systems/luck';
+import { HandStorm } from '../HandStorm';
 import { Fragment, useEffect, useState } from 'react';
 import { Term } from '../Term';
 import { PACES, RESONANCE_MAX, TURBULENCE_WARNING, type PaceId } from '../../data/cycles';
@@ -103,6 +104,7 @@ export function CultivationPage({ onStorm }: { onStorm?: () => void }) {
         <EffectsPanel />
         <PillsPanel />
         {isLastStage(s) && s.circulation.phase === 'stabilize' ? <BreakthroughPanel onStorm={onStorm} /> : <NextBreakthrough />}
+        {s.storm?.byHand && <HandStorm />}
         <ImmortalPowers />
         <BeyondHeaven />
         <BreakthroughRecordPanel />
@@ -514,7 +516,24 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
             ⚡ Face it in person
           </button>
         )}
+        {trib && !s.storm && (
+          <button
+            disabled={!ready}
+            onClick={() => {
+              game.faceTribulationByHand(active);
+              setSelected([]);
+            }}
+          >
+            ✋ Face it by hand
+          </button>
+        )}
       </div>
+      {trib && (
+        <div className="faint text-xs">
+          By hand, the storm comes down on a disc of ground here: step out from under each bolt's mark with a click, a tap or the arrow keys, and the bolt
+          is a graze.
+        </div>
+      )}
       {inPerson && (
         <div className="faint text-xs">
           In person, the storm comes down on you out in the world. Each bolt marks the ground first: get out from under the mark and it only

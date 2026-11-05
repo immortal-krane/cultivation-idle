@@ -453,7 +453,11 @@ export function inPersonBlocker(state: GameState): string | null {
   return null;
 }
 
-export function attemptBreakthrough(g: GameContext, pillIds: string[], inPerson = false): BreakthroughOutcome | null {
+/**
+ * `inPerson`: true to meet the tribulation in the walk, 'hand' to meet it by hand on the Cultivation
+ * page (the roadmap's tribulation by hand, for anyone who does not walk), which any place allows.
+ */
+export function attemptBreakthrough(g: GameContext, pillIds: string[], inPerson: boolean | 'hand' = false): BreakthroughOutcome | null {
   const s = g.state;
   if (!nextRealmAvailable(s)) return null;
   const preview = breakthroughChance(g, pillIds);
@@ -474,8 +478,8 @@ export function attemptBreakthrough(g: GameContext, pillIds: string[], inPerson 
   }
 
   const target = REALMS[s.player.realm + 1];
-  if (target.tribulation && inPerson && !inPersonBlocker(s)) {
-    beginStorm(g, s.player.realm + 1, preview.chance);
+  if (target.tribulation && ((inPerson === true && !inPersonBlocker(s)) || (inPerson === 'hand' && !s.storm))) {
+    beginStorm(g, s.player.realm + 1, preview.chance, inPerson === 'hand');
     return { success: true, chance: preview.chance, tribulation: null, storm: true };
   }
   if (target.tribulation) {

@@ -84,15 +84,23 @@ export function trialStep(state: GameState, id: string): number {
 }
 
 /** Why the current step cannot be attempted now, or null. */
+/**
+ * Whether a sect's founding inheritance is open to you through its submission to your own sect
+ * (systems/ownSect.ts, takeTerms): as to its own supreme elders, and no contribution asked.
+ */
+export function bySubmission(state: GameState, def: SupremeArtDef): boolean {
+  return !!def.sect && state.sect.id !== def.sect && state.ownSect.founded && (state.ownSect.submitted ?? []).includes(def.sect);
+}
+
 export function trialBlocker(g: GameContext, id: string, now = Date.now()): string | null {
   const s = g.state;
   const def = SUPREME_BY_ID[id];
   if (!def) return 'No such inheritance.';
   if (s.supreme.owned[id]) return 'It is already yours.';
   if (s.player.realm < def.realm) return `Its inheritance does not open to anyone below ${realmTitle(def.realm)}.`;
-  if (def.sect) {
+  if (def.sect && !bySubmission(s, def)) {
     const sect = SECT_BY_ID[def.sect];
-    if (s.sect.id !== def.sect) return `Only the ${sect?.name ?? 'sect'}’s own may seek it.`;
+    if (s.sect.id !== def.sect) return `Only the ${sect?.name ?? 'sect'}’s own may seek it, or a sect it has submitted to.`;
     if (s.sect.rank < SECT_INHERITANCE_RANK) return `The ${sect?.name ?? 'sect'} opens it to its ${SECT_RANKS[SECT_INHERITANCE_RANK].name.toLowerCase()}s and above.`;
   }
   if (s.combat && (s.action?.type === 'combat' || s.action?.type === 'dungeon' || s.action?.type === 'invasion')) return 'Leave the fight first.';
@@ -107,7 +115,7 @@ export function trialBlocker(g: GameContext, id: string, now = Date.now()): stri
     const price = trialPrice(def);
     if (s.spiritStones < price.stones) return `It asks for ${price.stones.toLocaleString('en')} spirit stones.`;
     for (const it of price.items) if (haveForCost(s, it.itemId) < it.qty) return `It asks for ${it.qty} of a beast core you do not have enough of.`;
-    if (price.contribution && s.sect.contribution < price.contribution) return `It asks for ${price.contribution.toLocaleString('en')} contribution.`;
+    if (price.contribution && !bySubmission(s, def) && s.sect.contribution < price.contribution) return `It asks for ${price.contribution.toLocaleString('en')} contribution.`;
   }
   return null;
 }
@@ -166,7 +174,7 @@ export function attemptTrial(g: GameContext, id: string, now = Date.now()): Tria
   const price = trialPrice(def);
   spendStones(s, price.stones, 'Supreme arts');
   for (const it of price.items) payCost(s, it.itemId, it.qty);
-  if (price.contribution) s.sect.contribution -= price.contribution;
+  if (price.contribution && !bySubmission(s, def)) s.sect.contribution -= price.contribution;
   delete s.supreme.trials[id];
   s.supreme.owned[id] = { stage: 1, mastery: 0 };
   if (!s.supreme.belted) s.supreme.belted = id;

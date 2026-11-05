@@ -432,3 +432,27 @@
   .qi-motes { display: none; }
   .dt-rising-halo { animation: none; }
 }
+
+/* The tribulation by hand (ui/HandStorm.tsx): a disc of ground seen from above, the mark of each
+   bolt filling as it comes, and you. Only the bolt's line is drawn bright, and only for a moment. */
+.hand-storm {
+  width: min(100%, 420px);
+  aspect-ratio: 1;
+  max-width: 100%;
+  align-self: center;
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+}
+.hand-storm .hs-ground { fill: var(--panel); stroke: var(--border-strong); stroke-width: 0.12; }
+.hand-storm .hs-array { fill: none; stroke: var(--jade); stroke-width: 0.12; stroke-dasharray: 0.4 0.3; }
+.hand-storm .hs-mark { fill: none; stroke: var(--violet); stroke-width: 0.14; stroke-dasharray: 0.5 0.35; }
+.hand-storm .hs-mark.settled { stroke-dasharray: none; stroke-width: 0.2; }
+.hand-storm .hs-fill { fill: color-mix(in srgb, var(--violet) 35%, transparent); }
+.hand-storm .hs-me { fill: var(--jade); stroke: var(--ink); stroke-width: 0.12; }
+.hand-storm .hs-raised { fill: var(--gold); }
+.hand-storm .hs-bolt { stroke: var(--text); stroke-width: 0.22; animation: hs-bolt 0.35s ease-out forwards; }
+@keyframes hs-bolt {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}

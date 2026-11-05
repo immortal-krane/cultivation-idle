@@ -771,3 +771,27 @@
 .boat-drum-gold { position: absolute; top: 0; bottom: 0; left: 38%; width: 24%; background: var(--gold-line); }
 .boat-drum-mark { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; will-change: transform; }
 .boat-drum-mark::before { content: ''; position: absolute; top: -2px; bottom: -2px; left: -2px; width: 4px; background: var(--text); }
+
+/* The painted town view (data/townView.ts): the town as a painting of its kind, every venue a
+   lettered plaque on its building, pressed to step inside. */
+.town-view {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+}
+.town-view img { display: block; width: 100%; height: auto; }
+.town-door {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--gold-line);
+  background: color-mix(in srgb, var(--ink) 82%, transparent);
+  color: var(--text);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.town-door.active,
+.town-door:hover,
+.town-door:focus-visible { border-color: var(--gold); color: var(--gold); }

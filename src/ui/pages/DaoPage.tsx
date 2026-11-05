@@ -17,6 +17,8 @@ import {
   type DaoCategory,
   type DaoId,
   DAO_QUEUE_MAX,
+  DAO_AUTO_MAX_LEVEL,
+  DAO_AUTO_THRESHOLDS,
 } from '../../data/daos';
 import { MANUALS } from '../../data/manuals';
 import { ITEMS } from '../../data/items';
@@ -102,8 +104,22 @@ export function DaoPage() {
             })}
           </div>
         </div>
+        <label className="row wrap text-sm" style={{ gap: 8 }}>
+          <span className="muted">Break the early levels through by themselves:</span>
+          <select aria-label="Break the early Dao levels through by themselves" value={s.daoAuto} onChange={(e) => game.setDaoAuto(Number(e.target.value))}>
+            <option value={0}>Off</option>
+            {DAO_AUTO_THRESHOLDS.map((t) => (
+              <option key={t} value={t}>
+                At {Math.round(t * 100)}% or better
+              </option>
+            ))}
+          </select>
+          <span className="faint">
+            Up to {DAO_LEVEL_NAMES[DAO_AUTO_MAX_LEVEL]}, with no catalyst. Dao Barriers and the later levels are always yours to break.
+          </span>
+        </label>
         <div className="faint text-sm">
-          When the insight bar fills, the Dao reaches a bottleneck and gains no more insight until you break through. Levels {DAO_BARRIER_LEVELS.join(', ')} are
+          When the insight bar fills, the Dao reaches a bottleneck: what it goes on learning is kept for the next level, up to a whole level, until you break through. Levels {DAO_BARRIER_LEVELS.join(', ')} are
           Dao Barriers that need a push: Dao Enlightenment Tea, Ancient Stele Rubbings, Dao Seeds, or Dao Fruit, which work on any Dao and come from secret realms, world bosses and the auction. An epiphany guarantees the next breakthrough.
         </div>
       </section>

@@ -282,11 +282,35 @@ export function clanTier(state: GameState): (typeof CLAN_TIERS)[number] {
   return [...CLAN_TIERS].reverse().find((t) => p >= t.prestige) ?? CLAN_TIERS[0];
 }
 
+/** The clan's tier as a number, 0 for a household. */
+export function clanTierIndex(state: GameState): number {
+  return CLAN_TIERS.indexOf(clanTier(state));
+}
+
+/**
+ * What a clan leaves to the next life (the roadmap's clan extras): the next life is born into it, and
+ * the blood of a clan that grew great runs a little stronger, a step for each tier the last life
+ * raised it to: luck and cultivation, up to CLAN_LINE_MAX steps.
+ */
+export const CLAN_LINE_MAX = 4;
+export const CLAN_LINE_LUCK = 1;
+export const CLAN_LINE_CULTIVATION_PCT = 1;
+
+export function clanLineModifiers(state: GameState): Modifier[] {
+  const line = state.legacy.clanLine;
+  if (!line || !state.clan.founded || state.clan.name !== line.name) return [];
+  const steps = Math.min(CLAN_LINE_MAX, line.tier);
+  return steps > 0 ? [{ key: 'luckFlat', value: steps * CLAN_LINE_LUCK }, { key: 'cultivationPct', value: steps * CLAN_LINE_CULTIVATION_PCT }] : [];
+}
+
 /** What the clan's standing gives you, as a bonus source. */
 export function clanSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
   if (!state.clan.founded) return [];
   const t = clanTier(state);
-  return t.modifiers.length ? [{ source: `${state.clan.name} (${t.name.toLowerCase()})`, modifiers: t.modifiers }] : [];
+  const out = t.modifiers.length ? [{ source: `${state.clan.name} (${t.name.toLowerCase()})`, modifiers: t.modifiers }] : [];
+  const line = clanLineModifiers(state);
+  if (line.length) out.push({ source: `Born of the ${state.clan.name}`, modifiers: line });
+  return out;
 }
 
 export function foundCost(state: GameState): number {

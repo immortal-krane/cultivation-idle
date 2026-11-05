@@ -1,4 +1,5 @@
 import { BELOW_OPENS } from '../../data/worldBelow';
+import type { Blow } from '../../engine/state';
 import { belowBlocker } from '../../engine/systems/worldBelow';
 import { useState, type CSSProperties } from 'react';
 import { GearSets } from '../GearSets';
@@ -445,7 +446,52 @@ function BattlePanel() {
           </div>
         </div>
       </div>
+      <BattleTale foe={m.name} />
     </section>
+  );
+}
+
+/** How many exchanges the tale under a fight keeps. */
+const TALE_LINES = 3;
+
+/** "the Wordless Beast", "the Nameless": a foe named in a sentence. */
+const theFoe = (name: string) => (/^the /i.test(name) ? `the ${name.slice(4)}` : `the ${name}`);
+const opening = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+/** One exchange of a fight, in words. */
+function taleLine(b: Blow, foe: string): string {
+  const them = theFoe(foe);
+  switch (b.kind) {
+    case 'strike': {
+      const amount = blowAmount(b.amount);
+      if (b.by === 'ally') return `Your companion strikes ${them}: ${amount}.`;
+      const telling = b.crit ? ', a telling blow' : '';
+      return b.technique ? `You loose ${b.technique} on ${them}: ${amount}${telling}.` : `You strike ${them}: ${amount}${telling}.`;
+    }
+    case 'miss':
+      return b.by === 'you' ? opening(`${them} slips your ${b.technique ?? 'blow'}.`) : `You step aside from ${them}.`;
+    case 'struck':
+      return opening(`${them} strikes you: ${blowAmount(b.amount)}${b.crit ? ', and it tells' : ''}.`);
+    case 'kill':
+      return opening(`${theFoe(MONSTERS[b.monsterId]?.name ?? foe)} falls.`);
+  }
+}
+
+/**
+ * The fight told as it goes (ElOP: the picture where the moves bring the fighters to life): the
+ * last few exchanges written out under it, newest first. Words, not motion, so it stays with effects
+ * off and reduced motion too, and a screen reader hears the fight.
+ */
+function BattleTale({ foe }: { foe: string }) {
+  const game = useGame();
+  const lines = game.blows.slice(-TALE_LINES).reverse();
+  if (!lines.length) return null;
+  return (
+    <ol className="battle-tale" aria-label="The fight so far">
+      {lines.map((b) => (
+        <li key={b.id}>{taleLine(b, foe)}</li>
+      ))}
+    </ol>
   );
 }
 

@@ -1234,6 +1234,21 @@ a { color: var(--jade); }
   }
 }
 
+/* The fight told in words beneath it, newest first: the latest exchange in full ink, the two
+   before it quieter. Colour, not opacity, so every line keeps its contrast. */
+.battle-tale {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) 0 0;
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 2px;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--text-dim);
+}
+.battle-tale li:first-child { color: var(--text); }
+
 /* It falls: ink spreading as it dissolves. */
 .foe-stage.defeated .foe-body { animation: foe-ink-out 0.9s ease-in forwards; }
 .foe-stage.defeated::after {

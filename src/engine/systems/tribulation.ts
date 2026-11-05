@@ -388,10 +388,10 @@ function conclude(g: GameContext, targetRealm: number, st: Setup, bolts: BoltRes
 // full (stormUnattended), and so does one you walk away from.
 
 /** Heaven's lightning gathers over you: the storm is set up and its wrath rolled, nothing struck yet. */
-export function beginStorm(g: GameContext, targetRealm: number, breakthroughChance: number): void {
+export function beginStorm(g: GameContext, targetRealm: number, breakthroughChance: number, byHand = false): void {
   const s = g.state;
   const st = setup(g, targetRealm);
-  s.storm = { target: targetRealm, chance: breakthroughChance, wrath: st.gentle ? WRATH_MIN : rollWrath(s.rng, st.luck), bolt: 0, hp: st.hp, healsUsed: 0, companionSaved: false, bolts: [], array: null, treasuresUsed: [], raised: null };
+  s.storm = { target: targetRealm, chance: breakthroughChance, wrath: st.gentle ? WRATH_MIN : rollWrath(s.rng, st.luck), bolt: 0, hp: st.hp, healsUsed: 0, companionSaved: false, bolts: [], array: null, treasuresUsed: [], raised: null, ...(byHand ? { byHand } : {}) };
   g.log(`Dark clouds gather over you. The Heavenly Lightning Tribulation of ${REALMS[targetRealm].name} descends, ${st.bolts} bolts! Step out from under each mark.`, 'realm');
 }
 

@@ -293,6 +293,13 @@ export const MAX_DAO_LEVEL = 9;
 export const DAO_BREAKTHROUGH_CHANCE = [0, 0.9, 0.7, 0.5, 0.35, 0.25, 0.18, 0.12, 0.08, 0.05];
 /** Dao Barriers: these levels cannot be broken without at least one catalyst. */
 export const DAO_BARRIER_LEVELS = [3, 6, 9];
+/**
+ * Breaking through by itself (O_foR_LiL_olD; the owner: only the earlier levels): a Dao at its
+ * bottleneck breaks into levels up to this one on its own once its chance is at least the share you
+ * chose, with no catalyst. Never a Dao Barrier, and never the later levels, which stay a choice.
+ */
+export const DAO_AUTO_MAX_LEVEL = 5;
+export const DAO_AUTO_THRESHOLDS = [0.9, 0.7, 0.5];
 export const DAO_FAIL_INSIGHT_LOSS = 0.25;
 export const DAO_CONFUSION_SEC = 600;
 
