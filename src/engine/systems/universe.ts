@@ -5,7 +5,6 @@ import type { Modifier } from '../../data/types';
 import { UNIVERSES, type EpochDef, type UniverseKey } from '../../data/universe';
 import { addStat, type GameContext, type GameState } from '../state';
 import { itemCount, removeItem } from './inventory';
-import { inSeclusion } from './seclusion';
 import { localDateKey } from './time';
 
 // Your universe (data/universe.ts): kept in the legacy, so it outlives every life. Begun epoch by
@@ -63,13 +62,17 @@ export function epochReady(state: GameState, which: UniverseKey = 'first'): bool
   return !!epoch && u.begun && u.hours >= epoch.hours;
 }
 
-/** Whether your cultivation is shaping this universe now: at its realm, meditating or sealed in seclusion. */
+/**
+ * Whether this universe is taking shape now: begun, at its realm, and not yet whole. Whatever you are
+ * doing: it counted only meditating or sealed in seclusion, which told a Dao Ancestor to stop playing
+ * for days and made cultivation speed pointless (inirlan). The days an epoch takes are the same.
+ */
 export function shaping(state: GameState, which: UniverseKey = 'first'): boolean {
   const u = world(state, which);
-  return u.begun && !epochReady(state, which) && state.player.realm >= UNIVERSES[which].realm && (state.action?.type === 'meditate' || inSeclusion(state));
+  return u.begun && !epochReady(state, which) && state.player.realm >= UNIVERSES[which].realm;
 }
 
-/** Each moment of cultivation shapes the epoch underway in each universe. */
+/** Each moment shapes the epoch underway in each universe. */
 export function tickUniverse(ctx: GameContext, dt: number): void {
   const s = ctx.state;
   for (const which of Object.keys(UNIVERSES) as UniverseKey[]) {

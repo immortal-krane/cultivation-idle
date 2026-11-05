@@ -33,7 +33,9 @@ import {
   townOf,
   townTribute,
   clanLineModifiers,
+  childGiftBlocker,
 } from '../../engine/systems/clan';
+import { GiftPicker } from '../GiftPicker';
 import { PageGlyph } from '../art/Art';
 import { Bar, ModifierList, PageHeader } from '../components';
 import { duration, pct } from '../format';
@@ -170,6 +172,7 @@ function ChildCard({ c }: { c: ChildState }) {
           Spend the afternoon
         </button>
       </div>
+      <GiftPicker who={c.name} blocker={(id) => childGiftBlocker(s, c.uid, id, Date.now())} onGive={(id) => game.giveToChild(c.uid, id)} />
     </section>
   );
 }

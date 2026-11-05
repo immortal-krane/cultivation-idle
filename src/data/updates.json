@@ -1,5 +1,112 @@
 [
   {
+    "date": "2026-11-05",
+    "title": "Sects, Storms and Your Ideas",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Professions",
+        "items": [
+          "Every profession now climbs past 99, two levels a realm from Earth Immortal, up to 120.",
+          "New herbs, ores, woods, crops and star readings of the immortal world, and the pills, feasts, talismans, arrays and puppets made from them.",
+          "A fifth tier of tool for every craft, and new titles at 105, 110, 115 and 120.",
+          "Recipes show how many of the item you already hold."
+        ]
+      },
+      {
+        "heading": "Sects",
+        "items": [
+          "Three new sects in the Upper Lands: the Severed Sky Sword Court, the Margin Shadow Hall and the Nine Cauldron Hall, each with elders, gear, a founder's art and treasure, and shelves for the immortal realms.",
+          "Once you reach Spirit Severing, you can leave an old sect with its blessing, at no karma cost.",
+          "Rise by strength: with the next rank's realm and half its contribution, beat an elder in a duel to take the rank.",
+          "Perilous missions: three times the reward, but fail or give one up and you lose contribution and come back hurt.",
+          "The sect exchange sells ×1, ×10 and ×100."
+        ]
+      },
+      {
+        "heading": "Your own sect",
+        "items": [
+          "A sect you beat in war can submit to you, opening its founder's trial and its library.",
+          "Your Treasure Vault and Scripture Pavilion now sell things, more as each hall rises.",
+          "Once you're in the Upper Lands realms, its sects raid your gate too: harder, and richer when you hold it."
+        ]
+      },
+      {
+        "heading": "Rivals and the Martial Stage",
+        "items": [
+          "A gifted rival can come out of seclusion a step past you and challenge you for your place.",
+          "A rival you beat comes back stronger for the rematch.",
+          "The Heavenly Ranking sorts the strongest players properly instead of tying them."
+        ]
+      },
+      {
+        "heading": "Breakthroughs and the Dao",
+        "items": [
+          "Face your tribulation by hand on the Cultivation page, anywhere: click, tap or use the keys to step out from under each bolt.",
+          "The heart demon feeds only on your last ten qi deviations, and shows your odds before you face it.",
+          "A full Dao keeps what it learns while it waits, and it goes into the next level when you break through.",
+          "The early Dao levels can break through on their own once their chance is good enough.",
+          "Acupoints refine straight through their ranks.",
+          "Inheritance trials can be won from every realm, and a failed one says why."
+        ]
+      },
+      {
+        "heading": "Treasures",
+        "items": [
+          "Mark the treasures you're looking for, and every lead points to one of them.",
+          "Temper a treasure once a day with beast cores to climb its Ranking without feeding it others.",
+          "New treasures are marked New, and each card shows what it becomes at its next rank."
+        ]
+      },
+      {
+        "heading": "Fights",
+        "items": [
+          "Your cultivator now strikes too, each path leaves its own mark on the foe, and an art's name is brushed across the fight.",
+          "The last few exchanges are written out under the fight.",
+          "Huge late-game numbers now stay inside the fight."
+        ]
+      },
+      {
+        "heading": "Clans and family",
+        "items": [
+          "Your next life is born into the clan you founded, with its name, its seat and a little of its blood.",
+          "Your children are about your abode's hall.",
+          "Your clan's seat is marked on the map.",
+          "The Clan page shows what your prestige is made of."
+        ]
+      },
+      {
+        "heading": "The world",
+        "items": [
+          "Map marks for travelling merchants, today's Void Rifts and auction halls.",
+          "Auction thieves really do follow you home now.",
+          "A curse asks for cores your own realm's beasts drop."
+        ]
+      },
+      {
+        "heading": "Getting around",
+        "items": [
+          "A ledger of where your spirit stones came from and went over the last day, on the Character page's Records tab.",
+          "Type your own buy amount at the market.",
+          "Gear sets keep your title, and each set changes only what you choose.",
+          "Puppets: up to six workers, a 10-job work queue, and more XP from a fully built workshop.",
+          "Techniques you know but can't use yet are listed on your belt tab, with what each one needs.",
+          "A new Questions page in the guide answers what players ask most."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "A rival you were vowed to in a past life now comes back friendly.",
+          "Fallen towns say when they'll be retaken.",
+          "Buttons stay beside their items on wide screens.",
+          "Go opens the exact place, not just the page."
+        ]
+      }
+    ],
+    "next": "the Path Beyond the Dao."
+  },
+  {
     "date": "2026-11-01",
     "title": "Beyond the Dao, and Your Ideas",
     "intro": "",
@@ -974,57 +1081,6 @@
         "heading": "Behind the Scenes",
         "items": [
           "A full code review, security check and design check of the whole game. Old unused code was cleared out.",
-          "All saves carry over with everything kept."
-        ]
-      }
-    ],
-    "next": "Sects."
-  },
-  {
-    "date": "2026-10-18",
-    "title": "The Upper Lands, Invasions and Auction Halls",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "The Upper Lands",
-        "items": [
-          "The world no longer ends at Nascent Soul. From Spirit Severing, The World has a second map: the 14 regions from the Sundered Monastery to the Unspoken Name.",
-          "One road leads up from the Fallen Battlefield and winds higher realm by realm. Teleport arrays work across both maps.",
-          "Each region gives a late herb or ore while you gather there.",
-          "Three new towns: Gatewatch City at the Ascension Gate, the Jade Court Bazaar, and Kingsrest Lodge in the King's Hunting Ground.",
-          "No walking up there yet. That comes later."
-        ]
-      },
-      {
-        "heading": "Invasions",
-        "items": [
-          "Every so often a beast tide or a demon incursion hits a town you could reach. You have 3 hours to meet it.",
-          "Fight it from the Combat page: six of the region's creatures back to back, then their leader.",
-          "Hold the gate and the town pays you well, plus the leader's spoils. Let it fall and its market, auction and every venue close for 12 hours.",
-          "Besieged and fallen towns are marked on the map. Two new achievements: Held the Gate and Bulwark of the Towns."
-        ]
-      },
-      {
-        "heading": "Auction Halls",
-        "items": [
-          "Each hall now sells what its town trades in: Cloudrest pills and herbs, Cinderforge ore and gear, Tidewatch treasures and eggs, and the new halls their own.",
-          "The board opens in the hall nearest you, so where you wait for an auction is what it sells."
-        ]
-      },
-      {
-        "heading": "Daos",
-        "items": [
-          "Daos with a flat combat bonus (physique, evasion, qi shield and more) now also give a percentage per level, so they stay useful at every realm. The Dao of Earth gives +2 Physique and +3% Physique per level.",
-          "Nothing got weaker: the flat part is still there."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "The purity bar shows your max purity and exactly what raises it.",
-          "The Foundation Establishment Pill needs a Second-Tier Beast Core, which only stronger beasts carried. The Moonshadow Wolf King and the Blackwind Python now drop them.",
-          "The breakthrough panel lists what your pill still needs and where to find each part.",
-          "Very large spirit stone counts no longer run off the screen.",
           "All saves carry over with everything kept."
         ]
       }

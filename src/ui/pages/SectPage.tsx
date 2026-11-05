@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { itemStatLines } from '../itemStats';
 import { SECT_GEAR_BANDS, SECT_GEAR_IDS } from '../../data/sectGear';
 import { SUPREME_ARTS } from '../../data/supremeArts';
 import { InheritanceCard } from './TechniquesPage';
@@ -545,9 +546,17 @@ function ShelfRow({ entry: e, shop }: { entry: ShopEntry; shop: 'treasury' | 'li
   const locked = s.sect.rank < e.rank;
   return (
     <div className={`spread wrap item-row${locked ? ' muted' : ''}`}>
-      <span title={item.description}>
-        {item.icon} {item.name}
-        {(s.bank[e.itemId] ?? 0) > 0 && <span className="faint"> (own {s.bank[e.itemId]})</span>}
+      <span className="col" style={{ gap: 2, minWidth: 0 }}>
+        <span title={item.description}>
+          {item.icon} {item.name}
+          {(s.bank[e.itemId] ?? 0) > 0 && <span className="faint"> (own {s.bank[e.itemId]})</span>}
+        </span>
+        {/* On the page, not only in a hover a phone never has (flawzz). */}
+        {itemStatLines(e.itemId).map((line) => (
+          <span key={line} className="faint text-xs">
+            {line}
+          </span>
+        ))}
       </span>
       <span className="row">
         {locked ? <span className="faint text-xs">{SECT_RANKS[e.rank].name}</span> : <span className="gold">🎖️ {fmt(e.cost)}</span>}

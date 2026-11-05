@@ -1,4 +1,5 @@
 import { lazy, useState } from 'react';
+import { itemStatLines } from '../itemStats';
 import { useSettings } from '../../platform/settings';
 import { ITEMS } from '../../data/items';
 import {
@@ -27,6 +28,8 @@ import {
   type Duty,
 } from '../../data/ownSect';
 import { ROOT_GRADES } from '../../data/roots';
+import type { RootGrade } from '../../data/types';
+import type { DiscipleState } from '../../engine/state';
 import { ERRANDS, type ErrandKind } from '../../data/sectLife';
 import { ALLY_AT, ALLY_LAPSE, regardLabel, STRIKE_DAYS, WINS_FOR_PEACE } from '../../data/diplomacy';
 import { MORTAL_SECTS, SECT_BY_ID, type Alignment } from '../../data/sects';
@@ -54,8 +57,15 @@ import {
   veinOfferedBy,
   ownShelfBlocker,
   ownShelves,
+  discipleGiftBlocker,
+  eliteBlocker,
+  eliteCandidates,
+  GATE_ROOTS,
+  submittedTribute,
+  SUBMITTED_SHARE,
   type PeaceTerm,
 } from '../../engine/systems/ownSect';
+import { GiftPicker } from '../GiftPicker';
 import { HALL_BY_ID } from '../../data/ownSect';
 import { REALMS, realmTitle } from '../../data/realms';
 import { PageGlyph } from '../art/Art';
@@ -380,9 +390,16 @@ function OwnShelves() {
               const blocked = ownShelfBlocker(s, e.itemId);
               return (
                 <div key={e.itemId} className="spread wrap item-row text-sm">
-                  <span>
-                    {ITEMS[e.itemId]?.icon} {ITEMS[e.itemId]?.name}
-                    {e.from && <span className="faint text-xs"> · from the {SECT_BY_ID[e.from]?.name}</span>}
+                  <span className="col" style={{ gap: 2, minWidth: 0 }}>
+                    <span>
+                      {ITEMS[e.itemId]?.icon} {ITEMS[e.itemId]?.name}
+                      {e.from && <span className="faint text-xs"> · from the {SECT_BY_ID[e.from]?.name}</span>}
+                    </span>
+                    {itemStatLines(e.itemId).map((line) => (
+                      <span key={line} className="faint text-xs">
+                        {line}
+                      </span>
+                    ))}
                   </span>
                   <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.buyFromOwnShelf(e.itemId) && setSaid(`${ITEMS[e.itemId].name} is yours.`)}>
                     💠 {fmt(e.price)}
@@ -589,11 +606,26 @@ function SectTournament() {
   );
 }
 
+/** Ways to order the disciples' list (Fĕr, Aprix: a sect grown large is hard to read). */
+const DISCIPLE_SORTS: { id: string; name: string; by: (a: DiscipleState, b: DiscipleState) => number }[] = [
+  { id: 'joined', name: 'Oldest first', by: () => 0 },
+  { id: 'realm', name: 'Highest realm', by: (a, b) => b.realm - a.realm || b.progress - a.progress },
+  { id: 'root', name: 'Best root', by: (a, b) => GATE_ROOTS.indexOf(b.grade) - GATE_ROOTS.indexOf(a.grade) },
+  { id: 'loyalty', name: 'Least loyal', by: (a, b) => a.loyalty - b.loyalty },
+  { id: 'name', name: 'By name', by: (a, b) => a.name.localeCompare(b.name) },
+];
+
 function Disciples() {
   const game = useGame();
   const s = game.state;
-  const list = s.ownSect.disciples;
+  const all = s.ownSect.disciples;
   const day = Math.floor(s.time.worldSec / DAY_REAL_SEC);
+  const [dutyPicked, setDutyShown] = useState<Duty | null>(null);
+  // The last one at a duty moved off it: back to everyone, not an empty list with no filter lit.
+  const dutyShown = dutyPicked && all.some((d) => d.duty === dutyPicked) ? dutyPicked : null;
+  const [sortBy, setSortBy] = useState('joined');
+  const sorter = DISCIPLE_SORTS.find((x) => x.id === sortBy) ?? DISCIPLE_SORTS[0];
+  const list = all.filter((d) => !dutyShown || d.duty === dutyShown).sort(sorter.by);
 
   const banquet = banquetBlocker(s);
   const gate = (
@@ -608,7 +640,21 @@ function Disciples() {
           : 'The gate is closed. Nobody new comes up the mountain until you open it.'}
         {canTakeDisciples(s) && ` A disciple at loyalty ${PROMOTE_LOYALTY} can be taken as your own.`}
       </span>
-      {list.length > 0 && (
+      {s.ownSect.gateOpen !== false && (
+        <label className="row wrap" style={{ flexBasis: '100%', gap: 8 }}>
+          <span className="muted text-sm">The weakest root your gate takes:</span>
+          <select value={s.ownSect.gateRoot ?? ''} onChange={(e) => game.setGateRoot((e.target.value || null) as RootGrade | null)}>
+            <option value="">Anyone</option>
+            {GATE_ROOTS.slice(1).map((g) => (
+              <option key={g} value={g}>
+                {ROOT_GRADES[g].name}
+              </option>
+            ))}
+          </select>
+          <span className="faint text-xs">Those below it are turned away, so fewer come, and better.</span>
+        </label>
+      )}
+      {all.length > 0 && (
         <div className="row wrap" style={{ flexBasis: '100%' }}>
           <button className="small" disabled={!!banquet} title={banquet ?? undefined} onClick={() => game.holdBanquet()}>
             Hold a banquet (💠 {fmt(banquetCost(s))})
@@ -621,11 +667,40 @@ function Disciples() {
           </span>
         </div>
       )}
-      {list.length > 0 && <SectTournament />}
+      {all.length > 0 && <SectTournament />}
+      {all.length > 0 && (
+        <div className="col stack-1" style={{ flexBasis: '100%' }}>
+          {/* How many at each duty, each a filter on the list below (Fĕr). */}
+          <div className="tabs" role="group" aria-label="Show disciples by duty" style={{ marginBottom: 0 }}>
+            <button className={dutyShown === null ? 'active' : ''} aria-pressed={dutyShown === null} onClick={() => setDutyShown(null)}>
+              All {all.length}
+            </button>
+            {DUTIES.map((duty) => {
+              const n = all.filter((d) => d.duty === duty.id).length;
+              if (!n) return null;
+              return (
+                <button key={duty.id} className={dutyShown === duty.id ? 'active' : ''} aria-pressed={dutyShown === duty.id} onClick={() => setDutyShown(dutyShown === duty.id ? null : duty.id)}>
+                  {duty.name} {n}
+                </button>
+              );
+            })}
+          </div>
+          <label className="row" style={{ gap: 8 }}>
+            <span className="muted text-sm">Order</span>
+            <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+              {DISCIPLE_SORTS.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
     </div>
   );
 
-  if (!list.length) {
+  if (!all.length) {
     return (
       <section className="panel col">
         {gate}
@@ -697,6 +772,7 @@ function Disciples() {
             </label>
             <span className="muted text-sm">{DUTIES.find((x) => x.id === d.duty)?.description}</span>
             {!d.away && <Errand uid={d.uid} />}
+            {!d.away && <GiftPicker who={d.name} blocker={(id) => discipleGiftBlocker(s, d.uid, id, Date.now())} onGive={(id) => game.giveToDisciple(d.uid, id)} />}
             {d.story.length > 0 && (
               <details>
                 <summary className="text-sm">Their story</summary>
@@ -786,6 +862,7 @@ function SixSects() {
                   </>
                 )}
               </div>
+              {(s.ownSect.submitted ?? []).includes(sect.id) && <Submitted sectId={sect.id} />}
               {r.suing ? (
                 <div className="col stack-1">
                   <span className="jade text-sm">Beaten, they sue for peace. Name your terms:</span>
@@ -845,6 +922,31 @@ function SixSects() {
           );
         })}
       </div>
+    </div>
+  );
+}
+
+/** A sect that has submitted to yours: what it sends, and an elite disciple to call each month. */
+function Submitted({ sectId }: { sectId: string }) {
+  const game = useGame();
+  const s = game.state;
+  const blocked = eliteBlocker(s, sectId);
+  return (
+    <div className="col stack-1">
+      <span className="jade text-sm">
+        It has submitted to your sect. It pays {fmt(submittedTribute(s))} spirit stones a month, teaches yours something of what it knows, and its founder’s
+        trial, library and gear are open to you.
+      </span>
+      <ModifierList modifiers={(SECT_BY_ID[sectId]?.modifiers ?? []).map((m) => ({ key: m.key, value: m.value * SUBMITTED_SHARE }))} />
+      <span className="muted text-sm">Call one of its elite disciples, once a month:</span>
+      <div className="row wrap" style={{ gap: 6 }}>
+        {eliteCandidates(s, sectId).map((c, i) => (
+          <button key={c.name + i} className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.takeElite(sectId, i)}>
+            {c.name}, {ROOT_GRADES[c.grade].name}
+          </button>
+        ))}
+      </div>
+      {blocked && <span className="faint text-xs">{blocked}</span>}
     </div>
   );
 }

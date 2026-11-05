@@ -71,15 +71,14 @@ describe('forging', () => {
     expect(beginBlocker(g.state)).toMatch(/already/);
   });
 
-  it('takes shape only while you cultivate, and is finished by choosing its shape', () => {
+  it('takes shape whatever you are doing (inirlan), and is finished by choosing its shape', () => {
     const g = ancestor();
     prepare(g);
     beginEpoch(g);
     g.state.action = null;
-    expect(shaping(g.state)).toBe(false);
+    expect(shaping(g.state)).toBe(true);
     tickUniverse(g, 3600);
-    expect(g.state.legacy.universe.hours).toBe(0);
-    g.state.action = { type: 'meditate' };
+    expect(g.state.legacy.universe.hours).toBe(1);
     shape(g);
     expect(epochReady(g.state)).toBe(true);
     expect(chooseShape(g, 'not-a-shape')).toBe(false);

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { itemStatLines } from '../itemStats';
 import { howToLearn, sourcesOf } from '../../data/techniqueSources';
 import { MARK_NAMES, ORIGIN_BY_ID } from '../../data/story';
 import { seenBeats } from '../../engine/systems/story';
@@ -162,6 +163,11 @@ function ItemCard({ id }: { id: string }) {
         {i.icon} {i.name}
       </strong>
       <span className="faint text-xs">{i.description}</span>
+      {itemStatLines(id).map((line) => (
+        <span key={line} className="jade text-xs">
+          {line}
+        </span>
+      ))}
       <span className="faint text-xs">Obtained {fmtInt(s.codex.items[id] ?? 0)}×</span>
       {sources.length > 0 && (
         <div className="col" style={{ gap: 2 }}>

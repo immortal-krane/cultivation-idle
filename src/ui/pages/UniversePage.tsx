@@ -162,13 +162,11 @@ function EpochUnderway({ which }: { which: UniverseKey }) {
         </div>
       ) : u.begun ? (
         <div className="col" style={{ gap: 6 }}>
-          <Bar value={u.hours} max={epoch.hours} label={`${duration((epoch.hours - u.hours) * 3600)} of cultivation left`} ariaLabel={`${epoch.name} taking shape`} />
+          <Bar value={u.hours} max={epoch.hours} label={`${duration((epoch.hours - u.hours) * 3600)} left`} ariaLabel={`${epoch.name} taking shape`} />
           <span className={`text-sm ${shaping(s, which) ? 'jade' : 'muted'}`}>
             {shaping(s, which)
-              ? 'Taking shape as you cultivate.'
-              : s.player.realm < def.realm
-                ? `It waits for you to reach ${realmTitle(def.realm)} again.`
-                : 'It takes shape while you meditate or sit in seclusion.'}
+              ? 'Taking shape, whatever you are doing, even while you are away.'
+              : `It waits for you to reach ${realmTitle(def.realm)} again.`}
           </span>
         </div>
       ) : (

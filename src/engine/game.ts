@@ -8,7 +8,7 @@ import { DAOS, type DaoId, DAO_AUTO_THRESHOLDS, DAO_QUEUE_MAX } from '../data/da
 import { MANUALS } from '../data/manuals';
 import type { SeclusionFocus } from '../data/seclusion';
 import { SKILL_ACTIONS } from '../data/skills';
-import type { EquipSlot, PathId, SkillId } from '../data/types';
+import type { EquipSlot, PathId, RootGrade, SkillId } from '../data/types';
 import { computeTotals, pathLevel } from './modifiers';
 import { newSeed } from './rng';
 import { clearStorage, exportString, importString, loadFromStorage, saveToStorage } from './save';
@@ -33,7 +33,7 @@ import { attemptAscent, chooseAscent, CORE_BODY } from './systems/ascent';
 import { buyTreasureLead, dropTreasureLead, setWanted } from './systems/treasureLeads';
 import { attemptRefining, startRefining, tickRefining } from './systems/dantianRefining';
 import { defendTown, tickInvasion } from './systems/invasion';
-import { buyFromOwnShelf, disbandSect, expandSectGrounds, holdBanquet, setSectGate, takeTerms, type PeaceTerm } from './systems/ownSect';
+import { buyFromOwnShelf, disbandSect, expandSectGrounds, giveToDisciple, holdBanquet, setGateRoot, setSectGate, takeElite, takeTerms, type PeaceTerm } from './systems/ownSect';
 import { holdSectTournament, type SectTournamentReport } from './systems/sectTournament';
 import { promoteDisciple } from './systems/lineage';
 import { pickBonusFriend } from './systems/friendship';
@@ -100,7 +100,7 @@ import { chooseSupreme, forgeGear, quickenTime, raiseSupreme, rewritePhysique, r
 import type { RaceId } from '../data/races';
 import { borrowShape, drawFromWell, faceChaosStorm, receiveTribute, rewritePrinciples, type Tribute } from './systems/beyondOrigin';
 import type { GiftKind } from '../data/gifts';
-import { contestTown, decideOnChild, foundClan, moveSeat, nameChild, sendCaravan, setChildDuty, spendTimeWithChild, teachChild, tickClan } from './systems/clan';
+import { contestTown, decideOnChild, foundClan, giveToChild, moveSeat, nameChild, sendCaravan, setChildDuty, spendTimeWithChild, teachChild, tickClan } from './systems/clan';
 import type { CaravanSize, ChildDuty } from '../data/clan';
 import { sendToGathering, type GatheringResult } from './systems/discipleGathering';
 import { runOpenTournament, type OpenTournamentReport } from './systems/openTournament';
@@ -2242,6 +2242,23 @@ export class Game implements GameContext {
 
   teachChild(uid: number): boolean {
     return this.did(teachChild(this, uid, Date.now()));
+  }
+
+  giveToChild(uid: number, itemId: string): boolean {
+    return this.did(giveToChild(this, uid, itemId, Date.now()));
+  }
+
+  giveToDisciple(uid: number, itemId: string): boolean {
+    return this.did(giveToDisciple(this, uid, itemId, Date.now()));
+  }
+
+  takeElite(sectId: string, index: number): boolean {
+    return this.did(takeElite(this, sectId, index, Date.now()));
+  }
+
+  setGateRoot(root: RootGrade | null): void {
+    setGateRoot(this, root);
+    this.commit();
   }
 
   spendTimeWithChild(uid: number): boolean {

@@ -1,4 +1,6 @@
 import { ITEMS } from '../../data/items';
+import { ROOT_GRADES } from '../../data/roots';
+import { sectGearShelf } from '../../data/sectGear';
 import { UPPER_OPENS } from '../../data/upperMap';
 import {
   DISCIPLE_GIVEN,
@@ -51,10 +53,12 @@ import { VEINS, type VeinDef } from '../../data/veins';
 import { WAR_RAID_INTERVAL } from '../../data/diplomacy';
 import { COMMON_TREASURY, SECT_BY_ID, UPPER_SECTS, type Alignment } from '../../data/sects';
 import type { Modifier, RootGrade } from '../../data/types';
-import { DAY_REAL_SEC } from '../../data/time';
+import { DAY_REAL_SEC, DAYS_PER_MONTH } from '../../data/time';
 import { chance, nextFloat, randInt, weightedPick } from '../rng';
 import { addStat, createInitialState, type DiscipleState, type GameContext, type GameState, type IncomingRaid, earnStones, spendStones } from '../state';
-import { addItem, haveForCost, payCost } from './inventory';
+import { addItem, haveForCost, payCost, removeItem } from './inventory';
+import { GIFT_WARMTH, isNurturing, nurtureStep } from './nurture';
+import { localDateKey } from './time';
 import { stonesPerKill } from './map';
 import { inSeclusion, noteMissed } from './seclusion';
 import { breakThrough, dutyWorth, forget, guardWorth, lifeDay, newLife, noteMoment, sectLog, traitOf } from './sectLife';
@@ -191,6 +195,19 @@ export function computeReputation(state: GameState): number {
   return Math.round(halls + disciples + raids + tournaments + lectures);
 }
 
+/** Spirit roots from the weakest up, for the gate's filter. */
+export const GATE_ROOTS: RootGrade[] = ['pseudo', 'mixed', 'human', 'earth', 'variant', 'heavenly'];
+
+/** Whether the gate takes this root in. */
+export function rootPasses(gate: RootGrade | null | undefined, grade: RootGrade): boolean {
+  return !gate || GATE_ROOTS.indexOf(grade) >= GATE_ROOTS.indexOf(gate);
+}
+
+export function setGateRoot(ctx: GameContext, root: RootGrade | null): void {
+  ctx.state.ownSect.gateRoot = root;
+  ctx.invalidate();
+}
+
 /** What leading a sect gives you personally: your specialty, plus the spirit vein under it. */
 export function ownSectModifiers(state: GameState): Modifier[] {
   if (!state.ownSect.founded) return [];
@@ -204,15 +221,19 @@ export function ownSectModifiers(state: GameState): Modifier[] {
   }
   const vein = hallLevel(state, 'spiritVein');
   if (vein > 0) out.push({ key: 'cultivationPct', value: vein * 6 });
+  // A sect that submitted teaches yours something of what it knows (O_foR_LiL_olD): half of what it gives a new disciple of its own.
+  for (const id of state.ownSect.submitted ?? []) {
+    for (const m of SECT_BY_ID[id]?.modifiers ?? []) out.push({ key: m.key, value: m.value * SUBMITTED_SHARE });
+  }
   return out;
 }
 
-function newDisciple(ctx: GameContext, now: number): DiscipleState {
+function newDisciple(ctx: GameContext, now: number, over?: { name: string; gender: DiscipleState['gender']; grade: RootGrade }): DiscipleState {
   const s = ctx.state;
-  const grade = weightedPick(s.rng, RECRUIT_GRADE_WEIGHTS, (e) => e.weight).grade as RootGrade;
+  const grade = over?.grade ?? (weightedPick(s.rng, RECRUIT_GRADE_WEIGHTS, (e) => e.weight).grade as RootGrade);
   const surname = DISCIPLE_SURNAMES[randInt(s.rng, 0, DISCIPLE_SURNAMES.length - 1)];
   const given = DISCIPLE_GIVEN[randInt(s.rng, 0, DISCIPLE_GIVEN.length - 1)];
-  const who = { name: `${surname} ${given}`, gender: (chance(s.rng, 0.5) ? 'male' : 'female') as DiscipleState['gender'] };
+  const who = over ? { name: over.name, gender: over.gender } : { name: `${surname} ${given}`, gender: (chance(s.rng, 0.5) ? 'male' : 'female') as DiscipleState['gender'] };
   return {
     uid: s.ownSect.nextDiscipleUid++,
     ...who,
@@ -293,6 +314,95 @@ export function disbandSect(ctx: GameContext): boolean {
 // and a sect that has submitted to yours adds its library. Bought with spirit stones: a sect master
 // has no contribution to spend.
 
+/** The share of a sect's own bonus that its submission teaches yours. */
+export const SUBMITTED_SHARE = 0.5;
+/** The share of a peace tribute a sect that submitted pays each month. */
+export const SUBMITTED_TRIBUTE_SHARE = 0.25;
+
+/** What a sect that submitted pays each month. */
+export function submittedTribute(state: GameState): number {
+  return Math.round(peaceTribute(state) * SUBMITTED_TRIBUTE_SHARE);
+}
+
+// An elite disciple from a sect that submitted: three to choose from each month, the same three all
+// month (drawn from the month and the sect, not the dice), and one may be called.
+export const ELITE_CANDIDATES = 3;
+const ELITE_GRADES: { grade: RootGrade; weight: number }[] = [
+  { grade: 'earth', weight: 6 },
+  { grade: 'variant', weight: 3 },
+  { grade: 'heavenly', weight: 1 },
+];
+export interface EliteCandidate {
+  name: string;
+  gender: DiscipleState['gender'];
+  grade: RootGrade;
+}
+const monthOf = (state: GameState) => Math.floor(dayIndex(state) / DAYS_PER_MONTH);
+
+export function eliteCandidates(state: GameState, sectId: string): EliteCandidate[] {
+  let seed = monthOf(state) * 31 + 7;
+  for (const ch of sectId) seed = (seed * 33 + ch.charCodeAt(0)) >>> 0;
+  const rng = { seed };
+  return Array.from({ length: ELITE_CANDIDATES }, () => ({
+    name: `${DISCIPLE_SURNAMES[randInt(rng, 0, DISCIPLE_SURNAMES.length - 1)]} ${DISCIPLE_GIVEN[randInt(rng, 0, DISCIPLE_GIVEN.length - 1)]}`,
+    gender: (chance(rng, 0.5) ? 'male' : 'female') as DiscipleState['gender'],
+    grade: weightedPick(rng, ELITE_GRADES, (e) => e.weight).grade,
+  }));
+}
+
+/** Why an elite disciple cannot be called from this sect now, or null. */
+export function eliteBlocker(state: GameState, sectId: string): string | null {
+  if (!(state.ownSect.submitted ?? []).includes(sectId)) return 'They have not submitted to you.';
+  if (state.ownSect.eliteMonth?.[sectId] === monthOf(state)) return 'You have called one of theirs this month.';
+  if (state.ownSect.disciples.length >= discipleCap(hallLevel(state, 'discipleHall'), state.ownSect.grounds ?? 0)) return 'Your Disciple Hall has no room.';
+  return null;
+}
+
+/** Call one of a submitted sect's elite disciples to yours. */
+export function takeElite(ctx: GameContext, sectId: string, index: number, now: number): boolean {
+  const s = ctx.state;
+  const who = eliteCandidates(s, sectId)[index];
+  if (!who || eliteBlocker(s, sectId)) return false;
+  const d = newDisciple(ctx, now, who);
+  d.realm = Math.max(1, Math.min(discipleRealmCap(s.ownSect.grounds ?? 0, s.player.realm), s.player.realm - 1));
+  d.loyalty = 45 + randInt(s.rng, 0, 10);
+  s.ownSect.disciples.push(d);
+  s.ownSect.eliteMonth = { ...(s.ownSect.eliteMonth ?? {}), [sectId]: monthOf(s) };
+  sectLog(ctx, `${d.name}, an elite of the ${SECT_BY_ID[sectId].name}, comes over to your sect at your call.`);
+  ctx.invalidate();
+  return true;
+}
+
+/** Why this disciple cannot be given a gift now, or null. */
+export function discipleGiftBlocker(state: GameState, uid: number, itemId: string, now: number): string | null {
+  const d = state.ownSect.disciples.find((x) => x.uid === uid);
+  if (!d) return 'Gone.';
+  if (d.away) return 'They are away.';
+  if (d.giftDate === localDateKey(now)) return 'They have had a gift from you today.';
+  if (!isNurturing(itemId) || (state.bank[itemId] ?? 0) <= 0) return 'Choose something to give.';
+  return null;
+}
+
+/** Give a disciple a pill, a Dao catalyst or a scroll: a step on their road, and loyalty. */
+export function giveToDisciple(ctx: GameContext, uid: number, itemId: string, now: number): boolean {
+  const s = ctx.state;
+  if (discipleGiftBlocker(s, uid, itemId, now)) return false;
+  const d = s.ownSect.disciples.find((x) => x.uid === uid)!;
+  removeItem(s, itemId, 1);
+  d.giftDate = localDateKey(now);
+  d.loyalty = Math.min(100, d.loyalty + GIFT_WARMTH);
+  d.progress += nurtureStep(itemId, d.realm);
+  const ceiling = discipleRealmCap(s.ownSect.grounds ?? 0, s.player.realm);
+  while (d.progress >= 1 && d.realm < ceiling) {
+    d.progress -= 1;
+    breakThrough(ctx, d, dayIndex(s));
+  }
+  if (d.realm >= ceiling) d.progress = Math.min(d.progress, 0.999);
+  sectLog(ctx, `You give ${d.name} ${ITEMS[itemId].name}.`);
+  ctx.invalidate();
+  return true;
+}
+
 /** Which old sect's library holds the scrolls of each path a sect of your own can follow. */
 export const PATH_LIBRARY: Record<string, string> = {
   sword: 'azureCloud',
@@ -319,6 +429,10 @@ const shelfPrice = (itemId: string) => Math.max(10, Math.round((ITEMS[itemId]?.s
 /** Everything your sect's halls could stock: the levels they ask, and the price. */
 export function ownShelves(state: GameState): OwnShelfEntry[] {
   const out: OwnShelfEntry[] = COMMON_TREASURY.map((e) => ({ itemId: e.itemId, price: shelfPrice(e.itemId), hall: 'treasureVault' as const, level: e.rank + 1 }));
+  // A sect that submitted sends its own gear too, sold nowhere else but its own treasury.
+  for (const id of state.ownSect.submitted ?? []) {
+    for (const e of sectGearShelf(id)) out.push({ itemId: e.itemId, price: shelfPrice(e.itemId), hall: 'treasureVault', level: e.rank + 1, from: id });
+  }
   const libraries = [PATH_LIBRARY[state.ownSect.specialty], ...(state.ownSect.submitted ?? [])].filter((id, i, all): id is string => !!id && all.indexOf(id) === i);
   for (const id of libraries) {
     for (const e of SECT_BY_ID[id]?.library ?? []) {
@@ -525,6 +639,13 @@ function runDay(ctx: GameContext, now: number, day: number, today = false): void
   const s = ctx.state;
   const sect = s.ownSect;
 
+  // The month's tribute from every sect that submitted.
+  if (day % DAYS_PER_MONTH === 0 && (sect.submitted ?? []).length) {
+    const paid = submittedTribute(s) * sect.submitted.length;
+    sect.pending.stones += paid;
+    if (today) sectLog(ctx, `The sects under yours send their tribute: ${paid.toLocaleString()} spirit stones.`);
+  }
+
   // ── Disciples cultivate ──────────────────────────────────────────
   const pavilion = hallLevel(s, 'scripturePavilion');
   for (const d of sect.disciples) {
@@ -623,8 +744,13 @@ function runDay(ctx: GameContext, now: number, day: number, today = false): void
     if (sect.recruitDays >= need) {
       sect.recruitDays = 0;
       const d = newDisciple(ctx, now);
-      sect.disciples.push(d);
-      sectLog(ctx, `${d.name} asks to be taken in, and is.`);
+      // The gate turns away a root below what you asked for: fewer come, and better (O_foR_LiL_olD).
+      if (rootPasses(sect.gateRoot, d.grade)) {
+        sect.disciples.push(d);
+        sectLog(ctx, `${d.name} asks to be taken in, and is.`);
+      } else {
+        sectLog(ctx, `${d.name} asks to be taken in, and is turned away at the gate: a ${ROOT_GRADES[d.grade].name}.`);
+      }
     }
   }
 

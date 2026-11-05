@@ -199,6 +199,14 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  94: (raw) => {
+    // What a submitted sect sends, and the root your gate asks for.
+    if (raw.ownSect) {
+      raw.ownSect.eliteMonth ??= {};
+      raw.ownSect.gateRoot ??= null;
+    }
+    return raw;
+  },
   93: (raw) => {
     // The early Dao levels may break through by themselves, off until chosen.
     raw.daoAuto ??= 0;

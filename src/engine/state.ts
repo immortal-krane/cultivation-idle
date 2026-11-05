@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 94;
+export const SAVE_VERSION = 95;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -754,6 +754,8 @@ export interface DiscipleState {
   away: { kind: 'hunt' | 'escort' | 'envoy' | 'leave'; regionId: string | null; untilDay: number } | null;
   /** A sworn sibling or a rival among the sect's disciples. */
   bond: { uid: number; kind: 'sworn' | 'rival' } | null;
+  /** The real date of your last gift to them (systems/nurture.ts). */
+  giftDate?: string | null;
 }
 
 /** One old sect's regard for your sect, and any pact between you (data/diplomacy.ts). */
@@ -824,6 +826,10 @@ export interface OwnSectState {
   relations: Record<string, SectRelation>;
   /** Old sects that have submitted to yours as the price of peace (systems/ownSect.ts, takeTerms): their founder's trial and library are open to you. */
   submitted: string[];
+  /** The month you last called an elite disciple from each sect that submitted (systems/ownSect.ts, takeElite). */
+  eliteMonth: Record<string, number>;
+  /** The weakest root your gate takes in; those below are turned away (Duty list, O_foR_LiL_olD). Null: anyone. */
+  gateRoot: RootGrade | null;
   log: { at: number; text: string }[];
 }
 
@@ -926,6 +932,8 @@ export interface ChildState {
   /** The real dates of their last lesson and the last afternoon together (one of each a day). */
   lessonDate: string | null;
   timeDate: string | null;
+  /** The real date of your last gift to them (systems/nurture.ts). */
+  giftDate?: string | null;
   /** Whether you have named them yourself. */
   named: boolean;
 }
@@ -1672,6 +1680,8 @@ export function createInitialState(seed: number, now: number): GameState {
       request: null,
       relations: {},
       submitted: [],
+      eliteMonth: {},
+      gateRoot: null,
       log: [],
     },
     caches: { day: -1, dug: [] },

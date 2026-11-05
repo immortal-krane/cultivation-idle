@@ -1073,11 +1073,13 @@ export function WorldGuide() {
           the gate. The old sects come to regard you well or badly: send gifts and envoys, ally with two at most (allies come
           to your aid when you are raided), or go to war and win it in strikes until they sue for peace. Then you name the
           terms: their tribute in stones, two of their disciples (grudging at first), one of the spirit veins they hold, or
-          their submission, which opens their founder&rsquo;s inheritance trial to you and adds their library to your shelves. Your
+          their submission, which opens their founder&rsquo;s inheritance trial to you, adds their library and gear to your shelves, pays a
+          tribute every month, teaches your sect something of what they know, and lets you call one of their elite disciples each month. Your
           Treasure Vault and Scripture Pavilion stock what the old sects&rsquo; treasuries hold and your path&rsquo;s scrolls, more as
           each rises, for spirit stones. Once you have come up to the Upper Lands, some raids come down from its sects: harder, and
           richer when turned back.
-          A loyal disciple (loyalty 80) can be taken as your own personal disciple, and a newcomer sent home in their first
+          The gate can be set to turn away roots below one you choose, and the list counts and filters your disciples by duty. A gift of a
+          pill, a Dao catalyst or a scroll, once a day, helps a disciple on and raises their loyalty. A loyal disciple (loyalty 80) can be taken as your own personal disciple, and a newcomer sent home in their first
           week costs nobody loyalty. Loyalty rises a little each day while your sect&rsquo;s name stands, and a banquet buys
           more for everyone at home, once in ten days. A sect can be disbanded from the Halls tab: the halls, grounds and
           disciples are lost, and a season must pass before you found another.
@@ -1203,7 +1205,8 @@ export function WorldGuide() {
           children&rsquo;s realms, your towns and your caravans, gives the clan&rsquo;s head a bonus.
         </p>
         <p>
-          A clan outlives the life that founded it. The next life is born into it, its name and seat standing and founded already, though
+          A gift of a pill, a Dao catalyst or a scroll, once a day, brings a child closer, helps them on once they cultivate, and gives a
+          child not yet grown a year of growing. A clan outlives the life that founded it. The next life is born into it, its name and seat standing and founded already, though
           the children, towns and caravans stay with the old life. The greater the clan grew, the stronger the blood it leaves: a step of
           luck and of cultivation for each tier it reached, up to {CLAN_LINE_MAX}. Its seat is marked on the map.
         </p>
@@ -1312,7 +1315,7 @@ export function LegacyGuide() {
         <p>
           Past {realmTitle(UNIVERSE_REALM)} there is nothing left to climb, so you make something: a universe of your own, in{' '}
           {EPOCHS.length} epochs of genesis, from {EPOCHS[0].name} to {EPOCHS[EPOCHS.length - 1].name}. Each asks for levels in its
-          own Daos and for Dao Fragments to begin, then takes shape while you meditate or sit in seclusion, a few days at a time.
+          own Daos and for Dao Fragments to begin, then takes shape on its own, whatever you are doing, a few days at a time.
           When it is whole you choose how it formed, from three shapes, each a different bonus.
         </p>
         <p>

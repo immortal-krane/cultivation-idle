@@ -36,6 +36,7 @@ import {
   type CaravanSize,
   type ChildDuty,
 } from '../../data/clan';
+import { ITEMS } from '../../data/items';
 import { REGION_MAP_BY_ID } from '../../data/map';
 import { DISCIPLE_GIVEN } from '../../data/ownSect';
 import { realmTitle } from '../../data/realms';
@@ -50,7 +51,9 @@ import { chance, nextFloat, randInt } from '../rng';
 import { addStat, type CaravanState, type ChildState, type GameContext, type GameState, earnStones, spendStones } from '../state';
 import { bondLevel, partnerDef } from './companions';
 import { relationOf } from './diplomacy';
+import { removeItem } from './inventory';
 import { effectiveLuck } from './luck';
+import { CHILD_GIFT_YEARS, GIFT_WARMTH, isNurturing, nurtureStep } from './nurture';
 import { roadsBetween } from './map';
 import { playerDuelStats, playerProgress, rivalStatsAt, simulateDuel, type DuelStats } from './rivals';
 import { enemySect } from './sectWar';
@@ -237,6 +240,33 @@ export function teachChild(ctx: GameContext, uid: number, now: number): boolean 
   c.closeness = Math.min(100, c.closeness + CHILD_LESSON_CLOSENESS);
   grow(ctx, c, CHILD_LESSON * ROOT_GRADES[c.grade].mult);
   ctx.log(`👪 You sit ${c.name} down and go through it with them.`, 'info');
+  ctx.invalidate();
+  return true;
+}
+
+/** Why this child cannot be given a gift now, or null. */
+export function childGiftBlocker(state: GameState, uid: number, itemId: string, now: number): string | null {
+  const c = state.clan.children.find((x) => x.uid === uid);
+  if (!c) return 'Gone.';
+  if (c.giftDate === localDateKey(now)) return 'They have had a gift from you today.';
+  if (!isNurturing(itemId) || (state.bank[itemId] ?? 0) <= 0) return 'Choose something to give.';
+  return null;
+}
+
+/**
+ * Give a child a pill, a Dao catalyst or a scroll, once a day: closeness, a step on their road once
+ * they are old enough, and, until they are grown, a year of growing (O_foR_LiL_olD).
+ */
+export function giveToChild(ctx: GameContext, uid: number, itemId: string, now: number): boolean {
+  const s = ctx.state;
+  if (childGiftBlocker(s, uid, itemId, now)) return false;
+  const c = s.clan.children.find((x) => x.uid === uid)!;
+  removeItem(s, itemId, 1);
+  c.giftDate = localDateKey(now);
+  c.closeness = Math.min(100, c.closeness + GIFT_WARMTH);
+  if (!isGrown(s, c)) c.bornDay -= CHILD_GIFT_YEARS * DAYS_PER_YEAR;
+  if (ageOf(s, c) >= CULTIVATE_AGE) grow(ctx, c, nurtureStep(itemId, c.realm));
+  ctx.log(`👪 You give ${c.name} ${ITEMS[itemId].name}.`, 'info');
   ctx.invalidate();
   return true;
 }

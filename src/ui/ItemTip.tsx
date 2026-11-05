@@ -4,6 +4,7 @@ import { itemSources, itemUses } from '../engine/systems/codex';
 import { goalHave } from '../engine/systems/presets';
 import { fmt } from './format';
 import { HoverCard } from './HoverCard';
+import { itemStatLines } from './itemStats';
 import { useGame } from './useGame';
 
 /**
@@ -39,6 +40,11 @@ function ItemCardBody({ id }: { id: string }) {
         {def.sellPrice ? ` · sells for 💠 ${fmt(def.sellPrice)}` : ''}
       </span>
       <span className="text-xs">{def.description}</span>
+      {itemStatLines(id).map((line) => (
+        <span key={line} className="text-xs jade">
+          {line}
+        </span>
+      ))}
       {from.length > 0 && (
         <span className="text-xs">
           <span className="faint">From: </span>

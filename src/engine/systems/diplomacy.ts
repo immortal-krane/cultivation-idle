@@ -74,7 +74,7 @@ export function allyHelp(state: GameState): number {
 export function raidingSect(state: GameState, rng: RngState): SectDef {
   const war = enemies(state);
   if (war.length && chance(rng, WAR_RAID_SHARE)) return war[randInt(rng, 0, war.length - 1)];
-  const open = MORTAL_SECTS.filter((s) => relationOf(state, s.id).pact !== 'ally');
+  const open = MORTAL_SECTS.filter((s) => relationOf(state, s.id).pact !== 'ally' && !(state.ownSect.submitted ?? []).includes(s.id));
   const from = open.length ? open : MORTAL_SECTS;
   return from[randInt(rng, 0, from.length - 1)];
 }
