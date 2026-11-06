@@ -239,7 +239,7 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
 }
 
 /**
- * The teleportation array: somewhere you have stood before, reached at once, for a great many
+ * The teleportation array: anywhere your realm can bear, dearer where you have never stood, reached at once, for
  * spirit stones (systems/map.ts). Offered beside the road, so the two prices can be compared.
  */
 export function TeleportOffer({ regionId, onDone, bare = false }: { regionId: string; onDone?: () => void; bare?: boolean }) {

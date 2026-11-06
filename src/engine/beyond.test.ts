@@ -100,8 +100,8 @@ function sovereign(realm = DAO_ANCESTOR + 1, mastered: DaoId[] = ['fire', 'water
 }
 
 describe('the ladder past Dao Ancestor', () => {
-  it('runs to the Nameless One, eighteen realms on, each harder than the last, and only the first few open', () => {
-    expect(REALMS).toHaveLength(36);
+  it('runs to True Eternity, twenty-four realms on, each harder than the last', () => {
+    expect(REALMS).toHaveLength(42);
     expect(REALMS[DAO_ANCESTOR + 1].name).toBe('Dao Sovereign');
     expect(REALMS[35].name).toBe('Nameless One');
     expect(LAST_OPEN_REALM).toBe(DAO_ANCESTOR + BEYOND_OPEN);
@@ -280,7 +280,7 @@ describe('the save', () => {
     const old = JSON.parse(serialize(g.state));
     delete old.beyond;
     old.version = 76;
-    expect(deserialize(JSON.stringify(old)).beyond).toEqual({ throne: [], throneDay: '', supreme: null, supremeLevel: 0, defy: false, fateRewritten: null, timeDay: '', condenseSec: 0, forged: {}, ownRealm: null, tributeDay: '', stormDay: '', chaosTempered: 0, wellSec: 0, principles: [], principleDay: '', remakeDay: '', acrossDay: '' });
+    expect(deserialize(JSON.stringify(old)).beyond).toEqual({ throne: [], throneDay: '', supreme: null, supremeLevel: 0, defy: false, fateRewritten: null, timeDay: '', condenseSec: 0, forged: {}, ownRealm: null, tributeDay: '', stormDay: '', chaosTempered: 0, wellSec: 0, principles: [], principleDay: '', remakeDay: '', acrossDay: '', voidDay: '', voidWalk: null, voidBest: 0, pact: null, pactDay: '', unbound: null, unboundDay: '', being: null, lastFailure: null, unwritten: false, ladder: { rung: 0, shutDay: '' } });
     const v77 = JSON.parse(serialize(g.state));
     delete v77.beyond.defy;
     delete v77.beyond.timeDay;

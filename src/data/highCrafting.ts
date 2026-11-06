@@ -81,6 +81,11 @@ export const HIGH_TIERS: HighTier[] = [
   // And, last, on motes of what lies past space and time.
   { realm: 34, level: 95, epithet: 'Worldwalker', rare: 'boundless_mote', core: 'genesis_spark', rareQty: 5, coreQty: 6, secs: 132 },
   { realm: 35, level: 95, epithet: 'Unnamed', rare: 'boundless_mote', core: 'genesis_spark', rareQty: 8, coreQty: 8, secs: 140 },
+  // The path beyond the Dao: the Abyssal Pearl from Void Walker, Unwritten Ink from Beyond Creation.
+  { realm: 37, level: 95, epithet: 'Gapwalker', rare: 'abyss_pearl', core: 'boundless_mote', rareQty: 5, coreQty: 6, secs: 148 },
+  { realm: 38, level: 95, epithet: 'Unbound', rare: 'abyss_pearl', core: 'boundless_mote', rareQty: 8, coreQty: 8, secs: 156 },
+  { realm: 40, level: 95, epithet: 'Unwritten', rare: 'unwritten_ink', core: 'abyss_pearl', rareQty: 5, coreQty: 6, secs: 164 },
+  { realm: 41, level: 95, epithet: 'Everlasting', rare: 'unwritten_ink', core: 'abyss_pearl', rareQty: 8, coreQty: 8, secs: 172 },
 ];
 
 /** One weapon per type per tier, so no path is left holding a mortal blade. */

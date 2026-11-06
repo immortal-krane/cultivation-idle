@@ -1,6 +1,7 @@
 import { BOARD_SIZE, BOARDS, PUBLISH_EVERY_MS, type BoardId } from '../data/heavenlyRanking';
 import type { Game } from '../engine/game';
 import { rankingRow, type RankingEntry } from '../engine/systems/heavenlyRanking';
+import { sectRow, type SectEntry } from '../engine/systems/sectBouts';
 import { supabase } from './supabase';
 
 /**
@@ -10,7 +11,7 @@ import { supabase } from './supabase';
  */
 
 const TABLE = 'cultivators';
-const COLUMNS = 'user_id, slot, name, title, race, path, realm, stage, power, kills, achievements, wealth, lives, build, updated_at';
+const COLUMNS = 'user_id, slot, name, title, race, path, realm, stage, power, kills, achievements, wealth, lives, eternity, build, updated_at';
 
 /**
  * Put this cultivator's standing on the ranking, or bring it up to date. An update, then an insert
@@ -37,6 +38,8 @@ export async function withdrawStanding(userId: string, slot: number): Promise<vo
   if (!supabase) return;
   const { error } = await supabase.from(TABLE).delete().eq('user_id', userId).eq('slot', slot);
   if (error) throw error;
+  // Off the ranking is off the sects' board too. If that table is not there yet, there is nothing to take.
+  await supabase.from(SECTS_TABLE).delete().eq('user_id', userId).eq('slot', slot);
 }
 
 function columnOf(board: BoardId): string {
@@ -69,6 +72,39 @@ export async function placeOn(board: BoardId, value: number, realms: Realms = nu
   return (count ?? 0) + 1;
 }
 
+const SECTS_TABLE = 'player_sects';
+
+/** Bring your sect's row up to date, or take it away (supabase/migrations/010_sect_ranking.sql). */
+async function publishSect(userId: string, slot: number, game: Game): Promise<void> {
+  if (!supabase) return;
+  if (!game.state.ownSect.founded) {
+    await supabase.from(SECTS_TABLE).delete().eq('user_id', userId).eq('slot', slot);
+    return;
+  }
+  const row = sectRow(game);
+  const updated = await supabase.from(SECTS_TABLE).update(row).eq('user_id', userId).eq('slot', slot).select('slot');
+  if (updated.error) throw updated.error;
+  if (!updated.data.length) {
+    const inserted = await supabase.from(SECTS_TABLE).insert({ user_id: userId, slot, ...row });
+    if (inserted.error) throw inserted.error;
+  }
+}
+
+/** The strongest sects whose founders stand in these realms. Throws while 010 has not been run. */
+export async function fetchSects(realms: { min: number; max: number }): Promise<SectEntry[]> {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from(SECTS_TABLE)
+    .select('user_id, slot, name, founder, realm, might, reputation, disciples, conquered')
+    .eq('hidden', false)
+    .gte('realm', realms.min)
+    .lte('realm', realms.max)
+    .order('might', { ascending: false })
+    .limit(BOARD_SIZE);
+  if (error) throw error;
+  return (data ?? []) as unknown as SectEntry[];
+}
+
 let lastPublished = 0;
 
 /**
@@ -83,4 +119,6 @@ export async function keepStandingFresh(userId: string, slot: number, game: Game
   } catch {
     lastPublished = 0;
   }
+  // Apart from the standing: a board not yet open must not cost anyone their place on the other.
+  await publishSect(userId, slot, game).catch(() => {});
 }

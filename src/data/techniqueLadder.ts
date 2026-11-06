@@ -132,7 +132,7 @@ const pick = <T,>(pool: T[], i: number) => pool[i % pool.length];
  * The realms past Dao Ancestor (data/realms.ts, BEYOND): their arts take their epithet from the
  * realm and their path's own word, so each is named for where it is learned and nothing repeats.
  */
-const BEYOND_EPITHETS = ['Dao-Ruling', 'Dao-Commanding', 'Dao-Crowning', 'Heaven-Defying', 'Fate-Severing', 'Timeless', 'Primordial', 'Primeval', 'Chaos-Ruling', 'Chaos-Ordering', 'Chaos-Surpassing', 'Origin-Finding', 'Origin-Writing', 'Origin-Crowned', 'Genesis', 'Boundless', 'Ever-Springing', 'Nameless'];
+const BEYOND_EPITHETS = ['Dao-Ruling', 'Dao-Commanding', 'Dao-Crowning', 'Heaven-Defying', 'Fate-Severing', 'Timeless', 'Primordial', 'Primeval', 'Chaos-Ruling', 'Chaos-Ordering', 'Chaos-Surpassing', 'Origin-Finding', 'Origin-Writing', 'Origin-Crowned', 'Genesis', 'Boundless', 'Ever-Springing', 'Nameless', 'Gap-Walking', 'Abyss-Drawn', 'Rule-Breaking', 'World-Shaping', 'Draft-Striking', 'Everlasting'];
 const PATH_WORD: Record<PathId, string> = {
   jian: 'Sword', dao: 'Saber', qiang: 'Spear', gun: 'Staff', bian: 'Whip', shan: 'Fan', quan: 'Fist', soul: 'Soul', spell: 'Spell', poison: 'Venom', formation: 'Array',
 };

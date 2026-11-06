@@ -73,6 +73,8 @@ const list: ItemDef[] = [
   { id: 'law_shard', name: 'Shard of Chaos Law', category: 'material', icon: '⚖️', sellPrice: 8_400_000_000, description: 'A law once set down in chaos, broken off where it held. From Chaos Emperor, gear is forged from it.' },
   { id: 'genesis_spark', name: 'Spark of Genesis', category: 'material', icon: '✴️', sellPrice: 110_000_000_000, description: 'A spark struck off a universe as it was made. From Origin Sovereign, gear is forged from it.' },
   { id: 'boundless_mote', name: 'Mote of the Boundless', category: 'material', icon: '♾️', sellPrice: 1_450_000_000_000, description: 'A speck of what lies past space and time, with no edge anywhere. From Boundless Transcendent, gear is forged from it.' },
+  { id: 'abyss_pearl', name: 'Abyssal Pearl', category: 'material', icon: '🫧', sellPrice: 19_000_000_000_000, description: 'Grown around a grain of nothing, at a depth where nothing is all there is. It is cold, and it is heavier than it should be.' },
+  { id: 'unwritten_ink', name: 'Unwritten Ink', category: 'material', icon: '🖋️', sellPrice: 245_000_000_000_000, description: 'Ink for a stroke that has not been made. Whatever you put it to has not quite happened yet.' },
   { id: 'ember_scale', name: 'Ember Scorpion Scale', category: 'material', icon: '🦂', sellPrice: 60, description: 'Hot enough to light paper.' },
   { id: 'frost_wolf_fang', name: 'Frost Wolf Fang', category: 'material', icon: '🐺', sellPrice: 95, description: 'Rimed with ice that never melts.' },
   { id: 'thunder_eagle_feather', name: 'Thunder Eagle Feather', category: 'material', icon: '🪶', sellPrice: 180, description: 'Sparks leap between its barbs.' },

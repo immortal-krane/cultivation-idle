@@ -61,7 +61,7 @@ export const DATA_WE_STORE = [
     keptFor: 'Up to two years, then deleted.',
   },
   {
-    what: 'The Heavenly Ranking, only if you join it: your cultivator’s name, title, race, path, realm, combat power and fighting numbers, beasts slain, achievements, spirit stones and which life it is',
+    what: 'The Heavenly Ranking, only if you join it: your cultivator’s name, title, race, path, realm, combat power and fighting numbers, beasts slain, achievements, spirit stones and which life it is, and, if you lead a sect, its name, strength, renown and how many disciples and lower realms it holds',
     where: 'Supabase, where every visitor to the ranking can read it. Never your email or anything else about your account.',
     why: 'So other players can see where you stand and duel your cultivator. Nothing is published until you press “Show me on the Heavenly Ranking”.',
     basis: 'Your consent, given by joining. Withdraw it at any time with “Take me off it”, which deletes the entry.',

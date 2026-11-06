@@ -1,4 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
+import { LOWER_REALMS_OPEN, SCRIPTURE_EVERY } from '../engine/systems/lowerRealms';
+import { LOWER_REALMS_TOTAL } from '../data/lowerRealms';
 import { CLAN_LINE_MAX } from '../engine/systems/clan';
 import { DAO_AUTO_MAX_LEVEL } from '../data/daos';
 import { PERIL_FAIL_SHARE, PERIL_HOURS, PERIL_REWARD_MULT, RANK_TRIAL_SHARE } from '../engine/systems/sect';
@@ -339,8 +341,7 @@ export function CultivationGuide() {
         </p>
         <p>
           <strong>Past Dao Ancestor.</strong> The ladder goes on, {REALMS.length - DAO_ANCESTOR - 1} realms more, from Dao Sovereign to
-          the Nameless One, and the road runs through the universe you forge (an epoch for the first, nine by the last). The first
-          all eighteen are open. A Dao Sovereign seats up to {THRONE_SEATS} mastered Daos on the Dao Throne, and each gives what it gives
+          True Eternity, and the road runs through the universe you forge (an epoch for the first, nine from the Nameless One on). All of them are open. A Dao Sovereign seats up to {THRONE_SEATS} mastered Daos on the Dao Throne, and each gives what it gives
           twice; a Dao Emperor&rsquo;s mastered Daos press on every enemy, and their blows land softer; a Dao Supreme takes one
           mastered Dao on past the last level, for Dao Seals, the rare drop of the realms past Dao Ancestor. Then, on the
           Cultivation page: a Heavenly Transcendent can strike back at the tribulation, which opens harder but weakens with every
@@ -360,6 +361,14 @@ export function CultivationGuide() {
           day. Last: a Boundless Transcendent can step into a friend&rsquo;s universe once a day and bring back one of its shapes for
           a day (online, with friends from the Fellow Daoists page); echoes of an Eternal Origin&rsquo;s greatest past lives fight beside
           them; and the Nameless One writes their name beside a Dao on the last page, so that it gives more in every life after.
+        </p>
+        <p>
+          <strong>The Path Beyond the Dao.</strong> Past the Nameless One are six more, each with a power of its own, all on the Cultivation page. A Void Walker walks out into the gaps between universes once a
+          day: each gap is a harder fight and a richer purse, and you choose when to go home, for if a gap beats you, you come home with half. An Abyssal Origin swears one pact at a time,
+          giving up part of one bonus for more of another, and can break it whenever they like. An Unbound Existence unties one rule: one more technique on the belt, one more treasure attuned,
+          or one more companion at their side. Beyond Creation makes a being, once a life, which fights beside them and grows with five parts taken from great beasts. The Unwritten strikes out one
+          thing a life: their last failed breakthrough or tribulation, or a curse. And at True Eternity the years stop counting, and there is a ladder with no top, a little more strength on each
+          rung, and a board of its own on the Heavenly Ranking.
         </p>
       </PageSection>
 
@@ -892,7 +901,7 @@ export function WorldGuide() {
       <PageSection page="world">
         <p>
           The map of the {REGION_MAP.length} regions of the mortal world. Travel between towns takes time; a teleport array is
-          quicker for a fee. Each town has a market, and the larger ones an auction house, a teahouse and more.
+          quicker for a fee, and goes anywhere your realm allows, somewhere you have never been at double the price. Each town has a market, and the larger ones an auction house, a teahouse and more.
         </p>
         <p>
           <strong>The Upper Lands.</strong> From {realmTitle(UPPER_OPENS)} a second map opens: the {UPPER_MAP.length} regions
@@ -1078,6 +1087,10 @@ export function WorldGuide() {
           Treasure Vault and Scripture Pavilion stock what the old sects&rsquo; treasuries hold and your path&rsquo;s scrolls, more as
           each rises, for spirit stones. Once you have come up to the Upper Lands, some raids come down from its sects: harder, and
           richer when turned back.
+          Beside your named disciples, outer disciples come up the mountain by the dozen and rise through three bands. They stand at the gate,
+          and from {REALMS[LOWER_REALMS_OPEN].name}, once your own world has a sect&rsquo;s submission or two spirit veins to show for it, they march
+          on the {LOWER_REALMS_TOTAL.toLocaleString()} other lower realms: each one taken pays while they work it, and every {SCRIPTURE_EVERY} give up a
+          scripture. If you are on the Heavenly Ranking your sect stands on the sects&rsquo; board on Fellow Daoists, and fights a bout a day there.
           The gate can be set to turn away roots below one you choose, and the list counts and filters your disciples by duty. A gift of a
           pill, a Dao catalyst or a scroll, once a day, helps a disciple on and raises their loyalty. A loyal disciple (loyalty 80) can be taken as your own personal disciple, and a newcomer sent home in their first
           week costs nobody loyalty. Loyalty rises a little each day while your sect&rsquo;s name stands, and a banquet buys
@@ -1177,7 +1190,7 @@ export function WorldGuide() {
       <PageSection page="lineage">
         <p>
           Bow to a master for guidance and, once, a favour that does what it says. From {realmTitle(TAKE_DISCIPLE_REALM)} you
-          can take up to {MAX_DISCIPLES} disciples of your own: teach them, let one fight at your side, and in time send them to
+          can take up to {MAX_DISCIPLES} disciples of your own: teach them, give them something useful once a day, let one fight at your side, and in time send them to
           join your own sect.
         </p>
         <p>
@@ -1201,7 +1214,8 @@ export function WorldGuide() {
           towns&rsquo; markets: a longer road and a city pay better, a dangerous road draws bandits, and a grown child riding along keeps
           most of them off. While you are at war with a sect, through your own sect or your sect&rsquo;s war of the week, its town can be
           stormed: two guards and a commander, with your grown children fighting beside you. A town held pays tribute every day and adds a
-          caravan; once a month its old sect may come for it, and children set to guard it make it hold. Prestige, from your
+          caravan; once a month its old sect may come for it, and children set to guard it make it hold. Any town can also be bought for
+          good, and no sect comes for it, or rented for a month for its tribute and a caravan. Prestige, from your
           children&rsquo;s realms, your towns and your caravans, gives the clan&rsquo;s head a bonus.
         </p>
         <p>
@@ -1222,7 +1236,7 @@ export function ProfessionsGuide() {
     <>
       <p className="wiki-lede">
         Professions level by doing them, and each opens on its own page as soon as you could do something useful in it.
-        Gathering feeds crafting, and crafting feeds everything else.
+        Gathering feeds crafting, and crafting feeds everything else. Divination has a use for its threads and fragments beyond the fortunes: its readings, cast once a day each, from a hunter&rsquo;s star to a fated meeting, and past level 99 its mansions go further.
       </p>
       <p>
         Your realm sets how high a profession can climb, to 99 by {realmTitle(6)}. Past that, each immortal realm from{' '}

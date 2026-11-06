@@ -50,7 +50,7 @@ const QUESTIONS: { q: string; a: () => string }[] = [
   },
   {
     q: 'Is there a faster way to travel?',
-    a: () => 'Every place’s sheet on the World map has a teleportation array, which takes you there at once for spirit stones.',
+    a: () => 'Every place’s sheet on the World map has a teleportation array, which takes you there at once for spirit stones. You do not have to have been there, though a place you have never seen costs twice as much.',
   },
   {
     q: 'How do I reach the Upper Lands, and what happens to my sect?',

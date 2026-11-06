@@ -13,7 +13,7 @@ import type { Modifier } from './types';
  */
 export const REALM_IMPRINTS = [0, 3, 12, 40, 110, 280, 400, 540, 700, 880, 1080, 1280, 1480, 1680, 1880, 2080, 2280, 2480,
   // Past Dao Ancestor (data/realms.ts, BEYOND), two hundred more a realm as before.
-  ...Array.from({ length: 18 }, (_, i) => 2480 + 200 * (i + 1))];
+  ...Array.from({ length: 24 }, (_, i) => 2480 + 200 * (i + 1))];
 export const VOLUNTARY_REALM_REQ = 2;
 /** Wisdom of Age (systems/legacy.ts, wisdomOfAge): a point a rank for every this many days lived, up to the cap. */
 export const WISDOM_DAYS_PER_PCT = 5;

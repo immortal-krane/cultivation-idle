@@ -706,6 +706,78 @@ export const LATE_OPPORTUNITIES: OpportunityDef[] = [
       { id: 'leave', label: 'Leave it unfinished', success: { text: 'Some things are better begun than finished. You let it be.', karma: 4, insight: { dao: 'eternity', amount: 300 } } },
     ],
   },
+  {
+    id: 'aGapOpensUnderfoot', title: 'A Gap Opens Underfoot', icon: '🕳️', sources: ['meditate', 'explore'], minRealm: 36, weight: 5,
+    text: 'You put your foot down, and for one step there is nothing under it: a gap between universes, wide open, with a warm wind coming up out of it.',
+    choices: [
+      {
+        id: 'step', label: 'Take the step', check: { kind: 'luck', difficulty: 0.55 },
+        success: { text: 'You come down somewhere else, and then, without hurrying, back. Something came with you, stuck to your sole.', items: [{ itemId: 'abyss_pearl', qty: 1 }], insight: { dao: 'void', amount: 800 } },
+        failure: { text: 'It is a long way down and a long way back. You are not the same shape for some days.', turbulence: 45 },
+      },
+      { id: 'over', label: 'Step over it', success: { text: 'You have walked further on worse. It closes behind you, a little disappointed.', daoHeart: 6, stability: 80 } },
+    ],
+  },
+  {
+    id: 'theBrokerCalls', title: 'The Broker Calls', icon: '🤝', sources: ['meditate'], minRealm: 37, weight: 4,
+    text: 'Something from the deep sits down across from you, with the manners of someone who has already read your file. It would like to make you an offer.',
+    choices: [
+      {
+        id: 'hear', label: 'Hear it out, and give nothing', check: { kind: 'daoLevel', min: 9 },
+        success: { text: 'You let it talk until it has told you what it wants, which is worth knowing. It leaves its pen behind.', insight: { dao: 'truth', amount: 800 }, karma: 3 },
+        failure: { text: 'You are nearly sure you said nothing. You check, and a small thing you were fond of is gone.', daoHeart: -5, turbulence: 30 },
+      },
+      { id: 'door', label: 'Show it the door', success: { text: 'It goes politely, and says it will be in touch. It will.', daoHeart: 7 } },
+    ],
+  },
+  {
+    id: 'aRuleLetsGo', title: 'A Rule Lets Go', icon: '🪢', sources: ['meditate', 'explore'], minRealm: 38, weight: 4,
+    text: 'For about as long as a breath, nothing falls. The water stands in the air, and the sparrows look as surprised as you are. Somewhere, a rule has slipped.',
+    choices: [
+      {
+        id: 'tie', label: 'Tie it back on', check: { kind: 'luck', difficulty: 0.5 },
+        success: { text: 'You find the loose end and make it fast. The sparrows come down. The rule leaves a little of itself in your fingers.', items: [{ itemId: 'abyss_pearl', qty: 2 }], karma: 4 },
+        failure: { text: 'It slides through your hand and takes the skin with it, and it goes back on by itself, crooked.', turbulence: 40 },
+      },
+      { id: 'look', label: 'Watch, while it lasts', success: { text: 'You will not see this again, and you pay attention. It is worth having seen.', insight: { dao: 'space', amount: 500 } } },
+    ],
+  },
+  {
+    id: 'aToolLeftOut', title: 'A Tool Left Out', icon: '🔨', sources: ['explore'], minRealm: 39, weight: 5,
+    text: 'On a flat stone, as if somebody had only stepped away, lies a tool for making something. You cannot say what. It fits your hand better than your own hand does.',
+    choices: [
+      {
+        id: 'use', label: 'Make something with it', check: { kind: 'daoLevel', min: 9 },
+        success: { text: 'It is very small, and it is alive, and it looks at you and then walks off to get on with things. The tool leaves a stain of ink on your palm.', items: [{ itemId: 'unwritten_ink', qty: 1 }], insight: { dao: 'creation', amount: 800 } },
+        failure: { text: 'It comes out wrong. You do what has to be done, and you do not speak of it.', daoHeart: -5, turbulence: 35 },
+      },
+      { id: 'leave', label: 'Leave it for its owner', success: { text: 'You put it back exactly straight. Something, a very long way off, notices.', karma: 6 } },
+    ],
+  },
+  {
+    id: 'aDraftOfThisDay', title: 'A Draft of This Day', icon: '📄', sources: ['meditate'], minRealm: 40, weight: 4,
+    text: 'A page drifts down. On it is this morning, as you lived it, with one line crossed out and a better one written in over it in somebody else’s hand.',
+    choices: [
+      {
+        id: 'keep', label: 'Keep it as you wrote it', check: { kind: 'luck', difficulty: 0.5 },
+        success: { text: 'You strike the correction, and the day stays yours. There is a little wet ink left over.', items: [{ itemId: 'unwritten_ink', qty: 2 }], daoHeart: 5 },
+        failure: { text: 'Whoever it is corrects it back, and you cannot now remember how it went.', turbulence: 45 },
+      },
+      { id: 'accept', label: 'Take the better line', success: { text: 'It is better. You try not to mind that.', insight: { dao: 'fate', amount: 500 } } },
+    ],
+  },
+  {
+    id: 'theSeatKept', title: 'The Seat That Was Kept', icon: '🪑', sources: ['meditate', 'explore'], minRealm: 41, weight: 4,
+    text: 'Someone has kept you a place, on a bench in an hour that does not move. The tea is hot, and it has been hot for longer than there has been tea.',
+    choices: [
+      {
+        id: 'sit', label: 'Sit for a while', check: { kind: 'daoLevel', min: 9 },
+        success: { text: 'You sit. Nothing happens, at great length, and you get up the better for it.', items: [{ itemId: 'unwritten_ink', qty: 3 }], insight: { dao: 'eternity', amount: 900 } },
+        failure: { text: 'It is hard to remember why you would get up. It takes a long time to remember.', turbulence: 50, daoHeart: -5 },
+      },
+      { id: 'thanks', label: 'Say thank you, and walk on', success: { text: 'It will keep. Everything here does.', daoHeart: 7, karma: 3 } },
+    ],
+  },
 ];
 
 /**

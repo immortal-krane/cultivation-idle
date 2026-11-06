@@ -1,4 +1,6 @@
-import { lazy, useState } from 'react';
+import { Fragment, lazy, useState } from 'react';
+import { campaignBlocker, campaignMight, campaignOdds, lowerRealmsShut, outerRoom, realmDefence, SCRIPTURE_EVERY, workedRealms } from '../../engine/systems/lowerRealms';
+import { OUTER_BANDS, LOWER_REALMS_TOTAL } from '../../data/lowerRealms';
 import { itemStatLines } from '../itemStats';
 import { useSettings } from '../../platform/settings';
 import { ITEMS } from '../../data/items';
@@ -70,7 +72,7 @@ import { HALL_BY_ID } from '../../data/ownSect';
 import { REALMS, realmTitle } from '../../data/realms';
 import { PageGlyph } from '../art/Art';
 import { ConfirmButton, ModifierList, PageHeader } from '../components';
-import { fmt } from '../format';
+import { fmt, pct } from '../format';
 import { useGame } from '../useGame';
 import { SECT_TOURNAMENT_MIN, sectTournamentBlocker, sectTournamentPurse, type SectTournamentReport } from '../../engine/systems/sectTournament';
 import { VEINS, veinAssaultRequired } from '../../data/veins';
@@ -215,7 +217,7 @@ function RaidOutlook() {
 
 // ── Running it ───────────────────────────────────────────────────────
 
-type Tab = 'halls' | 'disciples' | 'sects' | 'veins' | 'chronicle';
+type Tab = 'halls' | 'disciples' | 'sects' | 'veins' | 'realms' | 'chronicle';
 
 function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
   const game = useGame();
@@ -321,6 +323,7 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
             ['disciples', `Disciples (${sect.disciples.length})`],
             ['sects', 'The Six Sects'],
             ['veins', `Spirit Veins (${yourVeins(s).length})`],
+            ['realms', 'Lower Realms'],
             ['chronicle', 'Chronicle'],
           ] as [Tab, string][]
         ).map(([id, label]) => (
@@ -356,6 +359,7 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
       {tab === 'disciples' && <Disciples />}
       {tab === 'sects' && <SixSects />}
       {tab === 'veins' && <Veins />}
+      {tab === 'realms' && <LowerRealms />}
       {tab === 'chronicle' && <Chronicle />}
     </div>
   );
@@ -922,6 +926,61 @@ function SixSects() {
           );
         })}
       </div>
+    </div>
+  );
+}
+
+/** Outer disciples by band, and the march on the lower realms (systems/lowerRealms.ts). */
+function LowerRealms() {
+  const game = useGame();
+  const s = game.state;
+  const [said, setSaid] = useState<string | null>(null);
+  const shut = lowerRealmsShut(s);
+  const blocked = campaignBlocker(s);
+  const taken = s.ownSect.conquered ?? 0;
+  return (
+    <div className="col" style={{ gap: 12 }}>
+      <section className="panel col">
+        <h3>Outer disciples</h3>
+        <span className="muted text-sm">
+          A headcount, not names. They come up the mountain on their own while your gate is open, rise as they serve, stand at your gate, work the lower realms you hold, and march on the next. Your Disciple Hall and grounds keep {outerRoom(s)}.
+        </span>
+        <div className="kv detail-2">
+          {OUTER_BANDS.map((b, i) => (
+            <Fragment key={b.name}>
+              <span>{b.name}</span>
+              <span>{fmt(s.ownSect.outer?.[i] ?? 0)}</span>
+            </Fragment>
+          ))}
+        </div>
+      </section>
+      <section className="panel col">
+        <h3>The lower realms</h3>
+        <span className="muted text-sm">
+          There are {LOWER_REALMS_TOTAL.toLocaleString()} lower realms, and yours was only ever one. Each one taken pays your stores while your outer disciples can work it, and every {SCRIPTURE_EVERY} give up a scripture.
+        </span>
+        <div className="kv detail-2">
+          <span>Taken</span>
+          <span className="jade">
+            {taken.toLocaleString()} of {LOWER_REALMS_TOTAL.toLocaleString()}
+          </span>
+          <span>Worked by your disciples</span>
+          <span>{workedRealms(s).toLocaleString()}</span>
+          {!shut && (
+            <>
+              <span>The next fields</span>
+              <span>⚔ {fmt(realmDefence(s))}</span>
+              <span>You can send</span>
+              <span>⚔ {fmt(campaignMight(s, game))}</span>
+            </>
+          )}
+        </div>
+        <button className="primary" disabled={!!blocked} title={blocked ?? undefined} style={{ alignSelf: 'flex-start' }} onClick={() => setSaid(game.marchOnLowerRealm()?.text ?? null)}>
+          March on the next ({pct(campaignOdds(s, game))})
+        </button>
+        {blocked && <span className="faint text-sm">{blocked}</span>}
+        {said && <span role="status">{said}</span>}
+      </section>
     </div>
   );
 }

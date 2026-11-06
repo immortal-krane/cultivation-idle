@@ -1,4 +1,5 @@
 import { IMPRINTS_PER_SOUL_RANK } from '../../data/soul';
+import { ageless } from './beyondPath';
 import { clanTierIndex } from './clan';
 import { BURN_FLOOR_YEARS, LIFE_BURN_BY_ID, burnYears } from '../../data/lifespan';
 import {
@@ -54,6 +55,8 @@ export function deathAge(state: GameState, mods: ModifierTotals): number {
 export function checkLifespan(g: GameContext): void {
   const s = g.state;
   if (!s.created || s.legacy.ending) return;
+  // True Eternity: the years have stopped counting you.
+  if (ageless(s)) return;
   const p = s.player;
   const lifespan = effectiveLifespan(s, g.mods());
   const level = p.ageYears >= lifespan ? 2 : p.ageYears >= lifespan * 0.9 ? 1 : 0;
@@ -304,6 +307,7 @@ export function burnBlocker(state: GameState, mods: ModifierTotals, id: string):
   const def = LIFE_BURN_BY_ID[id];
   if (!def) return 'No such burning.';
   if (!state.created || state.legacy.ending) return 'There is no life to burn.';
+  if (ageless(state)) return 'Your years have stopped counting. There are none to burn.';
   if (yearsLeft(state, mods) - burnYears(def, state.player.realm) < BURN_FLOOR_YEARS) return `It would leave you fewer than ${BURN_FLOOR_YEARS} years.`;
   return null;
 }

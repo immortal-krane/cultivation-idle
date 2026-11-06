@@ -112,6 +112,14 @@ export const GARRISON_COMMANDER_EDGE = 0.25;
 export const FAMILY_AT_SIDE = 0.05;
 /** A held town's tribute a day, in stone wagers of your realm, by its size. */
 export const TOWN_TRIBUTE: Record<'village' | 'town' | 'city', number> = { village: 0.02, town: 0.035, city: 0.05 };
+/**
+ * A town by purse, not only by war (O_foR_LiL_olD): bought for good, in wagers of your realm, half as
+ * much again from a sect that holds its ground; or rented for a month, which pays its tribute and runs
+ * a caravan, for a little more than the tribute comes to. Business, and no prestige in it.
+ */
+export const TOWN_BUY_WAGERS: Record<'village' | 'town' | 'city', number> = { village: 10, town: 20, city: 35 };
+export const TOWN_BUY_SECT_MULT = 1.5;
+export const TOWN_RENT_WAGERS: Record<'village' | 'town' | 'city', number> = { village: 1, town: 2, city: 3 };
 /** Each month a sect may come for a town of theirs: how often, and how well the town holds. */
 export const RETAKE_CHANCE = 0.25;
 export const HOLD_BASE = 0.4;

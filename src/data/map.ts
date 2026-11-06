@@ -365,17 +365,23 @@ export function roadSupplies(days: number): number {
 
 /**
  * Teleportation arrays (2026-10-09, the owner's idea): every town keeps one, and it carries you to
- * any region you have already walked to, at once, for a great many spirit stones. Priced as kills
- * at your own realm, so it keeps pace with every stage, and by the number of roads it saves: about
- * five minutes' hunting to skip a road of several days (on the road you still meditate, so the
- * array saves only time). Never below TELEPORT_MIN.
+ * any region your realm can bear, at once, for spirit stones. Priced as kills at your own realm, so
+ * it keeps pace with every stage, and by the number of roads it saves: under three minutes' hunting
+ * to skip a road of several days (on the road you still meditate, so the array saves only time).
+ * Somewhere you have never stood costs TELEPORT_UNVISITED_MULT times as much: the array has to find
+ * it first. Never below TELEPORT_MIN.
+ *
+ * O_foR_LiL_olD (2026-11): twenty minutes on the road is too long and the price felt like a scam, and
+ * it should reach anywhere you meet the requirements for. It was 15 kills a road, from 2,000 stones,
+ * and only somewhere you had already walked to.
  *
  * It was 150 kills a road, meant as ten minutes' hunting on a guess of fifteen kills a minute. A
  * player at their own realm kills nearer three (docs/BALANCE_REPORT.md), so it was the best part of
  * an hour a road, and a player called the price terrifying (2026-10-10).
  */
-export const TELEPORT_KILLS_PER_ROAD = 15;
-export const TELEPORT_MIN = 2000;
+export const TELEPORT_KILLS_PER_ROAD = 8;
+export const TELEPORT_MIN = 500;
+export const TELEPORT_UNVISITED_MULT = 2;
 /** The hunting pace the array's price is told in ("about N minutes of hunting"). */
 export const HUNT_KILLS_PER_MINUTE = 3;
 

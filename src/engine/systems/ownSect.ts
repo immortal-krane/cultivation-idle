@@ -57,6 +57,7 @@ import { DAY_REAL_SEC, DAYS_PER_MONTH } from '../../data/time';
 import { chance, nextFloat, randInt, weightedPick } from '../rng';
 import { addStat, createInitialState, type DiscipleState, type GameContext, type GameState, type IncomingRaid, earnStones, spendStones } from '../state';
 import { addItem, haveForCost, payCost, removeItem } from './inventory';
+import { outerDay, outerWorth } from './lowerRealms';
 import { GIFT_WARMTH, isNurturing, nurtureStep } from './nurture';
 import { localDateKey } from './time';
 import { stonesPerKill } from './map';
@@ -187,7 +188,7 @@ export function computeReputation(state: GameState): number {
     (sum, d) => sum + 20 + d.realm * 35 + discipleOutput(d.realm, d.grade) * 6,
     0,
   );
-  const raids = state.ownSect.raidsWon * 40;
+  const raids = state.ownSect.raidsWon * 40 + (state.ownSect.conquered ?? 0) * 25 + Math.min(100, state.ownSect.bouts?.wins ?? 0) * 10;
   // A sect known for its tournament (systems/sectTournament.ts), up to a point.
   const tournaments = Math.min(TOURNAMENT_REPUTATION_CAP, state.ownSect.tournaments ?? 0) * TOURNAMENT_REPUTATION;
   // And for the lectures its leader gives (systems/immortal.ts), up to a point.
@@ -736,6 +737,8 @@ function runDay(ctx: GameContext, now: number, day: number, today = false): void
     band.ores.forEach((id, i) => addPending(s, id, Math.floor(ore / band.ores.length) + (i === 0 ? ore % band.ores.length : 0)));
   }
 
+  outerDay(ctx);
+
   // ── Recruiting ───────────────────────────────────────────────────
   const cap = discipleCap(hallLevel(s, 'discipleHall'), sect.grounds ?? 0);
   if (sect.disciples.length < cap && sect.gateOpen !== false) {
@@ -788,8 +791,12 @@ export function raidEvery(state: GameState): number {
 export function sectDefence(state: GameState): number {
   const guards = state.ownSect.disciples.reduce((sum, d) => sum + guardWorth(d), 0);
   // Allies stand at your gate when somebody else comes for it (diplomacy.ts).
-  return gateStrength(hallLevel(state, 'guardianFormation'), guards) + allyHelp(state);
+  // And the weight of the outer disciples (systems/lowerRealms.ts).
+  return gateStrength(hallLevel(state, 'guardianFormation'), guards) + allyHelp(state) + outerWorth(state) * OUTER_GATE_SHARE;
 }
+
+/** What each point of the outer disciples' worth adds to the gate. */
+export const OUTER_GATE_SHARE = 0.5;
 
 /** The share of raids on your gate sent down from the Upper Lands once you have come up, and how much harder they hit (and how much more they drop). */
 export const UPPER_RAID_SHARE = 0.3;

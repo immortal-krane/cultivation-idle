@@ -23,12 +23,14 @@ import {
   masterBlocker,
   teachBlocker,
   timeBlocker,
+  lineageGiftBlocker,
 } from '../../engine/systems/lineage';
 import type { PersonalDiscipleState } from '../../engine/state';
 import { graduateBlocker } from '../../engine/systems/ownSect';
 import { PageGlyph } from '../art/Art';
 import { Bar, ConfirmButton, Modal, ModifierList, PageHeader } from '../components';
 import { useGame } from '../useGame';
+import { GiftPicker } from '../GiftPicker';
 import { GATHERING_BOUTS, gatheringBlocker, gatheringChance, type GatheringResult } from '../../engine/systems/discipleGathering';
 
 export function LineagePage() {
@@ -435,6 +437,7 @@ function Closeness({ d, onMessage }: { d: PersonalDiscipleState; onMessage: (m: 
         <button className="small" disabled={!!busy} title={busy ?? undefined} onClick={() => onMessage(game.spendTimeWithDisciple(d.uid) ?? '')}>
           Spend the afternoon together
         </button>
+        <GiftPicker who={d.name} blocker={(id) => lineageGiftBlocker(s, d.uid, id, Date.now())} onGive={(id) => game.giveToLineageDisciple(d.uid, id)} />
         {sideBlocked ? null : atSide ? (
           <button className="small" aria-pressed onClick={() => game.setDiscipleAtSide(null)}>
             ⚔️ At your side

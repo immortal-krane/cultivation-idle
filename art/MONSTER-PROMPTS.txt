@@ -16,7 +16,7 @@ HOW TO USE
 4. Run `npm run art`. The game shows each portrait as soon as its file exists; until then it
    shows the emoji it always had. You do not need to make all of them at once.
 
-There are 63 bosses and 342 other monsters. Start with the bosses.
+There are 69 bosses and 372 other monsters. Start with the bosses.
 
 
 ===============================================================================
@@ -52,7 +52,7 @@ Confirm you understand and wait for my first monster.
 
 
 ===============================================================================
-PART 1 - THE 63 BOSSES
+PART 1 - THE 69 BOSSES
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -492,6 +492,72 @@ SAVE AS: art/monsters/theNameless.png
 What it is: It has no name and wants none. It is what you will be, if you get past it.
 Colours - no element: its own natural colours.
 Strength: Nameless One realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/keeperOfTheLastGap.png
+-------------------------------------------------------------------------------
+
+"Keeper of the Last Gap", a monster from the The Gaps Between.
+What it is: Something has to stand at the far end of the gaps. It has never once asked why.
+Colours - no element: its own natural colours.
+Strength: Abyssal Origin realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/theDepthThatLooksBack.png
+-------------------------------------------------------------------------------
+
+"The Depth That Looks Back", a monster from the The Abyss Under the Origin.
+What it is: It has been down here longer than down has been a direction.
+Colours - no element: its own natural colours.
+Strength: Abyssal Origin realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/theLastBinding.png
+-------------------------------------------------------------------------------
+
+"The Last Binding", a monster from the Where the Rules Came Undone.
+What it is: The only rule left here, and it knows it. It would very much like to hold something again.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Beyond Creation realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/theFirstAttempt.png
+-------------------------------------------------------------------------------
+
+"The First Attempt", a monster from the The Maker’s Workshop.
+What it is: The first thing ever made, made badly, and kept. It has had a long time to think about that.
+Colours - no element: its own natural colours.
+Strength: Beyond Creation realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/theLastCorrection.png
+-------------------------------------------------------------------------------
+
+"The Last Correction", a monster from the The Struck-Out Pages.
+What it is: It offers to fix everything you have ever regretted. It does not stop at those.
+Colours - no element: its own natural colours.
+Strength: True Eternity realm. The higher the realm, the more otherworldly it looks.
+A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/theOneWhoStayed.png
+-------------------------------------------------------------------------------
+
+"The One Who Stayed", a monster from the The Hour That Stays.
+What it is: Everyone else went on, or ended. It did neither, and it has kept you a place.
+Colours - no element: its own natural colours.
+Strength: True Eternity realm. The higher the realm, the more otherworldly it looks.
 A BOSS. Same style, but grander than any ordinary monster: more detail, gold accents, a swirl of ink and qi around it, filling more of the frame. Still one clear silhouette.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
 
@@ -3774,5 +3840,335 @@ SAVE AS: art/monsters/finalStroke.png
 What it is: The last stroke of a character never finished. It cuts like one.
 Colours - Wood: spring green, bark and leaves, vines.
 Strength: Nameless One realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/seamCrawler.png
+-------------------------------------------------------------------------------
+
+"Seam Crawler", a monster from the The Gaps Between.
+What it is: It lives in the join between two universes, and has never had to choose one.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Void Walker realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/undertowOfBeing.png
+-------------------------------------------------------------------------------
+
+"Undertow of Being", a monster from the The Abyss Under the Origin.
+What it is: It pulls at whatever exists, gently and without end. So far, everything has gone.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Void Walker realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/stillbornWorld.png
+-------------------------------------------------------------------------------
+
+"Stillborn World", a monster from the The Gaps Between.
+What it is: A universe that never started. It is very small now, and very heavy.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Void Walker realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/roadlessWanderer.png
+-------------------------------------------------------------------------------
+
+"Roadless Wanderer", a monster from the The Gaps Between.
+What it is: A walker who came too far to turn round. It will ask whether you know the way, and then it will take yours.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Void Walker realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/worldBottomfeeder.png
+-------------------------------------------------------------------------------
+
+"World Bottomfeeder", a monster from the The Abyss Under the Origin.
+What it is: Dead universes sink. This is what meets them at the bottom.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Void Walker realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/pactBroker.png
+-------------------------------------------------------------------------------
+
+"Pact Broker", a monster from the The Abyss Under the Origin.
+What it is: It will give you anything for something you will not miss until later.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: Void Walker realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/hollowTide.png
+-------------------------------------------------------------------------------
+
+"Hollow Tide", a monster from the The Gaps Between.
+What it is: A tide with no sea under it, coming in from nowhere and going back to the same place.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Abyssal Origin realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/paleAbyssal.png
+-------------------------------------------------------------------------------
+
+"Pale Abyssal", a monster from the The Abyss Under the Origin.
+What it is: It has never seen light, and it has eyes all the same. It keeps them for looking at you.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Abyssal Origin realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/starlessPike.png
+-------------------------------------------------------------------------------
+
+"Starless Pike", a monster from the The Gaps Between.
+What it is: It hunts by the light it does not have, and you have light.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Abyssal Origin realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/firstHunger.png
+-------------------------------------------------------------------------------
+
+"First Hunger", a monster from the The Abyss Under the Origin.
+What it is: Before there was anything to eat, this was already hungry.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Abyssal Origin realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/upwardStone.png
+-------------------------------------------------------------------------------
+
+"Upward Stone", a monster from the Where the Rules Came Undone.
+What it is: It fell off the ground some time ago and is still going. It stops for nothing but you.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Unbound Existence realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/trialPiece.png
+-------------------------------------------------------------------------------
+
+"Trial Piece", a monster from the The Maker’s Workshop.
+What it is: Practice for a mountain, or a person. It was never told which, and it has tried both.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Unbound Existence realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/slippedChain.png
+-------------------------------------------------------------------------------
+
+"Slipped Chain", a monster from the Where the Rules Came Undone.
+What it is: It held something once. What it held is the reason this place is like this.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Unbound Existence realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/uncountedCat.png
+-------------------------------------------------------------------------------
+
+"Uncounted Cat", a monster from the Where the Rules Came Undone.
+What it is: There is one of it, or none, or nine, and it is not telling.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: Unbound Existence realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/livingClay.png
+-------------------------------------------------------------------------------
+
+"Living Clay", a monster from the The Maker’s Workshop.
+What it is: It was left out wet. It has been shaping itself, badly, for a very long time.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: Unbound Existence realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/mouldOfABeast.png
+-------------------------------------------------------------------------------
+
+"Mould of a Beast", a monster from the The Maker’s Workshop.
+What it is: Every beast was poured from this. It is still trying to pour.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: Unbound Existence realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/unruledFlame.png
+-------------------------------------------------------------------------------
+
+"Unruled Flame", a monster from the Where the Rules Came Undone.
+What it is: It burns water and it burns cold, and it has started on the idea of burning.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Beyond Creation realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/handOfTheMaker.png
+-------------------------------------------------------------------------------
+
+"Hand of the Maker", a monster from the The Maker’s Workshop.
+What it is: It was left behind with the tools. It still reaches for whatever is unfinished.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Beyond Creation realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/twoWayArrow.png
+-------------------------------------------------------------------------------
+
+"Two-Way Arrow", a monster from the Where the Rules Came Undone.
+What it is: It hits before it is loosed, and again after.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Beyond Creation realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/discardedSun.png
+-------------------------------------------------------------------------------
+
+"Discarded Sun", a monster from the The Maker’s Workshop.
+What it is: It came out too small, and it was thrown in a corner. It has burned there ever since, out of spite.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: Beyond Creation realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/struckOutHero.png
+-------------------------------------------------------------------------------
+
+"Struck-Out Hero", a monster from the The Struck-Out Pages.
+What it is: The story wanted a hero once, and then thought better of it. The hero did not.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: The Unwritten realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/seatedSage.png
+-------------------------------------------------------------------------------
+
+"Seated Sage", a monster from the The Hour That Stays.
+What it is: They sat down to wait out one hour. Nobody has told them.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: The Unwritten realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/spreadingBlot.png
+-------------------------------------------------------------------------------
+
+"Spreading Blot", a monster from the The Struck-Out Pages.
+What it is: One slip of a pen, and it has been getting larger ever since.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: The Unwritten realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/handlessScribe.png
+-------------------------------------------------------------------------------
+
+"Handless Scribe", a monster from the The Struck-Out Pages.
+What it is: It was paid to copy the world out. It lost the hands and kept the job.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: The Unwritten realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/wornMountain.png
+-------------------------------------------------------------------------------
+
+"Worn Mountain", a monster from the The Hour That Stays.
+What it is: Time has worn it down to exactly this, and can do no more.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: The Unwritten realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/houndOfTheSameHour.png
+-------------------------------------------------------------------------------
+
+"Hound of the Same Hour", a monster from the The Hour That Stays.
+What it is: It has caught you already. It has been catching you, in this same hour, for ever.
+Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: The Unwritten realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/unlivedDay.png
+-------------------------------------------------------------------------------
+
+"Unlived Day", a monster from the The Struck-Out Pages.
+What it is: A day cut from the calendar before anyone had it. It wants one of yours.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: True Eternity realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/lastCandle.png
+-------------------------------------------------------------------------------
+
+"Last Candle", a monster from the The Hour That Stays.
+What it is: Everything else has gone out. It is not going to, and it does not forgive you for being warm.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: True Eternity realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/crossedOutEnding.png
+-------------------------------------------------------------------------------
+
+"Crossed-Out Ending", a monster from the The Struck-Out Pages.
+What it is: It was how everything was going to finish. It would still like to.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
+Strength: True Eternity realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/unfallingLeaf.png
+-------------------------------------------------------------------------------
+
+"Unfalling Leaf", a monster from the The Hour That Stays.
+What it is: It let go of its branch, and it has not reached the ground. In all that time it has grown an edge.
+Colours - Wood: spring green, bark and leaves, vines.
+Strength: True Eternity realm. The higher the realm, the more otherworldly it looks.
 An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.

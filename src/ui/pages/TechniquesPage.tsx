@@ -1,4 +1,4 @@
-import { MASTERY_TIERS, PATHS, TECHNIQUE_LIST, TECHNIQUE_SLOTS } from '../../data/combat';
+import { MASTERY_TIERS, PATHS, TECHNIQUE_LIST } from '../../data/combat';
 import { GameIcon } from '../art/GameIcon';
 import { elementArt, pathArt } from '../art/gameArt';
 import { ITEMS } from '../../data/items';
@@ -292,7 +292,7 @@ function LoadoutPanel() {
                 <button
                   className="small"
                   aria-label={`Move slot ${slot.slot + 1} later`}
-                  disabled={slot.slot === TECHNIQUE_SLOTS - 1}
+                  disabled={slot.slot === p.loadout.length - 1}
                   onClick={() => game.moveLoadoutSlot(slot.slot, slot.slot + 1)}
                 >
                   ↓

@@ -1,7 +1,10 @@
 import { tendByHand } from './systems/handcraft';
+import { beltSize, climbLadder, giveBeingPart, makeBeing, startVoidWalk, swearPact, unbind, unwrite, walkHome, walkOn } from './systems/beyondPath';
+import { fightBout, type SectEntry } from './systems/sectBouts';
+import { campaign, type CampaignResult } from './systems/lowerRealms';
 import type { RoomKey } from '../data/abodeRooms';
 import { deleteLayout, moveFurniture, placeFurniture, resetRoom, saveLayout, setOutLayout, storeFurniture } from './systems/furniture';
-import { MONSTERS, PATHS, REGIONS, TECHNIQUES, TECHNIQUE_SLOTS } from '../data/combat';
+import { MONSTERS, PATHS, REGIONS, TECHNIQUES } from '../data/combat';
 import { techniqueReached } from './systems/combat';
 import type { PaceId } from '../data/cycles';
 import { DAOS, type DaoId, DAO_AUTO_THRESHOLDS, DAO_QUEUE_MAX } from '../data/daos';
@@ -68,7 +71,7 @@ import {
 } from './systems/companions';
 import { relocate, upgradeRoom, tickAbode, expandGrounds, setAbodeGuard, defendAbode } from './systems/abode';
 import { bindBeast, companionSlotCount, feedBeast, findBeast, placeEgg, releaseBeast, removeEgg, setCompanion, tickBeasts } from './systems/beasts';
-import { attuneMansion, rerollFortune } from './systems/divination';
+import { attuneMansion, castReading, rerollFortune } from './systems/divination';
 import { consign, passLot, placeBid, tickAuction, type BidResult } from './systems/auction';
 import { answerMoment, emerge, enterSeclusion, faceWall, inSeclusion, setSeclusionRepeat, tickSeclusion, type EmergeReport } from './systems/seclusion';
 import {
@@ -81,6 +84,7 @@ import {
   readChapter,
   setAtSide,
   spendTimeWithDisciple,
+  giveToLineageDisciple,
   teach,
   tickLineage,
 } from './systems/lineage';
@@ -100,7 +104,7 @@ import { chooseSupreme, forgeGear, quickenTime, raiseSupreme, rewritePhysique, r
 import type { RaceId } from '../data/races';
 import { borrowShape, drawFromWell, faceChaosStorm, receiveTribute, rewritePrinciples, type Tribute } from './systems/beyondOrigin';
 import type { GiftKind } from '../data/gifts';
-import { contestTown, decideOnChild, foundClan, giveToChild, moveSeat, nameChild, sendCaravan, setChildDuty, spendTimeWithChild, teachChild, tickClan } from './systems/clan';
+import { buyTown, contestTown, decideOnChild, rentTown, foundClan, giveToChild, moveSeat, nameChild, sendCaravan, setChildDuty, spendTimeWithChild, teachChild, tickClan } from './systems/clan';
 import type { CaravanSize, ChildDuty } from '../data/clan';
 import { sendToGathering, type GatheringResult } from './systems/discipleGathering';
 import { runOpenTournament, type OpenTournamentReport } from './systems/openTournament';
@@ -1576,6 +1580,10 @@ export class Game implements GameContext {
     return r;
   }
 
+  giveToLineageDisciple(uid: number, itemId: string): boolean {
+    return this.did(giveToLineageDisciple(this, uid, itemId, Date.now()));
+  }
+
   /** Bring a disciple into your fights, or (null) send them back to their training. */
   setDiscipleAtSide(uid: number | null): boolean {
     const ok = setAtSide(this, uid);
@@ -2149,6 +2157,47 @@ export class Game implements GameContext {
     return this.did(borrowShape(this, friend, shapeId, Date.now()));
   }
 
+  /** The Path Beyond the Dao (systems/beyondPath.ts). */
+  setOutIntoTheGaps(): boolean {
+    return this.did(startVoidWalk(this));
+  }
+
+  walkOnIntoTheGaps() {
+    const r = walkOn(this);
+    if (r) this.commit();
+    return r;
+  }
+
+  walkHomeFromTheGaps(): boolean {
+    return this.did(walkHome(this));
+  }
+
+  swearPact(id: string | null): boolean {
+    return this.did(swearPact(this, id));
+  }
+
+  untieRule(what: 'technique' | 'treasure' | 'companion'): boolean {
+    return this.did(unbind(this, what));
+  }
+
+  makeBeing(name: string, icon: string): boolean {
+    return this.did(makeBeing(this, name, icon));
+  }
+
+  giveBeingPart(itemId: string): boolean {
+    return this.did(giveBeingPart(this, itemId));
+  }
+
+  unwrite(what: 'failure' | 'curse'): boolean {
+    return this.did(unwrite(this, what));
+  }
+
+  climbLadder() {
+    const r = climbLadder(this);
+    if (r) this.commit();
+    return r;
+  }
+
   writeNameInDao(dao: DaoId, name: string): boolean {
     return this.did(writeName(this, dao, name));
   }
@@ -2279,6 +2328,34 @@ export class Game implements GameContext {
 
   sendCaravan(townId: string, size: CaravanSize, escortUid: number | null): boolean {
     return this.did(sendCaravan(this, townId, size, escortUid));
+  }
+
+  marchOnLowerRealm(): CampaignResult | null {
+    const r = campaign(this);
+    this.commit();
+    this.save();
+    return r;
+  }
+
+  fightSectBout(them: SectEntry, mine: { userId: string; slot: number } | null): { won: boolean; text: string } | null {
+    const r = fightBout(this, them, mine, Date.now());
+    this.commit();
+    this.save();
+    return r;
+  }
+
+  buyTown(townId: string): boolean {
+    return this.did(buyTown(this, townId));
+  }
+
+  rentTown(townId: string): boolean {
+    return this.did(rentTown(this, townId));
+  }
+
+  castReading(id: string): string | null {
+    const r = castReading(this, id, Date.now());
+    this.commit();
+    return r;
   }
 
   contestTown(townId: string): ReturnType<typeof contestTown> {
@@ -2434,7 +2511,8 @@ export class Game implements GameContext {
   moveLoadoutSlot(from: number, to: number): void {
     const p = this.state.player;
     if (from === to) return;
-    if (from < 0 || from >= TECHNIQUE_SLOTS || to < 0 || to >= TECHNIQUE_SLOTS) return;
+    const size = beltSize(this.state);
+    if (from < 0 || from >= size || to < 0 || to >= size) return;
     const belt = [...p.loadout];
     const [moved] = belt.splice(from, 1);
     belt.splice(to, 0, moved ?? null);
@@ -2455,7 +2533,7 @@ export class Game implements GameContext {
 
   setLoadoutSlot(slot: number, techniqueId: string | null): void {
     const p = this.state.player;
-    if (slot < 0 || slot >= TECHNIQUE_SLOTS) return;
+    if (slot < 0 || slot >= beltSize(this.state)) return;
     if (techniqueId) {
       const t = TECHNIQUES[techniqueId];
       if (!t || !p.learnedTechniques.includes(techniqueId) || t.path !== p.activePath) return;

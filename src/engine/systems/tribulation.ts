@@ -1,4 +1,5 @@
 import { defyFactor, defying, heavenDefied } from './beyond';
+import { noteFailure } from './beyondPath';
 import { awakenInnate, currentRank } from './ascent';
 import { HEAVEN_RANK } from '../../data/physiqueRanks';
 import { ITEMS } from '../../data/items';
@@ -522,6 +523,7 @@ export function stormUnattended(g: GameContext): StormStrike | null {
 function failTribulation(g: GameContext, reason: string): void {
   const s = g.state;
   const p = s.player;
+  noteFailure(s, 'tribulation');
   p.hp = 1;
   p.cultivation *= 0.5;
   p.daoHeart = Math.max(0, p.daoHeart - 5);
@@ -539,6 +541,7 @@ function failTribulation(g: GameContext, reason: string): void {
 
 function failHeartDemon(g: GameContext): void {
   const s = g.state;
+  noteFailure(s, 'heartDemon');
   s.player.cultivation *= 0.7;
   s.circulation.phase = 'accumulate';
   s.circulation.stability = 0;

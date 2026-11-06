@@ -413,6 +413,48 @@ export const MASTERS: MasterDef[] = [
       effect: 'Your next tribulation comes as gently as heaven’s storms ever come, and they sit with you through the heart demon after it.',
     },
   },
+  {
+    id: 'walkerWhoCameBack',
+    name: 'The Walker Who Came Back',
+    title: 'who went to the end of the gaps, and did not care for it',
+    minRealm: 36,
+    maxRealm: 38,
+    description:
+      'They have walked every gap there is, and they came back with one piece of advice, which is to carry less. They teach out of doors, somewhere between two places.',
+    modifiers: [
+      { key: 'cultivationPct', value: 75 },
+      { key: 'attackPct', value: 22 },
+      { key: 'luckFlat', value: 7 },
+    ],
+    gift: null,
+    guidance: 'They walk beside you for a while and take something out of your pack, and it turns out you did not need it.',
+    favour: {
+      name: 'A known way through',
+      description: 'For one breakthrough, they walk you round the part where people fall.',
+      effect: 'Your next breakthrough attempt succeeds, whatever its chance (a tribulation after it must still be survived).',
+    },
+  },
+  {
+    id: 'firstDraftOfYou',
+    name: 'The First Draft',
+    title: 'who was you, before somebody changed their mind',
+    minRealm: 39,
+    maxRealm: 41,
+    description:
+      'They were the first draft of a cultivator very like you, and they were struck out with one line. They have read everything since, and they make notes.',
+    modifiers: [
+      { key: 'cultivationPct', value: 80 },
+      { key: 'insightPct', value: 24 },
+      { key: 'luckFlat', value: 8 },
+    ],
+    gift: null,
+    guidance: 'They read your last year back to you, and they cross out one sentence. You find you can do without it.',
+    favour: {
+      name: 'A note in the margin',
+      description: 'For one tribulation, they write a word in heaven’s margin, and heaven reads it.',
+      effect: 'Your next tribulation comes as gently as heaven’s storms ever come, and they sit with you through the heart demon after it.',
+    },
+  },
 ];
 
 export const MASTER_BY_ID: Record<string, MasterDef> = Object.fromEntries(MASTERS.map((m) => [m.id, m]));

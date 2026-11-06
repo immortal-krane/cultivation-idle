@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 95;
+export const SAVE_VERSION = 96;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -31,7 +31,7 @@ export const BIO_MAX = 1000;
  * Slots at the highest realm, plus headroom for the ones spiritual sense grants, so the array is
  * allocated once and topped up on load. A slot the array cannot hold is a slot silently wasted.
  */
-export const MAX_TREASURE_SLOTS = treasureSlots(17) + 2;
+export const MAX_TREASURE_SLOTS = treasureSlots(17) + 3;
 
 export interface CompanionsState {
   /** Wandering candidates met through opportunities (rivals are always known). */
@@ -202,6 +202,8 @@ export interface DivinationState {
   mansions: Record<string, number>;
   /** Local date of the last fortune reroll. */
   rerollDate: string;
+  /** Local date each reading of the stars was last cast (data/divination.ts, READINGS). */
+  readings: Record<string, string>;
 }
 
 export interface FloorEvent {
@@ -830,6 +832,13 @@ export interface OwnSectState {
   eliteMonth: Record<string, number>;
   /** The weakest root your gate takes in; those below are turned away (Duty list, O_foR_LiL_olD). Null: anyone. */
   gateRoot: RootGrade | null;
+  /** Outer disciples, a headcount in bands (data/lowerRealms.ts, OUTER_BANDS). */
+  outer: number[];
+  /** Lower realms taken (systems/lowerRealms.ts), and the day of the last campaign (-1: none). */
+  conquered: number;
+  campaignDay: number;
+  /** Bouts against other players' sects (systems/sectBouts.ts): the date of the last, and the record. */
+  bouts: { date: string; wins: number; losses: number } | null;
   log: { at: number; text: string }[];
 }
 
@@ -960,7 +969,10 @@ export interface ClanState {
   name: string;
   seat: string | null;
   foundedDay: number;
-  towns: { id: string; takenDay: number }[];
+  /** Towns the clan holds; `bought` ones were paid for, and no sect comes to take them back. */
+  towns: { id: string; takenDay: number; bought?: boolean }[];
+  /** Towns rented for business (systems/clan.ts, rentTown): a caravan's road and their tribute, until a day. */
+  leases: { id: string; untilDay: number }[];
   caravans: CaravanState[];
   nextCaravan: number;
   caravansHome: number;
@@ -974,7 +986,7 @@ export interface ClanState {
 export function newClan(): ClanState {
   return {
     children: [], expecting: null, lastBirthDay: -1, nextUid: 1, founded: false, name: '', seat: null, foundedDay: -1,
-    towns: [], caravans: [], nextCaravan: 1, caravansHome: 0, tryDay: {}, retakeMonth: -1, day: -1,
+    towns: [], leases: [], caravans: [], nextCaravan: 1, caravansHome: 0, tryDay: {}, retakeMonth: -1, day: -1,
   };
 }
 
@@ -997,6 +1009,8 @@ export interface PersonalDiscipleState {
   choice: string | null;
   /** The real date of the last afternoon you spent together (one a day). */
   timeDate: string | null;
+  /** The real date of your last gift to them (systems/nurture.ts). */
+  giftDate?: string | null;
 }
 
 export interface LineageState {
@@ -1340,6 +1354,23 @@ export interface GameState {
     principleDay: string;
     remakeDay: string;
     acrossDay: string;
+    /** The Path Beyond the Dao (systems/beyondPath.ts): the walk in the gaps, today's and the furthest. */
+    voidDay: string;
+    voidWalk: { depth: number; stones: number; items: number } | null;
+    voidBest: number;
+    /** The pact an Abyssal Origin has sworn, and the day they last swore one. */
+    pact: string | null;
+    pactDay: string;
+    /** The rule an Unbound Existence has untied, and the day they last did. */
+    unbound: 'technique' | 'treasure' | 'companion' | null;
+    unboundDay: string;
+    /** The being made Beyond Creation, and the parts it has been given. */
+    being: { name: string; icon: string; parts: string[] } | null;
+    /** The Unwritten: the thing that may yet be struck out, and whether this life has struck one. */
+    lastFailure: { kind: string; cultivation: number; daoHeart: number; stability: number; phase: string } | null;
+    unwritten: boolean;
+    /** True Eternity's ladder: the rung you stand on, and the day a rung last beat you. */
+    ladder: { rung: number; shutDay: string };
   };
   /**
    * What the immortal realms have of their own (systems/immortal.ts): the day of the rifts and the
@@ -1582,7 +1613,7 @@ export function createInitialState(seed: number, now: number): GameState {
     festivals: { seen: [], kept: [], rite: {}, riddles: { day: -1, done: 0, seen: [] }, keepsakes: [] },
     clan: newClan(),
     online: { ranked: false, duels: {}, gifts: { day: '', opened: 0 } },
-    beyond: { throne: [], throneDay: '', supreme: null, supremeLevel: 0, defy: false, fateRewritten: null, timeDay: '', condenseSec: 0, forged: {}, ownRealm: null, tributeDay: '', stormDay: '', chaosTempered: 0, wellSec: 0, principles: [], principleDay: '', remakeDay: '', acrossDay: '' },
+    beyond: { throne: [], throneDay: '', supreme: null, supremeLevel: 0, defy: false, fateRewritten: null, timeDay: '', condenseSec: 0, forged: {}, ownRealm: null, tributeDay: '', stormDay: '', chaosTempered: 0, wellSec: 0, principles: [], principleDay: '', remakeDay: '', acrossDay: '', voidDay: '', voidWalk: null, voidBest: 0, pact: null, pactDay: '', unbound: null, unboundDay: '', being: null, lastFailure: null, unwritten: false, ladder: { rung: 0, shutDay: '' } },
     immortal: { riftDay: '', riftsDone: [], avatar: { actionId: null, progressSec: 0 }, lectureDay: '', caveHeaven: 0, caveDay: '', threadDay: '', laws: [], goldenDay: '', territory: { regionId: null, tributeDay: '', answeredDay: '', plunderedUntil: '' }, retinue: [], edictDay: '', art: null, artAt: -1 },
     talismanBelt: [null, null, null],
     techniqueMastery: {},
@@ -1595,7 +1626,7 @@ export function createInitialState(seed: number, now: number): GameState {
     abode: { location: 'hollow', rooms: {}, expansions: 0, guard: null, raid: null, nextRaidAt: -1, raidsRepelled: 0, raidsLost: 0, lastRaid: null, placed: {}, layouts: {} },
     beasts: { owned: [], nextUid: 1, incubators: Array.from({ length: MAX_INCUBATORS }, () => null), companions: Array.from({ length: MAX_COMPANIONS }, () => null) },
     puppets: { workers: Array.from({ length: MAX_WORKERS }, () => ({ puppet: null, actionId: null, progressSec: 0 })), combat: null },
-    divination: { mansions: {}, rerollDate: '' },
+    divination: { mansions: {}, rerollDate: '', readings: {} },
     supreme: { owned: {}, belted: null, trials: {} },
     treasures: {
       owned: [],
@@ -1682,6 +1713,10 @@ export function createInitialState(seed: number, now: number): GameState {
       submitted: [],
       eliteMonth: {},
       gateRoot: null,
+      outer: [0, 0, 0],
+      conquered: 0,
+      campaignDay: -1,
+      bouts: null,
       log: [],
     },
     caches: { day: -1, dug: [] },

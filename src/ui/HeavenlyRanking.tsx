@@ -39,7 +39,7 @@ export function HeavenlyRanking() {
       setRows(got);
       if (s.online.ranked && me) {
         const mine = rankingRow(game);
-        const value = { realm: mine.realm * 10 + mine.stage, power: mine.power, kills: mine.kills, achievements: mine.achievements, wealth: mine.wealth }[board];
+        const value = { realm: mine.realm * 10 + mine.stage, power: mine.power, kills: mine.kills, achievements: mine.achievements, wealth: mine.wealth, eternity: mine.eternity }[board];
         // Your place among the realms shown; none among realms that are not your own.
         setPlace(realms && (mine.realm < realms.min || mine.realm > realms.max) ? null : await placeOn(board, value, realms));
       } else setPlace(null);
@@ -83,7 +83,7 @@ export function HeavenlyRanking() {
 
   const def = BOARDS.find((b) => b.id === board)!;
   const valueOf = (e: RankingEntry) =>
-    board === 'realm' ? realmStageName(e.realm, e.stage) : board === 'power' ? `⚔ ${fmt(e.power)}` : board === 'wealth' ? `${fmt(e.wealth)} stones` : fmt(board === 'kills' ? e.kills : e.achievements, 0);
+    board === 'realm' ? realmStageName(e.realm, e.stage) : board === 'power' ? `⚔ ${fmt(e.power)}` : board === 'wealth' ? `${fmt(e.wealth)} stones` : board === 'eternity' ? `rung ${fmt(e.eternity ?? 0, 0)}` : fmt(board === 'kills' ? e.kills : e.achievements, 0);
 
   return (
     <div className="col" style={{ gap: 12 }}>

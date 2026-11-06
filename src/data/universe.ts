@@ -141,7 +141,7 @@ export const EPOCHS: EpochDef[] = [
  * asks for so many epochs of your universe forged, one for Dao Sovereign, nine by the Nameless One.
  */
 export function epochsToEnter(realm: number): number {
-  return realm > UNIVERSE_REALM ? Math.ceil((realm - UNIVERSE_REALM) / 2) : 0;
+  return realm > UNIVERSE_REALM ? Math.min(9, Math.ceil((realm - UNIVERSE_REALM) / 2)) : 0;
 }
 
 /**

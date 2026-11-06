@@ -2,6 +2,7 @@ import { PageGlyph } from '../art/Art';
 import { PageHeader } from '../components';
 import { FriendsPanel } from '../FriendsPanel';
 import { HeavenlyRanking } from '../HeavenlyRanking';
+import { SectRanking } from '../SectRanking';
 import { usePageTab } from '../usePageTab';
 
 /**
@@ -10,10 +11,11 @@ import { usePageTab } from '../usePageTab';
  * player asked for what is online to stand apart (ElOP), and it does now.
  */
 
-type Tab = 'ranking' | 'friends';
+type Tab = 'ranking' | 'sects' | 'friends';
 
 const TABS: [Tab, string][] = [
   ['ranking', 'Heavenly Ranking'],
+  ['sects', 'Sects'],
   ['friends', 'Friends'],
 ];
 const TAB_IDS = TABS.map(([id]) => id);
@@ -35,6 +37,7 @@ export function DaoistsPage() {
         ))}
       </div>
       {tab === 'ranking' && <HeavenlyRanking />}
+      {tab === 'sects' && <SectRanking />}
       {tab === 'friends' && <FriendsPanel />}
     </div>
   );

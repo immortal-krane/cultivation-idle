@@ -240,13 +240,13 @@ describe('ascension', () => {
   });
 
   it('nine immortal ranks stand above it, and the last one is the last', () => {
-    // Nine immortal ranks to Dao Ancestor, and the eighteen realms beyond it (data/realms.ts, BEYOND).
+    // Nine immortal ranks to Dao Ancestor, and the twenty-four realms beyond it (data/realms.ts, BEYOND).
     const immortal = REALMS.filter((r) => isImmortalRealm(r.index) && r.index <= DAO_ANCESTOR);
     expect(immortal).toHaveLength(9);
     expect(REALMS.filter((r) => isImmortalRealm(r.index)).every((r) => r.immortal), 'an immortal rank is not marked as one').toBe(true);
     expect(REALMS[DAO_ANCESTOR].name).toBe('Dao Ancestor');
-    expect(REALMS).toHaveLength(36);
-    expect(REALMS[FINAL_REALM].name).toBe('Nameless One');
+    expect(REALMS).toHaveLength(42);
+    expect(REALMS[FINAL_REALM].name).toBe('True Eternity');
   });
 
   it('every realm index matches its position, or lookups by index silently lie', () => {

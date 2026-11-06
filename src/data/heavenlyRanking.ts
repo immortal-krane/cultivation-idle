@@ -7,7 +7,7 @@ import { REALMS } from './realms';
 // can hide anyone from the dashboard. Stored in Supabase (supabase/migrations/005_heavenly_ranking.sql),
 // published by platform/heavenlyRanking.ts, fought by engine/systems/heavenlyRanking.ts.
 
-export type BoardId = 'realm' | 'power' | 'kills' | 'achievements' | 'wealth';
+export type BoardId = 'realm' | 'power' | 'kills' | 'achievements' | 'wealth' | 'eternity';
 
 export const BOARDS: { id: BoardId; name: string; column: string; says: string }[] = [
   { id: 'realm', name: 'Realm', column: 'standing', says: 'The highest cultivation, then the highest combat power.' },
@@ -15,6 +15,7 @@ export const BOARDS: { id: BoardId; name: string; column: string; says: string }
   { id: 'kills', name: 'Beasts Slain', column: 'kills', says: 'Every monster brought down, idle or by hand.' },
   { id: 'achievements', name: 'Achievements', column: 'achievements', says: 'Achievements earned, across every life.' },
   { id: 'wealth', name: 'Wealth', column: 'wealth', says: 'Spirit stones held.' },
+  { id: 'eternity', name: 'Endless Ladder', column: 'eternity', says: 'The highest rung of True Eternity’s ladder. It has no top.' },
 ];
 
 /**

@@ -269,18 +269,23 @@ describe('gu cultivation', () => {
 });
 
 describe('teleportation arrays', () => {
-  it('only open onto somewhere you have stood, and cost a great deal', () => {
+  it('open onto anywhere your realm can bear, dearer where you have never stood (O_foR_LiL_olD)', () => {
     const game = newGame();
     const s = game.state;
     s.player.realm = 4;
     s.spiritStones = 1e12;
-    expect(teleportBlocker(s, 'fallenBattlefield')).toMatch(/somewhere you have stood/);
-    s.map.visited.push('fallenBattlefield');
     expect(teleportBlocker(s, 'fallenBattlefield')).toBeNull();
-    // Dearer the further it carries you, and never cheap.
+    const never = teleportCost(s, 'fallenBattlefield');
+    s.map.visited.push('fallenBattlefield');
+    expect(teleportCost(s, 'fallenBattlefield')).toBeLessThan(never);
+    expect(teleportBlocker(s, 'fallenBattlefield')).toBeNull();
+    // Dearer the further it carries you, and never for nothing.
     s.map.visited.push('blackwindMarsh');
     expect(teleportCost(s, 'fallenBattlefield')).toBeGreaterThan(teleportCost(s, 'blackwindMarsh'));
-    expect(teleportCost(s, 'blackwindMarsh')).toBeGreaterThanOrEqual(2000);
+    expect(teleportCost(s, 'blackwindMarsh')).toBeGreaterThanOrEqual(500);
+    // A realm too low is still refused.
+    s.player.realm = 0;
+    expect(teleportBlocker(s, 'fallenBattlefield')).toMatch(/tear you apart/);
   });
 
   it('sets you down there at once, and takes its price', () => {
@@ -309,7 +314,7 @@ describe('teleportation arrays', () => {
     expect(teleportCost(s, 'emberWastes')).toBeGreaterThan(low * 100);
   });
 
-  it('is told in minutes of hunting at your realm: about five a road, at every stage', () => {
+  it('is told in minutes of hunting at your realm: about three a road, at every stage', () => {
     // It was the best part of an hour a road, and a player called it terrifying (2026-10-10).
     const s = newGame().state;
     s.map.visited.push('blackwindMarsh', 'fallenBattlefield');
@@ -317,8 +322,8 @@ describe('teleportation arrays', () => {
       s.player.realm = realm;
       const roads = roadsBetween(currentRegionId(s), 'fallenBattlefield');
       expect(roadsBetween(currentRegionId(s), 'blackwindMarsh'), 'next door').toBe(1);
-      expect(teleportMinutes(s, 'blackwindMarsh'), `realm ${realm}`).toBe(5);
-      expect(teleportMinutes(s, 'fallenBattlefield'), `realm ${realm}`).toBe(5 * roads);
+      expect(teleportMinutes(s, 'blackwindMarsh'), `realm ${realm}`).toBe(3);
+      expect(teleportMinutes(s, 'fallenBattlefield'), `realm ${realm}`).toBe(Math.round((8 * roads) / 3));
     }
   });
 });

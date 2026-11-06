@@ -202,6 +202,28 @@ export const SECRET_REALMS: SecretRealmDef[] = [
     guardianLoot: [w('hg_35_charm', 1, 1, 2), w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('egg_chaosTaowu', 1, 1, 1), w('boundless_mote', 2, 3, 2)],
     inheritance: [w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('manual_azure_dragon', 1, 1, 1), w('manual_kiln_fire', 1, 1, 2), w('manual_evergreen_pine', 1, 1, 2)],
   },
+  {
+    id: 'theBreachBetweenWorlds', name: 'The Breach Between Worlds', icon: '🌌',
+    description: 'A tear where two universes rubbed through. Each floor is a little further from either of them, and what lives there has stopped expecting callers.',
+    minRealm: 36, maxRealm: 38, periodHours: 12, openMinutes: 150, offsetHours: 5, floors: 38,
+    monsters: ['seamCrawler', 'starlessPike', 'hollowTide', 'roadlessWanderer', 'undertowOfBeing', 'paleAbyssal', 'pactBroker', 'slippedChain', 'unruledFlame', 'uncountedCat'],
+    guardian: 'theLastBinding',
+    herbs: [w('abyss_pearl', 1, 1, 3), w('boundless_mote', 1, 2, 3), w('genesis_spark', 1, 2, 2), w('part_stillbornWorld', 1, 2, 2), w('part_worldBottomfeeder', 1, 2, 2)],
+    treasures: [w('hg_37_pill', 1, 1, 3), w('hg_38_pill', 1, 1, 2), w('heaven_defying_fruit', 1, 2, 2), w('immortal_peach_pill', 1, 1, 1), w('dao_seed_sword', 1, 1, 1)],
+    guardianLoot: [w('hg_38_charm', 1, 1, 2), w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('egg_chaosTaowu', 1, 1, 1), w('abyss_pearl', 2, 3, 2)],
+    inheritance: [w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('manual_azure_dragon', 1, 1, 1), w('manual_kiln_fire', 1, 1, 2), w('manual_evergreen_pine', 1, 1, 2)],
+  },
+  {
+    id: 'theUnburnedDrafts', name: 'The Unburned Drafts', icon: '📚',
+    description: 'A library of every world that was tried and put aside. Each floor is an older one, and in the oldest the ink is still wet.',
+    minRealm: 39, maxRealm: 41, periodHours: 12, openMinutes: 150, offsetHours: 9, floors: 40,
+    monsters: ['trialPiece', 'discardedSun', 'mouldOfABeast', 'struckOutHero', 'crossedOutEnding', 'spreadingBlot', 'unlivedDay', 'handlessScribe', 'seatedSage', 'lastCandle'],
+    guardian: 'theLastCorrection',
+    herbs: [w('unwritten_ink', 1, 1, 3), w('abyss_pearl', 1, 2, 3), w('boundless_mote', 1, 2, 2), w('part_livingClay', 1, 2, 2), w('part_wornMountain', 1, 2, 2)],
+    treasures: [w('hg_40_pill', 1, 1, 3), w('hg_41_pill', 1, 1, 2), w('heaven_defying_fruit', 1, 2, 2), w('immortal_peach_pill', 1, 1, 1), w('dao_seed_sword', 1, 1, 1)],
+    guardianLoot: [w('hg_41_charm', 1, 1, 2), w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('egg_chaosTaowu', 1, 1, 1), w('unwritten_ink', 2, 3, 2)],
+    inheritance: [w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('manual_azure_dragon', 1, 1, 1), w('manual_kiln_fire', 1, 1, 2), w('manual_evergreen_pine', 1, 1, 2)],
+  },
 ];
 
 // Dao Fruit of each realm's grade in its treasure chambers, from Core Formation's realms up.

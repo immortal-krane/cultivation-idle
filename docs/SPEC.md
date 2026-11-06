@@ -6594,3 +6594,19 @@ most distinctive thing on this list.
   assignment, invasions, subjugating monsters. The closest existing game to what this one is becoming.
 - Auction halls, the ranking stele, closed-door seclusion, master-disciple bonds and life-and-death
   duels are common furniture across the genre rather than any one author's invention.
+
+## The Path Beyond the Dao (2026-11-06)
+
+Six more realms past the Nameless One, 36 to 41: Void Walker, Abyssal Origin, Unbound Existence, Beyond
+Creation, The Unwritten, True Eternity. Six hunting grounds in three pairs (a realm needs two places), 36
+creatures, the Abyssal Pearl and Unwritten Ink, four gear tiers, three dungeons, two secret realms, two
+masters, six encounters. Powers in `src/engine/systems/beyondPath.ts`, numbers in `src/data/beyondPath.ts`:
+
+- Void Walker: a daily walk through the gaps, each gap harder (×1.16) with a growing purse; home with it all, or half if a gap beats you.
+- Abyssal Origin: one pact, one bonus given for another; a new one once a day, broken any time.
+- Unbound Existence: one rule untied: a fifth belt slot, a treasure slot or a companion slot; a day to change.
+- Beyond Creation: a being made once a life, an ally growing with five boss parts and ink.
+- The Unwritten: once a life, undo the last failed breakthrough or tribulation, or lift a curse. Taking back a story choice was left out: the story's branches build on each choice.
+- True Eternity: age stops mattering, and an endless ladder of fights adds attack and vitality up to +40%, with a board on the Heavenly Ranking.
+
+Migration 011 widens the realm checks to 41, adds six power ceilings and the `eternity` column. It must run before the game update goes live.

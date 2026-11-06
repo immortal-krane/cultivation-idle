@@ -693,6 +693,96 @@ const REGIONS_HIGH: HighRegion[] = [
       { name: 'The Nameless', icon: '⬛', element: null, damageType: 'qi', boss: true, bulk: 1.6, bite: 1.3, description: 'It has no name and wants none. It is what you will be, if you get past it.' },
     ],
   },
+  {
+    id: 'theGapsBetween',
+    name: 'The Gaps Between',
+    realms: [36, 37],
+    qiDensity: 32.4,
+    description: 'The space between one universe and the next. Nothing was ever meant to be here, and a great deal is.',
+    denizens: [
+      { name: 'Seam Crawler', icon: '🪱', element: 'earth', damageType: 'physical', description: 'It lives in the join between two universes, and has never had to choose one.' },
+      { name: 'Starless Pike', icon: '🐟', element: 'metal', damageType: 'physical', bulk: 0.7, bite: 1.3, description: 'It hunts by the light it does not have, and you have light.' },
+      { name: 'Stillborn World', icon: '🌑', element: 'earth', damageType: 'qi', bulk: 1.5, description: 'A universe that never started. It is very small now, and very heavy.' },
+      { name: 'Hollow Tide', icon: '🌊', element: 'water', damageType: 'qi', description: 'A tide with no sea under it, coming in from nowhere and going back to the same place.' },
+      { name: 'Roadless Wanderer', icon: '🚶', element: 'fire', damageType: 'soul', description: 'A walker who came too far to turn round. It will ask whether you know the way, and then it will take yours.' },
+      { name: 'Keeper of the Last Gap', icon: '🕳️', element: null, damageType: 'qi', boss: true, bulk: 1.6, bite: 1.3, description: 'Something has to stand at the far end of the gaps. It has never once asked why.' },
+    ],
+  },
+  {
+    id: 'theAbyssUnderTheOrigin',
+    name: 'The Abyss Under the Origin',
+    realms: [36, 37],
+    qiDensity: 34,
+    description: 'Everything came up from the Origin. This is what the Origin came up from, and it has not stopped being deep.',
+    denizens: [
+      { name: 'Undertow of Being', icon: '🌀', element: 'water', damageType: 'qi', description: 'It pulls at whatever exists, gently and without end. So far, everything has gone.' },
+      { name: 'First Hunger', icon: '🦷', element: 'fire', damageType: 'soul', bulk: 0.7, bite: 1.3, description: 'Before there was anything to eat, this was already hungry.' },
+      { name: 'World Bottomfeeder', icon: '🦞', element: 'earth', damageType: 'physical', bulk: 1.5, description: 'Dead universes sink. This is what meets them at the bottom.' },
+      { name: 'Pale Abyssal', icon: '👁️', element: 'metal', damageType: 'soul', description: 'It has never seen light, and it has eyes all the same. It keeps them for looking at you.' },
+      { name: 'Pact Broker', icon: '🤝', element: 'wood', damageType: 'qi', description: 'It will give you anything for something you will not miss until later.' },
+      { name: 'The Depth That Looks Back', icon: '⚫', element: null, damageType: 'soul', boss: true, bulk: 1.6, bite: 1.3, description: 'It has been down here longer than down has been a direction.' },
+    ],
+  },
+  {
+    id: 'whereTheRulesCameUndone',
+    name: 'Where the Rules Came Undone',
+    realms: [38, 39],
+    qiDensity: 35.6,
+    description: 'A country where the laws have been untied. Stones fall upward on some days, and on others there is no up.',
+    denizens: [
+      { name: 'Upward Stone', icon: '🪨', element: 'earth', damageType: 'physical', bulk: 1.5, description: 'It fell off the ground some time ago and is still going. It stops for nothing but you.' },
+      { name: 'Two-Way Arrow', icon: '🏹', element: 'metal', damageType: 'physical', bulk: 0.7, bite: 1.3, description: 'It hits before it is loosed, and again after.' },
+      { name: 'Slipped Chain', icon: '🔗', element: 'metal', damageType: 'qi', description: 'It held something once. What it held is the reason this place is like this.' },
+      { name: 'Unruled Flame', icon: '🔥', element: 'fire', damageType: 'qi', description: 'It burns water and it burns cold, and it has started on the idea of burning.' },
+      { name: 'Uncounted Cat', icon: '🐈', element: 'wood', damageType: 'soul', description: 'There is one of it, or none, or nine, and it is not telling.' },
+      { name: 'The Last Binding', icon: '🪢', element: 'earth', damageType: 'physical', boss: true, bulk: 1.6, bite: 1.3, description: 'The only rule left here, and it knows it. It would very much like to hold something again.' },
+    ],
+  },
+  {
+    id: 'theMakersWorkshop',
+    name: 'The Maker’s Workshop',
+    realms: [38, 39],
+    qiDensity: 37.2,
+    description: 'Where whatever made the worlds left its tools lying and its trial pieces unburned. Some of them have got up.',
+    denizens: [
+      { name: 'Trial Piece', icon: '🧩', element: 'earth', damageType: 'physical', description: 'Practice for a mountain, or a person. It was never told which, and it has tried both.' },
+      { name: 'Discarded Sun', icon: '🌞', element: 'fire', damageType: 'qi', bite: 1.2, description: 'It came out too small, and it was thrown in a corner. It has burned there ever since, out of spite.' },
+      { name: 'Living Clay', icon: '🏺', element: 'wood', damageType: 'physical', bulk: 1.5, description: 'It was left out wet. It has been shaping itself, badly, for a very long time.' },
+      { name: 'Hand of the Maker', icon: '✋', element: 'metal', damageType: 'physical', bulk: 0.7, bite: 1.3, description: 'It was left behind with the tools. It still reaches for whatever is unfinished.' },
+      { name: 'Mould of a Beast', icon: '🫙', element: 'water', damageType: 'soul', description: 'Every beast was poured from this. It is still trying to pour.' },
+      { name: 'The First Attempt', icon: '🗿', element: null, damageType: 'qi', boss: true, bulk: 1.6, bite: 1.3, description: 'The first thing ever made, made badly, and kept. It has had a long time to think about that.' },
+    ],
+  },
+  {
+    id: 'theStruckOutPages',
+    name: 'The Struck-Out Pages',
+    realms: [40, 41],
+    qiDensity: 38.8,
+    description: 'Every page the world was drafted on before the one that stayed. In a thousand hands, here, you never happened.',
+    denizens: [
+      { name: 'Struck-Out Hero', icon: '🗡️', element: 'metal', damageType: 'physical', description: 'The story wanted a hero once, and then thought better of it. The hero did not.' },
+      { name: 'Crossed-Out Ending', icon: '🔚', element: 'fire', damageType: 'qi', bulk: 0.7, bite: 1.3, description: 'It was how everything was going to finish. It would still like to.' },
+      { name: 'Spreading Blot', icon: '💧', element: 'water', damageType: 'qi', bulk: 1.5, description: 'One slip of a pen, and it has been getting larger ever since.' },
+      { name: 'Unlived Day', icon: '📅', element: 'wood', damageType: 'soul', description: 'A day cut from the calendar before anyone had it. It wants one of yours.' },
+      { name: 'Handless Scribe', icon: '🪶', element: 'earth', damageType: 'soul', description: 'It was paid to copy the world out. It lost the hands and kept the job.' },
+      { name: 'The Last Correction', icon: '✒️', element: null, damageType: 'soul', boss: true, bulk: 1.6, bite: 1.3, description: 'It offers to fix everything you have ever regretted. It does not stop at those.' },
+    ],
+  },
+  {
+    id: 'theHourThatStays',
+    name: 'The Hour That Stays',
+    realms: [40, 41],
+    qiDensity: 40.4,
+    description: 'There are no more years here. There is this one hour, which does not end, and those who have been standing in it.',
+    denizens: [
+      { name: 'Seated Sage', icon: '🧘', element: 'earth', damageType: 'soul', description: 'They sat down to wait out one hour. Nobody has told them.' },
+      { name: 'Unfalling Leaf', icon: '🍂', element: 'wood', damageType: 'qi', bulk: 0.7, bite: 1.3, description: 'It let go of its branch, and it has not reached the ground. In all that time it has grown an edge.' },
+      { name: 'Worn Mountain', icon: '⛰️', element: 'earth', damageType: 'physical', bulk: 1.6, description: 'Time has worn it down to exactly this, and can do no more.' },
+      { name: 'Last Candle', icon: '🕯️', element: 'fire', damageType: 'qi', description: 'Everything else has gone out. It is not going to, and it does not forgive you for being warm.' },
+      { name: 'Hound of the Same Hour', icon: '🐕', element: 'metal', damageType: 'physical', bite: 1.2, description: 'It has caught you already. It has been catching you, in this same hour, for ever.' },
+      { name: 'The One Who Stayed', icon: '♾️', element: null, damageType: 'qi', boss: true, bulk: 1.7, bite: 1.35, description: 'Everyone else went on, or ended. It did neither, and it has kept you a place.' },
+    ],
+  },
 ];
 
 export const slug = (name: string) =>
@@ -735,7 +825,9 @@ export function coreOfRealm(realm: number): string {
 function lootFor(id: string, realm: number, boss: boolean) {
   const core = coreOfRealm(realm);
   const rare =
-    realm >= 33 ? 'boundless_mote'
+    realm >= 39 ? 'unwritten_ink'
+    : realm >= 36 ? 'abyss_pearl'
+    : realm >= 33 ? 'boundless_mote'
     : realm >= 30 ? 'genesis_spark'
     : realm >= 27 ? 'law_shard'
     : realm >= 24 ? 'primordial_qi'

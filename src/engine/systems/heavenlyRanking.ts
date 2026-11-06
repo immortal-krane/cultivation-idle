@@ -1,4 +1,5 @@
 import { powerCeiling, RANKING_NAME_MAX, rankingTierOf } from '../../data/heavenlyRanking';
+import { LADDER_MAX } from '../../data/beyondPath';
 import { raceOf, type RaceId } from '../../data/races';
 import { REALMS } from '../../data/realms';
 import { wornTitle } from '../../data/titles';
@@ -28,6 +29,8 @@ export interface RankingEntry {
   achievements: number;
   wealth: number;
   lives: number;
+  /** The rung of True Eternity's ladder (migration 011). */
+  eternity: number;
   build: DuelStats;
   updated_at?: string;
 }
@@ -51,6 +54,7 @@ export function rankingRow(ctx: GameContext): PublishedRow {
     // Numeric on the server since migration 007, so the richest past Dao Ancestor are not all tied.
     wealth: Math.floor(s.spiritStones),
     lives: s.legacy.lives + 1,
+    eternity: Math.min(LADDER_MAX, s.beyond.ladder.rung),
     build: { ...build, mastered: build.mastered ? [...build.mastered] : undefined },
   };
 }

@@ -83,6 +83,37 @@ export const MANSION_BY_ID = Object.fromEntries(MANSIONS.map((m) => [m.id, m]));
 
 export const MAX_MANSION_RANK = 5;
 
+/**
+ * A mansion goes further for a diviner past level 99 (Aprix: fewer bonuses to spend on than ranks to
+ * gain): a rank more at each of these levels of Divination.
+ */
+export const MANSION_RANK_LEVELS = [105, 115];
+
+/**
+ * Readings of the stars (Aprix: a use for stars, like exchanging them for opportunities): threads and
+ * fragments that have nothing left to attune spent on what the heavens are about to do. Each once a
+ * real day, the threads a share of a fortune's reroll at your realm.
+ */
+export interface ReadingDef {
+  id: string;
+  name: string;
+  text: string;
+  /** Times the thread cost of a reroll, and star fragments. */
+  threads: number;
+  fragments: number;
+  /** The Divination level it opens at. */
+  level: number;
+  buff?: { name: string; modifiers: Modifier[]; durationSec: number };
+}
+export const READINGS: ReadingDef[] = [
+  { id: 'fortunateHunt', name: 'The Hunter’s Star', text: 'Where the beasts will be careless: better drops for an hour.', threads: 2, fragments: 0, level: 10, buff: { name: 'The Hunter’s Star', modifiers: [{ key: 'lootChancePct', value: 25 }], durationSec: 3600 } },
+  { id: 'auspiciousHour', name: 'The Auspicious Hour', text: 'An hour heaven looks away: breakthroughs and tribulations go easier.', threads: 3, fragments: 0, level: 20, buff: { name: 'The Auspicious Hour', modifiers: [{ key: 'breakthroughChance', value: 6 }, { key: 'tribulationResistPct', value: 10 }], durationSec: 3600 } },
+  { id: 'fatedMeeting', name: 'A Fated Meeting', text: 'An opportunity comes to you, chosen by the stars.', threads: 4, fragments: 1, level: 30 },
+  { id: 'hiddenTreasure', name: 'A Hidden Treasure', text: 'A lead on a treasure: one you are looking for, if the stars can find it.', threads: 6, fragments: 1, level: 45 },
+  { id: 'threadsToStars', name: 'Weave the Threads', text: 'Threads with nothing left to bind, woven into a Star Fragment.', threads: 8, fragments: 0, level: 60 },
+];
+export const READING_BY_ID: Record<string, ReadingDef> = Object.fromEntries(READINGS.map((r) => [r.id, r]));
+
 /** Cost of attuning a mansion from `rank` to `rank + 1`. */
 export function attuneCost(mansionId: string, rank: number): { threads: number; fragments: number } {
   const m = MANSION_BY_ID[mansionId];

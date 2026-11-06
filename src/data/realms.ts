@@ -321,10 +321,16 @@ const BEYOND: { id: string; name: string; flavor: string }[] = [
   { id: 'boundlessTranscendent', name: 'Boundless Transcendent', flavor: 'Space, time and cause are rooms you have walked out of.' },
   { id: 'eternalOrigin', name: 'Eternal Origin', flavor: 'Existence can come out of you, as it once came out of the Origin.' },
   { id: 'namelessOne', name: 'Nameless One', flavor: 'There is no word for what you are, and you do not need one.' },
+  { id: 'voidWalker', name: 'Void Walker', flavor: 'Between one universe and the next there are gaps, and you have started using them as roads.' },
+  { id: 'abyssalOrigin', name: 'Abyssal Origin', flavor: 'Everything came up out of the Origin. You have gone down to see what the Origin came up out of.' },
+  { id: 'unboundExistence', name: 'Unbound Existence', flavor: 'The rules still hold everyone else. One of them has let go of you.' },
+  { id: 'beyondCreation', name: 'Beyond Creation', flavor: 'Whatever made the worlds left its tools lying about, and you have picked them up.' },
+  { id: 'theUnwritten', name: 'The Unwritten', flavor: 'What has happened to you is, from now on, a draft.' },
+  { id: 'trueEternity', name: 'True Eternity', flavor: 'The years have stopped counting you. There is nothing further along this road, and it does not end.' },
 ];
 
 /** The realms past Dao Ancestor that are open now; the rest stay sealed until their release. */
-export const BEYOND_OPEN = 18;
+export const BEYOND_OPEN = 24;
 
 {
   const top = REALMS[REALMS.length - 1];
@@ -379,11 +385,11 @@ export const BEYOND_OPEN = 18;
  */
 export const PACE_STAGE_DAYS: (number | null)[] = [null, null, 2, 30, 120, 360, 720, 1080, 1440, 1800, 2160, 2520, 2880, 3240, 3600, 4320, 5040, 5760,
   // Past Dao Ancestor, the climb keeps slowing at the immortal ladder's last step.
-  ...Array.from({ length: 18 }, (_, i) => 5760 + 720 * (i + 1))];
+  ...Array.from({ length: 24 }, (_, i) => 5760 + 720 * (i + 1))];
 /** What a single root at purity 80 is worth to cultivation speed (engine/systems/character.ts, rootMultiplier). */
 export const PACE_REF_ROOT = 1.3;
 /** The qi multiplier over a realm's base rate, besides the root, that the pace above assumes. */
-export const PACE_REF_MULT = [0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, ...Array.from({ length: 18 }, (_, i) => 9 + 0.5 * (i + 1))];
+export const PACE_REF_MULT = [0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, ...Array.from({ length: 24 }, (_, i) => 9 + 0.5 * (i + 1))];
 
 /** A stage's requirement grows by this much per stage within a realm (stageRequirement). */
 const STAGE_GROWTH = 0.35;

@@ -14,10 +14,10 @@ import { challengeBlocker, challengeCultivator, rankingRow, trustedBuild, type R
 // duel against another player's build.
 
 const SQL = readFileSync('supabase/migrations/005_heavenly_ranking.sql', 'utf8');
-/** The realms past Dao Ancestor widened the checks (migration 007). */
-const SQL_BEYOND = readFileSync('supabase/migrations/007_realms_beyond.sql', 'utf8');
+/** The realms past Dao Ancestor widened the checks (migrations 007 and 011). */
+const SQL_BEYOND = readFileSync('supabase/migrations/011_path_beyond.sql', 'utf8');
 /** The power ceiling as it stands: ten thousand times a realm's strength (migration 009). */
-const SQL_CEILING = readFileSync('supabase/migrations/009_power_headroom.sql', 'utf8');
+const SQL_CEILING = readFileSync('supabase/migrations/011_path_beyond.sql', 'utf8');
 const NOW = new Date(2026, 10, 3, 12).getTime();
 const ME = { userId: 'me-uuid', slot: 0 };
 

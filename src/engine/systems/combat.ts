@@ -1,4 +1,5 @@
 import { daoPress } from './beyond';
+import { beltSize } from './beyondPath';
 import { rollRealmSeal } from './secretRealm';
 import { turnDefeatAside } from './favours';
 import { goldenBodyHolds } from './immortal';
@@ -8,7 +9,6 @@ import { TECHNIQUE_LIST,
   MASTERY_TIERS,
   MONSTERS,
   PATHS,
-  TECHNIQUE_SLOTS,
   TECHNIQUES,
 } from '../../data/combat';
 import type { DaoId } from '../../data/daos';
@@ -279,7 +279,7 @@ export function awakenByWeapon(g: GameContext, itemId: string): void {
     const opener = TECHNIQUE_LIST.filter((t) => t.path === id && t.innate && !(t.realm ?? 0)).sort((a, b) => a.pathLevel - b.pathLevel)[0];
     if (!opener) continue;
     s.player.learnedTechniques.push(opener.id);
-    const belt = (s.player.loadouts[id] ??= Array.from({ length: TECHNIQUE_SLOTS }, () => null));
+    const belt = (s.player.loadouts[id] ??= Array.from({ length: beltSize(s) }, () => null));
     if (!belt.includes(opener.id) && belt.indexOf(null) >= 0) belt[belt.indexOf(null)] = opener.id;
     g.log(`The ${ITEMS[itemId].name} starts to teach you: ${path.name} awakens with ${opener.name}. Take it up on the Techniques page.`, 'realm');
     g.invalidate();

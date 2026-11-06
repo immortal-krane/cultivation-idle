@@ -1,7 +1,7 @@
 import { spendStones } from '../state';
 import { MONSTERS, REGIONS } from '../../data/combat';
 import { feedDaos } from './dao';
-import { ambushChance, daysText, neighboursOf, REGION_MAP_BY_ID, roadDays, roadSupplies, HUNT_KILLS_PER_MINUTE, TELEPORT_KILLS_PER_ROAD, TELEPORT_MIN, type RegionMapDef } from '../../data/map';
+import { ambushChance, daysText, neighboursOf, REGION_MAP_BY_ID, roadDays, roadSupplies, HUNT_KILLS_PER_MINUTE, TELEPORT_KILLS_PER_ROAD, TELEPORT_MIN, TELEPORT_UNVISITED_MULT, type RegionMapDef } from '../../data/map';
 import { realmTitle } from '../../data/realms';
 import { DAY_REAL_SEC } from '../../data/time';
 import { currentRegion, currentRegionId, isTravelling, regionName } from './place';
@@ -114,7 +114,8 @@ export function stonesPerKill(realm: number): number {
 export function teleportCost(state: GameState, toId: string): number {
   const roads = roadsBetween(currentRegionId(state), toId);
   if (!Number.isFinite(roads)) return Infinity;
-  return Math.max(TELEPORT_MIN, Math.round(stonesPerKill(state.player.realm) * TELEPORT_KILLS_PER_ROAD * roads));
+  const far = state.map.visited.includes(toId) ? 1 : TELEPORT_UNVISITED_MULT;
+  return Math.max(TELEPORT_MIN, Math.round(stonesPerKill(state.player.realm) * TELEPORT_KILLS_PER_ROAD * roads * far));
 }
 
 /** What the array's price comes to in hunting at your own realm, in whole minutes (at least one). */
@@ -129,7 +130,6 @@ export function teleportBlocker(state: GameState, toId: string): string | null {
   if (!to) return 'The array knows no such place.';
   if (isTravelling(state)) return 'You are on the road, nowhere near an array.';
   if (toId === currentRegionId(state)) return 'You are already here.';
-  if (!state.map.visited.includes(toId)) return 'An array only opens onto somewhere you have stood. Walk there once first.';
   if (state.player.realm < to.realmReq) return `The far array would tear you apart. It wants ${realmTitle(to.realmReq)}.`;
   const cost = teleportCost(state, toId);
   if (state.spiritStones < cost) return `The array burns ${cost.toLocaleString()} spirit stones. You have ${Math.floor(state.spiritStones).toLocaleString()}.`;
@@ -145,6 +145,7 @@ export function teleportTo(ctx: GameContext, toId: string): boolean {
   s.action = { type: 'meditate' };
   s.combat = null;
   s.map.regionId = toId;
+  if (!s.map.visited.includes(toId)) s.map.visited.push(toId);
   ctx.log(`🌀 The array blazes and folds the distance shut: you stand in ${regionName(toId)}. (−${cost.toLocaleString()} spirit stones)`, 'info');
   ctx.invalidate();
   return true;

@@ -1,4 +1,5 @@
 import { layersOf } from '../modifiers';
+import { noteFailure } from './beyondPath';
 import { epochsToEnter } from '../../data/universe';
 import { mapLayerOf } from '../../data/map';
 import { ownDaoRequirement } from '../../data/daos';
@@ -420,6 +421,7 @@ function failBreakthrough(g: GameContext): void {
   const s = g.state;
   const p = s.player;
   const c = s.circulation;
+  noteFailure(s, 'breakthrough');
   const lost = p.cultivation * randRange(s.rng, 0.2, 0.5);
   p.cultivation -= lost;
   c.phase = 'accumulate';

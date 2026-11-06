@@ -1,9 +1,12 @@
 import { DAILY_FORTUNE_RANGE } from '../../data/daily';
+import { OPPORTUNITY_INBOX_MAX } from '../../data/opportunities';
 import { feedDaos } from './dao';
-import { attuneCost, CONSTELLATIONS, MANSION_BY_ID, MAX_MANSION_RANK, REROLL_THREADS_PER_REALM } from '../../data/divination';
+import { attuneCost, CONSTELLATIONS, MANSION_BY_ID, MANSION_RANK_LEVELS, MAX_MANSION_RANK, READING_BY_ID, REROLL_THREADS_PER_REALM } from '../../data/divination';
 import type { Modifier } from '../../data/types';
 import { addStat, type GameContext, type GameState } from '../state';
-import { itemCount, removeItem } from './inventory';
+import { addItem, itemCount, removeItem } from './inventory';
+import { discoverOpportunity, opportunitySource } from './opportunities';
+import { gainTreasureLead, leadBlocker } from './treasureLeads';
 import { effectiveLuck, luckyRoll } from './luck';
 import { skillLevel } from './skills';
 import { localDateKey } from './time';
@@ -14,11 +17,71 @@ export function mansionRank(state: GameState, id: string): number {
   return state.divination.mansions[id] ?? 0;
 }
 
+/** How far a mansion can be attuned: a rank more for a diviner past 99, at each of MANSION_RANK_LEVELS. */
+export function mansionCap(state: GameState): number {
+  const level = skillLevel(state, 'divination');
+  return MAX_MANSION_RANK + MANSION_RANK_LEVELS.filter((l) => level >= l).length;
+}
+
+/** What a reading asks at your realm. */
+export function readingCost(state: GameState, id: string): { threads: number; fragments: number } {
+  const r = READING_BY_ID[id];
+  return { threads: r.threads * rerollCost(state), fragments: r.fragments };
+}
+
+/** Why this reading cannot be cast now, or null. */
+export function readingBlocker(state: GameState, id: string, now: number): string | null {
+  const r = READING_BY_ID[id];
+  if (!r) return 'No such reading.';
+  if (skillLevel(state, 'divination') < r.level) return `Requires Divination ${r.level}.`;
+  if (state.divination.readings?.[id] === localDateKey(now)) return 'Cast today already. The stars move on by tomorrow.';
+  const cost = readingCost(state, id);
+  if (itemCount(state, 'fate_thread') < cost.threads) return `Needs ${cost.threads.toLocaleString()} Fate Threads.`;
+  if (itemCount(state, 'star_fragment') < cost.fragments) return `Needs ${cost.fragments} Star Fragment${cost.fragments === 1 ? '' : 's'}.`;
+  if (id === 'fatedMeeting' && state.opportunities.inbox.length >= OPPORTUNITY_INBOX_MAX) return 'Too many opportunities wait on you already.';
+  if (id === 'hiddenTreasure' && leadBlocker(state)) return leadBlocker(state);
+  return null;
+}
+
+/** Cast a reading: its price paid, and what the stars say. The words, or null if it cannot be cast. */
+export function castReading(g: GameContext, id: string, now: number): string | null {
+  const s = g.state;
+  if (readingBlocker(s, id, now)) return null;
+  const r = READING_BY_ID[id];
+  const source = opportunitySource(s) ?? 'meditate';
+  // What can come to nothing is tried first, so the price is never paid for nothing.
+  let text = '';
+  if (id === 'fatedMeeting') {
+    if (!discoverOpportunity(g, source, now)) return 'The stars have nothing for you today. Nothing is spent.';
+    text = 'The stalks settle, and somebody is already on the road to you.';
+  } else if (id === 'hiddenTreasure') {
+    const lead = gainTreasureLead(g);
+    if (!lead) return 'The stars show nothing to follow today. Nothing is spent.';
+    text = lead;
+  } else if (id === 'threadsToStars') {
+    addItem(s, 'star_fragment', 1);
+    text = 'A Star Fragment comes out of the weaving.';
+  } else if (r.buff) {
+    s.buffs = s.buffs.filter((b) => b.id !== r.id);
+    s.buffs.push({ id: r.id, name: r.buff.name, kind: 'pill', modifiers: r.buff.modifiers, remainingSec: r.buff.durationSec });
+    text = `${r.buff.name}, for an hour.`;
+  }
+  const cost = readingCost(s, id);
+  removeItem(s, 'fate_thread', cost.threads);
+  if (cost.fragments) removeItem(s, 'star_fragment', cost.fragments);
+  s.divination.readings = { ...(s.divination.readings ?? {}), [id]: localDateKey(now) };
+  addStat(s, 'readingsCast');
+  feedDaos(g, ['star', 'constellation'], 50 * (1 + s.player.realm));
+  g.log(`🌟 ${r.name}: ${text}`, 'success');
+  g.invalidate();
+  return text;
+}
+
 export function attuneCheck(state: GameState, id: string): { ok: boolean; reason?: string; cost: { threads: number; fragments: number } | null } {
   const m = MANSION_BY_ID[id];
   if (!m) return { ok: false, reason: 'Unknown mansion', cost: null };
   const rank = mansionRank(state, id);
-  if (rank >= MAX_MANSION_RANK) return { ok: false, reason: 'Fully attuned', cost: null };
+  if (rank >= mansionCap(state)) return { ok: false, reason: 'Fully attuned', cost: null };
   const cost = attuneCost(id, rank);
   if (skillLevel(state, 'divination') < m.level) return { ok: false, reason: `Requires Divination ${m.level}`, cost };
   if (itemCount(state, 'fate_thread') < cost.threads) return { ok: false, reason: 'Not enough Fate Threads', cost };

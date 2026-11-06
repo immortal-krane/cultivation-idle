@@ -32,6 +32,9 @@ import {
   MAX_CHILDREN,
   RETAKE_CHANCE,
   ROOT_ORDER,
+  TOWN_BUY_SECT_MULT,
+  TOWN_BUY_WAGERS,
+  TOWN_RENT_WAGERS,
   TOWN_TRIBUTE,
   type CaravanSize,
   type ChildDuty,
@@ -393,7 +396,7 @@ export function townOf(id: string): SettlementDef {
 // ── The trading house ────────────────────────────────────
 
 export function caravanSlots(state: GameState): number {
-  return Math.min(CARAVANS_MAX, CARAVANS_BASE + state.clan.towns.length);
+  return Math.min(CARAVANS_MAX, CARAVANS_BASE + state.clan.towns.length + (state.clan.leases ?? []).length);
 }
 
 /** The roads between the seat and a market. */
@@ -474,6 +477,51 @@ function caravanHome(ctx: GameContext, cv: CaravanState): void {
 }
 
 // ── Towns from the sects ─────────────────────────────────
+
+/** What a town costs to buy for good: dearer from a sect that holds its ground. */
+export function townBuyPrice(state: GameState, townId: string): number {
+  const t = townOf(townId);
+  return Math.round(wagerFor(state.player.realm) * TOWN_BUY_WAGERS[t.tier] * (townHolder(townId) ? TOWN_BUY_SECT_MULT : 1));
+}
+
+/** What a month's lease on a town costs. */
+export function townRentPrice(state: GameState, townId: string): number {
+  return Math.round(wagerFor(state.player.realm) * TOWN_RENT_WAGERS[townOf(townId).tier]);
+}
+
+/** Why this town cannot be bought or rented now, or null. */
+export function townDealBlocker(state: GameState, townId: string, deal: 'buy' | 'rent'): string | null {
+  if (!state.clan.founded) return 'Found your clan first.';
+  if (holds(state, townId)) return 'The clan holds it already.';
+  if (deal === 'rent' && (state.clan.leases ?? []).some((l) => l.id === townId)) return 'You rent it already.';
+  if (state.player.realm < (REGION_MAP_BY_ID[townOf(townId).regionId]?.realmReq ?? 0)) return 'Nobody there will deal with one of your realm.';
+  const price = deal === 'buy' ? townBuyPrice(state, townId) : townRentPrice(state, townId);
+  if (state.spiritStones < price) return `Needs ${price.toLocaleString()} spirit stones.`;
+  return null;
+}
+
+/** Buy a town for good: it pays, runs a caravan and adds prestige, and no sect comes for it. */
+export function buyTown(ctx: GameContext, townId: string): boolean {
+  const s = ctx.state;
+  if (townDealBlocker(s, townId, 'buy')) return false;
+  spendStones(s, townBuyPrice(s, townId), 'Clan');
+  s.clan.leases = (s.clan.leases ?? []).filter((l) => l.id !== townId);
+  s.clan.towns.push({ id: townId, takenDay: today(s), bought: true });
+  ctx.log(`🏮 The ${s.clan.name} buys ${townOf(townId).name} outright, deeds and all.`, 'success');
+  ctx.invalidate();
+  return true;
+}
+
+/** Rent a town for a month: its tribute and a caravan's road, renewed by renting it again. */
+export function rentTown(ctx: GameContext, townId: string): boolean {
+  const s = ctx.state;
+  if (townDealBlocker(s, townId, 'rent')) return false;
+  spendStones(s, townRentPrice(s, townId), 'Clan');
+  s.clan.leases = [...(s.clan.leases ?? []), { id: townId, untilDay: today(s) + DAYS_PER_MONTH }];
+  ctx.log(`🏮 The ${s.clan.name} takes a month's lease on ${townOf(townId).name}.`, 'info');
+  ctx.invalidate();
+  return true;
+}
 
 /** The sect that holds a town's ground, if any (data/map.ts). */
 export function townHolder(townId: string): string | null {
@@ -590,10 +638,14 @@ function dayOf(ctx: GameContext, day: number): void {
   for (const cv of s.clan.caravans.filter((x) => x.back <= day)) caravanHome(ctx, cv);
   s.clan.caravans = s.clan.caravans.filter((x) => x.back > day);
   for (const t of s.clan.towns) earnStones(s, townTribute(s, t.id), 'Clan');
+  s.clan.leases ??= [];
+  for (const l of s.clan.leases) earnStones(s, townTribute(s, l.id), 'Clan');
+  for (const l of s.clan.leases.filter((x) => x.untilDay <= day)) ctx.log(`🏮 The lease on ${townOf(l.id).name} runs out.`, 'info');
+  s.clan.leases = s.clan.leases.filter((x) => x.untilDay > day);
   const month = Math.floor(day / DAYS_PER_MONTH);
   if (month !== s.clan.retakeMonth) {
     s.clan.retakeMonth = month;
-    for (const t of [...s.clan.towns]) {
+    for (const t of s.clan.towns.filter((x) => !x.bought)) {
       if (!chance(s.rng, RETAKE_CHANCE)) continue;
       const sect = SECT_BY_ID[townHolder(t.id)!];
       if (chance(s.rng, holdChance(s, t.id))) {

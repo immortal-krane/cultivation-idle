@@ -199,6 +199,33 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  95: (raw) => {
+    // Towns rented for business, and the readings of the stars.
+    if (raw.clan) raw.clan.leases ??= [];
+    if (raw.divination) raw.divination.readings ??= {};
+    // Outer disciples, the lower realms, and bouts against other players' sects.
+    if (raw.ownSect) {
+      raw.ownSect.outer ??= [0, 0, 0];
+      raw.ownSect.conquered ??= 0;
+      raw.ownSect.campaignDay ??= -1;
+      raw.ownSect.bouts ??= null;
+    }
+    // The Path Beyond the Dao.
+    if (raw.beyond) {
+      raw.beyond.voidDay ??= '';
+      raw.beyond.voidWalk ??= null;
+      raw.beyond.voidBest ??= 0;
+      raw.beyond.pact ??= null;
+      raw.beyond.pactDay ??= '';
+      raw.beyond.unbound ??= null;
+      raw.beyond.unboundDay ??= '';
+      raw.beyond.being ??= null;
+      raw.beyond.lastFailure ??= null;
+      raw.beyond.unwritten ??= false;
+      raw.beyond.ladder ??= { rung: 0, shutDay: '' };
+    }
+    return raw;
+  },
   94: (raw) => {
     // What a submitted sect sends, and the root your gate asks for.
     if (raw.ownSect) {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { BEAST_BY_ID, beastXpForLevel, BIND_BONUS, BIND_XP_SHARE, growthStage, MAX_BOUND, MAX_COMPANIONS, MAX_INCUBATORS, SPECIES_BY_EGG } from '../../data/beasts';
-import { CONSTELLATIONS, MAX_MANSION_RANK } from '../../data/divination';
+import { CONSTELLATIONS, READINGS } from '../../data/divination';
 import { ITEMS } from '../../data/items';
 import { MAX_WORKERS, PUPPET_BY_ITEM, SENSE_WORKER_MARKS, SENSE_WORKERS_WORKSHOP } from '../../data/puppets';
 import { senseTier } from '../../data/sense';
@@ -17,7 +17,7 @@ import {
   bindBlocker,
   bindTarget,
 } from '../../engine/systems/beasts';
-import { attuneCheck, mansionRank, rerollCheck, rerollCost } from '../../engine/systems/divination';
+import { attuneCheck, mansionCap, mansionRank, readingBlocker, readingCost, rerollCheck, rerollCost } from '../../engine/systems/divination';
 import { activeCombatPuppet, hasCombatPuppetSlot, puppetXpMult, workerActionCheck, workerCanTake, workerSlotCount, workerSpeed } from '../../engine/systems/puppets';
 import { spiritualSense } from '../../engine/systems/sense';
 import { effectiveInterval, skillLevel } from '../../engine/systems/skills';
@@ -63,7 +63,7 @@ export function BeastPanel() {
           <span className="faint">Companions lend their bonuses, strike beside you every 2.5 s and grow from your kills.</span>
         </div>
         <div className="grid">
-          {Array.from({ length: MAX_COMPANIONS }, (_, i) => (
+          {Array.from({ length: Math.min(MAX_COMPANIONS, Math.max(3, companionSlotCount(s))) }, (_, i) => (
             <CompanionSlot key={i} index={i} />
           ))}
         </div>
@@ -467,6 +467,8 @@ export function DivinationPanel() {
         </span>
       </section>
 
+      <Readings />
+
       {CONSTELLATIONS.map((c) => (
         <section key={c.id} className="panel col mb-4">
           <div className="spread wrap">
@@ -487,7 +489,7 @@ export function DivinationPanel() {
                       <span className="text-lg">{m.glyph}</span> {m.name}
                     </strong>
                     <span className="tag">
-                      {rank}/{MAX_MANSION_RANK}
+                      {rank}/{mansionCap(s)}
                     </span>
                   </div>
                   {locked ? (
@@ -502,7 +504,7 @@ export function DivinationPanel() {
                           {check.cost.fragments > 0 && ` · 🌟 ${check.cost.fragments}`}
                         </span>
                       )}
-                      {rank < MAX_MANSION_RANK && (
+                      {rank < mansionCap(s) && (
                         <button className="small primary" disabled={!check.ok} onClick={() => game.attuneMansion(m.id)} title={check.reason}>
                           Attune
                         </button>
@@ -516,5 +518,39 @@ export function DivinationPanel() {
         </section>
       ))}
     </>
+  );
+}
+
+/** Readings of the stars (data/divination.ts): what threads and fragments buy once the mansions are bound. */
+function Readings() {
+  const game = useGame();
+  const s = game.state;
+  const [said, setSaid] = useState<string | null>(null);
+  return (
+    <section className="panel col mb-4">
+      <h3>Read the Stars</h3>
+      <span className="faint text-sm">Spend threads and fragments on what the heavens are about to do. Each reading once a day.</span>
+      <div className="grid">
+        {READINGS.map((r) => {
+          const cost = readingCost(s, r.id);
+          const blocked = readingBlocker(s, r.id, Date.now());
+          return (
+            <div key={r.id} className="card">
+              <strong>{r.name}</strong>
+              <span className="muted text-sm">{r.text}</span>
+              <span className="faint text-xs">
+                🪡 {fmtInt(cost.threads)}
+                {cost.fragments > 0 && ` · 🌟 ${cost.fragments}`}
+              </span>
+              <button className="small primary" disabled={!!blocked} title={blocked ?? undefined} onClick={() => setSaid(game.castReading(r.id))}>
+                Cast
+              </button>
+              {blocked && <span className="faint text-xs">{blocked}</span>}
+            </div>
+          );
+        })}
+      </div>
+      {said && <span role="status" className="text-sm">{said}</span>}
+    </section>
   );
 }

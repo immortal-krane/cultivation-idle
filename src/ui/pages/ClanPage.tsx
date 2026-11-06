@@ -3,6 +3,7 @@ import { CARAVAN_PRESTIGE_CAP, CARAVAN_SIZES, CHILD_BOND_LEVEL, CLAN_TIERS, CULT
 import { realmTitle } from '../../data/realms';
 import { ROOT_GRADES, VARIANT_BASE } from '../../data/roots';
 import { SECT_BY_ID } from '../../data/sects';
+import { REGION_MAP_BY_ID } from '../../data/map';
 import { SETTLEMENTS } from '../../data/settlements';
 import { DAY_REAL_SEC } from '../../data/time';
 import type { ChildState } from '../../engine/state';
@@ -34,11 +35,14 @@ import {
   townTribute,
   clanLineModifiers,
   childGiftBlocker,
+  townBuyPrice,
+  townDealBlocker,
+  townRentPrice,
 } from '../../engine/systems/clan';
 import { GiftPicker } from '../GiftPicker';
 import { PageGlyph } from '../art/Art';
 import { Bar, ModifierList, PageHeader } from '../components';
-import { duration, pct } from '../format';
+import { duration, pct, fmt } from '../format';
 import { DuelMatchup } from '../Power';
 import { useGame } from '../useGame';
 
@@ -433,10 +437,10 @@ function Towns() {
             {s.clan.towns.map((t) => (
               <li key={t.id} className="spread text-sm">
                 <span>
-                  🏯 {townOf(t.id).name}, taken from the {SECT_BY_ID[townHolder(t.id)!].name}
+                  🏯 {townOf(t.id).name}, {t.bought ? 'bought outright' : `taken from the ${SECT_BY_ID[townHolder(t.id)!].name}`}
                 </span>
                 <span className="muted">
-                  {townTribute(s, t.id).toLocaleString()} a day · holds {pct(holdChance(s, t.id))}
+                  {townTribute(s, t.id).toLocaleString()} a day{t.bought ? '' : ` · holds ${pct(holdChance(s, t.id))}`}
                 </span>
               </li>
             ))}
@@ -476,7 +480,46 @@ function Towns() {
           </span>
         )}
         {said && <span aria-live="polite">{said}</span>}
+        <TownDeals />
       </section>
     </>
+  );
+}
+
+/** A town by purse, not only by war (O_foR_LiL_olD): bought for good, or rented for a month. */
+function TownDeals() {
+  const game = useGame();
+  const s = game.state;
+  const day = Math.floor(s.time.worldSec / DAY_REAL_SEC);
+  const towns = SETTLEMENTS.filter((t) => s.player.realm >= (REGION_MAP_BY_ID[t.regionId]?.realmReq ?? 0) && !s.clan.towns.some((x) => x.id === t.id));
+  return (
+    <details className="col stack-1">
+      <summary className="muted text-sm">Buy or rent a town</summary>
+      <span className="faint text-xs">
+        Bought, a town is the clan’s for good, and no sect comes for it. Rented, it pays its tribute and runs a caravan for a month, with no prestige in it.
+      </span>
+      {towns.map((t) => {
+        const lease = (s.clan.leases ?? []).find((l) => l.id === t.id);
+        const noBuy = townDealBlocker(s, t.id, 'buy');
+        const noRent = townDealBlocker(s, t.id, 'rent');
+        return (
+          <div key={t.id} className="spread wrap item-row text-sm">
+            <span>
+              {t.name}
+              {lease && <span className="jade text-xs"> · rented, {lease.untilDay - day} days left</span>}
+              <span className="faint text-xs"> · {townTribute(s, t.id).toLocaleString()} a day</span>
+            </span>
+            <span className="row" style={{ gap: 6 }}>
+              <button className="small" disabled={!!noRent} title={noRent ?? undefined} onClick={() => game.rentTown(t.id)}>
+                Rent 💠 {fmt(townRentPrice(s, t.id))}
+              </button>
+              <button className="small" disabled={!!noBuy} title={noBuy ?? undefined} onClick={() => game.buyTown(t.id)}>
+                Buy 💠 {fmt(townBuyPrice(s, t.id))}
+              </button>
+            </span>
+          </div>
+        );
+      })}
+    </details>
   );
 }

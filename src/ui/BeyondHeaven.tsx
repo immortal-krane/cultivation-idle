@@ -1,4 +1,39 @@
 import { useEffect, useMemo, useState } from 'react';
+import {
+  BEING_FORMS,
+  BEING_NAME_MAX,
+  BEING_PART_QTY,
+  BEING_PARTS_MAX,
+  CREATION_REALM,
+  ETERNITY_REALM,
+  LADDER_BONUS_MAX,
+  PACT_BY_ID,
+  PACT_REALM,
+  PACTS,
+  UNBIND_REALM,
+  UNBINDINGS,
+  UNWRITE_REALM,
+  VOID_LOSS_KEEP,
+  VOID_MATERIAL_EVERY,
+  VOID_REALM,
+} from '../data/beyondPath';
+import {
+  beingPower,
+  buildingParts,
+  inkFor,
+  ladderBlocker,
+  ladderBonus,
+  ladderOdds,
+  makeBlocker,
+  pactBlocker,
+  partBlocker,
+  unbindBlocker,
+  unwritable,
+  unwriteBlocker,
+  voidBlocker,
+  voidGapStones,
+  voidOdds,
+} from '../engine/systems/beyondPath';
 import { ALL_DAO_ORDER, DAOS, type DaoId } from '../data/daos';
 import { friendUniverse, myFriends, type Friend } from '../platform/friends';
 import { session } from '../platform/session';
@@ -104,6 +139,12 @@ export function BeyondHeaven() {
       {realm >= ACROSS_REALM && <AcrossUniverses />}
       {realm >= ECHO_REALM && <Echoes />}
       {realm >= NAME_REALM && <NameInDao />}
+      {realm >= VOID_REALM && <VoidWalk />}
+      {realm >= PACT_REALM && <Pacts />}
+      {realm >= UNBIND_REALM && <Unbinding />}
+      {realm >= CREATION_REALM && <MadeBeing />}
+      {realm >= UNWRITE_REALM && <Unwriting />}
+      {realm >= ETERNITY_REALM && <EndlessLadder />}
     </>
   );
 }
@@ -616,6 +657,294 @@ function NameInDao() {
       </div>
       {blocked && <span className="muted text-sm">{blocked}</span>}
       <span className="muted text-sm">Past the last page there is a door, and it is shut. Whatever is beyond the Dao waits on the other side of it, for now.</span>
+    </section>
+  );
+}
+
+function modifierWords(m: { key: string; value: number }): string {
+  const name: Record<string, string> = {
+    maxHpPct: 'vitality',
+    attackPct: 'attack',
+    insightPct: 'Dao insight',
+    cultivationPct: 'cultivation speed',
+    luckFlat: 'luck',
+    skillSpeedPct: 'skill speed',
+    attackSpeedPct: 'attack speed',
+  };
+  const sign = m.value > 0 ? '+' : '';
+  return `${sign}${m.value}${m.key.endsWith('Pct') ? '%' : ''} ${name[m.key] ?? m.key}`;
+}
+
+function VoidWalk() {
+  const game = useGame();
+  const s = game.state;
+  const walk = s.beyond.voidWalk;
+  const blocked = voidBlocker(s);
+  const [said, setSaid] = useState<string | null>(null);
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>The gaps between universes</h3>
+      <span className="text-sm">
+        Once a day a {realmTitle(VOID_REALM)} can walk out into the gaps. Each one has something in it to fight, harder than the last, and each one
+        you get through fills your purse faster, with a piece of what lies out there every {VOID_MATERIAL_EVERY}. Go home whenever you like with all of it. Lose a
+        fight and you come home with {pct(VOID_LOSS_KEEP)} of it.
+      </span>
+      {s.beyond.voidBest > 0 && <span className="faint text-xs">The furthest you have walked: {s.beyond.voidBest} gaps.</span>}
+      {said && <span role="status" className="text-sm">{said}</span>}
+      {walk ? (
+        <div className="col" style={{ gap: 6 }}>
+          <span className="text-sm">
+            {walk.depth} {walk.depth === 1 ? 'gap' : 'gaps'} out, carrying <span className="gold">{fmt(walk.stones)}</span> spirit stones{walk.items ? ` and ${walk.items} of what lies out here` : ''}.
+          </span>
+          <span className="muted text-xs">
+            The next gap: about {pct(voidOdds(game))} to get through, worth {fmt(voidGapStones(s, walk.depth))} more.
+          </span>
+          <div className="row wrap" style={{ gap: 8 }}>
+            <button
+              className="primary"
+              onClick={() => {
+                const r = game.walkOnIntoTheGaps();
+                if (r) setSaid(r.text);
+              }}
+            >
+              Walk on
+            </button>
+            <button
+              onClick={() => {
+                game.walkHomeFromTheGaps();
+                setSaid(null);
+              }}
+            >
+              Go home with it
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
+          <button
+            className="primary"
+            disabled={!!blocked}
+            onClick={() => {
+              setSaid(null);
+              game.setOutIntoTheGaps();
+            }}
+          >
+            Step out
+          </button>
+          {blocked && <span className="faint text-xs">{blocked}</span>}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Pacts() {
+  const game = useGame();
+  const s = game.state;
+  const sworn = s.beyond.pact ? PACT_BY_ID[s.beyond.pact] : null;
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>Pacts in the abyss</h3>
+      <span className="text-sm">
+        The deep will give an {realmTitle(PACT_REALM)} a great deal of one thing for some of another. One pact at a time, a new one once a day. You can break a pact whenever you like,
+        and you get back what you gave.
+      </span>
+      {sworn && (
+        <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
+          <span className="jade text-sm">Sworn: {sworn.name.toLowerCase()}.</span>
+          <button className="small" onClick={() => game.swearPact(null)}>
+            Break it
+          </button>
+        </div>
+      )}
+      <div className="col stack-1">
+        {PACTS.map((pact) => {
+          const blocked = pactBlocker(s, pact.id);
+          return (
+            <div key={pact.id} className="spread wrap" style={{ gap: 8 }}>
+              <span className="text-sm">
+                <strong>{pact.name}</strong>: {modifierWords(pact.take)}, {modifierWords(pact.give)}.{' '}
+                <span className="muted">{pact.says}</span>
+              </span>
+              {s.beyond.pact !== pact.id && (
+                <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.swearPact(pact.id)}>
+                  Swear to it
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function Unbinding() {
+  const game = useGame();
+  const s = game.state;
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>A rule untied</h3>
+      <span className="text-sm">
+        One of the rules has let go of an {realmTitle(UNBIND_REALM)}, and you choose which. Only one at a time, and it takes a day to change. Whatever the old rule was
+        giving room to goes back: a technique to your list, a beast to its pen, a treasure to your store.
+      </span>
+      <div className="col stack-1">
+        {UNBINDINGS.map((u) => {
+          const blocked = unbindBlocker(s, u.id);
+          const on = s.beyond.unbound === u.id;
+          return (
+            <div key={u.id} className="spread wrap" style={{ gap: 8 }}>
+              <span className="text-sm">
+                <strong>{u.name}</strong>: <span className="muted">{u.says}</span>
+              </span>
+              {on ? (
+                <span className="jade text-sm">Untied</span>
+              ) : (
+                <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.untieRule(u.id)}>
+                  Untie it
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function MadeBeing() {
+  const game = useGame();
+  const s = game.state;
+  const being = s.beyond.being;
+  const [name, setName] = useState('');
+  const [icon, setIcon] = useState(BEING_FORMS[0].icon);
+  const blocked = makeBlocker(s, name);
+  if (!being) {
+    return (
+      <section className="panel col" style={{ gap: 6 }}>
+        <h3 style={{ margin: 0 }}>Something of your own making</h3>
+        <span className="text-sm">
+          The tools are lying about, and {realmTitle(CREATION_REALM)} knows how to use them. Make one being, once a life. It fights beside you, and it grows with the parts you work into it.
+        </span>
+        <div className="row wrap" style={{ gap: 8, alignItems: 'end' }}>
+          <label className="col text-sm" style={{ gap: 4 }}>
+            Its name
+            <input value={name} maxLength={BEING_NAME_MAX} onChange={(e) => setName(e.target.value)} />
+          </label>
+          <label className="col text-sm" style={{ gap: 4 }}>
+            Its shape
+            <select value={icon} onChange={(e) => setIcon(e.target.value)}>
+              {BEING_FORMS.map((f) => (
+                <option key={f.icon} value={f.icon}>
+                  {f.icon} {f.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button className="primary" disabled={!!blocked} onClick={() => game.makeBeing(name, icon)}>
+            Make it
+          </button>
+        </div>
+        {blocked && name.trim() && <span className="faint text-xs">{blocked}</span>}
+      </section>
+    );
+  }
+  const whole = being.parts.length >= BEING_PARTS_MAX;
+  const can = buildingParts().filter((id) => !being.parts.includes(id));
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>
+        {being.icon} {being.name}
+      </h3>
+      <span className="text-sm">
+        It strikes beside you for {pct(beingPower(s))} of your attack. It has {being.parts.length} of {BEING_PARTS_MAX} parts
+        {being.parts.length > 0 && <>: {being.parts.map((id) => ITEMS[id].name).join(', ')}</>}.
+      </span>
+      {!whole && (
+        <>
+          <span className="muted text-sm">
+            A part takes {BEING_PART_QTY} of what a great beast left behind, from {realmTitle(33)} up, and {inkFor(s)} {ITEMS.unwritten_ink.name}. No two the same.
+          </span>
+          <div className="col stack-1">
+            {can.map((id) => {
+              const no = partBlocker(s, id);
+              return (
+                <div key={id} className="spread wrap" style={{ gap: 8 }}>
+                  <span className="text-sm">
+                    {ITEMS[id].icon} {ITEMS[id].name} <span className="faint">({fmt(itemCount(s, id))} held)</span>
+                  </span>
+                  <button className="small" disabled={!!no} title={no ?? undefined} onClick={() => game.giveBeingPart(id)}>
+                    Work it in
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+function Unwriting() {
+  const game = useGame();
+  const s = game.state;
+  const can = unwritable(s);
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>Unwriting</h3>
+      <span className="text-sm">
+        Once a life, {realmTitle(UNWRITE_REALM)} can strike one thing out: your last failed breakthrough or tribulation, with everything it took, or a curse someone has laid on you. It does not
+        give you what you were trying for. It only makes the failure never have happened.
+      </span>
+      {s.beyond.unwritten ? (
+        <span className="muted text-sm">You have struck out what this life allows.</span>
+      ) : (
+        <div className="row wrap" style={{ gap: 8 }}>
+          <button disabled={!!unwriteBlocker(s, 'failure')} title={unwriteBlocker(s, 'failure') ?? undefined} onClick={() => game.unwrite('failure')}>
+            {can.failure ? `Strike out ${can.failure}` : 'Nothing has failed'}
+          </button>
+          <button disabled={!!unwriteBlocker(s, 'curse')} title={unwriteBlocker(s, 'curse') ?? undefined} onClick={() => game.unwrite('curse')}>
+            {can.curse ? `Strike out ${can.curse}` : 'No curse on you'}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function EndlessLadder() {
+  const game = useGame();
+  const s = game.state;
+  const rung = s.beyond.ladder.rung;
+  const blocked = ladderBlocker(s);
+  const [said, setSaid] = useState<string | null>(null);
+  return (
+    <section className="panel col" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>The endless ladder</h3>
+      <span className="text-sm">
+        There is nothing above {realmTitle(ETERNITY_REALM)}, and there is a ladder anyway. Every rung is a fight harder than the last, and every rung you hold adds to your attack and vitality, up to
+        +{LADDER_BONUS_MAX}%. Climb as far as you can. When a rung beats you, the ladder is shut until tomorrow. It has no top, and the Heavenly Ranking keeps a board for it.
+      </span>
+      <span className="text-sm">
+        You stand on rung <span className="gold">{fmt(rung, 0)}</span>
+        {rung > 0 && <>, worth +{ladderBonus(rung)}% attack and vitality</>}.
+      </span>
+      {said && <span role="status" className="text-sm">{said}</span>}
+      <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
+        <button
+          className="primary"
+          disabled={!!blocked}
+          onClick={() => {
+            const r = game.climbLadder();
+            if (r) setSaid(r.text);
+          }}
+        >
+          Climb
+        </button>
+        {blocked ? <span className="faint text-xs">{blocked}</span> : <span className="faint text-xs">About {pct(ladderOdds(game))} to hold the next rung</span>}
+      </div>
     </section>
   );
 }

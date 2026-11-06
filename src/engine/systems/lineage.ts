@@ -50,7 +50,8 @@ import { chance, randInt, weightedPick } from '../rng';
 import { effectiveLuck, luckyRoll } from './luck';
 import { localDateKey } from './time';
 import type { GameContext, GameState, PersonalDiscipleState } from '../state';
-import { addItem } from './inventory';
+import { addItem, removeItem } from './inventory';
+import { GIFT_WARMTH, isNurturing, nurtureStep } from './nurture';
 import { daoLevel, giveInsight, uniqueDaoDef } from './dao';
 import { computeTotals } from '../modifiers';
 import { playerStats } from '../stats';
@@ -355,6 +356,37 @@ export function teach(ctx: GameContext, uid: number): string | null {
   }
   ctx.invalidate();
   return text;
+}
+
+/** Why this disciple of your lineage cannot be given a gift now, or null. */
+export function lineageGiftBlocker(state: GameState, uid: number, itemId: string, now: number): string | null {
+  const d = state.lineage.disciples.find((x) => x.uid === uid);
+  if (!d) return 'Gone.';
+  if (d.giftDate === localDateKey(now)) return 'They have had a gift from you today.';
+  if (!isNurturing(itemId) || (state.bank[itemId] ?? 0) <= 0) return 'Choose something to give.';
+  return null;
+}
+
+/** Give a disciple of your lineage a pill, a Dao catalyst or a scroll: closeness, and a step on their road up to your own realm. */
+export function giveToLineageDisciple(ctx: GameContext, uid: number, itemId: string, now: number): boolean {
+  const s = ctx.state;
+  if (lineageGiftBlocker(s, uid, itemId, now)) return false;
+  const d = s.lineage.disciples.find((x) => x.uid === uid)!;
+  removeItem(s, itemId, 1);
+  d.giftDate = localDateKey(now);
+  gainCloseness(ctx, d, GIFT_WARMTH);
+  if (d.realm < s.player.realm) {
+    d.progress += nurtureStep(itemId, d.realm);
+    if (d.progress >= 1) {
+      d.progress = 0;
+      d.realm++;
+      gainCloseness(ctx, d, CLOSENESS_BREAKTHROUGH);
+      ctx.log(`🎓 Your disciple ${d.name} breaks through.`, 'realm');
+    }
+  }
+  ctx.log(`You give ${d.name} ${ITEMS[itemId].name}.`, 'info');
+  ctx.invalidate();
+  return true;
 }
 
 export function dismissDisciple(ctx: GameContext, uid: number): void {

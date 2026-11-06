@@ -1,4 +1,5 @@
 import { raceOf } from '../../data/races';
+import { unboundCompanionSlots } from './beyondPath';
 import { bindableReason } from '../../data/worldBelow';
 import { companionSlotsFor } from '../../data/abode';
 import {
@@ -29,7 +30,7 @@ export function incubatorCount(state: GameState): number {
 }
 
 export function companionSlotCount(state: GameState): number {
-  return Math.min(state.beasts.companions.length, companionSlotsFor(roomLevel(state, 'beastPen')));
+  return Math.min(state.beasts.companions.length, companionSlotsFor(roomLevel(state, 'beastPen')) + unboundCompanionSlots(state));
 }
 
 /** A beast cannot grow beyond its tamer's Beast Taming level. */

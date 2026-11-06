@@ -104,6 +104,10 @@ const HIGH_BONUS: Record<number, { two: Modifier[]; three: Modifier[]; theme: st
   32: { two: [m('maxHpPct', 25), m('tribulationResistPct', 16)], three: [m('attackPct', 26), m('luckFlat', 6)], theme: 'Made in a universe you made, for its maker.' },
   34: { two: [m('maxHpPct', 26), m('insightPct', 16)], three: [m('attackPct', 27), m('cultivationPct', 18)], theme: 'Carried across every universe, for one who walks between them.' },
   35: { two: [m('maxHpPct', 27), m('lifestealPct', 6)], three: [m('attackPct', 28), m('breakthroughChance', 7)], theme: 'With no name on it, for one who needs none.' },
+  37: { two: [m('maxHpPct', 28), m('attackSpeedPct', 7)], three: [m('attackPct', 29), m('pathXpPct', 20)], theme: 'Worn smooth in the gaps between one universe and the next.' },
+  38: { two: [m('maxHpPct', 29), m('critChancePct', 8)], three: [m('attackPct', 30), m('insightPct', 18)], theme: 'Held together by nothing that any rule would recognise.' },
+  40: { two: [m('maxHpPct', 30), m('cultivationPct', 20)], three: [m('attackPct', 31), m('breakthroughChance', 8)], theme: 'Written in ink that has not dried, for one whose story has not.' },
+  41: { two: [m('maxHpPct', 31), m('lifestealPct', 7)], three: [m('attackPct', 32), m('luckFlat', 8)], theme: 'It will not wear out. There is no longer any hurry for it to.' },
 };
 
 const HIGH: EquipSetDef[] = HIGH_TIERS.map((t) => ({

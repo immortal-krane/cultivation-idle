@@ -1,4 +1,5 @@
 import { GENERATES, OVERCOMES, VARIANT_BASE } from '../../data/roots';
+import { unboundTreasureSlots } from './beyondPath';
 import { coreOfRealm } from '../../data/highRealms';
 import {
   DEVOURS_PER_RANK,
@@ -17,7 +18,7 @@ import { realmTitle, statGrowth } from '../../data/realms';
 import { DAY_REAL_SEC } from '../../data/time';
 import type { BaseElement, Element, Modifier } from '../../data/types';
 import { chance, nextFloat } from '../rng';
-import { type GameContext, type GameState, type TreasureInstance, spendStones } from '../state';
+import { type GameContext, type GameState, type TreasureInstance, spendStones, MAX_TREASURE_SLOTS } from '../state';
 import { playerStats } from '../stats';
 import { haveForCost, itemCount, payCost, removeItem } from './inventory';
 import { hallLevel } from './ownSect';
@@ -38,7 +39,8 @@ export function slotCount(state: GameState): number {
   // Realm sets the floor; spiritual sense is the part you can choose to grow.
   const fromRealm = treasureSlots(state.player.realm);
   const total = fromRealm + (fromRealm > 0 ? senseTreasureSlots(state) : 0);
-  return Math.min(state.treasures.attuned.length, total);
+  // The last place is only ever an Unbound Existence's, whatever their sense would allow.
+  return Math.min(state.treasures.attuned.length, Math.min(MAX_TREASURE_SLOTS - 1, total) + unboundTreasureSlots(state));
 }
 
 export function attunedTreasures(state: GameState): TreasureInstance[] {

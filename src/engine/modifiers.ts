@@ -1,4 +1,5 @@
 import { beyondSources } from './systems/beyond';
+import { beyondPathSources } from './systems/beyondPath';
 import { immortalSources } from './systems/immortal';
 import { PATHS } from '../data/combat';
 import { MAJOR_ACUPOINTS, MINOR_BENEFITS } from '../data/cycles';
@@ -138,6 +139,7 @@ export function collectSources(state: GameState): ModifierSource[] {
   sources.push(...clanSources(state));
   sources.push(...universeSources(state));
   sources.push(...beyondSources(state));
+  sources.push(...beyondPathSources(state));
   sources.push(...immortalSources(state));
   const race = raceOf(state);
   if (race.modifiers.length) sources.push({ source: `Born ${race.name === 'Divine' ? 'divine' : `a ${race.name.toLowerCase()}`}`, modifiers: race.modifiers });

@@ -165,7 +165,8 @@ export const BEAST_MAX_LEVEL = 99;
 export const BEAST_XP_PER_LEVEL_SQ = 40;
 export const COMPANION_STRIKE_SEC = 2.5;
 export const MAX_INCUBATORS = 5;
-export const MAX_COMPANIONS = 3;
+/** Three from the Beast Pen, and one more for an Unbound Existence who unties that rule. */
+export const MAX_COMPANIONS = 4;
 
 /** Beast xp needed to reach a level. */
 export function beastXpForLevel(level: number): number {

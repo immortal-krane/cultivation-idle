@@ -1,4 +1,5 @@
 import { raceOf } from '../../data/races';
+import { ageless } from '../../engine/systems/beyondPath';
 import { StoneLedger } from '../StoneLedger';
 import { GearSets } from '../GearSets';
 import { Fragment, useState } from 'react';
@@ -495,6 +496,13 @@ function LifespanPanel() {
   const mods = game.mods();
   const left = yearsLeft(s, mods);
   const lifespan = effectiveLifespan(s, mods);
+  if (ageless(s)) {
+    return (
+      <div className="col stack-1">
+        <span className="jade text-sm">Your years have stopped counting. You will not die of age, however long you stand here.</span>
+      </div>
+    );
+  }
   return (
     <div className="col stack-1">
       <Bar tall value={Math.max(0, s.player.ageYears)} max={lifespan} label={`Age ${Math.floor(s.player.ageYears)} of ${fmtBar(Math.floor(lifespan))} · ${fmtBar(Math.max(0, Math.floor(left)))} years left`} />

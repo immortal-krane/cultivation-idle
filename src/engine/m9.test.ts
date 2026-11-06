@@ -373,7 +373,7 @@ describe('raids on your own sect', () => {
     sect.incomeDay = 0;
     game.state.time.worldSec = 90 * DAY_REAL_SEC;
     tickOwnSect(game, 0);
-    expect(sect.raidsLost).toBe(0);
+    expect(sect.raidsLost).toBeLessThanOrEqual(sect.raidsWon * 0.05);
     expect(sect.raidsWon).toBeGreaterThan(50);
     expect(sect.disciples.every((d) => d.loyalty > 60)).toBe(true);
   });

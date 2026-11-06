@@ -375,6 +375,54 @@ export const MONSTER_PARTS: Record<string, MonsterPart> = {
   wordlessBeast: part('Wordless Beast’s Mane', '🦁', 'From a beast nobody has dared to name.'),
   finalStroke: part('The Final Stroke, Unfinished', '〰️', 'Half a stroke of a character no one finished writing.'),
   theNameless: part('A Piece of the Nameless', '⬛', 'It has no name. Nor, now that you hold it, does your hand.'),
+
+  // ── The Gaps Between ───────────────────────────────────
+  seamCrawler: part('Seam Thread', '🧵', 'Pulled from the join between two universes. Neither of them has noticed yet.'),
+  starlessPike: part('Lightless Tooth', '🦷', 'It casts no shine in any light you have.'),
+  stillbornWorld: part('Unstarted Core', '🌑', 'The middle of a world that never began, still waiting to be told.'),
+  hollowTide: part('Bottle of Nothing Tide', '🍶', 'Sealed at the turn. The bottle is lighter when the tide is out.'),
+  roadlessWanderer: part('Worn-Through Sandal', '🩴', 'It walked further than there was road, and the sole gave up first.'),
+  keeperOfTheLastGap: part('Key to Nothing', '🗝️', 'It opens the last gap, which has no door, and no other side worth seeing.'),
+
+  // ── The Abyss Under the Origin ─────────────────────────
+  undertowOfBeing: part('Coil of Undertow', '🌀', 'Hold it loosely. It is still pulling.'),
+  firstHunger: part('First Tooth', '🦷', 'The first thing in all existence that was ever for biting.'),
+  worldBottomfeeder: part('Sifting Claw', '🦀', 'Worn smooth on dead universes, and it has a little of each on it.'),
+  paleAbyssal: part('Unlit Eye', '👁️', 'It has never seen anything. It knows you anyway.'),
+  pactBroker: part('Unsigned Pact', '📜', 'It is blank, and it has your name on it.'),
+  theDepthThatLooksBack: part('Shard of the Depth', '⚫', 'A piece of the dark from under everything. It looks back from your palm.'),
+
+  // ── Where the Rules Came Undone ────────────────────────
+  upwardStone: part('Risen Pebble', '🪨', 'Tie it down, or you will not have it long.'),
+  twoWayArrow: part('Backward Fletching', '🪶', 'It flies point last, and it arrives first.'),
+  slippedChain: part('Open Link', '🔗', 'It will close around nothing. That is what it was forged not to do.'),
+  unruledFlame: part('Rule-Eaten Ember', '🔥', 'It burns the wrong way round, and it is cold to touch.'),
+  uncountedCat: part('Tuft of the Uncounted', '🐾', 'There may be some more of this in your pack. There may be less.'),
+  theLastBinding: part('Last Knot', '🪢', 'The only thing here that still holds. It holds very hard.'),
+
+  // ── The Maker’s Workshop ───────────────────────────────
+  trialPiece: part('Practice Fragment', '🧩', 'A corner of something that was not good enough. It is better than most finished things.'),
+  discardedSun: part('Slag of a Sun', '🌞', 'What is left in the pan when a sun does not come out right.'),
+  livingClay: part('Lump of Willing Clay', '🏺', 'It shifts a little in the hand, hoping to be told what it is.'),
+  handOfTheMaker: part('Maker’s Fingernail', '💅', 'Pared off some age ago. There is still a little world under it.'),
+  mouldOfABeast: part('Shard of the Mould', '🫙', 'The inside of it is the outside of something with far too many teeth.'),
+  theFirstAttempt: part('Crack of the First Attempt', '🗿', 'The flaw in the first thing ever made. Everything since has had it too.'),
+
+  // ── The Struck-Out Pages ───────────────────────────────
+  struckOutHero: part('Struck-Out Name', '📛', 'You can still read it through the line, if you try. Nobody tries.'),
+  crossedOutEnding: part('Last Line, Deleted', '🔚', 'It reads very well. That is what is frightening about it.'),
+  spreadingBlot: part('Dried Blot', '💧', 'It has stopped spreading, as long as you keep it dry.'),
+  unlivedDay: part('Page of an Unlived Day', '📅', 'Nothing happened on it, in great detail.'),
+  handlessScribe: part('Scribe’s Quill', '🪶', 'It keeps on writing, a little, when nobody is holding it.'),
+  theLastCorrection: part('Red Nib', '✒️', 'It has corrected a great deal. It would like to see your work.'),
+
+  // ── The Hour That Stays ────────────────────────────────
+  seatedSage: part('Worn Sitting Mat', '🧘', 'The shape in it is deep enough to fall into.'),
+  unfallingLeaf: part('Edge of a Leaf', '🍂', 'It hangs where you let it go. It cuts what passes under it.'),
+  wornMountain: part('Last Grain of a Mountain', '⛰️', 'Everything else of it went a long time ago. This much is staying.'),
+  lastCandle: part('Flame That Stays', '🕯️', 'It needs no wax and wants no wind, and it will not go out for you either.'),
+  houndOfTheSameHour: part('Same Hour’s Collar', '⌛', 'It buckles on at the moment it always has.'),
+  theOneWhoStayed: part('Place Kept for You', '🪑', 'It is only a seat. It has been held a very long time, and it is your size.'),
 };
 
 /** The item a monster's part is, when it has one. */
