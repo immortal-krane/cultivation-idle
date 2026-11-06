@@ -1,17 +1,86 @@
-import { ABILITY_LEVEL, ABILITY_SLOT_REALMS, ABILITY_SLOTS_MAX, DAO_ABILITY_BY_DAO, type DaoAbilityDef } from '../../data/daoAbilities';
+import { ABILITY_LEVEL, ABILITY_SLOT_REALMS, ABILITY_SLOTS_MAX, DAO_ABILITY_BY_DAO, type DaoAbilityDef, type DaoAbilitySlot } from '../../data/daoAbilities';
 import { DAO_LEVEL_NAMES, DAOS, type DaoId } from '../../data/daos';
 import { realmTitle } from '../../data/realms';
-import { abilitiesOpen, abilityAwake, abilitySlotBlocker, abilitySlotCount, abilityText } from '../../engine/systems/daoAbilities';
+import { abilitiesOpen, abilityAwake, abilitySlotBlocker, abilitySlotCount, abilityText, abilityValue, sideJobs, stepAheadBlocker } from '../../engine/systems/daoAbilities';
 import { useGame } from '../useGame';
 
-/** The combat slots on the Dao page, once a Dao has reached Dao Seed. */
-export function DaoAbilitySlots() {
+const SLOT_NAMES: Record<DaoAbilitySlot, string> = { combat: 'Combat', utility: 'Utility' };
+
+function SlotRow({ slot, index }: { slot: DaoAbilitySlot; index: number }) {
   const game = useGame();
   const s = game.state;
-  const open = abilitiesOpen(s, 'combat');
-  if (!open.length) return null;
+  const open = abilitiesOpen(s, slot);
+  const id = s.legacy.daoBuild[slot][index] ?? null;
+  const def: DaoAbilityDef | undefined = id ? DAO_ABILITY_BY_DAO[id] : undefined;
+  return (
+    <div className="col" style={{ gap: 4 }}>
+      <select
+        aria-label={`${SLOT_NAMES[slot]} ability slot ${index + 1}`}
+        value={id ?? ''}
+        disabled={!!abilitySlotBlocker(s, slot, index, null)}
+        onChange={(e) => game.setDaoAbility(slot, index, (e.target.value || null) as DaoId | null)}
+      >
+        <option value="">Empty</option>
+        {open.map((a) => (
+          <option key={a.dao} value={a.dao}>
+            {a.name} ({DAOS[a.dao].name})
+          </option>
+        ))}
+        {/* Kept from another life: shown, though this life has not woken it yet. */}
+        {id && !open.some((a) => a.dao === id) && <option value={id}>{def?.name} (not awake yet)</option>}
+      </select>
+      {def && (
+        <div className={`text-sm ${abilityAwake(s, def.dao) ? '' : 'faint'}`}>
+          {abilityText(s, def)}
+          {!abilityAwake(s, def.dao) && ` Wakes when the ${DAOS[def.dao].name} reaches ${DAO_LEVEL_NAMES[ABILITY_LEVEL]}.`}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** What two of the abilities ask you to choose or press. */
+function AbilityControls() {
+  const game = useGame();
+  const s = game.state;
+  const freedom = abilityValue(s, 'freedom');
+  const step = abilityValue(s, 'spacetime');
+  if (!freedom && !step) return null;
+  const blocker = step ? stepAheadBlocker(s) : null;
+  const jobs = freedom ? sideJobs(s) : [];
+  return (
+    <div className="col" style={{ gap: 6 }}>
+      {freedom > 0 && (
+        <label className="col text-sm" style={{ gap: 4 }}>
+          <span className="muted">No Master: the job beside what you are doing</span>
+          <select value={s.daoPowers.side ?? ''} onChange={(e) => game.setDaoSideJob(e.target.value || null)}>
+            <option value="">None</option>
+            {jobs.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {step > 0 && (
+        <div className="row wrap" style={{ gap: 8 }}>
+          <button disabled={!!blocker} onClick={() => game.stepAhead()}>
+            Step {step} minutes ahead
+          </button>
+          {blocker && <span className="faint text-sm">{blocker}</span>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The ability slots on the Dao page, once a Dao has reached Dao Seed. */
+export function DaoAbilitySlots() {
+  const s = useGame().state;
+  const kinds = (['combat', 'utility'] as const).filter((slot) => abilitiesOpen(s, slot).length > 0);
+  if (!kinds.length) return null;
   const count = abilitySlotCount(s);
-  const build = s.legacy.daoBuild.combat;
   const nextRealm = ABILITY_SLOT_REALMS[count];
   const held = abilitySlotBlocker(s, 'combat', 0, null);
   return (
@@ -23,37 +92,17 @@ export function DaoAbilitySlots() {
         A Dao at {DAO_LEVEL_NAMES[ABILITY_LEVEL]} gives an ability, and it works while it sits in a slot. {DAO_LEVEL_NAMES[ABILITY_LEVEL + 1]} and{' '}
         {DAO_LEVEL_NAMES[ABILITY_LEVEL + 2]} strengthen it. Your choices are kept from life to life.
       </div>
-      {Array.from({ length: count }, (_, i) => {
-        const id = build[i] ?? null;
-        const def: DaoAbilityDef | undefined = id ? DAO_ABILITY_BY_DAO[id] : undefined;
-        return (
-          <div key={i} className="col" style={{ gap: 4 }}>
-            <select
-              aria-label={`Combat ability slot ${i + 1}`}
-              value={id ?? ''}
-              disabled={!!held}
-              onChange={(e) => game.setDaoAbility('combat', i, (e.target.value || null) as DaoId | null)}
-            >
-              <option value="">Empty</option>
-              {open.map((a) => (
-                <option key={a.dao} value={a.dao}>
-                  {a.name} ({DAOS[a.dao].name})
-                </option>
-              ))}
-              {/* Kept from another life: shown, though this life has not woken it yet. */}
-              {id && !open.some((a) => a.dao === id) && <option value={id}>{def?.name} (not awake yet)</option>}
-            </select>
-            {def && (
-              <div className={`text-sm ${abilityAwake(s, def.dao) ? '' : 'faint'}`}>
-                {abilityText(s, def)}
-                {!abilityAwake(s, def.dao) && ` Wakes when the ${DAOS[def.dao].name} reaches ${DAO_LEVEL_NAMES[ABILITY_LEVEL]}.`}
-              </div>
-            )}
-          </div>
-        );
-      })}
+      {kinds.map((slot) => (
+        <div key={slot} className="col" style={{ gap: 6 }}>
+          <strong className="text-sm">{SLOT_NAMES[slot]}</strong>
+          {Array.from({ length: count }, (_, i) => (
+            <SlotRow key={i} slot={slot} index={i} />
+          ))}
+        </div>
+      ))}
+      <AbilityControls />
       {held && <div className="faint text-sm">{held}</div>}
-      {count < ABILITY_SLOTS_MAX && <div className="faint text-sm">Another slot at {realmTitle(nextRealm)}.</div>}
+      {count < ABILITY_SLOTS_MAX && <div className="faint text-sm">Another slot of each kind at {realmTitle(nextRealm)}.</div>}
     </section>
   );
 }

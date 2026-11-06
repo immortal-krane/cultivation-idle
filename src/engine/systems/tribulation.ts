@@ -1,4 +1,5 @@
 import { defyFactor, defying, heavenDefied } from './beyond';
+import { abilityValue } from './daoAbilities';
 import { noteFailure } from './beyondPath';
 import { awakenInnate, currentRank } from './ascent';
 import { HEAVEN_RANK } from '../../data/physiqueRanks';
@@ -139,7 +140,7 @@ function setup(g: GameContext, targetRealm: number): Setup {
     healThresholdPct: s.autoHeal.thresholdPct,
     luck: effectiveLuck(s, mods),
     power: trib.power * karmaTribulationMult(s.player.karma),
-    bolts: trib.bolts,
+    bolts: Math.max(1, trib.bolts - abilityValue(s, 'heaven')),
     companionAbsorb: tribulationAbsorb(s),
     hermitCut: favourWaiting(s, 'swordHermit') ? HERMIT_CUT : 0,
     monkSave: favourWaiting(s, 'skySealingMonk'),

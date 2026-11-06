@@ -1,4 +1,5 @@
 import { takeHand } from './handcraft';
+import { abilityExtra, abilityValue, waitSpeed } from './daoAbilities';
 import { MONSTERS } from '../../data/combat';
 import { CRAFT_JOB_MAX, CRAFT_QUEUE_MAX, MASTERED_COMPREHENSION, RUINED_OUTPUT } from '../../data/crafting';
 import { spendFavour } from './favours';
@@ -35,7 +36,9 @@ export function effectiveInterval(g: GameContext, def: SkillActionDef): number {
   const c = comprehension(g.state, def);
   // Hands of a Hundred Years (data/lifespan.ts) multiplies on its own, as Life Fire does for qi.
   const more = 1 + Math.max(0, g.mods().skillSpeedMorePct) / 100;
-  return (def.intervalSec * (1 - c * 0.002) * craftTimeMult(g.state, def)) / (1 + (g.mods().skillSpeedPct + professionLevelBonus(g.state, def.skill).speedPct) / 100) / more;
+  // The River's Bank quickens every craft; A Place for Everything, the jobs of your work queue.
+  const held = waitSpeed(g.state) * (queueRunning(g.state) ? 1 + abilityValue(g.state, 'order') / 100 : 1);
+  return (def.intervalSec * (1 - c * 0.002) * craftTimeMult(g.state, def)) / held / (1 + (g.mods().skillSpeedPct + professionLevelBonus(g.state, def.skill).speedPct) / 100) / more;
 }
 
 /** Chance to double gathering output / preserve artisan inputs. */
@@ -180,13 +183,18 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
   // A batch you worked by hand at its station comes out the better for it (systems/handcraft.ts):
   // finer, or for a craft with no grades, now and then twice over.
   const hand = takeHand(s, def);
-  const twice = hand.double > 0 && chance(s.rng, hand.double);
+  const doubling = def.skill === 'alchemy' ? abilityValue(s, 'alchemy') : def.skill === 'cuisine' ? abilityExtra(s, 'cooking') : 0;
+  const twice = (hand.double > 0 && chance(s.rng, hand.double)) || (doubling > 0 && chance(s.rng, doubling / 100));
   for (const out of ruined ? [] : def.outputs) {
-    if (out.chance !== undefined && !chance(s.rng, out.chance * luckMult)) continue;
+    // Every Grain: rare finds at a gathering spot. Ten Thousand Lamps: Star Fragments, wherever they come from.
+    const rarer = (kind === 'gathering' ? 1 + abilityValue(s, 'sand') / 100 : 1) * (out.itemId === 'star_fragment' ? 1 + abilityValue(s, 'star') / 100 : 1);
+    if (out.chance !== undefined && !chance(s.rng, out.chance * luckMult * rarer)) continue;
     const qty = (kind === 'gathering' && bonus && out.chance === undefined ? out.qty * 2 : out.qty) * (twice && out.chance === undefined ? 2 : 1);
     let itemId = out.itemId;
     if (isQualitySkill(def.skill) && out.chance === undefined && isGraded(out.itemId)) {
-      const tier = cappedTier(s, def.skill, qualityTier(rollQuality(g, def) + hand.quality));
+      const creation = abilityValue(s, 'creation');
+      const higher = creation > 0 && chance(s.rng, creation / 100) ? 1 : 0;
+      const tier = cappedTier(s, def.skill, qualityTier(rollQuality(g, def) + hand.quality) + higher);
       itemId = gradedItemId(out.itemId, tier);
       addStat(s, `quality_${def.skill}_${tier}`, qty);
       if (tier === 3) {

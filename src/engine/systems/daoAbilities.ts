@@ -1,7 +1,16 @@
-import { ABILITY_LEVEL, ABILITY_SLOT_REALMS, DAO_ABILITY_BY_DAO, STORM_ATTACK_MAX_PCT, type DaoAbilitySlot, type DaoAbilityDef } from '../../data/daoAbilities';
-import { DAO_LEVEL_NAMES, DAOS, type DaoId } from '../../data/daos';
-import type { Modifier } from '../../data/types';
+import { SPECIES_BY_EGG } from '../../data/beasts';
+import { ABILITY_LEVEL, ABILITY_SLOT_REALMS, DAO_ABILITY_BY_DAO, MOON_HOURS, ORIGIN_UNTIL_REALM, SAMSARA_KEEP_PER_LIFE, STORM_ATTACK_MAX_PCT, SUN_HOURS, type DaoAbilitySlot, type DaoAbilityDef } from '../../data/daoAbilities';
+import { CONTEMPLATION_BASE_PER_SEC, DAO_LEVEL_NAMES, DAOS, type DaoId } from '../../data/daos';
+import { CROP_BY_ID } from '../../data/farming';
+import { SKILL_ACTIONS, SKILLS } from '../../data/skills';
+import type { Modifier, ModifierKey, SkillActionDef } from '../../data/types';
 import type { GameContext, GameState } from '../state';
+import { focusDao, gainInsightSpilling } from './dao';
+import { growthTarget } from './farming';
+import { isTravelling } from './place';
+import { inSeclusion } from './seclusion';
+import { canPerform, completeAction, effectiveInterval } from './skills';
+import { localDateKey } from './time';
 
 // Dao abilities (data/daoAbilities.ts): which are awake, and how strong. What each one does in a fight
 // is at the moment it happens, in systems/combat.ts.
@@ -73,10 +82,151 @@ export function setAbilitySlot(ctx: GameContext, slot: DaoAbilitySlot, index: nu
   return true;
 }
 
-/** The abilities that are plain bonuses. The rest happen at their moment in a fight. */
+/**
+ * An ability that works from birth: The Wheel and Where Roads Begin belong to a new life, whose realm
+ * cannot yet hold the Dao they come from. In a slot, and at Dao Seed in this life or any other.
+ */
+export function abilityFromBirth(state: GameState, id: DaoId): number {
+  const def = DAO_ABILITY_BY_DAO[id];
+  if (!def) return 0;
+  const level = Math.max(state.daos[id]?.level ?? 0, state.legacy.remembered?.daos[id] ?? 0);
+  if (level < ABILITY_LEVEL || !state.legacy.daoBuild[def.slot].slice(0, abilitySlotCount(state)).includes(id)) return 0;
+  return def.values[level === ABILITY_LEVEL ? 0 : level === ABILITY_LEVEL + 1 ? 1 : 2];
+}
+
+/** A share of a wait: how much faster the game's waits run with The River's Bank. */
+export function waitSpeed(state: GameState): number {
+  return 1 + abilityValue(state, 'time') / 100;
+}
+
+/** The band of the player's own day an ability is watching, so the bonuses change when it turns. */
+export function clockBand(now = Date.now()): string {
+  const hour = new Date(now).getHours();
+  return `${hour >= SUN_HOURS[0] && hour < SUN_HOURS[1]}:${hour >= MOON_HOURS[0] && hour < MOON_HOURS[1]}`;
+}
+
+/** The abilities that run by themselves as time passes. */
+export function tickDaoUtility(ctx: GameContext, dt: number, offline: boolean, now = Date.now()): void {
+  const s = ctx.state;
+  const powers = s.daoPowers;
+  // The sun and moon: bonuses are worked out once, so they have to be told when the hour turns.
+  if ((abilityValue(s, 'sun') || abilityValue(s, 'moon')) && powers.clock !== clockBand(now)) {
+    powers.clock = clockBand(now);
+    ctx.invalidate();
+  }
+  // The Other Life: what is learned while away, wherever it can still be learned.
+  const dream = abilityValue(s, 'dream');
+  if (dream && offline) gainInsightSpilling(ctx, focusDao(s), dt * CONTEMPLATION_BASE_PER_SEC * (dream / 100));
+  // No Master: the job beside whatever you are doing. The road and a sealed door stop it.
+  const freedom = abilityValue(s, 'freedom');
+  const side = powers.side ? SKILL_ACTIONS[powers.side] : null;
+  if (freedom && side && !isTravelling(s) && !inSeclusion(s)) {
+    powers.sideSec += dt * (freedom / 100);
+    const interval = effectiveInterval(ctx, side);
+    while (powers.sideSec >= interval && powers.side) {
+      powers.sideSec -= interval;
+      if (!completeAction(ctx, side)) powers.side = null;
+    }
+  }
+}
+
+/** The gathering jobs No Master can run beside what you are doing: what your skills are high enough for. */
+export function sideJobs(state: GameState): SkillActionDef[] {
+  return Object.values(SKILL_ACTIONS).filter((a) => SKILLS[a.skill].kind === 'gathering' && canPerform(state, a).ok);
+}
+
+export function setSideJob(ctx: GameContext, actionId: string | null): boolean {
+  const s = ctx.state;
+  const def = actionId ? SKILL_ACTIONS[actionId] : null;
+  if (!abilityValue(s, 'freedom') || (actionId && (!def || SKILLS[def.skill].kind !== 'gathering'))) return false;
+  s.daoPowers.side = actionId;
+  s.daoPowers.sideSec = 0;
+  return true;
+}
+
+/** The wait River and Banks would step ahead: an egg with the most left, or else a crop with the most left. */
+function longestWait(state: GameState): { kind: 'egg' | 'crop'; index: number; left: number } | null {
+  let best: { kind: 'egg' | 'crop'; index: number; left: number } | null = null;
+  state.beasts.incubators.forEach((inc, index) => {
+    const species = inc ? SPECIES_BY_EGG[inc.eggItem] : undefined;
+    if (!inc || !species) return;
+    const left = species.hatchSec - inc.progressSec;
+    if (left > 0 && (!best || left > best.left)) best = { kind: 'egg', index, left };
+  });
+  if (best) return best;
+  state.farming.plots.forEach((plot, index) => {
+    const crop = plot.crop ? CROP_BY_ID[plot.crop] : undefined;
+    if (!crop) return;
+    const left = growthTarget(crop) - plot.growthSec;
+    if (left > 0 && (!best || left > best.left)) best = { kind: 'crop', index, left };
+  });
+  return best;
+}
+
+/** Why River and Banks cannot step ahead now, or null. */
+export function stepAheadBlocker(state: GameState, now = Date.now()): string | null {
+  if (!abilityValue(state, 'spacetime')) return 'River and Banks is not awake.';
+  if (state.daoPowers.stepDay === localDateKey(now)) return 'You have stepped ahead today. Tomorrow.';
+  if (!longestWait(state)) return 'No egg or crop is waiting.';
+  return null;
+}
+
+/** Step ahead on the longest wait. Its next tick finishes it, if this was enough. */
+export function stepAhead(ctx: GameContext, now = Date.now()): boolean {
+  const s = ctx.state;
+  if (stepAheadBlocker(s, now)) return false;
+  const wait = longestWait(s)!;
+  const sec = abilityValue(s, 'spacetime') * 60;
+  if (wait.kind === 'egg') s.beasts.incubators[wait.index]!.progressSec += sec;
+  else s.farming.plots[wait.index].growthSec += sec;
+  s.daoPowers.stepDay = localDateKey(now);
+  ctx.log(`⏳ You step ${abilityValue(s, 'spacetime')} minutes along the river, and ${wait.kind === 'egg' ? 'an egg' : 'a crop'} has come that much further.`, 'success');
+  return true;
+}
+
+/** Whether Knotted Thread can still turn a failed check today, spending it if so. */
+export function knottedThread(ctx: GameContext, now = Date.now()): boolean {
+  const s = ctx.state;
+  const fate = abilityValue(s, 'fate');
+  if (!fate) return false;
+  const today = localDateKey(now);
+  const used = s.daoPowers.fateDay === today ? s.daoPowers.fateUsed : 0;
+  if (used >= fate) return false;
+  s.daoPowers.fateDay = today;
+  s.daoPowers.fateUsed = used + 1;
+  ctx.log('🧵 The thread was going to snap. You knot it, and it holds.', 'success');
+  return true;
+}
+
+/** The abilities that are plain bonuses. The rest happen at their moment. */
 export function daoAbilitySources(state: GameState): { source: string; modifiers: Modifier[] }[] {
   const out: { source: string; modifiers: Modifier[] }[] = [];
   const add = (id: DaoId, modifiers: Modifier[]) => out.push({ source: DAO_ABILITY_BY_DAO[id]!.name, modifiers });
+  const plain: [DaoId, ModifierKey][] = [
+    ['cloud', 'lootChancePct'],
+    ['rain', 'farmingSpeedPct'],
+    ['fortune', 'opportunityChancePct'],
+    ['strength', 'temperingPct'],
+    ['calligraphy', 'pathXpPct'],
+  ];
+  for (const [id, key] of plain) {
+    const value = abilityValue(state, id);
+    if (value) add(id, [{ key, value }]);
+  }
+  const yin = abilityValue(state, 'yin');
+  if (yin) add('yin', [{ key: 'stabilityPct', value: yin }, { key: 'turbulenceDecayPct', value: yin }]);
+  const oblivion = abilityExtra(state, 'oblivion');
+  if (oblivion) add('oblivion', [{ key: 'heartDemonResist', value: oblivion }]);
+  const hour = new Date().getHours();
+  const sun = abilityValue(state, 'sun');
+  if (sun && hour >= SUN_HOURS[0] && hour < SUN_HOURS[1]) add('sun', [{ key: 'cultivationPct', value: sun }, { key: 'attackPct', value: sun }, { key: 'skillSpeedPct', value: sun }]);
+  const moon = abilityValue(state, 'moon');
+  if (moon && hour >= MOON_HOURS[0] && hour < MOON_HOURS[1]) add('moon', [{ key: 'cultivationPct', value: moon }]);
+  // The Wheel: a little more for each life, each less than the last, never past its limit.
+  const wheel = abilityFromBirth(state, 'samsara');
+  if (wheel && state.legacy.lives > 0) add('samsara', [{ key: 'cultivationPct', value: Math.round(wheel * (1 - Math.pow(SAMSARA_KEEP_PER_LIFE, state.legacy.lives)) * 10) / 10 }]);
+  const origin = abilityFromBirth(state, 'origin');
+  if (origin && state.player.realm < ORIGIN_UNTIL_REALM) add('origin', [{ key: 'cultivationPct', value: origin }]);
   const forked = abilityExtra(state, 'lightning');
   if (forked) add('lightning', [{ key: 'tribulationResistPct', value: forked }]);
   const fist = abilityValue(state, 'fist');

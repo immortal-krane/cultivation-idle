@@ -1,4 +1,5 @@
 import { spendStones } from '../state';
+import { abilityValue } from './daoAbilities';
 import {
   apertureCapacity,
   apertureUsed,
@@ -55,9 +56,11 @@ export function potencyOf(inst: GuInstance): number {
 }
 
 /** What a Gu eats a day: one more for every grade it was refined upward. */
-export function upkeepOf(inst: GuInstance): { itemId: string; qty: number } {
+export function upkeepOf(inst: GuInstance, state?: GameState): { itemId: string; qty: number } {
   const def = guDef(inst)!;
-  return { itemId: def.upkeep.itemId, qty: def.upkeep.qty + (inst.grade ?? 0) };
+  const qty = def.upkeep.qty + (inst.grade ?? 0);
+  // Kept and Fed: they eat less, never below one.
+  return { itemId: def.upkeep.itemId, qty: state ? Math.max(1, Math.ceil(qty * (1 - abilityValue(state, 'gu') / 100))) : qty };
 }
 
 /** Its rank in the aperture: its own, and one more for every grade. */
@@ -199,7 +202,7 @@ export function tickGu(ctx: GameContext): void {
     for (const inst of [...s.gu.held]) {
       const def = guDef(inst);
       if (!def) continue;
-      const need = upkeepOf(inst);
+      const need = upkeepOf(inst, s);
       if (haveForCost(s, need.itemId) >= need.qty) {
         payCost(s, need.itemId, need.qty);
         inst.fedTotal += need.qty;
@@ -238,8 +241,8 @@ export function tickGu(ctx: GameContext): void {
 export function daysOfFood(state: GameState, inst: GuInstance): number {
   if (!guDef(inst)) return 0;
   // Every Gu that eats the same thing eats from the same stack: counted once, not once each.
-  const item = upkeepOf(inst).itemId;
-  const perDay = state.gu.held.filter((g) => guDef(g) && upkeepOf(g).itemId === item).reduce((sum, g) => sum + upkeepOf(g).qty, 0);
+  const item = upkeepOf(inst, state).itemId;
+  const perDay = state.gu.held.filter((g) => guDef(g) && upkeepOf(g, state).itemId === item).reduce((sum, g) => sum + upkeepOf(g).qty, 0);
   return Math.floor(haveForCost(state, item) / perDay);
 }
 
@@ -248,7 +251,7 @@ export function dailyUpkeep(state: GameState): { itemId: string; qty: number; ha
   const totals = new Map<string, number>();
   for (const inst of state.gu.held) {
     if (!guDef(inst)) continue;
-    const need = upkeepOf(inst);
+    const need = upkeepOf(inst, state);
     totals.set(need.itemId, (totals.get(need.itemId) ?? 0) + need.qty);
   }
   return [...totals].map(([itemId, qty]) => ({ itemId, qty, have: haveForCost(state, itemId) }));

@@ -1,4 +1,5 @@
 import { earnStones } from '../state';
+import { abilityValue } from './daoAbilities';
 import { AGELESS_REALM } from './beyond';
 import { raceOf } from '../../data/races';
 import { DAILY_FORTUNE_RANGE, DAILY_TASK_COUNT, DAILY_TASKS, dailyReward } from '../../data/daily';
@@ -116,6 +117,8 @@ export function gatherTimeBonusPct(state: GameState, def: SkillActionDef): numbe
   let pct = 0;
   if (!cal.isDay && def.nightBonusPct) pct += def.nightBonusPct;
   pct += def.seasonBonusPct?.[cal.season] ?? 0;
+  // The Wheel of Heaven: what the sky is giving already, more of it.
+  if (pct > 0) pct *= 1 + abilityValue(state, 'celestialCycle') / 100;
   if (def.skill === 'herbGathering' && cal.season === 'winter') pct -= 10;
   if (def.skill === 'mining' && cal.season === 'autumn') pct += 10;
   return pct;

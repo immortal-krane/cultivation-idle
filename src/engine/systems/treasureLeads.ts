@@ -1,4 +1,5 @@
 import { spendStones } from '../state';
+import { abilityValue } from './daoAbilities';
 import { REGIONS, regionFloor } from '../../data/combat';
 import { FINDABLE_TREASURES, LEAD_KILLS, LEAD_PRICE_BASE, MAX_LEADS, TREASURE_BY_ID } from '../../data/treasures';
 import { nextFloat, randInt } from '../rng';
@@ -14,7 +15,7 @@ export { LEAD_KILLS, LEAD_PRICE_BASE, MAX_LEADS };
 
 /** A lead bought: dearer when it is one of the treasures you are looking for, chosen and not left to chance. */
 export function leadPrice(state: GameState): number {
-  return Math.round(LEAD_PRICE_BASE * Math.pow(4, state.player.realm) * (lookingFor(state).length ? WANTED_PRICE_MULT : 1));
+  return Math.round((1 - abilityValue(state, 'light') / 100) * LEAD_PRICE_BASE * Math.pow(4, state.player.realm) * (lookingFor(state).length ? WANTED_PRICE_MULT : 1));
 }
 
 /** How much dearer a lead is on a treasure you chose (flawzz: choose them, rather than buy and drop until one comes). */

@@ -1,4 +1,5 @@
 import { earnStones } from '../state';
+import { abilityValue } from './daoAbilities';
 import { TECHNIQUES } from '../../data/combat';
 import { gradedItemId, isGraded, ITEMS } from '../../data/items';
 import { PILL_GRADES } from '../../data/crafting';
@@ -151,7 +152,7 @@ export function consumePill(g: GameContext, itemId: string, silent = false): boo
   const resistance = s.resistance.byPill[itemId] ?? 0;
   const efficacy = pillEfficacy(s.player.toxicity, g.mods()) * potency(resistance);
   removeItem(s, itemId, 1);
-  s.player.toxicity += pill.toxicity;
+  s.player.toxicity += pill.toxicity * (1 - abilityValue(s, 'medicine') / 100);
   s.resistance.byPill[itemId] = Math.min(RESISTANCE_CAP, resistance + RESISTANCE_PER_DOSE);
   if (resistance < RESISTANCE_CAP && s.resistance.byPill[itemId] >= RESISTANCE_CAP && !silent) {
     g.log(`Your body has stopped answering ${def.name}. Leave it alone a while, or purge.`, 'warning');
@@ -185,10 +186,10 @@ export function consumePill(g: GameContext, itemId: string, silent = false): boo
     const existing = s.buffs.find((b) => b.id === pill.buff!.id);
     const modifiers = pill.buff.modifiers.map((m) => ({ key: m.key, value: m.value * efficacy }));
     if (existing) {
-      existing.remainingSec = pill.buff.durationSec;
+      existing.remainingSec = pill.buff.durationSec * (1 + abilityValue(s, 'eternity') / 100);
       existing.modifiers = modifiers;
     } else {
-      s.buffs.push({ id: pill.buff.id, name: pill.buff.name, kind: 'pill', modifiers, remainingSec: pill.buff.durationSec });
+      s.buffs.push({ id: pill.buff.id, name: pill.buff.name, kind: 'pill', modifiers, remainingSec: pill.buff.durationSec * (1 + abilityValue(s, 'eternity') / 100) });
     }
     g.invalidate();
   }
@@ -231,7 +232,7 @@ export function consumeFood(g: GameContext, itemId: string, silent = false): boo
   const before = s.buffs.find((b) => b.id === MEAL_BUFF_ID);
   if (food.buff) {
     s.buffs = s.buffs.filter((b) => b.id !== MEAL_BUFF_ID);
-    s.buffs.push({ id: MEAL_BUFF_ID, name: food.buff.name, kind: 'pill', modifiers: food.buff.modifiers, remainingSec: food.buff.durationSec });
+    s.buffs.push({ id: MEAL_BUFF_ID, name: food.buff.name, kind: 'pill', modifiers: food.buff.modifiers, remainingSec: food.buff.durationSec * (1 + abilityValue(s, 'cooking') / 100) });
     g.invalidate();
   }
   const replaced = food.buff && before && before.name !== food.buff.name ? ` ${food.buff.name} takes the place of ${before.name}: one meal's blessing holds at a time.` : '';

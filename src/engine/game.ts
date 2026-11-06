@@ -1,6 +1,7 @@
 import { tendByHand } from './systems/handcraft';
+import { abilityValue } from './systems/daoAbilities';
 import type { DaoAbilitySlot } from '../data/daoAbilities';
-import { setAbilitySlot } from './systems/daoAbilities';
+import { setAbilitySlot, setSideJob, stepAhead, tickDaoUtility } from './systems/daoAbilities';
 import { beltSize, climbLadder, giveBeingPart, makeBeing, startVoidWalk, swearPact, unbind, unwrite, walkHome, walkOn } from './systems/beyondPath';
 import { fightBout, type SectEntry } from './systems/sectBouts';
 import { campaign, type CampaignResult } from './systems/lowerRealms';
@@ -329,7 +330,8 @@ export class Game implements GameContext {
     let expired = false;
     for (const b of s.buffs) {
       if (b.kind === 'state') continue;
-      b.remainingSec -= dt;
+      // Cannot Be Hurt: injuries heal faster.
+      b.remainingSec -= b.kind === 'injury' ? dt * (1 + abilityValue(s, 'oblivion') / 100) : dt;
       if (b.remainingSec <= 0) expired = true;
     }
     if (expired) {
@@ -339,6 +341,7 @@ export class Game implements GameContext {
     }
 
     tickTime(this, dt, offline);
+    tickDaoUtility(this, dt, offline);
     checkLifespan(this);
     // After death the world keeps turning, but the cultivator does not.
     if (s.legacy.ending) {
@@ -1003,6 +1006,14 @@ export class Game implements GameContext {
   // Dao
   setDaoAbility(slot: DaoAbilitySlot, index: number, id: DaoId | null): boolean {
     return this.did(setAbilitySlot(this, slot, index, id));
+  }
+
+  setDaoSideJob(actionId: string | null): boolean {
+    return this.did(setSideJob(this, actionId));
+  }
+
+  stepAhead(): boolean {
+    return this.did(stepAhead(this));
   }
 
   attemptDaoBreakthrough(daoId: DaoId, catalystIds: string[]): boolean | null {

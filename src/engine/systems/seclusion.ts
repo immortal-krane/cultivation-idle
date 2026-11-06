@@ -1,4 +1,5 @@
 import { addSoulForce, soulRate } from './soul';
+import { abilityValue, waitSpeed } from './daoAbilities';
 import { DAY_REAL_SEC } from '../../data/time';
 import { EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP, MOMENTS, momentsFor, SECLUSION_BY_ID, SECLUSION_REALM_REQ, WALL_TERM, WALL_TERM_ID, wallDays, type MomentKind, type SeclusionFocus, type SeclusionTermDef, heartAfter } from '../../data/seclusion';
 import { addKarma } from './karma';
@@ -72,7 +73,8 @@ export function faceWall(ctx: GameContext): boolean {
 export function seclusionProgress(state: GameState): { served: number; total: number; left: number } {
   const term = currentTerm(state);
   if (!term) return { served: 0, total: 0, left: 0 };
-  const served = Math.max(0, dayIndex(state) - state.seclusion.startedDay);
+  // The River's Bank: a term runs faster, as every wait does.
+  const served = Math.max(0, Math.floor((dayIndex(state) - state.seclusion.startedDay) * waitSpeed(state)));
   return { served, total: term.days, left: Math.max(0, term.days - served) };
 }
 
@@ -149,7 +151,8 @@ export function emerge(ctx: GameContext, force = false): EmergeReport | null {
 
   // A term carried to its end pays in full. Breaking it early keeps a quarter, and costs the
   // certainty you had in yourself.
-  const share = early ? EARLY_EXIT_KEEP * (served / term.days) : 1;
+  // A Thousand Years keeps more of it.
+  const share = early ? Math.min(1, EARLY_EXIT_KEEP * (1 + abilityValue(s, 'stone') / 100)) * (served / term.days) : 1;
   const insight = Math.round(termInsight(term, s.seclusion.focus, s.player.realm) * share);
 
   // To the Dao chosen for the term, and on to your best Dao that can still learn whatever it cannot

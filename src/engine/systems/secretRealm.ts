@@ -1,4 +1,5 @@
 import { awakenInnate, currentRank } from './ascent';
+import { abilityValue } from './daoAbilities';
 import { HEAVEN_RANK } from '../../data/physiqueRanks';
 import { feedDaos } from './dao';
 import { ITEMS } from '../../data/items';
@@ -513,7 +514,8 @@ export function chooseFloor(g: GameContext, choiceId: string, now: number): void
         ev.result = `Hidden in the dust: ${t.qty}× ${ITEMS[t.itemId].name}!`;
       } else {
         ev.result = 'A trap formation erupts around you.';
-        if (!hurt(g, run, TRAP_DAMAGE)) return eject(g, ev.result);
+        // What Is So: you saw it coming.
+        if (!hurt(g, run, TRAP_DAMAGE * (1 - abilityValue(g.state, 'truth') / 100))) return eject(g, ev.result);
       }
       break;
     case 'spring:rest':

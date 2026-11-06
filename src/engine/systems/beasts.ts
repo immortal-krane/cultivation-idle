@@ -1,4 +1,5 @@
 import { raceOf } from '../../data/races';
+import { abilityValue, waitSpeed } from './daoAbilities';
 import { unboundCompanionSlots } from './beyondPath';
 import { bindableReason } from '../../data/worldBelow';
 import { companionSlotsFor } from '../../data/abode';
@@ -110,7 +111,7 @@ export function tickBeasts(g: GameContext, dt: number): void {
       s.beasts.incubators[i] = null;
       continue;
     }
-    inc.progressSec += dt;
+    inc.progressSec += dt * waitSpeed(s);
     if (inc.progressSec >= species.hatchSec) hatch(g, i);
   }
 }
@@ -133,7 +134,7 @@ export function feedBeast(g: GameContext, uid: number, itemId: string, qty = 1):
   // Feed one at a time so nothing is wasted once the beast reaches its tamer's cap.
   while (fed < qty && itemCount(s, itemId) > 0 && beastLevelFromXp(beast.xp) < cap) {
     removeItem(s, itemId, 1);
-    beast.xp += value;
+    beast.xp += value * (1 + abilityValue(s, 'beastTaming') / 100);
     fed++;
   }
   if (fed === 0) {

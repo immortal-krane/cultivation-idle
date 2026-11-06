@@ -155,7 +155,7 @@ function Held() {
       {s.gu.held.map((inst) => {
         const def = guDef(inst)!;
         const food = daysOfFood(s, inst);
-        const eats = upkeepOf(inst);
+        const eats = upkeepOf(inst, s);
         const grade = inst.grade ?? 0;
         return (
           <section key={inst.uid} className={`card${inst.hungryDays > 0 ? ' locked' : ''}`}>

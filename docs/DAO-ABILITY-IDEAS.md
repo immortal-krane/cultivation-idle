@@ -6,8 +6,8 @@ the source for whatever has been built.
 
 ## Releases
 
-1. **Slots, kept Daos and the combat abilities** (built, not yet released), with Seed, Intent and Domain numbers.
-2. **Utility abilities and the utility slots.** Samsara changes here (below).
+1. **Slots, kept Daos and the combat abilities** (released 2026-11-06), with Seed, Intent and Domain numbers.
+2. **Utility abilities and the utility slots** (built). Samsara changes here (below).
 3. **Fused Daos and the 82 Unity effects.**
 
 ## How it works

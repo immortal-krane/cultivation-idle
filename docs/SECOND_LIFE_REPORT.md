@@ -2,20 +2,21 @@
 
 > **Generated file.** Produced by `npm run pacing`. Do not edit by hand.
 
-20 seeds.
+10 seeds.
 
-The balance bot plays 60 hours of a first life, reincarnates, and plays up to 200 hours of a second,
-with no perks bought. The bot only meditates and takes no pills, so read the rules against each other, not the hours as a player's.
+The balance bot plays 100 hours of a first life, reincarnates, and plays up to 300 hours of a second,
+with no perks bought. The bot brings the pill made for each realm and waits out toxicity, so read the rules against each other, not the hours as a player's.
 
 ## Median time to reach each realm, second life
 
 | Realm | First life | Daos start again | Daos start again, full Dao Memory (old rule) | Daos kept (new rule) | Daos kept, 40 at Unity |
 |---|---|---|---|---|---|
 | Grade 2 · Qi Refining | 16 min | 16 min | 16 min | 16 min | 16 min |
-| Grade 3 · Foundation Establishment | 1.4 h | 1.3 h | 1.3 h | 1.3 h | 1.3 h |
-| Grade 4 · Core Formation | 19.5 h | 25.6 h | 25.6 h | 17.9 h | 6.6 h |
-| Grade 5 · Nascent Soul | not in time | not in time | not in time | not in time | 44.7 h |
-| Grade 6 · Spirit Severing | not in time | not in time | not in time | not in time | 135.5 h |
+| Grade 3 · Foundation Establishment | 1.3 h | 1.3 h | 1.3 h | 1.3 h | 1.3 h |
+| Grade 4 · Core Formation | 4.1 h | 4.2 h | 4.2 h | 3.5 h | 3.5 h |
+| Grade 5 · Nascent Soul | 30.7 h | 30.0 h | 29.5 h | 28.6 h | 28.6 h |
+| Grade 6 · Spirit Severing | 77.3 h | 75.2 h | 77.7 h | 73.2 h | 70.8 h |
+| Grade 7 · Void Refinement | 227.3 h | 250.3 h | 221.1 h | 196.2 h | 203.6 h |
 
 ## The Dao study that keeping saves
 
@@ -32,8 +33,8 @@ studies gets back. Hours of contemplation at the base rate to climb one Elementa
 
 ## Where each second life ended
 
-- **First life:** Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage
-- **Daos start again:** Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage
-- **Daos start again, full Dao Memory (old rule):** Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage
-- **Daos kept (new rule):** Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage; Grade 4 · Core Formation, Peak Stage
-- **Daos kept, 40 at Unity:** Grade 5 · Nascent Soul, Peak Stage; Grade 6 · Spirit Severing, Late Stage; Grade 6 · Spirit Severing, Peak Stage; Grade 6 · Spirit Severing, Middle Stage; Grade 6 · Spirit Severing, Early Stage; Grade 5 · Nascent Soul, Peak Stage; Grade 6 · Spirit Severing, Late Stage; Grade 6 · Spirit Severing, Late Stage; Grade 6 · Spirit Severing, Late Stage; Grade 6 · Spirit Severing, Middle Stage; Grade 6 · Spirit Severing, Late Stage; Grade 6 · Spirit Severing, Early Stage; Grade 6 · Spirit Severing, Late Stage; Grade 5 · Nascent Soul, Peak Stage; Grade 6 · Spirit Severing, Late Stage; Grade 6 · Spirit Severing, Late Stage; Grade 6 · Spirit Severing, Middle Stage; Grade 6 · Spirit Severing, Late Stage; Grade 6 · Spirit Severing, Peak Stage; Grade 6 · Spirit Severing, Peak Stage
+- **First life:** Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Early Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Late Stage; Grade 6 · Spirit Severing, Peak Stage; Grade 7 · Void Refinement, Middle Stage; Grade 6 · Spirit Severing, Peak Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Late Stage
+- **Daos start again:** Grade 6 · Spirit Severing, Peak Stage; Grade 6 · Spirit Severing, Peak Stage; Grade 7 · Void Refinement, Early Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Early Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Late Stage; Grade 6 · Spirit Severing, Peak Stage; Grade 7 · Void Refinement, Middle Stage
+- **Daos start again, full Dao Memory (old rule):** Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Middle Stage; Grade 6 · Spirit Severing, Peak Stage; Grade 7 · Void Refinement, Peak Stage; Grade 6 · Spirit Severing, Peak Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Early Stage
+- **Daos kept (new rule):** Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Early Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Middle Stage; Grade 6 · Spirit Severing, Peak Stage; Grade 7 · Void Refinement, Late Stage; Grade 6 · Spirit Severing, Peak Stage; Grade 6 · Spirit Severing, Peak Stage
+- **Daos kept, 40 at Unity:** Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Late Stage

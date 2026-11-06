@@ -1,4 +1,5 @@
 import { layersOf } from '../modifiers';
+import { abilityValue } from './daoAbilities';
 import { ownDaoGateMet, unityDaoCount } from './dao';
 import { awakenDaos } from './memory';
 import { noteFailure } from './beyondPath';
@@ -471,7 +472,7 @@ export function attemptBreakthrough(g: GameContext, pillIds: string[], inPerson:
 
   const allowed = breakthroughPills(s);
   for (const id of new Set(pillIds)) {
-    if (allowed.includes(id) && removeItem(s, id, 1)) s.player.toxicity += ITEMS[id].pill?.toxicity ?? 0;
+    if (allowed.includes(id) && removeItem(s, id, 1)) s.player.toxicity += (ITEMS[id].pill?.toxicity ?? 0) * (1 - abilityValue(s, 'medicine') / 100);
   }
   addStat(s, 'breakthroughAttempts');
 

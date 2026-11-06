@@ -8,7 +8,7 @@ import { REALMS, realmStageName, stageRequirement } from '../../data/realms';
 import type { EquipSlot, ItemDef } from '../../data/types';
 import { Game } from '../game';
 import { createInitialState, type SpiritRoot } from '../state';
-import { playerStats } from '../stats';
+import { playerStats, toxicityThreshold } from '../stats';
 import { availableRoutes } from '../systems/circulation';
 import { isAtBottleneck, nextRealmAvailable } from '../systems/cultivation';
 import { highestDaoId, highestDaoLevel, isDaoAtBottleneck } from '../systems/dao';
@@ -99,9 +99,16 @@ export function commonDaoCatalyst(): string | null {
   return ITEM_LIST.filter((i) => !i.baseId && i.daoCatalyst && !i.daoCatalyst.dao).sort((a, b) => a.sellPrice - b.sellPrice)[0]?.id ?? null;
 }
 
-/** Mid-grade breakthrough pills that apply when breaking into `target`. */
+/**
+ * The breakthrough pill a player brings to `target`: the one made for that realm, or else the mildest that
+ * works anywhere. It used to be every pill that applied, and as they were added that came to two dozen
+ * before every attempt: toxicity in the tens of thousands, and odds at the floor for ever.
+ */
 export function breakthroughPillsFor(target: number): string[] {
-  return ITEM_LIST.filter((i) => !i.baseId && i.pill?.breakthroughBonus && (i.pill.breakthroughRealm === undefined || i.pill.breakthroughRealm === target)).map((i) => i.id);
+  const pills = ITEM_LIST.filter((i) => !i.baseId && i.pill?.breakthroughBonus);
+  const own = pills.filter((i) => i.pill!.breakthroughRealm === target);
+  const any = pills.filter((i) => i.pill!.breakthroughRealm === undefined).sort((a, b) => (a.pill!.toxicity ?? 0) - (b.pill!.toxicity ?? 0));
+  return (own.length ? own : any).slice(0, 1).map((i) => i.id);
 }
 
 function bestEquip(slot: EquipSlot, realm: number, filter: (i: ItemDef) => boolean = () => true): string | null {
@@ -227,6 +234,11 @@ export function simulateProgression(opts: ProgressionOptions): ProgressionResult
           game.attemptDaoBreakthrough(daoId, catalyst ? [catalyst] : []);
           if (catalyst) removeItem(s, catalyst, itemCount(s, catalyst));
         } else if (s.action?.type !== 'contemplate') game.contemplate(daoId);
+        continue;
+      }
+      // A sensible cultivator also waits out pill toxicity, which takes the odds away quickly above its limit.
+      if (policy === 'prepared' && s.player.toxicity > toxicityThreshold(game.mods())) {
+        if (s.action?.type !== 'meditate') game.meditate();
         continue;
       }
       const pills = policy === 'prepared' ? breakthroughPillsFor(target.index) : [];

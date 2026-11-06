@@ -1,5 +1,77 @@
 [
   {
+    "date": "2026-11-06",
+    "title": "The Path Beyond, and Daos That Stay With You",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "The Path Beyond the Dao",
+        "items": [
+          "Six more realms past the Nameless One, up to True Eternity, with new creatures, gear, dungeons, secret realms, masters and encounters.",
+          "Void Walker: walk the gaps between universes once a day. Each fight is harder and the purse richer. Go home with all of it, or half if you lose.",
+          "Abyssal Origin: swear a pact, giving up part of one bonus for more of another.",
+          "Unbound Existence: untie one rule for one more technique, treasure or companion.",
+          "Beyond Creation: make a named being that fights beside you and grows with the parts of great beasts.",
+          "The Unwritten: once a life, undo a failed breakthrough or tribulation, or lift a curse.",
+          "True Eternity: your years stop counting, and an endless ladder of fights gets its own board on the Heavenly Ranking."
+        ]
+      },
+      {
+        "heading": "The Dao",
+        "items": [
+          "Your Daos now stay with you from life to life. Your levels come back as your realm rises, each a realm later than it could first be learned, and past lives count.",
+          "Dao Seed now gives an ability of its own: 34 combat abilities to start, from a lingering burn to a painted beast that fights beside you. Dao Intent and Dao Domain make them stronger.",
+          "Pick which abilities are awake: one slot at first, two at Earth Immortal, three at Dao Ancestor. Your picks carry into your next life.",
+          "The immortal realms ask for your own Dao, or now enough Daos at Unity instead: 3 for Earth Immortal, up to 11 at the top. It's the longer road.",
+          "Imprints pay in full only for Dao levels a life added, and a quarter for the ones it kept.",
+          "Dao Memory is now a plain Dao insight bonus, since Daos no longer need catching up."
+        ]
+      },
+      {
+        "heading": "Your universe",
+        "items": [
+          "The Three Thousand Daos: as your universe grows, thousands of named Daos take their places in it, adding to your attack, vitality and cultivation.",
+          "Forging an epoch now counts every hour, whatever you're doing, even away."
+        ]
+      },
+      {
+        "heading": "Your sect",
+        "items": [
+          "Outer disciples: they come by the dozen, guard the gate, work the lower realms you hold and march on the next one.",
+          "A ranking of players' sects, with one bout a day (web only).",
+          "A sect that submits to you now pays a monthly tribute, teaches your sect, sends gear to your shelves, offers an elite disciple each month, and no longer raids you.",
+          "Disciple lists can be counted and filtered by duty and sorted, and your gate can turn away weak roots."
+        ]
+      },
+      {
+        "heading": "Family and disciples",
+        "items": [
+          "Give a gift each day to a personal disciple, a sect disciple or your child."
+        ]
+      },
+      {
+        "heading": "Clans",
+        "items": [
+          "Buy a town for good, or rent one for a month's trade."
+        ]
+      },
+      {
+        "heading": "The world",
+        "items": [
+          "Teleport anywhere your realm allows, more cheaply. A place you've never been costs double.",
+          "Readings of the stars: more uses for divination, each once a day, and star mansions go further past level 99."
+        ]
+      },
+      {
+        "heading": "Getting around",
+        "items": [
+          "Hover cards, the codex and the sects' shelves now show what items do: gear stats, set bonuses, pill effects, food, tools and what a scroll teaches."
+        ]
+      }
+    ],
+    "next": "more Dao abilities, for crafting, gathering and travel."
+  },
+  {
     "date": "2026-11-05",
     "title": "Sects, Storms and Your Ideas",
     "intro": "",
@@ -1040,51 +1112,5 @@
       }
     ],
     "next": "My Sect."
-  },
-  {
-    "date": "2026-10-18",
-    "title": "Fixes and Polish",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Gathering",
-        "items": [
-          "Every region's card listed \"What grows here\", but those goods were never actually handed out. Fixed: gathering in a region now turns up its local goods now and then, in both the mortal world and the Upper Lands."
-        ]
-      },
-      {
-        "heading": "Invasions",
-        "items": [
-          "If you went out to meet an invasion and then closed the game, you could come back to a fallen town even though your fight would have won. Fixed: time away now plays out in order, so a gate you were holding stays held.",
-          "The invasion leader's spoils now count your luck and loot bonuses, like every other kill."
-        ]
-      },
-      {
-        "heading": "The World",
-        "items": [
-          "The World page now turns to the map you arrive on, mortal or upper.",
-          "The road up to the Upper Lands only shows on the map once it is open to you.",
-          "The auction now tells you which town is holding the board.",
-          "The welcome-back message no longer says you held a gate you lost."
-        ]
-      },
-      {
-        "heading": "Look and Feel",
-        "items": [
-          "On phones, screens now fit the visible area under the browser's bars instead of slipping beneath them.",
-          "The rare-drop burst now settles smoothly instead of bouncing.",
-          "A few stray colours now match the rest of the game.",
-          "Links to the game now show a preview card on Discord and elsewhere."
-        ]
-      },
-      {
-        "heading": "Behind the Scenes",
-        "items": [
-          "A full code review, security check and design check of the whole game. Old unused code was cleared out.",
-          "All saves carry over with everything kept."
-        ]
-      }
-    ],
-    "next": "Sects."
   }
 ]

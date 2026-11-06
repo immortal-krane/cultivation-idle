@@ -1,4 +1,5 @@
 import { spendStones } from '../state';
+import { abilityValue } from './daoAbilities';
 import { BODY_METHOD_BY } from '../../data/bodyMethods';
 import { TECHNIQUES } from '../../data/combat';
 import { gradeIndex } from '../../data/grades';
@@ -50,7 +51,7 @@ export function soulStageName(state: GameState): string {
 export function soulRate(state: GameState, now = Date.now()): number {
   const method = state.soul.method ? SOUL_METHOD_BY[state.soul.method] : null;
   const shaken = now < state.soul.shakenUntil ? 0.5 : 1;
-  return soulTalent(state).pace * (method?.pace ?? 1) * shaken;
+  return soulTalent(state).pace * (method?.pace ?? 1) * shaken * (1 + abilityValue(state, 'astral') / 100);
 }
 
 /** Why Soul Nurturing cannot go on now, or null. */

@@ -1,6 +1,6 @@
 # Balance Report
 
-Generated 2026-09-30T19:48:55.829Z by `npm run balance` (1 s simulating).
+Generated 2026-11-06T22:17:31.064Z by `npm run balance` (2 s simulating).
 
 Bot: human-grade root (3 roots at purity 60), Azure Wood Scripture, no formations or abode. It meditates on the best route,
 pushes Dao bottlenecks when a realm requires insight, waits out injuries, and attempts each breakthrough once stabilized at the peak.
@@ -15,30 +15,30 @@ Design targets are cumulative hours from GAME_DESIGN §4.1. Up to 40 simulated h
 | Realm | Target | Seed 1 | Seed 2 | Seed 3 | Median ÷ target |
 |---|---|---|---|---|---|
 | Qi Refining | 10 min | 16 min | 16 min | 16 min | ×1.60 |
-| Foundation Establishment | 1.7 h | 2.1 h | 1.2 h | 2.1 h | ×1.23 |
-| Core Formation | 7.7 h | — | 8.0 h | — | — |
+| Foundation Establishment | 1.7 h | 1.5 h | 1.4 h | 1.3 h | ×0.84 |
+| Core Formation | 7.7 h | 16.8 h | 25.3 h | — | — |
 | Nascent Soul | 27.7 h | — | — | — | — |
 
 | Seed | Reached | Breakthroughs tried | Failed | Tribulations survived / failed | Items used | Dao attempts | Final state |
 |---|---|---|---|---|---|---|---|
-| 1 | Grade 3 · Foundation Establishment, Level 9 (40.0 h) | 83 | 70 | 0 / 11 | 0 | 1 | meditate · stabilize 100% · turbulence 2 · deviations 5 · Dao Heart 50 · buffs: Grievous Injury · Dao: wood L1 (100%); lightning L0 (100%) |
-| 2 | Grade 4 · Core Formation, Peak Stage (40.0 h) | 13 | 9 | 1 / 1 | 0 | 3 | meditate · accumulate 0% · turbulence 1 · deviations 1 · Dao Heart 50 · buffs: none · Dao: wood L3 (5%); lightning L0 (100%) |
-| 3 | Grade 3 · Foundation Establishment, Level 9 (40.0 h) | 113 | 104 | 0 / 7 | 0 | 1 | meditate · accumulate 0% · turbulence 2 · deviations 5 · Dao Heart 50 · buffs: Meridian Injury · Dao: wood L1 (100%); lightning L0 (100%) |
+| 1 | Grade 4 · Core Formation, Peak Stage (40.0 h) | 33 | 26 | 1 / 4 | 0 | 1 | meditate · accumulate 0% · turbulence 41 · deviations 2 · Dao Heart 50 · buffs: none · Dao: wood L1 (100%); wind L0 (100%) |
+| 2 | Grade 4 · Core Formation, Middle Stage (40.0 h) | 29 | 17 | 1 / 9 | 0 | 1 | meditate · accumulate 0% · turbulence 26 · deviations 2 · Dao Heart 50 · buffs: none · Dao: wood L1 (100%); wind L0 (100%) |
+| 3 | Grade 3 · Foundation Establishment, Level 9 (40.0 h) | 65 | 49 | 0 / 14 | 0 | 1 | meditate · accumulate 0% · turbulence 0 · deviations 0 · Dao Heart 50 · buffs: none · Dao: wood L1 (100%); wind L0 (100%) |
 
 ## Time to reach each realm — prepared
 
 | Realm | Target | Seed 1 | Seed 2 | Seed 3 | Median ÷ target |
 |---|---|---|---|---|---|
 | Qi Refining | 10 min | 16 min | 16 min | 16 min | ×1.60 |
-| Foundation Establishment | 1.7 h | 1.2 h | 1.2 h | 1.2 h | ×0.73 |
-| Core Formation | 7.7 h | 3.5 h | 3.5 h | 3.5 h | ×0.46 |
-| Nascent Soul | 27.7 h | 25.4 h | 25.2 h | 25.1 h | ×0.91 |
+| Foundation Establishment | 1.7 h | 1.2 h | 1.2 h | 1.3 h | ×0.73 |
+| Core Formation | 7.7 h | 3.5 h | 3.5 h | 4.3 h | ×0.46 |
+| Nascent Soul | 27.7 h | 26.0 h | 27.2 h | 38.0 h | ×0.98 |
 
 | Seed | Reached | Breakthroughs tried | Failed | Tribulations survived / failed | Items used | Dao attempts | Final state |
 |---|---|---|---|---|---|---|---|
-| 1 | Grade 5 · Nascent Soul, Early Stage (25.4 h) | 4 | 0 | 2 / 0 | 57 | 6 | meditate · settle 2% · turbulence 0 · deviations 0 · Dao Heart 46 · buffs: Thunder Warding, Calm Heart, Heart Demon, Unsettled Realm · Dao: wood L3 (3%); lightning L0 (100%) |
-| 2 | Grade 5 · Nascent Soul, Early Stage (25.2 h) | 4 | 0 | 2 / 0 | 57 | 5 | meditate · settle 2% · turbulence 0 · deviations 0 · Dao Heart 46 · buffs: Thunder Warding, Calm Heart, Heart Demon, Unsettled Realm · Dao: wood L3 (3%); lightning L0 (100%) |
-| 3 | Grade 5 · Nascent Soul, Early Stage (25.1 h) | 4 | 0 | 2 / 0 | 57 | 4 | meditate · settle 2% · turbulence 0 · deviations 0 · Dao Heart 46 · buffs: Thunder Warding, Calm Heart, Heart Demon, Unsettled Realm · Dao: wood L3 (3%); lightning L0 (100%) |
+| 1 | Grade 5 · Nascent Soul, Early Stage (26.0 h) | 6 | 2 | 2 / 0 | 28 | 3 | meditate · settle 3% · turbulence 1 · deviations 1 · Dao Heart 46 · buffs: Thunder Warding, Calm Heart, Heart Demon, Unsettled Realm · Dao: wood L3 (10%); wind L0 (100%) |
+| 2 | Grade 5 · Nascent Soul, Early Stage (27.2 h) | 7 | 3 | 2 / 0 | 32 | 4 | meditate · settle 3% · turbulence 1 · deviations 2 · Dao Heart 46 · buffs: Thunder Warding, Calm Heart, Heart Demon, Unsettled Realm · Dao: wood L3 (16%); wind L0 (100%) |
+| 3 | Grade 5 · Nascent Soul, Early Stage (38.0 h) | 17 | 13 | 2 / 0 | 55 | 3 | meditate · settle 2% · turbulence 0 · deviations 4 · Dao Heart 46 · buffs: Thunder Warding, Calm Heart, Heart Demon, Unsettled Realm · Dao: wood L3 (54%); wind L0 (100%) |
 
 ## Stage timeline (prepared, seed 1)
 
@@ -47,11 +47,11 @@ Design targets are cumulative hours from GAME_DESIGN §4.1. Up to 40 simulated h
 | Grade 1 · Body Tempering, Level 1 | 0 min | — |
 | Grade 1 · Body Tempering, Level 2 | 3 min | 3 min |
 | Grade 1 · Body Tempering, Level 3 | 4 min | 1 min |
-| Grade 1 · Body Tempering, Level 4 | 6 min | 2 min |
-| Grade 1 · Body Tempering, Level 5 | 7 min | 1 min |
+| Grade 1 · Body Tempering, Level 4 | 6 min | 1 min |
+| Grade 1 · Body Tempering, Level 5 | 7 min | 2 min |
 | Grade 1 · Body Tempering, Level 6 | 9 min | 2 min |
-| Grade 1 · Body Tempering, Level 7 | 11 min | 2 min |
-| Grade 1 · Body Tempering, Level 8 | 12 min | 1 min |
+| Grade 1 · Body Tempering, Level 7 | 10 min | 1 min |
+| Grade 1 · Body Tempering, Level 8 | 12 min | 2 min |
 | Grade 1 · Body Tempering, Level 9 | 14 min | 2 min |
 | Grade 2 · Qi Refining, Level 1 | 16 min | 2 min |
 | Grade 2 · Qi Refining, Level 2 | 33 min | 17 min |
@@ -72,10 +72,10 @@ Design targets are cumulative hours from GAME_DESIGN §4.1. Up to 40 simulated h
 | Grade 3 · Foundation Establishment, Level 8 | 3.0 h | 14 min |
 | Grade 3 · Foundation Establishment, Level 9 | 3.3 h | 15 min |
 | Grade 4 · Core Formation, Early Stage | 3.5 h | 14 min |
-| Grade 4 · Core Formation, Middle Stage | 11.9 h | 8.4 h |
-| Grade 4 · Core Formation, Late Stage | 16.3 h | 4.4 h |
-| Grade 4 · Core Formation, Peak Stage | 20.7 h | 4.4 h |
-| Grade 5 · Nascent Soul, Early Stage | 25.4 h | 4.7 h |
+| Grade 4 · Core Formation, Middle Stage | 11.7 h | 8.2 h |
+| Grade 4 · Core Formation, Late Stage | 16.0 h | 4.3 h |
+| Grade 4 · Core Formation, Peak Stage | 20.3 h | 4.3 h |
+| Grade 5 · Nascent Soul, Early Stage | 26.0 h | 5.7 h |
 
 ## Tribulations: survival odds at the previous realm’s peak
 
@@ -83,21 +83,45 @@ Overall success (lightning and, where present, the heart demon). **Bare** = star
 
 | Tribulation | Bare | Geared | Supplied | Full |
 |---|---|---|---|---|
-| Core Formation | 0% | 43% | 100% | 100% |
-| Nascent Soul | 0% | 32% | 61% | 97% |
-| Spirit Severing | 0% | 0% | 52% | 100% |
-| Void Refinement | 0% | 0% | 14% | 100% |
-| Body Integration | 0% | 0% | 0% | 100% |
+| Core Formation | 0% | 54% | 100% | 100% |
+| Nascent Soul | 0% | 30% | 61% | 97% |
+| Spirit Severing | 0% | 18% | 78% | 100% |
+| Void Refinement | 0% | 0% | 15% | 100% |
+| Body Integration | 0% | 0% | 4% | 100% |
 | Great Ascension | 0% | 0% | 0% | 100% |
-| Earth Immortal | 0% | 0% | 4% | 100% |
+| Earth Immortal | 0% | 0% | 2% | 100% |
 | Heaven Immortal | 0% | 0% | 6% | 100% |
-| True Immortal | 0% | 0% | 0% | 99% |
-| Golden Immortal | 0% | 0% | 10% | 100% |
+| True Immortal | 0% | 0% | 0% | 100% |
+| Golden Immortal | 0% | 0% | 11% | 100% |
 | Immortal Lord | 0% | 0% | 0% | 100% |
-| Immortal King | 0% | 0% | 18% | 100% |
-| Immortal Emperor | 0% | 0% | 3% | 100% |
-| Immortal Venerate | 0% | 0% | 28% | 100% |
-| Dao Ancestor | 0% | 0% | 13% | 100% |
+| Immortal King | 0% | 0% | 24% | 100% |
+| Immortal Emperor | 0% | 0% | 11% | 100% |
+| Immortal Venerate | 0% | 0% | 47% | 100% |
+| Dao Ancestor | 0% | 0% | 21% | 100% |
+| Dao Sovereign | 0% | 0% | 60% | 100% |
+| Dao Emperor | 0% | 0% | 61% | 100% |
+| Dao Supreme | 0% | 18% | 63% | 100% |
+| Heavenly Transcendent | 0% | 31% | 58% | 100% |
+| Fate Severing | 0% | 24% | 63% | 100% |
+| Eternal Sovereign | 4% | 61% | 59% | 100% |
+| Primordial Monarch | 15% | 61% | 60% | 100% |
+| Primordial Emperor | 27% | 57% | 56% | 100% |
+| Chaos Sovereign | 39% | 58% | 57% | 100% |
+| Chaos Emperor | 48% | 61% | 59% | 100% |
+| Chaos Supreme | 60% | 60% | 59% | 100% |
+| Origin Lord | 62% | 62% | 60% | 100% |
+| Origin Sovereign | 62% | 62% | 61% | 100% |
+| Origin Emperor | 60% | 60% | 60% | 100% |
+| Genesis Supreme | 61% | 61% | 59% | 100% |
+| Boundless Transcendent | 61% | 61% | 60% | 100% |
+| Eternal Origin | 62% | 62% | 60% | 100% |
+| Nameless One | 59% | 59% | 58% | 100% |
+| Void Walker | 57% | 57% | 57% | 100% |
+| Abyssal Origin | 64% | 64% | 62% | 100% |
+| Unbound Existence | 60% | 60% | 59% | 100% |
+| Beyond Creation | 65% | 65% | 63% | 100% |
+| The Unwritten | 65% | 65% | 63% | 100% |
+| True Eternity | 64% | 64% | 62% | 100% |
 
 ## Combat: 15 minutes against each monster at its own realm & stage
 
@@ -105,151 +129,444 @@ Real combat engine. The cultivator is geared for the realm (best common-grade sw
 
 | Region | Monster | Player at | Kills / min | Outcome |
 |---|---|---|---|---|
-| Azure Cloud Foothills | Spirit Rabbit | Grade 1 · Body Tempering, Level 2 | 4.7 | held out |
-| Azure Cloud Foothills | Grey Foothill Wolf | Grade 1 · Body Tempering, Level 5 | 2.1 | held out |
-| Azure Cloud Foothills | Green Scale Serpent | Grade 1 · Body Tempering, Level 8 | 1.6 | held out |
-| Azure Cloud Foothills | Iron-back Boar | Grade 2 · Qi Refining, Level 1 | 2.1 | held out |
-| Azure Cloud Foothills | Rogue Cultivator | Grade 2 · Qi Refining, Level 4 | 1.4 | ⚠️ defeated after 14 min |
-| Azure Cloud Foothills | Moonshadow Wolf King | Grade 2 · Qi Refining, Level 9 | 0.3 | ⚠️ defeated after 14 min |
-| Blackwind Marsh | Venomous Marsh Toad | Grade 2 · Qi Refining, Level 5 | 1.2 | held out |
-| Blackwind Marsh | Blackwind Python | Grade 2 · Qi Refining, Level 8 | 0.7 | held out |
-| Blackwind Marsh | Corpse Silk Spider | Grade 3 · Foundation Establishment, Level 1 | 0.4 | held out |
-| Blackwind Marsh | Blood Moon Disciple | Grade 3 · Foundation Establishment, Level 2 | 0.2 | held out |
-| Blackwind Marsh | Blackwater Crocodile King | Grade 3 · Foundation Establishment, Level 4 | 0.1 | held out |
-| Scorched Ember Wastes | Ember Scorpion | Grade 3 · Foundation Establishment, Level 3 | 0.2 | held out |
-| Scorched Ember Wastes | Flame Spirit Wisp | Grade 3 · Foundation Establishment, Level 5 | 0.3 | ⚠️ defeated after 12 min |
-| Scorched Ember Wastes | Scorch Iron Golem | Grade 3 · Foundation Establishment, Level 7 | 0.2 | held out |
-| Scorched Ember Wastes | Ashen Wanderer | Grade 3 · Foundation Establishment, Level 9 | 0.1 | ⚠️ defeated after 11 min |
-| Scorched Ember Wastes | Blazing Salamander King | Grade 4 · Core Formation, Early Stage | 0.0 | held out |
-| Frostpeak Range | Frostfang Wolf | Grade 3 · Foundation Establishment, Level 8 | 0.1 | ⚠️ defeated after 14 min |
-| Frostpeak Range | Thunder Roc | Grade 4 · Core Formation, Early Stage | 0.1 | held out |
-| Frostpeak Range | Ice Soul Wraith | Grade 4 · Core Formation, Middle Stage | 0.2 | held out |
-| Frostpeak Range | Snowpeak Ape Elder | Grade 4 · Core Formation, Late Stage | 0.1 | held out |
+| Azure Cloud Foothills | Spirit Rabbit | Grade 1 · Body Tempering, Level 2 | 6.7 | held out |
+| Azure Cloud Foothills | Grey Foothill Wolf | Grade 1 · Body Tempering, Level 5 | 3.5 | held out |
+| Azure Cloud Foothills | Green Scale Serpent | Grade 1 · Body Tempering, Level 8 | 2.5 | held out |
+| Azure Cloud Foothills | Iron-back Boar | Grade 2 · Qi Refining, Level 1 | 4.0 | held out |
+| Azure Cloud Foothills | Rogue Cultivator | Grade 2 · Qi Refining, Level 4 | 2.5 | held out |
+| Azure Cloud Foothills | Moonshadow Wolf King | Grade 2 · Qi Refining, Level 9 | 0.7 | held out |
+| Blackwind Marsh | Venomous Marsh Toad | Grade 2 · Qi Refining, Level 5 | 2.1 | held out |
+| Blackwind Marsh | Blackwind Python | Grade 2 · Qi Refining, Level 8 | 1.2 | held out |
+| Blackwind Marsh | Corpse Silk Spider | Grade 3 · Foundation Establishment, Level 1 | 0.7 | held out |
+| Blackwind Marsh | Blood Moon Disciple | Grade 3 · Foundation Establishment, Level 2 | 0.5 | held out |
+| Blackwind Marsh | Blackwater Crocodile King | Grade 3 · Foundation Establishment, Level 4 | 0.2 | held out |
+| Scorched Ember Wastes | Ember Scorpion | Grade 3 · Foundation Establishment, Level 3 | 0.4 | held out |
+| Scorched Ember Wastes | Flame Spirit Wisp | Grade 3 · Foundation Establishment, Level 5 | 0.5 | held out |
+| Scorched Ember Wastes | Scorch Iron Golem | Grade 3 · Foundation Establishment, Level 7 | 0.5 | held out |
+| Scorched Ember Wastes | Ashen Wanderer | Grade 3 · Foundation Establishment, Level 9 | 0.2 | ⚠️ defeated after 13 min |
+| Scorched Ember Wastes | Blazing Salamander King | Grade 4 · Core Formation, Early Stage | 0.1 | held out |
+| Frostpeak Range | Frostfang Wolf | Grade 3 · Foundation Establishment, Level 8 | 0.3 | held out |
+| Frostpeak Range | Thunder Roc | Grade 4 · Core Formation, Early Stage | 0.3 | held out |
+| Frostpeak Range | Ice Soul Wraith | Grade 4 · Core Formation, Middle Stage | 0.5 | held out |
+| Frostpeak Range | Snowpeak Ape Elder | Grade 4 · Core Formation, Late Stage | 0.3 | held out |
 | Frostpeak Range | Frostpeak Wyrm | Grade 4 · Core Formation, Peak Stage | 0.0 | held out |
-| Leviathan Coast | Tide Serpent | Grade 4 · Core Formation, Late Stage | 0.1 | held out |
-| Leviathan Coast | Blood Moon Elder | Grade 4 · Core Formation, Peak Stage | 0.0 | held out |
-| Leviathan Coast | Abyssal Leviathan | Grade 5 · Nascent Soul, Early Stage | 0.0 | held out |
-| Valley of Wailing Souls | Wailing Ghost | Grade 2 · Qi Refining, Level 6 | 0.8 | held out |
-| Valley of Wailing Souls | Soul-Eating Moth | Grade 2 · Qi Refining, Level 9 | 0.5 | ⚠️ defeated after 11 min |
-| Valley of Wailing Souls | Hollow General’s Armor | Grade 3 · Foundation Establishment, Level 2 | 0.3 | held out |
+| Leviathan Coast | Tide Serpent | Grade 4 · Core Formation, Late Stage | 0.2 | held out |
+| Leviathan Coast | Blood Moon Elder | Grade 4 · Core Formation, Peak Stage | 0.1 | held out |
+| Leviathan Coast | Abyssal Leviathan | Grade 5 · Nascent Soul, Early Stage | 0.1 | held out |
+| Valley of Wailing Souls | Wailing Ghost | Grade 2 · Qi Refining, Level 6 | 1.5 | held out |
+| Valley of Wailing Souls | Soul-Eating Moth | Grade 2 · Qi Refining, Level 9 | 0.9 | held out |
+| Valley of Wailing Souls | Hollow General’s Armor | Grade 3 · Foundation Establishment, Level 2 | 0.6 | held out |
 | Valley of Wailing Souls | Ghost King of the Valley | Grade 3 · Foundation Establishment, Level 5 | 0.1 | held out |
-| Myriad Venom Jungle | Crimson Poison Frog | Grade 3 · Foundation Establishment, Level 4 | 0.3 | held out |
-| Myriad Venom Jungle | Gold-Thread Gu Centipede | Grade 3 · Foundation Establishment, Level 6 | 0.2 | ⚠️ defeated after 10 min |
-| Myriad Venom Jungle | Venom Sect Shaman | Grade 3 · Foundation Establishment, Level 8 | 0.2 | ⚠️ defeated after 14 min |
+| Myriad Venom Jungle | Crimson Poison Frog | Grade 3 · Foundation Establishment, Level 4 | 0.6 | held out |
+| Myriad Venom Jungle | Gold-Thread Gu Centipede | Grade 3 · Foundation Establishment, Level 6 | 0.4 | ⚠️ defeated after 14 min |
+| Myriad Venom Jungle | Venom Sect Shaman | Grade 3 · Foundation Establishment, Level 8 | 0.5 | held out |
 | Myriad Venom Jungle | Myriad Venom Mother | Grade 4 · Core Formation, Early Stage | 0.1 | held out |
-| Battlefield of Fallen Gods | Revenant Soldier | Grade 4 · Core Formation, Late Stage | 0.1 | ⚠️ defeated after 14 min |
-| Battlefield of Fallen Gods | God-Blood Wraith | Grade 4 · Core Formation, Peak Stage | 0.0 | held out |
-| Battlefield of Fallen Gods | Fallen Divine General | Grade 5 · Nascent Soul, Early Stage | 0.1 | held out |
-| Battlefield of Fallen Gods | Corpse of a Fallen God | Grade 5 · Nascent Soul, Late Stage | 0.0 | ⚠️ defeated after 15 min |
-| The Sundered Monastery | Ash Monk | Grade 5 · Nascent Soul, Early Stage | 0.4 | held out |
-| The Sundered Monastery | Bell-Broken Novice | Grade 6 · Spirit Severing, Peak Stage | 0.2 | held out |
-| The Sundered Monastery | Kneeling Statue | Grade 5 · Nascent Soul, Peak Stage | 0.6 | held out |
-| The Sundered Monastery | Sutra Moth | Grade 6 · Spirit Severing, Early Stage | 0.2 | held out |
-| The Sundered Monastery | Cloister Serpent | Grade 5 · Nascent Soul, Peak Stage | 0.6 | held out |
-| The Sundered Monastery | Incense Wraith | Grade 6 · Spirit Severing, Peak Stage | 0.2 | held out |
-| The Sundered Monastery | Gate Lion of Stone | Grade 5 · Nascent Soul, Early Stage | 0.5 | held out |
-| The Sundered Monastery | The Last Abbot | Grade 6 · Spirit Severing, Peak Stage | 0.0 | held out |
-| The Severed Sky | Skysundered Roc | Grade 6 · Spirit Severing, Early Stage | 0.2 | held out |
-| The Severed Sky | Severing Wraith | Grade 7 · Void Refinement, Peak Stage | 0.4 | held out |
-| The Severed Sky | Rift Serpent | Grade 6 · Spirit Severing, Peak Stage | 0.1 | held out |
-| The Severed Sky | Gale Remnant | Grade 7 · Void Refinement, Early Stage | 0.3 | held out |
-| The Severed Sky | Skyfall Scavenger | Grade 6 · Spirit Severing, Peak Stage | 0.2 | held out |
-| The Severed Sky | Cloud-Drowned Corpse | Grade 7 · Void Refinement, Peak Stage | 0.3 | held out |
-| The Severed Sky | Tear-Tender | Grade 6 · Spirit Severing, Early Stage | 0.1 | held out |
-| The Severed Sky | Heaven-Torn Colossus | Grade 7 · Void Refinement, Peak Stage | 0.1 | held out |
-| The Void Margin | Hollow Walker | Grade 7 · Void Refinement, Early Stage | 0.3 | held out |
-| The Void Margin | Void Lamprey | Grade 8 · Body Integration, Peak Stage | 0.2 | held out |
-| The Void Margin | Unwritten Beast | Grade 7 · Void Refinement, Peak Stage | 0.2 | held out |
-| The Void Margin | Edge-Crawler | Grade 8 · Body Integration, Early Stage | 0.1 | held out |
-| The Void Margin | Forgotten Sword Spirit | Grade 7 · Void Refinement, Peak Stage | 0.4 | held out |
-| The Void Margin | Blank Page | Grade 8 · Body Integration, Peak Stage | 0.1 | held out |
-| The Void Margin | Namewind | Grade 7 · Void Refinement, Early Stage | 0.3 | held out |
-| The Void Margin | The Margin Itself | Grade 8 · Body Integration, Peak Stage | 0.0 | held out |
-| The Nine Cauldron Vault | Furnace Golem | Grade 8 · Body Integration, Early Stage | 0.1 | held out |
-| The Nine Cauldron Vault | Pill Revenant | Grade 9 · Great Ascension, Peak Stage | 0.2 | held out |
-| The Nine Cauldron Vault | Quicksilver Pool | Grade 8 · Body Integration, Peak Stage | 0.1 | held out |
-| The Nine Cauldron Vault | Cauldron Slag | Grade 9 · Great Ascension, Early Stage | 0.1 | held out |
-| The Nine Cauldron Vault | Vault Keeper’s Shade | Grade 8 · Body Integration, Peak Stage | 0.1 | held out |
-| The Nine Cauldron Vault | Ninefold Flame | Grade 9 · Great Ascension, Peak Stage | 0.3 | held out |
-| The Nine Cauldron Vault | Recipe Thief | Grade 8 · Body Integration, Early Stage | 0.1 | held out |
-| The Nine Cauldron Vault | The Ninth Cauldron | Grade 9 · Great Ascension, Peak Stage | 0.0 | held out |
-| The Ascension Gate | Failed Ascender | Grade 9 · Great Ascension, Early Stage | 0.1 | held out |
-| The Ascension Gate | Tribulation Remnant | Earth Immortal, Peak Stage | 0.2 | held out |
-| The Ascension Gate | Gate Warden | Grade 9 · Great Ascension, Peak Stage | 0.1 | held out |
-| The Ascension Gate | Half-Ascended | Earth Immortal, Early Stage | 0.2 | held out |
-| The Ascension Gate | Gate Moth | Grade 9 · Great Ascension, Peak Stage | 0.4 | held out |
-| The Ascension Gate | Threshold Hound | Earth Immortal, Peak Stage | 0.2 | held out |
-| The Ascension Gate | Weight of the Mortal World | Grade 9 · Great Ascension, Early Stage | 0.2 | held out |
-| The Ascension Gate | The Thing That Waits Above | Earth Immortal, Peak Stage | 0.0 | held out |
-| The Mortal Shore | Newly Immortal | Earth Immortal, Early Stage | 0.1 | held out |
-| The Mortal Shore | Shorebound Drifter | Heaven Immortal, Peak Stage | 0.1 | held out |
-| The Mortal Shore | Tide of Names | Earth Immortal, Peak Stage | 0.3 | held out |
-| The Mortal Shore | Salt Qilin | Heaven Immortal, Early Stage | 0.1 | held out |
-| The Mortal Shore | Wreck of a Flying Palace | Earth Immortal, Peak Stage | 0.1 | held out |
-| The Mortal Shore | Customs Immortal | Heaven Immortal, Peak Stage | 0.1 | held out |
-| The Mortal Shore | Undertow Spirit | Earth Immortal, Early Stage | 0.3 | held out |
-| The Mortal Shore | Warden of the Shore | Heaven Immortal, Peak Stage | 0.0 | held out |
-| The Jade Court | Court Enforcer | Heaven Immortal, Early Stage | 0.1 | held out |
-| The Jade Court | Jade Crane Immortal | True Immortal, Peak Stage | 0.2 | held out |
-| The Jade Court | Censor of the Ledger | Heaven Immortal, Peak Stage | 0.1 | held out |
-| The Jade Court | Court Scribe | True Immortal, Early Stage | 0.1 | held out |
-| The Jade Court | Gilded Palanquin | Heaven Immortal, Peak Stage | 0.1 | held out |
-| The Jade Court | Petitioner Who Waited | True Immortal, Peak Stage | 0.1 | held out |
-| The Jade Court | Jade Guard Captain | Heaven Immortal, Early Stage | 0.1 | held out |
-| The Jade Court | Marshal of the Jade Court | True Immortal, Peak Stage | 0.0 | held out |
-| The Cloud Prefecture | Cloud Farmer | True Immortal, Early Stage | 0.1 | held out |
-| The Cloud Prefecture | Tax Collector’s Shade | Golden Immortal, Peak Stage | 0.1 | held out |
-| The Cloud Prefecture | Mistfield Ox | True Immortal, Peak Stage | 0.1 | held out |
-| The Cloud Prefecture | Prefecture Crane | Golden Immortal, Early Stage | 0.1 | held out |
-| The Cloud Prefecture | Hollow Magistrate | True Immortal, Peak Stage | 0.1 | held out |
-| The Cloud Prefecture | Granary Rat | Golden Immortal, Peak Stage | 0.1 | held out |
-| The Cloud Prefecture | Nine-County Storm | True Immortal, Early Stage | 0.1 | held out |
-| The Cloud Prefecture | The Prefect | Golden Immortal, Peak Stage | 0.0 | held out |
-| The Golden Wastes | Gilded Revenant | Golden Immortal, Early Stage | 0.0 | held out |
-| The Golden Wastes | Sunspill Qilin | Immortal Lord, Peak Stage | 0.1 | held out |
-| The Golden Wastes | Wandering Dao Fragment | Golden Immortal, Peak Stage | 0.1 | held out |
-| The Golden Wastes | Glass Duellist | Immortal Lord, Early Stage | 0.1 | held out |
-| The Golden Wastes | Molten Tally | Golden Immortal, Peak Stage | 0.1 | held out |
-| The Golden Wastes | Sun-Sworn Lion | Immortal Lord, Peak Stage | 0.1 | held out |
-| The Golden Wastes | Gold-Blind Pilgrim | Golden Immortal, Early Stage | 0.1 | held out |
-| The Golden Wastes | The Undefeated | Immortal Lord, Peak Stage | 0.0 | held out |
-| The Ashen Meridian | Vein-Ash Drake | Immortal Lord, Early Stage | 0.1 | held out |
-| The Ashen Meridian | Meridian Leech | Immortal King, Peak Stage | 0.1 | held out |
-| The Ashen Meridian | Cinder Cartographer | Immortal Lord, Peak Stage | 0.1 | held out |
-| The Ashen Meridian | Channel Warden | Immortal King, Early Stage | 0.0 | held out |
-| The Ashen Meridian | Backflow Spirit | Immortal Lord, Peak Stage | 0.1 | held out |
-| The Ashen Meridian | Ash-Choked Titan | Immortal King, Peak Stage | 0.0 | held out |
-| The Ashen Meridian | Ember Sutra | Immortal Lord, Early Stage | 0.1 | held out |
+| Battlefield of Fallen Gods | Revenant Soldier | Grade 4 · Core Formation, Late Stage | 0.1 | held out |
+| Battlefield of Fallen Gods | God-Blood Wraith | Grade 4 · Core Formation, Peak Stage | 0.1 | held out |
+| Battlefield of Fallen Gods | Fallen Divine General | Grade 5 · Nascent Soul, Early Stage | 0.5 | held out |
+| Battlefield of Fallen Gods | Corpse of a Fallen God | Grade 5 · Nascent Soul, Late Stage | 0.1 | held out |
+| Willowmere Plains | Paddy Crab | Grade 1 · Body Tempering, Level 2 | 6.0 | held out |
+| Willowmere Plains | Willow Goose | Grade 1 · Body Tempering, Level 5 | 3.9 | held out |
+| Willowmere Plains | Spirit Water Buffalo | Grade 1 · Body Tempering, Level 8 | 2.5 | held out |
+| Willowmere Plains | Walking Scarecrow | Grade 2 · Qi Refining, Level 1 | 3.4 | held out |
+| Willowmere Plains | Old Whiskers, the Golden Carp | Grade 2 · Qi Refining, Level 9 | 0.7 | held out |
+| Red Dust Crossroads | Dust Jackal | Grade 2 · Qi Refining, Level 5 | 2.9 | held out |
+| Red Dust Crossroads | Red Dust Bandit | Grade 2 · Qi Refining, Level 4 | 2.2 | held out |
+| Red Dust Crossroads | Red Sand Viper | Grade 2 · Qi Refining, Level 8 | 1.8 | held out |
+| Red Dust Crossroads | Counterfeit Immortal | Grade 3 · Foundation Establishment, Level 1 | 0.7 | held out |
+| Red Dust Crossroads | Bandit Captain | Grade 3 · Foundation Establishment, Level 2 | 0.5 | held out |
+| Red Dust Crossroads | The Toll King of Red Dust | Grade 3 · Foundation Establishment, Level 4 | 0.2 | ⚠️ defeated after 15 min |
+| Kunlun Highlands | Stonehorn Ram | Grade 3 · Foundation Establishment, Level 3 | 0.7 | held out |
+| Kunlun Highlands | Ruin Sentinel | Grade 3 · Foundation Establishment, Level 7 | 0.4 | held out |
+| Kunlun Highlands | Highland Vulture | Grade 3 · Foundation Establishment, Level 8 | 0.3 | ⚠️ defeated after 8 min |
+| Kunlun Highlands | Unquiet Disciple of Kunlun | Grade 3 · Foundation Establishment, Level 9 | 0.4 | ⚠️ defeated after 8 min |
+| Kunlun Highlands | The Broken Sword Patriarch | Grade 4 · Core Formation, Early Stage | 0.1 | held out |
+| Mirage Sands | Glass Scorpion | Grade 3 · Foundation Establishment, Level 3 | 0.7 | held out |
+| Mirage Sands | Mirage Fox | Grade 3 · Foundation Establishment, Level 5 | 0.5 | held out |
+| Mirage Sands | Dune Wurm | Grade 3 · Foundation Establishment, Level 7 | 0.4 | held out |
+| Mirage Sands | Tomb Guardian | Grade 3 · Foundation Establishment, Level 9 | 0.3 | ⚠️ defeated after 11 min |
+| Mirage Sands | The Sleeping Queen of the Sands | Grade 4 · Core Formation, Early Stage | 0.2 | held out |
+| The Thousand Isles | Coral-Shell Crab | Grade 4 · Core Formation, Early Stage | 0.3 | held out |
+| The Thousand Isles | Reef Shark | Grade 4 · Core Formation, Late Stage | 0.2 | held out |
+| The Thousand Isles | Drowned Pearl Diver | Grade 4 · Core Formation, Middle Stage | 0.5 | held out |
+| The Thousand Isles | Isle Pirate | Grade 4 · Core Formation, Peak Stage | 0.1 | ⚠️ defeated after 10 min |
+| The Thousand Isles | The Turtle Who Carries an Isle | Grade 4 · Core Formation, Peak Stage | 0.0 | held out |
+| Ghostlight Fens | Fen Light | Grade 4 · Core Formation, Middle Stage | 0.5 | held out |
+| Ghostlight Fens | Mire Leech | Grade 4 · Core Formation, Late Stage | 0.2 | held out |
+| Ghostlight Fens | Bog-Drowned Corpse | Grade 4 · Core Formation, Late Stage | 0.1 | held out |
+| Ghostlight Fens | The Pale Bride | Grade 4 · Core Formation, Peak Stage | 0.1 | held out |
+| Ghostlight Fens | The Lantern Keeper | Grade 4 · Core Formation, Early Stage | 0.1 | held out |
+| Cloudpiercer Peaks | Cloud Crane | Grade 5 · Nascent Soul, Early Stage | 2.1 | held out |
+| Cloudpiercer Peaks | Summit Snow Leopard | Grade 5 · Nascent Soul, Peak Stage | 2.3 | held out |
+| Cloudpiercer Peaks | Cliff Ape | Grade 5 · Nascent Soul, Peak Stage | 2.1 | held out |
+| Cloudpiercer Peaks | Failed Ascendant | Grade 5 · Nascent Soul, Early Stage | 1.5 | held out |
+| Cloudpiercer Peaks | The Keeper of the Long Stair | Grade 5 · Nascent Soul, Early Stage | 0.5 | held out |
+| The Southern Wilds | Ancient Tusker | Grade 5 · Nascent Soul, Early Stage | 1.9 | held out |
+| The Southern Wilds | Canopy Weaver | Grade 5 · Nascent Soul, Early Stage | 1.8 | held out |
+| The Southern Wilds | Shadow-Striped Tiger | Grade 5 · Nascent Soul, Peak Stage | 2.3 | held out |
+| The Southern Wilds | Walking Elder Tree | Grade 5 · Nascent Soul, Peak Stage | 1.5 | held out |
+| The Southern Wilds | The White Stag of the Deep Wood | Grade 5 · Nascent Soul, Early Stage | 0.1 | held out |
+| The Sundered Monastery | Ash Monk | Grade 5 · Nascent Soul, Early Stage | 1.4 | held out |
+| The Sundered Monastery | Bell-Broken Novice | Grade 6 · Spirit Severing, Peak Stage | 0.9 | held out |
+| The Sundered Monastery | Kneeling Statue | Grade 5 · Nascent Soul, Peak Stage | 2.1 | held out |
+| The Sundered Monastery | Sutra Moth | Grade 6 · Spirit Severing, Early Stage | 0.8 | held out |
+| The Sundered Monastery | Cloister Serpent | Grade 5 · Nascent Soul, Peak Stage | 2.1 | held out |
+| The Sundered Monastery | Incense Wraith | Grade 6 · Spirit Severing, Peak Stage | 0.7 | held out |
+| The Sundered Monastery | Gate Lion of Stone | Grade 5 · Nascent Soul, Early Stage | 1.7 | held out |
+| The Sundered Monastery | The Last Abbot | Grade 6 · Spirit Severing, Peak Stage | 0.1 | held out |
+| The Severed Sky | Skysundered Roc | Grade 6 · Spirit Severing, Early Stage | 0.7 | held out |
+| The Severed Sky | Severing Wraith | Grade 7 · Void Refinement, Peak Stage | 1.4 | held out |
+| The Severed Sky | Rift Serpent | Grade 6 · Spirit Severing, Peak Stage | 0.5 | held out |
+| The Severed Sky | Gale Remnant | Grade 7 · Void Refinement, Early Stage | 1.2 | held out |
+| The Severed Sky | Skyfall Scavenger | Grade 6 · Spirit Severing, Peak Stage | 0.7 | held out |
+| The Severed Sky | Cloud-Drowned Corpse | Grade 7 · Void Refinement, Peak Stage | 0.9 | held out |
+| The Severed Sky | Tear-Tender | Grade 6 · Spirit Severing, Early Stage | 0.5 | held out |
+| The Severed Sky | Heaven-Torn Colossus | Grade 7 · Void Refinement, Peak Stage | 0.3 | held out |
+| The Void Margin | Hollow Walker | Grade 7 · Void Refinement, Early Stage | 1.1 | held out |
+| The Void Margin | Void Lamprey | Grade 8 · Body Integration, Peak Stage | 0.7 | held out |
+| The Void Margin | Unwritten Beast | Grade 7 · Void Refinement, Peak Stage | 0.6 | held out |
+| The Void Margin | Edge-Crawler | Grade 8 · Body Integration, Early Stage | 0.4 | held out |
+| The Void Margin | Forgotten Sword Spirit | Grade 7 · Void Refinement, Peak Stage | 1.4 | held out |
+| The Void Margin | Blank Page | Grade 8 · Body Integration, Peak Stage | 0.5 | held out |
+| The Void Margin | Namewind | Grade 7 · Void Refinement, Early Stage | 0.9 | held out |
+| The Void Margin | The Margin Itself | Grade 8 · Body Integration, Peak Stage | 0.1 | held out |
+| The Nine Cauldron Vault | Furnace Golem | Grade 8 · Body Integration, Early Stage | 0.2 | held out |
+| The Nine Cauldron Vault | Pill Revenant | Grade 9 · Great Ascension, Peak Stage | 0.8 | held out |
+| The Nine Cauldron Vault | Quicksilver Pool | Grade 8 · Body Integration, Peak Stage | 0.6 | held out |
+| The Nine Cauldron Vault | Cauldron Slag | Grade 9 · Great Ascension, Early Stage | 0.6 | held out |
+| The Nine Cauldron Vault | Vault Keeper’s Shade | Grade 8 · Body Integration, Peak Stage | 0.5 | held out |
+| The Nine Cauldron Vault | Ninefold Flame | Grade 9 · Great Ascension, Peak Stage | 0.9 | held out |
+| The Nine Cauldron Vault | Recipe Thief | Grade 8 · Body Integration, Early Stage | 0.4 | held out |
+| The Nine Cauldron Vault | The Ninth Cauldron | Grade 9 · Great Ascension, Peak Stage | 0.1 | held out |
+| The Ascension Gate | Failed Ascender | Grade 9 · Great Ascension, Early Stage | 0.5 | held out |
+| The Ascension Gate | Tribulation Remnant | Earth Immortal, Peak Stage | 0.9 | held out |
+| The Ascension Gate | Gate Warden | Grade 9 · Great Ascension, Peak Stage | 0.5 | held out |
+| The Ascension Gate | Half-Ascended | Earth Immortal, Early Stage | 0.7 | held out |
+| The Ascension Gate | Gate Moth | Grade 9 · Great Ascension, Peak Stage | 1.4 | held out |
+| The Ascension Gate | Threshold Hound | Earth Immortal, Peak Stage | 0.7 | held out |
+| The Ascension Gate | Weight of the Mortal World | Grade 9 · Great Ascension, Early Stage | 0.7 | held out |
+| The Ascension Gate | The Thing That Waits Above | Earth Immortal, Peak Stage | 0.1 | held out |
+| The Mortal Shore | Newly Immortal | Earth Immortal, Early Stage | 0.6 | held out |
+| The Mortal Shore | Shorebound Drifter | Heaven Immortal, Peak Stage | 0.3 | held out |
+| The Mortal Shore | Tide of Names | Earth Immortal, Peak Stage | 0.9 | held out |
+| The Mortal Shore | Salt Qilin | Heaven Immortal, Early Stage | 0.3 | held out |
+| The Mortal Shore | Wreck of a Flying Palace | Earth Immortal, Peak Stage | 0.6 | held out |
+| The Mortal Shore | Customs Immortal | Heaven Immortal, Peak Stage | 0.3 | held out |
+| The Mortal Shore | Undertow Spirit | Earth Immortal, Early Stage | 0.9 | held out |
+| The Mortal Shore | Warden of the Shore | Heaven Immortal, Peak Stage | 0.1 | held out |
+| The Jade Court | Court Enforcer | Heaven Immortal, Early Stage | 0.3 | held out |
+| The Jade Court | Jade Crane Immortal | True Immortal, Peak Stage | 0.7 | held out |
+| The Jade Court | Censor of the Ledger | Heaven Immortal, Peak Stage | 0.3 | held out |
+| The Jade Court | Court Scribe | True Immortal, Early Stage | 0.6 | held out |
+| The Jade Court | Gilded Palanquin | Heaven Immortal, Peak Stage | 0.3 | held out |
+| The Jade Court | Petitioner Who Waited | True Immortal, Peak Stage | 0.5 | held out |
+| The Jade Court | Jade Guard Captain | Heaven Immortal, Early Stage | 0.3 | held out |
+| The Jade Court | Marshal of the Jade Court | True Immortal, Peak Stage | 0.1 | held out |
+| The Cloud Prefecture | Cloud Farmer | True Immortal, Early Stage | 0.5 | held out |
+| The Cloud Prefecture | Tax Collector’s Shade | Golden Immortal, Peak Stage | 0.3 | held out |
+| The Cloud Prefecture | Mistfield Ox | True Immortal, Peak Stage | 0.5 | held out |
+| The Cloud Prefecture | Prefecture Crane | Golden Immortal, Early Stage | 0.3 | held out |
+| The Cloud Prefecture | Hollow Magistrate | True Immortal, Peak Stage | 0.5 | held out |
+| The Cloud Prefecture | Granary Rat | Golden Immortal, Peak Stage | 0.4 | held out |
+| The Cloud Prefecture | Nine-County Storm | True Immortal, Early Stage | 0.5 | held out |
+| The Cloud Prefecture | The Prefect | Golden Immortal, Peak Stage | 0.1 | held out |
+| The Golden Wastes | Gilded Revenant | Golden Immortal, Early Stage | 0.1 | held out |
+| The Golden Wastes | Sunspill Qilin | Immortal Lord, Peak Stage | 0.3 | held out |
+| The Golden Wastes | Wandering Dao Fragment | Golden Immortal, Peak Stage | 0.4 | held out |
+| The Golden Wastes | Glass Duellist | Immortal Lord, Early Stage | 0.3 | held out |
+| The Golden Wastes | Molten Tally | Golden Immortal, Peak Stage | 0.3 | held out |
+| The Golden Wastes | Sun-Sworn Lion | Immortal Lord, Peak Stage | 0.2 | held out |
+| The Golden Wastes | Gold-Blind Pilgrim | Golden Immortal, Early Stage | 0.3 | held out |
+| The Golden Wastes | The Undefeated | Immortal Lord, Peak Stage | 0.1 | held out |
+| The Ashen Meridian | Vein-Ash Drake | Immortal Lord, Early Stage | 0.3 | held out |
+| The Ashen Meridian | Meridian Leech | Immortal King, Peak Stage | 0.3 | held out |
+| The Ashen Meridian | Cinder Cartographer | Immortal Lord, Peak Stage | 0.4 | held out |
+| The Ashen Meridian | Channel Warden | Immortal King, Early Stage | 0.1 | held out |
+| The Ashen Meridian | Backflow Spirit | Immortal Lord, Peak Stage | 0.4 | held out |
+| The Ashen Meridian | Ash-Choked Titan | Immortal King, Peak Stage | 0.1 | held out |
+| The Ashen Meridian | Ember Sutra | Immortal Lord, Early Stage | 0.3 | held out |
 | The Ashen Meridian | The Vein That Died | Immortal King, Peak Stage | 0.0 | held out |
-| The Throne of Ages | Domain Sentinel | Immortal King, Early Stage | 0.0 | held out |
-| The Throne of Ages | Sky-Hound of the King | Immortal Emperor, Peak Stage | 0.2 | held out |
-| The Throne of Ages | Ageless Concubine | Immortal King, Peak Stage | 0.0 | held out |
-| The Throne of Ages | Border Herald | Immortal Emperor, Early Stage | 0.1 | held out |
-| The Throne of Ages | Throne-Shadow | Immortal King, Peak Stage | 0.1 | held out |
-| The Throne of Ages | Domain Weather | Immortal Emperor, Peak Stage | 0.1 | held out |
-| The Throne of Ages | Consort’s Blade | Immortal King, Early Stage | 0.0 | held out |
+| The Throne of Ages | Domain Sentinel | Immortal King, Early Stage | 0.1 | held out |
+| The Throne of Ages | Sky-Hound of the King | Immortal Emperor, Peak Stage | 0.3 | held out |
+| The Throne of Ages | Ageless Concubine | Immortal King, Peak Stage | 0.2 | held out |
+| The Throne of Ages | Border Herald | Immortal Emperor, Early Stage | 0.3 | held out |
+| The Throne of Ages | Throne-Shadow | Immortal King, Peak Stage | 0.2 | held out |
+| The Throne of Ages | Domain Weather | Immortal Emperor, Peak Stage | 0.3 | held out |
+| The Throne of Ages | Consort’s Blade | Immortal King, Early Stage | 0.1 | held out |
 | The Throne of Ages | An Immortal King | Immortal Emperor, Peak Stage | 0.0 | held out |
-| The King’s Hunting Ground | Quarry-That-Turned | Immortal Emperor, Early Stage | 0.1 | held out |
-| The King’s Hunting Ground | Beater Spirit | Immortal Venerate, Peak Stage | 0.3 | held out |
-| The King’s Hunting Ground | Hunting Hawk of the Emperor | Immortal Emperor, Peak Stage | 0.2 | held out |
+| The King’s Hunting Ground | Quarry-That-Turned | Immortal Emperor, Early Stage | 0.3 | held out |
+| The King’s Hunting Ground | Beater Spirit | Immortal Venerate, Peak Stage | 0.2 | held out |
+| The King’s Hunting Ground | Hunting Hawk of the Emperor | Immortal Emperor, Peak Stage | 0.4 | held out |
 | The King’s Hunting Ground | Trophy Hall Revenant | Immortal Venerate, Early Stage | 0.1 | held out |
-| The King’s Hunting Ground | Snare of Nine Skies | Immortal Emperor, Peak Stage | 0.1 | held out |
-| The King’s Hunting Ground | Gamekeeper Immortal | Immortal Venerate, Peak Stage | 0.2 | held out |
-| The King’s Hunting Ground | Wounded Sky-Boar | Immortal Emperor, Early Stage | 0.1 | held out |
+| The King’s Hunting Ground | Snare of Nine Skies | Immortal Emperor, Peak Stage | 0.2 | held out |
+| The King’s Hunting Ground | Gamekeeper Immortal | Immortal Venerate, Peak Stage | 0.1 | held out |
+| The King’s Hunting Ground | Wounded Sky-Boar | Immortal Emperor, Early Stage | 0.2 | held out |
 | The King’s Hunting Ground | The Emperor’s Favourite | Immortal Venerate, Peak Stage | 0.0 | held out |
 | The Origin | Echo of a Venerate | Immortal Venerate, Early Stage | 0.1 | held out |
-| The Origin | First Beast | Dao Ancestor, Peak Stage | 0.3 | held out |
+| The Origin | First Beast | Dao Ancestor, Peak Stage | 0.1 | held out |
 | The Origin | Keeper of the Origin | Immortal Venerate, Peak Stage | 0.1 | held out |
-| The Origin | Unfinished Thought | Dao Ancestor, Early Stage | 0.6 | held out |
+| The Origin | Unfinished Thought | Dao Ancestor, Early Stage | 0.3 | held out |
 | The Origin | Root of the World Tree | Immortal Venerate, Peak Stage | 0.1 | held out |
-| The Origin | First Flame | Dao Ancestor, Peak Stage | 0.4 | held out |
+| The Origin | First Flame | Dao Ancestor, Peak Stage | 0.1 | held out |
 | The Origin | Nameless Ancestor | Immortal Venerate, Early Stage | 0.1 | held out |
 | The Origin | A Dao Ancestor | Dao Ancestor, Peak Stage | 0.0 | held out |
-| The Unspoken Name | The Word Before Words | Dao Ancestor, Early Stage | 0.5 | held out |
-| The Unspoken Name | Thing That Was Not Made | Dao Ancestor, Peak Stage | 0.3 | held out |
-| The Unspoken Name | Silence of the Dao | Dao Ancestor, Peak Stage | 0.5 | held out |
-| The Unspoken Name | Witness | Dao Ancestor, Early Stage | 0.3 | held out |
-| The Unspoken Name | Last Tribulation | Dao Ancestor, Peak Stage | 0.5 | held out |
-| The Unspoken Name | Hollow of a God | Dao Ancestor, Peak Stage | 0.3 | held out |
-| The Unspoken Name | Ninth Heaven’s Floor | Dao Ancestor, Early Stage | 0.2 | held out |
+| The Unspoken Name | The Word Before Words | Dao Ancestor, Early Stage | 0.3 | held out |
+| The Unspoken Name | Thing That Was Not Made | Dao Ancestor, Peak Stage | 0.1 | held out |
+| The Unspoken Name | Silence of the Dao | Dao Ancestor, Peak Stage | 0.2 | held out |
+| The Unspoken Name | Witness | Dao Ancestor, Early Stage | 0.1 | held out |
+| The Unspoken Name | Last Tribulation | Dao Ancestor, Peak Stage | 0.3 | held out |
+| The Unspoken Name | Hollow of a God | Dao Ancestor, Peak Stage | 0.1 | held out |
+| The Unspoken Name | Ninth Heaven’s Floor | Dao Ancestor, Early Stage | 0.1 | held out |
 | The Unspoken Name | The Unspoken | Dao Ancestor, Peak Stage | 0.0 | held out |
+| The Hall of Ruled Daos | Kneeling Dao of Fire | Dao Sovereign, Early Stage | 0.1 | held out |
+| The Hall of Ruled Daos | Unruled Wind | Dao Sovereign, Peak Stage | 0.1 | held out |
+| The Hall of Ruled Daos | Alcove Warden | Dao Sovereign, Peak Stage | 0.1 | held out |
+| The Hall of Ruled Daos | Petitioning Dao | Dao Sovereign, Early Stage | 0.1 | held out |
+| The Hall of Ruled Daos | Crownless Pretender | Dao Sovereign, Peak Stage | 0.1 | held out |
+| The Hall of Ruled Daos | The First Kneeling | Dao Sovereign, Peak Stage | 0.0 | held out |
+| The Throne Steps | Step-Throne Sitter | Dao Sovereign, Early Stage | 0.1 | held out |
+| The Throne Steps | Banner of Many Daos | Dao Emperor, Peak Stage | 0.2 | held out |
+| The Throne Steps | Herald of the Stair | Dao Sovereign, Peak Stage | 0.1 | held out |
+| The Throne Steps | Dethroned Sovereign | Dao Emperor, Early Stage | 0.1 | held out |
+| The Throne Steps | Stair Lion | Dao Sovereign, Peak Stage | 0.1 | held out |
+| The Throne Steps | Edict Wraith | Dao Emperor, Peak Stage | 0.3 | held out |
+| The Throne Steps | Court Dragon of the Steps | Dao Sovereign, Early Stage | 0.0 | held out |
+| The Throne Steps | The Sovereign of the Middle Step | Dao Emperor, Peak Stage | 0.0 | held out |
+| The Emperor’s Dao Court | World-Dao Supplicant | Dao Emperor, Early Stage | 0.1 | held out |
+| The Emperor’s Dao Court | Suppressing Seal | Dao Supreme, Peak Stage | 0.1 | held out |
+| The Emperor’s Dao Court | Court Reshaper | Dao Emperor, Peak Stage | 0.1 | held out |
+| The Emperor’s Dao Court | Exiled Dao | Dao Supreme, Early Stage | 0.1 | held out |
+| The Emperor’s Dao Court | Imperial Executioner of Laws | Dao Emperor, Peak Stage | 0.1 | held out |
+| The Emperor’s Dao Court | Jade-Robed Censor | Dao Supreme, Peak Stage | 0.1 | held out |
+| The Emperor’s Dao Court | Throne-Bound Qilin | Dao Emperor, Early Stage | 0.1 | held out |
+| The Emperor’s Dao Court | The Emperor of a Hundred Worlds | Dao Supreme, Peak Stage | 0.0 | held out |
+| The Summit Where Roads End | Road’s-End Guardian | Dao Supreme, Early Stage | 0.1 | held out |
+| The Summit Where Roads End | Last Milestone | Dao Supreme, Peak Stage | 0.1 | held out |
+| The Summit Where Roads End | Pinnacle Wind | Dao Supreme, Peak Stage | 0.1 | held out |
+| The Summit Where Roads End | Echo of Every Master | Dao Supreme, Early Stage | 0.1 | held out |
+| The Summit Where Roads End | Summit Phoenix | Dao Supreme, Peak Stage | 0.1 | held out |
+| The Summit Where Roads End | The Supreme at the Summit | Dao Supreme, Peak Stage | 0.0 | held out |
+| The Breach in Heaven | Mending Thunder | Heavenly Transcendent, Early Stage | 0.0 | held out |
+| The Breach in Heaven | Rule-Keeper of Heaven | Heavenly Transcendent, Peak Stage | 0.1 | held out |
+| The Breach in Heaven | Torn Decree | Heavenly Transcendent, Peak Stage | 0.1 | held out |
+| The Breach in Heaven | Shade of the Defiant | Heavenly Transcendent, Early Stage | 0.0 | held out |
+| The Breach in Heaven | Celestial Hound of Pursuit | Heavenly Transcendent, Peak Stage | 0.1 | held out |
+| The Breach in Heaven | The Hand of the Heavenly Dao | Heavenly Transcendent, Peak Stage | 0.0 | held out |
+| The Sky of Broken Restrictions | Shattered Prohibition | Heavenly Transcendent, Early Stage | 0.0 | held out |
+| The Sky of Broken Restrictions | Chain of Heaven | Fate Severing, Peak Stage | 0.1 | held out |
+| The Sky of Broken Restrictions | Fallen Constellation | Heavenly Transcendent, Peak Stage | 0.0 | held out |
+| The Sky of Broken Restrictions | Weightless Mountain | Fate Severing, Early Stage | 0.1 | held out |
+| The Sky of Broken Restrictions | Unbound Storm | Heavenly Transcendent, Peak Stage | 0.1 | held out |
+| The Sky of Broken Restrictions | Warden of the Old Order | Fate Severing, Peak Stage | 0.1 | held out |
+| The Sky of Broken Restrictions | Freed Tribulation Beast | Heavenly Transcendent, Early Stage | 0.0 | held out |
+| The Sky of Broken Restrictions | The Last Restriction | Fate Severing, Peak Stage | 0.0 | held out |
+| The Loom of Fate | Thread-Spinner | Fate Severing, Early Stage | 0.1 | held out |
+| The Loom of Fate | Karmic Shuttle | Eternal Sovereign, Peak Stage | 0.1 | held out |
+| The Loom of Fate | Knot of Debts | Fate Severing, Peak Stage | 0.1 | held out |
+| The Loom of Fate | Fate Moth | Eternal Sovereign, Early Stage | 0.1 | held out |
+| The Loom of Fate | Hound of the Weaver | Fate Severing, Peak Stage | 0.1 | held out |
+| The Loom of Fate | Unwritten Life | Eternal Sovereign, Peak Stage | 0.1 | held out |
+| The Loom of Fate | Severing Shears | Fate Severing, Early Stage | 0.1 | held out |
+| The Loom of Fate | The Weaver of All Fates | Eternal Sovereign, Peak Stage | 0.0 | held out |
+| The River Outside Time | Stopped Hour | Eternal Sovereign, Early Stage | 0.1 | held out |
+| The River Outside Time | Ageless Carp | Eternal Sovereign, Peak Stage | 0.1 | held out |
+| The River Outside Time | Clockless Sentinel | Eternal Sovereign, Peak Stage | 0.1 | held out |
+| The River Outside Time | Eddy of Yesterdays | Eternal Sovereign, Early Stage | 0.1 | held out |
+| The River Outside Time | Eternal Heron | Eternal Sovereign, Peak Stage | 0.1 | held out |
+| The River Outside Time | The Sovereign of No Hours | Eternal Sovereign, Peak Stage | 0.0 | held out |
+| The Primordial Expanse | Unparted Qi | Primordial Monarch, Early Stage | 0.0 | held out |
+| The Primordial Expanse | Primordial Ox | Primordial Monarch, Peak Stage | 0.0 | held out |
+| The Primordial Expanse | Firstfire Wisp | Primordial Monarch, Peak Stage | 0.0 | held out |
+| The Primordial Expanse | Nameless Force | Primordial Monarch, Early Stage | 0.0 | held out |
+| The Primordial Expanse | Elder of the First Dawn | Primordial Monarch, Peak Stage | 0.0 | held out |
+| The Primordial Expanse | The First Monarch | Primordial Monarch, Peak Stage | 0.0 | held out |
+| The Clay of Unmade Realms | Half-Made Realm | Primordial Monarch, Early Stage | 0.0 | held out |
+| The Clay of Unmade Realms | Clay Golem of the Makers | Primordial Emperor, Peak Stage | 0.1 | held out |
+| The Clay of Unmade Realms | Kiln Spirit | Primordial Monarch, Peak Stage | 0.0 | held out |
+| The Clay of Unmade Realms | Discarded Sky | Primordial Emperor, Early Stage | 0.1 | held out |
+| The Clay of Unmade Realms | Shaping Hand | Primordial Monarch, Peak Stage | 0.0 | held out |
+| The Clay of Unmade Realms | Mould of a Thousand Worlds | Primordial Emperor, Peak Stage | 0.1 | held out |
+| The Clay of Unmade Realms | Glaze Serpent | Primordial Monarch, Early Stage | 0.0 | held out |
+| The Clay of Unmade Realms | The Potter of Realms | Primordial Emperor, Peak Stage | 0.0 | held out |
+| The Sea of Chaos | Chaos Tide | Primordial Emperor, Early Stage | 0.0 | held out |
+| The Sea of Chaos | Brood of Taotie | Chaos Sovereign, Peak Stage | 0.0 | held out |
+| The Sea of Chaos | Winged Qiongqi | Primordial Emperor, Peak Stage | 0.1 | held out |
+| The Sea of Chaos | Unruly Taowu | Chaos Sovereign, Early Stage | 0.0 | held out |
+| The Sea of Chaos | Murk Leviathan | Primordial Emperor, Peak Stage | 0.0 | held out |
+| The Sea of Chaos | Spark of Unformed Law | Chaos Sovereign, Peak Stage | 0.1 | held out |
+| The Sea of Chaos | Drowned Universe | Primordial Emperor, Early Stage | 0.0 | held out |
+| The Sea of Chaos | The Faceless Deep | Chaos Sovereign, Peak Stage | 0.0 | held out |
+| The Womb of Universes | Unborn Universe | Chaos Sovereign, Early Stage | 0.0 | held out |
+| The Womb of Universes | Midwife of Worlds | Chaos Sovereign, Peak Stage | 0.0 | held out |
+| The Womb of Universes | Chaos Wyrm | Chaos Sovereign, Peak Stage | 0.0 | held out |
+| The Womb of Universes | Primeval Egg-Guard | Chaos Sovereign, Early Stage | 0.0 | held out |
+| The Womb of Universes | Dream of a First Star | Chaos Sovereign, Peak Stage | 0.1 | held out |
+| The Womb of Universes | The Chaos Sovereign Who Waits | Chaos Sovereign, Peak Stage | 0.0 | held out |
+| The Lawgiver’s Reach | Fresh-Set Law | Chaos Emperor, Early Stage | 0.0 | held out |
+| The Lawgiver’s Reach | Chaos Bull | Chaos Emperor, Peak Stage | 0.0 | held out |
+| The Lawgiver’s Reach | Lawless Wisp | Chaos Emperor, Peak Stage | 0.0 | held out |
+| The Lawgiver’s Reach | Herald of Decrees | Chaos Emperor, Early Stage | 0.0 | held out |
+| The Lawgiver’s Reach | Judge of the Unformed | Chaos Emperor, Peak Stage | 0.0 | held out |
+| The Lawgiver’s Reach | The Lawgiver of Chaos | Chaos Emperor, Peak Stage | 0.0 | held out |
+| The Edge of Chaos | Fraying Chaos | Chaos Emperor, Early Stage | 0.0 | held out |
+| The Edge of Chaos | Edge-Walker | Chaos Supreme, Peak Stage | 0.0 | held out |
+| The Edge of Chaos | Shoreline Colossus | Chaos Emperor, Peak Stage | 0.0 | held out |
+| The Edge of Chaos | Last Ripple | Chaos Supreme, Early Stage | 0.0 | held out |
+| The Edge of Chaos | Unmade Wyvern | Chaos Emperor, Peak Stage | 0.0 | held out |
+| The Edge of Chaos | Sentinel of Both Sides | Chaos Supreme, Peak Stage | 0.0 | held out |
+| The Edge of Chaos | Chaos-Eater Moth | Chaos Emperor, Early Stage | 0.0 | held out |
+| The Edge of Chaos | The Warden at the Edge | Chaos Supreme, Peak Stage | 0.0 | held out |
+| Past the Edge | Preformless Thing | Chaos Supreme, Early Stage | 0.0 | held out |
+| Past the Edge | Origin Hound | Origin Lord, Peak Stage | 0.0 | held out |
+| Past the Edge | Seed of a Law | Chaos Supreme, Peak Stage | 0.0 | held out |
+| Past the Edge | First Echo | Origin Lord, Early Stage | 0.0 | held out |
+| Past the Edge | Unbegun Titan | Chaos Supreme, Peak Stage | 0.0 | held out |
+| Past the Edge | Dawn Before Light | Origin Lord, Peak Stage | 0.0 | held out |
+| Past the Edge | Root of Chaos | Chaos Supreme, Early Stage | 0.0 | held out |
+| Past the Edge | The One Who Stepped Past | Origin Lord, Peak Stage | 0.0 | held out |
+| The Spring of Origin | Well-Spirit | Origin Lord, Early Stage | 0.0 | held out |
+| The Spring of Origin | Origin Crane | Origin Lord, Peak Stage | 0.0 | held out |
+| The Spring of Origin | First-Spring Serpent | Origin Lord, Peak Stage | 0.0 | held out |
+| The Spring of Origin | Keeper of Beginnings | Origin Lord, Early Stage | 0.0 | held out |
+| The Spring of Origin | Newborn Law | Origin Lord, Peak Stage | 0.0 | held out |
+| The Spring of Origin | The Wellkeeper of Origin | Origin Lord, Peak Stage | 0.0 | held out |
+| The Library of First Principles | Rewritten Principle | Origin Sovereign, Early Stage | 0.0 | held out |
+| The Library of First Principles | Margin Wyrm | Origin Sovereign, Peak Stage | 0.0 | held out |
+| The Library of First Principles | Ink of First Things | Origin Sovereign, Peak Stage | 0.0 | held out |
+| The Library of First Principles | Librarian of Origins | Origin Sovereign, Early Stage | 0.0 | held out |
+| The Library of First Principles | Struck-Out Law | Origin Sovereign, Peak Stage | 0.0 | held out |
+| The Library of First Principles | The Author of Principles | Origin Sovereign, Peak Stage | 0.0 | held out |
+| The Second Dawn | Undecided Beast | Origin Sovereign, Early Stage | 0.0 | held out |
+| The Second Dawn | Twin Sunbird | Origin Emperor, Peak Stage | 0.0 | held out |
+| The Second Dawn | Upward Rain | Origin Sovereign, Peak Stage | 0.0 | held out |
+| The Second Dawn | Newborn Mountain | Origin Emperor, Early Stage | 0.0 | held out |
+| The Second Dawn | Herald of the Second World | Origin Sovereign, Peak Stage | 0.0 | held out |
+| The Second Dawn | Mirror of the First | Origin Emperor, Peak Stage | 0.0 | held out |
+| The Second Dawn | Dawnwing Moth | Origin Sovereign, Early Stage | 0.0 | held out |
+| The Second Dawn | The Firstborn of the Second World | Origin Emperor, Peak Stage | 0.0 | held out |
+| The Field of Unmaking | Unmade Shape | Origin Emperor, Early Stage | 0.0 | held out |
+| The Field of Unmaking | Hammer of Remaking | Genesis Supreme, Peak Stage | 0.0 | held out |
+| The Field of Unmaking | Pile of Old Epochs | Origin Emperor, Peak Stage | 0.0 | held out |
+| The Field of Unmaking | Shard of a Former Sky | Genesis Supreme, Early Stage | 0.0 | held out |
+| The Field of Unmaking | Regret of a Maker | Origin Emperor, Peak Stage | 0.0 | held out |
+| The Field of Unmaking | Seam-Stitcher | Genesis Supreme, Peak Stage | 0.0 | held out |
+| The Field of Unmaking | Kiln of Remaking | Origin Emperor, Early Stage | 0.0 | held out |
+| The Field of Unmaking | The Unmaker | Genesis Supreme, Peak Stage | 0.0 | held out |
+| The Forge of Genesis | Genesis Smith | Genesis Supreme, Early Stage | 0.0 | held out |
+| The Forge of Genesis | Wild Genesis Spark | Genesis Supreme, Peak Stage | 0.0 | held out |
+| The Forge of Genesis | Anvil Guardian | Genesis Supreme, Peak Stage | 0.0 | held out |
+| The Forge of Genesis | Bellows of Creation | Genesis Supreme, Early Stage | 0.0 | held out |
+| The Forge of Genesis | Quench of Worlds | Genesis Supreme, Peak Stage | 0.0 | held out |
+| The Forge of Genesis | The Smith of the First Universe | Genesis Supreme, Peak Stage | 0.0 | held out |
+| The Rooms Beyond Space | Doorless Room | Boundless Transcendent, Early Stage | 0.0 | held out |
+| The Rooms Beyond Space | Causeless Effect | Boundless Transcendent, Peak Stage | 0.0 | held out |
+| The Rooms Beyond Space | Spaceless Giant | Boundless Transcendent, Peak Stage | 0.0 | held out |
+| The Rooms Beyond Space | Timeless Hound | Boundless Transcendent, Early Stage | 0.0 | held out |
+| The Rooms Beyond Space | Threshold Keeper | Boundless Transcendent, Peak Stage | 0.0 | held out |
+| The Rooms Beyond Space | The Boundless Walker | Boundless Transcendent, Peak Stage | 0.0 | held out |
+| The Gap Between Universes | Crossing Ferryman | Boundless Transcendent, Early Stage | 0.0 | held out |
+| The Gap Between Universes | Stray Star | Eternal Origin, Peak Stage | 0.0 | held out |
+| The Gap Between Universes | Border Wyrm | Boundless Transcendent, Peak Stage | 0.0 | held out |
+| The Gap Between Universes | Lost Traveller | Eternal Origin, Early Stage | 0.0 | held out |
+| The Gap Between Universes | Echo of Another World | Boundless Transcendent, Peak Stage | 0.0 | held out |
+| The Gap Between Universes | Gapwing | Eternal Origin, Peak Stage | 0.0 | held out |
+| The Gap Between Universes | Universe-Eater Larva | Boundless Transcendent, Early Stage | 0.0 | held out |
+| The Gap Between Universes | The Keeper of the Crossing | Eternal Origin, Peak Stage | 0.0 | held out |
+| The Hall of Past Lives | Forgotten Self | Eternal Origin, Early Stage | 0.0 | held out |
+| The Hall of Past Lives | Ancestral Ghost | Nameless One, Peak Stage | 0.0 | held out |
+| The Hall of Past Lives | Life-Long Grudge | Eternal Origin, Peak Stage | 0.0 | held out |
+| The Hall of Past Lives | Wheel Guardian | Nameless One, Early Stage | 0.0 | held out |
+| The Hall of Past Lives | Memory of a Death | Eternal Origin, Peak Stage | 0.0 | held out |
+| The Hall of Past Lives | Reborn Hero | Nameless One, Peak Stage | 0.0 | held out |
+| The Hall of Past Lives | Unfinished Vow | Eternal Origin, Early Stage | 0.0 | held out |
+| The Hall of Past Lives | The First of Your Lives | Nameless One, Peak Stage | 0.0 | held out |
+| The Unwritten Page | Living Ink | Nameless One, Early Stage | 0.0 | held out |
+| The Unwritten Page | Erased Name | Nameless One, Peak Stage | 0.0 | held out |
+| The Unwritten Page | Margin of the Dao | Nameless One, Peak Stage | 0.0 | held out |
+| The Unwritten Page | Wordless Beast | Nameless One, Early Stage | 0.0 | held out |
+| The Unwritten Page | Final Stroke | Nameless One, Peak Stage | 0.0 | held out |
+| The Unwritten Page | The Nameless | Nameless One, Peak Stage | 0.0 | held out |
+| The Gaps Between | Seam Crawler | Void Walker, Early Stage | 0.0 | held out |
+| The Gaps Between | Starless Pike | Abyssal Origin, Peak Stage | 0.0 | held out |
+| The Gaps Between | Stillborn World | Void Walker, Peak Stage | 0.0 | held out |
+| The Gaps Between | Hollow Tide | Abyssal Origin, Early Stage | 0.0 | held out |
+| The Gaps Between | Roadless Wanderer | Void Walker, Peak Stage | 0.0 | held out |
+| The Gaps Between | Keeper of the Last Gap | Abyssal Origin, Peak Stage | 0.0 | held out |
+| The Abyss Under the Origin | Undertow of Being | Void Walker, Early Stage | 0.0 | held out |
+| The Abyss Under the Origin | First Hunger | Abyssal Origin, Peak Stage | 0.0 | held out |
+| The Abyss Under the Origin | World Bottomfeeder | Void Walker, Peak Stage | 0.0 | held out |
+| The Abyss Under the Origin | Pale Abyssal | Abyssal Origin, Early Stage | 0.0 | held out |
+| The Abyss Under the Origin | Pact Broker | Void Walker, Peak Stage | 0.0 | held out |
+| The Abyss Under the Origin | The Depth That Looks Back | Abyssal Origin, Peak Stage | 0.0 | held out |
+| Where the Rules Came Undone | Upward Stone | Unbound Existence, Early Stage | 0.0 | held out |
+| Where the Rules Came Undone | Two-Way Arrow | Beyond Creation, Peak Stage | 0.0 | held out |
+| Where the Rules Came Undone | Slipped Chain | Unbound Existence, Peak Stage | 0.0 | held out |
+| Where the Rules Came Undone | Unruled Flame | Beyond Creation, Early Stage | 0.0 | held out |
+| Where the Rules Came Undone | Uncounted Cat | Unbound Existence, Peak Stage | 0.0 | held out |
+| Where the Rules Came Undone | The Last Binding | Beyond Creation, Peak Stage | 0.0 | held out |
+| The Maker’s Workshop | Trial Piece | Unbound Existence, Early Stage | 0.0 | held out |
+| The Maker’s Workshop | Discarded Sun | Beyond Creation, Peak Stage | 0.0 | held out |
+| The Maker’s Workshop | Living Clay | Unbound Existence, Peak Stage | 0.0 | held out |
+| The Maker’s Workshop | Hand of the Maker | Beyond Creation, Early Stage | 0.0 | held out |
+| The Maker’s Workshop | Mould of a Beast | Unbound Existence, Peak Stage | 0.0 | held out |
+| The Maker’s Workshop | The First Attempt | Beyond Creation, Peak Stage | 0.0 | held out |
+| The Struck-Out Pages | Struck-Out Hero | The Unwritten, Early Stage | 0.0 | held out |
+| The Struck-Out Pages | Crossed-Out Ending | True Eternity, Peak Stage | 0.0 | held out |
+| The Struck-Out Pages | Spreading Blot | The Unwritten, Peak Stage | 0.0 | held out |
+| The Struck-Out Pages | Unlived Day | True Eternity, Early Stage | 0.0 | held out |
+| The Struck-Out Pages | Handless Scribe | The Unwritten, Peak Stage | 0.0 | held out |
+| The Struck-Out Pages | The Last Correction | True Eternity, Peak Stage | 0.0 | held out |
+| The Hour That Stays | Seated Sage | The Unwritten, Early Stage | 0.0 | held out |
+| The Hour That Stays | Unfalling Leaf | True Eternity, Peak Stage | 0.0 | held out |
+| The Hour That Stays | Worn Mountain | The Unwritten, Peak Stage | 0.0 | held out |
+| The Hour That Stays | Last Candle | True Eternity, Early Stage | 0.0 | held out |
+| The Hour That Stays | Hound of the Same Hour | The Unwritten, Peak Stage | 0.0 | held out |
+| The Hour That Stays | The One Who Stayed | True Eternity, Peak Stage | 0.0 | held out |
+| The Ghost Gate Hollow | Queueing Shade | Grade 4 · Core Formation, Early Stage | 0.0 | held out |
+| The Ghost Gate Hollow | Gate Hound | Grade 5 · Nascent Soul, Peak Stage | 0.0 | held out |
+| The Ghost Gate Hollow | Marsh-Drowned Lantern Bearer | Grade 4 · Core Formation, Peak Stage | 0.0 | held out |
+| The Ghost Gate Hollow | Paper Effigy | Grade 5 · Nascent Soul, Early Stage | 0.0 | held out |
+| The Ghost Gate Hollow | Ox-Headed Gatekeeper | Grade 4 · Core Formation, Peak Stage | 0.0 | held out |
+| The Ghost Gate Hollow | Horse-Face, Keeper of the Gate | Grade 5 · Nascent Soul, Peak Stage | 0.0 | held out |
+| The Yellow Springs | Forgetful Wanderer | Grade 5 · Nascent Soul, Early Stage | 0.0 | held out |
+| The Yellow Springs | Spring Leech | Grade 6 · Spirit Severing, Peak Stage | 0.0 | held out |
+| The Yellow Springs | Yellow Mud Golem | Grade 5 · Nascent Soul, Peak Stage | 0.0 | held out |
+| The Yellow Springs | Nether Hound | Grade 6 · Spirit Severing, Early Stage | 0.0 | held out |
+| The Yellow Springs | Weeping Willow Spirit | Grade 5 · Nascent Soul, Peak Stage | 0.0 | held out |
+| The Yellow Springs | The Spring Matron | Grade 6 · Spirit Severing, Peak Stage | 0.0 | held out |
+| The Bridge of No Return | Face in the River | Grade 6 · Spirit Severing, Early Stage | 0.0 | held out |
+| The Bridge of No Return | Bridge Toll Demon | Grade 7 · Void Refinement, Peak Stage | 0.0 | held out |
+| The Bridge of No Return | Blood River Serpent | Grade 6 · Spirit Severing, Peak Stage | 0.0 | held out |
+| The Bridge of No Return | Lantern Moth | Grade 7 · Void Refinement, Early Stage | 0.0 | held out |
+| The Bridge of No Return | Soup Ladle Golem | Grade 6 · Spirit Severing, Peak Stage | 0.0 | held out |
+| The Bridge of No Return | Meng Po, Who Serves the Soup | Grade 7 · Void Refinement, Peak Stage | 0.0 | held out |
+| The Forest of Hanging Lanterns | Lost Lantern Soul | Grade 7 · Void Refinement, Early Stage | 0.0 | held out |
+| The Forest of Hanging Lanterns | Hanging Root Strangler | Grade 8 · Body Integration, Peak Stage | 0.0 | held out |
+| The Forest of Hanging Lanterns | Wick-Eater | Grade 7 · Void Refinement, Peak Stage | 0.0 | held out |
+| The Forest of Hanging Lanterns | Bone Wyvern | Grade 8 · Body Integration, Early Stage | 0.0 | held out |
+| The Forest of Hanging Lanterns | Fox of the Dark Paths | Grade 7 · Void Refinement, Peak Stage | 0.0 | held out |
+| The Forest of Hanging Lanterns | The Lantern Warden | Grade 8 · Body Integration, Peak Stage | 0.0 | held out |
+| The Blood Pool | Blood Pool Bather | Grade 8 · Body Integration, Early Stage | 0.0 | held out |
+| The Blood Pool | Clotted Horror | Grade 9 · Great Ascension, Peak Stage | 0.0 | held out |
+| The Blood Pool | Blood Jiao | Grade 8 · Body Integration, Peak Stage | 0.0 | held out |
+| The Blood Pool | Crimson Gu Swarm | Grade 9 · Great Ascension, Early Stage | 0.0 | held out |
+| The Blood Pool | Demon General’s Shade | Grade 8 · Body Integration, Peak Stage | 0.0 | held out |
+| The Blood Pool | The Blood Pool Sovereign | Grade 9 · Great Ascension, Peak Stage | 0.0 | held out |
+| The Bone Throne Wastes | Ossuary Crawler | Grade 9 · Great Ascension, Early Stage | 0.0 | held out |
+| The Bone Throne Wastes | Wind of Dry Bones | Earth Immortal, Peak Stage | 0.0 | held out |
+| The Bone Throne Wastes | Throne Claimant | Grade 9 · Great Ascension, Peak Stage | 0.0 | held out |
+| The Bone Throne Wastes | Marrow Vulture | Earth Immortal, Early Stage | 0.0 | held out |
+| The Bone Throne Wastes | Yin-Yang Koi | Grade 9 · Great Ascension, Peak Stage | 0.0 | held out |
+| The Bone Throne Wastes | The Throne of Bones | Earth Immortal, Peak Stage | 0.0 | held out |
+| The Ninefold Nether Palace | Court Clerk of the Dead | Earth Immortal, Early Stage | 0.0 | held out |
+| The Ninefold Nether Palace | Ten-Thousand-Year Bailiff | Heaven Immortal, Peak Stage | 0.0 | held out |
+| The Ninefold Nether Palace | Scale of Merit | Earth Immortal, Peak Stage | 0.0 | held out |
+| The Ninefold Nether Palace | Moonlit Bai Ze | Heaven Immortal, Early Stage | 0.0 | held out |
+| The Ninefold Nether Palace | Judge of the Eighth Court | Earth Immortal, Peak Stage | 0.0 | held out |
+| The Ninefold Nether Palace | King Yama of the Fifth Court | Heaven Immortal, Peak Stage | 0.0 | held out |
+| The Abyss of the Demon Ancestor | Seal-Gnawer | Heaven Immortal, Early Stage | 0.0 | held out |
+| The Abyss of the Demon Ancestor | Ancestor’s Breath | Heaven Immortal, Peak Stage | 0.0 | held out |
+| The Abyss of the Demon Ancestor | Chained Demon Lord | Heaven Immortal, Peak Stage | 0.0 | held out |
+| The Abyss of the Demon Ancestor | Abyssal Mirror | Heaven Immortal, Early Stage | 0.0 | held out |
+| The Abyss of the Demon Ancestor | Seal Guardian Statue | Heaven Immortal, Peak Stage | 0.0 | held out |
+| The Abyss of the Demon Ancestor | The Demon Ancestor, Half Awake | Heaven Immortal, Peak Stage | 0.0 | held out |

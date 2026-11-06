@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 97;
+export const SAVE_VERSION = 98;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -1474,6 +1474,14 @@ export interface GameState {
     painted: string | null;
     paintDay: number;
     paintSec: number;
+    /** No Master's gathering job, and how far along it. */
+    side: string | null;
+    sideSec: number;
+    /** The band of the day the sun and moon were last told about. */
+    clock: string;
+    stepDay: string;
+    fateDay: string;
+    fateUsed: number;
   };
   /** What you have bought from each travelling merchant on their current visit (systems/merchants.ts). */
   merchants: Record<string, { visit: number; bought: string[] }>;
@@ -1678,7 +1686,7 @@ export function createInitialState(seed: number, now: number): GameState {
     map: { regionId: HOME_REGION, travellingTo: null, arrivesOnDay: -1, visited: [HOME_REGION], journeys: 0, ambushed: 0, ambushesAvoided: 0 },
     walk: { picked: {}, landmarks: [], secrets: [] },
     storm: null,
-    daoPowers: { cooldowns: {}, stormBolts: 0, painted: null, paintDay: -1, paintSec: 0 },
+    daoPowers: { cooldowns: {}, stormBolts: 0, painted: null, paintDay: -1, paintSec: 0, side: null, sideSec: 0, clock: '', stepDay: '', fateDay: '', fateUsed: 0 },
     merchants: {},
     veins: { held: {}, lastDay: -1, lastReclaimDay: -1, seized: 0, lost: 0, defended: 0, totalStones: 0 },
     lineage: {

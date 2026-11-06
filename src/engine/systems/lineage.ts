@@ -1,4 +1,5 @@
 import { earnStones } from '../state';
+import { abilityValue } from './daoAbilities';
 import { pupilsHeld } from './curse';
 import { ALL_DAO_ORDER, daoOpen, DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
 import { favourAtOnce } from './favours';
@@ -336,7 +337,7 @@ export function teach(ctx: GameContext, uid: number): string | null {
   else s.player.qi = Math.max(0, s.player.qi - maxQi(s) * TEACH_QI_SHARE);
   d.taughtCount++;
 
-  d.progress += TEACH_PROGRESS * growthTalent(d.grade);
+  d.progress += TEACH_PROGRESS * growthTalent(d.grade) * (1 + abilityValue(s, 'wisdom') / 100);
 
   gainCloseness(ctx, d, CLOSENESS_TEACH);
   let text = `${d.name} works through it. Progress ${Math.round(d.progress * 100)}%.`;

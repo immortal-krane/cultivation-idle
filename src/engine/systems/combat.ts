@@ -594,14 +594,16 @@ function useTalismans(g: GameContext, stats: CombatStats, m: MonsterDef): void {
     if (!id || !effect || effect.kind === 'escape' || itemCount(s, id) <= 0 || c.enemyHp <= 0) continue;
     const key = `talisman:${id}`;
     if ((c.cooldowns[key] ?? 0) > 0) continue;
+    // Holds a Storm: now and then it is not used up.
+    const kept = abilityValue(s, 'talisman') > 0 && chance(s.rng, abilityValue(s, 'talisman') / 100);
     if (effect.kind === 'attack') {
-      removeItem(s, id, 1);
+      if (!kept) removeItem(s, id, 1);
       c.cooldowns[key] = effect.cooldownSec;
       const r = roll(g, playerCombatant(s, stats), monsterCombatant(m, c.effects), effect.mult, effect.damageType, true);
       applyPlayerHit(g, r.amount, stats);
       addStat(s, 'talismansUsed');
     } else if (effect.kind === 'shield' && s.player.hp < (stats.maxHp * effect.hpBelowPct) / 100) {
-      removeItem(s, id, 1);
+      if (!kept) removeItem(s, id, 1);
       c.cooldowns[key] = effect.cooldownSec;
       s.buffs = s.buffs.filter((b) => b.id !== key);
       // A shield made for an earlier realm still holds: its flat numbers grow with yours (statGrowth).

@@ -1,4 +1,5 @@
 import { PATHS } from '../../data/combat';
+import { knottedThread } from './daoAbilities';
 import { daoOpen, DAOS, type DaoId } from '../../data/daos';
 import { ITEMS } from '../../data/items';
 import {
@@ -367,7 +368,7 @@ export function resolveOpportunity(g: GameContext, uid: number, choiceId: string
   for (const it of cost.items) payCost(s, it.itemId, it.qty);
   if (cost.hpPct) s.player.hp -= playerStats(s, g.mods()).maxHp * cost.hpPct;
 
-  const success = choice.check ? passes(g, choice.check, inst) : true;
+  const success = choice.check ? passes(g, choice.check, inst) || knottedThread(g) : true;
   const outcome = success ? choice.success : (choice.failure ?? { text: 'Nothing comes of it.' });
   const gained = applyOutcome(g, outcome, inst);
   s.opportunities.inbox = s.opportunities.inbox.filter((o) => o.uid !== uid);

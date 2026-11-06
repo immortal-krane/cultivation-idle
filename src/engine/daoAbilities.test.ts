@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import { ABILITY_LEVEL, DAO_ABILITIES, DAO_ABILITY_BY_DAO } from '../data/daoAbilities';
+import { describe, expect, it, vi } from 'vitest';
+import { SPECIES_BY_EGG } from '../data/beasts';
+import { ABILITY_LEVEL, DAO_ABILITIES, DAO_ABILITY_BY_DAO, ORIGIN_UNTIL_REALM } from '../data/daoAbilities';
+import { ITEM_LIST } from '../data/items';
+import { SKILL_ACTIONS, SKILLS } from '../data/skills';
 import { ALL_DAO_ORDER, DAOS, MAX_DAO_LEVEL, unityInPlaceOfOwn, type DaoId } from '../data/daos';
 import { FINAL_REALM, REALMS } from '../data/realms';
 import { SMALL_DAO_THEMES, smallDaoAt } from '../data/smallDaos';
@@ -10,7 +13,11 @@ import type { PathId } from '../data/types';
 import { Game } from './game';
 import { upgradeRaw } from './save';
 import { createInitialState } from './state';
-import { abilityAwake, abilitySlotBlocker, abilitySlotCount, abilityTier, abilityValue } from './systems/daoAbilities';
+import { abilityAwake, abilitySlotBlocker, abilitySlotCount, abilityTier, abilityValue, daoAbilitySources, knottedThread, sideJobs, stepAheadBlocker, waitSpeed } from './systems/daoAbilities';
+import { growthRate } from './systems/farming';
+import { addItem } from './systems/inventory';
+import { reachable, roadDaysTo, teleportCost } from './systems/map';
+import { effectiveInterval } from './systems/skills';
 import { endLife, lifeImprintBreakdown, rebirthState } from './systems/legacy';
 import { awakenDaos, daoWakeRealm } from './systems/memory';
 import { daoPower, daoRealmBlocker, gainInsight, isDaoReady, ownDaoGateMet } from './systems/dao';
@@ -25,7 +32,7 @@ function game(): Game {
 
 function slot(g: Game, id: DaoId, level = ABILITY_LEVEL): void {
   g.state.daos[id].level = level;
-  g.state.legacy.daoBuild.combat = [id];
+  g.state.legacy.daoBuild[DAO_ABILITY_BY_DAO[id]!.slot] = [id];
   g.invalidate();
 }
 
@@ -165,6 +172,139 @@ describe('Dao abilities', () => {
       expect(g.state.daoPowers.cooldowns.life).toBeGreaterThan(0);
     } finally {
       MONSTERS[someMonster].accuracy /= 1e6;
+    }
+  });
+});
+
+describe('the utility abilities', () => {
+  const at = (id: DaoId, level = ABILITY_LEVEL) => {
+    const g = game();
+    slot(g, id, level);
+    return g;
+  };
+
+  it('every one of the 82 Daos has exactly one ability, 34 combat and 48 utility', () => {
+    expect(DAO_ABILITIES.map((a) => a.dao).sort()).toEqual([...ALL_DAO_ORDER].sort());
+    expect(DAO_ABILITIES.filter((a) => a.slot === 'combat')).toHaveLength(34);
+    expect(DAO_ABILITIES.filter((a) => a.slot === 'utility')).toHaveLength(48);
+  });
+
+  it('each runs a stretch of play without breaking the numbers', () => {
+    for (const a of DAO_ABILITIES.filter((x) => x.slot === 'utility')) {
+      const g = at(a.dao, ABILITY_LEVEL + 2);
+      g.meditate();
+      g.simulate(120, 1, true);
+      expect(Number.isFinite(g.state.player.qi), a.name).toBe(true);
+      expect(Number.isFinite(g.state.player.hp), a.name).toBe(true);
+    }
+  });
+
+  it('a slot of one kind cannot hold an ability of the other', () => {
+    const g = game();
+    g.state.daos.time.level = ABILITY_LEVEL;
+    g.state.daos.fire.level = ABILITY_LEVEL;
+    expect(g.setDaoAbility('combat', 0, 'time')).toBe(false);
+    expect(g.setDaoAbility('utility', 0, 'fire')).toBe(false);
+    expect(g.setDaoAbility('utility', 0, 'time')).toBe(true);
+    expect(abilityValue(g.state, 'time')).toBe(5);
+  });
+
+  it('Tailwind shortens roads, and Distance Is a Habit cheapens the array', () => {
+    const plain = game();
+    const to = reachable(plain.state)[0].id;
+    expect(roadDaysTo(at('wind').state, to)).toBeCloseTo(roadDaysTo(plain.state, to) * 0.8);
+    expect(teleportCost(at('space').state, to)).toBeLessThanOrEqual(teleportCost(plain.state, to));
+  });
+
+  it('The River\'s Bank quickens crops and crafts by the same share', () => {
+    const plain = game();
+    const fast = at('time', ABILITY_LEVEL + 2);
+    expect(waitSpeed(plain.state)).toBe(1);
+    expect(waitSpeed(fast.state)).toBeCloseTo(1.15);
+    expect(growthRate(fast)).toBeCloseTo(growthRate(plain) * 1.15);
+    const def = Object.values(SKILL_ACTIONS)[0];
+    expect(effectiveInterval(fast, def)).toBeCloseTo(effectiveInterval(plain, def) / 1.15);
+  });
+
+  it('How Much cuts the toxicity of a pill', () => {
+    const pillId = ITEM_LIST.find((i) => !i.baseId && (i.pill?.toxicity ?? 0) > 0 && i.pill?.buff)!.id;
+    const plain = game();
+    addItem(plain.state, pillId, 1);
+    plain.usePill(pillId);
+    const kind = at('medicine', ABILITY_LEVEL + 2);
+    addItem(kind.state, pillId, 1);
+    kind.usePill(pillId);
+    expect(plain.state.player.toxicity).toBeGreaterThan(0);
+    expect(kind.state.player.toxicity).toBeCloseTo(plain.state.player.toxicity * 0.7);
+  });
+
+  it('The Wheel grows with each life, less each time, and works from birth through a Dao not yet woken', () => {
+    const s = game().state;
+    s.legacy.daoBuild.utility = ['samsara'];
+    s.legacy.remembered.daos.samsara = ABILITY_LEVEL + 2;
+    expect(daoAbilitySources(s).find((x) => x.source === 'The Wheel')).toBeUndefined();
+    const after = (lives: number) => {
+      s.legacy.lives = lives;
+      return daoAbilitySources(s).find((x) => x.source === 'The Wheel')!.modifiers[0].value;
+    };
+    expect(after(1)).toBeCloseTo(3);
+    expect(after(5)).toBeGreaterThan(after(1));
+    expect(after(5) - after(4)).toBeLessThan(after(1));
+    expect(after(1000)).toBeLessThanOrEqual(20);
+  });
+
+  it('Where Roads Begin carries you only until Foundation Establishment', () => {
+    const s = game().state;
+    s.legacy.daoBuild.utility = ['origin'];
+    s.legacy.remembered.daos.origin = ABILITY_LEVEL;
+    expect(daoAbilitySources(s).some((x) => x.source === 'Where Roads Begin')).toBe(true);
+    s.player.realm = ORIGIN_UNTIL_REALM;
+    expect(daoAbilitySources(s).some((x) => x.source === 'Where Roads Begin')).toBe(false);
+  });
+
+  it('No Master gathers beside what you are doing, slower, and only gathers', () => {
+    const g = at('freedom');
+    const job = sideJobs(g.state)[0];
+    expect(g.setDaoSideJob(job.id)).toBe(true);
+    const craft = Object.values(SKILL_ACTIONS).find((a) => SKILLS[a.skill].kind === 'artisan')!;
+    expect(g.setDaoSideJob(craft.id)).toBe(false);
+    g.meditate();
+    g.simulate(job.intervalSec * 10, 1);
+    const made = g.state.stats.skillActions ?? 0;
+    expect(made).toBeGreaterThan(0);
+    expect(made).toBeLessThan(5);
+    expect(g.state.action?.type).toBe('meditate');
+    expect(game().setDaoSideJob(job.id)).toBe(false);
+  });
+
+  it('River and Banks steps ahead once a day, on an egg first', () => {
+    const g = at('spacetime');
+    const s = g.state;
+    expect(stepAheadBlocker(s)).toMatch(/No egg/);
+    s.beasts.incubators[0] = { eggItem: Object.keys(SPECIES_BY_EGG)[0], progressSec: 0 };
+    expect(g.stepAhead()).toBe(true);
+    expect(s.beasts.incubators[0]!.progressSec).toBe(30 * 60);
+    expect(g.stepAhead()).toBe(false);
+    expect(stepAheadBlocker(s)).toMatch(/Tomorrow/);
+  });
+
+  it('Knotted Thread turns one failure a day at first', () => {
+    const g = at('fate');
+    expect(knottedThread(g)).toBe(true);
+    expect(knottedThread(g)).toBe(false);
+    expect(knottedThread(game())).toBe(false);
+  });
+
+  it('the sun follows your own clock', () => {
+    const s = at('sun').state;
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(2026, 0, 15, 8, 0, 0));
+      expect(daoAbilitySources(s).some((x) => x.source === 'Lights Every Other')).toBe(true);
+      vi.setSystemTime(new Date(2026, 0, 15, 20, 0, 0));
+      expect(daoAbilitySources(s).some((x) => x.source === 'Lights Every Other')).toBe(false);
+    } finally {
+      vi.useRealTimers();
     }
   });
 });

@@ -1,4 +1,5 @@
 import { ALL_DAO_ORDER, DAOS, MASTERY_KEYS, MAX_DAO_LEVEL } from '../../data/daos';
+import { abilityValue } from './daoAbilities';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import type { Modifier } from '../../data/types';
@@ -79,7 +80,7 @@ export function tickUniverse(ctx: GameContext, dt: number): void {
     if (!shaping(s, which)) continue;
     const epoch = currentEpoch(s, which)!;
     const u = world(s, which);
-    u.hours = Math.min(epoch.hours, u.hours + dt / 3600);
+    u.hours = Math.min(epoch.hours, u.hours + (dt / 3600) * (1 + abilityValue(s, 'world') / 100));
     if (epochReady(s, which)) {
       ctx.log(`🌌 The ${epoch.name} is whole. Choose how it formed, on the Universe page.`, 'realm');
       ctx.invalidate();

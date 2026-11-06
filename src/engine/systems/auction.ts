@@ -14,6 +14,7 @@ import {
   houseLikes,
   type LotDef,
 } from '../../data/auction';
+import { abilityValue } from './daoAbilities';
 import { ITEMS } from '../../data/items';
 import { DAY_REAL_SEC } from '../../data/time';
 import { TREASURE_BY_ID } from '../../data/treasures';
@@ -108,7 +109,8 @@ function buildLot(state: GameState, def: LotDef, uid: number): AuctionLotState {
       id: b.id,
       purse: bidderPurse(b, state.player.realm, nextFloat(rng)),
       // Tenacity times a private roll: the player cannot read this, only probe it.
-      interest: b.tenacity * (0.6 + nextFloat(rng) * 0.9),
+      // What Wanting Makes: they want it less.
+      interest: b.tenacity * (0.6 + nextFloat(rng) * 0.9) * (1 - abilityValue(state, 'desire') / 100),
       out: false,
     });
   }
@@ -371,7 +373,7 @@ export function auctionAmbushChance(state: GameState): number {
 
 export function rollAuctionAmbush(ctx: GameContext): boolean {
   const s = ctx.state;
-  if (!chance(s.rng, auctionAmbushChance(s))) return false;
+  if (!chance(s.rng, auctionAmbushChance(s) * (1 - abilityValue(s, 'snow') / 100))) return false;
   s.auction.renown = Math.max(0, s.auction.renown - 20);
   return true;
 }

@@ -1,4 +1,5 @@
 import { MAX_REFINEMENT, REFINE_BONUS_PER_LEVEL, REFINE_CHANCE, REFINE_DROP_FROM, REFINING_STONE, refineCost } from '../../data/crafting';
+import { abilityExtra, abilityValue } from './daoAbilities';
 import type { EquipSlot } from '../../data/types';
 import { nextFloat } from '../rng';
 import { addStat, type GameContext, type GameState, spendStones } from '../state';
@@ -16,15 +17,21 @@ export function refineChance(g: GameContext, slot: EquipSlot): number {
   const s = g.state;
   const level = s.refinement[slot];
   if (level >= MAX_REFINEMENT) return 0;
-  const raw = REFINE_CHANCE[level] + skillLevel(s, 'forging') / 400 + (effectiveLuck(s, g.mods()) - 50) * 0.001;
+  const raw = REFINE_CHANCE[level] + skillLevel(s, 'forging') / 400 + (effectiveLuck(s, g.mods()) - 50) * 0.001 + abilityValue(s, 'forging') / 100;
   return Math.max(0.01, Math.min(0.99, raw));
+}
+
+/** What a rune asks, with The Earth's Blood. */
+export function daoRefineCost(state: GameState, level: number): ReturnType<typeof refineCost> {
+  const cost = refineCost(level);
+  return { ...cost, stones: Math.round(cost.stones * (1 - abilityValue(state, 'magma') / 100)) };
 }
 
 export function canRefine(g: GameContext, slot: EquipSlot): { ok: boolean; reason?: string } {
   const s = g.state;
   const level = s.refinement[slot];
   if (level >= MAX_REFINEMENT) return { ok: false, reason: 'Fully refined' };
-  const cost = refineCost(level);
+  const cost = daoRefineCost(s, level);
   if (itemCount(s, REFINING_STONE) < cost.refiningStones) return { ok: false, reason: `Needs ${cost.refiningStones} Refining Stones` };
   if (s.spiritStones < cost.stones) return { ok: false, reason: `Needs ${cost.stones} spirit stones` };
   return { ok: true };
@@ -34,7 +41,7 @@ export function attemptRefine(g: GameContext, slot: EquipSlot): boolean | null {
   const s = g.state;
   if (!canRefine(g, slot).ok) return null;
   const level = s.refinement[slot];
-  const cost = refineCost(level);
+  const cost = daoRefineCost(s, level);
   const successChance = refineChance(g, slot);
   removeItem(s, REFINING_STONE, cost.refiningStones);
   spendStones(s, cost.stones, 'Refining gear');
@@ -46,7 +53,8 @@ export function attemptRefine(g: GameContext, slot: EquipSlot): boolean | null {
     g.invalidate();
     return true;
   }
-  if (level >= REFINE_DROP_FROM) {
+  // Beaten Into One: a failure may hold where it was.
+  if (level >= REFINE_DROP_FROM && !(abilityExtra(s, 'forging') > 0 && nextFloat(s.rng) < abilityExtra(s, 'forging') / 100)) {
     s.refinement[slot] = level - 1;
     g.log(`The runes crack! Your ${slot} slot falls back to +${level - 1}.`, 'danger');
     g.invalidate();

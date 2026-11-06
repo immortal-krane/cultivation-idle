@@ -274,17 +274,18 @@ export function CultivationGuide() {
           Your Daos are kept from life to life. What you understood wakes as your realm rises, each level one realm later than it could
           first be learned. A Dao still waking takes no insight, so insight goes where it can teach you something new. At{' '}
           {DAO_LEVEL_NAMES[ABILITY_LEVEL]}, a Dao gives an ability of its own, stronger at {DAO_LEVEL_NAMES[ABILITY_LEVEL + 1]} and{' '}
-          {DAO_LEVEL_NAMES[ABILITY_LEVEL + 2]}. It works only in a slot, and you hold one slot at first, two at {realmTitle(ABILITY_SLOT_REALMS[1])} and
-          three at {realmTitle(ABILITY_SLOT_REALMS[2])}. Change them outside a fight. The abilities that change a blow&rsquo;s numbers also work when you
+          {DAO_LEVEL_NAMES[ABILITY_LEVEL + 2]}. It works only in a slot: combat and utility abilities have slots of their own, one of each at first, two at{' '}
+          {realmTitle(ABILITY_SLOT_REALMS[1])} and three at {realmTitle(ABILITY_SLOT_REALMS[2])}. Change them outside a fight. The abilities that change a blow&rsquo;s numbers also work when you
           hunt by hand; the ones that happen at a moment in a fight, such as a burn or a first strike, work in the idle fight.
         </p>
-        <Scroll label="Combat abilities of the Daos">
+        <Scroll label="Abilities of the Daos">
           <table>
-            <caption>Combat abilities, at {DAO_LEVEL_NAMES[ABILITY_LEVEL]}</caption>
+            <caption>Abilities, at {DAO_LEVEL_NAMES[ABILITY_LEVEL]}</caption>
             <thead>
               <tr>
                 <th scope="col">Dao</th>
                 <th scope="col">Ability</th>
+                <th scope="col">Slot</th>
                 <th scope="col">What it does</th>
               </tr>
             </thead>
@@ -293,6 +294,7 @@ export function CultivationGuide() {
                 <tr key={a.dao}>
                   <td>{DAOS[a.dao].name}</td>
                   <td>{a.name}</td>
+                  <td>{a.slot === 'combat' ? 'Combat' : 'Utility'}</td>
                   <td>{a.says(a.values[0], a.extra?.[0] ?? 0)}</td>
                 </tr>
               ))}

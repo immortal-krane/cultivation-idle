@@ -1,4 +1,5 @@
 import { combatPuppetSlotFor, workerSlotsFor, workshopSpeedBonus } from '../../data/abode';
+import { abilityValue } from './daoAbilities';
 import { gradedItemId, isGraded, ITEMS } from '../../data/items';
 import { PUPPET_BY_ITEM, PUPPET_XP_MULT, PUPPET_XP_MULT_FULL, SENSE_WORKER_MARKS, SENSE_WORKERS_WORKSHOP, type PuppetDef } from '../../data/puppets';
 import { SKILL_ACTIONS } from '../../data/skills';
@@ -14,7 +15,7 @@ import { canPerform, effectiveInterval, gainSkillXp } from './skills';
 // Puppetry. See docs/SPEC.md (M6) §3.
 
 export function workerSlotCount(state: GameState): number {
-  return Math.min(state.puppets.workers.length, workerSlotsFor(roomLevel(state, 'puppetWorkshop')) + senseWorkerSlots(state));
+  return Math.min(state.puppets.workers.length, workerSlotsFor(roomLevel(state, 'puppetWorkshop')) + senseWorkerSlots(state) + abilityValue(state, 'puppet'));
 }
 
 /** The worker slots spiritual sense opens, once the workshop is fully built. */

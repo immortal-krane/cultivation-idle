@@ -1,4 +1,5 @@
 import { CAVE_HEAVEN_DENSITY, CAVE_HEAVEN_LEVELS } from '../../data/abode';
+import { abilityValue } from './daoAbilities';
 import { inSeclusion } from './seclusion';
 import { DAOS, daoInsightBar, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
 import { RIVAL_BY_ID, RIVALS } from '../../data/rivals';
@@ -75,7 +76,7 @@ export function riftRegions(state: GameState, now: number): string[] {
   const day = localDateKey(now);
   const open = REGION_MAP.filter((r) => r.realmReq <= state.player.realm).map((r) => r.id);
   const out: string[] = [];
-  for (let i = 0; out.length < Math.min(RIFTS_A_DAY, open.length) && i < 50; i++) {
+  for (let i = 0; out.length < Math.min(RIFTS_A_DAY + abilityValue(state, 'void'), open.length) && i < 50; i++) {
     const id = open[hash(`${day}:${state.legacy.lives}:${i}`) % open.length];
     if (!out.includes(id)) out.push(id);
   }

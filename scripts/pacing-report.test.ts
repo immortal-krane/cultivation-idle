@@ -159,9 +159,9 @@ describe.skipIf(!RUN)('pacing report', () => {
 // perks bought, so the only difference is what happens to the Daos. It takes the Dao gates as the
 // bot always has, and stops short of the immortal realms, which ask for a fused Dao it does not take.
 
-const SECOND_SEEDS = Number(process.env.SECOND_LIFE_SEEDS ?? 20);
-const FIRST_HOURS = Number(process.env.SECOND_LIFE_FIRST_HOURS ?? 60);
-const SECOND_HOURS = Number(process.env.SECOND_LIFE_HOURS ?? 200);
+const SECOND_SEEDS = Number(process.env.SECOND_LIFE_SEEDS ?? 10);
+const FIRST_HOURS = Number(process.env.SECOND_LIFE_FIRST_HOURS ?? 100);
+const SECOND_HOURS = Number(process.env.SECOND_LIFE_HOURS ?? 300);
 
 type LifeRule = 'first' | 'restart' | 'memory' | 'kept' | 'veteran';
 const RULES: { id: LifeRule; name: string }[] = [
@@ -174,8 +174,8 @@ const RULES: { id: LifeRule; name: string }[] = [
 
 function secondLife(seed: number, rule: LifeRule): ProgressionResult {
   const game = newSimGame(seed);
-  if (rule === 'first') return simulateProgression({ seed, hours: SECOND_HOURS, policy: 'meditation', game });
-  simulateProgression({ seed, hours: FIRST_HOURS, policy: 'meditation', game });
+  if (rule === 'first') return simulateProgression({ seed, hours: SECOND_HOURS, policy: 'prepared', game });
+  simulateProgression({ seed, hours: FIRST_HOURS, policy: 'prepared', game });
   const s = game.state;
   if (rule === 'restart' || rule === 'memory') {
     for (const d of Object.values(s.daos)) Object.assign(d, { level: 0, percent: 0, banked: 0 });
@@ -194,7 +194,7 @@ function secondLife(seed: number, rule: LifeRule): ProgressionResult {
     game.state.buffs.push({ id: 'oldDaoMemory', name: 'Old Dao Memory', kind: 'state', modifiers: [{ key: 'insightPct', value: 1000 }], remainingSec: 1e12 });
     game.invalidate();
   }
-  return simulateProgression({ seed, hours: SECOND_HOURS, policy: 'meditation', game });
+  return simulateProgression({ seed, hours: SECOND_HOURS, policy: 'prepared', game });
 }
 
 describe.skipIf(!RUN)('second life report', () => {
@@ -217,7 +217,7 @@ describe.skipIf(!RUN)('second life report', () => {
       `${SECOND_SEEDS} seeds.`,
       '',
       `The balance bot plays ${FIRST_HOURS} hours of a first life, reincarnates, and plays up to ${SECOND_HOURS} hours of a second,`,
-      'with no perks bought. The bot only meditates and takes no pills, so read the rules against each other, not the hours as a player\'s.',
+      'with no perks bought. The bot brings the pill made for each realm and waits out toxicity, so read the rules against each other, not the hours as a player\'s.',
       '',
       '## Median time to reach each realm, second life',
       '',

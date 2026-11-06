@@ -1,4 +1,6 @@
 import { DAILY_FORTUNE_RANGE } from '../../data/daily';
+import { chance } from '../rng';
+import { abilityValue } from './daoAbilities';
 import { OPPORTUNITY_INBOX_MAX } from '../../data/opportunities';
 import { feedDaos } from './dao';
 import { attuneCost, CONSTELLATIONS, MANSION_BY_ID, MANSION_RANK_LEVELS, MAX_MANSION_RANK, READING_BY_ID, REROLL_THREADS_PER_REALM } from '../../data/divination';
@@ -26,7 +28,7 @@ export function mansionCap(state: GameState): number {
 /** What a reading asks at your realm. */
 export function readingCost(state: GameState, id: string): { threads: number; fragments: number } {
   const r = READING_BY_ID[id];
-  return { threads: r.threads * rerollCost(state), fragments: r.fragments };
+  return { threads: Math.ceil(r.threads * rerollCost(state) * (1 - abilityValue(state, 'constellation') / 100)), fragments: r.fragments };
 }
 
 /** Why this reading cannot be cast now, or null. */
@@ -59,11 +61,12 @@ export function castReading(g: GameContext, id: string, now: number): string | n
     if (!lead) return 'The stars show nothing to follow today. Nothing is spent.';
     text = lead;
   } else if (id === 'threadsToStars') {
-    addItem(s, 'star_fragment', 1);
+    // Ten Thousand Lamps: now and then the weaving gives two.
+    addItem(s, 'star_fragment', chance(s.rng, abilityValue(s, 'star') / 100) ? 2 : 1);
     text = 'A Star Fragment comes out of the weaving.';
   } else if (r.buff) {
     s.buffs = s.buffs.filter((b) => b.id !== r.id);
-    s.buffs.push({ id: r.id, name: r.buff.name, kind: 'pill', modifiers: r.buff.modifiers, remainingSec: r.buff.durationSec });
+    s.buffs.push({ id: r.id, name: r.buff.name, kind: 'pill', modifiers: r.buff.modifiers, remainingSec: r.buff.durationSec * (1 + abilityValue(s, 'eternity') / 100) });
     text = `${r.buff.name}, for an hour.`;
   }
   const cost = readingCost(s, id);

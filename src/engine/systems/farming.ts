@@ -1,4 +1,5 @@
 import { CROP_BY_ID, FERTILIZER, FERTILIZER_YIELD_BONUS, PLOT_LEVELS, type CropDef } from '../../data/farming';
+import { abilityValue, waitSpeed } from './daoAbilities';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import { chance, randInt } from '../rng';
@@ -28,7 +29,7 @@ export function growthTarget(crop: CropDef): number {
 }
 
 export function growthRate(g: GameContext): number {
-  return 1 + g.mods().farmingSpeedPct / 100;
+  return (1 + g.mods().farmingSpeedPct / 100) * waitSpeed(g.state);
 }
 
 export function isPlotReady(state: GameState, index: number): boolean {
@@ -93,6 +94,12 @@ export function harvest(g: GameContext, index: number): boolean {
   gainInsight(g, 'wood', crop.growthMin * 0.5);
 
   s.farming.plots[index] = { crop: null, growthSec: 0, fertilized: false };
+  // Regrowth: it comes back by itself, with no seed.
+  const regrowth = abilityValue(s, 'wood');
+  if (regrowth && chance(s.rng, regrowth / 100)) {
+    s.farming.plots[index] = { crop: crop.id, growthSec: 0, fertilized: false };
+    return true;
+  }
   if (s.farming.auto && itemCount(s, crop.seed) > 0 && plant(g, index, crop.id, true) && itemCount(s, FERTILIZER) > 0) {
     fertilize(g, index);
   }

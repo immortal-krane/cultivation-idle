@@ -200,12 +200,24 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  97: (raw) => {
+    // The utility abilities.
+    if (raw.daoPowers) {
+      raw.daoPowers.side ??= null;
+      raw.daoPowers.sideSec ??= 0;
+      raw.daoPowers.clock ??= '';
+      raw.daoPowers.stepDay ??= '';
+      raw.daoPowers.fateDay ??= '';
+      raw.daoPowers.fateUsed ??= 0;
+    }
+    return raw;
+  },
   96: (raw) => {
     // Dao comprehension is kept from life to life now, and past lives' count: what they reached wakes
     // as far as this realm can hold.
     if (!raw.legacy || !raw.daos) return raw;
     raw.legacy.daoBuild ??= { combat: [], utility: [] };
-    raw.daoPowers ??= { cooldowns: {}, stormBolts: 0, painted: null, paintDay: -1, paintSec: 0 };
+    raw.daoPowers ??= { cooldowns: {}, stormBolts: 0, painted: null, paintDay: -1, paintSec: 0, side: null, sideSec: 0, clock: '', stepDay: '', fateDay: '', fateUsed: 0 };
     raw.legacy.remembered = rememberLife(raw as GameState);
     awakenDaos(raw as GameState);
     return raw;

@@ -1,4 +1,5 @@
 import { earnStones, spendStones } from '../state';
+import { abilityValue } from './daoAbilities';
 import { ITEMS } from '../../data/items';
 import {
   marketPays,
@@ -78,7 +79,8 @@ export function sellToMarket(g: GameContext, itemId: string, qty = 1): boolean {
     return false;
   }
 
-  const paid = marketPays(itemId) * n;
+  // To Unmake: gear is worth more in pieces.
+  const paid = Math.round(marketPays(itemId) * n * (ITEMS[itemId]?.equip ? 1 + abilityValue(g.state, 'destruction') / 100 : 1));
   if (!removeItem(s, itemId, n)) return false;
   earnStones(s, paid, 'Markets');
   g.log(`You sell ${n}× ${ITEMS[itemId].name} for ${paid.toLocaleString()} spirit stones.`, 'info');

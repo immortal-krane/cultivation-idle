@@ -1,4 +1,5 @@
 import { raceOf } from '../../data/races';
+import { abilityValue } from './daoAbilities';
 import { geniusEdge } from '../../data/cast';
 import { PATHS } from '../../data/combat';
 import {
@@ -122,7 +123,7 @@ export function gainBond(g: GameContext, amount: number): void {
   const s = g.state;
   if (!s.companions.partner || amount <= 0) return;
   const before = bondLevel(s);
-  s.companions.bond += amount;
+  s.companions.bond += amount * (1 + abilityValue(s, 'emotion') / 100);
   const after = bondLevel(s);
   if (after > before) {
     g.log(`Your bond with ${partnerDef(s)!.name} deepens to level ${after}.`, 'success');

@@ -6633,3 +6633,14 @@ From O_foR_LiL_olD's idea. A realm's ask for your own Dao at level L can also be
 legacy, not saved, and none until the first epoch has formed. They are names only: no abilities.
 
 Next after Dao abilities Release 3: Enchanting (XjoeCZOP), approved by the owner, not built.
+
+## Dao abilities, Release 2 (2026-11-06)
+
+48 utility abilities in their own slots, the same count as the combat slots. Most changes are one line at the
+place the number is used, each reading `abilityValue`; the plain bonuses are in `daoAbilitySources`. The Wheel and
+Where Roads Begin work from birth through a remembered level (`abilityFromBirth`), because a new life's realm cannot
+hold those Daos yet. Several ideas in `docs/DAO-ABILITY-IDEAS.md` needed things the game does not have (bag limits,
+forge fuel, salvage, gear keeping temper) and were reshaped; the data file is what is built. Save version 98.
+
+The balance bot used to take every breakthrough pill before each attempt and stalled on toxicity. It now takes the
+one made for the realm and waits out toxicity.
