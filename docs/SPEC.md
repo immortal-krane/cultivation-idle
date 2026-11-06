@@ -6610,3 +6610,26 @@ masters, six encounters. Powers in `src/engine/systems/beyondPath.ts`, numbers i
 - True Eternity: age stops mattering, and an endless ladder of fights adds attack and vitality up to +40%, with a board on the Heavenly Ranking.
 
 Migration 011 widens the realm checks to 41, adds six power ceilings and the `eternity` column. It must run before the game update goes live.
+
+## Dao abilities, Release 1 (2026-11-06)
+
+The plan is `docs/DAO-ABILITY-IDEAS.md`. Numbers in `src/data/daoAbilities.ts`, which abilities are awake in
+`src/engine/systems/daoAbilities.ts`, and what each does at its moment in `src/engine/systems/combat.ts`.
+
+Daos are kept across lives: `legacy.remembered` holds the furthest level and progress, and `awakenDaos`
+(`systems/memory.ts`) sets `state.daos` to what the realm can hold, at rebirth and at each new realm, so every
+other reader of a Dao's level sees only what is awake. Dao Memory lost its catch-up, which had nothing left to
+do, and keeps its insight bonus. Save version 97.
+
+Kept levels wake a realm later than they could be learned (`DAO_WAKE_DELAY`), and a Dao still waking stands full,
+takes no insight and pays only its woken level. `docs/SECOND_LIFE_REPORT.md` (`npm run pacing`) measures it.
+
+## The own-Dao gate and the Three Thousand Daos (2026-11-06)
+
+From O_foR_LiL_olD's idea. A realm's ask for your own Dao at level L can also be met by L + 2 Daos at Unity
+(`unityInPlaceOfOwn`). The Universe page counts the Three Thousand: the 82 Daos, each once at Unity, and the owner's
+2,918 small Daos (`src/data/smallDaos.ts`), which come at 100 per epoch formed, 30 per realm past Dao Ancestor, and
+698 shared across the Daos at Unity, for +0.5% attack, vitality and cultivation per hundred. Worked out from the
+legacy, not saved, and none until the first epoch has formed. They are names only: no abilities.
+
+Next after Dao abilities Release 3: Enchanting (XjoeCZOP), approved by the owner, not built.

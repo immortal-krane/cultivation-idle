@@ -37,6 +37,10 @@ const QUESTIONS: { q: string; a: () => string }[] = [
     a: () => 'None. The Daos you have not chosen still learn from everything you do, and every level helps.',
   },
   {
+    q: 'Do I lose my Daos when I reincarnate?',
+    a: () => 'No. Your Dao levels and your ability slots are kept. What you understood wakes as your realm rises, each level one realm later than it could first be learned.',
+  },
+  {
     q: 'Where did my spirit stones go?',
     a: () => `The Records tab on the Character page keeps a ledger of the last ${LEDGER_HOURS} hours: every stone in and out, by where it came from or went.`,
   },

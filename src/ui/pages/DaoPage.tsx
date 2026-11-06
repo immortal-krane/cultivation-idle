@@ -14,6 +14,7 @@ import {
   masteryBonusPct,
   MAX_DAO_LEVEL,
   ownDaoRequirement,
+  unityInPlaceOfOwn,
   type DaoCategory,
   type DaoId,
   DAO_QUEUE_MAX,
@@ -24,10 +25,12 @@ import { MANUALS } from '../../data/manuals';
 import { ITEMS } from '../../data/items';
 import { REALMS, realmTitle } from '../../data/realms';
 import { contemplateBlocker, contemplationRate, daoBreakthroughPreview, daoCatalysts, daoForElement, daoPower, daoRealmBlocker, highestDaoLevel, isDaoAtBottleneck, isDaoReady, masteredCategories, masteredDaos, timeToBottleneck } from '../../engine/systems/dao';
+import { ownDaoGateMet, unityDaoCount } from '../../engine/systems/dao';
 import { Bar, PageHeader } from '../components';
 import { describeModifier, duration, pct } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
+import { DaoAbilitySlots, DaoCardAbility } from './DaoAbilities';
 import { UniqueDaoSection } from './UniqueDao';
 import { BeyondDaos } from '../BeyondDaos';
 
@@ -64,9 +67,9 @@ export function DaoPage() {
           )}
         </div>
         {ownNeed > 0 && (
-          <div className={u.id && u.level >= ownNeed ? 'jade text-sm' : 'warning-text text-sm'}>
+          <div className={ownDaoGateMet(s, ownNeed) ? 'jade text-sm' : 'warning-text text-sm'}>
             {realmTitle(s.player.realm + 1)} also asks for your own Dao at level {ownNeed}
-            {u.id ? ` (yours is at ${u.level}).` : '. Take one below, from two Daos at Unity.'}
+            {u.id ? ` (yours is at ${u.level})` : ', taken below from two Daos at Unity,'} or {unityInPlaceOfOwn(ownNeed)} Daos at Unity (you have {unityDaoCount(s)}).
           </div>
         )}
         <div className="col stack-1 text-sm">
@@ -123,6 +126,8 @@ export function DaoPage() {
           Dao Barriers that need a push: Dao Enlightenment Tea, Ancient Stele Rubbings, Dao Seeds, or Dao Fruit, which work on any Dao and come from secret realms, world bosses and the auction. An epiphany guarantees the next breakthrough.
         </div>
       </section>
+
+      <DaoAbilitySlots />
 
       <div className="tabs" role="tablist" aria-label="Kinds of Dao">
         {DAO_CATEGORIES.map((c) => (
@@ -211,6 +216,7 @@ function DaoCard({ id }: { id: DaoId }) {
           Every 10% comprehended pays a tenth of a level straight away, so the climb is never a flat wait.
         </div>
       </div>
+      <DaoCardAbility id={id} />
       <div className="faint text-xs detail-2">Passive insight: {dao.passiveSource}</div>
 
       {bottleneck && (

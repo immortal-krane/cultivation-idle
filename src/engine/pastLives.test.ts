@@ -5,7 +5,7 @@ import { upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION, type GameState } from './state';
 import { playerStats } from './stats';
 import { gainSkillXp } from './systems/skills';
-import { daoCatchUp, skillCatchUp } from './systems/memory';
+import { skillCatchUp } from './systems/memory';
 import { effectiveLifespan, rebirthState, wisdomOfAge } from './systems/legacy';
 import { LIFE_BURN_BY_ID } from '../data/lifespan';
 import { RIVAL_COURT_RELATION } from '../data/companions';
@@ -116,23 +116,14 @@ describe('Muscle Memory and Dao Memory', () => {
     expect(s.skills.alchemy.xp).toBeCloseTo(1_010);
   });
 
-  it('hurry a Dao back to the level a past life reached', () => {
-    const g = game();
-    const s = g.state;
-    s.legacy.remembered.daos.fire = 4;
-    s.legacy.perks.daoMemory = 5;
-    expect(daoCatchUp(s, 'fire')).toBe(11);
-    s.daos.fire.level = 4;
-    expect(daoCatchUp(s, 'fire')).toBe(1);
-  });
-
   it('start empty for a save from before they remembered', () => {
     const raw = JSON.parse(JSON.stringify(createInitialState(1, 0)));
     delete raw.legacy.remembered;
     raw.version = 85;
     const state = upgradeRaw(raw);
     expect(state.version).toBe(SAVE_VERSION);
-    expect(state.legacy.remembered).toEqual({ skills: {}, daos: {} });
+    expect(Object.values(state.legacy.remembered.daos).every((level) => !level)).toBe(true);
+    expect(Object.values(state.legacy.remembered.skills).every((xp) => !xp)).toBe(true);
   });
 });
 

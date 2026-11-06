@@ -226,3 +226,17 @@ export const UNIVERSES: Record<UniverseKey, { name: string; realm: number; epoch
 };
 
 export const EPOCH_BY_ID = Object.fromEntries([...EPOCHS, ...SECOND_EPOCHS].map((e) => [e.id, e])) as Record<string, EpochDef>;
+
+// ── The Three Thousand Daos (O_foR_LiL_olD; the owner's list, 2026-11-06) ───
+
+/** A whole world holds this many Daos: the game's own, each of them once it stands at Unity, and the small Daos. */
+export const MYRIAD_DAOS_TOTAL = 3000;
+/** How many of them are small Daos (data/smallDaos.ts). */
+export const SMALL_DAOS_TOTAL = 2918;
+/** What brings the small ones: every epoch formed, every realm past Dao Ancestor, and all the Daos at Unity between them. */
+export const MYRIAD_PER_EPOCH = 100;
+export const MYRIAD_PER_REALM = 30;
+export const MYRIAD_FROM_UNITY = 698;
+/** What they add, for every so many. +15% at the whole three thousand. */
+export const MYRIAD_BONUS_EVERY = 100;
+export const MYRIAD_BONUS_PCT = 0.5;

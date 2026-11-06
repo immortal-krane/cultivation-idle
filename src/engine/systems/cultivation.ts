@@ -1,8 +1,10 @@
 import { layersOf } from '../modifiers';
+import { ownDaoGateMet, unityDaoCount } from './dao';
+import { awakenDaos } from './memory';
 import { noteFailure } from './beyondPath';
 import { epochsToEnter } from '../../data/universe';
 import { mapLayerOf } from '../../data/map';
-import { ownDaoRequirement } from '../../data/daos';
+import { ownDaoRequirement, unityInPlaceOfOwn } from '../../data/daos';
 import { condensePrimordial, fillWell } from './beyond';
 import { feedDaos } from './dao';
 import { ITEMS } from '../../data/items';
@@ -256,8 +258,8 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
   if (own > 0) {
     const u = s.uniqueDao;
     requirements.push({
-      label: u.id ? `Your own Dao at level ${own} (yours: ${u.level})` : `Your own Dao at level ${own}: take one on the Dao page, from two Daos at Unity`,
-      met: !!u.id && u.level >= own,
+      label: `${u.id ? `Your own Dao at level ${own} (yours: ${u.level})` : `Your own Dao at level ${own}: take one on the Dao page, from two Daos at Unity`}, or ${unityInPlaceOfOwn(own)} Daos at Unity (yours: ${unityDaoCount(s)})`,
+      met: ownDaoGateMet(s, own),
     });
   }
 
@@ -393,6 +395,8 @@ function enterRealm(g: GameContext, successChance: number, steadied = 0): void {
 
   p.realm++;
   p.stage = 0;
+  const woke = awakenDaos(s);
+  if (woke > 0) g.log(`What past lives understood wakes in you: ${woke} ${woke === 1 ? 'Dao rises' : 'Daos rise'}.`, 'success');
   p.cultivation = 0;
   p.daoHeart = Math.min(100, p.daoHeart + 3);
   c.phase = 'settle';

@@ -1,4 +1,5 @@
-import { UNIVERSES, type UniverseKey } from '../../data/universe';
+import { smallDaoAt } from '../../data/smallDaos';
+import { MYRIAD_BONUS_EVERY, MYRIAD_BONUS_PCT, MYRIAD_DAOS_TOTAL, SMALL_DAOS_TOTAL, UNIVERSE_REALM, UNIVERSES, type UniverseKey } from '../../data/universe';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import {
@@ -8,6 +9,8 @@ import {
   epochDaoNames,
   epochLevels,
   epochReady,
+  myriadDaos,
+  smallDaos,
   REMAKE_COST,
   REMAKE_REALM,
   remakeBlocker,
@@ -46,9 +49,32 @@ export function UniversePage() {
           </span>
         </section>
       )}
+      <MyriadDaos />
       <Universe which="first" />
       {second && <Universe which="second" />}
     </div>
+  );
+}
+
+/** The three thousand small Daos: how many have taken their places, and the last few to come. */
+function MyriadDaos() {
+  const s = useGame().state;
+  const count = myriadDaos(s);
+  if (count <= 0) return null;
+  const pct = Math.floor(count / MYRIAD_BONUS_EVERY) * MYRIAD_BONUS_PCT;
+  const small = smallDaos(s);
+  const latest = Array.from({ length: Math.min(3, small) }, (_, i) => smallDaoAt(small - 1 - i).name);
+  return (
+    <section className="panel col mb-4" style={{ gap: 6 }}>
+      <h3 style={{ margin: 0 }}>The Three Thousand Daos</h3>
+      <Bar kind="gold" value={count} max={MYRIAD_DAOS_TOTAL} label={`${count.toLocaleString()} of ${MYRIAD_DAOS_TOTAL.toLocaleString()}`} ariaLabel="Small Daos in your universe" />
+      <span className="text-sm">
+        {small < SMALL_DAOS_TOTAL ? `Now filling: ${smallDaoAt(small).theme}. ` : ''}Lately: {latest.join(', ')}.
+      </span>
+      <span className="muted text-sm">
+        Every epoch formed, every realm past {realmTitle(UNIVERSE_REALM)} and every Dao at Unity brings more. Now +{pct}% to attack, vitality and cultivation.
+      </span>
+    </section>
   );
 }
 

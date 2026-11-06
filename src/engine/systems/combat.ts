@@ -1,4 +1,6 @@
 import { daoPress } from './beyond';
+import { abilityExtra, abilityTier, abilityValue } from './daoAbilities';
+import { BURN_SEC, BURN_STACKS, CHAOS_EFFECTS, CHAOS_SEC, DEATH_STACKS, BIG_HIT_SHARE, FLOW_GUARD_SEC, LIFE_COOLDOWN_SEC, PAINTING_SEC, ROOTED_AFTER_SEC, ROOTED_HOLD_SHARE, SABER_PAUSE_SEC, SLOW_STACKS } from '../../data/daoAbilities';
 import { beltSize } from './beyondPath';
 import { rollRealmSeal } from './secretRealm';
 import { turnDefeatAside } from './favours';
@@ -20,7 +22,7 @@ import { pathLevel } from '../modifiers';
 import { GENERATES, giftShare, MASTERY_DAMAGE, MASTERY_RESIST, OVERCOMES } from '../../data/roots';
 import type { BaseElement, DamageType, LootEntry, MonsterDef, PathId, TechniqueDef } from '../../data/types';
 import { chance, randInt, randRange } from '../rng';
-import { addStat, type CombatState, type EnemyEffects, type GameContext, type GameState, earnStones, spendStones } from '../state';
+import { addStat, type CombatState, type DaoFight, type EnemyEffects, type GameContext, type GameState, earnStones, spendStones } from '../state';
 import { critMultOf, playerStats, toxicityThreshold, type CombatStats } from '../stats';
 import { DAY_REAL_SEC } from '../../data/time';
 import { levelFromXp } from '../xp';
@@ -79,6 +81,22 @@ interface Combatant {
   /** Elements this fighter's root has mastered, and how strongly (data/roots.ts). */
   mastered?: BaseElement[];
   mastery?: number;
+  boss?: boolean;
+  // What Dao abilities change about a blow (data/daoAbilities.ts). All of them yours, none a foe's.
+  /** Share of a defender's armour this blow ignores. */
+  pierce?: number;
+  /** Share of a blow that simply misses this defender. */
+  fade?: number;
+  /** A blow's extra share when its element overcomes the defender's. */
+  overcome?: number;
+  soulDealt?: number;
+  soulTaken?: number;
+  /** Share of evasion taken from foes, and from bosses. */
+  ground?: number;
+  groundBoss?: number;
+  /** Elements a plain strike may use instead of the manual's, and what it adds. */
+  rootElements?: BaseElement[];
+  rootBonus?: number;
 }
 
 // ── Formulas ─────────────────────────────────────────────
@@ -95,6 +113,7 @@ export function monsterCombatant(m: MonsterDef, effects?: EnemyEffects): Combata
     defense: { physical: m.defense * shred, qi: m.defense * 0.8 * shred, soul: m.defense * 0.5 * shred },
     element: m.element,
     critChance: 0,
+    boss: !!m.boss,
   };
 }
 
@@ -106,7 +125,37 @@ function pressed(state: GameState, c: Combatant): Combatant {
 
 function playerCombatant(state: GameState, stats: CombatStats): Combatant {
   const root = state.player.root;
-  return { ...stats, element: MANUALS[state.player.manual]?.element ?? null, mastered: masteredElements(root), mastery: giftShare(rootCount(root)) };
+  const me: Combatant = { ...stats, element: MANUALS[state.player.manual]?.element ?? null, mastered: masteredElements(root), mastery: giftShare(rootCount(root)) };
+  const metal = abilityValue(state, 'metal');
+  if (metal) me.pierce = metal / 100;
+  const mist = abilityValue(state, 'mist');
+  if (mist) me.fade = mist / 100;
+  const crystal = abilityValue(state, 'crystal');
+  if (crystal) me.overcome = crystal / 100;
+  const soul = abilityValue(state, 'soul');
+  if (soul) {
+    me.soulDealt = soul / 100;
+    me.soulTaken = abilityExtra(state, 'soul') / 100;
+  }
+  const gravity = abilityValue(state, 'gravity');
+  if (gravity) {
+    me.ground = gravity / 100;
+    me.groundBoss = abilityExtra(state, 'gravity') / 100;
+  }
+  const primordial = abilityValue(state, 'primordial');
+  if (primordial) {
+    me.rootElements = masteredElements(root);
+    me.rootBonus = primordial / 100;
+  }
+  // Neither Side: the weakest of the three defences comes part of the way to their average.
+  const balance = abilityValue(state, 'balance');
+  if (balance) {
+    const types = Object.keys(me.defense) as DamageType[];
+    const average = types.reduce((sum, t) => sum + me.defense[t], 0) / types.length;
+    const weakest = types.reduce((low, t) => (me.defense[t] < me.defense[low] ? t : low), types[0]);
+    me.defense = { ...me.defense, [weakest]: me.defense[weakest] + (average - me.defense[weakest]) * (balance / 100) };
+  }
+  return me;
 }
 
 /**
@@ -173,8 +222,18 @@ export function blowFrom(g: GameContext, m: MonsterDef) {
 
 function roll(g: GameContext, a: Combatant, d: Combatant, mult: number, type: DamageType, cannotMiss = false, element = a.element) {
   const rng = g.state.rng;
-  if (!cannotMiss && !chance(rng, hitChance(a.accuracy, d.evasion))) return { hit: false, amount: 0, crit: false };
+  // Half-There misses even what cannot miss.
+  if (d.fade && chance(rng, d.fade)) return { hit: false, amount: 0, crit: false };
+  const ground = d.boss ? (a.groundBoss ?? 0) : (a.ground ?? 0);
+  if (!cannotMiss && !chance(rng, hitChance(a.accuracy, d.evasion * (1 - ground)))) return { hit: false, amount: 0, crit: false };
   const crit = chance(rng, a.critChance / 100);
+  // Before Told Apart: a plain strike takes whichever of your root's elements bites deepest.
+  if (a.rootElements && element === a.element) {
+    for (const e of a.rootElements) if (elementMultiplier(e, d.element) > elementMultiplier(element, d.element)) element = e;
+    mult *= 1 + (a.rootBonus ?? 0);
+  }
+  if (a.overcome && elementMultiplier(element, d.element) > 1) mult *= 1 + a.overcome;
+  if (type === 'soul') mult *= (1 + (a.soulDealt ?? 0)) * (1 - (d.soulTaken ?? 0));
   const amount =
     randRange(rng, 0.7, 1) *
     a.attack *
@@ -185,7 +244,7 @@ function roll(g: GameContext, a: Combatant, d: Combatant, mult: number, type: Da
     elementMultiplier(element, d.element) *
     masteryMultiplier(a, d, element) *
     realmSuppression(a.realm, d.realm) *
-    (1 - damageReduction(d.defense[type], d.realm));
+    (1 - damageReduction(d.defense[type] * (1 - (a.pierce ?? 0)), d.realm));
   return { hit: true, amount: Math.max(1, Math.round(amount)), crit };
 }
 
@@ -320,6 +379,20 @@ export function resourceValue(state: GameState): number {
   return PATHS[state.player.activePath].resource === 'venom' ? c.effects.venom : c.resource;
 }
 
+/** How many stacks an ability's count can hold, with More, Always. */
+function stackLimit(state: GameState, base: number): number {
+  return base + abilityValue(state, 'infinity');
+}
+
+function venomLimit(state: GameState): number {
+  return stackLimit(state, PATHS.poison.resourceMax);
+}
+
+function fightOf(c: CombatState): DaoFight {
+  c.dao ??= { first: true, bigHit: false, slow: 0, guardSec: 0, rootedSec: 0, rootedLost: false, kills: 0, saberSec: 0, strikes: 0 };
+  return c.dao;
+}
+
 function newEffects(): EnemyEffects {
   return { venom: 0, suppressPct: 0, suppressSec: 0, shredPct: 0, shredSec: 0, dots: [] };
 }
@@ -351,7 +424,7 @@ function gainResource(g: GameContext, base: number): void {
   const path = PATHS[g.state.player.activePath];
   const mods = g.mods();
   if (path.resource === 'venom') {
-    c.effects.venom = Math.min(path.resourceMax, c.effects.venom + base);
+    c.effects.venom = Math.min(venomLimit(g.state), c.effects.venom + base);
     return;
   }
   const pct = path.resource === 'swordIntent' ? mods.swordIntentGainPct : path.resource === 'bloodQi' ? mods.bloodQiGainPct : 0;
@@ -377,9 +450,10 @@ function techniqueReady(g: GameContext, t: TechniqueDef, stats: CombatStats): bo
   const c = s.combat!;
   const path = PATHS[t.path];
   const costMult = masteryCostMult(masteryTier(s, t.id));
+  const qiCost = t.qiCost * costMult * (1 - abilityValue(s, 'yang') / 100);
   const value = resourceValue(s);
   if ((c.cooldowns[t.id] ?? 0) > 0) return false;
-  if (s.player.qi < t.qiCost * costMult) return false;
+  if (s.player.qi < qiCost) return false;
   if (typeof t.resourceCost === 'number' && value < t.resourceCost * costMult) return false;
   if (t.resourceCost === 'all' && value < path.resourceMax / 2) return false;
   if (t.flagCost && itemCount(s, t.flagCost.itemId) < t.flagCost.qty) return false;
@@ -400,7 +474,7 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
   const eff = masteryEffectMult(tier);
   const costMult = masteryCostMult(tier);
 
-  p.qi -= t.qiCost * costMult;
+  p.qi -= t.qiCost * costMult * (1 - abilityValue(s, 'yang') / 100);
   c.cooldowns[t.id] = t.cooldownSec * masteryCooldownMult(tier);
   s.techniqueMastery[t.id] = (s.techniqueMastery[t.id] ?? 0) + 1;
   const newTier = masteryTier(s, t.id);
@@ -462,6 +536,7 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
       const r = roll(g, me, target, mult, t.damageType ?? path.damageType, t.cannotMiss, t.element ?? me.element);
       if (r.hit) {
         applyPlayerHit(g, r.amount, stats);
+        afterBlow(g, r.amount, r.crit, stats);
         landed = true;
         g.blow?.({ kind: 'strike', by: 'you', amount: r.amount, crit: r.crit, technique: t.name, element: t.element ?? me.element });
       } else {
@@ -480,7 +555,7 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
       e.shredPct = Math.min(75, Math.max(e.shredSec > 0 ? e.shredPct : 0, t.shred.pct * eff));
       e.shredSec = Math.max(e.shredSec, t.shred.sec);
     }
-    if (t.venomStacks) e.venom = Math.min(PATHS.poison.resourceMax, e.venom + Math.round(t.venomStacks * eff));
+    if (t.venomStacks) e.venom = Math.min(venomLimit(s), e.venom + Math.round(t.venomStacks * eff));
     if (t.dot) e.dots.push({ mult: t.dot.mult * eff * bossMult, remainingSec: t.dot.sec });
   }
   if (t.resourceGain) gainResource(g, t.resourceGain);
@@ -542,7 +617,8 @@ function useTalismans(g: GameContext, stats: CombatStats, m: MonsterDef): void {
 
 function spawn(g: GameContext, monsterId: string): void {
   const c = g.state.combat!;
-  const keep = { cooldowns: c.cooldowns, resource: c.resource, chain: c.chain, lastElement: c.lastElement, dungeonElapsed: c.dungeonElapsed };
+  const dao = c.dao ? { ...c.dao, first: true, bigHit: false, slow: 0 } : undefined;
+  const keep = { cooldowns: c.cooldowns, resource: c.resource, chain: c.chain, lastElement: c.lastElement, dungeonElapsed: c.dungeonElapsed, dao };
   Object.assign(c, newCombatState(monsterId), keep);
 }
 
@@ -657,6 +733,13 @@ export function killSpoils(g: GameContext, m: MonsterDef): void {
 function onKill(g: GameContext, m: MonsterDef): void {
   const s = g.state;
   g.blow?.({ kind: 'kill', monsterId: m.id });
+  if (abilityValue(s, 'death')) {
+    const f = fightOf(s.combat!);
+    f.kills = Math.min(stackLimit(s, DEATH_STACKS), f.kills + 1);
+  }
+  // The Mountain Moves: the strongest you have killed is the one you can paint.
+  const painted = s.daoPowers.painted ? MONSTERS[s.daoPowers.painted] : null;
+  if (abilityValue(s, 'painting') && (!painted || m.attack >= painted.attack)) s.daoPowers.painted = m.id;
   killExperience(g, m);
   gainSupremeMastery(g, !!m.boss);
 
@@ -735,8 +818,12 @@ function onDefeat(g: GameContext, m: MonsterDef): void {
 function tickAllies(g: GameContext, dt: number, stats: CombatStats, m: MonsterDef): void {
   const c = g.state.combat!;
   const allies = combatAllies(g.state, stats.attack);
+  // The Mountain Moves: a painted beast strikes with them while the paint holds.
+  const paint = g.state.daoPowers.paintSec > 0 ? abilityValue(g.state, 'painting') : 0;
+  if (paint) allies.push({ power: paint / 100 } as (typeof allies)[number]);
   if (!allies.length) return;
-  c.allyTimer = (c.allyTimer ?? COMPANION_STRIKE_SEC) - dt;
+  // A Note Held True: they strike faster.
+  c.allyTimer = (c.allyTimer ?? COMPANION_STRIKE_SEC) - dt * (1 + abilityValue(g.state, 'music') / 100);
   while (c.allyTimer <= 0 && c.enemyHp > 0) {
     c.allyTimer += COMPANION_STRIKE_SEC;
     const dr = damageReduction(monsterCombatant(m, c.effects).defense.physical, m.realm);
@@ -767,6 +854,7 @@ export function tickCombat(g: GameContext, dt: number): void {
   p.hp = Math.min(stats.maxHp, p.hp + (stats.maxHp * (regenPct / 100) + stats.hpRegen) * dt);
   for (const id of Object.keys(c.cooldowns)) c.cooldowns[id] = Math.max(0, c.cooldowns[id] - dt);
   if (path.resourceRegenPerSec) c.resource = Math.min(path.resourceMax, c.resource + path.resourceRegenPerSec * dt);
+  tickDaoAbilities(g, dt, stats);
 
   const heal = s.autoHeal;
   if (heal.itemId && p.hp < (stats.maxHp * heal.thresholdPct) / 100 && itemCount(s, heal.itemId) > 0 && !autoHealHolds(g, p.hp / stats.maxHp)) {
@@ -791,11 +879,13 @@ export function tickCombat(g: GameContext, dt: number): void {
   // The Dao Domain unfolds when a foe stands before you and it has gathered (systems/domain.ts).
   if (maybeUnfoldDomain(g)) stats = playerStats(s, g.mods());
   if (supremeOnFoe(g)) stats = playerStats(s, g.mods());
+  if (chaosTurns(g)) stats = playerStats(s, g.mods());
   const me = playerCombatant(s, stats);
 
   // Formation Combat: ambush each new foe the moment it appears.
   if (!c.ambushed) {
     c.ambushed = true;
+    daoOnFoe(g, path.resource, path.resourceMax);
     if (p.activePath === 'formation') {
       const dr = damageReduction(monsterCombatant(m).defense.physical, m.realm);
       dealDirect(g, stats.attack * AMBUSH_MULT * (1 + skillLevel(s, 'formations') / 50) * (1 - dr));
@@ -806,9 +896,12 @@ export function tickCombat(g: GameContext, dt: number): void {
   c.playerAttackTimer -= dt;
   while (c.playerAttackTimer <= 0 && c.enemyHp > 0) {
     c.playerAttackTimer += stats.attackIntervalSec;
-    const r = roll(g, me, monsterCombatant(m, c.effects), 1, path.damageType);
+    const blow = plainStrike(g, me);
+    const r = roll(g, blow.me, monsterCombatant(m, c.effects), blow.mult, path.damageType);
     if (r.hit) {
       applyPlayerHit(g, r.amount, stats);
+      afterBlow(g, r.amount, r.crit, stats);
+      afterPlainStrike(g);
       gainResource(g, path.basicGain ?? 0);
       g.blow?.({ kind: 'strike', by: 'you', amount: r.amount, crit: r.crit, element: me.element });
     } else {
@@ -860,11 +953,21 @@ export function tickCombat(g: GameContext, dt: number): void {
     c.enemyAttackTimer -= dt;
     while (c.enemyAttackTimer <= 0) {
       c.enemyAttackTimer += m.attackIntervalSec;
+      if (c.dao) c.dao.slow = 0;
+      // Be Believed: the image takes it.
+      const image = abilityValue(s, 'illusion');
+      if (image && (s.daoPowers.cooldowns.illusion ?? 0) <= 0) {
+        s.daoPowers.cooldowns.illusion = image;
+        g.blow?.({ kind: 'miss', by: 'foe' });
+        continue;
+      }
       const defender = playerCombatant(s, playerStats(s, g.mods()));
       const r = roll(g, pressed(s, monsterCombatant(m, c.effects)), defender, 1, m.damageType);
       if (r.hit) {
+        r.amount = Math.max(1, Math.round(struckFor(g, r.amount, stats)));
         p.hp -= r.amount;
         addStat(s, 'damageTaken', r.amount);
+        answerBlow(g, r.amount, stats, me, m, path.damageType);
         if (path.resource === 'bloodQi') gainResource(g, 8);
         g.blow?.({ kind: 'struck', amount: r.amount, crit: r.crit });
       } else {
@@ -876,6 +979,7 @@ export function tickCombat(g: GameContext, dt: number): void {
         // A Golden Immortal's body turns one killing blow a day (systems/immortal.ts).
         if (goldenBodyHolds(g, playerStats(s, g.mods()).maxHp, Date.now())) return;
         if (turnDefeatAside(g)) return;
+        if (doorHeldOpen(g)) return;
         if (!tryEscape(g)) onDefeat(g, m);
         return;
       }
@@ -945,6 +1049,176 @@ function supremeRebirthSaves(g: GameContext): boolean {
   s.player.hp = playerStats(s, g.mods()).maxHp * (r.healPct / 100);
   addStat(s, 'rebirths');
   g.log('A blow that should have ended you is turned aside, and the body rebuilds itself.', 'warning');
+  return true;
+}
+
+// ── Dao abilities in a fight (data/daoAbilities.ts) ──────────────────
+
+/** What runs by the second, whoever is striking. */
+function tickDaoAbilities(g: GameContext, dt: number, stats: CombatStats): void {
+  const s = g.state;
+  const p = s.player;
+  const cooldowns = s.daoPowers.cooldowns;
+  for (const id of Object.keys(cooldowns)) cooldowns[id] = Math.max(0, cooldowns[id] - dt);
+  if (s.daoPowers.paintSec > 0) s.daoPowers.paintSec = Math.max(0, s.daoPowers.paintSec - dt);
+  const f = s.combat!.dao;
+  if (f) {
+    f.guardSec = Math.max(0, f.guardSec - dt);
+    f.saberSec = Math.max(0, f.saberSec - dt);
+    if (p.hp < stats.maxHp * ROOTED_HOLD_SHARE) {
+      f.rootedSec = 0;
+    } else {
+      f.rootedSec += dt;
+    }
+  }
+  // The River Inside.
+  const blood = abilityValue(s, 'blood');
+  if (blood && stats.lifesteal > 0) p.hp = Math.min(stats.maxHp, p.hp + stats.maxHp * (stats.lifesteal / 100) * (blood / 100) * dt);
+  // Each the Other's Root: whichever is lower. It wants both its parents at Dao Seed.
+  const taiji = abilityValue(s, 'taiji');
+  if (taiji && abilityTier(s, 'yin') !== null && abilityTier(s, 'yang') !== null) {
+    if (p.hp / stats.maxHp < p.qi / Math.max(1, stats.maxQi)) p.hp = Math.min(stats.maxHp, p.hp + stats.maxHp * (taiji / 100) * dt);
+    else p.qi = Math.min(stats.maxQi, p.qi + stats.maxQi * (taiji / 100) * dt);
+  }
+}
+
+/** A foe has just appeared. */
+function daoOnFoe(g: GameContext, resource: string | undefined, resourceMax: number): void {
+  const s = g.state;
+  const c = s.combat!;
+  const sword = abilityValue(s, 'sword');
+  if (sword && resource === 'swordIntent') c.resource = Math.max(c.resource, resourceMax * (sword / 100));
+  // The Mountain Moves: once a day.
+  const day = Math.floor(s.time.worldSec / DAY_REAL_SEC);
+  const painted = s.daoPowers.painted;
+  if (abilityValue(s, 'painting') && painted && s.daoPowers.paintDay !== day) {
+    s.daoPowers.paintDay = day;
+    s.daoPowers.paintSec = PAINTING_SEC;
+    g.log(`A painted ${MONSTERS[painted].name} steps down from the scroll to fight beside you.`, 'success');
+  }
+}
+
+/** Before the Places: one of six, and another when it fades. True when your stats have changed. */
+function chaosTurns(g: GameContext): boolean {
+  const s = g.state;
+  const c = s.combat!;
+  const chaos = abilityValue(s, 'chaos');
+  if (!chaos || (c.cooldowns.daoChaos ?? 0) > 0) return false;
+  c.cooldowns.daoChaos = CHAOS_SEC;
+  const effect = CHAOS_EFFECTS[randInt(s.rng, 0, CHAOS_EFFECTS.length - 1)];
+  s.buffs = s.buffs.filter((b) => b.id !== 'daoChaos');
+  s.buffs.push({ id: 'daoChaos', name: effect.name, kind: 'technique', modifiers: [{ key: effect.modifier.key, value: (effect.modifier.value * chaos) / 100 }], remainingSec: CHAOS_SEC });
+  g.invalidate();
+  return true;
+}
+
+/** What a plain strike carries: the first strike at a foe, a held-back one, and every kill so far. */
+function plainStrike(g: GameContext, me: Combatant): { me: Combatant; mult: number } {
+  const s = g.state;
+  const darkness = abilityValue(s, 'darkness');
+  const bow = abilityValue(s, 'bow');
+  const saber = abilityValue(s, 'saber');
+  const spear = abilityValue(s, 'spear');
+  const death = abilityValue(s, 'death');
+  if (!darkness && !bow && !saber && !spear && !death) return { me, mult: 1 };
+  const f = fightOf(s.combat!);
+  let blow = me;
+  let mult = 1 + (f.kills * death) / 100;
+  if (f.first) {
+    f.first = false;
+    if (darkness) mult *= 1 + darkness / 100;
+    if (bow) blow = { ...blow, critChance: blow.critChance + bow, critMult: critMultOf(blow) * (1 + abilityExtra(s, 'bow') / 100) };
+  }
+  if (saber && f.saberSec <= 0) {
+    f.saberSec = SABER_PAUSE_SEC;
+    mult *= 1 + saber / 100;
+  }
+  if (spear && ++f.strikes % spear === 0) blow = { ...blow, pierce: 1 };
+  return { me: blow, mult };
+}
+
+/** Any blow of yours that landed, a technique's too. */
+function afterBlow(g: GameContext, amount: number, crit: boolean, stats: CombatStats): void {
+  const s = g.state;
+  const c = s.combat!;
+  const fire = abilityValue(s, 'fire');
+  if (fire && c.effects.dots.filter((d) => d.burn).length < stackLimit(s, BURN_STACKS)) {
+    c.effects.dots.push({ mult: fire / 100 / BURN_SEC, remainingSec: BURN_SEC, burn: true });
+  }
+  const lightning = abilityValue(s, 'lightning');
+  if (lightning && crit) dealDirect(g, amount * (lightning / 100));
+  const palm = abilityValue(s, 'palm');
+  if (palm) dealDirect(g, stats.attack * (palm / 100));
+}
+
+/** A plain strike that landed: the enemy slows, and takes venom. */
+function afterPlainStrike(g: GameContext): void {
+  const s = g.state;
+  const c = s.combat!;
+  const ice = abilityValue(s, 'ice');
+  if (ice) {
+    const f = fightOf(c);
+    if (f.slow < stackLimit(s, SLOW_STACKS)) {
+      f.slow++;
+      c.enemyAttackTimer += MONSTERS[c.monsterId].attackIntervalSec * (ice / 100);
+    }
+  }
+  const poison = abilityValue(s, 'poison');
+  if (poison) {
+    const limit = stackLimit(s, poison);
+    if (c.effects.venom < limit) c.effects.venom++;
+  }
+}
+
+/** How much of a blow reaches you, after what your abilities take from it. */
+function struckFor(g: GameContext, amount: number, stats: CombatStats): number {
+  const s = g.state;
+  const c = s.combat!;
+  let taken = amount;
+  const water = abilityValue(s, 'water');
+  const earth = abilityValue(s, 'earth');
+  const shield = abilityValue(s, 'shield');
+  if (water || earth) {
+    const f = fightOf(c);
+    if (water) {
+      if (!f.bigHit && taken >= stats.maxHp * BIG_HIT_SHARE) {
+        f.bigHit = true;
+        f.guardSec = FLOW_GUARD_SEC;
+        taken *= 1 - water / 100;
+      } else if (f.guardSec > 0) {
+        taken *= 1 - abilityExtra(s, 'water') / 100;
+      }
+    }
+    if (earth && f.rootedSec >= ROOTED_AFTER_SEC) taken *= 1 - earth / 100;
+  }
+  if (shield && combatAllies(s, stats.attack).length > 0) taken *= 1 - shield / 100;
+  return taken;
+}
+
+/** You have been struck: Karma returns a share, and a Firm Stand may strike back. */
+function answerBlow(g: GameContext, amount: number, stats: CombatStats, me: Combatant, m: MonsterDef, type: DamageType): void {
+  const s = g.state;
+  const c = s.combat!;
+  const karma = abilityValue(s, 'karma');
+  if (karma) dealDirect(g, amount * (karma / 100));
+  const staff = abilityValue(s, 'staff');
+  if (staff && c.enemyHp > 0 && chance(s.rng, staff / 100)) {
+    const r = roll(g, me, monsterCombatant(m, c.effects), 1, type);
+    if (r.hit) {
+      applyPlayerHit(g, r.amount, stats);
+      g.blow?.({ kind: 'strike', by: 'you', amount: r.amount, crit: r.crit, element: me.element });
+    }
+  }
+}
+
+/** The Door Held Open: a fatal blow turned, once per so long of fighting. */
+function doorHeldOpen(g: GameContext): boolean {
+  const s = g.state;
+  const life = abilityValue(s, 'life');
+  if (!life || (s.daoPowers.cooldowns.life ?? 0) > 0) return false;
+  s.daoPowers.cooldowns.life = LIFE_COOLDOWN_SEC;
+  s.player.hp = playerStats(s, g.mods()).maxHp * (life / 100);
+  g.log('The door holds open a moment longer. You are still here.', 'warning');
   return true;
 }
 

@@ -1,8 +1,8 @@
-import { DAOS } from '../../data/daos';
+import { ALL_DAO_ORDER, DAOS, MASTERY_KEYS, MAX_DAO_LEVEL } from '../../data/daos';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import type { Modifier } from '../../data/types';
-import { UNIVERSES, type EpochDef, type UniverseKey } from '../../data/universe';
+import { MYRIAD_BONUS_EVERY, MYRIAD_BONUS_PCT, MYRIAD_FROM_UNITY, MYRIAD_PER_EPOCH, MYRIAD_PER_REALM, SMALL_DAOS_TOTAL, UNIVERSE_REALM, UNIVERSES, type EpochDef, type UniverseKey } from '../../data/universe';
 import { addStat, type GameContext, type GameState } from '../state';
 import { itemCount, removeItem } from './inventory';
 import { localDateKey } from './time';
@@ -156,11 +156,37 @@ export function remakeShape(ctx: GameContext, which: UniverseKey, index: number,
 
 /** What your universes give you, in this life and every other. */
 export function universeSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
-  return (Object.keys(UNIVERSES) as UniverseKey[]).flatMap((which) => {
+  const myriad = myriadDaos(state);
+  const pct = Math.floor(myriad / MYRIAD_BONUS_EVERY) * MYRIAD_BONUS_PCT;
+  const small = pct > 0 ? [{ source: `The small Daos of your universe (${myriad.toLocaleString()})`, modifiers: MASTERY_KEYS.map((key) => ({ key, value: pct })) }] : [];
+  return [...small, ...(Object.keys(UNIVERSES) as UniverseKey[]).flatMap((which) => {
     const shapes = chosenShapes(state, which);
     if (!shapes.length) return [];
     return [{ source: `${UNIVERSES[which].name} (${shapes.length} of ${UNIVERSES[which].epochs.length} epochs)`, modifiers: shapes.flatMap((x) => x.shape.modifiers) }];
-  });
+  })];
+}
+
+/** The Daos you hold at Unity, in this life or a past one. */
+function unityDaos(state: GameState): number {
+  return ALL_DAO_ORDER.filter((id) => (state.legacy.remembered?.daos[id] ?? 0) >= MAX_DAO_LEVEL || state.daos[id]?.level >= MAX_DAO_LEVEL).length;
+}
+
+/**
+ * How many small Daos have taken their places in your universe. None until the first epoch has formed:
+ * before that there is no world for them to be in. Worked out, not kept, so it can only ever match what you
+ * have done.
+ */
+export function smallDaos(state: GameState): number {
+  const formed = state.legacy.universe.epoch + state.legacy.universe2.epoch;
+  if (formed <= 0) return 0;
+  const realms = Math.max(0, Math.max(state.legacy.highestRealm, state.player.realm) - UNIVERSE_REALM);
+  return Math.min(SMALL_DAOS_TOTAL, formed * MYRIAD_PER_EPOCH + realms * MYRIAD_PER_REALM + Math.floor((unityDaos(state) * MYRIAD_FROM_UNITY) / ALL_DAO_ORDER.length));
+}
+
+/** The Three Thousand so far: the small Daos, and your own Daos at Unity among them. */
+export function myriadDaos(state: GameState): number {
+  const small = smallDaos(state);
+  return small > 0 ? small + unityDaos(state) : 0;
 }
 
 /** The Daos an epoch asks for, by name, for the page. */

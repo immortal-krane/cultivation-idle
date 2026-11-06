@@ -329,6 +329,9 @@ function conclude(g: GameContext, targetRealm: number, st: Setup, bolts: BoltRes
   const target = REALMS[targetRealm];
   const sim = { bolts, survived };
   const survivedBolts = sim.survived ? sim.bolts.length : sim.bolts.length - 1;
+  // Taken In (data/daoAbilities.ts): the Dao of Tribulation holds on to this storm until the next.
+  s.daoPowers.stormBolts = Math.max(0, survivedBolts);
+  g.invalidate();
   if (survivedBolts > 0) {
     p.lightningRefinement += survivedBolts;
     gainInsight(g, 'lightning', 40 * survivedBolts * targetRealm);

@@ -203,7 +203,7 @@ export const SECRET_REALMS: SecretRealmDef[] = [
     inheritance: [w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('manual_azure_dragon', 1, 1, 1), w('manual_kiln_fire', 1, 1, 2), w('manual_evergreen_pine', 1, 1, 2)],
   },
   {
-    id: 'theBreachBetweenWorlds', name: 'The Breach Between Worlds', icon: '🌌',
+    id: 'theBreachBetweenWorlds', name: 'Breach Between Worlds', icon: '🌌',
     description: 'A tear where two universes rubbed through. Each floor is a little further from either of them, and what lives there has stopped expecting callers.',
     minRealm: 36, maxRealm: 38, periodHours: 12, openMinutes: 150, offsetHours: 5, floors: 38,
     monsters: ['seamCrawler', 'starlessPike', 'hollowTide', 'roadlessWanderer', 'undertowOfBeing', 'paleAbyssal', 'pactBroker', 'slippedChain', 'unruledFlame', 'uncountedCat'],
@@ -214,7 +214,7 @@ export const SECRET_REALMS: SecretRealmDef[] = [
     inheritance: [w('manual_primordial_chaos', 1, 1, 1), w('manual_five_elements', 1, 1, 1), w('manual_azure_dragon', 1, 1, 1), w('manual_kiln_fire', 1, 1, 2), w('manual_evergreen_pine', 1, 1, 2)],
   },
   {
-    id: 'theUnburnedDrafts', name: 'The Unburned Drafts', icon: '📚',
+    id: 'theUnburnedDrafts', name: 'Unburned Drafts', icon: '📚',
     description: 'A library of every world that was tried and put aside. Each floor is an older one, and in the oldest the ink is still wet.',
     minRealm: 39, maxRealm: 41, periodHours: 12, openMinutes: 150, offsetHours: 9, floors: 40,
     monsters: ['trialPiece', 'discardedSun', 'mouldOfABeast', 'struckOutHero', 'crossedOutEnding', 'spreadingBlot', 'unlivedDay', 'handlessScribe', 'seatedSage', 'lastCandle'],

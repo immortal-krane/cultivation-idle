@@ -1,4 +1,5 @@
 import { TECHNIQUE_LIST, TECHNIQUE_SLOTS } from '../data/combat';
+import { awakenDaos, rememberLife } from './systems/memory';
 import { COMPANION_BY_ID, RIVAL_COURT_RELATION } from '../data/companions';
 import { TRAITS } from '../data/sectLife';
 import { ROUTES } from '../data/cycles';
@@ -197,6 +198,16 @@ const migrations: Record<number, Migration> = {
       raw.crafting.wok ??= null;
       raw.crafting.knife ??= null;
     }
+    return raw;
+  },
+  96: (raw) => {
+    // Dao comprehension is kept from life to life now, and past lives' count: what they reached wakes
+    // as far as this realm can hold.
+    if (!raw.legacy || !raw.daos) return raw;
+    raw.legacy.daoBuild ??= { combat: [], utility: [] };
+    raw.daoPowers ??= { cooldowns: {}, stormBolts: 0, painted: null, paintDay: -1, paintSec: 0 };
+    raw.legacy.remembered = rememberLife(raw as GameState);
+    awakenDaos(raw as GameState);
     return raw;
   },
   95: (raw) => {

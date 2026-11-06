@@ -9,12 +9,15 @@
 // arrives, which is where a new player decides whether to keep going.
 import { writeFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { realmStageName } from '../src/data/realms';
+import { ALL_DAO_ORDER, CONTEMPLATION_BASE_PER_SEC, DAO_LEVEL_NAMES, daoInsightBar, MAX_DAO_LEVEL } from '../src/data/daos';
+import { REALMS, realmStageName, realmTitle } from '../src/data/realms';
 import { SKILL_ACTIONS } from '../src/data/skills';
 import { UNLOCKS } from '../src/data/unlocks';
+import { newSimGame, SIM_ROOT, simulateProgression, type ProgressionResult } from '../src/engine/balance/sim';
 import { Game } from '../src/engine/game';
 import { createInitialState } from '../src/engine/state';
 import { isAtBottleneck, nextRealmAvailable } from '../src/engine/systems/cultivation';
+import { endLife } from '../src/engine/systems/legacy';
 import { isUnlocked } from '../src/engine/systems/tutorial';
 
 const RUN = import.meta.env.MODE === 'pacing';
@@ -147,6 +150,102 @@ describe.skipIf(!RUN)('pacing report', () => {
     writeFileSync('docs/PACING_REPORT.md', md.join('\n') + '\n');
     expect(Object.keys(runs[0].opened).length).toBeGreaterThan(3);
   }, 900_000);
+});
+
+// ── A second life ────────────────────────────────────────
+//
+// Dao levels are kept from life to life (systems/memory.ts). How much faster does that make a second
+// life? The balance bot plays a first life, reincarnates, and plays a second under each rule, with no
+// perks bought, so the only difference is what happens to the Daos. It takes the Dao gates as the
+// bot always has, and stops short of the immortal realms, which ask for a fused Dao it does not take.
+
+const SECOND_SEEDS = Number(process.env.SECOND_LIFE_SEEDS ?? 20);
+const FIRST_HOURS = Number(process.env.SECOND_LIFE_FIRST_HOURS ?? 60);
+const SECOND_HOURS = Number(process.env.SECOND_LIFE_HOURS ?? 200);
+
+type LifeRule = 'first' | 'restart' | 'memory' | 'kept' | 'veteran';
+const RULES: { id: LifeRule; name: string }[] = [
+  { id: 'first', name: 'First life' },
+  { id: 'restart', name: 'Daos start again' },
+  { id: 'memory', name: 'Daos start again, full Dao Memory (old rule)' },
+  { id: 'kept', name: 'Daos kept (new rule)' },
+  { id: 'veteran', name: 'Daos kept, 40 at Unity' },
+];
+
+function secondLife(seed: number, rule: LifeRule): ProgressionResult {
+  const game = newSimGame(seed);
+  if (rule === 'first') return simulateProgression({ seed, hours: SECOND_HOURS, policy: 'meditation', game });
+  simulateProgression({ seed, hours: FIRST_HOURS, policy: 'meditation', game });
+  const s = game.state;
+  if (rule === 'restart' || rule === 'memory') {
+    for (const d of Object.values(s.daos)) Object.assign(d, { level: 0, percent: 0, banked: 0 });
+    s.legacy.remembered = { skills: {}, daos: {}, daoProgress: {} };
+  }
+  if (rule === 'veteran') for (const id of ALL_DAO_ORDER.slice(0, 40)) s.daos[id].level = MAX_DAO_LEVEL;
+  endLife(game, 'voluntary');
+  game.reincarnate();
+  const n = game.state;
+  n.created = false;
+  game.createCharacter({ name: 'Simulated Disciple', root: SIM_ROOT, physique: null, luck: 50, manual: 'azureWoodScripture', path: 'jian' });
+  game.save = () => {};
+  // The old Dao Memory at its full five ranks: ×11 insight up to where a past life stopped. Here on
+  // every Dao all the way, so this is the old rule at its most generous.
+  if (rule === 'memory') {
+    game.state.buffs.push({ id: 'oldDaoMemory', name: 'Old Dao Memory', kind: 'state', modifiers: [{ key: 'insightPct', value: 1000 }], remainingSec: 1e12 });
+    game.invalidate();
+  }
+  return simulateProgression({ seed, hours: SECOND_HOURS, policy: 'meditation', game });
+}
+
+describe.skipIf(!RUN)('second life report', () => {
+  it('writes docs/SECOND_LIFE_REPORT.md', () => {
+    const seeds = Array.from({ length: SECOND_SEEDS }, (_, i) => i + 1);
+    const results = RULES.map((r) => ({ ...r, runs: seeds.map((seed) => secondLife(seed, r.id)) }));
+    const medianOf = (xs: (number | null)[]) => {
+      const done = xs.filter((x): x is number => x !== null).sort((a, b) => a - b);
+      // Half the runs or more have to get there for there to be a median at all.
+      return done.length * 2 > xs.length ? done[Math.floor(done.length / 2)] : null;
+    };
+    const fmt = (h: number | null) => (h === null ? 'not in time' : h < 1 ? `${Math.round(h * 60)} min` : `${h.toFixed(1)} h`);
+    const realms = REALMS.filter((r) => r.index > 0 && results.some((x) => medianOf(x.runs.map((run) => run.realmHours[r.index])) !== null));
+
+    const md = [
+      '# Second Life Report',
+      '',
+      '> **Generated file.** Produced by `npm run pacing`. Do not edit by hand.',
+      '',
+      `${SECOND_SEEDS} seeds.`,
+      '',
+      `The balance bot plays ${FIRST_HOURS} hours of a first life, reincarnates, and plays up to ${SECOND_HOURS} hours of a second,`,
+      'with no perks bought. The bot only meditates and takes no pills, so read the rules against each other, not the hours as a player\'s.',
+      '',
+      '## Median time to reach each realm, second life',
+      '',
+      `| Realm | ${RULES.map((r) => r.name).join(' | ')} |`,
+      `|---|${RULES.map(() => '---').join('|')}|`,
+      ...realms.map((r) => `| ${realmTitle(r.index)} | ${results.map((x) => fmt(medianOf(x.runs.map((run) => run.realmHours[r.index])))).join(' | ')} |`),
+      '',
+      '## The Dao study that keeping saves',
+      '',
+      'This bot only studies a Dao when a realm demands it, so the table above leaves out what a player who',
+      'studies gets back. Hours of contemplation at the base rate to climb one Elemental Dao from nothing:',
+      '',
+      '| To reach | Hours | With the old full Dao Memory (×11) |',
+      '|---|---|---|',
+      ...[5, 6, 7, 8, 9].map((level) => {
+        let insight = 0;
+        for (let l = 0; l < level; l++) insight += daoInsightBar('fire', l);
+        const hours = insight / CONTEMPLATION_BASE_PER_SEC / 3600;
+        return `| ${DAO_LEVEL_NAMES[level]} | ${hours.toFixed(1)} h | ${(hours / 11).toFixed(1)} h |`;
+      }),
+      '',
+      '## Where each second life ended',
+      '',
+      ...results.flatMap((x) => [`- **${x.name}:** ${x.runs.map((run) => run.finalLabel).join('; ')}`]),
+    ];
+    writeFileSync('docs/SECOND_LIFE_REPORT.md', md.join('\n') + '\n');
+    expect(realms.length).toBeGreaterThan(0);
+  }, 3_600_000);
 });
 
 /**

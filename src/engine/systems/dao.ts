@@ -29,9 +29,11 @@ import {
   UNIQUE_INSIGHT_MULT,
   UNIQUE_LEVEL_NAMES,
   UNIQUE_LEVEL_REALM_REQ,
+  unityInPlaceOfOwn,
   type DaoId,
   type UniqueDaoDef,
 } from '../../data/daos';
+import { daoStillWaking, daoWakeRealm } from './memory';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import type { BaseElement, Modifier } from '../../data/types';
@@ -39,7 +41,6 @@ import { chance, nextFloat, weightedPick } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
 import { itemCount, removeItem } from './inventory';
 import { effectiveLuck } from './luck';
-import { daoCatchUp } from './memory';
 
 export function daoLevel(state: GameState, id: DaoId): number {
   return state.daos[id]?.level ?? 0;
@@ -98,7 +99,9 @@ export function feedDaos(g: GameContext, ids: readonly DaoId[], amount: number):
 /** Level plus completed tenths, so progress inside a level is worth something immediately. */
 export function daoPower(state: GameState, id: DaoId): number {
   const d = state.daos[id];
-  return d ? daoEffectiveLevel(d.level, d.percent) : 0;
+  if (!d) return 0;
+  // A Dao still waking stands full, so that insight goes elsewhere. It pays only what has woken.
+  return daoStillWaking(state, id) ? d.level : daoEffectiveLevel(d.level, d.percent);
 }
 
 export function daoModifierSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
@@ -117,10 +120,23 @@ export function daoModifierSources(state: GameState): { source: string; modifier
   return out;
 }
 
+/** How many Daos stand at Unity, your own not among them. */
+export function unityDaoCount(state: GameState): number {
+  return ALL_DAO_ORDER.filter((id) => daoLevel(state, id) >= MAX_DAO_LEVEL).length;
+}
+
+/** Whether a realm's ask for your own Dao at this level is met: by that Dao, or by enough at Unity. */
+export function ownDaoGateMet(state: GameState, level: number): boolean {
+  const u = state.uniqueDao;
+  return (!!u.id && u.level >= level) || unityDaoCount(state) >= unityInPlaceOfOwn(level);
+}
+
 /** Why this Dao cannot break through yet, or null when it can. */
 export function daoRealmBlocker(state: GameState, id: DaoId): string | null {
   const d = state.daos[id];
   if (!d || d.level >= MAX_DAO_LEVEL) return null;
+  // What a past life understood is not studied again: it wakes.
+  if (daoStillWaking(state, id)) return `${DAO_LEVEL_NAMES[d.level + 1]} is yours from a past life, and wakes at ${realmTitle(daoWakeRealm(id, d.level + 1))}.`;
   const need = daoLevelRealmReq(id, d.level + 1);
   if (state.player.realm >= need) return null;
   return `${DAO_LEVEL_NAMES[d.level + 1]} is not open to you until ${realmTitle(need)}.`;
@@ -163,8 +179,12 @@ export function gainInsight(g: GameContext, id: DaoId, amount: number): void {
     return;
   }
   if (!d || !daoOpen(s.player.realm, id)) return;
-  // Dao Memory (systems/memory.ts) hurries a Dao back to the level a past life reached.
-  const gained = amount * (1 + g.mods().insightPct / 100) * daoCatchUp(s, id);
+  // Nothing to learn here yet: a past life already did. It goes where it can teach you something.
+  if (daoStillWaking(s, id)) {
+    gainInsightSpilling(g, null, amount);
+    return;
+  }
+  const gained = amount * (1 + g.mods().insightPct / 100);
   if (d.percent >= DAO_PERCENT_MAX) {
     bankInsight(s, id, gained);
     return;

@@ -29,6 +29,7 @@ import { CORE_GRADES, FOUNDATION_GRADES, REALMS, SOUL_STRENGTHS } from '../data/
 import { bodyModifierSource } from './systems/ascent';
 import type { BonusLayer, Modifier, ModifierKey } from '../data/types';
 import type { GameState, ModifierTotals } from './state';
+import { daoAbilitySources } from './systems/daoAbilities';
 import { daoModifierSources, masteryModifierSources, uniqueDaoModifierSource } from './systems/dao';
 import { levelFromXp } from './xp';
 import { ownSectModifiers } from './systems/ownSect';
@@ -235,6 +236,7 @@ export function collectSources(state: GameState): ModifierSource[] {
   });
 
   sources.push(...daoModifierSources(state));
+  sources.push(...daoAbilitySources(state));
   const unique = uniqueDaoModifierSource(state);
   if (unique) sources.push(unique);
   sources.push(...masteryModifierSources(state));

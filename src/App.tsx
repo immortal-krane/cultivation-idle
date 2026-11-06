@@ -74,7 +74,6 @@ import { SoulPage } from './ui/pages/SoulPage';
 import { chapterWaiting, guidanceReady } from './engine/systems/lineage';
 import { LineagePage } from './ui/pages/LineagePage';
 import { ClanPage } from './ui/pages/ClanPage';
-import { UniversePage } from './ui/pages/UniversePage';
 import { GuPage } from './ui/pages/GuPage';
 import { isTravelling, travelDaysLeft } from './engine/systems/map';
 import { WorldPage } from './ui/pages/WorldPage';
@@ -133,6 +132,8 @@ function pageKey(p: Page): string {
 
 // Fetched the first time it is opened, not with the game.
 const QuickSearch = lazy(() => import('./ui/QuickSearch').then((m) => ({ default: m.QuickSearch })));
+// Its own download: it carries the names of the Three Thousand Daos, and few players ever reach it.
+const UniversePage = lazy(() => import('./ui/pages/UniversePage').then((m) => ({ default: m.UniversePage })));
 
 export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   const game = useGame();
@@ -483,7 +484,11 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         {page.id === 'soul' && <SoulPage />}
         {page.id === 'lineage' && <LineagePage />}
         {page.id === 'clan' && <ClanPage />}
-        {page.id === 'universe' && <UniversePage />}
+        {page.id === 'universe' && (
+          <Suspense fallback={null}>
+            <UniversePage />
+          </Suspense>
+        )}
         {page.id === 'gu' && <GuPage />}
         {page.id === 'ownSect' && <OwnSectPage meet={!!page.meet} onMet={() => setPage({ id: 'ownSect' })} />}
         {page.id === 'legacy' && <LegacyPage />}

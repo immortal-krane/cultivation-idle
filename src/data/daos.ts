@@ -344,6 +344,14 @@ export function ownDaoRequirement(targetRealm: number): number {
 }
 
 /**
+ * The other road through that gate (O_foR_LiL_olD; the owner, 2026-11-06): enough Daos at Unity stand in
+ * for your own Dao. Three for its first level, and one more for each level after it, eleven at its ninth.
+ */
+export function unityInPlaceOfOwn(ownLevel: number): number {
+  return ownLevel > 0 ? ownLevel + 2 : 0;
+}
+
+/**
  * Dao Mastery (the owner's design: in the immortal realms, the more Daos you master the stronger you
  * are). From Earth Immortal, every Dao at Unity, your own among them, adds to attack, vitality and
  * cultivation, each a little more than the last: 1% for the first, 0.05% more for each after, so

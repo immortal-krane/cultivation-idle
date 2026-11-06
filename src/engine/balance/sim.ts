@@ -1,7 +1,8 @@
+import { daoStillWaking } from '../systems/memory';
 import type { MartialPathId } from '../../data/types';
 import { MONSTERS, REGIONS, TECHNIQUE_LIST, TECHNIQUE_SLOTS } from '../../data/combat';
 import { TURBULENCE_WARNING } from '../../data/cycles';
-import { DAO_BARRIER_LEVELS } from '../../data/daos';
+import { ALL_DAO_ORDER, DAO_BARRIER_LEVELS, daoOpen } from '../../data/daos';
 import { ITEM_LIST } from '../../data/items';
 import { REALMS, realmStageName, stageRequirement } from '../../data/realms';
 import type { EquipSlot, ItemDef } from '../../data/types';
@@ -81,6 +82,8 @@ export interface ProgressionOptions {
   /** Stop as soon as this realm is reached. */
   untilRealm?: number;
   policy?: SimPolicy;
+  /** Play on from this character, a life after the first, instead of a new one. */
+  game?: Game;
 }
 
 export function newSimGame(seed: number, root = SIM_ROOT, manual = 'azureWoodScripture', path: MartialPathId = 'jian'): Game {
@@ -171,7 +174,7 @@ export function simulateProgression(opts: ProgressionOptions): ProgressionResult
   const policy = opts.policy ?? 'meditation';
   const step = opts.stepSec ?? 1;
   const decide = opts.decideEverySec ?? 10;
-  const game = newSimGame(seed, opts.root, opts.manual);
+  const game = opts.game ?? newSimGame(seed, opts.root, opts.manual);
   const s = game.state;
   let pillsUsed = 0;
   if (policy === 'prepared') gearUp(game, 0);
@@ -180,7 +183,7 @@ export function simulateProgression(opts: ProgressionOptions): ProgressionResult
   const realmHours: (number | null)[] = REALMS.map((_, i) => (i === 0 ? 0 : null));
   const stages: ProgressionResult['stages'] = [{ realm: 0, stage: 0, hours: 0 }];
   let elapsed = 0;
-  let last = { realm: 0, stage: 0 };
+  let last = { realm: s.player.realm, stage: s.player.stage };
 
   while (elapsed < opts.hours * 3600) {
     game.simulate(decide, step);
@@ -213,7 +216,8 @@ export function simulateProgression(opts: ProgressionOptions): ProgressionResult
         continue;
       }
       if (target.daoRequirement && highestDaoLevel(s) < target.daoRequirement) {
-        const daoId = highestDaoId(s);
+        // A Dao still waking from a past life cannot be worked on: it comes by itself.
+        const daoId = [...ALL_DAO_ORDER].filter((id) => daoOpen(s.player.realm, id) && !daoStillWaking(s, id)).sort((a, b) => s.daos[b].level - s.daos[a].level || s.daos[b].percent - s.daos[a].percent)[0] ?? highestDaoId(s);
         if (isDaoAtBottleneck(s, daoId)) {
           const catalyst = policy === 'prepared' && DAO_BARRIER_LEVELS.includes(s.daos[daoId].level + 1) ? commonDaoCatalyst() : null;
           if (catalyst) {

@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 96;
+export const SAVE_VERSION = 97;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -111,10 +111,16 @@ export interface LegacyState {
   /** The name written into the Dao by a Nameless One (systems/beyond.ts), beside which Dao, in which life. */
   nameInDao: { dao: DaoId; name: string; life: number } | null;
   /**
-   * The furthest any past life took each skill (its XP) and each Dao (its level): Muscle Memory and
-   * Dao Memory (data/legacy.ts) speed the next life back up to here, and no further.
+   * The furthest any life took each skill (its XP) and each Dao (its level, and how far into it). Muscle
+   * Memory speeds a skill back up to here; a Dao wakes back up to here as its realm allows (systems/memory.ts).
    */
-  remembered: { skills: Partial<Record<SkillId, number>>; daos: Partial<Record<DaoId, number>> };
+  remembered: {
+    skills: Partial<Record<SkillId, number>>;
+    daos: Partial<Record<DaoId, number>>;
+    daoProgress?: Partial<Record<DaoId, { percent: number; banked: number }>>;
+  };
+  /** The Dao abilities in your slots (data/daoAbilities.ts), kept as a build from life to life. */
+  daoBuild: { combat: (DaoId | null)[]; utility: (DaoId | null)[] };
   /**
    * The clan a past life founded, which the next life is born into (systems/clan.ts, CLAN_LINE_*):
    * its name, its seat, and the tier it had reached. Null until a life has founded one.
@@ -343,7 +349,7 @@ export interface EnemyEffects {
   suppressSec: number;
   shredPct: number;
   shredSec: number;
-  dots: { mult: number; remainingSec: number }[];
+  dots: { mult: number; remainingSec: number; burn?: boolean }[];
   /** What your lore of this kind takes off its guard and its evasion (data/beastLore.ts). */
   loreGuardPct?: number;
   loreEvasionPct?: number;
@@ -475,6 +481,21 @@ export interface CombatState {
   dungeonElapsed: number;
   /** Companion beasts and combat puppets strike on a shared timer. */
   allyTimer: number;
+  /** What your Dao abilities are keeping count of in this fight. Only there once one has needed it. */
+  dao?: DaoFight;
+}
+
+/** The first four start again with each foe; the rest run on for as long as you keep fighting. */
+export interface DaoFight {
+  first: boolean;
+  bigHit: boolean;
+  slow: number;
+  guardSec: number;
+  rootedSec: number;
+  rootedLost: boolean;
+  kills: number;
+  saberSec: number;
+  strikes: number;
 }
 
 export type LogKind = 'info' | 'success' | 'warning' | 'danger' | 'loot' | 'realm';
@@ -1444,6 +1465,16 @@ export interface GameState {
   lineage: LineageState;
   /** A tribulation being faced in person in the walk (systems/tribulation.ts), or null. */
   storm: StormState | null;
+  /** What Dao abilities keep between fights, this life (systems/daoAbilities.ts). */
+  daoPowers: {
+    /** Seconds of fighting left before each can act again. */
+    cooldowns: Record<string, number>;
+    /** Bolts you came through in your last storm. */
+    stormBolts: number;
+    painted: string | null;
+    paintDay: number;
+    paintSec: number;
+  };
   /** What you have bought from each travelling merchant on their current visit (systems/merchants.ts). */
   merchants: Record<string, { visit: number; bought: string[] }>;
   time: TimeState;
@@ -1647,6 +1678,7 @@ export function createInitialState(seed: number, now: number): GameState {
     map: { regionId: HOME_REGION, travellingTo: null, arrivesOnDay: -1, visited: [HOME_REGION], journeys: 0, ambushed: 0, ambushesAvoided: 0 },
     walk: { picked: {}, landmarks: [], secrets: [] },
     storm: null,
+    daoPowers: { cooldowns: {}, stormBolts: 0, painted: null, paintDay: -1, paintSec: 0 },
     merchants: {},
     veins: { held: {}, lastDay: -1, lastReclaimDay: -1, seized: 0, lost: 0, defended: 0, totalStones: 0 },
     lineage: {
@@ -1721,7 +1753,7 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     caches: { day: -1, dug: [] },
     exchange: { week: -1, bought: [] },
-    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {} }, clanLine: null },
+    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null },
     codex: { items: {}, techniques: {}, beasts: {} },
     companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [], ask: null, askDay: -1, outing: null, outingDoneDay: -1 },
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },

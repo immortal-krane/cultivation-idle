@@ -20,7 +20,7 @@ import { COMPANION_BY_ID, ETERNAL_VOW_AFFINITY, ETERNAL_VOW_LEVEL, RIVAL_COURT_R
 import { pronouns } from '../../data/pronouns';
 import { bondLevel } from './companions';
 import type { BonusLayer, Modifier } from '../../data/types';
-import { rememberLife } from './memory';
+import { awakenDaos, rememberLife } from './memory';
 import { addStat, createInitialState, type GameContext, type GameState, type ModifierTotals, type PastLife } from '../state';
 
 // Lifespan, death and reincarnation. See docs/SPEC.md (M7) §1–2.
@@ -105,8 +105,17 @@ export function lifeImprintBreakdown(state: GameState): { label: string; value: 
   parts.push({ label: `Heavenly Gates (${state.gates.opened.length})`, value: state.gates.opened.length * 3 });
   // The soul is the cultivation that reaches across lives (data/soul.ts).
   if ((state.soul?.rank ?? 0) > 0) parts.push({ label: `Soul cultivation (rank ${state.soul.rank})`, value: state.soul.rank * IMPRINTS_PER_SOUL_RANK });
-  const daoSum = Object.values(state.daos).reduce((sum, d) => sum + d.level, 0);
-  parts.push({ label: `Dao levels (${daoSum})`, value: daoSum * 0.5 });
+  // A Dao is kept from life to life, so only the levels this life added pay in full.
+  const most: Partial<Record<string, number>> = state.legacy.remembered?.daos ?? {};
+  let freshDao = 0;
+  let keptDao = 0;
+  for (const [id, d] of Object.entries(state.daos)) {
+    const known = Math.min(d.level, most[id] ?? 0);
+    keptDao += known;
+    freshDao += d.level - known;
+  }
+  if (freshDao > 0) parts.push({ label: `New Dao levels (${freshDao})`, value: freshDao * 0.5 });
+  if (keptDao > 0) parts.push({ label: `Dao levels kept from past lives (${keptDao}, a quarter)`, value: keptDao * 0.5 * REPEAT_CLIMB_SHARE });
   parts.push({ label: `Lightning Refinement (${p.lightningRefinement})`, value: p.lightningRefinement * 0.2 });
   const minor = state.circulation.opened.filter((id) => id !== 'qihai').length;
   parts.push({ label: `Minor acupoints (${minor})`, value: minor * 0.1 });
@@ -192,7 +201,7 @@ export function rebirthState(old: GameState): GameState | null {
       pastLives: [...old.legacy.pastLives, ending].slice(-50),
       ending: null,
       highestRealm: Math.max(old.legacy.highestRealm, ending.realm),
-      // How far every skill and Dao got, for Muscle Memory and Dao Memory to bring the next life back to.
+      // How far every skill and Dao got: Muscle Memory brings a skill back to it, and a Dao wakes to it.
       remembered: rememberLife(old),
       // A clan founded this life is the one the next is born into; one founded in none, the last.
       clanLine: old.clan.founded && old.clan.seat ? { name: old.clan.name, seat: old.clan.seat, tier: clanTierIndex(old) } : (old.legacy.clanLine ?? null),
@@ -225,6 +234,7 @@ export function rebirthState(old: GameState): GameState | null {
     }
   }
 
+  awakenDaos(next);
   next.log = [...old.log];
   return next;
 }

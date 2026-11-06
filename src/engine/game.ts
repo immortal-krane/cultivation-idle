@@ -1,4 +1,6 @@
 import { tendByHand } from './systems/handcraft';
+import type { DaoAbilitySlot } from '../data/daoAbilities';
+import { setAbilitySlot } from './systems/daoAbilities';
 import { beltSize, climbLadder, giveBeingPart, makeBeing, startVoidWalk, swearPact, unbind, unwrite, walkHome, walkOn } from './systems/beyondPath';
 import { fightBout, type SectEntry } from './systems/sectBouts';
 import { campaign, type CampaignResult } from './systems/lowerRealms';
@@ -999,6 +1001,10 @@ export class Game implements GameContext {
   }
 
   // Dao
+  setDaoAbility(slot: DaoAbilitySlot, index: number, id: DaoId | null): boolean {
+    return this.did(setAbilitySlot(this, slot, index, id));
+  }
+
   attemptDaoBreakthrough(daoId: DaoId, catalystIds: string[]): boolean | null {
     const result = attemptDaoBreakthrough(this, daoId, catalystIds);
     this.commit();

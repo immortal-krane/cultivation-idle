@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from 'react';
 import { LOWER_REALMS_OPEN, SCRIPTURE_EVERY } from '../engine/systems/lowerRealms';
 import { LOWER_REALMS_TOTAL } from '../data/lowerRealms';
 import { CLAN_LINE_MAX } from '../engine/systems/clan';
+import { ABILITY_LEVEL, ABILITY_SLOT_REALMS, DAO_ABILITIES } from '../data/daoAbilities';
 import { DAO_AUTO_MAX_LEVEL } from '../data/daos';
 import { PERIL_FAIL_SHARE, PERIL_HOURS, PERIL_REWARD_MULT, RANK_TRIAL_SHARE } from '../engine/systems/sect';
 import { UPPER_ENTRANCE_RANK, UPPER_SECTS } from '../data/sects';
@@ -15,7 +16,7 @@ import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENTS } from '../data/achievements';
 import { REGIONS, TECHNIQUE_SLOTS } from '../data/combat';
 import { PACES } from '../data/cycles';
 import { DAILY_TASK_COUNT } from '../data/daily';
-import { ALL_DAO_ORDER, DAO_CATEGORIES, DAO_LEVEL_NAMES, DAOS, daosIn, GREAT_DAO_REALM, masteryBonusPct, MAX_DAO_LEVEL, ownDaoRequirement } from '../data/daos';
+import { ALL_DAO_ORDER, DAO_CATEGORIES, DAO_LEVEL_NAMES, DAOS, daosIn, GREAT_DAO_REALM, masteryBonusPct, MAX_DAO_LEVEL, ownDaoRequirement, unityInPlaceOfOwn } from '../data/daos';
 import { DUNGEONS } from '../data/dungeons';
 import { GU_LIST } from '../data/gu';
 import { PERKS, TREE_BRANCHES } from '../data/legacy';
@@ -41,7 +42,7 @@ import { FESTIVALS } from '../data/festivals';
 import { RACES } from '../data/races';
 import { BOARDS, RANKING_TIERS } from '../data/heavenlyRanking';
 import { GIFTS_OPENED_PER_DAY } from '../data/gifts';
-import { EPOCHS, UNIVERSE_REALM } from '../data/universe';
+import { EPOCHS, MYRIAD_BONUS_EVERY, MYRIAD_BONUS_PCT, MYRIAD_DAOS_TOTAL, UNIVERSE_REALM } from '../data/universe';
 import { LECTURE_MIN_LEVEL } from '../engine/systems/immortal';
 import { CHAOS_TEMPER_MAX, CONDENSE_SEC, FATE_COST, FORGE_LEVELS, FORGE_PER_LEVEL, THRONE_SEATS, WELL_FILL_SEC } from '../engine/systems/beyond';
 import { BELOW_OPENS } from '../data/worldBelow';
@@ -269,6 +270,35 @@ export function CultivationGuide() {
           Barriers and the later levels are always yours to break. Line up to {DAO_QUEUE_MAX} Daos to contemplate in turn: when one
           fills or clouds, the next that can still take insight begins.
         </p>
+        <p>
+          Your Daos are kept from life to life. What you understood wakes as your realm rises, each level one realm later than it could
+          first be learned. A Dao still waking takes no insight, so insight goes where it can teach you something new. At{' '}
+          {DAO_LEVEL_NAMES[ABILITY_LEVEL]}, a Dao gives an ability of its own, stronger at {DAO_LEVEL_NAMES[ABILITY_LEVEL + 1]} and{' '}
+          {DAO_LEVEL_NAMES[ABILITY_LEVEL + 2]}. It works only in a slot, and you hold one slot at first, two at {realmTitle(ABILITY_SLOT_REALMS[1])} and
+          three at {realmTitle(ABILITY_SLOT_REALMS[2])}. Change them outside a fight. The abilities that change a blow&rsquo;s numbers also work when you
+          hunt by hand; the ones that happen at a moment in a fight, such as a burn or a first strike, work in the idle fight.
+        </p>
+        <Scroll label="Combat abilities of the Daos">
+          <table>
+            <caption>Combat abilities, at {DAO_LEVEL_NAMES[ABILITY_LEVEL]}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Dao</th>
+                <th scope="col">Ability</th>
+                <th scope="col">What it does</th>
+              </tr>
+            </thead>
+            <tbody>
+              {DAO_ABILITIES.map((a) => (
+                <tr key={a.dao}>
+                  <td>{DAOS[a.dao].name}</td>
+                  <td>{a.name}</td>
+                  <td>{a.says(a.values[0], a.extra?.[0] ?? 0)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Scroll>
         {DAO_CATEGORIES.map((c) => (
           <div key={c.id}>
             <h3>
@@ -306,7 +336,9 @@ export function CultivationGuide() {
           Two of the first eight (Sword, Body Refinement, the five elements and Lightning) taken to Unity can be fused into{' '}
           <strong>your own Dao</strong>, one for the life, with nine levels of its own. The immortal realms ask for it: breaking
           into {realmTitle(GREAT_DAO_REALM)} needs your own Dao at level {ownDaoRequirement(GREAT_DAO_REALM)}, and each realm after
-          it one level more, to level {ownDaoRequirement(REALMS.length - 1)} for {REALMS[REALMS.length - 1].name}.
+          it one level more, to level {ownDaoRequirement(REALMS.length - 1)} for {REALMS[REALMS.length - 1].name}. Enough Daos at
+          Unity can stand in for it instead: {unityInPlaceOfOwn(ownDaoRequirement(GREAT_DAO_REALM))} for the first level, and one more for each level after, to{' '}
+          {unityInPlaceOfOwn(ownDaoRequirement(REALMS.length - 1))}. It is the longer road, and you go without your own Dao&rsquo;s power.
         </p>
         <h3>Dao Mastery</h3>
         <p>
@@ -1331,6 +1363,12 @@ export function LegacyGuide() {
           {EPOCHS.length} epochs of genesis, from {EPOCHS[0].name} to {EPOCHS[EPOCHS.length - 1].name}. Each asks for levels in its
           own Daos and for Dao Fragments to begin, then takes shape on its own, whatever you are doing, a few days at a time.
           When it is whole you choose how it formed, from three shapes, each a different bonus.
+        </p>
+        <p>
+          As your universe fills, the {MYRIAD_DAOS_TOTAL.toLocaleString()} Daos of a whole world take their places in it: your own Daos at Unity, and
+          the small ones, from the Eternal Ember Dao to the Taboo Unfathomed Deep Dao. Every epoch formed, every realm climbed past{' '}
+          {realmTitle(UNIVERSE_REALM)} and every Dao at Unity brings more, and every {MYRIAD_BONUS_EVERY} of them add {MYRIAD_BONUS_PCT}% to attack, vitality
+          and cultivation.
         </p>
         <p>
           The universe outlives you. Its epochs and their bonuses stay through every rebirth and apply from birth in every life
