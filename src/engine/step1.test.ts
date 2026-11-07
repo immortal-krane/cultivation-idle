@@ -1,0 +1,143 @@
+import { describe, expect, it } from 'vitest';
+import { REGIONS } from '../data/combat';
+import { ITEMS } from '../data/items';
+import { SKILL_ACTIONS } from '../data/skills';
+import { Game } from './game';
+import { upgradeRaw } from './save';
+import { createInitialState } from './state';
+import { fightQueueRunning } from './systems/combatQueue';
+import { formationSlotCount, presetMissing } from './systems/formations';
+import { addItem, itemCount, removeItem } from './systems/inventory';
+import { gainSkillXp, realmInsightMult } from './systems/skills';
+
+function game(): Game {
+  const g = new Game(createInitialState(7, 0), 'test');
+  g.createCharacter({ name: 'Queue', root: { grade: 'human', elements: [{ element: 'wood', purity: 60 }] }, physique: null, luck: 50, manual: 'basicBreathing', path: 'jian' });
+  g.finishOpening();
+  return g;
+}
+
+describe('formation presets', () => {
+  const discs = Object.keys(ITEMS).filter((id) => ITEMS[id].formation && !ITEMS[id].baseId).slice(0, 2);
+
+  it('keep a layout, and change into it, with the discs going back to the ring', () => {
+    const g = game();
+    g.state.formations.slots = [discs[0], null, null, null];
+    g.state.player.realm = 20;
+    const room = formationSlotCount(g.state);
+    g.saveFormationPreset(0, 'Cultivating');
+    expect(g.state.formations.presets[0].name).toBe('Cultivating');
+    g.state.formations.slots = g.state.formations.slots.map(() => null);
+    addItem(g.state, discs[0], 1);
+    addItem(g.state, discs[1], 1);
+    if (room > 0) g.state.formations.slots[0] = discs[1];
+    if (room > 0) removeItem(g.state, discs[1], 1);
+    g.applyFormationPreset(0);
+    if (room > 0) {
+      expect(g.state.formations.slots[0]).toBe(discs[0]);
+      expect(itemCount(g.state, discs[1])).toBe(1);
+      expect(itemCount(g.state, discs[0])).toBe(0);
+    }
+  });
+
+  it('count a disc you do not have as missing', () => {
+    const g = game();
+    g.state.player.realm = 20;
+    const room = formationSlotCount(g.state);
+    g.state.formations.presets = [{ name: 'X', slots: [discs[0], null, null, null] }];
+    expect(presetMissing(g.state, 0)).toEqual(room > 0 ? [discs[0]] : []);
+    addItem(g.state, discs[0], 1);
+    expect(presetMissing(g.state, 0)).toEqual([]);
+  });
+
+  it('come to an old save empty', () => {
+    const raw = JSON.parse(JSON.stringify(createInitialState(1, 0)));
+    delete raw.formations.presets;
+    delete raw.combatQueue;
+    raw.version = 99;
+    const s = upgradeRaw(raw);
+    expect(s.formations.presets).toEqual([]);
+    expect(s.combatQueue).toEqual([]);
+  });
+});
+
+describe('the combat queue', () => {
+  const region = REGIONS[0];
+  const [a, b] = region.monsters;
+  const strong = () => {
+    const g = game();
+    g.state.player.realm = 12;
+    g.state.equipment.weapon = 'iron_sword';
+    g.invalidate();
+    g.state.player.hp = 1e12;
+    return g;
+  };
+
+  it('runs each job for its kills, then the next, then goes home', () => {
+    const g = strong();
+    expect(g.queueFight(region.id, a, 2)).toBe(true);
+    expect(g.queueFight(region.id, b, 1)).toBe(true);
+    g.runFightQueue();
+    expect(fightQueueRunning(g.state)).toBe(true);
+    for (let i = 0; i < 4000 && g.state.combatQueue.length; i++) {
+      g.state.player.hp = 1e12;
+      g.simulate(0.25, 0.25);
+    }
+    expect(g.state.combatQueue).toEqual([]);
+    expect(g.state.action?.type).toBe('meditate');
+    expect(g.state.combat).toBeNull();
+    expect(g.state.stats[`kill_${a}`]).toBeGreaterThanOrEqual(2);
+    expect(g.state.stats[`kill_${b}`]).toBeGreaterThanOrEqual(1);
+  });
+
+  it('is paused by starting something by hand, and carries on where it was', () => {
+    const g = strong();
+    g.queueFight(region.id, a, 1000);
+    g.runFightQueue();
+    for (let i = 0; i < 400; i++) {
+      g.state.player.hp = 1e12;
+      g.simulate(0.25, 0.25);
+    }
+    const done = g.state.combatQueue[0].done;
+    expect(done).toBeGreaterThan(0);
+    g.startCombat(region.id, b);
+    expect(fightQueueRunning(g.state)).toBe(false);
+    for (let i = 0; i < 100; i++) {
+      g.state.player.hp = 1e12;
+      g.simulate(0.25, 0.25);
+    }
+    expect(g.state.combatQueue[0].done).toBe(done);
+    g.runFightQueue();
+    expect(fightQueueRunning(g.state)).toBe(true);
+  });
+
+  it('refuses a beast from another place, and more than ten jobs', () => {
+    const g = strong();
+    expect(g.queueFight(region.id, 'noSuchBeast', 1)).toBe(false);
+    for (let i = 0; i < 10; i++) expect(g.queueFight(region.id, a, 1)).toBe(true);
+    expect(g.queueFight(region.id, a, 1)).toBe(false);
+  });
+});
+
+describe('profession experience', () => {
+  it('a late Ascension Pill pays about what the best ordinary pill does for its time', () => {
+    const pills = Object.values(SKILL_ACTIONS).filter((a) => a.skill === 'alchemy' && a.name.endsWith('Ascension Pill'));
+    expect(pills.length).toBeGreaterThan(5);
+    for (const a of pills) expect(a.xp / a.intervalSec, a.name).toBeLessThanOrEqual(350);
+    const last = pills.find((a) => a.name.startsWith('Everlasting'))!;
+    expect(last.xp).toBeLessThan(40_000);
+  });
+
+  it('learns faster the further below your realm a craft is, and not at all at the top', () => {
+    expect(realmInsightMult(119, 120)).toBe(1);
+    expect(realmInsightMult(100, 120)).toBe(2);
+    expect(realmInsightMult(80, 120)).toBe(3);
+    expect(realmInsightMult(60, 120)).toBe(5);
+    const low = game();
+    low.state.player.realm = 20;
+    const high = game();
+    gainSkillXp(low, 'mining', 100);
+    gainSkillXp(high, 'mining', 100);
+    expect(low.state.skills.mining.xp).toBeGreaterThan(high.state.skills.mining.xp);
+  });
+});

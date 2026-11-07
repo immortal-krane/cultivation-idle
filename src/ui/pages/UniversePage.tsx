@@ -8,6 +8,7 @@ import {
   currentEpoch,
   epochDaoNames,
   epochLevels,
+  epochOffering,
   epochReady,
   myriadDaos,
   smallDaos,
@@ -15,6 +16,7 @@ import {
   REMAKE_REALM,
   remakeBlocker,
   shaping,
+  shapingSpeed,
 } from '../../engine/systems/universe';
 import { itemCount } from '../../engine/systems/inventory';
 import { PageGlyph } from '../art/Art';
@@ -188,7 +190,7 @@ function EpochUnderway({ which }: { which: UniverseKey }) {
         </div>
       ) : u.begun ? (
         <div className="col" style={{ gap: 6 }}>
-          <Bar value={u.hours} max={epoch.hours} label={`${duration((epoch.hours - u.hours) * 3600)} left`} ariaLabel={`${epoch.name} taking shape`} />
+          <Bar value={u.hours} max={epoch.hours} label={`${duration(((epoch.hours - u.hours) * 3600) / shapingSpeed(s))} left`} ariaLabel={`${epoch.name} taking shape`} />
           <span className={`text-sm ${shaping(s, which) ? 'jade' : 'muted'}`}>
             {shaping(s, which)
               ? 'Taking shape, whatever you are doing, even while you are away.'
@@ -203,11 +205,11 @@ function EpochUnderway({ which }: { which: UniverseKey }) {
               {have} of {epoch.levels} levels across: {epochDaoNames(epoch)}
             </span>
             <span>Offering</span>
-            <span className={itemCount(s, def.offering) >= epoch.fragments ? 'jade' : ''}>
-              {epoch.fragments} {ITEMS[def.offering].name}s ({itemCount(s, def.offering)} in your ring)
+            <span className={itemCount(s, def.offering) >= epochOffering(s, epoch) ? 'jade' : ''}>
+              {epochOffering(s, epoch)} {ITEMS[def.offering].name}s ({itemCount(s, def.offering)} in your ring)
             </span>
             <span>Shaping</span>
-            <span>{duration(epoch.hours * 3600)} of cultivation</span>
+            <span>{duration((epoch.hours * 3600) / shapingSpeed(s))} of cultivation</span>
           </div>
           <div>
             <button className="primary" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.beginEpoch(which)}>

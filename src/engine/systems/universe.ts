@@ -78,6 +78,11 @@ export function shaping(state: GameState, which: UniverseKey = 'first'): boolean
   return u.begun && !epochReady(state, which) && state.player.realm >= UNIVERSES[which].realm;
 }
 
+/** How fast an epoch takes shape: Held Whole (data/daoAbilities.ts) quickens it. The page's timers use this too. */
+export function shapingSpeed(state: GameState): number {
+  return 1 + abilityValue(state, 'world') / 100;
+}
+
 /** Each moment shapes the epoch underway in each universe. */
 export function tickUniverse(ctx: GameContext, dt: number): void {
   const s = ctx.state;
@@ -85,7 +90,7 @@ export function tickUniverse(ctx: GameContext, dt: number): void {
     if (!shaping(s, which)) continue;
     const epoch = currentEpoch(s, which)!;
     const u = world(s, which);
-    u.hours = Math.min(epoch.hours, u.hours + (dt / 3600) * (1 + abilityValue(s, 'world') / 100));
+    u.hours = Math.min(epoch.hours, u.hours + (dt / 3600) * shapingSpeed(s));
     if (epochReady(s, which)) {
       ctx.log(`🌌 The ${epoch.name} is whole. Choose how it formed, on the Universe page.`, 'realm');
       ctx.invalidate();

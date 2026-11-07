@@ -88,6 +88,9 @@ export const HIGH_TIERS: HighTier[] = [
   { realm: 41, level: 95, epithet: 'Everlasting', rare: 'unwritten_ink', core: 'abyss_pearl', rareQty: 8, coreQty: 8, secs: 172 },
 ];
 
+/** The most experience a high recipe pays a second: about what the best ordinary recipes do. */
+const HIGH_XP_PER_SEC = 250;
+
 /** One weapon per type per tier, so no path is left holding a mortal blade. */
 const WEAPONS: { type: WeaponType; noun: string; icon: string; speed: number }[] = [
   { type: 'jian', noun: 'Sword', icon: '🗡️', speed: 2.2 },
@@ -255,7 +258,10 @@ export function highRecipes(): SkillActionDef[] {
     const parts = partsForTier(tier);
     const rare = { itemId: tier.rare, qty: tier.rareQty };
     const core = { itemId: tier.core, qty: tier.coreQty };
-    const xp = Math.round(400 * Math.pow(1.5, HIGH_TIERS.indexOf(tier)));
+    // Half as much again for each tier, up to about what the best ordinary recipe pays for the same time
+    // (HIGH_XP_PER_SEC). It ran on with no limit once the realms went past Dao Ancestor: the last pill paid
+    // 3.6 million a craft against an ordinary pill's 6,000, and took a craft from level 95 to 120 in an hour.
+    const xp = Math.round(Math.min(400 * Math.pow(1.5, HIGH_TIERS.indexOf(tier)), tier.secs * HIGH_XP_PER_SEC));
 
     for (const w of WEAPONS) {
       out.push({

@@ -11,7 +11,7 @@ import { ALL_DAO_ORDER, DAOS, MAX_DAO_LEVEL, UNIQUE_DAOS, unityInPlaceOfOwn, typ
 import { DAO_UNITY, FUSED_EFFECTS } from '../data/daoUnity';
 import { FINAL_REALM, REALMS } from '../data/realms';
 import { SMALL_DAO_THEMES, smallDaoAt } from '../data/smallDaos';
-import { EPOCHS, MYRIAD_DAOS_TOTAL, SECOND_EPOCHS, SMALL_DAOS_TOTAL } from '../data/universe';
+import { EPOCHS, MYRIAD_DAOS_TOTAL, SECOND_EPOCHS, SMALL_DAOS_TOTAL, UNIVERSE_REALM } from '../data/universe';
 import { MONSTERS } from '../data/combat';
 import { PATHS } from '../data/combat';
 import type { PathId } from '../data/types';
@@ -28,7 +28,7 @@ import { effectiveInterval } from './systems/skills';
 import { endLife, lifeImprintBreakdown, lifeImprints, rebirthState } from './systems/legacy';
 import { awakenDaos, daoWakeRealm } from './systems/memory';
 import { daoPower, daoRealmBlocker, gainInsight, isDaoReady, ownDaoGateMet } from './systems/dao';
-import { myriadDaos, smallDaos, universeSources } from './systems/universe';
+import { myriadDaos, shapingSpeed, smallDaos, tickUniverse, universeSources } from './systems/universe';
 import { newCombatState, tickCombat } from './systems/combat';
 
 function game(): Game {
@@ -473,6 +473,21 @@ describe('a beast past level 99', () => {
     expect(feedBeast(g, 999, food, 5)).toBeGreaterThan(0);
     s.beasts.owned[s.beasts.owned.length - 1].xp = beastXpForLevel(110);
     expect(beastLevel(s, s.beasts.owned[s.beasts.owned.length - 1])).toBe(107);
+  });
+});
+
+describe('Held Whole', () => {
+  it('quickens the epoch by the share its timer shows', () => {
+    const g = game();
+    slot(g, 'world', ABILITY_LEVEL + 2);
+    expect(shapingSpeed(g.state)).toBeCloseTo(1.15);
+    expect(shapingSpeed(game().state)).toBe(1);
+    const s = g.state;
+    s.player.realm = UNIVERSE_REALM;
+    s.legacy.universe.begun = true;
+    s.legacy.universe.hours = 0;
+    tickUniverse(g, 3600);
+    expect(s.legacy.universe.hours).toBeCloseTo(1.15);
   });
 });
 

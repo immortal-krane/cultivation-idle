@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FORMATION_PRESETS_MAX, presetMissing } from '../../engine/systems/formations';
 import { FIRE_MODES, FIRE_SKILLS, gradesForSkill, PACE_NAMES, QUALITY_SKILLS, QUALITY_THRESHOLDS, type FireMode } from '../../data/crafting';
 import { CROP_BY_ID, CROPS, FERTILIZER, PLOT_LEVELS } from '../../data/farming';
 import { FORMATION_SLOT_LEVELS } from '../../data/formations';
@@ -350,6 +351,58 @@ function FormationSlot({ index }: { index: number }) {
   );
 }
 
+/** Named layouts to change into at a press. */
+function FormationPresets() {
+  const game = useGame();
+  const s = game.state;
+  const presets = s.formations.presets;
+  const [name, setName] = useState('');
+  return (
+    <div className="col" style={{ gap: 6 }}>
+      <strong className="text-sm">Layouts</strong>
+      {presets.map((p, i) => {
+        const missing = presetMissing(s, i);
+        return (
+          <div key={i} className="spread wrap">
+            <span>
+              {p.name}
+              {missing.length > 0 && <span className="warning-text text-xs"> · short of {missing.length}</span>}
+            </span>
+            <span className="row" style={{ gap: 6 }}>
+              <button className="small primary" onClick={() => game.applyFormationPreset(i)}>
+                Lay out
+              </button>
+              <button className="small" onClick={() => game.saveFormationPreset(i, p.name)}>
+                Save over
+              </button>
+              <button className="small" aria-label={`Delete ${p.name}`} onClick={() => game.deleteFormationPreset(i)}>
+                ✕
+              </button>
+            </span>
+          </div>
+        );
+      })}
+      {presets.length < FORMATION_PRESETS_MAX && (
+        <div className="row wrap" style={{ gap: 6 }}>
+          <label className="row text-sm" style={{ gap: 6 }}>
+            <span className="muted">Name</span>
+            <input value={name} maxLength={24} onChange={(e) => setName(e.target.value)} />
+          </label>
+          <button
+            className="small"
+            onClick={() => {
+              game.saveFormationPreset(presets.length, name);
+              setName('');
+            }}
+          >
+            Keep what is laid out now
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function FormationSlots() {
   const game = useGame();
   const s = game.state;
@@ -369,6 +422,7 @@ export function FormationSlots() {
           <FormationSlot key={i} index={i} />
         ))}
       </div>
+      <FormationPresets />
     </section>
   );
 }

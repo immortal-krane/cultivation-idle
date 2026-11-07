@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { waitSpeed } from '../../engine/systems/daoAbilities';
 import { BEAST_BY_ID, beastXpForLevel, BIND_BONUS, BIND_XP_SHARE, growthStage, MAX_BOUND, MAX_COMPANIONS, MAX_INCUBATORS, SPECIES_BY_EGG } from '../../data/beasts';
 import { CONSTELLATIONS, READINGS } from '../../data/divination';
 import { ITEMS } from '../../data/items';
@@ -112,7 +113,7 @@ function Incubator({ index }: { index: number }) {
         </strong>
         <Bar value={inc.progressSec} max={species.hatchSec} kind="gold" />
         <span className="faint text-xs">
-          Hatches in {duration(Math.max(0, species.hatchSec - inc.progressSec))}
+          Hatches in {duration(Math.max(0, species.hatchSec - inc.progressSec) / waitSpeed(s))}
         </span>
         <button className="small danger" onClick={() => game.removeEgg(index)} title="The egg's warmth is lost">
           Remove egg

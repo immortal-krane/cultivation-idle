@@ -282,6 +282,9 @@ export function Home() {
           <a href="/wiki/questions/">Questions</a>: what players ask most, answered briefly.
         </li>
         <li>
+          <a href="/wiki/stats/">What every stat means</a>: every number on your cultivator, in plain words.
+        </li>
+        <li>
           The game, page by page, in the order of its sidebar:{' '}
           <a href="/wiki/cultivation/">Cultivation</a>, <a href="/wiki/domain/">Your Domain</a>,{' '}
           <a href="/wiki/combat/">Combat</a>, <a href="/wiki/fortune/">Fortune</a>, <a href="/wiki/the-world/">The World</a>,{' '}

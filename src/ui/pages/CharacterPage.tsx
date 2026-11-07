@@ -1,4 +1,5 @@
 import { raceOf } from '../../data/races';
+import { LIGHTNING_REFINEMENT_HP_PCT } from '../../engine/modifiers';
 import { ageless } from '../../engine/systems/beyondPath';
 import { StoneLedger } from '../StoneLedger';
 import { GearSets } from '../GearSets';
@@ -75,6 +76,10 @@ export function CharacterPage() {
       </section>
   );
 
+  const foundation = FOUNDATION_GRADES.find((g) => g.id === p.foundationGrade);
+  const core = CORE_GRADES.find((g) => g.id === p.coreGrade);
+  const soul = SOUL_STRENGTHS.find((g) => g.id === p.soulStrength);
+
   return (
     <div>
       <PageHeader
@@ -137,12 +142,30 @@ export function CharacterPage() {
                   {ALIGNMENT_INFO[alignmentOf(p.karma)].name} · tribulations ×{karmaTribulationMult(p.karma).toFixed(2)}
                 </span>
               </div>
-              {p.foundationGrade && (
-                <div className="gold">🏛️ {FOUNDATION_GRADES.find((g) => g.id === p.foundationGrade)?.name}</div>
+              {foundation && (
+                <div>
+                  <span className="gold">🏛️ {foundation.name}</span>
+                  {foundation.cultivationPct !== 0 && <span className="muted text-sm detail-2"> · {describeModifier('cultivationPct', foundation.cultivationPct)}</span>}
+                </div>
               )}
-              {p.coreGrade && <div className="gold">🌕 {CORE_GRADES.find((g) => g.id === p.coreGrade)?.name}</div>}
-              {p.soulStrength && <div className="gold">👁️ {SOUL_STRENGTHS.find((g) => g.id === p.soulStrength)?.name}</div>}
-              {p.lightningRefinement > 0 && <div className="violet">⚡ Lightning Refinement ×{p.lightningRefinement}</div>}
+              {core && (
+                <div>
+                  <span className="gold">🌕 {core.name}</span>
+                  {core.modifiers.length > 0 && <span className="muted text-sm detail-2"> · {core.modifiers.map((m) => describeModifier(m.key, m.value)).join(', ')}</span>}
+                </div>
+              )}
+              {soul && (
+                <div>
+                  <span className="gold">👁️ {soul.name}</span>
+                  {soul.modifiers.length > 0 && <span className="muted text-sm detail-2"> · {soul.modifiers.map((m) => describeModifier(m.key, m.value)).join(', ')}</span>}
+                </div>
+              )}
+              {p.lightningRefinement > 0 && (
+                <div>
+                  <span className="violet">⚡ Lightning Refinement ×{p.lightningRefinement}</span>
+                  <span className="muted text-sm detail-2"> · {describeModifier('maxHpPct', p.lightningRefinement * LIGHTNING_REFINEMENT_HP_PCT)}, from each bolt you have survived this life</span>
+                </div>
+              )}
             </section>
             <CultivatorPanel />
             <BioPanel />

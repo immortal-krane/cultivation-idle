@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 99;
+export const SAVE_VERSION = 100;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -391,6 +391,8 @@ export interface FormationState {
   slots: (string | null)[];
   /** False when upkeep could not be paid. */
   powered: boolean;
+  /** Named layouts to change into at a press (XjoeCZ, Inirlan). */
+  presets: { name: string; slots: (string | null)[] }[];
 }
 
 export interface SpiritRoot {
@@ -457,7 +459,7 @@ export type ActionState =
   | { type: 'temper'; progressSec: number; resting?: boolean }
   /** queued: started by the work queue, so it counts toward the queue's first job and moves on when that is done. */
   | { type: 'skill'; actionId: string; progressSec: number; queued?: boolean }
-  | { type: 'combat'; regionId: string; monsterId: string }
+  | { type: 'combat'; regionId: string; monsterId: string; queued?: boolean }
   | { type: 'dungeon'; dungeonId: string; index: number }
   | { type: 'invasion'; index: number };
 
@@ -1312,6 +1314,8 @@ export interface GameState {
   craftQueue: CraftJob[];
   /** Named sets of gear and belt to change into at once (systems/presets.ts). */
   gearSets: GearSet[];
+  /** So many kills of one beast, then the next (systems/combatQueue.ts). */
+  combatQueue: { regionId: string; monsterId: string; qty: number; done: number }[];
   /** Things you are working toward, shown in the sidebar (systems/presets.ts). */
   goals: Goal[];
   /** The unique Dao chosen this life, fused from two Daos at level 9 (data/daos.ts). */
@@ -1646,6 +1650,7 @@ export function createInitialState(seed: number, now: number): GameState {
     daoAuto: 0,
     craftQueue: [],
     gearSets: [],
+    combatQueue: [],
     goals: [],
     opportunities: { inbox: [], nextUid: 1, record: {}, pending: [] },
     sect: { id: null, rank: 0, contribution: 0, totalContribution: 0, left: [], missions: [], nextMissionUid: 1, nextPostAt: 0, stipendMonth: 0, tournamentDate: '', innerWeek: -1, elderMonth: -1, pavilionFloor: 1, trialDay: -1 },
@@ -1667,7 +1672,7 @@ export function createInitialState(seed: number, now: number): GameState {
     talismanBelt: [null, null, null],
     techniqueMastery: {},
     dungeonRecords: {},
-    formations: { slots: Array.from({ length: FORMATION_SLOTS_MAX }, () => null), powered: true },
+    formations: { slots: Array.from({ length: FORMATION_SLOTS_MAX }, () => null), powered: true, presets: [] },
     farming: {
       plots: Array.from({ length: 6 }, () => ({ crop: null, growthSec: 0, fertilized: false })),
       auto: true,

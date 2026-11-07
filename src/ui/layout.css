@@ -1378,10 +1378,17 @@ details > summary { transition: color 0.15s; }
   to { transform: none; }
 }
 
-/* Vitality and qi drain and refill rather than jumping. Only these two: a technique's cooldown
-   bar resets from full to empty every cast, and animating that would play it backwards. */
+/* Every bar glides between the game's ten updates a second, instead of stepping. So short and even that a
+   cooldown resetting from full to empty only looks quick, not backwards. */
+.bar > .fill { transition: width 0.12s linear; }
+/* Vitality and qi drain and refill further, and are worth watching. */
 .bar.hp > .fill,
 .bar.qi > .fill { transition: width 0.3s var(--ease-out); }
+
+/* A tab or a page in the sidebar changes over, rather than switching in one frame. */
+.nav-item,
+.tabs button,
+.segmented button { transition: color 0.15s, background-color 0.15s, border-color 0.15s, transform 0.14s var(--ease-out); }
 
 /* A card you can press lifts a little under a real pointer. */
 @media (hover: hover) and (pointer: fine) {
@@ -1420,6 +1427,7 @@ details > summary { transition: color 0.15s; }
   .modal-backdrop,
   .reveal-list li,
   .nav-item .nav-dot { animation: none; }
+  .bar > .fill,
   .bar.hp > .fill,
   .bar.qi > .fill { transition: none; }
 }

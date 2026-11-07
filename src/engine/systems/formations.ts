@@ -79,3 +79,60 @@ export function tickFormations(g: GameContext, dt: number): void {
     g.invalidate();
   }
 }
+
+// ── Presets (XjoeCZ, Inirlan) ─────────────────────────────
+
+export const FORMATION_PRESETS_MAX = 6;
+
+/** Keep the discs laid out now under a name, in a new place or over one already kept. */
+export function saveFormationPreset(state: GameState, index: number, name: string): boolean {
+  const presets = state.formations.presets;
+  if (index < 0 || index > presets.length || index >= FORMATION_PRESETS_MAX) return false;
+  presets[index] = { name: name.trim().slice(0, 24) || `Layout ${index + 1}`, slots: [...state.formations.slots] };
+  return true;
+}
+
+export function deleteFormationPreset(state: GameState, index: number): void {
+  state.formations.presets.splice(index, 1);
+}
+
+/** The discs a preset asks for that are neither laid out nor in your ring. */
+export function presetMissing(state: GameState, index: number): string[] {
+  const preset = state.formations.presets[index];
+  if (!preset) return [];
+  // Every disc laid out comes back before the preset goes down, so both count.
+  const have: Record<string, number> = {};
+  for (const id of state.formations.slots) if (id) have[id] = (have[id] ?? itemCount(state, id)) + 1;
+  const missing: string[] = [];
+  for (const id of preset.slots.slice(0, formationSlotCount(state))) {
+    if (!id) continue;
+    have[id] ??= itemCount(state, id);
+    if (have[id] > 0) have[id]--;
+    else missing.push(id);
+  }
+  return missing;
+}
+
+/** Change into a preset: every disc comes back to your ring, and what the preset asks for goes down. */
+export function applyFormationPreset(g: GameContext, index: number): boolean {
+  const s = g.state;
+  const preset = s.formations.presets[index];
+  if (!preset) return false;
+  s.formations.slots.forEach((id, i) => {
+    if (id) {
+      addItem(s, id, 1);
+      s.formations.slots[i] = null;
+    }
+  });
+  let short = 0;
+  preset.slots.slice(0, formationSlotCount(s)).forEach((id, i) => {
+    if (!id) return;
+    if (itemCount(s, id) > 0) {
+      removeItem(s, id, 1);
+      s.formations.slots[i] = id;
+    } else short++;
+  });
+  g.log(short ? `You lay out ${preset.name}, short of ${short} ${short === 1 ? 'disc' : 'discs'}.` : `You lay out ${preset.name}.`, short ? 'warning' : 'success');
+  g.invalidate();
+  return true;
+}

@@ -200,6 +200,12 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  99: (raw) => {
+    // Formation presets and the combat queue.
+    if (raw.formations) raw.formations.presets ??= [];
+    raw.combatQueue ??= [];
+    return raw;
+  },
   98: (raw) => {
     // The Unity effects.
     if (raw.daoPowers) {

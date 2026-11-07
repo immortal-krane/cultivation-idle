@@ -138,8 +138,11 @@ function paintFor(model: Model, style: Style): THREE.Texture | null {
   return t;
 }
 
+/** Soft light reads darker than the bands' lit side, which every town's lighting was set for. */
+const SOFT_LIGHT_LIFT = new THREE.Color(1.35, 1.35, 1.35);
+
 /** The ink round a building, in metres, as the shapes' (SiteScene), and how far it is set back. */
-const INK = 0.05;
+const INK = 0.025;
 const INK_BEHIND = 0.25;
 
 interface Built {
@@ -153,10 +156,20 @@ interface Built {
   plaques: Plaque[];
 }
 
-function build(group: BuildingGroup, model: Model, ramp: THREE.Texture): Built {
+function build(group: BuildingGroup, model: Model): Built {
   const map = paintFor(model, group.style);
   const light = lightOf(model);
-  const body = new THREE.MeshToonMaterial({ map, gradientMap: ramp, ...(light ? { emissive: 0xffffff, emissiveMap: light } : {}) });
+  // Soft light, not the three bands the rest of the kit is drawn in. A generated model's faces lie at
+  // uneven angles, and a hard band cut across them left dark wedges on plain walls. The owner found them
+  // rough beside a game with simple, softly lit buildings.
+  const body = new THREE.MeshLambertMaterial({ map, color: SOFT_LIGHT_LIFT, ...(light ? { emissive: 0xffffff, emissiveMap: light } : {}) });
+  // The light from the sky and the ground without its colour: a wall in shade otherwise takes the grass's green.
+  body.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <lights_fragment_end>',
+      'irradiance = vec3(dot(irradiance, vec3(0.299, 0.587, 0.114)));\n#include <lights_fragment_end>',
+    );
+  };
   const fits = group.pieces.map((p) => fitBuilding(model.box, p, eavesOf(group.name)));
   const meanScale = fits.reduce((s, f) => s + (f.scale[0] + f.scale[2]) / 2, 0) / fits.length;
   const ink = hullMaterial(INK / meanScale, INK_BEHIND);
@@ -240,14 +253,14 @@ function soon(task: () => void) {
   requestAnimationFrame(step);
 }
 
-function Group({ group, model, ramp, onBuilt }: { group: BuildingGroup; model: Model; ramp: THREE.Texture; onBuilt: (key: string) => void }) {
+function Group({ group, model, onBuilt }: { group: BuildingGroup; model: Model; onBuilt: (key: string) => void }) {
   const [built, setBuilt] = useState<Built | null>(null);
   useEffect(() => {
     let alive = true;
     let made: Built | null = null;
     soon(() => {
       if (!alive) return;
-      made = build(group, model, ramp);
+      made = build(group, model);
       setBuilt(made);
       onBuilt(groupKey(group.name, group.style));
     });
@@ -255,7 +268,7 @@ function Group({ group, model, ramp, onBuilt }: { group: BuildingGroup; model: M
       alive = false;
       if (made) dispose(made);
     };
-  }, [group, model, ramp, onBuilt]);
+  }, [group, model, onBuilt]);
   if (!built) return null;
   return (
     <>
@@ -271,7 +284,7 @@ function Group({ group, model, ramp, onBuilt }: { group: BuildingGroup; model: M
   );
 }
 
-export function BuildingScene({ groups, ramp, onReady }: { groups: BuildingGroup[]; ramp: THREE.Texture; onReady: (keys: string[]) => void }) {
+export function BuildingScene({ groups, onReady }: { groups: BuildingGroup[]; onReady: (keys: string[]) => void }) {
   const [models, setModels] = useState<ReadonlyMap<string, Model>>(new Map());
   // Groups made ready are told to SiteScene together, after the others waiting with them.
   const pending = useRef<string[]>([]);
@@ -308,7 +321,7 @@ export function BuildingScene({ groups, ramp, onReady }: { groups: BuildingGroup
     <>
       {groups.map((g) => {
         const model = models.get(g.url);
-        return model ? <Group key={groupKey(g.name, g.style)} group={g} model={model} ramp={ramp} onBuilt={onBuilt} /> : null;
+        return model ? <Group key={groupKey(g.name, g.style)} group={g} model={model} onBuilt={onBuilt} /> : null;
       })}
     </>
   );

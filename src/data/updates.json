@@ -1,7 +1,7 @@
 [
   {
-    "date": "2026-11-06",
-    "title": "A Power for Every Dao",
+    "date": "2026-11-07",
+    "title": "A Power for Every Dao, and Real Models on Itch",
     "intro": "",
     "sections": [
       {
@@ -29,6 +29,39 @@
         "items": [
           "A fused Dao now holds the abilities of both its parents, with no slot needed.",
           "Each of the 12 adds one effect only it has, like a volley of falling blades or rising from the ash."
+        ]
+      },
+      {
+        "heading": "The 3D world on itch",
+        "items": [
+          "If you play on itch, the 3D world now shows its real models. A bug had been drawing plain stand-ins for every character, building, tree and beast there."
+        ]
+      },
+      {
+        "heading": "Techniques",
+        "items": [
+          "Every technique card now says what it does in real numbers: how hard it hits, how long a stance lasts, and what it costs. Mastery is counted in.",
+          "The same details show on your belt and in the Codex."
+        ]
+      },
+      {
+        "heading": "Beasts",
+        "items": [
+          "Beasts now grow with your Beast Taming past level 99, up to 120. If you're past 99, you can feed them again.",
+          "Your beasts are a quarter smaller when they walk with you in the 3D world. The one you ride stays full size."
+        ]
+      },
+      {
+        "heading": "Heavenly Ranking",
+        "items": [
+          "A player's build now loads when you weigh them up or challenge them, not with the whole board.",
+          "Boards are kept for 3 minutes, and Refresh can fetch one again after 30 seconds."
+        ]
+      },
+      {
+        "heading": "Cloud saves",
+        "items": [
+          "Cloud saves now go up every 5 minutes instead of every minute, and still when you close or hide the game. Your device keeps saving every 15 seconds."
         ]
       }
     ],

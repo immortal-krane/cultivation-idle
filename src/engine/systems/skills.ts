@@ -78,12 +78,22 @@ const SKILL_DAOS: Record<SkillId, DaoId[]> = {
  * under the ceiling to over it still counts in full, because being taxed for crossing a line in
  * the same breath you reach it reads as a bug.
  */
+/**
+ * A cultivator sees further than their craft has gone (O_foR_LiL_olD): a profession far below what your
+ * realm could reach learns faster, ×2 from 20 levels short, ×3 from 40 and ×5 from 60. So an immortal
+ * who never picked up a craft is not asked to spend days on the first levels of it.
+ */
+export function realmInsightMult(level: number, cap: number): number {
+  const gap = cap - level;
+  return gap >= 60 ? 5 : gap >= 40 ? 3 : gap >= 20 ? 2 : 1;
+}
+
 export function gainSkillXp(g: GameContext, skill: SkillId, amount: number): void {
   const data = g.state.skills[skill];
   const cap = skillCap(g.state);
   const before = levelFromXp(data.xp, cap);
   // Muscle Memory (systems/memory.ts) hurries a skill back to where a past life had it; never past the ceiling.
-  data.xp += before >= cap ? amount * CAPPED_XP_RATE : amount * skillCatchUp(g.state, skill);
+  data.xp += before >= cap ? amount * CAPPED_XP_RATE : amount * skillCatchUp(g.state, skill) * realmInsightMult(before, cap);
   const after = levelFromXp(data.xp, cap);
   if (after > before) {
     g.log(`${SKILLS[skill].name} reached level ${after}.`, 'success');

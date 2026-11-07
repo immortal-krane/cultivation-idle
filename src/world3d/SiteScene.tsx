@@ -52,7 +52,7 @@ export function SiteScene({ site, ramp }: { site: Site; ramp: THREE.Texture }) {
       {built.plaques.map((p, i) => (
         <PlaqueMesh key={i} p={p} />
       ))}
-      {groups.length > 0 && <BuildingScene groups={groups} ramp={ramp} onReady={onReady} />}
+      {groups.length > 0 && <BuildingScene groups={groups} onReady={onReady} />}
     </>
   );
 }

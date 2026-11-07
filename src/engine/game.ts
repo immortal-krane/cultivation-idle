@@ -1,4 +1,5 @@
 import { tendByHand } from './systems/handcraft';
+import { queueFight, unqueueFight } from './systems/combatQueue';
 import { abilityValue, atUnity } from './systems/daoAbilities';
 import type { DaoAbilitySlot } from '../data/daoAbilities';
 import { setAbilitySlot, setSideJob, stepAhead, tickDaoUtility } from './systems/daoAbilities';
@@ -56,7 +57,7 @@ import type { FireMode } from '../data/crafting';
 import type { ToolKind } from '../data/types';
 import { equipTool, setFireMode, setQualityCap, unequipTool } from './systems/crafting';
 import { clearPlot, fertilize, harvest, plant, tickFarming } from './systems/farming';
-import { installFormation, removeFormation, tickFormations } from './systems/formations';
+import { applyFormationPreset, deleteFormationPreset, installFormation, removeFormation, saveFormationPreset, tickFormations } from './systems/formations';
 import { attemptRefine } from './systems/refinement';
 import type { RoomId } from '../data/abode';
 import type { Gender } from '../data/pronouns';
@@ -746,6 +747,29 @@ export class Game implements GameContext {
     this.commit();
   }
 
+  queueFight(regionId: string, monsterId: string, qty: number): boolean {
+    const ok = queueFight(this.state, regionId, monsterId, qty);
+    if (ok) this.commit();
+    return ok;
+  }
+
+  unqueueFight(index: number): void {
+    if (unqueueFight(this.state, index)) this.stopAction();
+    else this.commit();
+  }
+
+  /** Start the combat queue, or carry on with it from where it was paused. */
+  runFightQueue(): void {
+    const job = this.state.combatQueue[0];
+    if (!job) return;
+    this.startCombat(job.regionId, job.monsterId);
+    const a = this.state.action;
+    if (a?.type === 'combat' && a.monsterId === job.monsterId) {
+      a.queued = true;
+      this.commit();
+    }
+  }
+
   startDungeon(dungeonId: string): void {
     const previous = { action: this.state.action, combat: this.state.combat };
     this.stopCombat();
@@ -1226,6 +1250,19 @@ export class Game implements GameContext {
   }
 
   // Formations
+  saveFormationPreset(index: number, name: string): void {
+    if (saveFormationPreset(this.state, index, name)) this.commit();
+  }
+
+  deleteFormationPreset(index: number): void {
+    deleteFormationPreset(this.state, index);
+    this.commit();
+  }
+
+  applyFormationPreset(index: number): void {
+    if (applyFormationPreset(this, index)) this.commit();
+  }
+
   installFormation(slot: number, itemId: string): void {
     installFormation(this, slot, itemId);
     this.commit();

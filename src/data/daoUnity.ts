@@ -61,7 +61,7 @@ export const DAO_UNITY: Record<DaoId, UnityEffect> = {
   gravity: { name: 'The Long Fall', says: 'Every foe attacks 10% slower.' },
   tribulation: { name: 'Thunder Within', says: 'Your plain strikes sometimes call down the storm you kept, for more the more bolts you took.' },
   // Cosmological: utility
-  heaven: { name: 'The Mandate', says: 'Each bolt you survive counts twice toward your Lightning Refinement.' },
+  heaven: { name: 'The Mandate', says: 'Each bolt you survive gives twice the Lightning Refinement: +1% max vitality instead of +0.5%.' },
   origin: { name: 'First Breath', says: 'A new life has one more reroll of its spirit root.' },
   time: { name: 'Lord of the River', says: 'Once per hour of fighting, a foe stops acting for 3 seconds.' },
   space: { name: 'Folded', says: 'Teleporting somewhere you have never been costs no more than anywhere else.' },

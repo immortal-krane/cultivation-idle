@@ -6650,3 +6650,12 @@ one made for the realm and waits out toxicity.
 Each of the 82 Daos gains one named effect at Unity while its ability is awake (`atUnity`), and each of the 12 fused
 Daos holds both parents' abilities with no slot and adds one effect (`fusedIs`). The words are in
 `src/data/daoUnity.ts`; each is worked at the moment it happens, in the system it belongs to. Save version 99.
+
+## Small requests and the combat queue (2026-11-07)
+
+The Character page says what each grade gives. The guide has a stats page (`src/wiki/stats.tsx`). Formations keep named
+layouts (`formations.presets`, up to 6). The Combat page finds a beast by name and has a queue of so many kills of each
+(`systems/combatQueue.ts`, up to 10 jobs). Save version 100.
+
+High recipes' experience is capped at about what the best ordinary recipe pays for the same time (`HIGH_XP_PER_SEC`).
+A profession well below its realm's ceiling learns ×2, ×3 or ×5 faster (`realmInsightMult`).

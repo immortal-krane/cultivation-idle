@@ -1,4 +1,5 @@
 import { BELOW_OPENS } from '../../data/worldBelow';
+import { COMBAT_JOB_MAX, COMBAT_QUEUE_MAX, fightQueueRunning } from '../../engine/systems/combatQueue';
 import type { Blow } from '../../engine/state';
 import { belowBlocker } from '../../engine/systems/worldBelow';
 import { useState, type CSSProperties } from 'react';
@@ -57,6 +58,8 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
   const lvl = pathLevel(s, path.id);
   const cap = REALMS[s.player.realm].skillCap;
   const mismatch = weaponMismatch(s);
+  // How many kills the + on a beast's card asks for.
+  const [perJob, setPerJob] = useState(50);
 
   return (
     <div>
@@ -72,6 +75,9 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
 
       <InvasionPanel />
       {s.combat && (s.action?.type === 'combat' || s.action?.type === 'dungeon' || s.action?.type === 'invasion') && <BattlePanel />}
+
+      <CombatQueuePanel />
+      <FoeSearch regions={[...reachable, ...below]} perJob={perJob} setPerJob={setPerJob} />
 
       <div className="tabs">
         {reachable.map((r) => (
@@ -120,7 +126,7 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
           {belowLocked && <div className="panel mb-3 warning-text text-sm">{belowLocked}</div>}
           <div className="grid">
             {region.monsters.map((id) => (
-              <MonsterCard key={id} regionId={region.id} monsterId={id} />
+              <MonsterCard key={id} regionId={region.id} monsterId={id} perJob={perJob} />
             ))}
           </div>
         </>
@@ -137,7 +143,77 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
   );
 }
 
-function MonsterCard({ regionId, monsterId }: { regionId: string; monsterId: string }) {
+/** The combat queue (systems/combatQueue.ts): so many kills of one beast, then the next. */
+function CombatQueuePanel() {
+  const game = useGame();
+  const s = game.state;
+  const q = s.combatQueue;
+  if (!q.length) return null;
+  const running = fightQueueRunning(s);
+  return (
+    <section className="panel col mb-3" aria-label="Combat queue" style={{ gap: 6 }}>
+      <div className="spread wrap">
+        <h3 style={{ margin: 0 }}>Combat queue</h3>
+        <span className={`text-xs ${running ? 'jade' : 'faint'}`}>
+          {q.length} of {COMBAT_QUEUE_MAX} · {running ? 'running' : 'paused'}
+        </span>
+      </div>
+      {q.map((job, i) => (
+        <div key={`${i}-${job.monsterId}`} className="spread wrap">
+          <span className="col" style={{ gap: 2, flex: '1 1 200px' }}>
+            <span>
+              {i + 1}. {MONSTERS[job.monsterId].name}
+            </span>
+            <Bar value={job.done} max={job.qty} label={`${job.done.toLocaleString()} / ${job.qty.toLocaleString()}`} />
+          </span>
+          <button className="small" aria-label={`Take ${MONSTERS[job.monsterId].name} out of the queue`} onClick={() => game.unqueueFight(i)}>
+            ✕
+          </button>
+        </div>
+      ))}
+      <div>
+        <button className={running ? 'small' : 'small primary'} onClick={() => (running ? game.stopAction() : game.runFightQueue())}>
+          {running ? 'Pause' : 'Start the queue'}
+        </button>
+      </div>
+      <span className="faint text-xs">Each job is done in turn, away or not, and then you return to meditation. A defeat, or starting anything by hand, pauses it.</span>
+    </section>
+  );
+}
+
+/** Find a beast by name in every place open to you, and set how many kills the + on a card asks for. */
+function FoeSearch({ regions, perJob, setPerJob }: { regions: typeof REGIONS; perJob: number; setPerJob: (n: number) => void }) {
+  const [query, setQuery] = useState('');
+  const q = query.trim().toLowerCase();
+  const hits = q ? regions.flatMap((r) => r.monsters.filter((id) => MONSTERS[id].name.toLowerCase().includes(q)).map((id) => ({ regionId: r.id, regionName: r.name, id }))) : [];
+  return (
+    <div className="col mb-3" style={{ gap: 8 }}>
+      <div className="row wrap" style={{ gap: 12 }}>
+        <label className="row text-sm" style={{ gap: 6 }}>
+          <span className="muted">Find a beast</span>
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </label>
+        <label className="row text-sm" style={{ gap: 6 }}>
+          <span className="muted">Kills for each + on a card</span>
+          <input type="number" min={1} max={COMBAT_JOB_MAX} style={{ width: 90 }} value={perJob} onChange={(e) => setPerJob(Math.max(1, Math.min(COMBAT_JOB_MAX, Number(e.target.value) || 1)))} />
+        </label>
+      </div>
+      {q && (
+        hits.length ? (
+          <div className="grid">
+            {hits.slice(0, 24).map((h) => (
+              <MonsterCard key={`${h.regionId}:${h.id}`} regionId={h.regionId} monsterId={h.id} perJob={perJob} place={h.regionName} />
+            ))}
+          </div>
+        ) : (
+          <span className="muted text-sm">No beast by that name in the places open to you.</span>
+        )
+      )}
+    </div>
+  );
+}
+
+function MonsterCard({ regionId, monsterId, perJob = 50, place }: { regionId: string; monsterId: string; perJob?: number; place?: string }) {
   const game = useGame();
   const s = game.state;
   const m = MONSTERS[monsterId];
@@ -213,9 +289,21 @@ function MonsterCard({ regionId, monsterId }: { regionId: string; monsterId: str
           ))}
         </div>
       </details>
-      <button className={fighting ? 'danger' : 'primary'} onClick={() => (fighting ? game.stopAction() : game.startCombat(regionId, monsterId))}>
-        {fighting ? 'Retreat' : 'Fight'}
-      </button>
+      {place && <span className="faint text-xs">In {place}</span>}
+      <div className="row" style={{ gap: 6 }}>
+        <button style={{ flex: 1 }} className={fighting ? 'danger' : 'primary'} onClick={() => (fighting ? game.stopAction() : game.startCombat(regionId, monsterId))}>
+          {fighting ? 'Retreat' : 'Fight'}
+        </button>
+        <button
+          className="small"
+          disabled={s.combatQueue.length >= COMBAT_QUEUE_MAX}
+          aria-label={`Add ${perJob} kills of ${m.name} to the combat queue`}
+          title={`Add ${perJob} kills to the combat queue`}
+          onClick={() => game.queueFight(regionId, monsterId, perJob)}
+        >
+          +
+        </button>
+      </div>
     </div>
   );
 }

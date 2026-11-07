@@ -4,6 +4,7 @@ import { GettingStarted, Home } from './pages';
 import { CombatGuide, CultivationGuide, DomainGuide, FortuneGuide, LegacyGuide, ProfessionsGuide, WorldGuide } from './byPage';
 import { World } from './world';
 import { Questions } from './questions';
+import { Stats } from './stats';
 
 /** A page of the wiki on ascendantdao.com (src/wiki/pages.tsx draws them; `npm run wiki` writes them). */
 export interface WikiPage {
@@ -34,6 +35,12 @@ export const WIKI_PAGES: WikiPage[] = [
     title: 'Questions',
     description: 'The questions Ascendant Dao players ask most: taming beasts, techniques you cannot belt, meals, crafting experience, the Upper Lands and more.',
     body: Questions,
+  },
+  {
+    path: 'wiki/stats',
+    title: 'What every stat means',
+    description: 'What every Ascendant Dao stat does: vitality, attack, accuracy, evasion, defence, crit, purity, stability, toxicity, Dao Heart, luck and karma.',
+    body: Stats,
   },
   // The game, page by page (src/wiki/byPage.tsx): one for each group of the sidebar, in its order.
   {

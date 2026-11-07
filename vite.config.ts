@@ -151,6 +151,7 @@ export default defineConfig(({ mode }) => {
               wiki: 'wiki/index.html',
               wikiGettingStarted: 'wiki/getting-started/index.html',
               wikiQuestions: 'wiki/questions/index.html',
+              wikiStats: 'wiki/stats/index.html',
               wikiCultivation: 'wiki/cultivation/index.html',
               wikiDomain: 'wiki/domain/index.html',
               wikiCombat: 'wiki/combat/index.html',
