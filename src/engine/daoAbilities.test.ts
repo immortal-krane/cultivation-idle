@@ -3,7 +3,10 @@ import { SPECIES_BY_EGG } from '../data/beasts';
 import { ABILITY_LEVEL, DAO_ABILITIES, DAO_ABILITY_BY_DAO, ORIGIN_UNTIL_REALM } from '../data/daoAbilities';
 import { ITEM_LIST } from '../data/items';
 import { SKILL_ACTIONS, SKILLS } from '../data/skills';
-import { ALL_DAO_ORDER, DAOS, MAX_DAO_LEVEL, unityInPlaceOfOwn, type DaoId } from '../data/daos';
+import { REFINING_STONE } from '../data/crafting';
+import { CROP_BY_ID } from '../data/farming';
+import { ALL_DAO_ORDER, DAOS, MAX_DAO_LEVEL, UNIQUE_DAOS, unityInPlaceOfOwn, type DaoId } from '../data/daos';
+import { DAO_UNITY, FUSED_EFFECTS } from '../data/daoUnity';
 import { FINAL_REALM, REALMS } from '../data/realms';
 import { SMALL_DAO_THEMES, smallDaoAt } from '../data/smallDaos';
 import { EPOCHS, MYRIAD_DAOS_TOTAL, SECOND_EPOCHS, SMALL_DAOS_TOTAL } from '../data/universe';
@@ -13,12 +16,14 @@ import type { PathId } from '../data/types';
 import { Game } from './game';
 import { upgradeRaw } from './save';
 import { createInitialState } from './state';
-import { abilityAwake, abilitySlotBlocker, abilitySlotCount, abilityTier, abilityValue, daoAbilitySources, knottedThread, sideJobs, stepAheadBlocker, waitSpeed } from './systems/daoAbilities';
-import { growthRate } from './systems/farming';
-import { addItem } from './systems/inventory';
+import { abilityAwake, abilitySlotBlocker, abilitySlotCount, abilityTier, abilityValue, atUnity, daoAbilitySources, isFullMoon, knottedThread, sideJobs, stepAheadBlocker, tickDaoUtility, waitSpeed } from './systems/daoAbilities';
+import { growthRate, growthTarget, tickFarming } from './systems/farming';
+import { addItem, itemCount } from './systems/inventory';
+import { attemptRefine, daoRefineCost } from './systems/refinement';
+import { localDateKey } from './systems/time';
 import { reachable, roadDaysTo, teleportCost } from './systems/map';
 import { effectiveInterval } from './systems/skills';
-import { endLife, lifeImprintBreakdown, rebirthState } from './systems/legacy';
+import { endLife, lifeImprintBreakdown, lifeImprints, rebirthState } from './systems/legacy';
 import { awakenDaos, daoWakeRealm } from './systems/memory';
 import { daoPower, daoRealmBlocker, gainInsight, isDaoReady, ownDaoGateMet } from './systems/dao';
 import { myriadDaos, smallDaos, universeSources } from './systems/universe';
@@ -306,6 +311,149 @@ describe('the utility abilities', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('Unity, and the fused Daos', () => {
+  const unity = (id: DaoId) => {
+    const g = game();
+    slot(g, id, MAX_DAO_LEVEL);
+    return g;
+  };
+  /** A long fight on a tough foe, the player kept alive: how much damage it did. */
+  const dealt = (g: Game) => {
+    g.state.equipment.weapon = g.state.equipment.weapon ?? null;
+    fight(g, someMonster);
+    const c = g.state.combat!;
+    c.enemyHp = 1e15;
+    const start = c.enemyHp;
+    for (let i = 0; i < 400; i++) {
+      g.state.player.hp = 1e9;
+      tickCombat(g, 0.25);
+    }
+    return start - g.state.combat!.enemyHp;
+  };
+
+  it('every Dao has an effect at Unity, and every fused Dao one of its own', () => {
+    for (const id of ALL_DAO_ORDER) expect(DAO_UNITY[id]?.says, id).toBeTruthy();
+    for (const d of UNIQUE_DAOS) expect(FUSED_EFFECTS[d.id]?.says, d.id).toBeTruthy();
+    expect(new Set(Object.values(DAO_UNITY).map((u) => u.name)).size).toBe(ALL_DAO_ORDER.length);
+  });
+
+  it('needs Unity, and the slot', () => {
+    const g = game();
+    g.state.daos.fire.level = MAX_DAO_LEVEL;
+    expect(atUnity(g.state, 'fire')).toBe(false);
+    g.state.legacy.daoBuild.combat = ['fire'];
+    expect(atUnity(g.state, 'fire')).toBe(true);
+    g.state.daos.fire.level = MAX_DAO_LEVEL - 1;
+    expect(atUnity(g.state, 'fire')).toBe(false);
+  });
+
+  it('every ability at Unity fights and passes the time without breaking the numbers', () => {
+    for (const a of DAO_ABILITIES) {
+      const g = unity(a.dao);
+      g.state.daos.yin.level = g.state.daos.yang.level = ABILITY_LEVEL;
+      g.state.daoPowers.stormBolts = 20;
+      expect(Number.isFinite(dealt(g)), a.name).toBe(true);
+      expect(Number.isFinite(g.state.player.qi), a.name).toBe(true);
+      const idle = unity(a.dao);
+      idle.meditate();
+      idle.simulate(60, 1, true);
+      expect(Number.isFinite(idle.state.player.qi), a.name).toBe(true);
+    }
+  });
+
+  it('every fused Dao fights without breaking the numbers, and wakes both its parents with no slot', () => {
+    for (const d of UNIQUE_DAOS) {
+      const g = game();
+      for (const p of d.parents) g.state.daos[p].level = MAX_DAO_LEVEL;
+      g.state.uniqueDao.id = d.id;
+      g.state.uniqueDao.level = 1;
+      g.state.daoPowers.stormBolts = 20;
+      for (const p of d.parents) expect(abilityAwake(g.state, p), `${d.id} ${p}`).toBe(DAO_ABILITY_BY_DAO[p] !== undefined);
+      expect(Number.isFinite(dealt(g)), d.id).toBe(true);
+    }
+  });
+
+  it('the Falling Blades and the Sky Divided do more than the same Daos without them', () => {
+    const blades = () => {
+      const g = game();
+      g.state.daos.sword.level = MAX_DAO_LEVEL;
+      g.state.legacy.daoBuild.combat = ['sword'];
+      return g;
+    };
+    const plain = dealt(blades());
+    const g = blades();
+    g.state.uniqueDao.id = 'myriadBlades';
+    g.state.uniqueDao.level = 1;
+    expect(dealt(g)).toBeGreaterThan(plain);
+  });
+
+  it('Monsoon harvests a ripe crop by itself', () => {
+    const g = unity('rain');
+    const crop = Object.values(CROP_BY_ID)[0];
+    g.state.farming.plots[0] = { crop: crop.id, growthSec: growthTarget(crop), fertilized: false };
+    const before = g.state.stats.harvests ?? 0;
+    tickFarming(g, 1);
+    expect(g.state.stats.harvests ?? 0).toBe(before + 1);
+  });
+
+  it('Walking on Wind makes a short road no time at all', () => {
+    const g = unity('wind');
+    const short = reachable(g.state).find((r) => roadDaysTo(game().state, r.id) * 0.7 <= 1);
+    if (short) expect(roadDaysTo(g.state, short.id)).toBe(0);
+  });
+
+  it('The Earth\'s Heart frees the first rune of the day only', () => {
+    const g = unity('magma');
+    expect(daoRefineCost(g.state, 0).stones).toBe(0);
+    g.state.daoPowers.magmaDay = localDateKey(Date.now());
+    expect(daoRefineCost(g.state, 0).stones).toBeGreaterThan(0);
+  });
+
+  it('Unbroken keeps a failed rune where it was', () => {
+    const g = unity('forging');
+    g.state.refinement.weapon = 12;
+    addItem(g.state, REFINING_STONE, 1000);
+    g.state.spiritStones = 1e15;
+    for (let i = 0; i < 40; i++) {
+      const before = g.state.refinement.weapon;
+      attemptRefine(g, 'weapon');
+      expect(g.state.refinement.weapon).toBeGreaterThanOrEqual(before);
+      if (g.state.refinement.weapon >= 15) break;
+    }
+  });
+
+  it('Both Banks steps ahead twice a day', () => {
+    const g = unity('spacetime');
+    g.state.beasts.incubators[0] = { eggItem: Object.keys(SPECIES_BY_EGG)[0], progressSec: 0 };
+    g.state.beasts.incubators[1] = { eggItem: Object.keys(SPECIES_BY_EGG)[0], progressSec: 0 };
+    expect(g.stepAhead()).toBe(true);
+    expect(g.stepAhead()).toBe(true);
+    expect(g.stepAhead()).toBe(false);
+  });
+
+  it('The Falling Star gives one fragment a day', () => {
+    const g = unity('star');
+    tickDaoUtility(g, 1, false);
+    tickDaoUtility(g, 1, false);
+    expect(itemCount(g.state, 'star_fragment')).toBe(1);
+  });
+
+  it('Turning Again adds a tenth to a life\'s imprints', () => {
+    const plain = game();
+    plain.state.player.realm = 6;
+    const g = unity('samsara');
+    g.state.player.realm = 6;
+    plain.state.daos.samsara.level = MAX_DAO_LEVEL;
+    plain.state.legacy.remembered.daos.samsara = 0;
+    expect(lifeImprints(g.state, 'voluntary')).toBeGreaterThan(lifeImprints(plain.state, 'voluntary'));
+  });
+
+  it('the moon knows a real full moon from a new one', () => {
+    expect(isFullMoon(Date.UTC(2024, 0, 25, 18))).toBe(true);
+    expect(isFullMoon(Date.UTC(2024, 0, 11, 12))).toBe(false);
   });
 });
 

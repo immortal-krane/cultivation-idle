@@ -1,5 +1,5 @@
 import { CROP_BY_ID, FERTILIZER, FERTILIZER_YIELD_BONUS, PLOT_LEVELS, type CropDef } from '../../data/farming';
-import { abilityValue, waitSpeed } from './daoAbilities';
+import { abilityValue, atUnity, fusedIs, waitSpeed } from './daoAbilities';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import { chance, randInt } from '../rng';
@@ -95,9 +95,10 @@ export function harvest(g: GameContext, index: number): boolean {
 
   s.farming.plots[index] = { crop: null, growthSec: 0, fertilized: false };
   // Regrowth: it comes back by itself, with no seed.
-  const regrowth = abilityValue(s, 'wood');
+  const regrowth = abilityValue(s, 'wood') + (fusedIs(s, 'myriadGrowth') ? 25 : 0);
   if (regrowth && chance(s.rng, regrowth / 100)) {
-    s.farming.plots[index] = { crop: crop.id, growthSec: 0, fertilized: false };
+    // Forest Memory: it remembers being half grown.
+    s.farming.plots[index] = { crop: crop.id, growthSec: atUnity(s, 'wood') ? growthTarget(crop) / 2 : 0, fertilized: false };
     return true;
   }
   if (s.farming.auto && itemCount(s, crop.seed) > 0 && plant(g, index, crop.id, true) && itemCount(s, FERTILIZER) > 0) {
@@ -115,6 +116,8 @@ export function tickFarming(g: GameContext, dt: number): void {
     const crop = plot.crop ? CROP_BY_ID[plot.crop] : undefined;
     if (!crop) continue;
     plot.growthSec = Math.min(growthTarget(crop), plot.growthSec + dt * rate);
+    // Monsoon: it comes in by itself.
+    if (atUnity(s, 'rain') && isPlotReady(s, i)) harvest(g, i);
     if (s.farming.auto && plot.growthSec >= growthTarget(crop)) harvest(g, i);
   }
 }

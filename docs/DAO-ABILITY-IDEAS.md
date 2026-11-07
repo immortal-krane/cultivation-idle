@@ -7,8 +7,8 @@ the source for whatever has been built.
 ## Releases
 
 1. **Slots, kept Daos and the combat abilities** (released 2026-11-06), with Seed, Intent and Domain numbers.
-2. **Utility abilities and the utility slots** (built). Samsara changes here (below).
-3. **Fused Daos and the 82 Unity effects.**
+2. **Utility abilities and the utility slots** (committed). Samsara changes here (below).
+3. **Fused Daos and the 82 Unity effects** (built). The words are in `src/data/daoUnity.ts`.
 
 ## How it works
 

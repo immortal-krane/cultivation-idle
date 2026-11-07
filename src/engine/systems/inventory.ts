@@ -1,5 +1,5 @@
 import { earnStones } from '../state';
-import { abilityValue } from './daoAbilities';
+import { abilityValue, atUnity } from './daoAbilities';
 import { TECHNIQUES } from '../../data/combat';
 import { gradedItemId, isGraded, ITEMS } from '../../data/items';
 import { PILL_GRADES } from '../../data/crafting';
@@ -153,7 +153,7 @@ export function consumePill(g: GameContext, itemId: string, silent = false): boo
   const efficacy = pillEfficacy(s.player.toxicity, g.mods()) * potency(resistance);
   removeItem(s, itemId, 1);
   s.player.toxicity += pill.toxicity * (1 - abilityValue(s, 'medicine') / 100);
-  s.resistance.byPill[itemId] = Math.min(RESISTANCE_CAP, resistance + RESISTANCE_PER_DOSE);
+  s.resistance.byPill[itemId] = Math.min(RESISTANCE_CAP, resistance + RESISTANCE_PER_DOSE * (atUnity(s, 'medicine') ? 0.5 : 1));
   if (resistance < RESISTANCE_CAP && s.resistance.byPill[itemId] >= RESISTANCE_CAP && !silent) {
     g.log(`Your body has stopped answering ${def.name}. Leave it alone a while, or purge.`, 'warning');
   }
@@ -226,7 +226,7 @@ export function consumeFood(g: GameContext, itemId: string, silent = false): boo
   if (!food || itemCount(s, itemId) <= 0) return false;
   removeItem(s, itemId, 1);
   const stats = playerStats(s, g.mods());
-  s.player.hp = Math.min(stats.maxHp, s.player.hp + food.heal);
+  s.player.hp = atUnity(s, 'cooking') ? stats.maxHp : Math.min(stats.maxHp, s.player.hp + food.heal);
   // One meal at a time: a second dish's buff takes the place of the first, and says so (cerel had a
   // mooncake and a tea and could not tell why only one held).
   const before = s.buffs.find((b) => b.id === MEAL_BUFF_ID);

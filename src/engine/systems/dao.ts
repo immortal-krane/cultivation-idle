@@ -33,6 +33,7 @@ import {
   type DaoId,
   type UniqueDaoDef,
 } from '../../data/daos';
+import { atUnity } from './daoAbilities';
 import { daoStillWaking, daoWakeRealm } from './memory';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
@@ -370,7 +371,7 @@ export function attemptDaoBreakthrough(g: GameContext, id: DaoId, catalystIds: s
   }
   // A failure costs comprehension, not the whole level.
   d.percent = Math.max(0, d.percent - DAO_PERCENT_MAX * DAO_FAIL_INSIGHT_LOSS);
-  d.confusionSec = DAO_CONFUSION_SEC;
+  d.confusionSec = atUnity(s, 'oblivion') ? 0 : DAO_CONFUSION_SEC;
   g.log(`The ${DAOS[id].name} slips through your fingers. Dao Confusion clouds your mind.`, 'danger');
   return false;
 }

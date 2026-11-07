@@ -1,5 +1,5 @@
 import { combatPuppetSlotFor, workerSlotsFor, workshopSpeedBonus } from '../../data/abode';
-import { abilityValue } from './daoAbilities';
+import { abilityValue, atUnity } from './daoAbilities';
 import { gradedItemId, isGraded, ITEMS } from '../../data/items';
 import { PUPPET_BY_ITEM, PUPPET_XP_MULT, PUPPET_XP_MULT_FULL, SENSE_WORKER_MARKS, SENSE_WORKERS_WORKSHOP, type PuppetDef } from '../../data/puppets';
 import { SKILL_ACTIONS } from '../../data/skills';
@@ -31,7 +31,7 @@ export function puppetXpMult(state: GameState): number {
 }
 
 export function hasCombatPuppetSlot(state: GameState): boolean {
-  return combatPuppetSlotFor(roomLevel(state, 'puppetWorkshop'));
+  return combatPuppetSlotFor(roomLevel(state, 'puppetWorkshop')) || atUnity(state, 'puppet');
 }
 
 export function workerSpeed(state: GameState, puppet: PuppetDef): number {

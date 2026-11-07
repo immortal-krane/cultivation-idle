@@ -1,4 +1,5 @@
 import { FIRE_MODES, FIRE_SKILLS, LEVEL_QUALITY, LEVEL_SPEED_PCT, LEVEL_YIELD_PCT, modeName, QUALITY_BASE, QUALITY_SKILLS, QUALITY_THRESHOLDS, type FireMode } from '../../data/crafting';
+import { atUnity } from './daoAbilities';
 import { ITEMS } from '../../data/items';
 import { SKILLS } from '../../data/skills';
 import type { SkillActionDef, SkillId, ToolKind } from '../../data/types';
@@ -91,6 +92,8 @@ export function craftTimeMult(state: GameState, def: SkillActionDef): number {
 }
 
 export function ruinChance(state: GameState, def: SkillActionDef): number {
+  // The Clean Pill.
+  if (def.skill === 'alchemy' && atUnity(state, 'alchemy')) return 0;
   return isQualitySkill(def.skill) ? FIRE_MODES[state.crafting.fireMode].ruinChance : 0;
 }
 

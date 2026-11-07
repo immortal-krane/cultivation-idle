@@ -1,5 +1,5 @@
 import { spendStones } from '../state';
-import { abilityValue } from './daoAbilities';
+import { abilityValue, atUnity } from './daoAbilities';
 import {
   apertureCapacity,
   apertureUsed,
@@ -211,7 +211,8 @@ export function tickGu(ctx: GameContext): void {
         inst.hungryDays = 0;
       } else {
         inst.hungryDays++;
-        if (inst.hungryDays >= STARVE_DAYS) {
+        // The Queen: dormant, never dead.
+        if (inst.hungryDays >= STARVE_DAYS && !atUnity(s, 'gu')) {
           s.gu.held = s.gu.held.filter((g) => g.uid !== inst.uid);
           s.gu.starved++;
           report.died.push(def.name);

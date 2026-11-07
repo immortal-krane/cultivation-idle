@@ -105,9 +105,11 @@ test.describe('a fight you can see', () => {
   });
 
   test('a foe that falls dissolves, and the next comes out of the ink', async ({ page }) => {
-    await fightIn(page, 'Spirit Rabbit');
-    await expect(page.locator('.foe-stage.defeated')).toBeAttached({ timeout: 8_000 });
-    await expect(page.locator('.foe-stage.arrive')).toBeAttached({ timeout: 8_000 });
+    // A foe that lasts a few blows. The save's strong cultivator casts as a foe appears, so a rabbit could
+    // die in the moment it arrived and never be drawn, and this failed about one time in ten.
+    await fightIn(page, 'Green Scale Serpent', { weak: true });
+    await page.locator('.foe-stage.defeated').waitFor({ state: 'attached', timeout: 30_000 });
+    await page.locator('.foe-stage.arrive').waitFor({ state: 'attached', timeout: 8_000 });
   });
 
   test('the numbers go when they have risen, rather than piling up', async ({ page }) => {

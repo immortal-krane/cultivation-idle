@@ -1,5 +1,5 @@
 import { addSoulForce, soulRate } from './soul';
-import { abilityValue, waitSpeed } from './daoAbilities';
+import { abilityValue, atUnity, waitSpeed } from './daoAbilities';
 import { DAY_REAL_SEC } from '../../data/time';
 import { EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP, MOMENTS, momentsFor, SECLUSION_BY_ID, SECLUSION_REALM_REQ, WALL_TERM, WALL_TERM_ID, wallDays, type MomentKind, type SeclusionFocus, type SeclusionTermDef, heartAfter } from '../../data/seclusion';
 import { addKarma } from './karma';
@@ -161,7 +161,7 @@ export function emerge(ctx: GameContext, force = false): EmergeReport | null {
   // A moment still waiting when the door opens takes its default.
   if (s.seclusion.moment) answerMoment(ctx, MOMENTS[s.seclusion.moment.kind].fallback, true);
   if (insight > 0) feedDaos(ctx, ['wisdom'], insight * 0.25);
-  if (early) {
+  if (early && !atUnity(s, 'stone')) {
     s.player.daoHeart = Math.max(0, s.player.daoHeart - EARLY_EXIT_DAO_HEART);
   }
 

@@ -1,5 +1,5 @@
 import { layersOf } from '../modifiers';
-import { abilityValue } from './daoAbilities';
+import { abilityValue, atUnity } from './daoAbilities';
 import { ownDaoGateMet, unityDaoCount } from './dao';
 import { awakenDaos } from './memory';
 import { noteFailure } from './beyondPath';
@@ -435,7 +435,8 @@ function failBreakthrough(g: GameContext): void {
   s.buffs.push({ id: 'meridianInjury', name: 'Meridian Injury', kind: 'injury', modifiers: [{ key: 'cultivationPct', value: -50 }], remainingSec: BREAKTHROUGH_INJURY_SEC });
   g.log('The breakthrough fails! Your meridians tear and your base collapses, rebuild and stabilize it.', 'danger');
 
-  const deviation = 0.1 * (1 - p.daoHeart / 100) + p.toxicity / 200 + c.turbulence / 400;
+  // Still Water.
+  const deviation = (0.1 * (1 - p.daoHeart / 100) + p.toxicity / 200 + c.turbulence / 400) * (atUnity(s, 'yin') ? 0.5 : 1);
   if (nextFloat(s.rng) < deviation) {
     s.buffs = s.buffs.filter((b) => b.id !== 'qiDeviation');
     s.buffs.push({

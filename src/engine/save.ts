@@ -200,6 +200,16 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  98: (raw) => {
+    // The Unity effects.
+    if (raw.daoPowers) {
+      raw.daoPowers.stepUsed ??= raw.daoPowers.stepDay ? 1 : 0;
+      raw.daoPowers.starDay ??= '';
+      raw.daoPowers.magmaDay ??= '';
+      raw.daoPowers.readDay ??= '';
+    }
+    return raw;
+  },
   97: (raw) => {
     // The utility abilities.
     if (raw.daoPowers) {
@@ -217,7 +227,7 @@ const migrations: Record<number, Migration> = {
     // as far as this realm can hold.
     if (!raw.legacy || !raw.daos) return raw;
     raw.legacy.daoBuild ??= { combat: [], utility: [] };
-    raw.daoPowers ??= { cooldowns: {}, stormBolts: 0, painted: null, paintDay: -1, paintSec: 0, side: null, sideSec: 0, clock: '', stepDay: '', fateDay: '', fateUsed: 0 };
+    raw.daoPowers ??= { cooldowns: {}, stormBolts: 0, painted: null, paintDay: -1, paintSec: 0, side: null, sideSec: 0, clock: '', stepDay: '', stepUsed: 0, starDay: '', magmaDay: '', readDay: '', fateDay: '', fateUsed: 0 };
     raw.legacy.remembered = rememberLife(raw as GameState);
     awakenDaos(raw as GameState);
     return raw;

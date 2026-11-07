@@ -1,5 +1,5 @@
 import { awakenInnate, currentRank } from './ascent';
-import { abilityValue } from './daoAbilities';
+import { abilityValue, atUnity } from './daoAbilities';
 import { HEAVEN_RANK } from '../../data/physiqueRanks';
 import { feedDaos } from './dao';
 import { ITEMS } from '../../data/items';
@@ -508,7 +508,7 @@ export function chooseFloor(g: GameContext, choiceId: string, now: number): void
       }
       break;
     case 'treasure:search':
-      if (passLuck(g, treasureDifficulty(run.floor))) {
+      if (atUnity(g.state, 'truth') || passLuck(g, treasureDifficulty(run.floor))) {
         const t = rollWeighted(g, def.treasures);
         giveBag(run, t.itemId, t.qty);
         ev.result = `Hidden in the dust: ${t.qty}× ${ITEMS[t.itemId].name}!`;

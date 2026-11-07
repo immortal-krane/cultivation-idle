@@ -1,6 +1,6 @@
 import { DAILY_FORTUNE_RANGE } from '../../data/daily';
 import { chance } from '../rng';
-import { abilityValue } from './daoAbilities';
+import { abilityValue, atUnity } from './daoAbilities';
 import { OPPORTUNITY_INBOX_MAX } from '../../data/opportunities';
 import { feedDaos } from './dao';
 import { attuneCost, CONSTELLATIONS, MANSION_BY_ID, MANSION_RANK_LEVELS, MAX_MANSION_RANK, READING_BY_ID, REROLL_THREADS_PER_REALM } from '../../data/divination';
@@ -28,6 +28,8 @@ export function mansionCap(state: GameState): number {
 /** What a reading asks at your realm. */
 export function readingCost(state: GameState, id: string): { threads: number; fragments: number } {
   const r = READING_BY_ID[id];
+  // Fixed Stars: the first of the day.
+  if (atUnity(state, 'constellation') && state.daoPowers.readDay !== localDateKey(Date.now())) return { threads: 0, fragments: r.fragments };
   return { threads: Math.ceil(r.threads * rerollCost(state) * (1 - abilityValue(state, 'constellation') / 100)), fragments: r.fragments };
 }
 
@@ -72,6 +74,7 @@ export function castReading(g: GameContext, id: string, now: number): string | n
   const cost = readingCost(s, id);
   removeItem(s, 'fate_thread', cost.threads);
   if (cost.fragments) removeItem(s, 'star_fragment', cost.fragments);
+  if (atUnity(s, 'constellation')) s.daoPowers.readDay = localDateKey(now);
   s.divination.readings = { ...(s.divination.readings ?? {}), [id]: localDateKey(now) };
   addStat(s, 'readingsCast');
   feedDaos(g, ['star', 'constellation'], 50 * (1 + s.player.realm));

@@ -1,3 +1,4 @@
+import { FUSED_EFFECTS } from '../../data/daoUnity';
 import { DAO_LEVEL_NAMES, DAOS, MAX_DAO_LEVEL, UNIQUE_DAOS, UNIQUE_LEVEL_NAMES, UNIQUE_LEVEL_REALM_REQ, type UniqueDaoDef } from '../../data/daos';
 import { realmTitle } from '../../data/realms';
 import { daoLevel, uniqueBreakthroughPreview, uniqueDaoBlocker, uniqueDaoDef, uniqueDaoPower } from '../../engine/systems/dao';
@@ -117,6 +118,11 @@ function OwnDao() {
       )}
       {!done && (
         <>
+          {FUSED_EFFECTS[u.id!] && (
+            <div className="text-sm">
+              It holds the abilities of both its Daos, with no slot of its own. <span className="gold">{FUSED_EFFECTS[u.id!].name}:</span> {FUSED_EFFECTS[u.id!].says}
+            </div>
+          )}
           <Bar kind="gold" tall value={u.percent} max={100} label={`${Math.floor(u.percent)}% comprehended`} ariaLabel="Comprehension of your own Dao" />
           <div className="row wrap">
             <button className={comprehending ? 'danger' : 'primary'} onClick={() => (comprehending ? game.stopAction() : game.comprehendUnique())}>

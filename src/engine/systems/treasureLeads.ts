@@ -1,5 +1,5 @@
 import { spendStones } from '../state';
-import { abilityValue } from './daoAbilities';
+import { abilityValue, atUnity } from './daoAbilities';
 import { REGIONS, regionFloor } from '../../data/combat';
 import { FINDABLE_TREASURES, LEAD_KILLS, LEAD_PRICE_BASE, MAX_LEADS, TREASURE_BY_ID } from '../../data/treasures';
 import { nextFloat, randInt } from '../rng';
@@ -100,7 +100,7 @@ export function buyTreasureLead(g: GameContext): boolean {
 export function progressLeads(g: GameContext, regionId: string): void {
   const s = g.state;
   if (!s.treasures.leads.length) return;
-  for (const lead of s.treasures.leads) if (lead.regionId === regionId) lead.progress++;
+  for (const lead of s.treasures.leads) if (lead.regionId === regionId) lead.progress += atUnity(s, 'light') ? 2 : 1;
   const done = s.treasures.leads.filter((l) => l.progress >= l.need);
   if (!done.length) return;
   s.treasures.leads = s.treasures.leads.filter((l) => l.progress < l.need);

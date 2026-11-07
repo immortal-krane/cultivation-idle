@@ -1,5 +1,5 @@
 import { spendStones } from '../state';
-import { abilityValue } from './daoAbilities';
+import { abilityValue, atUnity } from './daoAbilities';
 import { MONSTERS, REGIONS } from '../../data/combat';
 import { feedDaos } from './dao';
 import { ambushChance, daysText, neighboursOf, REGION_MAP_BY_ID, roadDays, roadSupplies, HUNT_KILLS_PER_MINUTE, TELEPORT_KILLS_PER_ROAD, TELEPORT_MIN, TELEPORT_UNVISITED_MULT, type RegionMapDef } from '../../data/map';
@@ -32,7 +32,10 @@ export function travelDaysLeft(state: GameState): number {
 /** How long the road to a region takes you, at your realm (data/map.ts, roadDays). */
 export function roadDaysTo(state: GameState, toId: string): number {
   const to = REGION_MAP_BY_ID[toId];
-  return to ? roadDays(to.travelDays, state.player.realm) * (1 - abilityValue(state, 'wind') / 100) : 0;
+  if (!to) return 0;
+  const days = roadDays(to.travelDays, state.player.realm) * (1 - abilityValue(state, 'wind') / 100);
+  // Walking on Wind.
+  return days <= 1 && atUnity(state, 'wind') ? 0 : days;
 }
 
 /** Where you can go from here in one leg. */
@@ -115,7 +118,7 @@ export function stonesPerKill(realm: number): number {
 export function teleportCost(state: GameState, toId: string): number {
   const roads = roadsBetween(currentRegionId(state), toId);
   if (!Number.isFinite(roads)) return Infinity;
-  const far = state.map.visited.includes(toId) ? 1 : TELEPORT_UNVISITED_MULT;
+  const far = state.map.visited.includes(toId) || atUnity(state, 'space') ? 1 : TELEPORT_UNVISITED_MULT;
   return Math.max(TELEPORT_MIN, Math.round(stonesPerKill(state.player.realm) * TELEPORT_KILLS_PER_ROAD * roads * far * (1 - abilityValue(state, 'space') / 100)));
 }
 
@@ -169,7 +172,7 @@ export function tickTravel(ctx: GameContext): void {
   s.map.journeys++;
 
   if (chance(s.rng, ambushChance(to.danger) * (1 - abilityValue(s, 'snow') / 100))) {
-    if (chance(s.rng, awareness(s))) {
+    if (atUnity(s, 'snow') || chance(s.rng, awareness(s))) {
       s.map.ambushesAvoided++;
       ctx.log(`🗺️ Something waited for you on the road to ${to.id === toId ? regionName(toId) : toId}. You felt it first.`, 'success');
     } else {

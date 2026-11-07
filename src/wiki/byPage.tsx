@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
+import { DAO_UNITY } from '../data/daoUnity';
 import { LOWER_REALMS_OPEN, SCRIPTURE_EVERY } from '../engine/systems/lowerRealms';
 import { LOWER_REALMS_TOTAL } from '../data/lowerRealms';
 import { CLAN_LINE_MAX } from '../engine/systems/clan';
@@ -276,7 +277,8 @@ export function CultivationGuide() {
           {DAO_LEVEL_NAMES[ABILITY_LEVEL]}, a Dao gives an ability of its own, stronger at {DAO_LEVEL_NAMES[ABILITY_LEVEL + 1]} and{' '}
           {DAO_LEVEL_NAMES[ABILITY_LEVEL + 2]}. It works only in a slot: combat and utility abilities have slots of their own, one of each at first, two at{' '}
           {realmTitle(ABILITY_SLOT_REALMS[1])} and three at {realmTitle(ABILITY_SLOT_REALMS[2])}. Change them outside a fight. The abilities that change a blow&rsquo;s numbers also work when you
-          hunt by hand; the ones that happen at a moment in a fight, such as a burn or a first strike, work in the idle fight.
+          hunt by hand; the ones that happen at a moment in a fight, such as a burn or a first strike, work in the idle fight. At{' '}
+          {DAO_LEVEL_NAMES[MAX_DAO_LEVEL]}, each ability gains one new effect of its own.
         </p>
         <Scroll label="Abilities of the Daos">
           <table>
@@ -287,6 +289,7 @@ export function CultivationGuide() {
                 <th scope="col">Ability</th>
                 <th scope="col">Slot</th>
                 <th scope="col">What it does</th>
+                <th scope="col">At {DAO_LEVEL_NAMES[MAX_DAO_LEVEL]}</th>
               </tr>
             </thead>
             <tbody>
@@ -296,6 +299,9 @@ export function CultivationGuide() {
                   <td>{a.name}</td>
                   <td>{a.slot === 'combat' ? 'Combat' : 'Utility'}</td>
                   <td>{a.says(a.values[0], a.extra?.[0] ?? 0)}</td>
+                  <td>
+                    {DAO_UNITY[a.dao].name}: {DAO_UNITY[a.dao].says}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -338,7 +344,8 @@ export function CultivationGuide() {
           Two of the first eight (Sword, Body Refinement, the five elements and Lightning) taken to Unity can be fused into{' '}
           <strong>your own Dao</strong>, one for the life, with nine levels of its own. The immortal realms ask for it: breaking
           into {realmTitle(GREAT_DAO_REALM)} needs your own Dao at level {ownDaoRequirement(GREAT_DAO_REALM)}, and each realm after
-          it one level more, to level {ownDaoRequirement(REALMS.length - 1)} for {REALMS[REALMS.length - 1].name}. Enough Daos at
+          it one level more, to level {ownDaoRequirement(REALMS.length - 1)} for {REALMS[REALMS.length - 1].name}. It also holds the abilities of both
+          its Daos with no slot of its own, and adds one effect that only it has. Enough Daos at
           Unity can stand in for it instead: {unityInPlaceOfOwn(ownDaoRequirement(GREAT_DAO_REALM))} for the first level, and one more for each level after, to{' '}
           {unityInPlaceOfOwn(ownDaoRequirement(REALMS.length - 1))}. It is the longer road, and you go without your own Dao&rsquo;s power.
         </p>

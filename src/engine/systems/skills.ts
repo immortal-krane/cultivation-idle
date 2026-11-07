@@ -1,5 +1,6 @@
 import { takeHand } from './handcraft';
-import { abilityExtra, abilityValue, waitSpeed } from './daoAbilities';
+import { REFINING_STONE } from '../../data/crafting';
+import { abilityExtra, abilityValue, atUnity, fusedIs, waitSpeed } from './daoAbilities';
 import { MONSTERS } from '../../data/combat';
 import { CRAFT_JOB_MAX, CRAFT_QUEUE_MAX, MASTERED_COMPREHENSION, RUINED_OUTPUT } from '../../data/crafting';
 import { spendFavour } from './favours';
@@ -166,7 +167,9 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
 
   const kind = SKILLS[def.skill].kind;
   const bonus = chance(s.rng, bonusChance(g, def));
-  if (!(kind === 'artisan' && bonus)) {
+  // Clockwork: now and then the queue makes one from nothing.
+  const clockwork = kind === 'artisan' && atUnity(s, 'order') && queueRunning(s) && chance(s.rng, 0.05);
+  if (!(kind === 'artisan' && bonus) && !clockwork) {
     for (const input of def.inputs) payCost(s, input.itemId, input.qty);
   }
   const luckMult = luckChanceMult(effectiveLuck(s, g.mods()));
@@ -193,7 +196,7 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
     let itemId = out.itemId;
     if (isQualitySkill(def.skill) && out.chance === undefined && isGraded(out.itemId)) {
       const creation = abilityValue(s, 'creation');
-      const higher = creation > 0 && chance(s.rng, creation / 100) ? 1 : 0;
+      const higher = creation > 0 && chance(s.rng, creation / 100) ? (atUnity(s, 'creation') && chance(s.rng, 0.25) ? 2 : 1) : 0;
       const tier = cappedTier(s, def.skill, qualityTier(rollQuality(g, def) + hand.quality) + higher);
       itemId = gradedItemId(out.itemId, tier);
       addStat(s, `quality_${def.skill}_${tier}`, qty);
@@ -211,7 +214,13 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
   }
   // Now and then the ground gives up what only grows where you are standing (data/map.ts natives).
   // The map promised this on every region's card and nothing ever paid it out.
-  if (kind === 'gathering' && !ruined) regionGatherBonus(g);
+  if (kind === 'gathering' && !ruined) {
+    regionGatherBonus(g);
+    // The Whole Desert.
+    if (atUnity(s, 'sand')) regionGatherBonus(g);
+  }
+  // The Rich Seam.
+  if (def.skill === 'mining' && fusedIs(s, 'goldAndStone') && chance(s.rng, 0.05)) addItem(s, REFINING_STONE, 1);
 
   addStat(s, 'skillActions');
   const daos = SKILL_DAOS[def.skill];

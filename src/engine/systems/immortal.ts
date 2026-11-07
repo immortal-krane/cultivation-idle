@@ -1,5 +1,5 @@
 import { CAVE_HEAVEN_DENSITY, CAVE_HEAVEN_LEVELS } from '../../data/abode';
-import { abilityValue } from './daoAbilities';
+import { abilityValue, atUnity } from './daoAbilities';
 import { inSeclusion } from './seclusion';
 import { DAOS, daoInsightBar, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
 import { RIVAL_BY_ID, RIVALS } from '../../data/rivals';
@@ -96,7 +96,7 @@ export function riftBlocker(state: GameState, now: number): string | null {
   if (!riftRegions(state, now).includes(here)) return 'No rift is open where you stand today.';
   if (state.immortal.riftDay === today && state.immortal.riftsDone.includes(here)) return 'You have been through this rift today.';
   if (state.action && state.action.type !== 'meditate') return 'Finish what you are doing first.';
-  if (state.player.hp < playerStats(state, computeTotals(state)).maxHp * 0.5) return 'You are too hurt to step into the void.';
+  if (!atUnity(state, 'void') && state.player.hp < playerStats(state, computeTotals(state)).maxHp * 0.5) return 'You are too hurt to step into the void.';
   return null;
 }
 

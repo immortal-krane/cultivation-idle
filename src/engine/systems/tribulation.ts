@@ -1,5 +1,5 @@
 import { defyFactor, defying, heavenDefied } from './beyond';
-import { abilityValue } from './daoAbilities';
+import { abilityValue, atUnity } from './daoAbilities';
 import { noteFailure } from './beyondPath';
 import { awakenInnate, currentRank } from './ascent';
 import { HEAVEN_RANK } from '../../data/physiqueRanks';
@@ -334,7 +334,7 @@ function conclude(g: GameContext, targetRealm: number, st: Setup, bolts: BoltRes
   s.daoPowers.stormBolts = Math.max(0, survivedBolts);
   g.invalidate();
   if (survivedBolts > 0) {
-    p.lightningRefinement += survivedBolts;
+    p.lightningRefinement += survivedBolts * (atUnity(s, 'heaven') ? 2 : 1);
     gainInsight(g, 'lightning', 40 * survivedBolts * targetRealm);
     feedDaos(g, ['tribulation'], 40 * survivedBolts * targetRealm);
     // Heaven's lightning is the classic moment a body changes into something else.

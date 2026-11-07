@@ -14,7 +14,7 @@ import {
   houseLikes,
   type LotDef,
 } from '../../data/auction';
-import { abilityValue } from './daoAbilities';
+import { abilityValue, atUnity } from './daoAbilities';
 import { ITEMS } from '../../data/items';
 import { DAY_REAL_SEC } from '../../data/time';
 import { TREASURE_BY_ID } from '../../data/treasures';
@@ -114,6 +114,8 @@ function buildLot(state: GameState, def: LotDef, uid: number): AuctionLotState {
       out: false,
     });
   }
+  // The Coveted: one of them thinks better of it.
+  if (atUnity(state, 'desire') && rivals.length > 1) rivals[0].out = true;
   return {
     uid,
     kind: def.kind,

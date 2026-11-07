@@ -1,4 +1,5 @@
 import { ITEMS } from '../../data/items';
+import { atUnity } from './daoAbilities';
 import { DAOS } from '../../data/daos';
 import { PATHS } from '../../data/combat';
 import {
@@ -192,10 +193,13 @@ export function attemptAscent(g: GameContext): boolean | null {
   }
   s.physique.ascent.progress *= 0.5;
   s.buffs = s.buffs.filter((x) => x.id !== 'temperingBacklash');
-  s.buffs.push({
-    id: 'temperingBacklash', name: 'Tempering Backlash', kind: 'injury', remainingSec: 1800,
-    modifiers: [{ key: 'maxHpPct', value: -25 }, { key: 'attackPct', value: -20 }],
-  });
+  // The Unbroken Vessel.
+  if (!atUnity(s, 'strength')) {
+    s.buffs.push({
+      id: 'temperingBacklash', name: 'Tempering Backlash', kind: 'injury', remainingSec: 1800,
+      modifiers: [{ key: 'maxHpPct', value: -25 }, { key: 'attackPct', value: -20 }],
+    });
+  }
   g.log(`The trial into the ${rankDef(target.rank).name} rank breaks you. Half the tempering unravels.`, 'danger');
   g.invalidate();
   return false;

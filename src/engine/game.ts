@@ -1,5 +1,5 @@
 import { tendByHand } from './systems/handcraft';
-import { abilityValue } from './systems/daoAbilities';
+import { abilityValue, atUnity } from './systems/daoAbilities';
 import type { DaoAbilitySlot } from '../data/daoAbilities';
 import { setAbilitySlot, setSideJob, stepAhead, tickDaoUtility } from './systems/daoAbilities';
 import { beltSize, climbLadder, giveBeingPart, makeBeing, startVoidWalk, swearPact, unbind, unwrite, walkHome, walkOn } from './systems/beyondPath';
@@ -331,6 +331,8 @@ export class Game implements GameContext {
     for (const b of s.buffs) {
       if (b.kind === 'state') continue;
       // Cannot Be Hurt: injuries heal faster.
+      // Without End: pills do not run down while you are away.
+      if (b.kind === 'pill' && offline && atUnity(s, 'eternity')) continue;
       b.remainingSec -= b.kind === 'injury' ? dt * (1 + abilityValue(s, 'oblivion') / 100) : dt;
       if (b.remainingSec <= 0) expired = true;
     }

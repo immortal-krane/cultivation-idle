@@ -1,5 +1,5 @@
 import { earnStones } from '../state';
-import { abilityValue } from './daoAbilities';
+import { abilityValue, atUnity } from './daoAbilities';
 import { pupilsHeld } from './curse';
 import { ALL_DAO_ORDER, daoOpen, DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
 import { favourAtOnce } from './favours';
@@ -333,8 +333,11 @@ export function teach(ctx: GameContext, uid: number): string | null {
   const from = lessonSource(s);
   // What the lesson is drawn from, and what it gives back to when it lands.
   const held = from.kind === 'dao' ? s.daos[from.id] : from.kind === 'own' ? s.uniqueDao : null;
-  if (held) held.percent = Math.max(0, held.percent - TEACH_PERCENT_COST);
-  else s.player.qi = Math.max(0, s.player.qi - maxQi(s) * TEACH_QI_SHARE);
+  // The Lesson Returned: what you give, you keep.
+  if (!atUnity(s, 'wisdom')) {
+    if (held) held.percent = Math.max(0, held.percent - TEACH_PERCENT_COST);
+    else s.player.qi = Math.max(0, s.player.qi - maxQi(s) * TEACH_QI_SHARE);
+  }
   d.taughtCount++;
 
   d.progress += TEACH_PROGRESS * growthTalent(d.grade) * (1 + abilityValue(s, 'wisdom') / 100);

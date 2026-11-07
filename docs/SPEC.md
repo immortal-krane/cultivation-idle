@@ -6644,3 +6644,9 @@ forge fuel, salvage, gear keeping temper) and were reshaped; the data file is wh
 
 The balance bot used to take every breakthrough pill before each attempt and stalled on toxicity. It now takes the
 one made for the realm and waits out toxicity.
+
+## Dao abilities, Release 3 (2026-11-06)
+
+Each of the 82 Daos gains one named effect at Unity while its ability is awake (`atUnity`), and each of the 12 fused
+Daos holds both parents' abilities with no slot and adds one effect (`fusedIs`). The words are in
+`src/data/daoUnity.ts`; each is worked at the moment it happens, in the system it belongs to. Save version 99.

@@ -1,11 +1,15 @@
 import { SPECIES_BY_EGG } from '../../data/beasts';
 import { ABILITY_LEVEL, ABILITY_SLOT_REALMS, DAO_ABILITY_BY_DAO, MOON_HOURS, ORIGIN_UNTIL_REALM, SAMSARA_KEEP_PER_LIFE, STORM_ATTACK_MAX_PCT, SUN_HOURS, type DaoAbilitySlot, type DaoAbilityDef } from '../../data/daoAbilities';
-import { CONTEMPLATION_BASE_PER_SEC, DAO_LEVEL_NAMES, DAOS, type DaoId } from '../../data/daos';
+import { CONTEMPLATION_BASE_PER_SEC, DAO_LEVEL_NAMES, DAOS, MAX_DAO_LEVEL, UNIQUE_DAO_BY_ID, type DaoId } from '../../data/daos';
 import { CROP_BY_ID } from '../../data/farming';
 import { SKILL_ACTIONS, SKILLS } from '../../data/skills';
 import type { Modifier, ModifierKey, SkillActionDef } from '../../data/types';
 import type { GameContext, GameState } from '../state';
-import { focusDao, gainInsightSpilling } from './dao';
+import { bondLevel } from './companions';
+import { focusDao, gainInsightSpilling, grantEpiphany, highestOpenDaoId } from './dao';
+import { addItem } from './inventory';
+import { addSoulForce, soulRate } from './soul';
+import { chance } from '../rng';
 import { growthTarget } from './farming';
 import { isTravelling } from './place';
 import { inSeclusion } from './seclusion';
@@ -32,7 +36,19 @@ export function abilityAwake(state: GameState, id: DaoId): boolean {
   const def = DAO_ABILITY_BY_DAO[id];
   if (!def || abilityTier(state, id) === null) return false;
   if (state.beyond?.throne?.includes(id)) return true;
+  // Your own Dao holds both its parents' abilities, with no slot of its own.
+  if (state.uniqueDao?.id && UNIQUE_DAO_BY_ID[state.uniqueDao.id]?.parents.includes(id)) return true;
   return state.legacy.daoBuild[def.slot].slice(0, abilitySlotCount(state)).includes(id);
+}
+
+/** Whether an awake ability has gone on to its Unity effect (data/daoUnity.ts). */
+export function atUnity(state: GameState, id: DaoId): boolean {
+  return (state.daos[id]?.level ?? 0) >= MAX_DAO_LEVEL && abilityAwake(state, id);
+}
+
+/** Whether your own Dao is this one, and so what it adds of its own is working. */
+export function fusedIs(state: GameState, id: string): boolean {
+  return state.uniqueDao?.id === id;
 }
 
 /** An awake ability's number at its tier, or 0: every ability's number is above zero. */
@@ -102,7 +118,19 @@ export function waitSpeed(state: GameState): number {
 /** The band of the player's own day an ability is watching, so the bonuses change when it turns. */
 export function clockBand(now = Date.now()): string {
   const hour = new Date(now).getHours();
-  return `${hour >= SUN_HOURS[0] && hour < SUN_HOURS[1]}:${hour >= MOON_HOURS[0] && hour < MOON_HOURS[1]}`;
+  return `${hour >= SUN_HOURS[0] && hour < SUN_HOURS[1]}:${hour >= HIGH_NOON_UNTIL}:${hour >= MOON_HOURS[0] && hour < MOON_HOURS[1]}:${isFullMoon(now)}`;
+}
+
+/** A new moon, and the length of the moon's month: near enough for a night's bonus. */
+const NEW_MOON_MS = Date.UTC(2000, 0, 6, 18, 14);
+const LUNAR_MONTH_DAYS = 29.53059;
+const HIGH_NOON_UNTIL = 18;
+
+/** Whether tonight is one of the nights around a real full moon. */
+export function isFullMoon(now = Date.now()): boolean {
+  const days = (now - NEW_MOON_MS) / 86_400_000;
+  const age = ((days % LUNAR_MONTH_DAYS) + LUNAR_MONTH_DAYS) % LUNAR_MONTH_DAYS;
+  return Math.abs(age - LUNAR_MONTH_DAYS / 2) <= 1;
 }
 
 /** The abilities that run by themselves as time passes. */
@@ -116,11 +144,23 @@ export function tickDaoUtility(ctx: GameContext, dt: number, offline: boolean, n
   }
   // The Other Life: what is learned while away, wherever it can still be learned.
   const dream = abilityValue(s, 'dream');
-  if (dream && offline) gainInsightSpilling(ctx, focusDao(s), dt * CONTEMPLATION_BASE_PER_SEC * (dream / 100));
+  if (dream && offline) {
+    gainInsightSpilling(ctx, focusDao(s), dt * CONTEMPLATION_BASE_PER_SEC * (dream / 100));
+    // Lucid: about once in six hours away.
+    if (atUnity(s, 'dream') && chance(s.rng, dt / LUCID_EVERY_SEC)) grantEpiphany(ctx, highestOpenDaoId(s));
+  }
+  // The Falling Star.
+  if (atUnity(s, 'star') && powers.starDay !== localDateKey(now)) {
+    powers.starDay = localDateKey(now);
+    addItem(s, 'star_fragment', 1);
+    ctx.log('🌠 A Star Fragment falls, and you are standing where it lands.', 'loot');
+  }
+  // Beyond the Body: not while you are doing it already.
+  if (atUnity(s, 'astral') && s.soul?.rank > 0 && s.action?.type !== 'nurtureSoul') addSoulForce(ctx, soulRate(s, now) * dt * ASTRAL_SHARE);
   // No Master: the job beside whatever you are doing. The road and a sealed door stop it.
   const freedom = abilityValue(s, 'freedom');
   const side = powers.side ? SKILL_ACTIONS[powers.side] : null;
-  if (freedom && side && !isTravelling(s) && !inSeclusion(s)) {
+  if (freedom && side && (atUnity(s, 'freedom') || (!isTravelling(s) && !inSeclusion(s)))) {
     powers.sideSec += dt * (freedom / 100);
     const interval = effectiveInterval(ctx, side);
     while (powers.sideSec >= interval && powers.side) {
@@ -129,6 +169,9 @@ export function tickDaoUtility(ctx: GameContext, dt: number, offline: boolean, n
     }
   }
 }
+
+const LUCID_EVERY_SEC = 6 * 3600;
+const ASTRAL_SHARE = 0.25;
 
 /** The gathering jobs No Master can run beside what you are doing: what your skills are high enough for. */
 export function sideJobs(state: GameState): SkillActionDef[] {
@@ -166,7 +209,8 @@ function longestWait(state: GameState): { kind: 'egg' | 'crop'; index: number; l
 /** Why River and Banks cannot step ahead now, or null. */
 export function stepAheadBlocker(state: GameState, now = Date.now()): string | null {
   if (!abilityValue(state, 'spacetime')) return 'River and Banks is not awake.';
-  if (state.daoPowers.stepDay === localDateKey(now)) return 'You have stepped ahead today. Tomorrow.';
+  const used = state.daoPowers.stepDay === localDateKey(now) ? state.daoPowers.stepUsed : 0;
+  if (used >= (atUnity(state, 'spacetime') ? 2 : 1)) return 'You have stepped ahead today. Tomorrow.';
   if (!longestWait(state)) return 'No egg or crop is waiting.';
   return null;
 }
@@ -179,6 +223,7 @@ export function stepAhead(ctx: GameContext, now = Date.now()): boolean {
   const sec = abilityValue(s, 'spacetime') * 60;
   if (wait.kind === 'egg') s.beasts.incubators[wait.index]!.progressSec += sec;
   else s.farming.plots[wait.index].growthSec += sec;
+  s.daoPowers.stepUsed = s.daoPowers.stepDay === localDateKey(now) ? s.daoPowers.stepUsed + 1 : 1;
   s.daoPowers.stepDay = localDateKey(now);
   ctx.log(`⏳ You step ${abilityValue(s, 'spacetime')} minutes along the river, and ${wait.kind === 'egg' ? 'an egg' : 'a crop'} has come that much further.`, 'success');
   return true;
@@ -219,9 +264,12 @@ export function daoAbilitySources(state: GameState): { source: string; modifiers
   if (oblivion) add('oblivion', [{ key: 'heartDemonResist', value: oblivion }]);
   const hour = new Date().getHours();
   const sun = abilityValue(state, 'sun');
-  if (sun && hour >= SUN_HOURS[0] && hour < SUN_HOURS[1]) add('sun', [{ key: 'cultivationPct', value: sun }, { key: 'attackPct', value: sun }, { key: 'skillSpeedPct', value: sun }]);
+  if (sun && hour >= SUN_HOURS[0] && hour < (atUnity(state, 'sun') ? HIGH_NOON_UNTIL : SUN_HOURS[1])) add('sun', [{ key: 'cultivationPct', value: sun }, { key: 'attackPct', value: sun }, { key: 'skillSpeedPct', value: sun }]);
   const moon = abilityValue(state, 'moon');
-  if (moon && hour >= MOON_HOURS[0] && hour < MOON_HOURS[1]) add('moon', [{ key: 'cultivationPct', value: moon }]);
+  if (moon && hour >= MOON_HOURS[0] && hour < MOON_HOURS[1]) add('moon', [{ key: 'cultivationPct', value: atUnity(state, 'moon') && isFullMoon() ? moon * 2 : moon }]);
+  // Heart to Heart.
+  if (atUnity(state, 'emotion') && state.companions.partner) add('emotion', [{ key: 'cultivationPct', value: bondLevel(state) * 0.5 }]);
+  if (atUnity(state, 'fist') && !state.equipment.weapon) add('fist', [{ key: 'attackSpeedPct', value: 15 }]);
   // The Wheel: a little more for each life, each less than the last, never past its limit.
   const wheel = abilityFromBirth(state, 'samsara');
   if (wheel && state.legacy.lives > 0) add('samsara', [{ key: 'cultivationPct', value: Math.round(wheel * (1 - Math.pow(SAMSARA_KEEP_PER_LIFE, state.legacy.lives)) * 10) / 10 }]);

@@ -1,5 +1,5 @@
 import { raceOf } from '../../data/races';
-import { abilityValue, waitSpeed } from './daoAbilities';
+import { abilityValue, atUnity, waitSpeed } from './daoAbilities';
 import { unboundCompanionSlots } from './beyondPath';
 import { bindableReason } from '../../data/worldBelow';
 import { companionSlotsFor } from '../../data/abode';
@@ -36,7 +36,7 @@ export function companionSlotCount(state: GameState): number {
 
 /** A beast cannot grow beyond its tamer's Beast Taming level. */
 export function beastLevelCap(state: GameState): number {
-  return Math.min(BEAST_MAX_LEVEL, skillLevel(state, 'beastTaming'));
+  return Math.min(BEAST_MAX_LEVEL, skillLevel(state, 'beastTaming') + (atUnity(state, 'beastTaming') ? 10 : 0));
 }
 
 export function beastLevel(state: GameState, beast: BeastInstance): number {

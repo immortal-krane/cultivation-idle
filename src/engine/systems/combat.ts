@@ -1,5 +1,5 @@
 import { daoPress } from './beyond';
-import { abilityExtra, abilityTier, abilityValue } from './daoAbilities';
+import { abilityExtra, abilityTier, abilityValue, atUnity, fusedIs } from './daoAbilities';
 import { BURN_SEC, BURN_STACKS, CHAOS_EFFECTS, CHAOS_SEC, DEATH_STACKS, BIG_HIT_SHARE, FLOW_GUARD_SEC, LIFE_COOLDOWN_SEC, PAINTING_SEC, ROOTED_AFTER_SEC, ROOTED_HOLD_SHARE, SABER_PAUSE_SEC, SLOW_STACKS } from '../../data/daoAbilities';
 import { beltSize } from './beyondPath';
 import { rollRealmSeal } from './secretRealm';
@@ -97,6 +97,9 @@ interface Combatant {
   /** Elements a plain strike may use instead of the manual's, and what it adds. */
   rootElements?: BaseElement[];
   rootBonus?: number;
+  /** Share of armour ignored on a foe's weakness; a yielding element no longer weakens. */
+  flawPierce?: number;
+  noYield?: boolean;
 }
 
 // ── Formulas ─────────────────────────────────────────────
@@ -132,6 +135,8 @@ function playerCombatant(state: GameState, stats: CombatStats): Combatant {
   if (mist) me.fade = mist / 100;
   const crystal = abilityValue(state, 'crystal');
   if (crystal) me.overcome = crystal / 100;
+  if (crystal && atUnity(state, 'crystal')) me.flawPierce = 0.25;
+  if (atUnity(state, 'primordial')) me.noYield = true;
   const soul = abilityValue(state, 'soul');
   if (soul) {
     me.soulDealt = soul / 100;
@@ -223,7 +228,7 @@ export function blowFrom(g: GameContext, m: MonsterDef) {
 function roll(g: GameContext, a: Combatant, d: Combatant, mult: number, type: DamageType, cannotMiss = false, element = a.element) {
   const rng = g.state.rng;
   // Half-There misses even what cannot miss.
-  if (d.fade && chance(rng, d.fade)) return { hit: false, amount: 0, crit: false };
+  if (d.fade && chance(rng, d.fade)) return { hit: false, amount: 0, crit: false, faded: true };
   const ground = d.boss ? (a.groundBoss ?? 0) : (a.ground ?? 0);
   if (!cannotMiss && !chance(rng, hitChance(a.accuracy, d.evasion * (1 - ground)))) return { hit: false, amount: 0, crit: false };
   const crit = chance(rng, a.critChance / 100);
@@ -233,6 +238,9 @@ function roll(g: GameContext, a: Combatant, d: Combatant, mult: number, type: Da
     mult *= 1 + (a.rootBonus ?? 0);
   }
   if (a.overcome && elementMultiplier(element, d.element) > 1) mult *= 1 + a.overcome;
+  // Before Names: what would yield no longer does.
+  if (a.noYield && elementMultiplier(element, d.element) < 1) mult /= elementMultiplier(element, d.element);
+  const pierce = Math.max(a.pierce ?? 0, a.flawPierce && elementMultiplier(element, d.element) > 1 ? a.flawPierce : 0);
   if (type === 'soul') mult *= (1 + (a.soulDealt ?? 0)) * (1 - (d.soulTaken ?? 0));
   const amount =
     randRange(rng, 0.7, 1) *
@@ -244,7 +252,7 @@ function roll(g: GameContext, a: Combatant, d: Combatant, mult: number, type: Da
     elementMultiplier(element, d.element) *
     masteryMultiplier(a, d, element) *
     realmSuppression(a.realm, d.realm) *
-    (1 - damageReduction(d.defense[type] * (1 - (a.pierce ?? 0)), d.realm));
+    (1 - damageReduction(d.defense[type] * (1 - pierce), d.realm));
   return { hit: true, amount: Math.max(1, Math.round(amount)), crit };
 }
 
@@ -440,7 +448,9 @@ function dealDirect(g: GameContext, amount: number): void {
 function applyPlayerHit(g: GameContext, amount: number, stats: CombatStats): void {
   const s = g.state;
   dealDirect(g, amount);
-  if (stats.lifesteal > 0) s.player.hp = Math.min(stats.maxHp, s.player.hp + (amount * stats.lifesteal) / 100);
+  // The River Turned: below half health, doubled.
+  const steal = stats.lifesteal * (atUnity(s, 'blood') && s.player.hp < stats.maxHp / 2 ? 2 : 1);
+  if (steal > 0) s.player.hp = Math.min(stats.maxHp, s.player.hp + (amount * steal) / 100);
 }
 
 // ── Techniques ───────────────────────────────────────────
@@ -474,9 +484,17 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
   const eff = masteryEffectMult(tier);
   const costMult = masteryCostMult(tier);
 
-  p.qi -= t.qiCost * costMult * (1 - abilityValue(s, 'yang') / 100);
+  // The Inexhaustible: every fifth comes free. One Sword Breaks All Laws: cast at full intent, it bites deeper.
+  const fullIntent = atUnity(s, 'sword') && path.resource === 'swordIntent' && c.resource >= path.resourceMax;
+  let freeCast = false;
+  if (atUnity(s, 'yang')) {
+    const f = fightOf(c);
+    f.casts = (f.casts ?? 0) + 1;
+    freeCast = f.casts % 5 === 0;
+  }
+  if (!freeCast) p.qi -= t.qiCost * costMult * (1 - abilityValue(s, 'yang') / 100);
   c.cooldowns[t.id] = t.cooldownSec * masteryCooldownMult(tier);
-  s.techniqueMastery[t.id] = (s.techniqueMastery[t.id] ?? 0) + 1;
+  s.techniqueMastery[t.id] = (s.techniqueMastery[t.id] ?? 0) + (atUnity(s, 'calligraphy') ? 2 : 1);
   const newTier = masteryTier(s, t.id);
   if (newTier > tier) g.log(`${t.name} reaches ${MASTERY_TIERS[newTier].name}!`, 'success');
 
@@ -530,6 +548,7 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
     // A technique may strike more than once. Each blow is rolled on its own, so a five-strike art
     // can partly miss, and the technique counts as landed if any of them did.
     const me = playerCombatant(s, stats);
+    if (fullIntent) me.pierce = Math.max(me.pierce ?? 0, 0.5);
     const target = monsterCombatant(m, c.effects);
     landed = false;
     for (let i = 0; i < (t.hits ?? 1) && c.enemyHp > 0; i++) {
@@ -570,12 +589,14 @@ function tickEnemyEffects(g: GameContext, dt: number, stats: CombatStats, m: Mon
   e.shredSec = Math.max(0, e.shredSec - dt);
   const enemy = monsterCombatant(m, e);
   let dmg = 0;
+  // No Last Number: they ignore all armour.
+  const bare = atUnity(g.state, 'infinity');
   if (e.venom > 0) {
-    const dr = damageReduction(enemy.defense.qi, m.realm) * (1 - VENOM_DEFENSE_IGNORED);
+    const dr = bare ? 0 : damageReduction(enemy.defense.qi, m.realm) * (1 - VENOM_DEFENSE_IGNORED);
     dmg += stats.attack * VENOM_DPS_PER_STACK * e.venom * dt * (1 - dr);
   }
   if (e.dots.length) {
-    const dr = damageReduction(enemy.defense.physical, m.realm) * 0.5;
+    const dr = bare ? 0 : damageReduction(enemy.defense.physical, m.realm) * 0.5;
     for (const d of e.dots) {
       dmg += stats.attack * d.mult * Math.min(dt, d.remainingSec) * (1 - dr);
       d.remainingSec -= dt;
@@ -619,9 +640,12 @@ function useTalismans(g: GameContext, stats: CombatStats, m: MonsterDef): void {
 
 function spawn(g: GameContext, monsterId: string): void {
   const c = g.state.combat!;
-  const dao = c.dao ? { ...c.dao, first: true, bigHit: false, slow: 0 } : undefined;
+  const dao = c.dao ? { ...c.dao, first: true, bigHit: false, slow: 0, frozen: false, walled: false } : undefined;
   const keep = { cooldowns: c.cooldowns, resource: c.resource, chain: c.chain, lastElement: c.lastElement, dungeonElapsed: c.dungeonElapsed, dao };
+  // Wildfire: the burns go with you.
+  const burns = atUnity(g.state, 'fire') ? c.effects.dots.filter((d) => d.burn) : [];
   Object.assign(c, newCombatState(monsterId), keep);
+  c.effects.dots = burns;
 }
 
 export function rollLoot(g: GameContext, loot: LootEntry[], source: string): void {
@@ -631,7 +655,8 @@ export function rollLoot(g: GameContext, loot: LootEntry[], source: string): voi
   for (const entry of loot) {
     const rare = entry.chance <= 0.1 ? luckMult : 1;
     if (!chance(s.rng, Math.min(1, entry.chance * rare * (1 + mods.lootChancePct / 100)))) continue;
-    const qty = randInt(s.rng, entry.min, entry.max);
+    // The Cloud Sea: now and then it comes twice.
+    const qty = randInt(s.rng, entry.min, entry.max) * (atUnity(s, 'cloud') && chance(s.rng, 0.1) ? 2 : 1);
     addItem(s, entry.itemId, qty);
     if (entry.chance <= 0.1) g.log(`${source} yields ${qty > 1 ? `${qty}× ` : ''}${ITEMS[entry.itemId].name}!`, 'loot');
   }
@@ -784,7 +809,7 @@ function tryEscape(g: GameContext): boolean {
   const s = g.state;
   const id = s.talismanBelt.find((t) => t && ITEMS[t]?.talisman?.combat?.kind === 'escape' && itemCount(s, t) > 0);
   if (!id) return false;
-  removeItem(s, id, 1);
+  if (!atUnity(s, 'talisman')) removeItem(s, id, 1);
   s.combat = null;
   s.action = { type: 'meditate' };
   s.buffs = s.buffs.filter((b) => b.kind !== 'technique');
@@ -824,6 +849,11 @@ function tickAllies(g: GameContext, dt: number, stats: CombatStats, m: MonsterDe
   const paint = g.state.daoPowers.paintSec > 0 ? abilityValue(g.state, 'painting') : 0;
   if (paint) allies.push({ power: paint / 100 } as (typeof allies)[number]);
   if (!allies.length) return;
+  // The Chorus: every so often, all of them again.
+  if (atUnity(g.state, 'music') && (g.state.daoPowers.cooldowns.chorus ?? 0) <= 0) {
+    g.state.daoPowers.cooldowns.chorus = CHORUS_SEC;
+    c.allyTimer = 0;
+  }
   // A Note Held True: they strike faster.
   c.allyTimer = (c.allyTimer ?? COMPANION_STRIKE_SEC) - dt * (1 + abilityValue(g.state, 'music') / 100);
   while (c.allyTimer <= 0 && c.enemyHp > 0) {
@@ -898,12 +928,17 @@ export function tickCombat(g: GameContext, dt: number): void {
   c.playerAttackTimer -= dt;
   while (c.playerAttackTimer <= 0 && c.enemyHp > 0) {
     c.playerAttackTimer += stats.attackIntervalSec;
-    const blow = plainStrike(g, me);
+    const blow = plainStrike(g, me, stats);
     const r = roll(g, blow.me, monsterCombatant(m, c.effects), blow.mult, path.damageType);
+    // The Second Arrow.
+    if (blow.again && c.enemyHp > 0) {
+      const second = roll(g, blow.me, monsterCombatant(m, c.effects), blow.mult, path.damageType);
+      if (second.hit) applyPlayerHit(g, second.amount, stats);
+    }
     if (r.hit) {
       applyPlayerHit(g, r.amount, stats);
       afterBlow(g, r.amount, r.crit, stats);
-      afterPlainStrike(g);
+      afterPlainStrike(g, stats);
       gainResource(g, path.basicGain ?? 0);
       g.blow?.({ kind: 'strike', by: 'you', amount: r.amount, crit: r.crit, element: me.element });
     } else {
@@ -954,12 +989,14 @@ export function tickCombat(g: GameContext, dt: number): void {
   } else {
     c.enemyAttackTimer -= dt;
     while (c.enemyAttackTimer <= 0) {
-      c.enemyAttackTimer += m.attackIntervalSec;
+      c.enemyAttackTimer += m.attackIntervalSec * (atUnity(s, 'gravity') ? 1.1 : 1);
       if (c.dao) c.dao.slow = 0;
       // Be Believed: the image takes it.
       const image = abilityValue(s, 'illusion');
       if (image && (s.daoPowers.cooldowns.illusion ?? 0) <= 0) {
         s.daoPowers.cooldowns.illusion = image;
+        // The Mirror Strikes.
+        if (atUnity(s, 'illusion')) dealDirect(g, stats.attack);
         g.blow?.({ kind: 'miss', by: 'foe' });
         continue;
       }
@@ -973,6 +1010,8 @@ export function tickCombat(g: GameContext, dt: number): void {
         if (path.resource === 'bloodQi') gainResource(g, 8);
         g.blow?.({ kind: 'struck', amount: r.amount, crit: r.crit });
       } else {
+        // Vanish: it passed through you, and you are already behind it.
+        if (r.faded && atUnity(s, 'mist')) fightOf(c).vanish = true;
         g.blow?.({ kind: 'miss', by: 'foe' });
       }
       if (p.hp <= 0) {
@@ -1056,6 +1095,11 @@ function supremeRebirthSaves(g: GameContext): boolean {
 
 // ── Dao abilities in a fight (data/daoAbilities.ts) ──────────────────
 
+const CHORUS_SEC = 30;
+const TURNING_SEC = 300;
+const RIVER_SEC = 3600;
+const ASH_SEC = 120;
+
 /** What runs by the second, whoever is striking. */
 function tickDaoAbilities(g: GameContext, dt: number, stats: CombatStats): void {
   const s = g.state;
@@ -1064,6 +1108,13 @@ function tickDaoAbilities(g: GameContext, dt: number, stats: CombatStats): void 
   for (const id of Object.keys(cooldowns)) cooldowns[id] = Math.max(0, cooldowns[id] - dt);
   if (s.daoPowers.paintSec > 0) s.daoPowers.paintSec = Math.max(0, s.daoPowers.paintSec - dt);
   const f = s.combat!.dao;
+  // The Deep Reserve.
+  if (fusedIs(s, 'boundlessSea') && p.qi < stats.maxQi / 4) p.qi = Math.min(stats.maxQi, p.qi + stats.qiRegen * dt);
+  // The Turning: once in so long, the sea pours into the body.
+  if (atUnity(s, 'taiji') && p.hp < stats.maxHp * 0.3 && (cooldowns.turning ?? 0) <= 0) {
+    cooldowns.turning = TURNING_SEC;
+    p.hp = Math.min(stats.maxHp, p.hp + stats.maxHp * (p.qi / Math.max(1, stats.maxQi)) * 0.5);
+  }
   if (f) {
     f.guardSec = Math.max(0, f.guardSec - dt);
     f.saberSec = Math.max(0, f.saberSec - dt);
@@ -1098,6 +1149,17 @@ function daoOnFoe(g: GameContext, resource: string | undefined, resourceMax: num
     s.daoPowers.paintSec = PAINTING_SEC;
     g.log(`A painted ${MONSTERS[painted].name} steps down from the scroll to fight beside you.`, 'success');
   }
+  // Lord of the River: once in so long, the foe stops where it stands.
+  if (atUnity(s, 'time') && (s.daoPowers.cooldowns.river ?? 0) <= 0) {
+    s.daoPowers.cooldowns.river = RIVER_SEC;
+    c.enemyStunSec = Math.max(c.enemyStunSec, 3);
+  }
+  // Laid in Advance: a small array is waiting. Formation's own path has a greater one.
+  if (atUnity(s, 'formation') && s.player.activePath !== 'formation') dealDirect(g, playerStats(s, g.mods()).attack * 0.5);
+  // Heaven's Own Fire.
+  if (fusedIs(s, 'tribulationFire') && s.daoPowers.stormBolts > 0) {
+    c.effects.dots.push({ mult: Math.min(0.5, s.daoPowers.stormBolts * 0.02) / BURN_SEC, remainingSec: BURN_SEC, burn: true });
+  }
 }
 
 /** Before the Places: one of six, and another when it fades. True when your stats have changed. */
@@ -1108,35 +1170,54 @@ function chaosTurns(g: GameContext): boolean {
   if (!chaos || (c.cooldowns.daoChaos ?? 0) > 0) return false;
   c.cooldowns.daoChaos = CHAOS_SEC;
   const effect = CHAOS_EFFECTS[randInt(s.rng, 0, CHAOS_EFFECTS.length - 1)];
+  // Two at Once: another, not the same one.
+  const left = CHAOS_EFFECTS.filter((x) => x !== effect);
+  const effects = atUnity(s, 'chaos') ? [effect, left[randInt(s.rng, 0, left.length - 1)]] : [effect];
   s.buffs = s.buffs.filter((b) => b.id !== 'daoChaos');
-  s.buffs.push({ id: 'daoChaos', name: effect.name, kind: 'technique', modifiers: [{ key: effect.modifier.key, value: (effect.modifier.value * chaos) / 100 }], remainingSec: CHAOS_SEC });
+  s.buffs.push({ id: 'daoChaos', name: effects.map((x) => x.name).join(' and '), kind: 'technique', modifiers: effects.map((x) => ({ key: x.modifier.key, value: (x.modifier.value * chaos) / 100 })), remainingSec: CHAOS_SEC });
   g.invalidate();
   return true;
 }
 
 /** What a plain strike carries: the first strike at a foe, a held-back one, and every kill so far. */
-function plainStrike(g: GameContext, me: Combatant): { me: Combatant; mult: number } {
+function plainStrike(g: GameContext, me: Combatant, stats: CombatStats): { me: Combatant; mult: number; again?: boolean } {
   const s = g.state;
+  const c = s.combat!;
+  const m = MONSTERS[c.monsterId];
+  const still = atUnity(s, 'balance') && Math.abs(s.player.hp / stats.maxHp - s.player.qi / Math.max(1, stats.maxQi)) <= 0.1 ? 1.1 : 1;
+  const vanished = c.dao?.vanish;
+  if (vanished) c.dao!.vanish = false;
+  const base = vanished ? { ...me, critChance: Math.max(me.critChance, 100) } : me;
   const darkness = abilityValue(s, 'darkness');
   const bow = abilityValue(s, 'bow');
   const saber = abilityValue(s, 'saber');
   const spear = abilityValue(s, 'spear');
   const death = abilityValue(s, 'death');
-  if (!darkness && !bow && !saber && !spear && !death) return { me, mult: 1 };
-  const f = fightOf(s.combat!);
-  let blow = me;
-  let mult = 1 + (f.kills * death) / 100;
+  if (!darkness && !bow && !saber && !spear && !death) return { me: base, mult: still };
+  const f = fightOf(c);
+  let blow = base;
+  let mult = (1 + (f.kills * death) / 100) * still;
+  let again = false;
   if (f.first) {
     f.first = false;
     if (darkness) mult *= 1 + darkness / 100;
+    // Unseen: it never knew.
+    if (darkness && atUnity(s, 'darkness')) c.enemyStunSec = Math.max(c.enemyStunSec, 2);
     if (bow) blow = { ...blow, critChance: blow.critChance + bow, critMult: critMultOf(blow) * (1 + abilityExtra(s, 'bow') / 100) };
+    if (bow && atUnity(s, 'bow')) again = true;
   }
   if (saber && f.saberSec <= 0) {
     f.saberSec = SABER_PAUSE_SEC;
     mult *= 1 + saber / 100;
+    // One Cut.
+    if (atUnity(s, 'saber') && c.enemyHp < m.hp / 2) mult *= 2;
   }
-  if (spear && ++f.strikes % spear === 0) blow = { ...blow, pierce: 1 };
-  return { me: blow, mult };
+  if (spear && ++f.strikes % spear === 0) {
+    blow = { ...blow, pierce: 1 };
+    // Through and Through.
+    if (atUnity(s, 'spear')) dealDirect(g, Math.min(m.hp * 0.05, stats.attack * 5));
+  }
+  return { me: blow, mult, again };
 }
 
 /** Any blow of yours that landed, a technique's too. */
@@ -1145,16 +1226,52 @@ function afterBlow(g: GameContext, amount: number, crit: boolean, stats: CombatS
   const c = s.combat!;
   const fire = abilityValue(s, 'fire');
   if (fire && c.effects.dots.filter((d) => d.burn).length < stackLimit(s, BURN_STACKS)) {
-    c.effects.dots.push({ mult: fire / 100 / BURN_SEC, remainingSec: BURN_SEC, burn: true });
+    // Blood on Fire: the less health, the hotter.
+    const hotter = fusedIs(s, 'burningBlood') ? 2 - s.player.hp / stats.maxHp : 1;
+    c.effects.dots.push({ mult: (fire / 100 / BURN_SEC) * hotter, remainingSec: BURN_SEC, burn: true });
   }
   const lightning = abilityValue(s, 'lightning');
-  if (lightning && crit) dealDirect(g, amount * (lightning / 100));
+  if (lightning && crit) {
+    let fork = amount * (lightning / 100);
+    dealDirect(g, fork);
+    // Chain Without End.
+    for (let i = 0; atUnity(s, 'lightning') && i < 8 && chance(s.rng, 0.5); i++) {
+      fork *= lightning / 100;
+      dealDirect(g, fork);
+    }
+  }
   const palm = abilityValue(s, 'palm');
   if (palm) dealDirect(g, stats.attack * (palm / 100));
+  // Sundering, and The Cold Edge.
+  const e = c.effects;
+  if (atUnity(s, 'metal')) {
+    e.shredPct = Math.min(30, (e.shredSec > 0 ? e.shredPct : 0) + 2);
+    e.shredSec = Math.max(e.shredSec, 5);
+  }
+  if (crit && fusedIs(s, 'coldMoon')) {
+    e.shredPct = Math.max(e.shredSec > 0 ? e.shredPct : 0, 20);
+    e.shredSec = Math.max(e.shredSec, 5);
+  }
+  // The Sky Divided.
+  if (crit && fusedIs(s, 'heavenSplitting') && (c.cooldowns.skyDivided ?? 0) <= 0) {
+    c.cooldowns.skyDivided = 8;
+    dealDirect(g, amount * 1.5);
+  }
+  // The Inner Wound.
+  if (atUnity(s, 'palm')) {
+    const f = fightOf(c);
+    f.blows = (f.blows ?? 0) + 1;
+    if (f.blows % 10 === 0) dealDirect(g, stats.attack);
+  }
+  // Soul Flame.
+  if (atUnity(s, 'soul') && PATHS[s.player.activePath].damageType === 'soul') s.player.qi = Math.min(stats.maxQi, s.player.qi + stats.maxQi * 0.01);
+  // The Reaper.
+  const m = MONSTERS[c.monsterId];
+  if (atUnity(s, 'death') && !m.boss && c.enemyHp > 0 && c.enemyHp < m.hp * 0.08) c.enemyHp = 0;
 }
 
 /** A plain strike that landed: the enemy slows, and takes venom. */
-function afterPlainStrike(g: GameContext): void {
+function afterPlainStrike(g: GameContext, stats: CombatStats): void {
   const s = g.state;
   const c = s.combat!;
   const ice = abilityValue(s, 'ice');
@@ -1163,12 +1280,31 @@ function afterPlainStrike(g: GameContext): void {
     if (f.slow < stackLimit(s, SLOW_STACKS)) {
       f.slow++;
       c.enemyAttackTimer += MONSTERS[c.monsterId].attackIntervalSec * (ice / 100);
+    } else if (atUnity(s, 'ice') && !f.frozen) {
+      // The Frozen Moment.
+      f.frozen = true;
+      c.enemyStunSec = Math.max(c.enemyStunSec, 1.5);
     }
   }
   const poison = abilityValue(s, 'poison');
   if (poison) {
     const limit = stackLimit(s, poison);
     if (c.effects.venom < limit) c.effects.venom++;
+    // Blood Rot.
+    else if (atUnity(s, 'poison')) {
+      c.effects.suppressPct = Math.max(c.effects.suppressSec > 0 ? c.effects.suppressPct : 0, 15);
+      c.effects.suppressSec = Math.max(c.effects.suppressSec, 3);
+    }
+  }
+  // The Mountain Answers.
+  if (atUnity(s, 'earth') && (c.dao?.rootedSec ?? 0) >= ROOTED_AFTER_SEC) dealDirect(g, stats.maxHp * 0.005);
+  // Thunder Within.
+  if (atUnity(s, 'tribulation') && s.daoPowers.stormBolts > 0 && chance(s.rng, 0.05)) dealDirect(g, stats.attack * Math.min(3, s.daoPowers.stormBolts * 0.1));
+  // The Falling Blades.
+  if (fusedIs(s, 'myriadBlades')) {
+    const f = fightOf(c);
+    f.blows = (f.blows ?? 0) + 1;
+    if (f.blows % 8 === 0) dealDirect(g, stats.attack * 3);
   }
 }
 
@@ -1177,6 +1313,12 @@ function struckFor(g: GameContext, amount: number, stats: CombatStats): number {
   const s = g.state;
   const c = s.combat!;
   let taken = amount;
+  // The Full Spring.
+  if (fusedIs(s, 'endlessSpring') && s.player.hp >= stats.maxHp) taken *= 0.5;
+  // Fire Under Water.
+  if (fusedIs(s, 'yinYang') && c.effects.dots.some((d) => d.burn)) taken *= 0.85;
+  // Living Ink.
+  if (atUnity(s, 'painting') && s.daoPowers.paintSec > 0) taken *= 0.9;
   const water = abilityValue(s, 'water');
   const earth = abilityValue(s, 'earth');
   const shield = abilityValue(s, 'shield');
@@ -1186,6 +1328,8 @@ function struckFor(g: GameContext, amount: number, stats: CombatStats): number {
       if (!f.bigHit && taken >= stats.maxHp * BIG_HIT_SHARE) {
         f.bigHit = true;
         f.guardSec = FLOW_GUARD_SEC;
+        // Returning Tide.
+        if (atUnity(s, 'water')) dealDirect(g, taken * (water / 100));
         taken *= 1 - water / 100;
       } else if (f.guardSec > 0) {
         taken *= 1 - abilityExtra(s, 'water') / 100;
@@ -1193,7 +1337,17 @@ function struckFor(g: GameContext, amount: number, stats: CombatStats): number {
     }
     if (earth && f.rootedSec >= ROOTED_AFTER_SEC) taken *= 1 - earth / 100;
   }
-  if (shield && combatAllies(s, stats.attack).length > 0) taken *= 1 - shield / 100;
+  if (shield && combatAllies(s, stats.attack).length > 0) {
+    taken *= 1 - shield / 100;
+    // The Wall: the first from each foe is theirs to take.
+    const f = fightOf(c);
+    if (atUnity(s, 'shield') && !f.walled) {
+      f.walled = true;
+      taken = 0;
+    }
+  }
+  // The Summit.
+  if (fusedIs(s, 'immovableMountain') && (c.dao?.rootedSec ?? 0) >= ROOTED_AFTER_SEC) taken = Math.min(taken, stats.maxHp / 4);
   return taken;
 }
 
@@ -1202,7 +1356,7 @@ function answerBlow(g: GameContext, amount: number, stats: CombatStats, me: Comb
   const s = g.state;
   const c = s.combat!;
   const karma = abilityValue(s, 'karma');
-  if (karma) dealDirect(g, amount * (karma / 100));
+  if (karma) dealDirect(g, amount * (karma / 100) * (m.boss && atUnity(s, 'karma') ? 2 : 1));
   const staff = abilityValue(s, 'staff');
   if (staff && c.enemyHp > 0 && chance(s.rng, staff / 100)) {
     const r = roll(g, me, monsterCombatant(m, c.effects), 1, type);
@@ -1210,16 +1364,28 @@ function answerBlow(g: GameContext, amount: number, stats: CombatStats, me: Comb
       applyPlayerHit(g, r.amount, stats);
       g.blow?.({ kind: 'strike', by: 'you', amount: r.amount, crit: r.crit, element: me.element });
     }
+    // The Firm Answer.
+    if (atUnity(s, 'staff')) c.enemyStunSec = Math.max(c.enemyStunSec, 0.5);
   }
 }
 
 /** The Door Held Open: a fatal blow turned, once per so long of fighting. */
 function doorHeldOpen(g: GameContext): boolean {
   const s = g.state;
+  const stats = playerStats(s, g.mods());
+  // From the Ash, which comes round sooner than the door does.
+  if (fusedIs(s, 'ashRebirth') && (s.daoPowers.cooldowns.ash ?? 0) <= 0) {
+    s.daoPowers.cooldowns.ash = ASH_SEC;
+    s.player.hp = stats.maxHp / 4;
+    g.log('You burn to nothing, and rise out of the ash.', 'warning');
+    return true;
+  }
   const life = abilityValue(s, 'life');
   if (!life || (s.daoPowers.cooldowns.life ?? 0) > 0) return false;
   s.daoPowers.cooldowns.life = LIFE_COOLDOWN_SEC;
-  s.player.hp = playerStats(s, g.mods()).maxHp * (life / 100);
+  s.player.hp = stats.maxHp * (life / 100);
+  // Second Breath.
+  if (atUnity(s, 'life')) s.player.qi = stats.maxQi;
   g.log('The door holds open a moment longer. You are still here.', 'warning');
   return true;
 }

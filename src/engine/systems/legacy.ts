@@ -1,4 +1,6 @@
 import { IMPRINTS_PER_SOUL_RANK } from '../../data/soul';
+import { abilityFromBirth, atUnity } from './daoAbilities';
+import { MAX_DAO_LEVEL } from '../../data/daos';
 import { ageless } from './beyondPath';
 import { clanTierIndex } from './clan';
 import { BURN_FLOOR_YEARS, LIFE_BURN_BY_ID, burnYears } from '../../data/lifespan';
@@ -124,7 +126,7 @@ export function lifeImprintBreakdown(state: GameState): { label: string; value: 
 
 export function lifeImprints(state: GameState, cause: PastLife['cause']): number {
   const total = lifeImprintBreakdown(state).reduce((sum, x) => sum + x.value, 0);
-  return Math.max(1, Math.floor(total * (cause === 'oldAge' ? OLD_AGE_IMPRINT_MULT : 1)));
+  return Math.max(1, Math.floor(total * (cause === 'oldAge' ? OLD_AGE_IMPRINT_MULT : 1) * (atUnity(state, 'samsara') ? 1.1 : 1)));
 }
 
 export function voluntaryCheck(state: GameState): { ok: boolean; reason?: string } {
@@ -249,7 +251,8 @@ export interface BirthPerks {
 
 export function birthPerks(state: GameState): BirthPerks {
   return {
-    rerolls: perkRank(state, 'rootRerolls'),
+    // First Breath: its slot and its Unity are kept from the life before.
+    rerolls: perkRank(state, 'rootRerolls') + ((state.legacy.remembered?.daos.origin ?? 0) >= MAX_DAO_LEVEL && abilityFromBirth(state, 'origin') > 0 ? 1 : 0),
     purityBonus: perkRank(state, 'rootPurity') * 5,
     luckBonus: perkRank(state, 'innateLuck') * 3,
     physiqueChanceBonus: perkRank(state, 'physiqueChance') * 0.05,

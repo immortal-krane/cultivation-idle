@@ -1,7 +1,8 @@
 import { ABILITY_LEVEL, ABILITY_SLOT_REALMS, ABILITY_SLOTS_MAX, DAO_ABILITY_BY_DAO, type DaoAbilityDef, type DaoAbilitySlot } from '../../data/daoAbilities';
-import { DAO_LEVEL_NAMES, DAOS, type DaoId } from '../../data/daos';
+import { DAO_LEVEL_NAMES, DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
+import { DAO_UNITY } from '../../data/daoUnity';
 import { realmTitle } from '../../data/realms';
-import { abilitiesOpen, abilityAwake, abilitySlotBlocker, abilitySlotCount, abilityText, abilityValue, sideJobs, stepAheadBlocker } from '../../engine/systems/daoAbilities';
+import { abilitiesOpen, abilityAwake, atUnity, abilitySlotBlocker, abilitySlotCount, abilityText, abilityValue, sideJobs, stepAheadBlocker } from '../../engine/systems/daoAbilities';
 import { useGame } from '../useGame';
 
 const SLOT_NAMES: Record<DaoAbilitySlot, string> = { combat: 'Combat', utility: 'Utility' };
@@ -33,6 +34,7 @@ function SlotRow({ slot, index }: { slot: DaoAbilitySlot; index: number }) {
         <div className={`text-sm ${abilityAwake(s, def.dao) ? '' : 'faint'}`}>
           {abilityText(s, def)}
           {!abilityAwake(s, def.dao) && ` Wakes when the ${DAOS[def.dao].name} reaches ${DAO_LEVEL_NAMES[ABILITY_LEVEL]}.`}
+          {atUnity(s, def.dao) && ` ${DAO_UNITY[def.dao].name}: ${DAO_UNITY[def.dao].says}`}
         </div>
       )}
     </div>
@@ -121,6 +123,13 @@ export function DaoCardAbility({ id }: { id: DaoId }) {
       </span>{' '}
       {abilityText(s, def)}
       {reached && !abilityAwake(s, id) && <span className="faint"> Not in a slot.</span>}
+      <div>
+        <span className={s.daos[id].level >= MAX_DAO_LEVEL ? 'gold' : 'faint'}>
+          {DAO_UNITY[id].name}
+          {s.daos[id].level < MAX_DAO_LEVEL && ` (at ${DAO_LEVEL_NAMES[MAX_DAO_LEVEL]})`}:
+        </span>{' '}
+        {DAO_UNITY[id].says}
+      </div>
     </div>
   );
 }

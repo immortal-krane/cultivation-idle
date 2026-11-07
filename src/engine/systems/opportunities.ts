@@ -1,5 +1,5 @@
 import { PATHS } from '../../data/combat';
-import { knottedThread } from './daoAbilities';
+import { atUnity, knottedThread } from './daoAbilities';
 import { daoOpen, DAOS, type DaoId } from '../../data/daos';
 import { ITEMS } from '../../data/items';
 import {
@@ -119,7 +119,11 @@ export function tickOpportunities(g: GameContext, dt: number): void {
   if (g.state.opportunities.pending.length) arriveFollowUps(g);
   const source = opportunitySource(g.state);
   if (!source || g.state.opportunities.inbox.length >= OPPORTUNITY_INBOX_MAX) return;
-  if (chance(g.state.rng, (opportunityChancePerMin(g) / 60) * dt)) discoverOpportunity(g, source);
+  if (chance(g.state.rng, (opportunityChancePerMin(g) / 60) * dt)) {
+    discoverOpportunity(g, source);
+    // Windfall.
+    if (atUnity(g.state, 'fortune') && chance(g.state.rng, 0.1)) discoverOpportunity(g, source);
+  }
 }
 
 export function expireOpportunities(g: GameContext, now: number): void {
@@ -194,7 +198,8 @@ function passes(g: GameContext, check: Check, inst: OpportunityInstance): boolea
   const s = g.state;
   switch (check.kind) {
     case 'luck': {
-      const luck = effectiveLuck(s, g.mods());
+      // The Weaver.
+      const luck = effectiveLuck(s, g.mods()) + (atUnity(s, 'fate') ? 10 : 0);
       return luckyRoll(s.rng, luck) >= checkDifficulty(check.difficulty, inst.realm, luck);
     }
     case 'daoHeart':

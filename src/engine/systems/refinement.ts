@@ -1,5 +1,6 @@
 import { MAX_REFINEMENT, REFINE_BONUS_PER_LEVEL, REFINE_CHANCE, REFINE_DROP_FROM, REFINING_STONE, refineCost } from '../../data/crafting';
-import { abilityExtra, abilityValue } from './daoAbilities';
+import { abilityExtra, abilityValue, atUnity } from './daoAbilities';
+import { localDateKey } from './time';
 import type { EquipSlot } from '../../data/types';
 import { nextFloat } from '../rng';
 import { addStat, type GameContext, type GameState, spendStones } from '../state';
@@ -24,6 +25,8 @@ export function refineChance(g: GameContext, slot: EquipSlot): number {
 /** What a rune asks, with The Earth's Blood. */
 export function daoRefineCost(state: GameState, level: number): ReturnType<typeof refineCost> {
   const cost = refineCost(level);
+  // The Earth's Heart: the first of the day is free.
+  if (atUnity(state, 'magma') && state.daoPowers.magmaDay !== localDateKey(Date.now())) return { ...cost, stones: 0 };
   return { ...cost, stones: Math.round(cost.stones * (1 - abilityValue(state, 'magma') / 100)) };
 }
 
@@ -45,6 +48,7 @@ export function attemptRefine(g: GameContext, slot: EquipSlot): boolean | null {
   const successChance = refineChance(g, slot);
   removeItem(s, REFINING_STONE, cost.refiningStones);
   spendStones(s, cost.stones, 'Refining gear');
+  if (atUnity(s, 'magma')) s.daoPowers.magmaDay = localDateKey(Date.now());
   addStat(s, 'refineAttempts');
 
   if (nextFloat(s.rng) < successChance) {
@@ -54,7 +58,7 @@ export function attemptRefine(g: GameContext, slot: EquipSlot): boolean | null {
     return true;
   }
   // Beaten Into One: a failure may hold where it was.
-  if (level >= REFINE_DROP_FROM && !(abilityExtra(s, 'forging') > 0 && nextFloat(s.rng) < abilityExtra(s, 'forging') / 100)) {
+  if (level >= REFINE_DROP_FROM && !atUnity(s, 'forging') && !(abilityExtra(s, 'forging') > 0 && nextFloat(s.rng) < abilityExtra(s, 'forging') / 100)) {
     s.refinement[slot] = level - 1;
     g.log(`The runes crack! Your ${slot} slot falls back to +${level - 1}.`, 'danger');
     g.invalidate();

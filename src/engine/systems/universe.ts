@@ -1,5 +1,5 @@
 import { ALL_DAO_ORDER, DAOS, MASTERY_KEYS, MAX_DAO_LEVEL } from '../../data/daos';
-import { abilityValue } from './daoAbilities';
+import { abilityValue, atUnity } from './daoAbilities';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import type { Modifier } from '../../data/types';
@@ -28,6 +28,11 @@ export function epochLevels(state: GameState, epoch: EpochDef): number {
   return epoch.daos.reduce((sum, id) => sum + (state.daos[id]?.level ?? 0), 0);
 }
 
+/** What an epoch asks to begin. The World's Heart asks one fewer, never below one. */
+export function epochOffering(state: GameState, epoch: EpochDef): number {
+  return Math.max(1, epoch.fragments - (atUnity(state, 'world') ? 1 : 0));
+}
+
 /** Why the next epoch cannot be begun now, or null. */
 export function beginBlocker(state: GameState, which: UniverseKey = 'first'): string | null {
   const u = world(state, which);
@@ -38,7 +43,7 @@ export function beginBlocker(state: GameState, which: UniverseKey = 'first'): st
   if (state.player.realm < def.realm) return `Only a ${realmTitle(def.realm)} can shape this world. It waits for you to climb back.`;
   const have = epochLevels(state, epoch);
   if (have < epoch.levels) return `Needs ${epoch.levels} levels across its Daos; you have ${have}.`;
-  if (itemCount(state, def.offering) < epoch.fragments) return `Needs ${epoch.fragments} ${ITEMS[def.offering].name}s; you have ${itemCount(state, def.offering)}.`;
+  if (itemCount(state, def.offering) < epochOffering(state, epoch)) return `Needs ${epochOffering(state, epoch)} ${ITEMS[def.offering].name}s; you have ${itemCount(state, def.offering)}.`;
   return null;
 }
 
@@ -47,7 +52,7 @@ export function beginEpoch(ctx: GameContext, which: UniverseKey = 'first'): bool
   const s = ctx.state;
   if (beginBlocker(s, which)) return false;
   const epoch = currentEpoch(s, which)!;
-  removeItem(s, UNIVERSES[which].offering, epoch.fragments);
+  removeItem(s, UNIVERSES[which].offering, epochOffering(s, epoch));
   const u = world(s, which);
   u.begun = true;
   u.hours = 0;
