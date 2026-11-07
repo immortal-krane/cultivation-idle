@@ -250,7 +250,7 @@ function MonsterCard({ regionId, monsterId, perJob = 50, place }: { regionId: st
       {/* Its strength against yours, in one number, and the stats behind it on request. */}
       <div className="spread text-sm">
         <span className="faint">Its power against you</span>
-        <PowerTag power={powerAgainst(me, monsterDuelStats(m)).theirs} mine={myPower} />
+        <PowerTag power={powerAgainst(me, monsterDuelStats(m), true).theirs} mine={myPower} />
       </div>
       <div className="kv detail-2">
         <span>Vitality</span>

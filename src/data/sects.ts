@@ -82,6 +82,8 @@ export const SECT_JOIN_REALM = 1;
 export const LEAVE_SECT_KARMA = -10;
 export const MISSION_SLOTS = 3;
 export const MISSION_REROLL_COST = 20;
+/** Half as much again on every mission (flawzz): the higher ranks took days of nothing else. */
+export const MISSION_CONTRIBUTION_MULT = 1.5;
 /**
  * How long an abandoned mission's place stays empty (real ms). Abandoning was free and instant, so a
  * player could turn the whole board over for nothing and the paid New Board was pointless. Now it

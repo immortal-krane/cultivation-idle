@@ -43,7 +43,7 @@ export function InvasionPanel() {
       {leader && (
         <div className="spread text-sm">
           <span className="faint">{leader.name}’s power against you</span>
-          <PowerTag power={powerAgainst(me, monsterDuelStats(leader)).theirs} mine={myPower} />
+          <PowerTag power={powerAgainst(me, monsterDuelStats(leader), true).theirs} mine={myPower} />
         </div>
       )}
       <div className="row wrap">

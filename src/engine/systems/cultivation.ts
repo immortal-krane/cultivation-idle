@@ -1,3 +1,4 @@
+import { realmLords } from '../../data/combat';
 import { layersOf } from '../modifiers';
 import { abilityValue, atUnity } from './daoAbilities';
 import { ownDaoGateMet, unityDaoCount } from './dao';
@@ -261,6 +262,18 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
     requirements.push({
       label: `${u.id ? `Your own Dao at level ${own} (yours: ${u.level})` : `Your own Dao at level ${own}: take one on the Dao page, from two Daos at Unity`}, or ${unityInPlaceOfOwn(own)} Daos at Unity (yours: ${unityDaoCount(s)})`,
       met: ownDaoGateMet(s, own),
+    });
+  }
+
+  // An immortal's breakthrough asks for a fight as well as a full base (O_foR_LiL_olD: immortals only
+  // waited for bars): one of your own realm's lords beaten, in this life.
+  const lords = target.immortal ? realmLords(p.realm) : [];
+  if (lords.length) {
+    const beaten = lords.some((m) => (s.stats[`kill_${m.id}`] ?? 0) > 0);
+    const named = lords.map((m) => m.name);
+    requirements.push({
+      label: `Defeat a lord of your realm: ${named.length > 1 ? `${named.slice(0, -1).join(', ')} or ${named[named.length - 1]}` : named[0]}`,
+      met: beaten,
     });
   }
 

@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { REGIONS } from '../data/combat';
+import { MONSTERS, REGIONS } from '../data/combat';
+import { DUNGEONS } from '../data/dungeons';
+import { MISSION_CONTRIBUTION_MULT, SECTS } from '../data/sects';
 import { ITEMS } from '../data/items';
 import { SKILL_ACTIONS } from '../data/skills';
 import { Game } from './game';
+import { rollTreatise } from './systems/combat';
+import { generateMission } from './systems/sect';
+import { xpForLevel } from './xp';
 import { upgradeRaw } from './save';
 import { createInitialState } from './state';
 import { fightQueueRunning } from './systems/combatQueue';
@@ -139,5 +144,57 @@ describe('profession experience', () => {
     gainSkillXp(low, 'mining', 100);
     gainSkillXp(high, 'mining', 100);
     expect(low.state.skills.mining.xp).toBeGreaterThan(high.state.skills.mining.xp);
+  });
+});
+
+describe('levels past 99', () => {
+  it('leave every level up to 99 as it was, and cost about half as much in all to 120', () => {
+    expect(xpForLevel(99)).toBe(13034431);
+    const past = xpForLevel(120) - xpForLevel(99);
+    expect(past).toBeLessThan(50_000_000);
+    expect(past).toBeGreaterThan(25_000_000);
+    expect(xpForLevel(120)).toBeGreaterThan(xpForLevel(119));
+  });
+});
+
+describe('the Treatise on the Crafts', () => {
+  it('doubles profession experience, and never wears off with reading', () => {
+    const g = game();
+    addItem(g.state, 'craft_treatise', 5);
+    for (let i = 0; i < 5; i++) expect(g.usePill('craft_treatise')).not.toBe(false);
+    expect(g.mods().skillXpPct).toBeGreaterThanOrEqual(100);
+    expect(g.state.player.toxicity).toBe(0);
+    expect(g.state.resistance.byPill.craft_treatise ?? 0).toBe(0);
+  });
+
+  it('turns up only in a dungeon near your own realm', () => {
+    const first = MONSTERS.moonshadowWolfKing;
+    const rolls = (realm: number) => {
+      const g = game();
+      g.state.player.realm = realm;
+      for (let i = 0; i < 400; i++) rollTreatise(g, first);
+      return itemCount(g.state, 'craft_treatise');
+    };
+    expect(rolls(first.realm)).toBeGreaterThan(10);
+    expect(rolls(first.realm + 5)).toBe(0);
+    const last = DUNGEONS[DUNGEONS.length - 1];
+    const lord = MONSTERS[last.monsters[last.monsters.length - 1]];
+    const g = game();
+    g.state.player.realm = 60;
+    for (let i = 0; i < 400; i++) rollTreatise(g, lord);
+    expect(itemCount(g.state, 'craft_treatise')).toBeGreaterThan(10);
+  });
+});
+
+describe('sect contribution', () => {
+  it('pays half as much again on a newly posted mission', () => {
+    const g = game();
+    g.state.player.realm = 5;
+    g.joinSect(SECTS[0].id);
+    const missions = g.state.sect.missions;
+    expect(missions.length).toBeGreaterThan(0);
+    for (const m of missions) expect(m.contribution).toBeGreaterThanOrEqual(Math.floor(15 * 6 * MISSION_CONTRIBUTION_MULT));
+    // The mission that replaces a finished one pays the same.
+    for (let i = 0; i < 40; i++) expect(generateMission(g).contribution).toBeGreaterThanOrEqual(Math.floor(15 * 6 * MISSION_CONTRIBUTION_MULT));
   });
 });

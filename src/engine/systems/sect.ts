@@ -19,6 +19,7 @@ import {
   LEAVE_SECT_KARMA,
   MISSION_REPOST_MS,
   MISSION_REROLL_COST,
+  MISSION_CONTRIBUTION_MULT,
   MISSION_SLOTS,
   SECT_BY_ID,
   SECT_JOIN_REALM,
@@ -338,17 +339,22 @@ function tryGenerate(g: GameContext, type: MissionType): Omit<MissionState, 'uid
 
 export function generateMission(g: GameContext): MissionState {
   const s = g.state;
+  const posted = (m: Omit<MissionState, 'uid'>): MissionState => ({
+    ...m,
+    uid: s.sect.nextMissionUid++,
+    contribution: Math.round(m.contribution * MISSION_CONTRIBUTION_MULT),
+  });
   // One perilous mission on the board at a time.
   if (s.sect.rank >= 1 && !s.sect.missions.some((m) => m.perilous) && chance(s.rng, PERIL_CHANCE)) {
     const m = tryPerilous(g);
-    if (m) return { ...m, uid: s.sect.nextMissionUid++ };
+    if (m) return posted(m);
   }
   for (let attempt = 0; attempt < 10; attempt++) {
     const type = weightedPick(s.rng, MISSION_WEIGHTS, ([, w]) => w)[0];
     const m = tryGenerate(g, type);
-    if (m) return { ...m, uid: s.sect.nextMissionUid++ };
+    if (m) return posted(m);
   }
-  return { ...tryGenerate(g, 'cultivate')!, uid: s.sect.nextMissionUid++ };
+  return posted(tryGenerate(g, 'cultivate')!);
 }
 
 function fillMissions(g: GameContext): void {

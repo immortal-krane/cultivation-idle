@@ -150,6 +150,8 @@ export type ItemCategory =
 export type EquipSlot = 'weapon' | 'robe' | 'treasure';
 
 export interface PillEffect {
+  /** Read, not swallowed: the body never tires of it. */
+  book?: boolean;
   heal?: number;
   cultivation?: number;
   breakthroughBonus?: number;

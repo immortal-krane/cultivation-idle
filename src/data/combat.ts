@@ -1,3 +1,4 @@
+import { REALMS } from './realms';
 import { BEAST_SPECIES } from './beasts';
 import { highRealmMonsters, highRealmRegions } from './highRealms';
 import { belowMonsters, belowRegions } from './worldBelow';
@@ -919,6 +920,64 @@ const LAND_KIN: Kin[] = [
     description: 'Boss. The hunters’ outpost was built to hunt it. Six generations on, the outpost is still there, and so is it.' },
 ];
 for (const k of LAND_KIN) MONSTERS[k.id] = kinOf(k);
+
+/** Your armour is weighed against this many times your realm's own defence (systems/combat.ts, damageReduction). */
+export const PLAYER_ARMOUR_SCALE = 4;
+/** From this realm on a beast's bite is set against its realm (MONSTER_THREAT_FROM, monsterThreat). */
+export const MONSTER_THREAT_FROM = 4;
+
+/**
+ * How much harder the beasts of a realm bite than they were written to. Up to Core Formation a beast's
+ * blow was about a seventh of its realm's health; from Nascent Soul it fell to a twentieth, and by Dao
+ * Ancestor to under a hundredth, so the strongest lord in the world could not hurt an immortal in rags.
+ * Each realm's beasts are brought back up to Core Formation's bite, all together, so a lord still bites
+ * harder than the beasts around it.
+ */
+function threatOf(realm: number): number {
+  if (realm < MONSTER_THREAT_FROM) return 1;
+  const bite = (r: number) => {
+    const ms = Object.values(MONSTERS).filter((m) => m.realm === r && !m.boss);
+    return ms.reduce((sum, m) => sum + m.attack, 0) / Math.max(1, ms.length) / REALMS[r].stats.hp;
+  };
+  const own = bite(realm);
+  return own > 0 ? Math.max(1, bite(MONSTER_THREAT_FROM - 1) / own) : 1;
+}
+const THREAT = new Map<number, number>();
+for (const m of Object.values(MONSTERS)) if (!THREAT.has(m.realm)) THREAT.set(m.realm, threatOf(m.realm));
+for (const m of Object.values(MONSTERS)) m.attack = Math.round(m.attack * THREAT.get(m.realm)!);
+
+/** From this realm on a lord grows past its land (LORD_GROWTH). */
+export const LORD_GROWTH_FROM = 9;
+/** A lord's attack and health, ×this for each realm past Great Ascension, up to Dao Ancestor. */
+export const LORD_GROWTH = 1.25;
+/** The last realm it grows by: past it the realms have their own steps, and the few up there stood well short of a lord grown 25% a realm (realm 35: a thirtieth). */
+export const LORD_GROWTH_UNTIL = 17;
+
+/**
+ * Past Great Ascension a lord is a little more than the land it rules, more each realm. On the Heavenly
+ * Ranking the cultivators of each immortal realm stood three to fourteen times the power of its
+ * strongest lord, so no lord there was ever a fight. It pays for the longer fight in path experience
+ * and spirit stones, so a lord hunted is not a slower way to earn.
+ */
+export function lordGrowth(m: Pick<MonsterDef, 'realm' | 'boss'>): number {
+  return m.boss && m.realm >= LORD_GROWTH_FROM ? Math.pow(LORD_GROWTH, Math.min(m.realm, LORD_GROWTH_UNTIL) - LORD_GROWTH_FROM + 1) : 1;
+}
+for (const m of Object.values(MONSTERS)) {
+  const g = lordGrowth(m);
+  if (g === 1) continue;
+  m.attack = Math.round(m.attack * g);
+  m.hp = Math.round(m.hp * g);
+  m.pathXp = Math.round(m.pathXp * g);
+  m.spiritStones = [Math.round(m.spiritStones[0] * g), Math.round(m.spiritStones[1] * g)];
+}
+
+/** The lords of a realm: an immortal breakthrough asks you to have beaten one (systems/cultivation.ts). */
+export function realmLords(realm: number): MonsterDef[] {
+  return Object.values(MONSTERS).filter((m) => m.boss && m.realm === realm);
+}
+export function monsterThreat(realm: number): number {
+  return THREAT.get(realm) ?? 1;
+}
 
 const baseRegions: RegionDef[] = [
   {

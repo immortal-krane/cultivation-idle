@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MONSTERS, REGIONS } from './combat';
+import { MONSTERS, REGIONS, monsterThreat } from './combat';
 import { ITEMS } from './items';
 import { LAST_OPEN_REALM, REALMS } from './realms';
 
@@ -94,7 +94,10 @@ describe('the ranks above Core Formation have something in them', () => {
       } else {
         expect(hp, `${m.name} has ${hp.toFixed(1)}x player hp`).toBeGreaterThan(2);
         expect(hp, `${m.name} has ${hp.toFixed(1)}x player hp`).toBeLessThan(15);
-        expect(atk, `${m.name} hits for ${atk.toFixed(1)}x player attack`).toBeLessThan(3);
+        // As written, before every realm's beasts are brought up to Core Formation's bite together
+        // (data/combat.ts, monsterThreat): no one beast written wildly above its fellows.
+        const written = atk / monsterThreat(m.realm);
+        expect(written, `${m.name} is written to hit for ${written.toFixed(1)}x player attack`).toBeLessThan(3);
       }
     }
   });

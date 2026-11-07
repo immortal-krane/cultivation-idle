@@ -15,10 +15,11 @@ import { TECHNIQUE_LIST,
   TECHNIQUES,
 } from '../../data/combat';
 import type { DaoId } from '../../data/daos';
-import { DUNGEON_BY_ID, DUNGEON_NEXT_ENEMY_SEC, type DungeonDef } from '../../data/dungeons';
+import { DUNGEON_BY_ID, DUNGEON_NEXT_ENEMY_SEC, DUNGEONS, TREATISE_CHANCE, TREATISE_ITEM, type DungeonDef } from '../../data/dungeons';
 import { ITEMS } from '../../data/items';
 import { MANUALS } from '../../data/manuals';
 import { REALMS, statGrowth } from '../../data/realms';
+import { PLAYER_ARMOUR_SCALE } from '../../data/combat';
 import { pathLevel } from '../modifiers';
 import { GENERATES, giftShare, MASTERY_DAMAGE, MASTERY_RESIST, OVERCOMES } from '../../data/roots';
 import type { BaseElement, DamageType, LootEntry, MonsterDef, PathId, TechniqueDef } from '../../data/types';
@@ -72,6 +73,8 @@ const PATH_DAOS: Record<PathId, DaoId[]> = {
 
 interface Combatant {
   realm: number;
+  /** A cultivator's own armour, weighed against their realm (damageReduction). */
+  ward?: boolean;
   attack: number;
   accuracy: number;
   evasion: number;
@@ -129,7 +132,7 @@ function pressed(state: GameState, c: Combatant): Combatant {
 
 function playerCombatant(state: GameState, stats: CombatStats): Combatant {
   const root = state.player.root;
-  const me: Combatant = { ...stats, element: MANUALS[state.player.manual]?.element ?? null, mastered: masteredElements(root), mastery: giftShare(rootCount(root)) };
+  const me: Combatant = { ...stats, ward: true, element: MANUALS[state.player.manual]?.element ?? null, mastered: masteredElements(root), mastery: giftShare(rootCount(root)) };
   const metal = abilityValue(state, 'metal');
   if (metal) me.pierce = metal / 100;
   const mist = abilityValue(state, 'mist');
@@ -197,9 +200,19 @@ export function realmSuppression(attackerRealm: number, defenderRealm: number): 
   return Math.pow(1.25, Math.max(-3, Math.min(3, attackerRealm - defenderRealm)));
 }
 
-export function damageReduction(defense: number, defenderRealm: number): number {
+/**
+ * How much of a blow armour turns. Against a fixed yardstick that grew by a little each realm, the
+ * millions of defence a cultivator has from Spirit Severing on sat at the 75% cap whatever they wore,
+ * and nothing past Nascent Soul could hurt them (O_foR_LiL_olD). `ward`: a cultivator's own armour,
+ * weighed against what their realm's body already has (PLAYER_ARMOUR_SCALE), so better armour still
+ * counts and the cap is out of reach. A monster's stays on the old yardstick, so how fast you kill, and
+ * what that pays, is as it was.
+ */
+export function damageReduction(defense: number, defenderRealm: number, ward = false): number {
   const d = Math.max(0, defense);
-  return Math.min(0.75, d / (d + 60 * (1 + 2 * defenderRealm)));
+  const plain = 60 * (1 + 2 * defenderRealm);
+  const yardstick = ward ? Math.max(plain, PLAYER_ARMOUR_SCALE * (REALMS[defenderRealm]?.stats.defense ?? 0)) : plain;
+  return Math.min(0.75, d / (d + yardstick));
 }
 
 /**
@@ -253,7 +266,7 @@ function roll(g: GameContext, a: Combatant, d: Combatant, mult: number, type: Da
     elementMultiplier(element, d.element) *
     masteryMultiplier(a, d, element) *
     realmSuppression(a.realm, d.realm) *
-    (1 - damageReduction(d.defense[type] * (1 - pierce), d.realm));
+    (1 - damageReduction(d.defense[type] * (1 - pierce), d.realm, d.ward));
   return { hit: true, amount: Math.max(1, Math.round(amount)), crit };
 }
 
@@ -683,6 +696,19 @@ export function startDungeon(g: GameContext, dungeonId: string): boolean {
   return true;
 }
 
+/**
+ * Now and then a chest holds a Treatise on the Crafts, but only in a dungeon whose lord is within a realm
+ * of yours (or the last dungeon there is). Otherwise an immortal clears the first den in seconds and never
+ * reads anything but double experience again.
+ */
+export function rollTreatise(g: GameContext, boss: MonsterDef): void {
+  const s = g.state;
+  const top = Math.max(...DUNGEONS.map((d) => MONSTERS[d.monsters[d.monsters.length - 1]].realm));
+  if (boss.realm < Math.min(s.player.realm, top) - 1 || !chance(s.rng, TREATISE_CHANCE)) return;
+  addItem(s, TREATISE_ITEM, 1);
+  g.log(`📜 In the chest, under the rest: a ${ITEMS[TREATISE_ITEM].name}.`, 'loot');
+}
+
 function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef): void {
   const s = g.state;
   const c = s.combat!;
@@ -694,6 +720,7 @@ function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef): void 
   rollLoot(g, d.chest.loot, `The ${d.name} chest`);
   rollLoot(g, boss.loot, boss.name);
   rollRealmSeal(g);
+  rollTreatise(g, boss);
   if (!rec.firstClearClaimed) {
     rec.firstClearClaimed = true;
     for (const it of d.firstClear) addItem(s, it.itemId, it.qty);

@@ -6659,3 +6659,26 @@ layouts (`formations.presets`, up to 6). The Combat page finds a beast by name a
 
 High recipes' experience is capped at about what the best ordinary recipe pays for the same time (`HIGH_XP_PER_SEC`).
 A profession well below its realm's ceiling learns ×2, ×3 or ×5 faster (`realmInsightMult`).
+
+Past level 99 the XP curve doubles every 14 levels, not 7, so 99 to 120 costs about half what it did; up to 99 it is
+unchanged, and it is the same table for professions and paths. A Treatise on the Crafts (one clear in ten, only in a dungeon whose lord
+is within a realm of yours, `rollTreatise`) doubles profession XP for 30 minutes and never builds resistance (`PillEffect.book`). Sect missions pay 1.5× contribution.
+
+## The immortal realms' challenge (2026-11-07)
+
+Measured first: from Spirit Severing on, a cultivator in realm gear with no healing never fell below about 94% health,
+even against region lords. Two causes: armour sat at the 75% cap (`damageReduction`'s yardstick grew by a little each
+realm while defence grew a thousandfold), and a beast's blow fell from about a seventh of its realm's health at Core
+Formation to under a hundredth at Dao Ancestor.
+
+- A cultivator's own armour (`ward`) is weighed against `PLAYER_ARMOUR_SCALE` (4) times their realm's defence, so it
+  never caps; monsters keep the old yardstick, so kill speed and what it pays are unchanged.
+- From Nascent Soul each realm's beasts bite as hard, for their realm, as Core Formation's (`monsterThreat`, ×2.5 at
+  Nascent Soul to ×9.5 at Dao Ancestor).
+- From Earth Immortal a lord grows 25% a realm in attack and health, paying path XP and stones to match
+  (`lordGrowth`, stopping at Dao Ancestor). Checked against the Heavenly Ranking: the typical player of each immortal
+  realm stood 3 to 14 times the power of its strongest lord, and now stands 1 to 6 times.
+- An immortal breakthrough (into Earth Immortal and every immortal realm after) asks for a lord of your own realm
+  beaten in this life (`realmLords`, the `kill_<id>` stat).
+- A defeat, away or not, already only ends the fight and sends you to meditate; nothing is lost.
+- Comparing yourself with a beast (`powerAgainst(..., true)`) weighs your armour as the fight does.

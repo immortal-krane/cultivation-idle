@@ -2,7 +2,7 @@ import { BEAST_SPECIES } from '../../data/beasts';
 import { MONSTERS, REGIONS, TECHNIQUE_LIST } from '../../data/combat';
 import { LOT_POOL } from '../../data/auction';
 import { RUINED_OUTPUT } from '../../data/crafting';
-import { DUNGEONS } from '../../data/dungeons';
+import { DUNGEONS, TREATISE_ITEM } from '../../data/dungeons';
 import { EXCHANGE_POOL, TALLY } from '../../data/caches';
 import { ITEM_LIST, ITEMS } from '../../data/items';
 import { ALL_MAP_REGIONS } from '../../data/map';
@@ -145,6 +145,8 @@ function buildSources(): Record<string, ItemSource[]> {
   add(RUINED_OUTPUT, { text: 'What a ruined batch of pills leaves in the furnace', hint: 'Left by a ruined batch', page: null });
   // A secret realm's seal (systems/secretRealm.ts, rollRealmSeal): any dungeon's chest, now and then.
   for (const r of SECRET_REALMS) add(sealItemId(r.id), { text: 'Now and then in a cleared dungeon’s chest', hint: 'In a dungeon’s chest', page: 'combat' });
+
+  add(TREATISE_ITEM, { text: 'Now and then in the chest of a dungeon at your own level', hint: 'In a dungeon’s chest', page: 'combat' });
 
   // One line per place: a recipe listed twice, or two sects' identical shelves, read as one.
   for (const id of Object.keys(out)) {

@@ -31,6 +31,15 @@ function game(realm = 3, regionId = 'emberWastes'): Game {
   return g;
 }
 
+/**
+ * A body well past its realm. A Dao Ancestor in nothing at all held the line once; since the beasts
+ * past Core Formation bite as hard as those before (data/combat.ts, monsterThreat), it takes more.
+ */
+function strong(g: Game) {
+  g.state.buffs.push({ id: 'testBody', name: 'Test body', kind: 'pill', remainingSec: 1e9, modifiers: [{ key: 'maxHpFlat', value: 1e15 }, { key: 'attackFlat', value: 1e13 }] });
+  g.invalidate();
+}
+
 /** Bring the first invasion to a town, now. */
 function besiege(g: Game, now: number) {
   tickInvasion(g, now);
@@ -65,6 +74,7 @@ describe('an invasion', () => {
   it('held: fight the whole line and the town pays', () => {
     const g = game(17);
     g.state.player.stage = 9;
+    strong(g);
     // The game's own tick reads the real clock, so the siege starts on it too.
     besiege(g, Date.now());
     const before = g.state.spiritStones;
@@ -82,6 +92,7 @@ describe('an invasion', () => {
   it('a defence begun before going away is judged by when it would have ended, not by the hour you return', () => {
     const g = game(17);
     g.state.player.stage = 9;
+    strong(g);
     const now = Date.now();
     besiege(g, now);
     g.state.player.hp = playerStats(g.state, g.mods()).maxHp;

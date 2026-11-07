@@ -70,7 +70,7 @@ export function matchupPower(a: DuelStats, b: DuelStats): { mine: number; theirs
       2 * hitChance(x.accuracy, y.evasion) *
       // A Dao Emperor's suppression takes its share off whatever strikes them (systems/beyond.ts).
       (1 - (y.presses ?? 0));
-    const toughness = x.maxHp / (1 - damageReduction(x.defense[y.damageType], x.realm));
+    const toughness = x.maxHp / (1 - damageReduction(x.defense[y.damageType], x.realm, x.ward));
     return Math.round(Math.sqrt(offence * toughness));
   };
   return { mine: side(a, b), theirs: side(b, a) };
@@ -120,8 +120,9 @@ export function monsterPower(m: MonsterDef): PowerParts {
  * a blow that goes round your guard), and showing them both in the same units is what lets a
  * player see it. A player said: "I have 2.3M against a 1.8M and I still lose."
  */
-export function powerAgainst(me: DuelStats, them: DuelStats): { mine: number; theirs: number } {
+export function powerAgainst(me: DuelStats, them: DuelStats, beast = false): { mine: number; theirs: number } {
   const mine = duelPower(me).power;
-  const m = matchupPower(me, them);
+  // Against a beast your armour is weighed as the fight itself weighs it (damageReduction, `ward`).
+  const m = matchupPower(beast ? { ...me, ward: true } : me, them);
   return { mine, theirs: m.mine > 0 ? Math.round((mine * m.theirs) / m.mine) : m.theirs };
 }

@@ -68,7 +68,7 @@ export function raiderDef(g: GameContext, raid: IncomingRaid, i: number): Monste
     realmSuppression(me.realm, raid.realm) *
     (1 - damageReduction(defense, raid.realm)) *
     hitChance(me.accuracy, evasion);
-  const armour = (1 - damageReduction(me.defense[arms.damageType], me.realm)) * realmSuppression(raid.realm, me.realm);
+  const armour = (1 - damageReduction(me.defense[arms.damageType], me.realm, true)) * realmSuppression(raid.realm, me.realm);
   return {
     id: lead ? 'raidLeader' : 'sectRaider',
     name: lead ? (raid.leader && ELDER_BY_ID[raid.leader] ? `Elder ${ELDER_BY_ID[raid.leader].name}` : `Elder of the ${raid.from}`) : `Disciple of the ${raid.from}`,

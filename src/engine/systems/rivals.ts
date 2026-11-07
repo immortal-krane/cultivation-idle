@@ -169,6 +169,8 @@ export interface DuelStats {
   mastery?: number;
   /** A Dao Emperor's suppression (systems/beyond.ts): the share taken off the other side's blows. */
   presses?: number;
+  /** Their armour weighed as a cultivator's is against beasts (systems/combat.ts, damageReduction). */
+  ward?: boolean;
 }
 
 export function rivalStats(state: GameState, rival: RivalDef): DuelStats {

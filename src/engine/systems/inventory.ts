@@ -149,11 +149,11 @@ export function consumePill(g: GameContext, itemId: string, silent = false): boo
   }
 
   // Global toxicity dulls everything; resistance dulls this particular pill (docs/SPEC.md (M13) §1).
-  const resistance = s.resistance.byPill[itemId] ?? 0;
-  const efficacy = pillEfficacy(s.player.toxicity, g.mods()) * potency(resistance);
+  const resistance = pill.book ? 0 : (s.resistance.byPill[itemId] ?? 0);
+  const efficacy = pill.book ? 1 : pillEfficacy(s.player.toxicity, g.mods()) * potency(resistance);
   removeItem(s, itemId, 1);
   s.player.toxicity += pill.toxicity * (1 - abilityValue(s, 'medicine') / 100);
-  s.resistance.byPill[itemId] = Math.min(RESISTANCE_CAP, resistance + RESISTANCE_PER_DOSE * (atUnity(s, 'medicine') ? 0.5 : 1));
+  if (!pill.book) s.resistance.byPill[itemId] = Math.min(RESISTANCE_CAP, resistance + RESISTANCE_PER_DOSE * (atUnity(s, 'medicine') ? 0.5 : 1));
   if (resistance < RESISTANCE_CAP && s.resistance.byPill[itemId] >= RESISTANCE_CAP && !silent) {
     g.log(`Your body has stopped answering ${def.name}. Leave it alone a while, or purge.`, 'warning');
   }

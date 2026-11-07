@@ -260,6 +260,10 @@ export const DUNGEONS: DungeonDef[] = [
   },
 ];
 
+/** A Treatise on the Crafts (O_foR_LiL_olD: something to read) in the chest, one clear in ten. */
+export const TREATISE_ITEM = 'craft_treatise';
+export const TREATISE_CHANCE = 0.1;
+
 export const DUNGEON_BY_ID: Record<string, DungeonDef> = Object.fromEntries(DUNGEONS.map((d) => [d.id, d]));
 export const DUNGEON_NEXT_ENEMY_SEC = 1;
 
