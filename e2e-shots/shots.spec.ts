@@ -1,6 +1,10 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { ACHIEVEMENTS } from '../src/data/achievements';
+import { ALL_DAO_ORDER } from '../src/data/daos';
+import { DAY_REAL_SEC } from '../src/data/time';
 import { STORY_BEATS } from '../src/data/story';
+import { EPOCHS } from '../src/data/universe';
 
 // Store screenshots for the itch.io page. Run with `npm run shots`, which generates the save
 // first. These are pictures of the real game driven through the real UI, not mockups.
@@ -18,17 +22,51 @@ function storeSave(): string {
   Object.assign(s.bank, { star_iron_sword_fine: 2, sky_severing_saber: 1, flame_silk_robe: 1, cloud_silk_robe: 1, hg_4_robe: 1 });
   // A title worn, so its rarity's colour is in the picture.
   s.player.title = 'skill50';
+  // Every achievement it has earned already told: a list of them unlocking is not a chronicle anyone wants to read.
+  for (const a of ACHIEVEMENTS) s.legacy.achievements[a.id] ??= 1;
+  // Late morning, so the land is lit in the walk and the sun is up on the page.
+  s.time.worldSec = Math.floor(s.time.worldSec / DAY_REAL_SEC) * DAY_REAL_SEC + DAY_REAL_SEC * 0.45;
   // The story told so far, so no scene of it opens over a picture.
   s.story = { ...s.story, seen: STORY_BEATS.map((b) => b.id), queue: [] };
   return JSON.stringify(s);
 }
 const SAVE = storeSave();
+
+/**
+ * The same cultivator far along: past Dao Ancestor, a universe under way, Daos at Unity with their
+ * abilities in slots and a fused Dao of their own. The late game a store picture cannot play its way to.
+ */
+function lateSave(): string {
+  const s = JSON.parse(SAVE);
+  s.player.realm = 25;
+  s.player.stage = 1;
+  s.player.ageYears = 41_000;
+  s.legacy.highestRealm = 25;
+  s.legacy.universe = { epoch: 6, shapes: EPOCHS.slice(0, 6).map((e) => e.shapes[0].id), begun: false, hours: 0 };
+  for (const id of ALL_DAO_ORDER.slice(0, 42)) s.daos[id] = { ...s.daos[id], level: 9, percent: 0 };
+  s.daos.sword.level = s.daos.lightning.level = 9;
+  s.uniqueDao = { ...s.uniqueDao, id: 'heavenSplitting', level: 7, percent: 40 };
+  s.legacy.daoBuild = { combat: ['fire', 'metal', 'darkness'], utility: ['rain', 'wind', 'cloud'] };
+  return JSON.stringify(s);
+}
+
+/** Strong enough to live, weak enough that a fight lasts: what makes a picture of one. */
+function fightSave(): string {
+  const s = JSON.parse(SAVE);
+  s.action = null;
+  s.map = { ...s.map, regionId: 'azureFoothills', travellingTo: null };
+  s.player.realm = 1;
+  s.player.stage = 2;
+  s.equipment = { weapon: 'iron_sword', robe: null, treasure: null };
+  s.refinement = { weapon: 0, robe: 0, treasure: 0 };
+  return JSON.stringify(s);
+}
 const OUT = 'screenshots';
 
 /** Local mode keys every save to the "local" account. See storageKeyFor(). */
 const KEY = 'ascendant-dao:local:0';
 
-async function enterGame(page: Page) {
+async function enterGame(page: Page, save = SAVE) {
   await page.addInitScript(
     ([key, save]) => {
       try {
@@ -41,7 +79,7 @@ async function enterGame(page: Page) {
         // is worth noticing rather than silently shipping.
       }
     },
-    [KEY, SAVE] as const,
+    [KEY, save] as const,
   );
 
   await page.goto('/');
@@ -100,7 +138,7 @@ async function shot(page: Page, name: string, navLabel?: string) {
       .getByRole('navigation', { name: 'Sections' })
       .locator('button', { has: page.locator('span', { hasText: new RegExp(`^${navLabel}$`) }) })
       .first()
-      .click();
+      .click({ timeout: 5000 });
     await page.waitForTimeout(700);
   }
   // A page's first-visit guide sits over its painting; a store picture shows the page itself.
@@ -111,6 +149,15 @@ async function shot(page: Page, name: string, navLabel?: string) {
   }
   await closeDialogs(page);
   await page.screenshot({ path: `${OUT}/${name}.png` });
+}
+
+/** A page the save may not have opened yet is left out and said so, rather than losing the whole set. */
+async function tryShot(page: Page, name: string, navLabel: string) {
+  try {
+    await shot(page, name, navLabel);
+  } catch {
+    console.log(`shots: no picture of ${navLabel}: it is not open to this save.`);
+  }
 }
 
 /** Open a tab on the current page by its name. */
@@ -132,20 +179,80 @@ test.describe('store screenshots', () => {
     await enterGame(page);
 
     // The pages that show the game best, the newest work among them.
-    await shot(page, '1-cultivation', 'Cultivation');
-    await shot(page, '2-world', 'The World');
-    await shot(page, '3-inheritances', 'Techniques');
+    await shot(page, '01-cultivation', 'Cultivation');
+    await shot(page, '02-world', 'The World');
+    await shot(page, '03-inheritances', 'Techniques');
     await page.locator('summary', { hasText: 'The Nine Sages' }).first().click();
     await page.waitForTimeout(500);
-    await page.screenshot({ path: `${OUT}/3-inheritances.png` });
-    await shot(page, '4-character', 'Character');
+    await page.screenshot({ path: `${OUT}/03-inheritances.png` });
+    await shot(page, '04-character', 'Character');
     // The ring with the Star and Sea set worn, and a piece compared against what is in its slot.
-    await shot(page, '5-storage-ring', 'Storage Ring');
-    await shot(page, '6-treasures', 'Treasures');
+    await shot(page, '05-storage-ring', 'Storage Ring');
+    await shot(page, '06-treasures', 'Treasures');
     await openTab(page, 'The Rankings');
-    await page.screenshot({ path: `${OUT}/6-treasures.png` });
-    await shot(page, '7-martial-stage', 'Martial Stage');
-    await shot(page, '8-dao', 'Dao');
+    await page.screenshot({ path: `${OUT}/06-treasures.png` });
+    await shot(page, '07-martial-stage', 'Martial Stage');
+    await shot(page, '08-dao', 'Dao');
+  });
+
+  test('captures more of the game', async ({ page }) => {
+    test.setTimeout(360_000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await enterGame(page);
+    await tryShot(page, '09-cave-abode', 'Cave Abode');
+    await tryShot(page, '10-gu', 'Gu Cultivation');
+    await tryShot(page, '11-seclusion', 'Seclusion');
+    await tryShot(page, '12-meridians', 'Meridians');
+    await tryShot(page, '13-legacy', 'Legacy');
+    await tryShot(page, '14-alchemy', 'Alchemy');
+  });
+
+  test('captures a fight', async ({ page }) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await enterGame(page, fightSave());
+    await shot(page, '18-fight', 'Combat');
+    await page.locator('.card').filter({ hasText: 'Green Scale Serpent' }).first().getByRole('button', { name: 'Fight' }).click();
+    await expect(page.locator('.foe-stage')).toBeVisible();
+    await page.locator('.foe-stage').scrollIntoViewIfNeeded();
+    // Blows on both sides, with their numbers in the air.
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: `${OUT}/18-fight.png` });
+  });
+
+  test('captures the late game', async ({ page }) => {
+    test.setTimeout(240_000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await enterGame(page, lateSave());
+    await shot(page, '19-dao-abilities', 'Dao');
+    await page.locator('#dao-ability-slots').scrollIntoViewIfNeeded();
+    await page.evaluate(() => document.getElementById('dao-ability-slots')?.scrollIntoView({ block: 'start' }));
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${OUT}/19-dao-abilities.png` });
+    await page.locator('.tabs').first().scrollIntoViewIfNeeded();
+    await page.evaluate(() => document.querySelector('[role=tablist][aria-label="Kinds of Dao"]')?.scrollIntoView({ block: 'start' }));
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${OUT}/20-dao-unity.png` });
+    await tryShot(page, '21-universe', 'Universe');
+    await tryShot(page, '22-cultivation-late', 'Cultivation');
+    await tryShot(page, '15-sects', 'Sects');
+    await tryShot(page, '16-companion', 'Dao Companion');
+    await tryShot(page, '17-disciples', 'Master & Disciples');
+  });
+
+  test('captures the walk', async ({ page }) => {
+    // The 3D scene draws in software here, a few frames a second.
+    test.setTimeout(240_000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // A day here is four minutes, and getting into the walk takes an hour or two of it: set out before dawn, to stand in the morning.
+    const save = JSON.parse(SAVE);
+    save.time.worldSec = Math.floor(save.time.worldSec / DAY_REAL_SEC) * DAY_REAL_SEC + DAY_REAL_SEC * 0.2;
+    await enterGame(page, JSON.stringify(save));
+    await shot(page, '23-walk', 'The World');
+    await page.getByRole('button', { name: /^Walk/ }).first().click();
+    await expect(page.locator('.walk-stage canvas')).toBeVisible({ timeout: 60_000 });
+    await page.waitForTimeout(8_000);
+    await page.screenshot({ path: `${OUT}/23-walk.png` });
   });
 
   test('captures cover frames at 630x500 proportions', async ({ page }) => {

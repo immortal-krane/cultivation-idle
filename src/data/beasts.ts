@@ -160,8 +160,8 @@ BEAST_SPECIES.push(...BELOW_SPECIES, ...CHAOS_SPECIES);
 export const BEAST_BY_ID: Record<string, BeastSpeciesDef> = Object.fromEntries(BEAST_SPECIES.map((b) => [b.id, b]));
 export const SPECIES_BY_EGG: Record<string, BeastSpeciesDef> = Object.fromEntries(BEAST_SPECIES.map((b) => [b.eggItem, b]));
 
-/** A beast grows as far as its tamer's Beast Taming level lets it, to 99. It was 50, which left the upper half of the skill doing nothing for beasts. */
-export const BEAST_MAX_LEVEL = 99;
+/** A beast grows as far as its tamer's Beast Taming level lets it, to 120 and ten past it at The Pack (it stopped at 99 when the profession went on to 120, and a tamer past 99 could not feed one: XjoeCZOP). Before that, to 99. It was 50, which left the upper half of the skill doing nothing for beasts. */
+export const BEAST_MAX_LEVEL = 130;
 export const BEAST_XP_PER_LEVEL_SQ = 40;
 export const COMPANION_STRIKE_SEC = 2.5;
 export const MAX_INCUBATORS = 5;

@@ -1,3 +1,4 @@
+import { techniqueEffects } from '../techniqueEffects';
 import type { ReactNode } from 'react';
 import { itemStatLines } from '../itemStats';
 import { howToLearn, sourcesOf } from '../../data/techniqueSources';
@@ -284,6 +285,7 @@ function TechniquesTab() {
                     <GradeTag grade={t.grade} />
                   </div>
                   <span className="faint text-xs">{t.description}</span>
+                  <span className="text-xs">{techniqueEffects(t).join(' ')}</span>
                 </div>
               ) : (
             <Unknown key={t.id} hint={howToLearn(t)} />

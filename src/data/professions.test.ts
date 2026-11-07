@@ -78,8 +78,9 @@ describe('every profession to 99', () => {
 });
 
 describe('beasts that grow with their tamer', () => {
-  it('grow to 99, and a level-99 beast is fed from the recipes of the upper levels', () => {
-    expect(BEAST_MAX_LEVEL).toBe(99);
+  it('grow past 99 with the profession, and a level-99 beast is fed from the recipes of the upper levels', () => {
+    expect(BEAST_MAX_LEVEL).toBeGreaterThanOrEqual(120);
+    expect(beastLevelFromXp(beastXpForLevel(120))).toBe(120);
     expect(beastLevelFromXp(beastXpForLevel(99))).toBe(99);
     // The best feed takes a beast from 50 to 99 in dozens of servings, not one and not thousands.
     const best = Math.max(...Object.values(FEED_XP));

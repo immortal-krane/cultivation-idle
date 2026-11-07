@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { SPECIES_BY_EGG } from '../data/beasts';
+import { BEAST_SPECIES, beastXpForLevel, FEED_XP, SPECIES_BY_EGG } from '../data/beasts';
+import { xpForLevel } from './xp';
+import { beastLevel, beastLevelCap, feedBeast } from './systems/beasts';
 import { ABILITY_LEVEL, DAO_ABILITIES, DAO_ABILITY_BY_DAO, ORIGIN_UNTIL_REALM } from '../data/daoAbilities';
 import { ITEM_LIST } from '../data/items';
 import { SKILL_ACTIONS, SKILLS } from '../data/skills';
@@ -454,6 +456,23 @@ describe('Unity, and the fused Daos', () => {
   it('the moon knows a real full moon from a new one', () => {
     expect(isFullMoon(Date.UTC(2024, 0, 25, 18))).toBe(true);
     expect(isFullMoon(Date.UTC(2024, 0, 11, 12))).toBe(false);
+  });
+});
+
+describe('a beast past level 99', () => {
+  it('grows with a tamer past 99, and can be fed', () => {
+    const g = game();
+    const s = g.state;
+    s.player.realm = 25;
+    s.skills.beastTaming.xp = xpForLevel(107);
+    expect(beastLevelCap(s)).toBe(107);
+    const species = BEAST_SPECIES[0];
+    s.beasts.owned.push({ uid: 999, species: species.id, xp: beastXpForLevel(99) } as never);
+    const food = Object.keys(FEED_XP)[0];
+    addItem(s, food, 5);
+    expect(feedBeast(g, 999, food, 5)).toBeGreaterThan(0);
+    s.beasts.owned[s.beasts.owned.length - 1].xp = beastXpForLevel(110);
+    expect(beastLevel(s, s.beasts.owned[s.beasts.owned.length - 1])).toBe(107);
   });
 });
 

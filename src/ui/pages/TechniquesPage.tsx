@@ -25,6 +25,7 @@ import { levelProgress } from '../../engine/xp';
 import { Bar, ElementTag, GradeTag, ModifierList, PageHeader, PageTabs } from '../components';
 import { usePageTab } from '../usePageTab';
 import { describeModifier, fmt, pct } from '../format';
+import { techniqueEffects } from '../techniqueEffects';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
 import './cultivation.css';
@@ -316,6 +317,7 @@ function LoadoutPanel() {
             {slot.technique && (
               <>
                 <div className="muted text-xs">{slot.technique.description}</div>
+                <TechniqueEffectLines t={slot.technique} eff={masteryEffectMult(masteryTier(s, slot.technique.id))} />
                 <div className="faint text-xs">
                   Every {slot.cooldownSec.toFixed(1)}s
                   {slot.resourcePerMin > 0 && ` · ${Math.round(slot.resourcePerMin)} ${econ.resourceName}/min`}
@@ -365,6 +367,17 @@ function Ledger({ label, income, demand }: { label: string; income: number; dema
   );
 }
 
+/** What it does, from its own numbers. */
+function TechniqueEffectLines({ t, eff }: { t: TechniqueDef; eff: number }) {
+  return (
+    <ul className="text-xs" style={{ margin: 0, paddingLeft: '1.1em' }}>
+      {techniqueEffects(t, eff).map((line) => (
+        <li key={line}>{line}</li>
+      ))}
+    </ul>
+  );
+}
+
 function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: boolean }) {
   const game = useGame();
   const s = game.state;
@@ -399,6 +412,7 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
       </div>
       {learned && (
         <>
+          <TechniqueEffectLines t={t} eff={masteryEffectMult(tier)} />
           <div className="faint text-xs">
             Cooldown {(t.cooldownSec * masteryCooldownMult(tier)).toFixed(1)}s
             {t.qiCost > 0 && ` · ${Math.round(t.qiCost * masteryCostMult(tier))} qi`}

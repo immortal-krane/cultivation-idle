@@ -1,6 +1,41 @@
 [
   {
     "date": "2026-11-06",
+    "title": "A Power for Every Dao",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Utility abilities",
+        "items": [
+          "48 new abilities for crafting, gathering, travel and time away, so every one of the 82 Daos now has an ability at Dao Seed.",
+          "They have slots of their own, so you never give up a combat ability to brew a pill: one at first, two at Earth Immortal, three at Dao Ancestor.",
+          "Time speeds up crafting, crops, eggs and seclusion. Wind shortens roads, and Space makes teleporting cheaper.",
+          "Freedom runs a gathering job of your choice beside whatever you're doing, at a share of its speed.",
+          "Spacetime moves your longest egg or crop wait ahead once a day.",
+          "Dreams teaches you Dao insight while you're away, and Fate turns a failed opportunity check into a pass once a day.",
+          "Samsara adds cultivation speed for every life you've lived, less each time. Origin speeds up the start of a new life. Both work from birth once that Dao has reached Dao Seed in any life."
+        ]
+      },
+      {
+        "heading": "Unity",
+        "items": [
+          "At Unity, every Dao's ability gains one new named effect of its own, shown on its card and in the guide.",
+          "Fire's burns pass to the next foe. Rain harvests your crops by itself. Sword's techniques at full intent ignore half the foe's armour. Time stops a foe once an hour of fighting.",
+          "The Moon doubles on the nights around a real full moon."
+        ]
+      },
+      {
+        "heading": "Your own Dao",
+        "items": [
+          "A fused Dao now holds the abilities of both its parents, with no slot needed.",
+          "Each of the 12 adds one effect only it has, like a volley of falling blades or rising from the ash."
+        ]
+      }
+    ],
+    "next": "Enchanting, a new profession."
+  },
+  {
+    "date": "2026-11-06",
     "title": "The Path Beyond, and Daos That Stay With You",
     "intro": "",
     "sections": [
@@ -1053,64 +1088,5 @@
       }
     ],
     "next": "Martial Stage."
-  },
-  {
-    "date": "2026-10-19",
-    "title": "Sects Reach the Immortal Realms",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "New Ranks",
-        "items": [
-          "The sect ladder no longer stops at Grand Elder. Three new ranks: Supreme Elder, Sect Protector and Sect Ancestor, up into the immortal realms.",
-          "Each one raises your sect bonus and your stipend."
-        ]
-      },
-      {
-        "heading": "The Sect's Own Gear",
-        "items": [
-          "Every sect now sells its own gear, and nobody else does: no market, auction or forge.",
-          "Each set is a weapon in the sect's style, a robe and a charm, in four bands that open as you rise.",
-          "Azure Cloud swords, Hundred Pills furnace fans, Myriad Beast whips, Heavenly Thunder staffs, Nine Star spears and Blood Moon sabers, each set with a bonus in its sect's specialty.",
-          "The robe and charm make a pair on any path. The weapon completes the set."
-        ]
-      },
-      {
-        "heading": "The Founder's Inheritance",
-        "items": [
-          "Each sect keeps its founder's art for its own. Reach Supreme Elder and you can be tried for it: a guardian, a question and a price, including contribution.",
-          "Win, and the art is yours for the Supreme slot, and the founder's treasure comes with it.",
-          "Two new achievements: Sect Ancestor and Heir of the Founder."
-        ]
-      },
-      {
-        "heading": "The Ranking Stele",
-        "items": [
-          "Rivals now fight past your place on the slab, so a weak rival no longer stays above you forever while stronger ones wait below.",
-          "Your own place still only moves when you fight."
-        ]
-      },
-      {
-        "heading": "Treasures",
-        "items": [
-          "The vault is organized: treasures waiting to be subdued first, then the ones you have attuned with what they give, then the rest folded by Ranking.",
-          "Attune or release a treasure from its own line."
-        ]
-      },
-      {
-        "heading": "Breakthroughs",
-        "items": [
-          "A failed breakthrough now makes the next try at the same one a little easier: +5% each time, up to +25%."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "Numbers with long trails of decimals are rounded everywhere: subduing a treasure, devouring, manual match and the Dao page.",
-          "All saves carry over with everything kept."
-        ]
-      }
-    ],
-    "next": "My Sect."
   }
 ]

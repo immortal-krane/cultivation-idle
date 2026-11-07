@@ -1,0 +1,40 @@
+import { PATHS } from '../data/combat';
+import { ITEMS } from '../data/items';
+import type { TechniqueDef } from '../data/types';
+import { describeModifier } from './format';
+
+const percent = (share: number) => `${Math.round(share * 100)}%`;
+const seconds = (sec: number) => `${Number(sec.toFixed(1))}s`;
+
+/**
+ * What a technique does, in words, from its own numbers, so the card can never disagree with the fight.
+ * `eff` is what its mastery multiplies its effect by. Players had only the flavour line to go on, and
+ * asked what these even were (Laughterer).
+ */
+export function techniqueEffects(t: TechniqueDef, eff = 1): string[] {
+  const path = PATHS[t.path];
+  const out: string[] = [];
+  if (t.damageMult) {
+    const type = t.damageType ?? path.damageType;
+    const hits = t.hits && t.hits > 1 ? `${t.hits} strikes, each for` : 'Strikes for';
+    out.push(`${hits} ${percent(t.damageMult * eff)} of your attack, as ${type} damage.`);
+  }
+  if (t.cannotMiss) out.push('Cannot miss.');
+  if (t.bossMult) out.push(`${percent(t.bossMult)} damage to bosses.`);
+  if (t.resourceCost === 'all') out.push(`Spends all your ${path.resourceName}.`);
+  else if (t.resourceCost) out.push(`Spends ${t.resourceCost} ${path.resourceName}.`);
+  if (t.damagePerResource) out.push(`+${percent(t.damagePerResource * eff)} of your attack for each ${path.resourceName} spent.`);
+  if (t.resourceGain) out.push(`Gives ${t.resourceGain} ${path.resourceName}.`);
+  if (t.chainDamagePerLink) out.push(`Spends your element chain: +${percent(t.chainDamagePerLink * eff)} of your attack for each link.`);
+  if (t.venomStacks) out.push(`Adds ${Math.round(t.venomStacks * eff)} venom to the foe.`);
+  if (t.detonatePerStack) out.push(`Spends all the venom on the foe: +${percent(t.detonatePerStack * eff)} of your attack for each stack.`);
+  if (t.dot) out.push(`Burns for ${percent(t.dot.mult * eff)} of your attack a second, for ${seconds(t.dot.sec)}.`);
+  if (t.stunSec) out.push(`Stuns the foe for ${seconds(t.stunSec)}.`);
+  if (t.suppress) out.push(`The foe hits ${Math.round(t.suppress.pct * eff)}% softer for ${seconds(t.suppress.sec)}.`);
+  if (t.shred) out.push(`The foe loses ${Math.round(t.shred.pct * eff)}% of its defence for ${seconds(t.shred.sec)}.`);
+  if (t.healPctMaxHp) out.push(`Heals ${Math.round(t.healPctMaxHp * eff)}% of your health.`);
+  if (t.hpCostPct) out.push(`Costs ${t.hpCostPct}% of your health.`);
+  if (t.buff) out.push(`For ${seconds(t.buff.durationSec)}: ${t.buff.modifiers.map((m) => describeModifier(m.key, m.value)).join(', ')}.`);
+  if (t.flagCost) out.push(`Uses ${t.flagCost.qty}× ${ITEMS[t.flagCost.itemId]?.name ?? t.flagCost.itemId}.`);
+  return out;
+}
