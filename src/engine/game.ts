@@ -59,6 +59,7 @@ import { equipTool, setFireMode, setQualityCap, unequipTool } from './systems/cr
 import { clearPlot, fertilize, harvest, plant, tickFarming } from './systems/farming';
 import { applyFormationPreset, deleteFormationPreset, installFormation, removeFormation, saveFormationPreset, tickFormations } from './systems/formations';
 import { attemptRefine } from './systems/refinement';
+import { inscribeGlyph } from './systems/enchanting';
 import type { RoomId } from '../data/abode';
 import type { Gender } from '../data/pronouns';
 import { checkAchievements } from './systems/achievements';
@@ -1216,6 +1217,13 @@ export class Game implements GameContext {
     this.commit();
     this.save();
     return result;
+  }
+
+  inscribeGlyph(slot: EquipSlot, socket: number, itemId: string): boolean {
+    const done = inscribeGlyph(this, slot, socket, itemId);
+    this.commit();
+    this.save();
+    return done;
   }
 
   setTalismanSlot(slot: number, itemId: string | null): void {

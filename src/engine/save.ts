@@ -200,6 +200,12 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  100: (raw) => {
+    // Enchanting: the thirteenth profession, and the sockets on each gear slot.
+    raw.enchantments ??= { weapon: [], robe: [], treasure: [] };
+    if (raw.skills) raw.skills.enchanting ??= { xp: 0, comprehension: {} };
+    return raw;
+  },
   99: (raw) => {
     // Formation presets and the combat queue.
     if (raw.formations) raw.formations.presets ??= [];

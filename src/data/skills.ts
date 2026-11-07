@@ -3,6 +3,7 @@ import { REALMS } from './realms';
 import { MAX_LEVEL } from '../engine/xp';
 import { pastNinetyNineActions } from './pastNinetyNine';
 import { highRecipes } from './highCrafting';
+import { glyphActions } from './enchanting';
 
 export const SKILLS: Record<SkillId, SkillDef> = {
   herbGathering: {
@@ -101,9 +102,17 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     verb: 'Assembling',
     description: 'Build puppets that gather while you do other things, or fight at your side.',
   },
+  enchanting: {
+    id: 'enchanting',
+    name: 'Enchanting',
+    icon: '🪄',
+    kind: 'artisan',
+    verb: 'Inscribing glyphs',
+    description: 'Inscribe glyphs and set them into the sockets of your weapon, robe and treasure. They stay with the slot, whatever you wear there.',
+  },
 };
 
-export const SKILL_ORDER: SkillId[] = ['herbGathering', 'mining', 'woodcutting', 'divination', 'farming', 'beastTaming', 'alchemy', 'forging', 'talismans', 'formations', 'cuisine', 'puppetry'];
+export const SKILL_ORDER: SkillId[] = ['herbGathering', 'mining', 'woodcutting', 'divination', 'farming', 'beastTaming', 'alchemy', 'forging', 'talismans', 'formations', 'cuisine', 'puppetry', 'enchanting'];
 
 const actions: SkillActionDef[] = [
   // Herb Gathering
@@ -480,6 +489,7 @@ actions.push(
 actions.push(...highRecipes());
 // Every profession past 99 (data/pastNinetyNine.ts).
 actions.push(...pastNinetyNineActions());
+actions.push(...glyphActions());
 
 export const SKILL_ACTIONS: Record<string, SkillActionDef> = Object.fromEntries(actions.map((a) => [a.id, a]));
 
@@ -545,6 +555,7 @@ export const SKILL_NOUN: Record<SkillId, string> = {
   formations: 'Array Master',
   cuisine: 'Spirit Chef',
   puppetry: 'Puppeteer',
+  enchanting: 'Enchanter',
 };
 
 /** The title a level of a profession carries: "Master Alchemist". */

@@ -6682,3 +6682,16 @@ Formation to under a hundredth at Dao Ancestor.
   beaten in this life (`realmLords`, the `kill_<id>` stat).
 - A defeat, away or not, already only ends the fight and sends you to meditate; nothing is lost.
 - Comparing yourself with a beast (`powerAgainst(..., true)`) weighs your armour as the fight does.
+
+## Enchanting (2026-11-07)
+
+The thirteenth profession (XjoeCZOP's idea), opening at Core Formation beside Artifact Forging. It inscribes glyphs
+(`data/enchanting.ts`, `GLYPH_ITEMS`, category `glyph`) from ore and herbs: 13 kinds in 8 grades, four to level 99 a
+few levels apart and four past 99 with the immortal world's materials. Weapon kinds: attack, accuracy, critical
+chance, attack speed, lifesteal. Robe: health, evasion, health regeneration, soul defence. Treasure: maximum qi, qi
+regeneration, loot chance, profession speed.
+
+A glyph is set into a socket of a gear slot on the Enchanting page (`systems/enchanting.ts`, `state.enchantments`,
+save version 101). Like refinement it belongs to the slot, not the piece. Two sockets to a slot, a third at Enchanting
+99 (`THIRD_SOCKET_LEVEL`); one of each kind to a slot; setting a glyph over another loses the old one. Glyph prices sit
+under the market's wage ceiling. Gathering tools (axe, pickaxe, sickle) are the next release.

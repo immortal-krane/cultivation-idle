@@ -229,6 +229,14 @@ const SKILL_PATHS: Record<SkillId, React.ReactNode> = {
       <path d="M12 10 v6 M12 12 L 8 9 M12 12 L 16 11 M12 16 L 9 21 M12 16 L 15 21" />
     </>
   ),
+  // A glyph's ring with a mark inside it, set in a socket.
+  enchanting: (
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 7 l3 5 l-3 5 l-3 -5 Z" />
+      <path d="M12 2 v2 M12 20 v2 M2 12 h2 M20 12 h2" />
+    </>
+  ),
 };
 
 /** Line glyphs for combat paths. */

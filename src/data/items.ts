@@ -10,6 +10,7 @@ import { belowItems } from './worldBelow';
 import { PUPPETS, puppetItemId } from './puppets';
 import { SECRET_REALMS, sealItemId } from './secretRealms';
 import { PAST_99_ITEMS } from './pastNinetyNine';
+import { GLYPH_ITEMS } from './enchanting';
 import type { ItemDef, Modifier } from './types';
 
 const list: ItemDef[] = [
@@ -704,6 +705,7 @@ list.push(...catalogueScrolls());
 list.push(...highRealmParts());
 // Every profession past 99 (data/pastNinetyNine.ts): the immortal world's materials and what they make.
 list.push(...PAST_99_ITEMS);
+list.push(...GLYPH_ITEMS);
 // A seal for each secret realm on the clock (data/secretRealms.ts): not sold, and kept for good.
 list.push(
   ...SECRET_REALMS.map((r): ItemDef => ({

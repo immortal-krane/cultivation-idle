@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 100;
+export const SAVE_VERSION = 101;
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -1329,6 +1329,8 @@ export interface GameState {
   physique: PhysiqueState;
   crafting: CraftingState;
   refinement: Record<EquipSlot, number>;
+  /** Enchanting's glyphs, socket by socket, on each gear slot (systems/enchanting.ts). */
+  enchantments: Record<EquipSlot, (string | null)[]>;
   /** Your natal treasure (systems/natal.ts): the piece bound to you, and the realm it is tempered to. */
   natal: { itemId: string | null; realm: number };
   /**
@@ -1661,6 +1663,7 @@ export function createInitialState(seed: number, now: number): GameState {
     physique: { learned: [], bodies: [], focus: null, fused: null, fusedGrade: 3, next: null, ascent: { target: null, progress: 0, history: [] }, autoEat: { itemId: null, thresholdPct: 50 } },
     crafting: { furnace: null, hammer: null, flame: null, brush: null, compass: null, wok: null, knife: null, fireMode: 'steady', qualityCap: {} },
     refinement: { weapon: 0, robe: 0, treasure: 0 },
+    enchantments: { weapon: [], robe: [], treasure: [] },
     natal: { itemId: null, realm: 0 },
     curse: null,
     curseMonth: -1,
@@ -1805,6 +1808,7 @@ export function createInitialState(seed: number, now: number): GameState {
       beastTaming: { xp: 0, comprehension: {} },
       puppetry: { xp: 0, comprehension: {} },
       divination: { xp: 0, comprehension: {} },
+      enchanting: { xp: 0, comprehension: {} },
     },
     paths: {
       jian: { xp: 0 }, dao: { xp: 0 }, qiang: { xp: 0 }, gun: { xp: 0 }, bian: { xp: 0 }, shan: { xp: 0 }, quan: { xp: 0 },

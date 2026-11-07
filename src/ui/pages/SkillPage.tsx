@@ -21,6 +21,7 @@ import { CRAFT_JOB_MAX, CRAFT_QUEUE_MAX, MASTERED_COMPREHENSION } from '../../da
 import { recipeKind, recipeKinds, recipeMatches } from '../recipeFind';
 import { CraftingSetup, FarmPanel, FormationSlots, QualityPreview } from './ArtisanPanels';
 import { BeastPanel, DivinationPanel, PuppetPanel } from './M6Panels';
+import { EnchantingPanel } from '../EnchantingPanel';
 
 export function SkillPage({ skill }: { skill: SkillId }) {
   const game = useGame();
@@ -80,6 +81,7 @@ export function SkillPage({ skill }: { skill: SkillId }) {
       {skill === 'beastTaming' && <BeastPanel />}
       {skill === 'puppetry' && <PuppetPanel />}
       {skill === 'divination' && <DivinationPanel />}
+      {skill === 'enchanting' && <EnchantingPanel />}
 
       {/* Every profession in the same level sections, so each page reads the same way (the owner
           asked for Woodcutting to look like Herb Gathering). Short lists were once shown whole; since

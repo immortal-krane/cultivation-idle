@@ -11,6 +11,7 @@ import { describeModifier } from '../format';
 import { isJunk, isLocked, junkForSale, pedlarPays } from '../../engine/systems/settlement';
 import { inSeclusion } from '../../engine/systems/seclusion';
 import { canRefine, refineChance } from '../../engine/systems/refinement';
+import { slotGlyphs } from '../../engine/systems/enchanting';
 import { bindBlocker, fullyTempered, gearModifiers, isNatal, temperBlocker, temperCost } from '../../engine/systems/natal';
 import { ConfirmButton, ModifierList, PageHeader } from '../components';
 import { fmt, pct } from '../format';
@@ -279,6 +280,11 @@ export function BankPage() {
                 <span className="faint">Empty</span>
               )}
               <RefineControl slot={slot.id} />
+              {slotGlyphs(s, slot.id).some(Boolean) && (
+                <span className="faint text-xs">
+                  Glyphs: {slotGlyphs(s, slot.id).filter(Boolean).map((id) => ITEMS[id!].name.replace('Glyph of ', '')).join(', ')}
+                </span>
+              )}
             </div>
           );
         })}

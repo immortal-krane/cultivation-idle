@@ -64,6 +64,7 @@ const SKILL_DAOS: Record<SkillId, DaoId[]> = {
   beastTaming: ['beastTaming'],
   puppetry: ['puppet'],
   divination: ['fate', 'star'],
+  enchanting: ['calligraphy', 'crystal'],
 };
 
 /**

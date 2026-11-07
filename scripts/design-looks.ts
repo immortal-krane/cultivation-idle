@@ -52,6 +52,7 @@ export const SKILL_SCENES: Record<string, string> = {
   divination: 'A star-reading tower at night: an armillary sphere, turtle shells and yarrow stalks on a table, the sky full of constellations.',
   beastTaming: 'A young spirit beast curled on a mossy rock beside a tamer offering its food, eggs in a nest of warm stones, a forest glade.',
   puppetry: 'A puppet workshop: wooden and jade puppets hanging on strings, one half-assembled on the bench, gears and talismans, lamplight.',
+  enchanting: 'An enchanter’s table: glyphs glowing on jade discs, a gauntlet and a sword laid out with empty sockets, ink, crushed ore and herbs, candlelight.',
 };
 
 /** Each skill's icon: one bold subject, by skill id. */
@@ -68,6 +69,7 @@ export const SKILL_ICONS: Record<string, string> = {
   divination: 'a turtle shell with yarrow stalks across it, a single star shining above',
   beastTaming: 'a spirit beast egg cracking open, a small bright-eyed beast peeking out',
   puppetry: 'a jointed wooden puppet hand hanging from strings, a jade core in its palm',
+  enchanting: 'a glowing glyph on a round jade disc, fitted into a socket on a sword guard',
 };
 
 /** What each martial path's arts look like, for the technique icons. By path id (src/data/combat.ts). */

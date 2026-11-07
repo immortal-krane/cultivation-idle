@@ -145,6 +145,7 @@ export type ItemCategory =
   | 'egg'
   | 'puppet'
   | 'furniture'
+  | 'glyph'
   | 'currency';
 
 export type EquipSlot = 'weapon' | 'robe' | 'treasure';
@@ -200,6 +201,8 @@ export interface ItemDef {
   grade?: string;
   food?: { heal: number; buff?: { name: string; modifiers: Modifier[]; durationSec: number } };
   tool?: { kind: ToolKind; quality: number };
+  /** An enchanting glyph (data/enchanting.ts): set into a socket of a gear slot. */
+  glyph?: { slot: EquipSlot; kind: string; grade: number; modifiers: Modifier[] };
   talisman?: TalismanEffect;
   /** Formation disc: id into FORMATIONS. */
   formation?: string;
@@ -228,7 +231,8 @@ export type SkillId =
   | 'farming'
   | 'beastTaming'
   | 'puppetry'
-  | 'divination';
+  | 'divination'
+  | 'enchanting';
 
 export interface ItemQty {
   itemId: string;

@@ -11,7 +11,7 @@ import type { ItemCategory, SkillActionDef, WeaponType } from '../data/types';
 export const CATEGORY_NAMES: Partial<Record<ItemCategory, string>> = {
   herb: 'Herbs', ore: 'Ores', wood: 'Woods', material: 'Materials', pill: 'Pills', food: 'Food', weapon: 'Weapons',
   robe: 'Robes', treasure: 'Treasures', manual: 'Manuals & Scrolls', talisman: 'Talismans', tool: 'Tools & Flames',
-  formation: 'Formation Discs', egg: 'Eggs', puppet: 'Puppets', currency: 'Currency', furniture: 'Furniture',
+  formation: 'Formation Discs', egg: 'Eggs', puppet: 'Puppets', currency: 'Currency', furniture: 'Furniture', glyph: 'Glyphs',
 };
 
 /** Weapons by what they are, as a smith sorts them. */

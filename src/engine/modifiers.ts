@@ -18,6 +18,7 @@ import { rootModifierSources } from './systems/character';
 import { worldSource } from '../data/story';
 import { titleBonus, titleName, wornTitleId } from '../data/titles';
 import { gearModifiers, isNatal } from './systems/natal';
+import { enchantmentSources } from './systems/enchanting';
 import { curseSources } from './systems/curse';
 import { clanSources } from './systems/clan';
 import { universeSources } from './systems/universe';
@@ -220,6 +221,7 @@ export function collectSources(state: GameState): ModifierSource[] {
       modifiers: gearModifiers(state, slot, itemId),
     });
   }
+  sources.push(...enchantmentSources(state));
   sources.push(...setModifierSources(state));
   sources.push(...supremeModifierSources(state));
   sources.push(...soulModifierSources(state));

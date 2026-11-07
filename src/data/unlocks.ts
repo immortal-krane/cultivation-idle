@@ -432,6 +432,14 @@ export const UNLOCKS: Unlock[] = [
     'Build the cheapest puppet and see what it does with a day.',
     ['skill:woodcutting'],
   ),
+  profession(
+    'enchanting',
+    realm(3),
+    `Reach ${realmTitle(3)}`,
+    'Glyphs set into your weapon, robe and treasure. They stay with the slot, whatever you wear there.',
+    'Inscribe a Glyph of Keen Edge and set it in your weapon.',
+    ['skill:forging'],
+  ),
   {
     key: 'legacy',
     needs: ['cultivation'],
