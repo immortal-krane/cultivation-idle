@@ -53,7 +53,7 @@ describe('what the database will take', () => {
       expect(row.name.length).toBeLessThanOrEqual(24);
       expect(row.stage).toBeLessThanOrEqual(9);
       expect(row.power, `realm ${realm}`).toBeLessThan(powerCeiling(realm) / 20);
-      expect(row.build.realm).toBe(realm);
+      expect(row.build!.realm).toBe(realm);
       expect(JSON.stringify(row.build).length).toBeLessThan(4000);
     }
   });
@@ -73,9 +73,9 @@ describe('another player’s build', () => {
 
   it('is refused when forged: too strong for its realm, the wrong realm, or not numbers', () => {
     const e = entry(cultivator(1));
-    expect(trustedBuild({ ...e, build: { ...e.build, attack: e.build.attack * 1e9 } })).toBeNull();
+    expect(trustedBuild({ ...e, build: { ...e.build!, attack: e.build!.attack * 1e9 } })).toBeNull();
     expect(trustedBuild({ ...e, realm: 2 })).toBeNull();
-    expect(trustedBuild({ ...e, build: { ...e.build, maxHp: Number.NaN } })).toBeNull();
+    expect(trustedBuild({ ...e, build: { ...e.build!, maxHp: Number.NaN } })).toBeNull();
     expect(trustedBuild({ ...e, build: null as unknown as RankingEntry['build'] })).toBeNull();
   });
 });
@@ -120,5 +120,29 @@ describe('the save', () => {
     delete old.online;
     old.version = 73;
     expect(deserialize(JSON.stringify(old)).online).toMatchObject({ ranked: false, duels: {} });
+  });
+});
+
+describe('a board read without its builds', () => {
+  const sameRealm = () => {
+    const g = new Game(createInitialState(9, 0), 'test');
+    g.state.online.ranked = true;
+    return g;
+  };
+  const entry = (g: Game): RankingEntry => ({ ...rankingRow(g), user_id: 'them', slot: 0 });
+  const me = { userId: 'me', slot: 0 };
+
+  it('can still be challenged before the build has been fetched', () => {
+    const g = sameRealm();
+    const { build: _, ...withoutBuild } = entry(g);
+    expect(challengeBlocker(g.state, withoutBuild, me, 0)).toBeNull();
+  });
+
+  it('refuses a build that came back unreadable, and fights nobody without one', () => {
+    const g = sameRealm();
+    expect(challengeBlocker(g.state, { ...entry(g), build: null }, me, 0)).toMatch(/cannot be read/);
+    const { build: _, ...withoutBuild } = entry(g);
+    expect(challengeCultivator(g, withoutBuild, me, 0)).toBeNull();
+    expect(g.state.online.duels).toEqual({});
   });
 });

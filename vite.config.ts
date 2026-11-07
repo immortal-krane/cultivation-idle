@@ -106,6 +106,13 @@ export default defineConfig(({ mode }) => {
 
   return {
     base: itch ? './' : '/',
+    // The itch build is one classic script, and vite works out an asset's address from that script as
+    // the code that needs it first runs. For anything opened later, like the walk, document.currentScript
+    // is gone by then, it fell back to the page's folder, and every 3D model was asked for in the wrong
+    // place: on itch the game quietly drew its plain stand-ins instead. The page is beside assets/, always.
+    experimental: itch
+      ? { renderBuiltUrl: (file: string, { hostType }: { hostType: string }) => (hostType === 'js' ? { runtime: `new URL(${JSON.stringify(file)},document.baseURI).href` } : undefined) }
+      : undefined,
     // The build's own version number, so the About panel and any bug report agree on which
     // build is being played.
     define: { __APP_VERSION__: JSON.stringify(pkg.version), __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)) },

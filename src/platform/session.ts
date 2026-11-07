@@ -24,7 +24,9 @@ import { clearSyncBase, readSyncBase, resolveOpening, sameStamp, writeSyncBase, 
 
 const UPDATE_MS = 100;
 const AUTOSAVE_MS = 15_000;
-const CLOUD_SYNC_MS = 60_000;
+// Each push is a request and a line of Supabase's logs, and a player online all day made 1,440 of them. It
+// still pushes on leaving, on hiding the tab and on signing out, and the device's own save runs every 15 seconds.
+const CLOUD_SYNC_MS = 5 * 60_000;
 const SIGN_OUT_FLUSH_TIMEOUT_MS = 5_000;
 const LOCAL_ACCOUNT_ID = 'local';
 
@@ -374,6 +376,17 @@ export class SessionController {
   private async resolveSlot(user: User, slot: number): Promise<void> {
     const key = storageKeyFor(user.id, slot);
     const local = loadFromStorage(key);
+    // The account still holds the version this device came from, so this device's copy is that and
+    // more (resolveOpening). A timestamp says so for a tiny fraction of a whole save's download.
+    const known = readSyncBase(key);
+    if (local?.created && known && known.stamp !== 'unknown') {
+      const stamp = await fetchCloudStamp(user.id, slot).catch(() => null);
+      if (this.user?.id !== user.id) return;
+      if (stamp && sameStamp(known.stamp, stamp)) {
+        this.setBase(key, { stamp, touched: known.touched ?? true });
+        return this.beginAndPush(local, key, slot);
+      }
+    }
     let cloud: CloudSave | null = null;
     let reachable = true;
     try {

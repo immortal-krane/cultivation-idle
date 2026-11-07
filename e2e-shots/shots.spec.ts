@@ -26,6 +26,8 @@ function storeSave(): string {
   for (const a of ACHIEVEMENTS) s.legacy.achievements[a.id] ??= 1;
   // Late morning, so the land is lit in the walk and the sun is up on the page.
   s.time.worldSec = Math.floor(s.time.worldSec / DAY_REAL_SEC) * DAY_REAL_SEC + DAY_REAL_SEC * 0.45;
+  // Saved just now: an old timestamp is an absence, and the clock would run on by however long ago that was.
+  s.lastUpdate = Date.now();
   // The story told so far, so no scene of it opens over a picture.
   s.story = { ...s.story, seen: STORY_BEATS.map((b) => b.id), queue: [] };
   return JSON.stringify(s);
@@ -246,12 +248,13 @@ test.describe('store screenshots', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     // A day here is four minutes, and getting into the walk takes an hour or two of it: set out before dawn, to stand in the morning.
     const save = JSON.parse(SAVE);
-    save.time.worldSec = Math.floor(save.time.worldSec / DAY_REAL_SEC) * DAY_REAL_SEC + DAY_REAL_SEC * 0.2;
+    save.time.worldSec = Math.floor(save.time.worldSec / DAY_REAL_SEC) * DAY_REAL_SEC + DAY_REAL_SEC * 0.22;
     await enterGame(page, JSON.stringify(save));
     await shot(page, '23-walk', 'The World');
     await page.getByRole('button', { name: /^Walk/ }).first().click();
     await expect(page.locator('.walk-stage canvas')).toBeVisible({ timeout: 60_000 });
-    await page.waitForTimeout(8_000);
+    // The models arrive after the first frame, and until they do the game draws its own plain stand-ins.
+    await page.waitForTimeout(35_000);
     await page.screenshot({ path: `${OUT}/23-walk.png` });
   });
 

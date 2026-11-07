@@ -51,6 +51,15 @@ if (url && existsSync(join(DIST, 'assets'))) {
   }
 }
 
+// An asset's address worked out from document.currentScript is only right while the script first runs.
+// Anything opened later (every 3D model in the walk) lands in the wrong folder and quietly draws a stand-in.
+if (existsSync(join(DIST, 'assets'))) {
+  for (const file of readdirSync(join(DIST, 'assets')).filter((f) => f.endsWith('.js'))) {
+    const late = readFileSync(join(DIST, 'assets', file), 'utf8').match(/new URL\([`'"][^`'"]+[`'"],\s*document\.currentScript/g);
+    if (late) problems.push(`${file} works out ${late.length} asset addresses from document.currentScript, which is gone by the time they are needed.`);
+  }
+}
+
 if (problems.length) {
   console.error('\ncheck-itch FAILED. This build is not ready to upload:\n');
   for (const p of problems) console.error(`  - ${p}`);

@@ -11,12 +11,15 @@ const nextStamp = () => new Date((clock += 1000)).toISOString().replace('Z', '+0
 let writes = 0;
 
 vi.mock('./supabase', () => ({ cloudConfigured: true, supabase: null }));
+let downloads = 0;
+
 vi.mock('./cloudSaves', async (actual) => {
   const real = await actual<typeof import('./cloudSaves')>();
   const copy = (s: GameState) => JSON.parse(JSON.stringify(s)) as GameState;
   return {
     ...real,
     fetchCloudSave: async (_u: string, slot = 0) => {
+      downloads++;
       const r = account.get(slot);
       return r ? { state: copy(r.state), meta: { ...real.localMeta(r.state), updatedAt: Date.parse(r.stamp) }, stamp: r.stamp } : null;
     },
@@ -206,5 +209,28 @@ describe('one character, two devices', () => {
     await settle();
     expect(again.getSnapshot().status).toBe('ready');
     expect(account.get(0)!.stamp).toBe(deskVersion);
+  });
+});
+
+describe('opening a character on the device that last saved it', () => {
+  it('asks only for the timestamp, and does not download the save', async () => {
+    const own = await newCharacter();
+    const before = downloads;
+    const s = await open(own);
+    await settle();
+    expect(s.getSnapshot().status).toBe('ready');
+    expect(downloads).toBe(before);
+    s.getSnapshot().game!.dispose();
+  });
+
+  it('still downloads it when another device has moved the account on', async () => {
+    const own = await newCharacter();
+    const r = account.get(0)!;
+    account.set(0, { ...r, stamp: nextStamp() });
+    const before = downloads;
+    const s = await open(own);
+    await settle();
+    expect(downloads).toBeGreaterThan(before);
+    s.getSnapshot().game?.dispose();
   });
 });

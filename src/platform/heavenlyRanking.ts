@@ -11,7 +11,19 @@ import { supabase } from './supabase';
  */
 
 const TABLE = 'cultivators';
-const COLUMNS = 'user_id, slot, name, title, race, path, realm, stage, power, kills, achievements, wealth, lives, eternity, build, updated_at';
+// Not the build: fifty of them with every look at a board was most of what the game downloaded, and
+// a player only wants the one they are weighing up or fighting (fetchBuild).
+const COLUMNS = 'user_id, slot, name, title, race, path, realm, stage, power, kills, achievements, wealth, lives, eternity, updated_at';
+
+/** How long a board is kept before it is read again, and how soon Refresh will read it again. */
+const BOARD_KEEP_MS = 3 * 60_000;
+const BOARD_REFRESH_MS = 30_000;
+const boards = new Map<string, { at: number; rows: RankingEntry[] }>();
+
+/** Forget what has been read: you have just joined or left, and the boards should show it. */
+export function forgetBoards(): void {
+  boards.clear();
+}
 
 /**
  * Put this cultivator's standing on the ranking, or bring it up to date. An update, then an insert
@@ -49,9 +61,12 @@ function columnOf(board: BoardId): string {
 /** The realms a board is read for: one tier of them (data/heavenlyRanking.ts), or all. */
 type Realms = { min: number; max: number } | null;
 
-/** The top of a board, among the realms given or all of them. */
-export async function fetchBoard(board: BoardId, realms: Realms = null): Promise<RankingEntry[]> {
+/** The top of a board, among the realms given or all of them. `refresh` is somebody asking for it again. */
+export async function fetchBoard(board: BoardId, realms: Realms = null, refresh = false, now = Date.now()): Promise<RankingEntry[]> {
   if (!supabase) return [];
+  const key = `${board}:${realms ? `${realms.min}-${realms.max}` : 'all'}`;
+  const kept = boards.get(key);
+  if (kept && now - kept.at < (refresh ? BOARD_REFRESH_MS : BOARD_KEEP_MS)) return kept.rows;
   let query = supabase.from(TABLE).select(COLUMNS).eq('hidden', false);
   if (realms) query = query.gte('realm', realms.min).lte('realm', realms.max);
   const { data, error } = await query
@@ -59,7 +74,17 @@ export async function fetchBoard(board: BoardId, realms: Realms = null): Promise
     .order('power', { ascending: false })
     .limit(BOARD_SIZE);
   if (error) throw error;
-  return (data ?? []) as unknown as RankingEntry[];
+  const rows = (data ?? []) as unknown as RankingEntry[];
+  boards.set(key, { at: now, rows });
+  return rows;
+}
+
+/** One cultivator's published build, when somebody weighs them up or challenges them. */
+export async function fetchBuild(e: Pick<RankingEntry, 'user_id' | 'slot'>): Promise<RankingEntry['build'] | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase.from(TABLE).select('build').eq('user_id', e.user_id).eq('slot', e.slot).maybeSingle();
+  if (error) throw error;
+  return (data?.build as RankingEntry['build'] | undefined) ?? null;
 }
 
 /** Your place on a board, among the realms given or all of them: one more than everyone ahead of you. */

@@ -4,7 +4,7 @@ import { RACE_BY_ID } from '../data/races';
 import { realmStageName } from '../data/realms';
 import { challengeBlocker, entryKey, rankingRow, trustedBuild, type RankingEntry } from '../engine/systems/heavenlyRanking';
 import { playerDuelStats } from '../engine/systems/rivals';
-import { fetchBoard, placeOn, publishStanding, withdrawStanding } from '../platform/heavenlyRanking';
+import { fetchBoard, fetchBuild, forgetBoards, placeOn, publishStanding, withdrawStanding } from '../platform/heavenlyRanking';
 import { session } from '../platform/session';
 import { useSession } from './auth/useSession';
 import { fmt } from './format';
@@ -32,10 +32,10 @@ export function HeavenlyRanking() {
   const [said, setSaid] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
 
-  const load = async () => {
+  const load = async (refresh = false) => {
     setError(null);
     try {
-      const got = await fetchBoard(board, realms);
+      const got = await fetchBoard(board, realms, refresh);
       setRows(got);
       if (s.online.ranked && me) {
         const mine = rankingRow(game);
@@ -74,11 +74,25 @@ export function HeavenlyRanking() {
     try {
       if (on) await publishStanding(me.userId, me.slot, game);
       else await withdrawStanding(me.userId, me.slot);
+      forgetBoards();
       game.setRanked(on);
     } catch {
       setError(on ? 'You could not be put on the ranking just now. Try again in a moment.' : 'You could not be taken off just now. Try again in a moment.');
     }
     setBusy(false);
+  };
+
+  /** Their build, fetched the first time anybody here asks for it. Null if it could not be reached. */
+  const withBuild = async (e: RankingEntry): Promise<RankingEntry | null> => {
+    if (e.build !== undefined) return e;
+    try {
+      const full = { ...e, build: await fetchBuild(e) };
+      setRows((now) => now?.map((x) => (entryKey(x) === entryKey(e) ? full : x)) ?? now);
+      return full;
+    } catch {
+      setError('Their build could not be reached. Check your connection and try again.');
+      return null;
+    }
   };
 
   const def = BOARDS.find((b) => b.id === board)!;
@@ -120,7 +134,7 @@ export function HeavenlyRanking() {
             {b.name}
           </button>
         ))}
-        <button className="small" onClick={() => void load()}>
+        <button className="small" onClick={() => void load(true)}>
           Refresh
         </button>
       </div>
@@ -173,7 +187,14 @@ export function HeavenlyRanking() {
                 </span>
                 {!mine && (
                   <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
-                    <button className="small" onClick={() => setOpen(open === key ? null : key)} aria-expanded={open === key}>
+                    <button
+                      className="small"
+                      aria-expanded={open === key}
+                      onClick={() => {
+                        setOpen(open === key ? null : key);
+                        if (open !== key) void withBuild(e);
+                      }}
+                    >
                       {open === key ? 'Hide' : 'Weigh them up'}
                     </button>
                     <button
@@ -181,8 +202,12 @@ export function HeavenlyRanking() {
                       disabled={!!blocked}
                       title={blocked ?? undefined}
                       onClick={() => {
-                        const r = game.challengeCultivator(e, me);
-                        if (r) setSaid(r.won ? `You beat ${e.name}.` : `${e.name} beats you.`);
+                        void withBuild(e).then((full) => {
+                          if (!full) return;
+                          const r = game.challengeCultivator(full, me);
+                          if (r) setSaid(r.won ? `You beat ${e.name}.` : `${e.name} beats you.`);
+                          else setSaid(challengeBlocker(s, full, me, Date.now()));
+                        });
                       }}
                     >
                       Challenge
@@ -190,6 +215,7 @@ export function HeavenlyRanking() {
                   </div>
                 )}
                 {open === key && them && <DuelMatchup me={playerDuelStats(game)} them={them} />}
+                {open === key && !them && <span className="muted text-xs">{e.build === undefined ? 'Reading their build…' : 'Their published build cannot be read.'}</span>}
               </li>
             );
           })}

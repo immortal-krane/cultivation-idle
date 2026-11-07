@@ -21,7 +21,7 @@ import type { Walker } from './walker';
  * rooms draw the same people and beasts at home (RoomMode.tsx).
  */
 
-const TAME = 0.6;
+const TAME = 0.45;
 const at = new THREE.Vector3();
 
 /** How tall a beast is drawn walking beside you (a tamed beast is smaller than a wild one). */

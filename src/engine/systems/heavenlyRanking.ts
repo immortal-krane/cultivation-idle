@@ -31,7 +31,8 @@ export interface RankingEntry {
   lives: number;
   /** The rung of True Eternity's ladder (migration 011). */
   eternity: number;
-  build: DuelStats;
+  /** Not read with the board: fetched when somebody weighs them up or challenges them. */
+  build?: DuelStats | null;
   updated_at?: string;
 }
 
@@ -101,7 +102,8 @@ export function challengeBlocker(state: GameState, e: RankingEntry, me: { userId
   const mine = rankingTierOf(state.player.realm);
   if (theirs.id !== mine.id) return `They duel among the ${theirs.name} realms, and you among the ${mine.name}.`;
   if (state.online.duels[entryKey(e)] === localDateKey(now)) return 'You fought them today. Tomorrow.';
-  if (!trustedBuild(e)) return 'Their published build cannot be read. They need to play again for it to be put right.';
+  // Undefined is not yet fetched, which is no reason to refuse. The challenge fetches it first.
+  if (e.build !== undefined && !trustedBuild(e)) return 'Their published build cannot be read. They need to play again for it to be put right.';
   return null;
 }
 
@@ -112,7 +114,8 @@ export function challengeBlocker(state: GameState, e: RankingEntry, me: { userId
 export function challengeCultivator(ctx: GameContext, e: RankingEntry, me: { userId: string; slot: number } | null, now: number): DuelResult | null {
   const s = ctx.state;
   if (challengeBlocker(s, e, me, now)) return null;
-  const them = trustedBuild(e)!;
+  const them = trustedBuild(e);
+  if (!them) return null;
   s.online.duels[entryKey(e)] = localDateKey(now);
   // Keep the record to the last few hundred opponents.
   const keys = Object.keys(s.online.duels);
