@@ -1,3 +1,4 @@
+import { SectHallPanel } from './SectHallPanel';
 import { useEffect, useState } from 'react';
 import { RANKING_TIERS, rankingTierOf, type RankingTierId } from '../data/heavenlyRanking';
 import { realmTitle } from '../data/realms';
@@ -54,6 +55,7 @@ export function SectRanking() {
   const b = s.ownSect.bouts;
   return (
     <div className="col" style={{ gap: 12 }}>
+      <SectHallPanel />
       <section className="panel col" style={{ gap: 6 }}>
         <h3 style={{ margin: 0 }}>The sects of the world</h3>
         <span className="text-sm muted">

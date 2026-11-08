@@ -85,9 +85,10 @@ export async function updateSupporterShow(userId: string, change: { showMark?: b
 /** The names supporters chose to put on the list, newest first. */
 export async function fetchSupporterList(): Promise<string[]> {
   if (!supabase) return [];
-  const { data, error } = await supabase.from('supporter_list').select('list_name').order('purchased_at', { ascending: false }).limit(200);
+  // A database function, not a view (supabase/migrations/014_supporter_functions.sql).
+  const { data, error } = await supabase.rpc('supporter_names');
   if (error) return [];
-  return (data ?? []).map((r: { list_name: string }) => r.list_name);
+  return (data ?? []) as string[];
 }
 
 const marks = new Map<string, boolean>();
@@ -96,9 +97,9 @@ const marks = new Map<string, boolean>();
 export async function fetchSupporterMarks(userIds: string[]): Promise<Set<string>> {
   const ask = [...new Set(userIds)].filter((id) => !marks.has(id));
   if (supabase && ask.length) {
-    const { data, error } = await supabase.from('supporter_marks').select('user_id').in('user_id', ask);
+    const { data, error } = await supabase.rpc('supporter_marks_among', { ids: ask.slice(0, 100) });
     if (!error) {
-      const got = new Set((data ?? []).map((r: { user_id: string }) => r.user_id));
+      const got = new Set((data ?? []) as string[]);
       for (const id of ask) marks.set(id, got.has(id));
     }
   }

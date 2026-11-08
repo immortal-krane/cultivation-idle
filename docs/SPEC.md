@@ -6713,7 +6713,8 @@ Whether an account has it lives on the server, never in a save: `supporters` (mi
 payment webhook (`supabase/functions/supporter-webhook`, Stripe Managed Payments, `Stripe-Signature` checked with the
 webhook secret; the Payment Link carries the account as `client_reference_id`)
 with the service role key on the server. Players read their own row and change only `show_mark` and `list_name`;
-the views `supporter_marks` and `supporter_list` show everyone only what supporters chose. The game reads it at
+the functions `supporter_marks_among` and `supporter_names` (migration 014, which replaced two views
+the Supabase advisor called critical) show everyone only what supporters chose. The game reads it at
 sign-in (`platform/supporter.ts`) and keeps it on the device for offline play. Until `VITE_SUPPORTER_CHECKOUT_URL`
 is set in the build, Settings says the pack is not on sale and the Payments policy keeps saying nothing is sold.
 The itch build has no accounts, so no pack: a tip on the itch page instead.
@@ -6723,3 +6724,13 @@ Heaven measures the one who calls it (2026-11-07, XjoeCZ): a body past what its 
 `STORM_GROWTH` (0.75): health ×100, bolts ×32 (`stormMeasure`, in `setup`, so the idle storm, the storm by hand and
 the walk's storm alike). A cultivator in realm gear meets exactly the realm's own storm, so the tribulation report
 does not move.
+
+## Sect halls: sects players run together (2026-11-07, release 1)
+
+From XjoeCZ's request, approved with an invite code and a public list, in the spirit of clan games. Release 1:
+found a hall from your own sect (My Sect), up to 20 members founder included, one sect to an account; join by an
+8-letter invite code (shown only to the founder, renewable) or from the list of open halls; leave, send a member
+away, disband; the roster shows names and realms only. All through the database's own functions
+(`supabase/migrations/013_sect_halls.sql`, `platform/sectHalls.ts`); nobody reads the tables directly. The owner's
+`hidden` flag takes a hall off the list and stops joins. UI: the Sects tab of Fellow Daoists (`ui/SectHallPanel.tsx`).
+Next: donations, sect levels and perks, and a weekly sect goal; then sect wars.

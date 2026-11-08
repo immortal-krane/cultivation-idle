@@ -1,0 +1,92 @@
+import { supabase } from './supabase';
+
+/**
+ * Sect halls: sects that players run together (supabase/migrations/013_sect_halls.sql). Every call is
+ * one of the database's own functions, which check who is asking; nothing here reads a table. One sect
+ * to an account. Web only: the itch build has no server.
+ */
+
+export interface HallMember {
+  id: string;
+  name: string;
+  realm: number;
+  joined_at: string;
+  founder: boolean;
+  me: boolean;
+}
+
+export interface MyHall {
+  id: string;
+  name: string;
+  motto: string;
+  founder_name: string;
+  realm: number;
+  is_open: boolean;
+  created_at: string;
+  /** Whether you founded it. */
+  mine: boolean;
+  /** How many it holds, founder included. */
+  size: number;
+  members: HallMember[];
+}
+
+export interface OpenHall {
+  id: string;
+  name: string;
+  motto: string;
+  founder_name: string;
+  realm: number;
+  members: number;
+}
+
+export const HALL_NAME_MAX = 30;
+export const HALL_MOTTO_MAX = 80;
+
+/** The database's refusals, said in the game's words. */
+const SAID: Record<string, string> = {
+  'already in a sect': 'You are in a sect already. Leave it first.',
+  'no such code': 'No sect has that invite code. Check it letter by letter.',
+  'no such sect': 'That sect is no longer there.',
+  'not open': 'That sect only takes those with its invite code.',
+  'sect is full': 'That sect is full.',
+  'founder must disband': 'A founder cannot leave their own sect. Disband it instead.',
+  'not a founder': 'Only the founder can do that.',
+  'not a member': 'They are no longer in your sect.',
+  'could not make a code': 'The server could not make a code. Try again.',
+};
+
+/** Whether the halls are not there yet: the owner has not run 013. */
+export class HallsClosed extends Error {}
+
+async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+  if (!supabase) throw new Error('Sect halls need a cloud account.');
+  const { data, error } = await supabase.rpc(fn, args);
+  if (error) {
+    // PostgREST's "no such function": the migration has not been run.
+    if (error.code === 'PGRST202' || /could not find the function/i.test(error.message)) throw new HallsClosed('Sect halls are not open yet.');
+    throw new Error(Object.entries(SAID).find(([k]) => error.message.includes(k))?.[1] ?? 'The server could not be reached. Try again in a moment.');
+  }
+  return data as T;
+}
+
+const clip = (s: string, n: number) => s.replace(/\s+/g, ' ').trim().slice(0, n);
+
+/** Found a hall from your own sect: its invite code back. */
+export const foundHall = (name: string, founder: string, realm: number, motto: string, open: boolean) =>
+  call<string>('found_sect_hall', { hall_name: clip(name, HALL_NAME_MAX), founder: clip(founder, 24) || 'A cultivator', founder_realm: realm, hall_motto: clip(motto, HALL_MOTTO_MAX), open_to_all: open });
+export const updateHall = (name: string, motto: string, open: boolean) =>
+  call<void>('update_sect_hall', { hall_name: clip(name, HALL_NAME_MAX), hall_motto: clip(motto, HALL_MOTTO_MAX), open_to_all: open });
+/** The founder's invite code; `fresh` makes a new one, and the old one stops working. */
+export const hallCode = (fresh = false) => call<string>('sect_hall_code', { fresh });
+/** Join by invite code, or an open hall by its id. The hall's name back. */
+export const joinHall = (member: string, realm: number, by: { code: string } | { hall: string }) =>
+  call<string>('join_sect_hall', { invite: 'code' in by ? by.code : null, hall: 'hall' in by ? by.hall : null, member_name: clip(member, 24) || 'A cultivator', member_realm: realm });
+export const leaveHall = () => call<void>('leave_sect_hall');
+export const disbandHall = () => call<void>('disband_sect_hall');
+export const removeMember = (member: string) => call<void>('remove_sect_hall_member', { member });
+/** Your hall, with your name and realm brought up to date in it first; null when you are in none. */
+export async function myHall(name: string, realm: number): Promise<MyHall | null> {
+  await call<void>('touch_sect_hall', { member_name: clip(name, 24) || 'A cultivator', member_realm: realm });
+  return call<MyHall | null>('my_sect_hall');
+}
+export const openHalls = () => call<OpenHall[]>('open_sect_halls');
