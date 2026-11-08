@@ -200,6 +200,16 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  101: (raw) => {
+    // Gathering tools in the tool rack, and sockets on them.
+    if (raw.crafting) {
+      raw.crafting.axe ??= null;
+      raw.crafting.pickaxe ??= null;
+      raw.crafting.sickle ??= null;
+    }
+    if (raw.enchantments) for (const k of ['axe', 'pickaxe', 'sickle']) raw.enchantments[k] ??= [];
+    return raw;
+  },
   100: (raw) => {
     // Enchanting: the thirteenth profession, and the sockets on each gear slot.
     raw.enchantments ??= { weapon: [], robe: [], treasure: [] };

@@ -17,7 +17,7 @@ import './cultivation.css';
 
 // ── Crafting setup (every craft with grades) ───────────────
 
-const TOOL_LABELS: Record<ToolKind, string> = { furnace: 'Furnace', hammer: 'Hammer', flame: 'Flame', brush: 'Brush', compass: 'Compass', wok: 'Wok', knife: 'Knife' };
+const TOOL_LABELS: Record<ToolKind, string> = { furnace: 'Furnace', hammer: 'Hammer', flame: 'Flame', brush: 'Brush', compass: 'Compass', wok: 'Wok', knife: 'Knife', axe: 'Axe', pickaxe: 'Pickaxe', sickle: 'Sickle' };
 
 /** Where each craft's tool comes from, and what serves it beside the tool. */
 const TOOL_NOTES: Partial<Record<SkillId, string>> = {
@@ -29,7 +29,13 @@ const TOOL_NOTES: Partial<Record<SkillId, string>> = {
   puppetry: 'Carving knives are forged. No flame: a knife counts for a furnace and a flame together.',
 };
 
-function ToolRow({ kind, label }: { kind: ToolKind; label: string }) {
+/** What a tool is worth, as its rack shows it: quality, or a gathering tool's speed and haul. */
+function toolWorth(id: string): string {
+  const t = ITEMS[id].tool!;
+  return t.gather ? `+${t.gather.speedPct}% speed, +${t.gather.yieldPct}% double haul` : `+${t.quality}`;
+}
+
+export function ToolRow({ kind, label = TOOL_LABELS[kind] }: { kind: ToolKind; label?: string }) {
   const game = useGame();
   const s = game.state;
   const current = s.crafting[kind];
@@ -40,7 +46,7 @@ function ToolRow({ kind, label }: { kind: ToolKind; label: string }) {
       <span style={{ flex: 1 }}>
         {current ? (
           <>
-            {ITEMS[current].icon} {ITEMS[current].name} <span className="jade">(+{ITEMS[current].tool!.quality})</span>
+            {ITEMS[current].icon} {ITEMS[current].name} <span className="jade">({toolWorth(current)})</span>
           </>
         ) : (
           <span className="faint">{kind === 'flame' ? 'Mundane fire (+0)' : 'None (+0)'}</span>
@@ -51,7 +57,7 @@ function ToolRow({ kind, label }: { kind: ToolKind; label: string }) {
           <option value="">{current ? 'Swap…' : 'Set up…'}</option>
           {options.map((id) => (
             <option key={id} value={id}>
-              {ITEMS[id].name} (+{ITEMS[id].tool!.quality})
+              {ITEMS[id].name} ({toolWorth(id)})
             </option>
           ))}
         </SteadySelect>

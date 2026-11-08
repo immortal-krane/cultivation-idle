@@ -14,9 +14,12 @@ import type { EquipSlot, ItemDef, ModifierKey, SkillActionDef } from './types';
 export const GLYPH_SOCKETS = 2;
 export const THIRD_SOCKET_LEVEL = 99;
 
+/** Where a glyph goes: a gear slot, or a gathering tool (data/gatheringTools.ts). */
+export type GlyphSlot = EquipSlot | 'tool';
+
 export interface GlyphKind {
   id: string;
-  slot: EquipSlot;
+  slot: GlyphSlot;
   name: string;
   icon: string;
   key: ModifierKey;
@@ -41,6 +44,9 @@ export const GLYPH_KINDS: GlyphKind[] = [
   { id: 'clear', slot: 'treasure', name: 'Clear Stream', icon: '🫧', key: 'qiRegenPct', value: 5, offset: 0.35, what: 'qi regeneration' },
   { id: 'fortune', slot: 'treasure', name: 'Lucky Find', icon: '🍀', key: 'lootChancePct', value: 2, offset: 0.55, what: 'loot chance' },
   { id: 'craft', slot: 'treasure', name: 'Steady Hands', icon: '🤲', key: 'skillSpeedPct', value: 2, offset: 0.75, what: 'profession speed' },
+  // On a gathering tool, for that tool's work alone (systems/enchanting.ts, gatherToolBonus).
+  { id: 'swing', slot: 'tool', name: 'Swift Swing', icon: '💨', key: 'skillSpeedPct', value: 3, offset: 0.15, what: 'speed at that tool’s work' },
+  { id: 'bounty', slot: 'tool', name: 'Bountiful', icon: '🧺', key: 'gatherYieldPct', value: 1.5, offset: 0.45, what: 'chance of a double haul at that tool’s work' },
 ];
 
 /** Each grade's level band, realm, value and materials. The four past 99 open together, as every profession's do (data/pastNinetyNine.ts). */
@@ -57,7 +63,7 @@ export const GLYPH_GRADES = [
 
 export const glyphId = (kind: GlyphKind, grade: number) => `glyph_${kind.id}_${grade + 1}`;
 export const glyphValue = (kind: GlyphKind, grade: number) => Math.round(kind.value * GLYPH_GRADES[grade].mult * 10) / 10;
-const SLOT_NAMES: Record<EquipSlot, string> = { weapon: 'weapon', robe: 'robe', treasure: 'treasure' };
+const SLOT_NAMES: Record<GlyphSlot, string> = { weapon: 'your weapon slot', robe: 'your robe slot', treasure: 'your treasure slot', tool: 'an axe, pickaxe or sickle' };
 
 export const GLYPH_ITEMS: ItemDef[] = GLYPH_KINDS.flatMap((k) =>
   GLYPH_GRADES.map((g, i) => ({
@@ -66,7 +72,7 @@ export const GLYPH_ITEMS: ItemDef[] = GLYPH_KINDS.flatMap((k) =>
     category: 'glyph' as const,
     icon: k.icon,
     sellPrice: g.price,
-    description: `Set into a socket of your ${SLOT_NAMES[k.slot]} slot on the Enchanting page: +${glyphValue(k, i)}% ${k.what}. It stays with the slot, whatever you wear there.`,
+    description: `Set into a socket of ${SLOT_NAMES[k.slot]} on the Enchanting page: +${glyphValue(k, i)}% ${k.what}. It stays there, whatever you change it for.`,
     glyph: { slot: k.slot, kind: k.id, grade: i, modifiers: [{ key: k.key, value: glyphValue(k, i) }] },
   })),
 );

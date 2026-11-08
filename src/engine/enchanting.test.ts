@@ -5,7 +5,8 @@ import { actionsForSkill } from '../data/skills';
 import { Game } from './game';
 import { upgradeRaw } from './save';
 import { createInitialState } from './state';
-import { inscribeBlocker, slotGlyphs, socketCount } from './systems/enchanting';
+import { gatherToolBonus, inscribeBlocker, slotGlyphs, socketCount } from './systems/enchanting';
+import { effectiveInterval } from './systems/skills';
 import { addItem, itemCount } from './systems/inventory';
 import { xpForLevel } from './xp';
 
@@ -76,7 +77,50 @@ describe('sockets', () => {
     delete raw.skills.enchanting;
     raw.version = 100;
     const up = upgradeRaw(raw) as unknown as { enchantments: unknown; skills: Record<string, unknown> };
-    expect(up.enchantments).toEqual({ weapon: [], robe: [], treasure: [] });
+    expect(up.enchantments).toEqual({ weapon: [], robe: [], treasure: [], axe: [], pickaxe: [], sickle: [] });
     expect(up.skills.enchanting).toEqual({ xp: 0, comprehension: {} });
+  });
+});
+
+describe('gathering tools', () => {
+  const axe = ITEMS['iron_axe'];
+  const swing = GLYPH_KINDS.find((k) => k.id === 'swing')!;
+
+  it('are forged, set up in the rack, and quicken their own work alone', () => {
+    const g = game();
+    expect(axe.tool?.kind).toBe('axe');
+    expect(actionsForSkill('forging').some((a) => a.outputs[0].itemId === 'iron_axe')).toBe(true);
+    const wood = actionsForSkill('woodcutting')[0];
+    const ore = actionsForSkill('mining')[0];
+    const before = { wood: effectiveInterval(g, wood), ore: effectiveInterval(g, ore) };
+    addItem(g.state, 'iron_axe', 1);
+    expect(g.equipTool('iron_axe')).not.toBe(false);
+    expect(g.state.crafting.axe).toBe('iron_axe');
+    expect(gatherToolBonus(g.state, 'woodcutting')).toEqual({ speedPct: axe.tool!.gather!.speedPct, yieldPct: axe.tool!.gather!.yieldPct });
+    expect(effectiveInterval(g, wood)).toBeLessThan(before.wood);
+    expect(effectiveInterval(g, ore)).toBeCloseTo(before.ore);
+  });
+
+  it('take tool glyphs, which help that tool’s work and nothing else', () => {
+    const g = game();
+    addItem(g.state, glyphId(swing, 0), 1);
+    addItem(g.state, glyphId(keen, 0), 1);
+    expect(inscribeBlocker(g.state, 'axe', 0, glyphId(keen, 0))).toMatch(/weapon/);
+    expect(inscribeBlocker(g.state, 'weapon', 0, glyphId(swing, 0))).toMatch(/axe/);
+    const speed = g.mods().skillSpeedPct;
+    expect(g.inscribeGlyph('pickaxe', 0, glyphId(swing, 0))).toBe(true);
+    expect(gatherToolBonus(g.state, 'mining').speedPct).toBeCloseTo(swing.value);
+    expect(gatherToolBonus(g.state, 'woodcutting').speedPct).toBe(0);
+    expect(g.mods().skillSpeedPct).toBe(speed);
+  });
+
+  it('come to an older save as an empty rack', () => {
+    const raw = JSON.parse(JSON.stringify(createInitialState(1, 0))) as Record<string, any>;
+    delete raw.crafting.axe;
+    delete raw.enchantments.sickle;
+    raw.version = 101;
+    const up = upgradeRaw(raw) as unknown as Record<string, any>;
+    expect(up.crafting.axe).toBeNull();
+    expect(up.enchantments.sickle).toEqual([]);
   });
 });

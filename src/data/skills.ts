@@ -4,6 +4,7 @@ import { MAX_LEVEL } from '../engine/xp';
 import { pastNinetyNineActions } from './pastNinetyNine';
 import { highRecipes } from './highCrafting';
 import { glyphActions } from './enchanting';
+import { gatherToolActions } from './gatheringTools';
 
 export const SKILLS: Record<SkillId, SkillDef> = {
   herbGathering: {
@@ -490,6 +491,7 @@ actions.push(...highRecipes());
 // Every profession past 99 (data/pastNinetyNine.ts).
 actions.push(...pastNinetyNineActions());
 actions.push(...glyphActions());
+actions.push(...gatherToolActions());
 
 export const SKILL_ACTIONS: Record<string, SkillActionDef> = Object.fromEntries(actions.map((a) => [a.id, a]));
 

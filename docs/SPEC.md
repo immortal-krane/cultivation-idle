@@ -6658,7 +6658,8 @@ layouts (`formations.presets`, up to 6). The Combat page finds a beast by name a
 (`systems/combatQueue.ts`, up to 10 jobs). Save version 100.
 
 High recipes' experience is capped at about what the best ordinary recipe pays for the same time (`HIGH_XP_PER_SEC`).
-A profession well below its realm's ceiling learns ×2, ×3 or ×5 faster (`realmInsightMult`).
+A profession 40 or more levels below its realm's ceiling learns ×2 faster (`realmInsightMult`; it was ×2/×3/×5, and a
+new craft went from 1 to 33 in a minute for an immortal).
 
 Past level 99 the XP curve doubles every 14 levels, not 7, so 99 to 120 costs about half what it did; up to 99 it is
 unchanged, and it is the same table for professions and paths. A Treatise on the Crafts (one clear in ten, only in a dungeon whose lord
@@ -6695,3 +6696,9 @@ A glyph is set into a socket of a gear slot on the Enchanting page (`systems/enc
 save version 101). Like refinement it belongs to the slot, not the piece. Two sockets to a slot, a third at Enchanting
 99 (`THIRD_SOCKET_LEVEL`); one of each kind to a slot; setting a glyph over another loses the old one. Glyph prices sit
 under the market's wage ceiling. Gathering tools (axe, pickaxe, sickle) are the next release.
+
+Gathering tools (Enchanting's second release): an axe, a pickaxe and a sickle (`data/gatheringTools.ts`) in eight grades
+forged at the anvil, levels 8 to 119, set up in the tool rack (`crafting.axe/pickaxe/sickle`, save version 102) from a
+Tool panel on Woodcutting, Mining and Herb Gathering. Each adds speed (+5% to +45%) and double-haul chance (+2% to +16%)
+to its own craft alone (`gatherToolBonus`). Tools hold glyphs too: Swift Swing (speed) and Bountiful (double haul),
+glyph slot `tool`, which help that tool's work and nothing else.

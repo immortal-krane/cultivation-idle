@@ -200,15 +200,16 @@ export interface ItemDef {
   baseId?: string;
   grade?: string;
   food?: { heal: number; buff?: { name: string; modifiers: Modifier[]; durationSec: number } };
-  tool?: { kind: ToolKind; quality: number };
+  /** `gather`: a gathering tool's speed and double-haul bonus to its own craft (data/gatheringTools.ts). */
+  tool?: { kind: ToolKind; quality: number; gather?: { speedPct: number; yieldPct: number } };
   /** An enchanting glyph (data/enchanting.ts): set into a socket of a gear slot. */
-  glyph?: { slot: EquipSlot; kind: string; grade: number; modifiers: Modifier[] };
+  glyph?: { slot: EquipSlot | 'tool'; kind: string; grade: number; modifiers: Modifier[] };
   talisman?: TalismanEffect;
   /** Formation disc: id into FORMATIONS. */
   formation?: string;
 }
 
-export type ToolKind = 'furnace' | 'hammer' | 'flame' | 'brush' | 'compass' | 'wok' | 'knife';
+export type ToolKind = 'furnace' | 'hammer' | 'flame' | 'brush' | 'compass' | 'wok' | 'knife' | 'axe' | 'pickaxe' | 'sickle';
 
 export interface TalismanEffect {
   combat?:

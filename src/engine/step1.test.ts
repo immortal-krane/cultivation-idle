@@ -135,9 +135,10 @@ describe('profession experience', () => {
 
   it('learns faster the further below your realm a craft is, and not at all at the top', () => {
     expect(realmInsightMult(119, 120)).toBe(1);
-    expect(realmInsightMult(100, 120)).toBe(2);
-    expect(realmInsightMult(80, 120)).toBe(3);
-    expect(realmInsightMult(60, 120)).toBe(5);
+    expect(realmInsightMult(100, 120)).toBe(1);
+    expect(realmInsightMult(80, 120)).toBe(2);
+    // Never more than twice: a new craft is not a minute's work for an immortal (XjoeCZOP).
+    expect(realmInsightMult(1, 120)).toBe(2);
     const low = game();
     low.state.player.realm = 20;
     const high = game();

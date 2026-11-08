@@ -1,60 +1,75 @@
 import { useState } from 'react';
 import { THIRD_SOCKET_LEVEL } from '../data/enchanting';
+import { GATHER_TOOLS } from '../data/gatheringTools';
 import { ITEMS } from '../data/items';
-import type { EquipSlot } from '../data/types';
-import { EQUIP_SLOTS, inscribeBlocker, slotGlyphs, socketCount } from '../engine/systems/enchanting';
+import type { SkillId } from '../data/types';
+import type { GlyphHolder } from '../engine/state';
+import { gatherToolBonus, GLYPH_HOLDERS, inscribeBlocker, slotGlyphs, socketCount } from '../engine/systems/enchanting';
 import { itemCount } from '../engine/systems/inventory';
 import { ConfirmButton, ModifierList } from './components';
+import { ToolRow } from './pages/ArtisanPanels';
 import { useGame } from './useGame';
 
-const SLOT_LABEL: Record<EquipSlot, string> = { weapon: 'Weapon', robe: 'Robe', treasure: 'Treasure' };
+const HOLDER_LABEL: Record<GlyphHolder, string> = { weapon: 'Weapon', robe: 'Robe', treasure: 'Treasure', axe: 'Axe', pickaxe: 'Pickaxe', sickle: 'Sickle' };
+const isTool = (h: GlyphHolder) => h === 'axe' || h === 'pickaxe' || h === 'sickle';
+const TOOL_WORK: Partial<Record<GlyphHolder, string>> = { axe: 'woodcutting', pickaxe: 'mining', sickle: 'herb gathering' };
 
-/** The sockets of each gear slot, and the glyphs you hold that fit them (data/enchanting.ts). */
+/** The sockets of each gear slot and gathering tool, and the glyphs you hold that fit them (data/enchanting.ts). */
 export function EnchantingPanel() {
   const game = useGame();
-  const s = game.state;
-  const sockets = socketCount(s);
+  const sockets = socketCount(game.state);
   return (
     <section className="panel col mb-4">
       <h3>Sockets</h3>
       <p className="muted text-sm">
-        Each gear slot has {sockets} sockets{sockets < 3 ? `, and a third at Enchanting ${THIRD_SOCKET_LEVEL}` : ''}. A glyph stays with the
-        slot whatever you wear there, and one of each kind goes in a slot. Setting a glyph over another loses the old one.
+        Each gear slot and gathering tool has {sockets} sockets{sockets < 3 ? `, and a third at Enchanting ${THIRD_SOCKET_LEVEL}` : ''}. A glyph
+        stays where you set it, whatever you wear or hold there, and one of each kind goes in each. Setting a glyph over another loses the old one.
       </p>
-      <div className="row wrap" style={{ alignItems: 'stretch' }}>
-        {EQUIP_SLOTS.map((slot) => (
-          <SlotSockets key={slot} slot={slot} />
-        ))}
-      </div>
+      {[
+        { label: 'Gear', holders: GLYPH_HOLDERS.filter((h) => !isTool(h)) },
+        { label: 'Gathering tools', holders: GLYPH_HOLDERS.filter(isTool) },
+      ].map((group) => (
+        <div key={group.label} className="col" style={{ gap: 6 }}>
+          <span className="faint text-xs">{group.label}</span>
+          <div className="row wrap" style={{ alignItems: 'stretch' }}>
+            {group.holders.map((holder) => (
+              <HolderSockets key={holder} holder={holder} />
+            ))}
+          </div>
+        </div>
+      ))}
     </section>
   );
 }
 
-function SlotSockets({ slot }: { slot: EquipSlot }) {
+function HolderSockets({ holder }: { holder: GlyphHolder }) {
   const game = useGame();
   const s = game.state;
-  const set = slotGlyphs(s, slot);
+  const set = slotGlyphs(s, holder);
   const held = Object.keys(s.bank)
-    .filter((id) => ITEMS[id]?.glyph?.slot === slot && itemCount(s, id) > 0)
+    .filter((id) => {
+      const slot = ITEMS[id]?.glyph?.slot;
+      return (slot === holder || (slot === 'tool' && isTool(holder))) && itemCount(s, id) > 0;
+    })
     .sort((a, b) => ITEMS[b].glyph!.grade - ITEMS[a].glyph!.grade || ITEMS[a].name.localeCompare(ITEMS[b].name));
   return (
     <div className="card col" style={{ flex: 1, minWidth: 200, gap: 8 }}>
-      <strong>{SLOT_LABEL[slot]}</strong>
+      <strong>{HOLDER_LABEL[holder]}</strong>
       {set.map((id, i) => (
-        <Socket key={i} slot={slot} index={i} current={id} held={held} />
+        <Socket key={i} holder={holder} index={i} current={id} held={held} />
       ))}
     </div>
   );
 }
 
-function Socket({ slot, index, current, held }: { slot: EquipSlot; index: number; current: string | null; held: string[] }) {
+function Socket({ holder, index, current, held }: { holder: GlyphHolder; index: number; current: string | null; held: string[] }) {
   const game = useGame();
   const s = game.state;
-  const fits = held.filter((id) => !inscribeBlocker(s, slot, index, id));
+  const fits = held.filter((id) => !inscribeBlocker(s, holder, index, id));
   const [pick, setPick] = useState('');
   const chosen = fits.includes(pick) ? pick : (fits[0] ?? '');
   const set = () => {
-    game.inscribeGlyph(slot, index, chosen);
+    game.inscribeGlyph(holder, index, chosen);
     setPick('');
   };
   return (
@@ -65,14 +80,21 @@ function Socket({ slot, index, current, held }: { slot: EquipSlot; index: number
           <span>
             {ITEMS[current].icon} {ITEMS[current].name}
           </span>
-          <ModifierList modifiers={ITEMS[current].glyph!.modifiers} />
+          {ITEMS[current].glyph!.slot === 'tool' ? (
+            // Not a bonus to every craft, as the plain list would read: this tool's work alone.
+            <span className="jade text-xs">
+              +{ITEMS[current].glyph!.modifiers[0].value}% {ITEMS[current].glyph!.modifiers[0].key === 'skillSpeedPct' ? 'speed' : 'chance of a double haul'} at {TOOL_WORK[holder]}
+            </span>
+          ) : (
+            <ModifierList modifiers={ITEMS[current].glyph!.modifiers} />
+          )}
         </>
       ) : (
         <span className="faint">Empty</span>
       )}
       {fits.length > 0 ? (
         <div className="row wrap" style={{ gap: 4 }}>
-          <select aria-label={`Glyph for ${slot} socket ${index + 1}`} value={chosen} onChange={(e) => setPick(e.target.value)}>
+          <select aria-label={`Glyph for ${holder} socket ${index + 1}`} value={chosen} onChange={(e) => setPick(e.target.value)}>
             {fits.map((id) => (
               <option key={id} value={id}>
                 {ITEMS[id].name} ({itemCount(s, id)})
@@ -90,8 +112,28 @@ function Socket({ slot, index, current, held }: { slot: EquipSlot; index: number
           )}
         </div>
       ) : (
-        <span className="faint text-xs">{held.length ? 'No glyph you hold fits here.' : `Inscribe a ${slot} glyph below to fill it.`}</span>
+        <span className="faint text-xs">{held.length ? 'No glyph you hold fits here.' : `Inscribe a ${isTool(holder) ? 'tool' : holder} glyph to fill it.`}</span>
       )}
     </div>
+  );
+}
+
+/** A gathering page's tool rack: the axe, pickaxe or sickle in hand, and what it and its glyphs add here. */
+export function GatherToolPanel({ skill }: { skill: SkillId }) {
+  const game = useGame();
+  const kind = GATHER_TOOLS[skill]!;
+  const b = gatherToolBonus(game.state, skill);
+  return (
+    <section className="panel col mb-4">
+      <h3>Tool</h3>
+      <ToolRow kind={kind} />
+      {b.speedPct > 0 || b.yieldPct > 0 ? (
+        <span className="faint text-xs">
+          {slotGlyphs(game.state, kind).some(Boolean) ? 'With its glyphs, here' : 'Here'}: <span className="jade">+{Math.round(b.speedPct * 10) / 10}% speed</span> and <span className="jade">+{Math.round(b.yieldPct * 10) / 10}% chance of a double haul</span> here.
+        </span>
+      ) : (
+        <span className="faint text-xs">A {kind} is forged at the anvil (Artifact Forging). Glyphs set into it on the Enchanting page help this work alone.</span>
+      )}
+    </section>
   );
 }

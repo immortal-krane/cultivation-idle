@@ -22,7 +22,9 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 101;
+export const SAVE_VERSION = 102;
+/** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
+export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -370,6 +372,10 @@ export interface CraftingState {
   compass: string | null;
   wok: string | null;
   knife: string | null;
+  /** Gathering tools (data/gatheringTools.ts): an axe, a pickaxe and a sickle. */
+  axe: string | null;
+  pickaxe: string | null;
+  sickle: string | null;
   fireMode: FireMode;
   /** The highest grade a craft may come out at, by skill (Armyman654), or none set. */
   qualityCap: Partial<Record<SkillId, number>>;
@@ -1330,7 +1336,7 @@ export interface GameState {
   crafting: CraftingState;
   refinement: Record<EquipSlot, number>;
   /** Enchanting's glyphs, socket by socket, on each gear slot (systems/enchanting.ts). */
-  enchantments: Record<EquipSlot, (string | null)[]>;
+  enchantments: Record<GlyphHolder, (string | null)[]>;
   /** Your natal treasure (systems/natal.ts): the piece bound to you, and the realm it is tempered to. */
   natal: { itemId: string | null; realm: number };
   /**
@@ -1661,9 +1667,9 @@ export function createInitialState(seed: number, now: number): GameState {
     worldBoss: { bossId: null, hp: 0, maxHp: 0, spawnedAt: 0, lastWorldTick: 0, playerDamage: 0, attemptsDate: '', attempts: 0, slainAt: null, claimed: true, kills: 0 },
     sectWar: { week: -1, weekMerit: 0, date: '', battles: 0, wins: 0, totalMerit: 0, bestRealm: -1 },
     physique: { learned: [], bodies: [], focus: null, fused: null, fusedGrade: 3, next: null, ascent: { target: null, progress: 0, history: [] }, autoEat: { itemId: null, thresholdPct: 50 } },
-    crafting: { furnace: null, hammer: null, flame: null, brush: null, compass: null, wok: null, knife: null, fireMode: 'steady', qualityCap: {} },
+    crafting: { furnace: null, hammer: null, flame: null, brush: null, compass: null, wok: null, knife: null, axe: null, pickaxe: null, sickle: null, fireMode: 'steady', qualityCap: {} },
     refinement: { weapon: 0, robe: 0, treasure: 0 },
-    enchantments: { weapon: [], robe: [], treasure: [] },
+    enchantments: { weapon: [], robe: [], treasure: [], axe: [], pickaxe: [], sickle: [] },
     natal: { itemId: null, realm: 0 },
     curse: null,
     curseMonth: -1,

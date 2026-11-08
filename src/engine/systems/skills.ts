@@ -1,3 +1,4 @@
+import { gatherToolBonus } from './enchanting';
 import { takeHand } from './handcraft';
 import { REFINING_STONE } from '../../data/crafting';
 import { abilityExtra, abilityValue, atUnity, fusedIs, waitSpeed } from './daoAbilities';
@@ -39,14 +40,14 @@ export function effectiveInterval(g: GameContext, def: SkillActionDef): number {
   const more = 1 + Math.max(0, g.mods().skillSpeedMorePct) / 100;
   // The River's Bank quickens every craft; A Place for Everything, the jobs of your work queue.
   const held = waitSpeed(g.state) * (queueRunning(g.state) ? 1 + abilityValue(g.state, 'order') / 100 : 1);
-  return (def.intervalSec * (1 - c * 0.002) * craftTimeMult(g.state, def)) / held / (1 + (g.mods().skillSpeedPct + professionLevelBonus(g.state, def.skill).speedPct) / 100) / more;
+  return (def.intervalSec * (1 - c * 0.002) * craftTimeMult(g.state, def)) / held / (1 + (g.mods().skillSpeedPct + professionLevelBonus(g.state, def.skill).speedPct + gatherToolBonus(g.state, def.skill).speedPct) / 100) / more;
 }
 
 /** Chance to double gathering output / preserve artisan inputs. */
 export function bonusChance(g: GameContext, def: SkillActionDef): number {
   const c = comprehension(g.state, def);
   const kind = SKILLS[def.skill].kind;
-  const mod = kind === 'gathering' ? g.mods().gatherYieldPct + gatherTimeBonusPct(g.state, def) + professionLevelBonus(g.state, def.skill).yieldPct : g.mods().preserveChancePct;
+  const mod = kind === 'gathering' ? g.mods().gatherYieldPct + gatherTimeBonusPct(g.state, def) + professionLevelBonus(g.state, def.skill).yieldPct + gatherToolBonus(g.state, def.skill).yieldPct : g.mods().preserveChancePct;
   return Math.max(0, Math.min(0.8, c * 0.002 + mod / 100));
 }
 
@@ -80,13 +81,13 @@ const SKILL_DAOS: Record<SkillId, DaoId[]> = {
  * the same breath you reach it reads as a bug.
  */
 /**
- * A cultivator sees further than their craft has gone (O_foR_LiL_olD): a profession far below what your
- * realm could reach learns faster, ×2 from 20 levels short, ×3 from 40 and ×5 from 60. So an immortal
- * who never picked up a craft is not asked to spend days on the first levels of it.
+ * A cultivator sees further than their craft has gone (O_foR_LiL_olD): a profession 40 levels or more
+ * below what your realm could reach learns twice as fast. It was ×2, ×3 and ×5 at 20, 40 and 60 levels
+ * short, and on top of an immortal's other bonuses a new craft (Enchanting) went from 1 to 33 in a minute
+ * of work (XjoeCZOP). The first levels of any craft are cheap already; this only spares the long middle.
  */
 export function realmInsightMult(level: number, cap: number): number {
-  const gap = cap - level;
-  return gap >= 60 ? 5 : gap >= 40 ? 3 : gap >= 20 ? 2 : 1;
+  return cap - level >= 40 ? 2 : 1;
 }
 
 export function gainSkillXp(g: GameContext, skill: SkillId, amount: number): void {

@@ -21,7 +21,8 @@ import { CRAFT_JOB_MAX, CRAFT_QUEUE_MAX, MASTERED_COMPREHENSION } from '../../da
 import { recipeKind, recipeKinds, recipeMatches } from '../recipeFind';
 import { CraftingSetup, FarmPanel, FormationSlots, QualityPreview } from './ArtisanPanels';
 import { BeastPanel, DivinationPanel, PuppetPanel } from './M6Panels';
-import { EnchantingPanel } from '../EnchantingPanel';
+import { EnchantingPanel, GatherToolPanel } from '../EnchantingPanel';
+import { GATHER_TOOLS } from '../../data/gatheringTools';
 
 export function SkillPage({ skill }: { skill: SkillId }) {
   const game = useGame();
@@ -77,6 +78,7 @@ export function SkillPage({ skill }: { skill: SkillId }) {
 
       {skill === 'farming' && <FarmPanel />}
       {isQualitySkill(skill) && <CraftingSetup skill={skill} />}
+      {GATHER_TOOLS[skill] && <GatherToolPanel skill={skill} />}
       {skill === 'formations' && <FormationSlots />}
       {skill === 'beastTaming' && <BeastPanel />}
       {skill === 'puppetry' && <PuppetPanel />}

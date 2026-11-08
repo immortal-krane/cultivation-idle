@@ -19,7 +19,7 @@ import type { EquipSlot, PathId, RootGrade, SkillId } from '../data/types';
 import { computeTotals, pathLevel } from './modifiers';
 import { newSeed } from './rng';
 import { clearStorage, exportString, importString, loadFromStorage, saveToStorage } from './save';
-import { BIO_MAX, createInitialState, type Blow, type GameContext, type GameState, type GearSetParts, type LogEntry, type LogKind, type ModifierTotals } from './state';
+import { BIO_MAX, createInitialState, type Blow, type GameContext, type GameState, type GearSetParts, type GlyphHolder, type LogEntry, type LogKind, type ModifierTotals } from './state';
 import { awayStory } from './systems/away';
 import { playerStats, toxicityThreshold } from './stats';
 import { RESISTANCE_CAP } from '../data/resistance';
@@ -1219,8 +1219,8 @@ export class Game implements GameContext {
     return result;
   }
 
-  inscribeGlyph(slot: EquipSlot, socket: number, itemId: string): boolean {
-    const done = inscribeGlyph(this, slot, socket, itemId);
+  inscribeGlyph(holder: GlyphHolder, socket: number, itemId: string): boolean {
+    const done = inscribeGlyph(this, holder, socket, itemId);
     this.commit();
     this.save();
     return done;
