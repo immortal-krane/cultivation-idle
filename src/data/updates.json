@@ -1,6 +1,84 @@
 [
   {
     "date": "2026-11-07",
+    "title": "Enchanting, and a Real Fight for Immortals",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Enchanting",
+        "items": [
+          "A new profession, opening at Core Formation once you have Artifact Forging. Inscribe glyphs from ore and herbs.",
+          "Weapon, robe and treasure each have two sockets, and a third at Enchanting 99. A glyph stays with the slot whatever you wear there.",
+          "13 kinds of glyph in 8 grades: attack, accuracy, critical chance, attack speed and lifesteal for weapons; health, evasion, regeneration and soul defence for robes; qi, qi regeneration, loot and profession speed for treasures.",
+          "One of each kind per slot. Setting a glyph over another replaces it."
+        ]
+      },
+      {
+        "heading": "Gathering tools",
+        "items": [
+          "Forge an axe, a pickaxe or a sickle, in 8 grades. Set them up on the Woodcutting, Mining and Herb Gathering pages.",
+          "Each makes its own gathering faster and gives more chances of a double haul.",
+          "Tools take glyphs too: Swift Swing for speed and Bountiful for double hauls."
+        ]
+      },
+      {
+        "heading": "Combat",
+        "items": [
+          "From Spirit Severing on, armour no longer blocks almost everything. Enemies past Nascent Soul hit as hard for their realm as they did at Core Formation.",
+          "Region lords from Earth Immortal up are stronger each realm, and pay more path XP and spirit stones for the longer fight.",
+          "Every immortal breakthrough now asks you to defeat a lord of your own realm. The Cultivation page names them.",
+          "Losing a fight, even while you're away, just sends you back to meditating. Nothing is lost.",
+          "Combat queue: queue up kills of several beasts in a row from the + on each beast's card.",
+          "Search the beast list by name."
+        ]
+      },
+      {
+        "heading": "Professions",
+        "items": [
+          "Levels 99 to 120 take about half the experience they did.",
+          "Professions far below your realm learn twice as fast.",
+          "Treatise on the Crafts: double profession experience for 30 minutes, found now and then in dungeons near your realm.",
+          "Late Ascension Pills no longer give far more experience than other recipes."
+        ]
+      },
+      {
+        "heading": "Sects",
+        "items": [
+          "Sect missions pay half as much contribution again."
+        ]
+      },
+      {
+        "heading": "Formations",
+        "items": [
+          "Save your formation layouts under names and swap between them."
+        ]
+      },
+      {
+        "heading": "Character and guide",
+        "items": [
+          "The Character page says what each grade gives you.",
+          "A new guide page explains every stat."
+        ]
+      },
+      {
+        "heading": "Look and feel",
+        "items": [
+          "Buildings in the 3D world have softer light and lost their green tint.",
+          "Progress bars move more smoothly."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "Dao of the World's timer and egg timers now show the real time left.",
+          "A new profession could jump to level 33 in a minute for immortals. Fixed, and anyone who got the levels keeps them."
+        ]
+      }
+    ],
+    "next": "the supporter pack and player-run sects."
+  },
+  {
+    "date": "2026-11-07",
     "title": "A Power for Every Dao, and Real Models on Itch",
     "intro": "",
     "sections": [
@@ -1081,45 +1159,5 @@
       }
     ],
     "next": "Professions."
-  },
-  {
-    "date": "2026-10-19",
-    "title": "My Sect Grows With You",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Expand the Grounds",
-        "items": [
-          "Your sect's grounds can now be expanded five times, for spirit stones.",
-          "Each expansion lets every hall rise a level higher, houses two more disciples, and lets your disciples climb a realm further, never past you."
-        ]
-      },
-      {
-        "heading": "Disciples Who Keep Up",
-        "items": [
-          "What your sect brings in now follows its strongest disciple's realm, no higher than yours.",
-          "A sect of the immortal realms no longer pays a beginner's wages: the Treasure Vault pays by the sect's realm, and the Alchemy Hall turns out that band's Ascension Pill now and then."
-        ]
-      },
-      {
-        "heading": "Three New Halls",
-        "items": [
-          "Spirit Field: herbs of your sect's band, from disciples on Tending.",
-          "Beast Garden: beast cores, and now and then an egg, from disciples on Herding.",
-          "Forge Hall: ore and metal, from disciples on Smithing.",
-          "They add to your own gathering rather than replace it. Only a full sect, all on one duty, outpaces your own hands.",
-          "The duty picker tells you when a duty's hall isn't built yet.",
-          "The Mountain Complete still counts the first six halls, so nobody loses progress on it."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "The Moonshadow Wolf King listed its beast core twice, which caused errors on the Combat page. It is one drop now, at 40%.",
-          "All saves carry over with everything kept."
-        ]
-      }
-    ],
-    "next": "Martial Stage."
   }
 ]
