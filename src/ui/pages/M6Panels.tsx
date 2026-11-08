@@ -5,7 +5,8 @@ import { CONSTELLATIONS, READINGS } from '../../data/divination';
 import { ITEMS } from '../../data/items';
 import { MAX_WORKERS, PUPPET_BY_ITEM, SENSE_WORKER_MARKS, SENSE_WORKERS_WORKSHOP } from '../../data/puppets';
 import { senseTier } from '../../data/sense';
-import { SKILL_ACTIONS } from '../../data/skills';
+import { SKILL_ACTIONS, SKILLS } from '../../data/skills';
+import type { SkillId } from '../../data/types';
 import { roomLevel } from '../../engine/systems/abode';
 import {
   beastLevel,
@@ -306,6 +307,7 @@ function WorkerSlot({ index }: { index: number }) {
   const game = useGame();
   const s = game.state;
   const [choice, setChoice] = useState('');
+  const [picked, setPicked] = useState<SkillId | null>(null);
   const unlocked = index < workerSlotCount(s);
   const w = s.puppets.workers[index];
   const puppet = w.puppet ? PUPPET_BY_ITEM[w.puppet] : undefined;
@@ -343,8 +345,15 @@ function WorkerSlot({ index }: { index: number }) {
     );
   }
 
-  const actions = Object.values(SKILL_ACTIONS).filter((a) => puppet.skills?.includes(a.skill) && (puppet.crafts || a.inputs.length === 0));
   const def = w.actionId ? SKILL_ACTIONS[w.actionId] : undefined;
+  // Profession first, then the task (flawzz: every recipe of every craft was one long list). What it
+  // can do now comes first, best first, and what it cannot yet after.
+  const skills = puppet.skills ?? [];
+  const shown = picked && skills.includes(picked) ? picked : (def?.skill ?? skills[0]);
+  const all = Object.values(SKILL_ACTIONS).filter((a) => a.skill === shown && (puppet.crafts || a.inputs.length === 0));
+  const can = all.filter((a) => workerCanTake(s, index, a.id).ok).sort((a, b) => b.level - a.level);
+  const cannot = all.filter((a) => !workerCanTake(s, index, a.id).ok).sort((a, b) => a.level - b.level);
+  const actions = [...can, ...cannot];
   const check = w.actionId ? workerActionCheck(s, index, w.actionId) : null;
   const interval = def ? effectiveInterval(game, def) : 1;
   return (
@@ -358,8 +367,17 @@ function WorkerSlot({ index }: { index: number }) {
       {/* What it does from its slot whatever it is set to: the upper workers tend the fields. */}
       {puppet.modifiers && <ModifierList modifiers={puppet.modifiers} />}
       {puppet.crafts && <span className="faint text-xs">Crafts from your storage ring, always at the lowest grade.</span>}
-      <SteadySelect aria-label={`Task for worker slot ${index + 1}`} value={w.actionId ?? ''} onChange={(e) => game.setWorkerAction(index, e.target.value || null)}>
-        <option value="">Idle</option>
+      {skills.length > 1 && (
+        <SteadySelect aria-label={`Profession for worker slot ${index + 1}`} value={shown} onChange={(e) => setPicked(e.target.value as SkillId)}>
+          {skills.map((id) => (
+            <option key={id} value={id}>
+              {SKILLS[id].name}
+            </option>
+          ))}
+        </SteadySelect>
+      )}
+      <SteadySelect aria-label={`Task for worker slot ${index + 1}`} value={def?.skill === shown ? (w.actionId ?? '') : ''} onChange={(e) => game.setWorkerAction(index, e.target.value || null)}>
+        <option value="">{def && def.skill !== shown ? `Now: ${def.name}` : 'Idle'}</option>
         {actions.map((a) => {
           const ok = workerCanTake(s, index, a.id).ok;
           return (

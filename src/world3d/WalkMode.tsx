@@ -30,7 +30,7 @@ import { Bar, Modal } from '../ui/components';
 import { AuctionHall } from '../ui/pages/AuctionPage';
 import { SectSheet, TeleportOffer } from '../ui/pages/PlaceSheet';
 import { MarketVenue, RestaurantVenue, TeahouseVenue } from '../ui/pages/SettlementPanel';
-import { fmtInt } from '../ui/format';
+import { fmtBar } from '../ui/format';
 import { useDialogFocus } from '../ui/useDialogFocus';
 import { useGame } from '../ui/useGame';
 import { inside as inWall, type Mover } from './controller';
@@ -319,7 +319,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
     if (!r) return;
     const b = r.bolt;
     const extras = [b.inArray ? ' Your array takes some of it.' : '', b.talisman ? ' A warding talisman burns away.' : ''].join('');
-    const hit = graze ? `Out from under it: a graze, −${fmtInt(b.damage)}.` : `A direct hit, −${fmtInt(b.damage)}.`;
+    const hit = graze ? `Out from under it: a graze, −${fmtBar(b.damage)}.` : `A direct hit, −${fmtBar(b.damage)}.`;
     setStormNote(
       b.companion
         ? `${partnerDef(game.state)?.name ?? 'Your companion'} throws themself in front of the bolt and takes it.`
@@ -404,12 +404,12 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
     const raider = t.raider;
     if (raider !== undefined) {
       const got = game.raidCut(raider);
-      if (got) setFought(`${t.name ?? 'The raider'} falls: ${fmtInt(got.stones)} spirit stones.${got.left ? ` ${got.left} still stand.` : ''}`);
+      if (got) setFought(`${t.name ?? 'The raider'} falls: ${fmtBar(got.stones)} spirit stones.${got.left ? ` ${got.left} still stand.` : ''}`);
       return;
     }
     const got = game.huntKill(t.monsterId);
     const name = MONSTERS[t.monsterId]?.name ?? 'It';
-    if (got) setFought(`${name} falls: ${[`${fmtInt(got.stones)} spirit stones`, ...got.items.map((x) => `${x.qty} ${ITEMS[x.itemId]?.name ?? x.itemId}`)].join(', ')}.`);
+    if (got) setFought(`${name} falls: ${[`${fmtBar(got.stones)} spirit stones`, ...got.items.map((x) => `${x.qty} ${ITEMS[x.itemId]?.name ?? x.itemId}`)].join(', ')}.`);
   };
   // A strike, or a burst: rolled by the engine, landed on whatever is in reach. Strikes in quick
   // succession run through the combo's three cuts; a burst is the heavy blow (moves.ts).
@@ -479,7 +479,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
     walker.addFx('cast', where.x, where.z, 0, 0, color);
     if (t && done.blows.some((b) => b.hit)) sparkAt(t, color);
     const killed = field.artHit(t, done, artCooldown(game.state, tech));
-    setFought(`${tech.name}${done.healed > 0 ? `: +${fmtInt(done.healed)} vitality` : done.blows.length ? '' : '.'}`);
+    setFought(`${tech.name}${done.healed > 0 ? `: +${fmtBar(done.healed)} vitality` : done.blows.length ? '' : '.'}`);
     if (t && killed) {
       playSfx('kill');
       felled(t);
@@ -880,7 +880,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
             // the market's list (and the game's own clock) waited behind them.
             frameloop={inside ? 'never' : 'always'}
             camera={{ fov: 55, near: 0.1, far: 900 }}
-            dpr={light || !sharp ? 1 : [1, 1.5]}
+            dpr={light || !sharp ? 1 : touch ? [1, 2] : [1, 1.5]}
             gl={{ antialias: !light }}
             fallback={<NoWebgl />}
             onCreated={({ gl }) => {
@@ -981,8 +981,8 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
           {touch && help}
         </div>
         <div className="walk-vitals">
-          <Bar kind="hp" value={hpShown} max={stats.maxHp} label={`${fmtInt(hpShown)} / ${fmtInt(stats.maxHp)}`} ariaLabel="Health" />
-          <Bar kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtInt(s.player.qi)}`} ariaLabel="Qi" />
+          <Bar kind="hp" value={hpShown} max={stats.maxHp} label={`${fmtBar(hpShown)} / ${fmtBar(stats.maxHp)}`} ariaLabel="Health" />
+          <Bar kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtBar(s.player.qi)}`} ariaLabel="Qi" />
         </div>
         <button className="walk-map-button" onClick={() => setMapOpen(true)}>
           Map <kbd>M</kbd>
@@ -1056,7 +1056,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
           <span role="status">
             {raidNote ??
               (raidOn && raid
-                ? `Every one you cut down weakens the raid. What is left of it: ${fmtInt(raidLeft(raid))}, against a gate of ${fmtInt(sectDefence(s))}. ${clock(raidSecondsLeft(s))} before they storm it.`
+                ? `Every one you cut down weakens the raid. What is left of it: ${fmtBar(raidLeft(raid))}, against a gate of ${fmtBar(sectDefence(s))}. ${clock(raidSecondsLeft(s))} before they storm it.`
                 : raid
                   ? 'They are coming up the road.'
                   : (s.ownSect.lastRaid?.text ?? ''))}
@@ -1071,7 +1071,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
             <strong>{target.name}</strong>
             <span className="faint text-sm">{REALMS[target.rank]?.name}</span>
           </div>
-          <Bar kind="hp" value={target.hp} max={target.maxHp} label={`${fmtInt(target.hp)} / ${fmtInt(target.maxHp)}`} ariaLabel={`${target.name} health`} />
+          <Bar kind="hp" value={target.hp} max={target.maxHp} label={`${fmtBar(target.hp)} / ${fmtBar(target.maxHp)}`} ariaLabel={`${target.name} health`} />
           <span className="walk-target-keys">
             <kbd>J</kbd> or click to strike · <kbd>K</kbd> to burst ({burstCost(game)} qi) · <kbd>L</kbd> to roll
           </span>

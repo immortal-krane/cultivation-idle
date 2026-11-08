@@ -45,6 +45,10 @@ async function openWorld(page: Page, save: string) {
 /** Open the World, then press a place on the map. */
 async function openPlace(page: Page, save: string, name: RegExp) {
   await openWorld(page, save);
+  // A phone's map opens close in on the player's town, and its frame cannot be scrolled: as a player
+  // would, stand back to reach a place far off.
+  const whole = page.getByRole('button', { name: 'See the whole map' });
+  if (await whole.count()) await whole.click();
   await page.getByRole('button', { name }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
 }

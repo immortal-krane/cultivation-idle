@@ -1,5 +1,46 @@
 [
   {
+    "date": "2026-11-08",
+    "title": "Sect Halls and the Supporter Pack",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Sect halls",
+        "items": [
+          "Found a sect with other players, from the sect you built yourself (My Sect). Fellow Daoists, then Sects.",
+          "Up to 20 members. Share your 8-letter invite code, or open the hall so anyone can join from the list.",
+          "The founder can change the name and motto, make a new invite code, send members away, or disband the hall.",
+          "One sect per account. Donations, sect levels and a weekly sect goal come next, then sect wars."
+        ]
+      },
+      {
+        "heading": "Supporter Pack",
+        "items": [
+          "A one-time purchase that keeps the game going. It sells no power.",
+          "8 cultivators on your account instead of 6, and twice the room for gear sets, formation layouts, the work queue and the combat queue.",
+          "The Plum Blossom theme, deep plum with blossom-pink light.",
+          "An optional mark beside your name on the Heavenly Ranking, and your name on the supporters list.",
+          "In Settings on ascendantdao.com, signed in. It belongs to your account, so it works on every device."
+        ]
+      },
+      {
+        "heading": "Tribulations",
+        "items": [
+          "Heaven now measures the one who calls it. If your body has far outgrown your realm, the lightning grows with you.",
+          "A cultivator in their realm's gear meets the same storm as before.",
+          "Resistance, warding talismans, healing pills and your companion matter again at every realm."
+        ]
+      },
+      {
+        "heading": "Enchanting",
+        "items": [
+          "Crafting puppets can now inscribe glyphs: the Brush-Holding Puppet and every puppet that works all crafts."
+        ]
+      }
+    ],
+    "next": "sect donations, sect levels and a weekly sect goal."
+  },
+  {
     "date": "2026-11-07",
     "title": "Enchanting, and a Real Fight for Immortals",
     "intro": "",
@@ -1087,77 +1128,5 @@
       }
     ],
     "next": "The Dao page."
-  },
-  {
-    "date": "2026-10-19",
-    "title": "The Martial Stage, Dao Companions, Masters and the People You Meet",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "The Martial Stage",
-        "items": [
-          "Your place on the stele now pays a purse every month: half a duel wager for the First Name, less for the Upper and Middle Cut.",
-          "New achievements and titles: First Name, Unmoved (hold it a month), One of the Ten and First Under Heaven.",
-          "The Upper Slab opens at Spirit Severing: thirty named immortals who keep cultivating on their own. Your name starts at the foot. Challenge the three just above you, three bouts a day, and every ten days the one below comes for your place."
-        ]
-      },
-      {
-        "heading": "Dao Companions",
-        "items": [
-          "Your companion and close friends now ask things of you: something they love, a beast that troubles them, or a meeting somewhere you know. Answer for affinity and bond, or let it lapse and they cool a little.",
-          "Outings: you and your companion can spend six days in a region you know and come home with its goods, a deeper bond, and sometimes a moment worth remembering.",
-          "A rival's vow now moves with every kindness, not just gifts and lost bouts.",
-          "Choose which close friends' bonuses count, and which Dao your Domain takes its shape from."
-        ]
-      },
-      {
-        "heading": "The People You Meet",
-        "items": [
-          "\"About\" on anyone's card: their realm, root, path, the gear and beast they carry, how they would fare against you, and your history together.",
-          "The chronicle tells you when someone you know breaks into a new realm.",
-          "Three geniuses fight above the realm they stand at."
-        ]
-      },
-      {
-        "heading": "Masters",
-        "items": [
-          "Spar with your master once a day: lose and learn, win and they acknowledge you.",
-          "Your master sets tasks: fetch, hunt, or go and look at something. Each one earns favour and readies their guidance again.",
-          "Pass their trial and you graduate: no karma lost, half their bonus kept for life, and free to find a master for the road above."
-        ]
-      },
-      {
-        "heading": "My Sect",
-        "items": [
-          "Close the gate to newcomers. A newcomer sent home in their first week costs nobody loyalty.",
-          "Take a loyal disciple (loyalty 80) as your own personal disciple.",
-          "Hold a banquet: loyalty for everyone at home, once every ten days.",
-          "Win a war and name the terms: their tribute, two of their disciples, or one of their spirit veins.",
-          "Disband your sect if you want a fresh start. A season must pass before you found another.",
-          "The guide's My Sect page now explains how to get started and what every duty does."
-        ]
-      },
-      {
-        "heading": "Quality of Life",
-        "items": [
-          "The Body Cleansing Array clears pill toxicity twice as fast.",
-          "Pick a food to eat while tempering your body, so you no longer click every fifty seconds.",
-          "A missing crafting ingredient tells you where it comes from.",
-          "The Storage Ring has Puppets and Eggs filters."
-        ]
-      },
-      {
-        "heading": "Fixes and Balance",
-        "items": [
-          "The Foundation breakthrough steadies faster after each failed try, and a failed breakthrough's injury is shorter.",
-          "Opening an acupoint gives its bonus at once.",
-          "Feeding one copy of a treasure to another no longer empties your attuned slot.",
-          "Sneaking past a beast is possible again on the deepest secret realm floors (it had shown a negative chance).",
-          "The Moonshadow Wolf King no longer lists its beast core twice.",
-          "All saves carry over with everything kept."
-        ]
-      }
-    ],
-    "next": "Professions."
   }
 ]

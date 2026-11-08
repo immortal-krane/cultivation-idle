@@ -5,7 +5,8 @@ import { useSession } from './useSession';
 const SYNC_LABEL: Record<SyncState, { icon: string; text: string; className: string }> = {
   local: { icon: '📱', text: 'Device save', className: 'muted' },
   synced: { icon: '☁️', text: 'Synced', className: 'jade' },
-  pending: { icon: '☁️', text: 'Unsynced changes', className: 'muted' },
+  // Nearly always, now the cloud is written every five minutes; the device has it already.
+  pending: { icon: '☁️', text: 'Syncs soon', className: 'muted' },
   saving: { icon: '⏳', text: 'Saving…', className: 'muted' },
   offline: { icon: '📴', text: 'Offline', className: 'warning-text' },
   error: { icon: '⚠️', text: 'Sync failed', className: 'danger-text' },

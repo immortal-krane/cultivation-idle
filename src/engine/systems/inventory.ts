@@ -125,6 +125,15 @@ export function clampVitals(g: GameContext): void {
 }
 
 /** Pills whose only effect is a breakthrough bonus are consumed during the attempt, not directly. */
+/**
+ * Whether a pill belongs on the Cultivation page's list: not one kept for a breakthrough, and not one
+ * that only heals. One that also cures an injury or a deviation stays (Inirlan: the Blood Jade Rebirth
+ * Pill mends meridians and calms the heart, and its healing is the least of what it does).
+ */
+export function isCultivationPill(pill: PillEffect): boolean {
+  return !isBreakthroughOnly(pill) && !(pill.heal && !pill.buff && !pill.purity && !pill.cleanse?.length);
+}
+
 export function isBreakthroughOnly(pill: PillEffect): boolean {
   return (!!pill.breakthroughBonus || !!pill.breachBonus) && !pill.heal && !pill.buff && !pill.cultivation && !pill.purity && !pill.stability && !pill.turbulence && !pill.cleanse;
 }

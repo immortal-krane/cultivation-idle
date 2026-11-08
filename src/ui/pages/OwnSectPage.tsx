@@ -404,6 +404,8 @@ function OwnShelves() {
                         {line}
                       </span>
                     ))}
+                    {/* On the row, not only on a greyed button's hover (kiratx: "even though I have the money"). */}
+                    {blocked && <span className="warning-text text-xs">{blocked}</span>}
                   </span>
                   <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.buyFromOwnShelf(e.itemId) && setSaid(`${ITEMS[e.itemId].name} is yours.`)}>
                     💠 {fmt(e.price)}

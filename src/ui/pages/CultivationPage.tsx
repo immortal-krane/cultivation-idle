@@ -32,7 +32,7 @@ import {
   PASSIVE_CULTIVATION,
   toxicityDecayPerSec,
 } from '../../engine/systems/cultivation';
-import { isBreakthroughOnly } from '../../engine/systems/inventory';
+import { isCultivationPill } from '../../engine/systems/inventory';
 import { skillLevel } from '../../engine/systems/skills';
 import { deathAge, effectiveLifespan } from '../../engine/systems/legacy';
 import { DEMON_CHANCE, estimateTribulation, heartDemonParts, RESOLVE_LUCK, tribulationNeeds } from '../../engine/systems/tribulation';
@@ -592,7 +592,7 @@ function AscensionPanel() {
               {r.locked && <span className="faint">, sealed</span>}
             </span>
             <span className="faint text-xs detail-2">
-              {r.stageNames.length === 9 ? 'Levels 1–9' : 'Early → Peak'} · Lifespan {fmtBar(r.lifespan)}
+              <span className="realm-stages">{r.stageNames.length === 9 ? 'Levels 1–9' : 'Early → Peak'} · </span>Lifespan {fmtBar(r.lifespan)}
             </span>
           </div>
         );
@@ -705,7 +705,7 @@ function PillsPanel() {
   const s = game.state;
   const pills = Object.keys(s.bank).filter((id) => {
     const pill = ITEMS[id]?.pill;
-    return pill && !isBreakthroughOnly(pill) && !(pill.heal && !pill.buff && !pill.purity);
+    return pill && isCultivationPill(pill);
   });
   // A fold, closed by default like every other in the game, with the count in its summary so a
   // shut panel still says whether there is anything inside it.

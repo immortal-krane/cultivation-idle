@@ -64,13 +64,21 @@ export function followersOf(state: GameState): Follower[] {
 
 /** Each one's place, behind and to the side, in the walker's own frame (right, forward). */
 const SLOTS: [number, number][] = [
-  [-1.7, -1.6],
-  [1.7, -1.6],
-  [0, -3.2],
-  [-2.8, -3.6],
-  [2.8, -3.6],
-  [0, -5],
+  [-1.9, -0.6],
+  [1.9, -0.6],
+  [-3.2, -1.2],
+  [3.2, -1.2],
+  [-2.3, 1.4],
+  [2.3, 1.4],
 ];
+
+/**
+ * How large somebody is drawn by how far they are from the camera: nothing right against the lens,
+ * whole from a few steps on. Close to a phone's camera a boar was a third of the screen (the owner's).
+ */
+export function nearCameraScale(metres: number): number {
+  return Math.max(0, Math.min(1, (metres - 1.6) / 1.8));
+}
 
 /** Where follower `i` would stand, behind somebody at `me` facing `facing`. */
 export function followSlot(i: number, me: { x: number; z: number }, facing: number): { x: number; z: number } {

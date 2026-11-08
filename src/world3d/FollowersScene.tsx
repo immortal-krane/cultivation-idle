@@ -3,7 +3,7 @@ import { useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { beastPose } from './beastMotion';
 import { figureParts } from './figures';
-import { followSlot, followStep, type Follower, type FollowState } from './followers';
+import { followSlot, followStep, nearCameraScale, type Follower, type FollowState } from './followers';
 import { foeSize } from './hunting';
 import { beastIconTexture } from './portraits';
 import { NO_INK_LAYER } from './InkPass';
@@ -33,7 +33,7 @@ export function FollowersScene({ followers, walker, still, ramp }: { followers: 
   const live = useRef<(FollowState & { phase: number; speed: number })[]>([]);
   const groups = useRef<(THREE.Group | null)[]>([]);
 
-  useFrame((_, raw) => {
+  useFrame(({ camera }, raw) => {
     const dt = still ? 0 : Math.min(raw, 0.1);
     const me = walker.mover;
     const speed = Math.hypot(me.vx, me.vz);
@@ -51,7 +51,6 @@ export function FollowersScene({ followers, walker, still, ramp }: { followers: 
         }
         return;
       }
-      if (g) g.scale.setScalar(1);
       const slot = followSlot(i, me, me.facing);
       // First seen: already in place behind you.
       const was = live.current[i] ?? { x: slot.x, z: slot.z, facing: me.facing, moving: false, phase: i * 1.3, speed: 0 };
@@ -61,6 +60,7 @@ export function FollowersScene({ followers, walker, still, ramp }: { followers: 
       if (g) {
         g.position.set(next.x, walker.rough(next.x, next.z), next.z);
         g.rotation.y = next.facing;
+        g.scale.setScalar(nearCameraScale(Math.hypot(next.x - camera.position.x, next.z - camera.position.z)));
       }
     });
   });

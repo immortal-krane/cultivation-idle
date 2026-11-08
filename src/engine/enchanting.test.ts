@@ -7,7 +7,7 @@ import { upgradeRaw } from './save';
 import { createInitialState } from './state';
 import { gatherToolBonus, inscribeBlocker, slotGlyphs, socketCount } from './systems/enchanting';
 import { effectiveInterval } from './systems/skills';
-import { addItem, itemCount } from './systems/inventory';
+import { addItem, isCultivationPill, itemCount } from './systems/inventory';
 import { xpForLevel } from './xp';
 
 function game(): Game {
@@ -122,5 +122,13 @@ describe('gathering tools', () => {
     const up = upgradeRaw(raw) as unknown as Record<string, any>;
     expect(up.crafting.axe).toBeNull();
     expect(up.enchantments.sickle).toEqual([]);
+  });
+});
+
+describe('the Cultivation page’s pills', () => {
+  it('keep a pill that heals and also cures, and leave out one that only heals', () => {
+    expect(isCultivationPill(ITEMS.blood_jade_rebirth_pill.pill!)).toBe(true);
+    const onlyHeals = Object.values(ITEMS).find((i) => i.pill?.heal && !i.pill.buff && !i.pill.purity && !i.pill.cleanse?.length)!;
+    expect(isCultivationPill(onlyHeals.pill!)).toBe(false);
   });
 });

@@ -185,6 +185,24 @@ export function BodyMap() {
 
       {segments}
 
+      {MAJOR_ACUPOINTS.map((gate) => {
+        const open = s.gates.opened.includes(gate.id);
+        const assault = s.gates.assault?.target === gate.id;
+        return gate.positions.map((pos0, i) => {
+          const pos = P(pos0);
+          const d = 5.5 * k;
+          return (
+          <g key={`${gate.id}-${i}`} className={`gate ${open ? 'open' : ''} ${assault ? 'assault' : ''}`}>
+            <title>
+              {gate.name}, {gate.meaning}
+              {open ? ' (open)' : assault ? ' (under assault)' : ' (sealed Heavenly Gate)'}
+            </title>
+            <polygon points={`${pos.x},${pos.y - d} ${pos.x + d},${pos.y} ${pos.x},${pos.y + d} ${pos.x - d},${pos.y}`} />
+          </g>
+          );
+        });
+      })}
+
       {coords.map((def, i) => {
         const pt = { ...def, ...P(def) };
         const id = route.points[i];
@@ -213,24 +231,6 @@ export function BodyMap() {
             )}
           </g>
         );
-      })}
-
-      {MAJOR_ACUPOINTS.map((gate) => {
-        const open = s.gates.opened.includes(gate.id);
-        const assault = s.gates.assault?.target === gate.id;
-        return gate.positions.map((pos0, i) => {
-          const pos = P(pos0);
-          const d = 8 * k;
-          return (
-          <g key={`${gate.id}-${i}`} className={`gate ${open ? 'open' : ''} ${assault ? 'assault' : ''}`}>
-            <title>
-              {gate.name}, {gate.meaning}
-              {open ? ' (open)' : assault ? ' (under assault)' : ' (sealed Heavenly Gate)'}
-            </title>
-            <polygon points={`${pos.x},${pos.y - d} ${pos.x + d},${pos.y} ${pos.x},${pos.y + d} ${pos.x - d},${pos.y}`} />
-          </g>
-          );
-        });
       })}
 
       {trail.map((t, i) => {

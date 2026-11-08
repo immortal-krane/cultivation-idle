@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialState } from '../engine/state';
-import { FOLLOW_LEASH, followersOf, followSlot, followStep } from './followers';
+import { FOLLOW_LEASH, followersOf, followSlot, followStep, nearCameraScale } from './followers';
 
 // Who walks with you in the world, and how they keep up (followers.ts).
 
@@ -71,5 +71,14 @@ describe('keeping up', () => {
     for (let i = 0; i < 90; i++) f = followStep(f, { x: 0, z: 0 }, { speed: 0, facing: 1.2 }, 1 / 30);
     expect(f.moving).toBe(false);
     expect(f.facing).toBeCloseTo(1.2, 1);
+  });
+});
+
+describe('someone right against the camera', () => {
+  it('is not drawn, and is whole from a few steps away', () => {
+    expect(nearCameraScale(1)).toBe(0);
+    expect(nearCameraScale(2.5)).toBeGreaterThan(0);
+    expect(nearCameraScale(2.5)).toBeLessThan(1);
+    expect(nearCameraScale(4)).toBe(1);
   });
 });

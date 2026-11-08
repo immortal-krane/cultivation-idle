@@ -70,6 +70,8 @@
   border-radius: var(--radius);
   border: 1px solid var(--border);
   overflow: hidden;
+  /* Never scrollable, even by the browser bringing something into view: the painting would sit off its frame. */
+  overflow: clip;
   background: var(--bg);
 }
 /* The land and everything on it, zoomed and moved as one (ui/pages/useMapZoom.ts). */

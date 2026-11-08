@@ -485,7 +485,8 @@
 }
 .walk-minimap svg { width: 100%; height: 100%; display: block; }
 @media (max-width: 760px) {
-  .walk-minimap { width: 96px; height: 96px; top: 58px; right: 12px; }
+  /* Below the Map and Leave buttons, and above the health bars. */
+  .walk-minimap { width: 80px; height: 80px; top: calc(60px + env(safe-area-inset-top)); right: 12px; }
 }
 
 /* The cave abode's rooms (RoomMode.tsx): the rooms you have built, to step between. */
@@ -645,4 +646,22 @@
   display: block;
   margin-top: 2px;
   color: var(--jade);
+}
+
+/* A phone held upright: the arts in a row of their own above the stick and the buttons. In a column
+   between them they lay on the stick, and the name of the place ran across them. */
+@media (max-width: 760px) {
+  .walk-touch-arts {
+    left: calc(12px + env(safe-area-inset-left));
+    right: calc(12px + env(safe-area-inset-right));
+    bottom: calc(188px + env(safe-area-inset-bottom));
+    flex-direction: row;
+    justify-content: center;
+    gap: 6px;
+  }
+  .walk-touch-art { flex: 1 1 0; min-width: 0; max-width: 96px; width: auto; }
+  .walk-mode:has(.walk-touch-arts) .walk-by { bottom: calc(238px + env(safe-area-inset-bottom)); }
+  .walk-mode:has(.walk-touch-arts) .walk-door,
+  .walk-mode:has(.walk-touch-arts) .walk-gathering { bottom: calc(266px + env(safe-area-inset-bottom)); }
+  .walk-mode:has(.walk-touch-arts) .walk-toast { bottom: calc(316px + env(safe-area-inset-bottom)); }
 }
