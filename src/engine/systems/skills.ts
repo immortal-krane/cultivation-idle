@@ -1,3 +1,4 @@
+import { roomFor } from '../supporter';
 import { gatherToolBonus } from './enchanting';
 import { takeHand } from './handcraft';
 import { REFINING_STONE } from '../../data/crafting';
@@ -268,7 +269,7 @@ function hasForTwo(state: GameState, def: SkillActionDef): boolean {
 export function queueCraft(g: GameContext, actionId: string, qty: number): boolean {
   const q = g.state.craftQueue;
   const n = Math.min(CRAFT_JOB_MAX, Math.floor(qty));
-  if (!SKILL_ACTIONS[actionId] || !(n >= 1) || q.length >= CRAFT_QUEUE_MAX) return false;
+  if (!SKILL_ACTIONS[actionId] || !(n >= 1) || q.length >= roomFor(CRAFT_QUEUE_MAX)) return false;
   q.push({ actionId, qty: n, made: 0 });
   return true;
 }

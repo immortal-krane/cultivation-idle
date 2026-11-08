@@ -240,3 +240,21 @@
   --text-2xl: 34px;
   --text-display: 44px;
 }
+
+/* Plum Blossom: deep plum lacquer, blossom-pink light. The Supporter Pack's theme (ui/SupporterSection.tsx). */
+:root[data-theme='plum'],
+[data-theme-preview='plum'] {
+  --bg: #0e0a0d;
+  --bg-2: #130d12;
+  --panel: #1c1319;
+  --panel-2: #241821;
+  --panel-hover: #2c1e28;
+  --border: #4a3343;
+  --border-strong: #a07a92;
+  --text: #f2e6ee;
+  --text-dim: #cbb3c3;
+  --text-faint: #bea6b6;
+  --jade: #e7a6c4;
+  --jade-dim: #9b5c79;
+  --jade-button: #4f2339;
+}

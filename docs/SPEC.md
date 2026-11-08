@@ -6702,3 +6702,24 @@ forged at the anvil, levels 8 to 119, set up in the tool rack (`crafting.axe/pic
 Tool panel on Woodcutting, Mining and Herb Gathering. Each adds speed (+5% to +45%) and double-haul chance (+2% to +16%)
 to its own craft alone (`gatherToolBonus`). Tools hold glyphs too: Swift Swing (speed) and Bountiful (double haul),
 glyph slot `tool`, which help that tool's work and nothing else.
+
+## The Supporter Pack (2026-11-07)
+
+A one-time purchase (about $5) that sells no power. It opens room: 8 cultivators on an account instead of 6, and
+twice the gear sets, formation layouts, work queue and combat queue (`engine/supporter.ts`, `roomFor`); the Plum
+Blossom theme; a mark on the Heavenly Ranking and a name on the supporters list, each only if the supporter chooses.
+
+Whether an account has it lives on the server, never in a save: `supporters` (migration 012), written only by the
+payment webhook (`supabase/functions/supporter-webhook`, Stripe Managed Payments, `Stripe-Signature` checked with the
+webhook secret; the Payment Link carries the account as `client_reference_id`)
+with the service role key on the server. Players read their own row and change only `show_mark` and `list_name`;
+the views `supporter_marks` and `supporter_list` show everyone only what supporters chose. The game reads it at
+sign-in (`platform/supporter.ts`) and keeps it on the device for offline play. Until `VITE_SUPPORTER_CHECKOUT_URL`
+is set in the build, Settings says the pack is not on sale and the Payments policy keeps saying nothing is sold.
+The itch build has no accounts, so no pack: a tip on the itch page instead.
+
+Heaven measures the one who calls it (2026-11-07, XjoeCZ): a body past what its realm's gear gives
+(`STORM_REFERENCE_HP`, 3.5 × the realm's health) draws a storm whose bolts grow with its health to the power
+`STORM_GROWTH` (0.75): health ×100, bolts ×32 (`stormMeasure`, in `setup`, so the idle storm, the storm by hand and
+the walk's storm alike). A cultivator in realm gear meets exactly the realm's own storm, so the tribulation report
+does not move.

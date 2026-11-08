@@ -1,3 +1,4 @@
+import { forgetSupporter, refreshSupporter, restoreSupporter } from './supporter';
 import { keepUniverseShared } from './friends';
 import { keepStandingFresh } from './heavenlyRanking';
 import type { User } from '@supabase/supabase-js';
@@ -12,7 +13,7 @@ import {
   firstFreeSlot,
   listCloudSaves,
   localMeta,
-  MAX_SLOTS,
+  maxSlots,
   pushCloudSave,
   type CloudSave,
   type SaveMeta,
@@ -290,6 +291,9 @@ export class SessionController {
     this.teardown('resolving');
     this.user = user;
     this.set({ status: 'resolving', mode: 'cloud', email: user.email ?? null, message: null });
+    // The Supporter Pack's room, as this device last knew it, then as the server says (platform/supporter.ts).
+    restoreSupporter(user.id);
+    void refreshSupporter(user.id).then(() => this.set({}));
     await this.loadRoster();
   }
 
@@ -341,7 +345,7 @@ export class SessionController {
     const user = this.user;
     if (!user) return 'You are not signed in.';
     const slot = firstFreeSlot(this.snap.roster);
-    if (slot === null) return `An account holds ${MAX_SLOTS} cultivators. Delete one first.`;
+    if (slot === null) return `An account holds ${maxSlots()} cultivators. Delete one first.`;
     this.set({ status: 'resolving', slot });
     const key = storageKeyFor(user.id, slot);
     this.setBase(key, { stamp: null, touched: false });
@@ -683,7 +687,10 @@ export class SessionController {
     this.pending = null;
     this.key = null;
     this.dirty = false;
-    if (status === 'signedOut') this.user = null;
+    if (status === 'signedOut') {
+      this.user = null;
+      forgetSupporter();
+    }
     this.set({
       status,
       game: null,

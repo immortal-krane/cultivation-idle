@@ -1,3 +1,4 @@
+import { fetchSupporterMarks } from '../platform/supporter';
 import { useEffect, useState } from 'react';
 import { BOARDS, RANKING_TIERS, rankingTierOf, type BoardId, type RankingTierId } from '../data/heavenlyRanking';
 import { RACE_BY_ID } from '../data/races';
@@ -31,6 +32,11 @@ export function HeavenlyRanking() {
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
+  // Who on this board carries the Supporter Pack's mark (platform/supporter.ts), asked once each.
+  const [marked, setMarked] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    if (rows?.length) void fetchSupporterMarks(rows.map((e) => e.user_id)).then(setMarked);
+  }, [rows]);
 
   const load = async (refresh = false) => {
     setError(null);
@@ -177,6 +183,11 @@ export function HeavenlyRanking() {
                     <strong>
                       {i + 1}. {RACE_BY_ID[e.race]?.icon ?? ''} {e.name}
                     </strong>
+                    {marked.has(e.user_id) && (
+                      <span className="gold text-xs" title="Supporter">
+                        {' '}✦<span className="sr-only"> Supporter</span>
+                      </span>
+                    )}
                     {e.title && <span className="muted text-sm"> · {e.title}</span>}
                   </span>
                   <span className="gold text-sm">{valueOf(e)}</span>

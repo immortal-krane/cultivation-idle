@@ -4,6 +4,8 @@
 interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL?: string;
   readonly VITE_SUPABASE_ANON_KEY?: string;
+  /** The Supporter Pack's checkout page (platform/supporter.ts). Unset, the pack shows no buy button. */
+  readonly VITE_SUPPORTER_CHECKOUT_URL?: string;
 }
 
 interface ImportMeta {

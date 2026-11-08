@@ -1,3 +1,4 @@
+import { roomFor } from '../supporter';
 import { spendStones } from '../state';
 import { FORMATION_SLOT_LEVELS, FORMATIONS, type FormationDef } from '../../data/formations';
 import { gradeMult, gradeNameOf, ITEMS } from '../../data/items';
@@ -87,7 +88,7 @@ export const FORMATION_PRESETS_MAX = 6;
 /** Keep the discs laid out now under a name, in a new place or over one already kept. */
 export function saveFormationPreset(state: GameState, index: number, name: string): boolean {
   const presets = state.formations.presets;
-  if (index < 0 || index > presets.length || index >= FORMATION_PRESETS_MAX) return false;
+  if (index < 0 || index > presets.length || index >= roomFor(FORMATION_PRESETS_MAX)) return false;
   presets[index] = { name: name.trim().slice(0, 24) || `Layout ${index + 1}`, slots: [...state.formations.slots] };
   return true;
 }

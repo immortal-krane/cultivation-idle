@@ -10,6 +10,7 @@ export const THEMES = [
   { id: 'cinnabar', name: 'Cinnabar Hall', description: 'Warm red-brown lacquer and gold, like a sect hall at lamp-light.' },
   { id: 'contrast', name: 'High Contrast', description: 'The darkest ground, the brightest text and the strongest edges, for reading with ease.' },
   { id: 'mist', name: 'Jade Mist', description: 'A softer grey-green ground and gentler gold. Less stark, still dark.' },
+  { id: 'plum', name: 'Plum Blossom', description: 'Deep plum lacquer with blossom-pink light. A thank-you for supporters.', supporter: true },
 ] as const;
 export type ThemeId = (typeof THEMES)[number]['id'];
 

@@ -1,3 +1,4 @@
+import { SUPPORTER_CHECKOUT } from '../../platform/supporter';
 import { useState } from 'react';
 import {
   DATA_WE_STORE,
@@ -240,6 +241,7 @@ function Terms() {
 }
 
 function Payments() {
+  if (SUPPORTER_CHECKOUT) return <SupporterPayments />;
   return (
     <section className="panel col">
       <h3>Payments and refunds</h3>
@@ -250,6 +252,27 @@ function Payments() {
       <p className="muted">
         If paid features are ever added, a refund policy will appear here before anything is sold, including how to cancel and
         how long a refund takes.
+      </p>
+    </section>
+  );
+}
+
+/** The policy once the Supporter Pack is on sale (platform/supporter.ts, SUPPORTER_CHECKOUT). */
+function SupporterPayments() {
+  return (
+    <section className="panel col">
+      <h3>Payments and refunds</h3>
+      <p className="muted">
+        The one thing for sale is the Supporter Pack: a single payment, not a subscription. It sells no power and no currency. Spirit
+        stones are earned in game, have no money value, cannot be bought and cannot be cashed out.
+      </p>
+      <p className="muted">
+        Stripe sells it as the merchant of record. They take the payment, add any sales tax or VAT where you live, and send the
+        receipt. The game never sees your card or billing details.
+      </p>
+      <p className="muted">
+        Refunds: ask within 14 days of buying by writing to <Contact /> with the email on your receipt, and you get the whole payment
+        back. A refund closes the pack again; nothing in your saves is lost.
       </p>
     </section>
   );

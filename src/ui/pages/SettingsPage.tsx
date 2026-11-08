@@ -1,3 +1,5 @@
+import { SupporterSection } from '../SupporterSection';
+import { isSupporter } from '../../engine/supporter';
 import { DISCORD_INVITE } from '../../data/links';
 import { useEffect, useState } from 'react';
 import { playSfx } from '../../audio/engine';
@@ -140,9 +142,11 @@ function LookSection() {
             className="theme-swatch"
             data-theme-preview={t.id}
             title={t.description}
+            disabled={'supporter' in t && t.supporter && !isSupporter() && theme !== t.id}
             onClick={() => updateSettings({ theme: t.id })}
           >
             <strong className="text-sm">{t.name}</strong>
+            {'supporter' in t && t.supporter && <span className="faint text-xs">Supporter Pack</span>}
             <span className="swatch-panel">A page of the game</span>
             <span className="swatch-accent" aria-hidden="true" />
           </button>
@@ -440,6 +444,7 @@ export function SettingsPage() {
       <div className="two-col">
         <div className="col stack-4">
           <AccountSection />
+          <SupporterSection />
           <UpdatesSection />
           <LookSection />
           <AudioSection />

@@ -1,3 +1,4 @@
+import { roomFor } from '../../engine/supporter';
 import { useState } from 'react';
 import { FORMATION_PRESETS_MAX, presetMissing } from '../../engine/systems/formations';
 import { FIRE_MODES, FIRE_SKILLS, gradesForSkill, PACE_NAMES, QUALITY_SKILLS, QUALITY_THRESHOLDS, type FireMode } from '../../data/crafting';
@@ -388,7 +389,7 @@ function FormationPresets() {
           </div>
         );
       })}
-      {presets.length < FORMATION_PRESETS_MAX && (
+      {presets.length < roomFor(FORMATION_PRESETS_MAX) && (
         <div className="row wrap" style={{ gap: 6 }}>
           <label className="row text-sm" style={{ gap: 6 }}>
             <span className="muted">Name</span>

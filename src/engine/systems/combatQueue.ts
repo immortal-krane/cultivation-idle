@@ -1,3 +1,4 @@
+import { roomFor } from '../supporter';
 import { MONSTERS, REGIONS } from '../../data/combat';
 import type { GameContext, GameState } from '../state';
 import { belowBlocker } from './worldBelow';
@@ -13,7 +14,7 @@ export const COMBAT_JOB_MAX = 100_000;
 export function queueFight(state: GameState, regionId: string, monsterId: string, qty: number): boolean {
   const n = Math.min(COMBAT_JOB_MAX, Math.floor(qty));
   const region = REGIONS.find((r) => r.id === regionId);
-  if (!region?.monsters.includes(monsterId) || !MONSTERS[monsterId] || !(n >= 1) || state.combatQueue.length >= COMBAT_QUEUE_MAX) return false;
+  if (!region?.monsters.includes(monsterId) || !MONSTERS[monsterId] || !(n >= 1) || state.combatQueue.length >= roomFor(COMBAT_QUEUE_MAX)) return false;
   state.combatQueue.push({ regionId, monsterId, qty: n, done: 0 });
   return true;
 }

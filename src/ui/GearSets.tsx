@@ -1,3 +1,4 @@
+import { roomFor } from '../engine/supporter';
 import { useState } from 'react';
 import { ITEMS } from '../data/items';
 import { TECHNIQUES } from '../data/combat';
@@ -29,7 +30,7 @@ export function GearSets() {
       <h3>Sets</h3>
       <span className="faint text-xs">
         Keep what you have on as a set and change into it with one press: one for fighting, one for cultivating. Choose what each set
-        changes, so one can be only your gear and another only your title. Up to {GEAR_SETS_MAX}.
+        changes, so one can be only your gear and another only your title. Up to {roomFor(GEAR_SETS_MAX)}.
       </span>
       {sets.map((set, i) => {
         const on = set.parts ?? ALL_PARTS;
@@ -67,7 +68,7 @@ export function GearSets() {
           </div>
         );
       })}
-      {sets.length < GEAR_SETS_MAX && (
+      {sets.length < roomFor(GEAR_SETS_MAX) && (
         <div className="col" style={{ gap: 6 }}>
           <PartsPicker parts={parts} onChange={(part, value) => setParts({ ...parts, [part]: value })} label="What a new set changes" />
           <div className="row wrap">

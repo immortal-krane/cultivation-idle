@@ -28,6 +28,15 @@ export const BODY_PATH_ABSORB = 0.15;
 export const BOLT_REGEN_PCT = 3;
 export const BOLT_GROWTH = 0.22;
 export const MAX_RESIST = 0.75;
+/**
+ * Heaven measures the one who calls it (XjoeCZ: a strong cultivator's storm barely scratched them). A
+ * body past what its realm's own gear gives (STORM_REFERENCE_HP × the realm's health) draws a storm
+ * that grows with it, more slowly than it: health ×100 makes the bolts ×32 (STORM_GROWTH). A stronger
+ * body still helps, but nobody stands in heaven's lightning on health alone; resistance, talismans,
+ * healing and company are what get you through.
+ */
+export const STORM_REFERENCE_HP = 3.5;
+export const STORM_GROWTH = 0.75;
 export const REFINEMENT_HP_PCT = 0.5;
 /** Between bolts there is only time to swallow a few pills (M7 balance pass: unlimited heals trivialised tribulations). */
 export const TRIBULATION_MAX_HEALS = 3;
@@ -116,6 +125,12 @@ interface Setup {
   defy: boolean;
 }
 
+/** How much stronger heaven makes this storm for a body of this much health, at the realm it is leaving. */
+export function stormMeasure(maxHp: number, fromRealm: number): number {
+  const reference = STORM_REFERENCE_HP * REALMS[fromRealm].stats.hp;
+  return maxHp > reference ? Math.pow(maxHp / reference, STORM_GROWTH) : 1;
+}
+
 function setup(g: GameContext, targetRealm: number): Setup {
   const s = g.state;
   const mods = g.mods();
@@ -139,7 +154,7 @@ function setup(g: GameContext, targetRealm: number): Setup {
     heals: healId ? Math.min(TRIBULATION_MAX_HEALS, itemCount(s, healId)) : 0,
     healThresholdPct: s.autoHeal.thresholdPct,
     luck: effectiveLuck(s, mods),
-    power: trib.power * karmaTribulationMult(s.player.karma),
+    power: trib.power * stormMeasure(stats.maxHp, targetRealm - 1) * karmaTribulationMult(s.player.karma),
     bolts: Math.max(1, trib.bolts - abilityValue(s, 'heaven')),
     companionAbsorb: tribulationAbsorb(s),
     hermitCut: favourWaiting(s, 'swordHermit') ? HERMIT_CUT : 0,

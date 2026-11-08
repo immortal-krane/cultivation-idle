@@ -75,6 +75,13 @@ export const DATA_WE_STORE = [
     keptFor: 'Until you remove the friend, or delete your account.',
   },
   {
+    what: 'The Supporter Pack, only if you buy it: that your account has it, the shop’s order number and the date, and, only if you choose them, a mark on the Heavenly Ranking and a name on the supporters list.',
+    where: 'Supabase. The mark and the name you chose can be seen by every player; the rest only by you. Your card and billing details go to Stripe, never to the game.',
+    why: 'So the pack opens on every device you sign in on.',
+    basis: 'Necessary to provide what you bought (contract).',
+    keptFor: 'As long as your account exists, so the pack stays yours. Change or remove the mark and the name in Settings at any time.',
+  },
+  {
     what: 'Sound, music and motion preferences',
     where: 'Your browser only. These never leave your device.',
     why: 'To remember how you like the game to behave.',
@@ -87,6 +94,7 @@ export const DATA_WE_STORE = [
 export const SUBPROCESSORS = [
   { name: 'Supabase', role: 'Accounts, cloud saves, the Heavenly Ranking, friends and gifts, and the anonymous play statistics', link: 'https://supabase.com/privacy' },
   { name: 'Cloudflare', role: 'Serves the website files', link: 'https://www.cloudflare.com/privacypolicy/' },
+  { name: 'Stripe', role: 'Sells the Supporter Pack as the merchant of record (Managed Payments): takes the payment and handles tax and refunds', link: 'https://stripe.com/privacy' },
 ] as const;
 
 export const NO_TRACKING_NOTE =

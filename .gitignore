@@ -46,3 +46,6 @@ meshy_output/
 
 # The developer's maxed-out cultivator (npm run dev-save), imported by hand, never shipped
 dev-save/
+
+# The Supabase command line's own working files.
+supabase/.temp/

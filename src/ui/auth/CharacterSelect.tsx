@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { REALMS } from '../../data/realms';
-import { MAX_SLOTS } from '../../platform/cloudSaves';
+import { maxSlots } from '../../platform/cloudSaves';
 import { session } from '../../platform/session';
 import type { SlotSummary } from '../../platform/cloudSaves';
 import { BrandRoundel, RealmEmblem } from '../art/Art';
@@ -35,7 +35,7 @@ export function CharacterSelect() {
   const snap = useSession();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const full = snap.roster.length >= MAX_SLOTS;
+  const full = snap.roster.length >= maxSlots();
 
   const run = async (fn: () => Promise<string | null | void>) => {
     setBusy(true);
@@ -48,7 +48,7 @@ export function CharacterSelect() {
   // Every slot the account has room for, so the empty ones are visibly an invitation rather than
   // an absence. A roster of one used to look like a bug.
   const filled = new Map(snap.roster.map((c) => [c.slot, c]));
-  const slots = Array.from({ length: MAX_SLOTS }, (_, i) => filled.get(i) ?? null);
+  const slots = Array.from({ length: maxSlots() }, (_, i) => filled.get(i) ?? null);
 
   return (
     <div className="roster">
@@ -96,7 +96,7 @@ export function CharacterSelect() {
 
       <footer className="roster-foot">
         <span className="faint text-xs">
-          {snap.roster.length} of {MAX_SLOTS} slots used
+          {snap.roster.length} of {maxSlots()} slots used
         </span>
         <button className="link-button" onClick={() => void session.signOut()}>
           Sign out

@@ -1,3 +1,4 @@
+import { roomFor } from '../../engine/supporter';
 import { useState } from 'react';
 import { goalHave } from '../../engine/systems/presets';
 import { haveForCost } from '../../engine/systems/inventory';
@@ -229,12 +230,12 @@ function WorkQueue({ skill }: { skill: SkillId }) {
       <summary>
         <span className="venue-title">Work queue</span>
         <span className={`detail-2 text-xs ${running ? 'jade' : 'faint'}`}>
-          {q.length === 0 ? 'Empty' : `${q.length} of ${CRAFT_QUEUE_MAX} jobs · ${running ? 'running' : 'paused'}`}
+          {q.length === 0 ? 'Empty' : `${q.length} of ${roomFor(CRAFT_QUEUE_MAX)} jobs · ${running ? 'running' : 'paused'}`}
         </span>
       </summary>
       <div className="col stack-2">
         <span className="faint text-xs">
-          Up to {CRAFT_QUEUE_MAX} jobs from any profession, done in turn, away or not. When one is done, or runs out of what it
+          Up to {roomFor(CRAFT_QUEUE_MAX)} jobs from any profession, done in turn, away or not. When one is done, or runs out of what it
           needs, the next begins; with none left you return to meditation. Starting anything by hand pauses the queue.
         </span>
         {q.map((job, i) => {
@@ -258,7 +259,7 @@ function WorkQueue({ skill }: { skill: SkillId }) {
             {q.some((j) => j.made > 0) ? 'Resume the queue' : 'Start the queue'}
           </button>
         )}
-        {q.length < CRAFT_QUEUE_MAX && open.length > 0 && (
+        {q.length < roomFor(CRAFT_QUEUE_MAX) && open.length > 0 && (
           <div className="row wrap">
             <select aria-label="Recipe to queue" value={chosen} onChange={(e) => setPick(e.target.value)}>
               {open.map((a) => (

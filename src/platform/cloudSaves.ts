@@ -1,3 +1,4 @@
+import { isSupporter } from '../engine/supporter';
 import { upgradeRaw } from '../engine/save';
 import { SAVE_VERSION, type GameState } from '../engine/state';
 import { supabase } from './supabase';
@@ -21,6 +22,9 @@ export interface SlotSummary extends SaveMeta {
 }
 
 export const MAX_SLOTS = 6;
+/** Cultivators an account can hold now: more for a supporter (engine/supporter.ts). The table allows ten. */
+export const SUPPORTER_SLOTS = 8;
+export const maxSlots = (): number => (isSupporter() ? SUPPORTER_SLOTS : MAX_SLOTS);
 
 export interface CloudSave {
   state: GameState;
@@ -142,6 +146,6 @@ export async function listCloudSaves(userId: string): Promise<SlotSummary[]> {
 /** The lowest slot number not in use, or null when the account is full. */
 export function firstFreeSlot(taken: SlotSummary[]): number | null {
   const used = new Set(taken.map((t) => t.slot));
-  for (let i = 0; i < MAX_SLOTS; i++) if (!used.has(i)) return i;
+  for (let i = 0; i < maxSlots(); i++) if (!used.has(i)) return i;
   return null;
 }

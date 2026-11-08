@@ -1,3 +1,4 @@
+import { roomFor } from '../supporter';
 import { ITEMS } from '../../data/items';
 import { PATHS, TECHNIQUES } from '../../data/combat';
 import type { EquipSlot } from '../../data/types';
@@ -39,7 +40,7 @@ export const PART_NAMES: [keyof GearSetParts, string][] = [
  */
 export function saveGearSet(state: GameState, index: number, name: string, parts?: GearSetParts): boolean {
   const sets = state.gearSets;
-  if (index < 0 || index > sets.length || index >= GEAR_SETS_MAX) return false;
+  if (index < 0 || index > sets.length || index >= roomFor(GEAR_SETS_MAX)) return false;
   const p = state.player;
   sets[index] = {
     name: name.trim().slice(0, 24) || `Set ${index + 1}`,

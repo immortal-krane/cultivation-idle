@@ -1,3 +1,4 @@
+import { roomFor } from '../../engine/supporter';
 import { BELOW_OPENS } from '../../data/worldBelow';
 import { COMBAT_JOB_MAX, COMBAT_QUEUE_MAX, fightQueueRunning } from '../../engine/systems/combatQueue';
 import type { Blow } from '../../engine/state';
@@ -155,7 +156,7 @@ function CombatQueuePanel() {
       <div className="spread wrap">
         <h3 style={{ margin: 0 }}>Combat queue</h3>
         <span className={`text-xs ${running ? 'jade' : 'faint'}`}>
-          {q.length} of {COMBAT_QUEUE_MAX} · {running ? 'running' : 'paused'}
+          {q.length} of {roomFor(COMBAT_QUEUE_MAX)} · {running ? 'running' : 'paused'}
         </span>
       </div>
       {q.map((job, i) => (
@@ -296,7 +297,7 @@ function MonsterCard({ regionId, monsterId, perJob = 50, place }: { regionId: st
         </button>
         <button
           className="small"
-          disabled={s.combatQueue.length >= COMBAT_QUEUE_MAX}
+          disabled={s.combatQueue.length >= roomFor(COMBAT_QUEUE_MAX)}
           aria-label={`Add ${perJob} kills of ${m.name} to the combat queue`}
           title={`Add ${perJob} kills to the combat queue`}
           onClick={() => game.queueFight(regionId, monsterId, perJob)}
