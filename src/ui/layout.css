@@ -408,6 +408,8 @@
     overflow: hidden auto;
     overscroll-behavior: contain;
     scroll-padding-top: calc(210px + var(--clear-top));
+    /* The top bar folds and unfolds as you scroll: the browser must not try to compensate. */
+    overflow-anchor: none;
   }
   :root:not(.itch-frame) .topbar { position: sticky; top: 0; }
   :root:not(.itch-frame) .main { overflow: visible; }
@@ -466,6 +468,11 @@
   .topbar .vitals { order: 5; flex-basis: 100%; max-width: none; }
   .topbar .current { order: 6; flex-basis: 100%; margin-left: 0; justify-content: space-between; font-size: 13px; }
   .topbar .next-goal { order: 7; flex-basis: 100%; max-width: none; }
+  /* Folded while scrolling down (useCompactTopbar.ts): a lifespan running out stays in view. */
+  .topbar.compact > .topbar-wallet,
+  .topbar.compact > .time-widget,
+  .topbar.compact > .current,
+  .topbar.compact > .next-goal:not(.goal-lifespan) { display: none; }
   .nav-item { min-height: 42px; }
   .main { padding: 0 12px calc(90px + env(safe-area-inset-bottom)); }
   .main > .daily-fortune,

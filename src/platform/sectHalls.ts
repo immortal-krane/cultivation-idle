@@ -1,3 +1,4 @@
+import type { WarOutcome } from '../data/sectHalls';
 import { supabase } from './supabase';
 
 /**
@@ -53,6 +54,11 @@ const SAID: Record<string, string> = {
   'not a founder': 'Only the founder can do that.',
   'not a member': 'They are no longer in your sect.',
   'could not make a code': 'The server could not make a code. Try again.',
+  'no gifts left': 'You have given all you can today.',
+  'goal not met': 'The week\'s goal is not met yet.',
+  'already claimed': 'You have already claimed that.',
+  'no war this week': 'Your sect is not at war this week.',
+  'already struck': 'You have struck once today already.',
 };
 
 /** Whether the halls are not there yet: the owner has not run 013. */
@@ -90,3 +96,35 @@ export async function myHall(name: string, realm: number): Promise<MyHall | null
   return call<MyHall | null>('my_sect_hall');
 }
 export const openHalls = () => call<OpenHall[]>('open_sect_halls');
+
+export interface HallStanding {
+  xp: number;
+  gifts_today: number;
+  week_gifts: number;
+  goal_target: number;
+  goal_claimed: boolean;
+  in_war: boolean;
+  entered_next: boolean;
+  struck_today: boolean;
+  our_points: number;
+  foe_name: string | null;
+  foe_points: number;
+  war_to_claim: boolean;
+  roster: { id: string; gifts: number; strikes: number }[];
+}
+
+/** Levels, the weekly goal and the war; null when the owner has not run 015 yet, or you are in no sect. */
+export async function hallStanding(): Promise<HallStanding | null> {
+  try {
+    return await call<HallStanding | null>('sect_hall_standing');
+  } catch (e) {
+    if (e instanceof HallsClosed) return null;
+    throw e;
+  }
+}
+export const giveToHall = () => call<number>('give_to_sect_hall');
+export const claimHallGoal = () => call<boolean>('claim_sect_goal');
+export const enterHallWar = () => call<string>('enter_sect_war');
+export const strikeInHallWar = () => call<number>('strike_in_sect_war');
+/** Your share of last week's war: null when there was nothing to claim. */
+export const claimHallWar = () => call<WarOutcome | null>('claim_sect_war');

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { REALMS } from '../data/realms';
-import { isAtBottleneck, nextRealmAvailable } from '../engine/systems/cultivation';
+import { breakthroughChance, isAtBottleneck, nextRealmAvailable } from '../engine/systems/cultivation';
 import { notify } from '../platform/notify';
 import { alertWanted, getSettings, type AlertKind } from '../platform/settings';
 import { queueRunning } from '../engine/systems/skills';
@@ -17,7 +17,8 @@ import { useGame } from './useGame';
 export function useNotifyEvents(): void {
   const game = useGame();
   const s = game.state;
-  const ready = isAtBottleneck(s) && nextRealmAvailable(s);
+  // Able to try it, not just full: a realm's other demands (a Dao's level, a lord beaten) come first.
+  const ready = isAtBottleneck(s) && nextRealmAvailable(s) && breakthroughChance(game, []).requirements.every((r) => r.met);
   const emerged = !!s.seclusion.pendingReport;
   const defeats = s.stats.defeats ?? 0;
   const next = REALMS[s.player.realm + 1]?.name;

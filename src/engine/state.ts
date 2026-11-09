@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 103;
+export const SAVE_VERSION = 104;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -1345,6 +1345,8 @@ export interface GameState {
   natal: { itemId: string | null; realm: number };
   /** The natal treasures opened by realm trials (systems/trials.ts, bondsOpen). */
   natalExtra: { itemId: string | null; realm: number }[];
+  /** The level of the player-run sect hall you belong to, as last read from the server; 0 for none. */
+  hallLevel: number;
   /** Realm trials passed in this life, by realm (data/trials.ts). */
   trials: { done: number[] };
   /**
@@ -1681,6 +1683,7 @@ export function createInitialState(seed: number, now: number): GameState {
     natal: { itemId: null, realm: 0 },
     natalExtra: [{ itemId: null, realm: 0 }, { itemId: null, realm: 0 }],
     trials: { done: [] },
+    hallLevel: 0,
     curse: null,
     curseMonth: -1,
     festivals: { seen: [], kept: [], rite: {}, riddles: { day: -1, done: 0, seen: [] }, keepsakes: [] },

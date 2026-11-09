@@ -17,6 +17,8 @@ function almostReady(): string {
   save.circulation.phase = 'stabilize';
   save.circulation.stability = 99;
   save.action = { type: 'meditate' };
+  // This realm also asks for a Dao at level 7: without it the base is full but the breakthrough is not open.
+  (Object.values(save.daos)[0] as { level: number }).level = 7;
   return JSON.stringify(save);
 }
 

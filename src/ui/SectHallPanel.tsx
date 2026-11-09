@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { realmTitle } from '../data/realms';
-import { disbandHall, foundHall, HALL_MOTTO_MAX, HALL_NAME_MAX, hallCode, HallsClosed, joinHall, leaveHall, myHall, openHalls, removeMember, updateHall, type MyHall, type OpenHall } from '../platform/sectHalls';
+import { hallLevel } from '../data/sectHalls';
+import { disbandHall, foundHall, HALL_MOTTO_MAX, HALL_NAME_MAX, hallCode, HallsClosed, hallStanding, joinHall, leaveHall, myHall, openHalls, removeMember, updateHall, type HallStanding, type MyHall, type OpenHall } from '../platform/sectHalls';
+import { HallStandingView } from './HallStanding';
 import { useSession } from './auth/useSession';
 import { ConfirmButton } from './components';
 import { useGame } from './useGame';
@@ -19,6 +21,7 @@ export function SectHallPanel() {
   const realm = s.player.realm;
   const [hall, setHall] = useState<MyHall | null | undefined>(undefined);
   const [open, setOpen] = useState<OpenHall[] | null>(null);
+  const [standing, setStanding] = useState<HallStanding | null>(null);
   const [closed, setClosed] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -31,9 +34,14 @@ export function SectHallPanel() {
     myHall(name, realm)
       .then(async (mine) => {
         const list = mine ? null : await openHalls();
+        const stood = mine ? await hallStanding() : null;
         if (!live) return;
         setHall(mine);
         setOpen(list);
+        setStanding(stood);
+        // Not in a hall: no perks. In one with no levels yet on the server: leave them be.
+        if (!mine) game.setHallLevel(0);
+        else if (stood) game.setHallLevel(hallLevel(stood.xp));
         setClosed(false);
       })
       .catch((e: Error) => {
@@ -45,7 +53,7 @@ export function SectHallPanel() {
     return () => {
       live = false;
     };
-  }, [cloud, name, realm, tick]);
+  }, [cloud, game, name, realm, tick]);
 
   const act = async (what: () => Promise<unknown>, done?: string) => {
     setBusy(true);
@@ -76,7 +84,7 @@ export function SectHallPanel() {
       {hall === undefined ? (
         <span className="muted text-sm">Reading the halls…</span>
       ) : hall ? (
-        <HallView hall={hall} busy={busy} act={act} />
+        <HallView hall={hall} standing={standing} busy={busy} act={act} />
       ) : (
         <NoHall open={open} busy={busy} act={act} name={name} realm={realm} />
       )}
@@ -158,7 +166,7 @@ function NoHall({ open, busy, act, name, realm }: { open: OpenHall[] | null; bus
   );
 }
 
-function HallView({ hall, busy, act }: { hall: MyHall; busy: boolean; act: Act }) {
+function HallView({ hall, standing, busy, act }: { hall: MyHall; standing: HallStanding | null; busy: boolean; act: Act }) {
   const [code, setCode] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [hallName, setHallName] = useState(hall.name);
@@ -172,6 +180,8 @@ function HallView({ hall, busy, act }: { hall: MyHall; busy: boolean; act: Act }
         </span>
         {hall.motto && <span className="text-sm">“{hall.motto}”</span>}
       </div>
+
+      {standing && <HallStandingView standing={standing} founder={hall.mine} busy={busy} act={act} />}
 
       {hall.mine && (
         <div className="col" style={{ gap: 6 }}>
@@ -212,13 +222,21 @@ function HallView({ hall, busy, act }: { hall: MyHall; busy: boolean; act: Act }
       )}
 
       <ul className="col" style={{ gap: 4, margin: 0, padding: 0, listStyle: 'none' }}>
-        {hall.members.map((m) => (
+        {hall.members.map((m) => {
+          const week = standing?.roster.find((r) => r.id === m.id);
+          return (
           <li key={m.id} className="spread wrap" style={{ gap: 6 }}>
             <span>
               {m.name}
               {m.founder && <span className="gold text-xs"> · founder</span>}
               {m.me && <span className="jade text-xs"> · you</span>}
               <span className="muted text-xs"> · {realmTitle(m.realm)}</span>
+              {week && (
+                <span className="faint text-xs">
+                  {' '}
+                  · {week.gifts} gifts, {week.strikes} strikes this week
+                </span>
+              )}
             </span>
             {hall.mine && !m.founder && (
               <ConfirmButton className="small" question={`Send ${m.name} away from the sect?`} confirm="Send away" onConfirm={() => void act(() => removeMember(m.id), `${m.name} has left the sect.`)}>
@@ -226,7 +244,8 @@ function HallView({ hall, busy, act }: { hall: MyHall; busy: boolean; act: Act }
               </ConfirmButton>
             )}
           </li>
-        ))}
+          );
+        })}
       </ul>
 
       {hall.mine ? (

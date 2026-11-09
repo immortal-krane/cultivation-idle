@@ -49,6 +49,10 @@ const QUESTIONS: { q: string; a: () => string }[] = [
     a: () => 'From Core Formation to Dao Ancestor each realm has a trial of three tasks on the Cultivation page. Each one passed adds 2% cultivation for that life and 6 Dao Imprints when it ends. The trials of Spirit Severing and Earth Immortal each make room for another natal treasure.',
   },
   {
+    q: 'How do sect halls grow?',
+    a: () => 'Each member can give three gifts of spirit stones a day. Gifts raise the hall, up to level 10, and every level gives every member a small bonus. Meeting the weekly goal pays each member and raises the hall further. The founder can enter the sect in next week\'s war: one strike a day from each member, and the sect with more points at the end of the week wins.',
+  },
+  {
     q: 'Where did my spirit stones go?',
     a: () => `The Records tab on the Character page keeps a ledger of the last ${LEDGER_HOURS} hours: every stone in and out, by where it came from or went.`,
   },

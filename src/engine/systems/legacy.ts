@@ -289,6 +289,8 @@ export function rebirthState(old: GameState): GameState | null {
     stats: old.stats,
     // A second life must not re-earn the map. See the note in src/data/unlocks.ts.
     tutorial: old.tutorial,
+    // Your place in a hall of other players belongs to the account, not to this life.
+    hallLevel: old.hallLevel,
     log: old.log,
     divination: old.divination,
     worldBoss: old.worldBoss,

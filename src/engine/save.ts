@@ -200,6 +200,11 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  103: (raw) => {
+    // The perks of a player-run sect hall.
+    raw.hallLevel ??= 0;
+    return raw;
+  },
   102: (raw) => {
     // The Echo and the Vow chosen at birth, from the third and fifth lives.
     if (raw.legacy) {

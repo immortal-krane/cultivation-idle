@@ -1,4 +1,5 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCompactTopbar } from './ui/useCompactTopbar';
 import { MONSTERS, PATHS } from './data/combat';
 import { DAOS } from './data/daos';
 import { DUNGEON_BY_ID } from './data/dungeons';
@@ -138,6 +139,7 @@ const UniversePage = lazy(() => import('./ui/pages/UniversePage').then((m) => ({
 export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   const game = useGame();
   useNotifyEvents();
+  useCompactTopbar();
   const settings = useSettings();
   usePlayStats();
   // For the browser checks only (the dev server and the accessibility build, as the walker is in

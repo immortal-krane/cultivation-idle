@@ -65,6 +65,7 @@ import type { Gender } from '../data/pronouns';
 import { checkAchievements } from './systems/achievements';
 import { lifespanNotice } from './systems/goals';
 import { claimTrial } from './systems/trials';
+import { earnHallReward, payHallGift, setHallLevel } from './systems/sectHall';
 import { buyPerk, checkLifespan, chooseEcho, chooseVow, endLife, rebirthState, voluntaryCheck, burnLife } from './systems/legacy';
 import { beginTutorial, markAnnounced, markIntroSeen, seedTutorial } from './systems/tutorial';
 import {
@@ -1334,6 +1335,26 @@ export class Game implements GameContext {
   // Reincarnation
   buyPerk(id: string): void {
     if (buyPerk(this, id)) this.save();
+    this.commit();
+  }
+
+  /** A gift to your sect hall has been accepted by the server: now pay for it. */
+  payHallGift(): void {
+    payHallGift(this);
+    this.save();
+    this.commit();
+  }
+
+  /** The server has confirmed a reward from your sect hall. */
+  earnHallReward(stones: number): void {
+    earnHallReward(this, stones);
+    this.save();
+    this.commit();
+  }
+
+  /** The level of your sect hall, as just read from the server (0 for none). */
+  setHallLevel(level: number): void {
+    setHallLevel(this, level);
     this.commit();
   }
 
