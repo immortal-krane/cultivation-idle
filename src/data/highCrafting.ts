@@ -33,7 +33,7 @@ const ROBE_QI_SHIELD = 1.8;
 export interface HighTier {
   /** Rank the gear is for, and whose curve its numbers come from. */
   realm: number;
-  /** Forging/alchemy level the recipes ask for. */
+  /** Forging/alchemy level the recipes ask for: higher than the tier below, so more skill always means a better item (Spartan). */
   level: number;
   /** Naming for the whole tier. */
   epithet: string;
@@ -51,16 +51,16 @@ export const HIGH_TIERS: HighTier[] = [
   // The mortal ranks above Core Formation. Their gear used to be a realm-3 sword: five ranks of
   // cultivation during which nothing you held changed. These three tiers sit between the old top
   // tier and the immortal ones, so the line from Body Tempering to Dao Ancestor has no gap in it.
-  { realm: 4, level: 44, epithet: 'Soulforged', rare: 'beast_core_4', core: 'golden_essence_ore', rareQty: 3, coreQty: 4, secs: 16 },
-  { realm: 6, level: 52, epithet: 'Voidtouched', rare: 'spirit_shard', core: 'beast_core_4', rareQty: 4, coreQty: 3, secs: 19 },
-  { realm: 8, level: 58, epithet: 'Ascendant', rare: 'ascendant_marrow', core: 'beast_core_4', rareQty: 4, coreQty: 4, secs: 22 },
+  { realm: 4, level: 64, epithet: 'Soulforged', rare: 'beast_core_4', core: 'golden_essence_ore', rareQty: 3, coreQty: 4, secs: 16 },
+  { realm: 6, level: 67, epithet: 'Voidtouched', rare: 'spirit_shard', core: 'beast_core_4', rareQty: 4, coreQty: 3, secs: 19 },
+  { realm: 8, level: 70, epithet: 'Ascendant', rare: 'ascendant_marrow', core: 'beast_core_4', rareQty: 4, coreQty: 4, secs: 22 },
 
   // And above the gate, one tier every two ranks, each on the band whose materials it eats. The
   // first draft put these at 9, 12, 14 and 16, which left an Earth Immortal wearing the same robe
   // for three ranks — the very thing the mortal tiers above were added to stop.
-  { realm: 9, level: 64, epithet: 'Jade Immortal', rare: 'immortal_jade', core: 'beast_core_5', rareQty: 4, coreQty: 3, secs: 24 },
-  { realm: 11, level: 70, epithet: 'Void-Forged', rare: 'void_iron', core: 'beast_core_5', rareQty: 4, coreQty: 4, secs: 27 },
-  { realm: 13, level: 78, epithet: 'Dao-Marked', rare: 'void_iron', core: 'beast_core_6', rareQty: 5, coreQty: 3, secs: 32 },
+  { realm: 9, level: 73, epithet: 'Jade Immortal', rare: 'immortal_jade', core: 'beast_core_5', rareQty: 4, coreQty: 3, secs: 24 },
+  { realm: 11, level: 76, epithet: 'Void-Forged', rare: 'void_iron', core: 'beast_core_5', rareQty: 4, coreQty: 4, secs: 27 },
+  { realm: 13, level: 80, epithet: 'Dao-Marked', rare: 'void_iron', core: 'beast_core_6', rareQty: 5, coreQty: 3, secs: 32 },
   { realm: 15, level: 86, epithet: 'Ageless', rare: 'dao_fragment', core: 'beast_core_7', rareQty: 4, coreQty: 3, secs: 38 },
   { realm: 17, level: 94, epithet: 'Origin', rare: 'dao_fragment', core: 'beast_core_8', rareQty: 8, coreQty: 4, secs: 45 },
   // Past Dao Ancestor (data/realms.ts, BEYOND), on the Dao Seals its creatures leave.

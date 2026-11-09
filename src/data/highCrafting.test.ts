@@ -152,6 +152,14 @@ describe('the pills', () => {
 });
 
 describe('the recipes are reachable', () => {
+  it('ask for more skill as the realm rises, so a higher level is always the better weapon', () => {
+    const blades = Object.values(SKILL_ACTIONS)
+      .filter((r) => r.skill === 'forging' && /Sword$/.test(r.name) && r.realmReq !== undefined)
+      .sort((a, b) => a.realmReq! - b.realmReq!);
+    expect(blades.length).toBeGreaterThan(10);
+    for (let i = 1; i < blades.length; i++) expect(blades[i].level, blades[i].name).toBeGreaterThanOrEqual(blades[i - 1].level);
+  });
+
   it('never ask for a skill level the realm cannot hold', () => {
     // skillCap is set per realm. A recipe above the cap of its own realm requirement is a recipe
     // nobody can ever run.
