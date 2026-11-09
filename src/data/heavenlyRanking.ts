@@ -65,6 +65,16 @@ export function powerCeiling(realm: number): number {
   return Math.round(v / mag) * mag;
 }
 
+/**
+ * The most spirit stones a cultivator of this realm can show on the board, a hundred thousand times
+ * what the realm's stone wagers are built round. The database refuses more
+ * (supabase/migrations/016_ranking_wealth_cap_and_blocks.sql, 2e8 * 3.6^realm); this stays a hair
+ * under it, so rounding can never make the game send a number it would refuse.
+ */
+export function wealthCeiling(realm: number): number {
+  return Math.floor(2e8 * Math.pow(3.6, Math.max(0, realm)) * 0.999);
+}
+
 /** The ceiling as the migration writes it: three figures and a power of ten, "1.23e21". */
 export function ceilingLiteral(realm: number): string {
   const v = powerCeiling(realm);

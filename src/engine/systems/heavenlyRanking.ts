@@ -1,4 +1,4 @@
-import { powerCeiling, RANKING_NAME_MAX, rankingTierOf } from '../../data/heavenlyRanking';
+import { powerCeiling, RANKING_NAME_MAX, rankingTierOf, wealthCeiling } from '../../data/heavenlyRanking';
 import { LADDER_MAX } from '../../data/beyondPath';
 import { raceOf, type RaceId } from '../../data/races';
 import { REALMS } from '../../data/realms';
@@ -53,7 +53,7 @@ export function rankingRow(ctx: GameContext): PublishedRow {
     kills: Math.min(1_000_000_000, Math.floor(s.stats.kills ?? 0)),
     achievements: Object.keys(s.legacy.achievements).length,
     // Numeric on the server since migration 007, so the richest past Dao Ancestor are not all tied.
-    wealth: Math.floor(s.spiritStones),
+    wealth: Math.min(Math.floor(s.spiritStones), wealthCeiling(s.player.realm)),
     lives: s.legacy.lives + 1,
     eternity: Math.min(LADDER_MAX, s.beyond.ladder.rung),
     build: { ...build, mastered: build.mastered ? [...build.mastered] : undefined },

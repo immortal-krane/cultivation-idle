@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ACHIEVEMENTS } from '../data/achievements';
-import { powerCeiling } from '../data/heavenlyRanking';
+import { powerCeiling, wealthCeiling } from '../data/heavenlyRanking';
 import { RACES } from '../data/races';
 import { REALMS } from '../data/realms';
 import { gearUp } from './balance/sim';
@@ -144,5 +144,18 @@ describe('a board read without its builds', () => {
     const { build: _, ...withoutBuild } = entry(g);
     expect(challengeCultivator(g, withoutBuild, me, 0)).toBeNull();
     expect(g.state.online.duels).toEqual({});
+  });
+});
+
+describe('the ceiling on wealth', () => {
+  it('stays under what the database allows, at every realm', () => {
+    for (let realm = 0; realm < REALMS.length; realm++) expect(wealthCeiling(realm)).toBeLessThan(2e8 * Math.pow(3.6, realm));
+  });
+
+  it('holds a real rich cultivator, and brings an impossible fortune down to it', () => {
+    // Far above the richest real rows on the board at the time: 56.6e18 at realm 28, 7.3e24 at 36.
+    expect(wealthCeiling(28)).toBeGreaterThan(56.6e18 * 100);
+    expect(wealthCeiling(36)).toBeGreaterThan(7.3e24 * 100);
+    expect(wealthCeiling(8)).toBeLessThan(1e200);
   });
 });
