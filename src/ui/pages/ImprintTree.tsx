@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState, type CSSProperties, type FocusEvent } from 'react';
 import { PERK_BY_ID, perkCost, TREE, TREE_BRANCHES, TREE_BY_PERK, treePosition, treeRadius, WISDOM_DAYS_PER_PCT } from '../../data/legacy';
 import { legacyModifierSources, perkBuyCheck, perkRank, wisdomOfAge } from '../../engine/systems/legacy';
 import { Modal, ModifierList } from '../components';
 import { fmt } from '../format';
 import { useGame } from '../useGame';
-import { MAP_ZOOM_MAX, useMapZoom } from './useMapZoom';
+import { useMapZoom } from './useMapZoom';
 import './world.css';
 
 /**
@@ -17,8 +17,16 @@ import './world.css';
  * The soul in the middle sums up what you carry, and a branch can be picked out on its own.
  */
 
-/** How much wider than round the constellation is drawn on a wide board, so it fills it. */
+/**
+ * The tree is one size on every screen (the owner's ask): this many pixels tall at its furthest out,
+ * which keeps its closest nodes well apart. The board is a window onto it, so a small screen opens on
+ * the soul with the outer nodes a drag away, rather than squeezing every node together.
+ */
+const TREE_PX = 1000;
+/** How much wider than round the constellation is drawn. */
 const SPREAD = 1.35;
+/** How far in from that size the zoom goes. Only the distances grow; the nodes and words do not. */
+const ZOOM_ROOM = 2.5;
 
 type NodeState = 'mastered' | 'owned' | 'open' | 'dear' | 'locked';
 
@@ -50,21 +58,27 @@ export function ImprintTree() {
   const [hovered, setHovered] = useState<string | null>(null);
   const [branch, setBranch] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
-  const zoom = useMapZoom();
-  // The board's shape, width over height: the tree is laid out round, then drawn wider on a wide
-  // board, so its nodes keep their places relative to each other at any shape.
-  const [aspect, setAspect] = useState(1.5);
-  useEffect(() => {
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  // How far in the board must start for the tree to be its one size, and the shares of the board
+  // that size comes to each way.
+  const wide = TREE_PX * SPREAD;
+  const fit = size.h ? Math.max(1, TREE_PX / size.h, wide / size.w) : 1;
+  const kx = size.w ? wide / (size.w * fit) : 1;
+  const ky = size.h ? TREE_PX / (size.h * fit) : 1;
+  const zoom = useMapZoom({ min: fit, max: fit * ZOOM_ROOM });
+  useLayoutEffect(() => {
     const el = zoom.box.current;
     if (!el) return;
-    const measure = () => el.clientHeight && setAspect(el.clientWidth / el.clientHeight);
+    const measure = () => setSize((was) => (was.w === el.clientWidth && was.h === el.clientHeight ? was : { w: el.clientWidth, h: el.clientHeight }));
     measure();
     const seen = new ResizeObserver(measure);
     seen.observe(el);
     return () => seen.disconnect();
   }, [zoom.box]);
-  const kx = aspect > 1.2 ? SPREAD / aspect : 1 / aspect;
-  const place = (p: { x: number; y: number }) => ({ x: 0.5 + (p.x - 0.5) * kx, y: p.y });
+  const { focus } = zoom;
+  useLayoutEffect(() => focus(0.5, 0.5, fit), [focus, fit]);
+  const place = (p: { x: number; y: number }) => ({ x: 0.5 + (p.x - 0.5) * kx, y: 0.5 + (p.y - 0.5) * ky });
+  const home = zoom.z <= fit && Math.abs(zoom.ox - (0.5 - 0.5 / zoom.z)) < 0.001 && Math.abs(zoom.oy - (0.5 - 0.5 / zoom.z)) < 0.001;
   const open = (perk: string) => {
     setPicked(perk);
     setSheet(true);
@@ -107,10 +121,10 @@ export function ImprintTree() {
         <span className="map-roller" aria-hidden="true" />
         <div className="map-silk imprint-wrap">
           <div ref={zoom.box} className={`imprint-board ${zoom.z > 1 ? 'zoomed' : ''}`} role="group" aria-label="The imprint tree" {...zoom.handlers}>
-            <div className="imprint-canvas" style={{ transform: `translate(${-zoom.ox * zoom.z * 100}%, ${-zoom.oy * zoom.z * 100}%) scale(${zoom.z})` }}>
+            <div className="imprint-canvas" style={{ transform: `translate(${-zoom.ox * zoom.z * 100}%, ${-zoom.oy * zoom.z * 100}%) scale(${zoom.z})`, '--unzoom': 1 / zoom.z } as CSSProperties}>
               <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" className="imprint-lines" aria-hidden="true" focusable="false">
                 {[1, 2, 3, 4, 5].map((ring) => (
-                  <ellipse key={ring} cx={500} cy={500} rx={treeRadius(ring) * kx * 1000} ry={treeRadius(ring) * 1000} className="imprint-ring" />
+                  <ellipse key={ring} cx={500} cy={500} rx={treeRadius(ring) * kx * 1000} ry={treeRadius(ring) * ky * 1000} className="imprint-ring" />
                 ))}
                 {TREE.map((n) => {
                   const to = at(n.perk);
@@ -161,7 +175,11 @@ export function ImprintTree() {
                     onClick={() => open(n.perk)}
                     onPointerEnter={() => setHovered(n.perk)}
                     onPointerLeave={() => setHovered((h) => (h === n.perk ? null : h))}
-                    onFocus={() => setHovered(n.perk)}
+                    onFocus={(e: FocusEvent<HTMLElement>) => {
+                      setHovered(n.perk);
+                      // Reached by the keyboard: the board goes to it, for it may be outside the window.
+                      if (e.currentTarget.matches(':focus-visible')) zoom.focus(p.x, p.y, zoom.z);
+                    }}
                     onBlur={() => setHovered((h) => (h === n.perk ? null : h))}
                   >
                     <span className="imprint-icon" aria-hidden="true">
@@ -179,13 +197,13 @@ export function ImprintTree() {
             </div>
           </div>
           <div className="wm-zoom imprint-zoom" role="group" aria-label="Zoom the tree">
-            <button type="button" className="small" onClick={zoom.zoomIn} disabled={zoom.z >= MAP_ZOOM_MAX} aria-label="Zoom in">
+            <button type="button" className="small" onClick={zoom.zoomIn} disabled={zoom.z >= fit * ZOOM_ROOM} aria-label="Zoom in">
               +
             </button>
-            <button type="button" className="small" onClick={zoom.zoomOut} disabled={zoom.z <= 1} aria-label="Zoom out">
+            <button type="button" className="small" onClick={zoom.zoomOut} disabled={zoom.z <= fit} aria-label="Zoom out">
               −
             </button>
-            <button type="button" className="small" onClick={zoom.reset} disabled={zoom.z <= 1} aria-label="Back to the soul">
+            <button type="button" className="small" onClick={() => zoom.focus(0.5, 0.5, fit)} disabled={home} aria-label="Back to the soul">
               ⤢
             </button>
           </div>

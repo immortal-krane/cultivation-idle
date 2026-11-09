@@ -1942,8 +1942,6 @@ details > summary { transition: color 0.15s; }
 .imprint-wrap { position: relative; }
 .imprint-board {
   position: relative;
-  /* Sized by its own shape, so nodes are measured against its shorter side (cqmin). */
-  container-type: size;
   aspect-ratio: 3 / 2;
   width: 100%;
   overflow: hidden;
@@ -1951,9 +1949,7 @@ details > summary { transition: color 0.15s; }
   border-radius: var(--radius);
   border: 1px solid var(--border);
   touch-action: pan-y;
-  background:
-    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--gold-line) 20%, var(--bg-2)) 0%, var(--bg-2) 18%, var(--bg) 62%),
-    var(--bg);
+  background: var(--bg);
 }
 /* The ink grain over the ground, as on the sidebar and the top bar. */
 .imprint-board::before {
@@ -1970,30 +1966,40 @@ details > summary { transition: color 0.15s; }
 @media (max-width: 700px) {
   .imprint-board { aspect-ratio: 1; }
 }
-.imprint-canvas { position: absolute; inset: 0; transform-origin: 0 0; transition: transform 0.12s var(--ease-out); }
+/* The glow round the soul is on the canvas, so it goes where the soul goes when the tree is dragged. */
+.imprint-canvas {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--gold-line) 20%, transparent) 0%, transparent 18%);
+}
 .imprint-zoom { right: 8px; bottom: 8px; }
 .imprint-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* The board's drawing is stretched to its shape; its lines keep their weight (non-scaling). */
-.imprint-ring { fill: none; stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 5; vector-effect: non-scaling-stroke; }
-.imprint-link { fill: none; stroke: var(--border); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+/* The board's drawing is stretched to its shape; its lines keep their weight (non-scaling). That does
+   not see the zoom, which is on the canvas around the drawing, so the weights undo it as the nodes do. */
+.imprint-ring { fill: none; stroke: var(--border); stroke-width: calc(1px * var(--unzoom)); stroke-dasharray: calc(2px * var(--unzoom)) calc(5px * var(--unzoom)); vector-effect: non-scaling-stroke; }
+.imprint-link { fill: none; stroke: var(--border); stroke-width: calc(1.6px * var(--unzoom)); vector-effect: non-scaling-stroke; }
 .imprint-link.lit {
   stroke: var(--gold-line);
-  stroke-width: 2.4;
+  stroke-width: calc(2.4px * var(--unzoom));
   /* Qi flowing outward along what you have engraved. */
-  stroke-dasharray: 10 7;
+  stroke-dasharray: calc(10px * var(--unzoom)) calc(7px * var(--unzoom));
   animation: imprint-flow 2.4s linear infinite;
 }
-.imprint-link.path { stroke: var(--jade); stroke-width: 2.8; }
+.imprint-link.path { stroke: var(--jade); stroke-width: calc(2.8px * var(--unzoom)); }
 .imprint-link.faded { stroke: var(--panel-2); }
-@keyframes imprint-flow { to { stroke-dashoffset: -34; } }
+@keyframes imprint-flow { to { stroke-dashoffset: calc(-34px * var(--unzoom)); } }
 
 .imprint-soul {
   position: absolute;
   left: 50%;
   top: 50%;
   translate: -50% -50%;
-  width: 13cqmin;
-  height: 13cqmin;
+  /* Undoes the zoom (ImprintTree.tsx sets it), as on every node and word here: zooming in moves them
+     apart and leaves them the size they were. */
+  scale: var(--unzoom);
+  width: 72px;
+  height: 72px;
   min-width: 0;
   padding: 0;
   border-radius: 50%;
@@ -2004,12 +2010,13 @@ details > summary { transition: color 0.15s; }
   background: radial-gradient(circle, var(--panel-2), var(--bg-2));
   box-shadow: 0 0 0 5px var(--bg-2), 0 0 0 6px color-mix(in srgb, var(--gold-line) 55%, transparent), 0 0 28px color-mix(in srgb, var(--gold-line) 55%, transparent);
 }
-.imprint-soul .han { font-size: 6.5cqmin; color: var(--gold); line-height: 1; }
+.imprint-soul .han { font-size: 36px; color: var(--gold); line-height: 1; }
 .imprint-soul.picked { outline: 3px solid var(--jade); outline-offset: 7px; }
 .imprint-branch {
   position: absolute;
   translate: -50% -50%;
-  font-size: clamp(11px, 2.4cqmin, 16px);
+  scale: var(--unzoom);
+  font-size: 13px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-dim);
@@ -2017,16 +2024,12 @@ details > summary { transition: color 0.15s; }
   pointer-events: none;
 }
 .imprint-branch.faded { color: var(--text-faint); }
-/* On a phone the names would run off the board's edge; the buttons above it name the branches. */
-@container (max-width: 420px) {
-  .imprint-branch { display: none; }
-  .imprint-rank { font-size: 10px; bottom: -8px; padding: 0 3px; }
-}
 
 .imprint-node {
-  --size: clamp(20px, 6cqmin, 52px);
+  --size: 40px;
   position: absolute;
   translate: -50% -50%;
+  scale: var(--unzoom);
   width: var(--size);
   height: var(--size);
   min-width: 0;
@@ -2052,10 +2055,10 @@ details > summary { transition: color 0.15s; }
 /* Birth perks are square-cornered, so the two kinds read apart at a glance. */
 .imprint-node.birth { border-radius: 28%; }
 /* A confluence, between two branches: a little larger, in a double ring. */
-.imprint-node.confluence { --size: clamp(23px, 7cqmin, 60px); border-style: double; border-width: 4px; }
+.imprint-node.confluence { --size: 48px; border-style: double; border-width: 4px; }
 /* A keystone ends its branch: the largest node, ringed twice like a seal. */
 .imprint-node.keystone {
-  --size: clamp(28px, 9cqmin, 78px);
+  --size: 60px;
   border-width: 3px;
   outline: 2px solid color-mix(in srgb, var(--gold-line) 55%, transparent);
   outline-offset: 3px;
@@ -2083,7 +2086,11 @@ details > summary { transition: color 0.15s; }
 .imprint-hover {
   position: absolute;
   z-index: 3;
-  translate: -50% calc(-100% - 30px);
+  /* Sits on the node's point from its foot, so undoing the zoom leaves it there; then up off the node. */
+  translate: -50% -100%;
+  scale: var(--unzoom);
+  transform-origin: 50% 100%;
+  transform: translateY(-30px);
   display: grid;
   gap: 1px;
   padding: 4px 8px;
@@ -2110,8 +2117,7 @@ details > summary { transition: color 0.15s; }
 .key-dot.owned { border-color: var(--jade); background: color-mix(in srgb, var(--jade) 30%, transparent); }
 .key-dot.mastered { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 35%, transparent); }
 @media (prefers-reduced-motion: reduce) {
-  .imprint-node,
-  .imprint-canvas { transition: none; }
+  .imprint-node { transition: none; }
   .imprint-link.lit { animation: none; }
 }
 :root[data-motion='reduced'] .imprint-link.lit { animation: none; }

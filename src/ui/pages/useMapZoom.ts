@@ -17,15 +17,17 @@ export const MAP_DETAIL_PX = 1200;
 const MAP_DETAIL_ZOOM = 1.7;
 const DRAG_PX = 6;
 
-export function useMapZoom() {
-  const [view, setView] = useState({ z: 1, ox: 0, oy: 0 });
+export function useMapZoom(limits: { min: number; max: number } = { min: 1, max: MAP_ZOOM_MAX }) {
+  const range = useRef(limits);
+  range.current = limits;
+  const [view, setView] = useState({ z: limits.min, ox: 0, oy: 0 });
   const [width, setWidth] = useState(0);
   const box = useRef<HTMLDivElement | null>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef<{ dist: number; moved: boolean; last: { x: number; y: number } | null }>({ dist: 0, moved: false, last: null });
 
   const clamp = (z: number, ox: number, oy: number) => {
-    const zz = Math.max(1, Math.min(MAP_ZOOM_MAX, z));
+    const zz = Math.max(range.current.min, Math.min(range.current.max, z));
     const span = 1 / zz;
     return { z: zz, ox: Math.max(0, Math.min(1 - span, ox)), oy: Math.max(0, Math.min(1 - span, oy)) };
   };
@@ -33,7 +35,7 @@ export function useMapZoom() {
   /** Zoom by a factor about a point given as a share of the box (0 to 1 across). */
   const zoomAt = useCallback((factor: number, fx = 0.5, fy = 0.5) => {
     setView((v) => {
-      const z = Math.max(1, Math.min(MAP_ZOOM_MAX, v.z * factor));
+      const z = Math.max(range.current.min, Math.min(range.current.max, v.z * factor));
       // The map point under (fx, fy) stays under it.
       const mx = v.ox + fx / v.z;
       const my = v.oy + fy / v.z;
@@ -55,7 +57,7 @@ export function useMapZoom() {
     const el = box.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
-      if (e.deltaY > 0 && zRef.current <= 1) return;
+      if (e.deltaY > 0 && zRef.current <= range.current.min) return;
       e.preventDefault();
       const r = el.getBoundingClientRect();
       zoomAt(e.deltaY < 0 ? 1.2 : 1 / 1.2, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
