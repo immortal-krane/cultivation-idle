@@ -63,7 +63,9 @@ import { inscribeGlyph } from './systems/enchanting';
 import type { RoomId } from '../data/abode';
 import type { Gender } from '../data/pronouns';
 import { checkAchievements } from './systems/achievements';
-import { buyPerk, checkLifespan, endLife, rebirthState, voluntaryCheck, burnLife } from './systems/legacy';
+import { lifespanNotice } from './systems/goals';
+import { claimTrial } from './systems/trials';
+import { buyPerk, checkLifespan, chooseEcho, chooseVow, endLife, rebirthState, voluntaryCheck, burnLife } from './systems/legacy';
 import { beginTutorial, markAnnounced, markIntroSeen, seedTutorial } from './systems/tutorial';
 import {
   dissolveBond as dissolveCompanionBond,
@@ -485,8 +487,9 @@ export class Game implements GameContext {
       const diff = v.xp - before.paths[k];
       if (diff > 0) pathXp[k as PathId] = diff;
     }
+    const dying = lifespanNotice(this);
     this.offlineSummary = {
-      story: awayStory({
+      story: [...(dying ? [`${dying}.`] : []), ...awayStory({
         seconds,
         simulatedSeconds: simulated,
         cycles: stat('cycles') - before.cycles,
@@ -498,7 +501,7 @@ export class Game implements GameContext {
         to: { realm: s.player.realm, stage: s.player.stage },
         action: before.action,
         moments: awayMoments(s.log.filter((e) => e.id > before.logId)),
-      }),
+      })],
       seconds,
       simulatedSeconds: simulated,
       cultivation: stat('qiCultivated') - before.cultivation,
@@ -1331,6 +1334,24 @@ export class Game implements GameContext {
   // Reincarnation
   buyPerk(id: string): void {
     if (buyPerk(this, id)) this.save();
+    this.commit();
+  }
+
+  /** Complete a realm trial whose three tasks are met (systems/trials.ts). */
+  claimTrial(realm: number): void {
+    if (claimTrial(this, realm)) this.save();
+    this.commit();
+  }
+
+  /** On the end-of-life screen: the Echo for the coming life, from the third (null for none). */
+  chooseEcho(id: string | null): void {
+    if (chooseEcho(this, id)) this.save();
+    this.commit();
+  }
+
+  /** On the end-of-life screen: the Vow for the coming life, from the fifth (null for none). */
+  chooseVow(id: string | null): void {
+    if (chooseVow(this, id)) this.save();
     this.commit();
   }
 
@@ -2475,8 +2496,8 @@ export class Game implements GameContext {
   }
 
   /** Temper your natal treasure one realm nearer your own. */
-  temperNatal(): boolean {
-    const ok = temperNatal(this);
+  temperNatal(bond = 0): boolean {
+    const ok = temperNatal(this, bond);
     if (ok) this.commit();
     return ok;
   }

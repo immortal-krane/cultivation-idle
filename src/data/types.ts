@@ -76,7 +76,7 @@ export interface Modifier {
  * Bonuses that multiply the rest instead of joining them (engine/modifiers.ts, LAYERED): the perks
  * of past lives, and the Gu's killer moves. Everything else adds into one pile.
  */
-export type BonusLayer = 'pastLives' | 'killerMoves';
+export type BonusLayer = 'pastLives' | 'killerMoves' | 'vow' | 'wheel' | 'trials';
 
 export interface RealmStats {
   hp: number;

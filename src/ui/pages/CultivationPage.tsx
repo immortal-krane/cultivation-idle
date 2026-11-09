@@ -1,4 +1,5 @@
 import { effectiveLuck } from '../../engine/systems/luck';
+import { RealmTrialPanel } from './RealmTrial';
 import { HandStorm } from '../HandStorm';
 import { Fragment, useEffect, useState } from 'react';
 import { Term } from '../Term';
@@ -103,6 +104,7 @@ export function CultivationPage({ onStorm }: { onStorm?: () => void }) {
         <BasePanel />
         <EffectsPanel />
         <PillsPanel />
+        <RealmTrialPanel />
         {isLastStage(s) && s.circulation.phase === 'stabilize' ? <BreakthroughPanel onStorm={onStorm} /> : <NextBreakthrough />}
         {s.storm?.byHand && <HandStorm />}
         <ImmortalPowers />

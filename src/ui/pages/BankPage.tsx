@@ -12,7 +12,7 @@ import { isJunk, isLocked, junkForSale, pedlarPays } from '../../engine/systems/
 import { inSeclusion } from '../../engine/systems/seclusion';
 import { canRefine, refineChance } from '../../engine/systems/refinement';
 import { slotGlyphs } from '../../engine/systems/enchanting';
-import { bindBlocker, fullyTempered, gearModifiers, isNatal, temperBlocker, temperCost } from '../../engine/systems/natal';
+import { bindBlocker, bondIndex, bonds, bondToFill, fullyTempered, gearModifiers, isNatal, temperBlocker, temperCost } from '../../engine/systems/natal';
 import { ConfirmButton, ModifierList, PageHeader } from '../components';
 import { fmt, pct } from '../format';
 import { useGame } from '../useGame';
@@ -100,7 +100,8 @@ function NatalControl({ itemId }: { itemId: string }) {
   if (!isNatal(s, itemId)) {
     const blocked = bindBlocker(s, itemId);
     if (blocked) return null;
-    const other = s.natal.itemId ? ITEMS[s.natal.itemId]?.name : null;
+    const replaced = bonds(s)[bondToFill(s)].itemId;
+    const other = replaced ? ITEMS[replaced]?.name : null;
     return (
       <ConfirmButton
         className="small"
@@ -112,16 +113,17 @@ function NatalControl({ itemId }: { itemId: string }) {
       </ConfirmButton>
     );
   }
-  const blocked = temperBlocker(s);
-  const cost = temperCost(s);
+  const bond = bondIndex(s, itemId);
+  const blocked = temperBlocker(s, bond);
+  const cost = temperCost(s, bond);
   return (
     <div className="col" style={{ gap: 4 }}>
-      <span className="gold text-xs">Natal treasure, tempered to {realmTitle(s.natal.realm)}</span>
-      {fullyTempered(s) ? (
+      <span className="gold text-xs">Natal treasure, tempered to {realmTitle(bonds(s)[bond].realm)}</span>
+      {fullyTempered(s, bond) ? (
         <span className="faint text-xs">Tempered as far as any treasure can be.</span>
       ) : (
         <>
-          <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.temperNatal()}>
+          <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.temperNatal(bond)}>
             Temper to {realmTitle(cost.realm)} (💠 {fmt(cost.stones)}, {cost.refiningStones} Refining Stones)
           </button>
           {blocked && <span className="faint text-xs">{blocked}</span>}

@@ -77,9 +77,9 @@ export function AbodePage() {
                   <span className="nowrap">Rooms Lv {l.roomCap}</span>
                   <span className="nowrap">{realmTitle(l.realmReq)}</span>
                 </div>
-                <button className="small primary" disabled={!check.ok} onClick={() => game.relocateAbode(l.id)} title={check.reason}>
+                <ConfirmButton className="small primary" disabled={!check.ok} title={check.reason} question={`Move your cave abode to ${l.name} for ${fmt(l.cost)} spirit stones?`} confirm="Move here" onConfirm={() => game.relocateAbode(l.id)}>
                   Move here (💠 {fmt(l.cost)})
-                </button>
+                </ConfirmButton>
                 {!check.ok && <span className="danger-text text-xs">{check.reason}</span>}
               </div>
             );

@@ -178,31 +178,34 @@ export const UNLOCKS: Unlock[] = [
     'Start on Spirit Grass and leave it running while you read something else.',
   ),
 
-  // ── Qi Refining ──────────────────────────────────────
-  {
-    key: 'meridians',
-    name: 'Meridians',
-    when: realm(1),
-    requirement: `Reach ${realmTitle(1)}`,
-    blurb: 'The channels qi moves through, and the acupoints along them. Opening one is permanent.',
-    first: 'Open your first acupoint. They get costlier, so early ones are the best value you will ever get.',
-  },
+  // ── Body Tempering: one at a time, so the first half hour has something new in it (they all came
+  // at the 24th minute, after nothing at all; players of other idle games leave in that stretch).
   {
     key: 'techniques',
     needs: ['combat'],
     name: 'Techniques',
-    when: realm(1),
-    requirement: `Reach ${realmTitle(1)}`,
+    when: realmStage(0, 3),
+    requirement: stageText(0, 3),
     blurb: 'What you actually do in a fight. Four go into your loadout at a time.',
     first: 'Put a technique in each of your four slots before your next fight.',
   },
   profession(
     'mining',
-    realm(1),
-    `Reach ${realmTitle(1)}`,
+    realmStage(0, 5),
+    stageText(0, 5),
     'Ore and spirit stone shards, straight out of the rock.',
     'Mine Spirit Copper. Forging will want all of it later.',
   ),
+  {
+    key: 'meridians',
+    name: 'Meridians',
+    when: realmStage(0, 7),
+    requirement: stageText(0, 7),
+    blurb: 'The channels qi moves through, and the acupoints along them. Opening one is permanent.',
+    first: 'Open your first acupoint. They get costlier, so early ones are the best value you will ever get.',
+  },
+
+  // ── Qi Refining ──────────────────────────────────────
   {
     key: 'world',
     name: 'The World',

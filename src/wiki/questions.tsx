@@ -41,6 +41,14 @@ const QUESTIONS: { q: string; a: () => string }[] = [
     a: () => 'No. Your Dao levels and your ability slots are kept. What you understood wakes as your realm rises, each level one realm later than it could first be learned.',
   },
   {
+    q: 'Does each new life get faster?',
+    a: () => 'Yes. A life that reaches Core Formation, and comes within one realm of your furthest, turns the wheel: 4% more cultivation and skill XP in every later life, up to 40%. From your third life you choose an Echo at each birth, and from your fifth you can swear a Vow, a hardship for one life that pays more imprints if that life reaches your furthest realm.',
+  },
+  {
+    q: 'What are realm trials?',
+    a: () => 'From Core Formation to Dao Ancestor each realm has a trial of three tasks on the Cultivation page. Each one passed adds 2% cultivation for that life and 6 Dao Imprints when it ends. The trials of Spirit Severing and Earth Immortal each make room for another natal treasure.',
+  },
+  {
     q: 'Where did my spirit stones go?',
     a: () => `The Records tab on the Character page keeps a ledger of the last ${LEDGER_HOURS} hours: every stone in and out, by where it came from or went.`,
   },

@@ -200,6 +200,17 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  102: (raw) => {
+    // The Echo and the Vow chosen at birth, from the third and fifth lives.
+    if (raw.legacy) {
+      raw.legacy.echo ??= null;
+      raw.legacy.vow ??= null;
+    }
+    // Realm trials, and the natal treasures they open.
+    raw.trials ??= { done: [] };
+    raw.natalExtra ??= [{ itemId: null, realm: 0 }, { itemId: null, realm: 0 }];
+    return raw;
+  },
   101: (raw) => {
     // Gathering tools in the tool rack, and sockets on them.
     if (raw.crafting) {

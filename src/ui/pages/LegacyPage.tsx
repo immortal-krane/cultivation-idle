@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { VOLUNTARY_REALM_REQ } from '../../data/legacy';
+import { ECHO_BY_ID, TURNING_CAP, TURNING_PCT, VOLUNTARY_REALM_REQ, VOW_BY_ID } from '../../data/legacy';
 import { ImprintTree } from './ImprintTree';
 import { realmStageName, realmTitle } from '../../data/realms';
 import {
@@ -8,11 +8,15 @@ import {
   lifeImprintBreakdown,
   lifeImprints,
   voluntaryCheck,
+  vowKept,
+  wheelTurnings,
 } from '../../engine/systems/legacy';
+import { MAX_OFFLINE_SEC } from '../../engine/game';
 import { Bar, ConfirmButton, PageHeader } from '../components';
 import { fmt, fmtBar } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
+import { RebirthLedgerPanel } from './RebirthLedger';
 
 
 export function LegacyPage() {
@@ -24,6 +28,9 @@ export function LegacyPage() {
   const death = deathAge(s, mods);
   const voluntary = voluntaryCheck(s);
   const preview = lifeImprints(s, 'voluntary');
+  const turned = wheelTurnings(s);
+  const echo = ECHO_BY_ID[s.legacy.echo ?? ''];
+  const vow = VOW_BY_ID[s.legacy.vow ?? ''];
 
   return (
     <div>
@@ -51,6 +58,28 @@ export function LegacyPage() {
             <span>Highest realm, any life</span>
             <span>{realmTitle(Math.max(p.realm, s.legacy.highestRealm))}</span>
           </div>
+          {turned > 0 && (
+            <div className="kv">
+              <span>The wheel's turnings</span>
+              <span className="jade">
+                {turned} of {TURNING_CAP}: +{turned * TURNING_PCT}% cultivation and skill XP
+              </span>
+            </div>
+          )}
+          {echo && (
+            <div className="kv">
+              <span>{echo.name}</span>
+              <span className="jade">{echo.description}</span>
+            </div>
+          )}
+          {vow && (
+            <div className="kv">
+              <span>{vow.name}</span>
+              <span className="warning-text">
+                {vow.description}. +{vow.imprintPct}% imprints {vowKept(s) ? 'when this life ends' : `only if you reach ${realmTitle(s.legacy.highestRealm)}`}
+              </span>
+            </div>
+          )}
         </section>
 
         <section className="panel col">
@@ -62,7 +91,7 @@ export function LegacyPage() {
             label={`${fmtBar(Math.floor(p.ageYears))} / ${fmtBar(Math.floor(lifespan))} years`}
           />
           <span className="faint text-sm">
-            One year passes each real day, online or not. Past your lifespan, cultivation halves; at {fmtBar(Math.floor(death))} years this life ends.
+            One year passes each real day, and time away counts for up to {MAX_OFFLINE_SEC / 3600} hours. Past your lifespan, cultivation halves; at {fmtBar(Math.floor(death))} years this life ends.
             Break through to a higher realm or brew longevity pills to live longer.
           </span>
           {p.lifespanBonus > 0 && <span className="jade text-sm">Longevity pills: +{p.lifespanBonus.toFixed(1)} years</span>}
@@ -82,11 +111,10 @@ export function LegacyPage() {
             </Fragment>
           ))}
         </div>
+        <RebirthLedgerPanel />
         <span className="faint text-sm">
-          Scatter your cultivation and be reborn. You lose your realm, items, sect standing and skills (unless perks preserve them).
-          Choosing the wheel earns full imprints; dying of old age earns 80%. Requires {realmTitle(VOLUNTARY_REALM_REQ)}.
-          The perks of past lives multiply your other bonuses instead of adding to them, and Muscle Memory brings your skills back
-          quickly to where this life leaves them. Your Daos are kept: what you understood wakes again as your realm can hold it.
+          Choosing the wheel earns full imprints; dying of old age earns 80%. Requires {realmTitle(VOLUNTARY_REALM_REQ)}. The perks of past
+          lives multiply your other bonuses instead of adding to them.
         </span>
         <ConfirmButton
           className="danger"

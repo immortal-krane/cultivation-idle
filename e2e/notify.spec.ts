@@ -64,13 +64,13 @@ test.describe('notifications', () => {
 
   test('nothing is sent while the game is on screen', async ({ page }) => {
     await load(page, { enabled: true, hidden: false });
-    await expect(page.locator('.next-goal')).toContainText('Break through', { timeout: 20_000 });
+    await expect(page.locator('.next-goal')).toContainText(/break through/i, { timeout: 20_000 });
     expect(await sent(page)).toEqual([]);
   });
 
   test('nothing is sent unless the player switched them on', async ({ page }) => {
     await load(page, { enabled: false, hidden: true });
-    await expect(page.locator('.next-goal')).toContainText('Break through', { timeout: 20_000 });
+    await expect(page.locator('.next-goal')).toContainText(/break through/i, { timeout: 20_000 });
     expect(await sent(page)).toEqual([]);
   });
 });

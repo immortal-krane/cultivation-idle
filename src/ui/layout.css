@@ -248,6 +248,8 @@
 .next-goal.goal-breakthrough { border-color: var(--gold); }
 .next-goal.goal-breakthrough .ng-text { color: var(--gold); }
 .next-goal.goal-meditate { border-color: var(--azure); }
+.next-goal.goal-lifespan { border: 2px solid var(--crimson); }
+.next-goal.goal-trial { border-color: var(--jade); }
 .ng-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
 .ng-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
 .ng-text { color: #efe3c4; font-weight: 500; }
@@ -1938,6 +1940,8 @@ details > summary { transition: color 0.15s; }
   .imprint-layout .imprint-detail { order: 2; }
 }
 .imprint-detail { gap: var(--space-2); }
+.rebirth-ledger { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
+.wheel-pick[aria-pressed='true'] { border: 2px solid var(--jade); border-image: none; background: color-mix(in srgb, var(--jade) 18%, var(--bg-2)); }
 .imprint-legend { gap: 4px; }
 .imprint-wrap { position: relative; }
 .imprint-board {

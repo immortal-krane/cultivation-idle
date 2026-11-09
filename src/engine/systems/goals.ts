@@ -2,7 +2,10 @@ import { REALMS, realmStageName, realmTitle, stageRequirement } from '../../data
 import { UNLOCKS, type PageKey, type Unlock } from '../../data/unlocks';
 import type { GameContext, GameState } from '../state';
 import { acupointCost, firstBlockedIndex, isLastStage, lapSeconds, qiPerLap, routeDef, stabilityPerLap } from './circulation';
-import { isAtBottleneck, nextRealmAvailable } from './cultivation';
+import { breakthroughChance, isAtBottleneck, nextRealmAvailable } from './cultivation';
+import { ageless } from './beyondPath';
+import { deathAge, effectiveLifespan } from './legacy';
+import { currentTrial, trialReady } from './trials';
 import { isUnlocked } from './tutorial';
 
 /**
@@ -15,7 +18,7 @@ import { isUnlocked } from './tutorial';
  * going, worked out the way the engine works it out (circulation.ts), so the estimate is honest.
  */
 
-export type GoalKind = 'breakthrough' | 'stage' | 'stabilize' | 'settle' | 'meditate' | 'peak';
+export type GoalKind = 'lifespan' | 'trial' | 'breakthrough' | 'stage' | 'stabilize' | 'settle' | 'meditate' | 'peak';
 
 export interface Goal {
   kind: GoalKind;
@@ -107,16 +110,41 @@ function nextStageName(s: GameState): string {
   return next ? realmTitle(next.index) : realmStageName(p.realm, p.stage);
 }
 
+/** How many years (real days) before a lifespan runs out the top bar starts to say so. */
+export const LIFESPAN_WARN_YEARS = 14;
+
+/**
+ * Said when this life is running out, and null otherwise. It used to be two lines in the Chronicle,
+ * easily scrolled past, and a life could end during the catch-up after a day away.
+ */
+export function lifespanNotice(g: GameContext): string | null {
+  const s = g.state;
+  if (!s.created || s.legacy.ending || ageless(s)) return null;
+  const mods = g.mods();
+  const age = s.player.ageYears;
+  const lifespan = effectiveLifespan(s, mods);
+  const years = (n: number) => `${n} year${n === 1 ? '' : 's'}`;
+  if (age >= lifespan) return `Cultivation halved: this life ends in ${years(Math.ceil(deathAge(s, mods) - age))}`;
+  if (lifespan - age <= LIFESPAN_WARN_YEARS) return `Your lifespan ends in ${years(Math.ceil(lifespan - age))}: break through or take longevity pills`;
+  return null;
+}
+
 export function nextGoal(g: GameContext): Goal {
   const s = g.state;
+  const notice = lifespanNotice(g);
+  if (notice) return { kind: 'lifespan', text: notice, etaSec: null, page: isUnlocked(s, 'legacy') ? 'legacy' : 'cultivation', then: null };
   const then = nextUnlock(s);
+  const trial = currentTrial(s);
+  if (trial && trialReady(s, trial)) return { kind: 'trial', text: `Complete the ${trial.name}`, etaSec: null, page: 'cultivation', then };
   const meditating = s.action?.type === 'meditate';
   const c = s.circulation;
   const base = { then, page: 'cultivation' as PageKey };
 
   if (isAtBottleneck(s)) {
     if (!nextRealmAvailable(s)) return { ...base, kind: 'peak', text: 'You stand at the peak of this world', etaSec: null };
-    return { ...base, kind: 'breakthrough', text: `Break through to ${realmTitle(s.player.realm + 1)}`, etaSec: null };
+    // Ready by every bar and yet refused: the goal says what is missing, not just "break through".
+    const missing = breakthroughChance(g, []).requirements.find((r) => !r.met);
+    return { ...base, kind: 'breakthrough', text: missing ? `To break through: ${missing.label}` : `Break through to ${realmTitle(s.player.realm + 1)}`, etaSec: null };
   }
 
   const eta = secondsToNextStage(g);

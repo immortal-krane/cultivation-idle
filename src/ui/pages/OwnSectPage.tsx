@@ -802,9 +802,9 @@ function Disciples() {
                   Take {d.name} as your own disciple
                 </button>
               )}
-              <button className="small danger" onClick={() => game.expelSectDisciple(d.uid)}>
+              <ConfirmButton className="small danger" question={`${newcomer ? `Send ${d.name} home` : `Expel ${d.name}`}? They will not come back.`} confirm={newcomer ? 'Send home' : 'Expel'} onConfirm={() => game.expelSectDisciple(d.uid)}>
                 {newcomer ? `Send ${d.name} home` : `Expel ${d.name}`}
-              </button>
+              </ConfirmButton>
             </div>
             {canTakeDisciples(s) && d.loyalty >= PROMOTE_LOYALTY && promoteBlocked && <span className="faint text-xs">{promoteBlocked}</span>}
           </section>

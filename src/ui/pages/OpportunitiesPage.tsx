@@ -4,7 +4,7 @@ import { OPPORTUNITIES, OPPORTUNITY_BY_ID, OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_IN
 import { realmTitle } from '../../data/realms';
 import type { OpportunityInstance } from '../../engine/state';
 import { canAfford, choiceCost, describeCheck, fillText, opportunityChancePerMin } from '../../engine/systems/opportunities';
-import { Modal, PageHeader, RealClock } from '../components';
+import { Modal, PageHeader, RealClock, ConfirmButton } from '../components';
 import { duration, pct } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
@@ -105,9 +105,11 @@ function OpportunityCard({ inst }: { inst: OpportunityInstance }) {
           <ChoiceCard key={choice.id} inst={inst} choice={choice} />
         ))}
       </div>
-      <button className="small" style={{ alignSelf: 'flex-end' }} onClick={() => game.dismissOpportunity(inst.uid)}>
-        Let it pass
-      </button>
+      <div style={{ alignSelf: 'flex-end' }}>
+        <ConfirmButton className="small" question="Let this opportunity pass? It will not come again." confirm="Let it pass" onConfirm={() => game.dismissOpportunity(inst.uid)}>
+          Let it pass
+        </ConfirmButton>
+      </div>
     </section>
   );
 }

@@ -3,6 +3,7 @@ import { OLD_AGE_IMPRINT_MULT } from '../../data/legacy';
 import { realmStageName } from '../../data/realms';
 import { RealmEmblem } from '../art/Art';
 import { PerkShop } from './LegacyPage';
+import { RebirthLedgerPanel, WheelChoices } from './RebirthLedger';
 import { fmt } from '../format';
 import { useGame } from '../useGame';
 import './creation.css';
@@ -77,9 +78,16 @@ export function RebirthScreen() {
           <PerkShop />
         </section>
 
+        <WheelChoices />
+
+        <section className="panel col">
+          <h2>What the wheel takes and gives</h2>
+          <RebirthLedgerPanel />
+        </section>
+
         <section className="panel row wrap">
           <span className="muted" style={{ flex: 1, minWidth: 200 }}>
-            Achievements, the codex and your bond to the stars remain. Anything you do not spend now can still be spent when the wanderer tests your new roots.
+            Anything you do not spend now can still be spent when the wanderer tests your new roots.
           </span>
           <button className="primary" onClick={() => game.reincarnate()}>
             Enter the wheel of reincarnation

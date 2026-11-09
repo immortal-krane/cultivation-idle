@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 102;
+export const SAVE_VERSION = 103;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -101,6 +101,10 @@ export interface LegacyState {
   ending: PastLife | null;
   /** Highest realm reached in any earlier life. */
   highestRealm: number;
+  /** The Echo chosen for this life (data/legacy.ts, ECHOES), from the third life. */
+  echo: string | null;
+  /** The Vow sworn for this life (data/legacy.ts, VOWS), from the fifth life. */
+  vow: string | null;
   /** How the story was ended, in whatever life ended it: heaven left open, or its throne taken. */
   seal: 'open' | 'throne' | null;
   /**
@@ -1339,6 +1343,10 @@ export interface GameState {
   enchantments: Record<GlyphHolder, (string | null)[]>;
   /** Your natal treasure (systems/natal.ts): the piece bound to you, and the realm it is tempered to. */
   natal: { itemId: string | null; realm: number };
+  /** The natal treasures opened by realm trials (systems/trials.ts, bondsOpen). */
+  natalExtra: { itemId: string | null; realm: number }[];
+  /** Realm trials passed in this life, by realm (data/trials.ts). */
+  trials: { done: number[] };
   /**
    * A curse from above (data/curses.ts, systems/curse.ts): which, the day it came, the step of the
    * quest to lift it (0 hunt, 1 offer cores, 2 face the caster), the kills when the hunt began, and
@@ -1671,6 +1679,8 @@ export function createInitialState(seed: number, now: number): GameState {
     refinement: { weapon: 0, robe: 0, treasure: 0 },
     enchantments: { weapon: [], robe: [], treasure: [], axe: [], pickaxe: [], sickle: [] },
     natal: { itemId: null, realm: 0 },
+    natalExtra: [{ itemId: null, realm: 0 }, { itemId: null, realm: 0 }],
+    trials: { done: [] },
     curse: null,
     curseMonth: -1,
     festivals: { seen: [], kept: [], rite: {}, riddles: { day: -1, done: 0, seen: [] }, keepsakes: [] },
@@ -1785,7 +1795,7 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     caches: { day: -1, dug: [] },
     exchange: { week: -1, bought: [] },
-    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null },
+    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0, echo: null, vow: null, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null },
     codex: { items: {}, techniques: {}, beasts: {} },
     companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [], ask: null, askDay: -1, outing: null, outingDoneDay: -1 },
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },

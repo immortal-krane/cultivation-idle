@@ -10,6 +10,7 @@ import { beastModifierSources } from './systems/beasts';
 import { divinationModifierSources } from './systems/divination';
 import { formationModifierSources } from './systems/formations';
 import { legacyModifierSources } from './systems/legacy';
+import { trialModifierSources } from './systems/trials';
 import { companionModifierSources } from './systems/companions';
 import { friendModifierSources } from './systems/friendship';
 import { puppetModifierSources } from './systems/puppets';
@@ -52,7 +53,7 @@ export interface ModifierSource {
   layer?: BonusLayer;
 }
 
-export const LAYER_NAMES: Record<BonusLayer, string> = { pastLives: 'Past lives', killerMoves: 'Killer moves' };
+export const LAYER_NAMES: Record<BonusLayer, string> = { pastLives: 'Past lives', killerMoves: 'Killer moves', vow: 'Your vow', wheel: "The wheel's turnings", trials: 'Realm trials' };
 
 /**
  * The bonuses that grow you, where a layer multiplies the pile of everything else. All of them
@@ -208,6 +209,7 @@ export function collectSources(state: GameState): ModifierSource[] {
   sources.push(...puppetModifierSources(state));
   sources.push(...divinationModifierSources(state));
   sources.push(...legacyModifierSources(state));
+  sources.push(...trialModifierSources(state));
   sources.push(...companionModifierSources(state));
   sources.push(...friendModifierSources(state));
 

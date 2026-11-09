@@ -1,4 +1,5 @@
 import { IMPRINTS_PER_SOUL_RANK } from '../../data/soul';
+import { TRIAL_IMPRINTS } from '../../data/trials';
 import { abilityFromBirth, atUnity } from './daoAbilities';
 import { MAX_DAO_LEVEL } from '../../data/daos';
 import { ageless } from './beyondPath';
@@ -16,6 +17,13 @@ import {
   WISDOM_CAP,
   WISDOM_CAP_AGELESS,
   WISDOM_DAYS_PER_PCT,
+  ECHO_BY_ID,
+  ECHO_FROM_LIFE,
+  TURNING_CAP,
+  TURNING_MIN_REALM,
+  TURNING_PCT,
+  VOW_BY_ID,
+  VOW_FROM_LIFE,
 } from '../../data/legacy';
 import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmStageName, realmTitle, SOUL_STRENGTHS } from '../../data/realms';
 import { COMPANION_BY_ID, ETERNAL_VOW_AFFINITY, ETERNAL_VOW_LEVEL, RIVAL_COURT_RELATION } from '../../data/companions';
@@ -121,8 +129,101 @@ export function lifeImprintBreakdown(state: GameState): { label: string; value: 
   parts.push({ label: `Lightning Refinement (${p.lightningRefinement})`, value: p.lightningRefinement * 0.2 });
   const minor = state.circulation.opened.filter((id) => id !== 'qihai').length;
   parts.push({ label: `Minor acupoints (${minor})`, value: minor * 0.1 });
+  if (state.trials.done.length) parts.push({ label: `Realm trials (${state.trials.done.length})`, value: state.trials.done.length * TRIAL_IMPRINTS });
+  const vow = VOW_BY_ID[state.legacy.vow ?? ''];
+  if (vow && vowKept(state)) parts.push({ label: `${vow.name}, kept (+${vow.imprintPct}%)`, value: (parts.reduce((sum, x) => sum + x.value, 0) * vow.imprintPct) / 100 });
   return parts.filter((x) => x.value > 0);
 }
+
+/** A vow pays only when the life it was sworn for got back to the furthest realm of any before it. */
+export function vowKept(state: GameState): boolean {
+  return state.player.realm >= state.legacy.highestRealm;
+}
+
+/** How many past lives have turned the wheel, up to the cap. */
+export function wheelTurnings(state: GameState): number {
+  let furthest = 0;
+  let turned = 0;
+  for (const l of state.legacy.pastLives) {
+    if (lifeTurns(l.realm, furthest)) turned++;
+    furthest = Math.max(furthest, l.realm);
+  }
+  return Math.min(turned, TURNING_CAP);
+}
+
+/** Whether a life that reached `realm` turns the wheel, with `furthest` the most any life before it reached. */
+function lifeTurns(realm: number, furthest: number): boolean {
+  return realm >= TURNING_MIN_REALM && realm >= furthest - 1;
+}
+
+/** The number the next life will be, while this one is lived or has just ended. */
+export const nextLifeNumber = (state: GameState) => state.legacy.lives + 2;
+
+export const echoOpen = (state: GameState) => nextLifeNumber(state) >= ECHO_FROM_LIFE;
+export const vowOpen = (state: GameState) => nextLifeNumber(state) >= VOW_FROM_LIFE;
+
+/** Choose the Echo for the coming life, on the end-of-life screen; null for none. */
+export function chooseEcho(g: GameContext, id: string | null): boolean {
+  const s = g.state;
+  if (!s.legacy.ending || !echoOpen(s) || (id !== null && !ECHO_BY_ID[id])) return false;
+  s.legacy.echo = id;
+  g.invalidate();
+  return true;
+}
+
+/** Swear a Vow for the coming life, on the end-of-life screen; null for none. */
+export function chooseVow(g: GameContext, id: string | null): boolean {
+  const s = g.state;
+  if (!s.legacy.ending || !vowOpen(s) || (id !== null && !VOW_BY_ID[id])) return false;
+  s.legacy.vow = id;
+  g.invalidate();
+  return true;
+}
+
+export interface RebirthLedger {
+  keep: string[];
+  lose: string[];
+  gain: string[];
+}
+
+/** What going through the wheel means for this cultivator, now: read from what rebirthState does. */
+export function rebirthLedger(state: GameState): RebirthLedger {
+  const p = state.player;
+  const has = (id: string) => perkRank(state, id) > 0;
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const keep = ['Dao Imprints and everything engraved in the tree', 'Achievements and titles', 'The codex and every page you have opened'];
+  const lose = [`Your realm: ${realmStageName(p.realm, p.stage)}`, 'All spirit stones, items and gear', 'Sect standing', 'Skill levels', 'Beasts, disciples and companions you have met'];
+  const daos = Object.values(state.daos).filter((d) => d.level > 0).length;
+  if (daos) keep.push(`${plural(daos, 'Dao')}, waking again as your realm can hold them`);
+  if (state.clan.founded) keep.push(`${state.clan.name}: your clan's name and seat`);
+  if (state.legacy.universe.epoch > 0) keep.push('Your universe');
+  (has('rememberedManuals') ? keep : lose).push(plural(p.learnedManuals.length, 'cultivation manual'));
+  (has('rememberedTechniques') ? keep : lose).push(plural(p.learnedTechniques.length, 'combat technique'));
+  (has('soulBoundAbode') ? keep : lose).push('Your cave abode and its rooms');
+  if ((state.soul?.rank ?? 0) > 0) lose.push('Soul cultivation (its worth is in the imprints)');
+  if (state.trials.done.length) lose.push(`${plural(state.trials.done.length, 'realm trial')} and the cultivation they gave`);
+  const partner = state.companions.partner;
+  if (partner && bondLevel(state) >= ETERNAL_VOW_LEVEL) keep.push(`${COMPANION_BY_ID[partner]?.name ?? 'Your partner'}, who seeks you out again`);
+  else if (partner) lose.push(`${COMPANION_BY_ID[partner]?.name ?? 'Your partner'}`);
+
+  const gain: string[] = [];
+  const memory = perkRank(state, 'skillRetention');
+  if (memory) gain.push(`Skills learn ${1 + 2 * memory}× faster until they are back where they were`);
+  gain.unshift(`${state.legacy.ending ? state.legacy.ending.imprints : lifeImprints(state, 'voluntary')} Dao Imprints from this life`);
+  const turned = wheelTurnings(state);
+  const furthest = Math.max(0, ...state.legacy.pastLives.map((l) => l.realm));
+  if (turned >= TURNING_CAP) gain.push(`The wheel has turned its full ${TURNING_CAP} times: +${TURNING_PCT * TURNING_CAP}% cultivation and skill XP`);
+  else if (lifeTurns(p.realm, furthest)) gain.push(`The wheel turns: +${TURNING_PCT * (turned + 1)}% cultivation and skill XP in every life after (now +${TURNING_PCT * turned}%)`);
+  else gain.push(`The wheel will not turn for this life. It needs ${realmTitle(Math.max(TURNING_MIN_REALM, furthest - 1))}`);
+  const next = nextLifeNumber(state);
+  if (next < ECHO_FROM_LIFE) gain.push(`Echoes open at your ${ordinal(ECHO_FROM_LIFE)} life: a gift chosen at each birth`);
+  else if (next === ECHO_FROM_LIFE) gain.push('Echoes open: choose a gift for the next life');
+  if (next >= ECHO_FROM_LIFE && next < VOW_FROM_LIFE) gain.push(`Vows open at your ${ordinal(VOW_FROM_LIFE)} life: a hardship sworn for more imprints`);
+  else if (next === VOW_FROM_LIFE) gain.push('Vows open: swear a hardship for more imprints');
+  return { keep, lose, gain };
+}
+
+const ordinal = (n: number) => `${n}${n === 3 ? 'rd' : 'th'}`;
 
 export function lifeImprints(state: GameState, cause: PastLife['cause']): number {
   const total = lifeImprintBreakdown(state).reduce((sum, x) => sum + x.value, 0);
@@ -157,6 +258,8 @@ export function endLife(g: GameContext, cause: PastLife['cause']): PastLife {
   // spend there, and its abode and skills were always lost whatever the player bought afterwards.
   s.legacy.imprints += life.imprints;
   s.legacy.totalImprints += life.imprints;
+  // A vow is for the life it was sworn for; the next is chosen on the end-of-life screen.
+  s.legacy.vow = null;
   s.action = null;
   s.combat = null;
   s.secretRealms.run = null;
@@ -301,6 +404,14 @@ export function legacyModifierSources(state: GameState): { source: string; modif
     if (!rank || !perk.perRank) continue;
     out.push({ source: `${perk.name} ${rank}`, modifiers: perk.perRank.map((m) => ({ key: m.key, value: m.value * rank })), layer: 'pastLives' });
   }
+  const turned = wheelTurnings(state);
+  if (turned > 0) {
+    out.push({ source: `The wheel's turnings (${turned})`, modifiers: [{ key: 'cultivationPct', value: TURNING_PCT * turned }, { key: 'skillXpPct', value: TURNING_PCT * turned }], layer: 'wheel' });
+  }
+  const echo = ECHO_BY_ID[state.legacy.echo ?? ''];
+  if (echo) out.push({ source: echo.name, modifiers: echo.modifiers, layer: 'pastLives' });
+  const vow = VOW_BY_ID[state.legacy.vow ?? ''];
+  if (vow) out.push({ source: vow.name, modifiers: vow.modifiers, layer: 'vow' });
   const wisdom = wisdomOfAge(state).pct;
   if (wisdom > 0) {
     out.push({ source: `${PERK_BY_ID.longLife.name} ${perkRank(state, 'longLife')}`, modifiers: [{ key: 'cultivationPct', value: wisdom }, { key: 'skillXpPct', value: wisdom }], layer: 'pastLives' });

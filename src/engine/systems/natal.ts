@@ -8,6 +8,7 @@ import type { GameContext, GameState } from '../state';
 import { itemCount, removeItem } from './inventory';
 import { forgeMult } from './beyond';
 import { refinementMult } from './refinement';
+import { bondsOpen } from './trials';
 
 // The natal treasure (本命法宝; El's ask, approved 2026-10-29): gear that grows with you. Bind one
 // piece you own, and at every realm you reach, temper it to follow you there. Its flat numbers grow
@@ -40,16 +41,32 @@ function madeFor(itemId: string): number {
   return ITEMS[itemId]?.equip?.realmReq ?? 0;
 }
 
-/** Whether this item is your natal treasure. */
+/** Every natal treasure this life can hold; the first is `state.natal`. */
+export function bonds(state: GameState): GameState['natal'][] {
+  return [state.natal, ...state.natalExtra].slice(0, bondsOpen(state));
+}
+
+/** Which bond holds this item, or -1. */
+export function bondIndex(state: GameState, itemId: string | null): number {
+  return itemId ? bonds(state).findIndex((b) => b.itemId === itemId) : -1;
+}
+
+/** Whether this item is one of your natal treasures. */
 export function isNatal(state: GameState, itemId: string | null): boolean {
-  return !!itemId && state.natal.itemId === itemId;
+  return bondIndex(state, itemId) >= 0;
+}
+
+/** The bond a newly bound treasure goes to: the first empty one, or else the first. */
+export function bondToFill(state: GameState): number {
+  return Math.max(0, bonds(state).findIndex((b) => !b.itemId));
 }
 
 /** How much one of the natal treasure's bonuses is worth at the realm it has been tempered to. */
 export function natalGrowth(state: GameState, itemId: string, key: string): number {
-  if (!isNatal(state, itemId)) return 1;
+  const bond = bonds(state)[bondIndex(state, itemId)];
+  if (!bond) return 1;
   const from = madeFor(itemId);
-  const to = Math.max(from, Math.min(REALMS.length - 1, state.natal.realm));
+  const to = Math.max(from, Math.min(REALMS.length - 1, bond.realm));
   if (to <= from) return 1;
   const stat = FOLLOWS[key];
   if (stat) {
@@ -81,15 +98,18 @@ export function bindBlocker(state: GameState, itemId: string): string | null {
 export function bindNatal(ctx: GameContext, itemId: string): boolean {
   const s = ctx.state;
   if (bindBlocker(s, itemId)) return false;
-  s.natal = { itemId, realm: madeFor(itemId) };
+  const bound = { itemId, realm: madeFor(itemId) };
+  const i = bondToFill(s);
+  if (i === 0) s.natal = bound;
+  else s.natalExtra[i - 1] = bound;
   ctx.log(`🗡️ You bind ${ITEMS[itemId].name} to your soul. It will grow as far as you feed it.`, 'success');
   ctx.invalidate();
   return true;
 }
 
 /** What tempering it to the next realm costs. */
-export function temperCost(state: GameState): { stones: number; refiningStones: number; realm: number } {
-  const realm = state.natal.realm + 1;
+export function temperCost(state: GameState, bond = 0): { stones: number; refiningStones: number; realm: number } {
+  const realm = bonds(state)[bond].realm + 1;
   return { stones: Math.round(wagerFor(realm) * TEMPER_STONE_SHARE), refiningStones: TEMPER_REFINING_BASE + TEMPER_REFINING_PER_REALM * realm, realm };
 }
 
@@ -97,30 +117,32 @@ export function temperCost(state: GameState): { stones: number; refiningStones: 
  * Whether the natal treasure is tempered to the last realm. The button offered a temper past Dao
  * Ancestor, and the realm after the last wrapped round to "Grade 1, Body Tempering" (El).
  */
-export function fullyTempered(state: GameState): boolean {
-  return state.natal.realm >= REALMS.length - 1;
+export function fullyTempered(state: GameState, bond = 0): boolean {
+  return bonds(state)[bond].realm >= REALMS.length - 1;
 }
 
 /** Why it cannot be tempered now, or null. */
-export function temperBlocker(state: GameState): string | null {
-  if (!state.natal.itemId) return 'Bind a natal treasure first.';
-  if (fullyTempered(state)) return 'Tempered to the last realm there is.';
-  if (state.natal.realm >= state.player.realm) return 'It has followed you as far as you have come. Reach the next realm first.';
-  const cost = temperCost(state);
+export function temperBlocker(state: GameState, bond = 0): string | null {
+  const held = bonds(state)[bond];
+  if (!held?.itemId) return 'Bind a natal treasure first.';
+  if (fullyTempered(state, bond)) return 'Tempered to the last realm there is.';
+  if (held.realm >= state.player.realm) return 'It has followed you as far as you have come. Reach the next realm first.';
+  const cost = temperCost(state, bond);
   if (itemCount(state, REFINING_STONE) < cost.refiningStones) return `Needs ${cost.refiningStones} Refining Stones.`;
   if (state.spiritStones < cost.stones) return `Needs ${cost.stones.toLocaleString()} spirit stones.`;
   return null;
 }
 
 /** Temper the natal treasure one realm nearer your own. */
-export function temperNatal(ctx: GameContext): boolean {
+export function temperNatal(ctx: GameContext, bond = 0): boolean {
   const s = ctx.state;
-  if (temperBlocker(s)) return false;
-  const cost = temperCost(s);
+  if (temperBlocker(s, bond)) return false;
+  const cost = temperCost(s, bond);
   spendStones(s, cost.stones, 'Natal treasure');
   removeItem(s, REFINING_STONE, cost.refiningStones);
-  s.natal.realm = cost.realm;
-  ctx.log(`🗡️ Your natal treasure, ${ITEMS[s.natal.itemId!].name}, is tempered to ${realmTitle(cost.realm)}.`, 'success');
+  const held = bonds(s)[bond];
+  held.realm = cost.realm;
+  ctx.log(`🗡️ Your natal treasure, ${ITEMS[held.itemId!].name}, is tempered to ${realmTitle(cost.realm)}.`, 'success');
   ctx.invalidate();
   return true;
 }

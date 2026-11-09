@@ -1,0 +1,64 @@
+import { ECHOES, VOWS } from '../../data/legacy';
+import { echoOpen, rebirthLedger, vowOpen } from '../../engine/systems/legacy';
+import { useGame } from '../useGame';
+
+/** What going through the wheel means for this cultivator: kept, lost, gained. */
+export function RebirthLedgerPanel() {
+  const { keep, lose, gain } = rebirthLedger(useGame().state);
+  const column = (title: string, lines: string[], tone: string) => (
+    <div className="col" style={{ gap: 4 }}>
+      <strong className={tone}>{title}</strong>
+      <ul className="rebirth-ledger text-sm">
+        {lines.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+    </div>
+  );
+  return (
+    <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))' }}>
+      {column('You gain', gain, 'gold')}
+      {column('You keep', keep, 'jade')}
+      {column('You lose', lose, 'warning-text')}
+    </div>
+  );
+}
+
+/** The Echo for the coming life, from the third, and the Vow, from the fifth. */
+export function WheelChoices() {
+  const game = useGame();
+  const s = game.state;
+  if (!echoOpen(s)) return null;
+  const picker = (defs: typeof ECHOES, chosen: string | null, choose: (id: string | null) => void, extra: (id: string) => string) => (
+    <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(190px, 100%), 1fr))' }}>
+      <button type="button" className="small wheel-pick" aria-pressed={chosen === null} onClick={() => choose(null)}>
+        {chosen === null && '✓ '}None
+      </button>
+      {defs.map((d) => (
+        <button key={d.id} type="button" className="small wheel-pick" aria-pressed={chosen === d.id} onClick={() => choose(d.id)}>
+          {chosen === d.id && '✓ '}
+          <span aria-hidden="true">{d.icon}</span> {d.name}
+          <br />
+          <span className="text-xs">
+            {d.description}
+            {extra(d.id)}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+  return (
+    <section className="panel col">
+      <h2>Echoes</h2>
+      <span className="muted text-sm">One gift from all you have been, for the coming life. You choose again at the next birth.</span>
+      {picker(ECHOES, s.legacy.echo, (id) => game.chooseEcho(id), () => '')}
+      {vowOpen(s) && (
+        <>
+          <h2>Vows</h2>
+          <span className="muted text-sm">A hardship sworn for the coming life. It pays more imprints if that life reaches your furthest realm.</span>
+          {picker(VOWS, s.legacy.vow, (id) => game.chooseVow(id), (id) => `, for +${VOWS.find((v) => v.id === id)!.imprintPct}% imprints`)}
+        </>
+      )}
+    </section>
+  );
+}

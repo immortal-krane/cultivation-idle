@@ -24,6 +24,53 @@ export const OLD_AGE_IMPRINT_MULT = 0.8;
 export const DEATH_AGE_MULT = 1.1;
 export const LONGEVITY_DIMINISH = 0.5;
 
+/**
+ * The wheel's turnings: every life that climbs near your furthest makes each later one quicker. A
+ * second life was much faster than a first, and a third, fourth and fifth no faster than the second
+ * (measured 2026-11-08, and the commonest complaint about other idle cultivation games).
+ */
+export const TURNING_PCT = 4;
+export const TURNING_CAP = 10;
+/** A life below this realm, or more than one realm short of the furthest before it, does not turn the wheel. */
+export const TURNING_MIN_REALM = 3;
+/** The life from which an Echo can be chosen at birth, and the life from which a Vow can be sworn. */
+export const ECHO_FROM_LIFE = 3;
+export const VOW_FROM_LIFE = 5;
+
+export interface EchoDef {
+  id: string;
+  name: string;
+  icon: string;
+  description: string;
+  modifiers: Modifier[];
+}
+
+/** One of the six branches of the tree, leaned on for one life and chosen again at the next. */
+export const ECHOES: EchoDef[] = [
+  { id: 'recluse', name: 'Echo of the Recluse', icon: '🧘', description: '+10% cultivation', modifiers: [{ key: 'cultivationPct', value: 10 }] },
+  { id: 'sage', name: 'Echo of the Sage', icon: '☯️', description: '+20% Dao insight', modifiers: [{ key: 'insightPct', value: 20 }] },
+  { id: 'warrior', name: 'Echo of the Warrior', icon: '⚔️', description: '+10% attack and health', modifiers: [{ key: 'attackPct', value: 10 }, { key: 'maxHpPct', value: 10 }] },
+  { id: 'artisan', name: 'Echo of the Artisan', icon: '⚒️', description: '+15% skill XP and +5% skill speed', modifiers: [{ key: 'skillXpPct', value: 15 }, { key: 'skillSpeedPct', value: 5 }] },
+  { id: 'wanderer', name: 'Echo of the Wanderer', icon: '🍀', description: '+10% loot and +15% chance of opportunities', modifiers: [{ key: 'lootChancePct', value: 10 }, { key: 'opportunityChancePct', value: 15 }] },
+  { id: 'elder', name: 'Echo of the Elder', icon: '🕯️', description: '+15% lifespan', modifiers: [{ key: 'lifespanPct', value: 15 }] },
+];
+
+export interface VowDef extends EchoDef {
+  /** More imprints from this life, if it reaches the furthest realm of any before it. */
+  imprintPct: number;
+}
+
+/** A hardship sworn for one life, paid for in imprints when the life is over. */
+export const VOWS: VowDef[] = [
+  { id: 'slowRoad', name: 'Vow of the Slow Road', icon: '🐢', description: '20% less cultivation', imprintPct: 50, modifiers: [{ key: 'cultivationPct', value: -20 }] },
+  { id: 'bareBody', name: 'Vow of the Bare Body', icon: '🩸', description: '25% less attack and health', imprintPct: 50, modifiers: [{ key: 'attackPct', value: -25 }, { key: 'maxHpPct', value: -25 }] },
+  { id: 'emptyHands', name: 'Vow of Empty Hands', icon: '🫳', description: '30% less skill XP and 20% less skill speed', imprintPct: 40, modifiers: [{ key: 'skillXpPct', value: -30 }, { key: 'skillSpeedPct', value: -20 }] },
+  { id: 'fewYears', name: 'Vow of Few Years', icon: '⏳', description: '40% less lifespan', imprintPct: 40, modifiers: [{ key: 'lifespanPct', value: -40 }] },
+];
+
+export const ECHO_BY_ID: Record<string, EchoDef> = Object.fromEntries(ECHOES.map((e) => [e.id, e]));
+export const VOW_BY_ID: Record<string, VowDef> = Object.fromEntries(VOWS.map((v) => [v.id, v]));
+
 export type PerkKind = 'birth' | 'passive';
 
 export interface PerkDef {
