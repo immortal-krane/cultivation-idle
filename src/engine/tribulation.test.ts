@@ -12,11 +12,14 @@ const table = tribulationTable();
 const row = (name: string) => table.find((r) => r.realm === name)!;
 
 describe('tribulations with odds', () => {
-  it('can be carried by a full preparation, every one of them, to Dao Ancestor', () => {
+  it('can be carried by a full preparation at every realm, and is never a sure thing past Spirit Severing', () => {
     // It was 0% from Void Refinement up: the report's bot brought five talismans to storms of 83
-    // bolts and no healing at all past Spirit Severing.
-    const short = table.filter((r) => r.full < 0.9).map((r) => `${r.realm} ${Math.round(r.full * 100)}%`);
+    // bolts and no healing. Then it was 100% everywhere, and players said so. The aim is 70-90%,
+    // and a storm is a steep thing: a little either side of it moves the odds a long way.
+    const short = table.filter((r) => r.full < 0.6).map((r) => `${r.realm} ${Math.round(r.full * 100)}%`);
     expect(short).toEqual([]);
+    const late = table.slice(table.findIndex((r) => r.realm === 'Void Refinement'));
+    expect(late.filter((r) => r.full > 0.97).map((r) => r.realm)).toEqual([]);
   });
 
   it('gives the first two a real chance on realm gear alone, and near certainty when supplied', () => {
@@ -57,11 +60,13 @@ describe('what the breakthrough panel says about the lightning', () => {
     game.invalidate();
     const before = tribulationNeeds(game, bodyIntegration);
     expect(before.talismans).toBe(before.bolts);
-    expect(before.resistForSure).toBeGreaterThan(0);
+    // A number to reach, or (null) more than resistance alone can do. Either way it is not done yet.
+    expect(before.resistForSure).not.toBe(0);
 
     s.buffs.push({ id: 'test', name: 'test', kind: 'pill', remainingSec: 9999, modifiers: [{ key: 'tribulationResistPct', value: 75 }] });
     game.invalidate();
-    expect(tribulationNeeds(game, bodyIntegration).resistForSure).toBe(0);
+    // Either enough now, or (null) past what resistance alone can do: it has stopped asking for more.
+    expect([0, null]).toContain(tribulationNeeds(game, bodyIntegration).resistForSure);
   });
 
   it('says so when resistance alone could never be enough', () => {

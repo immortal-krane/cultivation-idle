@@ -31,6 +31,12 @@ export const UNSETTLED_BUFF_ID = 'unsettledRealm';
 export const FORCE_ADVANCE_MIN_STABILITY = 50;
 export const PERMANENT_SEC = 1e12;
 
+/** Each stage of a realm from Core Formation up is harder on the meridians than the last: more turbulence a lap. */
+export const STAGE_STRAIN_PER_STAGE = 0.15;
+export function stageStrain(state: GameState): number {
+  return state.player.realm >= 3 ? 1 + STAGE_STRAIN_PER_STAGE * state.player.stage : 1;
+}
+
 export function routeDef(id: string): RouteDef {
   return ROUTES.find((r) => r.id === id) ?? ROUTES[0];
 }
@@ -237,7 +243,7 @@ function completeLap(g: GameContext): void {
 
   c.resonance = 0;
   c.guided = [];
-  addTurbulence(g, route.turbulence * pace.turbulence * (blocked >= 0 ? 1.5 : 1));
+  addTurbulence(g, route.turbulence * pace.turbulence * (blocked >= 0 ? 1.5 : 1) * stageStrain(s));
 }
 
 export function tickCirculation(g: GameContext, dt: number): void {

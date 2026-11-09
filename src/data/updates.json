@@ -1,5 +1,79 @@
 [
   {
+    "date": "2026-11-09",
+    "title": "New Lives, Sect Wars and Realm Trials",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Rebirth",
+        "items": [
+          "Before you reincarnate, the game now lists what you gain, keep and lose for your own cultivator.",
+          "Every life that climbs near your best turns the wheel: 4% more cultivation and skill XP in every life after, up to 40%.",
+          "From your 3rd life, choose an Echo at each birth: one gift from six branches.",
+          "From your 5th life, swear a Vow: a hardship for one life that pays more imprints if you reach your furthest realm again."
+        ]
+      },
+      {
+        "heading": "Realm trials",
+        "items": [
+          "Every realm from Core Formation to Dao Ancestor has a trial of three tasks on the Cultivation page.",
+          "Each one passed gives 2% cultivation for that life and more imprints when it ends.",
+          "The trials of Spirit Severing and Earth Immortal each let you bind another natal treasure."
+        ]
+      },
+      {
+        "heading": "Sect halls",
+        "items": [
+          "Give up to three gifts a day to raise your hall through ten levels. Every level gives all members a small bonus.",
+          "A weekly goal pays every member who claims it.",
+          "Founders can enter next week's sect war. Each member gets one strike a day, and turning up counts for far more than your realm."
+        ]
+      },
+      {
+        "heading": "The first hours",
+        "items": [
+          "Techniques, Mining and Meridians now open one at a time during Body Tempering.",
+          "The Next goal says exactly what a breakthrough is missing.",
+          "It also turns red in the last two weeks of a lifespan, and the away report warns you too.",
+          "Expelling a disciple, letting an opportunity pass and moving your abode now ask first."
+        ]
+      },
+      {
+        "heading": "Imprint Tree",
+        "items": [
+          "One size on every screen, with the imprints spaced apart.",
+          "Zooming moves them further apart and no longer makes them or their names bigger."
+        ]
+      },
+      {
+        "heading": "Phones",
+        "items": [
+          "The top bar is shorter and folds away as you scroll down.",
+          "Dragging from the top bar now scrolls the page.",
+          "Your name and the walk's labels sit clear of the iPhone's blur at the top of the screen.",
+          "The Imprint Tree and body chart are easier to read, and Switch Cultivator no longer slides sideways.",
+          "In the walk, the buttons have room and pets walk beside you."
+        ]
+      },
+      {
+        "heading": "The world",
+        "items": [
+          "Thirteen town buildings have clean new paint.",
+          "The Qiongqi Cub, Taowu Calf and Hundun Hatchling now have real 3D models."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "The \"Ready to break through\" alert waits until you can really try it.",
+          "Blood Jade pills show on the Cultivation page, puppet jobs choose a profession first, and the sect shop says why you cannot buy something.",
+          "The rankings have new limits against impossible scores, and the fake ones are gone."
+        ]
+      }
+    ],
+    "next": "a spirit root filter at the sect gate, and more from the sects you conquer."
+  },
+  {
     "date": "2026-11-08",
     "title": "Sect Halls and the Supporter Pack",
     "intro": "",
@@ -1081,52 +1155,5 @@
       }
     ],
     "next": "Phones."
-  },
-  {
-    "date": "2026-10-20",
-    "title": "Professions",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "A Grade Past Peak",
-        "items": [
-          "Heaven-Grade pills and Mythic gear now sit above Peak and Flawless.",
-          "They need a quality score of 150: the best furnace or hammer, the best flame, a mastered recipe and a little luck.",
-          "A new achievement for your first one: Beyond Peak, with the title Heaven-Handed."
-        ]
-      },
-      {
-        "heading": "Every Level Counts",
-        "items": [
-          "Each profession level now helps in its own work: crafting gets a little faster, gathering doubles a haul a little more often, and alchemy and forging gain a little quality.",
-          "Your profession page shows what your level is worth there."
-        ]
-      },
-      {
-        "heading": "Mastered Recipes",
-        "items": [
-          "Comprehend a recipe to 50 and it is mastered: it makes two at a time when you have materials for both."
-        ]
-      },
-      {
-        "heading": "Hold a Grade",
-        "items": [
-          "Alchemy and forging can be capped at a grade you choose, so what you make stacks."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "All saves carry over with everything kept."
-        ]
-      },
-      {
-        "heading": "Coming Up",
-        "items": [
-          "The roadmap has a new list of comfort features: exact numbers on hover, a crafting queue, a complete codex with where to find everything, gear and art sets, a goal tracker, quick search and more."
-        ]
-      }
-    ],
-    "next": "The Dao page."
   }
 ]

@@ -80,6 +80,8 @@ export const PUPPET_BY_ITEM: Record<string, PuppetDef> = Object.fromEntries(
  * Far-Seeing and Boundless bands). O_foR_LiL_olD: one puppet on each resource, another crafting.
  */
 export const MAX_WORKERS = 6;
+/** Room for workers past those: A Borrowed Will, the Puppet Dao's utility ability, adds up to two more. */
+export const WORKER_ROOM = MAX_WORKERS + 2;
 export const SENSE_WORKER_MARKS = [120, 300, 700];
 export const SENSE_WORKERS_WORKSHOP = 5;
 /** Share of normal skill xp earned from puppet work: a tenth. Working a skill by hand is worth ten times as much. */

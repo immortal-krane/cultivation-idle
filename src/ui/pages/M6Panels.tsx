@@ -294,7 +294,7 @@ export function PuppetPanel() {
         </span>
       </div>
       <div className="grid">
-        {Array.from({ length: MAX_WORKERS }, (_, i) => (
+        {Array.from({ length: Math.max(MAX_WORKERS, workerSlotCount(s)) }, (_, i) => (
           <WorkerSlot key={i} index={i} />
         ))}
         <CombatPuppetSlot />

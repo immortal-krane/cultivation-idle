@@ -194,8 +194,9 @@ export function boundBoost(beast: BeastInstance): number {
 }
 
 /**
- * The beast a spare would be bound into: another of its own kind, one at your side before one in the
- * pen, the furthest along first. Null if there is none.
+ * The beast a spare would be bound into: another of its own kind with room left, one at your side
+ * before one in the pen, the furthest along first. With no room anywhere, the first of them, so the
+ * reason can be given. It used to look only at the first, so a full one blocked every other (Laughterer).
  */
 export function bindTarget(state: GameState, uid: number): BeastInstance | null {
   const spare = findBeast(state, uid);
@@ -203,7 +204,7 @@ export function bindTarget(state: GameState, uid: number): BeastInstance | null 
   const active = new Set(activeCompanions(state).map((b) => b.uid));
   const kin = state.beasts.owned.filter((b) => b.uid !== uid && b.species === spare.species);
   kin.sort((a, b) => Number(active.has(b.uid)) - Number(active.has(a.uid)) || b.xp - a.xp);
-  return kin[0] ?? null;
+  return kin.find((b) => (b.bound ?? 0) < MAX_BOUND) ?? kin[0] ?? null;
 }
 
 /** Why this beast cannot be bound into another now, or null when it can. */

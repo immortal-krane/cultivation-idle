@@ -37,6 +37,19 @@ export const MAX_RESIST = 0.75;
  */
 export const STORM_REFERENCE_HP = 3.5;
 export const STORM_GROWTH = 0.75;
+/**
+ * How much stronger each realm's storm is than its bolts alone say. Measured 2026-11-09 (the balance
+ * bot, realm gear, a talisman for every bolt, the realm's warding and resistance supplies): that
+ * preparation cleared almost every tribulation every time, and players said so. These put it at
+ * about 90% at Void Refinement falling to 70% at the last realm. Core Formation and Nascent Soul keep
+ * their old storms and Spirit Severing is only a little harder, so a new player does not meet a wall.
+ */
+export const STORM_WEIGHT: Record<number, number> = {
+  5: 1.5, 6: 1.8, 7: 2.9, 8: 1.7, 9: 1.6, 10: 1.5, 11: 1.2, 12: 1.6,
+  13: 1.3, 14: 1.7, 15: 1.4, 16: 2, 17: 1.7, 18: 2.7, 19: 2.4, 20: 3.7, 21: 4.4, 22: 4,
+  23: 6.2, 24: 7.4, 25: 6.5, 26: 10, 27: 12, 28: 11, 29: 17, 30: 20, 31: 18, 32: 28,
+  33: 34, 34: 30, 35: 48, 36: 54, 37: 49, 38: 76, 39: 95, 40: 85, 41: 130,
+};
 export const REFINEMENT_HP_PCT = 0.5;
 /** Between bolts there is only time to swallow a few pills (M7 balance pass: unlimited heals trivialised tribulations). */
 export const TRIBULATION_MAX_HEALS = 3;
@@ -154,7 +167,7 @@ function setup(g: GameContext, targetRealm: number): Setup {
     heals: healId ? Math.min(TRIBULATION_MAX_HEALS, itemCount(s, healId)) : 0,
     healThresholdPct: s.autoHeal.thresholdPct,
     luck: effectiveLuck(s, mods),
-    power: trib.power * stormMeasure(stats.maxHp, targetRealm - 1) * karmaTribulationMult(s.player.karma),
+    power: trib.power * (STORM_WEIGHT[targetRealm] ?? 1) * stormMeasure(stats.maxHp, targetRealm - 1) * karmaTribulationMult(s.player.karma),
     bolts: Math.max(1, trib.bolts - abilityValue(s, 'heaven')),
     companionAbsorb: tribulationAbsorb(s),
     hermitCut: favourWaiting(s, 'swordHermit') ? HERMIT_CUT : 0,

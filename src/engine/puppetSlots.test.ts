@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CRAFT_QUEUE_MAX } from '../data/crafting';
-import { MAX_WORKERS, PUPPET_XP_MULT, PUPPET_XP_MULT_FULL } from '../data/puppets';
+import { MAX_WORKERS, PUPPET_XP_MULT, PUPPET_XP_MULT_FULL, WORKER_ROOM } from '../data/puppets';
 import { Game } from './game';
 import { upgradeRaw } from './save';
 import { createInitialState } from './state';
@@ -44,7 +44,7 @@ describe('a save from before', () => {
     raw.puppets.workers[0] = { puppet: 'puppet_x', actionId: 'a', progressSec: 4 };
     raw.version = 91;
     const s = upgradeRaw(raw);
-    expect(s.puppets.workers).toHaveLength(MAX_WORKERS);
+    expect(s.puppets.workers).toHaveLength(WORKER_ROOM);
     expect(s.puppets.workers[0]).toEqual({ puppet: 'puppet_x', actionId: 'a', progressSec: 4 });
     expect(s.puppets.workers[5]).toEqual({ puppet: null, actionId: null, progressSec: 0 });
   });

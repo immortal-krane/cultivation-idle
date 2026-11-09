@@ -1562,6 +1562,7 @@ Numbers marked **[T]** are tunables.
 - **Death of old age:** earns ×0.8 **[T]**.
 - **The wheel's turnings (2026-11-08):** a past life at Core Formation or above, and within one realm of the furthest before it, gives +4% cultivation and skill XP to every later life, up to ten lives **[T]**.
 - **Echoes and Vows (2026-11-08):** from the third life an Echo (one of six branch gifts) is chosen at each birth; from the fifth a Vow (a hardship in a layer of its own, so it costs exactly what it says) pays +40% to +50% imprints if that life reaches the furthest realm of any before it **[T]**.
+- **Harder ranks (2026-11-09):** tribulations carry a weight per realm (systems/tribulation.ts, STORM_WEIGHT) so full preparation clears about 90% falling to 70% from Void Refinement up; lords keep growing past Dao Ancestor at +5% a realm; each stage from Core Formation adds 15% turbulence a lap **[T]**.
 - **Realm trials (2026-11-09):** data/trials.ts, three tasks a realm from Core Formation to Dao Ancestor, each passed worth +2% cultivation in its own bonus layer for that life and 6 imprints; Spirit Severing's and Earth Immortal's each open another natal treasure **[T]**.
 - **Dao Imprints earned by a life:**
 

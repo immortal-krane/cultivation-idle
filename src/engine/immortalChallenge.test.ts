@@ -47,7 +47,9 @@ describe('the beasts past Core Formation', () => {
     expect(lordGrowth({ realm: 8, boss: true })).toBe(1);
     expect(lordGrowth({ realm: 9, boss: false })).toBe(1);
     expect(lordGrowth({ realm: 10, boss: true })).toBeGreaterThan(lordGrowth({ realm: 9, boss: true }));
-    expect(lordGrowth({ realm: 30, boss: true })).toBe(lordGrowth({ realm: LORD_GROWTH_UNTIL, boss: true }));
+    // Past Dao Ancestor they keep growing, gently enough to stay within reach.
+    expect(lordGrowth({ realm: 30, boss: true })).toBeGreaterThan(lordGrowth({ realm: LORD_GROWTH_UNTIL, boss: true }));
+    expect(lordGrowth({ realm: 41, boss: true }) / lordGrowth({ realm: LORD_GROWTH_UNTIL, boss: true })).toBeLessThan(11);
   });
 });
 

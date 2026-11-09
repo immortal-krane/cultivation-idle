@@ -952,6 +952,8 @@ export const LORD_GROWTH_FROM = 9;
 export const LORD_GROWTH = 1.25;
 /** The last realm it grows by: past it the realms have their own steps, and the few up there stood well short of a lord grown 25% a realm (realm 35: a thirtieth). */
 export const LORD_GROWTH_UNTIL = 17;
+/** Past Dao Ancestor they keep pulling ahead, gently: at the full rate they compounded out of reach. */
+export const LORD_GROWTH_PAST = 1.05;
 
 /**
  * Past Great Ascension a lord is a little more than the land it rules, more each realm. On the Heavenly
@@ -960,7 +962,8 @@ export const LORD_GROWTH_UNTIL = 17;
  * and spirit stones, so a lord hunted is not a slower way to earn.
  */
 export function lordGrowth(m: Pick<MonsterDef, 'realm' | 'boss'>): number {
-  return m.boss && m.realm >= LORD_GROWTH_FROM ? Math.pow(LORD_GROWTH, Math.min(m.realm, LORD_GROWTH_UNTIL) - LORD_GROWTH_FROM + 1) : 1;
+  if (!m.boss || m.realm < LORD_GROWTH_FROM) return 1;
+  return Math.pow(LORD_GROWTH, Math.min(m.realm, LORD_GROWTH_UNTIL) - LORD_GROWTH_FROM + 1) * Math.pow(LORD_GROWTH_PAST, Math.max(0, m.realm - LORD_GROWTH_UNTIL));
 }
 for (const m of Object.values(MONSTERS)) {
   const g = lordGrowth(m);

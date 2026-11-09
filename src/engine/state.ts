@@ -12,7 +12,7 @@ import type { FloorType } from '../data/secretRealms';
 import type { SeclusionFocus, MomentKind } from '../data/seclusion';
 import { MAX_COMPANIONS, MAX_INCUBATORS } from '../data/beasts';
 import { FORMATION_SLOTS_MAX } from '../data/formations';
-import { MAX_WORKERS } from '../data/puppets';
+import { WORKER_ROOM } from '../data/puppets';
 import type { Gender } from '../data/pronouns';
 import type { Duty } from '../data/ownSect';
 import { HOME_REGION } from '../data/map';
@@ -1701,7 +1701,7 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     abode: { location: 'hollow', rooms: {}, expansions: 0, guard: null, raid: null, nextRaidAt: -1, raidsRepelled: 0, raidsLost: 0, lastRaid: null, placed: {}, layouts: {} },
     beasts: { owned: [], nextUid: 1, incubators: Array.from({ length: MAX_INCUBATORS }, () => null), companions: Array.from({ length: MAX_COMPANIONS }, () => null) },
-    puppets: { workers: Array.from({ length: MAX_WORKERS }, () => ({ puppet: null, actionId: null, progressSec: 0 })), combat: null },
+    puppets: { workers: Array.from({ length: WORKER_ROOM }, () => ({ puppet: null, actionId: null, progressSec: 0 })), combat: null },
     divination: { mansions: {}, rerollDate: '', readings: {} },
     supreme: { owned: {}, belted: null, trials: {} },
     treasures: {

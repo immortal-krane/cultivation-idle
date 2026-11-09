@@ -147,6 +147,16 @@ describe('a board read without its builds', () => {
   });
 });
 
+describe('the list of who looks wrong', () => {
+  it('holds the same power ceilings as the game', () => {
+    const sql = readFileSync('supabase/migrations/017_ranking_speed_limits.sql', 'utf8');
+    const block = sql.slice(sql.indexOf('select (array['), sql.indexOf(']::numeric[])[for_realm'));
+    const numbers = [...block.matchAll(/\d\.\d+e\d+/g)].map((m) => Number(m[0]));
+    expect(numbers).toHaveLength(REALMS.length);
+    numbers.forEach((n, r) => expect(Math.abs(n - powerCeiling(r)) / powerCeiling(r), `realm ${r}`).toBeLessThan(1e-9));
+  });
+});
+
 describe('the ceiling on wealth', () => {
   it('stays under what the database allows, at every realm', () => {
     for (let realm = 0; realm < REALMS.length; realm++) expect(wealthCeiling(realm)).toBeLessThan(2e8 * Math.pow(3.6, realm));

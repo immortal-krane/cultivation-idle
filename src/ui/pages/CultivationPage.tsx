@@ -21,6 +21,7 @@ import {
   routeDef,
   stabilityPerLap,
   timeToNext,
+  stageStrain,
 } from '../../engine/systems/circulation';
 import {
   breakthroughChance,
@@ -300,6 +301,7 @@ function BasePanel() {
           <div className="label">{c.turbulence.toFixed(0)}</div>
         </div>
       </div>
+      {stageStrain(s) > 1 && <div className="faint text-xs">This stage strains your meridians: {Math.round((stageStrain(s) - 1) * 100)}% more turbulence.</div>}
       {c.turbulence >= TURBULENCE_WARNING && (
         <div className="danger-text text-sm">Your qi is turbulent. Slow your pace or it will deviate at 100.</div>
       )}

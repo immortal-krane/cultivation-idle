@@ -43,7 +43,7 @@ import { calendarAt, checkDailyReset, dailyTaskProgress } from './systems/time';
 import { estimateTribulation } from './systems/tribulation';
 import { levelFromXp, xpForLevel } from './xp';
 import { BEAST_BY_ID, BEAST_SPECIES } from '../data/beasts';
-import { PUPPETS, puppetItemId } from '../data/puppets';
+import { PUPPETS, puppetItemId, WORKER_ROOM } from '../data/puppets';
 import { relocate, roomUpgradeCheck, upgradeRoom } from './systems/abode';
 import { beastLevel, eggCheck, feedBeast, placeEgg } from './systems/beasts';
 import { attuneCheck, attuneMansion, rerollFortune } from './systems/divination';
@@ -1544,7 +1544,7 @@ describe('cave abode & companions', () => {
     const s = upgradeRaw(raw);
     expect(s.formations.slots).toHaveLength(7);
     expect(s.formations.slots[0]).toBe('disc_lesserGathering');
-    expect(s.puppets.workers).toHaveLength(6);
+    expect(s.puppets.workers).toHaveLength(WORKER_ROOM);
     expect(s.puppets.workers[0].puppet).toBe('puppet_woodenGatherer');
   });
 });

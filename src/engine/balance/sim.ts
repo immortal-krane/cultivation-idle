@@ -149,7 +149,7 @@ export function gearUp(game: Game, realm: number): void {
  * against tribulations of up to 83 bolts) and a Thunder-Warding Pill. With `resist`, also burn the
  * resistance supplies the realm can make. Returns items used.
  */
-function prepareTribulation(game: Game, target: number, resist = false): number {
+export function prepareTribulation(game: Game, target: number, resist = false): number {
   const s = game.state;
   const bolts = REALMS[target].tribulation?.bolts ?? 0;
   const talismans = Math.max(0, bolts - itemCount(s, TALISMAN_ID));
