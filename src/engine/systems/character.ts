@@ -17,9 +17,10 @@ import {
 } from '../../data/roots';
 import type { BaseElement, Element, Modifier, RootGrade } from '../../data/types';
 import { randInt, weightedPick, type RngState } from '../rng';
-import type { GameState, SpiritRoot } from '../state';
+import type { GameContext, GameState, SpiritRoot } from '../state';
 import type { Gender } from '../../data/pronouns';
 import { STARTING_AGE } from '../../data/time';
+import { familyName } from './clan';
 import { addItem } from './inventory';
 import { birthPerks } from './legacy';
 
@@ -169,4 +170,23 @@ export function createCharacter(
   state.autoHeal = { itemId: 'minor_healing_pill', thresholdPct: 40, heldDay: -1 };
   state.spiritStones = 20 + birthPerks(state).stones;
   state.created = true;
+}
+
+export const CHARACTER_NAME_MAX = 24;
+
+/**
+ * A new name for your cultivator. Everything that reads the name follows it; children who carry the
+ * family name it gave them take the new one too (Inirlan).
+ */
+export function renameCharacter(g: GameContext, name: string): boolean {
+  const s = g.state;
+  const clean = name.replace(/\s+/g, ' ').trim().slice(0, CHARACTER_NAME_MAX);
+  if (!clean || clean === s.player.name) return false;
+  const was = familyName(s);
+  s.player.name = clean;
+  const now = familyName(s);
+  if (was !== now) for (const c of s.clan.children) if (c.name.startsWith(`${was} `)) c.name = `${now} ${c.name.slice(was.length + 1)}`;
+  g.log(`You take a new name: ${clean}.`, 'info');
+  g.invalidate();
+  return true;
 }

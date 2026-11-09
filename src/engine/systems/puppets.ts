@@ -155,7 +155,8 @@ export function tickPuppets(g: GameContext, dt: number): void {
         addItem(s, out.chance === undefined && isGraded(out.itemId) ? gradedItemId(out.itemId, 0) : out.itemId, out.qty);
         // Said only when it is truly rare: a find that comes one time in ten or more (Starlight
         // Essence at the higher star readings) filled the chronicle when it was said every time.
-        if (out.chance !== undefined && out.chance < RARE_FIND) g.log(`Your ${puppet.name} turns up ${ITEMS[out.itemId].name}!`, 'loot');
+        // In the Chronicle only: as a popup with a chime it rang every few seconds (Fish).
+        if (out.chance !== undefined && out.chance < RARE_FIND) g.log(`Your ${puppet.name} turns up ${ITEMS[out.itemId].name}!`, 'info');
       }
       addStat(s, 'puppetActions');
       gainSkillXp(g, def.skill, def.xp * puppetXpMult(s) * (1 + g.mods().skillXpPct / 100));

@@ -152,6 +152,8 @@ export function rivalCultivation(state: GameState, rival: RivalDef): { realm: nu
 }
 
 export interface DuelStats {
+  /** Secret realm floors only: how much the arts you carry add to your blows (ARTS_FORM_PER_SLOT). */
+  arts?: number;
   realm: number;
   maxHp: number;
   attack: number;
@@ -217,6 +219,18 @@ export function statsAtProgress(progress: number, talent: number, element: BaseE
     mastered: element ? [element] : [],
     mastery: giftShare(roots),
   };
+}
+
+/**
+ * What each art in your loadout adds to your blows on a secret realm's floor. An instant fight counts
+ * plain blows only, and the same cultivator who won on the hunting ground, dealing two to
+ * three times as much with four arts, was shown 0% on a secret realm's floor (Inirlan, Laughterer).
+ */
+export const ARTS_FORM_PER_SLOT = 0.4;
+
+/** You as you fight on a secret realm's floor: your arts counted. */
+export function floorFighter(g: GameContext): DuelStats {
+  return { ...playerDuelStats(g), arts: 1 + ARTS_FORM_PER_SLOT * g.state.player.loadout.filter(Boolean).length };
 }
 
 export function playerDuelStats(g: GameContext): DuelStats {

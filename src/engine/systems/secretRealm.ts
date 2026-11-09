@@ -43,7 +43,7 @@ import { pronouns } from '../../data/pronouns';
 import { effectiveLuck, luckyRoll } from './luck';
 import { luckCheckOdds } from './opportunities';
 import { fightOdds, monsterDuelStats, simulateFight } from './quickFight';
-import { changeRelation, duelOdds, duelRival, playerDuelStats, playerProgress, rivalCultivation, statsAtProgress } from './rivals';
+import { changeRelation, duelOdds, duelRival, floorFighter, playerDuelStats, playerProgress, rivalCultivation, statsAtProgress } from './rivals';
 
 // Secret realms & inheritance trials. See docs/SPEC.md (M5) §1–2.
 
@@ -238,7 +238,7 @@ export function floorChoices(g: GameContext): FloorChoice[] {
   }
   const luck = effectiveLuck(s, g.mods());
   const fight = (monsterId: string, guardian: boolean) =>
-    fightOdds(playerDuelStats(g), run.hp, monsterDuelStats(realmBeast(monsterId), monsterScale(run.floor, guardian)), REALM_FIGHT_MAX_SEC);
+    fightOdds(floorFighter(g), run.hp, monsterDuelStats(realmBeast(monsterId), monsterScale(run.floor, guardian)), REALM_FIGHT_MAX_SEC);
   switch (ev.type) {
     case 'beast':
       return [
@@ -300,7 +300,7 @@ function resolveFight(g: GameContext, def: SecretRealmDef, run: SecretRealmRun, 
   const s = g.state;
   const m = realmBeast(monsterId);
   const enemy = monsterDuelStats(m, monsterScale(run.floor, guardian));
-  const r = simulateFight(s.rng, playerDuelStats(g), run.hp, enemy, enemy.maxHp, REALM_FIGHT_MAX_SEC);
+  const r = simulateFight(s.rng, floorFighter(g), run.hp, enemy, enemy.maxHp, REALM_FIGHT_MAX_SEC);
   run.hp = r.playerHp;
   if (r.died) {
     eject(g, `The ${m.name} strikes you down.`);

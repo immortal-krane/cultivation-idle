@@ -182,9 +182,10 @@ function RecipeList({ skill, level }: { skill: SkillId; level: number }) {
 }
 
 function Bands({ skill, level }: { skill: SkillId; level: number }) {
+  const s = useGame().state;
   return (
     <>
-      {bandsFor(actionsForSkill(skill), level).map((band) => (
+      {bandsFor(actionsForSkill(skill), level, s.player.realm).map((band) => (
         <details key={band.floor} className="panel venue mb-3">
           <summary>
             <span className="venue-title">
@@ -327,7 +328,10 @@ function LevelBonus({ skill }: { skill: SkillId }) {
   return <div className="faint text-xs detail-2">Your level is worth {parts.join(', ')} here, and more with every level.</div>;
 }
 
-function bandsFor(actions: SkillActionDef[], level: number): Band[] {
+function bandsFor(actions: SkillActionDef[], level: number, realm: number): Band[] {
+  // Recipes for a higher realm sit at lower levels than some for yours: forging 52 is Grade 7 and
+  // forging 56 is Grade 4. They go last in each band, and do not count as something you can do.
+  const open = (a: SkillActionDef) => a.realmReq === undefined || realm >= a.realmReq;
   const byFloor = new Map<number, SkillActionDef[]>();
   for (const a of actions) {
     const floor = Math.floor((a.level - 1) / BAND_SIZE) * BAND_SIZE;
@@ -338,8 +342,8 @@ function bandsFor(actions: SkillActionDef[], level: number): Band[] {
     .sort(([a], [b]) => a - b)
     .map(([floor, list]) => ({
       floor,
-      actions: list,
-      available: list.filter((a) => level >= a.level).length,
+      actions: [...list].sort((a, b) => Number(open(b)) - Number(open(a))),
+      available: list.filter((a) => level >= a.level && open(a)).length,
       here: false,
     }));
 
@@ -347,7 +351,7 @@ function bandsFor(actions: SkillActionDef[], level: number): Band[] {
   // in happens to be empty — the highest one that still has something you can do.
   const standing = bands.findIndex((b) => level > b.floor && level <= b.floor + BAND_SIZE);
   const fallback = bands.map((b) => b.available > 0).lastIndexOf(true);
-  const mark = standing >= 0 ? standing : fallback;
+  const mark = standing >= 0 && bands[standing].available > 0 ? standing : fallback;
   if (bands[mark]) bands[mark].here = true;
   return bands;
 }

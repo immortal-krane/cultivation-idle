@@ -24,7 +24,7 @@ import { awayStory } from './systems/away';
 import { playerStats, toxicityThreshold } from './stats';
 import { RESISTANCE_CAP } from '../data/resistance';
 import { ITEMS } from '../data/items';
-import { createCharacter, type CharacterOptions } from './systems/character';
+import { createCharacter, renameCharacter, type CharacterOptions } from './systems/character';
 import { forceAdvance, guideQi, setPace, setRoute, tickCirculation, type GuideResult } from './systems/circulation';
 import { tradeWithFriend } from './systems/friendship';
 import { buyFromExchange, digCache } from './systems/caches';
@@ -1356,6 +1356,11 @@ export class Game implements GameContext {
   setHallLevel(level: number): void {
     setHallLevel(this, level);
     this.commit();
+  }
+
+  /** Give this cultivator a new name (systems/character.ts). */
+  renameCharacter(name: string): boolean {
+    return this.did(renameCharacter(this, name));
   }
 
   /** Complete a realm trial whose three tasks are met (systems/trials.ts). */

@@ -54,7 +54,7 @@ export function simulateFight(rng: RngState, player: DuelStats, playerHp: number
     et -= next;
     if (pt <= 1e-9) {
       pt += player.attackIntervalSec;
-      const d = Math.min(ehp, strike(rng, player, enemy, 1));
+      const d = Math.min(ehp, strike(rng, player, enemy, player.arts ?? 1));
       ehp -= d;
       dealt += d;
     }

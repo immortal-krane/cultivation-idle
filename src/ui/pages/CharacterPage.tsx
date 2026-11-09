@@ -1,4 +1,5 @@
 import { raceOf } from '../../data/races';
+import { CHARACTER_NAME_MAX } from '../../engine/systems/character';
 import { LIGHTNING_REFINEMENT_HP_PCT } from '../../engine/modifiers';
 import { ageless } from '../../engine/systems/beyondPath';
 import { StoneLedger } from '../StoneLedger';
@@ -439,6 +440,7 @@ function BioPanel() {
   const [draft, setDraft] = useState(saved);
   return (
     <section className="panel col">
+      <RenameRow />
       <label className="col stack-2">
         <h3>Your story</h3>
         <span className="faint text-xs">Who your cultivator is, where they came from, what they climb for. Only you write it.</span>
@@ -571,6 +573,24 @@ function LifespanPanel() {
           })}
         </div>
       </details>
+    </div>
+  );
+}
+
+/** Choose a new name for this cultivator. */
+function RenameRow() {
+  const game = useGame();
+  const current = game.state.player.name;
+  const [name, setName] = useState(current);
+  return (
+    <div className="col stack-2">
+      <h3>Your name</h3>
+      <div className="row wrap">
+        <input aria-label="Your cultivator's name" maxLength={CHARACTER_NAME_MAX} value={name} onChange={(e) => setName(e.target.value)} />
+        <button className="small" disabled={!name.trim() || name.trim() === current} onClick={() => game.renameCharacter(name)}>
+          Rename
+        </button>
+      </div>
     </div>
   );
 }
