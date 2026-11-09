@@ -112,4 +112,28 @@ test.describe('nothing scrolls sideways', () => {
     }
     expect(wide, 'pages that slide left and right on a phone').toEqual([]);
   });
+
+  test('a finger on the top bar scrolls the page, and the bar stays', async ({ page }) => {
+    await page.addInitScript(
+      ([k, v, sk]) => {
+        localStorage.setItem(k, v);
+        localStorage.setItem(sk, JSON.stringify({ detail: 3, detailChosen: true, muted: true, visualEffects: false }));
+      },
+      [KEY, save(), SETTINGS] as const,
+    );
+    await page.goto('/');
+    const local = page.getByRole('button', { name: 'Play on this device' });
+    if (await local.isVisible().catch(() => false)) await local.click();
+    const bar = page.locator('.topbar');
+    await expect(bar).toBeVisible({ timeout: 30_000 });
+    const away = page.getByRole('dialog');
+    if (await away.isVisible().catch(() => false)) await away.getByRole('button', { name: 'Continue cultivating' }).click();
+
+    const box = (await bar.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + 12);
+    await page.mouse.wheel(0, 400);
+    await expect.poll(() => page.locator('.app').evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
+    expect((await bar.boundingBox())!.y).toBe(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
 });

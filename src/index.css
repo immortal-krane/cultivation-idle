@@ -1,4 +1,6 @@
 :root {
+  /* How far down the screen a phone's clock reaches (doubled up on phones, in layout.css). */
+  --clear-top: env(safe-area-inset-top, 0px);
   /* The redesign (docs/SPEC.md ("The redesign")): dark lacquer, aged gold, jade, cinnabar. Ink-black grounds a
      shade deeper than before, so the gold hairlines and the paintings carry the colour. */
   --bg: #0a0d0e;

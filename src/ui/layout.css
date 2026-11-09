@@ -390,11 +390,30 @@
   /* Pinned to the screen, so the page itself can never scroll: on an iPhone something below the window
      let the whole game slide up under the clock, leaving the top bar's ghost behind it and an empty
      strip at the foot (the owner's phone). Not inside itch's frame, which has its own scrolling. */
+  :root {
+    /* An iPhone blurs the page under its clock, and well past it: the name in the top bar and the
+       place name in the walk went soft. Whatever must be read starts below that. */
+    --clear-top: calc(env(safe-area-inset-top, 0px) * 1.6);
+  }
+  /* One scroller for the whole game, with the top bar pinned inside it. With the top bar outside
+     the page's own scroller, a finger put down on the bar had nothing to scroll (the owner's phone).
+     The room under the top bar is for what a page scrolls to, such as a heading in the Guide. */
   :root:not(.itch-frame) .app {
     position: fixed;
     inset: 0;
     height: auto;
+    display: block;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scroll-padding-top: calc(210px + var(--clear-top));
+  }
+  :root:not(.itch-frame) .topbar { position: sticky; top: 0; }
+  :root:not(.itch-frame) .main { overflow: visible; }
+  /* And the document under it never scrolls, so it can never take a finger from the game. */
+  :root:not(.itch-frame):has(.app),
+  :root:not(.itch-frame):has(.app) body {
     overflow: hidden;
+    overscroll-behavior: none;
   }
   /* The sidebar becomes a slide-out drawer. */
   .sidebar {
@@ -409,7 +428,7 @@
     transition: transform 0.25s ease;
   }
   .sidebar-scroll {
-    padding-top: calc(16px + env(safe-area-inset-top));
+    padding-top: calc(16px + var(--clear-top));
     padding-bottom: calc(16px + env(safe-area-inset-bottom));
   }
   .app.nav-open .sidebar { transform: none; }
@@ -430,10 +449,8 @@
     color: var(--gold);
   }
   .topbar {
-    gap: 8px 10px;
     gap: 6px 10px;
-    /* A little past the notch: iOS fades whatever sits right under the clock, and that was the name. */
-    padding: calc(6px + env(safe-area-inset-top) * 1.3) 12px 6px;
+    padding: calc(6px + var(--clear-top)) 12px 6px;
   }
   /* The name shares its row with the menu and the search; everything else wraps below. */
   .topbar .who { min-width: 0; flex: 1 1 calc(100% - 114px); }
@@ -455,7 +472,7 @@
   button { min-height: 36px; }
   button.small { min-height: 30px; }
   .modal-backdrop { align-items: end; padding: 0; }
-  .modal { border-radius: 0; max-height: 92dvh; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .modal { border-radius: 0; max-height: min(92dvh, calc(100dvh - var(--clear-top) - 8px)); padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 }
 
 /* ── Art (docs/SPEC.md (M8) §2) ───────────── */

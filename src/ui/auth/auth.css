@@ -379,6 +379,8 @@
 .roster {
   position: relative;
   z-index: 1;
+  /* The dark glow behind a heading (.backdrop-plate) is wider than a phone, and made the page slide. */
+  overflow-x: clip;
 }
 
 /* ── The title screen ───────────────────────────────────────────────────── */
@@ -505,7 +507,7 @@
   align-content: start;
   justify-items: center;
   gap: var(--space-5);
-  padding: var(--space-6) var(--space-4);
+  padding: calc(var(--space-6) + var(--clear-top)) var(--space-4) var(--space-6);
 }
 
 .roster-head {
