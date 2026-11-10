@@ -62,7 +62,7 @@ export const ROOMS: RoomDef[] = [
   // Three rooms for the later realms: a pool for the body's ranks (data/physiqueRanks.ts), a spring
   // for vitality, and the array that keeps raiders out (systems/abode.ts).
   { id: 'temperingPool', name: 'Tempering Pool', icon: '🫧', maxLevel: 10, perLevel: [{ key: 'temperingPct', value: 8 }], baseStones: 900, stoneGrowth: 3, materialMult: 1.2, description: 'Scalding medicinal water that a tempered body soaks up faster.' },
-  { id: 'spiritSpring', name: 'Spirit Spring', icon: '⛲', maxLevel: 10, perLevel: [{ key: 'maxHpPct', value: 2 }, { key: 'hpRegenFlat', value: 4 }], baseStones: 700, stoneGrowth: 3, materialMult: 1, description: 'A spring drawn up through the vein. Wounds close in it and the body fills out.' },
+  { id: 'spiritSpring', name: 'Spirit Spring', icon: '⛲', maxLevel: 10, perLevel: [{ key: 'maxHpPct', value: 2 }, { key: 'hpRegenFlat', value: 4 }, { key: 'hpRegenPct', value: 0.2 }], baseStones: 700, stoneGrowth: 3, materialMult: 1, description: 'A spring drawn up through the vein. Wounds close in it and the body fills out.' },
   {
     id: 'guardianArray', name: 'Guardian Array', icon: '🛡️', maxLevel: 10, perLevel: [], baseStones: 800, stoneGrowth: 3, materialMult: 1.2,
     description: 'An array laid round the entrance. Raiders who come for your abode meet it first.',

@@ -53,14 +53,16 @@ export const BEAST_SPECIES: BeastSpeciesDef[] = [
   },
   {
     id: 'ironTortoise', name: 'Iron-Shell Tortoise', icon: '🐢', eggItem: 'egg_ironTortoise', tamingLevel: 15, hatchSec: 3600,
-    perLevel: [{ key: 'physiqueFlat', value: 1.5 }, { key: 'maxHpPct', value: 0.4 }], combatPower: 0.15,
+    // Flat stats alone were worth nothing past Core Formation; a share of the stat grows with you, as
+    // the bodies' do (data/flatShares.ts). El [FATE], 2026-11-09.
+    perLevel: [{ key: 'physiqueFlat', value: 1.5 }, { key: 'physiquePct', value: 0.3 }, { key: 'maxHpPct', value: 0.4 }], combatPower: 0.15,
     eggSource: { monsterId: 'ironbackBoar', chance: 0.012 }, eggPrice: 300,
     description: 'Slow, patient and very hard to kill. Its calm seeps into its master.',
     mount: { height: 1.8, seat: 1 },
   },
   {
     id: 'frostSerpent', name: 'Frost Soul Serpent', icon: '🐍', eggItem: 'egg_frostSerpent', tamingLevel: 24, hatchSec: 5400,
-    perLevel: [{ key: 'soulDefenseFlat', value: 1 }, { key: 'qiRegenFlat', value: 0.05 }], combatPower: 0.35,
+    perLevel: [{ key: 'soulDefenseFlat', value: 1 }, { key: 'soulDefensePct', value: 0.4 }, { key: 'qiRegenFlat', value: 0.05 }, { key: 'qiRegenPct', value: 0.2 }], combatPower: 0.35,
     eggSource: { monsterId: 'blackwindPython', chance: 0.01 }, eggPrice: 700,
     description: 'Its gaze chills the soul. It coils around your meridians when you sleep.',
   },

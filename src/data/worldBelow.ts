@@ -185,7 +185,7 @@ export const BELOW_SPECIES: BeastSpeciesDef[] = [
   },
   {
     id: 'lanternMoth', name: 'Lantern Moth', icon: '🦋', eggItem: 'egg_lanternMoth', tamingLevel: 48, hatchSec: 18000,
-    perLevel: [{ key: 'insightPct', value: 0.2 }, { key: 'soulDefenseFlat', value: 1.2 }], combatPower: 0.4,
+    perLevel: [{ key: 'insightPct', value: 0.2 }, { key: 'soulDefenseFlat', value: 1.2 }, { key: 'soulDefensePct', value: 0.4 }], combatPower: 0.4,
     eggSource: { monsterId: 'lanternMoth', chance: 0.01 }, eggPrice: 18000,
     description: 'Raised by your lamp rather than a soul’s, it eats only the light you are done with, and thinks by it.',
   },
