@@ -200,6 +200,17 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  104: (raw) => {
+    // One queue for every activity (El [FATE]): the work queue and the combat queue become one list.
+    // Whichever was running goes first, so it carries on where it was.
+    const crafts = ((raw.craftQueue ?? []) as { actionId: string; qty: number; made: number }[]).map((j) => ({ kind: 'craft', actionId: j.actionId, qty: j.qty, made: j.made ?? 0 }));
+    const fights = ((raw.combatQueue ?? []) as { regionId: string; monsterId: string; qty: number; done: number }[]).map((j) => ({ kind: 'fight', regionId: j.regionId, monsterId: j.monsterId, qty: j.qty, done: j.done ?? 0 }));
+    const fighting = raw.action?.type === 'combat' && raw.action?.queued;
+    raw.activityQueue = fighting ? [...fights, ...crafts] : [...crafts, ...fights];
+    delete raw.craftQueue;
+    delete raw.combatQueue;
+    return raw;
+  },
   103: (raw) => {
     // The perks of a player-run sect hall.
     raw.hallLevel ??= 0;

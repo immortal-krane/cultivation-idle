@@ -123,7 +123,7 @@ DAO_ABILITIES.push(
   utility('destruction', 'To Unmake', [25, 40, 60], (v) => `The market pays ${v}% more for gear you sell.`),
   utility('fate', 'Knotted Thread', [1, 1, 2], (v) => `${v === 1 ? 'Once' : 'Twice'} a day, a failed check in an opportunity passes instead.`),
   utility('fortune', 'Ready for It', [15, 25, 40], (v) => `Opportunities come ${v}% more often.`),
-  utility('order', 'A Place for Everything', [10, 15, 20], (v) => `While your work queue runs, its jobs go ${v}% faster.`),
+  utility('order', 'A Place for Everything', [10, 15, 20], (v) => `While your queue runs, its crafts go ${v}% faster.`),
   utility('truth', 'What Is So', [50, 75, 100], (v) => `Traps in secret realms hurt ${v}% less.`),
   utility('dream', 'The Other Life', [10, 15, 20], (v) => `While you are away, you learn Dao insight at ${v}% of the pace of contemplation.`),
   utility('wisdom', 'Knowing What to Do', [25, 40, 60], (v) => `Your lessons take a disciple ${v}% further.`),

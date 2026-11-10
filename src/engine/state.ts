@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 104;
+export const SAVE_VERSION = 105;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -452,22 +452,47 @@ export interface Goal {
   qty: number;
 }
 
-/** A job in the work queue: make (or gather) this recipe so many times. */
+/** A job in the queue: make (or gather) this recipe so many times. */
 export interface CraftJob {
+  kind: 'craft';
   actionId: string;
   qty: number;
   /** How many have been made so far. */
   made: number;
 }
 
+/** A job in the queue: so many kills of one beast. */
+export interface FightJob {
+  kind: 'fight';
+  regionId: string;
+  monsterId: string;
+  qty: number;
+  done: number;
+}
+
+/** The activities with no count of their own, queued for a time (systems/activityQueue.ts). */
+export type TimedActivity = 'meditate' | 'temper' | 'nurtureSoul' | 'refineDantian' | 'contemplate' | 'comprehendUnique';
+
+/** A job in the queue: an activity for so long, or until it stops by itself (`sec` 0). */
+export interface TimedJob {
+  kind: 'timed';
+  activity: TimedActivity;
+  /** The Dao to contemplate, for `contemplate`. */
+  daoId?: DaoId;
+  sec: number;
+  spent: number;
+}
+
+export type QueueJob = CraftJob | FightJob | TimedJob;
+
+/** queued: started by the activity queue, so it counts toward the queue's first job and moves on when that is done. */
 export type ActionState =
-  | { type: 'meditate' }
-  | { type: 'nurtureSoul' }
-  | { type: 'refineDantian' }
-  | { type: 'contemplate'; daoId: DaoId }
-  | { type: 'comprehendUnique' }
-  | { type: 'temper'; progressSec: number; resting?: boolean }
-  /** queued: started by the work queue, so it counts toward the queue's first job and moves on when that is done. */
+  | { type: 'meditate'; queued?: boolean }
+  | { type: 'nurtureSoul'; queued?: boolean }
+  | { type: 'refineDantian'; queued?: boolean }
+  | { type: 'contemplate'; daoId: DaoId; queued?: boolean }
+  | { type: 'comprehendUnique'; queued?: boolean }
+  | { type: 'temper'; progressSec: number; resting?: boolean; queued?: boolean }
   | { type: 'skill'; actionId: string; progressSec: number; queued?: boolean }
   | { type: 'combat'; regionId: string; monsterId: string; queued?: boolean }
   | { type: 'dungeon'; dungeonId: string; index: number }
@@ -1320,12 +1345,10 @@ export interface GameState {
   daoQueue: DaoId[];
   /** Break the early Dao levels through by themselves at this chance or better (data/daos.ts, DAO_AUTO_MAX_LEVEL); 0: off. */
   daoAuto: number;
-  /** Work to do in turn on the professions' pages, first first (systems/skills.ts, CRAFT_QUEUE_MAX). */
-  craftQueue: CraftJob[];
+  /** Crafts, fights and timed activities to do in turn, first first (systems/activityQueue.ts). */
+  activityQueue: QueueJob[];
   /** Named sets of gear and belt to change into at once (systems/presets.ts). */
   gearSets: GearSet[];
-  /** So many kills of one beast, then the next (systems/combatQueue.ts). */
-  combatQueue: { regionId: string; monsterId: string; qty: number; done: number }[];
   /** Things you are working toward, shown in the sidebar (systems/presets.ts). */
   goals: Goal[];
   /** The unique Dao chosen this life, fused from two Daos at level 9 (data/daos.ts). */
@@ -1666,9 +1689,8 @@ export function createInitialState(seed: number, now: number): GameState {
     daos: Object.fromEntries(ALL_DAO_ORDER.map((id) => [id, newDao()])) as Record<DaoId, DaoProgress>,
     daoQueue: [],
     daoAuto: 0,
-    craftQueue: [],
+    activityQueue: [],
     gearSets: [],
-    combatQueue: [],
     goals: [],
     opportunities: { inbox: [], nextUid: 1, record: {}, pending: [] },
     sect: { id: null, rank: 0, contribution: 0, totalContribution: 0, left: [], missions: [], nextMissionUid: 1, nextPostAt: 0, stipendMonth: 0, tournamentDate: '', innerWeek: -1, elderMonth: -1, pavilionFloor: 1, trialDay: -1 },

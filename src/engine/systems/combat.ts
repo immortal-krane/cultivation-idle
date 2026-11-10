@@ -1,5 +1,5 @@
 import { daoPress } from './beyond';
-import { fightQueueKill } from './combatQueue';
+import { queueKill } from './activityQueue';
 import { abilityExtra, abilityTier, abilityValue, atUnity, fusedIs } from './daoAbilities';
 import { BURN_SEC, BURN_STACKS, CHAOS_EFFECTS, CHAOS_SEC, DEATH_STACKS, BIG_HIT_SHARE, FLOW_GUARD_SEC, LIFE_COOLDOWN_SEC, PAINTING_SEC, ROOTED_AFTER_SEC, ROOTED_HOLD_SHARE, SABER_PAUSE_SEC, SLOW_STACKS } from '../../data/daoAbilities';
 import { beltSize } from './beyondPath';
@@ -830,18 +830,8 @@ function onKill(g: GameContext, m: MonsterDef): void {
   // A treasure lead in this region comes a kill closer (systems/treasureLeads.ts).
   if (action?.type === 'combat') progressLeads(g, action.regionId);
   c.respawnSec = RESPAWN_SEC;
-  // The combat queue: this job done, on to the next, or home when there are none.
-  const next = fightQueueKill(g);
-  if (next === 'done') {
-    s.combat = null;
-    s.action = { type: 'meditate' };
-    s.buffs = s.buffs.filter((b) => b.kind !== 'technique');
-    g.log('Combat queue: all done. You return to meditation.', 'success');
-    g.invalidate();
-  } else if (next) {
-    s.action = { type: 'combat', regionId: next.regionId, monsterId: next.monsterId, queued: true };
-    c.nextMonsterId = next.monsterId;
-  }
+  // The activity queue: this job's count reached, on to the next, or home when there are none.
+  queueKill(g);
 }
 
 /** An Escape Talisman on the belt saves the cultivator from a lethal blow. */

@@ -43,7 +43,7 @@ export const DAO_UNITY: Record<DaoId, UnityEffect> = {
   destruction: { name: 'Ashes to Runes', says: 'A 20% chance that gear you sell leaves a Refining Stone.' },
   fate: { name: 'The Weaver', says: 'Luck checks in opportunities count 10 more luck.' },
   fortune: { name: 'Windfall', says: 'A 10% chance that an opportunity brings another with it.' },
-  order: { name: 'Clockwork', says: 'While your work queue runs, 5% of crafts use no materials.' },
+  order: { name: 'Clockwork', says: 'While your queue runs, 5% of its crafts use no materials.' },
   truth: { name: 'Unveiled', says: 'Searching a chamber in a secret realm always finds what is there.' },
   dream: { name: 'Lucid', says: 'While you are away, now and then an epiphany comes to the Dao you know best.' },
   wisdom: { name: 'The Lesson Returned', says: 'Teaching a disciple no longer costs you comprehension or qi.' },

@@ -1,5 +1,5 @@
 import { tendByHand } from './systems/handcraft';
-import { queueFight, unqueueFight } from './systems/combatQueue';
+import { moveEarlier, queueCraft, queueFight, queueRunning, queueTimed, runQueue, tickQueue, unqueue } from './systems/activityQueue';
 import { abilityValue, atUnity } from './systems/daoAbilities';
 import type { DaoAbilitySlot } from '../data/daoAbilities';
 import { setAbilitySlot, setSideJob, stepAhead, tickDaoUtility } from './systems/daoAbilities';
@@ -19,7 +19,7 @@ import type { EquipSlot, PathId, RootGrade, SkillId } from '../data/types';
 import { computeTotals, pathLevel } from './modifiers';
 import { newSeed } from './rng';
 import { clearStorage, exportString, importString, loadFromStorage, saveToStorage } from './save';
-import { BIO_MAX, createInitialState, type Blow, type GameContext, type GameState, type GearSetParts, type GlyphHolder, type LogEntry, type LogKind, type ModifierTotals } from './state';
+import { BIO_MAX, createInitialState, type Blow, type GameContext, type GameState, type GearSetParts, type GlyphHolder, type LogEntry, type LogKind, type ModifierTotals, type TimedActivity } from './state';
 import { awayStory } from './systems/away';
 import { playerStats, toxicityThreshold } from './stats';
 import { RESISTANCE_CAP } from '../data/resistance';
@@ -174,7 +174,7 @@ import {
 import { announceRealms, checkRealmClosing, chooseFloor, enterSecretRealm, enterWithSeal } from './systems/secretRealm';
 import { fightWarBattle, tickSectWar, type WarBattleResult } from './systems/sectWar';
 import { assaultWorldBoss, claimWorldBoss, tickWorldBoss, type WorldBossAssault } from './systems/worldBoss';
-import { canPerform, queueCraft, runQueue, tickSkill, unqueueCraft } from './systems/skills';
+import { canPerform, tickSkill } from './systems/skills';
 import { checkDailyReset, claimDailyTask, tickTime } from './systems/time';
 import { plantArray, raiseTreasure, type StormStrike, type TribulationReport } from './systems/tribulation';
 import { titleEarned } from '../data/titles';
@@ -386,6 +386,7 @@ export class Game implements GameContext {
     tickTravel(this);
     tickGu(this);
     tickSpiritVein(this);
+    const queueWasRunning = queueRunning(s);
     if (s.action?.type === 'skill') tickSkill(this, dt);
     else if (s.action?.type === 'combat' || s.action?.type === 'dungeon' || s.action?.type === 'invasion') tickCombat(this, dt);
     else if (s.action?.type === 'contemplate') tickContemplation(this, dt);
@@ -393,6 +394,7 @@ export class Game implements GameContext {
     else if (s.action?.type === 'temper') tickTempering(this, dt);
     else if (s.action?.type === 'nurtureSoul') tickSoul(this, dt);
     else if (s.action?.type === 'refineDantian') tickRefining(this, dt);
+    tickQueue(this, dt, queueWasRunning);
     s.playSec += dt;
     if (this.replayClock !== null) this.replayClock += dt * 1000;
   }
@@ -711,23 +713,64 @@ export class Game implements GameContext {
     this.commit();
   }
 
-  /** Add a job to the work queue: this recipe, so many times. */
-  queueCraft(actionId: string, qty: number): void {
-    if (queueCraft(this, actionId, qty)) this.commit();
+  // ── The activity queue (systems/activityQueue.ts) ──
+
+  /** Add a craft to the queue: this recipe, so many times. */
+  queueCraft(actionId: string, qty: number): boolean {
+    const ok = queueCraft(this.state, actionId, qty);
+    if (ok) this.commit();
+    return ok;
   }
 
-  /** Take a job out of the work queue. */
-  unqueueCraft(index: number): void {
-    unqueueCraft(this, index);
+  /** Add a fight to the queue: so many kills of this beast. */
+  queueFight(regionId: string, monsterId: string, qty: number): boolean {
+    const ok = queueFight(this.state, regionId, monsterId, qty);
+    if (ok) this.commit();
+    return ok;
+  }
+
+  /** Add an activity to the queue for so many hours, or until it stops by itself (0). */
+  queueTimed(activity: TimedActivity, hours: number, daoId?: DaoId): boolean {
+    const ok = queueTimed(this.state, activity, hours, daoId);
+    if (ok) this.commit();
+    return ok;
+  }
+
+  /** Take a job out of the queue. Taking out the one under way moves on to the next. */
+  unqueue(index: number): void {
+    if (unqueue(this.state, index)) this.carryOnQueue();
     this.commit();
   }
 
-  /** Set the work queue going, from its first job that can be done now. */
-  startQueue(): void {
-    if (this.sealedIn()) return;
+  /** Move a job one place earlier. */
+  moveQueuedEarlier(index: number): void {
+    if (moveEarlier(this.state, index)) this.carryOnQueue();
+    this.commit();
+  }
+
+  /** The job under way is gone from the front: start what is there now, or go back to meditation. */
+  private carryOnQueue(): void {
     this.stopCombat();
-    if (!runQueue(this)) this.log('Nothing in the work queue can be done now.', 'warning');
+    if (!runQueue(this)) this.state.action = { type: 'meditate' };
+  }
+
+  /** Set the queue going, or carry on with it from where it was paused, from its first job that can be done now. */
+  runQueue(): void {
+    if (this.sealedIn()) return;
+    const head = this.state.activityQueue[0];
+    if (head?.kind === 'fight' && this.state.player.hp < playerStats(this.state, this.mods()).maxHp * 0.1) {
+      this.log('You are too wounded to fight. Rest first.', 'warning');
+      this.emit();
+      return;
+    }
+    this.stopCombat();
+    if (!runQueue(this)) this.log('Nothing in the queue can be done now.', 'warning');
     this.commit();
+  }
+
+  /** Whether the queue is what you are doing now. */
+  queueRunning(): boolean {
+    return queueRunning(this.state);
   }
 
   startCombat(regionId: string, monsterId: string): void {
@@ -750,29 +793,6 @@ export class Game implements GameContext {
     this.state.combat = { ...newCombatState(monsterId), resource };
     this.log(`You engage ${MONSTERS[monsterId].name}.`, 'info');
     this.commit();
-  }
-
-  queueFight(regionId: string, monsterId: string, qty: number): boolean {
-    const ok = queueFight(this.state, regionId, monsterId, qty);
-    if (ok) this.commit();
-    return ok;
-  }
-
-  unqueueFight(index: number): void {
-    if (unqueueFight(this.state, index)) this.stopAction();
-    else this.commit();
-  }
-
-  /** Start the combat queue, or carry on with it from where it was paused. */
-  runFightQueue(): void {
-    const job = this.state.combatQueue[0];
-    if (!job) return;
-    this.startCombat(job.regionId, job.monsterId);
-    const a = this.state.action;
-    if (a?.type === 'combat' && a.monsterId === job.monsterId) {
-      a.queued = true;
-      this.commit();
-    }
   }
 
   startDungeon(dungeonId: string): void {

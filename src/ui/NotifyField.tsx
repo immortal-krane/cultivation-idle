@@ -8,7 +8,7 @@ const ALERTS: { id: AlertKind; label: string }[] = [
   { id: 'seclusion', label: 'A seclusion ends' },
   { id: 'defeat', label: 'Driven out of a fight' },
   { id: 'secretRealm', label: 'A secret realm opens' },
-  { id: 'queue', label: 'The work queue finishes' },
+  { id: 'queue', label: 'The queue finishes' },
   { id: 'invasion', label: 'Invaders march on a town' },
 ];
 

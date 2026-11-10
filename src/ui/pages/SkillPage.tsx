@@ -1,12 +1,12 @@
-import { roomFor } from '../../engine/supporter';
 import { useState } from 'react';
 import { goalHave } from '../../engine/systems/presets';
 import { haveForCost } from '../../engine/systems/inventory';
 import { ITEMS } from '../../data/items';
 import { REALMS, realmTitle } from '../../data/realms';
-import { actionsForSkill, SKILL_ACTIONS, SKILLS, CAPPED_XP_RATE, nextSkillTitle, professionCap, skillTitle } from '../../data/skills';
+import { actionsForSkill, SKILLS, CAPPED_XP_RATE, nextSkillTitle, professionCap, skillTitle } from '../../data/skills';
 import type { SkillActionDef, SkillId } from '../../data/types';
-import { bonusChance, canPerform, comprehension, effectiveInterval, madeTwoAtATime, nextLevelEta, queueRunning, skillCap, skillLevel } from '../../engine/systems/skills';
+import { bonusChance, canPerform, comprehension, effectiveInterval, madeTwoAtATime, nextLevelEta, skillCap, skillLevel } from '../../engine/systems/skills';
+import { ActivityQueue } from '../ActivityQueue';
 import { levelProgress, MAX_COMPREHENSION, MAX_LEVEL, xpForLevel } from '../../engine/xp';
 import { Bar, ItemQty, PageHeader } from '../components';
 import { duration, fmt, fmtInt, pct } from '../format';
@@ -18,7 +18,7 @@ import { sourcePageOf } from '../../engine/systems/skills';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { useGo } from '../go';
 import { ItemName } from '../ItemTip';
-import { CRAFT_JOB_MAX, CRAFT_QUEUE_MAX, MASTERED_COMPREHENSION } from '../../data/crafting';
+import { CRAFT_JOB_MAX, MASTERED_COMPREHENSION } from '../../data/crafting';
 import { recipeKind, recipeKinds, recipeMatches } from '../recipeFind';
 import { CraftingSetup, FarmPanel, FormationSlots, QualityPreview } from './ArtisanPanels';
 import { BeastPanel, DivinationPanel, PuppetPanel } from './M6Panels';
@@ -210,82 +210,42 @@ function Bands({ skill, level }: { skill: SkillId; level: number }) {
 }
 
 /**
- * The work queue (the roadmap's crafting queue): up to CRAFT_QUEUE_MAX jobs from any profession,
- * done in turn. Folded, like the recipes, so a page with nothing queued looks as it always did; the
- * summary says what is queued and whether it is running.
+ * The queue (ui/ActivityQueue.tsx), with this profession's recipes to add to it: those you can take
+ * on now by level and realm, best first.
  */
 function WorkQueue({ skill }: { skill: SkillId }) {
   const game = useGame();
   const s = game.state;
-  const q = s.craftQueue;
-  const running = queueRunning(s);
-  // Recipes you can take on now by level and realm, best first.
   const open = actionsForSkill(skill)
     .filter((a) => skillLevel(s, skill) >= a.level && (a.realmReq === undefined || s.player.realm >= a.realmReq))
     .sort((a, b) => b.level - a.level);
   const [pick, setPick] = useState('');
   const [qty, setQty] = useState(10);
   const chosen = open.some((a) => a.id === pick) ? pick : (open[0]?.id ?? '');
-  return (
-    <details className="panel venue mb-3 work-queue">
-      <summary>
-        <span className="venue-title">Work queue</span>
-        <span className={`detail-2 text-xs ${running ? 'jade' : 'faint'}`}>
-          {q.length === 0 ? 'Empty' : `${q.length} of ${roomFor(CRAFT_QUEUE_MAX)} jobs · ${running ? 'running' : 'paused'}`}
-        </span>
-      </summary>
-      <div className="col stack-2">
-        <span className="faint text-xs">
-          Up to {roomFor(CRAFT_QUEUE_MAX)} jobs from any profession, done in turn, away or not. When one is done, or runs out of what it
-          needs, the next begins; with none left you return to meditation. Starting anything by hand pauses the queue.
-        </span>
-        {q.map((job, i) => {
-          const a = SKILL_ACTIONS[job.actionId];
-          return (
-            <div key={`${i}-${job.actionId}`} className="spread wrap">
-              <span className="col" style={{ gap: 2, flex: '1 1 200px' }}>
-                <span>
-                  {i + 1}. {SKILLS[a.skill].icon} {a.name} <span className="faint text-xs">· {SKILLS[a.skill].name}</span>
-                </span>
-                <Bar value={job.made} max={job.qty} label={`${fmtInt(job.made)} / ${fmtInt(job.qty)}`} />
-              </span>
-              <button className="small" aria-label={`Take ${a.name} out of the queue`} onClick={() => game.unqueueCraft(i)}>
-                ✕
-              </button>
-            </div>
-          );
-        })}
-        {q.length > 0 && !running && (
-          <button className="primary" onClick={() => game.startQueue()}>
-            {q.some((j) => j.made > 0) ? 'Resume the queue' : 'Start the queue'}
-          </button>
-        )}
-        {q.length < roomFor(CRAFT_QUEUE_MAX) && open.length > 0 && (
-          <div className="row wrap">
-            <select aria-label="Recipe to queue" value={chosen} onChange={(e) => setPick(e.target.value)}>
-              {open.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name} (level {a.level})
-                </option>
-              ))}
-            </select>
-            <input
-              type="number"
-              aria-label="How many times"
-              min={1}
-              max={CRAFT_JOB_MAX}
-              value={qty}
-              onChange={(e) => setQty(Number(e.target.value))}
-              style={{ width: '6em' }}
-            />
-            <button disabled={!chosen || !(qty >= 1)} onClick={() => game.queueCraft(chosen, qty)}>
-              Add to the queue
-            </button>
-          </div>
-        )}
-      </div>
-    </details>
+  const adder = open.length > 0 && (
+    <div className="row wrap">
+      <select aria-label="Recipe to queue" value={chosen} onChange={(e) => setPick(e.target.value)}>
+        {open.map((a) => (
+          <option key={a.id} value={a.id}>
+            {a.name} (level {a.level})
+          </option>
+        ))}
+      </select>
+      <input
+        type="number"
+        aria-label="How many times"
+        min={1}
+        max={CRAFT_JOB_MAX}
+        value={qty}
+        onChange={(e) => setQty(Number(e.target.value))}
+        style={{ width: '6em' }}
+      />
+      <button disabled={!chosen || !(qty >= 1)} onClick={() => game.queueCraft(chosen, qty)}>
+        Add the recipe
+      </button>
+    </div>
   );
+  return <ActivityQueue adder={adder} />;
 }
 
 /** Levels per fold. Twenty is one realm's worth of cap at the low end and a readable group at the top. */

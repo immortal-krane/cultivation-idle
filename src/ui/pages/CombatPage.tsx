@@ -1,6 +1,6 @@
-import { roomFor } from '../../engine/supporter';
 import { BELOW_OPENS } from '../../data/worldBelow';
-import { COMBAT_JOB_MAX, COMBAT_QUEUE_MAX, fightQueueRunning } from '../../engine/systems/combatQueue';
+import { COMBAT_JOB_MAX, queueRoom } from '../../engine/systems/activityQueue';
+import { ActivityQueue } from '../ActivityQueue';
 import type { Blow } from '../../engine/state';
 import { belowBlocker } from '../../engine/systems/worldBelow';
 import { useState, type CSSProperties } from 'react';
@@ -77,7 +77,7 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
       <InvasionPanel />
       {s.combat && (s.action?.type === 'combat' || s.action?.type === 'dungeon' || s.action?.type === 'invasion') && <BattlePanel />}
 
-      <CombatQueuePanel />
+      {s.activityQueue.length > 0 && <ActivityQueue startOpen />}
       <FoeSearch regions={[...reachable, ...below]} perJob={perJob} setPerJob={setPerJob} />
 
       <div className="tabs">
@@ -141,44 +141,6 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
       <TalismanBelt />
       <GearSets />
     </div>
-  );
-}
-
-/** The combat queue (systems/combatQueue.ts): so many kills of one beast, then the next. */
-function CombatQueuePanel() {
-  const game = useGame();
-  const s = game.state;
-  const q = s.combatQueue;
-  if (!q.length) return null;
-  const running = fightQueueRunning(s);
-  return (
-    <section className="panel col mb-3" aria-label="Combat queue" style={{ gap: 6 }}>
-      <div className="spread wrap">
-        <h3 style={{ margin: 0 }}>Combat queue</h3>
-        <span className={`text-xs ${running ? 'jade' : 'faint'}`}>
-          {q.length} of {roomFor(COMBAT_QUEUE_MAX)} · {running ? 'running' : 'paused'}
-        </span>
-      </div>
-      {q.map((job, i) => (
-        <div key={`${i}-${job.monsterId}`} className="spread wrap">
-          <span className="col" style={{ gap: 2, flex: '1 1 200px' }}>
-            <span>
-              {i + 1}. {MONSTERS[job.monsterId].name}
-            </span>
-            <Bar value={job.done} max={job.qty} label={`${job.done.toLocaleString()} / ${job.qty.toLocaleString()}`} />
-          </span>
-          <button className="small" aria-label={`Take ${MONSTERS[job.monsterId].name} out of the queue`} onClick={() => game.unqueueFight(i)}>
-            ✕
-          </button>
-        </div>
-      ))}
-      <div>
-        <button className={running ? 'small' : 'small primary'} onClick={() => (running ? game.stopAction() : game.runFightQueue())}>
-          {running ? 'Pause' : 'Start the queue'}
-        </button>
-      </div>
-      <span className="faint text-xs">Each job is done in turn, away or not, and then you return to meditation. A defeat, or starting anything by hand, pauses it.</span>
-    </section>
   );
 }
 
@@ -297,9 +259,9 @@ function MonsterCard({ regionId, monsterId, perJob = 50, place }: { regionId: st
         </button>
         <button
           className="small"
-          disabled={s.combatQueue.length >= roomFor(COMBAT_QUEUE_MAX)}
-          aria-label={`Add ${perJob} kills of ${m.name} to the combat queue`}
-          title={`Add ${perJob} kills to the combat queue`}
+          disabled={queueRoom(s) <= 0}
+          aria-label={`Add ${perJob} kills of ${m.name} to the queue`}
+          title={`Add ${perJob} kills to the queue`}
           onClick={() => game.queueFight(regionId, monsterId, perJob)}
         >
           +

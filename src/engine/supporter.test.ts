@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { REGIONS } from '../data/combat';
 import { Game } from './game';
 import { createInitialState } from './state';
-import { COMBAT_QUEUE_MAX } from './systems/combatQueue';
+import { QUEUE_MAX } from './systems/activityQueue';
 import { isSupporter, roomFor, setSupporter } from './supporter';
 
 function game(): Game {
@@ -23,15 +23,15 @@ describe('the Supporter Pack', () => {
     expect(roomFor(10)).toBe(10);
   });
 
-  it('gives a supporter twice the combat queue', () => {
+  it('gives a supporter twice the queue', () => {
     const region = REGIONS[0];
     const fill = (g: Game) => {
-      for (let i = 0; i < COMBAT_QUEUE_MAX * 3; i++) g.queueFight(region.id, region.monsters[0], 1);
-      return g.state.combatQueue.length;
+      for (let i = 0; i < QUEUE_MAX * 3; i++) g.queueFight(region.id, region.monsters[0], 1);
+      return g.state.activityQueue.length;
     };
-    expect(fill(game())).toBe(COMBAT_QUEUE_MAX);
+    expect(fill(game())).toBe(QUEUE_MAX);
     setSupporter(true);
-    expect(fill(game())).toBe(COMBAT_QUEUE_MAX * 2);
+    expect(fill(game())).toBe(QUEUE_MAX * 2);
   });
 
   it('is nowhere in a save, so a save carries no purchase and editing one opens nothing', () => {

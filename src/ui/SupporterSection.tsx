@@ -7,7 +7,7 @@ import { useSession } from './auth/useSession';
 /** What the pack opens, as the Settings page and the guide say it. It sells no power. */
 const SUPPORTER_PERKS = [
   `${SUPPORTER_SLOTS} cultivators on your account instead of ${MAX_SLOTS}`,
-  'Twice the room for gear sets, formation layouts, the work queue and the combat queue',
+  'Twice the room for gear sets, formation layouts and the queue',
   'The Plum Blossom theme',
   'A mark beside your name on the Heavenly Ranking, if you want it',
   'Your name on the supporters list below, if you want it',

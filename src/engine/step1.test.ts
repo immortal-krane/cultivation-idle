@@ -10,7 +10,7 @@ import { generateMission } from './systems/sect';
 import { xpForLevel } from './xp';
 import { upgradeRaw } from './save';
 import { createInitialState } from './state';
-import { fightQueueRunning } from './systems/combatQueue';
+import { QUEUE_MAX, queueRunning as fightQueueRunning } from './systems/activityQueue';
 import { formationSlotCount, presetMissing } from './systems/formations';
 import { addItem, itemCount, removeItem } from './systems/inventory';
 import { gainSkillXp, realmInsightMult } from './systems/skills';
@@ -58,11 +58,11 @@ describe('formation presets', () => {
   it('come to an old save empty', () => {
     const raw = JSON.parse(JSON.stringify(createInitialState(1, 0)));
     delete raw.formations.presets;
-    delete raw.combatQueue;
+    delete raw.activityQueue;
     raw.version = 99;
     const s = upgradeRaw(raw);
     expect(s.formations.presets).toEqual([]);
-    expect(s.combatQueue).toEqual([]);
+    expect(s.activityQueue).toEqual([]);
   });
 });
 
@@ -82,13 +82,13 @@ describe('the combat queue', () => {
     const g = strong();
     expect(g.queueFight(region.id, a, 2)).toBe(true);
     expect(g.queueFight(region.id, b, 1)).toBe(true);
-    g.runFightQueue();
+    g.runQueue();
     expect(fightQueueRunning(g.state)).toBe(true);
-    for (let i = 0; i < 4000 && g.state.combatQueue.length; i++) {
+    for (let i = 0; i < 4000 && g.state.activityQueue.length; i++) {
       g.state.player.hp = 1e12;
       g.simulate(0.25, 0.25);
     }
-    expect(g.state.combatQueue).toEqual([]);
+    expect(g.state.activityQueue).toEqual([]);
     expect(g.state.action?.type).toBe('meditate');
     expect(g.state.combat).toBeNull();
     expect(g.state.stats[`kill_${a}`]).toBeGreaterThanOrEqual(2);
@@ -98,12 +98,13 @@ describe('the combat queue', () => {
   it('is paused by starting something by hand, and carries on where it was', () => {
     const g = strong();
     g.queueFight(region.id, a, 1000);
-    g.runFightQueue();
+    g.runQueue();
     for (let i = 0; i < 400; i++) {
       g.state.player.hp = 1e12;
       g.simulate(0.25, 0.25);
     }
-    const done = g.state.combatQueue[0].done;
+    const job = g.state.activityQueue[0];
+    const done = job.kind === 'fight' ? job.done : -1;
     expect(done).toBeGreaterThan(0);
     g.startCombat(region.id, b);
     expect(fightQueueRunning(g.state)).toBe(false);
@@ -111,15 +112,15 @@ describe('the combat queue', () => {
       g.state.player.hp = 1e12;
       g.simulate(0.25, 0.25);
     }
-    expect(g.state.combatQueue[0].done).toBe(done);
-    g.runFightQueue();
+    expect(g.state.activityQueue[0]).toMatchObject({ done });
+    g.runQueue();
     expect(fightQueueRunning(g.state)).toBe(true);
   });
 
-  it('refuses a beast from another place, and more than ten jobs', () => {
+  it(`refuses a beast from another place, and more than ${QUEUE_MAX} jobs`, () => {
     const g = strong();
     expect(g.queueFight(region.id, 'noSuchBeast', 1)).toBe(false);
-    for (let i = 0; i < 10; i++) expect(g.queueFight(region.id, a, 1)).toBe(true);
+    for (let i = 0; i < QUEUE_MAX; i++) expect(g.queueFight(region.id, a, 1)).toBe(true);
     expect(g.queueFight(region.id, a, 1)).toBe(false);
   });
 });

@@ -31,7 +31,8 @@ import { OPPORTUNITIES, OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_INBOX_MAX } from '../
 import { UPPER_CHALLENGES_PER_DAY, UPPER_DEFEND_DAYS, UPPER_NAMES, UPPER_REACH, UPPER_TIERS } from '../data/upperSlab';
 import { OUTING_DAYS } from '../data/companionAsks';
 import { DAO_QUEUE_MAX } from '../data/daos';
-import { CRAFT_GRADES, CRAFT_QUEUE_MAX, EQUIP_GRADES, LEVEL_QUALITY, LEVEL_SPEED_PCT, LEVEL_YIELD_PCT, MASTERED_COMPREHENSION, PILL_GRADES, QUALITY_THRESHOLDS } from '../data/crafting';
+import { QUEUE_MAX } from '../engine/systems/activityQueue';
+import { CRAFT_GRADES, EQUIP_GRADES, LEVEL_QUALITY, LEVEL_SPEED_PCT, LEVEL_YIELD_PCT, MASTERED_COMPREHENSION, PILL_GRADES, QUALITY_THRESHOLDS } from '../data/crafting';
 import { MASTER_ACK_FOR_TRIAL, MASTER_FAVOUR_FOR_TRIAL } from '../data/lineage';
 import { discipleCap, DISCIPLE_MAX_REALM, DUTIES, HALLS, hallCap, MAX_GROUNDS, MAX_HALL_LEVEL, REPUTATION_TIERS } from '../data/ownSect';
 import { BODY_SLOTS_MAX, FUSE_GRADE, PHYSIQUE_STAGE_NAMES, PHYSIQUE_TOP } from '../data/physiques';
@@ -1300,10 +1301,11 @@ export function ProfessionsGuide() {
         Every craft with grades can be held to one, so what you make stacks.
       </p>
       <p>
-        <strong>The work queue</strong>, at the top of every profession&rsquo;s page, holds up to {CRAFT_QUEUE_MAX} jobs from
-        any profession: a recipe and how many times. Start it and it does them in turn, away or not. A job that is done, or runs
-        out of what it needs, gives way to the next, so gather the herbs first and brew them second; with none left you go back
-        to meditating. Starting anything by hand pauses it where it is.
+        <strong>The queue</strong>, at the top of every profession&rsquo;s page and on the Combat page, holds up to {QUEUE_MAX}{' '}
+        jobs: a recipe and how many times, a beast and how many kills, or an activity such as meditating, tempering your body or
+        contemplating a Dao, for so many hours or until it stops by itself. Start it and it does them in turn, away or not. A job
+        that is done, or can go no further, gives way to the next, so gather the herbs first and brew them second; with none left
+        you go back to meditating. Starting anything by hand, or losing a fight, pauses it where it is.
       </p>
       <Toc pages={SKILL_ORDER.map((id) => ({ key: `skill:${id}`, name: SKILLS[id].name }))} />
       {SKILL_ORDER.map((id) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CRAFT_QUEUE_MAX } from '../data/crafting';
+import { QUEUE_MAX } from './systems/activityQueue';
 import { MAX_WORKERS, PUPPET_XP_MULT, PUPPET_XP_MULT_FULL, WORKER_ROOM } from '../data/puppets';
 import { Game } from './game';
 import { upgradeRaw } from './save';
@@ -50,6 +50,6 @@ describe('a save from before', () => {
   });
 });
 
-it('the work queue holds ten jobs', () => {
-  expect(CRAFT_QUEUE_MAX).toBe(10);
+it('the queue holds twenty jobs: the old work queue and combat queue together', () => {
+  expect(QUEUE_MAX).toBe(20);
 });
