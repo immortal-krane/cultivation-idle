@@ -46,6 +46,10 @@ export interface DeviceSettings {
   alerts: Partial<Record<AlertKind, boolean>>;
   /** The sound each kind of Chronicle event makes, where the player chose one (ui/fx/GameFeedback.tsx). */
   sounds: Partial<Record<SoundCue, CueSound>>;
+  /** On a wide screen, the Chronicle folded to a narrow strip beside the page (App.tsx, a review 2026-11-10). */
+  chronicleFolded: boolean;
+  /** Page paintings drawn as a shorter band, for more of the page on the first screen. */
+  compactHeader: boolean;
 }
 
 export type LogFilter = 'all' | 'loot' | 'progress' | 'warnings';
@@ -106,6 +110,8 @@ const DEFAULTS: DeviceSettings = {
   textSize: 'normal',
   alerts: {},
   sounds: {},
+  chronicleFolded: false,
+  compactHeader: false,
 };
 
 /**

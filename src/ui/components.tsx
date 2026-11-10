@@ -19,20 +19,29 @@ import { ItemName } from './ItemTip';
  */
 export function Bar(props: { value: number; max: number; kind?: 'hp' | 'qi' | 'gold' | 'violet'; label?: ReactNode; tall?: boolean; ariaLabel?: string; trail?: boolean }) {
   const ratio = props.max > 0 ? Math.max(0, Math.min(1, props.value / props.max)) : 0;
+  // Smooth between the game's updates (layout.css, .bar > .fill), with two exceptions (a review,
+  // 2026-11-10). A progress bar that has just come round, full to empty, jumps there instead of
+  // sweeping backwards across the bar; and vitality or qi falling drops at once, the pale trail
+  // following, while rising they fill more slowly.
+  const prev = useRef(ratio);
+  const vital = props.kind === 'hp' || props.kind === 'qi';
+  const motion = ratio < prev.current - 0.5 && !vital && !props.trail ? 'snap' : vital && ratio < prev.current ? 'falling' : '';
+  prev.current = ratio;
   // A progressbar must have a name. When the visible label is plain text it serves as one; a bar with no name at all
   // is decoration beside text that already says the same thing, so it stays out of the accessibility tree.
   const name = props.ariaLabel ?? (typeof props.label === 'string' ? props.label : undefined);
   return (
     <div
-      className={`bar ${props.kind ?? ''} ${props.tall ? 'tall' : ''}`}
+      className={`bar ${props.kind ?? ''} ${props.tall ? 'tall' : ''} ${motion}`}
       role={name ? 'progressbar' : undefined}
       aria-valuemin={name ? 0 : undefined}
       aria-valuemax={name ? 100 : undefined}
       aria-valuenow={name ? Math.round(ratio * 100) : undefined}
       aria-label={name}
     >
-      {props.trail && <div className="trail" style={{ width: `${ratio * 100}%` }} />}
-      <div className="fill" style={{ width: `${ratio * 100}%` }} />
+      {/* Scaled, not resized: the same look, moved by the compositor instead of a layout each frame. */}
+      {props.trail && <div className="trail" style={{ transform: `scaleX(${ratio})` }} />}
+      <div className="fill" style={{ transform: `scaleX(${ratio})` }} />
       {props.label !== undefined && <div className="label">{props.label}</div>}
     </div>
   );
@@ -46,6 +55,9 @@ export function Bar(props: { value: number; max: number; kind?: 'hp' | 'qi' | 'g
  * looks like somewhere rather than a form. It was once a faint wash behind a full-width dialog,
  * which hid most of the painting behind the panels and scrolled the rest away.
  */
+/** How long a dialog takes to step back when closed (layout.css, modal-out). */
+const MODAL_CLOSE_MS = 140;
+
 export function Modal(props: {
   title: string;
   onClose?: () => void;
@@ -59,11 +71,28 @@ export function Modal(props: {
 }) {
   const dialog = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  useDialogFocus(dialog, props.onClose);
+  // Closed from its own ✕, the backdrop or Escape, a dialog steps back before it goes, as it rose to
+  // come (layout.css, .closing). A dialog its page closes for it still goes at once.
+  const [closing, setClosing] = useState(false);
+  const onClose = props.onClose;
+  const close = onClose
+    ? () => {
+        if (closing) return;
+        const still = document.documentElement.dataset.motion === 'reduced' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        if (still) return onClose();
+        setClosing(true);
+        // Back to itself afterwards, for a dialog whose close does not take it away (a step back).
+        setTimeout(() => {
+          onClose();
+          setClosing(false);
+        }, MODAL_CLOSE_MS);
+      }
+    : undefined;
+  useDialogFocus(dialog, close);
 
   const body = (
     <div
-      className={`modal panel ${props.wide && !props.art ? 'modal-wide' : ''} ${props.art ? 'has-art' : ''}`}
+      className={`modal panel ${props.wide && !props.art ? 'modal-wide' : ''} ${props.art ? 'has-art' : ''} ${closing ? 'closing' : ''}`}
       ref={dialog}
       onClick={(e) => e.stopPropagation()}
       role="dialog"
@@ -79,8 +108,8 @@ export function Modal(props: {
           )}
           <h2 id={titleId}>{props.title}</h2>
         </div>
-        {props.onClose && (
-          <button className="small" onClick={props.onClose} aria-label="Close">
+        {close && (
+          <button className="small" onClick={close} aria-label="Close">
             ✕
           </button>
         )}
@@ -94,11 +123,11 @@ export function Modal(props: {
   // the Martial Stage's challenge sheet came up under the panel below it (Fĕ̈r, on Edge).
   return createPortal(
     <div
-      className="modal-backdrop"
+      className={`modal-backdrop ${closing ? 'closing' : ''}`}
       /* a11y: convenience only. Escape closes this dialog, focus is trapped inside it and restored
          on the way out, and there is a labelled Close button — so clicking the backdrop is never
          the only way out. */
-      onClick={props.onClose}
+      onClick={close}
     >
       {props.art ? (
         // The painting is scenery, not part of the dialog: clicking it neither closes nor focuses.

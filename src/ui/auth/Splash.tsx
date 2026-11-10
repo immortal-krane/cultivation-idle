@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BrandRoundel } from '../art/Art';
+import { Bar } from '../components';
 
 /**
  * The screen between deciding to play and playing.
@@ -21,7 +22,8 @@ const LINES = [
   'Reading the flow of the world…',
 ];
 
-export function SessionSplash({ text }: { text: string }) {
+/** `progress`: time away being caught up, 0 to 1, shown under the line as a thin bar and a number. */
+export function SessionSplash({ text, progress }: { text: string; progress?: number }) {
   // The caller's line first, then drift through the others if it takes a while. A splash that
   // never changes looks stuck; one that changes says it is still working. The line is derived from
   // a tick rather than set in an effect, so there is no cascading render.
@@ -42,6 +44,12 @@ export function SessionSplash({ text }: { text: string }) {
           <span className="splash-ring" aria-hidden="true" />
         </div>
         <p className="splash-text">{line}</p>
+        {progress !== undefined && (
+          <div className="splash-progress">
+            <Bar value={progress} max={1} ariaLabel="Catching up on your time away" />
+            <span className="faint text-xs">{Math.round(progress * 100)}%</span>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1418,12 +1418,17 @@ details > summary { transition: color 0.15s; }
   to { transform: none; }
 }
 
-/* Every bar glides between the game's ten updates a second, instead of stepping. So short and even that a
-   cooldown resetting from full to empty only looks quick, not backwards. */
-.bar > .fill { transition: width 0.12s linear; }
-/* Vitality and qi drain and refill further, and are worth watching. */
+/* Every bar glides between the game's ten updates a second, instead of stepping: a little longer than
+   the gap between them, so the fill never stops. A bar that has come round from full to empty jumps
+   (.snap) rather than sweeping back across (ui/components.tsx, Bar). */
+.bar > .fill { transition: transform 0.12s linear, width 0.12s linear; }
+.bar.snap > .fill { transition: none; }
+/* Vitality and qi fill more slowly, and are worth watching; falling, they drop at once and the trail
+   follows (.falling). */
 .bar.hp > .fill,
-.bar.qi > .fill { transition: width 0.3s var(--ease-out); }
+.bar.qi > .fill { transition: transform 0.3s var(--ease-out), width 0.3s var(--ease-out); }
+.bar.hp.falling > .fill,
+.bar.qi.falling > .fill { transition: transform 0.1s var(--ease-out), width 0.1s var(--ease-out); }
 
 /* A tab or a page in the sidebar changes over, rather than switching in one frame. */
 .nav-item,
@@ -2191,3 +2196,104 @@ textarea.bio {
 @media (prefers-reduced-motion: reduce) {
   .focus-flash { animation: none; }
 }
+
+/* A dialog closed from its own ✕, backdrop or Escape steps back before it goes (ui/components.tsx,
+   Modal). Its contents stay at full strength: the colour of the backdrop fades, and the dialog only
+   moves, as it does arriving (DESIGN.md: never dim text with opacity). */
+.modal-backdrop.closing { animation: backdrop-out 0.14s ease-in forwards; }
+.modal.closing { animation: modal-out 0.14s ease-in forwards; pointer-events: none; }
+@keyframes backdrop-out {
+  from { background-color: rgba(0, 0, 0, 0.6); }
+  to { background-color: rgba(0, 0, 0, 0); }
+}
+@keyframes modal-out {
+  from { transform: none; }
+  to { transform: translateY(8px) scale(0.98); }
+}
+
+/* A dialog closed from its own ✕, backdrop or Escape steps back before it goes (ui/components.tsx,
+   Modal). Its contents stay at full strength: the colour of the backdrop fades, and the dialog only
+   moves, as it does arriving (DESIGN.md: never dim text with opacity). */
+.modal-backdrop.closing { animation: backdrop-out 0.14s ease-in forwards; }
+.modal.closing { animation: modal-out 0.14s ease-in forwards; pointer-events: none; }
+@keyframes backdrop-out {
+  from { background-color: rgba(0, 0, 0, 0.6); }
+  to { background-color: rgba(0, 0, 0, 0); }
+}
+@keyframes modal-out {
+  from { transform: none; }
+  to { transform: translateY(8px) scale(0.98); }
+}
+
+/* ── The Chronicle folded away, on a wide screen (App.tsx, a review 2026-11-10) ──
+   A narrow strip of the scroll with its seal, and a count of what has come since worth reading. On
+   a narrower screen the Chronicle is a sheet already, and none of this applies. */
+.log-strip, .log-fold { display: none; }
+@media (min-width: 1201px) {
+  .log-fold { display: inline-block; }
+  .app.log-folded { grid-template-columns: 236px 1fr 52px; }
+  .app.log-folded .log-panel { padding: 0; overflow: hidden; }
+  .app.log-folded .log-panel > :not(.log-strip) { display: none; }
+  .app.log-folded .log-strip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 100%;
+    padding: 28px 0 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: #2a1f15;
+    cursor: pointer;
+  }
+  .app.log-folded .log-strip .han { font-size: 26px; color: #7a2a1f; writing-mode: vertical-rl; }
+  .log-strip-count {
+    min-width: 22px;
+    padding: 2px 6px;
+    border-radius: 11px;
+    background: #8f261c;
+    color: #fff6e6;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .app.log-folded .log-strip:focus-visible { outline: 2px solid #7a2a1f; outline-offset: -4px; }
+}
+
+/* ── Compact page headers (Settings: data-header='compact') ── */
+:root[data-header='compact'] .page-banner { min-height: 0; padding-top: 14px; padding-bottom: 12px; }
+:root[data-header='compact'] .page-banner.has-art { min-height: 96px; }
+:root[data-header='compact'] .page-banner-title h1 { font-size: var(--text-xl); }
+
+/* ── Numbers that change in place keep their width, so what is beside them does not shift ── */
+.bar .label,
+.kv,
+.topbar,
+.ng-eta,
+.purse,
+.log-strip-count { font-variant-numeric: tabular-nums; }
+
+/* The craft under way on a profession page (ui/pages/SkillPage.tsx, NowWorking): in sight while
+   the recipes scroll beneath it, on a screen wide enough to spare the line. */
+.now-working {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  margin-bottom: 12px;
+  z-index: 3;
+}
+.now-working-name { flex: 0 1 auto; min-width: 0; font-weight: 600; }
+.now-working-bar { flex: 1 1 120px; min-width: 80px; }
+@media (min-width: 761px) {
+  .now-working { position: sticky; top: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
+}
+
+/* Your ordinary blows run together at speed (CombatPage, Floats): one total, a little larger. */
+.float.merged { font-size: 26px; }
+
+/* Catching up on time away, under the loading screen's line (ui/auth/Splash.tsx). */
+.splash-progress { display: grid; gap: 4px; justify-items: center; width: min(260px, 70vw); margin: 10px auto 0; }
+.splash-progress .bar { width: 100%; }

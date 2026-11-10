@@ -302,6 +302,9 @@ const colourOf = (e: BaseElement | null | undefined) => (e ? ELEMENT_COLOR[e] : 
  * A blow's number as it rises: whole up to a million, then short (9.3Sx), the way the game writes
  * every large number. Written out whole, a late realm's blows ran twenty digits off the fight.
  */
+/** More than this many ordinary blows of yours on screen at once, and they are shown as one total. */
+const MERGE_FLOATS_AT = 3;
+
 const blowAmount = (n: number) => (n < 1e6 ? fmtInt(n) : fmt(n));
 
 function newest(blows: ShownBlow[], test: (b: ShownBlow) => boolean): ShownBlow | undefined {
@@ -314,7 +317,18 @@ function newest(blows: ShownBlow[], test: (b: ShownBlow) => boolean): ShownBlow 
  * totals, so a screen reader is not read a stream of digits.
  */
 /** `tight` for a small portrait (yours), where the monster's wide spread would throw a number out of the panel. */
-function Floats({ blows, tight = false }: { blows: ShownBlow[]; tight?: boolean }) {
+function Floats({ blows: all, tight = false }: { blows: ShownBlow[]; tight?: boolean }) {
+  // At speed, your ordinary blows run together into one rising total ("1,234 ×5") rather than a
+  // cloud of digits over the foe (a review, 2026-11-10). Crits, arts, misses and blows taken stay
+  // their own, so what matters still stands out.
+  const plain = all.filter((b) => b.kind === 'strike' && b.by === 'you' && !b.crit && !b.technique);
+  let blows: (ShownBlow & { count?: number })[] = all;
+  if (plain.length > MERGE_FLOATS_AT) {
+    const last = plain[plain.length - 1];
+    const sum = plain.reduce((n, b) => n + (b.kind === 'strike' ? b.amount : 0), 0);
+    const merged = { ...last, id: plain[0].id, amount: sum, count: plain.length } as ShownBlow & { count: number };
+    blows = [...all.filter((b) => !plain.includes(b)), merged].sort((a, b) => a.id - b.id);
+  }
   return (
     <div className="floats" aria-hidden="true">
       {blows.map((b) => {
@@ -327,8 +341,8 @@ function Floats({ blows, tight = false }: { blows: ShownBlow[]; tight?: boolean 
         let cls = '';
         let tint: string | undefined;
         if (b.kind === 'strike') {
-          text = `${blowAmount(b.amount)}${b.crit ? '!' : ''}`;
-          cls = b.by === 'ally' ? 'ally' : b.crit ? 'crit' : 'dealt';
+          text = `${blowAmount(b.amount)}${b.crit ? '!' : ''}${'count' in b && b.count ? ` ×${b.count}` : ''}`;
+          cls = b.by === 'ally' ? 'ally' : b.crit ? 'crit' : 'count' in b && b.count ? 'dealt merged' : 'dealt';
           tint = colourOf(b.element);
         } else if (b.kind === 'struck') {
           text = `−${blowAmount(b.amount)}${b.crit ? '!' : ''}`;

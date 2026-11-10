@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useFlip } from '../useFlip';
 import { useSettings } from '../../platform/settings';
 import { onFx, type FxEvent, type FxTone } from './bus';
 import './fx.css';
@@ -64,6 +65,9 @@ export function FxLayer() {
   );
 
   const effects = settings.visualEffects;
+  // When one goes, the others close up smoothly rather than jumping (ui/useFlip.ts).
+  const stack = useRef<HTMLDivElement>(null);
+  useFlip(stack);
   return (
     <div className={`fx-layer ${settings.reducedMotion ? 'reduced' : ''}`} aria-live="polite">
       {effects && flash && <div key={flash.id} className={`fx-flash ${flash.tone}`} />}
@@ -100,9 +104,9 @@ export function FxLayer() {
         </div>
       )}
 
-      <div className="fx-toasts">
+      <div className="fx-toasts" ref={stack}>
         {toasts.map((t) => (
-          <div key={t.id} className={`fx-toast ${t.tone}`}>
+          <div key={t.id} data-flip={t.id} className={`fx-toast ${t.tone}`}>
             <span className="fx-toast-icon">{t.icon}</span>
             <div>
               <div className="fx-toast-title">{t.title}</div>

@@ -181,6 +181,16 @@ import { titleEarned } from '../data/titles';
 
 export const TICK_SEC = 0.05;
 export const OFFLINE_STEP_SEC = 0.25;
+
+/** Time away being caught up (Game.startCatchUp): run it in slices, and see how far it has come. */
+export interface CatchUpRun {
+  /** Real seconds away, and how many of them are counted. */
+  seconds: number;
+  simulated: number;
+  /** Run for about this long; true once it is all done and the away report written. */
+  advance: (budgetMs: number) => boolean;
+  fraction: () => number;
+}
 export const MAX_OFFLINE_SEC = 24 * 3600;
 /** Gaps longer than this are treated as offline time and summarised. */
 export const OFFLINE_THRESHOLD_SEC = 60;
@@ -272,7 +282,11 @@ export class Game implements GameContext {
     return Game.fromState(saved ?? createInitialState(newSeed(), now), storageKey, now);
   }
 
-  static fromState(state: GameState, storageKey: string, now = Date.now()): Game {
+  /**
+   * `deferCatchUp`: leave the time away for the caller to catch up in slices (startCatchUp), then
+   * call settleAfterAway (the session does, so its loading screen keeps moving).
+   */
+  static fromState(state: GameState, storageKey: string, now = Date.now(), opts: { deferCatchUp?: boolean } = {}): Game {
     const game = new Game(state, storageKey);
     if (state.created) {
       // Arts a save had earned but was never given, from before they arrived at a breakthrough.
@@ -292,10 +306,10 @@ export class Game implements GameContext {
         const strike = finishStorm(game);
         if (strike?.report) game.tribulationReport = strike.report;
       }
-      game.catchUp(now);
-      checkDailyReset(game, now);
-      expireOpportunities(game, now);
-      game.tickRealTime(now);
+      if (!opts.deferCatchUp) {
+        game.catchUp(now);
+        game.settleAfterAway(now);
+      }
     } else {
       state.lastUpdate = now;
     }
@@ -413,6 +427,14 @@ export class Game implements GameContext {
     }
   }
 
+  /** After the time away is caught up: the day's reset, opportunities that lapsed, the real-time systems. */
+  settleAfterAway(now: number): void {
+    if (!this.state.created) return;
+    checkDailyReset(this, now);
+    expireOpportunities(this, now);
+    this.tickRealTime(now);
+  }
+
   /** Called by the UI loop with the wall clock. */
   update(now: number): void {
     if (!this.state.created) {
@@ -447,10 +469,21 @@ export class Game implements GameContext {
   }
 
   catchUp(now: number): void {
+    const run = this.startCatchUp(now);
+    if (run) while (!run.advance(Infinity));
+  }
+
+  /**
+   * Time away, caught up a slice at a time (a review, 2026-11-10: a day away took seconds in one
+   * piece, and the loading screen stood still the while). `advance` runs for about `budgetMs` and
+   * says whether it is done; the away report is written when it is. Null when there is nothing to
+   * catch up. `catchUp` runs it all at once, as before.
+   */
+  startCatchUp(now: number): CatchUpRun | null {
     const s = this.state;
     const seconds = Math.max(0, (now - s.lastUpdate) / 1000);
     s.lastUpdate = now;
-    if (seconds < OFFLINE_THRESHOLD_SEC) return;
+    if (seconds < OFFLINE_THRESHOLD_SEC) return null;
 
     const simulated = Math.min(seconds, MAX_OFFLINE_SEC);
     const stat = (k: string) => s.stats[k] ?? 0;
@@ -481,23 +514,37 @@ export class Game implements GameContext {
     let since = 0;
     let logMark = before.logId;
     let done = 0;
-    try {
-      while (done < simulated) {
-        const dt = Math.min(OFFLINE_STEP_SEC, simulated - done);
-        this.step(dt, true);
-        done += dt;
-        const now2 = activityKey(s.action);
-        if (now2 === key) continue;
-        const why = [...s.log].reverse().find((e) => e.id > logMark && (e.kind === 'warning' || e.kind === 'danger' || /^Queue:|stopped|ran out|out of/i.test(e.text)));
-        work.push({ label, sec: done - since, why: why?.text ?? null });
-        key = now2;
-        label = activityLabel(s.action);
-        since = done;
-        logMark = s.log.reduce((m, e) => Math.max(m, e.id), 0);
+    let finished = false;
+    const advance = (budgetMs: number): boolean => {
+      if (finished) return true;
+      const until = performance.now() + budgetMs;
+      this.replayClock = now - (simulated - done) * 1000;
+      try {
+        while (done < simulated) {
+          const dt = Math.min(OFFLINE_STEP_SEC, simulated - done);
+          this.step(dt, true);
+          done += dt;
+          const now2 = activityKey(s.action);
+          if (now2 !== key) {
+            const why = [...s.log].reverse().find((e) => e.id > logMark && (e.kind === 'warning' || e.kind === 'danger' || /^Queue:|stopped|ran out|out of/i.test(e.text)));
+            work.push({ label, sec: done - since, why: why?.text ?? null });
+            key = now2;
+            label = activityLabel(s.action);
+            since = done;
+            logMark = s.log.reduce((m, e) => Math.max(m, e.id), 0);
+          }
+          // Checked every so many steps: reading the clock every step costs more than the step.
+          if (done % 64 < OFFLINE_STEP_SEC && performance.now() >= until) break;
+        }
+      } finally {
+        this.replayClock = null;
       }
-    } finally {
-      this.replayClock = null;
-    }
+      if (done < simulated) return false;
+      finished = true;
+      report();
+      return true;
+    };
+    const report = () => {
     if (work.length) work.push({ label, sec: simulated - since, why: null });
     if (work.length > WORK_STRETCHES_MAX) {
       const rest = work.splice(WORK_STRETCHES_MAX - 1);
@@ -550,6 +597,8 @@ export class Game implements GameContext {
       opportunities: stat('opportunitiesFound') - before.opportunities,
       defeated: stat('defeats') > before.defeats,
     };
+    };
+    return { seconds, simulated, advance, fraction: () => (simulated > 0 ? done / simulated : 1) };
   }
 
   /** Today's fortune has been read (or put off): the card goes until tomorrow. */

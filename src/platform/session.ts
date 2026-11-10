@@ -80,6 +80,8 @@ export type SessionStatus = 'loading' | 'signedOut' | 'recovery' | 'resolving' |
 
 /** The channel the tabs of this browser speak on, and this tab's name on it. */
 const TAB_CHANNEL = 'ascendant-dao-tabs';
+/** How long each slice of catching up runs before the loading screen gets a frame. */
+const CATCH_UP_SLICE_MS = 30;
 const TAB_ID = Math.random().toString(36).slice(2);
 export type SyncState = 'local' | 'synced' | 'pending' | 'saving' | 'offline' | 'error';
 
@@ -98,6 +100,8 @@ export interface SessionSnapshot {
   /** The slot currently being played, or null on the roster screen. */
   slot: number | null;
   rosterError: string | null;
+  /** Time away being caught up before the game opens: how long, and how far it has come (0 to 1). */
+  catchUp: { seconds: number; fraction: number } | null;
 }
 
 const NOT_CONFIGURED: AuthFailure = { message: 'Cloud accounts are not configured.' };
@@ -126,6 +130,7 @@ export class SessionController {
     roster: [],
     slot: null,
     rosterError: null,
+    catchUp: null,
   };
   private listeners = new Set<() => void>();
   private user: User | null = null;
@@ -495,9 +500,46 @@ export class SessionController {
     void this.pushIfDirty();
   }
 
+  /** Bumped by every begin and stop, so a catch-up still running for a game left behind gives up. */
+  private beginSeq = 0;
+
+  /**
+   * Open a game: the time away caught up a slice at a time first, the loading screen saying how far
+   * (a review, 2026-11-10: a day away held it still for seconds), then the game itself.
+   */
   private begin(state: GameState, key: string, fromCloud = false, slot: number | null = null): void {
     this.key = key;
-    const game = Game.fromState(state, key);
+    const game = Game.fromState(state, key, Date.now(), { deferCatchUp: true });
+    const run = state.created ? game.startCatchUp(Date.now()) : null;
+    if (!run) {
+      game.settleAfterAway(Date.now());
+      this.ready(game, key, fromCloud, slot);
+      return;
+    }
+    const token = ++this.beginSeq;
+    this.set({ status: 'resolving', catchUp: { seconds: run.simulated, fraction: 0 } });
+    const slice = () => {
+      if (token !== this.beginSeq || this.key !== key) return;
+      if (!run.advance(CATCH_UP_SLICE_MS)) {
+        this.set({ catchUp: { seconds: run.simulated, fraction: run.fraction() } });
+        setTimeout(slice, 0);
+        return;
+      }
+      game.settleAfterAway(Date.now());
+      this.set({ catchUp: null });
+      this.ready(game, key, fromCloud, slot);
+    };
+    setTimeout(slice, 0);
+  }
+
+  /** A line for the Chronicle once the next game opens (begin may catch up first). */
+  private noteOnReady: string | null = null;
+
+  private ready(game: Game, key: string, fromCloud: boolean, slot: number | null): void {
+    if (this.noteOnReady) {
+      game.log(this.noteOnReady, 'success');
+      this.noteOnReady = null;
+    }
     game.onSaved = (saved, ok) => {
       // An earlier copy once an hour, and at once when the save could not be written (platform/backups.ts).
       void keepBackup(key, saved, !ok);
@@ -616,8 +658,9 @@ export class SessionController {
         pushAgain = true;
       } else if (!this.base.touched) {
         this.stopGame();
+        // Said once the game is open: catching up on the time away may come first.
+        this.noteOnReady = '☁️ This cultivator was played on another device. That progress is loaded here.';
         this.beginFromCloud(cloud, key, slot);
-        this.snap.game?.log('☁️ This cultivator was played on another device. That progress is loaded here.', 'success');
       } else {
         game.save();
         this.stopGame();
@@ -705,6 +748,7 @@ export class SessionController {
   }
 
   private stopGame(): void {
+    this.beginSeq++;
     for (const t of this.timers) clearInterval(t);
     this.timers = [];
     this.snap.game?.dispose();

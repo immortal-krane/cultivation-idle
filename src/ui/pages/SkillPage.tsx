@@ -76,6 +76,7 @@ export function SkillPage({ skill }: { skill: SkillId }) {
         )}
       </section>
 
+      <NowWorking skill={skill} />
       {def.kind !== 'passive' && <WorkQueue skill={skill} />}
 
       {skill === 'farming' && <FarmPanel />}
@@ -267,6 +268,34 @@ function WorkQueue({ skill }: { skill: SkillId }) {
     </div>
   );
   return <ActivityQueue adder={adder} />;
+}
+
+/**
+ * The craft under way on this page, kept in sight while the recipes are scrolled (a review,
+ * 2026-11-10: the header, the level and the queue pushed the recipe being made off the first screen).
+ * Sticky on a wide screen (layout.css, .now-working); on a phone it sits under the header.
+ */
+function NowWorking({ skill }: { skill: SkillId }) {
+  const game = useGame();
+  const a = game.state.action;
+  if (a?.type !== 'skill') return null;
+  const def = SKILL_ACTIONS[a.actionId];
+  if (!def || def.skill !== skill) return null;
+  const interval = effectiveInterval(game, def);
+  return (
+    <div className="now-working panel" aria-label={`Making ${def.name}`}>
+      <span className="now-working-name">
+        {def.icon} {def.name}
+        {a.queued && <span className="faint text-xs"> · from the queue</span>}
+      </span>
+      <span className="now-working-bar">
+        <Bar value={Math.min(a.progressSec, interval)} max={interval} />
+      </span>
+      <button className="small" onClick={() => game.stopAction()}>
+        Stop
+      </button>
+    </div>
+  );
 }
 
 /** Levels per fold. Twenty is one realm's worth of cap at the low end and a readable group at the top. */

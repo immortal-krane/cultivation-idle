@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useCompactTopbar } from './ui/useCompactTopbar';
 import { MONSTERS, PATHS } from './data/combat';
 import { DAOS } from './data/daos';
@@ -62,7 +62,7 @@ import { updateUnread } from './ui/updatesSeen';
 import { PAGE_SHORTCUTS, typing } from './ui/shortcuts';
 import { ChronicleFilter } from './ui/ChronicleFilter';
 import { logShown } from './ui/chronicleFilters';
-import { useSettings } from './platform/settings';
+import { updateSettings, useSettings } from './platform/settings';
 import { StoryWaiting, StoryWindow } from './ui/StoryWindow';
 import { currentBeat } from './engine/systems/story';
 import { usePlayStats } from './ui/usePlayStats';
@@ -150,6 +150,30 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
     if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') Object.assign(window, { __game: game });
   }, [game]);
   const [page, setPage] = useState<Page>({ id: 'cultivation' });
+  // Each page opens where you left it, and a new one at its top (a review, 2026-11-10). The page
+  // scrolls in .main on a wide screen and in .app on a phone (layout.css), so whichever scrolls.
+  const mainRef = useRef<HTMLElement>(null);
+  const scrolls = useRef(new Map<string, number>());
+  const here = pageKey(page);
+  const hereRef = useRef(here);
+  const scroller = () => {
+    const m = mainRef.current;
+    if (!m) return null;
+    return getComputedStyle(m).overflowY === 'visible' ? (m.closest('.app') as HTMLElement | null) : m;
+  };
+  useEffect(() => {
+    const el = scroller();
+    if (!el) return;
+    const keep = () => scrolls.current.set(hereRef.current, el.scrollTop);
+    el.addEventListener('scroll', keep, { passive: true });
+    return () => el.removeEventListener('scroll', keep);
+  }, []);
+  useLayoutEffect(() => {
+    if (hereRef.current === here) return;
+    hereRef.current = here;
+    const el = scroller();
+    if (el) el.scrollTop = scrolls.current.get(here) ?? 0;
+  }, [here]);
   useFocusTarget(page);
   // A page's Guide button: the Guide, at that page's own section.
   const openGuide = useCallback((key: string) => setPage({ id: 'guide', open: key }), []);
@@ -189,6 +213,14 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   // Phone drawer and Chronicle sheet (only visible on narrow screens).
   const [navOpen, setNavOpen] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
+  // The Chronicle folded on a wide screen (settings, chronicleFolded): what has come since worth a
+  // look (a warning, danger, a realm) is counted on its strip.
+  const [foldedAt, setFoldedAt] = useState(() => game.state.log.reduce((m, e) => Math.max(m, e.id), 0));
+  const foldChronicle = (fold: boolean) => {
+    setFoldedAt(game.state.log.reduce((m, e) => Math.max(m, e.id), 0));
+    updateSettings({ chronicleFolded: fold });
+  };
+  const unread = settings.chronicleFolded ? game.state.log.filter((e) => e.id > foldedAt && (e.kind === 'danger' || e.kind === 'warning' || e.kind === 'realm')).length : 0;
 
   // Escape closes the phone drawer and the chronicle sheet, the same way it closes a dialog.
   useEffect(() => {
@@ -324,7 +356,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
 
   return (
     <GoContext.Provider value={go}>
-    <div className={`app ${navOpen ? 'nav-open' : ''} ${logOpen ? 'log-open' : ''}`}>
+    <div className={`app ${navOpen ? 'nav-open' : ''} ${logOpen ? 'log-open' : ''} ${settings.chronicleFolded ? 'log-folded' : ''}`}>
       {/* The night on the mountain, faded into the back of every page (art/scenes/cultivation.png).
           Decorative: behind everything, and faded out at the top where page titles sit. */}
       {sceneArt('cultivation') && <img className="app-backdrop" src={sceneArt('cultivation')} alt="" aria-hidden="true" />}
@@ -461,7 +493,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
       {/* tabIndex 0, not -1: this region scrolls, so a keyboard user must be able to reach it and
           scroll it with the arrow keys. A page whose content is all locked has no other focusable
           child, and then -1 leaves the region unreachable entirely. */}
-      <main className="main" id="main" tabIndex={0}>
+      <main className="main" id="main" tabIndex={0} ref={mainRef}>
         {/* The day's fortune sticks, on the first visit of each day (ui/DailyFortune.tsx). */}
         <DailyFortune />
         {/* Only on ascendant-dao.pages.dev: the game's own address is ascendantdao.com now. */}
@@ -529,7 +561,18 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
           <button className="small log-close" aria-label="Close chronicle" onClick={() => setLogOpen(false)}>
             ✕
           </button>
+          {/* On a wide screen: fold it to a strip beside the page, for more room (a review, 2026-11-10). */}
+          <button className="small log-fold" aria-label="Fold the chronicle away" title="Fold away" onClick={() => foldChronicle(true)}>
+            ⇥
+          </button>
         </div>
+        {/* Folded: a strip with the seal, and a mark when something worth reading has come since. */}
+        <button className="log-strip" aria-label={`Open the chronicle${unread ? `, ${unread} new` : ''}`} onClick={() => foldChronicle(false)}>
+          <span className="han" aria-hidden="true">
+            {CHRONICLE_HAN}
+          </span>
+          {unread > 0 && <span className="log-strip-count">{unread > 9 ? '9+' : unread}</span>}
+        </button>
         <ChronicleFilter />
         {[...s.log]
           .reverse()

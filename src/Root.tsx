@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { duration } from './ui/format';
 import App from './App';
 import { AccountChip } from './ui/auth/AccountChip';
 import { AuthScreen, ClaimScreen, ConflictScreen, ElsewhereScreen } from './ui/auth/AuthScreen';
@@ -31,7 +32,11 @@ function Screen() {
     case 'loading':
       return <SessionSplash text="Sensing the flow of qi…" />;
     case 'resolving':
-      return <SessionSplash text="Seeking your cultivator…" />;
+      return snap.catchUp ? (
+        <SessionSplash text={`Catching up on ${duration(snap.catchUp.seconds)} away…`} progress={snap.catchUp.fraction} />
+      ) : (
+        <SessionSplash text="Seeking your cultivator…" />
+      );
     case 'signedOut':
     case 'recovery':
       return <AuthScreen />;

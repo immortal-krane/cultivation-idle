@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
+import { useFlip } from './useFlip';
 import { DAOS, type DaoId } from '../data/daos';
 import { MONSTERS } from '../data/combat';
 import { SKILL_ACTIONS, SKILLS } from '../data/skills';
@@ -25,6 +26,9 @@ export function ActivityQueue({ adder, startOpen = false }: { adder?: ReactNode;
   const running = queueRunning(s);
   const waiting = queueWaiting(s);
   const room = roomFor(QUEUE_MAX);
+  // Jobs moved earlier, or closing up after one is done, glide to their places (ui/useFlip.ts).
+  const list = useRef<HTMLDivElement>(null);
+  useFlip(list);
   // What can be told of how long it all takes: the jobs whose time is known.
   const estimates = q.map((job) => jobEstimate(game, job));
   const known = estimates.reduce((sum, e) => sum + (e.sec ?? 0), 0);
@@ -41,14 +45,14 @@ export function ActivityQueue({ adder, startOpen = false }: { adder?: ReactNode;
             : `${q.length} of ${room} jobs · ${running ? 'running' : waiting ? 'waiting' : 'paused'}${known > 0 ? ` · ${about(known)}${unknown ? ' and more' : ''}` : ''}`}
         </span>
       </summary>
-      <div className="col stack-2">
+      <div className="col stack-2" ref={list}>
         <span className="faint text-xs">
           Up to {room} jobs, crafts, fights and activities alike, done in turn, away or not. When one is done, or can go no further, the next
           begins; one that cannot go on yet waits at the back with its reason, and is tried again every minute. With none left you return
           to meditation. Starting anything by hand, or losing a fight, pauses the queue. Times are estimates.
         </span>
         {q.map((job, i) => (
-          <JobRow key={`${i}-${jobKey(job)}`} job={job} index={i} estimate={estimates[i]} />
+          <JobRow key={jobId(job)} job={job} index={i} estimate={estimates[i]} />
         ))}
         {q.length > 0 && (
           <div>
@@ -68,8 +72,13 @@ export function ActivityQueue({ adder, startOpen = false }: { adder?: ReactNode;
   );
 }
 
-function jobKey(job: QueueJob): string {
-  return job.kind === 'craft' ? job.actionId : job.kind === 'fight' ? job.monsterId : `${job.activity}:${job.daoId ?? ''}`;
+/** A job's own name for this session, kept as it moves, so its row moves with it (ui/useFlip.ts). */
+const ids = new WeakMap<QueueJob, string>();
+let nextId = 0;
+function jobId(job: QueueJob): string {
+  let id = ids.get(job);
+  if (!id) ids.set(job, (id = `job-${++nextId}`));
+  return id;
 }
 
 function started(job: QueueJob): boolean {
@@ -85,7 +94,7 @@ function JobRow({ job, index, estimate }: { job: QueueJob; index: number; estima
   const value = job.kind === 'craft' ? job.made : job.kind === 'fight' ? job.done : job.spent;
   const max = job.kind === 'craft' || job.kind === 'fight' ? job.qty : job.sec;
   return (
-    <div className="spread wrap">
+    <div className="spread wrap" data-flip={jobId(job)}>
       <span className="col" style={{ gap: 2, flex: '1 1 200px', minWidth: 0 }}>
         <span>
           {index + 1}. {icon} {name} <span className="faint text-xs">· {where}</span>
