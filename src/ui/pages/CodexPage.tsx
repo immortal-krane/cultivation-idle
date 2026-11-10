@@ -159,7 +159,7 @@ function ItemCard({ id }: { id: string }) {
   const i = ITEMS[id];
   const sources = itemSources(id);
   return (
-    <div className="card">
+    <div className="card" data-focus={`item:${id}`}>
       <strong>
         {i.icon} {i.name}
       </strong>

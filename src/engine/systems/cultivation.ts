@@ -1,4 +1,4 @@
-import { realmLords } from '../../data/combat';
+import { realmLords, REGIONS } from '../../data/combat';
 import { layersOf } from '../modifiers';
 import { abilityValue, atUnity } from './daoAbilities';
 import { ownDaoGateMet, unityDaoCount } from './dao';
@@ -6,7 +6,7 @@ import { awakenDaos } from './memory';
 import { noteFailure } from './beyondPath';
 import { epochsToEnter } from '../../data/universe';
 import { mapLayerOf } from '../../data/map';
-import { ownDaoRequirement, unityInPlaceOfOwn } from '../../data/daos';
+import { DAOS, type DaoId, ownDaoRequirement, unityInPlaceOfOwn } from '../../data/daos';
 import { condensePrimordial, fillWell } from './beyond';
 import { feedDaos } from './dao';
 import { ITEMS } from '../../data/items';
@@ -197,7 +197,8 @@ export interface BreakthroughPreview {
   /** What earlier failed tries add to `chance`. They steady the attempt, not what it builds. */
   steadied: number;
   parts: { label: string; value: number }[];
-  requirements: { label: string; met: boolean }[];
+  /** `go`: where it is met (a page key, `combat:<region>`); `focus`: the card there (ui/focus.ts). */
+  requirements: { label: string; met: boolean; go?: string; focus?: string }[];
 }
 
 /**
@@ -251,9 +252,11 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
   const steadied = Math.min(retry.cap, tries * retry.perTry);
   if (tries > 0) parts.push({ label: `Earlier attempts (${tries})`, value: steadied });
 
-  const requirements = [{ label: 'Base fully stabilized at the peak', met: isAtBottleneck(s) }];
+  const requirements: BreakthroughPreview['requirements'] = [{ label: 'Base fully stabilized at the peak', met: isAtBottleneck(s) }];
   if (target.daoRequirement) {
-    requirements.push({ label: `Any Dao at insight level ${target.daoRequirement}`, met: highestDaoLevel(s) >= target.daoRequirement });
+    // The Dao nearest the level asked for is the one to take there.
+    const nearest = (Object.keys(s.daos) as DaoId[]).filter((id) => DAOS[id]).sort((a, b) => s.daos[b].level - s.daos[a].level)[0];
+    requirements.push({ label: `Any Dao at insight level ${target.daoRequirement}`, met: highestDaoLevel(s) >= target.daoRequirement, go: 'dao', focus: nearest ? `dao:${nearest}` : undefined });
   }
   // The immortal realms ask for your own Dao as well (the owner's design), a level more each realm.
   const own = ownDaoRequirement(target.index);
@@ -262,6 +265,7 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
     requirements.push({
       label: `${u.id ? `Your own Dao at level ${own} (yours: ${u.level})` : `Your own Dao at level ${own}: take one on the Dao page, from two Daos at Unity`}, or ${unityInPlaceOfOwn(own)} Daos at Unity (yours: ${unityDaoCount(s)})`,
       met: ownDaoGateMet(s, own),
+      go: 'dao',
     });
   }
 
@@ -274,6 +278,10 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
     requirements.push({
       label: `Defeat a lord of your realm: ${named.length > 1 ? `${named.slice(0, -1).join(', ')} or ${named[named.length - 1]}` : named[0]}`,
       met: beaten,
+      ...(() => {
+        const region = REGIONS.find((r) => r.monsters.includes(lords[0].id));
+        return region ? { go: `combat:${region.id}`, focus: `beast:${lords[0].id}` } : {};
+      })(),
     });
   }
 
@@ -281,7 +289,7 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
   const epochs = epochsToEnter(target.index);
   if (epochs > 0) {
     const have = s.legacy.universe.epoch;
-    requirements.push({ label: `${epochs} ${epochs === 1 ? 'epoch' : 'epochs'} of your universe forged (yours: ${have})`, met: have >= epochs });
+    requirements.push({ label: `${epochs} ${epochs === 1 ? 'epoch' : 'epochs'} of your universe forged (yours: ${have})`, met: have >= epochs, go: 'universe' });
   }
 
   const raw = parts.reduce((sum, x) => sum + x.value, 0);

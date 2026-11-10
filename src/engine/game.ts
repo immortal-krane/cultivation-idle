@@ -1,5 +1,5 @@
 import { tendByHand } from './systems/handcraft';
-import { moveEarlier, queueCraft, queueFight, queueRunning, queueTimed, runQueue, tickQueue, unqueue } from './systems/activityQueue';
+import { moveEarlier, queueCraft, queueFight, queueRunning, queueTimed, startOrWait, tickQueue, unqueue } from './systems/activityQueue';
 import { abilityValue, atUnity } from './systems/daoAbilities';
 import type { DaoAbilitySlot } from '../data/daoAbilities';
 import { setAbilitySlot, setSideJob, stepAhead, tickDaoUtility } from './systems/daoAbilities';
@@ -20,7 +20,7 @@ import { computeTotals, pathLevel } from './modifiers';
 import { newSeed } from './rng';
 import { clearStorage, exportString, importString, loadFromStorage, saveToStorage } from './save';
 import { BIO_MAX, createInitialState, type Blow, type GameContext, type GameState, type GearSetParts, type GlyphHolder, type LogEntry, type LogKind, type ModifierTotals, type TimedActivity } from './state';
-import { awayStory } from './systems/away';
+import { activityKey, activityLabel, awayStory, WORK_STRETCHES_MAX, type WorkStretch } from './systems/away';
 import { playerStats, toxicityThreshold } from './stats';
 import { RESISTANCE_CAP } from '../data/resistance';
 import { ITEMS } from '../data/items';
@@ -57,7 +57,7 @@ import type { FireMode } from '../data/crafting';
 import type { ToolKind } from '../data/types';
 import { equipTool, setFireMode, setQualityCap, unequipTool } from './systems/crafting';
 import { clearPlot, fertilize, harvest, plant, tickFarming } from './systems/farming';
-import { applyFormationPreset, deleteFormationPreset, installFormation, removeFormation, saveFormationPreset, tickFormations } from './systems/formations';
+import { applyFormationPreset, deleteFormationPreset, installFormation, layOut, removeFormation, saveFormationPreset, tickFormations } from './systems/formations';
 import { attemptRefine } from './systems/refinement';
 import { inscribeGlyph } from './systems/enchanting';
 import type { RoomId } from '../data/abode';
@@ -204,6 +204,8 @@ export interface OfflineSummary {
   defeated: boolean;
   /** The same absence as a short passage (systems/away.ts): built from the facts measured here. */
   story: string[];
+  /** What you were doing, stretch by stretch, and why each ended (systems/away.ts, WorkStretch). */
+  work: WorkStretch[];
 }
 
 /**
@@ -472,10 +474,34 @@ export class Game implements GameContext {
     };
 
     this.replayClock = now - simulated * 1000;
+    // Step by step rather than all at once, to see when the work changed and the Chronicle's word on why.
+    const work: WorkStretch[] = [];
+    let key = activityKey(s.action);
+    let label = activityLabel(s.action);
+    let since = 0;
+    let logMark = before.logId;
+    let done = 0;
     try {
-      this.simulate(simulated, OFFLINE_STEP_SEC, true);
+      while (done < simulated) {
+        const dt = Math.min(OFFLINE_STEP_SEC, simulated - done);
+        this.step(dt, true);
+        done += dt;
+        const now2 = activityKey(s.action);
+        if (now2 === key) continue;
+        const why = [...s.log].reverse().find((e) => e.id > logMark && (e.kind === 'warning' || e.kind === 'danger' || /^Queue:|stopped|ran out|out of/i.test(e.text)));
+        work.push({ label, sec: done - since, why: why?.text ?? null });
+        key = now2;
+        label = activityLabel(s.action);
+        since = done;
+        logMark = s.log.reduce((m, e) => Math.max(m, e.id), 0);
+      }
     } finally {
       this.replayClock = null;
+    }
+    if (work.length) work.push({ label, sec: simulated - since, why: null });
+    if (work.length > WORK_STRETCHES_MAX) {
+      const rest = work.splice(WORK_STRETCHES_MAX - 1);
+      work.push({ label: `${rest.length} more changes, ending with ${rest[rest.length - 1].label.toLowerCase()}`, sec: rest.reduce((t, w) => t + w.sec, 0), why: null });
     }
 
     const items: Record<string, number> = {};
@@ -508,6 +534,7 @@ export class Game implements GameContext {
         action: before.action,
         moments: awayMoments(s.log.filter((e) => e.id > before.logId)),
       })],
+      work,
       seconds,
       simulatedSeconds: simulated,
       cultivation: stat('qiCultivated') - before.cultivation,
@@ -719,15 +746,15 @@ export class Game implements GameContext {
   // ── The activity queue (systems/activityQueue.ts) ──
 
   /** Add a craft to the queue: this recipe, so many times. */
-  queueCraft(actionId: string, qty: number): boolean {
-    const ok = queueCraft(this.state, actionId, qty);
+  queueCraft(actionId: string, qty: number, opts: { until?: number; keep?: number } = {}): boolean {
+    const ok = queueCraft(this.state, actionId, qty, opts);
     if (ok) this.commit();
     return ok;
   }
 
   /** Add a fight to the queue: so many kills of this beast. */
-  queueFight(regionId: string, monsterId: string, qty: number): boolean {
-    const ok = queueFight(this.state, regionId, monsterId, qty);
+  queueFight(regionId: string, monsterId: string, qty: number, opts: { keepHeal?: number } = {}): boolean {
+    const ok = queueFight(this.state, regionId, monsterId, qty, opts);
     if (ok) this.commit();
     return ok;
   }
@@ -754,7 +781,7 @@ export class Game implements GameContext {
   /** The job under way is gone from the front: start what is there now, or go back to meditation. */
   private carryOnQueue(): void {
     this.stopCombat();
-    if (!runQueue(this)) this.state.action = { type: 'meditate' };
+    startOrWait(this);
   }
 
   /** Set the queue going, or carry on with it from where it was paused, from its first job that can be done now. */
@@ -767,7 +794,7 @@ export class Game implements GameContext {
       return;
     }
     this.stopCombat();
-    if (!runQueue(this)) this.log('Nothing in the queue can be done now.', 'warning');
+    startOrWait(this);
     this.commit();
   }
 
@@ -2730,6 +2757,15 @@ export class Game implements GameContext {
     // A title you have since lost is left off; friends no longer close drop out of the pick on their own.
     if (parts.title && (set.title === null || titleEarned(this.state, set.title))) this.state.player.title = set.title;
     if (parts.friends) this.state.companions.bonusPick = [...set.friends];
+    // Each Dao ability where the set had it, as far as your slots and Daos allow now (systems/daoAbilities.ts).
+    if (parts.daos && set.daos) {
+      for (const slot of ['combat', 'utility'] as const) {
+        set.daos[slot].forEach((id, i) => {
+          if (!setAbilitySlot(this, slot, i, id)) setAbilitySlot(this, slot, i, null);
+        });
+      }
+    }
+    if (parts.formation && set.formation) layOut(this, set.formation, `${set.name}'s formation`);
     this.log(`You change into ${set.name}.${missing.length ? ` Missing: ${missing.join(', ')}.` : ''}`, missing.length ? 'warning' : 'info');
     this.commit();
   }

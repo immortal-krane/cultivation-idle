@@ -3,7 +3,9 @@ import { DAOS, type DaoId } from '../data/daos';
 import { MONSTERS } from '../data/combat';
 import { SKILL_ACTIONS, SKILLS } from '../data/skills';
 import type { QueueJob, TimedActivity } from '../engine/state';
-import { jobName, jobProgress, QUEUE_MAX, queueRunning, TIMED_ACTIVITIES, TIMED_JOB_MAX_HOURS } from '../engine/systems/activityQueue';
+import { jobEstimate, jobName, jobProgress, QUEUE_MAX, queueRunning, queueWaiting, TIMED_ACTIVITIES, TIMED_JOB_MAX_HOURS } from '../engine/systems/activityQueue';
+import { ITEMS } from '../data/items';
+import { about } from './format';
 import { contemplateBlocker, uniqueDaoDef } from '../engine/systems/dao';
 import { isUnlocked } from '../engine/systems/tutorial';
 import { roomFor } from '../engine/supporter';
@@ -21,7 +23,12 @@ export function ActivityQueue({ adder, startOpen = false }: { adder?: ReactNode;
   const s = game.state;
   const q = s.activityQueue;
   const running = queueRunning(s);
+  const waiting = queueWaiting(s);
   const room = roomFor(QUEUE_MAX);
+  // What can be told of how long it all takes: the jobs whose time is known.
+  const estimates = q.map((job) => jobEstimate(game, job));
+  const known = estimates.reduce((sum, e) => sum + (e.sec ?? 0), 0);
+  const unknown = estimates.some((e) => e.sec === null);
   return (
     // Open at first where the page asks (the Combat page, where the + on a card fills it); after that
     // it stays as the player leaves it, since the prop never changes.
@@ -29,21 +36,24 @@ export function ActivityQueue({ adder, startOpen = false }: { adder?: ReactNode;
       <summary>
         <span className="venue-title">Queue</span>
         <span className={`detail-2 text-xs ${running ? 'jade' : 'faint'}`}>
-          {q.length === 0 ? 'Empty' : `${q.length} of ${room} jobs · ${running ? 'running' : 'paused'}`}
+          {q.length === 0
+            ? 'Empty'
+            : `${q.length} of ${room} jobs · ${running ? 'running' : waiting ? 'waiting' : 'paused'}${known > 0 ? ` · ${about(known)}${unknown ? ' and more' : ''}` : ''}`}
         </span>
       </summary>
       <div className="col stack-2">
         <span className="faint text-xs">
           Up to {room} jobs, crafts, fights and activities alike, done in turn, away or not. When one is done, or can go no further, the next
-          begins; with none left you return to meditation. Starting anything by hand, or losing a fight, pauses the queue.
+          begins; one that cannot go on yet waits at the back with its reason, and is tried again every minute. With none left you return
+          to meditation. Starting anything by hand, or losing a fight, pauses the queue. Times are estimates.
         </span>
         {q.map((job, i) => (
-          <JobRow key={`${i}-${jobKey(job)}`} job={job} index={i} />
+          <JobRow key={`${i}-${jobKey(job)}`} job={job} index={i} estimate={estimates[i]} />
         ))}
         {q.length > 0 && (
           <div>
-            <button className={running ? 'small' : 'primary'} onClick={() => (running ? game.meditate() : game.runQueue())}>
-              {running ? 'Pause' : q.some(started) ? 'Resume the queue' : 'Start the queue'}
+            <button className={running || waiting ? 'small' : 'primary'} onClick={() => (running || waiting ? game.meditate() : game.runQueue())}>
+              {running || waiting ? 'Pause' : q.some(started) ? 'Resume the queue' : 'Start the queue'}
             </button>
           </div>
         )}
@@ -66,7 +76,7 @@ function started(job: QueueJob): boolean {
   return job.kind === 'craft' ? job.made > 0 : job.kind === 'fight' ? job.done > 0 : job.spent > 0;
 }
 
-function JobRow({ job, index }: { job: QueueJob; index: number }) {
+function JobRow({ job, index, estimate }: { job: QueueJob; index: number; estimate: ReturnType<typeof jobEstimate> }) {
   const game = useGame();
   const name = jobName(job);
   const where =
@@ -80,7 +90,22 @@ function JobRow({ job, index }: { job: QueueJob; index: number }) {
         <span>
           {index + 1}. {icon} {name} <span className="faint text-xs">· {where}</span>
         </span>
-        {max > 0 ? <Bar value={value} max={max} label={jobProgress(job)} /> : <span className="faint text-xs">{jobProgress(job)}</span>}
+        {max > 0 && !(job.kind === 'craft' && job.until !== undefined) ? (
+          <Bar value={value} max={max} label={jobProgress(job)} />
+        ) : (
+          <span className="faint text-xs">{jobProgress(job)}</span>
+        )}
+        <span className="faint text-xs">
+          {estimate.sec !== null && estimate.sec > 0 ? `${about(estimate.sec)} left` : ''}
+          {job.kind === 'craft' && job.keep ? `${estimate.sec ? ' · ' : ''}keeps ${job.keep.toLocaleString()} of each ingredient` : ''}
+          {job.kind === 'fight' && job.keepHeal ? `${estimate.sec ? ' · ' : ''}stops at your last ${job.keepHeal.toLocaleString()} healing` : ''}
+        </span>
+        {estimate.missing.length > 0 && (
+          <span className="warning-text text-xs">
+            Missing {estimate.missing.map((m) => `${m.qty.toLocaleString()} ${ITEMS[m.itemId]?.name ?? m.itemId}`).join(', ')}
+          </span>
+        )}
+        {job.waiting && <span className="warning-text text-xs">Waiting: {job.waiting}.</span>}
       </span>
       <span className="row" style={{ gap: 4 }}>
         {index > 0 && (

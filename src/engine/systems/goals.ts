@@ -28,6 +28,9 @@ export interface Goal {
   etaSec: number | null;
   /** Where to go to do it. */
   page: PageKey;
+  /** Somewhere more exact, when there is one (App's go: a page key or `combat:<region>`), and the card there (ui/focus.ts). */
+  go?: string;
+  focus?: string;
   /** What that opens up, if the next reveal is waiting on it: "Sects open at Foundation". */
   then: Unlock | null;
 }
@@ -144,7 +147,13 @@ export function nextGoal(g: GameContext): Goal {
     if (!nextRealmAvailable(s)) return { ...base, kind: 'peak', text: 'You stand at the peak of this world', etaSec: null };
     // Ready by every bar and yet refused: the goal says what is missing, not just "break through".
     const missing = breakthroughChance(g, []).requirements.find((r) => !r.met);
-    return { ...base, kind: 'breakthrough', text: missing ? `To break through: ${missing.label}` : `Break through to ${realmTitle(s.player.realm + 1)}`, etaSec: null };
+    return {
+      ...base,
+      ...(missing?.go ? { go: missing.go, focus: missing.focus } : {}),
+      kind: 'breakthrough',
+      text: missing ? `To break through: ${missing.label}` : `Break through to ${realmTitle(s.player.realm + 1)}`,
+      etaSec: null,
+    };
   }
 
   const eta = secondsToNextStage(g);

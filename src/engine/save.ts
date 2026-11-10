@@ -204,6 +204,11 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  105: (raw) => {
+    // Queue jobs may carry conditions (until held, a reserve kept) and the reason they are waiting:
+    // all optional, so nothing to move.
+    return raw;
+  },
   104: (raw) => {
     // One queue for every activity (El [FATE]): the work queue and the combat queue become one list.
     // Whichever was running goes first, so it carries on where it was.

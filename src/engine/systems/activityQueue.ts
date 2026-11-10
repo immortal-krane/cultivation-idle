@@ -4,11 +4,16 @@ import { DAOS, type DaoId } from '../../data/daos';
 import { SKILL_ACTIONS } from '../../data/skills';
 import { roomFor } from '../supporter';
 import type { ActionState, GameContext, GameState, QueueJob, TimedActivity } from '../state';
-import { newCombatState } from './combat';
+import { damageReduction, hitChance, newCombatState, RESPAWN_SEC } from './combat';
+import { critMultOf } from '../stats';
+import { ITEMS } from '../../data/items';
+import { haveForCost, itemCount } from './inventory';
+import { monsterDuelStats } from './quickFight';
+import { playerDuelStats } from './rivals';
 import { refineBlocker, refineStep, startRefining } from './dantianRefining';
 import { contemplateBlocker, uniqueDaoDef } from './dao';
 import { canTemper } from './physique';
-import { canPerform } from './skills';
+import { canPerform, effectiveInterval } from './skills';
 import { nurtureBlocker } from './soul';
 import { belowBlocker } from './worldBelow';
 
@@ -49,24 +54,36 @@ export function jobName(job: QueueJob): string {
 
 /** How far along a job is, in a few words. */
 export function jobProgress(job: QueueJob): string {
+  if (job.kind === 'craft' && job.until !== undefined) return `${job.made.toLocaleString()} made, until you hold ${job.until.toLocaleString()}`;
   if (job.kind === 'craft') return `${job.made.toLocaleString()} / ${job.qty.toLocaleString()}`;
   if (job.kind === 'fight') return `${job.done.toLocaleString()} / ${job.qty.toLocaleString()} kills`;
   const h = (sec: number) => `${Math.round((sec / 3600) * 10) / 10}h`;
   return job.sec > 0 ? `${h(job.spent)} / ${h(job.sec)}` : `${h(job.spent)}, until it stops`;
 }
 
-export function queueCraft(state: GameState, actionId: string, qty: number): boolean {
-  const n = Math.min(CRAFT_JOB_MAX, Math.floor(qty));
+/** A whole number of at least 1, or undefined: a condition left empty is no condition. */
+const count = (n: number | undefined) => (n !== undefined && Number.isFinite(n) && n >= 1 ? Math.floor(n) : undefined);
+
+/**
+ * A craft: so many times, or `until` you hold so many of what it makes (then `qty` is the most it will
+ * make), never using an ingredient below `keep`.
+ */
+export function queueCraft(state: GameState, actionId: string, qty: number, opts: { until?: number; keep?: number } = {}): boolean {
+  const until = count(opts.until);
+  const n = until !== undefined ? CRAFT_JOB_MAX : Math.min(CRAFT_JOB_MAX, Math.floor(qty));
   if (!SKILL_ACTIONS[actionId] || !(n >= 1) || queueRoom(state) <= 0) return false;
-  state.activityQueue.push({ kind: 'craft', actionId, qty: n, made: 0 });
+  const keep = count(opts.keep);
+  state.activityQueue.push({ kind: 'craft', actionId, qty: n, made: 0, ...(until !== undefined ? { until } : {}), ...(keep !== undefined ? { keep } : {}) });
   return true;
 }
 
-export function queueFight(state: GameState, regionId: string, monsterId: string, qty: number): boolean {
+/** A fight: so many kills, waiting whenever the healing you eat is down to `keepHeal`. */
+export function queueFight(state: GameState, regionId: string, monsterId: string, qty: number, opts: { keepHeal?: number } = {}): boolean {
   const n = Math.min(COMBAT_JOB_MAX, Math.floor(qty));
   const region = REGIONS.find((r) => r.id === regionId);
   if (!region?.monsters.includes(monsterId) || !MONSTERS[monsterId] || !(n >= 1) || queueRoom(state) <= 0) return false;
-  state.activityQueue.push({ kind: 'fight', regionId, monsterId, qty: n, done: 0 });
+  const keepHeal = count(opts.keepHeal);
+  state.activityQueue.push({ kind: 'fight', regionId, monsterId, qty: n, done: 0, ...(keepHeal !== undefined ? { keepHeal } : {}) });
   return true;
 }
 
@@ -189,31 +206,138 @@ function tryStart(g: GameContext, job: QueueJob): string | null {
   }
 }
 
-/** Start the first job that can be done now, dropping those that cannot. Returns whether one started. */
+/** How often a queue with nothing it can start tries again, in seconds of play. */
+export const QUEUE_RETRY_SEC = 60;
+const waitedSec = new WeakMap<GameState, number>();
+
+const tidy = (reason: string) => reason.replace(/\.$/, '');
+
+/**
+ * Whether a job's own condition is already met, so it is done without starting: a craft "until you
+ * hold" that you already hold.
+ */
+function satisfied(state: GameState, job: QueueJob): boolean {
+  if (job.kind !== 'craft' || job.until === undefined) return false;
+  const out = SKILL_ACTIONS[job.actionId]?.outputs[0];
+  return !!out && itemCount(state, out.itemId) >= job.until;
+}
+
+/** Why a job's own conditions stop it now (a reserve to keep), or null. */
+function heldBack(state: GameState, job: QueueJob): string | null {
+  if (job.kind === 'craft' && job.keep) {
+    const def = SKILL_ACTIONS[job.actionId];
+    const short = def?.inputs.find((i) => haveForCost(state, i.itemId) - i.qty < job.keep!);
+    if (short) return `Keeping ${job.keep.toLocaleString()} of ${ITEMS[short.itemId]?.name ?? 'an ingredient'}`;
+  }
+  if (job.kind === 'fight' && job.keepHeal !== undefined) {
+    const heal = state.autoHeal.itemId;
+    if (heal && itemCount(state, heal) <= job.keepHeal) return `Keeping your last ${job.keepHeal.toLocaleString()} ${ITEMS[heal]?.name ?? 'healing items'}`;
+  }
+  return null;
+}
+
+/**
+ * Start the first job that can be done now. One that cannot (a level, a realm, a material nothing
+ * has made yet) goes to the back of the queue with its reason, and waits its turn again: it was
+ * dropped, and the brew queued before the herbs that feed it was simply lost (a review, 2026-11-10).
+ * A job whose condition is already met is done. Returns whether one started.
+ */
 export function runQueue(g: GameContext): boolean {
   const q = g.state.activityQueue;
-  while (q.length) {
-    const reason = tryStart(g, q[0]);
+  for (let tries = q.length; tries > 0 && q.length; tries--) {
+    const job = q[0];
+    if (satisfied(g.state, job)) {
+      q.shift();
+      g.log(`Queue: ${jobName(job)} done: you hold ${job.kind === 'craft' ? job.until!.toLocaleString() : ''}.`, 'success');
+      tries++;
+      continue;
+    }
+    const reason = heldBack(g.state, job) ?? tryStart(g, job);
     if (reason === null) {
+      delete job.waiting;
       g.invalidate();
       return true;
     }
-    const job = q.shift()!;
-    g.log(`Queue: ${jobName(job)} skipped. ${reason.replace(/\.$/, '')}.`, 'warning');
+    // Said once for each new reason, not on every try.
+    if (job.waiting !== tidy(reason)) g.log(`Queue: ${jobName(job)} waits its turn again. ${tidy(reason)}.`, 'warning');
+    job.waiting = tidy(reason);
+    q.push(q.shift()!);
   }
+  return false;
+}
+
+/** Whether the queue holds jobs but none can start, and you meditate while it waits to try again. */
+export function queueWaiting(state: GameState): boolean {
+  const a = state.action;
+  return state.activityQueue.length > 0 && a?.type === 'meditate' && !!a.queued && !queueRunning(state);
+}
+
+/** Start the queue's next job, or meditate while it waits for one to become possible. */
+export function startOrWait(g: GameContext): boolean {
+  const s = g.state;
+  if (runQueue(g)) return true;
+  leaveCombat(s);
+  if (s.activityQueue.length) {
+    s.action = { type: 'meditate', queued: true };
+    waitedSec.set(s, 0);
+    g.log(`Queue: nothing in it can start now. You meditate, and it tries again every minute.`, 'info');
+  } else {
+    s.action = { type: 'meditate' };
+    g.log('Queue: all done. You return to meditation.', 'success');
+  }
+  g.invalidate();
   return false;
 }
 
 /** The job under way is over: on to the next, or back to meditation when there are none. */
 export function finishJob(g: GameContext, line: string): void {
-  const s = g.state;
-  s.activityQueue.shift();
+  g.state.activityQueue.shift();
   g.log(`Queue: ${line}`, 'success');
-  if (runQueue(g)) return;
-  leaveCombat(s);
-  s.action = { type: 'meditate' };
-  g.log('Queue: all done. You return to meditation.', 'success');
-  g.invalidate();
+  startOrWait(g);
+}
+
+/** The job under way cannot go on for now: to the back of the queue with its reason, and on to the next. */
+export function deferJob(g: GameContext, reason: string): void {
+  const q = g.state.activityQueue;
+  const job = q.shift();
+  if (!job) return;
+  job.waiting = tidy(reason);
+  q.push(job);
+  g.log(`Queue: ${jobName(job)} waits its turn again. ${tidy(reason)}.`, 'warning');
+  startOrWait(g);
+}
+
+/** Before each craft the queue makes: done if its condition is met, or held back by a reserve. */
+export function craftJobCheck(state: GameState, job: QueueJob): 'done' | string | null {
+  if (satisfied(state, job)) return 'done';
+  return heldBack(state, job);
+}
+
+/** About how long a job has left, in seconds (null when it cannot be told), and what it is missing. */
+export function jobEstimate(g: GameContext, job: QueueJob): { sec: number | null; missing: { itemId: string; qty: number }[] } {
+  const s = g.state;
+  if (job.kind === 'timed') return { sec: job.sec > 0 ? Math.max(0, job.sec - job.spent) : null, missing: [] };
+  if (job.kind === 'craft') {
+    const def = SKILL_ACTIONS[job.actionId];
+    if (!def) return { sec: null, missing: [] };
+    const per = def.outputs[0]?.qty ?? 1;
+    const left =
+      job.until !== undefined
+        ? Math.min(job.qty - job.made, Math.ceil(Math.max(0, job.until - itemCount(s, def.outputs[0]?.itemId ?? '')) / per))
+        : job.qty - job.made;
+    const missing = def.inputs
+      .map((i) => ({ itemId: i.itemId, qty: i.qty * left + (job.keep ?? 0) - haveForCost(s, i.itemId) }))
+      .filter((m) => m.qty > 0);
+    return { sec: Math.max(0, left) * effectiveInterval(g, def), missing };
+  }
+  const m = MONSTERS[job.monsterId];
+  if (!m) return { sec: null, missing: [] };
+  const me = playerDuelStats(g);
+  const foe = monsterDuelStats(m);
+  const perHit = me.attack * (1 + (Math.min(100, me.critChance) / 100) * (critMultOf(me) - 1)) * hitChance(me.accuracy, foe.evasion) * (1 - damageReduction(foe.defense[me.damageType], foe.realm));
+  if (!(perHit > 0)) return { sec: null, missing: [] };
+  const perKill = (foe.maxHp / perHit) * me.attackIntervalSec + RESPAWN_SEC;
+  return { sec: (job.qty - job.done) * perKill, missing: [] };
 }
 
 /**
@@ -223,6 +347,17 @@ export function finishJob(g: GameContext, line: string): void {
  */
 export function tickQueue(g: GameContext, dt: number, wasRunning: boolean): void {
   const s = g.state;
+  // Waiting for a job to become possible: try again every minute of play, away or not.
+  if (queueWaiting(s)) {
+    const waited = (waitedSec.get(s) ?? 0) + dt;
+    if (waited < QUEUE_RETRY_SEC) {
+      waitedSec.set(s, waited);
+      return;
+    }
+    waitedSec.set(s, 0);
+    runQueue(g);
+    return;
+  }
   const job = s.activityQueue[0];
   if (!job || job.kind !== 'timed') return;
   if (queueRunning(s)) {
@@ -237,5 +372,11 @@ export function tickQueue(g: GameContext, dt: number, wasRunning: boolean): void
 export function queueKill(g: GameContext): void {
   const job = runningJob(g.state);
   if (job?.kind !== 'fight') return;
-  if (++job.done >= job.qty) finishJob(g, `${jobName(job)} done, ${job.qty.toLocaleString()} ${job.qty === 1 ? 'kill' : 'kills'}.`);
+  if (++job.done >= job.qty) {
+    finishJob(g, `${jobName(job)} done, ${job.qty.toLocaleString()} ${job.qty === 1 ? 'kill' : 'kills'}.`);
+    return;
+  }
+  // Down to the healing it was told to keep: it waits, and goes on once there is more.
+  const held = heldBack(g.state, job);
+  if (held) deferJob(g, held);
 }

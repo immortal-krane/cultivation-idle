@@ -116,9 +116,15 @@ export function presetMissing(state: GameState, index: number): string[] {
 
 /** Change into a preset: every disc comes back to your ring, and what the preset asks for goes down. */
 export function applyFormationPreset(g: GameContext, index: number): boolean {
-  const s = g.state;
-  const preset = s.formations.presets[index];
+  const preset = g.state.formations.presets[index];
   if (!preset) return false;
+  layOut(g, preset.slots, preset.name);
+  return true;
+}
+
+/** Lay out these discs (a preset's, or a gear set's): every disc comes back first. */
+export function layOut(g: GameContext, slots: (string | null)[], name: string): void {
+  const s = g.state;
   s.formations.slots.forEach((id, i) => {
     if (id) {
       addItem(s, id, 1);
@@ -126,14 +132,13 @@ export function applyFormationPreset(g: GameContext, index: number): boolean {
     }
   });
   let short = 0;
-  preset.slots.slice(0, formationSlotCount(s)).forEach((id, i) => {
+  slots.slice(0, formationSlotCount(s)).forEach((id, i) => {
     if (!id) return;
     if (itemCount(s, id) > 0) {
       removeItem(s, id, 1);
       s.formations.slots[i] = id;
     } else short++;
   });
-  g.log(short ? `You lay out ${preset.name}, short of ${short} ${short === 1 ? 'disc' : 'discs'}.` : `You lay out ${preset.name}.`, short ? 'warning' : 'success');
+  g.log(short ? `You lay out ${name}, short of ${short} ${short === 1 ? 'disc' : 'discs'}.` : `You lay out ${name}.`, short ? 'warning' : 'success');
   g.invalidate();
-  return true;
 }

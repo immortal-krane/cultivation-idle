@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ITEMS } from '../data/items';
-import { MONSTERS } from '../data/combat';
+import { MONSTERS, REGIONS } from '../data/combat';
 import { ALL_MAP_REGIONS } from '../data/map';
 import { SKILL_ACTIONS, SKILL_ORDER, SKILLS } from '../data/skills';
 import { skillLevel } from '../engine/systems/skills';
@@ -48,6 +48,8 @@ interface Hit {
   label: string;
   kind: string;
   page: string;
+  /** The card to find on that page (ui/focus.ts). */
+  focus?: string;
 }
 
 /**
@@ -55,7 +57,7 @@ interface Hit {
  * your codex, a recipe you can make, a beast you have slain or a region, by name, and straight
  * there. Only what you have found or opened: it is a way around the game, not a list of spoilers.
  */
-export function QuickSearch({ onGo, onClose }: { onGo: (page: string) => void; onClose: () => void }) {
+export function QuickSearch({ onGo, onClose }: { onGo: (page: string, focus?: string) => void; onClose: () => void }) {
   const s = useGame().state;
   const [q, setQ] = useState('');
   const [at, setAt] = useState(0);
@@ -67,14 +69,19 @@ export function QuickSearch({ onGo, onClose }: { onGo: (page: string) => void; o
     for (const p of PAGES) if (isUnlocked(s, p.key) && has(p.name)) hits.push({ key: `page:${p.key}`, label: p.name, kind: 'Page', page: p.key });
     for (const id of Object.keys(s.codex.items)) {
       const def = ITEMS[id];
-      if (def && !def.baseId && has(def.name)) hits.push({ key: `item:${id}`, label: `${def.icon} ${def.name}`, kind: 'In your ring or codex', page: s.bank[id] ? 'bank' : 'codex' });
+      if (def && !def.baseId && has(def.name)) hits.push({ key: `item:${id}`, label: `${def.icon} ${def.name}`, kind: 'In your ring or codex', page: s.bank[id] ? 'bank' : 'codex', focus: `item:${id}` });
     }
     for (const a of Object.values(SKILL_ACTIONS)) {
       const page = `skill:${a.skill}`;
-      if (isUnlocked(s, page) && skillLevel(s, a.skill) >= a.level && has(a.name)) hits.push({ key: `recipe:${a.id}`, label: a.name, kind: SKILLS[a.skill].name, page });
+      if (isUnlocked(s, page) && skillLevel(s, a.skill) >= a.level && has(a.name)) hits.push({ key: `recipe:${a.id}`, label: a.name, kind: SKILLS[a.skill].name, page, focus: `recipe:${a.id}` });
     }
     if (isUnlocked(s, 'combat')) {
-      for (const [id, m] of Object.entries(MONSTERS)) if ((s.stats[`kill_${id}`] ?? 0) > 0 && has(m.name)) hits.push({ key: `beast:${id}`, label: `${m.icon} ${m.name}`, kind: 'Beast', page: 'combat' });
+      for (const [id, m] of Object.entries(MONSTERS)) {
+        if ((s.stats[`kill_${id}`] ?? 0) === 0 || !has(m.name)) continue;
+        // Its own hunting ground, where its card is (ui/focus.ts).
+        const region = REGIONS.find((r) => r.monsters.includes(id));
+        hits.push({ key: `beast:${id}`, label: `${m.icon} ${m.name}`, kind: 'Beast', page: region ? `combat:${region.id}` : 'combat', focus: `beast:${id}` });
+      }
     }
     if (isUnlocked(s, 'world')) {
       for (const r of ALL_MAP_REGIONS) if (s.map.visited.includes(r.id) && has(regionName(r.id))) hits.push({ key: `region:${r.id}`, label: regionName(r.id), kind: 'Region', page: 'world' });
@@ -83,7 +90,7 @@ export function QuickSearch({ onGo, onClose }: { onGo: (page: string) => void; o
   const shown = hits.slice(0, 30);
   const pick = (h: Hit | undefined) => {
     if (!h) return;
-    onGo(h.page);
+    onGo(h.page, h.focus);
     onClose();
   };
 

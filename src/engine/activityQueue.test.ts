@@ -29,7 +29,7 @@ describe('crafts in the queue', () => {
     expect(s.stats.skillActions).toBe(5);
   });
 
-  it('moves on when a job runs out, and skips one that cannot be started', () => {
+  it('a job that cannot start waits at the back with its reason, and the rest go on', () => {
     const game = newSimGame(3);
     const s = game.state;
     for (const i of brew.inputs) s.bank[i.itemId] = 0;
@@ -38,8 +38,10 @@ describe('crafts in the queue', () => {
     game.queueCraft(chop.id, 1);
     game.runQueue();
     game.simulate((gather.intervalSec + chop.intervalSec) * 2, 0.5);
-    expect(s.activityQueue).toHaveLength(0);
-    expect(s.log.some((l) => /skipped/.test(l.text))).toBe(true);
+    expect(s.activityQueue).toHaveLength(1);
+    expect(s.activityQueue[0]).toMatchObject({ kind: 'craft', actionId: brew.id });
+    expect(s.activityQueue[0].waiting).toBeTruthy();
+    expect(s.log.some((l) => /waits its turn again/.test(l.text))).toBe(true);
     expect(s.stats[`made_${chop.outputs[0].itemId}`] ?? 0).toBeGreaterThan(0);
   });
 

@@ -1,4 +1,4 @@
-import { finishJob, queueRunning, runningJob } from './activityQueue';
+import { craftJobCheck, deferJob, finishJob, queueRunning, runningJob } from './activityQueue';
 import { gatherToolBonus } from './enchanting';
 import { takeHand } from './handcraft';
 import { REFINING_STONE } from '../../data/crafting';
@@ -282,14 +282,26 @@ export function tickSkill(g: GameContext, dt: number): void {
   let interval = effectiveInterval(g, def);
   while (action.progressSec >= interval) {
     action.progressSec -= interval;
+    // The queue's conditions, before each one: held enough already, or down to a reserve to keep.
+    if (job) {
+      const check = craftJobCheck(g.state, job);
+      if (check === 'done') {
+        finishJob(g, `${def.name} done: you hold ${job.until!.toLocaleString()}.`);
+        return;
+      }
+      if (check) {
+        deferJob(g, check);
+        return;
+      }
+    }
     // A mastered recipe is made two at a time, when there is enough for two (XjoeCZ), and the
-    // queue's job has two left to make.
+    // queue's job has two left to make and no reserve to keep.
     const room = job ? job.qty - job.made : Infinity;
-    if (room >= 2 && madeTwoAtATime(g.state, def) && canPerform(g.state, def).ok && hasForTwo(g.state, def) && completeAction(g, def) && job) job.made++;
+    if (room >= 2 && !job?.keep && madeTwoAtATime(g.state, def) && canPerform(g.state, def).ok && hasForTwo(g.state, def) && completeAction(g, def) && job) job.made++;
     if (!completeAction(g, def)) {
-      // Out of what it needs: on to the next job, or back to meditation, rather than standing idle
-      // at a tenth of the cultivation until somebody notices (a player's suggestion).
-      if (job) finishJob(g, `${def.name} stopped after ${job.made.toLocaleString()}: out of what it needs.`);
+      // Out of what it needs: in the queue it waits its turn again, so whatever feeds it can run
+      // first; by hand, back to meditation rather than standing idle at a tenth of the cultivation.
+      if (job) deferJob(g, 'Out of what it needs');
       else backToMeditation(g);
       return;
     }

@@ -105,3 +105,61 @@ export function awayStory(f: AwayFacts): string[] {
   if (f.defeated) out.push('Once, a fight went badly. You withdrew, and went back to meditating while you healed.');
   return out;
 }
+
+// ── What you were doing, and when it changed (the roadmap's stage 33, a review, 2026-11-10) ──
+// The away report said what came of an absence, not when the work stopped or why: a long brew that
+// ran dry in the first hour read the same as one that ran all night.
+
+/** One stretch of the absence spent on one thing, and why it ended (the Chronicle's line), if it did. */
+export interface WorkStretch {
+  label: string;
+  sec: number;
+  why: string | null;
+}
+
+/** What an action is, in a few words. */
+export function activityLabel(a: ActionState | null): string {
+  if (!a) return 'Idle';
+  switch (a.type) {
+    case 'meditate':
+      return 'Meditating';
+    case 'skill':
+      return SKILL_ACTIONS[a.actionId]?.name ?? 'Working';
+    case 'combat':
+      return `Fighting ${MONSTERS[a.monsterId]?.name ?? 'beasts'}`;
+    case 'dungeon':
+      return `In ${DUNGEON_BY_ID[a.dungeonId]?.name ?? 'a dungeon'}`;
+    case 'invasion':
+      return 'Holding a town';
+    case 'temper':
+      return 'Tempering your body';
+    case 'nurtureSoul':
+      return 'Nurturing your soul';
+    case 'refineDantian':
+      return 'Refining your dantian';
+    case 'contemplate':
+      return 'Contemplating a Dao';
+    case 'comprehendUnique':
+      return 'Comprehending your own Dao';
+  }
+}
+
+/** The same thing being done, whatever its progress: a change of this is a change of work. */
+export function activityKey(a: ActionState | null): string {
+  if (!a) return '';
+  switch (a.type) {
+    case 'skill':
+      return `skill:${a.actionId}`;
+    case 'combat':
+      return `combat:${a.monsterId}`;
+    case 'dungeon':
+      return `dungeon:${a.dungeonId}`;
+    case 'contemplate':
+      return `contemplate:${a.daoId}`;
+    default:
+      return a.type;
+  }
+}
+
+/** At most this many stretches are told; the rest are folded into the last. */
+export const WORK_STRETCHES_MAX = 6;

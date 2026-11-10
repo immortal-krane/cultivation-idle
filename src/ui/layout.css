@@ -2177,3 +2177,17 @@ textarea.bio {
 @media (max-width: 760px) {
   .realm-stages { display: none; }
 }
+
+/* The card a Next goal or a search went to (ui/focus.ts): lit for a moment, then as it was. */
+.focus-flash {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  animation: focus-flash 2.4s var(--ease-out) both;
+}
+@keyframes focus-flash {
+  0%, 60% { outline-color: var(--gold); }
+  100% { outline-color: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .focus-flash { animation: none; }
+}

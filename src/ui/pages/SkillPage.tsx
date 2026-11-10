@@ -3,10 +3,11 @@ import { goalHave } from '../../engine/systems/presets';
 import { haveForCost } from '../../engine/systems/inventory';
 import { ITEMS } from '../../data/items';
 import { REALMS, realmTitle } from '../../data/realms';
-import { actionsForSkill, SKILLS, CAPPED_XP_RATE, nextSkillTitle, professionCap, skillTitle } from '../../data/skills';
+import { actionsForSkill, SKILL_ACTIONS, SKILLS, CAPPED_XP_RATE, nextSkillTitle, professionCap, skillTitle } from '../../data/skills';
 import type { SkillActionDef, SkillId } from '../../data/types';
 import { bonusChance, canPerform, comprehension, effectiveInterval, madeTwoAtATime, nextLevelEta, skillCap, skillLevel } from '../../engine/systems/skills';
 import { ActivityQueue } from '../ActivityQueue';
+import { BatchPlan } from '../BatchPlan';
 import { levelProgress, MAX_COMPREHENSION, MAX_LEVEL, xpForLevel } from '../../engine/xp';
 import { Bar, ItemQty, PageHeader } from '../components';
 import { duration, fmt, fmtInt, pct } from '../format';
@@ -221,28 +222,48 @@ function WorkQueue({ skill }: { skill: SkillId }) {
     .sort((a, b) => b.level - a.level);
   const [pick, setPick] = useState('');
   const [qty, setQty] = useState(10);
+  const [mode, setMode] = useState<'times' | 'until'>('times');
+  const [keep, setKeep] = useState(0);
   const chosen = open.some((a) => a.id === pick) ? pick : (open[0]?.id ?? '');
+  const hasInputs = (SKILL_ACTIONS[chosen]?.inputs.length ?? 0) > 0;
   const adder = open.length > 0 && (
-    <div className="row wrap">
-      <select aria-label="Recipe to queue" value={chosen} onChange={(e) => setPick(e.target.value)}>
-        {open.map((a) => (
-          <option key={a.id} value={a.id}>
-            {a.name} (level {a.level})
-          </option>
-        ))}
-      </select>
-      <input
-        type="number"
-        aria-label="How many times"
-        min={1}
-        max={CRAFT_JOB_MAX}
-        value={qty}
-        onChange={(e) => setQty(Number(e.target.value))}
-        style={{ width: '6em' }}
-      />
-      <button disabled={!chosen || !(qty >= 1)} onClick={() => game.queueCraft(chosen, qty)}>
-        Add the recipe
-      </button>
+    <div className="col stack-1">
+      <div className="row wrap">
+        <select aria-label="Recipe to queue" value={chosen} onChange={(e) => setPick(e.target.value)}>
+          {open.map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.name} (level {a.level})
+            </option>
+          ))}
+        </select>
+        <select aria-label="How long" value={mode} onChange={(e) => setMode(e.target.value as 'times' | 'until')}>
+          <option value="times">times</option>
+          <option value="until">until I hold</option>
+        </select>
+        <input
+          type="number"
+          aria-label={mode === 'times' ? 'How many times' : 'How many to hold'}
+          min={1}
+          max={CRAFT_JOB_MAX}
+          value={qty}
+          onChange={(e) => setQty(Number(e.target.value))}
+          style={{ width: '6em' }}
+        />
+        <button
+          disabled={!chosen || !(qty >= 1)}
+          onClick={() => game.queueCraft(chosen, qty, { ...(mode === 'until' ? { until: qty } : {}), ...(hasInputs && keep > 0 ? { keep } : {}) })}
+        >
+          Add the recipe
+        </button>
+      </div>
+      {hasInputs && (
+        <label className="row text-sm" style={{ gap: 6 }}>
+          <span className="muted">Keep at least</span>
+          <input type="number" min={0} max={CRAFT_JOB_MAX} value={keep} onChange={(e) => setKeep(Math.max(0, Number(e.target.value) || 0))} style={{ width: '5em' }} />
+          <span className="muted">of each ingredient</span>
+        </label>
+      )}
+      {chosen && <BatchPlan actionId={chosen} qty={mode === 'times' ? qty : null} hold={mode === 'until' ? qty : null} />}
     </div>
   );
   return <ActivityQueue adder={adder} />;
@@ -335,7 +356,7 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
 
   if (locked) {
     return (
-      <div className="card locked">
+      <div className="card locked" data-focus={`recipe:${a.id}`}>
         <div className="row">
           <span className="icon">🔒</span>
           <strong>{a.name}</strong>
@@ -355,6 +376,7 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
   const card = (
     <button
       type="button"
+      data-focus={`recipe:${a.id}`}
       className={`card clickable ${active ? 'active' : ''}`}
       aria-pressed={active}
       onClick={() => {

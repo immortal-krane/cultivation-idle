@@ -22,7 +22,7 @@ export const GOAL_QTY_MAX = 1_000_000;
 const SLOTS: EquipSlot[] = ['weapon', 'robe', 'treasure'];
 
 /** Everything a set can change, all of it on: what a new set keeps unless you say otherwise. */
-export const ALL_PARTS: GearSetParts = { gear: true, belt: true, beasts: true, treasures: true, title: true, friends: true };
+export const ALL_PARTS: GearSetParts = { gear: true, belt: true, beasts: true, treasures: true, title: true, friends: true, daos: true, formation: true };
 
 /** What each part is called, in the order the page lists them. */
 export const PART_NAMES: [keyof GearSetParts, string][] = [
@@ -32,6 +32,8 @@ export const PART_NAMES: [keyof GearSetParts, string][] = [
   ['treasures', 'Treasures'],
   ['title', 'Title'],
   ['friends', 'Friends’ bonuses'],
+  ['daos', 'Dao abilities'],
+  ['formation', 'Formation'],
 ];
 
 /**
@@ -51,6 +53,8 @@ export function saveGearSet(state: GameState, index: number, name: string, parts
     treasures: [...state.treasures.attuned],
     title: p.title,
     friends: [...(state.companions.bonusPick ?? [])],
+    daos: { combat: [...state.legacy.daoBuild.combat], utility: [...state.legacy.daoBuild.utility] },
+    formation: [...state.formations.slots],
     parts: { ...(parts ?? sets[index]?.parts ?? ALL_PARTS) },
   };
   return true;

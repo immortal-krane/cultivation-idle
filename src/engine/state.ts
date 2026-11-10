@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 105;
+export const SAVE_VERSION = 106;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -433,6 +433,10 @@ export interface GearSet {
   title: string | null;
   /** The close friends whose bonuses count first (CompanionsState.bonusPick), as Haru asked. */
   friends: string[];
+  /** The Dao abilities awake in each kind of slot (legacy.daoBuild); absent in a set kept before sets held them. */
+  daos?: { combat: (DaoId | null)[]; utility: (DaoId | null)[] };
+  /** The formation discs laid out, slot by slot; absent as for daos. */
+  formation?: (string | null)[];
   /** What changing into it changes: the rest is left as it is (flawzz: a set of only what you want). */
   parts: GearSetParts;
 }
@@ -444,6 +448,9 @@ export interface GearSetParts {
   treasures: boolean;
   title: boolean;
   friends: boolean;
+  /** Absent in a set kept before sets held them: off. */
+  daos?: boolean;
+  formation?: boolean;
 }
 
 /** Something to gather: so many of an item, counted across every grade of it. */
@@ -459,6 +466,12 @@ export interface CraftJob {
   qty: number;
   /** How many have been made so far. */
   made: number;
+  /** Done once you hold this many of what it makes, however many that takes (`qty` is then the most). */
+  until?: number;
+  /** Never use an ingredient below this many. */
+  keep?: number;
+  /** Why it could not start last time it was tried, while it waits its turn again. */
+  waiting?: string;
 }
 
 /** A job in the queue: so many kills of one beast. */
@@ -468,6 +481,9 @@ export interface FightJob {
   monsterId: string;
   qty: number;
   done: number;
+  /** Stop before the healing item you eat in a fight goes below this many. */
+  keepHeal?: number;
+  waiting?: string;
 }
 
 /** The activities with no count of their own, queued for a time (systems/activityQueue.ts). */
@@ -481,6 +497,7 @@ export interface TimedJob {
   daoId?: DaoId;
   sec: number;
   spent: number;
+  waiting?: string;
 }
 
 export type QueueJob = CraftJob | FightJob | TimedJob;

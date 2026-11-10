@@ -61,6 +61,8 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
   const mismatch = weaponMismatch(s);
   // How many kills the + on a beast's card asks for.
   const [perJob, setPerJob] = useState(50);
+  // Stop each queued fight at your last this-many healing items (0: no limit).
+  const [keepHeal, setKeepHeal] = useState(0);
 
   return (
     <div>
@@ -78,7 +80,7 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
       {s.combat && (s.action?.type === 'combat' || s.action?.type === 'dungeon' || s.action?.type === 'invasion') && <BattlePanel />}
 
       {s.activityQueue.length > 0 && <ActivityQueue startOpen />}
-      <FoeSearch regions={[...reachable, ...below]} perJob={perJob} setPerJob={setPerJob} />
+      <FoeSearch regions={[...reachable, ...below]} perJob={perJob} setPerJob={setPerJob} keepHeal={keepHeal} setKeepHeal={setKeepHeal} />
 
       <div className="tabs">
         {reachable.map((r) => (
@@ -127,7 +129,7 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
           {belowLocked && <div className="panel mb-3 warning-text text-sm">{belowLocked}</div>}
           <div className="grid">
             {region.monsters.map((id) => (
-              <MonsterCard key={id} regionId={region.id} monsterId={id} perJob={perJob} />
+              <MonsterCard key={id} regionId={region.id} monsterId={id} perJob={perJob} keepHeal={keepHeal} />
             ))}
           </div>
         </>
@@ -145,7 +147,7 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
 }
 
 /** Find a beast by name in every place open to you, and set how many kills the + on a card asks for. */
-function FoeSearch({ regions, perJob, setPerJob }: { regions: typeof REGIONS; perJob: number; setPerJob: (n: number) => void }) {
+function FoeSearch({ regions, perJob, setPerJob, keepHeal, setKeepHeal }: { regions: typeof REGIONS; perJob: number; setPerJob: (n: number) => void; keepHeal: number; setKeepHeal: (n: number) => void }) {
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const hits = q ? regions.flatMap((r) => r.monsters.filter((id) => MONSTERS[id].name.toLowerCase().includes(q)).map((id) => ({ regionId: r.id, regionName: r.name, id }))) : [];
@@ -160,12 +162,17 @@ function FoeSearch({ regions, perJob, setPerJob }: { regions: typeof REGIONS; pe
           <span className="muted">Kills for each + on a card</span>
           <input type="number" min={1} max={COMBAT_JOB_MAX} style={{ width: 90 }} value={perJob} onChange={(e) => setPerJob(Math.max(1, Math.min(COMBAT_JOB_MAX, Number(e.target.value) || 1)))} />
         </label>
+        <label className="row text-sm" style={{ gap: 6 }}>
+          <span className="muted">Stop at my last</span>
+          <input type="number" min={0} max={9999} style={{ width: 70 }} value={keepHeal} onChange={(e) => setKeepHeal(Math.max(0, Math.min(9999, Number(e.target.value) || 0)))} />
+          <span className="muted">healing items</span>
+        </label>
       </div>
       {q && (
         hits.length ? (
           <div className="grid">
             {hits.slice(0, 24).map((h) => (
-              <MonsterCard key={`${h.regionId}:${h.id}`} regionId={h.regionId} monsterId={h.id} perJob={perJob} place={h.regionName} />
+              <MonsterCard key={`${h.regionId}:${h.id}`} regionId={h.regionId} monsterId={h.id} perJob={perJob} keepHeal={keepHeal} place={h.regionName} />
             ))}
           </div>
         ) : (
@@ -176,7 +183,7 @@ function FoeSearch({ regions, perJob, setPerJob }: { regions: typeof REGIONS; pe
   );
 }
 
-function MonsterCard({ regionId, monsterId, perJob = 50, place }: { regionId: string; monsterId: string; perJob?: number; place?: string }) {
+function MonsterCard({ regionId, monsterId, perJob = 50, keepHeal = 0, place }: { regionId: string; monsterId: string; perJob?: number; keepHeal?: number; place?: string }) {
   const game = useGame();
   const s = game.state;
   const m = MONSTERS[monsterId];
@@ -191,7 +198,7 @@ function MonsterCard({ regionId, monsterId, perJob = 50, place }: { regionId: st
   const myPower = duelPower(me).power;
 
   return (
-    <div className={`card foe-card ${fighting ? 'active' : ''} ${bossArt ? 'boss-card' : ''}`}>
+    <div className={`card foe-card ${fighting ? 'active' : ''} ${bossArt ? 'boss-card' : ''}`} data-focus={`beast:${monsterId}`}>
       {/* A boss with its painting gets the painting across the top of its card: at 52px a painted
           boss is a smudge, and these are the fights a player remembers. Ordinary foes keep a
           smaller portrait beside their name, so the bosses still stand out on a page of them. */}
@@ -262,7 +269,7 @@ function MonsterCard({ regionId, monsterId, perJob = 50, place }: { regionId: st
           disabled={queueRoom(s) <= 0}
           aria-label={`Add ${perJob} kills of ${m.name} to the queue`}
           title={`Add ${perJob} kills to the queue`}
-          onClick={() => game.queueFight(regionId, monsterId, perJob)}
+          onClick={() => game.queueFight(regionId, monsterId, perJob, keepHeal > 0 ? { keepHeal } : {})}
         >
           +
         </button>

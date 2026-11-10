@@ -51,6 +51,7 @@ import { SkillPage } from './ui/pages/SkillPage';
 import { TechniquesPage } from './ui/pages/TechniquesPage';
 import { TimeWidget } from './ui/TimeWidget';
 import { NextGoal } from './ui/NextGoal';
+import { focusNext, useFocusTarget } from './ui/focus';
 import { DailyFortune } from './ui/DailyFortune';
 import { MovedNotice } from './ui/MovedNotice';
 import { RaidWarning } from './ui/RaidWarning';
@@ -149,11 +150,14 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
     if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') Object.assign(window, { __game: game });
   }, [game]);
   const [page, setPage] = useState<Page>({ id: 'cultivation' });
+  useFocusTarget(page);
   // A page's Guide button: the Guide, at that page's own section.
   const openGuide = useCallback((key: string) => setPage({ id: 'guide', open: key }), []);
   // Go to a page from anywhere (ui/go.ts): a sect mission, a missing material, the codex.
   // `combat:<region>` and `world:<region>` open that hunting ground or that place on the map (codex.ts, ItemSource.to).
-  const go = useCallback((key: string) => {
+  // `focus`: the card to find on that page once it has drawn (ui/focus.ts).
+  const go = useCallback((key: string, focus?: string) => {
+    focusNext(focus);
     const [id, at] = key.split(':') as [string, string | undefined];
     if (id === 'skill') setPage({ id: 'skill', skill: at as SkillId });
     else if (id === 'combat') setPage({ id: 'combat', region: at });
@@ -422,7 +426,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
             {realmStageName(s.player.realm, s.player.stage)}
           </div>
         </div>
-        <NextGoal onGo={(key) => setPage(key.startsWith('skill:') ? { id: 'skill', skill: key.slice(6) as SkillId } : ({ id: key } as Page))} />
+        <NextGoal onGo={go} />
         {/* data-tour marks the things the opening walk points at. See src/ui/Spotlight.tsx. */}
         <div className="vitals" data-tour="vitals">
           <Bar ariaLabel="Vitality" kind="hp" value={s.player.hp} max={stats.maxHp} label={`${fmtBar(s.player.hp)} / ${fmtBar(stats.maxHp)}`} tall />
@@ -541,8 +545,8 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
       {searching && (
         <Suspense fallback={null}>
           <QuickSearch
-            onGo={(key) => {
-              go(key);
+            onGo={(key, focus) => {
+              go(key, focus);
               setNavOpen(false);
             }}
             onClose={() => setSearching(false)}
@@ -680,6 +684,18 @@ function OfflineModal() {
           <p key={i}>{line}</p>
         ))}
       </div>
+      {/* When the work changed while you were gone, and why (engine/systems/away.ts, WorkStretch). */}
+      {o.work.length > 0 && (
+        <div className="col stack-1 away-work">
+          <span className="muted text-sm">What you did</span>
+          {o.work.map((w, i) => (
+            <span key={i} className="text-sm">
+              {w.label} <span className="faint">· {duration(w.sec)}</span>
+              {w.why && <span className="faint text-xs"> · {w.why}</span>}
+            </span>
+          ))}
+        </div>
+      )}
       <details className="detail-2 away-numbers">
         <summary className="muted text-sm">The numbers</summary>
       <div className="faint text-xs">

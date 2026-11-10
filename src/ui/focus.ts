@@ -1,0 +1,45 @@
+import { useEffect } from 'react';
+
+// Go to the exact thing (the roadmap's stage 33, a review, 2026-11-10): the Next goal and search took
+// you to a page and left you to find the Dao, recipe or beast on it. Now a target goes with the page,
+// and the page's own card for it is found (`data-focus` on the card: `dao:<id>`, `recipe:<id>`,
+// `beast:<id>`, `item:<id>`), its folds opened, scrolled to the middle of the screen and lit briefly.
+
+let pending: string | null = null;
+
+/** The card to find once the next page has drawn. */
+export function focusNext(key: string | null | undefined): void {
+  pending = key ?? null;
+}
+
+/** Find the waiting target after the page changes. Tries for a couple of seconds, while lazy parts load. */
+export function useFocusTarget(page: unknown): void {
+  useEffect(() => {
+    if (!pending) return;
+    const key = pending;
+    let tries = 0;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const find = () => {
+      const el = document.querySelector<HTMLElement>(`[data-focus="${CSS.escape(key)}"]`);
+      if (!el) {
+        if (++tries < 40) timer = setTimeout(find, 50);
+        else pending = null;
+        return;
+      }
+      pending = null;
+      // A card that is chosen by pressing it (the ring's slots) is chosen as well.
+      if (el.dataset.focusSelect !== undefined) el.click();
+      for (let p = el.parentElement; p; p = p.parentElement) if (p instanceof HTMLDetailsElement) p.open = true;
+      const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+      el.classList.remove('focus-flash');
+      void el.offsetWidth;
+      el.classList.add('focus-flash');
+      timer = setTimeout(() => el.classList.remove('focus-flash'), 2400);
+    };
+    find();
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
+  }, [page]);
+}

@@ -321,6 +321,8 @@ export function BankPage() {
             return (
               <button
                 key={id}
+                data-focus={`item:${id}`}
+                data-focus-select=""
                 className={`bank-slot ${selected === id ? 'active' : ''}`}
                 onClick={() => {
                   setSelected(id);

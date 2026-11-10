@@ -167,7 +167,7 @@ function DaoCard({ id }: { id: DaoId }) {
   const closed = contemplateBlocker(s, id);
 
   return (
-    <div className={`card ${active ? 'active' : ''}`}>
+    <div className={`card ${active ? 'active' : ''}`} data-focus={`dao:${id}`}>
       <div className="spread">
         <strong>
           <GameIcon src={daoArt(dao.id)} fallback={dao.icon} size={22} /> {dao.name}

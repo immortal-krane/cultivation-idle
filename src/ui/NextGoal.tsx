@@ -1,5 +1,4 @@
 import { useRef } from 'react';
-import type { PageKey } from '../data/unlocks';
 import { nextGoal, type Goal } from '../engine/systems/goals';
 import { about } from './format';
 import { useGame } from './useGame';
@@ -11,7 +10,7 @@ const RECOMPUTE_MS = 2000;
  * The one thing to aim for next, in the top bar on every page (engine/systems/goals.ts). Pressing it
  * goes to where that is done. At the middle and full levels of detail it also says what that opens.
  */
-export function NextGoal({ onGo }: { onGo: (page: PageKey) => void }) {
+export function NextGoal({ onGo }: { onGo: (key: string, focus?: string) => void }) {
   const game = useGame();
   const s = game.state;
   // Worked out again when anything it depends on changes, and otherwise every couple of seconds.
@@ -25,7 +24,7 @@ export function NextGoal({ onGo }: { onGo: (page: PageKey) => void }) {
   const eta = goal.etaSec !== null ? about(goal.etaSec) : null;
 
   return (
-    <button className={`next-goal goal-${goal.kind}`} onClick={() => onGo(goal.page)} data-tour="goal">
+    <button className={`next-goal goal-${goal.kind}`} onClick={() => onGo(goal.go ?? goal.page, goal.focus)} data-tour="goal">
       <span className="ng-line">
         <span className="ng-label">Next</span>
         <span className="ng-text">{goal.text}</span>
