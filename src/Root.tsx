@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import App from './App';
 import { AccountChip } from './ui/auth/AccountChip';
-import { AuthScreen, ClaimScreen, ConflictScreen } from './ui/auth/AuthScreen';
+import { AuthScreen, ClaimScreen, ConflictScreen, ElsewhereScreen } from './ui/auth/AuthScreen';
 import { SessionSplash } from './ui/auth/Splash';
 import { CharacterSelect } from './ui/auth/CharacterSelect';
 import { TitleBackdrop } from './ui/auth/TitleBackdrop';
@@ -41,6 +41,8 @@ function Screen() {
       return <ClaimScreen />;
     case 'conflict':
       return <ConflictScreen />;
+    case 'elsewhere':
+      return <ElsewhereScreen />;
     case 'ready':
       return (
         <GameContext.Provider value={snap.game!}>

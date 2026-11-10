@@ -18,7 +18,7 @@ import { chance, nextFloat, randInt } from '../rng';
 import { addStat, type GameContext, type GameState, earnStones, spendStones } from '../state';
 import { addKarma } from './karma';
 import { duelPower } from './power';
-import { changeRelation, duelRival, playerDuelStats, playerProgress, rivalCultivation, rivalProgress, rivalStats, simulateDuel, surging } from './rivals';
+import { changeRelation, duelRival, livingRivals, playerDuelStats, playerProgress, rivalCultivation, rivalProgress, rivalStats, simulateDuel, surging } from './rivals';
 
 // The Ranking Stele, and duels. See docs/SPEC.md (M13) §2 and §3, and "The Martial Stage, fixed".
 //
@@ -48,7 +48,8 @@ export interface SteleEntry {
   rank: number;
 }
 
-const ALL_IDS = [...RIVALS.map((r) => r.id), 'you'];
+/** Everyone on the slab: the rivals still living (systems/rivals.ts, rivalGone), and you. */
+const allIds = (state: GameState) => [...livingRivals(state).map((r) => r.id), 'you'];
 
 /**
  * The slab's order, top first. Built the first time by strength (combat power), which is where a
@@ -56,6 +57,7 @@ const ALL_IDS = [...RIVALS.map((r) => r.id), 'you'];
  */
 export function steleOrder(state: GameState, ctx?: GameContext): string[] {
   const o = state.stele.order ?? [];
+  const ALL_IDS = allIds(state);
   if (o.length === ALL_IDS.length && ALL_IDS.every((id) => o.includes(id))) return o;
   const power = (id: string) =>
     id === 'you' ? (ctx ? duelPower(playerDuelStats(ctx)).power : 0) : duelPower(rivalStats(state, RIVAL_BY_ID[id])).power;
@@ -497,7 +499,7 @@ function breakThrough(ctx: GameContext, today: number): boolean {
   if (s.player.realm < 1 || RIVALS.some((r) => surging(s, r.id))) return false;
   if (!chance(s.rng, SURGE_CHANCE)) return false;
   const me = playerProgress(s);
-  const near = RIVALS.filter(
+  const near = livingRivals(s).filter(
     (r) => r.talent >= SURGE_TALENT && (s.rivals[r.id]?.brokenUntilDay ?? -1) <= today && rivalProgress(s, r) >= me - 1 && rivalProgress(s, r) < me,
   );
   if (!near.length) return false;

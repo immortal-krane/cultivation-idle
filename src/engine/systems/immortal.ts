@@ -2,7 +2,7 @@ import { CAVE_HEAVEN_DENSITY, CAVE_HEAVEN_LEVELS } from '../../data/abode';
 import { abilityValue, atUnity } from './daoAbilities';
 import { inSeclusion } from './seclusion';
 import { DAOS, daoInsightBar, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
-import { RIVAL_BY_ID, RIVALS } from '../../data/rivals';
+import { RIVAL_BY_ID } from '../../data/rivals';
 import type { Modifier } from '../../data/types';
 import { monsterFor, type Blueprint } from '../../data/highRealms';
 import { ITEMS, gradedItemId, isGraded } from '../../data/items';
@@ -21,7 +21,7 @@ import { addItem } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { currentRegionId, regionName } from './place';
 import { monsterDuelStats, simulateFight } from './quickFight';
-import { changeRelation, playerDuelStats } from './rivals';
+import { changeRelation, livingRivals, playerDuelStats } from './rivals';
 import { canPerform, effectiveInterval, gainSkillXp, skillLevel } from './skills';
 import { localDateKey } from './time';
 
@@ -311,7 +311,7 @@ export const THREAD_GIFTS: Record<'gold' | 'red', { name: string; modifiers: Mod
 
 /** The threads you can see: every rival you feel strongly about, the strongest first. */
 export function karmicThreads(state: GameState): { id: string; name: string; relation: number; kind: 'gold' | 'red' }[] {
-  return RIVALS.map((r) => ({ id: r.id, name: r.name, relation: state.rivals[r.id]?.relation ?? 0 }))
+  return livingRivals(state).map((r) => ({ id: r.id, name: r.name, relation: state.rivals[r.id]?.relation ?? 0 }))
     .filter((t) => Math.abs(t.relation) >= THREAD_SHOWS)
     .sort((a, b) => Math.abs(b.relation) - Math.abs(a.relation))
     .map((t) => ({ ...t, kind: t.relation > 0 ? ('gold' as const) : ('red' as const) }));

@@ -307,6 +307,26 @@ export function ConflictScreen() {
   );
 }
 
+/** This cultivator was opened in another tab of this browser, which plays it now (platform/session.ts). */
+export function ElsewhereScreen() {
+  return (
+    <div className="auth">
+      <div className="auth-card panel col">
+        <h2>Open in another tab</h2>
+        <div className="muted">
+          This cultivator was opened in another tab, so this one saved and stepped aside. Two tabs playing one cultivator would each
+          write over the other&rsquo;s progress.
+        </div>
+        <div className="row wrap">
+          <button className="primary" onClick={() => session.playHere()}>
+            Play here instead
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function ClaimScreen() {
   const snap = useSession();
   return (

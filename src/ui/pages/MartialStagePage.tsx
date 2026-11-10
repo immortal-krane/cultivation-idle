@@ -12,12 +12,12 @@ import { COMPANION_BY_ID, TASTES_REVEALED_AT } from '../../data/companions';
 import { ITEMS } from '../../data/items';
 import { GENDER_INFO } from '../../data/pronouns';
 import { REALMS, realmStageName, realmTitle } from '../../data/realms';
-import { relationLabel, RIVAL_BY_ID, RIVALS, SURGE_DAYS } from '../../data/rivals';
+import { relationLabel, RIVAL_BY_ID, SURGE_DAYS } from '../../data/rivals';
 import { ROOT_GRADES } from '../../data/roots';
 import { ALIGNMENT_INFO, SECT_BY_ID, TOURNAMENT_BY_ID, TOURNAMENTS } from '../../data/sects';
 import { WAR_BATTLES_PER_DAY, WAR_CHEST_THRESHOLD } from '../../data/sectWar';
 import { DUEL_COOLDOWN_DAYS, STAKES, steleTier, type StakeKind } from '../../data/stele';
-import { duelOdds, grudgeMult, playerDuelStats, rivalCultivation, rivalStats, surging } from '../../engine/systems/rivals';
+import { duelOdds, grudgeMult, livingRivals, playerDuelStats, rivalCultivation, rivalStats, surging } from '../../engine/systems/rivals';
 import { OPEN_ROUND_NAMES, openEntrants, openPrize, openTournamentBlocker, type OpenTournamentReport } from '../../engine/systems/openTournament';
 import { affinity, giftCheck, giftOnStage, giftTaste, isPeaceOffering } from '../../engine/systems/companions';
 import { duelPower, powerAgainst } from '../../engine/systems/power';
@@ -557,11 +557,11 @@ function RivalRoster() {
   return (
     <>
       <div className="muted text-sm mb-3">
-        {RIVALS.length} cultivators walk the same road, one for every path there is. They grow while you rest, and they
+        {livingRivals(s).length} cultivators walk the same road as you. They grow while you rest, and they
         remember how you treated them.
       </div>
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(290px, 100%), 1fr))' }}>
-        {RIVALS.map((r) => {
+        {livingRivals(s).map((r) => {
           const rec = s.rivals[r.id];
           const cult = rivalCultivation(s, r);
           const rel = relationLabel(rec.relation);

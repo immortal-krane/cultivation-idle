@@ -1,4 +1,8 @@
-import { TECHNIQUE_LIST, TECHNIQUE_SLOTS } from '../data/combat';
+import { MONSTERS, PATHS, REGIONS, TECHNIQUE_LIST, TECHNIQUE_SLOTS, TECHNIQUES } from '../data/combat';
+import { BEAST_BY_ID } from '../data/beasts';
+import { DUNGEON_BY_ID } from '../data/dungeons';
+import { MANUALS } from '../data/manuals';
+import { SKILL_ACTIONS } from '../data/skills';
 import { awakenDaos, rememberLife } from './systems/memory';
 import { COMPANION_BY_ID, RIVAL_COURT_RELATION } from '../data/companions';
 import { TRAITS } from '../data/sectLife';
@@ -6,7 +10,7 @@ import { ROUTES } from '../data/cycles';
 import { FORMATION_SLOTS_MAX } from '../data/formations';
 import { ITEMS } from '../data/items';
 import { MAX_WORKERS } from '../data/puppets';
-import { ALL_DAO_ORDER, daoLevelFromInsight, insightForLevel, insightToNext } from '../data/daos';
+import { ALL_DAO_ORDER, DAOS, daoLevelFromInsight, insightForLevel, insightToNext } from '../data/daos';
 import { REALMS } from '../data/realms';
 import { createInitialState, newClan, SAVE_VERSION, type GameState } from './state';
 
@@ -1015,6 +1019,84 @@ function repair(state: GameState): void {
   t.announced = t.announced.filter((k): k is string => typeof k === 'string');
   t.seen = t.seen.filter((k): k is string => typeof k === 'string');
   scrubNonFinite(state);
+  const fixed = repairContent(state);
+  if (fixed.length) {
+    const id = state.log.reduce((max, e) => Math.max(max, e.id), 0) + 1;
+    state.log.push({ id, time: Date.now(), text: `Your save named things the game no longer has, and they were put right: ${fixed.join('; ')}.`, kind: 'warning' });
+  }
+}
+
+/**
+ * Every name a save points at that the game reads without a second look: the manual, the path, what
+ * is worn and slotted, the beasts, the activity under way and the queue. A save that named a manual
+ * the game no longer has loaded, then took the engine down the first time cultivation read it (a
+ * review, 2026-11-10). Each unknown name is set to something safe, and said, rather than left to crash.
+ */
+function repairContent(state: GameState): string[] {
+  const fixed: string[] = [];
+  const p = state.player;
+  if (!MANUALS[p.manual]) {
+    fixed.push('your cultivation manual went back to Basic Breathing');
+    p.manual = 'basicBreathing';
+  }
+  if (!PATHS[p.activePath]) {
+    fixed.push('your martial path went back to the sword');
+    p.activePath = 'jian';
+  }
+  if (!Array.isArray(p.learnedTechniques)) p.learnedTechniques = [];
+  const known = p.learnedTechniques.filter((id) => typeof id === 'string' && TECHNIQUES[id]);
+  if (known.length !== p.learnedTechniques.length) {
+    fixed.push('techniques that no longer exist were forgotten');
+    p.learnedTechniques = known;
+  }
+  if (Array.isArray(p.loadout)) {
+    p.loadout = p.loadout.map((id) => (id && TECHNIQUES[id] ? id : null));
+  }
+  for (const slot of Object.keys(state.equipment) as (keyof GameState['equipment'])[]) {
+    const id = state.equipment[slot];
+    if (id && !ITEMS[id]?.equip) {
+      fixed.push(`what was worn as your ${slot} was taken off`);
+      state.equipment[slot] = null;
+    }
+  }
+  if (Array.isArray(state.talismanBelt)) state.talismanBelt = state.talismanBelt.map((id) => (id && ITEMS[id] ? id : null));
+  const owned = state.beasts?.owned;
+  if (Array.isArray(owned)) {
+    const kept = owned.filter((b) => b && BEAST_BY_ID[b.species]);
+    if (kept.length !== owned.length) {
+      fixed.push('beasts of a kind the game no longer has were let go');
+      state.beasts.owned = kept;
+      const uids = new Set(kept.map((b) => b.uid));
+      state.beasts.companions = state.beasts.companions.map((uid) => (uid !== null && uids.has(uid) ? uid : null));
+    }
+  }
+  const a = state.action;
+  const actionOk =
+    !a ||
+    (a.type === 'skill' ? !!SKILL_ACTIONS[a.actionId] : true) &&
+      (a.type === 'combat' ? !!MONSTERS[a.monsterId] && REGIONS.some((r) => r.id === a.regionId) : true) &&
+      (a.type === 'contemplate' ? !!DAOS[a.daoId] : true) &&
+      (a.type === 'dungeon' ? !!DUNGEON_BY_ID[a.dungeonId] : true);
+  if (!actionOk) {
+    fixed.push('what you were doing stopped, and you meditate');
+    state.action = { type: 'meditate' };
+    state.combat = null;
+  }
+  if (!Array.isArray(state.activityQueue)) state.activityQueue = [];
+  const jobs = state.activityQueue.filter(
+    (j) =>
+      j &&
+      (j.kind === 'craft'
+        ? !!SKILL_ACTIONS[j.actionId]
+        : j.kind === 'fight'
+          ? !!MONSTERS[j.monsterId] && REGIONS.some((r) => r.id === j.regionId)
+          : j.kind === 'timed' && (j.activity !== 'contemplate' || !!(j.daoId && DAOS[j.daoId]))),
+  );
+  if (jobs.length !== state.activityQueue.length) {
+    fixed.push('queued jobs the game no longer knows were taken out');
+    state.activityQueue = jobs;
+  }
+  return fixed;
 }
 
 function clampIndex(value: unknown, length: number): number {
@@ -1106,11 +1188,17 @@ export function importString(str: string): GameState {
   return deserialize(new TextDecoder().decode(bytes));
 }
 
-export function saveToStorage(state: GameState, key: string): void {
+/**
+ * Write the save to this device. Returns whether it was written: storage can be full or blocked
+ * (private mode, a quota), and the game kept running as if it had saved, with nothing to say the
+ * progress would be gone when the tab closed (a review, 2026-11-10). The caller says so now.
+ */
+export function saveToStorage(state: GameState, key: string): boolean {
   try {
     localStorage.setItem(key, serialize(state));
+    return true;
   } catch {
-    // Storage may be unavailable (private mode, quota). The game keeps running.
+    return false;
   }
 }
 

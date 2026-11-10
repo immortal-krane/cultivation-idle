@@ -1,7 +1,14 @@
 # Security
 
-Ascendant Dao is a browser game with optional cloud saves. It holds an email address and a save
-file, and nothing else — no payment details, no real names, no third-party scripts. The only statistics are an anonymous daily row of realm, life and hours played (`supabase/migrations/003_play_stats.sql`), with no identifier of any kind, sent only if a player agrees.
+Ascendant Dao is a browser game with optional cloud saves. For an account it holds an email address
+and the save files. A player who chooses to can also put a cultivator on the Heavenly Ranking (a name,
+a title, realm, combat power, wealth and the build a duel fights with), add friends by code and send
+them small daily gifts, and found or join a sect hall with other players. A player who buys the
+Supporter Pack is recorded as a supporter against their account; the payment itself is taken by
+Stripe (merchant of record) on its own page, and the game never sees a card. There are no real names
+and no third-party scripts. The only statistics are an anonymous daily row of realm, life and hours
+played (`supabase/migrations/003_play_stats.sql`), with no identifier of any kind, sent only if a
+player agrees.
 This describes what protects that, what deliberately does not, and how to report a problem.
 
 ## Reporting a problem
@@ -18,7 +25,11 @@ There is no bounty; there is a thank-you and a fix.
 | Nothing can embed the game in a frame | `frame-ancestors 'none'` + `X-Frame-Options: DENY` | gate G9 |
 | HTTPS only | `Strict-Transport-Security`, `upgrade-insecure-requests` | `scripts/check-dist.mjs` |
 | No camera, microphone, location or ad-topics access | `Permissions-Policy` | gate G9 |
-| A pasted save cannot crash the game | `repair()` in `src/engine/save.ts` | `src/engine/security.test.ts` |
+| A ranking row, a friend, a gift or a sect hall can only be changed by its owner, and the shared tables only through functions that check who is calling | row-level security and `security definer` functions | `supabase/migrations/005` to `017` |
+| Nobody can mark themselves a supporter | the `supporters` table is written only by the Stripe webhook, which checks Stripe's signature | `supabase/migrations/012`, `014`, `supabase/functions/supporter-webhook` |
+| A ranking number too big for its realm, or reached too fast, is not written | ceilings and speed limits in the database; the owner can hide a row | `supabase/migrations/009`, `016`, `017` |
+| A pasted save cannot crash the game | `repair()` in `src/engine/save.ts`: realm and stage clamped, numbers scrubbed, and every name it points at (manual, path, techniques, gear, beasts, the activity and the queue) checked against the game's data | `src/engine/security.test.ts`, `src/engine/reliability.test.ts` |
+| A save that cannot be written is never lost silently | `saveToStorage` reports failure, the game says so, and hourly copies are kept in IndexedDB | `src/engine/reliability.test.ts`, `src/platform/backups.ts` |
 | An edited save is detectable | checksum in `src/engine/save.ts` | `src/engine/security.test.ts` |
 | The secret Supabase key is never shipped | it is never referenced in `src/` | `scripts/check-dist.mjs` |
 | Sign-in requires a confirmed email, and no unused auth route is open | Supabase project settings | gate G27, `npm run auth-check` |
@@ -46,10 +57,18 @@ browser: the save is JSON in `localStorage`, and the cloud stores whatever the c
 willing to open devtools can give themselves any realm, any item, any amount of anything.
 
 This is a deliberate choice, not an oversight. Stopping it would mean simulating the whole game on
-a server, which for a single-player idle game means paying for infrastructure and adding latency to
-every action in order to protect nobody — there is no competitive ladder, no trading, and no
-purchase to undercut. The Ranking Stele is generated locally and compares you against the game's
-own NPCs, not against other players.
+a server, which for an idle game means paying for infrastructure and adding latency to every action.
+The Ranking Stele on the Martial Stage is generated locally and compares you against the game's own
+NPCs.
+
+The **Heavenly Ranking is the exception**, and it is the one place one player's numbers meet
+another's. It is opt-in, and it is guarded, not proven: the database refuses numbers above a realm's
+ceiling and numbers that rose faster than play allows, a build is checked again before anyone duels
+it, and the owner can hide a row (`supabase/migrations/016`). None of that proves a number was earned
+by playing, because the browser still decides progression. So the ranking carries no prizes of real
+value, and must not until the state it ranks is decided on a server. The Supporter Pack sells no
+power, so there is nothing a cheat can undercut there either. Sect halls and gifts exchange only
+small, fixed rewards through database functions, and no player can change another's save.
 
 What *is* protected is that a save from somewhere else cannot **break** anything: `repair()` clamps
 the realm and stage into range and scrubs non-finite numbers on every load, so "paste this string
@@ -73,9 +92,12 @@ lose a conflict it should have won — and the losing copy is the one overwritte
 reads the server's value back. **Run 002 on the Supabase project**; the client is written to be safe
 both before and after it, but only correct after.
 
-If a competitive feature is ever added — a real leaderboard, trading, anything where one player's
-numbers affect another — that reasoning stops holding and the affected state has to move to the
-server.
+A reward claimed online (a gift, the sect hall's weekly goal, a war's share) is marked claimed on the
+server before the game applies it. If the answer is lost on the way back, that reward is lost with it.
+The rewards are small, and receipts the game can fetch again would close it.
+
+If trading, or prizes of real value on the ranking, are ever added, the reasoning above stops holding
+and the affected state has to move to the server.
 
 ## Dashboard settings
 
@@ -122,7 +144,9 @@ The rest is not exposed by any API and has to be looked at by hand:
 
 ## Cloudflare
 
-The game is a Pages project on a bare `*.pages.dev` address, and that decides what is available.
+The game is a Pages project, served at `ascendantdao.com` and still at `ascendant-dao.pages.dev`.
+What follows was written for the bare `*.pages.dev` address; with the custom domain, the zone
+features below may be available, and it is worth checking.
 
 What Cloudflare does automatically, with nothing to configure: TLS, a 301 from plain HTTP to HTTPS
 (checked by `npm run headers`), and network-level DDoS absorption.

@@ -21,7 +21,7 @@ import { playerStats } from '../stats';
 import { addItem } from './inventory';
 import { addKarma } from './karma';
 import { effectiveLuck } from './luck';
-import { changeRelation, duelRival, npcProgress, playerDuelStats, rivalStats, simulateDuel, statsAtProgress, type DuelStats } from './rivals';
+import { changeRelation, duelRival, npcProgress, rivalGone, playerDuelStats, rivalStats, simulateDuel, statsAtProgress, type DuelStats } from './rivals';
 import { addContribution, currentSect, treasuryEntries } from './sect';
 import { localDateKey } from './time';
 
@@ -51,7 +51,8 @@ export function nextOpponent(state: GameState, now: number): WarOpponent | null 
   if (index >= WAR_BATTLES_PER_DAY) return null;
   if (index === WAR_BATTLES_PER_DAY - 1) {
     const rival = RIVAL_BY_ID[SECT_CHAMPIONS[enemy.id]];
-    if (rival) return { name: `${rival.name}, champion of the ${enemy.name}`, stats: rivalStats(state, rival), rivalId: rival.id };
+    // A champion the story has killed sends no one: an elder stands in (systems/rivals.ts, rivalGone).
+    if (rival && !rivalGone(state, rival.id)) return { name: `${rival.name}, champion of the ${enemy.name}`, stats: rivalStats(state, rival), rivalId: rival.id };
     // The Upper Lands' sects send an elder of their own: none of your generation fights for them.
     const elder = eldersOf(enemy.id).find((e) => e.role === 'elder');
     if (elder) return { name: `Elder ${elder.name} of the ${enemy.name}`, stats: elderStats(state, elder), rivalId: null };

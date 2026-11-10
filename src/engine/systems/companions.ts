@@ -47,7 +47,7 @@ import { addStat, type GameContext, type GameState, spendStones } from '../state
 import { feedDaos, giveInsight } from './dao';
 import { itemCount, removeItem } from './inventory';
 import { effectiveLuck, luckyRoll } from './luck';
-import { changeRelation, cultivationAt, npcProgress, rivalProgress, rivalStats, statsAtProgress, type DuelStats } from './rivals';
+import { changeRelation, cultivationAt, npcProgress, rivalGone, rivalProgress, rivalStats, statsAtProgress, type DuelStats } from './rivals';
 import { localDateKey } from './time';
 
 // Dao companions. See docs/SPEC.md ("Dao Companions").
@@ -140,6 +140,7 @@ export function courtCheck(state: GameState, id: string): { ok: boolean; reason?
   if (!def) return { ok: false, reason: 'Unknown cultivator' };
   if (!isKnown(state, id)) return { ok: false, reason: 'You have not met' };
   if (state.companions.exes.includes(id)) return { ok: false, reason: `${def.name} will not forgive a broken vow` };
+  if (rivalGone(state, id)) return { ok: false, reason: `${def.name} died by your hand` };
   if (def.kind === 'rival' && state.companions.partner !== id && (state.rivals[id]?.relation ?? 0) < RIVAL_COURT_RELATION) {
     return { ok: false, reason: `Your rivalry must warm to Friendly (${RIVAL_COURT_RELATION}+)` };
   }

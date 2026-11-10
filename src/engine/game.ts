@@ -244,7 +244,10 @@ export class Game implements GameContext {
   lastWorldBossAssault: WorldBossAssault | null = null;
   lastWarBattle: WarBattleResult | null = null;
   /** Called after every local save (used for cloud sync). */
-  onSaved: ((state: GameState) => void) | null = null;
+  /** Called after every save to this device; `ok` false when it could not be written. */
+  onSaved: ((state: GameState, ok: boolean) => void) | null = null;
+  /** The last save to this device failed (storage full or blocked): the UI says so until one works. */
+  saveFailed = false;
   private cache: ModifierTotals | null = null;
   private listeners = new Set<() => void>();
   private version = 0;
@@ -2778,8 +2781,13 @@ export class Game implements GameContext {
   // ── Persistence ────────────────────────────────────────
   save(): void {
     if (!this.state.created) return;
-    saveToStorage(this.state, this.storageKey);
-    this.onSaved?.(this.state);
+    const ok = saveToStorage(this.state, this.storageKey);
+    // Said once when it starts failing and once when it works again, not every fifteen seconds.
+    if (ok === this.saveFailed) {
+      this.saveFailed = !ok;
+      this.emit();
+    }
+    this.onSaved?.(this.state, ok);
   }
 
   exportSave(): string {

@@ -1,5 +1,6 @@
 import { forgetSupporter, refreshSupporter, restoreSupporter } from './supporter';
 import { keepUniverseShared } from './friends';
+import { keepBackup } from './backups';
 import { keepStandingFresh } from './heavenlyRanking';
 import type { User } from '@supabase/supabase-js';
 import { Game } from '../engine/game';
@@ -75,7 +76,11 @@ export function forgetEntered(): void {
  */
 const ENTER_SPLASH_MS = 850;
 
-export type SessionStatus = 'loading' | 'signedOut' | 'recovery' | 'resolving' | 'roster' | 'claim' | 'conflict' | 'ready';
+export type SessionStatus = 'loading' | 'signedOut' | 'recovery' | 'resolving' | 'roster' | 'claim' | 'conflict' | 'ready' | 'elsewhere';
+
+/** The channel the tabs of this browser speak on, and this tab's name on it. */
+const TAB_CHANNEL = 'ascendant-dao-tabs';
+const TAB_ID = Math.random().toString(36).slice(2);
 export type SyncState = 'local' | 'synced' | 'pending' | 'saving' | 'offline' | 'error';
 
 export interface SessionSnapshot {
@@ -140,6 +145,30 @@ export class SessionController {
   /** Counts the player's keys and taps, so a write knows whether any came while it was in flight. */
   private touches = 0;
   private reconciling = false;
+  /**
+   * The other tabs of this browser. Two tabs on one cultivator each ran the game and each wrote the
+   * save, the last over the first (a review, 2026-11-10). A tab that opens a cultivator says so here,
+   * and any other tab playing the same one saves, stops, and says where it went.
+   */
+  private tabs: BroadcastChannel | null = (() => {
+    if (typeof BroadcastChannel === 'undefined') return null;
+    const channel = new BroadcastChannel(TAB_CHANNEL);
+    channel.onmessage = (e: MessageEvent) => this.onTabMessage(e.data);
+    return channel;
+  })();
+
+  private onTabMessage(m: unknown): void {
+    const msg = m as { type?: string; key?: string; tab?: string } | null;
+    if (msg?.type !== 'claim' || msg.tab === TAB_ID || this.snap.status !== 'ready' || msg.key !== this.key) return;
+    this.flushLocal(this.snap.mode === 'cloud');
+    this.stopGame();
+    this.set({ status: 'elsewhere', game: null });
+  }
+
+  /** Take the cultivator back into this tab: the other one gives way, and this one starts again from the save. */
+  playHere(): void {
+    location.reload();
+  }
 
   subscribe = (fn: () => void) => {
     this.listeners.add(fn);
@@ -469,7 +498,9 @@ export class SessionController {
   private begin(state: GameState, key: string, fromCloud = false, slot: number | null = null): void {
     this.key = key;
     const game = Game.fromState(state, key);
-    game.onSaved = () => {
+    game.onSaved = (saved, ok) => {
+      // An earlier copy once an hour, and at once when the save could not be written (platform/backups.ts).
+      void keepBackup(key, saved, !ok);
       if (this.snap.mode === 'cloud') {
         this.dirty = true;
         if (this.snap.sync.state === 'synced') this.setSync({ state: 'pending' });
@@ -477,6 +508,8 @@ export class SessionController {
     };
     game.save();
     if (fromCloud) this.dirty = false;
+    // Any other tab playing this cultivator gives way to this one.
+    this.tabs?.postMessage({ type: 'claim', key, tab: TAB_ID });
 
     this.timers.push(setInterval(() => game.update(Date.now()), UPDATE_MS));
     this.timers.push(setInterval(() => game.save(), AUTOSAVE_MS));

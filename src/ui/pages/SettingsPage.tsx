@@ -4,6 +4,7 @@ import { DISCORD_INVITE } from '../../data/links';
 import { useEffect, useState } from 'react';
 import { playSfx } from '../../audio/engine';
 import { session } from '../../platform/session';
+import { backupData, BACKUPS_KEPT, listBackups, type BackupInfo } from '../../platform/backups';
 import { DeviceSettingsFields } from '../DeviceSettingsFields';
 import { NotifyField } from '../NotifyField';
 import { StatsField } from '../StatsField';
@@ -418,6 +419,64 @@ async function copyExport(text: string, setMessage: (m: string) => void): Promis
   }
 }
 
+/**
+ * Earlier copies of this cultivator kept in this browser (platform/backups.ts): one an hour, the last
+ * three, and one at once whenever a save could not be written. Restoring one replaces the game now.
+ */
+function BackupsSection({ onMessage }: { onMessage: (m: string) => void }) {
+  const game = useGame();
+  const [copies, setCopies] = useState<BackupInfo[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    void listBackups(game.storageKey).then((list) => live && setCopies(list));
+    return () => {
+      live = false;
+    };
+  }, [game.storageKey]);
+  const restore = async (id: string) => {
+    const data = await backupData(id);
+    if (!data) return onMessage('That copy could not be read.');
+    try {
+      game.importSave(data);
+      onMessage('The earlier copy is restored.');
+    } catch (e) {
+      onMessage(`It could not be restored: ${(e as Error).message}`);
+    }
+  };
+  return (
+    <section className="panel col">
+      <h3>Earlier copies</h3>
+      <div className="muted text-sm">
+        This browser keeps a copy of your cultivator once an hour, the last {BACKUPS_KEPT}, and one straight away if a save ever fails.
+        They stay on this device.
+      </div>
+      {copies === null ? null : copies.length === 0 ? (
+        <div className="faint text-sm">No copies yet. The first is kept within the hour.</div>
+      ) : (
+        copies.map((c) => (
+          <div key={c.id} className="spread wrap">
+            <span className="col" style={{ gap: 2, minWidth: 0 }}>
+              <span>{new Date(c.at).toLocaleString()}</span>
+              <span className="faint text-xs">
+                {c.name}
+                {c.where ? ` · ${c.where}` : ''}
+              </span>
+            </span>
+            <ConfirmButton
+              className="small"
+              question="Replace the game you are playing now with this copy? Anything since it was kept is lost."
+              confirm="Restore it"
+              onConfirm={() => void restore(c.id)}
+            >
+              Restore
+            </ConfirmButton>
+          </div>
+        ))
+      )}
+    </section>
+  );
+}
+
 export function SettingsPage() {
   const game = useGame();
   const s = game.state;
@@ -495,6 +554,8 @@ export function SettingsPage() {
               </label>
             )}
           </section>
+
+          <BackupsSection onMessage={setMessage} />
 
           <section className="panel col">
             <h3>Import save</h3>

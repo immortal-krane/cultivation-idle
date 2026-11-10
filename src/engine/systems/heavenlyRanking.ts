@@ -1,5 +1,6 @@
 import { powerCeiling, RANKING_NAME_MAX, rankingTierOf, wealthCeiling } from '../../data/heavenlyRanking';
 import { LADDER_MAX } from '../../data/beyondPath';
+import { PRESS_MAX, PRESS_REALM } from './beyond';
 import { raceOf, type RaceId } from '../../data/races';
 import { REALMS } from '../../data/realms';
 import { wornTitle } from '../../data/titles';
@@ -84,6 +85,8 @@ export function trustedBuild(e: RankingEntry): DuelStats | null {
     element: b.element ?? null, damageType: b.damageType as DamageType,
     mastered: Array.isArray(b.mastered) ? b.mastered.filter((x): x is BaseElement => ELEMENTS.includes(x)) : undefined,
     mastery: typeof b.mastery === 'number' && Number.isFinite(b.mastery) ? Math.max(0, Math.min(1, b.mastery)) : undefined,
+    // A Dao Emperor's suppression (systems/beyond.ts): theirs as well as yours, held to what the game gives.
+    presses: typeof b.presses === 'number' && Number.isFinite(b.presses) && b.realm! >= PRESS_REALM ? Math.max(0, Math.min(PRESS_MAX, b.presses)) : undefined,
   };
   return duelPower(build).power <= powerCeiling(b.realm!) ? build : null;
 }

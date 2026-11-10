@@ -925,11 +925,9 @@ export function tickCombat(g: GameContext, dt: number): void {
 
   if (c.respawnSec > 0) {
     c.respawnSec -= dt;
-    // Qi does not stop gathering because there is nothing in front of you. Without this the pool
-    // only fills while a foe is alive, which for a path that banks a resource between fights means
-    // it never fills at all: Formation's charges regenerate at a quarter a second, and trash dies
-    // faster than that, so its arrays could never be paid for.
-    if (path.resourceRegenPerSec) c.resource = Math.min(path.resourceMax, c.resource + path.resourceRegenPerSec * dt);
+    // A path's resource keeps gathering between foes (Formation's charges above all, or trash dies
+    // before its arrays can be paid for): that is the regeneration above, which runs every tick. A
+    // second one here gave it twice over between foes (a review, 2026-11-10).
     if (c.respawnSec > 0) return;
     spawn(g, c.nextMonsterId ?? c.monsterId);
   }

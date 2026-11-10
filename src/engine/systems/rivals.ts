@@ -303,7 +303,8 @@ export function simulateDuel(rng: RngState, player: DuelStats, rival: DuelStats,
     rt -= DUEL_STEP;
     if (pt <= 0) {
       pt += player.attackIntervalSec;
-      rhp -= strike(rng, player, rival, playerForm);
+      // Each side's suppression softens the other's blows (systems/beyond.ts): it was the player's alone.
+      rhp -= strike(rng, player, rival, playerForm * (1 - (rival.presses ?? 0)));
     }
     if (rt <= 0 && rhp > rFloor) {
       rt += rival.attackIntervalSec;
@@ -318,6 +319,16 @@ export function simulateDuel(rng: RngState, player: DuelStats, rival: DuelStats,
 
 const oddsCache = new Map<string, number>();
 
+/** Every number and choice of a fighter that a duel reads, for the odds cache. Three significant figures. */
+function fighterKey(d: DuelStats): string {
+  const n = (v: number | undefined) => (v === undefined ? '-' : Number(v.toPrecision(3)));
+  return [
+    d.realm, n(d.maxHp), n(d.attack), n(d.accuracy), n(d.evasion), n(d.defense.physical), n(d.defense.qi), n(d.defense.soul),
+    n(d.attackIntervalSec), n(d.critChance), n(critMultOf(d)), d.element ?? '-', d.damageType, (d.mastered ?? []).join(','), n(d.mastery),
+    n(d.presses), d.ward ? 1 : 0, n(d.arts),
+  ].join(':');
+}
+
 /** Estimated win chance. Cached by both fighters' stats, since the UI asks every frame. */
 export function duelOdds(g: GameContext, rivalId: string, runs = 150): number {
   const rival = RIVAL_BY_ID[rivalId];
@@ -329,9 +340,9 @@ export function duelOdds(g: GameContext, rivalId: string, runs = 150): number {
 export function duelOddsAgainst(g: GameContext, rivalId: string, them: DuelStats, runs = 150): number {
   const me = playerDuelStats(g);
   const luck = effectiveLuck(g.state, g.mods());
-  const key = [rivalId, runs, luck, me.realm, me.damageType, me.element, me.maxHp, me.attack, me.accuracy, me.evasion, me.attackIntervalSec, me.critChance, critMultOf(me) * 100, them.realm, them.maxHp]
-    .map((v) => (typeof v === 'number' ? Math.round(v) : v))
-    .join('|');
+  // Everything a duel reads, on both sides: a key with only the opponent's realm and vitality kept
+  // showing 100% after their attack had changed enough to make it 0% (a review, 2026-11-10).
+  const key = [rivalId, runs, Math.round(luck), fighterKey(me), fighterKey(them)].join('|');
   const cached = oddsCache.get(key);
   if (cached !== undefined) return cached;
   const rng = { seed: 0xd0e1 };
@@ -368,8 +379,26 @@ export function changeRelation(g: GameContext, rivalId: string, delta: number): 
   rec.relation = Math.max(-100, Math.min(100, rec.relation + delta));
 }
 
+/**
+ * Rivals the story ends (data/story.ts): a choice that kills one. Killing Xue Wuhen in the orchard
+ * changed the story's later roads, and he went on standing on the Martial Stage, challenging you and
+ * courting like anyone else (a review, 2026-11-10). Only a choice the player made counts, not a default.
+ */
+const STORY_DEATHS: { rival: string; beat: string; choice: string }[] = [{ rival: 'xueWuhen', beat: 'a2_wuhen_fate', choice: 'strike' }];
+
+/** Whether the story has ended this rival, this life. */
+export function rivalGone(state: GameState, id: string): boolean {
+  const st = state.story;
+  return STORY_DEATHS.some((d) => d.rival === id && !!st?.seen?.includes(d.beat) && st.choices?.[d.beat] === d.choice);
+}
+
+/** The rivals still walking the road, this life. */
+export function livingRivals(state: GameState): RivalDef[] {
+  return RIVALS.filter((r) => !rivalGone(state, r.id));
+}
+
 export function eligibleRivals(state: GameState, cond: { minRelation?: number; maxRelation?: number }): RivalDef[] {
-  return RIVALS.filter((r) => {
+  return livingRivals(state).filter((r) => {
     const rel = state.rivals[r.id]?.relation ?? 0;
     return (cond.minRelation === undefined || rel >= cond.minRelation) && (cond.maxRelation === undefined || rel <= cond.maxRelation);
   });
@@ -382,5 +411,5 @@ export function rivalsNearPlayer(state: GameState): RivalDef[] {
     const c = rivalCultivation(state, r);
     return Math.abs(c.realm * 10 + c.stage - me);
   };
-  return [...RIVALS].sort((a, b) => score(a) - score(b));
+  return livingRivals(state).sort((a, b) => score(a) - score(b));
 }

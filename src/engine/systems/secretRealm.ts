@@ -5,7 +5,7 @@ import { feedDaos } from './dao';
 import { ITEMS } from '../../data/items';
 import { autoHealHolds } from './combat';
 import { REALMS, realmTitle } from '../../data/realms';
-import { RIVAL_BY_ID, RIVALS } from '../../data/rivals';
+import { RIVAL_BY_ID } from '../../data/rivals';
 import { PHYSIQUES } from '../../data/roots';
 import {
   ENTRY_MIN_HP_PCT,
@@ -43,7 +43,7 @@ import { pronouns } from '../../data/pronouns';
 import { effectiveLuck, luckyRoll } from './luck';
 import { luckCheckOdds } from './opportunities';
 import { fightOdds, monsterDuelStats, simulateFight } from './quickFight';
-import { changeRelation, duelOdds, duelRival, floorFighter, playerDuelStats, playerProgress, rivalCultivation, statsAtProgress } from './rivals';
+import { changeRelation, duelOdds, livingRivals, duelRival, floorFighter, playerDuelStats, playerProgress, rivalCultivation, statsAtProgress } from './rivals';
 
 // Secret realms & inheritance trials. See docs/SPEC.md (M5) §1–2.
 
@@ -176,7 +176,7 @@ function pickFloor(g: GameContext, def: SecretRealmDef, run: SecretRealmRun): Fl
   const s = g.state;
   const base = { resolved: false, result: null, success: null };
   if (run.floor >= def.floors) return { type: 'guardian', monsterId: def.guardian, ...base };
-  const rivals = RIVALS.filter((r) => {
+  const rivals = livingRivals(s).filter((r) => {
     const c = rivalCultivation(s, r);
     return c.realm >= def.minRealm && c.realm <= def.maxRealm;
   });
