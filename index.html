@@ -19,9 +19,24 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Ascendant Dao" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <style>
+      #boot-help { visibility: hidden; position: fixed; inset: 0; display: grid; place-content: center; gap: 4px; padding: 24px; background: #0e1113; color: #efe3c4; font: 16px/1.5 system-ui, sans-serif; text-align: center; animation: boot-help 0s linear 12s forwards; }
+      #boot-help p { margin: 4px 0; max-width: 34em; }
+      #boot-help a { color: #e8c76a; }
+      @keyframes boot-help { to { visibility: visible; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- No script can be trusted to run here: this is for when none did. It appears by itself after
+           twelve seconds, and the game replaces it the moment it starts. -->
+      <div id="boot-help" role="status">
+        <p><strong>The game has not started.</strong></p>
+        <p>Your browser may be holding an old copy of it.</p>
+        <p><a href="./">Reload the game</a></p>
+        <p>Still empty? Press Ctrl+Shift+R, or try a private window. If that does not help, tell us in Discord which browser you use.</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
