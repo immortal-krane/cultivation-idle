@@ -48,7 +48,7 @@ import { duration, fmt, fmtBar, pct } from '../format';
 import { useGame } from '../useGame';
 import { nextRealmFor } from '../../engine/systems/secretRealm';
 import { isUnlocked } from '../../engine/systems/tutorial';
-import { inPersonBlocker } from '../../engine/systems/cultivation';
+import { inPersonBlocker, type BreakthroughPreview } from '../../engine/systems/cultivation';
 import { GRAZE } from '../../engine/systems/tribulation';
 import { useSettings } from '../../platform/settings';
 import { StatsAsk } from '../StatsField';
@@ -494,6 +494,7 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
         </div>
       )}
 
+      <AfterAFailure target={next.index} preview={preview} pills={pills} active={active} />
       <div className="faint text-xs">
         Failure tears your meridians, scatters 20–50% of your qi and collapses your stabilized base. A failed tribulation is far worse.
       </div>
@@ -545,6 +546,37 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
         </div>
       )}
     </section>
+  );
+}
+
+/**
+ * After a failed attempt at this realm (roadmap stage 35, a review 2026-11-10): the chance it had, and
+ * what you hold or can change that would raise the next, in plain lines. Nothing when the last try
+ * went through or was at another realm.
+ */
+function AfterAFailure({ target, preview, pills, active }: { target: number; preview: BreakthroughPreview; pills: string[]; active: string[] }) {
+  const s = useGame().state;
+  const last = (s.player.breakthroughLog ?? []).at(-1);
+  if (!last || last.outcome === 'success' || last.realm !== target) return null;
+  const lines: string[] = [];
+  const steadied = preview.parts.find((p) => p.label.startsWith('Earlier attempts'));
+  if (steadied) lines.push(`Each failure steadies the next try: ${pct(steadied.value, 1)} of your chance now comes from the attempts behind you.`);
+  const unticked = pills.filter((id) => !active.includes(id) && (ITEMS[id]?.pill?.breakthroughBonus ?? 0) > 0);
+  if (unticked.length) lines.push(`You hold ${unticked.map((id) => `${ITEMS[id].name} (+${pct(ITEMS[id].pill!.breakthroughBonus!)})`).join(', ')}: tick them below to take them in.`);
+  const heart = preview.parts.find((p) => p.label.startsWith('Dao Heart'));
+  if (heart && heart.value < 0) lines.push(`Your Dao Heart costs you ${pct(-heart.value, 1)}. Calm it with Heart-Calming Pills or time before you try again.`);
+  if (last.outcome === 'tribulation') lines.push('Heaven struck you down. The storm advice above says what would carry you through it.');
+  return (
+    <div className="panel col stack-1 after-failure" style={{ background: 'var(--bg-2)' }}>
+      <strong className="text-sm">
+        Your last try had {pct(last.chance)}. {preview.chance > last.chance ? `This one has ${pct(preview.chance)}.` : ''}
+      </strong>
+      {lines.map((l, i) => (
+        <span key={i} className="muted text-sm">
+          {l}
+        </span>
+      ))}
+    </div>
   );
 }
 

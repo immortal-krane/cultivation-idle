@@ -19,7 +19,7 @@ import type { EquipSlot, PathId, RootGrade, SkillId } from '../data/types';
 import { computeTotals, pathLevel } from './modifiers';
 import { newSeed } from './rng';
 import { clearStorage, exportString, importString, loadFromStorage, saveToStorage } from './save';
-import { BIO_MAX, createInitialState, type Blow, type GameContext, type GameState, type GearSetParts, type GlyphHolder, type LogEntry, type LogKind, type ModifierTotals, type TimedActivity } from './state';
+import { BIO_MAX, createInitialState, type Blow, type GameContext, type GameState, type GearSetParts, type GlyphHolder, type LogEntry, type LogKind, type ModifierTotals, type TimedActivity, type ArtRule } from './state';
 import { activityKey, activityLabel, awayStory, WORK_STRETCHES_MAX, type WorkStretch } from './systems/away';
 import { playerStats, toxicityThreshold } from './stats';
 import { RESISTANCE_CAP } from '../data/resistance';
@@ -2739,6 +2739,21 @@ export class Game implements GameContext {
     if (slot < 0) return false;
     this.setLoadoutSlot(slot, techniqueId);
     return p.loadout[slot] === techniqueId;
+  }
+
+  /** The report of the last fight lost has been read. */
+  dismissDefeat(): void {
+    this.state.lastDefeat = null;
+    this.commit();
+  }
+
+  /** When an art is cast (systems/combat.ts, ruleAllows); 'always' takes the rule off. */
+  setArtRule(techniqueId: string, rule: ArtRule): void {
+    if (!TECHNIQUES[techniqueId]) return;
+    const rules = (this.state.player.artRules ??= {});
+    if (rule.when === 'always') delete rules[techniqueId];
+    else rules[techniqueId] = { when: rule.when, ...(rule.value !== undefined ? { value: Math.max(0, Math.min(rule.when === 'stacks' ? 999 : 100, Math.round(rule.value))) } : {}) };
+    this.commit();
   }
 
   setLoadoutSlot(slot: number, techniqueId: string | null): void {

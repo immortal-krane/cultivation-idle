@@ -77,6 +77,7 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
       {mismatch && <WeaponWarning mismatch={mismatch} />}
 
       <InvasionPanel />
+      <DefeatPanel />
       {s.combat && (s.action?.type === 'combat' || s.action?.type === 'dungeon' || s.action?.type === 'invasion') && <BattlePanel />}
 
       {s.activityQueue.length > 0 && <ActivityQueue startOpen />}
@@ -673,6 +674,38 @@ function TalismanBelt() {
           </SteadySelect>
         ))}
       </div>
+    </section>
+  );
+}
+
+/**
+ * Why the last fight was lost (engine/systems/combat.ts, defeatReport), until it is put away: how
+ * long it lasted, how much of the foe was left, the hardest blow, the healing eaten, and what would help.
+ */
+function DefeatPanel() {
+  const game = useGame();
+  const r = game.state.lastDefeat;
+  if (!r) return null;
+  const m = MONSTERS[r.monsterId];
+  return (
+    <section className="panel col mb-3 defeat-report" aria-label="Why you lost">
+      <div className="spread wrap">
+        <h3 style={{ margin: 0 }}>Why you lost to {m?.name ?? 'your foe'}</h3>
+        <button className="small" onClick={() => game.dismissDefeat()}>
+          Put it away
+        </button>
+      </div>
+      <span className="faint text-xs">
+        {duration(r.seconds)} of fighting · it had {Math.round(r.foeLeft * 100)}% of its vitality left · its hardest blow took{' '}
+        {Math.round(r.biggestHit * 100)}% of yours · {r.heals} {r.heals === 1 ? 'heal' : 'heals'} eaten
+      </span>
+      <ul className="col stack-1" style={{ margin: 0, paddingLeft: '1.2em' }}>
+        {r.tips.map((tip, i) => (
+          <li key={i} className="text-sm">
+            {tip}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

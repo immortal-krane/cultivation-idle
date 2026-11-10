@@ -24,7 +24,10 @@ import { pathLevel } from '../modifiers';
 import { GENERATES, giftShare, MASTERY_DAMAGE, MASTERY_RESIST, OVERCOMES } from '../../data/roots';
 import type { BaseElement, DamageType, LootEntry, MonsterDef, PathId, TechniqueDef } from '../../data/types';
 import { chance, randInt, randRange } from '../rng';
-import { addStat, type CombatState, type DaoFight, type EnemyEffects, type GameContext, type GameState, earnStones, spendStones } from '../state';
+import { addStat, type CombatState, type DaoFight, type DefeatReport, type EnemyEffects, type GameContext, type GameState, earnStones, spendStones } from '../state';
+import { matchupPower } from './power';
+import { monsterDuelStats } from './quickFight';
+import { playerDuelStats } from './rivals';
 import { critMultOf, playerStats, toxicityThreshold, type CombatStats } from '../stats';
 import { DAY_REAL_SEC } from '../../data/time';
 import { levelFromXp } from '../xp';
@@ -437,6 +440,7 @@ export function newCombatState(monsterId: string): CombatState {
     nextMonsterId: null,
     dungeonElapsed: 0,
     allyTimer: COMPANION_STRIKE_SEC,
+    tally: { sec: 0, biggestHit: 0, heals: 0, qiShort: {} },
   };
 }
 
@@ -477,7 +481,11 @@ function techniqueReady(g: GameContext, t: TechniqueDef, stats: CombatStats): bo
   const qiCost = t.qiCost * costMult * (1 - abilityValue(s, 'yang') / 100);
   const value = resourceValue(s);
   if ((c.cooldowns[t.id] ?? 0) > 0) return false;
-  if (s.player.qi < qiCost) return false;
+  if (s.player.qi < qiCost) {
+    // Ready and waiting for qi: the report of a lost fight names it (onDefeat).
+    if (c.tally) c.tally.qiShort[t.id] = (c.tally.qiShort[t.id] ?? 0) + 1;
+    return false;
+  }
   if (typeof t.resourceCost === 'number' && value < t.resourceCost * costMult) return false;
   if (t.resourceCost === 'all' && value < path.resourceMax / 2) return false;
   if (t.flagCost && itemCount(s, t.flagCost.itemId) < t.flagCost.qty) return false;
@@ -486,7 +494,29 @@ function techniqueReady(g: GameContext, t: TechniqueDef, stats: CombatStats): bo
   if (t.healPctMaxHp && !t.damageMult && s.player.hp > stats.maxHp * 0.6) return false;
   if (t.detonatePerStack && c.effects.venom < DETONATE_MIN_STACKS) return false;
   if (t.chainDamagePerLink && c.chain < 2) return false;
-  return true;
+  return ruleAllows(s, t, stats);
+}
+
+/**
+ * The player's own rule for this art (state.player.artRules), on top of being ready: save qi for a
+ * finisher, heal only when it is needed, keep the great arts for a boss, spend stacks only once
+ * there are enough. Automatic as ever; the rule is chosen once, on the Techniques page.
+ */
+export function ruleAllows(s: GameState, t: TechniqueDef, stats: CombatStats): boolean {
+  const rule = s.player.artRules?.[t.id];
+  if (!rule || rule.when === 'always') return true;
+  const c = s.combat;
+  const v = rule.value ?? 0;
+  switch (rule.when) {
+    case 'hpBelow':
+      return s.player.hp < (stats.maxHp * v) / 100;
+    case 'qiAbove':
+      return s.player.qi >= (stats.maxQi * v) / 100;
+    case 'bosses':
+      return !!(c && MONSTERS[c.monsterId]?.boss);
+    case 'stacks':
+      return (PATHS[t.path].resource === 'elementChain' ? (c?.chain ?? 0) : resourceValue(s)) >= v;
+  }
 }
 
 function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: MonsterDef): void {
@@ -850,8 +880,36 @@ function tryEscape(g: GameContext): boolean {
   return true;
 }
 
+/**
+ * Why a fight was lost, from its tally (roadmap stage 35, a review 2026-11-10): a defeat was one line
+ * in the Chronicle, and nothing said whether the foe was too tough, the healing ran out or the arts
+ * sat waiting for qi. What would help comes in plain lines, most telling first.
+ */
+export function defeatReport(g: GameContext, m: MonsterDef): DefeatReport {
+  const s = g.state;
+  const c = s.combat!;
+  const t = c.tally ?? { sec: 0, biggestHit: 0, heals: 0, qiShort: {} };
+  const stats = playerStats(s, g.mods());
+  const foeLeft = Math.max(0, Math.min(1, c.enemyHp / Math.max(1, m.hp, c.enemyHp)));
+  const biggestHit = t.biggestHit / Math.max(1, stats.maxHp);
+  const short = Object.entries(t.qiShort).filter(([, n]) => n >= 10).sort((a, b) => b[1] - a[1]).map(([id]) => TECHNIQUES[id]?.name ?? id);
+  const match = matchupPower(playerDuelStats(g), monsterDuelStats(m));
+  const ratio = match.theirs > 0 ? match.mine / match.theirs : 1;
+  const heal = s.autoHeal.itemId;
+  const tips: string[] = [];
+  if (ratio < 0.7) tips.push(`${m.name} was about ${(1 / ratio).toFixed(1)} times your strength in this matchup. Grow stronger, or fight something nearer your level first.`);
+  if (foeLeft > 0.5) tips.push(`It still had ${Math.round(foeLeft * 100)}% of its vitality: your blows were too light. A better weapon, refined gear or harder-hitting arts would help most.`);
+  if (!heal) tips.push('No healing is set to be eaten in a fight. Choose a pill or a dish under Auto-heal on this page.');
+  else if (itemCount(s, heal) === 0) tips.push(`You ran out of ${ITEMS[heal]?.name ?? 'healing'}. Make or buy more, or set a healing item you hold more of.`);
+  if (biggestHit >= 0.35) tips.push(`Its hardest blow took ${Math.round(biggestHit * 100)}% of your vitality. More vitality, or more defence against ${m.damageType} blows, would help.`);
+  if (short.length) tips.push(`${short.join(', ')} waited for qi. More qi regeneration helps, or set a rule so only the art that matters spends it.`);
+  if (!tips.length) tips.push('It was close. A little more of anything, or a better moment, may be enough.');
+  return { monsterId: m.id, at: Date.now(), seconds: t.sec, foeLeft, biggestHit, heals: t.heals, qiShort: short, ratio, tips };
+}
+
 function onDefeat(g: GameContext, m: MonsterDef): void {
   const s = g.state;
+  if (s.combat) s.lastDefeat = defeatReport(g, m);
   if (s.action?.type === 'dungeon') {
     g.log(`${m.name} drives you out of the ${DUNGEON_BY_ID[s.action.dungeonId].name}. You flee into seclusion to recover.`, 'danger');
     addStat(s, 'dungeonFailures');
@@ -921,6 +979,7 @@ export function tickCombat(g: GameContext, dt: number): void {
   const heal = s.autoHeal;
   if (heal.itemId && p.hp < (stats.maxHp * heal.thresholdPct) / 100 && itemCount(s, heal.itemId) > 0 && !autoHealHolds(g, p.hp / stats.maxHp)) {
     useItem(g, heal.itemId, true);
+    if (c.tally) c.tally.heals++;
   }
 
   if (c.respawnSec > 0) {
@@ -931,6 +990,7 @@ export function tickCombat(g: GameContext, dt: number): void {
     if (c.respawnSec > 0) return;
     spawn(g, c.nextMonsterId ?? c.monsterId);
   }
+  if (c.tally) c.tally.sec += dt;
   const m = MONSTERS[c.monsterId];
   // What you know of this kind (data/beastLore.ts), from the kills of it you have made.
   const lore = beastLore(s, m.id);
@@ -1033,6 +1093,7 @@ export function tickCombat(g: GameContext, dt: number): void {
       if (r.hit) {
         r.amount = Math.max(1, Math.round(struckFor(g, r.amount, stats)));
         p.hp -= r.amount;
+        if (c.tally) c.tally.biggestHit = Math.max(c.tally.biggestHit, r.amount);
         addStat(s, 'damageTaken', r.amount);
         answerBlow(g, r.amount, stats, me, m, path.damageType);
         if (path.resource === 'bloodQi') gainResource(g, 8);

@@ -1,4 +1,5 @@
-import { MASTERY_TIERS, PATHS, TECHNIQUE_LIST } from '../../data/combat';
+import { MASTERY_TIERS, PATHS, TECHNIQUE_LIST, TECHNIQUES } from '../../data/combat';
+import type { ArtRuleKind } from '../../engine/state';
 import { GameIcon } from '../art/GameIcon';
 import { elementArt, pathArt } from '../art/gameArt';
 import { ITEMS } from '../../data/items';
@@ -257,6 +258,59 @@ function PathCard({ id }: { id: PathId }) {
  * to afford themselves while the combat screen cheerfully reported them as "Ready". The arithmetic
  * that would have shown it is now on the page instead of in a simulation.
  */
+/** What each rule is called, and what its number means, for the picker. */
+const RULES: { when: ArtRuleKind; name: string; unit?: string; start?: number }[] = [
+  { when: 'always', name: 'Whenever it is ready' },
+  { when: 'hpBelow', name: 'Only below this vitality', unit: '%', start: 50 },
+  { when: 'qiAbove', name: 'Only with qi above', unit: '%', start: 60 },
+  { when: 'bosses', name: 'Only against bosses and lords' },
+  { when: 'stacks', name: 'Only once stacks reach', unit: 'stacks', start: 5 },
+];
+
+/**
+ * When this art is cast (roadmap stage 35): save qi for a finisher, heal only when it is needed, keep
+ * a great art for a boss. Still automatic; the rule is chosen once (systems/combat.ts, ruleAllows).
+ */
+function ArtRulePicker({ techniqueId }: { techniqueId: string }) {
+  const game = useGame();
+  const rule = game.state.player.artRules?.[techniqueId] ?? { when: 'always' as const };
+  const def = RULES.find((r) => r.when === rule.when) ?? RULES[0];
+  const name = TECHNIQUES[techniqueId]?.name ?? 'this art';
+  return (
+    <div className="row wrap text-sm" style={{ gap: 6 }}>
+      <span className="muted">Cast</span>
+      <select
+        aria-label={`When to cast ${name}`}
+        value={rule.when}
+        onChange={(e) => {
+          const next = RULES.find((r) => r.when === e.target.value)!;
+          game.setArtRule(techniqueId, { when: next.when, ...(next.start !== undefined ? { value: next.start } : {}) });
+        }}
+      >
+        {RULES.map((r) => (
+          <option key={r.when} value={r.when}>
+            {r.name}
+          </option>
+        ))}
+      </select>
+      {def.unit && (
+        <label className="row" style={{ gap: 4 }}>
+          <input
+            type="number"
+            aria-label={`${def.name} (${def.unit})`}
+            min={0}
+            max={def.unit === '%' ? 100 : 999}
+            value={rule.value ?? def.start ?? 0}
+            onChange={(e) => game.setArtRule(techniqueId, { when: rule.when, value: Number(e.target.value) || 0 })}
+            style={{ width: '4.5em' }}
+          />
+          <span className="muted">{def.unit}</span>
+        </label>
+      )}
+    </div>
+  );
+}
+
 function LoadoutPanel() {
   const game = useGame();
   const s = game.state;
@@ -316,6 +370,7 @@ function LoadoutPanel() {
 
             {slot.technique && (
               <>
+                <ArtRulePicker techniqueId={slot.technique.id} />
                 <div className="muted text-xs">{slot.technique.description}</div>
                 <TechniqueEffectLines t={slot.technique} eff={masteryEffectMult(masteryTier(s, slot.technique.id))} />
                 <div className="faint text-xs">

@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 106;
+export const SAVE_VERSION = 107;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -459,6 +459,17 @@ export interface Goal {
   qty: number;
 }
 
+/**
+ * When an art on the belt is cast (roadmap stage 35, a review 2026-11-10), beyond being ready:
+ * always; only below `value`% vitality; only with qi above `value`%; only against bosses and lords;
+ * or only once the path's stacks (venom, the element chain, intent) reach `value`.
+ */
+export type ArtRuleKind = 'always' | 'hpBelow' | 'qiAbove' | 'bosses' | 'stacks';
+export interface ArtRule {
+  when: ArtRuleKind;
+  value?: number;
+}
+
 /** A job in the queue: make (or gather) this recipe so many times. */
 export interface CraftJob {
   kind: 'craft';
@@ -515,7 +526,38 @@ export type ActionState =
   | { type: 'dungeon'; dungeonId: string; index: number }
   | { type: 'invasion'; index: number };
 
+/** What a fight against one foe has been like so far, for the report if it is lost (systems/combat.ts). */
+export interface FightTally {
+  sec: number;
+  /** The hardest single blow taken, in vitality. */
+  biggestHit: number;
+  /** Healing eaten in this fight. */
+  heals: number;
+  /** Arts that were ready but waited for qi, by id: how many ticks they waited. */
+  qiShort: Record<string, number>;
+}
+
+/** Why a fight was lost (roadmap stage 35): what it was like, and what would help. */
+export interface DefeatReport {
+  monsterId: string;
+  at: number;
+  seconds: number;
+  /** How much of the foe's vitality was left, 0 to 1. */
+  foeLeft: number;
+  /** The hardest blow taken, as a share of your vitality. */
+  biggestHit: number;
+  heals: number;
+  /** Arts that waited for qi, by name. */
+  qiShort: string[];
+  /** Your power against theirs in the matchup (systems/power.ts): below 1, they were stronger. */
+  ratio: number;
+  /** What would help, in a few plain lines. */
+  tips: string[];
+}
+
 export interface CombatState {
+  /** This foe's fight so far (FightTally); absent in a fight saved before it was kept. */
+  tally?: FightTally;
   monsterId: string;
   enemyHp: number;
   enemyAttackTimer: number;
@@ -718,6 +760,8 @@ export interface PlayerState {
   loadouts: Record<PathId, (string | null)[]>;
   /** The gear last worn on each path, put back on when you take the path up again. */
   gearByPath: Partial<Record<PathId, Record<EquipSlot, string | null>>>;
+  /** When each art is cast, by technique id (systems/combat.ts, ArtRule); an art with none is cast whenever ready. */
+  artRules: Record<string, ArtRule>;
   activePath: PathId;
   /** World time at which this life began (age counts from here). */
   bornWorldSec: number;
@@ -1599,6 +1643,8 @@ export interface GameState {
    * in-game day it held off for toxicity and said so (systems/combat.ts, autoHealHolds), -1 never.
    */
   autoHeal: { itemId: string | null; thresholdPct: number; heldDay: number };
+  /** The last fight lost, and why, until it is read (Combat page). */
+  lastDefeat: DefeatReport | null;
   /** The Dao your domain is shaped by, if you chose one (systems/domain.ts); else your best (Aprix). */
   domainDao: string | null;
   log: LogEntry[];
@@ -1667,6 +1713,7 @@ export function createInitialState(seed: number, now: number): GameState {
       learnedTechniques: [],
       loadout: [null, null, null, null],
       gearByPath: {},
+      artRules: {},
       loadouts: {
         jian: [null, null, null, null],
         dao: [null, null, null, null],
@@ -1876,6 +1923,7 @@ export function createInitialState(seed: number, now: number): GameState {
     action: null,
     combat: null,
     autoHeal: { itemId: null, thresholdPct: 40, heldDay: -1 },
+    lastDefeat: null,
     domainDao: null,
     log: [],
     stats: {},

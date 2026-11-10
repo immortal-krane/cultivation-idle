@@ -204,6 +204,12 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  106: (raw) => {
+    // Rules for when each art is cast, and the report of the last fight lost.
+    if (raw.player) raw.player.artRules ??= {};
+    raw.lastDefeat ??= null;
+    return raw;
+  },
   105: (raw) => {
     // Queue jobs may carry conditions (until held, a reserve kept) and the reason they are waiting:
     // all optional, so nothing to move.
