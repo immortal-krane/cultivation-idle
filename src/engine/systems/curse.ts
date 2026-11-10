@@ -103,7 +103,7 @@ export function offerCores(ctx: GameContext): boolean {
  * would be (systems/rivals.ts, rivalStatsAt), with the slab's plain middle as their measure.
  */
 export function casterStats(state: GameState): DuelStats {
-  return rivalStatsAt(playerProgress(state) + CASTER_EDGE, RIVAL_BY_ID.moQingyu);
+  return rivalStatsAt(playerProgress(state) + CASTER_EDGE, RIVAL_BY_ID.moQingyu, false);
 }
 
 /** Why the caster cannot be faced now, or null. */

@@ -40,7 +40,7 @@ import { MANUALS } from '../../data/manuals';
 import { REALMS, realmTitle } from '../../data/realms';
 import { FEATS_COUNTED } from '../../data/deeds';
 import { partnerHeld } from './curse';
-import { RIVAL_BY_ID } from '../../data/rivals';
+import { npcTraining, RIVAL_BY_ID } from '../../data/rivals';
 import { GENERATES, OVERCOMES } from '../../data/roots';
 import type { BaseElement, Modifier } from '../../data/types';
 import { addStat, type GameContext, type GameState, spendStones } from '../state';
@@ -97,7 +97,10 @@ export function companionStats(state: GameState, id: string): DuelStats {
   const st = statsAtProgress(companionProgress(state, id) + geniusEdge(id), def.talent, def.element, PATHS[def.path].damageType, def.root);
   // What they have done with their own lives (data/deeds.ts): each feat a little more strength.
   const feats = 1 + FEAT_STRENGTH * Math.min(FEATS_COUNTED, state.cast?.feats?.[id] ?? 0);
-  return { ...st, maxHp: st.maxHp * feats, attack: st.attack * feats };
+  // And their years of training, as a rival's (data/rivals.ts, RIVAL_TRAINING): a companion past Void
+  // Refinement was left far behind by any cultivator with Daos and past lives (El [FATE]).
+  const k = npcTraining(st.realm);
+  return { ...st, maxHp: st.maxHp * feats * k, attack: st.attack * feats * k, defense: { physical: st.defense.physical * k, qi: st.defense.qi * k, soul: st.defense.soul * k } };
 }
 
 /** How much stronger each feat of their own makes one of the cast. */

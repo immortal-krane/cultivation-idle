@@ -5,7 +5,7 @@ import { geniusEdge } from '../../data/cast';
 import { PACE_REF_MULT, PACE_REF_ROOT, REALMS, stageRequirement } from '../../data/realms';
 import { DEPTH_PER_ROOT_PCT, giftShare, ROOT_COUNT, rootPace } from '../../data/roots';
 import { DAY_REAL_SEC, YEAR_REAL_SEC } from '../../data/time';
-import { GRUDGE_MAX, GRUDGE_STEP, RIVAL_BY_ID, RIVAL_EDGE, RIVAL_GEAR_MULT, RIVAL_HEAD_START_DAYS, RIVAL_VARIANCE, rivalLag, RIVALS, SURGE_LEAD, type RivalDef } from '../../data/rivals';
+import { GRUDGE_MAX, GRUDGE_STEP, npcEdge, RIVAL_BY_ID, RIVAL_EDGE, RIVAL_GEAR_MULT, RIVAL_HEAD_START_DAYS, RIVAL_VARIANCE, rivalLag, RIVALS, SURGE_LEAD, type RivalDef } from '../../data/rivals';
 import type { BaseElement, DamageType, RootGrade } from '../../data/types';
 import { chance, nextFloat, randRange, type RngState } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
@@ -183,11 +183,13 @@ export function rivalStats(state: GameState, rival: RivalDef): DuelStats {
 }
 
 /** A rival's fighting numbers at a given progress: the Martial Stage's and every other page's. */
-export function rivalStatsAt(progress: number, rival: RivalDef): DuelStats {
+export function rivalStatsAt(progress: number, rival: RivalDef, trained = true): DuelStats {
   // A genius fights above the realm they stand at (data/cast.ts).
   const base = statsAtProgress(progress + geniusEdge(rival.id), rival.talent, rival.element, PATHS[rival.path].damageType, rival.root);
   // And a rival is equipped and trained as one, which the plain stat line is not (data/rivals.ts).
-  const k = RIVAL_EDGE[base.realm] ?? 1;
+  // `trained` false is a stranger measured by a rival's numbers (a curse's caster, a garrison): their
+  // gear, without a rival's years of training (RIVAL_TRAINING), as those fights were tuned.
+  const k = trained ? npcEdge(base.realm) : (RIVAL_EDGE[base.realm] ?? 1);
   return { ...base, maxHp: base.maxHp * k, attack: base.attack * k, defense: { physical: base.defense.physical * k, qi: base.defense.qi * k, soul: base.defense.soul * k } };
 }
 

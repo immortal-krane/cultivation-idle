@@ -39,11 +39,15 @@ describe('the Open Tournament', () => {
   it('you fight until you lose or win three, and are paid for how far you went', () => {
     let champions = 0;
     for (let week = 0; week < 40; week++) {
-      // A prepared cultivator at the peak of their realm, as the rival tests use (balance/sim.ts).
+      // A prepared cultivator at the peak of their realm, as the rival tests use (balance/sim.ts),
+      // with the rest of a build: the middle of the Heavenly Ranking at Void Refinement (2026-11-09)
+      // was well past the bot's gear alone, and rivals now train to match (data/rivals.ts).
       const g = newSimGame(week + 1);
       g.state.player.realm = 6;
       g.state.player.stage = REALMS[6].stageNames.length - 1;
       gearUp(g, 6);
+      g.state.buffs.push({ id: 'build', name: 'The rest of a build', kind: 'state', remainingSec: 1e12, modifiers: [{ key: 'attackPct', value: 40 }, { key: 'maxHpPct', value: 40 }] });
+      g.invalidate();
       const before = g.state.spiritStones;
       const r = runOpenTournament(g, Date.UTC(2026, 9, 29) + week * WEEK)!;
       expect(r.rounds.length).toBe(Math.min(3, r.finish + 1));

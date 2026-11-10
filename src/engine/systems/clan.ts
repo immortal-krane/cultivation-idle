@@ -551,9 +551,9 @@ export function garrison(state: GameState, townId: string): { title: string; sta
   const p = playerProgress(state);
   const sect = SECT_BY_ID[holder];
   return [
-    { title: `A gate guard of the ${sect.name}`, stats: rivalStatsAt(p + GARRISON_GUARD_EDGE, rival) },
-    { title: `A wall captain of the ${sect.name}`, stats: rivalStatsAt(p + GARRISON_CAPTAIN_EDGE, rival) },
-    { title: `The ${sect.name}’s commander in ${townOf(townId).name}`, stats: rivalStatsAt(p + GARRISON_COMMANDER_EDGE, rival) },
+    { title: `A gate guard of the ${sect.name}`, stats: rivalStatsAt(p + GARRISON_GUARD_EDGE, rival, false) },
+    { title: `A wall captain of the ${sect.name}`, stats: rivalStatsAt(p + GARRISON_CAPTAIN_EDGE, rival, false) },
+    { title: `The ${sect.name}’s commander in ${townOf(townId).name}`, stats: rivalStatsAt(p + GARRISON_COMMANDER_EDGE, rival, false) },
   ];
 }
 

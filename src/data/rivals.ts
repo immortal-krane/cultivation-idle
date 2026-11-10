@@ -56,6 +56,31 @@ export const RIVAL_GEAR_MULT = 1.15;
  */
 export const RIVAL_EDGE: number[] = [1.1, 1.25, 1.15, 1.24, 2, 1.5, 2.5, 1.6, 2.5, 2.5, 1.6, 2.55, 1.65, 2.55, 1.6, 2.55, 1.6, 2.55];
 
+/** The edge past the realms RIVAL_EDGE lists: the middle of its steps. */
+export const RIVAL_EDGE_BEYOND = 2;
+
+/**
+ * What the years of training a rival puts in are worth, over RIVAL_EDGE, by realm. RIVAL_EDGE matches
+ * a player with gear and a path, and nothing else; a real cultivator past Void Refinement also has
+ * their Daos, bodies, past lives and glyphs, and the ranking showed it (2026-11-09, 113 cultivators):
+ * the middle player of each realm was 3 to 5 times the average rival's power up to Body Integration,
+ * 10 to 25 times through the immortal ranks, and hundreds of times past Dao Ancestor, where no edge
+ * was given at all. El [FATE]: the Martial Stage "becomes too easy over time". With this, that middle
+ * player stands about twice the average rival, and a gifted one is an even fight. The early realms
+ * are left as they were: a first life there was already a contest. Past the end of the list, the last.
+ */
+export const RIVAL_TRAINING: number[] = [1, 1, 1, 1, 1, 1, 1.2, 1.2, 1.4, 2, 3, 4, 4, 4, 4.5, 5, 5, 5, 25, 28, 32, 40, 50, 60];
+
+/** A cultivator's years of training at this realm (RIVAL_TRAINING). */
+export function npcTraining(realm: number): number {
+  return RIVAL_TRAINING[Math.max(0, Math.min(realm, RIVAL_TRAINING.length - 1))];
+}
+
+/** A rival's equipment and training together, at this realm. */
+export function npcEdge(realm: number): number {
+  return (RIVAL_EDGE[realm] ?? RIVAL_EDGE_BEYOND) * npcTraining(realm);
+}
+
 /**
  * How far behind you a rival may fall, in realms, before they catch up: the less talented the
  * further. Rivals walk their own road on their own clock, and a fast cultivator used to leave them
