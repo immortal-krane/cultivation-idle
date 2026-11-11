@@ -42,6 +42,9 @@ const FILTERS: { id: 'all' | ItemCategory | 'equipment'; label: string }[] = [
   { id: 'egg', label: 'Eggs' },
   { id: 'equipment', label: 'Equipment' },
   { id: 'manual', label: 'Scrolls' },
+  // Glyphs and secret-realm seals showed only under All (Laughterer, 2026-11-10).
+  { id: 'glyph', label: 'Glyphs' },
+  { id: 'currency', label: 'Seals & Tallies' },
 ];
 
 /**

@@ -520,12 +520,25 @@ export class SessionController {
     this.set({ status: 'resolving', catchUp: { seconds: run.simulated, fraction: 0 } });
     const slice = () => {
       if (token !== this.beginSeq || this.key !== key) return;
-      if (!run.advance(CATCH_UP_SLICE_MS)) {
-        this.set({ catchUp: { seconds: run.simulated, fraction: run.fraction() } });
-        setTimeout(slice, 0);
-        return;
+      try {
+        // A hidden tab gets a timer about once a minute (Chrome), so a day away would take hours
+        // there: with nobody watching the bar, the rest is caught up at once.
+        if (!run.advance(document.hidden ? Infinity : CATCH_UP_SLICE_MS)) {
+          this.set({ catchUp: { seconds: run.simulated, fraction: run.fraction() } });
+          setTimeout(slice, 0);
+          return;
+        }
+      } catch (e) {
+        // A player was left on the loading screen at 0% (vlagh, 2026-11-10): an error here used to
+        // end the timer silently. The game opens with what was caught up, and says so.
+        console.error('Catching up on time away failed', e);
+        game.log('Something went wrong catching up on your time away. The rest of it was skipped; please tell the developer.', 'warning');
       }
-      game.settleAfterAway(Date.now());
+      try {
+        game.settleAfterAway(Date.now());
+      } catch (e) {
+        console.error('Settling after time away failed', e);
+      }
       this.set({ catchUp: null });
       this.ready(game, key, fromCloud, slot);
     };

@@ -1,6 +1,58 @@
 [
   {
     "date": "2026-11-10",
+    "title": "A Smarter Queue, a Smoother Game, and Rules for Your Arts",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "The queue",
+        "items": [
+          "A job that can't start yet waits at the back with its reason, instead of being dropped. If nothing can start, you meditate and it tries again every minute.",
+          "Every job says about how long it has left, and crafts say what they're missing.",
+          "Gather or craft until you hold a number, keep a reserve of each ingredient, and stop a fight at your last few healing items.",
+          "Plan this batch: see every ingredient, what you hold, and the recipes that make the rest, then queue them all in order with one button."
+        ]
+      },
+      {
+        "heading": "Getting around",
+        "items": [
+          "Search now opens the exact recipe, beast or item and lights it up. Items in your ring are selected too.",
+          "When a breakthrough is missing a Dao level or a realm lord, Next takes you straight there.",
+          "Gear sets can also remember your Dao abilities and formation layout.",
+          "The away report lists what you did, for how long, and why it changed."
+        ]
+      },
+      {
+        "heading": "A smoother interface",
+        "items": [
+          "Bars flow instead of stepping, and no longer sweep backwards when they come round. Vitality drops at once when you're hit.",
+          "Windows close gently, and toasts and queue jobs glide into place.",
+          "On a wide screen, fold the Chronicle into a thin strip. It shows a count of new warnings.",
+          "New in Settings: compact page headers, for more page on the first screen.",
+          "The craft you're making stays pinned at the top while you scroll its recipes.",
+          "Pages remember where you'd scrolled to.",
+          "Fast fights merge your ordinary hits into one running total.",
+          "The loading screen shows how far it has caught up on your time away, instead of standing still."
+        ]
+      },
+      {
+        "heading": "Rules for your arts",
+        "items": [
+          "Each art on your belt can be cast whenever it's ready, only below a vitality, only with qi above a level, only against bosses and lords, or once your stacks reach a count."
+        ]
+      },
+      {
+        "heading": "When things go wrong",
+        "items": [
+          "After a lost fight, the Combat page says why: how long it lasted, how much of the foe was left, your hardest hit, the healing you used, and what would help.",
+          "After a failed breakthrough, the panel shows the chance you had and what would raise your next try."
+        ]
+      }
+    ],
+    "next": "bosses with habits you prepare for, and the Dao trials."
+  },
+  {
+    "date": "2026-11-10",
     "title": "Rivals Who Keep Up, One Queue, and Safer Saves",
     "intro": "",
     "sections": [
@@ -1133,43 +1185,5 @@
       }
     ],
     "next": "The eight new regions."
-  },
-  {
-    "date": "2026-10-21",
-    "title": "Getting Around, and Guide Qi on Phones",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Getting Around the Game",
-        "items": [
-          "Sect missions: every unfinished mission on the Mission Board has a button that takes you to the page it needs.",
-          "Exact numbers: hover over a rounded number like 1.5K or 2.3M on the top bar, the Storage Ring, the market or a mission reward to see it in full.",
-          "Missing materials: try a recipe you are short for and a button appears that takes you straight to where the missing material comes from."
-        ]
-      },
-      {
-        "heading": "Your Purse at the Counter",
-        "items": [
-          "The market, restaurant, teahouse and travelling merchants now show your purse, and how much you have spent there since you walked in."
-        ]
-      },
-      {
-        "heading": "Guide Qi on Phones",
-        "items": [
-          "The Guide Qi button reacts the moment you tap it, so taps land on the beat.",
-          "It sits right under the figure, and the figure fits on the screen with it.",
-          "\"Resonance!\" or \"Misstep\" now shows on the figure where you are looking.",
-          "Taps get a slightly wider timing window to make up for phone lag."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "Insight from your master's guidance, sparring and time with your companion now always lands on a Dao that can take it. If every Dao is full, it tells you to break through instead of pretending.",
-          "All saves carry over with everything kept."
-        ]
-      }
-    ],
-    "next": "A crafting queue."
   }
 ]

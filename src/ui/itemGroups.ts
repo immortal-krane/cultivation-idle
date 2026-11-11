@@ -10,6 +10,8 @@ export const ITEM_GROUPS: [string, string[]][] = [
   ['Materials', ['material', 'ore', 'wood', 'currency']],
   ['Herbs and food', ['herb', 'food']],
   ['Tools', ['tool']],
+  // Glyphs had no group, so the auction never offered them for consignment (Laughterer, 2026-11-10).
+  ['Glyphs', ['glyph']],
   ['Furniture', ['furniture']],
 ];
 

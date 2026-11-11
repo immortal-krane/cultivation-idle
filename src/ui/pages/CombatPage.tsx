@@ -256,6 +256,7 @@ function MonsterCard({ regionId, monsterId, perJob = 50, keepHeal = 0, place }: 
             <span key={l.itemId}>
               {kills > 0 || l.chance > 0.1 ? `${ITEMS[l.itemId].icon} ${ITEMS[l.itemId].name}` : '❔ ???'}{' '}
               <span className="faint">{l.chance >= 1 ? 'always' : pct(l.chance, l.chance < 0.05 ? 1 : 0)}</span>
+              {(kills > 0 || l.chance > 0.1) && <span className="muted"> ({held(s.bank[l.itemId] ?? 0)})</span>}
             </span>
           ))}
         </div>
@@ -568,6 +569,9 @@ function BattleTale({ foe }: { foe: string }) {
   );
 }
 
+/** How many of a drop you hold, after its chance: (25), (850), (232K) (XjoeCZ, 2026-11-10). */
+const held = (n: number) => (n < 10_000 ? fmtInt(n) : fmt(n, 0));
+
 function DungeonList() {
   const game = useGame();
   const s = game.state;
@@ -630,6 +634,7 @@ function DungeonList() {
                   {d.chest.loot.map((l) => (
                     <span key={l.itemId}>
                       {ITEMS[l.itemId].icon} {ITEMS[l.itemId].name} <span className="faint">{l.chance >= 1 ? 'always' : pct(l.chance)}</span>
+                      <span className="muted"> ({held(s.bank[l.itemId] ?? 0)})</span>
                     </span>
                   ))}
                   <span className="faint">…plus the boss’s own drops.</span>

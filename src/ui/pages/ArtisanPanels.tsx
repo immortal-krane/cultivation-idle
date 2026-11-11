@@ -118,10 +118,13 @@ export function CraftingSetup({ skill }: { skill: SkillId }) {
 export function QualityPreview({ def }: { def: SkillActionDef }) {
   const game = useGame();
   const out = def.outputs[0] && ITEMS[def.outputs[0].itemId];
-  if (!out || !isGraded(out.id)) return null;
+  if (!out) return null;
+  const ruin = ruinChance(game.state, def);
+  // A craft with no grades (a tool, a compass) can still be ruined by a fierce pace, and the chance
+  // was hidden with the grades (Laughterer, 2026-11-10).
+  if (!isGraded(out.id)) return ruin > 0 ? <div className="text-xs danger-text">{pct(ruin)} ruin</div> : null;
   const grades = gradesOf(out.id);
   const [lo, hi] = qualityTierRange(game, def);
-  const ruin = ruinChance(game.state, def);
   return (
     <div className="text-xs">
       <span className="faint">Grade: </span>
