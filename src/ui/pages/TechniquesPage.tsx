@@ -150,7 +150,7 @@ export function TechniquesPage() {
         <>
       <div className="section-title">Cultivation Manuals</div>
       <div className="muted text-sm" style={{ marginBottom: 10 }}>
-        Switching your main method reverses your qi flow and scatters 10% of your current stage progress.
+        Switching your main method reverses your qi flow and scatters 10% of your current stage progress while the level is still filling.
       </div>
       <div className="grid">
         {MANUAL_LIST.map((m) => {

@@ -157,7 +157,7 @@ DAO_ABILITIES.push(
   utility('beastTaming', 'Two Minds', [25, 40, 60], (v) => `What you feed your beasts gives ${v}% more experience.`),
   utility('puppet', 'A Borrowed Will', [1, 1, 2], (v) => `${v} more ${v === 1 ? 'puppet' : 'puppets'} at work, up to the ones you own.`),
   utility('gu', 'Kept and Fed', [25, 40, 50], (v) => `Your Gu eat ${v}% less, never below one.`),
-  utility('strength', 'The Vessel', [20, 35, 50], (v) => `+${v}% to tempering your body.`),
+  utility('strength', 'The Vessel', [20, 35, 50], (v) => `Tempering your body goes ${v}% faster. (It does not change a trial's odds.)`),
   utility('calligraphy', 'Means What It Says', [10, 15, 25], (v) => `+${v}% experience on your martial paths.`),
   utility('cooking', 'The Right Moment', [25, 40, 60], (v, x) => `Meals last ${v}% longer, and a ${x}% chance that a dish comes out as two.`, [5, 8, 12]),
 );

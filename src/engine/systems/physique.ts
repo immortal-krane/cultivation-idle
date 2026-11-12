@@ -1,5 +1,6 @@
 import { ITEMS } from '../../data/items';
 import { feedDaos } from './dao';
+import { atUnity } from './daoAbilities';
 import {
   ACQUIRED_BY_ID,
   bodySlots,
@@ -397,10 +398,14 @@ export function attemptTrial(g: GameContext, id: string | null = g.state.physiqu
   }
   b.progress *= TRIAL_FAIL_PROGRESS_KEPT;
   s.buffs = s.buffs.filter((x) => x.id !== 'temperingBacklash');
-  s.buffs.push({
-    id: 'temperingBacklash', name: 'Tempering Backlash', kind: 'injury', remainingSec: 1800,
-    modifiers: [{ key: 'maxHpPct', value: -25 }, { key: 'attackPct', value: -20 }],
-  });
+  // The Unbroken Vessel: it was honoured only on a rank's ascent, never on a grade's trial
+  // (DavidWWolf and Inirlan, 2026-11-12).
+  if (!atUnity(s, 'strength')) {
+    s.buffs.push({
+      id: 'temperingBacklash', name: 'Tempering Backlash', kind: 'injury', remainingSec: 1800,
+      modifiers: [{ key: 'maxHpPct', value: -25 }, { key: 'attackPct', value: -20 }],
+    });
+  }
   g.log(`The trial breaks you. Your ${def.name} tempering partially unravels.`, 'danger');
   g.invalidate();
   return false;

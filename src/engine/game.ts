@@ -1,3 +1,4 @@
+import { stageRequirement } from '../data/realms';
 import { tendByHand } from './systems/handcraft';
 import { moveEarlier, queueCraft, queueFight, queueRunning, queueTimed, startOrWait, tickQueue, unqueue } from './systems/activityQueue';
 import { abilityValue, atUnity } from './systems/daoAbilities';
@@ -289,6 +290,12 @@ export class Game implements GameContext {
   static fromState(state: GameState, storageKey: string, now = Date.now(), opts: { deferCatchUp?: boolean } = {}): Game {
     const game = new Game(state, storageKey);
     if (state.created) {
+      // A full level whose qi a manual switch had scattered (setManual, Laughterer 2026-11-12): it is
+      // full by the game's own reckoning, so its bar is filled again.
+      if (state.circulation.phase === 'stabilize') {
+        const req = stageRequirement(state.player.realm, state.player.stage);
+        if (state.player.cultivation < req) state.player.cultivation = req;
+      }
       // Arts a save had earned but was never given, from before they arrived at a breakthrough.
       learnAllReachedArts(game);
       // A save from before the story: an origin, and what is already behind it.
@@ -374,48 +381,71 @@ export class Game implements GameContext {
       s.playSec += dt;
       return;
     }
-    tickCultivation(this, dt);
-    tickCirculation(this, dt);
-    tickDaos(this, dt);
-    tickOpportunities(this, dt);
-    tickFarming(this, dt);
-    tickFormations(this, dt);
-    tickBeasts(this, dt);
-    tickUniverse(this, dt);
-    tickPuppets(this, dt);
-    tickAvatar(this, dt);
-    tickAbode(this);
-    tickCompanions(this, dt);
-    tickSect(this);
-    tickOwnSect(this, s.lastUpdate);
-    tickAuction(this);
-    tickInvasion(this, this.replayClock ?? Date.now());
-    tickSeclusion(this);
-    tickLineage(this);
-    tickResistance(this);
-    tickRivalChase(this);
-    tickCurse(this);
-    tickClan(this);
-    tickStele(this);
-    tickUpperSlab(this);
-    tickCompanionAsks(this);
-    tickCast(this);
-    tickMasterBond(this);
-    tickVeins(this);
-    tickTravel(this);
-    tickGu(this);
-    tickSpiritVein(this);
+    this.guard('tickCultivation', () => tickCultivation(this, dt));
+    this.guard('tickCirculation', () => tickCirculation(this, dt));
+    this.guard('tickDaos', () => tickDaos(this, dt));
+    this.guard('tickOpportunities', () => tickOpportunities(this, dt));
+    this.guard('tickFarming', () => tickFarming(this, dt));
+    this.guard('tickFormations', () => tickFormations(this, dt));
+    this.guard('tickBeasts', () => tickBeasts(this, dt));
+    this.guard('tickUniverse', () => tickUniverse(this, dt));
+    this.guard('tickPuppets', () => tickPuppets(this, dt));
+    this.guard('tickAvatar', () => tickAvatar(this, dt));
+    this.guard('tickAbode', () => tickAbode(this));
+    this.guard('tickCompanions', () => tickCompanions(this, dt));
+    this.guard('tickSect', () => tickSect(this));
+    this.guard('tickOwnSect', () => tickOwnSect(this, s.lastUpdate));
+    this.guard('tickAuction', () => tickAuction(this));
+    this.guard('tickInvasion', () => tickInvasion(this, this.replayClock ?? Date.now()));
+    this.guard('tickSeclusion', () => tickSeclusion(this));
+    this.guard('tickLineage', () => tickLineage(this));
+    this.guard('tickResistance', () => tickResistance(this));
+    this.guard('tickRivalChase', () => tickRivalChase(this));
+    this.guard('tickCurse', () => tickCurse(this));
+    this.guard('tickClan', () => tickClan(this));
+    this.guard('tickStele', () => tickStele(this));
+    this.guard('tickUpperSlab', () => tickUpperSlab(this));
+    this.guard('tickCompanionAsks', () => tickCompanionAsks(this));
+    this.guard('tickCast', () => tickCast(this));
+    this.guard('tickMasterBond', () => tickMasterBond(this));
+    this.guard('tickVeins', () => tickVeins(this));
+    this.guard('tickTravel', () => tickTravel(this));
+    this.guard('tickGu', () => tickGu(this));
+    this.guard('tickSpiritVein', () => tickSpiritVein(this));
     const queueWasRunning = queueRunning(s);
-    if (s.action?.type === 'skill') tickSkill(this, dt);
-    else if (s.action?.type === 'combat' || s.action?.type === 'dungeon' || s.action?.type === 'invasion') tickCombat(this, dt);
-    else if (s.action?.type === 'contemplate') tickContemplation(this, dt);
-    else if (s.action?.type === 'comprehendUnique') tickUniqueComprehension(this, dt);
-    else if (s.action?.type === 'temper') tickTempering(this, dt);
-    else if (s.action?.type === 'nurtureSoul') tickSoul(this, dt);
-    else if (s.action?.type === 'refineDantian') tickRefining(this, dt);
-    tickQueue(this, dt, queueWasRunning);
+    this.guard('the current activity', () => {
+      if (s.action?.type === 'skill') tickSkill(this, dt);
+      else if (s.action?.type === 'combat' || s.action?.type === 'dungeon' || s.action?.type === 'invasion') tickCombat(this, dt);
+      else if (s.action?.type === 'contemplate') tickContemplation(this, dt);
+      else if (s.action?.type === 'comprehendUnique') tickUniqueComprehension(this, dt);
+      else if (s.action?.type === 'temper') tickTempering(this, dt);
+      else if (s.action?.type === 'nurtureSoul') tickSoul(this, dt);
+      else if (s.action?.type === 'refineDantian') tickRefining(this, dt);
+    });
+    this.guard('tickQueue', () => tickQueue(this, dt, queueWasRunning));
     s.playSec += dt;
     if (this.replayClock !== null) this.replayClock += dt * 1000;
+  }
+
+  /** The parts of the tick that have failed this session, each said once. */
+  private failedParts = new Set<string>();
+
+  /**
+   * Run one part of the tick, and if it throws, keep the rest going. One part failing on a player's
+   * save used to end every tick where it failed: cultivation crawled, gathering stopped and
+   * opportunities could not be answered (CannonVulcan, 2026-11-12). The Chronicle says what broke,
+   * once, so it can be sent to the developer.
+   */
+  private guard(part: string, run: () => void): void {
+    try {
+      run();
+    } catch (e) {
+      if (this.failedParts.has(part)) return;
+      this.failedParts.add(part);
+      console.error(`Ascendant Dao: ${part} failed`, e);
+      const why = e instanceof Error ? e.message : String(e);
+      this.log(`Something went wrong in ${part.replace(/^tick/, '').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()}: “${why}”. The rest of the game goes on. Please send this line to the developer.`, 'warning');
+    }
   }
 
   simulate(seconds: number, stepSec: number, offline = false): void {
@@ -2654,7 +2684,10 @@ export class Game implements GameContext {
   setManual(manualId: string): void {
     const p = this.state.player;
     if (!p.learnedManuals.includes(manualId) || p.manual === manualId) return;
-    p.cultivation -= p.cultivation * MANUAL_SWITCH_LOSS;
+    // Only while the level is filling: once it is full the qi is set into the base, and a stabilizing
+    // level cannot take more, so what a switch scattered could never come back and the bar ran down
+    // toward nothing with every switch (Laughterer, 2026-11-12).
+    if (this.state.circulation.phase === 'accumulate') p.cultivation -= p.cultivation * MANUAL_SWITCH_LOSS;
     p.manual = manualId;
     this.log(`You reverse your qi circulation to follow the ${MANUALS[manualId].name}.`, 'info');
     this.commit();
