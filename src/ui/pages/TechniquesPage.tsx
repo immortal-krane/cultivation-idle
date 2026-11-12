@@ -375,8 +375,8 @@ function LoadoutPanel() {
                 <TechniqueEffectLines t={slot.technique} eff={masteryEffectMult(masteryTier(s, slot.technique.id))} />
                 <div className="faint text-xs">
                   Every {slot.cooldownSec.toFixed(1)}s
-                  {slot.resourcePerMin > 0 && ` · ${Math.round(slot.resourcePerMin)} ${econ.resourceName}/min`}
-                  {slot.qiPerMin > 0 && ` · ${Math.round(slot.qiPerMin)} qi/min`}
+                  {slot.resourcePerMin > 0 && ` · ${fmt(slot.resourcePerMin)} ${econ.resourceName}/min`}
+                  {slot.qiPerMin > 0 && ` · ${fmt(slot.qiPerMin)} qi/min`}
                   {slot.flagsPerMin && ` · ${slot.flagsPerMin.qty.toFixed(1)} ${ITEMS[slot.flagsPerMin.itemId].name}/min`}
                   {slot.conditional && ' · only in the right moment'}
                 </div>
@@ -416,7 +416,7 @@ function Ledger({ label, income, demand }: { label: string; income: number; dema
     <div className="spread text-sm">
       <span className="muted">{label}</span>
       <span className={over ? 'danger-text' : 'jade'}>
-        {Math.round(demand)} spent / {Math.round(income)} earned per minute
+        {fmt(demand)} spent / {fmt(income)} earned per minute
       </span>
     </div>
   );
@@ -451,7 +451,8 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
         <GradeTag grade={t.grade} />
       </div>
       <div className="faint text-xs">
-        Lv {t.pathLevel}
+        {/* The realm, always: it showed only while a learned art was still out of reach (2026-11-11). */}
+        {REALMS[t.realm ?? 0].name} · Lv {t.pathLevel}
         {t.element && (
           <>
             {' · '}
@@ -460,7 +461,7 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
           </>
         )}
         {learned && lvl < t.pathLevel && <span className="danger-text"> (your level: {lvl})</span>}
-        {learned && s.player.realm < (t.realm ?? 0) && <span className="danger-text"> · needs {REALMS[t.realm!].name}</span>}
+        {learned && s.player.realm < (t.realm ?? 0) && <span className="danger-text"> (not yet your realm)</span>}
       </div>
       <div className="muted text-sm">
         {learned ? t.description : `Not yet comprehended. ${t.innate && !isPathAwakened(s, t.path) ? `${howToAwaken(t.path).replace('Unawakened. ', '')} ` : ''}${howToLearn(t)}`}
@@ -470,7 +471,7 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
           <TechniqueEffectLines t={t} eff={masteryEffectMult(tier)} />
           <div className="faint text-xs">
             Cooldown {(t.cooldownSec * masteryCooldownMult(tier)).toFixed(1)}s
-            {t.qiCost > 0 && ` · ${Math.round(t.qiCost * masteryCostMult(tier))} qi`}
+            {t.qiCost > 0 && ` · ${fmt(t.qiCost * masteryCostMult(tier))} qi`}
             {t.flagCost && ` · ${t.flagCost.qty}× ${ITEMS[t.flagCost.itemId].name}`}
           </div>
           <div className="spread text-xs">

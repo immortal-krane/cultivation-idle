@@ -2,6 +2,7 @@ import { PATHS } from '../data/combat';
 import { ITEMS } from '../data/items';
 import type { TechniqueDef } from '../data/types';
 import { describeModifier } from './format';
+import { masteredBuff } from '../engine/systems/combat';
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;
 const seconds = (sec: number) => `${Number(sec.toFixed(1))}s`;
@@ -34,7 +35,7 @@ export function techniqueEffects(t: TechniqueDef, eff = 1): string[] {
   if (t.shred) out.push(`The foe loses ${Math.round(t.shred.pct * eff)}% of its defence for ${seconds(t.shred.sec)}.`);
   if (t.healPctMaxHp) out.push(`Heals ${Math.round(t.healPctMaxHp * eff)}% of your health.`);
   if (t.hpCostPct) out.push(`Costs ${t.hpCostPct}% of your health.`);
-  if (t.buff) out.push(`For ${seconds(t.buff.durationSec)}: ${t.buff.modifiers.map((m) => describeModifier(m.key, m.value)).join(', ')}.`);
+  if (t.buff) out.push(`For ${seconds(t.buff.durationSec)}: ${masteredBuff(t.buff.modifiers, eff).map((m) => describeModifier(m.key, m.value)).join(', ')}.`);
   if (t.flagCost) out.push(`Uses ${t.flagCost.qty}× ${ITEMS[t.flagCost.itemId]?.name ?? t.flagCost.itemId}.`);
   return out;
 }

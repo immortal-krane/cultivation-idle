@@ -1,5 +1,6 @@
 import { MONSTERS, PATHS, STARTER_TECHNIQUES } from './combat';
 import { DUNGEONS } from './dungeons';
+import { pavilionStock } from './pavilion';
 import { ITEMS } from './items';
 import { realmTitle } from './realms';
 import { SECRET_REALMS } from './secretRealms';
@@ -15,6 +16,16 @@ import type { TechniqueDef } from './types';
  * them and wrote in that there was no way to get them. Read from the game's own tables, so it
  * cannot drift from where the scrolls actually are.
  */
+let shelved: Map<string, number> | null = null;
+/**
+ * The Pavilion floor a technique is shelved on, or null. 63 cards said a Pavilion also taught them
+ * when it shelves only Mortal to Heaven grade (2026-11-11), so this asks the shelves themselves.
+ */
+export function pavilionFloor(techniqueId: string): number | null {
+  shelved ??= new Map(pavilionStock().filter((e) => e.kind === 'technique').map((e) => [e.id, e.floor]));
+  return shelved.get(techniqueId) ?? null;
+}
+
 export function howToLearn(t: TechniqueDef): string {
   const path = PATHS[t.path];
   if (t.innate) {
@@ -22,10 +33,11 @@ export function howToLearn(t: TechniqueDef): string {
     return `${path.name} teaches this at path level ${t.pathLevel}${rank}.`;
   }
   const scroll = Object.values(ITEMS).find((i) => i.teaches?.kind === 'technique' && i.teaches.id === t.id);
+  const floor = pavilionFloor(t.id);
+  const pavilion = floor === null ? null : `a sect’s Scripture Pavilion (${ordinal(floor)} floor)`;
   if (!scroll) {
-    return STARTER_TECHNIQUES.includes(t.id)
-      ? `Known from the start on ${path.name}. Anyone else can study it in a sect’s Scripture Pavilion.`
-      : 'Taught in a sect’s Scripture Pavilion.';
+    if (STARTER_TECHNIQUES.includes(t.id)) return `Known from the start on ${path.name}.${pavilion ? ` Anyone else can study it in ${pavilion}.` : ''}`;
+    return pavilion ? `Taught in ${pavilion}.` : 'Not taught anywhere yet.';
   }
   const where: string[] = [];
   const droppers = Object.values(MONSTERS).filter((m) => m.loot.some((l) => l.itemId === scroll.id));
@@ -35,7 +47,11 @@ export function howToLearn(t: TechniqueDef): string {
   const sects = SECTS.filter((s) => [...s.library, ...s.treasury].some((e) => e.itemId === scroll.id));
   if (sects.length) where.push(`sold by ${list(sects.map((s) => s.name))}`);
   const scrollText = where.length ? `${scroll.name}: ${where.join('; ')}.` : `${scroll.name}.`;
-  return `Read the scroll ${scrollText} A sect’s Scripture Pavilion also teaches it.`;
+  return `Read the scroll ${scrollText}${pavilion ? ` ${pavilion[0].toUpperCase()}${pavilion.slice(1)} also teaches it.` : ''}`;
+}
+
+function ordinal(n: number): string {
+  return ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth'][n - 1] ?? `${n}th`;
 }
 
 /**

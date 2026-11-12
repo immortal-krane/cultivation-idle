@@ -22,7 +22,7 @@ import { REALMS, statGrowth } from '../../data/realms';
 import { PLAYER_ARMOUR_SCALE } from '../../data/combat';
 import { pathLevel } from '../modifiers';
 import { GENERATES, giftShare, MASTERY_DAMAGE, MASTERY_RESIST, OVERCOMES } from '../../data/roots';
-import type { BaseElement, DamageType, LootEntry, MonsterDef, PathId, TechniqueDef } from '../../data/types';
+import type { BaseElement, DamageType, LootEntry, Modifier, MonsterDef, PathId, TechniqueDef } from '../../data/types';
 import { chance, randInt, randRange } from '../rng';
 import { addStat, type CombatState, type DaoFight, type DefeatReport, type EnemyEffects, type GameContext, type GameState, earnStones, spendStones } from '../state';
 import { matchupPower } from './power';
@@ -394,6 +394,12 @@ export function masteryTier(state: GameState, techniqueId: string): number {
 }
 
 export const masteryEffectMult = (tier: number) => 1 + MASTERY_EFFECT_PER_TIER * tier;
+/**
+ * A stance's buff at your mastery of it. The card promised "effect +48%" at Great Perfection, and
+ * damage and healing grew while a stance stayed as it was (2026-11-11; the owner chose to grow them).
+ * Only the bonuses grow: a drawback a stance carries does not get worse with practice.
+ */
+export const masteredBuff = (modifiers: Modifier[], eff: number): Modifier[] => modifiers.map((m) => (m.value > 0 ? { ...m, value: m.value * eff } : m));
 export const masteryCooldownMult = (tier: number) => 1 - MASTERY_COOLDOWN_PER_TIER * tier;
 export const masteryCostMult = (tier: number) => (tier >= MASTERY_TIERS.length - 1 ? 0.5 : 1);
 
@@ -555,7 +561,7 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
   if (t.healPctMaxHp) p.hp = Math.min(stats.maxHp, p.hp + (stats.maxHp * t.healPctMaxHp * eff) / 100);
   if (t.buff) {
     s.buffs = s.buffs.filter((b) => b.id !== t.buff!.id);
-    s.buffs.push({ id: t.buff.id, name: t.buff.name, kind: 'technique', modifiers: t.buff.modifiers, remainingSec: t.buff.durationSec });
+    s.buffs.push({ id: t.buff.id, name: t.buff.name, kind: 'technique', modifiers: masteredBuff(t.buff.modifiers, eff), remainingSec: t.buff.durationSec });
     g.invalidate();
   }
 

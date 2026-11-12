@@ -100,7 +100,7 @@ const LADDERS: Record<PathId, PathLadder> = {
     shape: ['guard', 'drain', 'mend', 'stance', 'guard', 'drain'],
   },
   soul: {
-    epithets: ['Soul Needle', 'Mind-Shattering', 'Warding', 'Spirit-Piercing', 'Silent Thought', 'Nine Souls', 'Heaven-Reading', 'Void-Whispering', 'Nameless', 'Thought-Severing', 'Sky-Listening', 'Fate-Reading', 'Endless Mind', 'Origin-Touching', 'Formless Will', 'World-Knowing', 'Ancestral', 'Primordial'],
+    epithets: ['First Thought', 'Mind-Shattering', 'Warding', 'Spirit-Piercing', 'Silent Thought', 'Nine Souls', 'Heaven-Reading', 'Void-Whispering', 'Nameless', 'Thought-Severing', 'Sky-Listening', 'Fate-Reading', 'Endless Mind', 'Origin-Touching', 'Formless Will', 'World-Knowing', 'Ancestral', 'Primordial'],
     strikes: ['Needle', 'Lance', 'Shatter', 'Pierce', 'Echo', 'Whisper'],
     signatures: ['Ward', 'Suppression', 'Dominion', 'Veil', 'Judgement'],
     shape: ['control', 'guard', 'burst', 'control', 'stance', 'guard'],
@@ -113,7 +113,7 @@ const LADDERS: Record<PathId, PathLadder> = {
     element: (r) => ELEMENT_CYCLE[r % ELEMENT_CYCLE.length],
   },
   poison: {
-    epithets: ['Venom Palm', 'Choking', 'Corrosive', 'Creeping', 'Rotting', 'Myriad Venom', 'Nine Poisons', 'Heaven-Rotting', 'Void-Corroding', 'Plagueborn', 'Bane of Ten', 'Sky-Withering', 'Dao of Rot', 'Endless Blight', 'Origin-Corroding', 'Formless Plague', 'World-Rotting', 'Ancestral'],
+    epithets: ['Green Venom', 'Choking', 'Corrosive', 'Creeping', 'Rotting', 'Myriad Venom', 'Nine Poisons', 'Heaven-Rotting', 'Void-Corroding', 'Plagueborn', 'Bane of Ten', 'Sky-Withering', 'Dao of Rot', 'Endless Blight', 'Origin-Corroding', 'Formless Plague', 'World-Rotting', 'Ancestral'],
     strikes: ['Palm', 'Cloud', 'Touch', 'Mist', 'Bite', 'Bloom'],
     signatures: ['Gu', 'Blight', 'Detonation', 'Contagion', 'Reckoning'],
     shape: ['drain', 'control', 'burst', 'drain', 'control', 'burst'],
@@ -144,6 +144,16 @@ function epithetFor(path: PathId, realm: number, l: PathLadder): string {
   return `${BEYOND_EPITHETS[(realm - LADDER_TOP - 1) % BEYOND_EPITHETS.length]} ${PATH_WORD[path]}`;
 }
 
+/**
+ * An epithet and a noun, without the word they share: “Dao-Ruling Sword” and “Sword Will” made
+ * “Dao-Ruling Sword Sword Will”, forty-four times over (2026-11-11).
+ */
+function artName(epithet: string, noun: string): string {
+  const e = epithet.split(' ');
+  const n = noun.split(' ');
+  return (e[e.length - 1].toLowerCase() === n[0].toLowerCase() ? [...e, ...n.slice(1)] : [...e, ...n]).join(' ');
+}
+
 /** Two significant figures. The shape of the curve matters; the exact value does not. */
 const round2 = (n: number) => {
   if (n < 10) return Math.round(n * 10) / 10;
@@ -166,7 +176,7 @@ function strikeFor(path: PathId, realm: number, l: PathLadder): TechniqueDef {
     path,
     realm,
     innate: true,
-    name: `${epithetFor(path, realm, l)} ${pick(l.strikes, realm)}`,
+    name: artName(epithetFor(path, realm, l), pick(l.strikes, realm)),
     grade: gradeFor(realm),
     pathLevel: 1 + (realm % 3) * 6,
     cooldownSec: 6 + (realm % 4) * 2,
@@ -190,7 +200,7 @@ function strikeFor(path: PathId, realm: number, l: PathLadder): TechniqueDef {
  */
 function signatureFor(path: PathId, realm: number, l: PathLadder): TechniqueDef {
   const shape = pick(l.shape, realm);
-  const name = `${epithetFor(path, realm, l)} ${pick(l.signatures, realm)}`;
+  const name = artName(epithetFor(path, realm, l), pick(l.signatures, realm));
   const maxQi = REALMS[realm].stats.maxQi;
   // The shape's own numbers stop at Dao Ancestor too (strikeFor).
   const lr = Math.min(realm, LADDER_TOP);
