@@ -56,9 +56,19 @@ export function isNatal(state: GameState, itemId: string | null): boolean {
   return bondIndex(state, itemId) >= 0;
 }
 
-/** The bond a newly bound treasure goes to: the first empty one, or else the first. */
-export function bondToFill(state: GameState): number {
-  return Math.max(0, bonds(state).findIndex((b) => !b.itemId));
+/**
+ * The bond a newly bound treasure goes to: the first empty one; else the one holding a piece for the
+ * same slot, so a new robe takes the old robe's place; else the first. It was always the first once
+ * every bond was full, so a player who bound a whole set could only ever swap the weapon, and the
+ * old robe and charm stayed bound for good (flawzz, 2026-11-11).
+ */
+export function bondToFill(state: GameState, itemId?: string): number {
+  const all = bonds(state);
+  const empty = all.findIndex((b) => !b.itemId);
+  if (empty >= 0) return empty;
+  const slot = itemId ? ITEMS[itemId]?.equip?.slot : undefined;
+  const same = slot ? all.findIndex((b) => b.itemId && ITEMS[b.itemId]?.equip?.slot === slot) : -1;
+  return Math.max(0, same);
 }
 
 /** How much one of the natal treasure's bonuses is worth at the realm it has been tempered to. */
@@ -99,7 +109,7 @@ export function bindNatal(ctx: GameContext, itemId: string): boolean {
   const s = ctx.state;
   if (bindBlocker(s, itemId)) return false;
   const bound = { itemId, realm: madeFor(itemId) };
-  const i = bondToFill(s);
+  const i = bondToFill(s, itemId);
   if (i === 0) s.natal = bound;
   else s.natalExtra[i - 1] = bound;
   ctx.log(`🗡️ You bind ${ITEMS[itemId].name} to your soul. It will grow as far as you feed it.`, 'success');

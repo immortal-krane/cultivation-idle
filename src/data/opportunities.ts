@@ -44,6 +44,8 @@ export interface Outcome {
   meetCompanion?: boolean;
   companionAffinity?: number;
   bond?: number;
+  /** Your Dao companion breaks through to their next stage, and keeps it (systems/companions.ts, liftPartner). */
+  partnerBreakthrough?: boolean;
   /** Lowers affinity with every candidate except your partner. */
   distanceOthers?: number;
   dissolveBond?: boolean;
@@ -459,8 +461,8 @@ OPPORTUNITIES.push(
     id: 'partnerBreakthrough', title: 'Your Partner’s Breakthrough', icon: '🌀', sources: ['meditate', 'explore'], minRealm: 1, weight: 3, companion: { stage: 'partner' },
     text: '{companion} enters seclusion to break through. The qi around the cave grows wild.',
     choices: [
-      { id: 'guard', label: 'Stand guard', success: { text: 'Nothing disturbs {companion}, who emerges stronger and finds you still waiting.', bond: 60, karma: 2 } },
-      { id: 'lend', label: 'Pour your own qi into {c:them}', cost: { hpPct: 0.3 }, success: { text: 'Your qi steadies {c:theirs}. The breakthrough holds, and so does something between you.', bond: 120, daoHeart: 2 } },
+      { id: 'guard', label: 'Stand guard', success: { text: 'Nothing disturbs {companion}, who emerges stronger and finds you still waiting.', bond: 60, karma: 2, partnerBreakthrough: true } },
+      { id: 'lend', label: 'Pour your own qi into {c:them}', cost: { hpPct: 0.3 }, success: { text: 'Your qi steadies {c:theirs}. The breakthrough holds, and so does something between you.', bond: 120, daoHeart: 2, partnerBreakthrough: true } },
     ],
   },
   {

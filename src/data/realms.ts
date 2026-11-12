@@ -517,6 +517,11 @@ const GROWS_WITH: Record<string, 'hp' | 'defense' | 'evasion' | 'accuracy'> = {
   accuracyFlat: 'accuracy',
 };
 
+/** The realm stat a flat bonus follows as you climb, if it follows one. */
+export function statFollowed(key: string): 'hp' | 'defense' | 'evasion' | 'accuracy' | null {
+  return GROWS_WITH[key] ?? null;
+}
+
 /** How much a flat bonus made for one realm is worth at another, by the stat it follows. */
 export function statGrowth(key: string, fromRealm: number, toRealm: number): number {
   const stat = GROWS_WITH[key];

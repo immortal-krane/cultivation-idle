@@ -83,7 +83,24 @@ export function companionProgress(state: GameState, id: string): number {
   const def = COMPANION_BY_ID[id];
   // A rival is where the Martial Stage says they are (systems/rivals.ts): one person, one number.
   if (def.kind === 'rival' && RIVAL_BY_ID[id]) return rivalProgress(state, RIVAL_BY_ID[id]);
-  return npcProgress(state, id, def.talent, def.root, 0);
+  return Math.min(REALMS.length - 0.001, npcProgress(state, id, def.talent, def.root, 0) + (state.companions.lift?.[id] ?? 0));
+}
+
+/**
+ * A breakthrough you saw your partner through (data/opportunities.ts, partnerBreakthrough): they come
+ * out at the start of their next stage, or of the next realm from a peak, and keep it. Returns where.
+ */
+export function liftPartner(g: GameContext): string | null {
+  const s = g.state;
+  const id = s.companions.partner;
+  if (!id || !COMPANION_BY_ID[id]) return null;
+  const now = companionProgress(s, id);
+  const realm = Math.floor(now);
+  const stages = REALMS[realm].stageNames.length;
+  const next = Math.min(REALMS.length - 0.001, realm + (Math.floor((now - realm) * stages) + 1) / stages + 1e-6);
+  if (next <= now) return null;
+  s.companions.lift[id] = (s.companions.lift[id] ?? 0) + (next - now);
+  return companionRealmLabel(s, id);
 }
 
 export function companionCultivation(state: GameState, id: string) {

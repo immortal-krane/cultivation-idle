@@ -103,7 +103,7 @@ function NatalControl({ itemId }: { itemId: string }) {
   if (!isNatal(s, itemId)) {
     const blocked = bindBlocker(s, itemId);
     if (blocked) return null;
-    const replaced = bonds(s)[bondToFill(s)].itemId;
+    const replaced = bonds(s)[bondToFill(s, itemId)].itemId;
     const other = replaced ? ITEMS[replaced]?.name : null;
     return (
       <ConfirmButton

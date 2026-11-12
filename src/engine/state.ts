@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 107;
+export const SAVE_VERSION = 108;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -59,6 +59,12 @@ export interface CompanionsState {
   /** You and your Dao companion on the road together, and the day you last came home (-1: never). */
   outing: { regionId: string; untilDay: number } | null;
   outingDoneDay: number;
+  /**
+   * Realms (as fractions) a companion has gained beyond their own clock, from breakthroughs you saw
+   * them through (data/opportunities.ts, partnerBreakthrough). Their realm was only ever their clock,
+   * so "emerges stronger" left a partner at the same peak stage (Aaru, 2026-11-11).
+   */
+  lift: Record<string, number>;
 }
 
 /** A request from your Dao companion or a close friend (data/companionAsks.ts). */
@@ -1886,7 +1892,7 @@ export function createInitialState(seed: number, now: number): GameState {
     exchange: { week: -1, bought: [] },
     legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0, echo: null, vow: null, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null },
     codex: { items: {}, techniques: {}, beasts: {} },
-    companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [], ask: null, askDay: -1, outing: null, outingDoneDay: -1 },
+    companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [], ask: null, askDay: -1, outing: null, outingDoneDay: -1, lift: {} },
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },
     daily: { date: '', fortune: 0, tasks: [], drawn: true, streak: 1 },
     spiritStones: 0,

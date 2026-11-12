@@ -25,7 +25,7 @@ import { effectiveLuck, luckyRoll } from './luck';
 import { changeRelation, duelOdds, duelRival, eligibleRivals } from './rivals';
 import { COMPANION_BY_ID } from '../../data/companions';
 import { fillPronouns } from '../../data/pronouns';
-import { changeAffinity, dissolveBond, eligibleCompanions, gainBond, meetCompanion } from './companions';
+import { changeAffinity, dissolveBond, eligibleCompanions, gainBond, liftPartner, meetCompanion } from './companions';
 import { nextFloat } from '../rng';
 import { grantTreasure, rollTreasureFor, treasureDef } from './treasures';
 import { gainTreasureLead } from './treasureLeads';
@@ -308,6 +308,10 @@ function applyOutcome(g: GameContext, outcome: Outcome, inst: OpportunityInstanc
   if (outcome.distanceOthers) {
     for (const id of Object.keys(s.companions.affinity)) if (id !== s.companions.partner) changeAffinity(g, id, -outcome.distanceOthers);
     gained.push(`−${outcome.distanceOthers} affinity with everyone else`);
+  }
+  if (outcome.partnerBreakthrough) {
+    const at = liftPartner(g);
+    if (at) gained.push(`${COMPANION_BY_ID[s.companions.partner!]?.name ?? 'Your companion'} reaches ${at}`);
   }
   if (outcome.bond && s.companions.partner) {
     if (outcome.bond > 0) gainBond(g, outcome.bond);

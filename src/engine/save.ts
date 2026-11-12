@@ -204,6 +204,11 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  107: (raw) => {
+    // What a companion has gained from breakthroughs you saw them through.
+    if (raw.companions) raw.companions.lift ??= {};
+    return raw;
+  },
   106: (raw) => {
     // Rules for when each art is cast, and the report of the last fight lost.
     if (raw.player) raw.player.artRules ??= {};

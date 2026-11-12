@@ -49,6 +49,7 @@ import { useGame } from '../useGame';
 import { nextRealmFor } from '../../engine/systems/secretRealm';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { inPersonBlocker, type BreakthroughPreview } from '../../engine/systems/cultivation';
+import { summonDemons, trialDifficulty, trialResolve } from '../../engine/systems/heartDemon';
 import { GRAZE } from '../../engine/systems/tribulation';
 import { useSettings } from '../../platform/settings';
 import { StatsAsk } from '../StatsField';
@@ -494,6 +495,7 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
         </div>
       )}
 
+      <MindTrial />
       <AfterAFailure target={next.index} preview={preview} pills={pills} active={active} />
       <div className="faint text-xs">
         Failure tears your meridians, scatters 20–50% of your qi and collapses your stabilized base. A failed tribulation is far worse.
@@ -842,6 +844,36 @@ function whereFound(itemId: string): string {
   const found = sourcesOf(itemId).slice(0, 2);
   if (made) found.push(`made with ${SKILLS[made.skill].name} ${made.level}`);
   return found.length ? found.join('; ') : 'found on your travels';
+}
+
+/**
+ * The trial of the mind on entering the realm (systems/heartDemon.ts): not the storm's heart demon,
+ * and not a roll. It never stops the breakthrough, but a player saw 100% here and was then told the
+ * demon was not answered, 211 against 296, by demons this panel had never named (2026-11-11). So it
+ * is named here, with the same numbers the trial will use.
+ */
+function MindTrial() {
+  const game = useGame();
+  const s = game.state;
+  const demons = summonDemons(s);
+  const asked = trialDifficulty(s);
+  const resolve = trialResolve(s, game.mods().heartDemonResist);
+  const ok = resolve >= asked;
+  return (
+    <details className="text-sm">
+      <summary>
+        On entering, the mind is tried: your resolve {resolve} against what it asks, {asked}.{' '}
+        <span className={ok ? 'jade' : 'warning-text'}>{ok ? 'You will answer it.' : 'It will come with you.'}</span>
+      </summary>
+      <div className="col faint text-xs" style={{ gap: 2 }}>
+        <span>What comes for you: {demons.map((d) => d.name).join(', ')}. They come from what you have done, not from chance.</span>
+        <span>
+          Resolve is your Dao Heart, six for each level of your highest Dao, and your heart-demon resistance. Unanswered, it does not stop
+          the breakthrough: it costs Dao Heart and slows cultivation and insight for two hours.
+        </span>
+      </div>
+    </details>
+  );
 }
 
 /**

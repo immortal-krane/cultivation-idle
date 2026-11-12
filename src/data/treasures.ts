@@ -1,3 +1,4 @@
+import { REALMS, statFollowed } from './realms';
 import type { Element, ItemQty, Modifier } from './types';
 
 // Heaven and Earth Treasures (天材地宝). See docs/SPEC.md (M9) §1.
@@ -686,6 +687,44 @@ export const FOUNDER_TREASURES: TreasureDef[] = [
   { id: 'founder_nineCauldron', founderOf: 'nineCauldron', rank: 0, name: 'The Ninth Cauldron’s Ember', element: 'fire', icon: '🔥', realmReq: 11, difficulty: 8000, potency: 90, modifiers: [{ key: 'craftQualityFlat', value: 12 }, { key: 'skillSpeedPct', value: 12 }], description: 'Carried out of the ninth fire in a closed hand. The hand is still warm.' },
 ];
 TREASURES.push(...FOUNDER_TREASURES);
+
+/**
+ * The flat bonuses that grow with your realm (defence, vitality, evasion, accuracy), evened out by
+ * potency. Written by hand, the low treasures had been given far the bigger share of their own
+ * realm's stat: Stone Vein Essence, rank 23, sixty in a hundred of a Foundation cultivator's defence,
+ * Turtle Spirit Earth, rank 17, thirty-six of a Core's, Yellow Springs Earth Heart, rank 10,
+ * seventeen of a Nascent Soul's. Growth with your realm keeps a treasure's share, so a weaker
+ * treasure gave more at every realm (a player, 2026-11-11; the owner chose this fix). Now each
+ * gives a share of its realm's stat in proportion to its potency, so the higher rank is always
+ * worth more; the scale is set so the treasures' average share is what it was.
+ */
+(function evenByPotency() {
+  const ranked = TREASURES.filter((t) => t.rank > 0);
+  // Per bonus: its average share of the realm's stat, over the average potency of what carries it.
+  const share = (t: TreasureDef, m: Modifier) => m.value / REALMS[t.realmReq].stats[statFollowed(m.key)!];
+  const perKey = new Map<string, { shares: number[]; potencies: number[] }>();
+  for (const t of ranked)
+    for (const m of t.modifiers)
+      if (statFollowed(m.key)) {
+        const e = perKey.get(m.key) ?? { shares: [], potencies: [] };
+        e.shares.push(share(t, m));
+        e.potencies.push(t.potency);
+        perKey.set(m.key, e);
+      }
+  const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+  const scale = new Map([...perKey].map(([k, e]) => [k, mean(e.shares) / mean(e.potencies)]));
+  const sig2 = (n: number) => {
+    if (n < 10) return Math.round(n * 10) / 10;
+    const mag = Math.pow(10, Math.floor(Math.log10(n)) - 1);
+    return Math.round(n / mag) * mag;
+  };
+  for (const t of ranked) {
+    t.modifiers = t.modifiers.map((m) => {
+      const stat = statFollowed(m.key);
+      return stat ? { key: m.key, value: sig2(REALMS[t.realmReq].stats[stat] * t.potency * scale.get(m.key)!) } : m;
+    });
+  }
+})();
 
 export const TREASURE_BY_ID: Record<string, TreasureDef> = Object.fromEntries(
   TREASURES.map((t) => [t.id, t]),

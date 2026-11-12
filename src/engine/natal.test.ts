@@ -86,4 +86,17 @@ describe('the natal treasure', () => {
     expect(temperBlocker(g.state)).toMatch(/last realm/);
     expect(realmTitle(REALMS.length)).toBe(realmTitle(REALMS.length - 1));
   });
+
+  it('with every bond full, a new piece takes the bond of the piece for its own slot (flawzz)', () => {
+    const g = armed();
+    g.state.trials.done = [5, 9];
+    const pick = (slot: 'weapon' | 'robe' | 'treasure', n: number) => Object.values(ITEMS).filter((i) => i.equip?.slot === slot && !i.baseId)[n].id;
+    for (const id of [pick('weapon', 0), pick('robe', 0), pick('treasure', 0), pick('weapon', 1), pick('robe', 1), pick('treasure', 1)]) addItem(g.state, id, 1);
+    for (const id of [pick('weapon', 0), pick('robe', 0), pick('treasure', 0)]) expect(g.bindNatal(id)).toBe(true);
+    // A new robe replaces the old robe, then a new charm the old charm: not the weapon each time.
+    expect(g.bindNatal(pick('robe', 1))).toBe(true);
+    expect(g.bindNatal(pick('treasure', 1))).toBe(true);
+    const bound = [g.state.natal, ...g.state.natalExtra].map((b) => b.itemId);
+    expect(bound).toEqual([pick('weapon', 0), pick('robe', 1), pick('treasure', 1)]);
+  });
 });

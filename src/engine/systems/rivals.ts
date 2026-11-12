@@ -96,7 +96,9 @@ export function rivalProgress(state: GameState, rival: RivalDef): number {
   const setback = state.rivals[rival.id]?.setback ?? 0;
   const own = npcProgress(state, rival.id, rival.talent, rival.root, setback);
   const floor = surging(state, rival.id) ? playerProgress(state) + SURGE_LEAD : chaseFloor(state, rival);
-  return Math.max(own, Math.min(MAX_RIVAL_REALM + 0.999, floor));
+  // A rival who is also your Dao companion keeps what your breakthroughs together gave them.
+  const lift = state.companions?.lift?.[rival.id] ?? 0;
+  return Math.min(REALMS.length - 0.001, Math.max(own, Math.min(MAX_RIVAL_REALM + 0.999, floor)) + lift);
 }
 
 /** Whether a rival is out of seclusion a step past you (data/rivals.ts, SURGE_LEAD). */
