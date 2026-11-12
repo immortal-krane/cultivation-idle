@@ -1,9 +1,9 @@
 import { useId, useRef, useState, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { createPortal } from 'react-dom';
 import { ITEMS } from '../data/items';
-import { GRADE_INFO } from '../data/manuals';
+import { gradeInfo } from '../data/grades';
 import { ELEMENT_INFO } from '../data/roots';
-import type { Element, TechniqueGrade } from '../data/types';
+import type { Element, SupremeGrade, TechniqueGrade } from '../data/types';
 import { headerArt } from './art/gameArt';
 import { PAGE_SEAL } from './han';
 import { useOpenGuide, usePageKey } from './pageKey';
@@ -276,8 +276,8 @@ export function ItemQty(props: { itemId: string; qty: number; have?: number }) {
   );
 }
 
-export function GradeTag({ grade }: { grade: TechniqueGrade }) {
-  const info = GRADE_INFO[grade];
+export function GradeTag({ grade }: { grade: TechniqueGrade | SupremeGrade }) {
+  const info = gradeInfo(grade);
   return (
     <span className="tag" style={{ color: info.color, borderColor: info.color }}>
       {info.name}

@@ -128,7 +128,8 @@ describe('the catalogue', () => {
     for (const a of arts.filter((x) => x.damageMult && !x.hits && x.cannotMiss && !x.stunSec && !x.suppress && !x.shred && !x.dot && !x.chainDamagePerLink && !x.detonatePerStack && x.cooldownSec === 9)) {
       const ladder = TECHNIQUES[`lad_${a.path}_${a.realm}_s`];
       if (!ladder?.damageMult || ladder.hits) continue;
-      expect(a.damageMult!, a.id).toBeGreaterThan(ladder.damageMult);
+      // Per second: a ladder strike's damage follows its cooldown (2026-11-11).
+      expect(a.damageMult! / a.cooldownSec, a.id).toBeGreaterThan(ladder.damageMult / ladder.cooldownSec);
     }
   });
 
@@ -252,5 +253,6 @@ describe('a save from before', () => {
 
 it('grades sit in order', () => {
   expect(gradeIndex('mortal')).toBe(0);
-  expect(gradeIndex('transcendent')).toBe(11);
+  expect(gradeIndex('transcendent')).toBe(7);
+  expect(gradeIndex('eternal')).toBe(14);
 });

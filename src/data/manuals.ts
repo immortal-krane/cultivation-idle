@@ -8,7 +8,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'waterFireDualCanon',
     name: 'Water and Fire Dual Canon',
-    grade: 'spiritual',
+    grade: 'spiritual', realm: 1,
     element: null,
     elements: ['water', 'fire'],
     cultivationMult: 1.8,
@@ -23,7 +23,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'metalWoodShearArt',
     name: 'Metal and Wood Shearing Art',
-    grade: 'spiritual',
+    grade: 'spiritual', realm: 1,
     element: null,
     elements: ['metal', 'wood'],
     cultivationMult: 1.8,
@@ -37,7 +37,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'threeTalentScripture',
     name: 'Three Talent Scripture',
-    grade: 'earth',
+    grade: 'earth', realm: 3,
     element: null,
     elements: ['earth', 'water', 'wood'],
     cultivationMult: 2.4,
@@ -52,7 +52,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'fiveElementsPrimordialSutra',
     name: 'Five Elements Primordial Sutra',
-    grade: 'heaven',
+    grade: 'earth', realm: 4,
     element: null,
     elements: ['metal', 'wood', 'water', 'fire', 'earth'],
     cultivationMult: 3.6,
@@ -72,7 +72,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'basicBreathing',
     name: 'Basic Qi Breathing Method',
-    grade: 'mortal',
+    grade: 'mortal', realm: 0,
     element: null,
     cultivationMult: 1,
     modifiers: [],
@@ -81,7 +81,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'azureWoodScripture',
     name: 'Azure Wood Scripture',
-    grade: 'mortal',
+    grade: 'mortal', realm: 0,
     element: 'wood',
     cultivationMult: 1.3,
     modifiers: [{ key: 'hpRegenFlat', value: 1 }],
@@ -90,7 +90,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'blazingSunArt',
     name: 'Blazing Sun Art',
-    grade: 'mortal',
+    grade: 'mortal', realm: 0,
     element: 'fire',
     cultivationMult: 1.3,
     modifiers: [{ key: 'attackPct', value: 6 }],
@@ -99,7 +99,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'ironMountainCanon',
     name: 'Iron Mountain Canon',
-    grade: 'mortal',
+    grade: 'mortal', realm: 0,
     element: 'earth',
     cultivationMult: 1.2,
     modifiers: [{ key: 'maxHpPct', value: 10 }, { key: 'physiqueFlat', value: 4 }],
@@ -108,7 +108,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'flowingRiverSutra',
     name: 'Flowing River Sutra',
-    grade: 'mortal',
+    grade: 'mortal', realm: 0,
     element: 'water',
     cultivationMult: 1.3,
     modifiers: [{ key: 'qiRegenFlat', value: 1 }, { key: 'evasionFlat', value: 10 }],
@@ -117,7 +117,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'goldenEdgeClassic',
     name: 'Golden Edge Classic',
-    grade: 'mortal',
+    grade: 'mortal', realm: 0,
     element: 'metal',
     cultivationMult: 1.3,
     modifiers: [{ key: 'critChancePct', value: 4 }],
@@ -126,7 +126,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'nineSunsScripture',
     name: 'Nine Suns Scripture',
-    grade: 'spiritual',
+    grade: 'spiritual', realm: 1,
     element: 'fire',
     cultivationMult: 1.6,
     modifiers: [{ key: 'attackPct', value: 10 }, { key: 'tribulationResistPct', value: 5 }],
@@ -135,7 +135,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'frozenHeartSutra',
     name: 'Frozen Heart Sutra',
-    grade: 'spiritual',
+    grade: 'spiritual', realm: 1,
     element: 'water',
     cultivationMult: 1.6,
     modifiers: [{ key: 'heartDemonResist', value: 10 }, { key: 'stabilityPct', value: 15 }],
@@ -144,7 +144,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'mountainSeaCanon',
     name: 'Mountain and Sea Canon',
-    grade: 'spiritual',
+    grade: 'spiritual', realm: 1,
     element: 'earth',
     cultivationMult: 1.5,
     modifiers: [{ key: 'maxHpPct', value: 15 }, { key: 'physiqueFlat', value: 20 }, { key: 'stabilityPct', value: 10 }],
@@ -157,7 +157,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'evergreenPineCanon',
     name: 'Evergreen Pine Canon',
-    grade: 'earth',
+    grade: 'earth', realm: 3,
     element: 'wood',
     cultivationMult: 1.75,
     modifiers: [{ key: 'hpRegenFlat', value: 5 }, { key: 'lifespanFlat', value: 20 }],
@@ -166,7 +166,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'furnaceHeartScripture',
     name: 'Furnace Heart Scripture',
-    grade: 'earth',
+    grade: 'earth', realm: 3,
     element: 'fire',
     cultivationMult: 1.75,
     modifiers: [{ key: 'attackPct', value: 10 }, { key: 'craftQualityFlat', value: 5 }],
@@ -175,7 +175,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'rootedMountainSutra',
     name: 'Rooted Mountain Sutra',
-    grade: 'earth',
+    grade: 'earth', realm: 3,
     element: 'earth',
     cultivationMult: 1.7,
     modifiers: [{ key: 'maxHpPct', value: 14 }, { key: 'physiqueFlat', value: 30 }],
@@ -184,7 +184,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'moonTideClassic',
     name: 'Moon-Tide Classic',
-    grade: 'earth',
+    grade: 'earth', realm: 3,
     element: 'water',
     cultivationMult: 1.75,
     modifiers: [{ key: 'qiRegenFlat', value: 2 }, { key: 'evasionFlat', value: 30 }, { key: 'stabilityPct', value: 10 }],
@@ -193,7 +193,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'thousandEdgeCanon',
     name: 'Thousand-Edge Canon',
-    grade: 'earth',
+    grade: 'earth', realm: 3,
     element: 'metal',
     cultivationMult: 1.75,
     modifiers: [{ key: 'critChancePct', value: 6 }, { key: 'attackPct', value: 6 }],
@@ -202,7 +202,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'kilnFireSutra',
     name: 'Kiln Fire Sutra',
-    grade: 'earth',
+    grade: 'earth', realm: 3,
     element: null,
     elements: ['fire', 'earth'],
     cultivationMult: 2.1,
@@ -213,7 +213,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'primordialChaosScripture',
     name: 'Primordial Chaos Scripture',
-    grade: 'heaven',
+    grade: 'earth', realm: 4,
     element: null,
     cultivationMult: 2,
     modifiers: [{ key: 'cultivationPct', value: 10 }, { key: 'luckFlat', value: 5 }],
@@ -222,7 +222,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'swordSovereignCanon',
     name: 'Sword Sovereign Canon',
-    grade: 'heaven',
+    grade: 'earth', realm: 4,
     element: 'metal',
     cultivationMult: 1.9,
     modifiers: [{ key: 'swordIntentGainPct', value: 30 }, { key: 'attackPct', value: 10 }],
@@ -231,7 +231,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'vermilionBirdSutra',
     name: 'Vermilion Bird Sutra',
-    grade: 'heaven',
+    grade: 'earth', realm: 4,
     element: 'fire',
     cultivationMult: 1.9,
     modifiers: [{ key: 'tribulationResistPct', value: 10 }, { key: 'maxHpPct', value: 10 }],
@@ -240,7 +240,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'blackTortoiseClassic',
     name: 'Black Tortoise Classic',
-    grade: 'heaven',
+    grade: 'earth', realm: 4,
     element: 'water',
     cultivationMult: 1.9,
     modifiers: [{ key: 'physiqueFlat', value: 40 }, { key: 'stabilityPct', value: 20 }],
@@ -249,7 +249,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'azureDragonArt',
     name: 'Azure Dragon Art',
-    grade: 'heaven',
+    grade: 'earth', realm: 4,
     element: 'wood',
     cultivationMult: 1.9,
     modifiers: [{ key: 'hpRegenFlat', value: 8 }, { key: 'cultivationPct', value: 8 }],
@@ -258,7 +258,7 @@ const list: CultivationManualDef[] = [
   {
     id: 'qilinEarthMandate',
     name: 'Qilin Earth Mandate',
-    grade: 'heaven',
+    grade: 'earth', realm: 4,
     element: 'earth',
     cultivationMult: 1.9,
     modifiers: [{ key: 'maxHpPct', value: 15 }, { key: 'heartDemonResist', value: 15 }],

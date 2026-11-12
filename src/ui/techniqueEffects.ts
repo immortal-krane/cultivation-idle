@@ -22,13 +22,20 @@ export function techniqueEffects(t: TechniqueDef, eff = 1): string[] {
   }
   if (t.cannotMiss) out.push('Cannot miss.');
   if (t.bossMult) out.push(`${percent(t.bossMult)} damage to bosses.`);
-  if (t.resourceCost === 'all') out.push(`Spends all your ${path.resourceName}.`);
+  // For poison the resource is the venom on the foe: a cost there is a wait, not a spend.
+  if (path.resource === 'venom' && t.resourceCost) out.push(`Waits for ${t.resourceCost === 'all' ? Math.ceil(path.resourceMax / 2) : t.resourceCost} venom on the foe.`);
+  else if (t.resourceCost === 'all') out.push(`Spends all your ${path.resourceName}, and needs at least ${Math.ceil(path.resourceMax / 2)}.`);
   else if (t.resourceCost) out.push(`Spends ${t.resourceCost} ${path.resourceName}.`);
   if (t.damagePerResource) out.push(`+${percent(t.damagePerResource * eff)} of your attack for each ${path.resourceName} spent.`);
   if (t.resourceGain) out.push(`Gives ${t.resourceGain} ${path.resourceName}.`);
   if (t.chainDamagePerLink) out.push(`Spends your element chain: +${percent(t.chainDamagePerLink * eff)} of your attack for each link.`);
   if (t.venomStacks) out.push(`Adds ${Math.round(t.venomStacks * eff)} venom to the foe.`);
-  if (t.detonatePerStack) out.push(`Spends all the venom on the foe: +${percent(t.detonatePerStack * eff)} of your attack for each stack.`);
+  if (t.detonatePerStack)
+    out.push(
+      t.detonateKeeps
+        ? `Bursts the venom on the foe: +${percent(t.detonatePerStack * eff)} of your attack for each stack, and ${percent(t.detonateKeeps)} of it stays.`
+        : `Spends all the venom on the foe: +${percent(t.detonatePerStack * eff)} of your attack for each stack.`,
+    );
   if (t.dot) out.push(`Burns for ${percent(t.dot.mult * eff)} of your attack a second, for ${seconds(t.dot.sec)}.`);
   if (t.stunSec) out.push(`Stuns the foe for ${seconds(t.stunSec)}.`);
   if (t.suppress) out.push(`The foe hits ${Math.round(t.suppress.pct * eff)}% softer for ${seconds(t.suppress.sec)}.`);

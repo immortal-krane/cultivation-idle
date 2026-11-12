@@ -9,7 +9,7 @@ import type { PathId } from './types';
 // standing between a broken curve and shipping is a test that checks the shape of the whole set.
 
 const ALL = Object.keys(PATHS) as PathId[];
-const ladder = ladderTechniques();
+const ladder = ladderTechniques(PATHS);
 
 describe('the technique ladder', () => {
   it('gives every path exactly two techniques at every rank', () => {
@@ -39,14 +39,17 @@ describe('the technique ladder', () => {
     for (const t of ladder) expect(TECHNIQUES[t.id], `${t.id} is missing from TECHNIQUES`).toBeTruthy();
   });
 
-  it('climbs: a rank is never weaker than the one below it', () => {
+  it('climbs: a rank is never weaker than the one below it, past Dao Ancestor too', () => {
+    // Per second: a strike's damage follows its cooldown (2026-11-11), so a six-second strike hits
+    // softer than the twelve-second one below it and is no weaker for it.
+    const perSec = (t: (typeof ladder)[number]) => (t.damageMult! * (t.hits ?? 1)) / t.cooldownSec;
     for (const path of ALL) {
       const strikes = ladder
         .filter((t) => t.path === path && t.damageMult && t.id.endsWith('_s'))
         .sort((a, b) => (a.realm ?? 0) - (b.realm ?? 0));
       for (let i = 1; i < strikes.length; i++) {
-        const prev = strikes[i - 1].damageMult! * (strikes[i - 1].hits ?? 1);
-        const here = strikes[i].damageMult! * (strikes[i].hits ?? 1);
+        const prev = perSec(strikes[i - 1]) * 0.999;
+        const here = perSec(strikes[i]);
         expect(here, `${path} strike at realm ${strikes[i].realm} is weaker than the rank below`).toBeGreaterThanOrEqual(prev);
       }
     }
@@ -58,7 +61,8 @@ describe('the technique ladder', () => {
     // two would compound and the endgame would be decided by which technique you pressed.
     for (const t of ladder) {
       if (!t.damageMult) continue;
-      expect(t.damageMult * (t.hits ?? 1), `${t.id} hits for ${t.damageMult}x`).toBeLessThan(10);
+      // About 6 at Dao Ancestor and 12 at the last realm, more for a strike with a long cooldown.
+      expect(t.damageMult * (t.hits ?? 1), `${t.id} hits for ${t.damageMult}x`).toBeLessThan(20);
     }
   });
 
@@ -95,5 +99,25 @@ describe('the technique ladder', () => {
 
   it('is taught by the path rather than sold, because there are not 396 scrolls', () => {
     for (const t of ladder) expect(t.innate, `${t.id} is not innate and nothing sells it`).toBe(true);
+  });
+
+  it('past Dao Ancestor, every realm’s strike beats the Dao Ancestor’s (2026-11-11)', () => {
+    const perSec = (t: (typeof ladder)[number]) => (t.damageMult! * (t.hits ?? 1)) / t.cooldownSec;
+    for (const path of ALL) {
+      const ancestor = ladder.find((t) => t.id === `lad_${path}_17_s`)!;
+      for (let realm = 18; realm < REALMS.length; realm++) {
+        const here = ladder.find((t) => t.id === `lad_${path}_${realm}_s`)!;
+        expect(perSec(here), here.id).toBeGreaterThan(perSec(ancestor));
+      }
+    }
+  });
+
+  it('most of a path’s signatures spend what the path builds, and a Detonation detonates', () => {
+    const spends = (t: (typeof ladder)[number]) => !!(t.resourceCost || t.venomStacks || t.detonatePerStack || t.chainDamagePerLink || t.flagCost);
+    for (const path of ALL) {
+      const sigs = ladder.filter((t) => t.path === path && t.id.endsWith('_g'));
+      expect(sigs.filter(spends).length / sigs.length, path).toBeGreaterThanOrEqual(0.5);
+    }
+    for (const t of ladder.filter((x) => /Detonation/.test(x.name))) expect(t.detonatePerStack, t.name).toBeGreaterThan(0);
   });
 });

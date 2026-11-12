@@ -270,6 +270,8 @@ export interface CultivationManualDef {
   id: string;
   name: string;
   grade: TechniqueGrade;
+  /** The realm the method belongs to; its grade is that realm's band. */
+  realm: number;
   element: BaseElement | null;
   cultivationMult: number;
   modifiers: Modifier[];
@@ -303,8 +305,25 @@ export type PathId =
 /** The seven martial paths, in the order they are offered at creation. */
 export const MARTIAL_PATHS = ['jian', 'dao', 'qiang', 'gun', 'bian', 'shan', 'quan'] as const;
 export type MartialPathId = (typeof MARTIAL_PATHS)[number];
-/** The owner's grade ladder, lowest to highest (data/grades.ts). */
-export type TechniqueGrade = 'mortal' | 'spiritual' | 'earth' | 'heaven' | 'king' | 'emperor' | 'saint' | 'immortal' | 'divine' | 'primordial' | 'chaos' | 'transcendent';
+/** The owner's grade ladder, lowest to highest: fifteen bands that follow the realms (data/grades.ts). */
+export type TechniqueGrade =
+  | 'mortal'
+  | 'spiritual'
+  | 'earth'
+  | 'heaven'
+  | 'immortal'
+  | 'divine'
+  | 'ancestral'
+  | 'transcendent'
+  | 'primordial'
+  | 'chaos'
+  | 'origin'
+  | 'genesis'
+  | 'boundless'
+  | 'unbound'
+  | 'eternal';
+/** A supreme inheritance's class, which sets how far it can grow (data/supremeArts.ts). */
+export type SupremeGrade = 'saint' | 'immortal' | 'divine' | 'primordial' | 'chaos' | 'transcendent';
 
 export interface PathDef {
   id: PathId;
@@ -363,6 +382,11 @@ export interface TechniqueDef {
    * effectively been.
    */
   realm?: number;
+  /**
+   * Where a sect's Scripture Pavilion shelves it, for the original arts written before the realms:
+   * their grade from then, so the shelves did not move when grades became bands (2026-11-11).
+   */
+  shelf?: 'mortal' | 'spiritual' | 'earth' | 'heaven';
   pathLevel: number;
   cooldownSec: number;
   qiCost: number;
@@ -393,6 +417,8 @@ export interface TechniqueDef {
   venomStacks?: number;
   /** Consumes all venom: +detonatePerStack per stack. */
   detonatePerStack?: number;
+  /** The share of the venom a detonation leaves on the foe, still ticking (0 unless set). */
+  detonateKeeps?: number;
   suppress?: { pct: number; sec: number };
   shred?: { pct: number; sec: number };
   /** Damage over time: attack × mult per second for sec. */

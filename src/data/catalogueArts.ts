@@ -1,6 +1,6 @@
-import { realmForGrade } from './grades';
+import { gradeForRealm, type OldGrade } from './grades';
 import { REALMS } from './realms';
-import type { BaseElement, CultivationManualDef, ItemDef, MonsterDef, PathId, TechniqueDef, TechniqueGrade } from './types';
+import type { BaseElement, CultivationManualDef, ItemDef, MonsterDef, PathId, TechniqueDef } from './types';
 
 /**
  * The owner's technique catalogue (docs/TECHNIQUES.md, 2026-10-16), made into the game: hand-written
@@ -19,7 +19,11 @@ type Kind = 'strike' | 'multi' | 'pierce' | 'burst' | 'control' | 'drain' | 'sta
 
 interface Row {
   name: string;
-  grade: TechniqueGrade;
+  /**
+   * The grade the catalogue gave it on the old twelve-step ladder. History only: an art's grade is
+   * now its realm's band (data/grades.ts, 2026-11-11).
+   */
+  grade: OldGrade;
   kind: Kind;
   hits?: number;
   element?: BaseElement;
@@ -29,7 +33,7 @@ interface Row {
   realm?: number;
 }
 
-const P = (name: string, grade: TechniqueGrade, kind: Kind, text: string, extra: Partial<Row> = {}): Row => ({ name, grade, kind, text, ...extra });
+const P = (name: string, grade: OldGrade, kind: Kind, text: string, extra: Partial<Row> = {}): Row => ({ name, grade, kind, text, ...extra });
 /**
  * The realm an art opens at, written beside it (2026-11-11). It was worked out from its grade and
  * its place in the list, so adding or regrading one moved the others.
@@ -213,7 +217,7 @@ function build(path: PathId, row: Row, realm: number): TechniqueDef {
     id: `cat_${path}_${slug(row.name)}`,
     path,
     name: row.name,
-    grade: row.grade,
+    grade: gradeForRealm(realm),
     realm,
     pathLevel: levelFor(realm),
     qiCost: Math.round(maxQi * 0.12),
@@ -324,18 +328,18 @@ export function catalogueTechniques(): TechniqueDef[] {
  * is a choice of what to grow beside the qi, not a way past the realm.
  */
 export const CATALOGUE_MANUALS: CultivationManualDef[] = [
-  { id: 'returningBreathScripture', name: 'Returning Breath Scripture', grade: 'mortal', element: null, cultivationMult: 1.4, modifiers: [{ key: 'stabilityPct', value: 8 }], description: 'Steady breathing gathers qi and builds a reliable foundation.' },
-  { id: 'dewGatheringLotusMethod', name: 'Dew-Gathering Lotus Method', grade: 'spiritual', element: 'water', cultivationMult: 1.55, modifiers: [{ key: 'acupointChancePct', value: 10 }, { key: 'hpRegenFlat', value: 2 }], description: 'Collects gentle dawn qi to nourish damaged meridians.' },
-  { id: 'jadeRiverCirculation', name: 'Jade River Circulation', grade: 'spiritual', element: null, cultivationMult: 1.7, modifiers: [{ key: 'turbulenceDecayPct', value: 15 }, { key: 'purityCapFlat', value: 3 }], description: 'Keeps qi flowing smoothly, reducing waste during cultivation.' },
-  { id: 'mountainRootFoundationSutra', name: 'Mountain Root Foundation Sutra', grade: 'earth', element: 'earth', cultivationMult: 1.85, modifiers: [{ key: 'stabilityPct', value: 20 }, { key: 'maxHpPct', value: 8 }], description: 'Compresses the foundation for exceptional stability and endurance.' },
-  { id: 'fourSeasonsRenewalScripture', name: 'Four Seasons Renewal Scripture', grade: 'earth', element: 'wood', cultivationMult: 1.85, modifiers: [{ key: 'farmingSpeedPct', value: 15 }, { key: 'lifespanFlat', value: 15 }], description: 'Cycles through growth, flourishing, harvest, and recovery.' },
-  { id: 'fiveElementsReturningCycle', name: 'Five Elements Returning Cycle', grade: 'heaven', element: null, cultivationMult: 2.2, modifiers: [{ key: 'insightPct', value: 10 }, { key: 'attackPct', value: 6 }], description: 'Refines five elemental qi types through a balanced generating cycle, so no root is left out of it.' },
-  { id: 'nineFurnaceDantianArt', name: 'Nine Furnace Dantian Art', grade: 'king', element: 'fire', cultivationMult: 2.25, modifiers: [{ key: 'craftQualityFlat', value: 3 }, { key: 'maxHpPct', value: 6 }], description: 'Creates auxiliary qi furnaces that refine energy in stages.' },
-  { id: 'sunMoonConfluenceScripture', name: 'Sun–Moon Confluence Scripture', grade: 'emperor', element: null, elements: ['fire', 'water'], cultivationMult: 3.0, modifiers: [{ key: 'attackPct', value: 10 }, { key: 'stabilityPct', value: 15 }], description: 'Alternates solar and lunar cultivation to balance opposing forces. It asks for fire and water both.' },
-  { id: 'silentHeavenCommunion', name: 'Silent Heaven Communion', grade: 'saint', element: null, cultivationMult: 2.55, modifiers: [{ key: 'insightPct', value: 25 }], description: 'Deep meditation strengthens comprehension of a chosen Dao.' },
-  { id: 'tenThousandStreamsReturningScripture', name: 'Ten Thousand Streams Returning Scripture', grade: 'immortal', element: null, cultivationMult: 2.7, modifiers: [{ key: 'purityCapFlat', value: 6 }, { key: 'maxHpPct', value: 10 }], description: 'Purifies different compatible energies into a unified reserve.' },
-  { id: 'primordialBreathOfOrigin', name: 'Primordial Breath of Origin', grade: 'primordial', element: null, cultivationMult: 2.9, modifiers: [{ key: 'stabilityPct', value: 20 }, { key: 'insightPct', value: 12 }], description: 'Refines qi toward an undifferentiated state before elemental division.' },
-  { id: 'boundlessChaosCrucible', name: 'Boundless Chaos Crucible', grade: 'chaos', element: null, cultivationMult: 3.1, modifiers: [{ key: 'turbulenceDecayPct', value: 30 }, { key: 'attackPct', value: 10 }], description: 'Slowly converts chaotic energy into usable cultivation power.' },
+  { id: 'returningBreathScripture', name: 'Returning Breath Scripture', grade: 'mortal', realm: 0, element: null, cultivationMult: 1.4, modifiers: [{ key: 'stabilityPct', value: 8 }], description: 'Steady breathing gathers qi and builds a reliable foundation.' },
+  { id: 'dewGatheringLotusMethod', name: 'Dew-Gathering Lotus Method', grade: 'spiritual', realm: 1, element: 'water', cultivationMult: 1.55, modifiers: [{ key: 'acupointChancePct', value: 10 }, { key: 'hpRegenFlat', value: 2 }], description: 'Collects gentle dawn qi to nourish damaged meridians.' },
+  { id: 'jadeRiverCirculation', name: 'Jade River Circulation', grade: 'spiritual', realm: 1, element: null, cultivationMult: 1.7, modifiers: [{ key: 'turbulenceDecayPct', value: 15 }, { key: 'purityCapFlat', value: 3 }], description: 'Keeps qi flowing smoothly, reducing waste during cultivation.' },
+  { id: 'mountainRootFoundationSutra', name: 'Mountain Root Foundation Sutra', grade: 'earth', realm: 3, element: 'earth', cultivationMult: 1.85, modifiers: [{ key: 'stabilityPct', value: 20 }, { key: 'maxHpPct', value: 8 }], description: 'Compresses the foundation for exceptional stability and endurance.' },
+  { id: 'fourSeasonsRenewalScripture', name: 'Four Seasons Renewal Scripture', grade: 'earth', realm: 3, element: 'wood', cultivationMult: 1.85, modifiers: [{ key: 'farmingSpeedPct', value: 15 }, { key: 'lifespanFlat', value: 15 }], description: 'Cycles through growth, flourishing, harvest, and recovery.' },
+  { id: 'fiveElementsReturningCycle', name: 'Five Elements Returning Cycle', grade: 'earth', realm: 4, element: null, cultivationMult: 2.2, modifiers: [{ key: 'insightPct', value: 10 }, { key: 'attackPct', value: 6 }], description: 'Refines five elemental qi types through a balanced generating cycle, so no root is left out of it.' },
+  { id: 'nineFurnaceDantianArt', name: 'Nine Furnace Dantian Art', grade: 'heaven', realm: 6, element: 'fire', cultivationMult: 2.25, modifiers: [{ key: 'craftQualityFlat', value: 3 }, { key: 'maxHpPct', value: 6 }], description: 'Creates auxiliary qi furnaces that refine energy in stages.' },
+  { id: 'sunMoonConfluenceScripture', name: 'Sun–Moon Confluence Scripture', grade: 'heaven', realm: 8, element: null, elements: ['fire', 'water'], cultivationMult: 3.0, modifiers: [{ key: 'attackPct', value: 10 }, { key: 'stabilityPct', value: 15 }], description: 'Alternates solar and lunar cultivation to balance opposing forces. It asks for fire and water both.' },
+  { id: 'silentHeavenCommunion', name: 'Silent Heaven Communion', grade: 'immortal', realm: 9, element: null, cultivationMult: 2.55, modifiers: [{ key: 'insightPct', value: 25 }], description: 'Deep meditation strengthens comprehension of a chosen Dao.' },
+  { id: 'tenThousandStreamsReturningScripture', name: 'Ten Thousand Streams Returning Scripture', grade: 'immortal', realm: 11, element: null, cultivationMult: 2.7, modifiers: [{ key: 'purityCapFlat', value: 6 }, { key: 'maxHpPct', value: 10 }], description: 'Purifies different compatible energies into a unified reserve.' },
+  { id: 'primordialBreathOfOrigin', name: 'Primordial Breath of Origin', grade: 'divine', realm: 15, element: null, cultivationMult: 2.9, modifiers: [{ key: 'stabilityPct', value: 20 }, { key: 'insightPct', value: 12 }], description: 'Refines qi toward an undifferentiated state before elemental division.' },
+  { id: 'boundlessChaosCrucible', name: 'Boundless Chaos Crucible', grade: 'ancestral', realm: 17, element: null, cultivationMult: 3.1, modifiers: [{ key: 'turbulenceDecayPct', value: 30 }, { key: 'attackPct', value: 10 }], description: 'Slowly converts chaotic energy into usable cultivation power.' },
 ];
 
 // ── Scrolls, and where they fall ─────────────────────────────────────
@@ -362,7 +366,7 @@ export function catalogueScrolls(): ItemDef[] {
     name: `Scroll: ${m.name}`,
     category: 'manual',
     icon: '📗',
-    sellPrice: scrollPrice(realmForGrade(m.grade)),
+    sellPrice: scrollPrice(m.realm),
     description: `A ${m.grade[0].toUpperCase()}${m.grade.slice(1)}-grade cultivation method.`,
     teaches: { kind: 'manual', id: m.id },
   }));
@@ -391,5 +395,5 @@ export function addCatalogueDrops(monsters: Record<string, MonsterDef>): void {
     list[i % list.length].loot.push({ itemId, min: 1, max: 1, chance: 0.06 });
   };
   for (const t of catalogueTechniques()) drop(`scroll_${t.id}`, t.realm ?? 0);
-  for (const m of CATALOGUE_MANUALS) drop(`scroll_${m.id}`, realmForGrade(m.grade));
+  for (const m of CATALOGUE_MANUALS) drop(`scroll_${m.id}`, m.realm);
 }

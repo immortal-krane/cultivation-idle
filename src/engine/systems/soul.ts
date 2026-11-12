@@ -2,7 +2,7 @@ import { spendStones } from '../state';
 import { abilityValue } from './daoAbilities';
 import { BODY_METHOD_BY } from '../../data/bodyMethods';
 import { TECHNIQUES } from '../../data/combat';
-import { gradeIndex } from '../../data/grades';
+import { oldGradeStep } from '../../data/grades';
 import { realmTitle } from '../../data/realms';
 import {
   SOUL_FOCUS,
@@ -210,10 +210,14 @@ export function setBodyMethod(g: GameContext, id: string | null): void {
   g.invalidate();
 }
 
-/** How strong a method of this art is: its grade's potential, Mortal ×0.7 to Primordial ×1.4. */
+/**
+ * How strong a method of this art is: ×0.7 for a Body Tempering art up to ×1.33 for an Immortal
+ * Emperor one, by the old twelve-step grade of its realm, so the numbers did not move when the grades
+ * became bands (2026-11-11).
+ */
 function methodPower(techniqueId: string): number {
   const t = TECHNIQUES[techniqueId];
-  return t ? 0.7 + 0.07 * gradeIndex(t.grade) : 1;
+  return t ? 0.7 + 0.07 * oldGradeStep(t.realm ?? 0) : 1;
 }
 
 /** What the soul gives: its rank, and its method's focus at that rank. */

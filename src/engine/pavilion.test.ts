@@ -1,4 +1,3 @@
-import { gradeIndex } from '../data/grades';
 import { describe, expect, it } from 'vitest';
 import { MANUAL_LIST } from '../data/manuals';
 import { PAVILION_FLOORS, pavilionRankRequired, pavilionStock, pavilionUpgradeCost } from '../data/pavilion';
@@ -35,10 +34,10 @@ describe('the Scripture Pavilion', () => {
     }
   });
 
-  it('shelves every manual up to Heaven grade somewhere reachable', () => {
-    // Above Heaven a method is found, not lent (data/catalogueArts.ts): no sect's library holds it.
+  it('shelves every manual up to Spirit Severing somewhere reachable', () => {
+    // Above that a method is found, not lent (data/pavilion.ts): no sect's library holds it.
     const shelved = new Set(pavilionStock().filter((e) => e.kind === 'manual').map((e) => e.id));
-    for (const m of MANUAL_LIST.filter((x) => gradeIndex(x.grade) <= gradeIndex('heaven'))) expect(shelved.has(m.id), `${m.name} is on no floor`).toBe(true);
+    for (const m of MANUAL_LIST.filter((x) => x.realm <= 5)) expect(shelved.has(m.id), `${m.name} is on no floor`).toBe(true);
   });
 
   it('puts something new on every floor, so climbing is worth it', () => {

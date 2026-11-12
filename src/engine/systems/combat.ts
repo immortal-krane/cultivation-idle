@@ -584,7 +584,7 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
   let stacks = 0;
   if (t.detonatePerStack) {
     stacks = c.effects.venom;
-    c.effects.venom = 0;
+    c.effects.venom = Math.floor(stacks * (t.detonateKeeps ?? 0));
   }
 
   const bossMult = m.boss && t.bossMult ? t.bossMult : 1;

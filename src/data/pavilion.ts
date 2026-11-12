@@ -1,6 +1,6 @@
 import { TECHNIQUE_LIST } from './combat';
+import { oldGradeForRealm } from './grades';
 import { MANUAL_LIST } from './manuals';
-import type { TechniqueGrade } from './types';
 
 /**
  * The Scripture Pavilion: nine floors, and the higher you are allowed to climb the rarer what is
@@ -18,7 +18,14 @@ import type { TechniqueGrade } from './types';
 
 export const PAVILION_FLOORS = 9;
 
-/** The lowest floor a scripture of each grade is shelved on. */
+/**
+ * The highest realm whose scriptures a sect lends: Spirit Severing, where the old Heaven grade ended.
+ * The shelves follow realm rather than grade since the grades became bands (2026-11-11), so the same
+ * scriptures stay on the same floors; above this, arts are found, not lent.
+ */
+const LENT_UP_TO_REALM = 5;
+
+/** The lowest floor a scripture is shelved on, by the old grade of its realm. */
 const GRADE_FLOOR: Record<string, number> = {
   mortal: 1,
   spiritual: 3,
@@ -93,18 +100,18 @@ export function pavilionStock(): ScriptureEntry[] {
   // the rest: the techniques somebody had to be taught.
   shelve(
     'technique',
-    // A sect's library holds up to Heaven grade; what is above that is found, not lent.
-    TECHNIQUE_LIST.filter((t) => !t.innate && t.grade in GRADE_FLOOR).map((t) => ({
+    // A sect lends what belongs to Spirit Severing and below; what is above that is found, not lent.
+    TECHNIQUE_LIST.filter((t) => !t.innate && (t.realm ?? 0) <= LENT_UP_TO_REALM).map((t) => ({
       id: t.id,
       name: t.name,
-      grade: t.grade as TechniqueGrade,
+      grade: t.shelf ?? oldGradeForRealm(t.realm ?? 0),
       description: t.description,
     })),
   );
 
   shelve(
     'manual',
-    MANUAL_LIST.filter((m) => m.grade in GRADE_FLOOR).map((m) => ({ id: m.id, name: m.name, grade: m.grade, description: m.description })),
+    MANUAL_LIST.filter((m) => m.realm <= LENT_UP_TO_REALM).map((m) => ({ id: m.id, name: m.name, grade: oldGradeForRealm(m.realm), description: m.description })),
   );
 
   return out.sort((a, b) => a.floor - b.floor || a.cost - b.cost || a.name.localeCompare(b.name));

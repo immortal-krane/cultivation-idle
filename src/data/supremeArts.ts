@@ -1,4 +1,4 @@
-import type { Modifier, ModifierKey, TechniqueGrade } from './types';
+import type { Modifier, ModifierKey, SupremeGrade } from './types';
 
 /**
  * Supreme Inheritance Arts and the Nine Sages (the owner's, docs/TECHNIQUES.md, 2026-10-16).
@@ -30,7 +30,8 @@ export type SupremeShape =
 export interface SupremeArtDef {
   id: string;
   name: string;
-  grade: TechniqueGrade;
+  /** Its class, which sets how far it can grow: Saint up to Transcendent (not the bands of ordinary arts). */
+  grade: SupremeGrade;
   /** One of the Nine Sages. */
   sage?: boolean;
   /** A sect's founding inheritance: only its own, at Supreme Elder, may seek it (systems/supreme.ts). */
@@ -50,7 +51,7 @@ export interface SupremeArtDef {
 }
 
 /** How far an art of each grade can go: its number of stages, and how strong its last one is. */
-export const GRADE_POTENTIAL: Partial<Record<TechniqueGrade, { stages: number; power: number }>> = {
+export const GRADE_POTENTIAL: Record<SupremeGrade, { stages: number; power: number }> = {
   saint: { stages: 5, power: 0.7 },
   immortal: { stages: 6, power: 0.8 },
   divine: { stages: 7, power: 0.9 },

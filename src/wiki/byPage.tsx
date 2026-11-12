@@ -53,7 +53,7 @@ import { MISSION_REROLL_COST, MISSION_SLOTS, SECT_INHERITANCE_CONTRIBUTION, SECT
 import { PROFESSION_PAST_99_REALM, professionCap, SKILL_ORDER, SKILLS } from '../data/skills';
 import { STAKES, STELE_TIERS } from '../data/stele';
 import { TITLES, titleTier } from '../data/titles';
-import { GRADE_INFO, GRADE_ORDER } from '../data/grades';
+import { GRADE_INFO, GRADE_ORDER, gradeInfo } from '../data/grades';
 import { CATALOGUE_MANUALS, catalogueTechniques } from '../data/catalogueArts';
 import { SUPREME_ARTS } from '../data/supremeArts';
 import { SECT_GEAR_BANDS } from '../data/sectGear';
@@ -867,7 +867,7 @@ export function CombatGuide() {
               {SUPREME_ARTS.map((a) => (
                 <tr key={a.id}>
                   <th scope="row">{a.name}</th>
-                  <td>{a.sage ? 'Sage' : GRADE_INFO[a.grade].name}</td>
+                  <td>{a.sage ? 'Sage' : gradeInfo(a.grade).name}</td>
                   <td>{realmTitle(a.realm)}</td>
                   <td>{a.text}</td>
                 </tr>

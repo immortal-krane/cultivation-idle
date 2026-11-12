@@ -101,6 +101,13 @@ export const GRADE_LOOKS: Record<string, string> = {
   primordial: 'a deep, swirling aura of the first light and dark',
   chaos: 'an aura of churning, colourless chaos at the edges of form',
   transcendent: 'no aura at all, only stillness that bends the light around it',
+  // The bands past Dao Ancestor (data/grades.ts, 2026-11-11).
+  ancestral: 'an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects',
+  origin: 'a single thread of pale light running back to a point before the world began',
+  genesis: 'an aura in the act of becoming, half-formed mountains and rivers drawing themselves',
+  boundless: 'an aura with no edge, fading into the page as if the painting continues past its frame',
+  unbound: 'broken chains of light falling away, the space around it slightly out of register',
+  eternal: 'a quiet unchanging glow, the same at dawn and dusk, with no shadow at all',
 };
 
 /** The player, for their 3D model: the same person as art/portraits/player-*.png. */
