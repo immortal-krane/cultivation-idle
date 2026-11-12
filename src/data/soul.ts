@@ -215,6 +215,19 @@ export const SOUL_METHODS: SoulMethodDef[] = [
   { techniqueId: 'cat_soul_ninefoldSoulLotus', focus: 'war', pace: 1.35 },
   { techniqueId: 'cat_soul_undyingEmberSoulScripture', focus: 'craft', pace: 1.4 },
   { techniqueId: 'cat_soul_primordialTrueSelfCanon', focus: 'dao', pace: 1.5 },
+  // The later chapters (release 5, 2026-11-12): the pace stays at the best there was, so a later
+  // method is a choice of focus, not a faster soul.
+  { techniqueId: 'cat_soul_goldenLampSoulSutra', focus: 'sight', pace: 1.5 },
+  { techniqueId: 'cat_soul_venerableMindPalaceCanon', focus: 'dao', pace: 1.5 },
+  { techniqueId: 'cat_soul_ancestralSoulBell', focus: 'war', pace: 1.5 },
+  { techniqueId: 'cat_soul_fateReadingSoulArt', focus: 'sight', pace: 1.5 },
+  { techniqueId: 'cat_soul_primordialSpiritSea', focus: 'dao', pace: 1.5 },
+  { techniqueId: 'cat_soul_chaosMindForge', focus: 'craft', pace: 1.5 },
+  { techniqueId: 'cat_soul_originSoulMirror', focus: 'dao', pace: 1.5 },
+  { techniqueId: 'cat_soul_genesisThoughtSeeds', focus: 'craft', pace: 1.5 },
+  { techniqueId: 'cat_soul_boundlessSoulSky', focus: 'sight', pace: 1.5 },
+  { techniqueId: 'cat_soul_namelessSelfCanon', focus: 'war', pace: 1.5 },
+  { techniqueId: 'cat_soul_eternalSoulLamp', focus: 'dao', pace: 1.5 },
 ];
 
 export const SOUL_METHOD_BY: Record<string, SoulMethodDef> = Object.fromEntries(SOUL_METHODS.map((m) => [m.techniqueId, m]));

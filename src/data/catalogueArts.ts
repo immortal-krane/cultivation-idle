@@ -1,4 +1,5 @@
-import { gradeForRealm, type OldGrade } from './grades';
+import { gradeForRealm, oldGradeForRealm, type OldGrade } from './grades';
+import { LADDER_TOP, lateGrowth } from './techniqueLadder';
 import { REALMS } from './realms';
 import type { BaseElement, CultivationManualDef, ItemDef, MonsterDef, PathId, TechniqueDef } from './types';
 
@@ -39,6 +40,11 @@ const P = (name: string, grade: OldGrade, kind: Kind, text: string, extra: Parti
  * its place in the list, so adding or regrading one moved the others.
  */
 const at = (realm: number, row: Row): Row => ({ ...row, realm });
+/**
+ * An art written after grades became bands (2026-11-12): its old grade is only its realm's, kept so
+ * a row reads like the others.
+ */
+const late = (realm: number, name: string, kind: Kind, text: string, extra: Partial<Row> = {}): Row => at(realm, P(name, oldGradeForRealm(realm), kind, text, extra));
 
 const ARTS: Record<PathId, Row[]> = {
   soul: [
@@ -52,6 +58,18 @@ const ARTS: Record<PathId, Row[]> = {
     at(9, P('Ninefold Soul Lotus', 'saint', 'mend', 'Builds layered soul defenses that can recover independently.')),
     at(11, P('Undying Ember Soul Scripture', 'immortal', 'drain', 'Preserves a surviving spark of consciousness after severe soul damage.')),
     at(15, P('Primordial True-Self Canon', 'primordial', 'burst', 'Anchors personal identity against possession, illusions, and corruption.')),
+    // The overhaul's named arts for the realms that had none (release 5, 2026-11-12).
+    late(12, 'Golden Lamp Soul Sutra', 'pierce', 'Lights a lamp in the sea of consciousness whose beam finds any hidden thought.'),
+    late(16, 'Venerable Mind Palace Canon', 'guard', 'Builds a palace of will around the soul, every gate barred from within.'),
+    late(19, 'Ancestral Soul Bell', 'control', 'Strikes a bell only souls can hear, and leaves them ringing.'),
+    late(22, 'Fate-Reading Soul Art', 'suppress', 'Reads where an opponent’s intent will go and stands there first.'),
+    late(25, 'Primordial Spirit Sea', 'burst', 'Lets the whole sea of consciousness rise as one wave.'),
+    late(27, 'Chaos Mind Forge', 'pierce', 'Hammers scattered thoughts into a single blade of will.'),
+    late(30, 'Origin Soul Mirror', 'mend', 'Shows the soul its own first shape, and the soul remembers it.'),
+    late(32, 'Genesis Thought Seeds', 'multi', 'Plants small thoughts in a foe’s mind that bloom all at once.', { hits: 4 }),
+    late(34, 'Boundless Soul Sky', 'guard', 'Spreads the soul so wide that a blow finds nothing to strike.'),
+    late(37, 'Nameless Self Canon', 'suppress', 'Forgets its own name so that no curse or claim can hold it.'),
+    late(40, 'Eternal Soul Lamp', 'burst', 'Burns the lamp that was lit at the first breath, all at once.'),
   ],
   quan: [
     at(0, P('Iron Reed Conditioning', 'mortal', 'guard', 'Develops a body that bends under impact without breaking.')),
@@ -64,6 +82,18 @@ const ARTS: Record<PathId, Row[]> = {
     at(9, P('Diamond Lotus Saint Body', 'saint', 'guard', 'Combines hardened defenses with flexible internal qi circulation.')),
     at(11, P('Ash-Rebirth Body Canon', 'immortal', 'mend', 'Rebuilds damaged flesh by consuming stored vitality.')),
     at(15, P('World-Bearing Primordial Frame', 'primordial', 'stance', 'Develops a body capable of bearing extraordinary spiritual pressure.')),
+    // The overhaul's named arts for the realms that had none (release 5, 2026-11-12).
+    late(12, 'Golden Body of a Hundred Forgings', 'guard', 'Hammers the body a hundred times until it rings like struck gold.'),
+    late(16, 'Venerable Dragon-Elephant Frame', 'stance', 'Gives the body the strength of a dragon and the weight of an elephant.'),
+    late(19, 'Ancestral Blood Furnace', 'drain', 'Lights a furnace in the blood that feeds on every blow it lands.'),
+    late(22, 'Fate-Defying Bone Canon', 'guard', 'Rebuilds the bones so that what was written for them no longer holds.'),
+    late(25, 'Primordial Giant’s Body', 'burst', 'Wakes the giant every body remembers from before the world was small.'),
+    late(27, 'Chaos-Tempered Flesh', 'mend', 'Tempers flesh in chaos qi until a wound forgets it was made.'),
+    late(30, 'Origin Marrow Rebirth', 'mend', 'Returns the marrow to its first purity and lets the body grow again from it.'),
+    late(32, 'Genesis Star Body', 'stance', 'Gathers starlight into the meridians until the body burns with it.'),
+    late(34, 'Boundless Vajra Body', 'guard', 'A body without an edge to break and without a limit to its weight.'),
+    late(37, 'Abyss-Forged Sinews', 'multi', 'Sinews drawn from the deep, quick as a snapping cable.', { hits: 3 }),
+    late(40, 'Eternal Undying Frame', 'drain', 'A frame that takes back from the world whatever the world takes from it.'),
   ],
   jian: [
     at(0, P('Willow Leaf Sword Forms', 'mortal', 'multi', 'Light cuts, deflections, and economical footwork.', { hits: 2 })),
@@ -76,6 +106,18 @@ const ARTS: Record<PathId, Row[]> = {
     at(11, P('Horizon-Parting Sword Scripture', 'immortal', 'strike', 'Extends a cut across great distances through spatial insight.')),
     at(13, P('Heaven’s Verdict Sword', 'divine', 'shred', 'Marks an opponent before delivering a concentrated descending strike.')),
     at(15, P('Origin-Severing Sword Canon', 'primordial', 'suppress', 'Cuts the energy structure sustaining a technique or manifestation.')),
+    // The overhaul's named arts for the realms that had none (release 5, 2026-11-12).
+    late(12, 'Golden Thread Sword Canon', 'pierce', 'Draws sword qi into one golden thread that slips through any guard.'),
+    late(16, 'Venerable Falling River Sword', 'multi', 'Lets sword light pour from above like a river off a cliff.', { hits: 4 }),
+    late(19, 'Ancestral Sword Mirror', 'burst', 'Reflects every sword the cultivator has drawn into a single cut.'),
+    late(22, 'Fate-Cutting Sword Sutra', 'shred', 'Severs the threads that hold an opponent’s protections in place.'),
+    late(25, 'Edge Before All Edges', 'pierce', 'Remembers the first sharpness, from before anything was cut.'),
+    late(27, 'Chaos-Carving Sword Scripture', 'multi', 'Carves order out of chaos one stroke at a time.', { hits: 5 }),
+    late(30, 'Sword Returning to Origin', 'burst', 'Sends the sword back to where swords began, and everything in its way with it.'),
+    late(32, 'Genesis Sword Script', 'control', 'Writes a law of stillness in the air with the sword’s tip.'),
+    late(34, 'Boundless Sword Sea', 'multi', 'Fills the horizon with sword qi that has no shore.', { hits: 6 }),
+    late(37, 'Nameless Sword, Unwritten Cut', 'suppress', 'A cut without a name, which nothing knows how to answer.'),
+    late(40, 'One Sword for Eternity', 'burst', 'One sword, held for an age and released once.'),
   ],
   dao: [
     at(0, P('Hidden Sleeve Knife', 'mortal', 'pierce', 'Conceals a short blade within ordinary hand movements.')),
@@ -88,6 +130,18 @@ const ARTS: Record<PathId, Row[]> = {
     at(9, P('Empty Scabbard Execution', 'saint', 'burst', 'Stores blade intent in the sheath for a single explosive draw.')),
     at(11, P('Nine Horizons Severing Saber', 'immortal', 'multi', 'Chains long-reaching cuts through successive retreat routes.', { hits: 3 })),
     at(13, P('Dusk That Ends the Heavens', 'divine', 'suppress', 'Forms a vast dark blade arc that suppresses opposing light and qi.')),
+    // The overhaul's named arts for the realms that had none (release 5, 2026-11-12).
+    late(12, 'Golden Crow Sunset Saber', 'drain', 'Each cut drinks the light as dusk drinks the sun.'),
+    late(16, 'Venerable Tiger Descends', 'strike', 'Falls like a tiger from a cliff, all its weight in one blow.'),
+    late(19, 'Ancestral Butcher’s Canon', 'shred', 'Knows the joints of every creature and cuts only there.'),
+    late(22, 'Fate-Ending Saber', 'burst', 'Brings down the saber at the point where a life was written to end.'),
+    late(25, 'Primordial Beast-Cleaving Art', 'multi', 'The cuts the first hunters made against the first beasts.', { hits: 3 }),
+    late(27, 'Chaos Tide Saber Scripture', 'drain', 'Rides the tide of a fight and takes back what it spends.'),
+    late(30, 'Saber Without Return', 'burst', 'A saber that, once drawn, does not go back into its sheath.'),
+    late(32, 'Genesis Dawn Cleaver', 'strike', 'Cuts the dark from the light the way the first morning did.'),
+    late(34, 'Boundless Horizon Saber', 'multi', 'Each cut reaches the horizon, and the next one starts from there.', { hits: 4 }),
+    late(37, 'Abyss-Drinking Saber', 'drain', 'A blade that drinks from the abyss and is never full.'),
+    late(40, 'Eternal Dusk Saber', 'suppress', 'Brings the evening down on everything in reach.'),
   ],
   qiang: [
     at(0, P('Gatekeeper’s Six Thrusts', 'mortal', 'multi', 'Reliable thrusts and guards for holding a narrow position.', { hits: 6 })),
@@ -100,6 +154,18 @@ const ARTS: Record<PathId, Row[]> = {
     at(11, P('Star-Nailing Spear Canon', 'immortal', 'suppress', 'Pins spiritual manifestations or spatial escape points.')),
     at(13, P('Heavenly Pillar Overturning Art', 'divine', 'burst', 'Converts a planted spear into the pivot of a devastating strike.')),
     at(15, P('First Light Pierces Chaos', 'primordial', 'pierce', 'Concentrates immense power into a single advancing point.')),
+    // The overhaul's named arts for the realms that had none (release 5, 2026-11-12).
+    late(12, 'Golden Dragon Rising Spear', 'multi', 'Three thrusts that coil upward like a dragon leaving the water.', { hits: 3 }),
+    late(16, 'Venerable Mountain-Piercing Spear', 'pierce', 'Goes through a mountain rather than around it.'),
+    late(19, 'Ancestral War Banner Spear', 'shred', 'The spear the first army followed, which broke every wall it met.'),
+    late(22, 'Fate-Pinning Spear', 'control', 'Nails a foe to the moment it stands in.'),
+    late(25, 'Primordial Comet Spear', 'burst', 'Throws the whole body behind the spear like a falling star.'),
+    late(27, 'Chaos-Threading Spear Canon', 'pierce', 'Finds the one straight line through a storm of qi.'),
+    late(30, 'Spear of the First Line', 'strike', 'Draws the first straight line there ever was, through the foe.'),
+    late(32, 'Genesis Heaven-Nailing Spear', 'suppress', 'Pins the heavens above a foe so that they press down on it.'),
+    late(34, 'Boundless Pursuit Spear', 'multi', 'Follows a fleeing foe through every step it takes.', { hits: 5 }),
+    late(37, 'Void-Threading Spear', 'pierce', 'Passes through the gaps between places to strike from nowhere.'),
+    late(40, 'Eternal Pillar Spear', 'burst', 'Plants the spear as a pillar that holds up the sky, then brings it down.'),
   ],
   gun: [
     at(0, P('Traveling Monk’s Staff', 'mortal', 'control', 'Practical guards, sweeps, and disarming strikes.')),
@@ -112,6 +178,18 @@ const ARTS: Record<PathId, Row[]> = {
     at(11, P('Cloud-Walking Immortal Staff', 'immortal', 'speed', 'Combines aerial movement with changing staff length.')),
     at(13, P('Heaven-Supporting Pillar Art', 'divine', 'burst', 'Manifests an enormous staff to brace, block, or crush.')),
     at(15, P('World-Axis Turning Canon', 'primordial', 'suppress', 'Rotates a local field of force around the planted staff.')),
+    // The overhaul's named arts for the realms that had none (release 5, 2026-11-12).
+    late(12, 'Golden Hoop Staff Canon', 'guard', 'Turns the staff into a ring of gold that nothing gets through.'),
+    late(16, 'Venerable Sea-Calming Staff', 'control', 'The staff that stills the sea also stills a foe.'),
+    late(19, 'Ancestral Pillar of Heaven', 'burst', 'Grows the staff until it is a pillar of heaven, and lets it fall.'),
+    late(22, 'Fate-Turning Staff', 'suppress', 'Turns the wheel of a fight so that the foe’s blows fall short.'),
+    late(25, 'Primordial Mountain Staff', 'guard', 'Holds a mountain on the staff’s end and stands behind it.'),
+    late(27, 'Chaos-Stirring Staff Art', 'multi', 'Stirs the fight like a pot until the foe cannot find its feet.', { hits: 4 }),
+    late(30, 'Origin Axis Staff', 'control', 'Plants the staff at the world’s axis and turns the foe around it.'),
+    late(32, 'Genesis Rooted Staff', 'guard', 'Roots the staff as the first tree was rooted, and cannot be moved.'),
+    late(34, 'Boundless Sweeping Staff', 'multi', 'Sweeps everything under heaven in one turning.', { hits: 6 }),
+    late(37, 'Abyss-Sounding Staff', 'dot', 'Strikes the ground so hard that the abyss beneath keeps answering.'),
+    late(40, 'Eternal Unmoving Staff', 'suppress', 'A staff that has never moved, against which every blow is wasted.'),
   ],
   bian: [
     at(0, P('Shepherd’s Returning Lash', 'mortal', 'strike', 'Controls distance with quick strikes and withdrawals.')),
@@ -124,6 +202,18 @@ const ARTS: Record<PathId, Row[]> = {
     at(11, P('Horizon-Coiling Immortal Lash', 'immortal', 'pierce', 'Extends through short spatial folds to strike unusual angles.')),
     at(13, P('Star-Herding Divine Whip', 'divine', 'shred', 'Redirects powerful projectiles and summoned manifestations.')),
     at(15, P('Heaven-Binding Primordial Cord', 'primordial', 'control', 'Anchors enormous spiritual entities to prepared binding points.')),
+    // The overhaul's named arts for the realms that had none (release 5, 2026-11-12).
+    late(12, 'Golden Serpent Coil', 'control', 'Wraps a foe in coils that tighten with every breath it takes.'),
+    late(16, 'Venerable Lightning Lash', 'burst', 'Cracks the whip so fast that lightning follows the sound.'),
+    late(19, 'Ancestral Binding Cord', 'control', 'The cord that bound the first beasts, and has not let go since.'),
+    late(22, 'Fate-Knotting Whip', 'suppress', 'Ties knots in a foe’s fate so that its strength goes astray.'),
+    late(25, 'Primordial Vine Lash', 'dot', 'Lashes with vines older than the forest, which keep growing in the wound.'),
+    late(27, 'Chaos Serpent Whip', 'multi', 'Strikes from every side at once, like a nest of serpents.', { hits: 4 }),
+    late(30, 'Origin-Tethering Cord', 'control', 'Ties a foe back to where it came from, and holds it there.'),
+    late(32, 'Genesis Thread Lash', 'pierce', 'A lash as fine as the first thread ever spun, and as sure.'),
+    late(34, 'Boundless Coiling Whip', 'multi', 'A whip with no end, whose coils keep arriving.', { hits: 5 }),
+    late(37, 'Void-Snaring Lash', 'shred', 'Snares the space around a foe and pulls its guard apart.'),
+    late(40, 'Eternal Binding of Stars', 'control', 'Binds a foe as the stars are bound to their courses.'),
   ],
   shan: [
     at(0, P('Scholar’s Iron Fan', 'mortal', 'strike', 'Uses the closed fan for strikes and the open fan for deflection.')),
@@ -136,6 +226,18 @@ const ARTS: Record<PathId, Row[]> = {
     at(11, P('Thousand Li Within a Fold', 'immortal', 'burst', 'Stores objects and prepared attacks inside a spatial fan.')),
     at(13, P('Sun-Eclipsing Divine Fan', 'divine', 'suppress', 'Casts a moving shadow field that weakens solar techniques.')),
     at(15, P('First Wind of Creation', 'primordial', 'pierce', 'Separates mixed energies with a single controlled sweep.')),
+    // The overhaul's named arts for the realms that had none (release 5, 2026-11-12).
+    late(12, 'Golden Phoenix Feather Fan', 'dot', 'Each sweep scatters phoenix feathers that burn where they land.'),
+    late(16, 'Venerable Moonlit Fan', 'speed', 'Moves like moonlight on water, there and gone.'),
+    late(19, 'Ancestral Landscape Fan', 'guard', 'Opens a painted landscape between the cultivator and every blow.'),
+    late(22, 'Fate-Folding Fan', 'control', 'Folds the moment shut with the fan, and the foe inside it.'),
+    late(25, 'Primordial Wind Fan', 'multi', 'Raises the first wind that ever blew, in gusts.', { hits: 4 }),
+    late(27, 'Chaos Cloud Fan', 'suppress', 'Fills the field with clouds of chaos that dull a foe’s strength.'),
+    late(30, 'Origin Breeze Fan', 'speed', 'A breeze from before the world, which nothing can catch.'),
+    late(32, 'Genesis Ink Fan', 'shred', 'Paints over a foe’s defences with the ink the world was written in.'),
+    late(34, 'Boundless Sky Fan', 'multi', 'Opens the fan and the whole sky comes with it.', { hits: 6 }),
+    late(37, 'Abyssal Shadow Fan', 'dot', 'Casts a shadow from the deep that keeps cutting after it passes.'),
+    late(40, 'Eternal Spring Fan', 'burst', 'Holds all of spring in the fan and lets it out in one sweep.'),
   ],
   spell: [
     at(1, P('Ember Seed Spell', 'spiritual', 'dot', 'Plants small embers that ignite on command.', { element: 'fire' })),
@@ -153,6 +255,18 @@ const ARTS: Record<PathId, Row[]> = {
     at(9, P('Five Palaces Harmonization', 'saint', 'stance', 'Maintains five elemental manifestations without mutual interference.')),
     at(11, P('World-Weaving Five Elements Canon', 'immortal', 'dot', 'Builds a sustained battlefield environment from all five elements.')),
     at(15, P('Primordial Fivefold Return', 'primordial', 'chain', 'Recombines the five elements into origin qi for one powerful release.')),
+    // The overhaul's named arts for the realms that had none (release 5, 2026-11-12).
+    late(12, 'Golden Sun Furnace', 'burst', 'Calls down a furnace of sunfire on a single foe.', { element: 'fire' }),
+    late(16, 'Venerable Glacier Seal', 'control', 'Seals a foe inside a glacier that takes an age to melt.', { element: 'water' }),
+    late(19, 'Ancestral Five Peaks Seal', 'guard', 'Raises five mountains around the caster as a wall.', { element: 'earth' }),
+    late(22, 'Fate-Weaving Wood Spell', 'dot', 'Grows a vine through the threads of a foe’s fate.', { element: 'wood' }),
+    late(25, 'Primordial Metal Rain', 'multi', 'Rains down the first metal ever forged, as blades.', { element: 'metal', hits: 5 }),
+    late(27, 'Chaos Fivefold Storm', 'chain', 'Lets the five elements rage together, each feeding the next.'),
+    late(30, 'Origin Flame Lotus', 'dot', 'Blooms a lotus of the first fire on a foe.', { element: 'fire' }),
+    late(32, 'Genesis Tide Spell', 'strike', 'Raises the tide that covered the world before land.', { element: 'water' }),
+    late(34, 'Boundless Forest Canon', 'mend', 'Grows a forest within the body that heals what it touches.', { element: 'wood' }),
+    late(37, 'Abyssal Earth Seal', 'suppress', 'Opens the earth beneath a foe and lets the deep pull at it.', { element: 'earth' }),
+    late(40, 'Eternal Five Elements Return', 'chain', 'Returns the five elements to one, and spends them all at once.'),
   ],
   poison: [
     at(1, P('Spirit Venom Sensing Method', 'spiritual', 'venom', 'Detects supernatural toxins through changes in qi.')),
@@ -167,6 +281,18 @@ const ARTS: Record<PathId, Row[]> = {
     at(9, P('Calamity Cocoon Rebirth', 'saint', 'mend', 'Enters a vulnerable cocoon to transform and purge accumulated corruption.')),
     at(11, P('Fate-Gnawing Cicada Art', 'immortal', 'detonate', 'Uses a rare Gu to interfere with tracking marks and fate-based bindings.')),
     at(15, P('Primordial Myriad Gu Ancestor Canon', 'primordial', 'detonate', 'Cultivates a progenitor Gu capable of producing divergent spiritual broods.')),
+    // The overhaul's named arts for the realms that had none (release 5, 2026-11-12).
+    late(12, 'Golden Silkworm Gu Canon', 'venom', 'Raises golden silkworms whose bite gnaws at qi itself.'),
+    late(16, 'Venerable Corpse Lotus Gu', 'detonate', 'Plants a lotus Gu that blooms when the venom around it is ripe.'),
+    late(19, 'Ancestral Hundred Gu Cauldron', 'venom', 'Seals a hundred Gu in a cauldron and keeps only the last one living.'),
+    late(22, 'Fate-Eating Gu', 'suppress', 'A Gu that eats a foe’s luck, and its strength with it.'),
+    late(25, 'Primordial Miasma Sea', 'dot', 'Floods the field with the first rot, which nothing escapes.'),
+    late(27, 'Chaos Brood Mother', 'venom', 'A brood mother that lays a new venom with every heartbeat.'),
+    late(30, 'Origin Gu of First Hunger', 'detonate', 'Wakes the hunger every Gu was born from, and feeds it the venom.'),
+    late(32, 'Genesis Spore Art', 'dot', 'Seeds a foe with spores that grow the longer the fight runs.'),
+    late(34, 'Boundless Swarm Scripture', 'venom', 'Commands a swarm so large it darkens the sky.'),
+    late(37, 'Abyss Worm Covenant', 'shred', 'Calls worms from the deep that eat through any armour.'),
+    late(40, 'Eternal Gu Ancestor Rebirth', 'detonate', 'The ancestor of all Gu, reborn, which bursts every venom it finds.'),
   ],
   formation: [
     at(0, P('Three Stakes Guarding Array', 'mortal', 'guard', 'Creates a basic defensive boundary using prepared anchors.')),
@@ -181,6 +307,18 @@ const ARTS: Record<PathId, Row[]> = {
     at(11, P('Hundred Allies, One Breath', 'immortal', 'stance', 'Synchronizes willing allies’ qi into coordinated defense and attacks.')),
     at(13, P('Walking Heavenly Formation', 'divine', 'dot', 'Carries a complex formation around the cultivator as its living center.')),
     at(15, P('World-as-Array Primordial Canon', 'primordial', 'burst', 'Treats a vast territory’s natural energy flows as formation lines.')),
+    // The overhaul's named arts for the realms that had none (release 5, 2026-11-12).
+    late(12, 'Golden Lock Array', 'control', 'Locks a foe inside a golden lattice of array lines.'),
+    late(16, 'Venerable Star-Map Formation', 'dot', 'Lays out the stars as an array whose light keeps falling.'),
+    late(19, 'Ancestral Mountain-Sealing Array', 'guard', 'Seals the cultivator inside a mountain the array raises.'),
+    late(22, 'Fate-Binding Grand Array', 'suppress', 'An array that binds a foe’s fate to its lines and weakens it.'),
+    late(25, 'Primordial Heaven-and-Earth Array', 'burst', 'Makes heaven and earth the array’s two flags, and strikes between them.'),
+    late(27, 'Chaos-Ordering Array', 'control', 'Lays order over chaos, and over the foe within it.'),
+    late(30, 'Origin Diagram Formation', 'dot', 'Draws the first diagram of the world, which keeps cutting.'),
+    late(32, 'Genesis Seed Array', 'guard', 'Plants an array that grows into a fortress around the caster.'),
+    late(34, 'Boundless Killing Array', 'multi', 'An array with no edge, whose blades come from everywhere.', { hits: 5 }),
+    late(37, 'Void-Sealing Array', 'suppress', 'Seals the space around a foe so that its strength cannot reach out.'),
+    late(40, 'Eternal Grand Formation', 'burst', 'The array beneath all arrays, set off once.'),
   ],
 };
 
@@ -210,9 +348,14 @@ function levelFor(realm: number): number {
 function build(path: PathId, row: Row, realm: number): TechniqueDef {
   const maxQi = REALMS[realm].stats.maxQi;
   const def = REALMS[realm].stats.defense;
-  const value = Math.round((12 + realm * 2.5) * HAND);
-  const durationSec = 12 + realm;
-  const strike = round2((1.6 + realm * 0.26) * HAND);
+  // Past Dao Ancestor an art grows as the ladder's does (techniqueLadder.ts, lateGrowth): its damage
+  // keeps climbing and its other numbers stop where a percentage needs no more. Up to Dao Ancestor
+  // `lr` is the realm and `late` is 1, so the arts written before 2026-11-12 did not move.
+  const lr = Math.min(realm, LADDER_TOP);
+  const late = lateGrowth(realm);
+  const value = Math.round((12 + lr * 2.5) * HAND);
+  const durationSec = 12 + lr;
+  const strike = round2((1.6 + lr * 0.26) * HAND * late);
   const base = {
     id: `cat_${path}_${slug(row.name)}`,
     path,
@@ -235,16 +378,16 @@ function build(path: PathId, row: Row, realm: number): TechniqueDef {
     case 'pierce':
       return { ...base, cooldownSec: 9, damageMult: strike, cannotMiss: true, description: say(`${asPct(strike)} damage. Cannot miss.`) };
     case 'burst': {
-      const mult = round2((2.4 + realm * 0.42) * HAND);
+      const mult = round2((2.4 + lr * 0.42) * HAND * late);
       return { ...base, cooldownSec: 28, qiCost: Math.round(maxQi * 0.16), damageMult: mult, cannotMiss: true, description: say(`${asPct(mult)} damage. Cannot miss.`) };
     }
     case 'control': {
-      const mult = round2((1 + realm * 0.14) * HAND);
-      const stunSec = Math.round((1.2 + Math.min(3, realm * 0.16)) * 10) / 10;
+      const mult = round2((1 + lr * 0.14) * HAND * late);
+      const stunSec = Math.round((1.2 + Math.min(3, lr * 0.16)) * 10) / 10;
       return { ...base, cooldownSec: 22, damageMult: mult, stunSec, cannotMiss: true, description: say(`${asPct(mult)} damage and a ${stunSec}s stun. Cannot miss.`) };
     }
     case 'drain': {
-      const mult = round2((1.4 + realm * 0.2) * HAND);
+      const mult = round2((1.4 + lr * 0.2) * HAND * late);
       return {
         ...base,
         cooldownSec: 20,
@@ -270,8 +413,8 @@ function build(path: PathId, row: Row, realm: number): TechniqueDef {
         description: say(`+${Math.round(value * 0.8)}% attack speed and +${round2(REALMS[realm].stats.evasion * 0.3)} evasion for ${durationSec}s.`),
       };
     case 'guard': {
-      const physique = round2(Math.max(value * 3, def * (0.25 + realm * 0.01) * HAND));
-      const shield = round2(Math.max(value * 5, def * (0.4 + realm * 0.015) * HAND));
+      const physique = round2(Math.max(value * 3, def * (0.25 + lr * 0.01) * HAND));
+      const shield = round2(Math.max(value * 5, def * (0.4 + lr * 0.015) * HAND));
       return {
         ...base,
         cooldownSec: 26,
@@ -280,31 +423,31 @@ function build(path: PathId, row: Row, realm: number): TechniqueDef {
       };
     }
     case 'mend': {
-      const heal = Math.min(50, 20 + realm);
+      const heal = Math.min(50, 20 + lr);
       return { ...base, cooldownSec: 30, healPctMaxHp: heal, description: say(`Restores ${heal}% of your vitality.`) };
     }
     case 'shred': {
-      const pct = Math.min(60, 15 + Math.round(realm * 1.5));
+      const pct = Math.min(60, 15 + Math.round(lr * 1.5));
       return { ...base, cooldownSec: 16, damageMult: strike, shred: { pct, sec: 10 }, description: say(`${asPct(strike)} damage, and the foe is ${pct}% easier to wound for 10s.`) };
     }
     case 'suppress': {
-      const pct = Math.min(60, 15 + Math.round(realm * 1.5));
+      const pct = Math.min(60, 15 + Math.round(lr * 1.5));
       return { ...base, cooldownSec: 18, damageMult: round2(strike * 0.8), suppress: { pct, sec: 10 }, description: say(`${asPct(round2(strike * 0.8))} damage, and the foe strikes ${pct}% weaker for 10s.`) };
     }
     case 'dot': {
-      const mult = Math.round((0.25 + realm * 0.04) * HAND * 100) / 100;
+      const mult = Math.round((0.25 + lr * 0.04) * HAND * late * 100) / 100;
       return { ...base, cooldownSec: 14, damageMult: round2(strike * 0.6), dot: { mult, sec: 8 }, description: say(`${asPct(round2(strike * 0.6))} damage, then ${asPct(mult)} a second for 8s.`) };
     }
     case 'venom': {
-      const stacks = 3 + Math.round(realm / 3);
+      const stacks = 3 + Math.round(lr / 3);
       return { ...base, cooldownSec: 10, damageMult: round2(strike * 0.7), venomStacks: stacks, description: say(`${asPct(round2(strike * 0.7))} damage and ${stacks} venom.`) };
     }
     case 'detonate': {
-      const per = Math.round((0.3 + realm * 0.03) * 100) / 100;
+      const per = Math.round((0.3 + lr * 0.03) * late * 100) / 100;
       return { ...base, cooldownSec: 24, damageMult: strike, detonatePerStack: per, description: say(`${asPct(strike)} damage, and +${asPct(per)} for every venom it bursts.`) };
     }
     case 'chain': {
-      const per = Math.round((0.4 + realm * 0.04) * 100) / 100;
+      const per = Math.round((0.4 + lr * 0.04) * late * 100) / 100;
       return { ...base, cooldownSec: 24, damageMult: round2(strike * 1.2), chainDamagePerLink: per, cannotMiss: true, description: say(`${asPct(round2(strike * 1.2))} damage, +${asPct(per)} for each link of the elemental chain it spends. Cannot miss.`) };
     }
   }
@@ -314,7 +457,9 @@ function build(path: PathId, row: Row, realm: number): TechniqueDef {
 export function catalogueTechniques(): TechniqueDef[] {
   const out: TechniqueDef[] = [];
   for (const [path, rows] of Object.entries(ARTS) as [PathId, Row[]][]) {
-    rows.forEach((row) => out.push(build(path, row, row.realm!)));
+    // In realm order: the later chapters were written at the end of each path's list (2026-11-12).
+    // Stable, so arts of one realm keep their order, and with it the bosses their scrolls fall from.
+    [...rows].sort((a, b) => a.realm! - b.realm!).forEach((row) => out.push(build(path, row, row.realm!)));
   }
   return out;
 }
@@ -322,7 +467,7 @@ export function catalogueTechniques(): TechniqueDef[] {
 // ── The cultivation methods ─────────────────────────────────────────
 
 /**
- * The catalogue's twelve methods. Most are neutral, held by any root at ×1, and stronger for it
+ * The catalogue's methods: its twelve, and eight later chapters (2026-11-12). Most are neutral, held by any root at ×1, and stronger for it
  * than the elemental methods of their grade are unmatched; an elemental one is better on its own
  * root, as every method is. None outruns a matched method of the grade above it by much: a method
  * is a choice of what to grow beside the qi, not a way past the realm.
@@ -340,6 +485,16 @@ export const CATALOGUE_MANUALS: CultivationManualDef[] = [
   { id: 'tenThousandStreamsReturningScripture', name: 'Ten Thousand Streams Returning Scripture', grade: 'immortal', realm: 11, element: null, cultivationMult: 2.7, modifiers: [{ key: 'purityCapFlat', value: 6 }, { key: 'maxHpPct', value: 10 }], description: 'Purifies different compatible energies into a unified reserve.' },
   { id: 'primordialBreathOfOrigin', name: 'Primordial Breath of Origin', grade: 'divine', realm: 15, element: null, cultivationMult: 2.9, modifiers: [{ key: 'stabilityPct', value: 20 }, { key: 'insightPct', value: 12 }], description: 'Refines qi toward an undifferentiated state before elemental division.' },
   { id: 'boundlessChaosCrucible', name: 'Boundless Chaos Crucible', grade: 'ancestral', realm: 17, element: null, cultivationMult: 3.1, modifiers: [{ key: 'turbulenceDecayPct', value: 30 }, { key: 'attackPct', value: 10 }], description: 'Slowly converts chaotic energy into usable cultivation power.' },
+  // The later chapters (technique overhaul, release 5, 2026-11-12): one for each band past Dao Ancestor,
+  // each only a little faster than the last, so finding one is worth it and none races the road.
+  { id: 'heavenTranscendingBreathSutra', name: 'Heaven-Transcending Breath Sutra', grade: gradeForRealm(21), realm: 21, element: null, cultivationMult: 3.15, modifiers: [{ key: 'insightPct', value: 15 }, { key: 'stabilityPct', value: 20 }], description: 'Breathes past the edge of heaven, where the qi has never been breathed before.' },
+  { id: 'primordialSeaGatheringArt', name: 'Primordial Sea Gathering Art', grade: gradeForRealm(24), realm: 24, element: null, cultivationMult: 3.2, modifiers: [{ key: 'purityCapFlat', value: 6 }, { key: 'maxHpPct', value: 10 }], description: 'Gathers qi as the first sea gathered water: slowly, and all of it.' },
+  { id: 'chaosLotusHeartScripture', name: 'Chaos Lotus Heart Scripture', grade: gradeForRealm(26), realm: 26, element: null, cultivationMult: 3.25, modifiers: [{ key: 'turbulenceDecayPct', value: 30 }, { key: 'attackPct', value: 10 }], description: 'Grows a lotus in the heart that blooms calm out of chaos.' },
+  { id: 'originSpringCirculation', name: 'Origin Spring Circulation', grade: gradeForRealm(29), realm: 29, element: null, cultivationMult: 3.3, modifiers: [{ key: 'stabilityPct', value: 25 }, { key: 'lifespanFlat', value: 30 }], description: 'Draws on the spring every river began from, which never runs dry.' },
+  { id: 'genesisSeedBreathingMethod', name: 'Genesis Seed Breathing Method', grade: gradeForRealm(32), realm: 32, element: null, cultivationMult: 3.35, modifiers: [{ key: 'insightPct', value: 20 }, { key: 'craftQualityFlat', value: 4 }], description: 'Breathes around a single seed of qi until it grows into a world.' },
+  { id: 'boundlessSkyCommunion', name: 'Boundless Sky Communion', grade: gradeForRealm(33), realm: 33, element: null, cultivationMult: 3.4, modifiers: [{ key: 'insightPct', value: 25 }, { key: 'purityCapFlat', value: 6 }], description: 'Sits beneath a sky with no edge and lets it pour in.' },
+  { id: 'namelessHeartSutra', name: 'Nameless Heart Sutra', grade: gradeForRealm(35), realm: 35, element: null, cultivationMult: 3.45, modifiers: [{ key: 'stabilityPct', value: 25 }, { key: 'attackPct', value: 12 }], description: 'Cultivates a heart that has given up its name, and with it every limit.' },
+  { id: 'eternalReturnScripture', name: 'Eternal Return Scripture', grade: gradeForRealm(39), realm: 39, element: null, cultivationMult: 3.5, modifiers: [{ key: 'maxHpPct', value: 12 }, { key: 'insightPct', value: 20 }], description: 'Circulates qi in a loop that has no first breath and no last.' },
 ];
 
 // ── Scrolls, and where they fall ─────────────────────────────────────

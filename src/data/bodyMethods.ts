@@ -25,6 +25,19 @@ export const BODY_METHODS: BodyMethodDef[] = [
   { techniqueId: 'cat_quan_diamondLotusSaintBody', perRank: [['maxHpPct', 1.8], ['critChancePct', 0.4]], line: 'Hard as diamond outside, flowing as water within.' },
   { techniqueId: 'cat_quan_ashRebirthBodyCanon', perRank: [['maxHpPct', 1.5], ['lifestealPct', 0.4]], line: 'Flesh that rebuilds itself from what it has stored.' },
   { techniqueId: 'cat_quan_worldBearingPrimordialFrame', perRank: [['maxHpPct', 2], ['attackPct', 1.2]], line: 'A frame that can bear the weight of a world.' },
+  // The later chapters (technique overhaul, release 5, 2026-11-12): side by side with the old, each
+  // a different body more than a stronger one, since a method's strength stops at Dao Ancestor's grade.
+  { techniqueId: 'cat_quan_goldenBodyOfAHundredForgings', perRank: [['maxHpPct', 1.6], ['heartDemonResist', 0.8]], line: 'A body hammered until it rings like gold.' },
+  { techniqueId: 'cat_quan_venerableDragonElephantFrame', perRank: [['attackPct', 1.6], ['maxHpPct', 1]], line: 'The strength of a dragon and the weight of an elephant.' },
+  { techniqueId: 'cat_quan_ancestralBloodFurnace', perRank: [['maxHpPct', 1.4], ['bloodQiGainPct', 2.5]], line: 'Blood that burns like a furnace and feeds on the fight.' },
+  { techniqueId: 'cat_quan_fateDefyingBoneCanon', perRank: [['maxHpPct', 2], ['tribulationResistPct', 1]], line: 'Bones that no longer hold to what was written for them.' },
+  { techniqueId: 'cat_quan_primordialGiantsBody', perRank: [['attackPct', 1.8], ['maxHpPct', 0.8]], line: 'The giant every body remembers, awake.' },
+  { techniqueId: 'cat_quan_chaosTemperedFlesh', perRank: [['maxHpPct', 1.6], ['lifestealPct', 0.5]], line: 'Flesh tempered in chaos, quick to close its wounds.' },
+  { techniqueId: 'cat_quan_originMarrowRebirth', perRank: [['maxHpPct', 1.8], ['heartDemonResist', 1.2]], line: 'Marrow returned to its first purity.' },
+  { techniqueId: 'cat_quan_genesisStarBody', perRank: [['attackPct', 1.4], ['critChancePct', 0.6]], line: 'Meridians that burn with gathered starlight.' },
+  { techniqueId: 'cat_quan_boundlessVajraBody', perRank: [['maxHpPct', 2.4], ['attackPct', 0.8]], line: 'A body without an edge to break.' },
+  { techniqueId: 'cat_quan_abyssForgedSinews', perRank: [['attackSpeedPct', 1.6], ['attackPct', 1]], line: 'Sinews from the deep, quick as a snapping cable.' },
+  { techniqueId: 'cat_quan_eternalUndyingFrame', perRank: [['maxHpPct', 2.2], ['lifestealPct', 0.5]], line: 'A frame that takes back what the world takes from it.' },
 ];
 
 export const BODY_METHOD_BY: Record<string, BodyMethodDef> = Object.fromEntries(BODY_METHODS.map((m) => [m.techniqueId, m]));

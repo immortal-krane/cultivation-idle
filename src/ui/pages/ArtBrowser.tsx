@@ -1,0 +1,139 @@
+import { useState, type ComponentType } from 'react';
+import { PATHS, TECHNIQUE_LIST } from '../../data/combat';
+import { gradeForRealm } from '../../data/grades';
+import { REALMS } from '../../data/realms';
+import { ROLE_ORDER, ROLES, roleOf, type TechniqueRole } from '../../data/techniqueFamilies';
+import type { PathId, TechniqueDef } from '../../data/types';
+import type { GameState } from '../../engine/state';
+import { GradeTag } from '../components';
+import { useGame } from '../useGame';
+
+/**
+ * Every martial art, by realm, path and role (the technique overhaul, release 6, 2026-11-12). It was
+ * one fold per path holding up to 110 cards in list order, with no way to ask "what opens next?".
+ */
+
+const SHOW = [
+  ['all', 'Everything'],
+  ['learned', 'Comprehended'],
+  ['belt', 'On a belt'],
+  ['now', 'Open to you now'],
+  ['next', 'At your next realm'],
+] as const;
+type Show = (typeof SHOW)[number][0];
+
+const learnedOf = (s: GameState, t: TechniqueDef) => s.player.learnedTechniques.includes(t.id);
+const beltedOf = (s: GameState, t: TechniqueDef) =>
+  (s.player.loadouts?.[t.path] ?? []).includes(t.id) || (t.path === s.player.activePath && s.player.loadout.includes(t.id));
+
+function shows(s: GameState, t: TechniqueDef, show: Show): boolean {
+  const realm = t.realm ?? 0;
+  switch (show) {
+    case 'all':
+      return true;
+    case 'learned':
+      return learnedOf(s, t);
+    case 'belt':
+      return beltedOf(s, t);
+    case 'now':
+      return !learnedOf(s, t) && realm <= s.player.realm;
+    case 'next':
+      return realm === s.player.realm + 1;
+  }
+}
+
+export function ArtBrowser({ order, Card }: { order: PathId[]; Card: ComponentType<{ t: TechniqueDef }> }) {
+  const s = useGame().state;
+  const [path, setPath] = useState<PathId | 'all'>(s.player.activePath);
+  const [role, setRole] = useState<TechniqueRole | 'all'>('all');
+  const [show, setShow] = useState<Show>('all');
+  const [query, setQuery] = useState('');
+  const q = query.trim().toLowerCase();
+
+  const arts = TECHNIQUE_LIST.filter(
+    (t) =>
+      (path === 'all' || t.path === path) &&
+      (role === 'all' || roleOf(t) === role) &&
+      shows(s, t, show) &&
+      // Only a name you can read is searched: an art not yet comprehended shows as ???.
+      (!q || (learnedOf(s, t) && t.name.toLowerCase().includes(q))),
+  );
+  const byRealm = new Map<number, TechniqueDef[]>();
+  for (const t of arts) byRealm.set(t.realm ?? 0, [...(byRealm.get(t.realm ?? 0) ?? []), t]);
+  const realms = [...byRealm.keys()].sort((a, b) => a - b);
+  const pathOrder = new Map(order.map((p, i) => [p, i]));
+
+  return (
+    <div className="col" style={{ gap: 8 }}>
+      <div className="row wrap" style={{ gap: 12 }}>
+        <label className="row text-sm" style={{ gap: 6 }}>
+          <span className="muted">Path</span>
+          <select aria-label="Path" value={path} onChange={(e) => setPath(e.target.value as PathId | 'all')}>
+            <option value="all">Every path</option>
+            {order.map((id) => (
+              <option key={id} value={id}>
+                {PATHS[id].name}
+                {id === s.player.activePath ? ' (yours)' : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="row text-sm" style={{ gap: 6 }}>
+          <span className="muted">Role</span>
+          <select aria-label="Role" value={role} onChange={(e) => setRole(e.target.value as TechniqueRole | 'all')}>
+            <option value="all">Every role</option>
+            {ROLE_ORDER.map((r) => (
+              <option key={r} value={r}>
+                {ROLES[r].plural}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="row text-sm" style={{ gap: 6 }}>
+          <span className="muted">Show</span>
+          <select aria-label="Show" value={show} onChange={(e) => setShow(e.target.value as Show)}>
+            {SHOW.map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="row text-sm" style={{ gap: 6 }}>
+          <span className="muted">Name</span>
+          <input type="search" aria-label="Name" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </label>
+      </div>
+      {role !== 'all' && <div className="faint text-xs">{ROLES[role].line} Each role on a path is a family: a new art in it starts with half the mastery of the best earlier one you have practised.</div>}
+      {realms.length === 0 && <span className="muted text-sm">No art fits all of these.</span>}
+      {realms.map((realm) => (
+        <RealmFold
+          key={`${realm}-${path}-${role}-${show}-${q}`}
+          realm={realm}
+          here={realm === s.player.realm}
+          arts={byRealm.get(realm)!.sort((a, b) => (pathOrder.get(a.path) ?? 0) - (pathOrder.get(b.path) ?? 0))}
+          known={byRealm.get(realm)!.filter((t) => learnedOf(s, t)).length}
+          Card={Card}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** One realm's arts. Closed to begin with, and its cards drawn only once it is opened: there are over a thousand. */
+function RealmFold({ realm, here, arts, known, Card }: { realm: number; here: boolean; arts: TechniqueDef[]; known: number; Card: ComponentType<{ t: TechniqueDef }> }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details className="art-fold" onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
+      <summary className="muted">
+        {REALMS[realm].name} <GradeTag grade={gradeForRealm(realm)} />
+        {here && <span className="fold-here"> your realm</span>}
+        <span className="faint text-xs">
+          {' '}
+          · {arts.length} {arts.length === 1 ? 'art' : 'arts'}, {known} comprehended
+        </span>
+      </summary>
+      {open && <div className="grid">{arts.map((t) => <Card key={t.id} t={t} />)}</div>}
+    </details>
+  );
+}

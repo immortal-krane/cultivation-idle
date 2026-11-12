@@ -5,6 +5,7 @@ import { elementArt, pathArt } from '../art/gameArt';
 import { ITEMS } from '../../data/items';
 import { MANUAL_LIST } from '../../data/manuals';
 import { howToAwaken, howToLearn } from '../../data/techniqueSources';
+import { carriedFrom, FAMILIES, FAMILY_OF, ROLES } from '../../data/techniqueFamilies';
 import { REALMS, realmTitle } from '../../data/realms';
 import { SECT_BY_ID, SECT_INHERITANCE_RANK, SECT_RANKS } from '../../data/sects';
 import { potentialOf, SUPREME_ARTS, SUPREME_BY_ID, supremePassive, TRIAL_STEPS, type SupremeArtDef } from '../../data/supremeArts';
@@ -20,7 +21,8 @@ import { loadoutEconomy } from '../../engine/systems/loadout';
 import { playerStats } from '../../engine/stats';
 import { weaponMismatch } from '../../engine/systems/weaponStyle';
 import { WeaponWarning } from './CombatPage';
-import { isPathAwakened, masteryCooldownMult, masteryCostMult, masteryEffectMult, masteryTier, techniqueReached } from '../../engine/systems/combat';
+import { ArtBrowser } from './ArtBrowser';
+import { isPathAwakened, masteryCooldownMult, masteryCostMult, masteryEffectMult, masteryTier, masteryUses, techniqueReached } from '../../engine/systems/combat';
 import { manualCompatibility } from '../../engine/systems/cultivation';
 import { levelProgress } from '../../engine/xp';
 import { Bar, ElementTag, GradeTag, ModifierList, PageHeader, PageTabs } from '../components';
@@ -117,29 +119,11 @@ export function TechniquesPage() {
         </div>
       </details>
 
-      <details className="section-fold">
-        <summary className="section-title">Every Martial Art</summary>
-        {PATH_ORDER.map((pathId) => {
-          const arts = TECHNIQUE_LIST.filter((t) => t.path === pathId);
-          const known = arts.filter((t) => s.player.learnedTechniques.includes(t.id)).length;
-          return (
-            // Each path folds on its own, and all of them start closed. The one you are walking
-            // is named rather than opened — see the note in SkillPage's bandsFor.
-            <details key={pathId} className="art-fold">
-              <summary className="muted">
-                <GameIcon src={pathArt(pathId)} fallback={PATHS[pathId].icon} size={24} /> {PATHS[pathId].name}
-                {pathId === p.activePath && <span className="fold-here"> your path</span>}
-                <span className="faint text-xs"> · {known} of {arts.length} comprehended</span>
-              </summary>
-              <div className="grid">
-                {arts.map((t) => (
-                  <TechniqueCard key={t.id} t={t} />
-                ))}
-              </div>
-            </details>
-          );
-        })}
-      </details>
+      <div className="section-title">Every Martial Art</div>
+      <div className="muted text-sm mb-3">
+        By realm, for one path or all of them. Pick a role to see a family: each new art in it starts with half the mastery of the best earlier one.
+      </div>
+      <ArtBrowser order={PATH_ORDER} Card={TechniqueCard} />
 
         </>
       )}
@@ -438,8 +422,11 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
   const s = game.state;
   const learned = s.player.learnedTechniques.includes(t.id);
   const lvl = pathLevel(s, t.path);
-  const uses = s.techniqueMastery[t.id] ?? 0;
+  const uses = masteryUses(s, t.id);
   const tier = masteryTier(s, t.id);
+  const family = FAMILY_OF[t.id];
+  const fam = family && FAMILIES[family.family];
+  const carried = learned ? carriedFrom(s.techniqueMastery, t.id) : null;
   const next = MASTERY_TIERS[tier + 1];
   const onBelt = s.player.loadout.includes(t.id);
   const beltFull = !s.player.loadout.includes(null);
@@ -460,6 +447,7 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
             {ELEMENT_INFO[t.element].name}
           </>
         )}
+        {fam && ` · ${ROLES[fam.role].name}, chapter ${family.chapter} of ${fam.chapters.length}`}
         {learned && lvl < t.pathLevel && <span className="danger-text"> (your level: {lvl})</span>}
         {learned && s.player.realm < (t.realm ?? 0) && <span className="danger-text"> (not yet your realm)</span>}
       </div>
@@ -479,6 +467,11 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
             <span className="faint">{tier > 0 && `effect ${pct(masteryEffectMult(tier) - 1)} · `}{uses} casts</span>
           </div>
           {next && <Bar kind="violet" value={uses - MASTERY_TIERS[tier].uses} max={next.uses - MASTERY_TIERS[tier].uses} />}
+          {carried && (
+            <span className="faint text-xs">
+              Starts from half of {TECHNIQUES[carried.id].name}’s mastery, an earlier chapter of its family.
+            </span>
+          )}
           {beltable &&
             (onBelt ? (
               <span className="jade text-xs">On your belt</span>

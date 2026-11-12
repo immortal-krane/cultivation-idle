@@ -20,6 +20,7 @@ import { ITEMS } from '../../data/items';
 import { MANUALS } from '../../data/manuals';
 import { REALMS, statGrowth } from '../../data/realms';
 import { PLAYER_ARMOUR_SCALE } from '../../data/combat';
+import { familyUses } from '../../data/techniqueFamilies';
 import { pathLevel } from '../modifiers';
 import { GENERATES, giftShare, MASTERY_DAMAGE, MASTERY_RESIST, OVERCOMES } from '../../data/roots';
 import type { BaseElement, DamageType, LootEntry, Modifier, MonsterDef, PathId, TechniqueDef } from '../../data/types';
@@ -384,8 +385,13 @@ export function techniqueReached(state: GameState, t: TechniqueDef): boolean {
   return state.player.realm >= (t.realm ?? 0) && pathLevel(state, t.path) >= t.pathLevel;
 }
 
+/** Casts an art counts as having: its own, or half the best earlier chapter of its family (data/techniqueFamilies.ts). */
+export function masteryUses(state: GameState, techniqueId: string): number {
+  return familyUses(state.techniqueMastery, techniqueId);
+}
+
 export function masteryTier(state: GameState, techniqueId: string): number {
-  const uses = state.techniqueMastery[techniqueId] ?? 0;
+  const uses = masteryUses(state, techniqueId);
   let tier = 0;
   MASTERY_TIERS.forEach((t, i) => {
     if (uses >= t.uses) tier = i;
@@ -544,7 +550,7 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
   }
   if (!freeCast) p.qi -= t.qiCost * costMult * (1 - abilityValue(s, 'yang') / 100);
   c.cooldowns[t.id] = t.cooldownSec * masteryCooldownMult(tier);
-  s.techniqueMastery[t.id] = (s.techniqueMastery[t.id] ?? 0) + (atUnity(s, 'calligraphy') ? 2 : 1);
+  s.techniqueMastery[t.id] = masteryUses(s, t.id) + (atUnity(s, 'calligraphy') ? 2 : 1);
   const newTier = masteryTier(s, t.id);
   if (newTier > tier) g.log(`${t.name} reaches ${MASTERY_TIERS[newTier].name}!`, 'success');
 

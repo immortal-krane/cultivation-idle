@@ -42,8 +42,9 @@ describe('the methods', () => {
   it('are the owner’s Soul Arts and body refinement arts, learned from their scrolls', () => {
     for (const m of SOUL_METHODS) expect(TECHNIQUES[m.techniqueId]?.path, m.techniqueId).toBe('soul');
     for (const m of BODY_METHODS) expect(TECHNIQUES[m.techniqueId]?.path, m.techniqueId).toBe('quan');
-    expect(SOUL_METHODS).toHaveLength(10);
-    expect(BODY_METHODS).toHaveLength(10);
+    // Ten each, and eleven later chapters (release 5, 2026-11-12).
+    expect(SOUL_METHODS).toHaveLength(21);
+    expect(BODY_METHODS).toHaveLength(21);
   });
 });
 

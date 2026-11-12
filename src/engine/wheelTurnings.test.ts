@@ -82,6 +82,17 @@ describe('echoes and vows', () => {
 });
 
 describe('the ledger says what the wheel does', () => {
+  it('names your own sect among what is lost, and rebirth does lose it (lan0306)', () => {
+    const g = made();
+    g.state.player.realm = 4;
+    expect(rebirthLedger(g.state).lose.join()).not.toMatch(/sect you founded/);
+    g.state.ownSect.founded = true;
+    g.state.ownSect.name = 'Azure Peak Sect';
+    expect(rebirthLedger(g.state).lose.join()).toMatch(/Azure Peak Sect, the sect you founded/);
+    endLife(g, 'voluntary');
+    expect(rebirthState(g.state)!.ownSect.founded).toBe(false);
+  });
+
   it('moves the abode, manuals and arts to "keep" only with their perks, as rebirth does', () => {
     const g = made();
     g.state.player.realm = 4;

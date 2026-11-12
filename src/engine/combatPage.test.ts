@@ -109,9 +109,10 @@ describe('the catalogue', () => {
     for (const path of paths) {
       const mine = arts.filter((a) => a.path === path);
       for (let i = 1; i < mine.length; i++) expect(mine[i].realm!, `${path} ${mine[i].name}`).toBeGreaterThanOrEqual(mine[i - 1].realm!);
-      expect(Math.max(...mine.map((a) => a.realm!))).toBeGreaterThanOrEqual(13);
+      expect(Math.max(...mine.map((a) => a.realm!))).toBeGreaterThanOrEqual(40);
     }
-    expect(arts.length).toBe(119);
+    // 119 from the catalogue, and 11 a path for the realms that had none (release 5, 2026-11-12).
+    expect(arts.length).toBe(119 + 121);
   });
 
   it('every art and method has a scroll that a boss of its realm or above drops', () => {
@@ -135,7 +136,8 @@ describe('the catalogue', () => {
 
   it('keeps the cultivation methods below a matched method of the grade above', () => {
     for (const m of CATALOGUE_MANUALS) expect(m.cultivationMult, m.id).toBeLessThanOrEqual(3.6);
-    expect(CATALOGUE_MANUALS.length).toBe(12);
+    // Twelve, and a later chapter for each band past Dao Ancestor (2026-11-12).
+    expect(CATALOGUE_MANUALS.length).toBe(12 + 8);
   });
 });
 

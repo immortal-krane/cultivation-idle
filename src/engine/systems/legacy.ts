@@ -196,6 +196,8 @@ export function rebirthLedger(state: GameState): RebirthLedger {
   const daos = Object.values(state.daos).filter((d) => d.level > 0).length;
   if (daos) keep.push(`${plural(daos, 'Dao')}, waking again as your realm can hold them`);
   if (state.clan.founded) keep.push(`${state.clan.name}: your clan's name and seat`);
+  // Your own sect does not follow you, and the list never said so (lan0306, 2026-11-12).
+  if (state.ownSect.founded) lose.push(`${state.ownSect.name}, the sect you founded: its halls, disciples and every sect that submitted to it`);
   if (state.legacy.universe.epoch > 0) keep.push('Your universe');
   (has('rememberedManuals') ? keep : lose).push(plural(p.learnedManuals.length, 'cultivation manual'));
   (has('rememberedTechniques') ? keep : lose).push(plural(p.learnedTechniques.length, 'combat technique'));

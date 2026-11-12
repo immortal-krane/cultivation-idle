@@ -159,7 +159,7 @@ const PATH_WORD: Record<PathId, string> = {
   jian: 'Sword', dao: 'Saber', qiang: 'Spear', gun: 'Staff', bian: 'Whip', shan: 'Fan', quan: 'Fist', soul: 'Soul', spell: 'Spell', poison: 'Venom', formation: 'Array',
 };
 /** The rank the ladder's numbers stop climbing at: past Dao Ancestor, strength is the realm's own. */
-const LADDER_TOP = 17;
+export const LADDER_TOP = 17;
 
 function epithetFor(path: PathId, realm: number, l: PathLadder): string {
   if (realm <= LADDER_TOP) return pick(l.epithets, realm);

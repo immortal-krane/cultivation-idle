@@ -3,7 +3,7 @@ import { BURST, STRIKE_SEC } from '../../data/hunt';
 import { ITEMS } from '../../data/items';
 import { playerStats } from '../stats';
 import { addStat, type GameContext, type GameState } from '../state';
-import { artBlowAt, blowAt, blowFrom, killExperience, killSpoils, masteryCooldownMult, masteryCostMult, masteryEffectMult, masteryTier } from './combat';
+import { artBlowAt, blowAt, blowFrom, killExperience, killSpoils, masteryCooldownMult, masteryCostMult, masteryEffectMult, masteryTier, masteryUses } from './combat';
 import { MASTERY_TIERS, MONSTERS, PATHS, TECHNIQUES } from '../../data/combat';
 import type { MonsterDef, TechniqueDef } from '../../data/types';
 import { itemCount, payCost } from './inventory';
@@ -156,7 +156,7 @@ export function castByHand(g: GameContext, slot: number, target: MonsterDef | nu
   s.player.qi -= t.qiCost * masteryCostMult(tier);
   if (t.hpCostPct) s.player.hp -= (stats.maxHp * t.hpCostPct) / 100;
   if (t.flagCost) payCost(s, t.flagCost.itemId, t.flagCost.qty);
-  s.techniqueMastery[t.id] = (s.techniqueMastery[t.id] ?? 0) + 1;
+  s.techniqueMastery[t.id] = masteryUses(s, t.id) + 1;
   const newTier = masteryTier(s, t.id);
   if (newTier > tier) g.log(`${t.name} reaches ${MASTERY_TIERS[newTier].name}!`, 'success');
   let healed = 0;
