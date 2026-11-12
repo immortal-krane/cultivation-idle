@@ -1260,6 +1260,36 @@ export function unreadableExport(key: string): string | null {
   }
 }
 
+/**
+ * Whether the save set aside under this key can be read by this build. A save from a newer version
+ * is set aside by an older page (an itch tab still on last week's build, Zacksterkills 2026-11-12),
+ * and the build after can read it: then it can be restored where it is, with no string to move.
+ */
+export function unreadableStatus(key: string): 'readable' | 'newer' | 'broken' | null {
+  let json: string | null;
+  try {
+    json = localStorage.getItem(unreadableKeyFor(key));
+  } catch {
+    return null;
+  }
+  if (!json) return null;
+  try {
+    deserialize(json);
+    return 'readable';
+  } catch (e) {
+    return /newer version/.test((e as Error).message) ? 'newer' : 'broken';
+  }
+}
+
+/** Forget the save set aside under this key, once it has been restored. */
+export function clearUnreadable(key: string): void {
+  try {
+    localStorage.removeItem(unreadableKeyFor(key));
+  } catch {
+    // Storage gone: nothing to clear.
+  }
+}
+
 export function clearStorage(key: string): void {
   try {
     localStorage.removeItem(key);

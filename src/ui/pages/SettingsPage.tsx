@@ -17,7 +17,7 @@ import { useSession } from '../auth/useSession';
 import { PageHeader } from '../components';
 import { InstallButton } from '../pwa/InstallButton';
 import { useGame } from '../useGame';
-import { unreadableExport } from '../../engine/save';
+import { clearUnreadable, unreadableExport, unreadableStatus } from '../../engine/save';
 import { PageGlyph } from '../art/Art';
 import { UNLOCKS } from '../../data/unlocks';
 import { DETAIL_OPTIONS } from '../../data/detail';
@@ -415,8 +415,43 @@ async function copyExport(text: string, setMessage: (m: string) => void): Promis
     await navigator.clipboard.writeText(text);
     setMessage('Copied to clipboard.');
   } catch {
-    setMessage('Your browser would not let the game copy for you. Select the text above and copy it yourself.');
+    // itch.io runs the game in a frame that is not allowed the clipboard API. The old way of copying,
+    // from a selected text box, still works there.
+    if (copyBySelection(text)) setMessage('Copied to clipboard.');
+    else setMessage('Your browser would not let the game copy for you. Use "Save as a file" instead.');
   }
+}
+
+function copyBySelection(text: string): boolean {
+  const box = document.createElement('textarea');
+  box.value = text;
+  box.setAttribute('readonly', '');
+  box.style.position = 'fixed';
+  box.style.left = '-9999px';
+  document.body.appendChild(box);
+  try {
+    box.select();
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  } finally {
+    box.remove();
+  }
+}
+
+/**
+ * The save as a file. A long life's export is hundreds of thousands of characters, and copying that
+ * out of a text box is where players got stuck (Zacksterkills, on itch, 2026-11-12).
+ */
+function downloadExport(text: string, name: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `ascendant-dao-${name.replace(/[^A-Za-z0-9]+/g, '-').toLowerCase() || 'save'}-${new Date().toISOString().slice(0, 10)}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 /**
@@ -481,18 +516,37 @@ export function SettingsPage() {
   const game = useGame();
   const s = game.state;
   const [exported, setExported] = useState('');
-  const [lost] = useState(() => unreadableExport(game.storageKey));
+  const [lost, setLost] = useState(() => unreadableExport(game.storageKey));
+  const [lostStatus] = useState(() => unreadableStatus(game.storageKey));
+  const [confirmRestore, setConfirmRestore] = useState(false);
   const [importText, setImportText] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
 
-  const doImport = () => {
+  const doImport = (text = importText) => {
     try {
-      game.importSave(importText);
+      game.importSave(text);
+      game.save();
       setMessage('Save imported.');
       setImportText('');
     } catch (e) {
       setMessage(`Import failed: ${(e as Error).message}`);
+    }
+  };
+  const importFile = async (file: File | undefined) => {
+    if (!file) return;
+    doImport((await file.text()).trim());
+  };
+  const restoreLost = () => {
+    if (!lost) return;
+    try {
+      game.importSave(lost);
+      game.save();
+      clearUnreadable(game.storageKey);
+      setLost(null);
+      setMessage('Your earlier cultivator is back.');
+    } catch (e) {
+      setMessage(`It could not be restored: ${(e as Error).message}`);
     }
   };
 
@@ -530,10 +584,30 @@ export function SettingsPage() {
               <h3 className="danger-text">A save this browser could not read</h3>
               <div className="muted text-sm">
                 When the game was opened here, the save already in this browser could not be read, so a new one began.
-                The old one was kept. Export it below and send the string to the developer, who can recover it.
+                The old one was kept.
               </div>
+              {lostStatus === 'readable' && (
+                <div className="jade text-sm">This version of the game can read it now. Restore it to carry on where you were.</div>
+              )}
+              {lostStatus === 'newer' && (
+                <div className="muted text-sm">
+                  It was made by a newer version of the game than this page is running. Reload the page to get the newest
+                  version, and it can be restored here.
+                </div>
+              )}
+              {lostStatus === 'broken' && <div className="muted text-sm">Save it as a file and send it to the developer, who can recover it.</div>}
               <div className="row wrap">
-                <button onClick={() => setExported(lost)}>Export the unreadable save</button>
+                {lostStatus === 'readable' &&
+                  (confirmRestore ? (
+                    <>
+                      <button className="danger" onClick={restoreLost}>Yes, replace the cultivator I have now</button>
+                      <button onClick={() => setConfirmRestore(false)}>Keep this one</button>
+                    </>
+                  ) : (
+                    <button onClick={() => setConfirmRestore(true)}>Restore it</button>
+                  ))}
+                <button onClick={() => downloadExport(lost, 'earlier-save')}>Save it as a file</button>
+                <button onClick={() => setExported(lost)}>Show it as text</button>
               </div>
             </section>
           )}
@@ -542,6 +616,7 @@ export function SettingsPage() {
             <h3>Export save</h3>
             <div className="row wrap">
               <button onClick={() => { game.save(); setMessage('Saved.'); }}>Save now</button>
+              <button onClick={() => downloadExport(game.exportSave(), s.player.name)}>Save as a file</button>
               <button onClick={() => setExported(game.exportSave())}>Generate export string</button>
               {exported && (
                 <button onClick={() => void copyExport(exported, setMessage)}>Copy</button>
@@ -563,9 +638,15 @@ export function SettingsPage() {
               <span className="muted text-sm">Paste an export string</span>
               <textarea rows={4} value={importText} onChange={(e) => setImportText(e.target.value)} />
             </label>
-            <button disabled={!importText.trim()} onClick={doImport}>
-              Import (replaces current game)
-            </button>
+            <div className="row wrap">
+              <button disabled={!importText.trim()} onClick={() => doImport()}>
+                Import (replaces current game)
+              </button>
+              <label className="row wrap text-sm" style={{ gap: 6, maxWidth: '100%' }}>
+                <span className="muted">or load a saved file</span>
+                <input type="file" accept=".txt,text/plain" aria-label="Load a saved file (replaces current game)" style={{ maxWidth: '100%' }} onChange={(e) => void importFile(e.target.files?.[0])} />
+              </label>
+            </div>
           </section>
 
           <section className="panel col">

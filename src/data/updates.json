@@ -1,5 +1,73 @@
 [
   {
+    "date": "2026-11-12",
+    "title": "The Technique Overhaul",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Techniques",
+        "items": [
+          "Every art now shows the realm it opens at, and its hint says truly where it is learned.",
+          "Grades follow the whole road in fifteen bands, from Mortal to Eternal. Nothing past Dao Ancestor is stuck at Chaos any more.",
+          "Past Dao Ancestor, a newer art always beats an older one. Slower arts hit harder for their wait.",
+          "Each path's signature arts now use what the path builds: sword intent, blood qi, venom, the element chain, array flags and the rest.",
+          "Stances grow stronger with mastery, as strikes already did.",
+          "Names with a doubled word (\"Sword Sword\") are gone."
+        ]
+      },
+      {
+        "heading": "Families and mastery",
+        "items": [
+          "Every art belongs to a family: its path and its role, such as strikes, finishers or stances.",
+          "A newer art in a family starts with half the mastery of the best one before it, so moving up no longer means starting from nothing."
+        ]
+      },
+      {
+        "heading": "New arts and methods",
+        "items": [
+          "121 new named arts, one per path for Golden Immortal, Immortal Venerate and every band past Dao Ancestor.",
+          "The new fist and soul arts are also new body and soul methods.",
+          "Eight new cultivation scriptures, one for each band past Dao Ancestor."
+        ]
+      },
+      {
+        "heading": "Techniques page",
+        "items": [
+          "Browse every art by realm, and filter by path, role, and what you have: learned, on a belt, open to you now, or at your next realm."
+        ]
+      },
+      {
+        "heading": "Breakthroughs and companions",
+        "items": [
+          "Before a breakthrough, the panel names the heart demons you'll meet on entering the realm.",
+          "Seeing your Dao companion through a breakthrough now really moves them up.",
+          "With every natal bond full, a new piece replaces the one in its own slot.",
+          "Treasure ranks give more the higher they stand."
+        ]
+      },
+      {
+        "heading": "Storage and crafting",
+        "items": [
+          "The Storage Ring has Glyphs and Seals & Tallies tabs, and glyphs can be sold at auction.",
+          "Tools and other crafts without grades show their ruin chance.",
+          "Drops show how many you already hold."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "Loading no longer sticks at 0% after time away.",
+          "Switching manuals while a level is stabilizing no longer loses qi.",
+          "A higher-level attack talisman always does more damage than a lower one.",
+          "The Dao of Body Refinement at Unity now also spares you the injury from a failed body trial.",
+          "If one part of a save breaks, the rest of the game keeps running, and the Chronicle says what broke.",
+          "The rebirth screen now says your own sect does not follow you to a new life."
+        ]
+      }
+    ],
+    "next": "bosses with habits you prepare for, and the Dao trials."
+  },
+  {
     "date": "2026-11-10",
     "title": "A Smarter Queue, a Smoother Game, and Rules for Your Arts",
     "intro": "",
@@ -1147,43 +1215,5 @@
       }
     ],
     "next": "A complete codex, with where to get every item and a button to go there."
-  },
-  {
-    "date": "2026-10-22",
-    "title": "A Bigger World Map",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "New Maps",
-        "items": [
-          "The mortal world has a brand-new painting, far bigger and more detailed than before.",
-          "The Upper Lands have their own painted map now, climbing from broken mountains at the bottom to pure light at the top.",
-          "Every town, sect and road sits on its own painted place."
-        ]
-      },
-      {
-        "heading": "Zoom In",
-        "items": [
-          "Scroll the mouse wheel or pinch on a phone to zoom in up to four times, then drag to look around.",
-          "The + and - buttons in the bottom-right corner do the same, and the third button shows the whole map again.",
-          "Zoom in close and each region's hunting grounds appear by name, right where they lie on the land. Tap one to open its region.",
-          "Town names stay the same size however close you look, so you see more land, not bigger labels."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "Names, crests and road tags never cover each other, on phones or wide screens.",
-          "Dragging the map no longer opens the town under your finger when you let go."
-        ]
-      },
-      {
-        "heading": "Coming Soon",
-        "items": [
-          "The new painting already shows eight lands you can't visit yet: a great trading city, a farming plain, highland ruins, a desert of tombs, an island harbour, a haunted fen, the tallest peaks in the world and an ancient forest. They're next."
-        ]
-      }
-    ],
-    "next": "The eight new regions."
   }
 ]

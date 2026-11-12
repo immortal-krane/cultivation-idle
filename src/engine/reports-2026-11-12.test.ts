@@ -97,3 +97,17 @@ describe('one broken part of a save (CannonVulcan)', () => {
     expect(new Set(said.map((l) => l.text)).size).toBe(said.length);
   });
 });
+
+describe('insight for a Dao still waking from a past life (WNGMN05)', () => {
+  it('goes to a Dao that can learn, instead of round and round until the game gives up', async () => {
+    const { feedDaos } = await import('./systems/dao');
+    const game = newSimGame(3) as unknown as Game;
+    const s = game.state;
+    s.player.realm = 12;
+    // A past life knew the Dao of Gu to 5; this one has woken it only to 2, with its bar not full.
+    s.legacy.remembered = { ...(s.legacy.remembered ?? { daos: {} }), daos: { ...(s.legacy.remembered?.daos ?? {}), gu: 5 } } as typeof s.legacy.remembered;
+    s.daos.gu = { ...s.daos.gu, level: 2, percent: 10 };
+    expect(() => feedDaos(game, ['gu'], 1000)).not.toThrow();
+    expect(s.daos.gu.percent).toBe(10);
+  });
+});

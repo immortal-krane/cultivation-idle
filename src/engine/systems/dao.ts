@@ -229,10 +229,15 @@ export function grantEpiphany(g: GameContext, id: DaoId): void {
   g.log(`Epiphany! Your next breakthrough in the ${DAOS[id].name} is assured.`, 'success');
 }
 
-/** Whether a Dao can take insight now: open to your realm, below Unity, and not at its bottleneck. */
+/**
+ * Whether a Dao can take insight now: open to your realm, below Unity, not at its bottleneck, and not
+ * still waking from a past life. A waking Dao hands its insight on (gainInsight); counted here as one
+ * that can learn, the insight was handed back to it, and on until the stack ran out (WNGMN05, feeding
+ * Gu in a later life, 2026-11-12).
+ */
 function canLearn(state: GameState, id: DaoId): boolean {
   const d = state.daos[id];
-  return !!d && daoOpen(state.player.realm, id) && d.level < MAX_DAO_LEVEL && d.percent < DAO_PERCENT_MAX;
+  return !!d && daoOpen(state.player.realm, id) && d.level < MAX_DAO_LEVEL && d.percent < DAO_PERCENT_MAX && !daoStillWaking(state, id);
 }
 
 /**
