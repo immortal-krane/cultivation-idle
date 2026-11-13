@@ -4,6 +4,7 @@ import { coreOfRealm } from '../../data/highRealms';
 import {
   DEVOURS_PER_RANK,
   DEVOUR_POTENCY_STEP,
+  devourOnlyRank,
   FINDABLE_TREASURES,
   NASCENT_RECIPE_BY_ELEMENT,
   rankingOf,
@@ -322,11 +323,19 @@ export function temperBlocker(state: GameState, uid: number): string | null {
   const def = treasureDef(inst);
   if (def.artificial) return 'A treasure made by hand is finished as it is.';
   if (inst.defId === rankingOf(def)[0].id) return 'It already stands first on its Ranking.';
+  // The top places are reached only by devouring, as the Ranking says (review F19).
+  if (def.rank - 1 <= devourOnlyRank(def)) return `Only devouring takes a treasure to rank ${devourOnlyRank(def)} and above.`;
   if (inst.temperedDay === treasureDay(state)) return 'Tempered today already. Tomorrow.';
   const cost = temperCost(state, inst);
   if (itemCount(state, cost.core) < cost.cores) return `Needs ${cost.cores} ${ITEMS[cost.core].name}s.`;
   if (state.spiritStones < cost.stones) return `Needs ${cost.stones.toLocaleString()} spirit stones.`;
   return null;
+}
+
+/** Whether tempering now would fill the bar, so the treasure climbs and becomes the next one up. */
+export function temperClimbs(state: GameState, uid: number): boolean {
+  const inst = findTreasure(state, uid);
+  return !!inst && inst.devourPoints + TEMPER_POINTS >= DEVOURS_PER_RANK;
 }
 
 /** Temper a treasure once a day: half a devouring's worth of progress toward its next place. */

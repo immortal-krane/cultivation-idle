@@ -29,6 +29,16 @@ export function travelDaysLeft(state: GameState): number {
   return Math.max(0, Math.ceil((state.map.arrivesOnDay - dayNow(state)) * 10) / 10);
 }
 
+/**
+ * The length of the journey under way, fixed when you set out: a breakthrough on the road does not
+ * rewrite how far you have come. A journey begun before this was kept is measured as it was.
+ */
+export function journeyDays(state: GameState): number {
+  if (!isTravelling(state)) return 0;
+  const from = state.map.departedOnDay;
+  return from === undefined ? Math.max(travelDaysLeft(state), roadDaysTo(state, state.map.travellingTo!)) : Math.max(0, state.map.arrivesOnDay - from);
+}
+
 /** How long the road to a region takes you, at your realm (data/map.ts, roadDays). */
 export function roadDaysTo(state: GameState, toId: string): number {
   const to = REGION_MAP_BY_ID[toId];
@@ -70,6 +80,7 @@ export function travelTo(ctx: GameContext, toId: string): boolean {
   s.map.travellingTo = toId;
   // Exact, not rounded to the day: a road shortened by your realm ends partway through one.
   s.map.arrivesOnDay = dayNow(s) + days;
+  s.map.departedOnDay = dayNow(s);
   // A cultivator circulates qi as they walk. The road used to stop everything, cultivation too, and
   // a few days on it is a quarter of an hour of play with nothing happening; a player said so.
   // Everything else still waits for the town at the end of it.

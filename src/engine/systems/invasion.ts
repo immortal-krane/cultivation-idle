@@ -9,6 +9,7 @@ import {
   invasionPurse,
   type InvasionKind,
 } from '../../data/invasions';
+import { realmFightBlocker } from './secretRealm';
 import { REGION_MAP_BY_ID } from '../../data/map';
 import { MONSTERS } from '../../data/combat';
 import { SETTLEMENT_BY_ID, SETTLEMENTS } from '../../data/settlements';
@@ -115,6 +116,8 @@ export function invasionBlocker(g: GameContext): string | null {
   const a = s.invasion.active;
   if (!a) return 'No town is besieged.';
   if (s.action?.type === 'invasion') return 'You are already at the gate.';
+  const inRealm = realmFightBlocker(s);
+  if (inRealm) return inRealm;
   if (s.player.hp < playerStats(s, g.mods()).maxHp * INVASION_MIN_HP) return 'Recover at least half your vitality before you go out to meet them.';
   return null;
 }

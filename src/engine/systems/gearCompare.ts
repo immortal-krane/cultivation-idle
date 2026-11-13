@@ -1,0 +1,50 @@
+import { ITEMS } from '../../data/items';
+import type { DamageType } from '../../data/types';
+import { computeTotals } from '../modifiers';
+import type { GameState } from '../state';
+import { playerStats, type CombatStats } from '../stats';
+
+// What wearing a piece really does to you, from the same calculation combat uses: natal growth,
+// tempering, refinement, attack speed and every layered bonus counted. Comparing only the numbers
+// printed on two items could recommend the weaker build (review F10, 2026-11-12).
+
+export interface FinalStatChange {
+  id: string;
+  label: string;
+  before: number;
+  after: number;
+  /** Whether a higher number is better (attack interval is the one where it is not). */
+  higherIsBetter: boolean;
+  /** How to show the number. */
+  kind: 'flat' | 'pct' | 'perSec';
+}
+
+const DEFENSE_NAMES: Record<DamageType, string> = { physical: 'Physical defense', qi: 'Qi defense', soul: 'Soul defense' };
+
+type Row = Omit<FinalStatChange, 'before' | 'after'> & { value: number };
+
+function rows(st: CombatStats): Row[] {
+  return [
+    { id: 'maxHp', label: 'Vitality', value: st.maxHp, higherIsBetter: true, kind: 'flat' },
+    { id: 'attack', label: 'Attack', value: st.attack, higherIsBetter: true, kind: 'flat' },
+    { id: 'speed', label: 'Attacks a second', value: 1 / st.attackIntervalSec, higherIsBetter: true, kind: 'perSec' },
+    { id: 'accuracy', label: 'Accuracy', value: st.accuracy, higherIsBetter: true, kind: 'flat' },
+    { id: 'evasion', label: 'Evasion', value: st.evasion, higherIsBetter: true, kind: 'flat' },
+    ...(Object.keys(DEFENSE_NAMES) as DamageType[]).map((t) => ({ id: `def_${t}`, label: DEFENSE_NAMES[t], value: st.defense[t], higherIsBetter: true, kind: 'flat' as const })),
+    { id: 'crit', label: 'Crit chance', value: st.critChance * 100, higherIsBetter: true, kind: 'pct' },
+    { id: 'lifesteal', label: 'Lifesteal', value: st.lifesteal * 100, higherIsBetter: true, kind: 'pct' },
+    { id: 'maxQi', label: 'Qi', value: st.maxQi, higherIsBetter: true, kind: 'flat' },
+  ];
+}
+
+/** Your final combat numbers now, and with this piece worn in its slot instead; only those that change. */
+export function finalStatChanges(state: GameState, itemId: string): FinalStatChange[] {
+  const slot = ITEMS[itemId]?.equip?.slot;
+  if (!slot || state.equipment[slot] === itemId) return [];
+  const worn: GameState = { ...state, equipment: { ...state.equipment, [slot]: itemId } };
+  const now = rows(playerStats(state, computeTotals(state)));
+  const then = rows(playerStats(worn, computeTotals(worn)));
+  return now
+    .map((r, i) => ({ id: r.id, label: r.label, higherIsBetter: r.higherIsBetter, kind: r.kind, before: r.value, after: then[i].value }))
+    .filter((r) => Math.abs(r.after - r.before) > Math.max(1e-6, Math.abs(r.before) * 1e-4));
+}

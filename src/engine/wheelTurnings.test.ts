@@ -4,9 +4,15 @@ import { Game } from './game';
 import { upgradeRaw } from './save';
 import { createInitialState, type PastLife } from './state';
 import { computeTotals } from './modifiers';
-import { chooseEcho, chooseVow, endLife, lifeImprints, rebirthLedger, rebirthState, wheelTurnings } from './systems/legacy';
+import { chooseEcho, chooseVow, endLife, lifeImprints, rebirthLedger, rebirthState, recordLife, wheelTurnings } from './systems/legacy';
 
 const life = (realm: number): PastLife => ({ life: 1, name: 'x', realm, stage: 0, cause: 'voluntary', imprints: 1, ageYears: 20, endedAt: 0, breakdown: [] });
+
+/** Lives already lived: the record of them, and the list the Legacy page shows. */
+function lived(g: Game, realms: number[]): void {
+  g.state.legacy.pastLives = realms.map(life);
+  g.state.legacy.lifetime = realms.reduce((r, realm) => recordLife(r, realm, 0), { turned: 0, furthest: 0, bestClimb: 0 });
+}
 
 function made(): Game {
   const g = new Game(createInitialState(4, 0), 'test');
@@ -18,7 +24,7 @@ function made(): Game {
 describe('the wheel turning', () => {
   it('counts lives that climbed near the furthest, and not short ones', () => {
     const g = made();
-    g.state.legacy.pastLives = [life(2), life(5), life(4), life(1), life(3), life(6)];
+    lived(g, [2, 5, 4, 1, 3, 6]);
     // 2: too low. 5: yes. 4: one short, yes. 1: no. 3: two short of 5, no. 6: yes.
     expect(wheelTurnings(g.state)).toBe(3);
   });
@@ -26,7 +32,7 @@ describe('the wheel turning', () => {
   it('stops at its cap, and speeds cultivation and skills', () => {
     const g = made();
     const before = computeTotals(g.state).cultivationPct;
-    g.state.legacy.pastLives = Array.from({ length: 30 }, () => life(5));
+    lived(g, Array.from({ length: 30 }, () => 5));
     expect(wheelTurnings(g.state)).toBe(TURNING_CAP);
     const after = computeTotals(g.state);
     expect(after.cultivationPct).toBeCloseTo(((1 + before / 100) * (1 + (TURNING_CAP * TURNING_PCT) / 100) - 1) * 100, 5);

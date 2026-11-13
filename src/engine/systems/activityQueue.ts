@@ -16,6 +16,7 @@ import { canTemper } from './physique';
 import { canPerform, effectiveInterval } from './skills';
 import { nurtureBlocker } from './soul';
 import { belowBlocker } from './worldBelow';
+import { realmFightBlocker } from './secretRealm';
 
 // One queue for every activity (El [FATE], 2026-11-09). The work queue (crafts, a player's
 // suggestion) and the combat queue (Fěr, XjoeCZ) were two lists on two pages; now crafts, fights and
@@ -152,7 +153,7 @@ function tryStart(g: GameContext, job: QueueJob): string | null {
   if (job.kind === 'fight') {
     const region = REGIONS.find((r) => r.id === job.regionId);
     if (!region || !MONSTERS[job.monsterId]) return 'That beast is not there';
-    const below = belowBlocker(s, region);
+    const below = belowBlocker(s, region) ?? realmFightBlocker(s);
     if (below) return below;
     if (s.combat) s.combat.nextMonsterId = job.monsterId;
     else s.combat = { ...newCombatState(job.monsterId), resource: 0 };

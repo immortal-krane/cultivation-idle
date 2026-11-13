@@ -145,9 +145,24 @@ export function enterWithSeal(g: GameContext, realmId: string, now: number): boo
   return beginRun(g, def, -sealDay(now), now + def.openMinutes * 60_000);
 }
 
+/** Why a fight cannot start now: you are inside a secret realm, which is a fight of its own. */
+export function realmFightBlocker(state: GameState): string | null {
+  const def = currentRealm(state);
+  return def ? `You are inside the ${def.name}. Leave it first.` : null;
+}
+
 function beginRun(g: GameContext, def: SecretRealmDef, openingId: number, closesAt: number): boolean {
   const s = g.state;
   const realmId = def.id;
+  // One dangerous encounter at a time: a hunt, a dungeon or an invasion under way stops at the door,
+  // and the vitality it left you with is the vitality you carry in (review F35).
+  const a = s.action;
+  if (a && (a.type === 'combat' || a.type === 'dungeon' || a.type === 'invasion')) {
+    s.action = null;
+    s.combat = null;
+    s.buffs = s.buffs.filter((b) => b.kind !== 'technique');
+    g.log('You break off the fight to step into the secret realm.', 'info');
+  }
   const run: SecretRealmRun = {
     realmId,
     openingId,

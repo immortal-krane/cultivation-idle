@@ -155,7 +155,12 @@ export function isDaoAtBottleneck(state: GameState, id: DaoId): boolean {
  * long at one realm saw dozens "ready" at once and none would break (Fĕ̈r).
  */
 export function isDaoReady(state: GameState, id: DaoId): boolean {
-  return isDaoAtBottleneck(state, id) && !daoRealmBlocker(state, id) && !(state.daos[id].confusionSec > 0);
+  const d = state.daos[id];
+  if (!isDaoAtBottleneck(state, id) || daoRealmBlocker(state, id) || d.confusionSec > 0) return false;
+  // Ready means an attempt can really be made: a Dao Barrier takes a catalyst you hold, unless an
+  // epiphany has assured it (the same rule as daoBreakthroughPreview; review F09).
+  const barrier = DAO_BARRIER_LEVELS.includes(d.level + 1);
+  return !barrier || d.epiphany || daoCatalysts(state, id).length > 0;
 }
 
 /**
@@ -194,7 +199,10 @@ export function gainInsight(g: GameContext, id: DaoId, amount: number): void {
   const bar = daoInsightBar(id, d.level);
   const before = d.percent;
   d.percent = Math.min(DAO_PERCENT_MAX, d.percent + (gained / bar) * DAO_PERCENT_MAX);
-  addStat(s, 'insightGained', gained);
+  // What went past 100% goes to the bank for the next level, and counts there.
+  const taken = ((d.percent - before) / DAO_PERCENT_MAX) * bar;
+  addStat(s, 'insightGained', taken);
+  if (gained > taken) bankInsight(s, id, gained - taken);
 
   // Every tenth is worth telling the player about, because every tenth pays.
   const crossed = Math.floor(d.percent / DAO_TENTH) > Math.floor(before / DAO_TENTH);
@@ -216,7 +224,10 @@ function bankInsight(state: GameState, id: DaoId, gained: number): void {
   const d = state.daos[id];
   if (d.level + 1 >= MAX_DAO_LEVEL) return;
   const bar = daoInsightBar(id, d.level + 1);
-  d.banked = Math.min(DAO_PERCENT_MAX, (d.banked ?? 0) + (gained / bar) * DAO_PERCENT_MAX);
+  const before = d.banked ?? 0;
+  d.banked = Math.min(DAO_PERCENT_MAX, before + (gained / bar) * DAO_PERCENT_MAX);
+  // Banked insight is insight gained: Seek the Dao counts it, as much as the bank took (review F47).
+  addStat(state, 'insightGained', ((d.banked - before) / DAO_PERCENT_MAX) * bar);
 }
 
 export function grantEpiphany(g: GameContext, id: DaoId): void {
@@ -559,6 +570,8 @@ export function gainUniqueInsight(g: GameContext, amount: number): void {
   const gained = amount * (1 + g.mods().insightPct / 100);
   const before = u.percent;
   u.percent = Math.min(DAO_PERCENT_MAX, u.percent + (gained / uniqueInsightToNext(u.level)) * DAO_PERCENT_MAX);
+  // Insight into your own Dao is insight gained too (Seek the Dao).
+  addStat(g.state, 'insightGained', ((u.percent - before) / DAO_PERCENT_MAX) * uniqueInsightToNext(u.level));
   if (u.percent >= DAO_PERCENT_MAX) {
     g.log(`Your comprehension of the ${def.name} is complete at this level. Break through on the Dao page.`, 'info');
     g.invalidate();

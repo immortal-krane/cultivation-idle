@@ -31,7 +31,7 @@ import { pronouns } from '../../data/pronouns';
 import { bondLevel } from './companions';
 import type { BonusLayer, Modifier } from '../../data/types';
 import { awakenDaos, rememberLife } from './memory';
-import { addStat, createInitialState, type GameContext, type GameState, type ModifierTotals, type PastLife } from '../state';
+import { addStat, createInitialState, type GameContext, type GameState, type LifetimeRecord, type ModifierTotals, type PastLife } from '../state';
 
 // Lifespan, death and reincarnation. See docs/SPEC.md (M7) §1–2.
 
@@ -39,9 +39,21 @@ export function perkRank(state: GameState, id: string): number {
   return state.legacy.perks[id] ?? 0;
 }
 
+/** The least share of its years a life keeps, however many cuts stack (a Vow among them). */
+export const LIFESPAN_SHARE_FLOOR = 0.25;
+
+/**
+ * The share of its years a life has: more with Ageless, less under the Vow of Few Years. The cut used
+ * to be clamped away, so the Vow paid its imprints for a hardship that was never felt (review F29).
+ */
+export function lifespanShare(state: GameState, mods: ModifierTotals): number {
+  const pct = state.player.lifespanCutWaived ? Math.max(0, mods.lifespanPct) : mods.lifespanPct;
+  return Math.max(LIFESPAN_SHARE_FLOOR, 1 + pct / 100);
+}
+
 export function effectiveLifespan(state: GameState, mods: ModifierTotals): number {
   // A share (Ageless) grows with the realm; a flat number of years stops mattering a few realms on.
-  return (REALMS[state.player.realm].lifespan + state.player.lifespanBonus + mods.lifespanFlat) * (1 + Math.max(0, mods.lifespanPct) / 100);
+  return (REALMS[state.player.realm].lifespan + state.player.lifespanBonus + mods.lifespanFlat) * lifespanShare(state, mods);
 }
 
 /**
@@ -101,7 +113,7 @@ export function lifeImprintBreakdown(state: GameState): { label: string; value: 
   // ground walked before pays a quarter. Without this, many short lives to Grade 3 out-earned one
   // long one, and rebirth became a farm rather than a last resort.
   const here = climbImprints(p.realm, p.stage);
-  const before = Math.max(0, ...state.legacy.pastLives.map((l) => climbImprints(l.realm, l.stage)));
+  const before = state.legacy.lifetime.bestClimb;
   const fresh = Math.max(0, here - before);
   const again = Math.min(here, before) * REPEAT_CLIMB_SHARE;
   if (fresh > 0) parts.push({ label: `Reached ${realmStageName(p.realm, p.stage)}`, value: fresh });
@@ -142,13 +154,17 @@ export function vowKept(state: GameState): boolean {
 
 /** How many past lives have turned the wheel, up to the cap. */
 export function wheelTurnings(state: GameState): number {
-  let furthest = 0;
-  let turned = 0;
-  for (const l of state.legacy.pastLives) {
-    if (lifeTurns(l.realm, furthest)) turned++;
-    furthest = Math.max(furthest, l.realm);
-  }
-  return Math.min(turned, TURNING_CAP);
+  // Counted as each life ends (recordLife), not from `pastLives`, which keeps only the last 50 (review F31).
+  return Math.min(state.legacy.lifetime.turned, TURNING_CAP);
+}
+
+/** The lifetime records after a life that reached `realm` and `stage` has ended. */
+export function recordLife(record: LifetimeRecord, realm: number, stage: number): LifetimeRecord {
+  return {
+    turned: record.turned + (lifeTurns(realm, record.furthest) ? 1 : 0),
+    furthest: Math.max(record.furthest, realm),
+    bestClimb: Math.max(record.bestClimb, climbImprints(realm, stage)),
+  };
 }
 
 /** Whether a life that reached `realm` turns the wheel, with `furthest` the most any life before it reached. */
@@ -213,7 +229,7 @@ export function rebirthLedger(state: GameState): RebirthLedger {
   if (memory) gain.push(`Skills learn ${1 + 2 * memory}× faster until they are back where they were`);
   gain.unshift(`${state.legacy.ending ? state.legacy.ending.imprints : lifeImprints(state, 'voluntary')} Dao Imprints from this life`);
   const turned = wheelTurnings(state);
-  const furthest = Math.max(0, ...state.legacy.pastLives.map((l) => l.realm));
+  const furthest = state.legacy.lifetime.furthest;
   if (turned >= TURNING_CAP) gain.push(`The wheel has turned its full ${TURNING_CAP} times: +${TURNING_PCT * TURNING_CAP}% cultivation and skill XP`);
   else if (lifeTurns(p.realm, furthest)) gain.push(`The wheel turns: +${TURNING_PCT * (turned + 1)}% cultivation and skill XP in every life after (now +${TURNING_PCT * turned}%)`);
   else gain.push(`The wheel will not turn for this life. It needs ${realmTitle(Math.max(TURNING_MIN_REALM, furthest - 1))}`);
@@ -310,6 +326,7 @@ export function rebirthState(old: GameState): GameState | null {
       pastLives: [...old.legacy.pastLives, ending].slice(-50),
       ending: null,
       highestRealm: Math.max(old.legacy.highestRealm, ending.realm),
+      lifetime: recordLife(old.legacy.lifetime, ending.realm, ending.stage),
       // How far every skill and Dao got: Muscle Memory brings a skill back to it, and a Dao wakes to it.
       remembered: rememberLife(old),
       // A clan founded this life is the one the next is born into; one founded in none, the last.
@@ -446,7 +463,9 @@ export function burnLife(g: GameContext, id: string): boolean {
   if (burnBlocker(s, g.mods(), id)) return false;
   const def = LIFE_BURN_BY_ID[id];
   const years = burnYears(def, s.player.realm);
-  s.player.lifespanBonus -= years;
+  // The years are taken from the life as you have it: the bonus counts before the lifespan share, so
+  // taking `years` from it cost twice that at +100% lifespan (review F37).
+  s.player.lifespanBonus -= years / lifespanShare(s, g.mods());
   s.buffs = s.buffs.filter((b) => b.id !== `lifeBurn_${def.id}`);
   s.buffs.push({ id: `lifeBurn_${def.id}`, name: def.buff.name, kind: 'pill', modifiers: def.buff.modifiers, remainingSec: def.buff.durationSec });
   addStat(s, 'yearsBurned', years);

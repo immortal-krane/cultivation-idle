@@ -159,6 +159,7 @@ import {
 } from './systems/treasures';
 import {
   abandonMission,
+  acceptMission,
   buySectItem,
   studyScripture,
   upgradePavilion,
@@ -172,7 +173,7 @@ import {
   tickSect,
   type TournamentReport,
 } from './systems/sect';
-import { announceRealms, checkRealmClosing, chooseFloor, enterSecretRealm, enterWithSeal } from './systems/secretRealm';
+import { announceRealms, checkRealmClosing, chooseFloor, enterSecretRealm, enterWithSeal, realmFightBlocker } from './systems/secretRealm';
 import { fightWarBattle, tickSectWar, type WarBattleResult } from './systems/sectWar';
 import { assaultWorldBoss, claimWorldBoss, tickWorldBoss, type WorldBossAssault } from './systems/worldBoss';
 import { canPerform, tickSkill } from './systems/skills';
@@ -693,6 +694,15 @@ export class Game implements GameContext {
     return true;
   }
 
+  /** One dangerous encounter at a time: no hunt, dungeon or trial while inside a secret realm. */
+  private inSecretRealm(): boolean {
+    const why = realmFightBlocker(this.state);
+    if (!why) return false;
+    this.log(why, 'warning');
+    this.emit();
+    return true;
+  }
+
   meditate(): void {
     // Qi circulates on the road and behind a sealed door alike: nothing stops this.
     this.stopCombat();
@@ -886,7 +896,7 @@ export class Game implements GameContext {
   }
 
   startCombat(regionId: string, monsterId: string): void {
-    if (this.sealedIn()) return;
+    if (this.sealedIn() || this.inSecretRealm()) return;
     const region = REGIONS.find((r) => r.id === regionId);
     if (!region?.monsters.includes(monsterId) || !MONSTERS[monsterId]) return;
     const below = belowBlocker(this.state, region);
@@ -908,6 +918,7 @@ export class Game implements GameContext {
   }
 
   startDungeon(dungeonId: string): void {
+    if (this.inSecretRealm()) return;
     const previous = { action: this.state.action, combat: this.state.combat };
     this.stopCombat();
     if (!startDungeon(this, dungeonId)) Object.assign(this.state, previous);
@@ -916,7 +927,7 @@ export class Game implements GameContext {
 
   /** Face a lord of your realm under a Dao trial's rule (systems/daoTrials.ts). */
   startDaoTrial(id: DaoTrialId): void {
-    if (this.sealedIn()) return;
+    if (this.sealedIn() || this.inSecretRealm()) return;
     this.stopCombat();
     startDaoTrial(this, id);
     this.commit();
@@ -1046,6 +1057,12 @@ export class Game implements GameContext {
     this.commit();
     this.save();
     return r;
+  }
+
+  /** Take on a perilous sect mission: its day starts now (systems/sect.ts). */
+  acceptMission(uid: number): void {
+    acceptMission(this, uid);
+    this.commit();
   }
 
   claimMission(uid: number): void {
@@ -2924,7 +2941,12 @@ export class Game implements GameContext {
 
   // ── Persistence ────────────────────────────────────────
   save(): void {
-    if (!this.state.created) return;
+    this.saveNow();
+  }
+
+  /** Write the save to this device. Whether it was written (false when there is nothing to save yet). */
+  saveNow(): boolean {
+    if (!this.state.created) return false;
     const ok = saveToStorage(this.state, this.storageKey);
     // Said once when it starts failing and once when it works again, not every fifteen seconds.
     if (ok === this.saveFailed) {
@@ -2932,6 +2954,7 @@ export class Game implements GameContext {
       this.emit();
     }
     this.onSaved?.(this.state, ok);
+    return ok;
   }
 
   exportSave(): string {

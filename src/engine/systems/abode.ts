@@ -43,9 +43,14 @@ export function roomLevel(state: GameState, id: RoomId): number {
   return state.abode.rooms[id] ?? 0;
 }
 
+/** What the cave heaven multiplies every location's qi by (1 without one). */
+export function caveHeavenDensity(state: GameState): number {
+  return 1 + CAVE_HEAVEN_DENSITY * (state.immortal?.caveHeaven ?? 0);
+}
+
 export function qiDensity(state: GameState): number {
   // A cave heaven (systems/immortal.ts) thickens the qi of the abode it grew from.
-  return currentLocation(state).qiDensity * (1 + CAVE_HEAVEN_DENSITY * (state.immortal?.caveHeaven ?? 0));
+  return currentLocation(state).qiDensity * caveHeavenDensity(state);
 }
 
 export interface RoomUpgradeCheck {

@@ -254,7 +254,8 @@ function failPerilous(g: GameContext, m: MissionState, why: string): void {
 function tryPerilous(g: GameContext): Omit<MissionState, 'uid'> | null {
   const s = g.state;
   const realm = s.player.realm;
-  const deadline = s.lastUpdate + PERIL_HOURS * 3600 * 1000;
+  // No deadline yet: its day starts when you accept it (acceptMission).
+  const deadline = undefined;
   const dungeons = DUNGEONS.filter((d) => {
     const boss = MONSTERS[d.monsters[d.monsters.length - 1]].realm;
     return boss > realm && boss <= realm + 1;
@@ -368,7 +369,22 @@ function deliverableIds(state: GameState, baseId: string): string[] {
   return Object.keys(state.bank).filter((id) => id === baseId || ITEMS[id]?.baseId === baseId);
 }
 
+/** A perilous mission waiting on the board to be accepted: no clock and no progress until it is. */
+export const awaitingAcceptance = (m: MissionState) => !!m.perilous && m.deadline === undefined;
+
+/** Take on a perilous mission: its day starts now, and so does its count. */
+export function acceptMission(g: GameContext, uid: number): boolean {
+  const s = g.state;
+  const m = s.sect.missions.find((x) => x.uid === uid);
+  if (!s.sect.id || !m || !awaitingAcceptance(m)) return false;
+  m.deadline = s.lastUpdate + PERIL_HOURS * 3600 * 1000;
+  if (m.stat) m.base = s.stats[m.stat] ?? 0;
+  g.log(`☠️ You take on the perilous mission. You have ${PERIL_HOURS} hours.`, 'warning');
+  return true;
+}
+
 export function missionProgress(state: GameState, m: MissionState): { value: number; done: boolean } {
+  if (awaitingAcceptance(m)) return { value: 0, done: false };
   const value =
     m.type === 'deliver'
       ? deliverableIds(state, m.target).reduce((sum, id) => sum + itemCount(state, id), 0)
@@ -404,7 +420,8 @@ export function abandonMission(g: GameContext, uid: number): void {
   const s = g.state;
   if (!s.sect.id || !s.sect.missions.some((x) => x.uid === uid)) return;
   const m = s.sect.missions.find((x) => x.uid === uid)!;
-  if (m.perilous) {
+  // Declining one not yet accepted costs nothing; giving up one accepted fails it.
+  if (m.perilous && !awaitingAcceptance(m)) {
     failPerilous(g, m, 'You gave it up.');
     return;
   }
@@ -417,7 +434,8 @@ export function rerollMissions(g: GameContext): boolean {
   const s = g.state;
   if (!s.sect.id || s.sect.contribution < MISSION_REROLL_COST) return false;
   s.sect.contribution -= MISSION_REROLL_COST;
-  s.sect.missions = [];
+  // A perilous mission you accepted stays yours: a new board is not a way out of it.
+  s.sect.missions = s.sect.missions.filter((m) => m.perilous && !awaitingAcceptance(m));
   fillMissions(g);
   return true;
 }

@@ -1007,8 +1007,8 @@ export function WorldGuide() {
           <strong>Rising by strength.</strong> With the realm the next rank asks and {Math.round(RANK_TRIAL_SHARE * 100)}% of its
           contribution, you may stand a trial of rank: a duel with one of the sect&rsquo;s elders, or its head for the high ranks.
           Win and the rank is yours; lose and try again tomorrow. Now and then the board posts a perilous mission, {PERIL_REWARD_MULT}{' '}
-          times the reward for beasts or a dungeon a realm past you, to be done within {PERIL_HOURS} hours: failed or given up, it
-          costs {Math.round(PERIL_FAIL_SHARE * 100)}% of its contribution and leaves you hurt.
+          times the reward for beasts or a dungeon a realm past you, to be done within {PERIL_HOURS} hours of accepting it. Declining it
+          costs nothing; once accepted, failed or given up, it costs {Math.round(PERIL_FAIL_SHARE * 100)}% of its contribution and leaves you hurt.
         </p>
         <p>
           <strong>Past Nascent Soul.</strong> The ladder goes on above Grand Elder: Supreme Elder, Sect Protector and Sect

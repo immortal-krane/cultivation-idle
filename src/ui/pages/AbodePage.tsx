@@ -1,16 +1,18 @@
 import { lazy, useState } from 'react';
 import { haveForCost } from '../../engine/systems/inventory';
 import { useSettings } from '../../platform/settings';
-import { ABODE_LOCATIONS, expansionCost, MAX_EXPANSIONS, RAID_MIN_REALM, ROOMS, type RoomDef } from '../../data/abode';
+import { ABODE_LOCATIONS, expansionCost, MAX_EXPANSIONS, RAID_MIN_REALM, roomCapAt, ROOMS, type RoomDef } from '../../data/abode';
 import { realmTitle } from '../../data/realms';
 import {
   abodeGuard,
+  caveHeavenDensity,
   currentLocation,
   defendBlocker,
   defendOdds,
   expansionBlocker,
   guardHold,
   holdChance,
+  qiDensity,
   raiderKind,
   raidsBegun,
   relocationCheck,
@@ -26,12 +28,16 @@ import { PageGlyph } from '../art/Art';
 import { LoadingThree } from '../LoadingScroll';
 
 /** The rooms in 3D (roadmap stage 5): its own download, fetched only when you step inside. */
+/** A multiplier to two places at most: ×3.7, not ×3.6960000000000006. */
+const fmtMult = (x: number) => String(Math.round(x * 100) / 100);
+
 const RoomMode = lazy(() => import('../../world3d/RoomMode'));
 
 export function AbodePage() {
   const game = useGame();
   const s = game.state;
   const loc = currentLocation(s);
+  const heaven = caveHeavenDensity(s);
   const locIndex = ABODE_LOCATIONS.indexOf(loc);
   // Off with the walk (Settings): a player who has turned 3D off is not offered it here either.
   const walkOn = useSettings().walking;
@@ -50,7 +56,10 @@ export function AbodePage() {
           <h3>
             {loc.icon} {loc.name}
           </h3>
-          <span className="jade">Qi density ×{loc.qiDensity}</span>
+          {/* The density cultivation really uses, cave heaven and all (review F20). */}
+          <span className="jade" title={heaven > 1 ? `×${loc.qiDensity} here, ×${fmtMult(heaven)} from your cave heaven` : undefined}>
+            Qi density ×{fmtMult(qiDensity(s))}
+          </span>
         </div>
         <span className="faint">{loc.description}</span>
         {walkOn && (
@@ -59,7 +68,7 @@ export function AbodePage() {
           </button>
         )}
         <span className="faint text-sm">
-          Rooms can reach level {loc.roomCap + (s.abode.expansions ?? 0)} here (Spirit Vein {Math.min(15, (loc.roomCap + (s.abode.expansions ?? 0)) * 2)}). {formationSlotCount(s)} formation slot(s) active.
+          Rooms can reach level {roomCap(s, ROOMS.find((r) => r.id !== 'spiritVein')!)} here (Spirit Vein {roomCap(s, ROOMS.find((r) => r.id === 'spiritVein')!)}). {formationSlotCount(s)} formation slot(s) active.
         </span>
         <Expansion />
         <div className="grid">
@@ -73,8 +82,8 @@ export function AbodePage() {
                 <span className="faint text-xs">{l.description}</span>
                 {/* Each fact whole, wrapping as a unit: squeezed three abreast, each broke in two. */}
                 <div className="spread wrap faint text-xs">
-                  <span className="nowrap">Qi ×{l.qiDensity}</span>
-                  <span className="nowrap">Rooms Lv {l.roomCap}</span>
+                  <span className="nowrap">Qi ×{fmtMult(l.qiDensity * heaven)}</span>
+                  <span className="nowrap">Rooms Lv {roomCapAt(l, ROOMS.find((r) => r.id !== 'spiritVein')!, s.abode.expansions ?? 0)}</span>
                   <span className="nowrap">{realmTitle(l.realmReq)}</span>
                 </div>
                 <ConfirmButton className="small primary" disabled={!check.ok} title={check.reason} question={`Move your cave abode to ${l.name} for ${fmt(l.cost)} spirit stones?`} confirm="Move here" onConfirm={() => game.relocateAbode(l.id)}>

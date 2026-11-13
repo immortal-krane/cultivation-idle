@@ -3,7 +3,7 @@ import { abilityValue, atUnity, waitSpeed } from './daoAbilities';
 import { DAY_REAL_SEC } from '../../data/time';
 import { EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP, MOMENTS, momentsFor, SECLUSION_BY_ID, SECLUSION_REALM_REQ, WALL_TERM, WALL_TERM_ID, wallDays, type MomentKind, type SeclusionFocus, type SeclusionTermDef, heartAfter } from '../../data/seclusion';
 import { addKarma } from './karma';
-import { feedDaos, gainInsightSpilling } from './dao';
+import { feedDaos, gainInsightSpilling, giveInsight } from './dao';
 import type { DaoId } from '../../data/daos';
 import { DAY_REAL_SEC as DAY_SEC } from '../../data/time';
 import { addCultivatedQi, addStability, addTurbulence, lapSeconds, qiPerLap } from './circulation';
@@ -52,6 +52,7 @@ export function faceWall(ctx: GameContext): boolean {
   s.seclusion = {
     termId: WALL_TERM_ID,
     startedDay: dayIndex(s),
+    startedWorldSec: s.time.worldSec,
     startedAt: s.lastUpdate,
     missed: [],
     lastTickDay: dayIndex(s),
@@ -70,12 +71,18 @@ export function faceWall(ctx: GameContext): boolean {
 }
 
 /** Days served and days owed, for the page and for the reward. */
-export function seclusionProgress(state: GameState): { served: number; total: number; left: number } {
+export function seclusionProgress(state: GameState): { served: number; total: number; left: number; realSecLeft: number } {
   const term = currentTerm(state);
-  if (!term) return { served: 0, total: 0, left: 0 };
+  if (!term) return { served: 0, total: 0, left: 0, realSecLeft: 0 };
+  // Counted from the moment the door was sealed, not from the start of that day, so a term runs its
+  // full length (review F32). A term sealed before this was kept counts from the start of its day.
+  const startSec = state.seclusion.startedWorldSec ?? state.seclusion.startedDay * DAY_REAL_SEC;
+  const speed = waitSpeed(state);
   // The River's Bank: a term runs faster, as every wait does.
-  const served = Math.max(0, Math.floor((dayIndex(state) - state.seclusion.startedDay) * waitSpeed(state)));
-  return { served, total: term.days, left: Math.max(0, term.days - served) };
+  const exact = Math.max(0, ((state.time.worldSec - startSec) / DAY_REAL_SEC) * speed);
+  const served = Math.min(term.days, Math.floor(exact + 1e-9));
+  const left = Math.max(0, term.days - served);
+  return { served, total: term.days, left, realSecLeft: Math.max(0, ((term.days - exact) / speed) * DAY_REAL_SEC) };
 }
 
 /** Why you cannot seal the door on this term, or null when you can. */
@@ -111,6 +118,7 @@ export function enterSeclusion(ctx: GameContext, termId: string, focus: Seclusio
   s.seclusion = {
     termId,
     startedDay: dayIndex(s),
+    startedWorldSec: s.time.worldSec,
     startedAt: s.lastUpdate,
     missed: [],
     lastTickDay: dayIndex(s),
@@ -156,11 +164,13 @@ export function emerge(ctx: GameContext, force = false): EmergeReport | null {
   const insight = Math.round(termInsight(term, s.seclusion.focus, s.player.realm) * share);
 
   // To the Dao chosen for the term, and on to your best Dao that can still learn whatever it cannot
-  // hold (it used to go to your best Dao, usually full at its bottleneck, and was lost).
-  if (insight > 0) gainInsightSpilling(ctx, s.seclusion.daoId ?? null, insight);
+  // hold (it used to go to your best Dao, usually full at its bottleneck, and was lost). The report
+  // says what was taken in and where: it used to say the term's whole insight even when every Dao
+  // was full and took none (review F33).
+  const landed = insight > 0 ? giveInsight(ctx, insight) : { taken: 0, where: '' };
   // A moment still waiting when the door opens takes its default.
   if (s.seclusion.moment) answerMoment(ctx, MOMENTS[s.seclusion.moment.kind].fallback, true);
-  if (insight > 0) feedDaos(ctx, ['wisdom'], insight * 0.25);
+  if (landed.taken > 0) feedDaos(ctx, ['wisdom'], landed.taken * 0.25);
   if (early && !atUnity(s, 'stone')) {
     s.player.daoHeart = Math.max(0, s.player.daoHeart - EARLY_EXIT_DAO_HEART);
   }
@@ -190,7 +200,34 @@ export function emerge(ctx: GameContext, force = false): EmergeReport | null {
     : `The door opens. ${term.days} days, and the world has moved without you.${heart}`;
   ctx.log(early ? '🚪 You break seclusion early.' : '🚪 You emerge from seclusion.', early ? 'warning' : 'realm');
   ctx.invalidate();
-  return { early, daysServed: served, daysOwed: left, insight, missed, text };
+  const taken = Math.round(landed.taken);
+  return {
+    early,
+    daysServed: served,
+    daysOwed: left,
+    insight: taken,
+    ...(taken < insight ? { insightOffered: insight } : {}),
+    ...(landed.where ? { insightWhere: landed.where } : {}),
+    terms: 1,
+    missed,
+    text,
+  };
+}
+
+/** A term's report added to one not yet read: repeated terms ended while you were away all count. */
+function addReports(a: EmergeReport, b: EmergeReport): EmergeReport {
+  const offered = (a.insightOffered ?? a.insight) + (b.insightOffered ?? b.insight);
+  const insight = a.insight + b.insight;
+  return {
+    ...b,
+    terms: (a.terms ?? 1) + (b.terms ?? 1),
+    daysServed: a.daysServed + b.daysServed,
+    insight,
+    ...(insight < offered ? { insightOffered: offered } : { insightOffered: undefined }),
+    insightWhere: [a.insightWhere, b.insightWhere].filter(Boolean).join('; ') || undefined,
+    missed: [...a.missed, ...b.missed],
+    text: `${(a.terms ?? 1) + (b.terms ?? 1)} terms served back to back. ${b.text}`,
+  };
 }
 
 /**
@@ -235,8 +272,10 @@ export function tickSeclusion(ctx: GameContext): void {
     const focus = s.seclusion.focus;
     const daoId = s.seclusion.daoId ?? null;
     const wall = facingWall(s);
+    const unread = s.seclusion.pendingReport ?? null;
     const report = emerge(ctx);
-    if (report) s.seclusion.pendingReport = report;
+    // A report not yet read is added to, not written over (review F34).
+    if (report) s.seclusion.pendingReport = unread && unread.karmaBefore === undefined && report.karmaBefore === undefined ? addReports(unread, report) : report;
     // Sealed again at once, for a cultivator away for long stretches, if they asked for it.
     if (report && !report.early && !wall && s.seclusion.repeat && !seclusionBlocker(s, ctx, termId)) {
       const pending = s.seclusion.pendingReport;

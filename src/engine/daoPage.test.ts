@@ -219,6 +219,8 @@ describe('a Dao ready to break through', () => {
     s.daos[id].level = level;
     s.daos[id].percent = 100;
     s.player.realm = daoLevelRealmReq(id, level + 1) - 1;
+    // A catalyst in hand, in case the next level is a Dao Barrier: this is about the realm.
+    s.bank.dao_enlightenment_tea = 1;
     expect(isDaoAtBottleneck(s, id)).toBe(true);
     expect(isDaoReady(s, id), 'counted ready while the realm holds it back').toBe(false);
     s.player.realm += 1;

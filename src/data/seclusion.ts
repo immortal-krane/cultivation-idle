@@ -38,7 +38,7 @@ export const SECLUSION_TERMS: SeclusionTermDef[] = [
   },
   {
     id: 'season',
-    name: 'A season sealed',
+    name: 'A month sealed',
     days: 30,
     cultivationMult: 1.5,
     qiMult: 1.75,
@@ -61,7 +61,8 @@ export const SECLUSION_TERMS: SeclusionTermDef[] = [
   {
     id: 'year',
     name: 'A year and a day',
-    days: 365,
+    // A year and a day of the game's own calendar (data/time.ts: twelve months of thirty days).
+    days: 361,
     cultivationMult: 1.75,
     qiMult: 2,
     calmPerDay: 8,
@@ -71,7 +72,7 @@ export const SECLUSION_TERMS: SeclusionTermDef[] = [
   {
     id: 'decade',
     name: 'Ten years of silence',
-    days: 3650,
+    days: 3600,
     cultivationMult: 2,
     qiMult: 2.25,
     calmPerDay: 12,
@@ -161,7 +162,7 @@ export const MOMENTS: Record<MomentKind, MomentDef> = {
 
 /** How many moments a term holds: one for a short term, up to four for ten years. */
 export function momentsFor(days: number): number {
-  return days <= 30 ? 1 : days <= 90 ? 2 : days <= 365 ? 3 : 4;
+  return days <= 30 ? 1 : days <= 90 ? 2 : days <= 361 ? 3 : 4;
 }
 
 export const EARLY_EXIT_KEEP = 0.25;

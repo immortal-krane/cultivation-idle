@@ -71,7 +71,7 @@ import { useGame } from './ui/useGame';
 import { OwnSectPage } from './ui/pages/OwnSectPage';
 import { TreasuresPage } from './ui/pages/TreasuresPage';
 import { auctionOpen } from './engine/systems/auction';
-import { inSeclusion, seclusionProgress } from './engine/systems/seclusion';
+import { currentTerm, inSeclusion, seclusionProgress } from './engine/systems/seclusion';
 import { SeclusionPage } from './ui/pages/SeclusionPage';
 import { SoulPage } from './ui/pages/SoulPage';
 import { chapterWaiting, guidanceReady } from './engine/systems/lineage';
@@ -659,10 +659,19 @@ function HeartDemonModal() {
 function SeclusionModal() {
   const game = useGame();
   const report = game.state.seclusion.pendingReport!;
+  // Repeat is on and the door has already closed again: say so, and keep reading the report apart
+  // from stopping the next term (review F34).
+  const again = inSeclusion(game.state) ? currentTerm(game.state) : null;
   return (
-    <Modal title={report.karmaBefore !== undefined ? 'You turn from the wall' : 'The door opens'} onClose={() => game.dismissSeclusionReport()}>
+    <Modal title={report.karmaBefore !== undefined ? 'You turn from the wall' : again ? 'A term ends' : 'The door opens'} onClose={() => game.dismissSeclusionReport()}>
       <div className="muted">{report.text}</div>
       <div className="kv">
+        {(report.terms ?? 1) > 1 && (
+          <>
+            <span>Terms served</span>
+            <span>{report.terms}</span>
+          </>
+        )}
         <span>Days served</span>
         <span>{report.daysServed.toLocaleString()}</span>
         {/* Facing the Wall pays in karma, not insight. */}
@@ -677,11 +686,23 @@ function SeclusionModal() {
           </>
         ) : (
           <>
-            <span>Insight gained</span>
+            <span>Insight taken in</span>
             <span className="gold">+{report.insight.toLocaleString()}</span>
+            {report.insightWhere && (
+              <>
+                <span>Where it went</span>
+                <span>{report.insightWhere}</span>
+              </>
+            )}
           </>
         )}
       </div>
+      {report.insightOffered !== undefined && (
+        <div className="warning-text text-sm">
+          The term offered {report.insightOffered.toLocaleString()} insight, but {report.insight > 0 ? 'only this much' : 'none of it'} could be taken in:
+          your Daos that can learn are full at their bottlenecks. Break through, or reach a realm that opens them, before the next term.
+        </div>
+      )}
       {report.missed.length > 0 && (
         <>
           <div className="section-title">While you were sealed in</div>
@@ -692,9 +713,29 @@ function SeclusionModal() {
           ))}
         </>
       )}
-      <button className="primary" onClick={() => game.dismissSeclusionReport()}>
-        Step outside
-      </button>
+      {again ? (
+        <>
+          <div className="muted text-sm">Repeat is on, so you are sealed in again: {again.name}.</div>
+          <div className="row wrap">
+            <button className="primary" onClick={() => game.dismissSeclusionReport()}>
+              Stay sealed in
+            </button>
+            <button
+              onClick={() => {
+                game.setSeclusionRepeat(false);
+                game.dismissSeclusionReport();
+              }}
+            >
+              Stop after this term
+            </button>
+          </div>
+          <div className="faint text-xs">To come out now, break the seal on the Seclusion page.</div>
+        </>
+      ) : (
+        <button className="primary" onClick={() => game.dismissSeclusionReport()}>
+          Step outside
+        </button>
+      )}
     </Modal>
   );
 }

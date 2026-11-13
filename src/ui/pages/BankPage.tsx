@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { finalStatChanges, type FinalStatChange } from '../../engine/systems/gearCompare';
 import { GearSets } from '../GearSets';
 import { gradesOf, ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
@@ -543,19 +544,36 @@ function Comparison({ itemId }: { itemId: string }) {
   const cmp = compareEquip(s, itemId);
   if (!cmp) return null;
   const current = s.equipment[slot];
+  // Your real numbers before and after, from the calculation combat uses (review F10).
+  const final = finalStatChanges(s, itemId);
+  const show = (x: number, kind: FinalStatChange['kind']) => (kind === 'pct' ? `${Math.round(x * 10) / 10}%` : kind === 'perSec' ? (Math.round(x * 100) / 100).toString() : fmt(Math.round(x)));
   return (
     <div className="col" style={{ gap: 2, borderTop: '1px solid var(--border)', paddingTop: 6 }}>
       <span className="muted text-sm">{current ? `Worn instead of your ${ITEMS[current].name}:` : 'Worn in your empty slot:'}</span>
-      {cmp.changes.length === 0 ? (
-        <span className="faint text-xs">No change.</span>
+      {final.length === 0 ? (
+        <span className="faint text-xs">Your combat numbers would not change.</span>
       ) : (
         <ul className="mod-list">
-          {cmp.changes.map((c) => (
-            <li key={c.key} className={c.value < 0 ? 'danger-text' : 'jade'}>
-              {describeModifier(c.key, c.value)}
+          {final.map((c) => (
+            <li key={c.id} className={(c.after > c.before) === c.higherIsBetter ? 'jade' : 'danger-text'}>
+              {c.label}: {show(c.before, c.kind)} → {show(c.after, c.kind)}
             </li>
           ))}
         </ul>
+      )}
+      {cmp.changes.length > 0 && (
+        <details>
+          <summary className="faint text-xs" style={{ cursor: 'pointer' }}>
+            On the items themselves
+          </summary>
+          <ul className="mod-list">
+            {cmp.changes.map((c) => (
+              <li key={c.key} className={c.value < 0 ? 'danger-text' : 'jade'}>
+                {describeModifier(c.key, c.value)}
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
       {cmp.joins && cmp.joins.pieces >= 2 && <span className="jade text-xs">{cmp.joins.pieces >= 3 ? 'Completes' : 'Starts'} the {cmp.joins.set.name} set ({cmp.joins.pieces} of 3).</span>}
       {cmp.breaks && <span className="warning-text text-xs">Takes a piece from the {cmp.breaks.set.name} set ({cmp.breaks.pieces} of 3 left).</span>}

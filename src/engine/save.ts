@@ -7,12 +7,13 @@ import { awakenDaos, rememberLife } from './systems/memory';
 import { COMPANION_BY_ID, RIVAL_COURT_RELATION } from '../data/companions';
 import { TRAITS } from '../data/sectLife';
 import { ROUTES } from '../data/cycles';
+import { recordLife } from './systems/legacy';
 import { FORMATION_SLOTS_MAX } from '../data/formations';
 import { ITEMS } from '../data/items';
 import { MAX_WORKERS } from '../data/puppets';
 import { ALL_DAO_ORDER, DAOS, daoLevelFromInsight, insightForLevel, insightToNext } from '../data/daos';
 import { REALMS } from '../data/realms';
-import { createInitialState, newClan, SAVE_VERSION, type GameState } from './state';
+import { createInitialState, newClan, SAVE_VERSION, type GameState, type PastLife } from './state';
 
 /** Pre-accounts save key (a single anonymous save per device). */
 export const LEGACY_STORAGE_KEY = 'ascendant-dao-save';
@@ -202,6 +203,17 @@ const migrations: Record<number, Migration> = {
       raw.crafting.wok ??= null;
       raw.crafting.knife ??= null;
     }
+    return raw;
+  },
+  109: (raw) => {
+    // Lifetime records kept apart from the last 50 lives (roadmap stage 36), from the lives on record.
+    if (raw.legacy && !raw.legacy.lifetime) {
+      let record = { turned: 0, furthest: 0, bestClimb: 0 };
+      for (const l of (raw.legacy.pastLives ?? []) as PastLife[]) record = recordLife(record, l.realm, l.stage ?? 0);
+      raw.legacy.lifetime = record;
+    }
+    // The Vow of Few Years now costs its years. A life already sworn to it keeps the lifespan it had.
+    if (raw.created && raw.legacy?.vow === 'fewYears' && raw.player) raw.player.lifespanCutWaived = true;
     return raw;
   },
   108: (raw) => {

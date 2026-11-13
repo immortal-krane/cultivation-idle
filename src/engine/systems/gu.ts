@@ -241,9 +241,10 @@ export function tickGu(ctx: GameContext): void {
 /** How many days of food you actually have for each Gu, so the bill is visible in advance. */
 export function daysOfFood(state: GameState, inst: GuInstance): number {
   if (!guDef(inst)) return 0;
-  // Every Gu that eats the same thing eats from the same stack: counted once, not once each.
+  // Every Gu that eats the same thing eats from the same stack: counted once, not once each, and at
+  // the bill the day really charges (the Gu Dao's saving included: review F15).
   const item = upkeepOf(inst, state).itemId;
-  const perDay = state.gu.held.filter((g) => guDef(g) && upkeepOf(g, state).itemId === item).reduce((sum, g) => sum + upkeepOf(g).qty, 0);
+  const perDay = state.gu.held.filter((g) => guDef(g) && upkeepOf(g, state).itemId === item).reduce((sum, g) => sum + upkeepOf(g, state).qty, 0);
   return Math.floor(haveForCost(state, item) / perDay);
 }
 

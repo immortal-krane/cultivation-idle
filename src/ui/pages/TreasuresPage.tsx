@@ -30,6 +30,7 @@ import {
   treasureDef,
   treasureModifiers,
   temperBlocker,
+  temperClimbs,
   temperCost,
   TEMPER_POINTS,
 } from '../../engine/systems/treasures';
@@ -333,7 +334,8 @@ function NextPlace({ inst }: { inst: TreasureInstance }) {
   return (
     <details className="text-sm">
       <summary className="muted">
-        At its next place: {next.icon} {next.name}, rank {next.rank}
+        At its next place it becomes {next.icon} {next.name}, rank {next.rank}
+        {next.element !== def.element && ` (${next.element}, not ${def.element})`}
       </summary>
       <span className="faint text-xs">
         Devouring and tempering fill its bar ({Math.round(inst.devourPoints * 10) / 10} of {DEVOURS_PER_RANK}); its numbers rise when it climbs, to these:
@@ -735,14 +737,28 @@ function TemperButton({ inst, onMessage }: { inst: TreasureInstance; onMessage: 
   const s = game.state;
   const cost = temperCost(s, inst);
   const blocked = temperBlocker(s, inst.uid);
+  const label = `Temper (${cost.cores} ${ITEMS[cost.core].name}s)`;
+  const title = blocked ?? `${cost.cores} ${ITEMS[cost.core].name}s and ${fmt(cost.stones)} spirit stones: ${TEMPER_POINTS} toward its next place, once a day.`;
+  // A temper that fills the bar turns this treasure into the next one up: asked first, by name (review F19).
+  const def = treasureDef(inst);
+  const next = rankingOf(def).find((t) => t.rank === def.rank - 1);
+  if (!blocked && next && temperClimbs(s, inst.uid)) {
+    const element = next.element !== def.element ? `, a ${next.element} treasure in place of ${def.element}` : '';
+    return (
+      <ConfirmButton
+        className="small"
+        title={title}
+        question={`This tempering fills the bar: your ${def.name} climbs and becomes the ${next.name} (rank ${next.rank}${element}). Temper it?`}
+        confirm="Temper and climb"
+        onConfirm={() => onMessage(game.temperTreasure(inst.uid)?.text ?? null)}
+      >
+        {label}
+      </ConfirmButton>
+    );
+  }
   return (
-    <button
-      className="small"
-      disabled={!!blocked}
-      title={blocked ?? `${cost.cores} ${ITEMS[cost.core].name}s and ${fmt(cost.stones)} spirit stones: ${TEMPER_POINTS} toward its next place, once a day.`}
-      onClick={() => onMessage(game.temperTreasure(inst.uid)?.text ?? null)}
-    >
-      Temper ({cost.cores} {ITEMS[cost.core].name}s)
+    <button className="small" disabled={!!blocked} title={title} onClick={() => onMessage(game.temperTreasure(inst.uid)?.text ?? null)}>
+      {label}
     </button>
   );
 }

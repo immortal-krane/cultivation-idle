@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 109;
+export const SAVE_VERSION = 110;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -93,6 +93,12 @@ export interface PastLife {
   breakdown: { label: string; value: number }[];
 }
 
+export interface LifetimeRecord {
+  turned: number;
+  furthest: number;
+  bestClimb: number;
+}
+
 export interface LegacyState {
   /** Lives completed. */
   lives: number;
@@ -107,6 +113,12 @@ export interface LegacyState {
   ending: PastLife | null;
   /** Highest realm reached in any earlier life. */
   highestRealm: number;
+  /**
+   * Records of every life ended, counted as each one ends (systems/legacy.ts, recordLife): the wheel's
+   * turnings, the furthest realm reached and the best climb in imprints. Kept apart from `pastLives`,
+   * which holds only the last 50, so the oldest lives still count (review F31).
+   */
+  lifetime: LifetimeRecord;
   /** The Echo chosen for this life (data/legacy.ts, ECHOES), from the third life. */
   echo: string | null;
   /** The Vow sworn for this life (data/legacy.ts, VOWS), from the fifth life. */
@@ -297,7 +309,10 @@ export interface MissionState {
   base: number;
   contribution: number;
   stones: number;
-  /** A perilous mission (systems/sect.ts, PERIL_*): richer, and failed if not done by `deadline` (epoch ms). */
+  /**
+   * A perilous mission (systems/sect.ts, PERIL_*): richer, and failed if not done by `deadline` (epoch ms).
+   * The deadline is set when you accept it, not when it is posted (review F22); until then it has none.
+   */
   perilous?: boolean;
   deadline?: number;
 }
@@ -730,6 +745,8 @@ export interface PhysiqueState {
   fusedGrade: number;
   /** The body tempering moves on to when the one in focus is ready for its trial (`CORE_BODY` for your own). */
   next: string | null;
+  /** Heaven awakened an innate body in you this life (systems/ascent.ts, awakenInnate): genius talent, as one born to it. */
+  awakened?: boolean;
   /** Your own body's climb through the ranks (data/physiqueRanks.ts, systems/ascent.ts). */
   ascent: {
     /** The next rank's physique you are tempering toward. */
@@ -808,8 +825,13 @@ export interface PlayerState {
    * not, so Wisdom of Age (data/legacy.ts) grows with the life truly lived.
    */
   livedSec: number;
-  /** Years added by longevity pills this life. */
+  /** Years added by longevity pills this life, less the years burned (kept in years before any lifespan share). */
   lifespanBonus: number;
+  /**
+   * A life already under the Vow of Few Years when the vow began to cost its years (save 110): that
+   * life keeps the lifespan it was living with, and the vow costs in full from the next one sworn.
+   */
+  lifespanCutWaived?: boolean;
   /** Longevity pills eaten, by base item id. */
   longevityPills: Record<string, number>;
   /** 0 = none, 1 = warned at 90% of lifespan, 2 = warned at exhaustion. */
@@ -1077,7 +1099,14 @@ export interface EmergeReportState {
   early: boolean;
   daysServed: number;
   daysOwed: number;
+  /** Insight your Daos really took in (review F33), not what the term offered. */
   insight: number;
+  /** What the term offered, when some of it could not be taken in (every Dao full at its bottleneck). */
+  insightOffered?: number;
+  /** Where the insight went, in words ("the Dao of Light, +12.0%"). */
+  insightWhere?: string;
+  /** Terms this report covers: repeated terms that ended before you looked add up here (review F34). */
+  terms?: number;
   missed: string[];
   text: string;
   /** Facing the Wall only: karma when you sat down, and when you stood up. */
@@ -1259,6 +1288,8 @@ export interface MapState {
   travellingTo: string | null;
   /** Absolute in-game day you arrive. */
   arrivesOnDay: number;
+  /** Absolute in-game day you set out, so the journey's length is the one you began (review F13). */
+  departedOnDay?: number;
   visited: string[];
   journeys: number;
   ambushed: number;
@@ -1387,6 +1418,8 @@ export interface SeclusionState {
   /** Null when the door is open. */
   termId: string | null;
   startedDay: number;
+  /** The world second the door was sealed, so a term runs its full length (review F32). */
+  startedWorldSec?: number;
   startedAt: number;
   /** Things that happened while you were sealed in, in the order they happened. */
   missed: string[];
@@ -1922,7 +1955,7 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     caches: { day: -1, dug: [] },
     exchange: { week: -1, bought: [] },
-    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0, echo: null, vow: null, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null, daoTrials: [] },
+    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0, lifetime: { turned: 0, furthest: 0, bestClimb: 0 }, echo: null, vow: null, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null, daoTrials: [] },
     codex: { items: {}, techniques: {}, beasts: {} },
     companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [], ask: null, askDay: -1, outing: null, outingDoneDay: -1, lift: {} },
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FINDABLE_TREASURES, DEVOURS_PER_RANK } from '../data/treasures';
+import { devourOnlyRank, FINDABLE_TREASURES, DEVOURS_PER_RANK } from '../data/treasures';
 import { Game } from './game';
 import { upgradeRaw } from './save';
 import { createInitialState, earnStones, LEDGER_HOURS, spendStones } from './state';
@@ -62,7 +62,7 @@ describe('tempering a treasure', () => {
     const g = game();
     const s = g.state;
     s.player.realm = 6;
-    const def = FINDABLE_TREASURES.find((t) => t.rank > 1 && !t.artificial)!;
+    const def = FINDABLE_TREASURES.find((t) => t.rank > devourOnlyRank(t) + 1 && !t.artificial)!;
     const inst = grantTreasure(g, def.id, 0)!;
     inst.subdued = true;
     const cost = temperCost(s, inst);
@@ -79,7 +79,7 @@ describe('tempering a treasure', () => {
     const g = game();
     const s = g.state;
     s.player.realm = 6;
-    const def = FINDABLE_TREASURES.find((t) => t.rank > 1 && !t.artificial)!;
+    const def = FINDABLE_TREASURES.find((t) => t.rank > devourOnlyRank(t) + 1 && !t.artificial)!;
     const inst = grantTreasure(g, def.id, 0)!;
     inst.subdued = true;
     inst.devourPoints = DEVOURS_PER_RANK - TEMPER_POINTS;

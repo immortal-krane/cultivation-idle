@@ -52,7 +52,7 @@ import { DAY_REAL_SEC, DAYS_PER_MONTH, DAYS_PER_YEAR, MONTHS_PER_YEAR } from '..
 import type { BaseElement, Modifier, RootGrade } from '../../data/types';
 import { chance, nextFloat, randInt } from '../rng';
 import { addStat, type CaravanState, type ChildState, type GameContext, type GameState, earnStones, spendStones } from '../state';
-import { bondLevel, partnerDef } from './companions';
+import { bondLevel, companionDef, partnerDef } from './companions';
 import { relationOf } from './diplomacy';
 import { removeItem } from './inventory';
 import { effectiveLuck } from './luck';
@@ -159,7 +159,8 @@ function arrive(ctx: GameContext): void {
   const s = ctx.state;
   const due = s.clan.expecting;
   if (!due || today(s) < due.dueDay) return;
-  const partner = partnerDef(s) ?? null;
+  // The parent recorded when the child was conceived, not whoever is your companion now (review F28).
+  const partner = companionDef(due.partner) ?? null;
   const partnerRoot = partner?.root ?? s.player.root.grade;
   const grade = childRoot(ctx, s.player.root.grade, partnerRoot);
   const gender = chance(s.rng, 0.5) ? 'male' : 'female';

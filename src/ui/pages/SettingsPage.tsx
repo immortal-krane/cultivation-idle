@@ -3,7 +3,7 @@ import { isSupporter } from '../../engine/supporter';
 import { DISCORD_INVITE } from '../../data/links';
 import { useEffect, useState } from 'react';
 import { playSfx } from '../../audio/engine';
-import { session } from '../../platform/session';
+import { AUTOSAVE_MS, CLOUD_SYNC_MS, session } from '../../platform/session';
 import { backupData, BACKUPS_KEPT, listBackups, type BackupInfo } from '../../platform/backups';
 import { DeviceSettingsFields } from '../DeviceSettingsFields';
 import { NotifyField } from '../NotifyField';
@@ -512,8 +512,17 @@ function BackupsSection({ onMessage }: { onMessage: (m: string) => void }) {
   );
 }
 
+const NOT_SAVED = 'Save it as a file below so nothing is lost.';
+
+/** How often the game saves, from the session's own timers, so the page cannot drift from them. */
+function saveCadence(cloud: boolean): string {
+  const local = `The game saves on this device every ${AUTOSAVE_MS / 1000} seconds`;
+  return cloud ? `${local} and syncs to your account every ${CLOUD_SYNC_MS / 60_000} minutes, and when you leave.` : `${local}.`;
+}
+
 export function SettingsPage() {
   const game = useGame();
+  const snap = useSession();
   const s = game.state;
   const [exported, setExported] = useState('');
   const [lost, setLost] = useState(() => unreadableExport(game.storageKey));
@@ -526,8 +535,7 @@ export function SettingsPage() {
   const doImport = (text = importText) => {
     try {
       game.importSave(text);
-      game.save();
-      setMessage('Save imported.');
+      setMessage(game.saveNow() ? 'Save imported.' : `Save imported, but this device could not keep it. ${NOT_SAVED}`);
       setImportText('');
     } catch (e) {
       setMessage(`Import failed: ${(e as Error).message}`);
@@ -541,7 +549,10 @@ export function SettingsPage() {
     if (!lost) return;
     try {
       game.importSave(lost);
-      game.save();
+      if (!game.saveNow()) {
+        setMessage(`Your earlier cultivator is back for now, but this device could not keep it. ${NOT_SAVED}`);
+        return;
+      }
       clearUnreadable(game.storageKey);
       setLost(null);
       setMessage('Your earlier cultivator is back.');
@@ -552,7 +563,7 @@ export function SettingsPage() {
 
   return (
     <div>
-      <PageHeader icon={<PageGlyph name="settings" size={32} />} title="Settings" subtitle="The game saves on this device every 15 seconds and syncs to your account about once a minute." />
+      <PageHeader icon={<PageGlyph name="settings" size={32} />} title="Settings" subtitle={saveCadence(snap.mode === 'cloud')} />
 
       <div className="two-col">
         <div className="col stack-4">
@@ -615,7 +626,7 @@ export function SettingsPage() {
           <section className="panel col">
             <h3>Export save</h3>
             <div className="row wrap">
-              <button onClick={() => { game.save(); setMessage('Saved.'); }}>Save now</button>
+              <button onClick={() => setMessage(game.saveNow() ? (snap.mode === 'cloud' ? 'Saved on this device. Sync now sends it to your account at once.' : 'Saved on this device.') : `Not saved: this device refused it. ${NOT_SAVED}`)}>Save now</button>
               <button onClick={() => downloadExport(game.exportSave(), s.player.name)}>Save as a file</button>
               <button onClick={() => setExported(game.exportSave())}>Generate export string</button>
               {exported && (

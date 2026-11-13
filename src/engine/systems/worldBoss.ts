@@ -44,7 +44,11 @@ export function tickWorldBoss(g: GameContext, now: number): void {
   if (s.player.realm < 1) return;
   if (!wb.bossId) return spawn(g, now);
   if (wb.slainAt !== null) {
-    if (wb.claimed && now - wb.slainAt >= WORLD_BOSS_RESPAWN_HOURS * 3_600_000) spawn(g, now);
+    if (now - wb.slainAt < WORLD_BOSS_RESPAWN_HOURS * 3_600_000) return;
+    // The next one comes on time whether or not the last was claimed: a share left unclaimed is
+    // paid out as it goes, and one too small to earn anything no longer holds the next back (review F36).
+    if (!wb.claimed) claimWorldBoss(g);
+    spawn(g, now);
     return;
   }
   const hours = (now - wb.lastWorldTick) / 3_600_000;

@@ -49,6 +49,8 @@ export function currentRank(state: GameState): number {
 
 /** Born, or awakened, with a body heaven gave: counts as genius talent at the Heavenly Gates. */
 export function bornGenius(state: GameState): boolean {
+  // Born or awakened of heaven (docs/SPEC.md): an awakening counted for nothing here (review F17).
+  if (state.physique.awakened) return true;
   const first = state.physique.ascent.history[0] ?? state.player.physique;
   return !!first && PHYSIQUES.some((p) => p.id === first);
 }
@@ -224,6 +226,7 @@ function becomeBody(g: GameContext, id: string): void {
 export function awakenInnate(g: GameContext, id: string): boolean {
   if (currentRank(g.state) >= HEAVEN_RANK || !RANKED_BY_ID[id]) return false;
   becomeBody(g, id);
+  if (PHYSIQUES.some((p) => p.id === id)) g.state.physique.awakened = true;
   return true;
 }
 

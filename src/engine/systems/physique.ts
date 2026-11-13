@@ -95,13 +95,32 @@ export function fuseBlocker(state: GameState, id: string): string | null {
   return null;
 }
 
+/**
+ * What a fusion would give and take, said before it is made (review F18): the grade it is fixed at
+ * for the life, and what of the two parents does not carry into it.
+ */
+export function fusePreview(state: GameState, id: string): { grade: number; lost: string[] } {
+  const def = FUSED_BY_ID[id];
+  const grades = def.parents.map((x) => bodyOf(state, x)?.stage ?? FUSE_GRADE);
+  const grade = Math.max(FUSE_GRADE, Math.min(...grades));
+  const lost: string[] = [];
+  for (const p of def.parents) {
+    const b = bodyOf(state, p);
+    if (!b) continue;
+    const name = ACQUIRED_BY_ID[p].name;
+    if (b.stage > grade) lost.push(`the ${name}'s grades above ${PHYSIQUE_STAGE_NAMES[grade]}`);
+    if (b.progress > 0) lost.push(`the tempering under way on the ${name}`);
+  }
+  return { grade, lost };
+}
+
 /** Fuse two bodies at Grade 3 into one rare body. The two are gone; the fused body takes one slot. */
 export function fuseBodies(g: GameContext, id: string): boolean {
   const s = g.state;
   if (fuseBlocker(s, id)) return false;
   const def = FUSED_BY_ID[id];
   // As strong as the lesser of its halves was graded: two Grade 6 bodies make a Grade 6 fusion.
-  const grade = Math.max(FUSE_GRADE, Math.min(...def.parents.map((x) => bodyOf(s, x)?.stage ?? FUSE_GRADE)));
+  const { grade } = fusePreview(s, id);
   s.physique.bodies = s.physique.bodies.filter((b) => !def.parents.includes(b.id));
   if (s.physique.next && def.parents.includes(s.physique.next)) s.physique.next = null;
   if (s.physique.focus && def.parents.includes(s.physique.focus)) {

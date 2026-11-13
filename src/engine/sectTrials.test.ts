@@ -4,7 +4,8 @@ import { DAY_REAL_SEC } from '../data/time';
 import { Game } from './game';
 import { upgradeRaw } from './save';
 import { createInitialState } from './state';
-import { abandonMission, generateMission, PERIL_CHANCE, PERIL_HOURS, rankTrialBlocker, RANK_TRIAL_SHARE, tickSect } from './systems/sect';
+import { abandonMission,
+  acceptMission, generateMission, PERIL_CHANCE, PERIL_HOURS, rankTrialBlocker, RANK_TRIAL_SHARE, tickSect } from './systems/sect';
 
 // O_foR_LiL_olD, 2026-11-04: rise in a sect by strength, and perilous missions that punish failure.
 
@@ -63,6 +64,8 @@ describe('a perilous mission', () => {
       const m = generateMission(g);
       if (m.perilous) {
         g.state.sect.missions = [m];
+        // Its day starts when it is accepted (roadmap stage 36).
+        expect(acceptMission(g, m.uid)).toBe(true);
         return { g, uid: m.uid };
       }
     }

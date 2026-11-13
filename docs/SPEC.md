@@ -6738,3 +6738,58 @@ away, disband; the roster shows names and realms only. All through the database'
 (`supabase/migrations/013_sect_halls.sql`, `platform/sectHalls.ts`); nobody reads the tables directly. The owner's
 `hidden` flag takes a hall off the list and stops joins. UI: the Sects tab of Fellow Daoists (`ui/SectHallPanel.tsx`).
 Next: donations, sect levels and perks, and a weekly sect goal; then sect wars.
+
+## Numbers you can trust, release 1 (2026-11-13, roadmap stage 36)
+
+The outside review of 2026-11-12 (`docs/reviews/2026-11-12/`) found places where a page and the game
+disagree. Each was reproduced in a test (`src/engine/numbersYouCanTrust.test.ts`) before it was fixed.
+Save version 110.
+
+- **Burning years (F37).** The years come off the bonus before the lifespan share is applied, so at
+  +100% lifespan a 25-year burn cost 50. The bonus now loses `years / lifespanShare`, so the burn,
+  its blocker and its question all agree.
+- **The Vow of Few Years (F29).** `effectiveLifespan` clamped a negative share to zero, so the vow
+  paid 40% more imprints for nothing. The share is now honest, with a floor of 25%
+  (`LIFESPAN_SHARE_FLOOR`). A life already sworn to it when this shipped keeps its lifespan
+  (`player.lifespanCutWaived`, set by the migration); the next one sworn pays in full.
+- **Every life counts (F31).** `pastLives` keeps only the last 50. The wheel's turnings, the furthest
+  realm and the best climb (for "ground an earlier life walked") are now kept in
+  `legacy.lifetime`, updated as each life ends, and rebuilt from the lives on record for old saves.
+- **World bosses (F36).** A boss returned only once the last was claimed, so a fall you had no share
+  of held the next one back forever. It now returns on time; an unclaimed share is paid as it goes.
+- **Secret realms (F35).** Entering one now breaks off a hunt, dungeon or invasion, and no fight
+  starts (by hand, the queue, a trial or an invasion) while you are inside.
+- **Seek the Dao (F47).** Insight a full Dao banks, and insight into your own Dao, now count toward
+  the daily task, as much as was actually taken.
+- **Saving (F51).** Save now, import and restore say whether this device really kept the save.
+  The Settings subtitle reads the real intervals (15 seconds here, 5 minutes to the account).
+
+## Numbers you can trust, release 2 (2026-11-13, roadmap stage 36)
+
+Same save version (110); every new field is optional, so old saves need no migration.
+
+- **Gu (F15).** A card's days of food counted its neighbours' bills without the Gu Dao's saving.
+- **Cave abode (F20).** The page shows the density cultivation uses, cave heaven included
+  (`caveHeavenDensity`), and room caps from `roomCapAt`, which stops at each room's own maximum.
+- **Gear (F10).** The Storage Ring compares your final combat numbers before and after
+  (`systems/gearCompare.ts`, through `playerStats`), with the items' own numbers folded beneath.
+- **Dao ready (F09).** `isDaoReady` asks for a catalyst you hold at a Dao Barrier, unless an
+  epiphany assures it, as the breakthrough itself does.
+- **Bodies (F17, F18).** An awakened heaven body counts as genius at the Heavenly Gates
+  (`physique.awakened`), as the rule always said. Fusing names the grade it is fixed at and what of
+  the two bodies is lost. The catch-up rule (a passed rank at a quarter, certain) is as designed.
+- **Treasures (F19).** Tempering stops below the ranks only devouring reaches (`devourOnlyRank`), and
+  a tempering that climbs asks first, naming what the treasure becomes and any change of element.
+  A treasure taking the next place's identity is the Ranking's design and is unchanged.
+- **Travel (F13).** A journey keeps the length it began with (`map.departedOnDay`, `journeyDays`).
+- **Sect missions (F22).** A perilous mission has no clock until accepted; its count starts then.
+  Declining one not yet accepted is free; a new board keeps one accepted.
+- **Clan births (F28).** A child is born of the companion recorded when it was conceived.
+- **Seclusion (F32-F34).** A term counts from the second it was sealed (`startedWorldSec`), and the
+  countdown includes the River's Bank. Terms keep the game's calendar: 361 days for "A year and a
+  day", 3,600 for ten years, and the 30-day term is "A month sealed". The report says the insight
+  taken in and where, and when Daos could take none; repeated terms ended unread add up, and when
+  repeat has already sealed you in again the report says so and offers to stop after this term.
+
+Left open from the review: the daily pill past realm 4 (F48) and the disciple ceiling (F23) are
+balance questions, Codex (F41) and Guide targeting (F50) belong to stage 39.

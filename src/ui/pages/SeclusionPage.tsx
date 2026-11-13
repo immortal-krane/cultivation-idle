@@ -1,4 +1,5 @@
-import { DAY_REAL_SEC } from '../../data/time';
+import { DAY_REAL_SEC, DAYS_PER_YEAR } from '../../data/time';
+import { waitSpeed } from '../../engine/systems/daoAbilities';
 import { Term } from '../Term';
 import { soulRate } from '../../engine/systems/soul';
 import { useState } from 'react';
@@ -127,14 +128,14 @@ function Choose() {
       <div className="grid">
         {SECLUSION_TERMS.map((term) => {
           const blocked = seclusionBlocker(s, game, term.id);
-          const years = term.days / 365;
+          const years = term.days / DAYS_PER_YEAR;
           const outlook = seclusionOutlook(game, term, focus);
           return (
             <section key={term.id} className={`card${blocked ? ' locked' : ''}`}>
               <div className="spread">
                 <strong>{term.name}</strong>
                 <span className="muted text-sm">
-                  {years >= 1 ? `${Math.round(years)} ${years >= 2 ? 'years' : 'year'}` : `${term.days} days`}
+                  {years >= 1 ? `${Math.round(years)} ${years >= 2 ? 'years' : 'year'}` : `${term.days} days`} · {duration((term.days * DAY_REAL_SEC) / waitSpeed(s))}
                 </span>
               </div>
               <span className="muted text-sm">{term.description}</span>
@@ -189,7 +190,7 @@ function Sealed() {
   const game = useGame();
   const s = game.state;
   const term = currentTerm(s)!;
-  const { served, total, left } = seclusionProgress(s);
+  const { served, total, left, realSecLeft } = seclusionProgress(s);
   const wall = facingWall(s) ? s.seclusion.wall : null;
 
   return (
@@ -240,7 +241,7 @@ function Sealed() {
             </>
           )}
           <span>The door opens in</span>
-          <span>{duration(left * DAY_REAL_SEC)}</span>
+          <span>{duration(realSecLeft)}</span>
         </div>
         {!wall && s.seclusion.focus === 'insight' && (
           <span className="faint text-xs">

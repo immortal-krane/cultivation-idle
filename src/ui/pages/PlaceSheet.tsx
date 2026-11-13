@@ -6,7 +6,7 @@ import { daysText, mapLayerOf, REGION_MAP_BY_ID, regionDanger, roadSupplies } fr
 import { realmTitle } from '../../data/realms';
 import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
 import { SETTLEMENT_BY_REGION, TIERS, type VenueKind } from '../../data/settlements';
-import { currentRegionId, isTravelling, regionName, roadDaysTo, teleportBlocker, teleportCost, teleportMinutes, travelBlocker, travelDaysLeft } from '../../engine/systems/map';
+import { currentRegionId, isTravelling, journeyDays, regionName, roadDaysTo, teleportBlocker, teleportCost, teleportMinutes, travelBlocker, travelDaysLeft } from '../../engine/systems/map';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { tradeBlocker } from '../../engine/systems/place';
 import { regionArt, townArt } from '../art/gameArt';
@@ -281,7 +281,7 @@ function OnTheRoad() {
   const s = game.state;
   const to = s.map.travellingTo!;
   const left = travelDaysLeft(s);
-  const total = Math.max(left, roadDaysTo(s, to));
+  const total = journeyDays(s);
   return (
     <section className="panel col stack-2">
       <strong>On the road to {regionName(to)}</strong>

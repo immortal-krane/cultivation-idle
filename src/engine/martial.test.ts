@@ -9,7 +9,7 @@ import { DAY_REAL_SEC, YEAR_REAL_SEC } from '../data/time';
 import { Game } from './game';
 import { createInitialState } from './state';
 import { serialize, upgradeRaw } from './save';
-import { climbImprints, lifeImprintBreakdown, REPEAT_CLIMB_SHARE } from './systems/legacy';
+import { climbImprints, lifeImprintBreakdown, recordLife, REPEAT_CLIMB_SHARE } from './systems/legacy';
 import { duelPower, matchupNotes, matchupPower, monsterPower } from './systems/power';
 import { CHASE_REALMS_PER_DAY, duelOdds, duelOddsAgainst, playerDuelStats, playerProgress, rivalProgress, rivalStats, rivalStatsAt, statsAtProgress, tickRivalChase } from './systems/rivals';
 import { companionProgress, companionStats } from './systems/companions';
@@ -231,6 +231,7 @@ describe('rebirth cannot be farmed', () => {
     const firstTime = lifeImprintBreakdown(g.state).find((x) => x.label.startsWith('Reached'))!.value;
     expect(firstTime).toBeCloseTo(climbImprints(2, 0));
     g.state.legacy.pastLives.push({ life: 1, name: 'x', realm: 2, stage: 0, cause: 'voluntary', imprints: 0, ageYears: 20, endedAt: 0, breakdown: [] });
+    g.state.legacy.lifetime = recordLife(g.state.legacy.lifetime, 2, 0);
     const parts = lifeImprintBreakdown(g.state);
     expect(parts.find((x) => x.label.startsWith('Reached'))).toBeUndefined();
     expect(parts.find((x) => x.label.startsWith('Ground'))!.value).toBeCloseTo(climbImprints(2, 0) * REPEAT_CLIMB_SHARE);

@@ -747,6 +747,11 @@ export function rankingOf(def: TreasureDef): TreasureDef[] {
  */
 export const FINDABLE_TREASURES = [...RANKED_TREASURES.filter((t) => t.rank > 4), ...IMMORTAL_RANKED.filter((t) => t.rank > 2)];
 
+/** The highest rank on this treasure's Ranking that only devouring reaches (tempering stops below it). */
+export function devourOnlyRank(def: TreasureDef): number {
+  return def.tier === 'immortal' ? 2 : 4;
+}
+
 export const NASCENT_TREASURES = TREASURES.filter((t) => t.artificial);
 
 /** Attunement slots by realm index. Foundation Establishment is the first that can hold one. */

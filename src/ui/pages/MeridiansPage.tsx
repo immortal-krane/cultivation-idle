@@ -85,7 +85,7 @@ export function MeridiansPage() {
               <span>Physique</span>
               <span>
                 {body.name}
-                {bornGenius(s) ? ' · born of heaven' : ''}
+                {bornGenius(s) ? ' · of heaven' : ''}
               </span>
               <span>Breach talent</span>
               <span className={talent >= 1.5 ? 'gold' : talent < 0.7 ? 'danger-text' : ''}>×{talent.toFixed(2)}</span>

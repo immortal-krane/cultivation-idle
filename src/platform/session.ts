@@ -25,10 +25,10 @@ import { cloudConfigured, supabase } from './supabase';
 import { clearSyncBase, readSyncBase, resolveOpening, sameStamp, writeSyncBase, type SyncBase } from './syncRules';
 
 const UPDATE_MS = 100;
-const AUTOSAVE_MS = 15_000;
+export const AUTOSAVE_MS = 15_000;
 // Each push is a request and a line of Supabase's logs, and a player online all day made 1,440 of them. It
 // still pushes on leaving, on hiding the tab and on signing out, and the device's own save runs every 15 seconds.
-const CLOUD_SYNC_MS = 5 * 60_000;
+export const CLOUD_SYNC_MS = 5 * 60_000;
 const SIGN_OUT_FLUSH_TIMEOUT_MS = 5_000;
 const LOCAL_ACCOUNT_ID = 'local';
 

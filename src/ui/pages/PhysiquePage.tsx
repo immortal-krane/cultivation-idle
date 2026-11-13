@@ -38,6 +38,7 @@ import {
   progressPerSession,
   progressTarget,
   fuseBlocker,
+  fusePreview,
   fusedModifierSource,
   sessionCost,
   sessionsCovered,
@@ -233,7 +234,7 @@ function OwnBodyPanel() {
         {body.modifiers.length ? <ModifierList modifiers={body.modifiers} /> : <div className="faint text-xs">No bonus at all: a body as heaven makes most of them.</div>}
         <div className="faint text-xs detail-2">{rank.trait}</div>
         {bornGenius(s) && (
-          <div className="faint text-xs">Born of heaven: counts as genius talent, ×{INNATE_TALENT_MULT} when breaching Heavenly Gates.</div>
+          <div className="faint text-xs">Born or awakened of heaven: counts as genius talent, ×{INNATE_TALENT_MULT} when breaching Heavenly Gates.</div>
         )}
       </div>
 
@@ -645,6 +646,11 @@ function FusedPanel() {
       </div>
       {sorted.map((f) => {
         const blocked = fuseBlocker(s, f.id);
+        const fuseQuestion = (id: string, name: string) => {
+          const { grade, lost } = fusePreview(s, id);
+          const gone = lost.length ? ` You lose ${lost.join(' and ')}.` : '';
+          return `Fuse the two into the ${name} at ${PHYSIQUE_STAGE_NAMES[grade]}? It stays at that grade for this life, the two bodies are gone, and no other body can be fused until you are reborn.${gone}`;
+        };
         return (
           <div key={f.id} className={`card ${blocked ? 'locked' : ''}`}>
             <div className="spread wrap">
@@ -665,7 +671,7 @@ function FusedPanel() {
             ) : (
               <ConfirmButton
                 className="primary small"
-                question={`Fuse the two into the ${f.name}? The two bodies are gone, and no other body can be fused until you are reborn.`}
+                question={fuseQuestion(f.id, f.name)}
                 confirm="Fuse them"
                 onConfirm={() => game.fuseBodies(f.id)}
               >

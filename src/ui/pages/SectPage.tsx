@@ -20,7 +20,7 @@ import { sourcePageOf } from '../../engine/systems/skills';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { useGo } from '../go';
 import { Num } from '../Num';
-import { availableScriptures, currentSect, joinRequirements, knowsScripture, leavesWithBlessing, PERIL_FAIL_SHARE, PERIL_REWARD_MULT, rankTrialBlocker, rankTrialJudge, RANK_TRIAL_SHARE, missionProgress, monthIndex, promotionRequirements, sectModifierSource, stipendAmount, tournamentsOpen, treasuryEntries } from '../../engine/systems/sect';
+import { availableScriptures, currentSect, joinRequirements, knowsScripture, leavesWithBlessing, awaitingAcceptance, PERIL_FAIL_SHARE, PERIL_HOURS, PERIL_REWARD_MULT, rankTrialBlocker, rankTrialJudge, RANK_TRIAL_SHARE, missionProgress, monthIndex, promotionRequirements, sectModifierSource, stipendAmount, tournamentsOpen, treasuryEntries } from '../../engine/systems/sect';
 import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
@@ -247,11 +247,19 @@ function MemberView({ sect }: { sect: SectDef }) {
                     </strong>
                     {m.perilous && <span className="tag danger-text">☠️ Perilous</span>}
                   </div>
-                  {m.perilous && m.deadline && (
+                  {awaitingAcceptance(m) ? (
                     <span className="warning-text text-xs">
-                      {PERIL_REWARD_MULT} times the reward. Done within {duration(Math.max(0, (m.deadline - s.lastUpdate) / 1000))}, or failed: you lose
-                      half its contribution and come back hurt. Giving it up fails it too.
+                      {PERIL_REWARD_MULT} times the reward. Once you accept it you have {PERIL_HOURS} hours, or it fails: you lose half its
+                      contribution and come back hurt. Turning it down before you accept costs nothing.
                     </span>
+                  ) : (
+                    m.perilous &&
+                    m.deadline && (
+                      <span className="warning-text text-xs">
+                        {PERIL_REWARD_MULT} times the reward. Done within {duration(Math.max(0, (m.deadline - s.lastUpdate) / 1000))}, or failed: you lose
+                        half its contribution and come back hurt. Giving it up fails it too.
+                      </span>
+                    )
                   )}
                   <Bar value={prog.value} max={m.qty} label={`${fmt(prog.value)} / ${fmt(m.qty)}`} />
                   <div className="spread wrap">
@@ -260,11 +268,28 @@ function MemberView({ sect }: { sect: SectDef }) {
                       {sect.missionKarma !== 0 && ` · ${sect.missionKarma > 0 ? '+' : ''}${sect.missionKarma} karma`}
                     </span>
                     <span className="row">
-                      {!prog.done && <MissionGoThere m={m} />}
-                      <button className="small primary" disabled={!prog.done} onClick={() => game.claimMission(m.uid)}>
-                        Claim
-                      </button>
-                      {m.perilous ? (
+                      {awaitingAcceptance(m) ? (
+                        <ConfirmButton
+                          className="small primary"
+                          question={`Accept the perilous mission? You have ${PERIL_HOURS} hours from now, counted while you are away too.`}
+                          confirm="Accept it"
+                          onConfirm={() => game.acceptMission(m.uid)}
+                        >
+                          Accept
+                        </ConfirmButton>
+                      ) : (
+                        <>
+                          {!prog.done && <MissionGoThere m={m} />}
+                          <button className="small primary" disabled={!prog.done} onClick={() => game.claimMission(m.uid)}>
+                            Claim
+                          </button>
+                        </>
+                      )}
+                      {awaitingAcceptance(m) ? (
+                        <button className="small" onClick={() => game.abandonMission(m.uid)} title="Turn it down. A new mission is posted in its place an hour later.">
+                          Decline
+                        </button>
+                      ) : m.perilous ? (
                         <ConfirmButton
                           className="small"
                           question={`Give up the perilous mission? You lose ${Math.round(m.contribution * PERIL_FAIL_SHARE).toLocaleString()} contribution and come back hurt.`}
@@ -288,7 +313,10 @@ function MemberView({ sect }: { sect: SectDef }) {
                 {MISSION_SLOTS - s.sect.missions.length === 1 ? 'A new mission is' : 'New missions are'} posted in {duration((s.sect.nextPostAt - s.lastUpdate) / 1000)}, or now with a new board.
               </div>
             )}
-            <div className="faint text-xs">Missions never expire. Progress counts from when the mission was posted, including time away.</div>
+            <div className="faint text-xs">
+              Missions never expire, except a perilous one, which has {PERIL_HOURS} hours from when you accept it. Progress counts from when a mission was posted, or a
+              perilous one accepted, including time away.
+            </div>
           </section>
 
           <section className="panel col">
