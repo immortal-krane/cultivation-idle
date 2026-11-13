@@ -54,3 +54,6 @@ supabase/.temp/
 
 # The graphify code map: rebuilt locally with `graphify update .`, about 100 MB.
 graphify-out/
+# Obsidian's own settings (window layout, plugins) for the notes vault kept in this folder. The notes
+# themselves are not ignored.
+.obsidian/
