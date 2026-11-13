@@ -1,7 +1,7 @@
 import { effectiveLuck } from '../../engine/systems/luck';
 import { RealmTrialPanel } from './RealmTrial';
 import { HandStorm } from '../HandStorm';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Term } from '../Term';
 import { PACES, RESONANCE_MAX, TURBULENCE_WARNING, type PaceId } from '../../data/cycles';
 import { ITEM_LIST, ITEMS } from '../../data/items';
@@ -64,12 +64,20 @@ const PHASE_INFO = {
   stabilize: { name: 'Stabilizing', text: 'This level is full. Keep circulating to stabilize the base, extra qi is wasted.' },
 } as const;
 
+/** How far under the warning level turbulence must fall before the warning goes away. */
+const TURBULENCE_EASE = 5;
+
 export function CultivationPage({ onStorm }: { onStorm?: () => void }) {
   const game = useGame();
   const s = game.state;
   const p = s.player;
   const realm = REALMS[p.realm];
   const meditating = s.action?.type === 'meditate';
+  // The stage you opened the page at. A different one now means it was reached while you watched,
+  // and only then does its name fade in (keyed, so it plays once per stage, not on every tick).
+  const stageKey = `${p.realm}:${p.stage}`;
+  const openedAt = useRef(stageKey);
+  const stageArrived = openedAt.current !== stageKey;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -86,7 +94,13 @@ export function CultivationPage({ onStorm }: { onStorm?: () => void }) {
 
   return (
     <div>
-      <PageHeader emblem icon={<RealmEmblem realm={p.realm} size={46} />} title={realmTitle(p.realm)} subtitle={realm.stageNames[p.stage]}>
+      <PageHeader emblem icon={<RealmEmblem realm={p.realm} size={46} />}         title={realmTitle(p.realm)}
+        subtitle={
+          <span key={stageKey} className={stageArrived ? 'stage-arrived' : undefined}>
+            {realm.stageNames[p.stage]}
+          </span>
+        }
+      >
         <button
           className={meditating ? '' : 'primary'}
           data-tour="meditate"
@@ -96,19 +110,22 @@ export function CultivationPage({ onStorm }: { onStorm?: () => void }) {
         </button>
       </PageHeader>
 
-      {/* One column, in the order the page is used: circulate, watch the base fill, reach for the
-          effects and pills that speed it, then break through. The painting that used to sit here
-          is now the backdrop behind the whole game (see .app-backdrop in layout.css). */}
+      {/* One column, in the order the page is used: circulate, watch the base fill, then the
+          breakthrough it fills toward, right under the base rather than below the pills and effects
+          (a design review, 2026-11-13: the biggest moment in the game sat under the inventory). The
+          painting that used to sit here is now the backdrop behind the whole game (see
+          .app-backdrop in layout.css). */}
       <div className="col stack-4 cultivation-column">
+        <ProgressStrip />
         <RealmNotice />
         {s.playSec > 3600 && <StatsAsk />}
         <CirculationPanel />
         <BasePanel />
+        {isLastStage(s) && s.circulation.phase === 'stabilize' ? <BreakthroughPanel onStorm={onStorm} /> : <NextBreakthrough />}
+        {s.storm?.byHand && <HandStorm />}
         <EffectsPanel />
         <PillsPanel />
         <RealmTrialPanel />
-        {isLastStage(s) && s.circulation.phase === 'stabilize' ? <BreakthroughPanel onStorm={onStorm} /> : <NextBreakthrough />}
-        {s.storm?.byHand && <HandStorm />}
         <ImmortalPowers />
         <BeyondHeaven />
         <BreakthroughRecordPanel />
@@ -117,6 +134,52 @@ export function CultivationPage({ onStorm }: { onStorm?: () => void }) {
         <BodyWarnings />
       </div>
     </div>
+  );
+}
+
+/**
+ * Where you stand, at the top of the page: the stage, the meter that is filling now and when it
+ * fills. On a phone the circulation panel (the figure, Guide Qi, route and pace) takes the whole
+ * first screen, and "how close am I" was a scroll away (a design review, 2026-11-13). The full
+ * meters stay in the Cultivation Base below; this is the one line you look at between presses.
+ */
+function ProgressStrip() {
+  const game = useGame();
+  const s = game.state;
+  const p = s.player;
+  const c = s.circulation;
+  const meditating = s.action?.type === 'meditate';
+  const req = currentRequirement(s);
+  const filling = c.phase === 'accumulate';
+  const next = REALMS[p.realm + 1];
+  const ready = isLastStage(s) && c.phase === 'stabilize' && !!next && nextRealmAvailable(s);
+  const toBreakthrough = () => {
+    const heading = document.getElementById('breakthrough-heading');
+    heading?.scrollIntoView({ block: 'start' });
+    heading?.focus({ preventScroll: true });
+  };
+  return (
+    <section className="panel col progress-strip" aria-label="Cultivation progress">
+      <div className="spread wrap">
+        <span className="text-sm">
+          <strong>{REALMS[p.realm].stageNames[p.stage]}</strong> <span className="muted">· {PHASE_INFO[c.phase].name}</span>
+        </span>
+        {meditating ? <TimeToNext /> : <span className="muted text-sm">Paused while you are not meditating</span>}
+      </div>
+      {filling ? (
+        <Bar kind="violet" value={p.cultivation} max={req} label={`Qi ${fmt(p.cultivation)} / ${fmt(req)}`} />
+      ) : (
+        <Bar kind="qi" trail value={c.stability} max={100} label={`Stability ${c.stability.toFixed(0)} / 100`} />
+      )}
+      {ready && (
+        <div className="spread wrap progress-ready">
+          <span className="gold text-sm">The breakthrough to {next.name} is open.</span>
+          <button className="small" onClick={toBreakthrough}>
+            Prepare it
+          </button>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -130,8 +193,9 @@ function RealmNotice() {
   const next = nextRealmFor(s, Date.now());
   if (!next || s.secretRealms.run) return null;
   const left = duration(Math.max(0, (next.at - Date.now()) / 1000));
+  // Not a live region: the countdown changes every second, and a screen reader read it out every time.
   return (
-    <div className={`text-sm ${next.open ? 'jade' : 'muted'}`} role="status">
+    <div className={`text-sm ${next.open ? 'jade' : 'muted'}`}>
       🌀 {next.open ? `The ${next.def.name} is open for ${left} more. Enter it from World Events.` : `The ${next.def.name} opens in ${left}.`} <RealClock />
     </div>
   );
@@ -149,7 +213,7 @@ function CirculationPanel() {
 
   return (
     <section className="panel circulation-panel">
-      <div className="spread" style={{ marginBottom: 10 }}>
+      <div className="spread mb-2">
         <h3>Qi Circulation</h3>
         <span className="faint text-xs detail-2">{route.points.length} acupoints</span>
       </div>
@@ -194,36 +258,59 @@ function CirculationPanel() {
               </div>
             </>
           )}
+          {/* Right under Guide Qi, which it explains: it used to sit at the foot of the column,
+              below the route, pace and lap figures, while the button above it was greyed out. */}
+          {!meditating && <div className="warning-text text-sm">Qi only circulates while meditating.</div>}
 
-          <label className="col stack-1">
-            <span className="muted text-xs">Route</span>
-            <select aria-label="Circulation route" value={c.route} onChange={(e) => game.setRoute(e.target.value)}>
-              {availableRoutes(s).map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name} (×{r.yield} qi)
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="faint text-xs detail-2">{route.description}</div>
+          {/* Set once and changed rarely, so folded behind a line that names what is set (a design
+              review, 2026-11-13: on a phone they filled the first screen under the figure). When
+              turbulence asks you to slow down, its warning carries a button that does it. */}
+          <details className="circulation-settings">
+            <summary className="text-sm">
+              <span className="muted">Route and pace:</span> {route.name} ×{route.yield} · {PACES[c.pace].name}
+            </summary>
+            <div className="col stack-2 mt-2">
+              <label className="col stack-1">
+                <span className="muted text-xs">Route</span>
+                <select aria-label="Circulation route" value={c.route} onChange={(e) => game.setRoute(e.target.value)}>
+                  {availableRoutes(s).map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.name} (×{r.yield} qi)
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="faint text-xs detail-2">{route.description}</div>
 
-          <span className="muted text-xs">Pace</span>
-          <div className="segmented">
-            {(Object.keys(PACES) as PaceId[]).map((id) => (
-              <button key={id} className={c.pace === id ? 'active' : ''} onClick={() => game.setPace(id)} title={PACES[id].description}>
-                {PACES[id].name}
-              </button>
-            ))}
-          </div>
-          <div className="faint text-xs detail-2">{PACES[c.pace].description}</div>
+              <span className="muted text-xs">Pace</span>
+              <div className="segmented" role="group" aria-label="Pace">
+                {(Object.keys(PACES) as PaceId[]).map((id) => (
+                  <button
+                    key={id}
+                    className={c.pace === id ? 'active' : ''}
+                    aria-pressed={c.pace === id}
+                    onClick={() => game.setPace(id)}
+                    title={PACES[id].description}
+                  >
+                    {PACES[id].name}
+                  </button>
+                ))}
+              </div>
+              <div className="faint text-xs detail-2">{PACES[c.pace].description}</div>
 
+              <div className="kv detail-2">
+                <span>Lap time</span>
+                <span>{lapSeconds(s).toFixed(1)}s</span>
+                <span>Qi per lap</span>
+                <span>{fmt(qiPerLap(game), 1)}</span>
+                <span>Stability per lap</span>
+                <span>{stabilityPerLap(game).toFixed(1)}</span>
+              </div>
+            </div>
+          </details>
+
+          {/* Where a share of the qi is going right now: a state, not a setting, so it stays out of the fold. */}
           <div className="kv detail-2">
-            <span>Lap time</span>
-            <span>{lapSeconds(s).toFixed(1)}s</span>
-            <span>Qi per lap</span>
-            <span>{fmt(qiPerLap(game), 1)}</span>
-            <span>Stability per lap</span>
-            <span>{stabilityPerLap(game).toFixed(1)}</span>
             {s.gates.assault && (
               <>
                 <span className="gold">Assaulting {MAJOR_ACUPOINTS.find((m) => m.id === s.gates.assault!.target)?.name}</span>
@@ -237,7 +324,6 @@ function CirculationPanel() {
               </>
             )}
           </div>
-          {!meditating && <div className="warning-text text-sm">Qi only circulates while meditating.</div>}
         </div>
       </div>
     </section>
@@ -254,6 +340,16 @@ function BasePanel() {
   const rate = cultivationRate(s, mods);
   const meditating = s.action?.type === 'meditate';
   const cap = purityCap(game);
+  const [forceArmed, setForceArmed] = useState(false);
+  if (forceArmed && !canForceAdvance(s)) setForceArmed(false);
+  // The warning comes on at the limit and goes off only a few points under it. Turbulence hovering at
+  // the limit used to flicker the line in and out, moving the bars below it while you read them.
+  const turbulentRef = useRef(false);
+  const turbulent = c.turbulence >= TURBULENCE_WARNING || (turbulentRef.current && c.turbulence >= TURBULENCE_WARNING - TURBULENCE_EASE);
+  turbulentRef.current = turbulent;
+  // The pace one step gentler than this one, for the warning's button (the pace itself is folded).
+  const paceOrder = Object.keys(PACES) as PaceId[];
+  const slowerPace = paceOrder[paceOrder.indexOf(c.pace) - 1] as PaceId | undefined;
 
   return (
     <section className="panel col">
@@ -271,7 +367,6 @@ function BasePanel() {
         ))}
       </div>
       <div className="muted text-sm">{PHASE_INFO[c.phase].text}</div>
-      <TimeToNext />
 
       <div className="meter-row">
         <span>Qi</span>
@@ -279,14 +374,29 @@ function BasePanel() {
       </div>
       <div className="meter-row">
         <span>Stability</span>
-        <div className="bar tall stability">
+        {/* Drawn by hand (the shared Bar has no "nothing yet" state or cap mark), so named here the way Bar names its own. */}
+        <div
+          className="bar tall stability"
+          role="progressbar"
+          aria-label="Stability"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={c.phase === 'accumulate' ? 0 : Math.round(c.stability)}
+        >
           <div className="fill" style={{ width: `${c.phase === 'accumulate' ? 0 : c.stability}%` }} />
           <div className="label">{c.phase === 'accumulate' ? '·' : `${c.stability.toFixed(0)} / 100`}</div>
         </div>
       </div>
       <div className="meter-row detail-2">
         <span><Term k="qiPurity" /></span>
-        <div className="bar gold">
+        <div
+          className="bar gold"
+          role="progressbar"
+          aria-label={`Qi purity, ${c.purity.toFixed(1)} of a maximum ${cap}`}
+          aria-valuemin={0}
+          aria-valuemax={Math.max(100, cap)}
+          aria-valuenow={Math.round(c.purity)}
+        >
           <div className="fill" style={{ width: `${Math.min(100, (c.purity / Math.max(100, cap)) * 100)}%` }} />
           {cap < 100 && <div className="cap-mark" style={{ left: `${cap}%` }} title={`Cap ${cap} (flaws)`} />}
           <div className="label">
@@ -296,32 +406,64 @@ function BasePanel() {
       </div>
       <PurityCapLine cap={cap} />
       <div className="meter-row detail-2">
-        <span className={c.turbulence >= TURBULENCE_WARNING ? 'danger-text' : ''}><Term k="turbulence" /></span>
-        <div className="bar turbulence">
+        <span className={turbulent ? 'danger-text' : ''}><Term k="turbulence" /></span>
+        <div
+          className="bar turbulence"
+          role="progressbar"
+          aria-label="Turbulence, deviation at 100"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(c.turbulence)}
+        >
           <div className="fill" style={{ width: `${c.turbulence}%` }} />
           <div className="label">{c.turbulence.toFixed(0)}</div>
         </div>
       </div>
       {stageStrain(s) > 1 && <div className="faint text-xs">This stage strains your meridians: {Math.round((stageStrain(s) - 1) * 100)}% more turbulence.</div>}
-      {c.turbulence >= TURBULENCE_WARNING && (
-        <div className="danger-text text-sm">Your qi is turbulent. Slow your pace or it will deviate at 100.</div>
+      {turbulent && (
+        <div className="spread wrap">
+          <span className="danger-text text-sm">Your qi is turbulent. Slow your pace or it will deviate at 100.</span>
+          {slowerPace && (
+            <button className="small" onClick={() => game.setPace(slowerPace)}>
+              Slow to {PACES[slowerPace].name}
+            </button>
+          )}
+        </div>
       )}
 
       <div className="spread">
         {/* A count of zero is a statistic and hides at Simple. A flaw you actually carry is
             permanent damage to this realm, and it stays on screen at every level. */}
         <span className={c.flaws ? 'warning-text' : 'faint detail-2'}>Foundation Flaws: {c.flaws}</span>
+        {/* Two presses, because the flaw is permanent for this realm and the button sits beside
+            others a thumb can catch. The same button asks, then confirms, so keyboard focus stays on it. */}
         {canForceAdvance(s) && (
-          <button className="small danger" onClick={() => game.forceAdvance()} title="Advance now at the cost of a permanent flaw for this realm">
-            Force advance (+1 flaw)
-          </button>
+          <span className="row">
+            <button
+              key="force"
+              className="small danger"
+              onClick={() => {
+                if (!forceArmed) return setForceArmed(true);
+                setForceArmed(false);
+                game.forceAdvance();
+              }}
+              title="Advance now at the cost of a permanent flaw for this realm"
+            >
+              {forceArmed ? 'Confirm: +1 permanent flaw' : 'Force advance (+1 flaw)'}
+            </button>
+            {forceArmed && (
+              <button className="small" onClick={() => setForceArmed(false)}>
+                Cancel
+              </button>
+            )}
+          </span>
         )}
       </div>
 
       {/* Folded, so it costs nothing to show at the standard level of detail as well as the full. */}
       <details className="detail-2">
         <summary className="muted text-sm" style={{ cursor: 'pointer' }}>Cultivation speed breakdown</summary>
-        <div className="kv" style={{ marginTop: 6 }}>
+        <div className="kv mt-2">
           {rate.parts.map((part) => (
             <Fragment key={part.label}>
               <span>{part.label}</span>
@@ -342,14 +484,15 @@ function TimeToNext() {
   const next = timeToNext(game);
   if (!next || next.sec < 1) return null;
   const when = duration(next.sec);
+  // Not a live region, for the same reason as RealmNotice: the time ticks down every second.
   return (
-    <div className="text-sm jade" role="status">
+    <span className="text-sm jade">
       {next.what === 'settled'
         ? `Your new realm settles in about ${when}.`
         : next.what === 'breakthrough'
           ? `Ready to attempt the breakthrough in about ${when}.`
           : `${REALMS[s.player.realm].stageNames[s.player.stage + 1]} in about ${when}.`}
-    </div>
+    </span>
   );
 }
 
@@ -407,10 +550,17 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
   const estimate = trib ? estimateTribulation(game, next.index) : null;
   const needs = trib ? tribulationNeeds(game, next.index) : null;
 
+  // Laid out in the order the decision is made (a design review, 2026-11-13): what it asks, what
+  // you would get, the storm in one line, the pills to take in, then the button. What used to stand
+  // between them and the button (the chance breakdown, the storm's full arithmetic, the long
+  // explanations) is folded, with its one number on the fold, so nothing is lost and the button is
+  // no longer at the bottom of a wall of text.
   return (
-    <section className="panel col" style={{ borderColor: 'var(--violet)' }}>
+    <section className="panel col breakthrough-panel" style={{ borderColor: 'var(--violet)' }}>
       <div className="spread">
-        <h3 style={{ color: 'var(--violet)' }}>Breakthrough: {next.name}</h3>
+        <h3 id="breakthrough-heading" tabIndex={-1} style={{ color: 'var(--violet)' }}>
+          Breakthrough: {next.name}
+        </h3>
         <span className="gold text-xl" style={{ fontWeight: 600 }}>{pct(preview.chance)}</span>
       </div>
       <ul className="req-list">
@@ -421,21 +571,16 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
         ))}
       </ul>
       <GradeOutlook chance={preview.chance} steadied={preview.steadied} />
-      <div className="kv detail-3">
-        {preview.parts.map((part) => (
-          <Fragment key={part.label}>
-            <span>{part.label}</span>
-            <span className={part.value < 0 ? 'danger-text' : ''}>
-              {part.value >= 0 ? '+' : ''}
-              {pct(part.value, 1)}
-            </span>
-          </Fragment>
-        ))}
-      </div>
+
+      {trib && estimate && (
+        <TribulationOutlook trib={trib} estimate={estimate} needs={needs} />
+      )}
+      <MindTrial />
+
       <RealmPillHint target={next.index} />
       {pills.length > 0 && (
-        <div className="col stack-1">
-          <div className="muted">Pills to consume during the attempt:</div>
+        <fieldset className="col stack-1 breakthrough-pills">
+          <legend className="muted">Pills to consume during the attempt</legend>
           {pills.map((id) => (
             <label key={id} className="row" style={{ cursor: 'pointer' }}>
               <input type="checkbox" checked={active.includes(id)} onChange={() => toggle(id)} />
@@ -443,15 +588,119 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
               <span className="jade text-sm">+{pct(ITEMS[id].pill!.breakthroughBonus ?? 0)}</span>
             </label>
           ))}
+        </fieldset>
+      )}
+      <AfterAFailure target={next.index} preview={preview} pills={pills} active={active} />
+
+      <div className="col stack-1">
+        <button
+          className="primary breakthrough-attempt"
+          disabled={!ready}
+          onClick={() => {
+            game.attemptBreakthrough(active);
+            setSelected([]);
+          }}
+        >
+          Attempt breakthrough
+        </button>
+        <div className="faint text-xs">
+          Failure tears your meridians, scatters 20–50% of your qi and collapses your stabilized base. A failed tribulation is far worse.
+        </div>
+      </div>
+
+      {/* The two other ways to meet the storm, each with what it means beside it rather than in a
+          paragraph under all three buttons. */}
+      {trib && (inPerson || !s.storm) && (
+        <div className="col stack-2 storm-choices">
+          <div className="muted text-sm">Or meet the storm yourself, and step out from under its bolts:</div>
+          {inPerson && (
+            <div className="col stack-1">
+              <button
+                disabled={!ready}
+                onClick={() => {
+                  const outcome = game.faceTribulation(active);
+                  setSelected([]);
+                  if (outcome?.storm) onStorm?.();
+                }}
+              >
+                ⚡ Face it in person
+              </button>
+              <div className="faint text-xs">
+                The storm comes down on you out in the world. Each bolt marks the ground first: get out from under the mark and it only
+                grazes you, {Math.round(GRAZE * 100)}% weaker. Your Dao companion will take one bolt that would break you. Walk away and the rest strikes in full.
+              </div>
+            </div>
+          )}
+          {!s.storm && (
+            <div className="col stack-1">
+              <button
+                disabled={!ready}
+                onClick={() => {
+                  game.faceTribulationByHand(active);
+                  setSelected([]);
+                }}
+              >
+                ✋ Face it by hand
+              </button>
+              <div className="faint text-xs">
+                The storm comes down on a disc of ground here: step out from under each bolt's mark with a click, a tap or the arrow keys, and the bolt
+                is a graze.
+              </div>
+            </div>
+          )}
         </div>
       )}
 
-      {trib && estimate && (
-        <div className="panel col" style={{ background: 'var(--bg-2)' }}>
-          <strong className="warning-text">⚡ Heavenly Lightning Tribulation, {trib.bolts} bolts{trib.heartDemon ? ' + Heart Demon' : ''}</strong>
+      <details className="detail-3">
+        <summary className="muted text-sm">Where the {pct(preview.chance)} comes from</summary>
+        <div className="kv">
+          {preview.parts.map((part) => (
+            <Fragment key={part.label}>
+              <span>{part.label}</span>
+              <span className={part.value < 0 ? 'danger-text' : ''}>
+                {part.value >= 0 ? '+' : ''}
+                {pct(part.value, 1)}
+              </span>
+            </Fragment>
+          ))}
+        </div>
+      </details>
+    </section>
+  );
+}
+
+/**
+ * The storm, weighed before you go up: the survival odds on the fold and the one sentence of advice
+ * under it, always in view; the arithmetic and where resistance comes from inside it.
+ */
+function TribulationOutlook({
+  trib,
+  estimate,
+  needs,
+}: {
+  trib: NonNullable<(typeof REALMS)[number]['tribulation']>;
+  estimate: ReturnType<typeof estimateTribulation>;
+  needs: ReturnType<typeof tribulationNeeds> | null;
+}) {
+  const s = useGame().state;
+  if (!estimate) return null;
+  const odds = trib.heartDemon ? estimate.overall : estimate.lightning;
+  return (
+    <div className="col stack-1">
+      <details className="tribulation-fold">
+        <summary>
+          <strong className="warning-text">
+            ⚡ Heavenly Lightning Tribulation, {trib.bolts} bolts{trib.heartDemon ? ' + Heart Demon' : ''}
+          </strong>
           {/* Standard shows chances (src/data/detail.ts), and your odds of surviving heaven are the one
-              chance on this page that matters most. They were Full-only. */}
-          <div className="kv detail-2">
+              chance on this page that matters most. On the fold, so they show with it shut. */}
+          <span className="text-sm">
+            {' '}
+            · survival <span className={odds < 0.5 ? 'danger-text' : 'jade'}>{pct(odds)}</span>
+          </span>
+        </summary>
+        <div className="col stack-1">
+          <div className="kv">
             <span>Estimated survival (lightning)</span>
             <span className={estimate.lightning < 0.5 ? 'danger-text' : 'jade'}>{pct(estimate.lightning)}</span>
             {trib.heartDemon && (
@@ -472,82 +721,30 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
             <span>Healing between bolts</span>
             <span>{s.autoHeal.itemId ? `${ITEMS[s.autoHeal.itemId].name} ×${s.bank[s.autoHeal.itemId] ?? 0}` : 'None set (Combat page)'}</span>
           </div>
-          {/* What the storm wants, in one sentence: the later tribulations are passed by stacking
-              resistance, and nothing used to say how much (docs/SPEC.md, "Tribulations with odds"). */}
-          {needs && needs.resistForSure === 0 && estimate.lightning >= 0.9 && (
-            <div className="jade text-sm">Your preparation should carry you through almost any storm heaven sends.</div>
-          )}
-          {needs && needs.resistForSure !== null && needs.resistForSure > 0 && (
-            <div className="warning-text text-sm">
-              About {needs.resistForSure}% tribulation resistance would make the lightning near certain. You have {needs.resistNow}%.
-            </div>
-          )}
-          {needs && needs.resistForSure === null && (
-            <div className="danger-text text-sm">
-              Resistance alone cannot carry this storm: bring more vitality, a warding talisman for every bolt and stronger healing.
-            </div>
-          )}
           <div className="faint text-xs">
             Heaven&rsquo;s anger differs from storm to storm, and luck tilts it. Resistance comes from Thunder-Warding Pills, the Tribulation
             Warding Array, a Thunderwood or high charm, the Hairy Head mansion, Heaven-Sheltering Talismans and Tribulation Lotus Pills. The heart
             demon answers to Dao Heart, Heart-Calming Pills and Heart-Mirror Talismans. Your current vitality is what you enter with.
           </div>
         </div>
+      </details>
+      {/* What the storm wants, in one sentence: the later tribulations are passed by stacking
+          resistance, and nothing used to say how much (docs/SPEC.md, "Tribulations with odds"). Out
+          of the fold, because it is the advice. */}
+      {needs && needs.resistForSure === 0 && estimate.lightning >= 0.9 && (
+        <div className="jade text-sm">Your preparation should carry you through almost any storm heaven sends.</div>
       )}
-
-      <MindTrial />
-      <AfterAFailure target={next.index} preview={preview} pills={pills} active={active} />
-      <div className="faint text-xs">
-        Failure tears your meridians, scatters 20–50% of your qi and collapses your stabilized base. A failed tribulation is far worse.
-      </div>
-      <div className="row wrap">
-        <button
-          className="primary"
-          disabled={!ready}
-          onClick={() => {
-            game.attemptBreakthrough(active);
-            setSelected([]);
-          }}
-        >
-          Attempt breakthrough
-        </button>
-        {inPerson && (
-          <button
-            disabled={!ready}
-            onClick={() => {
-              const outcome = game.faceTribulation(active);
-              setSelected([]);
-              if (outcome?.storm) onStorm?.();
-            }}
-          >
-            ⚡ Face it in person
-          </button>
-        )}
-        {trib && !s.storm && (
-          <button
-            disabled={!ready}
-            onClick={() => {
-              game.faceTribulationByHand(active);
-              setSelected([]);
-            }}
-          >
-            ✋ Face it by hand
-          </button>
-        )}
-      </div>
-      {trib && (
-        <div className="faint text-xs">
-          By hand, the storm comes down on a disc of ground here: step out from under each bolt's mark with a click, a tap or the arrow keys, and the bolt
-          is a graze.
+      {needs && needs.resistForSure !== null && needs.resistForSure > 0 && (
+        <div className="warning-text text-sm">
+          About {needs.resistForSure}% tribulation resistance would make the lightning near certain. You have {needs.resistNow}%.
         </div>
       )}
-      {inPerson && (
-        <div className="faint text-xs">
-          In person, the storm comes down on you out in the world. Each bolt marks the ground first: get out from under the mark and it only
-          grazes you, {Math.round(GRAZE * 100)}% weaker. Your Dao companion will take one bolt that would break you. Walk away and the rest strikes in full.
+      {needs && needs.resistForSure === null && (
+        <div className="danger-text text-sm">
+          Resistance alone cannot carry this storm: bring more vitality, a warding talisman for every bolt and stronger healing.
         </div>
       )}
-    </section>
+    </div>
   );
 }
 

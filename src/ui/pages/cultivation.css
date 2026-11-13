@@ -1,7 +1,7 @@
 .circulation-grid {
   display: grid;
   grid-template-columns: minmax(150px, 250px) minmax(0, 1fr);
-  gap: 18px;
+  gap: var(--space-4);
   align-items: start;
 }
 .circulation-grid select {
@@ -35,7 +35,7 @@
   right: 0;
   text-align: center;
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--text-sm);
   pointer-events: none;
   text-shadow: 0 0 4px var(--bg), 0 0 8px var(--bg);
 }
@@ -96,6 +96,35 @@
 .bodymap.meditating .dt-spin.slow { animation-duration: 12s; }
 .bodymap.meditating .dt-ripple { animation-duration: 2.4s; }
 .dt-forming .dt-form { animation: dt-form 1.4s var(--ease-out) backwards; }
+/* At rest the dantian holds still, so movement on the figure always means qi is flowing (a design
+   review, 2026-11-13; DESIGN.md: never animate idle decoration). Paused rather than stopped, so it
+   picks up where it was when meditation starts instead of jumping; the ripples, which only make
+   sense moving, go. The formation burst on a new realm is an event and still plays. */
+.bodymap:not(.meditating) :is(.dt-breathe, .dt-spin, .dt-float, .dt-body-glow, .dt-halo, .dt-echo, .dt-rising-halo) {
+  animation-play-state: paused;
+}
+.bodymap:not(.meditating) .dt-ripple { animation: none; opacity: 0; }
+
+/* A resonant press: a gold ring opens out from the acupoint it landed on (BodyMap). Under a third of
+   a second, a transform and an opacity. With motion reduced the ring simply shows for the moment. */
+.bodymap .acupoint circle.resonance-flash {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: resonance-flash 0.35s var(--ease-out) forwards;
+}
+.bodymap.painted .acupoint circle.resonance-flash { vector-effect: non-scaling-stroke; }
+@keyframes resonance-flash {
+  from { transform: scale(0.6); opacity: 1; }
+  to { transform: scale(1.8); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bodymap .acupoint circle.resonance-flash { animation: none; }
+}
+:root[data-motion='reduced'] .bodymap .acupoint circle.resonance-flash { animation: none; }
 
 @keyframes dt-spin { to { transform: rotate(360deg); } }
 @keyframes dt-breathe { 0%, 100% { transform: scale(0.9); } 50% { transform: scale(1.12); } }
@@ -150,10 +179,10 @@
 .acupoint.blocked > circle:not(.opening-ring) { stroke: var(--crimson); animation: blocked-pulse 1.2s ease-in-out infinite; }
 .acupoint.guided circle:not(.halo):not(.opening-ring) { stroke: var(--gold); stroke-width: 2.5; }
 .acupoint .opening-ring { fill: none; stroke: var(--crimson); stroke-width: 2.5; }
-.acupoint .halo { fill: rgba(216, 180, 74, 0.25); stroke: var(--gold); stroke-width: 1; }
+.acupoint .halo { fill: color-mix(in srgb, var(--gold) 25%, transparent); stroke: var(--gold); stroke-width: 1; }
 
 .gate polygon {
-  fill: rgba(216, 180, 74, 0.08);
+  fill: color-mix(in srgb, var(--gold) 8%, transparent);
   stroke: var(--gold);
   stroke-width: 1.5;
   opacity: 0.55;
@@ -170,18 +199,18 @@
 }
 
 .qi-pulse.partner {
-  fill: #e58fb4;
-  filter: drop-shadow(0 0 4px #e58fb4);
+  fill: var(--partner);
+  filter: drop-shadow(0 0 4px var(--partner));
 }
 .qi-trail {
-  fill: #7fe3c6;
+  fill: color-mix(in srgb, var(--jade) 70%, white);
   filter: blur(0.6px);
 }
 .acupoint.open circle:not(.halo):not(.opening-ring) {
-  filter: drop-shadow(0 0 2.5px rgba(79, 191, 159, 0.7));
+  filter: drop-shadow(0 0 2.5px color-mix(in srgb, var(--jade) 70%, transparent));
 }
 .qi-pulse {
-  fill: #e9fff7;
+  fill: color-mix(in srgb, var(--jade) 10%, white);
   filter: drop-shadow(0 0 5px var(--jade)) drop-shadow(0 0 10px var(--jade));
 }
 
@@ -190,8 +219,8 @@
 }
 
 .guide-button {
-  font-size: 16px;
-  padding: 14px;
+  font-size: var(--text-md);
+  padding: var(--space-3);
   font-weight: 600;
   letter-spacing: 0.04em;
   user-select: none;
@@ -200,13 +229,13 @@
   height: 20px;
   text-align: center;
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .segmented {
   display: flex;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius);
   overflow: hidden;
 }
 .segmented button {
@@ -216,33 +245,67 @@
   border-right: 1px solid var(--border);
 }
 .segmented button:last-child { border-right: none; }
+
+/* Where you stand, at the top of the Cultivation page (CultivationPage.tsx, ProgressStrip). */
+.progress-strip { gap: var(--space-2); }
+/* The breakthrough opening is the one change here worth a moment: it fades in once. Reduced motion
+   stills it with everything else (index.css). */
+.progress-ready { animation: progress-ready 0.6s var(--ease-out); }
+@keyframes progress-ready { from { opacity: 0; } }
+#breakthrough-heading { scroll-margin-top: var(--space-6); }
+#breakthrough-heading:focus-visible { outline: 2px solid var(--border-strong); outline-offset: 2px; }
+#breakthrough-heading:focus:not(:focus-visible) { outline: none; }
+
+/* The breakthrough panel's own pieces. */
+.breakthrough-pills { border: 0; padding: 0; margin: 0; min-width: 0; }
+.breakthrough-pills legend { padding: 0; margin-bottom: var(--space-1); }
+.breakthrough-attempt { align-self: flex-start; }
+.storm-choices { border-top: 1px solid var(--border); padding-top: var(--space-3); }
+.storm-choices button { align-self: flex-start; }
+.tribulation-fold > summary,
+.breakthrough-panel details > summary { cursor: pointer; }
+
+/* On a touch screen the page's small buttons (Consume, Use 5, Force advance) and the pace choices
+   were about 24px tall, under half a fingertip. A mouse keeps the dense size. */
+@media (pointer: coarse) {
+  .cultivation-column button.small,
+  .cultivation-column .segmented button { min-height: 44px; }
+}
 .segmented button.active { background: var(--jade-button); color: var(--text); }
 
 .phase-steps {
   display: flex;
-  gap: 6px;
-  font-size: 12px;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
 }
 .phase-steps span {
   flex: 1;
   text-align: center;
-  padding: 4px;
-  border-radius: 6px;
+  padding: var(--space-1);
+  border-radius: var(--radius);
   border: 1px solid var(--border);
   color: var(--text-faint);
+  /* The phase moving on is a thing that happened: the chip takes a moment to change, not an instant. */
+  transition: color 0.3s var(--ease-out), border-color 0.3s var(--ease-out), background-color 0.3s var(--ease-out);
 }
 .phase-steps span.active {
   border-color: var(--violet);
   color: var(--violet);
-  background: rgba(181, 140, 255, 0.08);
+  background: color-mix(in srgb, var(--violet) 8%, transparent);
 }
+
+/* A new stage reached while you watch: its name settles in under the realm title. Only when it
+   changed on this visit (CultivationPage), so opening the page is quiet. Opacity only; reduced
+   motion stills it (index.css). */
+.stage-arrived { display: inline-block; animation: stage-arrived 0.5s var(--ease-out); }
+@keyframes stage-arrived { from { opacity: 0; } }
 
 .meter-row {
   display: grid;
   grid-template-columns: 90px 1fr;
   align-items: center;
-  gap: 10px;
-  font-size: 12.5px;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
 }
 
 .bar.turbulence > .fill { background: linear-gradient(90deg, var(--warning), var(--crimson)); }
@@ -257,7 +320,7 @@
   background: var(--crimson);
 }
 
-.req-list { list-style: none; padding: 0; margin: 0; font-size: 13px; }
+.req-list { list-style: none; padding: 0; margin: 0; font-size: var(--text-sm); }
 .req-list li::before { content: '✗ '; color: var(--crimson); }
 .req-list li.met::before { content: '✓ '; color: var(--jade); }
 

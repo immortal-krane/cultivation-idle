@@ -1,0 +1,139 @@
+import AxeBuilder from '@axe-core/playwright';
+import { readFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+
+// The Cultivation page after the design review of 2026-11-13: the parts that sit behind a click
+// (the storm, the chance breakdown, route and pace), which axe cannot see until they are open, and
+// the controls that changed how they answer (Force advance asks twice, turbulence offers a slower pace).
+
+const KEY = 'ascendant-dao:local:0';
+const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+
+type Save = {
+  lastUpdate: number;
+  action: unknown;
+  player: { stage: number; cultivation: number };
+  circulation: { phase: string; stability: number; turbulence: number; pace: string };
+};
+
+/** The page-walker's cultivator (peak of Spirit Severing, settled), changed by `edit` before the game loads it. */
+async function open(page: Page, edit: (s: Save) => void = () => {}) {
+  const save = JSON.parse(readFileSync('e2e/.shot-save.json', 'utf8')) as Save;
+  save.lastUpdate = Date.now();
+  edit(save);
+  await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(save)] as const);
+  await page.goto('/');
+  const local = page.getByRole('button', { name: 'Play on this device' });
+  if (await local.isVisible().catch(() => false)) await local.click();
+  await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
+  for (let i = 0; i < 3; i++) {
+    const d = page.getByRole('dialog');
+    if (!(await d.isVisible().catch(() => false))) break;
+    await d.getByRole('button').last().click();
+  }
+  await expect(page.getByRole('region', { name: 'Cultivation progress' })).toBeVisible();
+}
+
+async function audit(page: Page, context: string) {
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+  expect(violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.length}x ${v.nodes[0]?.target.join(' ')}`), `${context} has accessibility violations`).toEqual([]);
+}
+
+test.describe('the Cultivation page', () => {
+  test.describe.configure({ timeout: 120_000 });
+
+  test('leads to the breakthrough from the top, and passes WCAG with every fold open', async ({ page }) => {
+    await open(page);
+    // The strip says the breakthrough is open, and its button hands focus to the panel's heading.
+    const strip = page.getByRole('region', { name: 'Cultivation progress' });
+    await expect(strip).toContainText(/breakthrough to .+ is open/);
+    await strip.getByRole('button', { name: 'Prepare it' }).click();
+    await expect(page.locator('#breakthrough-heading')).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Attempt breakthrough' })).toBeVisible();
+
+    // Every fold on the page opened, the way a player would: by its summary.
+    const summaries = page.locator('.cultivation-column details:not([open]) > summary');
+    for (let n = await summaries.count(); n > 0; n = await summaries.count()) {
+      const first = summaries.first();
+      if (!(await first.isVisible())) {
+        // A fold hidden at this level of detail: opened in place so it is audited all the same.
+        await first.evaluate((el) => (el.parentElement as HTMLDetailsElement).setAttribute('open', ''));
+        continue;
+      }
+      await first.click();
+    }
+    await expect(page.locator('.tribulation-fold')).toHaveAttribute('open', '');
+    await expect(page.locator('.circulation-settings')).toHaveAttribute('open', '');
+    await expect(page.getByRole('group', { name: 'Pace' })).toBeVisible();
+    await audit(page, 'Cultivation page, every fold open');
+  });
+
+  test('asks twice before forcing a stage on an unsteady base', async ({ page }) => {
+    await open(page, (s) => {
+      // Not meditating, so the base holds still: at 100 it would advance on its own and the button go.
+      s.action = null;
+      s.player.stage = 1;
+      s.circulation.phase = 'stabilize';
+      s.circulation.stability = 60;
+      s.circulation.turbulence = 0;
+    });
+    const flaws = page.getByText(/^Foundation Flaws: \d+$/);
+    await expect(flaws).toHaveText('Foundation Flaws: 0');
+
+    await page.getByRole('button', { name: 'Force advance (+1 flaw)' }).click();
+    const confirm = page.getByRole('button', { name: 'Confirm: +1 permanent flaw' });
+    await expect(confirm).toBeVisible();
+    // The same button asks and confirms, so a keyboard's focus stays where the press was.
+    await expect(confirm).toBeFocused();
+    await expect(flaws).toHaveText('Foundation Flaws: 0');
+
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByRole('button', { name: 'Force advance (+1 flaw)' })).toBeVisible();
+    await expect(flaws).toHaveText('Foundation Flaws: 0');
+
+    await page.getByRole('button', { name: 'Force advance (+1 flaw)' }).click();
+    await page.getByRole('button', { name: 'Confirm: +1 permanent flaw' }).click();
+    await expect(flaws).toHaveText('Foundation Flaws: 1');
+  });
+
+  test('rings the acupoint a resonant press lands on', async ({ page }) => {
+    await open(page);
+    const point = await page.locator('.bodymap .acupoint.open[data-point]').first().getAttribute('data-point');
+    expect(point).toBeTruthy();
+    // A resonance handed to the page the way game.guide() records one, since no test can time a press
+    // to the pulse. Stamped a little ahead, so a slow machine's render still falls inside the moment.
+    await page.evaluate((p) => {
+      const g = (window as unknown as { game: { lastGuide: unknown; emit(): void } }).game;
+      g.lastGuide = { result: 'resonance', at: Date.now() + 2000, point: p };
+      g.emit();
+    }, point);
+    await expect(page.locator(`.bodymap .acupoint[data-point="${point}"] .resonance-flash`)).toHaveCount(1);
+    await expect(page.locator('.bodymap .resonance-flash')).toHaveCount(1);
+  });
+
+  test('keeps the body art still while you are not meditating', async ({ page }) => {
+    await open(page, (s) => {
+      s.action = null;
+    });
+    const moving = page.locator('.bodymap .dt-spin, .bodymap .dt-breathe, .bodymap .dt-float').first();
+    await expect(moving).toHaveCount(1);
+    expect(await moving.evaluate((el) => getComputedStyle(el).animationPlayState)).toBe('paused');
+    await page.getByRole('button', { name: 'Enter meditation' }).click();
+    await expect.poll(() => moving.evaluate((el) => getComputedStyle(el).animationPlayState)).toBe('running');
+  });
+
+  test('offers a gentler pace from the turbulence warning, with the pace itself folded', async ({ page }) => {
+    await open(page, (s) => {
+      s.player.stage = 1;
+      s.player.cultivation = 0;
+      s.circulation.phase = 'accumulate';
+      s.circulation.stability = 0;
+      s.circulation.turbulence = 75;
+      s.circulation.pace = 'forceful';
+    });
+    const settings = page.locator('.circulation-settings > summary');
+    await expect(settings).toContainText('Forceful');
+    await page.getByRole('button', { name: 'Slow to Steady' }).click();
+    await expect(settings).toContainText('Steady');
+  });
+});

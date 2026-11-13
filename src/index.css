@@ -32,6 +32,8 @@
   --warning: #e0a03a;
   --hp: #c94f4f;
   --qi: #4f8fd9;
+  /* Your Dao companion's qi on the meridian chart, beside your own jade (BodyMap, dual cultivation). */
+  --partner: #e58fb4;
   /* The Chronicle and anything else written on parchment: dark ink on warm paper. */
   --parchment: #e6d9bb;
   --ink: #2e2419;

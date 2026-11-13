@@ -253,7 +253,8 @@ export class Game implements GameContext {
    */
   blows: (Blow & { id: number; at: number })[] = [];
   private blowSeq = 0;
-  lastGuide: { result: GuideResult['result']; at: number } | null = null;
+  /** The last press of Guide Qi, for the page's feedback; `point` is the acupoint a resonance landed on. Not saved. */
+  lastGuide: { result: GuideResult['result']; at: number; point?: string } | null = null;
   lastOpportunity: OpportunityResult | null = null;
   tournamentReport: TournamentReport | null = null;
   lastWorldBossAssault: WorldBossAssault | null = null;
@@ -930,7 +931,7 @@ export class Game implements GameContext {
   // Circulation
   guide(touch = false): GuideResult {
     const result = guideQi(this, touch);
-    if (result.result !== 'none') this.lastGuide = { result: result.result, at: Date.now() };
+    if (result.result !== 'none') this.lastGuide = { result: result.result, at: Date.now(), point: result.result === 'resonance' ? result.point : undefined };
     this.emit();
     return result;
   }

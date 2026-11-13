@@ -59,6 +59,9 @@ export function BodyMap() {
   const meditating = s.action?.type === 'meditate';
   const blocked = firstBlockedIndex(s);
   const feedback = game.lastGuide && Date.now() - game.lastGuide.at < 900 ? game.lastGuide.result : null;
+  // The acupoint a resonant press just landed on, for a moment: a gold ring opens out from it, so the
+  // timing feels caught where the eye was rather than only named in words under the figure.
+  const struck = game.lastGuide?.point && settings.visualEffects && Date.now() - game.lastGuide.at < 400 ? game.lastGuide : null;
   const display = useDisplayProgress(c.lapProgress, lapSeconds(s), meditating);
   const coords = route.points.map((id) => ACUPOINTS[id]);
 
@@ -211,13 +214,15 @@ export function BodyMap() {
         const progress = isBlocked ? (c.openingProgress[id] ?? 0) / acupointCost(s, id) : 0;
         const guided = c.guided.includes(i === 0 ? n : i);
         return (
-          <g key={id} className={`acupoint ${isOpen ? 'open' : 'closed'} ${isBlocked ? 'blocked' : ''} ${nearIndex === i ? 'window' : ''} ${guided ? 'guided' : ''}`}>
+          <g key={id} data-point={id} className={`acupoint ${isOpen ? 'open' : 'closed'} ${isBlocked ? 'blocked' : ''} ${nearIndex === i ? 'window' : ''} ${guided ? 'guided' : ''}`}>
             <title>
               {pt.name}, {pt.meaning}
               {isBlocked ? ` (opening ${Math.floor(progress * 100)}%)` : isOpen ? '' : ' (sealed)'}
             </title>
             {nearIndex === i && <circle cx={pt.x} cy={pt.y} r={11 * k} className="halo" />}
             <circle cx={pt.x} cy={pt.y} r={(i === 0 ? 7 : 5) * k} />
+            {/* Keyed on the press, so a second resonance on the same point plays again. */}
+            {struck?.point === id && <circle key={struck.at} cx={pt.x} cy={pt.y} r={9 * k} className="resonance-flash" />}
             {isBlocked && (
               <circle
                 cx={pt.x}
