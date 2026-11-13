@@ -1,5 +1,59 @@
 [
   {
+    "date": "2026-11-13",
+    "title": "Boss Habits, Dao Trials and a Clearer Cultivation Page",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Bosses and realm lords",
+        "items": [
+          "Every boss and realm lord now has a habit you can prepare for: Venom Tide, Stone Shell, Soul Backlash or Last Stand.",
+          "Their cards name the habit and what answers it, the fight shows it, and a lost fight's report says which habit beat you.",
+          "A well-prepared cultivator still wins every fight. One barely strong enough may need to prepare."
+        ]
+      },
+      {
+        "heading": "Dao trials",
+        "items": [
+          "Four trials on the Combat page from Core Formation, against the toughest lord of your realm: Stillness, Unbroken, Thrift and Swiftness.",
+          "Each earns a title and a small bonus that lasts through every life."
+        ]
+      },
+      {
+        "heading": "Cultivation page",
+        "items": [
+          "A strip at the top shows your stage, the bar filling now and when it fills.",
+          "When your breakthrough opens, the strip says so, and Prepare It takes you straight to it.",
+          "The breakthrough panel now sits right under your cultivation base and reads in the order you decide: what it asks, the grade you'd likely get, the storm in one line, your pills, then Attempt.",
+          "Facing the storm in person or by hand is its own choice, each explained beside its button.",
+          "Route and pace fold into one line. When turbulence runs high, its warning offers a gentler pace in one tap.",
+          "Force Advance asks you to confirm, since the flaw is permanent.",
+          "A well-timed Guide Qi rings its acupoint in gold.",
+          "The body's dantian art rests while you aren't meditating, so movement means your qi is flowing.",
+          "Bigger buttons on phones, and screen readers now hear the bars and the chosen pace."
+        ]
+      },
+      {
+        "heading": "Saves",
+        "items": [
+          "A save an older page couldn't read can be restored in one click from Settings.",
+          "Saves can be exported to a file and imported from one.",
+          "Copy now works on itch."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "Feeding Gu in a later life no longer breaks.",
+          "Waterfalls in the world draw their edges the same on every graphics card.",
+          "Ink outlines in the world now keep their proper widths.",
+          "A monster painting or sect plaque that fails to load shows its icon or name instead of an empty square."
+        ]
+      }
+    ],
+    "next": "numbers you can trust, fixes for lifespan vows, saving, world bosses and more."
+  },
+  {
     "date": "2026-11-12",
     "title": "The Technique Overhaul",
     "intro": "",
@@ -1171,49 +1225,5 @@
       }
     ],
     "next": "Legacy and Settings, with a version number and an update log."
-  },
-  {
-    "date": "2026-10-23",
-    "title": "A Work Queue, Themes, and Fixes",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Work Queue",
-        "items": [
-          "Every profession page has a Work Queue at the top. Pick a recipe, say how many times, and add up to five jobs from any profession.",
-          "Press Start and they run one after another, even while you are away. Gather the herbs first, brew them second.",
-          "When a job is done or runs out of materials, the next one begins. When the queue is empty you go back to meditating.",
-          "Starting anything by hand pauses the queue, and Resume picks it up where it was."
-        ]
-      },
-      {
-        "heading": "Themes",
-        "items": [
-          "Settings has a new Look section with five themes: Lacquer and Jade (the original), Moonlit Indigo, Cinnabar Hall, High Contrast and Jade Mist.",
-          "Pick an accent colour too: jade, azure, gold or violet, for buttons, progress bars and good news.",
-          "The painted panels take on the theme's colour while keeping their brushwork. Ranks, elements and warnings keep their colours on every theme.",
-          "Every theme and accent was checked for readability."
-        ]
-      },
-      {
-        "heading": "Insight You Can Find",
-        "items": [
-          "Insight from your master's guidance, sparring and your companion now goes to the Dao you are working on: the one you are contemplating, your seclusion Dao, or the first in your queue.",
-          "The chronicle now says which Dao got it and how far it moved, like \"+875 insight to the Dao of Crystal, +1.0%\".",
-          "The sealed door in seclusion shows how much insight is coming and when the door opens. Seclusion pays its insight all at once at the end, so your Dao will not move until then."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "Drop-down lists on phones no longer jump every second while open. This was most noticeable when picking something to consign at the auction.",
-          "If a market or pedlar cannot sell, for example in a town taken by invaders or while in seclusion, it now tells you why instead of doing nothing.",
-          "Abandoning a sect mission is still free, but a new one takes an hour to be posted. New Board fills it straight away.",
-          "A lifespan burn that is already running shows how long it has left, and burning it again warns you that it only restarts the timer.",
-          "All saves carry over with everything kept."
-        ]
-      }
-    ],
-    "next": "A complete codex, with where to get every item and a button to go there."
   }
 ]

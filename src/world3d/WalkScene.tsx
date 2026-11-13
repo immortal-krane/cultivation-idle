@@ -641,6 +641,8 @@ function Cultivator({ walker, gender, still, ramp }: { walker: Walker; gender: '
     x.fillRect(0, 0, 64, 64);
     return new THREE.CanvasTexture(c);
   }, []);
+  // Made here, so freed here: otherwise every walk opened left one more shadow on the graphics card.
+  useEffect(() => () => shadowTex.dispose(), [shadowTex]);
   useFrame((_, dt) => {
     const m = walker.mover;
     if (!root.current) return;

@@ -8,7 +8,7 @@ import { monsterArt } from '../ui/art/gameArt';
 const textures = new Map<string, THREE.Texture>();
 
 /** An icon drawn on a transparent card, for whatever has no painting. */
-function iconTexture(icon: string): THREE.Texture {
+function iconCanvas(icon: string): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
   const x = c.getContext('2d')!;
@@ -16,7 +16,10 @@ function iconTexture(icon: string): THREE.Texture {
   x.textAlign = 'center';
   x.textBaseline = 'middle';
   x.fillText(icon, 128, 140);
-  return new THREE.CanvasTexture(c);
+  return c;
+}
+function iconTexture(icon: string): THREE.Texture {
+  return new THREE.CanvasTexture(iconCanvas(icon));
 }
 
 /** A tamed beast as its icon: beasts have no paintings of their own. */
@@ -46,10 +49,17 @@ export function portraitTexture(monsterId: string): THREE.Texture {
   if (hit) return hit;
   const src = monsterArt(monsterId);
   let t: THREE.Texture;
+  const icon = MONSTERS[monsterId]?.icon ?? '?';
   if (src) {
-    t = new THREE.TextureLoader().load(src);
+    // A painting that fails to load (offline, a missing file) becomes the icon card in place, rather
+    // than an empty texture standing in the world for the rest of the session.
+    t = new THREE.TextureLoader().load(src, undefined, undefined, () => {
+      console.warn(`Portrait for ${monsterId} failed to load; showing its icon instead.`);
+      t.image = iconCanvas(icon);
+      t.needsUpdate = true;
+    });
   } else {
-    t = iconTexture(MONSTERS[monsterId]?.icon ?? '?');
+    t = iconTexture(icon);
   }
   t.colorSpace = THREE.SRGBColorSpace;
   textures.set(monsterId, t);

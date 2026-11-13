@@ -137,6 +137,10 @@ export function hullMaterial(width: number, behind: number): THREE.MeshBasicMate
       .replace('#include <project_vertex>', `#include <project_vertex>
   gl_Position = projectionMatrix * (mvPosition - vec4(0.0, 0.0, ${behind.toFixed(4)}, 0.0));`);
   };
+  // three.js reuses a compiled shader for every material whose cache key matches, and by default that
+  // key is the text of onBeforeCompile, the same for every width. Without this, every hull drew at the
+  // width of whichever one compiled first.
+  m.customProgramCacheKey = () => `hull:${width.toFixed(5)}:${behind.toFixed(4)}`;
   return m;
 }
 
@@ -148,5 +152,7 @@ export function inkMaterial(width = 0.05): THREE.Material {
       .replace('#include <common>', '#include <common>\nattribute vec3 inkDir;')
       .replace('#include <begin_vertex>', `vec3 transformed = position + inkDir * ${width.toFixed(3)};`);
   };
+  // One compiled shader per width (see hullMaterial).
+  m.customProgramCacheKey = () => `ink:${width.toFixed(3)}`;
   return m;
 }

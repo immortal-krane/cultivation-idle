@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
+import { SECT_BY_ID } from '../data/sects';
 import { sectArt } from '../ui/art/gameArt';
 import type { Plaque } from './architecture';
 
@@ -44,7 +45,16 @@ export function PlaqueMesh({ p }: { p: Plaque }) {
     if (p.text) return boardTexture(p.text, p.w / p.h);
     const src = p.sect ? sectArt(p.sect) : null;
     if (!src) return null;
-    const t = new THREE.TextureLoader().load(src);
+    // A sect's painting that fails to load leaves the plaque as a plain board with the sect's name,
+    // rather than an empty square on the wall.
+    const t = new THREE.TextureLoader().load(src, undefined, undefined, () => {
+      console.warn(`Plaque art for ${p.sect} failed to load; showing a lettered board instead.`);
+      const board = boardTexture(SECT_BY_ID[p.sect!]?.name ?? 'Sect', p.w / p.h);
+      // A canvas, where the loader's texture is typed for an image: three.js uploads either.
+      t.image = board.image as HTMLImageElement;
+      t.needsUpdate = true;
+      board.dispose();
+    });
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
   }, [p]);

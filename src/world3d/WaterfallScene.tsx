@@ -39,7 +39,9 @@ const fragmentShader = /* glsl */ `
     float speed = 0.9 + hash(vec2(col, 1.0)) * 0.6;
     float time = flow.x;
     float streak = hash(vec2(col, floor(vUv.y * 40.0 + time * speed * 6.0)));
-    float edge = smoothstep(0.0, 0.12, vUv.x) * smoothstep(1.0, 0.88, vUv.x);
+    // Soft at both sides. The right side is 1 - smoothstep rather than smoothstep(1.0, 0.88): GLSL
+    // leaves reversed edges undefined, and some drivers draw them as a hard cut or not at all.
+    float edge = smoothstep(0.0, 0.12, vUv.x) * (1.0 - smoothstep(0.88, 1.0, vUv.x));
     vec3 c = mix(deep, foam, smoothstep(0.55, 1.0, streak) * 0.8 + (1.0 - vUv.y) * 0.15);
     gl_FragColor = vec4(c, opacity * edge);
     #include <fog_fragment>
