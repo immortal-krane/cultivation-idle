@@ -1,0 +1,56 @@
+﻿id,priority,topic,status,finding,acceptance
+F01,P1,Monsters,Prior review — revalidate,Later-stage enemy/boss coverage gaps,Explicit stage coverage and missing boss bands addressed
+F02,P1,World Bosses,Review source,World Boss roster ends at realm index 17,Later cultivation bands have an intentional challenge/reward plan
+F03,P1,Combat,Prior review — revalidate,Visual impact and damage timing disagree,Anticipation/impact/recovery follow authoritative event timing
+F04,P1,Combat,Prior review — revalidate,Terminal and simultaneous effects can disappear/replace,Independent stable events survive target cleanup
+F05,P1,Professions,Prior review — revalidate,Healing-based beast-food XP exploit,Feed progression matches intended item value and caps
+F06,P1,Professions,Prior review — revalidate,Farming XP cap inconsistency,All progression paths honor intended caps
+F07,P1,Professions,Prior review — revalidate,Grade targets/quality/XP estimates disagree,Selection and effective previews match production
+F08,P1,Cultivation,Prior review — revalidate,Phase ETA and Guide Qi clocks disagree,One effective phase/timing model
+F09,P1,Dao,Prior review — revalidate,Ready state ignores required catalysts,Ready means a valid attempt is possible
+F10,P1,Storage,Prior review — revalidate,Equipment comparison omits effective growth/speed/layers,Same final-stat calculation for preview and equip
+F11,P1,World,Prior review — revalidate,30 later combat regions lack map representation,Every intended area has a usable access route
+F12,P1,World,Prior review — revalidate,Hunt/access/teleport rules and destination mismatch,Shared access rules and correct deep links
+F13,P1,Travel,Prior review — revalidate,Speed changes rewrite journey progress,Departure and remaining-time semantics consistent
+F14,P2,Meridians,Prior review — revalidate,Pressure loss and sealed benefits unclear,Target-switch cost and active/available states explicit
+F15,P1,Gu,Prior review — revalidate,Forecast omits Dao upkeep reduction,Card and total time-to-shortage agree
+F16,P2,Gu,Prior review — revalidate,Dormancy/rank/refinement/aperture conflated,Separate labels and active-state truth
+F17,P1,Physique,Prior review — revalidate,Awakening does not update intended gate talent,Eligibility matches documented identity/rank/history
+F18,P1,Physique,Prior review — revalidate,Fusion strands tempering; catch-up bypasses costs/odds,Normal and catch-up progression coherent
+F19,P1,Treasures,Prior review — revalidate,Tempering changes treasure identity/element,Identity preserved except explicit transformation
+F20,P1,Cave Abode,Prior review — revalidate,Density omits Cave Heaven multiplier,Displayed effective density equals actual cultivation input
+F21,P2,Opportunities,Prior review — revalidate,No-risk/one-time wording inaccurate,Costs/consequences/recurrence match rules
+F22,P1,Sects,Prior review — revalidate,Perilous deadlines and never-expire wording mismatch,Acceptance-based deadline and truthful footer
+F23,P2,My Sect,Prior review — revalidate,Ordinary disciples stop at realm 10,Intentional institutional ceiling and advancement
+F24,P1,Martial Stage,Prior review — revalidate,UI suggests full combat while duels are simplified,Preview and playback declare real rules
+F25,P1,Fellow Daoists,Prior review — revalidate,Published-build wording differs from challenger rules,Snapshot/current-build policy explicit
+F26,P2,Dao Companion,Prior review — revalidate,Available benefits appear active,Selected and contributing effects distinguished
+F27,P1,Master/Disciples,Prior review — revalidate,Teacher identity/cost previews inaccurate,Sparring stats and teaching costs truthful
+F28,P1,Clan,Prior review — revalidate,Pending birth uses current partner,Stored parent identity controls outcome
+F29,P1,Legacy,Prior review — revalidate,Negative lifespan Vow clamped while reward applies,Cost and reward both follow design with safe limits
+F30,P1,Legacy/Tree,Prior review — revalidate,Layered 50% and 4% shown as 54% instead of 56%,Effective multiplier equals gameplay
+F31,P1,Legacy,Prior review — revalidate,Last-50-life truncation affects permanent progression,Lifetime best/wheel independent of visible history
+F32,P1,Seclusion,Prior review — revalidate,Time-modified ETA/day-boundary duration/calendar mismatch,Shared elapsed duration and correct calendar semantics
+F33,P1,Seclusion,Prior review — revalidate,Completion reports insight not accepted,Report actual accepted gains and destinations
+F34,P1,Seclusion,Prior review — revalidate,Repeat overwrites reports or continues unexpectedly,Separate dismiss/stop/break; aggregate history
+F35,P1,World Events,Controlled in-memory check,Secret Realm can run alongside hunting with split HP,Defined encounter ownership and action transition
+F36,P1,World Bosses,Controlled in-memory check,Unclaimed empty result prevents next spawn,Reward storage independent of boss lifecycle
+F37,P1,Character/Lifespan,Controlled in-memory check,25-year burn at +100% lifespan costs 50 effective years,Blocker/preview/actual cost share calculation
+F38,P2,Specialized Dao,Review source,Fist bonuses require empty slot despite fist weapons,Explicit intended condition and UI warning or supported weapons
+F39,P2,Specialized Dao,Review source,Whip/Fan lack corresponding discipline identity,"Allocate identity inside fixed 3,000 catalog"
+F40,P2,Specialized Dao,Review source,Five entries have contemplation-only sources,Practical sources or explicit supporting-role design
+F41,P1,Codex,Review source/data count,Search counts all but displays only 60 results,Pagination or reachable complete result set
+F42,P2,Codex,Review source,Hunt links generic; item uses not surfaced,Exact destination and source/use details
+F43,P1,Story,Controlled in-memory check,Older-save migration records contradictory branches,Coherent branch and inferred-history labels
+F44,P1,Story,Controlled in-memory check/source,Rebirth erases current history; replay rewrites context,Per-life archive and historical identity snapshot
+F45,P2,Story,Review source/check,Choice result missing from plain archive; zero-pill choice,Show chosen result and intentional actual resource policy
+F46,P2,Story,Review source,Absolute Dao Ancestor ending versus later gameplay,Sealed-world ending followed by coherent later narrative
+F47,P1,Almanac,Controlled in-memory check,Banked insight does not advance Seek the Dao counter,Counter/wording agree about accepted insight
+F48,P2,Almanac,Review source/data,Daily pill stops scaling after realm index 4,Relevant later-tier reward plan
+F49,P2,Creation,Review source,Only fate survives refresh; reroll scope/tour incomplete,Persist draft and explain all consequential choices
+F50,P2,Guide,Review source,Changed open target does not update mounted category,Switch category before focus/scroll
+F51,P1,Settings/Saves,Review source,Save now always reports Saved; cloud interval copy stale,Use actual write result and five-minute interval semantics
+F52,P1,Saves,Proposal,Import/restore/conflict needs clearer recovery preview,Reviewable selection and preserved recovery copy
+F53,P1,Entry,User direction/proposal,Remembered entry bypasses main menu into account routing,Default main menu with intentional Continue/auth destinations
+F54,P1,Universe/Dao,User direction/proposal,"3,000-world model needs stable identity/migration","Exactly 3,000 one-to-one IDs; awakening once; preserve earned state"
+F55,P2,Overview,Proposal,Need bounded actionable in-game home,"Derived state, useful links, no duplicate managers"

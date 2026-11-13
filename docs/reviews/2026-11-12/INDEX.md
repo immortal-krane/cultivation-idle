@@ -1,0 +1,67 @@
+# Contents
+
+This package covers the discussion from Monsters through Cultivator Overview, with optional-page recommendations retained at the end.
+
+## Read first
+
+- [Start here and scope](00_START_HERE.md)
+- [Claude handoff](01_CLAUDE_HANDOFF.md)
+- [Complete consolidated review](02_MASTER_REVIEW.md)
+- [55 findings and acceptance criteria](03_PRIORITIES_AND_FINDINGS.csv)
+- [Implementation roadmap](04_IMPLEMENTATION_ROADMAP.md)
+- [Validation scenarios](05_VALIDATION_SCENARIOS.md)
+- [Sources, snapshot status, and exclusions](06_SOURCE_AND_SCOPE_NOTES.md)
+
+## Topic documents
+
+- [01 — Monsters](topics/01_MONSTERS.md)
+- [02 — Combat and combat animations](topics/02_COMBAT.md)
+- [03 — Professions](topics/03_PROFESSIONS.md)
+- [04 — Cultivation page](topics/04_CULTIVATION.md)
+- [05 — Dao Comprehension](topics/05_DAO_COMPREHENSION.md)
+- [06 — Storage Ring](topics/06_STORAGE_RING.md)
+- [07 — World map and travel](topics/07_WORLD.md)
+- [08 — Meridians](topics/08_MERIDIANS.md)
+- [09 — Gu Cultivation](topics/09_GU_CULTIVATION.md)
+- [10 — Soul cultivation and spiritual sense](topics/10_SOUL.md)
+- [11 — Physique](topics/11_PHYSIQUE.md)
+- [12 — Opportunities](topics/12_OPPORTUNITIES.md)
+- [13 — Heaven and Earth Treasures](topics/13_TREASURES.md)
+- [14 — Cave Abode](topics/14_CAVE_ABODE.md)
+- [15 — Sects and sect membership](topics/15_SECTS.md)
+- [16 — My Sect](topics/16_MY_SECT.md)
+- [17 — Martial Stage](topics/17_MARTIAL_STAGE.md)
+- [18 — Fellow Daoists and online interaction](topics/18_FELLOW_DAOISTS.md)
+- [19 — Dao Companion](topics/19_DAO_COMPANION.md)
+- [20 — Master and Disciples](topics/20_MASTER_AND_DISCIPLES.md)
+- [21 — Clan](topics/21_CLAN.md)
+- [22 — Shared animation direction](topics/22_ANIMATIONS_OVERVIEW.md)
+- [23 — Universe with exactly 3,000 worlds](topics/23_UNIVERSE.md)
+- [24 — The 3,000 Daos and comprehension collection](topics/24_THREE_THOUSAND_DAOS.md)
+- [25 — Legacy planner](topics/25_LEGACY.md)
+- [26 — Reincarnation and retained progression](topics/26_REINCARNATION.md)
+- [27 — Imprint Tree](topics/27_IMPRINT_TREE.md)
+- [28 — Seclusion](topics/28_SECLUSION.md)
+- [29 — World Events in Combat](topics/29_WORLD_EVENTS.md)
+- [30 — Character page](topics/30_CHARACTER.md)
+- [31 — Specialized Daos](topics/31_SPECIALIZED_DAOS.md)
+- [32 — Cultivation Codex](topics/32_CODEX.md)
+- [33 — Story, choices, and journal](topics/33_STORY.md)
+- [34 — Achievements](topics/34_ACHIEVEMENTS.md)
+- [35 — Almanac](topics/35_ALMANAC.md)
+- [36 — Character creation](topics/36_CHARACTER_CREATION.md)
+- [37 — Guide](topics/37_GUIDE.md)
+- [38 — Settings](topics/38_SETTINGS.md)
+- [39 — Save management and recovery](topics/39_SAVES.md)
+- [40 — Account and character-selection screens](topics/40_ACCOUNT_AND_CULTIVATORS.md)
+- [41 — Main menu / opening game page](topics/41_MAIN_GAME_PAGE.md)
+- [42 — System-wide polish and remaining work](topics/42_SYSTEM_WIDE_POLISH.md)
+- [43 — Cultivator Overview](topics/43_CULTIVATOR_OVERVIEW.md)
+- [44 — Journey roadmap (optional)](topics/44_JOURNEY_OPTION.md)
+- [45 — Dedicated Story Journal (optional)](topics/45_STORY_JOURNAL_OPTION.md)
+- [46 — Expeditions (future option)](topics/46_EXPEDITIONS_FUTURE.md)
+- [47 — Which new pages are worth adding?](topics/47_PAGE_SCOPE_RECOMMENDATION.md)
+
+## Shared presentation
+
+- [All-page animation reference](animations/01_ALL_PAGE_ANIMATIONS.md)

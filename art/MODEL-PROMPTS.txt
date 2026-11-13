@@ -72,117 +72,72 @@ Confirm you understand and wait for my first subject.
 
 
 ===============================================================================
-PART 6 - THE TAMED BEASTS (12)
+PART 6 - THE TAMED BEASTS (22)
 ===============================================================================
 
-The beasts you hatch and raise, who walk with you. The first 5 are big enough to ride (R in the walk),
+The beasts you hatch and raise, who walk with you. The first 12 are big enough to ride (R in the walk),
 and riding waits on their models, so make those first. Save each picture as
 art/model-refs/beasts/<name>.png and tell Claude: no bones are needed, the game moves them itself.
 
 -------------------------------------------------------------------------------
-SAVE AS: art/models/beasts/qilin.glb
-PICTURE: art/model-refs/beasts/qilin.png
+SAVE AS: art/models/beasts/netherHound.glb
+PICTURE: art/model-refs/beasts/netherHound.png
 -------------------------------------------------------------------------------
 
-Qilin Cub (a mount).
-A young qilin, already the size of a horse and strong enough to carry a rider: a deer-like body covered in overlapping jade-green and gold scales (#3f8a6a, #c9a24a), cloven hooves, a flowing pale mane and tail like curling clouds, a single short branching antler-horn on its head, a gentle dragon-like face. Bare-backed, no saddle or harness.
+Nether Hound Pup (a mount).
+A nether hound pup grown big enough to ride, the size of a pony: a lean black hound (#1e1e24) with a coat like smoke at the edges, ember-red eyes, a long muzzle, a ridge of stiff dark fur along its back, long legs planted firmly. Bare-backed, no saddle. Solid fur, no real smoke.
 The whole creature standing in a neutral pose, side-on three-quarter view, mouth closed (except anything it holds), limbs apart from the body so they can move. Nothing on its back, no rider, no harness.
 
 -------------------------------------------------------------------------------
-SAVE AS: art/models/beasts/ironTortoise.glb
-PICTURE: art/model-refs/beasts/ironTortoise.png
+SAVE AS: art/models/beasts/boneWyvern.glb
+PICTURE: art/model-refs/beasts/boneWyvern.png
 -------------------------------------------------------------------------------
 
-Iron-Shell Tortoise (a mount).
-A great iron-shell tortoise as broad as an ox, wide and flat enough on top to sit on: a domed shell of dark grey iron plates (#4a4f55) with bronze rims, thick pillar-like legs, a calm old head on a short neck. Nothing on its back.
+Bone Wyvern Hatchling (a mount).
+A bone wyvern hatchling grown as big as a horse, standing on two legs with its wings folded: a body of pale bone plates (#d8d0bc) over dark grey hide (#3a3a40), a long horned skull-like head, bony wing ribs with grey membranes folded tight, a short tail. Bare-backed, no saddle.
 The whole creature standing in a neutral pose, side-on three-quarter view, mouth closed (except anything it holds), limbs apart from the body so they can move. Nothing on its back, no rider, no harness.
 
 -------------------------------------------------------------------------------
-SAVE AS: art/models/beasts/thunderRoc.glb
-PICTURE: art/model-refs/beasts/thunderRoc.png
+SAVE AS: art/models/beasts/bloodJiao.glb
+PICTURE: art/model-refs/beasts/bloodJiao.png
 -------------------------------------------------------------------------------
 
-Thunder Roc Chick (a mount).
-A young thunder roc, a great eagle-like bird as big as a horse, standing on the ground with wings folded: storm-grey and white feathers (#5a6474, #e8ecf0) with streaks of electric blue, a hooked golden beak, strong yellow talons, a short crest of stiff feathers. Bare-backed, no saddle.
+Blood Jiao (a mount).
+A blood jiao, a young flood dragon with no horns, long and serpentine with four short legs, its body held low and level so it could be ridden: deep crimson scales (#7a1e24) with a darker back and a paler belly, a long finned crest along its spine, whiskers, clawed feet on the ground. Its tail curls beside it.
 The whole creature standing in a neutral pose, side-on three-quarter view, mouth closed (except anything it holds), limbs apart from the body so they can move. Nothing on its back, no rider, no harness.
 
 -------------------------------------------------------------------------------
-SAVE AS: art/models/beasts/vermilionPhoenix.glb
-PICTURE: art/model-refs/beasts/vermilionPhoenix.png
+SAVE AS: art/models/beasts/baize.glb
+PICTURE: art/model-refs/beasts/baize.png
 -------------------------------------------------------------------------------
 
-Vermilion Phoenix Chick (a mount).
-A young vermilion phoenix as big as a horse, standing on the ground with wings folded close: brilliant scarlet and gold plumage (#b8302a, #e0a03a), long but thick tail feathers that end above the ground, a graceful neck, a small flame-shaped crest, golden legs. Bare-backed, no saddle. Keep flames out: only feathers coloured like fire.
+Moonlit Bai Ze (a mount).
+A moonlit bai ze, a sacred beast the size of a horse: a white ox-like body with a lion-like mane of silver hair (#e8ecf0, #b8c4d0), two short curved horns, calm wise eyes, cloven hooves, a long tufted tail. Bare-backed, no saddle.
 The whole creature standing in a neutral pose, side-on three-quarter view, mouth closed (except anything it holds), limbs apart from the body so they can move. Nothing on its back, no rider, no harness.
 
 -------------------------------------------------------------------------------
-SAVE AS: art/models/beasts/azureDragon.glb
-PICTURE: art/model-refs/beasts/azureDragon.png
+SAVE AS: art/models/beasts/chaosTaotie.glb
+PICTURE: art/model-refs/beasts/chaosTaotie.png
 -------------------------------------------------------------------------------
 
-Azure Dragon Whelp (a mount).
-A young azure dragon, a long serpentine Chinese dragon with four short legs, its body held low and level like a long horse so it could be ridden: deep blue scales (#2f5a8a) with a paler belly, a flowing white mane along its back, short antlers, long whiskers, clawed feet planted on the ground. Its tail curls beside it, not up in the air.
+Taotie Whelp (a mount).
+A taotie whelp grown as big as an ox and broad enough to ride: a heavy horned beast with a huge wide mouth full of blunt teeth, a body of dark bronze hide (#5a4a32) patterned with swirling cloud-and-mask markings like the ones on ancient bronze vessels, thick short legs with clawed feet, small fierce eyes. Bare-backed, no saddle.
 The whole creature standing in a neutral pose, side-on three-quarter view, mouth closed (except anything it holds), limbs apart from the body so they can move. Nothing on its back, no rider, no harness.
 
 -------------------------------------------------------------------------------
-SAVE AS: art/models/beasts/jadeRabbit.glb
-PICTURE: art/model-refs/beasts/jadeRabbit.png
+SAVE AS: art/models/beasts/lanternMoth.glb
+PICTURE: art/model-refs/beasts/lanternMoth.png
 -------------------------------------------------------------------------------
 
-Jade Moon Rabbit.
-A jade moon rabbit about the size of a large cat: soft white fur with a faint pale green sheen (#e8f0ea), long upright ears, bright red eyes, sitting up on its hind legs.
+Lantern Moth.
+A lantern moth about the size of a cat: a plump furry moth with broad dusk-orange wings (#c9702a) marked with pale rings like lantern paper, a soft cream body, feathery antennae kept short and thick, its wings spread flat. Solid wings, no glow effects.
 The whole creature standing in a neutral pose, side-on three-quarter view, mouth closed (except anything it holds), limbs apart from the body so they can move. Nothing on its back, no rider, no harness.
 
 -------------------------------------------------------------------------------
-SAVE AS: art/models/beasts/cloudFox.glb
-PICTURE: art/model-refs/beasts/cloudFox.png
+SAVE AS: art/models/beasts/yinYangKoi.glb
+PICTURE: art/model-refs/beasts/yinYangKoi.png
 -------------------------------------------------------------------------------
 
-Nine-Tailed Cloud Fox.
-A nine-tailed cloud fox kit about the size of a large dog, though with only one tail for now: cloud-white fur with silver-blue tips (#e8eef4, #9ab0c8), a single big fluffy tail, a clever narrow face, alert ears, standing on all four legs.
-The whole creature standing in a neutral pose, side-on three-quarter view, mouth closed (except anything it holds), limbs apart from the body so they can move. Nothing on its back, no rider, no harness.
-
--------------------------------------------------------------------------------
-SAVE AS: art/models/beasts/frostSerpent.glb
-PICTURE: art/model-refs/beasts/frostSerpent.png
--------------------------------------------------------------------------------
-
-Frost Soul Serpent.
-A frost soul serpent: a thick coiled snake of icy pale blue scales (#9ec4dc) with darker blue diamond markings, pale glowing eyes, its head raised above its coils. Coiled on the ground, head up, mouth closed.
-The whole creature standing in a neutral pose, side-on three-quarter view, mouth closed (except anything it holds), limbs apart from the body so they can move. Nothing on its back, no rider, no harness.
-
--------------------------------------------------------------------------------
-SAVE AS: art/models/beasts/guWorm.glb
-PICTURE: art/model-refs/beasts/guWorm.png
--------------------------------------------------------------------------------
-
-Gold-Thread Gu.
-A gold-thread gu: a fat segmented golden worm the length of a forearm (#c9a24a), with fine dark gold threads along its sides and tiny legs, its head raised a little. Simple and solid, no thin antennae.
-The whole creature standing in a neutral pose, side-on three-quarter view, mouth closed (except anything it holds), limbs apart from the body so they can move. Nothing on its back, no rider, no harness.
-
--------------------------------------------------------------------------------
-SAVE AS: art/models/beasts/emberSalamander.glb
-PICTURE: art/model-refs/beasts/emberSalamander.png
--------------------------------------------------------------------------------
-
-Ember Salamander.
-An ember salamander about the size of a dog: a stout lizard with smooth dark red skin (#7a2a1e) speckled with glowing orange (#e07a2a), a thick tail, short sturdy legs. Standing on all four legs, no flames, only colours like embers.
-The whole creature standing in a neutral pose, side-on three-quarter view, mouth closed (except anything it holds), limbs apart from the body so they can move. Nothing on its back, no rider, no harness.
-
--------------------------------------------------------------------------------
-SAVE AS: art/models/beasts/moonToad.glb
-PICTURE: art/model-refs/beasts/moonToad.png
--------------------------------------------------------------------------------
-
-Three-Legged Moon Toad.
-A three-legged moon toad about the size of a large dog: a squat golden-green toad (#8a9a4a) with warts like little coins, three thick legs (two in front, one behind), a round old gold coin held in its wide mouth. Sitting squarely on the ground.
-The whole creature standing in a neutral pose, side-on three-quarter view, mouth closed (except anything it holds), limbs apart from the body so they can move. Nothing on its back, no rider, no harness.
-
--------------------------------------------------------------------------------
-SAVE AS: art/models/beasts/kunPeng.glb
-PICTURE: art/model-refs/beasts/kunPeng.png
--------------------------------------------------------------------------------
-
-Kun-Peng Hatchling.
-A kun-peng hatchling: a stout dark blue fish (#2a4a6a) about the size of a dog with large fan-like pectoral fins that already look a little like wings, a pale belly and big round eyes, propped upright on its fins and tail as if about to take its first step. Solid fins, no thin trailing parts.
+Yin-Yang Koi.
+A yin-yang koi: two koi the size of a cat each, one black (#1e1e24) and one white (#ece9e1), curled nose to tail in a circle as if swimming round each other, each with a single dot of the other colour by its eye, propped on their fins. Solid fins, no water.
 The whole creature standing in a neutral pose, side-on three-quarter view, mouth closed (except anything it holds), limbs apart from the body so they can move. Nothing on its back, no rider, no harness.

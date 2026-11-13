@@ -1,0 +1,290 @@
+{
+  "package": "Ascendant Dao Complete Review",
+  "format": "consolidated design brief",
+  "scope": "Monsters through Cultivator Overview",
+  "game_files_modified": false,
+  "topic_documents": 47,
+  "findings": 55,
+  "files": [
+    {
+      "path": "00_START_HERE.md",
+      "bytes": 2575,
+      "sha256": "29b44c9041274f54ae70f80965ffb0cd87aedc17500c2030673b2e71565019df"
+    },
+    {
+      "path": "01_CLAUDE_HANDOFF.md",
+      "bytes": 3029,
+      "sha256": "e8aa2712b984dfab2d344282e20b18d052658b3410f2dd378804391238f8790d"
+    },
+    {
+      "path": "02_MASTER_REVIEW.md",
+      "bytes": 90742,
+      "sha256": "086107a83396d09dc3be3f6af8735ff7a9d70a976a9f7887c1a2271e231bde16"
+    },
+    {
+      "path": "03_PRIORITIES_AND_FINDINGS.csv",
+      "bytes": 7615,
+      "sha256": "978c1a55689c34429b184b73ed9d47acb19c8c4215b2446be9ae058a35d87fa8"
+    },
+    {
+      "path": "04_IMPLEMENTATION_ROADMAP.md",
+      "bytes": 2640,
+      "sha256": "fea0ddbfbe3cd15b4ac410268e7fc21fee2fc08eabbe9669e1d7fcaddd4be83f"
+    },
+    {
+      "path": "05_VALIDATION_SCENARIOS.md",
+      "bytes": 5456,
+      "sha256": "10c23a9ece1dcd677666f3ccebb4273fe1009d8ba398bcf3579b55f6005abb80"
+    },
+    {
+      "path": "06_SOURCE_AND_SCOPE_NOTES.md",
+      "bytes": 3594,
+      "sha256": "e6cfcac953900dac8873dc7d86e0de5944b8b613675d225f1e5546f3228a6fe5"
+    },
+    {
+      "path": "animations/01_ALL_PAGE_ANIMATIONS.md",
+      "bytes": 6755,
+      "sha256": "71adf8c85cce174c881cb00060e1160e2e65cd31587b1aed21945cb145d8498a"
+    },
+    {
+      "path": "INDEX.md",
+      "bytes": 3503,
+      "sha256": "77c06fb59d023df326e49130eb93c97412dbf189d0f85b5a9ec3b6ffa1a100c2"
+    },
+    {
+      "path": "topics/01_MONSTERS.md",
+      "bytes": 2169,
+      "sha256": "53a33e600d5fa22307858052d201b48bb5543b0dbabd6f358feb413bf72af9f7"
+    },
+    {
+      "path": "topics/02_COMBAT.md",
+      "bytes": 2568,
+      "sha256": "41d50431d09f4249a9fa9e44af8a39a371dead5aec0f0d86c1f1e1dab774f1fd"
+    },
+    {
+      "path": "topics/03_PROFESSIONS.md",
+      "bytes": 2373,
+      "sha256": "cbe5e4681930c97a8eb45c23fcd04a93a21b9ee0d2101439fd8646dae3b2b111"
+    },
+    {
+      "path": "topics/04_CULTIVATION.md",
+      "bytes": 1930,
+      "sha256": "3dd13e5293b1f7220836b6bae2b344f6eb01b63b519b6dea5f72953dd5a0e22d"
+    },
+    {
+      "path": "topics/05_DAO_COMPREHENSION.md",
+      "bytes": 2160,
+      "sha256": "087617d36070cc263d1257379cdf6eddf0138a9ec653d4825107593753ad90ab"
+    },
+    {
+      "path": "topics/06_STORAGE_RING.md",
+      "bytes": 1856,
+      "sha256": "e8bf3ba515f1f0d0c8115e524dd84e85d51219181988ff2712369857525bcd20"
+    },
+    {
+      "path": "topics/07_WORLD.md",
+      "bytes": 1898,
+      "sha256": "85b1a6bc94432f26240d86f13fcd6c17d5ec05fa5621f36d7f796f4c5d690118"
+    },
+    {
+      "path": "topics/08_MERIDIANS.md",
+      "bytes": 1373,
+      "sha256": "f7b365eb945c3898aab27beb07c0a76e3489e63e231211df04dc78fb5087026a"
+    },
+    {
+      "path": "topics/09_GU_CULTIVATION.md",
+      "bytes": 1561,
+      "sha256": "96b30fe7397b9af1b245720bfbde02e448e1220643ff7e91efd07fcd48416c53"
+    },
+    {
+      "path": "topics/10_SOUL.md",
+      "bytes": 1485,
+      "sha256": "b89da22f35b790cb7ee6cb67c5e0f747e6b209c8f905f01aabcda29d6807dca1"
+    },
+    {
+      "path": "topics/11_PHYSIQUE.md",
+      "bytes": 1607,
+      "sha256": "4762232358d922b88e9688a4092ff02ea7509ba7a2dbe0172e6ad3027aaee715"
+    },
+    {
+      "path": "topics/12_OPPORTUNITIES.md",
+      "bytes": 1311,
+      "sha256": "eb5a734071a13cc4072716c36ab3c90ee9dcaa79bfc46e5a16f33cadba730b7e"
+    },
+    {
+      "path": "topics/13_TREASURES.md",
+      "bytes": 1477,
+      "sha256": "bbd7ecbc65aab93b195f8254ed8a16f6f9b54dc7124bb8a953142f5cc8dfbd6a"
+    },
+    {
+      "path": "topics/14_CAVE_ABODE.md",
+      "bytes": 1459,
+      "sha256": "fce8b14c201a133821fb0d16001128719e8d03ed37fb35a5039996778425876a"
+    },
+    {
+      "path": "topics/15_SECTS.md",
+      "bytes": 1339,
+      "sha256": "d7f79ed8a2d15717719585694ede7b3c7bd31e2094e8e8212dffe70c1a2c45ab"
+    },
+    {
+      "path": "topics/16_MY_SECT.md",
+      "bytes": 1537,
+      "sha256": "c4be7aba565709e3625aa06be7843f37d33ff93eb2d9b0f1f64996135d734077"
+    },
+    {
+      "path": "topics/17_MARTIAL_STAGE.md",
+      "bytes": 1214,
+      "sha256": "b07642e76eb18681561fc00d2ec2f080f83968bcb201e20a9b2de55519e71cb8"
+    },
+    {
+      "path": "topics/18_FELLOW_DAOISTS.md",
+      "bytes": 1402,
+      "sha256": "d5a79885a68677919bfe4e9ca3be7394372d34121f37d0cf75e5ce7a18698eb0"
+    },
+    {
+      "path": "topics/19_DAO_COMPANION.md",
+      "bytes": 1185,
+      "sha256": "fbeae71f09f07dddb2afd71314709763a1ff4cb4d79231384a6e9c2a04ad0808"
+    },
+    {
+      "path": "topics/20_MASTER_AND_DISCIPLES.md",
+      "bytes": 1379,
+      "sha256": "e6f7e3284e3415d99e3b3e2ef6cc63dbf714e37663e979d819844b852a444113"
+    },
+    {
+      "path": "topics/21_CLAN.md",
+      "bytes": 1323,
+      "sha256": "cedfaacc8ccdbaf175ae48356c74942e2c847cd9b9310ae184fa307260a0fffe"
+    },
+    {
+      "path": "topics/22_ANIMATIONS_OVERVIEW.md",
+      "bytes": 1450,
+      "sha256": "c8314e557fc9e943ebb57d4792968be0f02ed4af3cd6e91ec862c4764526f413"
+    },
+    {
+      "path": "topics/23_UNIVERSE.md",
+      "bytes": 1820,
+      "sha256": "9d53d00f95dea009c11bdfac336258af4d2432a6850d678a60e6b90719023476"
+    },
+    {
+      "path": "topics/24_THREE_THOUSAND_DAOS.md",
+      "bytes": 2027,
+      "sha256": "beaf98da36f549498e9bf736571ade5d1092b6666564e58a472e6f1fa2497008"
+    },
+    {
+      "path": "topics/25_LEGACY.md",
+      "bytes": 1533,
+      "sha256": "7a69f5e904d3ec128fc06431f6e7e8f6200c2eb761e48c3a64039746cf5d1de6"
+    },
+    {
+      "path": "topics/26_REINCARNATION.md",
+      "bytes": 1552,
+      "sha256": "a51acd4ffff0865022dc369515886a0843bdfa1c002cbbda7a9d7802dfcff3da"
+    },
+    {
+      "path": "topics/27_IMPRINT_TREE.md",
+      "bytes": 1411,
+      "sha256": "850a1fc73b2fb41a8669426b856b88742c99b22bc2206ce4010d8d3e40b8c0ac"
+    },
+    {
+      "path": "topics/28_SECLUSION.md",
+      "bytes": 2359,
+      "sha256": "1437e3d7ac0c3a0f03a3da6db6d1ae2dbeb68776c512a7ef65754061388f237a"
+    },
+    {
+      "path": "topics/29_WORLD_EVENTS.md",
+      "bytes": 3865,
+      "sha256": "1dfc8a0be19a0a17bb44309dead4ed448a2232798a6b7ac03b39679fbb43b4e8"
+    },
+    {
+      "path": "topics/30_CHARACTER.md",
+      "bytes": 2921,
+      "sha256": "3340d929b4f7de74521fbdfcbae62f958a11e169776e57ffcde9e5f8b42f8d74"
+    },
+    {
+      "path": "topics/31_SPECIALIZED_DAOS.md",
+      "bytes": 3024,
+      "sha256": "e1be2d93c189deb4d511e32592ce34244ac858bec0a23bfcd5f2a7881d8111b8"
+    },
+    {
+      "path": "topics/32_CODEX.md",
+      "bytes": 1717,
+      "sha256": "b10be9ee30af54397ca409f3828996e31b5c30b88e153ad9d924043c42eb743d"
+    },
+    {
+      "path": "topics/33_STORY.md",
+      "bytes": 2626,
+      "sha256": "4217f28f028792962c37ef893662a2d877eb27f68bbd1c0a142cc04ab569d9d0"
+    },
+    {
+      "path": "topics/34_ACHIEVEMENTS.md",
+      "bytes": 1455,
+      "sha256": "bfa94225fce91214c162bcffcf81071135d3d82bf521ae1ea8fb18a7b7d1957d"
+    },
+    {
+      "path": "topics/35_ALMANAC.md",
+      "bytes": 2202,
+      "sha256": "e5b9f117e2988880785eedb222c561bf995eaa04dcb7a5a4ba93bf531ee8b751"
+    },
+    {
+      "path": "topics/36_CHARACTER_CREATION.md",
+      "bytes": 2047,
+      "sha256": "de738f3dda8f3cec1b90b7abc254afab5eaef90c835add31b25ab82b92ea34f1"
+    },
+    {
+      "path": "topics/37_GUIDE.md",
+      "bytes": 1233,
+      "sha256": "aecd3649bba439b4178a65cd342bcb23139c2d9306ea378fd98625affbebd485"
+    },
+    {
+      "path": "topics/38_SETTINGS.md",
+      "bytes": 1461,
+      "sha256": "1cabb07b81530301debf5b66ed5192b7e57cdeb60546c57ecdd88faa9c712e7f"
+    },
+    {
+      "path": "topics/39_SAVES.md",
+      "bytes": 1920,
+      "sha256": "9fb2396b184dc1af50d8ef63dacea1cb6cf89b3196a900e194f235fefcace79a"
+    },
+    {
+      "path": "topics/40_ACCOUNT_AND_CULTIVATORS.md",
+      "bytes": 1726,
+      "sha256": "3e2c9359307d66ebccb96ebdb203bebb5db86dc76bdbd29a13884204ee776f63"
+    },
+    {
+      "path": "topics/41_MAIN_GAME_PAGE.md",
+      "bytes": 2435,
+      "sha256": "495f94061e86a03a97b4647c11b29c6ebbe5fb1c5f2088fe7e0b333c31a71fe3"
+    },
+    {
+      "path": "topics/42_SYSTEM_WIDE_POLISH.md",
+      "bytes": 2711,
+      "sha256": "8a245a3b20635e2449e8201e1d9d282976c499224345f689a366b08dde00b7b1"
+    },
+    {
+      "path": "topics/43_CULTIVATOR_OVERVIEW.md",
+      "bytes": 1720,
+      "sha256": "547204db9f5086c287f46dc5cc6864f0013e68206ec950b34ea709a94f690f13"
+    },
+    {
+      "path": "topics/44_JOURNEY_OPTION.md",
+      "bytes": 903,
+      "sha256": "723bd4ac90b5c9fef838a6264343977c91821d1868cee18bc3a44f361dfa5e75"
+    },
+    {
+      "path": "topics/45_STORY_JOURNAL_OPTION.md",
+      "bytes": 669,
+      "sha256": "642a2a25240e4f2213e08d87870ae1097bb15c2ecb4594117c09eab34d84343f"
+    },
+    {
+      "path": "topics/46_EXPEDITIONS_FUTURE.md",
+      "bytes": 725,
+      "sha256": "2be527ce0623ed06cf25ba8e7fb89f2d5c8c5742745de0f09f72f455d20103f1"
+    },
+    {
+      "path": "topics/47_PAGE_SCOPE_RECOMMENDATION.md",
+      "bytes": 966,
+      "sha256": "ac6ae495c08d0e22782d2f648f211fae99e857c1eb445d0d08f75bbcc5657b9e"
+    }
+  ]
+}

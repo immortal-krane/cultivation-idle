@@ -1,0 +1,93 @@
+ASCENDANT DAO - THE INTERFACE KIT AND THE PAGE HEADERS
+=======================================================
+
+Written by `npm run prompts` from the game data. Do not edit by hand: the pieces are in
+scripts/design-prompts.test.ts and the page scenes in scripts/design-looks.ts.
+The look was agreed on the World mockup: https://claude.ai/artifact/2RvFUWzcGrjV7U4pfCWSgg
+
+HOW TO USE
+
+1. Open a NEW ChatGPT conversation. Paste the KIT STYLE block below on its own and wait for
+   it to confirm. Every kit piece after it goes into that SAME conversation, one per message.
+2. Download each as PNG and save it under the exact file name shown (make the folder if it
+   is not there). Ask again if a piece has text in it, a shadow outside it, or a background
+   where it should be transparent.
+3. After the kit, paste the HEADER STYLE block into the same conversation, then the headers.
+4. Run `npm run art`, and tell Claude which pieces you added: the game uses each one as it
+   arrives, and draws its own stand-in until then.
+
+Pieces marked STRETCH are stretched by the game in the middle, keeping the corners: if one
+comes back with ornament in the middle of an edge, ask for it again with the middle plain.
+Pieces marked TILE are repeated side by side: if a seam or a dark edge shows, ask again.
+
+
+===============================================================================
+KIT STYLE - PASTE THIS FIRST, ON ITS OWN
+===============================================================================
+
+I am making the interface art for a Chinese xianxia cultivation video game called Ascendant Dao.
+I will ask for many pieces, one per message, and every one must share the style below exactly, so
+they fit together as one set.
+
+THE LOOK: a blend of Tale of Immortal (鬼谷八荒) and Where Winds Meet.
+- Materials: dark lacquered wood, thin lines of aged gold, cloud-scroll (xiangyun) ornaments,
+  aged parchment and rice paper, silk brocade, red cinnabar seal stamps, touches of jade.
+- Elegant and restrained, never busy: most of each piece is plain, and ornament lives at the
+  corners and the ends, the way a fine scroll mounting or a lacquer box is decorated.
+- Palette, exactly: lacquer black #111617 to #1b2122; aged gold #c9a24a, highlights #f1d68a;
+  jade #4fae8a; cinnabar red #a8342a; parchment #e6d9bb; ink black #0b0d0e.
+- Drawn crisp and flat, straight on, with no perspective and no tilt, lit evenly from the top
+  left. Fine detail in the gold, a little wear and grain in the lacquer and paper.
+
+TECHNICAL, for every piece unless I say otherwise:
+- Transparent background around the piece: nothing outside its edge.
+- No text, letters, numbers or calligraphy of any kind (the game writes its own).
+- No drop shadow outside the piece; the game adds its own.
+- Square corners on the canvas; the piece itself fills the canvas edge to edge unless I say.
+
+NEVER: text, watermarks, signatures, photographs, 3D renders, glossy plastic, neon, Japanese or
+Western motifs, gems stuck everywhere.
+
+Confirm you understand and wait for my first piece.
+
+
+===============================================================================
+HEADER STYLE - PASTE THIS ON ITS OWN BEFORE THE HEADERS
+===============================================================================
+
+A second set now, in the SAME conversation but a different style: wide cinematic paintings for the
+top of each page of the game.
+
+THE LOOK: Where Winds Meet and Naraka: Bladepoint, painted as Chinese ink-wash meets cinematic
+concept art.
+- Layered mountains, cliffs and architecture in mist; depth through layers of haze.
+- Dramatic light: warm sunlight, lanterns or qi-glow against cool blue-grey mist.
+- Rich detail at the focal point, dissolving into loose ink wash and bare paper at the edges.
+- Colours rich but never saturated or neon; the game's palette is dark ink, aged gold, jade and
+  cinnabar red, so let those colours lead.
+
+FRAMING, for every one:
+- Landscape, 1536x1024. The game shows a wide band across the top of a page: roughly the middle
+  45% of the picture's height, full width. Keep the subject inside that middle band.
+- The page title sits over the LEFT third, so keep the left third quieter (sky, mist, soft forms)
+  and put the focal point in the centre or right.
+- Figures, where there are any, are small in the scene and seen from behind or at a distance: no
+  faces in close-up.
+
+NEVER: text, letters, calligraphy, signatures, watermarks, frames, borders, UI, photorealism,
+Japanese motifs.
+
+Confirm you understand and wait for my first header.
+
+
+===============================================================================
+PART 2 - THE PAGE HEADERS (24 pages, then 13 skills)
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/skill-enchanting.png
+WHERE: the top of the Enchanting page
+-------------------------------------------------------------------------------
+
+Header for "Enchanting". Same style and framing as the others.
+An enchanter’s table: glyphs glowing on jade discs, a gauntlet and a sword laid out with empty sockets, ink, crushed ore and herbs, candlelight.

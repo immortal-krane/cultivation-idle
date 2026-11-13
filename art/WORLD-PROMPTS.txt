@@ -1,0 +1,149 @@
+ASCENDANT DAO - THE WORLD MAP, THE REGIONS, THE SECT EMBLEMS AND THE STORM
+==========================================================================
+
+Written by `npm run prompts` from the game data. Do not edit by hand: the looks are in
+scripts/world-looks.ts and the template in scripts/art-prompts.test.ts.
+
+HOW TO USE
+
+1. Paste the STYLE block below on its own, WITH one of your finished monster images attached
+   as the style to match (or use the conversation you made the monsters in). Every prompt
+   after it goes into that SAME conversation, one per message.
+2. Download each as PNG and save it under the exact file name shown, replacing the old one.
+3. Run `npm run art`.
+
+Where each one goes in the game:
+- The world map is the page you see under The World. The game places its towns, sect
+  pennants and roads on top of it at measured spots, so after you save a new map, tell
+  Claude: the spots get re-measured onto it. Until then the game keeps drawing its own map,
+  so nothing lands in the wrong place meanwhile.
+- The eight regions are the pictures faded behind a town or region when you open it.
+- The sect emblems appear on the Sects page, on each sect’s pennant on the map, and when
+  you open a sect from the map.
+- The storm fills the sky behind the heavenly tribulation.
+
+
+===============================================================================
+STYLE - PASTE THIS FIRST, ON ITS OWN
+===============================================================================
+
+I am making art for a Chinese xianxia cultivation video game called Ascendant Dao: its world map,
+its regions, its sect emblems and one stormy sky. Every one must match the monster art I have
+attached (or that you made earlier in this conversation) - the same animated game style, applied
+to places.
+
+THE STYLE: a painted background from an animated film or a stylised game, drawn with a Chinese ink
+brush.
+- Bold, simple, readable shapes: mountains, trees, rocks and water as big clear forms, not a
+  thousand fine details.
+- THICK confident black ink outlines, the same weight as the monsters, swelling and thinning like
+  calligraphy.
+- Strong, confident colour in big flat areas, shaded with ink wash and a little rice-paper grain.
+  Never pale or washed out, never neon.
+- Depth by layers: a clear foreground, middle ground and background, with mist between them.
+
+NEVER: text, letters, calligraphy, labels, signatures, watermarks, frames, borders, photorealism,
+3D rendering, people in the foreground, Japanese motifs.
+
+Confirm you understand and wait for my first request.
+
+
+===============================================================================
+PART 2 - THE 16 REGIONS
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/regions/willowmere.png
+-------------------------------------------------------------------------------
+
+Willowmere Plains. Landscape, 1536x1024, same style as the others.
+Wide river plains of willow trees and flooded rice paddies, a farming village round a mill with a turning waterwheel, ducks on the water. Soft green, gold and river blue. Gentle and peaceful.
+It is shown faded behind the town and region screens, with panels of text laid over the lower part, so keep the most striking things in the upper half and the middle of the picture.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/regions/redDust.png
+-------------------------------------------------------------------------------
+
+Red Dust Crossroads. Landscape, 1536x1024, same style as the others.
+The great trading city where every road meets: high walls, many red-tiled roofs, a tall market tower, caravans of carts and camels on the dusty roads outside the gates. Warm red and dusty ochre, busy and loud.
+It is shown faded behind the town and region screens, with panels of text laid over the lower part, so keep the most striking things in the upper half and the middle of the picture.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/regions/kunlun.png
+-------------------------------------------------------------------------------
+
+Kunlun Highlands. Landscape, 1536x1024, same style as the others.
+A high windswept plateau of pale gold grass under a huge sky, the broken halls and toppled statues of a fallen sect, mine entrances in the cliffs and flocks of rams. Pale gold, slate grey and faded red.
+It is shown faded behind the town and region screens, with panels of text laid over the lower part, so keep the most striking things in the upper half and the middle of the picture.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/regions/cloudpiercer.png
+-------------------------------------------------------------------------------
+
+Cloudpiercer Peaks. Landscape, 1536x1024, same style as the others.
+The tallest mountains in the world, needle peaks rising out of a sea of cloud, a monastery town on a high saddle between them and a long stone stair winding up the cliffs to the sky. White, gold light and storm grey.
+It is shown faded behind the town and region screens, with panels of text laid over the lower part, so keep the most striking things in the upper half and the middle of the picture.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/regions/mirageSands.png
+-------------------------------------------------------------------------------
+
+Mirage Sands. Landscape, 1536x1024, same style as the others.
+Rolling desert dunes with the tops of buried tombs and a ruined gateway sticking out of the sand, an oasis with palms and a small pagoda, heat shimmer on the horizon. Sand gold and sun-bleached orange.
+It is shown faded behind the town and region screens, with panels of text laid over the lower part, so keep the most striking things in the upper half and the middle of the picture.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/regions/thousandIsles.png
+-------------------------------------------------------------------------------
+
+The Thousand Isles. Landscape, 1536x1024, same style as the others.
+A cluster of small green islands in a turquoise sea, a harbour town of stilts and painted boats on the largest one, coral shallows and pearl-coloured sandbars. Turquoise, jade and white.
+It is shown faded behind the town and region screens, with panels of text laid over the lower part, so keep the most striking things in the upper half and the middle of the picture.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/regions/ghostlightFens.png
+-------------------------------------------------------------------------------
+
+Ghostlight Fens. Landscape, 1536x1024, same style as the others.
+A pale haunted mire at dusk, drifting blue-white lights over still water, shrines sunk to their roofs, a shuttered little town on stilts with a lamp at every window. Pale blue, grey-green and moonlight white. Eerie, not gory.
+It is shown faded behind the town and region screens, with panels of text laid over the lower part, so keep the most striking things in the upper half and the middle of the picture.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/regions/southernWilds.png
+-------------------------------------------------------------------------------
+
+The Southern Wilds. Landscape, 1536x1024, same style as the others.
+An untamed ancient forest of giant trees, far bigger than any others, with a hunters’ outpost of wooden watchtowers at its edge and red cords tied round the trunks. Deep green and mossy brown.
+It is shown faded behind the town and region screens, with panels of text laid over the lower part, so keep the most striking things in the upper half and the middle of the picture.
+
+
+===============================================================================
+PART 3 - THE 9 SECT EMBLEMS
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/sects/severedSky.png
+-------------------------------------------------------------------------------
+
+The emblem of the Severed Sky Sword Court (righteous). "Cut the sky once, and it remembers the edge."
+Inside the crest: A sword raised point-up into a dark sky split by a long jagged white wound, broken stones floating upward around the blade.
+A round crest with a frame of azure and polished gold, the same size, shape and frame style as the other 8 sect emblems so all 9 read as one set - only the colours of the frame and the picture inside change.
+Square 1024x1024, the crest filling about 85% of the frame, in the monsters’ style: thick ink outline, bold simple shapes, strong colour. It must still read at 24 pixels, so keep the picture inside simple. Transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/sects/marginShadow.png
+-------------------------------------------------------------------------------
+
+The emblem of the Margin Shadow Hall (demonic). "What the world forgets, we keep."
+Inside the crest: A half-moon at the edge of a blank map, a figure’s shadow falling the wrong way from it, a thin dagger crossing the shadow.
+A round crest with a frame of blood red and black iron, the same size, shape and frame style as the other 8 sect emblems so all 9 read as one set - only the colours of the frame and the picture inside change.
+Square 1024x1024, the crest filling about 85% of the frame, in the monsters’ style: thick ink outline, bold simple shapes, strong colour. It must still read at 24 pixels, so keep the picture inside simple. Transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/sects/nineCauldron.png
+-------------------------------------------------------------------------------
+
+The emblem of the Nine Cauldron Hall (neutral). "The fire was lit before us. We only feed it."
+Inside the crest: Nine small flames in a ring around a heavy closed iron cauldron, the ninth flame larger and white-hot at the top.
+A round crest with a frame of jade green and bronze, the same size, shape and frame style as the other 8 sect emblems so all 9 read as one set - only the colours of the frame and the picture inside change.
+Square 1024x1024, the crest filling about 85% of the frame, in the monsters’ style: thick ink outline, bold simple shapes, strong colour. It must still read at 24 pixels, so keep the picture inside simple. Transparent background.
