@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 108;
+export const SAVE_VERSION = 109;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -138,6 +138,8 @@ export interface LegacyState {
    * its name, its seat, and the tier it had reached. Null until a life has founded one.
    */
   clanLine: { name: string; seat: string; tier: number } | null;
+  /** The Dao trials passed (data/daoTrials.ts), kept through every life. */
+  daoTrials: string[];
 }
 
 export interface CodexState {
@@ -365,6 +367,20 @@ export interface EnemyEffects {
   /** What your lore of this kind takes off its guard and its evasion (data/beastLore.ts). */
   loreGuardPct?: number;
   loreEvasionPct?: number;
+  /** A Stone shell's hardening still to run (data/bossHabits.ts). */
+  shellSec?: number;
+}
+
+/** What a boss's habit is keeping count of in this fight (data/bossHabits.ts). */
+export interface HabitFight {
+  /** Seconds this foe has stood. */
+  clock: number;
+  /** Toward the next venom stack or the next hardening. */
+  timer: number;
+  /** Venom tide stacks in you. */
+  stacks: number;
+  /** When you last cast an art, on the clock above. */
+  lastCast: number;
 }
 
 export interface DungeonRecord {
@@ -585,6 +601,22 @@ export interface CombatState {
   allyTimer: number;
   /** What your Dao abilities are keeping count of in this fight. Only there once one has needed it. */
   dao?: DaoFight;
+  /** What this boss's habit is keeping count of; absent for an ordinary beast. */
+  habit?: HabitFight;
+  /** A Dao trial under way (systems/daoTrials.ts): its rule's counts. */
+  trial?: TrialFight;
+}
+
+export interface TrialFight {
+  id: import('../data/daoTrials').DaoTrialId;
+  /** Seconds the lord has stood, and the blows it has landed on you. */
+  sec: number;
+  landed: number;
+  /** Qi spent on arts, against what you hold when full. */
+  qiSpent: number;
+  qiBudget: number;
+  /** Whether a healing pill was taken. */
+  healed: boolean;
 }
 
 /** The first four start again with each foe; the rest run on for as long as you keep fighting. */
@@ -1890,7 +1922,7 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     caches: { day: -1, dug: [] },
     exchange: { week: -1, bought: [] },
-    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0, echo: null, vow: null, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null },
+    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0, echo: null, vow: null, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null, daoTrials: [] },
     codex: { items: {}, techniques: {}, beasts: {} },
     companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [], ask: null, askDay: -1, outing: null, outingDoneDay: -1, lift: {} },
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },

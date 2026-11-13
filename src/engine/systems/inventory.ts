@@ -263,8 +263,17 @@ export function useTalismanBuff(g: GameContext, itemId: string): boolean {
 }
 
 /** Use any consumable item: pill, food or buff talisman. */
+/** A healing pill in a fight washes out a venom tide, and breaks the Trial of Thrift (data/bossHabits.ts, daoTrials.ts). */
+function healedInFight(state: GameState): void {
+  const c = state.combat;
+  if (!c) return;
+  if (c.habit) c.habit.stacks = 0;
+  if (c.trial) c.trial.healed = true;
+}
+
 export function useItem(g: GameContext, itemId: string, silent = false): boolean {
   const def = ITEMS[itemId];
+  if (def?.pill?.heal || def?.food?.heal) healedInFight(g.state);
   if (def?.pill) return consumePill(g, itemId, silent);
   if (def?.food) return consumeFood(g, itemId, silent);
   if (def?.talisman?.buff) return useTalismanBuff(g, itemId);

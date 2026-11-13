@@ -10,6 +10,7 @@ import { RANKED_BY_ID } from './physiqueRanks';
 import type { SkillId } from './types';
 import { realmTitle } from '../data/realms';
 import { FIRST_HALLS, MAX_HALL_LEVEL, REPUTATION_TIERS } from './ownSect';
+import { DAO_TRIALS } from './daoTrials';
 import { SECT_RANKS } from './sects';
 
 // Achievements. See docs/SPEC.md (M7) §3.
@@ -299,6 +300,9 @@ const LIST: AchievementDef[] = [
   a('codex250', 'Encyclopedist', '📜', 'legacy', 8, 'Discover 250 items in the codex.', (s) => [Object.keys(s.codex.items).length, 250]),
   a('achievements25', 'Accomplished', '🏅', 'legacy', 5, 'Unlock 25 other achievements.', (s) => [Object.keys(s.legacy.achievements).filter((k) => k !== 'achievements25').length, 25]),
   a('achievements60', 'Storied', '📖', 'legacy', 10, 'Unlock 60 other achievements.', (s) => [Object.keys(s.legacy.achievements).filter((k) => k !== 'achievements60').length, 60]),
+
+  // The Dao trials (data/daoTrials.ts): each a title, kept through every life.
+  ...DAO_TRIALS.map((t) => a(`daoTrial_${t.id}`, t.name, '⚖️', 'dao', 10, `Pass the ${t.name}: ${t.rule.charAt(0).toLowerCase()}${t.rule.slice(1)}`, (s) => [(s.legacy.daoTrials ?? []).includes(t.id) ? 1 : 0, 1])),
 ];
 
 /**
@@ -367,6 +371,8 @@ const TITLE_OF: Record<string, AchievementDef['title']> = {
   samsara: 'Wheel-Turner',
   codex250: 'Encyclopedist',
   achievements60: 'Storied',
+  // The Dao trials
+  ...Object.fromEntries(DAO_TRIALS.map((t) => [`daoTrial_${t.id}`, t.title])),
 };
 
 export const ACHIEVEMENTS: AchievementDef[] = LIST.map((d) => (TITLE_OF[d.id] ? { ...d, title: TITLE_OF[d.id] } : d));

@@ -179,6 +179,8 @@ import { canPerform, tickSkill } from './systems/skills';
 import { checkDailyReset, claimDailyTask, tickTime } from './systems/time';
 import { plantArray, raiseTreasure, type StormStrike, type TribulationReport } from './systems/tribulation';
 import { titleEarned } from '../data/titles';
+import { startDaoTrial } from './systems/daoTrials';
+import type { DaoTrialId } from '../data/daoTrials';
 
 export const TICK_SEC = 0.05;
 export const OFFLINE_STEP_SEC = 0.25;
@@ -908,6 +910,14 @@ export class Game implements GameContext {
     const previous = { action: this.state.action, combat: this.state.combat };
     this.stopCombat();
     if (!startDungeon(this, dungeonId)) Object.assign(this.state, previous);
+    this.commit();
+  }
+
+  /** Face a lord of your realm under a Dao trial's rule (systems/daoTrials.ts). */
+  startDaoTrial(id: DaoTrialId): void {
+    if (this.sealedIn()) return;
+    this.stopCombat();
+    startDaoTrial(this, id);
     this.commit();
   }
 

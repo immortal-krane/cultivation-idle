@@ -204,6 +204,11 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  108: (raw) => {
+    // The Dao trials passed, kept through every life (roadmap stage 35).
+    if (raw.legacy) raw.legacy.daoTrials ??= [];
+    return raw;
+  },
   107: (raw) => {
     // What a companion has gained from breakthroughs you saw them through.
     if (raw.companions) raw.companions.lift ??= {};

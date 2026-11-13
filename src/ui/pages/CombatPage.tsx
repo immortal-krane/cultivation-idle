@@ -39,6 +39,9 @@ import { InvasionPanel } from '../InvasionPanel';
 import { duelSide } from '../powerTone';
 import { domainFor, domainState } from '../../engine/systems/domain';
 import { beltedSupreme, stageName } from '../../engine/systems/supreme';
+import { HABITS, habitOf, LAST_STAND_BELOW } from '../../data/bossHabits';
+import { DAO_TRIAL_REALM, DAO_TRIALS } from '../../data/daoTrials';
+import { daoTrialBlocker, daoTrialPassed, trialFoeName } from '../../engine/systems/daoTrials';
 
 /** `region`: a hunting ground (or 'dungeons') to open on, as a Go button names it (ui/go.ts). */
 export function CombatPage({ region: opening }: { region?: string } = {}) {
@@ -78,6 +81,7 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
 
       <InvasionPanel />
       <DefeatPanel />
+      <DaoTrials />
       {s.combat && (s.action?.type === 'combat' || s.action?.type === 'dungeon' || s.action?.type === 'invasion') && <BattlePanel />}
 
       {s.activityQueue.length > 0 && <ActivityQueue startOpen />}
@@ -242,6 +246,7 @@ function MonsterCard({ regionId, monsterId, perJob = 50, keepHeal = 0, place }: 
         <span>{fmtInt(kills)}</span>
       </div>
       <LoreLine monsterId={m.id} />
+      <HabitLine monsterId={m.id} />
       <div className="faint text-xs">{m.description}</div>
       <PowerCompare
         mine={duelSide(me)}
@@ -489,6 +494,7 @@ function BattlePanel() {
           </div>
           <div className="row wrap stack-1">
             {m.boss && <span className="tag danger-text">Boss</span>}
+            <HabitTag />
             {c.effects.venom > 0 && <span className="tag jade">🦂 Venom ×{Math.floor(c.effects.venom)}</span>}
             {c.effects.suppressSec > 0 && <span className="tag violet">👁️ Suppressed {Math.round(c.effects.suppressPct)}%</span>}
             {c.effects.shredSec > 0 && <span className="tag warning-text">🧪 Corroded {Math.round(c.effects.shredPct)}%</span>}
@@ -687,6 +693,79 @@ function TalismanBelt() {
  * Why the last fight was lost (engine/systems/combat.ts, defeatReport), until it is put away: how
  * long it lasted, how much of the foe was left, the hardest blow, the healing eaten, and what would help.
  */
+/** A boss's habit and what answers it (data/bossHabits.ts), on its card. */
+function HabitLine({ monsterId }: { monsterId: string }) {
+  const id = habitOf(MONSTERS[monsterId]);
+  if (!id) return null;
+  const h = HABITS[id];
+  return (
+    <div className="text-xs">
+      <span className="warning-text">Habit: {h.name}.</span> <span className="muted">{h.line}</span> <span className="jade">Answered by: {h.answer}</span>
+    </div>
+  );
+}
+
+/** The habit in the fight now: the tide's stacks, the shell up, the last stand. */
+function HabitTag() {
+  const c = useGame().state.combat;
+  if (!c) return null;
+  const m = MONSTERS[c.monsterId];
+  const id = habitOf(m);
+  if (!id) return null;
+  if (id === 'venomTide') return c.habit?.stacks ? <span className="tag danger-text">🌊 Venom tide ×{c.habit.stacks}</span> : null;
+  if (id === 'stoneShell') return (c.effects.shellSec ?? 0) > 0 ? <span className="tag warning-text">🪨 Stone shell</span> : null;
+  if (id === 'lastStand') return c.enemyHp < m.hp * LAST_STAND_BELOW ? <span className="tag danger-text">🔥 Last stand</span> : null;
+  return <span className="tag violet">👻 Soul backlash</span>;
+}
+
+/** The Dao trials (data/daoTrials.ts): a lord of your realm, under a rule, for a title and a lasting bonus. */
+function DaoTrials() {
+  const game = useGame();
+  const s = game.state;
+  if (s.player.realm < DAO_TRIAL_REALM) return null;
+  const foe = trialFoeName(s);
+  const running = s.combat?.trial;
+  const passed = DAO_TRIALS.filter((t) => daoTrialPassed(s, t.id)).length;
+  return (
+    <details className="section-fold mb-3">
+      <summary className="section-title">
+        Dao Trials <span className="faint text-xs">· {passed} of {DAO_TRIALS.length} passed</span>
+      </summary>
+      <div className="muted text-sm mb-3">
+        A lord of your realm{foe ? `, ${foe},` : ''} fought under a rule. Each trial passed earns its title and a small bonus kept through every life.
+      </div>
+      <div className="grid">
+        {DAO_TRIALS.map((t) => {
+          const done = daoTrialPassed(s, t.id);
+          const blocker = daoTrialBlocker(game, t.id);
+          return (
+            <div key={t.id} className={`card ${done ? 'active' : ''}`}>
+              <div className="spread">
+                <strong>{t.name}</strong>
+                <span className="tag">{t.kind}</span>
+              </div>
+              <div className="text-sm">{t.rule}</div>
+              <div className="faint text-xs">Helps: {t.hint}</div>
+              <div className="text-xs">
+                <span className="gold">Title: {t.title}</span> · <span className="jade">{describeModifier(t.bonus.key, t.bonus.value)}, for good</span>
+              </div>
+              {running?.id === t.id ? (
+                <span className="warning-text text-xs">Under way.</span>
+              ) : done ? (
+                <span className="jade text-xs">Passed</span>
+              ) : (
+                <button className="small" disabled={!!blocker} title={blocker ?? undefined} onClick={() => game.startDaoTrial(t.id)}>
+                  {blocker ?? 'Begin the trial'}
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </details>
+  );
+}
+
 function DefeatPanel() {
   const game = useGame();
   const r = game.state.lastDefeat;

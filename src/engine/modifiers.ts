@@ -11,6 +11,7 @@ import { divinationModifierSources } from './systems/divination';
 import { formationModifierSources } from './systems/formations';
 import { legacyModifierSources } from './systems/legacy';
 import { trialModifierSources } from './systems/trials';
+import { daoTrialModifierSources } from './systems/daoTrials';
 import { hallModifierSources } from './systems/sectHall';
 import { companionModifierSources } from './systems/companions';
 import { friendModifierSources } from './systems/friendship';
@@ -211,6 +212,7 @@ export function collectSources(state: GameState): ModifierSource[] {
   sources.push(...divinationModifierSources(state));
   sources.push(...legacyModifierSources(state));
   sources.push(...trialModifierSources(state));
+  sources.push(...daoTrialModifierSources(state));
   sources.push(...hallModifierSources(state));
   sources.push(...companionModifierSources(state));
   sources.push(...friendModifierSources(state));

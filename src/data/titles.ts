@@ -84,6 +84,8 @@ const TITLE_KEY: Record<string, ModifierKey> = {
   wayfarer: 'gatherYieldPct', everyRoad: 'gatherYieldPct', nothingHidden: 'lootChancePct',
   samsara: 'cultivationPct', codex250: 'insightPct', achievements60: 'luckFlat',
   everyFestival: 'luckFlat', clanOfTheAge: 'luckFlat', townTaken: 'attackPct', universeWhole: 'cultivationPct',
+  // The Dao trials: worn, more of what the trial's own lasting bonus gives (data/daoTrials.ts).
+  daoTrial_stillness: 'accuracyPct', daoTrial_unbroken: 'maxHpPct', daoTrial_thrift: 'qiRegenPct', daoTrial_swiftness: 'attackSpeedPct',
 };
 
 /** Its size by rarity: a share for most, a few points of luck for luck. */

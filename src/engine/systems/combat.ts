@@ -21,11 +21,14 @@ import { MANUALS } from '../../data/manuals';
 import { REALMS, statGrowth } from '../../data/realms';
 import { PLAYER_ARMOUR_SCALE } from '../../data/combat';
 import { familyUses } from '../../data/techniqueFamilies';
+import { BACKLASH_SHARE, BACKLASH_WINDOW_SEC, HABITS, habitOf, LAST_STAND_BELOW, LAST_STAND_SPEED, SHELL_EVERY_SEC, SHELL_SEC, SHELL_TAKES, TIDE_DRAIN_PCT, TIDE_EVERY_SEC, TIDE_MAX_STACKS, type HabitId } from '../../data/bossHabits';
+import { UNBROKEN_MULT } from '../../data/daoTrials';
+import { failDaoTrial, judgeDaoTrial } from './daoTrials';
 import { pathLevel } from '../modifiers';
 import { GENERATES, giftShare, MASTERY_DAMAGE, MASTERY_RESIST, OVERCOMES } from '../../data/roots';
 import type { BaseElement, DamageType, LootEntry, Modifier, MonsterDef, PathId, TechniqueDef } from '../../data/types';
 import { chance, randInt, randRange } from '../rng';
-import { addStat, type CombatState, type DaoFight, type DefeatReport, type EnemyEffects, type GameContext, type GameState, earnStones, spendStones } from '../state';
+import { addStat, type CombatState, type DaoFight, type HabitFight, type DefeatReport, type EnemyEffects, type GameContext, type GameState, earnStones, spendStones } from '../state';
 import { matchupPower } from './power';
 import { monsterDuelStats } from './quickFight';
 import { playerDuelStats } from './rivals';
@@ -108,6 +111,8 @@ interface Combatant {
   /** Share of armour ignored on a foe's weakness; a yielding element no longer weakens. */
   flawPierce?: number;
   noYield?: boolean;
+  /** A Stone shell is up: blows do only a share of their damage (data/bossHabits.ts). */
+  shell?: boolean;
 }
 
 // ── Formulas ─────────────────────────────────────────────
@@ -125,6 +130,8 @@ export function monsterCombatant(m: MonsterDef, effects?: EnemyEffects): Combata
     element: m.element,
     critChance: 0,
     boss: !!m.boss,
+    // A Stone shell hardening (data/bossHabits.ts).
+    shell: (effects?.shellSec ?? 0) > 0,
   };
 }
 
@@ -270,7 +277,8 @@ function roll(g: GameContext, a: Combatant, d: Combatant, mult: number, type: Da
     elementMultiplier(element, d.element) *
     masteryMultiplier(a, d, element) *
     realmSuppression(a.realm, d.realm) *
-    (1 - damageReduction(d.defense[type] * (1 - pierce), d.realm, d.ward));
+    (1 - damageReduction(d.defense[type] * (1 - pierce), d.realm, d.ward)) *
+    (d.shell ? SHELL_TAKES[type] : 1);
   return { hit: true, amount: Math.max(1, Math.round(amount)), crit };
 }
 
@@ -453,7 +461,75 @@ export function newCombatState(monsterId: string): CombatState {
     dungeonElapsed: 0,
     allyTimer: COMPANION_STRIKE_SEC,
     tally: { sec: 0, biggestHit: 0, heals: 0, qiShort: {} },
+    // Set so a new foe does not inherit the last one's (spawn assigns over the old state).
+    habit: undefined,
   };
+}
+
+/** Boss habits on or off: on in the game; a measurement turns them off to compare. */
+export const habitSwitch = { on: true };
+
+/** The habit of the foe in this fight, if it has one and habits are on. */
+export function fightHabit(m: MonsterDef): HabitId | null {
+  return habitSwitch.on ? habitOf(m) : null;
+}
+
+function habitFight(c: CombatState): HabitFight {
+  return (c.habit ??= { clock: 0, timer: 0, stacks: 0, lastCast: -Infinity });
+}
+
+/**
+ * A boss's habit, a tick of it (data/bossHabits.ts). The venom tide wears you down but never alone
+ * below 1 vitality: its blows are what kill, so the tide is answered by healing, not by dying to it.
+ */
+function tickHabit(g: GameContext, dt: number, stats: CombatStats, m: MonsterDef): void {
+  const id = fightHabit(m);
+  if (!id) return;
+  const c = g.state.combat!;
+  const h = habitFight(c);
+  h.clock += dt;
+  if (id === 'venomTide') {
+    h.timer += dt;
+    while (h.timer >= TIDE_EVERY_SEC) {
+      h.timer -= TIDE_EVERY_SEC;
+      if (h.stacks < TIDE_MAX_STACKS) h.stacks++;
+    }
+    if (h.stacks > 0) {
+      const p = g.state.player;
+      const drain = stats.maxHp * (TIDE_DRAIN_PCT / 100) * h.stacks * dt;
+      p.hp = Math.max(Math.min(p.hp, 1), p.hp - drain);
+    }
+  } else if (id === 'stoneShell') {
+    const e = c.effects;
+    // A stun or broken armour cracks the shell, and it does not harden while either holds.
+    const cracked = c.enemyStunSec > 0 || e.shredSec > 0;
+    if (cracked) e.shellSec = 0;
+    else if ((e.shellSec ?? 0) > 0) e.shellSec = Math.max(0, e.shellSec! - dt);
+    h.timer += dt;
+    if (h.timer >= SHELL_EVERY_SEC) {
+      h.timer -= SHELL_EVERY_SEC;
+      if (!cracked) e.shellSec = SHELL_SEC;
+    }
+  }
+}
+
+/** Soul backlash: an art cast too soon after the last one strikes back, softened by your soul defence. */
+function soulBacklash(g: GameContext, stats: CombatStats, m: MonsterDef): void {
+  if (fightHabit(m) !== 'soulBacklash') return;
+  const s = g.state;
+  const h = habitFight(s.combat!);
+  if (h.clock - h.lastCast < BACKLASH_WINDOW_SEC) {
+    const me = playerCombatant(s, stats);
+    const amount = Math.max(1, Math.round(m.attack * BACKLASH_SHARE * (1 - damageReduction(me.defense.soul, s.player.realm))));
+    s.player.hp = Math.max(Math.min(s.player.hp, 1), s.player.hp - amount);
+    g.blow?.({ kind: 'struck', amount, crit: false });
+  }
+  h.lastCast = h.clock;
+}
+
+/** Last stand: how much faster it strikes now. */
+function lastStandSpeed(c: CombatState, m: MonsterDef): number {
+  return fightHabit(m) === 'lastStand' && c.enemyHp < m.hp * LAST_STAND_BELOW ? LAST_STAND_SPEED : 1;
 }
 
 function gainResource(g: GameContext, base: number): void {
@@ -539,6 +615,7 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
   const tier = masteryTier(s, t.id);
   const eff = masteryEffectMult(tier);
   const costMult = masteryCostMult(tier);
+  soulBacklash(g, stats, m);
 
   // The Inexhaustible: every fifth comes free. One Sword Breaks All Laws: cast at full intent, it bites deeper.
   const fullIntent = atUnity(s, 'sword') && path.resource === 'swordIntent' && c.resource >= path.resourceMax;
@@ -548,7 +625,11 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
     f.casts = (f.casts ?? 0) + 1;
     freeCast = f.casts % 5 === 0;
   }
-  if (!freeCast) p.qi -= t.qiCost * costMult * (1 - abilityValue(s, 'yang') / 100);
+  if (!freeCast) {
+    const paid = t.qiCost * costMult * (1 - abilityValue(s, 'yang') / 100);
+    p.qi -= paid;
+    if (c.trial) c.trial.qiSpent += paid;
+  }
   c.cooldowns[t.id] = t.cooldownSec * masteryCooldownMult(tier);
   s.techniqueMastery[t.id] = masteryUses(s, t.id) + (atUnity(s, 'calligraphy') ? 2 : 1);
   const newTier = masteryTier(s, t.id);
@@ -839,6 +920,12 @@ function onKill(g: GameContext, m: MonsterDef): void {
   if (abilityValue(s, 'painting') && (!painted || m.attack >= painted.attack)) s.daoPowers.painted = m.id;
   killExperience(g, m);
   gainSupremeMastery(g, !!m.boss);
+  // A Dao trial ends with its lord: judged, and the fight over (systems/daoTrials.ts).
+  if (s.combat?.trial) {
+    killSpoils(g, m);
+    judgeDaoTrial(g, m);
+    return;
+  }
 
   const c = s.combat!;
   c.enemyHp = 0;
@@ -915,12 +1002,16 @@ export function defeatReport(g: GameContext, m: MonsterDef): DefeatReport {
   else if (itemCount(s, heal) === 0) tips.push(`You ran out of ${ITEMS[heal]?.name ?? 'healing'}. Make or buy more, or set a healing item you hold more of.`);
   if (biggestHit >= 0.35) tips.push(`Its hardest blow took ${Math.round(biggestHit * 100)}% of your vitality. More vitality, or more defence against ${m.damageType} blows, would help.`);
   if (short.length) tips.push(`${short.join(', ')} waited for qi. More qi regeneration helps, or set a rule so only the art that matters spends it.`);
+  // Its habit, and what answers it (data/bossHabits.ts).
+  const habit = fightHabit(m);
+  if (habit) tips.push(`Its habit is ${HABITS[habit].name}: ${HABITS[habit].line} Answered by: ${HABITS[habit].answer}`);
   if (!tips.length) tips.push('It was close. A little more of anything, or a better moment, may be enough.');
   return { monsterId: m.id, at: Date.now(), seconds: t.sec, foeLeft, biggestHit, heals: t.heals, qiShort: short, ratio, tips };
 }
 
 function onDefeat(g: GameContext, m: MonsterDef): void {
   const s = g.state;
+  failDaoTrial(g);
   if (s.combat) s.lastDefeat = defeatReport(g, m);
   if (s.action?.type === 'dungeon') {
     g.log(`${m.name} drives you out of the ${DUNGEON_BY_ID[s.action.dungeonId].name}. You flee into seclusion to recover.`, 'danger');
@@ -1003,6 +1094,9 @@ export function tickCombat(g: GameContext, dt: number): void {
     spawn(g, c.nextMonsterId ?? c.monsterId);
   }
   if (c.tally) c.tally.sec += dt;
+  if (c.trial) {
+    c.trial.sec += dt;
+  }
   const m = MONSTERS[c.monsterId];
   // What you know of this kind (data/beastLore.ts), from the kills of it you have made.
   const lore = beastLore(s, m.id);
@@ -1083,13 +1177,14 @@ export function tickCombat(g: GameContext, dt: number): void {
     onKill(g, m);
     return;
   }
+  tickHabit(g, dt, stats, m);
 
   if (c.enemyStunSec > 0) {
     c.enemyStunSec = Math.max(0, c.enemyStunSec - dt);
   } else {
     c.enemyAttackTimer -= dt;
     while (c.enemyAttackTimer <= 0) {
-      c.enemyAttackTimer += m.attackIntervalSec * (atUnity(s, 'gravity') ? 1.1 : 1);
+      c.enemyAttackTimer += (m.attackIntervalSec * (atUnity(s, 'gravity') ? 1.1 : 1)) / lastStandSpeed(c, m);
       if (c.dao) c.dao.slow = 0;
       // Be Believed: the image takes it.
       const image = abilityValue(s, 'illusion');
@@ -1101,10 +1196,12 @@ export function tickCombat(g: GameContext, dt: number): void {
         continue;
       }
       const defender = playerCombatant(s, playerStats(s, g.mods()));
-      const r = roll(g, pressed(s, monsterCombatant(m, c.effects)), defender, 1, m.damageType);
+      // The Trial of the Unbroken: it strikes twice as hard (data/daoTrials.ts).
+      const r = roll(g, pressed(s, monsterCombatant(m, c.effects)), defender, c.trial?.id === 'unbroken' ? UNBROKEN_MULT : 1, m.damageType);
       if (r.hit) {
         r.amount = Math.max(1, Math.round(struckFor(g, r.amount, stats)));
         p.hp -= r.amount;
+        if (c.trial) c.trial.landed++;
         if (c.tally) c.tally.biggestHit = Math.max(c.tally.biggestHit, r.amount);
         addStat(s, 'damageTaken', r.amount);
         answerBlow(g, r.amount, stats, me, m, path.damageType);
