@@ -49,3 +49,8 @@ dev-save/
 
 # The Supabase command line's own working files.
 supabase/.temp/
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
+
+# The graphify code map: rebuilt locally with `graphify update .`, about 100 MB.
+graphify-out/
