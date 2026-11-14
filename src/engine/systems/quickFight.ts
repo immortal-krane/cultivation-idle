@@ -1,3 +1,4 @@
+import { LAST_STAND_BELOW, LAST_STAND_SPEED, SHELL_EVERY_SEC, SHELL_SEC, SHELL_TAKES, TIDE_DRAIN_PCT, TIDE_EVERY_SEC, TIDE_MAX_STACKS, type HabitId } from '../../data/bossHabits';
 import type { MonsterDef } from '../../data/types';
 import { nextFloat, type RngState } from '../rng';
 import { strike, type DuelStats } from './rivals';
@@ -31,11 +32,26 @@ export interface FightResult {
 }
 
 /**
+ * The habits a quick fight can play out (data/bossHabits.ts; the world bosses past Dao Ancestor,
+ * roadmap stage 38, the owner's choice of quick assaults with habits). Soul backlash punishes arts
+ * cast close together, and a quick fight has no arts, so it is not among them.
+ */
+export type QuickHabit = Exclude<HabitId, 'soulBacklash'>;
+
+/** Whether the stone shell is up at this second of the fight: the last SHELL_SEC of every SHELL_EVERY_SEC. */
+export const shellUp = (t: number) => t % SHELL_EVERY_SEC >= SHELL_EVERY_SEC - SHELL_SEC;
+
+/** Venom tide stacks at this second of the fight. */
+export const tideStacks = (t: number) => Math.min(TIDE_MAX_STACKS, Math.floor(t / TIDE_EVERY_SEC));
+
+/**
  * Both sides attack until one reaches 0 vitality or time runs out. It goes from blow to blow rather
  * than in fixed steps, so a long fight (a guardian with a deep well of vitality) costs no more to
- * work out than a short one.
+ * work out than a short one. A habit, when the foe has one, plays out as it does in a full fight:
+ * the venom tide drains you between blows, the stone shell turns blows of your kind, and the last
+ * stand quickens it below LAST_STAND_BELOW of its vitality.
  */
-export function simulateFight(rng: RngState, player: DuelStats, playerHp: number, enemy: DuelStats, enemyHp: number, maxSec: number): FightResult {
+export function simulateFight(rng: RngState, player: DuelStats, playerHp: number, enemy: DuelStats, enemyHp: number, maxSec: number, habit: QuickHabit | null = null): FightResult {
   let php = playerHp;
   let ehp = enemyHp;
   let pt = player.attackIntervalSec * nextFloat(rng) * 0.5;
@@ -49,17 +65,29 @@ export function simulateFight(rng: RngState, player: DuelStats, playerHp: number
       t = maxSec;
       break;
     }
+    if (habit === 'venomTide') {
+      // The tide drains a share of your vitality every second, by the stacks it has built.
+      const drain = (tideStacks(t) * TIDE_DRAIN_PCT * player.maxHp * next) / 100;
+      php -= drain;
+      taken += drain;
+      if (php <= 0) {
+        t += next;
+        break;
+      }
+    }
     t += next;
     pt -= next;
     et -= next;
     if (pt <= 1e-9) {
       pt += player.attackIntervalSec;
-      const d = Math.min(ehp, strike(rng, player, enemy, player.arts ?? 1));
+      const blow = strike(rng, player, enemy, player.arts ?? 1) * (habit === 'stoneShell' && shellUp(t) ? SHELL_TAKES[player.damageType] : 1);
+      const d = Math.min(ehp, blow);
       ehp -= d;
       dealt += d;
     }
     if (et <= 1e-9 && ehp > 0) {
-      et += enemy.attackIntervalSec;
+      const quick = habit === 'lastStand' && ehp < enemy.maxHp * LAST_STAND_BELOW;
+      et += enemy.attackIntervalSec / (quick ? LAST_STAND_SPEED : 1);
       const d = strike(rng, enemy, player, 1);
       php -= d;
       taken += d;

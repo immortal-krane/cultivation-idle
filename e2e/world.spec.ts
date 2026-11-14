@@ -295,11 +295,13 @@ test.describe('the world', () => {
     await expect(page.getByRole('heading', { name: /^Sects?$/ }).first()).toBeVisible();
   });
 
-  test('the world events open from the corner of the map, and the almanac is not there', async ({ page }) => {
+  test('the world events open in Combat from the corner of the map, and the almanac is not there', async ({ page }) => {
     await openWorld(page, saveIn('azureFoothills'));
     await expect(page.getByRole('button', { name: /Almanac/ }), 'the almanac moved to the Character page').toHaveCount(0);
+    // World events live in Combat (roadmap stage 38): the map's button opens that section.
     await page.getByRole('button', { name: /World Events/ }).click();
-    await expect(page.getByRole('dialog', { name: 'World Events' })).toBeVisible();
+    await expect(page.getByRole('tablist', { name: 'World events' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: /World Events/ })).toHaveAttribute('aria-selected', 'true');
   });
 
   test('the almanac is a tab on the Character page, with the day and its tasks', async ({ page }) => {

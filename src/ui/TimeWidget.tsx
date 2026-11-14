@@ -18,7 +18,7 @@ export function TimeWidget() {
       <span style={{ fontVariantNumeric: 'tabular-nums' }}>{time}</span>
       {/* A festival on the real calendar (systems/festivals.ts): its icon, its name in the tooltip. */}
       {fest && (
-        <span role="img" aria-label={`The ${fest.def.name} is on`} title={`The ${fest.def.name} is on (real date): World Events, Festivals.`}>
+        <span role="img" aria-label={`The ${fest.def.name} is on`} title={`The ${fest.def.name} is on (real date): Combat, World Events, Festivals.`}>
           {fest.def.icon}
         </span>
       )}

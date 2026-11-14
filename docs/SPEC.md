@@ -6853,3 +6853,77 @@ the system it describes, and every line leads to the page where it is done.
   queue panel itself.
 - **Wearing off**: injuries, and pills with a quarter of an hour or less left.
 - **Your goals**: the items you track, as in the sidebar.
+
+## World events in Combat, release 1 (2026-11-14, roadmap stage 38)
+
+The Combat page has four sections (`PageTabs`): **Hunting** (the hunting grounds, the world below and
+the places above you, and the beast search), **Dungeons** (the dungeons and the Dao trials), **World
+Events** and **Preparation** (talismans, auto-heal, the talisman belt and gear sets). What is under
+way stays above the sections, whichever is open: the fight, a town at war, a note when you are
+inside a secret realm, and the last defeat. A Go target names a section: `combat:dungeons`,
+`combat:talismans`, `combat:events`, or one event tab, `combat:events-realms`, `-boss`,
+`-invasions`, `-festivals`.
+
+**World Events** (`ui/pages/WorldEventsPage.tsx`) moved here from the map's window, with tabs for
+an **Overview**, Secret Realms, the World Boss, Invasions and Festivals. The Overview lists what is
+under way (a realm run, the gate you hold), what is ready to claim (a fallen boss), what is open to
+you now (a besieged town, realms you can enter, the boss and your assaults left, a festival), and
+the next three realms that fit your realm, with when they open; each line opens its tab. The tab
+carries a dot when something is waiting. The map's World Events button, the Overview page, the Codex
+sources, the notifications and every line of text that named World Events now lead here.
+
+One dangerous encounter at a time (stage 36): entering a secret realm breaks off a hunt, dungeon or
+invasion; a world boss assault is resolved at once and leaves what you were doing running.
+
+## World events in Combat, release 2: a look before you enter (2026-11-14, roadmap stage 38)
+
+- **Secret realms**: each card has "Before you enter" (`RealmPreview`): the beasts, the strongest of
+  them on the first floor and on the floor before the guardian (`MONSTER_SCALE_PER_FLOOR`), the
+  guardian (`GUARDIAN_SCALE`), each as power against yours; your power and vitality now; the
+  supplies (up to `SUPPLY_USES` of your healing pills, taken below half vitality); what the herbs,
+  treasure chambers, guardian's hoard and inheritance stele can give; and the time. A scheduled
+  opening's run lasts while the opening does; a seal's or your own realm's lasts its own length; when
+  it ends you come out with your bag. Safe points every `SAFE_POINT_EVERY` floors.
+- **The world boss**: its power against you; the background wear (`WORLD_DAMAGE_PCT_PER_HOUR`) and
+  the assault's length (`WORLD_BOSS_ASSAULT_SEC`) from their constants; the damage still needed for
+  the next tier, and about how many assaults like your last that is; and each tier's spoils by name:
+  silver is one draw from its table, gold the silver draw and one more from its own.
+- **Invasions**: "The whole line" lists every wave in order, each with its power against yours,
+  marking the one being fought and those beaten. No rest between waves, so vitality carries over; a
+  fall sends you back to recover with the town still holding, and going out again starts from the
+  first wave. The panel is the same at the top of Combat and on the Invasions tab.
+
+## World events in Combat, release 3: world bosses past Dao Ancestor (2026-11-14, roadmap stage 38)
+
+The roster ended at the Lingering Will of Pangu (realm 17) for the twenty-four realms above it. Eight
+more (`BEYOND` in `data/worldBosses.ts`), one every three realms, each with a habit, numbers by the
+same rule as the bosses before them, and spoils of their band's high-grade pill (`hg_<realm>_pill`),
+eighth-tier beast cores and the rare material its own beasts drop:
+
+| Realm | Boss | Habit | Rare spoil |
+| --- | --- | --- | --- |
+| 19 | Qiongqi, the Winged Tiger | Last stand | Dao seal |
+| 22 | Taowu, the Unteachable | Stone shell | Severed thread |
+| 25 | Xiangliu, the Nine-Headed Flood | Venom tide | Primordial qi |
+| 28 | Chiyou, Lord of War | Last stand | Law shard |
+| 31 | Bashe, the Elephant-Swallower | Venom tide | Genesis spark |
+| 34 | Jiuying, the Nine-Lived | Stone shell | Boundless mote |
+| 37 | The Leviathan of the Abyssal Origin | Last stand | Abyss pearl |
+| 40 | The Unwriting | Stone shell | Unwritten ink |
+
+Assaults stay quick (the owner's choice, 2026-11-14): `simulateFight` takes a habit and plays it out
+with the stage 35 constants. The venom tide drains between blows by its stacks; the stone shell cuts
+your blows by their kind for the last `SHELL_SEC` of every `SHELL_EVERY_SEC`; the last stand quickens
+the boss below `LAST_STAND_BELOW`. Soul backlash is left to full fights, since a quick one has no arts.
+The boss panel names the habit and what answers it in an assault (`ASSAULT_HABIT`).
+
+**World boss vitality, recalibrated (the owner's choice, 2026-11-14; review F02).** A cultivator of a
+boss's own realm dealt 0.1% of it an assault at Spirit Severing, falling to 0.001% by the Path Beyond,
+so three assaults a day never reached Bronze (1%) past the first bosses. Measured with the balance
+sim's geared cultivator, the share falls about 14% a realm as the bosses' guard outgrows a
+cultivator's attack; vitality now follows `worldBossVitality(realm) = 114 × 0.86^(realm − 6)` times
+the realm's own, and the first four are set by hand (Flame Serpent 45K, Frost Phoenix 130K, Kun
+900K; the Dragon-Turtle unchanged). That cultivator deals about 2% an assault at every realm
+(`worldBossesBeyond.test.ts` holds each boss between 1% and 4%); the shot save, a real Spirit
+Severing cultivator, deals 3.3% to its boss, Gold in about five assaults. A boss standing in a save
+when this shipped is rescaled on load, its wounds and your share kept in proportion.

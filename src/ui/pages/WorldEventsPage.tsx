@@ -2,35 +2,171 @@ import { useMemo, useState } from 'react';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import { RIVAL_BY_ID } from '../../data/rivals';
-import { realmBeast, sealItemId, SUPPLY_USES, type FloorType, type SecretRealmDef } from '../../data/secretRealms';
-import { WORLD_BOSS_ATTEMPTS_PER_DAY, WORLD_BOSS_RESPAWN_HOURS, WORLD_BOSS_TIERS } from '../../data/worldBosses';
+import { GUARDIAN_SCALE, MONSTER_SCALE_PER_FLOOR, realmBeast, SAFE_POINT_EVERY, sealItemId, SUPPLY_USES, type FloorType, type SecretRealmDef } from '../../data/secretRealms';
+import { duelPower, powerAgainst } from '../../engine/systems/power';
+import { monsterDuelStats } from '../../engine/systems/quickFight';
+import { playerDuelStats } from '../../engine/systems/rivals';
+import { PowerTag } from '../Power';
+import { HABITS, LAST_STAND_BELOW, LAST_STAND_SPEED, SHELL_EVERY_SEC, SHELL_SEC, SHELL_TAKES, TIDE_DRAIN_PCT, TIDE_EVERY_SEC, TIDE_MAX_STACKS } from '../../data/bossHabits';
+import { WORLD_BOSS_ASSAULT_SEC, WORLD_BOSS_ATTEMPTS_PER_DAY, WORLD_BOSS_RESPAWN_HOURS, WORLD_BOSS_TIERS, WORLD_DAMAGE_PCT_PER_HOUR, type WorldBossDef } from '../../data/worldBosses';
 import { playerStats } from '../../engine/stats';
 import { currentRealm, entryRequirements, floorChoices, realmSchedule, sealBlocker, visibleRealms } from '../../engine/systems/secretRealm';
 import { itemCount } from '../../engine/systems/inventory';
 import { festivalNow } from '../../engine/systems/festivals';
 import { FestivalsPanel } from '../FestivalsPanel';
 import { attemptsLeft, currentWorldBoss, playerShare, rewardTier } from '../../engine/systems/worldBoss';
-import { Bar, RealClock } from '../components';
+import { Bar, PageTabs, RealClock } from '../components';
+import { InvasionPanel } from '../InvasionPanel';
+import { attention } from '../attention';
+import { INVASION_EVERY_H, INVASION_KINDS } from '../../data/invasions';
+import { SETTLEMENT_BY_ID } from '../../data/settlements';
+import './overview.css';
 import { duration, fmt, fmtInt, pct, fmtBar } from '../format';
 import { useGame } from '../useGame';
 
-export function WorldEventsPanel() {
-  const [tab, setTab] = useState<'realms' | 'boss' | 'festivals'>(() => (festivalNow(Date.now()) ? 'festivals' : 'realms'));
+type EventTab = 'overview' | 'realms' | 'boss' | 'invasions' | 'festivals';
+const EVENT_TABS: EventTab[] = ['overview', 'realms', 'boss', 'invasions', 'festivals'];
+
+/**
+ * World events, a section of the Combat page (roadmap stage 38): secret realms, the world boss,
+ * invasions and festivals beside hunting and dungeons, as the review asked, with an overview of what
+ * is under way, ready, open and coming first. The map's World Events button and every link come here.
+ * `opening` is the Combat page's Go target: 'events', or 'events-boss' and the like for one tab.
+ */
+export function WorldEventsPanel({ opening }: { opening?: string } = {}) {
+  const game = useGame();
+  const named = opening?.startsWith('events-') ? (opening.slice(7) as EventTab) : null;
+  const [tab, setTab] = useState<EventTab>(named && EVENT_TABS.includes(named) ? named : game.state.secretRealms.run ? 'realms' : 'overview');
   const on = festivalNow(Date.now());
   return (
     <div>
-      <div className="tabs">
-        <button className={tab === 'festivals' ? 'active' : ''} onClick={() => setTab('festivals')}>
-          {on ? `${on.def.icon} ${on.def.name}` : '🏮 Festivals'}
-        </button>
-        <button className={tab === 'realms' ? 'active' : ''} onClick={() => setTab('realms')}>
-          🌀 Secret Realms
-        </button>
-        <button className={tab === 'boss' ? 'active' : ''} onClick={() => setTab('boss')}>
-          🐉 World Boss
-        </button>
-      </div>
-      {tab === 'realms' ? <SecretRealms /> : tab === 'boss' ? <WorldBoss /> : <FestivalsPanel />}
+      <PageTabs
+        label="World events"
+        tabs={[
+          ['overview', 'Overview'],
+          ['realms', '🌀 Secret Realms'],
+          ['boss', '🐉 World Boss'],
+          ['invasions', '🏯 Invasions'],
+          ['festivals', on ? `${on.def.icon} ${on.def.name}` : '🏮 Festivals'],
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
+      {tab === 'overview' && <EventsOverview onOpen={setTab} />}
+      {tab === 'realms' && <SecretRealms />}
+      {tab === 'boss' && <WorldBoss />}
+      {tab === 'invasions' && <Invasions />}
+      {tab === 'festivals' && <FestivalsPanel />}
+    </div>
+  );
+}
+
+/** Whether anything among the world events is waiting for you: for the dot on the Combat page's tab. */
+export function eventsWaiting(game: ReturnType<typeof useGame>): boolean {
+  const s = game.state;
+  const { openRealms } = attention(game, Date.now());
+  return openRealms > 0 || (s.worldBoss.slainAt !== null && !s.worldBoss.claimed) || (s.invasion.active !== null && s.action?.type !== 'invasion');
+}
+
+interface EventLine {
+  key: string;
+  text: string;
+  tab: EventTab;
+  action: string;
+}
+
+/**
+ * What is going on, in the order it matters: what you are in the middle of, what is ready to claim,
+ * what is open to you now, and what opens next. Each line opens its tab.
+ */
+function EventsOverview({ onOpen }: { onOpen: (t: EventTab) => void }) {
+  const game = useGame();
+  const s = game.state;
+  const now = Date.now();
+  const under: EventLine[] = [];
+  const ready: EventLine[] = [];
+  const open: EventLine[] = [];
+  const run = s.secretRealms.run;
+  const inside = currentRealm(s);
+  if (run && inside) under.push({ key: 'run', text: `Inside the ${inside.name}: floor ${run.floor} of ${inside.floors}`, tab: 'realms', action: 'Carry on' });
+  const inv = s.invasion.active;
+  if (inv && s.action?.type === 'invasion') under.push({ key: 'gate', text: `Holding the gate of ${SETTLEMENT_BY_ID[inv.townId]?.name ?? 'the town'}`, tab: 'invasions', action: 'Look' });
+  const boss = currentWorldBoss(s);
+  if (boss && s.worldBoss.slainAt !== null && !s.worldBoss.claimed) ready.push({ key: 'spoils', text: `The ${boss.name} has fallen: claim your share`, tab: 'boss', action: 'Claim' });
+  if (inv && s.action?.type !== 'invasion') {
+    open.push({ key: 'invasion', text: `${INVASION_KINDS[inv.kind].name} at ${SETTLEMENT_BY_ID[inv.townId]?.name ?? 'a town'}, ${duration(Math.max(0, (inv.endsAt - now) / 1000))} before it falls`, tab: 'invasions', action: 'Look' });
+  }
+  const realms = visibleRealms(s, now);
+  for (const def of realms) {
+    if (!entryRequirements(game, def, now).every((r) => r.met)) continue;
+    const sched = realmSchedule(def, now);
+    open.push({ key: `realm-${def.id}`, text: `${def.icon} ${def.name} is open${def.own ? '' : `, ${duration((sched.closesAt - now) / 1000)} left`}`, tab: 'realms', action: 'Enter' });
+  }
+  if (boss && s.worldBoss.slainAt === null && attemptsLeft(s, now) > 0) {
+    open.push({ key: 'boss', text: `${boss.icon} The ${boss.name}: ${attemptsLeft(s, now)} of ${WORLD_BOSS_ATTEMPTS_PER_DAY} assaults left today`, tab: 'boss', action: 'Fight' });
+  }
+  const fest = festivalNow(now);
+  if (fest) open.push({ key: 'festival', text: `${fest.def.icon} ${fest.def.name} is on`, tab: 'festivals', action: 'Look' });
+  // Realms that fit your realm and open later, soonest first: the next three.
+  const coming = realms
+    .filter((def) => !def.own && !def.festival && s.player.realm >= def.minRealm && s.player.realm <= def.maxRealm && !realmSchedule(def, now).open)
+    .map((def) => ({ def, at: realmSchedule(def, now).opensAt }))
+    .sort((x, y) => x.at - y.at)
+    .slice(0, 3);
+
+  const list = (title: string, lines: EventLine[]) =>
+    lines.length > 0 && (
+      <section className="panel col">
+        <h3>{title}</h3>
+        <ul className="overview-list">
+          {lines.map((l) => (
+            <li key={l.key} className="spread wrap">
+              <span className="text-sm">{l.text}</span>
+              <button className="small" onClick={() => onOpen(l.tab)}>
+                {l.action}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+
+  return (
+    <div className="col stack-3">
+      {list('Under way', under)}
+      {list('Ready to claim', ready)}
+      {list('Open to you now', open)}
+      {under.length + ready.length + open.length === 0 && <div className="panel faint text-sm">Nothing is open to you right now.</div>}
+      {coming.length > 0 && (
+        <section className="panel col">
+          <h3>Opening next</h3>
+          <ul className="overview-list">
+            {coming.map(({ def, at }) => (
+              <li key={def.id} className="spread wrap">
+                <span className="text-sm">
+                  {def.icon} {def.name}
+                </span>
+                <span className="faint text-sm">in {duration((at - now) / 1000)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
+/** Invasions: the town at war, or when the next is likely. */
+function Invasions() {
+  const s = useGame().state;
+  return s.invasion.active ? (
+    <InvasionPanel />
+  ) : (
+    <div className="panel col">
+      <span className="muted text-sm">
+        No town is besieged now. Every {INVASION_EVERY_H[0]} to {INVASION_EVERY_H[1]} hours a horde comes out of a region near a town and lays siege to
+        it. Hold the gate and the town pays you; leave it, and it falls for a while.
+      </span>
     </div>
   );
 }
@@ -99,6 +235,7 @@ function SecretRealms() {
                   </li>
                 ))}
               </ul>
+              <RealmPreview def={def} closesIn={sched.open && !def.own ? (sched.closesAt - now) / 1000 : null} />
               <button className="primary" disabled={!ok} onClick={() => game.enterSecretRealm(def.id)}>
                 Enter the realm
               </button>
@@ -108,6 +245,93 @@ function SecretRealms() {
         })}
       </div>
     </>
+  );
+}
+
+/** The names of what a list can give, each once, the first few. */
+function finds(list: { itemId: string }[], most = 5): string {
+  const names = [...new Set(list.map((x) => ITEMS[x.itemId]?.name).filter(Boolean))] as string[];
+  return names.length > most ? `${names.slice(0, most).join(', ')} and ${names.length - most} more` : names.join(', ');
+}
+
+/**
+ * A look before you enter (roadmap stage 38, the review's "before entry show enemies, guardian, your
+ * supplies, rewards and time"): what lives there and how strong it is against you now, what you
+ * carry in, what it can give, and how long a run has.
+ */
+function RealmPreview({ def, closesIn }: { def: SecretRealmDef; closesIn: number | null }) {
+  const game = useGame();
+  const s = game.state;
+  const me = playerDuelStats(game);
+  const mine = duelPower(me).power;
+  const max = playerStats(s, game.mods()).maxHp;
+  const beasts = def.monsters.map((id) => realmBeast(id));
+  // The strongest beast on the first floor, and on the deepest (they grow a little every floor).
+  const strongest = beasts.reduce((a, b) => (duelPower(monsterDuelStats(b)).power > duelPower(monsterDuelStats(a)).power ? b : a), beasts[0]);
+  const deepScale = 1 + MONSTER_SCALE_PER_FLOOR * (def.floors - 2);
+  const guardian = realmBeast(def.guardian);
+  const power = (m: typeof guardian, scale: number) => powerAgainst(me, monsterDuelStats(m, scale), true).theirs;
+  return (
+    <details className="realm-preview">
+      <summary className="muted text-sm" style={{ cursor: 'pointer' }}>
+        Before you enter
+      </summary>
+      <div className="kv text-sm">
+        <span>Beasts</span>
+        <span>{[...new Set(beasts.map((b) => b.name))].join(', ')}</span>
+        {strongest && (
+          <>
+            <span>Strongest, first floor</span>
+            <span>
+              {strongest.name} <PowerTag power={power(strongest, 1)} mine={mine} />
+            </span>
+            <span>Strongest, floor {def.floors - 1}</span>
+            <span>
+              <PowerTag power={power(strongest, deepScale)} mine={mine} />
+            </span>
+          </>
+        )}
+        <span>Guardian, floor {def.floors}</span>
+        <span>
+          {guardian.name} <PowerTag power={power(guardian, GUARDIAN_SCALE)} mine={mine} />
+        </span>
+        <span>You, now</span>
+        <span>
+          <PowerTag power={mine} mine={mine} you /> · {fmtBar(s.player.hp)} / {fmtBar(max)} vitality
+        </span>
+        <span>Supplies</span>
+        <span>Up to {SUPPLY_USES} of your healing pills, taken when you fall below half your vitality</span>
+        {def.herbs.length > 0 && (
+          <>
+            <span>Herbs</span>
+            <span>{finds(def.herbs)}</span>
+          </>
+        )}
+        {def.treasures.length > 0 && (
+          <>
+            <span>Treasure chambers</span>
+            <span>{finds(def.treasures)}</span>
+          </>
+        )}
+        <span>The guardian's hoard</span>
+        <span>{finds(def.guardianLoot)}</span>
+        {def.inheritance.length > 0 && (
+          <>
+            <span>Inheritance stele</span>
+            <span>{finds(def.inheritance)}</span>
+          </>
+        )}
+        <span>Time</span>
+        <span>
+          {closesIn !== null
+            ? `A run lasts while this opening does: ${duration(closesIn)} from now. When it closes, you come out with your bag.`
+            : `A run lasts ${duration(def.openMinutes * 60)}. When it ends, you come out with your bag.`}
+        </span>
+      </div>
+      <span className="faint text-xs">
+        Your bag is safe on every {SAFE_POINT_EVERY}rd floor and when you leave. Fall, and the realm keeps what you had not secured.
+      </span>
+    </details>
   );
 }
 
@@ -221,6 +445,8 @@ function WorldBoss() {
   const left = attemptsLeft(s, now);
   const maxHp = playerStats(s, game.mods()).maxHp;
   const slain = wb.slainAt !== null;
+  // The tier above the one reached, lowest first: what the next assaults are working toward.
+  const nextTier = [...WORLD_BOSS_TIERS].reverse().find((t) => share < t.share) ?? null;
 
   return (
     <div className="two-col">
@@ -233,7 +459,17 @@ function WorldBoss() {
         </div>
         <div className="muted">{def.description}</div>
         <Bar kind="hp" tall value={wb.hp} max={wb.maxHp} label={slain ? 'Slain' : `${fmt(wb.hp)} / ${fmt(wb.maxHp)}`} />
-        <div className="faint text-xs">Cultivators across the world wear it down by 3% of its vitality every hour.</div>
+        <div className="faint text-xs">
+          Other cultivators wear it down by {WORLD_DAMAGE_PCT_PER_HOUR}% of its vitality every hour. Each assault lasts up to {WORLD_BOSS_ASSAULT_SEC} seconds, or
+          until it smashes you aside.
+        </div>
+        {def.habit && <BossHabit habit={def.habit} />}
+        {!slain && (
+          <div className="spread text-sm">
+            <span className="faint">Its power against you</span>
+            <PowerTag power={powerAgainst(playerDuelStats(game), monsterDuelStats(def), true).theirs} mine={duelPower(playerDuelStats(game)).power} />
+          </div>
+        )}
 
         {!slain ? (
           <>
@@ -270,20 +506,70 @@ function WorldBoss() {
           <span>World bosses claimed</span>
           <span>{wb.kills}</span>
         </div>
+        {/* How far to the next tier, in damage and in assaults like your last (roadmap stage 38). */}
+        {!slain && nextTier && (
+          <span className="text-sm">
+            {fmt(Math.max(0, nextTier.share * wb.maxHp - wb.playerDamage))} more damage for {nextTier.name}
+            {last && last.damage > 0 && `, about ${Math.ceil(Math.max(0, nextTier.share * wb.maxHp - wb.playerDamage) / last.damage)} assaults like your last`}.
+          </span>
+        )}
         {WORLD_BOSS_TIERS.map((t) => (
-          <div key={t.id} className={`spread text-sm${share >= t.share ? '' : ' muted'}`}>
-            <span>
-              {t.name}, {pct(t.share)} share
+          <div key={t.id} className={`col text-sm${share >= t.share ? '' : ' muted'}`} style={{ gap: 2 }}>
+            <span className="spread">
+              <span>
+                {t.name}, {pct(t.share)} of its vitality
+              </span>
+              <span className="faint">💠 {fmt(def.stones * t.stoneMult)}</span>
             </span>
-            <span className="faint">
-              💠 {fmt(def.stones * t.stoneMult)}
-              {t.id === 'gold' ? ' + gold & silver treasures' : t.id === 'silver' ? ' + silver treasure' : ''}
-            </span>
+            {t.id !== 'bronze' && (
+              <span className="faint text-xs">
+                {t.id === 'gold' ? 'The silver draw, and one more from: ' : 'One draw from: '}
+                {spoilNames(t.id === 'gold' ? def.gold : def.silver)}
+              </span>
+            )}
           </div>
         ))}
       </section>
     </div>
   );
+}
+
+/**
+ * A world boss's habit, as it plays out in a quick assault (systems/quickFight.ts): the full fight's
+ * answers (a stun, an art, a pill on auto-heal) have no place in a minute's assault, so its own are said.
+ */
+const ASSAULT_HABIT: Record<NonNullable<WorldBossDef['habit']>, { what: string; answer: string }> = {
+  venomTide: {
+    what: `Every ${TIDE_EVERY_SEC} seconds its venom rises in you, up to ${TIDE_MAX_STACKS} times, each draining ${TIDE_DRAIN_PCT}% of your vitality a second.`,
+    answer: 'A deep well of vitality, and a fast first minute: the tide only grows.',
+  },
+  stoneShell: {
+    what: `For the last ${SHELL_SEC} of every ${SHELL_EVERY_SEC} seconds it hardens: physical blows do ${Math.round(SHELL_TAKES.physical * 100)}% of their damage, qi blows ${Math.round(SHELL_TAKES.qi * 100)}%, soul blows ${Math.round(SHELL_TAKES.soul * 100)}%.`,
+    answer: 'Qi or soul blows, which it stops less.',
+  },
+  lastStand: {
+    what: `Below ${Math.round(LAST_STAND_BELOW * 100)}% of its vitality it strikes ${LAST_STAND_SPEED} times as fast.`,
+    answer: 'A sturdy guard and vitality to spare for its last third.',
+  },
+};
+
+function BossHabit({ habit }: { habit: NonNullable<WorldBossDef['habit']> }) {
+  const h = ASSAULT_HABIT[habit];
+  return (
+    <div className="col text-sm" style={{ gap: 2 }}>
+      <span>
+        <span className="warning-text">Habit: {HABITS[habit].name}.</span> {h.what}
+      </span>
+      <span className="faint">What answers it: {h.answer}</span>
+    </div>
+  );
+}
+
+/** A world boss's spoil table in words: each item once, with how many a draw gives. */
+function spoilNames(table: { itemId: string; min: number; max: number }[]): string {
+  const seen = new Map<string, { min: number; max: number }>();
+  for (const x of table) if (!seen.has(x.itemId)) seen.set(x.itemId, x);
+  return [...seen].map(([id, x]) => `${ITEMS[id]?.name ?? id}${x.max > 1 ? ` (${x.min === x.max ? x.min : `${x.min}–${x.max}`})` : ''}`).join(', ');
 }
 
 /** A realm opened with its seal (systems/secretRealm.ts): shown only once you hold the seal. */

@@ -1,6 +1,41 @@
 [
   {
     "date": "2026-11-13",
+    "title": "A Front Door and a Home",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "A main menu",
+        "items": [
+          "The game now opens on a main menu every time, not on the sign-in form.",
+          "Continue shows who it opens: your cultivator's name, realm, when you last played and where the save is kept. Press Enter and you're in.",
+          "New to the game? Begin your journey plays on this device, no account needed. Make an account whenever you like, and your cultivator comes with you.",
+          "Main menu in the game (Settings, or the save chip at the top) puts the game down without signing you out.",
+          "Prefer to skip the menu? Turn on Open straight into the game in Settings."
+        ]
+      },
+      {
+        "heading": "One place for your saves",
+        "items": [
+          "Cultivators & saves, from the menu or Settings: save your cultivator as a file, look at an earlier copy, or bring a save in from another device.",
+          "Before anything is replaced, you see who is coming in beside who is there now: name, realm, life, play time and when it was saved.",
+          "Whatever is replaced is kept as an earlier copy first, so a wrong choice can be undone. The game now keeps five earlier copies instead of three.",
+          "Settings shows separately what is saved on this device and what is in your account."
+        ]
+      },
+      {
+        "heading": "The Overview",
+        "items": [
+          "A new page at the top of the sidebar, from Qi Refining Level 3.",
+          "It shows who you are, what you're doing, the next thing to aim for, everything waiting for you, the queue and anything in it that stopped, and what is wearing off.",
+          "Every line takes you to the page where it's done."
+        ]
+      }
+    ],
+    "next": "world events move into Combat, with one dangerous encounter at a time and a look before you enter."
+  },
+  {
+    "date": "2026-11-13",
     "title": "Numbers You Can Trust",
     "intro": "An outside review went over every page looking for places where what a page says and what the game does drift apart. This update puts all of them right. Nothing you have earned is taken away.",
     "sections": [
@@ -1183,42 +1218,6 @@
           "Cave Abode sites list their qi, rooms and realm without breaking each into two lines.",
           "The Imprint Tree's branch names and ranks are a little larger.",
           "Scrolling past the end of the Martial Stage or Combat no longer scrolls the whole game up off the screen."
-        ]
-      }
-    ],
-    "next": "The eight new regions on the world map."
-  },
-  {
-    "date": "2026-10-23",
-    "title": "The Imprint Tree",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "The Imprint Tree",
-        "items": [
-          "Legacy perks are now a skill tree: 43 nodes on six branches around your soul, Cultivation, Dao, Body, Crafts, Fortune and Life.",
-          "Start beside the soul and grow outward. A node opens once one beside it, nearer the soul, has a rank.",
-          "Each branch ends in a keystone, the biggest node on the tree, which opens once the whole branch is engraved. Heart of the Furnace gives +15% cultivation, Ageless gives +50 years of life, Child of Heaven gives luck and loot, and more.",
-          "Where two branches meet, a confluence opens from either side.",
-          "29 new perks to spend your Dao Imprints on, from breakthrough chance and max qi to gathering yield, craft quality and pill tolerance.",
-          "Every rank you already engraved is kept."
-        ]
-      },
-      {
-        "heading": "Using the Tree",
-        "items": [
-          "The board is big and wide, like the world map. Scroll or pinch to zoom, and drag to look around.",
-          "Tap a node to open it: what it does now, what the next rank adds, what it grows from, and the button to engrave it.",
-          "The path to the node you picked, and everything beyond it, lights up. Engraved paths glow with flowing qi.",
-          "Press the soul in the middle to see everything your perks add up to.",
-          "Show one branch at a time with the buttons above the board."
-        ]
-      },
-      {
-        "heading": "Version and Updates",
-        "items": [
-          "Settings shows the game's version and build date, and a list of the latest updates.",
-          "When there is an update you have not read, Settings gets a dot."
         ]
       }
     ],

@@ -196,7 +196,7 @@ function RealmNotice() {
   // Not a live region: the countdown changes every second, and a screen reader read it out every time.
   return (
     <div className={`text-sm ${next.open ? 'jade' : 'muted'}`}>
-      🌀 {next.open ? `The ${next.def.name} is open for ${left} more. Enter it from World Events.` : `The ${next.def.name} opens in ${left}.`} <RealClock />
+      🌀 {next.open ? `The ${next.def.name} is open for ${left} more. Enter it from Combat, World Events.` : `The ${next.def.name} opens in ${left}.`} <RealClock />
     </div>
   );
 }

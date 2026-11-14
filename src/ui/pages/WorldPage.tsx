@@ -19,7 +19,6 @@ import { MerchantRounds } from '../Merchants';
 import { useGame } from '../useGame';
 import { CursePanel } from '../CursePanel';
 import { PlaceSheet, type Opened } from './PlaceSheet';
-import { WorldEventsPanel } from './WorldEventsPage';
 import { WorldMap } from './WorldMap';
 import { LoadingThree } from '../LoadingScroll';
 
@@ -34,7 +33,7 @@ import { LoadingThree } from '../LoadingScroll';
  * same way. The almanac moved to the Character page.
  */
 
-type Sheet = Opened | { kind: 'events' } | { kind: 'merchants' } | { kind: 'exchange' };
+type Sheet = Opened | { kind: 'merchants' } | { kind: 'exchange' };
 
 /**
  * Walking the region you stand in, in third person (docs/SPEC.md (M19)). Its own download, fetched
@@ -43,7 +42,7 @@ type Sheet = Opened | { kind: 'events' } | { kind: 'merchants' } | { kind: 'exch
 const WalkMode = lazy(() => import('../../world3d/WalkMode'));
 
 /** `region`: a place to open on, its sheet up (a town's market, a land's wild goods), as a Go button names it (ui/go.ts). */
-export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'combat' | 'martial') => void; region?: string }) {
+export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'combat' | 'martial', at?: string) => void; region?: string }) {
   const game = useGame();
   const walkOn = useSettings().walking;
   const s = game.state;
@@ -152,7 +151,8 @@ export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'c
       <WorldMap onOpen={setSheet} hidden={walkingNow && walkOn} layer={open[layer] ? layer : 'mortal'} open={open} onLayer={setLayer}>
         {/* Named for a screen reader in full; on a narrow map the visible label folds away to the
             icon, so the buttons stop covering the northern towns. */}
-        <button className="small wm-corner-button" aria-label="World Events" title="World Events" onClick={() => setSheet({ kind: 'events' })}>
+        {/* World events live in Combat now (roadmap stage 38): the map's button goes there. */}
+        <button className="small wm-corner-button" aria-label="World Events" title="World Events, in Combat" onClick={() => onGo?.('combat', 'events')}>
           <span aria-hidden="true">⚡</span>
           <span className="wm-corner-label" aria-hidden="true">World Events</span>
         </button>
@@ -183,11 +183,6 @@ export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'c
         )}
       </WorldMap>
 
-      {sheet?.kind === 'events' && (
-        <Modal title="World Events" onClose={() => setSheet(null)} wide>
-          <WorldEventsPanel />
-        </Modal>
-      )}
       {sheet?.kind === 'exchange' && (
         <Modal title="Tally Exchange" onClose={() => setSheet(null)}>
           <TallyExchange />

@@ -976,7 +976,7 @@ export function WorldGuide() {
           calendar: {FESTIVALS.map((f) => f.name).join(', ')}. Each runs about a week. While it lasts, a secret realm of its own
           opens once a day to every realm, every restaurant serves its dish, and there is a rite to keep each day (lantern
           riddles at the Lantern Festival, a boat race rowed to the drum at the Dragon Boat). Beat its realm&rsquo;s guardian
-          once and its keepsake, a piece for your abode, is yours. World Events, Festivals, shows the one on and the ones to come.
+          once and its keepsake, a piece for your abode, is yours. Combat, World Events, Festivals, shows the one on and the ones to come.
         </p>
         <p>
           <strong>Curses from above.</strong> From {realmTitle(CURSE_REALM)}, somebody above the clouds can take an interest in you:

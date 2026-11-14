@@ -479,7 +479,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         {page.id === 'martial' && <MartialStagePage />}
         {page.id === 'daoists' && <DaoistsPage />}
         {page.id === 'companions' && <CompanionsPage />}
-        {page.id === 'world' && <WorldPage key={page.region ?? ''} region={page.region} onGo={(to) => setPage({ id: to })} />}
+        {page.id === 'world' && <WorldPage key={page.region ?? ''} region={page.region} onGo={(to, at) => setPage(to === 'combat' ? { id: 'combat', region: at } : { id: to })} />}
         {page.id === 'abode' && <AbodePage />}
         {page.id === 'treasures' && <TreasuresPage />}
         {page.id === 'seclusion' && <SeclusionPage />}

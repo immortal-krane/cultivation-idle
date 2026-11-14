@@ -24,6 +24,11 @@ export interface WorldBossDef {
   stones: number;
   silver: WeightedItem[];
   gold: WeightedItem[];
+  /**
+   * The habit it fights with (data/bossHabits.ts), played out in a quick assault
+   * (systems/quickFight.ts). The bosses past Dao Ancestor have one each (roadmap stage 38).
+   */
+  habit?: 'venomTide' | 'stoneShell' | 'lastStand';
 }
 
 const w = (itemId: string, min: number, max: number, weight: number): WeightedItem => ({ itemId, min, max, weight });
@@ -39,7 +44,7 @@ export const WORLD_BOSSES: WorldBossDef[] = [
   },
   {
     id: 'flameSerpent', name: 'Nine-Headed Flame Serpent', icon: '🐍', realm: 2,
-    hp: 300000, attack: 140, accuracy: 700, evasion: 250, defense: 150, attackIntervalSec: 3, element: 'fire', damageType: 'qi',
+    hp: 45000, attack: 140, accuracy: 700, evasion: 250, defense: 150, attackIntervalSec: 3, element: 'fire', damageType: 'qi',
     description: 'Cut off one head and two burn in its place.',
     stones: 3000,
     silver: [w('beast_core_2', 2, 3, 3), w('core_condensing_pill', 1, 1, 1), w('earth_fire_seed', 1, 1, 1)],
@@ -47,7 +52,7 @@ export const WORLD_BOSSES: WorldBossDef[] = [
   },
   {
     id: 'frostPhoenix', name: 'Frost Phoenix Wraith', icon: '🦚', realm: 3,
-    hp: 2500000, attack: 520, accuracy: 2000, evasion: 800, defense: 400, attackIntervalSec: 3, element: 'water', damageType: 'soul',
+    hp: 130000, attack: 520, accuracy: 2000, evasion: 800, defense: 400, attackIntervalSec: 3, element: 'water', damageType: 'soul',
     description: 'A phoenix that died in the cold and would not stay dead.',
     stones: 25000,
     silver: [w('beast_core_3', 2, 3, 3), w('heart_calming_pill', 1, 2, 2), w('cold_soul_flame', 1, 1, 1)],
@@ -55,7 +60,7 @@ export const WORLD_BOSSES: WorldBossDef[] = [
   },
   {
     id: 'devouringKun', name: 'Heaven-Devouring Kun', icon: '🐋', realm: 4,
-    hp: 20000000, attack: 1800, accuracy: 6000, evasion: 2500, defense: 1200, attackIntervalSec: 3.4, element: 'water', damageType: 'physical',
+    hp: 900000, attack: 1800, accuracy: 6000, evasion: 2500, defense: 1200, attackIntervalSec: 3.4, element: 'water', damageType: 'physical',
     description: 'A fish so vast its back is mistaken for a continent.',
     stones: 200000,
     silver: [w('beast_core_4', 2, 3, 3), w('soul_condensation_pill', 1, 1, 2)],
@@ -64,11 +69,66 @@ export const WORLD_BOSSES: WorldBossDef[] = [
 ];
 
 /**
+ * The world bosses past Dao Ancestor (roadmap stage 38), where the Lingering Will of Pangu used to be
+ * the last for twenty-four realms. One every three realms, each with a habit that changes how it is
+ * fought: the venom tide (a deep well of vitality, and a quick kill), the stone shell (soul blows
+ * turn it least), or the last stand (a sturdy guard for its final third). Their spoils are their
+ * band's high-grade pill and the rare material its own beasts drop.
+ */
+const beyondSpoils = (realm: number, rare: string) => ({
+  silver: [w('beast_core_8', 3, 5, 3), w(rare, 2, 4, 2)],
+  gold: [w(`hg_${realm}_pill`, 1, 1, 2), w(rare, 4, 6, 2), w('beast_core_8', 5, 8, 1)],
+});
+
+const BEYOND: { id: string; name: string; icon: string; realm: number; element: BaseElement | null; damageType: DamageType; description: string; silver: WeightedItem[]; gold: WeightedItem[]; habit: WorldBossDef['habit'] }[] = [
+  {
+    id: 'qiongqi', name: 'Qiongqi, the Winged Tiger', icon: '🐅', realm: 19, element: 'metal', damageType: 'physical', habit: 'lastStand',
+    description: 'It rewards the liar and eats the honest man, and it has grown very large on this world.',
+    ...beyondSpoils(19, 'dao_seal'),
+  },
+  {
+    id: 'taowu', name: 'Taowu, the Unteachable', icon: '🐗', realm: 22, element: 'earth', damageType: 'physical', habit: 'stoneShell',
+    description: 'Every sage who tried to teach it anything is somewhere in its hide, still talking.',
+    ...beyondSpoils(22, 'severed_thread'),
+  },
+  {
+    id: 'xiangliu', name: 'Xiangliu, the Nine-Headed Flood', icon: '🐲', realm: 25, element: 'water', damageType: 'qi', habit: 'venomTide',
+    description: 'Where it passes the rivers turn bitter, and where it rests the land becomes a marsh that never drains.',
+    ...beyondSpoils(25, 'primordial_qi'),
+  },
+  {
+    id: 'chiyou', name: 'Chiyou, Lord of War', icon: '⚔️', realm: 28, element: 'metal', damageType: 'physical', habit: 'lastStand',
+    description: 'He forged the first weapons and lost the first war, and he has had a very long time to think about it.',
+    ...beyondSpoils(28, 'law_shard'),
+  },
+  {
+    id: 'bashe', name: 'Bashe, the Elephant-Swallower', icon: '🐍', realm: 31, element: 'wood', damageType: 'qi', habit: 'venomTide',
+    description: 'It takes three years to digest an elephant. It has been digesting a mountain range for longer.',
+    ...beyondSpoils(31, 'genesis_spark'),
+  },
+  {
+    id: 'jiuying', name: 'Jiuying, the Nine-Lived', icon: '🔥', realm: 34, element: 'fire', damageType: 'qi', habit: 'stoneShell',
+    description: 'Fire and water at once, and nine lives, of which it has spent none.',
+    ...beyondSpoils(34, 'boundless_mote'),
+  },
+  {
+    id: 'abyssLeviathan', name: 'The Leviathan of the Abyssal Origin', icon: '🌑', realm: 37, element: 'water', damageType: 'soul', habit: 'lastStand',
+    description: 'It came up from where everything came up from, and it has not forgiven the rest of us for leaving.',
+    ...beyondSpoils(37, 'abyss_pearl'),
+  },
+  {
+    id: 'unwriting', name: 'The Unwriting', icon: '🖋️', realm: 40, element: null, damageType: 'soul', habit: 'stoneShell',
+    description: 'Where it has been, there is nothing, and nobody remembers there was ever anything else.',
+    ...beyondSpoils(40, 'unwritten_ink'),
+  },
+];
+
+/**
  * The world bosses past Nascent Soul (the Combat and Techniques pass), where the four above used to
  * end and a Dao Ancestor was sent the Heaven-Devouring Kun. Their numbers follow the Kun's own
  * share of its realm, and their stones a dozen times what the realm's own bosses carry.
  */
-const LATE: { id: string; name: string; icon: string; realm: number; element: BaseElement | null; damageType: DamageType; description: string; silver: WeightedItem[]; gold: WeightedItem[] }[] = [
+const LATE: { id: string; name: string; icon: string; realm: number; element: BaseElement | null; damageType: DamageType; description: string; silver: WeightedItem[]; gold: WeightedItem[]; habit?: WorldBossDef['habit'] }[] = [
   {
     id: 'taotie', name: 'Taotie, the Gluttonous Fiend', icon: '👹', realm: 6, element: 'earth', damageType: 'physical',
     description: 'A mouth with a beast attached. It has eaten three sects this year and is still hungry.',
@@ -109,7 +169,25 @@ const LATE: { id: string; name: string; icon: string; realm: number; element: Ba
     description: 'What is left of the one who pushed heaven and earth apart, still pushing, and not sure any more which way is which.',
     silver: [w('beast_core_8', 2, 3, 3), w('dao_fragment', 3, 4, 2)], gold: [w('hg_17_pill', 1, 1, 2), w('dao_fragment', 4, 6, 2), w('beast_core_8', 3, 5, 1)],
   },
+  ...BEYOND,
 ];
+
+/**
+ * A world boss's vitality, as a multiple of its realm's own (roadmap stage 38, the owner's choice of
+ * 2026-11-14). It was 2222 for every boss past Nascent Soul, and a cultivator of the boss's own realm
+ * dealt 0.1% of it an assault at Spirit Severing, falling to 0.001% by the Path Beyond: three assaults
+ * a day never reached Bronze (1%), and nobody earned a share past the first bosses (review F02).
+ *
+ * Measured with the balance sim's geared cultivator at each boss's realm (balance/sim.ts, gearUp):
+ * the share an assault deals falls by about 14% a realm, as the bosses' guard outgrows a
+ * cultivator's attack. This curve follows it, so that cultivator deals about 2% an assault at every
+ * realm: Silver over a boss's life, and Gold for a stronger build than the sim's (a real one is).
+ * The four first bosses are set by hand to the same mark (the Dragon-Turtle was already near it).
+ */
+export const WORLD_BOSS_SHARE_AIM = 0.02;
+export function worldBossVitality(realm: number): number {
+  return 114 * Math.pow(0.86, realm - 6);
+}
 
 /** What the realm's own bosses carry, on average: the world boss pays a dozen times it. */
 function realmBossStones(realm: number): number {
@@ -128,7 +206,7 @@ for (const b of LATE) {
   const r = REALMS[b.realm].stats;
   WORLD_BOSSES.push({
     ...b,
-    hp: round3(r.hp * 2222),
+    hp: round3(r.hp * worldBossVitality(b.realm)),
     attack: round3(r.attack * 3.75),
     accuracy: round3(r.accuracy * 2.07),
     evasion: round3(r.evasion * 1.19),

@@ -58,6 +58,8 @@ interface Waiting {
   key: string;
   text: string;
   page: PageKey | 'ownSect';
+  /** Where on the page, when it is a section of one (a Go target, ui/go.ts). */
+  at?: string;
 }
 
 /** Everything waiting for you, said in words, each on a page you already have. */
@@ -65,8 +67,8 @@ function waitingList(game: ReturnType<typeof useGame>): Waiting[] {
   const s = game.state;
   const { wants, claimable, openRealms } = attention(game, Date.now());
   const out: Waiting[] = [];
-  const add = (on: boolean, key: string, text: string, page: Waiting['page']) => {
-    if (on && isUnlocked(s, page)) out.push({ key, text, page });
+  const add = (on: boolean, key: string, text: string, page: Waiting['page'], at?: string) => {
+    if (on && isUnlocked(s, page)) out.push({ key, text, page, at });
   };
   add(claimable > 0, 'daily', `${claimable} of today’s tasks ${claimable === 1 ? 'is' : 'are'} done: claim ${claimable === 1 ? 'it' : 'them'}`, 'character');
   add(wants.sect, 'sect', 'A sect mission is done: claim its reward', 'sect');
@@ -77,9 +79,9 @@ function waitingList(game: ReturnType<typeof useGame>): Waiting[] {
   add(wants.treasures, 'treasures', 'A treasure waits to be subdued', 'treasures');
   add(wants.abode, 'abode', 'An egg waits, and an incubator stands empty', 'abode');
   add(wants.ownSect, 'ownSect', 'Your own sect has something waiting', 'ownSect');
-  add(s.invasion.active !== null && s.action?.type !== 'invasion', 'invasion', 'A town is besieged, and nobody holds its gate', 'world');
-  add(openRealms > 0, 'realms', `${openRealms} secret ${openRealms === 1 ? 'realm is' : 'realms are'} open to you now`, 'world');
-  add(s.worldBoss.slainAt !== null && !s.worldBoss.claimed, 'worldBoss', 'The world boss has fallen: claim your share', 'world');
+  add(s.invasion.active !== null && s.action?.type !== 'invasion', 'invasion', 'A town is besieged, and nobody holds its gate', 'combat', 'events-invasions');
+  add(openRealms > 0, 'realms', `${openRealms} secret ${openRealms === 1 ? 'realm is' : 'realms are'} open to you now`, 'combat', 'events-realms');
+  add(s.worldBoss.slainAt !== null && !s.worldBoss.claimed, 'worldBoss', 'The world boss has fallen: claim your share', 'combat', 'events-boss');
   return out;
 }
 
@@ -181,7 +183,7 @@ export function OverviewPage() {
                 {waiting.map((w) => (
                   <li key={w.key} className="spread wrap">
                     <span className="text-sm">{w.text}</span>
-                    {link(w.page, 'Open')}
+                    {link(w.at ? `${w.page}:${w.at}` : w.page, 'Open')}
                   </li>
                 ))}
               </ul>

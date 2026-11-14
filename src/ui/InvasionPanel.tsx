@@ -9,6 +9,7 @@ import { playerDuelStats } from '../engine/systems/rivals';
 import { duration, fmt } from './format';
 import { PowerTag } from './Power';
 import { useGame } from './useGame';
+import './pages/overview.css';
 
 /**
  * A town besieged (systems/invasion.ts), on the Combat page above the hunting grounds: who is at the
@@ -46,6 +47,36 @@ export function InvasionPanel() {
           <PowerTag power={powerAgainst(me, monsterDuelStats(leader), true).theirs} mine={myPower} />
         </div>
       )}
+      {/* The whole line before you go out (roadmap stage 38): the leader alone understated a gate
+          where every wave's damage stays with you for the next. */}
+      <details className="invasion-line">
+        <summary className="muted text-sm" style={{ cursor: 'pointer' }}>
+          The whole line: {a.force.length} waves
+        </summary>
+        <ol className="invasion-waves">
+          {a.force.map((id, i) => {
+            const m = MONSTERS[id];
+            if (!m) return null;
+            const now = fighting && s.action?.type === 'invasion' && s.action.index === i;
+            const done = fighting && s.action?.type === 'invasion' && s.action.index > i;
+            return (
+              <li key={i} className={`spread text-sm${done ? ' faint' : ''}`}>
+                <span>
+                  {i + 1}. {m.name}
+                  {i === a.force.length - 1 && ' (the leader)'}
+                  {now && <span className="jade"> · fighting now</span>}
+                  {done && ' · beaten'}
+                </span>
+                <PowerTag power={powerAgainst(me, monsterDuelStats(m), true).theirs} mine={myPower} />
+              </li>
+            );
+          })}
+        </ol>
+        <span className="faint text-xs">
+          No rest between waves: the vitality one takes stays gone for the next, so your healing pills and auto-heal carry you through. Fall, and you
+          come back to recover; the town still holds, and you may go out again, from the first wave, while there is time.
+        </span>
+      </details>
       <div className="row wrap">
         {fighting ? (
           <span className="jade text-sm">

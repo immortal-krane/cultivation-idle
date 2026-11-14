@@ -238,7 +238,7 @@ test.describe('accessibility', () => {
     // A save pasted back in is read and shown before anything is replaced (roadmap stage 37).
     const text = await page.getByLabel('Your save as text').inputValue();
     await page.getByLabel('Paste a save').fill(text);
-    await expect(page.getByText('Coming in')).toBeVisible();
+    await expect(page.getByText('Coming in', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Replace with this save' })).toBeVisible();
     await audit(page, 'account and saves with a save shown and one read in');
   });

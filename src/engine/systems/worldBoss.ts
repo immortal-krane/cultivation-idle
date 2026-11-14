@@ -43,6 +43,15 @@ export function tickWorldBoss(g: GameContext, now: number): void {
   const wb = s.worldBoss;
   if (s.player.realm < 1) return;
   if (!wb.bossId) return spawn(g, now);
+  // A boss that stood before its vitality was recalibrated (roadmap stage 38): scaled to the new
+  // number, its wounds and your share of them kept as they were.
+  const def = WORLD_BOSS_BY_ID[wb.bossId];
+  if (def && wb.maxHp > 0 && wb.maxHp !== def.hp) {
+    const k = def.hp / wb.maxHp;
+    wb.hp *= k;
+    wb.playerDamage *= k;
+    wb.maxHp = def.hp;
+  }
   if (wb.slainAt !== null) {
     if (now - wb.slainAt < WORLD_BOSS_RESPAWN_HOURS * 3_600_000) return;
     // The next one comes on time whether or not the last was claimed: a share left unclaimed is
@@ -95,7 +104,7 @@ export function assaultWorldBoss(g: GameContext, now: number): WorldBossAssault 
 
   // Your Dao companion fights beside you, adding to your strikes.
   const me = playerDuelStats(g);
-  const r = simulateFight(s.rng, { ...me, attack: me.attack + partnerAssaultAttack(s) }, s.player.hp, monsterDuelStats(def), wb.hp, WORLD_BOSS_ASSAULT_SEC);
+  const r = simulateFight(s.rng, { ...me, attack: me.attack + partnerAssaultAttack(s) }, s.player.hp, monsterDuelStats(def), wb.hp, WORLD_BOSS_ASSAULT_SEC, def.habit ?? null);
   const key = localDateKey(now);
   wb.attempts = wb.attemptsDate === key ? wb.attempts + 1 : 1;
   wb.attemptsDate = key;

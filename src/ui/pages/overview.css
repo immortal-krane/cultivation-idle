@@ -9,3 +9,23 @@
 .overview-name {
   overflow-wrap: anywhere;
 }
+
+/* "Something is waiting" on a tab (the Combat page's World Events), as the sidebar marks a page. */
+.tabs [role='tab'] .nav-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: var(--space-2);
+  border-radius: 50%;
+  background: var(--jade);
+  vertical-align: middle;
+}
+
+/* An invasion's line, wave by wave (InvasionPanel.tsx). */
+.invasion-waves {
+  margin: var(--space-2) 0;
+  padding-left: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-1);
+}

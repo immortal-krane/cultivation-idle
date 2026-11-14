@@ -6,7 +6,7 @@ import { ITEMS } from '../data/items';
 import { MANUAL_LIST } from '../data/manuals';
 import { REALMS } from '../data/realms';
 import { potentialOf, stageRealm, SUPREME_ARTS, SUPREME_BY_ID } from '../data/supremeArts';
-import { WORLD_BOSSES } from '../data/worldBosses';
+import { WORLD_BOSSES, worldBossVitality } from '../data/worldBosses';
 import { Game } from './game';
 import { serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
@@ -37,13 +37,15 @@ function game(realm = 3): Game {
 }
 
 describe('world bosses', () => {
-  it('reach Dao Ancestor, each realm meeting the strongest at or below it', () => {
-    expect(WORLD_BOSSES.length).toBe(12);
+  it('reach past Dao Ancestor, each realm meeting the strongest at or below it', () => {
+    // Twelve to Dao Ancestor, and eight past it (roadmap stage 38).
+    expect(WORLD_BOSSES.length).toBe(20);
     expect(bossForRealm(17).realm).toBe(17);
     expect(bossForRealm(10).realm).toBe(9);
     expect(bossForRealm(0).realm).toBe(1);
     for (const b of WORLD_BOSSES.filter((x) => x.realm > 4)) {
-      expect(b.hp / REALMS[b.realm].stats.hp).toBeCloseTo(2222, -2);
+      // Recalibrated so a share is within reach (roadmap stage 38, data/worldBosses.ts).
+      expect(b.hp / REALMS[b.realm].stats.hp / worldBossVitality(b.realm)).toBeCloseTo(1, 2);
       expect(b.stones).toBeGreaterThan(0);
       for (const w of [...b.silver, ...b.gold]) expect(ITEMS[w.itemId], `${b.id}: ${w.itemId}`).toBeTruthy();
     }

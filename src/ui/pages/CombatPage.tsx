@@ -17,7 +17,9 @@ import { DUNGEON_BY_ID, DUNGEON_SHOWN_AHEAD, DUNGEONS } from '../../data/dungeon
 import { AUTO_HEAL_DESPERATE, beastLore, elementMultiplier, hitChance, monsterCombatant, realmSuppression, resourceValue } from '../../engine/systems/combat';
 import { weaponMismatch, type WeaponMismatch } from '../../engine/systems/weaponStyle';
 import { levelProgress } from '../../engine/xp';
-import { Bar, ElementTag, PageHeader, SteadySelect } from '../components';
+import { Bar, ElementTag, PageHeader, PageTabs, SteadySelect } from '../components';
+import { eventsWaiting, WorldEventsPanel } from './WorldEventsPage';
+import { currentRealm } from '../../engine/systems/secretRealm';
 import { describeModifier, duration, fmt, fmtInt, pct, fmtBar } from '../format';
 import { useGame } from '../useGame';
 import { PathGlyph } from '../art/Art';
@@ -43,12 +45,32 @@ import { HABITS, habitOf, LAST_STAND_BELOW } from '../../data/bossHabits';
 import { DAO_TRIAL_REALM, DAO_TRIALS } from '../../data/daoTrials';
 import { daoTrialBlocker, daoTrialPassed, trialFoeName } from '../../engine/systems/daoTrials';
 
-/** `region`: a hunting ground (or 'dungeons') to open on, as a Go button names it (ui/go.ts). */
+/** The four parts of the Combat page (roadmap stage 38): where you hunt, the dungeons and trials, world events, and getting ready. */
+type CombatSection = 'hunting' | 'dungeons' | 'events' | 'preparation';
+
+/**
+ * The section and hunting ground to open on. `opening` is what a Go button names (ui/go.ts): a
+ * hunting ground, 'dungeons', 'talismans', or 'events' and an event ('events-boss').
+ */
+function openingSection(s: ReturnType<typeof useGame>['state'], opening: string | undefined): { section: CombatSection; region: string } {
+  const fighting = s.action?.type === 'combat' ? s.action.regionId : REGIONS[0].id;
+  if (opening && REGIONS.some((r) => r.id === opening)) return { section: 'hunting', region: opening };
+  if (opening === 'dungeons') return { section: 'dungeons', region: fighting };
+  if (opening === 'talismans' || opening === 'preparation') return { section: 'preparation', region: fighting };
+  if (opening?.startsWith('events')) return { section: 'events', region: fighting };
+  // Otherwise where you are already: inside a secret realm or at a town's gate is a world event.
+  if (s.secretRealms.run || s.action?.type === 'invasion') return { section: 'events', region: fighting };
+  if (s.action?.type === 'dungeon') return { section: 'dungeons', region: fighting };
+  return { section: 'hunting', region: fighting };
+}
+
+/** `region`: where to open, as a Go button names it (see openingSection). */
 export function CombatPage({ region: opening }: { region?: string } = {}) {
   const game = useGame();
   const s = game.state;
-  const named = opening && (opening === 'dungeons' || REGIONS.some((r) => r.id === opening)) ? opening : undefined;
-  const [regionId, setRegionId] = useState(named ?? (s.action?.type === 'combat' ? s.action.regionId : s.action?.type === 'dungeon' ? 'dungeons' : REGIONS[0].id));
+  const start = openingSection(s, opening);
+  const [section, setSection] = useState<CombatSection>(start.section);
+  const [regionId, setRegionId] = useState(start.region);
   const region = REGIONS.find((r) => r.id === regionId);
   // Twenty-two places, and most of them would annihilate you. The lowest rank anything in a region
   // holds is what says whether it is somewhere you could stand; a region more than one rank above
@@ -79,12 +101,45 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
           their arts are switched off before they walk into something. */}
       {mismatch && <WeaponWarning mismatch={mismatch} />}
 
+      {/* What is under way stays above the sections, whichever is open: the fight, a town at war,
+          a secret realm you are inside, and the last defeat. */}
       <InvasionPanel />
+      <InsideRealmNote onOpen={() => setSection('events')} hidden={section === 'events'} />
       <DefeatPanel />
-      <DaoTrials />
       {s.combat && (s.action?.type === 'combat' || s.action?.type === 'dungeon' || s.action?.type === 'invasion') && <BattlePanel />}
 
       {s.activityQueue.length > 0 && <ActivityQueue startOpen />}
+
+      <PageTabs
+        label="Combat"
+        tabs={[
+          ['hunting', '⚔️ Hunting'],
+          ['dungeons', '🏯 Dungeons'],
+          ['events', <>⚡ World Events{eventsWaiting(game) && <span className="nav-dot" aria-label="something is waiting" />}</>],
+          ['preparation', '🎒 Preparation'],
+        ]}
+        value={section}
+        onChange={setSection}
+      />
+
+      {section === 'dungeons' && (
+        <>
+          <DaoTrials />
+          <DungeonList />
+        </>
+      )}
+      {section === 'events' && <WorldEventsPanel opening={opening} />}
+      {section === 'preparation' && (
+        <>
+          <TalismanTab />
+          <AutoHealSettings />
+          <TalismanBelt />
+          <GearSets />
+        </>
+      )}
+
+      {section === 'hunting' && (
+        <>
       <FoeSearch regions={[...reachable, ...below]} perJob={perJob} setPerJob={setPerJob} keepHeal={keepHeal} setKeepHeal={setKeepHeal} />
 
       <div className="tabs">
@@ -93,12 +148,6 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
             {r.name}
           </button>
         ))}
-        <button className={regionId === 'dungeons' ? 'active' : ''} onClick={() => setRegionId('dungeons')}>
-          🏯 Dungeons
-        </button>
-        <button className={regionId === 'talismans' ? 'active' : ''} onClick={() => setRegionId('talismans')}>
-          📜 Talismans
-        </button>
       </div>
 
       {below.length > 0 && (
@@ -138,16 +187,31 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
             ))}
           </div>
         </>
-      ) : regionId === 'talismans' ? (
-        <TalismanTab />
-      ) : (
-        <DungeonList />
+      ) : null}
+        </>
       )}
-
-      <AutoHealSettings />
-      <TalismanBelt />
-      <GearSets />
     </div>
+  );
+}
+
+/**
+ * Inside a secret realm, said above the sections whichever is open (roadmap stage 38): a run is a
+ * fight of its own, and no other starts until you leave it.
+ */
+function InsideRealmNote({ onOpen, hidden }: { onOpen: () => void; hidden: boolean }) {
+  const s = useGame().state;
+  const def = currentRealm(s);
+  const run = s.secretRealms.run;
+  if (hidden || !def || !run) return null;
+  return (
+    <section className="panel mb-4 spread wrap">
+      <span>
+        {def.icon} You are inside the {def.name}, floor {run.floor} of {def.floors}. No other fight starts until you leave it.
+      </span>
+      <button className="small primary" onClick={onOpen}>
+        Go to it
+      </button>
+    </section>
   );
 }
 

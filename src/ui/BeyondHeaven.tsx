@@ -306,7 +306,7 @@ function OwnRealm() {
       <span className="text-sm">
         A {realmTitle(REALM_MAKER_REALM)} shapes realms like clay. Shape a secret realm of your own: {OWN_REALM_BEASTS.min} to {OWN_REALM_BEASTS.max} kinds of
         beast you have slain from the last few realms, a guardian you have slain, and how deep it goes. It yields what its beasts carry: their parts,
-        and the rare drop of their realms. It opens among the secret realms on World Events, once a day. Each shaping takes {OWN_REALM_COST}{' '}
+        and the rare drop of their realms. It opens among the secret realms in Combat, World Events, once a day. Each shaping takes {OWN_REALM_COST}{' '}
         {ITEMS[PRIMORDIAL].name}s.
       </span>
       {made && (

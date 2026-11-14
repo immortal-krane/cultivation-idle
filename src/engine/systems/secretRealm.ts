@@ -626,7 +626,7 @@ export function announceRealms(g: GameContext, since: number, now: number): void
     if (s.player.realm < def.minRealm || s.player.realm > def.maxRealm) continue;
     const sched = realmSchedule(def, now);
     const opensAt = sched.opensAt;
-    if (sched.open && since < opensAt) g.log(`🌀 The ${def.name} has opened. It stays open ${def.openMinutes} minutes: World Events.`, 'realm');
+    if (sched.open && since < opensAt) g.log(`🌀 The ${def.name} has opened. It stays open ${def.openMinutes} minutes: Combat, World Events.`, 'realm');
     else if (!sched.open && since < opensAt - REALM_WARNING_MS && now >= opensAt - REALM_WARNING_MS) {
       g.log(`🌀 The ${def.name} opens in half an hour.`, 'info');
     }

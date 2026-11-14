@@ -111,20 +111,20 @@ function buildSources(): Record<string, ItemSource[]> {
     for (const e of [...sect.treasury, ...sectGearShelf(sect.id)]) add(e.itemId, { text: `In the ${sect.name}’s treasury, for contribution`, hint: 'In a sect’s treasury', page: 'sect' });
   }
 
-  // The world's events: secret realms opening, world bosses, chance encounters, the auction house.
+  // The world's events, in Combat (roadmap stage 38): secret realms, festivals and world bosses.
   for (const r of SECRET_REALMS) {
-    for (const x of [...r.herbs, ...r.treasures, ...r.guardianLoot, ...r.inheritance]) add(x.itemId, { text: `Found in the ${r.name}`, hint: 'Found in a secret realm', page: 'world' });
+    for (const x of [...r.herbs, ...r.treasures, ...r.guardianLoot, ...r.inheritance]) add(x.itemId, { text: `Found in the ${r.name}`, hint: 'Found in a secret realm', page: 'combat', to: 'combat:events-realms' });
   }
   // The festivals (data/festivals.ts): their realms' finds, their dishes and their keepsakes.
   for (const f of FESTIVALS) {
-    add(f.food.itemId, { text: `Served at every restaurant during the ${f.name}, and found in its realm`, hint: 'At a festival', page: 'world' });
-    add(f.keepsake.itemId, { text: `The keepsake of the ${f.name}: beat the guardian of the ${f.realm.name}`, hint: 'At a festival', page: 'world' });
+    add(f.food.itemId, { text: `Served at every restaurant during the ${f.name}, and found in its realm`, hint: 'At a festival', page: 'combat', to: 'combat:events-festivals' });
+    add(f.keepsake.itemId, { text: `The keepsake of the ${f.name}: beat the guardian of the ${f.realm.name}`, hint: 'At a festival', page: 'combat', to: 'combat:events-festivals' });
   }
   // Buried caches in the walk (data/caches.ts), and what their tallies buy.
   add(TALLY, { text: 'Dug up from the caches buried in every land each day: walk a land to find them', hint: 'Buried out in the wilds', page: 'world' });
   for (const e of EXCHANGE_POOL) add(e.itemId, { text: `The Tally Exchange, for ${e.price} Jade Tallies, in the weeks it is on the shelf`, hint: 'From the Tally Exchange', page: 'world' });
   for (const b of WORLD_BOSSES) {
-    for (const x of [...b.silver, ...b.gold]) add(x.itemId, { text: `A share of the spoils from ${b.name}`, hint: 'From a world boss', page: 'world' });
+    for (const x of [...b.silver, ...b.gold]) add(x.itemId, { text: `A share of the spoils from ${b.name}`, hint: 'From a world boss', page: 'combat', to: 'combat:events-boss' });
   }
   for (const o of OPPORTUNITIES) {
     // An encounter's rewards sit at any depth in its choices, so every itemId in it counts.
