@@ -19,7 +19,7 @@ import { Game } from './game';
 import { upgradeRaw } from './save';
 import { createInitialState } from './state';
 import { abilityAwake, abilitySlotBlocker, abilitySlotCount, abilityTier, abilityValue, atUnity, daoAbilitySources, isFullMoon, knottedThread, sideJobs, stepAheadBlocker, tickDaoUtility, waitSpeed } from './systems/daoAbilities';
-import { growthRate, growthTarget, tickFarming } from './systems/farming';
+import { growthRate, growthTarget, harvest, MONSOON_SHARE } from './systems/farming';
 import { addItem, itemCount } from './systems/inventory';
 import { attemptRefine, daoRefineCost } from './systems/refinement';
 import { localDateKey } from './systems/time';
@@ -392,13 +392,13 @@ describe('Unity, and the fused Daos', () => {
     expect(dealt(g)).toBeGreaterThan(plain);
   });
 
-  it('Monsoon harvests a ripe crop by itself', () => {
+  it('Monsoon: bringing one crop in waters the rest a tenth nearer ready', () => {
     const g = unity('rain');
     const crop = Object.values(CROP_BY_ID)[0];
     g.state.farming.plots[0] = { crop: crop.id, growthSec: growthTarget(crop), fertilized: false };
-    const before = g.state.stats.harvests ?? 0;
-    tickFarming(g, 1);
-    expect(g.state.stats.harvests ?? 0).toBe(before + 1);
+    g.state.farming.plots[1] = { crop: crop.id, growthSec: 0, fertilized: false };
+    expect(harvest(g, 0)).toBe(true);
+    expect(g.state.farming.plots[1].growthSec).toBeCloseTo(growthTarget(crop) * MONSOON_SHARE);
   });
 
   it('Walking on Wind makes a short road no time at all', () => {

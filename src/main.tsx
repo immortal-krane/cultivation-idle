@@ -12,6 +12,7 @@ import { registerUpdates } from './ui/pwa/updates';
 import { applyUiArt } from './ui/art/gameArt';
 import { refuseContextMenu } from './ui/noContextMenu';
 import { CrashScreen } from './ui/CrashScreen';
+import { applyEmojiFallback } from './ui/emojiFallback';
 import { reloadForNewVersion } from './ui/staleChunk';
 
 registerUpdates();
@@ -21,6 +22,8 @@ window.addEventListener('vite:preloadError', (e) => {
 });
 // The interface kit, handed to the stylesheet (src/ui/art/gameArt.ts), before the first paint.
 applyUiArt();
+// Emoji this device cannot draw (older Windows and phones) swapped for older ones that say the same.
+applyEmojiFallback();
 refuseContextMenu();
 // Browsers only allow audio after a user gesture; the engine creates its context on the first tap or key press.
 audio.installUnlock();

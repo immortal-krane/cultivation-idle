@@ -54,3 +54,32 @@ describe('the Five Elements Primordial Sutra (flawzz, WNGMN05)', () => {
     expect(MANUALS.fiveElementsPrimordialSutra.cultivationMult * c.mult).toBeGreaterThanOrEqual(single);
   });
 });
+
+describe('emoji an older device cannot draw (an Earth Marrow Root with no picture)', () => {
+  it('every emoji newer than Emoji 12 in the game has an older stand-in', async () => {
+    const { OLDER_EMOJI } = await import('../ui/emojiFallback');
+    const { readdirSync, readFileSync, statSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    // Emoji 13 and later: the 1FA96-1FAFF block and the parts of 1FA70-1FA8F after Emoji 12, plus a few elsewhere.
+    const isNew = (c: number) =>
+      (c >= 0x1fa96 && c <= 0x1faff) || (c >= 0x1fa74 && c <= 0x1fa77) || (c >= 0x1fa7b && c <= 0x1fa7f) || (c >= 0x1fa83 && c <= 0x1fa8f) || [0x1f977, 0x1f978, 0x1f9a3, 0x1f9a4, 0x1f972, 0x1f90c, 0x26a7].includes(c);
+    const missing = new Set<string>();
+    const walk = (dir: string) => {
+      for (const f of readdirSync(dir)) {
+        const p = join(dir, f);
+        if (statSync(p).isDirectory()) walk(p);
+        else if (/\.tsx?$/.test(f) && !f.includes('.test.') && !p.includes('emojiFallback')) {
+          for (const ch of readFileSync(p, 'utf8')) if (isNew(ch.codePointAt(0)!) && !(ch in OLDER_EMOJI)) missing.add(ch);
+        }
+      }
+    };
+    walk('src/data');
+    expect([...missing]).toEqual([]);
+  });
+
+  it('swaps only what the device cannot draw', async () => {
+    const { withDrawable } = await import('../ui/emojiFallback');
+    expect(withDrawable('🪵', new Map([['🪵', '🌲']]))).toBe('🌲');
+    expect(withDrawable('🪵', new Map())).toBe('🪵');
+  });
+});

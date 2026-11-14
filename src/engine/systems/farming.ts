@@ -69,6 +69,9 @@ export function clearPlot(g: GameContext, index: number): void {
   if (plot) g.state.farming.plots[index] = { crop: null, growthSec: 0, fertilized: false };
 }
 
+/** How far nearer ready each other crop comes when one is brought in, at the Dao of Rain's Unity. */
+export const MONSOON_SHARE = 0.1;
+
 export function harvest(g: GameContext, index: number): boolean {
   const s = g.state;
   const plot = s.farming.plots[index];
@@ -92,6 +95,14 @@ export function harvest(g: GameContext, index: number): boolean {
   addStat(s, 'skillActions');
   addStat(s, 'harvests');
   gainInsight(g, 'wood', crop.growthMin * 0.5);
+  // Monsoon (Dao of Rain at Unity): what comes in waters the rest, each a tenth nearer ready. It used to
+  // harvest crops by themselves, which the farm's own auto-harvest already did (Aaru).
+  if (atUnity(s, 'rain')) {
+    s.farming.plots.forEach((other, i) => {
+      const c = other.crop ? CROP_BY_ID[other.crop] : undefined;
+      if (i !== index && c) other.growthSec = Math.min(growthTarget(c), other.growthSec + growthTarget(c) * MONSOON_SHARE);
+    });
+  }
 
   s.farming.plots[index] = { crop: null, growthSec: 0, fertilized: false };
   // Regrowth: it comes back by itself, with no seed.
@@ -116,8 +127,6 @@ export function tickFarming(g: GameContext, dt: number): void {
     const crop = plot.crop ? CROP_BY_ID[plot.crop] : undefined;
     if (!crop) continue;
     plot.growthSec = Math.min(growthTarget(crop), plot.growthSec + dt * rate);
-    // Monsoon: it comes in by itself.
-    if (atUnity(s, 'rain') && isPlotReady(s, i)) harvest(g, i);
     if (s.farming.auto && plot.growthSec >= growthTarget(crop)) harvest(g, i);
   }
 }

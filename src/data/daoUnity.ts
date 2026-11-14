@@ -26,7 +26,7 @@ export const DAO_UNITY: Record<DaoId, UnityEffect> = {
   wind: { name: 'Walking on Wind', says: 'A road of a day or less is no time at all.' },
   snow: { name: 'No Trace', says: 'You always feel an ambush on the road before it springs.' },
   cloud: { name: 'The Cloud Sea', says: 'A 10% chance that what a kill drops comes twice.' },
-  rain: { name: 'Monsoon', says: 'Your crops harvest themselves when they are ready.' },
+  rain: { name: 'Monsoon', says: 'Every crop you bring in waters the rest: each grows a tenth nearer ready.' },
   stone: { name: 'Unmoved', says: 'Breaking a seclusion term early no longer costs Dao Heart.' },
   sand: { name: 'The Whole Desert', says: 'The ground gives up what only grows where you stand twice as often.' },
   magma: { name: 'The Earth\'s Heart', says: 'Your first rune of each day costs no spirit stones.' },
