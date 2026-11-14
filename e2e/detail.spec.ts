@@ -34,7 +34,7 @@ async function enter(page: Page) {
     [KEY, save(), SETTINGS] as const,
   );
   await page.goto('/');
-  const local = page.getByRole('button', { name: 'Play on this device' });
+  const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
   if (await local.isVisible().catch(() => false)) await local.click();
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
   const away = page.getByRole('dialog');
@@ -225,7 +225,7 @@ test.describe('how much of itself the interface shows', () => {
     // which would quietly undo the choice this test is about.
     await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [KEY, save()] as const);
     await page.goto('/');
-    const local = page.getByRole('button', { name: 'Play on this device' });
+    const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
     if (await local.isVisible().catch(() => false)) await local.click();
 
     // The save says the opening is done, so the picker is reached through Settings rather than the
@@ -240,6 +240,8 @@ test.describe('how much of itself the interface shows', () => {
     expect(await page.evaluate(() => document.documentElement.dataset.detail)).toBe('simple');
 
     await page.reload();
+    // The main menu comes first on every load (roadmap stage 37).
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
     await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
     expect(await page.evaluate(() => document.documentElement.dataset.detail), 'the choice did not survive a reload').toBe('simple');
   });
@@ -256,7 +258,7 @@ test.describe('how much of itself the interface shows', () => {
       [KEY, save(), SETTINGS] as const,
     );
     await page.goto('/');
-    const local = page.getByRole('button', { name: 'Play on this device' });
+    const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
     if (await local.isVisible().catch(() => false)) await local.click();
     await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
     expect(await page.evaluate(() => document.documentElement.dataset.detail)).toBe('standard');

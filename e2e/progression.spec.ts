@@ -27,7 +27,7 @@ function oldSave(): string {
 async function enter(page: Page, save?: string) {
   if (save) await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [KEY, save] as const);
   await page.goto('/');
-  const local = page.getByRole('button', { name: 'Play on this device' });
+  const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
   if (await local.isVisible().catch(() => false)) await local.click();
 }
 
@@ -193,6 +193,8 @@ test.describe('the game opens as you do', () => {
     await expect(page.locator('.spotlight')).toHaveCount(0);
 
     await page.reload();
+    // The main menu comes first on every load (roadmap stage 37).
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
     await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
     await expect(page.locator('.spotlight')).toHaveCount(0);
   });

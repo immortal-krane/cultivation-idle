@@ -59,6 +59,7 @@ export type PageKey =
   | 'legacy'
   | 'gu'
   | 'ownSect'
+  | 'overview'
   | `skill:${SkillId}`;
 
 export interface Unlock {
@@ -213,6 +214,14 @@ export const UNLOCKS: Unlock[] = [
     requirement: `Reach ${realmTitle(1)}`,
     blurb: 'The map, the towns on it, and everything the calendar is doing to your luck today.',
     first: 'Travel to the nearest town and look at what its market sells.',
+  },
+  {
+    key: 'overview',
+    name: 'Overview',
+    when: realmStage(1, 2),
+    requirement: stageText(1, 2),
+    blurb: 'One page that says where you stand: what you are doing, what comes next, the queue, and anything waiting for you.',
+    first: 'Look at what is waiting for you. Each line leads to the page where it is done.',
   },
   {
     key: 'dao',

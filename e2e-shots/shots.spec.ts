@@ -87,7 +87,7 @@ async function enterGame(page: Page, save = SAVE) {
   await page.goto('/');
 
   // Without cloud accounts the game offers the local save first.
-  const local = page.getByRole('button', { name: 'Play on this device' });
+  const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
   if (await local.isVisible().catch(() => false)) await local.click();
 
   // With a save in slot 0 the roster may appear; take the cultivator that is there.

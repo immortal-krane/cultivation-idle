@@ -15,7 +15,7 @@ async function meridiansAt(page: Page, realm: number, grades: Record<string, str
   Object.assign(save.player, grades);
   await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(save)] as const);
   await page.goto('/');
-  const local = page.getByRole('button', { name: 'Play on this device' });
+  const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
   if (await local.isVisible().catch(() => false)) await local.click();
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
   // Reveals, and the story: a save set to a realm gets that realm's chapters, each queued a tick

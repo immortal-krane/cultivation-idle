@@ -14,7 +14,7 @@ test.describe('a storm faced in person', () => {
     const save = readFileSync('e2e/.shot-save.json', 'utf8');
     await page.addInitScript(([k, v]) => localStorage.setItem(k, v), ['ascendant-dao:local:0', save] as const);
     await page.goto('/');
-    const local = page.getByRole('button', { name: 'Play on this device' });
+    const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
     if (await local.isVisible().catch(() => false)) await local.click();
     await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
     const away = page.getByRole('dialog');

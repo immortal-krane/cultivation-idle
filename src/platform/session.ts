@@ -33,44 +33,6 @@ const SIGN_OUT_FLUSH_TIMEOUT_MS = 5_000;
 const LOCAL_ACCOUNT_ID = 'local';
 
 /**
- * Whether this device has been through the front door before.
- *
- * A title screen is right the first time and wrong the two hundredth. This is an idle game people
- * open for thirty seconds on a phone, and making them click past a menu every time to reach a save
- * they already have is friction with nothing on the other side of it. So the menu is shown once,
- * and after that the game opens where the player left off.
- *
- * Leaving the game — "Sign out", or "Leave game" without an account — forgets this, because that is
- * the one moment a player has said they want out rather than in, and the menu is what out looks
- * like. It is per device, not part of the save, for the same reason the volume is.
- */
-const ENTERED_KEY = 'ascendant-dao:entered:v1';
-
-export function hasEnteredBefore(): boolean {
-  try {
-    return localStorage.getItem(ENTERED_KEY) === '1';
-  } catch {
-    return false; // private mode or storage blocked: show the title, it is the safe answer
-  }
-}
-
-export function rememberEntered(): void {
-  try {
-    localStorage.setItem(ENTERED_KEY, '1');
-  } catch {
-    // Nothing to do; the title simply shows again next time.
-  }
-}
-
-export function forgetEntered(): void {
-  try {
-    localStorage.removeItem(ENTERED_KEY);
-  } catch {
-    // As above.
-  }
-}
-
-/**
  * How long the loading frame is held when entering the game. Long enough to be read as a
  * transition, short enough that a player who plays daily never resents it.
  */
@@ -102,6 +64,40 @@ export interface SessionSnapshot {
   rosterError: string | null;
   /** Time away being caught up before the game opens: how long, and how far it has come (0 to 1). */
   catchUp: { seconds: number; fraction: number } | null;
+  /**
+   * The main menu is showing (roadmap stage 37): the game opens on it every time, and Return to main
+   * menu comes back to it without signing out. The session goes on resolving behind it.
+   */
+  menu: boolean;
+}
+
+/** Where the device's own cultivator is kept: played without an account, or on itch. */
+export const DEVICE_SAVE_KEY = storageKeyFor(LOCAL_ACCOUNT_ID);
+
+/** The save kept on this device without an account (or from before accounts), if there is one. */
+export function deviceSave(): GameState | null {
+  const state = loadFromStorage(storageKeyFor(LOCAL_ACCOUNT_ID)) ?? loadFromStorage(LEGACY_STORAGE_KEY);
+  return state?.created ? state : null;
+}
+
+/**
+ * The email whose account this device's save was brought into, if it was. Kept per device: the copy
+ * left on the device is no longer the one to play, and Continue says where it went instead.
+ */
+const DEVICE_CLAIMED_KEY = 'ascendant-dao:device-claimed:v1';
+export function deviceClaimedBy(): string | null {
+  try {
+    return localStorage.getItem(DEVICE_CLAIMED_KEY);
+  } catch {
+    return null;
+  }
+}
+function markDeviceClaimed(email: string): void {
+  try {
+    localStorage.setItem(DEVICE_CLAIMED_KEY, email);
+  } catch {
+    // Nothing to do: Continue will simply offer the device copy again.
+  }
 }
 
 const NOT_CONFIGURED: AuthFailure = { message: 'Cloud accounts are not configured.' };
@@ -131,6 +127,7 @@ export class SessionController {
     slot: null,
     rosterError: null,
     catchUp: null,
+    menu: true,
   };
   private listeners = new Set<() => void>();
   private user: User | null = null;
@@ -208,14 +205,7 @@ export class SessionController {
     window.addEventListener('beforeunload', () => this.flushLocal(false));
 
     if (!supabase) {
-      // No accounts in this build, so there is exactly one save and exactly one thing a returning
-      // player wants. Without this, skipping the title on itch would only move the click rather
-      // than remove it: they would land on the "play on this device" card and press that instead.
-      const existing = loadFromStorage(storageKeyFor(LOCAL_ACCOUNT_ID)) ?? loadFromStorage(LEGACY_STORAGE_KEY);
-      if (hasEnteredBefore() && existing?.created) {
-        this.playLocally();
-        return;
-      }
+      // No accounts in this build: one save on the device, and the main menu's Continue opens it.
       this.set({ status: 'signedOut' });
       return;
     }
@@ -276,7 +266,7 @@ export class SessionController {
   }
 
   async signOut(): Promise<void> {
-    forgetEntered();
+    this.set({ menu: true });
     if (this.snap.mode === 'local') {
       this.teardown('signedOut');
       return;
@@ -288,7 +278,32 @@ export class SessionController {
     await supabase?.auth.signOut();
   }
 
-  /** Play without an account (used when cloud accounts are not configured). */
+  /** Show the main menu over whatever is behind it, out of the game (the roster, or the account forms). */
+  showMenu(): void {
+    this.set({ menu: true });
+  }
+
+  /** Leave the main menu for whatever is behind it (the game, the roster, or the account forms). */
+  closeMenu(): void {
+    this.set({ menu: false });
+  }
+
+  /**
+   * Back to the main menu without signing out (roadmap stage 37): the game is saved and put down,
+   * the account stays signed in, and Continue picks it up again.
+   */
+  async returnToMenu(): Promise<void> {
+    this.flushLocal(false);
+    await this.lastPush();
+    this.stopGame();
+    this.dirty = false;
+    this.key = null;
+    this.set({ menu: true, game: null, slot: null, sync: { state: 'local', lastSyncedAt: null, error: null } });
+    if (this.user && this.snap.mode === 'cloud') await this.loadRoster();
+    else this.set({ status: 'signedOut', mode: cloudConfigured ? 'cloud' : 'local' });
+  }
+
+  /** Play without an account: the one cultivator kept on this device. */
   playLocally(): void {
     const key = storageKeyFor(LOCAL_ACCOUNT_ID);
     const state = loadFromStorage(key) ?? loadFromStorage(LEGACY_STORAGE_KEY) ?? createInitialState(newSeed(), Date.now());
@@ -358,7 +373,9 @@ export class SessionController {
 
     // A cultivator made before accounts existed can still be claimed, but only onto an empty account.
     if (!roster.length) {
-      const legacy = loadFromStorage(LEGACY_STORAGE_KEY);
+      // A cultivator played on this device without an account (or from before accounts), not yet
+      // brought into any account: offered to the first one signed into here with no cultivators.
+      const legacy = deviceClaimedBy() ? null : deviceSave();
       if (legacy?.created) {
         this.pending = { key: storageKeyFor(user.id, 0), local: null, cloud: null, legacy };
         this.set({ status: 'claim', claim: localMeta(legacy) });
@@ -484,6 +501,8 @@ export class SessionController {
     this.pending = null;
     this.set({ claim: null });
     if (accept && p.legacy) {
+      // The copy left on the device is no longer the one to play; the menu says where it went.
+      if (this.snap.email) markDeviceClaimed(this.snap.email);
       this.setBase(p.key, { stamp: null, touched: true });
       this.beginAndPush(p.legacy, p.key, p.slot ?? 0);
     } else void this.loadRoster();

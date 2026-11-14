@@ -32,7 +32,7 @@ test('the tree keeps its size, and zooming only spreads it', async ({ page }) =>
     ['ascendant-dao:local:0', save(), 'ascendant-dao:settings:v1'] as const,
   );
   await page.goto('/');
-  const local = page.getByRole('button', { name: 'Play on this device' });
+  const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
   if (await local.isVisible().catch(() => false)) await local.click();
   const menu = page.getByRole('button', { name: 'Open menu' });
   await expect(page.getByRole('navigation', { name: 'Sections' }).or(menu).first()).toBeVisible({ timeout: 30_000 });

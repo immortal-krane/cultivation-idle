@@ -26,7 +26,7 @@ function withDisciples(): string {
 async function openLineage(page: Page) {
   await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [KEY, withDisciples()] as const);
   await page.goto('/');
-  const local = page.getByRole('button', { name: 'Play on this device' });
+  const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
   if (await local.isVisible().catch(() => false)) await local.click();
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
   for (let i = 0; i < 6; i++) {

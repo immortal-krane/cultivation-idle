@@ -24,7 +24,7 @@ test.describe('opening screenshots', () => {
     save.tutorial = { announced: keys, seen: keys, opened: true, seeded: true, off: true };
     await page.addInitScript(([k, v]) => localStorage.setItem(k, v), ['ascendant-dao:local:0', JSON.stringify(save)] as const);
     await page.goto('/');
-    const local = page.getByRole('button', { name: 'Play on this device' });
+    const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
     if (await local.isVisible().catch(() => false)) await local.click();
     await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
     const away = page.getByRole('dialog');
@@ -36,7 +36,7 @@ test.describe('opening screenshots', () => {
 
   test('the detail question and the tour, step by step', async ({ page }) => {
     await page.goto('/');
-    const local = page.getByRole('button', { name: 'Play on this device' });
+    const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
     if (await local.isVisible().catch(() => false)) await local.click();
 
     await expect(page.getByRole('heading', { name: 'Who Are You?' })).toBeVisible();

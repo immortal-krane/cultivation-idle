@@ -26,7 +26,7 @@ function save(): string {
 async function enter(page: Page) {
   await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [KEY, save()] as const);
   await page.goto('/');
-  const local = page.getByRole('button', { name: 'Play on this device' });
+  const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
   if (await local.isVisible().catch(() => false)) await local.click();
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
   const away = page.getByRole('dialog');

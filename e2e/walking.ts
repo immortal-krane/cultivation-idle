@@ -25,7 +25,7 @@ export async function openWorld(page: Page, regionId = 'azureFoothills') {
     localStorage.setItem(k, JSON.stringify(s));
   }, [KEY, JSON.stringify(save)] as const);
   await page.goto('/');
-  const local = page.getByRole('button', { name: 'Play on this device' });
+  const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
   if (await local.isVisible().catch(() => false)) await local.click();
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
   // Whatever the load opens, one after another. The summary of time away can come a moment after

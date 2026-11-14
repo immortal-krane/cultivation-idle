@@ -48,7 +48,7 @@ async function load(page: Page, opts: { enabled: boolean; hidden: boolean }) {
     [KEY, almostReady(), SETTINGS, opts.enabled, opts.hidden] as const,
   );
   await page.goto('/');
-  const local = page.getByRole('button', { name: 'Play on this device' });
+  const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
   if (await local.isVisible().catch(() => false)) await local.click();
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
 }

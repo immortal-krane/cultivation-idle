@@ -52,6 +52,8 @@ function parse(file) {
 // Newest first: by the date in the name, and two on the same day by which was written last.
 const files = readdirSync(DIR)
   .filter((f) => /^\d{4}-\d{2}-\d{2}-.+\.md$/.test(f))
+  // A roadmap post for the Discord says what is coming, not what changed: it is not an update.
+  .filter((f) => !/-roadmap/.test(f))
   .map((f) => ({ f, at: statSync(join(DIR, f)).mtimeMs }))
   .sort((a, b) => b.f.slice(0, 10).localeCompare(a.f.slice(0, 10)) || b.at - a.at)
   .map((x) => x.f)

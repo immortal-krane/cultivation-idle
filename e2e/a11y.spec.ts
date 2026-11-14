@@ -31,7 +31,7 @@ async function createCharacter(page: Page) {
   await audit(page, 'entry screen');
 
   // Without cloud accounts the game offers a local save first.
-  await page.getByRole('button', { name: 'Play on this device' }).click();
+  await page.getByRole('button', { name: /^(Continue|Begin your journey)$/ }).click();
   await expect(page.getByRole('heading', { name: 'Who Are You?' })).toBeVisible();
 
   // Before anything else on the creation screen: the story's opening scene, the first thing anybody
@@ -125,6 +125,8 @@ async function openEverything(page: Page) {
     localStorage.setItem(KEY, JSON.stringify(save));
   }, keys);
   await page.reload();
+  // The main menu comes first on every load (roadmap stage 37).
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
   await dismissReveal(page);
 }
@@ -169,6 +171,8 @@ test.describe('accessibility', () => {
     // Blurring instead does not work: a document with nothing focused at all swallows the first
     // Tab on the phone profile.
     await page.reload();
+    // The main menu comes first on every load (roadmap stage 37).
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
     await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
 
     // The skip link is the first stop, and it moves focus to the page content.
@@ -228,10 +232,15 @@ test.describe('accessibility', () => {
     await createCharacter(page);
     await (await openNav(page)).getByRole('button', { name: 'Settings' }).click();
 
-    await expect(page.getByLabel('Paste an export string')).toBeVisible();
-    await page.getByRole('button', { name: 'Generate export string' }).click();
-    await expect(page.getByLabel('Your export string')).toBeVisible();
-    await audit(page, 'account and saves with an export generated');
+    await expect(page.getByLabel('Paste a save')).toBeVisible();
+    await page.getByRole('button', { name: 'Show it as text' }).click();
+    await expect(page.getByLabel('Your save as text')).toBeVisible();
+    // A save pasted back in is read and shown before anything is replaced (roadmap stage 37).
+    const text = await page.getByLabel('Your save as text').inputValue();
+    await page.getByLabel('Paste a save').fill(text);
+    await expect(page.getByText('Coming in')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Replace with this save' })).toBeVisible();
+    await audit(page, 'account and saves with a save shown and one read in');
   });
 
   test('sign-up consent is required when cloud accounts are on', async ({ page }) => {

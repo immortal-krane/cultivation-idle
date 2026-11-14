@@ -20,7 +20,7 @@ export function DeviceSettingsFields() {
     </label>
   );
 
-  const toggle = (label: string, key: 'muted' | 'visualEffects' | 'reducedMotion' | 'lightWalk' | 'walking' | 'compactHeader', hint: string) => (
+  const toggle = (label: string, key: 'muted' | 'visualEffects' | 'reducedMotion' | 'lightWalk' | 'walking' | 'compactHeader' | 'skipMenu', hint: string) => (
     <label className="setting-row" key={key}>
       <span>
         {label}
@@ -40,6 +40,7 @@ export function DeviceSettingsFields() {
       {toggle('Reduced motion', 'reducedMotion', 'Replaces movement with gentle fades.')}
       {toggle('Compact page headers', 'compactHeader', 'Each page’s painting as a shorter band, so more of the page fits on the first screen.')}
       {toggle('Walking the world', 'walking', 'A Walk button on the map and in each town, to walk the region you stand in, in 3D. Off, the world is the map alone.')}
+      {toggle('Open straight into the game', 'skipMenu', 'Skip the main menu and carry on with your last cultivator. Return to main menu still brings it back.')}
       {settings.walking && toggle('Lighter walking mode', 'lightWalk', 'Walking the world in 3D: fewer trees, no ink lines and lighter weather, for a phone or a slower computer.')}
     </>
   );

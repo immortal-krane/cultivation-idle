@@ -33,9 +33,14 @@ export function AccountChip() {
               Sync now
             </button>
           )}
-          <button className="small danger" onClick={() => void session.signOut()}>
-            {snap.mode === 'cloud' ? 'Sign out' : 'Leave game'}
+          <button className="small" onClick={() => void session.returnToMenu()}>
+            Main menu
           </button>
+          {snap.mode === 'cloud' && (
+            <button className="small danger" onClick={() => void session.signOut()}>
+              Sign out
+            </button>
+          )}
         </div>
       )}
     </div>

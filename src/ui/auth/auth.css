@@ -732,3 +732,40 @@
 @media (prefers-reduced-motion: reduce) {
   .strength-fill { transition: none; }
 }
+
+/* The main menu's Continue: who it opens, before it is pressed (roadmap stage 37). */
+.title-continue {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  background: var(--panel-2);
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius);
+  text-align: left;
+}
+.title-continue-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.title-continue-text strong {
+  overflow-wrap: anywhere;
+}
+.title-note {
+  margin-top: calc(var(--space-1) * -1);
+}
+.title-new {
+  margin-left: var(--space-2);
+  vertical-align: middle;
+}
+
+/* The way back to the main menu from the account forms and the roster. */
+.auth-back {
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.roster-back {
+  justify-self: start;
+}

@@ -17,11 +17,13 @@ test.describe('the title screen', () => {
     await expect(page.getByRole('heading', { name: 'Ascendant Dao' })).toBeVisible();
     const menu = page.getByRole('navigation', { name: 'Main menu' });
     await expect(menu).toBeVisible();
-    // With no accounts configured there is exactly one way in, so exactly one button offers it.
-    await expect(menu.getByRole('button', { name: 'Play on this device' })).toBeVisible();
+    // No save on this device yet, so the way in is a beginning. Accounts are off in this suite, so
+    // there is no Account door either.
+    await expect(menu.getByRole('button', { name: 'Begin your journey' })).toBeVisible();
     await expect(menu.getByRole('button', { name: 'Settings' })).toBeVisible();
+    await expect(menu.getByRole('button', { name: 'Updates' })).toBeVisible();
     await expect(menu.getByRole('button', { name: 'About' })).toBeVisible();
-    await expect(menu.getByRole('button', { name: 'Enter the Path' })).toBeHidden();
+    await expect(menu.getByRole('button', { name: 'Account' })).toBeHidden();
   });
 
   test('the backdrop is decoration, and says so', async ({ page }) => {
@@ -53,7 +55,7 @@ test.describe('the title screen', () => {
   });
 
   test('the door opens onto the game', async ({ page }) => {
-    await page.getByRole('button', { name: 'Play on this device' }).click();
+    await page.getByRole('button', { name: /^(Continue|Begin your journey)$/ }).click();
     await expect(page.getByRole('heading', { name: 'Who Are You?' })).toBeVisible({ timeout: 15_000 });
   });
 });

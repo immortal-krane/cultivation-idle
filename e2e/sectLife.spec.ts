@@ -20,7 +20,7 @@ test('a disciple’s quarrel is settled on the sect’s page, and another is sen
   };
   await page.addInitScript(([k, v]) => localStorage.setItem(k, v), ['ascendant-dao:local:0', JSON.stringify(save)] as const);
   await page.goto('/');
-  const local = page.getByRole('button', { name: 'Play on this device' });
+  const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
   if (await local.isVisible().catch(() => false)) await local.click();
   const nav = page.getByRole('navigation', { name: 'Sections' });
   await expect(nav).toBeVisible({ timeout: 30_000 });
@@ -51,7 +51,7 @@ test('the six sects: a gift sent, an alliance made, a war declared', async ({ pa
   };
   await page.addInitScript(([k, v]) => localStorage.setItem(k, v), ['ascendant-dao:local:0', JSON.stringify(save)] as const);
   await page.goto('/');
-  const local = page.getByRole('button', { name: 'Play on this device' });
+  const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
   if (await local.isVisible().catch(() => false)) await local.click();
   const nav = page.getByRole('navigation', { name: 'Sections' });
   await expect(nav).toBeVisible({ timeout: 30_000 });

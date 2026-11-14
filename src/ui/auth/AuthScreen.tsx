@@ -4,7 +4,7 @@ import { LegalBody } from '../pages/LegalPage';
 import { Modal } from '../components';
 import { REALMS } from '../../data/realms';
 import { explainAuthError, type AuthAdvice } from '../../platform/authErrors';
-import { session } from '../../platform/session';
+import { deviceClaimedBy, session } from '../../platform/session';
 import { Wordmark } from '../art/Art';
 import { duration } from '../format';
 import { InstallButton } from '../pwa/InstallButton';
@@ -120,6 +120,19 @@ export function AuthScreen() {
         </h1>
         <p className="muted auth-lede">The road to immortality begins with a single breath.</p>
 
+        {snap.status !== 'recovery' && (
+          // The account forms are one door off the main menu, not the front of the game (stage 37).
+          <div className="row wrap auth-back">
+            <button type="button" className="link-button" onClick={() => session.showMenu()}>
+              ← Main menu
+            </button>
+            {snap.cloudConfigured && !deviceClaimedBy() && (
+              <button type="button" className="link-button" onClick={() => session.playLocally()}>
+                Play on this device without an account
+              </button>
+            )}
+          </div>
+        )}
         {snap.status === 'recovery' ? (
           <NewPasswordForm />
         ) : !snap.cloudConfigured ? (
@@ -333,7 +346,7 @@ export function ClaimScreen() {
     <div className="auth">
       <div className="auth-card panel col">
         <h2>A cultivator awaits on this device</h2>
-        <div className="muted">This device has a save from before you had an account. Bring it into your account?</div>
+        <div className="muted">This device has a cultivator played without an account. Bring it into your account, to keep it online and on every device?</div>
         <SaveSummary label="📱 Device save" meta={snap.claim!} />
         <div className="row wrap">
           <button className="primary" onClick={() => session.resolveClaim(true)}>

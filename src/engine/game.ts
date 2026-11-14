@@ -265,6 +265,8 @@ export class Game implements GameContext {
   onSaved: ((state: GameState, ok: boolean) => void) | null = null;
   /** The last save to this device failed (storage full or blocked): the UI says so until one works. */
   saveFailed = false;
+  /** When this device last kept the save (epoch ms), for Settings' save status; null before the first. */
+  lastSavedAt: number | null = null;
   private cache: ModifierTotals | null = null;
   private listeners = new Set<() => void>();
   private version = 0;
@@ -2948,6 +2950,7 @@ export class Game implements GameContext {
   saveNow(): boolean {
     if (!this.state.created) return false;
     const ok = saveToStorage(this.state, this.storageKey);
+    if (ok) this.lastSavedAt = Date.now();
     // Said once when it starts failing and once when it works again, not every fifteen seconds.
     if (ok === this.saveFailed) {
       this.saveFailed = !ok;

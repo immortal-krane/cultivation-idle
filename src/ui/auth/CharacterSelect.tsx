@@ -54,6 +54,9 @@ export function CharacterSelect() {
     <div className="roster">
       <header className="roster-head backdrop-plate">
         <BrandRoundel size={56} />
+        <button type="button" className="link-button roster-back" onClick={() => session.showMenu()}>
+          ← Main menu
+        </button>
         <h1>Your Cultivators</h1>
         <p className="roster-sub">
           {snap.email ? (

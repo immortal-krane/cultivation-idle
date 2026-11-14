@@ -10,7 +10,8 @@ import type { GameState } from '../engine/state';
 
 const DB_NAME = 'ascendant-dao-backups';
 const STORE = 'copies';
-export const BACKUPS_KEPT = 3;
+// Five: a copy kept of whatever an import or a restore replaces must not push out the hourly ones.
+export const BACKUPS_KEPT = 5;
 export const BACKUP_EVERY_MS = 60 * 60 * 1000;
 
 export interface BackupInfo {

@@ -65,7 +65,7 @@ test.describe('the console stays quiet', () => {
     expect(noise.some((n) => n.includes('canary')), 'the console listener heard nothing at all').toBe(true);
     noise.length = 0;
 
-    const local = page.getByRole('button', { name: 'Play on this device' });
+    const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
     if (await local.isVisible().catch(() => false)) await local.click();
     await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
     const away = page.getByRole('dialog');

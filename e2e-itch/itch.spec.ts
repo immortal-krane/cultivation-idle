@@ -33,7 +33,7 @@ test.describe('the itch build, nested and framed', () => {
 
     // The title screen. With no accounts in this build there is exactly one way in.
     await expect(g.getByRole('heading', { name: 'Ascendant Dao' })).toBeVisible({ timeout: 30_000 });
-    const play = g.getByRole('button', { name: 'Play on this device' });
+    const play = g.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
     await expect(play).toBeVisible();
     await play.click();
 
@@ -56,9 +56,9 @@ test.describe('the itch build, nested and framed', () => {
     await page.reload();
     const g2 = game(page);
 
-    // Straight back into the game: the title was shown once and remembered, and on a build with no
-    // accounts there is exactly one save to resume into. See resume.spec.ts for that behaviour on
-    // its own; here it just must not get in the way of checking the save.
+    // The main menu comes first (roadmap stage 37), and Continue opens the one save on the device.
+    // See resume.spec.ts for the menu on its own; here it just must not get in the way.
+    await g2.getByRole('button', { name: 'Continue', exact: true }).click({ timeout: 30_000 });
     //
     // The cultivator must still be there. A save that does not survive a reload is the single
     // worst thing that can happen to an idle game, and the iframe is where storage tends to fail:
@@ -82,7 +82,7 @@ test.describe('the itch build, nested and framed', () => {
     // own (index.css, .itch-frame).
     await page.goto('/');
     const g = game(page);
-    await g.getByRole('button', { name: 'Play on this device' }).click();
+    await g.getByRole('button', { name: /^(Continue|Begin your journey)$/ }).click();
     await expect(g.getByRole('heading', { name: 'Who Are You?' })).toBeVisible({ timeout: 30_000 });
     await readStory(page, g);
     await g.getByRole('button', { name: /^Continue with/ }).click();

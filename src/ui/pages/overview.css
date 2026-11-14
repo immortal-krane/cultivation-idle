@@ -1,0 +1,11 @@
+/* The Cultivator Overview (OverviewPage.tsx): calm cards, one line each, the link at the end. */
+.overview-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.overview-name {
+  overflow-wrap: anywhere;
+}

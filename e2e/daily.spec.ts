@@ -24,7 +24,7 @@ async function openOnANewDay(page: Page) {
     [KEY, JSON.stringify(save)] as const,
   );
   await page.goto('/');
-  const local = page.getByRole('button', { name: 'Play on this device' });
+  const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
   if (await local.isVisible().catch(() => false)) await local.click();
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
   for (let i = 0; i < 3; i++) {
@@ -62,6 +62,8 @@ test.describe('the day’s fortune', () => {
     await expect(card).toHaveCount(0);
     // And it stays drawn for the rest of the day.
     await page.reload();
+    // The main menu comes first on every load (roadmap stage 37).
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
     await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole('region', { name: 'Today’s fortune' })).toHaveCount(0);
   });

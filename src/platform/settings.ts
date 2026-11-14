@@ -50,6 +50,8 @@ export interface DeviceSettings {
   chronicleFolded: boolean;
   /** Page paintings drawn as a shorter band, for more of the page on the first screen. */
   compactHeader: boolean;
+  /** Open straight into the last cultivator instead of the main menu (roadmap stage 37). */
+  skipMenu: boolean;
 }
 
 export type LogFilter = 'all' | 'loot' | 'progress' | 'warnings';
@@ -112,6 +114,7 @@ const DEFAULTS: DeviceSettings = {
   sounds: {},
   chronicleFolded: false,
   compactHeader: false,
+  skipMenu: false,
 };
 
 /**

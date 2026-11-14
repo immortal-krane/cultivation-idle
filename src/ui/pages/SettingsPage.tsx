@@ -4,7 +4,6 @@ import { DISCORD_INVITE } from '../../data/links';
 import { useEffect, useState } from 'react';
 import { playSfx } from '../../audio/engine';
 import { AUTOSAVE_MS, CLOUD_SYNC_MS, session } from '../../platform/session';
-import { backupData, BACKUPS_KEPT, listBackups, type BackupInfo } from '../../platform/backups';
 import { DeviceSettingsFields } from '../DeviceSettingsFields';
 import { NotifyField } from '../NotifyField';
 import { StatsField } from '../StatsField';
@@ -19,6 +18,8 @@ import { InstallButton } from '../pwa/InstallButton';
 import { useGame } from '../useGame';
 import { clearUnreadable, unreadableExport, unreadableStatus } from '../../engine/save';
 import { PageGlyph } from '../art/Art';
+import { copyText, EarlierCopies, ExportTools, ImportTools, downloadText, type SaveTarget } from '../saves/SaveTools';
+import { exportString } from '../../engine/save';
 import { UNLOCKS } from '../../data/unlocks';
 import { DETAIL_OPTIONS } from '../../data/detail';
 import { ACCENTS, THEMES } from '../../data/themes';
@@ -51,12 +52,16 @@ function AccountSection() {
       {sync.error && <div className="danger-text text-sm">{sync.error}</div>}
       <div className="row wrap">
         {snap.mode === 'cloud' && <button onClick={() => void session.syncNow()}>Sync now</button>}
+        {/* Saves and puts the game down, still signed in (roadmap stage 37). */}
+        <button onClick={() => void session.returnToMenu()}>Main menu</button>
         {snap.mode === 'cloud' && (
           <button onClick={() => void session.leaveCharacter()}>Switch cultivator</button>
         )}
-        <button className="danger" onClick={() => void session.signOut()}>
-          {snap.mode === 'cloud' ? 'Sign out' : 'Leave game'}
-        </button>
+        {snap.mode === 'cloud' && (
+          <button className="danger" onClick={() => void session.signOut()}>
+            Sign out
+          </button>
+        )}
         <InstallButton />
       </div>
       {snap.mode === 'cloud' && (
@@ -73,7 +78,7 @@ function AccountSection() {
  * The version, and what each update changed (the roadmap's version and update log), written from
  * the devlogs (npm run updates). The newest is open and marked when this device has not read it.
  */
-function UpdatesSection() {
+export function UpdatesSection() {
   const [unread] = useState(updateUnread);
   useEffect(() => {
     markUpdatesRead();
@@ -403,115 +408,6 @@ function DataSection() {
   );
 }
 
-/**
- * Copying can fail quietly in more ways than it succeeds: navigator.clipboard is undefined outside a
- * secure context, and writeText rejects if permission is refused or the document is not focused.
- * This is the button a player reaches for when they are worried about losing a save, so it must
- * always say what happened rather than appear to do nothing.
- */
-async function copyExport(text: string, setMessage: (m: string) => void): Promise<void> {
-  try {
-    if (!navigator.clipboard) throw new Error('no clipboard API');
-    await navigator.clipboard.writeText(text);
-    setMessage('Copied to clipboard.');
-  } catch {
-    // itch.io runs the game in a frame that is not allowed the clipboard API. The old way of copying,
-    // from a selected text box, still works there.
-    if (copyBySelection(text)) setMessage('Copied to clipboard.');
-    else setMessage('Your browser would not let the game copy for you. Use "Save as a file" instead.');
-  }
-}
-
-function copyBySelection(text: string): boolean {
-  const box = document.createElement('textarea');
-  box.value = text;
-  box.setAttribute('readonly', '');
-  box.style.position = 'fixed';
-  box.style.left = '-9999px';
-  document.body.appendChild(box);
-  try {
-    box.select();
-    return document.execCommand('copy');
-  } catch {
-    return false;
-  } finally {
-    box.remove();
-  }
-}
-
-/**
- * The save as a file. A long life's export is hundreds of thousands of characters, and copying that
- * out of a text box is where players got stuck (Zacksterkills, on itch, 2026-11-12).
- */
-function downloadExport(text: string, name: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `ascendant-dao-${name.replace(/[^A-Za-z0-9]+/g, '-').toLowerCase() || 'save'}-${new Date().toISOString().slice(0, 10)}.txt`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
-
-/**
- * Earlier copies of this cultivator kept in this browser (platform/backups.ts): one an hour, the last
- * three, and one at once whenever a save could not be written. Restoring one replaces the game now.
- */
-function BackupsSection({ onMessage }: { onMessage: (m: string) => void }) {
-  const game = useGame();
-  const [copies, setCopies] = useState<BackupInfo[] | null>(null);
-  useEffect(() => {
-    let live = true;
-    void listBackups(game.storageKey).then((list) => live && setCopies(list));
-    return () => {
-      live = false;
-    };
-  }, [game.storageKey]);
-  const restore = async (id: string) => {
-    const data = await backupData(id);
-    if (!data) return onMessage('That copy could not be read.');
-    try {
-      game.importSave(data);
-      onMessage('The earlier copy is restored.');
-    } catch (e) {
-      onMessage(`It could not be restored: ${(e as Error).message}`);
-    }
-  };
-  return (
-    <section className="panel col">
-      <h3>Earlier copies</h3>
-      <div className="muted text-sm">
-        This browser keeps a copy of your cultivator once an hour, the last {BACKUPS_KEPT}, and one straight away if a save ever fails.
-        They stay on this device.
-      </div>
-      {copies === null ? null : copies.length === 0 ? (
-        <div className="faint text-sm">No copies yet. The first is kept within the hour.</div>
-      ) : (
-        copies.map((c) => (
-          <div key={c.id} className="spread wrap">
-            <span className="col" style={{ gap: 2, minWidth: 0 }}>
-              <span>{new Date(c.at).toLocaleString()}</span>
-              <span className="faint text-xs">
-                {c.name}
-                {c.where ? ` · ${c.where}` : ''}
-              </span>
-            </span>
-            <ConfirmButton
-              className="small"
-              question="Replace the game you are playing now with this copy? Anything since it was kept is lost."
-              confirm="Restore it"
-              onConfirm={() => void restore(c.id)}
-            >
-              Restore
-            </ConfirmButton>
-          </div>
-        ))
-      )}
-    </section>
-  );
-}
-
 const NOT_SAVED = 'Save it as a file below so nothing is lost.';
 
 /** How often the game saves, from the session's own timers, so the page cannot drift from them. */
@@ -524,26 +420,24 @@ export function SettingsPage() {
   const game = useGame();
   const snap = useSession();
   const s = game.state;
-  const [exported, setExported] = useState('');
   const [lost, setLost] = useState(() => unreadableExport(game.storageKey));
   const [lostStatus] = useState(() => unreadableStatus(game.storageKey));
   const [confirmRestore, setConfirmRestore] = useState(false);
-  const [importText, setImportText] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
 
-  const doImport = (text = importText) => {
-    try {
-      game.importSave(text);
-      setMessage(game.saveNow() ? 'Save imported.' : `Save imported, but this device could not keep it. ${NOT_SAVED}`);
-      setImportText('');
-    } catch (e) {
-      setMessage(`Import failed: ${(e as Error).message}`);
-    }
-  };
-  const importFile = async (file: File | undefined) => {
-    if (!file) return;
-    doImport((await file.text()).trim());
+  // The game being played, as the save tools see it (ui/saves/SaveTools.tsx).
+  const target: SaveTarget = {
+    key: game.storageKey,
+    current: s,
+    replace: (state) => {
+      try {
+        game.importSave(exportString(state));
+      } catch (e) {
+        return (e as Error).message;
+      }
+      return game.saveNow() ? null : 'this device would not keep it';
+    },
   };
   const restoreLost = () => {
     if (!lost) return;
@@ -617,48 +511,38 @@ export function SettingsPage() {
                   ) : (
                     <button onClick={() => setConfirmRestore(true)}>Restore it</button>
                   ))}
-                <button onClick={() => downloadExport(lost, 'earlier-save')}>Save it as a file</button>
-                <button onClick={() => setExported(lost)}>Show it as text</button>
+                <button onClick={() => downloadText(lost, 'earlier-save')}>Save it as a file</button>
+                <button onClick={() => void copyText(lost).then((ok) => setMessage(ok ? 'Copied to clipboard.' : 'Your browser would not let the game copy for you. Use "Save it as a file" instead.'))}>Copy it as text</button>
               </div>
             </section>
           )}
 
           <section className="panel col">
-            <h3>Export save</h3>
-            <div className="row wrap">
-              <button onClick={() => setMessage(game.saveNow() ? (snap.mode === 'cloud' ? 'Saved on this device. Sync now sends it to your account at once.' : 'Saved on this device.') : `Not saved: this device refused it. ${NOT_SAVED}`)}>Save now</button>
-              <button onClick={() => downloadExport(game.exportSave(), s.player.name)}>Save as a file</button>
-              <button onClick={() => setExported(game.exportSave())}>Generate export string</button>
-              {exported && (
-                <button onClick={() => void copyExport(exported, setMessage)}>Copy</button>
+            <h3>Your save</h3>
+            {/* Saved here is not the same as in your account (the review's save manager): each said apart. */}
+            <div className="kv">
+              <span>On this device</span>
+              <span className={game.saveFailed ? 'danger-text' : 'jade'}>
+                {game.saveFailed ? 'Not saving: this device refuses it' : game.lastSavedAt ? `Saved ${new Date(game.lastSavedAt).toLocaleTimeString()}` : 'Saved'}
+              </span>
+              {snap.mode === 'cloud' && (
+                <>
+                  <span>In your account</span>
+                  <span className={snap.sync.state === 'synced' ? 'jade' : snap.sync.state === 'error' ? 'danger-text' : ''}>
+                    {snap.sync.state === 'synced' ? 'Up to date' : snap.sync.state === 'offline' ? 'Offline: syncs when you are back online' : snap.sync.state === 'error' ? 'Sync failed' : 'Syncs soon'}
+                    {snap.sync.lastSyncedAt ? ` · last ${new Date(snap.sync.lastSyncedAt).toLocaleTimeString()}` : ''}
+                  </span>
+                </>
               )}
             </div>
-            {exported && (
-              <label className="col stack-1">
-                <span className="muted text-sm">Your export string</span>
-                <textarea readOnly value={exported} rows={4} onFocus={(e) => e.target.select()} />
-              </label>
-            )}
-          </section>
-
-          <BackupsSection onMessage={setMessage} />
-
-          <section className="panel col">
-            <h3>Import save</h3>
-            <label className="col stack-1">
-              <span className="muted text-sm">Paste an export string</span>
-              <textarea rows={4} value={importText} onChange={(e) => setImportText(e.target.value)} />
-            </label>
             <div className="row wrap">
-              <button disabled={!importText.trim()} onClick={() => doImport()}>
-                Import (replaces current game)
-              </button>
-              <label className="row wrap text-sm" style={{ gap: 6, maxWidth: '100%' }}>
-                <span className="muted">or load a saved file</span>
-                <input type="file" accept=".txt,text/plain" aria-label="Load a saved file (replaces current game)" style={{ maxWidth: '100%' }} onChange={(e) => void importFile(e.target.files?.[0])} />
-              </label>
+              <button onClick={() => setMessage(game.saveNow() ? (snap.mode === 'cloud' ? 'Saved on this device. Sync now sends it to your account at once.' : 'Saved on this device.') : `Not saved: this device refused it. ${NOT_SAVED}`)}>Save now</button>
             </div>
           </section>
+
+          <ExportTools state={s} onMessage={setMessage} />
+          <EarlierCopies target={target} onMessage={setMessage} />
+          <ImportTools target={target} onMessage={setMessage} />
 
           <section className="panel col">
             <h3 className="danger-text">Hard reset</h3>

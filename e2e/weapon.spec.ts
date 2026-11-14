@@ -26,7 +26,7 @@ function quanHoldingASword(): string {
 async function enter(page: Page, save: string) {
   await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [KEY, save] as const);
   await page.goto('/');
-  const local = page.getByRole('button', { name: 'Play on this device' });
+  const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
   if (await local.isVisible().catch(() => false)) await local.click();
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
   // The seeded save has been away a long while, so "While you were in seclusion…" opens over

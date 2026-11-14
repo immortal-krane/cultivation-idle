@@ -20,9 +20,9 @@ test.describe('the wiki', () => {
     });
   }
 
-  test('the title screen links to the beginner’s guide, and the guide links back to the game', async ({ page }) => {
+  test('the main menu links to the guide, and the guide links back to the game', async ({ page }) => {
     await page.goto('/');
-    const guide = page.getByRole('link', { name: 'Beginner’s guide' });
+    const guide = page.getByRole('link', { name: 'Guide', exact: true });
     await expect(guide).toBeVisible();
     await guide.click();
     await expect(page.getByRole('heading', { level: 1, name: 'Getting started' })).toBeVisible();

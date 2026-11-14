@@ -37,7 +37,7 @@ test.describe('walking your own sect', () => {
     const save = sectSave({});
     await page.addInitScript(([k, v]) => localStorage.setItem(k, v), ['ascendant-dao:local:0', JSON.stringify(save)] as const);
     await page.goto('/');
-    const local = page.getByRole('button', { name: 'Play on this device' });
+    const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
     if (await local.isVisible().catch(() => false)) await local.click();
 
     // The warning is there whatever page you are on, and takes you down to the gate.
@@ -83,7 +83,7 @@ test.describe('walking your own sect', () => {
     const save = sectSave();
     await page.addInitScript(([k, v]) => localStorage.setItem(k, v), ['ascendant-dao:local:0', JSON.stringify(save)] as const);
     await page.goto('/');
-    const local = page.getByRole('button', { name: 'Play on this device' });
+    const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
     if (await local.isVisible().catch(() => false)) await local.click();
     const nav = page.getByRole('navigation', { name: 'Sections' });
     await expect(nav).toBeVisible({ timeout: 30_000 });

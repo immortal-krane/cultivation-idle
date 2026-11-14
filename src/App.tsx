@@ -1,8 +1,6 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useCompactTopbar } from './ui/useCompactTopbar';
-import { MONSTERS, PATHS } from './data/combat';
-import { DAOS } from './data/daos';
-import { DUNGEON_BY_ID } from './data/dungeons';
+import { PATHS } from './data/combat';
 import { ITEMS } from './data/items';
 import { realmStageName } from './data/realms';
 import { SKILL_ACTIONS, SKILL_ORDER, SKILLS } from './data/skills';
@@ -10,7 +8,6 @@ import type { SkillId } from './data/types';
 import { pathLevel } from './engine/modifiers';
 import { playerStats } from './engine/stats';
 import { highestDaoLevel } from './engine/systems/dao';
-import { dailyTaskProgress } from './engine/systems/time';
 import { skillLevel } from './engine/systems/skills';
 import { Bar, Modal } from './ui/components';
 import { duration, fmt, fmtInt, fmtBar } from './ui/format';
@@ -31,7 +28,6 @@ import { LegacyPage } from './ui/pages/LegacyPage';
 import { LegalPage } from './ui/pages/LegalPage';
 import { GuidePage } from './ui/pages/GuidePage';
 import { RebirthScreen } from './ui/pages/RebirthScreen';
-import { incubatorCount } from './engine/systems/beasts';
 import { BankPage } from './ui/pages/BankPage';
 import { CharacterCreation } from './ui/pages/CharacterCreation';
 import { CharacterPage } from './ui/pages/CharacterPage';
@@ -43,9 +39,8 @@ import { OpportunitiesPage } from './ui/pages/OpportunitiesPage';
 import { PhysiquePage } from './ui/pages/PhysiquePage';
 import { CompanionsPage } from './ui/pages/CompanionsPage';
 import { isDualCultivating } from './engine/systems/companions';
-import { entryRequirements, visibleRealms } from './engine/systems/secretRealm';
 import { SectPage } from './ui/pages/SectPage';
-import { currentSect, missionProgress, tournamentsOpen } from './engine/systems/sect';
+import { currentSect } from './engine/systems/sect';
 import { SettingsPage } from './ui/pages/SettingsPage';
 import { SkillPage } from './ui/pages/SkillPage';
 import { TechniquesPage } from './ui/pages/TechniquesPage';
@@ -70,25 +65,24 @@ import { TribulationScene } from './ui/TribulationScene';
 import { useGame } from './ui/useGame';
 import { OwnSectPage } from './ui/pages/OwnSectPage';
 import { TreasuresPage } from './ui/pages/TreasuresPage';
-import { auctionOpen } from './engine/systems/auction';
 import { currentTerm, inSeclusion, seclusionProgress } from './engine/systems/seclusion';
 import { SeclusionPage } from './ui/pages/SeclusionPage';
 import { SoulPage } from './ui/pages/SoulPage';
-import { chapterWaiting, guidanceReady } from './engine/systems/lineage';
 import { LineagePage } from './ui/pages/LineagePage';
 import { ClanPage } from './ui/pages/ClanPage';
 import { GuPage } from './ui/pages/GuPage';
 import { isTravelling, travelDaysLeft } from './engine/systems/map';
 import { WorldPage } from './ui/pages/WorldPage';
-import { here as settlementHere } from './engine/systems/settlement';
-import { battlesLeft } from './engine/systems/sectWar';
 import { MartialStagePage } from './ui/pages/MartialStagePage';
 import { DaoistsPage } from './ui/pages/DaoistsPage';
+import { OverviewPage } from './ui/pages/OverviewPage';
 import { sceneArt } from './ui/art/gameArt';
 import { isUnlocked } from './engine/systems/tutorial';
 import { OpeningSequence, PageIntro, RevealModal } from './ui/Guidance';
+import { activityLabel, attention } from './ui/attention';
 
 export type Page =
+  | { id: 'overview' }
   | { id: 'cultivation' }
   | { id: 'dao' }
   | { id: 'meridians' }
@@ -256,35 +250,9 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
    * Time is the exception that earns its text: days left on the road or behind a sealed door are
    * a countdown, and a dot cannot say how long.
    */
-  const claimable = s.daily.tasks.filter((t, i) => !t.claimed && dailyTaskProgress(s, i).done).length;
+  // Worked out with the Cultivator Overview's, so the sidebar and that page always agree (ui/attention.ts).
+  const { wants } = attention(game, Date.now());
   const sect = currentSect(s);
-  const nowMs = Date.now();
-  const openRealms = visibleRealms(game.state, nowMs).filter((r) => entryRequirements(game, r, nowMs).every((q) => q.met)).length;
-  const worldTown = settlementHere(s);
-  // An unlocked incubator standing empty while an egg waits in storage.
-  const freeIncubator = s.beasts.incubators.slice(0, incubatorCount(s)).some((inc) => inc === null);
-
-  const wants = {
-    sect: sect !== null && s.sect.missions.some((m) => missionProgress(s, m).done),
-    // A challenge standing against your name, or a bout you are owed. Leaving one unanswered
-    // costs karma, which is the only reason this is worth a mark at all.
-    martial: s.stele.pending !== null || (sect !== null && (tournamentsOpen(s, nowMs) > 0 || battlesLeft(s, nowMs) > 0)),
-    // A starving Gu is three days from dying.
-    gu: s.gu.held.some((g) => g.hungryDays > 0),
-    lineage: guidanceReady(s) || s.lineage.disciples.some((d) => chapterWaiting(d) !== null),
-    opportunities: s.opportunities.inbox.length > 0,
-    treasures: s.treasures.owned.some((t) => !t.subdued),
-    abode: freeIncubator && Object.keys(s.bank).some((id) => id.startsWith('egg_') && s.bank[id] > 0),
-    ownSect: s.ownSect.founded && (s.ownSect.pending.stones > 0 || Object.keys(s.ownSect.pending.items).length > 0 || !!s.ownSect.request),
-    // The Almanac's daily tasks are claimed on the Character page.
-    character: claimable > 0,
-    world:
-      // A town besieged and nobody at its gate yet (systems/invasion.ts).
-      (s.invasion.active !== null && action?.type !== 'invasion') ||
-      (auctionOpen(s) && (worldTown?.venues.includes('auction') ?? false) && (!s.auction.townId || s.auction.townId === worldTown?.id)) ||
-      openRealms > 0 ||
-      (s.worldBoss.slainAt !== null && !s.worldBoss.claimed),
-  };
 
   // Countdowns, which are the only badges that still carry text.
   const worldBadge = isTravelling(s)
@@ -342,17 +310,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
       </Fragment>
     ) : null;
 
-  let currentLabel = 'Idle, a passive trickle of qi';
-  if (action?.type === 'meditate') currentLabel = '🧘 Meditating';
-  else if (action?.type === 'contemplate') currentLabel = `☯️ Contemplating ${DAOS[action.daoId].name}`;
-  else if (action?.type === 'comprehendUnique') currentLabel = '☯️ Comprehending your own Dao';
-  else if (action?.type === 'temper') currentLabel = '🔥 Tempering body';
-  else if (action?.type === 'nurtureSoul') currentLabel = '👁️ Nurturing the soul';
-  else if (action?.type === 'refineDantian') currentLabel = s.dantianWork.target === 'core' ? '🌕 Refining the Golden Core' : '🏛️ Refining the Foundation';
-  else if (action?.type === 'skill') currentLabel = `${SKILLS[SKILL_ACTIONS[action.actionId].skill].icon} ${SKILL_ACTIONS[action.actionId].name}`;
-  else if (action?.type === 'combat') currentLabel = `⚔️ Fighting ${MONSTERS[action.monsterId].name}`;
-  else if (action?.type === 'invasion') currentLabel = `⚔️ Holding the gate (${action.index + 1}/${s.invasion.active?.force.length ?? 1})`;
-  else if (action?.type === 'dungeon') currentLabel = `🏯 ${DUNGEON_BY_ID[action.dungeonId].name} (${action.index + 1}/${DUNGEON_BY_ID[action.dungeonId].monsters.length})`;
+  const currentLabel = activityLabel(s);
 
   return (
     <GoContext.Provider value={go}>
@@ -383,6 +341,9 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         {/* Grouped by what the player is actually doing, not by when the feature was built.
             Cultivation is the daily loop; Fortune is what comes to you; the World is other people;
             Domain is what you own. */}
+        {/* Where you stand, above everything else once it opens (roadmap stage 37). */}
+        {nav({ id: 'overview' }, <PageGlyph name="almanac" />, 'Overview')}
+
         {group('Cultivation', [
           nav({ id: 'cultivation' }, <PageGlyph name="cultivation" />, 'Cultivation', undefined, action?.type === 'meditate'),
           nav({ id: 'meridians' }, <PageGlyph name="meridians" />, 'Meridians'),
@@ -540,6 +501,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         {page.id === 'techniques' && <TechniquesPage />}
         {page.id === 'bank' && <BankPage />}
         {page.id === 'character' && <CharacterPage />}
+        {page.id === 'overview' && <OverviewPage />}
         {page.id === 'guide' && <GuidePage open={page.open} />}
         {page.id === 'legal' && <LegalPage />}
         {page.id === 'settings' && <SettingsPage />}

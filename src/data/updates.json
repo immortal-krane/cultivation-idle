@@ -1,6 +1,60 @@
 [
   {
     "date": "2026-11-13",
+    "title": "Numbers You Can Trust",
+    "intro": "An outside review went over every page looking for places where what a page says and what the game does drift apart. This update puts all of them right. Nothing you have earned is taken away.",
+    "sections": [
+      {
+        "heading": "Lifespan and past lives",
+        "items": [
+          "Burning years now costs exactly the years it says, however much bonus lifespan you have. At +100% lifespan, a 25-year burn used to take 50.",
+          "The Vow of Few Years now really shortens the life it pays for. If you are already living under it, that life keeps the lifespan it had.",
+          "The wheel's turnings, your furthest realm and your best climb now count every life, not only the last fifty."
+        ]
+      },
+      {
+        "heading": "Fights and events",
+        "items": [
+          "A world boss now comes back on time, even if you never claimed the last one. A share you left unclaimed is paid out as it goes.",
+          "Stepping into a secret realm breaks off your hunt, dungeon or invasion, and no fight can start while you are inside."
+        ]
+      },
+      {
+        "heading": "Pages that tell the truth",
+        "items": [
+          "The Storage Ring compares gear by your real stats before and after: vitality, attack, attacks a second, defense and more. Natal growth, tempering and attack speed all count now.",
+          "Gu food forecasts include the Gu Dao's saving.",
+          "The cave abode shows the qi density you really cultivate with, cave heaven included, and room caps no higher than a room can go.",
+          "A Dao only shows as ready to break through at a Dao Barrier if you hold a catalyst for it, or an epiphany assures it.",
+          "Seek the Dao counts insight that a full Dao saves up for its next level.",
+          "Save now only says Saved when your device really kept the save, and Settings gives the real timings: every 15 seconds here, every 5 minutes to your account."
+        ]
+      },
+      {
+        "heading": "Seclusion",
+        "items": [
+          "A term runs its full length from the moment you seal the door, and the countdown counts the River's Bank.",
+          "Terms follow the game's calendar: A year and a day is 361 days, ten years is 3,600, and the 30-day term is now A month sealed.",
+          "The report says how much insight your Daos really took in and where it went, or warns you when they were all full.",
+          "Repeated terms that ended while you were away add up in one report. If repeat has already sealed you in again, the report says so and offers to stop after this term."
+        ]
+      },
+      {
+        "heading": "Rules that hold",
+        "items": [
+          "A perilous sect mission now has Accept and Decline. Its day only starts when you accept, and declining costs nothing.",
+          "Tempering a treasure stops below the ranks only devouring can reach. A tempering that would make it climb asks first and names what it becomes.",
+          "A heaven body awakened later now counts as genius talent at the Heavenly Gates, just like one you were born with.",
+          "Fusing two bodies tells you the grade it is fixed at and what you lose.",
+          "A journey keeps the length it began with, even if you break through on the road.",
+          "A child is born of the companion you were with when you decided to have them."
+        ]
+      }
+    ],
+    "next": "a front door and a home, with a main menu and one page that shows where you stand."
+  },
+  {
+    "date": "2026-11-13",
     "title": "Boss Habits, Dao Trials and a Clearer Cultivation Page",
     "intro": "",
     "sections": [
@@ -1169,61 +1223,5 @@
       }
     ],
     "next": "The eight new regions on the world map."
-  },
-  {
-    "date": "2026-10-23",
-    "title": "The Complete Codex, and Getting Around",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "The Complete Codex",
-        "items": [
-          "Every item in the Codex now lists every place it comes from: who makes or gathers it, which beasts drop it and where, dungeon chests, secret realms, world bosses, chance encounters, where it grows wild, which markets and sect treasuries sell it, and the auction house.",
-          "Each place has a Go button that takes you straight there.",
-          "Items you have not found yet stay hidden, but now say where to look, like \"Gathered in Herb Gathering · Grows wild in Blackwind Marsh\".",
-          "The Codex has a search box for anything you have recorded.",
-          "The Bestiary shows what each beast you have slain drops, with a Hunt button."
-        ]
-      },
-      {
-        "heading": "Item Cards and Help",
-        "items": [
-          "Point at an item's name in a recipe or on a market shelf (or tap it on a phone) to see how many you hold, its price, where it comes from and what uses it.",
-          "Game words like Turbulence, Bottleneck, Dao Heart and Karma have a dotted line under them. Point at one to see what it means.",
-          "Recipe cards say how many you have enough to make."
-        ]
-      },
-      {
-        "heading": "Storage Ring",
-        "items": [
-          "New kinds of items are marked until you look at them.",
-          "Select anything to see where it comes from and what uses it, each with a Go button.",
-          "Track up to three items as goals. They sit at the top of the sidebar on every page, like \"Crimson Bloodvine 83 / 100\"."
-        ]
-      },
-      {
-        "heading": "Gear and Art Sets",
-        "items": [
-          "Save up to four sets of the gear you wear and the arts on your belt, and change into one with a single press. They are at the bottom of the Combat page."
-        ]
-      },
-      {
-        "heading": "Finding Your Way",
-        "items": [
-          "Press Ctrl+K, or the 🔍 button at the top, to search for a page, an item, a recipe, a beast or a region and jump straight there.",
-          "Alt+1 to Alt+9 go straight to Cultivation, Dao, Combat, Storage Ring, The World, Sects, Codex, Guide and Settings.",
-          "The Chronicle can show everything, or just your finds, your progress or your warnings."
-        ]
-      },
-      {
-        "heading": "Settings",
-        "items": [
-          "Text size: four sizes under Settings, Look.",
-          "Choose which notifications you get. Two new ones: your work queue finishing, and invaders marching on a town.",
-          "All saves carry over with everything kept."
-        ]
-      }
-    ],
-    "next": "Legacy and Settings, with a version number and an update log."
   }
 ]

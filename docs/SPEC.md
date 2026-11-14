@@ -6793,3 +6793,63 @@ Same save version (110); every new field is optional, so old saves need no migra
 
 Left open from the review: the daily pill past realm 4 (F48) and the disciple ceiling (F23) are
 balance questions, Codex (F41) and Guide targeting (F50) belong to stage 39.
+
+## A front door, release 1: the main menu (2026-11-13, roadmap stage 37)
+
+The game opens on the main menu every time (`ui/auth/TitleScreen.tsx`); it used to show once and
+then step aside, so a returning player opened onto the sign-in form or the roster. The menu is
+`session.menu`, and the session goes on resolving behind it.
+
+- **Continue** (`continueTarget`) names the cultivator it opens: name, realm and stage, last played,
+  and where it is kept. Signed in, it is the account's most recently played; signed out, the one
+  on this device. With none it reads **Begin your journey**, which on the web plays on this device
+  without an account. It is focused on arrival, so one key carries on.
+- A device cultivator later signed into an empty account is offered to it (the claim screen, now
+  for device saves as well as those from before accounts). Once claimed, the device remembers the
+  account (`deviceClaimedBy`) and Continue asks for a sign-in rather than opening the stale copy.
+- **New cultivator** and **Cultivators & saves** when signed in; **Account** opens the sign-in forms
+  (now with "← Main menu" and "Play on this device without an account") or, signed in, the account
+  and Sign out. **Guide** (web), **Settings**, **Updates** (the update log, marked New when unread),
+  **About** (no longer says "nothing to buy"), the Discord and the legal links.
+- **Main menu** in the game (Settings and the account chip) saves, pushes and puts the game down,
+  still signed in (`session.returnToMenu`). "Leave game" is gone; Sign out stays for accounts.
+- **Open straight into the game** (device setting `skipMenu`, off by default) skips the menu once per
+  page load when there is a cultivator to continue.
+
+## A front door, release 2: one place for saves (2026-11-13, roadmap stage 37)
+
+The save tools are one set (`ui/saves/SaveTools.tsx`), used in Settings on the game being played and
+from the main menu's **Cultivators & saves** on the device's own cultivator with no game open (for
+a player without an account and on itch; signed in, that button opens the account's roster).
+
+- **Your save** (Settings) says apart what is kept on this device (with the time of the last write,
+  or that the device is refusing it) and what is in the account (up to date, syncs soon, offline,
+  failed, and when it last synced).
+- **Save as a file**, or as text to copy.
+- **Earlier copies**: each one is looked at before it is restored.
+- **Bring a save in** from a file or pasted text. It is read first (`platform/savePreview.ts`, through
+  the same validation and migrations as loading), and shown as a card beside the cultivator it
+  would replace: name, realm and stage, life, play time, when it was saved, and whether it was
+  changed outside the game. A save the game cannot read, or one from a newer version, says so.
+- Whatever an import or a restore replaces is kept as an earlier copy first, so it can be undone;
+  the browser now keeps five copies (`BACKUPS_KEPT`) so these do not push out the hourly ones.
+
+## A front door, release 3: the Cultivator Overview (2026-11-13, roadmap stage 37)
+
+A page of its own (`ui/pages/OverviewPage.tsx`, `overview` in `UNLOCKS`, opening at Qi Refining,
+Level 3, just after the World), at the top of the sidebar. It owns nothing: every line is read from
+the system it describes, and every line leads to the page where it is done.
+
+- **Who**: name, realm and stage, which life, and the years of this life left (with the lifespan
+  warning the top bar gives).
+- **Now**: what you are doing (`activityLabel`, shared with the sidebar), with a way to its page;
+  behind a sealed door, when it opens; on the road, how far is left.
+- **Next**: the same goal the top bar shows (`nextGoal`), and what it opens.
+- **Waiting for you**: the sidebar's dots in words (`ui/attention.ts`, which both read): daily tasks
+  to claim, a finished sect mission, the Martial Stage, a starving Gu, master and disciples, an
+  opportunity, an unsubdued treasure, an egg and an empty incubator, your own sect, a besieged
+  town, open secret realms and a fallen world boss. Only pages you have.
+- **The queue**: the job under way, or that nothing can start; jobs stopped with their reasons; the
+  queue panel itself.
+- **Wearing off**: injuries, and pills with a quarter of an hour or less left.
+- **Your goals**: the items you track, as in the sidebar.
