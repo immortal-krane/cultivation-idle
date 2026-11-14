@@ -423,6 +423,7 @@ export function SettingsPage() {
   const [lost, setLost] = useState(() => unreadableExport(game.storageKey));
   const [lostStatus] = useState(() => unreadableStatus(game.storageKey));
   const [confirmRestore, setConfirmRestore] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
 
@@ -513,7 +514,27 @@ export function SettingsPage() {
                   ))}
                 <button onClick={() => downloadText(lost, 'earlier-save')}>Save it as a file</button>
                 <button onClick={() => void copyText(lost).then((ok) => setMessage(ok ? 'Copied to clipboard.' : 'Your browser would not let the game copy for you. Use "Save it as a file" instead.'))}>Copy it as text</button>
+                {/* A player asked how to be rid of it: the old save goes, the cultivator you play now stays. */}
+                {confirmDiscard ? (
+                  <>
+                    <button
+                      className="danger"
+                      onClick={() => {
+                        clearUnreadable(game.storageKey);
+                        setLost(null);
+                        setConfirmDiscard(false);
+                        setMessage('The old save is gone. The cultivator you have now is untouched.');
+                      }}
+                    >
+                      Yes, throw the old save away
+                    </button>
+                    <button onClick={() => setConfirmDiscard(false)}>Keep it</button>
+                  </>
+                ) : (
+                  <button onClick={() => setConfirmDiscard(true)}>Throw it away</button>
+                )}
               </div>
+              {confirmDiscard && <div className="muted text-sm">It cannot be brought back. Save it as a file first if you might want it.</div>}
             </section>
           )}
 

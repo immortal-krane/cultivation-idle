@@ -120,7 +120,7 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
               Travel here
             </ConfirmButton>
           )}
-          {known && <TeleportOffer regionId={regionId} onDone={onClose} />}
+          <TeleportOffer regionId={regionId} onDone={onClose} />
         </section>
       )}
 

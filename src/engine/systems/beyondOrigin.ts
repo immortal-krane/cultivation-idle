@@ -290,7 +290,7 @@ export function borrowShape(ctx: GameContext, friend: string, shapeId: string, n
   const who = friend.trim().slice(0, 24) || 'a friend';
   s.beyond.acrossDay = localDateKey(now);
   s.buffs = s.buffs.filter((b) => b.id !== ACROSS_BUFF);
-  s.buffs.push({ id: ACROSS_BUFF, name: `${found.shape.name}, from ${who}’s universe`, kind: 'technique', modifiers: found.shape.modifiers.map((m) => ({ ...m })), remainingSec: ACROSS_SEC });
+  s.buffs.push({ id: ACROSS_BUFF, name: `${found.shape.name}, from ${who}’s universe`, kind: 'pill', modifiers: found.shape.modifiers.map((m) => ({ ...m })), remainingSec: ACROSS_SEC });
   addStat(s, 'universesVisited');
   ctx.log(`🌐 You walk into ${who}’s universe, through the ${found.epoch.name}, and come back with ${found.shape.name.toLowerCase()} about you for a day.`, 'success');
   ctx.invalidate();

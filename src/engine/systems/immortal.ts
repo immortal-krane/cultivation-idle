@@ -333,7 +333,7 @@ export function strengthenThread(ctx: GameContext, rivalId: string, now: number)
   s.immortal.threadDay = localDateKey(now);
   const gift = THREAD_GIFTS[kind];
   s.buffs = s.buffs.filter((b) => b.id !== THREAD_BUFF);
-  s.buffs.push({ id: THREAD_BUFF, name: gift.name, kind: 'technique', modifiers: gift.modifiers.map((m) => ({ ...m })), remainingSec: 86_400 });
+  s.buffs.push({ id: THREAD_BUFF, name: gift.name, kind: 'pill', modifiers: gift.modifiers.map((m) => ({ ...m })), remainingSec: 86_400 });
   addStat(s, 'threadsPulled');
   const who = RIVAL_BY_ID[rivalId].name;
   ctx.log(kind === 'gold' ? `🧶 You draw the golden thread to ${who} tighter. Fortune runs along it.` : `🧶 You draw the red thread to ${who} tighter, and your grudge takes an edge.`, 'success');
@@ -640,7 +640,7 @@ export function issueEdict(ctx: GameContext, kind: Edict, now: number): boolean 
   if (!def || edictBlocker(s, now)) return false;
   s.immortal.edictDay = localDateKey(now);
   s.buffs = s.buffs.filter((b) => b.id !== EDICT_BUFF);
-  s.buffs.push({ id: EDICT_BUFF, name: `Edict: ${def.name.toLowerCase()}`, kind: 'technique', modifiers: def.modifiers.map((m) => ({ ...m })), remainingSec: 86_400 });
+  s.buffs.push({ id: EDICT_BUFF, name: `Edict: ${def.name.toLowerCase()}`, kind: 'pill', modifiers: def.modifiers.map((m) => ({ ...m })), remainingSec: 86_400 });
   addStat(s, 'edictsIssued');
   ctx.log(`📯 You issue an edict: ${def.name.toLowerCase()}. For a day, your world obeys.`, 'realm');
   ctx.invalidate();

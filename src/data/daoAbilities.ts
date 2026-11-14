@@ -155,7 +155,7 @@ DAO_ABILITIES.push(
   utility('talisman', 'Holds a Storm', [10, 15, 25], (v) => `A ${v}% chance that a talisman on your belt is not used up.`),
   utility('medicine', 'How Much', [10, 20, 30], (v) => `Pills give ${v}% less toxicity.`),
   utility('beastTaming', 'Two Minds', [25, 40, 60], (v) => `What you feed your beasts gives ${v}% more experience.`),
-  utility('puppet', 'A Borrowed Will', [1, 1, 2], (v) => `${v} more ${v === 1 ? 'puppet' : 'puppets'} at work, up to the ones you own.`),
+  utility('puppet', 'A Borrowed Will', [1, 1, 2], (v) => `${v} more ${v === 1 ? 'puppet' : 'puppets'} at work, if you have built that many puppets.`),
   utility('gu', 'Kept and Fed', [25, 40, 50], (v) => `Your Gu eat ${v}% less, never below one.`),
   utility('strength', 'The Vessel', [20, 35, 50], (v) => `Tempering your body goes ${v}% faster. (It does not change a trial's odds.)`),
   utility('calligraphy', 'Means What It Says', [10, 15, 25], (v) => `+${v}% experience on your martial paths.`),

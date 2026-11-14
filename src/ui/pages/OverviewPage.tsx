@@ -77,7 +77,7 @@ function waitingList(game: ReturnType<typeof useGame>): Waiting[] {
   add(wants.lineage, 'lineage', 'Your master or a disciple has something for you', 'lineage');
   add(wants.opportunities, 'opportunities', 'An opportunity waits for your answer', 'opportunities');
   add(wants.treasures, 'treasures', 'A treasure waits to be subdued', 'treasures');
-  add(wants.abode, 'abode', 'An egg waits, and an incubator stands empty', 'abode');
+  add(wants.eggs, 'eggs', 'An egg waits, and an incubator stands empty', 'skill:beastTaming');
   add(wants.ownSect, 'ownSect', 'Your own sect has something waiting', 'ownSect');
   add(s.invasion.active !== null && s.action?.type !== 'invasion', 'invasion', 'A town is besieged, and nobody holds its gate', 'combat', 'events-invasions');
   add(openRealms > 0, 'realms', `${openRealms} secret ${openRealms === 1 ? 'realm is' : 'realms are'} open to you now`, 'combat', 'events-realms');

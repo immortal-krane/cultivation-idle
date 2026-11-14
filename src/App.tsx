@@ -271,7 +271,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
    * See `src/data/unlocks.ts`. Returning null rather than a disabled row is deliberate: a list of
    * thirty greyed-out names is the same wall of information with an apology attached.
    */
-  const nav = (p: Page, icon: ReactNode, label: string, extra?: ReactNode, active?: boolean) => {
+  const nav = (p: Page, icon: ReactNode, label: string, extra?: ReactNode, active?: boolean, dot?: boolean) => {
     if (!isUnlocked(s, pageKey(p))) return null;
     return (
       <button
@@ -291,6 +291,8 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         ) : (
           extra !== undefined && <span className="lvl">{extra}</span>
         )}
+        {/* A profession keeps its level and can still say something waits there (an egg and a free incubator). */}
+        {dot && <span className="nav-dot" aria-label="needs your attention" />}
       </button>
     );
   };
@@ -356,7 +358,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         ])}
 
         {group('Your Domain', [
-          nav({ id: 'abode' }, <PageGlyph name="abode" />, 'Cave Abode', wants.abode ? DOT : undefined),
+          nav({ id: 'abode' }, <PageGlyph name="abode" />, 'Cave Abode'),
           nav({ id: 'bank' }, <PageGlyph name="storage" />, 'Storage Ring'),
         ])}
 
@@ -390,6 +392,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
             SKILLS[id].name,
             skillLevel(s, id),
             action?.type === 'skill' && SKILL_ACTIONS[action.actionId].skill === id,
+            id === 'beastTaming' && wants.eggs,
           ),
         ))}
 

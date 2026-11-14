@@ -41,7 +41,8 @@ export interface Attention {
     lineage: boolean;
     opportunities: boolean;
     treasures: boolean;
-    abode: boolean;
+    /** An egg in storage and an incubator free: the incubators are on the Beast Taming page. */
+    eggs: boolean;
     ownSect: boolean;
     character: boolean;
     world: boolean;
@@ -74,7 +75,7 @@ export function attention(game: Game, nowMs: number): Attention {
       lineage: guidanceReady(s) || s.lineage.disciples.some((d) => chapterWaiting(d) !== null),
       opportunities: s.opportunities.inbox.length > 0,
       treasures: s.treasures.owned.some((t) => !t.subdued),
-      abode: freeIncubator && Object.keys(s.bank).some((id) => id.startsWith('egg_') && s.bank[id] > 0),
+      eggs: freeIncubator && Object.keys(s.bank).some((id) => id.startsWith('egg_') && s.bank[id] > 0),
       ownSect: s.ownSect.founded && (s.ownSect.pending.stones > 0 || Object.keys(s.ownSect.pending.items).length > 0 || !!s.ownSect.request),
       // The Almanac's daily tasks are claimed on the Character page.
       character: claimable > 0,

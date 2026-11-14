@@ -77,9 +77,11 @@ export function manualCompatibility(root: SpiritRoot, manualId: string): { mult:
       // Circulating an element you do not hold is worse than not trying.
       return { mult: 0.45 * penalty, label: `Missing ${manual.elements.length - have} of its elements` };
     }
+    // Said as the one figure it comes to. "×0.53 for the extra ones" read as half speed for every root
+    // (flawzz, WNGMN05): it is ×1.5 for holding them all, less the work of balancing so many.
     return {
       mult: 1.5 * penalty,
-      label: `${manual.elements.length} elements in balance (×${penalty.toFixed(2)} for the extra ones)`,
+      label: `All ${manual.elements.length} of its elements held (×1.5), less the work of balancing ${manual.elements.length} (×${penalty.toFixed(2)})`,
     };
   }
 
@@ -123,7 +125,7 @@ export function cultivationRate(state: GameState, mods: ModifierTotals): RateBre
     { label: `Spirit root: ${rootCount(p.root)} ${rootCount(p.root) === 1 ? 'element' : 'elements'}`, value: `×${rootPace(rootCount(p.root)).toFixed(2)}` },
     { label: `Root purity ${Math.round(averagePurity(p.root))}`, value: `×${(0.5 + averagePurity(p.root) / 100).toFixed(2)}` },
     { label: manual.name, value: `×${manual.cultivationMult}` },
-    { label: compat.label, value: `×${compat.mult}` },
+    { label: compat.label, value: `×${+compat.mult.toFixed(2)}` },
     { label: `Abode: ${currentLocation(state).name}`, value: `×${density}` },
   ];
   // The pile of bonuses, then each layer that multiplies it (modifiers.ts, LAYERED).

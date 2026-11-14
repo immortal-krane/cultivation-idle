@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ACHIEVEMENTS } from '../data/achievements';
-import { powerCeiling, wealthCeiling } from '../data/heavenlyRanking';
+import { powerCeiling, WEALTH_CEILING_BASE, wealthCeiling } from '../data/heavenlyRanking';
 import { RACES } from '../data/races';
 import { REALMS } from '../data/realms';
 import { gearUp } from './balance/sim';
@@ -159,7 +159,17 @@ describe('the list of who looks wrong', () => {
 
 describe('the ceiling on wealth', () => {
   it('stays under what the database allows, at every realm', () => {
-    for (let realm = 0; realm < REALMS.length; realm++) expect(wealthCeiling(realm)).toBeLessThan(2e8 * Math.pow(3.6, realm));
+    for (let realm = 0; realm < REALMS.length; realm++) expect(wealthCeiling(realm)).toBeLessThan(WEALTH_CEILING_BASE * Math.pow(3.6, realm));
+  });
+
+  it('is the number the newest migration writes', () => {
+    const sql = readFileSync('supabase/migrations/018_ranking_wealth_room.sql', 'utf8');
+    expect(sql).toContain(`check (wealth <= ${WEALTH_CEILING_BASE} * power(3.6::numeric, realm::numeric))`);
+  });
+
+  it('holds what real players hold (2026-11-14)', () => {
+    // A first-life Golden Immortal with 271.4 quadrillion was held at 946.7 trillion.
+    expect(wealthCeiling(12)).toBeGreaterThan(271.4e15 * 10);
   });
 
   it('holds a real rich cultivator, and brings an impossible fortune down to it', () => {

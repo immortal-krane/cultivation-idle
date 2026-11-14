@@ -253,7 +253,7 @@ export function quickenTime(ctx: GameContext, kind: Quickening, now: number): bo
   if (quickenBlocker(s, now) || !def) return false;
   s.beyond.timeDay = localDateKey(now);
   s.buffs = s.buffs.filter((b) => b.id !== QUICKEN_BUFF);
-  s.buffs.push({ id: QUICKEN_BUFF, name: def.name, kind: 'technique', modifiers: [...def.modifiers], remainingSec: QUICKEN_SEC });
+  s.buffs.push({ id: QUICKEN_BUFF, name: def.name, kind: 'pill', modifiers: [...def.modifiers], remainingSec: QUICKEN_SEC });
   ctx.log(`⌛ You step outside time. ${def.says} for two hours.`, 'success');
   ctx.invalidate();
   return true;

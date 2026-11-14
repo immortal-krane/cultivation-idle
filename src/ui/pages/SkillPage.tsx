@@ -390,9 +390,11 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
           <span className="icon">🔒</span>
           <strong>{a.name}</strong>
         </div>
+        {/* Level reached and only the realm short: said outright, or it reads as a level that did not unlock (Ashi). */}
         <div className="faint">
-          Level {a.level}
-          {a.realmReq !== undefined && ` · ${realmTitle(a.realmReq)}`}
+          {level >= a.level && a.realmReq !== undefined
+            ? `Your level is enough. Opens when you reach ${realmTitle(a.realmReq)}.`
+            : `Level ${a.level}${a.realmReq !== undefined ? ` · ${realmTitle(a.realmReq)}` : ''}`}
         </div>
       </div>
     );
