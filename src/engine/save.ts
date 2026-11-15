@@ -205,6 +205,12 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  111: (raw) => {
+    // The bow, a new path (roadmap stage 41): its experience and its belt, empty, for every save.
+    if (raw.paths) raw.paths.gong ??= { xp: 0 };
+    if (raw.player?.loadouts) raw.player.loadouts.gong ??= [null, null, null, null];
+    return raw;
+  },
   110: (raw) => {
     // A dungeon run can be left part-way and resumed, or set to a number of runs (both optional);
     // a Treatise can be kept open by itself, off until you turn it on (roadmap stage 40).

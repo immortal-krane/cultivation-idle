@@ -3,6 +3,7 @@ import { REALMS } from './realms';
 import { MAX_LEVEL } from '../engine/xp';
 import { pastNinetyNineActions } from './pastNinetyNine';
 import { highRecipes } from './highCrafting';
+import { arrowRecipes } from './arrows';
 import { glyphActions } from './enchanting';
 import { gatherToolActions } from './gatheringTools';
 
@@ -236,6 +237,10 @@ actions.push(
     ['forge_coiled_iron_whip', 'Coiled Iron Chain Whip', '⛓️', 24, 16, 130, [['iron_ore', 8], ['spirit_jade', 3], ['ironwood', 2], ['beast_core_1', 1]], ['coiled_iron_whip', 1], 1],
     ['forge_scorch_chain', 'Scorch Chain', '🔗', 40, 22, 320, [['scorch_iron', 6], ['black_iron', 3], ['ember_wood', 2], ['beast_core_2', 1]], ['scorch_chain', 1], 2],
     ['forge_thunder_serpent_chain', 'Thunder Serpent Chain', '🐉', 56, 30, 780, [['black_iron', 10], ['golden_essence_ore', 4], ['thunder_eagle_feather', 2], ['beast_core_3', 1]], ['thunder_serpent_chain', 1], 3],
+    ['forge_bamboo_shortbow', 'Bamboo Shortbow', '🏹', 6, 8, 30, [['iron_ore', 2], ['spirit_wood', 4]], ['bamboo_shortbow', 1]],
+    ['forge_horn_recurve_bow', 'Horn Recurve Bow', '🏹', 24, 16, 130, [['iron_ore', 4], ['spirit_jade', 3], ['ironwood', 4], ['beast_core_1', 1]], ['horn_recurve_bow', 1], 1],
+    ['forge_ember_yew_bow', 'Ember Yew Bow', '🔥', 40, 22, 320, [['scorch_iron', 3], ['black_iron', 3], ['ember_wood', 4], ['beast_core_2', 1]], ['ember_yew_bow', 1], 2],
+    ['forge_thunder_eagle_bow', 'Thunder Eagle Bow', '🦅', 56, 30, 780, [['black_iron', 6], ['golden_essence_ore', 4], ['frost_pine', 5], ['thunder_eagle_feather', 4], ['beast_core_3', 1]], ['thunder_eagle_bow', 1], 3],
     ['forge_paper_war_fan', 'Paper War Fan', '🪭', 6, 8, 30, [['iron_ore', 4], ['spirit_wood', 2]], ['paper_war_fan', 1]],
     ['forge_iron_ribbed_fan', 'Iron-Ribbed Fan', '🌬️', 24, 16, 130, [['iron_ore', 8], ['spirit_jade', 3], ['ironwood', 2], ['beast_core_1', 1]], ['iron_ribbed_fan', 1], 1],
     ['forge_cinder_feather_fan', 'Cinder Feather Fan', '🪶', 40, 22, 320, [['scorch_iron', 6], ['black_iron', 3], ['ember_wood', 2], ['beast_core_2', 1]], ['cinder_feather_fan', 1], 2],
@@ -488,6 +493,8 @@ actions.push(
 
 // The immortal ranks, whose recipes are generated from the same tier table their materials are.
 actions.push(...highRecipes());
+// Arrows for the bow, twenty to a craft (roadmap stage 41, data/arrows.ts).
+actions.push(...arrowRecipes());
 // Every profession past 99 (data/pastNinetyNine.ts).
 actions.push(...pastNinetyNineActions());
 actions.push(...glyphActions());

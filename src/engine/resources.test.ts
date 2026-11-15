@@ -13,6 +13,7 @@ import { ITEM_LIST, ITEMS } from '../data/items';
 import { REALMS } from '../data/realms';
 import { OPPORTUNITIES } from '../data/opportunities';
 import { FEED_XP } from '../data/beasts';
+import { ARROW_TIERS } from '../data/arrows';
 
 // Every material the finished pages ask for in the later realms can be had by the realm that asks
 // for it: hunted, gathered, crafted, bought or bid for. An audit found the Immortal Gu and the Spirit
@@ -76,6 +77,8 @@ it('the later realms ask only for what can be had by then', () => {
 // runes. Marsh Toad Venom dropped and was sold for the whole of the game and nothing used it.
 it('every material that can be had is used by something', () => {
   const used = new Set<string>(['refining_stone', 'fate_thread', 'star_fragment', ...Object.keys(FEED_XP)]);
+  // Arrows are loosed by a bow's arts in a fight (roadmap stage 41, data/arrows.ts).
+  for (const a of ARROW_TIERS) used.add(a.id);
   for (const a of Object.values(SKILL_ACTIONS)) for (const i of a.inputs) used.add(i.itemId);
   for (const r of PHYSIQUE_RANKS) for (const c of r.trialCost) used.add(c.itemId);
   for (const d of ALL_PHYSIQUES) for (let st = 0; st < 6; st++) for (const m of sessionMaterials(d, st)) used.add(m.itemId);

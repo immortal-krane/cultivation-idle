@@ -181,6 +181,18 @@ export const LATE_OPPORTUNITIES: OpportunityDef[] = [
     ],
   },
   {
+    id: 'quiverInTheReeds', title: 'A Quiver in the Reeds', icon: '🏹', sources: ['explore', 'combat'], minRealm: 6, weight: 4, path: 'gong',
+    text: 'Half sunk in a reed bed, a quiver of lacquered wood holds a single arrow. Across the water a target is nailed to a dead tree, and every arrow in it has struck the same hole.',
+    choices: [
+      {
+        id: 'loose', label: 'Loose the last arrow',
+        success: { text: 'It goes into the hole with the others, and the tree splits. In its heart someone left a bow, unstrung, for whoever could do that next.', items: [{ itemId: 'hg_6_gong', qty: 1 }], insight: { dao: 'bow', amount: 200 }, epiphany: 'bow' },
+      },
+      { id: 'count', label: 'Count the arrows in the target', success: { text: 'Nine hundred and ninety-nine. Somebody stood where you are standing a very long time.', daoHeart: 2, insight: { dao: 'bow', amount: 100 } } },
+      WALK,
+    ],
+  },
+  {
     id: 'pillarWithAHand', title: 'The Pillar With a Hand in It', icon: '👊', sources: ['explore', 'combat'], minRealm: 6, weight: 4, path: 'quan',
     text: 'In a ruined training hall a stone pillar thicker than three men has a hole punched clean through it, the exact shape of a fist. Beside it, carved into the floor: "Again."',
     choices: [

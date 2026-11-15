@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 111;
+export const SAVE_VERSION = 112;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -1810,6 +1810,7 @@ export function createInitialState(seed: number, now: number): GameState {
       loadouts: {
         jian: [null, null, null, null],
         dao: [null, null, null, null],
+        gong: [null, null, null, null],
         qiang: [null, null, null, null],
         gun: [null, null, null, null],
         bian: [null, null, null, null],
@@ -2010,7 +2011,7 @@ export function createInitialState(seed: number, now: number): GameState {
       enchanting: { xp: 0, comprehension: {} },
     },
     paths: {
-      jian: { xp: 0 }, dao: { xp: 0 }, qiang: { xp: 0 }, gun: { xp: 0 }, bian: { xp: 0 }, shan: { xp: 0 }, quan: { xp: 0 },
+      jian: { xp: 0 }, dao: { xp: 0 }, qiang: { xp: 0 }, gun: { xp: 0 }, bian: { xp: 0 }, shan: { xp: 0 }, quan: { xp: 0 }, gong: { xp: 0 },
       soul: { xp: 0 }, spell: { xp: 0 }, poison: { xp: 0 }, formation: { xp: 0 },
     },
     buffs: [],

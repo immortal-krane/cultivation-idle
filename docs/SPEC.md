@@ -7178,3 +7178,41 @@ name with the page of the same name (Combat, Legacy, The World).
 
 Checks: `presets.test.ts` (favourites first, an older save starts with none), `navOrder.test.ts` and
 `e2e/asked-for.spec.ts` (a starred item first in the ring; folding and moving groups).
+
+## New paths, release 1: the bow (2026-11-15, roadmap stage 41)
+
+From Adorian's idea of paths that fight with what they make. Save version 112 (migration key 111
+adds `paths.gong` and an empty `loadouts.gong`; loading fills the rest from a fresh save).
+
+The owner's decisions (2026-11-15): basic attacks are free and a path's arts spend what it makes,
+as they spend qi; arrows at Artifact Forging, paper and ink at Talisman Crafting, no new profession;
+one path a release (bow, puppeteer, painting, calligraphy), then a balance pass; the new paths are
+for new lives only, at creation and rebirth.
+
+**Gong Cultivation, the bow.** The eighth martial path (`MARTIAL_PATHS`, offered last at creation).
+Weapon type `gong`; resource **Draw** (`drawnString`, 10, +1 a shot and 0.4 a second); per level
+accuracy, crit chance and attack; physical damage; kills feed the Dao of the Bow. A new archer holds
+a Bamboo Shortbow and 60 Bamboo Arrows (`STARTER_ARROWS`).
+- Arts: the ladder (`techniqueLadder.ts`, volleys every third rank, signatures that pierce or are a
+  full draw) and 21 named arts in `catalogueArts.ts`, from Willow Leaf Arrow to Eternal Last Arrow.
+- **Arrows** (`data/arrows.ts`). Every bow art looses arrows (`TechniqueDef.arrows`: 1, 2 for an art
+  that spends Draw, 3 for one that spends it all) and waits with too few, in the idle fight and the
+  hunt on foot alike. The best held is loosed first: an arrow made for your realm adds 20% to the art,
+  fading to nothing six realms behind (`arrowMight`). Four early grades and one for every forged tier
+  (`HIGH_TIERS`), twenty to a craft at Artifact Forging from that realm's wood and ore or the tier's
+  rare material and core. `engine/systems/arrows.ts`: `arrowsHeld`, `bestArrow`, `looseArrows`.
+- Weapons: four early bows forged like the other paths' (realms 0 to 3), a Bow in every forged tier
+  (`highCrafting.ts`), and a place in every equipment set.
+- The world: two rivals who walk it, Lan Feiyu the Falling Feather (Myriad Beast) and Ye Lingxi the
+  Moon Bow (Heavenly Thunder), with tastes, lines and portrait looks; the encounter "A Quiver in the
+  Reeds" for archers only; a friend on the bow lends 4% accuracy.
+- The Combat page shows the quiver under Draw (how many, which is loosed next and what it adds; a
+  warning when empty), a belted art without arrows says "No arrows", and the Techniques page names
+  each art's arrows.
+- Its icon waits on the owner's brush (`art/icons/style-gong.png`; `PATHS_AWAITING_ART`) and shows 🏹
+  until then. `npm run prompts` adds its 108 technique icons and both rivals' portraits.
+- Balance: in the four-minute boss fight across twelve seeds (`paths.test.ts`) the bow ranks fifth
+  of twelve, just behind the straight sword.
+
+Checks: the path, arrow and set tests updated for twelve paths; `e2e/bow.spec.ts` (the bow offered
+at creation; the quiver in a fight; arrows at the forge).

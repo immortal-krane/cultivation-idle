@@ -249,6 +249,15 @@ export function PathGlyph({ id, size = 20 }: { id: PathId; size?: number }) {
 }
 
 const PATH_PATHS: Record<PathId, React.ReactNode> = {
+  // A drawn bow and its arrow (roadmap stage 41): the limb, the string, the shaft and its head.
+  gong: (
+    <>
+      <path d="M8 3 C 18 7, 18 17, 8 21" />
+      <path d="M8 3 L 8 21" />
+      <path d="M4 12 L 19 12" />
+      <path d="M19 12 l-3 -2 M19 12 l-3 2" />
+    </>
+  ),
   jian: (
     <>
       <path d="M19 3 L 8 14" />

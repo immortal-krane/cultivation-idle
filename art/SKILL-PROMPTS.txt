@@ -14,7 +14,7 @@ HOW TO USE
 3. Run `npm run art`. A technique with no icon yet shows its path’s icon, so you can do
    them in any order and stop whenever you like.
 
-There are 13 skills and 1090 techniques. The order below is the order a player meets them:
+There are 13 skills and 1316 techniques. The order below is the order a player meets them:
 the skills first, then each path’s techniques from the first learned to the last, so the
 icons a new player sees are the ones made first.
 
@@ -58,7 +58,7 @@ Show: a glowing glyph on a round jade disc, fitted into a socket on a sword guar
 
 
 ===============================================================================
-PART 2 - JIAN CULTIVATION (101 techniques)
+PART 2 - JIAN CULTIVATION (112 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -953,6 +953,15 @@ Its path is the straight sword: blades of light, sword qi arcs, flying swords, a
 Aura: a radiant violet-and-gold aura, drifting clouds.
 
 -------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_jian_goldenThreadSwordCanon.png
+-------------------------------------------------------------------------------
+
+"Golden Thread Sword Canon", a immortal-grade technique of Jian Cultivation.
+What it does: Draws sword qi into one golden thread that slips through any guard. 540% damage. Cannot miss.
+Its path is the straight sword: blades of light, sword qi arcs, flying swords, a sword held in a stance. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
 SAVE AS: art/techniques/cat_jian_heavensVerdictSword.png
 -------------------------------------------------------------------------------
 
@@ -970,9 +979,99 @@ What it does: Cuts the energy structure sustaining a technique or manifestation.
 Its path is the straight sword: blades of light, sword qi arcs, flying swords, a sword held in a stance. Show THIS technique as one bold subject from that world.
 Aura: a blazing violet aura with stars caught in it.
 
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_jian_venerableFallingRiverSword.png
+-------------------------------------------------------------------------------
+
+"Venerable Falling River Sword", a divine-grade technique of Jian Cultivation.
+What it does: Lets sword light pour from above like a river off a cliff. 4 strikes, 190% each.
+Its path is the straight sword: blades of light, sword qi arcs, flying swords, a sword held in a stance. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_jian_ancestralSwordMirror.png
+-------------------------------------------------------------------------------
+
+"Ancestral Sword Mirror", a ancestral-grade technique of Jian Cultivation.
+What it does: Reflects every sword the cultivator has drawn into a single cut. 1200% damage. Cannot miss.
+Its path is the straight sword: blades of light, sword qi arcs, flying swords, a sword held in a stance. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_jian_fateCuttingSwordSutra.png
+-------------------------------------------------------------------------------
+
+"Fate-Cutting Sword Sutra", a transcendent-grade technique of Jian Cultivation.
+What it does: Severs the threads that hold an opponent’s protections in place. 840% damage, and the foe is 41% easier to wound for 10s.
+Its path is the straight sword: blades of light, sword qi arcs, flying swords, a sword held in a stance. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_jian_edgeBeforeAllEdges.png
+-------------------------------------------------------------------------------
+
+"Edge Before All Edges", a primordial-grade technique of Jian Cultivation.
+What it does: Remembers the first sharpness, from before anything was cut. 920% damage. Cannot miss.
+Its path is the straight sword: blades of light, sword qi arcs, flying swords, a sword held in a stance. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_jian_chaosCarvingSwordScripture.png
+-------------------------------------------------------------------------------
+
+"Chaos-Carving Sword Scripture", a chaos-grade technique of Jian Cultivation.
+What it does: Carves order out of chaos one stroke at a time. 5 strikes, 225% each.
+Its path is the straight sword: blades of light, sword qi arcs, flying swords, a sword held in a stance. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_jian_swordReturningToOrigin.png
+-------------------------------------------------------------------------------
+
+"Sword Returning to Origin", a origin-grade technique of Jian Cultivation.
+What it does: Sends the sword back to where swords began, and everything in its way with it. 1700% damage. Cannot miss.
+Its path is the straight sword: blades of light, sword qi arcs, flying swords, a sword held in a stance. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_jian_genesisSwordScript.png
+-------------------------------------------------------------------------------
+
+"Genesis Sword Script", a genesis-grade technique of Jian Cultivation.
+What it does: Writes a law of stillness in the air with the sword’s tip. 630% damage and a 3.9s stun. Cannot miss.
+Its path is the straight sword: blades of light, sword qi arcs, flying swords, a sword held in a stance. Show THIS technique as one bold subject from that world.
+Aura: an aura in the act of becoming, half-formed mountains and rivers drawing themselves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_jian_boundlessSwordSea.png
+-------------------------------------------------------------------------------
+
+"Boundless Sword Sea", a boundless-grade technique of Jian Cultivation.
+What it does: Fills the horizon with sword qi that has no shore. 6 strikes, 230% each.
+Its path is the straight sword: blades of light, sword qi arcs, flying swords, a sword held in a stance. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_jian_namelessSwordUnwrittenCut.png
+-------------------------------------------------------------------------------
+
+"Nameless Sword, Unwritten Cut", a unbound-grade technique of Jian Cultivation.
+What it does: A cut without a name, which nothing knows how to answer. 1000% damage, and the foe strikes 41% weaker for 10s.
+Its path is the straight sword: blades of light, sword qi arcs, flying swords, a sword held in a stance. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_jian_oneSwordForEternity.png
+-------------------------------------------------------------------------------
+
+"One Sword for Eternity", a eternal-grade technique of Jian Cultivation.
+What it does: One sword, held for an age and released once. 2100% damage. Cannot miss.
+Its path is the straight sword: blades of light, sword qi arcs, flying swords, a sword held in a stance. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
 
 ===============================================================================
-PART 3 - DAO CULTIVATION (97 techniques)
+PART 3 - DAO CULTIVATION (108 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -1840,6 +1939,15 @@ Its path is the saber: broad curved blades, heavy sweeping cuts, a saber raised 
 Aura: a radiant violet-and-gold aura, drifting clouds.
 
 -------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_dao_goldenCrowSunsetSaber.png
+-------------------------------------------------------------------------------
+
+"Golden Crow Sunset Saber", a immortal-grade technique of Dao Cultivation.
+What it does: Each cut drinks the light as dusk drinks the sun. 440% damage, and 48% lifesteal for 24s.
+Its path is the saber: broad curved blades, heavy sweeping cuts, a saber raised overhead. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
 SAVE AS: art/techniques/cat_dao_duskThatEndsTheHeavens.png
 -------------------------------------------------------------------------------
 
@@ -1848,9 +1956,99 @@ What it does: Forms a vast dark blade arc that suppresses opposing light and qi.
 Its path is the saber: broad curved blades, heavy sweeping cuts, a saber raised overhead. Show THIS technique as one bold subject from that world.
 Aura: a blazing violet aura with stars caught in it.
 
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_dao_venerableTigerDescends.png
+-------------------------------------------------------------------------------
+
+"Venerable Tiger Descends", a divine-grade technique of Dao Cultivation.
+What it does: Falls like a tiger from a cliff, all its weight in one blow. 730% damage.
+Its path is the saber: broad curved blades, heavy sweeping cuts, a saber raised overhead. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_dao_ancestralButchersCanon.png
+-------------------------------------------------------------------------------
+
+"Ancestral Butcher’s Canon", a ancestral-grade technique of Dao Cultivation.
+What it does: Knows the joints of every creature and cuts only there. 750% damage, and the foe is 41% easier to wound for 10s.
+Its path is the saber: broad curved blades, heavy sweeping cuts, a saber raised overhead. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_dao_fateEndingSaber.png
+-------------------------------------------------------------------------------
+
+"Fate-Ending Saber", a transcendent-grade technique of Dao Cultivation.
+What it does: Brings down the saber at the point where a life was written to end. 1300% damage. Cannot miss.
+Its path is the saber: broad curved blades, heavy sweeping cuts, a saber raised overhead. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_dao_primordialBeastCleavingArt.png
+-------------------------------------------------------------------------------
+
+"Primordial Beast-Cleaving Art", a primordial-grade technique of Dao Cultivation.
+What it does: The cuts the first hunters made against the first beasts. 3 strikes, 353% each.
+Its path is the saber: broad curved blades, heavy sweeping cuts, a saber raised overhead. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_dao_chaosTideSaberScripture.png
+-------------------------------------------------------------------------------
+
+"Chaos Tide Saber Scripture", a chaos-grade technique of Dao Cultivation.
+What it does: Rides the tide of a fight and takes back what it spends. 780% damage, and 63% lifesteal for 29s.
+Its path is the saber: broad curved blades, heavy sweeping cuts, a saber raised overhead. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_dao_saberWithoutReturn.png
+-------------------------------------------------------------------------------
+
+"Saber Without Return", a origin-grade technique of Dao Cultivation.
+What it does: A saber that, once drawn, does not go back into its sheath. 1700% damage. Cannot miss.
+Its path is the saber: broad curved blades, heavy sweeping cuts, a saber raised overhead. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_dao_genesisDawnCleaver.png
+-------------------------------------------------------------------------------
+
+"Genesis Dawn Cleaver", a genesis-grade technique of Dao Cultivation.
+What it does: Cuts the dark from the light the way the first morning did. 1200% damage.
+Its path is the saber: broad curved blades, heavy sweeping cuts, a saber raised overhead. Show THIS technique as one bold subject from that world.
+Aura: an aura in the act of becoming, half-formed mountains and rivers drawing themselves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_dao_boundlessHorizonSaber.png
+-------------------------------------------------------------------------------
+
+"Boundless Horizon Saber", a boundless-grade technique of Dao Cultivation.
+What it does: Each cut reaches the horizon, and the next one starts from there. 4 strikes, 345% each.
+Its path is the saber: broad curved blades, heavy sweeping cuts, a saber raised overhead. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_dao_abyssDrinkingSaber.png
+-------------------------------------------------------------------------------
+
+"Abyss-Drinking Saber", a unbound-grade technique of Dao Cultivation.
+What it does: A blade that drinks from the abyss and is never full. 1000% damage, and 63% lifesteal for 29s.
+Its path is the saber: broad curved blades, heavy sweeping cuts, a saber raised overhead. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_dao_eternalDuskSaber.png
+-------------------------------------------------------------------------------
+
+"Eternal Dusk Saber", a eternal-grade technique of Dao Cultivation.
+What it does: Brings the evening down on everything in reach. 1100% damage, and the foe strikes 41% weaker for 10s.
+Its path is the saber: broad curved blades, heavy sweeping cuts, a saber raised overhead. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
 
 ===============================================================================
-PART 4 - QIANG CULTIVATION (97 techniques)
+PART 4 - QIANG CULTIVATION (108 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -2709,6 +2907,15 @@ Its path is the spear: long spears, a thrusting spear point, a spear spinning, p
 Aura: a radiant violet-and-gold aura, drifting clouds.
 
 -------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_qiang_goldenDragonRisingSpear.png
+-------------------------------------------------------------------------------
+
+"Golden Dragon Rising Spear", a immortal-grade technique of Qiang Cultivation.
+What it does: Three thrusts that coil upward like a dragon leaving the water. 3 strikes, 207% each.
+Its path is the spear: long spears, a thrusting spear point, a spear spinning, piercing lines. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
 SAVE AS: art/techniques/cat_qiang_heavenlyPillarOverturningArt.png
 -------------------------------------------------------------------------------
 
@@ -2726,9 +2933,99 @@ What it does: Concentrates immense power into a single advancing point. 630% dam
 Its path is the spear: long spears, a thrusting spear point, a spear spinning, piercing lines. Show THIS technique as one bold subject from that world.
 Aura: a blazing violet aura with stars caught in it.
 
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_qiang_venerableMountainPiercingSpear.png
+-------------------------------------------------------------------------------
+
+"Venerable Mountain-Piercing Spear", a divine-grade technique of Qiang Cultivation.
+What it does: Goes through a mountain rather than around it. 660% damage. Cannot miss.
+Its path is the spear: long spears, a thrusting spear point, a spear spinning, piercing lines. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_qiang_ancestralWarBannerSpear.png
+-------------------------------------------------------------------------------
+
+"Ancestral War Banner Spear", a ancestral-grade technique of Qiang Cultivation.
+What it does: The spear the first army followed, which broke every wall it met. 750% damage, and the foe is 41% easier to wound for 10s.
+Its path is the spear: long spears, a thrusting spear point, a spear spinning, piercing lines. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_qiang_fatePinningSpear.png
+-------------------------------------------------------------------------------
+
+"Fate-Pinning Spear", a transcendent-grade technique of Qiang Cultivation.
+What it does: Nails a foe to the moment it stands in. 470% damage and a 3.9s stun. Cannot miss.
+Its path is the spear: long spears, a thrusting spear point, a spear spinning, piercing lines. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_qiang_primordialCometSpear.png
+-------------------------------------------------------------------------------
+
+"Primordial Comet Spear", a primordial-grade technique of Qiang Cultivation.
+What it does: Throws the whole body behind the spear like a falling star. 1500% damage. Cannot miss.
+Its path is the spear: long spears, a thrusting spear point, a spear spinning, piercing lines. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_qiang_chaosThreadingSpearCanon.png
+-------------------------------------------------------------------------------
+
+"Chaos-Threading Spear Canon", a chaos-grade technique of Qiang Cultivation.
+What it does: Finds the one straight line through a storm of qi. 980% damage. Cannot miss.
+Its path is the spear: long spears, a thrusting spear point, a spear spinning, piercing lines. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_qiang_spearOfTheFirstLine.png
+-------------------------------------------------------------------------------
+
+"Spear of the First Line", a origin-grade technique of Qiang Cultivation.
+What it does: Draws the first straight line there ever was, through the foe. 1200% damage.
+Its path is the spear: long spears, a thrusting spear point, a spear spinning, piercing lines. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_qiang_genesisHeavenNailingSpear.png
+-------------------------------------------------------------------------------
+
+"Genesis Heaven-Nailing Spear", a genesis-grade technique of Qiang Cultivation.
+What it does: Pins the heavens above a foe so that they press down on it. 880% damage, and the foe strikes 41% weaker for 10s.
+Its path is the spear: long spears, a thrusting spear point, a spear spinning, piercing lines. Show THIS technique as one bold subject from that world.
+Aura: an aura in the act of becoming, half-formed mountains and rivers drawing themselves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_qiang_boundlessPursuitSpear.png
+-------------------------------------------------------------------------------
+
+"Boundless Pursuit Spear", a boundless-grade technique of Qiang Cultivation.
+What it does: Follows a fleeing foe through every step it takes. 5 strikes, 276% each.
+Its path is the spear: long spears, a thrusting spear point, a spear spinning, piercing lines. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_qiang_voidThreadingSpear.png
+-------------------------------------------------------------------------------
+
+"Void-Threading Spear", a unbound-grade technique of Qiang Cultivation.
+What it does: Passes through the gaps between places to strike from nowhere. 1300% damage. Cannot miss.
+Its path is the spear: long spears, a thrusting spear point, a spear spinning, piercing lines. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_qiang_eternalPillarSpear.png
+-------------------------------------------------------------------------------
+
+"Eternal Pillar Spear", a eternal-grade technique of Qiang Cultivation.
+What it does: Plants the spear as a pillar that holds up the sky, then brings it down. 2100% damage. Cannot miss.
+Its path is the spear: long spears, a thrusting spear point, a spear spinning, piercing lines. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
 
 ===============================================================================
-PART 5 - GUN CULTIVATION (97 techniques)
+PART 5 - GUN CULTIVATION (108 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -3587,6 +3884,15 @@ Its path is the staff: a long staff swinging, spinning, crushing blows, ringing 
 Aura: a radiant violet-and-gold aura, drifting clouds.
 
 -------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gun_goldenHoopStaffCanon.png
+-------------------------------------------------------------------------------
+
+"Golden Hoop Staff Canon", a immortal-grade technique of Gun Cultivation.
+What it does: Turns the staff into a ring of gold that nothing gets through. +12000000 physique and +19000000 qi shield for 24s.
+Its path is the staff: a long staff swinging, spinning, crushing blows, ringing impacts. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
 SAVE AS: art/techniques/cat_gun_heavenSupportingPillarArt.png
 -------------------------------------------------------------------------------
 
@@ -3604,9 +3910,99 @@ What it does: Rotates a local field of force around the planted staff. 500% dama
 Its path is the staff: a long staff swinging, spinning, crushing blows, ringing impacts. Show THIS technique as one bold subject from that world.
 Aura: a blazing violet aura with stars caught in it.
 
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gun_venerableSeaCalmingStaff.png
+-------------------------------------------------------------------------------
+
+"Venerable Sea-Calming Staff", a divine-grade technique of Gun Cultivation.
+What it does: The staff that stills the sea also stills a foe. 370% damage and a 3.8s stun. Cannot miss.
+Its path is the staff: a long staff swinging, spinning, crushing blows, ringing impacts. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gun_ancestralPillarOfHeaven.png
+-------------------------------------------------------------------------------
+
+"Ancestral Pillar of Heaven", a ancestral-grade technique of Gun Cultivation.
+What it does: Grows the staff until it is a pillar of heaven, and lets it fall. 1200% damage. Cannot miss.
+Its path is the staff: a long staff swinging, spinning, crushing blows, ringing impacts. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gun_fateTurningStaff.png
+-------------------------------------------------------------------------------
+
+"Fate-Turning Staff", a transcendent-grade technique of Gun Cultivation.
+What it does: Turns the wheel of a fight so that the foe’s blows fall short. 670% damage, and the foe strikes 41% weaker for 10s.
+Its path is the staff: a long staff swinging, spinning, crushing blows, ringing impacts. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gun_primordialMountainStaff.png
+-------------------------------------------------------------------------------
+
+"Primordial Mountain Staff", a primordial-grade technique of Gun Cultivation.
+What it does: Holds a mountain on the staff’s end and stands behind it. +480000000000000 physique and +740000000000000 qi shield for 29s.
+Its path is the staff: a long staff swinging, spinning, crushing blows, ringing impacts. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gun_chaosStirringStaffArt.png
+-------------------------------------------------------------------------------
+
+"Chaos-Stirring Staff Art", a chaos-grade technique of Gun Cultivation.
+What it does: Stirs the fight like a pot until the foe cannot find its feet. 4 strikes, 282% each.
+Its path is the staff: a long staff swinging, spinning, crushing blows, ringing impacts. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gun_originAxisStaff.png
+-------------------------------------------------------------------------------
+
+"Origin Axis Staff", a origin-grade technique of Gun Cultivation.
+What it does: Plants the staff at the world’s axis and turns the foe around it. 600% damage and a 3.9s stun. Cannot miss.
+Its path is the staff: a long staff swinging, spinning, crushing blows, ringing impacts. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gun_genesisRootedStaff.png
+-------------------------------------------------------------------------------
+
+"Genesis Rooted Staff", a genesis-grade technique of Gun Cultivation.
+What it does: Roots the staff as the first tree was rooted, and cannot be moved. +5500000000000000000 physique and +8500000000000000000 qi shield for 29s.
+Its path is the staff: a long staff swinging, spinning, crushing blows, ringing impacts. Show THIS technique as one bold subject from that world.
+Aura: an aura in the act of becoming, half-formed mountains and rivers drawing themselves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gun_boundlessSweepingStaff.png
+-------------------------------------------------------------------------------
+
+"Boundless Sweeping Staff", a boundless-grade technique of Gun Cultivation.
+What it does: Sweeps everything under heaven in one turning. 6 strikes, 230% each.
+Its path is the staff: a long staff swinging, spinning, crushing blows, ringing impacts. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gun_abyssSoundingStaff.png
+-------------------------------------------------------------------------------
+
+"Abyss-Sounding Staff", a unbound-grade technique of Gun Cultivation.
+What it does: Strikes the ground so hard that the abyss beneath keeps answering. 780% damage, then 196% a second for 8s.
+Its path is the staff: a long staff swinging, spinning, crushing blows, ringing impacts. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gun_eternalUnmovingStaff.png
+-------------------------------------------------------------------------------
+
+"Eternal Unmoving Staff", a eternal-grade technique of Gun Cultivation.
+What it does: A staff that has never moved, against which every blow is wasted. 1100% damage, and the foe strikes 41% weaker for 10s.
+Its path is the staff: a long staff swinging, spinning, crushing blows, ringing impacts. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
 
 ===============================================================================
-PART 6 - BIAN CULTIVATION (97 techniques)
+PART 6 - BIAN CULTIVATION (108 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -4465,6 +4861,15 @@ Its path is the whip: coiling whips, lashing curves, a whip cracking into light.
 Aura: a radiant violet-and-gold aura, drifting clouds.
 
 -------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_bian_goldenSerpentCoil.png
+-------------------------------------------------------------------------------
+
+"Golden Serpent Coil", a immortal-grade technique of Bian Cultivation.
+What it does: Wraps a foe in coils that tighten with every breath it takes. 310% damage and a 3.1s stun. Cannot miss.
+Its path is the whip: coiling whips, lashing curves, a whip cracking into light. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
 SAVE AS: art/techniques/cat_bian_starHerdingDivineWhip.png
 -------------------------------------------------------------------------------
 
@@ -4482,9 +4887,99 @@ What it does: Anchors enormous spiritual entities to prepared binding points. 36
 Its path is the whip: coiling whips, lashing curves, a whip cracking into light. Show THIS technique as one bold subject from that world.
 Aura: a blazing violet aura with stars caught in it.
 
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_bian_venerableLightningLash.png
+-------------------------------------------------------------------------------
+
+"Venerable Lightning Lash", a divine-grade technique of Bian Cultivation.
+What it does: Cracks the whip so fast that lightning follows the sound. 1000% damage. Cannot miss.
+Its path is the whip: coiling whips, lashing curves, a whip cracking into light. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_bian_ancestralBindingCord.png
+-------------------------------------------------------------------------------
+
+"Ancestral Binding Cord", a ancestral-grade technique of Bian Cultivation.
+What it does: The cord that bound the first beasts, and has not let go since. 420% damage and a 3.9s stun. Cannot miss.
+Its path is the whip: coiling whips, lashing curves, a whip cracking into light. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_bian_fateKnottingWhip.png
+-------------------------------------------------------------------------------
+
+"Fate-Knotting Whip", a transcendent-grade technique of Bian Cultivation.
+What it does: Ties knots in a foe’s fate so that its strength goes astray. 670% damage, and the foe strikes 41% weaker for 10s.
+Its path is the whip: coiling whips, lashing curves, a whip cracking into light. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_bian_primordialVineLash.png
+-------------------------------------------------------------------------------
+
+"Primordial Vine Lash", a primordial-grade technique of Bian Cultivation.
+What it does: Lashes with vines older than the forest, which keep growing in the wound. 550% damage, then 143% a second for 8s.
+Its path is the whip: coiling whips, lashing curves, a whip cracking into light. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_bian_chaosSerpentWhip.png
+-------------------------------------------------------------------------------
+
+"Chaos Serpent Whip", a chaos-grade technique of Bian Cultivation.
+What it does: Strikes from every side at once, like a nest of serpents. 4 strikes, 282% each.
+Its path is the whip: coiling whips, lashing curves, a whip cracking into light. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_bian_originTetheringCord.png
+-------------------------------------------------------------------------------
+
+"Origin-Tethering Cord", a origin-grade technique of Bian Cultivation.
+What it does: Ties a foe back to where it came from, and holds it there. 600% damage and a 3.9s stun. Cannot miss.
+Its path is the whip: coiling whips, lashing curves, a whip cracking into light. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_bian_genesisThreadLash.png
+-------------------------------------------------------------------------------
+
+"Genesis Thread Lash", a genesis-grade technique of Bian Cultivation.
+What it does: A lash as fine as the first thread ever spun, and as sure. 1100% damage. Cannot miss.
+Its path is the whip: coiling whips, lashing curves, a whip cracking into light. Show THIS technique as one bold subject from that world.
+Aura: an aura in the act of becoming, half-formed mountains and rivers drawing themselves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_bian_boundlessCoilingWhip.png
+-------------------------------------------------------------------------------
+
+"Boundless Coiling Whip", a boundless-grade technique of Bian Cultivation.
+What it does: A whip with no end, whose coils keep arriving. 5 strikes, 276% each.
+Its path is the whip: coiling whips, lashing curves, a whip cracking into light. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_bian_voidSnaringLash.png
+-------------------------------------------------------------------------------
+
+"Void-Snaring Lash", a unbound-grade technique of Bian Cultivation.
+What it does: Snares the space around a foe and pulls its guard apart. 1300% damage, and the foe is 41% easier to wound for 10s.
+Its path is the whip: coiling whips, lashing curves, a whip cracking into light. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_bian_eternalBindingOfStars.png
+-------------------------------------------------------------------------------
+
+"Eternal Binding of Stars", a eternal-grade technique of Bian Cultivation.
+What it does: Binds a foe as the stars are bound to their courses. 760% damage and a 3.9s stun. Cannot miss.
+Its path is the whip: coiling whips, lashing curves, a whip cracking into light. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
 
 ===============================================================================
-PART 7 - SHAN CULTIVATION (97 techniques)
+PART 7 - SHAN CULTIVATION (108 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -5343,6 +5838,15 @@ Its path is the fan: war fans opening, wind blades from a fan, a fan held before
 Aura: a radiant violet-and-gold aura, drifting clouds.
 
 -------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shan_goldenPhoenixFeatherFan.png
+-------------------------------------------------------------------------------
+
+"Golden Phoenix Feather Fan", a immortal-grade technique of Shan Cultivation.
+What it does: Each sweep scatters phoenix feathers that burn where they land. 320% damage, then 84% a second for 8s.
+Its path is the fan: war fans opening, wind blades from a fan, a fan held before the face. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
 SAVE AS: art/techniques/cat_shan_sunEclipsingDivineFan.png
 -------------------------------------------------------------------------------
 
@@ -5360,9 +5864,1049 @@ What it does: Separates mixed energies with a single controlled sweep. 630% dama
 Its path is the fan: war fans opening, wind blades from a fan, a fan held before the face. Show THIS technique as one bold subject from that world.
 Aura: a blazing violet aura with stars caught in it.
 
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shan_venerableMoonlitFan.png
+-------------------------------------------------------------------------------
+
+"Venerable Moonlit Fan", a divine-grade technique of Shan Cultivation.
+What it does: Moves like moonlight on water, there and gone. +48% attack speed and +1600000000 evasion for 28s.
+Its path is the fan: war fans opening, wind blades from a fan, a fan held before the face. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shan_ancestralLandscapeFan.png
+-------------------------------------------------------------------------------
+
+"Ancestral Landscape Fan", a ancestral-grade technique of Shan Cultivation.
+What it does: Opens a painted landscape between the cultivator and every blow. +160000000000 physique and +250000000000 qi shield for 29s.
+Its path is the fan: war fans opening, wind blades from a fan, a fan held before the face. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shan_fateFoldingFan.png
+-------------------------------------------------------------------------------
+
+"Fate-Folding Fan", a transcendent-grade technique of Shan Cultivation.
+What it does: Folds the moment shut with the fan, and the foe inside it. 470% damage and a 3.9s stun. Cannot miss.
+Its path is the fan: war fans opening, wind blades from a fan, a fan held before the face. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shan_primordialWindFan.png
+-------------------------------------------------------------------------------
+
+"Primordial Wind Fan", a primordial-grade technique of Shan Cultivation.
+What it does: Raises the first wind that ever blew, in gusts. 4 strikes, 264% each.
+Its path is the fan: war fans opening, wind blades from a fan, a fan held before the face. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shan_chaosCloudFan.png
+-------------------------------------------------------------------------------
+
+"Chaos Cloud Fan", a chaos-grade technique of Shan Cultivation.
+What it does: Fills the field with clouds of chaos that dull a foe’s strength. 780% damage, and the foe strikes 41% weaker for 10s.
+Its path is the fan: war fans opening, wind blades from a fan, a fan held before the face. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shan_originBreezeFan.png
+-------------------------------------------------------------------------------
+
+"Origin Breeze Fan", a origin-grade technique of Shan Cultivation.
+What it does: A breeze from before the world, which nothing can catch. +50% attack speed and +66000000000000000 evasion for 29s.
+Its path is the fan: war fans opening, wind blades from a fan, a fan held before the face. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shan_genesisInkFan.png
+-------------------------------------------------------------------------------
+
+"Genesis Ink Fan", a genesis-grade technique of Shan Cultivation.
+What it does: Paints over a foe’s defences with the ink the world was written in. 1100% damage, and the foe is 41% easier to wound for 10s.
+Its path is the fan: war fans opening, wind blades from a fan, a fan held before the face. Show THIS technique as one bold subject from that world.
+Aura: an aura in the act of becoming, half-formed mountains and rivers drawing themselves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shan_boundlessSkyFan.png
+-------------------------------------------------------------------------------
+
+"Boundless Sky Fan", a boundless-grade technique of Shan Cultivation.
+What it does: Opens the fan and the whole sky comes with it. 6 strikes, 230% each.
+Its path is the fan: war fans opening, wind blades from a fan, a fan held before the face. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shan_abyssalShadowFan.png
+-------------------------------------------------------------------------------
+
+"Abyssal Shadow Fan", a unbound-grade technique of Shan Cultivation.
+What it does: Casts a shadow from the deep that keeps cutting after it passes. 780% damage, then 196% a second for 8s.
+Its path is the fan: war fans opening, wind blades from a fan, a fan held before the face. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shan_eternalSpringFan.png
+-------------------------------------------------------------------------------
+
+"Eternal Spring Fan", a eternal-grade technique of Shan Cultivation.
+What it does: Holds all of spring in the fan and lets it out in one sweep. 2100% damage. Cannot miss.
+Its path is the fan: war fans opening, wind blades from a fan, a fan held before the face. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
 
 ===============================================================================
-PART 8 - QUAN CULTIVATION (101 techniques)
+PART 8 - GONG CULTIVATION (105 techniques)
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_0_s.png
+-------------------------------------------------------------------------------
+
+"Willow-Leaf Arrow", a mortal-grade technique of Gong Cultivation.
+What it does: 107% damage.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: plain and earthy, with a faint grey-brown aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_3_s.png
+-------------------------------------------------------------------------------
+
+"Wind-Reading Shaft", a earth-grade technique of Gong Cultivation.
+What it does: 317% damage.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_6_s.png
+-------------------------------------------------------------------------------
+
+"Nine Suns Arrow", a heaven-grade technique of Gong Cultivation.
+What it does: 351% damage.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_9_s.png
+-------------------------------------------------------------------------------
+
+"Unerring Shaft", a immortal-grade technique of Gong Cultivation.
+What it does: 350% damage.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_12_s.png
+-------------------------------------------------------------------------------
+
+"Arrow of Dao Arrow", a immortal-grade technique of Gong Cultivation.
+What it does: 315% damage.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_15_s.png
+-------------------------------------------------------------------------------
+
+"Formless String Shaft", a divine-grade technique of Gong Cultivation.
+What it does: 733% damage.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_18_s.png
+-------------------------------------------------------------------------------
+
+"Dao-Ruling Arrow", a ancestral-grade technique of Gong Cultivation.
+What it does: 3 strikes, 232% each — 696% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_21_s.png
+-------------------------------------------------------------------------------
+
+"Heaven-Defying Arrow Shaft", a transcendent-grade technique of Gong Cultivation.
+What it does: 3 strikes, 208% each — 624% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_24_s.png
+-------------------------------------------------------------------------------
+
+"Primordial Arrow", a primordial-grade technique of Gong Cultivation.
+What it does: 3 strikes, 173% each — 519% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_27_s.png
+-------------------------------------------------------------------------------
+
+"Chaos-Ordering Arrow Shaft", a chaos-grade technique of Gong Cultivation.
+What it does: 3 strikes, 379% each — 1137% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_30_s.png
+-------------------------------------------------------------------------------
+
+"Origin-Writing Arrow", a origin-grade technique of Gong Cultivation.
+What it does: 3 strikes, 344% each — 1032% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_33_s.png
+-------------------------------------------------------------------------------
+
+"Boundless Arrow Shaft", a boundless-grade technique of Gong Cultivation.
+What it does: 3 strikes, 297% each — 891% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_36_s.png
+-------------------------------------------------------------------------------
+
+"Gap-Walking Arrow", a unbound-grade technique of Gong Cultivation.
+What it does: 3 strikes, 240% each — 720% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_39_s.png
+-------------------------------------------------------------------------------
+
+"World-Shaping Arrow Shaft", a eternal-grade technique of Gong Cultivation.
+What it does: 3 strikes, 513% each — 1539% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_0_g.png
+-------------------------------------------------------------------------------
+
+"Willow-Leaf Piercing", a mortal-grade technique of Gong Cultivation.
+What it does: 80% damage, and 12% more for each point of Draw spent (it spends all of it, and needs at least half), and the foe loses 20% of its defence for 8s. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: plain and earthy, with a faint grey-brown aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_3_g.png
+-------------------------------------------------------------------------------
+
+"Wind-Reading Steady Aim", a earth-grade technique of Gong Cultivation.
+What it does: +20% attack and +10% critical chance for 15s, and +3 Draw.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_6_g.png
+-------------------------------------------------------------------------------
+
+"Nine Suns Full Draw", a heaven-grade technique of Gong Cultivation.
+What it does: A finisher: 200% damage, and 30% more for each point of Draw spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_9_g.png
+-------------------------------------------------------------------------------
+
+"Unerring Last Arrow", a immortal-grade technique of Gong Cultivation.
+What it does: A finisher: 250% damage, and 37% more for each point of Draw spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_12_g.png
+-------------------------------------------------------------------------------
+
+"Arrow of Dao Heartseeker", a immortal-grade technique of Gong Cultivation.
+What it does: 250% damage, and 38% more for each point of Draw spent (it spends all of it, and needs at least half), and the foe loses 32% of its defence for 8s. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_15_g.png
+-------------------------------------------------------------------------------
+
+"Formless String Piercing", a divine-grade technique of Gong Cultivation.
+What it does: 300% damage, and 44% more for each point of Draw spent (it spends all of it, and needs at least half), and the foe loses 35% of its defence for 8s. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_18_g.png
+-------------------------------------------------------------------------------
+
+"Dao-Ruling Arrow Steady Aim", a ancestral-grade technique of Gong Cultivation.
+What it does: +55% attack and +28% critical chance for 29s, and +3 Draw.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_21_g.png
+-------------------------------------------------------------------------------
+
+"Heaven-Defying Arrow Full Draw", a transcendent-grade technique of Gong Cultivation.
+What it does: A finisher: 450% damage, and 67% more for each point of Draw spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_24_g.png
+-------------------------------------------------------------------------------
+
+"Primordial Arrow Last Arrow", a primordial-grade technique of Gong Cultivation.
+What it does: A finisher: 490% damage, and 74% more for each point of Draw spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_27_g.png
+-------------------------------------------------------------------------------
+
+"Chaos-Ordering Arrow Heartseeker", a chaos-grade technique of Gong Cultivation.
+What it does: 460% damage, and 69% more for each point of Draw spent (it spends all of it, and needs at least half), and the foe loses 37% of its defence for 8s. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_30_g.png
+-------------------------------------------------------------------------------
+
+"Origin-Writing Arrow Piercing", a origin-grade technique of Gong Cultivation.
+What it does: 500% damage, and 75% more for each point of Draw spent (it spends all of it, and needs at least half), and the foe loses 37% of its defence for 8s. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_33_g.png
+-------------------------------------------------------------------------------
+
+"Boundless Arrow Steady Aim", a boundless-grade technique of Gong Cultivation.
+What it does: +55% attack and +28% critical chance for 29s, and +3 Draw.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_36_g.png
+-------------------------------------------------------------------------------
+
+"Gap-Walking Arrow Full Draw", a unbound-grade technique of Gong Cultivation.
+What it does: A finisher: 680% damage, and 103% more for each point of Draw spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_39_g.png
+-------------------------------------------------------------------------------
+
+"World-Shaping Arrow Last Arrow", a eternal-grade technique of Gong Cultivation.
+What it does: A finisher: 730% damage, and 110% more for each point of Draw spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_1_s.png
+-------------------------------------------------------------------------------
+
+"Hawk-Eyed Shot", a spiritual-grade technique of Gong Cultivation.
+What it does: 165% damage.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_4_s.png
+-------------------------------------------------------------------------------
+
+"Moon-Drawn Bolt", a earth-grade technique of Gong Cultivation.
+What it does: 176% damage.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_7_s.png
+-------------------------------------------------------------------------------
+
+"Heaven-Piercing Shot", a heaven-grade technique of Gong Cultivation.
+What it does: 456% damage.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_10_s.png
+-------------------------------------------------------------------------------
+
+"Star-Falling Bolt", a immortal-grade technique of Gong Cultivation.
+What it does: 467% damage.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_13_s.png
+-------------------------------------------------------------------------------
+
+"Endless Quiver Shot", a divine-grade technique of Gong Cultivation.
+What it does: 443% damage.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_16_s.png
+-------------------------------------------------------------------------------
+
+"World-Piercing Bolt", a divine-grade technique of Gong Cultivation.
+What it does: 384% damage.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_19_s.png
+-------------------------------------------------------------------------------
+
+"Dao-Commanding Arrow Shot", a ancestral-grade technique of Gong Cultivation.
+What it does: 3 strikes, 290% each — 870% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_22_s.png
+-------------------------------------------------------------------------------
+
+"Fate-Severing Arrow Bolt", a transcendent-grade technique of Gong Cultivation.
+What it does: 3 strikes, 269% each — 807% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_25_s.png
+-------------------------------------------------------------------------------
+
+"Primeval Arrow Shot", a primordial-grade technique of Gong Cultivation.
+What it does: 3 strikes, 238% each — 714% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_28_s.png
+-------------------------------------------------------------------------------
+
+"Chaos-Surpassing Arrow Bolt", a chaos-grade technique of Gong Cultivation.
+What it does: 3 strikes, 195% each — 585% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_31_s.png
+-------------------------------------------------------------------------------
+
+"Origin-Crowned Arrow Shot", a origin-grade technique of Gong Cultivation.
+What it does: 3 strikes, 424% each — 1272% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_34_s.png
+-------------------------------------------------------------------------------
+
+"Ever-Springing Arrow Bolt", a boundless-grade technique of Gong Cultivation.
+What it does: 3 strikes, 381% each — 1143% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_37_s.png
+-------------------------------------------------------------------------------
+
+"Abyss-Drawn Arrow Shot", a unbound-grade technique of Gong Cultivation.
+What it does: 3 strikes, 327% each — 981% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_40_s.png
+-------------------------------------------------------------------------------
+
+"Draft-Striking Arrow Bolt", a eternal-grade technique of Gong Cultivation.
+What it does: 3 strikes, 262% each — 786% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_1_g.png
+-------------------------------------------------------------------------------
+
+"Hawk-Eyed Full Draw", a spiritual-grade technique of Gong Cultivation.
+What it does: A finisher: 110% damage, and 17% more for each point of Draw spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_4_g.png
+-------------------------------------------------------------------------------
+
+"Moon-Drawn Last Arrow", a earth-grade technique of Gong Cultivation.
+What it does: A finisher: 160% damage, and 25% more for each point of Draw spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_7_g.png
+-------------------------------------------------------------------------------
+
+"Heaven-Piercing Heartseeker", a heaven-grade technique of Gong Cultivation.
+What it does: 180% damage, and 27% more for each point of Draw spent (it spends all of it, and needs at least half), and the foe loses 27% of its defence for 8s. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_10_g.png
+-------------------------------------------------------------------------------
+
+"Star-Falling Piercing", a immortal-grade technique of Gong Cultivation.
+What it does: 220% damage, and 34% more for each point of Draw spent (it spends all of it, and needs at least half), and the foe loses 30% of its defence for 8s. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_13_g.png
+-------------------------------------------------------------------------------
+
+"Endless Quiver Steady Aim", a divine-grade technique of Gong Cultivation.
+What it does: +45% attack and +23% critical chance for 25s, and +3 Draw.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_16_g.png
+-------------------------------------------------------------------------------
+
+"World-Piercing Full Draw", a divine-grade technique of Gong Cultivation.
+What it does: A finisher: 360% damage, and 55% more for each point of Draw spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_19_g.png
+-------------------------------------------------------------------------------
+
+"Dao-Commanding Arrow Last Arrow", a ancestral-grade technique of Gong Cultivation.
+What it does: A finisher: 410% damage, and 62% more for each point of Draw spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_22_g.png
+-------------------------------------------------------------------------------
+
+"Fate-Severing Arrow Heartseeker", a transcendent-grade technique of Gong Cultivation.
+What it does: 390% damage, and 59% more for each point of Draw spent (it spends all of it, and needs at least half), and the foe loses 37% of its defence for 8s. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_25_g.png
+-------------------------------------------------------------------------------
+
+"Primeval Arrow Piercing", a primordial-grade technique of Gong Cultivation.
+What it does: 430% damage, and 65% more for each point of Draw spent (it spends all of it, and needs at least half), and the foe loses 37% of its defence for 8s. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_28_g.png
+-------------------------------------------------------------------------------
+
+"Chaos-Surpassing Arrow Steady Aim", a chaos-grade technique of Gong Cultivation.
+What it does: +55% attack and +28% critical chance for 29s, and +3 Draw.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_31_g.png
+-------------------------------------------------------------------------------
+
+"Origin-Crowned Arrow Full Draw", a origin-grade technique of Gong Cultivation.
+What it does: A finisher: 600% damage, and 91% more for each point of Draw spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_34_g.png
+-------------------------------------------------------------------------------
+
+"Ever-Springing Arrow Last Arrow", a boundless-grade technique of Gong Cultivation.
+What it does: A finisher: 650% damage, and 98% more for each point of Draw spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_37_g.png
+-------------------------------------------------------------------------------
+
+"Abyss-Drawn Arrow Heartseeker", a unbound-grade technique of Gong Cultivation.
+What it does: 590% damage, and 89% more for each point of Draw spent (it spends all of it, and needs at least half), and the foe loses 37% of its defence for 8s. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_40_g.png
+-------------------------------------------------------------------------------
+
+"Draft-Striking Arrow Piercing", a eternal-grade technique of Gong Cultivation.
+What it does: 640% damage, and 95% more for each point of Draw spent (it spends all of it, and needs at least half), and the foe loses 37% of its defence for 8s. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gong_willowLeafArrow.png
+-------------------------------------------------------------------------------
+
+"Willow Leaf Arrow", a mortal-grade technique of Gong Cultivation.
+What it does: A plain arrow, loosed at the one moment the leaf stops turning. 200% damage.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: plain and earthy, with a faint grey-brown aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_2_s.png
+-------------------------------------------------------------------------------
+
+"Far-Seeing Volley", a spiritual-grade technique of Gong Cultivation.
+What it does: 3 strikes, 79% each — 237% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_5_s.png
+-------------------------------------------------------------------------------
+
+"Frost-Fletched Loosing", a heaven-grade technique of Gong Cultivation.
+What it does: 3 strikes, 86% each — 258% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_8_s.png
+-------------------------------------------------------------------------------
+
+"Void-Seeking Volley", a heaven-grade technique of Gong Cultivation.
+What it does: 3 strikes, 82% each — 246% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_11_s.png
+-------------------------------------------------------------------------------
+
+"Sky-Nailing Loosing", a immortal-grade technique of Gong Cultivation.
+What it does: 3 strikes, 198% each — 594% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_14_s.png
+-------------------------------------------------------------------------------
+
+"Origin-Seeking Volley", a divine-grade technique of Gong Cultivation.
+What it does: 3 strikes, 194% each — 582% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_17_s.png
+-------------------------------------------------------------------------------
+
+"Ancestral Loosing", a ancestral-grade technique of Gong Cultivation.
+What it does: 3 strikes, 178% each — 534% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_20_s.png
+-------------------------------------------------------------------------------
+
+"Dao-Crowning Arrow Volley", a ancestral-grade technique of Gong Cultivation.
+What it does: 3 strikes, 150% each — 450% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_23_s.png
+-------------------------------------------------------------------------------
+
+"Timeless Arrow Loosing", a transcendent-grade technique of Gong Cultivation.
+What it does: 3 strikes, 334% each — 1002% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_26_s.png
+-------------------------------------------------------------------------------
+
+"Chaos-Ruling Arrow Volley", a chaos-grade technique of Gong Cultivation.
+What it does: 3 strikes, 307% each — 921% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_29_s.png
+-------------------------------------------------------------------------------
+
+"Origin-Finding Arrow Loosing", a origin-grade technique of Gong Cultivation.
+What it does: 3 strikes, 268% each — 804% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_32_s.png
+-------------------------------------------------------------------------------
+
+"Genesis Arrow Volley", a genesis-grade technique of Gong Cultivation.
+What it does: 3 strikes, 217% each — 651% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an aura in the act of becoming, half-formed mountains and rivers drawing themselves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_35_s.png
+-------------------------------------------------------------------------------
+
+"Nameless Arrow Loosing", a unbound-grade technique of Gong Cultivation.
+What it does: 3 strikes, 468% each — 1404% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_38_s.png
+-------------------------------------------------------------------------------
+
+"Rule-Breaking Arrow Volley", a unbound-grade technique of Gong Cultivation.
+What it does: 3 strikes, 418% each — 1254% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_41_s.png
+-------------------------------------------------------------------------------
+
+"Everlasting Arrow Loosing", a eternal-grade technique of Gong Cultivation.
+What it does: 3 strikes, 357% each — 1071% in all.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_2_g.png
+-------------------------------------------------------------------------------
+
+"Far-Seeing Heartseeker", a spiritual-grade technique of Gong Cultivation.
+What it does: 110% damage, and 17% more for each point of Draw spent (it spends all of it, and needs at least half), and the foe loses 22% of its defence for 8s. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_5_g.png
+-------------------------------------------------------------------------------
+
+"Frost-Fletched Piercing", a heaven-grade technique of Gong Cultivation.
+What it does: 150% damage, and 23% more for each point of Draw spent (it spends all of it, and needs at least half), and the foe loses 25% of its defence for 8s. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_8_g.png
+-------------------------------------------------------------------------------
+
+"Void-Seeking Steady Aim", a heaven-grade technique of Gong Cultivation.
+What it does: +32% attack and +16% critical chance for 20s, and +3 Draw.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_11_g.png
+-------------------------------------------------------------------------------
+
+"Sky-Nailing Full Draw", a immortal-grade technique of Gong Cultivation.
+What it does: A finisher: 280% damage, and 42% more for each point of Draw spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_14_g.png
+-------------------------------------------------------------------------------
+
+"Origin-Seeking Last Arrow", a divine-grade technique of Gong Cultivation.
+What it does: A finisher: 330% damage, and 50% more for each point of Draw spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_17_g.png
+-------------------------------------------------------------------------------
+
+"Ancestral Heartseeker", a ancestral-grade technique of Gong Cultivation.
+What it does: 320% damage, and 49% more for each point of Draw spent (it spends all of it, and needs at least half), and the foe loses 37% of its defence for 8s. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_20_g.png
+-------------------------------------------------------------------------------
+
+"Dao-Crowning Arrow Piercing", a ancestral-grade technique of Gong Cultivation.
+What it does: 360% damage, and 55% more for each point of Draw spent (it spends all of it, and needs at least half), and the foe loses 37% of its defence for 8s. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_23_g.png
+-------------------------------------------------------------------------------
+
+"Timeless Arrow Steady Aim", a transcendent-grade technique of Gong Cultivation.
+What it does: +55% attack and +28% critical chance for 29s, and +3 Draw.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_26_g.png
+-------------------------------------------------------------------------------
+
+"Chaos-Ruling Arrow Full Draw", a chaos-grade technique of Gong Cultivation.
+What it does: A finisher: 520% damage, and 79% more for each point of Draw spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_29_g.png
+-------------------------------------------------------------------------------
+
+"Origin-Finding Arrow Last Arrow", a origin-grade technique of Gong Cultivation.
+What it does: A finisher: 570% damage, and 86% more for each point of Draw spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_32_g.png
+-------------------------------------------------------------------------------
+
+"Genesis Arrow Heartseeker", a genesis-grade technique of Gong Cultivation.
+What it does: 530% damage, and 79% more for each point of Draw spent (it spends all of it, and needs at least half), and the foe loses 37% of its defence for 8s. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an aura in the act of becoming, half-formed mountains and rivers drawing themselves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_35_g.png
+-------------------------------------------------------------------------------
+
+"Nameless Arrow Piercing", a unbound-grade technique of Gong Cultivation.
+What it does: 570% damage, and 85% more for each point of Draw spent (it spends all of it, and needs at least half), and the foe loses 37% of its defence for 8s. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_38_g.png
+-------------------------------------------------------------------------------
+
+"Rule-Breaking Arrow Steady Aim", a unbound-grade technique of Gong Cultivation.
+What it does: +55% attack and +28% critical chance for 29s, and +3 Draw.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_gong_41_g.png
+-------------------------------------------------------------------------------
+
+"Everlasting Arrow Full Draw", a eternal-grade technique of Gong Cultivation.
+What it does: A finisher: 760% damage, and 115% more for each point of Draw spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gong_sevenStarsVolley.png
+-------------------------------------------------------------------------------
+
+"Seven Stars Volley", a spiritual-grade technique of Gong Cultivation.
+What it does: Seven arrows in the time it takes to draw one. 7 strikes, 35% each.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gong_armourSplittingShaft.png
+-------------------------------------------------------------------------------
+
+"Armour-Splitting Shaft", a spiritual-grade technique of Gong Cultivation.
+What it does: A bodkin head that finds the gap a smith left. 240% damage. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gong_driftingCloudArchery.png
+-------------------------------------------------------------------------------
+
+"Drifting Cloud Archery", a earth-grade technique of Gong Cultivation.
+What it does: Loosing while moving, so the foe never knows where you stand. +18% attack speed and +210 evasion for 15s.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gong_falconStoopArrow.png
+-------------------------------------------------------------------------------
+
+"Falcon-Stoop Arrow", a earth-grade technique of Gong Cultivation.
+What it does: Shot high, and falls on the foe faster than it rose. 470% damage. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gong_thunderheadRain.png
+-------------------------------------------------------------------------------
+
+"Thunderhead Rain", a heaven-grade technique of Gong Cultivation.
+What it does: A rain of arrows from a cloud you drew yourself. 5 strikes, 83% each.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gong_frostNailSealingShot.png
+-------------------------------------------------------------------------------
+
+"Frost-Nail Sealing Shot", a heaven-grade technique of Gong Cultivation.
+What it does: An arrow of cold qi that pins the foe to where it stood. 240% damage and a 2.5s stun. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gong_moonBowSaintArt.png
+-------------------------------------------------------------------------------
+
+"Moon-Bow Saint Art", a immortal-grade technique of Gong Cultivation.
+What it does: Draws the moon’s light along the string and through every guard. 450% damage, and the foe is 29% easier to wound for 10s.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gong_heavenNailingArrow.png
+-------------------------------------------------------------------------------
+
+"Heaven-Nailing Arrow", a immortal-grade technique of Gong Cultivation.
+What it does: Loosed upward, and heaven does not move until it is pulled out. 510% damage. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gong_sunsetBurningShaft.png
+-------------------------------------------------------------------------------
+
+"Sunset Burning Shaft", a immortal-grade technique of Gong Cultivation.
+What it does: An arrow that keeps burning in the wound it made. 320% damage, then 84% a second for 8s.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gong_nineSunsShootingArt.png
+-------------------------------------------------------------------------------
+
+"Nine Suns Shooting Art", a divine-grade technique of Gong Cultivation.
+What it does: The art the old archer used on the suns, one arrow at a time. 900% damage. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gong_venerableWindlessShot.png
+-------------------------------------------------------------------------------
+
+"Venerable Windless Shot", a divine-grade technique of Gong Cultivation.
+What it does: Loosed into still air, so nothing turns it. +48% attack speed and +1600000000 evasion for 28s.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gong_ancestralQuiver.png
+-------------------------------------------------------------------------------
+
+"Ancestral Quiver", a ancestral-grade technique of Gong Cultivation.
+What it does: Arrows held in the air around the archer, turning blows aside. +160000000000 physique and +250000000000 qi shield for 29s.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gong_fateSeveringArrow.png
+-------------------------------------------------------------------------------
+
+"Fate-Severing Arrow", a transcendent-grade technique of Gong Cultivation.
+What it does: Cuts the thread between the foe and its next move. 470% damage and a 3.9s stun. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gong_primordialRainOfArrows.png
+-------------------------------------------------------------------------------
+
+"Primordial Rain of Arrows", a primordial-grade technique of Gong Cultivation.
+What it does: Every arrow ever made, falling at once. 6 strikes, 176% each.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gong_chaosSeekingShaft.png
+-------------------------------------------------------------------------------
+
+"Chaos-Seeking Shaft", a chaos-grade technique of Gong Cultivation.
+What it does: An arrow that follows the foe’s strength and drinks it. 780% damage, and the foe strikes 41% weaker for 10s.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gong_originStringArt.png
+-------------------------------------------------------------------------------
+
+"Origin String Art", a origin-grade technique of Gong Cultivation.
+What it does: The first string ever drawn, and the speed it had. +50% attack speed and +66000000000000000 evasion for 29s.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gong_genesisFletching.png
+-------------------------------------------------------------------------------
+
+"Genesis Fletching", a genesis-grade technique of Gong Cultivation.
+What it does: Arrows fletched with the feathers the world was written with. 1100% damage, and the foe is 41% easier to wound for 10s.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an aura in the act of becoming, half-formed mountains and rivers drawing themselves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gong_boundlessSkyVolley.png
+-------------------------------------------------------------------------------
+
+"Boundless Sky Volley", a boundless-grade technique of Gong Cultivation.
+What it does: Draws the whole sky back, and lets it go. 8 strikes, 173% each.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gong_abyssalHeartseeker.png
+-------------------------------------------------------------------------------
+
+"Abyssal Heartseeker", a unbound-grade technique of Gong Cultivation.
+What it does: Finds the heart of a thing that has no heart. 1300% damage. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_gong_eternalLastArrow.png
+-------------------------------------------------------------------------------
+
+"Eternal Last Arrow", a eternal-grade technique of Gong Cultivation.
+What it does: The arrow that is always the last one loosed. 2100% damage. Cannot miss.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+
+===============================================================================
+PART 9 - QUAN CULTIVATION (112 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -6266,6 +7810,15 @@ Its path is the fist and the body: striking fists, palms, bronze and gold skin, 
 Aura: a radiant violet-and-gold aura, drifting clouds.
 
 -------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_quan_goldenBodyOfAHundredForgings.png
+-------------------------------------------------------------------------------
+
+"Golden Body of a Hundred Forgings", a immortal-grade technique of Quan Cultivation.
+What it does: Hammers the body a hundred times until it rings like struck gold. +12000000 physique and +19000000 qi shield for 24s.
+Its path is the fist and the body: striking fists, palms, bronze and gold skin, shockwaves. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
 SAVE AS: art/techniques/cat_quan_worldBearingPrimordialFrame.png
 -------------------------------------------------------------------------------
 
@@ -6274,9 +7827,99 @@ What it does: Develops a body capable of bearing extraordinary spiritual pressur
 Its path is the fist and the body: striking fists, palms, bronze and gold skin, shockwaves. Show THIS technique as one bold subject from that world.
 Aura: a blazing violet aura with stars caught in it.
 
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_quan_venerableDragonElephantFrame.png
+-------------------------------------------------------------------------------
+
+"Venerable Dragon-Elephant Frame", a divine-grade technique of Quan Cultivation.
+What it does: Gives the body the strength of a dragon and the weight of an elephant. +60% attack and +30% critical chance for 28s.
+Its path is the fist and the body: striking fists, palms, bronze and gold skin, shockwaves. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_quan_ancestralBloodFurnace.png
+-------------------------------------------------------------------------------
+
+"Ancestral Blood Furnace", a ancestral-grade technique of Quan Cultivation.
+What it does: Lights a furnace in the blood that feeds on every blow it lands. 600% damage, and 63% lifesteal for 29s.
+Its path is the fist and the body: striking fists, palms, bronze and gold skin, shockwaves. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_quan_fateDefyingBoneCanon.png
+-------------------------------------------------------------------------------
+
+"Fate-Defying Bone Canon", a transcendent-grade technique of Quan Cultivation.
+What it does: Rebuilds the bones so that what was written for them no longer holds. +8700000000000 physique and +14000000000000 qi shield for 29s.
+Its path is the fist and the body: striking fists, palms, bronze and gold skin, shockwaves. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_quan_primordialGiantsBody.png
+-------------------------------------------------------------------------------
+
+"Primordial Giant’s Body", a primordial-grade technique of Quan Cultivation.
+What it does: Wakes the giant every body remembers from before the world was small. 1500% damage. Cannot miss.
+Its path is the fist and the body: striking fists, palms, bronze and gold skin, shockwaves. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_quan_chaosTemperedFlesh.png
+-------------------------------------------------------------------------------
+
+"Chaos-Tempered Flesh", a chaos-grade technique of Quan Cultivation.
+What it does: Tempers flesh in chaos qi until a wound forgets it was made. Restores 37% of your vitality.
+Its path is the fist and the body: striking fists, palms, bronze and gold skin, shockwaves. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_quan_originMarrowRebirth.png
+-------------------------------------------------------------------------------
+
+"Origin Marrow Rebirth", a origin-grade technique of Quan Cultivation.
+What it does: Returns the marrow to its first purity and lets the body grow again from it. Restores 37% of your vitality.
+Its path is the fist and the body: striking fists, palms, bronze and gold skin, shockwaves. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_quan_genesisStarBody.png
+-------------------------------------------------------------------------------
+
+"Genesis Star Body", a genesis-grade technique of Quan Cultivation.
+What it does: Gathers starlight into the meridians until the body burns with it. +63% attack and +32% critical chance for 29s.
+Its path is the fist and the body: striking fists, palms, bronze and gold skin, shockwaves. Show THIS technique as one bold subject from that world.
+Aura: an aura in the act of becoming, half-formed mountains and rivers drawing themselves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_quan_boundlessVajraBody.png
+-------------------------------------------------------------------------------
+
+"Boundless Vajra Body", a boundless-grade technique of Quan Cultivation.
+What it does: A body without an edge to break and without a limit to its weight. +79000000000000000000 physique and +120000000000000000000 qi shield for 29s.
+Its path is the fist and the body: striking fists, palms, bronze and gold skin, shockwaves. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_quan_abyssForgedSinews.png
+-------------------------------------------------------------------------------
+
+"Abyss-Forged Sinews", a unbound-grade technique of Quan Cultivation.
+What it does: Sinews drawn from the deep, quick as a snapping cable. 3 strikes, 498% each.
+Its path is the fist and the body: striking fists, palms, bronze and gold skin, shockwaves. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_quan_eternalUndyingFrame.png
+-------------------------------------------------------------------------------
+
+"Eternal Undying Frame", a eternal-grade technique of Quan Cultivation.
+What it does: A frame that takes back from the world whatever the world takes from it. 1100% damage, and 63% lifesteal for 29s.
+Its path is the fist and the body: striking fists, palms, bronze and gold skin, shockwaves. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
 
 ===============================================================================
-PART 9 - SOUL CULTIVATION (98 techniques)
+PART 10 - SOUL CULTIVATION (109 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -7153,6 +8796,15 @@ Its path is the soul: pale spirit flames, a ghostly second self, eyes of light, 
 Aura: a radiant violet-and-gold aura, drifting clouds.
 
 -------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_soul_goldenLampSoulSutra.png
+-------------------------------------------------------------------------------
+
+"Golden Lamp Soul Sutra", a immortal-grade technique of Soul Cultivation.
+What it does: Lights a lamp in the sea of consciousness whose beam finds any hidden thought. 540% damage. Cannot miss.
+Its path is the soul: pale spirit flames, a ghostly second self, eyes of light, drifting souls. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
 SAVE AS: art/techniques/cat_soul_primordialTrueSelfCanon.png
 -------------------------------------------------------------------------------
 
@@ -7161,9 +8813,99 @@ What it does: Anchors personal identity against possession, illusions, and corru
 Its path is the soul: pale spirit flames, a ghostly second self, eyes of light, drifting souls. Show THIS technique as one bold subject from that world.
 Aura: a blazing violet aura with stars caught in it.
 
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_soul_venerableMindPalaceCanon.png
+-------------------------------------------------------------------------------
+
+"Venerable Mind Palace Canon", a divine-grade technique of Soul Cultivation.
+What it does: Builds a palace of will around the soul, every gate barred from within. +2800000000 physique and +4400000000 qi shield for 28s.
+Its path is the soul: pale spirit flames, a ghostly second self, eyes of light, drifting souls. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_soul_ancestralSoulBell.png
+-------------------------------------------------------------------------------
+
+"Ancestral Soul Bell", a ancestral-grade technique of Soul Cultivation.
+What it does: Strikes a bell only souls can hear, and leaves them ringing. 420% damage and a 3.9s stun. Cannot miss.
+Its path is the soul: pale spirit flames, a ghostly second self, eyes of light, drifting souls. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_soul_fateReadingSoulArt.png
+-------------------------------------------------------------------------------
+
+"Fate-Reading Soul Art", a transcendent-grade technique of Soul Cultivation.
+What it does: Reads where an opponent’s intent will go and stands there first. 670% damage, and the foe strikes 41% weaker for 10s.
+Its path is the soul: pale spirit flames, a ghostly second self, eyes of light, drifting souls. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_soul_primordialSpiritSea.png
+-------------------------------------------------------------------------------
+
+"Primordial Spirit Sea", a primordial-grade technique of Soul Cultivation.
+What it does: Lets the whole sea of consciousness rise as one wave. 1500% damage. Cannot miss.
+Its path is the soul: pale spirit flames, a ghostly second self, eyes of light, drifting souls. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_soul_chaosMindForge.png
+-------------------------------------------------------------------------------
+
+"Chaos Mind Forge", a chaos-grade technique of Soul Cultivation.
+What it does: Hammers scattered thoughts into a single blade of will. 980% damage. Cannot miss.
+Its path is the soul: pale spirit flames, a ghostly second self, eyes of light, drifting souls. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_soul_originSoulMirror.png
+-------------------------------------------------------------------------------
+
+"Origin Soul Mirror", a origin-grade technique of Soul Cultivation.
+What it does: Shows the soul its own first shape, and the soul remembers it. Restores 37% of your vitality.
+Its path is the soul: pale spirit flames, a ghostly second self, eyes of light, drifting souls. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_soul_genesisThoughtSeeds.png
+-------------------------------------------------------------------------------
+
+"Genesis Thought Seeds", a genesis-grade technique of Soul Cultivation.
+What it does: Plants small thoughts in a foe’s mind that bloom all at once. 4 strikes, 316% each.
+Its path is the soul: pale spirit flames, a ghostly second self, eyes of light, drifting souls. Show THIS technique as one bold subject from that world.
+Aura: an aura in the act of becoming, half-formed mountains and rivers drawing themselves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_soul_boundlessSoulSky.png
+-------------------------------------------------------------------------------
+
+"Boundless Soul Sky", a boundless-grade technique of Soul Cultivation.
+What it does: Spreads the soul so wide that a blow finds nothing to strike. +79000000000000000000 physique and +120000000000000000000 qi shield for 29s.
+Its path is the soul: pale spirit flames, a ghostly second self, eyes of light, drifting souls. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_soul_namelessSelfCanon.png
+-------------------------------------------------------------------------------
+
+"Nameless Self Canon", a unbound-grade technique of Soul Cultivation.
+What it does: Forgets its own name so that no curse or claim can hold it. 1000% damage, and the foe strikes 41% weaker for 10s.
+Its path is the soul: pale spirit flames, a ghostly second self, eyes of light, drifting souls. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_soul_eternalSoulLamp.png
+-------------------------------------------------------------------------------
+
+"Eternal Soul Lamp", a eternal-grade technique of Soul Cultivation.
+What it does: Burns the lamp that was lit at the first breath, all at once. 2100% damage. Cannot miss.
+Its path is the soul: pale spirit flames, a ghostly second self, eyes of light, drifting souls. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
 
 ===============================================================================
-PART 10 - FIVE ELEMENTS SPELLCRAFT (105 techniques)
+PART 11 - FIVE ELEMENTS SPELLCRAFT (116 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -8103,6 +9845,15 @@ Its path is spells of the elements: fire, water, lightning, wind and ice drawn a
 Aura: a radiant violet-and-gold aura, drifting clouds.
 
 -------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_spell_goldenSunFurnace.png
+-------------------------------------------------------------------------------
+
+"Golden Sun Furnace", a immortal-grade technique of Five Elements Spellcraft.
+What it does: Calls down a furnace of sunfire on a single foe. 860% damage. Cannot miss.
+Its path is spells of the elements: fire, water, lightning, wind and ice drawn as shapes of qi. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
 SAVE AS: art/techniques/cat_spell_primordialFivefoldReturn.png
 -------------------------------------------------------------------------------
 
@@ -8111,9 +9862,99 @@ What it does: Recombines the five elements into origin qi for one powerful relea
 Its path is spells of the elements: fire, water, lightning, wind and ice drawn as shapes of qi. Show THIS technique as one bold subject from that world.
 Aura: a blazing violet aura with stars caught in it.
 
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_spell_venerableGlacierSeal.png
+-------------------------------------------------------------------------------
+
+"Venerable Glacier Seal", a divine-grade technique of Five Elements Spellcraft.
+What it does: Seals a foe inside a glacier that takes an age to melt. 370% damage and a 3.8s stun. Cannot miss.
+Its path is spells of the elements: fire, water, lightning, wind and ice drawn as shapes of qi. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_spell_ancestralFivePeaksSeal.png
+-------------------------------------------------------------------------------
+
+"Ancestral Five Peaks Seal", a ancestral-grade technique of Five Elements Spellcraft.
+What it does: Raises five mountains around the caster as a wall. +160000000000 physique and +250000000000 qi shield for 29s.
+Its path is spells of the elements: fire, water, lightning, wind and ice drawn as shapes of qi. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_spell_fateWeavingWoodSpell.png
+-------------------------------------------------------------------------------
+
+"Fate-Weaving Wood Spell", a transcendent-grade technique of Five Elements Spellcraft.
+What it does: Grows a vine through the threads of a foe’s fate. 500% damage, then 129% a second for 8s.
+Its path is spells of the elements: fire, water, lightning, wind and ice drawn as shapes of qi. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_spell_primordialMetalRain.png
+-------------------------------------------------------------------------------
+
+"Primordial Metal Rain", a primordial-grade technique of Five Elements Spellcraft.
+What it does: Rains down the first metal ever forged, as blades. 5 strikes, 212% each.
+Its path is spells of the elements: fire, water, lightning, wind and ice drawn as shapes of qi. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_spell_chaosFivefoldStorm.png
+-------------------------------------------------------------------------------
+
+"Chaos Fivefold Storm", a chaos-grade technique of Five Elements Spellcraft.
+What it does: Lets the five elements rage together, each feeding the next. 1200% damage, +153% for each link of the elemental chain it spends. Cannot miss.
+Its path is spells of the elements: fire, water, lightning, wind and ice drawn as shapes of qi. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_spell_originFlameLotus.png
+-------------------------------------------------------------------------------
+
+"Origin Flame Lotus", a origin-grade technique of Five Elements Spellcraft.
+What it does: Blooms a lotus of the first fire on a foe. 660% damage, then 165% a second for 8s.
+Its path is spells of the elements: fire, water, lightning, wind and ice drawn as shapes of qi. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_spell_genesisTideSpell.png
+-------------------------------------------------------------------------------
+
+"Genesis Tide Spell", a genesis-grade technique of Five Elements Spellcraft.
+What it does: Raises the tide that covered the world before land. 1200% damage.
+Its path is spells of the elements: fire, water, lightning, wind and ice drawn as shapes of qi. Show THIS technique as one bold subject from that world.
+Aura: an aura in the act of becoming, half-formed mountains and rivers drawing themselves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_spell_boundlessForestCanon.png
+-------------------------------------------------------------------------------
+
+"Boundless Forest Canon", a boundless-grade technique of Five Elements Spellcraft.
+What it does: Grows a forest within the body that heals what it touches. Restores 37% of your vitality.
+Its path is spells of the elements: fire, water, lightning, wind and ice drawn as shapes of qi. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_spell_abyssalEarthSeal.png
+-------------------------------------------------------------------------------
+
+"Abyssal Earth Seal", a unbound-grade technique of Five Elements Spellcraft.
+What it does: Opens the earth beneath a foe and lets the deep pull at it. 1000% damage, and the foe strikes 41% weaker for 10s.
+Its path is spells of the elements: fire, water, lightning, wind and ice drawn as shapes of qi. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_spell_eternalFiveElementsReturn.png
+-------------------------------------------------------------------------------
+
+"Eternal Five Elements Return", a eternal-grade technique of Five Elements Spellcraft.
+What it does: Returns the five elements to one, and spends them all at once. 1700% damage, +212% for each link of the elemental chain it spends. Cannot miss.
+Its path is spells of the elements: fire, water, lightning, wind and ice drawn as shapes of qi. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
 
 ===============================================================================
-PART 11 - POISON & GU ARTS (100 techniques)
+PART 12 - POISON & GU ARTS (111 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -9008,6 +10849,15 @@ Its path is poison and gu: green-black venom, insects, mist, needles, withered t
 Aura: a radiant violet-and-gold aura, drifting clouds.
 
 -------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_poison_goldenSilkwormGuCanon.png
+-------------------------------------------------------------------------------
+
+"Golden Silkworm Gu Canon", a immortal-grade technique of Poison & Gu Arts.
+What it does: Raises golden silkworms whose bite gnaws at qi itself. 380% damage and 7 venom.
+Its path is poison and gu: green-black venom, insects, mist, needles, withered things. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
 SAVE AS: art/techniques/cat_poison_primordialMyriadGuAncestorCanon.png
 -------------------------------------------------------------------------------
 
@@ -9016,9 +10866,99 @@ What it does: Cultivates a progenitor Gu capable of producing divergent spiritua
 Its path is poison and gu: green-black venom, insects, mist, needles, withered things. Show THIS technique as one bold subject from that world.
 Aura: a blazing violet aura with stars caught in it.
 
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_poison_venerableCorpseLotusGu.png
+-------------------------------------------------------------------------------
+
+"Venerable Corpse Lotus Gu", a divine-grade technique of Poison & Gu Arts.
+What it does: Plants a lotus Gu that blooms when the venom around it is ripe. 660% damage, and +78% for every venom it bursts.
+Its path is poison and gu: green-black venom, insects, mist, needles, withered things. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_poison_ancestralHundredGuCauldron.png
+-------------------------------------------------------------------------------
+
+"Ancestral Hundred Gu Cauldron", a ancestral-grade technique of Poison & Gu Arts.
+What it does: Seals a hundred Gu in a cauldron and keeps only the last one living. 530% damage and 9 venom.
+Its path is poison and gu: green-black venom, insects, mist, needles, withered things. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_poison_fateEatingGu.png
+-------------------------------------------------------------------------------
+
+"Fate-Eating Gu", a transcendent-grade technique of Poison & Gu Arts.
+What it does: A Gu that eats a foe’s luck, and its strength with it. 670% damage, and the foe strikes 41% weaker for 10s.
+Its path is poison and gu: green-black venom, insects, mist, needles, withered things. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_poison_primordialMiasmaSea.png
+-------------------------------------------------------------------------------
+
+"Primordial Miasma Sea", a primordial-grade technique of Poison & Gu Arts.
+What it does: Floods the field with the first rot, which nothing escapes. 550% damage, then 143% a second for 8s.
+Its path is poison and gu: green-black venom, insects, mist, needles, withered things. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_poison_chaosBroodMother.png
+-------------------------------------------------------------------------------
+
+"Chaos Brood Mother", a chaos-grade technique of Poison & Gu Arts.
+What it does: A brood mother that lays a new venom with every heartbeat. 690% damage and 9 venom.
+Its path is poison and gu: green-black venom, insects, mist, needles, withered things. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_poison_originGuOfFirstHunger.png
+-------------------------------------------------------------------------------
+
+"Origin Gu of First Hunger", a origin-grade technique of Poison & Gu Arts.
+What it does: Wakes the hunger every Gu was born from, and feeds it the venom. 1100% damage, and +125% for every venom it bursts.
+Its path is poison and gu: green-black venom, insects, mist, needles, withered things. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_poison_genesisSporeArt.png
+-------------------------------------------------------------------------------
+
+"Genesis Spore Art", a genesis-grade technique of Poison & Gu Arts.
+What it does: Seeds a foe with spores that grow the longer the fight runs. 660% damage, then 174% a second for 8s.
+Its path is poison and gu: green-black venom, insects, mist, needles, withered things. Show THIS technique as one bold subject from that world.
+Aura: an aura in the act of becoming, half-formed mountains and rivers drawing themselves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_poison_boundlessSwarmScripture.png
+-------------------------------------------------------------------------------
+
+"Boundless Swarm Scripture", a boundless-grade technique of Poison & Gu Arts.
+What it does: Commands a swarm so large it darkens the sky. 840% damage and 9 venom.
+Its path is poison and gu: green-black venom, insects, mist, needles, withered things. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_poison_abyssWormCovenant.png
+-------------------------------------------------------------------------------
+
+"Abyss Worm Covenant", a unbound-grade technique of Poison & Gu Arts.
+What it does: Calls worms from the deep that eat through any armour. 1300% damage, and the foe is 41% easier to wound for 10s.
+Its path is poison and gu: green-black venom, insects, mist, needles, withered things. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_poison_eternalGuAncestorRebirth.png
+-------------------------------------------------------------------------------
+
+"Eternal Gu Ancestor Rebirth", a eternal-grade technique of Poison & Gu Arts.
+What it does: The ancestor of all Gu, reborn, which bursts every venom it finds. 1400% damage, and +159% for every venom it bursts.
+Its path is poison and gu: green-black venom, insects, mist, needles, withered things. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
 
 ===============================================================================
-PART 12 - FORMATION COMBAT (100 techniques)
+PART 13 - FORMATION COMBAT (111 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -9904,6 +11844,15 @@ Its path is formations: array flags, glowing circles, lines of light on the grou
 Aura: a radiant violet-and-gold aura, drifting clouds.
 
 -------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_formation_goldenLockArray.png
+-------------------------------------------------------------------------------
+
+"Golden Lock Array", a immortal-grade technique of Formation Combat.
+What it does: Locks a foe inside a golden lattice of array lines. 310% damage and a 3.1s stun. Cannot miss.
+Its path is formations: array flags, glowing circles, lines of light on the ground, trigrams. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
 SAVE AS: art/techniques/cat_formation_walkingHeavenlyFormation.png
 -------------------------------------------------------------------------------
 
@@ -9920,3 +11869,93 @@ SAVE AS: art/techniques/cat_formation_worldAsArrayPrimordialCanon.png
 What it does: Treats a vast territory’s natural energy flows as formation lines. 1000% damage. Cannot miss.
 Its path is formations: array flags, glowing circles, lines of light on the ground, trigrams. Show THIS technique as one bold subject from that world.
 Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_formation_venerableStarMapFormation.png
+-------------------------------------------------------------------------------
+
+"Venerable Star-Map Formation", a divine-grade technique of Formation Combat.
+What it does: Lays out the stars as an array whose light keeps falling. 400% damage, then 102% a second for 8s.
+Its path is formations: array flags, glowing circles, lines of light on the ground, trigrams. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_formation_ancestralMountainSealingArray.png
+-------------------------------------------------------------------------------
+
+"Ancestral Mountain-Sealing Array", a ancestral-grade technique of Formation Combat.
+What it does: Seals the cultivator inside a mountain the array raises. +160000000000 physique and +250000000000 qi shield for 29s.
+Its path is formations: array flags, glowing circles, lines of light on the ground, trigrams. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_formation_fateBindingGrandArray.png
+-------------------------------------------------------------------------------
+
+"Fate-Binding Grand Array", a transcendent-grade technique of Formation Combat.
+What it does: An array that binds a foe’s fate to its lines and weakens it. 670% damage, and the foe strikes 41% weaker for 10s.
+Its path is formations: array flags, glowing circles, lines of light on the ground, trigrams. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_formation_primordialHeavenAndEarthArray.png
+-------------------------------------------------------------------------------
+
+"Primordial Heaven-and-Earth Array", a primordial-grade technique of Formation Combat.
+What it does: Makes heaven and earth the array’s two flags, and strikes between them. 1500% damage. Cannot miss.
+Its path is formations: array flags, glowing circles, lines of light on the ground, trigrams. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_formation_chaosOrderingArray.png
+-------------------------------------------------------------------------------
+
+"Chaos-Ordering Array", a chaos-grade technique of Formation Combat.
+What it does: Lays order over chaos, and over the foe within it. 550% damage and a 3.9s stun. Cannot miss.
+Its path is formations: array flags, glowing circles, lines of light on the ground, trigrams. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_formation_originDiagramFormation.png
+-------------------------------------------------------------------------------
+
+"Origin Diagram Formation", a origin-grade technique of Formation Combat.
+What it does: Draws the first diagram of the world, which keeps cutting. 660% damage, then 165% a second for 8s.
+Its path is formations: array flags, glowing circles, lines of light on the ground, trigrams. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_formation_genesisSeedArray.png
+-------------------------------------------------------------------------------
+
+"Genesis Seed Array", a genesis-grade technique of Formation Combat.
+What it does: Plants an array that grows into a fortress around the caster. +5500000000000000000 physique and +8500000000000000000 qi shield for 29s.
+Its path is formations: array flags, glowing circles, lines of light on the ground, trigrams. Show THIS technique as one bold subject from that world.
+Aura: an aura in the act of becoming, half-formed mountains and rivers drawing themselves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_formation_boundlessKillingArray.png
+-------------------------------------------------------------------------------
+
+"Boundless Killing Array", a boundless-grade technique of Formation Combat.
+What it does: An array with no edge, whose blades come from everywhere. 5 strikes, 276% each.
+Its path is formations: array flags, glowing circles, lines of light on the ground, trigrams. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_formation_voidSealingArray.png
+-------------------------------------------------------------------------------
+
+"Void-Sealing Array", a unbound-grade technique of Formation Combat.
+What it does: Seals the space around a foe so that its strength cannot reach out. 1000% damage, and the foe strikes 41% weaker for 10s.
+Its path is formations: array flags, glowing circles, lines of light on the ground, trigrams. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_formation_eternalGrandFormation.png
+-------------------------------------------------------------------------------
+
+"Eternal Grand Formation", a eternal-grade technique of Formation Combat.
+What it does: The array beneath all arrays, set off once. 2100% damage. Cannot miss.
+Its path is formations: array flags, glowing circles, lines of light on the ground, trigrams. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.

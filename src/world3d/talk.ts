@@ -48,6 +48,14 @@ export const CAST_LINES: Record<string, string[]> = {
     'Every fight is a diagram with a mistake in it. I am looking at yours now.',
     'Stand on the third star from the gate. No, the other third star. There. Now nothing will hit you.',
   ],
+  lanFeiyu: [
+    'Nineteen arrows left. I counted them before you walked up, and I will count them after.',
+    'Do not hurry me. The bow does not care how hurried you are.',
+  ],
+  yeLingxi: [
+    'Your weight is on the wrong foot. It always is, with sword people.',
+    'The moon does not miss. I am working on being the moon.',
+  ],
   xiaoLinglong: [
     'I have never once fought for free, and I am not starting with a conversation.',
     'Charm costs nothing, darling. Everything after the charm costs a great deal.',

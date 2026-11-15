@@ -27,9 +27,9 @@ function newGame(path: MartialPathId = 'jian', seed = 3): Game {
   return game;
 }
 
-describe('the eleven paths', () => {
-  it('seven are martial, and each names a weapon it is at home with', () => {
-    expect(MARTIAL_PATHS).toHaveLength(7);
+describe('the twelve paths', () => {
+  it('eight are martial (the bow came in roadmap stage 41), and each names a weapon it is at home with', () => {
+    expect(MARTIAL_PATHS).toHaveLength(8);
     for (const id of MARTIAL_PATHS) {
       const def = PATHS[id];
       expect(isMartial(id)).toBe(true);
@@ -408,6 +408,7 @@ describe('an art you work out reaches the hand that would use it', () => {
       for (let i = 0; i < 400; i++) {
         if (!g.state.combat) g.startCombat('azureFoothills', 'spiritRabbit');
         g.state.player.hp = playerStats(g.state, g.mods()).maxHp; // pills, as a real player would
+        g.state.bank.bamboo_arrow = 500; // and arrows from the forge, for a bow (data/arrows.ts)
         g.simulate(10, 0.25);
       }
 

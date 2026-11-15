@@ -2,6 +2,7 @@ import { BEAST_SPECIES } from './beasts';
 import { CRAFT_GRADES, EQUIP_GRADES, PILL_GRADES, type GradeDef } from './crafting';
 import { catalogueScrolls } from './catalogueArts';
 import { highGear } from './highCrafting';
+import { arrowItems } from './arrows';
 import { highRealmParts } from './highRealms';
 import { SECT_GEAR_IDS, sectGear } from './sectGear';
 import { decorItems } from './abodeRooms';
@@ -267,6 +268,11 @@ const list: ItemDef[] = [
   { id: 'coiled_iron_whip', name: 'Coiled Iron Chain Whip', category: 'weapon', icon: '⛓️', sellPrice: 180, description: 'No line to block, because it has no line.', equip: { slot: 'weapon', weaponType: 'bian', realmReq: 1, attackSpeedSec: 1.8, modifiers: [{ key: 'attackFlat', value: 20 }, { key: 'critChancePct', value: 6 }, { key: 'attackSpeedPct', value: 5 }] } },
   { id: 'scorch_chain', name: 'Scorch Chain', category: 'weapon', icon: '🔗', sellPrice: 900, description: 'Links forged from scorch iron, still warm where they touch.', equip: { slot: 'weapon', weaponType: 'bian', realmReq: 2, attackSpeedSec: 1.7, modifiers: [{ key: 'attackFlat', value: 53 }, { key: 'critChancePct', value: 9 }, { key: 'attackSpeedPct', value: 9 }] } },
   { id: 'thunder_serpent_chain', name: 'Thunder Serpent Chain', category: 'weapon', icon: '🐉', sellPrice: 4250, description: 'It moves before your arm does, which the wielder gets used to eventually.', equip: { slot: 'weapon', weaponType: 'bian', realmReq: 3, attackSpeedSec: 1.7, modifiers: [{ key: 'attackFlat', value: 143 }, { key: 'critChancePct', value: 12 }, { key: 'attackSpeedPct', value: 14 }] } },
+  // The bow (roadmap stage 41): slow to loose, sure to land, and its arts spend arrows (data/arrows.ts).
+  { id: 'bamboo_shortbow', name: 'Bamboo Shortbow', category: 'weapon', icon: '🏹', sellPrice: 22, description: 'Bamboo and gut. It is enough to learn on.', equip: { slot: 'weapon', weaponType: 'gong', realmReq: 0, attackSpeedSec: 2.6, modifiers: [{ key: 'attackFlat', value: 7 }, { key: 'accuracyFlat', value: 15 }] } },
+  { id: 'horn_recurve_bow', name: 'Horn Recurve Bow', category: 'weapon', icon: '🏹', sellPrice: 185, description: 'Horn, sinew and wood glued in layers, the way the steppe makes them.', equip: { slot: 'weapon', weaponType: 'gong', realmReq: 1, attackSpeedSec: 2.6, modifiers: [{ key: 'attackFlat', value: 22 }, { key: 'accuracyFlat', value: 50 }, { key: 'critChancePct', value: 4 }] } },
+  { id: 'ember_yew_bow', name: 'Ember Yew Bow', category: 'weapon', icon: '🔥', sellPrice: 920, description: 'Its arrows leave the string already warm.', equip: { slot: 'weapon', weaponType: 'gong', realmReq: 2, attackSpeedSec: 2.5, modifiers: [{ key: 'attackFlat', value: 58 }, { key: 'accuracyFlat', value: 110 }, { key: 'critChancePct', value: 8 }] } },
+  { id: 'thunder_eagle_bow', name: 'Thunder Eagle Bow', category: 'weapon', icon: '🦅', sellPrice: 4300, description: 'Strung with a thunder eagle’s tendon. It hums before a storm.', equip: { slot: 'weapon', weaponType: 'gong', realmReq: 3, attackSpeedSec: 2.5, modifiers: [{ key: 'attackFlat', value: 150 }, { key: 'accuracyFlat', value: 260 }, { key: 'critChancePct', value: 11 }] } },
   { id: 'paper_war_fan', name: 'Paper War Fan', category: 'weapon', icon: '🪭', sellPrice: 23, description: 'Paper over bamboo. The ribs are sharpened, which is the joke.', equip: { slot: 'weapon', weaponType: 'shan', realmReq: 0, attackSpeedSec: 1.9, modifiers: [{ key: 'attackFlat', value: 6 }, { key: 'evasionFlat', value: 12 }] } },
   { id: 'iron_ribbed_fan', name: 'Iron-Ribbed Fan', category: 'weapon', icon: '🌬️', sellPrice: 182, description: 'A sword you are allowed to carry into a banquet.', equip: { slot: 'weapon', weaponType: 'shan', realmReq: 1, attackSpeedSec: 1.9, modifiers: [{ key: 'attackFlat', value: 18 }, { key: 'evasionFlat', value: 45 }, { key: 'maxQiFlat', value: 60 }] } },
   { id: 'cinder_feather_fan', name: 'Cinder Feather Fan', category: 'weapon', icon: '🪶', sellPrice: 910, description: 'Fanned once, and the fire goes where you were pointing.', equip: { slot: 'weapon', weaponType: 'shan', realmReq: 2, attackSpeedSec: 1.8, modifiers: [{ key: 'attackFlat', value: 49 }, { key: 'evasionFlat', value: 110 }, { key: 'maxQiFlat', value: 220 }, { key: 'qiRegenFlat', value: 4 }] } },
@@ -695,6 +701,8 @@ function craftVariant(base: ItemDef, grade: GradeDef): ItemDef {
 // Equipment for the immortal ranks, derived from the realm curve rather than hand-written, and
 // graded by the same rules as everything else a forge turns out.
 list.push(...highGear());
+// Arrows for the bow (roadmap stage 41, data/arrows.ts).
+list.push(...arrowItems());
 // Furniture for the cave abode's rooms (abodeRooms.ts).
 list.push(...decorItems());
 list.push(...festivalItems());

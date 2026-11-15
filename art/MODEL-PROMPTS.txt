@@ -72,6 +72,29 @@ Confirm you understand and wait for my first subject.
 
 
 ===============================================================================
+PART 2 - THE CAST (30)
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/yeLingxi.glb
+PICTURE FROM: art/portraits/yeLingxi.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Ye Lingxi, the Moon Bow.
+Woman. A bow cultivator, proud, exact and fair. Pale blue and silver robes, hair bound high with a silver crescent pin, a long white bow across her back. A level, appraising gaze, as if correcting your stance.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/lanFeiyu.glb
+PICTURE FROM: art/portraits/lanFeiyu.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Lan Feiyu, the Falling Feather.
+Man. A bow cultivator, quiet and impossible to hurry. Plain grey-green hunting robes, a lacquered quiver at the hip, a horn recurve bow held unstrung at his side. Calm, far-looking eyes that seem to be measuring the distance to you.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+
+===============================================================================
 PART 6 - THE TAMED BEASTS (22)
 ===============================================================================
 

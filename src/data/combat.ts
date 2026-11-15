@@ -138,6 +138,30 @@ export const PATHS: Record<PathId, PathDef> = {
       { key: 'qiRegenFlat', value: 0.2 },
     ],
   },
+  // The bow (roadmap stage 41, from Adorian's idea of paths that fight with what they make): slow,
+  // sure, and far. Its arts loose the arrows you make at the forge (TechniqueDef.arrows).
+  gong: {
+    id: 'gong',
+    starterWeapon: 'bamboo_shortbow',
+    name: 'Gong Cultivation',
+    english: 'Bow',
+    icon: '🏹',
+    weapons: ['gong'],
+    resource: 'drawnString',
+    resourceName: 'Draw',
+    resourceMax: 10,
+    resourceRegenPerSec: 0.4,
+    basicGain: 1,
+    damageType: 'physical',
+    character: 'Decided before the string is let go, and never wrong about where.',
+    description:
+      'Every shot is drawn a little further than the last. Draw builds as you loose and as you wait, and the bow’s arts spend it with the arrows you have made, so a quiver is part of the cultivation.',
+    perLevel: [
+      { key: 'accuracyFlat', value: 4 },
+      { key: 'critChancePct', value: 0.35 },
+      { key: 'attackPct', value: 1.1 },
+    ],
+  },
   quan: {
     id: 'quan',
     starterWeapon: 'iron_knuckles',
@@ -446,6 +470,12 @@ techniques.push(
 techniques.push(...ladderTechniques(PATHS));
 // The owner's catalogue: hand-written arts for every path's later ranks (data/catalogueArts.ts).
 techniques.push(...catalogueTechniques());
+// Every bow art looses arrows (roadmap stage 41, data/arrows.ts): one for a shot, two for an art that
+// spends Draw, three for one that spends it all. Set here, once, for the ladder and the catalogue.
+for (const t of techniques) {
+  if (t.path !== 'gong' || t.arrows !== undefined) continue;
+  t.arrows = t.resourceCost === 'all' ? 3 : typeof t.resourceCost === 'number' ? 2 : 1;
+}
 
 export const TECHNIQUES: Record<string, TechniqueDef> = Object.fromEntries(techniques.map((t) => [t.id, t]));
 

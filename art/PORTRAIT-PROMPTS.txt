@@ -1,0 +1,111 @@
+ASCENDANT DAO - CHARACTER PORTRAITS AND THE MERIDIAN BODY
+=========================================================
+
+Written by `npm run prompts` from the game data. Do not edit by hand: the looks are in
+scripts/portrait-looks.ts and the template in scripts/art-prompts.test.ts.
+
+HOW TO USE
+
+1. Paste the STYLE block below on its own, WITH one of your finished monster images
+   attached (moonshadowWolfKing.png is a good one) as the style to match. A picture
+   holds the style far better than words. Best of all, use the conversation you made the
+   monsters in. Every prompt after it goes into that SAME conversation, one per message.
+   If a portrait still comes back looking like a fine, realistic illustration, reply
+   "Too realistic and too fine. Redraw it animated like the monsters: thick outlines,
+   bold simple shapes, stronger colour, more energy." and use the second try.
+2. Make them all in one sitting if you can. They are one cast, and a face made next week
+   is the one that will not match.
+3. Download each as PNG and save it under the exact file name shown, replacing the old
+   one if there is one. The name is the character's id in the game, letter for letter.
+4. Run `npm run art`. Portraits appear in the game straight away: the build crops each
+   one to the face by itself.
+5. The meridian body is ALREADY DONE and in the game. Skip Part 1 unless you want a new
+   one: every acupoint is measured onto it, so a new body needs Claude to re-measure it
+   (the game draws its own figure until then, so nothing breaks).
+6. Check each face against who it is before you save it. If a woman comes back looking
+   like a man (or a man like a woman), reply "She must be clearly a woman: a woman's face
+   and build. Redraw her." (or the same for him) and use the second try.
+
+REDO THESE FIRST
+
+- art/portraits/yeLingxi.png - not made yet
+- art/portraits/lanFeiyu.png - not made yet
+
+The game shows its own drawn stand-in for each until a new file is saved over it.
+
+There is 1 meridian body and 32 portraits: 14 rivals, 16 wanderers, and you (one of each).
+
+
+===============================================================================
+STYLE - PASTE THIS FIRST, ON ITS OWN
+===============================================================================
+
+I am making character art for a Chinese xianxia cultivation video game called Ascendant Dao.
+I will ask for one portrait per message, many of them. They must look like they come from the SAME
+animated game as the monster art I have attached (or that you made earlier in this conversation):
+the same hand, the same line, the same energy - just people instead of monsters.
+
+THE STYLE: animated game character art, drawn with a Chinese ink brush.
+- Like a character from an animated film or a stylised game, not a book illustration. Stylised
+  proportions: a slightly larger head, strong simple features, big clear shapes.
+- THICK, bold black ink outlines, the same weight as the monsters, swelling and thinning like
+  calligraphy. Never thin, fine or sketchy lines.
+- Hair drawn as a few big sculpted ink shapes with a clean highlight - never hundreds of fine
+  individual strands.
+- Faces simple and expressive: bold brows, clear eyes with a highlight, an expression you can read
+  from across a room, pushed a little further than life.
+- Lively: a pose with energy - a turn of the head, a gesture, sleeves and ribbons caught
+  mid-movement, and a swirl of qi or ink in their own colour curling around the shoulders, the way
+  the monsters have one.
+- Colour: strong and confident, like the monsters - each person's own colour carries their robes
+  clearly. Ink-wash shading and a little rice-paper grain, but never pale or washed out.
+- Adults, dignified, Han-style robes, hair worn up or tied in the Chinese manner.
+
+AVOID - this is the look I do NOT want: delicate manhua or webtoon illustration, fine hairline
+linework, realistic anatomy and faces, pale washed-out colour, stiff still poses, a plain white or
+empty-looking figure. If one comes out like that, it is wrong.
+
+THE BACKGROUND: transparent. Nothing behind the figure at all - no scenery, no floor, no circle,
+no frame, no border, no glow filling the corners. (If you cannot make it transparent, use one
+flat, even colour, #1a2024, with nothing else on it.)
+
+NEVER: text, letters, calligraphy, red seal stamps, signatures, watermarks, frames, borders,
+3D rendering, glossy plastic highlights, Japanese motifs, chibi or kawaii.
+
+These are invented characters in a fantasy setting, not real people. Confirm you understand and
+wait for my first request.
+
+
+===============================================================================
+PART 2 - THE 14 RIVALS
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/portraits/yeLingxi.png
+-------------------------------------------------------------------------------
+
+Ye Lingxi, "the Moon Bow".
+SHE IS A WOMAN and must read as one at first glance: a woman’s face, features and build - not a young man with long hair. A stern or warlike woman is still plainly a woman. Do not reuse the face from the portrait before this one.
+Woman. A bow cultivator, proud, exact and fair. Pale blue and silver robes, hair bound high with a silver crescent pin, a long white bow across her back. A level, appraising gaze, as if correcting your stance.
+Her colour - Water: deep azure and teal.
+Square 1024x1024, animated like the monsters: thick ink outline, bold simple shapes, strong colour, a lively pose with a swirl of qi in her colour. A bust - head and shoulders, three-quarter view, the head near the top of the frame, nothing rising above the head. Transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/portraits/lanFeiyu.png
+-------------------------------------------------------------------------------
+
+Lan Feiyu, "the Falling Feather".
+HE IS A MAN and must read as one at first glance: a man’s face, features and build. Do not reuse the face from the portrait before this one.
+Man. A bow cultivator, quiet and impossible to hurry. Plain grey-green hunting robes, a lacquered quiver at the hip, a horn recurve bow held unstrung at his side. Calm, far-looking eyes that seem to be measuring the distance to you.
+His colour - Wood: rich jade and leaf green.
+Square 1024x1024, animated like the monsters: thick ink outline, bold simple shapes, strong colour, a lively pose with a swirl of qi in his colour. A bust - head and shoulders, three-quarter view, the head near the top of the frame, nothing rising above the head. Transparent background.
+
+
+===============================================================================
+IF IT REFUSES OR SOFTENS ONE
+===============================================================================
+
+Xue Wuhen, Hei Yao, Yan Hongluan and Du Zhanhun are the likeliest to be sanitised into
+something bland because of the words around them. If that happens, drop the adjective and
+describe the picture instead: "a still, composed man in dark crimson robes". The menace is
+meant to come from stillness, not from anything violent, so nothing is lost.

@@ -16,7 +16,7 @@ export const CATEGORY_NAMES: Partial<Record<ItemCategory, string>> = {
 
 /** Weapons by what they are, as a smith sorts them. */
 const WEAPON_GROUPS: Record<WeaponType, string> = {
-  jian: 'Swords', dao: 'Sabers', qiang: 'Spears', gun: 'Staves', bian: 'Whips & Chains', shan: 'War Fans', fist: 'Gauntlets',
+  jian: 'Swords', dao: 'Sabers', qiang: 'Spears', gun: 'Staves', bian: 'Whips & Chains', shan: 'War Fans', fist: 'Gauntlets', gong: 'Bows',
 };
 
 /** The kind of thing a recipe makes: a puppet by its work, a weapon by its type, anything else by its category. */

@@ -85,6 +85,7 @@ export const PATH_LOOKS: Record<string, string> = {
   gun: 'the staff: a long staff swinging, spinning, crushing blows, ringing impacts',
   bian: 'the whip: coiling whips, lashing curves, a whip cracking into light',
   shan: 'the fan: war fans opening, wind blades from a fan, a fan held before the face',
+  gong: 'the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another',
 };
 
 /** How strong a technique's grade looks. */

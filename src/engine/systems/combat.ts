@@ -40,6 +40,7 @@ import { masteredElements, rootCount } from './character';
 import { feedDaos } from './dao';
 import { invasionHeld } from './invasion';
 import { addItem, itemCount, removeItem, useItem } from './inventory';
+import { arrowsHeld, looseArrows } from './arrows';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { skillLevel } from './skills';
 import { progressLeads } from './treasureLeads';
@@ -73,6 +74,7 @@ const PATH_DAOS: Record<PathId, DaoId[]> = {
   bian: ['water'],
   shan: ['lightning'],
   quan: ['fist', 'strength'],
+  gong: ['bow'],
   soul: ['soul'],
   spell: ['fire'],
   poison: ['poison', 'gu'],
@@ -578,6 +580,8 @@ function techniqueReady(g: GameContext, t: TechniqueDef, stats: CombatStats): bo
   if (typeof t.resourceCost === 'number' && value < t.resourceCost * costMult) return false;
   if (t.resourceCost === 'all' && value < path.resourceMax / 2) return false;
   if (t.flagCost && itemCount(s, t.flagCost.itemId) < t.flagCost.qty) return false;
+  // A bow's art waits with too few arrows in the quiver, as it waits for qi (roadmap stage 41).
+  if (t.arrows && arrowsHeld(s) < t.arrows) return false;
   if (t.hpCostPct && s.player.hp <= stats.maxHp * (t.hpCostPct / 100 + 0.25)) return false;
   if (t.buff && !t.damageMult && s.buffs.some((b) => b.id === t.buff!.id)) return false;
   if (t.healPctMaxHp && !t.damageMult && s.player.hp > stats.maxHp * 0.6) return false;
@@ -645,6 +649,8 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
     c.resource = Math.max(0, c.resource - consumed);
   }
   if (t.flagCost) removeItem(s, t.flagCost.itemId, t.flagCost.qty);
+  // The arrows go with the shot, the best first; made near your realm, they bite harder.
+  const arrowMult = t.arrows ? looseArrows(s, t.arrows) : 1;
   if (t.hpCostPct) p.hp -= (stats.maxHp * t.hpCostPct) / 100;
   if (t.healPctMaxHp) p.hp = Math.min(stats.maxHp, p.hp + (stats.maxHp * t.healPctMaxHp * eff) / 100);
   if (t.buff) {
@@ -682,7 +688,8 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
       (t.damageMult + (t.damagePerResource ?? 0) * consumed + (t.chainDamagePerLink ?? 0) * links + (t.detonatePerStack ?? 0) * stacks) *
       eff *
       chainMult *
-      bossMult;
+      bossMult *
+      arrowMult;
     // A technique may strike more than once. Each blow is rolled on its own, so a five-strike art
     // can partly miss, and the technique counts as landed if any of them did.
     const me = playerCombatant(s, stats);

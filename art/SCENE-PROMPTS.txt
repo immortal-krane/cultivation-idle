@@ -28,7 +28,7 @@ Where each kind goes in the game:
 - The towns (art/towns/) open a town as its painting, each place named on its building: one each for a village, a town and a city.
   Until one is painted, the painting of the land you are in stands in.
 
-There are 12 loading scenes, 16 meetings, 68 battlegrounds, 87 moments and 132 moments of the story.
+There are 12 loading scenes, 16 meetings, 68 battlegrounds, 88 moments and 132 moments of the story.
 
 
 
@@ -73,118 +73,15 @@ The battleground of The Gaps Between. Landscape, 1536x1024. The game shows it as
 Where fights in this land happen, seen close at ground level: The space between one universe and the next. Nothing was ever meant to be here, and a great deal is.
 An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
 
--------------------------------------------------------------------------------
-SAVE AS: art/battlegrounds/theAbyssUnderTheOrigin.png
--------------------------------------------------------------------------------
-
-The battleground of The Abyss Under the Origin. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
-Where fights in this land happen, seen close at ground level: Everything came up from the Origin. This is what the Origin came up from, and it has not stopped being deep.
-An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
-
--------------------------------------------------------------------------------
-SAVE AS: art/battlegrounds/whereTheRulesCameUndone.png
--------------------------------------------------------------------------------
-
-The battleground of Where the Rules Came Undone. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
-Where fights in this land happen, seen close at ground level: A country where the laws have been untied. Stones fall upward on some days, and on others there is no up.
-An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
-
--------------------------------------------------------------------------------
-SAVE AS: art/battlegrounds/theMakersWorkshop.png
--------------------------------------------------------------------------------
-
-The battleground of The Maker’s Workshop. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
-Where fights in this land happen, seen close at ground level: Where whatever made the worlds left its tools lying and its trial pieces unburned. Some of them have got up.
-An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
-
--------------------------------------------------------------------------------
-SAVE AS: art/battlegrounds/theStruckOutPages.png
--------------------------------------------------------------------------------
-
-The battleground of The Struck-Out Pages. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
-Where fights in this land happen, seen close at ground level: Every page the world was drafted on before the one that stayed. In a thousand hands, here, you never happened.
-An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
-
--------------------------------------------------------------------------------
-SAVE AS: art/battlegrounds/theHourThatStays.png
--------------------------------------------------------------------------------
-
-The battleground of The Hour That Stays. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
-Where fights in this land happen, seen close at ground level: There are no more years here. There is this one hour, which does not end, and those who have been standing in it.
-An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
-
 
 ===============================================================================
 PART 4 - MOMENTS, EARLIEST FIRST
 ===============================================================================
 
 -------------------------------------------------------------------------------
-SAVE AS: art/moments/aGapOpensUnderfoot.png
+SAVE AS: art/moments/quiverInTheReeds.png
 -------------------------------------------------------------------------------
 
-A Gap Opens Underfoot. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
-The scene: You put your foot down, and for one step there is nothing under it: a gap between universes, wide open, with a warm wind coming up out of it.
+A Quiver in the Reeds. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: Half sunk in a reed bed, a quiver of lacquered wood holds a single arrow. Across the water a target is nailed to a dead tree, and every arrow in it has struck the same hole.
 Show the moment as the text describes it, before any choice is made.
-
--------------------------------------------------------------------------------
-SAVE AS: art/moments/theBrokerCalls.png
--------------------------------------------------------------------------------
-
-The Broker Calls. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
-The scene: Something from the deep sits down across from you, with the manners of someone who has already read your file. It would like to make you an offer.
-Show the moment as the text describes it, before any choice is made.
-
--------------------------------------------------------------------------------
-SAVE AS: art/moments/aRuleLetsGo.png
--------------------------------------------------------------------------------
-
-A Rule Lets Go. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
-The scene: For about as long as a breath, nothing falls. The water stands in the air, and the sparrows look as surprised as you are. Somewhere, a rule has slipped.
-Show the moment as the text describes it, before any choice is made.
-
--------------------------------------------------------------------------------
-SAVE AS: art/moments/aToolLeftOut.png
--------------------------------------------------------------------------------
-
-A Tool Left Out. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
-The scene: On a flat stone, as if somebody had only stepped away, lies a tool for making something. You cannot say what. It fits your hand better than your own hand does.
-Show the moment as the text describes it, before any choice is made.
-
--------------------------------------------------------------------------------
-SAVE AS: art/moments/aDraftOfThisDay.png
--------------------------------------------------------------------------------
-
-A Draft of This Day. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
-The scene: A page drifts down. On it is this morning, as you lived it, with one line crossed out and a better one written in over it in somebody else’s hand.
-Show the moment as the text describes it, before any choice is made.
-
--------------------------------------------------------------------------------
-SAVE AS: art/moments/theSeatKept.png
--------------------------------------------------------------------------------
-
-The Seat That Was Kept. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
-The scene: Someone has kept you a place, on a bench in an hour that does not move. The tea is hot, and it has been hot for longer than there has been tea.
-Show the moment as the text describes it, before any choice is made.
-
-
-===============================================================================
-PART 6 - THE TOWNS, ONE PAINTING FOR EACH KIND
-===============================================================================
-
--------------------------------------------------------------------------------
-SAVE AS: art/towns/village.png
--------------------------------------------------------------------------------
-
-A village of the cultivation world, as a painted scene in the style above. Landscape, 1536x1024. A small mountain village seen from a little above: a dozen tiled and thatched houses along one lane, terraced spirit-herb fields, a waterwheel. The MARKET is an open-sided stall shed on the LEFT, a RESTAURANT with a lantern-hung porch on the RIGHT, and a TEAHOUSE pavilion by the stream at the BOTTOM CENTRE. Each of those buildings clearly its own, with open ground around it, because the game letters its name on it: keep them where they are asked for. No text, no signs with writing, no people close to the viewer.
-
--------------------------------------------------------------------------------
-SAVE AS: art/towns/town.png
--------------------------------------------------------------------------------
-
-A town of the cultivation world, as a painted scene in the style above. Landscape, 1536x1024. A walled market town seen from a little above: grey-tiled roofs, a central street, a pagoda. The MARKET is a busy covered market hall on the LEFT, the AUCTION HOUSE a tall two-storey hall with banners at the UPPER RIGHT, a RESTAURANT with steaming kitchens at the LOWER LEFT, and a TEAHOUSE with a garden at the LOWER RIGHT. Each of those buildings clearly its own, with open ground around it, because the game letters its name on it: keep them where they are asked for. No text, no signs with writing, no people close to the viewer.
-
--------------------------------------------------------------------------------
-SAVE AS: art/towns/city.png
--------------------------------------------------------------------------------
-
-A city of the cultivation world, as a painted scene in the style above. Landscape, 1536x1024. A great walled cultivation city seen from above at an angle: palaces, bridges over canals, floating lanterns. The MARKET is a wide square of stalls on the LEFT, the AUCTION HOUSE a grand gilded hall at the TOP CENTRE, a RESTAURANT of many storeys at the LOWER LEFT, and a TEAHOUSE on a lake pavilion at the LOWER RIGHT. Each of those buildings clearly its own, with open ground around it, because the game letters its name on it: keep them where they are asked for. No text, no signs with writing, no people close to the viewer.

@@ -73,8 +73,12 @@ test.describe('the Dao Companion page', () => {
     // Six real cards tile two-up on a desktop and stack on a phone, so the bound has to know which
     // it is looking at. It was 3107px on a desktop when eight placeholders were padding it out.
     const width = page.viewportSize()?.width ?? 1280;
-    const ceiling = width >= 700 ? 2200 : 3000;
-    expect(height, `the companions page is ${height}px tall at ${width}px wide`).toBeLessThan(ceiling);
+    // Real people may lengthen it; padding may not. The bound was set for six kindred spirits, and
+    // grows by one card for each real one past six (two archers joined the cast in roadmap stage 41).
+    const cards = await page.locator('#main [aria-label="Kindred spirits"] .card').count();
+    const extra = Math.max(0, cards - 6);
+    const ceiling = width >= 700 ? 2200 + extra * 190 : 3000 + extra * 380;
+    expect(height, `the companions page is ${height}px tall at ${width}px wide, with ${cards} kindred spirits`).toBeLessThan(ceiling);
   });
 
   test('a cultivator with a partner sees the bond, not just the candidates', async ({ page }) => {

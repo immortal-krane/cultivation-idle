@@ -115,6 +115,14 @@ const LADDERS: Record<PathId, PathLadder> = {
     forms: ['gale', 'gale', 'gale', 'gale', 'gale'],
     hits: (r) => (r % 2 === 0 ? 3 : 1),
   },
+  // The bow (roadmap stage 41): every few ranks a volley; its signatures pierce or are a full draw.
+  gong: {
+    epithets: ['Willow-Leaf', 'Hawk-Eyed', 'Far-Seeing', 'Wind-Reading', 'Moon-Drawn', 'Frost-Fletched', 'Nine Suns', 'Heaven-Piercing', 'Void-Seeking', 'Unerring', 'Star-Falling', 'Sky-Nailing', 'Arrow of Dao', 'Endless Quiver', 'Origin-Seeking', 'Formless String', 'World-Piercing', 'Ancestral'],
+    strikes: ['Arrow', 'Shot', 'Volley', 'Shaft', 'Bolt', 'Loosing'],
+    signatures: ['Piercing', 'Full Draw', 'Heartseeker', 'Steady Aim', 'Last Arrow'],
+    forms: ['pierce', 'finisher', 'pierce', 'stance', 'finisher'],
+    hits: (r) => (r % 3 === 2 ? 3 : 1),
+  },
   quan: {
     epithets: ['Hammering', 'Iron Mountain', 'Hundred-Step', 'Bronze Body', 'Blood-Boiling', 'Vajra', 'Nine Heavens', 'Heaven-Shattering', 'Void-Breaking', 'Undying', 'Divine Iron', 'Sky-Cracking', 'Marrow of Dao', 'Eternal Flesh', 'Origin-Breaking', 'Indestructible', 'World-Breaking', 'Ancestral'],
     strikes: ['Fist', 'Palm', 'Elbow', 'Lean', 'Hammer', 'Strike'],
@@ -156,7 +164,7 @@ const pick = <T,>(pool: T[], i: number) => pool[i % pool.length];
  */
 const BEYOND_EPITHETS = ['Dao-Ruling', 'Dao-Commanding', 'Dao-Crowning', 'Heaven-Defying', 'Fate-Severing', 'Timeless', 'Primordial', 'Primeval', 'Chaos-Ruling', 'Chaos-Ordering', 'Chaos-Surpassing', 'Origin-Finding', 'Origin-Writing', 'Origin-Crowned', 'Genesis', 'Boundless', 'Ever-Springing', 'Nameless', 'Gap-Walking', 'Abyss-Drawn', 'Rule-Breaking', 'World-Shaping', 'Draft-Striking', 'Everlasting'];
 const PATH_WORD: Record<PathId, string> = {
-  jian: 'Sword', dao: 'Saber', qiang: 'Spear', gun: 'Staff', bian: 'Whip', shan: 'Fan', quan: 'Fist', soul: 'Soul', spell: 'Spell', poison: 'Venom', formation: 'Array',
+  jian: 'Sword', dao: 'Saber', qiang: 'Spear', gun: 'Staff', bian: 'Whip', shan: 'Fan', quan: 'Fist', gong: 'Arrow', soul: 'Soul', spell: 'Spell', poison: 'Venom', formation: 'Array',
 };
 /** The rank the ladder's numbers stop climbing at: past Dao Ancestor, strength is the realm's own. */
 export const LADDER_TOP = 17;

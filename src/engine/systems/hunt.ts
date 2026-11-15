@@ -9,6 +9,7 @@ import type { MonsterDef, TechniqueDef } from '../../data/types';
 import { itemCount, payCost } from './inventory';
 import { currentRegionId, huntableHere, isTravelling, regionName } from './map';
 import { amount } from '../numText';
+import { arrowsHeld, looseArrows } from './arrows';
 
 /**
  * Hunting by hand (docs/SPEC.md (M19), M19.6; the grounds and the feel of the fight are
@@ -130,6 +131,7 @@ export function artBlocker(g: GameContext, slot: number, target: MonsterDef | nu
   const stats = playerStats(s, g.mods());
   if (t.hpCostPct && s.player.hp <= stats.maxHp * (t.hpCostPct / 100 + 0.25)) return `${t.name} would cost more vitality than you can spare.`;
   if (t.flagCost && itemCount(s, t.flagCost.itemId) < t.flagCost.qty) return `${t.name} needs ${t.flagCost.qty} ${ITEMS[t.flagCost.itemId]?.name ?? t.flagCost.itemId}.`;
+  if (t.arrows && arrowsHeld(s) < t.arrows) return `${t.name} needs ${t.arrows} ${t.arrows === 1 ? 'arrow' : 'arrows'}. Make them at Artifact Forging.`;
   if (t.damageMult && !target) return 'Nothing in reach.';
   return null;
 }
@@ -157,6 +159,7 @@ export function castByHand(g: GameContext, slot: number, target: MonsterDef | nu
   s.player.qi -= t.qiCost * masteryCostMult(tier);
   if (t.hpCostPct) s.player.hp -= (stats.maxHp * t.hpCostPct) / 100;
   if (t.flagCost) payCost(s, t.flagCost.itemId, t.flagCost.qty);
+  const arrowMult = t.arrows ? looseArrows(s, t.arrows) : 1;
   s.techniqueMastery[t.id] = masteryUses(s, t.id) + 1;
   const newTier = masteryTier(s, t.id);
   if (newTier > tier) g.log(`${t.name} reaches ${MASTERY_TIERS[newTier].name}!`, 'success');
@@ -173,7 +176,7 @@ export function castByHand(g: GameContext, slot: number, target: MonsterDef | nu
   }
   const blows: HandBlow[] = [];
   if (t.damageMult && target) {
-    const mult = t.damageMult * eff * (target.boss && t.bossMult ? t.bossMult : 1);
+    const mult = t.damageMult * eff * (target.boss && t.bossMult ? t.bossMult : 1) * arrowMult;
     const type = t.damageType ?? PATHS[t.path].damageType;
     for (let i = 0; i < (t.hits ?? 1); i++) blows.push(artBlowAt(g, target, mult, type, t.element ?? null, t.cannotMiss));
   }

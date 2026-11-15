@@ -29,6 +29,7 @@ export const FRIEND_GIFT: Record<PathId, Modifier[]> = {
   bian: [{ key: 'lifestealPct', value: 1 }],
   shan: [{ key: 'stabilityPct', value: 6 }],
   quan: [{ key: 'maxHpPct', value: 3 }],
+  gong: [{ key: 'accuracyPct', value: 4 }],
   soul: [{ key: 'heartDemonResist', value: 4 }],
   spell: [{ key: 'insightPct', value: 4 }],
   poison: [{ key: 'skillXpPct', value: 3 }],

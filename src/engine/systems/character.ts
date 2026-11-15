@@ -166,11 +166,16 @@ export function createCharacter(
   // starting at MISMATCH_POTENCY with their own techniques refusing to fire.
   const weapon = PATHS[opts.path].starterWeapon ?? 'wooden_sword';
   state.equipment = { weapon, robe: 'hemp_robe', treasure: null };
+  // A bow is handed with a quiver, so its first art has something to loose (roadmap stage 41).
+  if (opts.path === 'gong') addItem(state, 'bamboo_arrow', STARTER_ARROWS);
   for (const id of [weapon, 'hemp_robe']) state.codex.items[id] = (state.codex.items[id] ?? 0) + 1;
   state.autoHeal = { itemId: 'minor_healing_pill', thresholdPct: 40, heldDay: -1 };
   state.spiritStones = 20 + birthPerks(state).stones;
   state.created = true;
 }
+
+/** The bamboo arrows a new archer is handed. */
+export const STARTER_ARROWS = 60;
 
 export const CHARACTER_NAME_MAX = 24;
 

@@ -156,8 +156,15 @@ export const guAwaitingArt = () => GU_LIST.filter((g) => g.rank > 5).map((g) => 
  * already broke every path icon silently, because a missing icon falls back to its emoji and looks
  * merely plain rather than broken.
  */
+/**
+ * The paths of roadmap stage 41 wait on the owner's brush (art/icons/path-<id>.png, art/UI-PROMPTS.txt)
+ * and show their emoji until then; every path before them is held to having its icon.
+ */
+const PATHS_AWAITING_ART = new Set(['gong']);
+
 export const artCoverage = () => ({
-  paths: Object.keys(PATHS).filter((id) => !pathArt(id)),
+  paths: Object.keys(PATHS).filter((id) => !pathArt(id) && !PATHS_AWAITING_ART.has(id)),
+  pathsAwaitingArt: Object.keys(PATHS).filter((id) => !pathArt(id) && PATHS_AWAITING_ART.has(id)),
   // Of the eighty-two Daos (data/daos.ts), the eight that came first are held to having their art;
   // the rest wait on the owner's icons (art/icons/dao-<id>.png) and show their emoji until then.
   daos: DAO_ORDER.filter((id) => !daoArt(id)),
