@@ -86,6 +86,8 @@ export const PATH_LOOKS: Record<string, string> = {
   bian: 'the whip: coiling whips, lashing curves, a whip cracking into light',
   shan: 'the fan: war fans opening, wind blades from a fan, a fan held before the face',
   gong: 'the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another',
+  shu: 'the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke',
+  hua: 'the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive',
   kuilei: 'the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings',
 };
 

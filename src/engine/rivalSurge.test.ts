@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DAY_REAL_SEC } from '../data/time';
 import { GRUDGE_MAX, GRUDGE_STEP, RIVALS, SURGE_LEAD } from '../data/rivals';
+import { UNIVERSE_REALM } from '../data/universe';
 import { Game } from './game';
 import { createInitialState } from './state';
 import { duelRival, grudgeMult, playerProgress, rivalProgress, rivalStats, surging } from './systems/rivals';
@@ -55,5 +56,25 @@ describe('a rival you beat', () => {
     } else {
       expect(rec.grudge).toBe(0);
     }
+  });
+});
+
+describe('rivals past Dao Ancestor', () => {
+  it('never stand past the realms your epochs open, a partner carried through breakthroughs included (Mostnongenericname)', () => {
+    const g = game();
+    const s = g.state;
+    s.player.realm = UNIVERSE_REALM + 2;
+    s.player.stage = 0;
+    s.legacy.universe.epoch = 1;
+    // A Dao companion seen through breakthrough after breakthrough: ten realms of lift.
+    s.companions.lift[gifted.id] = 10;
+    expect(Math.floor(rivalProgress(s, gifted))).toBe(UNIVERSE_REALM + 2);
+    // Another epoch, and the ceiling rises two realms with it.
+    s.legacy.universe.epoch = 2;
+    expect(Math.floor(rivalProgress(s, gifted))).toBe(UNIVERSE_REALM + 4);
+    // Below Dao Ancestor nothing changes: the lift is theirs to keep.
+    s.player.realm = 6;
+    s.legacy.universe.epoch = 0;
+    expect(rivalProgress(s, gifted)).toBeGreaterThan(s.player.realm + 5);
   });
 });

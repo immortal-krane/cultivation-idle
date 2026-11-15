@@ -72,8 +72,44 @@ Confirm you understand and wait for my first subject.
 
 
 ===============================================================================
-PART 2 - THE CAST (32)
+PART 2 - THE CAST (36)
 ===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/guWenshu.glb
+PICTURE FROM: art/portraits/guWenshu.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Gu Wenshu, the Iron Hand.
+Man. A calligrapher, stern and exact. Plain dark-grey scholar robes, ink-stained cuffs, a long writing brush held like a blade, a column of glowing black characters hanging in the air beside him. A severe face with the hint of a dry smile.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/xueMochi.glb
+PICTURE FROM: art/portraits/xueMochi.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Xue Mochi, the Red Decree.
+Woman. A demonic calligrapher, imperious and unhurried. Black court robes with cinnabar-red trim, hair pinned high with a red brush, a scroll of red characters unrolling from her hand. A cool, unhurried, superior look; nothing gory.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/meiQingshan.glb
+PICTURE FROM: art/portraits/meiQingshan.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Mei Qingshan, the Living Landscape.
+Man. A painter, absent-minded and kind. Loose pale-blue scholar robes spotted with ink, a long brush tucked behind one ear and another in his hand, a half-unrolled landscape scroll under his arm with a small ink tiger stepping out of it. A distracted, warm smile.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/baiYunxiu.glb
+PICTURE FROM: art/portraits/baiYunxiu.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Bai Yunxiu, the Crane Scroll.
+Woman. A painter, precise and proud. Crisp white and grey robes, hair in a high knot pinned with a brush, holding a scroll from which two ink cranes are lifting into the air. A cool, appraising look.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
 
 -------------------------------------------------------------------------------
 SAVE AS: art/models/cast/luoJiyuan.glb

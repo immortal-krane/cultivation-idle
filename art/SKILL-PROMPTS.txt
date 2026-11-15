@@ -14,7 +14,7 @@ HOW TO USE
 3. Run `npm run art`. A technique with no icon yet shows its path’s icon, so you can do
    them in any order and stop whenever you like.
 
-There are 13 skills and 1421 techniques. The order below is the order a player meets them:
+There are 13 skills and 1631 techniques. The order below is the order a player meets them:
 the skills first, then each path’s techniques from the first learned to the last, so the
 icons a new player sees are the ones made first.
 
@@ -7856,7 +7856,1907 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 10 - QUAN CULTIVATION (112 techniques)
+PART 10 - HUA CULTIVATION (105 techniques)
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_0_s.png
+-------------------------------------------------------------------------------
+
+"Ink-Wash Stroke", a mortal-grade technique of Hua Cultivation.
+What it does: 2 strikes, 53% each — 106% in all.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: plain and earthy, with a faint grey-brown aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_3_s.png
+-------------------------------------------------------------------------------
+
+"Cinnabar Flourish", a earth-grade technique of Hua Cultivation.
+What it does: 317% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_6_s.png
+-------------------------------------------------------------------------------
+
+"Nine Scrolls Stroke", a heaven-grade technique of Hua Cultivation.
+What it does: 2 strikes, 176% each — 352% in all.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_9_s.png
+-------------------------------------------------------------------------------
+
+"Unfading Flourish", a immortal-grade technique of Hua Cultivation.
+What it does: 350% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_12_s.png
+-------------------------------------------------------------------------------
+
+"Painting of Dao Stroke", a immortal-grade technique of Hua Cultivation.
+What it does: 2 strikes, 157% each — 314% in all.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_15_s.png
+-------------------------------------------------------------------------------
+
+"Formless Stroke Flourish", a divine-grade technique of Hua Cultivation.
+What it does: 733% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_18_s.png
+-------------------------------------------------------------------------------
+
+"Dao-Ruling Ink Stroke", a ancestral-grade technique of Hua Cultivation.
+What it does: 697% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_21_s.png
+-------------------------------------------------------------------------------
+
+"Heaven-Defying Ink Flourish", a transcendent-grade technique of Hua Cultivation.
+What it does: 624% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_24_s.png
+-------------------------------------------------------------------------------
+
+"Primordial Ink Stroke", a primordial-grade technique of Hua Cultivation.
+What it does: 518% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_27_s.png
+-------------------------------------------------------------------------------
+
+"Chaos-Ordering Ink Flourish", a chaos-grade technique of Hua Cultivation.
+What it does: 1137% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_30_s.png
+-------------------------------------------------------------------------------
+
+"Origin-Writing Ink Stroke", a origin-grade technique of Hua Cultivation.
+What it does: 1031% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_33_s.png
+-------------------------------------------------------------------------------
+
+"Boundless Ink Flourish", a boundless-grade technique of Hua Cultivation.
+What it does: 892% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_36_s.png
+-------------------------------------------------------------------------------
+
+"Gap-Walking Ink Stroke", a unbound-grade technique of Hua Cultivation.
+What it does: 719% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_39_s.png
+-------------------------------------------------------------------------------
+
+"World-Shaping Ink Flourish", a eternal-grade technique of Hua Cultivation.
+What it does: 1538% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_0_g.png
+-------------------------------------------------------------------------------
+
+"Ink-Wash Snare", a mortal-grade technique of Hua Cultivation.
+What it does: 80% damage, and 12% more for each point of Wash spent (it spends all of it, and needs at least half), and binds the foe for 1s. Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: plain and earthy, with a faint grey-brown aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_3_g.png
+-------------------------------------------------------------------------------
+
+"Cinnabar Painted Wall", a earth-grade technique of Hua Cultivation.
+What it does: +60 physique and +100 qi shield for 15s, and +3 Wash.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_6_g.png
+-------------------------------------------------------------------------------
+
+"Nine Scrolls Screen", a heaven-grade technique of Hua Cultivation.
+What it does: +2900 physique and +4700 qi shield for 18s, and +3 Wash.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_9_g.png
+-------------------------------------------------------------------------------
+
+"Unfading Last Stroke", a immortal-grade technique of Hua Cultivation.
+What it does: A finisher: 250% damage, and 37% more for each point of Wash spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_12_g.png
+-------------------------------------------------------------------------------
+
+"Painting of Dao Deluge", a immortal-grade technique of Hua Cultivation.
+What it does: A finisher: 300% damage, and 45% more for each point of Wash spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_15_g.png
+-------------------------------------------------------------------------------
+
+"Formless Stroke Snare", a divine-grade technique of Hua Cultivation.
+What it does: 280% damage, and 42% more for each point of Wash spent (it spends all of it, and needs at least half), and binds the foe for 3.3s. Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_18_g.png
+-------------------------------------------------------------------------------
+
+"Dao-Ruling Ink Painted Wall", a ancestral-grade technique of Hua Cultivation.
+What it does: +36000000000 physique and +57000000000 qi shield for 29s, and +3 Wash.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_21_g.png
+-------------------------------------------------------------------------------
+
+"Heaven-Defying Ink Screen", a transcendent-grade technique of Hua Cultivation.
+What it does: +2000000000000 physique and +3100000000000 qi shield for 29s, and +3 Wash.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_24_g.png
+-------------------------------------------------------------------------------
+
+"Primordial Ink Last Stroke", a primordial-grade technique of Hua Cultivation.
+What it does: A finisher: 490% damage, and 74% more for each point of Wash spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_27_g.png
+-------------------------------------------------------------------------------
+
+"Chaos-Ordering Ink Deluge", a chaos-grade technique of Hua Cultivation.
+What it does: A finisher: 540% damage, and 81% more for each point of Wash spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_30_g.png
+-------------------------------------------------------------------------------
+
+"Origin-Writing Ink Snare", a origin-grade technique of Hua Cultivation.
+What it does: 470% damage, and 71% more for each point of Wash spent (it spends all of it, and needs at least half), and binds the foe for 3.6s. Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_33_g.png
+-------------------------------------------------------------------------------
+
+"Boundless Ink Painted Wall", a boundless-grade technique of Hua Cultivation.
+What it does: +18000000000000000000 physique and +28000000000000000000 qi shield for 29s, and +3 Wash.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_36_g.png
+-------------------------------------------------------------------------------
+
+"Gap-Walking Ink Screen", a unbound-grade technique of Hua Cultivation.
+What it does: +990000000000000000000 physique and +1.5e+21 qi shield for 29s, and +3 Wash.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_39_g.png
+-------------------------------------------------------------------------------
+
+"World-Shaping Ink Last Stroke", a eternal-grade technique of Hua Cultivation.
+What it does: A finisher: 730% damage, and 110% more for each point of Wash spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_1_s.png
+-------------------------------------------------------------------------------
+
+"Rice-Paper Sketch", a spiritual-grade technique of Hua Cultivation.
+What it does: 165% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_4_s.png
+-------------------------------------------------------------------------------
+
+"Living Ink Scroll", a earth-grade technique of Hua Cultivation.
+What it does: 2 strikes, 88% each — 176% in all.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_7_s.png
+-------------------------------------------------------------------------------
+
+"Heaven-Painted Sketch", a heaven-grade technique of Hua Cultivation.
+What it does: 456% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_10_s.png
+-------------------------------------------------------------------------------
+
+"Star-Inked Scroll", a immortal-grade technique of Hua Cultivation.
+What it does: 2 strikes, 233% each — 466% in all.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_13_s.png
+-------------------------------------------------------------------------------
+
+"Endless Scroll Sketch", a divine-grade technique of Hua Cultivation.
+What it does: 443% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_16_s.png
+-------------------------------------------------------------------------------
+
+"World-Painting Scroll", a divine-grade technique of Hua Cultivation.
+What it does: 2 strikes, 192% each — 384% in all.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_19_s.png
+-------------------------------------------------------------------------------
+
+"Dao-Commanding Ink Sketch", a ancestral-grade technique of Hua Cultivation.
+What it does: 870% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_22_s.png
+-------------------------------------------------------------------------------
+
+"Fate-Severing Ink Scroll", a transcendent-grade technique of Hua Cultivation.
+What it does: 808% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_25_s.png
+-------------------------------------------------------------------------------
+
+"Primeval Ink Sketch", a primordial-grade technique of Hua Cultivation.
+What it does: 713% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_28_s.png
+-------------------------------------------------------------------------------
+
+"Chaos-Surpassing Ink Scroll", a chaos-grade technique of Hua Cultivation.
+What it does: 585% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_31_s.png
+-------------------------------------------------------------------------------
+
+"Origin-Crowned Ink Sketch", a origin-grade technique of Hua Cultivation.
+What it does: 1271% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_34_s.png
+-------------------------------------------------------------------------------
+
+"Ever-Springing Ink Scroll", a boundless-grade technique of Hua Cultivation.
+What it does: 1143% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_37_s.png
+-------------------------------------------------------------------------------
+
+"Abyss-Drawn Ink Sketch", a unbound-grade technique of Hua Cultivation.
+What it does: 981% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_40_s.png
+-------------------------------------------------------------------------------
+
+"Draft-Striking Ink Scroll", a eternal-grade technique of Hua Cultivation.
+What it does: 786% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_1_g.png
+-------------------------------------------------------------------------------
+
+"Rice-Paper Screen", a spiritual-grade technique of Hua Cultivation.
+What it does: +45 physique and +75 qi shield for 13s, and +3 Wash.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_4_g.png
+-------------------------------------------------------------------------------
+
+"Living Ink Last Stroke", a earth-grade technique of Hua Cultivation.
+What it does: A finisher: 160% damage, and 25% more for each point of Wash spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_7_g.png
+-------------------------------------------------------------------------------
+
+"Heaven-Painted Deluge", a heaven-grade technique of Hua Cultivation.
+What it does: A finisher: 210% damage, and 32% more for each point of Wash spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_10_g.png
+-------------------------------------------------------------------------------
+
+"Star-Inked Snare", a immortal-grade technique of Hua Cultivation.
+What it does: 210% damage, and 32% more for each point of Wash spent (it spends all of it, and needs at least half), and binds the foe for 2.5s. Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_13_g.png
+-------------------------------------------------------------------------------
+
+"Endless Scroll Painted Wall", a divine-grade technique of Hua Cultivation.
+What it does: +41000000 physique and +65000000 qi shield for 25s, and +3 Wash.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_16_g.png
+-------------------------------------------------------------------------------
+
+"World-Painting Screen", a divine-grade technique of Hua Cultivation.
+What it does: +2400000000 physique and +3800000000 qi shield for 28s, and +3 Wash.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_19_g.png
+-------------------------------------------------------------------------------
+
+"Dao-Commanding Ink Last Stroke", a ancestral-grade technique of Hua Cultivation.
+What it does: A finisher: 410% damage, and 62% more for each point of Wash spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_22_g.png
+-------------------------------------------------------------------------------
+
+"Fate-Severing Ink Deluge", a transcendent-grade technique of Hua Cultivation.
+What it does: A finisher: 460% damage, and 69% more for each point of Wash spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_25_g.png
+-------------------------------------------------------------------------------
+
+"Primeval Ink Snare", a primordial-grade technique of Hua Cultivation.
+What it does: 410% damage, and 61% more for each point of Wash spent (it spends all of it, and needs at least half), and binds the foe for 3.6s. Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_28_g.png
+-------------------------------------------------------------------------------
+
+"Chaos-Surpassing Ink Painted Wall", a chaos-grade technique of Hua Cultivation.
+What it does: +23000000000000000 physique and +35000000000000000 qi shield for 29s, and +3 Wash.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_31_g.png
+-------------------------------------------------------------------------------
+
+"Origin-Crowned Ink Screen", a origin-grade technique of Hua Cultivation.
+What it does: +1200000000000000000 physique and +1900000000000000000 qi shield for 29s, and +3 Wash.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_34_g.png
+-------------------------------------------------------------------------------
+
+"Ever-Springing Ink Last Stroke", a boundless-grade technique of Hua Cultivation.
+What it does: A finisher: 650% damage, and 98% more for each point of Wash spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_37_g.png
+-------------------------------------------------------------------------------
+
+"Abyss-Drawn Ink Deluge", a unbound-grade technique of Hua Cultivation.
+What it does: A finisher: 700% damage, and 105% more for each point of Wash spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_40_g.png
+-------------------------------------------------------------------------------
+
+"Draft-Striking Ink Snare", a eternal-grade technique of Hua Cultivation.
+What it does: 600% damage, and 90% more for each point of Wash spent (it spends all of it, and needs at least half), and binds the foe for 3.6s. Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_hua_inkSparrowSketch.png
+-------------------------------------------------------------------------------
+
+"Ink Sparrow Sketch", a mortal-grade technique of Hua Cultivation.
+What it does: Three strokes make a sparrow, and the sparrow has a beak. 200% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: plain and earthy, with a faint grey-brown aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_2_s.png
+-------------------------------------------------------------------------------
+
+"Mountain-and-Water Wash", a spiritual-grade technique of Hua Cultivation.
+What it does: 2 strikes, 118% each — 236% in all.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_5_s.png
+-------------------------------------------------------------------------------
+
+"Spirit-Brush Splash", a heaven-grade technique of Hua Cultivation.
+What it does: 258% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_8_s.png
+-------------------------------------------------------------------------------
+
+"Void-Washed Wash", a heaven-grade technique of Hua Cultivation.
+What it does: 2 strikes, 123% each — 246% in all.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_11_s.png
+-------------------------------------------------------------------------------
+
+"Sky-Scroll Splash", a immortal-grade technique of Hua Cultivation.
+What it does: 595% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_14_s.png
+-------------------------------------------------------------------------------
+
+"Origin-Ink Wash", a divine-grade technique of Hua Cultivation.
+What it does: 2 strikes, 291% each — 582% in all.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_17_s.png
+-------------------------------------------------------------------------------
+
+"Ancestral Splash", a ancestral-grade technique of Hua Cultivation.
+What it does: 535% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_20_s.png
+-------------------------------------------------------------------------------
+
+"Dao-Crowning Ink Wash", a ancestral-grade technique of Hua Cultivation.
+What it does: 451% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_23_s.png
+-------------------------------------------------------------------------------
+
+"Timeless Ink Splash", a transcendent-grade technique of Hua Cultivation.
+What it does: 1003% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_26_s.png
+-------------------------------------------------------------------------------
+
+"Chaos-Ruling Ink Wash", a chaos-grade technique of Hua Cultivation.
+What it does: 920% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_29_s.png
+-------------------------------------------------------------------------------
+
+"Origin-Finding Ink Splash", a origin-grade technique of Hua Cultivation.
+What it does: 803% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_32_s.png
+-------------------------------------------------------------------------------
+
+"Genesis Ink Wash", a genesis-grade technique of Hua Cultivation.
+What it does: 652% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an aura in the act of becoming, half-formed mountains and rivers drawing themselves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_35_s.png
+-------------------------------------------------------------------------------
+
+"Nameless Ink Splash", a unbound-grade technique of Hua Cultivation.
+What it does: 1405% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_38_s.png
+-------------------------------------------------------------------------------
+
+"Rule-Breaking Ink Wash", a unbound-grade technique of Hua Cultivation.
+What it does: 1254% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_41_s.png
+-------------------------------------------------------------------------------
+
+"Everlasting Ink Splash", a eternal-grade technique of Hua Cultivation.
+What it does: 1070% damage.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_2_g.png
+-------------------------------------------------------------------------------
+
+"Mountain-and-Water Deluge", a spiritual-grade technique of Hua Cultivation.
+What it does: A finisher: 130% damage, and 19% more for each point of Wash spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_5_g.png
+-------------------------------------------------------------------------------
+
+"Spirit-Brush Snare", a heaven-grade technique of Hua Cultivation.
+What it does: 140% damage, and 22% more for each point of Wash spent (it spends all of it, and needs at least half), and binds the foe for 1.8s. Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_8_g.png
+-------------------------------------------------------------------------------
+
+"Void-Washed Painted Wall", a heaven-grade technique of Hua Cultivation.
+What it does: +45000 physique and +71000 qi shield for 20s, and +3 Wash.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_11_g.png
+-------------------------------------------------------------------------------
+
+"Sky-Scroll Screen", a immortal-grade technique of Hua Cultivation.
+What it does: +2700000 physique and +4200000 qi shield for 23s, and +3 Wash.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_14_g.png
+-------------------------------------------------------------------------------
+
+"Origin-Ink Last Stroke", a divine-grade technique of Hua Cultivation.
+What it does: A finisher: 330% damage, and 50% more for each point of Wash spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_17_g.png
+-------------------------------------------------------------------------------
+
+"Ancestral Deluge", a ancestral-grade technique of Hua Cultivation.
+What it does: A finisher: 380% damage, and 57% more for each point of Wash spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_20_g.png
+-------------------------------------------------------------------------------
+
+"Dao-Crowning Ink Snare", a ancestral-grade technique of Hua Cultivation.
+What it does: 340% damage, and 52% more for each point of Wash spent (it spends all of it, and needs at least half), and binds the foe for 3.6s. Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_23_g.png
+-------------------------------------------------------------------------------
+
+"Timeless Ink Painted Wall", a transcendent-grade technique of Hua Cultivation.
+What it does: +29000000000000 physique and +45000000000000 qi shield for 29s, and +3 Wash.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_26_g.png
+-------------------------------------------------------------------------------
+
+"Chaos-Ruling Ink Screen", a chaos-grade technique of Hua Cultivation.
+What it does: +1600000000000000 physique and +2500000000000000 qi shield for 29s, and +3 Wash.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_29_g.png
+-------------------------------------------------------------------------------
+
+"Origin-Finding Ink Last Stroke", a origin-grade technique of Hua Cultivation.
+What it does: A finisher: 570% damage, and 86% more for each point of Wash spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_32_g.png
+-------------------------------------------------------------------------------
+
+"Genesis Ink Deluge", a genesis-grade technique of Hua Cultivation.
+What it does: A finisher: 620% damage, and 93% more for each point of Wash spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an aura in the act of becoming, half-formed mountains and rivers drawing themselves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_35_g.png
+-------------------------------------------------------------------------------
+
+"Nameless Ink Snare", a unbound-grade technique of Hua Cultivation.
+What it does: 530% damage, and 80% more for each point of Wash spent (it spends all of it, and needs at least half), and binds the foe for 3.6s. Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_38_g.png
+-------------------------------------------------------------------------------
+
+"Rule-Breaking Ink Painted Wall", a unbound-grade technique of Hua Cultivation.
+What it does: +1.4e+22 physique and +2.2e+22 qi shield for 29s, and +3 Wash.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_hua_41_g.png
+-------------------------------------------------------------------------------
+
+"Everlasting Ink Screen", a eternal-grade technique of Hua Cultivation.
+What it does: +7.8e+23 physique and +1.2e+24 qi shield for 29s, and +3 Wash.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_hua_bambooGroveWash.png
+-------------------------------------------------------------------------------
+
+"Bamboo Grove Wash", a spiritual-grade technique of Hua Cultivation.
+What it does: A grove in one wash of ink, every leaf an edge. 4 strikes, 60% each.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_hua_coiledInkSerpent.png
+-------------------------------------------------------------------------------
+
+"Coiled Ink Serpent", a spiritual-grade technique of Hua Cultivation.
+What it does: The serpent is painted round the foe, and then it tightens. 150% damage and a 1.5s stun. Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_hua_mountainScreenPainting.png
+-------------------------------------------------------------------------------
+
+"Mountain Screen Painting", a earth-grade technique of Hua Cultivation.
+What it does: A mountain painted between you and the blow. It is heavier than it looks. +66 physique and +110 qi shield for 15s.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_hua_tigerLeapsTheScroll.png
+-------------------------------------------------------------------------------
+
+"Tiger Leaps the Scroll", a earth-grade technique of Hua Cultivation.
+What it does: The tiger is finished on the last stroke, and is already moving. 470% damage. Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_hua_hundredCranesScroll.png
+-------------------------------------------------------------------------------
+
+"Hundred Cranes Scroll", a heaven-grade technique of Hua Cultivation.
+What it does: A hundred cranes unrolled at once, and all of them hungry. 5 strikes, 83% each.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_hua_cinnabarPhoenixPainting.png
+-------------------------------------------------------------------------------
+
+"Cinnabar Phoenix Painting", a heaven-grade technique of Hua Cultivation.
+What it does: Red ink, a phoenix, and the paper does not survive it. 660% damage. Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_hua_flowingRiverWash.png
+-------------------------------------------------------------------------------
+
+"Flowing River Wash", a immortal-grade technique of Hua Cultivation.
+What it does: You paint a river and step into its current. +32% attack speed and +240000 evasion for 21s.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_hua_heavenPaintedCage.png
+-------------------------------------------------------------------------------
+
+"Heaven-Painted Cage", a immortal-grade technique of Hua Cultivation.
+What it does: The bars are ink. They hold. 290% damage and a 3s stun. Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_hua_inkRotStroke.png
+-------------------------------------------------------------------------------
+
+"Ink-Rot Stroke", a immortal-grade technique of Hua Cultivation.
+What it does: A stroke that soaks into armour and does not dry. 540% damage, and the foe is 33% easier to wound for 10s.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_hua_thousandLiLandscape.png
+-------------------------------------------------------------------------------
+
+"Thousand Li Landscape", a divine-grade technique of Hua Cultivation.
+What it does: Rivers and mountains for a thousand li, and every one of them falls on the foe. 6 strikes, 109% each.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_hua_venerableUnfadingBrush.png
+-------------------------------------------------------------------------------
+
+"Venerable Unfading Brush", a divine-grade technique of Hua Cultivation.
+What it does: What you paint no longer runs in the rain. +48% attack speed and +1600000000 evasion for 28s.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_hua_ancestralPaintedWall.png
+-------------------------------------------------------------------------------
+
+"Ancestral Painted Wall", a ancestral-grade technique of Hua Cultivation.
+What it does: A painted wall the old masters left on a cliff. You have learned to carry it. +160000000000 physique and +250000000000 qi shield for 29s.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_hua_fateDrawnLine.png
+-------------------------------------------------------------------------------
+
+"Fate-Drawn Line", a transcendent-grade technique of Hua Cultivation.
+What it does: You draw the line the foe will walk, and it walks it. 470% damage and a 3.9s stun. Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_hua_primordialInkHost.png
+-------------------------------------------------------------------------------
+
+"Primordial Ink Host", a primordial-grade technique of Hua Cultivation.
+What it does: An army of the first ink, which remembers being the dark before the world. 6 strikes, 176% each.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_hua_chaosSplashPainting.png
+-------------------------------------------------------------------------------
+
+"Chaos-Splash Painting", a chaos-grade technique of Hua Cultivation.
+What it does: Ink flung without a plan, which the foe cannot plan for either. 780% damage, and the foe strikes 41% weaker for 10s.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_hua_originStrokeArt.png
+-------------------------------------------------------------------------------
+
+"Origin Stroke Art", a origin-grade technique of Hua Cultivation.
+What it does: The first stroke ever made, and how quickly it moved. +50% attack speed and +66000000000000000 evasion for 29s.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_hua_genesisLandscape.png
+-------------------------------------------------------------------------------
+
+"Genesis Landscape", a genesis-grade technique of Hua Cultivation.
+What it does: A landscape painted as the world was, rock first. 1100% damage, and the foe is 41% easier to wound for 10s.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an aura in the act of becoming, half-formed mountains and rivers drawing themselves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_hua_boundlessScrollHost.png
+-------------------------------------------------------------------------------
+
+"Boundless Scroll Host", a boundless-grade technique of Hua Cultivation.
+What it does: A scroll with no end, unrolled on the foe. 8 strikes, 173% each.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_hua_abyssalInkDragon.png
+-------------------------------------------------------------------------------
+
+"Abyssal Ink Dragon", a unbound-grade technique of Hua Cultivation.
+What it does: A dragon of ink from the bottom of the inkstone, which is deeper than it looks. 1300% damage. Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_hua_eternalLastStroke.png
+-------------------------------------------------------------------------------
+
+"Eternal Last Stroke", a eternal-grade technique of Hua Cultivation.
+What it does: The stroke that finishes every painting, and whatever is in front of it. 2100% damage. Cannot miss.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+
+===============================================================================
+PART 11 - SHU CULTIVATION (105 techniques)
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_0_s.png
+-------------------------------------------------------------------------------
+
+"Regular-Script Stroke", a mortal-grade technique of Shu Cultivation.
+What it does: 107% damage.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: plain and earthy, with a faint grey-brown aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_3_s.png
+-------------------------------------------------------------------------------
+
+"Cinnabar Sweep", a earth-grade technique of Shu Cultivation.
+What it does: 2 strikes, 159% each — 318% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_6_s.png
+-------------------------------------------------------------------------------
+
+"Nine Characters Stroke", a heaven-grade technique of Shu Cultivation.
+What it does: 351% damage.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_9_s.png
+-------------------------------------------------------------------------------
+
+"Unfading Sweep", a immortal-grade technique of Shu Cultivation.
+What it does: 2 strikes, 175% each — 350% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_12_s.png
+-------------------------------------------------------------------------------
+
+"Word of Dao Stroke", a immortal-grade technique of Shu Cultivation.
+What it does: 315% damage.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_15_s.png
+-------------------------------------------------------------------------------
+
+"Formless Hand Sweep", a divine-grade technique of Shu Cultivation.
+What it does: 2 strikes, 367% each — 734% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_18_s.png
+-------------------------------------------------------------------------------
+
+"Dao-Ruling Word Stroke", a ancestral-grade technique of Shu Cultivation.
+What it does: 2 strikes, 348% each — 696% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_21_s.png
+-------------------------------------------------------------------------------
+
+"Heaven-Defying Word Sweep", a transcendent-grade technique of Shu Cultivation.
+What it does: 2 strikes, 312% each — 624% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_24_s.png
+-------------------------------------------------------------------------------
+
+"Primordial Word Stroke", a primordial-grade technique of Shu Cultivation.
+What it does: 2 strikes, 259% each — 518% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_27_s.png
+-------------------------------------------------------------------------------
+
+"Chaos-Ordering Word Sweep", a chaos-grade technique of Shu Cultivation.
+What it does: 2 strikes, 569% each — 1138% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_30_s.png
+-------------------------------------------------------------------------------
+
+"Origin-Writing Word Stroke", a origin-grade technique of Shu Cultivation.
+What it does: 2 strikes, 516% each — 1032% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_33_s.png
+-------------------------------------------------------------------------------
+
+"Boundless Word Sweep", a boundless-grade technique of Shu Cultivation.
+What it does: 2 strikes, 446% each — 892% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_36_s.png
+-------------------------------------------------------------------------------
+
+"Gap-Walking Word Stroke", a unbound-grade technique of Shu Cultivation.
+What it does: 2 strikes, 360% each — 720% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_39_s.png
+-------------------------------------------------------------------------------
+
+"World-Shaping Word Sweep", a eternal-grade technique of Shu Cultivation.
+What it does: 2 strikes, 769% each — 1538% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_0_g.png
+-------------------------------------------------------------------------------
+
+"Regular-Script Binding Word", a mortal-grade technique of Shu Cultivation.
+What it does: 80% damage, and 10% more for each point of Intent spent (it spends all of it, and needs at least half), and binds the foe for 1s. Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: plain and earthy, with a faint grey-brown aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_3_g.png
+-------------------------------------------------------------------------------
+
+"Cinnabar Wall of Text", a earth-grade technique of Shu Cultivation.
+What it does: +60 physique and +100 qi shield for 15s, and +4 Intent.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_6_g.png
+-------------------------------------------------------------------------------
+
+"Nine Characters Ward Script", a heaven-grade technique of Shu Cultivation.
+What it does: +2900 physique and +4700 qi shield for 18s, and +4 Intent.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_9_g.png
+-------------------------------------------------------------------------------
+
+"Unfading Final Sentence", a immortal-grade technique of Shu Cultivation.
+What it does: A finisher: 250% damage, and 31% more for each point of Intent spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_12_g.png
+-------------------------------------------------------------------------------
+
+"Word of Dao Reading", a immortal-grade technique of Shu Cultivation.
+What it does: A finisher: 300% damage, and 37% more for each point of Intent spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_15_g.png
+-------------------------------------------------------------------------------
+
+"Formless Hand Binding Word", a divine-grade technique of Shu Cultivation.
+What it does: 280% damage, and 35% more for each point of Intent spent (it spends all of it, and needs at least half), and binds the foe for 3.3s. Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_18_g.png
+-------------------------------------------------------------------------------
+
+"Dao-Ruling Word Wall of Text", a ancestral-grade technique of Shu Cultivation.
+What it does: +36000000000 physique and +57000000000 qi shield for 29s, and +4 Intent.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_21_g.png
+-------------------------------------------------------------------------------
+
+"Heaven-Defying Word Ward Script", a transcendent-grade technique of Shu Cultivation.
+What it does: +2000000000000 physique and +3100000000000 qi shield for 29s, and +4 Intent.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_24_g.png
+-------------------------------------------------------------------------------
+
+"Primordial Word Final Sentence", a primordial-grade technique of Shu Cultivation.
+What it does: A finisher: 490% damage, and 62% more for each point of Intent spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_27_g.png
+-------------------------------------------------------------------------------
+
+"Chaos-Ordering Word Reading", a chaos-grade technique of Shu Cultivation.
+What it does: A finisher: 540% damage, and 68% more for each point of Intent spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_30_g.png
+-------------------------------------------------------------------------------
+
+"Origin-Writing Word Binding Word", a origin-grade technique of Shu Cultivation.
+What it does: 470% damage, and 59% more for each point of Intent spent (it spends all of it, and needs at least half), and binds the foe for 3.6s. Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_33_g.png
+-------------------------------------------------------------------------------
+
+"Boundless Word Wall of Text", a boundless-grade technique of Shu Cultivation.
+What it does: +18000000000000000000 physique and +28000000000000000000 qi shield for 29s, and +4 Intent.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_36_g.png
+-------------------------------------------------------------------------------
+
+"Gap-Walking Word Ward Script", a unbound-grade technique of Shu Cultivation.
+What it does: +990000000000000000000 physique and +1.5e+21 qi shield for 29s, and +4 Intent.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_39_g.png
+-------------------------------------------------------------------------------
+
+"World-Shaping Word Final Sentence", a eternal-grade technique of Shu Cultivation.
+What it does: A finisher: 730% damage, and 91% more for each point of Intent spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_1_s.png
+-------------------------------------------------------------------------------
+
+"Running-Hand Dot", a spiritual-grade technique of Shu Cultivation.
+What it does: 2 strikes, 83% each — 166% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_4_s.png
+-------------------------------------------------------------------------------
+
+"Grass-Script Character", a earth-grade technique of Shu Cultivation.
+What it does: 176% damage.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_7_s.png
+-------------------------------------------------------------------------------
+
+"Heaven-Written Dot", a heaven-grade technique of Shu Cultivation.
+What it does: 2 strikes, 228% each — 456% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_10_s.png
+-------------------------------------------------------------------------------
+
+"Star-Inked Character", a immortal-grade technique of Shu Cultivation.
+What it does: 467% damage.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_13_s.png
+-------------------------------------------------------------------------------
+
+"Endless Text Dot", a divine-grade technique of Shu Cultivation.
+What it does: 2 strikes, 221% each — 442% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_16_s.png
+-------------------------------------------------------------------------------
+
+"World-Writing Character", a divine-grade technique of Shu Cultivation.
+What it does: 384% damage.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_19_s.png
+-------------------------------------------------------------------------------
+
+"Dao-Commanding Word Dot", a ancestral-grade technique of Shu Cultivation.
+What it does: 2 strikes, 435% each — 870% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_22_s.png
+-------------------------------------------------------------------------------
+
+"Fate-Severing Word Character", a transcendent-grade technique of Shu Cultivation.
+What it does: 2 strikes, 404% each — 808% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_25_s.png
+-------------------------------------------------------------------------------
+
+"Primeval Word Dot", a primordial-grade technique of Shu Cultivation.
+What it does: 2 strikes, 357% each — 714% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_28_s.png
+-------------------------------------------------------------------------------
+
+"Chaos-Surpassing Word Character", a chaos-grade technique of Shu Cultivation.
+What it does: 2 strikes, 293% each — 586% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_31_s.png
+-------------------------------------------------------------------------------
+
+"Origin-Crowned Word Dot", a origin-grade technique of Shu Cultivation.
+What it does: 2 strikes, 635% each — 1270% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_34_s.png
+-------------------------------------------------------------------------------
+
+"Ever-Springing Word Character", a boundless-grade technique of Shu Cultivation.
+What it does: 2 strikes, 571% each — 1142% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_37_s.png
+-------------------------------------------------------------------------------
+
+"Abyss-Drawn Word Dot", a unbound-grade technique of Shu Cultivation.
+What it does: 2 strikes, 491% each — 982% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_40_s.png
+-------------------------------------------------------------------------------
+
+"Draft-Striking Word Character", a eternal-grade technique of Shu Cultivation.
+What it does: 2 strikes, 393% each — 786% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_1_g.png
+-------------------------------------------------------------------------------
+
+"Running-Hand Ward Script", a spiritual-grade technique of Shu Cultivation.
+What it does: +45 physique and +75 qi shield for 13s, and +4 Intent.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_4_g.png
+-------------------------------------------------------------------------------
+
+"Grass-Script Final Sentence", a earth-grade technique of Shu Cultivation.
+What it does: A finisher: 160% damage, and 20% more for each point of Intent spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_7_g.png
+-------------------------------------------------------------------------------
+
+"Heaven-Written Reading", a heaven-grade technique of Shu Cultivation.
+What it does: A finisher: 210% damage, and 27% more for each point of Intent spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_10_g.png
+-------------------------------------------------------------------------------
+
+"Star-Inked Binding Word", a immortal-grade technique of Shu Cultivation.
+What it does: 210% damage, and 26% more for each point of Intent spent (it spends all of it, and needs at least half), and binds the foe for 2.5s. Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_13_g.png
+-------------------------------------------------------------------------------
+
+"Endless Text Wall of Text", a divine-grade technique of Shu Cultivation.
+What it does: +41000000 physique and +65000000 qi shield for 25s, and +4 Intent.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_16_g.png
+-------------------------------------------------------------------------------
+
+"World-Writing Ward Script", a divine-grade technique of Shu Cultivation.
+What it does: +2400000000 physique and +3800000000 qi shield for 28s, and +4 Intent.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_19_g.png
+-------------------------------------------------------------------------------
+
+"Dao-Commanding Word Final Sentence", a ancestral-grade technique of Shu Cultivation.
+What it does: A finisher: 410% damage, and 52% more for each point of Intent spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_22_g.png
+-------------------------------------------------------------------------------
+
+"Fate-Severing Word Reading", a transcendent-grade technique of Shu Cultivation.
+What it does: A finisher: 460% damage, and 58% more for each point of Intent spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_25_g.png
+-------------------------------------------------------------------------------
+
+"Primeval Word Binding Word", a primordial-grade technique of Shu Cultivation.
+What it does: 410% damage, and 51% more for each point of Intent spent (it spends all of it, and needs at least half), and binds the foe for 3.6s. Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_28_g.png
+-------------------------------------------------------------------------------
+
+"Chaos-Surpassing Word Wall of Text", a chaos-grade technique of Shu Cultivation.
+What it does: +23000000000000000 physique and +35000000000000000 qi shield for 29s, and +4 Intent.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_31_g.png
+-------------------------------------------------------------------------------
+
+"Origin-Crowned Word Ward Script", a origin-grade technique of Shu Cultivation.
+What it does: +1200000000000000000 physique and +1900000000000000000 qi shield for 29s, and +4 Intent.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_34_g.png
+-------------------------------------------------------------------------------
+
+"Ever-Springing Word Final Sentence", a boundless-grade technique of Shu Cultivation.
+What it does: A finisher: 650% damage, and 82% more for each point of Intent spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_37_g.png
+-------------------------------------------------------------------------------
+
+"Abyss-Drawn Word Reading", a unbound-grade technique of Shu Cultivation.
+What it does: A finisher: 700% damage, and 87% more for each point of Intent spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_40_g.png
+-------------------------------------------------------------------------------
+
+"Draft-Striking Word Binding Word", a eternal-grade technique of Shu Cultivation.
+What it does: 600% damage, and 75% more for each point of Intent spent (it spends all of it, and needs at least half), and binds the foe for 3.6s. Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shu_singleStrokeCharacter.png
+-------------------------------------------------------------------------------
+
+"Single Stroke Character", a mortal-grade technique of Shu Cultivation.
+What it does: One horizontal stroke. It is the character for "one", and it is enough. 200% damage.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: plain and earthy, with a faint grey-brown aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_2_s.png
+-------------------------------------------------------------------------------
+
+"Seal-Script Hook", a spiritual-grade technique of Shu Cultivation.
+What it does: 236% damage.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_5_s.png
+-------------------------------------------------------------------------------
+
+"Spirit-Ink Verse", a heaven-grade technique of Shu Cultivation.
+What it does: 2 strikes, 129% each — 258% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_8_s.png
+-------------------------------------------------------------------------------
+
+"Void-Written Hook", a heaven-grade technique of Shu Cultivation.
+What it does: 245% damage.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_11_s.png
+-------------------------------------------------------------------------------
+
+"Sky-Scroll Verse", a immortal-grade technique of Shu Cultivation.
+What it does: 2 strikes, 297% each — 594% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_14_s.png
+-------------------------------------------------------------------------------
+
+"Origin-Script Hook", a divine-grade technique of Shu Cultivation.
+What it does: 582% damage.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_17_s.png
+-------------------------------------------------------------------------------
+
+"Ancestral Verse", a ancestral-grade technique of Shu Cultivation.
+What it does: 2 strikes, 268% each — 536% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_20_s.png
+-------------------------------------------------------------------------------
+
+"Dao-Crowning Word Hook", a ancestral-grade technique of Shu Cultivation.
+What it does: 2 strikes, 226% each — 452% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_23_s.png
+-------------------------------------------------------------------------------
+
+"Timeless Word Verse", a transcendent-grade technique of Shu Cultivation.
+What it does: 2 strikes, 502% each — 1004% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_26_s.png
+-------------------------------------------------------------------------------
+
+"Chaos-Ruling Word Hook", a chaos-grade technique of Shu Cultivation.
+What it does: 2 strikes, 460% each — 920% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_29_s.png
+-------------------------------------------------------------------------------
+
+"Origin-Finding Word Verse", a origin-grade technique of Shu Cultivation.
+What it does: 2 strikes, 401% each — 802% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_32_s.png
+-------------------------------------------------------------------------------
+
+"Genesis Word Hook", a genesis-grade technique of Shu Cultivation.
+What it does: 2 strikes, 326% each — 652% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an aura in the act of becoming, half-formed mountains and rivers drawing themselves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_35_s.png
+-------------------------------------------------------------------------------
+
+"Nameless Word Verse", a unbound-grade technique of Shu Cultivation.
+What it does: 2 strikes, 702% each — 1404% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_38_s.png
+-------------------------------------------------------------------------------
+
+"Rule-Breaking Word Hook", a unbound-grade technique of Shu Cultivation.
+What it does: 2 strikes, 627% each — 1254% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_41_s.png
+-------------------------------------------------------------------------------
+
+"Everlasting Word Verse", a eternal-grade technique of Shu Cultivation.
+What it does: 2 strikes, 535% each — 1070% in all.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_2_g.png
+-------------------------------------------------------------------------------
+
+"Seal-Script Reading", a spiritual-grade technique of Shu Cultivation.
+What it does: A finisher: 130% damage, and 16% more for each point of Intent spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_5_g.png
+-------------------------------------------------------------------------------
+
+"Spirit-Ink Binding Word", a heaven-grade technique of Shu Cultivation.
+What it does: 140% damage, and 18% more for each point of Intent spent (it spends all of it, and needs at least half), and binds the foe for 1.8s. Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_8_g.png
+-------------------------------------------------------------------------------
+
+"Void-Written Wall of Text", a heaven-grade technique of Shu Cultivation.
+What it does: +45000 physique and +71000 qi shield for 20s, and +4 Intent.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_11_g.png
+-------------------------------------------------------------------------------
+
+"Sky-Scroll Ward Script", a immortal-grade technique of Shu Cultivation.
+What it does: +2700000 physique and +4200000 qi shield for 23s, and +4 Intent.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_14_g.png
+-------------------------------------------------------------------------------
+
+"Origin-Script Final Sentence", a divine-grade technique of Shu Cultivation.
+What it does: A finisher: 330% damage, and 41% more for each point of Intent spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_17_g.png
+-------------------------------------------------------------------------------
+
+"Ancestral Reading", a ancestral-grade technique of Shu Cultivation.
+What it does: A finisher: 380% damage, and 48% more for each point of Intent spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_20_g.png
+-------------------------------------------------------------------------------
+
+"Dao-Crowning Word Binding Word", a ancestral-grade technique of Shu Cultivation.
+What it does: 340% damage, and 43% more for each point of Intent spent (it spends all of it, and needs at least half), and binds the foe for 3.6s. Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_23_g.png
+-------------------------------------------------------------------------------
+
+"Timeless Word Wall of Text", a transcendent-grade technique of Shu Cultivation.
+What it does: +29000000000000 physique and +45000000000000 qi shield for 29s, and +4 Intent.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_26_g.png
+-------------------------------------------------------------------------------
+
+"Chaos-Ruling Word Ward Script", a chaos-grade technique of Shu Cultivation.
+What it does: +1600000000000000 physique and +2500000000000000 qi shield for 29s, and +4 Intent.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_29_g.png
+-------------------------------------------------------------------------------
+
+"Origin-Finding Word Final Sentence", a origin-grade technique of Shu Cultivation.
+What it does: A finisher: 570% damage, and 72% more for each point of Intent spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_32_g.png
+-------------------------------------------------------------------------------
+
+"Genesis Word Reading", a genesis-grade technique of Shu Cultivation.
+What it does: A finisher: 620% damage, and 78% more for each point of Intent spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an aura in the act of becoming, half-formed mountains and rivers drawing themselves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_35_g.png
+-------------------------------------------------------------------------------
+
+"Nameless Word Binding Word", a unbound-grade technique of Shu Cultivation.
+What it does: 530% damage, and 67% more for each point of Intent spent (it spends all of it, and needs at least half), and binds the foe for 3.6s. Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_38_g.png
+-------------------------------------------------------------------------------
+
+"Rule-Breaking Word Wall of Text", a unbound-grade technique of Shu Cultivation.
+What it does: +1.4e+22 physique and +2.2e+22 qi shield for 29s, and +4 Intent.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_shu_41_g.png
+-------------------------------------------------------------------------------
+
+"Everlasting Word Ward Script", a eternal-grade technique of Shu Cultivation.
+What it does: +7.8e+23 physique and +1.2e+24 qi shield for 29s, and +4 Intent.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shu_eightPrinciplesFlurry.png
+-------------------------------------------------------------------------------
+
+"Eight Principles Flurry", a spiritual-grade technique of Shu Cultivation.
+What it does: The eight strokes of the character for "eternal", one after another, very fast. 4 strikes, 60% each.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shu_bindingSealScript.png
+-------------------------------------------------------------------------------
+
+"Binding Seal Script", a spiritual-grade technique of Shu Cultivation.
+What it does: An old seal-script character for "hold", and the foe is held. 150% damage and a 1.5s stun. Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shu_ironWallCalligraphy.png
+-------------------------------------------------------------------------------
+
+"Iron Wall Calligraphy", a earth-grade technique of Shu Cultivation.
+What it does: The character for "wall", written large enough to stand behind. +66 physique and +110 qi shield for 15s.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shu_runningHandTorrent.png
+-------------------------------------------------------------------------------
+
+"Running Hand Torrent", a earth-grade technique of Shu Cultivation.
+What it does: A whole line in running hand without lifting the brush, and the foe at the end of it. 470% damage. Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shu_thousandCharacterClassic.png
+-------------------------------------------------------------------------------
+
+"Thousand Character Classic", a heaven-grade technique of Shu Cultivation.
+What it does: A thousand characters, none repeated, and each one a blow. 5 strikes, 83% each.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shu_cinnabarDecree.png
+-------------------------------------------------------------------------------
+
+"Cinnabar Decree", a heaven-grade technique of Shu Cultivation.
+What it does: Written in red, as decrees are, and obeyed as quickly. 660% damage. Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shu_grassScriptGale.png
+-------------------------------------------------------------------------------
+
+"Grass Script Gale", a immortal-grade technique of Shu Cultivation.
+What it does: Grass script is written as fast as a thought, and now so are you. +32% attack speed and +240000 evasion for 21s.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shu_heavenWrittenEdict.png
+-------------------------------------------------------------------------------
+
+"Heaven-Written Edict", a immortal-grade technique of Shu Cultivation.
+What it does: An edict written where heaven can read it. 290% damage and a 3s stun. Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shu_erasingStroke.png
+-------------------------------------------------------------------------------
+
+"Erasing Stroke", a immortal-grade technique of Shu Cultivation.
+What it does: A stroke drawn through the foe’s guard, as through a wrong character. 540% damage, and the foe is 33% easier to wound for 10s.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shu_tenThousandWordScroll.png
+-------------------------------------------------------------------------------
+
+"Ten Thousand Word Scroll", a divine-grade technique of Shu Cultivation.
+What it does: Ten thousand words unrolled at the foe, all of them unkind. 6 strikes, 109% each.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shu_venerableUnfadingInk.png
+-------------------------------------------------------------------------------
+
+"Venerable Unfading Ink", a divine-grade technique of Shu Cultivation.
+What it does: What you write no longer fades, and you write faster for knowing it. +48% attack speed and +1600000000 evasion for 28s.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shu_ancestralSteleScript.png
+-------------------------------------------------------------------------------
+
+"Ancestral Stele Script", a ancestral-grade technique of Shu Cultivation.
+What it does: The old masters’ characters cut in stone, and you behind them. +160000000000 physique and +250000000000 qi shield for 29s.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shu_fateWritingHand.png
+-------------------------------------------------------------------------------
+
+"Fate-Writing Hand", a transcendent-grade technique of Shu Cultivation.
+What it does: You write the foe’s next move before it makes it. 470% damage and a 3.9s stun. Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shu_primordialTextHost.png
+-------------------------------------------------------------------------------
+
+"Primordial Text Host", a primordial-grade technique of Shu Cultivation.
+What it does: The first writing, before there were words, and every mark of it a blow. 6 strikes, 176% each.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shu_chaosScriptTorrent.png
+-------------------------------------------------------------------------------
+
+"Chaos-Script Torrent", a chaos-grade technique of Shu Cultivation.
+What it does: A script no one can read, least of all the foe. 780% damage, and the foe strikes 41% weaker for 10s.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shu_originStrokeScript.png
+-------------------------------------------------------------------------------
+
+"Origin Stroke Script", a origin-grade technique of Shu Cultivation.
+What it does: The first stroke of the first character, and how quickly it was made. +50% attack speed and +66000000000000000 evasion for 29s.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shu_genesisInscription.png
+-------------------------------------------------------------------------------
+
+"Genesis Inscription", a genesis-grade technique of Shu Cultivation.
+What it does: The words the world was written in, carved again into the foe. 1100% damage, and the foe is 41% easier to wound for 10s.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an aura in the act of becoming, half-formed mountains and rivers drawing themselves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shu_boundlessTextHost.png
+-------------------------------------------------------------------------------
+
+"Boundless Text Host", a boundless-grade technique of Shu Cultivation.
+What it does: A book with no last page, read aloud at the foe. 8 strikes, 173% each.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shu_abyssalInkScript.png
+-------------------------------------------------------------------------------
+
+"Abyssal Ink Script", a unbound-grade technique of Shu Cultivation.
+What it does: A character written in the ink of the deep, which goes straight through. 1300% damage. Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_shu_eternalFinalSentence.png
+-------------------------------------------------------------------------------
+
+"Eternal Final Sentence", a eternal-grade technique of Shu Cultivation.
+What it does: The last sentence of every story. It ends this one. 2100% damage. Cannot miss.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+
+===============================================================================
+PART 12 - QUAN CULTIVATION (112 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -8869,7 +10769,7 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 11 - SOUL CULTIVATION (109 techniques)
+PART 13 - SOUL CULTIVATION (109 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -9855,7 +11755,7 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 12 - FIVE ELEMENTS SPELLCRAFT (116 techniques)
+PART 14 - FIVE ELEMENTS SPELLCRAFT (116 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -10904,7 +12804,7 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 13 - POISON & GU ARTS (111 techniques)
+PART 15 - POISON & GU ARTS (111 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -11908,7 +13808,7 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 14 - FORMATION COMBAT (111 techniques)
+PART 16 - FORMATION COMBAT (111 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------

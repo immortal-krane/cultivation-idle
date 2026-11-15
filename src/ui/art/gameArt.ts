@@ -160,7 +160,7 @@ export const guAwaitingArt = () => GU_LIST.filter((g) => g.rank > 5).map((g) => 
  * The paths of roadmap stage 41 wait on the owner's brush (art/icons/path-<id>.png, art/UI-PROMPTS.txt)
  * and show their emoji until then; every path before them is held to having its icon.
  */
-const PATHS_AWAITING_ART = new Set(['gong', 'kuilei']);
+const PATHS_AWAITING_ART = new Set(['gong', 'kuilei', 'hua', 'shu']);
 
 export const artCoverage = () => ({
   paths: Object.keys(PATHS).filter((id) => !pathArt(id) && !PATHS_AWAITING_ART.has(id)),

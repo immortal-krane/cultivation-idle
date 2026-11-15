@@ -188,6 +188,56 @@ export const PATHS: Record<PathId, PathDef> = {
       { key: 'accuracyFlat', value: 2 },
     ],
   },
+  // The painter (roadmap stage 41, Adorian's idea): what it paints steps off the paper and fights
+  // beside it for a few seconds, then fades (systems/paintings.ts). Its arts spend painting sheets
+  // made at Talisman Crafting (data/ammo.ts).
+  hua: {
+    id: 'hua',
+    starterWeapon: 'goat_hair_painting_brush',
+    name: 'Hua Cultivation',
+    english: 'Painter',
+    icon: '🎨',
+    weapons: ['huabi'],
+    resource: 'inkWash',
+    resourceName: 'Wash',
+    resourceMax: 10,
+    resourceRegenPerSec: 0.35,
+    basicGain: 1,
+    damageType: 'qi',
+    character: 'Three brushstrokes, and there are four of you in the fight.',
+    description:
+      'Every art paints something on a sheet of spirit paper (a tiger, a crane, a storm) and it steps off the page to fight beside you for a few seconds before the ink runs. The higher the path, the harder they strike. The arts spend the painting sheets you make at Talisman Crafting.',
+    perLevel: [
+      { key: 'attackPct', value: 0.9 },
+      { key: 'accuracyFlat', value: 3 },
+      { key: 'evasionFlat', value: 2 },
+    ],
+  },
+  // The calligrapher (roadmap stage 41, Adorian's idea): each art writes a character on the foe that
+  // weakens it, three at most; the arts that spend all their Intent read them out (systems/calligraphy.ts).
+  // Its arts spend the inksticks made at Talisman Crafting (data/ammo.ts).
+  shu: {
+    id: 'shu',
+    starterWeapon: 'bamboo_writing_brush',
+    name: 'Shu Cultivation',
+    english: 'Calligrapher',
+    icon: '✒️',
+    weapons: ['maobi'],
+    resource: 'brushIntent',
+    resourceName: 'Intent',
+    resourceMax: 12,
+    resourceRegenPerSec: 0.3,
+    basicGain: 1,
+    damageType: 'qi',
+    character: 'It writes "break" on you, and then you do.',
+    description:
+      'Every art writes a character on the foe in spirit ink (Break, Bind, Seal), and the words stay, three at a time, each one wearing at its guard and its blows. The great arts read every word out at once, and they land far harder for it. The arts spend the inksticks you make at Talisman Crafting.',
+    perLevel: [
+      { key: 'attackPct', value: 0.85 },
+      { key: 'accuracyFlat', value: 3 },
+      { key: 'critChancePct', value: 0.2 },
+    ],
+  },
   quan: {
     id: 'quan',
     starterWeapon: 'iron_knuckles',

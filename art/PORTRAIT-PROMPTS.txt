@@ -28,6 +28,10 @@ HOW TO USE
 
 REDO THESE FIRST
 
+- art/portraits/guWenshu.png - not made yet
+- art/portraits/xueMochi.png - not made yet
+- art/portraits/meiQingshan.png - not made yet
+- art/portraits/baiYunxiu.png - not made yet
 - art/portraits/luoJiyuan.png - not made yet
 - art/portraits/qinMuyao.png - not made yet
 - art/portraits/yeLingxi.png - not made yet
@@ -35,7 +39,7 @@ REDO THESE FIRST
 
 The game shows its own drawn stand-in for each until a new file is saved over it.
 
-There is 1 meridian body and 34 portraits: 16 rivals, 16 wanderers, and you (one of each).
+There is 1 meridian body and 38 portraits: 20 rivals, 16 wanderers, and you (one of each).
 
 
 ===============================================================================
@@ -79,8 +83,48 @@ wait for my first request.
 
 
 ===============================================================================
-PART 2 - THE 16 RIVALS
+PART 2 - THE 20 RIVALS
 ===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/portraits/guWenshu.png
+-------------------------------------------------------------------------------
+
+Gu Wenshu, "the Iron Hand".
+HE IS A MAN and must read as one at first glance: a man’s face, features and build. Do not reuse the face from the portrait before this one.
+Man. A calligrapher, stern and exact. Plain dark-grey scholar robes, ink-stained cuffs, a long writing brush held like a blade, a column of glowing black characters hanging in the air beside him. A severe face with the hint of a dry smile.
+His colour - Metal: bright polished steel and silver with aged-gold trim - crisp and bright, never pale.
+Square 1024x1024, animated like the monsters: thick ink outline, bold simple shapes, strong colour, a lively pose with a swirl of qi in his colour. A bust - head and shoulders, three-quarter view, the head near the top of the frame, nothing rising above the head. Transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/portraits/xueMochi.png
+-------------------------------------------------------------------------------
+
+Xue Mochi, "the Red Decree".
+SHE IS A WOMAN and must read as one at first glance: a woman’s face, features and build - not a young man with long hair. A stern or warlike woman is still plainly a woman. Do not reuse the face from the portrait before this one.
+Woman. A demonic calligrapher, imperious and unhurried. Black court robes with cinnabar-red trim, hair pinned high with a red brush, a scroll of red characters unrolling from her hand. A cool, unhurried, superior look; nothing gory.
+Her colour - Fire: cinnabar red and ember orange.
+Square 1024x1024, animated like the monsters: thick ink outline, bold simple shapes, strong colour, a lively pose with a swirl of qi in her colour. A bust - head and shoulders, three-quarter view, the head near the top of the frame, nothing rising above the head. Transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/portraits/meiQingshan.png
+-------------------------------------------------------------------------------
+
+Mei Qingshan, "the Living Landscape".
+HE IS A MAN and must read as one at first glance: a man’s face, features and build. Do not reuse the face from the portrait before this one.
+Man. A painter, absent-minded and kind. Loose pale-blue scholar robes spotted with ink, a long brush tucked behind one ear and another in his hand, a half-unrolled landscape scroll under his arm with a small ink tiger stepping out of it. A distracted, warm smile.
+His colour - Water: deep azure and teal.
+Square 1024x1024, animated like the monsters: thick ink outline, bold simple shapes, strong colour, a lively pose with a swirl of qi in his colour. A bust - head and shoulders, three-quarter view, the head near the top of the frame, nothing rising above the head. Transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/portraits/baiYunxiu.png
+-------------------------------------------------------------------------------
+
+Bai Yunxiu, "the Crane Scroll".
+SHE IS A WOMAN and must read as one at first glance: a woman’s face, features and build - not a young man with long hair. A stern or warlike woman is still plainly a woman. Do not reuse the face from the portrait before this one.
+Woman. A painter, precise and proud. Crisp white and grey robes, hair in a high knot pinned with a brush, holding a scroll from which two ink cranes are lifting into the air. A cool, appraising look.
+Her colour - Wood: rich jade and leaf green.
+Square 1024x1024, animated like the monsters: thick ink outline, bold simple shapes, strong colour, a lively pose with a swirl of qi in her colour. A bust - head and shoulders, three-quarter view, the head near the top of the frame, nothing rising above the head. Transparent background.
 
 -------------------------------------------------------------------------------
 SAVE AS: art/portraits/luoJiyuan.png

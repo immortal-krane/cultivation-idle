@@ -28,7 +28,7 @@ Where each kind goes in the game:
 - The towns (art/towns/) open a town as its painting, each place named on its building: one each for a village, a town and a city.
   Until one is painted, the painting of the land you are in stands in.
 
-There are 12 loading scenes, 16 meetings, 68 battlegrounds, 89 moments and 132 moments of the story.
+There are 12 loading scenes, 16 meetings, 68 battlegrounds, 91 moments and 132 moments of the story.
 
 
 
@@ -77,6 +77,22 @@ An open patch of ground in the middle, as if something is about to happen there.
 ===============================================================================
 PART 4 - MOMENTS, EARLIEST FIRST
 ===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/steleInTheRain.png
+-------------------------------------------------------------------------------
+
+A Stele in the Rain. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: On a hillside a stone stele stands in the rain, its characters worn almost smooth. Almost: where the rain runs down them, the strokes fill with water, and for a moment you can read them.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/unfinishedScroll.png
+-------------------------------------------------------------------------------
+
+An Unfinished Scroll. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: In a hermit’s empty hut a landscape is pinned to the wall, finished but for one bare corner. The ink on the brush beside it is still wet, and something in the painting is watching that corner.
+Show the moment as the text describes it, before any choice is made.
 
 -------------------------------------------------------------------------------
 SAVE AS: art/moments/puppetAtTheTable.png

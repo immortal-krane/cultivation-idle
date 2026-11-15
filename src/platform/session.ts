@@ -298,7 +298,10 @@ export class SessionController {
     this.stopGame();
     this.dirty = false;
     this.key = null;
-    this.set({ menu: true, game: null, slot: null, sync: { state: 'local', lastSyncedAt: null, error: null } });
+    // Out of 'ready' in the same step as the game goes: while the roster loads behind the menu, 'ready'
+    // with no game drew the game with nothing in it, and it fell over (a player's error on returning
+    // to the menu, 2026-11-15).
+    this.set({ menu: true, status: 'loading', game: null, slot: null, sync: { state: 'local', lastSyncedAt: null, error: null } });
     if (this.user && this.snap.mode === 'cloud') await this.loadRoster();
     else this.set({ status: 'signedOut', mode: cloudConfigured ? 'cloud' : 'local' });
   }

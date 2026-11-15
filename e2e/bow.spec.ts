@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { readStory } from './story';
 
 // The new paths (roadmap stage 41): the bow and the puppeteer offered to a new life, what their arts
-// spend shown in a fight, and the puppeteer's puppets beside it.
+// spend shown in a fight, the puppeteer's puppets beside it, the painter's paintings and the calligrapher's words.
 
 const KEY = 'ascendant-dao:local:0';
 
@@ -46,6 +46,8 @@ test('a new life is offered the bow', async ({ page }) => {
   const bow = page.locator('[data-tour="path"] button.card', { hasText: 'Gong Cultivation' });
   await expect(bow).toBeVisible();
   await expect(page.locator('[data-tour="path"] button.card', { hasText: 'Kuilei Cultivation' })).toBeVisible();
+  await expect(page.locator('[data-tour="path"] button.card', { hasText: 'Hua Cultivation' })).toBeVisible();
+  await expect(page.locator('[data-tour="path"] button.card', { hasText: 'Shu Cultivation' })).toBeVisible();
   await bow.click();
   await expect(bow).toHaveAttribute('aria-pressed', 'true');
 });
@@ -79,4 +81,36 @@ test('a puppeteer fights beside its puppets, and its arts spend spare parts', as
   await go(page, 'Puppetry');
   await expect(page.locator('.card.active strong', { hasText: '🗿 Bronze Guardian Puppet' })).toBeVisible();
   await expect(page.getByText('Kuilei path level 25')).toBeVisible();
+});
+
+test('a painter paints in a fight, and makes its paper at Talisman Crafting', async ({ page }) => {
+  await enter(page, (save) => {
+    save.player.activePath = 'hua';
+    save.equipment.weapon = 'goat_hair_painting_brush';
+    save.bank.xuan_sheet = 30;
+    save.action = null;
+  });
+  await go(page, 'Combat');
+  await page.locator('.foe-card').first().getByRole('button', { name: 'Fight' }).click();
+  await expect(page.getByText(/📜 30 painting sheets · next Xuan Painting Sheet/)).toBeVisible();
+  await expect(page.getByText(/Nothing off the page yet|Off the page:/)).toBeVisible();
+  await go(page, 'Talisman Crafting');
+  await page.getByRole('searchbox').first().fill('Xuan Painting Sheet');
+  await expect(page.locator('[data-focus="recipe:sheets_xuan_sheet"]')).toBeVisible();
+});
+
+test('a calligrapher writes on the foe, and grinds its ink at Talisman Crafting', async ({ page }) => {
+  await enter(page, (save) => {
+    save.player.activePath = 'shu';
+    save.equipment.weapon = 'bamboo_writing_brush';
+    save.bank.pine_soot_inkstick = 30;
+    save.action = null;
+  });
+  await go(page, 'Combat');
+  await page.locator('.foe-card').first().getByRole('button', { name: 'Fight' }).click();
+  await expect(page.getByText(/🖋️ 30 inksticks · next Pine-Soot Inkstick/)).toBeVisible();
+  await expect(page.getByText(/Nothing written on it yet|Written on it:/)).toBeVisible();
+  await go(page, 'Talisman Crafting');
+  await page.getByRole('searchbox').first().fill('Pine-Soot Inkstick');
+  await expect(page.locator('[data-focus="recipe:inksticks_pine_soot_inkstick"]')).toBeVisible();
 });

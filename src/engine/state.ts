@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 113;
+export const SAVE_VERSION = 115;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -394,6 +394,15 @@ export interface EnemyEffects {
   loreEvasionPct?: number;
   /** A Stone shell's hardening still to run (data/bossHabits.ts). */
   shellSec?: number;
+  /** The calligrapher's words written on it (roadmap stage 41, systems/calligraphy.ts). */
+  words?: WrittenWord[];
+}
+
+export interface WrittenWord {
+  char: string;
+  meaning: string;
+  /** Seconds before it fades. */
+  sec: number;
 }
 
 /** What a boss's habit is keeping count of in this fight (data/bossHabits.ts). */
@@ -641,6 +650,17 @@ export interface CombatState {
   habit?: HabitFight;
   /** A Dao trial under way (systems/daoTrials.ts): its rule's counts. */
   trial?: TrialFight;
+  /** The painter's creatures off the page (roadmap stage 41, systems/paintings.ts), until the ink runs. */
+  painted?: Painting[];
+}
+
+export interface Painting {
+  name: string;
+  icon: string;
+  /** Fraction of your attack per strike, as an ally's. */
+  power: number;
+  /** Seconds before the ink runs. */
+  sec: number;
 }
 
 export interface TrialFight {
@@ -1817,6 +1837,8 @@ export function createInitialState(seed: number, now: number): GameState {
         dao: [null, null, null, null],
         gong: [null, null, null, null],
         kuilei: [null, null, null, null],
+        hua: [null, null, null, null],
+        shu: [null, null, null, null],
         qiang: [null, null, null, null],
         gun: [null, null, null, null],
         bian: [null, null, null, null],
@@ -2017,7 +2039,7 @@ export function createInitialState(seed: number, now: number): GameState {
       enchanting: { xp: 0, comprehension: {} },
     },
     paths: {
-      jian: { xp: 0 }, dao: { xp: 0 }, qiang: { xp: 0 }, gun: { xp: 0 }, bian: { xp: 0 }, shan: { xp: 0 }, quan: { xp: 0 }, gong: { xp: 0 }, kuilei: { xp: 0 },
+      jian: { xp: 0 }, dao: { xp: 0 }, qiang: { xp: 0 }, gun: { xp: 0 }, bian: { xp: 0 }, shan: { xp: 0 }, quan: { xp: 0 }, gong: { xp: 0 }, kuilei: { xp: 0 }, hua: { xp: 0 }, shu: { xp: 0 },
       soul: { xp: 0 }, spell: { xp: 0 }, poison: { xp: 0 }, formation: { xp: 0 },
     },
     buffs: [],

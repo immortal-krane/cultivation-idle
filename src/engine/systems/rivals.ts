@@ -5,6 +5,7 @@ import { geniusEdge } from '../../data/cast';
 import { PACE_REF_MULT, PACE_REF_ROOT, REALMS, stageRequirement } from '../../data/realms';
 import { DEPTH_PER_ROOT_PCT, giftShare, ROOT_COUNT, rootPace } from '../../data/roots';
 import { DAY_REAL_SEC, YEAR_REAL_SEC } from '../../data/time';
+import { epochsToEnter, UNIVERSE_REALM } from '../../data/universe';
 import { GRUDGE_MAX, GRUDGE_STEP, npcEdge, RIVAL_BY_ID, RIVAL_EDGE, RIVAL_GEAR_MULT, RIVAL_HEAD_START_DAYS, RIVAL_VARIANCE, rivalLag, RIVALS, SURGE_LEAD, type RivalDef } from '../../data/rivals';
 import type { BaseElement, DamageType, RootGrade } from '../../data/types';
 import { chance, nextFloat, randRange, type RngState } from '../rng';
@@ -98,7 +99,24 @@ export function rivalProgress(state: GameState, rival: RivalDef): number {
   const floor = surging(state, rival.id) ? playerProgress(state) + SURGE_LEAD : chaseFloor(state, rival);
   // A rival who is also your Dao companion keeps what your breakthroughs together gave them.
   const lift = state.companions?.lift?.[rival.id] ?? 0;
-  return Math.min(REALMS.length - 0.001, Math.max(own, Math.min(MAX_RIVAL_REALM + 0.999, floor)) + lift);
+  // The ceiling holds over all of it, a partner's lifts included: those had no end, and a Dao
+  // companion could be carried realms past anywhere you could follow.
+  const top = Math.max(rivalCeiling(state), playerProgress(state) + SURGE_LEAD);
+  return Math.min(REALMS.length - 0.001, top, Math.max(own, Math.min(MAX_RIVAL_REALM + 0.999, floor)) + lift);
+}
+
+/**
+ * The highest a rival's own clock can carry them: past Dao Ancestor, no further than the realms your
+ * forged epochs let you enter (the owner's choice, 2026-11-15). Your realms there wait days on each
+ * epoch while a rival's clock ran on, and one went from Dao Emperor to Chaos Sovereign in a night, a
+ * realm the player could not reach (Mostnongenericname). A gifted rival may still stand ahead of you,
+ * but never somewhere you cannot follow.
+ */
+export function rivalCeiling(state: GameState): number {
+  const have = state.legacy.universe?.epoch ?? 0;
+  let top = UNIVERSE_REALM;
+  while (top + 1 < REALMS.length && epochsToEnter(top + 1) <= have) top++;
+  return top + 0.999;
 }
 
 /** Whether a rival is out of seclusion a step past you (data/rivals.ts, SURGE_LEAD). */

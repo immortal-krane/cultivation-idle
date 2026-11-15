@@ -319,7 +319,7 @@ export const UNLOCKS: Unlock[] = [
   profession(
     'woodcutting',
     // The bow and the puppeteer make what they fight with out of wood, from the first day (roadmap stage 41).
-    (s) => realm(2)(s) || s.player.activePath === 'gong' || s.player.activePath === 'kuilei',
+    (s) => realm(2)(s) || s.player.activePath === 'gong' || s.player.activePath === 'kuilei' || s.player.activePath === 'hua' || s.player.activePath === 'shu',
     `Reach ${realmTitle(2)}`,
     'Spirit wood, for talismans, puppets and everything with a handle.',
     'Fell whatever your level allows and stockpile it. Two later professions eat it.',
@@ -411,7 +411,8 @@ export const UNLOCKS: Unlock[] = [
   // ── Core Formation and beyond ────────────────────────
   profession(
     'talismans',
-    realm(3),
+    // A painter and a calligrapher make their brushes, paper and ink here from the first day (roadmap stage 41).
+    (s) => realm(3)(s) || s.player.activePath === 'hua' || s.player.activePath === 'shu',
     `Reach ${realmTitle(3)}`,
     'Paper talismans: single-use, powerful, and the answer to a fight you would otherwise lose.',
     'Make a stack before a dungeon rather than after one.',

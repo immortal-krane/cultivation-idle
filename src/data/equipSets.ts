@@ -23,7 +23,7 @@ export interface EquipSetDef {
 }
 
 const m = (key: Modifier['key'], value: number): Modifier => ({ key, value });
-const STYLES: WeaponType[] = ['jian', 'dao', 'qiang', 'gun', 'bian', 'shan', 'fist', 'gong', 'xian'];
+const STYLES: WeaponType[] = ['jian', 'dao', 'qiang', 'gun', 'bian', 'shan', 'fist', 'gong', 'xian', 'huabi', 'maobi'];
 
 /** The hand-made tiers, before the forged ones of highCrafting.ts. */
 const EARLY: EquipSetDef[] = [
@@ -33,7 +33,7 @@ const EARLY: EquipSetDef[] = [
     realm: 0,
     theme: 'A first set of real gear, for a body and a practice both just begun.',
     pieces: {
-      weapon: ['iron_sword', 'willow_leaf_saber', 'ash_shaft_spear', 'hardwood_staff', 'leather_nine_whip', 'paper_war_fan', 'iron_knuckles', 'bamboo_shortbow', 'hemp_puppet_threads'],
+      weapon: ['iron_sword', 'willow_leaf_saber', 'ash_shaft_spear', 'hardwood_staff', 'leather_nine_whip', 'paper_war_fan', 'iron_knuckles', 'bamboo_shortbow', 'hemp_puppet_threads', 'goat_hair_painting_brush', 'bamboo_writing_brush'],
       robe: ['beast_hide_robe'],
       treasure: ['jade_pendant', 'koi_scale_amulet'],
     },
@@ -46,7 +46,7 @@ const EARLY: EquipSetDef[] = [
     realm: 1,
     theme: 'Light and quick, for a hand that strikes first.',
     pieces: {
-      weapon: ['azure_steel_sword', 'nine_ring_saber', 'serpent_tongue_spear', 'iron_banded_staff', 'coiled_iron_whip', 'iron_ribbed_fan', 'tiger_bone_gauntlets', 'horn_recurve_bow', 'silk_spirit_threads'],
+      weapon: ['azure_steel_sword', 'nine_ring_saber', 'serpent_tongue_spear', 'iron_banded_staff', 'coiled_iron_whip', 'iron_ribbed_fan', 'tiger_bone_gauntlets', 'horn_recurve_bow', 'silk_spirit_threads', 'weasel_hair_painting_brush', 'rabbit_hair_writing_brush'],
       robe: ['cloud_silk_robe'],
       treasure: ['wolf_fang_charm', 'heavens_fortune_pendant'],
     },
@@ -59,7 +59,7 @@ const EARLY: EquipSetDef[] = [
     realm: 2,
     theme: 'Fire in the hand, and the blood kept by it.',
     pieces: {
-      weapon: ['flamesteel_sword', 'ember_tide_saber', 'cinder_lance', 'earth_marrow_staff', 'scorch_chain', 'cinder_feather_fan', 'frostbone_gauntlets', 'ember_yew_bow', 'jade_bead_threads'],
+      weapon: ['flamesteel_sword', 'ember_tide_saber', 'cinder_lance', 'earth_marrow_staff', 'scorch_chain', 'cinder_feather_fan', 'frostbone_gauntlets', 'ember_yew_bow', 'jade_bead_threads', 'jade_handled_painting_brush', 'ivory_writing_brush'],
       robe: ['flame_silk_robe'],
       treasure: ['thunderwood_charm'],
     },
@@ -72,7 +72,7 @@ const EARLY: EquipSetDef[] = [
     realm: 3,
     theme: 'Iron fallen from the sky, scales raised from the deep.',
     pieces: {
-      weapon: ['star_iron_sword', 'sky_severing_saber', 'starfall_spear', 'heaven_propping_pillar', 'thunder_serpent_chain', 'frost_cloud_fan', 'dragon_bone_gauntlets', 'thunder_eagle_bow', 'star_iron_threads'],
+      weapon: ['star_iron_sword', 'sky_severing_saber', 'starfall_spear', 'heaven_propping_pillar', 'thunder_serpent_chain', 'frost_cloud_fan', 'dragon_bone_gauntlets', 'thunder_eagle_bow', 'star_iron_threads', 'phoenix_plume_painting_brush', 'dragon_whisker_writing_brush'],
       robe: ['leviathan_scale_robe'],
       treasure: ['sea_sovereign_pearl'],
     },

@@ -205,6 +205,18 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  114: (raw) => {
+    // The calligrapher, a new path (roadmap stage 41): its experience and its belt, both empty.
+    if (raw.paths) raw.paths.shu ??= { xp: 0 };
+    if (raw.player?.loadouts) raw.player.loadouts.shu ??= [null, null, null, null];
+    return raw;
+  },
+  113: (raw) => {
+    // The painter, a new path (roadmap stage 41): its experience and its belt, both empty.
+    if (raw.paths) raw.paths.hua ??= { xp: 0 };
+    if (raw.player?.loadouts) raw.player.loadouts.hua ??= [null, null, null, null];
+    return raw;
+  },
   112: (raw) => {
     // The puppeteer, a new path (roadmap stage 41): its experience, its belt, and its further combat
     // puppet slots, all empty.

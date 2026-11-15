@@ -252,6 +252,16 @@ actions.push(
     ['ins_jade_brush', 'Spirit Jade Brush', '🟢', 28, 16, 150, [['spirit_jade', 6], ['spirit_thread', 8], ['ironwood', 2]], ['jade_brush', 1], 1],
     ['ins_parasol_brush', 'Phoenix-Parasol Brush', '🪶', 46, 20, 360, [['phoenix_parasol', 3], ['cinnabar_ink', 4], ['beast_core_2', 1]], ['parasol_brush', 1], 2],
     ['ins_star_brush', 'Star-Marrow Brush', '🌠', 62, 30, 860, [['golden_essence_ore', 4], ['frost_pine', 4], ['beast_core_3', 1]], ['star_brush', 1], 3],
+    // The painter's brushes (roadmap stage 41), one for each early realm.
+    ['pnt_goat_brush', 'Goat-Hair Painting Brush', '🖌️', 6, 8, 30, [['spirit_wood', 2], ['talisman_paper', 3]], ['goat_hair_painting_brush', 1]],
+    ['pnt_weasel_brush', 'Weasel-Hair Painting Brush', '🖌️', 24, 16, 130, [['ironwood', 2], ['spirit_ink', 6], ['spirit_jade', 2], ['beast_core_1', 1]], ['weasel_hair_painting_brush', 1], 1],
+    ['pnt_jade_brush', 'Jade-Handled Painting Brush', '🟢', 40, 22, 320, [['spirit_jade', 4], ['cinnabar_ink', 3], ['ember_wood', 2], ['beast_core_2', 1]], ['jade_handled_painting_brush', 1], 2],
+    ['pnt_phoenix_brush', 'Phoenix-Plume Painting Brush', '🪶', 56, 30, 780, [['phoenix_parasol', 3], ['cinnabar_ink', 4], ['frost_pine', 3], ['beast_core_3', 1]], ['phoenix_plume_painting_brush', 1], 3],
+    // The calligrapher's brushes (roadmap stage 41), one for each early realm.
+    ['cal_bamboo_brush', 'Bamboo Writing Brush', '✒️', 6, 8, 30, [['spirit_wood', 3], ['copper_ore', 1]], ['bamboo_writing_brush', 1]],
+    ['cal_rabbit_brush', 'Purple Rabbit-Hair Brush', '✒️', 24, 16, 130, [['ironwood', 2], ['spirit_ink', 6], ['spirit_thread', 2], ['beast_core_1', 1]], ['rabbit_hair_writing_brush', 1], 1],
+    ['cal_ivory_brush', 'Spirit Ivory Writing Brush', '🦴', 40, 22, 320, [['spirit_jade', 3], ['cinnabar_ink', 3], ['ember_wood', 2], ['beast_core_2', 1]], ['ivory_writing_brush', 1], 2],
+    ['cal_dragon_brush', 'Dragon-Whisker Writing Brush', '🐉', 56, 30, 780, [['golden_essence_ore', 3], ['cinnabar_ink', 4], ['frost_pine', 3], ['beast_core_3', 1]], ['dragon_whisker_writing_brush', 1], 3],
     ['ins_paper', 'Talisman Paper', '📄', 1, 3, 4, [['spirit_wood', 2]], ['talisman_paper', 3]],
     ['ins_ink', 'Spirit Ink', '🖋️', 2, 4, 6, [['dew_lotus', 1], ['copper_ore', 1]], ['spirit_ink', 2]],
     ['ins_fireball', 'Fireball Talisman', '🔥', 5, 5, 14, [['talisman_paper', 1], ['spirit_ink', 1]], ['fireball_talisman', 2]],

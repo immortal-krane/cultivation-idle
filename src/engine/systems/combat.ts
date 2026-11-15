@@ -41,6 +41,8 @@ import { feedDaos } from './dao';
 import { invasionHeld } from './invasion';
 import { addItem, itemCount, removeItem, useItem } from './inventory';
 import { ammoHeld, spendAmmo } from './ammo';
+import { paintCreature, paintedAllies, tickPaintings } from './paintings';
+import { readWords, tickWords, WORD_BLUNT, WORD_GUARD, wordsOn, writeWord } from './calligraphy';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { skillLevel } from './skills';
 import { progressLeads } from './treasureLeads';
@@ -66,6 +68,10 @@ export const AMBUSH_MULT = 1;
 export const MAX_SUPPRESSION_PCT = 80;
 
 /** The Daos a kill on each path feeds (data/daos.ts): its weapon's, or its discipline's. */
+export function pathDaos(path: PathId): DaoId[] {
+  return PATH_DAOS[path];
+}
+
 const PATH_DAOS: Record<PathId, DaoId[]> = {
   jian: ['sword'],
   dao: ['saber'],
@@ -76,6 +82,8 @@ const PATH_DAOS: Record<PathId, DaoId[]> = {
   quan: ['fist', 'strength'],
   gong: ['bow'],
   kuilei: ['puppet'],
+  hua: ['painting'],
+  shu: ['calligraphy'],
   soul: ['soul'],
   spell: ['fire'],
   poison: ['poison', 'gu'],
@@ -125,12 +133,14 @@ export function monsterCombatant(m: MonsterDef, effects?: EnemyEffects): Combata
   const lore = 1 - (effects?.loreGuardPct ?? 0) / 100;
   const shred = (effects && effects.shredSec > 0 ? 1 - effects.shredPct / 100 : 1) * lore;
   const suppress = effects && effects.suppressSec > 0 ? 1 - effects.suppressPct / 100 : 1;
+  // The calligrapher's words wear at its guard and its blows (systems/calligraphy.ts).
+  const words = wordsOn(effects);
   return {
     realm: m.realm,
-    attack: m.attack * suppress,
+    attack: m.attack * suppress * (1 - WORD_BLUNT * words),
     accuracy: m.accuracy,
     evasion: m.evasion * (1 - (effects?.loreEvasionPct ?? 0) / 100),
-    defense: { physical: m.defense * shred, qi: m.defense * 0.8 * shred, soul: m.defense * 0.5 * shred },
+    defense: { physical: m.defense * shred * (1 - WORD_GUARD * words), qi: m.defense * 0.8 * shred * (1 - WORD_GUARD * words), soul: m.defense * 0.5 * shred * (1 - WORD_GUARD * words) },
     element: m.element,
     critChance: 0,
     boss: !!m.boss,
@@ -652,6 +662,11 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
   if (t.flagCost) removeItem(s, t.flagCost.itemId, t.flagCost.qty);
   // The arrows or parts go with the art, the best first; made near your realm, they bite harder.
   const arrowMult = t.ammo ? spendAmmo(s, t.path, t.ammo) : 1;
+  // The painter's art: what it painted steps off the paper and joins the fight (systems/paintings.ts).
+  if (t.ammo) paintCreature(s, t, arrowMult);
+  // The calligrapher's great arts read every word out; the rest write one (systems/calligraphy.ts).
+  const readMult = t.ammo ? readWords(c.effects, t) : 1;
+  if (t.ammo) writeWord(c.effects, t);
   if (t.hpCostPct) p.hp -= (stats.maxHp * t.hpCostPct) / 100;
   if (t.healPctMaxHp) p.hp = Math.min(stats.maxHp, p.hp + (stats.maxHp * t.healPctMaxHp * eff) / 100);
   if (t.buff) {
@@ -690,7 +705,8 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
       eff *
       chainMult *
       bossMult *
-      arrowMult;
+      arrowMult *
+      readMult;
     // A technique may strike more than once. Each blow is rolled on its own, so a five-strike art
     // can partly miss, and the technique counts as landed if any of them did.
     const me = playerCombatant(s, stats);
@@ -733,6 +749,7 @@ function tickEnemyEffects(g: GameContext, dt: number, stats: CombatStats, m: Mon
   const e = c.effects;
   e.suppressSec = Math.max(0, e.suppressSec - dt);
   e.shredSec = Math.max(0, e.shredSec - dt);
+  tickWords(e, dt);
   const enemy = monsterCombatant(m, e);
   let dmg = 0;
   // No Last Number: they ignore all armour.
@@ -1130,6 +1147,9 @@ function onDefeat(g: GameContext, m: MonsterDef): void {
 function tickAllies(g: GameContext, dt: number, stats: CombatStats, m: MonsterDef): void {
   const c = g.state.combat!;
   const allies = combatAllies(g.state, stats.attack);
+  // The painter's creatures fight until the ink runs.
+  tickPaintings(g.state, dt);
+  allies.push(...paintedAllies(g.state));
   // The Mountain Moves: a painted beast strikes with them while the paint holds.
   const paint = g.state.daoPowers.paintSec > 0 ? abilityValue(g.state, 'painting') : 0;
   if (paint) allies.push({ power: paint / 100 } as (typeof allies)[number]);

@@ -249,6 +249,22 @@ export function PathGlyph({ id, size = 20 }: { id: PathId; size?: number }) {
 }
 
 const PATH_PATHS: Record<PathId, React.ReactNode> = {
+  // A writing brush and the stroke it has just made (roadmap stage 41).
+  shu: (
+    <>
+      <path d="M19 3 L 13 11" />
+      <path d="M13 11 q -2 1 -2 3 q 2 0 3 -2" />
+      <path d="M4 15 h 7 M7 12 v 9 M4 21 q 4 -2 8 0" />
+    </>
+  ),
+  // A painting brush over a mountain it has drawn (roadmap stage 41).
+  hua: (
+    <>
+      <path d="M3 20 L 9 11 L 12 15 L 15 10 L 21 20" />
+      <path d="M17 3 L 11 12" />
+      <path d="M11 12 q -2 1 -2 3 q 2 0 3 -2" />
+    </>
+  ),
   // A puppet on its threads (roadmap stage 41): the cross-bar, three threads, a small figure.
   kuilei: (
     <>

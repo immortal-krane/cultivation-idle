@@ -27,9 +27,9 @@ function newGame(path: MartialPathId = 'jian', seed = 3): Game {
   return game;
 }
 
-describe('the thirteen paths', () => {
-  it('nine are martial (the bow and the puppeteer came in roadmap stage 41), and each names a weapon it is at home with', () => {
-    expect(MARTIAL_PATHS).toHaveLength(9);
+describe('the fifteen paths', () => {
+  it('eleven are martial (the bow, the puppeteer, the painter and the calligrapher came in roadmap stage 41), and each names a weapon it is at home with', () => {
+    expect(MARTIAL_PATHS).toHaveLength(11);
     for (const id of MARTIAL_PATHS) {
       const def = PATHS[id];
       expect(isMartial(id)).toBe(true);
@@ -410,6 +410,8 @@ describe('an art you work out reaches the hand that would use it', () => {
         g.state.player.hp = playerStats(g.state, g.mods()).maxHp; // pills, as a real player would
         g.state.bank.bamboo_arrow = 500; // and arrows and parts from the forge and the workshop (data/ammo.ts)
         g.state.bank.wooden_parts = 500;
+        g.state.bank.xuan_sheet = 500;
+        g.state.bank.pine_soot_inkstick = 500;
         g.simulate(10, 0.25);
       }
 

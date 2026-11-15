@@ -300,7 +300,7 @@ const MARKET_CATEGORIES = new Set(['pill', 'food', 'herb', 'ore', 'wood', 'mater
  */
 // The cheapest arrows and spare parts too (roadmap stage 41): the bow's and the puppeteer's arts spend
 // them, and a new cultivator of either path should be able to buy more before they can make them.
-const STAPLES = new Set(['beast_meat', 'bamboo_arrow', 'wooden_parts']);
+const STAPLES = new Set(['beast_meat', 'bamboo_arrow', 'wooden_parts', 'xuan_sheet', 'pine_soot_inkstick']);
 
 /**
  * Everything that is somebody's local goods.

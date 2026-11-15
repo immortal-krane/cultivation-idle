@@ -97,6 +97,38 @@ export const AMMO: Partial<Record<PathId, AmmoDef>> = {
       ...forged('parts', 'Spare Part', '⚙️'),
     ],
   },
+  // The painter: sheets of painting paper, made at Talisman Crafting from the papers it already makes (release 3).
+  hua: {
+    one: 'painting sheet',
+    many: 'painting sheets',
+    skill: 'talismans',
+    skillName: 'Talisman Crafting',
+    recipe: 'sheets',
+    icon: '📜',
+    tiers: [
+      { id: 'xuan_sheet', name: 'Xuan Painting Sheet', icon: '📃', realm: 0, level: 3, secs: 6, inputs: [['talisman_paper', 2]], sellPrice: 1 },
+      { id: 'cloud_silk_sheet', name: 'Cloud Silk Sheet', icon: '📜', realm: 1, level: 24, secs: 9, inputs: [['cloud_paper', 1], ['spirit_ink', 1]], sellPrice: 4 },
+      { id: 'cinnabar_wash_sheet', name: 'Cinnabar-Washed Sheet', icon: '🧧', realm: 2, level: 38, secs: 12, inputs: [['cloud_paper', 1], ['cinnabar_ink', 1]], sellPrice: 12 },
+      { id: 'parasol_painting_sheet', name: 'Parasol Painting Sheet', icon: '📑', realm: 3, level: 52, secs: 15, inputs: [['parasol_paper', 1], ['cinnabar_ink', 1]], sellPrice: 40 },
+      ...forged('sheet', 'Painting Sheet', '📜'),
+    ],
+  },
+  // The calligrapher: inksticks, ground at Talisman Crafting from the inks it already makes (release 4).
+  shu: {
+    one: 'inkstick',
+    many: 'inksticks',
+    skill: 'talismans',
+    skillName: 'Talisman Crafting',
+    recipe: 'inksticks',
+    icon: '🖋️',
+    tiers: [
+      { id: 'pine_soot_inkstick', name: 'Pine-Soot Inkstick', icon: '⬛', realm: 0, level: 3, secs: 6, inputs: [['spirit_wood', 3]], sellPrice: 1 },
+      { id: 'spirit_inkstick', name: 'Spirit Inkstick', icon: '🖋️', realm: 1, level: 22, secs: 9, inputs: [['spirit_ink', 2], ['ironwood', 1]], sellPrice: 4 },
+      { id: 'cinnabar_inkstick', name: 'Cinnabar Inkstick', icon: '🟥', realm: 2, level: 38, secs: 12, inputs: [['cinnabar_ink', 2]], sellPrice: 12 },
+      { id: 'thunder_inkstick', name: 'Thunder-Ground Inkstick', icon: '⚡', realm: 3, level: 52, secs: 15, inputs: [['cinnabar_ink', 2], ['thunder_crystal', 1]], sellPrice: 40 },
+      ...forged('inkstick', 'Inkstick', '🖋️'),
+    ],
+  },
 };
 
 /** Every ammunition tier of every path, with the path it serves. */

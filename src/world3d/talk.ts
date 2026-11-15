@@ -48,6 +48,22 @@ export const CAST_LINES: Record<string, string[]> = {
     'Every fight is a diagram with a mistake in it. I am looking at yours now.',
     'Stand on the third star from the gate. No, the other third star. There. Now nothing will hit you.',
   ],
+  guWenshu: [
+    'Your stance is a misplaced comma. I will not say where.',
+    'A good character has bones. So does a good argument. So, briefly, did my last opponent.',
+  ],
+  xueMochi: [
+    'I have already written your name. Shall I read it out?',
+    'Red ink is for decrees. You may have the black.',
+  ],
+  meiQingshan: [
+    'Look at the light on that ridge. No, wait, it has gone. Ah well.',
+    'I painted a tiger this morning. It is around here somewhere.',
+  ],
+  baiYunxiu: [
+    'Your wrist is stiff. Your cranes will fly like ducks.',
+    'One stroke. If it takes two, it was the wrong stroke.',
+  ],
   luoJiyuan: [
     'This one is called Patience. That one is called Also Patience. They are very good listeners.',
     'A puppet never lies to you. I find that restful.',

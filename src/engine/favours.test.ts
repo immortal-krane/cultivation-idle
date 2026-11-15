@@ -51,6 +51,23 @@ describe('favours that act at once', () => {
     expect(s.lineage.favourArmed).toBe(false);
   });
 
+  it('Elder Ku passes over Daos already at the edge, the Dao of Gu among them (LaughtererOP)', () => {
+    const game = withMaster('nineStarArchivist');
+    const s = game.state;
+    s.daos.gu = { ...s.daos.gu, level: 4, percent: DAO_PERCENT_MAX };
+    s.daos.sword = { ...s.daos.sword, level: 3, percent: DAO_PERCENT_MAX };
+    s.daos.fire = { ...s.daos.fire, level: 3, percent: 60 };
+    s.daos.water = { ...s.daos.water, level: 2, percent: 10 };
+    s.daos.earth = { ...s.daos.earth, level: 2, percent: 70 };
+    s.daos.wood = { ...s.daos.wood, level: 1, percent: 5 };
+    game.callMasterFavour();
+    expect(s.daos.fire.percent).toBe(DAO_PERCENT_MAX);
+    expect(s.daos.water.percent).toBe(DAO_PERCENT_MAX);
+    expect(s.daos.earth.percent).toBe(DAO_PERCENT_MAX);
+    // The fourth begun Dao is left for another day: three is what the vault gives.
+    expect(s.daos.wood.percent).toBe(5);
+  });
+
   it('the Butcher of Reedmoor takes the name above yours off the stele', () => {
     const game = withMaster('reedmoorButcher');
     const s = game.state;

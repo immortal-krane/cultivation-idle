@@ -7257,3 +7257,73 @@ Guardian Puppet at its side and 60 Wooden Spare Parts.
 
 Checks: path, set and art counts for thirteen paths; `e2e/bow.spec.ts` (both paths offered; spare
 parts in a fight; the puppets and their locked slots on the Puppetry page).
+
+### Stage 41 release 3: the painter (2026-11-15)
+
+Hua Cultivation (`hua`), the tenth martial path, offered at creation and rebirth only. The owner's
+choices: what the painter paints steps off the paper and fights beside it for a few seconds, then
+fades (unlike the puppeteer's puppets, which stay); its arts spend graded painting sheets made at
+Talisman Crafting from the papers that craft already makes; it holds a painting brush, its own weapon
+type (`huabi`). The calligrapher, next, spends ink and holds its own writing brush.
+
+- **The path** (`data/combat.ts`). Resource **Wash** (`inkWash`, 10, +1 a blow and 0.35 a second);
+  qi damage; per level attack, accuracy and evasion; kills feed the Dao of Painting. A new painter
+  holds a Goat-Hair Painting Brush and 60 Xuan Painting Sheets.
+- **Paintings** (`engine/systems/paintings.ts`). Every art that spends sheets paints a creature
+  (`paintCreature`): each art always the same one of nine (Ink Sparrows, Tiger, Crane, Serpent,
+  Warrior, Carp, Wolf, Dragon, Storm). It fights as an ally on the companions' timer for 10 seconds
+  (`PAINT_SEC`), three at most on the field, the oldest fading first (`PAINT_MAX`). Each strike is
+  6% of your attack plus 0.08% a path level (`PAINT_BASE`, `PAINT_PER_LEVEL`), times the sheet's
+  freshness, half again for an art that spends all its Wash. Kept in `CombatState.painted`, so they
+  go with the foe. The fight shows what is off the page and how long each has left. Hunts in the walk
+  mode do not paint (the art still strikes).
+- **Sheets** (`data/ammo.ts`, `AMMO.hua`): Xuan (talisman paper), Cloud Silk, Cinnabar-Washed,
+  Parasol, then one per forged tier, twenty to a craft. Talisman Crafting and Spirit Woodcutting open
+  for a painter from the first day; Xuan Painting Sheets are staples on every market.
+- Brushes: four early ones made at Talisman Crafting, a Painting Brush in every forged tier and set.
+- Arts: the ladder (blows that land twice every other rank; signatures that bind, screen or deluge)
+  and 21 named arts from Ink Sparrow Sketch to Eternal Last Stroke.
+- The world: Mei Qingshan the Living Landscape (Azure Cloud) and Bai Yunxiu the Crane Scroll (Hundred
+  Pills), with tastes, lines and portrait looks; the encounter "An Unfinished Scroll"; a friend on the
+  path lends 4% insight.
+- Its icon waits on the owner's brush (`art/icons/style-hua.png`), 🎨 until then.
+- Balance: fourth of fourteen in the four-minute boss fight across twelve seeds, level with the bow
+  and the sword; its paintings are about a fifth of its damage (alone, its arts sit mid-table).
+- Save version 114 (`paths.hua`, `loadouts.hua`).
+
+Checks: path, set and art counts for fourteen paths; `e2e/bow.spec.ts` (the painter offered; sheets
+and the paintings line in a fight; the sheet recipe at Talisman Crafting).
+
+### Stage 41 release 4: the calligrapher (2026-11-15)
+
+Shu Cultivation (`shu`), the eleventh martial path, offered at creation and rebirth only. The owner's
+choice: words that build up. Each art writes a character on the foe that stays a while, three at most,
+each wearing at it; the path's great arts read them all out for more damage and clear the page. It
+spends ink (inksticks at Talisman Crafting) and holds a writing brush, its own weapon type (`maobi`).
+
+- **The path** (`data/combat.ts`). Resource **Intent** (`brushIntent`, 12, +1 a blow and 0.3 a
+  second); qi damage; per level attack, accuracy and critical chance; kills feed the Dao of
+  Calligraphy. A new calligrapher holds a Bamboo Writing Brush and 60 Pine-Soot Inksticks.
+- **Words** (`engine/systems/calligraphy.ts`, kept in `EnemyEffects.words`). An art of the path that
+  does not spend all its Intent writes its character (each art always the same one of nine: Break,
+  Bind, Still, Burn, Cut, Seal, Thunder, Halt, Slay) for 15 seconds (`WORD_SEC`), three at most, the
+  oldest overwritten (`WORD_MAX`). Each word takes 5% off the foe's guard (`WORD_GUARD`) and 2% off its
+  blows (`WORD_BLUNT`), for every hit on it, allies' included (`monsterCombatant`). An art that spends
+  all its Intent reads every word out: +25% to it a word (`WORD_READ`), and the page is cleared. The
+  fight shows the words on the foe and how long each has left.
+- **Inksticks** (`data/ammo.ts`, `AMMO.shu`): Pine-Soot (spirit wood), Spirit, Cinnabar,
+  Thunder-Ground, then one per forged tier, twenty to a craft. Talisman Crafting and Spirit Woodcutting
+  open for a calligrapher from the first day; Pine-Soot Inksticks are staples on every market.
+- Brushes: four early ones made at Talisman Crafting, a Writing Brush in every forged tier and set.
+- Arts: the ladder (blows that land twice every other rank; signatures that bind, ward or read out)
+  and 21 named arts from Single Stroke Character to Eternal Final Sentence.
+- The world: Gu Wenshu the Iron Hand (Azure Cloud) and Xue Mochi the Red Decree (Heavenly Thunder),
+  with tastes, lines and portrait looks; the encounter "A Stele in the Rain"; a friend on the path
+  lends +2 craft quality. The brush face (`npm run fonts`) now holds the nine characters.
+- Its icon waits on the owner's brush (`art/icons/style-shu.png`), ✒️ until then.
+- Balance: fifth of fifteen in the four-minute boss fight across twelve seeds, among the painter, the
+  bow and the sword. The Stele test now runs forty rounds, the slab being four rivals longer.
+- Save version 115 (`paths.shu`, `loadouts.shu`).
+
+Checks: path, set and art counts for fifteen paths; `e2e/bow.spec.ts` (the calligrapher offered;
+inksticks and the words line in a fight; the inkstick recipe at Talisman Crafting).

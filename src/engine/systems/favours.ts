@@ -55,9 +55,11 @@ export function spendFavour(ctx: GameContext, masterId: string, what: string): b
 export function favourAtOnce(ctx: GameContext, masterId: string): string | null {
   const s = ctx.state;
   if (masterId === 'nineStarArchivist') {
-    // The sealed shelves: the Daos you have begun (the furthest along first) understood to the edge of their next level.
-    const begun = ALL_DAO_ORDER.filter((id) => s.daos[id].level < MAX_DAO_LEVEL && (s.daos[id].level > 0 || s.daos[id].percent > 0))
-      .sort((a, b) => s.daos[b].level - s.daos[a].level || s.daos[b].percent - s.daos[a].percent)
+    // The sealed shelves: the Daos you have begun understood to the edge of their next level. Those
+    // already at the edge are passed over (players found it spent itself on Daos that were full, the
+    // Dao of Gu above all, which fills itself): the highest of the rest, the least understood first.
+    const begun = ALL_DAO_ORDER.filter((id) => s.daos[id].level < MAX_DAO_LEVEL && s.daos[id].percent < DAO_PERCENT_MAX && (s.daos[id].level > 0 || s.daos[id].percent > 0))
+      .sort((a, b) => s.daos[b].level - s.daos[a].level || s.daos[a].percent - s.daos[b].percent)
       .slice(0, VAULT_DAOS);
     for (const id of begun) s.daos[id].percent = DAO_PERCENT_MAX;
     s.lineage.favourArmed = false;

@@ -1,3 +1,5 @@
+import { pathDaos } from '../../engine/systems/combat';
+import { DAOS } from '../../data/daos';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { fmt } from '../format';
 import { MANUALS, STARTER_MANUALS } from '../../data/manuals';
@@ -364,6 +366,7 @@ function PathStep({ fate, manual, path, onChange }: { fate: Fate; manual: string
                 <span className="jade text-sm">{def.character}</span>
                 <span className="muted text-sm">{def.description}</span>
                 <ModifierList modifiers={def.perLevel} />
+                <span className="faint text-xs">Kills feed the {pathDaos(def.id).map((d) => DAOS[d].name).join(' and the ')}</span>
               </button>
             );
           })}

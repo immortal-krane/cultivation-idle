@@ -181,6 +181,30 @@ export const LATE_OPPORTUNITIES: OpportunityDef[] = [
     ],
   },
   {
+    id: 'steleInTheRain', title: 'A Stele in the Rain', icon: '✒️', sources: ['explore', 'meditate'], minRealm: 6, weight: 4, path: 'shu',
+    text: 'On a hillside a stone stele stands in the rain, its characters worn almost smooth. Almost: where the rain runs down them, the strokes fill with water, and for a moment you can read them.',
+    choices: [
+      {
+        id: 'trace', label: 'Trace the characters with your finger',
+        success: { text: 'Stroke by stroke the old hand goes into yours. At the foot of the stele, under a loose stone, a brush is waiting for whoever finished reading.', items: [{ itemId: 'hg_6_maobi', qty: 1 }], insight: { dao: 'calligraphy', amount: 200 }, epiphany: 'calligraphy' },
+      },
+      { id: 'read', label: 'Stand in the rain and read it', success: { text: 'It is a poem about rain. It is a very good poem.', daoHeart: 2, insight: { dao: 'calligraphy', amount: 100 } } },
+      WALK,
+    ],
+  },
+  {
+    id: 'unfinishedScroll', title: 'An Unfinished Scroll', icon: '🎨', sources: ['explore', 'meditate'], minRealm: 6, weight: 4, path: 'hua',
+    text: 'In a hermit’s empty hut a landscape is pinned to the wall, finished but for one bare corner. The ink on the brush beside it is still wet, and something in the painting is watching that corner.',
+    choices: [
+      {
+        id: 'finish', label: 'Finish the corner',
+        success: { text: 'You paint a crane. It flies out of the corner and round the hut once, and when it lands it is a brush, which its maker clearly meant you to have.', items: [{ itemId: 'hg_6_huabi', qty: 1 }], insight: { dao: 'painting', amount: 200 }, epiphany: 'painting' },
+      },
+      { id: 'study', label: 'Study it and leave it as it is', success: { text: 'Some paintings are better unfinished. You think you understand why, nearly.', daoHeart: 2, insight: { dao: 'painting', amount: 100 } } },
+      WALK,
+    ],
+  },
+  {
     id: 'puppetAtTheTable', title: 'A Puppet Left at the Table', icon: '🪆', sources: ['explore', 'meditate'], minRealm: 6, weight: 4, path: 'kuilei',
     text: 'In an empty teahouse a wooden puppet sits at a table set for two, its threads trailing to a cross-bar on the other chair. The tea in both cups is still warm.',
     choices: [

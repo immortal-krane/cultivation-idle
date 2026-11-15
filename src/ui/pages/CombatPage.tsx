@@ -363,6 +363,8 @@ const PATH_SOUND: Record<PathId, 'slash' | 'impact' | 'spell'> = {
   quan: 'impact',
   gong: 'slash',
   kuilei: 'impact',
+  hua: 'spell',
+  shu: 'spell',
   gun: 'impact',
   soul: 'spell',
   spell: 'spell',
@@ -501,6 +503,8 @@ function BattlePanel() {
           <Bar kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtBar(s.player.qi)}`} />
           <Bar kind="gold" value={resourceValue(s)} max={path.resourceMax} label={`${path.resourceName} ${Math.floor(resourceValue(s))} / ${path.resourceMax}`} />
           {AMMO[path.id] && <Quiver />}
+          {path.id === 'hua' && <Canvas />}
+          {path.id === 'shu' && <Page />}
           <Bar value={1 - Math.max(0, c.playerAttackTimer) / stats.attackIntervalSec} max={1} />
           <div className="row wrap">
             {s.player.loadout.map((id, i) => {
@@ -1143,6 +1147,30 @@ function DungeonControls({ dungeonId, running }: { dungeonId: string; running: b
  * What the path's arts spend (roadmap stage 41, data/ammo.ts): the bow's quiver, the puppeteer's
  * spare parts. How many, which is spent next and what it adds; its arts wait when it runs out.
  */
+/** The painter's creatures off the page (roadmap stage 41), and how long before each one's ink runs. */
+function Canvas() {
+  const painted = useGame().state.combat?.painted ?? [];
+  return (
+    <span className="text-xs faint">
+      {painted.length
+        ? `Off the page: ${painted.map((p) => `${p.icon} ${p.name} ${Math.ceil(p.sec)}s`).join(' · ')}`
+        : 'Nothing off the page yet: each art paints something that fights beside you.'}
+    </span>
+  );
+}
+
+/** The calligrapher's words on the foe (roadmap stage 41), and how long each has left. */
+function Page() {
+  const words = useGame().state.combat?.effects.words ?? [];
+  return (
+    <span className="text-xs faint">
+      {words.length
+        ? `Written on it: ${words.map((w) => `${w.char} ${w.meaning} ${Math.ceil(w.sec)}s`).join(' · ')}. Each wears at it; a great art reads them all out.`
+        : 'Nothing written on it yet: each art writes a word; the great arts read them out.'}
+    </span>
+  );
+}
+
 function Quiver() {
   const s = useGame().state;
   const path = s.player.activePath;

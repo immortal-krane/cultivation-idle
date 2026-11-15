@@ -1,5 +1,5 @@
 /** What a weapon item IS, as opposed to how good it is. */
-export type WeaponType = 'jian' | 'dao' | 'qiang' | 'gun' | 'bian' | 'shan' | 'fist' | 'gong' | 'xian';
+export type WeaponType = 'jian' | 'dao' | 'qiang' | 'gun' | 'bian' | 'shan' | 'fist' | 'gong' | 'xian' | 'huabi' | 'maobi';
 
 // Content type definitions. All game content is data conforming to these types.
 
@@ -299,6 +299,8 @@ export type PathId =
   | 'quan'
   | 'gong'
   | 'kuilei'
+  | 'hua'
+  | 'shu'
   | 'soul'
   | 'spell'
   | 'poison'
@@ -308,7 +310,7 @@ export type PathId =
  * The martial paths, in the order they are offered at creation. The bow (roadmap stage 41, from
  * Adorian's idea) came after the first seven, so it is offered last.
  */
-export const MARTIAL_PATHS = ['jian', 'dao', 'qiang', 'gun', 'bian', 'shan', 'quan', 'gong', 'kuilei'] as const;
+export const MARTIAL_PATHS = ['jian', 'dao', 'qiang', 'gun', 'bian', 'shan', 'quan', 'gong', 'kuilei', 'hua', 'shu'] as const;
 export type MartialPathId = (typeof MARTIAL_PATHS)[number];
 /** The owner's grade ladder, lowest to highest: fifteen bands that follow the realms (data/grades.ts). */
 export type TechniqueGrade =
@@ -347,7 +349,9 @@ export interface PathDef {
     | 'venom'
     | 'arrayCharge'
     | 'drawnString'
-    | 'puppetStrings';
+    | 'puppetStrings'
+    | 'inkWash'
+    | 'brushIntent';
   resourceName: string;
   resourceMax: number;
   /** Passive resource regeneration in combat. */

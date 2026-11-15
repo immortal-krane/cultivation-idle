@@ -22,7 +22,7 @@ import { playerStats } from '../../engine/stats';
 import { weaponMismatch } from '../../engine/systems/weaponStyle';
 import { WeaponWarning } from './CombatPage';
 import { ArtBrowser } from './ArtBrowser';
-import { isPathAwakened, masteryCooldownMult, masteryCostMult, masteryEffectMult, masteryTier, masteryUses, techniqueReached } from '../../engine/systems/combat';
+import { isPathAwakened, pathDaos, masteryCooldownMult, masteryCostMult, masteryEffectMult, masteryTier, masteryUses, techniqueReached } from '../../engine/systems/combat';
 import { manualCompatibility } from '../../engine/systems/cultivation';
 import { levelProgress } from '../../engine/xp';
 import { Bar, ElementTag, GradeTag, ModifierList, PageHeader, PageTabs } from '../components';
@@ -34,7 +34,7 @@ import { PageGlyph } from '../art/Art';
 import './cultivation.css';
 import { AMMO } from '../../data/ammo';
 
-const PATH_ORDER: PathId[] = ['jian', 'dao', 'qiang', 'gun', 'bian', 'shan', 'quan', 'gong', 'kuilei', 'soul', 'spell', 'poison', 'formation'];
+const PATH_ORDER: PathId[] = ['jian', 'dao', 'qiang', 'gun', 'bian', 'shan', 'quan', 'gong', 'kuilei', 'hua', 'shu', 'soul', 'spell', 'poison', 'formation'];
 
 const TECHNIQUE_TAB_IDS = ['belt', 'inheritances', 'paths', 'methods'] as const;
 const TECHNIQUE_TABS = [
@@ -201,6 +201,8 @@ function PathSummary() {
       <Bar kind="gold" value={levelProgress(s.paths[path.id].xp, cap)} max={1} />
       <p className="muted text-sm path-summary-text">{path.description}</p>
       <div className="faint text-xs">Per level: {path.perLevel.map((m) => describeModifier(m.key, m.value)).join(', ')}</div>
+      {/* Which Dao its kills feed, said plainly: the fan's is Lightning, the whip's Water (Haru looked for a Dao of the Fan). */}
+      <div className="faint text-xs">Kills feed the {pathDaos(path.id).map((d) => DAOS[d].name).join(' and the ')}</div>
     </section>
   );
 }
@@ -224,6 +226,8 @@ function PathCard({ id }: { id: PathId }) {
       {awakened && <Bar kind="gold" value={levelProgress(s.paths[id].xp, cap)} max={1} />}
       <div className="muted text-sm">{path.description}</div>
       <div className="faint text-xs">Per level: {path.perLevel.map((m) => describeModifier(m.key, m.value)).join(', ')}</div>
+      {/* Which Dao its kills feed, said plainly: the fan's is Lightning, the whip's Water (Haru looked for a Dao of the Fan). */}
+      <div className="faint text-xs">Kills feed the {pathDaos(path.id).map((d) => DAOS[d].name).join(' and the ')}</div>
       {awakened ? (
         <button className="small" onClick={() => game.setActivePath(id)}>
           Walk this path instead

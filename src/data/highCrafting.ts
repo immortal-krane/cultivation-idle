@@ -102,6 +102,8 @@ const WEAPONS: { type: WeaponType; noun: string; icon: string; speed: number }[]
   { type: 'fist', noun: 'Gauntlets', icon: '🥊', speed: 1.9 },
   { type: 'gong', noun: 'Bow', icon: '🏹', speed: 2.5 },
   { type: 'xian', noun: 'Threads', icon: '🧵', speed: 2.2 },
+  { type: 'huabi', noun: 'Painting Brush', icon: '🖌️', speed: 2.0 },
+  { type: 'maobi', noun: 'Writing Brush', icon: '✒️', speed: 2.0 },
 ];
 
 const round3 = (n: number) => {

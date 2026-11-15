@@ -169,6 +169,10 @@ export function createCharacter(
   // A bow is handed with a quiver, so its first art has something to loose (roadmap stage 41).
   if (opts.path === 'gong') addItem(state, 'bamboo_arrow', STARTER_ARROWS);
   // A puppeteer with a puppet already at its side, and spare parts for its arts.
+  // A painter with a stack of paper to paint on.
+  if (opts.path === 'hua') addItem(state, 'xuan_sheet', STARTER_ARROWS);
+  // A calligrapher with ink to write in.
+  if (opts.path === 'shu') addItem(state, 'pine_soot_inkstick', STARTER_ARROWS);
   if (opts.path === 'kuilei') {
     state.puppets.combat = 'puppet_bronzeGuardian';
     addItem(state, 'wooden_parts', STARTER_ARROWS);

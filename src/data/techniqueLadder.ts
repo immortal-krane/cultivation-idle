@@ -124,6 +124,22 @@ const LADDERS: Record<PathId, PathLadder> = {
     hits: (r) => (r % 3 === 2 ? 3 : 1),
   },
   // The puppeteer (roadmap stage 41): its puppets strike in numbers; its signatures bind, guard or overrun.
+  // The painter (roadmap stage 41): what it paints fights; its signatures bind, guard or overwhelm.
+  // The calligrapher (roadmap stage 41): its blows write; its signatures bind, guard or read out.
+  shu: {
+    epithets: ['Regular-Script', 'Running-Hand', 'Seal-Script', 'Cinnabar', 'Grass-Script', 'Spirit-Ink', 'Nine Characters', 'Heaven-Written', 'Void-Written', 'Unfading', 'Star-Inked', 'Sky-Scroll', 'Word of Dao', 'Endless Text', 'Origin-Script', 'Formless Hand', 'World-Writing', 'Ancestral'],
+    strikes: ['Stroke', 'Dot', 'Hook', 'Sweep', 'Character', 'Verse'],
+    signatures: ['Binding Word', 'Ward Script', 'Reading', 'Wall of Text', 'Final Sentence'],
+    forms: ['bind', 'guard', 'finisher', 'guard', 'finisher'],
+    hits: (r) => (r % 2 === 1 ? 2 : 1),
+  },
+  hua: {
+    epithets: ['Ink-Wash', 'Rice-Paper', 'Mountain-and-Water', 'Cinnabar', 'Living Ink', 'Spirit-Brush', 'Nine Scrolls', 'Heaven-Painted', 'Void-Washed', 'Unfading', 'Star-Inked', 'Sky-Scroll', 'Painting of Dao', 'Endless Scroll', 'Origin-Ink', 'Formless Stroke', 'World-Painting', 'Ancestral'],
+    strikes: ['Stroke', 'Sketch', 'Wash', 'Flourish', 'Scroll', 'Splash'],
+    signatures: ['Snare', 'Screen', 'Deluge', 'Painted Wall', 'Last Stroke'],
+    forms: ['bind', 'guard', 'finisher', 'guard', 'finisher'],
+    hits: (r) => (r % 2 === 0 ? 2 : 1),
+  },
   kuilei: {
     epithets: ['Hempen', 'Jointed', 'Many-Handed', 'Lacquered', 'Iron-Limbed', 'Jade-Cored', 'Nine Threads', 'Heaven-Strung', 'Void-Strung', 'Tireless', 'Star-Jointed', 'Sky-Strung', 'Puppet of Dao', 'Endless Hands', 'Origin-Strung', 'Formless Thread', 'World-Moving', 'Ancestral'],
     strikes: ['Strike', 'Rush', 'Onslaught', 'Swarm', 'Assault', 'Charge'],
@@ -172,7 +188,7 @@ const pick = <T,>(pool: T[], i: number) => pool[i % pool.length];
  */
 const BEYOND_EPITHETS = ['Dao-Ruling', 'Dao-Commanding', 'Dao-Crowning', 'Heaven-Defying', 'Fate-Severing', 'Timeless', 'Primordial', 'Primeval', 'Chaos-Ruling', 'Chaos-Ordering', 'Chaos-Surpassing', 'Origin-Finding', 'Origin-Writing', 'Origin-Crowned', 'Genesis', 'Boundless', 'Ever-Springing', 'Nameless', 'Gap-Walking', 'Abyss-Drawn', 'Rule-Breaking', 'World-Shaping', 'Draft-Striking', 'Everlasting'];
 const PATH_WORD: Record<PathId, string> = {
-  jian: 'Sword', dao: 'Saber', qiang: 'Spear', gun: 'Staff', bian: 'Whip', shan: 'Fan', quan: 'Fist', gong: 'Arrow', kuilei: 'Puppet', soul: 'Soul', spell: 'Spell', poison: 'Venom', formation: 'Array',
+  jian: 'Sword', dao: 'Saber', qiang: 'Spear', gun: 'Staff', bian: 'Whip', shan: 'Fan', quan: 'Fist', gong: 'Arrow', kuilei: 'Puppet', hua: 'Ink', shu: 'Word', soul: 'Soul', spell: 'Spell', poison: 'Venom', formation: 'Array',
 };
 /** The rank the ladder's numbers stop climbing at: past Dao Ancestor, strength is the realm's own. */
 export const LADDER_TOP = 17;

@@ -28,6 +28,14 @@ export const LOOKS: Record<string, string> = {
     'Woman. A spear cultivator, disciplined and unsmiling, who drills one thrust ten thousand times and calls it rest. Pale blue-grey robes bound tight at wrist and waist for training, the shaft of a plain spear held diagonally across her body, hair in one tight braid. Frost at the edges of her sleeves. Straight-backed and unsmiling.',
   chengYuanzhi:
     'Man. An array master who treats every duel as a diagram with a mistake in it. Scholar\'s ochre and grey robes, ink-stained fingers holding a small bronze compass disc, a rolled diagram tucked in his sash. Narrowed, calculating eyes and a faint smile, as if he has just spotted your error.',
+  guWenshu:
+    'Man. A calligrapher, stern and exact. Plain dark-grey scholar robes, ink-stained cuffs, a long writing brush held like a blade, a column of glowing black characters hanging in the air beside him. A severe face with the hint of a dry smile.',
+  xueMochi:
+    'Woman. A demonic calligrapher, imperious and unhurried. Black court robes with cinnabar-red trim, hair pinned high with a red brush, a scroll of red characters unrolling from her hand. A cool, unhurried, superior look; nothing gory.',
+  meiQingshan:
+    'Man. A painter, absent-minded and kind. Loose pale-blue scholar robes spotted with ink, a long brush tucked behind one ear and another in his hand, a half-unrolled landscape scroll under his arm with a small ink tiger stepping out of it. A distracted, warm smile.',
+  baiYunxiu:
+    'Woman. A painter, precise and proud. Crisp white and grey robes, hair in a high knot pinned with a brush, holding a scroll from which two ink cranes are lifting into the air. A cool, appraising look.',
   luoJiyuan:
     'Man. A puppeteer, polite, tireless and a little lonely. Plain blue-grey workshop robes with many small pockets, fine threads looped round every finger, a small jointed wooden puppet perched on one shoulder. A gentle, tired smile.',
   qinMuyao:
