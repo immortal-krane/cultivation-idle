@@ -366,7 +366,7 @@ const PATH_PATHS: Record<PathId, React.ReactNode> = {
 export type PageGlyphName =
   | 'cultivation' | 'meridians' | 'dao' | 'physique' | 'opportunities' | 'sect' | 'companions'
   | 'events' | 'abode' | 'character' | 'techniques' | 'almanac' | 'legacy' | 'achievements' | 'codex'
-  | 'storage' | 'settings' | 'treasure' | 'ownSect' | 'auction' | 'seclusion' | 'lineage' | 'clan' | 'universe' | 'map' | 'gu' | 'soul'
+  | 'storage' | 'settings' | 'treasure' | 'ownSect' | 'auction' | 'seclusion' | 'lineage' | 'clan' | 'universe' | 'galaxy' | 'map' | 'gu' | 'soul'
   | 'martial' | 'daoists';
 
 export function PageGlyph({ name, size = 20 }: { name: PageGlyphName; size?: number }) {
@@ -424,6 +424,14 @@ const PAGE_PATHS: Record<PageGlyphName, React.ReactNode> = {
       <circle cx="17" cy="9.4" r="1.8" />
       <path d="M13.8 19 q3.2 -4.4 6.4 0" />
       <path d="M15 13.4 q2 1.6 4 0" />
+    </>
+  ),
+  // A spiral galaxy (roadmap stage 42): a bright heart and two arms winding out from it.
+  galaxy: (
+    <>
+      <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+      <path d="M12 12 c 3 -1 4 -4 2 -6.5 c -2 -2.4 -7 -2 -9.5 1.5" />
+      <path d="M12 12 c -3 1 -4 4 -2 6.5 c 2 2.4 7 2 9.5 -1.5" />
     </>
   ),
   // A world in its making: a sphere, an orbit round it, and a spark of first light.

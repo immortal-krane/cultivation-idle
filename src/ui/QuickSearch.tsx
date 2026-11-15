@@ -15,6 +15,7 @@ const PAGES: { key: string; name: string }[] = [
   { key: 'cultivation', name: 'Cultivation' },
   { key: 'meridians', name: 'Meridians' },
   { key: 'dao', name: 'Dao' },
+  { key: 'galaxy', name: 'The Three Thousand' },
   { key: 'physique', name: 'Physique' },
   { key: 'gu', name: 'Gu Cultivation' },
   { key: 'seclusion', name: 'Seclusion' },

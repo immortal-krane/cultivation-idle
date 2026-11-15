@@ -22,6 +22,7 @@ import { itemCount } from '../../engine/systems/inventory';
 import { PageGlyph } from '../art/Art';
 import { Bar, ModifierList, PageHeader } from '../components';
 import { duration } from '../format';
+import { useGo } from '../go';
 import { useGame } from '../useGame';
 
 /**
@@ -61,6 +62,7 @@ export function UniversePage() {
 /** The three thousand small Daos: how many have taken their places, and the last few to come. */
 function MyriadDaos() {
   const s = useGame().state;
+  const go = useGo();
   const count = myriadDaos(s);
   if (count <= 0) return null;
   const pct = Math.floor(count / MYRIAD_BONUS_EVERY) * MYRIAD_BONUS_PCT;
@@ -76,6 +78,11 @@ function MyriadDaos() {
       <span className="muted text-sm">
         Every epoch formed, every realm past {realmTitle(UNIVERSE_REALM)} and every Dao at Unity brings more. Now +{pct}% to attack, vitality and cultivation.
       </span>
+      <div>
+        <button type="button" className="small" onClick={() => go('galaxy')}>
+          See them in the galaxy
+        </button>
+      </div>
     </section>
   );
 }

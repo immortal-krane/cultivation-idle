@@ -1,0 +1,265 @@
+import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react';
+import { DAO_LEVEL_NAMES } from '../../data/daos';
+import { MYRIAD_BONUS_EVERY, MYRIAD_BONUS_PCT, UNIVERSE_REALM } from '../../data/universe';
+import { realmTitle } from '../../data/realms';
+import { WORLD_LIT_LEVEL, WORLD_REGIONS } from '../../data/worlds';
+import { myriadDaos, smallDaos } from '../../engine/systems/universe';
+import { bestDaoLevel, mainWorldLit } from '../../engine/systems/worlds';
+import { useSettings } from '../../platform/settings';
+import { WORLDS, type WorldEntry } from '../../world3d/galaxy/catalogue';
+import { canDrawGalaxy, type GalaxyView } from '../../world3d/galaxy/view';
+import { PageGlyph } from '../art/Art';
+import { PageHeader } from '../components';
+import { useGo } from '../go';
+import { useGame } from '../useGame';
+
+const GalaxyScene = lazy(() => import('../../world3d/galaxy/GalaxyScene'));
+
+/** How many rows of the collection show at first, and each time you ask for more. */
+const PAGE_ROWS = 60;
+
+type LitFilter = 'all' | 'lit' | 'unlit';
+type KindFilter = 'all' | 'main' | 'small';
+type SortBy = 'galaxy' | 'name' | 'region';
+
+/**
+ * The Three Thousand (roadmap stage 42, the owner's galaxy): every Dao a world in one galaxy, which
+ * opens with the Dao page. Your own Daos light their worlds at Dao Seed; at Dao Ancestor the galaxy
+ * becomes your universe and the small Daos' worlds light as its epochs form. Turn it, zoom it, pick a
+ * region or a world, or find any of the three thousand in the list below, which is also how the page
+ * reads without the galaxy (a screen reader, or a browser that cannot draw it).
+ */
+export function GalaxyPage() {
+  const s = useGame().state;
+  const go = useGo();
+  const { lightWalk, reducedMotion } = useSettings();
+  const [view, setView] = useState<GalaxyView>({ level: 'galaxy' });
+  const [drawn, setDrawn] = useState(() => canDrawGalaxy());
+  const small = smallDaos(s);
+
+  // Lit worlds, one byte each in the galaxy's order. Only ever grows (engine/systems/worlds.ts).
+  const mainKey = WORLDS.filter((w) => w.daoId && mainWorldLit(s, w.daoId)).map((w) => w.index).join(',');
+  const lit = useMemo(() => {
+    const out = new Uint8Array(WORLDS.length);
+    if (mainKey) for (const i of mainKey.split(',')) out[Number(i)] = 1;
+    for (const w of WORLDS) if (w.small !== undefined && w.small < small) out[w.index] = 1;
+    return out;
+  }, [mainKey, small]);
+  const litCount = useMemo(() => lit.reduce((a, b) => a + b, 0), [lit]);
+  const mainLit = mainKey ? mainKey.split(',').length : 0;
+  const bonus = Math.floor(myriadDaos(s) / MYRIAD_BONUS_EVERY) * MYRIAD_BONUS_PCT;
+
+  const pickWorld = (index: number) => setView({ level: 'world', index });
+  const pickRegion = (region: string) => setView({ level: 'region', region });
+  const chosen = view.level === 'world' ? WORLDS[view.index] : null;
+  const region = view.level === 'region' ? view.region : chosen?.region ?? null;
+
+  return (
+    <div>
+      <PageHeader
+        icon={<PageGlyph name="universe" size={32} />}
+        title="The Three Thousand"
+        subtitle="Every Dao there is, each a world in one galaxy. Yours light their worlds as you come to understand them, and they stay lit in every life."
+      />
+
+      <section className="panel col mb-4 galaxy-panel" style={{ gap: 8 }}>
+        <div className="spread wrap" style={{ gap: 8 }}>
+          <nav aria-label="Where you are in the galaxy" className="galaxy-crumbs">
+            <button type="button" className="link-button" aria-current={view.level === 'galaxy' ? 'page' : undefined} onClick={() => setView({ level: 'galaxy' })}>
+              The galaxy
+            </button>
+            {region && (
+              <>
+                <span aria-hidden="true"> › </span>
+                <button type="button" className="link-button" aria-current={view.level === 'region' ? 'page' : undefined} onClick={() => pickRegion(region)}>
+                  {region}
+                </button>
+              </>
+            )}
+            {chosen && (
+              <>
+                <span aria-hidden="true"> › </span>
+                <span aria-current="page">{chosen.name}</span>
+              </>
+            )}
+          </nav>
+          <span className="text-sm">
+            <strong>{litCount.toLocaleString()}</strong> of {WORLDS.length.toLocaleString()} worlds lit · {mainLit} of your own Daos, {small.toLocaleString()} small
+          </span>
+        </div>
+
+        {drawn ? (
+          <Suspense fallback={<div className="galaxy-stage galaxy-waiting">Gathering the stars…</div>}>
+            <GalaxyScene lit={lit} view={view} onPickWorld={pickWorld} onPickRegion={pickRegion} light={lightWalk} still={reducedMotion} />
+          </Suspense>
+        ) : null}
+        <div className="row wrap faint text-xs" style={{ gap: 12 }}>
+          {drawn && <span>Drag to turn, scroll or pinch to zoom, click a light to visit it, a name to go to its region.</span>}
+          {canDrawGalaxy() && (
+            <button type="button" className="small" onClick={() => setDrawn((d) => !d)}>
+              {drawn ? 'List only' : 'Show the galaxy'}
+            </button>
+          )}
+        </div>
+
+        {chosen ? <WorldCard world={chosen} lit={!!lit[chosen.index]} small={small} onRegion={pickRegion} go={go} /> : region ? <RegionCard region={region} lit={lit} onWorld={pickWorld} /> : null}
+
+        <span className="muted text-sm">
+          {small > 0
+            ? `Your universe is filling with small Daos: every epoch formed, every realm past ${realmTitle(UNIVERSE_REALM)} and every Dao at Unity brings more. The Three Thousand give +${bonus}% to attack, vitality and cultivation.`
+            : `Your own Daos light their worlds at ${DAO_LEVEL_NAMES[WORLD_LIT_LEVEL]}. The small Daos' worlds wait for a universe of your own, forged at ${realmTitle(UNIVERSE_REALM)}.`}
+        </span>
+      </section>
+
+      <Collection lit={lit} onPick={pickWorld} />
+    </div>
+  );
+}
+
+function WorldCard({ world, lit, small, onRegion, go }: { world: WorldEntry; lit: boolean; small: number; onRegion: (r: string) => void; go: (key: string, focus?: string) => void }) {
+  const s = useGame().state;
+  const level = world.daoId ? bestDaoLevel(s, world.daoId) : 0;
+  return (
+    <div className={`card col ${lit ? 'active' : ''}`} style={{ gap: 4 }} aria-live="polite">
+      <div className="spread">
+        <strong>{world.name}</strong>
+        <span className={`text-sm ${lit ? 'jade' : 'muted'}`}>{lit ? 'Lit' : 'Not yet lit'}</span>
+      </div>
+      <span className="muted text-sm">
+        {world.daoId ? 'One of the great Daos' : 'A small Dao'} of the region of {world.region}.
+      </span>
+      <span className="text-sm">
+        {world.daoId
+          ? lit
+            ? `Lit since you reached ${DAO_LEVEL_NAMES[WORLD_LIT_LEVEL]} in it. Your best: ${DAO_LEVEL_NAMES[level]}.`
+            : `Lights when you reach ${DAO_LEVEL_NAMES[WORLD_LIT_LEVEL]} in it, in any life. Your best so far: ${DAO_LEVEL_NAMES[level]}.`
+          : lit
+            ? 'Arrived as your universe formed.'
+            : small > 0
+              ? (world.small ?? 0) === small
+                ? 'The next small Dao to arrive as your universe goes on forming.'
+                : `Arrives as your universe goes on forming, after ${((world.small ?? 0) - small).toLocaleString()} more small Daos.`
+              : `Arrives once you forge a universe of your own, at ${realmTitle(UNIVERSE_REALM)}.`}
+      </span>
+      <div className="row wrap" style={{ gap: 6 }}>
+        <button type="button" className="small" onClick={() => onRegion(world.region)}>
+          Back to {world.region}
+        </button>
+        {world.daoId && (
+          <button type="button" className="small" onClick={() => go('dao', `dao:${world.daoId}`)}>
+            Open on the Dao page
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function RegionCard({ region, lit, onWorld }: { region: string; lit: Uint8Array; onWorld: (i: number) => void }) {
+  const worlds = WORLDS.filter((w) => w.region === region);
+  const lights = worlds.filter((w) => lit[w.index]).length;
+  const great = worlds.filter((w) => w.daoId);
+  return (
+    <div className="card col" style={{ gap: 6 }}>
+      <div className="spread">
+        <strong>{region}</strong>
+        <span className="text-sm muted">
+          {lights} of {worlds.length} lit
+        </span>
+      </div>
+      {great.length > 0 && (
+        <>
+          <span className="muted text-sm">The great Daos here:</span>
+          <div className="row wrap" style={{ gap: 6 }}>
+            {great.map((w) => (
+              <button key={w.index} type="button" className={`small ${lit[w.index] ? 'primary' : ''}`} onClick={() => onWorld(w.index)}>
+                {w.name}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {great.length === 0 && <span className="muted text-sm">No great Dao stands here: only small ones, and what lies past them.</span>}
+    </div>
+  );
+}
+
+/** All three thousand, to search, sort and filter; picking one flies the galaxy to it. */
+function Collection({ lit, onPick }: { lit: Uint8Array; onPick: (i: number) => void }) {
+  const [query, setQuery] = useState('');
+  const [litFilter, setLit] = useState<LitFilter>('all');
+  const [kind, setKind] = useState<KindFilter>('all');
+  const [region, setRegion] = useState('');
+  const [sort, setSort] = useState<SortBy>('galaxy');
+  const [shown, setShown] = useState(PAGE_ROWS);
+  const q = useDeferredValue(query.trim().toLowerCase());
+  const rows = useMemo(() => {
+    const list = WORLDS.filter(
+      (w) =>
+        (!q || w.name.toLowerCase().includes(q) || w.region.toLowerCase().includes(q)) &&
+        (litFilter === 'all' || (litFilter === 'lit') === !!lit[w.index]) &&
+        (kind === 'all' || (kind === 'main') === !!w.daoId) &&
+        (!region || w.region === region),
+    );
+    if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
+    if (sort === 'region') list.sort((a, b) => a.region.localeCompare(b.region) || a.index - b.index);
+    return list;
+  }, [q, litFilter, kind, region, sort, lit]);
+  return (
+    <section className="panel col" style={{ gap: 8 }} aria-labelledby="collection-title">
+      <h3 id="collection-title" style={{ margin: 0 }}>
+        Every Dao
+      </h3>
+      <div className="row wrap" style={{ gap: 8 }}>
+        <input type="search" aria-label="Search the Daos" placeholder="Search by name or region" value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAGE_ROWS); }} />
+        <select aria-label="Lit or not" value={litFilter} onChange={(e) => { setLit(e.target.value as LitFilter); setShown(PAGE_ROWS); }}>
+          <option value="all">Lit and not yet</option>
+          <option value="lit">Lit</option>
+          <option value="unlit">Not yet lit</option>
+        </select>
+        <select aria-label="Great or small" value={kind} onChange={(e) => { setKind(e.target.value as KindFilter); setShown(PAGE_ROWS); }}>
+          <option value="all">Great and small</option>
+          <option value="main">The great Daos</option>
+          <option value="small">The small Daos</option>
+        </select>
+        <select aria-label="Region" value={region} onChange={(e) => { setRegion(e.target.value); setShown(PAGE_ROWS); }}>
+          <option value="">Every region</option>
+          {WORLD_REGIONS.map((r) => (
+            <option key={r.name} value={r.name}>
+              {r.name}
+            </option>
+          ))}
+        </select>
+        <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as SortBy)}>
+          <option value="galaxy">Galaxy order</option>
+          <option value="name">By name</option>
+          <option value="region">By region</option>
+        </select>
+      </div>
+      <span className="muted text-sm" aria-live="polite">
+        {rows.length.toLocaleString()} {rows.length === 1 ? 'Dao' : 'Daos'}
+      </span>
+      <ul className="galaxy-list">
+        {rows.slice(0, shown).map((w) => (
+          <li key={w.index}>
+            <button type="button" className="galaxy-row" onClick={() => { onPick(w.index); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+              <span className={lit[w.index] ? 'jade' : 'muted'} aria-hidden="true">
+                {lit[w.index] ? '●' : '○'}
+              </span>
+              <span className="galaxy-row-name">
+                {w.daoId ? <strong>{w.name}</strong> : w.name}
+                <span className="sr-only">{lit[w.index] ? ', lit' : ', not yet lit'}</span>
+              </span>
+              <span className="faint text-xs">{w.region}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {rows.length > shown && (
+        <button type="button" className="small" onClick={() => setShown((n) => n + PAGE_ROWS * 4)}>
+          Show more ({(rows.length - shown).toLocaleString()} left)
+        </button>
+      )}
+    </section>
+  );
+}

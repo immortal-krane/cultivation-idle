@@ -7352,3 +7352,51 @@ path). What changed:
 
 Found, not changed: the fist and the staff are the two weakest martial paths at every realm measured
 (about half and a third of the best). They are older paths; left for the owner to decide.
+
+## Stage 42: the Three Thousand and their worlds
+
+The owner's brief (2026-11-15): a living galaxy like a photograph of Andromeda, every one of the
+three thousand Daos a world in it, zoomable from the whole galaxy to a region to a world, interactive
+and of real quality. Their choices: it opens with the Dao page, not at Dao Ancestor; the small Daos
+keep arriving as they do and then each lit world can be developed (release 3); a few active
+sanctuaries rather than thousands of stacked bonuses (release 4); the Whip and the Fan become full
+Daos of the game's own (release 2), the small Daos falling to 2,916 so the total stays 3,000.
+
+### Release 1: the galaxy and the collection (2026-11-15)
+
+- **The page** "The Three Thousand" (`galaxy`, `ui/pages/GalaxyPage.tsx`, lazy), beside Dao in the
+  sidebar and opened with it (Body Tempering stage 3, `UNLOCKS`). The Universe page's Three Thousand
+  panel links to it.
+- **The worlds** (`world3d/galaxy/catalogue.ts`, loaded with the page): the game's 82 Daos, then the
+  2,918 small Daos in the order they arrive, one world each, index fixed. Regions are the small Daos'
+  thirty themes (`data/worlds.ts`, `WORLD_REGIONS`): fourteen along one arm and thirteen along the
+  other, related themes neighbours (the fiery ones together, Life and Death at the same distance on
+  opposite arms), Heaven and Creation in the core, the Forbidden scattered in the halo. Each of the
+  game's Daos stands in the region of its theme (`MAIN_DAO_REGION`), larger and brighter. Places come
+  from seeded randomness by index only (`worldPositions`), the same on every machine and every visit.
+- **Lit** (`engine/systems/worlds.ts`): one of the game's Daos at Dao Seed (`WORLD_LIT_LEVEL`) in any
+  life, by the remembered best (`legacy.remembered.daos`); a small Dao once it has arrived
+  (`universe.ts`, `smallDaos`). Both only grow, so nothing is stored and no save changes.
+- **The galaxy** (`world3d/galaxy/GalaxyScene.tsx`, react-three-fiber, drawn by the game itself): a
+  golden heart, two winding arms of faint blue-white stars with brighter sparks, soft blue clouds and
+  pink knots of new stars along them, dark dust along their inner edges, a disc between the arms, two
+  small companion galaxies and the far stars all round. The worlds are lights of their region's
+  colour, breathing once lit, faint grey until then, never smaller than a few pixels when lit so they
+  show from across the galaxy. Turn, zoom and pan with the mouse or a finger; region names over the
+  whole galaxy (nearest first, none on top of another) fly to their region; a light picked flies to
+  its world, ringed in gold, the other regions dimmed. A breadcrumb (the galaxy › region › world)
+  steps back. The galaxy turns slowly until touched; with reduced motion it holds still and views
+  change without flight. The lighter drawing (Settings) draws about a third of the stars and no dust.
+- **The cards**: a region's lit count and its great Daos; a world's state and what lights it (the
+  Dao Seed in any life, or how many small Daos arrive before it), with a way to its Dao on the Dao page.
+- **Every Dao**: all 3,000 in a list to search by name or region, filter (lit, great or small,
+  region) and sort (galaxy order, name, region), sixty at a time; a row flies the galaxy to its world.
+  It is the whole page for a screen reader or a browser without WebGL, and "List only" hides the
+  galaxy. WebGL is asked about once (`view.ts`, `canDrawGalaxy`): asking on every render ran the
+  browser out of contexts and lost the galaxy's own.
+- The brush face (`npm run fonts`) holds 三 for the page's seal.
+
+Checks: `world3d/galaxy/catalogue.test.ts` (3,000 worlds, regions are the themes, places fixed and
+inside the galaxy, Life and Death across from each other), `engine/worlds.test.ts` (what lights a
+world, kept across lives), `e2e/galaxy.spec.ts` (counts, search, a world's card, a region's card,
+the lit filter). The fixture save was rebuilt for the new page.

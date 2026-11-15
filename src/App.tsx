@@ -101,6 +101,7 @@ export type Page =
   | { id: 'lineage' }
   | { id: 'clan' }
   | { id: 'universe' }
+  | { id: 'galaxy' }
   | { id: 'gu' }
   | { id: 'ownSect'; meet?: boolean }
   | { id: 'legacy' }
@@ -131,6 +132,7 @@ function pageKey(p: Page): string {
 // Fetched the first time it is opened, not with the game.
 const QuickSearch = lazy(() => import('./ui/QuickSearch').then((m) => ({ default: m.QuickSearch })));
 // Its own download: it carries the names of the Three Thousand Daos, and few players ever reach it.
+const GalaxyPage = lazy(() => import('./ui/pages/GalaxyPage').then((m) => ({ default: m.GalaxyPage })));
 const UniversePage = lazy(() => import('./ui/pages/UniversePage').then((m) => ({ default: m.UniversePage })));
 
 export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
@@ -398,6 +400,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
           nav({ id: 'cultivation' }, <PageGlyph name="cultivation" />, 'Cultivation', undefined, action?.type === 'meditate'),
           nav({ id: 'meridians' }, <PageGlyph name="meridians" />, 'Meridians'),
           nav({ id: 'dao' }, <PageGlyph name="dao" />, 'Dao', highestDaoLevel(s), action?.type === 'contemplate' || action?.type === 'comprehendUnique'),
+          nav({ id: 'galaxy' }, <PageGlyph name="galaxy" />, 'The Three Thousand'),
           nav({ id: 'physique' }, <PageGlyph name="physique" />, 'Physique', undefined, action?.type === 'temper'),
           nav({ id: 'gu' }, <PageGlyph name="gu" />, 'Gu Cultivation', wants.gu ? DOT : undefined),
           nav({ id: 'seclusion' }, <PageGlyph name="seclusion" />, 'Seclusion', secludedDays, inSeclusion(s)),
@@ -548,6 +551,11 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         {page.id === 'soul' && <SoulPage />}
         {page.id === 'lineage' && <LineagePage />}
         {page.id === 'clan' && <ClanPage />}
+        {page.id === 'galaxy' && (
+          <Suspense fallback={null}>
+            <GalaxyPage />
+          </Suspense>
+        )}
         {page.id === 'universe' && (
           <Suspense fallback={null}>
             <UniversePage />

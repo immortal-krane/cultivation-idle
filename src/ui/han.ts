@@ -29,6 +29,7 @@ export const PAGE_SEAL: Record<string, string> = {
   cultivation: '修炼',
   meridians: '经脉',
   dao: '悟道',
+  galaxy: '三千',
   physique: '炼体',
   gu: '蛊道',
   seclusion: '闭关',

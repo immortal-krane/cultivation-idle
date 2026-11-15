@@ -497,3 +497,65 @@ button, input, select, textarea {
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+
+/* The Three Thousand (roadmap stage 42): the galaxy, its labels and tooltip, and the list of every Dao. */
+.galaxy-stage {
+  position: relative;
+  height: min(68vh, 640px);
+  min-height: 340px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  background: #05070b;
+  touch-action: none;
+}
+.galaxy-stage canvas { display: block; }
+.galaxy-waiting { display: grid; place-items: center; color: var(--text-dim); }
+.galaxy-overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.galaxy-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 2px 6px;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  font: 600 var(--text-xs) / 1.2 var(--font-display);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  text-shadow: 0 0 6px #000, 0 0 12px #000;
+  cursor: pointer;
+  transition: opacity 0.25s;
+}
+.galaxy-label:hover { color: var(--text); }
+.galaxy-tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  gap: 2px;
+  padding: 6px 9px;
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--text-xs);
+  pointer-events: none;
+  max-width: 260px;
+}
+.galaxy-tip span { color: var(--text-dim); }
+.galaxy-crumbs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px; }
+.galaxy-crumbs [aria-current='page'] { color: var(--gold); }
+.galaxy-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px; }
+.galaxy-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.2em 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 6px;
+  text-align: left;
+  padding: 6px 8px;
+}
+.galaxy-row > :first-child { grid-row: span 2; }
+.galaxy-row-name { min-width: 0; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .galaxy-label { transition: none; } }

@@ -15,6 +15,7 @@ export const GUIDE_PAGE_OF: Partial<Record<string, string>> = {
   cultivation: 'wiki/cultivation',
   meridians: 'wiki/cultivation',
   dao: 'wiki/cultivation',
+  galaxy: 'wiki/cultivation',
   physique: 'wiki/cultivation',
   gu: 'wiki/cultivation',
   seclusion: 'wiki/cultivation',

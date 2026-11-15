@@ -27,6 +27,10 @@ const IGNORE = [
   /\[vite\]/i,
   /Failed to load resource/i, // a missing art file is caught by its own check, not by this
   /favicon/i,
+  // react-three-fiber's own clock (its 9.x makes a THREE.Clock), and the headless browser's graphics
+  // driver noting a stall: the galaxy page (roadmap stage 42) draws in 3D as soon as it opens.
+  /THREE\.Clock: This module has been deprecated/,
+  /GL Driver Message/,
 ];
 
 async function sections(page: Page): Promise<string[]> {

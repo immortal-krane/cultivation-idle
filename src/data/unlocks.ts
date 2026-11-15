@@ -41,6 +41,7 @@ export type PageKey =
   | 'techniques'
   | 'world'
   | 'dao'
+  | 'galaxy'
   | 'sect'
   | 'physique'
   | 'opportunities'
@@ -230,6 +231,17 @@ export const UNLOCKS: Unlock[] = [
     requirement: stageText(1, 3),
     blurb: 'Contemplating a principle rather than practising a skill. Slow, permanent, and it touches everything.',
     first: 'Pick one Dao and contemplate it. Spreading yourself across several is how you end up with none.',
+  },
+  {
+    // The galaxy of the Three Thousand (roadmap stage 42), opened with the Dao page: the owner chose
+    // that every player sees it fill, not only those who reach Dao Ancestor.
+    key: 'galaxy',
+    name: 'The Three Thousand',
+    when: realmStage(1, 3),
+    requirement: stageText(1, 3),
+    blurb: 'Every Dao there is, each a world in one galaxy. Yours light their worlds as you come to understand them, in every life.',
+    first: 'Find the world of a Dao you are contemplating, and see what it takes to light it.',
+    needs: ['dao'],
   },
   {
     key: 'sect',

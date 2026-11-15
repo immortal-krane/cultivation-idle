@@ -1,6 +1,72 @@
 [
   {
     "date": "2026-11-15",
+    "title": "New paths",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Four new paths for a new life",
+        "items": [
+          "Choose them when you make a cultivator or at rebirth: the bow, the puppeteer, the painter and the calligrapher.",
+          "Each has its own weapon, about a hundred arts, three first arts it learns as it levels, gear in every tier, two rivals and an encounter of its own.",
+          "Their arts spend what the path makes, as they spend qi. Basic attacks are free. Run out and those arts wait."
+        ]
+      },
+      {
+        "heading": "The bow (Gong Cultivation)",
+        "items": [
+          "Arts loose arrows you make at Artifact Forging, twenty to a craft. Arrows made near your own realm hit harder."
+        ]
+      },
+      {
+        "heading": "The puppeteer (Kuilei Cultivation)",
+        "items": [
+          "Starts with a Bronze Guardian Puppet at its side, and fields a second, third and fourth combat puppet as the path climbs.",
+          "Arts spend spare parts made at Puppetry."
+        ]
+      },
+      {
+        "heading": "The painter (Hua Cultivation)",
+        "items": [
+          "Every art paints a creature, a tiger, a crane, a storm, that steps off the page and fights beside you for a few seconds.",
+          "Arts spend painting sheets made at Talisman Crafting."
+        ]
+      },
+      {
+        "heading": "The calligrapher (Shu Cultivation)",
+        "items": [
+          "Every art writes a word on the foe, like Break, Bind or Seal, that wears at its guard and its blows. The great arts read every word out at once for a much bigger hit.",
+          "Arts spend inksticks made at Talisman Crafting."
+        ]
+      },
+      {
+        "heading": "Getting started",
+        "items": [
+          "Each new path can use its craft and Spirit Woodcutting from the first day, and every market sells the first grade of arrows, parts, sheets and inksticks."
+        ]
+      },
+      {
+        "heading": "Balance",
+        "items": [
+          "A puppeteer's second, third and fourth puppets now fight at 30% of their strength. With four full-strength puppets it was far ahead of every other path.",
+          "The bow's attack per level is a little lower."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "Returning to the main menu while signed in no longer crashes.",
+          "Elder Ku's vault skips Daos that are already full, the Dao of Gu included.",
+          "Past Dao Ancestor, no rival climbs above the realms your epochs let you enter, a Dao companion included.",
+          "Every path says which Dao its kills feed.",
+          "The whole cultivator fits on the Cultivation and Meridians pages, and the moving qi stays on its lines."
+        ]
+      }
+    ],
+    "next": "the three thousand Daos and their worlds."
+  },
+  {
+    "date": "2026-11-15",
     "title": "The things you asked for",
     "intro": "",
     "sections": [
@@ -1167,82 +1233,5 @@
       }
     ],
     "next": "Playing together online."
-  },
-  {
-    "date": "2026-10-28",
-    "title": "The Story Begins",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "The Story",
-        "items": [
-          "The whole story is in, from your first breath to Dao Ancestor: four acts, told as painted scenes that come up before anything else, a paragraph at a time.",
-          "Your choices change what happens next: who stands with you, who lives, which road you take through heaven. Some of them change everything after.",
-          "Six origins, each ending one of two ways by what you chose.",
-          "At the Jade Gate you kneel or you refuse, and the rest of the climb is a different road.",
-          "How you end it is remembered: every life after is born into the world you made."
-        ]
-      },
-      {
-        "heading": "Crafting",
-        "items": [
-          "Every crafting page has a recipe search, with buttons for what a recipe makes and \"Only what I can make now\"."
-        ]
-      },
-      {
-        "heading": "Sets",
-        "items": [
-          "Sets on the Combat page keep your beasts and treasures too, so a fighting set and a cultivating set swap in one press."
-        ]
-      },
-      {
-        "heading": "Opportunities",
-        "items": [
-          "Every martial path has an encounter of its own, like A Sword With No Master, met only on that path."
-        ]
-      },
-      {
-        "heading": "Character",
-        "items": [
-          "Write your cultivator's own story on the Character page."
-        ]
-      },
-      {
-        "heading": "The World",
-        "items": [
-          "Caches are buried in every land each day. The top bar says which way the nearest lies; dig them up for Jade Tallies.",
-          "The Tally Exchange spends them on a shelf that changes every week."
-        ]
-      },
-      {
-        "heading": "Cave Abode",
-        "items": [
-          "The hall's window follows the hour and the season: blossom, rain, falling leaves, snow and stars.",
-          "Set your Heaven and Earth Treasures on stands.",
-          "Seven new pieces of furniture you cannot buy: made by hand, won at auction or found in secret realms.",
-          "Your master visits the hall on the days they have guidance for you.",
-          "Walk into your own sect's main hall, your disciples inside."
-        ]
-      },
-      {
-        "heading": "Rivals",
-        "items": [
-          "Rivals keep up with you now, and fight like rivals of your rank.",
-          "Rivals far below you no longer challenge you to life-and-death duels."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "A Lightning root counts as Metal for physiques, and a Wind root as Wood.",
-          "Only Daos you can break through count as ready on the Dao page.",
-          "The sync menu and update notice stay in place under every theme.",
-          "The market no longer slows to a crawl inside the walk on slower computers.",
-          "The breakthrough grade shows the worst luck could give, not just the best.",
-          "Insight from an encounter into a Dao you cannot study yet goes to your best open Dao."
-        ]
-      }
-    ],
-    "next": "The painted town view."
   }
 ]
