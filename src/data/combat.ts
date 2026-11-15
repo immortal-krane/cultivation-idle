@@ -160,7 +160,7 @@ export const PATHS: Record<PathId, PathDef> = {
     perLevel: [
       { key: 'accuracyFlat', value: 4 },
       { key: 'critChancePct', value: 0.35 },
-      { key: 'attackPct', value: 1.1 },
+      { key: 'attackPct', value: 1 },
     ],
   },
   // The puppeteer (roadmap stage 41, Adorian's idea): fights beside puppets it made, as the beast
@@ -530,6 +530,20 @@ techniques.push(
   { id: 'art_scattering_petals', path: 'shan', innate: true, name: 'Scattering Petals', grade: 'mortal', pathLevel: 1, realm: 0, cooldownSec: 9, qiCost: 21, damageMult: 1.4, hits: 3, description: 'Opened once, and the air does the rest.' },
   { id: 'art_folding_mountain', path: 'shan', innate: true, name: 'Folding the Mountain Away', grade: 'mortal', pathLevel: 20, realm: 0, cooldownSec: 26, qiCost: 48, buff: { id: 'folding_mountain', name: 'Folding the Mountain Away', modifiers: [ { key: 'evasionFlat', value: 180 }, { key: 'qiRegenFlat', value: 8 }, ], durationSec: 16 }, description: 'You are still standing there. You are simply not where the blow is going.' },
   { id: 'art_white_crane', path: 'shan', innate: true, name: 'White Crane Cools the Blood', grade: 'spiritual', pathLevel: 40, realm: 2, cooldownSec: 44, qiCost: 76, healPctMaxHp: 32, description: 'A fan is for breathing. Everyone forgets that until they need it.' },
+  // The new paths' first three (stage 41 balance pass): each older path learns three as it levels, at
+  // path levels 1, 20 and 40, and the four new ones began with none. Each spends what its path makes.
+  { id: 'art_quick_draw', path: 'gong', innate: true, name: 'Quick Draw', grade: 'mortal', pathLevel: 1, realm: 0, cooldownSec: 8, qiCost: 18, damageMult: 1.5, hits: 2, description: 'Two arrows on the string before the first has landed.' },
+  { id: 'art_pinning_shot', path: 'gong', innate: true, name: 'Pinning Shot', grade: 'mortal', pathLevel: 20, realm: 0, cooldownSec: 22, qiCost: 42, damageMult: 1.4, stunSec: 2.5, description: 'Through the sleeve and into the tree behind it. They will be a moment getting loose.' },
+  { id: 'art_rain_of_arrows', path: 'gong', innate: true, name: 'Rain of Arrows', grade: 'spiritual', pathLevel: 40, realm: 2, cooldownSec: 36, qiCost: 84, damageMult: 0.9, hits: 9, description: 'Loosed high, and they all come down at once.' },
+  { id: 'art_puppet_lunge', path: 'kuilei', innate: true, name: 'Puppet Lunge', grade: 'mortal', pathLevel: 1, realm: 0, cooldownSec: 9, qiCost: 20, damageMult: 1.3, hits: 3, description: 'A tug, and the puppet throws itself forward three times faster than it should.' },
+  { id: 'art_wooden_guard', path: 'kuilei', innate: true, name: 'Wooden Guard', grade: 'mortal', pathLevel: 20, realm: 0, cooldownSec: 26, qiCost: 48, buff: { id: 'wooden_guard', name: 'Wooden Guard', modifiers: [ { key: 'physiqueFlat', value: 160 }, { key: 'qiRegenFlat', value: 6 }, ], durationSec: 16 }, description: 'The puppet steps in front of you, and takes what was meant for you.' },
+  { id: 'art_spare_hands', path: 'kuilei', innate: true, name: 'Spare Hands', grade: 'spiritual', pathLevel: 40, realm: 2, cooldownSec: 44, qiCost: 76, healPctMaxHp: 30, description: 'A puppet’s hands are steady, and they know where the bandages are.' },
+  { id: 'art_three_stroke_sparrow', path: 'hua', innate: true, name: 'Three-Stroke Sparrow', grade: 'mortal', pathLevel: 1, realm: 0, cooldownSec: 9, qiCost: 20, damageMult: 1.3, hits: 3, description: 'Head, wing, tail. It is already pecking.' },
+  { id: 'art_mist_wash', path: 'hua', innate: true, name: 'Mist Wash', grade: 'mortal', pathLevel: 20, realm: 0, cooldownSec: 26, qiCost: 48, buff: { id: 'mist_wash', name: 'Mist Wash', modifiers: [ { key: 'evasionFlat', value: 180 }, { key: 'qiRegenFlat', value: 8 }, ], durationSec: 16 }, description: 'A wash of grey across the paper, and you are somewhere in the mist.' },
+  { id: 'art_painted_spring', path: 'hua', innate: true, name: 'Painted Spring', grade: 'spiritual', pathLevel: 40, realm: 2, cooldownSec: 44, qiCost: 76, healPctMaxHp: 32, description: 'A spring painted at your feet. The water is cold and real.' },
+  { id: 'art_character_for_one', path: 'shu', innate: true, name: 'The Character for One', grade: 'mortal', pathLevel: 1, realm: 0, cooldownSec: 8, qiCost: 18, damageMult: 1.6, hits: 2, description: 'One stroke, written twice, and both of them land.' },
+  { id: 'art_seal_the_meridians', path: 'shu', innate: true, name: 'Seal the Meridians', grade: 'mortal', pathLevel: 20, realm: 0, cooldownSec: 22, qiCost: 44, damageMult: 1.3, stunSec: 2.5, description: 'The character for “closed”, written on the foe’s own pulse.' },
+  { id: 'art_running_script', path: 'shu', innate: true, name: 'Running Script', grade: 'spiritual', pathLevel: 40, realm: 2, cooldownSec: 36, qiCost: 84, damageMult: 1.0, hits: 8, description: 'A whole line without lifting the brush, and every character a blow.' },
   { id: 'art_cannon_fist', path: 'quan', innate: true, name: 'Cannon Fist', grade: 'mortal', pathLevel: 5, realm: 0, cooldownSec: 8, qiCost: 16, damageMult: 2.3, description: 'Hip, shoulder, knuckle, in that order, all at once.' },
   { id: 'art_iron_mountain', path: 'quan', innate: true, name: 'Iron Mountain Lean', grade: 'mortal', pathLevel: 20, realm: 0, cooldownSec: 20, qiCost: 36, damageMult: 1.7, stunSec: 2, description: 'No fist at all. You simply arrive where they were standing.' },
   { id: 'art_hundred_step', path: 'quan', innate: true, name: 'Hundred-Step Divine Fist', grade: 'spiritual', pathLevel: 40, realm: 2, cooldownSec: 42, qiCost: 95, damageMult: 2.2, hits: 3, description: 'The strike lands at a hundred paces. Nobody has explained how.' },

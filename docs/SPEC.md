@@ -7327,3 +7327,28 @@ spends ink (inksticks at Talisman Crafting) and holds a writing brush, its own w
 
 Checks: path, set and art counts for fifteen paths; `e2e/bow.spec.ts` (the calligrapher offered;
 inksticks and the words line in a fight; the inkstick recipe at Talisman Crafting).
+
+### Stage 41 balance pass (2026-11-15)
+
+Measured each martial path at realms 2, 5, 9 and 13 (median of five seeds, four minutes against the
+strongest foe of the realm; the realm's best weapon of the path's type, the path at 60% of the realm's
+cap, its last four arts, its ammunition stocked, and the one combat puppet a Puppet Workshop gives any
+path). What changed:
+
+- **The puppeteer.** With its realm's puppets in all four slots it dealt two to five times any other
+  path from Nascent Soul on (the release's single test had given it one starting puppet). Now each
+  path level adds 0.4% to its puppets (`PUPPET_PATH_STEP`, was 1%), each Puppetry level 0.2%
+  (`PUPPET_PUPPETRY_STEP`, was 0.5%), and its second, third and fourth puppet strike at 30% of their
+  power (`EXTRA_PUPPET_SHARE`); the Puppetry page says so on those slots. It now stands beside the best
+  paths from realm 5 on, and in the middle at realm 2.
+- **The bow** was at or near the top at every realm: its attack per level is 1% (was 1.1%). It still
+  leads at Foundation Establishment, by about a sixth, where its fresh arrows count most.
+- **Three first arts for each new path** (`art_*`, innate at path levels 1, 20 and 40, as every older
+  path has): Quick Draw, Pinning Shot, Rain of Arrows; Puppet Lunge, Wooden Guard, Spare Hands;
+  Three-Stroke Sparrow, Mist Wash, Painted Spring; The Character for One, Seal the Meridians, Running
+  Script. They spend the path's ammunition like its other arts.
+- The painter and the calligrapher sit in the middle of the martial paths at every realm, a little
+  above it at realm 2. Left as they are.
+
+Found, not changed: the fist and the staff are the two weakest martial paths at every realm measured
+(about half and a third of the best). They are older paths; left for the owner to decide.

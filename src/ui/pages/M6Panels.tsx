@@ -20,7 +20,7 @@ import {
   bindTarget,
 } from '../../engine/systems/beasts';
 import { attuneCheck, mansionCap, mansionRank, readingBlocker, readingCost, rerollCheck, rerollCost } from '../../engine/systems/divination';
-import { combatPuppetIn, combatPuppetSlots, hasCombatPuppetSlot, PUPPETEER_SLOT_LEVELS, puppetPowerMult, puppetXpMult, workerActionCheck, workerCanTake, workerSlotCount, workerSpeed } from '../../engine/systems/puppets';
+import { combatPuppetIn, combatPuppetSlots, EXTRA_PUPPET_SHARE, hasCombatPuppetSlot, PUPPETEER_SLOT_LEVELS, puppetPowerMult, puppetXpMult, workerActionCheck, workerCanTake, workerSlotCount, workerSpeed } from '../../engine/systems/puppets';
 import { spiritualSense } from '../../engine/systems/sense';
 import { effectiveInterval, skillLevel } from '../../engine/systems/skills';
 import { Bar, ConfirmButton, ModifierList, SteadySelect } from '../components';
@@ -507,9 +507,9 @@ function CombatPuppetSlot({ index }: { index: number }) {
         {active.icon} {active.name}
       </strong>
       {/* Only the first puppet lends its bonuses; a puppeteer's further ones fight. */}
-      {index === 0 ? <ModifierList modifiers={active.modifiers ?? []} /> : <span className="faint text-xs">Fights beside you; only your first puppet lends its bonuses.</span>}
+      {index === 0 ? <ModifierList modifiers={active.modifiers ?? []} /> : <span className="faint text-xs">Fights beside you at {pct(EXTRA_PUPPET_SHARE, 0)} of its strength; only your first puppet lends its bonuses.</span>}
       <span className="faint text-xs">
-        Strikes for {pct((active.combatPower ?? 0) * mult, 0)} of your attack every 2.5 s
+        Strikes for {pct((active.combatPower ?? 0) * mult * (index === 0 ? 1 : EXTRA_PUPPET_SHARE), 0)} of your attack every 2.5 s
         {mult > 1 ? `, ${pct(mult - 1, 0)} more from your path and Puppetry` : ''}
       </span>
       <button className="small danger" onClick={() => game.setCombatPuppet(null, index)}>

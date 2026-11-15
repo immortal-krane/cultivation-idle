@@ -49,13 +49,24 @@ export function combatPuppetSlots(state: GameState): number {
 }
 
 /**
- * How much harder a puppeteer's puppets strike (roadmap stage 41): a hundredth more for every level
- * of the path, and a two-hundredth for every level of Puppetry. 1 for every other path.
+ * How much harder a puppeteer's puppets strike (roadmap stage 41): PUPPET_PATH_STEP more for every
+ * level of the path, and PUPPET_PUPPETRY_STEP for every level of Puppetry. 1 for every other path.
  */
 export function puppetPowerMult(state: GameState): number {
   if (state.player.activePath !== 'kuilei') return 1;
-  return 1 + pathLevel(state, 'kuilei') / 100 + skillLevel(state, 'puppetry') / 200;
+  return 1 + pathLevel(state, 'kuilei') * PUPPET_PATH_STEP + skillLevel(state, 'puppetry') * PUPPET_PUPPETRY_STEP;
 }
+
+/**
+ * What each level of the path, and of Puppetry, adds to a puppeteer's puppets, and the share of its
+ * power each puppet after the first strikes with (stage 41 balance pass). At a hundredth a level and
+ * four puppets at full power, a puppeteer with its realm's puppets dealt two to five times any other
+ * path from Nascent Soul on; measured against paths that field the one puppet a workshop gives, these
+ * put it beside the best of them.
+ */
+export const PUPPET_PATH_STEP = 0.004;
+export const PUPPET_PUPPETRY_STEP = 0.002;
+export const EXTRA_PUPPET_SHARE = 0.3;
 
 /** The combat puppet in slot `i`: 0 is the one everybody has, 1 to 3 a puppeteer's further ones. */
 export function combatPuppetIn(state: GameState, i: number): string | null {
