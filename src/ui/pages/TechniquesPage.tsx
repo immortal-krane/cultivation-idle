@@ -619,6 +619,36 @@ function Inheritances() {
   );
 }
 
+/** An inheritance's effect and passive bonuses, at a stage, or at its first and last when not yet yours. */
+function InheritanceStats({ def, stage }: { def: SupremeArtDef; stage: number | null }) {
+  const s = useGame().state;
+  const last = potentialOf(def).stages;
+  if (stage !== null) {
+    return (
+      <div className="col" style={{ gap: 2 }}>
+        <span className="jade text-sm">
+          {stageName(stage)}. {supremeEffectLine(s, def, stage)}
+        </span>
+        <ModifierList modifiers={supremePassive(def, stage)} />
+      </div>
+    );
+  }
+  return (
+    <div className="col" style={{ gap: 2 }}>
+      <span className="text-xs">
+        <span className="faint">At {stageName(1)}: </span>
+        {supremeEffectLine(s, def, 1)}
+      </span>
+      <ModifierList modifiers={supremePassive(def, 1)} />
+      <span className="text-xs">
+        <span className="faint">At {stageName(last)}: </span>
+        {supremeEffectLine(s, def, last)}
+      </span>
+      <ModifierList modifiers={supremePassive(def, last)} />
+    </div>
+  );
+}
+
 export function InheritanceCard({ def, onMessage }: { def: SupremeArtDef; onMessage: (m: string) => void }) {
   const game = useGame();
   const s = game.state;
@@ -638,11 +668,11 @@ export function InheritanceCard({ def, onMessage }: { def: SupremeArtDef; onMess
         {stages} stages · its trial opens at {realmTitle(def.realm)}
         {def.sect && `, to the ${SECT_BY_ID[def.sect]?.name}’s ${SECT_RANKS[SECT_INHERITANCE_RANK].name.toLowerCase()}s and above, with the founder’s treasure`}
       </span>
+      {/* What it gives, on every card (roadmap stage 40, flawzz: "add the stats for them so we dont
+          have to select one at a time"): at your stage once it is yours, else at its first and last. */}
+      <InheritanceStats def={def} stage={own?.stage ?? null} />
       {own ? (
         <>
-          <span className="jade text-sm">
-            {stageName(own.stage)}. {supremeEffectLine(s, def, own.stage)}
-          </span>
           <StageProgress id={def.id} />
           {s.supreme.belted !== def.id && (
             <button className="small" onClick={() => game.beltSupreme(def.id)}>

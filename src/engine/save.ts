@@ -205,6 +205,14 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  110: (raw) => {
+    // A dungeon run can be left part-way and resumed, or set to a number of runs (both optional);
+    // a Treatise can be kept open by itself, off until you turn it on (roadmap stage 40).
+    if (raw.puppets) raw.puppets.readTreatise ??= false;
+    // Favourites kept at the top of their lists (roadmap stage 40), none yet.
+    raw.favourites ??= [];
+    return raw;
+  },
   109: (raw) => {
     // Lifetime records kept apart from the last 50 lives (roadmap stage 36), from the lives on record.
     if (raw.legacy && !raw.legacy.lifetime) {

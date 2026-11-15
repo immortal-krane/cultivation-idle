@@ -25,6 +25,8 @@ import { CraftingSetup, FarmPanel, FormationSlots, QualityPreview } from './Arti
 import { BeastPanel, DivinationPanel, PuppetPanel } from './M6Panels';
 import { EnchantingPanel, GatherToolPanel } from '../EnchantingPanel';
 import { GATHER_TOOLS } from '../../data/gatheringTools';
+import { FavStar } from '../FavStar';
+import { favouritesFirst, isFavourite } from '../../engine/systems/presets';
 
 export function SkillPage({ skill }: { skill: SkillId }) {
   const game = useGame();
@@ -177,9 +179,29 @@ function RecipeList({ skill, level }: { skill: SkillId; level: number }) {
           </div>
         </section>
       ) : (
-        <Bands skill={skill} level={level} />
+        <>
+          <FavouriteRecipes skill={skill} />
+          <Bands skill={skill} level={level} />
+        </>
       )}
     </div>
+  );
+}
+
+/** The recipes of this profession you starred, kept above the bands (roadmap stage 40, Haru). */
+function FavouriteRecipes({ skill }: { skill: SkillId }) {
+  const s = useGame().state;
+  const starred = actionsForSkill(skill).filter((a) => isFavourite(s, `recipe:${a.id}`));
+  if (!starred.length) return null;
+  return (
+    <section className="panel col mb-3" aria-label="Favourite recipes">
+      <h3>★ Favourites</h3>
+      <div className="grid">
+        {starred.map((a) => (
+          <ActionCard key={a.id} skill={skill} action={a} />
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -218,9 +240,13 @@ function Bands({ skill, level }: { skill: SkillId; level: number }) {
 function WorkQueue({ skill }: { skill: SkillId }) {
   const game = useGame();
   const s = game.state;
-  const open = actionsForSkill(skill)
-    .filter((a) => skillLevel(s, skill) >= a.level && (a.realmReq === undefined || s.player.realm >= a.realmReq))
-    .sort((a, b) => b.level - a.level);
+  const open = favouritesFirst(
+    s,
+    actionsForSkill(skill)
+      .filter((a) => skillLevel(s, skill) >= a.level && (a.realmReq === undefined || s.player.realm >= a.realmReq))
+      .sort((a, b) => b.level - a.level),
+    (a) => `recipe:${a.id}`,
+  );
   const [pick, setPick] = useState('');
   const [qty, setQty] = useState(10);
   const [mode, setMode] = useState<'times' | 'until'>('times');
@@ -471,10 +497,18 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
   // cannot sit inside the card, which is itself the button that starts the craft).
   const missing = a.inputs.find((i) => haveForCost(s, i.itemId) < i.qty);
   const from = missing ? sourcePageOf(missing.itemId) : null;
-  if (!tried || !missing || !from || from.page === `skill:${skill}` || !isUnlocked(s, from.page)) return card;
+  // A star to keep the recipe at the top (roadmap stage 40, Haru), laid over the card's corner beside
+  // it rather than in it, since the card is itself a button.
+  const starred = (
+    <div className="recipe-wrap">
+      {card}
+      <FavStar fav={`recipe:${a.id}`} name={a.name} />
+    </div>
+  );
+  if (!tried || !missing || !from || from.page === `skill:${skill}` || !isUnlocked(s, from.page)) return starred;
   return (
     <div className="col stack-1">
-      {card}
+      {starred}
       <button className="small" onClick={() => go(from.page)}>
         Get {ITEMS[missing.itemId]?.name ?? missing.itemId}: {from.name}
       </button>

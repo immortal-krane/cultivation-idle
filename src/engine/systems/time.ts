@@ -26,6 +26,7 @@ import type { SeasonId, SkillActionDef } from '../../data/types';
 import { randInt } from '../rng';
 import type { GameContext, GameState } from '../state';
 import { addItem } from './inventory';
+import { amount } from '../numText';
 
 export interface Calendar {
   year: number;
@@ -173,6 +174,6 @@ export function claimDailyTask(g: GameContext, index: number): boolean {
   for (const it of reward.items) addItem(s, it.itemId, it.qty);
   task.claimed = true;
   const itemText = reward.items.map((i) => `${i.qty}× ${ITEMS[i.itemId].name}`).join(', ');
-  g.log(`Daily task complete: ${reward.spiritStones} spirit stones and ${itemText}.`, 'loot');
+  g.log(`Daily task complete: ${amount(reward.spiritStones)} spirit stones and ${itemText}.`, 'loot');
   return true;
 }

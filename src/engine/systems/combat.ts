@@ -28,7 +28,7 @@ import { pathLevel } from '../modifiers';
 import { GENERATES, giftShare, MASTERY_DAMAGE, MASTERY_RESIST, OVERCOMES } from '../../data/roots';
 import type { BaseElement, DamageType, LootEntry, Modifier, MonsterDef, PathId, TechniqueDef } from '../../data/types';
 import { chance, randInt, randRange } from '../rng';
-import { addStat, type CombatState, type DaoFight, type HabitFight, type DefeatReport, type EnemyEffects, type GameContext, type GameState, earnStones, spendStones } from '../state';
+import { addStat, type CombatState, type DaoFight, type HabitFight, type DefeatReport, type EnemyEffects, type GameContext, type GameState, type ModifierTotals, earnStones, spendStones } from '../state';
 import { matchupPower } from './power';
 import { monsterDuelStats } from './quickFight';
 import { playerDuelStats } from './rivals';
@@ -51,6 +51,7 @@ import { onCompanionKill } from './beasts';
 import { onPartnerKill } from './companions';
 import { onDiscipleKill } from './lineage';
 import { COMPANION_STRIKE_SEC } from '../../data/beasts';
+import { amount } from '../numText';
 
 export const RESPAWN_SEC = 1.5;
 export const IN_COMBAT_HP_REGEN_PCT = 0.3;
@@ -785,26 +786,54 @@ function spawn(g: GameContext, monsterId: string): void {
   c.effects.dots = burns;
 }
 
+/** A drop is rare at this chance or below: fortune touches only rare drops. */
+export const RARE_DROP = 0.1;
+
+export interface DropOdds {
+  /** The chance the beast's own table gives. */
+  base: number;
+  /** Fortune's multiplier, on a rare drop only (1 otherwise). */
+  fortune: number;
+  /** Your loot chance bonus, as a multiplier. */
+  loot: number;
+  /** What you really get, capped at certainty. */
+  chance: number;
+}
+
+/**
+ * The real chance of a drop and how it is reached (roadmap stage 40, Haru: "see the math behind the
+ * numbers"): the table's chance, times fortune on a rare drop, times your loot chance bonus. The roll
+ * itself uses this, so the working shown is the working done.
+ */
+export function dropOdds(state: GameState, mods: ModifierTotals, base: number): DropOdds {
+  const fortune = base <= RARE_DROP ? luckChanceMult(effectiveLuck(state, mods)) : 1;
+  const loot = 1 + mods.lootChancePct / 100;
+  return { base, fortune, loot, chance: Math.min(1, base * fortune * loot) };
+}
+
 export function rollLoot(g: GameContext, loot: LootEntry[], source: string): void {
   const s = g.state;
   const mods = g.mods();
-  const luckMult = luckChanceMult(effectiveLuck(s, mods));
   for (const entry of loot) {
-    const rare = entry.chance <= 0.1 ? luckMult : 1;
-    if (!chance(s.rng, Math.min(1, entry.chance * rare * (1 + mods.lootChancePct / 100)))) continue;
+    if (!chance(s.rng, dropOdds(s, mods, entry.chance).chance)) continue;
     // The Cloud Sea: now and then it comes twice.
     const qty = randInt(s.rng, entry.min, entry.max) * (atUnity(s, 'cloud') && chance(s.rng, 0.1) ? 2 : 1);
     addItem(s, entry.itemId, qty);
-    if (entry.chance <= 0.1) g.log(`${source} yields ${qty > 1 ? `${qty}× ` : ''}${ITEMS[entry.itemId].name}!`, 'loot');
+    if (entry.chance <= RARE_DROP) g.log(`${source} yields ${qty > 1 ? `${qty}× ` : ''}${ITEMS[entry.itemId].name}!`, 'loot');
   }
 }
 
-export function startDungeon(g: GameContext, dungeonId: string): boolean {
+/**
+ * Enter a dungeon for a run, or for `runs` of them (roadmap stage 40, Haru: "select how many dungeon
+ * runs you want"), each paid as it begins. Unset, it repeats while you can pay, as it always did.
+ * A fresh run lets go of one left part-way there.
+ */
+export function startDungeon(g: GameContext, dungeonId: string, runs?: number): boolean {
   const s = g.state;
   const d = DUNGEON_BY_ID[dungeonId];
   if (!d) return false;
   if (s.spiritStones < d.entryStones) {
-    g.log(`Entering the ${d.name} costs ${d.entryStones} spirit stones.`, 'warning');
+    g.log(`Entering the ${d.name} costs ${amount(d.entryStones)} spirit stones.`, 'warning');
     return false;
   }
   if (s.player.hp < playerStats(s, g.mods()).maxHp * 0.5) {
@@ -812,11 +841,61 @@ export function startDungeon(g: GameContext, dungeonId: string): boolean {
     return false;
   }
   spendStones(s, d.entryStones, 'Dungeons');
-  s.action = { type: 'dungeon', dungeonId, index: 0 };
+  const total = runs === undefined ? undefined : Math.max(1, Math.floor(runs));
+  s.action = total === undefined ? { type: 'dungeon', dungeonId, index: 0 } : { type: 'dungeon', dungeonId, index: 0, runs: total - 1 };
   s.combat = newCombatState(d.monsters[0]);
+  const rec = s.dungeonRecords[dungeonId];
+  if (rec) rec.paused = null;
   addStat(s, 'dungeonRuns');
-  g.log(`You enter the ${d.name}.`, 'info');
+  g.log(`You enter the ${d.name}${total && total > 1 ? ` for ${total} runs` : ''}.`, 'info');
   return true;
+}
+
+/**
+ * Leave a dungeon run part-way and keep your place (roadmap stage 40; Haru did not want to pay the
+ * entry and not finish). Called whenever the fight stops for something else. The floor, the time
+ * and the vitality you left with are kept, so coming back is not a way to heal between floors.
+ * Returns the dungeon left, or null.
+ */
+export function pauseDungeon(state: GameState): string | null {
+  const a = state.action;
+  const c = state.combat;
+  if (a?.type !== 'dungeon' || !c || !DUNGEON_BY_ID[a.dungeonId]) return null;
+  const rec = (state.dungeonRecords[a.dungeonId] ??= { clears: 0, fastestSec: null, firstClearClaimed: false });
+  rec.paused = { index: a.index, hp: state.player.hp, elapsed: c.dungeonElapsed };
+  return a.dungeonId;
+}
+
+/** Why a run left part-way cannot be taken up again now, or null. */
+export function resumeBlocker(state: GameState, dungeonId: string): string | null {
+  const p = state.dungeonRecords[dungeonId]?.paused;
+  if (!p) return 'No run waits there.';
+  if (p.hp <= 0) return 'You left with no vitality to carry back in.';
+  return null;
+}
+
+/**
+ * Take up a run where you left it: the same floor, the time it had taken, and no more vitality than
+ * you left with. It finishes this run and stops; the entry was paid when it began.
+ */
+export function resumeDungeon(g: GameContext, dungeonId: string): boolean {
+  const s = g.state;
+  const d = DUNGEON_BY_ID[dungeonId];
+  const rec = s.dungeonRecords[dungeonId];
+  if (!d || !rec?.paused || resumeBlocker(s, dungeonId)) return false;
+  const p = rec.paused;
+  const index = Math.min(Math.max(0, p.index), d.monsters.length - 1);
+  s.player.hp = Math.min(s.player.hp, p.hp);
+  s.action = { type: 'dungeon', dungeonId, index, runs: 0 };
+  s.combat = { ...newCombatState(d.monsters[index]), dungeonElapsed: p.elapsed };
+  rec.paused = null;
+  g.log(`You go back into the ${d.name}, at floor ${index + 1} of ${d.monsters.length}.`, 'info');
+  return true;
+}
+
+/** Finish the run under way and go no further: no new entry is paid (roadmap stage 40, Haru). */
+export function stopAfterThisRun(state: GameState): void {
+  if (state.action?.type === 'dungeon') state.action.runs = 0;
 }
 
 /**
@@ -851,10 +930,17 @@ function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef): void 
   }
   addStat(s, 'dungeonClears');
   addStat(s, `dungeon_${d.id}`);
-  g.log(`${d.name} cleared in ${Math.round(c.dungeonElapsed)}s. The chest holds ${stones} spirit stones.`, 'success');
+  g.log(`${d.name} cleared in ${Math.round(c.dungeonElapsed)}s. The chest holds ${amount(stones)} spirit stones.`, 'success');
 
-  if (s.spiritStones >= d.entryStones && s.action?.type === 'dungeon') {
+  const left = s.action?.type === 'dungeon' ? s.action.runs : undefined;
+  if (left === 0) {
+    // The runs asked for are done: out, with no new entry paid.
+    g.log(`You leave the ${d.name}: the runs you set are done.`, 'info');
+    s.action = { type: 'meditate' };
+    s.combat = null;
+  } else if (s.spiritStones >= d.entryStones && s.action?.type === 'dungeon') {
     spendStones(s, d.entryStones, 'Dungeons');
+    if (left !== undefined) s.action.runs = left - 1;
     s.action.index = 0;
     c.nextMonsterId = d.monsters[0];
     c.respawnSec = DUNGEON_NEXT_ENEMY_SEC * 3;

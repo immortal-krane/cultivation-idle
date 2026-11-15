@@ -29,6 +29,7 @@ import { changeAffinity, dissolveBond, eligibleCompanions, gainBond, liftPartner
 import { nextFloat } from '../rng';
 import { grantTreasure, rollTreasureFor, treasureDef } from './treasures';
 import { gainTreasureLead } from './treasureLeads';
+import { amount } from '../numText';
 
 // Opportunities (机缘). See docs/SPEC.md (M1.5) §2 and docs/SPEC.md (M4) §3–4.
 
@@ -224,7 +225,7 @@ export function choiceCost(choice: Choice, realm: number): { stones: number; ite
 export function canAfford(g: GameContext, choice: Choice, realm: number): { ok: boolean; reason?: string } {
   const s = g.state;
   const cost = choiceCost(choice, realm);
-  if (s.spiritStones < cost.stones) return { ok: false, reason: `Needs ${cost.stones} spirit stones` };
+  if (s.spiritStones < cost.stones) return { ok: false, reason: `Needs ${amount(cost.stones)} spirit stones` };
   for (const it of cost.items) {
     if (haveForCost(s, it.itemId) < it.qty) return { ok: false, reason: `Needs ${it.qty}× ${ITEMS[it.itemId].name}` };
   }
@@ -240,7 +241,7 @@ function applyOutcome(g: GameContext, outcome: Outcome, inst: OpportunityInstanc
     // A fine or a loss can take what you have, never more.
     const stones = Math.max(-s.spiritStones, Math.round(outcome.stones * Math.pow(STONE_SCALE, realm)));
     earnStones(s, stones, 'Encounters');
-    gained.push(stones >= 0 ? `💠 ${stones} spirit stones` : `💠 −${-stones} spirit stones`);
+    gained.push(stones >= 0 ? `💠 ${amount(stones)} spirit stones` : `💠 −${amount(-stones)} spirit stones`);
   }
   const give = (itemId: string, qty: number) => {
     addItem(s, itemId, qty);

@@ -52,6 +52,13 @@ export interface DeviceSettings {
   compactHeader: boolean;
   /** Open straight into the last cultivator instead of the main menu (roadmap stage 37). */
   skipMenu: boolean;
+  /**
+   * The sidebar's groups in the order you put them (roadmap stage 40, Haru: "move these around and
+   * rearrange it like with discord servers"); groups not named here keep their own place after them.
+   */
+  navOrder: string[];
+  /** The sidebar's groups folded shut, by title. */
+  navFolded: string[];
 }
 
 export type LogFilter = 'all' | 'loot' | 'progress' | 'warnings';
@@ -115,6 +122,8 @@ const DEFAULTS: DeviceSettings = {
   chronicleFolded: false,
   compactHeader: false,
   skipMenu: false,
+  navOrder: [],
+  navFolded: [],
 };
 
 /**
@@ -140,6 +149,8 @@ export function reconcile(saved: Partial<DeviceSettings> | null): DeviceSettings
   if (!LOG_FILTERS.includes(merged.logFilter)) merged.logFilter = DEFAULTS.logFilter;
   if (!TEXT_SIZES.includes(merged.textSize)) merged.textSize = DEFAULTS.textSize;
   if (!merged.alerts || typeof merged.alerts !== 'object') merged.alerts = {};
+  if (!Array.isArray(merged.navOrder) || merged.navOrder.some((x) => typeof x !== 'string')) merged.navOrder = [];
+  if (!Array.isArray(merged.navFolded) || merged.navFolded.some((x) => typeof x !== 'string')) merged.navFolded = [];
   if (!merged.sounds || typeof merged.sounds !== 'object') merged.sounds = {};
   // A sound this version does not have plays its kind's own instead.
   else merged.sounds = Object.fromEntries(Object.entries(merged.sounds).filter(([, v]) => CUE_SOUNDS.includes(v as CueSound)));

@@ -40,6 +40,7 @@ import {
   karmicThreads,
   LAW_COST,
   LAW_LEVELS,
+  lawModifiers,
   LAW_REALM,
   lawBlocker,
   lawName,
@@ -322,6 +323,26 @@ function Laws() {
             Fuse them
           </button>
         </div>
+      )}
+      {/* What the pair would give, before you fuse it (roadmap stage 40, Aaru). */}
+      {a && b && a !== b && (
+        <div className="col" style={{ gap: 2 }}>
+          <span className="text-sm">The {lawName([a, b])} would give:</span>
+          <ModifierList modifiers={lawModifiers([a, b])} />
+        </div>
+      )}
+      {s.immortal.laws.length > 0 && (
+        <details>
+          <summary className="faint text-xs" style={{ cursor: 'pointer' }}>
+            What your Laws give now
+          </summary>
+          {s.immortal.laws.map((law) => (
+            <div key={law.join()} className="col" style={{ gap: 2, marginTop: 4 }}>
+              <span className="text-xs">{lawName(law)}</span>
+              <ModifierList modifiers={lawModifiers(law)} />
+            </div>
+          ))}
+        </details>
       )}
       {blocked && mastered.length >= 2 && <span className="muted text-sm">{blocked}</span>}
     </section>

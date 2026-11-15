@@ -7,6 +7,7 @@ import { addStat, type GameContext, type GameState, spendStones } from '../state
 import { itemCount, removeItem } from './inventory';
 import { effectiveLuck } from './luck';
 import { skillLevel } from './skills';
+import { amount } from '../numText';
 
 // Refinement runes on equipment slots. See docs/SPEC.md (M2) §3.
 
@@ -36,7 +37,7 @@ export function canRefine(g: GameContext, slot: EquipSlot): { ok: boolean; reaso
   if (level >= MAX_REFINEMENT) return { ok: false, reason: 'Fully refined' };
   const cost = daoRefineCost(s, level);
   if (itemCount(s, REFINING_STONE) < cost.refiningStones) return { ok: false, reason: `Needs ${cost.refiningStones} Refining Stones` };
-  if (s.spiritStones < cost.stones) return { ok: false, reason: `Needs ${cost.stones} spirit stones` };
+  if (s.spiritStones < cost.stones) return { ok: false, reason: `Needs ${amount(cost.stones)} spirit stones` };
   return { ok: true };
 }
 

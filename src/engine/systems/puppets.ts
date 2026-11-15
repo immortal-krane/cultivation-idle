@@ -7,7 +7,8 @@ import type { Modifier } from '../../data/types';
 import { chance } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
 import { roomLevel } from './abode';
-import { addItem, haveForCost, itemCount, payCost, removeItem } from './inventory';
+import { addItem, consumePill, haveForCost, itemCount, payCost, removeItem } from './inventory';
+import { TREATISE_ITEM } from '../../data/dungeons';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { spiritualSense } from './sense';
 import { canPerform, effectiveInterval, gainSkillXp } from './skills';
@@ -127,8 +128,34 @@ export function puppetModifierSources(state: GameState): { source: string; modif
 /** A puppet's find is announced only when it comes less often than this. */
 const RARE_FIND = 0.05;
 
+/** Whether any profession is being worked right now: by your own hands, or by a working puppet. */
+export function professionWorked(state: GameState): boolean {
+  if (state.action?.type === 'skill') return true;
+  for (let i = 0; i < workerSlotCount(state); i++) {
+    const w = state.puppets.workers[i];
+    if (w?.puppet && w.actionId && SKILL_ACTIONS[w.actionId] && workerActionCheck(state, i, w.actionId).ok) return true;
+  }
+  return false;
+}
+
+/**
+ * Keep a Treatise on the Crafts open (roadmap stage 40, flawzz: "a slot where you can add things
+ * like treatise on the craft to auto use"): when its time has run out, a profession is being worked
+ * and you hold one, the next is read. Never while nothing is worked, so none is wasted on an idle
+ * hour.
+ */
+export function tickTreatise(g: GameContext): void {
+  const s = g.state;
+  if (!s.puppets.readTreatise || itemCount(s, TREATISE_ITEM) <= 0) return;
+  const buffId = ITEMS[TREATISE_ITEM]?.pill?.buff?.id;
+  if (!buffId || s.buffs.some((b) => b.id === buffId && b.remainingSec > 0)) return;
+  if (!professionWorked(s)) return;
+  if (consumePill(g, TREATISE_ITEM, true)) g.log(`📜 You open another ${ITEMS[TREATISE_ITEM].name}: double experience in every profession for half an hour.`, 'info');
+}
+
 export function tickPuppets(g: GameContext, dt: number): void {
   const s = g.state;
+  tickTreatise(g);
   const count = workerSlotCount(s);
   for (let i = 0; i < count; i++) {
     const w = s.puppets.workers[i];

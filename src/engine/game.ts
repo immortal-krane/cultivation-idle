@@ -30,7 +30,7 @@ import { forceAdvance, guideQi, setPace, setRoute, tickCirculation, type GuideRe
 import { tradeWithFriend } from './systems/friendship';
 import { buyFromExchange, digCache } from './systems/caches';
 import { chooseBeat, dismissBeat, rollOrigin, storyForExistingSave, tickStory } from './systems/story';
-import { awakenByWeapon, isPathAwakened, learnAllReachedArts, learnReachedArts, newCombatState, startDungeon, tickCombat } from './systems/combat';
+import { awakenByWeapon, isPathAwakened, learnAllReachedArts, learnReachedArts, newCombatState, pauseDungeon, resumeBlocker, resumeDungeon, startDungeon, stopAfterThisRun, tickCombat } from './systems/combat';
 import { attemptBreakthrough, finishStorm, stormBolt, tickCultivation, type BreakthroughOutcome } from './systems/cultivation';
 import { favourAtOnce } from './systems/favours';
 import { attemptDaoBreakthrough, attemptUniqueBreakthrough, contemplateBlocker, takeUniqueDao, tickContemplation, tickDaos, tickUniqueComprehension, uniqueDaoDef } from './systems/dao';
@@ -182,6 +182,8 @@ import { plantArray, raiseTreasure, type StormStrike, type TribulationReport } f
 import { titleEarned } from '../data/titles';
 import { startDaoTrial } from './systems/daoTrials';
 import type { DaoTrialId } from '../data/daoTrials';
+import { DUNGEON_BY_ID } from '../data/dungeons';
+import { toggleFavourite } from './systems/presets';
 
 export const TICK_SEC = 0.05;
 export const OFFLINE_STEP_SEC = 0.25;
@@ -676,6 +678,9 @@ export class Game implements GameContext {
   }
 
   private stopCombat(): void {
+    // A dungeon run left for anything else keeps its place (roadmap stage 40): no entry is lost.
+    const left = pauseDungeon(this.state);
+    if (left) this.log(`You step out of the ${DUNGEON_BY_ID[left]?.name ?? 'dungeon'}. Your place is kept for when you come back.`, 'info');
     this.state.combat = null;
     this.state.buffs = this.state.buffs.filter((b) => b.kind !== 'technique');
   }
@@ -919,11 +924,56 @@ export class Game implements GameContext {
     this.commit();
   }
 
-  startDungeon(dungeonId: string): void {
+  /** Enter a dungeon, for `runs` runs or (unset) for as long as you can pay. */
+  startDungeon(dungeonId: string, runs?: number): void {
     if (this.inSecretRealm()) return;
     const previous = { action: this.state.action, combat: this.state.combat };
+    const left = pauseDungeon(this.state);
     this.stopCombat();
-    if (!startDungeon(this, dungeonId)) Object.assign(this.state, previous);
+    if (!startDungeon(this, dungeonId, runs)) {
+      Object.assign(this.state, previous);
+      // Still in the run it was going to leave: no place to keep.
+      if (left && this.state.dungeonRecords[left]) this.state.dungeonRecords[left].paused = null;
+    }
+    this.commit();
+  }
+
+  /** Take up a dungeon run where you left it. */
+  resumeDungeon(dungeonId: string): void {
+    if (this.sealedIn() || this.inSecretRealm()) return;
+    const blocked = resumeBlocker(this.state, dungeonId);
+    if (blocked) {
+      this.log(blocked, 'warning');
+      this.emit();
+      return;
+    }
+    this.stopCombat();
+    resumeDungeon(this, dungeonId);
+    this.commit();
+  }
+
+  /** Let go of a dungeon run left part-way: its entry is gone. */
+  forgetDungeonRun(dungeonId: string): void {
+    const rec = this.state.dungeonRecords[dungeonId];
+    if (rec) rec.paused = null;
+    this.commit();
+  }
+
+  /** Finish the dungeon run under way and enter no more. */
+  stopAfterThisRun(): void {
+    stopAfterThisRun(this.state);
+    this.commit();
+  }
+
+  /** Mark or unmark a favourite (systems/presets.ts). */
+  toggleFavourite(key: string): void {
+    toggleFavourite(this.state, key);
+    this.commit();
+  }
+
+  /** Keep a Treatise on the Crafts open by itself while a profession is worked. */
+  setReadTreatise(on: boolean): void {
+    this.state.puppets.readTreatise = on;
     this.commit();
   }
 

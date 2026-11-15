@@ -23,7 +23,7 @@ function save(): string {
 async function sections(page: Page): Promise<string[]> {
   const menu = page.getByRole('button', { name: 'Open menu' });
   if ((await page.locator('.app.nav-open').count()) === 0 && (await menu.isVisible())) await menu.click();
-  const labels = await page.getByRole('navigation', { name: 'Sections' }).getByRole('button').allInnerTexts();
+  const labels = await page.getByRole('navigation', { name: 'Sections' }).locator('.nav-item').allInnerTexts();
   return labels.map((t) => t.split(/\r?\n/)[0].trim()).filter(Boolean);
 }
 

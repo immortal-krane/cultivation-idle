@@ -51,6 +51,8 @@ import { REGION_MAP_BY_ID } from '../../data/map';
 import { OUTING_DAYS } from '../../data/companionAsks';
 import { askBlocker, outingBlocker } from '../../engine/systems/companionAsks';
 import { regionName } from '../../engine/systems/place';
+import { FavStar } from '../FavStar';
+import { favouritesFirst } from '../../engine/systems/presets';
 
 const TASTE_ICON = { loved: '❤️', liked: '👍', neutral: '·', disliked: '👎' } as const;
 const category = (c: string) => c.charAt(0).toUpperCase() + c.slice(1) + 's';
@@ -102,7 +104,7 @@ export function CompanionsPage() {
       </div>
       {known.length > 0 && (
         <section aria-label="Kindred spirits" className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))' }}>
-          {known.map((c) => (
+          {favouritesFirst(s, known, (c) => `companion:${c.id}`).map((c) => (
             <CandidateCard key={c.id} def={c} />
           ))}
         </section>
@@ -121,7 +123,7 @@ export function CompanionsPage() {
             Everyone else you know. Gifts and time together work the same way, and a friend is worth having.
           </div>
           <section aria-label="Friends" className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))' }}>
-            {friends.map((c) => (
+            {favouritesFirst(s, friends, (c) => `companion:${c.id}`).map((c) => (
               <CandidateCard key={c.id} def={c} courtable={false} />
             ))}
           </section>
@@ -348,7 +350,7 @@ export function CandidateCard({ def, courtable = true }: { def: CompanionDef; co
         <div className="col" style={{ gap: 2, flex: 1 }}>
           <div className="spread wrap">
             <strong>
-              {def.name} <span className="faint">{GENDER_INFO[def.gender].icon}</span>
+              {def.name} <span className="faint">{GENDER_INFO[def.gender].icon}</span> <FavStar fav={`companion:${def.id}`} name={def.name} />
             </strong>
             <span className="tag" style={{ color: align.color, borderColor: align.color }}>
               {align.name}

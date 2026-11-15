@@ -3,7 +3,7 @@ import type { BonusLayer, ModifierKey } from '../../data/types';
 import { LAYER_NAMES, LAYERED } from '../modifiers';
 import type { GameState } from '../state';
 import { REALMS, realmStageName } from '../../data/realms';
-import { legacyModifierSources, lifeImprints, perkRank } from './legacy';
+import { legacyModifierSources, lifeImprints, perkRank, type LegacyKind } from './legacy';
 
 // Planning a legacy (roadmap stage 39; review topics 25 and 27): what the legacy's bonuses really
 // come to, and the way to a node on the Imprint Tree with its real cost.
@@ -21,9 +21,10 @@ export interface LegacyTotal {
  * adds within itself and the layers multiply. The Imprint Tree's soul summed them, so +50% from past
  * lives and +4% from the wheel read +54% where the game gives ×1.50 × 1.04, +56% (review F30).
  */
-export function legacyTotals(state: GameState): LegacyTotal[] {
+export function legacyTotals(state: GameState, only?: (kind: LegacyKind) => boolean): LegacyTotal[] {
   const byKey = new Map<ModifierKey, Map<BonusLayer, number>>();
   for (const src of legacyModifierSources(state)) {
+    if (only && !only(src.kind)) continue;
     for (const m of src.modifiers) {
       const layers = byKey.get(m.key) ?? new Map<BonusLayer, number>();
       layers.set(src.layer, (layers.get(src.layer) ?? 0) + m.value);

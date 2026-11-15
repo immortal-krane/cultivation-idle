@@ -25,6 +25,8 @@ import { itemSources, itemUses } from '../../engine/systems/codex';
 import { GOALS_MAX } from '../../engine/systems/presets';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { useGo } from '../go';
+import { FavStar } from '../FavStar';
+import { favouritesFirst, isFavourite } from '../../engine/systems/presets';
 
 const FILTERS: { id: 'all' | ItemCategory | 'equipment'; label: string }[] = [
   { id: 'all', label: 'All' },
@@ -156,7 +158,7 @@ function RefineControl({ slot }: { slot: EquipSlot }) {
   return (
     <div className="col" style={{ gap: 4, borderTop: '1px solid var(--border)', paddingTop: 6 }}>
       <span className="faint text-xs">
-        Runes +{level} → +{level + 1}: {pct(refineChance(game, slot))} · {cost.refiningStones} Refining Stones · 💠 {cost.stones}
+        Runes +{level} → +{level + 1}: {pct(refineChance(game, slot))} · {fmt(cost.refiningStones)} Refining Stones · 💠 <Num n={cost.stones} />
         {level >= REFINE_DROP_FROM && <span className="danger-text"> · failure drops a level</span>}
       </span>
       <button className="small" disabled={!check.ok} onClick={() => game.refine(slot)} title={check.reason}>
@@ -198,7 +200,7 @@ export function BankPage() {
     ...itemOrder,
     count: (a, b) => groupCount(b) - groupCount(a) || itemOrder.name(a, b),
   };
-  const ids = [...groups.keys()]
+  const sortedIds = [...groups.keys()]
     .filter((id) => {
       const cat = ITEMS[id].category;
       if (filter === 'all') return true;
@@ -207,6 +209,8 @@ export function BankPage() {
     })
     .filter((id) => ITEMS[id].name.toLowerCase().includes(search.toLowerCase()))
     .sort(order[sort]);
+  // Favourites first, in the order chosen (roadmap stage 40, Haru).
+  const ids = favouritesFirst(s, sortedIds, (id) => `item:${id}`);
 
   // New here (the roadmap's new items marked): a kind you have not looked at in the ring before is
   // marked until you select it or leave the page. Remembered per save on this device; a ring opened
@@ -321,7 +325,7 @@ export function BankPage() {
             const locked = isLocked(s, id);
             const junk = !known && !locked && grades.every((g) => s.junk.includes(g));
             const several = grades.length > 1 ? `, in ${grades.length} grades` : '';
-            const label = `${ITEMS[id].name}${known ? ', already comprehended' : ''}${locked ? ', locked' : ''}${junk ? ', marked as junk' : ''}${several}`;
+            const label = `${ITEMS[id].name}${isFavourite(s, `item:${id}`) ? ', a favourite' : ''}${known ? ', already comprehended' : ''}${locked ? ', locked' : ''}${junk ? ', marked as junk' : ''}${several}`;
             return (
               <button
                 key={id}
@@ -337,6 +341,7 @@ export function BankPage() {
                 aria-label={`${label}${seen.has(id) ? '' : ', new'}`}
               >
                 {!seen.has(id) && <span className="bank-new" aria-hidden="true">New</span>}
+                {isFavourite(s, `item:${id}`) && <span className="bank-fav" aria-hidden="true">★</span>}
                 <span className="bank-icon">{ITEMS[id].icon}</span>
                 {known && <span className="bank-known" aria-hidden="true">✓</span>}
                 {junk && <span className="bank-known" aria-hidden="true">🗑</span>}
@@ -359,7 +364,9 @@ export function BankPage() {
               <div className="row">
                 <span className="text-2xl">{sel.icon}</span>
                 <div>
-                  <h3>{sel.name}</h3>
+                  <h3>
+                    {sel.name} <FavStar fav={`item:${sel.baseId ?? sel.id}`} name={sel.name} />
+                  </h3>
                   <span className="tag">{sel.category}</span>
                 </div>
               </div>
@@ -405,7 +412,7 @@ export function BankPage() {
                 <span>Owned</span>
                 <span>{Math.floor(s.bank[sel.id]).toLocaleString()}</span>
                 <span>Sell price</span>
-                <span className="gold">💠 {sel.sellPrice}</span>
+                <span className="gold">💠 <Num n={sel.sellPrice} /></span>
               </div>
               <div className="row wrap">
                 {sel.equip && (

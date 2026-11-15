@@ -38,7 +38,7 @@ import type { TreasureInstance } from '../../engine/state';
 import { PageGlyph } from '../art/Art';
 import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { useGame } from '../useGame';
-import { fmt } from '../format';
+import { describeModifier, fmt, modifierLabel } from '../format';
 import { REGIONS } from '../../data/combat';
 import { realmTitle } from '../../data/realms';
 import { leadBlocker, leadCandidates, leadPrice, lookingFor, MAX_LEADS } from '../../engine/systems/treasureLeads';
@@ -157,6 +157,7 @@ function Vault({ onMessage }: { onMessage: (m: string | null) => void }) {
   const game = useGame();
   const s = game.state;
   const [devourFor, setDevourFor] = useState<number | null>(null);
+  const [find, setFind] = useState<TreasureQuery>({ text: '', stat: '' });
   // New here (☯ Fĕ̈r ☯), as the ring marks its new items: a treasure not yet seen on this page is
   // marked until you leave it. Remembered per save on this device; the first visit marks nothing.
   const seenKey = `ascendant-dao:seen-treasures:${game.storageKey}`;
@@ -234,8 +235,10 @@ function Vault({ onMessage }: { onMessage: (m: string | null) => void }) {
             </section>
           </>
         )}
-        {rest.length > 0 && <div className="section-title">In the vault</div>}
-        {groups
+        {/* Find a treasure by what it gives (roadmap stage 40, Haru: "search treasure by stats"). */}
+        {attunedList.length + rest.length > 3 && <TreasureFinder list={[...attunedList, ...rest]} attuned={attunedUids} card={card} query={find} onQuery={setFind} />}
+        {!find.stat && !find.text.trim() && rest.length > 0 && <div className="section-title">In the vault</div>}
+        {!find.stat && !find.text.trim() && groups
           .filter(([, list]) => list.length > 0)
           .map(([name, list]) => (
             <details key={name} className="section-fold">
@@ -271,6 +274,66 @@ function Vault({ onMessage }: { onMessage: (m: string | null) => void }) {
         </section>
       </div>
     </div>
+  );
+}
+
+interface TreasureQuery {
+  text: string;
+  stat: string;
+}
+
+/**
+ * Find treasures by name or by a bonus they give, strongest first in that bonus (roadmap stage 40,
+ * Haru). The bonus list holds only what your treasures give; the values are as they are now, after
+ * devouring and your realm.
+ */
+function TreasureFinder({ list, attuned, card, query, onQuery }: { list: TreasureInstance[]; attuned: Set<number>; card: (t: TreasureInstance) => ReactNode; query: TreasureQuery; onQuery: (q: TreasureQuery) => void }) {
+  const s = useGame().state;
+  const valueOf = (t: TreasureInstance, key: string) => treasureModifiers(t, s).find((m) => m.key === key)?.value ?? 0;
+  const keys = [...new Set(list.flatMap((t) => treasureModifiers(t, s).map((m) => m.key)))].sort((a, b) => modifierLabel(a).localeCompare(modifierLabel(b)));
+  const text = query.text.trim().toLowerCase();
+  const searching = !!text || !!query.stat;
+  const found = list
+    .filter((t) => !text || treasureDef(t).name.toLowerCase().includes(text))
+    .filter((t) => !query.stat || valueOf(t, query.stat) !== 0)
+    .sort((a, b) => (query.stat ? valueOf(b, query.stat) - valueOf(a, query.stat) : 0));
+  return (
+    <section className="panel col stack-2" aria-label="Find a treasure">
+      <div className="row wrap" style={{ gap: 6 }}>
+        <input type="search" placeholder="Find a treasure by name…" aria-label="Find a treasure by name" value={query.text} onChange={(e) => onQuery({ ...query, text: e.target.value })} style={{ flex: '1 1 180px' }} />
+        <select aria-label="Find treasures by a bonus they give" value={query.stat} onChange={(e) => onQuery({ ...query, stat: e.target.value })}>
+          <option value="">Any bonus</option>
+          {keys.map((k) => (
+            <option key={k} value={k}>
+              {modifierLabel(k)}
+            </option>
+          ))}
+        </select>
+        {searching && (
+          <button type="button" className="small" onClick={() => onQuery({ text: '', stat: '' })}>
+            Clear
+          </button>
+        )}
+      </div>
+      {searching && (
+        <>
+          <span className="faint text-xs">
+            {found.length === 0 ? 'None of your treasures match.' : `${found.length} found${query.stat ? `, most ${modifierLabel(query.stat)} first` : ''}`}
+          </span>
+          {found.map((t) => (
+            <div key={t.uid} className="col" style={{ gap: 2 }}>
+              {query.stat && (
+                <span className="jade text-xs">
+                  {describeModifier(query.stat, valueOf(t, query.stat))}
+                  {attuned.has(t.uid) ? ' · attuned' : ''}
+                </span>
+              )}
+              <VaultRow inst={t} card={card(t)} attuned={attuned.has(t.uid)} />
+            </div>
+          ))}
+        </>
+      )}
+    </section>
   );
 }
 

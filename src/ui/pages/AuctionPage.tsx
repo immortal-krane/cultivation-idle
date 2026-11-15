@@ -22,8 +22,9 @@ import {
 } from '../../engine/systems/auction';
 import type { AuctionLotState } from '../../engine/state';
 import { AmountSlider, ModifierList } from '../components';
-import { ITEM_GROUPS } from '../itemGroups';
-import { purseText } from '../format';
+import { itemGroup } from '../itemGroups';
+import { Shelves, type Order } from './SettlementPanel';
+import { fmt, purseText } from '../format';
 import { useGame } from '../useGame';
 
 export function AuctionHall() {
@@ -205,9 +206,6 @@ function Lot({ lot, onMessage }: { lot: AuctionLotState; onMessage: (m: string) 
   );
 }
 
-/** The kinds of thing you might consign, in the order a seller looks for them. */
-const CONSIGN_GROUPS = ITEM_GROUPS;
-
 function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
   const game = useGame();
   const s = game.state;
@@ -216,6 +214,21 @@ function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
     .sort((a, b) => (ITEMS[b].sellPrice ?? 0) - (ITEMS[a].sellPrice ?? 0));
   const [itemId, setItemId] = useState('');
   const [qty, setQty] = useState(1);
+  const [find, setFind] = useState('');
+  const [kind, setKind] = useState('All');
+  const [order, setOrder] = useState<Order>('stack');
+  const needle = find.trim().toLowerCase();
+  const shown = sellable
+    .filter((id) => !needle || ITEMS[id].name.toLowerCase().includes(needle))
+    .filter((id) => kind === 'All' || itemGroup(id) === kind)
+    .sort((a, b) => {
+      const pa = ITEMS[a].sellPrice;
+      const pb = ITEMS[b].sellPrice;
+      if (order === 'name') return ITEMS[a].name.localeCompare(ITEMS[b].name);
+      if (order === 'cheap') return pa - pb;
+      if (order === 'dear') return pb - pa;
+      return pb * (s.bank[b] ?? 0) - pa * (s.bank[a] ?? 0);
+    });
   const blocked = itemId ? consignBlocker(s, itemId, qty) : 'Choose something first.';
 
   return (
@@ -226,34 +239,32 @@ function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
           The auctioneer sells it at the next auction and keeps {CONSIGNMENT_FEE_PCT}%. Even after the
           cut it beats a shop, but you wait for your stones.
         </p>
-        <label className="col stack-1">
-          <span className="muted text-sm">Item</span>
-          <select
-            value={itemId}
-            onChange={(e) => {
-              setItemId(e.target.value);
-              setQty(1);
-            }}
-          >
-            <option value="">Choose…</option>
-            {/* Grouped by kind, gear first, the most valuable first within each (a player asked). */}
-            {CONSIGN_GROUPS.map(([label, kinds]) => {
-              const here = sellable.filter((id) => kinds.includes(ITEMS[id].category));
-              return here.length ? (
-                <optgroup key={label} label={label}>
-                  {/* Nothing in an option that changes while you play: how many you hold ticked up
-                      every second as you gathered, and a phone rebuilt its open list each time, so it
-                      jumped under your thumb (Aprix, Android). The slider below says how many. */}
-                  {here.map((id) => (
-                    <option key={id} value={id}>
-                      {ITEMS[id].name} ({ITEMS[id].sellPrice} each)
-                    </option>
-                  ))}
-                </optgroup>
-              ) : null;
-            })}
-          </select>
-        </label>
+        {/* Found as the market's Sell side finds things (roadmap stage 40, Haru: "the auction house
+            consignment should be like the market where I can easily find the thing I want"): a name,
+            the kinds as tabs, an order, and a list to pick from. It was one long drop-down. */}
+        <input type="search" placeholder="Name of a thing" aria-label="Find something to consign" value={find} onChange={(e) => setFind(e.target.value)} />
+        <Shelves ids={sellable} kind={kind} setKind={setKind} order={order} setOrder={setOrder} sell />
+        <div className="col consign-list" role="listbox" aria-label="Things you can consign">
+          {shown.length === 0 && <span className="faint text-sm">Nothing you carry matches.</span>}
+          {shown.map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="option"
+              aria-selected={itemId === id}
+              className={`spread consign-row ${itemId === id ? 'active' : ''}`}
+              onClick={() => {
+                setItemId(id);
+                setQty(1);
+              }}
+            >
+              <span>
+                {ITEMS[id].icon} {ITEMS[id].name} <span className="faint text-xs">· you hold {fmt(s.bank[id] ?? 0)}</span>
+              </span>
+              <span className="gold text-xs">💠 {fmt(ITEMS[id].sellPrice)} each</span>
+            </button>
+          ))}
+        </div>
         {/* How many, on the same slider as the market's Sell side: one to everything held. */}
         {itemId && (
           <div className="col stack-1">
@@ -264,9 +275,9 @@ function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
         {itemId && (
           <div className="kv">
             <span>You receive</span>
-            <span className="gold">{consignmentValue(ITEMS[itemId].sellPrice, qty).toLocaleString()}</span>
+            <span className="gold">💠 {fmt(consignmentValue(ITEMS[itemId].sellPrice, qty))}</span>
             <span>A shop would pay</span>
-            <span className="muted">{(ITEMS[itemId].sellPrice * qty).toLocaleString()}</span>
+            <span className="muted">💠 {fmt(ITEMS[itemId].sellPrice * qty)}</span>
           </div>
         )}
         {blocked ? (

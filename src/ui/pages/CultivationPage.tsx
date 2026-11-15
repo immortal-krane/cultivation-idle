@@ -57,6 +57,8 @@ import { BeyondHeaven } from '../BeyondHeaven';
 import { ImmortalPowers } from '../ImmortalPowers';
 import { pillEffects } from '../pillEffects';
 import './cultivation.css';
+import { FavStar } from '../FavStar';
+import { favouritesFirst } from '../../engine/systems/presets';
 
 const PHASE_INFO = {
   settle: { name: 'Settling', text: 'Your new realm is unsettled. Circulate qi to settle it before cultivation can continue.' },
@@ -262,52 +264,45 @@ function CirculationPanel() {
               below the route, pace and lap figures, while the button above it was greyed out. */}
           {!meditating && <div className="warning-text text-sm">Qi only circulates while meditating.</div>}
 
-          {/* Set once and changed rarely, so folded behind a line that names what is set (a design
-              review, 2026-11-13: on a phone they filled the first screen under the figure). When
-              turbulence asks you to slow down, its warning carries a button that does it. */}
-          <details className="circulation-settings">
-            <summary className="text-sm">
-              <span className="muted">Route and pace:</span> {route.name} ×{route.yield} · {PACES[c.pace].name}
-            </summary>
-            <div className="col stack-2 mt-2">
-              <label className="col stack-1">
-                <span className="muted text-xs">Route</span>
-                <select aria-label="Circulation route" value={c.route} onChange={(e) => game.setRoute(e.target.value)}>
-                  {availableRoutes(s).map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.name} (×{r.yield} qi)
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <div className="faint text-xs detail-2">{route.description}</div>
-
-              <span className="muted text-xs">Pace</span>
+          {/* Route and pace in view, no click to reach them (roadmap stage 40, Fish: "not a huge fan
+              of having to click to view the cultivation options"). They were folded after a design
+              review found them filling a phone's first screen, so they sit in one compact row, and
+              only the explanations and lap figures stay folded. */}
+          <div className="col stack-1 circulation-settings">
+            <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
+              <select aria-label="Circulation route" value={c.route} onChange={(e) => game.setRoute(e.target.value)} style={{ flex: '1 1 160px', minWidth: 0 }}>
+                {availableRoutes(s).map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name} (×{r.yield} qi)
+                  </option>
+                ))}
+              </select>
               <div className="segmented" role="group" aria-label="Pace">
                 {(Object.keys(PACES) as PaceId[]).map((id) => (
-                  <button
-                    key={id}
-                    className={c.pace === id ? 'active' : ''}
-                    aria-pressed={c.pace === id}
-                    onClick={() => game.setPace(id)}
-                    title={PACES[id].description}
-                  >
+                  <button key={id} className={c.pace === id ? 'active' : ''} aria-pressed={c.pace === id} onClick={() => game.setPace(id)} title={PACES[id].description}>
                     {PACES[id].name}
                   </button>
                 ))}
               </div>
-              <div className="faint text-xs detail-2">{PACES[c.pace].description}</div>
-
-              <div className="kv detail-2">
-                <span>Lap time</span>
-                <span>{lapSeconds(s).toFixed(1)}s</span>
-                <span>Qi per lap</span>
-                <span>{fmt(qiPerLap(game), 1)}</span>
-                <span>Stability per lap</span>
-                <span>{stabilityPerLap(game).toFixed(1)}</span>
-              </div>
             </div>
-          </details>
+            <details className="detail-2">
+              <summary className="faint text-xs" style={{ cursor: 'pointer' }}>
+                What the route and pace do
+              </summary>
+              <div className="col stack-1 mt-2">
+                <div className="faint text-xs">{route.description}</div>
+                <div className="faint text-xs">{PACES[c.pace].description}</div>
+                <div className="kv">
+                  <span>Lap time</span>
+                  <span>{lapSeconds(s).toFixed(1)}s</span>
+                  <span>Qi per lap</span>
+                  <span>{fmt(qiPerLap(game), 1)}</span>
+                  <span>Stability per lap</span>
+                  <span>{stabilityPerLap(game).toFixed(1)}</span>
+                </div>
+              </div>
+            </details>
+          </div>
 
           {/* Where a share of the qi is going right now: a state, not a setting, so it stays out of the fold. */}
           <div className="kv detail-2">
@@ -938,10 +933,16 @@ function EffectsPanel() {
 function PillsPanel() {
   const game = useGame();
   const s = game.state;
-  const pills = Object.keys(s.bank).filter((id) => {
-    const pill = ITEMS[id]?.pill;
-    return pill && isCultivationPill(pill);
-  });
+  // Favourite pills first (roadmap stage 40, Haru).
+  const key = (id: string) => `item:${ITEMS[id]?.baseId ?? id}`;
+  const pills = favouritesFirst(
+    s,
+    Object.keys(s.bank).filter((id) => {
+      const pill = ITEMS[id]?.pill;
+      return pill && isCultivationPill(pill);
+    }),
+    key,
+  );
   // A fold, closed by default like every other in the game, with the count in its summary so a
   // shut panel still says whether there is anything inside it.
   return (
@@ -958,6 +959,7 @@ function PillsPanel() {
           <div key={id} className="spread wrap item-row" style={{ alignItems: 'flex-start' }}>
             <span className="col" style={{ gap: 2, flex: '1 1 220px' }}>
               <span>
+                <FavStar fav={key(id)} name={ITEMS[id].name} />
                 {ITEMS[id].icon} {ITEMS[id].name} <span className="faint">×{s.bank[id]}</span>
               </span>
               <span className="muted text-xs">{fx.lines.join(' · ')}</span>

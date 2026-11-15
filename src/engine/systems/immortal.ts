@@ -686,6 +686,16 @@ export function writeArt(ctx: GameContext, name: string, daos: DaoId[], now: num
 
 // ── What they give ───────────────────────────────────────
 
+/**
+ * What a Law of these two Daos gives, the same bonus from both added together (roadmap stage 40,
+ * Aaru: see what fusing two Daos grants before fusing them). Read by the Law itself and its preview.
+ */
+export function lawModifiers(pair: [DaoId, DaoId]): Modifier[] {
+  const sum = new Map<Modifier['key'], number>();
+  for (const id of pair) for (const m of DAOS[id]?.perLevel ?? []) sum.set(m.key, (sum.get(m.key) ?? 0) + m.value * LAW_LEVELS);
+  return [...sum].map(([key, value]) => ({ key, value: Math.round(value * 100) / 100 }));
+}
+
 /** Your Laws, as bonus sources: both Daos' gifts again, as if each had LAW_LEVELS more levels. */
 export function immortalSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
   if (state.player.realm < LAW_REALM) return [];
@@ -693,7 +703,7 @@ export function immortalSources(state: GameState): { source: string; modifiers: 
     .filter(([a, b]) => DAOS[a] && DAOS[b])
     .map((pair) => ({
       source: lawName(pair),
-      modifiers: pair.flatMap((id) => DAOS[id].perLevel.map((m) => ({ key: m.key, value: Math.round(m.value * LAW_LEVELS * 100) / 100 }))),
+      modifiers: lawModifiers(pair),
     }));
   const art = state.immortal.art;
   if (art && state.player.realm >= ART_REALM) {

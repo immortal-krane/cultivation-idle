@@ -45,6 +45,7 @@ import { ELDER_BY_ID, eldersOf, type ElderDef } from '../../data/sectElders';
 import { weekIndex } from '../../data/sectWar';
 import { canPerform, skillLevel } from './skills';
 import { localDateKey } from './time';
+import { amount } from '../numText';
 
 // Sects. See docs/SPEC.md (M4) §2.
 
@@ -411,7 +412,7 @@ export function claimMission(g: GameContext, uid: number): boolean {
   addKarma(g, sect.missionKarma);
   addStat(s, 'sectMissions');
   s.sect.missions = s.sect.missions.map((x) => (x.uid === uid ? generateMission(g) : x));
-  g.log(`Mission complete: +${m.contribution} contribution, +${m.stones.toLocaleString()} spirit stones.`, 'success');
+  g.log(`Mission complete: +${amount(m.contribution)} contribution, +${m.stones.toLocaleString()} spirit stones.`, 'success');
   return true;
 }
 
@@ -457,7 +458,7 @@ export function buySectItem(g: GameContext, shop: 'treasury' | 'library', itemId
   if (!entry || s.sect.rank < entry.rank || s.sect.contribution < entry.cost * n) return false;
   s.sect.contribution -= entry.cost * n;
   addItem(s, itemId, (entry.qty ?? 1) * n);
-  g.log(`You exchange ${entry.cost * n} contribution for ${(entry.qty ?? 1) * n}× ${ITEMS[itemId].name}.`, 'info');
+  g.log(`You exchange ${amount(entry.cost * n)} contribution for ${(entry.qty ?? 1) * n}× ${ITEMS[itemId].name}.`, 'info');
   return true;
 }
 

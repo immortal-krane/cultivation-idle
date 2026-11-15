@@ -22,7 +22,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 110;
+export const SAVE_VERSION = 111;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -228,6 +228,11 @@ export interface WorkerPuppetState {
 export interface PuppetsState {
   workers: WorkerPuppetState[];
   combat: string | null;
+  /**
+   * Keep a Treatise on the Crafts open (roadmap stage 40, flawzz): when its time runs out and a
+   * profession is being worked, the next one is read by itself.
+   */
+  readTreatise: boolean;
 }
 
 export interface DivinationState {
@@ -402,6 +407,11 @@ export interface DungeonRecord {
   clears: number;
   fastestSec: number | null;
   firstClearClaimed: boolean;
+  /**
+   * A run left part-way (roadmap stage 40, Haru): the floor it stopped on, the vitality you left
+   * with and the time it had taken. Resumed without paying the entry again; null when none waits.
+   */
+  paused?: { index: number; hp: number; elapsed: number } | null;
 }
 
 export interface CraftingState {
@@ -560,7 +570,13 @@ export type ActionState =
   | { type: 'temper'; progressSec: number; resting?: boolean; queued?: boolean }
   | { type: 'skill'; actionId: string; progressSec: number; queued?: boolean }
   | { type: 'combat'; regionId: string; monsterId: string; queued?: boolean }
-  | { type: 'dungeon'; dungeonId: string; index: number }
+  | {
+      type: 'dungeon';
+      dungeonId: string;
+      index: number;
+      /** Runs still to go after this one (roadmap stage 40); unset repeats while you can pay. */
+      runs?: number;
+    }
   | { type: 'invasion'; index: number };
 
 /** What a fight against one foe has been like so far, for the report if it is lost (systems/combat.ts). */
@@ -1483,6 +1499,12 @@ export interface GameState {
   gearSets: GearSet[];
   /** Things you are working toward, shown in the sidebar (systems/presets.ts). */
   goals: Goal[];
+  /**
+   * Things marked as favourites, so they stay at the top of their lists (roadmap stage 40, Haru):
+   * `item:<id>` (the ring, the market, the restaurant, pills), `recipe:<action>`, `beast:<uid>`,
+   * `companion:<id>`.
+   */
+  favourites: string[];
   /** The unique Dao chosen this life, fused from two Daos at level 9 (data/daos.ts). */
   uniqueDao: { id: string | null; level: number; percent: number; epiphany: boolean; confusionSec: number };
   opportunities: OpportunityState;
@@ -1827,6 +1849,7 @@ export function createInitialState(seed: number, now: number): GameState {
     activityQueue: [],
     gearSets: [],
     goals: [],
+    favourites: [],
     opportunities: { inbox: [], nextUid: 1, record: {}, pending: [] },
     sect: { id: null, rank: 0, contribution: 0, totalContribution: 0, left: [], missions: [], nextMissionUid: 1, nextPostAt: 0, stipendMonth: 0, tournamentDate: '', innerWeek: -1, elderMonth: -1, pavilionFloor: 1, trialDay: -1 },
     rivals: Object.fromEntries(RIVALS.map((r) => [r.id, { relation: 0, wins: 0, losses: 0, setback: 0, lastDuelDay: -1, purse: -1, purseDay: 0, brokenUntilDay: -1, chase: 0, chaseAt: -1, surgeUntilDay: -1, grudge: 0 }])),
@@ -1858,7 +1881,7 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     abode: { location: 'hollow', rooms: {}, expansions: 0, guard: null, raid: null, nextRaidAt: -1, raidsRepelled: 0, raidsLost: 0, lastRaid: null, placed: {}, layouts: {} },
     beasts: { owned: [], nextUid: 1, incubators: Array.from({ length: MAX_INCUBATORS }, () => null), companions: Array.from({ length: MAX_COMPANIONS }, () => null) },
-    puppets: { workers: Array.from({ length: WORKER_ROOM }, () => ({ puppet: null, actionId: null, progressSec: 0 })), combat: null },
+    puppets: { workers: Array.from({ length: WORKER_ROOM }, () => ({ puppet: null, actionId: null, progressSec: 0 })), combat: null, readTreatise: false },
     divination: { mansions: {}, rerollDate: '', readings: {} },
     supreme: { owned: {}, belted: null, trials: {} },
     treasures: {

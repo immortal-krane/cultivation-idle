@@ -809,7 +809,7 @@ function TournamentModal() {
       {/* What the fight paid. A report whose reward is hidden is not a report. */}
       <div className="kv">
         <span><Term k="contribution" /></span>
-        <span className="gold">+{r.contribution}</span>
+        <span className="gold">+{fmt(r.contribution)}</span>
         <span>Spirit stones</span>
         <span className="gold">+{fmt(r.stones)}</span>
       </div>

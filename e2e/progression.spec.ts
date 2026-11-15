@@ -195,7 +195,7 @@ test.describe('the game opens as you do', () => {
     await pastTheOpening(page);
     await clearCards(page);
 
-    const items = await (await sections(page)).getByRole('button').count();
+    const items = await (await sections(page)).locator('.nav-item').count();
     expect(items, `the opening sidebar has ${items} entries`).toBeLessThan(8);
     expect(items, 'the sidebar is empty, which is not paced, it is broken').toBeGreaterThan(2);
   });
@@ -232,7 +232,7 @@ test.describe('the game opens as you do', () => {
       await away.getByRole('button', { name: 'Close' }).click();
     }
 
-    const items = await (await sections(page)).getByRole('button').count();
+    const items = await (await sections(page)).locator('.nav-item').count();
     expect(items, `an established cultivator sees only ${items} sections`).toBeGreaterThan(25);
 
     // Nor is anything explained to somebody who worked it out for themselves.

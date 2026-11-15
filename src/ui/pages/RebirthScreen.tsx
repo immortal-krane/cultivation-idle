@@ -63,7 +63,7 @@ export function RebirthScreen() {
           </div>
           <div className="spread wrap">
             <strong className="gold text-xl">
-              +{life.imprints} Dao Imprints
+              +{fmt(life.imprints)} Dao Imprints
             </strong>
             <span className="muted">You have {fmt(s.legacy.imprints)} to spend.</span>
           </div>

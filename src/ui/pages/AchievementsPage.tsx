@@ -56,7 +56,7 @@ export function AchievementsPage() {
                       <strong className={at ? '' : 'muted'}>
                         {a.icon} {a.name}
                       </strong>
-                      <span className="tag gold">+{a.imprints}</span>
+                      <span className="tag gold">+{fmt(a.imprints)}</span>
                     </div>
                     <span className="faint text-sm">{a.description}</span>
                     {a.title && <span className={at ? 'gold text-xs' : 'muted text-xs'}>Title: the {titleName(a.id, s.player.gender)}</span>}

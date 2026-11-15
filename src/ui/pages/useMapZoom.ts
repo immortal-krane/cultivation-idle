@@ -119,6 +119,23 @@ export function useMapZoom(limits: { min: number; max: number } = { min: 1, max:
     }
   };
 
+  // A press let go outside the board never reaches it, and the board went on thinking the pointer
+  // was down (the 2026-11-14 tree review). Any release, anywhere, ends it.
+  useEffect(() => {
+    const release = (e: PointerEvent) => {
+      if (!pointers.current.has(e.pointerId)) return;
+      pointers.current.delete(e.pointerId);
+      if (pointers.current.size < 2) gesture.current.dist = 0;
+      if (pointers.current.size === 0) gesture.current = { dist: 0, moved: false, last: null };
+    };
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    return () => {
+      window.removeEventListener('pointerup', release);
+      window.removeEventListener('pointercancel', release);
+    };
+  }, []);
+
   /** A press that ended a drag or a pinch is not a press on whatever lies under it. */
   const onClickCapture = (e: ReactMouseEvent) => {
     if (performance.now() < swallowUntil.current) {

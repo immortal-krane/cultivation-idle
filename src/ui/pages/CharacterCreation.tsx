@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { fmt } from '../format';
 import { MANUALS, STARTER_MANUALS } from '../../data/manuals';
 import { PATHS } from '../../data/combat';
 import { MARTIAL_PATHS, type MartialPathId } from '../../data/types';
@@ -242,7 +243,7 @@ function GiftStep({ fate, rerolls, reborn, onTestAgain }: { fate: Fate; rerolls:
       {reborn && (
         <details className="panel col">
           <summary style={{ cursor: 'pointer' }}>
-            <strong>♾️ Engrave perks with Dao Imprints</strong> <span className="gold">({s.legacy.imprints} unspent)</span>
+            <strong>♾️ Engrave perks with Dao Imprints</strong> <span className="gold">({fmt(s.legacy.imprints)} unspent)</span>
           </summary>
           <PerkShop />
         </details>

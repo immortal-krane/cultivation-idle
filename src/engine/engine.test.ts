@@ -750,6 +750,47 @@ describe('combat expansion', () => {
     expect(game.state.bank.koi_scale_amulet ?? 0).toBe(1);
   });
 
+  it('a dungeon entered for a set number of runs stops after them, and pays no more entries (roadmap stage 40)', () => {
+    const game = fighter('jian', [], 2);
+    game.state.player.hp = 1e9;
+    game.state.spiritStones = 100_000;
+    game.startDungeon('wolfDen', 2);
+    game.simulate(1800, 0.1);
+    expect(game.state.dungeonRecords.wolfDen?.clears).toBe(2);
+    expect(game.state.stats.dungeonRuns).toBe(2);
+    expect(game.state.action?.type).toBe('meditate');
+  });
+
+  it('Stop after this run finishes the run under way and enters no more', () => {
+    const game = fighter('jian', [], 2);
+    game.state.player.hp = 1e9;
+    game.state.spiritStones = 100_000;
+    game.startDungeon('wolfDen');
+    game.stopAfterThisRun();
+    game.simulate(1800, 0.1);
+    expect(game.state.dungeonRecords.wolfDen?.clears).toBe(1);
+    expect(game.state.stats.dungeonRuns).toBe(1);
+  });
+
+  it('leaving a run keeps the floor and the vitality, and going back costs no entry', () => {
+    const game = fighter('jian', [], 2);
+    game.state.spiritStones = 100_000;
+    game.startDungeon('wolfDen');
+    if (game.state.action?.type === 'dungeon') game.state.action.index = 2;
+    game.state.player.hp = 123;
+    game.meditate();
+    const kept = game.state.dungeonRecords.wolfDen?.paused;
+    expect(kept).toMatchObject({ index: 2, hp: 123 });
+    // Rested while away: the run takes you back with no more than you left with.
+    game.state.player.hp = 1e9;
+    const stones = game.state.spiritStones;
+    game.resumeDungeon('wolfDen');
+    expect(game.state.spiritStones).toBe(stones);
+    expect(game.state.player.hp).toBe(123);
+    expect(game.state.action).toMatchObject({ type: 'dungeon', dungeonId: 'wolfDen', index: 2, runs: 0 });
+    expect(game.state.dungeonRecords.wolfDen?.paused).toBeNull();
+  });
+
   it('dungeon defeat ends the run', () => {
     const game = newGame();
     game.state.autoHeal.itemId = null;

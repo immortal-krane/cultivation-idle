@@ -3,7 +3,7 @@ import { TITLES } from '../data/titles';
 import { Game } from './game';
 import { upgradeRaw } from './save';
 import { createInitialState } from './state';
-import { GEAR_SETS_MAX, GOALS_MAX, goalHave } from './systems/presets';
+import { favouritesFirst, GEAR_SETS_MAX, GOALS_MAX, gearSetWorn, goalHave, isFavourite, toggleFavourite } from './systems/presets';
 
 // Gear and art sets, and goals (the roadmap's getting around the game; Max4 asked for presets).
 
@@ -14,6 +14,23 @@ function game(): Game {
 }
 
 describe('gear and art sets', () => {
+  it('marks the set you are wearing, and only while you wear it (roadmap stage 40, Haru)', () => {
+    const g = game();
+    const s = g.state;
+    s.bank.wooden_sword = (s.bank.wooden_sword ?? 0) + 1;
+    s.bank.iron_sword = 1;
+    g.equip('iron_sword');
+    g.saveGearSet(0, 'Iron');
+    g.equip('wooden_sword');
+    g.saveGearSet(1, 'Peach');
+    expect([gearSetWorn(s, 0), gearSetWorn(s, 1)]).toEqual([false, true]);
+    g.wearGearSet(0);
+    expect([gearSetWorn(s, 0), gearSetWorn(s, 1)]).toEqual([true, false]);
+    // One piece changed by hand, and it is no longer the set.
+    g.unequip('weapon');
+    expect(gearSetWorn(s, 0)).toBe(false);
+  });
+
   it('keeps what you wear, and changes back into it', () => {
     const g = game();
     const s = g.state;
@@ -149,5 +166,25 @@ describe('a set of only what you want (flawzz, Haru)', () => {
     expect(set.parts).toEqual({ gear: true, belt: true, beasts: false, treasures: false, title: false, friends: false });
     expect(set.title).toBeNull();
     expect(set.friends).toEqual([]);
+  });
+});
+
+describe('favourites (roadmap stage 40, Haru)', () => {
+  it('marks and unmarks, and puts favourites first without reordering the rest', () => {
+    const g = game();
+    const s = g.state;
+    expect(toggleFavourite(s, 'item:iron_sword')).toBe(true);
+    expect(isFavourite(s, 'item:iron_sword')).toBe(true);
+    const list = ['spirit_grass', 'iron_sword', 'wooden_sword', 'iron_ore'];
+    expect(favouritesFirst(s, list, (id) => `item:${id}`)).toEqual(['iron_sword', 'spirit_grass', 'wooden_sword', 'iron_ore']);
+    expect(toggleFavourite(s, 'item:iron_sword')).toBe(false);
+    expect(favouritesFirst(s, list, (id) => `item:${id}`)).toEqual(list);
+  });
+
+  it('an older save starts with none', () => {
+    const raw = JSON.parse(JSON.stringify(createInitialState(1, 0)));
+    raw.version = 110;
+    delete raw.favourites;
+    expect(upgradeRaw(raw).favourites).toEqual([]);
   });
 });

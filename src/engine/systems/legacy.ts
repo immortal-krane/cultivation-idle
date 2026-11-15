@@ -32,6 +32,7 @@ import { bondLevel } from './companions';
 import type { BonusLayer, Modifier } from '../../data/types';
 import { awakenDaos, rememberLife } from './memory';
 import { addStat, createInitialState, type GameContext, type GameState, type LifetimeRecord, type ModifierTotals, type PastLife } from '../state';
+import { amount } from '../numText';
 
 // Lifespan, death and reincarnation. See docs/SPEC.md (M7) §1–2.
 
@@ -227,7 +228,7 @@ export function rebirthLedger(state: GameState): RebirthLedger {
   const gain: string[] = [];
   const memory = perkRank(state, 'skillRetention');
   if (memory) gain.push(`Skills learn ${1 + 2 * memory}× faster until they are back where they were`);
-  gain.unshift(`${state.legacy.ending ? state.legacy.ending.imprints : lifeImprints(state, 'voluntary')} Dao Imprints from this life`);
+  gain.unshift(`${amount(state.legacy.ending ? state.legacy.ending.imprints : lifeImprints(state, 'voluntary'))} Dao Imprints from this life`);
   const turned = wheelTurnings(state);
   const furthest = state.legacy.lifetime.furthest;
   if (turned >= TURNING_CAP) gain.push(`The wheel has turned its full ${TURNING_CAP} times: +${TURNING_PCT * TURNING_CAP}% cultivation and skill XP`);
@@ -418,24 +419,31 @@ export function buyPerk(g: GameContext, id: string): boolean {
   return true;
 }
 
-export function legacyModifierSources(state: GameState): { source: string; modifiers: Modifier[]; layer: BonusLayer }[] {
-  const out: { source: string; modifiers: Modifier[]; layer: BonusLayer }[] = [];
+/**
+ * Where a legacy bonus comes from: engraved in the tree (kept for good), the wheel's turnings (from
+ * lives already lived), or this life's Echo or Vow. The Imprint Tree's soul shows the first apart from
+ * the rest (the 2026-11-14 tree review: it summed them all under "soul perks").
+ */
+export type LegacyKind = 'engraved' | 'wheel' | 'echo' | 'vow';
+
+export function legacyModifierSources(state: GameState): { source: string; modifiers: Modifier[]; layer: BonusLayer; kind: LegacyKind }[] {
+  const out: { source: string; modifiers: Modifier[]; layer: BonusLayer; kind: LegacyKind }[] = [];
   for (const perk of PERKS) {
     const rank = perkRank(state, perk.id);
     if (!rank || !perk.perRank) continue;
-    out.push({ source: `${perk.name} ${rank}`, modifiers: perk.perRank.map((m) => ({ key: m.key, value: m.value * rank })), layer: 'pastLives' });
+    out.push({ source: `${perk.name} ${rank}`, modifiers: perk.perRank.map((m) => ({ key: m.key, value: m.value * rank })), layer: 'pastLives', kind: 'engraved' });
   }
   const turned = wheelTurnings(state);
   if (turned > 0) {
-    out.push({ source: `The wheel's turnings (${turned})`, modifiers: [{ key: 'cultivationPct', value: TURNING_PCT * turned }, { key: 'skillXpPct', value: TURNING_PCT * turned }], layer: 'wheel' });
+    out.push({ source: `The wheel's turnings (${turned})`, modifiers: [{ key: 'cultivationPct', value: TURNING_PCT * turned }, { key: 'skillXpPct', value: TURNING_PCT * turned }], layer: 'wheel', kind: 'wheel' });
   }
   const echo = ECHO_BY_ID[state.legacy.echo ?? ''];
-  if (echo) out.push({ source: echo.name, modifiers: echo.modifiers, layer: 'pastLives' });
+  if (echo) out.push({ source: echo.name, modifiers: echo.modifiers, layer: 'pastLives', kind: 'echo' });
   const vow = VOW_BY_ID[state.legacy.vow ?? ''];
-  if (vow) out.push({ source: vow.name, modifiers: vow.modifiers, layer: 'vow' });
+  if (vow) out.push({ source: vow.name, modifiers: vow.modifiers, layer: 'vow', kind: 'vow' });
   const wisdom = wisdomOfAge(state).pct;
   if (wisdom > 0) {
-    out.push({ source: `${PERK_BY_ID.longLife.name} ${perkRank(state, 'longLife')}`, modifiers: [{ key: 'cultivationPct', value: wisdom }, { key: 'skillXpPct', value: wisdom }], layer: 'pastLives' });
+    out.push({ source: `${PERK_BY_ID.longLife.name} ${perkRank(state, 'longLife')}`, modifiers: [{ key: 'cultivationPct', value: wisdom }, { key: 'skillXpPct', value: wisdom }], layer: 'pastLives', kind: 'engraved' });
   }
   return out;
 }

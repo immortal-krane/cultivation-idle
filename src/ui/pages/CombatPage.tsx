@@ -14,10 +14,10 @@ import { REALMS, realmTitle, statGrowth } from '../../data/realms';
 import { pathLevel } from '../../engine/modifiers';
 import { playerStats } from '../../engine/stats';
 import { DUNGEON_BY_ID, DUNGEON_SHOWN_AHEAD, DUNGEONS } from '../../data/dungeons';
-import { AUTO_HEAL_DESPERATE, beastLore, elementMultiplier, hitChance, monsterCombatant, realmSuppression, resourceValue } from '../../engine/systems/combat';
+import { AUTO_HEAL_DESPERATE, beastLore, elementMultiplier, hitChance, monsterCombatant, realmSuppression, resourceValue, resumeBlocker } from '../../engine/systems/combat';
 import { weaponMismatch, type WeaponMismatch } from '../../engine/systems/weaponStyle';
 import { levelProgress } from '../../engine/xp';
-import { Bar, ElementTag, PageHeader, PageTabs, SteadySelect } from '../components';
+import { Bar, ConfirmButton, ElementTag, PageHeader, PageTabs, SteadySelect } from '../components';
 import { eventsWaiting, WorldEventsPanel } from './WorldEventsPage';
 import { currentRealm } from '../../engine/systems/secretRealm';
 import { describeModifier, duration, fmt, fmtInt, pct, fmtBar } from '../format';
@@ -44,6 +44,7 @@ import { beltedSupreme, stageName } from '../../engine/systems/supreme';
 import { HABITS, habitOf, LAST_STAND_BELOW } from '../../data/bossHabits';
 import { DAO_TRIAL_REALM, DAO_TRIALS } from '../../data/daoTrials';
 import { daoTrialBlocker, daoTrialPassed, trialFoeName } from '../../engine/systems/daoTrials';
+import { DropChance } from '../DropChance';
 
 /** The four parts of the Combat page (roadmap stage 38): where you hunt, the dungeons and trials, world events, and getting ready. */
 type CombatSection = 'hunting' | 'dungeons' | 'events' | 'preparation';
@@ -320,11 +321,12 @@ function MonsterCard({ regionId, monsterId, perJob = 50, keepHeal = 0, place }: 
       <details className="detail-2">
         <summary className="muted text-xs" style={{ cursor: 'pointer' }}>Drops</summary>
         <div className="col text-xs" style={{ gap: 2, marginTop: 4 }}>
+          <span className="faint">Each chance is the beast&rsquo;s own, then fortune on rare drops (10% or less), then your loot chance.</span>
           <span className="gold">💠 {m.spiritStones[0]}–{m.spiritStones[1]} spirit stones</span>
           {m.loot.map((l) => (
             <span key={l.itemId}>
               {kills > 0 || l.chance > 0.1 ? `${ITEMS[l.itemId].icon} ${ITEMS[l.itemId].name}` : '❔ ???'}{' '}
-              <span className="faint">{l.chance >= 1 ? 'always' : pct(l.chance, l.chance < 0.05 ? 1 : 0)}</span>
+              <DropChance base={l.chance} />
               {(kills > 0 || l.chance > 0.1) && <span className="muted"> ({held(s.bank[l.itemId] ?? 0)})</span>}
             </span>
           ))}
@@ -652,7 +654,7 @@ function DungeonList() {
   return (
     <>
       <div className="muted mb-3">
-        Fixed gauntlets ending in a boss. Vitality carries between fights, only the final chest pays out loot, and the run repeats while you can pay the entry.
+        Fixed gauntlets ending in a boss. Vitality carries between fights, and only the final chest pays out loot. Choose how many runs, or keep going while you can pay the entry; leave part-way and your place is kept, with the vitality you left with.
       </div>
       <div className="grid">
         {shown.map((d) => {
@@ -703,16 +705,14 @@ function DungeonList() {
                 <div className="col text-xs" style={{ gap: 2, marginTop: 4 }}>
                   {d.chest.loot.map((l) => (
                     <span key={l.itemId}>
-                      {ITEMS[l.itemId].icon} {ITEMS[l.itemId].name} <span className="faint">{l.chance >= 1 ? 'always' : pct(l.chance)}</span>
+                      {ITEMS[l.itemId].icon} {ITEMS[l.itemId].name} <DropChance base={l.chance} />
                       <span className="muted"> ({held(s.bank[l.itemId] ?? 0)})</span>
                     </span>
                   ))}
                   <span className="faint">…plus the boss’s own drops.</span>
                 </div>
               </details>
-              <button className={running ? 'danger' : 'primary'} disabled={!running && s.spiritStones < d.entryStones} onClick={() => (running ? game.stopAction() : game.startDungeon(d.id))}>
-                {running ? 'Abandon run' : 'Enter dungeon'}
-              </button>
+              <DungeonControls dungeonId={d.id} running={running} />
             </div>
           );
         })}
@@ -1058,6 +1058,76 @@ function ElementEdge({ foe, loadout }: { foe: BaseElement; loadout: (string | nu
     <div className="text-xs detail-2">
       {strong.length > 0 && <span className="jade">{names(strong)} overcomes it (+{Math.round((elementMultiplier(strong[0].element!, foe) - 1) * 100)}%). </span>}
       {weak.length > 0 && <span className="warning-text">{names(weak)} {weak.length === 1 ? 'feeds' : 'feed'} it (−{Math.round((1 - elementMultiplier(weak[0].element!, foe)) * 100)}%).</span>}
+    </div>
+  );
+}
+
+/** How many runs a dungeon is entered for: keep going while you can pay, or a set number. */
+const RUN_CHOICES = [0, 1, 2, 3, 5, 10, 25] as const;
+
+/**
+ * A dungeon's buttons (roadmap stage 40, Haru: "an option to stop the dungeon when the boss is dead
+ * or to select how many dungeon runs you want"): enter for a number of runs, finish the run under way
+ * and stop, leave and keep your place, or take a kept place up again.
+ */
+function DungeonControls({ dungeonId, running }: { dungeonId: string; running: boolean }) {
+  const game = useGame();
+  const s = game.state;
+  const d = DUNGEON_BY_ID[dungeonId];
+  const [runs, setRuns] = useState<number>(0);
+  const paused = s.dungeonRecords[dungeonId]?.paused;
+  const action = s.action?.type === 'dungeon' ? s.action : null;
+  if (running && action) {
+    const left = action.runs;
+    return (
+      <div className="col" style={{ gap: 4 }}>
+        <span className="faint text-xs">
+          Floor {action.index + 1} of {d.monsters.length}
+          {left === undefined ? ' · runs again while you can pay' : left === 0 ? ' · stops when this run ends' : ` · ${left} more ${left === 1 ? 'run' : 'runs'} after this`}
+        </span>
+        <div className="row wrap" style={{ gap: 6 }}>
+          {left !== 0 && (
+            <button className="small" onClick={() => game.stopAfterThisRun()}>
+              Stop after this run
+            </button>
+          )}
+          <button className="small danger" onClick={() => game.stopAction()}>
+            Leave, keep my place
+          </button>
+        </div>
+      </div>
+    );
+  }
+  if (paused) {
+    const blocked = resumeBlocker(s, dungeonId);
+    return (
+      <div className="col" style={{ gap: 4 }}>
+        <span className="text-xs">
+          Your place is kept at floor {paused.index + 1} of {d.monsters.length}, with {fmt(paused.hp)} vitality. Going back finishes this run; its entry is paid.
+        </span>
+        <div className="row wrap" style={{ gap: 6 }}>
+          <button className="primary" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.resumeDungeon(dungeonId)}>
+            Go back in at floor {paused.index + 1}
+          </button>
+          <ConfirmButton className="small" question={`Let go of the run in the ${d.name}? Its entry is not given back.`} confirm="Let it go" onConfirm={() => game.forgetDungeonRun(dungeonId)}>
+            Let it go
+          </ConfirmButton>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="row wrap" style={{ gap: 6, alignItems: 'center' }}>
+      <select aria-label={`How many runs of the ${d.name}`} value={runs} onChange={(e) => setRuns(Number(e.target.value))}>
+        {RUN_CHOICES.map((n) => (
+          <option key={n} value={n}>
+            {n === 0 ? 'Keep going' : `${n} ${n === 1 ? 'run' : 'runs'}`}
+          </option>
+        ))}
+      </select>
+      <button className="primary" style={{ flex: 1 }} disabled={s.spiritStones < d.entryStones} onClick={() => game.startDungeon(dungeonId, runs || undefined)}>
+        Enter dungeon
+      </button>
     </div>
   );
 }

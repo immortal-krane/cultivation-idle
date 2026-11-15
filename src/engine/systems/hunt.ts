@@ -8,6 +8,7 @@ import { MASTERY_TIERS, MONSTERS, PATHS, TECHNIQUES } from '../../data/combat';
 import type { MonsterDef, TechniqueDef } from '../../data/types';
 import { itemCount, payCost } from './inventory';
 import { currentRegionId, huntableHere, isTravelling, regionName } from './map';
+import { amount } from '../numText';
 
 /**
  * Hunting by hand (docs/SPEC.md (M19), M19.6; the grounds and the feel of the fight are
@@ -96,7 +97,7 @@ export function kill(g: GameContext, monsterId: string): { stones: number; items
     .map((itemId) => ({ itemId, qty: (s.bank[itemId] ?? 0) - (before[itemId] ?? 0) }))
     .filter((x) => x.qty > 0);
   const got = s.spiritStones - stones;
-  g.log(`⚔️ You bring down ${m.name}: ${[`${got} spirit stones`, ...items.map((x) => `${x.qty} ${ITEMS[x.itemId]?.name ?? x.itemId}`)].join(', ')}.`, 'loot');
+  g.log(`⚔️ You bring down ${m.name}: ${[`${amount(got)} spirit stones`, ...items.map((x) => `${x.qty} ${ITEMS[x.itemId]?.name ?? x.itemId}`)].join(', ')}.`, 'loot');
   g.invalidate();
   return { stones: got, items };
 }

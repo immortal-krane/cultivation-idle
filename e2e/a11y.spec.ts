@@ -143,14 +143,15 @@ test.describe('accessibility', () => {
     await audit(page, 'cultivation');
     await openEverything(page);
 
-    const count = await (await openNav(page)).getByRole('button').count();
+    // The pages only: the group headings fold and the foot arranges (roadmap stage 40).
+    const count = await (await openNav(page)).locator('.nav-item').count();
     expect(count, 'the sidebar walk found almost nothing to walk').toBeGreaterThan(20);
 
     // By index, re-queried each time: a label like "Combat1" carries its badge, and on a phone the
     // drawer closes after every click, so a locator captured once goes stale.
     for (let i = 0; i < count; i++) {
       const menu = await openNav(page);
-      const item = menu.getByRole('button').nth(i);
+      const item = menu.locator('.nav-item').nth(i);
       const label = (await item.innerText()).split(/\r?\n/)[0].trim() || `item ${i}`;
       // No separate scroll step: the sidebar re-renders every game tick, and a handle scrolled into
       // view can be a detached node by the time it is clicked. click() scrolls, and re-resolves.

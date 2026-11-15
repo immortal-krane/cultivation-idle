@@ -78,6 +78,7 @@ import { SECT_TOURNAMENT_MIN, sectTournamentBlocker, sectTournamentPurse, type S
 import { VEINS, veinAssaultRequired } from '../../data/veins';
 import { assaultBlocker, holderName, isYours, sectMight, yourVeins } from '../../engine/systems/veins';
 import { LoadingThree } from '../LoadingScroll';
+import { QtyBuy } from '../QtyBuy';
 
 const WalkMode = lazy(() => import('../../world3d/WalkMode'));
 
@@ -407,9 +408,18 @@ function OwnShelves() {
                     {/* On the row, not only on a greyed button's hover (kiratx: "even though I have the money"). */}
                     {blocked && <span className="warning-text text-xs">{blocked}</span>}
                   </span>
-                  <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.buyFromOwnShelf(e.itemId) && setSaid(`${ITEMS[e.itemId].name} is yours.`)}>
-                    💠 {fmt(e.price)}
-                  </button>
+                  <span className="col" style={{ gap: 2, alignItems: 'flex-end' }}>
+                    <span className="gold text-xs">💠 {fmt(e.price)} each</span>
+                    {/* As many as you like in one press (roadmap stage 40, flawzz). */}
+                    <QtyBuy
+                      name={ITEMS[e.itemId]?.name ?? e.itemId}
+                      price={e.price}
+                      unit="spirit stones"
+                      most={e.price > 0 ? s.spiritStones / e.price : 0}
+                      disabled={!!ownShelfBlocker(s, e.itemId)}
+                      onBuy={(n) => game.buyFromOwnShelf(e.itemId, n) && setSaid(`${n > 1 ? `${n}× ` : ''}${ITEMS[e.itemId].name} ${n > 1 ? 'are' : 'is'} yours.`)}
+                    />
+                  </span>
                 </div>
               );
             })}

@@ -1,6 +1,74 @@
 [
   {
     "date": "2026-11-14",
+    "title": "Every page says what it means",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Codex",
+        "items": [
+          "Search now reaches every match. It shows 60 at a time with a Show more button, where before everything past the first 60 was out of reach.",
+          "Item cards say what each item is used in, as well as where it comes from.",
+          "Go opens the exact recipe, and Hunt it opens that beast in its own hunting ground."
+        ]
+      },
+      {
+        "heading": "Guide",
+        "items": [
+          "The Guide button on a page always opens the right tab and scrolls to its section."
+        ]
+      },
+      {
+        "heading": "Settings",
+        "items": [
+          "Five tabs: Appearance, Sound and motion, Guidance, Saves and Account.",
+          "Each section says whether it is kept on this device, with this cultivator or in your account.",
+          "The Full Chronicle folds away at the bottom of Saves."
+        ]
+      },
+      {
+        "heading": "Character",
+        "items": [
+          "A new At a glance panel: realm, path, manual, body, vitality, qi and age.",
+          "Your condition now: how your lifespan stands (good years, late in life, exhausted or ageless), toxicity over its limit, injuries and the effects helping you.",
+          "Attributes are grouped into Offence, Defence and Recovery, and now include vitality regained and lifesteal.",
+          "Your story saves itself after a pause in typing."
+        ]
+      },
+      {
+        "heading": "Legacy and the Imprint Tree",
+        "items": [
+          "Legacy bonuses now show what they really give. Past lives and the wheel multiply, so +50% and +4% show as +56%, not +54%.",
+          "Plan the way to any node: every engraving it needs, what each costs, and the total. Show the way on the tree marks the route in gold. Planning buys nothing.",
+          "Legacy shows what reaching the next stage or realm would pay, and when each part of a legacy counts."
+        ]
+      },
+      {
+        "heading": "Character creation",
+        "items": [
+          "Four steps: who you are, heaven's gift, your path, and a last look before you begin.",
+          "Every choice survives a reload, and going back loses nothing.",
+          "Test again says plainly that it rerolls your root, body and fortune together.",
+          "The manual that suits your root is marked Recommended."
+        ]
+      },
+      {
+        "heading": "From the Discord",
+        "items": [
+          "The Heavenly Ranking shows real fortunes instead of stopping at a cap that was set too low.",
+          "Outside Time, crossing universes, karmic threads and edicts last their full time instead of ending with a fight.",
+          "The teleport array reaches places you have never visited, so the Dao of Space's Unity works.",
+          "Farmed Ember Root Ginseng and Purple Cloud Lingzhi can give Hundred-Year Jade Ginseng.",
+          "The Dao of Rain's Unity waters your other crops when you harvest.",
+          "Items show a picture on older Windows and phones that cannot draw newer emoji.",
+          "A save your browser could not read can now be thrown away."
+        ]
+      }
+    ],
+    "next": "the things you asked for in November."
+  },
+  {
+    "date": "2026-11-14",
     "title": "World Events in Combat",
     "intro": "",
     "sections": [
@@ -1161,63 +1229,5 @@
       }
     ],
     "next": "The story continues."
-  },
-  {
-    "date": "2026-10-24",
-    "title": "Eight New Lands",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "The World Doubles",
-        "items": [
-          "Eight new regions are open on the world map, from Body Tempering to Nascent Soul:",
-          "Willowmere Plains, river farmland where the gentlest hunting is.",
-          "Red Dust Crossroads, the great trading city where every road meets.",
-          "Kunlun Highlands, a windswept plateau where a great sect fell.",
-          "Mirage Sands, dunes over the tombs of a forgotten kingdom.",
-          "The Thousand Isles, green islands in a turquoise sea.",
-          "Ghostlight Fens, a pale mire of drifting lights and sunken shrines.",
-          "Cloudpiercer Peaks, the tallest mountains in the world.",
-          "The Southern Wilds, an ancient forest of giant trees.",
-          "Each has its own creatures and a boss, two hunting grounds, what grows there, three landmarks to discover and three hidden caches to find.",
-          "Forty new creatures in all, from Paddy Crabs and Walking Scarecrows to the Turtle Who Carries an Isle and the White Stag of the Deep Wood.",
-          "The new creatures are as tough, and pay as well, as others of their rank. A new land is somewhere else to hunt, not a faster way up."
-        ]
-      },
-      {
-        "heading": "New Towns",
-        "items": [
-          "Willowmere, Red Dust City, Ramstone Camp, Ninewells Oasis, Pearlhaven, Lampwick, Cloudsaddle Monastery and Redcord Watch.",
-          "Red Dust City and Pearlhaven have auction halls.",
-          "Each town sells goods no market sold before, such as spirit rice, tomb gold and starsilver ore. No shop you already use lost anything.",
-          "The travelling merchants now go round all fourteen towns."
-        ]
-      },
-      {
-        "heading": "Roads",
-        "items": [
-          "Red Dust Crossroads is where the roads meet now, and no road crosses another on the map.",
-          "The road to the Upper Lands climbs the long stair at Cloudpiercer Peaks instead of leaving the Fallen Battlefield.",
-          "The Upper Lands map names its land too: the Sea of Clouds, Starfall Isles, the Dragon's Spine and more."
-        ]
-      },
-      {
-        "heading": "The Walk",
-        "items": [
-          "Ten new kinds of tree grow among the old ones: round-leaved trees, green pines, bare trees and twisted trees, red-leaved in the Kunlun highlands.",
-          "An undergrowth of bushes, ferns, flowers, mushrooms, fungus and stones covers the ground, different in every region.",
-          "Each new land has its own look, weather and town talk when you walk it. Pearlhaven has a quay out to the boats.",
-          "The lighter drawing setting leaves the undergrowth out, so slower machines walk as before."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "On smaller screens the map's corner buttons show icons only, so they no longer cover the top of the map.",
-          "The Ember Wastes' lava no longer walls off part of the land."
-        ]
-      }
-    ],
-    "next": "Paintings and portraits for the new lands and their creatures."
   }
 ]

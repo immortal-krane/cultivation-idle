@@ -8,7 +8,7 @@ import { titleName } from '../data/titles';
 import type { GearSetParts } from '../engine/state';
 import { findBeast } from '../engine/systems/beasts';
 import { findTreasure, treasureDef } from '../engine/systems/treasures';
-import { ALL_PARTS, GEAR_SETS_MAX, gearSetMissing, gearSetPath, PART_NAMES } from '../engine/systems/presets';
+import { ALL_PARTS, GEAR_SETS_MAX, gearSetMissing, gearSetPath, gearSetWorn, PART_NAMES } from '../engine/systems/presets';
 import { ConfirmButton } from './components';
 import { useGame } from './useGame';
 
@@ -35,6 +35,7 @@ export function GearSets() {
       {sets.map((set, i) => {
         const on = set.parts ?? ALL_PARTS;
         const missing = gearSetMissing(s, i);
+        const worn = gearSetWorn(s, i);
         const pieces = on.gear ? Object.values(set.gear).filter(Boolean).map((id) => ITEMS[id!]?.name ?? id) : [];
         const arts = on.belt ? set.belt.filter(Boolean).map((id) => TECHNIQUES[id!]?.name ?? id) : [];
         const beasts = on.beasts ? (set.beasts ?? []).map((uid) => (uid === null ? null : findBeast(s, uid))).flatMap((b) => (b ? [BEAST_BY_ID[b.species]?.name ?? b.species] : [])) : [];
@@ -44,9 +45,11 @@ export function GearSets() {
           ...(on.friends && set.friends.length ? [`Friends: ${set.friends.map((id) => COMPANION_BY_ID[id]?.name ?? id).join(', ')}`] : []),
         ];
         return (
-          <div key={i} className="card col" style={{ gap: 4 }}>
+          <div key={i} className={`card col ${worn ? 'active' : ''}`} style={{ gap: 4 }} aria-current={worn ? 'true' : undefined}>
             <div className="spread wrap">
-              <strong>{set.name}</strong>
+              <strong>
+                {set.name} {worn && <span className="tag jade">Wearing now</span>}
+              </strong>
               <span className="faint text-xs">{on.gear || on.belt ? gearSetPath(s, i) : ''}</span>
             </div>
             {(pieces.length > 0 || arts.length > 0) && <span className="muted text-xs">{[...pieces, ...arts].join(' · ')}</span>}
@@ -55,8 +58,8 @@ export function GearSets() {
             {missing.length > 0 && <span className="warning-text text-xs">You no longer have: {missing.join(', ')}</span>}
             <PartsPicker parts={on} onChange={(part, value) => game.setGearSetPart(i, part, value)} label={`What ${set.name} changes`} />
             <div className="row wrap">
-              <button className="small primary" onClick={() => game.wearGearSet(i)}>
-                Change into it
+              <button className={`small ${worn ? '' : 'primary'}`} disabled={worn} onClick={() => game.wearGearSet(i)}>
+                {worn ? 'Wearing it' : 'Change into it'}
               </button>
               <button className="small" onClick={() => game.saveGearSet(i, set.name)}>
                 Save what I have on now

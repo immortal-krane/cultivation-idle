@@ -13,6 +13,7 @@ import { pillEfficacy, playerStats } from '../stats';
 import { addCultivatedQi, addStability, purityCap } from './circulation';
 import { tradeBlocker } from './place';
 import { potency, RESISTANCE_CAP, RESISTANCE_PER_DOSE } from '../../data/resistance';
+import { amount as amountText } from '../numText';
 
 export function itemCount(state: GameState, itemId: string): number {
   return state.bank[itemId] ?? 0;
@@ -89,7 +90,7 @@ export function sellItem(g: GameContext, itemId: string, qty: number): void {
   removeItem(g.state, itemId, amount);
   const stones = def.sellPrice * amount;
   earnStones(g.state, stones, 'Selling');
-  g.log(`Sold ${amount}× ${def.name} for ${stones} spirit stones.`, 'info');
+  g.log(`Sold ${amount}× ${def.name} for ${amountText(stones)} spirit stones.`, 'info');
 }
 
 export function equipItem(g: GameContext, itemId: string): void {

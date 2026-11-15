@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { useCompactTopbar } from './ui/useCompactTopbar';
 import { PATHS } from './data/combat';
 import { ITEMS } from './data/items';
@@ -80,6 +80,7 @@ import { sceneArt } from './ui/art/gameArt';
 import { isUnlocked } from './engine/systems/tutorial';
 import { OpeningSequence, PageIntro, RevealModal } from './ui/Guidance';
 import { activityLabel, attention } from './ui/attention';
+import { moveGroup, navGroupOrder } from './ui/navOrder';
 
 export type Page =
   | { id: 'overview' }
@@ -137,6 +138,8 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   useNotifyEvents();
   useCompactTopbar();
   const settings = useSettings();
+  // The sidebar's groups being moved about (renderGroups): their up and down arrows showing.
+  const [arranging, setArranging] = useState(false);
   usePlayStats();
   // For the browser checks only (the dev server and the accessibility build, as the walker is in
   // WalkMode): the game, to set a scene up, such as a storm overhead.
@@ -271,8 +274,11 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
    * See `src/data/unlocks.ts`. Returning null rather than a disabled row is deliberate: a list of
    * thirty greyed-out names is the same wall of information with an apology attached.
    */
+  // What each page in the sidebar says of itself, for a folded group's heading (renderGroups).
+  const navFlags: Record<string, { here: boolean; calls: boolean }> = {};
   const nav = (p: Page, icon: ReactNode, label: string, extra?: ReactNode, active?: boolean, dot?: boolean) => {
     if (!isUnlocked(s, pageKey(p))) return null;
+    navFlags[pageKey(p)] = { here: isPage(p), calls: !!active || extra === DOT || !!dot };
     return (
       <button
         key={pageKey(p)}
@@ -296,21 +302,62 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
       </button>
     );
   };
-  /** A heading, dropped entirely when nothing beneath it has opened yet. */
-  const group = (title: string, items: ReactNode[]) =>
-    items.some(Boolean) ? (
-      <Fragment key={title}>
-        <div className="nav-group">
-          {NAV_GROUP_HAN[title] && (
-            <span className="han" aria-hidden="true">
-              {NAV_GROUP_HAN[title]}
-            </span>
-          )}
-          <span>{title}</span>
-        </div>
-        {items}
-      </Fragment>
-    ) : null;
+  /** A group: its title and its pages, dropped entirely when nothing beneath it has opened yet. */
+  const group = (title: string, items: ReactNode[]) => ({ title, items: items.filter(Boolean) as ReactElement[] });
+  /**
+   * The groups as you arranged them (roadmap stage 40, Haru: rearranged "like with discord servers",
+   * folded "like channels in a server"): in your order, each folding on its heading. A folded group
+   * still shows the page you are on, and a dot when something in it is waiting for you.
+   */
+  const renderGroups = (all: { title: string; items: ReactElement[] }[]) => {
+    const shown = navGroupOrder(all.filter((g) => g.items.length > 0), settings.navOrder);
+    return shown.map((g, i) => {
+      const folded = settings.navFolded.includes(g.title);
+      const keys = g.items.map((el) => String(el.key));
+      const calls = keys.some((k) => navFlags[k]?.calls);
+      const here = keys.find((k) => navFlags[k]?.here);
+      const move = (by: number) => updateSettings({ navOrder: moveGroup(shown.map((x) => x.title), i, by) });
+      return (
+        <Fragment key={g.title}>
+          <div className="nav-group">
+            {NAV_GROUP_HAN[g.title] && (
+              <span className="han" aria-hidden="true">
+                {NAV_GROUP_HAN[g.title]}
+              </span>
+            )}
+            <span id={`nav-group-${i}`}>{g.title}</span>
+            {folded && calls && <span className="nav-dot" aria-hidden="true" />}
+            {/* Laid over the whole heading, so it folds wherever it is pressed. Named Fold or Unfold,
+                with the group's title as its description: named after the group, it would share its
+                name with the page of the same name below it (Combat, Legacy, The World). */}
+            <button
+              type="button"
+              className="nav-group-toggle"
+              aria-expanded={!folded}
+              aria-label={folded ? (calls ? 'Unfold, something in it needs your attention' : 'Unfold') : 'Fold'}
+              aria-describedby={`nav-group-${i}`}
+              onClick={() => updateSettings({ navFolded: folded ? settings.navFolded.filter((t) => t !== g.title) : [...settings.navFolded, g.title] })}
+            >
+              <span className="nav-fold-arrow" aria-hidden="true">
+                {folded ? '▸' : '▾'}
+              </span>
+            </button>
+            {arranging && (
+              <span className="nav-arrange">
+                <button type="button" className="small" aria-label={`Move ${g.title} up`} disabled={i === 0} onClick={() => move(-1)}>
+                  ↑
+                </button>
+                <button type="button" className="small" aria-label={`Move ${g.title} down`} disabled={i === shown.length - 1} onClick={() => move(1)}>
+                  ↓
+                </button>
+              </span>
+            )}
+          </div>
+          {folded ? g.items.filter((el) => String(el.key) === here) : g.items}
+        </Fragment>
+      );
+    });
+  };
 
   const currentLabel = activityLabel(s);
 
@@ -346,7 +393,8 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         {/* Where you stand, above everything else once it opens (roadmap stage 37). */}
         {nav({ id: 'overview' }, <PageGlyph name="almanac" />, 'Overview')}
 
-        {group('Cultivation', [
+        {renderGroups([
+          group('Cultivation', [
           nav({ id: 'cultivation' }, <PageGlyph name="cultivation" />, 'Cultivation', undefined, action?.type === 'meditate'),
           nav({ id: 'meridians' }, <PageGlyph name="meridians" />, 'Meridians'),
           nav({ id: 'dao' }, <PageGlyph name="dao" />, 'Dao', highestDaoLevel(s), action?.type === 'contemplate' || action?.type === 'comprehendUnique'),
@@ -355,25 +403,25 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
           nav({ id: 'seclusion' }, <PageGlyph name="seclusion" />, 'Seclusion', secludedDays, inSeclusion(s)),
           nav({ id: 'soul' }, <PageGlyph name="soul" />, 'Soul', s.soul.rank || undefined, action?.type === 'nurtureSoul'),
           nav({ id: 'character' }, <PageGlyph name="character" />, 'Character', wants.character ? DOT : undefined),
-        ])}
+          ]),
 
-        {group('Your Domain', [
+          group('Your Domain', [
           nav({ id: 'abode' }, <PageGlyph name="abode" />, 'Cave Abode'),
           nav({ id: 'bank' }, <PageGlyph name="storage" />, 'Storage Ring'),
-        ])}
+          ]),
 
-        {group('Combat', [
+          group('Combat', [
           nav({ id: 'combat' }, <PathGlyph id={s.player.activePath} />, 'Combat', pathLevel(s, s.player.activePath), action?.type === 'combat' || action?.type === 'dungeon' || action?.type === 'invasion'),
           nav({ id: 'techniques' }, <PageGlyph name="techniques" />, 'Techniques'),
-        ])}
+          ]),
 
-        {group('Fortune', [
+          group('Fortune', [
           nav({ id: 'opportunities' }, <PageGlyph name="opportunities" />, 'Opportunities', wants.opportunities ? DOT : undefined),
           nav({ id: 'treasures' }, <PageGlyph name="treasure" />, 'Treasures', wants.treasures ? DOT : undefined),
-        ])}
+          ]),
 
-        {/* The world at large first, then the particular institutions standing in it. */}
-        {group('The World', [
+          // The world at large first, then the particular institutions standing in it.
+          group('The World', [
           nav({ id: 'world' }, <PageGlyph name="map" />, 'The World', worldBadge),
           nav({ id: 'sect' }, <PageGlyph name="sect" />, sect ? 'Sect' : 'Sects', wants.sect ? DOT : undefined),
           nav({ id: 'ownSect' }, <PageGlyph name="ownSect" />, 'My Sect', wants.ownSect ? DOT : undefined),
@@ -383,9 +431,9 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
           nav({ id: 'lineage' }, <PageGlyph name="lineage" />, 'Master & Disciples', wants.lineage ? DOT : undefined),
           nav({ id: 'clan' }, <PageGlyph name="clan" />, 'Clan'),
           nav({ id: 'universe' }, <PageGlyph name="universe" />, 'Universe'),
-        ])}
+          ]),
 
-        {group('Professions', SKILL_ORDER.map((id) =>
+          group('Professions', SKILL_ORDER.map((id) =>
           nav(
             { id: 'skill', skill: id },
             <SkillGlyph id={id} />,
@@ -394,19 +442,30 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
             action?.type === 'skill' && SKILL_ACTIONS[action.actionId].skill === id,
             id === 'beastTaming' && wants.eggs,
           ),
-        ))}
+          )),
 
-        {group('Legacy', [
+          group('Legacy', [
           nav({ id: 'legacy' }, <PageGlyph name="legacy" />, 'Legacy', s.legacy.imprints > 0 ? DOT : undefined),
           nav({ id: 'achievements' }, <PageGlyph name="achievements" />, 'Achievements'),
           nav({ id: 'codex' }, <PageGlyph name="codex" />, 'Codex'),
-        ])}
+          ]),
 
-        {group('Account', [
+          group('Account', [
           nav({ id: 'settings' }, <PageGlyph name="settings" />, 'Settings', page.id !== 'settings' && updateUnread() ? DOT : undefined),
           nav({ id: 'guide' }, <PageGlyph name="almanac" />, 'Guide'),
           nav({ id: 'legal' }, <PageGlyph name="settings" />, 'Policies'),
+          ]),
         ])}
+        <div className="nav-arrange-row">
+          <button type="button" className="small" aria-pressed={arranging} onClick={() => setArranging(!arranging)}>
+            {arranging ? 'Done arranging' : 'Arrange the groups'}
+          </button>
+          {arranging && settings.navOrder.length > 0 && (
+            <button type="button" className="small" onClick={() => updateSettings({ navOrder: [] })}>
+              Back to the usual order
+            </button>
+          )}
+        </div>
         </div>
       </nav>
 

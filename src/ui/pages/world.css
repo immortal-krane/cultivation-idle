@@ -783,9 +783,14 @@
   border: 1px solid var(--border-strong);
 }
 .town-view img { display: block; width: 100%; height: auto; }
+/* The doors sit over the painting in a list of their own, so the list holds only its tabs. */
+.town-doors { position: absolute; inset: 0; }
 .town-door {
   position: absolute;
-  transform: translate(-50%, -50%);
+  /* Centred with `translate`, not `transform`: every button gives way on press with
+     transform: scale(0.97) (index.css), and a transform here was replaced by it, so a door jumped half
+     its own size as it was pressed and the click landed beside it (Fish, Jade Court Bazaar). */
+  translate: -50% -50%;
   padding: 4px 10px;
   border-radius: 999px;
   border: 1px solid var(--gold-line);

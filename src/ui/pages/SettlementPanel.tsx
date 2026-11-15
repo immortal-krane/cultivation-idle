@@ -13,6 +13,8 @@ import { useRecordSpend } from '../purseTally';
 import { ITEM_GROUPS, itemGroup } from '../itemGroups';
 import { MerchantStalls } from '../Merchants';
 import './world.css';
+import { FavStar } from '../FavStar';
+import { favouritesFirst } from '../../engine/systems/presets';
 
 /**
  * What is inside a town: its market, its kitchen and its teahouse.
@@ -66,7 +68,7 @@ const BUY_AMOUNTS = [1, 10, 100];
 const BUY_MAX = 1_000_000;
 
 // The market's shelves in kinds, as the auction has them, and in order of price (a player asked).
-type Order = 'cheap' | 'dear' | 'name' | 'stack';
+export type Order = 'cheap' | 'dear' | 'name' | 'stack';
 const ORDERS: { id: Order; label: string; sell?: boolean }[] = [
   { id: 'stack', label: 'Worth of what you carry', sell: true },
   { id: 'cheap', label: 'Price, low to high' },
@@ -75,7 +77,7 @@ const ORDERS: { id: Order; label: string; sell?: boolean }[] = [
 ];
 
 /** The kinds on offer as tabs (only those with something in them), and the order to list them in. */
-function Shelves({ ids, kind, setKind, order, setOrder, sell = false }: { ids: string[]; kind: string; setKind: (k: string) => void; order: Order; setOrder: (o: Order) => void; sell?: boolean }) {
+export function Shelves({ ids, kind, setKind, order, setOrder, sell = false }: { ids: string[]; kind: string; setKind: (k: string) => void; order: Order; setOrder: (o: Order) => void; sell?: boolean }) {
   const present = new Set(ids.map(itemGroup));
   const kinds = ['All', ...ITEM_GROUPS.map(([label]) => label).filter((l) => present.has(l)), ...(present.has('Other') ? ['Other'] : [])];
   return (
@@ -114,12 +116,15 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
   const amounts = mine >= 1 && !BUY_AMOUNTS.includes(mine) ? [...BUY_AMOUNTS, mine] : BUY_AMOUNTS;
   const needle = filter.trim().toLowerCase();
   const price = new Map(stock.map((e) => [e.itemId, e.price]));
-  const shown = stock
+  const base = (id: string) => `item:${ITEMS[id]?.baseId ?? id}`;
+  const listed = stock
     .filter((e) => !needle || ITEMS[e.itemId].name.toLowerCase().includes(needle))
     .filter((e) => kind === 'All' || itemGroup(e.itemId) === kind)
     .sort((a, b) =>
       order === 'name' ? ITEMS[a.itemId].name.localeCompare(ITEMS[b.itemId].name) : order === 'dear' ? price.get(b.itemId)! - price.get(a.itemId)! : price.get(a.itemId)! - price.get(b.itemId)!,
     );
+  // Favourites first (roadmap stage 40, Haru).
+  const shown = favouritesFirst(s, listed, (e) => base(e.itemId));
 
   return (
     <>
@@ -142,6 +147,7 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
           return (
             <div key={e.itemId} className="spread wrap stall-row">
               <span>
+                <FavStar fav={base(e.itemId)} name={item.name} />
                 {item.icon} <ItemName id={e.itemId} />
                 {e.local && <span className="jade text-xs"> · local</span>}
                 {own > 0 && <span className="faint text-xs"> (own <Num n={own} />)</span>}
@@ -176,7 +182,7 @@ function SellList() {
   const [kind, setKind] = useState('All');
   const [order, setOrder] = useState<Order>('stack');
   const sellable = Object.entries(s.bank).filter(([id, qty]) => qty > 0 && (ITEMS[id]?.sellPrice ?? 0) > 0);
-  const carried = sellable
+  const sorted = sellable
     .filter(([id]) => kind === 'All' || itemGroup(id) === kind)
     .sort((a, b) =>
       order === 'name'
@@ -187,6 +193,7 @@ function SellList() {
             ? ITEMS[b[0]].sellPrice - ITEMS[a[0]].sellPrice
             : ITEMS[b[0]].sellPrice * b[1] - ITEMS[a[0]].sellPrice * a[1],
     );
+  const carried = favouritesFirst(s, sorted, ([id]) => `item:${ITEMS[id]?.baseId ?? id}`);
 
   const junk = junkForSale(s);
   const junkPays = junk.reduce((sum, j) => sum + j.paid, 0);
@@ -211,6 +218,7 @@ function SellList() {
           <div key={id} className="stall-row">
             <div className="spread wrap">
               <span>
+                <FavStar fav={`item:${item.baseId ?? id}`} name={item.name} />
                 {item.icon} <ItemName id={id} /> <span className="faint text-xs">×{fmt(qty)}</span>
                 {isJunk(s, id) && <span className="faint text-xs"> · junk</span>}
                 {isLocked(s, id) && <span className="faint text-xs"> · 🔒 locked</span>}
@@ -256,7 +264,8 @@ function SellList() {
 
 export function RestaurantVenue({ town }: { town: SettlementDef }) {
   const game = useGame();
-  const menu = menuHere(game.state);
+  // Favourite dishes first (roadmap stage 40, Haru).
+  const menu = favouritesFirst(game.state, menuHere(game.state), (d) => `item:${ITEMS[d.itemId]?.baseId ?? d.itemId}`);
   return (
     <div className="col stack-3">
       <PurseBar>
@@ -285,6 +294,7 @@ function Dish({ dish }: { dish: DishEntry }) {
     <div className="spread wrap stall-row">
       <span className="col" style={{ gap: 2 }}>
         <span>
+          <FavStar fav={`item:${item.baseId ?? dish.itemId}`} name={item.name} />
           {item.icon} {item.name}
         </span>
         <span className="faint text-xs">

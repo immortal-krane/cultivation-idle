@@ -5,7 +5,7 @@ import { realmTitle } from '../../data/realms';
 import type { OpportunityInstance } from '../../engine/state';
 import { canAfford, choiceCost, describeCheck, fillText, opportunityChancePerMin } from '../../engine/systems/opportunities';
 import { Modal, PageHeader, RealClock, ConfirmButton } from '../components';
-import { duration, pct } from '../format';
+import { duration, fmt, pct } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
 import { meetingArt, momentArt } from '../art/gameArt';
@@ -120,7 +120,7 @@ function ChoiceCard({ inst, choice }: { inst: OpportunityInstance; choice: Choic
   const afford = canAfford(game, choice, inst.realm);
   const check = choice.check ? describeCheck(game, choice.check, inst) : null;
   const costParts = [
-    cost.stones ? `💠 ${cost.stones}` : null,
+    cost.stones ? `💠 ${fmt(cost.stones)}` : null,
     ...cost.items.map((i) => `${ITEMS[i.itemId].icon} ${i.qty}× ${ITEMS[i.itemId].name}`),
     cost.hpPct ? `❤️ ${Math.round(cost.hpPct * 100)}% vitality` : null,
   ].filter(Boolean);

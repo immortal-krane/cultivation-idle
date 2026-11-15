@@ -145,7 +145,7 @@ export function LegacyPage() {
                 </span>
                 <span>
                   {realmStageName(life.realm, life.stage)} · {Math.floor(life.ageYears)} yrs · {life.cause === 'oldAge' ? 'old age' : 'reincarnated'} ·{' '}
-                  <span className="gold">+{life.imprints}</span>
+                  <span className="gold">+{fmt(life.imprints)}</span>
                 </span>
               </Fragment>
             ))}

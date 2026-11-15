@@ -86,3 +86,14 @@ describe('a lifespan at a glance', () => {
     expect(late.untilDeath).toBeCloseTo(late.deathAge - span * 1.05, 6);
   });
 });
+
+describe('the soul says what is engraved apart from the rest (tree review 2026-11-14)', () => {
+  it('engraved totals leave out the wheel, an Echo and a Vow', () => {
+    const g = made();
+    g.state.legacy.perks.cultivationMemory = 2; // +10%, engraved
+    g.state.legacy.lifetime.turned = 2; // +8%, the wheel
+    const engraved = legacyTotals(g.state, (k) => k === 'engraved').find((t) => t.key === 'cultivationPct')!;
+    expect(engraved.value).toBeCloseTo(10, 6);
+    expect(legacyTotals(g.state).find((t) => t.key === 'cultivationPct')!.value).toBeCloseTo(18.8, 6);
+  });
+});

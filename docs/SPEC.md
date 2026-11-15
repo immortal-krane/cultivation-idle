@@ -7028,3 +7028,153 @@ it), and leaves the later steps to explain themselves.
 Checks: `e2e/creation.ts` (`fillCreation`) makes a cultivator for every suite that needs one;
 `e2e/pages-say.spec.ts` chooses on two steps, reloads, finds every choice and the step it was on,
 and begins from the last look; `progression.spec.ts` walks the new tour.
+
+## The things you asked for, release 1 (2026-11-14, roadmap stage 40)
+
+From the Discord in November. Release 1 is the small page fixes.
+
+**Big numbers easy to read** (Aaru, flawzz: "270000000000 in value is kinda hard to read"). The
+short forms moved into `engine/numText.ts` (`shortNumber`, which `fmt` now calls, and `amount`: every
+digit grouped below a million, the short form above), so the Chronicle and the pages say a number the
+same way. Every Chronicle line that printed stones, imprints or contribution as raw digits uses
+`amount`, and `numText.test.ts` fails if one comes back. On the pages, the ring's sell price and rune
+cost, an encounter's cost, sect mission and Martial Stage contribution, achievement, past-life and
+creation imprints are formatted.
+
+**The set you are wearing** (Haru). `gearSetWorn` (systems/presets.ts) is true when every part a set
+changes matches what you have on, read from what you wear, so changing a piece by hand unmarks it.
+The card says Wearing now and its button Wearing it.
+
+**Choose how many from a sect vault** (flawzz). `QtyBuy` (ui/QtyBuy.tsx): a count, a Take button
+naming the total, and Most for as many as the purse allows. Your own sect's Treasure Vault and
+Scripture Pavilion bought one at a time; the joined sect's shelves had ×1, ×10 and ×100. Both use it.
+
+**Every inheritance's stats** (flawzz). Each inheritance card shows its effect and passive bonuses:
+at your stage once it is yours, else at its first and last stage, so nothing has to be held in the
+slot to be compared.
+
+**Search treasures by their stats** (Haru). Past three treasures, the vault has a finder: a name
+search and a bonus list holding only what your treasures give; a bonus lists every treasure that
+gives it, strongest first, with its value as it is now.
+
+**See what a Law gives before fusing** (Aaru). `lawModifiers` (systems/immortal.ts) is the Law's
+bonus, the same keys from both Daos added together; the Law source and the Laws panel's preview both
+read it, and the panel lists what each Law you hold gives.
+
+Checks: `numText.test.ts`, `presets.test.ts` (the worn mark), `askedFor.test.ts` (the Law preview is
+what the Law gives) and `e2e/asked-for.spec.ts`.
+
+## The things you asked for, release 2 (2026-11-14, roadmap stage 40)
+
+**Cultivation options in view** (Fish: "not a huge fan of having to click to view the cultivation
+options"). Route and pace were folded behind a line after a design review found them filling a
+phone's first screen. They now sit in one compact row under Guide Qi, always in view; only what the
+route and pace do and the lap figures stay folded.
+
+**Drop chances with the working** (Haru: "see the math behind the numbers"). `dropOdds`
+(systems/combat.ts) is the real chance of a drop: the table's chance, times fortune on a rare drop
+(`RARE_DROP`, 10% or less), times your loot chance bonus, capped at certain. `rollLoot` rolls with it,
+so the working shown is the working done. A beast's Drops and a dungeon's chest show the real chance
+with its working beside it (`ui/DropChance.tsx`).
+
+**Consignments found like the market** (Haru). The consignment picker was one long drop-down. It now
+has the market's Sell side: a name search, the kinds as tabs and an order (`Shelves`, exported from
+SettlementPanel), and a list of what you carry with what you hold and each price; picking a row
+brings up the amount and what you receive.
+
+Checks: `askedFor.test.ts` (drop odds), `cultivation-page.spec.ts` (the pace from the turbulence
+warning, now in view) and `e2e/asked-for.spec.ts`.
+
+## The things you asked for, release 3 (2026-11-14, roadmap stage 40)
+
+Save version 111 (migration key 110: `puppets.readTreatise` starts off; the rest is optional).
+
+**Dungeon runs you can count, stop and come back to** (Haru: "an option to stop the dungeon when the
+boss is dead or to select how many dungeon runs you want, cause I don't want to pay the entry fee and
+not finish"; the owner's answer: stop at a level and come back later).
+- `startDungeon(g, id, runs?)`: the card offers Keep going (as before: repeat while you can pay) or
+  1 to 25 runs. The dungeon action carries `runs`, the runs still to go after this one; at 0 the run
+  ends and no new entry is paid.
+- Stop after this run sets `runs` to 0 (`stopAfterThisRun`).
+- Leaving part-way keeps your place (`pauseDungeon`, called from the game's `stopCombat`, so any
+  switch to another activity keeps it, not only the button): `DungeonRecord.paused` holds the floor,
+  the time taken and the vitality you left with. Go back in (`resumeDungeon`) pays nothing, starts on
+  that floor and caps your vitality at what you left with, so leaving is not a way to heal between
+  floors; it finishes that run and stops. Entering afresh, or Let it go, drops a kept place.
+
+**A Treatise kept open by itself** (flawzz: "a slot where you can add things like treatise on the
+craft to auto use"). A switch in the Puppet Workshop, `puppets.readTreatise`. `tickTreatise`
+(systems/puppets.ts) reads the next Treatise on the Crafts when the last one's half hour has run out,
+only while you or a working puppet are on a profession (`professionWorked`), so none is spent on an
+idle hour.
+
+Avatars and sect and clan banners, the stage's last item, wait for the owner's art.
+
+Checks: `engine.test.ts` (a set number of runs pays exactly that many entries; Stop after this run;
+leaving keeps the floor and vitality and going back costs nothing), `askedFor.test.ts` (the Treatise
+only while worked, one at a time; an older save starts with it off) and `e2e/asked-for.spec.ts`.
+
+## Town doors that hold still, and the Imprint Tree review (2026-11-14)
+
+**Town doors** (Fish, Jade Court Bazaar: the market, auction and teahouse "jump aside" as you click).
+Every button gives way on press with `transform: scale(0.97)` (index.css); the painted town's
+plaques were centred with `transform: translate(-50%, -50%)`, which the press replaced, so a plaque
+jumped half its size under the cursor and the release landed beside it. They are centred with the
+`translate` property now, which a press's scale stacks with. Their tab list holds only the plaques
+(the painting sits beside it, not in it), which was the axe `aria-required-children` fault.
+`world.spec.ts` checks each plaque stays within 3px while held and opens on a click.
+
+**The Imprint Tree** (an outside review of the tree, 2026-11-14, 22/40):
+- *The whole tree.* The zoom goes out past the one readable size to the whole tree (min 1); out
+  there only, nodes and words shrink with it (`--shrink`). A See the whole tree button beside Back
+  to the soul.
+- *Branches gone to.* A branch button centres the board on that branch at the readable size, as well
+  as dimming the others.
+- *What is engraved, apart.* `legacyModifierSources` says each bonus's `kind` (engraved, wheel, echo,
+  vow); the soul lists what is engraved, kept every life, apart from the wheel's turnings and this
+  life's Echo and Vow, each with when it counts, then all of them together as the game layers them.
+- *An inspector beside the board.* From 980px of the tree's own width the picked node is read in a
+  panel beside the board; narrower, in the sheet as before. It adds what the purchase leaves you.
+- *Upgrades you can afford, on the board.* An engraved node whose next rank you can afford wears a gold
+  mark; its tooltip names the next rank's cost.
+- *Only the way that is needed.* The picked node lights its cheapest route (`imprintRoute`), not every
+  ancestor and descendant; another parent it could grow from instead is drawn dashed and faint.
+- *Calm motion.* Engraved links are still (they flowed endlessly). Engraving traces its links once and
+  impresses the node, and says what it gave ("Steady Base engraved, rank 2: +5% Cultivation speed").
+  Both are off with reduced motion.
+- *Touch and tooltips.* Nodes take taps 10px beyond their edge; a tooltip near the board's top hangs
+  below the node, and near a side leans inward.
+- *A drag let go outside the board* now ends (useMapZoom listens for any release).
+Left for later: custom ink glyphs for the nodes (2D art, the owner's), and keystones that change how
+something works, as Ageless does (a balance pass).
+
+Checks: `legacyPlan.test.ts` (engraved apart from the wheel) and `imprints.spec.ts` (the whole tree
+inside the board, a branch button moves the view, the affordable mark, an engraving's message).
+
+## The things you asked for, release 4 (2026-11-14, roadmap stage 40)
+
+Added to the stage by the owner after Haru asked (save version still 111: migration key 110 also
+starts `favourites` empty).
+
+**Favourites kept on top** (Haru: "favoriting item so it stay on top whether it be an item in the
+inventory, food in a restaurant, goods in the market, pills in cultivation tab, pets, dao companion,
+a crafting recipe"). `state.favourites` holds keys: `item:<base id>`, `recipe:<action>`,
+`beast:<uid>`, `companion:<id>` (systems/presets.ts: `toggleFavourite`, `isFavourite`,
+`favouritesFirst`, at most `FAVOURITES_MAX`). A star (`ui/FavStar.tsx`) marks one, and starred
+things come first, the rest in the order they had: the Storage Ring (a gold star on the slot, and the
+star beside the selected item's name), the market's Buy and Sell lists and the restaurant's menu (an
+item is one favourite wherever it shows), Cultivation Pills, Your Beasts, the Dao Companion page's
+kindred spirits and friends, and recipes: a star over each card's corner, a Favourites section at the
+top of the profession, and first in the queue's recipe list.
+
+**A sidebar you fold and arrange** (Haru: "move these around and rearrange it like with discord
+servers or a drop down arrow like channels in a server"). Device settings `navOrder` and
+`navFolded`. Every group heading folds its group; a folded group still shows the page you are on,
+and a dot when something in it waits for you. Arrange the groups, at the foot of the sidebar, gives
+each heading up and down arrows; Back to the usual order forgets the order. `ui/navOrder.ts`: groups
+named in the order come first in it, any other keeps its own place after them. The fold button over
+each heading is named Fold or Unfold with the group's title as its description, so it never shares a
+name with the page of the same name (Combat, Legacy, The World).
+
+Checks: `presets.test.ts` (favourites first, an older save starts with none), `navOrder.test.ts` and
+`e2e/asked-for.spec.ts` (a starred item first in the ring; folding and moving groups).

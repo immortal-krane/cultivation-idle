@@ -1,19 +1,9 @@
-// The ladder now runs to Dao Ancestor, whose stage requirement is about 4.3e21, so the list has to
-// reach further than quintillions or the endgame prints "4300000.0Qi".
-//
-// Quintillion is 'Qn' rather than the usual 'Qi': in this game Qi is a resource with a bar at the
-// top of the screen, and "16.0Qi of qi" is a sentence nobody should have to parse. Nothing has ever
-// been large enough to print the old suffix — the previous ceiling was 4e10 — so no display changes.
-// The realms past Dao Ancestor (data/realms.ts, BEYOND) climb another twenty-odd powers of ten, so
-// the list runs on through the decillions to a vigintillion.
-const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qn', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'Ud', 'Dd', 'Td', 'Qad', 'Qid', 'Sxd', 'Spd', 'Ocd', 'Nod', 'Vg'];
+import { shortNumber } from '../engine/numText';
 
+// The ladder runs far past Dao Ancestor, so the short forms run to a vigintillion; the list and its
+// reasons live in engine/numText.ts, shared with the Chronicle's lines.
 export function fmt(n: number, digits = 1): string {
-  if (!Number.isFinite(n)) return '∞';
-  const abs = Math.abs(n);
-  if (abs < 1000) return abs < 10 && n % 1 !== 0 ? n.toFixed(digits) : Math.floor(n).toLocaleString();
-  const tier = Math.min(SUFFIXES.length - 1, Math.floor(Math.log10(abs) / 3));
-  return `${(n / Math.pow(1000, tier)).toFixed(digits)}${SUFFIXES[tier]}`;
+  return shortNumber(n, digits);
 }
 
 export function fmtInt(n: number): string {
@@ -101,6 +91,11 @@ const MODIFIER_LABELS: Record<string, [string, 'pct' | 'flat']> = {
   qiRegenPct: ['Qi regen', 'pct'],
   hpRegenPct: ['of max vitality regained a minute', 'pct'],
 };
+
+/** A bonus's name alone, as lists and filters show it: "cultivation speed". */
+export function modifierLabel(key: string): string {
+  return (MODIFIER_LABELS[key] ?? [key])[0];
+}
 
 export function describeModifier(key: string, value: number): string {
   const [label, kind] = MODIFIER_LABELS[key] ?? [key, 'flat'];

@@ -89,6 +89,30 @@ export function gearSetMissing(state: GameState, index: number): string[] {
   return missing;
 }
 
+const same = <T>(a: readonly T[] | null | undefined, b: readonly T[]) => !a || (a.length === b.length && a.every((x, i) => x === b[i]));
+
+/**
+ * Whether you are wearing set `index` now (roadmap stage 40, Haru: "sets should highlight the set
+ * currently in use"): every part it changes matches what you have on. Read from what you wear, so
+ * changing one piece by hand unmarks it, and two sets that change the same things can both be worn.
+ */
+export function gearSetWorn(state: GameState, index: number): boolean {
+  const set = state.gearSets[index];
+  if (!set) return false;
+  const on = set.parts ?? ALL_PARTS;
+  const p = state.player;
+  if ((on.gear || on.belt) && set.path !== p.activePath) return false;
+  if (on.gear && SLOTS.some((slot) => (set.gear[slot] ?? null) !== (state.equipment[slot] ?? null))) return false;
+  if (on.belt && !same(set.belt, p.loadout)) return false;
+  if (on.beasts && !same(set.beasts, state.beasts.companions)) return false;
+  if (on.treasures && !same(set.treasures, state.treasures.attuned)) return false;
+  if (on.title && (set.title ?? null) !== (p.title ?? null)) return false;
+  if (on.friends && !same([...set.friends].sort(), [...(state.companions.bonusPick ?? [])].sort())) return false;
+  if (on.daos && set.daos && !(same(set.daos.combat, state.legacy.daoBuild.combat) && same(set.daos.utility, state.legacy.daoBuild.utility))) return false;
+  if (on.formation && !same(set.formation, state.formations.slots)) return false;
+  return Object.values(on).some(Boolean);
+}
+
 /** The path a set is for, in words. */
 export function gearSetPath(state: GameState, index: number): string {
   const set = state.gearSets[index];
@@ -119,4 +143,32 @@ export function goalHave(state: GameState, itemId: string): number {
   return Object.keys(state.bank)
     .filter((id) => id === itemId || ITEMS[id]?.baseId === itemId)
     .reduce((sum, id) => sum + itemCount(state, id), 0);
+}
+
+// ── Favourites (roadmap stage 40, Haru: "favoriting item so it stay on top") ─────────────────────
+
+/** The most a save keeps, so a list of stars never grows without end. */
+export const FAVOURITES_MAX = 300;
+
+export function isFavourite(state: GameState, key: string): boolean {
+  return (state.favourites ?? []).includes(key);
+}
+
+/** Mark or unmark a favourite. Returns whether it is one now. */
+export function toggleFavourite(state: GameState, key: string): boolean {
+  const list = (state.favourites ??= []);
+  const at = list.indexOf(key);
+  if (at >= 0) {
+    list.splice(at, 1);
+    return false;
+  }
+  if (list.length >= FAVOURITES_MAX) list.shift();
+  list.push(key);
+  return true;
+}
+
+/** A list with its favourites first, each part in the order it had. */
+export function favouritesFirst<T>(state: GameState, list: readonly T[], keyOf: (x: T) => string): T[] {
+  const fav = new Set(state.favourites ?? []);
+  return [...list.filter((x) => fav.has(keyOf(x))), ...list.filter((x) => !fav.has(keyOf(x)))];
 }

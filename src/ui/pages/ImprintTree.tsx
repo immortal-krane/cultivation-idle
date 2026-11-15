@@ -1,6 +1,6 @@
-import { useLayoutEffect, useState, type CSSProperties, type FocusEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent } from 'react';
 import { PERK_BY_ID, perkCost, TREE, TREE_BRANCHES, TREE_BY_PERK, treePosition, treeRadius, WISDOM_DAYS_PER_PCT } from '../../data/legacy';
-import { perkBuyCheck, perkRank, wisdomOfAge } from '../../engine/systems/legacy';
+import { legacyModifierSources, perkBuyCheck, perkRank, wisdomOfAge } from '../../engine/systems/legacy';
 import { imprintRoute, legacyTotals, masteryCost } from '../../engine/systems/legacyPlan';
 import { Modal, ModifierList } from '../components';
 import { describeModifier, fmt } from '../format';
@@ -28,20 +28,12 @@ const TREE_PX = 1000;
 const SPREAD = 1.35;
 /** How far in from that size the zoom goes. Only the distances grow; the nodes and words do not. */
 const ZOOM_ROOM = 2.5;
+/** From this width the picked node is read in a panel beside the board instead of a sheet over it. */
+const INSPECTOR_FROM_PX = 980;
+/** How long a fresh engraving's links are traced, once. */
+const TRACE_MS = 1400;
 
 type NodeState = 'mastered' | 'owned' | 'open' | 'dear' | 'locked';
-
-/** Everything a node grows from, all the way back to the soul. */
-function before(perk: string, out = new Set<string>()): Set<string> {
-  for (const f of TREE_BY_PERK[perk]?.from ?? []) if (!out.has(f)) before(f, out.add(f));
-  return out;
-}
-
-/** Everything that grows from a node, all the way out. */
-function after(perk: string, out = new Set<string>()): Set<string> {
-  for (const n of TREE) if (n.from.includes(perk) && !out.has(n.perk)) after(n.perk, out.add(n.perk));
-  return out;
-}
 
 /** A gentle arc between two points, bowed away from the soul, so the board reads as a constellation. */
 function arc(a: { x: number; y: number }, b: { x: number; y: number }): string {
@@ -59,18 +51,35 @@ export function ImprintTree() {
   const [hovered, setHovered] = useState<string | null>(null);
   const [branch, setBranch] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
+  // What was last engraved here, and what it gave: its links traced once, the gain said in words.
+  const [engravedNow, setEngravedNow] = useState<{ perk: string; text: string } | null>(null);
   // A route planned from a node's sheet (roadmap stage 39): drawn on the board, never bought for you.
   const [plan, setPlan] = useState<string | null>(null);
   const route = plan ? imprintRoute(s, plan) : null;
   const planned = new Set(route?.steps.map((x) => x.perk) ?? []);
   const [size, setSize] = useState({ w: 0, h: 0 });
+  // Wide enough for the inspector beside the board (the 2026-11-14 tree review: comparing nodes
+  // through a dialog each time was slow); narrower, the sheet opens over it as before.
+  const section = useRef<HTMLElement | null>(null);
+  const [roomy, setRoomy] = useState(false);
+  useLayoutEffect(() => {
+    const el = section.current;
+    if (!el) return;
+    const measure = () => setRoomy(el.clientWidth >= INSPECTOR_FROM_PX);
+    measure();
+    const seen = new ResizeObserver(measure);
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
   // How far in the board must start for the tree to be its one size, and the shares of the board
   // that size comes to each way.
   const wide = TREE_PX * SPREAD;
   const fit = size.h ? Math.max(1, TREE_PX / size.h, wide / size.w) : 1;
   const kx = size.w ? wide / (size.w * fit) : 1;
   const ky = size.h ? TREE_PX / (size.h * fit) : 1;
-  const zoom = useMapZoom({ min: fit, max: fit * ZOOM_ROOM });
+  // Out past the one size to the whole tree at once (the review: a phone never saw the whole of it);
+  // the nodes and words shrink with it there, and only there.
+  const zoom = useMapZoom({ min: 1, max: fit * ZOOM_ROOM });
   useLayoutEffect(() => {
     const el = zoom.box.current;
     if (!el) return;
@@ -83,11 +92,34 @@ export function ImprintTree() {
   const { focus } = zoom;
   useLayoutEffect(() => focus(0.5, 0.5, fit), [focus, fit]);
   const place = (p: { x: number; y: number }) => ({ x: 0.5 + (p.x - 0.5) * kx, y: 0.5 + (p.y - 0.5) * ky });
-  const home = zoom.z <= fit && Math.abs(zoom.ox - (0.5 - 0.5 / zoom.z)) < 0.001 && Math.abs(zoom.oy - (0.5 - 0.5 / zoom.z)) < 0.001;
+  const centred = (z: number) => Math.abs(zoom.z - z) < 0.001 && Math.abs(zoom.ox - (0.5 - 0.5 / z)) < 0.001 && Math.abs(zoom.oy - (0.5 - 0.5 / z)) < 0.001;
+  const whole = zoom.z <= 1.001;
+  const shrink = Math.min(1, zoom.z / fit);
   const open = (perk: string) => {
     setPicked(perk);
-    setSheet(true);
+    if (!roomy) setSheet(true);
   };
+  const at = (perk: string) => place(treePosition(TREE_BY_PERK[perk]));
+  // A branch picked out is also gone to: the board centres on it at the readable size.
+  const showBranch = (id: string | null) => {
+    setBranch(id);
+    if (!id) return focus(0.5, 0.5, fit);
+    const nodes = TREE.filter((n) => n.branch === id).map((n) => at(n.perk));
+    focus(nodes.reduce((a, p) => a + p.x, 0) / nodes.length, nodes.reduce((a, p) => a + p.y, 0) / nodes.length, fit);
+  };
+  const engrave = (perk: string) => {
+    const def = PERK_BY_ID[perk];
+    const before = perkRank(game.state, perk);
+    game.buyPerk(perk);
+    if (perkRank(game.state, perk) === before) return;
+    const gain = def.perRank?.map((m) => describeModifier(m.key, m.value)).join(', ');
+    setEngravedNow({ perk, text: `${def.name} engraved, rank ${before + 1}${gain ? `: ${gain}` : ''}.` });
+  };
+  useEffect(() => {
+    if (!engravedNow) return;
+    const t = setTimeout(() => setEngravedNow((e) => (e === engravedNow ? null : e)), TRACE_MS);
+    return () => clearTimeout(t);
+  }, [engravedNow]);
 
   const stateOf = (perk: string): NodeState => {
     const rank = perkRank(s, perk);
@@ -99,25 +131,41 @@ export function ImprintTree() {
     // Open by the tree, short only of imprints.
     return check.cost !== null ? 'dear' : 'locked';
   };
-  const at = (perk: string) => place(treePosition(TREE_BY_PERK[perk]));
   const engraved = TREE.filter((n) => perkRank(s, n.perk) > 0).length;
-  const lit = picked === 'soul' ? new Set<string>() : new Set([picked, ...before(picked), ...after(picked)]);
+  // The way to the picked node, and only that: the cheapest parents it needs, not every node it could
+  // grow from or everything that grows from it (the review: alternatives read as requirements).
+  const pickedRoute = picked === 'soul' ? null : imprintRoute(s, picked);
+  const lit = picked === 'soul' ? new Set<string>() : new Set([picked, ...(pickedRoute?.steps.map((x) => x.perk) ?? [])]);
   const inBranch = (perk: string) => !branch || TREE_BY_PERK[perk].branch === branch || TREE_BY_PERK[perk].from.some((f) => TREE_BY_PERK[f].branch === branch);
+  const inspector =
+    picked === 'soul' ? (
+      <SoulDetail />
+    ) : (
+      <NodeDetail
+        perk={picked}
+        planned={plan === picked}
+        onEngrave={() => engrave(picked)}
+        onPlan={(on) => {
+          setPlan(on ? picked : null);
+          if (on) setSheet(false);
+        }}
+      />
+    );
 
   return (
-    <section className="panel col mb-4">
+    <section ref={section} className="panel col mb-4">
       <div className="spread wrap">
         <h3>The Imprint Tree</h3>
         <span className="gold">
           {fmt(s.legacy.imprints)} Dao Imprints <span className="faint text-xs">· {engraved} of {TREE.length} engraved</span>
         </span>
       </div>
-      <div className="row wrap imprint-legend" role="group" aria-label="Show one branch">
-        <button type="button" className={`small ${branch === null ? 'active' : ''}`} aria-pressed={branch === null} onClick={() => setBranch(null)}>
+      <div className="row wrap imprint-legend" role="group" aria-label="Go to one branch">
+        <button type="button" className={`small ${branch === null ? 'active' : ''}`} aria-pressed={branch === null} onClick={() => showBranch(null)}>
           Every branch
         </button>
         {TREE_BRANCHES.map((b) => (
-          <button key={b.id} type="button" className={`small ${branch === b.id ? 'active' : ''}`} aria-pressed={branch === b.id} onClick={() => setBranch(branch === b.id ? null : b.id)}>
+          <button key={b.id} type="button" className={`small ${branch === b.id ? 'active' : ''}`} aria-pressed={branch === b.id} onClick={() => showBranch(branch === b.id ? null : b.id)}>
             {b.name}
           </button>
         ))}
@@ -134,100 +182,126 @@ export function ImprintTree() {
           </button>
         </div>
       )}
-      <div className="map-mount">
-        <span className="map-roller" aria-hidden="true" />
-        <div className="map-silk imprint-wrap">
-          <div ref={zoom.box} className={`imprint-board ${zoom.z > 1 ? 'zoomed' : ''}`} role="group" aria-label="The imprint tree" {...zoom.handlers}>
-            <div className="imprint-canvas" style={{ transform: `translate(${-zoom.ox * zoom.z * 100}%, ${-zoom.oy * zoom.z * 100}%) scale(${zoom.z})`, '--unzoom': 1 / zoom.z } as CSSProperties}>
-              <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" className="imprint-lines" aria-hidden="true" focusable="false">
-                {[1, 2, 3, 4, 5].map((ring) => (
-                  <ellipse key={ring} cx={500} cy={500} rx={treeRadius(ring) * kx * 1000} ry={treeRadius(ring) * ky * 1000} className="imprint-ring" />
-                ))}
-                {TREE.map((n) => {
-                  const to = at(n.perk);
-                  const froms = n.from.length ? n.from.map((f) => ({ id: f, p: at(f) })) : [{ id: 'soul', p: { x: 0.5, y: 0.5 } }];
-                  return froms.map((f) => {
-                    const on = perkRank(s, n.perk) > 0 && (f.id === 'soul' || perkRank(s, f.id) > 0);
-                    const path = lit.has(n.perk) && (f.id === 'soul' || lit.has(f.id));
-                    const faded = !inBranch(n.perk);
-                    const inPlan = planned.has(n.perk) && (f.id === 'soul' || planned.has(f.id) || perkRank(s, f.id) > 0);
-                    return (
-                      <path
-                        key={`${f.id}-${n.perk}`}
-                        d={arc(f.p, to)}
-                        className={`imprint-link ${on ? 'lit' : ''} ${path ? 'path' : ''} ${faded ? 'faded' : ''} ${inPlan ? 'planned' : ''}`}
-                      />
-                    );
-                  });
-                })}
-              </svg>
-              <button type="button" className={`imprint-soul ${picked === 'soul' ? 'picked' : ''}`} aria-label="Your soul: what you carry" aria-pressed={picked === 'soul'} onClick={() => open('soul')}>
-                <span className="han" aria-hidden="true">
-                  魂
-                </span>
-              </button>
-              {TREE_BRANCHES.map((b) => {
-                // Beside the branch's keystone, not over it: a little round from the branch's line.
-                const r = treeRadius(5.4);
-                const a = ((b.angle + 17) * Math.PI) / 180;
-                const { x, y } = place({ x: 0.5 + Math.cos(a) * r, y: 0.5 + Math.sin(a) * r });
-                return (
-                  <span key={b.id} className={`imprint-branch ${branch && branch !== b.id ? 'faded' : ''}`} style={{ left: `${x * 100}%`, top: `${y * 100}%` }} aria-hidden="true">
-                    {b.name}
+      <div className={roomy ? 'imprint-layout' : undefined}>
+        <div className="map-mount">
+          <span className="map-roller" aria-hidden="true" />
+          <div className="map-silk imprint-wrap">
+            <div ref={zoom.box} className={`imprint-board ${zoom.z > 1 ? 'zoomed' : ''} ${whole ? 'whole' : ''}`} role="group" aria-label="The imprint tree" {...zoom.handlers}>
+              <div
+                className="imprint-canvas"
+                style={{ transform: `translate(${-zoom.ox * zoom.z * 100}%, ${-zoom.oy * zoom.z * 100}%) scale(${zoom.z})`, '--unzoom': 1 / zoom.z, '--shrink': shrink } as CSSProperties}
+              >
+                <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" className="imprint-lines" aria-hidden="true" focusable="false">
+                  {[1, 2, 3, 4, 5].map((ring) => (
+                    <ellipse key={ring} cx={500} cy={500} rx={treeRadius(ring) * kx * 1000} ry={treeRadius(ring) * ky * 1000} className="imprint-ring" />
+                  ))}
+                  {TREE.map((n) => {
+                    const to = at(n.perk);
+                    const froms = n.from.length ? n.from.map((f) => ({ id: f, p: at(f) })) : [{ id: 'soul', p: { x: 0.5, y: 0.5 } }];
+                    return froms.map((f) => {
+                      const fromHeld = f.id === 'soul' || perkRank(s, f.id) > 0;
+                      const on = perkRank(s, n.perk) > 0 && fromHeld;
+                      const path = lit.has(n.perk) && (f.id === 'soul' || lit.has(f.id) || fromHeld);
+                      // Another parent the picked node could grow from instead: shown, but not as needed.
+                      const alt = !path && lit.has(n.perk) && n.needs !== 'all' && !on;
+                      const faded = !inBranch(n.perk);
+                      const inPlan = planned.has(n.perk) && (f.id === 'soul' || planned.has(f.id) || perkRank(s, f.id) > 0);
+                      const trace = engravedNow?.perk === n.perk && fromHeld;
+                      return (
+                        <path
+                          key={`${f.id}-${n.perk}`}
+                          d={arc(f.p, to)}
+                          pathLength={trace ? 1 : undefined}
+                          className={`imprint-link ${on ? 'lit' : ''} ${path ? 'path' : ''} ${alt ? 'alt' : ''} ${faded ? 'faded' : ''} ${inPlan ? 'planned' : ''} ${trace ? 'trace' : ''}`}
+                        />
+                      );
+                    });
+                  })}
+                </svg>
+                <button type="button" className={`imprint-soul ${picked === 'soul' ? 'picked' : ''}`} aria-label="Your soul: what you carry" aria-pressed={picked === 'soul'} onClick={() => open('soul')}>
+                  <span className="han" aria-hidden="true">
+                    魂
                   </span>
-                );
-              })}
-              {TREE.map((n) => {
-                const def = PERK_BY_ID[n.perk];
-                const rank = perkRank(s, n.perk);
-                const st = stateOf(n.perk);
-                const p = at(n.perk);
-                return (
-                  <button
-                    key={n.perk}
-                    type="button"
-                    className={`imprint-node ${st} ${def.kind} ${n.tier ?? ''} ${picked === n.perk ? 'picked' : ''} ${lit.has(n.perk) ? 'on-path' : ''} ${planned.has(n.perk) ? 'planned' : ''} ${inBranch(n.perk) ? '' : 'faded'}`}
-                    style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}
-                    aria-pressed={picked === n.perk}
-                    aria-label={`${def.name}, rank ${rank} of ${def.maxRank}${st === 'locked' ? ', not open yet' : st === 'dear' ? ', open, but you have too few imprints' : st === 'open' ? ', open to engrave' : ''}`}
-                    onClick={() => open(n.perk)}
-                    onPointerEnter={() => setHovered(n.perk)}
-                    onPointerLeave={() => setHovered((h) => (h === n.perk ? null : h))}
-                    onFocus={(e: FocusEvent<HTMLElement>) => {
-                      setHovered(n.perk);
-                      // Reached by the keyboard: the board goes to it, for it may be outside the window.
-                      if (e.currentTarget.matches(':focus-visible')) zoom.focus(p.x, p.y, zoom.z);
-                    }}
-                    onBlur={() => setHovered((h) => (h === n.perk ? null : h))}
-                  >
-                    <span className="imprint-icon" aria-hidden="true">
-                      {def.icon}
+                </button>
+                {TREE_BRANCHES.map((b) => {
+                  // Beside the branch's keystone, not over it: a little round from the branch's line.
+                  const r = treeRadius(5.4);
+                  const a = ((b.angle + 17) * Math.PI) / 180;
+                  const { x, y } = place({ x: 0.5 + Math.cos(a) * r, y: 0.5 + Math.sin(a) * r });
+                  return (
+                    <span key={b.id} className={`imprint-branch ${branch && branch !== b.id ? 'faded' : ''}`} style={{ left: `${x * 100}%`, top: `${y * 100}%` }} aria-hidden="true">
+                      {b.name}
                     </span>
-                    {rank > 0 && (
-                      <span className="imprint-rank" aria-hidden="true">
-                        {rank}/{def.maxRank}
+                  );
+                })}
+                {TREE.map((n) => {
+                  const def = PERK_BY_ID[n.perk];
+                  const rank = perkRank(s, n.perk);
+                  const st = stateOf(n.perk);
+                  const p = at(n.perk);
+                  // An engraved node whose next rank you can afford now, marked on the board itself.
+                  const raise = st === 'owned' && perkBuyCheck(s, n.perk).ok;
+                  return (
+                    <button
+                      key={n.perk}
+                      type="button"
+                      className={`imprint-node ${st} ${def.kind} ${n.tier ?? ''} ${picked === n.perk ? 'picked' : ''} ${lit.has(n.perk) ? 'on-path' : ''} ${planned.has(n.perk) ? 'planned' : ''} ${raise ? 'can-raise' : ''} ${engravedNow?.perk === n.perk ? 'just-engraved' : ''} ${inBranch(n.perk) ? '' : 'faded'}`}
+                      style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}
+                      aria-pressed={picked === n.perk}
+                      aria-label={`${def.name}, rank ${rank} of ${def.maxRank}${st === 'locked' ? ', not open yet' : st === 'dear' ? ', open, but you have too few imprints' : st === 'open' ? ', open to engrave' : raise ? ', next rank affordable' : ''}`}
+                      onClick={() => open(n.perk)}
+                      onPointerEnter={() => setHovered(n.perk)}
+                      onPointerLeave={() => setHovered((h) => (h === n.perk ? null : h))}
+                      onFocus={(e: FocusEvent<HTMLElement>) => {
+                        setHovered(n.perk);
+                        // Reached by the keyboard: the board goes to it, for it may be outside the window.
+                        if (e.currentTarget.matches(':focus-visible')) zoom.focus(p.x, p.y, Math.max(zoom.z, fit));
+                      }}
+                      onBlur={() => setHovered((h) => (h === n.perk ? null : h))}
+                    >
+                      <span className="imprint-icon" aria-hidden="true">
+                        {def.icon}
                       </span>
-                    )}
-                  </button>
-                );
-              })}
-              {hovered && <HoverLabel perk={hovered} state={stateOf(hovered)} at={at(hovered)} />}
+                      {rank > 0 && (
+                        <span className="imprint-rank" aria-hidden="true">
+                          {rank}/{def.maxRank}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+                {hovered && <HoverLabel perk={hovered} state={stateOf(hovered)} at={at(hovered)} view={zoom} />}
+              </div>
+            </div>
+            <div className="wm-zoom imprint-zoom" role="group" aria-label="Zoom the tree">
+              <button type="button" className="small" onClick={zoom.zoomIn} disabled={zoom.z >= fit * ZOOM_ROOM} aria-label="Zoom in">
+                +
+              </button>
+              <button type="button" className="small" onClick={zoom.zoomOut} disabled={whole} aria-label="Zoom out">
+                −
+              </button>
+              <button type="button" className="small" onClick={() => focus(0.5, 0.5, 1)} disabled={whole} aria-label="See the whole tree">
+                ◎
+              </button>
+              <button type="button" className="small" onClick={() => focus(0.5, 0.5, fit)} disabled={centred(fit)} aria-label="Back to the soul">
+                ⤢
+              </button>
             </div>
           </div>
-          <div className="wm-zoom imprint-zoom" role="group" aria-label="Zoom the tree">
-            <button type="button" className="small" onClick={zoom.zoomIn} disabled={zoom.z >= fit * ZOOM_ROOM} aria-label="Zoom in">
-              +
-            </button>
-            <button type="button" className="small" onClick={zoom.zoomOut} disabled={zoom.z <= fit} aria-label="Zoom out">
-              −
-            </button>
-            <button type="button" className="small" onClick={() => zoom.focus(0.5, 0.5, fit)} disabled={home} aria-label="Back to the soul">
-              ⤢
-            </button>
-          </div>
+          <span className="map-roller" aria-hidden="true" />
         </div>
-        <span className="map-roller" aria-hidden="true" />
+        {roomy && (
+          <aside className="panel col imprint-inspector" aria-label={picked === 'soul' ? 'Your soul' : PERK_BY_ID[picked].name}>
+            <h4 className="imprint-inspector-title">{picked === 'soul' ? 'Your soul' : PERK_BY_ID[picked].name}</h4>
+            {inspector}
+          </aside>
+        )}
       </div>
+      {engravedNow && (
+        <span className="jade text-sm" role="status">
+          {engravedNow.text}
+        </span>
+      )}
       <div className="row wrap imprint-key faint text-xs" aria-label="What the nodes mean">
         <span>
           <span className="key-dot round" /> Soul perk, works now
@@ -245,46 +319,46 @@ export function ImprintTree() {
           <span className="key-dot owned" /> Engraved
         </span>
         <span>
+          <span className="key-dot raise" /> Next rank affordable
+        </span>
+        <span>
           <span className="key-dot mastered" /> Mastered
         </span>
       </div>
-      {sheet && (
+      {sheet && !roomy && (
         <Modal title={picked === 'soul' ? 'Your soul' : PERK_BY_ID[picked].name} onClose={() => setSheet(false)}>
-          {picked === 'soul' ? (
-            <SoulDetail />
-          ) : (
-            <NodeDetail
-              perk={picked}
-              planned={plan === picked}
-              onPlan={(on) => {
-                setPlan(on ? picked : null);
-                if (on) setSheet(false);
-              }}
-            />
-          )}
+          {inspector}
         </Modal>
       )}
     </section>
   );
 }
 
-/** A node's name and what stands in its way, beside it while pointed at or focused. */
-function HoverLabel({ perk, state, at: p }: { perk: string; state: NodeState; at: { x: number; y: number } }) {
+/**
+ * A node's name and what stands in its way, beside it while pointed at or focused. Kept inside the
+ * board: near its top it sits below the node, and near either side it leans inward.
+ */
+function HoverLabel({ perk, state, at: p, view }: { perk: string; state: NodeState; at: { x: number; y: number }; view: { z: number; ox: number; oy: number } }) {
   const s = useGame().state;
   const def = PERK_BY_ID[perk];
   const check = perkBuyCheck(s, perk);
+  const rank = perkRank(s, perk);
   const word =
     state === 'mastered'
       ? 'Mastered'
       : state === 'owned'
-        ? `Rank ${perkRank(s, perk)} of ${def.maxRank}`
+        ? `Rank ${rank} of ${def.maxRank} · next ${fmt(perkCost(def, rank))} imprints${check.ok ? ', affordable' : ''}`
         : state === 'open'
           ? `Open · ${fmt(perkCost(def, 0))} imprints`
           : state === 'dear'
             ? `${fmt(perkCost(def, 0))} imprints, more than you have`
             : (check.reason ?? 'Not open yet');
+  // Where the node sits in the window now, 0 to 1 across.
+  const wx = (p.x - view.ox) * view.z;
+  const wy = (p.y - view.oy) * view.z;
+  const side = `${wy < 0.18 ? 'below' : ''} ${wx < 0.15 ? 'lean-right' : wx > 0.85 ? 'lean-left' : ''}`;
   return (
-    <span className="imprint-hover" role="tooltip" style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}>
+    <span className={`imprint-hover ${side}`} role="tooltip" style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}>
       <strong>{def.name}</strong>
       <span className="faint">{word}</span>
     </span>
@@ -292,9 +366,8 @@ function HoverLabel({ perk, state, at: p }: { perk: string; state: NodeState; at
 }
 
 /** The picked node, read and engraved: the panel beside the board. */
-function NodeDetail({ perk, planned, onPlan }: { perk: string; planned: boolean; onPlan: (on: boolean) => void }) {
-  const game = useGame();
-  const s = game.state;
+function NodeDetail({ perk, planned, onPlan, onEngrave }: { perk: string; planned: boolean; onPlan: (on: boolean) => void; onEngrave: () => void }) {
+  const s = useGame().state;
   const def = PERK_BY_ID[perk];
   const node = TREE_BY_PERK[perk];
   const rank = perkRank(s, perk);
@@ -337,9 +410,10 @@ function NodeDetail({ perk, planned, onPlan }: { perk: string; planned: boolean;
           {node.needs === 'all' && node.from.length > 1 ? ', both' : ''}.
         </span>
       )}
-      <button className="primary" disabled={!check.ok} onClick={() => game.buyPerk(perk)}>
+      <button className="primary" disabled={!check.ok} onClick={onEngrave}>
         {maxed ? 'Mastered' : `Engrave for ${fmt(perkCost(def, rank))} imprints`}
       </button>
+      {!maxed && check.ok && <span className="faint text-xs">Leaves you {fmt(s.legacy.imprints - perkCost(def, rank))} of your {fmt(s.legacy.imprints)} imprints.</span>}
       {!check.ok && !maxed && <span className="faint text-xs">{check.reason}</span>}
       <RoutePlan perk={perk} planned={planned} onPlan={onPlan} />
     </div>
@@ -390,36 +464,49 @@ function RoutePlan({ perk, planned, onPlan }: { perk: string; planned: boolean; 
 }
 
 /**
- * The soul in the middle: what every engraved node adds up to, and the imprints behind it. The
- * layers multiply as they do in the game (legacyPlan.ts, legacyTotals; review F30), and where more
- * than one layer meets the sheet shows the sum.
+ * The soul in the middle: what you have engraved, which every life keeps, set apart from what else
+ * your past lives give now: the wheel's turnings, and this life's Echo and Vow (the 2026-11-14 tree
+ * review: it summed all of them under "soul perks"). Layers multiply as they do in the game
+ * (legacyPlan.ts, legacyTotals; review F30).
  */
 function SoulDetail() {
   const s = useGame().state;
-  const totals = legacyTotals(s);
+  const r = (n: number) => Math.round(n * 10) / 10;
+  const engraved = legacyTotals(s, (k) => k === 'engraved');
+  const others = legacyModifierSources(s).filter((x) => x.kind !== 'engraved');
+  const all = legacyTotals(s);
   const births = TREE.filter((n) => PERK_BY_ID[n.perk].kind === 'birth' && perkRank(s, n.perk) > 0).map((n) => PERK_BY_ID[n.perk]);
+  const when: Record<string, string> = { wheel: 'from lives already lived, in every life after', echo: 'this life only, chosen at its birth', vow: 'this life only, sworn at its birth' };
   return (
     <div className="imprint-detail col">
       <span className="faint text-xs">
         Life {s.legacy.lives + 1} · {fmt(s.legacy.imprints)} imprints to spend · {fmt(s.legacy.totalImprints)} earned in all
       </span>
-      {totals.length ? (
+      <span className="text-sm">Engraved in your soul, kept every life</span>
+      {engraved.length ? <ModifierList modifiers={engraved.map((t) => ({ key: t.key, value: r(t.value) }))} /> : <span className="faint text-xs">Nothing engraved yet. Start beside the soul, on any branch.</span>}
+      {births.length > 0 && <span className="faint text-xs">At your next birth: {births.map((b) => `${b.name} ${perkRank(s, b.id)}`).join(', ')}.</span>}
+      {others.length > 0 && (
         <>
-          <span className="faint text-xs">Everything your past lives give, together, working now</span>
-          <ModifierList modifiers={totals.map((t) => ({ key: t.key, value: Math.round(t.value * 10) / 10 }))} />
-          {totals
+          <span className="text-sm">Also from your past lives, not engraved</span>
+          {others.map((o) => (
+            <div key={o.source} className="col" style={{ gap: 2 }}>
+              <span className="text-xs">
+                {o.source} <span className="faint">· {when[o.kind]}</span>
+              </span>
+              <ModifierList modifiers={o.modifiers} />
+            </div>
+          ))}
+          <span className="faint text-xs">Together with what is engraved, as the game applies them:</span>
+          <ModifierList modifiers={all.map((t) => ({ key: t.key, value: r(t.value) }))} />
+          {all
             .filter((t) => t.layers.length > 1)
             .map((t) => (
               <span key={t.key} className="faint text-xs">
-                {describeModifier(t.key, Math.round(t.value * 10) / 10).split(' ').slice(1).join(' ')}:{' '}
-                {t.layers.map((l) => `${l.name} +${Math.round(l.pct * 10) / 10}%`).join(' × ')}, which multiply.
+                {describeModifier(t.key, r(t.value)).split(' ').slice(1).join(' ')}: {t.layers.map((l) => `${l.name} +${r(l.pct)}%`).join(' × ')}, which multiply.
               </span>
             ))}
         </>
-      ) : (
-        <span className="text-sm">Nothing engraved yet. Start beside the soul, on any branch.</span>
       )}
-      {births.length > 0 && <span className="faint text-xs">At your next birth: {births.map((b) => `${b.name} ${perkRank(s, b.id)}`).join(', ')}.</span>}
     </div>
   );
 }

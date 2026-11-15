@@ -152,26 +152,40 @@ test.describe('the world', () => {
     await expect(page.getByRole('group', { name: 'World map' })).toBeVisible();
   });
 
-  test("a town's doors sit on one row, every name whole", async ({ page }) => {
-    // In the narrower card, wrapping buttons put the Teahouse on a line of its own; as tiles on a
-    // phone, "Restaurant" broke into "Restaura / nt".
+  test("a town's doors sit on its painting, every name whole, and hold still when pressed", async ({ page }) => {
+    // The town is a painting now, each door a plaque on its building (data/townView.ts). A pressed
+    // button gives way with transform: scale, which replaced the plaque's centring, so it jumped half
+    // its size under the cursor and the click missed (Fish, Jade Court Bazaar).
     await openPlace(page, saveIn('azureFoothills'), /^Cloudrest Town/);
     const doors = page.getByRole('tablist', { name: 'Places in Cloudrest Town' }).getByRole('tab');
     await expect(doors).toHaveCount(4);
+    const view = (await page.locator('.town-view').boundingBox())!;
     const shape = await doors.evaluateAll((tabs) =>
       tabs.map((t) => {
-        const name = t.lastElementChild as HTMLElement;
-        const lineHeight = parseFloat(getComputedStyle(name).lineHeight) || parseFloat(getComputedStyle(name).fontSize) * 1.2;
-        return {
-          name: name.innerText,
-          top: Math.round(t.getBoundingClientRect().top),
-          oneLine: name.getBoundingClientRect().height < lineHeight * 1.5,
-          fits: name.getBoundingClientRect().width <= t.clientWidth + 0.5,
-        };
+        const r = t.getBoundingClientRect();
+        // The lines the name itself takes (a phone's door is taller, for the thumb, not wrapped).
+        const range = document.createRange();
+        range.selectNodeContents(t);
+        const lines = new Set([...range.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top)));
+        return { name: (t as HTMLElement).innerText, left: r.left, right: r.right, top: r.top, bottom: r.bottom, oneLine: lines.size <= 1 };
       }),
     );
-    expect(new Set(shape.map((d) => d.top)).size, `the doors wrapped onto more than one row: ${JSON.stringify(shape)}`).toBe(1);
-    expect(shape.filter((d) => !d.oneLine || !d.fits).map((d) => d.name), 'names broken or cut off').toEqual([]);
+    expect(shape.filter((d) => !d.oneLine).map((d) => d.name), 'names broken onto two lines').toEqual([]);
+    const outside = shape.filter((d) => d.left < view.x - 1 || d.right > view.x + view.width + 1 || d.top < view.y - 1 || d.bottom > view.y + view.height + 1);
+    expect(outside.map((d) => d.name), 'doors off the painting').toEqual([]);
+
+    for (let i = 0; i < 4; i++) {
+      const door = doors.nth(i);
+      const before = (await door.boundingBox())!;
+      await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+      await page.mouse.down();
+      const held = (await door.boundingBox())!;
+      // Giving way a little is fine; jumping is not.
+      expect(Math.abs(held.x + held.width / 2 - (before.x + before.width / 2)), 'the door moved under the cursor').toBeLessThan(3);
+      expect(Math.abs(held.y + held.height / 2 - (before.y + before.height / 2)), 'the door moved under the cursor').toBeLessThan(3);
+      await page.mouse.up();
+      await expect(door).toHaveAttribute('aria-selected', 'true');
+    }
   });
 
   test('a place is a scene: the painting shown whole, the content a card laid on it', async ({ page }, info) => {

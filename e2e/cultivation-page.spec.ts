@@ -63,7 +63,6 @@ test.describe('the Cultivation page', () => {
       await first.click();
     }
     await expect(page.locator('.tribulation-fold')).toHaveAttribute('open', '');
-    await expect(page.locator('.circulation-settings')).toHaveAttribute('open', '');
     await expect(page.getByRole('group', { name: 'Pace' })).toBeVisible();
     await audit(page, 'Cultivation page, every fold open');
   });
@@ -122,7 +121,7 @@ test.describe('the Cultivation page', () => {
     await expect.poll(() => moving.evaluate((el) => getComputedStyle(el).animationPlayState)).toBe('running');
   });
 
-  test('offers a gentler pace from the turbulence warning, with the pace itself folded', async ({ page }) => {
+  test('offers a gentler pace from the turbulence warning, with the pace in view (roadmap stage 40)', async ({ page }) => {
     await open(page, (s) => {
       s.player.stage = 1;
       s.player.cultivation = 0;
@@ -131,9 +130,9 @@ test.describe('the Cultivation page', () => {
       s.circulation.turbulence = 75;
       s.circulation.pace = 'forceful';
     });
-    const settings = page.locator('.circulation-settings > summary');
-    await expect(settings).toContainText('Forceful');
+    const pace = page.getByRole('group', { name: 'Pace' });
+    await expect(pace.getByRole('button', { name: 'Forceful' })).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: 'Slow to Steady' }).click();
-    await expect(settings).toContainText('Steady');
+    await expect(pace.getByRole('button', { name: 'Steady' })).toHaveAttribute('aria-pressed', 'true');
   });
 });

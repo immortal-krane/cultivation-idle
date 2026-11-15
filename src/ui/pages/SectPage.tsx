@@ -27,6 +27,7 @@ import { useGame } from '../useGame';
 import './cultivation.css';
 import { PageGlyph } from '../art/Art';
 import { SectEmblem } from '../art/SectEmblem';
+import { QtyBuy } from '../QtyBuy';
 
 export function SectPage() {
   const game = useGame();
@@ -264,7 +265,7 @@ function MemberView({ sect }: { sect: SectDef }) {
                   <Bar value={prog.value} max={m.qty} label={`${fmt(prog.value)} / ${fmt(m.qty)}`} />
                   <div className="spread wrap">
                     <span className="faint text-xs">
-                      Reward: 🎖️ {m.contribution} · 💠 <Num n={m.stones} />
+                      Reward: 🎖️ {fmt(m.contribution)} · 💠 <Num n={m.stones} />
                       {sect.missionKarma !== 0 && ` · ${sect.missionKarma > 0 ? '+' : ''}${sect.missionKarma} karma`}
                     </span>
                     <span className="row">
@@ -594,26 +595,22 @@ function ShelfRow({ entry: e, shop }: { entry: ShopEntry; shop: 'treasury' | 'li
   );
 }
 
-/** Exchange one, ten or a hundred at a time, as the town markets sell (WalterGrey). */
-const EXCHANGE_AMOUNTS = [1, 10, 100];
-
+/**
+ * Exchange as many as you choose in one press (roadmap stage 40, flawzz), as the town markets sell:
+ * a count, and Most for as many as your contribution allows.
+ */
 function ExchangeButtons({ shop, itemId, cost, locked }: { shop: 'treasury' | 'library'; itemId: string; cost: number; locked: boolean }) {
   const game = useGame();
   const s = game.state;
   return (
-    <>
-      {EXCHANGE_AMOUNTS.map((n) => (
-        <button
-          key={n}
-          className="small"
-          disabled={locked || s.sect.contribution < cost * n}
-          aria-label={`Exchange for ${n} ${ITEMS[itemId].name}`}
-          onClick={() => game.buySectItem(shop, itemId, n)}
-        >
-          ×{n}
-        </button>
-      ))}
-    </>
+    <QtyBuy
+      name={ITEMS[itemId].name}
+      price={cost}
+      unit="contribution"
+      most={cost > 0 ? s.sect.contribution / cost : 0}
+      disabled={locked}
+      onBuy={(n) => game.buySectItem(shop, itemId, n)}
+    />
   );
 }
 

@@ -131,8 +131,9 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
               as wrapping buttons in the narrower card, the Teahouse fell onto a line of its own. */}
           {townArt(town.tier) ? (
             // The town as a painting of its kind, each venue lettered on its building (data/townView.ts).
-            <div className="town-view" role="tablist" aria-label={`Places in ${town.name}`}>
+            <div className="town-view">
               <img src={townArt(town.tier)} alt={`${town.name}, seen from above`} decoding="async" />
+              <div className="town-doors" role="tablist" aria-label={`Places in ${town.name}`}>
               {town.venues.map((v) => {
                 const at = TOWN_VIEW_SPOTS[town.tier][v];
                 if (!at) return null;
@@ -149,6 +150,7 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
                   </button>
                 );
               })}
+              </div>
             </div>
           ) : (
           <div

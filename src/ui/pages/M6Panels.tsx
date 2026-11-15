@@ -26,6 +26,9 @@ import { effectiveInterval, skillLevel } from '../../engine/systems/skills';
 import { Bar, ConfirmButton, ModifierList, SteadySelect } from '../components';
 import { duration, fmt, fmtInt, pct } from '../format';
 import { useGame } from '../useGame';
+import { TREATISE_ITEM } from '../../data/dungeons';
+import { FavStar } from '../FavStar';
+import { favouritesFirst } from '../../engine/systems/presets';
 
 const WORKER_SLOT_LEVELS = [1, 3, 5];
 
@@ -80,7 +83,8 @@ export function BeastPanel() {
           <span className="faint">No beasts yet. Hatch an egg to raise your first companion.</span>
         ) : (
           <div className="grid">
-            {s.beasts.owned.map((b) => (
+            {/* Favourite beasts first (roadmap stage 40, Haru). */}
+            {favouritesFirst(s, s.beasts.owned, (b) => `beast:${b.uid}`).map((b) => (
               <BeastCard key={b.uid} uid={b.uid} />
             ))}
           </div>
@@ -205,6 +209,7 @@ function BeastCard({ uid }: { uid: number }) {
     <div className={`card ${isCompanion ? 'active' : ''}`}>
       <div className="spread">
         <strong>
+          <FavStar fav={`beast:${uid}`} name={species.name} />
           {species.icon} {species.name}
         </strong>
         <span className="tag">{growthStage(level)}</span>
@@ -299,7 +304,36 @@ export function PuppetPanel() {
         ))}
         <CombatPuppetSlot />
       </div>
+      <TreatiseShelf />
     </section>
+  );
+}
+
+/**
+ * The Treatise shelf (roadmap stage 40, flawzz: "a slot where you can add things like treatise on
+ * the craft to auto use"): turned on, a new Treatise on the Crafts is opened by itself when the last
+ * one's half hour runs out, while you or a puppet work a profession (systems/puppets.ts, tickTreatise).
+ */
+function TreatiseShelf() {
+  const game = useGame();
+  const s = game.state;
+  const held = s.bank[TREATISE_ITEM] ?? 0;
+  const open = s.buffs.find((b) => b.id === ITEMS[TREATISE_ITEM]?.pill?.buff?.id && b.remainingSec > 0);
+  return (
+    <div className="card col" style={{ gap: 4 }}>
+      <label className="spread" style={{ gap: 8 }}>
+        <span>
+          📜 Keep a {ITEMS[TREATISE_ITEM].name} open
+          <span className="faint text-xs"> · you hold {held}</span>
+        </span>
+        <input type="checkbox" checked={s.puppets.readTreatise} onChange={(e) => game.setReadTreatise(e.target.checked)} />
+      </label>
+      <span className="faint text-xs">
+        When one runs out, the next is read by itself, but only while you or a puppet work a profession, so none is spent on an idle hour.
+        {open ? ` One is open now: ${duration(open.remainingSec)} left.` : ''}
+        {s.puppets.readTreatise && held === 0 ? ' You have none left; they turn up in the chests of dungeons at your own level.' : ''}
+      </span>
+    </div>
   );
 }
 
