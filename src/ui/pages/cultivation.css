@@ -1,8 +1,9 @@
 .circulation-grid {
   display: grid;
-  grid-template-columns: minmax(150px, 250px) minmax(0, 1fr);
+  grid-template-columns: minmax(180px, 280px) minmax(0, 36rem);
   gap: var(--space-4);
-  align-items: start;
+  align-items: center;
+  justify-content: center;
 }
 .circulation-grid select {
   width: 100%;
@@ -13,21 +14,16 @@
 }
 @container (max-width: 520px) {
   .circulation-grid { grid-template-columns: minmax(0, 1fr); }
-  .bodymap-figure { max-width: 210px; margin: 0 auto; }
 }
 .segmented button {
   min-width: 0;
   padding-inline: 6px;
 }
-@media (max-width: 640px) {
-  .circulation-grid { grid-template-columns: 1fr; }
-  .bodymap-figure { max-width: 220px; margin: 0 auto; }
-  /* The painted figure is tall: held to under half the screen, the pulse and the Guide Qi button
-     below it are in view together on a phone (the roadmap's easier Guide Qi). */
-  .bodymap { display: block; max-height: 46vh; width: auto; max-width: 100%; margin: 0 auto; }
-}
 
-.bodymap-figure { margin: 0 auto; min-width: 0; position: relative; }
+.bodymap-figure { margin: 0 auto; width: 100%; max-width: 280px; min-width: 0; position: relative; }
+.circulation-controls { gap: var(--space-3); min-width: 0; }
+.circulation-settings .segmented { flex: 0 0 auto; }
+.circulation-settings .segmented button { white-space: nowrap; }
 .bodymap-feedback {
   position: absolute;
   top: 6px;
@@ -45,8 +41,18 @@
 }
 .bodymap {
   width: 100%;
-  height: auto;
+  /* A bounded stage preserves the painting's proportions and reserves space for the halo.
+     Its height must not grow with a wide panel or force the controls into a tall empty column. */
+  height: clamp(320px, 54svh, 480px);
   display: block;
+}
+@media (max-width: 640px) {
+  .circulation-grid { grid-template-columns: minmax(0, 1fr); }
+  .bodymap-figure { max-width: 240px; }
+  .bodymap { height: clamp(260px, 42svh, 360px); }
+}
+@container (max-width: 520px) {
+  .bodymap { height: clamp(260px, 42svh, 360px); }
 }
 .dantian-caption {
   margin-top: 6px;
@@ -470,7 +476,10 @@
 .bodymap.painted .gate polygon,
 .bodymap.painted .qi-pulse { vector-effect: non-scaling-stroke; }
 .bodymap.painted .route-seg.closed { stroke-dasharray: 9 11; }
-.bodymap.painted .route-seg.open { stroke-width: 2.5; opacity: 0.9; }
+.bodymap.painted .route-seg.open { stroke-width: 1.3; opacity: 0.7; }
+.bodymap.painted .acupoint circle { stroke-width: 1.25; }
+.bodymap.painted .gate polygon { stroke-width: 1; }
+.bodymap.painted .gate.open polygon { filter: none; }
 .bodymap-art { opacity: 0.95; }
 
 /* The halo behind the head below the immortal realms (RisingHalo), breathing slowly. */

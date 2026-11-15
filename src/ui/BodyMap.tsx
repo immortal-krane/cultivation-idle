@@ -5,7 +5,7 @@ import { useSettings } from '../platform/settings';
 import { isDualCultivating } from '../engine/systems/companions';
 import { useGame } from './useGame';
 import { sceneArt } from './art/gameArt';
-import { ART_SCALE, ART_VIEW, CHART, toArt, type Pt } from './bodyArt';
+import { ART_SCALE, ART_VIEW, CHART, pointOnRoute, toArt, type Pt } from './bodyArt';
 import { dantianLook } from '../data/dantian';
 import { DantianAura, DantianCore, QiMotes, RisingHalo } from './art/Dantian';
 import { currentRank } from '../engine/systems/ascent';
@@ -29,10 +29,6 @@ function useDisplayProgress(progress: number, lapSec: number, running: boolean):
   if (!running) return progress;
   const elapsed = (performance.now() - sync.current.time) / 1000;
   return (progress + Math.min(elapsed, 0.25) / lapSec) % 1;
-}
-
-function lerp(a: { x: number; y: number }, b: { x: number; y: number }, t: number) {
-  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
 }
 
 /** The figure's shapes, drawn twice by BodyMap: once blurred as an aura, once as the body. */
@@ -63,19 +59,14 @@ export function BodyMap() {
   // timing feels caught where the eye was rather than only named in words under the figure.
   const struck = game.lastGuide?.point && settings.visualEffects && Date.now() - game.lastGuide.at < 400 ? game.lastGuide : null;
   const display = useDisplayProgress(c.lapProgress, lapSeconds(s), meditating);
-  const coords = route.points.map((id) => ACUPOINTS[id]);
+  const art = sceneArt('meridians-figure');
+  const P = (p: Pt): Pt => (art ? toArt(p) : p);
+  const coords = route.points.map((id) => P(ACUPOINTS[id]));
 
   // Pulse position. A blocked route sends qi out to the blockage and back.
-  const pulseAt = (progress: number): { x: number; y: number } => {
-    if (blocked >= 0) {
-      const travel = (progress < 0.5 ? progress * 2 : (1 - progress) * 2) * blocked;
-      const i = Math.min(Math.floor(travel), Math.max(0, blocked - 1));
-      return lerp(coords[i], coords[Math.min(i + 1, blocked)], Math.min(1, travel - i));
-    }
-    const seg = progress * n;
-    const i = Math.floor(seg) % n;
-    return lerp(coords[i], coords[(i + 1) % n], seg - Math.floor(seg));
-  };
+  // Map endpoints before interpolating. The painting's piecewise mapping is nonlinear: mapping
+  // an interpolated data point would make qi wander off the straight segment it is following.
+  const pulseAt = (progress: number) => pointOnRoute(coords, progress, blocked);
   const pulse = pulseAt(display);
   let nearIndex = -1;
   if (blocked < 0) {
@@ -97,15 +88,13 @@ export function BodyMap() {
   // The painted meridian chart is the body, when it exists: the points are placed on it by
   // bodyArt.ts and everything is drawn in the painting's own pixels. Without it, the drawn figure
   // below, in the 200 × 360 units the acupoint data was written in. All the arithmetic above stays
-  // in data units either way; only where things are drawn changes.
+  // in drawing coordinates: both the pulse and its endpoints use the same mapped route.
   // The figure on a transparent ground (see scripts/build-art.mjs), so the panel shows around the
   // body. The build only writes it for the painting bodyArt.ts was measured on (meridianChart.json),
   // so a new chart that has not been measured yet leaves the drawn figure in place rather than
   // putting the old chart's points on a new body.
-  const art = sceneArt('meridians-figure');
-  const P = (p: Pt): Pt => (art ? toArt(p) : p);
   const k = art ? ART_SCALE : 1;
-  const view = art ? `${ART_VIEW.x} ${ART_VIEW.y} ${ART_VIEW.width} ${ART_VIEW.height}` : '0 0 200 360';
+  const view = art ? `${ART_VIEW.x} ${ART_VIEW.y} ${ART_VIEW.width} ${ART_VIEW.height}` : '-6 -42 212 414';
   const dantian = P({ x: 100, y: 196 });
   // What the dantian holds at this realm (data/dantian.ts), and the frame for the light that
   // spreads over the whole body in the higher realms.
@@ -116,9 +105,8 @@ export function BodyMap() {
   const palm = P({ x: 166, y: 238 });
   const body = { cx: dantian.x, cy: (crown.y + soles.y) / 2, rx: (palm.x - dantian.x) * 1.2, ry: ((soles.y - crown.y) / 2) * 1.08 };
 
-  const segments = coords.map((a0, i) => {
-    const a = P(a0);
-    const b = P(coords[(i + 1) % n]);
+  const segments = coords.map((a, i) => {
+    const b = coords[(i + 1) % n];
     const flowing = opened.has(route.points[i]) && opened.has(route.points[(i + 1) % n]);
     return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={`route-seg ${flowing ? 'open' : 'closed'}`} />;
   });
@@ -180,9 +168,10 @@ export function BodyMap() {
         <QiMotes
           at={dantian}
           colors={s.player.root.elements.map((e) => ELEMENT_INFO[e.element].color)}
-          count={10 + Math.min(10, s.player.realm)}
+          count={8 + Math.min(6, s.player.realm)}
           lapSec={lapSeconds(s)}
           u={k}
+          spread={{ x: body.rx * 0.95, y: body.ry * 0.65 }}
         />
       )}
 
@@ -193,7 +182,7 @@ export function BodyMap() {
         const assault = s.gates.assault?.target === gate.id;
         return gate.positions.map((pos0, i) => {
           const pos = P(pos0);
-          const d = 5.5 * k;
+          const d = 3.8 * k;
           return (
           <g key={`${gate.id}-${i}`} className={`gate ${open ? 'open' : ''} ${assault ? 'assault' : ''}`}>
             <title>
@@ -206,8 +195,8 @@ export function BodyMap() {
         });
       })}
 
-      {coords.map((def, i) => {
-        const pt = { ...def, ...P(def) };
+      {coords.map((pos, i) => {
+        const pt = { ...ACUPOINTS[route.points[i]], ...pos };
         const id = route.points[i];
         const isOpen = opened.has(id);
         const isBlocked = i === blocked;
@@ -220,7 +209,7 @@ export function BodyMap() {
               {isBlocked ? ` (opening ${Math.floor(progress * 100)}%)` : isOpen ? '' : ' (sealed)'}
             </title>
             {nearIndex === i && <circle cx={pt.x} cy={pt.y} r={11 * k} className="halo" />}
-            <circle cx={pt.x} cy={pt.y} r={(i === 0 ? 7 : 5) * k} />
+            <circle cx={pt.x} cy={pt.y} r={(i === 0 ? 5 : 3.6) * k} />
             {/* Keyed on the press, so a second resonance on the same point plays again. */}
             {struck?.point === id && <circle key={struck.at} cx={pt.x} cy={pt.y} r={9 * k} className="resonance-flash" />}
             {isBlocked && (
@@ -238,13 +227,12 @@ export function BodyMap() {
         );
       })}
 
-      {trail.map((t, i) => {
-        const pt = P(t);
-        return <circle key={i} cx={pt.x} cy={pt.y} r={(5 - i * 0.8) * k} className="qi-trail" style={{ opacity: 0.55 - i * 0.1 }} />;
+      {trail.map((pt, i) => {
+        return <circle key={i} cx={pt.x} cy={pt.y} r={(3.6 - i * 0.6) * k} className="qi-trail" style={{ opacity: 0.55 - i * 0.1 }} />;
       })}
       <DantianCore look={look} at={dantian} u={k} uid={`${uid}-dc`} />
-      {partnerPulse && <circle cx={P(partnerPulse).x} cy={P(partnerPulse).y} r={5 * k} className="qi-pulse partner" />}
-      {meditating && <circle cx={P(pulse).x} cy={P(pulse).y} r={6 * k} className="qi-pulse" />}
+      {partnerPulse && <circle cx={partnerPulse.x} cy={partnerPulse.y} r={3.6 * k} className="qi-pulse partner" />}
+      {meditating && <circle cx={pulse.x} cy={pulse.y} r={4.5 * k} className="qi-pulse" />}
     </svg>
     {/* What a press came to, on the figure where you are looking: below the button it was out of
         sight while you tapped the figure on a phone. */}

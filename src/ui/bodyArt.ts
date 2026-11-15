@@ -34,8 +34,8 @@ export interface Pt {
   y: number;
 }
 
-/** The part of the painting BodyMap shows: the figure, hands to hands and bun to soles, with room. */
-export const ART_VIEW = { x: 180, y: 0, width: 664, height: 1536 } as const;
+/** The figure and its effects, with headroom for the largest immortal halo. */
+export const ART_VIEW = { x: 80, y: -200, width: 858, height: 1800 } as const;
 export const ART_CENTRE_X = 509;
 
 /** Piecewise-linear lookup through (in, out) pairs, clamped at both ends. */
@@ -111,4 +111,19 @@ export function toArt(p: Pt): Pt {
 }
 
 /** How much bigger a marker is drawn in painting pixels than in the drawn figure's units. */
-export const ART_SCALE = ART_VIEW.height / 360;
+export const ART_SCALE = CHART.height / 360;
+
+/** Interpolate in the same coordinates as the drawn segments, including a blocked route's return. */
+export function pointOnRoute(points: readonly Pt[], progress: number, blocked = -1): Pt {
+  const phase = ((progress % 1) + 1) % 1;
+  const distance = blocked >= 0
+    ? (phase < 0.5 ? phase * 2 : (1 - phase) * 2) * blocked
+    : phase * points.length;
+  const i = blocked >= 0
+    ? Math.min(Math.floor(distance), Math.max(0, blocked - 1))
+    : Math.floor(distance) % points.length;
+  const a = points[i];
+  const b = points[blocked >= 0 ? Math.min(i + 1, blocked) : (i + 1) % points.length];
+  const t = Math.min(1, distance - i);
+  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+}

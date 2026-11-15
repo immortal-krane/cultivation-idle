@@ -1,5 +1,76 @@
 [
   {
+    "date": "2026-11-15",
+    "title": "The things you asked for",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Easier to read",
+        "items": [
+          "Big numbers read as 270.0B instead of a wall of digits, in the Chronicle and on every page.",
+          "Drop chances show their real value and how it is reached: the beast's own chance, fortune on rare drops, and your loot chance.",
+          "Every inheritance shows its stats on its card, at your stage or at its first and last, so you no longer have to hold one to compare.",
+          "Before you fuse two Daos into a Law, you see exactly what the Law will give."
+        ]
+      },
+      {
+        "heading": "Fewer clicks",
+        "items": [
+          "Route and pace sit in view on the Cultivation page, with no fold to open.",
+          "Choose how many to take from a sect vault in one press, with a Most button. Your own sect's Treasure Vault too.",
+          "Search your treasures by a bonus they give, strongest first.",
+          "Auction consignments are picked like the market's goods: a search, kinds as tabs, and a sort order.",
+          "The gear set you are wearing is marked."
+        ]
+      },
+      {
+        "heading": "Favourites",
+        "items": [
+          "Star an item, a dish, a pill, a beast, a companion or a recipe, and it stays at the top of its list.",
+          "Starred recipes get a Favourites section at the top of their profession, and come first in the queue."
+        ]
+      },
+      {
+        "heading": "Your sidebar, your way",
+        "items": [
+          "Click a group's heading to fold it. A folded group still shows the page you are on, and a dot if something inside needs you.",
+          "Arrange the groups, at the bottom of the sidebar, lets you move them up and down."
+        ]
+      },
+      {
+        "heading": "Dungeons",
+        "items": [
+          "Choose how many runs before you go in, or keep going as before.",
+          "Stop after this run finishes the run you are on and pays no more entry fees.",
+          "Leave part-way and your place is kept. Go back in later at the same floor without paying again, with the vitality you left with."
+        ]
+      },
+      {
+        "heading": "Puppets",
+        "items": [
+          "A new switch in the Puppet Workshop keeps a Treatise on the Crafts open: when one runs out, the next is read by itself, but only while you or a puppet work a profession."
+        ]
+      },
+      {
+        "heading": "The Imprint Tree",
+        "items": [
+          "See the whole tree at once, and the branch buttons now take you to their branch.",
+          "The soul shows what you engraved apart from the wheel, your Echo and your Vow.",
+          "On a wide screen, the node you pick opens beside the tree, so you can compare without opening and closing.",
+          "Engraved nodes you can afford to raise are marked with gold. Picking a node lights only the way you need.",
+          "The lines no longer flow all the time. Engraving traces its lines once and tells you what you gained."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "Town doors on the painted towns no longer jump away when you click them."
+        ]
+      }
+    ],
+    "next": "new paths, the bow, the puppeteer, painting and calligraphy."
+  },
+  {
     "date": "2026-11-14",
     "title": "Every page says what it means",
     "intro": "",
@@ -1173,61 +1244,5 @@
       }
     ],
     "next": "The painted town view."
-  },
-  {
-    "date": "2026-10-25",
-    "title": "Your Cave Abode, Room by Room",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Your Abode in 3D",
-        "items": [
-          "Step inside your cave abode from its page and walk its rooms: the main hall, and every room you have built.",
-          "Every piece of furniture is a painted 3D model.",
-          "The hall's window shows your realm's own sky, from a mountain dawn to the stars."
-        ]
-      },
-      {
-        "heading": "Furniture",
-        "items": [
-          "Twelve kinds of furniture are sold in the towns, the finer pieces only in the bigger ones: cushions, lanterns, bookcases, incense burners, spirit crystals, screens and more.",
-          "Place, move and turn them anywhere in a room. Each kind gives a small bonus, and four pairs give more set side by side.",
-          "Keep up to three layouts for each room and set one out in one press, or put a room back as it was built."
-        ]
-      },
-      {
-        "heading": "A Home That Shows Your Life",
-        "items": [
-          "The bosses you have slain hang framed on the hall's walls, filling as each falls the first time.",
-          "Your Dao companion and the disciple at your side are about the hall. Click them to spend the day together.",
-          "Your beasts live in the Beast Pen. Take one out with you or leave it to rest.",
-          "Your six spirit fields grow in the Herb Garden. Plant and harvest right there."
-        ]
-      },
-      {
-        "heading": "Crafting by Hand",
-        "items": [
-          "Every craft has a station in your rooms: the cauldron, the anvil, the writing desk, a new stove in the hall, the array circle and the workbench.",
-          "Step up to a batch in progress and work it yourself in first person, a game of a few seconds: steer the fire, strike the blade in time, ink the talisman's strokes, take each dish off the heat, lay the array's points in order, wind the puppet's joints.",
-          "A good hand adds quality to pills and gear, and gives the other crafts a chance of the batch coming out twice.",
-          "It never makes a batch faster, each batch can be worked once, and idle crafting is unchanged."
-        ]
-      },
-      {
-        "heading": "Inside the Towns and Sects",
-        "items": [
-          "Teahouses, restaurants and auction houses are rooms you step into, with their keepers behind the counter and townsfolk at the tables.",
-          "Each sect's main hall is a room in its own colours, with its head, elders, rivals and disciples.",
-          "A painted scroll with a tip shows while the 3D loads."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "One press of Escape no longer takes you out of a building and off the street together."
-        ]
-      }
-    ],
-    "next": "The story continues."
   }
 ]

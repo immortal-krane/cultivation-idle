@@ -221,7 +221,7 @@ function CirculationPanel() {
       </div>
       <div className="circulation-grid">
         <BodyMap />
-        <div className="col">
+        <div className="col circulation-controls">
           {blockedPoint ? (
             <div className="warning-text text-sm">
               Blocked at {ACUPOINTS[blockedPoint].name}. Qi hammers the seal ({fmt(c.openingProgress[blockedPoint] ?? 0)} / {fmt(acupointCost(s, blockedPoint))}); laps

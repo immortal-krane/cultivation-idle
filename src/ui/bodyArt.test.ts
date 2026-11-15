@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ACUPOINTS, MAJOR_ACUPOINTS } from '../data/cycles';
-import { ART_CENTRE_X, ART_VIEW, CHART, toArt } from './bodyArt';
+import { ACUPOINTS, MAJOR_ACUPOINTS, ROUTES } from '../data/cycles';
+import { ART_CENTRE_X, ART_VIEW, CHART, pointOnRoute, toArt } from './bodyArt';
 
 /**
  * The acupoints land on the painted body.
@@ -15,6 +15,33 @@ const all = [
   ...Object.entries(ACUPOINTS).map(([id, p]) => ({ id, p })),
   ...MAJOR_ACUPOINTS.flatMap((g) => g.positions.map((p, i) => ({ id: `${g.id}#${i}`, p }))),
 ];
+
+describe('qi following the painted route', () => {
+  it('stays on each drawn segment instead of bending through the nonlinear body mapping', () => {
+    for (const route of ROUTES) {
+      const points = route.points.map((id) => toArt(ACUPOINTS[id]));
+      points.forEach((a, i) => {
+        const b = points[(i + 1) % points.length];
+        const p = pointOnRoute(points, (i + 0.5) / points.length);
+        expect(p.x, `${route.id}, segment ${i}`).toBeCloseTo((a.x + b.x) / 2);
+        expect(p.y, `${route.id}, segment ${i}`).toBeCloseTo((a.y + b.y) / 2);
+      });
+    }
+  });
+
+  it('reaches a blockage and returns along the same segments, including a blocked start', () => {
+    const points = [toArt(ACUPOINTS.qihai), toArt(ACUPOINTS.laogong_r), toArt(ACUPOINTS.baihui)];
+    expect(pointOnRoute(points, 0.5, 2)).toEqual(points[2]);
+    for (const t of [0.05, 0.2, 0.4]) {
+      const out = pointOnRoute(points, t, 2);
+      const back = pointOnRoute(points, 1 - t, 2);
+      expect(back.x).toBeCloseTo(out.x);
+      expect(back.y).toBeCloseTo(out.y);
+    }
+    expect(pointOnRoute(points, 0.4, 0)).toEqual(points[0]);
+    expect(pointOnRoute(points, 1)).toEqual(points[0]);
+  });
+});
 
 describe('acupoints on the painted chart', () => {
   it('maps every point into the window the body map shows', () => {

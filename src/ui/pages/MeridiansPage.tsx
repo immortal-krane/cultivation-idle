@@ -30,7 +30,7 @@ export function MeridiansPage() {
 
       <div className="two-col">
         <div className="col stack-4">
-          <section className="panel">
+          <section className="panel circulation-panel">
             <div className="circulation-grid">
               <BodyMap />
               <div className="col text-sm">

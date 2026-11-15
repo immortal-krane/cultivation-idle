@@ -302,22 +302,22 @@ export function RisingHalo({ realm, bodyRank, head, u, uid }: { realm: number; b
  * of your root's elements, more of them in the higher realms and quicker the faster a lap goes.
  * Drawn only with visual effects on and motion not reduced.
  */
-export function QiMotes({ at: c, colors, count, lapSec, u }: { at: Pt; colors: string[]; count: number; lapSec: number; u: number }) {
+export function QiMotes({ at: c, colors, count, lapSec, u, spread }: { at: Pt; colors: string[]; count: number; lapSec: number; u: number; spread: Pt }) {
   const travel = Math.max(1.6, Math.min(4.5, lapSec * 0.6));
   return (
     <g className="qi-motes" aria-hidden="true">
       {Array.from({ length: count }, (_, i) => {
         // Spread round the body, the radius varied so they do not arrive as one ring.
         const a = (i / count) * Math.PI * 2 + (i % 3) * 0.37;
-        const r = (110 + ((i * 37) % 60)) * u;
+        const radius = 0.8 + ((i * 37) % 30) / 100;
         const style = {
-          '--dx': `${Math.cos(a) * r}px`,
-          '--dy': `${Math.sin(a) * r * 1.3}px`,
+          '--dx': `${Math.cos(a) * spread.x * radius}px`,
+          '--dy': `${Math.sin(a) * spread.y * radius}px`,
           animationDuration: `${travel}s`,
           animationDelay: `${-((i * travel) / count)}s`,
-          fill: colors[i % colors.length],
+          fill: colors.length ? colors[i % colors.length] : 'var(--jade)',
         } as React.CSSProperties;
-        return <circle key={i} cx={c.x} cy={c.y} r={(i % 4 === 0 ? 4.5 : 3) * u} className="qi-mote" style={style} />;
+        return <circle key={i} cx={c.x} cy={c.y} r={(i % 4 === 0 ? 1.8 : 1.2) * u} className="qi-mote" style={style} />;
       })}
     </g>
   );
