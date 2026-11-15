@@ -1,8 +1,9 @@
 import { useLayoutEffect, useState, type CSSProperties, type FocusEvent } from 'react';
 import { PERK_BY_ID, perkCost, TREE, TREE_BRANCHES, TREE_BY_PERK, treePosition, treeRadius, WISDOM_DAYS_PER_PCT } from '../../data/legacy';
-import { legacyModifierSources, perkBuyCheck, perkRank, wisdomOfAge } from '../../engine/systems/legacy';
+import { perkBuyCheck, perkRank, wisdomOfAge } from '../../engine/systems/legacy';
+import { imprintRoute, legacyTotals, masteryCost } from '../../engine/systems/legacyPlan';
 import { Modal, ModifierList } from '../components';
-import { fmt } from '../format';
+import { describeModifier, fmt } from '../format';
 import { useGame } from '../useGame';
 import { useMapZoom } from './useMapZoom';
 import './world.css';
@@ -58,6 +59,10 @@ export function ImprintTree() {
   const [hovered, setHovered] = useState<string | null>(null);
   const [branch, setBranch] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
+  // A route planned from a node's sheet (roadmap stage 39): drawn on the board, never bought for you.
+  const [plan, setPlan] = useState<string | null>(null);
+  const route = plan ? imprintRoute(s, plan) : null;
+  const planned = new Set(route?.steps.map((x) => x.perk) ?? []);
   const [size, setSize] = useState({ w: 0, h: 0 });
   // How far in the board must start for the tree to be its one size, and the shares of the board
   // that size comes to each way.
@@ -117,6 +122,18 @@ export function ImprintTree() {
           </button>
         ))}
       </div>
+      {route && plan && (
+        <div className="spread wrap imprint-plan" role="status">
+          <span className="text-sm">
+            Planned: <strong>{PERK_BY_ID[plan].name}</strong>, {route.steps.length} {route.steps.length === 1 ? 'engraving' : 'engravings'} for{' '}
+            <span className="gold">{fmt(route.cost)} imprints</span>
+            {route.cost > s.legacy.imprints ? <span className="faint"> · {fmt(route.cost - s.legacy.imprints)} more to gather</span> : <span className="jade"> · you have enough</span>}
+          </span>
+          <button type="button" className="small" onClick={() => setPlan(null)}>
+            Clear the plan
+          </button>
+        </div>
+      )}
       <div className="map-mount">
         <span className="map-roller" aria-hidden="true" />
         <div className="map-silk imprint-wrap">
@@ -133,11 +150,12 @@ export function ImprintTree() {
                     const on = perkRank(s, n.perk) > 0 && (f.id === 'soul' || perkRank(s, f.id) > 0);
                     const path = lit.has(n.perk) && (f.id === 'soul' || lit.has(f.id));
                     const faded = !inBranch(n.perk);
+                    const inPlan = planned.has(n.perk) && (f.id === 'soul' || planned.has(f.id) || perkRank(s, f.id) > 0);
                     return (
                       <path
                         key={`${f.id}-${n.perk}`}
                         d={arc(f.p, to)}
-                        className={`imprint-link ${on ? 'lit' : ''} ${path ? 'path' : ''} ${faded ? 'faded' : ''}`}
+                        className={`imprint-link ${on ? 'lit' : ''} ${path ? 'path' : ''} ${faded ? 'faded' : ''} ${inPlan ? 'planned' : ''}`}
                       />
                     );
                   });
@@ -168,7 +186,7 @@ export function ImprintTree() {
                   <button
                     key={n.perk}
                     type="button"
-                    className={`imprint-node ${st} ${def.kind} ${n.tier ?? ''} ${picked === n.perk ? 'picked' : ''} ${lit.has(n.perk) ? 'on-path' : ''} ${inBranch(n.perk) ? '' : 'faded'}`}
+                    className={`imprint-node ${st} ${def.kind} ${n.tier ?? ''} ${picked === n.perk ? 'picked' : ''} ${lit.has(n.perk) ? 'on-path' : ''} ${planned.has(n.perk) ? 'planned' : ''} ${inBranch(n.perk) ? '' : 'faded'}`}
                     style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}
                     aria-pressed={picked === n.perk}
                     aria-label={`${def.name}, rank ${rank} of ${def.maxRank}${st === 'locked' ? ', not open yet' : st === 'dear' ? ', open, but you have too few imprints' : st === 'open' ? ', open to engrave' : ''}`}
@@ -232,7 +250,18 @@ export function ImprintTree() {
       </div>
       {sheet && (
         <Modal title={picked === 'soul' ? 'Your soul' : PERK_BY_ID[picked].name} onClose={() => setSheet(false)}>
-          {picked === 'soul' ? <SoulDetail /> : <NodeDetail perk={picked} />}
+          {picked === 'soul' ? (
+            <SoulDetail />
+          ) : (
+            <NodeDetail
+              perk={picked}
+              planned={plan === picked}
+              onPlan={(on) => {
+                setPlan(on ? picked : null);
+                if (on) setSheet(false);
+              }}
+            />
+          )}
         </Modal>
       )}
     </section>
@@ -263,7 +292,7 @@ function HoverLabel({ perk, state, at: p }: { perk: string; state: NodeState; at
 }
 
 /** The picked node, read and engraved: the panel beside the board. */
-function NodeDetail({ perk }: { perk: string }) {
+function NodeDetail({ perk, planned, onPlan }: { perk: string; planned: boolean; onPlan: (on: boolean) => void }) {
   const game = useGame();
   const s = game.state;
   const def = PERK_BY_ID[perk];
@@ -312,27 +341,80 @@ function NodeDetail({ perk }: { perk: string }) {
         {maxed ? 'Mastered' : `Engrave for ${fmt(perkCost(def, rank))} imprints`}
       </button>
       {!check.ok && !maxed && <span className="faint text-xs">{check.reason}</span>}
+      <RoutePlan perk={perk} planned={planned} onPlan={onPlan} />
     </div>
   );
 }
 
-/** The soul in the middle: what every engraved node adds up to, and the imprints behind it. */
+/**
+ * The way to this node's next rank (roadmap stage 39, review topic 27): each engraving it needs
+ * first, nearest the soul first, with the cost of each and in all, and what mastering it costs. A
+ * plan only: Show it on the tree draws it, and nothing is engraved until you engrave it.
+ */
+function RoutePlan({ perk, planned, onPlan }: { perk: string; planned: boolean; onPlan: (on: boolean) => void }) {
+  const s = useGame().state;
+  const def = PERK_BY_ID[perk];
+  const route = imprintRoute(s, perk);
+  if (!route) return null;
+  const rank = perkRank(s, perk);
+  const master = masteryCost(s, perk);
+  const short = route.cost - s.legacy.imprints;
+  return (
+    <div className="col stack-1 imprint-route">
+      <span className="faint text-xs">{rank > 0 ? 'The next rank' : route.steps.length > 1 ? 'The way here, cheapest first, nearest the soul first' : 'Open now'}</span>
+      {route.steps.length > 1 && (
+        <ol className="text-sm imprint-steps">
+          {route.steps.map((x) => (
+            <li key={x.perk}>
+              {PERK_BY_ID[x.perk].name} <span className="faint">· {fmt(x.cost)}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+      <span className="text-sm">
+        <span className="gold">{fmt(route.cost)} imprints</span>
+        {short > 0 ? <span className="faint"> · {fmt(short)} more than you have</span> : <span className="jade"> · you have enough</span>}
+      </span>
+      {def.maxRank > 1 && master !== route.cost && (
+        <span className="faint text-xs">
+          Every rank from here to {def.maxRank}: {fmt(master)} imprints for this node alone.
+        </span>
+      )}
+      {route.steps.length > 1 && (
+        <button type="button" className="small" style={{ alignSelf: 'flex-start' }} aria-pressed={planned} onClick={() => onPlan(!planned)}>
+          {planned ? 'Clear the plan' : 'Show the way on the tree'}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The soul in the middle: what every engraved node adds up to, and the imprints behind it. The
+ * layers multiply as they do in the game (legacyPlan.ts, legacyTotals; review F30), and where more
+ * than one layer meets the sheet shows the sum.
+ */
 function SoulDetail() {
   const s = useGame().state;
-  // One line per effect, summed across every soul perk.
-  const totals = new Map<string, number>();
-  for (const src of legacyModifierSources(s)) for (const m of src.modifiers) totals.set(m.key, (totals.get(m.key) ?? 0) + m.value);
-  const mods = [...totals].map(([key, value]) => ({ key, value }));
+  const totals = legacyTotals(s);
   const births = TREE.filter((n) => PERK_BY_ID[n.perk].kind === 'birth' && perkRank(s, n.perk) > 0).map((n) => PERK_BY_ID[n.perk]);
   return (
     <div className="imprint-detail col">
       <span className="faint text-xs">
         Life {s.legacy.lives + 1} · {fmt(s.legacy.imprints)} imprints to spend · {fmt(s.legacy.totalImprints)} earned in all
       </span>
-      {mods.length ? (
+      {totals.length ? (
         <>
-          <span className="faint text-xs">Everything your soul perks give, together</span>
-          <ModifierList modifiers={mods} />
+          <span className="faint text-xs">Everything your past lives give, together, working now</span>
+          <ModifierList modifiers={totals.map((t) => ({ key: t.key, value: Math.round(t.value * 10) / 10 }))} />
+          {totals
+            .filter((t) => t.layers.length > 1)
+            .map((t) => (
+              <span key={t.key} className="faint text-xs">
+                {describeModifier(t.key, Math.round(t.value * 10) / 10).split(' ').slice(1).join(' ')}:{' '}
+                {t.layers.map((l) => `${l.name} +${Math.round(l.pct * 10) / 10}%`).join(' × ')}, which multiply.
+              </span>
+            ))}
         </>
       ) : (
         <span className="text-sm">Nothing engraved yet. Start beside the soul, on any branch.</span>

@@ -55,6 +55,8 @@ export interface ItemSource {
    * found in (WalterGrey: Go should open that stage, not just the Combat page). The page alone if unset.
    */
   to?: string;
+  /** A card on that page to find and light (ui/focus.ts): `recipe:<action>` for a profession's recipe. */
+  focus?: string;
 }
 
 const list = (names: string[], most = 3) =>
@@ -73,8 +75,9 @@ function buildSources(): Record<string, ItemSource[]> {
     const skill = SKILLS[a.skill];
     const verb = skill.kind === 'gathering' ? 'Gathered' : 'Made';
     for (const o of a.outputs) {
-      if (o.chance === undefined) add(o.itemId, { text: `${verb} in ${skill.name}: ${a.name}, level ${a.level}`, hint: `${verb} in ${skill.name}`, page: `skill:${a.skill}` });
-      else add(o.itemId, { text: `A rare find in ${skill.name}: ${a.name}`, hint: `A rare find in ${skill.name}`, page: `skill:${a.skill}` });
+      const focus = `recipe:${a.id}`;
+      if (o.chance === undefined) add(o.itemId, { text: `${verb} in ${skill.name}: ${a.name}, level ${a.level}`, hint: `${verb} in ${skill.name}`, page: `skill:${a.skill}`, focus });
+      else add(o.itemId, { text: `A rare find in ${skill.name}: ${a.name}`, hint: `A rare find in ${skill.name}`, page: `skill:${a.skill}`, focus });
     }
   }
 
@@ -169,6 +172,8 @@ export function itemSources(itemId: string): ItemSource[] {
 export interface ItemUse {
   text: string;
   page: string | null;
+  /** The recipe card to find on that page, as ItemSource.focus. */
+  focus?: string;
 }
 
 let uses: Record<string, ItemUse[]> | null = null;
@@ -182,7 +187,7 @@ function buildUses(): Record<string, ItemUse[]> {
     if (!list.some((u) => u.text === use.text)) list.push(use);
   };
   for (const a of Object.values(SKILL_ACTIONS)) {
-    for (const i of a.inputs) add(i.itemId, { text: `${SKILLS[a.skill].name}: ${a.name}, level ${a.level}`, page: `skill:${a.skill}` });
+    for (const i of a.inputs) add(i.itemId, { text: `${SKILLS[a.skill].name}: ${a.name}, level ${a.level}`, page: `skill:${a.skill}`, focus: `recipe:${a.id}` });
   }
   for (const item of ITEM_LIST) {
     if (item.baseId) continue;

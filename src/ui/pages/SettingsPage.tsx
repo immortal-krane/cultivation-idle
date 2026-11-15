@@ -11,7 +11,8 @@ import { emitFx } from '../fx/bus';
 import { LEGAL_SECTIONS, type LegalSection } from '../../data/legal';
 import { LegalBody } from './LegalPage';
 import { OPERATOR, isPlaceholder } from '../../data/legal';
-import { ConfirmButton, Modal } from '../components';
+import { ConfirmButton, Modal, PageTabs } from '../components';
+import { usePageTab } from '../usePageTab';
 import { useSession } from '../auth/useSession';
 import { PageHeader } from '../components';
 import { InstallButton } from '../pwa/InstallButton';
@@ -27,12 +28,44 @@ import { markUpdatesRead, updateUnread, UPDATES } from '../updatesSeen';
 import { CUE_SOUNDS, updateSettings, useSettings, type CueSound } from '../../platform/settings';
 import { SOUND_CUES } from '../fx/soundCues';
 
+/**
+ * Where a setting lives (roadmap stage 39): this device only, the cultivator's own save, or your
+ * account. A player moving to a phone should know which of these follow them.
+ */
+type Scope = 'device' | 'cultivator' | 'account';
+const SCOPE_TEXT: Record<Scope, string> = {
+  device: 'This device',
+  cultivator: 'This cultivator',
+  account: 'Your account',
+};
+const SCOPE_HINT: Record<Scope, string> = {
+  device: 'Kept in this browser only. Another device or browser has its own.',
+  cultivator: 'Saved with this cultivator, so it follows the save wherever it goes.',
+  account: 'Belongs to your account, on every device you sign in on.',
+};
+function Scope({ of }: { of: Scope }) {
+  return (
+    <span className="tag" title={SCOPE_HINT[of]}>
+      {SCOPE_TEXT[of]}
+    </span>
+  );
+}
+/** A section's heading, with where what is in it is kept. */
+function Head({ title, scope, danger }: { title: string; scope?: Scope; danger?: boolean }) {
+  return (
+    <div className="spread wrap">
+      <h3 className={danger ? 'danger-text' : undefined}>{title}</h3>
+      {scope && <Scope of={scope} />}
+    </div>
+  );
+}
+
 function AccountSection() {
   const snap = useSession();
   const sync = snap.sync;
   return (
     <section className="panel col">
-      <h3>Account</h3>
+      <Head title="Account" scope={snap.mode === 'cloud' ? 'account' : 'device'} />
       {snap.mode === 'cloud' ? (
         <div className="kv">
           <span>Signed in as</span>
@@ -136,8 +169,8 @@ function LookSection() {
   const { theme, accent, textSize } = useSettings();
   return (
     <section className="panel col">
-      <h3>Look</h3>
-      <div className="faint text-xs">Saved on this device. Ranks, elements and warnings keep their colours on every theme.</div>
+      <Head title="Look" scope="device" />
+      <div className="faint text-xs">Ranks, elements and warnings keep their colours on every theme.</div>
       <div className="row wrap" role="radiogroup" aria-label="Theme">
         {THEMES.map((t) => (
           <button
@@ -196,25 +229,54 @@ function LookSection() {
           </button>
         ))}
       </div>
+      <DeviceSettingsFields group="display" />
     </section>
   );
 }
 
-function AudioSection() {
+function SoundSection() {
   return (
     <section className="panel col">
-      <h3>Audio &amp; Effects</h3>
-      <div className="faint text-xs">Saved on this device. Sound starts after your first tap or click.</div>
-      <DeviceSettingsFields />
-      <NotifyField />
+      <Head title="Sound" scope="device" />
+      <div className="faint text-xs">Sound starts after your first tap or click.</div>
+      <DeviceSettingsFields group="sound" />
       <SoundsField />
-      <StatsField />
       <div className="row wrap">
         <button className="small" onClick={() => playSfx('levelUp')}>Test sound</button>
+      </div>
+    </section>
+  );
+}
+
+function MotionSection() {
+  return (
+    <section className="panel col">
+      <Head title="Motion and effects" scope="device" />
+      <DeviceSettingsFields group="motion" />
+      <div className="row wrap">
+        {/* The preview obeys the switches above: with effects off it shows nothing, as the game would. */}
         <button className="small" onClick={() => emitFx({ type: 'breakthrough', title: 'Foundation Establishment', subtitle: 'A preview of heaven’s notice' })}>
           Preview effect
         </button>
       </div>
+    </section>
+  );
+}
+
+function StartSection() {
+  return (
+    <section className="panel col">
+      <Head title="Starting the game" scope="device" />
+      <DeviceSettingsFields group="start" />
+    </section>
+  );
+}
+
+function NoticesSection() {
+  return (
+    <section className="panel col">
+      <Head title="Notifications" scope="device" />
+      <NotifyField />
     </section>
   );
 }
@@ -284,7 +346,7 @@ function CommunitySection() {
   if (!DISCORD_INVITE) return null;
   return (
     <section className="panel col">
-      <h3>Community</h3>
+      <Head title="Community" />
       <span className="muted text-sm">Updates, help, bug reports and ideas. Many of the game's features started as a player's suggestion.</span>
       <div className="row wrap">
         <a className="button-link" href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer">
@@ -308,12 +370,14 @@ function GuidanceSection() {
   const opened = s.tutorial.announced.length;
   return (
     <section className="panel col">
-      <h3>Guidance</h3>
+      <Head title="Guidance" />
 
       {/* The same three choices the opening offers, because a player who picked Simple in their
           first minute should be able to find the rest of the game the moment they want it. */}
       <div className="col stack-1">
-        <span>How much do you want to see?</span>
+        <span className="spread wrap">
+          How much do you want to see? <Scope of="device" />
+        </span>
         <div className="faint text-xs">Changing this hides or reveals numbers. It never changes what the game does.</div>
       </div>
       <div className="detail-choices">
@@ -333,7 +397,7 @@ function GuidanceSection() {
 
       <label className="setting-row">
         <span>
-          Explain pages as they open
+          Explain pages as they open <Scope of="cultivator" />
           <div className="faint text-xs">
             A short card when something new becomes available, and one paragraph the first time you stand on a page.
           </div>
@@ -367,10 +431,11 @@ function DataSection() {
 
   return (
     <section className="panel col">
-      <h3>Your data</h3>
+      <Head title="Your data" />
       <div className="muted text-sm">
-        The game stores your email, your save and your settings, and, only if you agreed, an anonymous daily count of realm and hours played (switch under Audio &amp; Effects). No advertising, no tracking.
+        The game stores your email, your save and your settings, and, only if you agreed, an anonymous daily count of realm and hours played (the switch below). No advertising, no tracking.
       </div>
+      <StatsField />
       <div className="row wrap">
         {LEGAL_SECTIONS.map((sec) => (
           <button key={sec.id} className="small" onClick={() => setPolicy(sec.id)}>
@@ -416,10 +481,43 @@ function saveCadence(cloud: boolean): string {
   return cloud ? `${local} and syncs to your account every ${CLOUD_SYNC_MS / 60_000} minutes, and when you leave.` : `${local}.`;
 }
 
+/** The groups (roadmap stage 39), one at a time; the last one open is remembered on this device. */
+const SETTINGS_TABS = [
+  ['look', 'Appearance'],
+  ['sound', 'Sound and motion'],
+  ['guidance', 'Guidance'],
+  ['saves', 'Saves'],
+  ['account', 'Account'],
+] as const;
+type SettingsTab = (typeof SETTINGS_TABS)[number][0];
+const SETTINGS_TAB_IDS = SETTINGS_TABS.map(([id]) => id);
+
+/** Every entry in the Chronicle this life, kept in a fold so it never sits beside the settings. */
+function ChronicleSection() {
+  const game = useGame();
+  return (
+    <details className="panel col">
+      <summary style={{ cursor: 'pointer' }}>
+        <strong>Full Chronicle</strong> <span className="faint text-xs">· {game.state.log.length} entries</span>
+      </summary>
+      {/* On parchment, as the Chronicle beside every page is. Focusable, because it scrolls. */}
+      <div className="on-paper" tabIndex={0} role="region" aria-label="Every entry" style={{ maxHeight: '70vh', overflowY: 'auto' }}>
+        {[...game.state.log].reverse().map((e) => (
+          <div key={e.id} className={`log-entry ${e.kind}`}>
+            <span className="faint">{new Date(e.time).toLocaleTimeString()} </span>
+            {e.text}
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+}
+
 export function SettingsPage() {
   const game = useGame();
   const snap = useSession();
   const s = game.state;
+  const [tab, setTab] = usePageTab<SettingsTab>('settings', SETTINGS_TAB_IDS, 'look');
   const [lost, setLost] = useState(() => unreadableExport(game.storageKey));
   const [lostStatus] = useState(() => unreadableStatus(game.storageKey));
   const [confirmRestore, setConfirmRestore] = useState(false);
@@ -459,143 +557,155 @@ export function SettingsPage() {
   return (
     <div>
       <PageHeader icon={<PageGlyph name="settings" size={32} />} title="Settings" subtitle={saveCadence(snap.mode === 'cloud')} />
+      <PageTabs
+        label="Settings groups"
+        // A save this browser could not read waits on the Saves tab, so the tab says so from anywhere.
+        tabs={SETTINGS_TABS.map(([id, text]) => [id, id === 'saves' && lost ? `${text} ⚠` : text] as const)}
+        value={tab}
+        onChange={setTab}
+      />
 
-      <div className="two-col">
-        <div className="col stack-4">
-          <AccountSection />
-          <SupporterSection />
-          <UpdatesSection />
-          <LookSection />
-          <AudioSection />
-          <GuidanceSection />
-          <CommunitySection />
-          <DataSection />
-
-          {s.edited && (
-            <section className="panel col">
-              <h3>This save has been edited</h3>
-              <div className="muted text-sm">
-                Its contents did not match its checksum when it was loaded, which means it was changed outside the game
-                at some point — by hand, by a tool, or by a save string from somewhere else.
-              </div>
-              <div className="faint text-xs">
-                Nothing is disabled and nothing is being withheld. It is your game and your save, and the mark is only
-                here so the answer to “was this modified?” is an honest one. It cannot be removed.
-              </div>
-            </section>
-          )}
-
-          {lost && (
-            <section className="panel col">
-              <h3 className="danger-text">A save this browser could not read</h3>
-              <div className="muted text-sm">
-                When the game was opened here, the save already in this browser could not be read, so a new one began.
-                The old one was kept.
-              </div>
-              {lostStatus === 'readable' && (
-                <div className="jade text-sm">This version of the game can read it now. Restore it to carry on where you were.</div>
-              )}
-              {lostStatus === 'newer' && (
+      <div className="col stack-4 settings-group">
+        {tab === 'look' && <LookSection />}
+        {tab === 'sound' && (
+          <>
+            <SoundSection />
+            <MotionSection />
+          </>
+        )}
+        {tab === 'guidance' && (
+          <>
+            <GuidanceSection />
+            <NoticesSection />
+            <StartSection />
+          </>
+        )}
+        {tab === 'saves' && (
+          <>
+            {lost && (
+              <section className="panel col">
+                <h3 className="danger-text">A save this browser could not read</h3>
                 <div className="muted text-sm">
-                  It was made by a newer version of the game than this page is running. Reload the page to get the newest
-                  version, and it can be restored here.
+                  When the game was opened here, the save already in this browser could not be read, so a new one began.
+                  The old one was kept.
                 </div>
-              )}
-              {lostStatus === 'broken' && <div className="muted text-sm">Save it as a file and send it to the developer, who can recover it.</div>}
-              <div className="row wrap">
-                {lostStatus === 'readable' &&
-                  (confirmRestore ? (
+                {lostStatus === 'readable' && (
+                  <div className="jade text-sm">This version of the game can read it now. Restore it to carry on where you were.</div>
+                )}
+                {lostStatus === 'newer' && (
+                  <div className="muted text-sm">
+                    It was made by a newer version of the game than this page is running. Reload the page to get the newest
+                    version, and it can be restored here.
+                  </div>
+                )}
+                {lostStatus === 'broken' && <div className="muted text-sm">Save it as a file and send it to the developer, who can recover it.</div>}
+                <div className="row wrap">
+                  {lostStatus === 'readable' &&
+                    (confirmRestore ? (
+                      <>
+                        <button className="danger" onClick={restoreLost}>Yes, replace the cultivator I have now</button>
+                        <button onClick={() => setConfirmRestore(false)}>Keep this one</button>
+                      </>
+                    ) : (
+                      <button onClick={() => setConfirmRestore(true)}>Restore it</button>
+                    ))}
+                  <button onClick={() => downloadText(lost, 'earlier-save')}>Save it as a file</button>
+                  <button onClick={() => void copyText(lost).then((ok) => setMessage(ok ? 'Copied to clipboard.' : 'Your browser would not let the game copy for you. Use "Save it as a file" instead.'))}>Copy it as text</button>
+                  {/* A player asked how to be rid of it: the old save goes, the cultivator you play now stays. */}
+                  {confirmDiscard ? (
                     <>
-                      <button className="danger" onClick={restoreLost}>Yes, replace the cultivator I have now</button>
-                      <button onClick={() => setConfirmRestore(false)}>Keep this one</button>
+                      <button
+                        className="danger"
+                        onClick={() => {
+                          clearUnreadable(game.storageKey);
+                          setLost(null);
+                          setConfirmDiscard(false);
+                          setMessage('The old save is gone. The cultivator you have now is untouched.');
+                        }}
+                      >
+                        Yes, throw the old save away
+                      </button>
+                      <button onClick={() => setConfirmDiscard(false)}>Keep it</button>
                     </>
                   ) : (
-                    <button onClick={() => setConfirmRestore(true)}>Restore it</button>
-                  ))}
-                <button onClick={() => downloadText(lost, 'earlier-save')}>Save it as a file</button>
-                <button onClick={() => void copyText(lost).then((ok) => setMessage(ok ? 'Copied to clipboard.' : 'Your browser would not let the game copy for you. Use "Save it as a file" instead.'))}>Copy it as text</button>
-                {/* A player asked how to be rid of it: the old save goes, the cultivator you play now stays. */}
-                {confirmDiscard ? (
+                    <button onClick={() => setConfirmDiscard(true)}>Throw it away</button>
+                  )}
+                </div>
+                {confirmDiscard && <div className="muted text-sm">It cannot be brought back. Save it as a file first if you might want it.</div>}
+              </section>
+            )}
+
+            <section className="panel col">
+              <Head title="Your save" scope={snap.mode === 'cloud' ? 'account' : 'device'} />
+              {/* Saved here is not the same as in your account (the review's save manager): each said apart. */}
+              <div className="kv">
+                <span>On this device</span>
+                <span className={game.saveFailed ? 'danger-text' : 'jade'}>
+                  {game.saveFailed ? 'Not saving: this device refuses it' : game.lastSavedAt ? `Saved ${new Date(game.lastSavedAt).toLocaleTimeString()}` : 'Saved'}
+                </span>
+                {snap.mode === 'cloud' && (
                   <>
-                    <button
-                      className="danger"
-                      onClick={() => {
-                        clearUnreadable(game.storageKey);
-                        setLost(null);
-                        setConfirmDiscard(false);
-                        setMessage('The old save is gone. The cultivator you have now is untouched.');
-                      }}
-                    >
-                      Yes, throw the old save away
-                    </button>
-                    <button onClick={() => setConfirmDiscard(false)}>Keep it</button>
+                    <span>In your account</span>
+                    <span className={snap.sync.state === 'synced' ? 'jade' : snap.sync.state === 'error' ? 'danger-text' : ''}>
+                      {snap.sync.state === 'synced' ? 'Up to date' : snap.sync.state === 'offline' ? 'Offline: syncs when you are back online' : snap.sync.state === 'error' ? 'Sync failed' : 'Syncs soon'}
+                      {snap.sync.lastSyncedAt ? ` · last ${new Date(snap.sync.lastSyncedAt).toLocaleTimeString()}` : ''}
+                    </span>
                   </>
-                ) : (
-                  <button onClick={() => setConfirmDiscard(true)}>Throw it away</button>
                 )}
               </div>
-              {confirmDiscard && <div className="muted text-sm">It cannot be brought back. Save it as a file first if you might want it.</div>}
+              <div className="row wrap">
+                <button onClick={() => setMessage(game.saveNow() ? (snap.mode === 'cloud' ? 'Saved on this device. Sync now sends it to your account at once.' : 'Saved on this device.') : `Not saved: this device refused it. ${NOT_SAVED}`)}>Save now</button>
+              </div>
             </section>
-          )}
 
-          <section className="panel col">
-            <h3>Your save</h3>
-            {/* Saved here is not the same as in your account (the review's save manager): each said apart. */}
-            <div className="kv">
-              <span>On this device</span>
-              <span className={game.saveFailed ? 'danger-text' : 'jade'}>
-                {game.saveFailed ? 'Not saving: this device refuses it' : game.lastSavedAt ? `Saved ${new Date(game.lastSavedAt).toLocaleTimeString()}` : 'Saved'}
-              </span>
-              {snap.mode === 'cloud' && (
-                <>
-                  <span>In your account</span>
-                  <span className={snap.sync.state === 'synced' ? 'jade' : snap.sync.state === 'error' ? 'danger-text' : ''}>
-                    {snap.sync.state === 'synced' ? 'Up to date' : snap.sync.state === 'offline' ? 'Offline: syncs when you are back online' : snap.sync.state === 'error' ? 'Sync failed' : 'Syncs soon'}
-                    {snap.sync.lastSyncedAt ? ` · last ${new Date(snap.sync.lastSyncedAt).toLocaleTimeString()}` : ''}
-                  </span>
-                </>
-              )}
-            </div>
-            <div className="row wrap">
-              <button onClick={() => setMessage(game.saveNow() ? (snap.mode === 'cloud' ? 'Saved on this device. Sync now sends it to your account at once.' : 'Saved on this device.') : `Not saved: this device refused it. ${NOT_SAVED}`)}>Save now</button>
-            </div>
-          </section>
+            <ExportTools state={s} onMessage={setMessage} />
+            <EarlierCopies target={target} onMessage={setMessage} />
+            <ImportTools target={target} onMessage={setMessage} />
 
-          <ExportTools state={s} onMessage={setMessage} />
-          <EarlierCopies target={target} onMessage={setMessage} />
-          <ImportTools target={target} onMessage={setMessage} />
-
-          <section className="panel col">
-            <h3 className="danger-text">Hard reset</h3>
-            <div className="muted">Deletes your cultivator permanently. Export first if you may want it back.</div>
-            {!confirmReset ? (
-              <button className="danger" onClick={() => setConfirmReset(true)}>
-                Reset game…
-              </button>
-            ) : (
-              <div className="row">
-                <button className="danger" onClick={() => game.hardReset()}>
-                  Yes, erase everything
-                </button>
-                <button onClick={() => setConfirmReset(false)}>Cancel</button>
-              </div>
+            {s.edited && (
+              <section className="panel col">
+                <h3>This save has been edited</h3>
+                <div className="muted text-sm">
+                  Its contents did not match its checksum when it was loaded, which means it was changed outside the game
+                  at some point — by hand, by a tool, or by a save string from somewhere else.
+                </div>
+                <div className="faint text-xs">
+                  Nothing is disabled and nothing is being withheld. It is your game and your save, and the mark is only
+                  here so the answer to “was this modified?” is an honest one. It cannot be removed.
+                </div>
+              </section>
             )}
-          </section>
-          {message && <div className="jade">{message}</div>}
-        </div>
 
-        <section className="panel col">
-          <h3>Full Chronicle</h3>
-          {/* On parchment, as the Chronicle beside every page is. Focusable, because it scrolls. */}
-          <div className="on-paper" tabIndex={0} role="region" aria-label="Every entry" style={{ maxHeight: '70vh', overflowY: 'auto' }}>
-            {[...game.state.log].reverse().map((e) => (
-              <div key={e.id} className={`log-entry ${e.kind}`}>
-                <span className="faint">{new Date(e.time).toLocaleTimeString()} </span>
-                {e.text}
-              </div>
-            ))}
-          </div>
-        </section>
+            <ChronicleSection />
+
+            <section className="panel col">
+              <Head title="Hard reset" danger />
+              <div className="muted">Deletes your cultivator permanently. Export first if you may want it back.</div>
+              {!confirmReset ? (
+                <button className="danger" onClick={() => setConfirmReset(true)}>
+                  Reset game…
+                </button>
+              ) : (
+                <div className="row">
+                  <button className="danger" onClick={() => game.hardReset()}>
+                    Yes, erase everything
+                  </button>
+                  <button onClick={() => setConfirmReset(false)}>Cancel</button>
+                </div>
+              )}
+            </section>
+          </>
+        )}
+        {tab === 'account' && (
+          <>
+            <AccountSection />
+            <SupporterSection />
+            <DataSection />
+            <CommunitySection />
+            <UpdatesSection />
+          </>
+        )}
+        {message && <div className="jade">{message}</div>}
       </div>
     </div>
   );

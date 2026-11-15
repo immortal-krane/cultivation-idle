@@ -6927,3 +6927,104 @@ the realm's own, and the first four are set by hand (Flame Serpent 45K, Frost Ph
 (`worldBossesBeyond.test.ts` holds each boss between 1% and 4%); the shot save, a real Spirit
 Severing cultivator, deals 3.3% to its boss, Gold in about five assaults. A boss standing in a save
 when this shipped is rescaled on load, its wounds and your share kept in proportion.
+
+## Every page says what it means, release 1 (2026-11-14, roadmap stage 39)
+
+Codex, Guide and Settings, from the outside review (F41, F42, F50; topics 32, 37 and 38).
+
+**Codex.** A search showed the first 60 of its matches and no more, so with the whole catalogue
+recorded most of the 85 pills could not be reached. It shows `CODEX_PAGE` (60) at a time, says
+"N found · showing 60", and a Show more button brings the next page until every match is on screen.
+Each item card names what you hold now, where it comes from and, new, what uses it (`itemUses`),
+each line with a Go button. A profession source or use carries `focus: recipe:<action>`, so Go opens
+that recipe's own card on the profession page; the ring's lists pass it too. In the Bestiary, Hunt it
+opens the beast's own hunting ground with its card found (`combat:<region>` and `beast:<id>`), as
+search already did. The tab you last opened is remembered on this device (`usePageTab`).
+
+**Guide.** The Guide chose its tab only when it first opened, so a second request on an open Guide
+scrolled inside the wrong tab. A request now switches the tab first and scrolls and focuses the
+heading once that tab is showing; `asked` (a time stamp from App) makes the same request twice count
+twice.
+
+**Settings in groups.** Five tabs, the last open remembered: Appearance (theme, accent, text size,
+compact headers), Sound and motion (volumes, mute, each event's sound, effects, reduced motion,
+walking), Guidance (detail, page introductions, notifications, opening straight into the game),
+Saves (your save, export, earlier copies, import, a save this browser could not read, the edited
+mark, the Full Chronicle folded, hard reset last) and Account (account, Supporter Pack, your data
+with the statistics switch, community, updates). Each section says where it is kept: This device,
+This cultivator or Your account. The title screen still draws all the device fields from the same
+`DeviceSettingsFields`, now split by `group`. A save the browser could not read marks the Saves tab
+with ⚠ from any tab.
+
+Checks: `codexSources.test.ts` (every profession link names a real recipe on its own page) and
+`e2e/pages-say.spec.ts` (search reaches all, Hunt it lands on the beast, the Guide button from two
+pages, the Settings groups and their scopes).
+
+## Every page says what it means, release 2 (2026-11-14, roadmap stage 39)
+
+Character, Legacy and the Imprint Tree, from the outside review (F30; topics 25, 27 and 30).
+
+**A lifespan read one way.** `lifeStatus` (systems/legacy.ts) names where a life stands: healthy
+(under 90% of the lifespan), late (the last tenth), exhausted (past it: cultivation at half until
+death at `deathAge`) or ageless (True Eternity), with the years to exhaustion and to death. The
+Character page's lifespan line and its new glance panel both read it, and the burn question says
+"years before your lifespan runs out", which is what `yearsLeft` measures.
+
+**Character at a glance.** The You tab opens on a panel with realm, path, manual, body, vitality,
+qi and age, beside "Your condition now": the lifespan line, toxicity over its limit with the pill
+efficacy it leaves, every injury and unsettled state with what it does and how long it lasts, and
+the effects helping you folded. Strength groups the attributes into Offence, Defence and Recovery,
+adds vitality regained and lifesteal (they were calculated but never shown), names physical defence
+apart from the Physique system, says a lower attack interval is faster, and Combat Power's damage is
+labelled an estimate of basic attacks. Records says it counts across every life, deviations this
+life, and "Time cultivating" is "Time in the world". The biography saves after a pause in typing.
+
+**Legacy bonuses multiplied, not added (F30).** The Imprint Tree's soul summed every legacy bonus,
+so +50% from past lives and +4% from the wheel read +54% where the game gives ×1.50 × 1.04 = +56%.
+`legacyTotals` (systems/legacyPlan.ts) adds within a layer and multiplies across layers for every
+`LAYERED` key, as `computeTotals` does; the soul and the Legacy page show it, with a line naming the
+layers where more than one meets.
+
+**The Legacy planner.** The Reincarnate panel adds what reaching the next stage and the next realm
+would make this life pay (`nextMilestones`, the game's own count with that realm, vow included), and
+"When each part counts" says when soul perks, birth perks, imprints, a turn of the wheel, an Echo and
+a Vow each take effect.
+
+**The Imprint Tree route planner.** A node's sheet lists the way to its next rank (`imprintRoute`):
+every rank-0 node it needs, the cheapest parent where any one will do and every parent where a
+keystone needs all, nearest the soul first, each priced, with the total and how far short you are,
+and what mastering the node costs. Show the way on the tree draws the route in dashed gold with a
+Planned strip and Clear; nothing is engraved until you engrave it.
+
+Checks: `legacyPlan.test.ts` (+56%, agreeing with the game's own totals; for every node, buying the
+planned route in order works and costs exactly the plan; keystones plan both parents; the four life
+stages) and `e2e/pages-say.spec.ts` (the glance panel and attribute groups; planning a keystone's
+route buys nothing).
+
+## Every page says what it means, release 3: creation in four steps (2026-11-14, roadmap stage 39)
+
+From the outside review (F49, topic 36). Character creation was one long form, and only the fate
+(root, body, fortune, tests left) survived a reload: name, gender, race, manual and path were lost.
+
+**Four steps**, with a numbered step bar and Back and Next: Who you are (gender, name, race), Heaven's
+gift (root, fortune and body, Test again, and in a later life the Imprint Tree, since birth perks
+shape the next test), Your path (manual and martial path) and A last look. Any step can be opened
+at any time and nothing is lost going back. The last look lists every choice with how long it lasts
+(name and gender can be changed later, race is this life's and chosen again at rebirth, the manual
+can be added to, the martial path is fixed for this life), a Change button to its step, and what is
+still to choose; Begin cultivating waits until nothing is.
+
+**The whole draft is kept.** `BirthRoll.draft` (ui/birthRoll.ts) holds the step and every choice
+beside the roll, saved as they change and read back field by field (`readDraft`), so a reload opens
+on the same step with everything as it was. It is cleared when the cultivator begins.
+
+**Say what a test replaces.** Test again rolls the root, body and fortune together and lets go of
+the chosen manual (the manuals that suit the root change with it); the step says so. The manual
+that best matches the root is marked Recommended.
+
+**The tour** shows the four steps, then the first step's choices, race included (the old tour skipped
+it), and leaves the later steps to explain themselves.
+
+Checks: `e2e/creation.ts` (`fillCreation`) makes a cultivator for every suite that needs one;
+`e2e/pages-say.spec.ts` chooses on two steps, reloads, finds every choice and the step it was on,
+and begins from the last look; `progression.spec.ts` walks the new tour.

@@ -84,6 +84,7 @@ test.describe('dialogs cover the screen', () => {
     if (await end.isEnabled().catch(() => false)) await end.click();
     else {
       await go(page, 'Settings');
+      await page.getByRole('tab', { name: /^Saves/ }).click();
       await page.getByRole('button', { name: /reset/i }).first().click();
     }
     const found = await backdrops(page);

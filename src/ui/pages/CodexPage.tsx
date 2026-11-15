@@ -12,10 +12,12 @@ import { BEAST_SPECIES } from '../../data/beasts';
 import { MONSTERS, PATHS, REGIONS, TECHNIQUE_LIST } from '../../data/combat';
 import { realmStageName } from '../../data/realms';
 import { CATEGORY_NAMES } from '../recipeFind';
-import { CODEX_ITEMS, codexCompletion, itemSources, knownTechniques, type ItemSource } from '../../engine/systems/codex';
+import { CODEX_ITEMS, codexCompletion, itemSources, itemUses, knownTechniques, type ItemSource, type ItemUse } from '../../engine/systems/codex';
+import { goalHave } from '../../engine/systems/presets';
 import { ITEMS } from '../../data/items';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { useGo } from '../go';
+import { usePageTab } from '../usePageTab';
 import { Bar, GradeTag, PageHeader } from '../components';
 import { fmtInt, pct } from '../format';
 import { useGame } from '../useGame';
@@ -30,11 +32,13 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'beasts', label: 'Spirit Beasts', icon: '🐾' },
   { id: 'story', label: 'Story', icon: '📜' },
 ];
+const TAB_IDS = TABS.map((t) => t.id);
 
 export function CodexPage() {
   const game = useGame();
   const s = game.state;
-  const [tab, setTab] = useState<Tab>('items');
+  // The tab last open is remembered on this device, so coming back lands where you were.
+  const [tab, setTab] = usePageTab('codex', TAB_IDS, 'items');
   const completion = codexCompletion(s);
 
   return (
@@ -98,10 +102,21 @@ function Unknown({ hint }: { hint?: string }) {
   );
 }
 
+/** How many search results show at once; the rest come a page at a time, so every match is reachable. */
+export const CODEX_PAGE = 60;
+
+let lastQuery = '';
+
 function ItemsTab() {
   const game = useGame();
   const s = game.state;
-  const [query, setQuery] = useState('');
+  const [query, setQueryState] = useState(lastQuery);
+  const [shown, setShown] = useState(CODEX_PAGE);
+  const setQuery = (v: string) => {
+    lastQuery = v;
+    setQueryState(v);
+    setShown(CODEX_PAGE);
+  };
   const categories = [...new Set(CODEX_ITEMS.map((i) => i.category))];
   // A search looks through what you have recorded, by name: an unknown item has no name to find.
   const q = query.trim().toLowerCase();
@@ -119,13 +134,24 @@ function ItemsTab() {
       {q ? (
         <section className="panel col">
           <span className="faint text-xs">
-            {matches.length === 0 ? 'Nothing you have recorded goes by that name.' : `${matches.length} found`}
+            {matches.length === 0
+              ? 'Nothing you have recorded goes by that name.'
+              : matches.length > shown
+                ? `${matches.length} found · showing ${shown}`
+                : `${matches.length} found`}
           </span>
           <div className="grid">
-            {matches.slice(0, 60).map((i) => (
+            {matches.slice(0, shown).map((i) => (
               <ItemCard key={i.id} id={i.id} />
             ))}
           </div>
+          {matches.length > shown && (
+            <span className="row">
+              <button onClick={() => setShown(shown + CODEX_PAGE)}>
+                Show {Math.min(CODEX_PAGE, matches.length - shown)} more ({matches.length - shown} left)
+              </button>
+            </span>
+          )}
         </section>
       ) : (
         categories.map((cat) => {
@@ -158,6 +184,7 @@ function ItemCard({ id }: { id: string }) {
   const s = useGame().state;
   const i = ITEMS[id];
   const sources = itemSources(id);
+  const uses = itemUses(id);
   return (
     <div className="card" data-focus={`item:${id}`}>
       <strong>
@@ -169,39 +196,51 @@ function ItemCard({ id }: { id: string }) {
           {line}
         </span>
       ))}
-      <span className="faint text-xs">Obtained {fmtInt(s.codex.items[id] ?? 0)}×</span>
-      {sources.length > 0 && (
-        <div className="col" style={{ gap: 2 }}>
-          {sources.slice(0, SOURCES_SHOWN).map((src) => (
-            <SourceLine key={src.text} src={src} />
-          ))}
-          {sources.length > SOURCES_SHOWN && (
-            <details>
-              <summary className="faint text-xs" style={{ cursor: 'pointer' }}>
-                {sources.length - SOURCES_SHOWN} more {sources.length - SOURCES_SHOWN === 1 ? 'place' : 'places'}
-              </summary>
-              <div className="col" style={{ gap: 2 }}>
-                {sources.slice(SOURCES_SHOWN).map((src) => (
-                  <SourceLine key={src.text} src={src} />
-                ))}
-              </div>
-            </details>
-          )}
-        </div>
+      <span className="faint text-xs">
+        Obtained {fmtInt(s.codex.items[id] ?? 0)}× · you hold {fmtInt(goalHave(s, id))}
+      </span>
+      <LinkList title="Comes from" lines={sources} noun={['place', 'places']} />
+      <LinkList title="Used in" lines={uses} noun={['use', 'uses']} />
+    </div>
+  );
+}
+
+/** A card's list of places (where it comes from, what uses it), the first few shown and the rest folded. */
+function LinkList({ title, lines, noun }: { title: string; lines: (ItemSource | ItemUse)[]; noun: [string, string] }) {
+  if (lines.length === 0) return null;
+  const rest = lines.length - SOURCES_SHOWN;
+  return (
+    <div className="col" style={{ gap: 2 }}>
+      <span className="faint text-xs">{title}</span>
+      {lines.slice(0, SOURCES_SHOWN).map((src) => (
+        <SourceLine key={src.text} src={src} />
+      ))}
+      {rest > 0 && (
+        <details>
+          <summary className="faint text-xs" style={{ cursor: 'pointer' }}>
+            {rest} more {rest === 1 ? noun[0] : noun[1]}
+          </summary>
+          <div className="col" style={{ gap: 2 }}>
+            {lines.slice(SOURCES_SHOWN).map((src) => (
+              <SourceLine key={src.text} src={src} />
+            ))}
+          </div>
+        </details>
       )}
     </div>
   );
 }
 
-function SourceLine({ src }: { src: ItemSource }) {
+function SourceLine({ src }: { src: ItemSource | ItemUse }) {
   const s = useGame().state;
   const go = useGo();
   const open = src.page && isUnlocked(s, src.page);
+  const to = 'to' in src && src.to ? src.to : src.page!;
   return (
     <span className="spread text-xs" style={{ gap: 6 }}>
       <span className="muted">{src.text}</span>
       {open && (
-        <button className="small" onClick={() => go(src.to ?? src.page!)}>
+        <button className="small" onClick={() => go(to, src.focus)}>
           Go
         </button>
       )}
@@ -247,7 +286,8 @@ function MonstersTab() {
                   )}
                   {canHunt && (
                     <span className="row">
-                      <button className="small" onClick={() => go('combat')}>
+                      {/* The exact hunting ground, with this beast's card found and lit (ui/focus.ts). */}
+                      <button className="small" onClick={() => go(`combat:${region.id}`, `beast:${id}`)}>
                         Hunt it
                       </button>
                     </span>

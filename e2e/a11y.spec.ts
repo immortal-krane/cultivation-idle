@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { readStory } from './story';
 import { expect, test, type Page } from '@playwright/test';
 import { UNLOCKS } from '../src/data/unlocks';
+import { fillCreation } from './creation';
 
 // WCAG 2.0/2.1 A and AA. Best-practice rules are left out on purpose: they flag opinions, not failures.
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -51,12 +52,7 @@ async function createCharacter(page: Page) {
   await page.getByRole('button', { name: 'Skip the tour' }).click();
   await audit(page, 'character creation');
 
-  await page.getByRole('button', { name: /Male/ }).click();
-  await page.getByText('Azure Wood Scripture').first().click();
-  // The martial path is chosen at creation now, and nothing begins without it.
-  await page.getByText('Jian Cultivation').first().click();
-  await page.getByRole('textbox', { name: 'Your name' }).fill('Test Cultivator');
-  await page.getByRole('button', { name: 'Begin cultivating' }).click();
+  await fillCreation(page);
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
   // The origin's opening, before the game's own tour.
   await expect(page.locator('.story-stage')).toBeVisible();
@@ -183,6 +179,8 @@ test.describe('accessibility', () => {
 
     // Dialogs close on Escape and hand focus back to the button that opened them.
     await (await openNav(page)).getByRole('button', { name: 'Settings' }).click();
+    // Settings come in groups (roadmap stage 39); the policies sit under Account.
+    await page.getByRole('tab', { name: 'Account' }).click();
     const opener = page.getByRole('button', { name: 'Privacy' }).first();
     await opener.click();
     const dialog = page.getByRole('dialog');
@@ -231,6 +229,7 @@ test.describe('accessibility', () => {
     // which is how two unlabelled textareas survived a passing suite.
     await createCharacter(page);
     await (await openNav(page)).getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('tab', { name: /^Saves/ }).click();
 
     await expect(page.getByLabel('Paste a save')).toBeVisible();
     await page.getByRole('button', { name: 'Show it as text' }).click();

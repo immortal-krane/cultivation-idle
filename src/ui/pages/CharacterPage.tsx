@@ -4,12 +4,12 @@ import { LIGHTNING_REFINEMENT_HP_PCT } from '../../engine/modifiers';
 import { ageless } from '../../engine/systems/beyondPath';
 import { StoneLedger } from '../StoneLedger';
 import { GearSets } from '../GearSets';
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Term } from '../Term';
 import { MANUALS } from '../../data/manuals';
 import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmStageName, SOUL_STRENGTHS } from '../../data/realms';
 import { pillEfficacy, toxicityThreshold } from '../../engine/stats';
-import { deathAge, effectiveLifespan } from '../../engine/systems/legacy';
+import { effectiveLifespan } from '../../engine/systems/legacy';
 import { toxicityDecayPerSec } from '../../engine/systems/cultivation';
 import { effectiveLuck, luckLabel } from '../../engine/systems/luck';
 import { ALIGNMENT_INFO, alignmentOf } from '../../data/sects';
@@ -33,7 +33,8 @@ import { GENDER_INFO } from '../../data/pronouns';
 import { earnedTitles, titleBonus, titleName, titleTier, TITLES, wornTitle } from '../../data/titles';
 import { TitleTag } from '../TitleTag';
 import { LIFE_BURNS, burnYears } from '../../data/lifespan';
-import { burnBlocker, yearsLeft } from '../../engine/systems/legacy';
+import { burnBlocker, lifeStatus, yearsLeft, type LifeStatus } from '../../engine/systems/legacy';
+import { PATHS } from '../../data/combat';
 import { potency, PURGE_CULTIVATION_LOSS_PCT, PURGE_PURITY_COST } from '../../data/resistance';
 import { purgeBlocker, purgeCost, resistedPills } from '../../engine/systems/resistance';
 import { duelPower } from '../../engine/systems/power';
@@ -99,6 +100,7 @@ export function CharacterPage() {
 
       <PageTabs label="Character" tabs={CHARACTER_TABS} value={tab} onChange={setTab} />
 
+      {tab === 'self' && <GlancePanel />}
       {tab === 'self' && (
         <div className="two-col">
           <div className="col stack-4">
@@ -217,34 +219,45 @@ export function CharacterPage() {
             <PowerPanel />
             <section className="panel col detail-2">
               <h3>Combat Attributes</h3>
+              {/* In three groups, as a fight uses them (review topic 30): what you deal, what you
+                  turn aside, and what comes back to you. */}
+              <div className="section-title">Offence</div>
               <div className="kv">
-                <span>Max vitality</span>
-                <span>{fmtInt(stats.maxHp)}</span>
                 <span>Attack</span>
                 <span>{fmt(stats.attack)}</span>
                 <span>Accuracy</span>
                 <span>{fmt(stats.accuracy)}</span>
-                <span>Evasion</span>
-                <span>{fmt(stats.evasion)}</span>
-                <span>Physique (physical def.)</span>
-                <span>{fmt(stats.defense.physical)}</span>
-                <span>Qi shield (qi def.)</span>
-                <span>{fmt(stats.defense.qi)}</span>
-                <span>Soul defense</span>
-                <span>{fmt(stats.defense.soul)}</span>
                 <span>Attack interval</span>
-                <span>{stats.attackIntervalSec.toFixed(2)}s</span>
+                <span>{stats.attackIntervalSec.toFixed(2)}s, lower is faster</span>
                 <span>Crit chance</span>
                 <span>{stats.critChance.toFixed(1)}%</span>
                 {/* Crit chance stops at 100%; the rest goes here (stats.ts, critMultOf). */}
                 <span>Crit damage</span>
                 <span>×{critMultOf(stats).toFixed(2)}</span>
+              </div>
+              <div className="section-title">Defence</div>
+              <div className="kv">
+                <span>Max vitality</span>
+                <span>{fmtInt(stats.maxHp)}</span>
+                <span>Evasion</span>
+                <span>{fmt(stats.evasion)}</span>
+                <span>Physical defence</span>
+                <span>{fmt(stats.defense.physical)}</span>
+                <span>Qi shield (qi defence)</span>
+                <span>{fmt(stats.defense.qi)}</span>
+                <span>Soul defence</span>
+                <span>{fmt(stats.defense.soul)}</span>
+              </div>
+              <div className="section-title">Recovery</div>
+              <div className="kv">
                 <span>Max qi</span>
                 <span>{fmtInt(stats.maxQi)}</span>
                 <span>Qi regained</span>
-                <span>
-                  {stats.qiRegen < 1000 ? stats.qiRegen.toFixed(1) : fmt(stats.qiRegen)} a second
-                </span>
+                <span>{stats.qiRegen < 1000 ? stats.qiRegen.toFixed(1) : fmt(stats.qiRegen)} a second</span>
+                <span>Vitality regained</span>
+                <span>{stats.hpRegen > 0 ? `${stats.hpRegen < 1000 ? stats.hpRegen.toFixed(1) : fmt(stats.hpRegen)} a second` : 'none'}</span>
+                <span>Lifesteal</span>
+                <span>{stats.lifesteal > 0 ? `${stats.lifesteal.toFixed(1)}% of damage dealt` : 'none'}</span>
               </div>
             </section>
           </div>
@@ -303,9 +316,12 @@ export function CharacterPage() {
         <div className="col stack-4">
           <StoneLedger />
           <section className="panel col">
-            <h3>Records</h3>
+            <div className="spread wrap">
+              <h3>Records</h3>
+              <span className="faint text-xs">Across every life, except where it says this life</span>
+            </div>
             <div className="kv">
-              <span>Time cultivating</span>
+              <span>Time in the world</span>
               <span>{duration(s.playSec)}</span>
               <span>Qi cultivated</span>
               <span>{fmt(s.stats.qiCultivated ?? 0)}</span>
@@ -317,7 +333,7 @@ export function CharacterPage() {
               <span>{fmtInt(s.stats.cycles ?? 0)}</span>
               <span>Resonances</span>
               <span>{fmtInt(s.stats.resonances ?? 0)}</span>
-              <span>Qi deviations</span>
+              <span>Qi deviations (this life)</span>
               <span>{fmtInt(s.player.deviations)}</span>
               <span>Tribulations survived</span>
               <span>
@@ -352,7 +368,7 @@ function PowerPanel() {
         <span className="muted text-sm">the number rivals and beasts are held against</span>
       </div>
       <div className="kv">
-        <span>Damage a second</span>
+        <span>Basic attacks, damage a second (estimate)</span>
         <span>{fmt(p.offence)}</span>
         <span>Toughness</span>
         <span>{fmt(p.toughness)}</span>
@@ -361,7 +377,8 @@ function PowerPanel() {
       </div>
       <span className="faint text-xs">
         The square root of what you deal times what it takes to put you down, adjusted for accuracy and evasion. Double your attack or
-        your vitality and it rises by about two fifths; double both and it doubles.
+        your vitality and it rises by about two fifths; double both and it doubles. The damage is your basic attacks against a foe of
+        your own realm, without arts, so a real fight against a given beast can go higher or lower.
       </span>
     </section>
   );
@@ -431,13 +448,22 @@ const SESSION_START = Date.now();
  */
 /**
  * The cultivator's story in the player's own words (a player asked for a biography to write and
- * keep). Kept as it is typed and saved when you leave the box, so a half-written line is never lost
- * to the game's next tick; the box is plain text, shown back as written.
+ * keep). Kept as it is typed and saved after a pause or when you leave the box, so a half-written
+ * line is never lost to the game's next tick; the box is plain text, shown back as written.
  */
+const BIO_PAUSE_MS = 1200;
+
 function BioPanel() {
   const game = useGame();
   const saved = game.state.player.bio;
   const [draft, setDraft] = useState(saved);
+  // Saved after a short pause in typing as well as on leaving the box (review topic 30), so a line
+  // is not lost to closing the tab mid-thought.
+  useEffect(() => {
+    if (draft.trimEnd() === saved) return;
+    const t = setTimeout(() => game.setBio(draft), BIO_PAUSE_MS);
+    return () => clearTimeout(t);
+  }, [draft, saved, game]);
   return (
     <section className="panel col">
       <RenameRow />
@@ -456,7 +482,7 @@ function BioPanel() {
       </label>
       <span className="faint text-xs" aria-live="polite">
         {draft.length} / {BIO_MAX}
-        {draft.trimEnd() !== saved ? ' · saved when you click away' : ''}
+        {draft.trimEnd() !== saved ? ' · saving…' : saved ? ' · saved' : ''}
       </span>
     </section>
   );
@@ -521,6 +547,7 @@ function LifespanPanel() {
   const mods = game.mods();
   const left = yearsLeft(s, mods);
   const lifespan = effectiveLifespan(s, mods);
+  const life = lifeStatus(s, mods);
   if (ageless(s)) {
     return (
       <div className="col stack-1">
@@ -531,9 +558,7 @@ function LifespanPanel() {
   return (
     <div className="col stack-1">
       <Bar tall value={Math.max(0, s.player.ageYears)} max={lifespan} label={`Age ${Math.floor(s.player.ageYears)} of ${fmtBar(Math.floor(lifespan))} · ${fmtBar(Math.max(0, Math.floor(left)))} years left`} />
-      {s.player.ageYears > lifespan * 0.85 && (
-        <span className="danger-text text-xs">This life is near its end: it ends at {fmtBar(Math.floor(deathAge(s, mods)))}. Break through, or find years.</span>
-      )}
+      <LifeLine life={life} />
       <span className="faint text-xs detail-2">You age a year for every real day. Each realm you reach doubles your lifespan; longevity pills, physiques and treasures add to it.</span>
       <details>
         <summary className="muted text-sm" style={{ cursor: 'pointer' }}>
@@ -562,7 +587,7 @@ function LifespanPanel() {
                   className="small"
                   disabled={!!blocked}
                   title={blocked ?? undefined}
-                  question={`Burn ${years} years of your life for ${b.buff.name}? You will have about ${Math.floor(left - years)} years left.${again}`}
+                  question={`Burn ${years} years of your life for ${b.buff.name}? You will have about ${Math.floor(left - years)} years before your lifespan runs out.${again}`}
                   confirm="Burn them"
                   onConfirm={() => game.burnLife(b.id)}
                 >
@@ -592,5 +617,106 @@ function RenameRow() {
         </button>
       </div>
     </div>
+  );
+}
+
+/** Where this life stands against its years, in words (legacy.ts, lifeStatus). */
+function lifeLineText(life: LifeStatus): string {
+  const y = (n: number) => `${fmtBar(Math.floor(n))} ${Math.floor(n) === 1 ? 'year' : 'years'}`;
+  switch (life.stage) {
+    case 'ageless':
+      return 'Ageless: your years no longer count.';
+    case 'healthy':
+      return `In good years: ${y(life.untilExhausted)} before your lifespan runs out.`;
+    case 'late':
+      return `Late in life: ${y(life.untilExhausted)} before your lifespan runs out, then cultivation slows by half.`;
+    case 'exhausted':
+      return `Lifespan exhausted: cultivation at half. This life ends at age ${fmtBar(Math.floor(life.deathAge))}, in ${y(life.untilDeath)}. Break through or find years.`;
+  }
+}
+
+function LifeLine({ life }: { life: LifeStatus }) {
+  const cls = life.stage === 'exhausted' ? 'danger-text' : life.stage === 'late' ? 'warning-text' : 'muted';
+  return <span className={`${cls} text-sm`}>{lifeLineText(life)}</span>;
+}
+
+/**
+ * Who you are and how you are, at a glance (review topic 30): realm, path, manual and body, your
+ * vitality, qi and years, and everything weighing on you now with what it does, so a change in your
+ * strength or cultivation has its reason in one place.
+ */
+function GlancePanel() {
+  const game = useGame();
+  const s = game.state;
+  const p = s.player;
+  const mods = game.mods();
+  const stats = playerStats(s, mods);
+  const life = lifeStatus(s, mods);
+  const physique = currentBody(s);
+  const limit = toxicityThreshold(mods);
+  const efficacy = pillEfficacy(p.toxicity, mods);
+  const hurts = s.buffs.filter((b) => b.kind === 'injury' || b.kind === 'state');
+  const helps = s.buffs.filter((b) => b.kind !== 'injury' && b.kind !== 'state');
+  const quiet = hurts.length === 0 && helps.length === 0 && efficacy >= 0.995;
+  return (
+    <section className="panel col mb-4" aria-label="At a glance">
+      <div className="two-col">
+        <div className="kv">
+          <span>Realm</span>
+          <span>{realmStageName(p.realm, p.stage)}</span>
+          <span>Path</span>
+          <span>{PATHS[p.activePath]?.name ?? '·'}</span>
+          <span>Manual</span>
+          <span>{MANUALS[p.manual]?.name ?? '·'}</span>
+          <span>Body</span>
+          <span>
+            {physique.icon} {physique.name}
+          </span>
+          <span>Vitality</span>
+          <span>{fmtInt(stats.maxHp)}</span>
+          <span>Qi</span>
+          <span>{fmtInt(stats.maxQi)}</span>
+          <span>Age</span>
+          <span>{life.stage === 'ageless' ? 'Ageless' : `${Math.floor(life.age)} of ${fmtBar(Math.floor(life.lifespan))}`}</span>
+        </div>
+        <div className="col stack-1">
+          <strong className="text-sm">Your condition now</strong>
+          <LifeLine life={life} />
+          {efficacy < 0.995 && (
+            <span className="warning-text text-sm">
+              Pill toxicity {p.toxicity.toFixed(1)} is over your limit of {limit}: pills work at {Math.round(efficacy * 100)}% until it falls.
+            </span>
+          )}
+          {hurts.map((b) => (
+            <div key={b.id} className="col" style={{ gap: 2 }}>
+              <span className="spread">
+                <span className="danger-text text-sm">{b.name}</span>
+                <span className="faint text-xs">{b.kind === 'state' ? (b.id === 'heartDemon' ? 'until cleansed' : 'until settled') : duration(b.remainingSec)}</span>
+              </span>
+              <ModifierList modifiers={b.modifiers} />
+            </div>
+          ))}
+          {helps.length > 0 && (
+            <details>
+              <summary className="jade text-sm" style={{ cursor: 'pointer' }}>
+                {helps.length} {helps.length === 1 ? 'effect' : 'effects'} helping you
+              </summary>
+              <div className="col stack-1" style={{ marginTop: 4 }}>
+                {helps.map((b) => (
+                  <div key={b.id} className="col" style={{ gap: 2 }}>
+                    <span className="spread">
+                      <span className="text-sm">{b.name}</span>
+                      <span className="faint text-xs">{duration(b.remainingSec)}</span>
+                    </span>
+                    <ModifierList modifiers={b.modifiers} />
+                  </div>
+                ))}
+              </div>
+            </details>
+          )}
+          {quiet && <span className="faint text-xs">No injuries, no toxicity over the limit, and no pills or arts working on you.</span>}
+        </div>
+      </div>
+    </section>
   );
 }

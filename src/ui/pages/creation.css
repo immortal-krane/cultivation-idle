@@ -66,3 +66,39 @@
   padding: 10px 12px;
   background: rgba(216, 180, 74, 0.06);
 }
+
+/* The four steps (roadmap stage 39): a numbered bar, the open one marked. */
+.creation-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.creation-steps button { font: inherit; text-align: left; padding: 8px 10px; }
+.creation-steps button.active { border-color: var(--gold); color: var(--gold); }
+.creation-step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-size: 0.85em;
+}
+@media (max-width: 560px) {
+  .creation-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.creation-nav { gap: 8px; }
+.creation-review { display: grid; gap: 8px; }
+.creation-review-row {
+  display: grid;
+  grid-template-columns: minmax(7em, 0.8fr) minmax(0, 1.6fr) minmax(0, 1.2fr) auto;
+  gap: 4px 12px;
+  align-items: baseline;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+@media (max-width: 560px) {
+  .creation-review-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .creation-review-row > :nth-child(2), .creation-review-row > :nth-child(3) { grid-column: 1 / -1; }
+  .creation-review-row > button { grid-row: 1; grid-column: 2; }
+}

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CODEX_ITEMS, itemSources } from './systems/codex';
+import { CODEX_ITEMS, itemSources, itemUses } from './systems/codex';
+import { ITEM_LIST } from '../data/items';
+import { SKILL_ACTIONS } from '../data/skills';
 import { REGIONS } from '../data/combat';
 
 // The complete codex (the roadmap): every item says where it comes from. An item added without a
@@ -32,5 +34,23 @@ describe('where things come from', () => {
       const texts = itemSources(i.id).map((x) => x.text);
       expect(new Set(texts).size).toBe(texts.length);
     }
+  });
+});
+
+describe('codex links land on the exact recipe (roadmap stage 39)', () => {
+  it('every profession source and use names a recipe that exists, on its own profession page', () => {
+    let checked = 0;
+    for (const item of ITEM_LIST) {
+      if (item.baseId) continue;
+      for (const line of [...itemSources(item.id), ...itemUses(item.id)]) {
+        if (!line.page?.startsWith('skill:')) continue;
+        expect(line.focus, `${item.id}: ${line.text}`).toMatch(/^recipe:/);
+        const action = SKILL_ACTIONS[line.focus!.slice('recipe:'.length)];
+        expect(action, `${item.id}: ${line.focus}`).toBeDefined();
+        expect(`skill:${action.skill}`).toBe(line.page);
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(500);
   });
 });

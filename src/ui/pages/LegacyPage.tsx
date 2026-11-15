@@ -12,8 +12,9 @@ import {
   wheelTurnings,
 } from '../../engine/systems/legacy';
 import { MAX_OFFLINE_SEC } from '../../engine/game';
-import { Bar, ConfirmButton, PageHeader } from '../components';
-import { fmt, fmtBar } from '../format';
+import { legacyTotals, nextMilestones } from '../../engine/systems/legacyPlan';
+import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
+import { describeModifier, fmt, fmtBar } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
 import { RebirthLedgerPanel } from './RebirthLedger';
@@ -80,6 +81,7 @@ export function LegacyPage() {
               </span>
             </div>
           )}
+          <LegacyBonuses />
         </section>
 
         <section className="panel col">
@@ -103,6 +105,7 @@ export function LegacyPage() {
           <h3>Reincarnate Now</h3>
           <span className="gold">Would earn {preview} Dao Imprints</span>
         </div>
+        <Milestones />
         <div className="kv detail-3">
           {lifeImprintBreakdown(s).map((b) => (
             <Fragment key={b.label}>
@@ -112,6 +115,7 @@ export function LegacyPage() {
           ))}
         </div>
         <RebirthLedgerPanel />
+        <WhenItCounts />
         <span className="faint text-sm">
           Choosing the wheel earns full imprints; dying of old age earns 80%. Requires {realmTitle(VOLUNTARY_REALM_REQ)}. The perks of past
           lives multiply your other bonuses instead of adding to them.
@@ -155,4 +159,75 @@ export function LegacyPage() {
 /** The imprint tree (ImprintTree.tsx), here, at rebirth and at character creation. */
 export function PerkShop() {
   return <ImprintTree />;
+}
+
+/**
+ * What your past lives give now, as the game applies it (legacyPlan.ts, legacyTotals): the layers
+ * multiply, so past lives at +50% and the wheel at +4% come to +56%, and the line says so (review F30).
+ */
+function LegacyBonuses() {
+  const totals = legacyTotals(useGame().state);
+  if (!totals.length) return null;
+  const r = (n: number) => Math.round(n * 10) / 10;
+  return (
+    <div className="col stack-1">
+      <span className="faint text-xs">Everything your past lives give, together, working now</span>
+      <ModifierList modifiers={totals.map((t) => ({ key: t.key, value: r(t.value) }))} />
+      {totals
+        .filter((t) => t.layers.length > 1)
+        .map((t) => (
+          <span key={t.key} className="faint text-xs">
+            {describeModifier(t.key, r(t.value)).split(' ').slice(1).join(' ')}: {t.layers.map((l) => `${l.name} +${r(l.pct)}%`).join(' × ')}. They multiply, so
+            together {describeModifier(t.key, r(t.value)).split(' ')[0]}.
+          </span>
+        ))}
+    </div>
+  );
+}
+
+/** The next milestone (review topic 25): what climbing a stage or a realm further would add to this life's imprints. */
+function Milestones() {
+  const s = useGame().state;
+  const next = nextMilestones(s).filter((m) => m.more > 0);
+  if (!next.length) return null;
+  return (
+    <div className="kv">
+      {next.map((m) => (
+        <Fragment key={m.label}>
+          <span>Reach {m.label}</span>
+          <span>
+            <span className="gold">{fmt(m.imprints)}</span> <span className="faint">(+{fmt(m.more)})</span>
+          </span>
+        </Fragment>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * When each part of a legacy starts to count (review topic 25): nothing here is active before its
+ * time, and the page says which time that is.
+ */
+function WhenItCounts() {
+  return (
+    <details>
+      <summary className="muted text-sm" style={{ cursor: 'pointer' }}>
+        When each part counts
+      </summary>
+      <div className="kv text-sm" style={{ marginTop: 6 }}>
+        <span>Soul perks (round nodes)</span>
+        <span>The moment you engrave them, in this life and every one after</span>
+        <span>Birth perks (square nodes)</span>
+        <span>At your next birth: a reroll, purity, fortune, stones</span>
+        <span>Dao Imprints</span>
+        <span>When this life ends, to spend in the next</span>
+        <span>A turn of the wheel</span>
+        <span>From the next life on, if this life climbs near your best</span>
+        <span>Your Echo</span>
+        <span>Chosen at a birth, for that one life</span>
+        <span>A Vow</span>
+        <span>Sworn at a birth: its hardship all that life, its imprints when it ends, if kept</span>
+      </div>
+    </details>
+  );
 }

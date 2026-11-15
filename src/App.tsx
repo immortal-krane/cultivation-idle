@@ -111,7 +111,7 @@ export type Page =
   | { id: 'bank' }
   | { id: 'character' }
   | { id: 'legal' }
-  | { id: 'guide'; open?: string }
+  | { id: 'guide'; open?: string; asked?: number }
   | { id: 'settings' };
 
 /**
@@ -170,7 +170,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   }, [here]);
   useFocusTarget(page);
   // A page's Guide button: the Guide, at that page's own section.
-  const openGuide = useCallback((key: string) => setPage({ id: 'guide', open: key }), []);
+  const openGuide = useCallback((key: string) => setPage({ id: 'guide', open: key, asked: Date.now() }), []);
   // Go to a page from anywhere (ui/go.ts): a sect mission, a missing material, the codex.
   // `combat:<region>` and `world:<region>` open that hunting ground or that place on the map (codex.ts, ItemSource.to).
   // `focus`: the card to find on that page once it has drawn (ui/focus.ts).
@@ -505,7 +505,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         {page.id === 'bank' && <BankPage />}
         {page.id === 'character' && <CharacterPage />}
         {page.id === 'overview' && <OverviewPage />}
-        {page.id === 'guide' && <GuidePage open={page.open} />}
+        {page.id === 'guide' && <GuidePage open={page.open} asked={page.asked} />}
         {page.id === 'legal' && <LegalPage />}
         {page.id === 'settings' && <SettingsPage />}
         </div>

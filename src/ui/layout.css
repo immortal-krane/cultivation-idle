@@ -690,6 +690,9 @@ button.card:active:not(:disabled) { transform: none; }
 .kv > :nth-child(odd) { color: var(--text-dim); }
 .kv > :nth-child(even) { text-align: right; font-variant-numeric: lining-nums tabular-nums; }
 
+/* Settings, one group at a time (roadmap stage 39): a reading width, not the whole screen. */
+.settings-group { max-width: 820px; }
+
 .two-col {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
@@ -2081,6 +2084,11 @@ details > summary { transition: color 0.15s; }
 }
 .imprint-node.on-path:not(.picked) { box-shadow: 0 0 0 3px color-mix(in srgb, var(--jade) 55%, transparent); }
 .imprint-node.picked { outline: 3px solid var(--gold); outline-offset: 4px; z-index: 2; }
+/* A route planned from a node's sheet (roadmap stage 39): gold, dashed, a plan rather than a path. */
+.imprint-node.planned:not(.picked) { box-shadow: 0 0 0 3px var(--gold); }
+.imprint-link.planned { stroke: var(--gold); stroke-width: calc(2.8px * var(--unzoom)); stroke-dasharray: 8 5; }
+.imprint-plan { padding: 6px 10px; border: 1px solid var(--gold-line); border-radius: 6px; }
+.imprint-steps { margin: 0; padding-left: 1.4em; }
 .imprint-node.faded .imprint-icon { filter: grayscale(1) brightness(0.45); }
 .imprint-node.faded { border-color: var(--panel-2); box-shadow: none; }
 .imprint-node:hover:not(.picked) { transform: scale(1.08); }

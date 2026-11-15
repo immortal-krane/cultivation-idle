@@ -1,6 +1,7 @@
 import { readStory } from '../e2e/story';
 import { expect, test, type ConsoleMessage, type FrameLocator, type Page } from '@playwright/test';
 import { ITCH_PORT } from '../scripts/e2e-port.mjs';
+import { fillCreation } from '../e2e/creation';
 
 // The itch build, served the way itch actually serves it: from a numbered subdirectory, inside an
 // iframe on someone else's page. Three separate things break under exactly those conditions and
@@ -44,11 +45,7 @@ test.describe('the itch build, nested and framed', () => {
     await readStory(page, g);
     await g.getByRole('button', { name: /^Continue with/ }).click();
     await g.getByRole('button', { name: 'Skip the tour' }).click();
-    await g.getByRole('button', { name: /Male/ }).click();
-    await g.getByText('Azure Wood Scripture').first().click();
-    await g.getByText('Jian Cultivation').first().click();
-    await g.getByLabel('Your name').fill('Frame Test');
-    await g.getByRole('button', { name: 'Begin cultivating' }).click();
+    await fillCreation(g, 'Frame Test');
     await expect(g.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
 
     // Let it tick and autosave, then reload the whole outer page — iframe and all.

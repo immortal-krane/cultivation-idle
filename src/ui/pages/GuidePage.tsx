@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { GUIDE_PAGE_OF, guideAnchor } from '../../wiki/guideIndex';
 import { InGame } from '../../wiki/inGame';
 import { WIKI_PAGES } from '../../wiki/wikiPages';
@@ -17,20 +17,32 @@ import { PageHeader } from '../components';
  */
 const GUIDE_PAGES = WIKI_PAGES.filter((p) => p.path !== 'wiki');
 
-export function GuidePage({ open }: { open?: string }) {
+export function GuidePage({ open, asked }: { open?: string; asked?: number }) {
   const [path, setPath] = useState(() => (open && GUIDE_PAGE_OF[open]) || GUIDE_PAGES[0].path);
   const page = GUIDE_PAGES.find((p) => p.path === path) ?? GUIDE_PAGES[0];
   const Body = page.body;
-  useEffect(() => {
+  // A request (a page's Guide button) waits here until its tab is showing. The review found a
+  // second request on an open Guide scrolled within the old tab and never switched: the tab is
+  // chosen first, and `asked` makes the same request again count as a new one.
+  const pending = useRef<string | null>(open ?? null);
+  useLayoutEffect(() => {
     if (!open) return;
-    const el = document.getElementById(guideAnchor(open));
+    pending.current = open;
+    const want = GUIDE_PAGE_OF[open];
+    if (want) setPath(want);
+  }, [open, asked]);
+  useEffect(() => {
+    const key = pending.current;
+    if (!key || (GUIDE_PAGE_OF[key] && GUIDE_PAGE_OF[key] !== path)) return;
+    pending.current = null;
+    const el = document.getElementById(guideAnchor(key));
     el?.scrollIntoView({ block: 'start' });
     // The heading takes focus, so a screen reader starts reading where the button promised.
     if (el) {
       el.tabIndex = -1;
       el.focus({ preventScroll: true });
     }
-  }, [open]);
+  }, [path, open, asked]);
   return (
     <div>
       <PageHeader

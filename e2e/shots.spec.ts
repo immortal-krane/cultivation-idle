@@ -1,5 +1,6 @@
 import { readStory } from './story';
 import { expect, test } from '@playwright/test';
+import { fillCreation } from './creation';
 
 // Screenshots of the opening, for looking at rather than asserting on.
 //
@@ -51,11 +52,7 @@ test.describe('opening screenshots', () => {
       if (!(await next.isVisible().catch(() => false))) break;
       await next.click();
     }
-    await page.getByRole('button', { name: /Male/ }).click();
-    await page.getByText('Azure Wood Scripture').first().click();
-    await page.getByText('Jian Cultivation').first().click();
-    await page.getByRole('textbox', { name: 'Your name' }).fill('Test Cultivator');
-    await page.getByRole('button', { name: 'Begin cultivating' }).click();
+    await fillCreation(page);
 
     await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
     await page.screenshot({ path: 'test-results/shot-0-origin.png' });

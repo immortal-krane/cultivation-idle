@@ -1,5 +1,6 @@
 import { readStory } from '../e2e/story';
 import { expect, test, type FrameLocator, type Page } from '@playwright/test';
+import { fillCreation } from '../e2e/creation';
 
 // The main menu (roadmap stage 37): the game opens on it every time, Continue says who it opens and
 // opens them, Main menu comes back to it without losing anything, and a player who would rather skip
@@ -18,11 +19,7 @@ async function makeCharacter(page: Page, g: FrameLocator, name: string) {
   await readStory(page, g);
   await g.getByRole('button', { name: /^Continue with/ }).click();
   await g.getByRole('button', { name: 'Skip the tour' }).click();
-  await g.getByRole('button', { name: /Male/ }).click();
-  await g.getByText('Azure Wood Scripture').first().click();
-  await g.getByText('Jian Cultivation').first().click();
-  await g.getByLabel('Your name').fill(name);
-  await g.getByRole('button', { name: 'Begin cultivating' }).click();
+  await fillCreation(g, name);
   await expect(g.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
   // The origin's opening comes up over the game the moment it begins.
   await readStory(page, g);

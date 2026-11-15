@@ -447,6 +447,42 @@ export function yearsLeft(state: GameState, mods: ModifierTotals): number {
   return effectiveLifespan(state, mods) - state.player.ageYears;
 }
 
+/**
+ * Where a life stands against its years, in one reading (roadmap stage 39, review topic 30): the
+ * Character page, the burn preview and the warnings all say the same thing from this.
+ * - healthy: under 90% of the lifespan.
+ * - late: the last tenth; grey hairs, nothing lost yet.
+ * - exhausted: past the lifespan; cultivation slows by half until death at `deathAge`.
+ * - ageless: True Eternity, the years no longer count.
+ */
+export type LifeStage = 'healthy' | 'late' | 'exhausted' | 'ageless';
+
+export interface LifeStatus {
+  stage: LifeStage;
+  age: number;
+  lifespan: number;
+  /** Years until the lifespan runs out (0 once past it). */
+  untilExhausted: number;
+  /** Years until this life ends of age. */
+  untilDeath: number;
+  deathAge: number;
+}
+
+export function lifeStatus(state: GameState, mods: ModifierTotals): LifeStatus {
+  const age = Math.max(0, state.player.ageYears);
+  const lifespan = effectiveLifespan(state, mods);
+  const death = deathAge(state, mods);
+  const stage: LifeStage = ageless(state) ? 'ageless' : age >= lifespan ? 'exhausted' : age >= lifespan * 0.9 ? 'late' : 'healthy';
+  return {
+    stage,
+    age,
+    lifespan,
+    untilExhausted: Math.max(0, lifespan - age),
+    untilDeath: Math.max(0, death - age),
+    deathAge: death,
+  };
+}
+
 /** Why this burn cannot be made now, or null. */
 export function burnBlocker(state: GameState, mods: ModifierTotals, id: string): string | null {
   const def = LIFE_BURN_BY_ID[id];

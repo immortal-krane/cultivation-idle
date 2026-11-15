@@ -7,8 +7,15 @@ import { updateSettings, useSettings, type DeviceSettings } from '../platform/se
  * down before starting should not find it loud again once they are in, and because two copies of
  * the same six controls drift apart.
  */
-export function DeviceSettingsFields() {
+/**
+ * Which of them: all of them on the title screen, and on the Settings page each in its own group
+ * (roadmap stage 39), still drawn from this one list.
+ */
+export type DeviceGroup = 'all' | 'sound' | 'motion' | 'display' | 'start';
+
+export function DeviceSettingsFields({ group = 'all' }: { group?: DeviceGroup }) {
   const settings = useSettings();
+  const show = (g: Exclude<DeviceGroup, 'all'>) => group === 'all' || group === g;
 
   const slider = (label: string, key: 'masterVolume' | 'sfxVolume' | 'musicVolume') => (
     <label className="setting-row" key={key}>
@@ -32,16 +39,16 @@ export function DeviceSettingsFields() {
 
   return (
     <>
-      {slider('Master volume', 'masterVolume')}
-      {slider('Sound effects', 'sfxVolume')}
-      {slider('Music', 'musicVolume')}
-      {toggle('Mute everything', 'muted', 'Silences effects and music.')}
-      {toggle('Visual effects', 'visualEffects', 'Breakthrough ripples, flashes and lightning, and the movement and numbers in a fight.')}
-      {toggle('Reduced motion', 'reducedMotion', 'Replaces movement with gentle fades.')}
-      {toggle('Compact page headers', 'compactHeader', 'Each page’s painting as a shorter band, so more of the page fits on the first screen.')}
-      {toggle('Walking the world', 'walking', 'A Walk button on the map and in each town, to walk the region you stand in, in 3D. Off, the world is the map alone.')}
-      {toggle('Open straight into the game', 'skipMenu', 'Skip the main menu and carry on with your last cultivator. Return to main menu still brings it back.')}
-      {settings.walking && toggle('Lighter walking mode', 'lightWalk', 'Walking the world in 3D: fewer trees, no ink lines and lighter weather, for a phone or a slower computer.')}
+      {show('sound') && slider('Master volume', 'masterVolume')}
+      {show('sound') && slider('Sound effects', 'sfxVolume')}
+      {show('sound') && slider('Music', 'musicVolume')}
+      {show('sound') && toggle('Mute everything', 'muted', 'Silences effects and music.')}
+      {show('motion') && toggle('Visual effects', 'visualEffects', 'Breakthrough ripples, flashes and lightning, and the movement and numbers in a fight.')}
+      {show('motion') && toggle('Reduced motion', 'reducedMotion', 'Replaces movement with gentle fades.')}
+      {show('display') && toggle('Compact page headers', 'compactHeader', 'Each page’s painting as a shorter band, so more of the page fits on the first screen.')}
+      {show('motion') && toggle('Walking the world', 'walking', 'A Walk button on the map and in each town, to walk the region you stand in, in 3D. Off, the world is the map alone.')}
+      {show('start') && toggle('Open straight into the game', 'skipMenu', 'Skip the main menu and carry on with your last cultivator. Return to main menu still brings it back.')}
+      {show('motion') && settings.walking && toggle('Lighter walking mode', 'lightWalk', 'Walking the world in 3D: fewer trees, no ink lines and lighter weather, for a phone or a slower computer.')}
     </>
   );
 }

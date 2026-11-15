@@ -233,6 +233,7 @@ test.describe('how much of itself the interface shows', () => {
     await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
     await dismissAway(page);
     await go(page, 'Settings');
+    await page.getByRole('tab', { name: 'Guidance' }).click();
     const simple = page.getByRole('button', { name: /^Simple/ });
     await expect(simple).toBeVisible();
     await simple.click();

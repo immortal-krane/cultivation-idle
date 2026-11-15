@@ -4,7 +4,8 @@
  * A character is not saved until it is created, so the roll lived only in the page: reloading it
  * rolled again for free, and a player wrote that they reloaded twice to get the root they wanted.
  * The roll, the generator it came from and the tests used are now kept here, so a reload shows the
- * same fate with the same tests left. Keyed by save slot and life, so a new life rolls afresh.
+ * same fate with the same tests left, and the rest of the draft with it. Keyed by save slot and
+ * life, so a new life rolls afresh.
  * Browser storage can be cleared, but that is a wipe, not a reload.
  */
 
@@ -12,6 +13,11 @@ export interface BirthRoll<F> {
   seed: number;
   fate: F;
   used: number;
+  /**
+   * The rest of the choices so far (roadmap stage 39, review F49): name, gender, race, manual, path
+   * and the step you were on, so a reload loses nothing. Checked by the screen that reads it.
+   */
+  draft?: unknown;
 }
 
 const keyFor = (storageKey: string, lives: number) => `ascendant-dao:birth:${storageKey}:${lives}`;
@@ -22,7 +28,7 @@ export function loadBirthRoll<F>(storageKey: string, lives: number, valid: (fate
     if (!raw) return null;
     const v = JSON.parse(raw) as Partial<BirthRoll<unknown>>;
     if (typeof v.seed !== 'number' || typeof v.used !== 'number' || !valid(v.fate)) return null;
-    return { seed: v.seed, fate: v.fate, used: v.used };
+    return { seed: v.seed, fate: v.fate, used: v.used, draft: v.draft };
   } catch {
     return null;
   }
