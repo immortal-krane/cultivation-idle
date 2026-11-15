@@ -2,7 +2,7 @@ import { BEAST_SPECIES } from './beasts';
 import { CRAFT_GRADES, EQUIP_GRADES, PILL_GRADES, type GradeDef } from './crafting';
 import { catalogueScrolls } from './catalogueArts';
 import { highGear } from './highCrafting';
-import { arrowItems } from './arrows';
+import { ammoItems } from './ammo';
 import { highRealmParts } from './highRealms';
 import { SECT_GEAR_IDS, sectGear } from './sectGear';
 import { decorItems } from './abodeRooms';
@@ -273,6 +273,11 @@ const list: ItemDef[] = [
   { id: 'horn_recurve_bow', name: 'Horn Recurve Bow', category: 'weapon', icon: '🏹', sellPrice: 185, description: 'Horn, sinew and wood glued in layers, the way the steppe makes them.', equip: { slot: 'weapon', weaponType: 'gong', realmReq: 1, attackSpeedSec: 2.6, modifiers: [{ key: 'attackFlat', value: 22 }, { key: 'accuracyFlat', value: 50 }, { key: 'critChancePct', value: 4 }] } },
   { id: 'ember_yew_bow', name: 'Ember Yew Bow', category: 'weapon', icon: '🔥', sellPrice: 920, description: 'Its arrows leave the string already warm.', equip: { slot: 'weapon', weaponType: 'gong', realmReq: 2, attackSpeedSec: 2.5, modifiers: [{ key: 'attackFlat', value: 58 }, { key: 'accuracyFlat', value: 110 }, { key: 'critChancePct', value: 8 }] } },
   { id: 'thunder_eagle_bow', name: 'Thunder Eagle Bow', category: 'weapon', icon: '🦅', sellPrice: 4300, description: 'Strung with a thunder eagle’s tendon. It hums before a storm.', equip: { slot: 'weapon', weaponType: 'gong', realmReq: 3, attackSpeedSec: 2.5, modifiers: [{ key: 'attackFlat', value: 150 }, { key: 'accuracyFlat', value: 260 }, { key: 'critChancePct', value: 11 }] } },
+  // The puppeteer (roadmap stage 41): spirit threads that work its puppets, made at Puppetry.
+  { id: 'hemp_puppet_threads', name: 'Hemp Puppet Threads', category: 'weapon', icon: '🧵', sellPrice: 22, description: 'Waxed hemp on a wooden cross-bar. Enough to make a puppet stand up.', equip: { slot: 'weapon', weaponType: 'xian', realmReq: 0, attackSpeedSec: 2.2, modifiers: [{ key: 'attackFlat', value: 6 }, { key: 'physiqueFlat', value: 8 }] } },
+  { id: 'silk_spirit_threads', name: 'Silk Spirit Threads', category: 'weapon', icon: '🧵', sellPrice: 185, description: 'Spirit silk, fine enough to carry qi down to a puppet’s hands.', equip: { slot: 'weapon', weaponType: 'xian', realmReq: 1, attackSpeedSec: 2.2, modifiers: [{ key: 'attackFlat', value: 20 }, { key: 'physiqueFlat', value: 30 }, { key: 'accuracyFlat', value: 20 }] } },
+  { id: 'jade_bead_threads', name: 'Jade-Bead Threads', category: 'weapon', icon: '📿', sellPrice: 920, description: 'A jade bead at every knot, each one a puppet’s heartbeat.', equip: { slot: 'weapon', weaponType: 'xian', realmReq: 2, attackSpeedSec: 2.1, modifiers: [{ key: 'attackFlat', value: 52 }, { key: 'physiqueFlat', value: 80 }, { key: 'accuracyFlat', value: 60 }] } },
+  { id: 'star_iron_threads', name: 'Star Iron Threads', category: 'weapon', icon: '🌠', sellPrice: 4300, description: 'Drawn from star iron, and they do not break, whatever is on the other end.', equip: { slot: 'weapon', weaponType: 'xian', realmReq: 3, attackSpeedSec: 2.1, modifiers: [{ key: 'attackFlat', value: 138 }, { key: 'physiqueFlat', value: 200 }, { key: 'accuracyFlat', value: 140 }] } },
   { id: 'paper_war_fan', name: 'Paper War Fan', category: 'weapon', icon: '🪭', sellPrice: 23, description: 'Paper over bamboo. The ribs are sharpened, which is the joke.', equip: { slot: 'weapon', weaponType: 'shan', realmReq: 0, attackSpeedSec: 1.9, modifiers: [{ key: 'attackFlat', value: 6 }, { key: 'evasionFlat', value: 12 }] } },
   { id: 'iron_ribbed_fan', name: 'Iron-Ribbed Fan', category: 'weapon', icon: '🌬️', sellPrice: 182, description: 'A sword you are allowed to carry into a banquet.', equip: { slot: 'weapon', weaponType: 'shan', realmReq: 1, attackSpeedSec: 1.9, modifiers: [{ key: 'attackFlat', value: 18 }, { key: 'evasionFlat', value: 45 }, { key: 'maxQiFlat', value: 60 }] } },
   { id: 'cinder_feather_fan', name: 'Cinder Feather Fan', category: 'weapon', icon: '🪶', sellPrice: 910, description: 'Fanned once, and the fire goes where you were pointing.', equip: { slot: 'weapon', weaponType: 'shan', realmReq: 2, attackSpeedSec: 1.8, modifiers: [{ key: 'attackFlat', value: 49 }, { key: 'evasionFlat', value: 110 }, { key: 'maxQiFlat', value: 220 }, { key: 'qiRegenFlat', value: 4 }] } },
@@ -701,8 +706,8 @@ function craftVariant(base: ItemDef, grade: GradeDef): ItemDef {
 // Equipment for the immortal ranks, derived from the realm curve rather than hand-written, and
 // graded by the same rules as everything else a forge turns out.
 list.push(...highGear());
-// Arrows for the bow (roadmap stage 41, data/arrows.ts).
-list.push(...arrowItems());
+// What the bow and the puppeteer spend (roadmap stage 41, data/ammo.ts).
+list.push(...ammoItems());
 // Furniture for the cave abode's rooms (abodeRooms.ts).
 list.push(...decorItems());
 list.push(...festivalItems());

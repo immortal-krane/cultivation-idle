@@ -28,12 +28,14 @@ HOW TO USE
 
 REDO THESE FIRST
 
+- art/portraits/luoJiyuan.png - not made yet
+- art/portraits/qinMuyao.png - not made yet
 - art/portraits/yeLingxi.png - not made yet
 - art/portraits/lanFeiyu.png - not made yet
 
 The game shows its own drawn stand-in for each until a new file is saved over it.
 
-There is 1 meridian body and 32 portraits: 14 rivals, 16 wanderers, and you (one of each).
+There is 1 meridian body and 34 portraits: 16 rivals, 16 wanderers, and you (one of each).
 
 
 ===============================================================================
@@ -77,8 +79,28 @@ wait for my first request.
 
 
 ===============================================================================
-PART 2 - THE 14 RIVALS
+PART 2 - THE 16 RIVALS
 ===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/portraits/luoJiyuan.png
+-------------------------------------------------------------------------------
+
+Luo Jiyuan, "the Hundred Hands".
+HE IS A MAN and must read as one at first glance: a man’s face, features and build. Do not reuse the face from the portrait before this one.
+Man. A puppeteer, polite, tireless and a little lonely. Plain blue-grey workshop robes with many small pockets, fine threads looped round every finger, a small jointed wooden puppet perched on one shoulder. A gentle, tired smile.
+His colour - Metal: bright polished steel and silver with aged-gold trim - crisp and bright, never pale.
+Square 1024x1024, animated like the monsters: thick ink outline, bold simple shapes, strong colour, a lively pose with a swirl of qi in his colour. A bust - head and shoulders, three-quarter view, the head near the top of the frame, nothing rising above the head. Transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/portraits/qinMuyao.png
+-------------------------------------------------------------------------------
+
+Qin Muyao, "the Lacquer Doll".
+SHE IS A WOMAN and must read as one at first glance: a woman’s face, features and build - not a young man with long hair. A stern or warlike woman is still plainly a woman. Do not reuse the face from the portrait before this one.
+Woman. A demonic puppeteer, sweet-voiced and cold. Black and lacquer-red robes, hair pinned with red lacquer sticks, a porcelain-faced doll held at her side whose face looks a little like a real person. A sweet smile that does not reach her eyes; nothing gory.
+Her colour - Wood: rich jade and leaf green.
+Square 1024x1024, animated like the monsters: thick ink outline, bold simple shapes, strong colour, a lively pose with a swirl of qi in her colour. A bust - head and shoulders, three-quarter view, the head near the top of the frame, nothing rising above the head. Transparent background.
 
 -------------------------------------------------------------------------------
 SAVE AS: art/portraits/yeLingxi.png

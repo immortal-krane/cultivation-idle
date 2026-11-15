@@ -205,6 +205,14 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  112: (raw) => {
+    // The puppeteer, a new path (roadmap stage 41): its experience, its belt, and its further combat
+    // puppet slots, all empty.
+    if (raw.paths) raw.paths.kuilei ??= { xp: 0 };
+    if (raw.player?.loadouts) raw.player.loadouts.kuilei ??= [null, null, null, null];
+    if (raw.puppets) raw.puppets.extraCombat ??= [null, null, null];
+    return raw;
+  },
   111: (raw) => {
     // The bow, a new path (roadmap stage 41): its experience and its belt, empty, for every save.
     if (raw.paths) raw.paths.gong ??= { xp: 0 };

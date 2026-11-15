@@ -318,14 +318,16 @@ export const UNLOCKS: Unlock[] = [
   },
   profession(
     'woodcutting',
-    realm(2),
+    // The bow and the puppeteer make what they fight with out of wood, from the first day (roadmap stage 41).
+    (s) => realm(2)(s) || s.player.activePath === 'gong' || s.player.activePath === 'kuilei',
     `Reach ${realmTitle(2)}`,
     'Spirit wood, for talismans, puppets and everything with a handle.',
     'Fell whatever your level allows and stockpile it. Two later professions eat it.',
   ),
   profession(
     'forging',
-    realm(2),
+    // An archer makes arrows here from the first day (roadmap stage 41); everybody else from Foundation.
+    (s) => realm(2)(s) || s.player.activePath === 'gong',
     `Reach ${realmTitle(2)}`,
     'Weapons and armour, made rather than bought. Better than anything on a shelf.',
     'Forge a weapon one tier above what you are holding.',
@@ -438,7 +440,8 @@ export const UNLOCKS: Unlock[] = [
   ),
   profession(
     'puppetry',
-    realm(3),
+    // A puppeteer works here from the first day (roadmap stage 41); everybody else from Core Formation.
+    (s) => realm(3)(s) || s.player.activePath === 'kuilei',
     `Reach ${realmTitle(3)}`,
     'Building things that act on your behalf. Expensive, and they do not tire.',
     'Build the cheapest puppet and see what it does with a day.',

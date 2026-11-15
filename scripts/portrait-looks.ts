@@ -28,6 +28,10 @@ export const LOOKS: Record<string, string> = {
     'Woman. A spear cultivator, disciplined and unsmiling, who drills one thrust ten thousand times and calls it rest. Pale blue-grey robes bound tight at wrist and waist for training, the shaft of a plain spear held diagonally across her body, hair in one tight braid. Frost at the edges of her sleeves. Straight-backed and unsmiling.',
   chengYuanzhi:
     'Man. An array master who treats every duel as a diagram with a mistake in it. Scholar\'s ochre and grey robes, ink-stained fingers holding a small bronze compass disc, a rolled diagram tucked in his sash. Narrowed, calculating eyes and a faint smile, as if he has just spotted your error.',
+  luoJiyuan:
+    'Man. A puppeteer, polite, tireless and a little lonely. Plain blue-grey workshop robes with many small pockets, fine threads looped round every finger, a small jointed wooden puppet perched on one shoulder. A gentle, tired smile.',
+  qinMuyao:
+    'Woman. A demonic puppeteer, sweet-voiced and cold. Black and lacquer-red robes, hair pinned with red lacquer sticks, a porcelain-faced doll held at her side whose face looks a little like a real person. A sweet smile that does not reach her eyes; nothing gory.',
   yeLingxi:
     'Woman. A bow cultivator, proud, exact and fair. Pale blue and silver robes, hair bound high with a silver crescent pin, a long white bow across her back. A level, appraising gaze, as if correcting your stance.',
   lanFeiyu:

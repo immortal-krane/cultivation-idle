@@ -168,6 +168,11 @@ export function createCharacter(
   state.equipment = { weapon, robe: 'hemp_robe', treasure: null };
   // A bow is handed with a quiver, so its first art has something to loose (roadmap stage 41).
   if (opts.path === 'gong') addItem(state, 'bamboo_arrow', STARTER_ARROWS);
+  // A puppeteer with a puppet already at its side, and spare parts for its arts.
+  if (opts.path === 'kuilei') {
+    state.puppets.combat = 'puppet_bronzeGuardian';
+    addItem(state, 'wooden_parts', STARTER_ARROWS);
+  }
   for (const id of [weapon, 'hemp_robe']) state.codex.items[id] = (state.codex.items[id] ?? 0) + 1;
   state.autoHeal = { itemId: 'minor_healing_pill', thresholdPct: 40, heldDay: -1 };
   state.spiritStones = 20 + birthPerks(state).stones;

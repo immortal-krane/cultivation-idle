@@ -45,8 +45,8 @@ import { HABITS, habitOf, LAST_STAND_BELOW } from '../../data/bossHabits';
 import { DAO_TRIAL_REALM, DAO_TRIALS } from '../../data/daoTrials';
 import { daoTrialBlocker, daoTrialPassed, trialFoeName } from '../../engine/systems/daoTrials';
 import { DropChance } from '../DropChance';
-import { arrowsHeld, bestArrow } from '../../engine/systems/arrows';
-import { arrowMight } from '../../data/arrows';
+import { ammoHeld, bestAmmo } from '../../engine/systems/ammo';
+import { AMMO, ammoMight } from '../../data/ammo';
 
 /** The four parts of the Combat page (roadmap stage 38): where you hunt, the dungeons and trials, world events, and getting ready. */
 type CombatSection = 'hunting' | 'dungeons' | 'events' | 'preparation';
@@ -362,6 +362,7 @@ const PATH_SOUND: Record<PathId, 'slash' | 'impact' | 'spell'> = {
   bian: 'slash',
   quan: 'impact',
   gong: 'slash',
+  kuilei: 'impact',
   gun: 'impact',
   soul: 'spell',
   spell: 'spell',
@@ -499,7 +500,7 @@ function BattlePanel() {
           <Bar kind="hp" tall trail value={s.player.hp} max={stats.maxHp} label={`${fmtBar(s.player.hp)} / ${fmtBar(stats.maxHp)}`} />
           <Bar kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtBar(s.player.qi)}`} />
           <Bar kind="gold" value={resourceValue(s)} max={path.resourceMax} label={`${path.resourceName} ${Math.floor(resourceValue(s))} / ${path.resourceMax}`} />
-          {path.resource === 'drawnString' && <Quiver />}
+          {AMMO[path.id] && <Quiver />}
           <Bar value={1 - Math.max(0, c.playerAttackTimer) / stats.attackIntervalSec} max={1} />
           <div className="row wrap">
             {s.player.loadout.map((id, i) => {
@@ -508,8 +509,8 @@ function BattlePanel() {
               // An art that cannot come out must not claim it is about to. "Ready" on a technique
               // the engine will silently skip is the game lying to the player.
               const blocked = !!t?.innate && !!mismatch;
-              // A bow's art with too few arrows waits, and says so rather than "Ready" (roadmap stage 41).
-              const noArrows = !!t?.arrows && arrowsHeld(s) < t.arrows;
+              // An art short of its arrows or parts waits, and says so rather than "Ready" (roadmap stage 41).
+              const noArrows = !!t?.ammo && ammoHeld(s, t.path) < t.ammo;
               return (
                 <div key={i} className="card" style={{ padding: 6, minWidth: 110, flex: 1 }} title={blocked ? `${t!.name} needs ${mismatch!.wants}.` : t?.description}>
                   <span className="text-xs">{t ? t.name : <span className="faint">Empty slot</span>}</span>
@@ -517,7 +518,7 @@ function BattlePanel() {
                     (blocked ? (
                       <Bar kind="violet" value={0} max={t.cooldownSec} label="Wrong weapon" />
                     ) : (
-                      <Bar kind="violet" value={t.cooldownSec - cd} max={t.cooldownSec} label={cd > 0 ? `${cd.toFixed(1)}s` : noArrows ? 'No arrows' : 'Ready'} />
+                      <Bar kind="violet" value={t.cooldownSec - cd} max={t.cooldownSec} label={cd > 0 ? `${cd.toFixed(1)}s` : noArrows ? `No ${AMMO[t.path]?.many ?? 'arrows'}` : 'Ready'} />
                     ))}
                 </div>
               );
@@ -1139,17 +1140,23 @@ function DungeonControls({ dungeonId, running }: { dungeonId: string; running: b
 }
 
 /**
- * The bow's quiver (roadmap stage 41, data/arrows.ts): how many arrows, which are loosed next, and
- * what they add. Its arts wait when it is empty; arrows are made at Artifact Forging.
+ * What the path's arts spend (roadmap stage 41, data/ammo.ts): the bow's quiver, the puppeteer's
+ * spare parts. How many, which is spent next and what it adds; its arts wait when it runs out.
  */
 function Quiver() {
   const s = useGame().state;
-  const held = arrowsHeld(s);
-  const next = bestArrow(s);
-  const bonus = next ? Math.round((arrowMight(next.realm, s.player.realm) - 1) * 100) : 0;
+  const path = s.player.activePath;
+  const def = AMMO[path];
+  if (!def) return null;
+  const held = ammoHeld(s, path);
+  const next = bestAmmo(s, path);
+  const bonus = next ? Math.round((ammoMight(next.realm, s.player.realm) - 1) * 100) : 0;
   return (
     <span className={`text-xs ${held === 0 ? 'warning-text' : 'faint'}`}>
-      🏹 {held === 0 ? 'Your quiver is empty: the bow’s arts wait. Make arrows at Artifact Forging.' : `${fmtInt(held)} arrows · next ${next!.name}${bonus > 0 ? `, +${bonus}% to an art` : ''}`}
+      {def.icon}{' '}
+      {held === 0
+        ? `No ${def.many} left: the path's arts wait. Make them at ${def.skillName}.`
+        : `${fmtInt(held)} ${held === 1 ? def.one : def.many} · next ${next!.name}${bonus > 0 ? `, +${bonus}% to an art` : ''}`}
     </span>
   );
 }

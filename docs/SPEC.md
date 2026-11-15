@@ -7216,3 +7216,44 @@ a Bamboo Shortbow and 60 Bamboo Arrows (`STARTER_ARROWS`).
 
 Checks: the path, arrow and set tests updated for twelve paths; `e2e/bow.spec.ts` (the bow offered
 at creation; the quiver in a fight; arrows at the forge).
+
+## New paths, release 2: the puppeteer (2026-11-15, roadmap stage 41)
+
+Save version 113 (migration key 112 adds `paths.kuilei`, an empty `loadouts.kuilei` and
+`puppets.extraCombat`).
+
+The owner's decisions (2026-11-15): more puppets as the path climbs, stronger with the path and with
+Puppetry; its arts spend spare parts made at Puppetry, as the bow's spend arrows; a martial path
+holding spirit puppet threads, chosen at creation.
+
+**Kuilei Cultivation, the puppeteer.** The ninth martial path. Weapon type `xian` (puppet threads);
+resource **Strings** (`puppetStrings`, 12, +1 a blow and 0.3 a second); per level attack, physique
+and accuracy; kills feed the Dao of Puppetry. A new puppeteer holds Hemp Puppet Threads with a Bronze
+Guardian Puppet at its side and 60 Wooden Spare Parts.
+- **Puppets.** The first combat puppet slot is a puppeteer's from the first day, workshop or none
+  (`hasCombatPuppetSlot`); it fields one more at path levels 25, 50 and 80 (`PUPPETEER_SLOT_LEVELS`,
+  `combatPuppetSlots`, `puppets.extraCombat`), four in all. Its puppets strike for their share of
+  your attack times `puppetPowerMult`: 1% more for every path level and 0.5% for every Puppetry level.
+  Only the first puppet lends its bonuses; the rest fight. The Puppetry page shows every slot, the
+  locked ones with the level that opens them.
+- **What the arts spend, for both paths** (`data/ammo.ts`, `engine/systems/ammo.ts`, which replaced
+  the bow's own arrow modules: item and recipe ids unchanged). `AMMO` per path: the bow's arrows at
+  Artifact Forging, the puppeteer's spare parts at Puppetry, four early grades and one per forged tier,
+  twenty to a craft. `TechniqueDef.ammo` (was `arrows`). The Combat page's line under the resource
+  names what is held and what is spent next, for either path.
+- **From the first day.** Each path's craft opens for it at once, with Spirit Woodcutting: Artifact
+  Forging for an archer, Puppetry for a puppeteer (both used to wait for Foundation Establishment or
+  Core Formation, so an archer could not make arrows for hours). Bamboo Arrows and Wooden Spare Parts
+  are staples on every market.
+- Threads: four early ones made at Puppetry (realms 0 to 3), Threads in every forged tier and set.
+- Arts: the ladder (blows that land twice every other rank; signatures that bind, guard or overrun)
+  and 21 named arts from Hemp Thread Command to Eternal Last Command.
+- The world: Luo Jiyuan the Hundred Hands (Nine Star Pavilion) and Qin Muyao the Lacquer Doll (Blood
+  Moon Palace), with tastes, lines and portrait looks; a fourth standing place in a sect's courtyard;
+  the encounter "A Puppet Left at the Table"; a friend on the path lends 4% skill speed.
+- Its icon waits on the owner's brush (`art/icons/style-kuilei.png`), 🪆 until then.
+- Balance: in the four-minute boss fight across twelve seeds it ranks seventh of thirteen with its
+  starting puppet, ninth with none.
+
+Checks: path, set and art counts for thirteen paths; `e2e/bow.spec.ts` (both paths offered; spare
+parts in a fight; the puppets and their locked slots on the Puppetry page).

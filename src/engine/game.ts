@@ -2355,8 +2355,8 @@ export class Game implements GameContext {
     this.commit();
   }
 
-  setCombatPuppet(itemId: string | null): void {
-    setCombatPuppet(this, itemId);
+  setCombatPuppet(itemId: string | null, slot = 0): void {
+    setCombatPuppet(this, itemId, slot);
     this.commit();
   }
 

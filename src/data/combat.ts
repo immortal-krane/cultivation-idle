@@ -5,6 +5,7 @@ import { belowMonsters, belowRegions } from './worldBelow';
 import { ladderTechniques } from './techniqueLadder';
 import { addCatalogueDrops, catalogueTechniques } from './catalogueArts';
 import type { LootEntry, MonsterDef, PathDef, PathId, RegionDef, TechniqueDef } from './types';
+import { AMMO } from './ammo';
 
 export const PATHS: Record<PathId, PathDef> = {
   jian: {
@@ -139,7 +140,7 @@ export const PATHS: Record<PathId, PathDef> = {
     ],
   },
   // The bow (roadmap stage 41, from Adorian's idea of paths that fight with what they make): slow,
-  // sure, and far. Its arts loose the arrows you make at the forge (TechniqueDef.arrows).
+  // sure, and far. Its arts loose the arrows you make at the forge (TechniqueDef.ammo, data/ammo.ts).
   gong: {
     id: 'gong',
     starterWeapon: 'bamboo_shortbow',
@@ -160,6 +161,31 @@ export const PATHS: Record<PathId, PathDef> = {
       { key: 'accuracyFlat', value: 4 },
       { key: 'critChancePct', value: 0.35 },
       { key: 'attackPct', value: 1.1 },
+    ],
+  },
+  // The puppeteer (roadmap stage 41, Adorian's idea): fights beside puppets it made, as the beast
+  // tamer does beside beasts. More combat puppets as the path climbs (systems/puppets.ts,
+  // combatPuppetSlots), and its arts spend the spare parts it makes at Puppetry (data/ammo.ts).
+  kuilei: {
+    id: 'kuilei',
+    starterWeapon: 'hemp_puppet_threads',
+    name: 'Kuilei Cultivation',
+    english: 'Puppeteer',
+    icon: '🪆',
+    weapons: ['xian'],
+    resource: 'puppetStrings',
+    resourceName: 'Strings',
+    resourceMax: 12,
+    resourceRegenPerSec: 0.3,
+    basicGain: 1,
+    damageType: 'physical',
+    character: 'Never alone in a fight, and never the one standing closest.',
+    description:
+      'Spirit threads run from your fingers to puppets you built. The path fields more of them as it climbs, they strike harder with every level of it and of Puppetry, and its arts drive them past what they were made for, wearing out the spare parts you carry.',
+    perLevel: [
+      { key: 'attackPct', value: 0.9 },
+      { key: 'physiqueFlat', value: 2 },
+      { key: 'accuracyFlat', value: 2 },
     ],
   },
   quan: {
@@ -470,11 +496,12 @@ techniques.push(
 techniques.push(...ladderTechniques(PATHS));
 // The owner's catalogue: hand-written arts for every path's later ranks (data/catalogueArts.ts).
 techniques.push(...catalogueTechniques());
-// Every bow art looses arrows (roadmap stage 41, data/arrows.ts): one for a shot, two for an art that
-// spends Draw, three for one that spends it all. Set here, once, for the ladder and the catalogue.
+// The arts of a path that fights with what it makes spend it (roadmap stage 41, data/ammo.ts): the
+// bow's arrows, the puppeteer's spare parts. One for a plain art, two for one that spends the path's
+// resource, three for one that spends it all. Set here, once, for the ladder and the catalogue.
 for (const t of techniques) {
-  if (t.path !== 'gong' || t.arrows !== undefined) continue;
-  t.arrows = t.resourceCost === 'all' ? 3 : typeof t.resourceCost === 'number' ? 2 : 1;
+  if (!AMMO[t.path] || t.ammo !== undefined) continue;
+  t.ammo = t.resourceCost === 'all' ? 3 : typeof t.resourceCost === 'number' ? 2 : 1;
 }
 
 export const TECHNIQUES: Record<string, TechniqueDef> = Object.fromEntries(techniques.map((t) => [t.id, t]));

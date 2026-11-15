@@ -288,7 +288,8 @@ export function peopleFor(site: Site): People {
   if (site.sect) {
     const sectId = site.sect.id;
     const rivals = RIVALS.filter((r) => r.sect === sectId);
-    const spots = [[-5.5, -1.5], [5.5, -1.5], [-5, 17]];
+    // A fourth beside the third, mirrored, for a sect with four (the puppeteer joined the Nine Star Pavilion, roadmap stage 41).
+    const spots = [[-5.5, -1.5], [5.5, -1.5], [-5, 17], [5, 17]];
     rivals.forEach((r, i) => {
       const at = sectAt(site, spots[i % spots.length][0], spots[i % spots.length][1]);
       npcs.push(castNpc(r.id, at, 0));

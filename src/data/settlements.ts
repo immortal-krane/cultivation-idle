@@ -298,7 +298,9 @@ const MARKET_CATEGORIES = new Set(['pill', 'food', 'herb', 'ore', 'wood', 'mater
  * Everyday goods on every market's shelves, however many recipes want them. Beast meat came only from
  * killing a few kinds of beast, and twenty dishes and a hungry Gu wanted it (a player's Gu nearly died).
  */
-const STAPLES = new Set(['beast_meat']);
+// The cheapest arrows and spare parts too (roadmap stage 41): the bow's and the puppeteer's arts spend
+// them, and a new cultivator of either path should be able to buy more before they can make them.
+const STAPLES = new Set(['beast_meat', 'bamboo_arrow', 'wooden_parts']);
 
 /**
  * Everything that is somebody's local goods.

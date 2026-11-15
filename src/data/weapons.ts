@@ -24,6 +24,7 @@ export const WEAPON_LABELS: Record<WeaponType, string> = {
   shan: 'a war fan',
   fist: 'your fists, or gauntlets',
   gong: 'a bow',
+  xian: 'puppet threads',
 };
 
 /** Weapon types, re-exported so callers do not have to know it is declared in types.ts. */

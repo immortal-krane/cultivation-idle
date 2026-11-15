@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { readStory } from './story';
 
-// The bow (roadmap stage 41): offered to a new life, its quiver on the Combat page, and arrows made
-// at Artifact Forging.
+// The new paths (roadmap stage 41): the bow and the puppeteer offered to a new life, what their arts
+// spend shown in a fight, and the puppeteer's puppets beside it.
 
 const KEY = 'ascendant-dao:local:0';
 
@@ -45,6 +45,7 @@ test('a new life is offered the bow', async ({ page }) => {
   await page.getByRole('navigation', { name: 'Steps' }).getByRole('button', { name: /Your path/ }).click();
   const bow = page.locator('[data-tour="path"] button.card', { hasText: 'Gong Cultivation' });
   await expect(bow).toBeVisible();
+  await expect(page.locator('[data-tour="path"] button.card', { hasText: 'Kuilei Cultivation' })).toBeVisible();
   await bow.click();
   await expect(bow).toHaveAttribute('aria-pressed', 'true');
 });
@@ -62,4 +63,20 @@ test('an archer sees the quiver in a fight, and makes arrows at the forge', asyn
   await go(page, 'Artifact Forging');
   await page.getByRole('searchbox').first().fill('Bamboo Arrow');
   await expect(page.locator('[data-focus="recipe:fletch_bamboo_arrow"]')).toBeVisible();
+});
+
+test('a puppeteer fights beside its puppets, and its arts spend spare parts', async ({ page }) => {
+  await enter(page, (save) => {
+    save.player.activePath = 'kuilei';
+    save.equipment.weapon = 'hemp_puppet_threads';
+    save.puppets.combat = 'puppet_bronzeGuardian';
+    save.bank.wooden_parts = 25;
+    save.action = null;
+  });
+  await go(page, 'Combat');
+  await page.locator('.foe-card').first().getByRole('button', { name: 'Fight' }).click();
+  await expect(page.getByText(/⚙️ 25 spare parts · next Wooden Spare Part/)).toBeVisible();
+  await go(page, 'Puppetry');
+  await expect(page.locator('.card.active strong', { hasText: '🗿 Bronze Guardian Puppet' })).toBeVisible();
+  await expect(page.getByText('Kuilei path level 25')).toBeVisible();
 });

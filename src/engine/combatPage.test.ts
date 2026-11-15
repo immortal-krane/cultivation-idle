@@ -107,15 +107,15 @@ describe('the catalogue', () => {
 
   it('gives every path hand-written arts from the start to the last realms', () => {
     const paths = new Set(arts.map((a) => a.path));
-    expect(paths.size).toBe(12);
+    expect(paths.size).toBe(13);
     for (const path of paths) {
       const mine = arts.filter((a) => a.path === path);
       for (let i = 1; i < mine.length; i++) expect(mine[i].realm!, `${path} ${mine[i].name}`).toBeGreaterThanOrEqual(mine[i - 1].realm!);
       expect(Math.max(...mine.map((a) => a.realm!))).toBeGreaterThanOrEqual(40);
     }
     // 119 from the catalogue, and 11 a path for the realms that had none (release 5, 2026-11-12).
-    // 119 first, 121 for the realms that had none (2026-11-12), 21 for the bow (roadmap stage 41).
-    expect(arts.length).toBe(119 + 121 + 21);
+    // 119 first, 121 for the realms that had none (2026-11-12), 21 each for the bow and the puppeteer (roadmap stage 41).
+    expect(arts.length).toBe(119 + 121 + 21 + 21);
   });
 
   it('every art and method has a scroll that a boss of its realm or above drops', () => {

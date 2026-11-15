@@ -31,6 +31,7 @@ function adept(path: PathId, seed = 3) {
   g.state.bank.jade_array_flag = 100_000;
   // And the bow looses forged arrows (roadmap stage 41), the same kind of supply.
   g.state.bank.bamboo_arrow = 100_000;
+  g.state.bank.wooden_parts = 100_000;
   const own = TECHNIQUE_LIST.filter((t) => t.path === path);
   for (const t of own) if (!g.state.player.learnedTechniques.includes(t.id)) g.state.player.learnedTechniques.push(t.id);
   g.invalidate();

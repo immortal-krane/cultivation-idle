@@ -43,6 +43,8 @@ const RIVAL_TASTES: Record<string, Tastes> = {
   chengYuanzhi: { loves: ['jade_array_flag', 'cloud_paper', 'starsilver_array_flag'], likes: ['formation'], dislikes: ['food'] },
   xiaoLinglong: { loves: ['spirit_jade', 'ember_ginseng'], likes: ['treasure'], dislikes: ['ore'] },
   // The bow's two (roadmap stage 41): good wood and good feathers, and no patience for pills.
+  luoJiyuan: { loves: ['puppet_jade_core', 'spirit_thread', 'golden_silk_nanmu'], likes: ['puppet'], dislikes: ['food'] },
+  qinMuyao: { loves: ['spirit_jade', 'frost_jade', 'blood_essence'], likes: ['material'], dislikes: ['herb'] },
   lanFeiyu: { loves: ['ironwood', 'thunder_eagle_feather', 'frost_pine'], likes: ['wood'], dislikes: ['pill'] },
   yeLingxi: { loves: ['thunder_eagle_bow', 'snow_lotus', 'dew_lotus'], likes: ['weapon'], dislikes: ['food'] },
   yanHongluan: { loves: ['nine_nether_flame', 'blood_essence'], likes: ['pill'], dislikes: ['manual'] },

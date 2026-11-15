@@ -11,7 +11,8 @@ import { addItem, consumePill, haveForCost, itemCount, payCost, removeItem } fro
 import { TREATISE_ITEM } from '../../data/dungeons';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { spiritualSense } from './sense';
-import { canPerform, effectiveInterval, gainSkillXp } from './skills';
+import { canPerform, effectiveInterval, gainSkillXp, skillLevel } from './skills';
+import { pathLevel } from '../modifiers';
 
 // Puppetry. See docs/SPEC.md (M6) §3.
 
@@ -32,7 +33,33 @@ export function puppetXpMult(state: GameState): number {
 }
 
 export function hasCombatPuppetSlot(state: GameState): boolean {
-  return combatPuppetSlotFor(roomLevel(state, 'puppetWorkshop')) || atUnity(state, 'puppet');
+  // A puppeteer always has the first: the path is fighting beside puppets (roadmap stage 41).
+  return combatPuppetSlotFor(roomLevel(state, 'puppetWorkshop')) || atUnity(state, 'puppet') || state.player.activePath === 'kuilei';
+}
+
+/** The path levels at which a puppeteer fields one more combat puppet (roadmap stage 41): four in all. */
+export const PUPPETEER_SLOT_LEVELS = [25, 50, 80];
+
+/** How many combat puppets fight beside you: one with the slot, and a puppeteer's further ones. */
+export function combatPuppetSlots(state: GameState): number {
+  if (!hasCombatPuppetSlot(state)) return 0;
+  if (state.player.activePath !== 'kuilei') return 1;
+  const level = pathLevel(state, 'kuilei');
+  return 1 + PUPPETEER_SLOT_LEVELS.filter((l) => level >= l).length;
+}
+
+/**
+ * How much harder a puppeteer's puppets strike (roadmap stage 41): a hundredth more for every level
+ * of the path, and a two-hundredth for every level of Puppetry. 1 for every other path.
+ */
+export function puppetPowerMult(state: GameState): number {
+  if (state.player.activePath !== 'kuilei') return 1;
+  return 1 + pathLevel(state, 'kuilei') / 100 + skillLevel(state, 'puppetry') / 200;
+}
+
+/** The combat puppet in slot `i`: 0 is the one everybody has, 1 to 3 a puppeteer's further ones. */
+export function combatPuppetIn(state: GameState, i: number): string | null {
+  return i === 0 ? state.puppets.combat : (state.puppets.extraCombat?.[i - 1] ?? null);
 }
 
 export function workerSpeed(state: GameState, puppet: PuppetDef): number {
@@ -96,15 +123,21 @@ export function setWorkerAction(g: GameContext, slot: number, actionId: string |
   w.progressSec = 0;
 }
 
-export function setCombatPuppet(g: GameContext, itemId: string | null): void {
+export function setCombatPuppet(g: GameContext, itemId: string | null, slot = 0): void {
   const s = g.state;
+  if (slot < 0 || slot >= Math.max(1, combatPuppetSlots(s))) return;
   if (itemId !== null) {
     const def = PUPPET_BY_ITEM[itemId];
     if (!def || def.kind !== 'combat' || !hasCombatPuppetSlot(s) || itemCount(s, itemId) <= 0) return;
     removeItem(s, itemId, 1);
   }
-  if (s.puppets.combat) addItem(s, s.puppets.combat, 1);
-  s.puppets.combat = itemId;
+  const was = combatPuppetIn(s, slot);
+  if (was) addItem(s, was, 1);
+  if (slot === 0) s.puppets.combat = itemId;
+  else {
+    s.puppets.extraCombat ??= [null, null, null];
+    s.puppets.extraCombat[slot - 1] = itemId;
+  }
   if (itemId) g.log(`The ${ITEMS[itemId].name} takes up its post beside you.`, 'success');
   g.invalidate();
 }
@@ -112,6 +145,20 @@ export function setCombatPuppet(g: GameContext, itemId: string | null): void {
 export function activeCombatPuppet(state: GameState): PuppetDef | null {
   if (!state.puppets.combat || !hasCombatPuppetSlot(state)) return null;
   return PUPPET_BY_ITEM[state.puppets.combat] ?? null;
+}
+
+/**
+ * Every combat puppet fighting beside you, slot by slot. Only the first gives its bonuses
+ * (puppetModifierSources); the puppeteer's further ones fight.
+ */
+export function activeCombatPuppets(state: GameState): PuppetDef[] {
+  const out: PuppetDef[] = [];
+  for (let i = 0; i < combatPuppetSlots(state); i++) {
+    const id = combatPuppetIn(state, i);
+    const def = id ? PUPPET_BY_ITEM[id] : undefined;
+    if (def) out.push(def);
+  }
+  return out;
 }
 
 export function puppetModifierSources(state: GameState): { source: string; modifiers: Modifier[] }[] {

@@ -40,7 +40,7 @@ import { masteredElements, rootCount } from './character';
 import { feedDaos } from './dao';
 import { invasionHeld } from './invasion';
 import { addItem, itemCount, removeItem, useItem } from './inventory';
-import { arrowsHeld, looseArrows } from './arrows';
+import { ammoHeld, spendAmmo } from './ammo';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { skillLevel } from './skills';
 import { progressLeads } from './treasureLeads';
@@ -75,6 +75,7 @@ const PATH_DAOS: Record<PathId, DaoId[]> = {
   shan: ['lightning'],
   quan: ['fist', 'strength'],
   gong: ['bow'],
+  kuilei: ['puppet'],
   soul: ['soul'],
   spell: ['fire'],
   poison: ['poison', 'gu'],
@@ -580,8 +581,8 @@ function techniqueReady(g: GameContext, t: TechniqueDef, stats: CombatStats): bo
   if (typeof t.resourceCost === 'number' && value < t.resourceCost * costMult) return false;
   if (t.resourceCost === 'all' && value < path.resourceMax / 2) return false;
   if (t.flagCost && itemCount(s, t.flagCost.itemId) < t.flagCost.qty) return false;
-  // A bow's art waits with too few arrows in the quiver, as it waits for qi (roadmap stage 41).
-  if (t.arrows && arrowsHeld(s) < t.arrows) return false;
+  // An art that spends what its path makes waits with too little of it, as it waits for qi (roadmap stage 41).
+  if (t.ammo && ammoHeld(s, t.path) < t.ammo) return false;
   if (t.hpCostPct && s.player.hp <= stats.maxHp * (t.hpCostPct / 100 + 0.25)) return false;
   if (t.buff && !t.damageMult && s.buffs.some((b) => b.id === t.buff!.id)) return false;
   if (t.healPctMaxHp && !t.damageMult && s.player.hp > stats.maxHp * 0.6) return false;
@@ -649,8 +650,8 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
     c.resource = Math.max(0, c.resource - consumed);
   }
   if (t.flagCost) removeItem(s, t.flagCost.itemId, t.flagCost.qty);
-  // The arrows go with the shot, the best first; made near your realm, they bite harder.
-  const arrowMult = t.arrows ? looseArrows(s, t.arrows) : 1;
+  // The arrows or parts go with the art, the best first; made near your realm, they bite harder.
+  const arrowMult = t.ammo ? spendAmmo(s, t.path, t.ammo) : 1;
   if (t.hpCostPct) p.hp -= (stats.maxHp * t.hpCostPct) / 100;
   if (t.healPctMaxHp) p.hp = Math.min(stats.maxHp, p.hp + (stats.maxHp * t.healPctMaxHp * eff) / 100);
   if (t.buff) {

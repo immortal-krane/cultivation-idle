@@ -14,7 +14,7 @@ HOW TO USE
 3. Run `npm run art`. A technique with no icon yet shows its path’s icon, so you can do
    them in any order and stop whenever you like.
 
-There are 13 skills and 1316 techniques. The order below is the order a player meets them:
+There are 13 skills and 1421 techniques. The order below is the order a player meets them:
 the skills first, then each path’s techniques from the first learned to the last, so the
 icons a new player sees are the ones made first.
 
@@ -6906,7 +6906,957 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 9 - QUAN CULTIVATION (112 techniques)
+PART 9 - KUILEI CULTIVATION (105 techniques)
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_0_s.png
+-------------------------------------------------------------------------------
+
+"Hempen Strike", a mortal-grade technique of Kuilei Cultivation.
+What it does: 107% damage.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: plain and earthy, with a faint grey-brown aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_3_s.png
+-------------------------------------------------------------------------------
+
+"Lacquered Swarm", a earth-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 159% each — 318% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_6_s.png
+-------------------------------------------------------------------------------
+
+"Nine Threads Strike", a heaven-grade technique of Kuilei Cultivation.
+What it does: 351% damage.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_9_s.png
+-------------------------------------------------------------------------------
+
+"Tireless Swarm", a immortal-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 175% each — 350% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_12_s.png
+-------------------------------------------------------------------------------
+
+"Puppet of Dao Strike", a immortal-grade technique of Kuilei Cultivation.
+What it does: 315% damage.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_15_s.png
+-------------------------------------------------------------------------------
+
+"Formless Thread Swarm", a divine-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 367% each — 734% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_18_s.png
+-------------------------------------------------------------------------------
+
+"Dao-Ruling Puppet Strike", a ancestral-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 348% each — 696% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_21_s.png
+-------------------------------------------------------------------------------
+
+"Heaven-Defying Puppet Swarm", a transcendent-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 312% each — 624% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_24_s.png
+-------------------------------------------------------------------------------
+
+"Primordial Puppet Strike", a primordial-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 259% each — 518% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_27_s.png
+-------------------------------------------------------------------------------
+
+"Chaos-Ordering Puppet Swarm", a chaos-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 569% each — 1138% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_30_s.png
+-------------------------------------------------------------------------------
+
+"Origin-Writing Puppet Strike", a origin-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 516% each — 1032% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_33_s.png
+-------------------------------------------------------------------------------
+
+"Boundless Puppet Swarm", a boundless-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 446% each — 892% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_36_s.png
+-------------------------------------------------------------------------------
+
+"Gap-Walking Puppet Strike", a unbound-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 360% each — 720% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_39_s.png
+-------------------------------------------------------------------------------
+
+"World-Shaping Puppet Swarm", a eternal-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 769% each — 1538% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_0_g.png
+-------------------------------------------------------------------------------
+
+"Hempen Snare", a mortal-grade technique of Kuilei Cultivation.
+What it does: 80% damage, and 10% more for each point of Strings spent (it spends all of it, and needs at least half), and binds the foe for 1s. Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: plain and earthy, with a faint grey-brown aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_3_g.png
+-------------------------------------------------------------------------------
+
+"Lacquered Puppet Wall", a earth-grade technique of Kuilei Cultivation.
+What it does: +60 physique and +100 qi shield for 15s, and +4 Strings.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_6_g.png
+-------------------------------------------------------------------------------
+
+"Nine Threads Bulwark", a heaven-grade technique of Kuilei Cultivation.
+What it does: +2900 physique and +4700 qi shield for 18s, and +4 Strings.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_9_g.png
+-------------------------------------------------------------------------------
+
+"Tireless Last Command", a immortal-grade technique of Kuilei Cultivation.
+What it does: A finisher: 250% damage, and 31% more for each point of Strings spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_12_g.png
+-------------------------------------------------------------------------------
+
+"Puppet of Dao Overrun", a immortal-grade technique of Kuilei Cultivation.
+What it does: A finisher: 300% damage, and 37% more for each point of Strings spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_15_g.png
+-------------------------------------------------------------------------------
+
+"Formless Thread Snare", a divine-grade technique of Kuilei Cultivation.
+What it does: 280% damage, and 35% more for each point of Strings spent (it spends all of it, and needs at least half), and binds the foe for 3.3s. Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_18_g.png
+-------------------------------------------------------------------------------
+
+"Dao-Ruling Puppet Wall", a ancestral-grade technique of Kuilei Cultivation.
+What it does: +36000000000 physique and +57000000000 qi shield for 29s, and +4 Strings.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_21_g.png
+-------------------------------------------------------------------------------
+
+"Heaven-Defying Puppet Bulwark", a transcendent-grade technique of Kuilei Cultivation.
+What it does: +2000000000000 physique and +3100000000000 qi shield for 29s, and +4 Strings.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_24_g.png
+-------------------------------------------------------------------------------
+
+"Primordial Puppet Last Command", a primordial-grade technique of Kuilei Cultivation.
+What it does: A finisher: 490% damage, and 62% more for each point of Strings spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_27_g.png
+-------------------------------------------------------------------------------
+
+"Chaos-Ordering Puppet Overrun", a chaos-grade technique of Kuilei Cultivation.
+What it does: A finisher: 540% damage, and 68% more for each point of Strings spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_30_g.png
+-------------------------------------------------------------------------------
+
+"Origin-Writing Puppet Snare", a origin-grade technique of Kuilei Cultivation.
+What it does: 470% damage, and 59% more for each point of Strings spent (it spends all of it, and needs at least half), and binds the foe for 3.6s. Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_33_g.png
+-------------------------------------------------------------------------------
+
+"Boundless Puppet Wall", a boundless-grade technique of Kuilei Cultivation.
+What it does: +18000000000000000000 physique and +28000000000000000000 qi shield for 29s, and +4 Strings.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_36_g.png
+-------------------------------------------------------------------------------
+
+"Gap-Walking Puppet Bulwark", a unbound-grade technique of Kuilei Cultivation.
+What it does: +990000000000000000000 physique and +1.5e+21 qi shield for 29s, and +4 Strings.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_39_g.png
+-------------------------------------------------------------------------------
+
+"World-Shaping Puppet Last Command", a eternal-grade technique of Kuilei Cultivation.
+What it does: A finisher: 730% damage, and 91% more for each point of Strings spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_1_s.png
+-------------------------------------------------------------------------------
+
+"Jointed Rush", a spiritual-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 83% each — 166% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_4_s.png
+-------------------------------------------------------------------------------
+
+"Iron-Limbed Assault", a earth-grade technique of Kuilei Cultivation.
+What it does: 176% damage.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_7_s.png
+-------------------------------------------------------------------------------
+
+"Heaven-Strung Rush", a heaven-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 228% each — 456% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_10_s.png
+-------------------------------------------------------------------------------
+
+"Star-Jointed Assault", a immortal-grade technique of Kuilei Cultivation.
+What it does: 467% damage.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_13_s.png
+-------------------------------------------------------------------------------
+
+"Endless Hands Rush", a divine-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 221% each — 442% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_16_s.png
+-------------------------------------------------------------------------------
+
+"World-Moving Assault", a divine-grade technique of Kuilei Cultivation.
+What it does: 384% damage.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_19_s.png
+-------------------------------------------------------------------------------
+
+"Dao-Commanding Puppet Rush", a ancestral-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 435% each — 870% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_22_s.png
+-------------------------------------------------------------------------------
+
+"Fate-Severing Puppet Assault", a transcendent-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 404% each — 808% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_25_s.png
+-------------------------------------------------------------------------------
+
+"Primeval Puppet Rush", a primordial-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 357% each — 714% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_28_s.png
+-------------------------------------------------------------------------------
+
+"Chaos-Surpassing Puppet Assault", a chaos-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 293% each — 586% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_31_s.png
+-------------------------------------------------------------------------------
+
+"Origin-Crowned Puppet Rush", a origin-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 635% each — 1270% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_34_s.png
+-------------------------------------------------------------------------------
+
+"Ever-Springing Puppet Assault", a boundless-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 571% each — 1142% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_37_s.png
+-------------------------------------------------------------------------------
+
+"Abyss-Drawn Puppet Rush", a unbound-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 491% each — 982% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_40_s.png
+-------------------------------------------------------------------------------
+
+"Draft-Striking Puppet Assault", a eternal-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 393% each — 786% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_1_g.png
+-------------------------------------------------------------------------------
+
+"Jointed Bulwark", a spiritual-grade technique of Kuilei Cultivation.
+What it does: +45 physique and +75 qi shield for 13s, and +4 Strings.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_4_g.png
+-------------------------------------------------------------------------------
+
+"Iron-Limbed Last Command", a earth-grade technique of Kuilei Cultivation.
+What it does: A finisher: 160% damage, and 20% more for each point of Strings spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_7_g.png
+-------------------------------------------------------------------------------
+
+"Heaven-Strung Overrun", a heaven-grade technique of Kuilei Cultivation.
+What it does: A finisher: 210% damage, and 27% more for each point of Strings spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_10_g.png
+-------------------------------------------------------------------------------
+
+"Star-Jointed Snare", a immortal-grade technique of Kuilei Cultivation.
+What it does: 210% damage, and 26% more for each point of Strings spent (it spends all of it, and needs at least half), and binds the foe for 2.5s. Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_13_g.png
+-------------------------------------------------------------------------------
+
+"Endless Hands Puppet Wall", a divine-grade technique of Kuilei Cultivation.
+What it does: +41000000 physique and +65000000 qi shield for 25s, and +4 Strings.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_16_g.png
+-------------------------------------------------------------------------------
+
+"World-Moving Bulwark", a divine-grade technique of Kuilei Cultivation.
+What it does: +2400000000 physique and +3800000000 qi shield for 28s, and +4 Strings.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_19_g.png
+-------------------------------------------------------------------------------
+
+"Dao-Commanding Puppet Last Command", a ancestral-grade technique of Kuilei Cultivation.
+What it does: A finisher: 410% damage, and 52% more for each point of Strings spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_22_g.png
+-------------------------------------------------------------------------------
+
+"Fate-Severing Puppet Overrun", a transcendent-grade technique of Kuilei Cultivation.
+What it does: A finisher: 460% damage, and 58% more for each point of Strings spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_25_g.png
+-------------------------------------------------------------------------------
+
+"Primeval Puppet Snare", a primordial-grade technique of Kuilei Cultivation.
+What it does: 410% damage, and 51% more for each point of Strings spent (it spends all of it, and needs at least half), and binds the foe for 3.6s. Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_28_g.png
+-------------------------------------------------------------------------------
+
+"Chaos-Surpassing Puppet Wall", a chaos-grade technique of Kuilei Cultivation.
+What it does: +23000000000000000 physique and +35000000000000000 qi shield for 29s, and +4 Strings.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_31_g.png
+-------------------------------------------------------------------------------
+
+"Origin-Crowned Puppet Bulwark", a origin-grade technique of Kuilei Cultivation.
+What it does: +1200000000000000000 physique and +1900000000000000000 qi shield for 29s, and +4 Strings.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_34_g.png
+-------------------------------------------------------------------------------
+
+"Ever-Springing Puppet Last Command", a boundless-grade technique of Kuilei Cultivation.
+What it does: A finisher: 650% damage, and 82% more for each point of Strings spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_37_g.png
+-------------------------------------------------------------------------------
+
+"Abyss-Drawn Puppet Overrun", a unbound-grade technique of Kuilei Cultivation.
+What it does: A finisher: 700% damage, and 87% more for each point of Strings spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_40_g.png
+-------------------------------------------------------------------------------
+
+"Draft-Striking Puppet Snare", a eternal-grade technique of Kuilei Cultivation.
+What it does: 600% damage, and 75% more for each point of Strings spent (it spends all of it, and needs at least half), and binds the foe for 3.6s. Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_kuilei_hempThreadCommand.png
+-------------------------------------------------------------------------------
+
+"Hemp Thread Command", a mortal-grade technique of Kuilei Cultivation.
+What it does: Two tugs on the threads, and the puppet does what you would have done, slower. 200% damage.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: plain and earthy, with a faint grey-brown aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_2_s.png
+-------------------------------------------------------------------------------
+
+"Many-Handed Onslaught", a spiritual-grade technique of Kuilei Cultivation.
+What it does: 236% damage.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_5_s.png
+-------------------------------------------------------------------------------
+
+"Jade-Cored Charge", a heaven-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 129% each — 258% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_8_s.png
+-------------------------------------------------------------------------------
+
+"Void-Strung Onslaught", a heaven-grade technique of Kuilei Cultivation.
+What it does: 245% damage.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_11_s.png
+-------------------------------------------------------------------------------
+
+"Sky-Strung Charge", a immortal-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 297% each — 594% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_14_s.png
+-------------------------------------------------------------------------------
+
+"Origin-Strung Onslaught", a divine-grade technique of Kuilei Cultivation.
+What it does: 582% damage.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_17_s.png
+-------------------------------------------------------------------------------
+
+"Ancestral Charge", a ancestral-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 268% each — 536% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_20_s.png
+-------------------------------------------------------------------------------
+
+"Dao-Crowning Puppet Onslaught", a ancestral-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 226% each — 452% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_23_s.png
+-------------------------------------------------------------------------------
+
+"Timeless Puppet Charge", a transcendent-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 502% each — 1004% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_26_s.png
+-------------------------------------------------------------------------------
+
+"Chaos-Ruling Puppet Onslaught", a chaos-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 460% each — 920% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_29_s.png
+-------------------------------------------------------------------------------
+
+"Origin-Finding Puppet Charge", a origin-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 401% each — 802% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_32_s.png
+-------------------------------------------------------------------------------
+
+"Genesis Puppet Onslaught", a genesis-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 326% each — 652% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an aura in the act of becoming, half-formed mountains and rivers drawing themselves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_35_s.png
+-------------------------------------------------------------------------------
+
+"Nameless Puppet Charge", a unbound-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 702% each — 1404% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_38_s.png
+-------------------------------------------------------------------------------
+
+"Rule-Breaking Puppet Onslaught", a unbound-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 627% each — 1254% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_41_s.png
+-------------------------------------------------------------------------------
+
+"Everlasting Puppet Charge", a eternal-grade technique of Kuilei Cultivation.
+What it does: 2 strikes, 535% each — 1070% in all.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_2_g.png
+-------------------------------------------------------------------------------
+
+"Many-Handed Overrun", a spiritual-grade technique of Kuilei Cultivation.
+What it does: A finisher: 130% damage, and 16% more for each point of Strings spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_5_g.png
+-------------------------------------------------------------------------------
+
+"Jade-Cored Snare", a heaven-grade technique of Kuilei Cultivation.
+What it does: 140% damage, and 18% more for each point of Strings spent (it spends all of it, and needs at least half), and binds the foe for 1.8s. Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_8_g.png
+-------------------------------------------------------------------------------
+
+"Void-Strung Puppet Wall", a heaven-grade technique of Kuilei Cultivation.
+What it does: +45000 physique and +71000 qi shield for 20s, and +4 Strings.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_11_g.png
+-------------------------------------------------------------------------------
+
+"Sky-Strung Bulwark", a immortal-grade technique of Kuilei Cultivation.
+What it does: +2700000 physique and +4200000 qi shield for 23s, and +4 Strings.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_14_g.png
+-------------------------------------------------------------------------------
+
+"Origin-Strung Last Command", a divine-grade technique of Kuilei Cultivation.
+What it does: A finisher: 330% damage, and 41% more for each point of Strings spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_17_g.png
+-------------------------------------------------------------------------------
+
+"Ancestral Overrun", a ancestral-grade technique of Kuilei Cultivation.
+What it does: A finisher: 380% damage, and 48% more for each point of Strings spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_20_g.png
+-------------------------------------------------------------------------------
+
+"Dao-Crowning Puppet Snare", a ancestral-grade technique of Kuilei Cultivation.
+What it does: 340% damage, and 43% more for each point of Strings spent (it spends all of it, and needs at least half), and binds the foe for 3.6s. Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_23_g.png
+-------------------------------------------------------------------------------
+
+"Timeless Puppet Wall", a transcendent-grade technique of Kuilei Cultivation.
+What it does: +29000000000000 physique and +45000000000000 qi shield for 29s, and +4 Strings.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_26_g.png
+-------------------------------------------------------------------------------
+
+"Chaos-Ruling Puppet Bulwark", a chaos-grade technique of Kuilei Cultivation.
+What it does: +1600000000000000 physique and +2500000000000000 qi shield for 29s, and +4 Strings.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_29_g.png
+-------------------------------------------------------------------------------
+
+"Origin-Finding Puppet Last Command", a origin-grade technique of Kuilei Cultivation.
+What it does: A finisher: 570% damage, and 72% more for each point of Strings spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_32_g.png
+-------------------------------------------------------------------------------
+
+"Genesis Puppet Overrun", a genesis-grade technique of Kuilei Cultivation.
+What it does: A finisher: 620% damage, and 78% more for each point of Strings spent (it spends all of it, and needs at least half). Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an aura in the act of becoming, half-formed mountains and rivers drawing themselves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_35_g.png
+-------------------------------------------------------------------------------
+
+"Nameless Puppet Snare", a unbound-grade technique of Kuilei Cultivation.
+What it does: 530% damage, and 67% more for each point of Strings spent (it spends all of it, and needs at least half), and binds the foe for 3.6s. Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_38_g.png
+-------------------------------------------------------------------------------
+
+"Rule-Breaking Puppet Wall", a unbound-grade technique of Kuilei Cultivation.
+What it does: +1.4e+22 physique and +2.2e+22 qi shield for 29s, and +4 Strings.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/lad_kuilei_41_g.png
+-------------------------------------------------------------------------------
+
+"Everlasting Puppet Bulwark", a eternal-grade technique of Kuilei Cultivation.
+What it does: +7.8e+23 physique and +1.2e+24 qi shield for 29s, and +4 Strings.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_kuilei_manyHandedRush.png
+-------------------------------------------------------------------------------
+
+"Many-Handed Rush", a spiritual-grade technique of Kuilei Cultivation.
+What it does: Every jointed hand of every puppet at once. 4 strikes, 60% each.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_kuilei_jointLockSnare.png
+-------------------------------------------------------------------------------
+
+"Joint-Lock Snare", a spiritual-grade technique of Kuilei Cultivation.
+What it does: A puppet throws its arms round the foe and locks every joint it has. 150% damage and a 1.5s stun. Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_kuilei_lacquerShellFormation.png
+-------------------------------------------------------------------------------
+
+"Lacquer Shell Formation", a earth-grade technique of Kuilei Cultivation.
+What it does: The puppets stand round you shoulder to shoulder, and take the blows. +66 physique and +110 qi shield for 15s.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_kuilei_ironLimbOnslaught.png
+-------------------------------------------------------------------------------
+
+"Iron-Limb Onslaught", a earth-grade technique of Kuilei Cultivation.
+What it does: Drives an iron puppet past the strength it was built for, once. 470% damage. Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_kuilei_nineThreadsDance.png
+-------------------------------------------------------------------------------
+
+"Nine Threads Dance", a heaven-grade technique of Kuilei Cultivation.
+What it does: Nine threads, nine puppets, nine blows that land as one. 5 strikes, 83% each.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_kuilei_puppetSacrificeArt.png
+-------------------------------------------------------------------------------
+
+"Puppet-Sacrifice Art", a heaven-grade technique of Kuilei Cultivation.
+What it does: A puppet breaks itself on the foe, and you build another. 660% damage. Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a brilliant azure-white aura with a sense of vastness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_kuilei_jadeCoreResonance.png
+-------------------------------------------------------------------------------
+
+"Jade-Core Resonance", a immortal-grade technique of Kuilei Cultivation.
+What it does: The puppets’ jade cores hum on one note, and move on it. +32% attack speed and +240000 evasion for 21s.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_kuilei_heavenStrungMarionette.png
+-------------------------------------------------------------------------------
+
+"Heaven-Strung Marionette", a immortal-grade technique of Kuilei Cultivation.
+What it does: A thread of heaven tied to the foe’s own wrist. 290% damage and a 3s stun. Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_kuilei_rustingGrip.png
+-------------------------------------------------------------------------------
+
+"Rusting Grip", a immortal-grade technique of Kuilei Cultivation.
+What it does: Iron hands that leave rust in every guard they touch. 540% damage, and the foe is 33% easier to wound for 10s.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a radiant violet-and-gold aura, drifting clouds.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_kuilei_thousandPuppetArray.png
+-------------------------------------------------------------------------------
+
+"Thousand-Puppet Array", a divine-grade technique of Kuilei Cultivation.
+What it does: A thousand puppets that are really nine, moving very fast. 6 strikes, 109% each.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_kuilei_venerableTirelessHands.png
+-------------------------------------------------------------------------------
+
+"Venerable Tireless Hands", a divine-grade technique of Kuilei Cultivation.
+What it does: Puppets do not tire, and now neither do you. +48% attack speed and +1600000000 evasion for 28s.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a blazing violet aura with stars caught in it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_kuilei_ancestralPuppetWall.png
+-------------------------------------------------------------------------------
+
+"Ancestral Puppet Wall", a ancestral-grade technique of Kuilei Cultivation.
+What it does: A wall of carved warriors between you and everything. +160000000000 physique and +250000000000 qi shield for 29s.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an ancient bronze-and-ink aura, like a rubbing taken from a stele older than the sects.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_kuilei_fateThreadCommand.png
+-------------------------------------------------------------------------------
+
+"Fate-Thread Command", a transcendent-grade technique of Kuilei Cultivation.
+What it does: The foe moves on a thread too, and you have found it. 470% damage and a 3.9s stun. Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: no aura at all, only stillness that bends the light around it.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_kuilei_primordialClockworkHost.png
+-------------------------------------------------------------------------------
+
+"Primordial Clockwork Host", a primordial-grade technique of Kuilei Cultivation.
+What it does: An army of the first puppets ever made, wound and let go. 6 strikes, 176% each.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a deep, swirling aura of the first light and dark.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_kuilei_chaosJointedColossus.png
+-------------------------------------------------------------------------------
+
+"Chaos-Jointed Colossus", a chaos-grade technique of Kuilei Cultivation.
+What it does: A colossus whose joints bend every way, and bend the foe’s strength with them. 780% damage, and the foe strikes 41% weaker for 10s.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an aura of churning, colourless chaos at the edges of form.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_kuilei_originThreadArt.png
+-------------------------------------------------------------------------------
+
+"Origin Thread Art", a origin-grade technique of Kuilei Cultivation.
+What it does: The first thread ever pulled, and how quickly it moved. +50% attack speed and +66000000000000000 evasion for 29s.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a single thread of pale light running back to a point before the world began.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_kuilei_genesisCarving.png
+-------------------------------------------------------------------------------
+
+"Genesis Carving", a genesis-grade technique of Kuilei Cultivation.
+What it does: Puppets carved with the tools the world was carved with. 1100% damage, and the foe is 41% easier to wound for 10s.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an aura in the act of becoming, half-formed mountains and rivers drawing themselves.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_kuilei_boundlessPuppetHost.png
+-------------------------------------------------------------------------------
+
+"Boundless Puppet Host", a boundless-grade technique of Kuilei Cultivation.
+What it does: More puppets than there is sky to fight under. 8 strikes, 173% each.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_kuilei_abyssalPuppetHeart.png
+-------------------------------------------------------------------------------
+
+"Abyssal Puppet Heart", a unbound-grade technique of Kuilei Cultivation.
+What it does: A puppet with a heart from the deep, that goes straight for the foe’s. 1300% damage. Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: broken chains of light falling away, the space around it slightly out of register.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/cat_kuilei_eternalLastCommand.png
+-------------------------------------------------------------------------------
+
+"Eternal Last Command", a eternal-grade technique of Kuilei Cultivation.
+What it does: The one command every puppet was made to obey. 2100% damage. Cannot miss.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
+
+
+===============================================================================
+PART 10 - QUAN CULTIVATION (112 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -7919,7 +8869,7 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 10 - SOUL CULTIVATION (109 techniques)
+PART 11 - SOUL CULTIVATION (109 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -8905,7 +9855,7 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 11 - FIVE ELEMENTS SPELLCRAFT (116 techniques)
+PART 12 - FIVE ELEMENTS SPELLCRAFT (116 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -9954,7 +10904,7 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 12 - POISON & GU ARTS (111 techniques)
+PART 13 - POISON & GU ARTS (111 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -10958,7 +11908,7 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 13 - FORMATION COMBAT (111 techniques)
+PART 14 - FORMATION COMBAT (111 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------

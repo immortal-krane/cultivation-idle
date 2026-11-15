@@ -123,6 +123,14 @@ const LADDERS: Record<PathId, PathLadder> = {
     forms: ['pierce', 'finisher', 'pierce', 'stance', 'finisher'],
     hits: (r) => (r % 3 === 2 ? 3 : 1),
   },
+  // The puppeteer (roadmap stage 41): its puppets strike in numbers; its signatures bind, guard or overrun.
+  kuilei: {
+    epithets: ['Hempen', 'Jointed', 'Many-Handed', 'Lacquered', 'Iron-Limbed', 'Jade-Cored', 'Nine Threads', 'Heaven-Strung', 'Void-Strung', 'Tireless', 'Star-Jointed', 'Sky-Strung', 'Puppet of Dao', 'Endless Hands', 'Origin-Strung', 'Formless Thread', 'World-Moving', 'Ancestral'],
+    strikes: ['Strike', 'Rush', 'Onslaught', 'Swarm', 'Assault', 'Charge'],
+    signatures: ['Snare', 'Bulwark', 'Overrun', 'Puppet Wall', 'Last Command'],
+    forms: ['bind', 'guard', 'finisher', 'guard', 'finisher'],
+    hits: (r) => (r % 2 === 1 ? 2 : 1),
+  },
   quan: {
     epithets: ['Hammering', 'Iron Mountain', 'Hundred-Step', 'Bronze Body', 'Blood-Boiling', 'Vajra', 'Nine Heavens', 'Heaven-Shattering', 'Void-Breaking', 'Undying', 'Divine Iron', 'Sky-Cracking', 'Marrow of Dao', 'Eternal Flesh', 'Origin-Breaking', 'Indestructible', 'World-Breaking', 'Ancestral'],
     strikes: ['Fist', 'Palm', 'Elbow', 'Lean', 'Hammer', 'Strike'],
@@ -164,7 +172,7 @@ const pick = <T,>(pool: T[], i: number) => pool[i % pool.length];
  */
 const BEYOND_EPITHETS = ['Dao-Ruling', 'Dao-Commanding', 'Dao-Crowning', 'Heaven-Defying', 'Fate-Severing', 'Timeless', 'Primordial', 'Primeval', 'Chaos-Ruling', 'Chaos-Ordering', 'Chaos-Surpassing', 'Origin-Finding', 'Origin-Writing', 'Origin-Crowned', 'Genesis', 'Boundless', 'Ever-Springing', 'Nameless', 'Gap-Walking', 'Abyss-Drawn', 'Rule-Breaking', 'World-Shaping', 'Draft-Striking', 'Everlasting'];
 const PATH_WORD: Record<PathId, string> = {
-  jian: 'Sword', dao: 'Saber', qiang: 'Spear', gun: 'Staff', bian: 'Whip', shan: 'Fan', quan: 'Fist', gong: 'Arrow', soul: 'Soul', spell: 'Spell', poison: 'Venom', formation: 'Array',
+  jian: 'Sword', dao: 'Saber', qiang: 'Spear', gun: 'Staff', bian: 'Whip', shan: 'Fan', quan: 'Fist', gong: 'Arrow', kuilei: 'Puppet', soul: 'Soul', spell: 'Spell', poison: 'Venom', formation: 'Array',
 };
 /** The rank the ladder's numbers stop climbing at: past Dao Ancestor, strength is the realm's own. */
 export const LADDER_TOP = 17;

@@ -6,7 +6,7 @@ import { discipleAllyPower, discipleAtSide } from './lineage';
 import { pastLifeEchoes } from './beyond';
 import { beingAlly } from './beyondPath';
 import { retinueAllies } from './immortal';
-import { activeCombatPuppet } from './puppets';
+import { activeCombatPuppets, puppetPowerMult } from './puppets';
 
 // Companion beasts, combat puppets, your Dao companion, a disciple, and from Eternal Origin the echoes
 // of your past lives, strike beside the player.
@@ -24,8 +24,10 @@ export function combatAllies(state: GameState, playerAttack: number): Ally[] {
     icon: BEAST_BY_ID[b.species].icon,
     power: companionPower(state, b),
   }));
-  const puppet = activeCombatPuppet(state);
-  if (puppet?.combatPower) allies.push({ name: puppet.name, icon: puppet.icon, power: puppet.combatPower });
+  // Combat puppets: one for anybody with the slot, up to four for a puppeteer, whose puppets strike
+  // harder with the path and with Puppetry (roadmap stage 41).
+  const puppetMult = puppetPowerMult(state);
+  for (const puppet of activeCombatPuppets(state)) if (puppet.combatPower) allies.push({ name: puppet.name, icon: puppet.icon, power: puppet.combatPower * puppetMult });
   const partner = partnerDef(state);
   if (partner) allies.push({ name: partner.name, icon: partner.icon, power: partnerAllyPower(state, playerAttack) });
   const disciple = discipleAtSide(state);

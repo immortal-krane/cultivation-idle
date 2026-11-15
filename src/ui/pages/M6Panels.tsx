@@ -20,7 +20,7 @@ import {
   bindTarget,
 } from '../../engine/systems/beasts';
 import { attuneCheck, mansionCap, mansionRank, readingBlocker, readingCost, rerollCheck, rerollCost } from '../../engine/systems/divination';
-import { activeCombatPuppet, hasCombatPuppetSlot, puppetXpMult, workerActionCheck, workerCanTake, workerSlotCount, workerSpeed } from '../../engine/systems/puppets';
+import { combatPuppetIn, combatPuppetSlots, hasCombatPuppetSlot, PUPPETEER_SLOT_LEVELS, puppetPowerMult, puppetXpMult, workerActionCheck, workerCanTake, workerSlotCount, workerSpeed } from '../../engine/systems/puppets';
 import { spiritualSense } from '../../engine/systems/sense';
 import { effectiveInterval, skillLevel } from '../../engine/systems/skills';
 import { Bar, ConfirmButton, ModifierList, SteadySelect } from '../components';
@@ -285,6 +285,12 @@ export function PuppetPanel() {
       <section className="panel col mb-4">
         <h3>Puppet Workshop</h3>
         <span className="faint">Build a Puppet Workshop in your Cave Abode to put your puppets to work.</span>
+        {/* A puppeteer fights beside puppets from the first day, workshop or none (roadmap stage 41). */}
+        {s.player.activePath === 'kuilei' && (
+          <div className="grid">
+            <CombatPuppetSlots />
+          </div>
+        )}
       </section>
     );
   }
@@ -302,7 +308,7 @@ export function PuppetPanel() {
         {Array.from({ length: Math.max(MAX_WORKERS, workerSlotCount(s)) }, (_, i) => (
           <WorkerSlot key={i} index={i} />
         ))}
-        <CombatPuppetSlot />
+        <CombatPuppetSlots />
       </div>
       <TreatiseShelf />
     </section>
@@ -432,11 +438,40 @@ function WorkerSlot({ index }: { index: number }) {
   );
 }
 
-function CombatPuppetSlot() {
+/**
+ * The combat puppets' slots: one for anybody with the slot, and a puppeteer's further ones as its
+ * path climbs (roadmap stage 41, systems/puppets.ts), the locked ones saying when they open.
+ */
+function CombatPuppetSlots() {
+  const s = useGame().state;
+  const open = combatPuppetSlots(s);
+  const puppeteer = s.player.activePath === 'kuilei';
+  return (
+    <>
+      <CombatPuppetSlot index={0} />
+      {puppeteer &&
+        PUPPETEER_SLOT_LEVELS.map((level, i) =>
+          i + 1 < open ? (
+            <CombatPuppetSlot key={level} index={i + 1} />
+          ) : (
+            <div key={level} className="card locked">
+              <strong>🔒 Combat Puppet {i + 2}</strong>
+              <span className="faint">Kuilei path level {level}</span>
+            </div>
+          ),
+        )}
+    </>
+  );
+}
+
+function CombatPuppetSlot({ index }: { index: number }) {
   const game = useGame();
   const s = game.state;
   const [choice, setChoice] = useState('');
-  const active = activeCombatPuppet(s);
+  const id = combatPuppetIn(s, index);
+  const active = id && hasCombatPuppetSlot(s) ? (PUPPET_BY_ITEM[id] ?? null) : null;
+  const mult = puppetPowerMult(s);
+  const name = index === 0 ? 'Combat Puppet' : `Combat Puppet ${index + 1}`;
 
   if (!hasCombatPuppetSlot(s)) {
     return (
@@ -447,20 +482,20 @@ function CombatPuppetSlot() {
     );
   }
   if (!active) {
-    const puppets = Object.keys(s.bank).filter((id) => PUPPET_BY_ITEM[id]?.kind === 'combat' && s.bank[id] > 0);
+    const puppets = Object.keys(s.bank).filter((pid) => PUPPET_BY_ITEM[pid]?.kind === 'combat' && s.bank[pid] > 0);
     return (
       <div className="card">
-        <strong>⚔️ Combat Puppet</strong>
+        <strong>⚔️ {name}</strong>
         <span className="faint">Empty</span>
-        <SteadySelect aria-label="Combat puppet" value={choice} onChange={(e) => setChoice(e.target.value)}>
+        <SteadySelect aria-label={name} value={choice} onChange={(e) => setChoice(e.target.value)}>
           <option value="">{puppets.length ? 'Choose a combat puppet…' : 'No combat puppets'}</option>
-          {puppets.map((id) => (
-            <option key={id} value={id}>
-              {ITEMS[id].name} ({s.bank[id]})
+          {puppets.map((pid) => (
+            <option key={pid} value={pid}>
+              {ITEMS[pid].name} ({s.bank[pid]})
             </option>
           ))}
         </SteadySelect>
-        <button className="small primary" disabled={!choice} onClick={() => { game.setCombatPuppet(choice); setChoice(''); }}>
+        <button className="small primary" disabled={!choice} onClick={() => { game.setCombatPuppet(choice, index); setChoice(''); }}>
           Install
         </button>
       </div>
@@ -471,11 +506,13 @@ function CombatPuppetSlot() {
       <strong>
         {active.icon} {active.name}
       </strong>
-      <ModifierList modifiers={active.modifiers ?? []} />
+      {/* Only the first puppet lends its bonuses; a puppeteer's further ones fight. */}
+      {index === 0 ? <ModifierList modifiers={active.modifiers ?? []} /> : <span className="faint text-xs">Fights beside you; only your first puppet lends its bonuses.</span>}
       <span className="faint text-xs">
-        Strikes for {pct(active.combatPower ?? 0, 0)} of your attack every 2.5 s
+        Strikes for {pct((active.combatPower ?? 0) * mult, 0)} of your attack every 2.5 s
+        {mult > 1 ? `, ${pct(mult - 1, 0)} more from your path and Puppetry` : ''}
       </span>
-      <button className="small danger" onClick={() => game.setCombatPuppet(null)}>
+      <button className="small danger" onClick={() => game.setCombatPuppet(null, index)}>
         Remove puppet
       </button>
     </div>

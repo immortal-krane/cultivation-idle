@@ -72,8 +72,26 @@ Confirm you understand and wait for my first subject.
 
 
 ===============================================================================
-PART 2 - THE CAST (30)
+PART 2 - THE CAST (32)
 ===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/luoJiyuan.glb
+PICTURE FROM: art/portraits/luoJiyuan.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Luo Jiyuan, the Hundred Hands.
+Man. A puppeteer, polite, tireless and a little lonely. Plain blue-grey workshop robes with many small pockets, fine threads looped round every finger, a small jointed wooden puppet perched on one shoulder. A gentle, tired smile.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/qinMuyao.glb
+PICTURE FROM: art/portraits/qinMuyao.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Qin Muyao, the Lacquer Doll.
+Woman. A demonic puppeteer, sweet-voiced and cold. Black and lacquer-red robes, hair pinned with red lacquer sticks, a porcelain-faced doll held at her side whose face looks a little like a real person. A sweet smile that does not reach her eyes; nothing gory.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
 
 -------------------------------------------------------------------------------
 SAVE AS: art/models/cast/yeLingxi.glb

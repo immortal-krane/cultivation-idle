@@ -181,6 +181,18 @@ export const LATE_OPPORTUNITIES: OpportunityDef[] = [
     ],
   },
   {
+    id: 'puppetAtTheTable', title: 'A Puppet Left at the Table', icon: '🪆', sources: ['explore', 'meditate'], minRealm: 6, weight: 4, path: 'kuilei',
+    text: 'In an empty teahouse a wooden puppet sits at a table set for two, its threads trailing to a cross-bar on the other chair. The tea in both cups is still warm.',
+    choices: [
+      {
+        id: 'take', label: 'Take up the cross-bar',
+        success: { text: 'The puppet pours you a cup, bows, and stands aside. Under its chair, wrapped in oilcloth, are threads its maker meant to finish one day.', items: [{ itemId: 'hg_6_xian', qty: 1 }], insight: { dao: 'puppet', amount: 200 }, epiphany: 'puppet' },
+      },
+      { id: 'sit', label: 'Sit with it and drink the tea', success: { text: 'It is very good tea. The puppet does not say anything, which is the right thing to say.', daoHeart: 2, insight: { dao: 'puppet', amount: 100 } } },
+      WALK,
+    ],
+  },
+  {
     id: 'quiverInTheReeds', title: 'A Quiver in the Reeds', icon: '🏹', sources: ['explore', 'combat'], minRealm: 6, weight: 4, path: 'gong',
     text: 'Half sunk in a reed bed, a quiver of lacquered wood holds a single arrow. Across the water a target is nailed to a dead tree, and every arrow in it has struck the same hole.',
     choices: [

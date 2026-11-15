@@ -1,5 +1,5 @@
 /** What a weapon item IS, as opposed to how good it is. */
-export type WeaponType = 'jian' | 'dao' | 'qiang' | 'gun' | 'bian' | 'shan' | 'fist' | 'gong';
+export type WeaponType = 'jian' | 'dao' | 'qiang' | 'gun' | 'bian' | 'shan' | 'fist' | 'gong' | 'xian';
 
 // Content type definitions. All game content is data conforming to these types.
 
@@ -298,6 +298,7 @@ export type PathId =
   | 'shan'
   | 'quan'
   | 'gong'
+  | 'kuilei'
   | 'soul'
   | 'spell'
   | 'poison'
@@ -307,7 +308,7 @@ export type PathId =
  * The martial paths, in the order they are offered at creation. The bow (roadmap stage 41, from
  * Adorian's idea) came after the first seven, so it is offered last.
  */
-export const MARTIAL_PATHS = ['jian', 'dao', 'qiang', 'gun', 'bian', 'shan', 'quan', 'gong'] as const;
+export const MARTIAL_PATHS = ['jian', 'dao', 'qiang', 'gun', 'bian', 'shan', 'quan', 'gong', 'kuilei'] as const;
 export type MartialPathId = (typeof MARTIAL_PATHS)[number];
 /** The owner's grade ladder, lowest to highest: fifteen bands that follow the realms (data/grades.ts). */
 export type TechniqueGrade =
@@ -345,7 +346,8 @@ export interface PathDef {
     | 'elementChain'
     | 'venom'
     | 'arrayCharge'
-    | 'drawnString';
+    | 'drawnString'
+    | 'puppetStrings';
   resourceName: string;
   resourceMax: number;
   /** Passive resource regeneration in combat. */
@@ -398,10 +400,10 @@ export interface TechniqueDef {
   /** Path resource consumed (intent stacks / blood qi); 'all' consumes everything. */
   resourceCost?: number | 'all';
   /**
-   * Arrows loosed (the bow, roadmap stage 41; data/arrows.ts): spent with the qi, the best held
-   * first, and the art waits with none in the quiver.
+   * What the art spends of its path's ammunition (roadmap stage 41, data/ammo.ts): the bow's arrows,
+   * the puppeteer's spare parts. Spent with the qi, the best held first; the art waits with too few.
    */
-  arrows?: number;
+  ammo?: number;
   damageMult?: number;
   /** Repeated strikes in one activation, each rolled separately. */
   hits?: number;

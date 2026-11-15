@@ -32,8 +32,9 @@ import { techniqueEffects } from '../techniqueEffects';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
 import './cultivation.css';
+import { AMMO } from '../../data/ammo';
 
-const PATH_ORDER: PathId[] = ['jian', 'dao', 'qiang', 'gun', 'bian', 'shan', 'quan', 'gong', 'soul', 'spell', 'poison', 'formation'];
+const PATH_ORDER: PathId[] = ['jian', 'dao', 'qiang', 'gun', 'bian', 'shan', 'quan', 'gong', 'kuilei', 'soul', 'spell', 'poison', 'formation'];
 
 const TECHNIQUE_TAB_IDS = ['belt', 'inheritances', 'paths', 'methods'] as const;
 const TECHNIQUE_TABS = [
@@ -461,7 +462,7 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
             Cooldown {(t.cooldownSec * masteryCooldownMult(tier)).toFixed(1)}s
             {t.qiCost > 0 && ` · ${fmt(t.qiCost * masteryCostMult(tier))} qi`}
             {t.flagCost && ` · ${t.flagCost.qty}× ${ITEMS[t.flagCost.itemId].name}`}
-            {t.arrows && ` · ${t.arrows} ${t.arrows === 1 ? 'arrow' : 'arrows'}`}
+            {t.ammo && AMMO[t.path] && ` · ${t.ammo} ${t.ammo === 1 ? AMMO[t.path]!.one : AMMO[t.path]!.many}`}
           </div>
           <div className="spread text-xs">
             <span className={tier > 0 ? 'gold' : 'faint'}>{MASTERY_TIERS[tier].name}</span>

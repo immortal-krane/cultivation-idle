@@ -48,6 +48,14 @@ export const CAST_LINES: Record<string, string[]> = {
     'Every fight is a diagram with a mistake in it. I am looking at yours now.',
     'Stand on the third star from the gate. No, the other third star. There. Now nothing will hit you.',
   ],
+  luoJiyuan: [
+    'This one is called Patience. That one is called Also Patience. They are very good listeners.',
+    'A puppet never lies to you. I find that restful.',
+  ],
+  qinMuyao: [
+    'Do you like her face? I made it from memory.',
+    'Stay still. You would look lovely in lacquer.',
+  ],
   lanFeiyu: [
     'Nineteen arrows left. I counted them before you walked up, and I will count them after.',
     'Do not hurry me. The bow does not care how hurried you are.',

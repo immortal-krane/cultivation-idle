@@ -3,7 +3,7 @@ import { REALMS } from './realms';
 import { MAX_LEVEL } from '../engine/xp';
 import { pastNinetyNineActions } from './pastNinetyNine';
 import { highRecipes } from './highCrafting';
-import { arrowRecipes } from './arrows';
+import { ammoRecipes } from './ammo';
 import { glyphActions } from './enchanting';
 import { gatherToolActions } from './gatheringTools';
 
@@ -310,6 +310,11 @@ actions.push(
     ['mix_blood_marrow_feed', 'Blood Marrow Feed', '🩸', 40, 12, 180, [['blood_essence', 2], ['ember_ginseng', 1], ['beast_core_2', 1]], ['blood_marrow_feed', 1], 2],
   ]),
   ...recipes('puppetry', [
+    // The puppeteer's threads (roadmap stage 41), one for each early realm, as the forge makes the other paths' weapons.
+    ['pup_hemp_threads', 'Hemp Puppet Threads', '🧵', 6, 8, 30, [['spirit_wood', 2], ['spirit_thread', 4]], ['hemp_puppet_threads', 1]],
+    ['pup_silk_threads', 'Silk Spirit Threads', '🧵', 24, 16, 130, [['spirit_thread', 10], ['spirit_jade', 3], ['ironwood', 2], ['beast_core_1', 1]], ['silk_spirit_threads', 1], 1],
+    ['pup_jade_threads', 'Jade-Bead Threads', '📿', 40, 22, 320, [['spirit_thread', 14], ['puppet_jade_core', 2], ['ember_wood', 2], ['beast_core_2', 1]], ['jade_bead_threads', 1], 2],
+    ['pup_star_threads', 'Star Iron Threads', '🌠', 56, 30, 780, [['spirit_thread', 18], ['golden_essence_ore', 4], ['frost_pine', 3], ['beast_core_3', 1]], ['star_iron_threads', 1], 3],
     ['pup_joint', 'Puppet Joints', '⚙️', 1, 3, 5, [['spirit_wood', 2], ['copper_ore', 1]], ['puppet_joint', 2]],
     ['pup_thread', 'Spirit Thread', '🧵', 4, 4, 10, [['rabbit_fur', 2], ['dew_lotus', 1]], ['spirit_thread', 2]],
     ['pup_wooden_gatherer', 'Wooden Gatherer Puppet', '🪵', 6, 20, 90, [['puppet_joint', 8], ['spirit_wood', 10], ['spirit_thread', 4]], ['puppet_woodenGatherer', 1]],
@@ -493,8 +498,8 @@ actions.push(
 
 // The immortal ranks, whose recipes are generated from the same tier table their materials are.
 actions.push(...highRecipes());
-// Arrows for the bow, twenty to a craft (roadmap stage 41, data/arrows.ts).
-actions.push(...arrowRecipes());
+// Arrows and spare parts, twenty to a craft (roadmap stage 41, data/ammo.ts).
+actions.push(...ammoRecipes());
 // Every profession past 99 (data/pastNinetyNine.ts).
 actions.push(...pastNinetyNineActions());
 actions.push(...glyphActions());
