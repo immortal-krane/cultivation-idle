@@ -1,5 +1,5 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { WORLD_REGIONS } from '../../data/worlds';
@@ -516,6 +516,7 @@ function Rig({ view, positions, centres, still, onHover, onPick }: {
     void y;
     return -1;
   });
+  useLayoutEffect(() => {
   near.current = (x: number, y: number) => {
     const v = new THREE.Vector3();
     let best = -1;
@@ -533,6 +534,7 @@ function Rig({ view, positions, centres, still, onHover, onPick }: {
     }
     return best;
   };
+  });
   useEffect(() => {
     const el = gl.domElement;
     let down: { x: number; y: number } | null = null;
@@ -611,7 +613,9 @@ function LabelPortal({ holder, refs, onPick }: { holder: HTMLDivElement; refs: R
   // Drawn into the overlay beside the canvas with plain DOM, so the canvas's React tree needs no portal.
   // Made once: the page renders every game tick, and remade labels flashed up all at once.
   const pick = useRef(onPick);
-  pick.current = onPick;
+  useLayoutEffect(() => {
+    pick.current = onPick;
+  });
   useEffect(() => {
     const made: HTMLDivElement[] = [];
     for (const r of WORLD_REGIONS) {
