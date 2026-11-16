@@ -22,6 +22,7 @@ import { eventsWaiting, WorldEventsPanel } from './WorldEventsPage';
 import { currentRealm } from '../../engine/systems/secretRealm';
 import { describeModifier, duration, fmt, fmtInt, pct, fmtBar } from '../format';
 import { useGame } from '../useGame';
+import { PATH_LOOK, STAMPS } from '../pathLooks';
 import { PathGlyph } from '../art/Art';
 import { MonsterPortrait } from '../art/MonsterPortrait';
 import { Portrait } from '../art/Portrait';
@@ -386,6 +387,10 @@ const MERGE_FLOATS_AT = 3;
 
 const blowAmount = (n: number) => (n < 1e6 ? fmtInt(n) : fmt(n));
 
+/** How long a blow's mark stays on the foe, and how many show at once (roadmap stage 43). */
+const MARK_SHOWN_MS = 550;
+const MARKS_MAX = 4;
+
 function newest(blows: ShownBlow[], test: (b: ShownBlow) => boolean): ShownBlow | undefined {
   for (let i = blows.length - 1; i >= 0; i--) if (test(blows[i])) return blows[i];
   return undefined;
@@ -472,15 +477,25 @@ function BattlePanel() {
   const effects = settings.visualEffects;
   const onFoe = effects ? blows.filter((b) => (b.kind === 'strike' || (b.kind === 'miss' && b.by === 'you'))) : [];
   const onYou = effects ? blows.filter((b) => b.kind === 'struck' || (b.kind === 'miss' && b.by === 'foe')) : [];
-  // The foe lunges when it attacks, flinches in the colour of what struck it; you shake when hit.
+  // The foe winds up before it attacks, then lunges as the blow lands (roadmap stage 43: the tell
+  // comes before the damage, not after it); it flinches in the colour of what struck it; you shake
+  // when hit. A wind-up shows only until the blow it promised has come.
   const lunge = newest(blows, (b) => b.kind === 'struck' || (b.kind === 'miss' && b.by === 'foe'));
+  const foeTell = newest(blows, (b) => b.kind === 'windup' && b.by === 'foe');
+  const tell = foeTell && foeTell.id > (lunge?.id ?? 0) ? foeTell : undefined;
   const hit = newest(blows, (b) => b.kind === 'strike');
+  // Every blow that lands has its own mark, so hits that land together are each seen (stage 43).
+  const now = Date.now();
+  const marks = blows.filter((b) => b.kind === 'strike' && now - b.at < MARK_SHOWN_MS).slice(-MARKS_MAX);
   const struck = newest(blows, (b) => b.kind === 'struck');
   // Your own side of the fight (ElOP: battle animations): you step in for every blow you strike, a
   // path leaves its own mark on the foe, and an art you cast has its name brushed across the fight.
   const mine = newest(blows, (b) => b.kind === 'strike' && b.by === 'you');
+  const myTellBlow = newest(blows, (b) => b.kind === 'windup' && b.by === 'you');
+  const myLast = newest(blows, (b) => (b.kind === 'strike' && b.by === 'you') || (b.kind === 'miss' && b.by === 'you'));
+  const myTell = myTellBlow && myTellBlow.id > (myLast?.id ?? 0) ? myTellBlow : undefined;
   const art = newest(blows, (b) => b.kind === 'strike' && b.by === 'you' && !!b.technique);
-  const mark = PATH_SOUND[p.activePath];
+  const look = PATH_LOOK[p.activePath];
   const gone = c.respawnSec > 0;
   const ground = s.action?.type === 'combat' ? battlegroundArt(s.action.regionId) : undefined;
 
@@ -491,8 +506,10 @@ function BattlePanel() {
         <div className="col">
           <div className="battle-self">
             <div key={effects && struck ? `s${struck.id}` : 'still'} className={`self-stage ${effects && struck ? 'hurt' : ''}`}>
-              <div key={effects && mine ? `m${mine.id}` : 'still'} className={effects && mine ? `self-strike ${mark}` : ''}>
-                <Portrait player gender={p.gender} seed={p.name} element={MANUALS[p.manual]?.element ?? null} alignment={alignmentOf(p.karma)} path={p.activePath} size={76} />
+              <div key={effects && myTell ? `w${myTell.id}` : 'rest'} className={effects && myTell ? 'self-windup' : ''}>
+                <div key={effects && mine ? `m${mine.id}` : 'still'} className={effects && mine ? `self-strike ${look.motion}` : ''}>
+                  <Portrait player gender={p.gender} seed={p.name} element={MANUALS[p.manual]?.element ?? null} alignment={alignmentOf(p.karma)} path={p.activePath} size={76} />
+                </div>
               </div>
               <Floats blows={onYou} tight />
             </div>
@@ -534,30 +551,36 @@ function BattlePanel() {
             {/* Each wrapper is keyed on the blow that animates it, so the animation plays again
                 from the start for every blow rather than only for the first. */}
             <div
-              key={`${c.monsterId}:${gone ? 'gone' : 'here'}`}
+              key={c.monsterId}
               className={`foe-stage ${effects ? (gone ? 'defeated' : 'arrive') : ''}`}
               style={{ '--hit': hit?.kind === 'strike' ? colourOf(hit.element) : undefined } as CSSProperties}
             >
               {/* The body breathes, arrives and dissolves once per foe; only the layers inside it
                   restart with each blow (restarting this one replayed the arrival on every lunge). */}
               <div className="foe-body">
-                <div key={effects && lunge ? `l${lunge.id}` : 'still'} className={effects && lunge ? 'foe-lunge' : ''}>
-                  <div key={effects && hit ? `h${hit.id}` : 'still'} className={effects && hit ? 'foe-hit' : ''}>
-                    <MonsterPortrait id={m.id} size={m.boss ? 190 : 150} />
+                <div key={effects && tell ? `t${tell.id}` : 'rest'} className={effects && tell ? 'foe-windup' : ''}>
+                  <div key={effects && lunge ? `l${lunge.id}` : 'still'} className={effects && lunge ? 'foe-lunge' : ''}>
+                    <div key={effects && hit ? `h${hit.id}` : 'still'} className={effects && hit ? 'foe-hit' : ''}>
+                      <MonsterPortrait id={m.id} size={m.boss ? 190 : 150} />
+                    </div>
                   </div>
                 </div>
               </div>
               {/* The mark of each blow across the foe, in the colour of what struck it: the flinch
                   alone was a few pixels on a small picture, easy to miss in a fast fight. */}
-              {effects && hit && !gone && (
-                <span
-                  key={`x${hit.id}`}
-                  className={`${mark === 'slash' || !(hit.kind === 'strike' && hit.by === 'you') ? 'foe-slash' : mark === 'impact' ? 'foe-burst' : 'foe-sigil'} ${hit.kind === 'strike' && hit.crit ? 'crit' : ''}`}
-                  style={{ '--angle': `${hit.id % 2 ? -28 : 24}deg` } as CSSProperties}
-                  aria-hidden="true"
-                />
-              )}
-              {effects && art && art.kind === 'strike' && !gone && (
+              {/* Every blow's mark, the killing one too: they stay while the foe dissolves. */}
+              {effects &&
+                marks.map((x, i) => (
+                  <span
+                    key={`x${x.id}`}
+                    // Your blows leave your path's mark; a companion's or a beast's, a plain stroke.
+                    className={`foe-mark look-${x.kind === 'strike' && x.by === 'you' ? look.mark : 'slash'} ${x.kind === 'strike' && x.crit ? 'crit' : ''}`}
+                    data-han={look.mark === 'stamp' ? STAMPS[x.id % STAMPS.length] : undefined}
+                    style={{ '--angle': `${x.id % 2 ? -28 : 24}deg`, '--hit': x.kind === 'strike' ? colourOf(x.element) : undefined, '--nudge': `${(i - (marks.length - 1) / 2) * 14}px` } as CSSProperties}
+                    aria-hidden="true"
+                  />
+                ))}
+              {effects && art && art.kind === 'strike' && (
                 <span key={`a${art.id}`} className="art-name" style={{ '--hit': colourOf(art.element) } as CSSProperties} aria-hidden="true">
                   {art.technique}
                 </span>
@@ -631,6 +654,8 @@ function taleLine(b: Blow, foe: string): string {
       return opening(`${them} strikes you: ${blowAmount(b.amount)}${b.crit ? ', and it tells' : ''}.`);
     case 'kill':
       return opening(`${theFoe(MONSTERS[b.monsterId]?.name ?? foe)} falls.`);
+    case 'windup':
+      return '';
   }
 }
 
@@ -641,7 +666,8 @@ function taleLine(b: Blow, foe: string): string {
  */
 function BattleTale({ foe }: { foe: string }) {
   const game = useGame();
-  const lines = game.blows.slice(-TALE_LINES).reverse();
+  // A wind-up is only a tell on screen; the words tell what landed.
+  const lines = game.blows.filter((b) => b.kind !== 'windup').slice(-TALE_LINES).reverse();
   if (!lines.length) return null;
   return (
     <ol className="battle-tale" aria-label="The fight so far">

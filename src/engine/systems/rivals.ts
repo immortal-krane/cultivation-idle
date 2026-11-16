@@ -18,7 +18,8 @@ import { effectiveLuck, luckyRoll } from './luck';
 // Rival cultivators. See docs/SPEC.md (M4) §3.
 
 const MAX_RIVAL_REALM = REALMS.filter((r) => !r.locked).length - 1;
-const DUEL_MAX_SEC = 90;
+/** A bout no one has conceded by now goes to whoever has more vitality left. */
+export const DUEL_MAX_SEC = 90;
 const DUEL_STEP = 0.1;
 
 /** A stable per-save variance for each NPC cultivator, as a share of their pace (±RIVAL_VARIANCE). */
@@ -281,11 +282,29 @@ export interface DuelResult {
   playerHpPct: number;
   rivalHpPct: number;
   seconds: number;
+  /** Every blow of the bout in order, when the duel was asked to keep them (a duel you can watch). */
+  blows?: DuelBlow[];
 }
 
-export function strike(rng: RngState, a: DuelStats, d: DuelStats, form: number): number {
+/** One blow of a recorded duel: who struck, when, how hard, and where both stood after it. */
+export interface DuelBlow {
+  /** Seconds into the bout. */
+  t: number;
+  by: 'you' | 'them';
+  /** 0 is a miss. */
+  dmg: number;
+  crit: boolean;
+  /** Vitality left after the blow, 0 to 1. */
+  youPct: number;
+  themPct: number;
+}
+
+/** `out.crit` says whether the blow was a critical one, for a duel that is being recorded. */
+export function strike(rng: RngState, a: DuelStats, d: DuelStats, form: number, out?: { crit: boolean }): number {
+  if (out) out.crit = false;
   if (!chance(rng, hitChance(a.accuracy, d.evasion))) return 0;
   const crit = chance(rng, a.critChance / 100);
+  if (out) out.crit = crit;
   return (
     randRange(rng, 0.7, 1) *
     a.attack *
@@ -307,7 +326,7 @@ export const DUEL_FORM_SWING = 0.25;
  * A short, decisive exchange. Short bouts and each fighter's form on the day keep close matchups genuinely uncertain;
  * the player's form is biased by their luck.
  */
-export function simulateDuel(rng: RngState, player: DuelStats, rival: DuelStats, playerLuck = 50): DuelResult {
+export function simulateDuel(rng: RngState, player: DuelStats, rival: DuelStats, playerLuck = 50, record = false): DuelResult {
   const playerForm = 1 - DUEL_FORM_SWING + 2 * DUEL_FORM_SWING * luckyRoll(rng, playerLuck);
   const rivalForm = 1 - DUEL_FORM_SWING + 2 * DUEL_FORM_SWING * nextFloat(rng);
   const pFloor = player.maxHp * DUEL_CONCEDE_AT;
@@ -317,6 +336,11 @@ export function simulateDuel(rng: RngState, player: DuelStats, rival: DuelStats,
   let pt = player.attackIntervalSec * nextFloat(rng);
   let rt = rival.attackIntervalSec * nextFloat(rng);
   let t = 0;
+  // Recording reads nothing extra from the dice: the same bout watched or not ends the same way.
+  const blows: DuelBlow[] | undefined = record ? [] : undefined;
+  const out = record ? { crit: false } : undefined;
+  const note = (by: DuelBlow['by'], dmg: number) =>
+    blows?.push({ t, by, dmg, crit: out!.crit, youPct: Math.max(0, php / player.maxHp), themPct: Math.max(0, rhp / rival.maxHp) });
   while (t < DUEL_MAX_SEC && php > pFloor && rhp > rFloor) {
     t += DUEL_STEP;
     pt -= DUEL_STEP;
@@ -324,17 +348,21 @@ export function simulateDuel(rng: RngState, player: DuelStats, rival: DuelStats,
     if (pt <= 0) {
       pt += player.attackIntervalSec;
       // Each side's suppression softens the other's blows (systems/beyond.ts): it was the player's alone.
-      rhp -= strike(rng, player, rival, playerForm * (1 - (rival.presses ?? 0)));
+      const dmg = strike(rng, player, rival, playerForm * (1 - (rival.presses ?? 0)), out);
+      rhp -= dmg;
+      note('you', dmg);
     }
     if (rt <= 0 && rhp > rFloor) {
       rt += rival.attackIntervalSec;
-      php -= strike(rng, rival, player, rivalForm * (1 - (player.presses ?? 0)));
+      const dmg = strike(rng, rival, player, rivalForm * (1 - (player.presses ?? 0)), out);
+      php -= dmg;
+      note('them', dmg);
     }
   }
   const playerHpPct = Math.max(0, php / player.maxHp);
   const rivalHpPct = Math.max(0, rhp / rival.maxHp);
   const won = rhp <= rFloor || (php > pFloor && playerHpPct >= rivalHpPct);
-  return { won, playerHpPct, rivalHpPct, seconds: t };
+  return { won, playerHpPct, rivalHpPct, seconds: t, ...(blows && { blows }) };
 }
 
 const oddsCache = new Map<string, number>();
@@ -376,7 +404,7 @@ export function duelOddsAgainst(g: GameContext, rivalId: string, them: DuelStats
 export function duelRival(g: GameContext, rivalId: string): DuelResult {
   const s = g.state;
   const rival = RIVAL_BY_ID[rivalId];
-  const result = simulateDuel(s.rng, playerDuelStats(g), rivalStats(s, rival), effectiveLuck(s, g.mods()));
+  const result = simulateDuel(s.rng, playerDuelStats(g), rivalStats(s, rival), effectiveLuck(s, g.mods()), true);
   const rec = s.rivals[rivalId];
   if (rec) {
     if (result.won) {

@@ -67,6 +67,20 @@ export const DETONATE_MIN_STACKS = 5;
 export const AMBUSH_MULT = 1;
 export const MAX_SUPPRESSION_PCT = 80;
 
+/**
+ * How long before a blow its wind-up shows (roadmap stage 43), at most: a quick fighter's is shorter,
+ * a share of its time between blows, so the tell never overlaps the blow before.
+ */
+export const WINDUP_SEC = 0.35;
+export const WINDUP_SHARE = 0.4;
+
+/** Tell the screen an attack is coming, once, as its timer passes into the wind-up. */
+function windupAt(g: GameContext, by: 'you' | 'foe', before: number, after: number, interval: number): void {
+  if (!g.blow) return;
+  const w = Math.min(WINDUP_SEC, interval * WINDUP_SHARE);
+  if (before > w && after <= w && after > 0) g.blow({ kind: 'windup', by });
+}
+
 /** The Daos a kill on each path feeds (data/daos.ts): its weapon's, or its discipline's. */
 export function pathDaos(path: PathId): DaoId[] {
   return PATH_DAOS[path];
@@ -1233,6 +1247,7 @@ export function tickCombat(g: GameContext, dt: number): void {
   }
 
   const echo = incarnationEcho(s);
+  windupAt(g, 'you', c.playerAttackTimer, c.playerAttackTimer - dt, stats.attackIntervalSec);
   c.playerAttackTimer -= dt;
   while (c.playerAttackTimer <= 0 && c.enemyHp > 0) {
     c.playerAttackTimer += stats.attackIntervalSec;
@@ -1300,6 +1315,7 @@ export function tickCombat(g: GameContext, dt: number): void {
   if (c.enemyStunSec > 0) {
     c.enemyStunSec = Math.max(0, c.enemyStunSec - dt);
   } else {
+    windupAt(g, 'foe', c.enemyAttackTimer, c.enemyAttackTimer - dt, m.attackIntervalSec);
     c.enemyAttackTimer -= dt;
     while (c.enemyAttackTimer <= 0) {
       c.enemyAttackTimer += (m.attackIntervalSec * (atUnity(s, 'gravity') ? 1.1 : 1)) / lastStandSpeed(c, m);

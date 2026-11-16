@@ -18,7 +18,7 @@ import { chance, nextFloat, randInt } from '../rng';
 import { addStat, type GameContext, type GameState, earnStones, spendStones } from '../state';
 import { addKarma } from './karma';
 import { duelPower } from './power';
-import { changeRelation, duelRival, livingRivals, playerDuelStats, playerProgress, rivalCultivation, rivalProgress, rivalStats, simulateDuel, surging } from './rivals';
+import { changeRelation, duelRival, type DuelBlow, livingRivals, playerDuelStats, playerProgress, rivalCultivation, rivalProgress, rivalStats, simulateDuel, surging } from './rivals';
 
 // The Ranking Stele, and duels. See docs/SPEC.md (M13) §2 and §3, and "The Martial Stage, fixed".
 //
@@ -164,6 +164,8 @@ export function duelCooldown(state: GameState, rivalId: string): number {
 export interface DuelOutcome {
   won: boolean;
   text: string;
+  /** The bout blow by blow, to be watched (ui/DuelReplay.tsx). */
+  blows: DuelBlow[];
   rankBefore: number;
   rankAfter: number;
 }
@@ -262,7 +264,7 @@ export function challenge(ctx: GameContext, rivalId: string, stake: StakeKind, a
   const margin = result.won
     ? `You end it on ${Math.round(result.playerHpPct * 100)}% of your vitality.`
     : `They end it on ${Math.round(result.rivalHpPct * 100)}% of theirs.`;
-  return { won: result.won, rankBefore, rankAfter, text: `${margin} ${detail}` };
+  return { won: result.won, rankBefore, rankAfter, text: `${margin} ${detail}`, blows: result.blows ?? [] };
 }
 
 // ── The slab moving without you ──────────────────────────────────────

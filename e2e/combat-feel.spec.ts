@@ -71,8 +71,8 @@ test.describe('a fight you can see', () => {
         message: 'the foe is drawn too small to see a blow land',
       })
       .toBeGreaterThanOrEqual(150);
-    await expect(page.locator('.foe-slash').first()).toBeAttached({ timeout: 8_000 });
-    await expect(page.locator('.foe-slash').first()).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.locator('.foe-mark').first()).toBeAttached({ timeout: 8_000 });
+    await expect(page.locator('.foe-mark').first()).toHaveAttribute('aria-hidden', 'true');
   });
 
   // Runs in both projects, the desktop and the phone.
@@ -125,6 +125,6 @@ test.describe('a fight you can see', () => {
     await fightIn(page, 'Spirit Rabbit', { effects: false });
     await page.waitForTimeout(3_000);
     await expect(page.locator('.float')).toHaveCount(0);
-    await expect(page.locator('.foe-stage.defeated, .foe-stage.arrive, .foe-lunge, .foe-hit, .foe-slash')).toHaveCount(0);
+    await expect(page.locator('.foe-stage.defeated, .foe-stage.arrive, .foe-lunge, .foe-hit, .foe-mark')).toHaveCount(0);
   });
 });

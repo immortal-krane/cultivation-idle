@@ -59,7 +59,12 @@ export interface DeviceSettings {
   navOrder: string[];
   /** The sidebar's groups folded shut, by title. */
   navFolded: string[];
+  /** How a Martial Stage duel plays out (ui/DuelReplay.tsx): in its own time, four times as fast, or the result at once. */
+  duelPlayback: DuelPlayback;
 }
+
+export type DuelPlayback = 'watch' | 'fast' | 'instant';
+export const DUEL_PLAYBACKS: DuelPlayback[] = ['watch', 'fast', 'instant'];
 
 export type LogFilter = 'all' | 'loot' | 'progress' | 'warnings';
 export type TextSize = 'small' | 'normal' | 'large' | 'larger';
@@ -124,6 +129,7 @@ const DEFAULTS: DeviceSettings = {
   skipMenu: false,
   navOrder: [],
   navFolded: [],
+  duelPlayback: 'fast',
 };
 
 /**
@@ -148,6 +154,7 @@ export function reconcile(saved: Partial<DeviceSettings> | null): DeviceSettings
   if (!isAccent(merged.accent)) merged.accent = DEFAULTS.accent;
   if (!LOG_FILTERS.includes(merged.logFilter)) merged.logFilter = DEFAULTS.logFilter;
   if (!TEXT_SIZES.includes(merged.textSize)) merged.textSize = DEFAULTS.textSize;
+  if (!DUEL_PLAYBACKS.includes(merged.duelPlayback)) merged.duelPlayback = DEFAULTS.duelPlayback;
   if (!merged.alerts || typeof merged.alerts !== 'object') merged.alerts = {};
   if (!Array.isArray(merged.navOrder) || merged.navOrder.some((x) => typeof x !== 'string')) merged.navOrder = [];
   if (!Array.isArray(merged.navFolded) || merged.navFolded.some((x) => typeof x !== 'string')) merged.navFolded = [];

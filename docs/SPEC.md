@@ -7538,3 +7538,84 @@ slows it by a tenth a fragment, three at most.
 Their planets are a storm world, a jungle, a dark world with burning veins, a starlit world, drifting
 islands and void fragments. Checks: `engine/worldRules.test.ts`, `planet.test.ts` (the ten kinds).
 No save change: the rules' fields are optional on each world.
+
+## Stage 43: combat that shows what happened
+
+From the outside review (docs/reviews/2026-11-12, F03 and F04 for this release; F24 for release 3).
+The owner's choices (2026-11-16): release 1 timing and lost hits, release 2 a look for every path,
+release 3 duels you can Watch, Fast or Instant (Fast by default) and a motion pass over every page.
+
+### Release 1: blows land on screen when they land (2026-11-16)
+
+- **The wind-up comes first.** The fight sends a `windup` blow (`engine/state.ts`, `Blow`) a moment
+  before each plain attack, yours and the foe's: 0.35 seconds, or 40% of a quicker fighter's time
+  between blows (`WINDUP_SEC`, `WINDUP_SHARE` in `systems/combat.ts`), once, as its timer passes into
+  that window. Before, the foe's lunge played on the blow that had already landed. It is only shown:
+  the same fight with no one watching ends exactly the same (`engine/combatShows.test.ts`). Arts
+  have no wind-up; they keep their brushed name.
+- **On screen** (`CombatPage.tsx`, `layout.css`): the foe draws back and brightens on its wind-up,
+  then lunges from that pose as the blow lands and recovers; you draw back before your strike, which
+  starts from that pose. A wind-up shows only until the blow it promised.
+- **Every hit seen.** Each blow that lands leaves its own mark for about half a second, up to four at
+  once, set a little apart, in the colour of what struck; before, only the newest was drawn and hits
+  landing together replaced one another.
+- **The killing blow seen.** The battle no longer rebuilds itself when the foe falls: the marks and
+  numbers of the last blows stay, and the foe dissolves a quarter of a second after the killing blow
+  instead of in the same instant.
+- The fight told in words under the battle skips wind-ups. Effects off and reduced motion hide all
+  of it as before.
+
+### Release 2: a look for every path (2026-11-16)
+
+Each path's blow leaves its own mark on the foe and you move your own way to strike
+(`PATH_LOOK` in `ui/pages/CombatPage.tsx`; `.look-*` and `.self-strike.*` in `ui/layout.css`), drawn
+by the game in CSS, in the colour of what struck, gone within about half a second:
+
+| Path | Mark on the foe | You |
+| --- | --- | --- |
+| Sword | a bright crescent cut | cut |
+| Saber | one heavy stroke with its weight trailing | heave |
+| Spear | a straight thrust and its point flashing through | long thrust |
+| Staff | a ring swept round, flat as a swing | spin |
+| Whip | a lash curling through | flick |
+| Fan | three gusts fanning out | sweep up |
+| Fist | a shockwave | drive in |
+| Bow | an arrow streaking in | draw and loose |
+| Puppeteer | threads dropping and a square blow | gesture |
+| Painter | thrown ink spreading and splashing | brush flourish |
+| Calligrapher | a word stamped like a seal: 破 break, 缚 bind, 封 seal, 断 sever | dip the brush |
+| Soul | ripples, one after the other | qi rising |
+| Spells | qi drawn into an orb in its element's colour, then let go | qi rising |
+| Venom | bubbles rising where it bit | qi rising |
+| Arrays | a glyph circle turning with its square inside | qi rising |
+
+A companion's or a beast's blow keeps a plain stroke. A crit is wider and lit gold. On a narrow
+screen the motions that cross toward the foe drop toward it instead. The brush font holds the four
+words. Checks: `ui/pathLooks.test.ts` (every path a mark and a motion, each drawn; the weapon paths
+all different), `e2e/combat-feel.spec.ts` (a mark appears, hidden from screen readers).
+
+### Release 3: duels you can watch (2026-11-16)
+
+From the outside review's F24: the Martial Stage showed a duel's odds and then only its result, and
+said nothing of how a duel differs from a hunt.
+
+- **The bout is recorded.** `simulateDuel` (`engine/systems/rivals.ts`) keeps every blow when asked
+  (`record`): who struck, when, how hard, whether it was critical, and both sides' vitality after
+  it (`DuelBlow`). Recording reads nothing extra from the dice, so a duel watched or not ends the
+  same way (`engine/duelReplay.test.ts`). The Stele, a challenge you answer, and the Upper Slab
+  record theirs; the odds still run unrecorded.
+- **Watch, Fast or Instant** (`ui/DuelReplay.tsx`). Watch plays the bout in its own seconds, Fast
+  four times as fast, Instant gives the result at once as before. Fast is the default. The choice
+  is a device setting (`duelPlayback` in `platform/settings.ts`), not part of the save, and can be
+  changed beside the stakes, on the Upper Slab, or while a duel plays. Skip to the end is always
+  there. The result is said once the bout ends, not before.
+- **What you watch:** both sides' vitality falling as each blow lands, the last five blows in
+  words, and a brief red flash on whoever was struck (opacity only, so reduced motion keeps it).
+- **The rules said** (`DuelRules`), beside the stakes, on the Upper Slab and in the replay: plain
+  blows only, no arts, qi or healing; elements, crits and realm still count; the first below 50%
+  concedes, or more vitality left after 90 seconds wins; form swings blows up to 25% and yours leans
+  with luck; the odds are this same bout fought many times. The numbers come from the engine's
+  constants, so the words cannot drift from the rules.
+- **Motion.** The in-game Reduced motion switch already stills every animation and transition at
+  once (`index.css`, `data-motion`), and its default follows the device. The duel's flash and the
+  falling bars obey it like everything else.

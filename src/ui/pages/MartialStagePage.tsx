@@ -35,6 +35,8 @@ import { Portrait } from '../art/Portrait';
 import { Bar, ConfirmButton, Modal, PageHeader, SteadySelect } from '../components';
 import { fmt, pct } from '../format';
 import { useGame } from '../useGame';
+import { useSettings } from '../../platform/settings';
+import { DuelPlaybackChoice, DuelReplay, DuelRules, type DuelShow } from '../DuelReplay';
 
 /**
  * The Martial Stage: one place for every fight that is against a person rather than a beast.
@@ -70,6 +72,16 @@ export function MartialStagePage() {
   const tab = chosenTab === 'upper' && !upperOpen ? 'stele' : chosenTab;
   const tabs = TABS.filter(([id]) => id !== 'upper' || upperOpen);
   const [message, setMessage] = useState<string | null>(null);
+  const { duelPlayback } = useSettings();
+  const [duel, setDuel] = useState<DuelShow | null>(null);
+  // A duel is watched unless Instant was chosen; its result is said once the bout is over.
+  const onDuel = (d: DuelShow) => {
+    if (duelPlayback === 'instant' || d.blows.length === 0) setMessage(d.text);
+    else {
+      setMessage(null);
+      setDuel(d);
+    }
+  };
 
   const board = stele(s);
   const rank = playerRank(s);
@@ -81,6 +93,15 @@ export function MartialStagePage() {
   return (
     <div>
       {game.tournamentReport && <TournamentModal />}
+      {duel && (
+        <DuelReplay
+          show={duel}
+          onDone={() => {
+            setMessage(duel.text);
+            setDuel(null);
+          }}
+        />
+      )}
 
       <PageHeader
         icon={<PageGlyph name="martial" size={32} />}
@@ -115,7 +136,7 @@ export function MartialStagePage() {
         </div>
       </section>
 
-      {s.stele.pending && <PendingChallenge onMessage={setMessage} />}
+      {s.stele.pending && <PendingChallenge onMessage={setMessage} onDuel={onDuel} />}
 
       {message && (
         <section className="panel col mb-4">
@@ -131,8 +152,8 @@ export function MartialStagePage() {
         ))}
       </div>
 
-      {tab === 'stele' && <SteleBoard onMessage={setMessage} />}
-      {tab === 'upper' && <UpperSlab onMessage={setMessage} />}
+      {tab === 'stele' && <SteleBoard onDuel={onDuel} />}
+      {tab === 'upper' && <UpperSlab onDuel={onDuel} />}
       {tab === 'rivals' && <RivalRoster />}
       {tab === 'open' && <OpenTournament />}
       {tab === 'wagers' && <Wagers />}
@@ -145,7 +166,7 @@ export function MartialStagePage() {
  * The Upper Slab (data/upperSlab.ts): thirty names of the immortal realms, strongest first, with
  * yours among them. The three just above you can be challenged, three bouts a day.
  */
-function UpperSlab({ onMessage }: { onMessage: (m: string) => void }) {
+function UpperSlab({ onDuel }: { onDuel: (d: DuelShow) => void }) {
   const game = useGame();
   const s = game.state;
   const names = upperNames(s);
@@ -178,6 +199,11 @@ function UpperSlab({ onMessage }: { onMessage: (m: string) => void }) {
           Any of the {UPPER_REACH} names just above yours can be challenged: win and their place is yours. They climb on their own as you do, and every{' '}
           {UPPER_DEFEND_DAYS} days the name below comes up the steps for yours.
         </span>
+        <DuelRules />
+        <div className="row wrap" style={{ gap: 10, alignItems: 'center' }}>
+          <span className="muted text-sm">Duels play out</span>
+          <DuelPlaybackChoice />
+        </div>
       </section>
       <div className="col stack-2">
         {rows.map((def, i) => {
@@ -225,7 +251,7 @@ function UpperSlab({ onMessage }: { onMessage: (m: string) => void }) {
                   confirm="Step onto the field"
                   onConfirm={() => {
                     const r = game.challengeUpper(def.id);
-                    if (r) onMessage(r.text);
+                    if (r) onDuel({ them: def.name, blows: r.blows, won: r.won, text: r.text });
                   }}
                 >
                   Challenge
@@ -240,7 +266,7 @@ function UpperSlab({ onMessage }: { onMessage: (m: string) => void }) {
 }
 
 /** A challenge cut into the slab against your name, which you can answer or wear. */
-function PendingChallenge({ onMessage }: { onMessage: (m: string) => void }) {
+function PendingChallenge({ onMessage, onDuel }: { onMessage: (m: string) => void; onDuel: (d: DuelShow) => void }) {
   const game = useGame();
   const pending = game.state.stele.pending!;
   const rival = RIVAL_BY_ID[pending.rivalId];
@@ -266,7 +292,8 @@ function PendingChallenge({ onMessage }: { onMessage: (m: string) => void }) {
           confirm="Answer it"
           onConfirm={() => {
             const r = game.answerSteleChallenge(true);
-            onMessage(typeof r === 'string' ? r : (r?.text ?? ''));
+            if (r && typeof r !== 'string') onDuel({ them: rival?.name ?? 'Your challenger', blows: r.blows, won: r.won, text: r.text });
+            else onMessage(r ?? '');
           }}
         >
           Answer the challenge
@@ -288,7 +315,7 @@ function PendingChallenge({ onMessage }: { onMessage: (m: string) => void }) {
 }
 
 /** The slab itself: what you are willing to stake, and everyone you could stake it against. */
-function SteleBoard({ onMessage }: { onMessage: (m: string) => void }) {
+function SteleBoard({ onDuel }: { onDuel: (d: DuelShow) => void }) {
   const game = useGame();
   const s = game.state;
   const board = stele(s);
@@ -304,6 +331,11 @@ function SteleBoard({ onMessage }: { onMessage: (m: string) => void }) {
           Chosen before you challenge anyone. Demanding blood is remembered by the heavens as much as by the loser. Win and you take their
           place on the slab; lose to someone below you and they take yours. Each rival can be challenged once every {DUEL_COOLDOWN_DAYS} days.
         </span>
+        <DuelRules />
+        <div className="row wrap" style={{ gap: 10, alignItems: 'center' }}>
+          <span className="muted text-sm">Duels play out</span>
+          <DuelPlaybackChoice />
+        </div>
         <div className="col stack-1">
           {STAKES.map((st) => (
             <button
@@ -377,7 +409,7 @@ function SteleBoard({ onMessage }: { onMessage: (m: string) => void }) {
                         : r.rankAfter > r.rankBefore
                           ? ` You fall to ${r.rankAfter}.`
                           : '';
-                    onMessage(`${r.text}${moved}`);
+                    onDuel({ them: entry.name, blows: r.blows, won: r.won, text: `${r.text}${moved}` });
                   }}
                 >
                   Challenge

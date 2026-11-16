@@ -15,7 +15,7 @@ import {
 import { ROOT_COUNT, rootPace } from '../../data/roots';
 import { realmTitle } from '../../data/realms';
 import { addStat, type GameContext, type GameState, earnStones } from '../state';
-import { cultivationAt, duelOddsAgainst, playerDuelStats, referenceProgressAt, referenceSecAt, simulateDuel, statsAtProgress, type DuelStats } from './rivals';
+import { cultivationAt, duelOddsAgainst, playerDuelStats, referenceProgressAt, referenceSecAt, simulateDuel, statsAtProgress, type DuelBlow, type DuelStats } from './rivals';
 import { effectiveLuck } from './luck';
 
 // The Upper Slab (data/upperSlab.ts): thirty names of the immortal realms, climbed by duels. Your
@@ -88,6 +88,8 @@ export function upperOdds(g: GameContext, id: string): number {
 export interface UpperOutcome {
   won: boolean;
   text: string;
+  /** The bout blow by blow, to be watched (ui/DuelReplay.tsx). */
+  blows: DuelBlow[];
 }
 
 /** Fight a name above you. Win, and their place is yours; everyone between moves down one. */
@@ -105,7 +107,7 @@ export function challengeUpper(ctx: GameContext, id: string): UpperOutcome | nul
   u.fought.push(id);
   const names = upperNames(s);
   const at = names.findIndex((d) => d.id === id);
-  const result = simulateDuel(s.rng, playerDuelStats(ctx), upperStats(s, def), effectiveLuck(s, ctx.mods()));
+  const result = simulateDuel(s.rng, playerDuelStats(ctx), upperStats(s, def), effectiveLuck(s, ctx.mods()), true);
   addStat(s, result.won ? 'duelsWon' : 'duelsLost');
   if (result.won) {
     u.wins++;
@@ -119,6 +121,7 @@ export function challengeUpper(ctx: GameContext, id: string): UpperOutcome | nul
   ctx.invalidate();
   return {
     won: result.won,
+    blows: result.blows ?? [],
     text: result.won
       ? `You end it on ${Math.round(result.playerHpPct * 100)}% of your vitality. Your name now stands at ${at + 1}.`
       : `They end it on ${Math.round(result.rivalHpPct * 100)}% of theirs. Your name stays where it was.`,

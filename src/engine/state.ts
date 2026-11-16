@@ -1850,7 +1850,12 @@ export type Blow =
   | { kind: 'strike'; by: 'you' | 'ally'; amount: number; crit: boolean; technique?: string; element: BaseElement | null }
   | { kind: 'miss'; by: 'you' | 'foe'; technique?: string }
   | { kind: 'struck'; amount: number; crit: boolean }
-  | { kind: 'kill'; monsterId: string };
+  | { kind: 'kill'; monsterId: string }
+  /**
+   * An attack about to come (roadmap stage 43): sent a moment before the blow, so the screen can show
+   * the wind-up before the impact rather than after it. Shown only; it changes nothing in the fight.
+   */
+  | { kind: 'windup'; by: 'you' | 'foe' };
 
 export interface GameContext {
   state: GameState;
