@@ -137,7 +137,7 @@ function OwnDao() {
             </div>
             <div className="faint text-xs">Opens at {realmTitle(UNIQUE_LEVEL_REALM_REQ[trial.target] ?? 0)}. Luck and Dao Heart shift the odds.</div>
             {trial.reason && <div className="warning-text text-sm">{trial.reason}</div>}
-            <button className="primary" disabled={!trial.ready} onClick={() => game.attemptUniqueBreakthrough()}>
+            <button className={trial.ready ? 'primary' : ''} disabled={!trial.ready} onClick={() => game.attemptUniqueBreakthrough()}>
               Break through
             </button>
           </div>

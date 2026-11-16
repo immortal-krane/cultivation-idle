@@ -81,6 +81,11 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
   // you is folded away rather than hidden, so the road ahead is visible without being in the way.
   const reachable = REGIONS.filter((r) => !r.below && regionFloor(r) <= s.player.realm + 1);
   const beyond = REGIONS.filter((r) => !r.below && regionFloor(r) > s.player.realm + 1);
+  // Quieter panels (roadmap stage 34): by Spirit Severing eighteen places were one wall of buttons.
+  // The places near your realm stay in the row; the ones well below you fold, as the ones far above
+  // already did. The place you have open always stays in the row.
+  const near = reachable.filter((r) => regionFloor(r) >= s.player.realm - 1 || r.id === regionId);
+  const easier = reachable.filter((r) => !near.includes(r));
   // The world below (data/worldBelow.ts) has a row of its own once the Ghost Gate would open to you.
   const below = s.player.realm >= BELOW_OPENS ? REGIONS.filter((r) => r.below && regionFloor(r) <= s.player.realm + 1) : [];
   const belowLocked = region ? belowBlocker(s, region) : null;
@@ -97,7 +102,7 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
     <div>
       <PageHeader icon={<PathGlyph id={path.id} size={32} />} title="Combat" subtitle={`${path.name}. Level ${lvl} / ${cap}`}>
         <div style={{ width: 220 }}>
-          <Bar kind="gold" value={levelProgress(s.paths[path.id].xp, cap)} max={1} />
+          <Bar kind="gold" value={levelProgress(s.paths[path.id].xp, cap)} max={1} label={lvl >= cap ? 'Level cap reached' : `${pct(levelProgress(s.paths[path.id].xp, cap))} to level ${lvl + 1}`} />
         </div>
       </PageHeader>
 
@@ -135,10 +140,13 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
       {section === 'events' && <WorldEventsPanel opening={opening} />}
       {section === 'preparation' && (
         <>
-          <TalismanTab />
-          <AutoHealSettings />
-          <TalismanBelt />
-          <GearSets />
+          {/* The settings a fight reads first (quieter panels, roadmap stage 34), then the catalogue. */}
+          <div className="col stack-3">
+            <AutoHealSettings />
+            <TalismanBelt />
+            <GearSets />
+            <TalismanTab />
+          </div>
         </>
       )}
 
@@ -147,12 +155,25 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
       <FoeSearch regions={[...reachable, ...below]} perJob={perJob} setPerJob={setPerJob} keepHeal={keepHeal} setKeepHeal={setKeepHeal} />
 
       <div className="tabs">
-        {reachable.map((r) => (
+        {near.map((r) => (
           <button key={r.id} className={r.id === regionId ? 'active' : ''} onClick={() => setRegionId(r.id)}>
             {r.name}
           </button>
         ))}
       </div>
+
+      {easier.length > 0 && (
+        <details className="section-fold mb-3">
+          <summary className="faint text-sm">Places below you ({easier.length})</summary>
+          <div className="tabs" style={{ marginTop: 8 }}>
+            {easier.map((r) => (
+              <button key={r.id} className={r.id === regionId ? 'active' : ''} onClick={() => setRegionId(r.id)}>
+                {r.name} <span className="faint text-xs detail-2">{realmTitle(regionFloor(r))}</span>
+              </button>
+            ))}
+          </div>
+        </details>
+      )}
 
       {below.length > 0 && (
         <div className="mb-3">
@@ -226,11 +247,15 @@ function FoeSearch({ regions, perJob, setPerJob, keepHeal, setKeepHeal }: { regi
   const hits = q ? regions.flatMap((r) => r.monsters.filter((id) => MONSTERS[id].name.toLowerCase().includes(q)).map((id) => ({ regionId: r.id, regionName: r.name, id }))) : [];
   return (
     <div className="col mb-3" style={{ gap: 8 }}>
-      <div className="row wrap" style={{ gap: 12 }}>
+      <div className="row wrap" style={{ gap: 12, alignItems: 'center' }}>
         <label className="row text-sm" style={{ gap: 6 }}>
           <span className="muted">Find a beast</span>
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
+        {/* What the + on each card queues: set once, so it folds (quieter panels, roadmap stage 34). */}
+        <details className="queue-options">
+          <summary className="muted text-sm">Queue: {perJob} kills{keepHeal > 0 ? `, keep ${keepHeal} heals` : ''}</summary>
+          <div className="row wrap mt-2" style={{ gap: 12 }}>
         <label className="row text-sm" style={{ gap: 6 }}>
           <span className="muted">Kills for each + on a card</span>
           <input type="number" min={1} max={COMBAT_JOB_MAX} style={{ width: 90 }} value={perJob} onChange={(e) => setPerJob(Math.max(1, Math.min(COMBAT_JOB_MAX, Number(e.target.value) || 1)))} />
@@ -240,6 +265,8 @@ function FoeSearch({ regions, perJob, setPerJob, keepHeal, setKeepHeal }: { regi
           <input type="number" min={0} max={9999} style={{ width: 70 }} value={keepHeal} onChange={(e) => setKeepHeal(Math.max(0, Math.min(9999, Number(e.target.value) || 0)))} />
           <span className="muted">healing items</span>
         </label>
+          </div>
+        </details>
       </div>
       {q && (
         hits.length ? (
@@ -295,27 +322,35 @@ function MonsterCard({ regionId, monsterId, perJob = 50, keepHeal = 0, place }: 
         <span className="faint">Its power against you</span>
         <PowerTag power={powerAgainst(me, monsterDuelStats(m), true).theirs} mine={myPower} />
       </div>
-      <div className="kv detail-2">
-        <span>Vitality</span>
-        <span>{fmtInt(m.hp)}</span>
-        <span>Attack</span>
-        <span>
-          {fmt(m.attack)} <span className="faint">({m.damageType})</span>
-        </span>
-        <span>Your hit chance</span>
-        <span>{pct(hitChance(stats.accuracy, m.evasion))}</span>
-      </div>
-      <div className="kv detail-3">
-        <span>Damage modifier</span>
-        <span className={suppression * elementMultiplier(myElement, m.element) < 1 ? 'danger-text' : ''}>
-          ×{(suppression * elementMultiplier(myElement, m.element)).toFixed(2)}
-        </span>
-        <span>Slain</span>
-        <span>{fmtInt(kills)}</span>
-      </div>
-      <LoreLine monsterId={m.id} />
       <HabitLine monsterId={m.id} />
-      <div className="faint text-xs">{m.description}</div>
+      <LoreLine monsterId={m.id} />
+      {/* Quieter panels (roadmap stage 34): the card leads with what decides the fight (its realm,
+          its power against yours, a boss's habit) and its Fight button; the figures and the
+          description sit one click away, with the comparison and the drops. Nothing is removed. */}
+      <details className="foe-more">
+        <summary className="muted text-xs">About it</summary>
+        <div className="col stack-1 mt-2">
+          <div className="kv">
+            <span>Vitality</span>
+            <span>{fmtInt(m.hp)}</span>
+            <span>Attack</span>
+            <span>
+              {fmt(m.attack)} <span className="faint">({m.damageType})</span>
+            </span>
+            <span>Your hit chance</span>
+            <span>{pct(hitChance(stats.accuracy, m.evasion))}</span>
+          </div>
+          <div className="kv detail-3">
+            <span>Damage modifier</span>
+            <span className={suppression * elementMultiplier(myElement, m.element) < 1 ? 'danger-text' : ''}>
+              ×{(suppression * elementMultiplier(myElement, m.element)).toFixed(2)}
+            </span>
+            <span>Slain</span>
+            <span>{fmtInt(kills)}</span>
+          </div>
+          <div className="faint text-xs">{m.description}</div>
+        </div>
+      </details>
       <PowerCompare
         mine={duelSide(me)}
         theirs={{ maxHp: m.hp, attack: m.attack, defense: m.defense, attackIntervalSec: m.attackIntervalSec, critChance: 5, accuracy: m.accuracy, evasion: m.evasion }}
@@ -595,11 +630,11 @@ function BattlePanel() {
           <div className="row wrap stack-1">
             {m.boss && <span className="tag danger-text">Boss</span>}
             <HabitTag />
-            {c.effects.venom > 0 && <span className="tag jade">🦂 Venom ×{Math.floor(c.effects.venom)}</span>}
-            {c.effects.suppressSec > 0 && <span className="tag violet">👁️ Suppressed {Math.round(c.effects.suppressPct)}%</span>}
-            {c.effects.shredSec > 0 && <span className="tag warning-text">🧪 Corroded {Math.round(c.effects.shredPct)}%</span>}
-            {c.effects.dots.length > 0 && <span className="tag gold">🔯 Arrays ×{c.effects.dots.length}</span>}
-            {c.chain > 1 && <span className="tag gold">🔮 Chain ×{c.chain}</span>}
+            {c.effects.venom > 0 && <span className="tag">🦂 Venom ×{Math.floor(c.effects.venom)}</span>}
+            {c.effects.suppressSec > 0 && <span className="tag">👁️ Suppressed {Math.round(c.effects.suppressPct)}%</span>}
+            {c.effects.shredSec > 0 && <span className="tag">🧪 Corroded {Math.round(c.effects.shredPct)}%</span>}
+            {c.effects.dots.length > 0 && <span className="tag">🔯 Arrays ×{c.effects.dots.length}</span>}
+            {c.chain > 1 && <span className="tag">🔮 Chain ×{c.chain}</span>}
             <DomainTag />
             <SupremeTag />
           </div>
@@ -688,72 +723,90 @@ function DungeonList() {
   const reach = Math.max(4, s.player.realm + DUNGEON_SHOWN_AHEAD);
   const shown = DUNGEONS.filter((d) => MONSTERS[d.monsters[d.monsters.length - 1]].realm <= reach);
   const hidden = DUNGEONS.length - shown.length;
+  // Quieter panels (roadmap stage 34): the gauntlets well below you fold, so the ones worth running
+  // lead the tab. One under way or with a kept place always stays in view.
+  const keep = (d: (typeof DUNGEONS)[number]) =>
+    MONSTERS[d.monsters[d.monsters.length - 1]].realm >= s.player.realm - 1 ||
+    (s.action?.type === 'dungeon' && s.action.dungeonId === d.id) ||
+    !!s.dungeonRecords[d.id]?.paused;
+  const near = shown.filter(keep);
+  const easier = shown.filter((d) => !keep(d));
+  const card = (d: (typeof DUNGEONS)[number]) => {
+    const rec = s.dungeonRecords[d.id];
+    const running = s.action?.type === 'dungeon' && s.action.dungeonId === d.id;
+    const boss = MONSTERS[d.monsters[d.monsters.length - 1]];
+    return (
+      <div key={d.id} className={`card ${running ? 'active' : ''}`}>
+        <div className="spread">
+          <strong>
+            {d.icon} {d.name}
+          </strong>
+          <span className="tag">{d.realmBand}</span>
+        </div>
+        <div className="faint text-sm">{d.description}</div>
+        <div className="text-sm">
+          {d.monsters.map((id, i) => (
+            <span key={i} title={MONSTERS[id].name}>
+              {MONSTERS[id].icon}
+              {i < d.monsters.length - 1 ? ' → ' : ''}
+            </span>
+          ))}
+        </div>
+        <div className="kv detail-2">
+          <span>Boss</span>
+          <span className={boss.realm > s.player.realm ? 'danger-text' : ''}>
+            {boss.name} ({realmTitle(boss.realm)})
+          </span>
+          <span>Entry</span>
+          <span className={s.spiritStones < d.entryStones ? 'danger-text' : ''}>💠 {fmt(d.entryStones)}</span>
+          <span>Chest</span>
+          <span>
+            💠 {fmt(d.chest.stones[0])}–{fmt(d.chest.stones[1])}
+          </span>
+          <span>Clears</span>
+          <span>
+            {rec?.clears ?? 0}
+            {rec?.fastestSec != null && ` · best ${duration(rec.fastestSec)}`}
+          </span>
+          <span>First clear</span>
+          <span className={rec?.firstClearClaimed ? 'faint' : ''}>
+            {d.firstClear.map((i) => ITEMS[i.itemId].name).join(', ')}
+            {rec?.firstClearClaimed && ' ✓'}
+          </span>
+        </div>
+        <details className="detail-2">
+          <summary className="muted text-xs" style={{ cursor: 'pointer' }}>Chest loot</summary>
+          <div className="col text-xs" style={{ gap: 2, marginTop: 4 }}>
+            {d.chest.loot.map((l) => (
+              <span key={l.itemId}>
+                {ITEMS[l.itemId].icon} {ITEMS[l.itemId].name} <DropChance base={l.chance} />
+                <span className="muted"> ({held(s.bank[l.itemId] ?? 0)})</span>
+              </span>
+            ))}
+            <span className="faint">…plus the boss’s own drops.</span>
+          </div>
+        </details>
+        <DungeonControls dungeonId={d.id} running={running} />
+      </div>
+    );
+  };
   return (
     <>
-      <div className="muted mb-3">
-        Fixed gauntlets ending in a boss. Vitality carries between fights, and only the final chest pays out loot. Choose how many runs, or keep going while you can pay the entry; leave part-way and your place is kept, with the vitality you left with.
-      </div>
-      <div className="grid">
-        {shown.map((d) => {
-          const rec = s.dungeonRecords[d.id];
-          const running = s.action?.type === 'dungeon' && s.action.dungeonId === d.id;
-          const boss = MONSTERS[d.monsters[d.monsters.length - 1]];
-          return (
-            <div key={d.id} className={`card ${running ? 'active' : ''}`}>
-              <div className="spread">
-                <strong>
-                  {d.icon} {d.name}
-                </strong>
-                <span className="tag">{d.realmBand}</span>
-              </div>
-              <div className="faint text-sm">{d.description}</div>
-              <div className="text-sm">
-                {d.monsters.map((id, i) => (
-                  <span key={i} title={MONSTERS[id].name}>
-                    {MONSTERS[id].icon}
-                    {i < d.monsters.length - 1 ? ' → ' : ''}
-                  </span>
-                ))}
-              </div>
-              <div className="kv detail-2">
-                <span>Boss</span>
-                <span className={boss.realm > s.player.realm ? 'danger-text' : ''}>
-                  {boss.name} ({realmTitle(boss.realm)})
-                </span>
-                <span>Entry</span>
-                <span className={s.spiritStones < d.entryStones ? 'danger-text' : 'gold'}>💠 {fmt(d.entryStones)}</span>
-                <span>Chest</span>
-                <span>
-                  💠 {fmt(d.chest.stones[0])}–{fmt(d.chest.stones[1])}
-                </span>
-                <span>Clears</span>
-                <span>
-                  {rec?.clears ?? 0}
-                  {rec?.fastestSec != null && ` · best ${duration(rec.fastestSec)}`}
-                </span>
-                <span>First clear</span>
-                <span className={rec?.firstClearClaimed ? 'faint' : 'gold'}>
-                  {d.firstClear.map((i) => ITEMS[i.itemId].name).join(', ')}
-                  {rec?.firstClearClaimed && ' ✓'}
-                </span>
-              </div>
-              <details className="detail-2">
-                <summary className="muted text-xs" style={{ cursor: 'pointer' }}>Chest loot</summary>
-                <div className="col text-xs" style={{ gap: 2, marginTop: 4 }}>
-                  {d.chest.loot.map((l) => (
-                    <span key={l.itemId}>
-                      {ITEMS[l.itemId].icon} {ITEMS[l.itemId].name} <DropChance base={l.chance} />
-                      <span className="muted"> ({held(s.bank[l.itemId] ?? 0)})</span>
-                    </span>
-                  ))}
-                  <span className="faint">…plus the boss’s own drops.</span>
-                </div>
-              </details>
-              <DungeonControls dungeonId={d.id} running={running} />
-            </div>
-          );
-        })}
-      </div>
+      <details className="mb-3">
+        <summary className="muted text-sm">How dungeons work</summary>
+        <div className="muted text-sm mt-2">
+          Fixed gauntlets ending in a boss. Vitality carries between fights, and only the final chest pays out loot. Choose how many runs, or keep going while you can pay the entry; leave part-way and your place is kept, with the vitality you left with.
+        </div>
+      </details>
+      <div className="grid">{near.map(card)}</div>
+      {easier.length > 0 && (
+        <details className="section-fold mt-3">
+          <summary className="faint text-sm">Dungeons below you ({easier.length})</summary>
+          <div className="grid" style={{ marginTop: 8 }}>
+            {easier.map(card)}
+          </div>
+        </details>
+      )}
       {hidden > 0 && (
         <div className="faint text-sm mt-3">
           {hidden === 1 ? 'One more dungeon lies' : `${hidden} more dungeons lie`} deeper in the world, for when you are strong enough to find them.
@@ -768,9 +821,9 @@ function TalismanBelt() {
   const s = game.state;
   const talismans = Object.keys(s.bank).filter((id) => ITEMS[id]?.talisman?.combat);
   return (
-    <section className="panel col mt-3">
+    <section className="panel col">
       <strong>Talisman Belt</strong>
-      <div className="faint text-sm">
+      <div className="faint text-xs detail-2">
         Attack talismans fire whenever off cooldown, shields trigger at low vitality, and an Escape Talisman saves you from a lethal blow.
       </div>
       <div className="row wrap">
@@ -801,7 +854,7 @@ function HabitLine({ monsterId }: { monsterId: string }) {
   const h = HABITS[id];
   return (
     <div className="text-xs">
-      <span className="warning-text">Habit: {h.name}.</span> <span className="muted">{h.line}</span> <span className="jade">Answered by: {h.answer}</span>
+      <span className="warning-text">Habit: {h.name}.</span> <span className="muted">{h.line}</span> <span>Answered by: {h.answer}</span>
     </div>
   );
 }
@@ -848,7 +901,7 @@ function DaoTrials() {
               <div className="text-sm">{t.rule}</div>
               <div className="faint text-xs">Helps: {t.hint}</div>
               <div className="text-xs">
-                <span className="gold">Title: {t.title}</span> · <span className="jade">{describeModifier(t.bonus.key, t.bonus.value)}, for good</span>
+                Title: {t.title} · <span className="muted">{describeModifier(t.bonus.key, t.bonus.value)}, for good</span>
               </div>
               {running?.id === t.id ? (
                 <span className="warning-text text-xs">Under way.</span>
@@ -900,7 +953,7 @@ function AutoHealSettings() {
   const s = game.state;
   const healing = Object.keys(s.bank).filter((id) => ITEMS[id]?.pill?.heal || ITEMS[id]?.food);
   return (
-    <section className="panel row wrap" style={{ marginTop: 18 }}>
+    <section className="panel row wrap">
       <strong>Auto-consume healing pill</strong>
       <SteadySelect aria-label="Healing item to use automatically" value={s.autoHeal.itemId ?? ''} onChange={(e) => game.setAutoHeal(e.target.value || null, s.autoHeal.thresholdPct)}>
         <option value="">None</option>
@@ -1008,7 +1061,7 @@ function TalismanTab() {
             <div key={t.id} className="card col" style={{ gap: 4 }}>
               <span>
                 {t.icon} <strong>{t.name}</strong>
-                {belt.has(t.id) && <span className="jade text-xs"> · on your belt</span>}
+                {belt.has(t.id) && <span className="muted text-xs"> · on your belt</span>}
               </span>
               <span className="muted text-sm">{effectLine(t.id)}</span>
               <span className={held > 0 ? 'text-xs' : 'faint text-xs'}>
@@ -1038,7 +1091,7 @@ function DomainTag() {
   if (!d) return null;
   const { open, ready } = domainState(game.state);
   return open > 0 ? (
-    <span className="tag violet" title={`${d.name}: you stronger, the foe ${d.suppressPct}% weaker and ${d.shredPct}% easier to wound.`}>
+    <span className="tag" title={`${d.name}: you stronger, the foe ${d.suppressPct}% weaker and ${d.shredPct}% easier to wound.`}>
       ☯️ {d.name} · {Math.ceil(open)}s
     </span>
   ) : (
@@ -1055,7 +1108,7 @@ function SupremeTag() {
   if (!b) return null;
   const form = game.state.buffs.find((x) => x.id === 'supremeDharma');
   return (
-    <span className="tag gold" title={b.def.text}>
+    <span className="tag" title={b.def.text}>
       ✴️ {b.def.name.split(':')[0]} · {stageName(b.stage)}
       {form ? ` · form ${Math.ceil(form.remainingSec)}s` : ''}
     </span>
@@ -1072,7 +1125,7 @@ function LoreLine({ monsterId }: { monsterId: string }) {
   if (!lore.tier && lore.kills === 0) return <span className="faint text-xs detail-2">Beast lore: none yet. Ten of them, and you start to see how they move.</span>;
   return (
     <span className="text-xs">
-      <span className={lore.tier ? 'jade' : 'muted'}>Beast lore: {lore.tier ? lore.tier.name : 'a few seen'}</span>
+      <span className="muted">Beast lore: {lore.tier ? lore.tier.name : 'a few seen'}</span>
       {lore.tier && <span className="faint"> · its guard −{lore.tier.guardPct}%, evasion −{lore.tier.evasionPct}%</span>}
       {lore.next && (
         <span className="faint detail-2">

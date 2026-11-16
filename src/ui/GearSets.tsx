@@ -28,7 +28,7 @@ export function GearSets() {
   return (
     <section className="panel col mt-3">
       <h3>Sets</h3>
-      <span className="faint text-xs">
+      <span className="faint text-xs detail-2">
         Keep what you have on as a set and change into it with one press: one for fighting, one for cultivating. Choose what each set
         changes, so one can be only your gear and another only your title. Up to {roomFor(GEAR_SETS_MAX)}.
       </span>
@@ -58,7 +58,7 @@ export function GearSets() {
             {missing.length > 0 && <span className="warning-text text-xs">You no longer have: {missing.join(', ')}</span>}
             <PartsPicker parts={on} onChange={(part, value) => game.setGearSetPart(i, part, value)} label={`What ${set.name} changes`} />
             <div className="row wrap">
-              <button className={`small ${worn ? '' : 'primary'}`} disabled={worn} onClick={() => game.wearGearSet(i)}>
+              <button className="small" disabled={worn} onClick={() => game.wearGearSet(i)}>
                 {worn ? 'Wearing it' : 'Change into it'}
               </button>
               <button className="small" onClick={() => game.saveGearSet(i, set.name)}>

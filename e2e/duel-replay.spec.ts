@@ -37,6 +37,8 @@ async function challengeFirst(page: Page) {
 test.describe('a duel you can watch', () => {
   test('says the rules and offers Watch, Fast and Instant, Fast chosen', async ({ page }) => {
     await toTheStele(page);
+    // The rules fold beside the stakes (quieter panels, roadmap stage 34), one click away.
+    await page.locator('summary', { hasText: 'How a duel works' }).first().click();
     await expect(page.getByText(/plain blows only, with no arts, no qi and no healing/).first()).toBeVisible();
     const choice = page.getByRole('group', { name: 'How duels play out' }).first();
     await expect(choice.getByRole('button', { name: 'Fast' })).toHaveAttribute('aria-pressed', 'true');

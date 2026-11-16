@@ -124,7 +124,7 @@ function NatalControl({ itemId }: { itemId: string }) {
   const cost = temperCost(s, bond);
   return (
     <div className="col" style={{ gap: 4 }}>
-      <span className="gold text-xs">Natal treasure, tempered to {realmTitle(bonds(s)[bond].realm)}</span>
+      <span className="text-xs">Natal treasure, tempered to {realmTitle(bonds(s)[bond].realm)}</span>
       {fullyTempered(s, bond) ? (
         <span className="faint text-xs">Tempered as far as any treasure can be.</span>
       ) : (
@@ -146,13 +146,13 @@ function RefineControl({ slot }: { slot: EquipSlot }) {
   // Simple keeps the figure; the explanation is for Standard and up.
   const worth = (
     <span className={level > 0 ? 'faint text-xs' : 'faint text-xs detail-2'}>
-      {level > 0 && <><span className="jade">+{Math.round(level * REFINE_BONUS_PER_LEVEL * 100)}%</span> from runes, already in the numbers above.</>}
+      {level > 0 && <><span>+{Math.round(level * REFINE_BONUS_PER_LEVEL * 100)}%</span> from runes, already in the numbers above.</>}
       <span className="detail-2">
         {' '}Each rune adds {Math.round(REFINE_BONUS_PER_LEVEL * 100)}% to everything the item in this slot gives. They stay with the slot when you change what is in it.
       </span>
     </span>
   );
-  if (level >= MAX_REFINEMENT) return <div className="col" style={{ gap: 4 }}><span className="gold text-xs">Runes +{MAX_REFINEMENT} (complete)</span>{worth}</div>;
+  if (level >= MAX_REFINEMENT) return <div className="col" style={{ gap: 4 }}><span className="text-xs">Runes +{MAX_REFINEMENT} (complete)</span>{worth}</div>;
   const cost = refineCost(level);
   const check = canRefine(game, slot);
   return (
@@ -271,7 +271,7 @@ export function BankPage() {
             <div key={slot.id} className="card" style={{ flex: 1, minWidth: 180 }}>
               <span className="faint">
                 {slot.label}
-                {s.refinement[slot.id] > 0 && <span className="gold"> · Runes +{s.refinement[slot.id]}</span>}
+                {s.refinement[slot.id] > 0 && <span> · Runes +{s.refinement[slot.id]}</span>}
               </span>
               {id ? (
                 <>
@@ -280,8 +280,7 @@ export function BankPage() {
                   </strong>
                   {/* With the slot's runes counted in, so the numbers are what you actually get. */}
                   <ModifierList modifiers={gearModifiers(s, slot.id, id)} />
-                  <NatalControl itemId={id} />
-                  {ITEMS[id].equip?.attackSpeedSec && <span className="faint text-xs">Attack speed {ITEMS[id].equip!.attackSpeedSec}s</span>}
+                  {isNatal(s, id) && <span className="text-xs">Natal treasure</span>}
                   <button className="small" onClick={() => game.unequip(slot.id)}>
                     Unequip
                   </button>
@@ -289,12 +288,21 @@ export function BankPage() {
               ) : (
                 <span className="faint">Empty</span>
               )}
-              <RefineControl slot={slot.id} />
-              {slotGlyphs(s, slot.id).some(Boolean) && (
-                <span className="faint text-xs">
-                  Glyphs: {slotGlyphs(s, slot.id).filter(Boolean).map((id) => ITEMS[id!].name.replace('Glyph of ', '')).join(', ')}
-                </span>
-              )}
+              {/* Quieter panels (roadmap stage 34): what you wear leads each slot; its runes, the natal
+                  bond, its attack speed and glyphs, set now and then, are one click away. */}
+              <details className="slot-more">
+                <summary className="muted text-xs">Runes{id ? ', natal and more' : ''}</summary>
+                <div className="col mt-2" style={{ gap: 6 }}>
+                  {id && <NatalControl itemId={id} />}
+                  {id && ITEMS[id].equip?.attackSpeedSec && <span className="faint text-xs">Attack speed {ITEMS[id].equip!.attackSpeedSec}s</span>}
+                  <RefineControl slot={slot.id} />
+                  {slotGlyphs(s, slot.id).some(Boolean) && (
+                    <span className="faint text-xs">
+                      Glyphs: {slotGlyphs(s, slot.id).filter(Boolean).map((g) => ITEMS[g!].name.replace('Glyph of ', '')).join(', ')}
+                    </span>
+                  )}
+                </div>
+              </details>
             </div>
           );
         })}
@@ -407,12 +415,12 @@ export function BankPage() {
                   )}
                 </div>
               )}
-              {sel.tool && <div className="jade">+{sel.tool.quality} {sel.tool.kind === 'flame' ? 'Alchemy & Forging' : sel.tool.kind === 'furnace' ? 'Alchemy' : 'Forging'} quality, set it up on the skill page</div>}
+              {sel.tool && <div className="muted">+{sel.tool.quality} {sel.tool.kind === 'flame' ? 'Alchemy & Forging' : sel.tool.kind === 'furnace' ? 'Alchemy' : 'Forging'} quality, set it up on the skill page</div>}
               <div className="kv">
                 <span>Owned</span>
                 <span>{Math.floor(s.bank[sel.id]).toLocaleString()}</span>
                 <span>Sell price</span>
-                <span className="gold">💠 <Num n={sel.sellPrice} /></span>
+                <span>💠 <Num n={sel.sellPrice} /></span>
               </div>
               <div className="row wrap">
                 {sel.equip && (
@@ -461,7 +469,7 @@ export function BankPage() {
                     {s.junk.includes(sel.id) ? '🗑 Marked as junk' : 'Mark as junk'}
                   </button>
                 )}
-                <span className="muted text-sm">
+                <span className="faint text-xs">
                   Sell at a market, under The World.{isJunk(s, sel.id) ? ' A market sells all your junk with one button, and a pedlar takes it from here for half.' : ''}
                 </span>
               </div>
@@ -491,7 +499,7 @@ function JunkPedlar() {
     <section className="panel spread wrap mb-4">
       <span className="col" style={{ gap: 2 }}>
         <span>
-          🗑 Junk: {kinds}, worth <span className="gold">💠 {fmt(market)}</span> at a market
+          🗑 Junk: {kinds}, worth 💠 {fmt(market)} at a market
         </span>
         <span className="faint text-xs">A pedlar takes it from the ring anywhere, for half. A town&rsquo;s market pays in full.</span>
         {/* Said, not only on hover: a phone has no hover, and a grey button with no reason looks broken. */}
@@ -516,7 +524,7 @@ function SetCard({ set, worn }: { set: EquipSetDef; worn: number }) {
   return (
     <div className="col" style={{ gap: 2, borderTop: '1px solid var(--border)', paddingTop: 6 }}>
       <span className="text-sm">
-        <span className="gold">{set.name} set</span> <span className="faint">· {worn} of 3 worn</span>
+        <strong>{set.name} set</strong> <span className="faint">· {worn} of 3 worn</span>
       </span>
       <span className="faint text-xs detail-2">{set.theme} A weapon of any style, the robe and the charm of this tier; any grade counts.</span>
       <span className={worn >= 2 ? 'jade text-xs' : 'muted text-xs'}>Two pieces: {set.two.map((x) => describeModifier(x.key, x.value)).join(', ')}</span>
@@ -534,8 +542,8 @@ function WornSets() {
     <section className="panel col mb-4" style={{ gap: 4 }}>
       {counts.map(([set, n]) => (
         <span key={set.id} className="text-sm">
-          <span className="gold">{set.name} set</span> <span className="faint">({n} of 3)</span>:{' '}
-          <span className="jade">{setBonus(set, n).map((x) => describeModifier(x.key, x.value)).join(', ')}</span>
+          <strong>{set.name} set</strong> <span className="faint">({n} of 3)</span>:{' '}
+          <span>{setBonus(set, n).map((x) => describeModifier(x.key, x.value)).join(', ')}</span>
           {n < 3 && <span className="faint text-xs"> · the third piece adds {set.three.map((x) => describeModifier(x.key, x.value)).join(', ')}</span>}
         </span>
       ))}

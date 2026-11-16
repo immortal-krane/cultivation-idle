@@ -97,7 +97,7 @@ function FindMaster() {
             <span className="muted text-sm">{m.description}</span>
             <ModifierList modifiers={m.modifiers} />
             {m.gift && (
-              <span className="gold text-sm">
+              <span className="muted text-sm">
                 Gives you {ITEMS[m.gift]?.name ?? 'a scroll'} on the first day.
               </span>
             )}
@@ -209,7 +209,7 @@ function MasterBond({ onMessage }: { onMessage: (m: string) => void }) {
         <h3>Spar</h3>
         <span className="muted text-sm">Once a day. Lose, and they show you why: insight. Win, and they acknowledge you.</span>
         <DuelMatchup me={me} them={masterStats(m)} odds={masterOdds(game)} />
-        <button className="primary small" disabled={!!sparBlocked} title={sparBlocked ?? undefined} onClick={() => onMessage(game.sparWithMaster()?.text ?? '')}>
+        <button className={sparBlocked ? 'small' : 'primary small'} disabled={!!sparBlocked} title={sparBlocked ?? undefined} onClick={() => onMessage(game.sparWithMaster()?.text ?? '')}>
           Spar with {m.name}
         </button>
         {sparBlocked && <span className="faint text-xs">{sparBlocked}</span>}
@@ -342,7 +342,7 @@ function Disciples({ onMessage }: { onMessage: (m: string) => void }) {
               <span className="muted text-sm">{ROOT_GRADES[c.grade].name}</span>
             </div>
             <button
-              className="small primary"
+              className="small"
               disabled={s.lineage.disciples.length >= MAX_DISCIPLES}
               onClick={() => game.takeDisciple(c.uid)}
             >
@@ -398,7 +398,7 @@ function Gathering() {
           {results.map((r) => (
             <span key={r.uid} className="text-sm">
               {name(r.uid)}: {r.bouts.map((b) => `${b.won ? 'beat' : 'lost to'} a disciple of the ${b.sect}`).join(', then ')}.
-              {r.stones > 0 && <span className="gold"> {fmt(r.stones)} spirit stones in gifts.</span>}
+              {r.stones > 0 && <span> {fmt(r.stones)} spirit stones in gifts.</span>}
             </span>
           ))}
         </div>
@@ -451,7 +451,7 @@ function Closeness({ d, onMessage }: { d: PersonalDiscipleState; onMessage: (m: 
       {busy && <span className="faint text-xs">{busy}</span>}
       {sideBlocked && <span className="faint text-xs detail-2">{sideBlocked}</span>}
       {chapter !== null && (
-        <button className="small primary" onClick={() => setReading(true)}>
+        <button className="small" onClick={() => setReading(true)}>
           📜 {d.name} has something to tell you
         </button>
       )}
@@ -467,7 +467,7 @@ function Closeness({ d, onMessage }: { d: PersonalDiscipleState; onMessage: (m: 
               </p>
             ))}
             {d.choice && (
-              <p className="text-sm jade" style={{ margin: 0 }}>
+              <p className="text-sm muted" style={{ margin: 0 }}>
                 {fillDisciple(s, d, bg.choices.find((c) => c.id === d.choice)?.result ?? '')}
               </p>
             )}
@@ -499,7 +499,7 @@ function StoryChapter({ d, onClose }: { d: PersonalDiscipleState; onClose: () =>
         {last && !result ? (
           <div className="col" style={{ gap: 6 }}>
             {bg.choices.map((c) => (
-              <button key={c.id} className="primary" onClick={() => setResult(game.readDiscipleChapter(d.uid, c.id))}>
+              <button key={c.id} onClick={() => setResult(game.readDiscipleChapter(d.uid, c.id))}>
                 {fillDisciple(s, d, c.label)}
               </button>
             ))}

@@ -205,7 +205,7 @@ function OwnBodyPanel() {
     <section className="panel col own-body" aria-labelledby="own-body">
       <div className="spread wrap">
         <h3 id="own-body">Your Body</h3>
-        <span className="gold text-sm">
+        <span className="text-sm">
           Rank {body.rank} · {rank.name}{' '}
           <span className="han" aria-hidden="true">
             {rank.han}
@@ -250,7 +250,7 @@ function OwnBodyPanel() {
           </div>
           <div className="faint text-xs detail-2">{next.trait}</div>
           {catchingUp(s) && (
-            <div className="jade text-xs">
+            <div className="muted text-xs">
               Your realm is already past this rank, so your body only catches up: a quarter of the tempering, no materials, and a trial that cannot fail.
             </div>
           )}
@@ -264,7 +264,7 @@ function OwnBodyPanel() {
                     <strong>
                       {d.icon} {d.name}
                     </strong>
-                    {chosen && <span className="jade text-xs">Chosen</span>}
+                    {chosen && <span className="muted text-xs">Chosen</span>}
                   </div>
                   <div className="muted text-xs">{d.description}</div>
                   <ModifierList modifiers={d.modifiers} />
@@ -304,7 +304,7 @@ function OwnBodyPanel() {
                     <strong>
                       Trial into the {next.name} rank: the {target.name}
                     </strong>
-                    <span className="gold">{pct(preview.chance)}</span>
+                    <strong>{pct(preview.chance)}</strong>
                   </div>
                   {preview.cost.length > 0 && (
                     <div className="text-sm">
@@ -380,7 +380,7 @@ function BodiesPanel() {
           {used} of {slots} {slots === 1 ? 'slot' : 'slots'}
         </span>
       </div>
-      <div className="faint text-sm">
+      <div className="faint text-sm detail-2">
         A slot for every major realm, {BODY_SLOTS_MAX} at most. Temper one body at a time, your own among them; each keeps its own progress and its own trials.
       </div>
       <NextBodyChoice />
@@ -446,7 +446,7 @@ function BodyCard({ id }: { id: string }) {
             </span>
           )}
         </strong>
-        <span className="violet text-sm">{PHYSIQUE_STAGE_NAMES[b.stage]}</span>
+        <span className="muted text-sm">{PHYSIQUE_STAGE_NAMES[b.stage]}</span>
       </div>
       {aff < 1 && <div className="warning-text text-xs">{affinityNote(s, def)}</div>}
       <div className="phase-steps" aria-label={`${PHYSIQUE_STAGE_NAMES[b.stage]} of ${PHYSIQUE_STAGE_NAMES[PHYSIQUE_TOP]}`}>
@@ -479,7 +479,7 @@ function BodyCard({ id }: { id: string }) {
             +{progressPerSession(game).toFixed(2)} progress per session (realm and Body path level) · drains {TEMPER_HP_DRAIN_PCT}% vitality · rests below {TEMPER_MIN_HP_PCT}% and goes on
           </div>
           <div className="row wrap">
-            <button className={tempering ? 'danger' : 'primary'} disabled={!tempering && !check.ok} onClick={() => (tempering ? game.stopAction() : game.temper(id))}>
+            <button className={tempering ? 'danger' : b.progress >= target ? '' : 'primary'} disabled={!tempering && !check.ok} onClick={() => (tempering ? game.stopAction() : game.temper(id))}>
               {tempering ? 'Stop tempering' : 'Temper this body'}
             </button>
             {!check.ok && !tempering && <span className="warning-text text-sm">{check.reason}</span>}
@@ -489,7 +489,7 @@ function BodyCard({ id }: { id: string }) {
             <div className="card" style={{ background: 'var(--bg-2)' }}>
               <div className="spread">
                 <strong>Tempering Trial → {PHYSIQUE_STAGE_NAMES[b.stage + 1]}</strong>
-                <span className="gold">{pct(trial.chance)}</span>
+                <strong>{pct(trial.chance)}</strong>
               </div>
               {trial.cost.length > 0 && (
                 <div className="text-sm">
@@ -530,7 +530,7 @@ function MethodsPanel() {
       <div className="section-title" style={{ marginTop: 4 }}>
         Element bodies
       </div>
-      <div className="faint text-sm">
+      <div className="faint text-sm detail-2">
         Known to anyone whose spirit root holds the element. Thunder, Ice and Wind are also open through Metal, Water and Wood, at{' '}
         {Math.round(VARIANT_VIA_BASE * 100)}% of their strength. About half what the innate body of the same element gives.
       </div>
@@ -641,7 +641,7 @@ function FusedPanel() {
           {sorted.filter((f) => !fuseBlocker(s, f.id)).length} within reach
         </span>
       </summary>
-      <div className="faint text-sm">
+      <div className="faint text-sm detail-2">
         Two element bodies at {PHYSIQUE_STAGE_NAMES[FUSE_GRADE]} or above fuse into one rare body, one a life, as strong as the lesser of the two is graded. The two are gone, and the fused body takes one slot.
       </div>
       {sorted.map((f) => {

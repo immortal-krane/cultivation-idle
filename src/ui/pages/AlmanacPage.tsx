@@ -77,7 +77,7 @@ export function AlmanacPanel() {
                     {task.claimed ? (
                       <span className="jade">Claimed</span>
                     ) : (
-                      <button className="small primary" disabled={!prog.done} onClick={() => game.claimDaily(i)}>
+                      <button className={prog.done ? 'small primary' : 'small'} disabled={!prog.done} onClick={() => game.claimDaily(i)}>
                         Claim
                       </button>
                     )}

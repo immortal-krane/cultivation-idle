@@ -55,16 +55,18 @@ export function DaoPage() {
       <BeyondDaos />
 
       <section className="panel col mb-4">
+        {/* Quieter panels (roadmap stage 34): what the next realm asks of your Daos leads; the rate and
+            the settings follow, and how the levels work folds. */}
         <div className="spread wrap">
-          <span>
-            Contemplation: <span className="jade">{contemplationRate(game).toFixed(2)} insight/s</span>
-            <span className="faint"> (scales with realm and luck)</span>
-          </span>
           {next && (
             <span className={highest >= next.daoRequirement! ? 'jade' : 'warning-text'}>
               {realmTitle(next.index)} requires a Dao at level {next.daoRequirement} (highest: {highest})
             </span>
           )}
+          <span className="text-sm">
+            Contemplation: {contemplationRate(game).toFixed(2)} insight/s
+            <span className="faint detail-2"> (scales with realm and luck)</span>
+          </span>
         </div>
         {ownNeed > 0 && (
           <div className={ownDaoGateMet(s, ownNeed) ? 'jade text-sm' : 'warning-text text-sm'}>
@@ -117,14 +119,17 @@ export function DaoPage() {
               </option>
             ))}
           </select>
-          <span className="faint">
+          <span className="faint detail-2">
             Up to {DAO_LEVEL_NAMES[DAO_AUTO_MAX_LEVEL]}, with no catalyst. Dao Barriers and the later levels are always yours to break.
           </span>
         </label>
-        <div className="faint text-sm">
+        <details>
+          <summary className="muted text-sm">How Dao levels work</summary>
+        <div className="faint text-sm mt-2">
           When the insight bar fills, the Dao reaches a bottleneck: what it goes on learning is kept for the next level, up to a whole level, until you break through. Levels {DAO_BARRIER_LEVELS.join(', ')} are
           Dao Barriers that need a push: Dao Enlightenment Tea, Ancient Stele Rubbings, Dao Seeds, or Dao Fruit, which work on any Dao and come from secret realms, world bosses and the auction. An epiphany guarantees the next breakthrough.
         </div>
+        </details>
       </section>
 
       <DaoAbilitySlots />
@@ -177,13 +182,13 @@ function DaoCard({ id }: { id: DaoId }) {
         </span>
       </div>
       <div className="row wrap" style={{ gap: 6 }}>
-        <span className={`${d.level > 0 ? 'gold' : 'faint'} text-sm`}>{DAO_LEVEL_NAMES[d.level]}</span>
+        <span className={`${d.level > 0 ? '' : 'faint'} text-sm`}>{DAO_LEVEL_NAMES[d.level]}</span>
         {d.epiphany && <span className="tag gold">✨ Epiphany</span>}
         {bottleneck && <span className="tag violet"><Term k="bottleneck" /></span>}
         {realmBlock && <span className="tag warning-text">Realm-locked</span>}
         {d.confusionSec > 0 && <span className="tag danger-text">Confused, {duration(d.confusionSec)}</span>}
         {fed === id && (
-          <span className="tag jade" title="Every lap you meditate feeds the Dao of your manual's element">
+          <span className="tag" title="Every lap you meditate feeds the Dao of your manual's element">
             Fed as you meditate
           </span>
         )}
@@ -195,19 +200,19 @@ function DaoCard({ id }: { id: DaoId }) {
         label={maxed ? 'Complete' : `${d.percent.toFixed(1)}% comprehended`}
         ariaLabel={`${dao.name} comprehension`}
       />
-      {eta !== null && eta > 1 && <div className="jade text-sm">Bottleneck in about {duration(eta)}, contemplating.</div>}
+      {eta !== null && eta > 1 && <div className="muted text-sm">Bottleneck in about {duration(eta)}, contemplating.</div>}
       {bottleneck && (d.banked ?? 0) > 0 && (
-        <div className="jade text-sm">
+        <div className="muted text-sm">
           {d.banked >= 100 ? 'A whole level' : `${d.banked.toFixed(1)}%`} of the next level learned and waiting: it is paid in when you break through.
         </div>
       )}
-      <div className="muted text-sm">{dao.description}</div>
+      <div className="muted text-sm detail-2">{dao.description}</div>
       {realmBlock && <div className="warning-text text-sm">{realmBlock}</div>}
       <div className="text-sm detail-2">
         <span className="faint">Per level: </span>
         {dao.perLevel.map((m) => describeModifier(m.key, m.value)).join(', ')}
         {power > 0 && (
-          <span className="jade">
+          <span>
             {' '}
             (now {dao.perLevel.map((m) => describeModifier(m.key, Math.round(m.value * power * 100) / 100)).join(', ')})
           </span>
@@ -222,11 +227,11 @@ function DaoCard({ id }: { id: DaoId }) {
       {bottleneck && (
         <div className="col" style={{ gap: 6, borderTop: '1px solid var(--border)', paddingTop: 8 }}>
           <div className="spread">
-            <strong className="violet text-sm">
+            <strong className="text-sm">
               Break into level {preview.targetLevel}
               {preview.barrier && '. Dao Barrier'}
             </strong>
-            <span className="gold">{pct(preview.chance)}</span>
+            <strong>{pct(preview.chance)}</strong>
           </div>
           {!preview.guaranteed && (
             <div className="kv detail-3">
@@ -325,7 +330,7 @@ function MasteryPanel() {
     <section className="panel col" style={{ marginTop: 16 }}>
       <div className="spread wrap">
         <h3>Dao Mastery</h3>
-        <span className={n ? 'gold' : 'faint'}>
+        <span className={n ? '' : 'faint'}>
           {n} {n === 1 ? 'Dao' : 'Daos'} at Unity
         </span>
       </div>

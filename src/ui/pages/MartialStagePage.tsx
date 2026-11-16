@@ -199,7 +199,13 @@ function UpperSlab({ onDuel }: { onDuel: (d: DuelShow) => void }) {
           Any of the {UPPER_REACH} names just above yours can be challenged: win and their place is yours. They climb on their own as you do, and every{' '}
           {UPPER_DEFEND_DAYS} days the name below comes up the steps for yours.
         </span>
-        <DuelRules />
+        {/* Quieter panels (roadmap stage 34): the rules are one click away; the replay says them too. */}
+        <details>
+          <summary className="muted text-xs">How a duel works</summary>
+          <div className="mt-2">
+            <DuelRules />
+          </div>
+        </details>
         <div className="row wrap" style={{ gap: 10, alignItems: 'center' }}>
           <span className="muted text-sm">Duels play out</span>
           <DuelPlaybackChoice />
@@ -213,7 +219,7 @@ function UpperSlab({ onDuel }: { onDuel: (d: DuelShow) => void }) {
                 <strong>
                   {i + 1}. ◆ {s.player.name}
                 </strong>
-                <span className="jade text-sm">Your name, cut among the immortals.</span>
+                <span className="muted text-sm">Your name, cut among the immortals.</span>
               </section>
             );
           }
@@ -246,7 +252,7 @@ function UpperSlab({ onDuel }: { onDuel: (d: DuelShow) => void }) {
                 <span className="muted text-sm">{blocked}</span>
               ) : (
                 <ConfirmButton
-                  className="small"
+                  className="small primary"
                   question={`Challenge ${def.name} for place ${n}?`}
                   confirm="Step onto the field"
                   onConfirm={() => {
@@ -327,11 +333,17 @@ function SteleBoard({ onDuel }: { onDuel: (d: DuelShow) => void }) {
     <>
       <section className="panel col mb-4">
         <h3>What you are willing to stake</h3>
-        <span className="muted text-sm">
+        <span className="muted text-sm detail-2">
           Chosen before you challenge anyone. Demanding blood is remembered by the heavens as much as by the loser. Win and you take their
           place on the slab; lose to someone below you and they take yours. Each rival can be challenged once every {DUEL_COOLDOWN_DAYS} days.
         </span>
-        <DuelRules />
+        {/* Quieter panels (roadmap stage 34): the rules are one click away; the replay says them too. */}
+        <details>
+          <summary className="muted text-xs">How a duel works</summary>
+          <div className="mt-2">
+            <DuelRules />
+          </div>
+        </details>
         <div className="row wrap" style={{ gap: 10, alignItems: 'center' }}>
           <span className="muted text-sm">Duels play out</span>
           <DuelPlaybackChoice />
@@ -350,7 +362,7 @@ function SteleBoard({ onDuel }: { onDuel: (d: DuelShow) => void }) {
               </div>
               <span className="muted text-sm">{st.description}</span>
               {st.id === 'stones' && (
-                <span className="gold text-sm">The wager is the lower of your two realms', and no more than they carry: a beaten rival has less to lose next time.</span>
+                <span className="muted text-sm">The wager is the lower of your two realms', and no more than they carry: a beaten rival has less to lose next time.</span>
               )}
             </button>
           ))}
@@ -392,12 +404,12 @@ function SteleBoard({ onDuel }: { onDuel: (d: DuelShow) => void }) {
               )}
               {rival && theirs && <PowerCompare mine={duelSide(me)} theirs={duelSide(theirs)} name={rival.name} />}
               {entry.isPlayer ? (
-                <span className="jade text-sm">Your name, cut where everyone can read it.</span>
+                <span className="muted text-sm">Your name, cut where everyone can read it.</span>
               ) : blocked ? (
                 <span className="muted text-sm">{blocked}</span>
               ) : (
                 <ConfirmButton
-                  className="small"
+                  className="small primary"
                   question={`Challenge ${entry.name}? Stake: ${STAKES.find((x) => x.id === stake)!.name.toLowerCase()}.`}
                   confirm="Step onto the field"
                   onConfirm={() => {
@@ -438,7 +450,7 @@ function OpenTournament() {
     <>
       <section className="panel col mb-4">
         <h3>The Open Tournament</h3>
-        <span className="muted text-sm">
+        <span className="muted text-sm detail-2">
           Once a week, eight fight on the sand for anyone who cares to watch: you, and the seven rivals nearest your strength. Win three bouts and it is yours. No
           sect needed, and nothing staked but your name.
         </span>
@@ -446,14 +458,14 @@ function OpenTournament() {
           {['Out in the quarter-final', 'Out in the semi-final', 'Finalist', 'Champion'].map((label, i) => (
             <Fragment key={label}>
               <span>{label}</span>
-              <span className={i === 3 ? 'gold' : ''}>{fmt(openPrize(s, i))} stones</span>
+              <span>{fmt(openPrize(s, i))} stones</span>
             </Fragment>
           ))}
         </div>
         {blocked ? (
           <span className="muted text-sm">{blocked}</span>
         ) : (
-          <ConfirmButton className="small" question="Enter this week's Open Tournament? You fight until you lose or win it." confirm="Step onto the sand" onConfirm={() => setReport(game.enterOpenTournament())}>
+          <ConfirmButton className="primary" question="Enter this week's Open Tournament? You fight until you lose or win it." confirm="Step onto the sand" onConfirm={() => setReport(game.enterOpenTournament())}>
             Enter
           </ConfirmButton>
         )}
@@ -470,7 +482,7 @@ function OpenTournament() {
               <span className={r.won ? 'jade' : 'danger-text'}>{r.won ? 'Won' : 'Lost'}</span>
             </div>
           ))}
-          <span className="gold">{fmt(report.stones)} spirit stones</span>
+          <span>{fmt(report.stones)} spirit stones</span>
         </section>
       )}
 
@@ -516,13 +528,13 @@ function Wagers() {
         <h3>The next round</h3>
         <span className="muted text-sm">
           Every ten days the rivals fight their neighbours on the slab. These are the next round's bouts, {days > 0 ? `fought in ${days} ${days === 1 ? 'day' : 'days'}` : 'fought today'}.
-          Back one fighter of one bout: win, and the stele's keeper pays you at the odds, keeping a tenth of your winnings. A bout not fought gives your stake back.
+          <span className="detail-2"> Back one fighter of one bout: win, and the stele's keeper pays you at the odds, keeping a tenth of your winnings. A bout not fought gives your stake back.</span>
         </span>
         {bet ? (
           <div className="spread wrap">
             <span>
-              Your stake: <span className="gold">{fmt(bet.stones)}</span> stones on {name(bet.on)}, against {name(bet.on === bet.a ? bet.b : bet.a)}, at{' '}
-              {pct(bet.odds)}. Pays <span className="gold">{fmt(betReturn(bet.stones, bet.odds))}</span>.
+              Your stake: <strong>{fmt(bet.stones)}</strong> stones on {name(bet.on)}, against {name(bet.on === bet.a ? bet.b : bet.a)}, at{' '}
+              {pct(bet.odds)}. Pays <strong>{fmt(betReturn(bet.stones, bet.odds))}</strong>.
             </span>
             <button className="small" onClick={() => game.withdrawBet()}>
               Take it back
@@ -563,10 +575,10 @@ function Wagers() {
               return (
                 <div key={on} className="spread wrap">
                   <span>
-                    {name(on)} <span className="muted text-sm">· {standing(on)}</span> <span className={odds >= 0.5 ? 'jade' : 'warning-text'}>{pct(odds)} to win</span>
+                    {name(on)} <span className="muted text-sm">· {standing(on)}</span> <span className="muted">{pct(odds)} to win</span>
                   </span>
                   {mine ? (
-                    <span className="gold text-sm">Your stake</span>
+                    <strong className="text-sm">Your stake</strong>
                   ) : (
                     <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.betOnBout(a, b, on, stake)}>
                       Back them · pays {fmt(betReturn(stake, odds))}
@@ -617,12 +629,12 @@ function RivalRoster() {
                 </span>
               </div>
               <div className="spread wrap">
-                <span className="gold text-sm">{r.title}</span>
+                <span className="muted text-sm">{r.title}</span>
                 <PersonButton id={r.id} />
               </div>
               <div className="kv detail-2">
                 <span>Cultivation</span>
-                <span className={ahead ? 'danger-text' : 'jade'}>
+                <span className={ahead ? 'danger-text' : ''}>
                   {realmTitle(cult.realm)}, {REALMS[cult.realm].stageNames[cult.stage]}
                 </span>
                 <span>Sect</span>
@@ -662,7 +674,7 @@ function RivalRoster() {
           );
         })}
       </div>
-      <div className="faint text-xs mt-3">
+      <div className="faint text-xs mt-3 detail-2">
         To win a rival round: a friendly bout on the stele, won or lost, and a peace offering once a day each warm them a
         little. Taking their stones or their cultivation sours them. Rivals also appear in Opportunities: contested treasures and breakthroughs, ambushes
         from enemies, gifts from friends.
@@ -733,7 +745,7 @@ function SectBouts() {
     <div className="col stack-4">
       <section className="panel col">
         <h3>Tournaments</h3>
-        <div className="muted text-sm">
+        <div className="muted text-sm detail-2">
           Spar with the rivals closest to your cultivation. Every victory earns contribution and spirit stones, and winning every
           bout makes you champion. The Outer is held each day, the Inner each week, the Elder each month, and in the Elder one of
           the sect’s own elders comes down to test the finalists.
@@ -751,7 +763,7 @@ function SectBouts() {
               {blocked ? (
                 <span className="faint text-sm">{blocked}</span>
               ) : (
-                <button className="primary small" aria-label={`Enter the ${t.name}`} onClick={() => game.runTournament(t.id)}>
+                <button className="small" aria-label={`Enter the ${t.name}`} onClick={() => game.runTournament(t.id)}>
                   Enter
                 </button>
               )}
@@ -783,7 +795,7 @@ function SectWarPanel() {
           vs {enemy.icon} <span style={{ color: align.color }}>{enemy.name}</span>
         </span>
       </div>
-      <div className="muted text-sm">
+      <div className="muted text-sm detail-2">
         Five battles a day against the enemy sect, the fifth against their champion. They cultivate on their own, as rivals do, and a
         victory pays for the realm of whoever you beat.
       </div>
@@ -801,7 +813,7 @@ function SectWarPanel() {
         <span className="faint">Today’s battles are fought. The front resumes tomorrow.</span>
       )}
       {last && (
-        <div className={`${last.won ? 'jade' : 'warning-text'} text-sm`}>
+        <div className={`${last.won ? 'muted' : 'warning-text'} text-sm`}>
           {last.won ? 'Victory' : 'Defeat'} against the {last.opponent}: +{last.merit} merit{last.stones ? `, +${fmt(last.stones)} spirit stones` : ''}.
         </div>
       )}

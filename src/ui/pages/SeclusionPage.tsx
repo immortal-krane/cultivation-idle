@@ -98,7 +98,7 @@ function Choose() {
             ? ` A shadow of you can gather outside the door, at ${Math.round(SHADOW_SPEED * 100)}% of your pace, until it opens.`
             : ' Your avatar keeps working outside.'}
         </p>
-        <p className="muted text-sm">
+        <p className="muted text-sm detail-2">
           Serve the full term and a term sealed for insight pays it in full. Break the seal early and
           you keep {Math.round(EARLY_EXIT_KEEP * 100)}% of the insight you had earned, and lose {EARLY_EXIT_DAO_HEART} Dao
           Heart for having promised yourself something you did not do.
@@ -141,15 +141,15 @@ function Choose() {
               <span className="muted text-sm">{term.description}</span>
               <div className="kv detail-2">
                 <span>Cultivation</span>
-                <span className="jade">×{termMultiplier(term, focus)}</span>
+                <span>×{termMultiplier(term, focus)}</span>
                 <span>Qi, at your rate now</span>
-                <span className="jade">about {fmt(outlook.qi)}</span>
+                <span>about {fmt(outlook.qi)}</span>
                 <span>Qi settles</span>
                 <span>{term.calmPerDay} turbulence a day</span>
                 {focus === 'heart' ? (
                   <>
                     <span><Term k="daoHeart" /></span>
-                    <span className="gold">
+                    <span>
                       {Math.round(s.player.daoHeart)} to {Math.round(outlook.heart)}
                     </span>
                   </>
@@ -157,11 +157,11 @@ function Choose() {
                   <>
                     <span>{focus === 'soul' ? 'Soul force' : 'Insight on completion'}</span>
                     {focus === 'soul' ? (
-                      <span className="gold">about {fmt(soulRate(s) * term.cultivationMult * DAY_REAL_SEC * term.days)}</span>
+                      <span>about {fmt(soulRate(s) * term.cultivationMult * DAY_REAL_SEC * term.days)}</span>
                     ) : focus === 'qi' ? (
                       <span>None</span>
                     ) : (
-                      <span className="gold">{fmt(outlook.insight)}</span>
+                      <span>{fmt(outlook.insight)}</span>
                     )}
                   </>
                 )}
@@ -227,7 +227,7 @@ function Sealed() {
             </>
           )}
           <span>Cultivation</span>
-          <span className="jade">×{termMultiplier(term, s.seclusion.focus)}</span>
+          <span>×{termMultiplier(term, s.seclusion.focus)}</span>
           <span><Term k="turbulence" /></span>
           <span>{Math.round(s.circulation.turbulence)}</span>
           {!wall && s.seclusion.focus === 'insight' && (
@@ -237,7 +237,7 @@ function Sealed() {
               {/* Paid when the door opens, not day by day, so a Dao that does not move in the
                   meantime is not a Dao that is being cheated (Haru, Dao of Crystal). */}
               <span>Insight when the door opens</span>
-              <span className="gold">{fmt(termInsight(term, 'insight', s.player.realm))}</span>
+              <span>{fmt(termInsight(term, 'insight', s.player.realm))}</span>
             </>
           )}
           <span>The door opens in</span>
@@ -304,7 +304,7 @@ function Moment() {
       <span className="muted">{def.text}</span>
       <div className="row wrap">
         {def.choices.map((c) => (
-          <button key={c.id} className={c.id === def.fallback ? '' : 'primary'} onClick={() => game.answerMoment(c.id)} title={c.hint}>
+          <button key={c.id} onClick={() => game.answerMoment(c.id)} title={c.hint}>
             {c.label}
           </button>
         ))}

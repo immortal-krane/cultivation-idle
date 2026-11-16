@@ -24,7 +24,7 @@ export function OpportunitiesPage() {
 
       <section className="panel spread wrap mb-4">
         <span>
-          Chance while active: <span className="jade">{pct(opportunityChancePerMin(game), 1)} per minute</span>
+          Chance while active: <span>{pct(opportunityChancePerMin(game), 1)} per minute</span>
           <span className="faint"> (luck raises it)</span>
         </span>
         <span className="muted">
@@ -127,7 +127,7 @@ function ChoiceCard({ inst, choice }: { inst: OpportunityInstance; choice: Choic
 
   return (
     <div className="card">
-      <button className="primary" disabled={!afford.ok} onClick={() => game.resolveOpportunity(inst.uid, choice.id)} style={{ textAlign: 'left' }}>
+      <button className={afford.ok ? 'primary' : ''} disabled={!afford.ok} onClick={() => game.resolveOpportunity(inst.uid, choice.id)} style={{ textAlign: 'left' }}>
         {fillText(inst, choice.label)}
       </button>
       {costParts.length > 0 && <div className="faint text-xs">Cost: {costParts.join(' · ')}</div>}

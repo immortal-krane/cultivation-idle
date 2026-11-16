@@ -47,7 +47,7 @@ export function ToolRow({ kind, label = TOOL_LABELS[kind] }: { kind: ToolKind; l
       <span style={{ flex: 1 }}>
         {current ? (
           <>
-            {ITEMS[current].icon} {ITEMS[current].name} <span className="jade">({toolWorth(current)})</span>
+            {ITEMS[current].icon} {ITEMS[current].name} <span className="muted">({toolWorth(current)})</span>
           </>
         ) : (
           <span className="faint">{kind === 'flame' ? 'Mundane fire (+0)' : 'None (+0)'}</span>
@@ -92,7 +92,7 @@ export function CraftingSetup({ skill }: { skill: SkillId }) {
         ))}
       </div>
       <div className="faint text-sm">{named(s.crafting.fireMode).description}</div>
-      <div className="faint text-xs">
+      <div className="faint text-xs detail-2">
         Quality score thresholds: {QUALITY_THRESHOLDS.join(' / ')}. {TOOL_NOTES[skill]}
       </div>
       <label className="row wrap">
@@ -190,7 +190,7 @@ export function PlotCard({ index }: { index: number }) {
         <strong>
           {crop.icon} {crop.name}
         </strong>
-        {plot.fertilized && <span className="tag jade">Fertilized</span>}
+        {plot.fertilized && <span className="tag">Fertilized</span>}
       </div>
       <Bar kind="gold" value={plot.growthSec} max={target} label={ready ? 'Ready' : duration(remaining)} />
       <div className="row wrap">
@@ -247,7 +247,7 @@ export function FarmPanel() {
             <PlotCard key={i} index={i} />
           ))}
         </div>
-        {game.mods().farmingSpeedPct > 0 && <div className="jade text-sm">Growth speed +{game.mods().farmingSpeedPct}%</div>}
+        {game.mods().farmingSpeedPct > 0 && <div className="muted text-sm">Growth speed +{game.mods().farmingSpeedPct}%</div>}
       </section>
 
       <section className="panel col">
@@ -282,7 +282,7 @@ export function FarmPanel() {
                       <span className="faint text-xs">
                         Seeds: {s.bank[c.seed] ?? 0} {ITEMS[c.seed].name}
                       </span>
-                      {c.bonus && <span className="gold text-xs">{pct(c.bonus.chance)} chance of {ITEMS[c.bonus.itemId].name}</span>}
+                      {c.bonus && <span className="muted text-xs">{pct(c.bonus.chance)} chance of {ITEMS[c.bonus.itemId].name}</span>}
                       {!check.ok && <span className="danger-text text-xs">{check.reason}</span>}
                     </div>
                   );
@@ -379,7 +379,7 @@ function FormationPresets() {
               {missing.length > 0 && <span className="warning-text text-xs"> · short of {missing.length}</span>}
             </span>
             <span className="row" style={{ gap: 6 }}>
-              <button className="small primary" onClick={() => game.applyFormationPreset(i)}>
+              <button className="small" onClick={() => game.applyFormationPreset(i)}>
                 Lay out
               </button>
               <button className="small" onClick={() => game.saveFormationPreset(i, p.name)}>

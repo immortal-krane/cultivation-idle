@@ -74,7 +74,7 @@ export function WorldGrowthPanel({ world }: { world: WorldEntry }) {
                 Offering: {fmtInt(offering.qty)} {ITEMS[offering.itemId]?.name ?? offering.itemId} (you have {fmtInt(haveGoods)}) and {fmtInt(offering.stones)} spirit stones.
               </span>
               <div className="row wrap" style={{ gap: 6 }}>
-                <button type="button" className="small primary" disabled={!canPay} onClick={() => game.offerToWorld(key, region)}>
+                <button type="button" className={canPay ? 'small primary' : 'small'} disabled={!canPay} onClick={() => game.offerToWorld(key, region)}>
                   Make the offering
                 </button>
               </div>
@@ -301,7 +301,7 @@ function RulePanel({ worldKey: key, region, tending, now }: { worldKey: string; 
                 : 'Bolts come down only while the world is tended.'}
           </span>
           <div className="row wrap" style={{ gap: 6 }}>
-            <button type="button" className="small primary" disabled={!tending || (dev?.boltOpen ?? 0) <= 0} onClick={() => game.worldRuleAct({ kind: 'catchBolt' }, key, region)}>
+            <button type="button" className={(!tending || (dev?.boltOpen ?? 0) <= 0) ? 'small' : 'small primary'} disabled={!tending || (dev?.boltOpen ?? 0) <= 0} onClick={() => game.worldRuleAct({ kind: 'catchBolt' }, key, region)}>
               Catch the bolt
             </button>
           </div>
@@ -359,7 +359,7 @@ function RulePanel({ worldKey: key, region, tending, now }: { worldKey: string; 
             {(dev?.extraGoods ?? 0) > 0 ? ` Wandering stars will bring ${dev!.extraGoods} goods when the world grows.` : ''}
           </span>
           <div className="row wrap" style={{ gap: 6 }}>
-            <button type="button" className="small primary" disabled={!dev?.omen} onClick={() => game.worldRuleAct({ kind: 'readOmen' }, key, region)}>
+            <button type="button" className={dev?.omen ? 'small primary' : 'small'} disabled={!dev?.omen} onClick={() => game.worldRuleAct({ kind: 'readOmen' }, key, region)}>
               Read the omen
             </button>
           </div>
@@ -370,7 +370,7 @@ function RulePanel({ worldKey: key, region, tending, now }: { worldKey: string; 
         <div className="col" style={{ gap: 4 }}>
           <Bar kind="violet" value={dev?.dreams ?? 0} max={DREAM_MAX_SEC} label={`Dreamed: ${duration(dev?.dreams ?? 0)} of tending`} ariaLabel="What the world has dreamed" />
           <div className="row wrap" style={{ gap: 6 }}>
-            <button type="button" className="small primary" disabled={!dev?.paid || (dev?.dreams ?? 0) < 1} onClick={() => game.worldRuleAct({ kind: 'wakeDream' }, key, region)}>
+            <button type="button" className={(!dev?.paid || (dev?.dreams ?? 0) < 1) ? 'small' : 'small primary'} disabled={!dev?.paid || (dev?.dreams ?? 0) < 1} onClick={() => game.worldRuleAct({ kind: 'wakeDream' }, key, region)}>
               Wake the world
             </button>
             {!dev?.paid && <span className="text-sm muted">It dreams once this step&apos;s offering is made.</span>}
@@ -403,7 +403,7 @@ function RulePanel({ worldKey: key, region, tending, now }: { worldKey: string; 
                 <div style={{ flex: 1 }}>
                   <Bar kind="violet" value={Math.min(each, dev?.lands?.[i] ?? 0)} max={each} label={`${name} · current ×${paces[i].toFixed(1)}`} ariaLabel={`The land of ${name}`} />
                 </div>
-                <button type="button" className={`small ${here ? 'primary' : ''}`} aria-label={`Tend the land of ${name}`} aria-pressed={here} onClick={() => game.worldRuleAct({ kind: 'land', land: i }, key, region)}>
+                <button type="button" className={`small ${here ? 'active' : ''}`} aria-label={`Tend the land of ${name}`} aria-pressed={here} onClick={() => game.worldRuleAct({ kind: 'land', land: i }, key, region)}>
                   {here ? 'Tending' : 'Tend'}
                 </button>
               </div>

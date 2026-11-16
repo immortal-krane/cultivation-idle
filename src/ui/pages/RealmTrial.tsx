@@ -35,7 +35,7 @@ export function RealmTrialPanel() {
         +{TRIAL_CULTIVATION_PCT}% cultivation for this life and {TRIAL_IMPRINTS} more Dao Imprints when it ends
         {TRIAL_BOND_REALMS.includes(def.realm) ? ', and room for another natal treasure' : ''}.
       </span>
-      <button className="primary" disabled={!ready} onClick={() => game.claimTrial(def.realm)}>
+      <button className={ready ? 'primary' : ''} disabled={!ready} onClick={() => game.claimTrial(def.realm)}>
         {ready ? 'Complete the trial' : 'Finish all three tasks first'}
       </button>
     </section>

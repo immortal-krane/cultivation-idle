@@ -47,12 +47,12 @@ export function CodexPage() {
         <span className="gold">{pct(completion.overall, 1)} complete</span>
       </PageHeader>
 
-      <div className="row wrap mb-4">
+      <div className="tabs mb-4">
         {TABS.map((t) => {
           // The story is read, not collected, so it has no count toward completion.
           const part = t.id === 'story' ? null : completion[t.id];
           return (
-            <button key={t.id} className={tab === t.id ? 'primary' : ''} onClick={() => setTab(t.id)}>
+            <button key={t.id} className={tab === t.id ? 'active' : ''} aria-pressed={tab === t.id} onClick={() => setTab(t.id)}>
               {t.icon} {t.label}
               {part && ` (${part.found}/${part.total})`}
             </button>

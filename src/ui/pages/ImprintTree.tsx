@@ -410,7 +410,7 @@ function NodeDetail({ perk, planned, onPlan, onEngrave }: { perk: string; planne
           {node.needs === 'all' && node.from.length > 1 ? ', both' : ''}.
         </span>
       )}
-      <button className="primary" disabled={!check.ok} onClick={onEngrave}>
+      <button className={check.ok ? 'primary' : ''} disabled={!check.ok} onClick={onEngrave}>
         {maxed ? 'Mastered' : `Engrave for ${fmt(perkCost(def, rank))} imprints`}
       </button>
       {!maxed && check.ok && <span className="faint text-xs">Leaves you {fmt(s.legacy.imprints - perkCost(def, rank))} of your {fmt(s.legacy.imprints)} imprints.</span>}

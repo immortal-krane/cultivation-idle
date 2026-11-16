@@ -95,7 +95,7 @@ function Family() {
               couple of years apart. A year of the world is a day of yours; a child cultivates from {CULTIVATE_AGE} and is grown at {GROWN_AGE}.
             </span>
             <div>
-              <button className="primary" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.decideOnChild()}>
+              <button className={blocked ? '' : 'primary'} disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.decideOnChild()}>
                 Raise a child together
               </button>
             </div>
@@ -244,7 +244,7 @@ function Clan() {
           </label>
           <TownSelect label="Seat" value={town} onChange={setTown} />
           <div>
-            <button className="primary" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.foundClan(town, name)}>
+            <button className={blocked ? '' : 'primary'} disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.foundClan(town, name)}>
               Found the clan ({foundCost(s).toLocaleString()} spirit stones)
             </button>
           </div>
@@ -263,7 +263,7 @@ function Clan() {
           <span>
             Seated in <strong>{townOf(s.clan.seat!).name}</strong>
           </span>
-          <span className="gold">
+          <span>
             {tier.name} · prestige {clanPrestige(s)}
           </span>
         </div>
@@ -274,7 +274,7 @@ function Clan() {
         </span>
         {/* What it is made of, and that caravans stop counting at their cap: a player at 85 saw it stop
             and could not tell why (Haru). */}
-        <span className="faint text-xs">
+        <span className="faint text-xs detail-2">
           Children’s realms {s.clan.children.reduce((n, c) => n + c.realm, 0) * PRESTIGE_PER_CHILD_REALM} · towns held{' '}
           {s.clan.towns.length * PRESTIGE_PER_TOWN} · caravans {Math.min(CARAVAN_PRESTIGE_CAP, s.clan.caravansHome * PRESTIGE_PER_CARAVAN)} of{' '}
           {CARAVAN_PRESTIGE_CAP}
@@ -282,7 +282,7 @@ function Clan() {
         </span>
         {clanLineModifiers(s).length > 0 && (
           <div className="col stack-1">
-            <span className="jade text-sm">
+            <span className="muted text-sm">
               You were born into the {s.clan.name}, which a past life of yours raised to {CLAN_TIERS[s.legacy.clanLine!.tier].name.toLowerCase()}. Its blood
               runs in you:
             </span>
@@ -404,7 +404,7 @@ function TradingHouse() {
           Away {duration(terms.days * DAY_REAL_SEC)}, a profit of {pct(terms.profit)}, a {pct(terms.bandits)} chance of bandits.
         </span>
         <div>
-          <button className="primary" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.sendCaravan(to, size, rider)}>
+          <button className={blocked ? '' : 'primary'} disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.sendCaravan(to, size, rider)}>
             Send the caravan
           </button>
         </div>
@@ -459,7 +459,7 @@ function Towns() {
                 <DuelMatchup me={familyDuelStats(game)} them={g[2].stats} />
                 <div>
                   <button
-                    className="primary"
+                    className={blocked ? '' : 'primary'}
                     disabled={!!blocked}
                     title={blocked ?? undefined}
                     onClick={() => {

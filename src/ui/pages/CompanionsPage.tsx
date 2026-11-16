@@ -161,7 +161,7 @@ function AskPanel() {
       <span className="text-sm">{ask.text}</span>
       {blocked && <span className="muted text-sm">{blocked}</span>}
       <div className="row wrap">
-        <button className="primary small" disabled={!!blocked} onClick={() => setSaid(game.answerCompanionAsk())}>
+        <button className={blocked ? 'small' : 'primary small'} disabled={!!blocked} onClick={() => setSaid(game.answerCompanionAsk())}>
           {ask.kind === 'gift' ? 'Give it' : ask.kind === 'foe' ? 'Tell them it is done' : 'Meet them'}
         </button>
         <button className="small" onClick={() => game.declineCompanionAsk()}>
@@ -295,7 +295,7 @@ function PartnerPanel({ partner }: { partner: CompanionDef }) {
           </label>
           <div className="kv text-sm">
             <span>While meditating</span>
-            <span className="jade">
+            <span>
               +{10 + 2 * level + harmony}% cultivation, +{5 + level}% stability
             </span>
             <span>Elemental harmony</span>
@@ -362,7 +362,7 @@ export function CandidateCard({ def, courtable = true }: { def: CompanionDef; co
           </span>
         </div>
       </div>
-      <div className="gold text-sm">
+      <div className="muted text-sm">
         {def.title} · {def.kind === 'rival' ? 'Rival' : 'Wanderer'}
       </div>
       <div className="kv text-sm detail-2">
@@ -407,7 +407,7 @@ export function CandidateCard({ def, courtable = true }: { def: CompanionDef; co
             </Fragment>
           ))}
           <ConfirmButton
-            className="primary"
+            className={canVow ? 'primary' : ''}
             disabled={!canVow}
             question={`Swear the Dao vow with ${def.name} for ${vowCost(s).toLocaleString()} spirit stones? You may have only one Dao companion.`}
             confirm="Swear the vow"
@@ -513,7 +513,7 @@ function GiftAndTime({ def }: { def: CompanionDef }) {
           style={{ width: 72 }}
         />
         <button
-          className="small primary"
+          className={gift.ok && itemId ? 'small primary' : 'small'}
           disabled={!gift.ok || !itemId}
           title={gift.reason}
           onClick={() => {

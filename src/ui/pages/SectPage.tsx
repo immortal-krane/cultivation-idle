@@ -68,7 +68,7 @@ function JoinView() {
       {s.player.realm >= UPPER_OPENS && (
         <>
           <div className="section-title">The sects of the Upper Lands</div>
-          <div className="muted text-sm mb-3">
+          <div className="muted text-sm mb-3 detail-2">
             Above the long stair stand sects stronger in their specialty than the old six, their shelves stocked for the immortal realms. They take in
             a cultivator who has come up as {SECT_RANKS[UPPER_ENTRANCE_RANK].name} at least.
           </div>
@@ -121,7 +121,7 @@ function SectCards({ sects }: { sects: SectDef[] }) {
                 ))}
               </ul>
               <ConfirmButton
-                className="primary"
+                className={ok ? 'primary' : ''}
                 disabled={!ok}
                 question={`Join the ${sect.name}? Leaving later is a betrayal they never forgive.`}
                 confirm="Take the exam"
@@ -281,7 +281,7 @@ function MemberView({ sect }: { sect: SectDef }) {
                       ) : (
                         <>
                           {!prog.done && <MissionGoThere m={m} />}
-                          <button className="small primary" disabled={!prog.done} onClick={() => game.claimMission(m.uid)}>
+                          <button className={prog.done ? 'small primary' : 'small'} disabled={!prog.done} onClick={() => game.claimMission(m.uid)}>
                             Claim
                           </button>
                         </>
@@ -314,7 +314,7 @@ function MemberView({ sect }: { sect: SectDef }) {
                 {MISSION_SLOTS - s.sect.missions.length === 1 ? 'A new mission is' : 'New missions are'} posted in {duration((s.sect.nextPostAt - s.lastUpdate) / 1000)}, or now with a new board.
               </div>
             )}
-            <div className="faint text-xs">
+            <div className="faint text-xs detail-2">
               Missions never expire, except a perilous one, which has {PERIL_HOURS} hours from when you accept it. Progress counts from when a mission was posted, or a
               perilous one accepted, including time away.
             </div>
@@ -344,7 +344,7 @@ function MemberView({ sect }: { sect: SectDef }) {
             <SectElders sectId={sect.id} />
             <div className="kv detail-2">
               <span>Monthly stipend</span>
-              <span className="gold">💠 {fmt(stipendAmount(s))}</span>
+              <span>💠 {fmt(stipendAmount(s))}</span>
               <span>Next stipend</span>
               <span>{duration(nextStipend)}</span>
             </div>
@@ -358,7 +358,7 @@ function MemberView({ sect }: { sect: SectDef }) {
                     </li>
                   ))}
                 </ul>
-                <button className="primary" disabled={!promo.every((r) => r.met)} onClick={() => game.promoteInSect()}>
+                <button className={promo.every((r) => r.met) ? 'primary' : ''} disabled={!promo.every((r) => r.met)} onClick={() => game.promoteInSect()}>
                   Request promotion
                 </button>
                 <RankTrial />
@@ -386,7 +386,7 @@ function MemberView({ sect }: { sect: SectDef }) {
                 ))}
                 {/* The sect's own gear (data/sectGear.ts), a fold per band, closed: sold here and nowhere else. */}
                 <div className="faint text-xs pavilion-label">The sect&rsquo;s own gear</div>
-                <span className="faint text-xs">Made for its elders and sold nowhere else. The robe and charm make a pair on any path; the weapon completes the set.</span>
+                <span className="faint text-xs detail-2">Made for its elders and sold nowhere else. The robe and charm make a pair on any path; the weapon completes the set.</span>
                 {SECT_GEAR_BANDS.map((band) => {
                   const pieces = entries.filter((e) => SECT_GEAR_IDS.has(e.itemId) && e.rank === band.rank);
                   if (!pieces.length) return null;
@@ -468,7 +468,7 @@ function PavilionPanel({ entries }: { entries: ShopEntry[] }) {
         </div>
         {!top && (
           <span className="row">
-            <span className={rankShort ? 'faint text-xs' : 'gold'}>
+            <span className={rankShort ? 'faint text-xs' : ''}>
               {rankShort ? `${SECT_RANKS[rankNeeded].name} to unseal` : `🎖️ ${fmt(cost)}`}
             </span>
             <button
@@ -495,7 +495,7 @@ function PavilionPanel({ entries }: { entries: ShopEntry[] }) {
                   {(s.bank[e.itemId] ?? 0) > 0 && <span className="faint"> (own {s.bank[e.itemId]})</span>}
                 </span>
                 <span className="row">
-                  {locked ? <span className="faint text-xs">{SECT_RANKS[e.rank].name}</span> : <span className="gold">🎖️ {fmt(e.cost)}</span>}
+                  {locked ? <span className="faint text-xs">{SECT_RANKS[e.rank].name}</span> : <span>🎖️ {fmt(e.cost)}</span>}
                   <ExchangeButtons shop="library" itemId={e.itemId} cost={e.cost} locked={locked} />
                 </span>
               </div>
@@ -526,10 +526,10 @@ function PavilionPanel({ entries }: { entries: ShopEntry[] }) {
                   </span>
                   <span className="row">
                     {known ? (
-                      <span className="jade text-xs">Studied</span>
+                      <span className="muted text-xs">Studied</span>
                     ) : (
                       <>
-                        <span className="gold">🎖️ {fmt(e.cost)}</span>
+                        <span>🎖️ {fmt(e.cost)}</span>
                         <button className="small" disabled={s.sect.contribution < e.cost} onClick={() => game.studyScripture(e.key)}>
                           Study
                         </button>
@@ -557,7 +557,7 @@ function FounderPanel({ sectId }: { sectId: string }) {
   return (
     <section className="panel col">
       <h3>The founder&rsquo;s inheritance</h3>
-      <span className="muted text-sm">
+      <span className="muted text-sm detail-2">
         The founder left an art and a treasure to whoever rises high enough in the sect to be tried for them: a guardian, a question, and a price in
         stones, cores and contribution.
       </span>
@@ -588,7 +588,7 @@ function ShelfRow({ entry: e, shop }: { entry: ShopEntry; shop: 'treasury' | 'li
         ))}
       </span>
       <span className="row">
-        {locked ? <span className="faint text-xs">{SECT_RANKS[e.rank].name}</span> : <span className="gold">🎖️ {fmt(e.cost)}</span>}
+        {locked ? <span className="faint text-xs">{SECT_RANKS[e.rank].name}</span> : <span>🎖️ {fmt(e.cost)}</span>}
         <ExchangeButtons shop={shop} itemId={e.itemId} cost={e.cost} locked={locked} />
       </span>
     </div>

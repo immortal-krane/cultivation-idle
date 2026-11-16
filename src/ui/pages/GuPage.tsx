@@ -94,7 +94,7 @@ function Aperture() {
           ariaLabel="Aperture capacity"
           tall
         />
-        <span className="muted text-sm">
+        <span className="muted text-sm detail-2">
           Rank is weight: a rank 5 Gu takes five times the room a rank 1 does, so holding everything
           is never on the table. The aperture widens with your realm and with tempered spiritual sense.
         </span>
@@ -220,7 +220,7 @@ function Refinery() {
               </span>
             </div>
             <span className="muted text-sm">{def.description}</span>
-            <span className="jade text-sm">{def.ability}</span>
+            <span className="muted text-sm">{def.ability}</span>
             <ModifierList modifiers={def.modifiers} />
             <div className="kv detail-2">
               <span>Eats daily</span>
@@ -236,7 +236,7 @@ function Refinery() {
                 </>
               )}
               <span>Spirit stones</span>
-              <span className="gold">{def.refineCost.toLocaleString()}</span>
+              <span>{def.refineCost.toLocaleString()}</span>
             </div>
             <div className="row wrap">
               {def.refineInputs.map((i) => (
@@ -317,7 +317,7 @@ function KillerMoves() {
     <section className="panel col mb-4">
       <div className="spread wrap">
         <h3>Killer moves</h3>
-        <span className="gold text-sm">{active.size} active</span>
+        <span className="text-sm">{active.size} active</span>
       </div>
       <span className="faint text-xs">Certain Gu held together, all awake, make a killer move on top of their own abilities. A killer move’s growth multiplies your other bonuses rather than adding to them.</span>
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(240px, 100%), 1fr))' }}>

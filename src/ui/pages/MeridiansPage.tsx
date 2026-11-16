@@ -228,7 +228,7 @@ function GateCard({ gateId }: { gateId: string }) {
           })}
           <div className="row wrap">
             <button
-              className="primary"
+              className={(assault.pressure < cost) ? '' : 'primary'}
               disabled={assault.pressure < cost}
               onClick={() => {
                 game.attemptBreach(chosen);

@@ -67,7 +67,7 @@ export function AuctionHall() {
           )}
           <div className="kv detail-2">
             <span>Spirit stones</span>
-            <span className="gold">{purseText(s.spiritStones)}</span>
+            <span>{purseText(s.spiritStones)}</span>
             <span>Auctions held</span>
             <span>{s.auction.number}</span>
             <span>Lots won</span>
@@ -79,7 +79,7 @@ export function AuctionHall() {
 
         <section className="panel col">
           <h3>Renown</h3>
-          <span className="muted text-sm">
+          <span className="muted text-sm detail-2">
             Every lot you win in front of a full room is remembered. A name worth robbing is a name worth
             following home.
           </span>
@@ -161,7 +161,7 @@ function Lot({ lot, onMessage }: { lot: AuctionLotState; onMessage: (m: string) 
 
       <div className="kv">
         <span>Standing bid</span>
-        <span className="gold">{lot.bid.toLocaleString()}</span>
+        <span>{lot.bid.toLocaleString()}</span>
         <span>Held by</span>
         <span className={leading ? 'jade' : ''}>{lot.leader ? bidderName(lot.leader) : 'Nobody yet'}</span>
         <span>Still bidding</span>
@@ -181,7 +181,7 @@ function Lot({ lot, onMessage }: { lot: AuctionLotState; onMessage: (m: string) 
 
       <div className="row wrap">
         <button
-          className="primary"
+          className={(bid < floor || bid > s.spiritStones) ? '' : 'primary'}
           disabled={bid < floor || bid > s.spiritStones}
           onClick={() => {
             const r = game.bidOnLot(lot.uid, bid);
@@ -235,7 +235,7 @@ function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
     <div className="two-col">
       <section className="panel col">
         <h3>Hand something to the house</h3>
-        <p className="muted text-sm">
+        <p className="muted text-sm detail-2">
           The auctioneer sells it at the next auction and keeps {CONSIGNMENT_FEE_PCT}%. Even after the
           cut it beats a shop, but you wait for your stones.
         </p>
@@ -261,7 +261,7 @@ function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
               <span>
                 {ITEMS[id].icon} {ITEMS[id].name} <span className="faint text-xs">· you hold {fmt(s.bank[id] ?? 0)}</span>
               </span>
-              <span className="gold text-xs">💠 {fmt(ITEMS[id].sellPrice)} each</span>
+              <span className="text-xs">💠 {fmt(ITEMS[id].sellPrice)} each</span>
             </button>
           ))}
         </div>
@@ -275,7 +275,7 @@ function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
         {itemId && (
           <div className="kv">
             <span>You receive</span>
-            <span className="gold">💠 {fmt(consignmentValue(ITEMS[itemId].sellPrice, qty))}</span>
+            <span>💠 {fmt(consignmentValue(ITEMS[itemId].sellPrice, qty))}</span>
             <span>A shop would pay</span>
             <span className="muted">💠 {fmt(ITEMS[itemId].sellPrice * qty)}</span>
           </div>
@@ -308,7 +308,7 @@ function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
               <span>
                 {ITEMS[c.itemId]?.icon} {c.qty}× {ITEMS[c.itemId]?.name ?? c.itemId}
               </span>
-              <span className="gold">{c.payout.toLocaleString()}</span>
+              <span>{c.payout.toLocaleString()}</span>
             </div>
           ))
         ) : (

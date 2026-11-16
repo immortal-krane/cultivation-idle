@@ -57,7 +57,7 @@ export function AbodePage() {
             {loc.icon} {loc.name}
           </h3>
           {/* The density cultivation really uses, cave heaven and all (review F20). */}
-          <span className="jade" title={heaven > 1 ? `×${loc.qiDensity} here, ×${fmtMult(heaven)} from your cave heaven` : undefined}>
+          <span title={heaven > 1 ? `×${loc.qiDensity} here, ×${fmtMult(heaven)} from your cave heaven` : undefined}>
             Qi density ×{fmtMult(qiDensity(s))}
           </span>
         </div>
@@ -86,7 +86,7 @@ export function AbodePage() {
                   <span className="nowrap">Rooms Lv {roomCapAt(l, ROOMS.find((r) => r.id !== 'spiritVein')!, s.abode.expansions ?? 0)}</span>
                   <span className="nowrap">{realmTitle(l.realmReq)}</span>
                 </div>
-                <ConfirmButton className="small primary" disabled={!check.ok} title={check.reason} question={`Move your cave abode to ${l.name} for ${fmt(l.cost)} spirit stones?`} confirm="Move here" onConfirm={() => game.relocateAbode(l.id)}>
+                <ConfirmButton className={check.ok ? 'small primary' : 'small'} disabled={!check.ok} title={check.reason} question={`Move your cave abode to ${l.name} for ${fmt(l.cost)} spirit stones?`} confirm="Move here" onConfirm={() => game.relocateAbode(l.id)}>
                   Move here (💠 {fmt(l.cost)})
                 </ConfirmButton>
                 {!check.ok && <span className="danger-text text-xs">{check.reason}</span>}
@@ -158,7 +158,7 @@ function RoomCard({ room }: { room: RoomDef }) {
         </div>
       )}
       {level < room.maxLevel && (
-        <button className="small primary" disabled={!check.ok} onClick={() => game.upgradeRoom(room.id)}>
+        <button className={check.ok ? 'small primary' : 'small'} disabled={!check.ok} onClick={() => game.upgradeRoom(room.id)}>
           {level === 0 ? 'Build' : `Expand to Lv ${level + 1}`}
         </button>
       )}
@@ -268,7 +268,7 @@ function Breach() {
         They leave in {duration(Math.max(0, (raid.leavesAt ?? 0) - s.time.worldSec))} with what they can carry. Go home and face {raiderKind(raid).leader}: you win about{' '}
         <span className={odds >= 0.6 ? 'jade' : 'warning-text'}>{pct(odds, 0)}</span> of the time. One try; lose and they go at once.
       </span>
-      <button className="primary small" disabled={!!blocked} onClick={() => game.defendAbode()} style={{ alignSelf: 'flex-start' }}>
+      <button className={blocked ? 'small' : 'primary small'} disabled={!!blocked} onClick={() => game.defendAbode()} style={{ alignSelf: 'flex-start' }}>
         Go home and drive them out
       </button>
     </div>

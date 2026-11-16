@@ -243,7 +243,7 @@ function BeastCard({ uid }: { uid: number }) {
         <button className="small primary" disabled={!food || capped} onClick={() => game.feedBeast(uid, food, 1)}>
           ×1
         </button>
-        <button className="small primary" disabled={!food || capped} onClick={() => game.feedBeast(uid, food, 10)}>
+        <button className="small" disabled={!food || capped} onClick={() => game.feedBeast(uid, food, 10)}>
           ×10
         </button>
       </div>

@@ -180,11 +180,14 @@ function SecretRealms() {
   if (s.secretRealms.run) return <RunPanel />;
   return (
     <>
-      <div className="muted text-sm" style={{ marginBottom: 12 }}>
-        Each realm admits you once per opening. Loot in your bag is only safe at every third floor or when you leave. Die, and the realm keeps what you
-        hadn’t secured. A realm&rsquo;s seal, found now and then in a dungeon&rsquo;s chest, opens it once a day whenever you choose, even after you
-        have outgrown it.
-      </div>
+      <details className="mb-3">
+        <summary className="muted text-sm">How secret realms work</summary>
+        <div className="muted text-sm mt-2">
+          Each realm admits you once per opening. Loot in your bag is only safe at every third floor or when you leave. Die, and the realm keeps what you
+          hadn’t secured. A realm&rsquo;s seal, found now and then in a dungeon&rsquo;s chest, opens it once a day whenever you choose, even after you
+          have outgrown it.
+        </div>
+      </details>
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(290px, 100%), 1fr))' }}>
         {visibleRealms(s, now).map((def) => {
           const sched = realmSchedule(def, now);
@@ -401,8 +404,8 @@ function RunPanel() {
           </div>
           {ev.result && <div className={ev.success === false ? 'warning-text' : 'jade'}>{ev.result}</div>}
           <div className="col" style={{ gap: 6 }}>
-            {choices.map((c) => (
-              <button key={c.id} className={c.id === 'leave' ? '' : 'primary'} onClick={() => game.chooseFloor(c.id)} style={{ textAlign: 'left' }}>
+            {choices.map((c, i) => (
+              <button key={c.id} className={i === 0 && c.id !== 'leave' ? 'primary' : ''} onClick={() => game.chooseFloor(c.id)} style={{ textAlign: 'left' }}>
                 {c.label}
                 {c.odds !== null && <span className={c.odds >= 0.5 ? '' : 'danger-text'}>, {pct(c.odds)}</span>}
                 {c.detail && <span className="faint text-xs"> · {c.detail}</span>}
@@ -419,7 +422,7 @@ function RunPanel() {
           <div className="faint text-xs">Lost if you are struck down before a safe point or leaving.</div>
         </section>
         <section className="panel col">
-          <h3 className="jade">Secured</h3>
+          <h3>Secured</h3>
           <ItemList items={run.secured} stones={run.securedStones} />
         </section>
       </div>
@@ -459,7 +462,7 @@ function WorldBoss() {
         </div>
         <div className="muted">{def.description}</div>
         <Bar kind="hp" tall value={wb.hp} max={wb.maxHp} label={slain ? 'Slain' : `${fmt(wb.hp)} / ${fmt(wb.maxHp)}`} />
-        <div className="faint text-xs">
+        <div className="faint text-xs detail-2">
           Other cultivators wear it down by {WORLD_DAMAGE_PCT_PER_HOUR}% of its vitality every hour. Each assault lasts up to {WORLD_BOSS_ASSAULT_SEC} seconds, or
           until it smashes you aside.
         </div>
@@ -478,7 +481,7 @@ function WorldBoss() {
             </button>
             {s.player.hp < maxHp * 0.5 && <span className="warning-text text-sm">Recover to half vitality first.</span>}
             {last && (
-              <div className={`${last.died ? 'warning-text' : 'jade'} text-sm`}>
+              <div className={`${last.died ? 'warning-text' : 'muted'} text-sm`}>
                 Last assault: {fmtInt(last.damage)} damage in {last.seconds.toFixed(0)}s{last.died ? ' before it smashed you aside' : ''}.
               </div>
             )}

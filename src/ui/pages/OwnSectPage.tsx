@@ -290,7 +290,7 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
           {hasPending ? (
             <>
               {sect.pending.stones > 0 && (
-                <span className="gold">{Math.floor(sect.pending.stones).toLocaleString()} spirit stones</span>
+                <strong>{Math.floor(sect.pending.stones).toLocaleString()} spirit stones</strong>
               )}
               <div className="row wrap">
                 {pendingItems.map(([id, qty]) => (
@@ -310,7 +310,7 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
             </span>
           )}
           {sect.lastRaid && (
-            <span className={sect.lastRaid.won ? 'jade text-sm' : 'danger-text text-sm'}>
+            <span className={sect.lastRaid.won ? 'muted text-sm' : 'danger-text text-sm'}>
               {sect.lastRaid.text}
             </span>
           )}
@@ -340,7 +340,7 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
           <Halls />
           <OwnShelves />
           <section className="panel col mt-4">
-            <span className="faint text-xs">
+            <span className="faint text-xs detail-2">
               Disbanding loses the halls, the grounds and every disciple, and a season ({DISBAND_WAIT_DAYS} days) must pass before you can found
               another. What the sect has waiting is collected first.
             </span>
@@ -457,7 +457,7 @@ function Grounds() {
           <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.expandSectGrounds()}>
             Expand the grounds (💠 {fmt(groundsCost(done, s.player.realm))})
           </button>
-          <span className="faint text-xs">Every hall a level higher, two more disciples, and a realm further for them.</span>
+          <span className="faint text-xs detail-2">Every hall a level higher, two more disciples, and a realm further for them.</span>
         </div>
       )}
     </section>
@@ -484,8 +484,8 @@ function Halls() {
                 Level {level} / {cap}
               </span>
             </div>
-            <span className="muted text-sm">{h.description}</span>
-            <span className="jade text-sm">Each level: {h.effect}</span>
+            <span className="muted text-sm detail-2">{h.description}</span>
+            <span className="text-sm">Each level: {h.effect}</span>
             {maxed ? (
               <span className="muted text-sm">{blocked ?? 'Built as high as it goes.'}</span>
             ) : (
@@ -750,7 +750,7 @@ function Disciples() {
               <span>Talent</span>
               <span>{grade.name}</span>
               <span>Loyalty</span>
-              <span className={d.loyalty < 25 ? 'danger-text' : d.loyalty > 70 ? 'jade' : ''}>
+              <span className={d.loyalty < 25 ? 'danger-text' : ''}>
                 {Math.round(d.loyalty)}
               </span>
               <span>Worth at duty</span>
@@ -763,7 +763,7 @@ function Disciples() {
               </span>
             )}
             {d.away && (
-              <span className="gold text-sm">
+              <span className="muted text-sm">
                 {d.away.kind === 'leave'
                   ? 'Gone home'
                   : `${d.away.kind === 'hunt' ? 'Hunting in' : d.away.kind === 'escort' ? 'Escorting a caravan through' : 'Carrying your word to'} ${regionName(d.away.regionId ?? '')}`}
@@ -843,7 +843,7 @@ function SixSects() {
           stands at your gate when somebody else does. An alliance that falls below {ALLY_LAPSE} lapses. At war, the enemy raids
           oftener, and you can strike back at them every {STRIKE_DAYS} days; beaten {WINS_FOR_PEACE} times, they sue for peace.
         </span>
-        {help > 0 && <span className="jade text-sm">Your allies add {help.toLocaleString()} to your gate.</span>}
+        {help > 0 && <span className="muted text-sm">Your allies add {help.toLocaleString()} to your gate.</span>}
         {said && <span role="status">{said}</span>}
       </section>
       <div className="grid">
@@ -902,7 +902,7 @@ function SixSects() {
                 </div>
               ) : r.pact === 'war' ? (
                 <div className="row wrap">
-                  <button className="primary small" disabled={!!strike} title={strike ?? undefined} onClick={() => setSaid(game.strikeAtSect(sect.id)?.text ?? null)}>
+                  <button className={strike ? 'small' : 'primary small'} disabled={!!strike} title={strike ?? undefined} onClick={() => setSaid(game.strikeAtSect(sect.id)?.text ?? null)}>
                     Strike at them ({Math.round(strikeOdds(might) * 100)}%)
                   </button>
                   <button className="small" disabled={!!peace} title={peace ?? undefined} onClick={() => game.makePeace(sect.id)}>
@@ -973,7 +973,7 @@ function LowerRealms() {
         </span>
         <div className="kv detail-2">
           <span>Taken</span>
-          <span className="jade">
+          <span>
             {taken.toLocaleString()} of {LOWER_REALMS_TOTAL.toLocaleString()}
           </span>
           <span>Worked by your disciples</span>
@@ -987,7 +987,7 @@ function LowerRealms() {
             </>
           )}
         </div>
-        <button className="primary" disabled={!!blocked} title={blocked ?? undefined} style={{ alignSelf: 'flex-start' }} onClick={() => setSaid(game.marchOnLowerRealm()?.text ?? null)}>
+        <button className={blocked ? '' : 'primary'} disabled={!!blocked} title={blocked ?? undefined} style={{ alignSelf: 'flex-start' }} onClick={() => setSaid(game.marchOnLowerRealm()?.text ?? null)}>
           March on the next ({pct(campaignOdds(s, game))})
         </button>
         {blocked && <span className="faint text-sm">{blocked}</span>}

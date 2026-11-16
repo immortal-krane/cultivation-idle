@@ -7619,3 +7619,178 @@ said nothing of how a duel differs from a hunt.
 - **Motion.** The in-game Reduced motion switch already stills every animation and transition at
   once (`index.css`, `data-motion`), and its default follows the device. The duel's flash and the
   falling bars obey it like everything else.
+
+## Quieter panels, release 1: Combat and the professions (2026-11-16, roadmap stage 34)
+
+Stage 34's last open item, "quieter panels, one primary button each", done for the Cultivation page
+on 2026-11-13 (7ed939f), carried to the other pages one at a time. The pattern each page follows:
+
+- **Progress leads.** The page's own action sits in its header, and the first thing on the page says
+  where you stand and how close the next step is.
+- **One clear button per panel.** At most one gold (`primary`) button in a panel, or in each card of a
+  grid of like cards (Fight on each beast). Peers of equal weight are plain; the rest are `small`.
+- **Folded, never removed.** Explanations, figures and anything set once fold behind a summary
+  (`<details>`), or show from the Standard (`detail-2`) or Full (`detail-3`) detail level up.
+- **Colour for state only.** Gold, jade and the warnings mark something ready, met or dangerous;
+  ordinary values and your own effects are plain.
+
+**Combat.**
+- The path level bar in the header is labelled with how far to the next level.
+- A beast's card leads with its realm, its power against yours, a boss's habit, beast lore and the
+  Fight button. Its vitality, attack, hit chance, damage modifier, slain count and description fold
+  into "About it", beside Compare and Drops. The habit's answer and beast lore lose their colour.
+- Hunting places more than one realm below you fold into "Places below you (N)", as the ones far
+  above already did; the place you have open always stays in the row. The queue's settings (kills
+  per +, healing items to keep) fold behind one line that says what they are set to.
+- Dungeons whose boss is more than a realm below you fold into "Dungeons below you (N)"; one under
+  way or with a kept place stays in view. "How dungeons work" folds. Entry and first-clear rewards
+  are plain unless you are short of the entry.
+- In a fight, your own effects (venom, suppression, corrosion, arrays, chain, the Domain, the Supreme
+  art) are plain tags; the boss, its habit and a stunned foe keep their colour.
+- Dao trial cards: the title and lasting bonus are plain.
+- Preparation leads with the settings a fight reads (auto-heal, the talisman belt, gear sets), then
+  the catalogue of talismans. The belt's and the sets' explanations show from Standard detail up.
+  Gear sets' Wear button is small and plain, the same on the Character and Storage pages.
+- World Events: "How secret realms work" folds. On a floor only the first way on is gold; the other
+  choices and leaving are plain. The Secured heading is plain, the world boss's wear-down note shows
+  from Standard detail up, and the last assault is plain unless it threw you out.
+
+**Professions.** The level strip already led and the recipes were already folded by level band. Now:
+the bands' "open to you" counts, an output's chance, a tool's worth, a fertilised plot, growth speed
+and a crop's bonus are plain; Feed ×10 and a formation layout's Lay out are plain (×1 and each slot's
+install stay gold); the crafting quality thresholds show from Standard detail up.
+
+Checks: `npx tsc -b --noEmit`; `e2e/events.spec.ts`, `asked-for.spec.ts` (the Drops fold),
+`bow.spec.ts`, `combat-feel.spec.ts`, `hunt.spec.ts`, `weapon.spec.ts`, `a11y.spec.ts`,
+`professions.spec.ts`.
+
+## Quieter panels, release 2: Storage Ring, Character and Techniques (2026-11-16, roadmap stage 34)
+
+The same rules as release 1, on the next three pages players open most.
+
+**Storage Ring.**
+- Each gear slot leads with what you wear, its bonuses and Unequip, plus a plain "Natal treasure"
+  line when it is bound. The runes (chance, cost, Refine runes), binding or tempering the natal
+  treasure, the weapon's attack speed and the slot's glyphs fold into "Runes, natal and more" (an
+  empty slot: "Runes"). The slot's rune level stays in its heading, now plain.
+- Plain instead of gold or jade: the rune bonus, a complete rune slot, the natal line, a tool's
+  quality, an item's sell price, the junk's market worth, a set's name and a worn set's bonus. A set's
+  tiers stay jade once reached, since that is state.
+- The "Sell at a market" note is smaller. Equip, Use and Comprehend stay the item's one gold button
+  (an item is only ever one of them).
+
+**Character.**
+- Gender is a pair of toggles (`segmented`, `aria-pressed`), not a gold button marking the choice.
+- On You, the root's cultivation multiple, the body, Fortune, the foundation, core and soul and
+  Lightning Refinement are plain; the worn title's bonus is muted and the title's explanation shows
+  from Standard detail up. "Effects helping you" on the glance panel is a muted fold.
+- On Bonuses, a bonus is plain unless it is negative (red).
+
+**Techniques.**
+- The path's level bar says how far to the next level, as Combat's does; the path's description and
+  the intros of What It Knows, Other Combat Paths and Every Martial Art show from Standard detail up.
+- The belt's casting-order note is smaller. A belted art's description shows from Standard detail up;
+  its effect lines and costs stay. The belt's cost ledger is plain unless it overspends, and its
+  "every slot can pay its way" note shows from Standard detail up; the overspend warning always shows.
+- A mastery tier and "On your belt" are plain.
+
+Checks: `npx tsc -b --noEmit`; `e2e/loadout.spec.ts`, `weapon.spec.ts`, `highGear.spec.ts`,
+`pages-say.spec.ts`, `world.spec.ts` (the ring still says where to sell), `detail.spec.ts`,
+`asked-for.spec.ts`, `a11y.spec.ts`, `progression.spec.ts`; `npm run contrast`.
+
+## Quieter panels, release 3: Martial Stage, Dao, Physique and Treasures (2026-11-16, roadmap stage 34)
+
+**Martial Stage.**
+- The duel rules fold under "How a duel works" beside the stakes and on the Upper Slab; the duel
+  replay still says them in full. The stakes' explanation shows from Standard detail up.
+- Challenge is each challengeable name's one gold button, on the Stele and the Upper Slab, as Fight is
+  on a beast's card. Your own row is muted rather than jade.
+- The Open Tournament's Enter is its panel's gold button; its intro shows from Standard detail up.
+  The champion's prize and the stones won are plain.
+- Wagers: the round's date stays; how backing works shows from Standard detail up. Stakes, payouts
+  and odds are plain.
+- Rivals: a rival's title is muted; their cultivation is red only when ahead of you. The note on
+  winning a rival round shows from Standard detail up.
+- Sect bouts: the three tournaments' Enter buttons are plain (three of a kind in one panel); the war
+  battle stays the war panel's gold button. Both intros show from Standard detail up, and a won
+  battle is muted.
+
+**Dao.** The top panel leads with what the next realm asks of your Daos; the contemplation rate
+follows, plain. How Dao levels work (bottlenecks, Dao Barriers, catalysts) folds, and the auto-break
+note shows from Standard detail up. On a Dao's card the level name, "Fed as you meditate", the time
+to the bottleneck, banked insight, the bonus now, the breakthrough heading and its chance are plain;
+the description shows from Standard detail up. The gold Attempt button still appears only at a
+bottleneck. Dao Mastery's count is plain.
+
+**Physique.** Your body's rank, a chosen physique, catching up, a forged body's stage and both trial
+chances are plain. Once a forged body's trial is open, Face the trial is the card's gold button and
+Temper steps back to plain. The intros of Bodies You Carry, the element methods and fusion show from
+Standard detail up.
+
+**Treasures.** How devouring works folds (the failed-subdue count stays). Refining's intro shows from
+Standard detail up. Attuned, held, a found bonus and the subdue chance are plain; the chance turns red
+below 35%.
+
+Checks: `npx tsc -b --noEmit`; `e2e/martial.spec.ts`, `duel-replay.spec.ts` (now opens the rules
+fold first), `a11y.spec.ts`, `detail.spec.ts`, `asked-for.spec.ts`, `galaxy.spec.ts`,
+`pages-say.spec.ts`; `npm test`; `npm run contrast`.
+
+## Quieter panels, release 4: Sect, Own Sect, Master & Disciples, Clan and Companions (2026-11-16, roadmap stage 34)
+
+One rule added here, as it came up on every one of these pages: **gold means it can be pressed now.**
+A button that waits on something (a requirement, a blocker, a finished mission) is plain while it
+waits, and turns gold when it is ready, so a page shows its gold only where there is something to do.
+
+**Sect.** Take the entrance exam is gold only on a sect whose requirements you meet. On the Mission
+Board, Claim turns gold when the mission is done. Request promotion turns gold when every requirement
+is met. Prices on the shelves and in the Pavilion, the stipend and "Studied" are plain. The Upper
+Lands intro, the missions note, the sect gear note and the founder's inheritance intro show from
+Standard detail up.
+
+**Own Sect.** Waiting tribute and the halls' per-level effects are plain; a held raid is muted. A
+striking sect or a march on the lower realms is gold only when it can go. A disciple away and high
+loyalty are plain (low loyalty stays red). Hall descriptions, the grounds' expansion note and the
+disband warning show from Standard detail up.
+
+**Master & Disciples.** Teach stays a disciple's gold button; "has something to tell you" is plain
+beside it. The last chapter's choices are plain (no choice is the suggested one). Taking on someone
+at your door is plain (several in one panel). Sparring is gold only when it can go. A master's gift
+and the gathering's stones are plain.
+
+**Clan.** Deciding on a child, founding the clan, sending a caravan and storming a town are gold only
+when they can go. The clan's tier, the blood of a past life's clan and the prestige breakdown (from
+Standard detail up) are quieter.
+
+**Companions.** Answering an ask, the Dao vow and a gift are gold only when they can go. A companion's
+title and the dual-cultivation bonus are plain.
+
+Checks: `npx tsc -b --noEmit`; `e2e/sectLife.spec.ts`, `lineage.spec.ts`, `companions.spec.ts`,
+`ownSect-walk.spec.ts`, `a11y.spec.ts`, `detail.spec.ts`, `asked-for.spec.ts`, `world.spec.ts`;
+`npm run contrast`.
+
+## Quieter panels, release 5: every other page (2026-11-16, roadmap stage 34)
+
+The last pass, which finishes stage 34's "quieter panels, one clear button each": the rules of
+releases 1-4 on every remaining page and panel.
+
+- **Gold means it can be pressed now**, everywhere: moving or raising the cave abode's rooms,
+  defending it, nurturing the soul, a meridian assault's push, a bid at the auction, an opportunity's
+  choice, beginning an epoch, claiming a daily task, the Three Thousand's offerings, catching a bolt,
+  reading an omen, waking a dream, your own Dao's breakthrough, engraving an imprint, claiming a realm
+  trial and a Supreme Inheritance trial are plain while they wait and gold when ready.
+- **Peers are plain.** The answers to a moment behind the seclusion door (none is the suggested one),
+  the dishes and teas at a town (a list of them), and the land of the world you tend (now a pressed
+  toggle, "Tending") no longer wear gold.
+- **The Codex's tabs** are tabs (`.tabs`, `active`, `aria-pressed`), not gold buttons marking the one
+  open.
+- **Colour for state only**: seclusion's outlook figures, a Gu's cost, ability and count, auction
+  prices, bids and payouts, an opportunity's chance, the abode's qi density and the soul sense's
+  bonus are plain.
+- **From Standard detail up**: the Gu weight rule, how the soul sense widens, the seclusion term's
+  rules, the auction's notice of you and its consignment terms.
+
+Stage 34 is complete: every page leads with what you are working toward, has one clear button per
+panel (or per card in a grid of like cards), shows its gold only where something can be done, and
+folds its explanations rather than removing them.
+
+Checks: `npx tsc -b --noEmit`; `npm run lint`; `npm run verify`.

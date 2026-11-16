@@ -257,6 +257,9 @@ function Vault({ onMessage }: { onMessage: (m: string | null) => void }) {
         <AttunementSlots />
         <section className="panel col">
           <h3>Devouring</h3>
+          {/* Quieter panels (roadmap stage 34): the rules fold; the count stays in view. */}
+          <details>
+            <summary className="muted text-sm">How devouring works</summary>
           <p className="muted text-sm">
             A subdued treasure can eat another. {DEVOURS_PER_RANK} of its own calibre and it climbs one
             place on the Heavenly Ranking, taking a new name. A treasure of its own element is worth
@@ -268,6 +271,7 @@ function Vault({ onMessage }: { onMessage: (m: string | null) => void }) {
             place it climbs, the next place demands better food than the last, and the top{' '}
             {DEVOUR_ONLY_TOP.mortal} places of the Ranking are reached only by feeding it something you raised yourself.
           </p>
+          </details>
           <p className="muted text-sm">
             Failed subdues so far: <strong>{s.treasures.failures}</strong>
           </p>
@@ -323,7 +327,7 @@ function TreasureFinder({ list, attuned, card, query, onQuery }: { list: Treasur
           {found.map((t) => (
             <div key={t.uid} className="col" style={{ gap: 2 }}>
               {query.stat && (
-                <span className="jade text-xs">
+                <span className="text-xs">
                   {describeModifier(query.stat, valueOf(t, query.stat))}
                   {attuned.has(t.uid) ? ' · attuned' : ''}
                 </span>
@@ -482,7 +486,7 @@ function TreasureCard({
       {inst.subdued ? (
         <>
           <ModifierList modifiers={treasureModifiers(inst, game.state)} />
-          {attuned && <span className="jade text-sm">Attuned.</span>}
+          {attuned && <span className="muted text-sm">Attuned.</span>}
           <NextPlace inst={inst} />
           {choosingFood ? (
             <div className="col stack-1">
@@ -539,7 +543,7 @@ function TreasureCard({
           <span className="warning-text text-sm">Unsubdued. It gives you nothing until it yields.</span>
           {/* The chance at every level of detail: a player spent many tries not knowing it had fallen. */}
           <span className="text-sm">
-            Chance to subdue: <span className={odds.chance < 0.35 ? 'danger-text' : 'jade'}>{Math.round(odds.chance * 100)}%</span>
+            Chance to subdue: <span className={odds.chance < 0.35 ? 'danger-text' : ''}>{Math.round(odds.chance * 100)}%</span>
           </span>
           {weight > 0 && !odds.blocked && (
             <span className="faint text-xs">
@@ -672,7 +676,7 @@ function RankingRow({ def, held, realm, devourOnly }: { def: TreasureDef; held: 
       <span role="cell">
         {known ? (
           <>
-            {def.icon} {def.name} {held && <span className="jade text-sm">held</span>}
+            {def.icon} {def.name} {held && <span className="muted text-sm">held</span>}
           </>
         ) : (
           <span className="muted">A name you have not earned</span>
@@ -696,7 +700,7 @@ function Refine({ onMessage }: { onMessage: (m: string | null) => void }) {
     <div>
       <section className="panel col mb-4">
         <h3>Refining a Nascent Treasure</h3>
-        <p className="muted">
+        <p className="muted detail-2">
           What the world makes over ten thousand years, you are attempting in a furnace. The result is real,
           and it is weaker: roughly half the strength of a middling true treasure, and no place on the
           Ranking at all. It will serve until fortune finds you, and afterwards it makes excellent food for

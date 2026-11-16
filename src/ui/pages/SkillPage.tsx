@@ -216,7 +216,7 @@ function Bands({ skill, level }: { skill: SkillId; level: number }) {
               Levels {band.floor + 1}&ndash;{Math.min(MAX_SKILL_LEVEL, band.floor + BAND_SIZE)}
               {band.here && <span className="fold-here"> you are here</span>}
             </span>
-            <span className={`detail-2 ${band.available === 0 ? 'faint text-xs' : 'jade text-xs'}`}>
+            <span className={`detail-2 ${band.available === 0 ? 'faint text-xs' : 'muted text-xs'}`}>
               {band.available === 0
                 ? `${band.actions.length} still out of reach`
                 : `${band.available} of ${band.actions.length} open to you`}
@@ -469,7 +469,7 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
         {a.outputs.map((o) => (
           <span key={o.itemId} className="item-qty">
             ➜ {ITEMS[o.itemId].icon} {o.qty}× <ItemName id={o.itemId} focusable={false} />
-            {o.chance !== undefined && <span className="gold detail-2"> ({pct(o.chance, 0)})</span>}
+            {o.chance !== undefined && <span className="muted detail-2"> ({pct(o.chance, 0)})</span>}
             {/* How many you already hold, every grade of it, so the ring is not a trip away (☯ Fĕ̈r ☯). */}
             {goalHave(s, o.itemId) > 0 && <span className="faint text-xs"> (hold {goalHave(s, o.itemId).toLocaleString()})</span>}
           </span>

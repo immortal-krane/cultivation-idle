@@ -79,7 +79,7 @@ export function TechniquesPage() {
       </div>
 
       <div className="section-title">What {PATHS[p.activePath].name} Knows</div>
-      <div className="muted text-sm mb-3">
+      <div className="muted text-sm mb-3 detail-2">
         Everything this path has taught you and your level allows. Belt one to put it in the first empty slot.
       </div>
       <div className="grid">
@@ -109,7 +109,7 @@ export function TechniquesPage() {
 
       <details className="section-fold">
         <summary className="section-title">Other Combat Paths</summary>
-        <div className="muted text-sm mb-3">
+        <div className="muted text-sm mb-3 detail-2">
           A path you have awakened can be switched to at any time. Each keeps its own belt, so switching back
           finds it as you left it.
         </div>
@@ -121,7 +121,7 @@ export function TechniquesPage() {
       </details>
 
       <div className="section-title">Every Martial Art</div>
-      <div className="muted text-sm mb-3">
+      <div className="muted text-sm mb-3 detail-2">
         By realm, for one path or all of them. Pick a role to see a family: each new art in it starts with half the mastery of the best earlier one.
       </div>
       <ArtBrowser order={PATH_ORDER} Card={TechniqueCard} />
@@ -198,8 +198,8 @@ function PathSummary() {
           </span>
         </div>
       </div>
-      <Bar kind="gold" value={levelProgress(s.paths[path.id].xp, cap)} max={1} />
-      <p className="muted text-sm path-summary-text">{path.description}</p>
+      <Bar kind="gold" value={levelProgress(s.paths[path.id].xp, cap)} max={1} label={lvl >= cap ? 'Level cap reached' : `${pct(levelProgress(s.paths[path.id].xp, cap))} to level ${lvl + 1}`} />
+      <p className="muted text-sm path-summary-text detail-2">{path.description}</p>
       <div className="faint text-xs">Per level: {path.perLevel.map((m) => describeModifier(m.key, m.value)).join(', ')}</div>
       {/* Which Dao its kills feed, said plainly: each path its own Dao since stage 42 (Haru looked for a Dao of the Fan). */}
       <div className="faint text-xs">Kills feed the {pathDaos(path.id).map((d) => DAOS[d].name).join(' and the ')}</div>
@@ -313,7 +313,7 @@ function LoadoutPanel() {
 
   return (
     <>
-      <div className="muted text-sm mb-3">
+      <div className="faint text-xs mb-3">
         Techniques cast in slot order, top first, whenever they are off cooldown and you can pay for them. Every cast
         deepens mastery.
         {p.activePath === 'spell' && ' Order spells along the generating cycle (Wood, Fire, Earth, Metal, Water) to chain them.'}
@@ -360,7 +360,7 @@ function LoadoutPanel() {
             {slot.technique && (
               <>
                 <ArtRulePicker techniqueId={slot.technique.id} />
-                <div className="muted text-xs">{slot.technique.description}</div>
+                <div className="muted text-xs detail-2">{slot.technique.description}</div>
                 <TechniqueEffectLines t={slot.technique} eff={masteryEffectMult(masteryTier(s, slot.technique.id))} />
                 <div className="faint text-xs">
                   Every {slot.cooldownSec.toFixed(1)}s
@@ -388,7 +388,7 @@ function LoadoutPanel() {
         </div>
         <Ledger label={econ.resourceName} income={econ.resourceIncomePerMin} demand={econ.resourceDemandPerMin} />
         <Ledger label="Qi" income={econ.qiIncomePerMin} demand={econ.qiDemandPerMin} />
-        <div className="faint text-xs">
+        <div className={`faint text-xs${over ? '' : ' detail-2'}`}>
           {over
             ? 'The belt wants more than the path brings in, so whatever sits lowest will go hungry. That can be the right trade: a cheap opener firing constantly may beat a finisher that never lands. But it should be a choice.'
             : 'The path earns more than the belt spends, so every slot can pay its way.'}
@@ -404,7 +404,7 @@ function Ledger({ label, income, demand }: { label: string; income: number; dema
   return (
     <div className="spread text-sm">
       <span className="muted">{label}</span>
-      <span className={over ? 'danger-text' : 'jade'}>
+      <span className={over ? 'danger-text' : ''}>
         {fmt(demand)} spent / {fmt(income)} earned per minute
       </span>
     </div>
@@ -469,7 +469,7 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
             {t.ammo && AMMO[t.path] && ` · ${t.ammo} ${t.ammo === 1 ? AMMO[t.path]!.one : AMMO[t.path]!.many}`}
           </div>
           <div className="spread text-xs">
-            <span className={tier > 0 ? 'gold' : 'faint'}>{MASTERY_TIERS[tier].name}</span>
+            <span className={tier > 0 ? '' : 'faint'}>{MASTERY_TIERS[tier].name}</span>
             <span className="faint">{tier > 0 && `effect ${pct(masteryEffectMult(tier) - 1)} · `}{uses} casts</span>
           </div>
           {next && <Bar kind="violet" value={uses - MASTERY_TIERS[tier].uses} max={next.uses - MASTERY_TIERS[tier].uses} />}
@@ -480,7 +480,7 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
           )}
           {beltable &&
             (onBelt ? (
-              <span className="jade text-xs">On your belt</span>
+              <span className="muted text-xs">On your belt</span>
             ) : (
               <button className="small" disabled={beltFull} onClick={() => game.beltTechnique(t.id)}>
                 {beltFull ? 'Belt is full' : 'Belt it'}
@@ -700,7 +700,7 @@ export function InheritanceCard({ def, onMessage }: { def: SupremeArtDef; onMess
               </li>
             ))}
           </ol>
-          <button className="small primary" disabled={!!blocked} title={blocked ?? undefined} onClick={() => onMessage(game.attemptSupremeTrial(def.id).text)}>
+          <button className={blocked ? 'small' : 'small primary'} disabled={!!blocked} title={blocked ?? undefined} onClick={() => onMessage(game.attemptSupremeTrial(def.id).text)}>
             {step === 0 ? 'Face the guardian' : step === 1 ? 'Answer the question' : 'Pay, and comprehend it'}
           </button>
           {blocked && <span className="faint text-xs">{blocked}</span>}

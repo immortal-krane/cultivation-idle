@@ -304,8 +304,8 @@ function Dish({ dish }: { dish: DishEntry }) {
         {food.buff && <ModifierList modifiers={food.buff.modifiers} />}
       </span>
       <span className="row">
-        <span className="gold">💠 {fmt(dish.price)}</span>
-        <button className="small primary" disabled={s.spiritStones < dish.price} onClick={() => game.eatOut(dish.itemId) && record(dish.price)}>
+        <span>💠 {fmt(dish.price)}</span>
+        <button className="small" disabled={s.spiritStones < dish.price} onClick={() => game.eatOut(dish.itemId) && record(dish.price)}>
           Order
         </button>
       </span>
@@ -350,8 +350,8 @@ function Tea({ tea }: { tea: TeaDef }) {
         <ModifierList modifiers={tea.modifiers} />
       </span>
       <span className="row">
-        <span className="gold">💠 {fmt(tea.price)}</span>
-        <button className="small primary" disabled={s.spiritStones < tea.price} onClick={() => game.takeTea(tea.id) && record(tea.price)}>
+        <span>💠 {fmt(tea.price)}</span>
+        <button className="small" disabled={s.spiritStones < tea.price} onClick={() => game.takeTea(tea.id) && record(tea.price)}>
           Sit down
         </button>
       </span>

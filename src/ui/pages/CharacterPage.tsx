@@ -66,9 +66,11 @@ export function CharacterPage() {
       <section className={`panel col ${p.gender ? '' : 'gender-prompt mb-4'}`}>
         <div className="spread wrap">
           <h3>{p.gender ? 'Gender' : 'Choose your cultivator’s gender'}</h3>
-          <div className="row">
+          {/* A choice between two, not an action: a toggle pair rather than a gold button (quieter
+              panels, roadmap stage 34). */}
+          <div className="segmented" role="group" aria-label="Gender">
             {(['male', 'female'] as const).map((g) => (
-              <button key={g} className={p.gender === g ? 'primary' : ''} onClick={() => game.setGender(g)}>
+              <button key={g} className={p.gender === g ? 'active' : ''} aria-pressed={p.gender === g} onClick={() => game.setGender(g)} style={{ whiteSpace: 'nowrap' }}>
                 {GENDER_INFO[g].icon} {GENDER_INFO[g].name}
               </button>
             ))}
@@ -107,7 +109,7 @@ export function CharacterPage() {
             <section className="panel col">
               <div className="spread">
                 <h3>{ROOT_GRADES[p.root.grade].name}</h3>
-                <span className="gold">×{rootMultiplier(p.root).toFixed(2)} cultivation</span>
+                <span>×{rootMultiplier(p.root).toFixed(2)} cultivation</span>
               </div>
               {p.root.elements.map((e) => (
                 <div key={e.element} className="row">
@@ -124,14 +126,14 @@ export function CharacterPage() {
                 {MANUALS[p.manual].name}: {elementCompatibility(s).label} (×{Math.round(elementCompatibility(s).mult * 100) / 100})
               </div>
               <div>
-                <div className={physique.rank > 1 ? 'gold' : 'muted'}>
+                <div className={physique.rank > 1 ? '' : 'muted'}>
                   {physique.icon} {physique.name} <span className="faint text-xs">· {rankDef(physique.rank).name} rank</span>
                 </div>
                 <div className="muted text-sm detail-2">{physique.description}</div>
                 {physique.modifiers.length > 0 && <ModifierList modifiers={physique.modifiers} />}
               </div>
               <div className="row">
-                <span className="tag gold">🍀 Fortune {p.luck}</span>
+                <span className="tag">🍀 Fortune {p.luck}</span>
                 <span className="muted text-sm detail-2">
                   {luckLabel(p.luck)} · effective today {Math.round(effectiveLuck(s, mods))}
                 </span>
@@ -147,25 +149,25 @@ export function CharacterPage() {
               </div>
               {foundation && (
                 <div>
-                  <span className="gold">🏛️ {foundation.name}</span>
+                  <span>🏛️ {foundation.name}</span>
                   {foundation.cultivationPct !== 0 && <span className="muted text-sm detail-2"> · {describeModifier('cultivationPct', foundation.cultivationPct)}</span>}
                 </div>
               )}
               {core && (
                 <div>
-                  <span className="gold">🌕 {core.name}</span>
+                  <span>🌕 {core.name}</span>
                   {core.modifiers.length > 0 && <span className="muted text-sm detail-2"> · {core.modifiers.map((m) => describeModifier(m.key, m.value)).join(', ')}</span>}
                 </div>
               )}
               {soul && (
                 <div>
-                  <span className="gold">👁️ {soul.name}</span>
+                  <span>👁️ {soul.name}</span>
                   {soul.modifiers.length > 0 && <span className="muted text-sm detail-2"> · {soul.modifiers.map((m) => describeModifier(m.key, m.value)).join(', ')}</span>}
                 </div>
               )}
               {p.lightningRefinement > 0 && (
                 <div>
-                  <span className="violet">⚡ Lightning Refinement ×{p.lightningRefinement}</span>
+                  <span>⚡ Lightning Refinement ×{p.lightningRefinement}</span>
                   <span className="muted text-sm detail-2"> · {describeModifier('maxHpPct', p.lightningRefinement * LIGHTNING_REFINEMENT_HP_PCT)}, from each bolt you have survived this life</span>
                 </div>
               )}
@@ -201,10 +203,10 @@ export function CharacterPage() {
               {worn && (
                 <span className="text-sm">
                   Worn: <TitleTag state={s} />
-                  {p.title && titleBonus(p.title) && <span className="jade"> · {describeModifier(titleBonus(p.title)!.key, titleBonus(p.title)!.value)}</span>}
+                  {p.title && titleBonus(p.title) && <span className="muted"> · {describeModifier(titleBonus(p.title)!.key, titleBonus(p.title)!.value)}</span>}
                 </span>
               )}
-              <span className="faint text-xs">
+              <span className="faint text-xs detail-2">
                 Worn under your name, in a fight and on the Martial Stage, and some of the people you walk past will know you by it. Its colour is its rarity: the hardest
                 deeds earn gold. The one you wear gives a bonus that fits its deed, larger the rarer it is.
               </span>
@@ -278,7 +280,7 @@ export function CharacterPage() {
             {activeMods.map((k) => (
               <div key={k}>
                 <button className="bonus-row" onClick={() => setFocus(focus === k ? null : k)}>
-                  <span className={mods[k] < 0 ? 'danger-text' : 'jade'}>{describeModifier(k, mods[k])}</span>
+                  <span className={mods[k] < 0 ? 'danger-text' : ''}>{describeModifier(k, mods[k])}</span>
                 </button>
                 {/* Shown at every level of detail: it only appears when asked for. It was full-detail
                     only, so on the default level a click showed nothing at all. */}
@@ -698,7 +700,7 @@ function GlancePanel() {
           ))}
           {helps.length > 0 && (
             <details>
-              <summary className="jade text-sm" style={{ cursor: 'pointer' }}>
+              <summary className="muted text-sm" style={{ cursor: 'pointer' }}>
                 {helps.length} {helps.length === 1 ? 'effect' : 'effects'} helping you
               </summary>
               <div className="col stack-1" style={{ marginTop: 4 }}>

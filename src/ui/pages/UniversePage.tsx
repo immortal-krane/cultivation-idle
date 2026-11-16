@@ -219,7 +219,7 @@ function EpochUnderway({ which }: { which: UniverseKey }) {
             <span>{duration((epoch.hours * 3600) / shapingSpeed(s))} of cultivation</span>
           </div>
           <div>
-            <button className="primary" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.beginEpoch(which)}>
+            <button className={blocked ? '' : 'primary'} disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.beginEpoch(which)}>
               Begin the {epoch.name}
             </button>
           </div>

@@ -91,7 +91,7 @@ function SoulPanel() {
             Stop, and meditate
           </button>
         ) : (
-          <button className="small primary" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.nurtureSoul()}>
+          <button className={blocked ? 'small' : 'small primary'} disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.nurtureSoul()}>
             {soul.rank === 0 ? 'Wake the soul' : 'Nurture the soul'}
           </button>
         )}
@@ -256,7 +256,7 @@ function SensePanel() {
         <span>Extra treasure slots</span>
         <span>{senseTreasureSlots(s)}</span>
         <span>Opportunities</span>
-        <span className="jade">+{opportunityBonusPct(sense)}%</span>
+        <span>+{opportunityBonusPct(sense)}%</span>
         <span>Soul defence</span>
         <span>+{fmtInt(soulDefenceFromSense(sense))}</span>
         <span>Notice an ambush</span>
@@ -264,7 +264,7 @@ function SensePanel() {
       </div>
 
       <div className="section-title">Tempering</div>
-      <span className="muted text-sm">
+      <span className="muted text-sm detail-2">
         Sitting with the sense alone widens it a little, permanently. The cost climbs each time, so it
         adds to cultivation rather than replacing it. Tempered {s.sense.tempered} of {temperCap(s.player.realm)}.
       </span>
