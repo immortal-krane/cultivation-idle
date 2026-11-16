@@ -559,3 +559,25 @@ button, input, select, textarea {
 .galaxy-row > :first-child { grid-row: span 2; }
 .galaxy-row-name { min-width: 0; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .galaxy-label { transition: none; } }
+/* A world up close (stage 42, release 3): the planet, its five steps, and its own rule. */
+.galaxy-planet {
+  height: 300px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #0d1220 0%, #05070b 70%);
+  touch-action: none;
+  cursor: grab;
+}
+.galaxy-planet canvas { display: block; }
+.world-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.world-steps li {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: 0.8rem;
+}
+.world-steps li.done { color: var(--jade); border-color: var(--jade); }
+.world-steps li.here { color: var(--gold); border-color: var(--gold); }
+.world-rule { background: transparent; }

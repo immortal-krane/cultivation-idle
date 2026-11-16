@@ -43,6 +43,7 @@ export function opportunitySource(state: GameState): OpportunitySource | null {
     case 'refineDantian':
     case 'contemplate':
     case 'temper':
+    case 'tendWorld':
       return 'meditate';
     case 'skill':
       return 'explore';

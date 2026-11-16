@@ -201,7 +201,7 @@ function PathSummary() {
       <Bar kind="gold" value={levelProgress(s.paths[path.id].xp, cap)} max={1} />
       <p className="muted text-sm path-summary-text">{path.description}</p>
       <div className="faint text-xs">Per level: {path.perLevel.map((m) => describeModifier(m.key, m.value)).join(', ')}</div>
-      {/* Which Dao its kills feed, said plainly: the fan's is Lightning, the whip's Water (Haru looked for a Dao of the Fan). */}
+      {/* Which Dao its kills feed, said plainly: each path its own Dao since stage 42 (Haru looked for a Dao of the Fan). */}
       <div className="faint text-xs">Kills feed the {pathDaos(path.id).map((d) => DAOS[d].name).join(' and the ')}</div>
     </section>
   );
@@ -226,7 +226,7 @@ function PathCard({ id }: { id: PathId }) {
       {awakened && <Bar kind="gold" value={levelProgress(s.paths[id].xp, cap)} max={1} />}
       <div className="muted text-sm">{path.description}</div>
       <div className="faint text-xs">Per level: {path.perLevel.map((m) => describeModifier(m.key, m.value)).join(', ')}</div>
-      {/* Which Dao its kills feed, said plainly: the fan's is Lightning, the whip's Water (Haru looked for a Dao of the Fan). */}
+      {/* Which Dao its kills feed, said plainly: each path its own Dao since stage 42 (Haru looked for a Dao of the Fan). */}
       <div className="faint text-xs">Kills feed the {pathDaos(path.id).map((d) => DAOS[d].name).join(' and the ')}</div>
       {awakened ? (
         <button className="small" onClick={() => game.setActivePath(id)}>

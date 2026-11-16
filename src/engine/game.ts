@@ -33,6 +33,9 @@ import { chooseBeat, dismissBeat, rollOrigin, storyForExistingSave, tickStory } 
 import { awakenByWeapon, isPathAwakened, learnAllReachedArts, learnReachedArts, newCombatState, pauseDungeon, resumeBlocker, resumeDungeon, startDungeon, stopAfterThisRun, tickCombat } from './systems/combat';
 import { attemptBreakthrough, finishStorm, stormBolt, tickCultivation, type BreakthroughOutcome } from './systems/cultivation';
 import { favourAtOnce } from './systems/favours';
+import { tickExpeditions, sendExpedition } from './systems/expeditions';
+import { setSanctuary } from './systems/sanctuaries';
+import { laterRuleAct, type LaterRuleAct, assignSteward, recallSteward, chooseLand, makeWorldOffering, redirectVent, releaseTide, restoreMonument, startTending, storeTide, tickTending } from './systems/worldGrowth';
 import { attemptDaoBreakthrough, attemptUniqueBreakthrough, contemplateBlocker, takeUniqueDao, tickContemplation, tickDaos, tickUniqueComprehension, uniqueDaoDef } from './systems/dao';
 import { attemptBreach, cancelAssault, startAssault, startRefine, cancelRefine } from './systems/gates';
 import { dismissOpportunity, expireOpportunities, resolveOpportunity, tickOpportunities, type OpportunityResult } from './systems/opportunities';
@@ -420,6 +423,9 @@ export class Game implements GameContext {
     this.guard('tickTravel', () => tickTravel(this));
     this.guard('tickGu', () => tickGu(this));
     this.guard('tickSpiritVein', () => tickSpiritVein(this));
+    // Your worlds: tended by you, by your stewards, and ships coming home (systems/worldGrowth.ts, expeditions.ts).
+    this.guard('tickTending', () => tickTending(this, dt));
+    this.guard('tickExpeditions', () => tickExpeditions(this));
     const queueWasRunning = queueRunning(s);
     this.guard('the current activity', () => {
       if (s.action?.type === 'skill') tickSkill(this, dt);
@@ -778,6 +784,60 @@ export class Game implements GameContext {
   /** Take a unique Dao as your own, for this life (data/daos.ts). */
   takeUniqueDao(id: string): boolean {
     const ok = takeUniqueDao(this, id);
+    this.commit();
+    return ok;
+  }
+
+  // ── The worlds up close (roadmap stage 42, release 3; systems/worldGrowth.ts) ──
+
+  /** Make the offering for a world's next step. */
+  offerToWorld(key: string, region: string): boolean {
+    const ok = makeWorldOffering(this, key, region);
+    this.commit();
+    return ok;
+  }
+
+  /** Tend a world whose offering is made. */
+  tendWorld(key: string): boolean {
+    if (this.sealedIn()) return false;
+    this.stopCombat();
+    const ok = startTending(this, key);
+    if (ok) this.log('You turn your attention to a world of your own, and begin to tend it.', 'info');
+    this.commit();
+    return ok;
+  }
+
+  /** A world's own rule: a vent, a monument, a land or a tide. */
+  worldRuleAct(act: { kind: 'vent'; vent: number } | { kind: 'monument'; itemId: string } | { kind: 'land'; land: number } | { kind: 'storeTide' } | { kind: 'releaseTide' } | { kind: LaterRuleAct }, key: string, region: string): boolean {
+    const ok =
+      act.kind !== 'vent' && act.kind !== 'monument' && act.kind !== 'land' && act.kind !== 'storeTide' && act.kind !== 'releaseTide' ? laterRuleAct(this, key, act.kind)
+      : act.kind === 'vent' ? redirectVent(this, key, act.vent)
+      : act.kind === 'monument' ? restoreMonument(this, key, act.itemId, region)
+      : act.kind === 'land' ? chooseLand(this, key, act.land, region)
+      : act.kind === 'storeTide' ? storeTide(this, key, region)
+      : releaseTide(this, key);
+    this.commit();
+    return ok;
+  }
+
+  /** Send a disciple to tend a world, or call them back (release 4). */
+  setSteward(key: string, region: string, uid: number | null): boolean {
+    const ok = uid === null ? recallSteward(this, key) : assignSteward(this, key, uid, region);
+    this.commit();
+    return ok;
+  }
+
+  /** Make a sanctuary active, or rest it (release 4). */
+  setSanctuary(key: string, active: boolean): boolean {
+    const ok = setSanctuary(this, key, active);
+    this.invalidate();
+    this.commit();
+    return ok;
+  }
+
+  /** Send a ship from one of your worlds to another (release 4). */
+  sendExpedition(from: string, to: string, toRegion: string): boolean {
+    const ok = sendExpedition(this, from, to, toRegion);
     this.commit();
     return ok;
   }

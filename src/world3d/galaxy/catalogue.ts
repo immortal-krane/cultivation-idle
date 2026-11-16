@@ -30,6 +30,22 @@ export const WORLDS: WorldEntry[] = [
   })),
 ];
 
+/**
+ * The Daos that joined the game's own after the galaxy first opened (stage 42, release 2). A world's
+ * place comes from its seed; these take seeds after the first three thousand, and the rest keep the
+ * seed they opened with, so no world already on the map moves.
+ */
+const LATER_DAOS: DaoId[] = ['whip', 'fan'];
+const FIRST_MAIN = ALL_DAO_ORDER.filter((id) => !LATER_DAOS.includes(id));
+
+export function worldSeed(w: WorldEntry): number {
+  if (w.daoId !== undefined) {
+    const later = LATER_DAOS.indexOf(w.daoId);
+    return later >= 0 ? 3000 + later : FIRST_MAIN.indexOf(w.daoId);
+  }
+  return FIRST_MAIN.length + (w.small ?? 0);
+}
+
 // ── Layout ───────────────────────────────────────────────
 
 /** The galaxy's radius, in scene units. */
@@ -74,7 +90,7 @@ export function regionCentre(place: RegionPlace): [number, number, number] {
 export function worldPositions(): Float32Array {
   const out = new Float32Array(WORLDS.length * 3);
   for (const w of WORLDS) {
-    const rand = seeded(9157 + w.index * 7919);
+    const rand = seeded(9157 + worldSeed(w) * 7919);
     const place = REGION_BY_NAME[w.region].place;
     const main = w.daoId !== undefined;
     let x: number, y: number, z: number;

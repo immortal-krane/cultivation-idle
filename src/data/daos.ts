@@ -1,7 +1,7 @@
 import type { BaseElement, Modifier, ModifierKey } from './types';
 
 /**
- * The Daos (the owner's list, Roadmap stage 4): eighty-two, in four categories. Elemental, rooted in
+ * The Daos (the owner's list, Roadmap stage 4): eighty-four, in four categories (eighty-two, then the Whip and the Fan in stage 42). Elemental, rooted in
  * nature and its forces; Conceptual, abstract principles and states; Cosmological, the structure of
  * the universe; Specialized, a weapon, craft or discipline. The first two kinds a cultivator can
  * reach for from the start; the Conceptual open when the self is severed (Spirit Severing), the
@@ -23,7 +23,7 @@ export type DaoId =
   // Cosmological
   | 'heaven' | 'primordial' | 'origin' | 'time' | 'space' | 'spacetime' | 'void' | 'infinity' | 'yin' | 'yang' | 'taiji' | 'sun' | 'moon' | 'star' | 'constellation' | 'gravity' | 'celestialCycle' | 'world' | 'astral' | 'tribulation'
   // Specialized ('strength' is the Dao of Body Refinement, kept under its first id)
-  | 'sword' | 'saber' | 'spear' | 'bow' | 'staff' | 'fist' | 'palm' | 'shield' | 'alchemy' | 'forging' | 'formation' | 'talisman' | 'medicine' | 'poison' | 'beastTaming' | 'puppet' | 'gu' | 'soul' | 'blood' | 'strength' | 'music' | 'painting' | 'calligraphy' | 'cooking';
+  | 'sword' | 'saber' | 'spear' | 'bow' | 'staff' | 'whip' | 'fan' | 'fist' | 'palm' | 'shield' | 'alchemy' | 'forging' | 'formation' | 'talisman' | 'medicine' | 'poison' | 'beastTaming' | 'puppet' | 'gu' | 'soul' | 'blood' | 'strength' | 'music' | 'painting' | 'calligraphy' | 'cooking';
 
 export interface DaoDef {
   id: DaoId;
@@ -210,6 +210,9 @@ const LIST: DaoDef[] = [
   d('spear', 'specialized', 'Dao of the Spear', '🔱', 'The straightest line between you and an end.', [['accuracyFlat', 3], ['accuracyPct', 2]], 'Slaying foes on the Qiang path'),
   d('bow', 'specialized', 'Dao of the Bow', '🏹', 'Drawn, held, and let go at the only moment.', [['attackSpeedPct', 1.5]], CONTEMPLATION),
   d('staff', 'specialized', 'Dao of the Staff', '🦯', 'A long reach and a firm stand.', [['qiShieldFlat', 6], ['qiShieldPct', 2]], 'Slaying foes on the Gun path'),
+  // The Whip and the Fan joined the game's own Daos in roadmap stage 42, release 2 (the owner, 2026-11-15).
+  d('whip', 'specialized', 'Dao of the Whip', '🪢', 'No line to block, and the crack at the end of it.', [['attackSpeedPct', 1], ['critChancePct', 0.5]], 'Slaying foes on the Bian path'),
+  d('fan', 'specialized', 'Dao of the Fan', '🪭', 'Opened, a shield; closed, a blade; waved, the wind.', [['evasionFlat', 2], ['evasionPct', 1.5], ['maxQiPct', 1.5]], 'Slaying foes on the Shan path'),
   d('fist', 'specialized', 'Dao of the Fist', '👊', 'Nothing between you and the world but your hand.', [['attackPct', 1.5]], 'Slaying foes on the Quan path'),
   d('palm', 'specialized', 'Dao of the Palm', '🖐️', 'The open hand that strikes inward.', [['soulDefenseFlat', 2], ['soulDefensePct', 2]], CONTEMPLATION),
   d('shield', 'specialized', 'Dao of the Shield', '🛡️', 'What stands so that others need not.', [['qiShieldFlat', 10], ['qiShieldPct', 3]], CONTEMPLATION),

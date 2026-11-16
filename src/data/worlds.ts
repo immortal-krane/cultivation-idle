@@ -143,6 +143,8 @@ export const MAIN_DAO_REGION: Record<DaoId, string> = {
   spear: 'Sword & Martial Paths',
   bow: 'Sword & Martial Paths',
   staff: 'Sword & Martial Paths',
+  whip: 'Sword & Martial Paths',
+  fan: 'Sword & Martial Paths',
   fist: 'Sword & Martial Paths',
   palm: 'Sword & Martial Paths',
   shield: 'Sword & Martial Paths',
@@ -160,3 +162,21 @@ export const MAIN_DAO_REGION: Record<DaoId, string> = {
 
 /** One of the game's own Daos lights its world at this level: Dao Seed. */
 export const WORLD_LIT_LEVEL = 6;
+
+/**
+ * How far apart two regions are, 0 the same region to about 2 (across the galaxy to the halo), for
+ * how long an expedition between them takes (stage 42, release 4).
+ */
+export function regionDistance(a: string, b: string): number {
+  if (a === b) return 0;
+  const pa = REGION_BY_NAME[a]?.place;
+  const pb = REGION_BY_NAME[b]?.place;
+  if (!pa || !pb) return 1;
+  const where = (p: RegionPlace): { arm: number; t: number } | null => ('arm' in p ? p : 'core' in p ? { arm: -1, t: 0 } : null);
+  const wa = where(pa);
+  const wb = where(pb);
+  // The halo is out past everything.
+  if (!wa || !wb) return 2;
+  if (wa.arm === -1 || wb.arm === -1) return 0.3 + Math.max(wa.t, wb.t);
+  return wa.arm === wb.arm ? Math.abs(wa.t - wb.t) : 0.5 + (wa.t + wb.t) / 2;
+}

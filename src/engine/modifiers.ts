@@ -25,6 +25,7 @@ import { enchantmentSources } from './systems/enchanting';
 import { curseSources } from './systems/curse';
 import { clanSources } from './systems/clan';
 import { universeSources } from './systems/universe';
+import { sanctuarySources } from './systems/sanctuaries';
 import { raceOf } from '../data/races';
 import { sectModifierSource } from './systems/sect';
 import { ITEMS } from '../data/items';
@@ -143,6 +144,7 @@ export function collectSources(state: GameState): ModifierSource[] {
   sources.push(...curseSources(state));
   sources.push(...clanSources(state));
   sources.push(...universeSources(state));
+  sources.push(...sanctuarySources(state));
   sources.push(...beyondSources(state));
   sources.push(...beyondPathSources(state));
   sources.push(...immortalSources(state));

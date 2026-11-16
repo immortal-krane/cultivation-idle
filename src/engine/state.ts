@@ -8,6 +8,7 @@ import type { OriginId } from '../data/story';
 import type { PaceId } from '../data/cycles';
 import type { DailyStat } from '../data/daily';
 import { ALL_DAO_ORDER, type DaoId } from '../data/daos';
+import type { WorldStage } from '../data/worldGrowth';
 import type { FloorType } from '../data/secretRealms';
 import type { SeclusionFocus, MomentKind } from '../data/seclusion';
 import { MAX_COMPANIONS, MAX_INCUBATORS } from '../data/beasts';
@@ -22,7 +23,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 115;
+export const SAVE_VERSION = 118;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -152,6 +153,73 @@ export interface LegacyState {
   clanLine: { name: string; seat: string; tier: number } | null;
   /** The Dao trials passed (data/daoTrials.ts), kept through every life. */
   daoTrials: string[];
+  /**
+   * The worlds you have grown (roadmap stage 42, release 3; systems/worldGrowth.ts), by key: a great
+   * Dao's id, or "s" and a small Dao's place. Kept through every life, like the worlds' light.
+   */
+  worlds: Record<string, WorldDev>;
+  /** The sanctuaries whose Dao you draw on now, by world key (release 4), as many as your realm allows. */
+  sanctuaries: string[];
+  /** Ships out between your worlds (release 4), by real time. */
+  expeditions: Expedition[];
+}
+
+/** One expedition (systems/expeditions.ts): from a grown world to another lit one and home again. */
+export interface Expedition {
+  from: string;
+  to: string;
+  /** The far world's region, which decides what it brings back. */
+  toRegion: string;
+  /** How grown the home world was when it set out. */
+  fromStage: number;
+  depart: number;
+  back: number;
+}
+
+/** One world as you have grown it (data/worldGrowth.ts). */
+export interface WorldDev {
+  stage: WorldStage;
+  /** Tending toward the next step, in seconds at a pace of one. */
+  progressSec: number;
+  /** Whether the next step's offering has been made. */
+  paid: boolean;
+  /** Its region, which decides its offerings and, for a small world, which Dao its insight goes to. */
+  region: string;
+  /** The Fire world: each vent's pressure, 0 to 100. */
+  vents?: number[];
+  /** The Sword world: monuments restored. */
+  restored?: number;
+  /** The Time world: each land's tending this step, the land being tended, and the tending that has moved the currents. */
+  lands?: number[];
+  land?: number;
+  currentSec?: number;
+  /** Lightning: tending until the next bolt, and what is left of the window to catch one. */
+  boltIn?: number;
+  boltOpen?: number;
+  /** Life: beds planted this step. */
+  beds?: number;
+  /** Death: spirits waiting, tending toward the next, and those bound for the next step and working on this one. */
+  spirits?: number;
+  spiritClock?: number;
+  bound?: number;
+  boundNow?: number;
+  /** Stars: the omen in the sky, tending until the next, a clear sky's time left, and wandering stars' goods to come. */
+  omen?: 'favour' | 'clear' | 'star' | null;
+  omenIn?: number;
+  omenCount?: number;
+  clearSec?: number;
+  extraGoods?: number;
+  /** Dreams: dreamed tending, banked. */
+  dreams?: number;
+  /** Void: pieces drifted off, and tending toward the next. */
+  drifted?: number;
+  driftClock?: number;
+  /** A disciple tending it for you (release 4), by their uid; they go with the life they were taken in. */
+  steward?: number;
+  /** The Water world: tides stored, the tide last stored from, and what is left of a released one. */
+  tides?: number;
+  tideCycle?: number;
+  releaseSec?: number;
 }
 
 export interface CodexState {
@@ -581,6 +649,7 @@ export type ActionState =
   | { type: 'refineDantian'; queued?: boolean }
   | { type: 'contemplate'; daoId: DaoId; queued?: boolean }
   | { type: 'comprehendUnique'; queued?: boolean }
+  | { type: 'tendWorld'; world: string; queued?: boolean }
   | { type: 'temper'; progressSec: number; resting?: boolean; queued?: boolean }
   | { type: 'skill'; actionId: string; progressSec: number; queued?: boolean }
   | { type: 'combat'; regionId: string; monsterId: string; queued?: boolean }
@@ -2007,7 +2076,7 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     caches: { day: -1, dug: [] },
     exchange: { week: -1, bought: [] },
-    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0, lifetime: { turned: 0, furthest: 0, bestClimb: 0 }, echo: null, vow: null, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null, daoTrials: [] },
+    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0, lifetime: { turned: 0, furthest: 0, bestClimb: 0 }, echo: null, vow: null, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null, daoTrials: [], worlds: {}, sanctuaries: [], expeditions: [] },
     codex: { items: {}, techniques: {}, beasts: {} },
     companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [], ask: null, askDay: -1, outing: null, outingDoneDay: -1, lift: {} },
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },

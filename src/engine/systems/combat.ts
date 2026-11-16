@@ -77,8 +77,8 @@ const PATH_DAOS: Record<PathId, DaoId[]> = {
   dao: ['saber'],
   qiang: ['spear'],
   gun: ['staff'],
-  bian: ['water'],
-  shan: ['lightning'],
+  bian: ['whip'],
+  shan: ['fan'],
   quan: ['fist', 'strength'],
   gong: ['bow'],
   kuilei: ['puppet'],
@@ -1237,7 +1237,8 @@ export function tickCombat(g: GameContext, dt: number): void {
   while (c.playerAttackTimer <= 0 && c.enemyHp > 0) {
     c.playerAttackTimer += stats.attackIntervalSec;
     const blow = plainStrike(g, me, stats);
-    const r = roll(g, blow.me, monsterCombatant(m, c.effects), blow.mult, path.damageType);
+    // No Line to Block: the whip's strike has nothing to step out of.
+    const r = roll(g, blow.me, monsterCombatant(m, c.effects), blow.mult, path.damageType, atUnity(s, 'whip'));
     // The Second Arrow.
     if (blow.again && c.enemyHp > 0) {
       const second = roll(g, blow.me, monsterCombatant(m, c.effects), blow.mult, path.damageType);
@@ -1247,6 +1248,9 @@ export function tickCombat(g: GameContext, dt: number): void {
       applyPlayerHit(g, r.amount, stats);
       afterBlow(g, r.amount, r.crit, stats);
       afterPlainStrike(g, stats);
+      // The Crack at the End: a crit brings the next strike sooner.
+      const whip = abilityValue(s, 'whip');
+      if (whip && r.crit) c.playerAttackTimer -= stats.attackIntervalSec * (whip / 100);
       gainResource(g, path.basicGain ?? 0);
       g.blow?.({ kind: 'strike', by: 'you', amount: r.amount, crit: r.crit, element: me.element });
     } else {
@@ -1324,6 +1328,10 @@ export function tickCombat(g: GameContext, dt: number): void {
       } else {
         // Vanish: it passed through you, and you are already behind it.
         if (r.faded && atUnity(s, 'mist')) fightOf(c).vanish = true;
+        // A Breath of Air: the fan takes back what the miss stirred up; The Wind Sent Back returns it.
+        const fan = abilityValue(s, 'fan');
+        if (fan) p.qi = Math.min(stats.maxQi, p.qi + stats.maxQi * (fan / 100));
+        if (fan && atUnity(s, 'fan')) dealDirect(g, stats.attack * 0.5);
         g.blow?.({ kind: 'miss', by: 'foe' });
       }
       if (p.hp <= 0) {

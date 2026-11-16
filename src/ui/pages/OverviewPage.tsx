@@ -49,6 +49,8 @@ function activityPage(s: GameState): string {
       return 'combat';
     case 'invasion':
       return 'world';
+    case 'tendWorld':
+      return 'galaxy';
     default:
       return 'cultivation';
   }

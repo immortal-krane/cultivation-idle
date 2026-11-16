@@ -20,6 +20,10 @@ import { armPoint, gauss, GALAXY_RADIUS, regionCentres, seeded, worldPositions, 
 export interface GalaxyProps {
   /** One per world, in WORLDS order: 1 lit, 0 not yet. */
   lit: Uint8Array;
+  /** One per world: how far it has grown, 0 Seed to 4 Sanctuary (stage 42, release 3). */
+  grown: Uint8Array;
+  /** Ships out between worlds, by world index and real time (release 4). */
+  ships: { from: number; to: number; depart: number; back: number }[];
   view: GalaxyView;
   onPickWorld: (index: number) => void;
   onPickRegion: (region: string) => void;
@@ -77,6 +81,7 @@ const WORLD_VERT = /* glsl */ `
   attribute float size;
   attribute vec3 tint;
   attribute float lit;
+  attribute float grown;
   attribute float idx;
   attribute float region;
   uniform float uScale;
@@ -93,15 +98,17 @@ const WORLD_VERT = /* glsl */ `
     float hover = idx == uHover ? 1.0 : 0.0;
     float other = (uRegion >= 0.0 && region != uRegion && picked < 0.5) ? 1.0 : 0.0;
     float breathe = lit > 0.5 ? 0.85 + 0.15 * sin(uTime * 1.6 + idx * 1.37) : 1.0;
-    float s = size * (lit > 0.5 ? 1.0 : 0.55) * (1.0 + 1.3 * picked + 0.7 * hover) * breathe;
+    // A grown world shines larger; a sanctuary larger still, and gold.
+    float s = size * (lit > 0.5 ? 1.0 + 0.16 * grown : 0.55) * (1.0 + 1.3 * picked + 0.7 * hover) * breathe;
     // A lit world never shrinks below a few pixels, so the lit ones glow even from across the galaxy.
     float least = lit > 0.5 ? (size > 2.0 ? 9.0 : 4.5) : 2.0;
     gl_PointSize = clamp(s * uScale / max(0.001, -mv.z), least, 120.0);
     // An unlit world shows its region's colour faintly once you go to it, so you can see what it will be.
     vec3 base = lit > 0.5 ? tint : mix(vec3(0.55, 0.58, 0.65), tint, 0.6 * picked);
+    base = mix(base, vec3(1.0, 0.84, 0.45), grown >= 4.0 ? 0.55 : 0.0);
     vTint = mix(base, vec3(1.0), 0.3 * picked);
     vAlpha = max((lit > 0.5 ? 1.0 : 0.38) * (other > 0.5 ? 0.25 : 1.0), 0.85 * picked);
-    vLit = lit;
+    vLit = lit * (1.0 + 0.35 * grown);
     gl_Position = projectionMatrix * mv;
   }
 `;
@@ -113,7 +120,8 @@ const WORLD_FRAG = /* glsl */ `
   void main() {
     float d = length(gl_PointCoord - 0.5);
     float core = exp(-d * d * 60.0);
-    float halo = exp(-d * d * 9.0) * (vLit > 0.5 ? 0.55 : 0.15);
+    // Lit worlds glow; grown ones, with settlements on them, glow wider.
+    float halo = exp(-d * d * 9.0) * (vLit > 0.5 ? 0.4 + 0.15 * vLit : 0.15);
     float a = (core + halo) * vAlpha;
     if (a < 0.004) discard;
     gl_FragColor = vec4(vTint * a + vec3(core * 0.35 * vAlpha), a);
@@ -347,7 +355,7 @@ function Body({ light }: { light: boolean }) {
 
 const REGION_INDEX: Record<string, number> = Object.fromEntries(WORLD_REGIONS.map((r, i) => [r.name, i]));
 
-function Worlds({ lit, positions, view, hover }: { lit: Uint8Array; positions: Float32Array; view: GalaxyView; hover: number }) {
+function Worlds({ lit, grown, positions, view, hover }: { lit: Uint8Array; grown: Uint8Array; positions: Float32Array; view: GalaxyView; hover: number }) {
   const geo = useMemo(() => {
     const n = WORLDS.length;
     const size = new Float32Array(n);
@@ -366,8 +374,14 @@ function Worlds({ lit, positions, view, hover }: { lit: Uint8Array; positions: F
     g.setAttribute('idx', new THREE.BufferAttribute(idx, 1));
     g.setAttribute('region', new THREE.BufferAttribute(region, 1));
     g.setAttribute('lit', new THREE.BufferAttribute(new Float32Array(n), 1));
+    g.setAttribute('grown', new THREE.BufferAttribute(new Float32Array(n), 1));
     return g;
   }, [positions]);
+  useEffect(() => {
+    const attr = geo.getAttribute('grown') as THREE.BufferAttribute;
+    for (let i = 0; i < grown.length; i++) attr.setX(i, grown[i]);
+    attr.needsUpdate = true;
+  }, [geo, grown]);
   useEffect(() => {
     const attr = geo.getAttribute('lit') as THREE.BufferAttribute;
     for (let i = 0; i < lit.length; i++) attr.setX(i, lit[i]);
@@ -396,6 +410,74 @@ function Worlds({ lit, positions, view, hover }: { lit: Uint8Array; positions: F
   });
   useEffect(() => () => geo.dispose(), [geo]);
   return <points geometry={geo} material={mat} frustumCulled={false} />;
+}
+
+/**
+ * Ships out between your worlds (release 4): each a bright mote on an arc from its home to the far
+ * world and back, by real time, with its course drawn faintly behind it.
+ */
+const SHIPS_MAX = 8;
+const SHIP_ARC = 24;
+
+function Ships({ ships, positions, still }: { ships: GalaxyProps['ships']; positions: Float32Array; still: boolean }) {
+  const motes = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SHIPS_MAX * 3), 3));
+    return g;
+  }, []);
+  const courses = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    const p = new Float32Array(SHIPS_MAX * SHIP_ARC * 2 * 3);
+    let o = 0;
+    for (const sh of ships.slice(0, SHIPS_MAX)) {
+      for (let k = 0; k < SHIP_ARC; k++) {
+        for (const u of [k / SHIP_ARC, (k + 1) / SHIP_ARC]) {
+          p.set(arcPoint(positions, sh.from, sh.to, u), o);
+          o += 3;
+        }
+      }
+    }
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    g.setDrawRange(0, o / 3);
+    return g;
+  }, [ships, positions]);
+  const moteMat = useMemo(() => new THREE.PointsMaterial({ color: '#ffe6a6', size: 2.6, sizeAttenuation: true, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }), []);
+  const lineMat = useMemo(() => new THREE.LineBasicMaterial({ color: '#e3c479', transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }), []);
+  useEffect(() => () => { motes.dispose(); moteMat.dispose(); lineMat.dispose(); }, [motes, moteMat, lineMat]);
+  useEffect(() => () => courses.dispose(), [courses]);
+  useFrame(({ clock }) => {
+    const attr = motes.getAttribute('position') as THREE.BufferAttribute;
+    const now = Date.now();
+    const list = ships.slice(0, SHIPS_MAX);
+    list.forEach((sh, i) => {
+      const t = Math.min(1, Math.max(0, (now - sh.depart) / Math.max(1, sh.back - sh.depart)));
+      // Out, then home: there by halfway.
+      const u = t < 0.5 ? t * 2 : 2 - t * 2;
+      const bob = still ? 0 : Math.sin(clock.elapsedTime * 2 + i) * 0.15;
+      const [x, y, z] = arcPoint(positions, sh.from, sh.to, u);
+      attr.setXYZ(i, x, y + bob, z);
+    });
+    motes.setDrawRange(0, list.length);
+    attr.needsUpdate = true;
+  });
+  if (ships.length === 0) return null;
+  return (
+    <>
+      <lineSegments geometry={courses} material={lineMat} frustumCulled={false} />
+      <points geometry={motes} material={moteMat} frustumCulled={false} />
+    </>
+  );
+}
+
+/** A point along a ship's arc between two worlds, lifted off the galaxy's plane in the middle. */
+function arcPoint(positions: Float32Array, from: number, to: number, u: number): [number, number, number] {
+  const a = from * 3;
+  const b = to * 3;
+  const x = positions[a] + (positions[b] - positions[a]) * u;
+  const z = positions[a + 2] + (positions[b + 2] - positions[a + 2]) * u;
+  const span = Math.hypot(positions[b] - positions[a], positions[b + 2] - positions[a + 2]);
+  const y = positions[a + 1] + (positions[b + 1] - positions[a + 1]) * u + Math.sin(Math.PI * u) * span * 0.12;
+  return [x, y, z];
 }
 
 /** A ring round the chosen world, always facing you. */
@@ -635,7 +717,7 @@ function LabelPortal({ holder, refs, onPick }: { holder: HTMLDivElement; refs: R
   return null;
 }
 
-export default function GalaxyScene({ lit, view, onPickWorld, onPickRegion, light, still }: GalaxyProps) {
+export default function GalaxyScene({ lit, grown, ships, view, onPickWorld, onPickRegion, light, still }: GalaxyProps) {
   const positions = useMemo(() => worldPositions(), []);
   const centres = useMemo(() => regionCentres(positions), [positions]);
   const [hover, setHover] = useState<{ i: number; x: number; y: number }>({ i: -1, x: 0, y: 0 });
@@ -651,7 +733,8 @@ export default function GalaxyScene({ lit, view, onPickWorld, onPickRegion, ligh
         onCreated={({ gl }) => gl.setClearColor('#05070b')}
       >
         <Body light={light} />
-        <Worlds lit={lit} positions={positions} view={view} hover={hover.i} />
+        <Worlds lit={lit} grown={grown} positions={positions} view={view} hover={hover.i} />
+        <Ships ships={ships} positions={positions} still={still} />
         <Marker positions={positions} view={view} />
         <Rig view={view} positions={positions} centres={centres} still={still} onHover={onHover} onPick={onPickWorld} />
         <Labels centres={centres} show={view.level === 'galaxy'} onPick={onPickRegion} holder={overlay} />

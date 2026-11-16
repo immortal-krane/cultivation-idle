@@ -2420,8 +2420,8 @@ The seven martial paths, each of which is a weapon style:
 | Dao | Saber | Momentum | Sword |
 | Qiang | Spear | Focus | Metal |
 | Gun | Staff | Root | Earth |
-| Bian | Whip | Coil | Water |
-| Shan | Fan | Gathered Wind | Lightning |
+| Bian | Whip | Coil | Whip (Water until stage 42) |
+| Shan | Fan | Gathered Wind | Fan (Lightning until stage 42) |
 | Quan | Fist | Blood Qi | Strength |
 
 And the four that do not depend on what you are holding: **Soul**, **Five Elements Spellcraft**,
@@ -7373,7 +7373,7 @@ Daos of the game's own (release 2), the small Daos falling to 2,916 so the total
   other, related themes neighbours (the fiery ones together, Life and Death at the same distance on
   opposite arms), Heaven and Creation in the core, the Forbidden scattered in the halo. Each of the
   game's Daos stands in the region of its theme (`MAIN_DAO_REGION`), larger and brighter. Places come
-  from seeded randomness by index only (`worldPositions`), the same on every machine and every visit.
+  from seeded randomness (`worldPositions`; by index then, by `worldSeed` since release 2), the same on every machine and every visit.
 - **Lit** (`engine/systems/worlds.ts`): one of the game's Daos at Dao Seed (`WORLD_LIT_LEVEL`) in any
   life, by the remembered best (`legacy.remembered.daos`); a small Dao once it has arrived
   (`universe.ts`, `smallDaos`). Both only grow, so nothing is stored and no save changes.
@@ -7400,3 +7400,141 @@ Checks: `world3d/galaxy/catalogue.test.ts` (3,000 worlds, regions are the themes
 inside the galaxy, Life and Death across from each other), `engine/worlds.test.ts` (what lights a
 world, kept across lives), `e2e/galaxy.spec.ts` (counts, search, a world's card, a region's card,
 the lit filter). The fixture save was rebuilt for the new page.
+
+### Release 2: the Dao of the Whip and the Dao of the Fan (2026-11-15)
+
+The whip and the fan were the only weapon paths with no Dao of their own (Haru, on Discord, looked for
+a Dao of the Fan): their kills fed Water and Lightning. They are now two of the game's own Daos,
+Specialized, eighty-four in all (`data/daos.ts`).
+
+| Dao | A level gives | Ability (combat) | At Unity |
+| --- | --- | --- | --- |
+| Whip | +1% attack speed, +0.5% crit chance | The Crack at the End: when a plain strike crits, the next comes 20/30/40% of its time sooner | No Line to Block: plain strikes cannot miss |
+| Fan | +2 evasion, +1.5% evasion, +1.5% max qi | A Breath of Air: each blow that misses you gives back 2/3/4% of your qi | The Wind Sent Back: a blow that misses you returns half your attack to the foe |
+
+- **Fed by** their paths: a kill on the Bian path feeds the Whip, on the Shan path the Fan
+  (`systems/combat.ts`, `pathDaos`). Water and Lightning keep everything else that feeds them.
+- **The Dao trials** name them where they help: the Fan's evasion for Stillness, the Whip's speed and
+  crits for Swiftness (`data/daoTrials.ts`).
+- **Icons**: they borrow the whip and fan paths' drawings (`ui/art/gameArt.ts`, `DAO_BORROWS`) until
+  the owner paints `art/icons/dao-whip.png` and `dao-fan.png`.
+- **The Three Thousand stays three thousand**: the small Daos fall to 2,916 (`SMALL_DAOS_TOTAL`). Two
+  of the Forbidden (the Unmade Path and the Unknown Star) make way; the list still ends on the
+  Unfathomed Deep, and no small Dao that has arrived for anyone changes.
+- **The galaxy**: both stand in Sword & Martial Paths. A world's place now comes from a seed
+  (`catalogue.ts`, `worldSeed`): the eighty-two and the small Daos keep the seeds they opened with,
+  and the Whip and the Fan take seeds after the first three thousand, so no world already on the map
+  moved.
+- **Save 116** (migration key 115): both Daos, not yet begun. A player who held every Specialized Dao
+  at Unity has two more to reach before "Ten Thousand Arts Mastered" holds again.
+
+Checks: `engine/daoAbilities.test.ts` (84 Daos, 36 combat and 48 utility; the paths feed them; a
+crit brings swings sooner; at Unity no plain strike misses; a miss gives back qi and, at Unity, strikes
+back; an old save gains both), `engine/daoPage.test.ts` (26 Specialized), `catalogue.test.ts` (seeds
+unique, the first small Dao's seed unchanged), `e2e/galaxy.spec.ts` (Sword & Martial Paths holds 110).
+
+### Release 3: worlds up close (2026-11-15)
+
+The owner's choices: worlds grow by **tending** (an activity, with an offering for each step), they
+give **insight and keepsakes** (no new lasting bonuses, so nothing stacks across thousands of worlds),
+and **four rule worlds now, six next**.
+
+- **A planet for every lit world** (`world3d/galaxy/WorldPlanet.tsx`, lazy, on the world's card): one
+  of twenty kinds (`data/worldGrowth.ts`, `WorldKind`): volcanic, ocean, blade mountains, broken rings,
+  drifting islands, void fragments, frozen, storm, jungle, bare stone, crystal, banded, dark with burning
+  veins, shining, crimson, mire, spirit, turning bands, starlit, cloud and gold. The kind comes from the
+  words of its Dao's name, else its region (`planet.ts`, `worldKind`); colours lean toward the region's,
+  shape and colour from the world's own seed. Drawn by the game: a displaced sphere with seas, ridges,
+  glowing veins, night-side lights and starlight glitter in one shader, clouds, an atmosphere, rings,
+  drifting shards and moons. It turns slowly in a fixed light; drag to turn it. Lighter drawing uses
+  fewer faces, reduced motion holds it still.
+- **Five steps**: Seed, Forming, Habitable, Flourishing, Sanctuary. A seed is a small bare stone with a
+  warm heart; Forming is fire and half-made seas; Habitable fills out to its kind; Flourishing adds a
+  moon and lights on the night side; a Sanctuary has a ring of golden lights round it.
+- **Growing one** (`engine/systems/worldGrowth.ts`): make the step's offering (its region's gathered
+  goods, `REGION_GOODS`, the best at or below gathering level 1/20/40/60, 20/40/60/80 of them, and
+  200/3,000/40,000/400,000 spirit stones), then tend it, an activity (`tendWorld`) like contemplation:
+  30 minutes, 2 hours, 6 hours, 16 hours. Habitable needs Core Formation, Flourishing Void Refinement,
+  Sanctuary Earth Immortal. Each step gives insight worth 25/40/60/100% of the Dao's bar at its level
+  (a small world's, halved, to its region's best great Dao; spilling on if that one is full); from
+  Habitable a keepsake of the next goods up (15/30/45); at Sanctuary a Dao Fruit of your realm. Kept in
+  `legacy.worlds` through every life; tended in one-minute pieces while away.
+- **Four rule worlds** (`RULE_WORLDS`):
+  - **Fire, redirect the eruptions**: three vents fill (2, 3.5, 5 a minute) while tending; sending one
+    down a valley adds 6 seconds of tending for every point of its pressure; a full vent bursts and the
+    pressure is lost. Idle is the plain pace; attention is faster.
+  - **Sword, restore the sword monuments**: nine, each restored with a sword from your storage ring
+    (the first any sword, each after a better one, up to a sword made for Great Ascension), each +10% tending
+    pace on this world for good.
+  - **Time, choose which lands move forward**: four lands (Dawn, Noon, Dusk, Midnight), each a quarter
+    of the step; you tend one, and the currents (×0.6, ×0.9, ×1.3, ×1.8) shift among them every half
+    hour of tending. A land that is done hands on to the next still behind.
+  - **Water, store the tides**: the tide follows your clock (every six hours), tending at ×0.6 to ×1.4
+    with it; at high water store a tide (once a tide, three at most) and let one out later to tend at
+    double pace for twenty minutes.
+- The header says "Tending a world" and the sidebar marks The Three Thousand while you do. The wiki has
+  a section for the page now (it had none in release 1).
+- **Save 117** (migration key 116): `legacy.worlds`, empty.
+
+Checks: `engine/worldGrowth.test.ts` (offering, tending, realm gates, all the way to a sanctuary with
+its keepsakes and fruit, small worlds, time away, the four rules, the migration),
+`world3d/galaxy/planet.test.ts` (the rule worlds' kinds, all twenty kinds in use, how a world grows,
+the same look every visit), `e2e/galaxy.spec.ts` (offer, tend and send a vent down a valley).
+
+### Release 4: sanctuaries, stewards and expeditions (2026-11-15)
+
+The owner's choices: a sanctuary gives **its Dao, stronger**; stewards **tend at part pace**;
+expeditions **fetch and explore**.
+
+- **Sanctuaries** (`engine/systems/sanctuaries.ts`): a world at Sanctuary can be made active. A great
+  Dao's gives that Dao's per-level bonus times 3 (`SANCTUARY_LEVELS`); a small world's gives its
+  region's first great Dao's times 1.5, or +2% cultivation in the Forbidden, which has none. Three
+  active at first, five at Earth Immortal, seven at Dao Ancestor (`SANCTUARY_SLOTS`); changing them is
+  free, so which worlds you raise is a build. Kept in `legacy.sanctuaries`; the collection bonus of the
+  Three Thousand is unchanged.
+- **Stewards** (`worldGrowth.ts`): one of your own disciples sent to a world tends it at 30% of your pace
+  plus 4% for each realm they have reached, 70% at most, whatever you are doing; beside you on the world
+  you tend, they add their share to yours. You still make every offering, and the rule worlds' choices
+  stay yours (a vent can be sent down a valley while a steward tends). One world each; a disciple of a
+  past life goes with it. Tending now ticks every second, not only as your activity.
+- **Expeditions** (`engine/systems/expeditions.ts`): from a world at Habitable or past it, a ship to any
+  other lit world (your great Daos' and your grown small worlds), 2 to 10 hours by real time by how far
+  apart their regions are (`regionDistance` in `data/worlds.ts`), for 500 spirit stones an hour times
+  one more than your realm. Two out at once, three at Earth Immortal, four at Dao Ancestor; one per
+  home world. Home again it brings 10 + 5 for each step its home had grown of the far region's goods,
+  insight worth 15% of the far Dao's bar (halved for a small world), and one time in ten a Dao
+  Enlightenment Tea, or from Void Refinement an Ancient Stele Rubbing.
+- **The galaxy**: grown worlds shine larger and wider, sanctuaries gold; ships are bright motes on
+  arcs between their worlds, out and home by real time, their courses drawn faintly. The page has a
+  "Your worlds" summary: grown, sanctuaries, ships and stewards.
+- **Save 118** (migration key 117): `legacy.sanctuaries` and `legacy.expeditions`, empty.
+
+Checks: `engine/worldGrowth.test.ts` (sanctuary slots and bonus, a small world's, a steward's share,
+working beside you and leaving with its life, an expedition's blockers, time, cost and return, the
+migration), `e2e/galaxy.spec.ts` (make a sanctuary active, send a ship).
+
+### The six rule worlds that finish stage 42 (2026-11-15)
+
+The owner's "four now, six next": ten rule worlds in all (`RULE_WORLDS`). Each rule starts afresh
+each step, and none takes anything away from a world left alone, except the Void's drifting, which
+slows it by a tenth a fragment, three at most.
+
+- **Lightning, catch the bolts**: every 8 minutes of tending a bolt comes down; caught within 90
+  seconds ("Catch the bolt") it is 6 minutes of tending. Uncaught, it grounds and is gone.
+- **Life, plant the gardens**: up to five beds this step, each planted with 5 of the step's offering
+  goods, each +8% tending pace until the world grows.
+- **Death, lay the restless to rest**: a spirit rises every 6 minutes of tending, five waiting at most.
+  Laid to rest, 5 minutes of tending now; bound to the world (five at most), +6% pace each for the
+  whole of the next step.
+- **Stars, read the sky**: an omen every 20 minutes of tending, the unread one replaced: a favour from
+  heaven (15 minutes of tending), a clear sky (half again faster for 10 minutes of tending) or a
+  wandering star (5 more of the region's goods when the world grows).
+- **Dreams, wake the dreaming world**: with its offering made and no one tending it, it dreams at a
+  quarter of your pace, two hours at most banked, game open or closed; "Wake the world" turns the
+  dream into tending.
+- **Void, pull the fragments back**: a fragment drifts off every 10 minutes of tending, three at most,
+  each −10% pace; pulled back, it brings a minute of tending.
+
+Their planets are a storm world, a jungle, a dark world with burning veins, a starlit world, drifting
+islands and void fragments. Checks: `engine/worldRules.test.ts`, `planet.test.ts` (the ten kinds).
+No save change: the rules' fields are optional on each world.

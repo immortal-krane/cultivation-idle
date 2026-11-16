@@ -14,7 +14,7 @@ HOW TO USE
 3. Run `npm run art`. A technique with no icon yet shows its path’s icon, so you can do
    them in any order and stop whenever you like.
 
-There are 13 skills and 1631 techniques. The order below is the order a player meets them:
+There are 13 skills and 1643 techniques. The order below is the order a player meets them:
 the skills first, then each path’s techniques from the first learned to the last, so the
 icons a new player sees are the ones made first.
 
@@ -5956,8 +5956,17 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 8 - GONG CULTIVATION (105 techniques)
+PART 8 - GONG CULTIVATION (108 techniques)
 ===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/art_quick_draw.png
+-------------------------------------------------------------------------------
+
+"Quick Draw", a mortal-grade technique of Gong Cultivation.
+What it does: Two arrows on the string before the first has landed.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: plain and earthy, with a faint grey-brown aura.
 
 -------------------------------------------------------------------------------
 SAVE AS: art/techniques/lad_gong_0_s.png
@@ -6725,6 +6734,15 @@ Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a 
 Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 -------------------------------------------------------------------------------
+SAVE AS: art/techniques/art_pinning_shot.png
+-------------------------------------------------------------------------------
+
+"Pinning Shot", a mortal-grade technique of Gong Cultivation.
+What it does: Through the sleeve and into the tree behind it. They will be a moment getting loose.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: plain and earthy, with a faint grey-brown aura.
+
+-------------------------------------------------------------------------------
 SAVE AS: art/techniques/cat_gong_sevenStarsVolley.png
 -------------------------------------------------------------------------------
 
@@ -6750,6 +6768,15 @@ SAVE AS: art/techniques/cat_gong_driftingCloudArchery.png
 What it does: Loosing while moving, so the foe never knows where you stand. +18% attack speed and +210 evasion for 15s.
 Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
 Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/art_rain_of_arrows.png
+-------------------------------------------------------------------------------
+
+"Rain of Arrows", a spiritual-grade technique of Gong Cultivation.
+What it does: Loosed high, and they all come down at once.
+Its path is the bow: a bow drawn to full, arrows in flight, a rain of arrows, a single arrow splitting another. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
 
 -------------------------------------------------------------------------------
 SAVE AS: art/techniques/cat_gong_falconStoopArrow.png
@@ -6906,8 +6933,17 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 9 - KUILEI CULTIVATION (105 techniques)
+PART 9 - KUILEI CULTIVATION (108 techniques)
 ===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/art_puppet_lunge.png
+-------------------------------------------------------------------------------
+
+"Puppet Lunge", a mortal-grade technique of Kuilei Cultivation.
+What it does: A tug, and the puppet throws itself forward three times faster than it should.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: plain and earthy, with a faint grey-brown aura.
 
 -------------------------------------------------------------------------------
 SAVE AS: art/techniques/lad_kuilei_0_s.png
@@ -7675,6 +7711,15 @@ Its path is the puppeteer: spirit threads from the fingers, jointed wooden and i
 Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 -------------------------------------------------------------------------------
+SAVE AS: art/techniques/art_wooden_guard.png
+-------------------------------------------------------------------------------
+
+"Wooden Guard", a mortal-grade technique of Kuilei Cultivation.
+What it does: The puppet steps in front of you, and takes what was meant for you.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: plain and earthy, with a faint grey-brown aura.
+
+-------------------------------------------------------------------------------
 SAVE AS: art/techniques/cat_kuilei_manyHandedRush.png
 -------------------------------------------------------------------------------
 
@@ -7700,6 +7745,15 @@ SAVE AS: art/techniques/cat_kuilei_lacquerShellFormation.png
 What it does: The puppets stand round you shoulder to shoulder, and take the blows. +66 physique and +110 qi shield for 15s.
 Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
 Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/art_spare_hands.png
+-------------------------------------------------------------------------------
+
+"Spare Hands", a spiritual-grade technique of Kuilei Cultivation.
+What it does: A puppet’s hands are steady, and they know where the bandages are.
+Its path is the puppeteer: spirit threads from the fingers, jointed wooden and iron puppets fighting, a cross-bar of strings. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
 
 -------------------------------------------------------------------------------
 SAVE AS: art/techniques/cat_kuilei_ironLimbOnslaught.png
@@ -7856,8 +7910,17 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 10 - HUA CULTIVATION (105 techniques)
+PART 10 - HUA CULTIVATION (108 techniques)
 ===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/art_three_stroke_sparrow.png
+-------------------------------------------------------------------------------
+
+"Three-Stroke Sparrow", a mortal-grade technique of Hua Cultivation.
+What it does: Head, wing, tail. It is already pecking.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: plain and earthy, with a faint grey-brown aura.
 
 -------------------------------------------------------------------------------
 SAVE AS: art/techniques/lad_hua_0_s.png
@@ -8625,6 +8688,15 @@ Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping of
 Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 -------------------------------------------------------------------------------
+SAVE AS: art/techniques/art_mist_wash.png
+-------------------------------------------------------------------------------
+
+"Mist Wash", a mortal-grade technique of Hua Cultivation.
+What it does: A wash of grey across the paper, and you are somewhere in the mist.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: plain and earthy, with a faint grey-brown aura.
+
+-------------------------------------------------------------------------------
 SAVE AS: art/techniques/cat_hua_bambooGroveWash.png
 -------------------------------------------------------------------------------
 
@@ -8650,6 +8722,15 @@ SAVE AS: art/techniques/cat_hua_mountainScreenPainting.png
 What it does: A mountain painted between you and the blow. It is heavier than it looks. +66 physique and +110 qi shield for 15s.
 Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
 Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/art_painted_spring.png
+-------------------------------------------------------------------------------
+
+"Painted Spring", a spiritual-grade technique of Hua Cultivation.
+What it does: A spring painted at your feet. The water is cold and real.
+Its path is the painter: a brush mid-stroke, ink beasts and warriors stepping off a sheet of paper, a landscape coming alive. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
 
 -------------------------------------------------------------------------------
 SAVE AS: art/techniques/cat_hua_tigerLeapsTheScroll.png
@@ -8806,8 +8887,17 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 11 - SHU CULTIVATION (105 techniques)
+PART 11 - SHU CULTIVATION (108 techniques)
 ===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/art_character_for_one.png
+-------------------------------------------------------------------------------
+
+"The Character for One", a mortal-grade technique of Shu Cultivation.
+What it does: One stroke, written twice, and both of them land.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: plain and earthy, with a faint grey-brown aura.
 
 -------------------------------------------------------------------------------
 SAVE AS: art/techniques/lad_shu_0_s.png
@@ -9575,6 +9665,15 @@ Its path is the calligrapher: a writing brush mid-stroke, glowing characters wri
 Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 -------------------------------------------------------------------------------
+SAVE AS: art/techniques/art_seal_the_meridians.png
+-------------------------------------------------------------------------------
+
+"Seal the Meridians", a mortal-grade technique of Shu Cultivation.
+What it does: The character for “closed”, written on the foe’s own pulse.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: plain and earthy, with a faint grey-brown aura.
+
+-------------------------------------------------------------------------------
 SAVE AS: art/techniques/cat_shu_eightPrinciplesFlurry.png
 -------------------------------------------------------------------------------
 
@@ -9600,6 +9699,15 @@ SAVE AS: art/techniques/cat_shu_ironWallCalligraphy.png
 What it does: The character for "wall", written large enough to stand behind. +66 physique and +110 qi shield for 15s.
 Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
 Aura: a rich gold aura, a little more detail.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/techniques/art_running_script.png
+-------------------------------------------------------------------------------
+
+"Running Script", a spiritual-grade technique of Shu Cultivation.
+What it does: A whole line without lifting the brush, and every character a blow.
+Its path is the calligrapher: a writing brush mid-stroke, glowing characters written in the air and on a foe, ink flung in a single great stroke. Show THIS technique as one bold subject from that world.
+Aura: a clear jade-green aura.
 
 -------------------------------------------------------------------------------
 SAVE AS: art/techniques/cat_shu_runningHandTorrent.png

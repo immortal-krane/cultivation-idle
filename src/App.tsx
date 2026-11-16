@@ -400,7 +400,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
           nav({ id: 'cultivation' }, <PageGlyph name="cultivation" />, 'Cultivation', undefined, action?.type === 'meditate'),
           nav({ id: 'meridians' }, <PageGlyph name="meridians" />, 'Meridians'),
           nav({ id: 'dao' }, <PageGlyph name="dao" />, 'Dao', highestDaoLevel(s), action?.type === 'contemplate' || action?.type === 'comprehendUnique'),
-          nav({ id: 'galaxy' }, <PageGlyph name="galaxy" />, 'The Three Thousand'),
+          nav({ id: 'galaxy' }, <PageGlyph name="galaxy" />, 'The Three Thousand', undefined, action?.type === 'tendWorld'),
           nav({ id: 'physique' }, <PageGlyph name="physique" />, 'Physique', undefined, action?.type === 'temper'),
           nav({ id: 'gu' }, <PageGlyph name="gu" />, 'Gu Cultivation', wants.gu ? DOT : undefined),
           nav({ id: 'seclusion' }, <PageGlyph name="seclusion" />, 'Seclusion', secludedDays, inSeclusion(s)),

@@ -205,6 +205,25 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  117: (raw) => {
+    // Sanctuaries, stewards and expeditions (roadmap stage 42, release 4): none chosen, none out.
+    if (raw.legacy) {
+      raw.legacy.sanctuaries ??= [];
+      raw.legacy.expeditions ??= [];
+    }
+    return raw;
+  },
+  116: (raw) => {
+    // The worlds up close (roadmap stage 42, release 3): none grown yet.
+    if (raw.legacy) raw.legacy.worlds ??= {};
+    return raw;
+  },
+  115: (raw) => {
+    // The Whip and the Fan, Daos of the game's own (roadmap stage 42, release 2): both not yet begun.
+    raw.daos ??= {};
+    for (const id of ['whip', 'fan']) raw.daos[id] ??= { level: 0, percent: 0, epiphany: false, confusionSec: 0 };
+    return raw;
+  },
   114: (raw) => {
     // The calligrapher, a new path (roadmap stage 41): its experience and its belt, both empty.
     if (raw.paths) raw.paths.shu ??= { xp: 0 };

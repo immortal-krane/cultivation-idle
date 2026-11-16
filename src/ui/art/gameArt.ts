@@ -113,9 +113,10 @@ export const sectArtIds = () => Object.keys(sects).map((path) => path.slice(path
  *
  * Six of the eight Daos are elements and already have art. The Dao of the Sword and the Dao of
  * Strength do not, so they borrow the straight sword and the fist — the two drawings that already
- * mean exactly those things. A dedicated `dao-<id>` file wins over both if one is ever made.
+ * mean exactly those things. The Whip and the Fan (stage 42) borrow their paths' drawings until the
+ * owner paints their own. A dedicated `dao-<id>` file wins over both if one is ever made.
  */
-const DAO_BORROWS: Record<string, string> = { sword: 'style-jian', strength: 'style-quan' };
+const DAO_BORROWS: Record<string, string> = { sword: 'style-jian', strength: 'style-quan', whip: 'style-bian', fan: 'style-shan' };
 
 export const daoArt = (id: string) =>
   byName(icons, `dao-${id}`) ??
@@ -165,7 +166,7 @@ const PATHS_AWAITING_ART = new Set(['gong', 'kuilei', 'hua', 'shu']);
 export const artCoverage = () => ({
   paths: Object.keys(PATHS).filter((id) => !pathArt(id) && !PATHS_AWAITING_ART.has(id)),
   pathsAwaitingArt: Object.keys(PATHS).filter((id) => !pathArt(id) && PATHS_AWAITING_ART.has(id)),
-  // Of the eighty-two Daos (data/daos.ts), the eight that came first are held to having their art;
+  // Of the eighty-four Daos (data/daos.ts), the eight that came first are held to having their art;
   // the rest wait on the owner's icons (art/icons/dao-<id>.png) and show their emoji until then.
   daos: DAO_ORDER.filter((id) => !daoArt(id)),
   daosAwaitingArt: Object.keys(DAOS).filter((id) => !daoArt(id)),

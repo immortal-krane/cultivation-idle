@@ -190,9 +190,9 @@ describe('the utility abilities', () => {
     return g;
   };
 
-  it('every one of the 82 Daos has exactly one ability, 34 combat and 48 utility', () => {
+  it('every one of the 84 Daos has exactly one ability, 36 combat and 48 utility', () => {
     expect(DAO_ABILITIES.map((a) => a.dao).sort()).toEqual([...ALL_DAO_ORDER].sort());
-    expect(DAO_ABILITIES.filter((a) => a.slot === 'combat')).toHaveLength(34);
+    expect(DAO_ABILITIES.filter((a) => a.slot === 'combat')).toHaveLength(36);
     expect(DAO_ABILITIES.filter((a) => a.slot === 'utility')).toHaveLength(48);
   });
 
@@ -636,5 +636,98 @@ describe('the three thousand small Daos', () => {
     g.state.legacy.universe.epoch = 1;
     const src = universeSources(g.state).find((x) => x.source.startsWith('The small Daos'));
     expect(src?.modifiers.map((m) => m.value)).toEqual([0.5, 0.5, 0.5]);
+  });
+});
+
+// The Whip and the Fan, Daos of the game's own from roadmap stage 42 (release 2).
+describe('the Dao of the Whip and the Dao of the Fan', () => {
+  const struck = (g: Game) => {
+    const c = g.state.combat!;
+    c.enemyHp = 1e15;
+    const start = c.enemyHp;
+    for (let i = 0; i < 400; i++) {
+      g.state.player.hp = 1e9;
+      tickCombat(g, 0.25);
+    }
+    return start - g.state.combat!.enemyHp;
+  };
+
+  it('the whip and fan paths feed them', async () => {
+    const { pathDaos } = await import('./systems/combat');
+    expect(pathDaos('bian')).toEqual(['whip']);
+    expect(pathDaos('shan')).toEqual(['fan']);
+  });
+
+  it('The Crack at the End: a crit brings the next strike sooner, so more of them come', () => {
+    const swings = (whip: boolean) => {
+      const g = game();
+      if (whip) slot(g, 'whip', ABILITY_LEVEL + 2);
+      fight(g, someMonster);
+      let n = 0;
+      g.blow = (b) => {
+        if ((b.kind === 'strike' || b.kind === 'miss') && b.by === 'you') n++;
+      };
+      g.state.combat!.enemyHp = 1e15;
+      for (let i = 0; i < 4000; i++) {
+        g.state.player.hp = 1e9;
+        tickCombat(g, 0.25);
+      }
+      return n;
+    };
+    expect(swings(true)).toBeGreaterThan(swings(false));
+  });
+
+  it('No Line to Block: at Unity, a plain strike cannot miss', () => {
+    const m = MONSTERS[someMonster];
+    m.evasion *= 1e6;
+    try {
+      const g = game();
+      slot(g, 'whip', MAX_DAO_LEVEL - 1);
+      fight(g, someMonster);
+      const before = struck(g);
+      g.state.combat = null;
+      slot(g, 'whip', MAX_DAO_LEVEL);
+      fight(g, someMonster);
+      expect(atUnity(g.state, 'whip')).toBe(true);
+      expect(struck(g)).toBeGreaterThan(before * 10 + 1);
+    } finally {
+      m.evasion /= 1e6;
+    }
+  });
+
+  it('A Breath of Air gives back qi for a blow that misses, and The Wind Sent Back returns it', () => {
+    const m = MONSTERS[someMonster];
+    m.accuracy /= 1e6;
+    try {
+      const qiAfterMiss = (level: number) => {
+        const g = game();
+        if (level) slot(g, 'fan', level);
+        fight(g, someMonster);
+        const c = g.state.combat!;
+        c.enemyHp = 1e15;
+        c.playerAttackTimer = 1e9;
+        g.state.player.qi = 0;
+        c.enemyAttackTimer = 0;
+        tickCombat(g, 0.001);
+        return { qi: g.state.player.qi, dealt: 1e15 - c.enemyHp };
+      };
+      const none = qiAfterMiss(0);
+      const fan = qiAfterMiss(ABILITY_LEVEL);
+      expect(fan.qi).toBeGreaterThan(none.qi);
+      expect(fan.dealt).toBe(0);
+      expect(qiAfterMiss(MAX_DAO_LEVEL).dealt).toBeGreaterThan(0);
+    } finally {
+      m.accuracy *= 1e6;
+    }
+  });
+
+  it('a save from before has both, not yet begun', () => {
+    const raw = JSON.parse(JSON.stringify(createInitialState(7, 0)));
+    delete raw.daos.whip;
+    delete raw.daos.fan;
+    raw.version = 115;
+    const up = upgradeRaw(raw);
+    expect(up.daos.whip).toMatchObject({ level: 0, percent: 0, epiphany: false, confusionSec: 0 });
+    expect(up.daos.fan.level).toBe(0);
   });
 });

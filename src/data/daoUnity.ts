@@ -82,6 +82,8 @@ export const DAO_UNITY: Record<DaoId, UnityEffect> = {
   bow: { name: 'The Second Arrow', says: 'Your first strike against each foe is loosed twice.' },
   staff: { name: 'The Firm Answer', says: 'A Firm Stand also stuns the foe for half a second.' },
   fist: { name: 'The Empty Hand', says: '+15% attack speed while you hold no weapon.' },
+  whip: { name: 'No Line to Block', says: 'Your plain strikes cannot miss.' },
+  fan: { name: 'The Wind Sent Back', says: 'A blow that misses you sends the air back at the foe for half your attack.' },
   palm: { name: 'The Inner Wound', says: 'Every tenth blow bursts inside the foe for your whole attack.' },
   shield: { name: 'The Wall', says: 'While a beast or puppet fights beside you, it takes the first hit from each foe.' },
   poison: { name: 'Blood Rot', says: 'A foe with How Little\'s venom full hits 15% softer.' },

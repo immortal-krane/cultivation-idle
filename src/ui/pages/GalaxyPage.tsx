@@ -1,5 +1,5 @@
 import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react';
-import { DAO_LEVEL_NAMES } from '../../data/daos';
+import { ALL_DAO_ORDER, DAO_LEVEL_NAMES } from '../../data/daos';
 import { MYRIAD_BONUS_EVERY, MYRIAD_BONUS_PCT, UNIVERSE_REALM } from '../../data/universe';
 import { realmTitle } from '../../data/realms';
 import { WORLD_LIT_LEVEL, WORLD_REGIONS } from '../../data/worlds';
@@ -7,11 +7,20 @@ import { myriadDaos, smallDaos } from '../../engine/systems/universe';
 import { bestDaoLevel, mainWorldLit } from '../../engine/systems/worlds';
 import { useSettings } from '../../platform/settings';
 import { WORLDS, type WorldEntry } from '../../world3d/galaxy/catalogue';
+
+/** A world's place in the galaxy's order, from its key (systems/worldGrowth.ts). */
+const worldIndexOf = (key: string): number => {
+  const main = ALL_DAO_ORDER.indexOf(key as never);
+  if (main >= 0) return main;
+  const n = key.startsWith('s') ? Number(key.slice(1)) : NaN;
+  return Number.isInteger(n) && n >= 0 && n < WORLDS.length - ALL_DAO_ORDER.length ? ALL_DAO_ORDER.length + n : -1;
+};
 import { canDrawGalaxy, type GalaxyView } from '../../world3d/galaxy/view';
 import { PageGlyph } from '../art/Art';
 import { PageHeader } from '../components';
 import { useGo } from '../go';
 import { useGame } from '../useGame';
+import { WorldGrowthPanel, WorldsSummary } from './WorldGrowthPanel';
 
 const GalaxyScene = lazy(() => import('../../world3d/galaxy/GalaxyScene'));
 
@@ -46,6 +55,24 @@ export function GalaxyPage() {
     return out;
   }, [mainKey, small]);
   const litCount = useMemo(() => lit.reduce((a, b) => a + b, 0), [lit]);
+  // How far each world has grown (release 3), and the ships out between them (release 4).
+  const grownKey = JSON.stringify(Object.entries(s.legacy.worlds ?? {}).map(([k, d]) => [k, d.stage]));
+  const grown = useMemo(() => {
+    const out = new Uint8Array(WORLDS.length);
+    for (const [k, stage] of JSON.parse(grownKey) as [string, number][]) {
+      const i = worldIndexOf(k);
+      if (i >= 0) out[i] = stage;
+    }
+    return out;
+  }, [grownKey]);
+  const shipsKey = JSON.stringify((s.legacy.expeditions ?? []).map((e) => [e.from, e.to, e.depart, e.back]));
+  const ships = useMemo(
+    () =>
+      (JSON.parse(shipsKey) as [string, string, number, number][])
+        .map(([from, to, depart, back]) => ({ from: worldIndexOf(from), to: worldIndexOf(to), depart, back }))
+        .filter((x) => x.from >= 0 && x.to >= 0),
+    [shipsKey],
+  );
   const mainLit = mainKey ? mainKey.split(',').length : 0;
   const bonus = Math.floor(myriadDaos(s) / MYRIAD_BONUS_EVERY) * MYRIAD_BONUS_PCT;
 
@@ -90,7 +117,7 @@ export function GalaxyPage() {
 
         {drawn ? (
           <Suspense fallback={<div className="galaxy-stage galaxy-waiting">Gathering the stars…</div>}>
-            <GalaxyScene lit={lit} view={view} onPickWorld={pickWorld} onPickRegion={pickRegion} light={lightWalk} still={reducedMotion} />
+            <GalaxyScene lit={lit} grown={grown} ships={ships} view={view} onPickWorld={pickWorld} onPickRegion={pickRegion} light={lightWalk} still={reducedMotion} />
           </Suspense>
         ) : null}
         <div className="row wrap faint text-xs" style={{ gap: 12 }}>
@@ -111,6 +138,7 @@ export function GalaxyPage() {
         </span>
       </section>
 
+      <WorldsSummary />
       <Collection lit={lit} onPick={pickWorld} />
     </div>
   );
@@ -141,6 +169,7 @@ function WorldCard({ world, lit, small, onRegion, go }: { world: WorldEntry; lit
                 : `Arrives as your universe goes on forming, after ${((world.small ?? 0) - small).toLocaleString()} more small Daos.`
               : `Arrives once you forge a universe of your own, at ${realmTitle(UNIVERSE_REALM)}.`}
       </span>
+      {lit && <WorldGrowthPanel world={world} />}
       <div className="row wrap" style={{ gap: 6 }}>
         <button type="button" className="small" onClick={() => onRegion(world.region)}>
           Back to {world.region}

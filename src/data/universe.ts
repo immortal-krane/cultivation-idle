@@ -231,8 +231,8 @@ export const EPOCH_BY_ID = Object.fromEntries([...EPOCHS, ...SECOND_EPOCHS].map(
 
 /** A whole world holds this many Daos: the game's own, each of them once it stands at Unity, and the small Daos. */
 export const MYRIAD_DAOS_TOTAL = 3000;
-/** How many of them are small Daos (data/smallDaos.ts). */
-export const SMALL_DAOS_TOTAL = 2918;
+/** How many of them are small Daos (data/smallDaos.ts): 2,918 until the Whip and the Fan became Daos of the game's own (stage 42). */
+export const SMALL_DAOS_TOTAL = 2916;
 /** What brings the small ones: every epoch formed, every realm past Dao Ancestor, and all the Daos at Unity between them. */
 export const MYRIAD_PER_EPOCH = 100;
 export const MYRIAD_PER_REALM = 30;

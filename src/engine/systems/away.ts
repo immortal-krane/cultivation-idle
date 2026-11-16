@@ -141,6 +141,8 @@ export function activityLabel(a: ActionState | null): string {
       return 'Contemplating a Dao';
     case 'comprehendUnique':
       return 'Comprehending your own Dao';
+    case 'tendWorld':
+      return 'Tending a world';
   }
 }
 
@@ -156,6 +158,8 @@ export function activityKey(a: ActionState | null): string {
       return `dungeon:${a.dungeonId}`;
     case 'contemplate':
       return `contemplate:${a.daoId}`;
+    case 'tendWorld':
+      return `tendWorld:${a.world}`;
     default:
       return a.type;
   }

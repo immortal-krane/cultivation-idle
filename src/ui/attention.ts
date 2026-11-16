@@ -22,6 +22,7 @@ export function activityLabel(s: GameState): string {
   if (action?.type === 'meditate') return '🧘 Meditating';
   if (action?.type === 'contemplate') return `☯️ Contemplating ${DAOS[action.daoId].name}`;
   if (action?.type === 'comprehendUnique') return '☯️ Comprehending your own Dao';
+  if (action?.type === 'tendWorld') return '🌏 Tending a world';
   if (action?.type === 'temper') return '🔥 Tempering body';
   if (action?.type === 'nurtureSoul') return '👁️ Nurturing the soul';
   if (action?.type === 'refineDantian') return s.dantianWork.target === 'core' ? '🌕 Refining the Golden Core' : '🏛️ Refining the Foundation';

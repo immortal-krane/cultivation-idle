@@ -23,7 +23,7 @@ import { createInitialState, SAVE_VERSION } from './state';
 import { breakthroughChance } from './systems/cultivation';
 import { contemplateBlocker, feedDaos, isDaoAtBottleneck, isDaoReady, masteredDaos, masteryModifierSources, tickContemplation, timeToBottleneck } from './systems/dao';
 
-// The Daos (the owner's list): eighty-two in four kinds, each fed by what it is about; your own Dao
+// The Daos (the owner's list): eighty-four in four kinds, each fed by what it is about; your own Dao
 // asked by the immortal realms; Dao Mastery; and the Dao page's pass.
 
 function game(realm = 3): Game {
@@ -40,18 +40,18 @@ function game(realm = 3): Game {
   return g;
 }
 
-describe('the eighty-two Daos', () => {
+describe('the eighty-four Daos', () => {
   it('are the owner’s four kinds, every one named and given a bonus', () => {
-    expect(ALL_DAO_ORDER).toHaveLength(82);
+    expect(ALL_DAO_ORDER).toHaveLength(84);
     expect(daosIn('elemental')).toHaveLength(18);
     expect(daosIn('conceptual')).toHaveLength(20);
     expect(daosIn('cosmological')).toHaveLength(20);
-    expect(daosIn('specialized')).toHaveLength(24);
+    expect(daosIn('specialized')).toHaveLength(26);
     for (const id of ALL_DAO_ORDER) {
       expect(DAOS[id].perLevel.length, id).toBeGreaterThan(0);
       expect(DAOS[id].passiveSource, id).toBeTruthy();
     }
-    expect(new Set(ALL_DAO_ORDER.map((id) => DAOS[id].name)).size).toBe(82);
+    expect(new Set(ALL_DAO_ORDER.map((id) => DAOS[id].name)).size).toBe(84);
   });
 
   it('keep the first eight, so everyone’s progress carries over', () => {

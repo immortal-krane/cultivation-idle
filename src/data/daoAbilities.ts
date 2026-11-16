@@ -87,6 +87,8 @@ export const DAO_ABILITIES: DaoAbilityDef[] = [
   combat('saber', 'All the Weight', [100, 150, 200], (v) => `A strike after ${SABER_PAUSE_SEC} seconds without one of these does ${v}% more damage.`),
   combat('spear', 'The Straightest Line', [5, 4, 3], (v) => `Every ${v === 3 ? 'third' : v === 4 ? 'fourth' : 'fifth'} plain strike ignores all armour.`),
   combat('bow', 'The Only Moment', [40, 55, 70], (v, x) => `Your first strike against each foe has +${v}% crit chance and +${x}% crit damage.`, [25, 35, 50]),
+  combat('whip', 'The Crack at the End', [20, 30, 40], (v) => `When a plain strike crits, your next comes ${v}% of its time sooner.`),
+  combat('fan', 'A Breath of Air', [2, 3, 4], (v) => `Each blow that misses you gives back ${v}% of your qi.`),
   combat('staff', 'A Firm Stand', [10, 15, 20], (v) => `When hit, a ${v}% chance to answer at once with a strike.`),
   combat('fist', 'Nothing Between', [20, 30, 40], (v) => `+${v}% attack while you hold no weapon.`),
   combat('palm', 'Strikes Inward', [6, 9, 12], (v) => `Each blow also sends ${v}% of your attack to the soul, past all armour.`),

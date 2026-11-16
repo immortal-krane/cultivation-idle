@@ -17,7 +17,7 @@ import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENTS } from '../data/achievements';
 import { REGIONS, TECHNIQUE_SLOTS } from '../data/combat';
 import { PACES } from '../data/cycles';
 import { DAILY_TASK_COUNT } from '../data/daily';
-import { ALL_DAO_ORDER, DAO_CATEGORIES, DAO_LEVEL_NAMES, DAOS, daosIn, GREAT_DAO_REALM, masteryBonusPct, MAX_DAO_LEVEL, ownDaoRequirement, unityInPlaceOfOwn } from '../data/daos';
+import { ALL_DAO_ORDER, DAO_CATEGORIES, DAO_LEVEL_NAMES, DAOS, daosIn, GREAT_DAO_REALM, masteryBonusPct, MAX_DAO_LEVEL, ownDaoRequirement, unityInPlaceOfOwn, type DaoId } from '../data/daos';
 import { DUNGEONS } from '../data/dungeons';
 import { GU_LIST } from '../data/gu';
 import { PERKS, TREE_BRANCHES } from '../data/legacy';
@@ -44,6 +44,8 @@ import { FESTIVALS } from '../data/festivals';
 import { RACES } from '../data/races';
 import { BOARDS, RANKING_TIERS } from '../data/heavenlyRanking';
 import { GIFTS_OPENED_PER_DAY } from '../data/gifts';
+import { EXPEDITION_HOURS_MAX, EXPEDITION_HOURS_MIN, RULE_INFO, RULE_WORLDS, SANCTUARY_LEVELS, SANCTUARY_SLOTS, STEP_REALM, STEP_SEC, STEWARD_BASE, STEWARD_MAX, WORLD_KIND_NAMES, WORLD_STAGES } from '../data/worldGrowth';
+import { WORLD_LIT_LEVEL } from '../data/worlds';
 import { EPOCHS, MYRIAD_BONUS_EVERY, MYRIAD_BONUS_PCT, MYRIAD_DAOS_TOTAL, UNIVERSE_REALM } from '../data/universe';
 import { LECTURE_MIN_LEVEL } from '../engine/systems/immortal';
 import { CHAOS_TEMPER_MAX, CONDENSE_SEC, FATE_COST, FORGE_LEVELS, FORGE_PER_LEVEL, THRONE_SEATS, WELL_FILL_SEC } from '../engine/systems/beyond';
@@ -65,7 +67,7 @@ import { EQUIP_SETS } from '../data/equipSets';
 import { BURN_FLOOR_YEARS, LIFE_BURNS } from '../data/lifespan';
 import { UNLOCK_BY_KEY, type PageKey } from '../data/unlocks';
 import { WORLD_BOSSES } from '../data/worldBosses';
-import { describeModifier, pct } from '../ui/format';
+import { describeModifier, duration, pct } from '../ui/format';
 import { Scroll } from './parts';
 import { guideAnchor } from './guideIndex';
 
@@ -130,7 +132,7 @@ export function CultivationGuide() {
   return (
     <>
       <p className="wiki-lede">The daily loop: drawing qi in, opening the body to it, understanding the Dao, and the self that does all of it.</p>
-      <Toc pages={toc(['cultivation', 'meridians', 'dao', 'physique', 'gu', 'seclusion', 'soul', 'character'])} />
+      <Toc pages={toc(['cultivation', 'meridians', 'dao', 'galaxy', 'physique', 'gu', 'seclusion', 'soul', 'character'])} />
 
       <PageSection page="cultivation">
         <p>
@@ -411,6 +413,42 @@ export function CultivationGuide() {
           or one more companion at their side. Beyond Creation makes a being, once a life, which fights beside them and grows with five parts taken from great beasts. The Unwritten strikes out one
           thing a life: their last failed breakthrough or tribulation, or a curse. And at True Eternity the years stop counting, and there is a ladder with no top, a little more strength on each
           rung, and a board of its own on the Heavenly Ranking.
+        </p>
+      </PageSection>
+
+      <PageSection page="galaxy" title="The Three Thousand">
+        <p>
+          Every Dao there is, {MYRIAD_DAOS_TOTAL.toLocaleString()} of them, is a world in one galaxy that opens with the Dao page.
+          Your own Daos light their worlds at {DAO_LEVEL_NAMES[WORLD_LIT_LEVEL]}, in any life; the small Daos light theirs as they arrive
+          in a universe of your own. Turn and zoom the galaxy, fly to a region or a world, or search the list of every Dao.
+        </p>
+        <p>
+          <strong>Growing a world.</strong> A lit world opens into a planet of its own, one of {Object.keys(WORLD_KIND_NAMES).length} kinds
+          by its Dao&apos;s name and region, and grows in five steps: {WORLD_STAGES.join(', ')}. Each step asks an offering of its
+          region&apos;s goods (herbs, ores or wood) and spirit stones, then tending, an activity like contemplation: about{' '}
+          {STEP_SEC.map((x) => duration(x)).join(', ')} for the four steps. Habitable needs {realmTitle(STEP_REALM[1])}, Flourishing{' '}
+          {realmTitle(STEP_REALM[2])} and Sanctuary {realmTitle(STEP_REALM[3])}. Each step gives insight into the world&apos;s Dao (a small
+          world&apos;s goes to its region&apos;s great Dao); from Habitable on a keepsake of better goods, and at Sanctuary a Dao Fruit.
+          Grown worlds stay grown in every life.
+        </p>
+        <p>
+          <strong>Sanctuaries, stewards and ships.</strong> A world grown to Sanctuary can be made active: while it is, a great
+          Dao&apos;s sanctuary gives that Dao&apos;s bonus as if {SANCTUARY_LEVELS} levels more, and a small world&apos;s a share of its
+          region&apos;s great Dao. {SANCTUARY_SLOTS.map((t) => `${t.slots}${t.realm ? ` at ${realmTitle(t.realm)}` : ' at first'}`).join(', ')}{' '}
+          can be active at once, changed whenever you like. A disciple of your own can be sent to tend a world as its steward, at{' '}
+          {Math.round(STEWARD_BASE * 100)}% of your pace and more the further they have climbed (up to {Math.round(STEWARD_MAX * 100)}%), while you do
+          anything else; you still make the offerings. From a world grown to Habitable you can send a ship to any other lit
+          world: {EXPEDITION_HOURS_MIN} to {EXPEDITION_HOURS_MAX} hours there and back by real time, for spirit stones, bringing back that
+          region&apos;s goods, insight into its Dao and sometimes a rare find. The galaxy shows the ships crossing, and grown worlds
+          shine brighter, sanctuaries gold.
+        </p>
+        <p>
+          <strong>Worlds with a rule of their own.</strong>{' '}
+          {Object.entries(RULE_WORLDS).map(([dao, rule], i) => (
+            <span key={dao}>
+              {i > 0 ? ' ' : ''}The world of the {DAOS[dao as DaoId].name}: {RULE_INFO[rule!].name.toLowerCase()}. {RULE_INFO[rule!].says}
+            </span>
+          ))}
         </p>
       </PageSection>
 

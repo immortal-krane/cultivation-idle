@@ -3,7 +3,7 @@ import { ALL_DAO_ORDER } from '../../data/daos';
 import { SMALL_DAO_THEMES } from '../../data/smallDaos';
 import { MYRIAD_DAOS_TOTAL, SMALL_DAOS_TOTAL } from '../../data/universe';
 import { MAIN_DAO_REGION, WORLD_REGIONS } from '../../data/worlds';
-import { GALAXY_RADIUS, regionCentres, worldPositions, WORLDS } from './catalogue';
+import { GALAXY_RADIUS, regionCentres, worldPositions, worldSeed, WORLDS } from './catalogue';
 import { REGION_COLOUR } from './view';
 
 // The Three Thousand as worlds (roadmap stage 42): one world for every Dao, each in a place of its own
@@ -36,6 +36,14 @@ describe('the three thousand worlds', () => {
     }
     const centres = regionCentres(a);
     for (const r of WORLD_REGIONS) expect(centres[r.name].every(Number.isFinite), r.name).toBe(true);
+  });
+
+  it('a Dao that joins later takes a place of its own, and moves no world already there', () => {
+    const seeds = WORLDS.map(worldSeed);
+    expect(new Set(seeds).size).toBe(WORLDS.length);
+    // The first small Dao kept the seed it opened with, after the first eighty-two.
+    expect(worldSeed(WORLDS.find((w) => w.small === 0)!)).toBe(82);
+    expect(worldSeed(WORLDS.find((w) => w.daoId === 'sword')!)).toBe(ALL_DAO_ORDER.filter((id) => id !== 'whip' && id !== 'fan').indexOf('sword'));
   });
 
   it('put related themes close, and Life and Death across the galaxy from each other', () => {
