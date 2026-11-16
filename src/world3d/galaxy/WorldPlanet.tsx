@@ -128,11 +128,11 @@ const BODY_FRAG = /* glsl */ `
     vec3 c = col * lit + spec;
     // Veins of light: lava, void-fire, the shine of a radiant world.
     float v = abs(fbm(vDir * uNoise * 1.6 + uSeed * 1.7) - 0.5);
-    float vein = smoothstep(0.045, 0.0, v) * uGlow * (1.0 - sea);
+    float vein = (1.0 - smoothstep(0.0, 0.045, v)) * uGlow * (1.0 - sea);
     c += uGlowC * vein * (0.7 + 0.3 * sin(uTime * 1.3 + h * 18.0));
     c += uGlowC * uGlow * 0.08 * (1.0 - lit);
     // Lights on the night side of a world that is lived on.
-    float night = smoothstep(0.05, -0.25, day);
+    float night = (1.0 - smoothstep(-0.25, 0.05, day));
     float town = step(0.86, hash3(floor(vDir * 90.0 + uSeed))) * (1.0 - sea);
     c += vec3(1.0, 0.78, 0.45) * town * night * uCities;
     // Starlight glittering on it.
@@ -180,7 +180,7 @@ const AIR_FRAG = /* glsl */ `
   void main() {
     // Seen from inside the shell: brightest just off the surface, fading to nothing at its edge.
     float d = abs(dot(vNormalV, vec3(0.0, 0.0, 1.0)));
-    float f = smoothstep(0.0, 0.42, d) * smoothstep(0.95, 0.4, d);
+    float f = smoothstep(0.0, 0.42, d) * (1.0 - smoothstep(0.4, 0.95, d));
     gl_FragColor = vec4(uColour * f * f * uStrength * 0.8, 1.0);
   }
 `;
@@ -204,7 +204,7 @@ const RING_FRAG = /* glsl */ `
   void main() {
     float r = (length(vXY) - uInner) / (uOuter - uInner);
     float bands = 0.45 + 0.55 * noise3(vec3(r * 38.0, uSeed, 0.0));
-    float edge = smoothstep(0.0, 0.08, r) * smoothstep(1.0, 0.85, r);
+    float edge = smoothstep(0.0, 0.08, r) * (1.0 - smoothstep(0.85, 1.0, r));
     float a = atan(vXY.y, vXY.x);
     float gap = mix(1.0, step(0.42, noise3(vec3(a * 2.2 + uSeed, r * 3.0, 1.0))), uBroken);
     gl_FragColor = vec4(uColour, bands * edge * gap * 0.75);
