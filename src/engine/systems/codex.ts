@@ -4,6 +4,7 @@ import { LOT_POOL } from '../../data/auction';
 import { RUINED_OUTPUT } from '../../data/crafting';
 import { DUNGEONS, TREATISE_ITEM } from '../../data/dungeons';
 import { EXCHANGE_POOL, TALLY } from '../../data/caches';
+import { ROAD_FIND_WEIGHTS } from '../../data/roads';
 import { ITEM_LIST, ITEMS } from '../../data/items';
 import { ALL_MAP_REGIONS } from '../../data/map';
 import { COMMON_TREASURY, SECTS } from '../../data/sects';
@@ -125,6 +126,10 @@ function buildSources(): Record<string, ItemSource[]> {
   }
   // Buried caches in the walk (data/caches.ts), and what their tallies buy.
   add(TALLY, { text: 'Dug up from the caches buried in every land each day: walk a land to find them', hint: 'Buried out in the wilds', page: 'world' });
+  // Rare finds that open roads (roadmap stage 46, data/roads.ts).
+  for (const r of ROAD_FIND_WEIGHTS) {
+    add(r.itemId, { text: 'Glinting in the wilds of a land now and then: walk it and pick it up by hand. Sometimes a boss leaves one', hint: 'A glint in the walk', page: 'world' });
+  }
   for (const e of EXCHANGE_POOL) add(e.itemId, { text: `The Tally Exchange, for ${e.price} Jade Tallies, in the weeks it is on the shelf`, hint: 'From the Tally Exchange', page: 'world' });
   for (const b of WORLD_BOSSES) {
     for (const x of [...b.silver, ...b.gold]) add(x.itemId, { text: `A share of the spoils from ${b.name}`, hint: 'From a world boss', page: 'combat', to: 'combat:events-boss' });

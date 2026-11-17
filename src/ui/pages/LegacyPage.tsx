@@ -20,6 +20,7 @@ import { describeModifier, fmt, fmtBar } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
 import { RebirthLedgerPanel } from './RebirthLedger';
+import { LeftInTheWorld, PastRecordFold, ThisLifeRecord } from './LifeRecord';
 
 
 export function LegacyPage() {
@@ -102,6 +103,9 @@ export function LegacyPage() {
         </section>
       </div>
 
+      <ThisLifeRecord />
+      <LeftInTheWorld />
+
       <section className="panel col mb-4">
         <div className="spread wrap">
           <h3>Reincarnate Now</h3>
@@ -139,7 +143,8 @@ export function LegacyPage() {
       {s.legacy.pastLives.length > 0 && (
         <section className="panel col mt-4">
           <h3>Past Lives</h3>
-          <div className="kv detail-3">
+          {/* Every level of detail: a record of each life is what this list is for (roadmap stage 46). */}
+          <div className="kv">
             {[...s.legacy.pastLives].reverse().map((life) => (
               <Fragment key={life.life}>
                 <span>
@@ -148,6 +153,7 @@ export function LegacyPage() {
                 <span>
                   {realmStageName(life.realm, life.stage)} · {Math.floor(life.ageYears)} yrs · {life.cause === 'oldAge' ? 'old age' : 'reincarnated'} ·{' '}
                   <span className="gold">+{fmt(life.imprints)}</span>
+                  {life.marks && <PastRecordFold record={life.marks} />}
                   {life.story && <LifeStoryFold story={life.story} />}
                 </span>
               </Fragment>

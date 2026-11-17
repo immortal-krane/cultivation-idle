@@ -55,6 +55,8 @@ import { onPartnerKill } from './companions';
 import { onDiscipleKill } from './lineage';
 import { COMPANION_STRIKE_SEC } from '../../data/beasts';
 import { amount } from '../numText';
+import { markFightWon, markKill, markTalismanEscape } from './lifeMarks';
+import { bossRoadFind } from './roads';
 
 export const RESPAWN_SEC = 1.5;
 export const IN_COMBAT_HP_REGEN_PCT = 0.3;
@@ -871,6 +873,19 @@ export function startDungeon(g: GameContext, dungeonId: string, runs?: number): 
   const s = g.state;
   const d = DUNGEON_BY_ID[dungeonId];
   if (!d) return false;
+  // A sealed vault (roadmap stage 46, data/roads.ts): a key turned in its door, one run a key.
+  if (d.key) {
+    const v = MONSTERS[d.monsters[d.monsters.length - 1]];
+    if (v && v.realm > s.player.realm) {
+      g.log(`The ${d.name} is sealed beyond your realm.`, 'warning');
+      return false;
+    }
+    if (itemCount(s, d.key) <= 0) {
+      g.log(`The ${d.name} opens only to a ${ITEMS[d.key]?.name ?? 'key'}.`, 'warning');
+      return false;
+    }
+    runs = 1;
+  }
   if (s.spiritStones < d.entryStones) {
     g.log(`Entering the ${d.name} costs ${amount(d.entryStones)} spirit stones.`, 'warning');
     return false;
@@ -880,6 +895,7 @@ export function startDungeon(g: GameContext, dungeonId: string, runs?: number): 
     return false;
   }
   spendStones(s, d.entryStones, 'Dungeons');
+  if (d.key) removeItem(s, d.key, 1);
   const total = runs === undefined ? undefined : Math.max(1, Math.floor(runs));
   s.action = total === undefined ? { type: 'dungeon', dungeonId, index: 0 } : { type: 'dungeon', dungeonId, index: 0, runs: total - 1 };
   s.combat = newCombatState(d.monsters[0]);
@@ -971,7 +987,8 @@ function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef): void 
   addStat(s, `dungeon_${d.id}`);
   g.log(`${d.name} cleared in ${Math.round(c.dungeonElapsed)}s. The chest holds ${amount(stones)} spirit stones.`, 'success');
 
-  const left = s.action?.type === 'dungeon' ? s.action.runs : undefined;
+  // A sealed vault is one run a key: out once its guardian falls.
+  const left = d.key ? 0 : s.action?.type === 'dungeon' ? s.action.runs : undefined;
   if (left === 0) {
     // The runs asked for are done: out, with no new entry paid.
     g.log(`You leave the ${d.name}: the runs you set are done.`, 'info');
@@ -1021,6 +1038,9 @@ export function killExperience(g: GameContext, m: MonsterDef): void {
   addStat(s, 'kills');
   addStat(s, `kill_${m.id}`);
   if (m.realm > s.player.realm) addStat(s, 'killsAboveRealm');
+  markKill(g, m);
+  // Now and then a boss leaves a road behind (systems/roads.ts).
+  bossRoadFind(g, m);
   onCompanionKill(g, m);
   onPartnerKill(g);
   onDiscipleKill(g);
@@ -1044,6 +1064,8 @@ function onKill(g: GameContext, m: MonsterDef): void {
   const painted = s.daoPowers.painted ? MONSTERS[s.daoPowers.painted] : null;
   if (abilityValue(s, 'painting') && (!painted || m.attack >= painted.attack)) s.daoPowers.painted = m.id;
   killExperience(g, m);
+  // How near the end this fight came, for the record of this life (systems/lifeMarks.ts).
+  markFightWon(s, m, s.player.hp / Math.max(1, playerStats(s, g.mods()).maxHp));
   gainSupremeMastery(g, !!m.boss);
   // A Dao trial ends with its lord: judged, and the fight over (systems/daoTrials.ts).
   if (s.combat?.trial) {
@@ -1357,7 +1379,8 @@ export function tickCombat(g: GameContext, dt: number): void {
         if (goldenBodyHolds(g, playerStats(s, g.mods()).maxHp, Date.now())) return;
         if (turnDefeatAside(g)) return;
         if (doorHeldOpen(g)) return;
-        if (!tryEscape(g)) onDefeat(g, m);
+        if (tryEscape(g)) markTalismanEscape(s, m);
+        else onDefeat(g, m);
         return;
       }
     }

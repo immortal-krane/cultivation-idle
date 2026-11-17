@@ -3,6 +3,7 @@ import { ITEMS } from '../../data/items';
 import { TIERS, type DishEntry, type SettlementDef, type StallEntry, type TeaDef } from '../../data/settlements';
 import { itemCount } from '../../engine/systems/inventory';
 import { isJunk, isLocked, junkForSale, menuHere, stallsHere, teasHere } from '../../engine/systems/settlement';
+import { courtesyHere } from '../../engine/systems/recognition';
 import { AmountSlider, ModifierList } from '../components';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
@@ -42,6 +43,7 @@ export function MarketVenue({ town }: { town: SettlementDef }) {
       <MerchantStalls />
       <span className="faint text-xs">
         {stock.length} on the shelves · pays {Math.round(100 / rule.markup)}% of what it charges
+        {courtesyHere(s) > 0 && <span className="jade"> · a courtesy price for you: {Math.round(courtesyHere(s) * 100)}% off its goods</span>}
       </span>
 
       <div className="tabs" role="tablist" aria-label="Market side">

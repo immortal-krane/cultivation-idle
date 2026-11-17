@@ -8,6 +8,7 @@ import { landFor, type LandProfile } from './regions';
 import { alongSegment, baseHeight, CLEARING, clearingHeight, heightAt, type Lake, type Pad, type River, type Road, type Shaped } from './terrain';
 import { bridgeRoads, layLake, layLavaFlow, layRiver, roadKeep } from './water';
 import { GROUND_RADIUS } from '../data/hunt';
+import { HIDDEN_PLACES } from '../data/hiddenPlaces';
 import { fallFor, groundsOf, groundSpot, LANDMARK_SIZE, landmarksOf, landmarkSpot, placeSecrets, placeSpots, roadOut, WAYSTONE_RADIUS, wayBearings, type Fall, type GatherSpot, type GroundSpot, type Keep, type LandmarkSpot, type SecretSpot, type Waystone } from './wilds';
 
 /**
@@ -703,6 +704,51 @@ export function siteFor(regionId: string): Site {
   };
   cache.set(regionId, site);
   return site;
+}
+
+// ── Hidden places (roadmap stage 46) ─────────────────────────────────────────────────────────────
+
+/** A hidden place, laid out: where it stands and its pieces, which nothing collides with. */
+export interface HiddenSpot {
+  id: string;
+  name: string;
+  x: number;
+  z: number;
+  r: number;
+  pieces: Piece[];
+}
+
+const hiddenCache = new WeakMap<Site, HiddenSpot[]>();
+
+/**
+ * Where a land's hidden places stand (data/hiddenPlaces.ts): out near the edge, on the land as it
+ * is, clear of everything the site already holds. Laid out apart from the site, so the site is the
+ * same whether or not a map has marked them; the walk draws one only once it has.
+ */
+export function hiddenLayout(site: Site): HiddenSpot[] {
+  const had = hiddenCache.get(site);
+  if (had) return had;
+  const style: Style = { roof: '#5a5048', wall: '#cfc6b4', pillar: '#6f5a44', base: '#8a857a' };
+  const keep: Keep[] = [
+    ...site.landmarks.map((l) => ({ x: l.x, z: l.z, r: LANDMARK_SIZE[l.kind] + 14 })),
+    ...site.waystones.map((w) => ({ x: w.x, z: w.z, r: 10 })),
+    ...site.secrets.map((x) => ({ x: x.x, z: x.z, r: 10 })),
+    ...site.spots.map((x) => ({ x: x.x, z: x.z, r: 6 })),
+    ...site.grounds.map((g) => ({ x: g.x, z: g.z, r: g.r * 0.8 })),
+    { x: site.spawn.x, z: site.spawn.z, r: 24 },
+  ];
+  const out: HiddenSpot[] = [];
+  for (const def of HIDDEN_PLACES.filter((p) => p.regionId === site.regionId)) {
+    const at = landmarkSpot(site.land, { id: def.id, regionId: def.regionId, name: def.name, kind: def.kind, bearing: def.bearing, dist: def.dist, lore: def.lore, dao: def.dao }, site.solids, [
+      ...keep,
+      ...out.map((o) => ({ x: o.x, z: o.z, r: o.r + 10 })),
+    ]);
+    const rot = Math.atan2(-at.x, -at.z);
+    const pieces = layLandmark(def.kind, def.id, at.x, at.z, rot, style).map((p) => ({ ...p, solid: false, y: heightAt(site.land, p.x, p.z) }));
+    out.push({ id: def.id, name: def.name, x: at.x, z: at.z, r: LANDMARK_SIZE[def.kind] + 4, pieces });
+  }
+  hiddenCache.set(site, out);
+  return out;
 }
 
 // ── The sect you founded (Roadmap stage 3) ───────────────────────────────────────────────────────

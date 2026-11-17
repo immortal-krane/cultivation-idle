@@ -6,6 +6,7 @@ import { ladderTechniques } from './techniqueLadder';
 import { addCatalogueDrops, catalogueTechniques } from './catalogueArts';
 import type { LootEntry, MonsterDef, PathDef, PathId, RegionDef, TechniqueDef } from './types';
 import { AMMO } from './ammo';
+import { vaultGuardians } from './roads';
 
 export const PATHS: Record<PathId, PathDef> = {
   jian: {
@@ -878,6 +879,9 @@ monsters.push(...belowM);
 export const MONSTERS: Record<string, MonsterDef> = Object.fromEntries(monsters.map((m) => [m.id, m]));
 // Their scrolls fall from the bosses of their realm.
 addCatalogueDrops(MONSTERS);
+// The sealed vaults' guardians (roadmap stage 46, data/roads.ts), made from their realms' bosses
+// once those have their scrolls. Not lords of any realm: they wait behind a sealed door.
+for (const g of vaultGuardians(monsters)) MONSTERS[g.id] = g;
 
 /**
  * The creatures of the eight lands painted onto the big map (2026-10-23).
@@ -1097,7 +1101,7 @@ for (const m of Object.values(MONSTERS)) {
 
 /** The lords of a realm: an immortal breakthrough asks you to have beaten one (systems/cultivation.ts). */
 export function realmLords(realm: number): MonsterDef[] {
-  return Object.values(MONSTERS).filter((m) => m.boss && m.realm === realm);
+  return Object.values(MONSTERS).filter((m) => m.boss && m.realm === realm && !m.guardian);
 }
 export function monsterThreat(realm: number): number {
   return THREAT.get(realm) ?? 1;

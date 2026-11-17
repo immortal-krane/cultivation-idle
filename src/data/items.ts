@@ -5,6 +5,7 @@ import { highGear } from './highCrafting';
 import { ammoItems } from './ammo';
 import { highRealmParts } from './highRealms';
 import { SECT_GEAR_IDS, sectGear } from './sectGear';
+import { ROAD_ITEMS } from './roads';
 import { decorItems } from './abodeRooms';
 import { festivalItems } from './festivals';
 import { belowItems } from './worldBelow';
@@ -744,6 +745,8 @@ list.push(
 );
 // Each sect's own gear (data/sectGear.ts), made to one standard and never graded by a forge.
 list.push(...sectGear());
+// Rare finds that open new roads (roadmap stage 46, data/roads.ts).
+list.push(...ROAD_ITEMS);
 
 const variants: ItemDef[] = [];
 for (const base of list) {

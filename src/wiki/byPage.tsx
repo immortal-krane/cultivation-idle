@@ -1,5 +1,11 @@
 import { Fragment, type ReactNode } from 'react';
 import { DAO_UNITY } from '../data/daoUnity';
+import { DEED_WORTH, NAME_RANKS } from '../data/lifeMarks';
+import { ART_REMEMBERED, LINES_PER_LIFE } from '../data/lifeEchoes';
+import { REGARDS } from '../data/recognition';
+import { HIDDEN_PLACES } from '../data/hiddenPlaces';
+import { LOST_RECIPES, VAULTS } from '../data/roads';
+import { LORD_GIFT_PIECES, LORD_WORD_DAYS, WORD_BOND_LEVEL, WORD_CLOSENESS } from '../engine/systems/lordNod';
 import { LOWER_REALMS_OPEN, SCRIPTURE_EVERY } from '../engine/systems/lowerRealms';
 import { LOWER_REALMS_TOTAL } from '../data/lowerRealms';
 import { CLAN_LINE_MAX } from '../engine/systems/clan';
@@ -369,6 +375,13 @@ export function CultivationGuide() {
         <p>
           When the Dao you contemplate fills to its bottleneck or clouds after a failed attempt, you return to meditation, or
           move on to a Dao you chose on the page.
+        </p>
+        <p>
+          <strong>A lord&rsquo;s acknowledgement.</strong> Every immortal breakthrough asks for a lord of your realm&rsquo;s
+          acknowledgement. Beating one in a fight is the quickest way. A gift works too: {LORD_GIFT_PIECES} pieces of crafted work
+          from the best recipes you can make, nothing locked or starred. So does a word on your behalf, answered in{' '}
+          {LORD_WORD_DAYS} days, from a Dao companion at bond level {WORD_BOND_LEVEL}, a disciple at closeness {WORD_CLOSENESS} or a
+          sect you founded. Both wait under the requirement on the Cultivation page.
         </p>
         <p>
           <strong>The immortal realms&rsquo; own things.</strong> From Void Refinement, two Void Rifts open somewhere in the mortal
@@ -934,7 +947,7 @@ export function FortuneGuide() {
           tasks, paid in the Almanac on the Character page.
         </p>
         <p>
-          Every realm has encounters of its own, {OPPORTUNITIES.filter((o) => !o.followUpOnly).length} in all, from a hidden
+          Every realm has encounters of its own, {OPPORTUNITIES.filter((o) => !o.followUpOnly && !o.echo).length} in all, from a hidden
           spring to a thought the world never finished; the ones written for your realm come most often. Some choices are
           remembered, and the people in them come back a day or more later with a second part, shaped by what you did. The
           Record tab keeps every encounter you have met and what you chose.
@@ -1004,6 +1017,17 @@ export function WorldGuide() {
           <strong>Walking.</strong> From any town you can walk the region in 3D: its town and sect, its landmarks and secrets,
           gathering spots to pick by hand, and hunting grounds whose kings wait in their lairs. Your Dao companion, the disciple
           at your side and your beasts walk with you, and some beasts can be ridden.
+        </p>
+        <p>
+          <strong>What the walk holds for those who look.</strong> On some days something glints in a land&rsquo;s wilds, to be
+          picked up by hand, and on some days a traveller is out there to speak with: a tea seller, a lost child, a swordsman who
+          asks for three exchanges. A glint is a rare find that opens a road, read or used from your Storage Ring. An{' '}
+          <strong>old map fragment</strong> marks a hidden place in one of the {HIDDEN_PLACES.length} lands, found once a life by
+          walking to it, which teaches a quarter of a level of its Dao. A <strong>torn recipe page</strong> teaches one of{' '}
+          {LOST_RECIPES.length} lost recipes no master sells, which make these roads themselves. A <strong>sealed key</strong>{' '}
+          opens one of {VAULTS.length} sealed vaults, once, among the dungeons, each with a guardian of its own. A{' '}
+          <strong>hermit&rsquo;s token</strong> calls a wandering master within the hour, who teaches the next art your path is
+          keeping for later or gives a Dao lesson. Now and then a boss leaves one of them behind.
         </p>
         <p>
           <strong>Travelling merchants.</strong> {MERCHANTS.length} merchants go round the towns, staying {MERCHANT_STAY_DAYS}{' '}
@@ -1373,6 +1397,33 @@ export function LegacyGuide() {
           When a life ends, by old age or by choice, it pays Dao Imprints for how far it climbed (in full only beyond the
           furthest an earlier life reached) and for its grades, gates and Daos. Imprints buy perks that last into every life
           after.
+        </p>
+        <p>
+          <strong>What a life is remembered by.</strong> Each life keeps a few lines: your first master, the strongest foe you
+          brought down, the rival you crossed most, your narrowest escape (a fight won below a quarter of your vitality, a
+          tribulation stood the same way, or an Escape Talisman&rsquo;s flare) and the weapon you carried furthest. The Legacy page
+          shows this life&rsquo;s so far, and Past Lives keeps every one.
+        </p>
+        <p>
+          <strong>A weapon that earns a name.</strong> The weapon in your hand counts its deeds: a kill counts {DEED_WORTH.kill}, a
+          boss {DEED_WORTH.boss} and a tribulation stood {DEED_WORTH.storm}. At {NAME_RANKS[0].deeds.toLocaleString('en-US')} it earns a
+          name, chosen by what it has done most, and its name grows at{' '}
+          {NAME_RANKS.slice(1).map((r) => r.deeds.toLocaleString('en-US')).join(', ')}. A name adds {NAME_RANKS[0].pct}% to{' '}
+          {NAME_RANKS[NAME_RANKS.length - 1].pct}% of that weapon&rsquo;s own stats. Rename it from its slot in the Storage Ring.
+        </p>
+        <p>
+          <strong>Left in the world.</strong> A life that ends leaves things behind, and a later life meets each of them once, as an
+          opportunity: every weapon that earned a name, lying in a tomb and made over for one realm below yours with its name and deeds
+          kept; the families of up to {LINES_PER_LIFE} disciples you were close to, whose descendant can wait at your door to be taught;
+          and the art you cast most, still taught in your name, where your hands remember {Math.round(ART_REMEMBERED * 100)}% of its old
+          mastery. The Legacy page lists what is still waiting.
+        </p>
+        <p>
+          <strong>How the world treats you.</strong> The higher your realm, the more the world defers to you, from &ldquo;young friend&rdquo;
+          to &ldquo;ancestor&rdquo; (the Character page says what you are called). A region whose roads ask {REGARDS[0].gap} or more
+          realms less than yours receives you as someone it respects: nothing on its roads dares an ambush, and its market keeps a{' '}
+          {REGARDS[0].discountPct}% courtesy price on its goods, {REGARDS[REGARDS.length - 1].discountPct}% from {REGARDS[REGARDS.length - 1].gap}{' '}
+          realms above. Gear keeps its price.
         </p>
         <p>
           <strong>The Imprint Tree.</strong> The perks grow on {TREE_BRANCHES.length} branches round your soul:{' '}

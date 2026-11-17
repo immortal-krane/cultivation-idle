@@ -30,6 +30,7 @@ import { beginStorm, runTribulation, stormUnattended, strikeStorm, type StormStr
 import { seclusionMultiplier } from './seclusion';
 import { runTrial } from './heartDemon';
 import { learnAllReachedArts } from './combat';
+import { lordNod, lordNodMet } from './lordNod';
 
 /** Fraction of full cultivation speed gained while not meditating (no cycles, no stability). */
 export const PASSIVE_CULTIVATION = 0.1;
@@ -291,9 +292,13 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
   if (lords.length) {
     const beaten = lords.some((m) => (s.stats[`kill_${m.id}`] ?? 0) > 0);
     const named = lords.map((m) => m.name);
+    // Or acknowledged without a blow, by a gift of your crafts or a word on your behalf (roadmap
+    // stage 46, systems/lordNod.ts). The fight stays the quickest way.
+    const nod = lordNod(s);
+    const how = nod?.by === 'gift' ? ' (acknowledged for your gift)' : nod?.by === 'word' ? (nod.daysLeft > 0 ? ` (a word on your behalf, answered in ${nod.daysLeft} days)` : ' (acknowledged on a word for you)') : '';
     requirements.push({
-      label: `Defeat a lord of your realm: ${named.length > 1 ? `${named.slice(0, -1).join(', ')} or ${named[named.length - 1]}` : named[0]}`,
-      met: beaten,
+      label: `Defeat a lord of your realm: ${named.length > 1 ? `${named.slice(0, -1).join(', ')} or ${named[named.length - 1]}` : named[0]}, or win one's acknowledgement${how}`,
+      met: beaten || lordNodMet(s),
       ...(() => {
         const region = REGIONS.find((r) => r.monsters.includes(lords[0].id));
         return region ? { go: `combat:${region.id}`, focus: `beast:${lords[0].id}` } : {};

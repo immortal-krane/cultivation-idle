@@ -5,6 +5,7 @@ import { RealmEmblem } from '../art/Art';
 import { PerkShop } from './LegacyPage';
 import { RebirthLedgerPanel, WheelChoices } from './RebirthLedger';
 import { fmt } from '../format';
+import { RecordLines } from './LifeRecord';
 import { useGame } from '../useGame';
 import './creation.css';
 
@@ -40,6 +41,12 @@ export function RebirthScreen() {
             <span>Cause</span>
             <span>{oldAge ? 'Old age' : 'Chose reincarnation'}</span>
           </div>
+          {life.marks && (
+            <>
+              <h3>Remembered by</h3>
+              <RecordLines record={life.marks} />
+            </>
+          )}
         </section>
 
         <section className="panel col">

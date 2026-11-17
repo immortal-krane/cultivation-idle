@@ -205,6 +205,22 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  122: (raw) => {
+    // A life worth remembering (roadmap stage 46, release 1): this life's marks start from here, with
+    // the master you already have as the first, and no weapon has done anything yet.
+    raw.lifeMarks ??= { firstMaster: raw.lineage?.formerMasters?.[0] ?? raw.lineage?.masterId ?? null, greatestFoe: null, narrowest: null };
+    raw.weaponDeeds ??= {};
+    // Release 3: no lord has been answered without a fight yet.
+    raw.lordNods ??= [];
+    raw.roads ??= { recipes: [], revealed: [], found: [], glints: [], riceDay: {}, wanderers: [] };
+    // Release 2: nothing a past life left in the world yet. Lives already lived kept no record of
+    // their weapons, disciples or arts, so the echoes begin with the next life to end.
+    if (raw.legacy) {
+      raw.legacy.echoes ??= [];
+      raw.legacy.echoUid ??= 1;
+    }
+    return raw;
+  },
   121: (raw) => {
     // Scenes you play (roadmap stage 45, release 3): none played yet.
     if (raw.story) raw.story.played ??= {};

@@ -6,6 +6,7 @@ import { highRecipes } from './highCrafting';
 import { ammoRecipes } from './ammo';
 import { glyphActions } from './enchanting';
 import { gatherToolActions } from './gatheringTools';
+import { LOST_RECIPES } from './roads';
 
 export const SKILLS: Record<SkillId, SkillDef> = {
   herbGathering: {
@@ -514,6 +515,8 @@ actions.push(...ammoRecipes());
 actions.push(...pastNinetyNineActions());
 actions.push(...glyphActions());
 actions.push(...gatherToolActions());
+// Lost recipes, taught only by a torn recipe page (roadmap stage 46, data/roads.ts).
+actions.push(...LOST_RECIPES);
 
 export const SKILL_ACTIONS: Record<string, SkillActionDef> = Object.fromEntries(actions.map((a) => [a.id, a]));
 

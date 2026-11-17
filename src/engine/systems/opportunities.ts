@@ -30,6 +30,8 @@ import { nextFloat } from '../rng';
 import { grantTreasure, rollTreasureFor, treasureDef } from './treasures';
 import { gainTreasureLead } from './treasureLeads';
 import { amount } from '../numText';
+import { echoFill, echoWaiting, meetEcho, settleEcho } from './lifeEchoes';
+import { teachHermitArt } from './roads';
 
 // Opportunities (机缘). See docs/SPEC.md (M1.5) §2 and docs/SPEC.md (M4) §3–4.
 
@@ -72,7 +74,8 @@ export function discoverOpportunity(g: GameContext, source: OpportunitySource, n
       (!o.path || o.path === s.player.activePath) &&
       !present.has(o.id) &&
       (!o.rival || eligibleRivals(s, o.rival).length > 0) &&
-      (!o.companion || eligibleCompanions(s, o.companion).length > 0),
+      (!o.companion || eligibleCompanions(s, o.companion).length > 0) &&
+      (!o.echo || echoWaiting(s, o.echo) !== null),
   );
   if (!candidates.length) return false;
   // The encounters written for your own band come first; the early ones still turn up, less often,
@@ -89,6 +92,12 @@ export function discoverOpportunity(g: GameContext, source: OpportunitySource, n
     companionId = candidates[randInt(s.rng, 0, candidates.length - 1)].id;
   }
   const inst: OpportunityInstance = { uid: s.opportunities.nextUid++, id: def.id, foundAt: now, realm: s.player.realm, rivalId, companionId };
+  // An echo of a past life: which one, and the words it fills in (systems/lifeEchoes.ts).
+  const echo = def.echo ? echoWaiting(s, def.echo) : null;
+  if (echo) {
+    inst.echo = echo.uid;
+    inst.fill = echoFill(echo);
+  }
   s.opportunities.inbox.push(inst);
   addStat(s, 'opportunitiesFound');
   noteMet(s, def.id);
@@ -142,6 +151,7 @@ export function fillText(inst: OpportunityInstance, text: string): string {
   const rival = inst.rivalId ? RIVAL_BY_ID[inst.rivalId] : undefined;
   const companion = inst.companionId ? COMPANION_BY_ID[inst.companionId] : undefined;
   let out = rival ? fillPronouns(text.replaceAll('{rival}', rival.name), 'r', rival.gender) : text;
+  for (const [key, value] of Object.entries(inst.fill ?? {})) out = out.replaceAll(`{${key}}`, value);
   if (companion) {
     out = out
       .replaceAll('{companionMeet}', companion.meetText ?? `You cross paths with ${companion.name}, ${companion.title}.`)
@@ -353,6 +363,8 @@ function applyOutcome(g: GameContext, outcome: Outcome, inst: OpportunityInstanc
     const lead = gainTreasureLead(g);
     if (lead) gained.push(`🗺️ ${lead}`);
   }
+  if (outcome.echo) gained.push(...meetEcho(g, outcome.echo, inst));
+  if (outcome.hermit) gained.push(...teachHermitArt(g));
   if (outcome.followUp) {
     s.opportunities.pending.push({ id: outcome.followUp.id, dueSec: s.time.worldSec + outcome.followUp.hours * 3600, realm: inst.realm, rivalId: inst.rivalId, companionId: inst.companionId });
     gained.push('⏳ This is not the end of it');
@@ -382,6 +394,7 @@ export function resolveOpportunity(g: GameContext, uid: number, choiceId: string
   const success = choice.check ? passes(g, choice.check, inst) || knottedThread(g) : true;
   const outcome = success ? choice.success : (choice.failure ?? { text: 'Nothing comes of it.' });
   const gained = applyOutcome(g, outcome, inst);
+  settleEcho(s, inst.echo);
   s.opportunities.inbox = s.opportunities.inbox.filter((o) => o.uid !== uid);
   addStat(s, 'opportunitiesResolved');
   const rec = (s.opportunities.record[def.id] ??= { met: 1, chose: {} });

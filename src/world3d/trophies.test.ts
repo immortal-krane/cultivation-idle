@@ -19,7 +19,8 @@ describe('trophies in the hall', () => {
   });
 
   it('has a place on the walls for every boss there is', () => {
-    expect(TROPHY_SLOTS.length).toBeGreaterThanOrEqual(Object.values(MONSTERS).filter((m) => m.boss).length);
+    // A sealed vault's guardian (roadmap stage 46) is not hung in the hall.
+    expect(TROPHY_SLOTS.length).toBeGreaterThanOrEqual(Object.values(MONSTERS).filter((m) => m.boss && !m.guardian).length);
   });
 
   it('hangs every frame inside the hall, under the beam, apart, and over the furniture', () => {

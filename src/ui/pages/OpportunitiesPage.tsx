@@ -114,7 +114,8 @@ function OpportunityCard({ inst }: { inst: OpportunityInstance }) {
   );
 }
 
-function ChoiceCard({ inst, choice }: { inst: OpportunityInstance; choice: Choice }) {
+/** One answer to an encounter, here and in the walk's meetings (world3d/WildsFinds.tsx). */
+export function ChoiceCard({ inst, choice }: { inst: OpportunityInstance; choice: Choice }) {
   const game = useGame();
   const cost = choiceCost(choice, inst.realm);
   const afford = canAfford(game, choice, inst.realm);
@@ -146,7 +147,12 @@ function ChoiceCard({ inst, choice }: { inst: OpportunityInstance; choice: Choic
 
 /** A title for the record, where no particular rival or companion fills the blanks. */
 function recordTitle(def: OpportunityDef): string {
-  return def.title.replaceAll('{rival}', 'a rival').replaceAll('{companionTitle}', 'a wanderer').replaceAll('{companion}', 'a wanderer');
+  return def.title
+    .replaceAll('{rival}', 'a rival')
+    .replaceAll('{companionTitle}', 'a wanderer')
+    .replaceAll('{companion}', 'a wanderer')
+    .replaceAll('{line}', 'a Family')
+    .replaceAll('{disciple}', 'your disciple');
 }
 
 /**
@@ -158,8 +164,10 @@ function Record() {
   const s = game.state;
   const record = s.opportunities.record;
   // Another path's own encounters are not yours to meet, so they are not counted as waiting.
-  const drawn = OPPORTUNITIES.filter((o) => !o.followUpOnly && (!o.path || o.path === s.player.activePath || record[o.id]));
-  const returns = OPPORTUNITIES.filter((o) => o.followUpOnly);
+  // Echoes of past lives (roadmap stage 46) come only from what an earlier life left: listed once met.
+  const drawn = OPPORTUNITIES.filter((o) => !o.followUpOnly && (!o.echo || record[o.id]) && (!o.path || o.path === s.player.activePath || record[o.id]));
+  // Travellers met on foot in the walk (roadmap stage 46) are not ones that came back.
+  const returns = OPPORTUNITIES.filter((o) => o.followUpOnly && !o.wanderer);
   const met = drawn.filter((o) => record[o.id]).length;
   const bands = [...new Set(drawn.map((o) => o.minRealm))].sort((a, b) => a - b);
   const returned = returns.filter((o) => record[o.id]);

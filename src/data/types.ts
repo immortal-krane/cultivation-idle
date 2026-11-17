@@ -207,6 +207,8 @@ export interface ItemDef {
   talisman?: TalismanEffect;
   /** Formation disc: id into FORMATIONS. */
   formation?: string;
+  /** A rare find that opens a new road (data/roads.ts), read or used from the Storage Ring. */
+  road?: 'map' | 'recipe' | 'key' | 'token' | 'echo' | 'glint';
 }
 
 export type ToolKind = 'furnace' | 'hammer' | 'flame' | 'brush' | 'compass' | 'wok' | 'knife' | 'axe' | 'pickaxe' | 'sickle';
@@ -252,6 +254,8 @@ export interface SkillActionDef {
   outputs: (ItemQty & { chance?: number })[];
   realmReq?: number;
   description?: string;
+  /** A lost recipe (data/roads.ts): unknown, and unmade, until a torn recipe page teaches it. */
+  lost?: boolean;
   /** Extra yield chance (%) at night / by season. */
   nightBonusPct?: number;
   seasonBonusPct?: Partial<Record<SeasonId, number>>;
@@ -471,6 +475,8 @@ export interface MonsterDef {
   loot: LootEntry[];
   description: string;
   boss?: boolean;
+  /** A sealed vault's guardian (data/roads.ts): no realm's lord, and not hung in the hall. */
+  guardian?: boolean;
 }
 
 export interface RegionDef {

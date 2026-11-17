@@ -134,6 +134,8 @@ export function canPerform(state: GameState, def: SkillActionDef): { ok: boolean
     return { ok: false, reason: `Requires ${realmTitle(def.realmReq)}` };
   }
   if (skillLevel(state, def.skill) < def.level) return { ok: false, reason: `Requires level ${def.level}` };
+  // A lost recipe is made only once a torn page has taught it (roadmap stage 46, data/roads.ts).
+  if (def.lost && !state.roads.recipes.includes(def.id)) return { ok: false, reason: 'A lost recipe you have not found' };
   for (const input of def.inputs) {
     if (haveForCost(state, input.itemId) < input.qty) {
       return { ok: false, reason: `Missing ${ITEMS[input.itemId].name}${madeWhere(input.itemId, def.skill)}` };

@@ -107,6 +107,9 @@ import { purge, tickResistance } from './systems/resistance';
 import { answerChallenge, challenge, placeBet, tickStele, withdrawBet, type DuelOutcome } from './systems/stele';
 import { tickRivalChase, type DuelResult } from './systems/rivals';
 import { bindNatal, temperNatal } from './systems/natal';
+import { renameWeapon } from './systems/lifeMarks';
+import { askForWord, offerGift } from './systems/lordNod';
+import { followRoad, meetWanderer, pickGlint, reachHiddenPlace } from './systems/roads';
 import { faceCaster, offerCores, tickCurse } from './systems/curse';
 import { answerRiddle, keepRite, rowRace, tickFestivals } from './systems/festivals';
 import { belowBlocker } from './systems/worldBelow';
@@ -2829,6 +2832,55 @@ export class Game implements GameContext {
   /** Bind a piece of gear as your natal treasure (systems/natal.ts). */
   bindNatal(itemId: string): boolean {
     const ok = bindNatal(this, itemId);
+    if (ok) this.commit();
+    return ok;
+  }
+
+  /** Read or use a rare find that opens a road (systems/roads.ts). */
+  followRoad(itemId: string): string | null {
+    const said = followRoad(this, itemId);
+    if (said) this.commit();
+    return said;
+  }
+
+  /** Pick up today's glint in the walk. */
+  pickGlint(regionId: string): string | null {
+    const got = pickGlint(this, regionId);
+    if (got) this.commit();
+    return got;
+  }
+
+  /** Speak with today's traveller in the walk: their encounter's uid, to answer there. */
+  meetWanderer(regionId: string): number | null {
+    const uid = meetWanderer(this, regionId);
+    if (uid !== null) this.commit();
+    return uid;
+  }
+
+  /** Reach a hidden place a map marked, in the walk. */
+  reachHiddenPlace(id: string): boolean {
+    const ok = reachHiddenPlace(this, id);
+    if (ok) this.commit();
+    return ok;
+  }
+
+  /** Win a lord's acknowledgement with a gift of your crafts (systems/lordNod.ts). */
+  offerLordGift(): boolean {
+    const ok = offerGift(this);
+    if (ok) this.commit();
+    return ok;
+  }
+
+  /** Ask someone close to vouch for you to the lords of your realm. */
+  askLordWord(voucherId: string): boolean {
+    const ok = askForWord(this, voucherId);
+    if (ok) this.commit();
+    return ok;
+  }
+
+  /** Give a weapon that has earned a name a name of your own (systems/lifeMarks.ts). */
+  renameWeapon(itemId: string, name: string): boolean {
+    const ok = renameWeapon(this, itemId, name);
     if (ok) this.commit();
     return ok;
   }

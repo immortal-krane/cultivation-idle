@@ -34,6 +34,7 @@ import { earnedTitles, titleBonus, titleName, titleTier, TITLES, wornTitle } fro
 import { TitleTag } from '../TitleTag';
 import { LIFE_BURNS, burnYears } from '../../data/lifespan';
 import { burnBlocker, lifeStatus, yearsLeft, type LifeStatus } from '../../engine/systems/legacy';
+import { standing } from '../../engine/systems/recognition';
 import { PATHS } from '../../data/combat';
 import { potency, PURGE_CULTIVATION_LOSS_PCT, PURGE_PURITY_COST } from '../../data/resistance';
 import { purgeBlocker, purgeCost, resistedPills } from '../../engine/systems/resistance';
@@ -666,6 +667,11 @@ function GlancePanel() {
         <div className="kv">
           <span>Realm</span>
           <span>{realmStageName(p.realm, p.stage)}</span>
+          {/* How the world treats you (roadmap stage 46): its form of address, and what it means. */}
+          <span>Called</span>
+          <span title={standing(s).line}>
+            “{standing(s).address}” <span className="faint text-xs">· {standing(s).line}</span>
+          </span>
           <span>Path</span>
           <span>{PATHS[p.activePath]?.name ?? '·'}</span>
           <span>Manual</span>

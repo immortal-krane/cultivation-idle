@@ -21,6 +21,7 @@ import { karmaHeartDemonBonus, karmaTribulationMult } from './karma';
 import { effectiveLuck, luckyRoll } from './luck';
 import { favourWaiting, HERMIT_CUT, MONK_SAVE_BELOW, spendFavour } from './favours';
 import { attunedTreasures, findTreasure, treasureDef } from './treasures';
+import { markStormStood } from './lifeMarks';
 
 export const TALISMAN_ID = 'lightning_warding_talisman';
 export const TALISMAN_ABSORB = 0.4;
@@ -408,6 +409,8 @@ function conclude(g: GameContext, targetRealm: number, st: Setup, bolts: BoltRes
 
   report.success = true;
   addStat(s, 'tribulationsSurvived');
+  // The storm is part of this life's record, and of the weapon in hand's (systems/lifeMarks.ts).
+  markStormStood(g, target.name, p.hp / Math.max(1, st.maxHp));
   if (st.defy) heavenDefied(g);
   onPartnerTribulation(g, true);
   return report;

@@ -32,6 +32,8 @@ import { pronouns } from '../../data/pronouns';
 import { bondLevel } from './companions';
 import type { BonusLayer, Modifier } from '../../data/types';
 import { awakenDaos, rememberLife } from './memory';
+import { lifeRecord } from './lifeMarks';
+import { echoesOfLife, keepEchoes } from './lifeEchoes';
 import { addStat, createInitialState, type GameContext, type GameState, type LifeStory, type LifetimeRecord, type ModifierTotals, type PastLife } from '../state';
 import { amount } from '../numText';
 
@@ -235,6 +237,14 @@ export function rebirthLedger(state: GameState): RebirthLedger {
   if (turned >= TURNING_CAP) gain.push(`The wheel has turned its full ${TURNING_CAP} times: +${TURNING_PCT * TURNING_CAP}% cultivation and skill XP`);
   else if (lifeTurns(p.realm, furthest)) gain.push(`The wheel turns: +${TURNING_PCT * (turned + 1)}% cultivation and skill XP in every life after (now +${TURNING_PCT * turned}%)`);
   else gain.push(`The wheel will not turn for this life. It needs ${realmTitle(Math.max(TURNING_MIN_REALM, furthest - 1))}`);
+  // What this life leaves in the world, to turn up in a later one (systems/lifeEchoes.ts).
+  const left = echoesOfLife(state, { life: state.legacy.lives + 1, name: p.name });
+  if (left.length) {
+    const named = left.filter((e) => e.kind === 'heirloom').map((e) => e.weapon!.deeds.name);
+    const lines = left.filter((e) => e.kind === 'line').map((e) => `${e.disciple!.name}'s family`);
+    const art = left.filter((e) => e.kind === 'art').map(() => 'the art you knew best');
+    gain.push(`Left in the world, to be met in a later life: ${[...named, ...lines, ...art].join(', ')}`);
+  }
   const next = nextLifeNumber(state);
   if (next < ECHO_FROM_LIFE) gain.push(`Echoes open at your ${ordinal(ECHO_FROM_LIFE)} life: a gift chosen at each birth`);
   else if (next === ECHO_FROM_LIFE) gain.push('Echoes open: choose a gift for the next life');
@@ -271,6 +281,7 @@ export function endLife(g: GameContext, cause: PastLife['cause']): PastLife {
     endedAt: Date.now(),
     breakdown: lifeImprintBreakdown(s),
     story: lifeStory(s),
+    marks: lifeRecord(s),
   };
   s.legacy.ending = life;
   // Credited now, not at rebirth: the perks that carry a life's abode, skills, manuals and arts into
@@ -329,6 +340,8 @@ export function rebirthState(old: GameState): GameState | null {
       imprints: old.legacy.imprints,
       totalImprints: old.legacy.totalImprints,
       pastLives: [...old.legacy.pastLives, ending].slice(-50),
+      // What this life leaves in the world, to be met in a later one (systems/lifeEchoes.ts).
+      ...keepEchoes(old.legacy, echoesOfLife(old, ending)),
       ending: null,
       highestRealm: Math.max(old.legacy.highestRealm, ending.realm),
       lifetime: recordLife(old.legacy.lifetime, ending.realm, ending.stage),

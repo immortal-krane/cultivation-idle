@@ -9,11 +9,12 @@ import { wornTitle } from '../../data/titles';
 import { TitleTag } from '../TitleTag';
 import { MONSTERS, PATHS, REGIONS, regionFloor, TECHNIQUES } from '../../data/combat';
 import { gradeMult, gradeNameOf, ITEM_LIST, ITEMS } from '../../data/items';
+import { itemCount } from '../../engine/systems/inventory';
 import { MANUALS } from '../../data/manuals';
 import { REALMS, realmTitle, statGrowth } from '../../data/realms';
 import { pathLevel } from '../../engine/modifiers';
 import { playerStats } from '../../engine/stats';
-import { DUNGEON_BY_ID, DUNGEON_SHOWN_AHEAD, DUNGEONS } from '../../data/dungeons';
+import { DUNGEON_BY_ID, DUNGEON_SHOWN_AHEAD, DUNGEONS, VAULT_DUNGEONS } from '../../data/dungeons';
 import { AUTO_HEAL_DESPERATE, beastLore, elementMultiplier, hitChance, monsterCombatant, realmSuppression, resourceValue, resumeBlocker } from '../../engine/systems/combat';
 import { weaponMismatch, type WeaponMismatch } from '../../engine/systems/weaponStyle';
 import { levelProgress } from '../../engine/xp';
@@ -721,8 +722,12 @@ function DungeonList() {
   const s = game.state;
   // The first six are always on the list; the deeper ones appear as you come within reach of them.
   const reach = Math.max(4, s.player.realm + DUNGEON_SHOWN_AHEAD);
-  const shown = DUNGEONS.filter((d) => MONSTERS[d.monsters[d.monsters.length - 1]].realm <= reach);
-  const hidden = DUNGEONS.length - shown.length;
+  // A sealed vault (roadmap stage 46) shows only once you hold its key or have been inside, and
+  // only of your realm or below; it is not counted among the ones still to come.
+  const vaultShown = (d: (typeof DUNGEONS)[number]) =>
+    MONSTERS[d.monsters[d.monsters.length - 1]].realm <= s.player.realm && (itemCount(s, d.key!) > 0 || !!s.dungeonRecords[d.id] || (s.action?.type === 'dungeon' && s.action.dungeonId === d.id));
+  const shown = [...DUNGEONS.filter((d) => MONSTERS[d.monsters[d.monsters.length - 1]].realm <= reach), ...VAULT_DUNGEONS.filter(vaultShown)];
+  const hidden = DUNGEONS.length - shown.filter((d) => !d.key).length;
   // Quieter panels (roadmap stage 34): the gauntlets well below you fold, so the ones worth running
   // lead the tab. One under way or with a kept place always stays in view.
   const keep = (d: (typeof DUNGEONS)[number]) =>
@@ -758,7 +763,13 @@ function DungeonList() {
             {boss.name} ({realmTitle(boss.realm)})
           </span>
           <span>Entry</span>
-          <span className={s.spiritStones < d.entryStones ? 'danger-text' : ''}>💠 {fmt(d.entryStones)}</span>
+          {d.key ? (
+            <span className={itemCount(s, d.key) <= 0 ? 'danger-text' : ''}>
+              {ITEMS[d.key].icon} one {ITEMS[d.key].name}, one run (you hold {itemCount(s, d.key)})
+            </span>
+          ) : (
+            <span className={s.spiritStones < d.entryStones ? 'danger-text' : ''}>💠 {fmt(d.entryStones)}</span>
+          )}
           <span>Chest</span>
           <span>
             💠 {fmt(d.chest.stones[0])}–{fmt(d.chest.stones[1])}

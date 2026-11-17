@@ -60,6 +60,7 @@ import { pillEffects } from '../pillEffects';
 import './cultivation.css';
 import { FavStar } from '../FavStar';
 import { favouritesFirst } from '../../engine/systems/presets';
+import { LordWays } from '../LordWays';
 
 const PHASE_INFO = {
   settle: { name: 'Settling', text: 'Your new realm is unsettled. Circulate qi to settle it before cultivation can continue.' },
@@ -569,6 +570,7 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
           </li>
         ))}
       </ul>
+      <LordWays />
       <GradeOutlook chance={preview.chance} steadied={preview.steadied} />
 
       {trib && estimate && (

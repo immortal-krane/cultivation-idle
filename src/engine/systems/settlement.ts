@@ -16,6 +16,7 @@ import { addItem, alreadyKnows, itemCount, MEAL_BUFF_ID, removeItem } from './in
 import { playerStats } from '../stats';
 import { inSeclusion } from './seclusion';
 import { festivalDish } from './festivals';
+import { courtesyHere } from './recognition';
 
 // Where you are standing lives in `place`, which imports nothing else in the engine, because the
 // storage ring has to ask it too and half the engine reaches the ring.
@@ -43,7 +44,13 @@ function canTrade(g: GameContext, venue: VenueKind): boolean {
 /** What this settlement has on its shelves, or nothing at all if you are not in one. */
 export function stallsHere(state: GameState) {
   const town = here(state);
-  return town ? marketStock(town) : [];
+  if (!town) return [];
+  // A land well below you keeps a courtesy price for you on its goods (systems/recognition.ts). Not
+  // on gear: the Dao of Destruction's To Unmake sells gear back for up to 60% more, and a courtesy
+  // price on it would all but pay for buying it back and forth.
+  const off = courtesyHere(state);
+  const stock = marketStock(town);
+  return off ? stock.map((e) => (ITEMS[e.itemId]?.equip ? e : { ...e, price: Math.max(1, Math.round(e.price * (1 - off))) })) : stock;
 }
 
 export function buyFromMarket(g: GameContext, itemId: string, qty = 1): boolean {

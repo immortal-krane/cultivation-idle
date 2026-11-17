@@ -22,6 +22,7 @@ import { rootModifierSources } from './systems/character';
 import { worldSource } from '../data/story';
 import { titleBonus, titleName, wornTitleId } from '../data/titles';
 import { gearModifiers, isNatal } from './systems/natal';
+import { weaponLabel } from './systems/lifeMarks';
 import { enchantmentSources } from './systems/enchanting';
 import { curseSources } from './systems/curse';
 import { clanSources } from './systems/clan';
@@ -226,7 +227,8 @@ export function collectSources(state: GameState): ModifierSource[] {
     const equip = itemId ? ITEMS[itemId]?.equip : undefined;
     if (!itemId || !equip) continue;
     const level = state.refinement[slot] ?? 0;
-    const name = level ? `${ITEMS[itemId].name} +${level}` : ITEMS[itemId].name;
+    const called = state.weaponDeeds[itemId]?.name ? weaponLabel(state, itemId) : ITEMS[itemId].name;
+    const name = level ? `${called} +${level}` : called;
     sources.push({
       source: isNatal(state, itemId) ? `${name}, your natal treasure` : name,
       modifiers: gearModifiers(state, slot, itemId),

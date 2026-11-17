@@ -1,6 +1,9 @@
 import type { DaoId } from './daos';
 import type { ItemQty, Modifier, PathId } from './types';
 import { FOLLOW_UP_LINKS, FOLLOW_UPS, LATE_OPPORTUNITIES } from './lateOpportunities';
+import { ECHO_OPPORTUNITIES } from './lifeEchoes';
+import { HERMITS } from './roads';
+import { WANDERERS } from './wanderers';
 
 // Opportunities (机缘): fortuitous encounters with choices. See docs/SPEC.md (M1.5) §2.
 // Spirit stone amounts scale ×4 and insight ×3 per realm; everything else is literal.
@@ -59,6 +62,13 @@ export interface Outcome {
   followUp?: { id: string; hours: number };
   /** A lead on a treasure, to be followed by exploring (systems/treasureLeads.ts). */
   treasureLead?: boolean;
+  /**
+   * What an echo of a past life gives (roadmap stage 46, systems/lifeEchoes.ts): the old weapon, a
+   * disciple's descendant at your door, or the hands' memory of an art.
+   */
+  echo?: 'heirloom' | 'line' | 'art';
+  /** A wandering master's art (data/roads.ts): the next art your path would teach you, now. */
+  hermit?: 'art';
 }
 
 export interface Choice {
@@ -87,6 +97,10 @@ export interface OpportunityDef {
   choices: Choice[];
   /** Only ever arrives as a follow-up to an earlier choice, never at random. */
   followUpOnly?: boolean;
+  /** Meets something a past life left in the world (systems/lifeEchoes.ts); only while one of this kind waits. */
+  echo?: 'heirloom' | 'line' | 'art';
+  /** Met only on foot, out in the wilds of the walk (data/wanderers.ts). */
+  wanderer?: boolean;
 }
 
 const LEAVE: Choice = { id: 'leave', label: 'Walk away', success: { text: 'Some fortunes are not meant for you. You walk on.' } };
@@ -494,7 +508,7 @@ OPPORTUNITIES.push(
 );
 
 // The later realms' encounters, and the ones that come back (data/lateOpportunities.ts).
-OPPORTUNITIES.push(...LATE_OPPORTUNITIES, ...FOLLOW_UPS);
+OPPORTUNITIES.push(...LATE_OPPORTUNITIES, ...FOLLOW_UPS, ...ECHO_OPPORTUNITIES, ...HERMITS, ...WANDERERS);
 for (const link of FOLLOW_UP_LINKS) {
   const choice = OPPORTUNITIES.find((o) => o.id === link.opportunity)?.choices.find((c) => c.id === link.choice);
   if (choice) choice.success.followUp = { id: link.followUp, hours: link.hours };

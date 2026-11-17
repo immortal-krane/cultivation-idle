@@ -8,6 +8,7 @@ import type { GameContext, GameState } from '../state';
 import { itemCount, removeItem } from './inventory';
 import { forgeMult } from './beyond';
 import { refinementMult } from './refinement';
+import { nameBonusPct } from './lifeMarks';
 import { bondsOpen } from './trials';
 
 // The natal treasure (本命法宝; El's ask, approved 2026-10-29): gear that grows with you. Bind one
@@ -92,7 +93,9 @@ export function gearModifiers(state: GameState, slot: EquipSlot, itemId: string)
   if (!equip) return [];
   // Refining runes, and from Primordial Monarch the tempering in primordial qi (systems/beyond.ts).
   const runes = refinementMult(state, slot) * forgeMult(state, slot);
-  return equip.modifiers.map((m) => ({ key: m.key, value: m.value * runes * natalGrowth(state, itemId, m.key) }));
+  // A weapon that has earned a name gives a little more of its own (systems/lifeMarks.ts).
+  const named = 1 + nameBonusPct(state, itemId) / 100;
+  return equip.modifiers.map((m) => ({ key: m.key, value: m.value * runes * named * natalGrowth(state, itemId, m.key) }));
 }
 
 /** Why this item cannot be bound now, or null. */

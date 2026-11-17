@@ -1,5 +1,5 @@
 import { Canvas } from '@react-three/fiber';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MONSTERS } from '../data/combat';
 import { SECRET_BY_ID } from '../data/explore';
@@ -60,6 +60,9 @@ import { WalkScene } from './WalkScene';
 import { Walker } from './walker';
 import { bearingWords, placeCaches, type CacheSpot, type GatherSpot, type SecretSpot, type Waystone } from './wilds';
 import { CacheScene } from './CacheScene';
+import { GlintScene, HiddenPlaceCard, HiddenPlacesScene, MeetingSheet, WandererScene } from './WildsFinds';
+import { hiddenLayout } from './site';
+import { glintToday, glintWaiting, hiddenPlaceShown, wandererToday, wandererWaiting } from '../engine/systems/roads';
 import { isDug } from '../engine/systems/caches';
 import './walk.css';
 
@@ -112,10 +115,11 @@ const REACH = 2.4;
 const GATHER_MS = 1100;
 
 /** What F would do where you stand, besides talking and doors. */
-type Find = { kind: 'spot'; spot: GatherSpot } | { kind: 'secret'; secret: SecretSpot } | { kind: 'way'; way: Waystone } | { kind: 'cache'; cache: CacheSpot };
+type Find = { kind: 'spot'; spot: GatherSpot } | { kind: 'secret'; secret: SecretSpot } | { kind: 'way'; way: Waystone } | { kind: 'cache'; cache: CacheSpot } | { kind: 'glint' } | { kind: 'wanderer' };
 
 function findKey(f: Find | null): string {
   if (!f) return '';
+  if (f.kind === 'glint' || f.kind === 'wanderer') return f.kind;
   return f.kind === 'spot' ? `spot${f.spot.i}` : f.kind === 'secret' ? f.secret.id : f.kind === 'cache' ? `cache${f.cache.i}` : `way${f.way.to}`;
 }
 
@@ -174,6 +178,31 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   );
   const [cacheHint, setCacheHint] = useState<string | null>(null);
   const cacheHintRef = useRef<string | null>(null);
+  // What the walk holds for those who go looking (roadmap stage 46): today's glint and today's
+  // traveller, each somewhere of its own clear of the caches, and the hidden places a map marked.
+  const [wildsAt] = useState(() => {
+    if (home) return { glint: null, wanderer: null };
+    const day = Math.floor(s.time.worldSec / DAY_REAL_SEC);
+    const keep = [
+      ...site.spots.map((p) => ({ x: p.x, z: p.z, r: 8 })),
+      ...site.secrets.map((p) => ({ x: p.x, z: p.z, r: 12 })),
+      ...site.landmarks.map((p) => ({ x: p.x, z: p.z, r: 14 })),
+      ...site.doors.map((p) => ({ x: p.x, z: p.z, r: 12 })),
+      ...caches.map((c) => ({ x: c.x, z: c.z, r: 10 })),
+      ...hiddenLayout(site).map((h) => ({ x: h.x, z: h.z, r: h.r + 6 })),
+      { x: site.spawn.x, z: site.spawn.z, r: 30 },
+    ];
+    const glint = glintToday(s, regionId) ? (placeCaches(regionId, day + 100_003, site.land, site.solids, keep)[0] ?? null) : null;
+    const wanderer = wandererToday(s, regionId) ? (placeCaches(regionId, day + 200_003, site.land, site.solids, [...keep, ...(glint ? [{ x: glint.x, z: glint.z, r: 20 }] : [])])[0] ?? null) : null;
+    return { glint, wanderer };
+  });
+  // Rebuilt only when a map marks another, not on every frame's render.
+  const revealedKey = s.roads.revealed.join(',');
+  const shownHidden = useMemo(() => hiddenLayout(site).filter((h) => revealedKey.split(',').includes(h.id)), [site, revealedKey]);
+  const [hiddenFound, setHiddenFound] = useState<string | null>(null);
+  const [meeting, setMeeting] = useState<number | null>(null);
+  const [wildsHint, setWildsHint] = useState<string | null>(null);
+  const wildsHintRef = useRef<string | null>(null);
   // The hunt (M19.6): the region's herds, and what you would strike.
   const [field] = useState(
     () =>
@@ -201,8 +230,8 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   }, [home, game, field]);
   // For the end-to-end tests and for looking round a place while building it: the walker itself.
   useEffect(() => {
-    if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') Object.assign(window, { __walker: walker, __people: people, __hunt: field, __caches: caches });
-  }, [walker, people, field, caches]);
+    if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') Object.assign(window, { __walker: walker, __people: people, __hunt: field, __caches: caches, __wilds: wildsAt });
+  }, [walker, people, field, caches, wildsAt]);
   // The place you are standing by, if any: named at the bottom of the screen.
   const [by, setBy] = useState<Place | null>(null);
   const byRef = useRef<Place | null>(null);
@@ -237,7 +266,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   const [gathering, setGathering] = useState<GatherSpot | null>(null);
   const [gathered, setGathered] = useState<string | null>(null);
   // Anything open over the scene (a venue, a conversation, a sheet) has the keyboard.
-  const busy = !!inside || !!talking || !!reading || !!opened || mapOpen || !!gathering;
+  const busy = !!inside || !!talking || !!reading || !!opened || mapOpen || !!gathering || meeting !== null;
   const insideRef = useRef(false);
   insideRef.current = busy;
   const down = useRef(new Set<string>());
@@ -380,6 +409,18 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
     }, GATHER_MS);
   };
   const actOn = (f: Find) => {
+    if (f.kind === 'glint') {
+      stop();
+      const got = game.pickGlint(regionId);
+      if (got) setGathered(`You pick up what glints in the grass: ${ITEMS[got]?.name ?? got}. Read it from your Storage Ring.`);
+      return;
+    }
+    if (f.kind === 'wanderer') {
+      stop();
+      const uid = game.meetWanderer(regionId);
+      if (uid !== null) setMeeting(uid);
+      return;
+    }
     if (f.kind === 'spot') gather(f.spot);
     else if (f.kind === 'cache') {
       stop();
@@ -742,7 +783,36 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
     const spot = site.spots.find((x) => within(x));
     const way = site.waystones.find((w) => within(w, w.r));
     const cache = caches.find((c) => within(c) && !isDug(game.state, regionId, c.i));
-    const f: Find | null = secret ? { kind: 'secret', secret } : cache ? { kind: 'cache', cache } : spot ? { kind: 'spot', spot } : way ? { kind: 'way', way } : null;
+    const glint = !!wildsAt.glint && within(wildsAt.glint) && glintWaiting(game.state, regionId);
+    const wanderer = !!wildsAt.wanderer && within(wildsAt.wanderer, REACH + 1.2) && wandererWaiting(game.state, regionId);
+    const f: Find | null = wanderer
+      ? { kind: 'wanderer' }
+      : glint
+        ? { kind: 'glint' }
+        : secret
+          ? { kind: 'secret', secret }
+          : cache
+            ? { kind: 'cache', cache }
+            : spot
+              ? { kind: 'spot', spot }
+              : way
+                ? { kind: 'way', way }
+                : null;
+    // What else this land holds today, in words for the top bar: a hidden place the map marked,
+    // which way; a glint; a traveller.
+    const marked = hiddenLayout(site).filter((h) => hiddenPlaceShown(game.state, h.id) && !game.state.roads.found.includes(h.id));
+    for (const h of marked) if (within(h, h.r)) { if (game.reachHiddenPlace(h.id)) setHiddenFound(h.id); }
+    const nextMarked = marked.find((h) => !game.state.roads.found.includes(h.id));
+    const parts = [
+      nextMarked ? `🧭 The map marks ${nextMarked.name}, ${bearingWords(m.x, m.z, nextMarked.x, nextMarked.z)}` : null,
+      wildsAt.glint && glintWaiting(game.state, regionId) ? '✨ Something glints in these wilds today' : null,
+      wildsAt.wanderer && wandererWaiting(game.state, regionId) ? '🏮 A traveller is out in these wilds today' : null,
+    ].filter(Boolean);
+    const wild = parts.length ? parts.join(' · ') : null;
+    if (wild !== wildsHintRef.current) {
+      wildsHintRef.current = wild;
+      setWildsHint(wild);
+    }
     // Which way the nearest cache still buried lies, in words, for the top bar.
     if (caches.length) {
       const left = caches.filter((c) => !isDug(game.state, regionId, c.i));
@@ -929,6 +999,9 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
                 )}
                 <CombatFx walker={walker} enabled={!still && settings.visualEffects} />
                 <CacheScene caches={caches.filter((c) => !isDug(s, regionId, c.i))} land={site.land} walker={walker} still={still} />
+                <GlintScene at={glintWaiting(s, regionId) ? wildsAt.glint : null} land={site.land} walker={walker} still={still} />
+                <WandererScene at={wandererWaiting(s, regionId) ? wildsAt.wanderer : null} land={site.land} walker={walker} />
+                <HiddenPlacesScene site={site} spots={shownHidden} ramp={ramp} />
                 <HuntScene
                   field={field}
                   ramp={ramp}
@@ -973,6 +1046,11 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
           {cacheHint && (
             <span className="walk-cache text-xs" role="status">
               🀄 {cacheHint}
+            </span>
+          )}
+          {wildsHint && (
+            <span className="walk-cache text-xs" role="status">
+              {wildsHint}
             </span>
           )}
           {/* The hour (by its shichen) and the weather: what the light and the sky are showing. */}
@@ -1094,6 +1172,16 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       )}
 
       {landmark && <LandmarkCard id={landmark} onClose={() => setLandmark(null)} />}
+      {hiddenFound && <HiddenPlaceCard id={hiddenFound} onClose={() => setHiddenFound(null)} />}
+      {meeting !== null && (
+        <MeetingSheet
+          uid={meeting}
+          onClose={(said) => {
+            setMeeting(null);
+            if (said) setGathered(said);
+          }}
+        />
+      )}
       {reading && <WaystoneSheet way={reading} onClose={() => setReading(null)} onSetOut={leave} />}
       {opened && <SecretSheet id={opened} onClose={() => setOpened(null)} />}
       {!mapOpen && !busy && <MiniMap site={site} mover={readMover} onOpen={() => setMapOpen(true)} />}
@@ -1238,6 +1326,20 @@ function FindPrompt({ find, regionId, onUse }: { find: Find; regionId: string; o
     return (
       <button className="walk-hud walk-door" onClick={onUse}>
         {find.spot.kind === 'tree' ? 'Cut' : find.spot.kind === 'ore' ? 'Mine' : 'Gather'} {name} <kbd>F</kbd>
+      </button>
+    );
+  }
+  if (find.kind === 'glint') {
+    return (
+      <button className="walk-hud walk-door" onClick={onUse}>
+        Pick up what glints <kbd>F</kbd>
+      </button>
+    );
+  }
+  if (find.kind === 'wanderer') {
+    return (
+      <button className="walk-hud walk-door" onClick={onUse}>
+        Speak with the traveller <kbd>F</kbd>
       </button>
     );
   }

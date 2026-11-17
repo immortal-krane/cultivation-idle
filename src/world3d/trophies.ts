@@ -14,10 +14,10 @@ import { effectivePotency } from '../engine/systems/treasures';
  * Pure: which bosses, and where each frame hangs.
  */
 
-/** Every boss you have slain at least once, the least first. */
+/** Every boss you have slain at least once, the least first. A sealed vault's guardian is not hung. */
 export function trophiesOf(state: GameState): { boss: MonsterDef; slain: number }[] {
   return Object.values(MONSTERS)
-    .filter((m) => m.boss && (state.stats[`kill_${m.id}`] ?? 0) > 0)
+    .filter((m) => m.boss && !m.guardian && (state.stats[`kill_${m.id}`] ?? 0) > 0)
     .sort((a, b) => a.realm - b.realm)
     .map((boss) => ({ boss, slain: state.stats[`kill_${boss.id}`] ?? 0 }));
 }

@@ -3,6 +3,7 @@ import { abilityValue, atUnity } from './daoAbilities';
 import { pupilsHeld } from './curse';
 import { ALL_DAO_ORDER, daoOpen, DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
 import { favourAtOnce } from './favours';
+import { markMaster } from './lifeMarks';
 import { ITEMS } from '../../data/items';
 import {
   ABANDON_MASTER_DAO_HEART,
@@ -92,6 +93,7 @@ export function takeMaster(ctx: GameContext, masterId: string): boolean {
   const m = MASTER_BY_ID[masterId];
 
   s.lineage.masterId = masterId;
+  markMaster(s, masterId);
   s.lineage.lastGuidanceDay = dayIndex(s) - GUIDANCE_INTERVAL_DAYS; // guidance available at once
   s.lineage.favourUsed = false;
 
@@ -195,6 +197,26 @@ function newCandidate(ctx: GameContext): PersonalDiscipleState {
   };
 }
 
+/**
+ * A descendant of a disciple a past life taught comes to your door (roadmap stage 46): of that
+ * family and that root. Null if you cannot take disciples yet.
+ */
+export function welcomeDescendant(ctx: GameContext, ancestor: string, grade: RootGrade): PersonalDiscipleState | null {
+  const s = ctx.state;
+  if (!canTakeDisciples(s)) return null;
+  const c = newCandidate(ctx);
+  const surname = ancestor.split(' ')[0];
+  // A given name that is not the family name, nor the ancestor's own.
+  const taken = new Set([surname, ...ancestor.split(' ').slice(1)]);
+  const given = DISCIPLE_GIVEN.filter((n) => !taken.has(n));
+  c.name = `${surname} ${given[randInt(s.rng, 0, given.length - 1)]}`;
+  c.grade = grade;
+  c.descendantOf = ancestor;
+  s.lineage.candidates.unshift(c);
+  ctx.invalidate();
+  return c;
+}
+
 /** Candidates come to your door and are replaced if you leave them standing there. */
 export function tickLineage(ctx: GameContext): void {
   const s = ctx.state;
@@ -203,7 +225,9 @@ export function tickLineage(ctx: GameContext): void {
 
   if (s.lineage.candidateDay < 0 || today - s.lineage.candidateDay >= CANDIDATE_REFRESH_DAYS) {
     s.lineage.candidateDay = today;
-    s.lineage.candidates = Array.from({ length: DISCIPLE_CANDIDATE_POOL }, () => newCandidate(ctx));
+    // A descendant of a past life's disciple waits until taken (systems/lifeEchoes.ts).
+    const kin = s.lineage.candidates.filter((c) => c.descendantOf);
+    s.lineage.candidates = [...kin, ...Array.from({ length: Math.max(0, DISCIPLE_CANDIDATE_POOL - kin.length) }, () => newCandidate(ctx))];
     ctx.invalidate();
   }
   tickGifts(ctx);

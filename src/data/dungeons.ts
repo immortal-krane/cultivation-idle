@@ -1,4 +1,6 @@
 import type { ItemQty, LootEntry } from './types';
+import { MONSTERS } from './combat';
+import { vaultDungeons } from './roads';
 
 // Dungeons: fixed gauntlets ending in a boss. See docs/SPEC.md (M3) §5.
 
@@ -12,6 +14,8 @@ export interface DungeonDef {
   entryStones: number;
   chest: { stones: [number, number]; loot: LootEntry[] };
   firstClear: ItemQty[];
+  /** A sealed vault (data/roads.ts): opened by this item, used up, one run a key. */
+  key?: string;
 }
 
 export const DUNGEONS: DungeonDef[] = [
@@ -264,7 +268,13 @@ export const DUNGEONS: DungeonDef[] = [
 export const TREATISE_ITEM = 'craft_treatise';
 export const TREATISE_CHANCE = 0.1;
 
-export const DUNGEON_BY_ID: Record<string, DungeonDef> = Object.fromEntries(DUNGEONS.map((d) => [d.id, d]));
+/**
+ * The sealed vaults (roadmap stage 46, data/roads.ts), opened only by a sealed key. Kept apart from
+ * DUNGEONS, which is the ladder of ordinary gauntlets every other system reads, deepest last.
+ */
+export const VAULT_DUNGEONS: DungeonDef[] = vaultDungeons(MONSTERS);
+
+export const DUNGEON_BY_ID: Record<string, DungeonDef> = Object.fromEntries([...DUNGEONS, ...VAULT_DUNGEONS].map((d) => [d.id, d]));
 export const DUNGEON_NEXT_ENEMY_SEC = 1;
 
 /** Dungeons whose boss is this many realms above you are listed; deeper ones wait until you are close. */

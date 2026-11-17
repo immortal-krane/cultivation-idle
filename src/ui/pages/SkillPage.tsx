@@ -4,6 +4,8 @@ import { haveForCost } from '../../engine/systems/inventory';
 import { ITEMS } from '../../data/items';
 import { REALMS, realmTitle } from '../../data/realms';
 import { actionsForSkill, SKILL_ACTIONS, SKILLS, CAPPED_XP_RATE, nextSkillTitle, professionCap, skillTitle } from '../../data/skills';
+import { knowsRecipe } from '../../engine/systems/roads';
+import type { GameState } from '../../engine/state';
 import type { SkillActionDef, SkillId } from '../../data/types';
 import { bonusChance, canPerform, comprehension, effectiveInterval, madeTwoAtATime, nextLevelEta, skillCap, skillLevel } from '../../engine/systems/skills';
 import { ActivityQueue } from '../ActivityQueue';
@@ -116,10 +118,15 @@ function savedKind(skill: SkillId, kinds: string[]): string | null {
  * The kind chosen is remembered for the profession, so a puppeteer who works on combat puppets
  * comes back to them rather than hunting for them again (a player, 2026-10-31).
  */
+/** This profession's recipes, with a lost one only once a torn page has taught it (roadmap stage 46). */
+function recipesFor(s: GameState, skill: SkillId) {
+  return actionsForSkill(skill).filter((a) => !a.lost || knowsRecipe(s, a.id));
+}
+
 function RecipeList({ skill, level }: { skill: SkillId; level: number }) {
   const game = useGame();
   const s = game.state;
-  const all = actionsForSkill(skill);
+  const all = recipesFor(s, skill);
   const kinds = recipeKinds(all);
   const [query, setQuery] = useState('');
   const [kind, setKindState] = useState<string | null>(() => savedKind(skill, kinds));
@@ -191,7 +198,7 @@ function RecipeList({ skill, level }: { skill: SkillId; level: number }) {
 /** The recipes of this profession you starred, kept above the bands (roadmap stage 40, Haru). */
 function FavouriteRecipes({ skill }: { skill: SkillId }) {
   const s = useGame().state;
-  const starred = actionsForSkill(skill).filter((a) => isFavourite(s, `recipe:${a.id}`));
+  const starred = recipesFor(s, skill).filter((a) => isFavourite(s, `recipe:${a.id}`));
   if (!starred.length) return null;
   return (
     <section className="panel col mb-3" aria-label="Favourite recipes">
@@ -209,7 +216,7 @@ function Bands({ skill, level }: { skill: SkillId; level: number }) {
   const s = useGame().state;
   return (
     <>
-      {bandsFor(actionsForSkill(skill), level, s.player.realm).map((band) => (
+      {bandsFor(recipesFor(s, skill), level, s.player.realm).map((band) => (
         <details key={band.floor} className="panel venue mb-3">
           <summary>
             <span className="venue-title">
@@ -242,7 +249,7 @@ function WorkQueue({ skill }: { skill: SkillId }) {
   const s = game.state;
   const open = favouritesFirst(
     s,
-    actionsForSkill(skill)
+    recipesFor(s, skill)
       .filter((a) => skillLevel(s, skill) >= a.level && (a.realmReq === undefined || s.player.realm >= a.realmReq))
       .sort((a, b) => b.level - a.level),
     (a) => `recipe:${a.id}`,

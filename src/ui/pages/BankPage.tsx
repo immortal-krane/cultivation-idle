@@ -26,6 +26,8 @@ import { GOALS_MAX } from '../../engine/systems/presets';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { useGo } from '../go';
 import { FavStar } from '../FavStar';
+import { WeaponDeedsControl, WeaponNameLine } from './LifeRecord';
+import { roadBlocker } from '../../engine/systems/roads';
 import { favouritesFirst, isFavourite } from '../../engine/systems/presets';
 
 const FILTERS: { id: 'all' | ItemCategory | 'equipment'; label: string }[] = [
@@ -279,6 +281,7 @@ export function BankPage() {
                     {ITEMS[id].icon} {ITEMS[id].name}
                   </strong>
                   {/* With the slot's runes counted in, so the numbers are what you actually get. */}
+                  {slot.id === 'weapon' && <WeaponNameLine itemId={id} />}
                   <ModifierList modifiers={gearModifiers(s, slot.id, id)} />
                   {isNatal(s, id) && <span className="text-xs">Natal treasure</span>}
                   <button className="small" onClick={() => game.unequip(slot.id)}>
@@ -291,8 +294,9 @@ export function BankPage() {
               {/* Quieter panels (roadmap stage 34): what you wear leads each slot; its runes, the natal
                   bond, its attack speed and glyphs, set now and then, are one click away. */}
               <details className="slot-more">
-                <summary className="muted text-xs">Runes{id ? ', natal and more' : ''}</summary>
+                <summary className="muted text-xs">Runes{id ? (slot.id === 'weapon' ? ', deeds, natal and more' : ', natal and more') : ''}</summary>
                 <div className="col mt-2" style={{ gap: 6 }}>
+                  {id && slot.id === 'weapon' && <WeaponDeedsControl itemId={id} />}
                   {id && <NatalControl itemId={id} />}
                   {id && ITEMS[id].equip?.attackSpeedSec && <span className="faint text-xs">Attack speed {ITEMS[id].equip!.attackSpeedSec}s</span>}
                   <RefineControl slot={slot.id} />
@@ -450,6 +454,15 @@ export function BankPage() {
                     Eat until full
                   </button>
                 )}
+                {/* A rare find that opens a road (roadmap stage 46, systems/roads.ts). */}
+                {sel.road &&
+                  (roadBlocker(s, sel.id) ? (
+                    <span className="faint text-sm">{roadBlocker(s, sel.id)}</span>
+                  ) : (
+                    <button className="primary" onClick={() => game.followRoad(sel.id)}>
+                      {sel.road === 'map' || sel.road === 'recipe' || sel.road === 'token' ? 'Read it' : sel.road === 'glint' ? 'Eat it' : 'Set it'}
+                    </button>
+                  ))}
                 {sel.teaches &&
                   (alreadyKnows(s, sel.id) ? (
                     <span className="jade text-sm">Already comprehended. The scroll is worth only its price now.</span>

@@ -23,7 +23,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 122;
+export const SAVE_VERSION = 123;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -94,6 +94,55 @@ export interface PastLife {
   breakdown: { label: string; value: number }[];
   /** That life's story as it stood when it ended (roadmap stage 45). Absent for lives before it was kept. */
   story?: LifeStory;
+  /** What that life is remembered by (roadmap stage 46). Absent for lives before it was kept. */
+  marks?: LifeRecord;
+}
+
+/** A life's marks as they are kept while it is lived (roadmap stage 46, systems/lifeMarks.ts). */
+export interface LifeMarks {
+  /** The first master you bowed to this life. */
+  firstMaster: string | null;
+  /** The strongest foe you brought down this life. */
+  greatestFoe: string | null;
+  /** The closest you came to the end and walked away from: a fight won, a storm stood or a talisman's flare. */
+  narrowest: { kind: 'fight' | 'storm' | 'talisman'; what: string; hpPct: number; age: number } | null;
+}
+
+/** A weapon's deeds while it was in your hand this life, and the name they earned it. */
+export interface WeaponDeeds {
+  kills: number;
+  bosses: number;
+  storms: number;
+  /** The strongest boss it brought down. */
+  felled: string | null;
+  /** Its name, once its deeds earn one; a player may rename it. */
+  name: string | null;
+  /** The age you were when it earned its name. */
+  namedAge: number;
+}
+
+/**
+ * Something a past life left in the world, waiting to be met in a later one (roadmap stage 46,
+ * release 2, systems/lifeEchoes.ts): a named weapon, a disciple's family line, an art still taught.
+ */
+export interface LifeEcho {
+  uid: number;
+  kind: 'heirloom' | 'line' | 'art';
+  life: number;
+  lifeName: string;
+  /** Met in a later life, and so done. */
+  met: boolean;
+  weapon?: { itemId: string; deeds: WeaponDeeds };
+  disciple?: { name: string; grade: RootGrade; gender: 'male' | 'female' };
+  art?: { techniqueId: string; uses: number };
+}
+
+/** A life's record, kept when it ends. */
+export interface LifeRecord extends LifeMarks {
+  /** The rival you crossed most often, and how it stood. */
+  rival: { id: string; wins: number; losses: number } | null;
+  /** The weapon that life is remembered with: the one with the most deeds, named or not. */
+  weapon: { itemId: string; name: string | null; deeds: number; felled: string | null } | null;
 }
 
 /** A life's story kept at its end: where it began, the world it was born into, and what was chosen. */
@@ -123,6 +172,9 @@ export interface LegacyState {
   /** Achievement id → epoch ms unlocked. */
   achievements: Record<string, number>;
   pastLives: PastLife[];
+  /** What past lives left in the world, to be met in later ones (roadmap stage 46, systems/lifeEchoes.ts). */
+  echoes: LifeEcho[];
+  echoUid: number;
   /** Set when the current life has ended; the rebirth screen shows until the next life begins. */
   ending: PastLife | null;
   /** Highest realm reached in any earlier life. */
@@ -844,6 +896,9 @@ export interface OpportunityInstance {
   rivalId?: string | null;
   /** The companion candidate involved, for companion opportunities. */
   companionId?: string | null;
+  /** The echo of a past life this meets (roadmap stage 46, systems/lifeEchoes.ts), and the words it fills in. */
+  echo?: number | null;
+  fill?: Record<string, string>;
 }
 
 export interface OpportunityState {
@@ -1326,6 +1381,8 @@ export interface PersonalDiscipleState {
   timeDate: string | null;
   /** The real date of your last gift to them (systems/nurture.ts). */
   giftDate?: string | null;
+  /** Of a family line a past life taught (roadmap stage 46): the disciple they descend from. They wait at your door until taken. */
+  descendantOf?: string;
 }
 
 export interface LineageState {
@@ -1860,6 +1917,21 @@ export interface GameState {
   autoHeal: { itemId: string | null; thresholdPct: number; heldDay: number };
   /** The last fight lost, and why, until it is read (Combat page). */
   lastDefeat: DefeatReport | null;
+  /** What this life will be remembered by (roadmap stage 46, systems/lifeMarks.ts). */
+  lifeMarks: LifeMarks;
+  /** Each weapon's deeds this life, by item id, and the names they earned. */
+  weaponDeeds: Record<string, WeaponDeeds>;
+  /**
+   * The lords who acknowledged you without a fight this life (roadmap stage 46, systems/lordNod.ts):
+   * by a gift, or by a word that is answered on `readyDay`.
+   */
+  lordNods: { realm: number; by: 'gift' | 'word'; readyDay: number }[];
+  /**
+   * Roads opened by rare finds this life (roadmap stage 46, systems/roads.ts): the lost recipes
+   * known, the hidden places marked and found, today's glints picked (`region:day`), and the lands
+   * where Wayfarer's Rice called a glint, by day.
+   */
+  roads: { recipes: string[]; revealed: string[]; found: string[]; glints: string[]; riceDay: Record<string, number>; wanderers: string[] };
   /** The Dao your domain is shaped by, if you chose one (systems/domain.ts); else your best (Aprix). */
   domainDao: string | null;
   log: LogEntry[];
@@ -2109,7 +2181,7 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     caches: { day: -1, dug: [] },
     exchange: { week: -1, bought: [] },
-    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], ending: null, highestRealm: 0, lifetime: { turned: 0, furthest: 0, bestClimb: 0 }, echo: null, vow: null, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null, daoTrials: [], worlds: {}, sanctuaries: [], expeditions: [] },
+    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], echoes: [], echoUid: 1, ending: null, highestRealm: 0, lifetime: { turned: 0, furthest: 0, bestClimb: 0 }, echo: null, vow: null, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null, daoTrials: [], worlds: {}, sanctuaries: [], expeditions: [] },
     codex: { items: {}, techniques: {}, beasts: {} },
     companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [], ask: null, askDay: -1, outing: null, outingDoneDay: -1, lift: {} },
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },
@@ -2149,6 +2221,10 @@ export function createInitialState(seed: number, now: number): GameState {
     combat: null,
     autoHeal: { itemId: null, thresholdPct: 40, heldDay: -1 },
     lastDefeat: null,
+    lifeMarks: { firstMaster: null, greatestFoe: null, narrowest: null },
+    weaponDeeds: {},
+    lordNods: [],
+    roads: { recipes: [], revealed: [], found: [], glints: [], riceDay: {}, wanderers: [] },
     domainDao: null,
     log: [],
     stats: {},

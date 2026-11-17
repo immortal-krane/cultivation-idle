@@ -11,6 +11,7 @@ import type { GameContext, GameState } from '../state';
 import { addItem } from './inventory';
 import { awareness } from './sense';
 import { playerStats } from '../stats';
+import { greetArrival, nothingDares } from './recognition';
 
 // The region map. See docs/SPEC.md (M15) §1.
 
@@ -162,6 +163,7 @@ export function teleportTo(ctx: GameContext, toId: string): boolean {
   s.map.regionId = toId;
   if (!s.map.visited.includes(toId)) s.map.visited.push(toId);
   ctx.log(`🌀 The array blazes and folds the distance shut: you stand in ${regionName(toId)}. (−${cost.toLocaleString()} spirit stones)`, 'info');
+  greetArrival(ctx, toId);
   ctx.invalidate();
   return true;
 }
@@ -182,7 +184,10 @@ export function tickTravel(ctx: GameContext): void {
   if (!s.map.visited.includes(toId)) s.map.visited.push(toId);
   s.map.journeys++;
 
-  if (chance(s.rng, ambushChance(to.danger) * (1 - abilityValue(s, 'snow') / 100))) {
+  // Nothing on the roads of a land well below you dares it (systems/recognition.ts). The roll is
+  // still made, so the dice fall the same either way.
+  const struck = chance(s.rng, ambushChance(to.danger) * (1 - abilityValue(s, 'snow') / 100));
+  if (struck && !nothingDares(s, toId)) {
     if (atUnity(s, 'snow') || chance(s.rng, awareness(s))) {
       s.map.ambushesAvoided++;
       ctx.log(`🗺️ Something waited for you on the road to ${to.id === toId ? regionName(toId) : toId}. You felt it first.`, 'success');
@@ -196,6 +201,7 @@ export function tickTravel(ctx: GameContext): void {
   }
 
   ctx.log(`🗺️ You arrive at ${regionName(toId)}. ${to.atmosphere}`, 'realm');
+  greetArrival(ctx, toId);
   feedDaos(ctx, ['space', 'freedom'], 30 * (1 + s.player.realm));
   ctx.invalidate();
 }
