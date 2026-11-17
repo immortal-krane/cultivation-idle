@@ -7920,3 +7920,84 @@ game (`ui/ReminderField.tsx`). One device at a time, signed in, web only.
    never goes in the game.
 
 - Tests: `engine/reminders.test.ts`.
+
+## Stage 45: the story in the world
+
+The owner's choices (2026-11-16): three releases. Release 1 the story remembered; release 2 choices in
+play (story cast who travel with you for a stretch with one small help, and leave or stay by your
+choices; a spared enemy or a debt that shows outside the story window); release 3 scenes you play (a
+real fight or a short hand-craft test that changes the result line and never blocks the story),
+story-only treasures, and replaying a chapter at a realm to read the other road, as a memory that
+never changes this life's road or rewards.
+
+### Release 1: the story remembered (2026-11-16)
+
+- **Read or passed by.** `StoryState.passed` (save 120) holds the beats counted as seen without being
+  shown: climbed past (`StoryBeat.before`) or behind a save from before the story. The Codex's Story
+  tab lists them apart under Passed by, each with Read it; reading one (`Game.readPassedStory`,
+  `markRead`) moves it to Told in this life. Chronicle lines are written into the log and never count.
+- **Leads.** `storyLeads` (systems/story.ts) names the next scenes on this cultivator's road whose
+  earlier scenes are told: who speaks first in the scene and when it comes (`triggerText`, "when you
+  reach Core Formation"), never what happens. The Codex shows up to four, the Overview's Next panel
+  the first. A scene put aside shows there with Open it.
+- **What came of a choice.** `choiceRecords` lists every choice made in this life with the scenes
+  already told that hang on it (`if`/`ifAny` naming that choice), and whether more is still to come
+  on this road. A choice taken for a cultivator who had climbed past it says so.
+- **Each life's story.** `endLife` keeps `PastLife.story` (`lifeStory`: origin, world, choices, scenes
+  read and passed by). The Legacy page's Past Lives folds it open under each life. A life ended
+  before this release has none.
+- **The world remembers.** `worldRemembers` says how the last life ended and, when it ended the story,
+  which way heaven went. A new life's Chronicle opens with it, and the Story tab shows it.
+
+Tests: `src/engine/storyRemembered.test.ts`.
+
+### Release 2: people who travel with you, and choices that stand (2026-11-16)
+
+- **Travellers** (`data/travellers.ts`, `systems/travellers.ts`). Seven of the story's cast travel with
+  you for a stretch of realms: Gu Yan (after meeting him on the Martial Stage, to Nascent Soul, +5%
+  path XP), Jiang Wanyin (after her duel, to Void Refinement, +5% accuracy), Mo Qingyu (only if you
+  kept the rings, to Great Ascension or until you owe her a favour, +3% keep ingredients), Xue Wuhen
+  (from the foot of the stair on the spy or spared road, to Heaven Immortal, +3% crit), Xiao Linglong
+  (if you trusted her, to Heaven Immortal or until you kneel, +5% evasion), Wen Lixue (from meeting
+  her, to Immortal King, +5% insight) and Lin Tian (if spared, to Immortal Venerate, +3% attack).
+  Every help is 5% or less: company, not a stat source (tested).
+- `travelling(state)` is worked out from the story told, the choices made and the realm.
+  `tickTravellers` (run at the end of `tickStory`) writes who joins and who leaves into the Chronicle,
+  with a line of their own for leaving by your choice (`sentAway`), and every `TALK_EVERY_DAYS` (3)
+  world days one of them says a line, never on the day someone joins. State: `story.company`,
+  `story.parted`, `story.talks`, `story.talkDay` (save 121).
+- **Part ways** (`Game.partWays`, confirmed) ends a traveller's road for the rest of the life.
+- **Bonds and debts** (`BONDS`, `bonds`): each story choice that still stands, said as it stands now,
+  with `until`/`then` for a debt called in or a spared enemy who paid it back.
+- Both show in the Codex's Story tab under Travelling with you; the help shows among the Character
+  page's bonuses as "<name>, travelling with you".
+
+Tests: `src/engine/travellers.test.ts`.
+
+### Release 3: scenes you play, keepsakes, and the other road (2026-11-16)
+
+- **Scenes you play** (`data/storyPlay.ts`, `systems/storyPlay.ts`, `ui/StoryPlay.tsx`). A play sits
+  inside a beat's lines (`at`): the lines stop there, the play is played, its result line follows
+  (`good` or `poor`), and the rest of the lines and any choice go on as before.
+  - Fights: Xue Wuhen at the front (`a2_war_front`, guard), Warden Jing at the Gate (both forcing
+    scenes, feint), Lin Tian before the Azure Prodigy choice (`a4_lin_choice`, press). You pick a
+    stance (press, guard, feint); the foe is you times the scene's strength (1.08 to 1.15), and the
+    stance its lines hint at is worth `RIGHT_READ` (x1.2 attack and vitality). Odds on a new
+    cultivator (tested): the right read wins about 70 to 76%, no read 27 to 38%. The bout is a recorded
+    duel shown in the story's band at the duel playback speed (Watch, Fast, Instant).
+  - Craft tests: the alchemy fire (world3d/handGames.ts, the same game as the abode cauldron) held in
+    its band for eight seconds, at the Pill Fox's counter (`a1_pill_fox`) and for the dying sibling's
+    antidote (`dyingSibling_5`). 60% of the time in the band is a good hand.
+  - Never a wall: "Let it play out" fights with no stance or brews with no hand, and moving on
+    (`Game.dismissStoryBeat`, `chooseStory`) plays out anything left (`autoPlay`). Replays and
+    creation never play. `story.played` (save 122) holds each scene's result for the life.
+- **Keepsakes** (`KEEPSAKES`): one per scene played well, and two given by a choice (paying the Pill
+  Fox, trusting Xiao Linglong). Each is 3% or less. `keepsakes(state)` works them out from the story,
+  so nothing is given twice; they count among the Character page's bonuses and show in the Codex.
+  They belong to the life that earned them.
+- **The other road** (`roadFrom`, `otherRoadOpen`). Once you have climbed past the realm a choice was
+  made in, Your choices offers Walk the other road: the choice asked again, any answer, and up to
+  three scenes that hang on that answer, read in the scene window. It is a memory: nothing in the
+  life changes.
+
+Tests: `src/engine/storyPlay.test.ts`.

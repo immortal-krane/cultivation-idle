@@ -13,6 +13,7 @@ import { isTravelling, regionName } from '../../engine/systems/place';
 import { goalHave } from '../../engine/systems/presets';
 import { currentTerm, inSeclusion, seclusionProgress } from '../../engine/systems/seclusion';
 import { isUnlocked } from '../../engine/systems/tutorial';
+import { storyLeads } from '../../engine/systems/story';
 import { ActivityQueue } from '../ActivityQueue';
 import { PageGlyph, RealmEmblem } from '../art/Art';
 import { activityLabel, attention } from '../attention';
@@ -103,6 +104,8 @@ export function OverviewPage() {
   const s = game.state;
   const p = s.player;
   const goal = useNextGoal(game);
+  // The next lead in the story's journal (roadmap stage 45), its full list in the Codex.
+  const lead = storyLeads(s, 1)[0] ?? null;
   const waiting = waitingList(game);
   const lifeNote = lifespanNotice(game);
   const left = ageless(s) ? null : yearsLeft(s, game.mods());
@@ -174,6 +177,11 @@ export function OverviewPage() {
               </button>
             </div>
             {goal.then && <span className="faint text-xs">Then: {goal.then.name} opens ({goal.then.requirement}).</span>}
+            {lead && (
+              <span className="faint text-xs">
+                In the story: {lead.who ?? 'the story'} has more to tell {lead.when}.
+              </span>
+            )}
           </section>
 
           <section className="panel col" aria-labelledby="ov-waiting">

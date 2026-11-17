@@ -23,7 +23,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 119;
+export const SAVE_VERSION = 122;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -92,6 +92,19 @@ export interface PastLife {
   ageYears: number;
   endedAt: number;
   breakdown: { label: string; value: number }[];
+  /** That life's story as it stood when it ended (roadmap stage 45). Absent for lives before it was kept. */
+  story?: LifeStory;
+}
+
+/** A life's story kept at its end: where it began, the world it was born into, and what was chosen. */
+export interface LifeStory {
+  origin: OriginId | null;
+  world: 'open' | 'throne' | null;
+  /** Beat id to the choice made there, as StoryState.choices. */
+  choices: Record<string, string>;
+  /** Scenes read in that life, and scenes passed by unshown. */
+  told: number;
+  passed: number;
 }
 
 export interface LifetimeRecord {
@@ -1563,6 +1576,20 @@ export interface StoryState {
   world: 'open' | 'throne' | null;
   /** Put aside until the player opens it again: no scene comes up on its own meanwhile (inirlan). */
   aside: boolean;
+  /**
+   * Beats counted as seen without ever being shown (climbed past, or behind a save from before the
+   * story), kept apart so the Codex can offer them to read (roadmap stage 45). Reading one removes it.
+   */
+  passed: string[];
+  /** Who from the story travels with you now (data/travellers.ts), as last said in the Chronicle. */
+  company: string[];
+  /** Travellers you parted ways with before their road ended. They do not come back in this life. */
+  parted: string[];
+  /** Lines said on the road so far, and the world day of the last one. */
+  talks: number;
+  talkDay: number;
+  /** Scenes played in this life (data/storyPlay.ts) and how they went (roadmap stage 45, release 3). */
+  played: Record<string, 'good' | 'poor'>;
 }
 
 export interface GameState {
@@ -2096,7 +2123,7 @@ export function createInitialState(seed: number, now: number): GameState {
     bodyMethod: null,
     dantianWork: { target: null, progress: 0, retryAt: 0 },
     invasion: { active: null, nextAt: 0, fallen: {}, repelled: 0, lost: 0 },
-    story: { origin: null, seen: [], queue: [], choices: {}, world: null, aside: false },
+    story: { origin: null, seen: [], queue: [], choices: {}, world: null, aside: false, passed: [], company: [], parted: [], talks: 0, talkDay: 0, played: {} },
     equipment: { weapon: null, robe: null, treasure: null },
     skills: {
       herbGathering: { xp: 0, comprehension: {} },

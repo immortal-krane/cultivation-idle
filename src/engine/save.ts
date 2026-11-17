@@ -205,6 +205,27 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  121: (raw) => {
+    // Scenes you play (roadmap stage 45, release 3): none played yet.
+    if (raw.story) raw.story.played ??= {};
+    return raw;
+  },
+  120: (raw) => {
+    // Travelling companions from the story (roadmap stage 45, release 2): nobody with you yet. The
+    // first tick says who joins, from the story already told.
+    if (raw.story) {
+      raw.story.company ??= [];
+      raw.story.parted ??= [];
+      raw.story.talks ??= 0;
+      raw.story.talkDay ??= 0;
+    }
+    return raw;
+  },
+  119: (raw) => {
+    // The story in the world (roadmap stage 45, release 1): no scene known to have been passed by.
+    if (raw.story) raw.story.passed ??= [];
+    return raw;
+  },
   118: (raw) => {
     // Rewards that can never go missing (roadmap stage 44, release 1): no server receipts paid yet.
     if (raw.online) raw.online.receipts ??= [];

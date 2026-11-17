@@ -3,8 +3,12 @@ import type { ReactNode } from 'react';
 import { itemStatLines } from '../itemStats';
 import { howToLearn, sourcesOf } from '../../data/techniqueSources';
 import { MARK_NAMES, ORIGIN_BY_ID } from '../../data/story';
-import { seenBeats } from '../../engine/systems/story';
-import { StoryLines, StoryReplay } from '../StoryWindow';
+import { choiceRecords, fill, otherRoadOpen, roadFrom, seenBeats, storyLeads, wasPassed, worldRemembers } from '../../engine/systems/story';
+import { StoryLines, StoryReplay, StoryScene } from '../StoryWindow';
+import { STORY_BEAT_BY_ID } from '../../data/story';
+import { sceneArt, storyArt } from '../art/gameArt';
+import { bonds, keepsakes, travelling } from '../../engine/systems/travellers';
+import type { BondDef } from '../../data/travellers';
 import { useState } from 'react';
 import { GameIcon } from '../art/GameIcon';
 import { pathArt } from '../art/gameArt';
@@ -18,7 +22,7 @@ import { ITEMS } from '../../data/items';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { useGo } from '../go';
 import { usePageTab } from '../usePageTab';
-import { Bar, GradeTag, PageHeader } from '../components';
+import { Bar, ConfirmButton, GradeTag, PageHeader } from '../components';
 import { fmtInt, pct } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
@@ -361,33 +365,229 @@ function BeastsTab() {
   );
 }
 
-/** The story so far, to read again: every beat told in this life, in the order of the story. */
-function StoryTab() {
+/**
+ * A chapter's other road, read as a memory (roadmap stage 45, release 3): the choice asked again,
+ * any answer taken, and the scenes that would have followed it. Nothing in this life changes.
+ */
+function OtherRoad({ beatId, onDone }: { beatId: string; onDone: () => void }) {
   const s = useGame().state;
+  const [chosen, setChosen] = useState<Record<string, string>>({});
+  const [step, setStep] = useState(0);
+  const first = STORY_BEAT_BY_ID[beatId];
+  const road = chosen[beatId] ? roadFrom(s, beatId, chosen[beatId]) : [];
+  const beats = [first, ...road];
+  const beat = beats[step];
+  if (!beat) return null;
+  return (
+    <StoryScene
+      key={`${beat.id}:${step}`}
+      beat={beat}
+      state={s}
+      chosen={chosen[beat.id]}
+      art={storyArt(beat.id) ?? sceneArt('cultivation')}
+      onChoose={(id) => setChosen((c) => ({ ...c, [beat.id]: id }))}
+      onDone={() => (step + 1 < beats.length ? setStep(step + 1) : onDone())}
+    />
+  );
+}
+
+/**
+ * Who from the story travels with you now, and every choice that still stands in your life as a bond
+ * or a debt (roadmap stage 45, release 2).
+ */
+function TravellersPanel() {
+  const game = useGame();
+  const s = game.state;
+  const now = travelling(s);
+  const ties = bonds(s);
+  const held = keepsakes(s);
+  if (!now.length && !ties.length && !held.length) return null;
+  return (
+    <section className="panel col" aria-labelledby="story-travel">
+      <h3 id="story-travel">Travelling with you</h3>
+      {now.length === 0 && <span className="faint text-sm">Nobody from your story travels with you just now.</span>}
+      {now.map((t) => (
+        <div key={t.id} className="spread wrap" data-focus={`traveller:${t.id}`}>
+          <span className="col">
+            <strong>{t.name}</strong>
+            <span className="muted text-sm">{t.who}</span>
+            <span className="text-sm">{t.help}</span>
+          </span>
+          <ConfirmButton
+            className="small"
+            question={`Part ways with ${t.name}? They will not travel with you again in this life.`}
+            confirm="Part ways"
+            onConfirm={() => game.partWays(t.id)}
+          >
+            Part ways
+          </ConfirmButton>
+        </div>
+      ))}
+      {held.length > 0 && (
+        <>
+          <h4>Keepsakes</h4>
+          <ul className="text-sm">
+            {held.map((k) => (
+              <li key={k.id} title={k.description}>
+                {k.icon} <strong>{k.name}</strong> <span className="faint text-xs">· {k.help}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {ties.length > 0 && (
+        <>
+          <h4>Bonds and debts</h4>
+          <ul className="text-sm">
+            {ties.map((b) => (
+              <li key={`${b.def.beat}:${b.def.choice}`}>
+                <span className="faint text-xs">{BOND_WORDS[b.def.kind]} · </span>
+                {b.text}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}
+
+const BOND_WORDS: Record<BondDef['kind'], string> = { debt: 'A debt', spared: 'Spared', ended: 'Ended', ally: 'A bond', mark: 'A mark' };
+
+/**
+ * The story so far, as a journal (roadmap stage 45): what the world remembers of the life before,
+ * the leads still open, every choice with what came of it, and every scene told in this life, read
+ * or passed by, to read again.
+ */
+function StoryTab() {
+  const game = useGame();
+  const s = game.state;
   const beats = seenBeats(s);
   const [watching, setWatching] = useState<string | null>(null);
+  const [otherRoad, setOtherRoad] = useState<string | null>(null);
   const replay = beats.find((b) => b.id === watching);
   const origin = s.story.origin ? ORIGIN_BY_ID[s.story.origin] : null;
+  const leads = storyLeads(s);
+  const choices = choiceRecords(s);
+  const remembered = worldRemembers(s);
+  const read = beats.filter((b) => !wasPassed(s, b.id));
+  const passed = beats.filter((b) => wasPassed(s, b.id));
+  const waitingNow = s.story.queue.length;
   return (
-    <section className="panel col">
-      {origin && (
-        <span className="muted text-sm">
-          Your origin: <strong>{origin.name}</strong>. {origin.line}
-        </span>
+    <div className="col stack-4">
+      <section className="panel col" aria-labelledby="story-leads">
+        <h3 id="story-leads">Leads</h3>
+        {origin && (
+          <span className="muted text-sm">
+            Your origin: <strong>{origin.name}</strong>. {origin.line}
+          </span>
+        )}
+        {remembered.map((line) => (
+          <span key={line} className="muted text-sm">
+            {line}
+          </span>
+        ))}
+        {waitingNow > 0 && s.story.aside && (
+          <div className="spread wrap">
+            <span>
+              {waitingNow === 1 ? 'A scene is' : `${waitingNow} scenes are`} waiting for you, put aside.
+            </span>
+            <button className="small primary" onClick={() => game.setStoryAside(false)}>
+              Open it
+            </button>
+          </div>
+        )}
+        {leads.length > 0 ? (
+          <ul className="story-leads">
+            {leads.map((l) => (
+              <li key={l.beatId} data-focus={`lead:${l.beatId}`}>
+                {l.who ? <strong>{l.who}</strong> : <strong>The story</strong>} has more to tell {l.when}.
+              </li>
+            ))}
+          </ul>
+        ) : (
+          waitingNow === 0 && <span className="faint text-sm">No leads for now. The story goes on as you climb.</span>
+        )}
+      </section>
+
+      <TravellersPanel />
+
+      {choices.length > 0 && (
+        <section className="panel col" aria-labelledby="story-choices">
+          <h3 id="story-choices">Your choices</h3>
+          {choices.map((c) => (
+            <details key={c.beat.id} className="art-fold">
+              <summary>
+                {c.beat.title}: <strong>{fill(s, c.choice.label)}</strong> <span className="faint text-xs">· {c.open ? 'still unfolding' : 'settled'}</span>
+              </summary>
+              {!c.asked && <span className="faint text-sm">Chosen for you: you had already climbed past this moment.</span>}
+              {c.choice.result.map((t, i) => (
+                <p key={i} className="muted text-sm">
+                  {fill(s, t)}
+                </p>
+              ))}
+              {c.cameOf.length > 0 && (
+                <span className="text-sm">
+                  What came of it: {c.cameOf.map((b) => b.title).join(', ')}.
+                </span>
+              )}
+              {c.open && <span className="faint text-sm">More is still to come of it in this life.</span>}
+              {otherRoadOpen(s, c.beat) ? (
+                <button className="small" style={{ alignSelf: 'flex-start' }} onClick={() => setOtherRoad(c.beat.id)}>
+                  Walk the other road
+                </button>
+              ) : (
+                <span className="faint text-xs">Its other road opens to read once you have climbed past this realm.</span>
+              )}
+            </details>
+          ))}
+        </section>
       )}
-      {beats.length === 0 && <span className="faint">Nothing told yet.</span>}
-      {beats.map((b) => (
-        <details key={b.id} className="art-fold">
-          <summary>
-            {b.title} <span className="faint text-xs">· {MARK_NAMES[b.mark]}</span>
-          </summary>
-          <StoryLines beat={b} state={s} />
-          <button className="small" onClick={() => setWatching(b.id)}>
-            Watch it again
-          </button>
-        </details>
-      ))}
-      {replay && <StoryReplay key={replay.id} beat={replay} onDone={() => setWatching(null)} />}
-    </section>
+
+      <section className="panel col" aria-labelledby="story-told">
+        <h3 id="story-told">Told in this life</h3>
+        {read.length === 0 && <span className="faint">Nothing told yet.</span>}
+        {read.map((b) => (
+          <details key={b.id} className="art-fold">
+            <summary>
+              {b.title} <span className="faint text-xs">· {MARK_NAMES[b.mark]}</span>
+            </summary>
+            <StoryLines beat={b} state={s} />
+            <button className="small" onClick={() => setWatching(b.id)}>
+              Watch it again
+            </button>
+          </details>
+        ))}
+      </section>
+
+      {passed.length > 0 && (
+        <section className="panel col" aria-labelledby="story-passed">
+          <h3 id="story-passed">Passed by</h3>
+          <span className="faint text-sm">Scenes whose moment came while you were already past them. They are part of your story all the same.</span>
+          {passed.map((b) => (
+            <div key={b.id} className="spread wrap">
+              <span>
+                {b.title} <span className="faint text-xs">· {MARK_NAMES[b.mark]}</span>
+              </span>
+              <button className="small" onClick={() => setWatching(b.id)}>
+                Read it
+              </button>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {otherRoad && <OtherRoad key={otherRoad} beatId={otherRoad} onDone={() => setOtherRoad(null)} />}
+      {replay && (
+        <StoryReplay
+          key={replay.id}
+          beat={replay}
+          onDone={() => {
+            game.readPassedStory(replay.id);
+            setWatching(null);
+          }}
+        />
+      )}
+    </div>
   );
 }

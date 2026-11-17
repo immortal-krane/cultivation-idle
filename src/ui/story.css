@@ -80,3 +80,38 @@
 @media (prefers-reduced-motion: reduce) {
   .story-stage { animation: none; }
 }
+
+/* Scenes you play (roadmap stage 45, release 3): the prompt, how it went, and the fire held in its band. */
+.story-prompt {
+  margin: 0;
+  color: var(--text);
+}
+.story-outcome {
+  margin: 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--gold-line);
+  color: var(--text);
+}
+.story-fire {
+  position: relative;
+  height: 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, var(--panel) 0%, var(--cinnabar) 100%);
+}
+.story-fire-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--jade) 45%, transparent);
+  border-left: 1px solid var(--jade);
+  border-right: 1px solid var(--jade);
+}
+.story-fire-heat {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  margin-left: -1px;
+  background: var(--gold);
+}

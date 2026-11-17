@@ -1,3 +1,4 @@
+import { STORY_BEAT_BY_ID } from '../../data/story';
 import { IMPRINTS_PER_SOUL_RANK } from '../../data/soul';
 import { TRIAL_IMPRINTS } from '../../data/trials';
 import { abilityFromBirth, atUnity } from './daoAbilities';
@@ -31,7 +32,7 @@ import { pronouns } from '../../data/pronouns';
 import { bondLevel } from './companions';
 import type { BonusLayer, Modifier } from '../../data/types';
 import { awakenDaos, rememberLife } from './memory';
-import { addStat, createInitialState, type GameContext, type GameState, type LifetimeRecord, type ModifierTotals, type PastLife } from '../state';
+import { addStat, createInitialState, type GameContext, type GameState, type LifeStory, type LifetimeRecord, type ModifierTotals, type PastLife } from '../state';
 import { amount } from '../numText';
 
 // Lifespan, death and reincarnation. See docs/SPEC.md (M7) §1–2.
@@ -269,6 +270,7 @@ export function endLife(g: GameContext, cause: PastLife['cause']): PastLife {
     ageYears: p.ageYears,
     endedAt: Date.now(),
     breakdown: lifeImprintBreakdown(s),
+    story: lifeStory(s),
   };
   s.legacy.ending = life;
   // Credited now, not at rebirth: the perks that carry a life's abode, skills, manuals and arts into
@@ -518,4 +520,17 @@ export function burnLife(g: GameContext, id: string): boolean {
   g.log(`🔥 You burn ${years} years of your life: ${def.buff.name}.`, 'warning');
   g.invalidate();
   return true;
+}
+
+/** This life's story, as it is kept when the life ends (PastLife.story). */
+// Here, not in systems/story.ts: that one reaches the page unlocks, which reach back to this file.
+export function lifeStory(state: GameState): LifeStory {
+  const st = state.story;
+  return {
+    origin: st.origin,
+    world: st.world,
+    choices: { ...st.choices },
+    told: st.seen.filter((id) => STORY_BEAT_BY_ID[id] && STORY_BEAT_BY_ID[id].mark !== 'chronicle' && !st.passed.includes(id)).length,
+    passed: st.passed.length,
+  };
 }

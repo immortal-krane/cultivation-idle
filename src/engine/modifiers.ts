@@ -1,3 +1,4 @@
+import { travellerSources } from './systems/travellers';
 import { beyondSources } from './systems/beyond';
 import { beyondPathSources } from './systems/beyondPath';
 import { immortalSources } from './systems/immortal';
@@ -143,6 +144,8 @@ export function collectSources(state: GameState): ModifierSource[] {
   // A curse from above (systems/curse.ts): what it takes.
   sources.push(...curseSources(state));
   sources.push(...clanSources(state));
+  // Whoever from the story travels with you (roadmap stage 45).
+  sources.push(...travellerSources(state));
   sources.push(...universeSources(state));
   sources.push(...sanctuarySources(state));
   sources.push(...beyondSources(state));

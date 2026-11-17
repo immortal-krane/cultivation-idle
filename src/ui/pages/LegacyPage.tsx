@@ -1,4 +1,6 @@
 import { Fragment } from 'react';
+import { ORIGIN_BY_ID, STORY_BEAT_BY_ID, STORY_ORDER } from '../../data/story';
+import type { LifeStory } from '../../engine/state';
 import { ECHO_BY_ID, TURNING_CAP, TURNING_PCT, VOLUNTARY_REALM_REQ, VOW_BY_ID } from '../../data/legacy';
 import { ImprintTree } from './ImprintTree';
 import { realmStageName, realmTitle } from '../../data/realms';
@@ -146,6 +148,7 @@ export function LegacyPage() {
                 <span>
                   {realmStageName(life.realm, life.stage)} · {Math.floor(life.ageYears)} yrs · {life.cause === 'oldAge' ? 'old age' : 'reincarnated'} ·{' '}
                   <span className="gold">+{fmt(life.imprints)}</span>
+                  {life.story && <LifeStoryFold story={life.story} />}
                 </span>
               </Fragment>
             ))}
@@ -153,6 +156,40 @@ export function LegacyPage() {
         </section>
       )}
     </div>
+  );
+}
+
+/** A past life's story as it stood when that life ended (roadmap stage 45): its origin, world and choices. */
+function LifeStoryFold({ story }: { story: LifeStory }) {
+  const origin = story.origin ? ORIGIN_BY_ID[story.origin] : null;
+  const made = Object.entries(story.choices)
+    .map(([beatId, choiceId]) => {
+      const beat = STORY_BEAT_BY_ID[beatId];
+      const choice = beat?.choices?.find((c) => c.id === choiceId);
+      return beat && choice ? { beatId, title: beat.title, label: choice.label } : null;
+    })
+    .filter((c) => c !== null)
+    .sort((a, b) => STORY_ORDER.indexOf(a.beatId) - STORY_ORDER.indexOf(b.beatId));
+  return (
+    <details className="art-fold">
+      <summary>Their story</summary>
+      <span className="text-sm">
+        {origin ? `${origin.name}. ` : ''}
+        {story.world === 'open' ? 'Born under an open heaven. ' : story.world === 'throne' ? "Born under heaven's new throne. " : 'Born under the seal. '}
+        {story.told} {story.told === 1 ? 'scene' : 'scenes'} read{story.passed > 0 ? `, ${story.passed} passed by` : ''}.
+      </span>
+      {made.length > 0 ? (
+        <ul className="text-sm">
+          {made.map((c) => (
+            <li key={c.beatId}>
+              {c.title}: <strong>{c.label}</strong>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <span className="faint text-sm">No choices made in that life.</span>
+      )}
+    </details>
   );
 }
 

@@ -29,7 +29,10 @@ import { createCharacter, renameCharacter, type CharacterOptions } from './syste
 import { forceAdvance, guideQi, setPace, setRoute, tickCirculation, type GuideResult } from './systems/circulation';
 import { tradeWithFriend } from './systems/friendship';
 import { buyFromExchange, digCache } from './systems/caches';
-import { chooseBeat, dismissBeat, rollOrigin, storyForExistingSave, tickStory } from './systems/story';
+import { partWays } from './systems/travellers';
+import { autoPlay, playStoryCraft, playStoryFight, type StoryFightResult } from './systems/storyPlay';
+import type { Stance } from '../data/storyPlay';
+import { chooseBeat, currentBeat, dismissBeat, markRead, rollOrigin, storyForExistingSave, tickStory, worldRemembers } from './systems/story';
 import { awakenByWeapon, isPathAwakened, learnAllReachedArts, learnReachedArts, newCombatState, pauseDungeon, resumeBlocker, resumeDungeon, startDungeon, stopAfterThisRun, tickCombat } from './systems/combat';
 import { attemptBreakthrough, finishStorm, stormBolt, tickCultivation, type BreakthroughOutcome } from './systems/cultivation';
 import { favourAtOnce } from './systems/favours';
@@ -675,10 +678,12 @@ export class Game implements GameContext {
     createCharacter(this.state, opts);
     // Each life draws its own origin, and begins its story from the prologue.
     // A life born after the story's end is born into the world it made, and is not told it again.
-    this.state.story = { origin: rollOrigin(this.state), seen: prologueRead ? ['p0'] : [], queue: [], choices: {}, world: this.state.legacy.seal ?? null, aside: false };
+    this.state.story = { origin: rollOrigin(this.state), seen: prologueRead ? ['p0'] : [], queue: [], choices: {}, world: this.state.legacy.seal ?? null, aside: false, passed: [], company: [], parted: [], talks: 0, talkDay: 0, played: {} };
     beginTutorial(this.state);
     this.state.lastUpdate = now;
     this.log(`${this.state.player.name} sets foot on the path of cultivation.`, 'realm');
+    // The world remembers the life before (roadmap stage 45): how it ended, and the world it left.
+    for (const line of worldRemembers(this.state)) this.log(`📜 ${line}`, 'realm');
     checkDailyReset(this, now);
     // The first day has the tutorial; the fortune sticks can wait for the second.
     this.state.daily.drawn = true;
@@ -2871,14 +2876,50 @@ export class Game implements GameContext {
     this.commit();
   }
 
+  /** A scene passed by unshown, read from the Codex: it counts as read now (roadmap stage 45). */
+  readPassedStory(beatId: string): void {
+    if (!markRead(this.state, beatId)) return;
+    this.commit();
+    this.save();
+  }
+
+  /** Part ways with someone from the story who travels with you (systems/travellers.ts). */
+  partWays(id: string): void {
+    if (partWays(this, id)) this.save();
+    this.commit();
+  }
+
+  /** Fight the scene's foe in a stance, or let it play itself out (systems/storyPlay.ts). */
+  playStoryFight(stance: Stance | null): StoryFightResult | null {
+    const b = currentBeat(this.state);
+    const r = b ? playStoryFight(this, b.id, stance) : null;
+    this.commit();
+    this.save();
+    return r;
+  }
+
+  /** The scene's craft test, scored 0 to 1 at the fire. */
+  playStoryCraft(score: number): boolean | null {
+    const b = currentBeat(this.state);
+    const r = b ? playStoryCraft(this, b.id, score) : null;
+    this.commit();
+    this.save();
+    return r;
+  }
+
   /** Read the story beat on screen and go on (systems/story.ts). */
   dismissStoryBeat(): void {
+    // A scene's play never stands in the way: moved on from, it plays itself out.
+    const b = currentBeat(this.state);
+    if (b) autoPlay(this, b.id);
     dismissBeat(this);
     this.commit();
     this.save();
   }
 
   chooseStory(choiceId: string): boolean {
+    const b = currentBeat(this.state);
+    if (b) autoPlay(this, b.id);
     const ok = chooseBeat(this, choiceId);
     this.commit();
     this.save();

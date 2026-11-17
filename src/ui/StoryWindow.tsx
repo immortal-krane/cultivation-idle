@@ -1,4 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useRef, useState } from 'react';
+import { STORY_PLAYS, type Stance } from '../data/storyPlay';
+import type { StoryFightResult } from '../engine/systems/storyPlay';
+import { StoryFightShow, StoryPlayPanel } from './StoryPlay';
 import { MARK_NAMES, ORIGIN_BY_ID, type StoryBeat } from '../data/story';
 import { choiceBlocker, choiceMade, currentBeat, fill } from '../engine/systems/story';
 import type { GameState } from '../engine/state';
@@ -28,6 +31,8 @@ export function StoryWindow() {
       onChoose={(id) => game.chooseStory(id)}
       onDone={() => game.dismissStoryBeat()}
       onLater={() => game.setStoryAside(true)}
+      onFight={(stance) => game.playStoryFight(stance)}
+      onCraft={(score) => game.playStoryCraft(score)}
     />
   );
 }
@@ -71,6 +76,8 @@ export function StoryScene({
   onChoose,
   onDone,
   onLater,
+  onFight,
+  onCraft,
 }: {
   beat: StoryBeat;
   state: GameState;
@@ -80,12 +87,22 @@ export function StoryScene({
   onDone: () => void;
   /** Put the story aside for now (the game's own scenes; not a replay, not the prologue). */
   onLater?: () => void;
+  /** A scene's play (data/storyPlay.ts), only where it can be played: the game's own scenes. */
+  onFight?: (stance: Stance | null) => StoryFightResult | null;
+  onCraft?: (score: number) => void;
 }) {
   const dialog = useRef<HTMLDivElement>(null);
   const band = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const [shown, setShown] = useState(1);
-  const all = shown >= beat.lines.length;
+  // A scene you play (roadmap stage 45): its lines stop at the play, and go on once it is played.
+  const play = STORY_PLAYS[beat.id];
+  const played = state.story.played?.[beat.id];
+  const playing = !!play && !played && !!onFight && !!onCraft;
+  const [fight, setFight] = useState<StoryFightResult | null>(null);
+  const visible = playing ? Math.min(shown, play.at) : shown;
+  const atPlay = playing && shown >= play.at;
+  const all = visible >= beat.lines.length && !atPlay && !fight;
   const choice = beat.choices?.find((c) => c.id === chosen);
   const asking = all && !!beat.choices?.length && !choice;
   // Escape reads the rest at once; with everything read and nothing to choose, it moves on.
@@ -98,7 +115,7 @@ export function StoryScene({
     if (!b) return;
     b.scrollTop = b.scrollHeight;
     b.querySelector<HTMLElement>('button:not(:disabled)')?.focus();
-  }, [shown, chosen, asking]);
+  }, [shown, chosen, asking, atPlay, fight]);
 
   const origin = beat.origin && state.story.origin ? ` · ${ORIGIN_BY_ID[state.story.origin].name}` : '';
   return (
@@ -116,10 +133,14 @@ export function StoryScene({
             </h2>
           </div>
           <div className={`story-lines story-${beat.mark}`} aria-live="polite">
-            {beat.lines.slice(0, shown).map((l, i) => (
-              <p key={i} className={`${i < shown - 1 ? 'story-read' : ''} ${l.who ? 'story-say' : ''}`}>
-                {l.who && <strong>{fill(state, l.who)}</strong>} {fill(state, l.text)}
-              </p>
+            {play && played && !fight && play.at === 0 && <p className="story-outcome">{fill(state, play[played])}</p>}
+            {beat.lines.slice(0, visible).map((l, i) => (
+              <Fragment key={i}>
+                <p className={`${i < visible - 1 ? 'story-read' : ''} ${l.who ? 'story-say' : ''}`}>
+                  {l.who && <strong>{fill(state, l.who)}</strong>} {fill(state, l.text)}
+                </p>
+                {play && played && !fight && i === play.at - 1 && <p className="story-outcome">{fill(state, play[played])}</p>}
+              </Fragment>
             ))}
           </div>
           {choice && (
@@ -129,7 +150,11 @@ export function StoryScene({
               ))}
             </div>
           )}
-          {asking ? (
+          {fight ? (
+            <StoryFightShow fight={fight} onDone={() => setFight(null)} />
+          ) : atPlay ? (
+            <StoryPlayPanel play={play} onFight={(stance) => setFight(onFight!(stance))} onCraft={(score) => onCraft!(score)} />
+          ) : asking ? (
             <div className="col stack-2" role="group" aria-label="What do you do?">
               {onLater && (
                 <button className="small" style={{ alignSelf: 'flex-start' }} onClick={onLater} title="Put the story aside: it waits in the top bar until you open it">
@@ -148,7 +173,7 @@ export function StoryScene({
             </div>
           ) : (
             <div className="row wrap">
-              <button className="primary" onClick={() => (all ? onDone() : setShown(shown + 1))}>
+              <button className="primary" onClick={() => (all ? onDone() : setShown(Math.max(shown, visible) + 1))}>
                 Continue
               </button>
               {!all && (

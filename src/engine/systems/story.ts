@@ -1,6 +1,9 @@
 import { LANDMARKS } from '../../data/explore';
 import { ITEMS } from '../../data/items';
-import { ORIGINS, STORY_BEAT_BY_ID, STORY_BEATS, STORY_ORDER, type OriginId, type StoryBeat, type StoryEffect, type StoryTrigger } from '../../data/story';
+import { REGIONS } from '../../data/combat';
+import { REALMS, realmStageName } from '../../data/realms';
+import { SKILLS } from '../../data/skills';
+import { ORIGINS, STORY_BEAT_BY_ID, STORY_BEATS, STORY_ORDER, type OriginId, type StoryBeat, type StoryChoice, type StoryEffect, type StoryTrigger } from '../../data/story';
 import { SECT_BY_ID } from '../../data/sects';
 import { COMPANION_BY_ID } from '../../data/companions';
 import { randInt } from '../rng';
@@ -9,6 +12,7 @@ import { isAtBottleneck } from './cultivation';
 import { itemCount, removeItem } from './inventory';
 import { addKarma } from './karma';
 import { isUnlocked } from './tutorial';
+import { tickTravellers } from './travellers';
 
 // The story (data/story.ts): watching for each beat's moment, queueing it, and remembering it.
 
@@ -115,6 +119,7 @@ export function tickStory(g: GameContext): void {
     const b = STORY_BEAT_BY_ID[id];
     if (outgrown(s, b)) {
       s.story.seen.push(b.id);
+      if (b.mark !== 'chronicle') s.story.passed.push(b.id);
       continue;
     }
     if (!due(s, b)) continue;
@@ -125,6 +130,7 @@ export function tickStory(g: GameContext): void {
       s.story.queue.push(b.id);
     }
   }
+  tickTravellers(g);
 }
 
 /** The beat waiting to be shown, if any. */
@@ -209,7 +215,7 @@ export function seenBeats(state: GameState): StoryBeat[] {
  * chapters at once). They can still be read in the Codex.
  */
 export function storyForExistingSave(state: GameState): GameState['story'] {
-  const story: GameState['story'] = { origin: rollOrigin(state), seen: [], queue: [], choices: {}, world: null, aside: false };
+  const story: GameState['story'] = { origin: rollOrigin(state), seen: [], queue: [], choices: {}, world: null, aside: false, passed: [], company: [], parted: [], talks: 0, talkDay: 0, played: {} };
   const probe = { ...state, story };
   for (const id of STORY_ORDER) {
     const b = STORY_BEAT_BY_ID[id];
@@ -218,7 +224,195 @@ export function storyForExistingSave(state: GameState): GameState['story'] {
     // they have climbed past. The realm they stand in now still gets its chapter. A choice passed
     // this way is not assumed either way; it is simply not asked.
     const passed = b.when.kind === 'start' || (triggered(probe, b.when) && !(b.when.kind === 'realm' && b.when.min >= state.player.realm));
-    if (passed) story.seen.push(id);
+    if (passed) {
+      story.seen.push(id);
+      if (b.when.kind !== 'start' && b.mark !== 'chronicle') story.passed.push(id);
+    }
   }
   return story;
+}
+
+// ── The story remembered (roadmap stage 45, release 1) ────────────
+
+/** Whether a beat was passed by unshown and has not been read since. */
+export function wasPassed(state: GameState, beatId: string): boolean {
+  return state.story.passed.includes(beatId);
+}
+
+/** A passed-by beat read from the Codex: it counts as read from now on. */
+export function markRead(state: GameState, beatId: string): boolean {
+  const i = state.story.passed.indexOf(beatId);
+  if (i < 0) return false;
+  state.story.passed.splice(i, 1);
+  return true;
+}
+
+/** Who speaks first in a beat, if anyone: the person a lead points to. */
+function firstSpeaker(state: GameState, b: StoryBeat): string | null {
+  const who = b.lines.find((l) => l.who)?.who;
+  return who ? fill(state, who) : null;
+}
+
+const STAGE_WORDS = ['Early', 'Middle', 'Late', 'Peak'];
+
+/** When a trigger comes, in the player's words: "when you reach Core Formation". */
+export function triggerText(t: StoryTrigger): string {
+  const land = (id: string) => REGIONS.find((r) => r.id === id)?.name ?? 'a new land';
+  switch (t.kind) {
+    case 'start':
+      return 'now';
+    case 'realm':
+      return `when you reach ${REALMS[t.min]?.name ?? 'a higher realm'}`;
+    case 'stage':
+      return `when you reach ${STAGE_WORDS[t.stage] ?? 'Early'} ${REALMS[t.realm]?.name ?? 'a higher realm'}`;
+    case 'cycles':
+      return 'after more cycles of cultivation';
+    case 'unlocked':
+      return 'when a new part of your path opens';
+    case 'sect':
+      return 'once you join a sect';
+    case 'bottleneck':
+      return 'at your next bottleneck';
+    case 'duelWon':
+      return 'after you win a duel on the Martial Stage';
+    case 'secretRealm':
+      return 'after you enter a secret realm';
+    case 'visited':
+      return `when you travel to ${land(t.region)}`;
+    case 'landmark':
+      return `when you find a landmark in ${land(t.region)}`;
+    case 'auctionWon':
+      return 'when you win a lot at auction';
+    case 'opportunity':
+      return 'after you settle an opportunity';
+    case 'skill':
+      return `once you take up ${SKILLS[t.skill as keyof typeof SKILLS]?.name ?? 'a new craft'}`;
+    case 'heartDemon':
+      return 'after you face your heart demon';
+    case 'partner':
+      return 'once a Dao companion stands beside you';
+  }
+}
+
+export interface StoryLead {
+  beatId: string;
+  /** Who it concerns, when the beat names a speaker. */
+  who: string | null;
+  /** When it comes: "when you reach Core Formation". */
+  when: string;
+  act: StoryBeat['act'];
+}
+
+/**
+ * The journal's leads: the next scenes on this cultivator's road, whose earlier scenes are all told
+ * and whose moment has not come yet. Says who and when, never what, so nothing is spoiled.
+ */
+export function storyLeads(state: GameState, max = 4): StoryLead[] {
+  const out: StoryLead[] = [];
+  for (const id of STORY_ORDER) {
+    const b = STORY_BEAT_BY_ID[id];
+    if (b.mark === 'chronicle' || !waiting(state, b)) continue;
+    if (b.before !== undefined && state.player.realm >= b.before) continue;
+    out.push({ beatId: b.id, who: firstSpeaker(state, b), when: triggerText(b.when), act: b.act });
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+/** Whether a beat could still come to this life, in any order: on its road, of its origin and world. */
+function ahead(state: GameState, b: StoryBeat): boolean {
+  const st = state.story;
+  if (st.seen.includes(b.id)) return false;
+  if (b.origin && b.origin !== st.origin) return false;
+  if (b.notOrigin && b.notOrigin === st.origin) return false;
+  if ((b.world ?? null) !== (st.world ?? null)) return false;
+  if (b.before !== undefined && state.player.realm >= b.before) return false;
+  return onRoad(state, b);
+}
+
+/** Whether a beat hangs on this choice at this beat. */
+function hangsOn(b: StoryBeat, beatId: string, choiceId: string): boolean {
+  return [...(b.if ?? []), ...(b.ifAny ?? [])].some((c) => c.beat === beatId && c.choice.includes(choiceId));
+}
+
+export interface ChoiceRecord {
+  beat: StoryBeat;
+  choice: StoryChoice;
+  /** False when the cultivator had climbed past it and the story's first road was taken for them. */
+  asked: boolean;
+  /** Scenes already told that came of it, in story order. */
+  cameOf: StoryBeat[];
+  /** Whether more is still to come of it in this life. */
+  open: boolean;
+}
+
+const storyIndex = (id: string) => STORY_ORDER.indexOf(id);
+
+/** Every choice made in this life, with what came of it so far and whether more is still to come. */
+export function choiceRecords(state: GameState): ChoiceRecord[] {
+  const out: ChoiceRecord[] = [];
+  for (const id of STORY_ORDER) {
+    const b = STORY_BEAT_BY_ID[id];
+    if (!b.choices?.length) continue;
+    const made = choiceMade(state, id);
+    const choice = made ? b.choices.find((c) => c.id === made) : undefined;
+    if (!choice) continue;
+    const later = STORY_BEATS.filter((x) => hangsOn(x, id, choice.id));
+    out.push({
+      beat: b,
+      choice,
+      asked: !!state.story.choices[id],
+      cameOf: later.filter((x) => state.story.seen.includes(x.id)).sort((a, c) => storyIndex(a.id) - storyIndex(c.id)),
+      open: later.some((x) => ahead(state, x)),
+    });
+  }
+  return out;
+}
+
+
+
+/**
+ * What the world says of the life before this one, at the start of a new life and in the Codex: how
+ * that life ended, and the world the story's end left behind (roadmap stage 45).
+ */
+export function worldRemembers(state: GameState): string[] {
+  const last = state.legacy.pastLives.at(-1);
+  if (!last) return [];
+  const where = realmStageName(last.realm, last.stage);
+  const lines = [
+    last.cause === 'oldAge'
+      ? `In the teahouses they still tell of ${last.name}, who reached ${where} and died of old age at ${Math.floor(last.ageYears)}.`
+      : `In the teahouses they still tell of ${last.name}, who reached ${where} and walked into the wheel by choice.`,
+  ];
+  const ended = last.story?.choices.a4_ending;
+  if (ended === 'open') lines.push(`They say it was ${last.name} who left heaven open. The sky has had no lid since.`);
+  else if (ended === 'throne') lines.push(`They say ${last.name} took heaven's throne, and the seal is theirs to keep now.`);
+  else if (state.story.world === 'open') lines.push('Heaven stands open, as it has since the seal was broken.');
+  else if (state.story.world === 'throne') lines.push('Heaven still has its throne, and the one who took it is remembered.');
+  return lines;
+}
+
+/**
+ * The other road from a choice (roadmap stage 45, release 3): the scenes that hang on picking this
+ * choice there, of this cultivator's origin and world, in story order. Read as a memory only.
+ */
+export function roadFrom(state: GameState, beatId: string, choiceId: string, max = 3): StoryBeat[] {
+  const st = state.story;
+  return STORY_ORDER.map((id) => STORY_BEAT_BY_ID[id])
+    .filter((b) => hangsOn(b, beatId, choiceId) && (!b.origin || b.origin === st.origin) && (!b.notOrigin || b.notOrigin !== st.origin) && (b.world ?? null) === (st.world ?? null))
+    .slice(0, max);
+}
+
+/** The realm a beat's moment belongs to, when it has one. */
+function beatRealm(b: StoryBeat): number | null {
+  if (b.when.kind === 'realm') return b.when.min;
+  if (b.when.kind === 'stage') return b.when.realm;
+  return b.before !== undefined ? b.before - 1 : null;
+}
+
+/** A chapter's other road opens once you have climbed past the realm it was decided in. */
+export function otherRoadOpen(state: GameState, b: StoryBeat): boolean {
+  if (!state.story.seen.includes(b.id) || !b.choices?.length) return false;
+  const r = beatRealm(b);
+  return r === null || state.player.realm > r;
 }
